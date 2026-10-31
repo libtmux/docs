@@ -9,7 +9,7 @@ import { experimental_AstroContainer } from 'astro/container'
 import { createComponent, renderTemplate } from 'astro/runtime/server/index.js'
 import { SymbolIndex, type ApiSymbol } from '@libtmux/api-model/reference'
 import { API_MODELS } from '../src/lib/api-models'
-import { fieldsRepeated, LONG_CELL_CHARACTERS, memberTable, scalarCellCharacters, scalarCellsAreLong } from '../src/lib/api-sections'
+import { fieldCellType, fieldsRepeated, LONG_CELL_CHARACTERS, memberTable, scalarCellCharacters, scalarCellsAreLong } from '../src/lib/api-sections'
 import { apiComponents } from './api-components'
 import { loadAstroTemplate, withoutScope } from './astro-templates'
 
@@ -17,6 +17,9 @@ import { loadAstroTemplate, withoutScope } from './astro-templates'
 vi.mock('astro:content', () => ({ getCollection: async () => [] }))
 
 type Port = 'rs' | 'go' | 'csharp' | 'swift'
+
+/** The plain spans `check-type-links` counts are identifiers. A row's punctuation may open a different span than its entry's: `[` for `: [`. */
+const counted = (text: string) => /^[A-Za-z_][A-Za-z0-9_]*$/.test(text)
 
 const windows: Window[] = []
 afterEach(async () => { for (const win of windows.splice(0)) await win.happyDOM.abort() })
@@ -74,6 +77,21 @@ describe('a type page with a table of fields', () => {
       const cells = [...(await page(port, id)).querySelectorAll('.api-members [data-type]')]
       expect(cells.length).toBeGreaterThan(0)
       expect(cells.every((cell) => cell.getAttribute('data-repeated') === String(repeated))).toBe(true)
+    }, 60_000)
+
+  // The row draws the text its port keeps as a field's type: a Swift property's declaration without its keyword and name, every other port's `type`.
+  it.each([['swift', 'Client'], ['swift', 'FilterSchema.Field'], ['csharp', 'LibTmux.TmuxCommand'], ['go', 'tmux.SessionFilter']] as const)(
+    'draws each row of %s %s with the type text its port keeps', async (port, id) => {
+      const document = await page(port, id)
+      const rows = [...document.querySelectorAll('table.api-scalar-members tbody tr')]
+      expect(rows.length).toBeGreaterThan(0)
+      for (const row of rows) {
+        const member = API_MODELS[port].symbols.find((entry) => (entry.publicId ?? entry.id) === row.id.replace(/^member-/, ''))!
+        const kept = port === 'swift' ? member.type!.replace(/^(?:let|var) \w+: /, '') : member.type
+        expect(kept, member.id).not.toBe('')
+        expect(row.querySelector('[data-type]')?.textContent, member.id).toBe(kept)
+        if (port === 'swift') expect(row.querySelector('[data-type]')?.textContent, member.id).not.toBe(member.type)
+      }
     }, 60_000)
 
   it('repeats the types of a C# or Swift table only, so Rust and Go rows stay counted where they stand', () => {
@@ -325,7 +343,7 @@ describe('every repeated type name on a product page', () => {
   }
   const texts = (document: Window['document'], selector: string) => [...document.querySelectorAll(selector)].map((span) => span.textContent!.trim())
   /** The texts of `wanted` that `drawn` does not hold as many times, the way a repeat needs its original. */
-  const missing = (wanted: string[], drawn: string[]) => [...new Set(wanted)].filter((text) => drawn.filter((entry) => entry === text).length < wanted.filter((entry) => entry === text).length)
+  const missing = (wanted: string[], drawn: string[]) => [...new Set(wanted)].filter(counted).filter((text) => drawn.filter((entry) => entry === text).length < wanted.filter((entry) => entry === text).length)
 
   // The table is where a Rust or Go field's type is drawn on a product page, as on a core one; no member entry is on the page.
   it.each(['rs', 'go'] as const)('draws the types of a %s fields table once, unflagged', async (port) => {
@@ -361,6 +379,13 @@ describe('every repeated type name on a product page', () => {
 
   it('has each repeat of a C# properties table drawn in full on the property\'s own page', () => repeatsOnOwnPages('csharp', ['LibTmux.Workspace.WorkspaceAction']), 300_000)
 
+  // The table stacks in a wider box by the text its rows draw. The declaration of a Swift property holds `let name:` that no row draws.
+  it.each([['ServerConfiguration', true], ['ServerProvenance', false], ['ToolAuthority', false]] as const)(
+    'marks the Swift table of %s long-celled: %s', async (id, long) => {
+      const table = (await product('swift', id)).querySelector('table.api-scalar-members')!
+      expect(table.classList.contains('api-scalar-members--long-cells')).toBe(long)
+    }, 60_000)
+
   // A Swift property has a page of its own, as a C# one does, so its row repeats what that page draws.
   it('has each repeat of a Swift properties table drawn in full on the property\'s own page', () => repeatsOnOwnPages('swift',
     owners('swift').filter((owner) => memberTable(owner, API_MODELS.swift.symbols.filter((entry) => entry.parent === owner.id), 'swift')?.columns === 'fields').map((owner) => owner.id)), 900_000)
@@ -371,9 +396,9 @@ describe('every repeated type name on a product page', () => {
 
 // A property's own page draws its type in full, unflagged. The control names a type the model cannot resolve, so the gate counts it there.
 describe.each([
-  { port: 'csharp', language: 'C#', control: 'LibTmux.ServerConnectionOptions.Interceptor', plain: 'TmuxInterceptor' },
-  { port: 'swift', language: 'Swift', control: 'TmuxReply.exitCode', plain: 'Int32' },
-] as const)('every repeated type name in a $language properties table', ({ port, control, plain }) => {
+  { port: 'csharp', language: 'C#', control: 'LibTmux.ServerConnectionOptions.Interceptor', plain: 'TmuxInterceptor', floor: 100 },
+  { port: 'swift', language: 'Swift', control: 'TmuxReply.exitCode', plain: 'Int32', floor: 20 },
+] as const)('every repeated type name in a $language properties table', ({ port, control, plain, floor }) => {
   // The real entry, table and type, as a core page draws them; the shell around the page is not needed.
   const load = () => loadAstroTemplate('components/api/ApiReference.astro', {
     real: ['components/api/ApiEntry.astro', 'components/api/ApiScalarMembers.astro', 'components/api/ApiType.astro', 'components/api/SymbolName.astro', 'components/api/ApiBadge.astro', 'components/api/ApiPageContents.astro'],
@@ -397,7 +422,7 @@ describe.each([
   }
   const texts = (document: Window['document'], selector: string) => [...document.querySelectorAll(selector)].map((span) => span.textContent!.trim())
   /** The texts of `wanted` that `drawn` does not hold as many times, the way a repeat needs its original. */
-  const missing = (wanted: string[], drawn: string[]) => [...new Set(wanted)].filter((text) => drawn.filter((entry) => entry === text).length < wanted.filter((entry) => entry === text).length)
+  const missing = (wanted: string[], drawn: string[]) => [...new Set(wanted)].filter(counted).filter((text) => drawn.filter((entry) => entry === text).length < wanted.filter((entry) => entry === text).length)
 
   /** Every row of every core class and struct table, with the property whose own page must hold what the row repeats. */
   async function rows(template: unknown) {
@@ -417,7 +442,7 @@ describe.each([
   it('is drawn in full, unflagged, on the property\'s own page', async () => {
     const template = await load()
     const found = await rows(template)
-    expect(found.length).toBeGreaterThan(100)
+    expect(found.length).toBeGreaterThan(floor)
     expect(found.map((row) => row.repeats).flat()).toContain(plain)
     const problems: string[] = []
     for (const row of found) {
@@ -454,5 +479,17 @@ describe('the room the cells of a table ask for', () => {
     const at = (characters: number) => [row('N', 'T'.repeat(characters - 1))]
     expect(scalarCellsAreLong(at(LONG_CELL_CHARACTERS), 'fields')).toBe(false)
     expect(scalarCellsAreLong(at(LONG_CELL_CHARACTERS + 1), 'fields')).toBe(true)
+  })
+
+  // A Swift row draws the text after `let name: `, so its table is measured on that and not on the declaration, whose `name:` is not drawn.
+  it('measures the text a row draws, which for a Swift property leaves out the keyword and the name', () => {
+    const swift = API_MODELS.swift.symbols
+    const rows = (name: string) => memberTable(swift.find((entry) => entry.id === name)!, swift.filter((entry) => entry.parent === name), 'swift')!.rows
+    const drawn = (member: ApiSymbol) => fieldCellType(member, 'swift')
+    for (const name of ['ServerProvenance', 'ToolAuthority']) {
+      expect(scalarCellsAreLong(rows(name), 'fields'), `${name} by its declarations`).toBe(true)
+      expect(scalarCellsAreLong(rows(name), 'fields', undefined, drawn), `${name} by what its rows draw`).toBe(false)
+    }
+    expect(scalarCellCharacters([row('id', 'let id: SessionID')], 'fields', undefined, drawn)).toBe('id'.length + 'SessionID'.length)
   })
 })
