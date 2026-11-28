@@ -166,6 +166,17 @@ function splitFixture() {
 }
 
 describe('complete split-crate Rust programs', () => {
+  it('attaches renamed native re-exports to the struct declared by the owning crate', () => {
+    const f = splitFixture()
+    const origin = 'libtmux_core.receipt.CreatedSession'
+    f.files[f.tokio.nativeInventory] += '\nstruct libtmux_tokio::SessionReceipt = libtmux_core::receipt::CreatedSession\n'
+    f.tokio.examples[0].targets.push('libtmux_tokio::SessionReceipt')
+    attachCompleteRustExamples(f.symbols, f.read, source)
+    expect(f.symbols.find((entry) => entry.id === origin)?.doc?.examples?.some((example) => example.code.includes('libtmux_tokio::Server'))).toBe(true)
+    f.files[f.tokio.nativeInventory] = f.files[f.tokio.nativeInventory].replace('receipt::CreatedSession', 'other::CreatedSession')
+    expect(() => attachCompleteRustExamples(f.symbols, f.read, source)).toThrow(/native kind/)
+  })
+
   it('shows the complete source-owned borrowed-socket recipe without test support', () => {
     const f = splitFixture()
     f.mixed.runCommand = socketCommand

@@ -75,8 +75,9 @@ export function attachCompleteRustExamples(
   const rustFloor = typeof release['rust-version'] === 'string' ? release['rust-version'] : ''
   require(/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.]+)?$/.test(version), 'workspace must declare a release version')
   require(/^\d+\.\d+(?:\.\d+)?$/.test(rustFloor), 'workspace must declare its minimum Rust version')
-  const inventories = new Map<string, Map<string, string[]>>()
-  const nativeKinds = (target: string): string[] => {
+  type Declaration = { kind: string; definition?: string }
+  const inventories = new Map<string, Map<string, Declaration[]>>()
+  const nativeDeclarations = (target: string): Declaration[] => {
     const namespace = target.split('::')[0]
     let native = inventories.get(namespace)
     if (!native) {
@@ -84,8 +85,8 @@ export function attachCompleteRustExamples(
       require(layout ? owner : namespace === 'libtmux', `unknown native crate: ${namespace}`)
       const file = owner?.inventory ?? 'crates/libtmux/docs/public-api.txt'
       native = new Map()
-      for (const match of codeFor(file).matchAll(/^(\w+) ([\w]+::[\w:]+)(?=: |$)/gm)) {
-        native.set(match[2], [...(native.get(match[2]) ?? []), match[1]])
+      for (const match of codeFor(file).matchAll(/^(\w+) ([\w]+::[\w:]+)(?: = ([\w:]+))?(?=: |$)/gm)) {
+        native.set(match[2], [...(native.get(match[2]) ?? []), { kind: match[1], definition: match[3] }])
       }
       inventories.set(namespace, native)
     }
@@ -95,10 +96,18 @@ export function attachCompleteRustExamples(
     (layout ? /(?:^|\/)crates\/libtmux(?:-core|-blocking|-tokio)?\/src\// : /(?:^|\/)crates\/libtmux\/src\//)
       .test(symbol.source.file) && (!symbol.product || symbol.product === 'core')
   const resolve = (target: string): ApiSymbol => {
-    const kinds = nativeKinds(target)
-    require(kinds.length === 1, `native target must resolve once: ${target}`)
-    const kind = kinds[0] === 'function' ? 'method' : kinds[0]
+    const declarations = nativeDeclarations(target)
+    require(declarations.length === 1, `native target must resolve once: ${target}`)
+    const declaration = declarations[0]
+    const kind = declaration.kind === 'function' ? 'method' : declaration.kind
     require(['struct', 'enum', 'trait', 'method'].includes(kind), `unsupported native kind: ${target}`)
+    if (declaration.definition) {
+      const definition = declaration.definition.replaceAll('::', '.')
+      const matches = symbols.filter((symbol) => isCore(symbol) && symbol.kind === kind &&
+        (symbol.id === definition || symbol.publicId === definition))
+      require(matches.length === 1, `API target must resolve once with its native kind: ${target}`)
+      return matches[0]
+    }
     const canonical = target.replaceAll('::', '.')
     const suffix = target.split('::').slice(1).join('.')
     let matches = symbols.filter((symbol) => isCore(symbol) && symbol.kind === kind && symbol.publicId === canonical)
