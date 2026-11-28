@@ -10,6 +10,7 @@ open FSharp.Compiler.Diagnostics
 open FSharp.Compiler.Syntax
 open FSharp.Compiler.Text
 open FSharp.Compiler.Xml
+open Microsoft.FSharp.Reflection
 
 // Run through the source repository's pinned SDK, which supplies this parser.
 type Parameter = { name: string; ``type``: string; optional: bool }
@@ -33,6 +34,16 @@ let publicAccess = function None | Some (SynAccess.Public _) -> true | _ -> fals
 let qualify owner name = if String.IsNullOrEmpty owner then name else owner + "." + name
 let xml (doc: PreXmlDoc) = doc.ToXmlDoc(false, None).GetXmlText()
 let compact text = Regex.Replace(text, @"\s+", " ").Trim()
+
+// SDKs with record spreads wrap each SynField in a Field union case.
+let recordField owner (entry: obj) =
+    match entry with
+    | :? SynField as field -> field
+    | _ ->
+        let case, values = FSharpValue.GetUnionFields(entry, entry.GetType())
+        match case.Name, values with
+        | "Field", [| :? SynField as field |] -> field
+        | _ -> failwithf "Unsupported F# record entry '%s' in %s" case.Name owner
 
 let parseFile file =
     let mutable namespaces: string list = []
@@ -100,8 +111,8 @@ let parseFile file =
                                   ``type`` = compact (source value.Range); optional = false }) |> Array.ofList
                             | SynUnionCaseKind.FullType(fullType = value) -> fst (signature [] value)
                         add parent name.idText "constant" name.idRange (source (Range.mkRange file name.idRange.Start range.End)) parameters parent doc
-            | SynTypeDefnSigRepr.Simple(repr = SynTypeDefnSimpleRepr.Record(accessibility = access; recordFields = fields)) when publicAccess access ->
-                for field in fields do emitField parent field
+            | SynTypeDefnSigRepr.Simple(repr = SynTypeDefnSimpleRepr.Record(access, entries, _)) when publicAccess access ->
+                for entry in entries do emitField parent (recordField parent entry)
             | SynTypeDefnSigRepr.ObjectModel(memberSigs = members) ->
                 for memberSig in members do emitMember parent memberSig
             | _ -> ()
