@@ -17,6 +17,30 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  fsharp-records:
+    name: F# record extraction (.NET ${{ matrix.sdk }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        sdk: ['10.0.403', '10.0.404']
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+          cache: pnpm
+      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          dotnet-version: ${{ matrix.sdk }}
+      - run: pnpm install --frozen-lockfile
+      - name: Extract public F# signatures
+        env:
+          LIBTMUX_DOCS_FSHARP_SDK: ${{ matrix.sdk }}
+        run: node site/node_modules/vitest/vitest.mjs run --root packages/api-model test/fsharp.test.ts
+
   test:
     runs-on: ubuntu-latest
     outputs:
