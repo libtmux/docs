@@ -1,64 +1,67 @@
-import { readFileSync } from 'node:fs'
-import { homedir } from 'node:os'
+import { execFileSync } from 'node:child_process'
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { extractProject } from '../src/project.ts'
 import { SymbolIndex } from '../src/link.ts'
 import { referencesIn } from '../src/doc/roles.ts'
 import type { ApiModel } from '../src/model.ts'
 
-/**
- * The coverage claim, as a test rather than a number in a commit message.
- *
- * The fixture is every `id="libtmux.Pane.*"` anchor gp-sphinx emits for
- * `libtmux.pane`, captured from a real build. If the extractor ever stops
- * finding one of them, this fails — which is the point: "100% today" and
- * "100% or the build breaks" are different claims.
- *
- * The fixture is 251 anchors, and gp-sphinx renders 252 members. The
- * difference is `client_utf8`, which reaches `Pane` twice through the MRO;
- * Sphinx renders both and anchors only the first, so it has a signature on
- * the page and no `id`. That is a quirk of the fixture, not of either tool.
- */
 const here = dirname(fileURLToPath(import.meta.url))
-const FIXTURE = join(here, 'fixtures/gp-sphinx-libtmux-pane-anchors.txt')
-const SOURCE = join(homedir(), 'work/python/libtmux/src')
+let source: string
+let paneAnchors: string[]
+let pythonModel: ApiModel
 
-const available = existsSync(SOURCE)
-const describeIfSource = available ? describe : describe.skip
+function extractPackage() {
+  return extractProject({
+    port: 'py', root: source,
+    options: { privateMembers: true, specialMembers: true, inheritedMembers: true },
+  })
+}
 
-describeIfSource('Python extraction against gp-sphinx', () => {
-  let model: ApiModel
+beforeAll(async () => {
+  const python = [
+    'from importlib.metadata import distribution',
+    'package = distribution("libtmux")',
+    'print(package.version)',
+    'print(package.locate_file("libtmux"))',
+  ].join('\n')
+  const [version, packageDir] = execFileSync('uv', ['run', '--locked', '--offline', 'python', '-I', '-c', python], {
+    cwd: join(here, '../../..'), encoding: 'utf8',
+  }).trimEnd().split(/\r?\n/)
+  const fixture = join(here, 'fixtures', `gp-sphinx-libtmux-${version}-pane-anchors.txt`)
+  paneAnchors = readFileSync(fixture, 'utf8').trimEnd().split(/\r?\n/)
+  // The source root supplies the libtmux module prefix and excludes the other installed packages.
+  source = mkdtempSync(join(tmpdir(), 'libtmux-python-coverage-'))
+  cpSync(packageDir, join(source, 'libtmux'), { recursive: true })
+  pythonModel = await extractPackage()
+}, 120_000)
 
-  it('extracts the package', async () => {
-    model = await extractProject({
-      port: 'py',
-      root: SOURCE,
-      // Matching libtmux's own conf.py, which passes :private-members: and
-      // :inherited-members:. specialMembers is on because the site wants
-      // `__enter__` documented even though Sphinx's default list omits it.
-      options: { privateMembers: true, specialMembers: true, inheritedMembers: true },
-    })
-    expect(model.symbols.length).toBeGreaterThan(1500)
-  }, 120_000)
+afterAll(() => {
+  if (source) rmSync(source, { recursive: true, force: true })
+})
+
+describe('Python extraction against gp-sphinx', () => {
+  it('extracts the package', () => {
+    expect(pythonModel.symbols.length).toBeGreaterThan(1500)
+  })
 
   it('finds every member gp-sphinx anchors on Pane', () => {
-    const expected = readFileSync(FIXTURE, 'utf8').split('\n').filter(Boolean)
-    const pane = model.symbols.find((s) => s.publicId === 'libtmux.Pane' && s.kind === 'class')
+    const pane = pythonModel.symbols.find((s) => s.publicId === 'libtmux.Pane' && s.kind === 'class')
     expect(pane, 'Pane class').toBeDefined()
 
     const found = new Set(
-      model.symbols.filter((s) => s.parent === pane?.id).map((s) => s.publicId ?? s.id),
+      pythonModel.symbols.filter((s) => s.parent === pane?.id).map((s) => s.publicId ?? s.id),
     )
-    const missing = expected.filter((id) => !found.has(id))
-    expect(missing, `missing ${missing.length} of ${expected.length}`).toEqual([])
+    const missing = paneAnchors.filter((id) => !found.has(id))
+    expect(missing, `missing ${missing.length} of ${paneAnchors.length}`).toEqual([])
   })
 
   it('resolves inherited dataclass fields from another module', () => {
-    const pane = model.symbols.find((s) => s.publicId === 'libtmux.Pane')
-    const field = model.symbols.find(
+    const pane = pythonModel.symbols.find((s) => s.publicId === 'libtmux.Pane')
+    const field = pythonModel.symbols.find(
       (s) => s.parent === pane?.id && s.name === 'buffer_name',
     )
     expect(field?.inheritedFrom).toBe('libtmux.neo.Obj')
@@ -66,7 +69,7 @@ describeIfSource('Python extraction against gp-sphinx', () => {
   })
 
   it('merges overloads onto one symbol and keeps the documented signature', () => {
-    const cap = model.symbols.find((s) => s.publicId === 'libtmux.Pane.capture_pane')
+    const cap = pythonModel.symbols.find((s) => s.publicId === 'libtmux.Pane.capture_pane')
     // Two `@t.overload` stubs plus the implementation.
     expect(cap?.signatures.length).toBe(3)
     expect(cap?.doc?.summary).toMatch(/Capture text from pane/)
@@ -76,28 +79,22 @@ describeIfSource('Python extraction against gp-sphinx', () => {
   })
 
   it('gives every symbol a public path, not a declaration path', () => {
-    const cap = model.symbols.find((s) => s.id === 'libtmux.pane.Pane.capture_pane')
+    const cap = pythonModel.symbols.find((s) => s.id === 'libtmux.pane.Pane.capture_pane')
     expect(cap?.publicId).toBe('libtmux.Pane.capture_pane')
   })
 })
 
-describeIfSource('cross-linking', () => {
+describe('cross-linking', () => {
   let index: SymbolIndex
-  let model: ApiModel
 
-  beforeAll(async () => {
-    model = await extractProject({
-      port: 'py',
-      root: SOURCE,
-      options: { privateMembers: true, specialMembers: true },
-    })
-    index = new SymbolIndex(model.symbols, (s) => `#${s.publicId ?? s.id}`, 'py')
-  }, 120_000)
+  beforeAll(() => {
+    index = new SymbolIndex(pythonModel.symbols, (s) => `#${s.publicId ?? s.id}`, 'py')
+  })
 
   it('resolves the great majority of docstring references', () => {
     let total = 0
     let linked = 0
-    for (const sym of model.symbols) {
+    for (const sym of pythonModel.symbols) {
       const text = [sym.doc?.summary, sym.doc?.body].filter(Boolean).join('\n')
       if (!text) continue
       for (const ref of referencesIn(text)) {
@@ -105,9 +102,7 @@ describeIfSource('cross-linking', () => {
         if (index.resolve(ref.target, ref.role, sym)) linked++
       }
     }
-    // 93.5% at the time of writing. The floor is deliberately below that:
-    // this guards against a regression in the resolver, not against libtmux
-    // adding a docstring reference to something outside the package.
+    // Docstrings can reference objects outside the package.
     expect(total).toBeGreaterThan(200)
     expect(linked / total).toBeGreaterThan(0.9)
   })
@@ -130,10 +125,10 @@ describeIfSource('cross-linking', () => {
   })
 
   it('resolves a relative reference against its enclosing class', () => {
-    const session = model.symbols.find((s) => s.publicId === 'libtmux.Session')
+    const session = pythonModel.symbols.find((s) => s.publicId === 'libtmux.Session')
     expect(index.resolve('.panes', 'attr', session)?.symbol?.publicId).toBe('libtmux.Session.panes')
     // And refuses to fall through to a global match when it cannot.
-    const pane = model.symbols.find((s) => s.publicId === 'libtmux.Pane')
+    const pane = pythonModel.symbols.find((s) => s.publicId === 'libtmux.Pane')
     expect(index.resolve('.nonexistent_thing', 'attr', pane)).toBeUndefined()
   })
 
@@ -152,7 +147,7 @@ describeIfSource('cross-linking', () => {
   })
 })
 
-describeIfSource('id stability', () => {
+describe('id stability', () => {
   /**
    * `id` and `publicId` are keys, not labels.
    *
@@ -162,35 +157,21 @@ describeIfSource('id stability', () => {
    * agree exactly.
    */
   it('produces identical ids across two extractions', async () => {
-    const once = await extractProject({
-      port: 'py',
-      root: SOURCE,
-      options: { privateMembers: true, specialMembers: true },
-    })
-    const twice = await extractProject({
-      port: 'py',
-      root: SOURCE,
-      options: { privateMembers: true, specialMembers: true },
-    })
+    const twice = await extractPackage()
     const key = (m: ApiModel) =>
       m.symbols.map((s) => `${s.id}\t${s.publicId}`).sort().join('\n')
-    expect(key(twice)).toBe(key(once))
+    expect(key(twice)).toBe(key(pythonModel))
   }, 120_000)
 
-  it('derives id from the declaration path, not from resolution order', async () => {
-    const model = await extractProject({
-      port: 'py',
-      root: SOURCE,
-      options: { privateMembers: true, specialMembers: true },
-    })
+  it('derives id from the declaration path, not from resolution order', () => {
     // An inherited member is keyed on the class it lands on, so it stays put
     // even if the base it came from is renamed or re-homed.
-    const field = model.symbols.find(
+    const field = pythonModel.symbols.find(
       (s) => s.publicId === 'libtmux.Pane.buffer_name',
     )
     expect(field?.id).toBe('libtmux.pane.Pane.buffer_name')
     expect(field?.inheritedFrom).toBe('libtmux.neo.Obj')
-  }, 120_000)
+  })
 })
 
 describe('id uniqueness across every port', () => {
