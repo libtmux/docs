@@ -21,6 +21,7 @@ jobs:
     name: F# record extraction (.NET ${{ matrix.sdk }})
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         sdk: ['10.0.403', '10.0.404']
     steps:

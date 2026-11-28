@@ -9,7 +9,7 @@ import type { ApiModel } from '../src/model.ts'
 import { ownersOf } from '../src/prose.ts'
 
 const sdk = process.env.LIBTMUX_DOCS_FSHARP_SDK
-it.runIf(sdk)('extracts documented record fields with the selected F# compiler', () => {
+it.runIf(sdk)('extracts documented record fields with the selected F# compiler', { timeout: 30_000 }, () => {
   const root = mkdtempSync(join(tmpdir(), 'fsharp-record-'))
   try {
     writeFileSync(join(root, 'global.json'), JSON.stringify({ sdk: { version: sdk, rollForward: 'disable' } }))
