@@ -840,11 +840,14 @@ mode, a reader who has not opted in sees no change, and a build writes no extra
 page for it.
 
 Add `?panels=1` to the address of any page to turn the mode on. The choice
-is kept in `localStorage` under `libtmux-docs.panel-mode`, so it follows the
-reader across pages, router swaps and visits. `?panels=0` or the workspace's
-Exit panels button turns it off and reloads the page as it is on the site.
-Where storage is blocked, `?panels=1` lasts for that page only and stays in
-the address.
+is kept in `sessionStorage` under `libtmux-docs.panel-mode`, so it follows the
+reader across pages and router swaps in that tab; a new tab, a new window or a
+later visit opens ordinary pages. `?panels=0` or the workspace's Exit panels
+button turns it off and reloads the page as it is on the site. Where storage
+is blocked, `?panels=1` lasts for that page only and stays in the address.
+Every call also removes the same key from `localStorage`, where earlier
+versions kept the choice, so a stored choice from before the change never
+turns the mode on.
 
 [`mode.ts`](../site/src/lib/panels/mode.ts) owns the choice. `ShellHead` runs
 `applyPanelMode` in `<head>`, so the first paint already knows; a rule in
