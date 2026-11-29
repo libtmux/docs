@@ -8,7 +8,9 @@ import { PORTS } from '../src/lib/ports'
 import { cardRoute, routesOf } from './core-routes'
 import { stagedSectionsFor } from '../src/lib/port-documentation'
 import type { ApiModel } from '@libtmux/api-model/reference'
-import RUST_MODELS from './fixtures/rust-core-home.json'
+import RUST_NATIVE from './fixtures/rust-native-core-apis.json'
+
+const RUST_MODELS = { native: RUST_NATIVE, release: RUST_NATIVE.release }
 
 const page = (port: string) => new URL(`../src/content/docs/ports/${port}/core/index.md`, import.meta.url)
 const graph = (port: string) => {
@@ -114,6 +116,43 @@ describe('Core Library home data', () => {
 })
 
 describe('Core Library home page', () => {
+  it.each(['native', 'release'] as const)('renders the Rust showcase and home links against the %s source model', async (source) => {
+    const { Window } = await import('happy-dom')
+    const { createComponent, renderTemplate } = await import('astro/runtime/server/index.js')
+    const { loadAstroTemplate, renderAstroTemplate } = await import('./astro-templates')
+    const corePlayer = await import('../src/lib/core-player')
+    const previous = API_MODELS.rs!
+    const model = RUST_MODELS[source]
+    const version = source === 'release' ? '0.1.2' : 'latest'
+    const cache = Object.fromEntries(Object.values(model.programs).map((program) => [
+      `rs:${program.file}`, { repository: model.repository, revision: model.revision, sha256: program.sha256, content: program.code },
+    ]))
+    const Code = createComponent((_result: unknown, props: { code: string }) => renderTemplate`<pre>${props.code}</pre>`)
+    const window = new Window()
+    try {
+      API_MODELS.rs = { port: 'rs', revision: model.revision, symbols: model.symbols } as unknown as ApiModel
+      const template = await loadAstroTemplate('components/CoreHome.astro', {
+        real: ['components/CoreShowcase.astro', 'components/HomeExample.astro'],
+        modules: {
+          'astro-expressive-code/components': { Code },
+          '../data/example-sources.json': { default: cache },
+          '../lib/core-player': { ...corePlayer, playableCapability: async () => undefined },
+        },
+      })
+      window.document.body.innerHTML = await renderAstroTemplate(template, { props: { port: 'rs', version, cards: [] } })
+      expect(window.document.querySelectorAll('[data-core-home-objects] [data-role]')).toHaveLength(4)
+      expect(window.document.querySelectorAll('[data-capability-panel]')).toHaveLength(3)
+      const home = resolveCoreHome('rs', version)
+      for (const row of [...home.objects, ...Object.values(home.capabilities).flat()]) {
+        expect(window.document.querySelector(`a[href="${row.href}"]`), row.id).not.toBeNull()
+      }
+      expect(window.document.querySelector('[data-apis-for="create-windows"]')?.textContent)
+        .toContain(source === 'native' ? 'NewWindow' : 'NewWindowOptions')
+      expect(window.document.querySelector('[data-apis-for="create-windows"]')?.textContent)
+        .toContain(source === 'native' ? 'SplitPane' : 'SplitOptions')
+    } finally { API_MODELS.rs = previous; await window.happyDOM.abort() }
+  })
+
   it('links the shipped Haskell creation, application, observation and fixture modules', async () => {
     const { Window } = await import('happy-dom')
     const { createComponent, renderTemplate } = await import('astro/runtime/server/index.js')

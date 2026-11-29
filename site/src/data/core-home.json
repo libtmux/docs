@@ -186,6 +186,7 @@
         "query.FilterExpr"
       ],
       "errors": [
+        "libtmux_core.driver.Error",
         "libtmux_tokio.Error",
         "error.Error"
       ],
@@ -194,6 +195,7 @@
         "server.Server.panes"
       ],
       "version-gate": [
+        "libtmux_core.driver.Error.UnsupportedCapability",
         "libtmux_tokio.Error.UnsupportedCapability",
         "error.Error.UnsupportedCapability"
       ],

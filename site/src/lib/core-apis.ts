@@ -22,7 +22,12 @@ export const MAX_APIS = 10
 /** Ordered public IDs for the same shown API in different source layouts. */
 export type ApiBinding = string | readonly string[]
 
-export const CORE_APIS: Readonly<Record<string, Readonly<Record<string, readonly ApiBinding[]>>>> = DATA
+/** One source spelling of a type whose page belongs to its defining symbol. */
+export interface ApiAliasChoice { id: string; alias: string }
+/** Ordered page choices, with an explicit spelling for a selected native alias. */
+export type ApiUseBinding = string | readonly (string | ApiAliasChoice)[]
+
+export const CORE_APIS: Readonly<Record<string, Readonly<Record<string, readonly ApiUseBinding[]>>>> = DATA
 
 export interface ApiUsed {
   id: string
@@ -100,30 +105,33 @@ export function withoutLiterals(code: string, lang: string): string {
 const CALLED = new Set(['method', 'function', 'property'])
 
 /** The symbols `ids` name, as the program uses them, in order of first use. */
-export function apisUsed(port: string, ids: readonly ApiBinding[], code: string, version: string, what = port, lang = LANG[port] ?? 'rust'): ApisUsed {
+export function apisUsed(port: string, ids: readonly ApiUseBinding[], code: string, version: string, what = port, lang = LANG[port] ?? 'rust'): ApisUsed {
   const info = PORT_BY_SLUG[port]
   const model = API_MODELS[port]
   if (!info || !model) throw new Error(`core-apis: unknown port ${port}`)
   const seen = new Set<string>()
   const found = ids.map((binding): ApiUsed => {
-    const candidates = typeof binding === 'string' ? [binding] : binding
-    const id = candidates.find((candidate) => model.symbols.some((entry) => (entry.publicId ?? entry.id) === candidate))
-    if (!id) throw new Error(`core-apis: ${what} names ${candidates.join(' or ')}, which is not in the ${port} API model`)
+    const candidates = (typeof binding === 'string' ? [binding] : binding)
+      .map((choice) => typeof choice === 'string' ? { id: choice } : choice)
+    const choice = candidates.find((candidate) => model.symbols.some((entry) => (entry.publicId ?? entry.id) === candidate.id))
+    if (!choice) throw new Error(`core-apis: ${what} names ${candidates.map((candidate) => candidate.id).join(' or ')}, which is not in the ${port} API model`)
+    const { id } = choice
     if (seen.has(id)) throw new Error(`core-apis: ${what} lists ${id} twice`)
     seen.add(id)
     const symbol = model.symbols.find((entry) => (entry.publicId ?? entry.id) === id)
     if (!symbol) throw new Error(`core-apis: ${what} names ${id}, which is not in the ${port} API model`)
     if (symbol.apiScope === 'internal' || (symbol.product ?? 'core') !== 'core') throw new Error(`core-apis: ${what} names ${id}, which has no core reference page`)
     // A call is written `.name(` or `Type::name`; a type or constant is written bare. Comments and strings do not count.
-    const name = escape(symbol.name)
+    const spelling = 'alias' in choice ? choice.alias.split('.').at(-1)! : symbol.name
+    const name = escape(spelling)
     const pattern = CALLED.has(symbol.kind) ? `(?:\\.|::|&:)${name}(?![\\w])` : `(?<![\\w])${name}(?![\\w])`
     const at = new RegExp(pattern).exec(withoutLiterals(code, lang))?.index
-    if (at === undefined) throw new Error(`core-apis: ${what} names ${id}, but the program never uses ${symbol.name}`)
+    if (at === undefined) throw new Error(`core-apis: ${what} names ${id}, but the program never uses ${spelling}`)
     const href = referenceHref(port, id, version)
     if (!href) throw new Error(`core-apis: ${what} has no reference page for ${id}`)
     const parent = symbol.parent ? model.symbols.find((entry) => entry.id === symbol.parent) : undefined
     const separator = port === 'rs' ? '::' : /[#.]/.exec(id.slice(id.lastIndexOf(parent?.name ?? '') + (parent?.name.length ?? 0)))?.[0] ?? '.'
-    return { id, label: parent ? `${parent.name}${separator}${symbol.name}` : symbol.name, href, at }
+    return { id, label: parent ? `${parent.name}${separator}${symbol.name}` : spelling, href, at }
   }).sort((a, b) => a.at - b.at)
   return { shown: found.slice(0, MAX_APIS), more: Math.max(0, found.length - MAX_APIS), moreHref: referenceUrl(info, version) }
 }

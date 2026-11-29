@@ -50,6 +50,43 @@ describe('the APIs a showcase example uses', () => {
     }
   })
 
+  it.each(['typed-graph', 'create-windows', 'send-keys'])('keeps the released Rust %s names bound to their release model', (id) => {
+    const previous = API_MODELS.rs!
+    const model = NATIVE_RUST.release
+    try {
+      API_MODELS.rs = { port: 'rs', revision: model.revision, symbols: model.symbols } as unknown as ApiModel
+      expect(QUICKSTARTS.rs!.complete!.sourceRevision).toBe(model.revision)
+      const code = model.programs[id as keyof typeof model.programs]?.code ?? programs('rs')[id]!
+      const used = apisUsed('rs', CORE_APIS.rs![id]!, code, '0.1.2', `rs/${id}`)
+      expect(used.shown.length + used.more).toBe(CORE_APIS.rs![id]!.length)
+      expect(used.shown.every((item) => item.href.startsWith('/rs/0.1.2/reference/'))).toBe(true)
+      expect(used.shown.every((item) => !item.id.startsWith('libtmux_core.'))).toBe(true)
+    } finally { API_MODELS.rs = previous }
+  })
+
+  it('binds each explicit native Rust spelling to its source-declared alias', () => {
+    for (const bindings of Object.values(CORE_APIS.rs!)) for (const binding of bindings) {
+      if (typeof binding === 'string') continue
+      for (const choice of binding) if (typeof choice !== 'string') {
+        expect(NATIVE_RUST.aliases[choice.alias as keyof typeof NATIVE_RUST.aliases]).toBe(choice.id)
+      }
+    }
+  })
+
+  it('checks the spelling of the selected model choice without borrowing another choice', () => {
+    const previous = API_MODELS.rs!
+    const choices = [[{ id: 'libtmux_core.SplitPane', alias: 'libtmux_tokio.SplitOptions' }, 'window.SplitOptions']] as const
+    try {
+      API_MODELS.rs = { port: 'rs', revision: NATIVE_RUST.revision, symbols: NATIVE_RUST.symbols } as unknown as ApiModel
+      expect(apisUsed('rs', choices, 'use libtmux_tokio::SplitOptions;', 'latest').shown[0])
+        .toMatchObject({ id: 'libtmux_core.SplitPane', label: 'SplitOptions' })
+      expect(() => apisUsed('rs', choices, 'use libtmux_core::SplitPane;', 'latest')).toThrow(/never uses SplitOptions/)
+      API_MODELS.rs = { port: 'rs', revision: NATIVE_RUST.release.revision, symbols: NATIVE_RUST.release.symbols } as unknown as ApiModel
+      expect(apisUsed('rs', choices, 'use libtmux::SplitOptions;', '0.1.2').shown[0]?.id).toBe('window.SplitOptions')
+      expect(() => apisUsed('rs', choices, 'use libtmux_core::SplitPane;', '0.1.2')).toThrow(/never uses SplitOptions/)
+    } finally { API_MODELS.rs = previous }
+  })
+
   it('prefers the canonical Rust ID and refuses the retired window owner', () => {
     const release = API_MODELS.rs!
     try {

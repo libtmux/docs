@@ -9,7 +9,9 @@ import { API_MODELS } from '../src/lib/api-models'
 import { resolveCoreHome } from '../src/lib/core-home'
 import type { ApiModel } from '@libtmux/api-model/reference'
 import type { CollectionEntry } from 'astro:content'
-import RUST_MODELS from './fixtures/rust-core-home.json'
+import RUST_NATIVE from './fixtures/rust-native-core-apis.json'
+
+const RUST_MODELS = { native: RUST_NATIVE, release: RUST_NATIVE.release }
 
 afterEach(() => vi.unstubAllEnvs())
 

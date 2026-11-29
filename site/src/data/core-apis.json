@@ -34,6 +34,10 @@
         "pane.Pane.split"
       ],
       [
+        {
+          "id": "libtmux_core.SplitPane",
+          "alias": "libtmux_tokio.SplitOptions"
+        },
         "libtmux_tokio.SplitOptions",
         "window.SplitOptions"
       ],
@@ -54,6 +58,7 @@
         "pane.Pane.wait_for_text"
       ],
       [
+        "libtmux_core.PaneWait",
         "libtmux_tokio.PaneWait",
         "pane.PaneWait"
       ],
@@ -132,6 +137,7 @@
         "session.Session.new_window"
       ],
       [
+        "libtmux_core.NewWindow",
         "libtmux_tokio.NewWindowOptions",
         "session.NewWindowOptions"
       ],
@@ -140,6 +146,7 @@
         "window.Window.split"
       ],
       [
+        "libtmux_core.SplitPane",
         "libtmux_tokio.SplitOptions",
         "window.SplitOptions"
       ],
@@ -202,6 +209,7 @@
         "pane.Pane.wait_for_text"
       ],
       [
+        "libtmux_core.PaneWait",
         "libtmux_tokio.PaneWait",
         "pane.PaneWait"
       ],
