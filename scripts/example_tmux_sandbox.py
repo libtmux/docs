@@ -160,11 +160,18 @@ class ExampleTmuxSandbox:
     """Observe explicit tmux endpoints and retire only owned servers."""
 
     def __init__(
-        self, output, env, *, forbid_tmux=False, record_captures=False, explicit_socket=False
+        self,
+        output,
+        env,
+        *,
+        forbid_tmux=False,
+        record_captures=False,
+        explicit_socket=False,
+        directory_prefix="ltx-example-",
     ):
         self.forbid_tmux = forbid_tmux
         self.binary = "" if forbid_tmux else tmux_executable(env)
-        self.directory = Path(tempfile.mkdtemp(prefix="ltx-example-"))
+        self.directory = Path(tempfile.mkdtemp(prefix=directory_prefix))
         self.directory.chmod(0o700)
         self.trace = output / "tmux-commands.jsonl"
         self.capture_trace = output / "native-captures.jsonl"

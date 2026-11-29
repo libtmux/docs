@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 import { execFileSync } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { homedir, tmpdir } from 'node:os'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { homedir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { PORTS, productAvailable } from '../site/src/lib/ports.ts'
 import { resolveCheckout } from './lib/port-checkout.mjs'
 import { captureProtocol } from './lib/mcp-protocol.mjs'
+import { createTmuxTestSandbox } from './lib/tmux-test-sandbox.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const expand = (path) => path.startsWith('~/') ? join(homedir(), path.slice(2)) : path
@@ -34,7 +35,7 @@ const commands = {
     '--enable-tool', 'tmux_run',
   ],
   ts: ['bun', 'packages/mcp/src/server.ts'],
-  rs: ['target/debug/tmux-mcp'],
+  rs: ['target/debug/tmux-mcp', '--socket-name', 'libtmux-docs-protocol'],
   java: ['libtmux-mcp/build/install/libtmux-mcp/bin/libtmux-mcp'],
   csharp: ['dotnet', 'src/LibTmux.Mcp/bin/Release/net10.0/LibTmux.Mcp.dll'],
   cxx: ['build/cxx-dev/apps/mcp/libtmux-mcp-server', '--socket-name', 'libtmux-docs-protocol'],
@@ -126,33 +127,36 @@ for (const port of relevant) {
   const override = process.env[`LIBTMUX_DOCS_MCP_COMMAND_${port.slug.toUpperCase()}`]
   const cwd = port.slug === 'go' ? join(checkout, 'mcp') : checkout
   const selection = selections[port.slug]
-  const socketRoot = mkdtempSync(join(tmpdir(), `libtmux-docs-mcp-${port.slug}-`))
+  const sandbox = createTmuxTestSandbox(`libtmux-docs-mcp-${port.slug}-`)
+  const socketRoot = sandbox.directory
   const socket = join(socketRoot, `tmux-${process.getuid?.() ?? ''}`, 'libtmux-docs-protocol')
   const environment = {
+    ...sandbox.env,
     ...Object.fromEntries(selectionVariables.map((key) => [key, undefined])),
     ...(['ruby', 'julia'].includes(port.slug) ? {} : selection),
-    TMUX: undefined, TMUX_PANE: undefined, TMUX_TMPDIR: socketRoot, LIBTMUX_SOCKET: 'libtmux-docs-protocol',
+    LIBTMUX_SOCKET: port.slug === 'rs' ? undefined : 'libtmux-docs-protocol',
     ...(port.slug === 'julia' && !override ? { JULIA_PROJECT: join(socketRoot, 'julia-env') } : {}),
   }
   let protocol
   let failure
   try {
+    sandbox.validate(environment)
     const goBinary = join(socketRoot, 'libtmux-mcp')
     // Dependency downloads and compilation precede the protocol deadline.
     if (!override) {
       if (port.slug === 'julia') execFileSync('julia', ['--startup-file=no', '-e',
         'using Pkg; Pkg.activate(ARGS[1]); Pkg.develop([Pkg.PackageSpec(path=ARGS[2]), Pkg.PackageSpec(path=joinpath(ARGS[2], "packages", "LibTmuxMCP"))]); Pkg.instantiate(); Pkg.precompile()',
         environment.JULIA_PROJECT, checkout,
-      ], { cwd: checkout, stdio: 'inherit' })
+      ], { cwd: checkout, env: { ...process.env, ...environment }, stdio: 'inherit' })
       for (const [build, ...buildArgs] of builds[port.slug] ?? []) {
-        execFileSync(build, buildArgs, { cwd: checkout, stdio: 'inherit' })
+        execFileSync(build, buildArgs, { cwd: checkout, env: { ...process.env, ...environment }, stdio: 'inherit' })
       }
-      if (port.slug === 'go') execFileSync('go', ['build', '-mod=readonly', '-o', goBinary, './cmd/libtmux-mcp'], { cwd, stdio: 'inherit' })
+      if (port.slug === 'go') execFileSync('go', ['build', '-mod=readonly', '-o', goBinary, './cmd/libtmux-mcp'], { cwd, env: { ...process.env, ...environment }, stdio: 'inherit' })
     }
     // These applications inspect a borrowed endpoint during startup.
-    if (['ruby', 'julia'].includes(port.slug)) execFileSync('tmux', [
+    if (['ruby', 'julia'].includes(port.slug)) sandbox.run([
       '-L', 'libtmux-docs-protocol', '-f', '/dev/null', 'new-session', '-d', '-s', 'docs', '/bin/cat',
-    ], { env: { ...process.env, ...environment }, stdio: 'inherit' })
+    ], environment)
     const [command, ...args] = override ? JSON.parse(override) : port.slug === 'go' ? [goBinary] : commands[port.slug]
     protocol = await captureProtocol({ command, args, cwd, env: environment })
     if (sourceRevision(checkout, port.slug) !== revision) throw new Error(`${port.slug}: source revision changed during discovery`)
@@ -162,12 +166,12 @@ for (const port of relevant) {
   } finally {
     const cleanupErrors = []
     try {
-      if (existsSync(socket)) execFileSync('tmux', ['-S', socket, 'kill-server'], { stdio: 'inherit' })
+      if (existsSync(socket)) sandbox.run(['-S', socket, 'kill-server'], environment)
     } catch (error) {
       cleanupErrors.push(error)
     }
     try {
-      rmSync(socketRoot, { recursive: true, force: true })
+      sandbox.remove()
     } catch (error) {
       cleanupErrors.push(error)
     }
