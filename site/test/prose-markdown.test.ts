@@ -421,7 +421,7 @@ describe('prose Markdown links', () => {
     const exportedUrls = urls(exported.body)
     visit(fromMarkdown(exported.body), 'definition', (node) => { exportedUrls.push(node.url) })
     expect(expected).toContain('https://github.com/libtmux/libtmux-rs/blob/15cfa2b1845d9894c93d8025d8b83e75d756f073/crates/libtmux/src/formats.rs')
-    expect(expected).toContain('https://github.com/libtmux/libtmux-rs/blob/8d2cbe49439bdfa58336919d75f8876811e779a6/crates/libtmux-core/src/formats/catalog.rs')
+    expect(expected).toContain('https://github.com/libtmux/libtmux-rs/blob/master/crates/libtmux-core/src/formats/catalog.rs')
     for (const href of expected) expect(exportedUrls).toContain(href)
     expect(exampleBytes(exported.body)).toEqual(exampleBytes(resolvePortCode(content, 'rs')))
     expect(exported.body).toContain('id="a-generated-data-table-under-a-hand-written-surface"')

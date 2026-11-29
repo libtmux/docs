@@ -62,4 +62,4 @@ identify one attached client when several clients may be attached, so client
 tokens such as `client_name` require a client context.
 
 [released-formats]: https://github.com/libtmux/libtmux-rs/blob/15cfa2b1845d9894c93d8025d8b83e75d756f073/crates/libtmux/src/formats.rs
-[native-formats]: https://github.com/libtmux/libtmux-rs/blob/8d2cbe49439bdfa58336919d75f8876811e779a6/crates/libtmux-core/src/formats/catalog.rs
+[native-formats]: https://github.com/libtmux/libtmux-rs/blob/master/crates/libtmux-core/src/formats/catalog.rs

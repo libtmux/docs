@@ -283,7 +283,7 @@ describe('port prose ownership', () => {
     const html = (await renderer.render(content, { frontmatter: data })).code
     const repository = 'https://github.com/libtmux/libtmux-rs'
     const released = '15cfa2b1845d9894c93d8025d8b83e75d756f073'
-    const native = '8d2cbe49439bdfa58336919d75f8876811e779a6'
+    const native = 'master'
     for (const path of ['formats.rs', 'snapshot.rs']) {
       expect(html).toContain(`href="${repository}/blob/${released}/crates/libtmux/src/${path}"`)
     }

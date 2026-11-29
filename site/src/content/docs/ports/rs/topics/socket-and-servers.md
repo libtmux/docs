@@ -65,4 +65,4 @@ A restarted server can reuse a socket path while having different state. Do
 not treat a matching path as proof that a cached object still exists.
 
 [released-builder]: https://github.com/libtmux/libtmux-rs/blob/15cfa2b1845d9894c93d8025d8b83e75d756f073/crates/libtmux/src/server/builder.rs
-[native-builder]: https://github.com/libtmux/libtmux-rs/blob/8d2cbe49439bdfa58336919d75f8876811e779a6/crates/libtmux-tokio/src/server/builder.rs
+[native-builder]: https://github.com/libtmux/libtmux-rs/blob/master/crates/libtmux-tokio/src/server/builder.rs
