@@ -447,7 +447,7 @@ jobs:
         working-directory: port
         run: bun install --frozen-lockfile
       - if: matrix.port == 'java' || matrix.port == 'kotlin' || matrix.port == 'scala' || matrix.port == 'clojure'
-        uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           # The repository's Gradle conventions compile and run on JDK 25.
