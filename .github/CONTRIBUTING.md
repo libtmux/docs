@@ -333,7 +333,9 @@ directory and never stops a server that existed before the example.
 Source-bound Rust MCP discovery selects its private socket with the public
 `--socket-name` option. Collectors probing an ambient socket selector set
 only that selector after removing inherited selection. Both paths use the
-same executable wrapper and private-directory checks.
+same executable wrapper and private-directory checks. If stopping the owned
+MCP daemon fails, the collector fails and reports the retained private
+directory so its socket remains available for inspection and cleanup.
 
 Keep these test variables in harness configuration. Published libraries,
 workspace commands, MCP servers and displayed programs use their normal

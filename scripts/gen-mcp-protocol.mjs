@@ -170,13 +170,15 @@ for (const port of relevant) {
     } catch (error) {
       cleanupErrors.push(error)
     }
-    try {
-      sandbox.remove()
-    } catch (error) {
-      cleanupErrors.push(error)
+    if (!cleanupErrors.length) {
+      try {
+        sandbox.remove()
+      } catch (error) {
+        cleanupErrors.push(error)
+      }
     }
     if (cleanupErrors.length) throw new AggregateError(failure ? [failure, ...cleanupErrors] : cleanupErrors,
-      `${port.slug}: MCP discovery cleanup failed`)
+      `${port.slug}: MCP discovery cleanup failed; private namespace: ${socketRoot}`)
   }
   const payload = {
     generated: 'scripts/gen-mcp-protocol.mjs',

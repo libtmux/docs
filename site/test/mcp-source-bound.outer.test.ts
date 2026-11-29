@@ -96,7 +96,9 @@ createInterface({ input: process.stdin }).on('line', (line) => {
   console.log(JSON.stringify({ jsonrpc: '2.0', id: message.id, result }))
 })
 `)
-    const env: NodeJS.ProcessEnv = { ...process.env, HOME: join(directory, 'empty-home'),
+    const temporary = join(directory, 'tmp')
+    mkdirSync(temporary)
+    const env: NodeJS.ProcessEnv = { ...process.env, HOME: join(directory, 'empty-home'), TMPDIR: temporary,
       PATH: `${dirname(fallback)}:${process.env.PATH}`,
       LIBTMUX_DOCS_PORT: slug, LIBTMUX_DOCS_SOURCE_SHA: coreSha,
       [`LIBTMUX_DOCS_CHECKOUT_${slug.toUpperCase()}`]: checkout, LIBTMUX_DOCS_MCP_PY: checkout,
@@ -419,7 +421,11 @@ await import(${JSON.stringify(pathToFileURL(join(directory, 'server.mjs')).href)
       expect(call.mode).toBe(0o700)
       for (const name of ['tmux', 'pane', 'socket', 'legacyName', 'legacyPath']) expect(call[name], name).toBeUndefined()
     }
-    expect(existsSync(calls[0].tmp)).toBe(false)
+    expect(existsSync(calls[0].tmp)).toBe(scenario.includes('cleanup'))
+    if (scenario.includes('cleanup')) {
+      expect(existsSync(join(calls[0].tmp, `tmux-${process.getuid!()}`, 'libtmux-docs-protocol'))).toBe(true)
+      expect(result.stderr).toContain(calls[0].tmp)
+    }
     if (scenario === 'success') {
       expect(result.status, result.stderr).toBe(0)
       expect(JSON.parse(readFileSync(snapshot, 'utf8')).protocol.tools).toEqual([tool])
