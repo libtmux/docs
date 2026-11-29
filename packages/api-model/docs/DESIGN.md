@@ -19,8 +19,8 @@ Tree-sitter parses. It does not resolve. That boundary is not a limitation to
 work around; it is the thing to design against, and measuring it was the first
 real result here.
 
-Running the Python extractor over `libtmux/pane.py` and diffing against the
-page gp-sphinx publishes for the same module:
+The original single-file measurement compared `libtmux/pane.py` with the
+gp-sphinx reference for that module.
 
 | | count |
 |---|---|
@@ -51,26 +51,24 @@ extensions attach members to a type declared elsewhere in the same way.
 
 ### Result
 
-That pass closes the gap completely. Extracting `~/work/python/libtmux/src`
-with `privateMembers` and `specialMembers` on, and diffing `Pane`'s members
-against every `id="libtmux.Pane.*"` anchor gp-sphinx emits:
+The coverage test extracts the libtmux release pinned in the `testing`
+dependency group. For 0.68.0 it finds all 251 member anchors from the
+upstream `Pane` page, including `libtmux.Pane.client_utf8`. With
+`specialMembers` enabled it also finds `__enter__`, `__eq__`, `__exit__`,
+`__getitem__`, and `__repr__`, for 256 members in total.
+[Captured anchors](../test/fixtures/gp-sphinx-libtmux-0.68.0-pane-anchors.txt)
 
-| | count |
-|---|---|
-| gp-sphinx anchors | 251 |
-| Extracted members | 257 |
-| **In gp-sphinx, missing here** | **0** |
+When updating the pin, run these commands in a checkout of the matching
+libtmux tag to build its HTML and capture the member IDs.
 
-The six extras are all explained. Five are dunders — `__enter__`, `__eq__`,
-`__exit__`, `__getitem__`, `__repr__` — which libtmux's `conf.py` does not
-list in `:special-members:`; a flag, and arguably one the site should keep on.
-The sixth, `client_utf8`, *is* rendered by gp-sphinx: it appears on the page
-with a signature but no `id` anchor, because the name reaches `Pane` twice
-through the MRO and Sphinx anchors only the first. So the real comparison is
-257 against 252, and every difference is a deliberate visibility choice.
+```sh
+uv run --locked --group docs sphinx-build -b html docs _build/html
+rg -o --no-filename --replace '$1' ' id="(libtmux\.Pane\.[^"]+)"' \
+  _build/html/api/libtmux.pane.html | LC_ALL=C sort -u
+```
 
-2,024 symbols across the whole package: 1,311 attributes, 416 methods, 96
-constants, 73 functions, 62 properties, 36 classes, 30 exceptions.
+Save the sorted output as `test/fixtures/gp-sphinx-libtmux-<version>-pane-anchors.txt`
+in this package. The test selects the fixture by the installed version.
 
 ### Inheritance is resolved depth-first, not by C3
 

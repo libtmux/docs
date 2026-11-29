@@ -6,7 +6,6 @@ libtmux.Pane._show_option_raw
 libtmux.Pane._show_options
 libtmux.Pane._show_options_dict
 libtmux.Pane._show_options_raw
-libtmux.Pane._tmux_bin
 libtmux.Pane.active_window_index
 libtmux.Pane.alternate_saved_x
 libtmux.Pane.alternate_saved_y
@@ -47,6 +46,7 @@ libtmux.Pane.client_termtype
 libtmux.Pane.client_tty
 libtmux.Pane.client_uid
 libtmux.Pane.client_user
+libtmux.Pane.client_utf8
 libtmux.Pane.client_width
 libtmux.Pane.client_written
 libtmux.Pane.clock_mode
