@@ -11,10 +11,12 @@ const hash = (code: string) => createHash('sha256').update(code).digest('hex')
 const revision = 'a'.repeat(40)
 const source = 'fn main() { println!("mixed runtime"); }\n'
 const socketCommand = readFileSync(new URL('./fixtures/rust-mixed-run-command.sh', import.meta.url), 'utf8').trimEnd()
+const publicSocketCommand = readFileSync(new URL('./fixtures/rust-mixed-public-run-command.sh', import.meta.url), 'utf8').trimEnd()
+const nativeFixtureCommand = readFileSync(new URL('./fixtures/rust-native-fixture-run-command.sh', import.meta.url), 'utf8').trimEnd()
 const setup = `$ cargo init --name example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev ${revision} libtmux\n`
 const copy = (text: string) => text.replace(/\n$/, '').replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('\n', '&#127;')
 
-function fixture(split = true, externalSocket = false) {
+function fixture(split = true, externalSocket = false, socketRecipe = socketCommand) {
   const root = mkdtempSync(join(tmpdir(), 'rust-copy-proof-'))
   dirs.push(root)
   const sourceRoot = join(root, 'source')
@@ -30,7 +32,7 @@ function fixture(split = true, externalSocket = false) {
   const programs = split ? [['libtmux-tokio', 'construction', 'libtmux_tokio.Server'], ['libtmux', 'mixed', 'libtmux_core.CreatedSession.pane']]
     : [['libtmux', 'construction', 'server.Server']]
   for (const [name, task, target] of programs) {
-    const runCommand = externalSocket && task === 'mixed' ? socketCommand : 'cargo run --quiet'
+    const runCommand = externalSocket && task === 'mixed' ? socketRecipe : 'cargo run --quiet'
     const file = `crates/${name}/examples/api_${task}.rs`
     const url = `https://github.com/libtmux/libtmux-rs/blob/${revision}/${file}`
     write(join(sourceRoot, file), source)
@@ -54,12 +56,14 @@ function fixture(split = true, externalSocket = false) {
 }
 
 describe('rendered Rust installed-reader proof', () => {
-  it('preserves the complete borrowed-socket recipe from source and both exports', () => {
-    const f = fixture(true, true)
+  it.each([socketCommand, nativeFixtureCommand, publicSocketCommand])(
+    'preserves source-owned borrowed-socket recipe %# in both exports', (recipe) => {
+    const f = fixture(true, true, recipe)
     const mixed = collectRustExampleProof(f).examples.find((entry: any) => entry.sourceProgramId === 'rust-mixed')!
     expect(mixed.externalSocket).toBe(true)
-    expect(mixed.shellRecipe[1]).toBe(socketCommand)
-  })
+    expect(mixed.shellRecipe[1]).toBe(recipe)
+    },
+  )
 
   it('refuses rendered commands that differ from the source-owned run recipe', () => {
     const f = fixture(true, true)

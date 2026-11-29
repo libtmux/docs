@@ -50,6 +50,14 @@ const nativeFixtureCommand = `(
   cargo run --quiet --manifest-path "$fixture" --features test-support --example reader_fixture -- "$reader"
 )`
 
+const publicSocketCommand = socketCommand
+  .replace('  trap cleanup EXIT', '  trap \'status=$?; cleanup || { echo "cleanup failed: $directory" >&2; exit 1; }; exit "$status"\' EXIT')
+  .replace('  tmux -S "$socket" -f /dev/null new-session -d -s fixture\n',
+    '  tmux -S "$socket" -f /dev/null new-session -d -s fixture\n' +
+    '  before=$(tmux -S "$socket" list-sessions -F \'#{pid} #{start_time} #{session_id}\')\n')
+  .replace('  [ "$(tmux -S "$socket" list-sessions -F \'#{session_name}\')" = fixture ]',
+    '  [ "$(tmux -S "$socket" list-sessions -F \'#{pid} #{start_time} #{session_id}\')" = "$before" ]')
+
 const table = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === 'object' && !Array.isArray(value) && !(value instanceof Date)
 
@@ -152,7 +160,7 @@ export function attachCompleteRustExamples(
     require(manifest?.schemaVersion === 1 && manifest.language === 'rust' &&
       Array.isArray(manifest.examples) && manifest.examples.length, 'unsupported or empty manifest')
     const externalSocket = layout && name === 'libtmux' && manifest.examples.length === 1 &&
-      manifest.examples[0].id === 'rust-mixed' && [socketCommand, nativeFixtureCommand].includes(manifest.runCommand)
+      manifest.examples[0].id === 'rust-mixed' && [socketCommand, nativeFixtureCommand, publicSocketCommand].includes(manifest.runCommand)
     require(manifest.nativeInventory === `crates/${name}/docs/public-api.txt` &&
       manifest.programFileName === 'src/main.rs' && (manifest.runCommand === 'cargo run --quiet' || externalSocket) &&
       JSON.stringify(manifest.setupFiles) === JSON.stringify(setup), 'unexpected consumer setup')
@@ -205,6 +213,8 @@ export function attachCompleteRustExamples(
         (value) => typeof value === 'string' && value.trim() && !/[\r\n]/.test(value)), 'task description or expected output is missing')
       require(Array.isArray(program.targets) && program.targets.length, 'API targets are missing')
       const code = codeFor(program.sourceFile)
+      require(!externalSocket || !/\bTestServer\b|::test::/.test(code),
+        'borrowed-socket application programs must use ordinary clients')
       require(layout ? /^\s*(?:async\s+)?fn main\(\)/m.test(code)
         : code.includes('#[tokio::main') && code.includes('async fn main()'), 'program entry point is missing')
       if (layout && code.includes('#[tokio::main')) {
@@ -222,7 +232,9 @@ export function attachCompleteRustExamples(
         sourceUrl: urlFor(program.sourceFile), code,
       }, {
         lang: 'console',
-        intro: externalSocket
+        intro: manifest.runCommand === publicSocketCommand
+          ? 'Run the consumer against a caller-owned private tmux server. The recipe checks that its server identity and existing session survive, then stops the daemon and removes its directory. Operation or cleanup failures exit unsuccessfully and print diagnostics to stderr:'
+          : externalSocket
           ? 'Run the consumer against a caller-owned private fixture. This recipe supplies its socket, checks that only the fixture session remains, then stops the fixture and removes its directory. Failures exit unsuccessfully and print diagnostics to stderr:'
           : 'Run the consumer. Success exits with status 0; setup, operation, deadline or cleanup failures exit unsuccessfully and print diagnostics to stderr:',
         code: `$ ${manifest.runCommand}\n`,

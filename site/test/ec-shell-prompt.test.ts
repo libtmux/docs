@@ -9,12 +9,14 @@ const copied = (lines: string[]) => sessionLines(lines)
   .filter((line) => line.kind !== 'output').map((line) => line.text).join('\n')
 
 describe('console command continuations', () => {
-  it('copies the entire native mixed-reader subshell through the real renderer', async () => {
-    const command = readFileSync(new URL('../../packages/api-model/test/fixtures/rust-mixed-run-command.sh', import.meta.url), 'utf8').trimEnd()
+  it.each(['rust-mixed-run-command.sh', 'rust-mixed-public-run-command.sh'])(
+    'copies the entire %s subshell through the real renderer', async (file) => {
+    const command = readFileSync(new URL(`../../packages/api-model/test/fixtures/${file}`, import.meta.url), 'utf8').trimEnd()
     const renderer = await createRenderer(ecConfig)
     const rendered = await renderer.ec.render({ code: `$ ${command}\nmixed runtime`, language: 'console' })
     expect(select('[data-code]', rendered.renderedGroupAst)?.properties.dataCode).toBe(command.replace(/\n/g, '\x7f'))
-  })
+    },
+  )
 
   it('keeps nested shell groups open while ignoring quoted, escaped and commented parentheses', () => {
     const command = '(\n  printf "%s" "(quoted)" # )\n  echo \\(literal\\)\n  (\n    echo nested\n  )\n)'

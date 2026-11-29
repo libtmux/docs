@@ -6,6 +6,7 @@ import { attachCompleteRustExamples } from '../src/languages/rust-examples.ts'
 const source = { repo: 'libtmux/libtmux-rs', revision: 'a'.repeat(40) }
 const socketCommand = readFileSync(new URL('./fixtures/rust-mixed-run-command.sh', import.meta.url), 'utf8').trimEnd()
 const nativeFixtureCommand = readFileSync(new URL('./fixtures/rust-native-fixture-run-command.sh', import.meta.url), 'utf8').trimEnd()
+const publicSocketCommand = readFileSync(new URL('./fixtures/rust-mixed-public-run-command.sh', import.meta.url), 'utf8').trimEnd()
 const symbol = (id: string, kind: ApiSymbol['kind'], parent?: string): ApiSymbol => ({
   id, name: id.split('.').at(-1)!, slug: id.toLowerCase().replaceAll('.', '-'), kind,
   signatures: [], modifiers: [], ...(parent ? { parent } : {}),
@@ -167,6 +168,40 @@ function splitFixture() {
 }
 
 describe('complete split-crate Rust programs', () => {
+  it('shows the direct public reader with checked server identity and cleanup', () => {
+    const f = splitFixture()
+    f.mixed.runCommand = publicSocketCommand
+    const file = f.mixed.setupFiles[0].sourceFile
+    f.files[file] = f.files[file].replace(', "test-support"', '')
+    attachCompleteRustExamples(f.symbols, f.read, source)
+    const blocks = f.symbols[5].doc!.examples!
+    expect(blocks[1].code).not.toContain('test-support')
+    expect(blocks[3].code).toBe(`$ ${publicSocketCommand}\n`)
+    expect(blocks[3].code).not.toMatch(/reader_fixture|test-support|LIBTMUX_TEST_/)
+    expect(blocks[3].intro).toContain('caller-owned private tmux server')
+    expect(blocks[3].intro).toContain('server identity and existing session')
+  })
+
+  it('refuses fixture APIs inside a borrowed-socket application program', () => {
+    const f = splitFixture()
+    f.mixed.runCommand = socketCommand
+    const file = f.mixed.setupFiles[0].sourceFile
+    f.files[file] = f.files[file].replace(', "test-support"', '')
+    f.files[f.mixed.examples[0].sourceFile] = 'use libtmux::blocking::test::TestServer;\nfn main() {}\n'
+    expect(() => attachCompleteRustExamples(f.symbols, f.read, source)).toThrow('ordinary clients')
+  })
+
+  it.each([
+    ['missing identity check', (value: string) => value.replace(/\n  before=.*\n/, '\n')],
+    ['suppressed cleanup failure', (value: string) => value.replace('cleanup || {', 'cleanup || :; {')],
+    ['unbounded cleanup', (value: string) => value.replace('      [ "$attempts" -lt 100 ] || return 1\n', '')],
+  ])('refuses a public socket recipe with %s', (_name, change) => {
+    const f = splitFixture()
+    f.mixed.runCommand = change(publicSocketCommand)
+    expect(f.mixed.runCommand).not.toBe(publicSocketCommand)
+    expect(() => attachCompleteRustExamples(f.symbols, f.read, source)).toThrow('unexpected consumer setup')
+  })
+
   it('attaches renamed native re-exports to the struct declared by the owning crate', () => {
     const f = splitFixture()
     const origin = 'libtmux_core.receipt.CreatedSession'
