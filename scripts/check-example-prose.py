@@ -232,11 +232,9 @@ def main():
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(code)
     env = example_environment(os.environ)
-    sandbox = None
-    if args.example in ("home", "program"):
-        sandbox = ExampleTmuxSandbox(output, env, forbid_tmux=execution == "pure-values")
-    if sandbox:
-        env = sandbox.env
+    require_owned = args.example in ("home", "program")
+    sandbox = ExampleTmuxSandbox(output, env, forbid_tmux=execution == "pure-values")
+    env = sandbox.env
     results = []
     try:
         for index, command in enumerate(commands):
@@ -288,7 +286,9 @@ def main():
             if exit_code or missing:
                 break
     finally:
-        cleanup = sandbox.finish(view in ("cleanup", "full")) if sandbox else None
+        cleanup = sandbox.finish(
+            require_owned and view in ("cleanup", "full"), allow_no_tmux=not require_owned
+        )
     passed = len(results) == len(commands) and all(
         row["exit"] == 0 and not row["missingOutput"] for row in results
     )

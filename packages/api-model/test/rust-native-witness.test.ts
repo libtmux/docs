@@ -72,13 +72,13 @@ with tempfile.TemporaryDirectory(prefix='capture-api-environment-test-') as temp
         binary = root / name
         binary.write_text('#!' + sys.executable + '\\nprint(' + repr(name) + ')\\n')
         binary.chmod(0o700)
-    source = 'import json, os\\nprint(json.dumps({key: os.environ[key] for key in ' + repr(selectors) + ' if key in os.environ}))\\n'
+    source = 'import json, os, subprocess\\nprint(json.dumps({key: os.environ[key] for key in ' + repr(selectors) + ' if key in os.environ}))\\nprint(subprocess.check_output(["tmux", "-V"], text=True).strip())\\n'
     command = shlex.quote(sys.executable) + ' main.py'
     revision = 'a' * 40
     example = dict(port='py', page='ports/py/reference/server', symbol='server.Server',
                    sourceRevision=revision, files=[dict(name='main.py', block=0,
                    sha256=hashlib.sha256(source.encode()).hexdigest())],
-                   consoleBlocks=[1], shellRecipe=[command], expectedOutputs=[['{}']])
+                   consoleBlocks=[1], shellRecipe=[command], expectedOutputs=[['{}', 'selected-tmux']])
     manifest = root / 'examples.json'
     manifest.write_text(json.dumps(dict(examples=[example])))
     model = root / 'model.json'
@@ -96,6 +96,121 @@ with tempfile.TemporaryDirectory(prefix='capture-api-environment-test-') as temp
     assert result.returncode == 0, (result.stdout, result.stderr)
     record = json.loads((output / 'result.json').read_text())
     assert record['passed'] and record['tmuxVersion'] == 'selected-tmux', record
+    print(json.dumps(True))`)).toBe(true)
+  })
+
+  it('routes default and named sockets into a fresh marked 0700 directory', () => {
+    expect(python(`
+import os, pathlib, stat, subprocess, sys, tempfile
+with tempfile.TemporaryDirectory(prefix='capture-directory-test-') as temporary:
+    root = pathlib.Path(temporary)
+    binary = root / 'tmux'
+    binary.write_text('#!' + sys.executable + '\\n')
+    binary.chmod(0o700)
+    directories = set()
+    for index, (args, name) in enumerate([
+        (['-N', 'list-sessions'], 'default'),
+        (['-L', 'named', '-N', 'list-sessions'], 'named'),
+        (['-Ljoined', '-N', 'list-sessions'], 'joined')
+    ]):
+        output = root / str(index)
+        output.mkdir()
+        recorder = sandbox.ExampleTmuxSandbox(output, dict(os.environ,
+            PATH=str(root) + os.pathsep + os.environ['PATH'],
+            TMUX_TMPDIR='/must-not-use', LIBTMUX_TEST_SANDBOX='/must-not-use'))
+        try:
+            assert stat.S_IMODE(recorder.directory.stat().st_mode) == 0o700
+            assert recorder.env.get('LIBTMUX_TEST_SANDBOX') == recorder.env['TMUX_TMPDIR'] == str(recorder.directory)
+            directories.add(str(recorder.directory))
+            subprocess.run(['tmux', *args], env=recorder.env, check=True)
+            entry = json.loads(recorder.trace.read_text())
+            assert entry['socket'] == str(recorder.directory / ('tmux-' + str(os.getuid())) / name)
+            assert entry['directoryRouted'] is True
+        finally:
+            report = recorder.finish(True)
+        assert report['passed'] and not recorder.directory.exists(), report
+    assert len(directories) == 3
+    print(json.dumps(True))`)).toBe(true)
+  })
+
+  it('rejects missing, blank, mismatched and non-private directory markers before dispatch', () => {
+    expect(python(`
+import os, pathlib, subprocess, sys, tempfile
+with tempfile.TemporaryDirectory(prefix='capture-marker-test-') as temporary:
+    root = pathlib.Path(temporary)
+    invoked = root / 'invoked'
+    binary = root / 'tmux'
+    binary.write_text('#!' + sys.executable + '\\nfrom pathlib import Path\\nPath(' + repr(str(invoked)) + ').touch()\\n')
+    binary.chmod(0o700)
+    for index, case in enumerate(['missing', 'empty', 'whitespace', 'mismatch', 'mode']):
+        output = root / str(index)
+        output.mkdir()
+        recorder = sandbox.ExampleTmuxSandbox(output, dict(os.environ,
+            PATH=str(root) + os.pathsep + os.environ['PATH']))
+        env = dict(recorder.env)
+        if case == 'missing': env.pop('LIBTMUX_TEST_SANDBOX', None)
+        elif case == 'empty': env['LIBTMUX_TEST_SANDBOX'] = ''
+        elif case == 'whitespace': env['LIBTMUX_TEST_SANDBOX'] = ' \\t'
+        elif case == 'mismatch': env['LIBTMUX_TEST_SANDBOX'] = str(root)
+        else: recorder.directory.chmod(0o755)
+        try:
+            result = subprocess.run(['tmux', '-L', 'owned', 'new-session', '-d'],
+                                    env=env, capture_output=True)
+            assert result.returncode == 125 and not invoked.exists(), (case, result.returncode)
+        finally:
+            recorder.directory.chmod(0o700)
+            recorder.finish(False)
+    print(json.dumps(True))`)).toBe(true)
+  })
+
+  it('allows an explicit private socket without a directory marker', () => {
+    expect(python(`
+import os, pathlib, subprocess, sys, tempfile
+with tempfile.TemporaryDirectory(prefix='capture-explicit-path-test-') as temporary:
+    root = pathlib.Path(temporary)
+    binary = root / 'tmux'
+    binary.write_text('#!' + sys.executable + '\\n')
+    binary.chmod(0o700)
+    recorder = sandbox.ExampleTmuxSandbox(root, dict(os.environ,
+        PATH=str(root) + os.pathsep + os.environ['PATH']))
+    recorder.env.pop('LIBTMUX_TEST_SANDBOX', None)
+    subprocess.run(['tmux', '-S', str(root / 'private.sock'), 'list-sessions'],
+                   env=recorder.env, check=True)
+    report = recorder.finish(True)
+    assert report['passed'] and not recorder.directory.exists(), report
+    print(json.dumps(True))`)).toBe(true)
+  })
+
+  it('refuses directory-routed teardown after the marker is removed', () => {
+    expect(python(`
+import os, pathlib, socket, subprocess, sys, tempfile
+with tempfile.TemporaryDirectory(prefix='capture-teardown-marker-test-') as temporary:
+    root = pathlib.Path(temporary)
+    invoked = root / 'invoked'
+    binary = root / 'tmux'
+    binary.write_text('#!' + sys.executable + '\\nfrom pathlib import Path\\nPath(' + repr(str(invoked)) + ').touch()\\n')
+    binary.chmod(0o700)
+    recorder = sandbox.ExampleTmuxSandbox(root, dict(os.environ,
+        PATH=str(root) + os.pathsep + os.environ['PATH']))
+    parent = recorder.directory / ('tmux-' + str(os.getuid()))
+    parent.mkdir(mode=0o700)
+    path = parent / 'default'
+    recorder.trace.write_text(json.dumps(dict(socket=str(path), existed=False,
+                                             directoryRouted=True)) + '\\n')
+    try:
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as listener:
+            listener.bind(str(path))
+            listener.listen(1024)
+            recorder.env.pop('LIBTMUX_TEST_SANDBOX', None)
+            try:
+                recorder.finish(False)
+            except ValueError:
+                assert not invoked.exists()
+            else:
+                raise AssertionError('unmarked directory-routed teardown was accepted')
+    finally:
+        recorder.env['LIBTMUX_TEST_SANDBOX'] = str(recorder.directory)
+        recorder.finish(False)
     print(json.dumps(True))`)).toBe(true)
   })
 

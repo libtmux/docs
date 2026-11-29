@@ -15,6 +15,7 @@ import argparse
 import contextlib
 import errno
 import hashlib
+import inspect
 import json
 import os
 import re
@@ -55,12 +56,37 @@ def tmux_executable(env):
     return str(Path(binary).resolve())
 
 
+def require_sandbox_directory(env):
+    """Require matching markers on the private directory used by default and -L sockets."""
+    marker = env.get("LIBTMUX_TEST_SANDBOX", "")
+    directory = env.get("TMUX_TMPDIR", "")
+    path = Path(directory)
+    message = (
+        "Directory-routed tmux requires matching LIBTMUX_TEST_SANDBOX and TMUX_TMPDIR "
+        "on a private 0700 directory"
+    )
+    if not marker.strip() or marker != directory or not path.is_absolute():
+        raise ValueError(message)
+    try:
+        metadata = path.lstat()
+    except OSError as error:
+        raise ValueError(message) from error
+    if (
+        not stat.S_ISDIR(metadata.st_mode)
+        or stat.S_IMODE(metadata.st_mode) != 0o700
+        or metadata.st_uid != os.getuid()
+    ):
+        raise ValueError(message)
+    return path
+
+
 class SocketSelection(TypedDict):
     """The endpoint and prior ownership recorded by the tmux wrapper."""
 
     socket: str
     existed: bool
     aliasOf: str | None
+    directoryRouted: bool
 
 
 def socket_running(path):
@@ -139,6 +165,7 @@ class ExampleTmuxSandbox:
         self.forbid_tmux = forbid_tmux
         self.binary = "" if forbid_tmux else tmux_executable(env)
         self.directory = Path(tempfile.mkdtemp(prefix="ltx-example-"))
+        self.directory.chmod(0o700)
         self.trace = output / "tmux-commands.jsonl"
         self.capture_trace = output / "native-captures.jsonl"
         self.selection_refusals = output / "tmux-selection-refusals.jsonl"
@@ -146,8 +173,17 @@ class ExampleTmuxSandbox:
         bindir.mkdir()
         wrapper = bindir / "tmux"
         wrapper.write_text(f"""#!{sys.executable}
-import json, os, re, subprocess, sys
+import json, os, re, stat, subprocess, sys
 from pathlib import Path
+
+{inspect.getsource(require_sandbox_directory)}
+def refuse(message):
+    descriptor = os.open({str(self.selection_refusals)!r},
+                         os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
+    os.write(descriptor, (json.dumps(sys.argv[1:]) + '\\n').encode())
+    os.close(descriptor)
+    sys.stderr.write(message + '\\n')
+    raise SystemExit(125)
 
 for name in {SOCKET_SELECTORS!r}:
     os.environ.pop(name, None)
@@ -159,6 +195,9 @@ if {forbid_tmux!r}:
     raise SystemExit(125)
 args = sys.argv[1:]
 endpoint = None
+explicit = False
+directory_routed = True
+socket_name = 'default'
 i = 0
 while i < len(args) and args[i].startswith('-'):
     option = args[i]
@@ -171,12 +210,26 @@ while i < len(args) and args[i].startswith('-'):
         value = args[i + 1]
         if option == '-S':
             endpoint = str(Path(value).absolute())
-        elif option == '-L' and '/' not in value:
-            endpoint = str(Path(os.environ['TMUX_TMPDIR']) /
-                           ('tmux-' + str(os.getuid())) / value)
+            explicit = True
+            directory_routed = False
+        elif option == '-L':
+            endpoint = None
+            explicit = True
+            directory_routed = True
+            socket_name = value
         i += 2
     else:
         i += 1
+if {explicit_socket!r} and not explicit and sys.argv[1:] != ['-V']:
+    refuse('native proof requires an explicit socket')
+if directory_routed and sys.argv[1:] != ['-V']:
+    try:
+        directory = require_sandbox_directory(os.environ)
+    except ValueError as error:
+        refuse(str(error))
+    if '/' in socket_name or socket_name in ('', '.', '..'):
+        refuse('Directory-routed tmux requires a socket name within its private directory')
+    endpoint = str(directory / ('tmux-' + str(os.getuid())) / socket_name)
 if endpoint:
     alias = None
     trace = Path({str(self.trace)!r})
@@ -195,18 +248,12 @@ if endpoint:
                 break
     entry = json.dumps(dict(socket=endpoint,
                             existed=Path(endpoint).exists(), aliasOf=alias,
+                            directoryRouted=directory_routed,
                             args=sys.argv[1:]))
     descriptor = os.open({str(self.trace)!r},
                          os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
     os.write(descriptor, (entry + '\\n').encode())
     os.close(descriptor)
-if {explicit_socket!r} and endpoint is None and sys.argv[1:] != ['-V']:
-    descriptor = os.open({str(self.selection_refusals)!r},
-                         os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
-    os.write(descriptor, (json.dumps(sys.argv[1:]) + '\\n').encode())
-    os.close(descriptor)
-    sys.stderr.write('native proof requires an explicit socket\\n')
-    raise SystemExit(125)
 if {record_captures!r} and endpoint and args.count('capture-pane') == 1:
     capture = args[args.index('capture-pane') + 1:]
     if ';' in capture:
@@ -248,13 +295,14 @@ os.execv({self.binary!r}, [{self.binary!r}, *sys.argv[1:]])
             example_environment(env),
             PATH=f"{bindir}{os.pathsep}{env['PATH']}",
             TMUX_TMPDIR=str(self.directory),
+            LIBTMUX_TEST_SANDBOX=str(self.directory),
             TMUX_BIN=str(wrapper),
             LIBTMUX_TMUX=str(wrapper),
             LIBTMUX_NATIVE_TMUX=self.binary,
             LIBTMUX_TEST_TMUX=str(wrapper),
         )
 
-    def finish(self, require_cleanup):
+    def finish(self, require_cleanup, *, allow_no_tmux=False):
         """Record cleanup and stop only servers created by this example."""
         if self.forbid_tmux:
             invocations = self.trace.read_text().splitlines() if self.trace.exists() else []
@@ -273,6 +321,8 @@ os.execv({self.binary!r}, [{self.binary!r}, *sys.argv[1:]])
                 first.setdefault(entry["socket"], entry)
         endpoints = []
         for name, entry in first.items():
+            if entry.get("directoryRouted"):
+                require_sandbox_directory(self.env)
             path = Path(name)
             running = not wait_for_socket_exit(path) if require_cleanup else socket_running(path)
             row = {
@@ -286,7 +336,7 @@ os.execv({self.binary!r}, [{self.binary!r}, *sys.argv[1:]])
                 if running:
                     result = subprocess.run(
                         [self.binary, "-S", name, "kill-server"],
-                        env=self.env,
+                        env=example_environment(self.env),
                         capture_output=True,
                         text=True,
                         timeout=5,
@@ -313,7 +363,7 @@ os.execv({self.binary!r}, [{self.binary!r}, *sys.argv[1:]])
             "required": require_cleanup,
             "endpoints": endpoints,
             "passed": not refused
-            and bool(endpoints)
+            and (bool(endpoints) or allow_no_tmux)
             and all(
                 (not row["preexisting"] or row["aliasOf"] in first)
                 and not row["runningAfterHarness"]
