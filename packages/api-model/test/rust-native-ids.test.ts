@@ -12,7 +12,7 @@ const split = model.nativeProvenance?.files.some((file) => file.path === 'crates
 const idOwner = (name: string) => split ? `libtmux_core.target.${name}` : `target.${name}`
 const idPublic = (name: string) => split ? `libtmux_core.${name}` : `target.${name}`
 const controlOwner = split ? 'libtmux_core.control.events' : 'control'
-const subscriptionOwner = split ? 'libtmux_tokio.control' : 'control'
+const subscriptionOwner = split ? 'libtmux_core.control' : 'control'
 
 describe('native Rust ID declarations', () => {
   it.each([
