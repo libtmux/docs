@@ -353,6 +353,9 @@ if [ -n "${LIBTMUX_DOCS_SOURCE_SHA:-}" ]; then
   '; then
     node "$script_dir/gen-mcp-protocol.mjs" --port "$LIBTMUX_DOCS_PORT" --source-bound
     node "$script_dir/gen-mcp-tools.mjs" --port "$LIBTMUX_DOCS_PORT" --source-bound
+    # A recording that no longer holds against the regenerated snapshot is shown as requests only.
+    # The check warns and exits 0, so the publish goes ahead (record 0092).
+    node "$script_dir/check-mcp-recording.mjs" --port "$LIBTMUX_DOCS_PORT"
   fi
 fi
 node "$script_dir/gen-example-sources.mjs"

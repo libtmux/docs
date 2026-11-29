@@ -540,6 +540,19 @@ checkout is present — a partial matrix looks exactly like a finding. Ports
 whose product status is unpublished, such as Lua, are excluded explicitly.
 
 ```console
+$ node scripts/check-mcp-recording.mjs --port go
+```
+
+Checks whether a port's recorded MCP session still holds against the
+`mcp-protocol` snapshot, the rule the page applies before it plays the
+recording (`recordingHolds`). A recording that no longer holds prints a GitHub
+Actions `::warning` that names the port and the failing condition, and the
+script still exits 0. `build-site.sh` runs it after a port's own build
+regenerates the snapshot at the port's head, so drift shows in the build log
+instead of as a page that quietly falls back to requests only. `--snapshot` and
+`--transcript` read other files; with no port (a shell build) it prints nothing.
+
+```console
 $ node scripts/gen-registry.mjs
 ```
 
