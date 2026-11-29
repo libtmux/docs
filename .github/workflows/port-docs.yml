@@ -874,15 +874,20 @@ jobs:
       - name: Check the Rust workspace model and complete examples
         if: matrix.port == 'rs'
         working-directory: docs
+        env:
+          DOCS_VERSION: ${{ matrix.version }}
         run: |
           time node site/node_modules/vitest/vitest.mjs run --root packages/api-model \
             test/rust-workspace.test.ts test/rust-examples.test.ts test/rust-native-ids.test.ts \
             test/rust.test.ts test/cargo-features.test.ts test/extensions.test.ts \
             test/rust-native-witness.test.ts test/rust-proof.test.ts test/rust-snapshots.test.ts \
             test/rust-archives.test.ts test/rust-repeat.test.ts test/rust-concepts.test.ts
-          time node site/node_modules/vitest/vitest.mjs run --root site \
+          time env LIBTMUX_DOCS_TEST_SOURCE_ONLY=1 \
+            node site/node_modules/vitest/vitest.mjs run --root site \
             test/port-docs-identity.test.ts test/port-docs-runtime.test.ts test/ec-shell-prompt.test.ts \
             test/example-launchers.test.ts test/mcp-source-bound.outer.test.ts test/prompts.test.ts
+          time env LIBTMUX_DOCS_TEST_RUST_TREE="$PWD/_site/en/rs/$DOCS_VERSION" \
+            node site/node_modules/vitest/vitest.mjs run --root site test/rust-port-output.test.ts
 
       - name: Repeat the native Rust render from clean pinned worktrees
         if: matrix.port == 'rs'
