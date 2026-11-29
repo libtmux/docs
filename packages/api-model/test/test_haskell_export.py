@@ -15,6 +15,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location("haskell_export", ROOT / "scripts/export-haskell.py")
+assert SPEC is not None and SPEC.loader is not None, "Cannot load the Haskell API exporter"
 EXPORT = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(EXPORT)
 FIXTURE = ROOT / "test/fixtures/haskell-native"
@@ -244,11 +245,11 @@ class _ObservationExportTest(unittest.TestCase):
             with self.subTest(line=line):
                 inputs = _profile_inputs()
                 html = inputs[0]["LibTmux.Snapshot"]
-                anchor = (
-                    re.search(r"src/LibTmux.Internal.Graph.html#line-\d+", html)[0]
-                    if line
-                    else "src/LibTmux.Internal.Graph.html#Session"
-                )
+                anchor = "src/LibTmux.Internal.Graph.html#Session"
+                if line:
+                    match = re.search(r"src/LibTmux.Internal.Graph.html#line-\d+", html)
+                    assert match is not None, "Fixture is missing its native source line link"
+                    anchor = match[0]
                 replacement = "src/LibTmux.Internal.Graph.html#" + (
                     "line-999999" if line else "Absent"
                 )
