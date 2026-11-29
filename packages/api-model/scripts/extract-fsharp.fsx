@@ -28,6 +28,16 @@ type Declaration = {
 }
 
 let declarations = ResizeArray<Declaration>()
+
+// SDK 10.0.403 and earlier carry record items as SynField; SDK 10.0.404 carries
+// SynFieldOrSpread, whose Field case wraps a SynField and whose Spread case is skipped.
+let recordFields (items: 'item list) : SynField list =
+    items |> List.choose (fun item ->
+        match box item with
+        | :? SynField as field -> Some field
+        | boxed ->
+            let case, values = FSharp.Reflection.FSharpValue.GetUnionFields(boxed, boxed.GetType())
+            if case.Name = "Field" then Some (values[0] :?> SynField) else None)
 let checker = FSharpChecker.Create()
 let publicAccess = function None | Some (SynAccess.Public _) -> true | _ -> false
 let qualify owner name = if String.IsNullOrEmpty owner then name else owner + "." + name
@@ -100,8 +110,8 @@ let parseFile file =
                                   ``type`` = compact (source value.Range); optional = false }) |> Array.ofList
                             | SynUnionCaseKind.FullType(fullType = value) -> fst (signature [] value)
                         add parent name.idText "constant" name.idRange (source (Range.mkRange file name.idRange.Start range.End)) parameters parent doc
-            | SynTypeDefnSigRepr.Simple(repr = SynTypeDefnSimpleRepr.Record(accessibility = access; recordFields = fields)) when publicAccess access ->
-                for field in fields do emitField parent field
+            | SynTypeDefnSigRepr.Simple(repr = SynTypeDefnSimpleRepr.Record(access, items, _)) when publicAccess access ->
+                for field in recordFields items do emitField parent field
             | SynTypeDefnSigRepr.ObjectModel(memberSigs = members) ->
                 for memberSig in members do emitMember parent memberSig
             | _ -> ()
