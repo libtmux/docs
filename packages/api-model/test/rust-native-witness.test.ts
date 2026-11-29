@@ -12,6 +12,32 @@ ${code}
 `], { cwd: root, encoding: 'utf8' }))
 
 describe('native capture witness', () => {
+  it('requires opt-in to record the private default socket from the CLI', () => {
+    expect(python(`
+import os, pathlib, subprocess, sys, tempfile
+with tempfile.TemporaryDirectory() as temporary:
+    root = pathlib.Path(temporary)
+    binary = root / 'tmux'
+    binary.write_text('#!/bin/sh\\nexit 0\\n')
+    binary.chmod(0o700)
+    env = dict(os.environ, LIBTMUX_TEST_TMUX=str(binary))
+    for mode, flags in [('strict', []), ('default', ['--allow-default-socket'])]:
+        out = root / mode
+        run = subprocess.run([sys.executable, sandbox.__file__, '--output-dir', str(out),
+                              *flags, '--', 'tmux', 'list-sessions'], env=env, capture_output=True)
+        assert (out / 'result.json').exists(), run.stderr
+        result = json.loads((out / 'result.json').read_bytes())
+        if mode == 'strict':
+            assert run.returncode == 1 and result['status'] == 125, result
+            assert result['cleanup']['selectionRefused'], result
+        else:
+            assert run.returncode == 0 and result['passed'], result
+            [endpoint] = result['cleanup']['endpoints']
+            path = pathlib.Path(endpoint['socket'])
+            assert path.name == 'default' and not path.parent.parent.exists(), endpoint
+    print(json.dumps(True))`)).toBe(true)
+  })
+
   it('selects the test executable before PATH and treats blank overrides as unset', () => {
     expect(python(`
 import os, pathlib, subprocess, sys, tempfile

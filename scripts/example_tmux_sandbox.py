@@ -386,6 +386,11 @@ def main():
     """Record one native program and preserve its stdout and stderr bytes."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", required=True, type=Path)
+    parser.add_argument(
+        "--allow-default-socket",
+        action="store_true",
+        help="Allow a client to select the default socket in the private tmux directory.",
+    )
     parser.add_argument("--require-capture", action="store_true")
     parser.add_argument("--record-captures", action="store_true")
     parser.add_argument("--timeout", type=float, default=120)
@@ -401,7 +406,7 @@ def main():
         output,
         env,
         record_captures=args.require_capture or args.record_captures,
-        explicit_socket=True,
+        explicit_socket=not args.allow_default_socket,
     )
     timed_out = False
     with (output / "stdout.bin").open("wb") as stdout, (output / "stderr.bin").open("wb") as stderr:
