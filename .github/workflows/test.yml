@@ -17,6 +17,28 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  python:
+    name: Python tooling (${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ['3.12', '3.14']
+    env:
+      UV_PYTHON: ${{ matrix.python-version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v10.4.0
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - name: Check Python types
+        run: uv run --locked ty check --python-version ${{ matrix.python-version }}
+      - name: Test Python tooling
+        run: uv run --locked python -m pytest packages/api-model/test
+
   fsharp-records:
     name: F# record extraction (.NET ${{ matrix.sdk }})
     runs-on: ubuntu-latest

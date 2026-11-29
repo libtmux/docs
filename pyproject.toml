@@ -16,7 +16,7 @@ docs = [
 ]
 lint = [
     "ruff>=0.16.1",
-    "ty>=0.0.35",
+    "ty==0.0.113",
 ]
 testing = [
     "libtmux==0.68.0",
@@ -28,6 +28,9 @@ testing = [
 [tool.uv]
 package = false
 exclude-newer = "3 days"
+
+[tool.uv.exclude-newer-package]
+ty = false
 
 [tool.ruff]
 target-version = "py312"
@@ -61,7 +64,7 @@ convention = "numpy"
 python-version = "3.12"
 
 [tool.ty.src]
-include = ["scripts", "packages/api-model/scripts"]
+include = ["scripts", "packages/api-model/scripts", "packages/api-model/test"]
 
 [tool.ty.terminal]
 error-on-warning = true

@@ -78,7 +78,9 @@ $ pnpm run type-check
 
 This runs `astro check` for the site and Oxlint's type-check mode for the
 plain TypeScript packages, plus `uv run --locked ty check` for Python
-tooling. Ty treats warnings as failures. The theme also exposes
+tooling. Ty checks the site scripts, API exporter, and exporter tests.
+CI checks types and runs the Python tests on 3.12 and 3.14. Ty treats
+warnings as failures. The theme also exposes
 `type-check:tsc` for a direct compiler check; it is separate from the root gate.
 
 Use the inner loop for cross-port mappings, native navigation, and native
