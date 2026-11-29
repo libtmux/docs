@@ -520,6 +520,11 @@ export function portParts(args: {
     '  plausible and not exist.',
     '- If the reference does not have something you expected, say so instead of',
     '  writing a call that does not exist.',
+    ...(port.slug === 'rs' ? [
+      '- Use the normal `Server` client from the selected API reference for',
+      '  application examples. Give demonstrations a private socket and clean up',
+      '  only the resources they create, including on failure.',
+    ] : []),
     '- Follow the conventions already in this repository.',
   ].join('\n')
 

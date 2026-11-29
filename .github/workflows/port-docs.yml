@@ -882,7 +882,7 @@ jobs:
             test/rust-archives.test.ts test/rust-repeat.test.ts test/rust-concepts.test.ts
           time node site/node_modules/vitest/vitest.mjs run --root site \
             test/port-docs-identity.test.ts test/port-docs-runtime.test.ts test/ec-shell-prompt.test.ts \
-            test/example-launchers.test.ts test/mcp-source-bound.outer.test.ts
+            test/example-launchers.test.ts test/mcp-source-bound.outer.test.ts test/prompts.test.ts
 
       - name: Repeat the native Rust render from clean pinned worktrees
         if: matrix.port == 'rs'

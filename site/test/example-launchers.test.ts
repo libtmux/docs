@@ -26,6 +26,13 @@ export function launcherProblems(text: string, { shipped = false } = {}): string
   return problems
 }
 
+/** Application examples use the ordinary clients; the testing guide owns fixtures. */
+export function rustFixtureProblems(text: string): string[] {
+  return /\bTestServer\b|\blibtmux(?:_\w+)?::test::/.test(text)
+    ? ['uses Rust fixture support in an application example']
+    : []
+}
+
 describe('examples without a shell launcher', () => {
   it('flags the launcher wording the pages used to carry', () => {
     expect(launcherProblems('$ sh run.sh go run .')).toEqual(['names a launcher script'])
@@ -53,6 +60,19 @@ describe('examples without a shell launcher', () => {
     const text = readFileSync(`${docs}${page}`, 'utf8')
     const shipped = page.includes('/mcp/') || page.includes('/workspace/')
     expect(launcherProblems(text, { shipped }), page).toEqual([])
+  })
+
+  it('rejects fixture clients and test retry helpers in Rust application examples', () => {
+    for (const code of ['use libtmux::test::TestServer;', 'libtmux::test::retry_until(within, condition)',
+      'libtmux_tokio::test::retry_until(within, condition)']) {
+      expect(rustFixtureProblems(code)).toEqual(['uses Rust fixture support in an application example'])
+    }
+    expect(rustFixtureProblems('let server = libtmux::blocking::Server::new()?;')).toEqual([])
+  })
+
+  it.each(pages.filter((page) => page.startsWith('ports/rs/') &&
+    page !== 'ports/rs/guides/testing-with-libtmux.md'))('%s teaches ordinary Rust clients', (page) => {
+    expect(rustFixtureProblems(readFileSync(`${docs}${page}`, 'utf8')), page).toEqual([])
   })
 
   interface Recorded { port: string, page: string, files?: { name: string }[], shellRecipe?: string[] }
