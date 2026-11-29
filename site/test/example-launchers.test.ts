@@ -11,7 +11,7 @@ const docs = fileURLToPath(new URL('../src/content/docs/', import.meta.url))
 const fixtures = fileURLToPath(new URL('./fixtures/', import.meta.url))
 
 const SCRIPT = /\b(?:run|run-mcp|check)\.sh\b/
-const TEST_ONLY_VARIABLE = /\bLIBTMUX_TEST_TMUX\b/
+const TEST_ONLY_VARIABLE = /\bLIBTMUX_TEST_\w+\b/
 
 /**
  * Why `text` still relies on a shell launcher or a variable only the
@@ -34,6 +34,13 @@ describe('examples without a shell launcher', () => {
     expect(launcherProblems('The launcher below supplies a private socket.')).toEqual(['mentions a launcher'])
     expect(launcherProblems('tmux=get(ENV, "LIBTMUX_TEST_TMUX", "tmux")')).toEqual(['reads a variable only the repository tests set'])
     expect(launcherProblems('The build writes a launcher at bin/libtmux-mcp.', { shipped: true })).toEqual([])
+  })
+
+  it('keeps the private test sandbox marker out of library and shipped-tool examples', () => {
+    for (const shipped of [false, true]) {
+      expect(launcherProblems('const directory = process.env.LIBTMUX_TEST_SANDBOX', { shipped }))
+        .toEqual(['reads a variable only the repository tests set'])
+    }
   })
 
   const pages = PORTS.flatMap((port) => globSync(`ports/${port}/**/*.{md,mdx}`, { cwd: docs }))

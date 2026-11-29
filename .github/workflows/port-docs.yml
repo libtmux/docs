@@ -881,7 +881,8 @@ jobs:
             test/rust-native-witness.test.ts test/rust-proof.test.ts test/rust-snapshots.test.ts \
             test/rust-archives.test.ts test/rust-repeat.test.ts test/rust-concepts.test.ts
           time node site/node_modules/vitest/vitest.mjs run --root site \
-            test/port-docs-identity.test.ts test/port-docs-runtime.test.ts test/ec-shell-prompt.test.ts
+            test/port-docs-identity.test.ts test/port-docs-runtime.test.ts test/ec-shell-prompt.test.ts \
+            test/example-launchers.test.ts test/mcp-source-bound.outer.test.ts
 
       - name: Repeat the native Rust render from clean pinned worktrees
         if: matrix.port == 'rs'
@@ -927,6 +928,8 @@ jobs:
             ${{ runner.temp }}/rust-copy-proof/api-model.*.json
             ${{ runner.temp }}/rust-copy-proof/rust-*/result.json
             ${{ runner.temp }}/rust-copy-proof/rust-*/run-*.log
+            ${{ runner.temp }}/rust-copy-proof/rust-*/tmux-*.jsonl
+            ${{ runner.temp }}/rust-copy-proof/rust-*/native-tools/**
             ${{ runner.temp }}/rust-copy-proof/rust-*/native/**
           if-no-files-found: ignore
           retention-days: 7
