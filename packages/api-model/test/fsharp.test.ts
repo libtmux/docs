@@ -1,10 +1,38 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { expect, it } from 'vitest'
 import { docSummaryText, tokenizeDoc } from '../src/doc/roles.ts'
 import { SymbolIndex } from '../src/link.ts'
-import { extractFSharpArtifact } from '../src/languages/fsharp.ts'
+import { extractFSharp, extractFSharpArtifact } from '../src/languages/fsharp.ts'
 import type { ApiModel } from '../src/model.ts'
 import { ownersOf } from '../src/prose.ts'
+
+const sdk = process.env.LIBTMUX_DOCS_FSHARP_SDK
+it.runIf(sdk)('extracts documented record fields with the selected F# compiler', { timeout: 30_000 }, () => {
+  const root = mkdtempSync(join(tmpdir(), 'fsharp-record-'))
+  try {
+    writeFileSync(join(root, 'global.json'), JSON.stringify({ sdk: { version: sdk, rollForward: 'disable' } }))
+    writeFileSync(join(root, 'Records.fsproj'), '<Project><ItemGroup><Compile Include="Records.fsi" /></ItemGroup></Project>')
+    writeFileSync(join(root, 'Records.fsi'), `namespace Fixture
+type Pane = {
+    /// <summary>Width in cells.</summary>
+    Width: int
+    Title: string option
+}
+type Hidden = private { Secret: int }
+`)
+    const { symbols } = extractFSharp(root)
+    const fields = symbols.filter((symbol) => symbol.kind === 'property')
+    expect(fields.map((field) => [field.id, field.parent, field.signatures[0].raw])).toEqual([
+      ['Fixture.Pane.Width', 'Fixture.Pane', 'Width: int'],
+      ['Fixture.Pane.Title', 'Fixture.Pane', 'Title: string option'],
+    ])
+    expect(fields[0].doc?.summary).toBe('Width in cells.')
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
 
 const declaration = {
   id: 'LibTmux.FSharp.Filter', name: 'Filter', kind: 'class', parent: 'LibTmux.FSharp',
