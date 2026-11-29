@@ -5,6 +5,7 @@ import { attachCompleteRustExamples } from '../src/languages/rust-examples.ts'
 
 const source = { repo: 'libtmux/libtmux-rs', revision: 'a'.repeat(40) }
 const socketCommand = readFileSync(new URL('./fixtures/rust-mixed-run-command.sh', import.meta.url), 'utf8').trimEnd()
+const nativeFixtureCommand = readFileSync(new URL('./fixtures/rust-native-fixture-run-command.sh', import.meta.url), 'utf8').trimEnd()
 const symbol = (id: string, kind: ApiSymbol['kind'], parent?: string): ApiSymbol => ({
   id, name: id.split('.').at(-1)!, slug: id.toLowerCase().replaceAll('.', '-'), kind,
   signatures: [], modifiers: [], ...(parent ? { parent } : {}),
@@ -187,6 +188,15 @@ describe('complete split-crate Rust programs', () => {
     expect(blocks[1].code).not.toContain('test-support')
     expect(blocks[3].code).toBe(`$ ${socketCommand}\n`)
     expect(blocks[3].intro).toContain('fixture')
+  })
+
+  it('runs the mixed reader under its separately built native fixture', () => {
+    const f = splitFixture()
+    f.mixed.runCommand = nativeFixtureCommand
+    const file = f.mixed.setupFiles[0].sourceFile
+    f.files[file] = f.files[file].replace(', "test-support"', '')
+    attachCompleteRustExamples(f.symbols, f.read, source)
+    expect(f.symbols[5].doc!.examples![3].code).toBe(`$ ${nativeFixtureCommand}\n`)
   })
 
   it('refuses a borrowed-socket recipe without the surviving-session check', () => {

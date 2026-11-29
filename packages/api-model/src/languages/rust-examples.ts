@@ -43,6 +43,13 @@ const socketCommand = `(
   [ "$(tmux -S "$socket" list-sessions -F '#{session_name}')" = fixture ]
 )`
 
+const nativeFixtureCommand = `(
+  set -eu
+  reader=$(cargo build --quiet --message-format=json | python3 -c 'import json, sys; print(next(a["executable"] for a in map(json.loads, sys.stdin) if a.get("executable")))')
+  fixture=$(cargo metadata --format-version 1 | python3 -c 'import json, sys; print(next(p["manifest_path"] for p in json.load(sys.stdin)["packages"] if p["name"] == "libtmux-blocking"))')
+  cargo run --quiet --manifest-path "$fixture" --features test-support --example reader_fixture -- "$reader"
+)`
+
 const table = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === 'object' && !Array.isArray(value) && !(value instanceof Date)
 
@@ -145,7 +152,7 @@ export function attachCompleteRustExamples(
     require(manifest?.schemaVersion === 1 && manifest.language === 'rust' &&
       Array.isArray(manifest.examples) && manifest.examples.length, 'unsupported or empty manifest')
     const externalSocket = layout && name === 'libtmux' && manifest.examples.length === 1 &&
-      manifest.examples[0].id === 'rust-mixed' && manifest.runCommand === socketCommand
+      manifest.examples[0].id === 'rust-mixed' && [socketCommand, nativeFixtureCommand].includes(manifest.runCommand)
     require(manifest.nativeInventory === `crates/${name}/docs/public-api.txt` &&
       manifest.programFileName === 'src/main.rs' && (manifest.runCommand === 'cargo run --quiet' || externalSocket) &&
       JSON.stringify(manifest.setupFiles) === JSON.stringify(setup), 'unexpected consumer setup')
