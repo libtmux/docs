@@ -32,13 +32,19 @@ the current tmux objects. Select the object your operation needs:
 
 ### Examples
 
-`Session`, `Window`, and `Pane::from_env` require an existing `&Server`.
+These calls use Tokio handles. Import `Server`, `Session`, `Window`, and
+`Pane` from `libtmux` in version 0.1.2, or from `libtmux::tokio` with the
+`tokio` feature in the native split. Direct users of `libtmux-tokio` import
+them from `libtmux_tokio`.
+
+`Session::from_env`, `Window::from_env`, and `Pane::from_env` borrow an
+existing `&Server`.
 
 ```rust
-let server = libtmux::Server::from_env()?;
-let session = libtmux::Session::from_env(&server).await?; // Option<Session>
-let window = libtmux::Window::from_env(&server).await?;
-let pane = libtmux::Pane::from_env(&server).await?;
+let server = Server::from_env()?;
+let session = Session::from_env(&server).await?; // Option<Session>
+let window = Window::from_env(&server).await?;
+let pane = Pane::from_env(&server).await?;
 ```
 
 Environment lookup requires valid tmux targeting variables. If your process
