@@ -12,6 +12,93 @@ ${code}
 `], { cwd: root, encoding: 'utf8' }))
 
 describe('native capture witness', () => {
+  it('selects the test executable before PATH and treats blank overrides as unset', () => {
+    expect(python(`
+import os, pathlib, subprocess, sys, tempfile
+with tempfile.TemporaryDirectory(prefix='capture-executable-test-') as temporary:
+    root = pathlib.Path(temporary)
+    for name in ['tmux', 'selected-tmux']:
+        binary = root / name
+        binary.write_text('#!' + sys.executable + '\\nprint(' + repr(name) + ')\\n')
+        binary.chmod(0o700)
+    for index, (override, expected) in enumerate([
+        (str(root / 'selected-tmux'), 'selected-tmux'), ('', 'tmux'), (' \\t\\n', 'tmux')
+    ]):
+        output = root / str(index)
+        output.mkdir()
+        recorder = sandbox.ExampleTmuxSandbox(output, dict(os.environ,
+            PATH=str(root) + os.pathsep + os.environ['PATH'], LIBTMUX_TEST_TMUX=override))
+        try:
+            actual = subprocess.check_output(['tmux', '-V'], env=recorder.env, text=True).strip()
+            assert actual == expected, (override, actual, expected)
+        finally:
+            recorder.finish(False)
+    print(json.dumps(True))`)).toBe(true)
+  })
+
+  it('removes inherited socket selectors from the program and native tmux child', () => {
+    expect(python(`
+import os, pathlib, subprocess, sys, tempfile
+selectors = ['TMUX', 'TMUX_PANE', 'LIBTMUX_SOCKET', 'LIBTMUX_SOCKET_PATH',
+             'LIBTMUX_SOCKET_NAME', 'TMUX_SOCKET']
+with tempfile.TemporaryDirectory(prefix='capture-environment-test-') as temporary:
+    root = pathlib.Path(temporary)
+    binary = root / 'tmux'
+    inspect = 'import json, os\\nprint(json.dumps({key: os.environ[key] for key in ' + repr(selectors) + ' if key in os.environ}))\\n'
+    binary.write_text('#!' + sys.executable + '\\n' + inspect)
+    binary.chmod(0o700)
+    env = dict(os.environ, PATH=str(root) + os.pathsep + os.environ['PATH'])
+    env.update({key: 'inherited-selector' for key in selectors})
+    recorder = sandbox.ExampleTmuxSandbox(root, env)
+    try:
+        program = subprocess.check_output([sys.executable, '-c', inspect], env=recorder.env)
+        assert json.loads(program) == {}, program
+        child_env = dict(recorder.env, **{key: 'child-selector' for key in selectors})
+        child = subprocess.check_output(['tmux', '-V'], env=child_env)
+        assert json.loads(child) == {}, child
+    finally:
+        recorder.finish(False)
+    print(json.dumps(True))`)).toBe(true)
+  })
+
+  it('runs copied API programs without inherited selectors and reports the selected executable', () => {
+    expect(python(`
+import hashlib, os, pathlib, shlex, subprocess, sys, tempfile
+selectors = ['TMUX', 'TMUX_PANE', 'LIBTMUX_SOCKET', 'LIBTMUX_SOCKET_PATH',
+             'LIBTMUX_SOCKET_NAME', 'TMUX_SOCKET']
+with tempfile.TemporaryDirectory(prefix='capture-api-environment-test-') as temporary:
+    root = pathlib.Path(temporary)
+    for name in ['tmux', 'selected-tmux']:
+        binary = root / name
+        binary.write_text('#!' + sys.executable + '\\nprint(' + repr(name) + ')\\n')
+        binary.chmod(0o700)
+    source = 'import json, os\\nprint(json.dumps({key: os.environ[key] for key in ' + repr(selectors) + ' if key in os.environ}))\\n'
+    command = shlex.quote(sys.executable) + ' main.py'
+    revision = 'a' * 40
+    example = dict(port='py', page='ports/py/reference/server', symbol='server.Server',
+                   sourceRevision=revision, files=[dict(name='main.py', block=0,
+                   sha256=hashlib.sha256(source.encode()).hexdigest())],
+                   consoleBlocks=[1], shellRecipe=[command], expectedOutputs=[['{}']])
+    manifest = root / 'examples.json'
+    manifest.write_text(json.dumps(dict(examples=[example])))
+    model = root / 'model.json'
+    blocks = [dict(lang='python', code=source), dict(lang='console', code='$ ' + command + '\\n')]
+    model.write_text(json.dumps(dict(symbols=[dict(id='server.Server',
+        source=dict(revision=revision), doc=dict(examples=blocks))])))
+    output = root / 'record'
+    env = dict(os.environ, PATH=str(root) + os.pathsep + os.environ['PATH'],
+               LIBTMUX_TEST_TMUX=str(root / 'selected-tmux'))
+    env.update({key: 'inherited-selector' for key in selectors})
+    result = subprocess.run([sys.executable, 'scripts/check-example-prose.py',
+        '--example', 'api', '--port', 'py', '--page', 'reference/server',
+        '--verification-manifest', str(manifest), '--api-model', str(model),
+        '--output-dir', str(output)], env=env, capture_output=True)
+    assert result.returncode == 0, (result.stdout, result.stderr)
+    record = json.loads((output / 'result.json').read_text())
+    assert record['passed'] and record['tmuxVersion'] == 'selected-tmux', record
+    print(json.dumps(True))`)).toBe(true)
+  })
+
   it('refuses an unqualified daemon command and retains the refusal if the caller ignores it', () => {
     expect(python(`
 import os, pathlib, subprocess, sys, tempfile

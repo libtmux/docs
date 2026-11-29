@@ -21,7 +21,12 @@ import sys
 import time
 from pathlib import Path
 
-from example_tmux_sandbox import ExampleTmuxSandbox, stop_process_group
+from example_tmux_sandbox import (
+    ExampleTmuxSandbox,
+    example_environment,
+    stop_process_group,
+    tmux_executable,
+)
 
 
 def select_examples(manifest, kind, port, page=None, program=None):
@@ -226,9 +231,7 @@ def main():
         target = output / name
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(code)
-    env = dict(os.environ)
-    env.pop("TMUX", None)
-    env.pop("TMUX_PANE", None)
+    env = example_environment(os.environ)
     sandbox = None
     if args.example in ("home", "program"):
         sandbox = ExampleTmuxSandbox(output, env, forbid_tmux=execution == "pure-values")
@@ -293,7 +296,11 @@ def main():
         "port": example["port"],
         "page": example["page"],
         "sourceRevision": example["sourceRevision"],
-        "tmuxVersion": subprocess.check_output(["tmux", "-V"], text=True).strip()
+        "tmuxVersion": subprocess.check_output(
+            [sandbox.binary if sandbox else tmux_executable(env), "-V"],
+            env=example_environment(env),
+            text=True,
+        ).strip()
         if execution != "pure-values"
         else None,
         "pageSha256": hashlib.sha256(page.read_bytes()).hexdigest(),

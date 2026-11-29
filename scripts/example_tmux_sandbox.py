@@ -29,6 +29,31 @@ import time
 from pathlib import Path
 from typing import TypedDict
 
+SOCKET_SELECTORS = (
+    "TMUX",
+    "TMUX_PANE",
+    "LIBTMUX_SOCKET",
+    "LIBTMUX_SOCKET_PATH",
+    "LIBTMUX_SOCKET_NAME",
+    "TMUX_SOCKET",
+)
+
+
+def example_environment(env):
+    """Copy an environment without inherited tmux endpoint selectors."""
+    return {name: value for name, value in env.items() if name not in SOCKET_SELECTORS}
+
+
+def tmux_executable(env):
+    """Resolve the test override, or PATH when that override is blank."""
+    override = env.get("LIBTMUX_TEST_TMUX", "")
+    selected = override if override.strip() else "tmux"
+    binary = shutil.which(selected, path=env["PATH"])
+    if binary is None:
+        msg = f"tmux executable {selected!r} was not found; set LIBTMUX_TEST_TMUX or PATH"
+        raise FileNotFoundError(msg)
+    return str(Path(binary).resolve())
+
 
 class SocketSelection(TypedDict):
     """The endpoint and prior ownership recorded by the tmux wrapper."""
@@ -112,11 +137,7 @@ class ExampleTmuxSandbox:
         self, output, env, *, forbid_tmux=False, record_captures=False, explicit_socket=False
     ):
         self.forbid_tmux = forbid_tmux
-        binary = shutil.which("tmux", path=env["PATH"])
-        if binary is None and not forbid_tmux:
-            msg = "tmux is required to verify native examples"
-            raise FileNotFoundError(msg)
-        self.binary = str(Path(binary).resolve()) if binary else ""
+        self.binary = "" if forbid_tmux else tmux_executable(env)
         self.directory = Path(tempfile.mkdtemp(prefix="ltx-example-"))
         self.trace = output / "tmux-commands.jsonl"
         self.capture_trace = output / "native-captures.jsonl"
@@ -128,6 +149,8 @@ class ExampleTmuxSandbox:
 import json, os, re, subprocess, sys
 from pathlib import Path
 
+for name in {SOCKET_SELECTORS!r}:
+    os.environ.pop(name, None)
 if {forbid_tmux!r}:
     descriptor = os.open({str(self.trace)!r}, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
     os.write(descriptor, (json.dumps(sys.argv[1:]) + '\\n').encode())
@@ -222,15 +245,14 @@ os.execv({self.binary!r}, [{self.binary!r}, *sys.argv[1:]])
 """)
         wrapper.chmod(0o700)
         self.env = dict(
-            env,
+            example_environment(env),
             PATH=f"{bindir}{os.pathsep}{env['PATH']}",
             TMUX_TMPDIR=str(self.directory),
             TMUX_BIN=str(wrapper),
             LIBTMUX_TMUX=str(wrapper),
             LIBTMUX_NATIVE_TMUX=self.binary,
+            LIBTMUX_TEST_TMUX=str(wrapper),
         )
-        if record_captures or explicit_socket:
-            self.env["LIBTMUX_TEST_TMUX"] = str(wrapper)
 
     def finish(self, require_cleanup):
         """Record cleanup and stop only servers created by this example."""
@@ -317,9 +339,7 @@ def main():
         parser.error("a command and a positive timeout are required")
     output = args.output_dir.resolve()
     output.mkdir(parents=True, exist_ok=False)
-    env = dict(os.environ)
-    env.pop("TMUX", None)
-    env.pop("TMUX_PANE", None)
+    env = example_environment(os.environ)
     sandbox = ExampleTmuxSandbox(
         output,
         env,
