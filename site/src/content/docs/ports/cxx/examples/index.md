@@ -2,7 +2,7 @@
 port: cxx
 route: examples
 title: Examples
-description: Programs for sending input, capturing output, and building workspaces.
+description: Programs for sending input, capturing output, querying objects, and scheduling commands.
 sidebar:
   label: Overview
   group: Examples
@@ -14,14 +14,19 @@ cards:
   - label: Capture pane output
     href: capture-pane-output/
     body: Read a pane's screen and wait for output to appear.
+  - label: Filter a window snapshot
+    href: ../concepts/queries/
+    body: Select one match and handle missing or ambiguous results.
+  - label: Command senders
+    href: command-senders/
+    body: Use the optional stdexec adapter to release a pending command.
   - label: Build a workspace from a file
     href: workspace-from-file/
     body: Create a session, windows, and panes from configuration.
 ---
 
-Use these programs to send input, capture output, and build a workspace.
-Each example page includes its source and test coverage. Check those details
-before adapting an excerpt into a standalone program.
+Send input, capture output, query a snapshot, or schedule commands. Each
+example links its source or explains how to run the complete program.
 
 <a id="what-verified-means-per-port"></a>
 
@@ -31,8 +36,8 @@ Port repositories use the following checks for their source examples. This site
 reads or copies those examples; a successful site build alone does not execute
 them:
 
-`tools/docs/check_readme.py` checks that README examples match their
-source regions in `examples/05-readme.cpp`. CTest builds and runs that program.
+The port's README example check compares quoted code and output with the
+source files. CTest builds and runs the example programs.
 
 See [Testing with libtmux](/guides/testing-with-libtmux/) for the fixture
 each of those test suites runs against, and each example page for the

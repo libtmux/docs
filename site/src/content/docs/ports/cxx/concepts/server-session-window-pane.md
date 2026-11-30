@@ -39,31 +39,10 @@ remains stable for that object's lifetime even if its name or index changes:
 Use stable IDs to identify the same tmux object across reads. Names and indexes
 can change while a program is running.
 
-Read the hierarchy:
-
-```cpp
-const auto sessions = server.sessions();
-if (!sessions.has_value()) return 1;
-
-for (const libtmux::Session& session : *sessions) {
-  std::printf("%s (%lld windows)\n", std::string{session.name()}.c_str(),
-              session.window_count());
-
-  const auto windows = session.windows();
-  if (!windows.has_value()) continue;
-
-  for (const libtmux::Window& window : *windows) {
-    std::printf("  %s\n", std::string{window.name()}.c_str());
-
-    const auto panes = window.panes();
-    if (!panes.has_value()) continue;
-
-    for (const libtmux::Pane& pane : *panes) {
-      std::printf("    %s\n", std::string{pane.id()}.c_str());
-    }
-  }
-}
-```
+Read the hierarchy with `Server::sessions`, `Session::windows`, and
+`Window::panes`. Each read returns a snapshot. In versions with a
+complete reference example, the `Session::windows` Example section shows
+how to traverse the hierarchy and verify each object's owner.
 
 ## Client: a view, not a child
 

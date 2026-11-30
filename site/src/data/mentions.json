@@ -1802,13 +1802,48 @@
   {
    "port": "cxx",
    "symbol": "libtmux::exactly_one",
+   "page": "/cxx/latest/concepts/queries/",
+   "title": "Filtering and queries",
+   "section": "concepts"
+  },
+  {
+   "port": "cxx",
+   "symbol": "libtmux::exactly_one",
    "page": "/cxx/latest/guides/querying-and-filtering/",
    "title": "Querying and filtering",
    "section": "guides"
   },
   {
    "port": "cxx",
+   "symbol": "libtmux::exactly_one_owned",
+   "page": "/cxx/latest/concepts/queries/",
+   "title": "Filtering and queries",
+   "section": "concepts"
+  },
+  {
+   "port": "cxx",
    "symbol": "libtmux::FilterExpr",
+   "page": "/cxx/latest/concepts/queries/",
+   "title": "Filtering and queries",
+   "section": "concepts"
+  },
+  {
+   "port": "cxx",
+   "symbol": "libtmux::first",
+   "page": "/cxx/latest/concepts/queries/",
+   "title": "Filtering and queries",
+   "section": "concepts"
+  },
+  {
+   "port": "cxx",
+   "symbol": "libtmux::first_owned",
+   "page": "/cxx/latest/concepts/queries/",
+   "title": "Filtering and queries",
+   "section": "concepts"
+  },
+  {
+   "port": "cxx",
+   "symbol": "libtmux::matching",
    "page": "/cxx/latest/concepts/queries/",
    "title": "Filtering and queries",
    "section": "concepts"
@@ -2054,6 +2089,13 @@
   {
    "port": "cxx",
    "symbol": "libtmux::Server",
+   "page": "/cxx/latest/examples/attach-and-send-keys/",
+   "title": "Attach and send keys",
+   "section": "examples"
+  },
+  {
+   "port": "cxx",
+   "symbol": "libtmux::Server",
    "page": "/cxx/latest/examples/capture-pane-output/",
    "title": "Capture pane output",
    "section": "examples"
@@ -2173,6 +2215,13 @@
   {
    "port": "cxx",
    "symbol": "libtmux::Server::sessions",
+   "page": "/cxx/latest/concepts/server-session-window-pane/",
+   "title": "Server, session, window, pane",
+   "section": "concepts"
+  },
+  {
+   "port": "cxx",
+   "symbol": "libtmux::Server::sessions",
    "page": "/cxx/latest/guides/querying-and-filtering/",
    "title": "Querying and filtering",
    "section": "guides"
@@ -2278,6 +2327,13 @@
   {
    "port": "cxx",
    "symbol": "libtmux::Session::windows",
+   "page": "/cxx/latest/concepts/server-session-window-pane/",
+   "title": "Server, session, window, pane",
+   "section": "concepts"
+  },
+  {
+   "port": "cxx",
+   "symbol": "libtmux::Session::windows",
    "page": "/cxx/latest/topics/traversal/",
    "title": "Traversal",
    "section": "topics"
@@ -2372,6 +2428,13 @@
    "page": "/cxx/latest/topics/traversal/",
    "title": "Traversal",
    "section": "topics"
+  },
+  {
+   "port": "cxx",
+   "symbol": "libtmux::Window::panes",
+   "page": "/cxx/latest/concepts/server-session-window-pane/",
+   "title": "Server, session, window, pane",
+   "section": "concepts"
   },
   {
    "port": "cxx",

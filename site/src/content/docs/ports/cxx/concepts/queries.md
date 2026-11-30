@@ -25,33 +25,34 @@ exactly-one lookup when your next operation requires a single target.
 
 ## Typed and local filters
 
-Typed field operations let the compiler reject incompatible comparisons:
-
 Compose `FilterExpr` values with `&&`, `||`, and `!`. For example,
 `pane::command.starts_with("nv") && pane::active` is valid, while
 `pane::active.starts_with("x")` fails to compile.
 
-Examples of typed and local filters:
-
-```cpp
-// A filter is a value built from typed fields; `window::active.starts_with(...)`
-// would not compile: a flag has no string operations.
-const auto interesting =
-    libtmux::window::name.starts_with("e") || libtmux::window::name == "logs";
-
-auto matched = *windows | libtmux::matching(interesting);
-
-// "Exactly one, or say why not" is a question the library answers directly.
-auto logs = *windows | libtmux::matching(libtmux::window::name == "logs");
-if (const auto only = libtmux::exactly_one(logs); only.has_value()) {
-  std::printf("exactly one: %s\n", std::string{only->get().id()}.c_str());
-}
-```
+Use `libtmux::matching` to apply a typed filter to a captured collection.
+Iterating that filtered range reads the captured objects in memory.
 
 <a id="the-cardinality-contract-side-by-side"></a>
 
 ## Result counts
 
-[Filtering and querying](/guides/querying-and-filtering/) shows exactly-one
-lookups and their error handling. Do not index the first result until the
-operation has established that a match exists.
+`libtmux::exactly_one` distinguishes a missing match from an ambiguous one.
+For versions with a runnable reference example, its Example section shows
+the complete window query, build commands, and expected output.
+
+## Borrow or copy a match
+
+`libtmux::first` and `libtmux::exactly_one` borrow from an lvalue range.
+Keep the range and its backing storage alive while using the match. Check the
+`first` signature in the selected version's reference. Pointer results use
+`nullptr` for a missing match. Versions returning an optional use an empty
+optional.
+
+`libtmux::first_owned` copies the first match into an optional value.
+`libtmux::exactly_one_owned` copies the unique match or returns a cardinality
+error. The owned forms also accept temporary views.
+
+In source revisions with borrowing diagnostics, compilers implementing C++26
+deleted-function messages can name the owner to keep when a temporary is
+rejected. Use the [querying and filtering guide](/guides/querying-and-filtering/)
+to choose a target and handle the result.

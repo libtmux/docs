@@ -14,8 +14,8 @@ Get a session handle, send a command to a pane, and capture output. These
 examples use libtmux from your program; to attach your terminal interactively,
 see [Attaching to tmux](/guides/attaching-to-tmux/).
 
-The examples include setup, error handling, and cleanup. [Source and
-verification](#where-this-comes-from) identifies their files and checks.
+The excerpt assumes a connected `libtmux::Server`. [Source and
+verification](#where-this-comes-from) identifies the source and its checks.
 
 ```cpp
 // No tmux failure is thrown. Every call answers with a value that is either
@@ -60,14 +60,13 @@ practice](/guides/querying-and-filtering/) covers absent and ambiguous matches.
 
 ## Where this comes from
 
-**Source:** `examples/05-readme.cpp`, the `connect` and `build` regions
+The excerpt adapts the `connect` and `build` regions of
+`examples/05-readme.cpp`.
 
-**In this page:** Copied excerpts from the `connect` and `build` regions.
-
-**Checked by:** quoted verbatim into README.md, checked for drift by
-`tools/docs/check_readme.py`, and the whole file is built and run by CTest
+The port's README example check compares the README's quoted regions with
+the example file at the same source revision. CTest builds and runs the
+source program against a private tmux server.
 
 ### Source inclusion
 
-A `file="..."` fence reads the named source during the site build. Hand-quoted
-excerpts are copies; their source files and regions are listed above.
+A `file="..."` fence reads the named source during the site build.
