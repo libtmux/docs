@@ -27,6 +27,11 @@ For a more general predicate, decide whether zero or several results are valid
 before indexing a collection. Keep lookup and command failures visible: another
 client can change the server between a read and the operation using its result.
 
+Use the `libtmux::exactly_one` reference for the complete window query
+where the selected source version includes an Example section.
+See [borrow or copy a match](../../concepts/queries/#borrow-or-copy-a-match)
+when a result needs to outlive the listing.
+
 <a id="declarative-filters-that-travel-beyond-python-and-typescript"></a>
 
 ## Declarative filters

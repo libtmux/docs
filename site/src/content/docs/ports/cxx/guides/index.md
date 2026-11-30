@@ -23,6 +23,9 @@ cards:
   - label: Filtering and querying
     href: querying-and-filtering/
     body: Find objects and handle missing or ambiguous matches.
+  - label: Command senders
+    href: ../examples/command-senders/
+    body: Use the optional stdexec adapter with a command runtime.
   - label: Batching commands
     href: batching-commands/
     body: Group commands, inspect their results, and handle failures.
