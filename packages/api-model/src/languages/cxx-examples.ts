@@ -43,6 +43,15 @@ export function attachCompleteCxxExamples(
   const project = codeFor(manifest.projectFile)
   const names = new Set<string>()
   const targets = new Set<string>()
+  const checkout = `$ git clone https://github.com/${source.repo}.git libtmux-source && \\\n  git -C libtmux-source checkout ${source.revision}\n`
+  const attach = (id: string, blocks: NonNullable<DocBlock['examples']>): void => {
+    require(!targets.has(id), `duplicate API target: ${id}`)
+    const matches = symbols.filter((symbol) => symbol.id === id)
+    require(matches.length === 1, `API target must resolve once: ${id}`)
+    targets.add(id)
+    const symbol = matches[0]
+    symbol.doc = { summary: '', ...symbol.doc, examples: [...(symbol.doc?.examples ?? []), ...blocks] }
+  }
   for (const example of manifest.programs) {
     require(/^[a-z][a-z0-9-]*$/.test(example.id) && !names.has(example.id),
       'invalid or duplicate program name')
@@ -61,8 +70,8 @@ export function attachCompleteCxxExamples(
     const blocks: NonNullable<DocBlock['examples']> = [
       {
         lang: 'console',
-        intro: `${example.title}. ${example.description.replace(/\n/g, ' ')} libtmux-cxx is not published to a package registry yet, so this builds it from its repository. Use Clang 18 or newer with libc++, CMake 3.25 or newer, Ninja, Git, and tmux 3.3a or newer on Linux. In an empty directory, fetch the documented library revision:`,
-        code: `$ git clone https://github.com/${source.repo}.git libtmux-source && \\\n  git -C libtmux-source checkout ${source.revision}\n`,
+        intro: `${example.title}. ${example.description.replace(/\n/g, ' ')} Use Clang 18 or newer with libc++, CMake 3.25 or newer, Ninja, Git, and tmux 3.3a or newer on Linux. In an empty directory, fetch the documented library revision:`,
+        code: checkout,
       },
       {
         lang: 'console',
@@ -86,13 +95,25 @@ export function attachCompleteCxxExamples(
       },
       { lang: 'text', intro: 'Expected output:', code: example.expectedOutput },
     ]
-    for (const id of example.symbols) {
-      require(!targets.has(id), `duplicate API target: ${id}`)
-      const matches = symbols.filter((symbol) => symbol.id === id)
-      require(matches.length === 1, `API target must resolve once: ${id}`)
-      targets.add(id)
-      const symbol = matches[0]
-      symbol.doc = { summary: '', ...symbol.doc, examples: [...(symbol.doc?.examples ?? []), ...blocks] }
-    }
+    for (const id of example.symbols) attach(id, blocks)
   }
+
+  const programPath = 'examples/09-command-senders.cpp'
+  if (read(programPath) === undefined) return
+  const guidePath = 'docs/execution.md'
+  const outputPath = 'examples/09-command-senders.out'
+  const guide = codeFor(guidePath)
+  const outputMarker = guide.indexOf(`<!-- text-file: ${outputPath} -->`)
+  require(outputMarker >= 0, 'the sender guide must quote the tested output')
+  const commands = [...guide.slice(0, outputMarker).matchAll(/^```console\n([\s\S]*?)^```$/gm)]
+    .map((block) => block[1])
+  require(commands.length > 0, 'the sender guide must show how to run the example')
+  attach('libtmux::command_sender', [
+    { lang: 'console', intro: 'Fetch the library version documented on this page.', code: checkout },
+    { lang: 'console', intro: 'Build and run the optional sender example on POSIX. The linked guide also covers installed packages, cancellation and shutdown.',
+      sourceUrl: urlFor(guidePath), code: '$ cd libtmux-source\n' + commands.join('') },
+    { lang: 'cpp', intro: 'While tmux waits for a signal, the same scheduler worker can admit the command that sends it.',
+      sourceUrl: urlFor(programPath), code: codeFor(programPath) },
+    { lang: 'text', intro: 'Expected output:', sourceUrl: urlFor(outputPath), code: codeFor(outputPath) },
+  ])
 }

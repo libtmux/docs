@@ -40,12 +40,38 @@ describe('complete C++ API examples', () => {
     expect(blocks[4].sourceUrl).toBe(
       `https://github.com/${source.repo}/blob/${source.revision}/examples/api/server.cpp`)
     expect(blocks[1].code).toContain(`git -C libtmux-source checkout ${source.revision}`)
-    expect(blocks[1].intro).toContain('not published to a package registry yet')
+    expect(blocks[1].intro).toContain('documented library revision')
+    expect(blocks[1].intro).not.toContain('not published to a package registry')
     expect(blocks[1].intro).toContain('Clang 18 or newer')
     expect(blocks[4].intro).toContain('`main.cpp`')
     expect(blocks[2].code).toContain('-DLIBTMUX_BUILD_TESTING_LIBRARY=ON')
     expect(blocks[5].code).toContain('-DCMAKE_PREFIX_PATH="$PWD/libtmux-prefix"')
     expect(blocks[6].code).toBe('api\n')
+  })
+
+  it('shows the optional sender program, guide commands and output from one revision', () => {
+    const { files, read } = fixture()
+    const sender = { ...symbol(), id: 'libtmux::command_sender' }
+    const target = symbol()
+    attachCompleteCxxExamples([target, sender], read, source)
+    expect(sender.doc!.examples).toHaveLength(1)
+
+    const program = 'examples/09-command-senders.cpp'
+    const output = 'examples/09-command-senders.out'
+    const guide = 'docs/execution.md'
+    files[program] = 'int main() { return 0; }\n'
+    files[output] = 'released\n'
+    files[guide] = ['```console', '$ cmake -S . -B build', '```', '', `<!-- text-file: ${output} -->`, ''].join('\n')
+    attachCompleteCxxExamples([target, sender], read, source)
+    const blocks = sender.doc!.examples!
+    expect(blocks.map((block) => block.code)).toEqual([
+      'const int old = 1;\n', expect.stringContaining(source.revision),
+      '$ cd libtmux-source\n$ cmake -S . -B build\n', files[program], files[output],
+    ])
+    expect(blocks.slice(2).map((block) => block.sourceUrl)).toEqual(
+      [guide, program, output].map((path) => `https://github.com/${source.repo}/blob/${source.revision}/${path}`))
+    files[guide] = 'The example prints released.\n'
+    expect(() => attachCompleteCxxExamples([target, sender], read, source)).toThrow('quote the tested output')
   })
 
   it('leaves older source revisions without a manifest unchanged', () => {
