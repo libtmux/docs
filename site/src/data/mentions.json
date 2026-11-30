@@ -2089,6 +2089,13 @@
   {
    "port": "cxx",
    "symbol": "libtmux::Server",
+   "page": "/cxx/latest/examples/attach-and-send-keys/",
+   "title": "Attach and send keys",
+   "section": "examples"
+  },
+  {
+   "port": "cxx",
+   "symbol": "libtmux::Server",
    "page": "/cxx/latest/examples/capture-pane-output/",
    "title": "Capture pane output",
    "section": "examples"
