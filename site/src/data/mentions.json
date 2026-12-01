@@ -1822,6 +1822,13 @@
   },
   {
    "port": "cxx",
+   "symbol": "libtmux::FailureKind::missing",
+   "page": "/cxx/latest/guides/attaching-to-tmux/",
+   "title": "Attaching to tmux",
+   "section": "guides"
+  },
+  {
+   "port": "cxx",
    "symbol": "libtmux::FilterExpr",
    "page": "/cxx/latest/concepts/queries/",
    "title": "Filtering and queries",
@@ -2211,6 +2218,13 @@
    "page": "/cxx/latest/topics/socket-and-servers/",
    "title": "Socket and servers",
    "section": "topics"
+  },
+  {
+   "port": "cxx",
+   "symbol": "libtmux::Server::session",
+   "page": "/cxx/latest/guides/attaching-to-tmux/",
+   "title": "Attaching to tmux",
+   "section": "guides"
   },
   {
    "port": "cxx",
