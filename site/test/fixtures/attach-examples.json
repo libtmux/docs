@@ -179,7 +179,7 @@
     {
       "port": "cxx",
       "language": "cpp",
-      "sourceRevision": "393d4b0ad666f18a6581f1eb281741a75a7503f0",
+      "sourceRevision": "e4766b2870c055bd73b2e1cf6b5f21caad59279b",
       "sourceRepository": "libtmux/libtmux-cxx",
       "toolchain": [
         "Clang 18",
@@ -188,13 +188,13 @@
       ],
       "page": "ports/cxx/guides/attaching-to-tmux",
       "shellRecipe": [
-        "git clone https://github.com/libtmux/libtmux-cxx libtmux-source &&\n  git -C libtmux-source checkout 393d4b0ad666f18a6581f1eb281741a75a7503f0 &&\n  cmake -S . -B build -G Ninja \\\n    -DCMAKE_CXX_COMPILER=clang++ \\\n    -DCMAKE_CXX_FLAGS=-stdlib=libc++ \\\n    -DCMAKE_EXE_LINKER_FLAGS=-stdlib=libc++ &&\n  cmake --build build --target connect --parallel 2 &&\n  ./build/connect"
+        "git clone https://github.com/libtmux/libtmux-cxx libtmux-source &&\n  git -C libtmux-source checkout e4766b2870c055bd73b2e1cf6b5f21caad59279b &&\n  cmake -S . -B build -G Ninja \\\n    -DCMAKE_CXX_COMPILER=clang++ \\\n    -DCMAKE_CXX_FLAGS=-stdlib=libc++ \\\n    -DCMAKE_EXE_LINKER_FLAGS=-stdlib=libc++ &&\n  cmake --build build --target connect --parallel 2 &&\n  ./build/connect"
       ],
       "expectedOutput": "work",
       "files": [
         {
           "name": "connect.cpp",
-          "sha256": "54360d06c83b14a8db4994f72ec23dadd7458e237a65da3424d54ede79f845b3"
+          "sha256": "51522e6608c6e304da0f8d4b54dca2c97201958da5f6f7a70363da397a8e573a"
         },
         {
           "name": "CMakeLists.txt",
@@ -203,7 +203,7 @@
       ],
       "tmux": [
         "3.3a",
-        "3.7c"
+        "3.8"
       ]
     },
     {
