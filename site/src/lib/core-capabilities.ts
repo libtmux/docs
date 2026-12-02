@@ -1,9 +1,9 @@
 /**
  * The Core Library capability showcase: what the library does, each shown by
- * an excerpt of a program or test the port's own CI executes.
+ * a complete program the port's own CI executes.
  *
  * `data/core-capabilities.json` records, per port and capability, the file, the
- * anchors of the excerpt, the workflow command that runs it and the evidence
+ * workflow command that runs it and the evidence
  * that its exit status or expected output is checked. `validateCapability`
  * refuses an entry without that evidence, and `test/core-capabilities.test.ts`
  * reads every claim back from the revision-bound example cache. A capability a
@@ -76,7 +76,7 @@ export interface CapabilityEntry {
   }
   /** Why a wrong exit status or missing expected output fails the CI run. At least one. */
   checkedBy: readonly ExitEvidence[]
-  /** The oldest tmux the capability needs, shown as a badge, such as `3.8+`. */
+  /** The qualified tmux release (such as `3.8`) or minimum release (`3.8+`). */
   tmux?: string
 }
 
@@ -98,7 +98,7 @@ export function validateCapability(entry: Partial<CapabilityEntry>): string[] {
   if (!entry.checkedBy?.length) problems.push('records no evidence that the exit status or output is checked')
   const blank = (value: Alternatives | undefined) => value === undefined || alternatives(value).length === 0 || alternatives(value).some((text) => !text?.trim())
   for (const item of entry.checkedBy ?? []) if (blank(item.file) || blank(item.contains)) problems.push('records evidence with no file or text')
-  if (entry.tmux !== undefined && !/^\d+\.\d+[a-z]?\+$/.test(entry.tmux)) problems.push('writes the tmux version unlike 3.8+')
+  if (entry.tmux !== undefined && !/^\d+\.\d+[a-z]?\+?$/.test(entry.tmux)) problems.push('expected an exact tmux release such as 3.8 or a minimum such as 3.8+')
   if (entry.ci?.planOutput !== undefined && !/^[A-Za-z_][\w-]*$/.test(entry.ci.planOutput)) problems.push('names a plan output that is not a workflow output name')
   return problems
 }
@@ -119,6 +119,11 @@ export const MAX_PROGRAM_LINES = 150
  */
 export function programProblems(lang: string, content: string): string[] {
   const rules: Record<string, { imports: RegExp; entry: RegExp; local?: RegExp }> = {
+    elixir: {
+      imports: /^[ \t]*(?:(?:alias|import|require) LibTmux\b|LibTmux\.Server\.with_owned\()/m,
+      entry: /^(?:(?:LibTmux\.)?Server\.with_owned\(|[A-Z]\w*(?:\.[A-Z]\w*)*\.(?:main|run)\(|try do$)/m,
+      local: /\bCode\.(?:require_file|eval_file|compile_file)\b(?:[ \t]*\(|[ \t]+\S)/,
+    },
     ocaml: { imports: /^open Libtmux$/m, entry: /^let \(\) =/m, local: /open Example|#use/ },
     rust: { imports: /^use /m, entry: /^(?:async )?fn main\(|^(?:#\[[^\]]+\]\s*)+(?:async )?fn main\(/m },
     go: { imports: /^import[ (]/m, entry: /^func main\(\)/m },
