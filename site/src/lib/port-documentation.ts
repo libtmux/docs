@@ -368,6 +368,7 @@ const PORT_DOCUMENTATION: Readonly<Record<string, PortDocumentation>> = {
     redirects: [{ sourcePath: 'docs/guides.md', path: 'guides/overview', target: 'guides' }, { path: 'guides/workspace-json', target: '' }, { path: 'workspace', target: '' }],
   },
   elixir: {
+    apiDocRoot: 'docs',
     domains: [
       {
         id: 'core', label: 'Core library', kind: 'core', navGroup: 'Library', route: 'core', package: 'core',
@@ -382,6 +383,14 @@ const PORT_DOCUMENTATION: Readonly<Record<string, PortDocumentation>> = {
       guide('docs/filtering.md', 'guides/filtering', 'core', {
         description: 'Select observed values with portable keyword and operator filters.',
         aliases: [], sidebar: { group: 'Guides', order: 3 },
+      }),
+      guide('docs/supervised-control.md', 'guides/supervised-control', 'core', {
+        description: 'Keep a connection handle in an application and reconnect after known retirement.',
+        aliases: [], sidebar: { group: 'Guides', order: 4 },
+      }),
+      guide('docs/advanced-execution.md', 'guides/advanced-execution', 'core', {
+        description: 'Inspect captured state, own a retained control operation and check cleanup.',
+        aliases: [], sidebar: { group: 'Guides', order: 5 },
       }),
       guide('docs/first-task.md', 'examples/capture-and-read', 'core', {
         title: 'Capture a pane and read it', description: 'Capture a graph, select a pane and read it through one-shot and control commands.',

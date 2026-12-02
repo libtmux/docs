@@ -22,22 +22,17 @@ covers interactive attachment and detaching.
 
 Save the complete program as `connect.exs`. The environment variable
 `LIBTMUX_SOCKET_PATH` selects the existing server, and `print_work` connects
-to it and finds `work`. Without the variable, the program starts a private
-server of its own in a new temporary directory, creates `work` with
-`new_session!`, and calls `print_work` with that socket through a second
-`Server` value. The library works on a running server and does not
-start one, so the program has `tmux` start the daemon. It stops the private
-server with [`Server.run/3`](../../reference/libtmux-server-run-3/) and
-removes the directory after success or failure. If the server does not stop,
-the program reports the error and keeps the directory.
+to it and finds `work`. Without a socket path, `Server.start/1` starts a
+private server. The program creates `work`, reads it through a second
+descriptor, then stops the owned server with `Server.stop/2`.
 
-The first line installs libtmux from Hex. Its requirement, `~> 0.1`, accepts
-any release from 0.1.0 up to, but not including, 1.0.0.
+The first line installs libtmux 0.1.2 or a later 0.1 patch. Version 0.1.2
+introduced private server startup and cleanup.
 
 ```elixir title="connect.exs" role="program"
-Mix.install([{:libtmux, "~> 0.1"}])
+Mix.install([{:libtmux, "~> 0.1.2"}])
 
-alias LibTmux.{Command, Selection, Server, Snapshot}
+alias LibTmux.{Selection, Server, Snapshot}
 
 tmux = System.find_executable("tmux") || raise "tmux is not on PATH"
 
@@ -49,32 +44,14 @@ print_work = fn socket ->
 end
 
 case System.get_env("LIBTMUX_SOCKET_PATH") do
-  nil ->
-    # No server was named: start one this program owns.
-    id = Base.encode16(:crypto.strong_rand_bytes(8), case: :lower)
-    dir = Path.join(System.tmp_dir!(), "libtmux-attach-" <> id)
-    socket = Path.join(dir, "tmux.sock")
-    owner = Server.new(executable: tmux, socket: socket)
-    File.mkdir!(dir)
-    File.chmod!(dir, 0o700)
+  value when value in [nil, ""] ->
+    {:ok, owner} = Server.start(executable: tmux)
 
     try do
-      # libtmux works on a running server, so tmux starts the daemon itself.
-      start = ~w(start-server ; set-option -s exit-empty off)
-      {_, 0} = System.cmd(tmux, ["-S", socket, "-f", "/dev/null" | start])
       Server.new_session!(owner, "work", command: {:argv, ["/bin/cat"]})
-      print_work.(socket)
+      print_work.(owner.socket)
     after
-      kill = Command.new("kill-server", [])
-      running = File.exists?(socket)
-      stopped = not running or match?({:ok, _}, Server.run(owner, kill))
-
-      if stopped do
-        File.rm_rf!(dir)
-      else
-        IO.puts(:stderr, "Cannot stop tmux; kept #{dir}")
-        System.halt(1)
-      end
+      :ok = Server.stop(owner)
     end
 
   socket ->
@@ -90,8 +67,8 @@ sessions from that state without contacting tmux again, and
 [`Selection.one!/2`](../../reference/libtmux-selection-one-bang-2/) requires
 exactly one match. Reading or filtering captured values does not refresh them.
 
-The server value describes the daemon. It does not own a process to close, and
-the program does not destroy the caller's sessions.
+The descriptor built by `Server.new/1` borrows the selected socket. Only the
+private-server branch holds the owned descriptor passed to `Server.stop/2`.
 
 ## Setup and run
 
@@ -118,5 +95,5 @@ between those operations. Handle the creation error as well as the lookup.
 [Capture a pane and read it](../../examples/capture-and-read/) is a complete
 program that runs against an isolated server.
 
-The [library source revision](https://github.com/libtmux/libtmux-elixir/tree/cac4252bfc52069980d47db2b7803dc9b33f36f1)
+The [library source revision](https://github.com/libtmux/libtmux-elixir/tree/v0.1.2)
 records the implementation used by this example.
