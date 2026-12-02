@@ -22,6 +22,7 @@
  * (`site/src/data/landing-examples.json`). Each excerpt must resolve to whole
  * code in the revision-bound cache.
  */
+import { exampleSourceKey } from '../site/src/lib/example-source.ts'
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
@@ -173,7 +174,7 @@ for (const file of pages) {
     markdown,
     record: recorded.get(page),
     ownerOf: (language) => LANG_TO_PORT[language],
-    readCached: (owner, source) => CACHE[`${owner}:${source}`]?.content,
+    readCached: (owner, source) => CACHE[exampleSourceKey(owner, source)]?.content,
   })
   for (const problem of problems) failures.push(`${page}: ${problem}`)
   // On a port page a bare `/examples/...` link stays in that port, so a link

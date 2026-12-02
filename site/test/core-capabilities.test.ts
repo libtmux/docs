@@ -1,3 +1,4 @@
+import type { CachedSource } from '../src/lib/example-source'
 import { execFileSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
@@ -9,7 +10,7 @@ import {
 import { LANG_TO_PORT, checkoutFor, parseMeta, readFence } from '../src/plugins/remark-port-code.mjs'
 import { excerptRequest, isBuildMarker, locateExcerpt, stripBuildMarkers } from '../src/lib/example-excerpt'
 import { playableCapability, viewSteps } from '../src/lib/core-player'
-import { isGap, landingExcerpt, type CachedSource, type LandingTable } from '../src/lib/port-landing'
+import { isGap, landingExcerpt, type LandingTable } from '../src/lib/port-landing'
 import { PORT_BY_SLUG, type DocProduct } from '../src/lib/ports'
 import { registryFor } from '../src/lib/registry'
 import HOME from '../src/data/home-examples.json'

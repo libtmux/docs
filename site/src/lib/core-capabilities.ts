@@ -12,7 +12,8 @@
 
 // gen-example-sources.mjs imports this module with bare Node; local imports need `.ts`.
 import { stripBuildMarkers } from './example-excerpt.ts'
-import { landingCacheKey, workflowRuns, type CachedSource, type LandingCi } from './port-landing.ts'
+import { exampleSourceKey as capabilityCacheKey, type CachedSource } from './example-source.ts'
+import { workflowRuns, type LandingCi } from './port-landing.ts'
 
 /** The showcase's capabilities, in the order a reader sees them. */
 export const CAPABILITIES = [
@@ -81,7 +82,7 @@ export interface CapabilityEntry {
 
 export type CapabilityTable = Readonly<Record<string, Partial<Record<CapabilityId, CapabilityEntry>>>>
 
-export const capabilityCacheKey = (owner: string, file: string) => landingCacheKey(owner, 'core' as never, file).replace('/core:', ':')
+export { capabilityCacheKey }
 
 /** Every file an entry relies on, as the paths it may have: the example, then what checks it. */
 export const capabilityFiles = (entry: CapabilityEntry): (readonly string[])[] => [[entry.file], ...entry.checkedBy.map((item) => alternatives(item.file))]

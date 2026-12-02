@@ -1,3 +1,4 @@
+import { exampleSourceKey } from '../../../site/src/lib/example-source.ts'
 import { execFileSync } from 'node:child_process'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -49,8 +50,8 @@ export function quickstartSource(root, port, file) {
 /** A capability's program and its recorded output, from the example cache (`example-sources.json`, key `<port>:<file>`). */
 export function capabilitySource(root, port, file) {
   const cache = json(root, 'example-sources.json')
-  const program = cache[`${port}:${file}`]
-  const output = cache[`${port}:${file.replace(/[^/]*$/, 'output.txt')}`]
+  const program = cache[exampleSourceKey(port, file)]
+  const output = cache[exampleSourceKey(port, file.replace(/[^/]*$/, 'output.txt'))]
   if (!program || !output) throw new Error(`${port}: ${file} and its output.txt are not in the example cache`)
   return { code: program.content.replace(/\n$/, ''), file: file.split('/').at(-1), revision: program.revision, repository: program.repository, expectedOutput: output.content }
 }
