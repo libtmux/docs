@@ -1,3 +1,4 @@
+import type { CachedSource } from '../src/lib/example-source'
 import { readFileSync } from 'node:fs'
 import { Window } from 'happy-dom'
 import { ModuleKind, ScriptTarget, transpileModule } from 'typescript'
@@ -8,7 +9,7 @@ import { citedTest, landingExample, offersPicker, presetOptions, revisionUrl, su
 import * as showcaseLibrary from '../src/lib/workspace-showcase'
 import { loadCommand } from '../src/lib/workspace-links'
 import { STORAGE_PREFIX } from '../src/lib/workspace-picker'
-import { isGap, landingExcerpt, landingProducts, type CachedSource, type LandingExcerpt, type LandingTable } from '../src/lib/port-landing'
+import { isGap, landingExcerpt, landingProducts, type LandingExcerpt, type LandingTable } from '../src/lib/port-landing'
 import { PICKER_GROUP_LABEL, PORTS, PORT_BY_SLUG, portPageUrl, productStatus, productStatusLine, type DocProduct } from '../src/lib/ports'
 import { REGISTRY } from '../src/lib/registry'
 import LANDING from '../src/data/landing-examples.json'

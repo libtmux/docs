@@ -1,3 +1,4 @@
+import type { CachedSource } from '../src/lib/example-source'
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
@@ -8,7 +9,7 @@ import { unbalanced } from '../src/lib/example-blocks'
 import { sliceExcerpt } from '../src/lib/example-excerpt'
 import {
   LANDING_LABEL, isGap, landingCacheKey, landingExcerpt, landingPanels, landingProducts, landingRanges, workflowRuns,
-  type CachedSource, type LandingExcerpt, type LandingProduct, type LandingTable,
+  type LandingExcerpt, type LandingProduct, type LandingTable,
 } from '../src/lib/port-landing'
 import { PORTS, PORT_BY_SLUG, productAvailable, type DocProduct } from '../src/lib/ports'
 import LANDING from '../src/data/landing-examples.json'
