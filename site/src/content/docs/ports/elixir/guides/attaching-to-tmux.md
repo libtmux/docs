@@ -26,11 +26,10 @@ to it and finds `work`. Without a socket path, `Server.start/1` starts a
 private server. The program creates `work`, reads it through a second
 descriptor, then stops the owned server with `Server.stop/2`.
 
-The first line installs libtmux 0.1.2 or a later 0.1 patch. Version 0.1.2
-introduced private server startup and cleanup.
+The first line installs libtmux 0.1.3 from Hex.
 
 ```elixir title="connect.exs" role="program"
-Mix.install([{:libtmux, "~> 0.1.2"}])
+Mix.install([{:libtmux, "0.1.3"}])
 
 alias LibTmux.{Selection, Server, Snapshot}
 
@@ -95,5 +94,5 @@ between those operations. Handle the creation error as well as the lookup.
 [Capture a pane and read it](../../examples/capture-and-read/) is a complete
 program that runs against an isolated server.
 
-The [library source revision](https://github.com/libtmux/libtmux-elixir/tree/v0.1.2)
+The [library source revision](https://github.com/libtmux/libtmux-elixir/tree/86ad4ca80f157adb0c11f6bf7c371b04ca5aa688)
 records the implementation used by this example.

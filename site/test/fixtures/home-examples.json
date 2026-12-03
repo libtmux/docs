@@ -1407,30 +1407,26 @@
       "port": "elixir",
       "page": "home",
       "sourceRepository": "libtmux/libtmux-elixir",
-      "sourceRevision": "a740a1308e51e5e975d4239e0e017efacf4cb169",
-      "sourceTree": "623133e2d512443e196749424980c166964815f8",
+      "sourceRevision": "86ad4ca80f157adb0c11f6bf7c371b04ca5aa688",
+      "sourceTree": "1aec29dd3488235ec74fd14d4df0785afe21e222",
       "files": [
         {
           "name": "quickstart.exs",
-          "sha256": "16d09ee54ef6e4073740b50fe6496b668e615fda51e2f97acfcb25b7fb54f86c",
-          "clipboardSha256": "315b120fc40982d69ab2945b84a0b2c6df5faf8d63d75bf940739cd6e23b68af"
+          "sha256": "a6c015c4d70737d9c739fde16b3f217d010553713372637d7b52049ae13db804",
+          "clipboardSha256": "43266aaec3525a530c935c9599648360afecf9ca7cdff2db5562edac2f4a38ec"
         }
       ],
       "shellRecipe": [
-        "unset TMUX TMUX_PANE\nexport ENV=/dev/null BASH_ENV=/dev/null SHELL=/bin/sh\nelixir quickstart.exs"
+        "elixir quickstart.exs"
       ],
       "expectedOutputs": [
         [
-          "session demo",
-          "  window 0:editor: %0 %1",
-          "  window 1:logs: %2",
-          "%1 is in window editor of session demo"
+          "demo: 2 windows, 3 panes"
         ]
       ],
-      "excerptSha256": "315b120fc40982d69ab2945b84a0b2c6df5faf8d63d75bf940739cd6e23b68af",
+      "excerptSha256": "43266aaec3525a530c935c9599648360afecf9ca7cdff2db5562edac2f4a38ec",
       "tmuxVersions": [
-        "3.3a",
-        "3.7c",
+        "3.3",
         "3.8"
       ],
       "variants": {
@@ -1438,31 +1434,31 @@
           "files": [
             {
               "name": "quickstart.exs",
-              "sha256": "21245dfcb27eb921ccfba934e76aca56dac56a0adf1328e392444164abb8aade",
-              "clipboardSha256": "2251ccd20f5d8c2eca341b71f114a937a2f979f44a185513ed14db8ec087ff99"
+              "sha256": "a6c015c4d70737d9c739fde16b3f217d010553713372637d7b52049ae13db804",
+              "clipboardSha256": "43266aaec3525a530c935c9599648360afecf9ca7cdff2db5562edac2f4a38ec"
             }
           ],
-          "excerptSha256": "2251ccd20f5d8c2eca341b71f114a937a2f979f44a185513ed14db8ec087ff99"
+          "excerptSha256": "43266aaec3525a530c935c9599648360afecf9ca7cdff2db5562edac2f4a38ec"
         },
         "errors": {
           "files": [
             {
               "name": "quickstart.exs",
-              "sha256": "21245dfcb27eb921ccfba934e76aca56dac56a0adf1328e392444164abb8aade",
-              "clipboardSha256": "2251ccd20f5d8c2eca341b71f114a937a2f979f44a185513ed14db8ec087ff99"
+              "sha256": "a6c015c4d70737d9c739fde16b3f217d010553713372637d7b52049ae13db804",
+              "clipboardSha256": "43266aaec3525a530c935c9599648360afecf9ca7cdff2db5562edac2f4a38ec"
             }
           ],
-          "excerptSha256": "2251ccd20f5d8c2eca341b71f114a937a2f979f44a185513ed14db8ec087ff99"
+          "excerptSha256": "43266aaec3525a530c935c9599648360afecf9ca7cdff2db5562edac2f4a38ec"
         },
         "cleanup": {
           "files": [
             {
               "name": "quickstart.exs",
-              "sha256": "16d09ee54ef6e4073740b50fe6496b668e615fda51e2f97acfcb25b7fb54f86c",
-              "clipboardSha256": "315b120fc40982d69ab2945b84a0b2c6df5faf8d63d75bf940739cd6e23b68af"
+              "sha256": "a6c015c4d70737d9c739fde16b3f217d010553713372637d7b52049ae13db804",
+              "clipboardSha256": "43266aaec3525a530c935c9599648360afecf9ca7cdff2db5562edac2f4a38ec"
             }
           ],
-          "excerptSha256": "315b120fc40982d69ab2945b84a0b2c6df5faf8d63d75bf940739cd6e23b68af"
+          "excerptSha256": "43266aaec3525a530c935c9599648360afecf9ca7cdff2db5562edac2f4a38ec"
         }
       }
     },
