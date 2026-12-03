@@ -961,6 +961,11 @@
       "heading": "Writing a Windows PowerShell Module"
     },
     {
+      "label": "HexDocs",
+      "url": "https://libtmux.hexdocs.pm/",
+      "heading": "libtmux"
+    },
+    {
       "label": "Lua type aliases",
       "url": "https://luals.github.io/wiki/annotations/#alias",
       "heading": "@alias"
