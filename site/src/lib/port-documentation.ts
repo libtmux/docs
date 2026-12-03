@@ -564,6 +564,25 @@ export function apiDocLinksFor(portSlug: string, baseHref: string): ReadonlyMap<
     .map((entry) => [entry.sourcePath.slice(prefix.length), `${baseHref}${entry.route}/`]))
 }
 
+/** Resolve source guide links for both rendered references and the destination audit. */
+export function apiDocLinkRewriter(portSlug: string | undefined, baseHref?: string, sourceVersion?: string): (href: string) => string {
+  if (!portSlug || !PORT_BY_SLUG[portSlug]) return (href) => href
+  const guideLinks = baseHref ? apiDocLinksFor(portSlug, baseHref) : new Map<string, string>()
+  // ExDoc places its extras alongside modules. Unstaged extras stay on the pinned HexDocs release.
+  const hexDocs = portSlug === 'elixir' ? PORT_BY_SLUG.elixir?.ecosystemHost?.url : undefined
+  return (href) => {
+    const cut = href.indexOf('#')
+    const page = cut < 0 ? href : href.slice(0, cut)
+    const fragment = cut < 0 ? '' : href.slice(cut)
+    const target = guideLinks.get(page) ?? (hexDocs ? guideLinks.get(page.replace(/\.html$/, '.md')) : undefined)
+    if (target) return target + fragment
+    if (hexDocs && /^[a-z][a-z0-9_-]*\.html$/.test(page)) {
+      return new URL((sourceVersion ? `${sourceVersion}/` : '') + page + fragment, hexDocs).href
+    }
+    return href
+  }
+}
+
 /**
  * The section overviews staging writes for a port's source guides, unless the
  * port authors one itself: guides for every staged port, and examples, topics

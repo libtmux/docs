@@ -24,7 +24,7 @@ import { BUILTINS } from '../../packages/api-model/src/builtins.ts'
 import { Resolver, SymbolIndex, conceptNotes, decideMention, proseTexts, looksLikeApiMention, notASymbol, sourceUrl } from '../../packages/api-model/src/index.ts'
 import { fromMarkdown } from 'mdast-util-from-markdown'
 import { parseApiProse } from '../../packages/api-model/src/reference.ts'
-import { SOURCE_GUIDE_PORTS } from '../../site/src/lib/port-documentation.ts'
+import { apiDocLinkRewriter, SOURCE_GUIDE_PORTS } from '../../site/src/lib/port-documentation.ts'
 import { stagedPortGuides } from '../stage-port-docs.mjs'
 import { powerShellCommonParameterHref, powerShellCommonParameterLabel } from '../../site/src/lib/powershell-common-parameters.ts'
 import { KNOWN_PORTS, resolvePortBody, resolvePortData } from '../../site/src/lib/workspace-shared-slots.ts'
@@ -231,7 +231,9 @@ export function apiIndexes({ root = ROOT } = {}) {
 
   const indexes = {}
   for (const [port, model] of Object.entries(models)) {
-    const index = new SymbolIndex(model.symbols, (symbol) => `/${symbol.slug ?? symbol.id}/`, port)
+    const sourceVersion = model.sources?.find((source) => source.product === 'core')?.version
+    const index = new SymbolIndex(model.symbols, (symbol) => `/${symbol.slug ?? symbol.id}/`, port,
+      apiDocLinkRewriter(port, `/${port}/`, sourceVersion))
     for (const inventory of inventories) {
       if (inventory.langs.includes(port)) index.addInventory(inventory.baseUrl, inventory.entries, inventory.langs, inventory.project)
     }

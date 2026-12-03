@@ -14,7 +14,7 @@ import { PORT_BY_SLUG, referenceUrl, type DocProduct, type RegistryData } from '
 import { buildTarget, defaultVersionFor, registryVersion } from './versions'
 import { mcpToolSymbols } from './mcp-catalog'
 import { nativeKind } from './api-labels'
-import { apiDocLinksFor } from './port-documentation'
+import { apiDocLinkRewriter } from './port-documentation'
 import powershellNav from '../data/api/powershell.nav.json'
 import juliaNav from '../data/api/julia.nav.json'
 import elixirNav from '../data/api/elixir.nav.json'
@@ -331,22 +331,8 @@ export function parentApiInventory(port: string): InventoryEntry[] {
 export function createApiIndex(model: ApiModelBase & { port?: string; language?: string }, hrefFor: (s: ApiSymbol) => string): SymbolIndex {
   const language = model.port ?? model.language
   const docRoot = model.symbols[0] && /^(.*\/)reference\//.exec(hrefFor(model.symbols[0]))?.[1]
-  const guideLinks = language && PORT_BY_SLUG[language] && docRoot ? apiDocLinksFor(language, docRoot) : new Map<string, string>()
-  // ExDoc writes its extra pages beside module pages. On the shared site
-  // the compiled reference entries live one directory deeper.
-  const hexDocs = language === 'elixir' && PORT_BY_SLUG.elixir?.ecosystemHost?.url
-  const hexVersion = model.sources?.find((source) => source.product === 'core')?.version
-  const index = new SymbolIndex(model.symbols, hrefFor, language, (href) => {
-    const cut = href.indexOf('#')
-    const page = cut < 0 ? href : href.slice(0, cut)
-    const fragment = cut < 0 ? '' : href.slice(cut)
-    const target = guideLinks.get(page) ?? (hexDocs && guideLinks.get(page.replace(/\.html$/, '.md')))
-    if (target) return target + fragment
-    if (hexDocs && /^[a-z][a-z0-9_-]*\.html$/.test(page)) {
-      return new URL((hexVersion ? `${hexVersion}/` : '') + page + fragment, hexDocs).href
-    }
-    return href
-  })
+  const sourceVersion = model.sources?.find((source) => source.product === 'core')?.version
+  const index = new SymbolIndex(model.symbols, hrefFor, language, apiDocLinkRewriter(language, docRoot, sourceVersion))
   for (const { data, baseUrl, langs, project } of INVENTORIES) {
     if (!language || !langs.includes(language)) continue
     index.addInventory(baseUrl, entriesOf(data), langs, project)
