@@ -2683,6 +2683,13 @@
   },
   {
    "port": "elixir",
+   "symbol": "LibTmux.Action.CompletionError",
+   "page": "/elixir/latest/concepts/mental-model/",
+   "title": "Read values, execute explicitly",
+   "section": "concepts"
+  },
+  {
+   "port": "elixir",
    "symbol": "LibTmux.Client.control_mode",
    "page": "/elixir/latest/topics/schema/",
    "title": "Observation and filter schema",
@@ -2727,7 +2734,7 @@
    "port": "elixir",
    "symbol": "LibTmux.Control.child_spec/1",
    "page": "/elixir/latest/topics/ownership/",
-   "title": "One-shot process ownership",
+   "title": "Execution ownership",
    "section": "topics"
   },
   {
@@ -2741,7 +2748,35 @@
    "port": "elixir",
    "symbol": "LibTmux.Control.close/2",
    "page": "/elixir/latest/topics/ownership/",
-   "title": "One-shot process ownership",
+   "title": "Execution ownership",
+   "section": "topics"
+  },
+  {
+   "port": "elixir",
+   "symbol": "LibTmux.Control.execute/3",
+   "page": "/elixir/latest/concepts/mental-model/",
+   "title": "Read values, execute explicitly",
+   "section": "concepts"
+  },
+  {
+   "port": "elixir",
+   "symbol": "LibTmux.Control.execute/3",
+   "page": "/elixir/latest/guides/supervised-control/",
+   "title": "Keep a control connection in an application",
+   "section": "guides"
+  },
+  {
+   "port": "elixir",
+   "symbol": "LibTmux.Control.execute/3",
+   "page": "/elixir/latest/topics/ownership/",
+   "title": "Execution ownership",
+   "section": "topics"
+  },
+  {
+   "port": "elixir",
+   "symbol": "LibTmux.Control.ExecutionError",
+   "page": "/elixir/latest/topics/ownership/",
+   "title": "Execution ownership",
    "section": "topics"
   },
   {
@@ -2755,22 +2790,36 @@
    "port": "elixir",
    "symbol": "LibTmux.Control.reconnect/2",
    "page": "/elixir/latest/topics/ownership/",
-   "title": "One-shot process ownership",
+   "title": "Execution ownership",
    "section": "topics"
   },
   {
    "port": "elixir",
    "symbol": "LibTmux.Control.request_close/1",
    "page": "/elixir/latest/topics/ownership/",
-   "title": "One-shot process ownership",
+   "title": "Execution ownership",
    "section": "topics"
+  },
+  {
+   "port": "elixir",
+   "symbol": "LibTmux.Control.ScopeFailure",
+   "page": "/elixir/latest/concepts/mental-model/",
+   "title": "Read values, execute explicitly",
+   "section": "concepts"
   },
   {
    "port": "elixir",
    "symbol": "LibTmux.Control.start_link/1",
    "page": "/elixir/latest/topics/ownership/",
-   "title": "One-shot process ownership",
+   "title": "Execution ownership",
    "section": "topics"
+  },
+  {
+   "port": "elixir",
+   "symbol": "LibTmux.Control.status/1",
+   "page": "/elixir/latest/guides/advanced-execution/",
+   "title": "Advanced: inspect both transports and own a retained operation",
+   "section": "guides"
   },
   {
    "port": "elixir",
@@ -2782,44 +2831,58 @@
   {
    "port": "elixir",
    "symbol": "LibTmux.Control.submit/3",
-   "page": "/elixir/latest/examples/capture-and-read/",
-   "title": "Capture a pane and read it",
-   "section": "examples"
+   "page": "/elixir/latest/guides/advanced-execution/",
+   "title": "Advanced: inspect both transports and own a retained operation",
+   "section": "guides"
   },
   {
    "port": "elixir",
    "symbol": "LibTmux.Control.submit/3",
    "page": "/elixir/latest/topics/ownership/",
-   "title": "One-shot process ownership",
+   "title": "Execution ownership",
    "section": "topics"
+  },
+  {
+   "port": "elixir",
+   "symbol": "LibTmux.Control.with_connection/2",
+   "page": "/elixir/latest/concepts/mental-model/",
+   "title": "Read values, execute explicitly",
+   "section": "concepts"
+  },
+  {
+   "port": "elixir",
+   "symbol": "LibTmux.Control.with_connection/2",
+   "page": "/elixir/latest/guides/supervised-control/",
+   "title": "Keep a control connection in an application",
+   "section": "guides"
   },
   {
    "port": "elixir",
    "symbol": "LibTmux.Deadline",
    "page": "/elixir/latest/topics/ownership/",
-   "title": "One-shot process ownership",
+   "title": "Execution ownership",
    "section": "topics"
   },
   {
    "port": "elixir",
    "symbol": "LibTmux.Error.certainty/0",
-   "page": "/elixir/latest/examples/capture-and-read/",
-   "title": "Capture a pane and read it",
-   "section": "examples"
+   "page": "/elixir/latest/guides/advanced-execution/",
+   "title": "Advanced: inspect both transports and own a retained operation",
+   "section": "guides"
   },
   {
    "port": "elixir",
    "symbol": "LibTmux.Error.kind",
-   "page": "/elixir/latest/examples/capture-and-read/",
-   "title": "Capture a pane and read it",
-   "section": "examples"
+   "page": "/elixir/latest/guides/advanced-execution/",
+   "title": "Advanced: inspect both transports and own a retained operation",
+   "section": "guides"
   },
   {
    "port": "elixir",
    "symbol": "LibTmux.Error.phase",
-   "page": "/elixir/latest/examples/capture-and-read/",
-   "title": "Capture a pane and read it",
-   "section": "examples"
+   "page": "/elixir/latest/guides/advanced-execution/",
+   "title": "Advanced: inspect both transports and own a retained operation",
+   "section": "guides"
   },
   {
    "port": "elixir",
@@ -2830,7 +2893,21 @@
   },
   {
    "port": "elixir",
+   "symbol": "LibTmux.Filter.from_json/3",
+   "page": "/elixir/latest/guides/overview/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "elixir",
    "symbol": "LibTmux.Filter.new/3",
+   "page": "/elixir/latest/guides/filtering/",
+   "title": "Filter captured values",
+   "section": "guides"
+  },
+  {
+   "port": "elixir",
+   "symbol": "LibTmux.Filter.to_predicate/2",
    "page": "/elixir/latest/guides/filtering/",
    "title": "Filter captured values",
    "section": "guides"
@@ -2867,7 +2944,7 @@
    "port": "elixir",
    "symbol": "LibTmux.Operation",
    "page": "/elixir/latest/topics/ownership/",
-   "title": "One-shot process ownership",
+   "title": "Execution ownership",
    "section": "topics"
   },
   {
@@ -2880,9 +2957,16 @@
   {
    "port": "elixir",
    "symbol": "LibTmux.Operation.await/2",
-   "page": "/elixir/latest/examples/capture-and-read/",
-   "title": "Capture a pane and read it",
-   "section": "examples"
+   "page": "/elixir/latest/guides/advanced-execution/",
+   "title": "Advanced: inspect both transports and own a retained operation",
+   "section": "guides"
+  },
+  {
+   "port": "elixir",
+   "symbol": "LibTmux.Operation.await/2",
+   "page": "/elixir/latest/topics/ownership/",
+   "title": "Execution ownership",
+   "section": "topics"
   },
   {
    "port": "elixir",
@@ -2890,6 +2974,13 @@
    "page": "/elixir/latest/concepts/mental-model/",
    "title": "Read values, execute explicitly",
    "section": "concepts"
+  },
+  {
+   "port": "elixir",
+   "symbol": "LibTmux.Pane.capture!/3",
+   "page": "/elixir/latest/guides/overview/",
+   "title": "Getting started",
+   "section": "guides"
   },
   {
    "port": "elixir",
@@ -2921,6 +3012,41 @@
   },
   {
    "port": "elixir",
+   "symbol": "LibTmux.Pane.kill/3",
+   "page": "/elixir/latest/guides/overview/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "elixir",
+   "symbol": "LibTmux.Pane.pid",
+   "page": "/elixir/latest/concepts/observations/",
+   "title": "Captured tmux state",
+   "section": "concepts"
+  },
+  {
+   "port": "elixir",
+   "symbol": "LibTmux.Pane.send_keys!/4",
+   "page": "/elixir/latest/guides/overview/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "elixir",
+   "symbol": "LibTmux.Pane.send_text!/4",
+   "page": "/elixir/latest/guides/overview/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "elixir",
+   "symbol": "LibTmux.Pane.split!/3",
+   "page": "/elixir/latest/guides/overview/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "elixir",
    "symbol": "LibTmux.Pane.title",
    "page": "/elixir/latest/topics/schema/",
    "title": "Observation and filter schema",
@@ -2943,9 +3069,16 @@
   {
    "port": "elixir",
    "symbol": "LibTmux.Ref",
-   "page": "/elixir/latest/examples/capture-and-read/",
-   "title": "Capture a pane and read it",
-   "section": "examples"
+   "page": "/elixir/latest/guides/advanced-execution/",
+   "title": "Advanced: inspect both transports and own a retained operation",
+   "section": "guides"
+  },
+  {
+   "port": "elixir",
+   "symbol": "LibTmux.Ref.from_observation/1",
+   "page": "/elixir/latest/guides/overview/",
+   "title": "Getting started",
+   "section": "guides"
   },
   {
    "port": "elixir",
@@ -2978,9 +3111,16 @@
   {
    "port": "elixir",
    "symbol": "LibTmux.Selection",
-   "page": "/elixir/latest/examples/capture-and-read/",
-   "title": "Capture a pane and read it",
-   "section": "examples"
+   "page": "/elixir/latest/concepts/observations/",
+   "title": "Captured tmux state",
+   "section": "concepts"
+  },
+  {
+   "port": "elixir",
+   "symbol": "LibTmux.Selection",
+   "page": "/elixir/latest/guides/advanced-execution/",
+   "title": "Advanced: inspect both transports and own a retained operation",
+   "section": "guides"
   },
   {
    "port": "elixir",
@@ -2999,8 +3139,8 @@
   {
    "port": "elixir",
    "symbol": "LibTmux.Selection.filter/2",
-   "page": "/elixir/latest/guides/filtering/",
-   "title": "Filter captured values",
+   "page": "/elixir/latest/guides/overview/",
+   "title": "Getting started",
    "section": "guides"
   },
   {
@@ -3012,10 +3152,17 @@
   },
   {
    "port": "elixir",
+   "symbol": "LibTmux.Selection.one_or_nil/2",
+   "page": "/elixir/latest/concepts/mental-model/",
+   "title": "Read values, execute explicitly",
+   "section": "concepts"
+  },
+  {
+   "port": "elixir",
    "symbol": "LibTmux.Selection.one!/2",
-   "page": "/elixir/latest/examples/capture-and-read/",
-   "title": "Capture a pane and read it",
-   "section": "examples"
+   "page": "/elixir/latest/guides/advanced-execution/",
+   "title": "Advanced: inspect both transports and own a retained operation",
+   "section": "guides"
   },
   {
    "port": "elixir",
@@ -3023,6 +3170,20 @@
    "page": "/elixir/latest/guides/attaching-to-tmux/",
    "title": "Attaching to tmux",
    "section": "guides"
+  },
+  {
+   "port": "elixir",
+   "symbol": "LibTmux.Selection.one!/2",
+   "page": "/elixir/latest/guides/overview/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "elixir",
+   "symbol": "LibTmux.Selection.one/2",
+   "page": "/elixir/latest/concepts/mental-model/",
+   "title": "Read values, execute explicitly",
+   "section": "concepts"
   },
   {
    "port": "elixir",
@@ -3040,6 +3201,20 @@
   },
   {
    "port": "elixir",
+   "symbol": "LibTmux.Selection.where/2",
+   "page": "/elixir/latest/guides/advanced-execution/",
+   "title": "Advanced: inspect both transports and own a retained operation",
+   "section": "guides"
+  },
+  {
+   "port": "elixir",
+   "symbol": "LibTmux.Selection.where/2",
+   "page": "/elixir/latest/guides/overview/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "elixir",
    "symbol": "LibTmux.Server",
    "page": "/elixir/latest/concepts/mental-model/",
    "title": "Read values, execute explicitly",
@@ -3048,8 +3223,29 @@
   {
    "port": "elixir",
    "symbol": "LibTmux.Server",
-   "page": "/elixir/latest/guides/attaching-to-tmux/",
-   "title": "Attaching to tmux",
+   "page": "/elixir/latest/guides/overview/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "elixir",
+   "symbol": "LibTmux.Server",
+   "page": "/elixir/latest/guides/supervised-control/",
+   "title": "Keep a control connection in an application",
+   "section": "guides"
+  },
+  {
+   "port": "elixir",
+   "symbol": "LibTmux.Server.kill/2",
+   "page": "/elixir/latest/guides/overview/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "elixir",
+   "symbol": "LibTmux.Server.new_session!/3",
+   "page": "/elixir/latest/guides/overview/",
+   "title": "Getting started",
    "section": "guides"
   },
   {
@@ -3062,13 +3258,13 @@
   {
    "port": "elixir",
    "symbol": "LibTmux.Server.new/1",
-   "page": "/elixir/latest/guides/attaching-to-tmux/",
-   "title": "Attaching to tmux",
-   "section": "guides"
+   "page": "/elixir/latest/examples/capture-and-read/",
+   "title": "Capture a pane and read it",
+   "section": "examples"
   },
   {
    "port": "elixir",
-   "symbol": "LibTmux.Server.run/3",
+   "symbol": "LibTmux.Server.new/1",
    "page": "/elixir/latest/guides/attaching-to-tmux/",
    "title": "Attaching to tmux",
    "section": "guides"
@@ -3103,6 +3299,90 @@
   },
   {
    "port": "elixir",
+   "symbol": "LibTmux.Server.snapshot/2",
+   "page": "/elixir/latest/guides/advanced-execution/",
+   "title": "Advanced: inspect both transports and own a retained operation",
+   "section": "guides"
+  },
+  {
+   "port": "elixir",
+   "symbol": "LibTmux.Server.start/1",
+   "page": "/elixir/latest/guides/attaching-to-tmux/",
+   "title": "Attaching to tmux",
+   "section": "guides"
+  },
+  {
+   "port": "elixir",
+   "symbol": "LibTmux.Server.start/1",
+   "page": "/elixir/latest/guides/overview/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "elixir",
+   "symbol": "LibTmux.Server.start/1",
+   "page": "/elixir/latest/topics/ownership/",
+   "title": "Execution ownership",
+   "section": "topics"
+  },
+  {
+   "port": "elixir",
+   "symbol": "LibTmux.Server.stop/2",
+   "page": "/elixir/latest/guides/attaching-to-tmux/",
+   "title": "Attaching to tmux",
+   "section": "guides"
+  },
+  {
+   "port": "elixir",
+   "symbol": "LibTmux.Server.stop/2",
+   "page": "/elixir/latest/guides/overview/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "elixir",
+   "symbol": "LibTmux.Server.with_owned/2",
+   "page": "/elixir/latest/examples/capture-and-read/",
+   "title": "Capture a pane and read it",
+   "section": "examples"
+  },
+  {
+   "port": "elixir",
+   "symbol": "LibTmux.Server.with_owned/2",
+   "page": "/elixir/latest/guides/advanced-execution/",
+   "title": "Advanced: inspect both transports and own a retained operation",
+   "section": "guides"
+  },
+  {
+   "port": "elixir",
+   "symbol": "LibTmux.Session.active_window/2",
+   "page": "/elixir/latest/concepts/observations/",
+   "title": "Captured tmux state",
+   "section": "concepts"
+  },
+  {
+   "port": "elixir",
+   "symbol": "LibTmux.Session.active_window/2",
+   "page": "/elixir/latest/guides/filtering/",
+   "title": "Filter captured values",
+   "section": "guides"
+  },
+  {
+   "port": "elixir",
+   "symbol": "LibTmux.Session.active_window/2",
+   "page": "/elixir/latest/guides/overview/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "elixir",
+   "symbol": "LibTmux.Session.active_window/2",
+   "page": "/elixir/latest/topics/schema/",
+   "title": "Observation and filter schema",
+   "section": "topics"
+  },
+  {
+   "port": "elixir",
    "symbol": "LibTmux.Session.attached",
    "page": "/elixir/latest/concepts/observations/",
    "title": "Captured tmux state",
@@ -3128,6 +3408,41 @@
    "page": "/elixir/latest/topics/schema/",
    "title": "Observation and filter schema",
    "section": "topics"
+  },
+  {
+   "port": "elixir",
+   "symbol": "LibTmux.Session.kill/3",
+   "page": "/elixir/latest/guides/overview/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "elixir",
+   "symbol": "LibTmux.Session.new_window!/4",
+   "page": "/elixir/latest/guides/overview/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "elixir",
+   "symbol": "LibTmux.Session.panes/2",
+   "page": "/elixir/latest/concepts/mental-model/",
+   "title": "Read values, execute explicitly",
+   "section": "concepts"
+  },
+  {
+   "port": "elixir",
+   "symbol": "LibTmux.Session.panes/2",
+   "page": "/elixir/latest/concepts/observations/",
+   "title": "Captured tmux state",
+   "section": "concepts"
+  },
+  {
+   "port": "elixir",
+   "symbol": "LibTmux.Session.windows/2",
+   "page": "/elixir/latest/concepts/observations/",
+   "title": "Captured tmux state",
+   "section": "concepts"
   },
   {
    "port": "elixir",
@@ -3142,6 +3457,13 @@
    "page": "/elixir/latest/concepts/observations/",
    "title": "Captured tmux state",
    "section": "concepts"
+  },
+  {
+   "port": "elixir",
+   "symbol": "LibTmux.Snapshot",
+   "page": "/elixir/latest/guides/overview/",
+   "title": "Getting started",
+   "section": "guides"
   },
   {
    "port": "elixir",
@@ -3166,6 +3488,13 @@
   },
   {
    "port": "elixir",
+   "symbol": "LibTmux.Snapshot.panes/1",
+   "page": "/elixir/latest/guides/overview/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "elixir",
    "symbol": "LibTmux.Snapshot.related/4",
    "page": "/elixir/latest/concepts/observations/",
    "title": "Captured tmux state",
@@ -3187,10 +3516,31 @@
   },
   {
    "port": "elixir",
+   "symbol": "LibTmux.Snapshot.sessions/1",
+   "page": "/elixir/latest/guides/overview/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "elixir",
+   "symbol": "LibTmux.Snapshot.windows/1",
+   "page": "/elixir/latest/guides/overview/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "elixir",
    "symbol": "LibTmux.Transport.OneShot.run/3",
    "page": "/elixir/latest/topics/ownership/",
-   "title": "One-shot process ownership",
+   "title": "Execution ownership",
    "section": "topics"
+  },
+  {
+   "port": "elixir",
+   "symbol": "LibTmux.Window.kill!/3",
+   "page": "/elixir/latest/guides/overview/",
+   "title": "Getting started",
+   "section": "guides"
   },
   {
    "port": "elixir",
@@ -3198,6 +3548,27 @@
    "page": "/elixir/latest/topics/schema/",
    "title": "Observation and filter schema",
    "section": "topics"
+  },
+  {
+   "port": "elixir",
+   "symbol": "LibTmux.Window.panes/2",
+   "page": "/elixir/latest/concepts/observations/",
+   "title": "Captured tmux state",
+   "section": "concepts"
+  },
+  {
+   "port": "elixir",
+   "symbol": "LibTmux.Window.rename!/4",
+   "page": "/elixir/latest/concepts/mental-model/",
+   "title": "Read values, execute explicitly",
+   "section": "concepts"
+  },
+  {
+   "port": "elixir",
+   "symbol": "LibTmux.Window.rename/4",
+   "page": "/elixir/latest/concepts/mental-model/",
+   "title": "Read values, execute explicitly",
+   "section": "concepts"
   },
   {
    "port": "elixir",
