@@ -60,6 +60,8 @@ describe('type parameter declarations, read apart', () => {
     ['julia', 'I<:LibTmux.EntityID', [{ name: 'I', bound: 'LibTmux.EntityID' }]],
     ['julia', ':session', []],
     ['julia', 'LibTmux.BufferID', []],
+    ['elixir', 'value: var', [{ name: 'value' }]],
+    ['elixir', 'value: var()', [{ name: 'value', bound: 'var()' }]],
     ['ruby', 'unchecked out T < Foo = Bar', [{ name: 'T', modifier: 'out', bound: 'Foo', default: 'Bar' }]],
     ['py', 'T: int = str', [{ name: 'T', bound: 'int', default: 'str' }]],
     ['py', '**P', [{ name: 'P', modifier: '**' }]],

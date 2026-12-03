@@ -1,4 +1,4 @@
-import { ELIXIR_DECLARATION_COLUMNS, type ApiSymbol, type Signature } from '@libtmux/api-model'
+import { ELIXIR_DECLARATION_COLUMNS, findTopLevel, type ApiSymbol, type Signature } from '@libtmux/api-model'
 import { CODE_COLUMNS, codeWidthFailures, type CodeLayout, type CodeSyntax } from './code-layout'
 
 /**
@@ -71,6 +71,17 @@ async function layOut(symbol: ApiSymbol, signature: Signature): Promise<CodeLayo
   for (const match of text.matchAll(STRING)) add(match.index, match.index + match[0].length, 'literal')
   for (const match of text.matchAll(ATOM)) add(match.index, match.index + match[0].length, 'literal')
   for (const match of text.matchAll(KEY)) add(match.index, match.index + match[0].length, 'literal')
+
+  // In a typespec guard, a bare `var` declares an unrestricted type variable.
+  const guard = findTopLevel(text, [' when ', ' when\n', '\nwhen ', '\nwhen\n'])
+  if (guard) {
+    for (let start = guard.index + guard.needle.length; start < text.length;) {
+      const end = findTopLevel(text, [','], start)?.index ?? text.length
+      const marker = /^\s*[a-z_]\w*:\s*(var)\s*$/d.exec(text.slice(start, end))?.indices?.[1]
+      if (marker) add(start + marker[0], start + marker[1], 'keyword')
+      start = end + 1
+    }
+  }
 
   // The declared name opens a line, after the attribute on a spec or type.
   const bare = symbol.name.replace(/\/\d+$/, '')
