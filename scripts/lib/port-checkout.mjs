@@ -12,9 +12,19 @@
  *  2. For a core port, the override of a wrapper that shares its repository.
  *  3. The port's ports.ts `worktree` and `checkout`, in the order the caller asks for.
  */
+import { execFileSync } from 'node:child_process'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { PORTS } from '../../site/src/lib/ports.ts'
+
+/** Read a file as a link to that revision on GitHub will show it. */
+export function committedBytes(checkout, revision, file) {
+  try {
+    return execFileSync('git', ['--no-replace-objects', '-C', checkout, 'show', `${revision}:${file}`], {
+      maxBuffer: 16 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'],
+    })
+  } catch { return undefined }
+}
 
 export const checkoutVariable = (slug) => `LIBTMUX_DOCS_CHECKOUT_${slug.toUpperCase()}`
 

@@ -27,7 +27,8 @@ import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 import { citedFiles } from '../packages/api-model/src/cited-files.ts'
-import { checkoutCandidates } from './lib/port-checkout.mjs'
+import { isCanonicalPath } from '../packages/api-model/src/products.ts'
+import { checkoutCandidates, committedBytes } from './lib/port-checkout.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const DEFAULT_MODELS = join(root, 'site/src/data/api')
@@ -36,11 +37,6 @@ const DEFAULT_OUT = join(root, 'site/src/data/api-sources')
 const digest = (content) => createHash('sha256').update(content).digest('hex')
 
 export { citedFiles }
-
-/** A relative path inside a repository: no escape, no query, no hidden separator. */
-export const isCanonicalPath = (file) => typeof file === 'string' && file !== '' && !file.startsWith('/')
-  && !/[\\?#%\0\n\r]/.test(file) && !/^[a-z]:/i.test(file)
-  && file.split('/').every((part) => part !== '' && part !== '.' && part !== '..')
 
 /** Python's workspace manager and MCP server are packages of other repositories. */
 const REPO_CHECKOUTS = {
@@ -73,10 +69,8 @@ export function checkoutHolding(checkouts, revision) {
 
 /** Committed text of a file at a revision, or undefined when the revision has no such text file. */
 export function committedText(checkout, revision, file) {
-  try {
-    const content = git(checkout, 'show', `${revision}:${file}`)
-    return content.includes('\0') || content.includes('�') ? undefined : content
-  } catch { return undefined }
+  const text = committedBytes(checkout, revision, file)?.toString('utf8')
+  return text === undefined || text.includes('\0') || text.includes('�') ? undefined : text
 }
 
 /** A cached entry that still describes its bytes and names the revision asked for. */

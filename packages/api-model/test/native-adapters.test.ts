@@ -1,3 +1,4 @@
+import { sourceUrl } from '../src/products.ts'
 import { describe, expect, it } from 'vitest'
 import { extractLua } from '../src/languages/lua.ts'
 import { extractRuby } from '../src/languages/ruby.ts'
@@ -208,7 +209,11 @@ describe('Lua native documentation adapter', () => {
   }
 
   it('keeps module functions and renders receiver methods with colon identity', () => {
-    const model = extractLua(artifact, REVISION)
+    const file = 'lua/libtmux/_internal/runtime.lua'
+    const sha256 = 'c'.repeat(64)
+    const model = extractLua({ ...artifact, source: { ...artifact.source, files: [{ path: file, sha256 }] } }, REVISION, {
+      declarationSource: { revision: REVISION, sha256: () => sha256 },
+    })
     expect(model.port).toBe('lua')
     expect(model.sources?.[0]).toMatchObject({ package: 'libtmux', version: '0.1.0alpha1-1' })
     expect(model.symbols.map((symbol) => symbol.id)).toEqual([
@@ -371,5 +376,63 @@ describe('Lua native documentation adapter', () => {
       const model = extractLua({ ...artifact, declarations: [alias] })
       expect(model.symbols.find((s) => s.id === 'libtmux.NamedLayout')?.doc).toBeUndefined()
     })
+  })
+})
+
+describe('Lua declaration source identity', () => {
+  const source = { repository: 'libtmux/libtmux-lua', revision: REVISION }
+  const pinned = 'lua/libtmux/_internal/buffer.lua'
+  const changed = 'lua/libtmux/_internal/server.lua'
+  const added = 'lua/libtmux/_internal/program.lua'
+  const pinnedHash = 'b'.repeat(64)
+  const changedHash = 'c'.repeat(64)
+  const artifact = {
+    schema: 1,
+    port: 'lua',
+    source: { ...source, files: [{ path: pinned, sha256: pinnedHash }, { path: changed, sha256: changedHash }] },
+    exporter: { name: 'scripts/docs/docs.lua', version: 1, luals: '3.19.1' },
+    package: { name: 'libtmux', version: '0.1.1-1', source_tag: 'v0.1.1' },
+    declarations: [
+      { name: 'libtmux.Ticket', defines: [{ file: pinned, start: [12, 0] }], fields: [
+        { name: 'read', file: changed, start: [30, 0], view: 'string', rawdesc: 'Current declaration.' },
+        { name: 'wait', file: added, start: [50, 0], view: 'fun()', rawdesc: 'New declaration.' },
+      ] },
+    ],
+  }
+
+  const revision = 'e'.repeat(40)
+  const declarationSource = { revision, sha256: (path: string) => path === pinned ? pinnedHash : 'd'.repeat(64) }
+
+  it('links only declarations whose export matches the cited file', () => {
+    const model = extractLua(artifact, source.revision, { declarationSource })
+    const [type, read, wait] = model.symbols
+    expect(sourceUrl(model, type)).toBe(`https://github.com/${source.repository}/blob/${revision}/${pinned}#L12`)
+    expect(type.source.extractedRevision).toBe(source.revision)
+    expect(sourceUrl(model, read)).toBeUndefined()
+    expect(read.source).toEqual({ file: '', repo: source.repository, revision, extractedRevision: source.revision })
+    expect(sourceUrl(model, wait)).toBeUndefined()
+    expect(read.doc?.summary).toBe('Current declaration.')
+    expect(wait.doc?.summary).toBe('New declaration.')
+  })
+
+  it('omits declaration links from legacy exports, even with a cited revision', () => {
+    const model = extractLua({ ...artifact, source }, source.revision, { declarationSource })
+    expect(model.symbols.map((symbol) => sourceUrl(model, symbol))).toEqual([undefined, undefined, undefined])
+  })
+
+  it('omits links until the caller verifies the cited files', () => {
+    const model = extractLua(artifact, source.revision)
+    expect(model.symbols.map((symbol) => sourceUrl(model, symbol))).toEqual([undefined, undefined, undefined])
+  })
+
+  it.each([
+    ['null inventory', null],
+    ['null entry', [null]],
+    ['invalid digest', [{ path: pinned, sha256: 'short' }]],
+    ['path outside Lua', [{ path: 'lua/../README.md', sha256: pinnedHash }]],
+    ['duplicate path', [artifact.source.files[0], artifact.source.files[0]]],
+  ])('rejects source file proof with %s', (_reason, files) => {
+    expect(() => extractLua({ ...artifact, source: { ...source, files } }, source.revision, { declarationSource }))
+      .toThrow(/Lua declaration source files/)
   })
 })
