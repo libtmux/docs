@@ -3,8 +3,7 @@
 // site/src/lib/versions.ts) from git refs in each port's checkout, falling
 // back to the latest-only seed for a port whose checkout is not present on
 // this machine. Never invents the manifest shape independently of
-// versions.ts — it imports PORTS, sortVersions and compareTags directly so
-// ordering and the field set cannot drift from what the switcher reads.
+// versions.ts — it uses the same version rules and ordering as the switcher.
 //
 // Usage:
 //   node scripts/gen-versions.mjs [--out <path>] [--seed] [--overrides <path>]
@@ -30,7 +29,7 @@ const repoRoot = dirname(here)
 const siteLib = join(repoRoot, 'site', 'src', 'lib')
 
 const { PORTS } = await import(`file://${join(siteLib, 'ports.ts')}`)
-const { sortVersions, compareTags, parseTag, releaseTag } = await import(`file://${join(siteLib, 'versions.ts')}`)
+const { sortVersions, versionsFromGitRefs } = await import(`file://${join(siteLib, 'versions.ts')}`)
 
 function parseArgs(argv) {
   const opts = { out: undefined, seed: false, overrides: undefined }
@@ -49,8 +48,6 @@ function git(cwd, args) {
   return execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
 }
 
-const BRANCH_RE = /^v\d+\.x$/
-
 /**
  * The entry every port gets when there is no checkout to inspect.
  *
@@ -66,7 +63,7 @@ function seedEntries() {
 }
 
 function deriveEntries(port) {
-  const { checkout, tagGrammar } = port
+  const { checkout } = port
   const candidates = checkoutCandidates(port)
   const dir = checkoutOverride(port) ?? candidates.find((path) => existsSync(path)) ?? candidates[0]
   if (!existsSync(dir)) {
@@ -75,7 +72,7 @@ function deriveEntries(port) {
 
   let refs
   try {
-    refs = git(dir, ['for-each-ref', '--format=%(refname:short)\t%(creatordate:iso-strict)', 'refs/tags', 'refs/heads'])
+    refs = git(dir, ['for-each-ref', '--format=%(refname)\t%(creatordate:iso-strict)', 'refs/tags', 'refs/heads'])
   } catch {
     return {
       entries: seedEntries(),
@@ -84,18 +81,6 @@ function deriveEntries(port) {
     }
   }
 
-  const tags = []
-  const branches = []
-  for (const line of refs.split('\n').filter(Boolean)) {
-    const [name, date] = line.split('\t')
-    const version = releaseTag(name, port)
-    const tag = version && (version.startsWith('v') ? version : `v${version}`)
-    const parsed = tag && parseTag(tag, tagGrammar)
-    if (parsed) tags.push({ name, tag, date, pre: parsed.pre })
-    else if (BRANCH_RE.test(name)) branches.push({ name, date })
-  }
-  tags.sort((a, b) => compareTags(a.tag, b.tag, tagGrammar))
-
   let headDate
   try {
     headDate = git(dir, ['log', '-1', '--format=%cI'])
@@ -103,19 +88,7 @@ function deriveEntries(port) {
     headDate = undefined
   }
 
-  // `tags` is already newest-first, so the first match in each case is the
-  // newest one. A suffix decides these, not a hyphen: `v0.11.0b0` has no hyphen
-  // and is not a release. The newest final tag is the default version.
-  const defaultTag = tags.find((t) => t.pre === null)?.name
-  const preTag = tags.find((t) => t.pre !== null)?.name
-
-  const entries = [
-    { slug: 'latest', label: 'latest', kind: 'trunk', supported: true, ...(headDate ? { published: headDate } : {}) },
-    ...(preTag ? [{ slug: 'next', label: 'next', kind: 'alias', resolvesTo: preTag, supported: true }] : []),
-    ...tags.map((t) => ({ slug: t.name, label: t.name, kind: 'tag', supported: true, ...(t.date ? { published: t.date } : {}) })),
-    ...branches.map((b) => ({ slug: b.name, label: b.name, kind: 'branch', supported: true, ...(b.date ? { published: b.date } : {}) })),
-  ]
-  return { entries, defaultVersion: defaultTag ?? 'latest', note: undefined }
+  return { ...versionsFromGitRefs(refs, port, headDate), note: undefined }
 }
 
 function mergeOverrides(manifest, overridesPath) {

@@ -273,6 +273,41 @@ export function packageVersionIsPrerelease(version: string, grammar: TagGrammar)
   return !parsed.pre.startsWith('post')
 }
 
+/** Derive a port's manifest entries from fully qualified Git refs and their dates. */
+export function versionsFromGitRefs(
+  refs: string,
+  port: { tagGrammar: TagGrammar; tagPrefix?: string },
+  headDate?: string,
+): { entries: VersionEntry[]; defaultVersion: string } {
+  const tagsRef = 'refs/tags/'
+  const headsRef = 'refs/heads/'
+  const tags: { name: string; tag: string; date?: string; pre: string | null }[] = []
+  const branches: { name: string; date?: string }[] = []
+  for (const line of refs.split('\n').filter(Boolean)) {
+    const [ref, date] = line.split('\t')
+    if (ref.startsWith(tagsRef)) {
+      const name = ref.slice(tagsRef.length)
+      const version = releaseTag(name, port)
+      const tag = version && (version.startsWith('v') ? version : `v${version}`)
+      const parsed = tag && parseTag(tag, port.tagGrammar)
+      if (tag && parsed) tags.push({ name, tag, date, pre: parsed.pre })
+    } else if (/^refs\/heads\/v\d+\.x$/.test(ref)) {
+      branches.push({ name: ref.slice(headsRef.length), date })
+    }
+  }
+  tags.sort((a, b) => compareTags(a.tag, b.tag, port.tagGrammar))
+
+  const defaultTag = tags.find((t) => t.pre === null)?.name
+  const preTag = tags.find((t) => t.pre !== null)?.name
+  const entries: VersionEntry[] = [
+    { slug: 'latest', label: 'latest', kind: 'trunk', supported: true, ...(headDate ? { published: headDate } : {}) },
+    ...(preTag ? [{ slug: 'next', label: 'next', kind: 'alias' as const, resolvesTo: preTag, supported: true }] : []),
+    ...tags.map((t) => ({ slug: t.name, label: t.name, kind: 'tag' as const, supported: true, ...(t.date ? { published: t.date } : {}) })),
+    ...branches.map((b) => ({ slug: b.name, label: b.name, kind: 'branch' as const, supported: true, ...(b.date ? { published: b.date } : {}) })),
+  ]
+  return { entries, defaultVersion: defaultTag ?? 'latest' }
+}
+
 /**
  * Sort newest-first for the switcher: aliases, then trunk, then tags, then
  * branches.
