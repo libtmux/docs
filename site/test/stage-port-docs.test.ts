@@ -3,6 +3,8 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { execFileSync } from 'node:child_process'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
+import type { ApiSymbol } from '@libtmux/api-model'
+import { attachCompleteLuaExamples } from '../../packages/api-model/src/languages/lua-examples'
 import { LISP_REFERENCE_FILES, artifactFromRevision, leadSentence, lispReferenceRoutes, expandDocumenter, linkSnapshotDepths, rewriteLinks, stagedPortGuides, stagedRoutesFor } from '../../scripts/stage-port-docs.mjs'
 import { PORTS } from '../src/lib/ports'
 import { SOURCE_GUIDE_PORTS, sourceGuidesFor, stagedSectionDescription } from '../src/lib/port-documentation'
@@ -17,6 +19,7 @@ import haskellGuides from '../src/data/port-guides/haskell.json'
 import clojureGuides from '../src/data/port-guides/clojure.json'
 import lispGuides from '../src/data/port-guides/lisp.json'
 import lispModel from '../src/data/api/lisp.json'
+import luaGuides from '../src/data/port-guides/lua.json'
 
 afterEach(() => vi.unstubAllEnvs())
 
@@ -31,12 +34,14 @@ describe('integrated guide inputs', () => {
 
   const port = PORTS.find((entry) => entry.slug === 'lua')!
 
-  it('reads the integrated commit regardless of newer HEAD or dirty files', () => {
+  it.each([false, true])('reads the integrated commit with a Program guide present: %s', (includesProgram) => {
     const checkout = mkdtempSync(join(tmpdir(), 'libtmux-integrated-guides-'))
     const git = (...args: string[]) => execFileSync('git', ['-C', checkout, ...args], { encoding: 'utf8', stdio: 'pipe' }).trim()
     try {
       git('init', '-q')
-      const paths = Object.keys(stagedRoutesFor('lua'))
+      const paths = Object.entries(stagedRoutesFor('lua'))
+        .filter(([, guide]) => includesProgram || !guide.optional)
+        .map(([path]) => path)
       const contents = new Map(paths.map((path, index) => [path, `# Integrated guide ${index}\n\nUTF-8: café λ\nblob 0\n\0\n`]))
       for (const path of paths) {
         mkdirSync(dirname(join(checkout, path)), { recursive: true })
@@ -51,7 +56,7 @@ describe('integrated guide inputs', () => {
       writeFileSync(join(checkout, 'README.md'), '# Dirty guide\n')
       const artifact = artifactFromRevision(port, checkout, revision)
       expect(artifact.source).toEqual({ repository: port.repo, revision })
-      expect(artifact.guides.length).toBe(Object.keys(stagedRoutesFor('lua')).length)
+      expect(artifact.guides).toHaveLength(paths.length)
       for (const guide of artifact.guides) expect(guide.content).toBe(contents.get(guide.path))
     } finally {
       rmSync(checkout, { recursive: true, force: true })
@@ -72,6 +77,94 @@ describe('integrated guide inputs', () => {
 })
 
 describe('staged port guide links', () => {
+  const luaBeforeProgramGuide = {
+    ...luaGuides,
+    guides: luaGuides.guides.filter((guide) => guide.path !== 'docs/programs.md'),
+  }
+  const programSource = { ...luaBeforeProgramGuide.source, revision: 'a'.repeat(40) }
+
+  it('publishes a Lua program guide and links to it from the creation guide when present', () => {
+    const staged = stagedPortGuides('lua', {
+      ...luaBeforeProgramGuide,
+      source: programSource,
+      guides: [
+        ...luaBeforeProgramGuide.guides.map((guide) => guide.path === 'docs/creation.md'
+          ? { ...guide, content: `${guide.content}\n[Run a terminal program](programs.md)\n` }
+          : guide),
+        { path: 'docs/programs.md', content: '# Run a terminal program\n\nStart an executable in a pane.\n' },
+      ],
+    })
+    expect(staged.get('lua/guides/creation/index.md')).toContain('[Run a terminal program](../programs/)')
+    const page = staged.get('lua/guides/programs/index.md')
+    expect(page).toContain('Start an executable in a pane.')
+    expect(page).toContain(`source: {"repo":"libtmux/libtmux-lua","path":"docs/programs.md","ref":"${programSource.revision}"}`)
+    expect(staged.get('lua/guides/index.md')).toContain('"href":"../guides/programs/"')
+  })
+
+  it.each([undefined, 'examples/api/run.sh'])('links a complete Lua program to its public reference with launcher %s', (launcher) => {
+    const file = 'examples/api/owned_program.lua'
+    const program = 'local adapter = require("libtmux.runtime.luv")\n'
+    const shell = '#!/bin/sh\n'
+    const start = 'libtmux.Server:start_program'
+    const run = 'libtmux.Server:run_program'
+    const artifact = {
+      ...luaBeforeProgramGuide,
+      source: programSource,
+      guides: [...luaBeforeProgramGuide.guides, {
+        path: 'docs/programs.md',
+        content: `# Run a terminal program\n\n[Program](../${file}) [Source line](../${file}#L1) [Setup](../examples/api/README.md)\n`,
+      }],
+      api_examples: {
+        schema: 1,
+        setup: { lua: '5.5.1', luv: '1.52.1-0', launcher },
+        examples: [{ id: 'owned_program', file, symbols: [start, run], description: 'Run a program.', stdout: 'done\n' }],
+      },
+      examples: [{ path: file, content: program }, ...(launcher ? [{ path: launcher, content: shell }] : [])],
+    }
+    const symbols: ApiSymbol[] = ['run_program', 'start_program'].map((name) => ({
+      id: `libtmux.Server:${name}`, name, slug: `libtmux-server-${name}`, kind: 'method',
+      modifiers: [], signatures: [], source: { file: '', revision: artifact.source.revision },
+    }))
+    attachCompleteLuaExamples(symbols, artifact.api_examples, artifact.examples, artifact.source)
+    const model = {
+      repo: artifact.source.repository,
+      revision: artifact.source.revision,
+      symbols,
+    }
+    const page = stagedPortGuides('lua', artifact, model).get('lua/guides/programs/index.md')
+    const source = `https://github.com/${model.repo}/blob/${model.revision}`
+    expect(page).toBeDefined()
+    expect(page).toContain('[Program](../../reference/libtmux-server-start_program/)')
+    expect(page).toContain(`[Source line](${source}/${file}#L1)`)
+    expect(page).toContain(`[Setup](${source}/examples/api/README.md)`)
+
+    const limited = { ...model, symbols: model.symbols.map((symbol) => symbol.id === start
+      ? { ...symbol, apiScope: 'internal' } : symbol) }
+    expect(stagedPortGuides('lua', artifact, limited).get('lua/guides/programs/index.md'))
+      .toContain('[Program](../../reference/libtmux-server-run_program/)')
+
+    const stale = { ...artifact, examples: [{ path: file, content: '-- Different source\n' }] }
+    expect(stagedPortGuides('lua', stale, model).get('lua/guides/programs/index.md'))
+      .toContain(`[Program](${source}/${file})`)
+    expect(stagedPortGuides('lua', artifact, { ...model, revision: 'b'.repeat(40) }).get('lua/guides/programs/index.md'))
+      .toContain(`[Program](${source}/${file})`)
+
+    const differentPath = { ...model, symbols: model.symbols.map((symbol) => {
+      const examples = symbol.doc!.examples!.map((block) =>
+        block.lang === 'lua' ? { ...block, sourcePath: 'examples/api/another.lua' } : block)
+      return { ...symbol, doc: { ...symbol.doc, examples } }
+    }) }
+    expect(stagedPortGuides('lua', artifact, differentPath).get('lua/guides/programs/index.md'))
+      .toContain(`[Program](${source}/${file})`)
+  })
+
+  it('keeps the Lua guide routes when the native artifact predates the program guide', () => {
+    const staged = stagedPortGuides('lua', luaBeforeProgramGuide)
+    expect(staged.has('lua/guides/creation/index.md')).toBe(true)
+    expect(staged.has('lua/guides/programs/index.md')).toBe(false)
+    expect(staged.get('lua/guides/index.md')).not.toContain('guides/programs')
+  })
+
   it('stages revision-bound Haskell capture guides and preserves source fragments', () => {
     const revision = haskellModel.revision
     const program = '```console\n$ cabal run --verbose=0 typed-values\n```'
