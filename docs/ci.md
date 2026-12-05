@@ -273,6 +273,9 @@ The events it answers (`scripts/port-docs-identity.sh`):
 - A pull request builds `latest` at its merge commit and publishes nothing.
 - A push to the default branch publishes `latest`. It is the default only
   until the port's first final release tag.
+- A Lua caller that sets `publish-maintenance-branches: true` builds a numbered
+  `vN.x` branch at its own nondefault version. A manual build with
+  `version-kind=branch` uses the same branch and version slug.
 - A release tag publishes its version, plus `next` for a prerelease. A final
   release is the default only when no newer final release tag exists.
 - A dispatch publishes exactly what it names, at any ref. From the port's

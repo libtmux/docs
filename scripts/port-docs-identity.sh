@@ -12,6 +12,8 @@
 #   only until the port's first final release: from then on the newest final
 #   release tag is, and a push to trunk must not take the default back. TAGS
 #   lists the port's tags, one per line.
+# - An opted-in Lua maintenance branch publishes its own nondefault `vN.x`.
+#   A manual maintenance build must select that same branch.
 # - A release tag publishes its version alone, plus `next` for a prerelease.
 #   A final release is the default only when no newer final release tag
 #   exists, so a backport tag never takes the default from a newer release.
@@ -32,6 +34,7 @@ entry() {
 }
 
 slug='^[A-Za-z0-9][A-Za-z0-9._-]*$'
+maintenance='^v[0-9]+\.x$'
 
 # The final release versions in TAGS, prefix stripped. Any letter after the
 # leading v marks a prerelease, whatever the grammar: 0.1.0-alpha.1, 0.62.0a1,
@@ -88,6 +91,8 @@ case "$EVENT" in
       default=true
       [[ -n "$(final_versions)" ]] && default=false
       entries=$(entry latest trunk "$default" '' true)
+    elif [[ "${PUBLISH_LUA_MAINTENANCE_BRANCHES:-false}" == true && "$REF_TYPE" == branch && "$REF_NAME" =~ $maintenance ]]; then
+      entries=$(entry "$REF_NAME" branch false '' true)
     else
       echo "unsupported documentation branch: $REF_NAME" >&2
       exit 1
@@ -109,6 +114,18 @@ case "$EVENT" in
     }
     case "$INPUT_KIND" in
       trunk | tag | alias) ;;
+      branch)
+        [[ "$EVENT" == workflow_dispatch && "${PUBLISH_LUA_MAINTENANCE_BRANCHES:-false}" == true ]] || {
+          echo 'invalid version-kind: branch' >&2
+          exit 1
+        }
+        [[ "$INPUT_VERSION" =~ $maintenance && "${INPUT_DEFAULT:-false}" == false &&
+          ( "$source_ref" == "$INPUT_VERSION" || "$source_ref" == "refs/heads/$INPUT_VERSION" ) ]] || {
+          echo 'Lua maintenance dispatch requires the matching vN.x branch and a nondefault version' >&2
+          exit 1
+        }
+        source_ref="refs/heads/$INPUT_VERSION"
+        ;;
       *) echo "invalid version-kind: $INPUT_KIND" >&2; exit 1 ;;
     esac
     if [[ "$INPUT_KIND" == alias && -z "$INPUT_RESOLVES_TO" ]]; then

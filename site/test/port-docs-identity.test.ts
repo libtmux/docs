@@ -90,6 +90,41 @@ describe('port docs identity', () => {
     expect(other.stderr).toContain('unsupported documentation branch')
   })
 
+  it('publishes an opted-in Lua maintenance branch at its own nondefault version', () => {
+    const result = identity({ EVENT: 'push', REF_NAME: 'v2.x', PUBLISH_LUA_MAINTENANCE_BRANCHES: 'true' })
+    expect(result.status, result.stderr).toBe(0)
+    expect(result.outputs.source_ref).toBe('abc123')
+    expect(versions(result.entries)).toEqual([['v2.x', 'branch', false, '']])
+    expect(result.outputs.should_publish).toBe('true')
+    expect(identity({ EVENT: 'push', REF_NAME: 'v2.x' }).status).toBe(1)
+    expect(identity({ EVENT: 'push', REF_NAME: 'topic', PUBLISH_LUA_MAINTENANCE_BRANCHES: 'true' }).status).toBe(1)
+  })
+
+  it('dispatches a matching Lua maintenance branch and keeps the explicit publish choice', () => {
+    const dispatch = (inputs: Record<string, string>) => identity({
+      EVENT: 'workflow_dispatch', INPUT_SOURCE_REF: 'v2.x', INPUT_VERSION: 'v2.x', INPUT_KIND: 'branch',
+      PUBLISH_LUA_MAINTENANCE_BRANCHES: 'true', ...inputs,
+    })
+    for (const sourceRef of ['v2.x', 'refs/heads/v2.x']) {
+      const result = dispatch({ INPUT_SOURCE_REF: sourceRef })
+      expect(result.status, result.stderr).toBe(0)
+      expect(result.outputs.source_ref).toBe('refs/heads/v2.x')
+      expect(versions(result.entries)).toEqual([['v2.x', 'branch', false, '']])
+      expect(result.outputs.should_publish).toBe('false')
+    }
+    expect(dispatch({ INPUT_PUBLISH: 'true' }).outputs.should_publish).toBe('true')
+    const rejectedInputs: Record<string, string>[] = [
+      { INPUT_SOURCE_REF: 'refs/tags/v2.x' },
+      { INPUT_SOURCE_REF: 'v3.x' },
+      { INPUT_VERSION: 'latest' },
+      { INPUT_DEFAULT: 'true' },
+      { EVENT: 'schedule' },
+      { PUBLISH_LUA_MAINTENANCE_BRANCHES: 'false' },
+    ]
+    for (const inputs of rejectedInputs) expect(dispatch(inputs).status, JSON.stringify(inputs)).toBe(1)
+    expect(workflow).toContain("PUBLISH_LUA_MAINTENANCE_BRANCHES: ${{ inputs.port == 'lua' && inputs.publish-maintenance-branches }}")
+  })
+
   it('publishes a tag for every port grammar, the default only for a final release', () => {
     const cases: [string, string, string, string | null][] = [
       ['libtmux@v0.1.0-alpha.14', 'libtmux@', 'v0.1.0-alpha.14', 'next'],
@@ -121,7 +156,7 @@ describe('port docs identity', () => {
       ['v0.47.0a1', 'tag', false, ''], ['next', 'alias', false, 'v0.47.0a1']])
   })
 
-  it('emits only latest, a pull request, a release tag or next, for any event', () => {
+  it('emits only latest, a pull request, a release tag or next by default', () => {
     const results = [
       tag('v1.0.0'), tag('v1.0.0-alpha.1'), identity({ EVENT: 'push', REF_NAME: 'master', TAGS: 'v1.0.0' }),
       identity({ EVENT: 'push', REF_NAME: 'master' }), identity({ EVENT: 'pull_request', REF_NAME: '1/merge' }),
