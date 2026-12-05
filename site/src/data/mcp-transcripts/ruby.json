@@ -1,9 +1,9 @@
 {
   "generated": "scripts/gen-mcp-transcript.mjs",
   "repo": "libtmux/libtmux-ruby",
-  "revision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
+  "revision": "880f256231273441fbfb4bbb06771ee5e187c451",
   "sandbox": {
-    "tmux": "tmux 3.7c",
+    "tmux": "tmux 3.8",
     "pytest": "pytest 9.2.0",
     "project": [
       "test_example.py",
@@ -6015,7 +6015,7 @@
         "index": 0,
         "name": "cat",
         "active": true,
-        "layout": "b25d,80x24,0,0,0"
+        "layout": "{\"V\":2,\"L\":{\"t\":\"p\",\"w\":80,\"h\":24,\"x\":0,\"y\":0,\"a\":true,\"i\":0,\"I\":\"%0\"}}"
       }
     ],
     "panes": [
@@ -6048,9 +6048,9 @@
           "endpoint": "docs",
           "server_identity": {
             "generation": "3f9a1c",
-            "pid": 4132457,
-            "start_time": 1796467265,
-            "tmux_version": "3.7c"
+            "pid": 1312655,
+            "start_time": 1796470038,
+            "tmux_version": "3.8"
           },
           "enabled_tools": [
             "tmux_capabilities",
@@ -8446,7 +8446,7 @@
             "index": 0,
             "name": "cat",
             "active": true,
-            "layout": "b25d,80x24,0,0,0"
+            "layout": "{\"V\":2,\"L\":{\"t\":\"p\",\"w\":80,\"h\":24,\"x\":0,\"y\":0,\"a\":true,\"i\":0,\"I\":\"%0\"}}"
           }
         ],
         "panes": [
@@ -8527,7 +8527,7 @@
             "index": 0,
             "name": "sh",
             "active": true,
-            "layout": "b25e,80x24,0,0,1"
+            "layout": "{\"V\":2,\"L\":{\"t\":\"p\",\"w\":80,\"h\":24,\"x\":0,\"y\":0,\"a\":true,\"i\":0,\"I\":\"%1\"}}"
           },
           {
             "session": "$0",
@@ -8535,7 +8535,7 @@
             "index": 0,
             "name": "cat",
             "active": true,
-            "layout": "b25d,80x24,0,0,0"
+            "layout": "{\"V\":2,\"L\":{\"t\":\"p\",\"w\":80,\"h\":24,\"x\":0,\"y\":0,\"a\":true,\"i\":0,\"I\":\"%0\"}}"
           }
         ],
         "panes": [
@@ -8621,7 +8621,7 @@
             "index": 0,
             "name": "sh",
             "active": true,
-            "layout": "020a,80x24,0,0{40x24,0,0,1,39x24,41,0,2}"
+            "layout": "{\"V\":2,\"L\":{\"t\":\"h\",\"w\":80,\"h\":24,\"x\":0,\"y\":0,\"c\":[{\"t\":\"p\",\"w\":40,\"h\":24,\"x\":0,\"y\":0,\"a\":true,\"i\":0,\"I\":\"%1\"},{\"t\":\"p\",\"w\":39,\"h\":24,\"x\":41,\"y\":0,\"i\":1,\"I\":\"%2\"}]}}"
           },
           {
             "session": "$0",
@@ -8629,7 +8629,7 @@
             "index": 0,
             "name": "cat",
             "active": true,
-            "layout": "b25d,80x24,0,0,0"
+            "layout": "{\"V\":2,\"L\":{\"t\":\"p\",\"w\":80,\"h\":24,\"x\":0,\"y\":0,\"a\":true,\"i\":0,\"I\":\"%0\"}}"
           }
         ],
         "panes": [
@@ -8682,12 +8682,12 @@
       "structuredContent": {
         "ok": true,
         "data": {
-          "capture_id": "dcf98058cc28226bce544258af2f6c50",
+          "capture_id": "0abfb05e24d28fce4e89978304c73a56",
           "server_identity": {
             "generation": "3f9a1c",
-            "pid": 4132457,
-            "start_time": 1796467265,
-            "tmux_version": "3.7c"
+            "pid": 1312655,
+            "start_time": 1796470038,
+            "tmux_version": "3.8"
           },
           "entity": "window",
           "coverage": {
@@ -8699,8 +8699,8 @@
           },
           "interval": {
             "clock": "monotonic_seconds",
-            "started": 210243.973667932,
-            "finished": 210243.98931451,
+            "started": 213016.984703842,
+            "finished": 213017.000883318,
             "reads": 5
           },
           "items": [
@@ -8712,7 +8712,7 @@
                 "width": 80,
                 "height": 24,
                 "paneCount": 1,
-                "layout": "b25d,80x24,0,0,0"
+                "layout": "{\"V\":2,\"L\":{\"t\":\"p\",\"w\":80,\"h\":24,\"x\":0,\"y\":0,\"a\":true,\"i\":0,\"I\":\"%0\"}}"
               },
               "ref": {
                 "generation": "3f9a1c",
@@ -8728,7 +8728,7 @@
                 "width": 80,
                 "height": 24,
                 "paneCount": 2,
-                "layout": "020a,80x24,0,0{40x24,0,0,1,39x24,41,0,2}"
+                "layout": "{\"V\":2,\"L\":{\"t\":\"h\",\"w\":80,\"h\":24,\"x\":0,\"y\":0,\"c\":[{\"t\":\"p\",\"w\":40,\"h\":24,\"x\":0,\"y\":0,\"a\":true,\"i\":0,\"I\":\"%1\"},{\"t\":\"p\",\"w\":39,\"h\":24,\"x\":41,\"y\":0,\"i\":1,\"I\":\"%2\"}]}}"
               },
               "ref": {
                 "generation": "3f9a1c",
@@ -8758,7 +8758,7 @@
             "index": 0,
             "name": "sh",
             "active": true,
-            "layout": "020a,80x24,0,0{40x24,0,0,1,39x24,41,0,2}"
+            "layout": "{\"V\":2,\"L\":{\"t\":\"h\",\"w\":80,\"h\":24,\"x\":0,\"y\":0,\"c\":[{\"t\":\"p\",\"w\":40,\"h\":24,\"x\":0,\"y\":0,\"a\":true,\"i\":0,\"I\":\"%1\"},{\"t\":\"p\",\"w\":39,\"h\":24,\"x\":41,\"y\":0,\"i\":1,\"I\":\"%2\"}]}}"
           },
           {
             "session": "$0",
@@ -8766,7 +8766,7 @@
             "index": 0,
             "name": "cat",
             "active": true,
-            "layout": "b25d,80x24,0,0,0"
+            "layout": "{\"V\":2,\"L\":{\"t\":\"p\",\"w\":80,\"h\":24,\"x\":0,\"y\":0,\"a\":true,\"i\":0,\"I\":\"%0\"}}"
           }
         ],
         "panes": [
@@ -8855,7 +8855,7 @@
             "index": 0,
             "name": "sh",
             "active": true,
-            "layout": "020a,80x24,0,0{40x24,0,0,1,39x24,41,0,2}"
+            "layout": "{\"V\":2,\"L\":{\"t\":\"h\",\"w\":80,\"h\":24,\"x\":0,\"y\":0,\"c\":[{\"t\":\"p\",\"w\":40,\"h\":24,\"x\":0,\"y\":0,\"a\":true,\"i\":0,\"I\":\"%1\"},{\"t\":\"p\",\"w\":39,\"h\":24,\"x\":41,\"y\":0,\"i\":1,\"I\":\"%2\"}]}}"
           },
           {
             "session": "$0",
@@ -8863,7 +8863,7 @@
             "index": 0,
             "name": "cat",
             "active": true,
-            "layout": "b25d,80x24,0,0,0"
+            "layout": "{\"V\":2,\"L\":{\"t\":\"p\",\"w\":80,\"h\":24,\"x\":0,\"y\":0,\"a\":true,\"i\":0,\"I\":\"%0\"}}"
           }
         ],
         "panes": [
@@ -8938,8 +8938,8 @@
               "id": "%1",
               "generation": "3f9a1c"
             },
-            "capture_id": "6cfcd5a3b7bdc0e8712c606f6a63f227",
-            "process_generation": "ebf3b051c07a8b2582370f981a0a79c7",
+            "capture_id": "83c81d9397e78f1d93defdfd5a3a8cd9",
+            "process_generation": "b468d65f71b6fc64fefbf74977f1861d",
             "rows": [
               "$ pytest -q\n",
               "..                               [100%]\n",
@@ -8978,8 +8978,8 @@
             },
             "interval": {
               "clock": "monotonic_seconds",
-              "started": 210247.586982584,
-              "finished": 210247.614668622
+              "started": 213020.60806828,
+              "finished": 213020.633639401
             }
           }
         }
@@ -9002,7 +9002,7 @@
             "index": 0,
             "name": "sh",
             "active": true,
-            "layout": "020a,80x24,0,0{40x24,0,0,1,39x24,41,0,2}"
+            "layout": "{\"V\":2,\"L\":{\"t\":\"h\",\"w\":80,\"h\":24,\"x\":0,\"y\":0,\"c\":[{\"t\":\"p\",\"w\":40,\"h\":24,\"x\":0,\"y\":0,\"a\":true,\"i\":0,\"I\":\"%1\"},{\"t\":\"p\",\"w\":39,\"h\":24,\"x\":41,\"y\":0,\"i\":1,\"I\":\"%2\"}]}}"
           },
           {
             "session": "$0",
@@ -9010,7 +9010,7 @@
             "index": 0,
             "name": "cat",
             "active": true,
-            "layout": "b25d,80x24,0,0,0"
+            "layout": "{\"V\":2,\"L\":{\"t\":\"p\",\"w\":80,\"h\":24,\"x\":0,\"y\":0,\"a\":true,\"i\":0,\"I\":\"%0\"}}"
           }
         ],
         "panes": [
@@ -9099,7 +9099,7 @@
             "index": 0,
             "name": "sh",
             "active": true,
-            "layout": "020a,80x24,0,0{40x24,0,0,1,39x24,41,0,2}"
+            "layout": "{\"V\":2,\"L\":{\"t\":\"h\",\"w\":80,\"h\":24,\"x\":0,\"y\":0,\"c\":[{\"t\":\"p\",\"w\":40,\"h\":24,\"x\":0,\"y\":0,\"a\":true,\"i\":0,\"I\":\"%1\"},{\"t\":\"p\",\"w\":39,\"h\":24,\"x\":41,\"y\":0,\"i\":1,\"I\":\"%2\"}]}}"
           },
           {
             "session": "$0",
@@ -9107,7 +9107,7 @@
             "index": 0,
             "name": "cat",
             "active": true,
-            "layout": "b25d,80x24,0,0,0"
+            "layout": "{\"V\":2,\"L\":{\"t\":\"p\",\"w\":80,\"h\":24,\"x\":0,\"y\":0,\"a\":true,\"i\":0,\"I\":\"%0\"}}"
           }
         ],
         "panes": [
@@ -9182,8 +9182,8 @@
               "id": "%2",
               "generation": "3f9a1c"
             },
-            "capture_id": "7e69e251dcab5f161dc7050ecf11d4d4",
-            "process_generation": "999362d823d56e7aba72a5644555ee03",
+            "capture_id": "04f3a49eb937b13def130cbf79b9396c",
+            "process_generation": "c032f261bbae1fa9b4d41d37f6a2c224",
             "rows": [
               "$ cat checks.log\n",
               "2026-01-01 checks started\n",
@@ -9222,8 +9222,8 @@
             },
             "interval": {
               "clock": "monotonic_seconds",
-              "started": 210251.194564093,
-              "finished": 210251.221864026
+              "started": 213024.217054208,
+              "finished": 213024.24578015
             }
           }
         }
@@ -9246,7 +9246,7 @@
             "index": 0,
             "name": "sh",
             "active": true,
-            "layout": "020a,80x24,0,0{40x24,0,0,1,39x24,41,0,2}"
+            "layout": "{\"V\":2,\"L\":{\"t\":\"h\",\"w\":80,\"h\":24,\"x\":0,\"y\":0,\"c\":[{\"t\":\"p\",\"w\":40,\"h\":24,\"x\":0,\"y\":0,\"a\":true,\"i\":0,\"I\":\"%1\"},{\"t\":\"p\",\"w\":39,\"h\":24,\"x\":41,\"y\":0,\"i\":1,\"I\":\"%2\"}]}}"
           },
           {
             "session": "$0",
@@ -9254,7 +9254,7 @@
             "index": 0,
             "name": "cat",
             "active": true,
-            "layout": "b25d,80x24,0,0,0"
+            "layout": "{\"V\":2,\"L\":{\"t\":\"p\",\"w\":80,\"h\":24,\"x\":0,\"y\":0,\"a\":true,\"i\":0,\"I\":\"%0\"}}"
           }
         ],
         "panes": [
@@ -9334,7 +9334,7 @@
             "index": 0,
             "name": "cat",
             "active": true,
-            "layout": "b25d,80x24,0,0,0"
+            "layout": "{\"V\":2,\"L\":{\"t\":\"p\",\"w\":80,\"h\":24,\"x\":0,\"y\":0,\"a\":true,\"i\":0,\"I\":\"%0\"}}"
           }
         ],
         "panes": [

@@ -1203,7 +1203,7 @@
         "file": "new_window.rb",
         "sha256": "fe781647d629995d9468f00be1afe2628681b642f6a6e13c496a03e6b7507cf7"
       },
-      "revision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
+      "revision": "880f256231273441fbfb4bbb06771ee5e187c451",
       "stepMap": "hand-written",
       "printed": [
         "window: logs",
@@ -1236,7 +1236,7 @@
             },
             {
               "role": "probe",
-              "tmux": "run-shel -C libtmux-version-4e8f0508aa7852582c5988c923f850b4-#{version}",
+              "tmux": "run-shel -C libtmux-version-f69c3fed73e82b6ec82380a37fe17cf9-#{version}",
               "mutates": false,
               "exit": 1,
               "stdout": "",
@@ -1244,7 +1244,7 @@
             },
             {
               "role": "probe",
-              "tmux": "if-shel -F 1 'run-shel -C libtmux-fence-be06c75286e2bc1770983b0f50d247f3'",
+              "tmux": "if-shel -F 1 'run-shel -C libtmux-fence-b1fb1a149403888ba64995ba7106447a'",
               "mutates": false,
               "exit": 1,
               "stdout": "",
@@ -1289,7 +1289,7 @@
                 "session": "$0",
                 "id": "@0",
                 "index": 0,
-                "name": "cat",
+                "name": "env",
                 "active": true,
                 "layout": "{\"V\":2,\"L\":{\"t\":\"p\",\"w\":80,\"h\":24,\"x\":0,\"y\":0,\"a\":true,\"i\":0,\"I\":\"%0\"}}"
               }
@@ -1339,7 +1339,7 @@
                 "session": "$0",
                 "id": "@0",
                 "index": 0,
-                "name": "cat",
+                "name": "env",
                 "active": true,
                 "layout": "{\"V\":2,\"L\":{\"t\":\"p\",\"w\":80,\"h\":24,\"x\":0,\"y\":0,\"a\":true,\"i\":0,\"I\":\"%0\"}}"
               },
@@ -1388,7 +1388,7 @@
           "commands": [
             {
               "role": "probe",
-              "tmux": "run-shel -C libtmux-identity-fa0eb72ad5e1012ee186f2de29d95386-#{version},#{pid},#{start_time}",
+              "tmux": "run-shel -C libtmux-identity-e9b08ca710dc162526008503fd85fc2e-#{version},#{pid},#{start_time}",
               "mutates": false,
               "exit": 1,
               "stdout": "",
@@ -1399,7 +1399,7 @@
               "tmux": "list-sessions -F #{n:session_id}:#{q:session_id}#{n:session_name}:#{q:session_name}#{n:session_created}:#{q:session_created}#{n:session_attached}:#{q:session_attached}#{n:session_windows}:#{q:session_windows}",
               "mutates": false,
               "exit": 0,
-              "stdout": "2:\\$04:work10:17964672791:01:2",
+              "stdout": "2:\\$04:work10:17964700671:01:2",
               "stderr": ""
             },
             {
@@ -1407,7 +1407,7 @@
               "tmux": "list-windows -a -F #{n:window_id}:#{q:window_id}#{n:window_name}:#{q:window_name}#{n:window_width}:#{q:window_width}#{n:window_height}:#{q:window_height}#{n:window_panes}:#{q:window_panes}#{n:window_layout}:#{q:window_layout}#{n:session_id}:#{q:session_id}#{n:window_id}:#{q:window_id}#{n:window_index}:#{q:window_index}#{n:window_active}:#{q:window_active}",
               "mutates": false,
               "exit": 0,
-              "stdout": "2:@03:cat2:802:241:171:\\{\\\"V\\\":2,\\\"L\\\":\\{\\\"t\\\":\\\"p\\\",\\\"w\\\":80,\\\"h\\\":24,\\\"x\\\":0,\\\"y\\\":0,\\\"a\\\":true,\\\"i\\\":0,\\\"I\\\":\\\"\\%0\\\"\\}\\}2:\\$02:@01:01:1\n2:@14:logs2:802:241:171:\\{\\\"V\\\":2,\\\"L\\\":\\{\\\"t\\\":\\\"p\\\",\\\"w\\\":80,\\\"h\\\":24,\\\"x\\\":0,\\\"y\\\":0,\\\"a\\\":true,\\\"i\\\":0,\\\"I\\\":\\\"\\%1\\\"\\}\\}2:\\$02:@11:11:0",
+              "stdout": "2:@03:env2:802:241:171:\\{\\\"V\\\":2,\\\"L\\\":\\{\\\"t\\\":\\\"p\\\",\\\"w\\\":80,\\\"h\\\":24,\\\"x\\\":0,\\\"y\\\":0,\\\"a\\\":true,\\\"i\\\":0,\\\"I\\\":\\\"\\%0\\\"\\}\\}2:\\$02:@01:01:1\n2:@14:logs2:802:241:171:\\{\\\"V\\\":2,\\\"L\\\":\\{\\\"t\\\":\\\"p\\\",\\\"w\\\":80,\\\"h\\\":24,\\\"x\\\":0,\\\"y\\\":0,\\\"a\\\":true,\\\"i\\\":0,\\\"I\\\":\\\"\\%1\\\"\\}\\}2:\\$02:@11:11:0",
               "stderr": ""
             },
             {
@@ -1415,7 +1415,7 @@
               "tmux": "list-panes -a -F #{n:pane_id}:#{q:pane_id}#{n:window_id}:#{q:window_id}#{n:pane_index}:#{q:pane_index}#{n:pane_pid}:#{q:pane_pid}#{n:pane_current_command}:#{q:pane_current_command}#{n:pane_current_path}:#{q:pane_current_path}#{n:pane_title}:#{q:pane_title}#{n:pane_active}:#{q:pane_active}#{n:pane_dead}:#{q:pane_dead}#{n:pane_dead_status}:#{q:pane_dead_status}#{n:pane_width}:#{q:pane_width}#{n:pane…",
               "mutates": false,
               "exit": 0,
-              "stdout": "2:\\%02:@01:07:41496113:cat51:/tmp/marked9:docs-test1:11:00:2:802:24\n2:\\%12:@11:07:41498773:cat51:/tmp/marked9:docs-test1:11:00:2:802:24",
+              "stdout": "2:\\%02:@01:07:13280193:cat51:/tmp/marked9:docs-test1:11:00:2:802:24\n2:\\%12:@11:07:13281723:cat51:/tmp/marked9:docs-test1:11:00:2:802:24",
               "stderr": "",
               "shortened": true
             }
@@ -1433,7 +1433,7 @@
                 "session": "$0",
                 "id": "@0",
                 "index": 0,
-                "name": "cat",
+                "name": "env",
                 "active": true,
                 "layout": "{\"V\":2,\"L\":{\"t\":\"p\",\"w\":80,\"h\":24,\"x\":0,\"y\":0,\"a\":true,\"i\":0,\"I\":\"%0\"}}"
               },
@@ -1504,7 +1504,7 @@
                 "session": "$0",
                 "id": "@0",
                 "index": 0,
-                "name": "cat",
+                "name": "env",
                 "active": true,
                 "layout": "{\"V\":2,\"L\":{\"t\":\"p\",\"w\":80,\"h\":24,\"x\":0,\"y\":0,\"a\":true,\"i\":0,\"I\":\"%0\"}}"
               },
@@ -1548,7 +1548,7 @@
         "file": "capture.rb",
         "sha256": "2e788808b8beedd9bebc978a7c268bd90d4de77a9b840778bb3646678ac6450e"
       },
-      "revision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
+      "revision": "880f256231273441fbfb4bbb06771ee5e187c451",
       "stepMap": "hand-written",
       "printed": [
         "Hello, Ada!"
@@ -1580,7 +1580,7 @@
             },
             {
               "role": "probe",
-              "tmux": "run-shel -C libtmux-version-dcb073c5c9b891f8076b9d8b02e34da4-#{version}",
+              "tmux": "run-shel -C libtmux-version-9ba417b107e3fe90b10aa7cc5c7302fe-#{version}",
               "mutates": false,
               "exit": 1,
               "stdout": "",
@@ -1588,7 +1588,7 @@
             },
             {
               "role": "probe",
-              "tmux": "if-shel -F 1 'run-shel -C libtmux-fence-ba5e60cf12c3ebbd79090a34300acc46'",
+              "tmux": "if-shel -F 1 'run-shel -C libtmux-fence-dc42fa204e595a3da42f08c5a88089a8'",
               "mutates": false,
               "exit": 1,
               "stdout": "",
@@ -1802,7 +1802,7 @@
             },
             {
               "role": "probe",
-              "tmux": "run-shel -C libtmux-identity-7012ed6384f186f954fdb7b539faf333-#{version},#{pid},#{start_time}",
+              "tmux": "run-shel -C libtmux-identity-e0ce9c589921703533ad7e316c2d887b-#{version},#{pid},#{start_time}",
               "mutates": false,
               "exit": 1,
               "stdout": "",
@@ -1813,7 +1813,7 @@
               "tmux": "list-sessions -F #{n:session_id}:#{q:session_id}#{n:session_name}:#{q:session_name}#{n:session_created}:#{q:session_created}#{n:session_attached}:#{q:session_attached}#{n:session_windows}:#{q:session_windows}",
               "mutates": false,
               "exit": 0,
-              "stdout": "2:\\$08:greeting10:17964672851:01:1",
+              "stdout": "2:\\$08:greeting10:17964700731:01:1",
               "stderr": ""
             },
             {
@@ -1838,7 +1838,7 @@
               "tmux": "capture-pane -p -t %0 -S -",
               "mutates": false,
               "exit": 0,
-              "stdout": "What is your name?\nAda\nHello, Ada!\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nPane is dead (status 0, Sat Dec  5 04:41:26 2026)",
+              "stdout": "What is your name?\nAda\nHello, Ada!\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nPane is dead (status 0, Sat Dec  5 05:27:55 2026)",
               "stderr": ""
             }
           ],
