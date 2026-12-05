@@ -188,7 +188,7 @@
   },
   "ruby": {
     "repo": "libtmux/libtmux-ruby",
-    "revision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
+    "revision": "880f256231273441fbfb4bbb06771ee5e187c451",
     "tools": {
       "tmux_close": { "call": "LibTmux::Entity#kill", "source": "gems/libtmux-mcp/lib/libtmux/mcp/mutations.rb:37" },
       "tmux_snapshot": { "call": "LibTmux::Async::Server#snapshot", "source": "gems/libtmux-mcp/lib/libtmux/mcp/application.rb:400" }

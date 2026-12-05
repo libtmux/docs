@@ -113,6 +113,37 @@
       "LibTmux::Pane#send_text",
       "LibTmux::Pane#send_keys",
       "LibTmux::Pane#capture"
+    ],
+    "watch": [
+      "LibTmux::Server#open_control",
+      "LibTmux::ControlConnection#subscribe",
+      "LibTmux::ControlSubscription#next",
+      "LibTmux::ControlEvent#raw"
+    ],
+    "rename-windows": [
+      "LibTmux::Session#list_windows",
+      "LibTmux::Window#rename",
+      "LibTmux::ControlSubscription#next"
+    ],
+    "move-windows": [
+      "LibTmux::Session#list_window_links",
+      "LibTmux::WindowLink#move",
+      "LibTmux::WindowLink#index",
+      "LibTmux::WindowLink#window"
+    ],
+    "set-layouts": [
+      "LibTmux::Window#split",
+      "LibTmux::Window#select_layout",
+      "LibTmux::Window#snapshot",
+      "LibTmux::WindowSnapshot#panes",
+      "LibTmux::PaneSnapshot#width"
+    ],
+    "run-applications": [
+      "LibTmux::Server#wait_for",
+      "LibTmux::Pane#snapshot",
+      "LibTmux::PaneSnapshot#dead_status",
+      "LibTmux::Pane#capture",
+      "LibTmux::CommandResult#text"
     ]
   },
   "go": {
