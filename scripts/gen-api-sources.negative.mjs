@@ -5,7 +5,8 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { execFileSync } from 'node:child_process'
-import { citedFiles, isCanonicalPath, run } from './gen-api-sources.mjs'
+import { isCanonicalPath } from '../packages/api-model/src/products.ts'
+import { citedFiles, run } from './gen-api-sources.mjs'
 
 const scratch = mkdtempSync(join(tmpdir(), 'libtmux-api-source-cache-'))
 const modelsDir = join(scratch, 'models')
@@ -82,6 +83,11 @@ try {
 
   // A build that regenerated the model at a later revision must replace the copies, not keep the committed ones.
   const later = checkoutGit('rev-parse', 'HEAD')
+  checkoutGit('replace', revision, later)
+  quietly(() => run(options({ check: true })))
+  checkoutGit('replace', '-d', revision)
+  console.log('ok   a local replacement ref keeps the published source at the original revision')
+
   const rebased = { ...model, revision: later, symbols: model.symbols.map((symbol) => ({ ...symbol, source: { ...symbol.source, line: 4 } })) }
   writeFileSync(join(modelsDir, 'go.json'), JSON.stringify(rebased))
   assert.throws(() => quietly(() => run(options({ check: true }))), /differs/)

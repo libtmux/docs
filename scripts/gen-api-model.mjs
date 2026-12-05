@@ -40,7 +40,7 @@ import { attachCompleteJvmExamples } from '../packages/api-model/src/languages/j
 import { attachCompleteSwiftExamples } from '../packages/api-model/src/languages/swift-examples.ts'
 import { mapLine, parseHunks } from '../packages/api-model/src/source-lines.ts'
 import { cargoFeatureNames } from './lib/cargo-features.mjs'
-import { resolveCheckout } from './lib/port-checkout.mjs'
+import { committedBytes, resolveCheckout } from './lib/port-checkout.mjs'
 import { extractProject } from '../packages/api-model/src/project.ts'
 import { scopeProductSymbols } from '../packages/api-model/src/product-exports.ts'
 import { inheritProductFromOwners } from '../packages/api-model/src/products.ts'
@@ -696,12 +696,13 @@ for (const [port, cfg] of Object.entries(PORTS)) {
       process.exit(1)
     }
     const artifact = JSON.parse(readFileSync(artifactPath, 'utf8'))
-    const nativeExtractors = { raku: extractRakuArtifact, perl: extractPerlArtifact, ruby: extractRuby, lua: extractLua, powershell: extractPowerShell, julia: extractJulia, elixir: extractElixir, ocaml: extractOcamlArtifact, haskell: extractHaskellArtifact, clojure: extractClojure, lisp: extractCommonLisp, erlang: extractErlang }
-    if (port === 'lua' && artifact.api_examples !== undefined) {
+    const nativeExtractors = { raku: extractRakuArtifact, perl: extractPerlArtifact, ruby: extractRuby, powershell: extractPowerShell, julia: extractJulia, elixir: extractElixir, ocaml: extractOcamlArtifact, haskell: extractHaskellArtifact, clojure: extractClojure, lisp: extractCommonLisp, erlang: extractErlang }
+    if (port === 'lua') {
       const status = git(checkout, 'status', '--porcelain', '--untracked-files=normal')
       if (status === undefined) throw new Error(`gen-api-model: cannot inspect the Lua checkout at ${checkout}`)
       const localCheckout = status !== '' || revision !== head
-      const build = process.env.LIBTMUX_DOCS_PORT === port ? buildTarget(process.env) : undefined
+      const build = artifact.api_examples !== undefined && process.env.LIBTMUX_DOCS_PORT === port
+        ? buildTarget(process.env) : undefined
       const releaseManifest = build && (build.kind === 'tag' || build.kind === 'alias')
         ? git(checkout, 'show', `${head}:release.json`)
         : undefined
@@ -715,27 +716,31 @@ for (const [port, cfg] of Object.entries(PORTS)) {
           throw new Error(`gen-api-model: Lua checkout ${head} does not match ${ref} (${commit ?? 'missing tag'})`)
         }
       }
-      const readExample = (path) => {
+      const readSource = (path, commit = localCheckout ? undefined : head) => {
+        if (commit !== undefined) return committedBytes(checkout, commit, path)
+        try { return readFileSync(join(checkout, path)) } catch { return undefined }
+      }
+      if (artifact.api_examples !== undefined) {
+        const manifestPath = 'examples/api/manifest.json'
+        let manifest
         try {
-          return localCheckout
-            ? readFileSync(join(checkout, path))
-            : execFileSync('git', ['-C', checkout, 'show', `${head}:${path}`], { stdio: ['ignore', 'pipe', 'ignore'] })
+          manifest = JSON.parse(readSource(manifestPath)?.toString('utf8') ?? '')
         } catch {
-          return undefined
+          manifest = undefined
+        }
+        if (!isDeepStrictEqual(artifact.api_examples, manifest)) {
+          throw new Error(`${manifestPath} differs from the selected checkout. Regenerate the native Lua docs artifact with scripts/docs/docs.lua export.`)
         }
       }
-      const manifestPath = 'examples/api/manifest.json'
-      let manifest
-      try {
-        manifest = JSON.parse(readExample(manifestPath)?.toString('utf8') ?? '')
-      } catch {
-        manifest = undefined
-      }
-      if (!isDeepStrictEqual(artifact.api_examples, manifest)) {
-        throw new Error(`${manifestPath} differs from the selected checkout. Regenerate the native Lua docs artifact with scripts/docs/docs.lua export.`)
-      }
-      const matchesExample = (path, content) => readExample(path)?.equals(Buffer.from(content)) ?? false
-      model = extractLua(artifact, head, { releaseRock: releaseRock?.version, localCheckout, matchesExample })
+      const matchesExample = (path, content) => readSource(path)?.equals(Buffer.from(content)) ?? false
+      const declarationSource = revision ? {
+        revision,
+        sha256(path) {
+          const bytes = readSource(path, revision)
+          return bytes && createHash('sha256').update(bytes).digest('hex')
+        },
+      } : undefined
+      model = extractLua(artifact, head, { releaseRock: releaseRock?.version, localCheckout, matchesExample, declarationSource })
     } else {
       model = nativeExtractors[port](artifact, head)
     }
@@ -1003,7 +1008,8 @@ for (const [port, cfg] of Object.entries(PORTS)) {
       })
     }
   }
-  if (cfg.nativeArtifact) {
+  // Lua's adapter already verified the cited files against their Git blobs.
+  if (cfg.nativeArtifact && port !== 'lua') {
     const locations = model.symbols.flatMap((symbol) => [symbol, ...symbol.signatures.filter((signature) => signature.source)])
     for (const entry of locations) {
       entry.source = {

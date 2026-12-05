@@ -23,6 +23,11 @@ export function inheritProductFromOwners(symbols: ApiSymbol[]): void {
   }
 }
 
+/** A relative path inside a repository: no escape, no query, no hidden separator. */
+export const isCanonicalPath = (file: unknown): file is string => typeof file === 'string' && file !== '' && !file.startsWith('/')
+  && !/[\\?#%\0\n\r]/.test(file) && !/^[a-z]:/i.test(file)
+  && file.split('/').every((part) => part !== '' && part !== '.' && part !== '..')
+
 /**
  * Build a source link from the declaration's repository before the port fallback.
  * A file the model embeds links to its source page, `<reference>/sources/<file>/`.

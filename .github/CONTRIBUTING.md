@@ -709,6 +709,22 @@ and reference builds too. Cleanup shares the assembly lock and refuses to
 run during an assembly. It preserves source, dependencies and `output/`
 review evidence. Custom output and cache locations need their own cleanup.
 
+### Lua declaration source links
+
+The Lua reference links a declaration to its line in Git when the exported
+file’s SHA-256 matches the file at that revision. Older exports still
+supply descriptions, signatures and examples.
+
+To rebuild the links for `v0.1.1`, check out the tag in
+`../libtmux-lua-v0.1.1`. From a Lua tooling checkout with declaration
+hashes and support for the release’s example launcher, run the native exporter.
+
+```console
+$ luajit scripts/docs/docs.lua export \
+    --source ../libtmux-lua-v0.1.1 \
+    --output ../libtmux-lua-v0.1.1/docs/_build
+```
+
 ## Auditing page heads
 
 `site/scripts/audit-head.mjs` reads the head of every page and reports what

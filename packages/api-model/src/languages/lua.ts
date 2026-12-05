@@ -1,4 +1,5 @@
 import type { ApiModel, ApiSymbol, DocBlock, Param, Signature } from '../model.ts'
+import { isCanonicalPath } from '../products.ts'
 import { attachCompleteLuaExamples, type LuaExampleManifest, type LuaExampleOptions } from './lua-examples.ts'
 
 interface LuaNode {
@@ -29,7 +30,7 @@ interface LuaDeclaration extends LuaNode {
 interface LuaArtifact {
   schema: number
   port: string
-  source: { repository: string; revision: string }
+  source: { repository: string; revision: string; files?: { path: string; sha256: string }[] }
   exporter: { name: string; version: number; luals: string }
   package: { name: string; version: string; source_tag: string }
   declarations: LuaDeclaration[]
@@ -37,9 +38,20 @@ interface LuaArtifact {
   api_examples?: LuaExampleManifest
 }
 
+interface LuaDeclarationSource {
+  revision: string
+  /** SHA-256 of the file at the citation revision. */
+  sha256: (path: string) => string | undefined
+}
+
+interface LuaExtractionOptions extends LuaExampleOptions {
+  declarationSource?: LuaDeclarationSource
+}
+
 function assertArtifact(input: unknown, expectedRevision?: string): LuaArtifact {
   const artifact = input as LuaArtifact
-  if (artifact?.schema !== 1 || artifact.port !== 'lua' || !Array.isArray(artifact.declarations)) {
+  if (artifact?.schema !== 1 || artifact.port !== 'lua' || !Array.isArray(artifact.declarations) ||
+    artifact.source?.repository !== 'libtmux/libtmux-lua') {
     throw new Error('Lua documentation artifact has an unsupported schema')
   }
   if (expectedRevision && artifact.source?.revision !== expectedRevision) {
@@ -57,13 +69,32 @@ function doc(text?: string): DocBlock | undefined {
   return { summary, body: body.join('\n\n') || undefined }
 }
 
-function source(node: LuaNode, artifact: LuaArtifact) {
-  return {
-    file: node.file ?? '',
-    line: node.start?.[0],
+function declarationSourceReader(artifact: LuaArtifact, citation: LuaDeclarationSource | undefined) {
+  const hashes = new Map<string, { sha256: string; verified?: boolean }>()
+  const files = artifact.source.files
+  if (files !== undefined && !Array.isArray(files)) {
+    throw new Error('Lua declaration source files must be an array')
+  }
+  for (const entry of files ?? []) {
+    if (!isCanonicalPath(entry?.path) || !entry.path.startsWith('lua/') || !entry.path.endsWith('.lua') ||
+      typeof entry.sha256 !== 'string' || !/^[a-f0-9]{64}$/.test(entry.sha256) || hashes.has(entry.path)) {
+      throw new Error('Lua declaration source files contain an invalid or repeated entry')
+    }
+    hashes.set(entry.path, { sha256: entry.sha256 })
+  }
+
+  const provenance = {
     repo: artifact.source.repository,
-    revision: artifact.source.revision,
+    revision: citation?.revision ?? artifact.source.revision,
     extractedRevision: artifact.source.revision,
+  }
+  return ({ file, start }: LuaNode): ApiSymbol['source'] => {
+    const entry = file && hashes.get(file)
+    if (file && entry && citation) {
+      entry.verified ??= citation.sha256(file) === entry.sha256
+      if (entry.verified) return { ...provenance, file, line: start?.[0] }
+    }
+    return { ...provenance, file: '' }
   }
 }
 
@@ -145,8 +176,13 @@ function originOf(
   return undefined
 }
 
-export function extractLua(input: unknown, expectedRevision?: string, exampleOptions: LuaExampleOptions = {}): ApiModel {
+export function extractLua(
+  input: unknown,
+  expectedRevision?: string,
+  options: LuaExtractionOptions = {},
+): ApiModel {
   const artifact = assertArtifact(input, expectedRevision)
+  const declarationSource = declarationSourceReader(artifact, options.declarationSource)
   const symbols: ApiSymbol[] = []
   const byName = new Map(artifact.declarations.map((d) => [d.name, d]))
   for (const declaration of artifact.declarations) {
@@ -165,7 +201,7 @@ export function extractLua(input: unknown, expectedRevision?: string, exampleOpt
       // The declaration's own text, not `defines`: an alias's define holds the
       // generated listing of its values.
       doc: doc(declaration.rawdesc ?? declaration.desc),
-      source: source(ownerSource, artifact),
+      source: declarationSource(ownerSource),
     })
     for (const field of declaration.fields) {
       if (!field.name) continue
@@ -193,12 +229,15 @@ export function extractLua(input: unknown, expectedRevision?: string, exampleOpt
         product: 'core',
         apiScope: 'exported',
         type: callable ? undefined : field.view,
-        source: source(field, artifact),
+        source: declarationSource(field),
         ...(inheritedFrom ? { inheritedFrom } : {}),
       })
     }
   }
-  attachCompleteLuaExamples(symbols, artifact.api_examples, artifact.examples, { ...artifact.source, ...exampleOptions })
+  attachCompleteLuaExamples(symbols, artifact.api_examples, artifact.examples, {
+    ...artifact.source,
+    ...options,
+  })
   return {
     port: 'lua',
     repo: artifact.source.repository,
@@ -207,9 +246,9 @@ export function extractLua(input: unknown, expectedRevision?: string, exampleOpt
     sources: [{
       product: 'core',
       package: artifact.package.name,
-      version: exampleOptions.releaseRock ?? artifact.package.version,
+      version: options.releaseRock ?? artifact.package.version,
       repo: artifact.source.repository,
-      revision: artifact.source.revision,
+      revision: options.declarationSource?.revision ?? artifact.source.revision,
       extractedRevision: artifact.source.revision,
     }],
     symbols,
