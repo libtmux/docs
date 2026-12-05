@@ -435,8 +435,10 @@ runs it twice in a sandbox with a private tmux: as displayed, and with a marker
 after each call of the step map in `scripts/lib/core-recipes/<port>.mjs`, one
 recipe per capability. A `tmux`
 shim first on the program's PATH stores each command with tmux's reply, and
-each marker stores what the call returned and tmux's settled state, read by the
-reader the MCP recorder uses. A control client (`-C`) is traced through the same
+each marker stores the recorded value and tmux's settled state, read by the
+reader the MCP recorder uses. A step normally records the method's return value.
+Set `valueKind` to `yield` for a value supplied to a block, or `observation`
+for an outcome measured across several calls. A control client (`-C`) is traced through the same
 script, which logs each command line, reply and notification in order. A call
 in a loop marks once per iteration and each iteration is a step. The recorder refuses a run whose two programs
 sent different commands, one that printed anything but the page's expected
