@@ -211,3 +211,16 @@ describe('the card a link to a C declaration opens', () => {
     expect(unanswered([real], generic)).toEqual([real])
   })
 })
+
+it('keeps tmux source previews in general English documentation', () => {
+  vi.stubEnv('LIBTMUX_DOCS_PORT', '')
+  vi.stubEnv('LIBTMUX_DOCS_LOCALE', 'en')
+  try {
+    vi.stubEnv('LIBTMUX_DOCS_SOURCE_SHA', undefined)
+    expect(getStaticPaths().length).toBeGreaterThan(0)
+    vi.stubEnv('LIBTMUX_DOCS_SOURCE_SHA', 'a'.repeat(40))
+    expect(getStaticPaths().length).toBe(0)
+  } finally {
+    vi.unstubAllEnvs()
+  }
+})

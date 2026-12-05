@@ -69,6 +69,11 @@ export const LOCALES_ROOT: string = (process.env.LIBTMUX_DOCS_LOCALES_ROOT || ''
  */
 export const IS_ROOT_BUILD: boolean = !process.env.LIBTMUX_DOCS_PORT
 
+/** A port build keeps its selected source revision while rendering shared pages. */
+export function buildsGeneralDocumentation(env: Record<string, string | undefined> = process.env): boolean {
+  return !env.LIBTMUX_DOCS_PORT && !env.LIBTMUX_DOCS_SOURCE_SHA
+}
+
 /**
  * The root under which the port trees and the reference live.
  *
