@@ -142,6 +142,10 @@ record itself is excluded from the inventory; symlinks are rejected.
 Ruby and Lua also record `nativeGenerator`: the native exporter's repository,
 commit, and dirty state. Their custom callers keep the source, exporter, and
 shared docs in separate checkouts and set `LIBTMUX_DOCS_GENERATOR_CHECKOUT`.
+The reusable `port-docs.yml` Lua job uses the same layout. A Lua caller can
+build an older revision with the exporter from its own workflow commit. To
+build a release that used a shell launcher, select a Lua tooling revision
+whose exporter accepts that release's manifest.
 Local native builds default to the exporter in the selected source checkout.
 The publisher requires a clean exporter from the port's owning repository.
 
