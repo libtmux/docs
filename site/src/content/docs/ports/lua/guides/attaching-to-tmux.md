@@ -154,9 +154,11 @@ The program prints `work`. To use an existing server of your own, set
 `LIBTMUX_SOCKET_PATH` to its socket before running the program; it prints
 `work` and leaves that server running.
 
-The Lua checkout provides `Runtime:start_server` and `OwnedServer:stop`.
-Install the SCM rock and run the checkout's `connect.lua` to print `connected`
-after reading the demonstration session through a second handle.
+The checkout's `connect.lua` starts a private tmux server, reads its session
+through a second handle, prints `connected`, and stops the server. Install the
+SCM rock to run it. See [`Runtime:start_server`](https://github.com/libtmux/libtmux-lua/blob/d8266f22bb7ddace64b597fc35899ab72c71cf9f/examples/api/connect.lua#L14)
+and [`OwnedServer:stop`](https://github.com/libtmux/libtmux-lua/blob/d8266f22bb7ddace64b597fc35899ab72c71cf9f/examples/api/connect.lua#L27)
+in the complete program.
 [Checkout setup and program](https://github.com/libtmux/libtmux-lua/blob/d8266f22bb7ddace64b597fc35899ab72c71cf9f/examples/api/README.md).
 
 <a id="finding-a-session-instead-of-always-creating-one"></a>
