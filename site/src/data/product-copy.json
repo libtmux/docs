@@ -352,7 +352,7 @@
     },
     "ruby": {
       "repo": "libtmux/libtmux-ruby",
-      "revision": "f52d64958ff1ed4d2e073a8adc634fd2e1132f57",
+      "revision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
       "verbs": [
         "load"
       ],
@@ -365,8 +365,8 @@
           "path": "gems/libtmux-workspace/lib/libtmux/workspace/cli.rb",
           "find": [
             {
-              "text": "%w[validate plan load]",
-              "line": 25
+              "text": "libtmux-workspace validate|plan|load",
+              "line": 91
             }
           ],
           "absent": [
@@ -599,7 +599,7 @@
     },
     "ruby": {
       "repo": "libtmux/libtmux-ruby",
-      "revision": "f52d64958ff1ed4d2e073a8adc634fd2e1132f57",
+      "revision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
       "sdk": {
         "name": "MCP Ruby SDK",
         "href": "https://github.com/modelcontextprotocol/ruby-sdk"

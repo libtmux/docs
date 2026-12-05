@@ -10209,8 +10209,8 @@
           "wireName": "tmux_capabilities",
           "source": {
             "repo": "libtmux/libtmux-ruby",
-            "revision": "f52d64958ff1ed4d2e073a8adc634fd2e1132f57",
-            "extractedRevision": "f52d64958ff1ed4d2e073a8adc634fd2e1132f57",
+            "revision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
+            "extractedRevision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
             "file": "gems/libtmux-mcp/lib/libtmux/mcp/catalog.rb",
             "line": 271
           },
@@ -10584,8 +10584,8 @@
           "wireName": "tmux_capture",
           "source": {
             "repo": "libtmux/libtmux-ruby",
-            "revision": "f52d64958ff1ed4d2e073a8adc634fd2e1132f57",
-            "extractedRevision": "f52d64958ff1ed4d2e073a8adc634fd2e1132f57",
+            "revision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
+            "extractedRevision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
             "file": "gems/libtmux-mcp/lib/libtmux/mcp/catalog.rb",
             "line": 261
           },
@@ -11213,8 +11213,8 @@
           "wireName": "tmux_close",
           "source": {
             "repo": "libtmux/libtmux-ruby",
-            "revision": "f52d64958ff1ed4d2e073a8adc634fd2e1132f57",
-            "extractedRevision": "f52d64958ff1ed4d2e073a8adc634fd2e1132f57",
+            "revision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
+            "extractedRevision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
             "file": "gems/libtmux-mcp/lib/libtmux/mcp/catalog.rb",
             "line": 269
           },
@@ -11650,8 +11650,8 @@
           "wireName": "tmux_create",
           "source": {
             "repo": "libtmux/libtmux-ruby",
-            "revision": "f52d64958ff1ed4d2e073a8adc634fd2e1132f57",
-            "extractedRevision": "f52d64958ff1ed4d2e073a8adc634fd2e1132f57",
+            "revision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
+            "extractedRevision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
             "file": "gems/libtmux-mcp/lib/libtmux/mcp/catalog.rb",
             "line": 267
           },
@@ -12385,8 +12385,8 @@
           "wireName": "tmux_run",
           "source": {
             "repo": "libtmux/libtmux-ruby",
-            "revision": "f52d64958ff1ed4d2e073a8adc634fd2e1132f57",
-            "extractedRevision": "f52d64958ff1ed4d2e073a8adc634fd2e1132f57",
+            "revision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
+            "extractedRevision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
             "file": "gems/libtmux-mcp/lib/libtmux/mcp/catalog.rb",
             "line": 259
           },
@@ -12855,8 +12855,8 @@
           "wireName": "tmux_send",
           "source": {
             "repo": "libtmux/libtmux-ruby",
-            "revision": "f52d64958ff1ed4d2e073a8adc634fd2e1132f57",
-            "extractedRevision": "f52d64958ff1ed4d2e073a8adc634fd2e1132f57",
+            "revision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
+            "extractedRevision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
             "file": "gems/libtmux-mcp/lib/libtmux/mcp/catalog.rb",
             "line": 265
           },
@@ -13295,8 +13295,8 @@
           "wireName": "tmux_snapshot",
           "source": {
             "repo": "libtmux/libtmux-ruby",
-            "revision": "f52d64958ff1ed4d2e073a8adc634fd2e1132f57",
-            "extractedRevision": "f52d64958ff1ed4d2e073a8adc634fd2e1132f57",
+            "revision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
+            "extractedRevision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
             "file": "gems/libtmux-mcp/lib/libtmux/mcp/catalog.rb",
             "line": 22
           },
@@ -16416,8 +16416,8 @@
           "wireName": "tmux_wait",
           "source": {
             "repo": "libtmux/libtmux-ruby",
-            "revision": "f52d64958ff1ed4d2e073a8adc634fd2e1132f57",
-            "extractedRevision": "f52d64958ff1ed4d2e073a8adc634fd2e1132f57",
+            "revision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
+            "extractedRevision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
             "file": "gems/libtmux-mcp/lib/libtmux/mcp/catalog.rb",
             "line": 263
           },
@@ -17446,8 +17446,8 @@
       "selectable": false,
       "source": "gems/libtmux-mcp/lib/libtmux/mcp",
       "repo": "libtmux/libtmux-ruby",
-      "revision": "f52d64958ff1ed4d2e073a8adc634fd2e1132f57",
-      "extractedRevision": "f52d64958ff1ed4d2e073a8adc634fd2e1132f57",
+      "revision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
+      "extractedRevision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
       "selection": {
         "mode": "explicit CLI options",
         "tools": "tmux_capabilities,tmux_snapshot,tmux_capture,tmux_wait,tmux_create,tmux_send,tmux_close,tmux_run"

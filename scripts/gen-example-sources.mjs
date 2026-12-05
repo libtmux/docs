@@ -35,6 +35,7 @@ function markdownFiles(dir) {
  */
 const wanted = new Map()
 for (const [owner, file] of [
+  ['ruby', 'capabilities.json'],
   ['ruby', 'examples/quickstart.rb'],
   ['ruby', 'examples/async_cancel.rb'],
   ['lua', 'examples/quickstart.lua'],

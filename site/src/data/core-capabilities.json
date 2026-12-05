@@ -150,6 +150,7 @@
     "send-keys": {
       "file": "examples/api/capture.rb",
       "lang": "ruby",
+      "tmux": "3.6+",
       "ci": {
         "workflow": ".github/workflows/compatibility.yml",
         "job": "cell",

@@ -42,6 +42,16 @@ describe('the capability showcase data', () => {
     }
   })
 
+  it('shows the Ruby interactive recipe\'s tmux minimum from the pinned source', () => {
+    const shown = portCapabilities('ruby', table, cache).find((entry) => entry.id === 'send-keys')
+    expect(shown?.tmux).toBe('3.6+')
+    const manifest = JSON.parse(cache['ruby:examples/manifest.json']!.content) as {
+      programs: { path: string, api?: { minimum_tmux?: string } }[]
+    }
+    const program = manifest.programs.find((entry) => entry.path === shown?.file)
+    expect(program?.api?.minimum_tmux).toBe('3.6')
+  })
+
   it.each(entries.map((item) => [`${item.owner}/${item.id}`, item] as const))('%s records the evidence that its result is checked', (_name, { entry }) => {
     expect(validateCapability(entry)).toEqual([])
   })

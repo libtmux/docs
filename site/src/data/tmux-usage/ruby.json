@@ -94,7 +94,7 @@
   ],
   "port": "ruby",
   "repo": "libtmux/libtmux-ruby",
-  "revision": "f52d64958ff1ed4d2e073a8adc634fd2e1132f57",
+  "revision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
   "schemaVersion": 1,
   "symbols": {
     "LibTmux::Async::ControlConnection#pause_output": [
@@ -121,7 +121,7 @@
       {
         "command": "delete-buffer",
         "evidence": [
-          "gems/libtmux/lib/libtmux/operations.rb:63"
+          "gems/libtmux/lib/libtmux/operations.rb:70"
         ],
         "scope": null
       }
@@ -139,8 +139,8 @@
       {
         "command": "show-environment",
         "evidence": [
-          "gems/libtmux/lib/libtmux/operations.rb:228",
-          "gems/libtmux/lib/libtmux/operations.rb:86"
+          "gems/libtmux/lib/libtmux/operations.rb:235",
+          "gems/libtmux/lib/libtmux/operations.rb:93"
         ],
         "scope": null
       }
@@ -158,7 +158,7 @@
       {
         "command": "list-buffers",
         "evidence": [
-          "gems/libtmux/lib/libtmux/operations.rb:67"
+          "gems/libtmux/lib/libtmux/operations.rb:74"
         ],
         "scope": null
       }
@@ -167,7 +167,7 @@
       {
         "command": "list-clients",
         "evidence": [
-          "gems/libtmux/lib/libtmux/operations.rb:95"
+          "gems/libtmux/lib/libtmux/operations.rb:102"
         ],
         "scope": null
       }
@@ -176,7 +176,7 @@
       {
         "command": "list-panes",
         "evidence": [
-          "gems/libtmux/lib/libtmux/server.rb:650",
+          "gems/libtmux/lib/libtmux/server.rb:657",
           "gems/libtmux/lib/libtmux/server.rb:316"
         ],
         "reviewed": true,
@@ -187,7 +187,7 @@
       {
         "command": "list-sessions",
         "evidence": [
-          "gems/libtmux/lib/libtmux/server.rb:650",
+          "gems/libtmux/lib/libtmux/server.rb:657",
           "gems/libtmux/lib/libtmux/server.rb:308"
         ],
         "reviewed": true,
@@ -198,8 +198,8 @@
       {
         "command": "list-windows",
         "evidence": [
-          "gems/libtmux/lib/libtmux/operations.rb:207",
-          "gems/libtmux/lib/libtmux/operations.rb:74"
+          "gems/libtmux/lib/libtmux/operations.rb:214",
+          "gems/libtmux/lib/libtmux/operations.rb:81"
         ],
         "reviewed": true,
         "scope": "server"
@@ -209,7 +209,7 @@
       {
         "command": "list-windows",
         "evidence": [
-          "gems/libtmux/lib/libtmux/server.rb:650",
+          "gems/libtmux/lib/libtmux/server.rb:657",
           "gems/libtmux/lib/libtmux/server.rb:312"
         ],
         "reviewed": true,
@@ -229,7 +229,7 @@
       {
         "command": "save-buffer",
         "evidence": [
-          "gems/libtmux/lib/libtmux/operations.rb:59"
+          "gems/libtmux/lib/libtmux/operations.rb:66"
         ],
         "scope": null
       }
@@ -251,8 +251,8 @@
       {
         "command": "set-environment",
         "evidence": [
-          "gems/libtmux/lib/libtmux/operations.rb:223",
-          "gems/libtmux/lib/libtmux/operations.rb:82"
+          "gems/libtmux/lib/libtmux/operations.rb:230",
+          "gems/libtmux/lib/libtmux/operations.rb:89"
         ],
         "scope": null
       }
@@ -308,8 +308,8 @@
       {
         "command": "list-commands",
         "evidence": [
-          "gems/libtmux/lib/libtmux/operations.rb:137",
-          "gems/libtmux/lib/libtmux/terminal.rb:41"
+          "gems/libtmux/lib/libtmux/operations.rb:144",
+          "gems/libtmux/lib/libtmux/terminal.rb:46"
         ],
         "incidental": true,
         "reviewed": true,
@@ -320,8 +320,8 @@
         "evidence": [
           "gems/libtmux/lib/libtmux/options.rb:65",
           "gems/libtmux/lib/libtmux/options.rb:61",
-          "gems/libtmux/lib/libtmux/operations.rb:130",
-          "gems/libtmux/lib/libtmux/terminal.rb:41"
+          "gems/libtmux/lib/libtmux/operations.rb:137",
+          "gems/libtmux/lib/libtmux/terminal.rb:46"
         ],
         "incidental": true,
         "reviewed": true,
@@ -330,8 +330,8 @@
       {
         "command": "switch-client",
         "evidence": [
-          "gems/libtmux/lib/libtmux/terminal.rb:41",
-          "gems/libtmux/lib/libtmux/terminal.rb:42"
+          "gems/libtmux/lib/libtmux/terminal.rb:46",
+          "gems/libtmux/lib/libtmux/terminal.rb:47"
         ],
         "reviewed": true,
         "scope": null
@@ -341,7 +341,7 @@
       {
         "command": "set-environment",
         "evidence": [
-          "gems/libtmux/lib/libtmux/operations.rb:90"
+          "gems/libtmux/lib/libtmux/operations.rb:97"
         ],
         "scope": null
       }
@@ -359,7 +359,7 @@
       {
         "command": "load-buffer",
         "evidence": [
-          "gems/libtmux/lib/libtmux/operations.rb:55"
+          "gems/libtmux/lib/libtmux/operations.rb:62"
         ],
         "scope": null
       }
@@ -483,21 +483,21 @@
       {
         "command": "break-pane",
         "evidence": [
-          "gems/libtmux/lib/libtmux/operations.rb:356"
+          "gems/libtmux/lib/libtmux/operations.rb:363"
         ],
         "scope": null
       },
       {
         "command": "list-panes",
         "evidence": [
-          "gems/libtmux/lib/libtmux/operations.rb:360"
+          "gems/libtmux/lib/libtmux/operations.rb:367"
         ],
         "scope": "window"
       },
       {
         "command": "rename-window",
         "evidence": [
-          "gems/libtmux/lib/libtmux/operations.rb:369"
+          "gems/libtmux/lib/libtmux/operations.rb:376"
         ],
         "scope": null
       }
@@ -515,7 +515,7 @@
       {
         "command": "send-keys",
         "evidence": [
-          "gems/libtmux/lib/libtmux/operations.rb:420"
+          "gems/libtmux/lib/libtmux/operations.rb:427"
         ],
         "scope": null
       }
@@ -524,7 +524,7 @@
       {
         "command": "copy-mode",
         "evidence": [
-          "gems/libtmux/lib/libtmux/operations.rb:416"
+          "gems/libtmux/lib/libtmux/operations.rb:423"
         ],
         "scope": null
       }
@@ -533,7 +533,7 @@
       {
         "command": "join-pane",
         "evidence": [
-          "gems/libtmux/lib/libtmux/operations.rb:341"
+          "gems/libtmux/lib/libtmux/operations.rb:348"
         ],
         "scope": null
       }
@@ -543,7 +543,7 @@
         "command": "kill-pane",
         "evidence": [
           "gems/libtmux/lib/libtmux/entity.rb:88",
-          "gems/libtmux/lib/libtmux/server.rb:616",
+          "gems/libtmux/lib/libtmux/server.rb:622",
           "gems/libtmux/lib/libtmux/entity.rb:87"
         ],
         "reviewed": true,
@@ -554,7 +554,7 @@
       {
         "command": "move-pane",
         "evidence": [
-          "gems/libtmux/lib/libtmux/operations.rb:345"
+          "gems/libtmux/lib/libtmux/operations.rb:352"
         ],
         "scope": null
       }
@@ -563,7 +563,7 @@
       {
         "command": "paste-buffer",
         "evidence": [
-          "gems/libtmux/lib/libtmux/operations.rb:386"
+          "gems/libtmux/lib/libtmux/operations.rb:393"
         ],
         "scope": null
       }
@@ -572,7 +572,7 @@
       {
         "command": "pipe-pane",
         "evidence": [
-          "gems/libtmux/lib/libtmux/operations.rb:400"
+          "gems/libtmux/lib/libtmux/operations.rb:407"
         ],
         "scope": null
       }
@@ -581,7 +581,7 @@
       {
         "command": "resize-pane",
         "evidence": [
-          "gems/libtmux/lib/libtmux/operations.rb:333"
+          "gems/libtmux/lib/libtmux/operations.rb:340"
         ],
         "scope": null
       }
@@ -590,7 +590,7 @@
       {
         "command": "respawn-pane",
         "evidence": [
-          "gems/libtmux/lib/libtmux/operations.rb:378"
+          "gems/libtmux/lib/libtmux/operations.rb:385"
         ],
         "scope": null
       }
@@ -599,7 +599,7 @@
       {
         "command": "select-pane",
         "evidence": [
-          "gems/libtmux/lib/libtmux/operations.rb:315"
+          "gems/libtmux/lib/libtmux/operations.rb:322"
         ],
         "scope": null
       }
@@ -626,7 +626,7 @@
       {
         "command": "split-window",
         "evidence": [
-          "gems/libtmux/lib/libtmux/server.rb:708",
+          "gems/libtmux/lib/libtmux/server.rb:721",
           "gems/libtmux/lib/libtmux/entity.rb:346"
         ],
         "reviewed": true,
@@ -637,7 +637,7 @@
       {
         "command": "swap-pane",
         "evidence": [
-          "gems/libtmux/lib/libtmux/operations.rb:337"
+          "gems/libtmux/lib/libtmux/operations.rb:344"
         ],
         "scope": null
       }
@@ -646,9 +646,9 @@
       {
         "command": "attach-session",
         "evidence": [
-          "gems/libtmux/lib/libtmux/terminal.rb:60",
-          "gems/libtmux/lib/libtmux/terminal.rb:62",
-          "gems/libtmux/lib/libtmux/terminal.rb:88"
+          "gems/libtmux/lib/libtmux/terminal.rb:65",
+          "gems/libtmux/lib/libtmux/terminal.rb:67",
+          "gems/libtmux/lib/libtmux/terminal.rb:93"
         ],
         "reviewed": true,
         "scope": null
@@ -658,7 +658,7 @@
       {
         "command": "delete-buffer",
         "evidence": [
-          "gems/libtmux/lib/libtmux/operations.rb:63"
+          "gems/libtmux/lib/libtmux/operations.rb:70"
         ],
         "scope": null
       }
@@ -676,8 +676,8 @@
       {
         "command": "show-environment",
         "evidence": [
-          "gems/libtmux/lib/libtmux/operations.rb:228",
-          "gems/libtmux/lib/libtmux/operations.rb:86"
+          "gems/libtmux/lib/libtmux/operations.rb:235",
+          "gems/libtmux/lib/libtmux/operations.rb:93"
         ],
         "scope": null
       }
@@ -695,7 +695,7 @@
       {
         "command": "list-buffers",
         "evidence": [
-          "gems/libtmux/lib/libtmux/operations.rb:67"
+          "gems/libtmux/lib/libtmux/operations.rb:74"
         ],
         "scope": null
       }
@@ -704,7 +704,7 @@
       {
         "command": "list-clients",
         "evidence": [
-          "gems/libtmux/lib/libtmux/operations.rb:95"
+          "gems/libtmux/lib/libtmux/operations.rb:102"
         ],
         "scope": null
       }
@@ -713,7 +713,7 @@
       {
         "command": "list-panes",
         "evidence": [
-          "gems/libtmux/lib/libtmux/server.rb:650",
+          "gems/libtmux/lib/libtmux/server.rb:657",
           "gems/libtmux/lib/libtmux/server.rb:316"
         ],
         "reviewed": true,
@@ -724,7 +724,7 @@
       {
         "command": "list-sessions",
         "evidence": [
-          "gems/libtmux/lib/libtmux/server.rb:650",
+          "gems/libtmux/lib/libtmux/server.rb:657",
           "gems/libtmux/lib/libtmux/server.rb:308"
         ],
         "reviewed": true,
@@ -735,8 +735,8 @@
       {
         "command": "list-windows",
         "evidence": [
-          "gems/libtmux/lib/libtmux/operations.rb:207",
-          "gems/libtmux/lib/libtmux/operations.rb:74"
+          "gems/libtmux/lib/libtmux/operations.rb:214",
+          "gems/libtmux/lib/libtmux/operations.rb:81"
         ],
         "reviewed": true,
         "scope": "server"
@@ -746,7 +746,7 @@
       {
         "command": "list-windows",
         "evidence": [
-          "gems/libtmux/lib/libtmux/server.rb:650",
+          "gems/libtmux/lib/libtmux/server.rb:657",
           "gems/libtmux/lib/libtmux/server.rb:312"
         ],
         "reviewed": true,
@@ -766,7 +766,7 @@
       {
         "command": "save-buffer",
         "evidence": [
-          "gems/libtmux/lib/libtmux/operations.rb:59"
+          "gems/libtmux/lib/libtmux/operations.rb:66"
         ],
         "scope": null
       }
@@ -788,8 +788,8 @@
       {
         "command": "set-environment",
         "evidence": [
-          "gems/libtmux/lib/libtmux/operations.rb:223",
-          "gems/libtmux/lib/libtmux/operations.rb:82"
+          "gems/libtmux/lib/libtmux/operations.rb:230",
+          "gems/libtmux/lib/libtmux/operations.rb:89"
         ],
         "scope": null
       }
@@ -845,8 +845,8 @@
       {
         "command": "list-commands",
         "evidence": [
-          "gems/libtmux/lib/libtmux/operations.rb:137",
-          "gems/libtmux/lib/libtmux/terminal.rb:41"
+          "gems/libtmux/lib/libtmux/operations.rb:144",
+          "gems/libtmux/lib/libtmux/terminal.rb:46"
         ],
         "incidental": true,
         "reviewed": true,
@@ -857,8 +857,8 @@
         "evidence": [
           "gems/libtmux/lib/libtmux/options.rb:65",
           "gems/libtmux/lib/libtmux/options.rb:61",
-          "gems/libtmux/lib/libtmux/operations.rb:130",
-          "gems/libtmux/lib/libtmux/terminal.rb:41"
+          "gems/libtmux/lib/libtmux/operations.rb:137",
+          "gems/libtmux/lib/libtmux/terminal.rb:46"
         ],
         "incidental": true,
         "reviewed": true,
@@ -867,8 +867,8 @@
       {
         "command": "switch-client",
         "evidence": [
-          "gems/libtmux/lib/libtmux/terminal.rb:41",
-          "gems/libtmux/lib/libtmux/terminal.rb:42"
+          "gems/libtmux/lib/libtmux/terminal.rb:46",
+          "gems/libtmux/lib/libtmux/terminal.rb:47"
         ],
         "reviewed": true,
         "scope": null
@@ -878,7 +878,7 @@
       {
         "command": "set-environment",
         "evidence": [
-          "gems/libtmux/lib/libtmux/operations.rb:90"
+          "gems/libtmux/lib/libtmux/operations.rb:97"
         ],
         "scope": null
       }
@@ -896,7 +896,7 @@
       {
         "command": "load-buffer",
         "evidence": [
-          "gems/libtmux/lib/libtmux/operations.rb:55"
+          "gems/libtmux/lib/libtmux/operations.rb:62"
         ],
         "scope": null
       }
@@ -905,8 +905,8 @@
       {
         "command": "show-environment",
         "evidence": [
-          "gems/libtmux/lib/libtmux/operations.rb:228",
-          "gems/libtmux/lib/libtmux/operations.rb:280"
+          "gems/libtmux/lib/libtmux/operations.rb:235",
+          "gems/libtmux/lib/libtmux/operations.rb:287"
         ],
         "scope": null
       }
@@ -915,9 +915,9 @@
       {
         "command": "if-shell",
         "evidence": [
-          "gems/libtmux/lib/libtmux/operations.rb:172",
-          "gems/libtmux/lib/libtmux/operations.rb:171",
-          "gems/libtmux/lib/libtmux/operations.rb:257"
+          "gems/libtmux/lib/libtmux/operations.rb:179",
+          "gems/libtmux/lib/libtmux/operations.rb:178",
+          "gems/libtmux/lib/libtmux/operations.rb:264"
         ],
         "reviewed": true,
         "scope": null,
@@ -927,8 +927,8 @@
         "command": "kill-session",
         "evidence": [
           "gems/libtmux/lib/libtmux/entity.rb:88",
-          "gems/libtmux/lib/libtmux/server.rb:616",
-          "gems/libtmux/lib/libtmux/operations.rb:255"
+          "gems/libtmux/lib/libtmux/server.rb:622",
+          "gems/libtmux/lib/libtmux/operations.rb:262"
         ],
         "reviewed": true,
         "scope": null
@@ -936,9 +936,9 @@
       {
         "command": "list-commands",
         "evidence": [
-          "gems/libtmux/lib/libtmux/operations.rb:137",
-          "gems/libtmux/lib/libtmux/operations.rb:165",
-          "gems/libtmux/lib/libtmux/operations.rb:257"
+          "gems/libtmux/lib/libtmux/operations.rb:144",
+          "gems/libtmux/lib/libtmux/operations.rb:172",
+          "gems/libtmux/lib/libtmux/operations.rb:264"
         ],
         "incidental": true,
         "reviewed": true,
@@ -950,9 +950,9 @@
         "evidence": [
           "gems/libtmux/lib/libtmux/options.rb:65",
           "gems/libtmux/lib/libtmux/options.rb:61",
-          "gems/libtmux/lib/libtmux/operations.rb:130",
-          "gems/libtmux/lib/libtmux/operations.rb:165",
-          "gems/libtmux/lib/libtmux/operations.rb:257"
+          "gems/libtmux/lib/libtmux/operations.rb:137",
+          "gems/libtmux/lib/libtmux/operations.rb:172",
+          "gems/libtmux/lib/libtmux/operations.rb:264"
         ],
         "incidental": true,
         "reviewed": true,
@@ -964,7 +964,7 @@
       {
         "command": "link-window",
         "evidence": [
-          "gems/libtmux/lib/libtmux/operations.rb:272"
+          "gems/libtmux/lib/libtmux/operations.rb:279"
         ],
         "scope": null
       }
@@ -973,7 +973,7 @@
       {
         "command": "list-panes",
         "evidence": [
-          "gems/libtmux/lib/libtmux/server.rb:650",
+          "gems/libtmux/lib/libtmux/server.rb:657",
           "gems/libtmux/lib/libtmux/entity.rb:169"
         ],
         "reviewed": true,
@@ -984,8 +984,8 @@
       {
         "command": "list-windows",
         "evidence": [
-          "gems/libtmux/lib/libtmux/operations.rb:207",
-          "gems/libtmux/lib/libtmux/operations.rb:265"
+          "gems/libtmux/lib/libtmux/operations.rb:214",
+          "gems/libtmux/lib/libtmux/operations.rb:272"
         ],
         "reviewed": true,
         "scope": "session"
@@ -995,7 +995,7 @@
       {
         "command": "list-windows",
         "evidence": [
-          "gems/libtmux/lib/libtmux/server.rb:650",
+          "gems/libtmux/lib/libtmux/server.rb:657",
           "gems/libtmux/lib/libtmux/entity.rb:165"
         ],
         "reviewed": true,
@@ -1006,7 +1006,7 @@
       {
         "command": "new-window",
         "evidence": [
-          "gems/libtmux/lib/libtmux/server.rb:689",
+          "gems/libtmux/lib/libtmux/server.rb:702",
           "gems/libtmux/lib/libtmux/entity.rb:160"
         ],
         "reviewed": true,
@@ -1017,7 +1017,7 @@
       {
         "command": "rename-session",
         "evidence": [
-          "gems/libtmux/lib/libtmux/operations.rb:261"
+          "gems/libtmux/lib/libtmux/operations.rb:268"
         ],
         "scope": null
       }
@@ -1026,8 +1026,8 @@
       {
         "command": "set-environment",
         "evidence": [
-          "gems/libtmux/lib/libtmux/operations.rb:223",
-          "gems/libtmux/lib/libtmux/operations.rb:276"
+          "gems/libtmux/lib/libtmux/operations.rb:230",
+          "gems/libtmux/lib/libtmux/operations.rb:283"
         ],
         "reviewed": true,
         "scope": null
@@ -1037,7 +1037,7 @@
       {
         "command": "set-environment",
         "evidence": [
-          "gems/libtmux/lib/libtmux/operations.rb:284"
+          "gems/libtmux/lib/libtmux/operations.rb:291"
         ],
         "scope": null
       }
@@ -1047,7 +1047,7 @@
         "command": "kill-window",
         "evidence": [
           "gems/libtmux/lib/libtmux/entity.rb:88",
-          "gems/libtmux/lib/libtmux/server.rb:616",
+          "gems/libtmux/lib/libtmux/server.rb:622",
           "gems/libtmux/lib/libtmux/entity.rb:87"
         ],
         "reviewed": true,
@@ -1058,7 +1058,7 @@
       {
         "command": "list-panes",
         "evidence": [
-          "gems/libtmux/lib/libtmux/server.rb:650",
+          "gems/libtmux/lib/libtmux/server.rb:657",
           "gems/libtmux/lib/libtmux/entity.rb:230"
         ],
         "reviewed": true,
@@ -1069,7 +1069,7 @@
       {
         "command": "rename-window",
         "evidence": [
-          "gems/libtmux/lib/libtmux/operations.rb:290"
+          "gems/libtmux/lib/libtmux/operations.rb:297"
         ],
         "scope": null
       }
@@ -1078,7 +1078,7 @@
       {
         "command": "resize-window",
         "evidence": [
-          "gems/libtmux/lib/libtmux/operations.rb:309"
+          "gems/libtmux/lib/libtmux/operations.rb:316"
         ],
         "scope": null
       }
@@ -1087,7 +1087,7 @@
       {
         "command": "respawn-window",
         "evidence": [
-          "gems/libtmux/lib/libtmux/operations.rb:297"
+          "gems/libtmux/lib/libtmux/operations.rb:304"
         ],
         "scope": null
       }
@@ -1105,7 +1105,7 @@
       {
         "command": "split-window",
         "evidence": [
-          "gems/libtmux/lib/libtmux/server.rb:708",
+          "gems/libtmux/lib/libtmux/server.rb:721",
           "gems/libtmux/lib/libtmux/entity.rb:234"
         ],
         "reviewed": true,
@@ -1123,8 +1123,8 @@
       {
         "command": "list-commands",
         "evidence": [
-          "gems/libtmux/lib/libtmux/operations.rb:137",
-          "gems/libtmux/lib/libtmux/operations.rb:113",
+          "gems/libtmux/lib/libtmux/operations.rb:144",
+          "gems/libtmux/lib/libtmux/operations.rb:120",
           "gems/libtmux/lib/libtmux/entity.rb:426"
         ],
         "incidental": true,
@@ -1136,8 +1136,8 @@
         "evidence": [
           "gems/libtmux/lib/libtmux/options.rb:65",
           "gems/libtmux/lib/libtmux/options.rb:61",
-          "gems/libtmux/lib/libtmux/operations.rb:130",
-          "gems/libtmux/lib/libtmux/operations.rb:113",
+          "gems/libtmux/lib/libtmux/operations.rb:137",
+          "gems/libtmux/lib/libtmux/operations.rb:120",
           "gems/libtmux/lib/libtmux/entity.rb:426"
         ],
         "incidental": true,
@@ -1156,8 +1156,8 @@
       {
         "command": "list-commands",
         "evidence": [
-          "gems/libtmux/lib/libtmux/operations.rb:137",
-          "gems/libtmux/lib/libtmux/operations.rb:113",
+          "gems/libtmux/lib/libtmux/operations.rb:144",
+          "gems/libtmux/lib/libtmux/operations.rb:120",
           "gems/libtmux/lib/libtmux/entity.rb:409"
         ],
         "incidental": true,
@@ -1169,8 +1169,8 @@
         "evidence": [
           "gems/libtmux/lib/libtmux/options.rb:65",
           "gems/libtmux/lib/libtmux/options.rb:61",
-          "gems/libtmux/lib/libtmux/operations.rb:130",
-          "gems/libtmux/lib/libtmux/operations.rb:113",
+          "gems/libtmux/lib/libtmux/operations.rb:137",
+          "gems/libtmux/lib/libtmux/operations.rb:120",
           "gems/libtmux/lib/libtmux/entity.rb:409"
         ],
         "incidental": true,
@@ -1182,8 +1182,8 @@
       {
         "command": "list-commands",
         "evidence": [
-          "gems/libtmux/lib/libtmux/operations.rb:137",
-          "gems/libtmux/lib/libtmux/operations.rb:113",
+          "gems/libtmux/lib/libtmux/operations.rb:144",
+          "gems/libtmux/lib/libtmux/operations.rb:120",
           "gems/libtmux/lib/libtmux/entity.rb:416"
         ],
         "incidental": true,
@@ -1202,8 +1202,8 @@
         "evidence": [
           "gems/libtmux/lib/libtmux/options.rb:65",
           "gems/libtmux/lib/libtmux/options.rb:61",
-          "gems/libtmux/lib/libtmux/operations.rb:130",
-          "gems/libtmux/lib/libtmux/operations.rb:113",
+          "gems/libtmux/lib/libtmux/operations.rb:137",
+          "gems/libtmux/lib/libtmux/operations.rb:120",
           "gems/libtmux/lib/libtmux/entity.rb:416"
         ],
         "incidental": true,
@@ -1215,8 +1215,8 @@
       {
         "command": "list-commands",
         "evidence": [
-          "gems/libtmux/lib/libtmux/operations.rb:137",
-          "gems/libtmux/lib/libtmux/operations.rb:113",
+          "gems/libtmux/lib/libtmux/operations.rb:144",
+          "gems/libtmux/lib/libtmux/operations.rb:120",
           "gems/libtmux/lib/libtmux/entity.rb:401"
         ],
         "incidental": true,
@@ -1235,8 +1235,8 @@
         "evidence": [
           "gems/libtmux/lib/libtmux/options.rb:65",
           "gems/libtmux/lib/libtmux/options.rb:61",
-          "gems/libtmux/lib/libtmux/operations.rb:130",
-          "gems/libtmux/lib/libtmux/operations.rb:113",
+          "gems/libtmux/lib/libtmux/operations.rb:137",
+          "gems/libtmux/lib/libtmux/operations.rb:120",
           "gems/libtmux/lib/libtmux/entity.rb:401"
         ],
         "incidental": true,
@@ -1248,8 +1248,8 @@
       {
         "command": "list-commands",
         "evidence": [
-          "gems/libtmux/lib/libtmux/operations.rb:137",
-          "gems/libtmux/lib/libtmux/operations.rb:113",
+          "gems/libtmux/lib/libtmux/operations.rb:144",
+          "gems/libtmux/lib/libtmux/operations.rb:120",
           "gems/libtmux/lib/libtmux/entity.rb:421"
         ],
         "incidental": true,
@@ -1261,8 +1261,8 @@
         "evidence": [
           "gems/libtmux/lib/libtmux/options.rb:65",
           "gems/libtmux/lib/libtmux/options.rb:61",
-          "gems/libtmux/lib/libtmux/operations.rb:130",
-          "gems/libtmux/lib/libtmux/operations.rb:113",
+          "gems/libtmux/lib/libtmux/operations.rb:137",
+          "gems/libtmux/lib/libtmux/operations.rb:120",
           "gems/libtmux/lib/libtmux/entity.rb:421"
         ],
         "incidental": true,
@@ -1281,8 +1281,8 @@
       {
         "command": "list-commands",
         "evidence": [
-          "gems/libtmux/lib/libtmux/operations.rb:137",
-          "gems/libtmux/lib/libtmux/operations.rb:113",
+          "gems/libtmux/lib/libtmux/operations.rb:144",
+          "gems/libtmux/lib/libtmux/operations.rb:120",
           "gems/libtmux/lib/libtmux/entity.rb:405"
         ],
         "incidental": true,
@@ -1294,8 +1294,8 @@
         "evidence": [
           "gems/libtmux/lib/libtmux/options.rb:65",
           "gems/libtmux/lib/libtmux/options.rb:61",
-          "gems/libtmux/lib/libtmux/operations.rb:130",
-          "gems/libtmux/lib/libtmux/operations.rb:113",
+          "gems/libtmux/lib/libtmux/operations.rb:137",
+          "gems/libtmux/lib/libtmux/operations.rb:120",
           "gems/libtmux/lib/libtmux/entity.rb:405"
         ],
         "incidental": true,
