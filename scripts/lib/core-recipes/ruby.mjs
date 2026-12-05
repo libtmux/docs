@@ -49,6 +49,7 @@ module LibTmuxDocs
     end)
   end
 
+  def self.receipt(created) = {"session" => created.entity.id, "window" => created.window.id, "pane" => created.pane.id}
   def self.result(command) = {"success" => command.success?}
 end
 
@@ -61,6 +62,8 @@ LibTmuxDocs.watch(LibTmux::Session, :list_windows)
 LibTmuxDocs.watch(LibTmux::Pane, :send_text)
 LibTmuxDocs.watch(LibTmux::Pane, :send_keys)
 LibTmuxDocs.watch(LibTmux::Pane, :capture)
+LibTmuxDocs.watch(LibTmux::Options, :set)
+LibTmuxDocs.watch(LibTmux::Server, :new_session)
 `
 
 /** Insert a mark after each step's statement; the mark ends in the trailer the displayed copy is stripped by. */
@@ -129,13 +132,14 @@ const RUBY = {
   toolchain: () => ({ ruby: execFileSync(rubyBinary(), ['-e', 'print RUBY_VERSION'], { encoding: 'utf8' }) }),
   /** Write the displayed and the marked copy beside a launcher that runs them on the checkout's library, with nothing fetched. */
   build({ sandbox, checkout, code, marked, helpers }) {
+    const windowNames = ['env', ...(this.windowNames ?? [])].join(',')
     for (const [dir, source] of [['exact', code], ['marked', marked]]) {
       mkdirSync(join(sandbox, dir), { recursive: true })
       // The library keeps its socket in a directory it makes under TMPDIR; the recorder reads tmux from the sandbox's own `tmp`.
       mkdirSync(join(sandbox, 'tmp'), { recursive: true })
       writeFileSync(join(sandbox, dir, this.file), source)
       const preload = dir === 'marked' ? ` -r ${JSON.stringify(join(sandbox, dir, 'docs_mark.rb'))}` : ''
-      writeFileSync(join(sandbox, dir, 'program'), `#!/bin/sh\nTMPDIR=${JSON.stringify(join(sandbox, 'tmp'))}\nexport TMPDIR\nPATH=${JSON.stringify(join(sandbox, 'rbbin'))}:$PATH\nexport PATH\nLIBTMUX_DOCS_WINDOW_NAMES=env\nexport LIBTMUX_DOCS_WINDOW_NAMES\nexec ${JSON.stringify(rubyBinary())} -I ${JSON.stringify(join(checkout, 'gems/libtmux/lib'))}${preload} ${JSON.stringify(join(sandbox, dir, this.file))}\n`)
+      writeFileSync(join(sandbox, dir, 'program'), `#!/bin/sh\nTMPDIR=${JSON.stringify(join(sandbox, 'tmp'))}\nexport TMPDIR\nPATH=${JSON.stringify(join(sandbox, 'rbbin'))}:$PATH\nexport PATH\nLIBTMUX_DOCS_WINDOW_NAMES=${JSON.stringify(windowNames)}\nexport LIBTMUX_DOCS_WINDOW_NAMES\nexec ${JSON.stringify(rubyBinary())} -I ${JSON.stringify(join(checkout, 'gems/libtmux/lib'))}${preload} ${JSON.stringify(join(sandbox, dir, this.file))}\n`)
       chmodSync(join(sandbox, dir, 'program'), 0o755)
     }
     mkdirSync(join(sandbox, 'rbbin'), { recursive: true })
@@ -201,7 +205,7 @@ export const RECIPES = {
     source: (root) => capabilityProgram(root, 'examples/api/new_window.rb', 'api_new_window'),
     helpers: HELPERS,
     steps: [
-      { id: 'start', label: 'Server.start', anchor: 'LibTmux::Server.start do |server|', type: 'LibTmux::Server', value: SERVER },
+      { id: 'start', label: 'Server.start', anchor: 'LibTmux::Server.start do |server|', valueKind: 'yield', type: 'LibTmux::Server', value: SERVER },
       { id: 'new-session', label: 'Server#new_session', anchor: 'server.new_session(', type: 'LibTmux::Session', value: '{"id" => session.id}' },
       { id: 'new-window', label: 'Session#new_window', anchor: 'session.new_window(', type: 'LibTmux::Window', value: '{"id" => window.id}' },
       { id: 'window-snapshot', label: 'Window#snapshot', anchor: 'window.snapshot.name', type: 'LibTmux::WindowSnapshot', value: '{"id" => LibTmuxDocs.returned("Window#snapshot").id, "name" => LibTmuxDocs.returned("Window#snapshot").name}' },
@@ -214,13 +218,18 @@ export const RECIPES = {
     file: 'capture.rb',
     source: (root) => capabilityProgram(root, 'examples/api/capture.rb', 'api_capture'),
     helpers: HELPERS,
-    // The program polls, and the loop's capture is not a step: a mark waits for tmux to settle, so by the next capture the output has arrived and the loop does not run.
+    paneCommands: [...RUBY.paneCommands, 'ruby'],
+    windowNames: ['ruby[dead]'],
+    sanitizePaths: () => [[rubyBinary(), '/usr/bin/ruby']],
+    polls: ['capture-pane', 'display-message', 'list-sessions', 'list-windows', 'list-panes', 'list-clients'],
     steps: [
-      { id: 'start', label: 'Server.start', anchor: 'LibTmux::Server.start do |server|', type: 'LibTmux::Server', value: SERVER },
-      { id: 'new-session', label: 'Server#new_session', anchor: 'server.new_session(', type: 'LibTmux::CreationReceipt', value: '{"session" => created.entity.id, "window" => created.window.id, "pane" => created.pane.id}' },
+      { id: 'start', label: 'Server.start', anchor: 'LibTmux::Server.start do |server|', valueKind: 'yield', type: 'LibTmux::Server', value: SERVER },
+      { id: 'retain-pane', label: 'Options#set', anchor: 'server.options(scope: :window).set', type: 'LibTmux::CommandResult', value: 'LibTmuxDocs.result(LibTmuxDocs.returned("Options#set"))' },
+      { id: 'new-session', label: 'Server#new_session', anchor: 'server.new_session(', type: 'LibTmux::CreationReceipt', value: 'LibTmuxDocs.receipt(LibTmuxDocs.returned("Server#new_session"))' },
+      { id: 'prompt', label: 'Pane#capture', anchor: 'wait_until("CLI did not prompt for a name")', afterBlock: true, type: 'LibTmux::CommandResult', value: CAPTURED },
       { id: 'send-text', label: 'Pane#send_text', anchor: 'pane.send_text(', type: 'LibTmux::CommandResult', value: 'LibTmuxDocs.result(LibTmuxDocs.returned("Pane#send_text"))' },
-      { id: 'send-keys', label: 'Pane#send_keys', anchor: 'pane.send_keys(', type: 'LibTmux::CommandResult', value: 'LibTmuxDocs.result(LibTmuxDocs.returned("Pane#send_keys"))' },
-      { id: 'capture', label: 'Pane#capture', anchor: 'captured = pane.capture.stdout.lines(chomp: true)', occurrence: 1, type: 'LibTmux::CommandResult', value: CAPTURED },
+      // Submit and observe the worker together because its exit changes the window name asynchronously.
+      { id: 'submit-and-verify', label: 'Interactive exchange', valueKind: 'observation', anchor: 'greeting = pane.capture(start: "-")', afterBlock: true, type: 'Hash', value: '{"exit_status" => status, "greeting" => greeting}' },
     ],
   },
 }

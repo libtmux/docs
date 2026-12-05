@@ -1,7 +1,7 @@
 {
   "generated": "scripts/gen-mcp-transcript.mjs",
   "repo": "libtmux/libtmux-ruby",
-  "revision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+  "revision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
   "sandbox": {
     "tmux": "tmux 3.7c",
     "pytest": "pytest 9.2.0",
@@ -6048,8 +6048,8 @@
           "endpoint": "docs",
           "server_identity": {
             "generation": "3f9a1c",
-            "pid": 2968774,
-            "start_time": 1795831939,
+            "pid": 4132457,
+            "start_time": 1796467265,
             "tmux_version": "3.7c"
           },
           "enabled_tools": [
@@ -8682,11 +8682,11 @@
       "structuredContent": {
         "ok": true,
         "data": {
-          "capture_id": "1b0b18e721a3ceaa27d05c92d6882993",
+          "capture_id": "dcf98058cc28226bce544258af2f6c50",
           "server_identity": {
             "generation": "3f9a1c",
-            "pid": 2968774,
-            "start_time": 1795831939,
+            "pid": 4132457,
+            "start_time": 1796467265,
             "tmux_version": "3.7c"
           },
           "entity": "window",
@@ -8699,8 +8699,8 @@
           },
           "interval": {
             "clock": "monotonic_seconds",
-            "started": 359734.940467385,
-            "finished": 359734.954352013,
+            "started": 210243.973667932,
+            "finished": 210243.98931451,
             "reads": 5
           },
           "items": [
@@ -8938,8 +8938,8 @@
               "id": "%1",
               "generation": "3f9a1c"
             },
-            "capture_id": "679328a5543fef20f0937c251c096825",
-            "process_generation": "074061a159c8162f8a9ea11564a11128",
+            "capture_id": "6cfcd5a3b7bdc0e8712c606f6a63f227",
+            "process_generation": "ebf3b051c07a8b2582370f981a0a79c7",
             "rows": [
               "$ pytest -q\n",
               "..                               [100%]\n",
@@ -8978,8 +8978,8 @@
             },
             "interval": {
               "clock": "monotonic_seconds",
-              "started": 359738.542304256,
-              "finished": 359738.563216274
+              "started": 210247.586982584,
+              "finished": 210247.614668622
             }
           }
         }
@@ -9182,8 +9182,8 @@
               "id": "%2",
               "generation": "3f9a1c"
             },
-            "capture_id": "9987a2307899a1d2dfb2373cfc76d443",
-            "process_generation": "7e653119c7552e5ce6ee789161a5ac7c",
+            "capture_id": "7e69e251dcab5f161dc7050ecf11d4d4",
+            "process_generation": "999362d823d56e7aba72a5644555ee03",
             "rows": [
               "$ cat checks.log\n",
               "2026-01-01 checks started\n",
@@ -9222,8 +9222,8 @@
             },
             "interval": {
               "clock": "monotonic_seconds",
-              "started": 359742.108498674,
-              "finished": 359742.131042831
+              "started": 210251.194564093,
+              "finished": 210251.221864026
             }
           }
         }

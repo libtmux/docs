@@ -19546,6 +19546,13 @@
   },
   {
    "port": "ruby",
+   "symbol": "LibTmux::Session#id",
+   "page": "/ruby/latest/workspace/source-guide/",
+   "title": "Workspace guide",
+   "section": "workspace"
+  },
+  {
+   "port": "ruby",
    "symbol": "LibTmux::Session#link_window",
    "page": "/ruby/latest/guides/core/",
    "title": "Server bindings",
@@ -22106,6 +22113,20 @@
    "text": "Enumerable",
    "page": "/ruby/latest/guides/getting-started/",
    "line": 15,
+   "why": "not defined in the stated port"
+  },
+  {
+   "port": "ruby",
+   "text": "Ada",
+   "page": "/ruby/latest/guides/getting-started/",
+   "line": 37,
+   "why": "not defined in the stated port"
+  },
+  {
+   "port": "ruby",
+   "text": "Ada",
+   "page": "/ruby/latest/guides/getting-started/",
+   "line": 104,
    "why": "not defined in the stated port"
   },
   {

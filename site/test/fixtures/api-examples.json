@@ -284,7 +284,7 @@
       "page": "ports/ruby/reference/libtmux-server",
       "symbol": "LibTmux::Server",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
       "sourceFile": "examples/api/server.rb",
       "files": [
         {
@@ -325,7 +325,7 @@
       "page": "ports/ruby/reference/libtmux-server-new",
       "symbol": "LibTmux::Server.new",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
       "sourceFile": "examples/api/server.rb",
       "files": [
         {
@@ -366,7 +366,7 @@
       "page": "ports/ruby/reference/libtmux-server-list_sessions",
       "symbol": "LibTmux::Server#list_sessions",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
       "sourceFile": "examples/api/list_sessions.rb",
       "files": [
         {
@@ -406,7 +406,7 @@
       "page": "ports/ruby/reference/libtmux-server-list_windows",
       "symbol": "LibTmux::Server#list_windows",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
       "sourceFile": "examples/api/list_windows.rb",
       "files": [
         {
@@ -447,7 +447,7 @@
       "page": "ports/ruby/reference/libtmux-session-list_windows",
       "symbol": "LibTmux::Session#list_windows",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
       "sourceFile": "examples/api/list_windows.rb",
       "files": [
         {
@@ -488,7 +488,7 @@
       "page": "ports/ruby/reference/libtmux-server-list_panes",
       "symbol": "LibTmux::Server#list_panes",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
       "sourceFile": "examples/api/list_panes.rb",
       "files": [
         {
@@ -530,7 +530,7 @@
       "page": "ports/ruby/reference/libtmux-session-list_panes",
       "symbol": "LibTmux::Session#list_panes",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
       "sourceFile": "examples/api/list_panes.rb",
       "files": [
         {
@@ -572,7 +572,7 @@
       "page": "ports/ruby/reference/libtmux-window-list_panes",
       "symbol": "LibTmux::Window#list_panes",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
       "sourceFile": "examples/api/list_panes.rb",
       "files": [
         {
@@ -614,7 +614,7 @@
       "page": "ports/ruby/reference/libtmux-server-start",
       "symbol": "LibTmux::Server.start",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
       "sourceFile": "examples/api/new_session.rb",
       "files": [
         {
@@ -656,7 +656,7 @@
       "page": "ports/ruby/reference/libtmux-server-new_session",
       "symbol": "LibTmux::Server#new_session",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
       "sourceFile": "examples/api/new_session.rb",
       "files": [
         {
@@ -698,7 +698,7 @@
       "page": "ports/ruby/reference/libtmux-session-new_window",
       "symbol": "LibTmux::Session#new_window",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
       "sourceFile": "examples/api/new_window.rb",
       "files": [
         {
@@ -739,7 +739,7 @@
       "page": "ports/ruby/reference/libtmux-server-snapshot",
       "symbol": "LibTmux::Server#snapshot",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
       "sourceFile": "examples/api/query.rb",
       "files": [
         {
@@ -781,7 +781,7 @@
       "page": "ports/ruby/reference/libtmux-server-search_panes",
       "symbol": "LibTmux::Server#search_panes",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
       "sourceFile": "examples/api/query.rb",
       "files": [
         {
@@ -823,7 +823,7 @@
       "page": "ports/ruby/reference/libtmux-selection-where",
       "symbol": "LibTmux::Selection#where",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
       "sourceFile": "examples/api/query.rb",
       "files": [
         {
@@ -865,7 +865,7 @@
       "page": "ports/ruby/reference/libtmux-selection-one",
       "symbol": "LibTmux::Selection#one",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
       "sourceFile": "examples/api/query.rb",
       "files": [
         {
@@ -907,7 +907,7 @@
       "page": "ports/ruby/reference/libtmux-selection-one_or_nil",
       "symbol": "LibTmux::Selection#one_or_nil",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
       "sourceFile": "examples/api/query.rb",
       "files": [
         {
@@ -949,7 +949,7 @@
       "page": "ports/ruby/reference/libtmux-pane-send_text",
       "symbol": "LibTmux::Pane#send_text",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
       "sourceFile": "examples/api/capture.rb",
       "files": [
         {
@@ -961,8 +961,8 @@
         {
           "name": "capture.rb",
           "block": 1,
-          "sha256": "2a01c09d0016c461fb6f4489cb726308ea0e698b929ea94dee51ed07f1b9d364",
-          "clipboardSha256": "521244808fe452271f7bbb4d1170f7cb988778050ee0987c367aafcb5ecdf258",
+          "sha256": "7ffb63e96131cfb8ac6d9aaf5fe07a36742b4a57a235beac9b9736d3eaa4d334",
+          "clipboardSha256": "2e788808b8beedd9bebc978a7c268bd90d4de77a9b840778bb3646678ac6450e",
           "sourceFile": "examples/api/capture.rb"
         }
       ],
@@ -974,22 +974,22 @@
       ],
       "expectedOutputs": [
         [
-          "libtmux capture ready"
+          "Hello, Ada!"
         ]
       ],
-      "runtime": "Ruby 4.0.7; Bundler 4.0.20",
+      "runtime": "Ruby 4.0.7; libtmux 0.1.2",
       "tmuxVersions": [
-        "3.3a",
+        "3.6",
         "3.7c"
       ],
-      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.2), then bundle exec. Every program passed with its expected output on the tmux releases listed. The two that attach a control client ran on tmux 3.7 and 3.7c only: the library refuses a control client below tmux 3.7, and both stop with UnsupportedFeatureError on 3.3a."
+      "verificationScope": "The complete program copied from the Core showcase ran from an empty directory with libtmux 0.1.2 built and installed from its release tag. Each listed tmux release matched the expected output."
     },
     {
       "port": "ruby",
       "page": "ports/ruby/reference/libtmux-pane-send_keys",
       "symbol": "LibTmux::Pane#send_keys",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
       "sourceFile": "examples/api/capture.rb",
       "files": [
         {
@@ -1001,8 +1001,8 @@
         {
           "name": "capture.rb",
           "block": 1,
-          "sha256": "2a01c09d0016c461fb6f4489cb726308ea0e698b929ea94dee51ed07f1b9d364",
-          "clipboardSha256": "521244808fe452271f7bbb4d1170f7cb988778050ee0987c367aafcb5ecdf258",
+          "sha256": "7ffb63e96131cfb8ac6d9aaf5fe07a36742b4a57a235beac9b9736d3eaa4d334",
+          "clipboardSha256": "2e788808b8beedd9bebc978a7c268bd90d4de77a9b840778bb3646678ac6450e",
           "sourceFile": "examples/api/capture.rb"
         }
       ],
@@ -1014,22 +1014,22 @@
       ],
       "expectedOutputs": [
         [
-          "libtmux capture ready"
+          "Hello, Ada!"
         ]
       ],
-      "runtime": "Ruby 4.0.7; Bundler 4.0.20",
+      "runtime": "Ruby 4.0.7; libtmux 0.1.2",
       "tmuxVersions": [
-        "3.3a",
+        "3.6",
         "3.7c"
       ],
-      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.2), then bundle exec. Every program passed with its expected output on the tmux releases listed. The two that attach a control client ran on tmux 3.7 and 3.7c only: the library refuses a control client below tmux 3.7, and both stop with UnsupportedFeatureError on 3.3a."
+      "verificationScope": "The complete program copied from the Core showcase ran from an empty directory with libtmux 0.1.2 built and installed from its release tag. Each listed tmux release matched the expected output."
     },
     {
       "port": "ruby",
       "page": "ports/ruby/reference/libtmux-pane-capture",
       "symbol": "LibTmux::Pane#capture",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
       "sourceFile": "examples/api/capture.rb",
       "files": [
         {
@@ -1041,8 +1041,8 @@
         {
           "name": "capture.rb",
           "block": 1,
-          "sha256": "2a01c09d0016c461fb6f4489cb726308ea0e698b929ea94dee51ed07f1b9d364",
-          "clipboardSha256": "521244808fe452271f7bbb4d1170f7cb988778050ee0987c367aafcb5ecdf258",
+          "sha256": "7ffb63e96131cfb8ac6d9aaf5fe07a36742b4a57a235beac9b9736d3eaa4d334",
+          "clipboardSha256": "2e788808b8beedd9bebc978a7c268bd90d4de77a9b840778bb3646678ac6450e",
           "sourceFile": "examples/api/capture.rb"
         }
       ],
@@ -1054,22 +1054,62 @@
       ],
       "expectedOutputs": [
         [
-          "libtmux capture ready"
+          "Hello, Ada!"
         ]
       ],
-      "runtime": "Ruby 4.0.7; Bundler 4.0.20",
+      "runtime": "Ruby 4.0.7; libtmux 0.1.2",
       "tmuxVersions": [
-        "3.3a",
+        "3.6",
         "3.7c"
       ],
-      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.2), then bundle exec. Every program passed with its expected output on the tmux releases listed. The two that attach a control client ran on tmux 3.7 and 3.7c only: the library refuses a control client below tmux 3.7, and both stop with UnsupportedFeatureError on 3.3a."
+      "verificationScope": "The complete program copied from the Core showcase ran from an empty directory with libtmux 0.1.2 built and installed from its release tag. Each listed tmux release matched the expected output."
+    },
+    {
+      "port": "ruby",
+      "page": "ports/ruby/reference/libtmux-commandresult-text",
+      "symbol": "LibTmux::CommandResult#text",
+      "sourceRepository": "libtmux/libtmux-ruby",
+      "sourceRevision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
+      "sourceFile": "examples/api/capture.rb",
+      "files": [
+        {
+          "name": "Gemfile",
+          "block": 0,
+          "sha256": "6634416a9f2b1f3bafc69333bec5ee1a4cbd67e0ab7443e9c567f35498e20444",
+          "clipboardSha256": "7de2fd8bf0d482c56906705ad67423326c75648f4544f7f49928c339399d6281"
+        },
+        {
+          "name": "capture.rb",
+          "block": 1,
+          "sha256": "7ffb63e96131cfb8ac6d9aaf5fe07a36742b4a57a235beac9b9736d3eaa4d334",
+          "clipboardSha256": "2e788808b8beedd9bebc978a7c268bd90d4de77a9b840778bb3646678ac6450e",
+          "sourceFile": "examples/api/capture.rb"
+        }
+      ],
+      "consoleBlocks": [
+        2
+      ],
+      "shellRecipe": [
+        "bundle install && \\\n  bundle exec ruby capture.rb"
+      ],
+      "expectedOutputs": [
+        [
+          "Hello, Ada!"
+        ]
+      ],
+      "runtime": "Ruby 4.0.7; libtmux 0.1.2",
+      "tmuxVersions": [
+        "3.6",
+        "3.7c"
+      ],
+      "verificationScope": "The complete program copied from the Core showcase ran from an empty directory with libtmux 0.1.2 built and installed from its release tag. Each listed tmux release matched the expected output."
     },
     {
       "port": "ruby",
       "page": "ports/ruby/reference/libtmux-async-open",
       "symbol": "LibTmux::Async.open",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
       "sourceFile": "examples/api/async_scope.rb",
       "files": [
         {
@@ -1110,7 +1150,7 @@
       "page": "ports/ruby/reference/libtmux-async-controlconnection-events",
       "symbol": "LibTmux::Async::ControlConnection#events",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
       "sourceFile": "examples/api/async_control.rb",
       "files": [
         {
@@ -1151,7 +1191,7 @@
       "page": "ports/ruby/reference/libtmux-async-controlsubscription-next",
       "symbol": "LibTmux::Async::ControlSubscription#next",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
       "sourceFile": "examples/api/async_control.rb",
       "files": [
         {
@@ -1192,7 +1232,7 @@
       "page": "ports/ruby/reference/libtmux-async-scope-map",
       "symbol": "LibTmux::Async::Scope#map",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
       "sourceFile": "examples/api/async_scope.rb",
       "files": [
         {
@@ -1233,7 +1273,7 @@
       "page": "ports/ruby/reference/libtmux-async-server-open_control",
       "symbol": "LibTmux::Async::Server#open_control",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
       "sourceFile": "examples/api/async_control.rb",
       "files": [
         {
@@ -1274,7 +1314,7 @@
       "page": "ports/ruby/reference/libtmux-async-server-run",
       "symbol": "LibTmux::Async::Server#run",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
       "sourceFile": "examples/api/async_run.rb",
       "files": [
         {
@@ -1315,7 +1355,7 @@
       "page": "ports/ruby/reference/libtmux-async-server-wait_for",
       "symbol": "LibTmux::Async::Server#wait_for",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
       "sourceFile": "examples/api/async_run.rb",
       "files": [
         {
@@ -1356,7 +1396,7 @@
       "page": "ports/ruby/reference/libtmux-cancellation-cancel",
       "symbol": "LibTmux::Cancellation#cancel",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
       "sourceFile": "examples/api/cancellation.rb",
       "files": [
         {
@@ -1397,7 +1437,7 @@
       "page": "ports/ruby/reference/libtmux-cancellation-close",
       "symbol": "LibTmux::Cancellation#close",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
       "sourceFile": "examples/api/cancellation.rb",
       "files": [
         {
@@ -1438,7 +1478,7 @@
       "page": "ports/ruby/reference/libtmux-cancellation-new",
       "symbol": "LibTmux::Cancellation.new",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
       "sourceFile": "examples/api/cancellation.rb",
       "files": [
         {
@@ -1479,7 +1519,7 @@
       "page": "ports/ruby/reference/libtmux-controlconnection-exchange",
       "symbol": "LibTmux::ControlConnection#exchange",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
       "sourceFile": "examples/api/control.rb",
       "files": [
         {
@@ -1520,7 +1560,7 @@
       "page": "ports/ruby/reference/libtmux-controlconnection-subscribe",
       "symbol": "LibTmux::ControlConnection#subscribe",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
       "sourceFile": "examples/api/control.rb",
       "files": [
         {
@@ -1561,7 +1601,7 @@
       "page": "ports/ruby/reference/libtmux-controlsubscription-next",
       "symbol": "LibTmux::ControlSubscription#next",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
       "sourceFile": "examples/api/control.rb",
       "files": [
         {
@@ -1602,7 +1642,7 @@
       "page": "ports/ruby/reference/libtmux-hooks-get",
       "symbol": "LibTmux::Hooks#get",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
       "sourceFile": "examples/api/options.rb",
       "files": [
         {
@@ -1644,7 +1684,7 @@
       "page": "ports/ruby/reference/libtmux-hooks-set",
       "symbol": "LibTmux::Hooks#set",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
       "sourceFile": "examples/api/options.rb",
       "files": [
         {
@@ -1686,7 +1726,7 @@
       "page": "ports/ruby/reference/libtmux-optionvalue-as",
       "symbol": "LibTmux::OptionValue#as",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
       "sourceFile": "examples/api/options.rb",
       "files": [
         {
@@ -1728,7 +1768,7 @@
       "page": "ports/ruby/reference/libtmux-optionvalue-inherited",
       "symbol": "LibTmux::OptionValue#inherited?",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
       "sourceFile": "examples/api/options.rb",
       "files": [
         {
@@ -1770,7 +1810,7 @@
       "page": "ports/ruby/reference/libtmux-options-get",
       "symbol": "LibTmux::Options#get",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
       "sourceFile": "examples/api/options.rb",
       "files": [
         {
@@ -1812,7 +1852,7 @@
       "page": "ports/ruby/reference/libtmux-options-set",
       "symbol": "LibTmux::Options#set",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
       "sourceFile": "examples/api/options.rb",
       "files": [
         {
@@ -1854,7 +1894,7 @@
       "page": "ports/ruby/reference/libtmux-server-open_control",
       "symbol": "LibTmux::Server#open_control",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
       "sourceFile": "examples/api/control.rb",
       "files": [
         {
@@ -1895,7 +1935,7 @@
       "page": "ports/ruby/reference/libtmux-server-run",
       "symbol": "LibTmux::Server#run",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
       "sourceFile": "examples/api/cancellation.rb",
       "files": [
         {
@@ -1936,7 +1976,7 @@
       "page": "ports/ruby/reference/libtmux-server-run_group",
       "symbol": "LibTmux::Server#run_group",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
       "sourceFile": "examples/api/run_group.rb",
       "files": [
         {
@@ -1978,7 +2018,7 @@
       "page": "ports/ruby/reference/libtmux-server-wait_for",
       "symbol": "LibTmux::Server#wait_for",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
       "sourceFile": "examples/api/cancellation.rb",
       "files": [
         {
@@ -2019,7 +2059,7 @@
       "page": "ports/ruby/reference/libtmux-session-hooks",
       "symbol": "LibTmux::Session#hooks",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
       "sourceFile": "examples/api/options.rb",
       "files": [
         {
@@ -2061,7 +2101,7 @@
       "page": "ports/ruby/reference/libtmux-session-link_window",
       "symbol": "LibTmux::Session#link_window",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
       "sourceFile": "examples/api/link_window.rb",
       "files": [
         {
@@ -2102,7 +2142,7 @@
       "page": "ports/ruby/reference/libtmux-session-list_window_links",
       "symbol": "LibTmux::Session#list_window_links",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
       "sourceFile": "examples/api/link_window.rb",
       "files": [
         {
@@ -2143,7 +2183,7 @@
       "page": "ports/ruby/reference/libtmux-session-options",
       "symbol": "LibTmux::Session#options",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
       "sourceFile": "examples/api/options.rb",
       "files": [
         {
@@ -2185,7 +2225,7 @@
       "page": "ports/ruby/workspace/reference/libtmux-workspace-plan-1c5c",
       "symbol": "LibTmux::Workspace#plan",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
       "sourceFile": "examples/api/workspace_apply.rb",
       "files": [
         {
@@ -2227,7 +2267,7 @@
       "page": "ports/ruby/workspace/reference/libtmux-workspace-load",
       "symbol": "LibTmux::Workspace.load",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
       "sourceFile": "examples/api/workspace_apply.rb",
       "files": [
         {
@@ -2269,7 +2309,7 @@
       "page": "ports/ruby/workspace/reference/libtmux-workspace-parse",
       "symbol": "LibTmux::Workspace.parse",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
       "sourceFile": "examples/api/workspace_failure.rb",
       "files": [
         {
@@ -2312,7 +2352,7 @@
       "page": "ports/ruby/workspace/reference/libtmux-workspace-applyerror-result",
       "symbol": "LibTmux::Workspace::ApplyError#result",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
       "sourceFile": "examples/api/workspace_failure.rb",
       "files": [
         {
@@ -2355,7 +2395,7 @@
       "page": "ports/ruby/workspace/reference/libtmux-workspace-applyresult-compensation",
       "symbol": "LibTmux::Workspace::ApplyResult#compensation",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
       "sourceFile": "examples/api/workspace_failure.rb",
       "files": [
         {
@@ -2398,7 +2438,7 @@
       "page": "ports/ruby/workspace/reference/libtmux-workspace-applyresult-created_refs",
       "symbol": "LibTmux::Workspace::ApplyResult#created_refs",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
       "sourceFile": "examples/api/workspace_failure.rb",
       "files": [
         {
@@ -2441,7 +2481,7 @@
       "page": "ports/ruby/workspace/reference/libtmux-workspace-applyresult-failed_action",
       "symbol": "LibTmux::Workspace::ApplyResult#failed_action",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
       "sourceFile": "examples/api/workspace_failure.rb",
       "files": [
         {
@@ -2484,7 +2524,7 @@
       "page": "ports/ruby/workspace/reference/libtmux-workspace-plan-apply",
       "symbol": "LibTmux::Workspace::Plan#apply",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
       "sourceFile": "examples/api/workspace_apply.rb",
       "files": [
         {
@@ -2526,7 +2566,7 @@
       "page": "ports/ruby/workspace/reference/libtmux-workspace-plan-steps",
       "symbol": "LibTmux::Workspace::Plan#steps",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
       "sourceFile": "examples/api/workspace_apply.rb",
       "files": [
         {
@@ -2568,7 +2608,7 @@
       "page": "ports/ruby/reference/libtmux-pane-resize",
       "symbol": "LibTmux::Pane#resize",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
       "sourceFile": "examples/api/split_resize.rb",
       "files": [
         {
@@ -2609,7 +2649,7 @@
       "page": "ports/ruby/reference/libtmux-pane-split",
       "symbol": "LibTmux::Pane#split",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
       "sourceFile": "examples/api/split_resize.rb",
       "files": [
         {
@@ -2650,7 +2690,7 @@
       "page": "ports/ruby/reference/libtmux-window-resize",
       "symbol": "LibTmux::Window#resize",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
       "sourceFile": "examples/api/split_resize.rb",
       "files": [
         {
@@ -2691,7 +2731,7 @@
       "page": "ports/ruby/reference/libtmux-server-explain_panes",
       "symbol": "LibTmux::Server#explain_panes",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
       "sourceFile": "examples/api/explain_panes.rb",
       "files": [
         {
@@ -2728,6 +2768,167 @@
         "3.7c"
       ],
       "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.2), then bundle exec. Every program passed with its expected output on the tmux releases listed. The two that attach a control client ran on tmux 3.7 and 3.7c only: the library refuses a control client below tmux 3.7, and both stop with UnsupportedFeatureError on 3.3a."
+    },
+    {
+      "port": "ruby",
+      "page": "ports/ruby/reference/libtmux-panesnapshot-dead_status",
+      "symbol": "LibTmux::PaneSnapshot#dead_status",
+      "sourceRepository": "libtmux/libtmux-ruby",
+      "sourceRevision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
+      "sourceFile": "examples/api/run_to_exit.rb",
+      "files": [
+        {
+          "name": "Gemfile",
+          "block": 0,
+          "sha256": "6634416a9f2b1f3bafc69333bec5ee1a4cbd67e0ab7443e9c567f35498e20444",
+          "clipboardSha256": "7de2fd8bf0d482c56906705ad67423326c75648f4544f7f49928c339399d6281"
+        },
+        {
+          "name": "run_to_exit.rb",
+          "block": 1,
+          "sha256": "78e2b69f65a12a037d41263201f9f35acedfa70562819e01bd84c971754692e4",
+          "clipboardSha256": "a37bf747737f7884f1cfd938efaf4b61ec8527b76541c3fa7ee08faf5238e448",
+          "sourceFile": "examples/api/run_to_exit.rb"
+        }
+      ],
+      "consoleBlocks": [
+        2
+      ],
+      "shellRecipe": [
+        "bundle install && \\\n  bundle exec ruby run_to_exit.rb"
+      ],
+      "expectedOutputs": [
+        [
+          "Exit 7: Missing résumé"
+        ]
+      ],
+      "runtime": "Ruby 4.0.7; libtmux 0.1.2",
+      "tmuxVersions": [
+        "3.6",
+        "3.7c"
+      ],
+      "verificationScope": "The complete program copied from the Core showcase ran from an empty directory with libtmux 0.1.2 built and installed from its release tag. Each listed tmux release matched the expected output."
+    },
+    {
+      "port": "ruby",
+      "page": "ports/ruby/reference/libtmux-window-rename",
+      "symbol": "LibTmux::Window#rename",
+      "sourceRepository": "libtmux/libtmux-ruby",
+      "sourceRevision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
+      "sourceFile": "examples/api/control.rb",
+      "files": [
+        {
+          "name": "Gemfile",
+          "block": 0,
+          "sha256": "6634416a9f2b1f3bafc69333bec5ee1a4cbd67e0ab7443e9c567f35498e20444",
+          "clipboardSha256": "7de2fd8bf0d482c56906705ad67423326c75648f4544f7f49928c339399d6281"
+        },
+        {
+          "name": "control.rb",
+          "block": 1,
+          "sha256": "9efd650c244183fe8e67b3e7d362f2ca4e894dcb751c1a90ba2f1677b5c803bc",
+          "clipboardSha256": "c7b13db1cdfed61dd8ea4dbd5a9c5bd7469e49264018c0c6d6b8362e2c384e78",
+          "sourceFile": "examples/api/control.rb"
+        }
+      ],
+      "consoleBlocks": [
+        2
+      ],
+      "shellRecipe": [
+        "bundle install && \\\n  bundle exec ruby control.rb"
+      ],
+      "expectedOutputs": [
+        [
+          "reply: ready",
+          "event: %window-renamed @0 renamed"
+        ]
+      ],
+      "runtime": "Ruby 4.0.7; libtmux 0.1.2",
+      "tmuxVersions": [
+        "3.7",
+        "3.7c"
+      ],
+      "verificationScope": "The complete program copied from the Core showcase ran from an empty directory with libtmux 0.1.2 built and installed from its release tag. Each listed tmux release matched the expected output."
+    },
+    {
+      "port": "ruby",
+      "page": "ports/ruby/reference/libtmux-window-select_layout",
+      "symbol": "LibTmux::Window#select_layout",
+      "sourceRepository": "libtmux/libtmux-ruby",
+      "sourceRevision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
+      "sourceFile": "examples/api/select_layout.rb",
+      "files": [
+        {
+          "name": "Gemfile",
+          "block": 0,
+          "sha256": "6634416a9f2b1f3bafc69333bec5ee1a4cbd67e0ab7443e9c567f35498e20444",
+          "clipboardSha256": "7de2fd8bf0d482c56906705ad67423326c75648f4544f7f49928c339399d6281"
+        },
+        {
+          "name": "select_layout.rb",
+          "block": 1,
+          "sha256": "33821cafb2afe3f3bc4251a31412375d648e4e4b2dfbb2fb5e534bb0e2d7edc2",
+          "clipboardSha256": "56eec03100a7c138c2141271ed08ccf2104d91ab4ac6c119fcabb9d0b4210453",
+          "sourceFile": "examples/api/select_layout.rb"
+        }
+      ],
+      "consoleBlocks": [
+        2
+      ],
+      "shellRecipe": [
+        "bundle install && \\\n  bundle exec ruby select_layout.rb"
+      ],
+      "expectedOutputs": [
+        [
+          "Pane widths: 40, 40"
+        ]
+      ],
+      "runtime": "Ruby 4.0.7; libtmux 0.1.2",
+      "tmuxVersions": [
+        "3.3a",
+        "3.7c"
+      ],
+      "verificationScope": "The complete program copied from the Core showcase ran from an empty directory with libtmux 0.1.2 built and installed from its release tag. Each listed tmux release matched the expected output."
+    },
+    {
+      "port": "ruby",
+      "page": "ports/ruby/reference/libtmux-windowlink-move",
+      "symbol": "LibTmux::WindowLink#move",
+      "sourceRepository": "libtmux/libtmux-ruby",
+      "sourceRevision": "ed1bb06fda875725af6ba10b06b1822f8b264edc",
+      "sourceFile": "examples/api/move_window.rb",
+      "files": [
+        {
+          "name": "Gemfile",
+          "block": 0,
+          "sha256": "6634416a9f2b1f3bafc69333bec5ee1a4cbd67e0ab7443e9c567f35498e20444",
+          "clipboardSha256": "7de2fd8bf0d482c56906705ad67423326c75648f4544f7f49928c339399d6281"
+        },
+        {
+          "name": "move_window.rb",
+          "block": 1,
+          "sha256": "c74aa9cf227802d7e06a44bb994838274c44006300f4f9c5a934d52718dd8c36",
+          "clipboardSha256": "bbb0fa8b6da382a944fbe2b6e79967a5cda2f933713b078b08c4b64b3557844b",
+          "sourceFile": "examples/api/move_window.rb"
+        }
+      ],
+      "consoleBlocks": [
+        2
+      ],
+      "shellRecipe": [
+        "bundle install && \\\n  bundle exec ruby move_window.rb"
+      ],
+      "expectedOutputs": [
+        [
+          "Window @0 is at index 7"
+        ]
+      ],
+      "runtime": "Ruby 4.0.7; libtmux 0.1.2",
+      "tmuxVersions": [
+        "3.3a",
+        "3.7c"
+      ],
+      "verificationScope": "The complete program copied from the Core showcase ran from an empty directory with libtmux 0.1.2 built and installed from its release tag. Each listed tmux release matched the expected output."
     },
     {
       "port": "lua",

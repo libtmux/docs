@@ -87,8 +87,13 @@ describe('the APIs a showcase example uses', () => {
 
     it('resolves the list the showcase holds for it', () => {
       expect(apisUsed('ruby', CORE_APIS.ruby!['send-keys']!, polling, 'latest').shown.map((item) => item.label)).toEqual([
-        'Server', 'Server.start', 'Server#new_session', 'CreationReceipt#pane', 'Pane#send_text', 'Pane#send_keys', 'Pane#capture', 'CommandResult#stdout',
+        'Server', 'Server.start', 'Server#new_session', 'CreationReceipt#pane', 'Pane#send_text', 'Pane#send_keys', 'Pane#capture',
       ])
+    })
+
+    it('also resolves a program that decodes the captured text', () => {
+      const decoded = polling.replaceAll('capture.stdout', 'capture.text')
+      expect(apisUsed('ruby', CORE_APIS.ruby!['send-keys']!, decoded, 'latest').shown.at(-1)?.label).toBe('Pane#capture')
     })
 
     it.each(watching)('refuses a list that still names %s', (id) => {
@@ -109,14 +114,15 @@ describe('the APIs a showcase example uses', () => {
 })
 
 describe('the Core player\'s links', () => {
-  // Calls a recorded program makes that link nowhere here: the language's own (System.cmd, Seq.find), the
-  // program's helper (lua's tmux), and calls newer than the API model committed in site/src/data/api. A
-  // port's own build regenerates its model at the port's head (build-site.sh), where those calls resolve.
+  // Unlinked steps use the language's own APIs (System.cmd, Seq.find), program
+  // helpers (Lua's tmux), observations across calls, or APIs newer than the
+  // committed models. A port's own build regenerates its model at its head.
   const UNLINKED: Record<string, string[]> = {
     elixir: ['System.cmd', 'Session.active_window', 'Ref.from_observation', 'Window.rename!', 'Pane.split!', 'Session.new_window!', 'Pane.send_text!', 'Pane.send_keys!', 'Pane.capture!', 'Window.panes'],
     fsharp: ['Window.rename', 'Window.activePane', 'Session.newWindow', 'Pane.select', 'Window.select', 'Seq.find'],
     julia: ['wait_for_text'],
     lua: ['tmux', 'Pane:wait_for_text'],
+    ruby: ['Interactive exchange'],
   }
   const ports = ['csharp', 'cxx', 'elixir', 'fsharp', 'go', 'java', 'julia', 'kotlin', 'lua', 'powershell', 'py', 'rs', 'ruby', 'scala', 'swift', 'ts']
 

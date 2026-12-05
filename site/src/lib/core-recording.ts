@@ -53,9 +53,11 @@ export interface CoreStep {
   markerOccurrence?: number
   /** Set on a call that ran more than once, such as one in a loop: this run of it (one-based). Every run is a step of its own, anchored on the same line. */
   iteration?: number
-  /** The type of what the call returned. */
+  /** An omitted kind denotes the return value of the named call. */
+  valueKind?: 'yield' | 'observation'
+  /** The type of the recorded value. */
   type: string
-  /** What it returned, as the recorder's marker encoded it as JSON. */
+  /** The value encoded by the recorder's marker. */
   returned: unknown
   commands: CoreCommand[]
   /** What tmux sent unasked while the call ran, as control-mode notification lines. */
@@ -141,6 +143,7 @@ export function recordingProblems(recording: unknown, { programs }: { programs?:
       if (!step.id || seen.has(step.id)) problems.push(here('has no unique id'))
       seen.add(step.id)
       if (!step.label || !step.type) problems.push(here('has no label or no type'))
+      if (step.valueKind !== undefined && step.valueKind !== 'yield' && step.valueKind !== 'observation') problems.push(here('unknown value origin'))
       if (!('returned' in step)) problems.push(here('records no returned value'))
       if (step.marker !== undefined && step.scopeExit !== true) problems.push(here('has a marker but does not say it runs when its scope ends'))
       if (program !== undefined) {
