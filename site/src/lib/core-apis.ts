@@ -9,17 +9,27 @@
  * the program and holds no standard-library items, because the model holds
  * none.
  */
+import { withoutLiterals } from './example-syntax.ts'
 import DATA from '../data/core-apis.json'
+import CAPABILITIES from '../data/core-capabilities.json'
+import { capabilityApplies, type CapabilityId, type CapabilityTable } from './core-capabilities.ts'
 import { API_MODELS, referenceHref } from './api-models.ts'
 import { PORT_BY_SLUG, referenceUrl } from './ports.ts'
 
 /** The language each port's examples are written in. */
-const LANG: Record<string, string> = { rs: 'rust', go: 'go', ruby: 'ruby', ocaml: 'ocaml', haskell: 'haskell' }
+const LANG: Record<string, string> = { rs: 'rust', go: 'go', ruby: 'ruby', ocaml: 'ocaml', haskell: 'haskell', lua: 'lua' }
 
 /** Entries shown before "+N more". */
 export const MAX_APIS = 10
 
-export const CORE_APIS: Readonly<Record<string, Readonly<Record<string, readonly string[]>>>> = DATA
+const table = CAPABILITIES as CapabilityTable
+export const CORE_APIS: Readonly<Record<string, Readonly<Record<string, readonly string[]>>>> =
+  Object.fromEntries(Object.entries(DATA).map(([port, mapping]) => [
+    port, Object.fromEntries(Object.entries(mapping).filter(([id]) => {
+      const example = table[port]?.[id as CapabilityId]
+      return !example || capabilityApplies(example, API_MODELS[port]?.revision)
+    })),
+  ]))
 
 export interface ApiUsed {
   id: string
@@ -37,63 +47,6 @@ export interface ApisUsed {
 
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
-/** Languages the examples are written in, and what starts a comment or a string in each. */
-const SYNTAX: Record<string, { line?: string; block?: [string, string]; quotes: string[] }> = {
-  ocaml: { block: ['(*', '*)'], quotes: ['"'] },
-  haskell: { line: '--', block: ['{-', '-}'], quotes: ['"'] },
-  rust: { line: '//', block: ['/*', '*/'], quotes: ['"'] },
-  go: { line: '//', block: ['/*', '*/'], quotes: ['"', '`', "'"] },
-  ruby: { line: '#', quotes: ['"', "'"] },
-}
-
-/** The program with its comments and string literals blanked, so a name in either does not count as a use. */
-export function withoutLiterals(code: string, lang: string): string {
-  const syntax = SYNTAX[lang]
-  if (!syntax) throw new Error(`core-apis: no comment and string rules for ${lang}`)
-  let out = ''
-  for (let i = 0; i < code.length;) {
-    const rest = code.slice(i)
-    const blank = (length: number) => { out += code.slice(i, i + length).replace(/[^\n]/g, ' '); i += length }
-    if (syntax.line && rest.startsWith(syntax.line)) {
-      const end = rest.indexOf('\n')
-      blank(end < 0 ? rest.length : end)
-    } else if (syntax.block && rest.startsWith(syntax.block[0])) {
-      let end = rest.indexOf(syntax.block[1], syntax.block[0].length)
-      if (lang === 'ocaml' || lang === 'haskell') {
-        let depth = 1
-        let at = syntax.block[0].length
-        while (at < rest.length && depth > 0) {
-          if (rest.startsWith(syntax.block[0], at)) { depth++; at += syntax.block[0].length }
-          else if (rest.startsWith(syntax.block[1], at)) { depth--; at += syntax.block[1].length }
-          else at++
-        }
-        end = depth ? -1 : at - syntax.block[1].length
-      }
-      blank(end < 0 ? rest.length : end + syntax.block[1].length)
-    } else if (syntax.quotes.includes(rest[0]!)) {
-      const quote = rest[0]!
-      let j = 1
-      // Ruby runs the code in `#{...}` inside a double-quoted string, so a call there is a use.
-      let interpolated = ''
-      while (j < rest.length && rest[j] !== quote) {
-        if (lang === 'ruby' && quote === '"' && rest.startsWith('#{', j)) {
-          let depth = 0
-          let k = j + 1
-          for (; k < rest.length; k++) {
-            if (rest[k] === '{') depth++
-            else if (rest[k] === '}' && --depth === 0) break
-          }
-          interpolated += ' '.repeat(j - interpolated.length) + rest.slice(j + 2, k)
-          j = k + 1
-        } else j += rest[j] === '\\' && quote !== '`' ? 2 : 1
-      }
-      const length = Math.min(j + 1, rest.length)
-      if (interpolated) { out += (interpolated + ' ').padEnd(length, ' '); i += length } else blank(length)
-    } else { out += code[i]; i++ }
-  }
-  return out
-}
-
 const CALLED = new Set(['method', 'function', 'property'])
 
 /** The symbols `ids` name, as the program uses them, in order of first use. */
@@ -108,9 +61,10 @@ export function apisUsed(port: string, ids: readonly string[], code: string, ver
     const symbol = model.symbols.find((entry) => (entry.publicId ?? entry.id) === id)
     if (!symbol) throw new Error(`core-apis: ${what} names ${id}, which is not in the ${port} API model`)
     if (symbol.apiScope === 'internal' || (symbol.product ?? 'core') !== 'core') throw new Error(`core-apis: ${what} names ${id}, which has no core reference page`)
-    // A call is written `.name(` or `Type::name`; a type or constant is written bare. Comments and strings do not count.
+    // A method needs its language's call syntax. A type or constant is written bare.
     const name = escape(symbol.name)
-    const pattern = CALLED.has(symbol.kind) ? `(?:\\.|::|&:)${name}(?![\\w])` : `(?<![\\w])${name}(?![\\w])`
+    const call = lang === 'lua' ? '[:.]' : '(?:\\.|::|&:)'
+    const pattern = CALLED.has(symbol.kind) ? `${call}${name}(?![\\w])` : `(?<![\\w])${name}(?![\\w])`
     const at = new RegExp(pattern).exec(withoutLiterals(code, lang))?.index
     if (at === undefined) throw new Error(`core-apis: ${what} names ${id}, but the program never uses ${symbol.name}`)
     const href = referenceHref(port, id, version)
