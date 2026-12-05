@@ -7,7 +7,7 @@ import v32 from '../data/tmux/3.2a.json'
 import v37 from '../data/tmux/3.7c.json'
 import { API_MODELS, referenceHref } from './api-models'
 import { PORT_BY_SLUG } from './ports'
-import { withPortRoot } from './site-root'
+import { buildsGeneralDocumentation, withPortRoot } from './site-root'
 import { rowAnchor } from './row-anchors'
 import { linkTmuxManualTree } from './tmux-manual'
 import { tmuxUsage, tmuxUsageCommands } from './tmux-library-usage'
@@ -24,9 +24,9 @@ export function tmuxManual(version: string): TmuxManual {
   return reference
 }
 
-/** tmux belongs to the general documentation, outside each library's tree. */
+/** Only the general English site publishes tmux's manual and C reference. */
 export function buildsTmuxDocumentation(env: Record<string, string | undefined> = process.env): boolean {
-  return !env.LIBTMUX_DOCS_PORT && (!env.LIBTMUX_DOCS_LOCALE || env.LIBTMUX_DOCS_LOCALE === 'en')
+  return buildsGeneralDocumentation(env) && (!env.LIBTMUX_DOCS_LOCALE || env.LIBTMUX_DOCS_LOCALE === 'en')
 }
 
 /** The kinds of tmux name the manual documents; the tmux catalog shares these names. */
