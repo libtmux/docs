@@ -217,6 +217,7 @@ describe('the build\'s ceiling', () => {
   beforeEach(() => {
     vi.stubEnv('LIBTMUX_DOCS_DANGLING_REPORT', report())
     vi.stubEnv('LIBTMUX_DOCS_PORT', '')
+    vi.stubEnv('LIBTMUX_DOCS_SOURCE_SHA', undefined)
   })
 
   it('fails a root build that has no report, where nothing ran to write one', () => {
@@ -244,6 +245,14 @@ describe('the build\'s ceiling', () => {
     expect(() => done()).not.toThrow()
     writeFileSync(report(), lines(325))
     expect(() => done()).not.toThrow()
+  })
+
+  it('applies the general site link ceiling only to a full build', () => {
+    writeFileSync(report(), lines(325))
+    vi.stubEnv('LIBTMUX_DOCS_SOURCE_SHA', 'a'.repeat(40))
+    expect(() => done()).not.toThrow()
+    vi.stubEnv('LIBTMUX_DOCS_SOURCE_SHA', undefined)
+    expect(() => done()).toThrow(/325 unresolved mentions exceeds the ceiling of 60/)
   })
 
   it('refuses to start a build that inherits VITEST without a report to write', () => {

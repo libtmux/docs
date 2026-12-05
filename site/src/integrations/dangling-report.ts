@@ -3,6 +3,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { AstroIntegration } from 'astro'
 import { danglingReportPath } from '../lib/dangling-report-path'
+import { buildsGeneralDocumentation } from '../lib/site-root'
 
 interface DanglingReference { port: string; text: string; why: string }
 
@@ -69,7 +70,7 @@ export function danglingReport(maxDangling = 60): AstroIntegration {
         }
       },
       'astro:build:done': ({ logger }) => {
-        if (process.env.LIBTMUX_DOCS_PORT) return
+        if (!buildsGeneralDocumentation()) return
         const report = danglingReportPath()
         if (!report || !existsSync(report)) {
           throw new Error(
