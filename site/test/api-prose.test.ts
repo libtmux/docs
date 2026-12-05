@@ -13,6 +13,16 @@ import config from '../ec.config.mjs'
 import { codeLang } from '../src/lib/highlight'
 
 describe('shared API prose blocks', () => {
+  it('exports the owned-server callback in one Elixir code block', () => {
+    const model = API_MODELS.elixir!
+    const symbol = model.symbols.find((entry) => entry.id === 'LibTmux.Server.with_owned/2')!
+    const blocks = fromMarkdown(symbolMarkdown({ model, symbol })).children.filter((node) => node.type === 'code')
+    const callbacks = blocks.filter((block) => block.value.includes('Server.with_owned('))
+    expect(callbacks.map((block) => block.lang)).toEqual(['elixir'])
+    expect(callbacks[0]!.value).toContain('alias LibTmux.Server\n\n')
+    expect(callbacks[0]!.value).toContain('\n  Server.snapshot!(server)\nend)')
+  })
+
   it('routes ExDoc guides from nested symbol pages and keeps section fragments', () => {
     const model = API_MODELS.elixir!
     const version = '0.1.3'
