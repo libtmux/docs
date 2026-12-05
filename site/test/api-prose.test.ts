@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { fromMarkdown } from 'mdast-util-from-markdown'
 import { API_MODELS, createApiIndex } from '../src/lib/api-models'
+import { pinnedSource } from '../src/lib/api-source-pages'
 import { symbolMarkdown } from '../src/lib/symbol-markdown'
 import { SymbolIndex, tokenizeDoc } from '@libtmux/api-model/reference'
 import { parseApiProse } from '@libtmux/api-model/reference'
@@ -13,6 +14,28 @@ import config from '../ec.config.mjs'
 import { codeLang } from '../src/lib/highlight'
 
 describe('shared API prose blocks', () => {
+  it('exports the owned-server callback in one Elixir code block', () => {
+    const model = API_MODELS.elixir!
+    const symbol = model.symbols.find((entry) => entry.id === 'LibTmux.Server.with_owned/2')!
+    const source = pinnedSource('elixir', symbol.source.file)!
+    expect(source.revision).toBe(symbol.source.revision)
+    // The EEP-48 line names @doc. Its closing heredoc sets the Markdown indentation.
+    const lines = source.content.split('\n').slice(symbol.source.line)
+    const end = lines.findIndex((line) => line.trim() === '"""')
+    expect(end).toBeGreaterThan(0)
+    const indent = lines[end]!.indexOf('"""')
+    const doc = lines.slice(0, end).map((line) => line.slice(indent)).join('\n')
+    const expected = fromMarkdown(doc).children.filter((node) => node.type === 'code')
+    expect(expected).toHaveLength(1)
+    expect(expected[0]!.value).toContain('Server.with_owned(')
+
+    const blocks = fromMarkdown(symbolMarkdown({ model, symbol })).children.filter((node) => node.type === 'code')
+    const callbacks = blocks.filter((block) => block.value.includes('Server.with_owned('))
+    expect(callbacks.map(({ lang, value }) => ({ lang, value }))).toEqual([
+      { lang: 'elixir', value: expected[0]!.value },
+    ])
+  })
+
   it('routes ExDoc guides from nested symbol pages and keeps section fragments', () => {
     const model = API_MODELS.elixir!
     const version = '0.1.3'
