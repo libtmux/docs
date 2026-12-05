@@ -113,14 +113,15 @@ describe('port docs identity', () => {
       expect(result.outputs.should_publish).toBe('false')
     }
     expect(dispatch({ INPUT_PUBLISH: 'true' }).outputs.should_publish).toBe('true')
-    for (const inputs of [
+    const rejectedInputs: Record<string, string>[] = [
       { INPUT_SOURCE_REF: 'refs/tags/v2.x' },
       { INPUT_SOURCE_REF: 'v3.x' },
       { INPUT_VERSION: 'latest' },
       { INPUT_DEFAULT: 'true' },
       { EVENT: 'schedule' },
       { PUBLISH_LUA_MAINTENANCE_BRANCHES: 'false' },
-    ]) expect(dispatch(inputs).status, JSON.stringify(inputs)).toBe(1)
+    ]
+    for (const inputs of rejectedInputs) expect(dispatch(inputs).status, JSON.stringify(inputs)).toBe(1)
     expect(workflow).toContain("PUBLISH_LUA_MAINTENANCE_BRANCHES: ${{ inputs.port == 'lua' && inputs.publish-maintenance-branches }}")
   })
 
