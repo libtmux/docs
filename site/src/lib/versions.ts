@@ -341,7 +341,26 @@ export function buildTarget(env: Record<string, string | undefined>) {
   const version = env.LIBTMUX_DOCS_VERSION ?? 'latest'
   const kind = (env.LIBTMUX_DOCS_VERSION_KIND ?? 'trunk') as VersionKind
   const isDefault = env.LIBTMUX_DOCS_IS_DEFAULT === 'true'
-  return { version, kind, isDefault }
+  const resolvesTo = env.LIBTMUX_DOCS_RESOLVES_TO
+  return { version, kind, isDefault, ...(resolvesTo ? { resolvesTo } : {}) }
+}
+
+/** The numbered Lua rock that matches a tag or an alias to a tag. */
+export function releaseRockForBuild(
+  build: { version: string; kind: VersionKind; resolvesTo?: string },
+  declared: string | undefined,
+): { tag: string; version: string } | undefined {
+  const slug = build.kind === 'tag' ? build.version : build.kind === 'alias' ? build.resolvesTo : undefined
+  if (!slug) return undefined
+  const tag = releaseTag(slug, { tagGrammar: 'luarocks' })
+  if (!tag && build.kind === 'alias') return undefined
+  if (!tag || typeof declared !== 'string') throw new Error('Lua release build requires a numbered rock version')
+  const expected = tag.startsWith('v') ? tag : `v${tag}`
+  const rock = packageVersion(declared, 'luarocks')
+  if (rock.tag !== expected || rock.revision < 1 || declared.startsWith('v')) {
+    throw new Error(`Lua rock version ${declared} does not match release tag ${slug}`)
+  }
+  return { tag: expected, version: declared }
 }
 
 /**

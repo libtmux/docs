@@ -27,9 +27,9 @@ existing server, and `print_work` connects a `Server` to it and finds `work`.
 Without the variable, the program starts a private server of its own in a new
 temporary directory, creates `work` with
 [`Server:new_session`](../../reference/libtmux-server-new_session/), and
-connects a second `Server` to that socket by path. The library connects to a
-running server and does not start one, so the program has `tmux` start the
-daemon. It stops the private server with
+connects a second `Server` to that socket by path. This program uses the
+published `libtmux` 0.1.1-1 rock and starts the daemon with luv. It stops the
+private server with
 [`Server:command`](../../reference/libtmux-server-command/) and removes the
 directory after success or failure. If the server does not stop, the program
 reports the error and keeps the directory.
@@ -153,6 +153,11 @@ $ luarocks --tree .rocks install luv 1.52.1-0 &&
 The program prints `work`. To use an existing server of your own, set
 `LIBTMUX_SOCKET_PATH` to its socket before running the program; it prints
 `work` and leaves that server running.
+
+The Lua checkout provides `Runtime:start_server` and `OwnedServer:stop`.
+Install the SCM rock and run the checkout's `connect.lua` to print `connected`
+after reading the demonstration session through a second handle.
+[Checkout setup and program](https://github.com/libtmux/libtmux-lua/blob/d8266f22bb7ddace64b597fc35899ab72c71cf9f/examples/api/README.md).
 
 <a id="finding-a-session-instead-of-always-creating-one"></a>
 
