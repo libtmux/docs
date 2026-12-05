@@ -94,7 +94,7 @@
   ],
   "port": "ruby",
   "repo": "libtmux/libtmux-ruby",
-  "revision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+  "revision": "f52d64958ff1ed4d2e073a8adc634fd2e1132f57",
   "schemaVersion": 1,
   "symbols": {
     "LibTmux::Async::ControlConnection#pause_output": [

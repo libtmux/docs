@@ -112,8 +112,7 @@
       "LibTmux::CreationReceipt#pane",
       "LibTmux::Pane#send_text",
       "LibTmux::Pane#send_keys",
-      "LibTmux::Pane#capture",
-      "LibTmux::CommandResult#stdout"
+      "LibTmux::Pane#capture"
     ]
   },
   "go": {

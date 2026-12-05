@@ -31,35 +31,35 @@
     },
     "ruby": {
       "repo": "libtmux/libtmux-ruby",
-      "revision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "revision": "f52d64958ff1ed4d2e073a8adc634fd2e1132f57",
       "distributions": [
         {
           "name": "libtmux",
           "version": "0.1.2",
           "manifest": "gems/libtmux/libtmux.gemspec",
           "repo": "libtmux/libtmux-ruby",
-          "revision": "02a99f8663ef096685c783afce6de6ed8005a8e3"
+          "revision": "f52d64958ff1ed4d2e073a8adc634fd2e1132f57"
         },
         {
           "name": "libtmux-async",
           "version": "0.1.2",
           "manifest": "gems/libtmux-async/libtmux-async.gemspec",
           "repo": "libtmux/libtmux-ruby",
-          "revision": "02a99f8663ef096685c783afce6de6ed8005a8e3"
+          "revision": "f52d64958ff1ed4d2e073a8adc634fd2e1132f57"
         },
         {
           "name": "libtmux-mcp",
           "version": "0.1.2",
           "manifest": "gems/libtmux-mcp/libtmux-mcp.gemspec",
           "repo": "libtmux/libtmux-ruby",
-          "revision": "02a99f8663ef096685c783afce6de6ed8005a8e3"
+          "revision": "f52d64958ff1ed4d2e073a8adc634fd2e1132f57"
         },
         {
           "name": "libtmux-workspace",
           "version": "0.1.2",
           "manifest": "gems/libtmux-workspace/libtmux-workspace.gemspec",
           "repo": "libtmux/libtmux-ruby",
-          "revision": "02a99f8663ef096685c783afce6de6ed8005a8e3"
+          "revision": "f52d64958ff1ed4d2e073a8adc634fd2e1132f57"
         }
       ],
       "units": []

@@ -1,7 +1,7 @@
 {
   "generated": "scripts/gen-mcp-protocol.mjs",
   "repo": "libtmux/libtmux-ruby",
-  "revision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+  "revision": "f52d64958ff1ed4d2e073a8adc634fd2e1132f57",
   "selection": {
     "mode": "explicit CLI options",
     "tools": "tmux_capabilities,tmux_snapshot,tmux_capture,tmux_wait,tmux_create,tmux_send,tmux_close,tmux_run"

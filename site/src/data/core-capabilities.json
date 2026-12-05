@@ -160,11 +160,14 @@
       "checkedBy": [
         {
           "file": "examples/api/capture.rb",
-          "contains": "raise \"Expected output is absent from the pane\" unless captured.include?(\"libtmux capture ready\")"
+          "contains": [
+            "raise \"CLI did not greet Ada\" unless greeting",
+            "raise \"Expected output is absent from the pane\" unless captured.include?(\"libtmux capture ready\")"
+          ]
         },
         {
           "file": "examples/manifest.json",
-          "contains": "\"output\": \"libtmux capture ready\\n\""
+          "contains": ["\"output\": \"Hello, Ada!\\n\"", "\"output\": \"libtmux capture ready\\n\""]
         },
         {
           "file": "scripts/matrix/matrix",
