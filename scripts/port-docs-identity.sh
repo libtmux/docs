@@ -18,6 +18,8 @@
 #   TAG_PREFIX is stripped first, so libtmux-rs's `libtmux@v0.1.0` publishes
 #   `v0.1.0`.
 # - A dispatch publishes exactly what its inputs name, at any ref.
+#   A Lua PR dispatch with previews enabled verifies the requested PR and
+#   builds its pinned merge commit. Forks remain build-only.
 # - A schedule builds exactly what its inputs name and never publishes: the
 #   docs repository's port-heads.yml builds each port's head this way.
 #
@@ -108,6 +110,17 @@ case "$EVENT" in
       exit 1
     }
     case "$INPUT_KIND" in
+      pr)
+        [[ "$EVENT" == workflow_dispatch && "${PORT:-}" == lua && "${PUBLISH_PREVIEWS:-false}" == true &&
+          "${GITHUB_REPOSITORY:-}" == libtmux/libtmux-lua && "${SOURCE_REPOSITORY:-}" == "$GITHUB_REPOSITORY" ]] || {
+          echo "invalid version-kind: $INPUT_KIND" >&2
+          exit 1
+        }
+        [[ "${INPUT_DEFAULT:-false}" == false ]] || {
+          echo 'PR previews cannot be defaults' >&2
+          exit 1
+        }
+        ;;
       trunk | tag | alias) ;;
       *) echo "invalid version-kind: $INPUT_KIND" >&2; exit 1 ;;
     esac
@@ -119,7 +132,13 @@ case "$EVENT" in
       echo 'resolves-to applies only to aliases' >&2
       exit 1
     fi
-    entries=$(entry "$INPUT_VERSION" "$INPUT_KIND" "${INPUT_DEFAULT:-false}" "$INPUT_RESOLVES_TO" "${INPUT_PUBLISH:-false}")
+    publish=${INPUT_PUBLISH:-false}
+    if [[ "$INPUT_KIND" == pr ]]; then
+      preview=$(bash "$(dirname "$0")/lua-preview-source.sh" "$INPUT_VERSION" "$source_ref")
+      source_ref=$(jq -r '.merge' <<< "$preview")
+      [[ $(jq -r '.sameRepository' <<< "$preview") == true ]] || publish=false
+    fi
+    entries=$(entry "$INPUT_VERSION" "$INPUT_KIND" "${INPUT_DEFAULT:-false}" "$INPUT_RESOLVES_TO" "$publish")
     ;;
   *)
     echo "unsupported event: $EVENT" >&2
