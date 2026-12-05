@@ -38,6 +38,11 @@ on:
         required: false
         type: boolean
         default: false
+      publish-maintenance-branches:
+        description: Build and publish numbered Lua maintenance branches at their own version.
+        required: false
+        type: boolean
+        default: false
       source-repository:
         description: >
           The port repository to build, `owner/name`. Empty builds the calling
@@ -139,6 +144,7 @@ jobs:
           INPUT_RESOLVES_TO: ${{ inputs.resolves-to }}
           INPUT_PUBLISH: ${{ inputs.publish }}
           PUBLISH_PREVIEWS: ${{ inputs.publish-previews }}
+          PUBLISH_LUA_MAINTENANCE_BRANCHES: ${{ inputs.port == 'lua' && inputs.publish-maintenance-branches }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           SAME_REPOSITORY_PR: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
           REPOSITORY_URL: ${{ github.server_url }}/${{ inputs.source-repository || github.repository }}
