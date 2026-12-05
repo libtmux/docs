@@ -1,9 +1,10 @@
 import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import {
-  alternatives, CAPABILITIES, capabilityCacheKey, capabilityFiles, evidenceProblems, fileProblems, hygieneProblems, MAX_PROGRAM_LINES, portCapabilities, programProblems, setupProblems, validateCapability, workflowStep,
+  alternatives, CAPABILITIES, capabilityApplies, capabilityCacheKey, capabilityFiles, evidenceProblems, fileProblems, hygieneProblems, MAX_PROGRAM_LINES, portCapabilities, programProblems, setupProblems, validateCapability, workflowStep,
   type CapabilityEntry, type CapabilityId, type CapabilityTable,
 } from '../src/lib/core-capabilities'
 import { LANG_TO_PORT, checkoutFor, parseMeta, readFence } from '../src/plugins/remark-port-code.mjs'
@@ -15,9 +16,11 @@ import { registryFor } from '../src/lib/registry'
 import HOME from '../src/data/home-examples.json'
 import LANDING from '../src/data/landing-examples.json'
 import TABLE from '../src/data/core-capabilities.json'
+import MATRICES from '../src/data/core-example-matrices.json'
 import SOURCES from '../src/data/example-sources.json'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
+import { cachedExample } from '../../scripts/gen-example-sources.mjs'
 
 const table = TABLE as CapabilityTable
 const LANDING_TABLE = LANDING as LandingTable
@@ -29,20 +32,21 @@ const pagesUnder = (dir: string, base = dir): { path: string, text: string }[] =
   return /\.mdx?$/.test(name) ? [{ path: path.slice(base.length + 1), text: readFileSync(path, 'utf8') }] : []
 })
 const cache = SOURCES as Record<string, CachedSource>
-const entries = Object.entries(table).flatMap(([owner, items]) =>
+const allEntries = Object.entries(table).flatMap(([owner, items]) =>
   Object.entries(items).map(([id, entry]) => ({ owner, id: id as CapabilityId, entry: entry as CapabilityEntry })))
 const model = (owner: string) => JSON.parse(readFileSync(new URL(`../src/data/api/${owner}.json`, import.meta.url), 'utf8')) as { revision: string, repo: string }
+const entries = allEntries.filter(({ owner, entry }) => capabilityApplies(entry, model(owner).revision))
 const ids = CAPABILITIES.map((capability) => capability.id as string)
 
 describe('the capability showcase data', () => {
   it('names only known ports and capabilities', () => {
-    for (const { owner, id } of entries) {
+    for (const { owner, id } of allEntries) {
       expect(PORT_BY_SLUG[owner], owner).toBeDefined()
       expect(ids, id).toContain(id)
     }
   })
 
-  it.each(entries.map((item) => [`${item.owner}/${item.id}`, item] as const))('%s records the evidence that its result is checked', (_name, { entry }) => {
+  it.each(allEntries.map((item) => [`${item.owner}/${item.id}`, item] as const))('%s records the evidence that its result is checked', (_name, { entry }) => {
     expect(validateCapability(entry)).toEqual([])
   })
 
@@ -118,7 +122,7 @@ describe('the capability showcase data', () => {
 
   it.each(entries.map((item) => [`${item.owner}/${item.id}`, item] as const))('%s shows a whole program at the revision its API model records', (_name, { owner, entry }) => {
     const pinned = model(owner)
-    for (const files of capabilityFiles(entry)) {
+    for (const files of capabilityFiles(entry, owner)) {
       const cached = files.map((file) => cache[capabilityCacheKey(owner, file)]).find((found) => found !== undefined)
       expect(cached, `${files.join(' or ')} is in the example cache`).toBeDefined()
       expect(cached).toMatchObject({ repository: pinned.repo, revision: pinned.revision })
@@ -139,7 +143,8 @@ describe('the capability showcase data', () => {
     }
     // A port whose examples are library functions, not programs, offers none.
     expect(portCapabilities('ts', table, cache)).toEqual([])
-    expect(portCapabilities('lua', table, cache)).toEqual([])
+    const launcherRevision = '0395620d362ef75c74cd488f9577afda68922586'
+    expect(portCapabilities('lua', table, cache, launcherRevision)).toEqual([])
   })
 
   it('shows a program without the comments its port\'s tooling reads, and keeps the file for the recording', () => {
@@ -184,6 +189,45 @@ describe('the capability showcase data', () => {
     expect(programProblems('typescript', 'export async function quickstart() {}\n')).toEqual(['has no import lines', 'has no entry point'])
     expect(programProblems('cobol', 'x')).toEqual(['has no completeness rule for cobol'])
     expect(programProblems('rust', `use a;\nfn main() {}\n${'x\n'.repeat(MAX_PROGRAM_LINES)}`)).toEqual([`runs past ${MAX_PROGRAM_LINES} lines`])
+  })
+
+  describe('standalone Lua programs with a named callback', () => {
+    const program = [
+      'local adapter = require("libtmux.runtime.luv")',
+      'local function run(runtime)',
+      '    return runtime:with_server({}, function() return 42 end):await()',
+      'end',
+    ].join('\n')
+
+    it.each(['    must(adapter.run(run))', '    print(must(adapter.run(run)))', 'adapter.run(run, {})'])('recognizes %s', (call) => {
+      expect(programProblems('lua', program + '\n' + call)).toEqual([])
+    })
+
+    it.each(['  local adapter  =  require("libtmux.runtime.luv")', 'local adapter = require "libtmux.runtime.luv"'])('uses the adapter bound by %s', (binding) => {
+      const source = program.replace('local adapter = require("libtmux.runtime.luv")', binding)
+      expect(programProblems('lua', source + '\nadapter.run(run)')).toEqual([])
+    })
+
+    it('allows an indented local callback', () => {
+      expect(programProblems('lua', program.replace('local function run', '  local function run') + '\nadapter.run(run)')).toEqual([])
+    })
+
+    it('requires a private server call in the program', () => {
+      const mention = program.replace('return runtime:with_server({}, function() return 42 end):await()', '-- runtime:with_server({})')
+      expect(programProblems('lua', mention + '\nadapter.run(run)')).toContain('does not own a private server')
+    })
+
+    it.each([
+      '-- adapter.run(run)',
+      'other.run(run)',
+      'wrapper.adapter.run(run)',
+      'wrapper. adapter.run(run)',
+      'adapter.run(missing)',
+      'local text = [=[\n    must(adapter.run(run))\n]=]',
+      '--[=[\n    must(adapter.run(run))\n]=]',
+    ])('requires a call to the adapter with a defined callback in %s', (text) => {
+      expect(programProblems('lua', program + '\n' + text)).toContain('has no entry point')
+    })
   })
 
   // The fixture is examples/api/capture.rb as libtmux/libtmux-ruby master held it
@@ -236,7 +280,7 @@ describe('the capability showcase data', () => {
     const local = [checkout, `${process.env.HOME}/work/libtmux/libtmux-${owner}`].find((path) => existsSync(`${path}/.git`))
     it.skipIf(!local)(`${owner}/${id} runs in that workflow step at that revision`, () => {
       const workflow = execFileSync('git', ['-C', local!, 'show', `${model(owner).revision}:${entry.ci.workflow}`], { encoding: 'utf8', maxBuffer: 1 << 24 })
-      expect(workflowStep(workflow, entry.ci), `${entry.ci.workflow} job ${entry.ci.job} step ${entry.ci.step ?? '(unnamed)'} runs ${entry.ci.command}`).toBe(true)
+      expect(workflowStep(workflow, entry.ci, MATRICES[owner as keyof typeof MATRICES]?.events), `${entry.ci.workflow} job ${entry.ci.job} step ${entry.ci.step ?? '(unnamed)'} runs ${entry.ci.command}`).toBe(true)
     })
     if (entry.ci.planOutput) {
       it.skipIf(!local)(`${owner}/${id} is not shown as run once its plan output is not recorded`, () => {
@@ -245,6 +289,76 @@ describe('the capability showcase data', () => {
       })
     }
   }
+})
+
+describe('the offline Lua showcase cache', () => {
+  const revision = model('lua').revision
+  const files = ['new_window.lua', 'watch_pane.lua', 'send_keys.lua', 'refresh.lua', 'README.md']
+  it.runIf(revision === MATRICES.lua.revision).each(files)('rejects edited %s with a valid cache checksum', (name) => {
+    const file = `examples/api/${name}`
+    const key = capabilityCacheKey('lua', file)
+    const source = cache[key]!
+    const content = (name === 'README.md' ? '# Edited setup\n' : '-- Edited program\n') + source.content
+    const current = { ...source, content, sha256: createHash('sha256').update(content).digest('hex') }
+    const loaded = cachedExample({ repository: source.repository, revision, file, checkout: undefined, current })
+    expect(loaded).toEqual(current)
+    expect(() => portCapabilities('lua', table, { ...cache, [key]: loaded }, revision))
+      .toThrow(`matrix proof source differs for ${file}`)
+  })
+})
+
+describe('a step in a matrix produced by the CI plan', () => {
+  const workflow = `name: CI
+on:
+  pull_request:
+  push:
+jobs:
+  plan:
+    outputs:
+      matrix: \${{ steps.plan.outputs.matrix }}
+    steps:
+      - id: plan
+        run: plan-ci
+  validate:
+    needs: plan
+    strategy:
+      matrix: \${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - name: Check examples
+        if: matrix.gate != 'unit'
+        run: check-examples
+`
+  const selected = { name: 'Examples', gate: 'outer' }
+  const ci = {
+    workflow: '.github/workflows/ci.yml', job: 'validate', step: 'Check examples',
+    command: 'check-examples', matrix: { output: 'matrix', cell: selected },
+  }
+  const plan = { push: [selected], pull_request: [selected] }
+  it('accepts a condition that is true in an actual cell on both usual events', () => {
+    expect(workflowStep(workflow, ci, plan)).toBe(true)
+    expect(workflowStep(workflow.replace("matrix.gate != 'unit'", "${{ matrix.gate == 'outer' }}"), ci, plan)).toBe(true)
+  })
+
+  it('refuses a missing proof or a planner that no longer emits that cell', () => {
+    expect(workflowStep(workflow, ci)).toBe(false)
+    expect(workflowStep(workflow, ci, { ...plan, pull_request: [{ name: 'Examples', gate: 'unit' }] })).toBe(false)
+    expect(workflowStep(workflow, ci, { push: [selected] })).toBe(false)
+  })
+
+  it.each([
+    ["matrix.gate != 'unit'", "matrix.gate == 'unit'"],
+    ["matrix.gate != 'unit'", "matrix.gate != 'unit' && false"],
+    ['        run: check-examples', '        continue-on-error: true\n        run: check-examples'],
+    ['        run: check-examples', '        run: echo check-examples'],
+    ['      - name: Check examples', '      - name: Changed'],
+    ['  pull_request:', '  workflow_dispatch:'],
+    ['      - id: plan', '      - id: other'],
+    ['      - id: plan', '      - id: plan\n        if: false'],
+    ['    needs: plan', '    needs: other'],
+    ['steps.plan.outputs.matrix', 'steps.plan.outputs.missing'],
+  ])('refuses a workflow with %s changed', (before, after) => {
+    expect(workflowStep(workflow.replace(before, after), ci, plan)).toBe(false)
+  })
 })
 
 describe('the workflow step an entry records', () => {
@@ -673,7 +787,7 @@ describe('the example gate over what a reader copies', () => {
 
     it('shows every capability program as complete and free of the repository', () => {
       // portCapabilities refuses a program the gate flags, so a build never shows one.
-      for (const owner of Object.keys(table)) expect(() => portCapabilities(owner, table, cache), owner).not.toThrow()
+      for (const owner of Object.keys(table)) expect(() => portCapabilities(owner, table, cache, model(owner).revision), owner).not.toThrow()
     })
   })
 })

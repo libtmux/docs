@@ -1,21 +1,27 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { apisUsed, callHref, CORE_APIS, MAX_APIS, typeText, withoutLiterals } from '../src/lib/core-apis'
+import { apisUsed, callHref, CORE_APIS, MAX_APIS, typeText } from '../src/lib/core-apis'
+import { withoutLiterals } from '../src/lib/example-syntax'
+import { coreShowcase } from '../src/lib/core-showcase'
 import { coreRecordingFor } from '../src/lib/core-player'
 import { portCapabilities, type CapabilityTable } from '../src/lib/core-capabilities'
+import { API_MODELS } from '../src/lib/api-models'
 import { QUICKSTARTS, homeProgram } from '../src/lib/quickstarts'
 import TABLE from '../src/data/core-capabilities.json'
 import SOURCES from '../src/data/example-sources.json'
 import type { CachedSource } from '../src/lib/port-landing'
 
-const capabilityPorts = Object.keys(TABLE).filter((port) => portCapabilities(port, TABLE as CapabilityTable, SOURCES as Record<string, CachedSource>).length > 0)
+const capabilityPorts = Object.keys(TABLE).filter((port) => portCapabilities(port, TABLE as CapabilityTable, SOURCES as Record<string, CachedSource>, API_MODELS[port]?.revision).length > 0)
 const showcasePorts = [...new Set([...capabilityPorts,
   ...Object.keys(QUICKSTARTS).filter((port) => CORE_APIS[port] !== undefined)])]
 
-const programs = (port: string): Record<string, string> => ({
-  [QUICKSTARTS[port]!.complete!.capability ?? 'typed-graph']: homeProgram(QUICKSTARTS[port]!.complete!, 'full'),
-  ...Object.fromEntries(portCapabilities(port, TABLE as CapabilityTable, SOURCES as Record<string, CachedSource>).map((item) => [item.id, item.code])),
-})
+const programs = (port: string): Record<string, string> => {
+  const selected = coreShowcase(port)
+  return {
+    ...(selected.quickstart ? { [selected.capability.id]: homeProgram(selected.quickstart, 'full') } : {}),
+    ...Object.fromEntries(selected.programs.map((item) => [item.id, item.code])),
+  }
+}
 
 describe('the APIs a showcase example uses', () => {
   it('has a list for every example the showcase shows, and none for another', () => {
@@ -34,6 +40,23 @@ describe('the APIs a showcase example uses', () => {
     expect(used.shown.map((item) => item.at)).toEqual([...used.shown.map((item) => item.at)].sort((a, b) => a - b))
     for (const item of used.shown) expect(item.href, item.id).toContain(`/${port}/latest/reference/`)
     expect(used.moreHref).toBe(`/${port}/latest/reference/`)
+  })
+
+  it('selects the pinned navigation program when the quickstart uses an older library', () => {
+    const port = 'ocaml'
+    const graph = (TABLE as CapabilityTable)[port]!['typed-graph']!
+    const revision = API_MODELS[port]!.revision
+    const select = (entry: typeof graph) => coreShowcase(port, { [port]: { 'typed-graph': entry } })
+
+    const unpinned = { ...graph }
+    delete unpinned.revision
+    const fallback = select(unpinned)
+    expect(fallback.quickstart).toBe(QUICKSTARTS[port]!.complete)
+    expect(fallback.programs).toEqual([])
+
+    const selected = select({ ...graph, revision })
+    expect(selected.quickstart).toBeUndefined()
+    expect(selected.programs.map((item) => item.file)).toEqual([graph.file])
   })
 
   it('lists the Rust quickstart symbols in order of first use', () => {
@@ -116,7 +139,8 @@ describe('the Core player\'s links', () => {
     elixir: ['System.cmd', 'Session.active_window', 'Ref.from_observation', 'Window.rename!', 'Pane.split!', 'Session.new_window!', 'Pane.send_text!', 'Pane.send_keys!', 'Pane.capture!', 'Window.panes'],
     fsharp: ['Window.rename', 'Window.activePane', 'Session.newWindow', 'Pane.select', 'Window.select', 'Seq.find'],
     julia: ['wait_for_text'],
-    lua: ['tmux', 'Pane:wait_for_text'],
+    lua: API_MODELS.lua!.symbols.some((symbol) => (symbol.publicId ?? symbol.id) === 'libtmux.Pane:wait_for_text')
+      ? ['tmux'] : ['tmux', 'Pane:wait_for_text'],
   }
   const ports = ['csharp', 'cxx', 'elixir', 'fsharp', 'go', 'java', 'julia', 'kotlin', 'lua', 'powershell', 'py', 'rs', 'ruby', 'scala', 'swift', 'ts']
 
