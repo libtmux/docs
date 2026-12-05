@@ -243,6 +243,8 @@ export interface DocBlock {
     outro?: string
     /** Source for this complete example, independent of native comment syntax. */
     sourceUrl?: string
+    /** Repository-relative path of a validated complete program. */
+    sourcePath?: string
   }[]
   /**
    * Citations the docstring defines, as `.. [name] text`.

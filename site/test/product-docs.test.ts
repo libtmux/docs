@@ -130,8 +130,9 @@ function documentsFor(port: string): Map<string, SourcePage> {
     sourceEntries = entries
   }
   const documents = new Map(docsEntriesAvailable(sourceEntries, port).map((entry) => [docsPath(entry), entry]))
-  // A staging omission is a failure, not permission to skip that port's native guides.
+  // Required native guides must be present in every staged version.
   for (const guide of SOURCE_GUIDE_PORTS.includes(port) ? sourceGuidesFor(port) : []) {
+    if (guide.optional) continue
     expect(documents.has(guide.route), `${port}: stage native guide ${guide.sourcePath}`).toBe(true)
   }
   sourceByPort.set(port, documents)

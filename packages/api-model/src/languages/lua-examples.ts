@@ -106,6 +106,7 @@ export function attachCompleteLuaExamples(
             : `Save the complete program as \`${name}\` beside \`run.sh\`. Closing the connection leaves the daemon running. The launcher owns its lifetime.`,
         sourceUrl: source.localCheckout ? undefined : url(example.file),
         code,
+        sourcePath: example.file,
       },
       launcher === undefined
         ? {

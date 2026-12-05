@@ -223,13 +223,45 @@ export function lispReferenceRoutes(symbols) {
   return routes
 }
 
-export function stagedPortGuides(port, artifact) {
+function luaExampleRoutes(artifact, model) {
+  if (model.repo !== artifact.source.repository || model.revision !== artifact.source.revision) return []
+  const files = Map.groupBy(artifact.examples ?? [], (file) => file.path)
+  const targets = Map.groupBy(model.symbols.filter((symbol) =>
+    symbol.slug && symbol.apiScope !== 'internal' && (symbol.product ?? 'core') === 'core'), (symbol) => symbol.id)
+  const routes = []
+  for (const example of artifact.api_examples.examples) {
+    const sources = files.get(example.file)
+    if (sources?.length !== 1) continue
+    const [{ content }] = sources
+    // The native manifest orders the targets for each complete program.
+    for (const id of example.symbols) {
+      const matches = targets.get(id)
+      if (matches?.length !== 1) continue
+      const symbol = matches[0]
+      if (!symbol.doc?.examples?.some((block) =>
+        block.lang === 'lua' && block.sourcePath === example.file && block.code === content)) continue
+      routes.push([example.file, `reference/${symbol.slug}`])
+      break
+    }
+  }
+  return routes
+}
+
+export function stagedPortGuides(port, artifact, apiModel) {
   const identity = PORTS.find((entry) => entry.slug === port)
-  const routes = ROUTES[port]
+  const guides = new Map((artifact.guides ?? []).map((guide) => [guide.path, guide.content]))
+  const routes = Object.fromEntries(Object.entries(ROUTES[port]).filter(([path, guide]) => !guide.optional || guides.has(path)))
   const linkRoutes = Object.fromEntries(Object.entries(routes).map(([sourcePath, guide]) => [sourcePath, [guide.route]]))
   const nativeReferenceFiles = new Set()
   const nativeDeclarations = new Map()
   for (const redirect of sourceGuideRedirectsFor(port)) if (redirect.sourcePath) linkRoutes[redirect.sourcePath] = [redirect.target]
+  if (port === 'lua' && guides.has('docs/programs.md') && artifact.api_examples?.examples?.length) {
+    const model = apiModel ?? JSON.parse(readFileSync(join(root, 'site/src/data/api/lua.json'), 'utf8'))
+    for (const [file, route] of luaExampleRoutes(artifact, model)) {
+      linkRoutes[file] = [route]
+      nativeReferenceFiles.add(file)
+    }
+  }
   if (port === 'elixir') {
     const { symbols } = JSON.parse(readFileSync(join(root, 'site/src/data/api/elixir.json'), 'utf8'))
     for (const symbol of symbols) {
@@ -300,7 +332,6 @@ export function stagedPortGuides(port, artifact) {
       if (parent) linkRoutes[`${directory}/${parent.slug}.md#${symbol.name}`] = [`reference/${symbol.slug}`]
     }
   }
-  const guides = new Map((artifact.guides ?? []).map((guide) => [guide.path, guide.content]))
   const files = new Map()
   const descriptions = new Map()
   const checkoutGuidePaths = new Set(port === 'lua' ? artifact.checkoutGuidePaths : undefined)
@@ -434,7 +465,8 @@ export function artifactFromRevision(port, checkout, revision, { allowMissing = 
   } catch (cause) {
     throw new Error(`${port.slug}: integrated guides need ${port.repo}@${revision} in ${checkout}. Set LIBTMUX_DOCS_CHECKOUT_${port.slug.toUpperCase()} to a local checkout containing that commit; this check does not fetch.`, { cause })
   }
-  const paths = Object.keys(ROUTES[port.slug])
+  const routes = ROUTES[port.slug]
+  const paths = Object.keys(routes)
   const blobs = execFileSync('git', ['-C', checkout, 'cat-file', '--batch'], {
     input: paths.map((path) => `${revision}:${path}\n`).join(''), maxBuffer: 16 * 1024 * 1024,
     stdio: ['pipe', 'pipe', 'pipe'],
@@ -444,7 +476,7 @@ export function artifactFromRevision(port, checkout, revision, { allowMissing = 
   for (const path of paths) {
     const end = blobs.indexOf(10, offset)
     const header = blobs.subarray(offset, end).toString('ascii')
-    if (end >= offset && allowMissing && header === `${revision}:${path} missing`) {
+    if (end >= offset && (allowMissing || routes[path].optional) && header === `${revision}:${path} missing`) {
       offset = end + 1
       continue
     }
@@ -511,8 +543,9 @@ export function run() {
     if (artifact.source.repository !== port.repo || !/^[a-f0-9]{40}$/.test(artifact.source.revision)) {
       throw new Error(`${port.slug}: invalid source guide provenance`)
     }
+    let model
     if (!port.parentLibrary) {
-      const model = JSON.parse(readFileSync(join(root, `site/src/data/api/${port.slug}.json`), 'utf8'))
+      model = JSON.parse(readFileSync(join(root, `site/src/data/api/${port.slug}.json`), 'utf8'))
       if (artifact.source.revision !== model.revision) throw new Error(`${port.slug}: guide source ${artifact.source.revision} differs from integrated model ${model.revision}`)
     }
     const expected = selectedSource
@@ -526,7 +559,7 @@ export function run() {
       const content = `${JSON.stringify(stagingArtifact, null, 2)}\n`
       if (!existsSync(cachePath) || readFileSync(cachePath, 'utf8') !== content) writeFileSync(cachePath, content)
     }
-    for (const [file, content] of stagedPortGuides(port.slug, stagingArtifact)) generated.set(file, content)
+    for (const [file, content] of stagedPortGuides(port.slug, stagingArtifact, model)) generated.set(file, content)
   }
 
   const actual = new Map()
