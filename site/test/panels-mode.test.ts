@@ -54,12 +54,13 @@ afterEach(() => {
 })
 
 /** A page in its own window, which the workspace's modules see as the global document. */
-function open(html: string, url = `${ORIGIN}${BASE}guides/capturing-output/`, storage: PanelStorage = memory()) {
+function open(html: string, url = `${ORIGIN}${BASE}guides/capturing-output/`, storage: PanelStorage = memory(), session: PanelStorage = memory()) {
   const win = new Window({ url })
   windows.push(win)
   win.document.write(html)
   Object.defineProperty(win, 'localStorage', { value: storage, configurable: true })
-  for (const [name, value] of Object.entries({ document: win.document, window: win, location: win.location, history: win.history, localStorage: storage })) vi.stubGlobal(name, value)
+  Object.defineProperty(win, 'sessionStorage', { value: session, configurable: true })
+  for (const [name, value] of Object.entries({ document: win.document, window: win, location: win.location, history: win.history, localStorage: storage, sessionStorage: session })) vi.stubGlobal(name, value)
   return win
 }
 const doc = (win: Window) => win.document as unknown as Document
@@ -79,26 +80,26 @@ describe('turning the mode on and off', () => {
 
   it('is off for a reader who never asked, and leaves storage and the address alone', () => {
     const storage = memory()
-    const win = open(bare, `${ORIGIN}${BASE}guides/`, storage)
+    const win = open(bare, `${ORIGIN}${BASE}guides/`, memory(), storage)
     expect(apply(win)).toBe(false)
     expect(win.document.documentElement.hasAttribute(MODE_ATTRIBUTE)).toBe(false)
     expect(storage.data.size).toBe(0)
     expect(win.location.href).toBe(`${ORIGIN}${BASE}guides/`)
   })
 
-  it('turns on with ?panels=1, remembers it, and takes the parameter out of the address', () => {
+  it('turns on with ?panels=1, remembers it for the tab, and takes the parameter out of the address', () => {
     const storage = memory()
-    const win = open(bare, `${ORIGIN}${BASE}guides/?panels=1&x=2#top`, storage)
+    const win = open(bare, `${ORIGIN}${BASE}guides/?panels=1&x=2#top`, memory(), storage)
     expect(apply(win)).toBe(true)
     expect(win.document.documentElement.hasAttribute(MODE_ATTRIBUTE)).toBe(true)
     expect(storage.data.get(MODE_KEY)).toBe('1')
     expect(win.location.href).toBe(`${ORIGIN}${BASE}guides/?x=2#top`)
   })
 
-  it('stays on for later pages with no parameter, and stays on after a router swap replaced the root\'s attributes', () => {
+  it('stays on for later pages of the tab with no parameter, and stays on after a router swap replaced the root\'s attributes', () => {
     const storage = memory()
     storage.data.set(MODE_KEY, '1')
-    const win = open(bare, `${ORIGIN}${BASE}reference/`, storage)
+    const win = open(bare, `${ORIGIN}${BASE}reference/`, memory(), storage)
     expect(apply(win)).toBe(true)
     win.document.documentElement.removeAttribute(MODE_ATTRIBUTE)
     expect(apply(win)).toBe(true)
@@ -108,18 +109,18 @@ describe('turning the mode on and off', () => {
   it('turns off with ?panels=0, forgets the choice and takes the parameter out of the address', () => {
     const storage = memory()
     storage.data.set(MODE_KEY, '1')
-    const win = open(bare, `${ORIGIN}${BASE}guides/?panels=0`, storage)
+    const win = open(bare, `${ORIGIN}${BASE}guides/?panels=0`, memory(), storage)
     expect(apply(win)).toBe(false)
     expect(storage.data.get(MODE_KEY)).toBe('0')
     expect(win.location.search).toBe('')
-    expect(apply(open(bare, `${ORIGIN}${BASE}guides/`, storage))).toBe(false)
+    expect(apply(open(bare, `${ORIGIN}${BASE}guides/`, memory(), storage))).toBe(false)
   })
 
   it('takes only 1 and 0 as a choice: any other value leaves the stored choice and the address as they were', () => {
     for (const value of ['yes', 'true', '', '2', '01']) {
       const storage = memory()
       storage.data.set(MODE_KEY, '1')
-      const win = open(bare, `${ORIGIN}${BASE}guides/?panels=${value}`, storage)
+      const win = open(bare, `${ORIGIN}${BASE}guides/?panels=${value}`, memory(), storage)
       expect(apply(win), value).toBe(true)
       expect(storage.data.get(MODE_KEY), value).toBe('1')
       expect(win.location.search, value).toBe(`?panels=${value}`)
@@ -127,28 +128,50 @@ describe('turning the mode on and off', () => {
   })
 
   it('works for the page when storage is blocked: ?panels=1 keeps its place in the address, and nothing else turns the mode on', () => {
-    const on = open(bare, `${ORIGIN}${BASE}guides/?panels=1`, blocked)
+    const on = open(bare, `${ORIGIN}${BASE}guides/?panels=1`, memory(), blocked)
     expect(apply(on)).toBe(true)
     expect(on.location.search).toBe('?panels=1')
-    const off = open(bare, `${ORIGIN}${BASE}guides/?panels=0`, blocked)
+    const off = open(bare, `${ORIGIN}${BASE}guides/?panels=0`, memory(), blocked)
     expect(apply(off)).toBe(false)
     expect(off.location.search).toBe('')
-    expect(apply(open(bare, `${ORIGIN}${BASE}guides/`, blocked))).toBe(false)
+    expect(apply(open(bare, `${ORIGIN}${BASE}guides/`, memory(), blocked))).toBe(false)
   })
 
   it('serializes into the page\'s head: the function alone, with no module around it, makes the same choice', () => {
     const storage = memory()
-    const win = open(bare, `${ORIGIN}${BASE}guides/?panels=1`, storage)
+    const win = open(bare, `${ORIGIN}${BASE}guides/?panels=1`, memory(), storage)
     const inline = new Function(`return (${applyPanelMode.toString()})`)() as typeof applyPanelMode
     expect(inline(doc(win), MODE_KEY, MODE_PARAM, MODE_ATTRIBUTE)).toBe(true)
     expect(storage.data.get(MODE_KEY)).toBe('1')
+  })
+
+  it('keeps the choice in session storage, never in local storage, so another tab or a later visit starts off', () => {
+    const local = memory()
+    const session = memory()
+    expect(apply(open(bare, `${ORIGIN}${BASE}guides/?panels=1`, local, session))).toBe(true)
+    expect(session.data.get(MODE_KEY)).toBe('1')
+    expect(local.data.size).toBe(0)
+    const otherTab = open(bare, `${ORIGIN}${BASE}guides/`, local, memory())
+    expect(apply(otherTab)).toBe(false)
+    expect(otherTab.document.documentElement.hasAttribute(MODE_ATTRIBUTE)).toBe(false)
+  })
+
+  it('ignores the choice an earlier version kept in local storage, and removes it (record 0091)', () => {
+    const local = memory()
+    local.data.set(MODE_KEY, '1')
+    local.data.set(LAYOUT_KEY, '{"saved":true}')
+    const win = open(bare, `${ORIGIN}${BASE}guides/`, local, memory())
+    expect(apply(win)).toBe(false)
+    expect(win.document.documentElement.hasAttribute(MODE_ATTRIBUTE)).toBe(false)
+    expect(local.data.has(MODE_KEY)).toBe(false)
+    expect(local.data.get(LAYOUT_KEY), 'the arranged layout is kept').toBe('{"saved":true}')
   })
 
   it('turns off from the workspace\'s own address: the page with ?panels=0', () => {
     expect(exitUrl(`${ORIGIN}${BASE}reference/x/?a=1#m`, ORIGIN)).toBe(`${BASE}reference/x/?a=1&panels=0#m`)
     const storage = memory()
     storage.data.set(MODE_KEY, '1')
-    const win = open(bare, `${ORIGIN}${exitUrl(`${ORIGIN}${BASE}reference/x/`, ORIGIN)}`, storage)
+    const win = open(bare, `${ORIGIN}${exitUrl(`${ORIGIN}${BASE}reference/x/`, ORIGIN)}`, memory(), storage)
     expect(apply(win)).toBe(false)
   })
 })
@@ -162,7 +185,7 @@ describe('what loads, and when', () => {
     await settle()
     expect(load).not.toHaveBeenCalled()
     // A router swap replaces the root's attributes; the choice is read again, and the page-load that follows mounts.
-    win.localStorage.setItem(MODE_KEY, '1')
+    win.sessionStorage.setItem(MODE_KEY, '1')
     fire(win.document, new win.Event('astro:after-swap'))
     expect(win.document.documentElement.hasAttribute(MODE_ATTRIBUTE)).toBe(true)
     fire(win.document, new win.Event('astro:page-load'))
