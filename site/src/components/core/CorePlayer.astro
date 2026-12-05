@@ -347,7 +347,7 @@ const tips = steps.map((step, index) => ({ call: step.label, text: noteParts(ind
       said.setAttribute('aria-live', 'polite')
       let reset: ReturnType<typeof setTimeout> | undefined
       button.addEventListener('click', async () => {
-        const program = codeLines(view).map((line) => line.textContent).join('\n')
+        const program = codeLines(view).map((line) => line.textContent?.replace(/\n$/, '')).join('\n')
         let copied = false
         try { await navigator.clipboard.writeText(program); copied = true } catch { /* The reader can still select the code. */ }
         said.textContent = copied ? 'Program copied.' : 'Copy failed. Select the code and copy it.'

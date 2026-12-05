@@ -330,7 +330,8 @@ describe('what a step shows of the commands it sent', () => {
 })
 
 /** What the page's code block draws, for a test: each line in the element Expressive Code gives it. */
-const Code = createComponent((_result: unknown, props: { code: string; lang: string; meta?: string }) => renderTemplate`<div class="expressive-code" data-meta="${props.meta ?? ''}"><pre data-lang="${props.lang}"><code>${props.code.split('\n').map((line) => renderTemplate`<div class="ec-line"><div class="code">${line}</div></div>`)}</code></pre></div>`)
+// Expressive Code puts a newline in an empty line to keep it visible.
+const Code = createComponent((_result: unknown, props: { code: string; lang: string; meta?: string }) => renderTemplate`<div class="expressive-code" data-meta="${props.meta ?? ''}"><pre data-lang="${props.lang}"><code>${props.code.split('\n').map((line) => renderTemplate`<div class="ec-line"><div class="code">${line || '\n'}</div></div>`)}</code></pre></div>`)
 const PARTS = ['components/HomeExample.astro', 'components/replay/TmuxScreen.astro', 'components/replay/ReplayControls.astro']
 
 describe('the player component', () => {
