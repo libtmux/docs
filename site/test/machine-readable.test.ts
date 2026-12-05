@@ -121,6 +121,7 @@ function trackedFiles(): Set<string> {
 
 interface Footer {
   source?: string
+  checkoutSource: boolean
   markdown?: string
   raw?: string
   manifest?: string
@@ -140,8 +141,10 @@ function footerOf(html: string): Footer | undefined {
   const links = [...html.matchAll(/<link\b[^>]*>/g)].map((tag) => tag[0])
   const alternate = links.find((tag) => value(tag, 'rel') === 'alternate' && value(tag, 'type') === 'text/markdown')
   const canonical = links.find((tag) => value(tag, 'rel') === 'canonical')
+  const code = /<code\b[^>]*>([^<]+)<\/code>/.exec(block)
   return {
-    source: /<code\b[^>]*>([^<]+)<\/code>/.exec(block)?.[1],
+    source: code?.[1],
+    checkoutSource: Boolean(code && value(code[0], 'data-working-copy') === 'true'),
     markdown: hrefs.find((href) => href.endsWith('.md')),
     raw: hrefs.find((href) => href.startsWith('https://github.com/')),
     manifest: hrefs.find((href) => href.endsWith('/docs.json')),
@@ -156,7 +159,12 @@ function footerOf(html: string): Footer | undefined {
 describe('machine-readable footer parsing', () => {
   it.each(['', ' data-astro-cid-footer'])('reads the source path with code attributes %j', (attributes) => {
     const html = `<div class="page-source">Source: <code${attributes}>README.md</code></div>`
-    expect(footerOf(html)?.source).toBe('README.md')
+    expect(footerOf(html)).toMatchObject({ source: 'README.md', checkoutSource: false })
+  })
+
+  it('recognizes an explicit working-copy source on the path', () => {
+    const html = '<div class="page-source">Checkout source: <code data-working-copy="true">README.md</code></div>'
+    expect(footerOf(html)).toMatchObject({ source: 'README.md', checkoutSource: true })
   })
 })
 
@@ -201,7 +209,9 @@ describe.skipIf(!SITE_BUILT)('machine-readable footer', () => {
         }
       }
       const raw = footer.raw && /^https:\/\/github\.com\/([^/]+\/[^/]+)\/raw\/[^/]+\/(.+)$/.exec(footer.raw)
-      if (!raw) problems.push(`${page}: raw source ${footer.raw} is not a GitHub raw URL`)
+      if (footer.checkoutSource) {
+        if (!footer.source || footer.raw) problems.push(`${page}: invalid checkout source ${footer.source} with raw link ${footer.raw}`)
+      } else if (!raw) problems.push(`${page}: raw source ${footer.raw} is not a GitHub raw URL`)
       else {
         if (!REPOS.has(raw[1])) problems.push(`${page}: raw source repository ${raw[1]} is unknown`)
         if (footer.source !== raw[2]) problems.push(`${page}: source ${footer.source} differs from raw path ${raw[2]}`)

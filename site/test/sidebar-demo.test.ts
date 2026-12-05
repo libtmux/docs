@@ -2,6 +2,8 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { Window } from 'happy-dom'
 import { demoConfig, demoUrl } from '../src/lib/sidebar-demo'
 import { API_MODEL_PORTS } from '../src/lib/ports'
+import { renderedTargets } from '../src/lib/inventory-targets'
+import { pageSourceSchema } from '../src/lib/markdown-twins'
 import { loadAstroTemplate, renderAstroTemplate } from './astro-templates'
 import { buildLocale } from '../src/i18n/locales'
 import { parseHtml, renderPage } from './header-page'
@@ -79,4 +81,38 @@ it('links a port inventory only from pages inside that port\'s version tree', as
   // Site roots are fixed at import, so this run's roots carry no locale prefix.
   vi.stubEnv('LIBTMUX_DOCS_VERSION', 'latest')
   expect(await scoped('https://libtmux.org/ts/latest/guides/')).toEqual([expect.stringMatching(/\/ts\/latest\/objects\.inv$/)])
+})
+
+it('shows the Lua guide source without inventing a raw link or a Git inventory target for checkout bytes', async () => {
+  const layout = await loadAstroTemplate('layouts/BaseLayout.astro', { real: ['components/SiteFooter.astro'], modules: { '../i18n/resolve': { buildLocale } } })
+  const path = '/en/lua/latest/guides/runtime/'
+  const url = new URL(path, 'https://libtmux.org').href
+  const source = { repo: 'libtmux/libtmux-lua', path: 'docs/runtime.md' }
+  const render = (sourceValue: unknown) => renderAstroTemplate(layout, {
+    url, props: { title: 'Runtime', portSlug: 'lua', markdownIndex: true, pageSource: pageSourceSchema.parse(sourceValue) },
+    slots: { default: '<main>Guide</main>' },
+  })
+
+  const localHtml = await render({ ...source, workingCopy: true })
+  const local = parseHtml(localHtml, url)
+  const footer = local.document.querySelector('.page-source')!
+  expect(footer.querySelector('a[href^="https://github.com/"]')).toBeNull()
+  expect(footer.querySelector('code[data-working-copy]')?.textContent).toBe(source.path)
+  expect(footer.textContent).toContain('Checkout source')
+  expect(footer.querySelector('a[href$="/index.md"]')?.getAttribute('href')).toBe(`${path}index.md`)
+  expect(local.document.querySelector('footer a[aria-label="GitHub"]')?.getAttribute('href')).toBe('https://github.com/libtmux/libtmux-lua/')
+  const [localTarget] = renderedTargets(localHtml, path)
+  expect(localTarget?.href).toBe(path)
+  expect(localTarget?.source).toBeUndefined()
+
+  const ref = 'a'.repeat(40)
+  expect(pageSourceSchema.safeParse({ ...source, ref, workingCopy: true }).success).toBe(false)
+  const pinnedHtml = await render({ ...source, ref })
+  const pinned = parseHtml(pinnedHtml, url)
+  const pinnedFooter = pinned.document.querySelector('.page-source')!
+  expect(pinnedFooter.querySelector('code[data-working-copy]')).toBeNull()
+  expect(pinnedFooter.querySelector('a[href^="https://github.com/"]')?.getAttribute('href'))
+    .toBe(`https://github.com/${source.repo}/raw/${ref}/${source.path}`)
+  expect(renderedTargets(pinnedHtml, path)[0]?.source).toEqual({ ...source, ref })
+  await Promise.all([local.happyDOM.abort(), pinned.happyDOM.abort()])
 })
