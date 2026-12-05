@@ -90,6 +90,48 @@ it('leaves the preview mount to Markdown while selecting the parent API version'
   })
 })
 
+it('marks native Lua guides whose bytes come from the checkout', () => {
+  fixture('lua', ({ directory, checkout, write, artifact }) => {
+    // Use this repository's existing object database without creating a commit.
+    const git = (...args: string[]) => execFileSync('git', ['--no-optional-locks', '-C', root, ...args], { encoding: 'utf8' })
+    const revision = git('rev-parse', 'HEAD').trim()
+    const repo = 'libtmux/libtmux-lua'
+    const artifactPath = join(checkout, 'docs/_build/api.json')
+    const input = JSON.parse(artifact('lua', revision, 'checkout'))
+    const readme = input.guides.find((guide: { path: string }) => guide.path === 'README.md')
+    readme.content = git('show', `${revision}:README.md`)
+    const env = { ...process.env, LIBTMUX_DOCS_PORT: 'lua', LIBTMUX_DOCS_SOURCE_SHA: revision,
+      LIBTMUX_DOCS_CHECKOUT_LUA: checkout }
+    const stagedSource = (route: string) => {
+      const staged = readFileSync(join(directory, 'site/src/content/docs/_staged/lua', route, 'index.md'), 'utf8')
+      return JSON.parse(/^source: (.*)$/m.exec(staged)![1]!)
+    }
+    const stage = () => invokeGenerator(directory, env, ['--port', 'lua'])
+    const writeInput = () => { write(artifactPath, JSON.stringify(input)) }
+    write(join(checkout, '.git'), `gitdir: ${git('rev-parse', '--absolute-git-dir').trim()}\n`)
+    write(join(directory, 'site/src/data/api/lua.json'), JSON.stringify({ revision, symbols: [] }))
+    for (const guide of input.guides) write(join(checkout, guide.path), guide.content)
+    writeInput()
+    const check = (result: ReturnType<typeof stage>) => { expect(result.status, result.stderr).toBe(0) }
+    check(stage())
+    expect(stagedSource('guides/overview')).toEqual({ repo, path: 'README.md', ref: revision })
+    expect(stagedSource('guides/runtime')).toEqual({ repo, path: 'docs/runtime.md', workingCopy: true })
+
+    readme.content = '# Guide with local changes\n'
+    write(join(checkout, readme.path), readme.content)
+    writeInput()
+    check(stage())
+    expect(stagedSource('guides/overview')).toEqual({ repo, path: 'README.md', workingCopy: true })
+
+    readme.content += '\nStale export\n'
+    writeInput()
+    const stale = stage()
+    expect(stale.status).not.toBe(0)
+    expect(stale.stderr).toContain('README.md differs from both')
+    expect(stagedSource('guides/overview')).toEqual({ repo, path: 'README.md', workingCopy: true })
+  })
+})
+
 it.each(['ruby', 'lua', 'kotlin', 'ocaml', 'haskell'] as const)('stages other caches before accepting only the selected %s source', (slug) => {
   fixture(slug, ({ directory, checkout, revision, write, artifact, invoke }) => {
     const staged = join(directory, 'site/src/content/docs/_staged')

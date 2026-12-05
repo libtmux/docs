@@ -2,6 +2,7 @@ import { glob } from 'astro/loaders'
 import { defineCollection } from 'astro:content'
 import { z } from 'astro/zod'
 import { workspaceDocsLoader } from './loaders/workspace-shared.ts'
+import { pageSourceSchema } from './lib/markdown-twins.ts'
 import { PORTS } from './lib/ports.ts'
 
 /**
@@ -51,7 +52,7 @@ const docs = defineCollection({
     /** Shared task identity for verified counterparts with different routes. */
     equivalence: z.string().min(1).optional(),
     /** Exact port source backing a staged guide. */
-    source: z.object({ repo: z.string(), path: z.string(), ref: z.string() }).optional(),
+    source: pageSourceSchema.optional(),
     /** Sidebar placement. */
     sidebar: z
       .object({

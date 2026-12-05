@@ -6,18 +6,20 @@
  * loads, applies the same rules as the routes that write twins from source.
  */
 import type { ApiModel, ApiSymbol, SourceApiModel } from '@libtmux/api-model'
+import { z } from 'astro/zod'
 import { CONTRIBUTE_BRANCH, CONTRIBUTE_REPO } from '../i18n/contribute.ts'
 
-/** The file a page is rendered from: a path in a repository, at a ref. */
-export interface PageSource {
-  repo: string
-  path: string
-  ref: string
-}
+const repositoryFile = z.object({ repo: z.string(), path: z.string() })
 
-/** The footer's raw source link. */
-export function rawSourceUrl(source: PageSource): string {
-  return `https://github.com/${source.repo}/raw/${source.ref}/${source.path}`
+/** The file a page is rendered from, at a public ref or in the working copy. */
+export const pageSourceSchema = z.union([
+  repositoryFile.extend({ ref: z.string(), workingCopy: z.never().optional() }),
+  repositoryFile.extend({ workingCopy: z.literal(true), ref: z.never().optional() }),
+])
+export type PageSource = z.infer<typeof pageSourceSchema>
+
+export function rawSourceUrl(source: PageSource): string | undefined {
+  return source.workingCopy ? undefined : `https://github.com/${source.repo}/raw/${source.ref}/${source.path}`
 }
 
 /** A generated API page's source: its declaration, else the extracted model. */
