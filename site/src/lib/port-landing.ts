@@ -12,6 +12,7 @@
 // build-site.sh and the example scripts import this module with bare Node;
 // local imports need `.ts`.
 import { DOC_PRODUCTS, hasPackageInstalls, portPageUrl, productAvailable, type DocProduct, type Port } from './ports.ts'
+import { exampleSourceKey, type CachedSource } from './example-source.ts'
 import { locateExcerpt } from './example-excerpt.ts'
 
 export type LandingProduct = 'core' | DocProduct
@@ -92,19 +93,12 @@ export function workflowRuns(workflow: string, command: string): boolean {
 }
 
 /** Where the cache holds a product's file; a product may live outside the library's repository. */
-export const landingCacheKey = (owner: string, product: DocProduct, file: string) => `${owner}/${product}:${file}`
+export const landingCacheKey = (owner: string, product: DocProduct, file: string) => exampleSourceKey(`${owner}/${product}`, file)
 
 /** The products a port ships, in selector order. Core API is always first. */
 export function landingProducts(port: Port): LandingProduct[] {
   return LANDING_PRODUCTS.filter((product) => product === 'core'
     || productAvailable(port, product))
-}
-
-/** One cached file, as `example-sources.json` holds it. */
-export interface CachedSource {
-  repository: string
-  revision: string
-  content: string
 }
 
 /** A shown excerpt and where it comes from. */

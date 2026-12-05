@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url'
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const plugin = join(root, 'site/src/plugins/remark-port-code.mjs')
 const { LANG_TO_PORT, checkoutFor, parseMeta } = await import(`file://${plugin}`)
+const { exampleSourceKey } = await import(`file://${join(root, 'site/src/lib/example-source.ts')}`)
 const { landingCacheKey } = await import(`file://${join(root, 'site/src/lib/port-landing.ts')}`)
 const { capabilityFiles } = await import(`file://${join(root, 'site/src/lib/core-capabilities.ts')}`)
 
@@ -40,7 +41,7 @@ for (const [owner, file] of [
   ['lua', 'examples/quickstart.lua'],
   ['lua', 'examples/native_query.lua'],
   ['lua', 'examples/snapshot.lua'],
-]) wanted.set(`${owner}:${file}`, { owner, file })
+]) wanted.set(exampleSourceKey(owner, file), { owner, file })
 for (const md of markdownFiles(CONTENT)) {
   const text = readFileSync(md, 'utf8')
   for (const m of text.matchAll(/^```(\w+)([^\n]*)$/gm)) {
@@ -48,7 +49,7 @@ for (const md of markdownFiles(CONTENT)) {
     if (!owner) continue
     const meta = parseMeta(m[2])
     if (!meta.file) continue
-    wanted.set(`${owner}:${meta.file}`, { owner, file: meta.file })
+    wanted.set(exampleSourceKey(owner, meta.file), { owner, file: meta.file })
   }
 }
 
@@ -77,7 +78,7 @@ for (const [owner, capabilities] of Object.entries(CAPABILITIES)) {
   for (const entry of Object.values(capabilities)) {
     for (const files of capabilityFiles(entry)) {
       if (files.length > 1) choices.push({ owner, files })
-      else wanted.set(`${owner}:${files[0]}`, { owner, file: files[0] })
+      else wanted.set(exampleSourceKey(owner, files[0]), { owner, file: files[0] })
     }
   }
 }
@@ -162,8 +163,8 @@ export function run() {
   }
   for (const { owner, files } of choices) {
     const { repository, revision, checkout } = locate(owner)
-    const resolved = cachedAlternative({ repository, revision, files, checkout, current: Object.fromEntries(files.map((file) => [file, previous[`${owner}:${file}`]])) })
-    found[`${owner}:${resolved.file}`] = resolved.cached
+    const resolved = cachedAlternative({ repository, revision, files, checkout, current: Object.fromEntries(files.map((file) => [file, previous[exampleSourceKey(owner, file)]])) })
+    found[exampleSourceKey(owner, resolved.file)] = resolved.cached
   }
   const cache = Object.fromEntries(Object.entries(found).sort((a, b) => a[0].localeCompare(b[0])))
   const merged = `${JSON.stringify(cache, null, 2)}\n`

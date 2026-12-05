@@ -1,3 +1,4 @@
+import { exampleSourceKey } from '../lib/example-source.ts'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { resolvePortBody, resolvePortContent } from '../lib/workspace-shared-slots.ts'
@@ -363,7 +364,7 @@ export function remarkPortCode() {
  * @returns {string}
  */
 export function readFence(owner, meta, pagePath) {
-  const cached = CACHE[`${owner}:${meta.file}`]
+  const cached = CACHE[exampleSourceKey(owner, meta.file)]
   // Assembly refreshes the cache with git show at the documented revision.
   // Reading a nearby working tree here would silently replace those bytes.
   let source = cached?.content

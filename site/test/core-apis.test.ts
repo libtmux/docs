@@ -6,7 +6,7 @@ import { portCapabilities, type CapabilityTable } from '../src/lib/core-capabili
 import { QUICKSTARTS, homeProgram } from '../src/lib/quickstarts'
 import TABLE from '../src/data/core-capabilities.json'
 import SOURCES from '../src/data/example-sources.json'
-import type { CachedSource } from '../src/lib/port-landing'
+import type { CachedSource } from '../src/lib/example-source'
 
 const capabilityPorts = Object.keys(TABLE).filter((port) => portCapabilities(port, TABLE as CapabilityTable, SOURCES as Record<string, CachedSource>).length > 0)
 const showcasePorts = [...new Set([...capabilityPorts,

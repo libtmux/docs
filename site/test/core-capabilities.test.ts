@@ -1,3 +1,4 @@
+import type { CachedSource } from '../src/lib/example-source'
 import { execFileSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
@@ -9,7 +10,7 @@ import {
 import { LANG_TO_PORT, checkoutFor, parseMeta, readFence } from '../src/plugins/remark-port-code.mjs'
 import { excerptRequest, isBuildMarker, locateExcerpt, stripBuildMarkers } from '../src/lib/example-excerpt'
 import { playableCapability, viewSteps } from '../src/lib/core-player'
-import { isGap, landingExcerpt, type CachedSource, type LandingTable } from '../src/lib/port-landing'
+import { isGap, landingExcerpt, type LandingTable } from '../src/lib/port-landing'
 import { PORT_BY_SLUG, type DocProduct } from '../src/lib/ports'
 import { registryFor } from '../src/lib/registry'
 import HOME from '../src/data/home-examples.json'
@@ -53,7 +54,9 @@ describe('the capability showcase data', () => {
     expect(validateCapability({ ...ok, checkedBy: undefined })).toHaveLength(1)
     expect(validateCapability({ ...ok, checkedBy: [{ file: ok.file, contains: ' ' }] })).toContain('records evidence with no file or text')
     expect(validateCapability({ ...ok, ci: { workflow: 'ci.yml', command: '', job: '' } })).toEqual(['names no workflow', 'names no CI command', 'names no CI job'])
-    expect(validateCapability({ ...ok, tmux: '3.8' })).toContain('writes the tmux version unlike 3.8+')
+    expect(validateCapability({ ...ok, tmux: '3.8' })).toEqual([])
+    expect(validateCapability({ ...ok, tmux: '3.3a+' })).toEqual([])
+    expect(validateCapability({ ...ok, tmux: 'latest' })).toContain('expected an exact tmux release such as 3.8 or a minimum such as 3.8+')
     expect(() => portCapabilities('rs', { rs: { 'send-keys': { ...ok, checkedBy: [] } } }, cache)).toThrow(/records no evidence/)
   })
 
@@ -127,6 +130,29 @@ describe('the capability showcase data', () => {
     // The page shows the file in full: imports, entry point and server setup, nothing defined elsewhere.
     expect(entry.from ?? entry.to ?? entry.more).toBeUndefined()
     expect(programProblems(entry.lang, stripBuildMarkers(cache[capabilityCacheKey(owner, entry.file)]!.content))).toEqual([])
+  })
+
+  it('recognizes a complete Elixir script and refuses a repository helper', () => {
+    const homepage = HOME.elixir.files.find((file) => file.name === HOME.elixir.program)!
+    expect(programProblems('elixir', homepage.code)).toEqual([])
+
+    const body = 'Server.with_owned([executable: tmux], fn server -> IO.inspect(server) end)'
+    const source = `alias LibTmux.Server\n${body}\n`
+    expect(programProblems('elixir', source)).toEqual([])
+    expect(programProblems('elixir', `LibTmux.${body}`)).toEqual([])
+    expect(programProblems('elixir', body)).toContain('has no import lines')
+    expect(programProblems('elixir', 'Mix.install([:libtmux])\nalias LibTmux.Server\n')).toContain('has no entry point')
+    expect(programProblems('elixir', `Code.require_file("test/helper.exs")\n${source}`)).toContain('uses a helper of the repository')
+    const entry = { ...table.rs!['send-keys']!, lang: 'elixir', file: 'examples/send_keys.exs' }
+    for (const load of [
+      'Code.require_file "test/helper.exs"',
+      'Code.eval_file "examples/shared.exs"',
+      'Code.compile_file("examples/support.ex")',
+      'Code.compile_file "examples/support.ex"',
+    ]) {
+      const files = { [capabilityCacheKey('elixir', entry.file)]: { repository: 'libtmux/libtmux-elixir', revision: 'local', content: `${load}\n${source}` } }
+      expect(() => portCapabilities('elixir', { elixir: { 'send-keys': entry } }, files)).toThrow(/uses a helper of the repository/)
+    }
   })
 
   it('shows each program in full, in the maintainer order', () => {
