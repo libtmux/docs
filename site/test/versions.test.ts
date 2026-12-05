@@ -14,6 +14,7 @@ import {
   releaseTag,
   selectBuildVersions,
   sortVersions,
+  versionsFromGitRefs,
   type VersionEntry,
   type VersionManifest,
 } from '../src/lib/versions'
@@ -29,13 +30,17 @@ it('keeps the production fallback manifest in sync with the seed generator', () 
 it('derives refs from an explicit source checkout instead of a local docs worktree', () => {
   const directory = mkdtempSync(join(tmpdir(), 'libtmux-version-source-'))
   try {
+    const date = '2025-01-02T03:04:05+05:30'
     execFileSync('git', ['init', '-q', directory])
     execFileSync('git', ['-C', directory, 'config', 'user.name', 'Version Test'])
     execFileSync('git', ['-C', directory, 'config', 'user.email', 'version-test@example.invalid'])
     writeFileSync(join(directory, 'README.md'), 'source-bound fixture\n')
     execFileSync('git', ['-C', directory, 'add', 'README.md'])
-    execFileSync('git', ['-C', directory, 'commit', '-qm', 'fixture'])
-    execFileSync('git', ['-C', directory, 'tag', 'v9.8.7.rc.1'])
+    execFileSync('git', ['-C', directory, 'commit', '-qm', 'fixture'], {
+      env: { ...process.env, GIT_AUTHOR_DATE: date, GIT_COMMITTER_DATE: date },
+    })
+    execFileSync('git', ['-C', directory, 'branch', 'v9.x'])
+    execFileSync('git', ['-C', directory, 'branch', 'v9.8.7'])
 
     const generated = execFileSync(process.execPath, [
       new URL('../../scripts/gen-versions.mjs', import.meta.url).pathname,
@@ -44,38 +49,55 @@ it('derives refs from an explicit source checkout instead of a local docs worktr
       env: { ...process.env, LIBTMUX_DOCS_CHECKOUT_RUBY: directory },
     })
     const manifest = JSON.parse(generated) as VersionManifest
-    expect(manifest.ports.ruby.map((entry) => entry.slug)).toContain('v9.8.7.rc.1')
     expect(manifest.defaultVersion.ruby).toBe('latest')
-  } finally {
-    rmSync(directory, { recursive: true, force: true })
-  }
-})
-
-it('defaults a port to its newest final release tag and emits no other alias than next', () => {
-  const directory = mkdtempSync(join(tmpdir(), 'libtmux-version-default-'))
-  try {
-    execFileSync('git', ['init', '-q', directory])
-    execFileSync('git', ['-C', directory, 'config', 'user.name', 'Version Test'])
-    execFileSync('git', ['-C', directory, 'config', 'user.email', 'version-test@example.invalid'])
-    writeFileSync(join(directory, 'README.md'), 'default fixture\n')
-    execFileSync('git', ['-C', directory, 'add', 'README.md'])
-    execFileSync('git', ['-C', directory, 'commit', '-qm', 'fixture'])
-    for (const name of ['v0.45.9', 'v0.46.2', 'v0.47.0a1']) execFileSync('git', ['-C', directory, 'tag', name])
-
-    const generated = execFileSync(process.execPath, [
-      new URL('../../scripts/gen-versions.mjs', import.meta.url).pathname,
-    ], { encoding: 'utf8', env: { ...process.env, LIBTMUX_DOCS_CHECKOUT_PY: directory } })
-    const manifest = JSON.parse(generated) as VersionManifest
-    expect(manifest.defaultVersion.py).toBe('v0.46.2')
-    const slugs = manifest.ports.py.map((entry) => entry.slug)
-    expect(slugs).toEqual(expect.arrayContaining(['next', 'v0.45.9', 'v0.46.2', 'v0.47.0a1']))
-    expect(manifest.ports.py.find((entry) => entry.slug === 'next')?.resolvesTo).toBe('v0.47.0a1')
+    expect(manifest.ports.ruby).toEqual([
+      { slug: 'latest', label: 'latest', kind: 'trunk', supported: true, published: date },
+      { slug: 'v9.x', label: 'v9.x', kind: 'branch', supported: true, published: date },
+    ])
     for (const entries of Object.values(manifest.ports)) {
       for (const { slug } of entries) expect(slug).toMatch(/^(?:latest|next|(?:[A-Za-z][\w.-]*[@/])?v?\d[\w.-]*)$/)
     }
   } finally {
     rmSync(directory, { recursive: true, force: true })
   }
+})
+
+it('offers a Ruby release candidate without making it the default', () => {
+  const { entries, defaultVersion } = versionsFromGitRefs('refs/tags/v9.8.7.rc.1', { tagGrammar: 'rubygems' })
+  expect(defaultVersion).toBe('latest')
+  expect(entries).toContainEqual({ slug: 'v9.8.7.rc.1', label: 'v9.8.7.rc.1', kind: 'tag', supported: true })
+  expect(entries.find((entry) => entry.slug === 'next')?.resolvesTo).toBe('v9.8.7.rc.1')
+})
+
+it('defaults a port to its newest final release tag and emits no other alias than next', () => {
+  const { entries, defaultVersion } = versionsFromGitRefs(
+    ['refs/tags/v0.46.2\t2025-01-02T03:04:05+00:00', 'refs/tags/v0.47.0a1', 'refs/tags/v0.45.9'].join('\n'),
+    { tagGrammar: 'pep440' },
+  )
+  expect(defaultVersion).toBe('v0.46.2')
+  expect(entries.map((entry) => entry.slug)).toEqual(['latest', 'next', 'v0.47.0a1', 'v0.46.2', 'v0.45.9'])
+  expect(entries.find((entry) => entry.slug === 'next')?.resolvesTo).toBe('v0.47.0a1')
+  expect(entries.find((entry) => entry.slug === 'v0.46.2')?.published).toBe('2025-01-02T03:04:05+00:00')
+})
+
+it('keeps prefixed release tags when a branch has the same name', () => {
+  const date = '2025-01-02T03:04:05+00:00'
+  const { entries, defaultVersion } = versionsFromGitRefs([
+    'refs/heads/libtmux@v1.2.3\t2025-02-03T04:05:06+00:00',
+    `refs/tags/libtmux@v1.2.3\t${date}`,
+    'refs/tags/libtmux@v1.3.0-alpha.1',
+    'refs/tags/workspace@v2.0.0',
+    'refs/tags/v1.x',
+    `refs/heads/v2.x\t${date}`,
+  ].join('\n'), { tagGrammar: 'semver', tagPrefix: 'libtmux@' })
+  expect(defaultVersion).toBe('libtmux@v1.2.3')
+  expect(entries).toEqual([
+    { slug: 'latest', label: 'latest', kind: 'trunk', supported: true },
+    { slug: 'next', label: 'next', kind: 'alias', resolvesTo: 'libtmux@v1.3.0-alpha.1', supported: true },
+    { slug: 'libtmux@v1.3.0-alpha.1', label: 'libtmux@v1.3.0-alpha.1', kind: 'tag', supported: true },
+    { slug: 'libtmux@v1.2.3', label: 'libtmux@v1.2.3', kind: 'tag', supported: true, published: date },
+    { slug: 'v2.x', label: 'v2.x', kind: 'branch', supported: true, published: date },
+  ])
 })
 
 // The bookkeeping the build sources, driven here rather than reassembled from
