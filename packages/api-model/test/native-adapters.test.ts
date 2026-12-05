@@ -91,7 +91,10 @@ describe('Ruby native documentation adapter', () => {
     expect(() => extractRuby(artifact, 'b'.repeat(40))).toThrow(/source revision/i)
   })
 
-  it('attaches source-owned complete programs to their declared API targets', () => {
+  it.each([
+    { build: 'cached', checkout: undefined, dependency: /^gem "libtmux", "\d[^"]*"$/m },
+    { build: 'source', checkout: { repository: 'libtmux/libtmux-ruby', tags: [] }, dependency: new RegExp(`ref: "${REVISION}"`) },
+  ])('attaches complete programs with their $build installation to their declared targets', ({ checkout, dependency }) => {
     const code = 'require "libtmux"\n\nputs :active\n'
     const input = {
       ...artifact,
@@ -106,11 +109,11 @@ describe('Ruby native documentation adapter', () => {
         files: [{ path: 'examples/api/active.rb', content: code }],
       },
     }
-    const model = extractRuby(input, REVISION, {})
+    const model = extractRuby(input, REVISION, { held: {}, checkout })
     for (const id of input.examples.manifest.programs[0].api.symbols) {
       const symbol = model.symbols.find((entry) => entry.id === id)!
       expect(symbol.doc?.examples).toHaveLength(4)
-      expect(symbol.doc!.examples![0].code).toMatch(/^gem "libtmux", "\d[^"]*"$/m)
+      expect(symbol.doc!.examples![0].code).toMatch(dependency)
       expect(symbol.doc!.examples![1]).toMatchObject({
         lang: 'ruby', code,
         sourceUrl: `https://github.com/libtmux/libtmux-ruby/blob/${REVISION}/examples/api/active.rb`,

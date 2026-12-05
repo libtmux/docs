@@ -1,5 +1,5 @@
 import type { ApiModel, ApiProduct, ApiSymbol, DocBlock, Param, Signature, SymbolKind } from '../model.ts'
-import { attachCompleteRubyExamples, HELD_RUBY_PROGRAMS } from './ruby-examples.ts'
+import { attachCompleteRubyExamples, HELD_RUBY_PROGRAMS, type RubyExampleOptions } from './ruby-examples.ts'
 
 interface RubyPackage {
   name: string
@@ -183,7 +183,7 @@ function source(source: RubySource, artifact: RubyArtifact) {
  * export states no tmux release per program, as exports of earlier releases do (see
  * `HELD_RUBY_PROGRAMS`); an export built for a test passes its own, or none.
  */
-export function extractRuby(input: unknown, expectedRevision?: string, held: Readonly<Record<string, string>> = HELD_RUBY_PROGRAMS): ApiModel {
+export function extractRuby(input: unknown, expectedRevision?: string, options: RubyExampleOptions = {}): ApiModel {
   const artifact = assertArtifact(input, expectedRevision)
   const namespaceIds = new Set(artifact.namespaces.map((namespace) => namespace.id))
   const namespaces: ApiSymbol[] = artifact.namespaces.map((namespace) => {
@@ -234,7 +234,10 @@ export function extractRuby(input: unknown, expectedRevision?: string, held: Rea
     source: source(entry.source, artifact),
   }))
   const symbols = [...namespaces, ...aliases, ...methods]
-  attachCompleteRubyExamples(symbols, artifact.examples, artifact.source, artifact.packages, held)
+  attachCompleteRubyExamples(symbols, artifact.examples, artifact.source, artifact.packages, {
+    held: options.held ?? HELD_RUBY_PROGRAMS,
+    checkout: options.checkout,
+  })
   return {
     port: 'ruby',
     repo: artifact.source.repository,

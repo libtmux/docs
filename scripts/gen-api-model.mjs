@@ -695,7 +695,15 @@ for (const [port, cfg] of Object.entries(PORTS)) {
     }
     const artifact = JSON.parse(readFileSync(artifactPath, 'utf8'))
     const nativeExtractors = { raku: extractRakuArtifact, perl: extractPerlArtifact, ruby: extractRuby, lua: extractLua, powershell: extractPowerShell, julia: extractJulia, elixir: extractElixir, ocaml: extractOcamlArtifact, haskell: extractHaskellArtifact, clojure: extractClojure, lisp: extractCommonLisp, erlang: extractErlang }
-    model = nativeExtractors[port](artifact, head)
+    if (port === 'ruby' && selectedSource) {
+      const tags = git(checkout, 'tag', '--points-at', selectedSource)
+      if (tags === undefined) throw new Error('gen-api-model: cannot read release tags from the selected Ruby checkout')
+      model = extractRuby(artifact, head, {
+        checkout: { repository: process.env.LIBTMUX_DOCS_SOURCE_REPOSITORY || cfg.repo, tags: tags.split('\n') },
+      })
+    } else {
+      model = nativeExtractors[port](artifact, head)
+    }
     if (port === 'raku') {
       // The exporter runs in the library checkout, so its bytes and compiler are part of what the model claims.
       const producer = model.nativeProvenance.exporter
