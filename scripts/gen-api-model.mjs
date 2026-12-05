@@ -740,6 +740,12 @@ for (const [port, cfg] of Object.entries(PORTS)) {
       }
       const matchesExample = (path, content) => readExample(path)?.equals(Buffer.from(content)) ?? false
       model = extractLua(artifact, head, { releaseRock: releaseRock?.version, localCheckout, matchesExample })
+    } else if (port === 'ruby' && selectedSource) {
+      const tags = git(checkout, 'tag', '--points-at', selectedSource)
+      if (tags === undefined) throw new Error('gen-api-model: cannot read release tags from the selected Ruby checkout')
+      model = extractRuby(artifact, head, {
+        checkout: { repository: process.env.LIBTMUX_DOCS_SOURCE_REPOSITORY || cfg.repo, tags: tags.split('\n') },
+      })
     } else {
       model = nativeExtractors[port](artifact, head)
     }

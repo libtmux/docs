@@ -45,6 +45,31 @@ describe('complete native Ruby examples', () => {
   })
 
   it.each([
+    { repository: source.repository, tags: [] },
+    { repository: source.repository, tags: ['v0.1.0.alpha.2'] },
+    { repository: 'reader/libtmux-ruby', tags: ['v0.1.0.alpha.3'] },
+  ])('installs the example commit from $repository with tags $tags', (checkout) => {
+    const target = symbol()
+    attachCompleteRubyExamples([target], { ...bundle(), tmux_releases: { [file]: '3.6' } }, source, packages, { checkout })
+    const [, gemfile, program] = target.doc!.examples!
+    expect(gemfile!.intro).toContain('Bundler uses Git')
+    expect(gemfile!.code).toBe([
+      'source "https://rubygems.org"', '',
+      `git "https://github.com/${checkout.repository}.git",`,
+      `    ref: "${source.revision}",`,
+      '    glob: "gems/*/*.gemspec" do', '  gem "libtmux"', 'end', '',
+    ].join('\n'))
+    expect(program!.sourceUrl).toBe(`https://github.com/${checkout.repository}/blob/${source.revision}/${file}`)
+  })
+
+  it('installs the published gem at its port release tag', () => {
+    const target = symbol()
+    const checkout = { repository: source.repository, tags: ['v0.1.0.alpha.3'] }
+    attachCompleteRubyExamples([target], { ...bundle(), tmux_releases: { [file]: '3.6' } }, source, packages, { checkout })
+    expect(target.doc!.examples![1]!.code).toBe('source "https://rubygems.org"\n\ngem "libtmux", "0.1.0.alpha.3"\n')
+  })
+
+  it.each([
     ['missing file', { manifest: { programs: [program()] }, files: [] }, /Missing complete/],
     ['duplicate file', { ...bundle(), files: [{ path: file, content: code }, { path: file, content: code }] }, /Duplicate.*file/],
     ['empty file', { ...bundle(), files: [{ path: file, content: ' ' }] }, /Missing complete/],
@@ -82,7 +107,7 @@ describe('complete native Ruby examples', () => {
 
     it('attaches to none of its symbols, and attaches once released', () => {
       const target = symbol()
-      attachCompleteRubyExamples([target], bundle(), source, packages, held)
+      attachCompleteRubyExamples([target], bundle(), source, packages, { held })
       expect(target.doc!.examples).toEqual([{ lang: 'ruby', code: 'existing' }])
       attachCompleteRubyExamples([target], bundle(), source, packages, {})
       expect(target.doc!.examples).toHaveLength(5)
@@ -93,19 +118,19 @@ describe('complete native Ruby examples', () => {
       const input = { manifest: { programs: [program(), other] }, files: [{ path: file, content: code }, { path: other.path, content: code }] }
       const second = { ...symbol(), id: 'LibTmux::Server.other', publicId: 'LibTmux::Server.other', name: 'other' }
       const targets = [symbol(), second]
-      attachCompleteRubyExamples(targets, input, source, packages, held)
+      attachCompleteRubyExamples(targets, input, source, packages, { held })
       expect(targets.map((target) => target.doc!.examples!.length)).toEqual([1, 5])
     })
 
     it('is refused when the manifest does not select it', () => {
       const elsewhere = { 'examples/api/gone.rb': 'Fails alone.' }
-      expect(() => attachCompleteRubyExamples([symbol()], bundle(), source, packages, elsewhere)).toThrow(/Held Ruby example is not in the manifest: examples\/api\/gone\.rb/)
+      expect(() => attachCompleteRubyExamples([symbol()], bundle(), source, packages, { held: elsewhere })).toThrow(/Held Ruby example is not in the manifest: examples\/api\/gone\.rb/)
       const unselected = { manifest: { programs: [{ path: file, gem: 'libtmux' }] } }
-      expect(() => attachCompleteRubyExamples([symbol()], unselected, source, packages, held)).toThrow(/not in the manifest/)
+      expect(() => attachCompleteRubyExamples([symbol()], unselected, source, packages, { held })).toThrow(/not in the manifest/)
     })
 
     it('is refused without a reason', () => {
-      expect(() => attachCompleteRubyExamples([symbol()], bundle(), source, packages, { [file]: ' ' })).toThrow(/has no reason: examples\/api\/server\.rb/)
+      expect(() => attachCompleteRubyExamples([symbol()], bundle(), source, packages, { held: { [file]: ' ' } })).toThrow(/has no reason: examples\/api\/server\.rb/)
     })
   })
 
@@ -174,7 +199,7 @@ describe('complete native Ruby examples', () => {
     })
     const attach = (releases?: Record<string, string>) => {
       const symbols = targets()
-      attachCompleteRubyExamples(symbols, input(releases), source, everyVersion, HELD_RUBY_PROGRAMS)
+      attachCompleteRubyExamples(symbols, input(releases), source, everyVersion, { held: HELD_RUBY_PROGRAMS })
       return symbols
     }
     const intros = (symbols: ApiSymbol[]) => symbols.map((entry) => entry.doc!.examples!.length > 1 ? entry.doc!.examples![1].intro : undefined)
@@ -203,10 +228,10 @@ describe('complete native Ruby examples', () => {
       const releases = { [file]: '3.3a' }
       const only = { manifest: { programs: [program()] }, files: [{ path: file, content: code }], tmux_releases: releases }
       const target = symbol()
-      expect(() => attachCompleteRubyExamples([target], only, source, packages, HELD_RUBY_PROGRAMS)).not.toThrow()
+      expect(() => attachCompleteRubyExamples([target], only, source, packages, { held: HELD_RUBY_PROGRAMS })).not.toThrow()
       expect(target.doc!.examples).toHaveLength(5)
       const legacy = { manifest: only.manifest, files: only.files }
-      expect(() => attachCompleteRubyExamples([symbol()], legacy, source, packages, HELD_RUBY_PROGRAMS))
+      expect(() => attachCompleteRubyExamples([symbol()], legacy, source, packages, { held: HELD_RUBY_PROGRAMS }))
         .toThrow(/Held Ruby example is not in the manifest: examples\/api\/workspace_apply\.rb/)
     })
   })
@@ -215,6 +240,8 @@ describe('complete native Ruby examples', () => {
     expect(() => attachCompleteRubyExamples([symbol()], bundle(), { ...source, revision: 'master' }, packages))
       .toThrow(/full source revision/)
     expect(() => attachCompleteRubyExamples([symbol()], bundle(), { ...source, repository: '../libtmux-ruby' }, packages))
+      .toThrow(/repository/)
+    expect(() => attachCompleteRubyExamples([symbol()], bundle(), source, packages, { checkout: { repository: '../fork', tags: [] } }))
       .toThrow(/repository/)
   })
 })
