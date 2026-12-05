@@ -263,6 +263,12 @@ export function notApiReason(text: string, port?: string): string | undefined {
   const t = text.trim()
   if (port === 'haskell' && /^(?:next-X\.Y|X\.Y(?:[a-z]|-rcN?)?)$/.test(t)) return 'tmux release pattern'
   if (port === 'haskell' && t === 'With') return 'deadline variant suffix'
+  if (port === 'elixir') {
+    // The overview names these planned features before they have reference pages.
+    if (['Query', 'Batch', 'Plan', 'Observation', 'Tracker'].includes(t)) return 'planned Elixir feature'
+    if (t === 'ApplicationConnection') return 'example module'
+    if (t === 'r1:N') return 'capture row prefix'
+  }
   for (const { why, test } of NOT_API) {
     if (port === 'lisp' && why === 'configuration key' && /^libtmux(?:\.[\w-]+)*:[\w-]+$/.test(t)) continue
     if (test.test(t)) return why

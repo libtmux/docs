@@ -138,7 +138,8 @@ export function elixirStdlibHref(path: string, name?: string, arity?: number, ki
  * removed name stays unlinked instead of pointing at a page without it.
  */
 const ELIXIR_STDLIB_FUNCTIONS: readonly (readonly [module: string, name: string, arity: number])[] = [
-  ['Enum', 'member?', 2], ['JSON', 'encode!', 1], ['Supervisor', 'start_child', 2], ['Supervisor', 'restart_child', 2],
+  ['Enum', 'map', 2], ['Enum', 'member?', 2], ['Enum', 'to_list', 1], ['GenServer', 'call', 2],
+  ['JSON', 'encode!', 1], ['Supervisor', 'start_child', 2], ['Supervisor', 'restart_child', 2],
 ]
 
 /** The typespec grammar names these without a module. */

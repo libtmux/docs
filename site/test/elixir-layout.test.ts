@@ -3,7 +3,7 @@ import { fromMarkdown } from 'mdast-util-from-markdown'
 import type { ApiSymbol } from '@libtmux/api-model'
 import { ELIXIR_DECLARATION_COLUMNS } from '@libtmux/api-model'
 import { API_MODELS } from '../src/lib/api-models'
-import { usesNativeSignatures } from '../src/lib/api-sections'
+import { apiEntryFields, usesNativeSignatures } from '../src/lib/api-sections'
 import { apiSignatureLayouts, CODE_COLUMNS, codeWidthFailures, signatureSpans, supportsElixirSignatures } from '../src/lib/code-layout'
 import { productApiIndex } from '../src/lib/product-api'
 import { symbolMarkdownWithLayout } from '../src/lib/symbol-markdown'
@@ -69,6 +69,18 @@ describe('Elixir declarations', () => {
     const markdown = await symbolMarkdownWithLayout({ model, symbol: entry, index })
     const code = fromMarkdown(markdown).children.find((node) => node.type === 'code')
     expect(code).toMatchObject({ value: entry.signatures[0]!.raw })
+  })
+
+  it('shows an unconstrained type variable in the spec and omits a bound from its entry', async () => {
+    const entry = symbol('LibTmux.Control.with_connection/2')
+    const [signature] = entry.signatures
+    const layout = (await apiSignatureLayouts(entry, 'elixir')).get(signature!)!
+    const spans = signatureSpans(layout, index, entry, signature)
+    expect(spans.find((span) => span.text === 'var')).toEqual({ text: 'var', keyword: true, nonReference: true })
+    expect(spans.filter((span) => span.text === 'value' && span.link?.typeParameter)).toHaveLength(4)
+    const [parameter] = apiEntryFields(entry, 'elixir').typeParameters
+    expect(parameter?.name).toBe('value')
+    expect(parameter?.bound).toBeUndefined()
   })
 
   it('leave no type name in the committed model unresolved except those a language or a hidden module owns', () => {

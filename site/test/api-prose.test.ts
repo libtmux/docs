@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { fromMarkdown } from 'mdast-util-from-markdown'
-import { API_MODELS } from '../src/lib/api-models'
+import { API_MODELS, createApiIndex } from '../src/lib/api-models'
 import { symbolMarkdown } from '../src/lib/symbol-markdown'
 import { SymbolIndex, tokenizeDoc } from '@libtmux/api-model/reference'
 import { parseApiProse } from '@libtmux/api-model/reference'
@@ -13,6 +13,23 @@ import config from '../ec.config.mjs'
 import { codeLang } from '../src/lib/highlight'
 
 describe('shared API prose blocks', () => {
+  it('routes ExDoc guides from nested symbol pages and keeps section fragments', () => {
+    const model = API_MODELS.elixir!
+    const version = '0.1.3'
+    const index = createApiIndex(
+      { ...model, sources: model.sources!.map((source) => ({ ...source, version })) },
+      (symbol) => `/elixir/latest/reference/${symbol.slug}/`,
+    )
+    const links = index.docSpans('[Supervisor](supervised-control.html#store-the-handle) [Transport](advanced-execution.html) [Filter](filtering.html) [Recovery](recovery.html)')
+      .filter((span) => span.kind === 'link').map((span) => span.href)
+    expect(links).toEqual([
+      '/elixir/latest/guides/supervised-control/#store-the-handle',
+      '/elixir/latest/guides/advanced-execution/',
+      '/elixir/latest/guides/filtering/',
+      'https://libtmux.hexdocs.pm/0.1.3/recovery.html',
+    ])
+  })
+
   it('preserves fenced source instead of treating prompts, comments and bullets as prose', () => {
     expect(parseApiProse('Before.\n\n```python\n>>> values = [\n...     1,\n... ]\n[1]\n\n# literal\n- literal\n```\n\nAfter.')).toEqual([
       { kind: 'p', text: 'Before.' },

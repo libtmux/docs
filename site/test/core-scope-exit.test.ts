@@ -34,7 +34,7 @@ describe('the scope-exit steps of the Core home recordings', () => {
   it('are the ones the recordings name, and a port that adds one extends this list', () => {
     expect(ports.flatMap((port) => Object.entries(recording(port).capabilities).flatMap(([id, capability]) => capability.steps.filter((step) => step.scopeExit).map((step) => `${port}/${id}/${step.id}`))))
       .toEqual([
-        'csharp/typed-graph/kill', 'erlang/typed-graph/retire', 'go/typed-graph/kill', 'go/run-applications/kill', 'go/watch/kill', 'haskell/typed-graph/retire-server',
+        'csharp/typed-graph/kill', 'elixir/typed-graph/retire', 'erlang/typed-graph/retire', 'go/typed-graph/kill', 'go/run-applications/kill', 'go/watch/kill', 'haskell/typed-graph/retire-server',
         'lisp/typed-graph/stop-daemon', 'ocaml/typed-graph/close', 'ocaml/typed-graph/retire', 'raku/typed-graph/close', 'swift/typed-graph/kill',
       ])
   })

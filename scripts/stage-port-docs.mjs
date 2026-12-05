@@ -230,6 +230,15 @@ export function stagedPortGuides(port, artifact) {
   const nativeReferenceFiles = new Set()
   const nativeDeclarations = new Map()
   for (const redirect of sourceGuideRedirectsFor(port)) if (redirect.sourcePath) linkRoutes[redirect.sourcePath] = [redirect.target]
+  if (port === 'elixir') {
+    const { symbols } = JSON.parse(readFileSync(join(root, 'site/src/data/api/elixir.json'), 'utf8'))
+    for (const symbol of symbols) {
+      if (symbol.kind === 'function' && symbol.parent) {
+        const target = 'docs/' + symbol.parent + '.html#' + symbol.name
+        linkRoutes[target] = ['reference/' + symbol.slug]
+      }
+    }
+  }
   if (port === 'haskell') {
     const model = JSON.parse(readFileSync(join(root, 'site/src/data/api/haskell.json'), 'utf8'))
     if (model.revision !== artifact.source.revision) throw new Error('haskell: guide source differs from the Haskell API model')

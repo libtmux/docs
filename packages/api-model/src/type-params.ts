@@ -163,7 +163,9 @@ const julia: Parser = (text) => {
 /** `when item: Bound` of a spec, or the bare variable of `t(item)`. */
 const elixir: Parser = (text) => {
   const match = /^([a-z_]\w*)\s*(?::\s*([\s\S]+))?$/.exec(text.trim())
-  return match ? [make({ name: match[1]!, bound: match[2] })] : []
+  if (!match) return []
+  const bound = match[2]?.trim()
+  return [make({ name: match[1]!, bound: bound === 'var' ? undefined : bound })]
 }
 
 const ruby: Parser = (text) => {

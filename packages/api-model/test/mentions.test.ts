@@ -138,6 +138,20 @@ describe('distribution files, wire format names and query paths', () => {
   })
 })
 
+describe('Elixir lifecycle prose', () => {
+  it('leaves the known non-API spans plain without hiding unknown names', () => {
+    for (const text of ['Query', 'Batch', 'Plan', 'Observation', 'Tracker']) {
+      expect(notApiReason(text, 'elixir'), text).toBe('planned Elixir feature')
+      expect(notApiReason(text, 'ruby'), text).toBeUndefined()
+    }
+    expect(notApiReason('ApplicationConnection', 'elixir')).toBe('example module')
+    expect(notApiReason('r1:N', 'elixir')).toBe('capture row prefix')
+    for (const text of ['LibTmux.Query', 'MissingApi', 'Enum.not_defined/1']) {
+      expect(notApiReason(text, 'elixir'), text).toBeUndefined()
+    }
+  })
+})
+
 describe('a Raku core type', () => {
   const raku = { port: 'raku', version: '0', symbols: [{ id: 'LibTmux::Server', name: 'Server', kind: 'class', signatures: [], docs: [] }] }
   const models = { raku } as unknown as Record<string, ApiModel>

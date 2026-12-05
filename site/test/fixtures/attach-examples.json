@@ -455,7 +455,7 @@
     {
       "port": "elixir",
       "language": "elixir",
-      "sourceRevision": "cac4252bfc52069980d47db2b7803dc9b33f36f1",
+      "sourceRevision": "86ad4ca80f157adb0c11f6bf7c371b04ca5aa688",
       "sourceRepository": "libtmux/libtmux-elixir",
       "toolchain": [
         "Elixir 1.20.4",
@@ -473,7 +473,7 @@
       "files": [
         {
           "name": "connect.exs",
-          "sha256": "dde8e2bb0b70be37f0b3d423e7d6be322d6d8561709633fb99b16b47696fc8e6"
+          "sha256": "bd795bb2ea619edf356135a8dafd65382f81344f8def3937eee08f763e43e144"
         }
       ]
     },
