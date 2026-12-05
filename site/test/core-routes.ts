@@ -33,7 +33,9 @@ export function routesOf(port: string): Set<string> {
   // Staging writes these at build time from the port's repository: each guide, and an overview per section
   // the port does not author itself (scripts/stage-port-docs.mjs, stagedSectionsFor).
   if (SOURCE_GUIDE_PORTS.includes(port)) {
-    for (const guide of sourceGuidesFor(port)) for (const route of [guide.route, ...guide.aliases]) routes.add(route)
+    for (const guide of sourceGuidesFor(port)) {
+      if (!guide.optional) for (const route of [guide.route, ...guide.aliases]) routes.add(route)
+    }
     for (const section of stagedSectionsFor(port)) routes.add(section)
   }
   return routes

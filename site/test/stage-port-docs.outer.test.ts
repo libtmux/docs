@@ -116,6 +116,7 @@ it('marks native Lua guides whose bytes come from the checkout', () => {
     check(stage())
     expect(stagedSource('guides/overview')).toEqual({ repo, path: 'README.md', ref: revision })
     expect(stagedSource('guides/runtime')).toEqual({ repo, path: 'docs/runtime.md', workingCopy: true })
+    expect(stagedSource('guides/programs')).toEqual({ repo, path: 'docs/programs.md', workingCopy: true })
 
     readme.content = '# Guide with local changes\n'
     write(join(checkout, readme.path), readme.content)

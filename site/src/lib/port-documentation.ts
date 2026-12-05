@@ -31,6 +31,8 @@ export interface PortSourceGuide {
   /** Reader-facing metadata; the native source body and citation stay intact. */
   title?: string
   description?: string
+  /** Stage only when the selected native source includes this file. */
+  optional?: boolean
   route: string
   aliases: readonly string[]
   /** Verified task counterpart; does not create a redirect or change its URL. */
@@ -430,6 +432,7 @@ const PORT_DOCUMENTATION: Readonly<Record<string, PortDocumentation>> = {
       guide('docs/query.md', 'guides/query', 'core', { aliases: ['guides/source/query', 'concepts/queries', 'guides/querying-and-filtering'] }),
       guide('docs/snapshots.md', 'guides/snapshots', 'core'),
       guide('docs/creation.md', 'guides/creation', 'core'),
+      guide('docs/programs.md', 'guides/programs', 'core', { optional: true }),
       guide('docs/topology.md', 'guides/topology', 'core'),
       guide('docs/panes.md', 'guides/panes', 'core', { aliases: ['guides/source/panes', 'topics/pane-interaction', 'guides/capturing-output', 'guides/sending-keys'] }),
       guide('docs/control.md', 'guides/control', 'core', { aliases: ['guides/source/control', 'concepts/transports'] }),
