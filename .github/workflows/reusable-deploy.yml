@@ -79,8 +79,9 @@ on:
       require-current-pr:
         description: >
           Before PR publication, require the current open, same-repository
-          PR to match this run's tested source. Callers serialize publication
-          and cleanup in the same workflow queue. Non-PR versions are unchanged.
+          PR to match this run's tested source. Required for manual Lua PR
+          previews. Callers serialize publication and cleanup in the same
+          workflow queue. Non-PR versions are unchanged.
         required: false
         type: boolean
         default: false
@@ -299,7 +300,9 @@ jobs:
       # upstream job outputs, but must query current PR state on every upload
       # attempt. Match the verified artifact source to the tested merge too.
       - name: Require current tested pull request
-        if: inputs.require-current-pr && inputs.version-kind == 'pr'
+        if: >-
+          inputs.version-kind == 'pr' &&
+          (inputs.require-current-pr || (github.event_name == 'workflow_dispatch' && inputs.port == 'lua'))
         env:
           GH_TOKEN: ${{ github.token }}
           EVENT: ${{ github.event_name }}
@@ -309,8 +312,29 @@ jobs:
           TESTED_MERGE: ${{ github.sha }}
           PORT: ${{ inputs.port }}
           VERSION: ${{ inputs.version }}
+          REQUIRE_CURRENT_PR: ${{ inputs.require-current-pr }}
+          PREVIEW_ENVIRONMENT: ${{ inputs.environment }}
         run: |
           set -euo pipefail
+          if [[ "$EVENT" == workflow_dispatch && "$PORT" == lua ]]; then
+            [[ "$REPOSITORY" == libtmux/libtmux-lua && "$REQUIRE_CURRENT_PR" == true && "$PREVIEW_ENVIRONMENT" == docs-preview ]] || {
+              echo '::error::manual Lua previews require the current PR check and docs-preview environment' >&2
+              exit 1
+            }
+            # Dispatch github.sha is the workflow ref. The verified descriptor
+            # supplies the tested source; GitHub must still report that merge.
+            tested_merge=$(jq -er '.sourceSha' publication/publication.json)
+            [[ "$tested_merge" =~ ^[0-9a-f]{40}$ ]] || {
+              echo '::error::manual Lua preview artifact requires an exact source SHA' >&2
+              exit 1
+            }
+            preview=$(bash publisher/scripts/lua-preview-source.sh "$VERSION" "$tested_merge")
+            jq -e '.sameRepository == true' <<< "$preview" > /dev/null || {
+              echo '::error::fork previews cannot publish' >&2
+              exit 1
+            }
+            exit 0
+          fi
           [[ "$EVENT" == pull_request && -n "$PORT" && "$PR" =~ ^[1-9][0-9]*$ && "$VERSION" == "pr-$PR" && "$EXPECTED_HEAD" =~ ^[0-9a-f]{40}$ && "$TESTED_MERGE" =~ ^[0-9a-f]{40}$ ]] || {
             echo '::error::invalid tested pull request identity' >&2
             exit 1
