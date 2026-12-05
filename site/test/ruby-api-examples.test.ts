@@ -47,7 +47,12 @@ describe('verified complete Ruby API programs', () => {
     expect(markdown).toContain(`[Source example](${blocks[1].sourceUrl}).`)
     expect(blocks[1].code).toContain('require "libtmux"')
     expect(blocks[1].code).toContain('LibTmux::Server.start do')
-    expect(blocks[1].code).toContain('rescue StandardError => error')
+    if (example.sourceFile === 'examples/api/capture.rb') {
+      expect(blocks[1].code).toContain('raise "CLI exited with status #{status}" unless status == 0')
+      expect(blocks[1].code).toContain('raise "CLI did not greet Ada" unless greeting')
+    } else {
+      expect(blocks[1].code).toContain('rescue StandardError => error')
+    }
     expect(blocks[1].code).not.toContain('require_relative')
     expect(blocks[3].code.split('\n').slice(0, -1)).toEqual(example.expectedOutputs.at(-1))
     expect(blocks[0].code).toMatch(/^source "https:\/\/rubygems\.org"\n\ngem "libtmux[\w-]*", "\d[^"]*"\n$/)
