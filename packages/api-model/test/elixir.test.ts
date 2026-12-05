@@ -179,6 +179,36 @@ describe('ExDoc Markdown', () => {
     expect(doc.body ?? '').not.toContain('iex>')
   })
 
+  it('keeps a plain indented example together with its blank line and callback indentation', () => {
+    const code = [
+      'alias LibTmux.Server',
+      '',
+      'Server.with_owned(options, fn server ->',
+      '  Server.snapshot!(server)',
+      'end)',
+    ].join('\n')
+    const indented = code.split('\n').map((line) => line ? `    ${line}` : '').join('\n')
+    const { doc } = parseElixirDoc(`Runs a function.\n\n${indented}\n\nThe server stops when the call returns.`)
+    expect(doc.examples).toEqual([{ lang: 'elixir', code, intro: undefined }])
+    expect(doc.body).toBe('The server stops when the call returns.')
+  })
+
+  it('keeps indented paragraphs in Markdown prose', () => {
+    const { doc } = parseElixirDoc([
+      'Summary.',
+      '',
+      'A paragraph with a',
+      '    continuation.',
+      '',
+      '- A list item.',
+      '',
+      '    A second paragraph in the list item.',
+    ].join('\n'))
+    expect(doc.examples).toBeUndefined()
+    expect(doc.body).toContain('    continuation.')
+    expect(doc.body).toContain('    A second paragraph in the list item.')
+  })
+
   it('leaves a fenced block alone and treats a bare fence as Elixir', () => {
     const { doc } = parseElixirDoc('Summary.\n\n```\nServer.new(socket: "/tmp/tmux")\n```\n')
     expect(doc.examples).toEqual([{ lang: 'elixir', code: 'Server.new(socket: "/tmp/tmux")', intro: undefined }])
