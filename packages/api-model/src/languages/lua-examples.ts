@@ -69,6 +69,7 @@ export function attachCompleteLuaExamples(
           : `Save the complete program as \`${name}\`. Closing the library connection leaves the daemon running; the launcher owns its lifetime.`,
         sourceUrl: url(example.file),
         code,
+        sourcePath: example.file,
       },
       launcher === undefined
         ? {
