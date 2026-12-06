@@ -289,7 +289,10 @@ def destination(
     assert path.is_file(), f"Missing inventory page: {url}"
     if parsed.fragment:
         fragment = unquote(parsed.fragment)
-        ids = ids_by_path[path] if ids_by_path is not None and path in ids_by_path else page(path).ids
+        if ids_by_path is not None and path in ids_by_path:
+            ids = ids_by_path[path]
+        else:
+            ids = page(path).ids
         assert ids[fragment] == 1, f"Missing or duplicate inventory fragment: {url}"
 
 
