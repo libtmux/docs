@@ -93,7 +93,7 @@ permissions:
 
 jobs:
   identity:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     outputs:
       source-ref: ${{ steps.identity.outputs.source_ref }}
       matrix: ${{ steps.family.outputs.matrix }}
@@ -155,6 +155,10 @@ jobs:
     # Match the Clang 18/libc++ distribution used by the selected C++ preset.
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    env:
+      ASTRO_TELEMETRY_DISABLED: '1'
+      NODE_OPTIONS: '--max-old-space-size=6144'
+      PNPM_CONFIG_TRUST_LOCKFILE: 'true'
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.identity.outputs.matrix) }}
@@ -172,7 +176,7 @@ jobs:
         with:
           repository: ${{ inputs.source-repository || github.repository }}
           ref: ${{ needs.identity.outputs.source-ref }}
-          fetch-depth: 0
+          fetch-depth: 1
           path: port
           persist-credentials: false
 
@@ -265,17 +269,28 @@ jobs:
           path: python-mcp
           persist-credentials: false
 
-      # No dependency cache: this job checks out whichever ref it was asked
-      # to publish, and a cache it saved could be restored by a later
-      # default-branch run.
+      # Restore docs pnpm store safely; save only on trusted pushes or same-repo
+      # PRs (GitHub Actions isolates PR-scoped caches from default branches).
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
         with:
           package_json_file: docs/package.json
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version: '26'
-      - run: pnpm install --frozen-lockfile
+      - name: Restore docs pnpm store cache
+        id: pnpm-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.local/share/pnpm/store
+          key: pnpm-docs-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('docs/pnpm-lock.yaml') }}
+      - run: pnpm install --frozen-lockfile --store-dir ~/.local/share/pnpm/store
         working-directory: docs
+      - name: Save docs pnpm store cache
+        if: steps.pnpm-cache.outputs.cache-hit != 'true' && (github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository))
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.local/share/pnpm/store
+          key: pnpm-docs-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('docs/pnpm-lock.yaml') }}
 
       - name: Snapshot source inputs before native generation
         working-directory: docs
@@ -714,6 +729,20 @@ jobs:
             --luals "$GITHUB_WORKSPACE/docs-generator/.cache/tools/luals-3.19.1/bin/lua-language-server" \
             --output "$GITHUB_WORKSPACE/port/docs/_build"
 
+      - name: Restore Common Lisp toolchain and dependency cache
+        if: matrix.port == 'lisp'
+        id: lisp-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.local/share/mise
+            ~/.cache/common-lisp
+            ~/.cache/qlot
+            port/.qlot
+            port/.cache
+          key: lisp-docs-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('port/.tool-versions', 'port/mise.toml', 'port/qlfile', 'port/qlfile.lock') }}
+          restore-keys: |
+            lisp-docs-v1-${{ runner.os }}-${{ runner.arch }}-
       - name: Install Common Lisp documentation toolchain
         if: matrix.port == 'lisp'
         uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
@@ -722,13 +751,24 @@ jobs:
           working_directory: port
           cache: false
       - name: Install locked Common Lisp dependencies
-        if: matrix.port == 'lisp'
+        if: matrix.port == 'lisp' && steps.lisp-cache.outputs.cache-hit != 'true'
         working-directory: port
         run: mise run setup
       - name: Export Common Lisp API from the selected source
         if: matrix.port == 'lisp'
         working-directory: port
         run: mise run docs-artifact
+      - name: Save Common Lisp toolchain and dependency cache
+        if: matrix.port == 'lisp' && steps.lisp-cache.outputs.cache-hit != 'true' && (github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository))
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.local/share/mise
+            ~/.cache/common-lisp
+            ~/.cache/qlot
+            port/.qlot
+            port/.cache
+          key: lisp-docs-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('port/.tool-versions', 'port/mise.toml', 'port/qlfile', 'port/qlfile.lock') }}
 
       - name: Install selected Erlang runtime
         if: matrix.port == 'erlang'
@@ -892,7 +932,7 @@ jobs:
             export UV_FROZEN=true
           fi
           ./scripts/build-site.sh --ports "$LIBTMUX_DOCS_PORT" \
-            --versions "$LIBTMUX_DOCS_VERSION" "${reference_args[@]}" --skip-pagefind
+            --versions "$LIBTMUX_DOCS_VERSION" "${reference_args[@]}" --skip-shell --skip-pagefind
           if [[ "$LIBTMUX_DOCS_PORT" == py ]]; then
             test -s "_site/en/py/$LIBTMUX_DOCS_VERSION/api/objects.inv"
             test -s "_site/en/py/$LIBTMUX_DOCS_VERSION/api/api/index.html"

@@ -154,6 +154,7 @@ const heads = pageHeads(site, base)
 export default defineConfig({
   site,
   base,
+  publicDir: env.LIBTMUX_DOCS_PUBLIC_DIR || './public',
   output: 'static',
   // Trailing slashes keep the CloudFront directory-index function simple:
   // one rule, every URL ends in '/', no per-generator special cases.

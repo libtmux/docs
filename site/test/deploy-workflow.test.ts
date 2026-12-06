@@ -277,6 +277,7 @@ describe('immutable byte guard', () => {
       }
       mkdirSync(join(directory, 'publisher/scripts'), { recursive: true })
       copyFileSync(new URL('../../scripts/large-json.sh', import.meta.url), join(directory, 'publisher/scripts/large-json.sh'))
+    copyFileSync(new URL('../../scripts/skip-unchanged.mjs', import.meta.url), join(directory, 'publisher/scripts/skip-unchanged.mjs'))
       writeFileSync(join(directory, 'env'), '')
       writeFileSync(join(directory, 'aws'), `#!${process.execPath}
 const fs = require('node:fs')
@@ -620,6 +621,7 @@ describe('large JSON in the reusable publisher', { timeout: 30_000 }, () => {
     scratch.push(directory)
     mkdirSync(join(directory, 'publisher/scripts'), { recursive: true })
     copyFileSync(new URL('../../scripts/large-json.sh', import.meta.url), join(directory, 'publisher/scripts/large-json.sh'))
+    copyFileSync(new URL('../../scripts/skip-unchanged.mjs', import.meta.url), join(directory, 'publisher/scripts/skip-unchanged.mjs'))
     for (const path of large) writeSized(join(directory, 'dist', path), CLOUDFRONT_LIMIT + 1)
     for (const path of small) writeSized(join(directory, 'dist', path), 1_000_000)
     writeSized(join(directory, 'dist/at-the-limit.json'), CLOUDFRONT_LIMIT)
@@ -643,7 +645,7 @@ describe('large JSON in the reusable publisher', { timeout: 30_000 }, () => {
     const directory = workspace(large, ['docs.json', 'guides/_astro/more.json'])
     sync(directory, 'en/py/latest', MUTABLE)
     expect(expectLargeJsonGzipped(directory, 'dist', 's3://docs-test/en/py/latest', MUTABLE)).toEqual([...large].sort())
-    const deleting = recordedCommands(directory).find((args) => args[1] === 'sync')!
+    const deleting = recordedCommands(directory).find((args) => args[1] === 'sync' && args.includes('--delete'))!
     expect(deleting).toContain('--delete')
     expect(deleting.filter((arg, index) => deleting[index - 1] === '--exclude' && arg.endsWith('.json')).sort())
       .toEqual(['_astro/catalog.json', 'reference/data/index.json', 'targets.json'])
@@ -691,6 +693,44 @@ describe('large JSON in the reusable publisher', { timeout: 30_000 }, () => {
     const checkout = reusable.slice(reusable.lastIndexOf('\n      - ', path), path)
     expect(checkout).toContain('actions/checkout')
     expect(checkout).not.toMatch(/\bif:/)
+  })
+
+  it('skips byte-identical files and syncs _astro with high concurrency', () => {
+    const directory = workspace([])
+    const unchangedHtml = join(directory, 'dist/index.html')
+    const unchangedAsset = join(directory, 'dist/_astro/app.js')
+    const body = readFileSync(unchangedHtml)
+    const assetBody = readFileSync(unchangedAsset)
+    const md5 = (buf: Buffer) => {
+      const { createHash } = require('node:crypto')
+      return createHash('md5').update(buf).digest('hex')
+    }
+    const env = recordingAws(directory, { BUCKET: 'docs-test', PREFIX: 'en/lisp/latest', CACHE_CONTROL: MUTABLE, RUNNER_TEMP: directory })
+    writeFileSync(join(directory, 'bin/aws'), `#!/bin/bash
+printf "%s\\0" "$#" "$@" >> "$AWS_RECORD"
+if [[ "$1 $2" == "s3api list-objects-v2" ]]; then
+  cat <<'JSON'
+[
+  {"Key":"en/lisp/latest/index.html","ETag":"\\"${md5(body)}\\"","Size":${body.length},"LastModified":"2026-11-01T00:00:00Z"},
+  {"Key":"en/lisp/latest/_astro/app.js","ETag":"\\"${md5(assetBody)}\\"","Size":${assetBody.length},"LastModified":"2026-11-01T00:00:00Z"}
+]
+JSON
+fi
+`, { mode: 0o755 })
+    const result = spawnSync('bash', ['-c', stepBody(reusable, "Sync to this call's own prefix")], {
+      cwd: directory, encoding: 'utf8', timeout: 20000, env,
+    })
+    expect(result.error, result.stderr).toBeUndefined()
+    expect(result.status, result.stderr).toBe(0)
+    expect(result.stderr).toContain('2 of 4 file(s) unchanged, 2 to upload')
+    const { statSync } = require('node:fs')
+    expect(statSync(unchangedHtml).mtimeMs).toBe(0)
+    expect(statSync(unchangedAsset).mtimeMs).toBe(0)
+    const commands = recordedCommands(directory)
+    expect(commands).toContainEqual(['configure', 'set', 'default.s3.max_concurrent_requests', '64'])
+    const astroSync = commands.find((args) => args[0] === 's3' && args[1] === 'sync' && args[2].includes('_astro'))
+    expect(astroSync).toBeDefined()
+    expect(astroSync).not.toContain('--delete')
   })
 })
 
