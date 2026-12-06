@@ -382,7 +382,7 @@ jobs:
         run: |
           set -euo pipefail
           . publisher/scripts/large-json.sh
-          aws configure set default.s3.max_concurrent_requests 32
+          aws configure set default.s3.max_concurrent_requests 64
           # Retain old hashes for cached HTML, and skip unchanged files marked
           # by skip-unchanged.mjs. Every sync remains inside this call's prefix.
           # A JSON file above CloudFront's compression limit stays out of

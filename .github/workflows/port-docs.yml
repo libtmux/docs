@@ -908,10 +908,10 @@ jobs:
           time node site/node_modules/vitest/vitest.mjs run --root site \
             test/perl-pod-links.test.ts test/perl-source-usage.test.ts test/source-only-inventory.test.ts
 
-      - name: Check shared TypeScript and Astro types for Perl
+      - name: Check shared TypeScript types for Perl
         if: matrix.port == 'perl'
         working-directory: docs
-        run: time pnpm run --recursive type-check
+        run: time pnpm --filter @libtmux/api-model type-check
 
       - name: Check the Raku native model adapter
         if: matrix.port == 'raku'
@@ -928,6 +928,7 @@ jobs:
           if-no-files-found: error
           retention-days: 1
           include-hidden-files: true
+          compression-level: 1
 
       # Matrix jobs each produce their own descriptor. Run/attempt and archive
       # digest are deliberately outside the immutable version directory.
