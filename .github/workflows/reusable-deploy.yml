@@ -335,6 +335,9 @@ jobs:
           role-to-assume: ${{ secrets.role-arn }}
           aws-region: ${{ inputs.aws-region }}
 
+      - name: Configure S3 transfer concurrency
+        run: aws configure set default.s3.max_concurrent_requests 64
+
       - name: Protect immutable tag contents
         if: inputs.version-kind == 'tag'
         env:
