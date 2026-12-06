@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro'
-import { API_MODELS } from '../../lib/api-models'
+import { API_MODELS, apiSymbolById } from '../../lib/api-models'
 import { pageSlug, sourceUrl, symbolsForProduct } from '@libtmux/api-model/reference'
 import { symbolMarkdownWithLayout } from '../../lib/symbol-markdown'
 import { productApiHref } from '../../lib/product-api'
@@ -46,7 +46,7 @@ export async function getStaticPaths() {
 export const GET: APIRoute = async ({ props, site }) => {
   const { port, id } = props as { port: string; id: string }
   const model = API_MODELS[port]
-  const symbol = model?.symbols.find((s) => s.id === id)
+  const symbol = model ? apiSymbolById(model, id) : undefined
   if (!model || !symbol) return new Response('Not found', { status: 404 })
 
   const origin = (site?.origin ?? 'https://libtmux.org').replace(/\/$/, '')

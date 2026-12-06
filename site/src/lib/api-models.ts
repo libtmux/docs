@@ -503,5 +503,17 @@ export function mentionsOf(port: string, symbolId: string): MentionIndex['mentio
   return mentionsBySymbol.get(`${port} ${symbolId}`) ?? []
 }
 
+const apiSymbolsById = new WeakMap<ApiModel, Map<string, ApiSymbol>>()
+
+/** Resolve a symbol within a model by id in O(1), avoiding embedding model/symbol graphs in serialized route props. */
+export function apiSymbolById(model: ApiModel, id: string): ApiSymbol | undefined {
+  let byId = apiSymbolsById.get(model)
+  if (!byId) {
+    byId = new Map(model.symbols.map((symbol) => [symbol.id, symbol]))
+    apiSymbolsById.set(model, byId)
+  }
+  return byId.get(id)
+}
+
 /** The letter a port's A-Z symbol index opens on, for the link from its reference index. */
 export { firstLetter as symbolIndexLetter } from './symbol-index'

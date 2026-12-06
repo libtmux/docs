@@ -15,7 +15,7 @@ import { isIndexSource } from '../../lib/markdown-twins'
 export async function getStaticPaths() {
   const context = nativeShellContext()
   if (context) return context.pages.map((page) => ({
-    params: { slug: page.path.replace(/\/$/, '') || undefined }, props: { context, page },
+    params: { slug: page.path.replace(/\/$/, '') || undefined }, props: { nativePath: page.path },
   }))
   const port = process.env.LIBTMUX_DOCS_PORT
   const entries = await getCollection('api', (e) => !port || e.data.port === port)
@@ -25,7 +25,12 @@ export async function getStaticPaths() {
   }))
 }
 
-const { entry, context, page } = Astro.props
+const { entry, nativePath } = Astro.props as {
+  entry?: Awaited<ReturnType<typeof getCollection<'api'>>>[number]
+  nativePath?: string
+}
+const context = nativePath !== undefined ? nativeShellContext() : undefined
+const page = context?.pages.find((candidate) => candidate.path === nativePath)
 const rendered = entry ? await render(entry) : undefined
 const Content = rendered?.Content
 

@@ -2,15 +2,16 @@ import type { APIRoute } from 'astro'
 import { sourceUrl } from '@libtmux/api-model/reference'
 import { symbolMarkdownWithLayout } from '../../../../lib/symbol-markdown'
 import { tmuxCatalogLinksForSource } from '../../../../lib/tmux-catalog'
-import { tmuxReferenceContext, tmuxReferenceIndex, tmuxReferencePaths, tmuxReferenceRoutes, tmuxReferenceUrl, tmuxSourceCommands, tmuxSourceModel } from '../../../../lib/tmux-reference'
+import { tmuxReferenceContext, tmuxReferenceIndex, tmuxReferencePaths, tmuxReferenceRoutes, tmuxReferenceSymbol, tmuxReferenceUrl, tmuxSourceCommands, tmuxSourceModel } from '../../../../lib/tmux-reference'
 
 export function getStaticPaths() {
   return tmuxReferenceRoutes().filter(({ symbol }) => symbol).map(({ version, symbol }) => ({
-    params: { version, slug: symbol!.slug }, props: { version, symbol: symbol! },
+    params: { version, slug: symbol!.slug }, props: { version, symbolId: symbol!.id },
   }))
 }
 export const GET: APIRoute = async ({ props, site }) => {
-  const { version, symbol } = props
+  const { version, symbolId } = props as { version: string; symbolId: string }
+  const symbol = tmuxReferenceSymbol(version, symbolId)!
   const model = tmuxSourceModel(version)
   return new Response(await symbolMarkdownWithLayout({
     model, symbol, version, index: tmuxReferenceIndex(version),

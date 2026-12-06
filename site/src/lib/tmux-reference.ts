@@ -201,6 +201,11 @@ function modelIndices(model: TmuxSourceModel) {
   return cached
 }
 
+/** Look up a tmux C symbol by id using the cached per-version index. */
+export function tmuxReferenceSymbol(version: string, id: string): ApiSymbol | undefined {
+  return modelIndices(tmuxSourceModel(version)).symbolById.get(id)
+}
+
 /**
  * The C function that lists a command at one scope in a release. A release that dispatches inline has
  * none, so the scope's column leads to the command's own function, where the dispatch is, unless the

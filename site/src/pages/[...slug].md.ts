@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro'
 import { getCollection, type CollectionEntry } from 'astro:content'
 import { sourceUrl } from '@libtmux/api-model/reference'
-import { API_MODELS } from '../lib/api-models'
+import { API_MODELS, apiSymbolById } from '../lib/api-models'
 import { productApiAlternatives, productApiHref, productApiRedirects, productApiRoutes } from '../lib/product-api'
 import { symbolMarkdownWithLayout } from '../lib/symbol-markdown'
 import { buildLocale } from '../i18n/resolve'
@@ -70,7 +70,7 @@ export const GET: APIRoute = async ({ props, site }) => {
     return new Response(markdownDocument(llmsPage(route.entry, origin, import.meta.env.BASE_URL)), { headers })
   }
   const model = API_MODELS[route.port]
-  const symbol = model.symbols.find((entry) => entry.id === route.id)!
+  const symbol = apiSymbolById(model, route.id)!
   let defaults: Record<string, string> = {}
   try { defaults = JSON.parse(process.env.LIBTMUX_DOCS_PORT_DEFAULTS || '{}') } catch { /* Local defaults are latest. */ }
   return new Response(await symbolMarkdownWithLayout({

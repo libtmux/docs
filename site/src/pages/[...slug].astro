@@ -4,8 +4,7 @@ import DocPage from '../components/docs/DocPage.astro'
 import RedirectPage from '../components/docs/RedirectPage.astro'
 import McpTools from '../components/mcp/Tools.astro'
 import ProductApiPage from '../components/api/ProductApiPage.astro'
-import { API_MODELS } from '../lib/api-models'
-import type { ApiModel, ApiSymbol } from '@libtmux/api-model'
+import { API_MODELS, apiSymbolById } from '../lib/api-models'
 import { productApiRedirects, productApiRoutes } from '../lib/product-api'
 import { buildTarget } from '../lib/versions'
 import ProtocolReference from '../components/mcp/ProtocolReference.astro'
@@ -34,7 +33,7 @@ export async function getStaticPaths() {
     { params: { slug: 'mcp/tools' }, props: { globalPage: 'tools' } },
   ] : []
   const reference = locale === DEFAULT_LOCALE ? productApiRoutes(API_MODELS, port, defaults, buildTarget(process.env).version)
-    .map(({ path, ...props }) => ({ params: { slug: path }, props })) : []
+    .map(({ path, model, symbol, version }) => ({ params: { slug: path }, props: { modelPort: model.port, symbolId: symbol.id, version } })) : []
   const protocol = locale === DEFAULT_LOCALE ? mcpReferenceRoutes(port, defaults, buildTarget(process.env).version)
     .map(({ path, port: mcpPort, ...props }) => ({ params: { slug: path }, props: { ...props, mcpPort } })) : []
   if (locale === DEFAULT_LOCALE) {
@@ -67,14 +66,16 @@ interface Props {
   placeholderLocale?: Locale
   globalPage?: string
   version?: string
-  model?: ApiModel
-  symbol?: ApiSymbol
+  modelPort?: string
+  symbolId?: string
   mcpPort?: string
   toolName?: string
   section?: McpSection
   itemSlug?: string
 }
-const { entry, placeholderLocale, globalPage, version, model, symbol, mcpPort, section, itemSlug, redirect } = Astro.props
+const { entry, placeholderLocale, globalPage, version, modelPort, symbolId, mcpPort, section, itemSlug, redirect } = Astro.props
+const model = modelPort ? API_MODELS[modelPort] : undefined
+const symbol = model && symbolId ? apiSymbolById(model, symbolId) : undefined
 const destination = globalPage === 'tmux' && buildLocale() !== DEFAULT_LOCALE
   ? `${localeRoot(DEFAULT_LOCALE)}tmux/`
   : redirect !== undefined ? redirectDestination(import.meta.env.BASE_URL, redirect) : undefined
