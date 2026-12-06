@@ -96,6 +96,27 @@ jobs:
           LIBTMUX_DOCS_FSHARP_SDK: ${{ matrix.sdk }}
         run: node site/node_modules/vitest/vitest.mjs run --root packages/api-model test/fsharp.test.ts
 
+  success:
+    name: Success
+    runs-on: ubuntu-slim
+    if: always()
+    needs: [changes, python, fsharp-records, browser-matrix, test]
+    steps:
+      - name: Verify required CI results
+        env:
+          CHANGES_RESULT: ${{ needs.changes.result }}
+          PYTHON_RESULT: ${{ needs.python.result }}
+          FSHARP_RESULT: ${{ needs.fsharp-records.result }}
+          BROWSER_MATRIX_RESULT: ${{ needs.browser-matrix.result }}
+          TEST_RESULT: ${{ needs.test.result }}
+        run: |
+          for name in CHANGES_RESULT PYTHON_RESULT FSHARP_RESULT; do
+            val="${!name}"
+            [[ "$val" == success || "$val" == skipped ]] || { echo "$name=$val"; exit 1; }
+          done
+          [[ "$BROWSER_MATRIX_RESULT" == success ]] || { echo "BROWSER_MATRIX_RESULT=$BROWSER_MATRIX_RESULT"; exit 1; }
+          [[ "$TEST_RESULT" == success ]] || { echo "TEST_RESULT=$TEST_RESULT"; exit 1; }
+
   browser-matrix:
     name: Browser matrix (${{ matrix.shard }}/4)
     runs-on: ubuntu-latest
@@ -136,27 +157,6 @@ jobs:
         env:
           PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/ms-playwright
         run: node site/scripts/check-dev.mjs --shard=${{ matrix.shard }}/4
-
-  success:
-    name: Success
-    runs-on: ubuntu-slim
-    if: always()
-    needs: [changes, python, fsharp-records, browser-matrix, test]
-    steps:
-      - name: Verify required CI results
-        env:
-          CHANGES_RESULT: ${{ needs.changes.result }}
-          PYTHON_RESULT: ${{ needs.python.result }}
-          FSHARP_RESULT: ${{ needs.fsharp-records.result }}
-          BROWSER_MATRIX_RESULT: ${{ needs.browser-matrix.result }}
-          TEST_RESULT: ${{ needs.test.result }}
-        run: |
-          for name in CHANGES_RESULT PYTHON_RESULT FSHARP_RESULT; do
-            val="${!name}"
-            [[ "$val" == success || "$val" == skipped ]] || { echo "$name=$val"; exit 1; }
-          done
-          [[ "$BROWSER_MATRIX_RESULT" == success ]] || { echo "BROWSER_MATRIX_RESULT=$BROWSER_MATRIX_RESULT"; exit 1; }
-          [[ "$TEST_RESULT" == success ]] || { echo "TEST_RESULT=$TEST_RESULT"; exit 1; }
 
   test:
     runs-on: ubuntu-latest
