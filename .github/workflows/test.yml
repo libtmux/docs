@@ -153,6 +153,8 @@ jobs:
         env:
           PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/ms-playwright
         run: pnpm --filter @libtmux/site exec playwright install --with-deps chromium
+      - name: Stage cached source guides
+        run: node scripts/stage-port-docs.mjs --cached
       - name: Fresh browser matrix shard ${{ matrix.shard }}/4
         env:
           PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/ms-playwright
