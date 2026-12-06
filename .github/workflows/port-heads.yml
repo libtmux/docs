@@ -26,6 +26,11 @@ on:
   schedule:
     - cron: '41 7 * * 1'
   workflow_dispatch:
+    inputs:
+      family:
+        description: Library family slug such as lua or java, or all
+        type: string
+        default: all
 
 permissions:
   contents: read
@@ -51,10 +56,13 @@ jobs:
           node-version: '26'
       - run: pnpm install --frozen-lockfile
       - id: matrix
-        run: node scripts/check-port-heads.mjs matrix
+        env:
+          FAMILY: ${{ github.event_name == 'schedule' && 'all' || inputs.family }}
+        run: node scripts/check-port-heads.mjs matrix "$FAMILY"
 
   build:
     needs: matrix
+    if: ${{ fromJSON(needs.matrix.outputs.matrix).include[0] != null }}
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.matrix.outputs.matrix) }}
@@ -78,6 +86,7 @@ jobs:
   # port head's own docs tooling, against docs main.
   native:
     needs: matrix
+    if: ${{ fromJSON(needs.matrix.outputs.own).include[0] != null }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:

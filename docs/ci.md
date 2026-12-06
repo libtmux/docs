@@ -545,14 +545,22 @@ regenerates its API model and guides from the port's head, so a new package or
 README badge service in the port can break that build while this repository's
 CI, which reads committed models and guides, stays green.
 
-The `build` job calls [`port-docs.yml`](../.github/workflows/port-docs.yml), the
-workflow every port publish calls, once per library family (a core port and its
-wrappers) with the port's repository, the head commit of its default branch,
-`publish: false` and the `latest` trunk identity. Every port therefore runs its
-own exporters, toolchains and `build-site.sh` exactly as a release does, wrapper
-legs set only the wrapper's `LIBTMUX_DOCS_CHECKOUT_<PORT>`, and no
-`reusable-deploy.yml` job follows, so nothing is deployed. The matrix
-(`scripts/check-port-heads.mjs matrix`) resolves each head with `git ls-remote`.
+When running the workflow manually, set `family` to a core port slug such as
+`lua` or `java`. The `java` family includes Clojure, Kotlin and Scala. Leave
+`family` at `all` to check every family, as the weekly run does.
+
+This command runs the Lua check using the workflow on `main`.
+
+```console
+$ gh workflow run port-heads.yml --repo libtmux/docs --ref main -f family=lua
+```
+
+The `native` job runs Lua and Ruby's own exporters. The `build` job calls
+[`port-docs.yml`](../.github/workflows/port-docs.yml) for the other selected
+families, including their wrappers. It passes each family's default-branch
+head, `publish: false` and the `latest` trunk identity. The planner
+(`scripts/check-port-heads.mjs matrix [family]`) resolves only the selected
+heads with `git ls-remote`.
 
 To allow this, `port-docs.yml` has one optional input, `source-repository`
 (string, default empty). Empty keeps today's behavior, building the calling
@@ -561,9 +569,9 @@ identity step lists and which the matrix checks against `ports.ts`.
 `port-docs-identity.sh` also accepts a `schedule` event, treated like a dispatch
 that names its inputs, and refuses it when `publish` is true.
 
-The `badges` job runs `scripts/check-port-badges.mjs` over each family's staged
-guides at the same head. It lists every unmapped badge with port, file and URL,
-where the build stops at the first.
+The `badges` job runs `scripts/check-port-badges.mjs` over the selected families'
+staged guides at the same heads. It lists each unmapped badge with its port,
+file and URL.
 
 ## Secrets this scheme expects
 
