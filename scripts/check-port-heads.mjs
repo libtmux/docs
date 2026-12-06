@@ -4,9 +4,9 @@
  * each naming the family's repository, the head commit of its default branch,
  * and the ports built from it.
  *
- * `node scripts/check-port-heads.mjs matrix` writes `matrix=<json>` to
- * $GITHUB_OUTPUT and prints it. The head is resolved with `git ls-remote`, so a
- * leg builds one fixed commit however long the queue is.
+ * `node scripts/check-port-heads.mjs matrix [family]` writes the job matrices to
+ * $GITHUB_OUTPUT and prints them. Select a core port slug or leave `all` to
+ * check every family. Each leg resolves its head once with `git ls-remote`.
  */
 import { spawnSync } from 'node:child_process'
 import { appendFileSync } from 'node:fs'
@@ -21,9 +21,12 @@ import { PORTS } from '../site/src/lib/ports.ts'
 export const OWN_WORKFLOW = ['lua', 'ruby']
 
 /** One leg per core port; its wrappers share its repository and are built with it. */
-export function matrix(headOf = defaultBranchHead, { own = false } = {}) {
+export function matrix(headOf = defaultBranchHead, { own = false, family = 'all' } = {}) {
+  const families = PORTS.filter((port) => !port.parentLibrary && (family === 'all' || port.slug === family))
+  if (families.length === 0) throw new Error(`unknown port-heads family ${JSON.stringify(family)}. Use a core port slug or "all".`)
+
   return {
-    include: PORTS.filter((port) => !port.parentLibrary && OWN_WORKFLOW.includes(port.slug) === own).map((port) => ({
+    include: families.filter((port) => OWN_WORKFLOW.includes(port.slug) === own).map((port) => ({
       port: port.slug,
       repo: port.repo,
       ref: headOf(port.repo),
@@ -40,10 +43,15 @@ function defaultBranchHead(repo) {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  if (process.argv[2] !== 'matrix') throw new Error('usage: check-port-heads.mjs matrix')
-  const all = matrix(defaultBranchHead, { own: false })
-  const own = matrix(defaultBranchHead, { own: true })
-  const outputs = { matrix: JSON.stringify(all), own: JSON.stringify(own), badges: JSON.stringify({ include: [...all.include, ...own.include] }) }
+  const [command, family = 'all', ...extra] = process.argv.slice(2)
+  if (command !== 'matrix' || extra.length) throw new Error('usage: check-port-heads.mjs matrix [family]')
+  const shared = matrix(defaultBranchHead, { family })
+  const own = matrix(defaultBranchHead, { family, own: true })
+  const outputs = {
+    matrix: JSON.stringify(shared),
+    own: JSON.stringify(own),
+    badges: JSON.stringify({ include: [...shared.include, ...own.include] }),
+  }
   for (const [name, json] of Object.entries(outputs)) {
     if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `${name}=${json}\n`)
     console.log(`${name}=${json}`)
