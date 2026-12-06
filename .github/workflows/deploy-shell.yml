@@ -30,6 +30,9 @@ on:
 permissions:
   contents: read
 
+env:
+  NODE_OPTIONS: --max-old-space-size=6144
+
 concurrency:
   group: deploy-shell
   # Let each production sync finish before the next one starts.

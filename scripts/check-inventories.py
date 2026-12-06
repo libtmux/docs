@@ -6,11 +6,13 @@ from __future__ import annotations
 import argparse
 import ast
 import json
+import os
 import re
 import subprocess
 import sys
 import tempfile
 from collections import Counter
+from concurrent.futures import ProcessPoolExecutor
 from functools import cache
 from html.parser import HTMLParser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -253,13 +255,29 @@ def metadata(path: Path) -> DocumentOwner | None:
     return None if parser.shell_export else parser.value
 
 
+def _scan_html(path: Path) -> tuple[Path, Counter[str], DocumentOwner | None]:
+    """Read one rendered HTML file once and extract its IDs and inventory head metadata."""
+    html = path.read_text()
+    ids = Page(html, links=False).ids
+    meta_parser = Metadata()
+    head_end = html.find("</head>")
+    meta_parser.feed(html[: head_end + 7] if head_end >= 0 else html)
+    owner = None if meta_parser.shell_export else meta_parser.value
+    return path, ids, owner
+
+
 @cache
 def page(path: Path) -> Page:
     """Cache fragment counts for repeatedly referenced documents."""
     return Page(path.read_text(), links=False)
 
 
-def destination(root: Path, prefix: str, url: str) -> None:
+def destination(
+    root: Path,
+    prefix: str,
+    url: str,
+    ids_by_path: dict[Path, Counter[str]] | None = None,
+) -> None:
     """Require a destination inside the assembly and a unique fragment."""
     parsed = urlsplit(url)
     assert parsed.path.startswith(prefix), f"Inventory URL escapes {prefix}: {url}"
@@ -271,7 +289,8 @@ def destination(root: Path, prefix: str, url: str) -> None:
     assert path.is_file(), f"Missing inventory page: {url}"
     if parsed.fragment:
         fragment = unquote(parsed.fragment)
-        assert page(path).ids[fragment] == 1, f"Missing or duplicate inventory fragment: {url}"
+        ids = ids_by_path[path] if ids_by_path is not None and path in ids_by_path else page(path).ids
+        assert ids[fragment] == 1, f"Missing or duplicate inventory fragment: {url}"
 
 
 def records(path: Path, base: str) -> dict[tuple[str, str], str]:
@@ -451,6 +470,21 @@ def audit(root: Path, prefix: str, consumers: bool) -> dict[str, AuditValue]:
         "Full inventory catalog has the wrong deployment prefix"
     )
     manifest = json.loads((root / "versions.json").read_text())
+    all_html = sorted(path.resolve() for path in root.rglob("*.html"))
+    if len(all_html) >= 64:
+        workers = min(os.cpu_count() or 4, 8)
+        with ProcessPoolExecutor(max_workers=workers) as pool:
+            scanned = {
+                path: (ids, owner)
+                for path, ids, owner in pool.map(_scan_html, all_html, chunksize=256)
+            }
+    else:
+        scanned = {path: (ids, owner) for path, ids, owner in map(_scan_html, all_html)}
+    ids_by_path: dict[Path, Counter[str]] = {path: pair[0] for path, pair in scanned.items()}
+    owners_by_path: dict[Path, DocumentOwner | None] = {
+        path: pair[1] for path, pair in scanned.items()
+    }
+    checked_uris: set[str] = set()
     total = 0
     owned_documents = 0
     for path, catalog in catalogs:
@@ -490,14 +524,19 @@ def audit(root: Path, prefix: str, consumers: bool) -> dict[str, AuditValue]:
             ), f"Wrong label URL: {target['key']}"
         assert labels == expected, f"Inventory/catalog label mismatch: {path}"
         for uri in sorted(set(inventory.values())):
-            destination(root, prefix, uri)
+            if uri not in checked_uris:
+                destination(root, prefix, uri, ids_by_path)
+                checked_uris.add(uri)
         total += len(inventory)
         documents = {target["href"] for target in catalog["targets"] if target["category"] == "doc"}
-        for file in path.parent.rglob("*.html"):
-            relative = file.relative_to(path.parent)
+        catalog_root = path.parent.resolve()
+        for file in all_html:
+            if not file.is_relative_to(catalog_root):
+                continue
+            relative = file.relative_to(catalog_root)
             if full and relative.parts[0] in manifest["ports"]:
                 continue  # Scoped catalogs cover all built versions, including nondefaults.
-            owner = metadata(file)
+            owner = owners_by_path[file]
             if not owner or owner.get("exclude"):
                 continue
             if tmux_default and owner["scope"] not in ("site", f"tmux@{tmux_default}"):
@@ -534,7 +573,9 @@ def audit(root: Path, prefix: str, consumers: bool) -> dict[str, AuditValue]:
             base += "/"
         items = records(path, base)
         for uri in sorted(set(items.values())):
-            destination(root, prefix, uri)
+            if uri not in checked_uris:
+                destination(root, prefix, uri, ids_by_path)
+                checked_uris.add(uri)
         legacy.append({"path": str(path.relative_to(root)), "records": len(items)})
     result: dict[str, AuditValue] = {
         "catalogs": len(catalogs),

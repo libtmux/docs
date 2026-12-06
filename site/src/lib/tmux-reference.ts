@@ -177,6 +177,29 @@ export function tmuxReferenceTree(version = 'latest') {
   return referenceTreeFor('tmux', model, navigation(model).tree)
 }
 const scopeFunctions = new Map<string, ApiSymbol | undefined>()
+const modelIndicesCache = new WeakMap<TmuxSourceModel, {
+  symbolById: Map<string, ApiSymbol>
+  commandByName: Map<string, TmuxSourceModel['commands'][number]>
+  cFunctionsByFileAndName: Map<string, ApiSymbol>
+}>()
+
+function modelIndices(model: TmuxSourceModel) {
+  let cached = modelIndicesCache.get(model)
+  if (!cached) {
+    const symbolById = new Map<string, ApiSymbol>()
+    const cFunctionsByFileAndName = new Map<string, ApiSymbol>()
+    for (const symbol of model.symbols) {
+      symbolById.set(symbol.id, symbol)
+      if (symbol.id.startsWith('c:function:')) {
+        cFunctionsByFileAndName.set(`${symbol.source.file}\0${symbol.name}`, symbol)
+      }
+    }
+    const commandByName = new Map(model.commands.map((command) => [command.name, command]))
+    cached = { symbolById, commandByName, cFunctionsByFileAndName }
+    modelIndicesCache.set(model, cached)
+  }
+  return cached
+}
 
 /**
  * The C function that lists a command at one scope in a release. A release that dispatches inline has
@@ -186,9 +209,11 @@ const scopeFunctions = new Map<string, ApiSymbol | undefined>()
 export function tmuxScopeFunction(version: string, command: string, scope: TmuxScope, { inline = true }: { inline?: boolean } = {}): ApiSymbol | undefined {
   const model = tmuxSourceModel(version)
   const key = `${model.version}\0${command}\0${scope.id}`
-  const exec = model.symbols.find((entry) => entry.id === model.commands.find((candidate) => candidate.name === command)?.callback)
+  const { symbolById, commandByName, cFunctionsByFileAndName } = modelIndices(model)
+  const callbackId = commandByName.get(command)?.callback
+  const exec = callbackId ? symbolById.get(callbackId) : undefined
   if (!scopeFunctions.has(key)) {
-    scopeFunctions.set(key, exec && model.symbols.find((entry) => entry.name === scope.function && entry.source.file === exec.source.file && entry.id.startsWith('c:function:')))
+    scopeFunctions.set(key, exec && cFunctionsByFileAndName.get(`${exec.source.file}\0${scope.function}`))
   }
   return scopeFunctions.get(key) ?? (inline && scope.inline?.includes(model.version) ? exec : undefined)
 }
@@ -269,9 +294,10 @@ export function tmuxResolvedUsage(version: string, command: string, scope?: stri
 /** The C declarations a command ends in: its entry, its callback and the function behind each scope. */
 export function tmuxCommandDeclarations(version: string, name: string): ApiSymbol[] {
   const model = tmuxSourceModel(version)
-  const command = model.commands.find((entry) => entry.name === name)
+  const { symbolById, commandByName } = modelIndices(model)
+  const command = commandByName.get(name)
   const scoped = tmuxScopes(name).flatMap((scope) => tmuxScopeFunction(version, name, scope, { inline: false }) ?? [])
-  return command ? [...[command.entry, command.callback].flatMap((id) => model.symbols.find((entry) => entry.id === id) ?? []), ...scoped] : []
+  return command ? [...[command.entry, command.callback].flatMap((id) => symbolById.get(id) ?? []), ...scoped] : []
 }
 /**
  * The C declarations a library symbol reaches directly through a command it sends: the command's entry and, for each scope
@@ -279,11 +305,11 @@ export function tmuxCommandDeclarations(version: string, name: string): ApiSymbo
  */
 export function tmuxDirectDeclarations(version: string, command: string, scopes: TmuxScope[], unscoped = scopes.length === 0): ApiSymbol[] {
   const model = tmuxSourceModel(version)
-  const found = model.commands.find((entry) => entry.name === command)
+  const { symbolById, commandByName } = modelIndices(model)
+  const found = commandByName.get(command)
   if (!found) return []
-  const byId = (id: string) => model.symbols.find((symbol) => symbol.id === id)
-  const targets = [...scopes.map((scope) => tmuxScopeFunction(version, command, scope)), ...(unscoped || !scopes.length ? [byId(found.callback)] : [])]
-  return [byId(found.entry), ...targets].filter((symbol): symbol is ApiSymbol => symbol !== undefined)
+  const targets = [...scopes.map((scope) => tmuxScopeFunction(version, command, scope)), ...(unscoped || !scopes.length ? [symbolById.get(found.callback)] : [])]
+  return [symbolById.get(found.entry), ...targets].filter((symbol): symbol is ApiSymbol => symbol !== undefined)
 }
 export function tmuxCommandSources(version: string, name: string) {
   return tmuxCommandDeclarations(version, name).map((symbol) => ({ name: symbol.name, kind: symbol.kind, href: tmuxReferenceUrl(version, symbol) }))

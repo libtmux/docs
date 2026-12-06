@@ -229,4 +229,37 @@ describe('assembled inventories', () => {
     expect(compatibility.map(({ name, uri }) => ({ name, uri }))).toEqual([{ name: 'Pane', uri: '../../rs/v0.1.0/#Pane' }])
     expect(() => publishAssembledInventories(out, '/pr-42/en/', { ...manifest, defaultVersion: { rs: 'missing' } })).toThrow('not assembled')
   })
+  it('reuses targets.partial.json and port targets.json with native api/ HTML to match full HTML scans byte-for-byte', () => {
+    const outScan = mkdtempSync(join(tmpdir(), 'libtmux-inventories-scan-')); dirs.push(outScan)
+    const outFast = mkdtempSync(join(tmpdir(), 'libtmux-inventories-fast-')); dirs.push(outFast)
+    const manifest: VersionManifest = {
+      schema: 1,
+      defaultVersion: { rs: 'latest' },
+      ports: { rs: [{ slug: 'latest', label: 'latest', kind: 'trunk', supported: true }] },
+    }
+    for (const dir of [outScan, outFast]) {
+      const writePage = (path: string, metadata: InventoryPage, body = '<h2 id="details">Details</h2>') => {
+        const file = join(dir, path, 'index.html'); mkdirSync(dirname(file), { recursive: true }); writeFileSync(file, html(metadata, body))
+      }
+      writePage('', { ...page, scope: 'site', product: 'core', version: undefined, identity: 'index' })
+      writePage('rs/latest/', { ...page, version: 'latest' }, '<dt id="Pane" data-inventory-category="api" data-inventory-id="Pane" data-inventory-legacy-type="std:label" data-inventory-legacy-name="Pane">Pane</dt>')
+      writePage('rs/latest/api/native/', { ...page, version: 'latest', identity: 'rs/latest/api/native' }, '<h2 id="sec">Native section</h2>')
+    }
+    // Precompute targets.partial.json and rs/latest/targets.json in outFast without native api/ inside targets.json.
+    const rootTargets = collectInventoryTargets(outFast, '/en/').filter((t) => t.scope !== 'rs' && !t.href.includes('/api/'))
+    writeFileSync(join(outFast, 'targets.partial.json'), `${JSON.stringify({ schema: 1, base: '/en/', targets: rootTargets })}\n`)
+    const portTargets = collectInventoryTargets(join(outFast, 'rs/latest'), '/en/rs/latest/').filter((t) => !t.href.includes('/api/'))
+    writeFileSync(join(outFast, 'rs/latest/targets.json'), `${JSON.stringify({
+      schema: 1, base: '/en/rs/latest/', scope: 'rs', version: 'latest',
+      targets: portTargets.map((t) => ({ key: targetKey(t), ...t })),
+    })}\n`)
+    // Delete non-api HTML in outFast to prove publishAssembledInventories reads precomputed JSONs instead of HTML.
+    rmSync(join(outFast, 'index.html'))
+    rmSync(join(outFast, 'rs/latest/index.html'))
+    publishAssembledInventories(outScan, '/en/', manifest)
+    publishAssembledInventories(outFast, '/en/', manifest)
+    for (const artifact of ['targets.json', 'objects.inv', 'objects-full.inv', 'reference/rs/objects.inv', 'rs/latest/targets.json', 'rs/latest/objects.inv']) {
+      expect(readFileSync(join(outFast, artifact))).toEqual(readFileSync(join(outScan, artifact)))
+    }
+  })
 })

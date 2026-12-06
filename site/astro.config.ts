@@ -158,7 +158,13 @@ export default defineConfig({
   // Trailing slashes keep the CloudFront directory-index function simple:
   // one rule, every URL ends in '/', no per-generator special cases.
   trailingSlash: 'always',
-  build: { format: 'directory' },
+  build: {
+    format: 'directory',
+    concurrency: Number(env.LIBTMUX_DOCS_BUILD_CONCURRENCY) || 4,
+  },
+  experimental: {
+    parallelPrerender: env.LIBTMUX_DOCS_PARALLEL_PRERENDER === 'false' ? false : true,
+  },
 
   integrations: [
     inventory(),
