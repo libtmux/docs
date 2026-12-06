@@ -229,6 +229,18 @@ export function tmuxChanges(before: TmuxState, after: TmuxState): { marks: TmuxM
   return { marks, phrases }
 }
 
+/**
+ * 1-based step position of the last step in `placed` that still has a live
+ * tmux session, so players opening at rest show a populated layout instead of
+ * an empty placeholder when one exists. Falls back to step 1 (or 0 if empty).
+ */
+export function payoffStep(capability: CoreCapability, placed: PlayerStep[]): number {
+  for (let position = placed.length - 1; position >= 0; position -= 1) {
+    if (capability.steps[placed[position]!.index]!.tmux.sessions.length > 0) return position + 1
+  }
+  return Math.min(1, placed.length)
+}
+
 /** What a step returned, as the page prints it. */
 export const returnedText = (step: CoreStep): string => JSON.stringify(step.returned, null, 2)
 

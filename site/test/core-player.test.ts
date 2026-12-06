@@ -3,7 +3,7 @@ import { createComponent, renderTemplate } from 'astro/runtime/server/index.js'
 import { Window } from 'happy-dom'
 import { ModuleKind, ScriptTarget, transpileModule } from 'typescript'
 import { afterEach, describe, expect, it } from 'vitest'
-import { capabilityExample, coreFrames, coreRecordingFor, paneActivity, playableCapability, stepChanges, stepNote, tmuxChanges, viewSteps, visibleCommands } from '../src/lib/core-player'
+import { capabilityExample, coreFrames, coreRecordingFor, paneActivity, payoffStep, playableCapability, stepChanges, stepNote, tmuxChanges, viewSteps, visibleCommands } from '../src/lib/core-player'
 import type { CoreCapability } from '../src/lib/core-recording'
 import { statementLines, syntaxOf } from '../src/lib/core-statement'
 import { HOME_VIEWS, QUICKSTARTS, homeProgram } from '../src/lib/quickstarts'
@@ -443,7 +443,7 @@ describe('the player component', () => {
   })
 
   it('keeps the shown dot in the track by scrolling the track, pages it with its buttons, and disables each at its end', async () => {
-    const { document, win, bind } = await mount()
+    const { document, win, bind, capability } = await mount()
     const rail = document.querySelector<HTMLElement>('.mcp-replay__rail')!
     const track = rail.querySelector<HTMLElement>('.mcp-replay__track')!
     const marks = [...track.querySelectorAll<HTMLElement>('[data-mark]')]
@@ -462,14 +462,19 @@ describe('the player component', () => {
     track.scrollBy = ((options: ScrollToOptions) => { paged.push(options) }) as typeof track.scrollBy
     for (const mark of marks) (mark as unknown as { scrollIntoView: () => void }).scrollIntoView = () => { throw new Error('the page must not scroll') }
 
+    const opening = payoffStep(capability, viewSteps(capability, code('concise')))
+    const openingLeft = Math.max(0, 12 + opening * 24 - width / 2)
     bind()
-    // The player opens on the first call, whose dot is at the track's start.
-    expect(scrolled).toEqual([{ left: 0, behavior: 'auto' }])
-    // A jump to the last call brings its dot into the track, at once for a reader who asked for less motion.
+    // The player opens on the payoff call, whose dot is scrolled into view in the track.
+    expect(scrolled).toHaveLength(1)
+    expect(scrolled[0]!.left).toBeCloseTo(openingLeft, 6)
+    expect(scrolled[0]!.behavior).toBe('auto')
+    // Jump back to step 1 and then jump to the last call to verify track paging and scrolling in both directions.
+    click(win, marks[1]!)
     click(win, [...track.querySelectorAll<HTMLElement>('[data-mark]:not([hidden])')].at(-1)!)
-    expect(scrolled).toHaveLength(2)
-    expect(scrolled[1]!.left).toBeGreaterThan(0)
-    expect(scrolled[1]!.behavior).toBe('auto')
+    expect(scrolled).toHaveLength(3)
+    expect(scrolled.at(-1)!.left).toBeGreaterThan(0)
+    expect(scrolled.at(-1)!.behavior).toBe('auto')
     expect([earlier!.disabled, later!.disabled, rail.dataset.more]).toEqual([false, true, 'start'])
     expect(rail.hasAttribute('data-fits')).toBe(false)
 
@@ -501,18 +506,33 @@ describe('the player component', () => {
     expect([...rail.querySelectorAll<HTMLButtonElement>('button[data-page]')].map((button) => button.disabled)).toEqual([true, true])
   })
 
-  it('draws one frame and one result for the state before the first call and each call, and shows the first call\'s', async () => {
+  it('draws one frame and one result for the state before the first call and each call, and opens on the last populated tmux state', async () => {
     const { document } = await mount()
     const { capability } = await recorded()
+    const view = viewSteps(capability, code('concise'))
+    const opening = String(view[payoffStep(capability, view) - 1]!.index + 1)
     const frames = ['0', ...capability.steps.map((_, index) => String(index + 1))]
     expect([...document.querySelectorAll('.core-player__tmux [data-frame]')].map((frame) => frame.getAttribute('data-frame'))).toEqual(frames)
-    expect(shown(document, '.core-player__tmux [data-frame]').map((frame) => frame.dataset.frame)).toEqual(['1'])
+    expect(shown(document, '.core-player__tmux [data-frame]').map((frame) => frame.dataset.frame)).toEqual([opening])
     expect(document.querySelectorAll('.core-player__tmux .mcp-tmux')).toHaveLength(frames.length)
     expect([...document.querySelectorAll('.core-result')].map((result) => result.getAttribute('data-result'))).toEqual(frames)
     // The drawings are the replay's own, so their SVG ids must not collide with another player's on the page.
     const ids = [...document.querySelectorAll('.core-player__tmux [id]')].map((element) => element.id)
     expect(new Set(ids).size).toBe(ids.length)
     expect(ids.every((id) => id.startsWith('cp-go-'))).toBe(true)
+  })
+
+  it('picks a populated payoff step across every recorded capability', async () => {
+    const files = ['go', 'py', 'ts', 'rs', 'lua', 'java', 'csharp', 'cxx', 'ruby']
+    for (const port of files) {
+      const rec = await coreRecordingFor(port)
+      if (!rec) continue
+      for (const cap of Object.values(rec.capabilities)) {
+        const placed = cap.steps.map((_, index) => ({ index, lines: [index + 1, index + 1] as [number, number] }))
+        const pos = payoffStep(cap, placed)
+        expect(cap.steps[placed[pos - 1]!.index]!.tmux.sessions.length, `${port}`).toBeGreaterThan(0)
+      }
+    }
   })
 
   it('says what each call returned, and lists the commands with tmux\'s replies, collapsed', async () => {
@@ -555,9 +575,12 @@ describe('the player component', () => {
   })
 
   it('is drawn at the state the script first shows, so binding the script changes nothing on screen', async () => {
-    const { document, bind } = await mount({ reduced: false })
+    const { document, bind, capability } = await mount({ reduced: false })
+    const view = viewSteps(capability, code('concise'))
+    const opening = payoffStep(capability, view)
+    const frame = String(view[opening - 1]!.index + 1)
     const onScreen = () => ({
-      frames: shown(document, '.core-player__tmux [data-frame]').map((frame) => frame.dataset.frame),
+      frames: shown(document, '.core-player__tmux [data-frame]').map((el) => el.dataset.frame),
       results: shown(document, '.core-result').map((result) => result.dataset.result),
       count: count(document),
       current: document.querySelector('[data-mark][aria-current="step"]')?.getAttribute('data-mark'),
@@ -566,18 +589,20 @@ describe('the player component', () => {
       done: [...document.querySelectorAll('[data-mark].is-done')].map((mark) => mark.getAttribute('data-mark')),
       rest: [...document.querySelectorAll('[data-mark].is-rest')].map((mark) => mark.getAttribute('data-mark')),
       lit: [...document.querySelectorAll('.ec-line.is-current, .core-step.is-current')].length,
+      stepping: document.querySelector('.home-example-player')!.classList.contains('is-stepping'),
     })
     const drawn = onScreen()
     bind()
     expect(onScreen()).toEqual(drawn)
-    expect(drawn.frames, 'step 1\'s tmux, not the state before it and not the end').toEqual(['1'])
-    expect(drawn.results).toEqual(['1'])
-    expect(drawn.count).toMatch(/^1\//)
-    expect(drawn.current).toBe('1')
-    expect(drawn.rest, 'the first mark is a hollow ring: shown, not chosen').toEqual(['1'])
-    expect(drawn.done, 'only the mark before it is done').toEqual(['0'])
-    expect(drawn.filled).toBe('0%')
-    expect(drawn.lit, 'no line or marker is highlighted').toBe(0)
+    expect(drawn.frames, 'opening payoff tmux, not no-server placeholder').toEqual([frame])
+    expect(drawn.results).toEqual([frame])
+    expect(drawn.count).toBe(`${opening}/${view.length}`)
+    expect(drawn.current).toBe(String(opening))
+    expect(drawn.rest, 'the opening payoff mark is a hollow ring: shown, not chosen').toEqual([String(opening)])
+    expect(drawn.done, 'earlier marks are done').toEqual(Array.from({ length: opening }, (_, i) => String(i)))
+    expect(drawn.filled).toBe(`${(opening / view.length) * 100}%`)
+    expect(drawn.lit, 'no line or marker is highlighted at rest').toBe(0)
+    expect(drawn.stepping).toBe(false)
   })
 
   it('shows the final tmux and every result to a page with no script, and opens every reader with script, reduced motion included, on the first call', () => {
@@ -603,12 +628,14 @@ describe('the player component', () => {
     const { document, win, capability } = await mount({ run: true })
     const view = viewSteps(capability, code('concise'))
     const calls = view.length
-    expect(count(document), 'the player opens on the first call, not the last').toBe(`1/${calls}`)
+    const opening = payoffStep(capability, view)
+    expect(count(document), 'the player opens on the payoff call').toBe(`${opening}/${calls}`)
     const expected = (position: number) => Array.from({ length: view[position]!.lines[1] - view[position]!.lines[0] + 1 }, (_, offset) => view[position]!.lines[0] + offset)
     expect(lit(document, 'concise'), 'at rest no line is highlighted').toEqual([])
     expect(document.querySelectorAll('.core-step.is-current'), 'nor is a marker').toHaveLength(0)
     click(win, document.querySelector('[data-action="play"]')!)
     expect(lit(document, 'concise'), 'Play highlights step 1').toEqual(expected(0))
+    expect(document.querySelector('.home-example-player')!.classList.contains('is-stepping')).toBe(true)
     click(win, document.querySelector('[data-action="play"]')!)
     click(win, document.querySelector(`[data-mark="${calls}"]`)!)
     expect(lit(document, 'concise')).toEqual(expected(calls - 1))
@@ -626,20 +653,23 @@ describe('the player component', () => {
     const { document, win } = await mount({ run: true })
     const stage = document.querySelector('.home-example-stage')!
     const { capability } = await recorded()
-    const split = viewSteps(capability, code('concise')).findIndex((step) => capability.steps[step.index]!.id === 'split') + 1
+    const view = viewSteps(capability, code('concise'))
+    const opening = payoffStep(capability, view)
+    const openingFrame = String(view[opening - 1]!.index + 1)
+    const split = view.findIndex((step) => capability.steps[step.index]!.id === 'split') + 1
     const marker = markerOf(document, 'concise', split)
-    const calls = viewSteps(capability, code('concise')).length
+    const calls = view.length
     over(win, marker, 'mouseenter')
     expect(shown(document, '.core-player__tmux [data-frame]').map((frame) => frame.dataset.frame)).toEqual([String(capability.steps.findIndex((step) => step.id === 'split') + 1)])
-    expect(count(document), 'hovering previews and moves nothing').toBe(`1/${calls}`)
+    expect(count(document), 'hovering previews and moves nothing').toBe(`${opening}/${calls}`)
     expect(document.querySelectorAll('[data-home-view="concise"] .ec-line.is-hover').length, 'the call\'s lines are tinted').toBeGreaterThan(0)
     over(win, marker, 'mouseleave')
-    expect(shown(document, '.core-player__tmux [data-frame]').map((frame) => frame.dataset.frame)).toEqual(['1'])
+    expect(shown(document, '.core-player__tmux [data-frame]').map((frame) => frame.dataset.frame)).toEqual([openingFrame])
     expect(document.querySelectorAll('[data-home-view="concise"] .ec-line.is-hover')).toHaveLength(0)
     click(win, document.querySelector('.core-result:not([data-off]) [data-pin]')!)
     expect([...document.querySelectorAll('[data-home-view="concise"] .ec-line.is-pinned')].length).toBeGreaterThan(0)
-    expect(markerOf(document, 'concise', 1).classList.contains('is-pinned'), 'the pinned call\'s marker is marked, and filled with the shown call\'s').toBe(true)
-    expect(markerOf(document, 'concise', 1).classList.contains('is-current')).toBe(true)
+    expect(markerOf(document, 'concise', opening).classList.contains('is-pinned'), 'the pinned call\'s marker is marked, and filled with the shown call\'s').toBe(true)
+    expect(markerOf(document, 'concise', opening).classList.contains('is-current')).toBe(true)
     expect(markerOf(document, 'concise', 2).classList.contains('is-pinned')).toBe(false)
     expect([...document.querySelectorAll('.core-result:not([data-off]) [data-pin]')].map((pin) => pin.getAttribute('aria-pressed'))).toEqual(['true'])
     key(win, stage, 'Escape')
@@ -650,32 +680,51 @@ describe('the player component', () => {
   it('previews a call when its marker takes focus, and goes to the call when it is pressed', async () => {
     const { document, win } = await mount({ run: true })
     const { capability } = await recorded()
+    const view = viewSteps(capability, code('concise'))
+    const opening = payoffStep(capability, view)
     const marker = markerOf(document, 'concise', 3)
     marker.dispatchEvent(new win.FocusEvent('focus') as unknown as Event)
-    expect(count(document)).toBe(`1/${viewSteps(capability, code('concise')).length}`)
+    expect(count(document)).toBe(`${opening}/${view.length}`)
     expect(document.querySelectorAll('[data-home-view="concise"] .ec-line.is-hover').length).toBeGreaterThan(0)
     marker.dispatchEvent(new win.FocusEvent('blur') as unknown as Event)
     expect(document.querySelectorAll('[data-home-view="concise"] .ec-line.is-hover')).toHaveLength(0)
     click(win, marker)
-    expect(count(document)).toBe(`3/${viewSteps(capability, code('concise')).length}`)
+    expect(count(document)).toBe(`3/${view.length}`)
     expect(lit(document, 'concise').length).toBeGreaterThan(0)
   })
 
-  it('leaves the step alone when the reader clicks, drags or hovers in the code, so text selects as anywhere else', async () => {
+  it('jumps to a call when clicking its code line with no text selection, pairs hover gently, and leaves drags alone', async () => {
     const { document, win } = await mount({ run: true })
     const { capability } = await recorded()
-    const calls = viewSteps(capability, code('concise')).length
+    const view = viewSteps(capability, code('concise'))
+    const calls = view.length
+    const opening = payoffStep(capability, view)
+    const openingFrame = String(view[opening - 1]!.index + 1)
     const lines = [...document.querySelectorAll('[data-home-view="concise"] .ec-line')]
+    const splitStep = view.findIndex((step) => capability.steps[step.index]!.id === 'split') + 1
     const inCall = lines.find((line) => line.textContent!.includes('left.Split('))!
+
+    // Hovering a code line pairs with its marginalia marker cleanly without flickering the tmux preview.
     over(win, inCall)
+    expect(inCall.classList.contains('is-line-hover')).toBe(true)
+    expect(markerOf(document, 'concise', splitStep).classList.contains('is-line-hover')).toBe(true)
+    expect(shown(document, '.core-player__tmux [data-frame]').map((frame) => frame.dataset.frame)).toEqual([openingFrame])
+
+    // Drag-selecting text on a call line leaves the step alone.
+    const range = document.createRange()
+    range.selectNodeContents(inCall)
+    const selection = document.getSelection()!
+    selection.removeAllRanges()
+    selection.addRange(range)
     click(win, inCall)
-    inCall.dispatchEvent(new win.MouseEvent('mousedown', { bubbles: true }) as unknown as Event)
-    inCall.dispatchEvent(new win.MouseEvent('mouseup', { bubbles: true }) as unknown as Event)
-    expect(count(document)).toBe(`1/${calls}`)
-    expect(shown(document, '.core-player__tmux [data-frame]').map((frame) => frame.dataset.frame)).toEqual(['1'])
-    expect(document.querySelector('.is-pinned')).toBeNull()
-    expect(document.querySelector('.is-hover')).toBeNull()
-    for (const line of lines) expect(line.classList.contains('is-call'), 'no line answers to the pointer').toBe(false)
+    expect(count(document)).toBe(`${opening}/${calls}`)
+
+    // Collapsed selection click jumps directly to that line's step.
+    selection.removeAllRanges()
+    click(win, inCall)
+    expect(count(document)).toBe(`${splitStep}/${calls}`)
+    expect(lit(document, 'concise').length).toBeGreaterThan(0)
+    expect(document.querySelector('.home-example-player')!.classList.contains('is-stepping')).toBe(true)
   })
 
   it('has no gutter marker or copy button without script, and they are real buttons with it', async () => {
@@ -770,7 +819,11 @@ describe('the player component', () => {
     expect([first.dataset.line, second.dataset.line]).toEqual([String(view[2]!.lines[0]), String(view[2]!.lines[0])])
     expect([first.getAttribute('aria-label'), second.getAttribute('aria-label')], 'each has its own label').toEqual([`Step 3: ${capability.steps[view[2]!.index]!.label}`, `Step 4: ${capability.steps[view[3]!.index]!.label}`])
     expect([first, second].map((marker) => marker.style.getPropertyValue('--shared-i')), 'in step order, the later one further out').toEqual(['0', '1'])
-    expect(document.querySelector('.core-player__side')!.getAttribute('data-hang-n'), 'the rail reserves two markers\' width from the first paint').toBe('2')
+    const group = first.parentElement!
+    expect(group.classList.contains('core-step-group')).toBe(true)
+    expect(second.parentElement).toBe(group)
+    expect(group.querySelector('.core-step-badge')).toBeNull()
+    expect(document.querySelector('.core-player__side')!.getAttribute('data-hang-n'), 'the rail records shared depth from the first paint').toBe('2')
     expect(markers.filter((marker) => !marker.hasAttribute('data-shared')), 'a step alone on its line keeps the whole slot').toHaveLength(view.length - 2)
     click(win, second)
     expect([first, second].map((marker) => marker.classList.contains('is-current')), 'the shown step takes the highlight alone').toEqual([false, true])
@@ -778,15 +831,16 @@ describe('the player component', () => {
     expect([first, second].map((marker) => marker.classList.contains('is-current'))).toEqual([true, false])
   })
 
-  it('hangs markers that share a line at full size, the later ones further out to the left in room the rail reserves (record 0088)', () => {
+  it('draws a zero-waste 14px edge dot rail and stacks shared-line dots vertically until hover or focus (record 0088)', () => {
     const css = readFileSync(new URL('../src/styles/core-player.css', import.meta.url), 'utf8')
     expect(css, 'a shared marker keeps the marker size: no per-marker width').not.toMatch(/--step-w/)
-    expect(css, 'full size: the marker is the rail\'s width').toMatch(/\.core-step \{[^}]*width: var\(--hang-w\);/)
-    expect(css, 'label type of at least 10.5px (record 0051)').toMatch(/\.core-step \{[^}]*font: 600 0\.65625rem/)
-    expect(css, 'each later marker stands a marker and a gap further out').toMatch(/\.core-step \{[^}]*left: calc\(var\(--shared-i, 0\) \* -1 \* \(var\(--hang-w\) \+ var\(--step-gap\)\)\);/)
-    expect(css, 'the rail needs that many markers, so the frame moves in by the difference (record 0058)').toMatch(/--hang-need: calc\(var\(--hang-n\) \* var\(--hang-w\) \+ \(var\(--hang-n\) - 1\) \* var\(--step-gap\)/)
-    expect(css, 'and its clip reaches as far out').toMatch(/\.core-hang \{[^}]*clip-path: inset\(0 -0\.5rem 0 calc\(-0\.5rem - \(var\(--hang-n\) - 1\)/)
-    expect(css, 'the code is never padded for the rail').not.toMatch(/\.ec-line > \.code \{[^}]*padding-inline-start/)
+    expect(css, 'borderless odd-pixel 15px edge strip').toMatch(/--gutter-w:\s*0\.9375rem;/)
+    expect(css, 'and the sticky rail takes that exact width').toMatch(/\.core-hang \{[^}]*width:\s*var\(--gutter-w\);/)
+    expect(css, 'quiet dot at rest, no number text rendered').toMatch(/\.core-step::before \{[^}]*content:\s*'';/)
+    expect(css, 'shared-line dots stack vertically').toMatch(/\.core-step-group \{[^}]*flex-direction:\s*column;/)
+    expect(css, 'hover or focus expands shared steps into a numbered pill').toMatch(/\.core-step-group:is\(:hover,\s*:focus-within\) \{[^}]*width:\s*max-content;/)
+    expect(css, 'expanded pill shows 10.5px step numbers (record 0051)').toMatch(/\.core-step-group:is\(:hover,\s*:focus-within\) > \.core-step \{[^}]*font:\s*600 0\.65625rem/)
+    expect(css, 'the lines themselves never pad for the rail').not.toMatch(/\.ec-line > \.code \{[^}]*padding-inline-start/)
   })
 
   it('moves the rail with the code\'s vertical scroll and leaves it where it is when the code scrolls sideways', async () => {
@@ -801,28 +855,35 @@ describe('the player component', () => {
     expect(inner.style.transform).toBe('translateY(-64px)')
   })
 
-  it('hangs the rail outside the player at a negative margin, never in the code\'s padding, and moves the player in by what the layout\'s room lacks (record 0058)', () => {
+  it('places step beads directly on the card\'s left border with zero gutter inside pre', () => {
     const css = readFileSync(new URL('../src/styles/core-player.css', import.meta.url), 'utf8')
-    expect(css, 'the fallback inside the padding is gone').not.toMatch(/--code-hang-out/)
-    expect(css, 'the code keeps the frame\'s standard start padding').not.toMatch(/\.ec-line > \.code \{[^}]*padding-inline-start/)
-    expect(css, 'and no strip stands in for a gutter inside it').not.toMatch(/\.ec-line::before/)
-    expect(css, 'the program\'s size counts the standard padding on both sides and no marker column').toMatch(/calc\(\(100cqi - 2rem\) \/ \(var\(--home-code-columns\) \* 0\.625\)\)/)
-    expect(css).toMatch(/\.core-hang \{[^}]*inset-inline-start: calc\(-1 \* \(var\(--hang-w\) \+ var\(--hang-gap\) \+ 1px\)\)/)
-    expect(css, 'from the first paint, so the script that draws the markers shifts nothing').toMatch(/\.home-example-player \{[^}]*margin-inline-start: max\(0px, calc\(var\(--hang-need\) - var\(--code-hang-room, 1rem\)\)\)/)
-    expect(css, 'the card stops clipping so a rail outside it shows').toMatch(/\.home-example-player \{[^}]*overflow: visible/)
+    expect(css, 'the old outside-margin indent is gone so the card sits flush with headings').not.toMatch(/\.home-example-player \{[^}]*margin-inline-start:\s*max\(/)
+    expect(css, 'no vertical hairline divider in the rail').not.toMatch(/\.core-hang \{[^}]*border-inline-end/)
+    expect(css, 'lines themselves keep no start padding').not.toMatch(/\.ec-line > \.code \{[^}]*padding-inline-start/)
+    expect(css, 'pre keeps zero extra gutter padding').not.toMatch(/pre \{[^}]*padding-inline-start/)
+    expect(css, 'no pseudo-element stands in for a gutter inside lines').not.toMatch(/\.ec-line::before/)
+    expect(css, 'the program\'s size keeps standard 0.75rem padding room').toMatch(/calc\(\(100cqi - 1\.5rem\) \/ \(var\(--home-code-columns\) \* 0\.625\)\)/)
+    expect(css, 'the rail centers cleanly over the 1px start border').toMatch(/\.core-hang \{[^}]*inset-inline-start:\s*calc\(-0\.5 \* var\(--gutter-w\) - 0\.5px\);/)
+    expect(css).toMatch(/\.core-hang \{[^}]*width:\s*var\(--gutter-w\);/)
+    expect(css, 'transparent rail lets the card border run continuously behind beads').toMatch(/\.core-hang \{[^}]*background:\s*transparent;/)
     expect(css, 'the code rounds its own corner in the card\'s place').toMatch(/\.home-example-player \.home-example-stage[^{]*pre \{[^}]*border-start-start-radius/)
-    expect(css, 'print has no rail and does not move the player').toMatch(/@media print \{[^@]*\.home-example-player \{[^}]*margin-inline-start: 0/)
   })
 
-  it('turns Expressive Code\'s own copy button off in the program\'s frames, so core-copy is each frame\'s only one', async () => {
+  it('turns Expressive Code\'s own copy button off in the program\'s frames and puts Copy in the toolbar (including single-view players)', async () => {
     const { document } = await mount({ run: true })
     const frames = [...document.querySelectorAll<HTMLElement>('[data-home-view] .expressive-code')]
     expect(frames).toHaveLength(4)
     for (const frame of frames) {
       expect(frame.getAttribute('data-meta'), 'the fence asks for no frame copy button').toMatch(/\bcopy="off"/)
-      expect(frame.querySelectorAll('.copy, .core-copy')).toHaveLength(1)
       expect(frame.querySelector('.copy'), 'no Expressive Code button beside it').toBeNull()
+      expect(frame.querySelector('.core-copy'), 'no corner copy floating over line 1 when toolbar holds it').toBeNull()
     }
+    expect(document.querySelectorAll('.home-example-toolbar .core-copy')).toHaveLength(1)
+    expect(document.querySelector('.home-example-toolbar .core-copy__sizer')!.textContent).toBe('Copied')
+
+    const single = await mount({ run: true, single: true })
+    expect(single.document.querySelectorAll('.home-example-toolbar .core-copy')).toHaveLength(1)
+    expect(single.document.querySelector('[data-home-view="full"] .expressive-code .core-copy')).toBeNull()
   })
 
   it('marks and numbers the calls of a program that has a single view, which is its full one', async () => {
@@ -847,17 +908,19 @@ describe('the player component', () => {
     const { document, win } = await mount({ run: true })
     const written: string[] = []
     Object.defineProperty(win.navigator, 'clipboard', { configurable: true, value: { writeText: async (text: string) => { written.push(text) } } })
-    const copy = (view: string) => document.querySelector<HTMLButtonElement>(`[data-home-view="${view}"] .core-copy`)!
-    expect(copy('concise').getAttribute('aria-label')).toBe('Copy the program')
-    click(win, copy('concise'))
+    const copy = document.querySelector<HTMLButtonElement>('.home-example-toolbar .core-copy')!
+    expect(copy.getAttribute('aria-label')).toBe('Copy the program')
+    expect(copy.querySelector('.core-copy__label')!.textContent).toBe('Copy')
+    click(win, copy)
     await new Promise((resolve) => setTimeout(resolve, 0))
     expect(written).toEqual([code('concise')])
-    expect(copy('concise').hasAttribute('data-copied')).toBe(true)
-    expect(copy('concise').parentElement!.querySelector('[role="status"]')!.textContent).toBe('Program copied.')
+    expect(copy.hasAttribute('data-copied')).toBe(true)
+    expect(copy.querySelector('.core-copy__label')!.textContent).toBe('Copied')
+    expect(copy.parentElement!.querySelector('[role="status"]')!.textContent).toBe('Program copied.')
     const errors = document.querySelector<HTMLInputElement>('[data-example-errors]')!
     errors.checked = true
     errors.dispatchEvent(new win.Event('change', { bubbles: true }) as unknown as Event)
-    click(win, copy('errors'))
+    click(win, copy)
     await new Promise((resolve) => setTimeout(resolve, 0))
     expect(written.at(-1)).toBe(code('errors'))
   })
@@ -865,7 +928,7 @@ describe('the player component', () => {
   it('says a copy failed, and keeps the reader able to select the code', async () => {
     const { document, win } = await mount({ run: true })
     Object.defineProperty(win.navigator, 'clipboard', { configurable: true, value: { writeText: async () => { throw new Error('denied') } } })
-    const button = document.querySelector<HTMLButtonElement>('[data-home-view="concise"] .core-copy')!
+    const button = document.querySelector<HTMLButtonElement>('.home-example-toolbar .core-copy')!
     click(win, button)
     await new Promise((resolve) => setTimeout(resolve, 0))
     expect(button.hasAttribute('data-copied')).toBe(false)
@@ -874,6 +937,8 @@ describe('the player component', () => {
 
   it('lists each step\'s caption as an item of one list, with no heading in the player, and marks the one shown', async () => {
     const { document, bind, win, capability } = await mount()
+    const view = viewSteps(capability, code('concise'))
+    const openingFrame = view[payoffStep(capability, view) - 1]!.index + 1
     const list = document.querySelector('.core-player__results')!
     expect([list.tagName, list.getAttribute('role')]).toEqual(['OL', 'list'])
     const items = [...list.children]
@@ -881,7 +946,7 @@ describe('the player component', () => {
     expect(items.every((item) => item.tagName === 'LI' && item.classList.contains('core-result'))).toBe(true)
     expect(document.querySelector('.home-example-player')!.querySelector('h1, h2, h3, h4, h5, h6'), 'the player adds no heading to the page outline').toBeNull()
     expect(items[0]!.querySelector('.core-result__title')!.textContent).toBe('Before the first call')
-    expect(items.map((item) => item.getAttribute('aria-current'))).toEqual([null, 'step', ...items.slice(2).map(() => null)])
+    expect(items.map((item) => item.getAttribute('aria-current'))).toEqual(items.map((_, index) => (index === openingFrame ? 'step' : null)))
     bind()
     click(win, document.querySelector('[data-mark="3"]')!)
     expect(items.map((item) => item.getAttribute('aria-current')).indexOf('step'), 'the third call\'s caption is the shown one').toBe(3)
@@ -890,20 +955,27 @@ describe('the player component', () => {
 
   it('does not play by itself when the player is on screen, and plays once it is opted in and seen', async () => {
     const quiet = await mount({ run: true, intersect: true, reduced: false })
+    const { capability } = await recorded()
+    const opening = payoffStep(capability, viewSteps(capability, code('concise')))
+    const total = capability.steps.length - 1
     quiet.reveal()
     await new Promise((resolve) => setTimeout(resolve, 60))
-    expect(count(quiet.document)).toBe(`1/${(await recorded()).capability.steps.length - 1}`)
+    expect(count(quiet.document)).toBe(`${opening}/${total}`)
     const loud = await mount({ intersect: true, autoplay: true, reduced: false })
     loud.document.querySelector('.home-example-player')!.setAttribute('data-interval', '5')
     loud.bind()
-    expect(count(loud.document)).toMatch(/^1\//)
+    expect(count(loud.document)).toBe(`${opening}/${total}`)
     loud.reveal()
-    await until(() => /^(\d+)\/\1$/.test(count(loud.document)!))
-    expect(count(loud.document), 'plays to the end').toMatch(/^(\d+)\/\1$/)
+    expect(count(loud.document), 'autoplay leaves rest at step 1').toBe(`1/${total}`)
+    await until(() => loud.document.querySelector('[data-action="play"]')!.getAttribute('aria-label') === 'Replay')
+    expect(count(loud.document), 'plays to the end').toBe(`${total}/${total}`)
   })
 
   it('stops an opted-in player when the reader selects in the code, and never starts it under reduced motion', async () => {
     const reader = await mount({ intersect: true, autoplay: true, reduced: false })
+    const { capability } = await recorded()
+    const opening = payoffStep(capability, viewSteps(capability, code('concise')))
+    const total = capability.steps.length - 1
     reader.document.querySelector('.home-example-player')!.setAttribute('data-interval', '20')
     reader.bind()
     reader.reveal()
@@ -920,7 +992,7 @@ describe('the player component', () => {
     still.bind()
     still.reveal()
     await new Promise((resolve) => setTimeout(resolve, 80))
-    expect(count(still.document)).toMatch(/^1\//)
+    expect(count(still.document)).toBe(`${opening}/${total}`)
   })
 
   it('plays the last call, Kill, only when the program cleans up, and keeps the step in range when the choice goes away', async () => {
@@ -943,15 +1015,19 @@ describe('the player component', () => {
     expect(count(document)).toBe(`0/${calls - 1}`)
   })
 
-  it('rests until the reader steps: step 1\'s tmux and result show, Next goes to step 2, and a link that names a step opens on it', async () => {
+  it('rests until the reader steps: payoff tmux and result show, Next restarts at step 1, and a link that names a step opens on it', async () => {
     const { document, win } = await mount({ run: true })
-    const calls = viewSteps((await recorded()).capability, code('concise')).length
-    expect(count(document)).toBe(`1/${calls}`)
-    expect(shown(document, '.core-player__tmux [data-frame]').map((frame) => frame.dataset.frame)).toEqual(['1'])
-    expect(shown(document, '[data-result]').map((result) => result.dataset.result)).toEqual(['1'])
+    const { capability } = await recorded()
+    const view = viewSteps(capability, code('concise'))
+    const calls = view.length
+    const opening = payoffStep(capability, view)
+    const openingFrame = String(view[opening - 1]!.index + 1)
+    expect(count(document)).toBe(`${opening}/${calls}`)
+    expect(shown(document, '.core-player__tmux [data-frame]').map((frame) => frame.dataset.frame)).toEqual([openingFrame])
+    expect(shown(document, '[data-result]').map((result) => result.dataset.result)).toEqual([openingFrame])
     expect(lit(document, 'concise')).toEqual([])
     click(win, document.querySelector('[data-action="forward"]')!)
-    expect(count(document), 'Next from rest goes to step 2, since step 1 is already shown').toBe(`2/${calls}`)
+    expect(count(document), 'Next from resting at the end restarts at step 1').toBe(`1/${calls}`)
     expect(lit(document, 'concise').length).toBeGreaterThan(0)
     const linked = await mount({ run: true, search: '?step=3' })
     expect(count(linked.document), 'a step link opens on that step').toBe(`3/${calls}`)
@@ -959,24 +1035,22 @@ describe('the player component', () => {
     expect(count((await mount({ run: true, search: '?step=999' })).document), 'a step past the end is the end').toBe(`${calls}/${calls}`)
   })
 
-  it('adds Hide preview to the side column and Show preview beside each copy button from script only, and remembers the choice', async () => {
+  it('toggles Hide/Show preview directly from the controls bar and remembers the choice', async () => {
     const quiet = await mount()
-    expect(quiet.document.querySelectorAll('.mcp-replay__sidehead button, .core-show'), 'no dead button without script').toHaveLength(0)
-    expect(quiet.document.querySelector('.core-player__side > .mcp-replay__sidehead:first-child'), 'the head row is drawn empty, so the script moves nothing').not.toBeNull()
+    expect(quiet.document.querySelector('.mcp-replay__sidehead'), 'no wasted head row above the preview').toBeNull()
     const { document, win } = await mount({ run: true })
     const side = document.querySelector<HTMLElement>('.core-player__side')!
-    const hide = side.querySelector<HTMLButtonElement>('.mcp-replay__sidehead button')!
-    expect([hide.getAttribute('aria-label'), hide.getAttribute('aria-expanded'), hide.getAttribute('aria-controls')]).toEqual(['Hide preview', 'true', side.id])
-    const shows = [...document.querySelectorAll<HTMLButtonElement>('.expressive-code .core-show')]
-    expect(shows, 'one beside each view\'s copy button').toHaveLength(document.querySelectorAll('.expressive-code .core-copy').length)
-    for (const show of shows) expect([show.nextElementSibling?.className, show.getAttribute('aria-label'), show.getAttribute('aria-controls')], 'before the copy button, so the tab order follows the screen').toEqual(['core-copy', 'Show preview', side.id])
+    const toggle = document.querySelector<HTMLButtonElement>('[data-controls] [data-action="preview"]')!
+    expect([toggle.getAttribute('aria-label'), toggle.getAttribute('aria-expanded'), toggle.getAttribute('aria-controls')]).toEqual(['Hide preview', 'true', side.id])
     const card = document.querySelector('.home-example-player')!
-    click(win, hide)
+    click(win, toggle)
     expect([card.hasAttribute('data-preview-hidden'), win.localStorage.getItem('libtmux-docs.core-player-preview')]).toEqual([true, 'hidden'])
-    click(win, shows[0]!)
+    expect([toggle.getAttribute('aria-label'), toggle.getAttribute('aria-expanded')]).toEqual(['Show preview', 'false'])
+    click(win, toggle)
     expect([card.hasAttribute('data-preview-hidden'), win.localStorage.getItem('libtmux-docs.core-player-preview')]).toEqual([false, null])
+    expect([toggle.getAttribute('aria-label'), toggle.getAttribute('aria-expanded')]).toEqual(['Hide preview', 'true'])
     click(win, document.querySelector('[data-action="forward"]')!)
-    expect(count(document), 'stepping still works with the preview hidden').toMatch(/^2\//)
+    expect(count(document), 'stepping still works with the preview hidden').toMatch(/^1\//)
   })
 
   it('draws a hidden preview from the first paint and keeps the stage height: the sheet and ThemeScript agree on the choice', () => {
@@ -1013,12 +1087,12 @@ describe('the player component', () => {
     expect(css, 'a tint marks the current call, not a bar on its edge').not.toMatch(/\.ec-line[^{]*\{[^}]*border-inline-start/)
   })
 
-  it('marks a pinned call with the current tint and a 1px hairline along its start, never a heavier wash or a border that takes width (record 0079)', () => {
+  it('marks a pinned call with the current tint and a symmetric double-ring bead, never a colliding line bar (record 0079)', () => {
     const css = readFileSync(new URL('../src/styles/core-player.css', import.meta.url), 'utf8')
-    const pinned = /\.ec-line\.is-current\.is-pinned \{([^}]*)\}/.exec(css)?.[1]
-    expect(pinned, 'the pinned rule').toBeDefined()
-    expect(pinned!.trim(), 'no background of its own: the current tint shows').toBe('box-shadow: inset 1px 0 0 var(--color-link);')
-    expect(css).toMatch(/\.core-step\.is-current,\s*\.expressive-code \.core-step\.is-pinned \{[^}]*background: var\(--color-link\);/)
+    expect(css, 'no colliding inset hairline behind the border bead').not.toMatch(/\.ec-line\.is-current\.is-pinned/)
+    expect(css).toMatch(/\.core-step\.is-current::before,\s*\.expressive-code \.core-step\.is-pinned::before \{[^}]*background:\s*var\(--color-link\);/)
+    expect(css).toMatch(/\.core-step\.is-pinned::before \{[^}]*box-shadow:\s*0 0 0 2px var\(--ec-codeBg,\s*var\(--color-surface\)\),\s*0 0 0 4px var\(--color-link\);/)
+    expect(css).toMatch(/\.core-step-group:is\(:hover,\s*:focus-within\) > \.core-step:is\(\.is-current,\s*\.is-pinned\) \{[^}]*background:\s*var\(--color-link\);/)
   })
 })
 
@@ -1279,12 +1353,11 @@ describe('the room a layout leaves for hanging markers and numbers (record 0058)
     expect(read('layouts/DocsLayout.astro')).toMatch(/class:list=\{\['docs-shell mx-auto flex max-w-\[100rem\] gap-5 lg:gap-8 px-4 py-6 lg:px-5'/)
   })
 
-  it('levels a frame with the headings beside the sidebar: the room is as wide as the rail the markers need', () => {
-    // The player moves in by max(0, need - room); the need is 1.1rem + 0.4rem + 1px + 0.375rem, under 2rem.
+  it('keeps the player flush with headings while holding the inset step strip within compact bounds', () => {
     const css = read('styles/core-player.css')
     const rem = (name: string) => Number(new RegExp(`--${name}: ([\\d.]+)rem`).exec(css)![1])
-    const need = rem('hang-w') + rem('hang-gap') + 0.375 + 1 / 16
-    expect(need).toBeLessThan(2)
+    expect(rem('gutter-w')).toBeLessThanOrEqual(1)
+    expect(css).not.toMatch(/\.home-example-player \{[^}]*margin-inline-start:\s*max\(/)
     expect(read('styles/global.css')).toMatch(/@media \(min-width: 64rem\) \{[^}]*\.docs-shell \{[^}]*--code-hang-room: 2rem;/)
   })
 

@@ -43,13 +43,32 @@ const { size = 'md', label, title = 'Reroll', animateOnMount = false, class: cla
 
 <script>
   // Every click rolls again: the class comes off, reading the width restarts
-  // the animation, and the class goes back on.
+  // the animation, and the class goes back on. Clearing it when the roll ends
+  // restores the hover die tilt.
+  const clearTimers = new WeakMap<HTMLElement, ReturnType<typeof setTimeout>>()
+
+  const finishRoll = (button: HTMLElement) => {
+    const timer = clearTimers.get(button)
+    if (timer !== undefined) {
+      clearTimeout(timer)
+      clearTimers.delete(button)
+    }
+    button.classList.remove('lm-reroll--rolling')
+  }
+
   document.addEventListener('click', (event) => {
     const button = (event.target as HTMLElement).closest<HTMLElement>('.lm-reroll')
     if (!button) return
-    button.classList.remove('lm-reroll--rolling')
+    finishRoll(button)
     void button.offsetWidth
     button.classList.add('lm-reroll--rolling')
+    clearTimers.set(button, setTimeout(() => finishRoll(button), 340))
+  })
+
+  document.addEventListener('animationend', (event) => {
+    if (event.animationName !== 'lm-reroll-pop') return
+    const button = (event.target as HTMLElement).closest<HTMLElement>('.lm-reroll')
+    if (button) finishRoll(button)
   })
 </script>
 
@@ -95,16 +114,20 @@ const { size = 'md', label, title = 'Reroll', animateOnMount = false, class: cla
   }
 
   .lm-reroll:hover {
+    transform: translateY(-1px);
     background-image: linear-gradient(to right, #4f46e5, #9333ea); /* indigo-600, purple-600 */
+    box-shadow: 0 4px 12px color-mix(in srgb, var(--lm-reroll-from) 32%, transparent);
   }
 
-  /* The dark stops are lighter already, so hover keeps them. */
+  /* The dark stops are lighter already, so hover keeps them and adds elevation + glow. */
   html[data-theme-mode="dark"] .lm-reroll:hover {
     background-image: linear-gradient(to right, var(--lm-reroll-from), var(--lm-reroll-to));
+    filter: brightness(1.08);
+    box-shadow: 0 4px 14px color-mix(in srgb, var(--lm-reroll-from) 40%, transparent);
   }
 
   .lm-reroll:active {
-    transform: scale(0.95);
+    transform: translateY(0) scale(0.95);
   }
 
   .lm-reroll:focus-visible {
@@ -114,6 +137,11 @@ const { size = 'md', label, title = 'Reroll', animateOnMount = false, class: cla
 
   .lm-reroll__die {
     display: inline-block;
+    transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .lm-reroll:hover:not(.lm-reroll--rolling) .lm-reroll__die {
+    transform: rotate(-16deg) scale(1.14);
   }
 
   .lm-reroll--rolling {
@@ -125,6 +153,16 @@ const { size = 'md', label, title = 'Reroll', animateOnMount = false, class: cla
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .lm-reroll,
+    .lm-reroll__die {
+      transition: none;
+    }
+
+    .lm-reroll:hover,
+    .lm-reroll:hover:not(.lm-reroll--rolling) .lm-reroll__die {
+      transform: none;
+    }
+
     .lm-reroll--rolling,
     .lm-reroll--rolling .lm-reroll__die {
       animation: none;

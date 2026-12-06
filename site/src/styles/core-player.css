@@ -15,17 +15,14 @@
   container: core-player / inline-size;
   --mcp-mono: var(--font-ibm-plex-mono, ui-monospace, 'SFMono-Regular', Menlo, monospace);
   --hang-w: 1.1rem;
-  --hang-gap: 0.4rem;
-  --step-gap: 0.25rem;
-  /* The most markers any one line holds (set below from the player's own plan): the rail is that many markers wide. */
+  --step-gap: 0.2rem;
+  /* Odd-pixel 15px border rail (7px outside + 1px border + 7px inside); shared-line dots stack vertically and fan out on hover or focus. */
   --hang-n: 1;
-  --hang-need: calc(var(--hang-n) * var(--hang-w) + (var(--hang-n) - 1) * var(--step-gap) + var(--hang-gap) + 1px + 0.375rem);
-  /* A layout states the margin it leaves left of its code frames in --code-hang-room (default 1rem); the player moves in by what the rail needs beyond it. */
-  margin-inline-start: max(0px, calc(var(--hang-need) - var(--code-hang-room, 1rem)));
+  --gutter-w: 0.9375rem;
   border: 1px solid var(--color-edge);
   border-radius: var(--card-radius, 0.5rem);
   background: var(--color-surface);
-  /* The rail hangs outside the card, so the card does not clip; the code rounds its own corner in its place. */
+  /* The controls tooltip escapes vertically while code/stage corners round themselves. */
   overflow: visible;
 }
 
@@ -36,7 +33,6 @@
 .home-example-player:fullscreen {
   display: flex;
   flex-direction: column;
-  margin-inline-start: 0;
   border-radius: 0;
   background: var(--color-background-primary, var(--color-surface));
 }
@@ -45,6 +41,10 @@
   flex: 1;
   height: auto;
   min-height: 0;
+}
+
+.home-example-player:fullscreen .expressive-code .core-hang {
+  inset-inline-start: 0;
 }
 
 .home-example-stage:focus-visible {
@@ -73,16 +73,16 @@
   border-top: 1px solid var(--color-edge);
 }
 
-/* The program is sized to its column, from 13px (record 0032) to 14px, so that most of its lines fit beside the tmux; the frame's padding, 1rem a side, is part of what the column holds. */
+/* The program is sized to its column, from 13px (record 0032) to 14px; zero gutter — step beads straddle the card's 1px border while code keeps standard 0.75rem frame padding. */
 .home-example-player .home-example-stage > .home-example-code > .home-example-view .expressive-code {
-  --ec-codeFontSize: clamp(0.8125rem, calc((100cqi - 2rem) / (var(--home-code-columns) * 0.625)), 0.875rem);
+  --ec-codePadInl: 0.75rem;
+  --ec-codeFontSize: clamp(0.8125rem, calc((100cqi - 1.5rem) / (var(--home-code-columns) * 0.625)), 0.875rem);
   position: relative;
 }
 
 /*
- * The step markers hang in a rail outside the player (.core-hang, record 0058), at a negative margin. No part of the code holds
- * them, so the code keeps the frame's standard padding; and the player's move in by what the rail needs beyond its layout's room
- * is part of the first paint, so the script that draws the markers shifts nothing.
+ * Step dots straddle the card's 1px start border inside a transparent 0.875rem hit rail (.core-hang),
+ * leaving zero gutter inside the code pre and 0px shift on hydration.
  */
 /* More specific than the landing page's cap on every program in its panels, which holds for the stand-alone example. */
 .home-example-player .home-example-stage > .home-example-code > .home-example-view .expressive-code {
@@ -106,6 +106,10 @@
   scrollbar-gutter: stable;
 }
 
+.home-example[data-player] .home-example-player .home-example-stage > .home-example-code:not(:has(> .home-example-toolbar)) > .home-example-view .expressive-code pre > code {
+  padding-inline-end: 2.5rem;
+}
+
 /* The card does not clip, so the code rounds its own start corners (the end corner too where the code stands alone above the tmux). */
 .home-example[data-player] .home-example-player .home-example-stage > .home-example-code > .home-example-view .expressive-code pre {
   border-start-start-radius: calc(var(--card-radius, 0.5rem) - 1px);
@@ -115,7 +119,7 @@
 /* Named, because the code column is a container of its own (the font size follows its width) and must not answer for the player. */
 @container core-player (min-width: 44rem) {
   .home-example-stage {
-    grid-template-columns: minmax(0, 1fr) 22rem;
+    grid-template-columns: minmax(0, 1fr) 19.5rem;
     grid-template-rows: minmax(0, 1fr);
     height: 35rem;
   }
@@ -187,14 +191,21 @@ html[data-theme-mode="dark"] .home-example-view {
   background: color-mix(in srgb, var(--color-link) var(--core-tint-hover), transparent);
 }
 
+.home-example-view .ec-line.is-line-hover:not(.is-current) {
+  background: color-mix(in srgb, var(--color-link) var(--core-tint-hover), transparent);
+}
+
 .home-example-view .ec-line.is-current {
   background: color-mix(in srgb, var(--color-link) var(--core-tint-current), transparent);
 }
 
-/* A pinned call keeps the current tint, since a heavier wash would take the syntax colours under 4.5:1. A 1px hairline along the line's start marks it:
-   an inset shadow, so no border takes width and nothing shifts. Code is always left to right, so the start is the left. */
-.home-example-view .ec-line.is-current.is-pinned {
-  box-shadow: inset 1px 0 0 var(--color-link);
+/* Focus gently towards the active lines when actively stepping, while leaving every line crisp at rest. */
+.home-example-player .expressive-code .ec-line {
+  transition: opacity 150ms ease, background-color 150ms ease;
+}
+
+.home-example-player.is-stepping .expressive-code .ec-line:not(.is-current):not(.is-hover):not(.is-line-hover) {
+  opacity: 0.68;
 }
 
 /*
@@ -214,11 +225,13 @@ html[data-theme-mode="dark"] .home-example-view {
  */
 .expressive-code .core-hang {
   position: absolute;
-  z-index: 1;
+  z-index: 3;
   inset-block: 0 0;
-  inset-inline-start: calc(-1 * (var(--hang-w) + var(--hang-gap) + 1px));
-  width: var(--hang-w);
-  clip-path: inset(0 -0.5rem 0 calc(-0.5rem - (var(--hang-n) - 1) * (var(--hang-w) + var(--step-gap))));
+  inset-inline-start: calc(-0.5 * var(--gutter-w) - 0.5px);
+  width: var(--gutter-w);
+  background: transparent;
+  overflow: visible;
+  clip-path: inset(0 -14rem 0 -1rem);
   pointer-events: none;
 }
 
@@ -229,49 +242,150 @@ html[data-theme-mode="dark"] .home-example-view {
 .expressive-code .core-step {
   position: absolute;
   top: 0;
-  left: calc(var(--shared-i, 0) * -1 * (var(--hang-w) + var(--step-gap)));
-  width: var(--hang-w);
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: var(--gutter-w);
   height: 1.1rem;
   padding: 0;
   transform: translateY(var(--y, 0));
-  border: 1px solid var(--color-muted);
+  border: 0;
   border-radius: 50%;
-  background: var(--ec-codeBg, var(--color-surface));
+  background: transparent;
   color: var(--color-muted);
-  font: 600 0.65625rem / 1 var(--font-sans, inherit);
   cursor: pointer;
   pointer-events: auto;
   user-select: none;
 }
 
 .expressive-code .core-step::before {
+  content: '';
+  box-sizing: border-box;
+  width: 7px;
+  height: 7px;
+  border: 1.5px solid var(--color-muted);
+  border-radius: 50%;
+  background: var(--ec-codeBg, var(--color-surface));
+  opacity: 0.78;
+  transition: width 140ms ease, height 140ms ease, opacity 140ms ease, border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
+}
+
+/* Shared-line steps stack as tiny beads along the border and fan out into a numbered pill on hover or keyboard focus. */
+.expressive-code .core-step-group {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.125rem;
+  width: var(--gutter-w);
+  height: 1.1rem;
+  transform: translateY(var(--y, 0));
+  pointer-events: auto;
+}
+
+.expressive-code .core-step-group > .core-step {
+  position: static;
+  transform: none;
+  flex: none;
+  width: var(--gutter-w);
+  height: 0.375rem;
+}
+
+.expressive-code .core-step-group > .core-step::before {
+  width: 5px;
+  height: 5px;
+  border-width: 1.25px;
+}
+
+.expressive-code .core-step-group > .core-step:is(.is-current, .is-pinned, .is-line-hover, :hover, :focus-visible)::before {
+  width: 5px;
+  height: 5px;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-link) 28%, transparent);
+}
+
+.expressive-code .core-step-group:is(:hover, :focus-within) {
+  z-index: 4;
+  left: 0.25rem;
+  flex-direction: row;
+  width: max-content;
+  height: 1.5rem;
+  margin-top: -0.2rem;
+  padding: 0 0.375rem;
+  gap: 0.25rem;
+  border: 1px solid var(--color-edge);
+  border-radius: 999px;
+  background: var(--ec-codeBg, var(--color-surface));
+  box-shadow: 0 2px 8px color-mix(in srgb, black 22%, transparent);
+}
+
+.expressive-code .core-step-group:is(:hover, :focus-within) > .core-step {
+  width: var(--hang-w);
+  height: var(--hang-w);
+  border: 1px solid color-mix(in srgb, var(--color-edge) 75%, transparent);
+  font: 600 0.65625rem / 1 var(--font-sans, inherit);
+  color: var(--ec-codeFg, var(--text-color));
+}
+
+.expressive-code .core-step-group:is(:hover, :focus-within) > .core-step::before {
   content: attr(data-n);
+  width: auto;
+  height: auto;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  opacity: 1;
+  transform: none;
+  box-shadow: none;
 }
 
-/* Steps that share a line stand side by side at full size (record 0088): the first nearest the code, each later one a marker and a gap
-   further out to the left, where the rail's room (--hang-n) is already reserved. The shown or focused one rises over its neighbours. */
-.expressive-code .core-step[data-shared]:is(:hover, :focus-visible, .is-current) {
-  z-index: 1;
-}
-
-.expressive-code .core-step:hover,
-.expressive-code .core-step:focus-visible {
+.expressive-code .core-step-group:is(:hover, :focus-within) > .core-step:is(:hover, :focus-visible) {
   border-color: var(--color-link);
   color: var(--color-link);
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-link) 25%, transparent);
 }
 
-.expressive-code .core-step:focus-visible {
-  outline: 2px solid var(--focus-ring-color, currentColor);
-  outline-offset: 2px;
-}
-
-/* The shown call's marker is filled, and so is a pinned call's, which is the shown call (record 0079). */
-.expressive-code .core-step.is-current,
-.expressive-code .core-step.is-pinned {
+.expressive-code .core-step-group:is(:hover, :focus-within) > .core-step:is(.is-current, .is-pinned) {
   border-color: var(--color-link);
   background: var(--color-link);
   color: var(--ec-codeBg, var(--color-surface));
+}
+
+.expressive-code .core-step[data-shared]:is(:hover, :focus-visible, .is-current) {
+  z-index: 1;
+}
+
+.expressive-code .core-step:hover::before,
+.expressive-code .core-step:focus-visible::before,
+.expressive-code .core-step.is-line-hover::before {
+  opacity: 1;
+  width: 9px;
+  height: 9px;
+  border-color: var(--color-link);
+  background: var(--color-link);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-link) 25%, transparent);
+}
+
+.expressive-code .core-step:focus-visible {
+  outline: 2px solid var(--focus-ring-color, currentColor);
+  outline-offset: 0;
+}
+
+/* The shown call's bead is lit, and a pinned call adds a symmetric double ring so nothing collides behind the border bead. */
+.expressive-code .core-step.is-current::before,
+.expressive-code .core-step.is-pinned::before {
+  opacity: 1;
+  width: 9px;
+  height: 9px;
+  border-color: var(--color-link);
+  background: var(--color-link);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-link) 28%, transparent);
+}
+
+.expressive-code .core-step.is-pinned::before {
+  box-shadow: 0 0 0 2px var(--ec-codeBg, var(--color-surface)), 0 0 0 4px var(--color-link);
 }
 
 /*
@@ -280,15 +394,94 @@ html[data-theme-mode="dark"] .home-example-view {
  * the keyboard. It stays drawn at rest, unlike a code frame's, which appears with the frame. Show preview shares its place, not its look:
  * the controls' class (`.mcp-replay__button`) draws it, as it draws Hide preview and the controls bar's own buttons.
  */
-.expressive-code .core-copy,
-.expressive-code .core-show {
-  position: absolute;
-  top: 0.5rem;
-  right: 1.25rem;
-  z-index: 2;
+/*
+ * Copy button inside .home-example-toolbar when the example has view toggles, right-aligned so nothing floats over code text.
+ * Single-view players with no toolbar keep the corner icon fallback inside .expressive-code.
+ */
+.home-example-toolbar .core-copy {
+  flex: none;
+  margin-inline-start: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  height: 1.5rem;
+  padding: 0 0.5rem;
+  border: 0;
+  border-radius: 0.25rem;
+  background: none;
+  color: var(--color-muted);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.home-example-toolbar .core-copy__label-slot {
+  display: inline-grid;
+  align-items: center;
+}
+
+.home-example-toolbar .core-copy__label-slot > span {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+}
+
+.home-example-toolbar .core-copy__sizer {
+  visibility: hidden;
+  height: 0;
+  overflow: hidden;
+  user-select: none;
+}
+
+html:not([data-js]) .home-example-toolbar--copy {
+  display: none;
+}
+
+html[data-js] .home-example-toolbar--copy {
+  min-height: 1.5rem;
+}
+
+@container core-player (max-width: 22rem) {
+  .home-example-toolbar {
+    gap: 0 0.5rem;
+    padding: 0 0.375rem 0 0.5rem;
+  }
+
+  .home-example-toolbar .core-copy {
+    padding: 0 0.375rem;
+  }
+
+  .home-example-toolbar .core-copy__label-slot {
+    display: none;
+  }
+}
+
+.home-example-toolbar .core-copy svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.home-example-toolbar .core-copy:hover {
+  background: var(--color-surface-hover);
+  color: var(--ec-codeFg, var(--text-color));
+}
+
+.home-example-toolbar .core-copy:focus-visible {
+  outline: 2px solid var(--focus-ring-color, currentColor);
+  outline-offset: -2px;
+}
+
+.home-example-toolbar .core-copy[data-copied] {
+  color: var(--color-link);
 }
 
 .expressive-code .core-copy {
+  position: absolute;
+  top: 0.375rem;
+  right: 1rem;
+  z-index: 2;
   display: grid;
   place-items: center;
   width: 2rem;
@@ -320,24 +513,11 @@ html[data-theme-mode="dark"] .home-example-view {
   outline-offset: 2px;
 }
 
-/* Show preview sits 0.5rem left of the copy button, and is there only while the preview is hidden. */
-.expressive-code .core-show {
-  right: 3.75rem;
-}
-
-.home-example-player:not([data-preview-hidden]) .expressive-code .core-show {
-  display: none;
-}
-
 @media print {
   .expressive-code .core-copy,
-  .expressive-code .core-show,
+  .home-example-toolbar .core-copy,
   .expressive-code .core-hang {
     display: none;
-  }
-
-  .home-example-player {
-    margin-inline-start: 0;
   }
 }
 
@@ -350,29 +530,39 @@ html[data-theme-mode="dark"] .home-example-view {
 
 .core-player__tmux {
   flex: none;
-  padding: 0.75rem 1rem 0.25rem;
-}
-
-/* The head row above holds Hide preview and takes the padding's place; a page without script has no row. */
-html[data-js] .mcp-replay__sidehead + .core-player__tmux {
-  padding-top: 0;
+  padding: 0.75rem 0.75rem 0.25rem;
 }
 
 .core-player__tmux .mcp-tmux {
-  width: min(100%, 18rem);
+  width: min(100%, 19.5rem);
+  margin-inline: auto;
 }
 
 .core-player__results {
   flex: 1;
   min-height: 0;
   margin: 0;
-  padding: 0 1rem 0.75rem;
+  padding: 0 0.75rem 0.75rem;
   list-style: none;
   border-top: 1px solid var(--color-edge);
   overflow-y: auto;
   overscroll-behavior: contain;
   font-size: 0.8125rem;
   line-height: 1.5;
+}
+
+html[data-js] .core-player__results {
+  height: 11.5rem;
+}
+
+@container core-player (min-width: 44rem) {
+  .core-player__tmux .mcp-tmux {
+    width: 100%;
+  }
+
+  html[data-js] .core-player__results {
+    height: auto;
+  }
 }
 
 /*
@@ -496,11 +686,12 @@ html[data-js] .core-player__results > .core-result[data-off] {
   margin-top: 0.5rem;
 }
 
-/* The returned value is the site's own highlighted JSON in a box of its own; the box draws the one border. */
+/* The returned value sits cleanly in an inset block without a redundant outer border. */
 .core-result__value {
   overflow: auto;
-  border: 1px solid var(--color-edge);
+  border: 0;
   border-radius: 0.375rem;
+  background: var(--color-background-secondary);
   font-size: 0.75rem;
 }
 
@@ -510,14 +701,15 @@ html[data-js] .core-player__results > .core-result[data-off] {
   margin: 0;
   border: 0;
   border-radius: 0;
+  background: transparent;
   box-shadow: none;
   font-size: inherit;
 }
 
 /* A returned value is a few lines in a narrow column: the code block's own padding is more than it needs. It is set at the size of the program beside it (the script copies that size into --core-program-size); without the script, at the program's smallest size. */
 .home-example-player .core-player__side .core-result__value .expressive-code {
-  --ec-codePadBlk: 0.5rem;
-  --ec-codePadInl: 0.75rem;
+  --ec-codePadBlk: 0.375rem;
+  --ec-codePadInl: 0.5rem;
   --ec-codeFontSize: var(--core-program-size, 0.8125rem);
 }
 
@@ -607,7 +799,8 @@ html[data-js] .core-player__results > .core-result[data-off] {
    match (record 0071). The step dots stand one to a line down the program's margin, closer together than a touch target, so
    they keep their size: a taller hit area would let each cover its neighbours. */
 @media (pointer: coarse) {
+  .home-example-toolbar .core-copy { min-height: var(--touch-target); }
   .core-result__pin { position: relative; }
   .core-result__title { min-height: var(--touch-target); }
-  :is(.expressive-code .core-copy, .expressive-code .core-show, .core-result__pin)::after { content: ''; position: absolute; inset: min(0px, calc((100% - var(--touch-target)) / 2)); }
+  :is(.expressive-code .core-copy, .core-result__pin)::after { content: ''; position: absolute; inset: min(0px, calc((100% - var(--touch-target)) / 2)); }
 }
