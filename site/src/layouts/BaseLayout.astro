@@ -192,7 +192,7 @@ const inventoryPage: InventoryPage = {
   scope: portSlug ?? (tmuxVersion ? `tmux@${tmuxVersion}` : 'site'),
   product: /^(?:mcp|workspace)(?:\/|$)/.exec(pagePath)?.[0].replace(/\/$/, '') ?? 'core',
   identity: inventoryId ?? (pagePath || 'index'),
-  title, version: portSlug ? target.version : tmuxVersion, source,
+  title, version: portSlug ? target.version : tmuxVersion, source: source.workingCopy ? undefined : source,
   previousScopes: !portSlug && tmuxVersion && pagePath.startsWith(`tmux/${tmuxVersion}/catalog`) ? ['site'] : undefined,
   aliases: inventoryAliases, exclude: inventoryExclude || bare ||
     Boolean(process.env.LIBTMUX_DOCS_PORT && !inVersionTree) ||
