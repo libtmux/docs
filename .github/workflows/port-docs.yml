@@ -93,7 +93,7 @@ permissions:
 
 jobs:
   identity:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     outputs:
       source-ref: ${{ steps.identity.outputs.source_ref }}
       matrix: ${{ steps.family.outputs.matrix }}
@@ -274,6 +274,8 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version: '26'
+          cache: 'pnpm'
+          cache-dependency-path: docs/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
         working-directory: docs
 
@@ -553,20 +555,41 @@ jobs:
           install-hex: true
           install-rebar: false
 
-      - if: matrix.port == 'haskell'
+      - id: haskell-setup
+        if: matrix.port == 'haskell'
         uses: haskell-actions/setup@0f8e8c99d88aeb3fbfd523f1ef2c6f762d10d64d # v2.12.1
         with:
           ghc-version: ${{ steps.haskell-runtime.outputs.ghc-version }}
           cabal-version: ${{ steps.haskell-runtime.outputs.cabal-version }}
           enable-stack: false
 
-      - name: Provision selected Haskell documentation dependencies
+      - name: Restore Haskell documentation dependencies
+        id: haskell-cache
         if: matrix.port == 'haskell'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ${{ steps.haskell-setup.outputs.cabal-store }}
+            ~/.cabal/packages
+          key: docs-haskell-${{ runner.os }}-${{ runner.arch }}-${{ steps.haskell-runtime.outputs.ghc-version }}-${{ steps.haskell-runtime.outputs.cabal-version }}-${{ hashFiles('port/*.cabal', 'port/cabal.project') }}
+          restore-keys: docs-haskell-${{ runner.os }}-${{ runner.arch }}-${{ steps.haskell-runtime.outputs.ghc-version }}-${{ steps.haskell-runtime.outputs.cabal-version }}-
+
+      - name: Provision selected Haskell documentation dependencies
+        if: matrix.port == 'haskell' && steps.haskell-cache.outputs.cache-hit != 'true'
         working-directory: port
         run: |
           set -euo pipefail
           cabal update
           cabal build lib:libtmux-haskell --only-dependencies --enable-documentation
+
+      - name: Save Haskell documentation dependencies
+        if: matrix.port == 'haskell' && steps.haskell-cache.outputs.cache-hit != 'true' && matrix.kind == 'trunk' && github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ${{ steps.haskell-setup.outputs.cabal-store }}
+            ~/.cabal/packages
+          key: docs-haskell-${{ runner.os }}-${{ runner.arch }}-${{ steps.haskell-runtime.outputs.ghc-version }}-${{ steps.haskell-runtime.outputs.cabal-version }}-${{ hashFiles('port/*.cabal', 'port/cabal.project') }}
 
       - name: Export Haskell API from the selected source
         if: matrix.port == 'haskell'
@@ -892,7 +915,7 @@ jobs:
             export UV_FROZEN=true
           fi
           ./scripts/build-site.sh --ports "$LIBTMUX_DOCS_PORT" \
-            --versions "$LIBTMUX_DOCS_VERSION" "${reference_args[@]}" --skip-pagefind
+            --versions "$LIBTMUX_DOCS_VERSION" "${reference_args[@]}" --skip-shell --skip-pagefind
           if [[ "$LIBTMUX_DOCS_PORT" == py ]]; then
             test -s "_site/en/py/$LIBTMUX_DOCS_VERSION/api/objects.inv"
             test -s "_site/en/py/$LIBTMUX_DOCS_VERSION/api/api/index.html"

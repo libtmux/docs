@@ -14,7 +14,7 @@ const argument = (name) => {
 const output = argument('--site') ?? join(repoRoot, '_site')
 const selectedVersion = argument('--version')
 const locale = process.env.LIBTMUX_DOCS_LOCALE || 'en'
-const siteDir = existsSync(join(output, locale, 'index.html')) ? join(output, locale) : output
+const siteDir = existsSync(join(output, locale)) ? join(output, locale) : output
 const prefix = `${(process.env.LIBTMUX_DOCS_LOCALES_ROOT || '').replace(/\/+$/, '')}/${locale}/`
 const failures = new Set(), checked = [], skipped = [], assets = new Map(), allAssets = new Set()
 const stripCssComments = (css) => css.replace(/\/\*[\s\S]*?\*\//g, '')
