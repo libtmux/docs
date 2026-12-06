@@ -20,6 +20,7 @@ Usage: scripts/build-site.sh [options]
                          (default: latest)
   --ports p1,p2,...     Limit to these port slugs (default: all self-hosted
                          ports from site/src/lib/ports.ts)
+  --skip-shell-root     Skip building the shared locale root shells (for single-port builds)
   --skip-refs           Skip native reference renderers (selected-source MCP is required)
   --no-cache            Rebuild every shell even if its inputs are unchanged
   --skip-pagefind       Skip the final Pagefind indexing pass
@@ -30,6 +31,7 @@ USAGE
 versions_arg="latest"
 versions_explicit=0
 ports_filter=""
+skip_shell_root=0
 skip_refs=0
 skip_pagefind=0
 
@@ -43,6 +45,10 @@ while [ $# -gt 0 ]; do
     --ports)
       ports_filter="$2"
       shift 2
+      ;;
+    --skip-shell-root)
+      skip_shell_root=1
+      shift
       ;;
     --skip-refs)
       skip_refs=1
@@ -1000,31 +1006,36 @@ build_reference() {
 # 1. Shared shell, shared prose — always built once, at the site root.
 # ---------------------------------------------------------------------------
 
-log "building shell root (shared prose)"
-# One build per locale. SITE_ROOT is a single value per invocation, so a
-# build emitting two locales gave one of them the other's prefix — a Japanese
-# page whose every link pointed into /en/.
-for shell_locale in $(list_locales); do
-  log "building the shell for $shell_locale (base=$LIBTMUX_DOCS_LOCALES_ROOT/$shell_locale/)"
-  LIBTMUX_DOCS_PORT="" LIBTMUX_DOCS_NATIVE_CONTEXT="" \
-    LIBTMUX_DOCS_LOCALE="$shell_locale" \
-    LIBTMUX_DOCS_ROOT="${LIBTMUX_DOCS_LOCALES_ROOT:-}/$shell_locale/" \
-    build_shell "$LIBTMUX_DOCS_LOCALES_ROOT/$shell_locale/" "$root_version" "trunk" "true" "latest" "$assembly_out/$shell_locale"
-done
+if [ "$skip_shell_root" -eq 0 ]; then
+  log "building shell root (shared prose)"
+  # One build per locale. SITE_ROOT is a single value per invocation, so a
+  # build emitting two locales gave one of them the other's prefix — a Japanese
+  # page whose every link pointed into /en/.
+  for shell_locale in $(list_locales); do
+    log "building the shell for $shell_locale (base=$LIBTMUX_DOCS_LOCALES_ROOT/$shell_locale/)"
+    LIBTMUX_DOCS_PORT="" LIBTMUX_DOCS_NATIVE_CONTEXT="" \
+      LIBTMUX_DOCS_LOCALE="$shell_locale" \
+      LIBTMUX_DOCS_ROOT="${LIBTMUX_DOCS_LOCALES_ROOT:-}/$shell_locale/" \
+      build_shell "$LIBTMUX_DOCS_LOCALES_ROOT/$shell_locale/" "$root_version" "trunk" "true" "latest" "$assembly_out/$shell_locale"
+  done
 
-# Every port's home page (site/src/pages/[port]/index.astro) is built here,
-# at the root, because its own getStaticPaths() only emits routes for the
-# root base. Save each one now: an ecosystem port's prose pass below is a
-# second full site build rooted at /<slug>/, and that build's own
-# site/src/pages/index.astro (the main landing page, which carries no such
-# guard) lands at exactly this port's index.html in the same output tree —
-# clobbering the port home page just built with a copy of the site
-# homepage. Restored after that pass; see below.
-port_home_snapshots="$scratch/port-homes"
-mkdir -p "$port_home_snapshots"
-while IFS='|' read -r slug _name _versioned _renderer _generator _checkout _ecosystem_host _own_api; do
-  [ -f "$site_out/$slug/index.html" ] && cp "$site_out/$slug/index.html" "$port_home_snapshots/$slug.html"
-done < <(list_ports)
+  # Every port's home page (site/src/pages/[port]/index.astro) is built here,
+  # at the root, because its own getStaticPaths() only emits routes for the
+  # root base. Save each one now: an ecosystem port's prose pass below is a
+  # second full site build rooted at /<slug>/, and that build's own
+  # site/src/pages/index.astro (the main landing page, which carries no such
+  # guard) lands at exactly this port's index.html in the same output tree —
+  # clobbering the port home page just built with a copy of the site
+  # homepage. Restored after that pass; see below.
+  port_home_snapshots="$scratch/port-homes"
+  mkdir -p "$port_home_snapshots"
+  while IFS='|' read -r slug _name _versioned _renderer _generator _checkout _ecosystem_host _own_api; do
+    [ -f "$site_out/$slug/index.html" ] && cp "$site_out/$slug/index.html" "$port_home_snapshots/$slug.html"
+  done < <(list_ports)
+else
+  log "skipping shell root (--skip-shell-root)"
+  mkdir -p "$site_out"
+fi
 
 # gen-versions.mjs's derived manifest supersedes the static two-entry seed
 # that the root build just copied from site/public/versions.json — the seed
@@ -1277,8 +1288,15 @@ if [ "$had_failure" -eq 1 ]; then
   exit 1
 fi
 
-log "publishing inventories from assembled pages"
-node "$script_dir/publish-inventories.mjs" "$site_out" "$LIBTMUX_DOCS_PORT_ROOT/"
+if [ "$skip_shell_root" -eq 1 ] && [ -n "$ports_filter" ] && [[ "$ports_filter" != *,* ]] &&
+  [ "${#versions[@]}" -eq 1 ] &&
+  [ "$(tr -d ' \n\r\t' <"$site_dir/src/data/inventory-aliases.json")" = "[]" ] &&
+  [ -f "$site_out/$ports_filter/${versions[0]}/objects.inv" ]; then
+  log "skipping duplicate inventory assembly (already written by port build)"
+else
+  log "publishing inventories from assembled pages"
+  node "$script_dir/publish-inventories.mjs" "$site_out" "$LIBTMUX_DOCS_PORT_ROOT/"
+fi
 
 # Only here is a whole-site link check meaningful. Every `/py/latest/` path is
 # written by a different `astro build`, so any single build reports thousands

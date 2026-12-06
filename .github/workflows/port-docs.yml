@@ -93,7 +93,7 @@ permissions:
 
 jobs:
   identity:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     outputs:
       source-ref: ${{ steps.identity.outputs.source_ref }}
       matrix: ${{ steps.family.outputs.matrix }}
@@ -861,7 +861,6 @@ jobs:
         working-directory: port
         run: >-
           swift build --force-resolved-versions --enable-all-traits
-          --jobs 2
           -Xswiftc -emit-symbol-graph
           -Xswiftc -emit-symbol-graph-dir -Xswiftc "$PWD/symbolgraph"
 
@@ -879,6 +878,7 @@ jobs:
           PORT_CHECKOUT: ${{ github.workspace }}/port
           LIBTMUX_DOCS_WORKSPACE_PY: ${{ github.workspace }}/python-workspace
           LIBTMUX_DOCS_MCP_PY: ${{ github.workspace }}/python-mcp
+          LIBTMUX_DOCS_SWIFT_PREBUILT_MCP: '1'
         run: |
           set -euo pipefail
           [[ "$LIBTMUX_DOCS_PORT" =~ ^[a-z]+$ ]] || {
@@ -892,7 +892,7 @@ jobs:
             export UV_FROZEN=true
           fi
           ./scripts/build-site.sh --ports "$LIBTMUX_DOCS_PORT" \
-            --versions "$LIBTMUX_DOCS_VERSION" "${reference_args[@]}" --skip-pagefind
+            --versions "$LIBTMUX_DOCS_VERSION" "${reference_args[@]}" --skip-shell-root --skip-pagefind
           if [[ "$LIBTMUX_DOCS_PORT" == py ]]; then
             test -s "_site/en/py/$LIBTMUX_DOCS_VERSION/api/objects.inv"
             test -s "_site/en/py/$LIBTMUX_DOCS_VERSION/api/api/index.html"

@@ -372,6 +372,7 @@ jobs:
           BUCKET: ${{ secrets.bucket }}
         run: |
           set -euo pipefail
+          aws configure set default.s3.max_concurrent_requests 64
           . publisher/scripts/large-json.sh
           # Retain old hashes for cached HTML, and update existing asset TTLs.
           # Every copy and deleting sync remains inside this call's prefix.
