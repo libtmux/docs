@@ -526,12 +526,13 @@ if (argv.includes(process.env.FAILING_TASK)) process.exit(23)
       })
       const commands = readFileSync(calls, 'utf8').trim().split('\n').map((line) => JSON.parse(line))
       const expected = [
-        ['install', '.', '--deps-only', 'odoc-parser', '--yes'],
+        ['install', '.', '--deps-only', '--yes'],
+        ['install', 'odoc-parser', '--yes'],
         ['exec', '--', 'dune', 'build', '@install', 'tools/api_export.exe'],
         ['exec', '--', 'python3', wrapper, '--output', '_build/docs/ocaml.json'],
       ]
       expect(result.status, result.stderr).toBe(failure ? 23 : 0)
-      expect(commands).toEqual(expected.slice(0, failure === 'install' ? 1 : failure === 'build' ? 2 : 3)
+      expect(commands).toEqual(expected.slice(0, failure === 'install' ? 1 : failure === 'build' ? 3 : 4)
         .map((argv) => ({ argv, cwd: realpathSync(source), export: '1' })))
     } finally { rmSync(directory, { recursive: true, force: true }) }
   })

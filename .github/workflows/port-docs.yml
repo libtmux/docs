@@ -636,7 +636,8 @@ jobs:
         run: |
           set -euo pipefail
           if [[ "${OCAML_SWITCH_CACHED:-false}" != "true" ]]; then
-            opam install . --deps-only odoc-parser --yes
+            opam install . --deps-only --yes
+            opam install odoc-parser --yes
           fi
           opam exec -- dune build @install tools/api_export.exe
           # The wrapper moved to scripts/export_api/ after the options, panes and clients
@@ -651,6 +652,22 @@ jobs:
         if: matrix.port == 'ocaml'
         working-directory: docs
         run: node scripts/gen-api-model-ocaml.negative.mjs --checkout "$GITHUB_WORKSPACE/port"
+
+      - name: Prepare OCaml opam cache
+        if: matrix.port == 'ocaml' && steps.ocaml-cache.outputs.cache-hit != 'true' && github.event_name != 'pull_request'
+        run: |
+          mkdir -p "$HOME/.opam/.ci-bin"
+          cp -f "$(command -v opam)" "$HOME/.opam/.ci-bin/opam"
+          rm -rf "$HOME/.opam/download-cache" "$HOME/.opam/log"
+
+      - name: Save OCaml opam cache
+        if: matrix.port == 'ocaml' && steps.ocaml-cache.outputs.cache-hit != 'true' && github.event_name != 'pull_request'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.opam
+            port/_opam
+          key: port-docs-ocaml-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('port/*.opam', 'port/.tool-versions') }}-odoc-parser
 
       - name: Read the selected Perl documentation runtime
         if: matrix.port == 'perl'
