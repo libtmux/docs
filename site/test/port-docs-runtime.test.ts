@@ -526,7 +526,7 @@ if (argv.includes(process.env.FAILING_TASK)) process.exit(23)
       })
       const commands = readFileSync(calls, 'utf8').trim().split('\n').map((line) => JSON.parse(line))
       const expected = [
-        ['install', '.', '--deps-only', '--with-doc', '--yes'],
+        ['install', '.', '--deps-only', 'odoc-parser', '--yes'],
         ['exec', '--', 'dune', 'build', '@install', 'tools/api_export.exe'],
         ['exec', '--', 'python3', wrapper, '--output', '_build/docs/ocaml.json'],
       ]

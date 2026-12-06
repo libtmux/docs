@@ -366,10 +366,24 @@ jobs:
             echo "SKIP_SYNC=true" >> "$GITHUB_ENV"
           fi
 
+      - name: Skip unchanged files on mutable prefixes
+        if: env.SKIP_SYNC != 'true' && inputs.version-kind != 'tag'
+        env:
+          BUCKET: ${{ secrets.bucket }}
+          PUBLISH_POLICY_SINCE: '2026-10-12'
+        run: |
+          set -euo pipefail
+          node publisher/scripts/skip-unchanged.mjs \
+            --dir dist \
+            --bucket "$BUCKET" \
+            --prefix "$PREFIX/" \
+            --policy-since "$PUBLISH_POLICY_SINCE"
+
       - name: Sync to this call's own prefix
         if: env.SKIP_SYNC != 'true'
         env:
           BUCKET: ${{ secrets.bucket }}
+          AWS_MAX_CONCURRENT_REQUESTS: '64'
         run: |
           set -euo pipefail
           . publisher/scripts/large-json.sh
@@ -381,11 +395,13 @@ jobs:
             large_json_excludes "$assets"
             aws s3 cp "$assets/" "s3://$BUCKET/$PREFIX/${assets#dist/}/" \
               --recursive "${large_json_args[@]}" \
+              --no-progress --only-show-errors \
               --cache-control "public, max-age=31536000, immutable"
           done < <(find dist -type d -name _astro -print0)
           large_json_excludes dist
           aws s3 sync dist/ "s3://$BUCKET/$PREFIX/" \
             --delete --exclude "_astro/*" --exclude "*/_astro/*" \
+            --no-progress --only-show-errors \
             "${large_json_args[@]}" --cache-control "$CACHE_CONTROL"
           large_json_upload dist "s3://$BUCKET/$PREFIX" "$CACHE_CONTROL"
 
