@@ -269,8 +269,7 @@ const tips = steps.map((step, index) => ({ call: step.label, text: noteParts(ind
         line.classList.toggle('is-hover', call !== undefined && position + 1 >= call.lines[0] && position + 1 <= call.lines[1])
       })
     }
-    // The markers hang in a rail that is a sibling of the scrolling code, so the code's overflow does not clip them. The rail takes no column in the code,
-    // does not scroll sideways with it and follows its vertical scroll; each marker sits at its line by transform, so placing one shifts nothing.
+    // The markers live in a 1-column inset sticky gutter (.core-hang); lines with multiple steps compact into a pill with a ×N badge that fans out on hover or focus.
     for (const [view, calls] of Object.entries(plan)) {
       const lines = codeLines(view)
       const pre = lines[0]?.closest('pre')
@@ -281,20 +280,16 @@ const tips = steps.map((step, index) => ({ call: step.label, text: noteParts(ind
       track.className = 'core-hang__in'
       rail.append(track)
       const markers: HTMLElement[] = []
-      // Every step has its own marker (record 0088). Steps on one line, as each pass of a loop is, or a scope's end and a call beside it,
-      // stand side by side in step order at full size, each later one further out to the left in the room the rail reserves (`data-hang-n`).
+      const groups = new Map<number, HTMLElement>()
       calls.forEach((call, position) => {
-        const sharing = calls.filter((other) => other.lines[0] === call.lines[0])
+        const lineNo = call.lines[0]
+        const sharing = calls.filter((other) => other.lines[0] === lineNo)
         const marker = document.createElement('button')
         marker.type = 'button'
         marker.className = 'core-step'
         marker.dataset.stepMarker = String(position + 1)
         marker.dataset.n = String(position + 1)
-        marker.dataset.line = String(call.lines[0])
-        if (sharing.length > 1) {
-          marker.dataset.shared = ''
-          marker.style.setProperty('--shared-i', String(sharing.indexOf(call)))
-        }
+        marker.dataset.line = String(lineNo)
         marker.setAttribute('aria-label', `Step ${position + 1}: ${tips[call.index]!.call}`)
         const preview = () => { tint(view, call); player.hover(position + 1) }
         const release = () => { tint(view, undefined); player.hover(null) }
@@ -305,7 +300,30 @@ const tips = steps.map((step, index) => ({ call: step.label, text: noteParts(ind
         marker.addEventListener('focus', preview)
         marker.addEventListener('blur', release)
         marker.addEventListener('click', () => { tint(view, undefined); player.go(position + 1) })
-        track.append(marker)
+        if (sharing.length > 1) {
+          marker.dataset.shared = ''
+          marker.style.setProperty('--shared-i', String(sharing.indexOf(call)))
+          marker.style.setProperty('--y', '0px')
+          let group = groups.get(lineNo)
+          if (!group) {
+            group = document.createElement('div')
+            group.className = 'core-step-group'
+            group.dataset.line = String(lineNo)
+            group.dataset.sharedCount = String(sharing.length)
+            track.append(group)
+            groups.set(lineNo, group)
+          }
+          group.append(marker)
+          if (sharing.indexOf(call) === sharing.length - 1) {
+            const badge = document.createElement('span')
+            badge.className = 'core-step-badge'
+            badge.setAttribute('aria-hidden', 'true')
+            badge.textContent = `×${sharing.length}`
+            group.append(badge)
+          }
+        } else {
+          track.append(marker)
+        }
         markers.push(marker)
         hung.push({ view, marker, call })
       })
@@ -318,8 +336,13 @@ const tips = steps.map((step, index) => ({ call: step.label, text: noteParts(ind
       const place = () => {
         const origin = pre.getBoundingClientRect().top - pre.scrollTop
         for (const marker of markers) {
+          if (marker.parentElement?.classList.contains('core-step-group')) continue
           const box = lines[Number(marker.dataset.line) - 1]?.getBoundingClientRect()
           if (box) marker.style.setProperty('--y', `${box.top - origin + (box.height - marker.offsetHeight) / 2}px`)
+        }
+        for (const group of groups.values()) {
+          const box = lines[Number(group.dataset.line) - 1]?.getBoundingClientRect()
+          if (box) group.style.setProperty('--y', `${box.top - origin + (box.height - group.offsetHeight) / 2}px`)
         }
         follow()
       }
@@ -402,7 +425,7 @@ const tips = steps.map((step, index) => ({ call: step.label, text: noteParts(ind
       button.className = 'core-copy'
       button.setAttribute('aria-label', 'Copy the program')
       button.title = 'Copy the program'
-      button.innerHTML = `${COPY_ICON}<span class="core-copy__label">Copy</span>`
+      button.innerHTML = `${COPY_ICON}<span class="core-copy__label-slot"><span class="core-copy__sizer" aria-hidden="true">Copied</span><span class="core-copy__label">Copy</span></span>`
       const said = document.createElement('span')
       said.className = 'sr-only'
       said.setAttribute('role', 'status')

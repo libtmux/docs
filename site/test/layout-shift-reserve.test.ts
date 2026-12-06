@@ -102,3 +102,14 @@ describe('the capability tabs', () => {
     expect(ghost).toMatch(/height: 0/)
   })
 })
+
+describe('the inset gutter, stacked results height, Copy sizer, and narrow controls bar', () => {
+  const replayCss = read('styles/mcp-replay.css')
+
+  it('reserves the inset gutter and stacked results height before hydration under html[data-js]', () => {
+    expect(playerCss).toMatch(/html\[data-js\] \.home-example\[data-player\][^{]*pre \{[^}]*padding-inline-start:\s*var\(--gutter-w\);/)
+    expect(playerCss).toMatch(/html\[data-js\] \.core-player__results \{\s*height:\s*11\.5rem;/)
+    expect(playerCss).toMatch(/\.core-copy__sizer \{[^}]*visibility:\s*hidden;/)
+    expect(replayCss).toMatch(/@container \(max-width:\s*24rem\)/)
+  })
+})

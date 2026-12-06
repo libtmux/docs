@@ -819,7 +819,11 @@ describe('the player component', () => {
     expect([first.dataset.line, second.dataset.line]).toEqual([String(view[2]!.lines[0]), String(view[2]!.lines[0])])
     expect([first.getAttribute('aria-label'), second.getAttribute('aria-label')], 'each has its own label').toEqual([`Step 3: ${capability.steps[view[2]!.index]!.label}`, `Step 4: ${capability.steps[view[3]!.index]!.label}`])
     expect([first, second].map((marker) => marker.style.getPropertyValue('--shared-i')), 'in step order, the later one further out').toEqual(['0', '1'])
-    expect(document.querySelector('.core-player__side')!.getAttribute('data-hang-n'), 'the rail reserves two markers\' width from the first paint').toBe('2')
+    const group = first.parentElement!
+    expect(group.classList.contains('core-step-group')).toBe(true)
+    expect(second.parentElement).toBe(group)
+    expect(group.querySelector('.core-step-badge')!.textContent).toBe('×2')
+    expect(document.querySelector('.core-player__side')!.getAttribute('data-hang-n'), 'the rail records shared depth from the first paint').toBe('2')
     expect(markers.filter((marker) => !marker.hasAttribute('data-shared')), 'a step alone on its line keeps the whole slot').toHaveLength(view.length - 2)
     click(win, second)
     expect([first, second].map((marker) => marker.classList.contains('is-current')), 'the shown step takes the highlight alone').toEqual([false, true])
@@ -827,15 +831,15 @@ describe('the player component', () => {
     expect([first, second].map((marker) => marker.classList.contains('is-current'))).toEqual([true, false])
   })
 
-  it('hangs markers that share a line at full size, the later ones further out to the left in room the rail reserves (record 0088)', () => {
+  it('keeps markers that share a line at full size inside a uniform 1-column inset gutter with ×N badge and fan-out pill (record 0088)', () => {
     const css = readFileSync(new URL('../src/styles/core-player.css', import.meta.url), 'utf8')
     expect(css, 'a shared marker keeps the marker size: no per-marker width').not.toMatch(/--step-w/)
-    expect(css, 'full size: the marker is the rail\'s width').toMatch(/\.core-step \{[^}]*width: var\(--hang-w\);/)
+    expect(css, 'full size: the marker keeps its 1.1rem diameter').toMatch(/\.core-step \{[^}]*width: var\(--hang-w\);/)
     expect(css, 'label type of at least 10.5px (record 0051)').toMatch(/\.core-step \{[^}]*font: 600 0\.65625rem/)
-    expect(css, 'each later marker stands a marker and a gap further out').toMatch(/\.core-step \{[^}]*left: calc\(var\(--shared-i, 0\) \* -1 \* \(var\(--hang-w\) \+ var\(--step-gap\)\)\);/)
-    expect(css, 'the rail needs that many markers, so the frame moves in by the difference (record 0058)').toMatch(/--hang-need: calc\(var\(--hang-n\) \* var\(--hang-w\) \+ \(var\(--hang-n\) - 1\) \* var\(--step-gap\)/)
-    expect(css, 'and its clip reaches as far out').toMatch(/\.core-hang \{[^}]*clip-path: inset\(0 -0\.5rem 0 calc\(-0\.5rem - \(var\(--hang-n\) - 1\)/)
-    expect(css, 'the code is never padded for the rail').not.toMatch(/\.ec-line > \.code \{[^}]*padding-inline-start/)
+    expect(css, 'uniform 1-column inset gutter width').toMatch(/--gutter-w:\s*2\.25rem;/)
+    expect(css, 'and the sticky gutter takes that exact width').toMatch(/\.core-hang \{[^}]*width:\s*var\(--gutter-w\);/)
+    expect(css, 'hover or focus expands shared steps into a floating pill').toMatch(/\.core-step-group:is\(:hover,\s*:focus-within\) \{[^}]*width:\s*max-content;/)
+    expect(css, 'the lines themselves never pad for the rail').not.toMatch(/\.ec-line > \.code \{[^}]*padding-inline-start/)
   })
 
   it('moves the rail with the code\'s vertical scroll and leaves it where it is when the code scrolls sideways', async () => {
@@ -850,20 +854,20 @@ describe('the player component', () => {
     expect(inner.style.transform).toBe('translateY(-64px)')
   })
 
-  it('hangs the rail outside the player at a negative margin, never in the code\'s padding, and moves the player in by what the layout\'s room lacks (record 0058)', () => {
+  it('insets the sticky step rail flush inside the card at inset-inline-start 0 and reserves gutter space before first paint under html[data-js]', () => {
     const css = readFileSync(new URL('../src/styles/core-player.css', import.meta.url), 'utf8')
-    expect(css, 'the fallback inside the padding is gone').not.toMatch(/--code-hang-out/)
-    expect(css, 'the code keeps the frame\'s standard start padding').not.toMatch(/\.ec-line > \.code \{[^}]*padding-inline-start/)
-    expect(css, 'and no strip stands in for a gutter inside it').not.toMatch(/\.ec-line::before/)
-    expect(css, 'the program\'s size counts the standard padding on both sides and no marker column').toMatch(/calc\(\(100cqi - 2rem\) \/ \(var\(--home-code-columns\) \* 0\.625\)\)/)
-    expect(css).toMatch(/\.core-hang \{[^}]*inset-inline-start: calc\(-1 \* \(var\(--hang-w\) \+ var\(--hang-gap\) \+ 1px\)\)/)
-    expect(css, 'from the first paint, so the script that draws the markers shifts nothing').toMatch(/\.home-example-player \{[^}]*margin-inline-start: max\(0px, calc\(var\(--hang-need\) - var\(--code-hang-room, 1rem\)\)\)/)
-    expect(css, 'the card stops clipping so a rail outside it shows').toMatch(/\.home-example-player \{[^}]*overflow: visible/)
+    expect(css, 'the old outside-margin indent is gone so the card sits flush with headings').not.toMatch(/\.home-example-player \{[^}]*margin-inline-start:\s*max\(/)
+    expect(css, 'lines themselves keep no start padding').not.toMatch(/\.ec-line > \.code \{[^}]*padding-inline-start/)
+    expect(css, 'no pseudo-element stands in for a gutter inside lines').not.toMatch(/\.ec-line::before/)
+    expect(css, 'the program\'s size subtracts the reserved gutter and frame padding').toMatch(/calc\(\(100cqi - var\(--gutter-w\) - 1\.25rem\) \/ \(var\(--home-code-columns\) \* 0\.625\)\)/)
+    expect(css).toMatch(/\.core-hang \{[^}]*inset-inline-start:\s*0;/)
+    expect(css).toMatch(/\.core-hang \{[^}]*width:\s*var\(--gutter-w\);/)
+    expect(css, 'opaque code background keeps horizontally scrolled text covered behind the gutter').toMatch(/\.core-hang \{[^}]*background:\s*var\(--ec-codeBg, var\(--color-surface\)\);/)
+    expect(css, 'from first paint under html[data-js], pre reserves the gutter so hydrating the markers shifts nothing').toMatch(/html\[data-js\] \.home-example\[data-player\][^{]*pre \{[^}]*padding-inline-start:\s*var\(--gutter-w\);/)
     expect(css, 'the code rounds its own corner in the card\'s place').toMatch(/\.home-example-player \.home-example-stage[^{]*pre \{[^}]*border-start-start-radius/)
-    expect(css, 'print has no rail and does not move the player').toMatch(/@media print \{[^@]*\.home-example-player \{[^}]*margin-inline-start: 0/)
   })
 
-  it('turns Expressive Code\'s own copy button off in the program\'s frames and puts Copy in the toolbar (or corner when there is no toolbar)', async () => {
+  it('turns Expressive Code\'s own copy button off in the program\'s frames and puts Copy in the toolbar (including single-view players)', async () => {
     const { document } = await mount({ run: true })
     const frames = [...document.querySelectorAll<HTMLElement>('[data-home-view] .expressive-code')]
     expect(frames).toHaveLength(4)
@@ -873,9 +877,11 @@ describe('the player component', () => {
       expect(frame.querySelector('.core-copy'), 'no corner copy floating over line 1 when toolbar holds it').toBeNull()
     }
     expect(document.querySelectorAll('.home-example-toolbar .core-copy')).toHaveLength(1)
+    expect(document.querySelector('.home-example-toolbar .core-copy__sizer')!.textContent).toBe('Copied')
 
-    const fallback = await mount({ run: true, single: true })
-    expect(fallback.document.querySelectorAll('[data-home-view="full"] .expressive-code .core-copy')).toHaveLength(1)
+    const single = await mount({ run: true, single: true })
+    expect(single.document.querySelectorAll('.home-example-toolbar .core-copy')).toHaveLength(1)
+    expect(single.document.querySelector('[data-home-view="full"] .expressive-code .core-copy')).toBeNull()
   })
 
   it('marks and numbers the calls of a program that has a single view, which is its full one', async () => {
@@ -1345,12 +1351,11 @@ describe('the room a layout leaves for hanging markers and numbers (record 0058)
     expect(read('layouts/DocsLayout.astro')).toMatch(/class:list=\{\['docs-shell mx-auto flex max-w-\[100rem\] gap-5 lg:gap-8 px-4 py-6 lg:px-5'/)
   })
 
-  it('levels a frame with the headings beside the sidebar: the room is as wide as the rail the markers need', () => {
-    // The player moves in by max(0, need - room); the need is 1.1rem + 0.4rem + 1px + 0.375rem, under 2rem.
+  it('keeps the player flush with headings while holding the inset step gutter within compact bounds', () => {
     const css = read('styles/core-player.css')
     const rem = (name: string) => Number(new RegExp(`--${name}: ([\\d.]+)rem`).exec(css)![1])
-    const need = rem('hang-w') + rem('hang-gap') + 0.375 + 1 / 16
-    expect(need).toBeLessThan(2)
+    expect(rem('gutter-w')).toBeLessThan(2.5)
+    expect(css).not.toMatch(/\.home-example-player \{[^}]*margin-inline-start:\s*max\(/)
     expect(read('styles/global.css')).toMatch(/@media \(min-width: 64rem\) \{[^}]*\.docs-shell \{[^}]*--code-hang-room: 2rem;/)
   })
 
