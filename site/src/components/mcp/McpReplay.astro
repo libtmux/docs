@@ -67,7 +67,6 @@ const note = (frame: Frame) => {
   <div class="mcp-replay__body" tabindex={recording ? 0 : undefined} role={recording ? 'group' : undefined} aria-label={recording ? 'The chat and the tmux it leaves' : undefined} aria-keyshortcuts={recording ? 'ArrowLeft ArrowRight Home End' : undefined} data-body>
     {recording && (
       <div class="mcp-replay__tmux" data-tmux role="group" aria-label="tmux state after the call shown">
-        <div class="mcp-replay__sidehead" data-sidehead></div>
         {recording.frames.map((frame) => {
           return (
             <div class="mcp-frame" data-frame={frame.done} data-off={frame.done === opening ? undefined : ''}>
@@ -173,8 +172,7 @@ const note = (frame: Frame) => {
       ownsKey: (target) => target.hasAttribute('data-pin'),
     })
     if (!player) return
-    // Hide preview folds the tmux column away; Show preview sits at the chat's top end, first on the stage that holds both.
-    bindPreview(root, { key: PREVIEW_KEY, column: root.querySelector<HTMLElement>('[data-tmux]')!, head: root.querySelector<HTMLElement>('[data-sidehead]')!, places: [{ parent: body, before: body.firstElementChild }], showClass: 'mcp-replay__show' })
+    bindPreview(root, { key: PREVIEW_KEY, column: root.querySelector<HTMLElement>('[data-tmux]')!, toggle: root.querySelector<HTMLButtonElement>('[data-action="preview"]') })
     // The results fold away as the replay plays them; a replay that starts finished keeps them open, as a page with no script has them.
     if (!player.reduced) root.querySelectorAll<HTMLDetailsElement>('details.mcp-result').forEach((details) => { details.open = false })
 

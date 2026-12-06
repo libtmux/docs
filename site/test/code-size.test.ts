@@ -19,7 +19,7 @@ describe('code size', () => {
 
   it('floors the Core player\'s program at 13px, and a returned value without the script at the same', () => {
     const player = source('styles/core-player.css')
-    expect(player).toContain('--ec-codeFontSize: clamp(0.8125rem, calc((100cqi - 2rem) / (var(--home-code-columns) * 0.625)), 0.875rem);')
+    expect(player).toContain('--ec-codeFontSize: clamp(0.8125rem, calc((100cqi - 1.5rem) / (var(--home-code-columns) * 0.625)), 0.875rem);')
     expect(player).toContain('--ec-codeFontSize: var(--core-program-size, 0.8125rem);')
     expect(player, 'no 12px floor is left').not.toMatch(/--ec-codeFontSize:[^;]*0\.75rem/)
   })

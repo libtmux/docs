@@ -349,41 +349,25 @@ describe('control outlines', () => {
   })
 
   /**
-   * Hide and Show preview are round buttons of the replay's controls: the controls' own class draws them (size, fill, radius,
-   * colour, focus), and their rules only place them. The head row that holds Hide preview is inset like the controls bar.
+   * The preview toggle lives directly in the controls bar as a `.mcp-replay__button`: the controls' own class draws it
+   * (size, fill, radius, colour, focus), and icon rules only flip which SVG pane icon shows when `[data-preview-hidden]` is set.
    */
-  const OWN_LOOK = /(?:^|[\s;])(?:width|height|border(?:-[a-z-]+)?|background|color|padding)\s*:/
-  const TOGGLES: [string, string][] = [['styles/core-player.css', '.expressive-code .core-show'], ['styles/mcp-replay.css', '.mcp-replay .mcp-replay__show']]
-  const padding = (text: string, selector: string) => /padding:\s*([^;]+);/.exec(declarations(text, selector))?.[1]
-  const property = (text: string, selector: string, name: string) => new RegExp(`(?:^|[\\s;])${name}:\\s*([^;]+);`).exec(declarations(text, selector))?.[1]
-  /** The head row is the controls bar's box (record 0089): the same padding and top border, and the bar's own height. */
-  const insetLikeControls = (text: string) => {
-    const head = padding(text, '.mcp-replay__sidehead')
-    return head === 'var(--mcp-inset-block) var(--mcp-inset-inline)' && head === padding(text, '.mcp-replay__controls') &&
-      property(text, '.mcp-replay__sidehead', 'border-top') === property(text, '.mcp-replay__controls', 'border-top') &&
-      property(text, '.mcp-replay__sidehead', 'height') === 'var(--mcp-sidehead)' &&
-      /--mcp-sidehead:\s*var\(--mcp-bar\);/.test(text) &&
-      /--mcp-bar:\s*calc\(var\(--mcp-track\) \+ 2 \* var\(--mcp-inset-block\) \+ var\(--mcp-edge\)\);/.test(text) &&
-      property(text, '.mcp-replay__track', 'height') === 'var(--mcp-track)'
-  }
+  const PREVIEW_ICON = /display:\s*(?:none|block)\s*;/
+  const iconRule = (text: string, selector: string) => declarations(text, selector)
 
-  it.each(TOGGLES)('%s %s only places the button: the controls\' class draws it', (file, selector) => {
-    expect(declarations(source(file), selector)).not.toMatch(OWN_LOOK)
+  it('draws the preview toggle with .mcp-replay__button and only flips its pane icons on [data-preview-hidden]', () => {
+    const css = source('styles/mcp-replay.css')
+    expect(iconRule(css, "[data-action='preview'] .mcp-icon--pane-hidden")).toMatch(PREVIEW_ICON)
+    expect(css).toContain("[data-action='preview'] .mcp-icon--pane-shown")
+    expect(css).not.toMatch(/\.mcp-replay__sidehead/)
+    expect(css).not.toMatch(/\.mcp-replay__show/)
+    expect(source('styles/core-player.css')).not.toMatch(/\.core-show/)
   })
 
-  it('insets the head row that holds Hide preview by the controls bar\'s own tokens', () => {
-    expect(insetLikeControls(source('styles/mcp-replay.css'))).toBe(true)
-  })
-
-  it('fails a toggle that restyles itself, and a head row inset by values of its own, so the checks can fail', () => {
-    expect(declarations('.core-show {\n  position: absolute;\n  border: 1px solid var(--control-border);\n}', '.core-show')).toMatch(OWN_LOOK)
-    const drifted = '.mcp-replay__sidehead { padding: 0.25rem 0.5rem; }\n.mcp-replay__controls { padding: var(--mcp-inset-block) var(--mcp-inset-inline); }'
-    expect(insetLikeControls(drifted)).toBe(false)
-    const fixed = source('styles/mcp-replay.css').replace('--mcp-sidehead: var(--mcp-bar);', '--mcp-sidehead: 3rem;')
-    expect(insetLikeControls(fixed), 'a head row of its own fixed height').toBe(false)
-    const unbordered = source('styles/mcp-replay.css').replace('  border-top: var(--mcp-edge) solid var(--color-edge);\n}\n\nhtml:not([data-js]) .mcp-replay__sidehead', '}\n\nhtml:not([data-js]) .mcp-replay__sidehead')
-    expect(unbordered).not.toBe(source('styles/mcp-replay.css'))
-    expect(insetLikeControls(unbordered), 'a head row with no top border').toBe(false)
+  it('sizes the controls bar cleanly from --mcp-track, --mcp-inset-block, and --mcp-edge', () => {
+    const css = source('styles/mcp-replay.css')
+    expect(css).toMatch(/--mcp-bar:\s*calc\(var\(--mcp-track\) \+ 2 \* var\(--mcp-inset-block\) \+ var\(--mcp-edge\)\);/)
+    expect(css).toMatch(/\.mcp-replay__track \{[^}]*height:\s*var\(--mcp-track\);/)
   })
 
   /** Every copy button is a bare clipboard (record 0087): 2rem square, no border, no fill at rest, muted ink, the control hover fill on hover. */

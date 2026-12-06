@@ -52,6 +52,7 @@ const headingRow = heading || Astro.slots.has('hint')
         <label><input type="checkbox" data-example-errors /> + Error handling</label>
         <label><input type="checkbox" data-example-cleanup /> + Cleanup</label>
       </fieldset>}
+      {player && (!options || example.singleView) && <div class="home-example-toolbar home-example-toolbar--copy"></div>}
       </div>
       <slot name="beside" />
     </Stage>
@@ -157,6 +158,7 @@ const headingRow = heading || Astro.slots.has('hint')
   .home-example-code { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; min-width: 0; }
   /* The toolbar is a row of the panel, not extra height: every host takes it from the code's height, so the block is as tall as the code alone was. */
   .home-example-code:has(> .home-example-toolbar) { --home-toolbar-row: 1.5rem; }
+  :global(html:not([data-js])) .home-example-code:has(> .home-example-toolbar--copy) { --home-toolbar-row: 0rem; }
   .home-example-code > .home-example-view { grid-row: 1; }
   /* Alone on its page the panel is drawn as one box around the code and the toolbar; the player is already one. */
   .home-example:not([data-player]) .home-example-code:has(> .home-example-toolbar) { --home-toolbar-row: calc(1.5rem + 2px); }
