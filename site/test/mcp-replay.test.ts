@@ -996,6 +996,7 @@ describe('the replay component', () => {
     expect(css, 'the track is the bar\'s content row').toMatch(/\.mcp-replay__track \{[^}]*height: var\(--mcp-track\);/)
     expect(css).toMatch(/\.mcp-replay__body \{[^}]*height: calc\(30rem \+ var\(--mcp-extra\)\);/)
     expect(css, 'the wide stage is 30rem whether or not the column shows').toMatch(/@container \(min-width: 44rem\) \{\s*\.mcp-replay__body \{\s*flex-direction: row;\s*height: 30rem;/)
+    expect(css, 'the chat stays on the left and the tmux preview sits on the right at wide widths').toMatch(/@container \(min-width: 44rem\) \{[\s\S]*\.mcp-replay__tmux \{[^}]*order: 0;[^}]*flex: 0 0 22rem;[\s\S]*\.mcp-replay__chat \{\s*order: -1;/)
   })
 
   it('has no pin button before script runs, and none in the requests-only form', async () => {

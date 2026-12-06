@@ -17551,7 +17551,7 @@
           "source": {
             "repo": "libtmux/libtmux-ts",
             "revision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
-            "extractedRevision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
+            "extractedRevision": "5187397647b0b192fa85318453efd8fde363265e",
             "file": "packages/mcp/src/tools/target.ts",
             "line": 618
           },
@@ -17559,6 +17559,7 @@
           "schemaStatus": "runtime",
           "inputSchema": {
             "$schema": "http://json-schema.org/draft-07/schema#",
+            "additionalProperties": false,
             "properties": {
               "onError": {
                 "description": "Whether a failed operation ends the batch. Defaults to stop.",
@@ -18259,6 +18260,7 @@
               "inputLiteralization": {},
               "inputSchema": {
                 "$schema": "http://json-schema.org/draft-07/schema#",
+                "additionalProperties": false,
                 "properties": {
                   "onError": {
                     "description": "Whether a failed operation ends the batch. Defaults to stop.",
@@ -18980,7 +18982,7 @@
           "source": {
             "repo": "libtmux/libtmux-ts",
             "revision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
-            "extractedRevision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
+            "extractedRevision": "5187397647b0b192fa85318453efd8fde363265e",
             "file": "packages/mcp/src/tools/capture.ts",
             "line": 27
           },
@@ -18988,6 +18990,7 @@
           "schemaStatus": "runtime",
           "inputSchema": {
             "$schema": "http://json-schema.org/draft-07/schema#",
+            "additionalProperties": false,
             "properties": {
               "end": {
                 "description": "Last line, on the same scale as start: 0 is the top of the visible screen and negative reaches back into history. It does not count back from the bottom, so end:-1 is one line above the screen top, not the last line of output.",
@@ -19122,6 +19125,7 @@
               "inputLiteralization": {},
               "inputSchema": {
                 "$schema": "http://json-schema.org/draft-07/schema#",
+                "additionalProperties": false,
                 "properties": {
                   "end": {
                     "description": "Last line, on the same scale as start: 0 is the top of the visible screen and negative reaches back into history. It does not count back from the bottom, so end:-1 is one line above the screen top, not the last line of output.",
@@ -19259,7 +19263,7 @@
           "source": {
             "repo": "libtmux/libtmux-ts",
             "revision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
-            "extractedRevision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
+            "extractedRevision": "5187397647b0b192fa85318453efd8fde363265e",
             "file": "packages/mcp/src/tools/capture.ts",
             "line": 132
           },
@@ -19267,6 +19271,7 @@
           "schemaStatus": "runtime",
           "inputSchema": {
             "$schema": "http://json-schema.org/draft-07/schema#",
+            "additionalProperties": false,
             "properties": {
               "cursor": {
                 "description": "The cursor from your previous capture_since. Omit on the first call.",
@@ -19400,6 +19405,7 @@
               "inputLiteralization": {},
               "inputSchema": {
                 "$schema": "http://json-schema.org/draft-07/schema#",
+                "additionalProperties": false,
                 "properties": {
                   "cursor": {
                     "description": "The cursor from your previous capture_since. Omit on the first call.",
@@ -19536,7 +19542,7 @@
           "source": {
             "repo": "libtmux/libtmux-ts",
             "revision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
-            "extractedRevision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
+            "extractedRevision": "5187397647b0b192fa85318453efd8fde363265e",
             "file": "packages/mcp/src/tools/target.ts",
             "line": 575
           },
@@ -19544,6 +19550,7 @@
           "schemaStatus": "runtime",
           "inputSchema": {
             "$schema": "http://json-schema.org/draft-07/schema#",
+            "additionalProperties": false,
             "properties": {
               "paneId": {
                 "description": "Stable pane id, e.g. %1.",
@@ -19590,6 +19597,7 @@
               "inputLiteralization": {},
               "inputSchema": {
                 "$schema": "http://json-schema.org/draft-07/schema#",
+                "additionalProperties": false,
                 "properties": {
                   "paneId": {
                     "description": "Stable pane id, e.g. %1.",
@@ -19638,7 +19646,7 @@
           "source": {
             "repo": "libtmux/libtmux-ts",
             "revision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
-            "extractedRevision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
+            "extractedRevision": "5187397647b0b192fa85318453efd8fde363265e",
             "file": "packages/mcp/src/tools/lifecycle.ts",
             "line": 68
           },
@@ -19646,6 +19654,7 @@
           "schemaStatus": "runtime",
           "inputSchema": {
             "$schema": "http://json-schema.org/draft-07/schema#",
+            "additionalProperties": false,
             "properties": {
               "height": {
                 "description": "Rows. Default 24, because a detached session has no client to size it.",
@@ -19773,6 +19782,7 @@
               },
               "inputSchema": {
                 "$schema": "http://json-schema.org/draft-07/schema#",
+                "additionalProperties": false,
                 "properties": {
                   "height": {
                     "description": "Rows. Default 24, because a detached session has no client to size it.",
@@ -19898,7 +19908,7 @@
           "source": {
             "repo": "libtmux/libtmux-ts",
             "revision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
-            "extractedRevision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
+            "extractedRevision": "5187397647b0b192fa85318453efd8fde363265e",
             "file": "packages/mcp/src/tools/lifecycle.ts",
             "line": 147
           },
@@ -19906,6 +19916,7 @@
           "schemaStatus": "runtime",
           "inputSchema": {
             "$schema": "http://json-schema.org/draft-07/schema#",
+            "additionalProperties": false,
             "properties": {
               "name": {
                 "description": "Name for the new window.",
@@ -20057,6 +20068,7 @@
               },
               "inputSchema": {
                 "$schema": "http://json-schema.org/draft-07/schema#",
+                "additionalProperties": false,
                 "properties": {
                   "name": {
                     "description": "Name for the new window.",
@@ -20206,14 +20218,15 @@
           "source": {
             "repo": "libtmux/libtmux-ts",
             "revision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
-            "extractedRevision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
+            "extractedRevision": "5187397647b0b192fa85318453efd8fde363265e",
             "file": "packages/mcp/src/tools/target.ts",
             "line": 233
           },
-          "description": "Inspect tmux metadata; accepts no client-supplied executable input. Find the pane occupying a named corner of a window.",
+          "description": "Inspect tmux metadata; accepts no client-supplied executable input. Find the visible pane at a window corner. A zoomed pane occupies every corner.",
           "schemaStatus": "runtime",
           "inputSchema": {
             "$schema": "http://json-schema.org/draft-07/schema#",
+            "additionalProperties": false,
             "properties": {
               "corner": {
                 "description": "Which corner of the window's layout to resolve.",
@@ -20283,6 +20296,12 @@
                     "description": "This is the pane this MCP server runs in.",
                     "type": "boolean"
                   },
+                  "left": {
+                    "description": "Zero-based column from the left of the window.",
+                    "maximum": 9007199254740991,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
                   "metadataComplete": {
                     "description": "Whether every projected metadata string is complete.",
                     "type": "boolean"
@@ -20335,6 +20354,12 @@
                   "title": {
                     "type": "string"
                   },
+                  "top": {
+                    "description": "Zero-based row from the top of the window.",
+                    "maximum": 9007199254740991,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
                   "width": {
                     "maximum": 9007199254740991,
                     "minimum": -9007199254740991,
@@ -20359,12 +20384,14 @@
                   "index",
                   "isAttended",
                   "isCallerPane",
+                  "left",
                   "metadataComplete",
                   "omittedMetadataBytes",
                   "omittedPlacements",
                   "placements",
                   "placementsComplete",
                   "title",
+                  "top",
                   "width",
                   "windowId",
                   "windowName"
@@ -20392,10 +20419,11 @@
                 "openWorldHint": true,
                 "readOnlyHint": false
               },
-              "description": "Inspect tmux metadata; accepts no client-supplied executable input. Find the pane occupying a named corner of a window.",
+              "description": "Inspect tmux metadata; accepts no client-supplied executable input. Find the visible pane at a window corner. A zoomed pane occupies every corner.",
               "inputLiteralization": {},
               "inputSchema": {
                 "$schema": "http://json-schema.org/draft-07/schema#",
+                "additionalProperties": false,
                 "properties": {
                   "corner": {
                     "description": "Which corner of the window's layout to resolve.",
@@ -20470,6 +20498,12 @@
                         "description": "This is the pane this MCP server runs in.",
                         "type": "boolean"
                       },
+                      "left": {
+                        "description": "Zero-based column from the left of the window.",
+                        "maximum": 9007199254740991,
+                        "minimum": 0,
+                        "type": "integer"
+                      },
                       "metadataComplete": {
                         "description": "Whether every projected metadata string is complete.",
                         "type": "boolean"
@@ -20521,6 +20555,12 @@
                       "title": {
                         "type": "string"
                       },
+                      "top": {
+                        "description": "Zero-based row from the top of the window.",
+                        "maximum": 9007199254740991,
+                        "minimum": 0,
+                        "type": "integer"
+                      },
                       "width": {
                         "maximum": 9007199254740991,
                         "minimum": -9007199254740991,
@@ -20545,12 +20585,14 @@
                       "index",
                       "isAttended",
                       "isCallerPane",
+                      "left",
                       "metadataComplete",
                       "omittedMetadataBytes",
                       "omittedPlacements",
                       "placements",
                       "placementsComplete",
                       "title",
+                      "top",
                       "width",
                       "windowId",
                       "windowName"
@@ -20578,7 +20620,7 @@
           "source": {
             "repo": "libtmux/libtmux-ts",
             "revision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
-            "extractedRevision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
+            "extractedRevision": "5187397647b0b192fa85318453efd8fde363265e",
             "file": "packages/mcp/src/tools/discovery.ts",
             "line": 197
           },
@@ -20586,6 +20628,7 @@
           "schemaStatus": "runtime",
           "inputSchema": {
             "$schema": "http://json-schema.org/draft-07/schema#",
+            "additionalProperties": false,
             "properties": {
               "paneId": {
                 "description": "Stable pane id, e.g. %1.",
@@ -20644,6 +20687,12 @@
                     "description": "This is the pane this MCP server runs in.",
                     "type": "boolean"
                   },
+                  "left": {
+                    "description": "Zero-based column from the left of the window.",
+                    "maximum": 9007199254740991,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
                   "metadataComplete": {
                     "description": "Whether every projected metadata string is complete.",
                     "type": "boolean"
@@ -20696,6 +20745,12 @@
                   "title": {
                     "type": "string"
                   },
+                  "top": {
+                    "description": "Zero-based row from the top of the window.",
+                    "maximum": 9007199254740991,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
                   "width": {
                     "maximum": 9007199254740991,
                     "minimum": -9007199254740991,
@@ -20720,12 +20775,14 @@
                   "index",
                   "isAttended",
                   "isCallerPane",
+                  "left",
                   "metadataComplete",
                   "omittedMetadataBytes",
                   "omittedPlacements",
                   "placements",
                   "placementsComplete",
                   "title",
+                  "top",
                   "width",
                   "windowId",
                   "windowName"
@@ -20757,6 +20814,7 @@
               "inputLiteralization": {},
               "inputSchema": {
                 "$schema": "http://json-schema.org/draft-07/schema#",
+                "additionalProperties": false,
                 "properties": {
                   "paneId": {
                     "description": "Stable pane id, e.g. %1.",
@@ -20820,6 +20878,12 @@
                         "description": "This is the pane this MCP server runs in.",
                         "type": "boolean"
                       },
+                      "left": {
+                        "description": "Zero-based column from the left of the window.",
+                        "maximum": 9007199254740991,
+                        "minimum": 0,
+                        "type": "integer"
+                      },
                       "metadataComplete": {
                         "description": "Whether every projected metadata string is complete.",
                         "type": "boolean"
@@ -20871,6 +20935,12 @@
                       "title": {
                         "type": "string"
                       },
+                      "top": {
+                        "description": "Zero-based row from the top of the window.",
+                        "maximum": 9007199254740991,
+                        "minimum": 0,
+                        "type": "integer"
+                      },
                       "width": {
                         "maximum": 9007199254740991,
                         "minimum": -9007199254740991,
@@ -20895,12 +20965,14 @@
                       "index",
                       "isAttended",
                       "isCallerPane",
+                      "left",
                       "metadataComplete",
                       "omittedMetadataBytes",
                       "omittedPlacements",
                       "placements",
                       "placementsComplete",
                       "title",
+                      "top",
                       "width",
                       "windowId",
                       "windowName"
@@ -20928,14 +21000,15 @@
           "source": {
             "repo": "libtmux/libtmux-ts",
             "revision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
-            "extractedRevision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
+            "extractedRevision": "5187397647b0b192fa85318453efd8fde363265e",
             "file": "packages/mcp/src/tools/discovery.ts",
             "line": 217
           },
-          "description": "Inspect tmux metadata; accepts no client-supplied executable input. The tmux server this process drives: its socket, version, daemon pid, and totals, and the oldest tmux release this server drives. Check the version before using a feature that needs a recent tmux.",
+          "description": "Inspect tmux metadata; accepts no client-supplied executable input. The tmux server this process drives: its socket, version, daemon pid, and totals, plus library features and workarounds for that daemon. These features describe core APIs; tools/list and tmux://capabilities report which MCP tools this process enables.",
           "schemaStatus": "runtime",
           "inputSchema": {
             "$schema": "http://json-schema.org/draft-07/schema#",
+            "additionalProperties": false,
             "properties": {},
             "type": "object"
           },
@@ -20943,6 +21016,88 @@
             "$schema": "http://json-schema.org/draft-07/schema#",
             "additionalProperties": false,
             "properties": {
+              "libraryFeatures": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "apis": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "handling": {
+                      "enum": [
+                        "fallback",
+                        "refuse",
+                        "repair"
+                      ],
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "type": "string"
+                    },
+                    "since": {
+                      "type": "string"
+                    },
+                    "supported": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "supported",
+                    "since",
+                    "reason",
+                    "handling",
+                    "apis"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "libraryWorkarounds": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "active": {
+                      "type": "boolean"
+                    },
+                    "handling": {
+                      "enum": [
+                        "refuse",
+                        "repair"
+                      ],
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "active",
+                    "reason",
+                    "handling"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
               "minimumVersion": {
                 "type": "string"
               },
@@ -20978,6 +21133,8 @@
               }
             },
             "required": [
+              "libraryFeatures",
+              "libraryWorkarounds",
               "minimumVersion",
               "panes",
               "pid",
@@ -21003,9 +21160,11 @@
                 "openWorldHint": true,
                 "readOnlyHint": false
               },
-              "description": "Inspect tmux metadata; accepts no client-supplied executable input. The tmux server this process drives: its socket, version, daemon pid, and totals, and the oldest tmux release this server drives. Check the version before using a feature that needs a recent tmux.",
+              "description": "Inspect tmux metadata; accepts no client-supplied executable input. The tmux server this process drives: its socket, version, daemon pid, and totals, plus library features and workarounds for that daemon. These features describe core APIs; tools/list and tmux://capabilities report which MCP tools this process enables.",
               "inputLiteralization": {},
               "inputSchema": {
+                "$schema": "http://json-schema.org/draft-07/schema#",
+                "additionalProperties": false,
                 "properties": {},
                 "type": "object"
               },
@@ -21019,6 +21178,86 @@
               "outputSchema": {
                 "$schema": "http://json-schema.org/draft-07/schema#",
                 "properties": {
+                  "libraryFeatures": {
+                    "items": {
+                      "properties": {
+                        "apis": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
+                        "handling": {
+                          "enum": [
+                            "fallback",
+                            "refuse",
+                            "repair"
+                          ],
+                          "type": "string"
+                        },
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "reason": {
+                          "type": "string"
+                        },
+                        "since": {
+                          "type": "string"
+                        },
+                        "supported": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "supported",
+                        "since",
+                        "reason",
+                        "handling",
+                        "apis"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array"
+                  },
+                  "libraryWorkarounds": {
+                    "items": {
+                      "properties": {
+                        "active": {
+                          "type": "boolean"
+                        },
+                        "handling": {
+                          "enum": [
+                            "refuse",
+                            "repair"
+                          ],
+                          "type": "string"
+                        },
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "reason": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "active",
+                        "reason",
+                        "handling"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array"
+                  },
                   "minimumVersion": {
                     "type": "string"
                   },
@@ -21054,6 +21293,8 @@
                   }
                 },
                 "required": [
+                  "libraryFeatures",
+                  "libraryWorkarounds",
                   "minimumVersion",
                   "panes",
                   "pid",
@@ -21079,7 +21320,7 @@
           "source": {
             "repo": "libtmux/libtmux-ts",
             "revision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
-            "extractedRevision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
+            "extractedRevision": "5187397647b0b192fa85318453efd8fde363265e",
             "file": "packages/mcp/src/tools/target.ts",
             "line": 190
           },
@@ -21087,6 +21328,7 @@
           "schemaStatus": "runtime",
           "inputSchema": {
             "$schema": "http://json-schema.org/draft-07/schema#",
+            "additionalProperties": false,
             "properties": {
               "session": {
                 "description": "Session id ($1) or name.",
@@ -21178,6 +21420,7 @@
               "inputLiteralization": {},
               "inputSchema": {
                 "$schema": "http://json-schema.org/draft-07/schema#",
+                "additionalProperties": false,
                 "properties": {
                   "session": {
                     "description": "Session id ($1) or name.",
@@ -21270,7 +21513,7 @@
           "source": {
             "repo": "libtmux/libtmux-ts",
             "revision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
-            "extractedRevision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
+            "extractedRevision": "5187397647b0b192fa85318453efd8fde363265e",
             "file": "packages/mcp/src/tools/target.ts",
             "line": 263
           },
@@ -21278,6 +21521,7 @@
           "schemaStatus": "runtime",
           "inputSchema": {
             "$schema": "http://json-schema.org/draft-07/schema#",
+            "additionalProperties": false,
             "properties": {
               "names": {
                 "description": "Variable names to resolve, such as \"pane_current_command\" — bare names, not `#{…}` format syntax.",
@@ -21341,6 +21585,7 @@
               },
               "inputSchema": {
                 "$schema": "http://json-schema.org/draft-07/schema#",
+                "additionalProperties": false,
                 "properties": {
                   "names": {
                     "description": "Variable names to resolve, such as \"pane_current_command\" — bare names, not `#{…}` format syntax.",
@@ -21405,7 +21650,7 @@
           "source": {
             "repo": "libtmux/libtmux-ts",
             "revision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
-            "extractedRevision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
+            "extractedRevision": "5187397647b0b192fa85318453efd8fde363265e",
             "file": "packages/mcp/src/tools/target.ts",
             "line": 216
           },
@@ -21413,6 +21658,7 @@
           "schemaStatus": "runtime",
           "inputSchema": {
             "$schema": "http://json-schema.org/draft-07/schema#",
+            "additionalProperties": false,
             "properties": {
               "windowId": {
                 "description": "Stable window id, e.g. @1.",
@@ -21546,6 +21792,7 @@
               "inputLiteralization": {},
               "inputSchema": {
                 "$schema": "http://json-schema.org/draft-07/schema#",
+                "additionalProperties": false,
                 "properties": {
                   "windowId": {
                     "description": "Stable window id, e.g. @1.",
@@ -21679,7 +21926,7 @@
           "source": {
             "repo": "libtmux/libtmux-ts",
             "revision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
-            "extractedRevision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
+            "extractedRevision": "5187397647b0b192fa85318453efd8fde363265e",
             "file": "packages/mcp/src/tools/lifecycle.ts",
             "line": 323
           },
@@ -21687,6 +21934,7 @@
           "schemaStatus": "runtime",
           "inputSchema": {
             "$schema": "http://json-schema.org/draft-07/schema#",
+            "additionalProperties": false,
             "properties": {
               "force": {
                 "description": "Allow this to target the pane this server itself was called from, which is otherwise refused. It does not override the refusal to touch a pane a person is watching.",
@@ -21737,6 +21985,7 @@
               "inputLiteralization": {},
               "inputSchema": {
                 "$schema": "http://json-schema.org/draft-07/schema#",
+                "additionalProperties": false,
                 "properties": {
                   "force": {
                     "description": "Allow this to target the pane this server itself was called from, which is otherwise refused. It does not override the refusal to touch a pane a person is watching.",
@@ -21790,7 +22039,7 @@
           "source": {
             "repo": "libtmux/libtmux-ts",
             "revision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
-            "extractedRevision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
+            "extractedRevision": "5187397647b0b192fa85318453efd8fde363265e",
             "file": "packages/mcp/src/tools/lifecycle.ts",
             "line": 386
           },
@@ -21798,6 +22047,7 @@
           "schemaStatus": "runtime",
           "inputSchema": {
             "$schema": "http://json-schema.org/draft-07/schema#",
+            "additionalProperties": false,
             "properties": {
               "force": {
                 "description": "Allow this to target the pane this server itself was called from, which is otherwise refused. It does not override the refusal to touch a pane a person is watching.",
@@ -21847,6 +22097,7 @@
               "inputLiteralization": {},
               "inputSchema": {
                 "$schema": "http://json-schema.org/draft-07/schema#",
+                "additionalProperties": false,
                 "properties": {
                   "force": {
                     "description": "Allow this to target the pane this server itself was called from, which is otherwise refused. It does not override the refusal to touch a pane a person is watching.",
@@ -21899,7 +22150,7 @@
           "source": {
             "repo": "libtmux/libtmux-ts",
             "revision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
-            "extractedRevision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
+            "extractedRevision": "5187397647b0b192fa85318453efd8fde363265e",
             "file": "packages/mcp/src/tools/lifecycle.ts",
             "line": 352
           },
@@ -21907,6 +22158,7 @@
           "schemaStatus": "runtime",
           "inputSchema": {
             "$schema": "http://json-schema.org/draft-07/schema#",
+            "additionalProperties": false,
             "properties": {
               "force": {
                 "description": "Allow this to target the pane this server itself was called from, which is otherwise refused. It does not override the refusal to touch a pane a person is watching.",
@@ -21957,6 +22209,7 @@
               "inputLiteralization": {},
               "inputSchema": {
                 "$schema": "http://json-schema.org/draft-07/schema#",
+                "additionalProperties": false,
                 "properties": {
                   "force": {
                     "description": "Allow this to target the pane this server itself was called from, which is otherwise refused. It does not override the refusal to touch a pane a person is watching.",
@@ -22010,14 +22263,15 @@
           "source": {
             "repo": "libtmux/libtmux-ts",
             "revision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
-            "extractedRevision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
+            "extractedRevision": "5187397647b0b192fa85318453efd8fde363265e",
             "file": "packages/mcp/src/tools/discovery.ts",
             "line": 151
           },
-          "description": "Inspect tmux metadata; accepts no client-supplied executable input. Panes on this server, with the command each is running and its directory. Marks the pane this server runs in (isCallerPane) and panes a person is watching (isAttended). Metadata only — search_panes reads their contents.",
+          "description": "Inspect tmux metadata; accepts no client-supplied executable input. Panes on this server, with their window-relative geometry, command, and directory. Marks the pane this server runs in (isCallerPane) and panes a person is watching (isAttended). Metadata only — search_panes reads their contents.",
           "schemaStatus": "runtime",
           "inputSchema": {
             "$schema": "http://json-schema.org/draft-07/schema#",
+            "additionalProperties": false,
             "properties": {
               "session": {
                 "description": "Session id ($1) or name.",
@@ -22086,6 +22340,12 @@
                       "description": "This is the pane this MCP server runs in.",
                       "type": "boolean"
                     },
+                    "left": {
+                      "description": "Zero-based column from the left of the window.",
+                      "maximum": 9007199254740991,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
                     "metadataComplete": {
                       "description": "Whether every projected metadata string is complete.",
                       "type": "boolean"
@@ -22138,6 +22398,12 @@
                     "title": {
                       "type": "string"
                     },
+                    "top": {
+                      "description": "Zero-based row from the top of the window.",
+                      "maximum": 9007199254740991,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
                     "width": {
                       "maximum": 9007199254740991,
                       "minimum": -9007199254740991,
@@ -22162,12 +22428,14 @@
                     "index",
                     "isAttended",
                     "isCallerPane",
+                    "left",
                     "metadataComplete",
                     "omittedMetadataBytes",
                     "omittedPlacements",
                     "placements",
                     "placementsComplete",
                     "title",
+                    "top",
                     "width",
                     "windowId",
                     "windowName"
@@ -22199,10 +22467,11 @@
                 "openWorldHint": true,
                 "readOnlyHint": false
               },
-              "description": "Inspect tmux metadata; accepts no client-supplied executable input. Panes on this server, with the command each is running and its directory. Marks the pane this server runs in (isCallerPane) and panes a person is watching (isAttended). Metadata only — search_panes reads their contents.",
+              "description": "Inspect tmux metadata; accepts no client-supplied executable input. Panes on this server, with their window-relative geometry, command, and directory. Marks the pane this server runs in (isCallerPane) and panes a person is watching (isAttended). Metadata only — search_panes reads their contents.",
               "inputLiteralization": {},
               "inputSchema": {
                 "$schema": "http://json-schema.org/draft-07/schema#",
+                "additionalProperties": false,
                 "properties": {
                   "session": {
                     "description": "Session id ($1) or name.",
@@ -22276,6 +22545,12 @@
                           "description": "This is the pane this MCP server runs in.",
                           "type": "boolean"
                         },
+                        "left": {
+                          "description": "Zero-based column from the left of the window.",
+                          "maximum": 9007199254740991,
+                          "minimum": 0,
+                          "type": "integer"
+                        },
                         "metadataComplete": {
                           "description": "Whether every projected metadata string is complete.",
                           "type": "boolean"
@@ -22327,6 +22602,12 @@
                         "title": {
                           "type": "string"
                         },
+                        "top": {
+                          "description": "Zero-based row from the top of the window.",
+                          "maximum": 9007199254740991,
+                          "minimum": 0,
+                          "type": "integer"
+                        },
                         "width": {
                           "maximum": 9007199254740991,
                           "minimum": -9007199254740991,
@@ -22351,12 +22632,14 @@
                         "index",
                         "isAttended",
                         "isCallerPane",
+                        "left",
                         "metadataComplete",
                         "omittedMetadataBytes",
                         "omittedPlacements",
                         "placements",
                         "placementsComplete",
                         "title",
+                        "top",
                         "width",
                         "windowId",
                         "windowName"
@@ -22388,7 +22671,7 @@
           "source": {
             "repo": "libtmux/libtmux-ts",
             "revision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
-            "extractedRevision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
+            "extractedRevision": "5187397647b0b192fa85318453efd8fde363265e",
             "file": "packages/mcp/src/tools/discovery.ts",
             "line": 61
           },
@@ -22396,6 +22679,7 @@
           "schemaStatus": "runtime",
           "inputSchema": {
             "$schema": "http://json-schema.org/draft-07/schema#",
+            "additionalProperties": false,
             "properties": {},
             "type": "object"
           },
@@ -22491,6 +22775,8 @@
               "description": "Inspect tmux metadata; accepts no client-supplied executable input. Every session on this server with its id, name, window count, and whether anyone is attached. Metadata only — for what a pane shows, use capture_pane or search_panes.",
               "inputLiteralization": {},
               "inputSchema": {
+                "$schema": "http://json-schema.org/draft-07/schema#",
+                "additionalProperties": false,
                 "properties": {},
                 "type": "object"
               },
@@ -22588,7 +22874,7 @@
           "source": {
             "repo": "libtmux/libtmux-ts",
             "revision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
-            "extractedRevision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
+            "extractedRevision": "5187397647b0b192fa85318453efd8fde363265e",
             "file": "packages/mcp/src/tools/discovery.ts",
             "line": 106
           },
@@ -22596,6 +22882,7 @@
           "schemaStatus": "runtime",
           "inputSchema": {
             "$schema": "http://json-schema.org/draft-07/schema#",
+            "additionalProperties": false,
             "properties": {
               "session": {
                 "description": "Session id ($1) or name. Omit for all sessions.",
@@ -22738,6 +23025,7 @@
               "inputLiteralization": {},
               "inputSchema": {
                 "$schema": "http://json-schema.org/draft-07/schema#",
+                "additionalProperties": false,
                 "properties": {
                   "session": {
                     "description": "Session id ($1) or name. Omit for all sessions.",
@@ -22880,7 +23168,7 @@
           "source": {
             "repo": "libtmux/libtmux-ts",
             "revision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
-            "extractedRevision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
+            "extractedRevision": "5187397647b0b192fa85318453efd8fde363265e",
             "file": "packages/mcp/src/tools/layout.ts",
             "line": 268
           },
@@ -22888,6 +23176,7 @@
           "schemaStatus": "runtime",
           "inputSchema": {
             "$schema": "http://json-schema.org/draft-07/schema#",
+            "additionalProperties": false,
             "properties": {
               "index": {
                 "description": "Destination index. Defaults to the next free one.",
@@ -23041,6 +23330,7 @@
               "inputLiteralization": {},
               "inputSchema": {
                 "$schema": "http://json-schema.org/draft-07/schema#",
+                "additionalProperties": false,
                 "properties": {
                   "index": {
                     "description": "Destination index. Defaults to the next free one.",
@@ -23195,7 +23485,7 @@
           "source": {
             "repo": "libtmux/libtmux-ts",
             "revision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
-            "extractedRevision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
+            "extractedRevision": "5187397647b0b192fa85318453efd8fde363265e",
             "file": "packages/mcp/src/tools/input.ts",
             "line": 390
           },
@@ -23203,6 +23493,7 @@
           "schemaStatus": "runtime",
           "inputSchema": {
             "$schema": "http://json-schema.org/draft-07/schema#",
+            "additionalProperties": false,
             "properties": {
               "enter": {
                 "description": "Press Enter afterwards. Default false.",
@@ -23268,6 +23559,7 @@
               "inputLiteralization": {},
               "inputSchema": {
                 "$schema": "http://json-schema.org/draft-07/schema#",
+                "additionalProperties": false,
                 "properties": {
                   "enter": {
                     "description": "Press Enter afterwards. Default false.",
@@ -23336,7 +23628,7 @@
           "source": {
             "repo": "libtmux/libtmux-ts",
             "revision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
-            "extractedRevision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
+            "extractedRevision": "5187397647b0b192fa85318453efd8fde363265e",
             "file": "packages/mcp/src/tools/programs.ts",
             "line": 378
           },
@@ -23344,6 +23636,7 @@
           "schemaStatus": "runtime",
           "inputSchema": {
             "$schema": "http://json-schema.org/draft-07/schema#",
+            "additionalProperties": false,
             "properties": {
               "cursor": {
                 "description": "The cursor the previous read_program returned. Omit to read from the start.",
@@ -23477,6 +23770,7 @@
               "inputLiteralization": {},
               "inputSchema": {
                 "$schema": "http://json-schema.org/draft-07/schema#",
+                "additionalProperties": false,
                 "properties": {
                   "cursor": {
                     "description": "The cursor the previous read_program returned. Omit to read from the start.",
@@ -23613,7 +23907,7 @@
           "source": {
             "repo": "libtmux/libtmux-ts",
             "revision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
-            "extractedRevision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
+            "extractedRevision": "5187397647b0b192fa85318453efd8fde363265e",
             "file": "packages/mcp/src/tools/lifecycle.ts",
             "line": 234
           },
@@ -23621,6 +23915,7 @@
           "schemaStatus": "runtime",
           "inputSchema": {
             "$schema": "http://json-schema.org/draft-07/schema#",
+            "additionalProperties": false,
             "properties": {
               "name": {
                 "description": "The session's new name.",
@@ -23720,6 +24015,7 @@
               },
               "inputSchema": {
                 "$schema": "http://json-schema.org/draft-07/schema#",
+                "additionalProperties": false,
                 "properties": {
                   "name": {
                     "description": "The session's new name.",
@@ -23819,7 +24115,7 @@
           "source": {
             "repo": "libtmux/libtmux-ts",
             "revision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
-            "extractedRevision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
+            "extractedRevision": "5187397647b0b192fa85318453efd8fde363265e",
             "file": "packages/mcp/src/tools/lifecycle.ts",
             "line": 260
           },
@@ -23827,6 +24123,7 @@
           "schemaStatus": "runtime",
           "inputSchema": {
             "$schema": "http://json-schema.org/draft-07/schema#",
+            "additionalProperties": false,
             "properties": {
               "name": {
                 "description": "The window's new name.",
@@ -23968,6 +24265,7 @@
               },
               "inputSchema": {
                 "$schema": "http://json-schema.org/draft-07/schema#",
+                "additionalProperties": false,
                 "properties": {
                   "name": {
                     "description": "The window's new name.",
@@ -24108,7 +24406,7 @@
           "source": {
             "repo": "libtmux/libtmux-ts",
             "revision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
-            "extractedRevision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
+            "extractedRevision": "5187397647b0b192fa85318453efd8fde363265e",
             "file": "packages/mcp/src/tools/layout.ts",
             "line": 85
           },
@@ -24116,6 +24414,7 @@
           "schemaStatus": "runtime",
           "inputSchema": {
             "$schema": "http://json-schema.org/draft-07/schema#",
+            "additionalProperties": false,
             "properties": {
               "amount": {
                 "description": "Cells to move by. Needs direction.",
@@ -24206,6 +24505,12 @@
                     "description": "This is the pane this MCP server runs in.",
                     "type": "boolean"
                   },
+                  "left": {
+                    "description": "Zero-based column from the left of the window.",
+                    "maximum": 9007199254740991,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
                   "metadataComplete": {
                     "description": "Whether every projected metadata string is complete.",
                     "type": "boolean"
@@ -24258,6 +24563,12 @@
                   "title": {
                     "type": "string"
                   },
+                  "top": {
+                    "description": "Zero-based row from the top of the window.",
+                    "maximum": 9007199254740991,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
                   "width": {
                     "maximum": 9007199254740991,
                     "minimum": -9007199254740991,
@@ -24282,12 +24593,14 @@
                   "index",
                   "isAttended",
                   "isCallerPane",
+                  "left",
                   "metadataComplete",
                   "omittedMetadataBytes",
                   "omittedPlacements",
                   "placements",
                   "placementsComplete",
                   "title",
+                  "top",
                   "width",
                   "windowId",
                   "windowName"
@@ -24319,6 +24632,7 @@
               "inputLiteralization": {},
               "inputSchema": {
                 "$schema": "http://json-schema.org/draft-07/schema#",
+                "additionalProperties": false,
                 "properties": {
                   "amount": {
                     "description": "Cells to move by. Needs direction.",
@@ -24414,6 +24728,12 @@
                         "description": "This is the pane this MCP server runs in.",
                         "type": "boolean"
                       },
+                      "left": {
+                        "description": "Zero-based column from the left of the window.",
+                        "maximum": 9007199254740991,
+                        "minimum": 0,
+                        "type": "integer"
+                      },
                       "metadataComplete": {
                         "description": "Whether every projected metadata string is complete.",
                         "type": "boolean"
@@ -24465,6 +24785,12 @@
                       "title": {
                         "type": "string"
                       },
+                      "top": {
+                        "description": "Zero-based row from the top of the window.",
+                        "maximum": 9007199254740991,
+                        "minimum": 0,
+                        "type": "integer"
+                      },
                       "width": {
                         "maximum": 9007199254740991,
                         "minimum": -9007199254740991,
@@ -24489,12 +24815,14 @@
                       "index",
                       "isAttended",
                       "isCallerPane",
+                      "left",
                       "metadataComplete",
                       "omittedMetadataBytes",
                       "omittedPlacements",
                       "placements",
                       "placementsComplete",
                       "title",
+                      "top",
                       "width",
                       "windowId",
                       "windowName"
@@ -24523,14 +24851,15 @@
           "source": {
             "repo": "libtmux/libtmux-ts",
             "revision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
-            "extractedRevision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
+            "extractedRevision": "5187397647b0b192fa85318453efd8fde363265e",
             "file": "packages/mcp/src/tools/layout.ts",
             "line": 311
           },
-          "description": "Change tmux state; no client-supplied executable input. Set a window's size in cells. A detached window is whatever size tmux guessed, and a program that formats to its terminal width truncates to that at the source — no capture option recovers those columns, because they were never printed. resize_pane only redistributes space inside a window and cannot grow one. A client attached to the window will overwrite this when it next changes; window-size manual makes a size of your own stick.",
+          "description": "Change tmux state; no client-supplied executable input. Set a window's width or height in cells. tmux sets the window's local window-size option to manual, so later client resizes leave it at that size. Unset the window option in tmux to resume the inherited sizing policy. Use resize_pane to redistribute space within the window.",
           "schemaStatus": "runtime",
           "inputSchema": {
             "$schema": "http://json-schema.org/draft-07/schema#",
+            "additionalProperties": false,
             "properties": {
               "height": {
                 "description": "Set the height, in rows.",
@@ -24672,10 +25001,11 @@
                 "openWorldHint": true,
                 "readOnlyHint": false
               },
-              "description": "Change tmux state; no client-supplied executable input. Set a window's size in cells. A detached window is whatever size tmux guessed, and a program that formats to its terminal width truncates to that at the source — no capture option recovers those columns, because they were never printed. resize_pane only redistributes space inside a window and cannot grow one. A client attached to the window will overwrite this when it next changes; window-size manual makes a size of your own stick.",
+              "description": "Change tmux state; no client-supplied executable input. Set a window's width or height in cells. tmux sets the window's local window-size option to manual, so later client resizes leave it at that size. Unset the window option in tmux to resume the inherited sizing policy. Use resize_pane to redistribute space within the window.",
               "inputLiteralization": {},
               "inputSchema": {
                 "$schema": "http://json-schema.org/draft-07/schema#",
+                "additionalProperties": false,
                 "properties": {
                   "height": {
                     "description": "Set the height, in rows.",
@@ -24822,14 +25152,15 @@
           "source": {
             "repo": "libtmux/libtmux-ts",
             "revision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
-            "extractedRevision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
+            "extractedRevision": "5187397647b0b192fa85318453efd8fde363265e",
             "file": "packages/mcp/src/tools/lifecycle.ts",
             "line": 282
           },
-          "description": "Start a pane's configured process; accepts no command payload. Restart a pane's command in place, keeping the pane and its id. Use to recover a pane whose process died, rather than killing and re-splitting.",
+          "description": "Start a pane's configured process; accepts no command payload. Restart a pane's command in place, keeping the pane and its id. Use to recover a pane whose process died or use killFirst to replace a process after run_shell_command timed out.",
           "schemaStatus": "runtime",
           "inputSchema": {
             "$schema": "http://json-schema.org/draft-07/schema#",
+            "additionalProperties": false,
             "properties": {
               "force": {
                 "description": "Allow this to target the pane this server itself was called from, which is otherwise refused. It does not override the refusal to touch a pane a person is watching.",
@@ -24901,6 +25232,12 @@
                     "description": "This is the pane this MCP server runs in.",
                     "type": "boolean"
                   },
+                  "left": {
+                    "description": "Zero-based column from the left of the window.",
+                    "maximum": 9007199254740991,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
                   "metadataComplete": {
                     "description": "Whether every projected metadata string is complete.",
                     "type": "boolean"
@@ -24953,6 +25290,12 @@
                   "title": {
                     "type": "string"
                   },
+                  "top": {
+                    "description": "Zero-based row from the top of the window.",
+                    "maximum": 9007199254740991,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
                   "width": {
                     "maximum": 9007199254740991,
                     "minimum": -9007199254740991,
@@ -24977,12 +25320,14 @@
                   "index",
                   "isAttended",
                   "isCallerPane",
+                  "left",
                   "metadataComplete",
                   "omittedMetadataBytes",
                   "omittedPlacements",
                   "placements",
                   "placementsComplete",
                   "title",
+                  "top",
                   "width",
                   "windowId",
                   "windowName"
@@ -25010,12 +25355,13 @@
                 "openWorldHint": true,
                 "readOnlyHint": false
               },
-              "description": "Start a pane's configured process; accepts no command payload. Restart a pane's command in place, keeping the pane and its id. Use to recover a pane whose process died, rather than killing and re-splitting.",
+              "description": "Start a pane's configured process; accepts no command payload. Restart a pane's command in place, keeping the pane and its id. Use to recover a pane whose process died or use killFirst to replace a process after run_shell_command timed out.",
               "inputLiteralization": {
                 "startDirectory": "double-hash-once"
               },
               "inputSchema": {
                 "$schema": "http://json-schema.org/draft-07/schema#",
+                "additionalProperties": false,
                 "properties": {
                   "force": {
                     "description": "Allow this to target the pane this server itself was called from, which is otherwise refused. It does not override the refusal to touch a pane a person is watching.",
@@ -25092,6 +25438,12 @@
                         "description": "This is the pane this MCP server runs in.",
                         "type": "boolean"
                       },
+                      "left": {
+                        "description": "Zero-based column from the left of the window.",
+                        "maximum": 9007199254740991,
+                        "minimum": 0,
+                        "type": "integer"
+                      },
                       "metadataComplete": {
                         "description": "Whether every projected metadata string is complete.",
                         "type": "boolean"
@@ -25143,6 +25495,12 @@
                       "title": {
                         "type": "string"
                       },
+                      "top": {
+                        "description": "Zero-based row from the top of the window.",
+                        "maximum": 9007199254740991,
+                        "minimum": 0,
+                        "type": "integer"
+                      },
                       "width": {
                         "maximum": 9007199254740991,
                         "minimum": -9007199254740991,
@@ -25167,12 +25525,14 @@
                       "index",
                       "isAttended",
                       "isCallerPane",
+                      "left",
                       "metadataComplete",
                       "omittedMetadataBytes",
                       "omittedPlacements",
                       "placements",
                       "placementsComplete",
                       "title",
+                      "top",
                       "width",
                       "windowId",
                       "windowName"
@@ -25202,7 +25562,7 @@
           "source": {
             "repo": "libtmux/libtmux-ts",
             "revision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
-            "extractedRevision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
+            "extractedRevision": "5187397647b0b192fa85318453efd8fde363265e",
             "file": "packages/mcp/src/tools/input.ts",
             "line": 670
           },
@@ -25210,6 +25570,7 @@
           "schemaStatus": "runtime",
           "inputSchema": {
             "$schema": "http://json-schema.org/draft-07/schema#",
+            "additionalProperties": false,
             "properties": {
               "argv": {
                 "description": "The program and its arguments, as given: [\"git\", \"status\", \"--short\"]. Put variables first with env: [\"env\", \"CI=1\", \"make\", \"test\"].",
@@ -25411,6 +25772,7 @@
               "inputLiteralization": {},
               "inputSchema": {
                 "$schema": "http://json-schema.org/draft-07/schema#",
+                "additionalProperties": false,
                 "properties": {
                   "argv": {
                     "description": "The program and its arguments, as given: [\"git\", \"status\", \"--short\"]. Put variables first with env: [\"env\", \"CI=1\", \"make\", \"test\"].",
@@ -25616,7 +25978,7 @@
           "source": {
             "repo": "libtmux/libtmux-ts",
             "revision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
-            "extractedRevision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
+            "extractedRevision": "5187397647b0b192fa85318453efd8fde363265e",
             "file": "packages/mcp/src/tools/input.ts",
             "line": 513
           },
@@ -25624,6 +25986,7 @@
           "schemaStatus": "runtime",
           "inputSchema": {
             "$schema": "http://json-schema.org/draft-07/schema#",
+            "additionalProperties": false,
             "properties": {
               "command": {
                 "description": "The shell command to run.",
@@ -25732,7 +26095,7 @@
                 "type": "integer"
               },
               "stillRunning": {
-                "description": "Whether the command may still be running after this call returned.",
+                "description": "Whether the command may still be running. The text lists available recovery tools.",
                 "type": "boolean"
               }
             },
@@ -25771,6 +26134,7 @@
               "inputLiteralization": {},
               "inputSchema": {
                 "$schema": "http://json-schema.org/draft-07/schema#",
+                "additionalProperties": false,
                 "properties": {
                   "command": {
                     "description": "The shell command to run.",
@@ -25886,7 +26250,7 @@
                     "type": "integer"
                   },
                   "stillRunning": {
-                    "description": "Whether the command may still be running after this call returned.",
+                    "description": "Whether the command may still be running. The text lists available recovery tools.",
                     "type": "boolean"
                   }
                 },
@@ -25922,7 +26286,7 @@
           "source": {
             "repo": "libtmux/libtmux-ts",
             "revision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
-            "extractedRevision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
+            "extractedRevision": "5187397647b0b192fa85318453efd8fde363265e",
             "file": "packages/mcp/src/tools/search.ts",
             "line": 78
           },
@@ -25930,6 +26294,7 @@
           "schemaStatus": "runtime",
           "inputSchema": {
             "$schema": "http://json-schema.org/draft-07/schema#",
+            "additionalProperties": false,
             "properties": {
               "maxMatchesPerPane": {
                 "description": "Stop after this many matches in each pane. Defaults to the server limit.",
@@ -26097,6 +26462,7 @@
               "inputLiteralization": {},
               "inputSchema": {
                 "$schema": "http://json-schema.org/draft-07/schema#",
+                "additionalProperties": false,
                 "properties": {
                   "maxMatchesPerPane": {
                     "description": "Stop after this many matches in each pane. Defaults to the server limit.",
@@ -26265,7 +26631,7 @@
           "source": {
             "repo": "libtmux/libtmux-ts",
             "revision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
-            "extractedRevision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
+            "extractedRevision": "5187397647b0b192fa85318453efd8fde363265e",
             "file": "packages/mcp/src/tools/layout.ts",
             "line": 201
           },
@@ -26273,6 +26639,7 @@
           "schemaStatus": "runtime",
           "inputSchema": {
             "$schema": "http://json-schema.org/draft-07/schema#",
+            "additionalProperties": false,
             "properties": {
               "layout": {
                 "description": "A tmux named layout, unique abbreviation for the running version, or checksummed saved layout. Geometry and pruning follow tmux.",
@@ -26411,6 +26778,7 @@
               "inputLiteralization": {},
               "inputSchema": {
                 "$schema": "http://json-schema.org/draft-07/schema#",
+                "additionalProperties": false,
                 "properties": {
                   "layout": {
                     "description": "A tmux named layout, unique abbreviation for the running version, or checksummed saved layout. Geometry and pruning follow tmux.",
@@ -26550,7 +26918,7 @@
           "source": {
             "repo": "libtmux/libtmux-ts",
             "revision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
-            "extractedRevision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
+            "extractedRevision": "5187397647b0b192fa85318453efd8fde363265e",
             "file": "packages/mcp/src/tools/layout.ts",
             "line": 151
           },
@@ -26558,6 +26926,7 @@
           "schemaStatus": "runtime",
           "inputSchema": {
             "$schema": "http://json-schema.org/draft-07/schema#",
+            "additionalProperties": false,
             "properties": {
               "paneId": {
                 "description": "Stable pane id, e.g. %1.",
@@ -26616,6 +26985,12 @@
                     "description": "This is the pane this MCP server runs in.",
                     "type": "boolean"
                   },
+                  "left": {
+                    "description": "Zero-based column from the left of the window.",
+                    "maximum": 9007199254740991,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
                   "metadataComplete": {
                     "description": "Whether every projected metadata string is complete.",
                     "type": "boolean"
@@ -26668,6 +27043,12 @@
                   "title": {
                     "type": "string"
                   },
+                  "top": {
+                    "description": "Zero-based row from the top of the window.",
+                    "maximum": 9007199254740991,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
                   "width": {
                     "maximum": 9007199254740991,
                     "minimum": -9007199254740991,
@@ -26692,12 +27073,14 @@
                   "index",
                   "isAttended",
                   "isCallerPane",
+                  "left",
                   "metadataComplete",
                   "omittedMetadataBytes",
                   "omittedPlacements",
                   "placements",
                   "placementsComplete",
                   "title",
+                  "top",
                   "width",
                   "windowId",
                   "windowName"
@@ -26729,6 +27112,7 @@
               "inputLiteralization": {},
               "inputSchema": {
                 "$schema": "http://json-schema.org/draft-07/schema#",
+                "additionalProperties": false,
                 "properties": {
                   "paneId": {
                     "description": "Stable pane id, e.g. %1.",
@@ -26792,6 +27176,12 @@
                         "description": "This is the pane this MCP server runs in.",
                         "type": "boolean"
                       },
+                      "left": {
+                        "description": "Zero-based column from the left of the window.",
+                        "maximum": 9007199254740991,
+                        "minimum": 0,
+                        "type": "integer"
+                      },
                       "metadataComplete": {
                         "description": "Whether every projected metadata string is complete.",
                         "type": "boolean"
@@ -26843,6 +27233,12 @@
                       "title": {
                         "type": "string"
                       },
+                      "top": {
+                        "description": "Zero-based row from the top of the window.",
+                        "maximum": 9007199254740991,
+                        "minimum": 0,
+                        "type": "integer"
+                      },
                       "width": {
                         "maximum": 9007199254740991,
                         "minimum": -9007199254740991,
@@ -26867,12 +27263,14 @@
                       "index",
                       "isAttended",
                       "isCallerPane",
+                      "left",
                       "metadataComplete",
                       "omittedMetadataBytes",
                       "omittedPlacements",
                       "placements",
                       "placementsComplete",
                       "title",
+                      "top",
                       "width",
                       "windowId",
                       "windowName"
@@ -26901,7 +27299,7 @@
           "source": {
             "repo": "libtmux/libtmux-ts",
             "revision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
-            "extractedRevision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
+            "extractedRevision": "5187397647b0b192fa85318453efd8fde363265e",
             "file": "packages/mcp/src/tools/layout.ts",
             "line": 173
           },
@@ -26909,6 +27307,7 @@
           "schemaStatus": "runtime",
           "inputSchema": {
             "$schema": "http://json-schema.org/draft-07/schema#",
+            "additionalProperties": false,
             "properties": {
               "sourceIndex": {
                 "description": "Source window index. Required when the session has several placements of the id.",
@@ -27052,6 +27451,7 @@
               "inputLiteralization": {},
               "inputSchema": {
                 "$schema": "http://json-schema.org/draft-07/schema#",
+                "additionalProperties": false,
                 "properties": {
                   "sourceIndex": {
                     "description": "Source window index. Required when the session has several placements of the id.",
@@ -27196,14 +27596,15 @@
           "source": {
             "repo": "libtmux/libtmux-ts",
             "revision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
-            "extractedRevision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
+            "extractedRevision": "5187397647b0b192fa85318453efd8fde363265e",
             "file": "packages/mcp/src/tools/input.ts",
             "line": 316
           },
-          "description": "Send input to a pane's program; a shell that receives it runs it with your user's permissions. Send keystrokes to a pane. Use for TUIs, control keys (C-c), and partial lines. For a shell command whose result you want, use run_shell_command — it waits for completion and reports exit status, which this does not. For only a program's own output, use run_program.",
+          "description": "Send input to a pane's program; a shell that receives it runs it with your user's permissions. Send keystrokes to a pane. Use for TUIs, control keys (C-c), and partial lines. After a shell command times out, send a single C-c or C-d with enter=false to its pane. For a shell command whose result you want, use run_shell_command — it waits for completion and reports exit status, which this does not. For only a program's own output, use run_program.",
           "schemaStatus": "runtime",
           "inputSchema": {
             "$schema": "http://json-schema.org/draft-07/schema#",
+            "additionalProperties": false,
             "properties": {
               "enter": {
                 "description": "Press Enter afterwards. Default true.",
@@ -27282,10 +27683,11 @@
                 "openWorldHint": true,
                 "readOnlyHint": false
               },
-              "description": "Send input to a pane's program; a shell that receives it runs it with your user's permissions. Send keystrokes to a pane. Use for TUIs, control keys (C-c), and partial lines. For a shell command whose result you want, use run_shell_command — it waits for completion and reports exit status, which this does not. For only a program's own output, use run_program.",
+              "description": "Send input to a pane's program; a shell that receives it runs it with your user's permissions. Send keystrokes to a pane. Use for TUIs, control keys (C-c), and partial lines. After a shell command times out, send a single C-c or C-d with enter=false to its pane. For a shell command whose result you want, use run_shell_command — it waits for completion and reports exit status, which this does not. For only a program's own output, use run_program.",
               "inputLiteralization": {},
               "inputSchema": {
                 "$schema": "http://json-schema.org/draft-07/schema#",
+                "additionalProperties": false,
                 "properties": {
                   "enter": {
                     "description": "Press Enter afterwards. Default true.",
@@ -27371,7 +27773,7 @@
           "source": {
             "repo": "libtmux/libtmux-ts",
             "revision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
-            "extractedRevision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
+            "extractedRevision": "5187397647b0b192fa85318453efd8fde363265e",
             "file": "packages/mcp/src/tools/target.ts",
             "line": 468
           },
@@ -27379,6 +27781,7 @@
           "schemaStatus": "runtime",
           "inputSchema": {
             "$schema": "http://json-schema.org/draft-07/schema#",
+            "additionalProperties": false,
             "properties": {
               "onError": {
                 "description": "Whether a failed operation ends the batch. Defaults to stop.",
@@ -27513,6 +27916,7 @@
               "inputLiteralization": {},
               "inputSchema": {
                 "$schema": "http://json-schema.org/draft-07/schema#",
+                "additionalProperties": false,
                 "properties": {
                   "onError": {
                     "description": "Whether a failed operation ends the batch. Defaults to stop.",
@@ -27648,7 +28052,7 @@
           "source": {
             "repo": "libtmux/libtmux-ts",
             "revision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
-            "extractedRevision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
+            "extractedRevision": "5187397647b0b192fa85318453efd8fde363265e",
             "file": "packages/mcp/src/tools/target.ts",
             "line": 420
           },
@@ -27656,6 +28060,7 @@
           "schemaStatus": "runtime",
           "inputSchema": {
             "$schema": "http://json-schema.org/draft-07/schema#",
+            "additionalProperties": false,
             "properties": {
               "lines": {
                 "description": "Scrollback lines each new pane keeps. Applies to panes made after this.",
@@ -27703,6 +28108,7 @@
               "inputLiteralization": {},
               "inputSchema": {
                 "$schema": "http://json-schema.org/draft-07/schema#",
+                "additionalProperties": false,
                 "properties": {
                   "lines": {
                     "description": "Scrollback lines each new pane keeps. Applies to panes made after this.",
@@ -27752,7 +28158,7 @@
           "source": {
             "repo": "libtmux/libtmux-ts",
             "revision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
-            "extractedRevision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
+            "extractedRevision": "5187397647b0b192fa85318453efd8fde363265e",
             "file": "packages/mcp/src/tools/target.ts",
             "line": 404
           },
@@ -27760,6 +28166,7 @@
           "schemaStatus": "runtime",
           "inputSchema": {
             "$schema": "http://json-schema.org/draft-07/schema#",
+            "additionalProperties": false,
             "properties": {
               "enabled": {
                 "description": "Whether tmux should report mouse events.",
@@ -27803,6 +28210,7 @@
               "inputLiteralization": {},
               "inputSchema": {
                 "$schema": "http://json-schema.org/draft-07/schema#",
+                "additionalProperties": false,
                 "properties": {
                   "enabled": {
                     "description": "Whether tmux should report mouse events.",
@@ -27848,7 +28256,7 @@
           "source": {
             "repo": "libtmux/libtmux-ts",
             "revision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
-            "extractedRevision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
+            "extractedRevision": "5187397647b0b192fa85318453efd8fde363265e",
             "file": "packages/mcp/src/tools/layout.ts",
             "line": 350
           },
@@ -27856,6 +28264,7 @@
           "schemaStatus": "runtime",
           "inputSchema": {
             "$schema": "http://json-schema.org/draft-07/schema#",
+            "additionalProperties": false,
             "properties": {
               "paneId": {
                 "description": "Stable pane id, e.g. %1.",
@@ -27920,6 +28329,12 @@
                     "description": "This is the pane this MCP server runs in.",
                     "type": "boolean"
                   },
+                  "left": {
+                    "description": "Zero-based column from the left of the window.",
+                    "maximum": 9007199254740991,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
                   "metadataComplete": {
                     "description": "Whether every projected metadata string is complete.",
                     "type": "boolean"
@@ -27972,6 +28387,12 @@
                   "title": {
                     "type": "string"
                   },
+                  "top": {
+                    "description": "Zero-based row from the top of the window.",
+                    "maximum": 9007199254740991,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
                   "width": {
                     "maximum": 9007199254740991,
                     "minimum": -9007199254740991,
@@ -27996,12 +28417,14 @@
                   "index",
                   "isAttended",
                   "isCallerPane",
+                  "left",
                   "metadataComplete",
                   "omittedMetadataBytes",
                   "omittedPlacements",
                   "placements",
                   "placementsComplete",
                   "title",
+                  "top",
                   "width",
                   "windowId",
                   "windowName"
@@ -28035,6 +28458,7 @@
               },
               "inputSchema": {
                 "$schema": "http://json-schema.org/draft-07/schema#",
+                "additionalProperties": false,
                 "properties": {
                   "paneId": {
                     "description": "Stable pane id, e.g. %1.",
@@ -28104,6 +28528,12 @@
                         "description": "This is the pane this MCP server runs in.",
                         "type": "boolean"
                       },
+                      "left": {
+                        "description": "Zero-based column from the left of the window.",
+                        "maximum": 9007199254740991,
+                        "minimum": 0,
+                        "type": "integer"
+                      },
                       "metadataComplete": {
                         "description": "Whether every projected metadata string is complete.",
                         "type": "boolean"
@@ -28155,6 +28585,12 @@
                       "title": {
                         "type": "string"
                       },
+                      "top": {
+                        "description": "Zero-based row from the top of the window.",
+                        "maximum": 9007199254740991,
+                        "minimum": 0,
+                        "type": "integer"
+                      },
                       "width": {
                         "maximum": 9007199254740991,
                         "minimum": -9007199254740991,
@@ -28179,12 +28615,14 @@
                       "index",
                       "isAttended",
                       "isCallerPane",
+                      "left",
                       "metadataComplete",
                       "omittedMetadataBytes",
                       "omittedPlacements",
                       "placements",
                       "placementsComplete",
                       "title",
+                      "top",
                       "width",
                       "windowId",
                       "windowName"
@@ -28213,7 +28651,7 @@
           "source": {
             "repo": "libtmux/libtmux-ts",
             "revision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
-            "extractedRevision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
+            "extractedRevision": "5187397647b0b192fa85318453efd8fde363265e",
             "file": "packages/mcp/src/tools/target.ts",
             "line": 441
           },
@@ -28221,6 +28659,7 @@
           "schemaStatus": "runtime",
           "inputSchema": {
             "$schema": "http://json-schema.org/draft-07/schema#",
+            "additionalProperties": false,
             "properties": {
               "enabled": {
                 "description": "Whether typing into one pane of this window types into all of them.",
@@ -28276,6 +28715,7 @@
               "inputLiteralization": {},
               "inputSchema": {
                 "$schema": "http://json-schema.org/draft-07/schema#",
+                "additionalProperties": false,
                 "properties": {
                   "enabled": {
                     "description": "Whether typing into one pane of this window types into all of them.",
@@ -28333,7 +28773,7 @@
           "source": {
             "repo": "libtmux/libtmux-ts",
             "revision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
-            "extractedRevision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
+            "extractedRevision": "5187397647b0b192fa85318453efd8fde363265e",
             "file": "packages/mcp/src/tools/settings.ts",
             "line": 199
           },
@@ -28341,6 +28781,7 @@
           "schemaStatus": "runtime",
           "inputSchema": {
             "$schema": "http://json-schema.org/draft-07/schema#",
+            "additionalProperties": false,
             "properties": {
               "session": {
                 "description": "Session id ($1) or name. Omit for the server environment.",
@@ -28400,6 +28841,7 @@
               "inputLiteralization": {},
               "inputSchema": {
                 "$schema": "http://json-schema.org/draft-07/schema#",
+                "additionalProperties": false,
                 "properties": {
                   "session": {
                     "description": "Session id ($1) or name. Omit for the server environment.",
@@ -28461,7 +28903,7 @@
           "source": {
             "repo": "libtmux/libtmux-ts",
             "revision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
-            "extractedRevision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
+            "extractedRevision": "5187397647b0b192fa85318453efd8fde363265e",
             "file": "packages/mcp/src/tools/settings.ts",
             "line": 138
           },
@@ -28469,6 +28911,7 @@
           "schemaStatus": "runtime",
           "inputSchema": {
             "$schema": "http://json-schema.org/draft-07/schema#",
+            "additionalProperties": false,
             "properties": {
               "session": {
                 "description": "Session scope; omit for server scope.",
@@ -28532,6 +28975,7 @@
               "inputLiteralization": {},
               "inputSchema": {
                 "$schema": "http://json-schema.org/draft-07/schema#",
+                "additionalProperties": false,
                 "properties": {
                   "session": {
                     "description": "Session scope; omit for server scope.",
@@ -28597,7 +29041,7 @@
           "source": {
             "repo": "libtmux/libtmux-ts",
             "revision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
-            "extractedRevision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
+            "extractedRevision": "5187397647b0b192fa85318453efd8fde363265e",
             "file": "packages/mcp/src/tools/settings.ts",
             "line": 105
           },
@@ -28605,6 +29049,7 @@
           "schemaStatus": "runtime",
           "inputSchema": {
             "$schema": "http://json-schema.org/draft-07/schema#",
+            "additionalProperties": false,
             "properties": {
               "name": {
                 "description": "The tmux option to read, such as \"status-left\".",
@@ -28675,6 +29120,7 @@
               "inputLiteralization": {},
               "inputSchema": {
                 "$schema": "http://json-schema.org/draft-07/schema#",
+                "additionalProperties": false,
                 "properties": {
                   "name": {
                     "description": "The tmux option to read, such as \"status-left\".",
@@ -28748,7 +29194,7 @@
           "source": {
             "repo": "libtmux/libtmux-ts",
             "revision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
-            "extractedRevision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
+            "extractedRevision": "5187397647b0b192fa85318453efd8fde363265e",
             "file": "packages/mcp/src/tools/target.ts",
             "line": 386
           },
@@ -28756,6 +29202,7 @@
           "schemaStatus": "runtime",
           "inputSchema": {
             "$schema": "http://json-schema.org/draft-07/schema#",
+            "additionalProperties": false,
             "properties": {
               "channel": {
                 "description": "The tmux wait-for channel to signal.",
@@ -28803,6 +29250,7 @@
               "inputLiteralization": {},
               "inputSchema": {
                 "$schema": "http://json-schema.org/draft-07/schema#",
+                "additionalProperties": false,
                 "properties": {
                   "channel": {
                     "description": "The tmux wait-for channel to signal.",
@@ -28852,7 +29300,7 @@
           "source": {
             "repo": "libtmux/libtmux-ts",
             "revision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
-            "extractedRevision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
+            "extractedRevision": "5187397647b0b192fa85318453efd8fde363265e",
             "file": "packages/mcp/src/tools/target.ts",
             "line": 305
           },
@@ -28860,6 +29308,7 @@
           "schemaStatus": "runtime",
           "inputSchema": {
             "$schema": "http://json-schema.org/draft-07/schema#",
+            "additionalProperties": false,
             "properties": {
               "maxLines": {
                 "description": "Keep at most this many lines, from the end. Defaults to the server limit.",
@@ -28947,6 +29396,12 @@
                     "description": "This is the pane this MCP server runs in.",
                     "type": "boolean"
                   },
+                  "left": {
+                    "description": "Zero-based column from the left of the window.",
+                    "maximum": 9007199254740991,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
                   "metadataComplete": {
                     "description": "Whether every projected metadata string is complete.",
                     "type": "boolean"
@@ -28999,6 +29454,12 @@
                   "title": {
                     "type": "string"
                   },
+                  "top": {
+                    "description": "Zero-based row from the top of the window.",
+                    "maximum": 9007199254740991,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
                   "width": {
                     "maximum": 9007199254740991,
                     "minimum": -9007199254740991,
@@ -29023,12 +29484,14 @@
                   "index",
                   "isAttended",
                   "isCallerPane",
+                  "left",
                   "metadataComplete",
                   "omittedMetadataBytes",
                   "omittedPlacements",
                   "placements",
                   "placementsComplete",
                   "title",
+                  "top",
                   "width",
                   "windowId",
                   "windowName"
@@ -29071,6 +29534,7 @@
               "inputLiteralization": {},
               "inputSchema": {
                 "$schema": "http://json-schema.org/draft-07/schema#",
+                "additionalProperties": false,
                 "properties": {
                   "maxLines": {
                     "description": "Keep at most this many lines, from the end. Defaults to the server limit.",
@@ -29164,6 +29628,12 @@
                         "description": "This is the pane this MCP server runs in.",
                         "type": "boolean"
                       },
+                      "left": {
+                        "description": "Zero-based column from the left of the window.",
+                        "maximum": 9007199254740991,
+                        "minimum": 0,
+                        "type": "integer"
+                      },
                       "metadataComplete": {
                         "description": "Whether every projected metadata string is complete.",
                         "type": "boolean"
@@ -29215,6 +29685,12 @@
                       "title": {
                         "type": "string"
                       },
+                      "top": {
+                        "description": "Zero-based row from the top of the window.",
+                        "maximum": 9007199254740991,
+                        "minimum": 0,
+                        "type": "integer"
+                      },
                       "width": {
                         "maximum": 9007199254740991,
                         "minimum": -9007199254740991,
@@ -29239,12 +29715,14 @@
                       "index",
                       "isAttended",
                       "isCallerPane",
+                      "left",
                       "metadataComplete",
                       "omittedMetadataBytes",
                       "omittedPlacements",
                       "placements",
                       "placementsComplete",
                       "title",
+                      "top",
                       "width",
                       "windowId",
                       "windowName"
@@ -29283,7 +29761,7 @@
           "source": {
             "repo": "libtmux/libtmux-ts",
             "revision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
-            "extractedRevision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
+            "extractedRevision": "5187397647b0b192fa85318453efd8fde363265e",
             "file": "packages/mcp/src/tools/lifecycle.ts",
             "line": 190
           },
@@ -29291,6 +29769,7 @@
           "schemaStatus": "runtime",
           "inputSchema": {
             "$schema": "http://json-schema.org/draft-07/schema#",
+            "additionalProperties": false,
             "properties": {
               "direction": {
                 "description": "Default below.",
@@ -29364,6 +29843,12 @@
                     "description": "This is the pane this MCP server runs in.",
                     "type": "boolean"
                   },
+                  "left": {
+                    "description": "Zero-based column from the left of the window.",
+                    "maximum": 9007199254740991,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
                   "metadataComplete": {
                     "description": "Whether every projected metadata string is complete.",
                     "type": "boolean"
@@ -29416,6 +29901,12 @@
                   "title": {
                     "type": "string"
                   },
+                  "top": {
+                    "description": "Zero-based row from the top of the window.",
+                    "maximum": 9007199254740991,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
                   "width": {
                     "maximum": 9007199254740991,
                     "minimum": -9007199254740991,
@@ -29440,12 +29931,14 @@
                   "index",
                   "isAttended",
                   "isCallerPane",
+                  "left",
                   "metadataComplete",
                   "omittedMetadataBytes",
                   "omittedPlacements",
                   "placements",
                   "placementsComplete",
                   "title",
+                  "top",
                   "width",
                   "windowId",
                   "windowName"
@@ -29479,6 +29972,7 @@
               },
               "inputSchema": {
                 "$schema": "http://json-schema.org/draft-07/schema#",
+                "additionalProperties": false,
                 "properties": {
                   "direction": {
                     "description": "Default below.",
@@ -29557,6 +30051,12 @@
                         "description": "This is the pane this MCP server runs in.",
                         "type": "boolean"
                       },
+                      "left": {
+                        "description": "Zero-based column from the left of the window.",
+                        "maximum": 9007199254740991,
+                        "minimum": 0,
+                        "type": "integer"
+                      },
                       "metadataComplete": {
                         "description": "Whether every projected metadata string is complete.",
                         "type": "boolean"
@@ -29608,6 +30108,12 @@
                       "title": {
                         "type": "string"
                       },
+                      "top": {
+                        "description": "Zero-based row from the top of the window.",
+                        "maximum": 9007199254740991,
+                        "minimum": 0,
+                        "type": "integer"
+                      },
                       "width": {
                         "maximum": 9007199254740991,
                         "minimum": -9007199254740991,
@@ -29632,12 +30138,14 @@
                       "index",
                       "isAttended",
                       "isCallerPane",
+                      "left",
                       "metadataComplete",
                       "omittedMetadataBytes",
                       "omittedPlacements",
                       "placements",
                       "placementsComplete",
                       "title",
+                      "top",
                       "width",
                       "windowId",
                       "windowName"
@@ -29666,7 +30174,7 @@
           "source": {
             "repo": "libtmux/libtmux-ts",
             "revision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
-            "extractedRevision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
+            "extractedRevision": "5187397647b0b192fa85318453efd8fde363265e",
             "file": "packages/mcp/src/tools/programs.ts",
             "line": 230
           },
@@ -29674,6 +30182,7 @@
           "schemaStatus": "runtime",
           "inputSchema": {
             "$schema": "http://json-schema.org/draft-07/schema#",
+            "additionalProperties": false,
             "properties": {
               "argv": {
                 "description": "The program and its arguments, as given: [\"git\", \"status\", \"--short\"]. Put variables first with env: [\"env\", \"CI=1\", \"make\", \"test\"].",
@@ -29771,6 +30280,7 @@
               "inputLiteralization": {},
               "inputSchema": {
                 "$schema": "http://json-schema.org/draft-07/schema#",
+                "additionalProperties": false,
                 "properties": {
                   "argv": {
                     "description": "The program and its arguments, as given: [\"git\", \"status\", \"--short\"]. Put variables first with env: [\"env\", \"CI=1\", \"make\", \"test\"].",
@@ -29872,7 +30382,7 @@
           "source": {
             "repo": "libtmux/libtmux-ts",
             "revision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
-            "extractedRevision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
+            "extractedRevision": "5187397647b0b192fa85318453efd8fde363265e",
             "file": "packages/mcp/src/tools/programs.ts",
             "line": 557
           },
@@ -29880,6 +30390,7 @@
           "schemaStatus": "runtime",
           "inputSchema": {
             "$schema": "http://json-schema.org/draft-07/schema#",
+            "additionalProperties": false,
             "properties": {
               "programId": {
                 "description": "The id start_program returned.",
@@ -29926,6 +30437,7 @@
               "inputLiteralization": {},
               "inputSchema": {
                 "$schema": "http://json-schema.org/draft-07/schema#",
+                "additionalProperties": false,
                 "properties": {
                   "programId": {
                     "description": "The id start_program returned.",
@@ -29975,7 +30487,7 @@
           "source": {
             "repo": "libtmux/libtmux-ts",
             "revision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
-            "extractedRevision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
+            "extractedRevision": "5187397647b0b192fa85318453efd8fde363265e",
             "file": "packages/mcp/src/tools/layout.ts",
             "line": 230
           },
@@ -29983,6 +30495,7 @@
           "schemaStatus": "runtime",
           "inputSchema": {
             "$schema": "http://json-schema.org/draft-07/schema#",
+            "additionalProperties": false,
             "properties": {
               "otherPaneId": {
                 "description": "Stable pane id, e.g. %1.",
@@ -30056,6 +30569,12 @@
                       "description": "This is the pane this MCP server runs in.",
                       "type": "boolean"
                     },
+                    "left": {
+                      "description": "Zero-based column from the left of the window.",
+                      "maximum": 9007199254740991,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
                     "metadataComplete": {
                       "description": "Whether every projected metadata string is complete.",
                       "type": "boolean"
@@ -30108,6 +30627,12 @@
                     "title": {
                       "type": "string"
                     },
+                    "top": {
+                      "description": "Zero-based row from the top of the window.",
+                      "maximum": 9007199254740991,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
                     "width": {
                       "maximum": 9007199254740991,
                       "minimum": -9007199254740991,
@@ -30132,12 +30657,14 @@
                     "index",
                     "isAttended",
                     "isCallerPane",
+                    "left",
                     "metadataComplete",
                     "omittedMetadataBytes",
                     "omittedPlacements",
                     "placements",
                     "placementsComplete",
                     "title",
+                    "top",
                     "width",
                     "windowId",
                     "windowName"
@@ -30173,6 +30700,7 @@
               "inputLiteralization": {},
               "inputSchema": {
                 "$schema": "http://json-schema.org/draft-07/schema#",
+                "additionalProperties": false,
                 "properties": {
                   "otherPaneId": {
                     "description": "Stable pane id, e.g. %1.",
@@ -30251,6 +30779,12 @@
                           "description": "This is the pane this MCP server runs in.",
                           "type": "boolean"
                         },
+                        "left": {
+                          "description": "Zero-based column from the left of the window.",
+                          "maximum": 9007199254740991,
+                          "minimum": 0,
+                          "type": "integer"
+                        },
                         "metadataComplete": {
                           "description": "Whether every projected metadata string is complete.",
                           "type": "boolean"
@@ -30302,6 +30836,12 @@
                         "title": {
                           "type": "string"
                         },
+                        "top": {
+                          "description": "Zero-based row from the top of the window.",
+                          "maximum": 9007199254740991,
+                          "minimum": 0,
+                          "type": "integer"
+                        },
                         "width": {
                           "maximum": 9007199254740991,
                           "minimum": -9007199254740991,
@@ -30326,12 +30866,14 @@
                         "index",
                         "isAttended",
                         "isCallerPane",
+                        "left",
                         "metadataComplete",
                         "omittedMetadataBytes",
                         "omittedPlacements",
                         "placements",
                         "placementsComplete",
                         "title",
+                        "top",
                         "width",
                         "windowId",
                         "windowName"
@@ -30364,7 +30906,7 @@
           "source": {
             "repo": "libtmux/libtmux-ts",
             "revision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
-            "extractedRevision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
+            "extractedRevision": "5187397647b0b192fa85318453efd8fde363265e",
             "file": "packages/mcp/src/tools/target.ts",
             "line": 358
           },
@@ -30372,6 +30914,7 @@
           "schemaStatus": "runtime",
           "inputSchema": {
             "$schema": "http://json-schema.org/draft-07/schema#",
+            "additionalProperties": false,
             "properties": {
               "channel": {
                 "description": "The tmux wait-for channel name.",
@@ -30425,6 +30968,7 @@
               "inputLiteralization": {},
               "inputSchema": {
                 "$schema": "http://json-schema.org/draft-07/schema#",
+                "additionalProperties": false,
                 "properties": {
                   "channel": {
                     "description": "The tmux wait-for channel name.",
@@ -30480,7 +31024,7 @@
           "source": {
             "repo": "libtmux/libtmux-ts",
             "revision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
-            "extractedRevision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
+            "extractedRevision": "5187397647b0b192fa85318453efd8fde363265e",
             "file": "packages/mcp/src/tools/wait.ts",
             "line": 618
           },
@@ -30488,6 +31032,7 @@
           "schemaStatus": "runtime",
           "inputSchema": {
             "$schema": "http://json-schema.org/draft-07/schema#",
+            "additionalProperties": false,
             "properties": {
               "paneId": {
                 "description": "Stable pane id, e.g. %1.",
@@ -30574,6 +31119,7 @@
               "inputLiteralization": {},
               "inputSchema": {
                 "$schema": "http://json-schema.org/draft-07/schema#",
+                "additionalProperties": false,
                 "properties": {
                   "paneId": {
                     "description": "Stable pane id, e.g. %1.",
@@ -30662,7 +31208,7 @@
           "source": {
             "repo": "libtmux/libtmux-ts",
             "revision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
-            "extractedRevision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
+            "extractedRevision": "5187397647b0b192fa85318453efd8fde363265e",
             "file": "packages/mcp/src/tools/wait.ts",
             "line": 607
           },
@@ -30670,6 +31216,7 @@
           "schemaStatus": "runtime",
           "inputSchema": {
             "$schema": "http://json-schema.org/draft-07/schema#",
+            "additionalProperties": false,
             "properties": {
               "cursor": {
                 "description": "Start from a cursor an earlier capture_since or wait returned.",
@@ -30855,6 +31402,7 @@
               "inputLiteralization": {},
               "inputSchema": {
                 "$schema": "http://json-schema.org/draft-07/schema#",
+                "additionalProperties": false,
                 "properties": {
                   "cursor": {
                     "description": "Start from a cursor an earlier capture_since or wait returned.",
@@ -31043,7 +31591,7 @@
       "source": "packages/mcp/src",
       "repo": "libtmux/libtmux-ts",
       "revision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
-      "extractedRevision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
+      "extractedRevision": "5187397647b0b192fa85318453efd8fde363265e",
       "selection": {
         "LIBTMUX_TOOLSETS": "inspect,manage,execute,teardown"
       },
@@ -31071,7 +31619,7 @@
         "serverInfo": {
           "name": "libtmux",
           "title": "tmux",
-          "version": "0.1.2"
+          "version": "0.1.4"
         }
       }
     },

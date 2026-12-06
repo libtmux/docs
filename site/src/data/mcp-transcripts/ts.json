@@ -1,9 +1,9 @@
 {
   "generated": "scripts/gen-mcp-transcript.mjs",
   "repo": "libtmux/libtmux-ts",
-  "revision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
+  "revision": "5187397647b0b192fa85318453efd8fde363265e",
   "sandbox": {
-    "tmux": "tmux 3.7c",
+    "tmux": "tmux 3.4",
     "pytest": "pytest 9.2.0",
     "project": [
       "test_example.py",
@@ -20,12 +20,13 @@
   "serverInfo": {
     "name": "libtmux",
     "title": "tmux",
-    "version": "0.1.2"
+    "version": "0.1.4"
   },
   "contracts": {
     "create_session": {
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false,
         "properties": {
           "height": {
             "description": "Rows. Default 24, because a detached session has no client to size it.",
@@ -134,6 +135,7 @@
     "split_window": {
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false,
         "properties": {
           "direction": {
             "description": "Default below.",
@@ -207,6 +209,12 @@
                 "description": "This is the pane this MCP server runs in.",
                 "type": "boolean"
               },
+              "left": {
+                "description": "Zero-based column from the left of the window.",
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
               "metadataComplete": {
                 "description": "Whether every projected metadata string is complete.",
                 "type": "boolean"
@@ -259,6 +267,12 @@
               "title": {
                 "type": "string"
               },
+              "top": {
+                "description": "Zero-based row from the top of the window.",
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
               "width": {
                 "maximum": 9007199254740991,
                 "minimum": -9007199254740991,
@@ -283,12 +297,14 @@
               "index",
               "isAttended",
               "isCallerPane",
+              "left",
               "metadataComplete",
               "omittedMetadataBytes",
               "omittedPlacements",
               "placements",
               "placementsComplete",
               "title",
+              "top",
               "width",
               "windowId",
               "windowName"
@@ -305,6 +321,7 @@
     "list_windows": {
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false,
         "properties": {
           "session": {
             "description": "Session id ($1) or name. Omit for all sessions.",
@@ -432,6 +449,7 @@
     "run_shell_command": {
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false,
         "properties": {
           "command": {
             "description": "The shell command to run.",
@@ -540,7 +558,7 @@
             "type": "integer"
           },
           "stillRunning": {
-            "description": "Whether the command may still be running after this call returned.",
+            "description": "Whether the command may still be running. The text lists available recovery tools.",
             "type": "boolean"
           }
         },
@@ -564,6 +582,7 @@
     "kill_session": {
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false,
         "properties": {
           "force": {
             "description": "Allow this to target the pane this server itself was called from, which is otherwise refused. It does not override the refusal to touch a pane a person is watching.",
@@ -671,7 +690,7 @@
       "content": [
         {
           "type": "text",
-          "text": "%1  checks:0 sh.1  sh  /home/user/project"
+          "text": "%1  checks:0 sh.1  39x24 at (41,0)  sh  /home/user/project"
         }
       ],
       "structuredContent": {
@@ -685,9 +704,11 @@
           "index": 1,
           "isAttended": false,
           "isCallerPane": false,
+          "left": 41,
           "metadataComplete": true,
           "omittedMetadataBytes": 0,
           "title": "host",
+          "top": 0,
           "width": 39,
           "windowId": "@0",
           "windowName": "sh",
@@ -833,7 +854,7 @@
       "content": [
         {
           "type": "text",
-          "text": "..                               [100%]\n2 passed in 0.01s\n\n[exit 0]"
+          "text": "..                               [100%]\n2 passed in 0.01s\n\n[exit 0]\n[some command output was omitted by capture or result limits]"
         }
       ],
       "structuredContent": {
@@ -845,7 +866,7 @@
         "omittedBytes": 0,
         "outcome": "completed",
         "output": "..                               [100%]\n2 passed in 0.01s",
-        "outputComplete": true,
+        "outputComplete": false,
         "paneId": "%0",
         "returnedBytes": 57,
         "stillRunning": false
@@ -902,7 +923,7 @@
       "content": [
         {
           "type": "text",
-          "text": "2026-01-01 checks started\n2026-01-01 checks finished\n\n[exit 0]"
+          "text": "2026-01-01 checks started\n2026-01-01 checks finished\n\n[exit 0]\n[some command output was omitted by capture or result limits]"
         }
       ],
       "structuredContent": {
@@ -914,7 +935,7 @@
         "omittedBytes": 0,
         "outcome": "completed",
         "output": "2026-01-01 checks started\n2026-01-01 checks finished",
-        "outputComplete": true,
+        "outputComplete": false,
         "paneId": "%1",
         "returnedBytes": 52,
         "stillRunning": false
