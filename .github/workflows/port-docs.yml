@@ -268,14 +268,14 @@ jobs:
           path: python-mcp
           persist-credentials: false
 
-      # Restore cache only: this job checks out whichever ref it was asked
-      # to publish, so it must not save cache entries for later default-branch runs.
+      # No dependency cache: this job checks out whichever ref it was asked
+      # to publish, and a cache it saved could be restored by a later
+      # default-branch run.
       - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
           runtime: node@26
           working-directory: docs
-          cache: true
-          save-cache: false
+          cache: false
           require-lockfile: true
 
       - name: Snapshot source inputs before native generation
