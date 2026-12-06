@@ -455,12 +455,13 @@ describe('the showcase section', () => {
       expect(css).toMatch(/\.mcp-replay \.mcp-turn--answer :is\(code, samp\) \{[^}]*background: var\(--color-inline-code-background\);[^}]*font-size: 0\.875em;[^}]*font-weight: 400;/)
     })
 
-    it('names the replay body, the one focus stop, and says its keys', async () => {
+    it('names the replay body, the one focus stop, and declares its keyboard shortcuts', async () => {
       const body = (await withReply('go', reply)).querySelector('[data-body]')!
       expect(body.getAttribute('role')).toBe('group')
       expect(body.getAttribute('aria-label')).toBe('The chat and the tmux it leaves')
       expect(body.getAttribute('tabindex')).toBe('0')
-      expect(body.closest('[data-mcp-replay]')!.querySelector('[data-hint]')!.textContent).toMatch(/arrow keys, Home and End/)
+      expect(body.getAttribute('aria-keyshortcuts')).toBe('ArrowLeft ArrowRight Home End')
+      expect(body.closest('[data-mcp-replay]')!.querySelector('[data-head], [data-hint]')).toBeNull()
     })
 
     it('draws no closing turn for a recording without a reply: nothing is built from the panes (record 0074)', async () => {
