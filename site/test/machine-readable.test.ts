@@ -161,6 +161,14 @@ describe('machine-readable footer parsing', () => {
 })
 
 describe.skipIf(!SITE_BUILT)('machine-readable footer', () => {
+  it('links each shared glossary to the shared Markdown', () => {
+    const shared = LOCALES.map((locale) => `${PREVIEW_PREFIX}/${locale}/reference/glossary.md`)
+    for (const locale of LOCALES.filter((locale) => existsSync(join(ASSEMBLY_ROOT, locale, 'docs.json')))) {
+      const html = readFileSync(join(ASSEMBLY_ROOT, locale, 'reference/glossary/index.html'), 'utf8')
+      expect(shared, locale).toContain(footerOf(html)?.markdown)
+    }
+  })
+
   it('links every page to its source and to Markdown, docs.json and llms files that exist', () => {
     const tracked = trackedFiles()
     const problems: string[] = []

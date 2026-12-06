@@ -448,11 +448,11 @@ build_shell() {
   fi
   # The origin sets canonical URLs and the sitemap; the root sets where links
   # resolve. Builds that differ only in these must not share an entry.
-  key="$(printf '%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s' \
+  key="$(printf '%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s' \
     "$base_fingerprint" "$base" "$version" "$kind" "$is_default" "$default_version" \
     "${LIBTMUX_DOCS_PORT:-}" "${LIBTMUX_DOCS_PORT_DEFAULTS:-}" \
     "${LIBTMUX_DOCS_LOCALE:-}" "${LIBTMUX_DOCS_PORT_ROOT:-}" "$native_context_digest" \
-    "$site_origin" "${LIBTMUX_DOCS_ROOT:-/}" | sha256sum | cut -c1-40)"
+    "$site_origin" "${LIBTMUX_DOCS_ROOT:-/}" "${LIBTMUX_DOCS_SOURCE_SHA:-}" | sha256sum | cut -c1-40)"
   cached="$cache_dir/shell-$key"
   if [ "$no_cache" -eq 0 ] && [ -d "$cached" ]; then
     cp -a "$cached/." "$outdir/"
@@ -1006,7 +1006,8 @@ log "building shell root (shared prose)"
 # page whose every link pointed into /en/.
 for shell_locale in $(list_locales); do
   log "building the shell for $shell_locale (base=$LIBTMUX_DOCS_LOCALES_ROOT/$shell_locale/)"
-  LIBTMUX_DOCS_LOCALE="$shell_locale" \
+  LIBTMUX_DOCS_PORT="" LIBTMUX_DOCS_NATIVE_CONTEXT="" \
+    LIBTMUX_DOCS_LOCALE="$shell_locale" \
     LIBTMUX_DOCS_ROOT="${LIBTMUX_DOCS_LOCALES_ROOT:-}/$shell_locale/" \
     build_shell "$LIBTMUX_DOCS_LOCALES_ROOT/$shell_locale/" "$root_version" "trunk" "true" "latest" "$assembly_out/$shell_locale"
 done
