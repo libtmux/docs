@@ -354,7 +354,25 @@ jobs:
             exit 1
           }
 
+      - name: Require current tested root pull request
+        id: root-preview
+        if: inputs.port == '' && inputs.version-kind == 'pr'
+        env:
+          EVENT: ${{ github.event_name }}
+          PR: ${{ github.event.pull_request.number }}
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
+          TESTED_MERGE: ${{ github.sha }}
+          PREFIX: ${{ inputs.path-prefix }}
+        run: |
+          set -euo pipefail
+          publish=$(node publisher/scripts/root-preview.mjs check-upload)
+          printf 'publish=%s\n' "$publish" >> "$GITHUB_OUTPUT"
+          if [[ "$publish" == false ]]; then
+            echo 'Website preview held by no-preview'
+          fi
+
       - uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5 # v6.3.1
+        if: inputs.port != '' || inputs.version-kind != 'pr' || steps.root-preview.outputs.publish == 'true'
         with:
           role-to-assume: ${{ secrets.role-arn }}
           aws-region: ${{ inputs.aws-region }}
@@ -391,7 +409,7 @@ jobs:
           fi
 
       - name: Sync to this call's own prefix
-        if: env.SKIP_SYNC != 'true'
+        if: env.SKIP_SYNC != 'true' && (inputs.port != '' || inputs.version-kind != 'pr' || steps.root-preview.outputs.publish == 'true')
         env:
           BUCKET: ${{ secrets.bucket }}
         run: |
