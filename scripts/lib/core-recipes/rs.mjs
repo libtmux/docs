@@ -1,3 +1,4 @@
+import { exampleSourceKey } from '../../../site/src/lib/example-source.ts'
 import { execFileSync } from 'node:child_process'
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -160,7 +161,7 @@ const MANIFEST = (checkout, extra) => `[package]\nname = "docs-program"\nversion
 /** A capability's program from the example cache; the cache holds no output.txt for Rust, so the output is what `scripts/run-examples.sh` requires of it. */
 function capabilityProgram(root, file, output) {
   const cache = JSON.parse(readFileSync(join(root, 'site/src/data/example-sources.json'), 'utf8'))
-  const program = cache[`rs:${file}`]
+  const program = cache[exampleSourceKey('rs', file)]
   if (!program) throw new Error(`rs: ${file} is not in the example cache`)
   return { code: program.content.replace(/\n$/, ''), file: file.split('/').at(-1), revision: program.revision, repository: program.repository, expectedOutput: output }
 }

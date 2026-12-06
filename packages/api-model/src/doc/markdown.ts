@@ -169,8 +169,10 @@ export function parseMarkdownDoc(raw: string, defaultLang = 'text'): DocBlock {
   return parseMarkdownDocFull(raw, defaultLang).doc
 }
 
-export function parseMarkdownDocFull(raw: string, defaultLang = 'text'): ParsedMarkdownDoc {
-  const lines = raw.split('\n')
+export type MarkdownDocLine = string | { code: string }
+
+export function parseMarkdownDocFull(raw: string | MarkdownDocLine[], defaultLang = 'text'): ParsedMarkdownDoc {
+  const lines = typeof raw === 'string' ? raw.split('\n') : raw
   const prose: string[] = []
   const examples: { lang: string; code: string; intro?: string }[] = []
 
@@ -210,20 +212,27 @@ export function parseMarkdownDocFull(raw: string, defaultLang = 'text'): ParsedM
     tag = undefined
   }
 
+  const addExample = (lang: string, code: string) => {
+    examples.push({
+      lang,
+      code: code.replace(/\s+$/, ''),
+      intro: pending.join(' ').replace(/\s+/g, ' ').trim() || undefined,
+    })
+    pending = []
+  }
+
   for (const line of lines) {
+    if (typeof line !== 'string') {
+      closeQuote()
+      addExample(defaultLang, line.code)
+      continue
+    }
     const fenced = FENCE.exec(line)
     if (fence) {
       if (fenced) {
         const open = fence
-        examples.push({
-          lang: open.lang || defaultLang,
-          code: (defaultLang === 'rust' && (!open.lang || open.lang === 'rust') ? rustdocVisible(open.code) : open.code)
-            .map((l) => l.slice(open.indent))
-            .join('\n')
-            .replace(/\s+$/, ''),
-          intro: pending.join(' ').replace(/\s+/g, ' ').trim() || undefined,
-        })
-        pending = []
+        const code = defaultLang === 'rust' && (!open.lang || open.lang === 'rust') ? rustdocVisible(open.code) : open.code
+        addExample(open.lang || defaultLang, code.map((l) => l.slice(open.indent)).join('\n'))
         fence = undefined
         continue
       }

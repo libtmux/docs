@@ -1,3 +1,4 @@
+import { exampleSourceKey } from '../../../site/src/lib/example-source.ts'
 import { execFileSync } from 'node:child_process'
 import { chmodSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -150,7 +151,7 @@ const RUBY = {
  * tests compare the run with (the cache holds no `output.txt` for Ruby). The manifest is read from the checkout the recording is made on.
  */
 function capabilityProgram(root, file, id) {
-  const cached = JSON.parse(readFileSync(join(root, 'site/src/data/example-sources.json'), 'utf8'))[`ruby:${file}`]
+  const cached = JSON.parse(readFileSync(join(root, 'site/src/data/example-sources.json'), 'utf8'))[exampleSourceKey('ruby', file)]
   if (!cached) throw new Error(`ruby: ${file} is not in the example cache`)
   const checkout = process.env.LIBTMUX_DOCS_CHECKOUT_RUBY
   if (!checkout) throw new Error('ruby: set LIBTMUX_DOCS_CHECKOUT_RUBY to a checkout at the example\'s revision, which holds examples/manifest.json')
