@@ -92,7 +92,10 @@ jobs:
       - run: uv sync --locked
       - run: pnpm lint
       - run: pnpm type-check
-      - run: pnpm test:inner
+      - name: Run fast unit and deployment contract suites
+        run: |
+          node site/node_modules/vitest/vitest.mjs run --root packages/api-model test/concepts.test.ts test/resolver.test.ts test/mentions.test.ts
+          node site/node_modules/vitest/vitest.mjs run --root site test/skip-unchanged.test.ts test/publish-prefixes.test.ts test/deploy-workflow.test.ts test/deploy-workflow.outer.test.ts test/native-switchers.test.ts test/native-shell-context.test.ts test/normalize-native-shell.test.ts
 
   test:
     runs-on: ubuntu-latest
