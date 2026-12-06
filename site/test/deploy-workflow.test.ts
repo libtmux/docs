@@ -761,7 +761,7 @@ describe('current PR publication guard', () => {
     const aws = reusable.indexOf('      - uses: aws-actions/configure-aws-credentials')
     expect(start).toBeGreaterThan(reusable.indexOf('      - name: Verify artifact and build provenance'))
     expect(start).toBeLessThan(aws)
-    const check = reusable.slice(start, aws)
+    const check = reusable.slice(start).split('\n      - ', 1)[0]
     expect(check).toContain("inputs.version-kind == 'pr' &&")
     expect(check).toContain("(inputs.require-current-pr || (github.event_name == 'workflow_dispatch' && inputs.port == 'lua'))")
     expect(check).toContain('TESTED_MERGE: ${{ github.sha }}')
