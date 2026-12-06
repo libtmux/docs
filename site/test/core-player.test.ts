@@ -834,7 +834,7 @@ describe('the player component', () => {
   it('draws a zero-waste 14px edge dot rail and stacks shared-line dots vertically until hover or focus (record 0088)', () => {
     const css = readFileSync(new URL('../src/styles/core-player.css', import.meta.url), 'utf8')
     expect(css, 'a shared marker keeps the marker size: no per-marker width').not.toMatch(/--step-w/)
-    expect(css, 'borderless 14px edge strip').toMatch(/--gutter-w:\s*0\.875rem;/)
+    expect(css, 'borderless odd-pixel 15px edge strip').toMatch(/--gutter-w:\s*0\.9375rem;/)
     expect(css, 'and the sticky rail takes that exact width').toMatch(/\.core-hang \{[^}]*width:\s*var\(--gutter-w\);/)
     expect(css, 'quiet dot at rest, no number text rendered').toMatch(/\.core-step::before \{[^}]*content:\s*'';/)
     expect(css, 'shared-line dots stack vertically').toMatch(/\.core-step-group \{[^}]*flex-direction:\s*column;/)
