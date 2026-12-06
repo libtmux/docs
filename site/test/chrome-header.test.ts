@@ -108,6 +108,14 @@ describe('release notice on phones', () => {
     expect(css).toMatch(/\.prerelease-notice--collapsible:has\(\.prerelease-notice__more\[open\]\) \.prerelease-notice__full\s*\{\s*display:\s*block/)
     expect(css).toMatch(/\.prerelease-notice__lead,\s*\.prerelease-notice__more\s*\{\s*display:\s*none/)
   })
+
+  it('centers the Dismiss pill in the 2rem folded row between 30rem and bp-nav without altering phone sizing', () => {
+    const tabletDismiss = ruleIn('(min-width: 30.001rem) and (max-width: 63.999rem)', '.prerelease-notice--collapsible .prerelease-notice__dismiss')
+    expect(tabletDismiss).toMatch(/height:\s*1\.5rem/)
+    expect(tabletDismiss).toMatch(/padding-block:\s*0/)
+    expect(tabletDismiss).toMatch(/margin-top:\s*0\.25rem/)
+    expect(ruleIn('(max-width: 30rem)', '.prerelease-notice__dismiss')).toMatch(/height:\s*2rem/)
+  })
 })
 
 describe('programming-language label', () => {
