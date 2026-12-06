@@ -184,13 +184,13 @@ done
 # or version root shared with a native documentation publisher.
 # A JSON file above CloudFront's compression limit is left out of every copy
 # and sync here and published gzip-encoded last (large-json.sh).
-# Upload immutable assets before any HTML that refers to them. Copy also
-# updates metadata on existing hashes; sync alone skips unchanged objects.
+# Upload immutable assets before any HTML that refers to them. Sync skips
+# unchanged objects whose mtime skip-unchanged cleared while keeping older hashes.
 for name in "${dirs[@]}"; do
   [[ "${name##*/}" == _astro ]] || continue
   large_json_excludes "dist/$name"
-  aws s3 cp "dist/$name/" "s3://$BUCKET/$locale/$name/" \
-    --recursive "${large_json_args[@]}" --cache-control "public, max-age=31536000, immutable"
+  aws s3 sync "dist/$name/" "s3://$BUCKET/$locale/$name/" \
+    "${large_json_args[@]}" --cache-control "public, max-age=31536000, immutable"
 done
 for name in "${dirs[@]}"; do
   [[ "${name##*/}" == _astro ]] && continue

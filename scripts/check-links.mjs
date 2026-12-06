@@ -27,6 +27,14 @@ import { decodeHTMLAttribute } from 'entities'
 
 const root = process.argv[2]
 const all = process.argv.includes('--all')
+const ignoredTargetPrefixes = process.argv
+  .map((arg, i) => (arg === '--ignore-target-prefix' ? process.argv[i + 1] : undefined))
+  .filter((v) => typeof v === 'string')
+  .map((v) => v.replace(/^\/+/, '').replace(/\/*$/, ''))
+  .filter(Boolean)
+const isIgnoredTarget = (target) => ignoredTargetPrefixes.some(
+  (prefix) => target === prefix || target.startsWith(`${prefix}/`),
+)
 
 /**
  * Output trees written by a generator this repo does not control.
@@ -152,6 +160,7 @@ for (const page of pages) {
     const resolved = resolveHref(page, clean)
     const target = !clean ? page
       : clean.endsWith('/') || resolved === '' ? `${resolved}/index.html`.replace(/^\//, '') : resolved
+    if (isIgnoredTarget(target)) continue
     const targetIds = idsOf(target)
     if (targetIds === undefined) recordBrokenLink(page, path, anchor, 'no page')
     else if (anchor && !hasAnchor(targetIds, anchor)) recordBrokenLink(page, path, anchor, 'no anchor')

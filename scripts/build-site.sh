@@ -20,6 +20,7 @@ Usage: scripts/build-site.sh [options]
                          (default: latest)
   --ports p1,p2,...     Limit to these port slugs (default: all self-hosted
                          ports from site/src/lib/ports.ts)
+  --locales l1,l2,...   Limit root shell builds to these locale codes
   --skip-refs           Skip native reference renderers (selected-source MCP is required)
   --no-cache            Rebuild every shell even if its inputs are unchanged
   --skip-pagefind       Skip the final Pagefind indexing pass
@@ -30,6 +31,7 @@ USAGE
 versions_arg="latest"
 versions_explicit=0
 ports_filter=""
+locales_filter=""
 skip_refs=0
 skip_pagefind=0
 
@@ -42,6 +44,10 @@ while [ $# -gt 0 ]; do
       ;;
     --ports)
       ports_filter="$2"
+      shift 2
+      ;;
+    --locales)
+      locales_filter="$2"
       shift 2
       ;;
     --skip-refs)
@@ -1004,7 +1010,13 @@ log "building shell root (shared prose)"
 # One build per locale. SITE_ROOT is a single value per invocation, so a
 # build emitting two locales gave one of them the other's prefix — a Japanese
 # page whose every link pointed into /en/.
+skipped_locales=()
 for shell_locale in $(list_locales); do
+  if ! contains "$locales_filter" "$shell_locale"; then
+    skipped_locales+=("$shell_locale")
+    log "skipping $shell_locale shell build (--locales $locales_filter)"
+    continue
+  fi
   log "building the shell for $shell_locale (base=$LIBTMUX_DOCS_LOCALES_ROOT/$shell_locale/)"
   LIBTMUX_DOCS_PORT="" LIBTMUX_DOCS_NATIVE_CONTEXT="" \
     LIBTMUX_DOCS_LOCALE="$shell_locale" \
@@ -1319,9 +1331,13 @@ printf '\n'
 #
 # Said out loud rather than silently: a run that checks nothing must not read
 # like a run that found nothing.
+ignored_locale_args=()
+for skipped_locale in "${skipped_locales[@]}"; do
+  ignored_locale_args+=(--ignore-target-prefix "${LIBTMUX_DOCS_LOCALES_ROOT#/}/$skipped_locale")
+done
 if [ -n "$ports_filter" ]; then
   log "skipping the link check: --ports built a partial tree, so cross-port links cannot resolve"
-elif ! node "$(dirname "$0")/check-links.mjs" "$out_dir" --all "${vendored_args[@]}"; then
+elif ! node "$(dirname "$0")/check-links.mjs" "$out_dir" --all "${vendored_args[@]}" ${ignored_locale_args[@]+"${ignored_locale_args[@]}"}; then
   printf 'build-site: broken internal links from pages this repo generates (see the list above)\n' >&2
   exit 1
 fi

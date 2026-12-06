@@ -643,10 +643,13 @@ describe('large JSON in the reusable publisher', { timeout: 30_000 }, () => {
     const directory = workspace(large, ['docs.json', 'guides/_astro/more.json'])
     sync(directory, 'en/py/latest', MUTABLE)
     expect(expectLargeJsonGzipped(directory, 'dist', 's3://docs-test/en/py/latest', MUTABLE)).toEqual([...large].sort())
-    const deleting = recordedCommands(directory).find((args) => args[1] === 'sync')!
+    const deleting = recordedCommands(directory).find((args) => args[1] === 'sync' && args.includes('--delete'))!
     expect(deleting).toContain('--delete')
     expect(deleting.filter((arg, index) => deleting[index - 1] === '--exclude' && arg.endsWith('.json')).sort())
       .toEqual(['_astro/catalog.json', 'reference/data/index.json', 'targets.json'])
+    const assetSyncs = recordedCommands(directory).filter((args) => args[1] === 'sync' && args[3].includes('/_astro/'))
+    expect(assetSyncs.length).toBeGreaterThan(0)
+    expect(assetSyncs.every((args) => !args.includes('--delete') && args.includes(IMMUTABLE))).toBe(true)
   })
 
   it('excludes a catalog whose name holds wildcards or a newline, and nothing else', () => {

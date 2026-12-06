@@ -1,5 +1,8 @@
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { unchanged } from '../../scripts/skip-unchanged.mjs'
+import { collectPrefixQueries, unchanged } from '../../scripts/skip-unchanged.mjs'
 
 const md5 = 'd41d8cd98f00b204e9800998ecf8427e'
 const file = { path: 'rs/latest/index.html', size: 10, md5 }
@@ -22,6 +25,32 @@ describe('skip-unchanged', () => {
     }
     for (const [name, objects] of Object.entries(cases)) {
       expect(unchanged([file], objects, 'en/', since), name).toEqual([])
+    }
+  })
+
+  it('scopes prefix queries to directories present locally so historical port versions are skipped', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'libtmux-skip-unchanged-'))
+    try {
+      mkdirSync(join(dir, '_astro'), { recursive: true })
+      mkdirSync(join(dir, 'py/latest/guides'), { recursive: true })
+      mkdirSync(join(dir, 'py/latest/reference/deep'), { recursive: true })
+      writeFileSync(join(dir, 'index.html'), '')
+      writeFileSync(join(dir, '_astro/app.js'), '')
+      writeFileSync(join(dir, 'py/index.html'), '')
+      writeFileSync(join(dir, 'py/latest/index.html'), '')
+      writeFileSync(join(dir, 'py/latest/guides/index.html'), '')
+      writeFileSync(join(dir, 'py/latest/reference/deep/index.html'), '')
+
+      expect(collectPrefixQueries(dir, 'en/')).toEqual([
+        { prefix: 'en/', delimiter: '/' },
+        { prefix: 'en/_astro/', delimiter: null },
+        { prefix: 'en/py/', delimiter: '/' },
+        { prefix: 'en/py/latest/', delimiter: '/' },
+        { prefix: 'en/py/latest/guides/', delimiter: null },
+        { prefix: 'en/py/latest/reference/', delimiter: null },
+      ])
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
     }
   })
 })

@@ -18,10 +18,13 @@
 // to the headers publish-root.sh sets moves that date with it
 // (deploy-workflow.test.ts fails until it does).
 
-import { execFileSync } from 'node:child_process'
+import { execFile } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { readFileSync, readdirSync, statSync, utimesSync } from 'node:fs'
 import { join, resolve } from 'node:path'
+import { promisify } from 'node:util'
+
+const execFileAsync = promisify(execFile)
 
 function fail(message) {
   throw new Error(`skip-unchanged: ${message}`)
@@ -80,22 +83,71 @@ function localFiles(directory) {
     })
 }
 
-function remoteObjects(bucket, prefix) {
-  const out = execFileSync('aws', [
-    's3api', 'list-objects-v2', '--bucket', bucket, '--prefix', prefix,
-    '--query', 'Contents[].{Key: Key, ETag: ETag, Size: Size, LastModified: LastModified}',
-    '--output', 'json',
-  ], { encoding: 'utf8', maxBuffer: 1 << 30 })
-  // An empty prefix lists as `null`, not `[]`.
-  return JSON.parse(out || 'null') ?? []
+/**
+ * Collect scoped `list-objects-v2` prefix queries matching only the subdirectories
+ * present in `directory` so shared roots do not list historical port/API prefixes.
+ *
+ * @param {string} directory
+ * @param {string} basePrefix
+ * @param {number} [maxDepth=3]
+ * @returns {{ prefix: string, delimiter: '/' | null }[]}
+ */
+export function collectPrefixQueries(directory, basePrefix, maxDepth = 3) {
+  /** @type {{ prefix: string, delimiter: '/' | null }[]} */
+  const queries = []
+  function walk(absDir, relPrefix, depth) {
+    const entries = readdirSync(absDir, { withFileTypes: true })
+    const hasFiles = entries.some((entry) => entry.isFile())
+    const subdirs = entries.filter((entry) => entry.isDirectory())
+      .sort((a, b) => a.name.localeCompare(b.name))
+    if (subdirs.length === 0) {
+      if (hasFiles) queries.push({ prefix: relPrefix, delimiter: null })
+      return
+    }
+    if (depth >= maxDepth) {
+      queries.push({ prefix: relPrefix, delimiter: null })
+      return
+    }
+    if (hasFiles) queries.push({ prefix: relPrefix, delimiter: '/' })
+    for (const subdir of subdirs) {
+      walk(join(absDir, subdir.name), `${relPrefix}${subdir.name}/`, depth + 1)
+    }
+  }
+  walk(directory, basePrefix, 0)
+  return queries
 }
 
-function main() {
+async function listPrefix(bucket, { prefix, delimiter }) {
+  const args = [
+    's3api', 'list-objects-v2', '--bucket', bucket, '--prefix', prefix,
+    ...(delimiter ? ['--delimiter', delimiter] : []),
+    '--query', 'Contents[].{Key: Key, ETag: ETag, Size: Size, LastModified: LastModified}',
+    '--output', 'json',
+  ]
+  const { stdout } = await execFileAsync('aws', args, { encoding: 'utf8', maxBuffer: 1 << 30 })
+  // An empty prefix lists as `null`, not `[]`.
+  return JSON.parse(stdout || 'null') ?? []
+}
+
+async function remoteObjects(bucket, prefix, directory) {
+  const queries = collectPrefixQueries(directory, prefix)
+  const objects = []
+  const concurrency = 8
+  for (let index = 0; index < queries.length; index += concurrency) {
+    const batch = queries.slice(index, index + concurrency)
+    const results = await Promise.all(batch.map((query) => listPrefix(bucket, query)))
+    for (const chunk of results) objects.push(...chunk)
+  }
+  return objects
+}
+
+async function main() {
   const options = parseArgs(process.argv.slice(2))
   const directory = resolve(options.dir)
   if (!statSync(directory).isDirectory()) fail(`${options.dir} is not a directory`)
   const files = localFiles(directory)
-  const skipped = unchanged(files, remoteObjects(options.bucket, options.prefix), options.prefix, options.policySince)
+  const remote = await remoteObjects(options.bucket, options.prefix, directory)
+  const skipped = unchanged(files, remote, options.prefix, options.policySince)
   for (const path of skipped) utimesSync(join(directory, path), 0, 0)
   process.stderr.write(`skip-unchanged: ${skipped.length} of ${files.length} file(s) unchanged, ${files.length - skipped.length} to upload\n`)
 }
