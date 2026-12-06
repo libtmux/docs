@@ -934,7 +934,7 @@ html[data-theme-mode='dark'] .mcp-replay__rail {
   height: 100%;
 }
 
-/* The unplayed line is a muted tone; the played part is the accent with a soft glow. It starts 0.875rem in, so the end marks and hover rings never clip inside the track. */
+/* The unplayed line is a muted tone; the played part is the accent. It starts 0.875rem in, so the end marks and hover rings never clip inside the track. */
 .mcp-replay__line {
   position: absolute;
   inset-inline: 0.875rem;
@@ -990,8 +990,7 @@ html[data-theme-mode='dark'] .mcp-replay__rail {
 .mcp-replay__fill {
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, color-mix(in srgb, var(--mcp-accent) 60%, transparent), var(--mcp-accent));
-  box-shadow: 0 0 0.5rem color-mix(in srgb, var(--mcp-accent) 45%, transparent);
+  background: var(--mcp-accent);
   transition: width 0.2s linear;
 }
 

@@ -90,7 +90,6 @@
   --topnav-height: 3rem;
   --topnav-z-index: 40;
   --topnav-border-opacity: 0.1;
-  --topnav-backdrop-blur: 8px;
 
   /*
    * gp-sphinx's surfaces, as Tailwind utilities.
