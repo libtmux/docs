@@ -1087,12 +1087,11 @@ describe('the player component', () => {
     expect(css, 'a tint marks the current call, not a bar on its edge').not.toMatch(/\.ec-line[^{]*\{[^}]*border-inline-start/)
   })
 
-  it('marks a pinned call with the current tint and a 1px hairline along its start, never a heavier wash or a border that takes width (record 0079)', () => {
+  it('marks a pinned call with the current tint and a symmetric double-ring bead, never a colliding line bar (record 0079)', () => {
     const css = readFileSync(new URL('../src/styles/core-player.css', import.meta.url), 'utf8')
-    const pinned = /\.ec-line\.is-current\.is-pinned \{([^}]*)\}/.exec(css)?.[1]
-    expect(pinned, 'the pinned rule').toBeDefined()
-    expect(pinned!.trim(), 'no background of its own: the current tint shows').toBe('box-shadow: inset 1px 0 0 var(--color-link);')
+    expect(css, 'no colliding inset hairline behind the border bead').not.toMatch(/\.ec-line\.is-current\.is-pinned/)
     expect(css).toMatch(/\.core-step\.is-current::before,\s*\.expressive-code \.core-step\.is-pinned::before \{[^}]*background:\s*var\(--color-link\);/)
+    expect(css).toMatch(/\.core-step\.is-pinned::before \{[^}]*box-shadow:\s*0 0 0 2px var\(--ec-codeBg,\s*var\(--color-surface\)\),\s*0 0 0 4px var\(--color-link\);/)
     expect(css).toMatch(/\.core-step-group:is\(:hover,\s*:focus-within\) > \.core-step:is\(\.is-current,\s*\.is-pinned\) \{[^}]*background:\s*var\(--color-link\);/)
   })
 })

@@ -208,12 +208,6 @@ html[data-theme-mode="dark"] .home-example-view {
   opacity: 0.68;
 }
 
-/* A pinned call keeps the current tint, since a heavier wash would take the syntax colours under 4.5:1. A 1px hairline along the line's start marks it:
-   an inset shadow, so no border takes width and nothing shifts. Code is always left to right, so the start is the left. */
-.home-example-view .ec-line.is-current.is-pinned {
-  box-shadow: inset 1px 0 0 var(--color-link);
-}
-
 /*
  * Expressive Code resets every element inside its container (`.expressive-code
  * :not(:is(svg, svg *))`), so the two controls drawn into it are prefixed with
@@ -379,7 +373,7 @@ html[data-theme-mode="dark"] .home-example-view {
   outline-offset: 0;
 }
 
-/* The shown call's bead is lit, and so is a pinned call's. */
+/* The shown call's bead is lit, and a pinned call adds a symmetric double ring so nothing collides behind the border bead. */
 .expressive-code .core-step.is-current::before,
 .expressive-code .core-step.is-pinned::before {
   opacity: 1;
@@ -388,6 +382,10 @@ html[data-theme-mode="dark"] .home-example-view {
   border-color: var(--color-link);
   background: var(--color-link);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-link) 28%, transparent);
+}
+
+.expressive-code .core-step.is-pinned::before {
+  box-shadow: 0 0 0 2px var(--ec-codeBg, var(--color-surface)), 0 0 0 4px var(--color-link);
 }
 
 /*
