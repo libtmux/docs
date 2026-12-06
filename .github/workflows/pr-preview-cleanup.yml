@@ -1,58 +1,122 @@
 name: pr-preview-cleanup
 
-# Deletes pr-<n>/ the moment its PR closes, merged or not. Same-repo PRs
-# get a preview published by test.yml's publish-preview job; fork
-# PRs never do (test.yml, same-repository guard), so this job
-# is a no-op delete of a prefix that was never written for those — fine,
-# `aws s3 rm --recursive` on an absent prefix is not an error.
-#
-# pull_request_target never checks out PR content — it only reads
-# github.event.pull_request.number from the event payload the platform
-# already validated — so it is safe to run unconditionally, including for
-# forks. It also always runs the workflow file from the default branch, so
-# a PR branch can't alter its own cleanup logic. This job gets its own
-# GitHub Environment rather than reusing test.yml's docs-preview:
-# whether pull_request_target's OIDC `sub` claim matches pull_request's
-# documented repo:ORG/REPO:pull_request format is unverified
-# (notes/research/06), so its trust-policy entry is kept separate and
-# reviewed on its own.
-
 on:
-  pull_request_target:
-    types: [closed]
+  schedule:
+    - cron: '17 * * * *'
 
-permissions:
-  contents: read
-  id-token: write
+permissions: {}
 
+# The hourly sweep visits recent closures and rotates through history.
 concurrency:
-  group: deploy-shell-pr-${{ github.event.pull_request.number }}
-  cancel-in-progress: false
+  group: site-preview-cleanup
+  queue: max
 
 jobs:
-  cleanup:
+  plan:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: docs-preview-cleanup
+    permissions:
+      contents: read
+      id-token: write
+      pull-requests: read
+    outputs:
+      prs: ${{ steps.probe.outputs.prs }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          sparse-checkout: scripts/root-preview.mjs
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '26'
+      - name: Find closed pull requests
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          candidates=$(node scripts/root-preview.mjs plan)
+          printf 'candidates=%s\n' "$candidates" >> "$GITHUB_OUTPUT"
+
+      - if: steps.plan.outputs.candidates != '[]'
+        uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5 # v6.3.1
+        with:
+          role-to-assume: ${{ secrets.LIBTMUX_DOCS_PREVIEW_CLEANUP_ROLE_ARN }}
+          aws-region: us-east-1
+
+      - name: Find existing preview prefixes
+        id: probe
+        env:
+          BUCKET: ${{ secrets.LIBTMUX_DOCS_BUCKET }}
+          CANDIDATES: ${{ steps.plan.outputs.candidates }}
+        run: |
+          set -euo pipefail
+          prs=$(node scripts/root-preview.mjs probe)
+          printf 'prs=%s\n' "$prs" >> "$GITHUB_OUTPUT"
+
+  cleanup:
+    needs: plan
+    if: needs.plan.outputs.prs != '[]'
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        pr: ${{ fromJSON(needs.plan.outputs.prs) }}
+    # Share the audit's slot without replacing a pending reopen audit.
+    concurrency:
+      group: deploy-shell-pr-${{ matrix.pr }}
+      queue: max
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+      pull-requests: read
     environment: docs-preview-cleanup
     steps:
-      - uses: aws-actions/configure-aws-credentials@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          sparse-checkout: scripts/root-preview.mjs
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '26'
+      - name: Recheck the closed pull request
+        id: review
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ matrix.pr }}
+        run: |
+          set -euo pipefail
+          eligible=$(node scripts/root-preview.mjs check-deletion)
+          printf 'delete=%s\n' "$eligible" >> "$GITHUB_OUTPUT"
+
+      - if: steps.review.outputs.delete == 'true'
+        uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5 # v6.3.1
         with:
           role-to-assume: ${{ secrets.LIBTMUX_DOCS_PREVIEW_CLEANUP_ROLE_ARN }}
           aws-region: us-east-1
 
       - name: Delete pr-<n>/
+        if: steps.review.outputs.delete == 'true'
         env:
           BUCKET: ${{ secrets.LIBTMUX_DOCS_BUCKET }}
-          PR: ${{ github.event.pull_request.number }}
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ matrix.pr }}
         run: |
           set -euo pipefail
-          if [[ -z "$PR" || ! "$PR" =~ ^[0-9]+$ ]]; then
-            echo "::error::no numeric PR number in event payload" >&2
+          if [[ -z "$BUCKET" || ! "$PR" =~ ^[1-9][0-9]*$ ]]; then
+            echo '::error::missing cleanup bucket or invalid PR number' >&2
             exit 1
           fi
-          aws s3 rm "s3://$BUCKET/pr-$PR/" --recursive
+          eligible=$(node scripts/root-preview.mjs check-deletion)
+          if [[ "$eligible" == true ]]; then
+            aws s3 rm "s3://$BUCKET/pr-$PR/" --recursive
+          fi
 
-      # No invalidation. The preview's objects are gone, and the prefix was
-      # written with `s-maxage=300`, so the edge stops serving what is left of
-      # it within five minutes. Paying a path to shave that off a URL whose
-      # pull request is already closed is the clearest case of an invalidation
-      # buying nothing.
+      # Preview pages retain their five-minute shared cache lifetime.
