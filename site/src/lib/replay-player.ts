@@ -72,7 +72,8 @@ export interface ReplayOptions {
 export interface ReplayPlayer {
   state: () => ReplayState
   /** Show the state after `step` calls and stop playing. */
-  go: (step: number) => void
+  /** Step to the given one; pass `scroll = false` when triggered from a code line so the panel stays put. */
+  go: (step: number, scroll?: boolean) => void
   /** Pin a step, or let go of it when it is pinned already. */
   togglePin: (step: number) => void
   hover: (step: number | null) => void
@@ -130,9 +131,14 @@ export function bindReplay(root: HTMLElement, options: ReplayOptions): ReplayPla
 
   const reducedStart = options.reducedOpening ?? options.opening ?? 0
   const opening = (reduced ? reducedStart : options.opening ?? 0)
-  // At rest the shown step is the first one, inferred because the reader has chosen none.
+  // At rest the player opens on its chosen opening step (step 1 unless an opening payoff was supplied).
   let rest = options.rest === true && total() > 0 && !(reduced && options.reducedOpening !== undefined)
-  let step = rest ? 1 : opening === 'end' ? total() : Math.min(opening, total())
+  const restStep = options.opening === undefined
+    ? 1
+    : options.opening === 'end'
+      ? total()
+      : Math.min(options.opening, total())
+  let step = rest ? restStep : opening === 'end' ? total() : Math.min(opening, total())
   let pinned: number | null = null
   let hover: number | null = null
   let timer: ReturnType<typeof setTimeout> | undefined
@@ -161,16 +167,21 @@ export function bindReplay(root: HTMLElement, options: ReplayOptions): ReplayPla
       if (position === step) mark.setAttribute('aria-current', 'step')
       else mark.removeAttribute('aria-current')
     })
-    fill.style.width = `${rest ? 0 : (step / last) * 100}%`
+    fill.style.width = `${last > 0 && !(rest && step <= 1) ? (step / last) * 100 : 0}%`
     track?.style.setProperty('--mcp-count', String(last + 1))
     if (step !== railStep) { keepInView(railStep !== -1); railStep = step }
     edges()
     count.textContent = `${step}/${last}`
     const ended = step >= last && !rest
-    play.setAttribute('aria-label', ended && !playing ? 'Replay' : playing ? 'Pause' : 'Play')
+    const playText = ended && !playing ? 'Replay' : playing ? 'Pause' : 'Play'
+    play.setAttribute('aria-label', playText)
     // The button draws its icon from this state (see mcp-replay.css).
     play.dataset.state = playing ? 'pause' : ended ? 'replay' : 'play'
-    draw(state(), scroll)
+    const playLabel = play.querySelector<HTMLElement>('[data-play-label]')
+    if (playLabel) playLabel.textContent = playText
+    const current = state()
+    root.classList.toggle('is-stepping', !current.rest)
+    draw(current, scroll)
   }
 
   function tick() {
@@ -181,23 +192,25 @@ export function bindReplay(root: HTMLElement, options: ReplayOptions): ReplayPla
     render(true)
     if (step >= total()) { stop(); render() } else timer = setTimeout(tick, interval)
   }
-  // Play from rest highlights step 1 and plays on; from the end it plays again from before the first call.
+  // Play from rest at step 1 highlights step 1 and plays on; from a later rest payoff or the end it plays from step 1.
   function start() {
     use()
-    if (rest) rest = false
-    else if (step >= total()) step = 0
+    if (rest) {
+      rest = false
+      if (step > 1) step = 1
+    } else if (step >= total()) step = 0
     pinned = null
     playing = true
     render(true)
     timer = setTimeout(tick, interval)
   }
-  function go(next: number) {
+  function go(next: number, scroll = true) {
     use()
     stop()
     rest = false
     pinned = null
     step = Math.max(0, Math.min(total(), next))
-    render(true)
+    render(scroll)
   }
   function togglePin(frame: number) {
     use()
@@ -212,9 +225,11 @@ export function bindReplay(root: HTMLElement, options: ReplayOptions): ReplayPla
   const fullscreen = root.querySelector<HTMLElement>('[data-action="fullscreen"]')!
   if (!root.requestFullscreen) fullscreen.hidden = true
 
+  const stepForward = () => go(rest && step >= total() ? 1 : step + 1)
+
   play.addEventListener('click', () => { if (playing) { stop(); render() } else start() })
   root.querySelector('[data-action="back"]')!.addEventListener('click', () => go(step - 1))
-  root.querySelector('[data-action="forward"]')!.addEventListener('click', () => go(step + 1))
+  root.querySelector('[data-action="forward"]')!.addEventListener('click', stepForward)
   marks.forEach((mark) => mark.addEventListener('click', () => go(Number(mark.dataset.mark))))
   if (track) {
     track.addEventListener('scroll', edges, { passive: true })
@@ -262,7 +277,7 @@ export function bindReplay(root: HTMLElement, options: ReplayOptions): ReplayPla
     const target = event.target as HTMLElement
     if (target !== body && !options.ownsKey?.(target)) return
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
-    if (event.key === 'ArrowRight') { go(step + 1); event.preventDefault() }
+    if (event.key === 'ArrowRight') { stepForward(); event.preventDefault() }
     else if (event.key === 'ArrowLeft') { go(step - 1); event.preventDefault() }
     else if (event.key === 'Home') { go(0); event.preventDefault() }
     else if (event.key === 'End') { go(total()); event.preventDefault() }
@@ -311,6 +326,7 @@ export function bindReplay(root: HTMLElement, options: ReplayOptions): ReplayPla
     if (!shown || touched || playing || !rest) return
     automatic = true
     rest = false
+    if (step > 1) step = 1
     playing = true
     render(true)
     timer = setTimeout(tick, interval)

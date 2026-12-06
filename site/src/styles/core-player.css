@@ -187,8 +187,21 @@ html[data-theme-mode="dark"] .home-example-view {
   background: color-mix(in srgb, var(--color-link) var(--core-tint-hover), transparent);
 }
 
+.home-example-view .ec-line.is-line-hover:not(.is-current) {
+  background: color-mix(in srgb, var(--color-link) var(--core-tint-hover), transparent);
+}
+
 .home-example-view .ec-line.is-current {
   background: color-mix(in srgb, var(--color-link) var(--core-tint-current), transparent);
+}
+
+/* Focus gently towards the active lines when actively stepping, while leaving every line crisp at rest. */
+.home-example-player .expressive-code .ec-line {
+  transition: opacity 150ms ease, background-color 150ms ease;
+}
+
+.home-example-player.is-stepping .expressive-code .ec-line:not(.is-current):not(.is-hover):not(.is-line-hover) {
+  opacity: 0.68;
 }
 
 /* A pinned call keeps the current tint, since a heavier wash would take the syntax colours under 4.5:1. A 1px hairline along the line's start marks it:
@@ -234,14 +247,16 @@ html[data-theme-mode="dark"] .home-example-view {
   height: 1.1rem;
   padding: 0;
   transform: translateY(var(--y, 0));
-  border: 1px solid var(--color-muted);
+  border: 1px solid transparent;
   border-radius: 50%;
-  background: var(--ec-codeBg, var(--color-surface));
+  background: transparent;
   color: var(--color-muted);
+  opacity: 0.72;
   font: 600 0.65625rem / 1 var(--font-sans, inherit);
   cursor: pointer;
   pointer-events: auto;
   user-select: none;
+  transition: opacity 140ms ease, border-color 140ms ease, background-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
 }
 
 .expressive-code .core-step::before {
@@ -255,8 +270,11 @@ html[data-theme-mode="dark"] .home-example-view {
 }
 
 .expressive-code .core-step:hover,
-.expressive-code .core-step:focus-visible {
+.expressive-code .core-step:focus-visible,
+.expressive-code .core-step.is-line-hover {
+  opacity: 1;
   border-color: var(--color-link);
+  background: var(--ec-codeBg, var(--color-surface));
   color: var(--color-link);
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-link) 25%, transparent);
 }
@@ -269,6 +287,7 @@ html[data-theme-mode="dark"] .home-example-view {
 /* The shown call's marker is filled, and so is a pinned call's, which is the shown call (record 0079). */
 .expressive-code .core-step.is-current,
 .expressive-code .core-step.is-pinned {
+  opacity: 1;
   border-color: var(--color-link);
   background: var(--color-link);
   color: var(--ec-codeBg, var(--color-surface));

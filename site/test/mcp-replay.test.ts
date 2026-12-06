@@ -414,7 +414,12 @@ describe('the replay component', () => {
       const button = controls.querySelector(`[data-action="${name}"]`)!
       expect(button.getAttribute('aria-label'), name).toBeTruthy()
       expect(button.querySelector('svg[aria-hidden="true"][stroke="currentColor"][viewBox="0 0 16 16"]'), `${name} has an SVG icon`).not.toBeNull()
-      expect(button.textContent!.trim(), `${name} has no text glyph`).toBe('')
+      if (name === 'play') {
+        expect(button.querySelector('[data-play-label]')!.textContent!.trim()).toBe('Play')
+        expect(button.textContent!.match(emoji)).toBeNull()
+      } else {
+        expect(button.textContent!.trim(), `${name} has no text glyph`).toBe('')
+      }
     }
     expect(controls.querySelectorAll('[data-action="play"] svg')).toHaveLength(3)
   })
@@ -422,12 +427,16 @@ describe('the replay component', () => {
   it('shows the play button\'s icon for its state, and keeps its label in step', async () => {
     const { win, document } = await mount('ts', { run: true, reduced: true })
     const play = action(document, 'play')
+    const playLabel = play.querySelector('[data-play-label]')!
     expect(play.dataset.state, 'finished').toBe('replay')
+    expect(playLabel.textContent).toBe('Replay')
     click(win, play)
     expect(play.dataset.state).toBe('pause')
     expect(play.getAttribute('aria-label')).toBe('Pause')
+    expect(playLabel.textContent).toBe('Pause')
     click(win, play)
     expect(play.dataset.state).toBe('play')
+    expect(playLabel.textContent).toBe('Play')
     expect(play.getAttribute('aria-label')).toBe('Play')
   })
 

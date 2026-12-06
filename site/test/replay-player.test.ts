@@ -77,6 +77,38 @@ describe('the replay player', () => {
       expect(bind({ opening: 1, reducedOpening: 'end' }, { reduced: true }).count()).toBe('4/4')
       expect(bind({ opening: 1, reducedOpening: 'end' }).count(), 'a reader with motion keeps the opening').toBe('1/4')
     })
+
+    it('supports resting on a later payoff step, restarts from step 1 on Play/Forward, and steps back to step - 1', async () => {
+      const setup = bind({ rest: true, opening: TOTAL })
+      const play = setup.document.querySelector('[data-action="play"]')!
+      play.innerHTML = '<span data-play-label>Play</span>'
+      expect(setup.count()).toBe('4/4')
+      expect(setup.player.state().rest).toBe(true)
+      expect(setup.root.classList.contains('is-stepping')).toBe(false)
+      expect(play.getAttribute('aria-label')).toBe('Play')
+      expect(setup.document.querySelector<HTMLElement>('[data-fill]')!.style.width).toBe('100%')
+
+      // Forward from resting at the end restarts cleanly at step 1 and leaves rest.
+      setup.click(setup.document.querySelector('[data-action="forward"]')!)
+      expect(setup.count()).toBe('1/4')
+      expect(setup.player.state().rest).toBe(false)
+      expect(setup.root.classList.contains('is-stepping')).toBe(true)
+
+      // ArrowRight / Play from rest at the end both restart from step 1.
+      const keyed = bind({ rest: true, opening: TOTAL })
+      keyed.key('ArrowRight')
+      expect(keyed.count()).toBe('1/4')
+
+      const backed = bind({ rest: true, opening: TOTAL })
+      backed.click(backed.document.querySelector('[data-action="back"]')!)
+      expect(backed.count()).toBe('3/4')
+
+      const auto = bind({ rest: true, opening: TOTAL, autoplay: true })
+      auto.reveal()
+      expect(auto.player.state()).toMatchObject({ step: 1, rest: false, playing: true })
+      await auto.wait(120)
+      expect(auto.count()).toBe('4/4')
+    })
   })
 
   describe('playing by itself', () => {
