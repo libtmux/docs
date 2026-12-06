@@ -855,17 +855,17 @@ describe('the player component', () => {
     expect(inner.style.transform).toBe('translateY(-64px)')
   })
 
-  it('insets the borderless 14px dot rail inside the card with pre start padding matching a normal code frame', () => {
+  it('places step beads directly on the card\'s left border with zero gutter inside pre', () => {
     const css = readFileSync(new URL('../src/styles/core-player.css', import.meta.url), 'utf8')
     expect(css, 'the old outside-margin indent is gone so the card sits flush with headings').not.toMatch(/\.home-example-player \{[^}]*margin-inline-start:\s*max\(/)
     expect(css, 'no vertical hairline divider in the rail').not.toMatch(/\.core-hang \{[^}]*border-inline-end/)
     expect(css, 'lines themselves keep no start padding').not.toMatch(/\.ec-line > \.code \{[^}]*padding-inline-start/)
+    expect(css, 'pre keeps zero extra gutter padding').not.toMatch(/pre \{[^}]*padding-inline-start/)
     expect(css, 'no pseudo-element stands in for a gutter inside lines').not.toMatch(/\.ec-line::before/)
-    expect(css, 'the program\'s size keeps standard padding room').toMatch(/calc\(\(100cqi - 1\.5rem\) \/ \(var\(--home-code-columns\) \* 0\.625\)\)/)
-    expect(css).toMatch(/\.core-hang \{[^}]*inset-inline-start:\s*0;/)
+    expect(css, 'the program\'s size keeps standard 0.75rem padding room').toMatch(/calc\(\(100cqi - 1\.5rem\) \/ \(var\(--home-code-columns\) \* 0\.625\)\)/)
+    expect(css, 'the rail centers cleanly over the 1px start border').toMatch(/\.core-hang \{[^}]*inset-inline-start:\s*calc\(-0\.5 \* var\(--gutter-w\) - 0\.5px\);/)
     expect(css).toMatch(/\.core-hang \{[^}]*width:\s*var\(--gutter-w\);/)
-    expect(css, 'opaque code background keeps horizontally scrolled text covered behind the dot strip').toMatch(/\.core-hang \{[^}]*background:\s*var\(--ec-codeBg, var\(--color-surface\)\);/)
-    expect(css, 'pre keeps 0.5rem start padding before first paint, totaling 1rem with frame padding').toMatch(/pre \{[^}]*padding-inline-start:\s*0\.5rem;/)
+    expect(css, 'transparent rail lets the card border run continuously behind beads').toMatch(/\.core-hang \{[^}]*background:\s*transparent;/)
     expect(css, 'the code rounds its own corner in the card\'s place').toMatch(/\.home-example-player \.home-example-stage[^{]*pre \{[^}]*border-start-start-radius/)
   })
 

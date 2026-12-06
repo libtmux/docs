@@ -106,8 +106,9 @@ describe('the capability tabs', () => {
 describe('the inset gutter, stacked results height, Copy sizer, and narrow controls bar', () => {
   const replayCss = read('styles/mcp-replay.css')
 
-  it('reserves standard start padding and stacked results height before hydration under html[data-js]', () => {
-    expect(playerCss).toMatch(/\.home-example\[data-player\][^{]*pre \{[^}]*padding-inline-start:\s*0\.5rem;/)
+  it('keeps zero gutter padding on pre and reserves stacked results height before hydration under html[data-js]', () => {
+    expect(playerCss).not.toMatch(/pre \{[^}]*padding-inline-start/)
+    expect(playerCss).toMatch(/\.core-hang \{[^}]*background:\s*transparent;/)
     expect(playerCss).toMatch(/html\[data-js\] \.core-player__results \{\s*height:\s*11\.5rem;/)
     expect(playerCss).toMatch(/\.core-copy__sizer \{[^}]*visibility:\s*hidden;/)
     expect(replayCss).toMatch(/@container \(max-width:\s*24rem\)/)
