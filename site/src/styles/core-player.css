@@ -106,6 +106,10 @@
   scrollbar-gutter: stable;
 }
 
+.home-example[data-player] .home-example-player .home-example-stage > .home-example-code > .home-example-view .expressive-code pre > code {
+  padding-inline-end: 2.5rem;
+}
+
 /* The card does not clip, so the code rounds its own start corners (the end corner too where the code stands alone above the tmux). */
 .home-example[data-player] .home-example-player .home-example-stage > .home-example-code > .home-example-view .expressive-code pre {
   border-start-start-radius: calc(var(--card-radius, 0.5rem) - 1px);
@@ -302,8 +306,8 @@ html[data-theme-mode="dark"] .home-example-view {
 .expressive-code .core-copy,
 .expressive-code .core-show {
   position: absolute;
-  top: 0.5rem;
-  right: 1.25rem;
+  top: 0.375rem;
+  right: 1rem;
   z-index: 2;
 }
 
@@ -341,7 +345,7 @@ html[data-theme-mode="dark"] .home-example-view {
 
 /* Show preview sits 0.5rem left of the copy button, and is there only while the preview is hidden. */
 .expressive-code .core-show {
-  right: 3.75rem;
+  right: 3.5rem;
 }
 
 .home-example-player:not([data-preview-hidden]) .expressive-code .core-show {
