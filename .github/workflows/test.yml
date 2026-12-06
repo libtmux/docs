@@ -64,6 +64,47 @@ jobs:
           LIBTMUX_DOCS_FSHARP_SDK: ${{ matrix.sdk }}
         run: node site/node_modules/vitest/vitest.mjs run --root packages/api-model test/fsharp.test.ts
 
+  browser-matrix:
+    name: Browser matrix (${{ matrix.shard }}/4)
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Read Playwright version
+        id: playwright-version
+        run: echo "version=$(node -p "require('./site/node_modules/playwright/package.json').version")" >> "$GITHUB_OUTPUT"
+      - name: Cache Playwright Chromium
+        id: playwright-cache
+        with:
+          path: ${{ runner.temp }}/ms-playwright
+          key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ steps.playwright-version.outputs.version }}
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - name: Install Playwright Chromium system dependencies
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/ms-playwright
+        run: pnpm --filter @libtmux/site exec playwright install-deps chromium
+      - name: Install browser for the rendering audit
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/ms-playwright
+        run: pnpm --filter @libtmux/site exec playwright install --with-deps chromium
+      - name: Fresh browser matrix shard ${{ matrix.shard }}/4
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/ms-playwright
+        run: node site/scripts/check-dev.mjs --shard=${{ matrix.shard }}/4
+
   test:
     runs-on: ubuntu-latest
     outputs:
@@ -94,7 +135,24 @@ jobs:
       - name: Install Python tooling
         run: uv sync --locked
 
+      - name: Read Playwright version
+        id: playwright-version
+        run: echo "version=$(node -p "require('./site/node_modules/playwright/package.json').version")" >> "$GITHUB_OUTPUT"
+      - name: Cache Playwright Chromium
+        id: playwright-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/ms-playwright
+          key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ steps.playwright-version.outputs.version }}
+      - name: Install Playwright Chromium system dependencies
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/ms-playwright
+        run: pnpm --filter @libtmux/site exec playwright install-deps chromium
       - name: Install browser for the rendering audit
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/ms-playwright
         run: pnpm --filter @libtmux/site exec playwright install --with-deps chromium
 
       - name: Resolve integrated guide sources
@@ -280,6 +338,8 @@ jobs:
             pnpm test:publication
           fi
         env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/ms-playwright
+          LIBTMUX_DOCS_SKIP_BROWSER_MATRIX: '1'
           PREVIEW_PREFIX: pr-${{ github.event.pull_request.number }}
           # check-source-links asks the GitHub API whether a pinned revision is public.
           GITHUB_TOKEN: ${{ github.token }}
@@ -356,7 +416,7 @@ jobs:
 
   # Forks and no-preview PRs keep the audit and dry-run without AWS publication.
   publish-preview:
-    needs: [test, check-publish-preview]
+    needs: [test, check-publish-preview, browser-matrix]
     if: |
       github.event_name == 'pull_request' &&
       github.event.pull_request.head.repo.full_name == github.repository &&
