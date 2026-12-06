@@ -72,7 +72,7 @@ describe('the rendered collections of a callable', () => {
     expect(same.querySelector('.api-collection__limit a')!.textContent).toMatch(/^All \d+ members of Pane$/)
     const calls = document.getElementById('api-recorded-calls')!.closest('section')!
     expect(calls.querySelector('.api-collection__kind')!.textContent).toBe('source calls')
-    expect(calls.querySelector('.api-collection__state strong')!.textContent).toBe('No call edges in the Go model.')
+    expect(calls.querySelector('.api-collection__state strong')!.textContent).toBe('Callers and callees are not listed for Go.')
     // The call neighbourhood is not drawn from edges that do not exist.
     expect(document.getElementById('api-call-network')).toBeNull()
   })
@@ -83,7 +83,7 @@ describe('the rendered collections of a callable', () => {
     const document = await render(exec, model as never)
     const network = document.getElementById('api-call-network')!.closest('section')!
     expect(network.querySelector('.api-collection__kind')!.textContent).toBe('source calls')
-    expect(network.querySelector('.api-collection__limit')!.textContent).toContain('Direct calls recorded in this source version (')
+    expect(network.querySelector('.api-collection__limit')!.textContent).toContain('Direct calls in this version (')
     expect(network.querySelector('.api-call-network__none')!.textContent).toContain('Reached through')
     expect(network.querySelector('.api-call-network__none')!.textContent).toContain('which reference it as a function pointer (a reference, not a call)')
     expect(document.getElementById('api-recorded-calls')).toBeNull()

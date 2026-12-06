@@ -211,6 +211,16 @@
   margin-block: 0.5rem;
 }
 
+.ws-tests-disclosure {
+  margin-block: 0.5rem 0;
+  font-size: 0.875rem;
+  color: var(--color-muted);
+}
+
+.ws-tests-disclosure > summary {
+  cursor: pointer;
+}
+
 .ws-via {
   color: var(--color-muted);
 }
