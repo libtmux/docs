@@ -135,7 +135,7 @@ html[data-js] .mcp-replay:not(.mcp-replay--requests) {
   box-sizing: border-box;
   height: var(--mcp-sidehead);
   padding: var(--mcp-inset-block) var(--mcp-inset-inline);
-  border-top: var(--mcp-edge) solid var(--color-edge);
+  border-top: var(--mcp-edge) solid transparent;
 }
 
 html:not([data-js]) .mcp-replay__sidehead {

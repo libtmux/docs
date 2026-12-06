@@ -356,11 +356,12 @@ describe('control outlines', () => {
   const TOGGLES: [string, string][] = [['styles/core-player.css', '.expressive-code .core-show'], ['styles/mcp-replay.css', '.mcp-replay .mcp-replay__show']]
   const padding = (text: string, selector: string) => /padding:\s*([^;]+);/.exec(declarations(text, selector))?.[1]
   const property = (text: string, selector: string, name: string) => new RegExp(`(?:^|[\\s;])${name}:\\s*([^;]+);`).exec(declarations(text, selector))?.[1]
-  /** The head row is the controls bar's box (record 0089): the same padding and top border, and the bar's own height. */
+  /** The head row keeps the controls bar's box height and border width (record 0089), while using a transparent top border so it does not double the card/header border above it. */
   const insetLikeControls = (text: string) => {
     const head = padding(text, '.mcp-replay__sidehead')
     return head === 'var(--mcp-inset-block) var(--mcp-inset-inline)' && head === padding(text, '.mcp-replay__controls') &&
-      property(text, '.mcp-replay__sidehead', 'border-top') === property(text, '.mcp-replay__controls', 'border-top') &&
+      property(text, '.mcp-replay__sidehead', 'border-top') === 'var(--mcp-edge) solid transparent' &&
+      property(text, '.mcp-replay__controls', 'border-top') === 'var(--mcp-edge) solid var(--color-edge)' &&
       property(text, '.mcp-replay__sidehead', 'height') === 'var(--mcp-sidehead)' &&
       /--mcp-sidehead:\s*var\(--mcp-bar\);/.test(text) &&
       /--mcp-bar:\s*calc\(var\(--mcp-track\) \+ 2 \* var\(--mcp-inset-block\) \+ var\(--mcp-edge\)\);/.test(text) &&
@@ -381,7 +382,7 @@ describe('control outlines', () => {
     expect(insetLikeControls(drifted)).toBe(false)
     const fixed = source('styles/mcp-replay.css').replace('--mcp-sidehead: var(--mcp-bar);', '--mcp-sidehead: 3rem;')
     expect(insetLikeControls(fixed), 'a head row of its own fixed height').toBe(false)
-    const unbordered = source('styles/mcp-replay.css').replace('  border-top: var(--mcp-edge) solid var(--color-edge);\n}\n\nhtml:not([data-js]) .mcp-replay__sidehead', '}\n\nhtml:not([data-js]) .mcp-replay__sidehead')
+    const unbordered = source('styles/mcp-replay.css').replace('  border-top: var(--mcp-edge) solid transparent;\n}\n\nhtml:not([data-js]) .mcp-replay__sidehead', '}\n\nhtml:not([data-js]) .mcp-replay__sidehead')
     expect(unbordered).not.toBe(source('styles/mcp-replay.css'))
     expect(insetLikeControls(unbordered), 'a head row with no top border').toBe(false)
   })
