@@ -610,12 +610,13 @@ jobs:
         with:
           path: |
             ~/.opam
+            ~/.ci-opam
             port/_opam
           key: port-docs-ocaml-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('port/*.opam', 'port/.tool-versions') }}-odoc-parser
       - if: matrix.port == 'ocaml' && steps.ocaml-cache.outputs.cache-hit == 'true'
         name: Activate cached OCaml opam switch
         run: |
-          echo "$HOME/.opam/.ci-bin" >> "$GITHUB_PATH"
+          echo "$HOME/.ci-opam" >> "$GITHUB_PATH"
           {
             echo "OPAMROOT=$HOME/.opam"
             echo "OPAMYES=1"
@@ -656,8 +657,8 @@ jobs:
       - name: Prepare OCaml opam cache
         if: matrix.port == 'ocaml' && steps.ocaml-cache.outputs.cache-hit != 'true' && github.event_name != 'pull_request'
         run: |
-          mkdir -p "$HOME/.opam/.ci-bin"
-          cp -f "$(command -v opam)" "$HOME/.opam/.ci-bin/opam"
+          mkdir -p "$HOME/.ci-opam"
+          cp -f "$(command -v opam)" "$HOME/.ci-opam/opam"
           rm -rf "$HOME/.opam/download-cache" "$HOME/.opam/log"
 
       - name: Save OCaml opam cache
@@ -666,6 +667,7 @@ jobs:
         with:
           path: |
             ~/.opam
+            ~/.ci-opam
             port/_opam
           key: port-docs-ocaml-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('port/*.opam', 'port/.tool-versions') }}-odoc-parser
 
