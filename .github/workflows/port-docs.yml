@@ -928,6 +928,7 @@ jobs:
         with:
           name: docs-${{ matrix.port }}-${{ matrix.version }}
           path: docs/_site/en/${{ matrix.port }}/${{ matrix.version }}
+          compression-level: 1
           if-no-files-found: error
           retention-days: 1
           include-hidden-files: true

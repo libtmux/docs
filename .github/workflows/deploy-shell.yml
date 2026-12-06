@@ -24,7 +24,7 @@ on:
   # of five slots in a row never ran while a new release waited. A run whose
   # registry has not moved skips the build in about a minute.
   schedule:
-    - cron: '8,23,38,53 * * * *'
+    - cron: '23 * * * *'
   workflow_dispatch:
 
 permissions:
@@ -192,7 +192,7 @@ jobs:
           LIBTMUX_DOCS_CHECKOUT_LUA: ${{ github.workspace }}/.port-sources/lua
         run: |
           if [[ '${{ matrix.locale }}' == en ]]; then
-            pnpm --workspace-root build:site --versions latest
+            pnpm --workspace-root build:site --versions latest --locales en
           else
             pnpm build
           fi
@@ -224,6 +224,7 @@ jobs:
         with:
           name: shell-dist-${{ matrix.locale }}
           path: ${{ matrix.locale == 'en' && '_site/en' || 'site/dist' }}
+          compression-level: 1
           retention-days: 1
 
       # Identical in every matrix leg, so only one writes it.
@@ -324,6 +325,11 @@ jobs:
         with:
           role-to-assume: ${{ secrets.LIBTMUX_DOCS_ROLE_ARN }}
           aws-region: us-east-1
+
+      - name: Configure S3 transfer concurrency
+        run: |
+          aws configure set default.s3.max_concurrent_requests 64
+          aws configure set default.s3.max_queue_size 10000
 
       # Every manifest a port has published, whichever ports those are. A
       # port that has never published has no file, which is not an error; a
