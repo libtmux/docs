@@ -94,16 +94,16 @@
   ],
   "port": "elixir",
   "repo": "libtmux/libtmux-elixir",
-  "revision": "6e6e88e886bdd9267fcd8be66f561dc5d5462476",
+  "revision": "86ad4ca80f157adb0c11f6bf7c371b04ca5aa688",
   "schemaVersion": 1,
   "symbols": {
     "LibTmux.Capture.fetch/2": [
       {
         "command": "display-message",
         "evidence": [
-          "lib/libtmux/capture.ex:293",
-          "lib/libtmux/capture.ex:95",
-          "lib/libtmux/capture.ex:89"
+          "lib/libtmux/capture.ex:369",
+          "lib/libtmux/capture.ex:103",
+          "lib/libtmux/capture.ex:97"
         ],
         "reviewed": true,
         "scope": null
@@ -111,9 +111,9 @@
       {
         "command": "list-clients",
         "evidence": [
-          "lib/libtmux/capture.ex:178",
-          "lib/libtmux/capture.ex:96",
-          "lib/libtmux/capture.ex:89"
+          "lib/libtmux/capture.ex:186",
+          "lib/libtmux/capture.ex:104",
+          "lib/libtmux/capture.ex:97"
         ],
         "reviewed": true,
         "scope": null
@@ -121,9 +121,9 @@
       {
         "command": "list-panes",
         "evidence": [
-          "lib/libtmux/capture.ex:177",
-          "lib/libtmux/capture.ex:96",
-          "lib/libtmux/capture.ex:89"
+          "lib/libtmux/capture.ex:185",
+          "lib/libtmux/capture.ex:104",
+          "lib/libtmux/capture.ex:97"
         ],
         "reviewed": true,
         "scope": "server"
@@ -131,9 +131,9 @@
       {
         "command": "list-sessions",
         "evidence": [
-          "lib/libtmux/capture.ex:158",
-          "lib/libtmux/capture.ex:96",
-          "lib/libtmux/capture.ex:89"
+          "lib/libtmux/capture.ex:166",
+          "lib/libtmux/capture.ex:104",
+          "lib/libtmux/capture.ex:97"
         ],
         "reviewed": true,
         "scope": null
@@ -141,9 +141,9 @@
       {
         "command": "list-windows",
         "evidence": [
-          "lib/libtmux/capture.ex:164",
-          "lib/libtmux/capture.ex:96",
-          "lib/libtmux/capture.ex:89"
+          "lib/libtmux/capture.ex:172",
+          "lib/libtmux/capture.ex:104",
+          "lib/libtmux/capture.ex:97"
         ],
         "reviewed": true,
         "scope": "server"
@@ -153,15 +153,15 @@
       {
         "command": "attach-session",
         "evidence": [
-          "lib/libtmux/control/bootstrap.ex:17",
-          "lib/libtmux/control/start.ex:62",
+          "lib/libtmux/control/bootstrap.ex:14",
+          "lib/libtmux/control/start.ex:64",
           "lib/libtmux/control/guardian.ex:95",
-          "lib/libtmux/control/manager.ex:244",
-          "lib/libtmux/control/manager.ex:613",
-          "lib/libtmux/control/manager.ex:614",
-          "lib/libtmux/control/manager.ex:573",
-          "lib/libtmux/control.ex:290",
-          "lib/libtmux/control.ex:299"
+          "lib/libtmux/control/manager.ex:254",
+          "lib/libtmux/control/manager.ex:639",
+          "lib/libtmux/control/manager.ex:640",
+          "lib/libtmux/control/manager.ex:595",
+          "lib/libtmux/control.ex:485",
+          "lib/libtmux/control.ex:498"
         ],
         "reviewed": true,
         "scope": null,
@@ -170,15 +170,15 @@
       {
         "command": "display-message",
         "evidence": [
-          "lib/libtmux/control/bootstrap.ex:24",
-          "lib/libtmux/control/start.ex:62",
+          "lib/libtmux/control/bootstrap.ex:21",
+          "lib/libtmux/control/start.ex:64",
           "lib/libtmux/control/guardian.ex:95",
-          "lib/libtmux/control/manager.ex:244",
-          "lib/libtmux/control/manager.ex:613",
-          "lib/libtmux/control/manager.ex:614",
-          "lib/libtmux/control/manager.ex:573",
-          "lib/libtmux/control.ex:290",
-          "lib/libtmux/control.ex:299"
+          "lib/libtmux/control/manager.ex:254",
+          "lib/libtmux/control/manager.ex:639",
+          "lib/libtmux/control/manager.ex:640",
+          "lib/libtmux/control/manager.ex:595",
+          "lib/libtmux/control.ex:485",
+          "lib/libtmux/control.ex:498"
         ],
         "reviewed": true,
         "scope": null,
@@ -189,14 +189,14 @@
       {
         "command": "attach-session",
         "evidence": [
-          "lib/libtmux/control/bootstrap.ex:17",
-          "lib/libtmux/control/start.ex:62",
+          "lib/libtmux/control/bootstrap.ex:14",
+          "lib/libtmux/control/start.ex:64",
           "lib/libtmux/control/guardian.ex:95",
-          "lib/libtmux/control/manager.ex:244",
-          "lib/libtmux/control/manager.ex:613",
-          "lib/libtmux/control/manager.ex:614",
-          "lib/libtmux/control/manager.ex:573",
-          "lib/libtmux/control.ex:290"
+          "lib/libtmux/control/manager.ex:254",
+          "lib/libtmux/control/manager.ex:639",
+          "lib/libtmux/control/manager.ex:640",
+          "lib/libtmux/control/manager.ex:595",
+          "lib/libtmux/control.ex:485"
         ],
         "reviewed": true,
         "scope": null,
@@ -205,14 +205,14 @@
       {
         "command": "display-message",
         "evidence": [
-          "lib/libtmux/control/bootstrap.ex:24",
-          "lib/libtmux/control/start.ex:62",
+          "lib/libtmux/control/bootstrap.ex:21",
+          "lib/libtmux/control/start.ex:64",
           "lib/libtmux/control/guardian.ex:95",
-          "lib/libtmux/control/manager.ex:244",
-          "lib/libtmux/control/manager.ex:613",
-          "lib/libtmux/control/manager.ex:614",
-          "lib/libtmux/control/manager.ex:573",
-          "lib/libtmux/control.ex:290"
+          "lib/libtmux/control/manager.ex:254",
+          "lib/libtmux/control/manager.ex:639",
+          "lib/libtmux/control/manager.ex:640",
+          "lib/libtmux/control/manager.ex:595",
+          "lib/libtmux/control.ex:485"
         ],
         "reviewed": true,
         "scope": null,
@@ -223,10 +223,10 @@
       {
         "command": "attach-session",
         "evidence": [
-          "lib/libtmux/control/bootstrap.ex:17",
-          "lib/libtmux/control/start.ex:62",
+          "lib/libtmux/control/bootstrap.ex:14",
+          "lib/libtmux/control/start.ex:64",
           "lib/libtmux/control/start.ex:23",
-          "lib/libtmux/control.ex:74"
+          "lib/libtmux/control.ex:107"
         ],
         "reviewed": true,
         "scope": null
@@ -234,10 +234,10 @@
       {
         "command": "display-message",
         "evidence": [
-          "lib/libtmux/control/bootstrap.ex:24",
-          "lib/libtmux/control/start.ex:62",
+          "lib/libtmux/control/bootstrap.ex:21",
+          "lib/libtmux/control/start.ex:64",
           "lib/libtmux/control/start.ex:23",
-          "lib/libtmux/control.ex:74"
+          "lib/libtmux/control.ex:107"
         ],
         "reviewed": true,
         "scope": null
@@ -247,10 +247,10 @@
       {
         "command": "display-message",
         "evidence": [
-          "lib/libtmux/control/request.ex:51",
-          "lib/libtmux/control/request.ex:36",
-          "lib/libtmux/control.ex:152",
-          "lib/libtmux/control.ex:173"
+          "lib/libtmux/control/request.ex:71",
+          "lib/libtmux/control/request.ex:49",
+          "lib/libtmux/control.ex:305",
+          "lib/libtmux/control.ex:331"
         ],
         "reviewed": true,
         "scope": null,
@@ -259,10 +259,10 @@
       {
         "command": "set-option",
         "evidence": [
-          "lib/libtmux/control/request.ex:61",
-          "lib/libtmux/control/request.ex:36",
-          "lib/libtmux/control.ex:152",
-          "lib/libtmux/control.ex:173"
+          "lib/libtmux/control/request.ex:81",
+          "lib/libtmux/control/request.ex:49",
+          "lib/libtmux/control.ex:305",
+          "lib/libtmux/control.ex:331"
         ],
         "reviewed": true,
         "scope": null,
@@ -273,9 +273,9 @@
       {
         "command": "display-message",
         "evidence": [
-          "lib/libtmux/control/request.ex:51",
-          "lib/libtmux/control/request.ex:36",
-          "lib/libtmux/control.ex:152"
+          "lib/libtmux/control/request.ex:71",
+          "lib/libtmux/control/request.ex:49",
+          "lib/libtmux/control.ex:305"
         ],
         "reviewed": true,
         "scope": null,
@@ -284,9 +284,9 @@
       {
         "command": "set-option",
         "evidence": [
-          "lib/libtmux/control/request.ex:61",
-          "lib/libtmux/control/request.ex:36",
-          "lib/libtmux/control.ex:152"
+          "lib/libtmux/control/request.ex:81",
+          "lib/libtmux/control/request.ex:49",
+          "lib/libtmux/control.ex:305"
         ],
         "reviewed": true,
         "scope": null,
@@ -297,11 +297,11 @@
       {
         "command": "display-message",
         "evidence": [
-          "lib/libtmux/capture.ex:293",
-          "lib/libtmux/capture.ex:95",
-          "lib/libtmux/capture.ex:89",
-          "lib/libtmux/server.ex:78",
-          "lib/libtmux/server.ex:83"
+          "lib/libtmux/capture.ex:369",
+          "lib/libtmux/capture.ex:103",
+          "lib/libtmux/capture.ex:97",
+          "lib/libtmux/server.ex:559",
+          "lib/libtmux/server.ex:568"
         ],
         "reviewed": true,
         "scope": null
@@ -309,11 +309,11 @@
       {
         "command": "list-clients",
         "evidence": [
-          "lib/libtmux/capture.ex:178",
-          "lib/libtmux/capture.ex:96",
-          "lib/libtmux/capture.ex:89",
-          "lib/libtmux/server.ex:78",
-          "lib/libtmux/server.ex:83"
+          "lib/libtmux/capture.ex:186",
+          "lib/libtmux/capture.ex:104",
+          "lib/libtmux/capture.ex:97",
+          "lib/libtmux/server.ex:559",
+          "lib/libtmux/server.ex:568"
         ],
         "reviewed": true,
         "scope": null
@@ -321,11 +321,11 @@
       {
         "command": "list-panes",
         "evidence": [
-          "lib/libtmux/capture.ex:177",
-          "lib/libtmux/capture.ex:96",
-          "lib/libtmux/capture.ex:89",
-          "lib/libtmux/server.ex:78",
-          "lib/libtmux/server.ex:83"
+          "lib/libtmux/capture.ex:185",
+          "lib/libtmux/capture.ex:104",
+          "lib/libtmux/capture.ex:97",
+          "lib/libtmux/server.ex:559",
+          "lib/libtmux/server.ex:568"
         ],
         "reviewed": true,
         "scope": "server"
@@ -333,11 +333,11 @@
       {
         "command": "list-sessions",
         "evidence": [
-          "lib/libtmux/capture.ex:158",
-          "lib/libtmux/capture.ex:96",
-          "lib/libtmux/capture.ex:89",
-          "lib/libtmux/server.ex:78",
-          "lib/libtmux/server.ex:83"
+          "lib/libtmux/capture.ex:166",
+          "lib/libtmux/capture.ex:104",
+          "lib/libtmux/capture.ex:97",
+          "lib/libtmux/server.ex:559",
+          "lib/libtmux/server.ex:568"
         ],
         "reviewed": true,
         "scope": null
@@ -345,11 +345,11 @@
       {
         "command": "list-windows",
         "evidence": [
-          "lib/libtmux/capture.ex:164",
-          "lib/libtmux/capture.ex:96",
-          "lib/libtmux/capture.ex:89",
-          "lib/libtmux/server.ex:78",
-          "lib/libtmux/server.ex:83"
+          "lib/libtmux/capture.ex:172",
+          "lib/libtmux/capture.ex:104",
+          "lib/libtmux/capture.ex:97",
+          "lib/libtmux/server.ex:559",
+          "lib/libtmux/server.ex:568"
         ],
         "reviewed": true,
         "scope": "server"
@@ -359,10 +359,10 @@
       {
         "command": "display-message",
         "evidence": [
-          "lib/libtmux/capture.ex:293",
-          "lib/libtmux/capture.ex:95",
-          "lib/libtmux/capture.ex:89",
-          "lib/libtmux/server.ex:78"
+          "lib/libtmux/capture.ex:369",
+          "lib/libtmux/capture.ex:103",
+          "lib/libtmux/capture.ex:97",
+          "lib/libtmux/server.ex:559"
         ],
         "reviewed": true,
         "scope": null
@@ -370,10 +370,10 @@
       {
         "command": "list-clients",
         "evidence": [
-          "lib/libtmux/capture.ex:178",
-          "lib/libtmux/capture.ex:96",
-          "lib/libtmux/capture.ex:89",
-          "lib/libtmux/server.ex:78"
+          "lib/libtmux/capture.ex:186",
+          "lib/libtmux/capture.ex:104",
+          "lib/libtmux/capture.ex:97",
+          "lib/libtmux/server.ex:559"
         ],
         "reviewed": true,
         "scope": null
@@ -381,10 +381,10 @@
       {
         "command": "list-panes",
         "evidence": [
-          "lib/libtmux/capture.ex:177",
-          "lib/libtmux/capture.ex:96",
-          "lib/libtmux/capture.ex:89",
-          "lib/libtmux/server.ex:78"
+          "lib/libtmux/capture.ex:185",
+          "lib/libtmux/capture.ex:104",
+          "lib/libtmux/capture.ex:97",
+          "lib/libtmux/server.ex:559"
         ],
         "reviewed": true,
         "scope": "server"
@@ -392,10 +392,10 @@
       {
         "command": "list-sessions",
         "evidence": [
-          "lib/libtmux/capture.ex:158",
-          "lib/libtmux/capture.ex:96",
-          "lib/libtmux/capture.ex:89",
-          "lib/libtmux/server.ex:78"
+          "lib/libtmux/capture.ex:166",
+          "lib/libtmux/capture.ex:104",
+          "lib/libtmux/capture.ex:97",
+          "lib/libtmux/server.ex:559"
         ],
         "reviewed": true,
         "scope": null
@@ -403,10 +403,10 @@
       {
         "command": "list-windows",
         "evidence": [
-          "lib/libtmux/capture.ex:164",
-          "lib/libtmux/capture.ex:96",
-          "lib/libtmux/capture.ex:89",
-          "lib/libtmux/server.ex:78"
+          "lib/libtmux/capture.ex:172",
+          "lib/libtmux/capture.ex:104",
+          "lib/libtmux/capture.ex:97",
+          "lib/libtmux/server.ex:559"
         ],
         "reviewed": true,
         "scope": "server"

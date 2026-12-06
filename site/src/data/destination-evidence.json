@@ -4949,11 +4949,11 @@
       "status": 200,
       "requested": "https://hex.pm/packages/libtmux",
       "identity": "libtmux",
-      "version": "0.1.1",
+      "version": "0.1.3",
       "repository": "libtmux/libtmux-elixir",
       "versionChecks": [
         {
-          "version": "0.0.1-alpha.1",
+          "version": "0.1.3",
           "source": "libtmux/libtmux-elixir:mix.exs",
           "ports": [
             "elixir"
@@ -4961,34 +4961,7 @@
           "check": "confirmed"
         }
       ],
-      "checkedAt": "2026-11-03",
-      "entries": [
-        "elixir:libtmux"
-      ]
-    },
-    {
-      "url": "https://hex.pm/packages/libtmux",
-      "kinds": [
-        "package"
-      ],
-      "host": "hex",
-      "ok": true,
-      "status": 200,
-      "requested": "https://hex.pm/packages/libtmux",
-      "identity": "libtmux",
-      "version": "0.1.1",
-      "repository": "libtmux/libtmux-elixir",
-      "versionChecks": [
-        {
-          "version": "0.0.1-alpha.1",
-          "source": "libtmux/libtmux-elixir:mix.exs",
-          "ports": [
-            "elixir"
-          ],
-          "check": "confirmed"
-        }
-      ],
-      "checkedAt": "2026-11-08",
+      "checkedAt": "2026-12-03",
       "entries": [
         "elixir:libtmux"
       ]
@@ -5690,10 +5663,10 @@
       "status": 200,
       "requested": "https://libtmux.hexdocs.pm/",
       "identity": "libtmux",
-      "version": "0.1.1",
+      "version": "0.1.3",
       "versionChecks": [
         {
-          "version": "0.0.1-alpha.1",
+          "version": "0.1.3",
           "source": "libtmux/libtmux-elixir:mix.exs",
           "ports": [
             "elixir"
@@ -5701,33 +5674,7 @@
           "check": "confirmed"
         }
       ],
-      "checkedAt": "2026-11-03",
-      "entries": [
-        "elixir:libtmux"
-      ]
-    },
-    {
-      "url": "https://libtmux.hexdocs.pm/",
-      "kinds": [
-        "api"
-      ],
-      "host": "hexdocs",
-      "ok": true,
-      "status": 200,
-      "requested": "https://libtmux.hexdocs.pm/",
-      "identity": "libtmux",
-      "version": "0.1.1",
-      "versionChecks": [
-        {
-          "version": "0.0.1-alpha.1",
-          "source": "libtmux/libtmux-elixir:mix.exs",
-          "ports": [
-            "elixir"
-          ],
-          "check": "confirmed"
-        }
-      ],
-      "checkedAt": "2026-11-08",
+      "checkedAt": "2026-12-03",
       "entries": [
         "elixir:libtmux"
       ]

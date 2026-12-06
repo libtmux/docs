@@ -961,6 +961,51 @@
       "heading": "Writing a Windows PowerShell Module"
     },
     {
+      "label": "HexDocs",
+      "url": "https://libtmux.hexdocs.pm/",
+      "heading": "libtmux"
+    },
+    {
+      "label": "worked example",
+      "url": "https://libtmux.hexdocs.pm/0.1.3/api-examples.html#encoding-and-protocol",
+      "heading": "Encoding and protocol"
+    },
+    {
+      "label": "worked example",
+      "url": "https://libtmux.hexdocs.pm/0.1.3/api-examples.html#local-graph-and-filtering",
+      "heading": "Local graph and filtering"
+    },
+    {
+      "label": "managed control guide",
+      "url": "https://libtmux.hexdocs.pm/0.1.3/managed-control.html",
+      "heading": "Run repeated work with managed control"
+    },
+    {
+      "label": "worked example",
+      "url": "https://libtmux.hexdocs.pm/0.1.3/managed-control.html",
+      "heading": "Run repeated work with managed control"
+    },
+    {
+      "label": "action guide",
+      "url": "https://libtmux.hexdocs.pm/0.1.3/one-shot-actions.html",
+      "heading": "Create, split, rename, send input and capture"
+    },
+    {
+      "label": "command forms",
+      "url": "https://libtmux.hexdocs.pm/0.1.3/one-shot-actions.html#command-forms",
+      "heading": "Command forms"
+    },
+    {
+      "label": "recovery example",
+      "url": "https://libtmux.hexdocs.pm/0.1.3/recovery.html",
+      "heading": "Inspect a command that needs recovery"
+    },
+    {
+      "label": "recovery guide",
+      "url": "https://libtmux.hexdocs.pm/0.1.3/recovery.html",
+      "heading": "Inspect a command that needs recovery"
+    },
+    {
       "label": "Lua type aliases",
       "url": "https://luals.github.io/wiki/annotations/#alias",
       "heading": "@alias"

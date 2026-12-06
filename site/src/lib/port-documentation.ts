@@ -368,6 +368,7 @@ const PORT_DOCUMENTATION: Readonly<Record<string, PortDocumentation>> = {
     redirects: [{ sourcePath: 'docs/guides.md', path: 'guides/overview', target: 'guides' }, { path: 'guides/workspace-json', target: '' }, { path: 'workspace', target: '' }],
   },
   elixir: {
+    apiDocRoot: 'docs',
     domains: [
       {
         id: 'core', label: 'Core library', kind: 'core', navGroup: 'Library', route: 'core', package: 'core',
@@ -382,6 +383,14 @@ const PORT_DOCUMENTATION: Readonly<Record<string, PortDocumentation>> = {
       guide('docs/filtering.md', 'guides/filtering', 'core', {
         description: 'Select observed values with portable keyword and operator filters.',
         aliases: [], sidebar: { group: 'Guides', order: 3 },
+      }),
+      guide('docs/supervised-control.md', 'guides/supervised-control', 'core', {
+        description: 'Keep a connection handle in an application and reconnect after known retirement.',
+        aliases: [], sidebar: { group: 'Guides', order: 4 },
+      }),
+      guide('docs/advanced-execution.md', 'guides/advanced-execution', 'core', {
+        description: 'Inspect captured state, own a retained control operation and check cleanup.',
+        aliases: [], sidebar: { group: 'Guides', order: 5 },
       }),
       guide('docs/first-task.md', 'examples/capture-and-read', 'core', {
         title: 'Capture a pane and read it', description: 'Capture a graph, select a pane and read it through one-shot and control commands.',
@@ -553,6 +562,25 @@ export function apiDocLinksFor(portSlug: string, baseHref: string): ReadonlyMap<
   const prefix = `${config.apiDocRoot}/`
   return new Map(config.sourceGuides.filter((entry) => entry.sourcePath.startsWith(prefix))
     .map((entry) => [entry.sourcePath.slice(prefix.length), `${baseHref}${entry.route}/`]))
+}
+
+/** Resolve source guide links for both rendered references and the destination audit. */
+export function apiDocLinkRewriter(portSlug: string | undefined, baseHref?: string, sourceVersion?: string): (href: string) => string {
+  if (!portSlug || !PORT_BY_SLUG[portSlug]) return (href) => href
+  const guideLinks = baseHref ? apiDocLinksFor(portSlug, baseHref) : new Map<string, string>()
+  // ExDoc places its extras alongside modules. Unstaged extras stay on the pinned HexDocs release.
+  const hexDocs = portSlug === 'elixir' ? PORT_BY_SLUG.elixir?.ecosystemHost?.url : undefined
+  return (href) => {
+    const cut = href.indexOf('#')
+    const page = cut < 0 ? href : href.slice(0, cut)
+    const fragment = cut < 0 ? '' : href.slice(cut)
+    const target = guideLinks.get(page) ?? (hexDocs ? guideLinks.get(page.replace(/\.html$/, '.md')) : undefined)
+    if (target) return target + fragment
+    if (hexDocs && /^[a-z][a-z0-9_-]*\.html$/.test(page)) {
+      return new URL((sourceVersion ? `${sourceVersion}/` : '') + page + fragment, hexDocs).href
+    }
+    return href
+  }
 }
 
 /**
