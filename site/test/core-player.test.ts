@@ -822,7 +822,7 @@ describe('the player component', () => {
     const group = first.parentElement!
     expect(group.classList.contains('core-step-group')).toBe(true)
     expect(second.parentElement).toBe(group)
-    expect(group.querySelector('.core-step-badge')!.textContent).toBe('×2')
+    expect(group.querySelector('.core-step-badge')).toBeNull()
     expect(document.querySelector('.core-player__side')!.getAttribute('data-hang-n'), 'the rail records shared depth from the first paint').toBe('2')
     expect(markers.filter((marker) => !marker.hasAttribute('data-shared')), 'a step alone on its line keeps the whole slot').toHaveLength(view.length - 2)
     click(win, second)
@@ -831,14 +831,15 @@ describe('the player component', () => {
     expect([first, second].map((marker) => marker.classList.contains('is-current'))).toEqual([true, false])
   })
 
-  it('keeps markers that share a line at full size inside a uniform 1-column inset gutter with ×N badge and fan-out pill (record 0088)', () => {
+  it('draws a zero-waste 14px edge dot rail and stacks shared-line dots vertically until hover or focus (record 0088)', () => {
     const css = readFileSync(new URL('../src/styles/core-player.css', import.meta.url), 'utf8')
     expect(css, 'a shared marker keeps the marker size: no per-marker width').not.toMatch(/--step-w/)
-    expect(css, 'full size: the marker keeps its 1.1rem diameter').toMatch(/\.core-step \{[^}]*width: var\(--hang-w\);/)
-    expect(css, 'label type of at least 10.5px (record 0051)').toMatch(/\.core-step \{[^}]*font: 600 0\.65625rem/)
-    expect(css, 'uniform 1-column inset gutter width').toMatch(/--gutter-w:\s*2\.25rem;/)
-    expect(css, 'and the sticky gutter takes that exact width').toMatch(/\.core-hang \{[^}]*width:\s*var\(--gutter-w\);/)
-    expect(css, 'hover or focus expands shared steps into a floating pill').toMatch(/\.core-step-group:is\(:hover,\s*:focus-within\) \{[^}]*width:\s*max-content;/)
+    expect(css, 'borderless 14px edge strip').toMatch(/--gutter-w:\s*0\.875rem;/)
+    expect(css, 'and the sticky rail takes that exact width').toMatch(/\.core-hang \{[^}]*width:\s*var\(--gutter-w\);/)
+    expect(css, 'quiet dot at rest, no number text rendered').toMatch(/\.core-step::before \{[^}]*content:\s*'';/)
+    expect(css, 'shared-line dots stack vertically').toMatch(/\.core-step-group \{[^}]*flex-direction:\s*column;/)
+    expect(css, 'hover or focus expands shared steps into a numbered pill').toMatch(/\.core-step-group:is\(:hover,\s*:focus-within\) \{[^}]*width:\s*max-content;/)
+    expect(css, 'expanded pill shows 10.5px step numbers (record 0051)').toMatch(/\.core-step-group:is\(:hover,\s*:focus-within\) > \.core-step \{[^}]*font:\s*600 0\.65625rem/)
     expect(css, 'the lines themselves never pad for the rail').not.toMatch(/\.ec-line > \.code \{[^}]*padding-inline-start/)
   })
 
@@ -854,16 +855,17 @@ describe('the player component', () => {
     expect(inner.style.transform).toBe('translateY(-64px)')
   })
 
-  it('insets the sticky step rail flush inside the card at inset-inline-start 0 and reserves gutter space before first paint under html[data-js]', () => {
+  it('insets the borderless 14px dot rail inside the card with pre start padding matching a normal code frame', () => {
     const css = readFileSync(new URL('../src/styles/core-player.css', import.meta.url), 'utf8')
     expect(css, 'the old outside-margin indent is gone so the card sits flush with headings').not.toMatch(/\.home-example-player \{[^}]*margin-inline-start:\s*max\(/)
+    expect(css, 'no vertical hairline divider in the rail').not.toMatch(/\.core-hang \{[^}]*border-inline-end/)
     expect(css, 'lines themselves keep no start padding').not.toMatch(/\.ec-line > \.code \{[^}]*padding-inline-start/)
     expect(css, 'no pseudo-element stands in for a gutter inside lines').not.toMatch(/\.ec-line::before/)
-    expect(css, 'the program\'s size subtracts the reserved gutter and frame padding').toMatch(/calc\(\(100cqi - var\(--gutter-w\) - 1\.25rem\) \/ \(var\(--home-code-columns\) \* 0\.625\)\)/)
+    expect(css, 'the program\'s size keeps standard padding room').toMatch(/calc\(\(100cqi - 1\.5rem\) \/ \(var\(--home-code-columns\) \* 0\.625\)\)/)
     expect(css).toMatch(/\.core-hang \{[^}]*inset-inline-start:\s*0;/)
     expect(css).toMatch(/\.core-hang \{[^}]*width:\s*var\(--gutter-w\);/)
-    expect(css, 'opaque code background keeps horizontally scrolled text covered behind the gutter').toMatch(/\.core-hang \{[^}]*background:\s*var\(--ec-codeBg, var\(--color-surface\)\);/)
-    expect(css, 'from first paint under html[data-js], pre reserves the gutter so hydrating the markers shifts nothing').toMatch(/html\[data-js\] \.home-example\[data-player\][^{]*pre \{[^}]*padding-inline-start:\s*var\(--gutter-w\);/)
+    expect(css, 'opaque code background keeps horizontally scrolled text covered behind the dot strip').toMatch(/\.core-hang \{[^}]*background:\s*var\(--ec-codeBg, var\(--color-surface\)\);/)
+    expect(css, 'pre keeps 0.5rem start padding before first paint, totaling 1rem with frame padding').toMatch(/pre \{[^}]*padding-inline-start:\s*0\.5rem;/)
     expect(css, 'the code rounds its own corner in the card\'s place').toMatch(/\.home-example-player \.home-example-stage[^{]*pre \{[^}]*border-start-start-radius/)
   })
 
@@ -1090,7 +1092,8 @@ describe('the player component', () => {
     const pinned = /\.ec-line\.is-current\.is-pinned \{([^}]*)\}/.exec(css)?.[1]
     expect(pinned, 'the pinned rule').toBeDefined()
     expect(pinned!.trim(), 'no background of its own: the current tint shows').toBe('box-shadow: inset 1px 0 0 var(--color-link);')
-    expect(css).toMatch(/\.core-step\.is-current,\s*\.expressive-code \.core-step\.is-pinned \{[^}]*background: var\(--color-link\);/)
+    expect(css).toMatch(/\.core-step\.is-current::before,\s*\.expressive-code \.core-step\.is-pinned::before \{[^}]*background:\s*var\(--color-link\);/)
+    expect(css).toMatch(/\.core-step-group:is\(:hover,\s*:focus-within\) > \.core-step:is\(\.is-current,\s*\.is-pinned\) \{[^}]*background:\s*var\(--color-link\);/)
   })
 })
 
@@ -1351,10 +1354,10 @@ describe('the room a layout leaves for hanging markers and numbers (record 0058)
     expect(read('layouts/DocsLayout.astro')).toMatch(/class:list=\{\['docs-shell mx-auto flex max-w-\[100rem\] gap-5 lg:gap-8 px-4 py-6 lg:px-5'/)
   })
 
-  it('keeps the player flush with headings while holding the inset step gutter within compact bounds', () => {
+  it('keeps the player flush with headings while holding the inset step strip within compact bounds', () => {
     const css = read('styles/core-player.css')
     const rem = (name: string) => Number(new RegExp(`--${name}: ([\\d.]+)rem`).exec(css)![1])
-    expect(rem('gutter-w')).toBeLessThan(2.5)
+    expect(rem('gutter-w')).toBeLessThanOrEqual(1)
     expect(css).not.toMatch(/\.home-example-player \{[^}]*margin-inline-start:\s*max\(/)
     expect(read('styles/global.css')).toMatch(/@media \(min-width: 64rem\) \{[^}]*\.docs-shell \{[^}]*--code-hang-room: 2rem;/)
   })

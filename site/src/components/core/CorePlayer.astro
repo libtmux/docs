@@ -314,13 +314,6 @@ const tips = steps.map((step, index) => ({ call: step.label, text: noteParts(ind
             groups.set(lineNo, group)
           }
           group.append(marker)
-          if (sharing.indexOf(call) === sharing.length - 1) {
-            const badge = document.createElement('span')
-            badge.className = 'core-step-badge'
-            badge.setAttribute('aria-hidden', 'true')
-            badge.textContent = `×${sharing.length}`
-            group.append(badge)
-          }
         } else {
           track.append(marker)
         }
