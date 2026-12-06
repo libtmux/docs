@@ -19,6 +19,7 @@
 # artifact.
 
 set -euo pipefail
+export AWS_MAX_CONCURRENT_REQUESTS="${AWS_MAX_CONCURRENT_REQUESTS:-64}"
 # shellcheck source=large-json.sh
 . "$(dirname "${BASH_SOURCE[0]}")/large-json.sh"
 # Filled by `large_json_excludes` before each copy and sync.
@@ -186,42 +187,97 @@ done
 # and sync here and published gzip-encoded last (large-json.sh).
 # Upload immutable assets before any HTML that refers to them. Copy also
 # updates metadata on existing hashes; sync alone skips unchanged objects.
+run_pool() {
+  local limit="$1"
+  local pids=()
+  shift
+  for pid in "$@"; do
+    pids+=("$pid")
+    if (( ${#pids[@]} >= limit )); then
+      wait "${pids[0]}"
+      pids=("${pids[@]:1}")
+    fi
+  done
+  for pid in "${pids[@]}"; do
+    wait "$pid"
+  done
+}
+
+astro_pids=()
 for name in "${dirs[@]}"; do
   [[ "${name##*/}" == _astro ]] || continue
-  large_json_excludes "dist/$name"
-  aws s3 cp "dist/$name/" "s3://$BUCKET/$locale/$name/" \
-    --recursive "${large_json_args[@]}" --cache-control "public, max-age=31536000, immutable"
+  (
+    large_json_excludes "dist/$name"
+    aws s3 cp "dist/$name/" "s3://$BUCKET/$locale/$name/" \
+      --recursive "${large_json_args[@]}" --cache-control "public, max-age=31536000, immutable"
+  ) &
+  astro_pids+=($!)
 done
+if (( ${#astro_pids[@]} > 0 )); then
+  run_pool 8 "${astro_pids[@]}"
+fi
+
+sync_pids=()
 for name in "${dirs[@]}"; do
   [[ "${name##*/}" == _astro ]] && continue
-  large_json_excludes "dist/$name"
-  aws s3 sync "dist/$name/" "s3://$BUCKET/$locale/$name/" \
-    --delete "${large_json_args[@]}" --cache-control "public, max-age=0, s-maxage=300"
+  (
+    large_json_excludes "dist/$name"
+    aws s3 sync "dist/$name/" "s3://$BUCKET/$locale/$name/" \
+      --delete "${large_json_args[@]}" --cache-control "public, max-age=0, s-maxage=300"
+  ) &
+  sync_pids+=($!)
+  if (( ${#sync_pids[@]} >= 8 )); then
+    wait "${sync_pids[0]}"
+    sync_pids=("${sync_pids[@]:1}")
+  fi
 done
+for pid in "${sync_pids[@]}"; do
+  wait "$pid"
+done
+
+cp_pids=()
+drain_cp() {
+  while (( ${#cp_pids[@]} >= 16 )); do
+    wait "${cp_pids[0]}"
+    cp_pids=("${cp_pids[@]:1}")
+  done
+}
 for name in "${reserved_index_dirs[@]}"; do
   aws s3 cp "dist/$name/index.html" "s3://$BUCKET/$locale/$name/index.html" \
-    --cache-control "public, max-age=0, s-maxage=300"
+    --cache-control "public, max-age=0, s-maxage=300" &
+  cp_pids+=($!)
+  drain_cp
   # The port home's Markdown twin, which its footer links.
   if [[ -f "dist/$name/index.md" ]]; then
     aws s3 cp "dist/$name/index.md" "s3://$BUCKET/$locale/$name/index.md" \
-      --cache-control "public, max-age=0, s-maxage=300"
+      --cache-control "public, max-age=0, s-maxage=300" &
+    cp_pids+=($!)
+    drain_cp
   fi
 done
 for path in "${version_files[@]}"; do
   large_json_is_large "dist/$path" && continue
   aws s3 cp "dist/$path" "s3://$BUCKET/$locale/$path" \
-    --cache-control "public, max-age=0, s-maxage=300"
+    --cache-control "public, max-age=0, s-maxage=300" &
+  cp_pids+=($!)
+  drain_cp
 done
 for file in dist/*; do
   [[ -f "$file" ]] || continue
   large_json_is_large "$file" && continue
   aws s3 cp "$file" "s3://$BUCKET/$locale/${file##*/}" \
-    --cache-control "public, max-age=0, s-maxage=300"
+    --cache-control "public, max-age=0, s-maxage=300" &
+  cp_pids+=($!)
+  drain_cp
 done
 if [[ -f dist/robots.txt ]]; then
   aws s3 cp dist/robots.txt "s3://$BUCKET/robots.txt" \
-    --cache-control "public, max-age=0, s-maxage=300"
+    --cache-control "public, max-age=0, s-maxage=300" &
+  cp_pids+=($!)
 fi
+for pid in "${cp_pids[@]}"; do
+  wait "$pid"
+done
 # Every key is its path under dist/, whichever loop above covers its parent.
 large_json_upload dist "s3://$BUCKET/$locale" "public, max-age=0, s-maxage=300"
 

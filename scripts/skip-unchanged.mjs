@@ -18,10 +18,16 @@
 // to the headers publish-root.sh sets moves that date with it
 // (deploy-workflow.test.ts fails until it does).
 
-import { execFileSync } from 'node:child_process'
+import { execFile } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { readFileSync, readdirSync, statSync, utimesSync } from 'node:fs'
+import { readdirSync, statSync } from 'node:fs'
+import { readFile, utimes } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
+import { promisify } from 'node:util'
+
+const execFileAsync = promisify(execFile)
+const HASH_CONCURRENCY = 32
+const LIST_CONCURRENCY = 8
 
 function fail(message) {
   throw new Error(`skip-unchanged: ${message}`)
@@ -45,6 +51,20 @@ function parseArgs(argv) {
   return options
 }
 
+async function mapLimit(items, limit, fn) {
+  if (items.length === 0) return []
+  const results = Array.from({ length: items.length })
+  let next = 0
+  const workers = Array.from({ length: Math.min(limit, items.length) }, async () => {
+    while (next < items.length) {
+      const index = next++
+      results[index] = await fn(items[index], index)
+    }
+  })
+  await Promise.all(workers)
+  return results
+}
+
 /**
  * The local paths, relative to the published directory, that the bucket
  * already holds unchanged and under the current header policy.
@@ -66,38 +86,61 @@ export function unchanged(files, objects, prefix, policySince) {
   }).map(({ path }) => path)
 }
 
-function localFiles(directory) {
-  return readdirSync(directory, { recursive: true, withFileTypes: true })
+export async function localFiles(directory) {
+  const entries = readdirSync(directory, { recursive: true, withFileTypes: true })
     .filter((entry) => entry.isFile())
-    .map((entry) => {
-      const absolute = join(entry.parentPath, entry.name)
-      const bytes = readFileSync(absolute)
-      return {
-        path: absolute.slice(directory.length + 1),
-        size: bytes.length,
-        md5: createHash('md5').update(bytes).digest('hex'),
-      }
-    })
+  return mapLimit(entries, HASH_CONCURRENCY, async (entry) => {
+    const absolute = join(entry.parentPath, entry.name)
+    const bytes = await readFile(absolute)
+    return {
+      path: absolute.slice(directory.length + 1),
+      size: bytes.length,
+      md5: createHash('md5').update(bytes).digest('hex'),
+    }
+  })
 }
 
-function remoteObjects(bucket, prefix) {
-  const out = execFileSync('aws', [
+async function listPrefix(bucket, prefix, delimiter) {
+  const args = [
     's3api', 'list-objects-v2', '--bucket', bucket, '--prefix', prefix,
+    ...(delimiter ? ['--delimiter', delimiter] : []),
     '--query', 'Contents[].{Key: Key, ETag: ETag, Size: Size, LastModified: LastModified}',
     '--output', 'json',
-  ], { encoding: 'utf8', maxBuffer: 1 << 30 })
+  ]
+  const { stdout } = await execFileAsync('aws', args, { encoding: 'utf8', maxBuffer: 1 << 30 })
   // An empty prefix lists as `null`, not `[]`.
-  return JSON.parse(out || 'null') ?? []
+  return JSON.parse(stdout || 'null') ?? []
 }
 
-function main() {
+export async function remoteObjects(bucket, prefix, directory) {
+  const subdirs = directory
+    ? readdirSync(directory, { withFileTypes: true })
+        .filter((entry) => entry.isDirectory())
+        .map((entry) => `${prefix}${entry.name}/`)
+    : []
+  if (subdirs.length === 0) return listPrefix(bucket, prefix)
+  const batches = await mapLimit(
+    [
+      { prefix, delimiter: '/' },
+      ...subdirs.map((subprefix) => ({ prefix: subprefix, delimiter: undefined })),
+    ],
+    LIST_CONCURRENCY,
+    ({ prefix: target, delimiter }) => listPrefix(bucket, target, delimiter),
+  )
+  return batches.flat()
+}
+
+async function main() {
   const options = parseArgs(process.argv.slice(2))
   const directory = resolve(options.dir)
   if (!statSync(directory).isDirectory()) fail(`${options.dir} is not a directory`)
-  const files = localFiles(directory)
-  const skipped = unchanged(files, remoteObjects(options.bucket, options.prefix), options.prefix, options.policySince)
-  for (const path of skipped) utimesSync(join(directory, path), 0, 0)
+  const [files, objects] = await Promise.all([
+    localFiles(directory),
+    remoteObjects(options.bucket, options.prefix, directory),
+  ])
+  const skipped = unchanged(files, objects, options.prefix, options.policySince)
+  await mapLimit(skipped, HASH_CONCURRENCY, (path) => utimes(join(directory, path), 0, 0))
   process.stderr.write(`skip-unchanged: ${skipped.length} of ${files.length} file(s) unchanged, ${files.length - skipped.length} to upload\n`)
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) main()
+if (import.meta.url === `file://${process.argv[1]}`) await main()
