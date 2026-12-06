@@ -60,7 +60,7 @@ concurrency:
 
 jobs:
   plan:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}
       count: ${{ steps.plan.outputs.count }}
@@ -90,7 +90,7 @@ jobs:
   dispatch:
     needs: plan
     if: ${{ !inputs.dry-run && needs.plan.outputs.count != '0' }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     timeout-minutes: 45
     strategy:
       fail-fast: false
@@ -155,7 +155,7 @@ jobs:
     # After a partial failure too, so the ports that did publish reach
     # versions.json; the failed legs still fail the run.
     if: ${{ !cancelled() && needs.dispatch.result != 'skipped' }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     timeout-minutes: 45
     permissions:
       actions: write

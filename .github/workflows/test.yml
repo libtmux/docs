@@ -8,6 +8,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  merge_group:
 
 permissions:
   contents: read
@@ -17,8 +18,34 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  changes:
+    runs-on: ubuntu-slim
+    outputs:
+      python: ${{ steps.filter.outputs.python }}
+      fsharp: ${{ steps.filter.outputs.fsharp }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        id: filter
+        with:
+          filters: |
+            python:
+              - 'packages/api-model/**'
+              - 'scripts/*.py'
+              - 'pyproject.toml'
+              - 'uv.lock'
+              - '.github/workflows/test.yml'
+            fsharp:
+              - 'packages/api-model/**'
+              - 'site/src/data/api/fsharp.json'
+              - '.github/workflows/test.yml'
+
   python:
     name: Python tooling (${{ matrix.python-version }})
+    needs: changes
+    if: github.event_name != 'pull_request' || needs.changes.outputs.python == 'true'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -41,6 +68,8 @@ jobs:
 
   fsharp-records:
     name: F# record extraction (.NET ${{ matrix.sdk }})
+    needs: changes
+    if: github.event_name != 'pull_request' || needs.changes.outputs.fsharp == 'true'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -50,19 +79,38 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
+      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
-          node-version: '26'
-          cache: pnpm
+          runtime: node@26
+          cache: true
+          save-cache: ${{ github.ref == 'refs/heads/main' }}
+          require-lockfile: true
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: ${{ matrix.sdk }}
-      - run: pnpm install --frozen-lockfile
       - name: Extract public F# signatures
         env:
           LIBTMUX_DOCS_FSHARP_SDK: ${{ matrix.sdk }}
         run: node site/node_modules/vitest/vitest.mjs run --root packages/api-model test/fsharp.test.ts
+
+  success:
+    name: Success
+    runs-on: ubuntu-slim
+    if: always()
+    needs: [changes, python, fsharp-records, test]
+    steps:
+      - name: Verify required CI results
+        env:
+          CHANGES_RESULT: ${{ needs.changes.result }}
+          PYTHON_RESULT: ${{ needs.python.result }}
+          FSHARP_RESULT: ${{ needs.fsharp-records.result }}
+          TEST_RESULT: ${{ needs.test.result }}
+        run: |
+          for name in CHANGES_RESULT PYTHON_RESULT FSHARP_RESULT; do
+            val="${!name}"
+            [[ "$val" == success || "$val" == skipped ]] || { echo "$name=$val"; exit 1; }
+          done
+          [[ "$TEST_RESULT" == success ]] || { echo "TEST_RESULT=$TEST_RESULT"; exit 1; }
 
   test:
     runs-on: ubuntu-latest
@@ -72,19 +120,18 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
+      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
-          node-version: '26'
-          cache: pnpm
+          runtime: node@26
+          cache: true
+          save-cache: ${{ github.ref == 'refs/heads/main' }}
+          require-lockfile: true
 
       - name: Install audit tools
         run: |
           ./scripts/apt-get.sh update
           ./scripts/apt-get.sh install --no-install-recommends -y ripgrep fd-find
           sudo ln -s /usr/bin/fdfind /usr/local/bin/fd
-
-      - run: pnpm install --frozen-lockfile
 
       - uses: astral-sh/setup-uv@v10.4.0
         with:
