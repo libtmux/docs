@@ -17,8 +17,42 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  changes:
+    runs-on: ubuntu-slim
+    outputs:
+      python: ${{ steps.filter.outputs.python }}
+      fsharp: ${{ steps.filter.outputs.fsharp }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - id: filter
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          if [[ "$EVENT" != "pull_request" ]] || ! git rev-parse HEAD^ >/dev/null 2>&1; then
+            echo "python=true" >> "$GITHUB_OUTPUT"
+            echo "fsharp=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          changed=$(git diff --name-only HEAD^ HEAD)
+          if printf '%s\n' "$changed" | grep -qE '^(packages/api-model/|pyproject\.toml|uv\.lock|\.github/workflows/test\.yml)'; then
+            echo "python=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "python=false" >> "$GITHUB_OUTPUT"
+          fi
+          if printf '%s\n' "$changed" | grep -qE '^(packages/api-model/|site/|\.github/workflows/test\.yml)'; then
+            echo "fsharp=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "fsharp=false" >> "$GITHUB_OUTPUT"
+          fi
+
   python:
     name: Python tooling (${{ matrix.python-version }})
+    needs: changes
+    if: needs.changes.outputs.python == 'true'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -41,6 +75,8 @@ jobs:
 
   fsharp-records:
     name: F# record extraction (.NET ${{ matrix.sdk }})
+    needs: changes
+    if: needs.changes.outputs.fsharp == 'true'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -97,10 +133,9 @@ jobs:
           node site/node_modules/vitest/vitest.mjs run --root packages/api-model test/concepts.test.ts test/resolver.test.ts test/mentions.test.ts
           node site/node_modules/vitest/vitest.mjs run --root site test/skip-unchanged.test.ts test/publish-prefixes.test.ts test/deploy-workflow.test.ts test/deploy-workflow.outer.test.ts test/native-switchers.test.ts test/native-shell-context.test.ts test/normalize-native-shell.test.ts
 
-  test:
+  source-checks:
+    name: Source, unit, lint, and dev checks
     runs-on: ubuntu-latest
-    outputs:
-      preview-artifact-id: ${{ steps.preview-artifact.outputs.artifact-id }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -118,14 +153,6 @@ jobs:
           sudo ln -s /usr/bin/fdfind /usr/local/bin/fd
 
       - run: pnpm install --frozen-lockfile
-
-      - name: Restore Astro shell build cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: .build-cache
-          key: docs-shell-cache-${{ runner.os }}-${{ runner.arch }}-test-${{ hashFiles('site/src/**', 'packages/**', 'scripts/**') }}
-          restore-keys: |
-            docs-shell-cache-${{ runner.os }}-${{ runner.arch }}-test-
 
       - uses: astral-sh/setup-uv@v10.4.0
         with:
@@ -222,7 +249,6 @@ jobs:
           path: .port-sources/raku
           persist-credentials: false
 
-      # The usage scanner parses library source with the compiler that revision pins; RakuAST can run compile-time code.
       - name: Read the integrated Raku compiler
         id: raku-runtime
         run: |
@@ -234,9 +260,6 @@ jobs:
       - name: Install the Raku scanner dependency
         run: zef install --/test JSON::Fast
 
-      # The exporter tests compile a fixture with the package's own toolchain:
-      # the exact pair the integrated Elixir source pins, read as port-docs.yml
-      # reads it.
       - name: Read integrated Elixir toolchain
         id: elixir-runtime
         run: python3 scripts/read-elixir-toolchain.py .port-sources/elixir
@@ -244,7 +267,6 @@ jobs:
         with:
           otp-version: ${{ steps.elixir-runtime.outputs.otp-version }}
           elixir-version: ${{ steps.elixir-runtime.outputs.elixir-version }}
-          # Exact versions only: a loose match would resolve a moving release.
           version-type: strict
           install-hex: true
 
@@ -292,6 +314,228 @@ jobs:
           printf '%s\n' "$rebar_install_dir" >> "$GITHUB_PATH"
           rebar_ready=true
 
+      - name: Stage and run source checks without full build
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          LIBTMUX_DOCS_CHECKOUT_RUBY: ${{ github.workspace }}/.port-sources/ruby
+          LIBTMUX_DOCS_CHECKOUT_LUA: ${{ github.workspace }}/.port-sources/lua
+          LIBTMUX_DOCS_CHECKOUT_POWERSHELL: ${{ github.workspace }}/.port-sources/powershell
+          LIBTMUX_DOCS_CHECKOUT_JULIA: ${{ github.workspace }}/.port-sources/julia
+          LIBTMUX_DOCS_CHECKOUT_ELIXIR: ${{ github.workspace }}/.port-sources/elixir
+          LIBTMUX_DOCS_CHECKOUT_OCAML: ${{ github.workspace }}/.port-sources/ocaml
+          LIBTMUX_DOCS_CHECKOUT_HASKELL: ${{ github.workspace }}/.port-sources/haskell
+          LIBTMUX_DOCS_CHECKOUT_PERL: ${{ github.workspace }}/.port-sources/perl
+          LIBTMUX_DOCS_CHECKOUT_LISP: ${{ github.workspace }}/.port-sources/lisp
+          LIBTMUX_DOCS_CHECKOUT_ERLANG: ${{ github.workspace }}/.port-sources/erlang
+          LIBTMUX_DOCS_CHECKOUT_RAKU: ${{ github.workspace }}/.port-sources/raku
+          LIBTMUX_DOCS_SKIP_NATIVE_MODEL_PORTS: ruby,lua,powershell,julia,elixir,ocaml,haskell,perl,lisp,erlang,raku
+        run: |
+          node scripts/stage-port-docs.mjs --from-source
+          node scripts/stage-port-docs.mjs --cached --check
+          pnpm test:publication --skip-build
+
+  build-shards:
+    name: Build shard (${{ matrix.shard.id }})
+    runs-on: ubuntu-24.04-arm
+    strategy:
+      fail-fast: false
+      matrix:
+        shard:
+          - id: root
+            flag: --root-only
+          - id: '1-4'
+            flag: --shard 1/4
+          - id: '2-4'
+            flag: --shard 2/4
+          - id: '3-4'
+            flag: --shard 3/4
+          - id: '4-4'
+            flag: --shard 4/4
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Restore Astro shell build cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .build-cache
+          key: docs-shell-cache-${{ runner.os }}-${{ runner.arch }}-${{ github.event_name == 'pull_request' && 'pr' || 'trunk' }}-${{ matrix.shard.id }}-${{ hashFiles('site/src/**', 'packages/**', 'scripts/**') }}
+          restore-keys: |
+            docs-shell-cache-${{ runner.os }}-${{ runner.arch }}-${{ github.event_name == 'pull_request' && 'pr' || 'trunk' }}-${{ matrix.shard.id }}-
+
+      - name: Resolve integrated Ruby and Lua sources
+        id: shard-sources
+        run: |
+          echo "ruby=$(jq -r .revision site/src/data/api/ruby.json)" >> "$GITHUB_OUTPUT"
+          echo "lua=$(jq -r .revision site/src/data/api/lua.json)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v7
+        with:
+          repository: libtmux/libtmux-ruby
+          ref: ${{ steps.shard-sources.outputs.ruby }}
+          path: .port-sources/ruby
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: libtmux/libtmux-lua
+          ref: ${{ steps.shard-sources.outputs.lua }}
+          path: .port-sources/lua
+          persist-credentials: false
+
+      - name: Build site shard (${{ matrix.shard.id }})
+        env:
+          PREVIEW_PREFIX: pr-${{ github.event.pull_request.number }}
+          LIBTMUX_DOCS_CHECKOUT_RUBY: ${{ github.workspace }}/.port-sources/ruby
+          LIBTMUX_DOCS_CHECKOUT_LUA: ${{ github.workspace }}/.port-sources/lua
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            LIBTMUX_DOCS_LOCALES_ROOT="/$PREVIEW_PREFIX" LIBTMUX_DOCS_VERSION="$PREVIEW_PREFIX" \
+              LIBTMUX_DOCS_VERSION_KIND=pr LIBTMUX_DOCS_IS_DEFAULT=false \
+              ./scripts/build-site.sh --versions latest ${{ matrix.shard.flag }}
+          else
+            ./scripts/build-site.sh ${{ matrix.shard.flag }}
+          fi
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: preview-shard-${{ matrix.shard.id }}
+          path: _site
+          if-no-files-found: error
+          retention-days: 1
+
+  test:
+    needs: [source-checks, build-shards]
+    runs-on: ubuntu-latest
+    outputs:
+      preview-artifact-id: ${{ steps.preview-artifact.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+          cache: pnpm
+
+      - name: Install audit tools
+        run: |
+          ./scripts/apt-get.sh update
+          ./scripts/apt-get.sh install --no-install-recommends -y ripgrep fd-find
+          sudo ln -s /usr/bin/fdfind /usr/local/bin/fd
+
+      - run: pnpm install --frozen-lockfile
+
+      - uses: astral-sh/setup-uv@v10.4.0
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+
+      - name: Install Python tooling
+        run: uv sync --locked
+
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: preview-shard-*
+          merge-multiple: true
+          path: _site
+
+      - name: Resolve integrated guide sources
+        id: test-sources
+        run: |
+          {
+            echo "ruby=$(jq -r .revision site/src/data/api/ruby.json)"
+            echo "lua=$(jq -r .revision site/src/data/api/lua.json)"
+            echo "powershell=$(jq -r .revision site/src/data/api/powershell.json)"
+            echo "julia=$(jq -r .revision site/src/data/api/julia.json)"
+            echo "elixir=$(jq -r .revision site/src/data/api/elixir.json)"
+            echo "ocaml=$(jq -r .revision site/src/data/api/ocaml.json)"
+            echo "haskell=$(jq -r .revision site/src/data/api/haskell.json)"
+            echo "perl=$(jq -r .revision site/src/data/api/perl.json)"
+          } >> "$GITHUB_OUTPUT"
+          echo "lisp=$(jq -r .revision site/src/data/api/lisp.json)" >> "$GITHUB_OUTPUT"
+          echo "erlang=$(jq -r .revision site/src/data/api/erlang.json)" >> "$GITHUB_OUTPUT"
+          echo "raku=$(jq -r .revision site/src/data/api/raku.json)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v7
+        with:
+          repository: libtmux/libtmux-ruby
+          ref: ${{ steps.test-sources.outputs.ruby }}
+          path: .port-sources/ruby
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: libtmux/libtmux-lua
+          ref: ${{ steps.test-sources.outputs.lua }}
+          path: .port-sources/lua
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: libtmux/libtmux-powershell
+          ref: ${{ steps.test-sources.outputs.powershell }}
+          path: .port-sources/powershell
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: libtmux/libtmux-julia
+          ref: ${{ steps.test-sources.outputs.julia }}
+          path: .port-sources/julia
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: libtmux/libtmux-elixir
+          ref: ${{ steps.test-sources.outputs.elixir }}
+          path: .port-sources/elixir
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: libtmux/libtmux-ocaml
+          ref: ${{ steps.test-sources.outputs.ocaml }}
+          path: .port-sources/ocaml
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: libtmux/libtmux-haskell
+          ref: ${{ steps.test-sources.outputs.haskell }}
+          path: .port-sources/haskell
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: libtmux/libtmux-perl
+          ref: ${{ steps.test-sources.outputs.perl }}
+          path: .port-sources/perl
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: libtmux/libtmux-lisp
+          ref: ${{ steps.test-sources.outputs.lisp }}
+          path: .port-sources/lisp
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: libtmux/libtmux-erlang
+          ref: ${{ steps.test-sources.outputs.erlang }}
+          path: .port-sources/erlang
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: libtmux/libtmux-raku
+          ref: ${{ steps.test-sources.outputs.raku }}
+          path: .port-sources/raku
+          persist-credentials: false
+
       - name: Stage integrated source guides
         env:
           LIBTMUX_DOCS_CHECKOUT_RUBY: ${{ github.workspace }}/.port-sources/ruby
@@ -309,10 +553,8 @@ jobs:
           node scripts/stage-port-docs.mjs --from-source
           node scripts/stage-port-docs.mjs --cached --check
 
-      # Unit tests, lint, type-check, a real shell build, then the suites that
-      # read built HTML, the link check and the API fidelity check — ordered
-      # cheapest-first inside the script so a failure arrives as early as it
-      # can.
+      # Assemble shards once, run Pagefind and whole-site link checks, then run
+      # production root renders and all output/preview/audit suites.
       - name: test-all
         run: |
           if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
@@ -322,6 +564,8 @@ jobs:
           fi
         env:
           PREVIEW_PREFIX: pr-${{ github.event.pull_request.number }}
+          LIBTMUX_DOCS_SKIP_SOURCE_CHECKS: '1'
+          LIBTMUX_DOCS_ASSEMBLE_ONLY: '1'
           # check-source-links asks the GitHub API whether a pinned revision is public.
           GITHUB_TOKEN: ${{ github.token }}
           LIBTMUX_DOCS_CHECKOUT_RUBY: ${{ github.workspace }}/.port-sources/ruby
@@ -329,14 +573,6 @@ jobs:
           LIBTMUX_DOCS_CHECKOUT_OCAML: ${{ github.workspace }}/.port-sources/ocaml
           LIBTMUX_DOCS_CHECKOUT_LISP: ${{ github.workspace }}/.port-sources/lisp
           LIBTMUX_DOCS_CHECKOUT_RAKU: ${{ github.workspace }}/.port-sources/raku
-          # PowerShell, Julia, Elixir, Haskell and Perl paths stay scoped to guide staging
-          # above, which checks the cache used by ordinary builds. Native API
-          # and MCP export freshness remain owning-port checks, not claims of
-          # this root audit. Elixir's exporter tests run in the unit step; its
-          # committed model is derived again by port-docs.yml at publication.
-          # OCaml's checkout also feeds source-derived usage checks. Its
-          # compiled API is qualified by the owning port's exporter job.
-          # Common Lisp's checkout stays available here so example sources are checked against the exact revision.
           LIBTMUX_DOCS_SKIP_NATIVE_MODEL_PORTS: ruby,lua,powershell,julia,elixir,ocaml,haskell,perl,lisp,erlang,raku
 
       - name: Upload audited preview

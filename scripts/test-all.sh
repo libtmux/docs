@@ -41,7 +41,7 @@ step() { printf '\n\033[1m== %s\033[0m\n' "$1"; }
 
 if [[ "$output_only" == true ]]; then note_skip 'source checks and build (explicit --output-only)'; fi
 
-if [[ "$output_only" == false ]]; then
+if [[ "$output_only" == false && "${LIBTMUX_DOCS_SKIP_SOURCE_CHECKS:-0}" != 1 ]]; then
 step 'cached inventories'
 # The inventories are committed, so this only reports their absence — but a
 # build without them silently produces fewer links rather than failing, which
@@ -330,12 +330,18 @@ pnpm run type-check
 
 step 'fresh browser matrix'
 node site/scripts/check-dev.mjs
+fi
 
 if [[ "$skip_build" == true ]]; then
   printf '\nskipped the build; link and reference checks did not run\n'
   exit 0
 fi
 
+if [[ "$output_only" == false ]]; then
+assemble_args=()
+if [[ "${LIBTMUX_DOCS_ASSEMBLE_ONLY:-0}" == 1 ]]; then
+  assemble_args+=(--assemble-only)
+fi
 # The assembly, not one shell build.
 #
 # This used to run a single `astro build` into a scratch directory, which
@@ -357,7 +363,7 @@ step 'build'
 if [[ -n "$preview" ]]; then
   LIBTMUX_DOCS_LOCALES_ROOT="$preview" LIBTMUX_DOCS_VERSION="${preview#/}" \
     LIBTMUX_DOCS_VERSION_KIND=pr LIBTMUX_DOCS_IS_DEFAULT=false \
-    ./scripts/build-site.sh --versions latest
+    ./scripts/build-site.sh --versions latest "${assemble_args[@]}"
 
   # Production robots, sitemaps and indexing must still render on a PR.
   # Two root locale renders cover those contracts without rebuilding ports.
@@ -378,7 +384,7 @@ if [[ -n "$preview" ]]; then
     cp "$LIBTMUX_DOCS_TEST_PRODUCTION_SITE/en/robots.txt" "$LIBTMUX_DOCS_TEST_PRODUCTION_SITE/robots.txt"
   ) 9>.build.lock
 else
-  ./scripts/build-site.sh
+  ./scripts/build-site.sh "${assemble_args[@]}"
 fi
 fi
 

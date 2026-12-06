@@ -102,14 +102,105 @@ jobs:
           path: resolved/registry.json
           if-no-files-found: error
 
+  build-shards:
+    if: |
+      github.event_name != 'pull_request' &&
+      (github.event_name != 'schedule' || needs.registry.outputs.changed == 'true')
+    needs: [locales, registry]
+    runs-on: ubuntu-24.04-arm
+    strategy:
+      fail-fast: false
+      matrix:
+        shard:
+          - id: root
+            flag: --root-only
+          - id: '1-4'
+            flag: --shard 1/4
+          - id: '2-4'
+            flag: --shard 2/4
+          - id: '3-4'
+            flag: --shard 3/4
+          - id: '4-4'
+            flag: --shard 4/4
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          filter: blob:none
+
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Restore Astro shell build cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .build-cache
+          key: docs-shell-cache-${{ runner.os }}-${{ runner.arch }}-en-${{ matrix.shard.id }}-${{ hashFiles('site/src/**', 'packages/**', 'scripts/**') }}
+          restore-keys: |
+            docs-shell-cache-${{ runner.os }}-${{ runner.arch }}-en-${{ matrix.shard.id }}-
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: resolved-registry
+          path: resolved
+
+      - name: Build from the resolved package registry
+        run: cp resolved/registry.json site/src/data/registry.json
+
+      - name: Resolve integrated Ruby and Lua sources
+        id: shard-sources
+        run: |
+          echo "ruby=$(jq -r .revision site/src/data/api/ruby.json)" >> "$GITHUB_OUTPUT"
+          echo "lua=$(jq -r .revision site/src/data/api/lua.json)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v7
+        with:
+          repository: libtmux/libtmux-ruby
+          ref: ${{ steps.shard-sources.outputs.ruby }}
+          path: .port-sources/ruby
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: libtmux/libtmux-lua
+          ref: ${{ steps.shard-sources.outputs.lua }}
+          path: .port-sources/lua
+          persist-credentials: false
+
+      - name: Build production documentation shard (${{ matrix.shard.id }})
+        working-directory: site
+        env:
+          LIBTMUX_DOCS_VERSION: latest
+          LIBTMUX_DOCS_VERSION_KIND: trunk
+          LIBTMUX_DOCS_IS_DEFAULT: 'true'
+          LIBTMUX_DOCS_BASE: /en/
+          LIBTMUX_DOCS_ROOT: /en/
+          LIBTMUX_DOCS_LOCALE: en
+          LIBTMUX_DOCS_PORT_ROOT: /en
+          LIBTMUX_DOCS_SITE: https://libtmux.org
+          LIBTMUX_DOCS_CHECKOUT_RUBY: ${{ github.workspace }}/.port-sources/ruby
+          LIBTMUX_DOCS_CHECKOUT_LUA: ${{ github.workspace }}/.port-sources/lua
+        run: pnpm --workspace-root build:site --versions latest ${{ matrix.shard.flag }}
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: shell-shard-${{ matrix.shard.id }}
+          path: _site
+          if-no-files-found: error
+          retention-days: 1
+
   build:
     # A scheduled run rebuilds only when the registry moved; a push or a
     # manual run always does.
     if: |
       github.event_name != 'pull_request' &&
       (github.event_name != 'schedule' || needs.registry.outputs.changed == 'true')
-    needs: [locales, registry]
-    runs-on: ubuntu-latest
+    needs: [locales, registry, build-shards]
+    runs-on: ubuntu-24.04-arm
     strategy:
       # One build per locale. Astro's base changes the URLs a build emits, and
       # a build carries exactly one, so a locale is a separate build rather
@@ -133,15 +224,6 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      - name: Restore Astro shell build cache
-        if: matrix.locale == 'en'
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: .build-cache
-          key: docs-shell-cache-${{ runner.os }}-${{ runner.arch }}-${{ matrix.locale }}-${{ hashFiles('site/src/**', 'packages/**', 'scripts/**') }}
-          restore-keys: |
-            docs-shell-cache-${{ runner.os }}-${{ runner.arch }}-${{ matrix.locale }}-
-
       - uses: actions/download-artifact@v8
         with:
           name: resolved-registry
@@ -150,33 +232,12 @@ jobs:
       - name: Build from the resolved package registry
         run: cp resolved/registry.json site/src/data/registry.json
 
-      - name: Resolve integrated Ruby and Lua sources
-        if: matrix.locale == 'en'
-        id: integrated-sources
-        run: |
-          echo "ruby=$(jq -r .revision site/src/data/api/ruby.json)" >> "$GITHUB_OUTPUT"
-          echo "lua=$(jq -r .revision site/src/data/api/lua.json)" >> "$GITHUB_OUTPUT"
-
-      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         if: matrix.locale == 'en'
         with:
-          repository: libtmux/libtmux-ruby
-          ref: ${{ steps.integrated-sources.outputs.ruby }}
-          path: .port-sources/ruby
-          persist-credentials: false
-      - uses: actions/checkout@v7
-        if: matrix.locale == 'en'
-        with:
-          repository: libtmux/libtmux-lua
-          ref: ${{ steps.integrated-sources.outputs.lua }}
-          path: .port-sources/lua
-          persist-credentials: false
-
-      - name: Install assembly tools
-        if: matrix.locale == 'en'
-        run: |
-          ./scripts/apt-get.sh update
-          ./scripts/apt-get.sh install --no-install-recommends -y ripgrep
+          pattern: shell-shard-*
+          merge-multiple: true
+          path: _site
 
       - name: Build production documentation
         working-directory: site
@@ -194,11 +255,9 @@ jobs:
           # only, so every locale links across to them.
           LIBTMUX_DOCS_PORT_ROOT: /en
           LIBTMUX_DOCS_SITE: https://libtmux.org
-          LIBTMUX_DOCS_CHECKOUT_RUBY: ${{ github.workspace }}/.port-sources/ruby
-          LIBTMUX_DOCS_CHECKOUT_LUA: ${{ github.workspace }}/.port-sources/lua
         run: |
           if [[ '${{ matrix.locale }}' == en ]]; then
-            pnpm --workspace-root build:site --versions latest
+            pnpm --workspace-root build:site --versions latest --assemble-only
           else
             pnpm build
           fi
@@ -304,12 +363,9 @@ jobs:
   publish-root:
     needs: [locales, build, check-publish]
     if: github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04-arm
     strategy:
-      # Serially, not in parallel: every leg writes the bucket-root files
-      # (robots.txt) and creates an invalidation, and two legs racing there
-      # would have one of them win arbitrarily.
-      max-parallel: 1
+      fail-fast: false
       matrix:
         locale: ${{ fromJSON(needs.locales.outputs.list) }}
     environment: docs

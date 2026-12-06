@@ -182,7 +182,8 @@ describe('production shell publication boundaries', { timeout: 30_000 }, () => {
       ...PORTS.flatMap((port) => ['index.html', 'index.md'].map((file) => `s3://docs-test/${locale}/${port.slug}/${file}`)),
       ...PORTS.filter((port) => !PORT_TREES.includes(port.slug))
         .flatMap((port) => ['index.html', 'docs.json'].map((file) => `s3://docs-test/${locale}/${port.slug}/latest/${file}`)),
-      `s3://docs-test/${locale}/index.html`, `s3://docs-test/${locale}/robots.txt`, 's3://docs-test/robots.txt',
+      `s3://docs-test/${locale}/index.html`, `s3://docs-test/${locale}/robots.txt`,
+      ...(locale === 'en' ? ['s3://docs-test/robots.txt'] : []),
     ].sort())
   })
 

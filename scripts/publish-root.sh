@@ -270,7 +270,7 @@ for file in dist/*; do
   cp_pids+=($!)
   drain_cp
 done
-if [[ -f dist/robots.txt ]]; then
+if [[ "$locale" == "$port_locale" && -f dist/robots.txt ]]; then
   aws s3 cp dist/robots.txt "s3://$BUCKET/robots.txt" \
     --cache-control "public, max-age=0, s-maxage=300" &
   cp_pids+=($!)

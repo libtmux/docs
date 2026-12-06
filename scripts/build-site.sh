@@ -23,6 +23,9 @@ Usage: scripts/build-site.sh [options]
   --skip-refs           Skip native reference renderers (selected-source MCP is required)
   --no-cache            Rebuild every shell even if its inputs are unchanged
   --skip-pagefind       Skip the final Pagefind indexing pass
+  --root-only           Build only shared locale root shells and seed manifest
+  --shard I/N           Build only port shard I of N (1-indexed), skipping root & Pagefind
+  --assemble-only       Assemble, index (Pagefind), and link-check pre-built shards in _site
   -h, --help            Show this message
 USAGE
 }
@@ -32,6 +35,11 @@ versions_explicit=0
 ports_filter=""
 skip_refs=0
 skip_pagefind=0
+root_only=0
+shard_spec=""
+shard_index=0
+shard_total=0
+assemble_only=0
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -56,6 +64,28 @@ while [ $# -gt 0 ]; do
       no_cache=1
       shift
       ;;
+    --root-only)
+      root_only=1
+      shift
+      ;;
+    --shard)
+      shard_spec="$2"
+      if [[ ! "$shard_spec" =~ ^([1-9][0-9]*)/([1-9][0-9]*)$ ]]; then
+        printf 'build-site: error: invalid --shard %s (expected I/N, e.g. 1/4)\n' "$shard_spec" >&2
+        exit 1
+      fi
+      shard_index="${BASH_REMATCH[1]}"
+      shard_total="${BASH_REMATCH[2]}"
+      if [ "$shard_index" -gt "$shard_total" ]; then
+        printf 'build-site: error: invalid --shard %s: shard index exceeds total\n' "$shard_spec" >&2
+        exit 1
+      fi
+      shift 2
+      ;;
+    --assemble-only)
+      assemble_only=1
+      shift
+      ;;
     -h | --help)
       usage
       exit 0
@@ -67,6 +97,11 @@ while [ $# -gt 0 ]; do
       ;;
   esac
 done
+
+if [ $((root_only + assemble_only + (shard_index > 0 ? 1 : 0))) -gt 1 ]; then
+  printf 'build-site: error: --root-only, --shard, and --assemble-only are mutually exclusive\n' >&2
+  exit 1
+fi
 
 if [ "$versions_explicit" -eq 0 ] && [ -n "${LIBTMUX_DOCS_VERSION:-}" ]; then
   versions_arg="$LIBTMUX_DOCS_VERSION"
@@ -358,7 +393,9 @@ fi
 node "$script_dir/gen-example-sources.mjs"
 node "$script_dir/gen-mentions.mjs"
 
-rm -rf "$out_dir"
+if [ "$assemble_only" -eq 0 ]; then
+  rm -rf "$out_dir"
+fi
 mkdir -p "$out_dir"
 
 # ---------------------------------------------------------------------------
@@ -1000,42 +1037,53 @@ build_reference() {
 # 1. Shared shell, shared prose — always built once, at the site root.
 # ---------------------------------------------------------------------------
 
-log "building shell root (shared prose)"
-# One build per locale. SITE_ROOT is a single value per invocation, so a
-# build emitting two locales gave one of them the other's prefix — a Japanese
-# page whose every link pointed into /en/.
-for shell_locale in $(list_locales); do
-  log "building the shell for $shell_locale (base=$LIBTMUX_DOCS_LOCALES_ROOT/$shell_locale/)"
-  LIBTMUX_DOCS_PORT="" LIBTMUX_DOCS_NATIVE_CONTEXT="" \
-    LIBTMUX_DOCS_LOCALE="$shell_locale" \
-    LIBTMUX_DOCS_ROOT="${LIBTMUX_DOCS_LOCALES_ROOT:-}/$shell_locale/" \
-    build_shell "$LIBTMUX_DOCS_LOCALES_ROOT/$shell_locale/" "$root_version" "trunk" "true" "latest" "$assembly_out/$shell_locale"
-done
+if [ "$assemble_only" -eq 0 ] && [ -z "$shard_spec" ]; then
+  log "building shell root (shared prose)"
+  # One build per locale. SITE_ROOT is a single value per invocation, so a
+  # build emitting two locales gave one of them the other's prefix — a Japanese
+  # page whose every link pointed into /en/.
+  for shell_locale in $(list_locales); do
+    log "building the shell for $shell_locale (base=$LIBTMUX_DOCS_LOCALES_ROOT/$shell_locale/)"
+    LIBTMUX_DOCS_PORT="" LIBTMUX_DOCS_NATIVE_CONTEXT="" \
+      LIBTMUX_DOCS_LOCALE="$shell_locale" \
+      LIBTMUX_DOCS_ROOT="${LIBTMUX_DOCS_LOCALES_ROOT:-}/$shell_locale/" \
+      build_shell "$LIBTMUX_DOCS_LOCALES_ROOT/$shell_locale/" "$root_version" "trunk" "true" "latest" "$assembly_out/$shell_locale"
+  done
 
-# Every port's home page (site/src/pages/[port]/index.astro) is built here,
-# at the root, because its own getStaticPaths() only emits routes for the
-# root base. Save each one now: an ecosystem port's prose pass below is a
-# second full site build rooted at /<slug>/, and that build's own
-# site/src/pages/index.astro (the main landing page, which carries no such
-# guard) lands at exactly this port's index.html in the same output tree —
-# clobbering the port home page just built with a copy of the site
-# homepage. Restored after that pass; see below.
-port_home_snapshots="$scratch/port-homes"
-mkdir -p "$port_home_snapshots"
-while IFS='|' read -r slug _name _versioned _renderer _generator _checkout _ecosystem_host _own_api; do
-  [ -f "$site_out/$slug/index.html" ] && cp "$site_out/$slug/index.html" "$port_home_snapshots/$slug.html"
-done < <(list_ports)
+  # Every port's home page (site/src/pages/[port]/index.astro) is built here,
+  # at the root, because its own getStaticPaths() only emits routes for the
+  # root base. Save each one now: an ecosystem port's prose pass below is a
+  # second full site build rooted at /<slug>/, and that build's own
+  # site/src/pages/index.astro (the main landing page, which carries no such
+  # guard) lands at exactly this port's index.html in the same output tree —
+  # clobbering the port home page just built with a copy of the site
+  # homepage. Restored after that pass; see below.
+  port_home_snapshots="$scratch/port-homes"
+  mkdir -p "$port_home_snapshots"
+  while IFS='|' read -r slug _name _versioned _renderer _generator _checkout _ecosystem_host _own_api; do
+    [ -f "$site_out/$slug/index.html" ] && cp "$site_out/$slug/index.html" "$port_home_snapshots/$slug.html"
+  done < <(list_ports)
 
-# gen-versions.mjs's derived manifest supersedes the static two-entry seed
-# that the root build just copied from site/public/versions.json — the seed
-# exists so the switcher works before any deploy has run this script at
-# all; a local assembly can do better since the checkouts are right here.
-#
-# It is written now so the per-port builds below can read it, then rewritten
-# at the end against what was actually assembled: a git tag is evidence that
-# a release happened, not that its docs were published, and offering a reader
-# a version that 404s is worse than not listing it.
-cp "$manifest" "$site_out/versions.json"
+  # gen-versions.mjs's derived manifest supersedes the static two-entry seed
+  # that the root build just copied from site/public/versions.json — the seed
+  # exists so the switcher works before any deploy has run this script at
+  # all; a local assembly can do better since the checkouts are right here.
+  #
+  # It is written now so the per-port builds below can read it, then rewritten
+  # at the end against what was actually assembled: a git tag is evidence that
+  # a release happened, not that its docs were published, and offering a reader
+  # a version that 404s is worse than not listing it.
+  mkdir -p "$site_out"
+  cp "$manifest" "$site_out/versions.json"
+fi
+
+if [ "$root_only" -eq 1 ]; then
+  printf '\nRoot shell shard complete: %s\n' "$out_dir"
+  printf 'Shell builds: %d cached, %d built\n' \
+    "$(grep -c '^shell-hit$' "$cache_stats" || true)" \
+    "$(grep -c '^shell-miss$' "$cache_stats" || true)"
+  exit 0
+fi
 
 # ---------------------------------------------------------------------------
 # 2/3. Self-hosted ports: shell build per port x version, plus reference
@@ -1045,8 +1093,14 @@ cp "$manifest" "$site_out/versions.json"
 
 summary_rows=()
 
-while IFS='|' read -r slug name versioned renderer generator checkout ecosystem_host own_api; do
-  contains "$ports_filter" "$slug" || continue
+if [ "$assemble_only" -eq 0 ]; then
+  port_idx=0
+  while IFS='|' read -r slug name versioned renderer generator checkout ecosystem_host own_api; do
+    port_idx=$((port_idx + 1))
+    if [ -n "$shard_spec" ]; then
+      (( (port_idx - 1) % shard_total + 1 == shard_index )) || continue
+    fi
+    contains "$ports_filter" "$slug" || continue
 
   if [ "$versioned" != "versioned" ]; then
     # A port whose reference this site does not build. Its prose still
@@ -1159,7 +1213,34 @@ while IFS='|' read -r slug name versioned renderer generator checkout ecosystem_
 
     summary_rows+=("$slug|$version|$renderer|$ref_status|[$generator] $ref_reason")
   done
-done < <(list_ports)
+  done < <(list_ports)
+else
+  mkdir -p "$site_out"
+  [ -f "$site_out/index.html" ] || die "--assemble-only requires pre-built root shard at $site_out"
+  [ -f "$site_out/versions.json" ] || cp "$manifest" "$site_out/versions.json"
+fi
+
+if [ -n "$shard_spec" ]; then
+  printf '\n%-8s %-8s %-14s %-10s %s\n' "PORT" "VERSION" "MODE" "STATUS" "REASON"
+  had_failure=0
+  for row in "${summary_rows[@]}"; do
+    IFS='|' read -r r_slug r_version r_mode r_status r_reason <<<"$row"
+    printf '%-8s %-8s %-14s %-10s %s\n' "$r_slug" "$r_version" "$r_mode" "$r_status" "$r_reason"
+    [ "$r_status" = "failed" ] && had_failure=1
+  done
+  printf '\nShard %s complete: %s\n' "$shard_spec" "$out_dir"
+  printf 'Shell builds: %d cached, %d built\n' \
+    "$(grep -c '^shell-hit$' "$cache_stats" || true)" \
+    "$(grep -c '^shell-miss$' "$cache_stats" || true)"
+  printf 'References:   %d cached, %d built\n' \
+    "$(grep -c '^ref-hit$' "$cache_stats" || true)" \
+    "$(grep -c '^ref-miss$' "$cache_stats" || true)"
+  if [ "$had_failure" -eq 1 ]; then
+    warn "one or more reference generators failed (toolchain present, build broke) — see per-port .log files above"
+    exit 1
+  fi
+  exit 0
+fi
 
 # Compiled native exports and their assets must be complete before indexing.
 node "$script_dir/inject-shell.mjs" --site "$assembly_out"
