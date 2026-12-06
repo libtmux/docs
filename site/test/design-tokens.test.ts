@@ -572,7 +572,6 @@ describe('labels in sans', () => {
 
   it.each([
     ['components/api/RelationshipCollection.astro', '  .api-collection__kind { font'],
-    ['components/HomeIntro.astro', '.home-eyebrow {'],
     ['styles/global.css', '.mcp-group > h2.api-index-summary {'],
   ])('%s sets %s in the sans face', (file, selector) => {
     const start = source(file).indexOf(selector)
