@@ -596,6 +596,10 @@ describe('shell publish', () => {
     expect(skip).toBeGreaterThan(-1)
     expect(skip).toBeLessThan(shell.indexOf('run: bash publish-root.sh'))
     expect(shell).toContain('cp scripts/skip-unchanged.mjs skip-unchanged.mjs')
+
+    const reusableSkip = reusable.indexOf('node publisher/scripts/skip-unchanged.mjs --dir dist')
+    expect(reusableSkip).toBeGreaterThan(-1)
+    expect(reusableSkip).toBeLessThan(reusable.indexOf("Sync to this call's own prefix"))
   })
 })
 
@@ -643,7 +647,7 @@ describe('large JSON in the reusable publisher', { timeout: 30_000 }, () => {
     const directory = workspace(large, ['docs.json', 'guides/_astro/more.json'])
     sync(directory, 'en/py/latest', MUTABLE)
     expect(expectLargeJsonGzipped(directory, 'dist', 's3://docs-test/en/py/latest', MUTABLE)).toEqual([...large].sort())
-    const deleting = recordedCommands(directory).find((args) => args[1] === 'sync')!
+    const deleting = recordedCommands(directory).find((args) => args[1] === 'sync' && args.includes('--delete'))!
     expect(deleting).toContain('--delete')
     expect(deleting.filter((arg, index) => deleting[index - 1] === '--exclude' && arg.endsWith('.json')).sort())
       .toEqual(['_astro/catalog.json', 'reference/data/index.json', 'targets.json'])
