@@ -111,6 +111,11 @@ describe('external links in the built HTML', () => {
     expect(html).toContain('<a href="https://example.com/" data-external-link="example.com">')
   })
 
+  it('marks external links nested inside an svg element', () => {
+    const html = markExternalLinks(page('<svg><a href="https://example.com/">x</a></svg>'))
+    expect(html).toContain('<a href="https://example.com/" data-external-link="example.com">')
+  })
+
   it('does not parse a page that has no absolute link', () => {
     const html = page('<a href="/en/">home</a><p>https://example.com/</p>')
     expect(markExternalLinks(html)).toBe(html)

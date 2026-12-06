@@ -93,7 +93,7 @@ permissions:
 
 jobs:
   identity:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     outputs:
       source-ref: ${{ steps.identity.outputs.source_ref }}
       matrix: ${{ steps.family.outputs.matrix }}
@@ -892,7 +892,7 @@ jobs:
             export UV_FROZEN=true
           fi
           ./scripts/build-site.sh --ports "$LIBTMUX_DOCS_PORT" \
-            --versions "$LIBTMUX_DOCS_VERSION" "${reference_args[@]}" --skip-pagefind
+            --versions "$LIBTMUX_DOCS_VERSION" "${reference_args[@]}" --skip-pagefind --skip-shell
           if [[ "$LIBTMUX_DOCS_PORT" == py ]]; then
             test -s "_site/en/py/$LIBTMUX_DOCS_VERSION/api/objects.inv"
             test -s "_site/en/py/$LIBTMUX_DOCS_VERSION/api/api/index.html"
