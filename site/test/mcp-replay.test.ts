@@ -506,7 +506,7 @@ describe('the replay component', () => {
       expect(rule(css, "html[data-theme-mode='dark'] .mcp-replay__rail"), 'the dark theme\'s brand solids are too dark for a progress mark').toMatch(/--mcp-accent: var\(--color-link, /)
       expect(rule(css, '.mcp-replay__track')).toMatch(/height: var\(--mcp-track\);/)
       expect(css, 'the track is 2.125rem, which the controls bar and the head row both size from').toMatch(/--mcp-track: 2\.125rem;/)
-      expect(rule(css, '.mcp-replay__line')).toMatch(/inset-inline: 0\.625rem;/)
+      expect(rule(css, '.mcp-replay__line')).toMatch(/inset-inline: 0\.875rem;/)
     })
   })
 
@@ -965,24 +965,22 @@ describe('the replay component', () => {
     expect(linked.document.querySelectorAll('.mcp-turn[aria-current="step"]'), 'and is not at rest').toHaveLength(1)
   })
 
-  it('adds Hide preview to the tmux column and Show preview to the stage from script only, remembers the choice, and survives storage that throws', async () => {
+  it('toggles Hide/Show preview from the controls bar, remembers the choice, and survives storage that throws', async () => {
     const quiet = await mount('ts')
-    expect(quiet.document.querySelectorAll('.mcp-replay__sidehead button, .mcp-replay__show'), 'no dead button without script').toHaveLength(0)
-    expect(quiet.document.querySelector('[data-tmux] > .mcp-replay__sidehead:first-child'), 'the head row is drawn empty, so the script moves nothing').not.toBeNull()
+    expect(quiet.document.querySelector('.mcp-replay__sidehead'), 'no wasted head row above the preview').toBeNull()
     const { win, document, root } = await mount('ts', { run: true, reduced: false, interval: 100000 })
     const column = document.querySelector<HTMLElement>('[data-tmux]')!
-    const hide = column.querySelector<HTMLButtonElement>('.mcp-replay__sidehead button')!
-    const show = document.querySelector<HTMLButtonElement>('[data-body] > .mcp-replay__show')!
-    expect(show.parentElement!.firstElementChild, 'first on the stage, so the tab order follows the screen').toBe(show)
-    expect([hide.getAttribute('aria-label'), hide.getAttribute('aria-expanded'), hide.getAttribute('aria-controls')]).toEqual(['Hide preview', 'true', column.id])
-    expect([show.getAttribute('aria-label'), show.getAttribute('aria-expanded'), show.getAttribute('aria-controls')]).toEqual(['Show preview', 'true', column.id])
-    click(win, hide)
+    const toggle = document.querySelector<HTMLButtonElement>('[data-controls] [data-action="preview"]')!
+    expect([toggle.getAttribute('aria-label'), toggle.getAttribute('aria-expanded'), toggle.getAttribute('aria-controls')]).toEqual(['Hide preview', 'true', column.id])
+    click(win, toggle)
     expect([root.hasAttribute('data-preview-hidden'), win.localStorage.getItem('libtmux-docs.replay-preview')]).toEqual([true, 'hidden'])
+    expect([toggle.getAttribute('aria-label'), toggle.getAttribute('aria-expanded')]).toEqual(['Show preview', 'false'])
     click(win, action(document, 'forward'))
     expect(turnsShown(document), 'stepping still works with the preview hidden').toBe(2)
-    click(win, show)
+    click(win, toggle)
     expect([root.hasAttribute('data-preview-hidden'), win.localStorage.getItem('libtmux-docs.replay-preview')]).toEqual([false, null])
-    // Storage that throws leaves the buttons working.
+    expect([toggle.getAttribute('aria-label'), toggle.getAttribute('aria-expanded')]).toEqual(['Hide preview', 'true'])
+    // Storage that throws leaves the button working.
     const broken = new Window({ url: 'https://libtmux.org/en/rs/latest/' })
     windows.push(broken)
     Object.defineProperty(broken, 'localStorage', { configurable: true, get() { throw new Error('storage is blocked') } })
@@ -992,19 +990,16 @@ describe('the replay component', () => {
     target.IntersectionObserver = undefined
     expect(() => broken.eval(`(function() {\n${script}\n})()`)).not.toThrow()
     const alone = broken.document.querySelector('[data-mcp-replay]') as unknown as HTMLElement
-    expect(() => click(broken, broken.document.querySelector('.mcp-replay__sidehead button') as unknown as Element)).not.toThrow()
+    expect(() => click(broken, broken.document.querySelector('[data-controls] [data-action="preview"]') as unknown as Element)).not.toThrow()
     expect(alone.hasAttribute('data-preview-hidden')).toBe(true)
   })
 
-  it('draws a hidden preview from the first paint and keeps the stage height: the sheet reserves the head row and the chat\'s room', () => {
+  it('draws a hidden preview from the first paint and keeps the stage height cleanly at 30rem', () => {
     const css = readFileSync(new URL('../src/styles/mcp-replay.css', import.meta.url), 'utf8')
     expect(css).toMatch(/\.mcp-replay\[data-preview-hidden\] \.mcp-replay__tmux,\s*html\[data-replay-preview\] \.mcp-replay:not\(\[data-live\]\) \.mcp-replay__tmux \{\s*display: none;/)
-    expect(css, 'the chat clears Show preview').toMatch(/\.mcp-replay\[data-preview-hidden\] \.mcp-replay__chat,[^{]*\{\s*padding-top: 3rem;/)
-    expect(css, 'the stacked stage and tmux box grow by what the head row takes, from the first paint of a page with script').toMatch(/html\[data-js\] \.mcp-replay:not\(\.mcp-replay--requests\) \{\s*--mcp-extra: calc\(var\(--mcp-sidehead\) - 0\.75rem\);\s*--mcp-tmux-top: 0rem;/)
-    expect(css, 'and the head row is the controls bar\'s height: its track, its insets and its top border (record 0089)').toMatch(/--mcp-bar: calc\(var\(--mcp-track\) \+ 2 \* var\(--mcp-inset-block\) \+ var\(--mcp-edge\)\);\s*--mcp-sidehead: var\(--mcp-bar\);/)
     expect(css, 'the track is the bar\'s content row').toMatch(/\.mcp-replay__track \{[^}]*height: var\(--mcp-track\);/)
-    expect(css).toMatch(/\.mcp-replay__body \{[^}]*height: calc\(30rem \+ var\(--mcp-extra\)\);/)
-    expect(css, 'the wide stage is 30rem whether or not the column shows').toMatch(/@container \(min-width: 44rem\) \{\s*\.mcp-replay__body \{\s*flex-direction: row;\s*height: 30rem;/)
+    expect(css).toMatch(/\.mcp-replay__body \{[^}]*height: 30rem;/)
+    expect(css, 'the wide stage is 30rem and gives the chat wider room beside the 19.5rem tmux column').toMatch(/@container \(min-width: 44rem\) \{[\s\S]*\.mcp-replay__tmux \{[^}]*flex: 0 0 19\.5rem;/)
   })
 
   it('has no pin button before script runs, and none in the requests-only form', async () => {

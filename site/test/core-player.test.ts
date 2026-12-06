@@ -863,15 +863,19 @@ describe('the player component', () => {
     expect(css, 'print has no rail and does not move the player').toMatch(/@media print \{[^@]*\.home-example-player \{[^}]*margin-inline-start: 0/)
   })
 
-  it('turns Expressive Code\'s own copy button off in the program\'s frames, so core-copy is each frame\'s only one', async () => {
+  it('turns Expressive Code\'s own copy button off in the program\'s frames and puts Copy in the toolbar (or corner when there is no toolbar)', async () => {
     const { document } = await mount({ run: true })
     const frames = [...document.querySelectorAll<HTMLElement>('[data-home-view] .expressive-code')]
     expect(frames).toHaveLength(4)
     for (const frame of frames) {
       expect(frame.getAttribute('data-meta'), 'the fence asks for no frame copy button').toMatch(/\bcopy="off"/)
-      expect(frame.querySelectorAll('.copy, .core-copy')).toHaveLength(1)
       expect(frame.querySelector('.copy'), 'no Expressive Code button beside it').toBeNull()
+      expect(frame.querySelector('.core-copy'), 'no corner copy floating over line 1 when toolbar holds it').toBeNull()
     }
+    expect(document.querySelectorAll('.home-example-toolbar .core-copy')).toHaveLength(1)
+
+    const fallback = await mount({ run: true, single: true })
+    expect(fallback.document.querySelectorAll('[data-home-view="full"] .expressive-code .core-copy')).toHaveLength(1)
   })
 
   it('marks and numbers the calls of a program that has a single view, which is its full one', async () => {
@@ -896,17 +900,19 @@ describe('the player component', () => {
     const { document, win } = await mount({ run: true })
     const written: string[] = []
     Object.defineProperty(win.navigator, 'clipboard', { configurable: true, value: { writeText: async (text: string) => { written.push(text) } } })
-    const copy = (view: string) => document.querySelector<HTMLButtonElement>(`[data-home-view="${view}"] .core-copy`)!
-    expect(copy('concise').getAttribute('aria-label')).toBe('Copy the program')
-    click(win, copy('concise'))
+    const copy = document.querySelector<HTMLButtonElement>('.home-example-toolbar .core-copy')!
+    expect(copy.getAttribute('aria-label')).toBe('Copy the program')
+    expect(copy.querySelector('.core-copy__label')!.textContent).toBe('Copy')
+    click(win, copy)
     await new Promise((resolve) => setTimeout(resolve, 0))
     expect(written).toEqual([code('concise')])
-    expect(copy('concise').hasAttribute('data-copied')).toBe(true)
-    expect(copy('concise').parentElement!.querySelector('[role="status"]')!.textContent).toBe('Program copied.')
+    expect(copy.hasAttribute('data-copied')).toBe(true)
+    expect(copy.querySelector('.core-copy__label')!.textContent).toBe('Copied')
+    expect(copy.parentElement!.querySelector('[role="status"]')!.textContent).toBe('Program copied.')
     const errors = document.querySelector<HTMLInputElement>('[data-example-errors]')!
     errors.checked = true
     errors.dispatchEvent(new win.Event('change', { bubbles: true }) as unknown as Event)
-    click(win, copy('errors'))
+    click(win, copy)
     await new Promise((resolve) => setTimeout(resolve, 0))
     expect(written.at(-1)).toBe(code('errors'))
   })
@@ -914,7 +920,7 @@ describe('the player component', () => {
   it('says a copy failed, and keeps the reader able to select the code', async () => {
     const { document, win } = await mount({ run: true })
     Object.defineProperty(win.navigator, 'clipboard', { configurable: true, value: { writeText: async () => { throw new Error('denied') } } })
-    const button = document.querySelector<HTMLButtonElement>('[data-home-view="concise"] .core-copy')!
+    const button = document.querySelector<HTMLButtonElement>('.home-example-toolbar .core-copy')!
     click(win, button)
     await new Promise((resolve) => setTimeout(resolve, 0))
     expect(button.hasAttribute('data-copied')).toBe(false)
@@ -1021,22 +1027,20 @@ describe('the player component', () => {
     expect(count((await mount({ run: true, search: '?step=999' })).document), 'a step past the end is the end').toBe(`${calls}/${calls}`)
   })
 
-  it('adds Hide preview to the side column and Show preview beside each copy button from script only, and remembers the choice', async () => {
+  it('toggles Hide/Show preview directly from the controls bar and remembers the choice', async () => {
     const quiet = await mount()
-    expect(quiet.document.querySelectorAll('.mcp-replay__sidehead button, .core-show'), 'no dead button without script').toHaveLength(0)
-    expect(quiet.document.querySelector('.core-player__side > .mcp-replay__sidehead:first-child'), 'the head row is drawn empty, so the script moves nothing').not.toBeNull()
+    expect(quiet.document.querySelector('.mcp-replay__sidehead'), 'no wasted head row above the preview').toBeNull()
     const { document, win } = await mount({ run: true })
     const side = document.querySelector<HTMLElement>('.core-player__side')!
-    const hide = side.querySelector<HTMLButtonElement>('.mcp-replay__sidehead button')!
-    expect([hide.getAttribute('aria-label'), hide.getAttribute('aria-expanded'), hide.getAttribute('aria-controls')]).toEqual(['Hide preview', 'true', side.id])
-    const shows = [...document.querySelectorAll<HTMLButtonElement>('.expressive-code .core-show')]
-    expect(shows, 'one beside each view\'s copy button').toHaveLength(document.querySelectorAll('.expressive-code .core-copy').length)
-    for (const show of shows) expect([show.nextElementSibling?.className, show.getAttribute('aria-label'), show.getAttribute('aria-controls')], 'before the copy button, so the tab order follows the screen').toEqual(['core-copy', 'Show preview', side.id])
+    const toggle = document.querySelector<HTMLButtonElement>('[data-controls] [data-action="preview"]')!
+    expect([toggle.getAttribute('aria-label'), toggle.getAttribute('aria-expanded'), toggle.getAttribute('aria-controls')]).toEqual(['Hide preview', 'true', side.id])
     const card = document.querySelector('.home-example-player')!
-    click(win, hide)
+    click(win, toggle)
     expect([card.hasAttribute('data-preview-hidden'), win.localStorage.getItem('libtmux-docs.core-player-preview')]).toEqual([true, 'hidden'])
-    click(win, shows[0]!)
+    expect([toggle.getAttribute('aria-label'), toggle.getAttribute('aria-expanded')]).toEqual(['Show preview', 'false'])
+    click(win, toggle)
     expect([card.hasAttribute('data-preview-hidden'), win.localStorage.getItem('libtmux-docs.core-player-preview')]).toEqual([false, null])
+    expect([toggle.getAttribute('aria-label'), toggle.getAttribute('aria-expanded')]).toEqual(['Hide preview', 'true'])
     click(win, document.querySelector('[data-action="forward"]')!)
     expect(count(document), 'stepping still works with the preview hidden').toMatch(/^1\//)
   })

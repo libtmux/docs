@@ -375,23 +375,41 @@ export interface PreviewOptions {
   key: string
   /** The column that folds away: the tmux and the result, or the tmux. It gets an id when it has none. */
   column: HTMLElement
-  /** The row at the column's top end that holds Hide preview. The markup draws it empty, so adding the button moves nothing. */
-  head: HTMLElement
-  /** Where Show preview goes: before the code's copy button, or at the chat's top end. A button is added to each, ahead of `before` (or last), so the tab order follows the visual one. */
-  places: { parent: HTMLElement; before?: Element | null }[]
-  /** The class that places a Show preview button in its host. The controls' own class, `mcp-replay__button`, draws it, as it draws Hide preview. */
-  showClass: string
+  /** In-place controls-bar toggle button (`[data-action="preview"]`); when supplied, no separate head row or show buttons are inserted. */
+  toggle?: HTMLButtonElement | null
+  /** Legacy head row that holds Hide preview when no in-place `toggle` is supplied. */
+  head?: HTMLElement | null
+  /** Legacy Show preview places when no in-place `toggle` is supplied. */
+  places?: { parent: HTMLElement; before?: Element | null }[]
+  /** Legacy Show preview class when no in-place `toggle` is supplied. */
+  showClass?: string
 }
 
 /**
- * Hide preview (record 0081): the column folds away and the code or chat takes the full width at the same height. Both
- * buttons are drawn here, never in the markup, so a page without script has no dead button. The player root says
- * `data-preview-hidden` while the column is hidden. A stored choice is also on `<html>` before the first paint
- * (`ThemeScript.astro`), so a returning reader's page is drawn that way and nothing moves when this binds.
+ * Hide preview (record 0081): the column folds away and the code or chat takes the full width at the same height.
+ * With an in-place controls button (`toggle`), that button stays visible and switches its label and icon between
+ * Hide preview and Show preview. Legacy callers passing `head` and `places` inject separate Hide/Show buttons.
  */
-export function bindPreview(root: HTMLElement, { key, column, head, places, showClass }: PreviewOptions) {
+export function bindPreview(root: HTMLElement, { key, column, toggle, head, places = [], showClass = '' }: PreviewOptions) {
   const doc = root.ownerDocument
   if (!column.id) column.id = `replay-preview-${++previews}`
+  if (toggle) {
+    toggle.setAttribute('aria-controls', column.id)
+    const apply = (hidden: boolean) => {
+      const label = hidden ? 'Show preview' : 'Hide preview'
+      root.toggleAttribute('data-preview-hidden', hidden)
+      toggle.setAttribute('aria-expanded', String(!hidden))
+      toggle.setAttribute('aria-label', label)
+      toggle.title = label
+    }
+    toggle.addEventListener('click', () => {
+      const hidden = !root.hasAttribute('data-preview-hidden')
+      apply(hidden)
+      remember(key, hidden)
+    })
+    apply(hiddenBefore(key))
+    return
+  }
   const draw = (label: string, paths: string, className: string) => {
     const button = doc.createElement('button')
     button.type = 'button'
@@ -403,7 +421,7 @@ export function bindPreview(root: HTMLElement, { key, column, head, places, show
     return button
   }
   const hide = draw('Hide preview', PANE_SHOWN, 'mcp-replay__button')
-  head.append(hide)
+  head?.append(hide)
   const shows = places.map(({ parent, before }) => { const button = draw('Show preview', PANE_HIDDEN, `mcp-replay__button ${showClass}`); parent.insertBefore(button, before ?? null); return button })
   const apply = (hidden: boolean) => {
     root.toggleAttribute('data-preview-hidden', hidden)

@@ -87,7 +87,6 @@ const tips = steps.map((step, index) => ({ call: step.label, text: noteParts(ind
 ---
 <HomeExample port={port} language={language} example={example} heading={false} options={options} run={run} views={shownViews}>
   <div slot="beside" class="core-player__side" id={`core-preview-${port}-${capabilityId}`} data-core-plan={JSON.stringify(views)} data-core-tips={JSON.stringify(tips)} data-opening={String(opening)} data-autoplay={autoplay ? '' : undefined} data-hang-n={hangN > 1 ? String(Math.min(hangN, 4)) : undefined}>
-    <div class="mcp-replay__sidehead" data-sidehead></div>
     <div class="core-player__tmux" data-tmux role="group" aria-label="tmux state after the call shown">
       {frames.map((frame) => (
         <div class="mcp-frame" data-frame={frame.done} data-off={frame.done === openingFrame ? undefined : ''}>
@@ -376,38 +375,60 @@ const tips = steps.map((step, index) => ({ call: step.label, text: noteParts(ind
     }
     player.refresh()
 
-    // The program as shown, with the choices above it as selected, and never the markers.
-    const copyPlaces: { parent: HTMLElement; before: Element | null }[] = []
-    for (const view of Object.keys(plan)) {
-      const frame = root.querySelector<HTMLElement>(`[data-home-view="${view}"] .expressive-code`)
-      if (!frame) continue
-      const button = document.createElement('button')
-      button.type = 'button'
-      button.className = 'core-copy'
-      button.setAttribute('aria-label', 'Copy the program')
-      button.title = 'Copy the program'
-      button.innerHTML = COPY_ICON
-      const said = document.createElement('span')
-      said.className = 'sr-only'
-      said.setAttribute('role', 'status')
-      said.setAttribute('aria-live', 'polite')
+    // When the code panel has a toolbar (+ Error handling / + Cleanup), place one Copy button right-aligned inside it so nothing floats over line 1. Single-view players without a toolbar keep the corner icon button.
+    const wireCopy = (button: HTMLButtonElement, said: HTMLElement, textOf: () => string, labelEl?: HTMLElement) => {
       let reset: ReturnType<typeof setTimeout> | undefined
       button.addEventListener('click', async () => {
-        const program = codeLines(view).map((line) => line.textContent).join('\n')
+        const program = textOf()
         let copied = false
         try { await navigator.clipboard.writeText(program); copied = true } catch { /* The reader can still select the code. */ }
         said.textContent = copied ? 'Program copied.' : 'Copy failed. Select the code and copy it.'
         if (!copied) return
         button.toggleAttribute('data-copied', true)
         button.title = 'Copied'
+        if (labelEl) labelEl.textContent = 'Copied'
         clearTimeout(reset)
-        reset = setTimeout(() => { button.removeAttribute('data-copied'); button.title = 'Copy the program' }, 1500)
+        reset = setTimeout(() => {
+          button.removeAttribute('data-copied')
+          button.title = 'Copy the program'
+          if (labelEl) labelEl.textContent = 'Copy'
+        }, 1500)
       })
-      frame.append(button, said)
-      copyPlaces.push({ parent: frame, before: button })
     }
-    // Hide preview sits at the side's top end, Show preview before each view's copy button; both come from here, so a page without script has neither.
-    bindPreview(card, { key: PREVIEW_KEY, column: side, head: side.querySelector<HTMLElement>('[data-sidehead]')!, places: copyPlaces, showClass: 'core-show' })
+    const toolbar = root.querySelector<HTMLElement>('.home-example-toolbar')
+    if (toolbar) {
+      const button = document.createElement('button')
+      button.type = 'button'
+      button.className = 'core-copy'
+      button.setAttribute('aria-label', 'Copy the program')
+      button.title = 'Copy the program'
+      button.innerHTML = `${COPY_ICON}<span class="core-copy__label">Copy</span>`
+      const said = document.createElement('span')
+      said.className = 'sr-only'
+      said.setAttribute('role', 'status')
+      said.setAttribute('aria-live', 'polite')
+      const labelEl = button.querySelector<HTMLElement>('.core-copy__label')!
+      wireCopy(button, said, () => codeLines(viewName()).map((line) => line.textContent).join('\n'), labelEl)
+      toolbar.append(button, said)
+    } else {
+      for (const view of Object.keys(plan)) {
+        const frame = root.querySelector<HTMLElement>(`[data-home-view="${view}"] .expressive-code`)
+        if (!frame) continue
+        const button = document.createElement('button')
+        button.type = 'button'
+        button.className = 'core-copy'
+        button.setAttribute('aria-label', 'Copy the program')
+        button.title = 'Copy the program'
+        button.innerHTML = COPY_ICON
+        const said = document.createElement('span')
+        said.className = 'sr-only'
+        said.setAttribute('role', 'status')
+        said.setAttribute('aria-live', 'polite')
+        wireCopy(button, said, () => codeLines(view).map((line) => line.textContent).join('\n'))
+        frame.append(button, said)
+      }
+    }
+    bindPreview(card, { key: PREVIEW_KEY, column: side, toggle: card.querySelector<HTMLButtonElement>('[data-action="preview"]') })
 
     const code = root.querySelector<HTMLElement>('.home-example-stage')!
     new ResizeObserver(matchProgramSize).observe(code)

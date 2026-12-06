@@ -401,5 +401,27 @@ describe('the replay player', () => {
       expect(() => press(show)).not.toThrow()
       expect(hidden()).toBe(false)
     })
+
+    it('supports an in-place controls bar preview toggle button without creating extra buttons', () => {
+      const { win, document, root } = bind()
+      const column = document.getElementById('column')!
+      const toggle = document.createElement('button')
+      toggle.type = 'button'
+      toggle.dataset.action = 'preview'
+      document.querySelector('[data-controls]')!.append(toggle)
+      ;(win as unknown as { __bindPreview: (r: HTMLElement, o: { key: string; column: HTMLElement; toggle: HTMLButtonElement }) => void }).__bindPreview(root, { key: KEY, column, toggle })
+      expect(toggle.getAttribute('aria-label')).toBe('Hide preview')
+      expect(toggle.getAttribute('aria-expanded')).toBe('true')
+      expect(toggle.getAttribute('aria-controls')).toBe(column.id)
+      toggle.dispatchEvent(new win.MouseEvent('click', { bubbles: true }) as unknown as Event)
+      expect(root.hasAttribute('data-preview-hidden')).toBe(true)
+      expect(toggle.getAttribute('aria-label')).toBe('Show preview')
+      expect(toggle.getAttribute('aria-expanded')).toBe('false')
+      expect(win.localStorage.getItem(KEY)).toBe('hidden')
+      toggle.dispatchEvent(new win.MouseEvent('click', { bubbles: true }) as unknown as Event)
+      expect(root.hasAttribute('data-preview-hidden')).toBe(false)
+      expect(toggle.getAttribute('aria-label')).toBe('Hide preview')
+      expect(win.localStorage.getItem(KEY)).toBeNull()
+    })
   })
 })

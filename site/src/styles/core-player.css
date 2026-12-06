@@ -106,7 +106,7 @@
   scrollbar-gutter: stable;
 }
 
-.home-example[data-player] .home-example-player .home-example-stage > .home-example-code > .home-example-view .expressive-code pre > code {
+.home-example[data-player] .home-example-player .home-example-stage > .home-example-code:not(:has(> .home-example-toolbar)) > .home-example-view .expressive-code pre > code {
   padding-inline-end: 2.5rem;
 }
 
@@ -303,15 +303,52 @@ html[data-theme-mode="dark"] .home-example-view {
  * the keyboard. It stays drawn at rest, unlike a code frame's, which appears with the frame. Show preview shares its place, not its look:
  * the controls' class (`.mcp-replay__button`) draws it, as it draws Hide preview and the controls bar's own buttons.
  */
-.expressive-code .core-copy,
-.expressive-code .core-show {
+/*
+ * Copy button inside .home-example-toolbar when the example has view toggles, right-aligned so nothing floats over code text.
+ * Single-view players with no toolbar keep the corner icon fallback inside .expressive-code.
+ */
+.home-example-toolbar .core-copy {
+  margin-inline-start: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  height: 1.5rem;
+  padding: 0 0.5rem;
+  border: 0;
+  border-radius: 0.25rem;
+  background: none;
+  color: var(--color-muted);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.home-example-toolbar .core-copy svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.home-example-toolbar .core-copy:hover {
+  background: var(--color-surface-hover);
+  color: var(--ec-codeFg, var(--text-color));
+}
+
+.home-example-toolbar .core-copy:focus-visible {
+  outline: 2px solid var(--focus-ring-color, currentColor);
+  outline-offset: -2px;
+}
+
+.home-example-toolbar .core-copy[data-copied] {
+  color: var(--color-link);
+}
+
+.expressive-code .core-copy {
   position: absolute;
   top: 0.375rem;
   right: 1rem;
   z-index: 2;
-}
-
-.expressive-code .core-copy {
   display: grid;
   place-items: center;
   width: 2rem;
@@ -343,18 +380,9 @@ html[data-theme-mode="dark"] .home-example-view {
   outline-offset: 2px;
 }
 
-/* Show preview sits 0.5rem left of the copy button, and is there only while the preview is hidden. */
-.expressive-code .core-show {
-  right: 3.5rem;
-}
-
-.home-example-player:not([data-preview-hidden]) .expressive-code .core-show {
-  display: none;
-}
-
 @media print {
   .expressive-code .core-copy,
-  .expressive-code .core-show,
+  .home-example-toolbar .core-copy,
   .expressive-code .core-hang {
     display: none;
   }
@@ -373,12 +401,7 @@ html[data-theme-mode="dark"] .home-example-view {
 
 .core-player__tmux {
   flex: none;
-  padding: 0.5rem 0.75rem 0.25rem;
-}
-
-/* The head row above holds Hide preview and takes the padding's place; a page without script has no row. */
-html[data-js] .mcp-replay__sidehead + .core-player__tmux {
-  padding-top: 0;
+  padding: 0.75rem 0.75rem 0.25rem;
 }
 
 .core-player__tmux .mcp-tmux {
@@ -519,11 +542,12 @@ html[data-js] .core-player__results > .core-result[data-off] {
   margin-top: 0.5rem;
 }
 
-/* The returned value is the site's own highlighted JSON in a box of its own; the box draws the one border. */
+/* The returned value sits cleanly in an inset block without a redundant outer border. */
 .core-result__value {
   overflow: auto;
-  border: 1px solid var(--color-edge);
+  border: 0;
   border-radius: 0.375rem;
+  background: var(--color-background-secondary);
   font-size: 0.75rem;
 }
 
@@ -533,14 +557,15 @@ html[data-js] .core-player__results > .core-result[data-off] {
   margin: 0;
   border: 0;
   border-radius: 0;
+  background: transparent;
   box-shadow: none;
   font-size: inherit;
 }
 
 /* A returned value is a few lines in a narrow column: the code block's own padding is more than it needs. It is set at the size of the program beside it (the script copies that size into --core-program-size); without the script, at the program's smallest size. */
 .home-example-player .core-player__side .core-result__value .expressive-code {
-  --ec-codePadBlk: 0.5rem;
-  --ec-codePadInl: 0.625rem;
+  --ec-codePadBlk: 0.375rem;
+  --ec-codePadInl: 0.5rem;
   --ec-codeFontSize: var(--core-program-size, 0.8125rem);
 }
 
@@ -632,5 +657,5 @@ html[data-js] .core-player__results > .core-result[data-off] {
 @media (pointer: coarse) {
   .core-result__pin { position: relative; }
   .core-result__title { min-height: var(--touch-target); }
-  :is(.expressive-code .core-copy, .expressive-code .core-show, .core-result__pin)::after { content: ''; position: absolute; inset: min(0px, calc((100% - var(--touch-target)) / 2)); }
+  :is(.expressive-code .core-copy, .core-result__pin)::after { content: ''; position: absolute; inset: min(0px, calc((100% - var(--touch-target)) / 2)); }
 }
