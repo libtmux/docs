@@ -11,6 +11,9 @@
  */
 
 // gen-example-sources.mjs imports this module with bare Node; local imports need `.ts`.
+import { createHash } from 'node:crypto'
+import MATRIX_PROOFS from '../data/core-example-matrices.json' with { type: 'json' }
+import { withoutLiterals } from './example-syntax.ts'
 import { stripBuildMarkers } from './example-excerpt.ts'
 import { landingCacheKey, workflowRuns, type CachedSource, type LandingCi } from './port-landing.ts'
 
@@ -50,9 +53,25 @@ export interface ExitEvidence {
   contains: Alternatives
 }
 
+type MatrixCell = Readonly<Record<string, string>>
+type MatrixEvents = Readonly<Partial<Record<'pull_request' | 'push', readonly MatrixCell[]>>>
+
+interface MatrixProof {
+  revision: string
+  workflow: string
+  inputs: Readonly<Record<string, string>>
+  events: MatrixEvents
+}
+
+const matrixProofs: Readonly<Record<string, MatrixProof | undefined>> = MATRIX_PROOFS
+
 export interface CapabilityEntry {
   file: string
   lang: string
+  /** The source model revision this entry was verified at, when the release pin differs. */
+  revision?: string
+  /** The program's setup instructions at the same revision. */
+  setup?: string
   /** Excerpt anchors. A showcase entry is a whole program, so a recorded anchor is refused. */
   from?: string
   to?: string
@@ -72,6 +91,8 @@ export interface CapabilityEntry {
      * `if` the check accepts, and the plan job must publish it from a step.
      */
     planOutput?: string
+    /** The required job's planned matrix output and the cell that runs this example. */
+    matrix?: { output: string; cell: MatrixCell }
   }
   /** Why a wrong exit status or missing expected output fails the CI run. At least one. */
   checkedBy: readonly ExitEvidence[]
@@ -84,12 +105,32 @@ export type CapabilityTable = Readonly<Record<string, Partial<Record<CapabilityI
 export const capabilityCacheKey = (owner: string, file: string) => landingCacheKey(owner, 'core' as never, file).replace('/core:', ':')
 
 /** Every file an entry relies on, as the paths it may have: the example, then what checks it. */
-export const capabilityFiles = (entry: CapabilityEntry): (readonly string[])[] => [[entry.file], ...entry.checkedBy.map((item) => alternatives(item.file))]
+export function capabilityFiles(entry: CapabilityEntry, owner?: string): (readonly string[])[] {
+  const proof = owner && entry.ci.matrix ? matrixProofs[owner] : undefined
+  return [
+    [entry.file],
+    ...(entry.setup ? [[entry.setup]] : []),
+    ...(proof ? Object.keys(proof.inputs).map((file) => [file]) : []),
+    ...entry.checkedBy.map((item) => alternatives(item.file)),
+  ]
+}
+
+export const capabilityApplies = (entry: CapabilityEntry, revision: string | undefined): boolean =>
+  entry.revision === undefined || entry.revision === revision
 
 /** Problems with an entry's record, empty when it states its evidence. */
 export function validateCapability(entry: Partial<CapabilityEntry>): string[] {
   const problems: string[] = []
   if (!entry.file) problems.push('names no file')
+  if (entry.revision !== undefined && !/^[a-f0-9]{40}$/.test(entry.revision)) problems.push('names an invalid source revision')
+  if (entry.setup !== undefined && !/^[\w.-]+(?:\/[\w.-]+)+\.md$/.test(entry.setup)) problems.push('names no setup guide')
+  if (entry.ci?.matrix) {
+    const { output, cell } = entry.ci.matrix
+    if (!entry.revision || !/^[\w-]+$/.test(output) || !Object.keys(cell).length ||
+        Object.entries(cell).some(([key, value]) => !/^[\w-]+$/.test(key) || !value.trim())) {
+      problems.push('names no revision-bound matrix cell')
+    }
+  }
   if (entry.from !== undefined || entry.to !== undefined || entry.more !== undefined) problems.push('quotes an excerpt; a showcase entry is a whole program')
   if (!/^\.github\/workflows\/[\w.-]+\.ya?ml$/.test(entry.ci?.workflow ?? '')) problems.push('names no workflow')
   if (!entry.ci?.command?.trim()) problems.push('names no CI command')
@@ -104,6 +145,27 @@ export function validateCapability(entry: Partial<CapabilityEntry>): string[] {
 
 /** The most lines a whole program may run; the page shows the file in full. */
 export const MAX_PROGRAM_LINES = 150
+
+/** Inspect the Lua source shown on the page. Keep positions when blanking strings and comments. */
+function luaProgramShape(source: string) {
+  const code = withoutLiterals(source, 'lua')
+  const bindings = [...source.matchAll(/^[ \t]*local[ \t]+([A-Za-z_]\w*)[ \t]*=[ \t]*require[ \t]*\(?[ \t]*["'](libtmux(?:\.[A-Za-z_]\w*)*|luv)["']/gm)]
+    .filter((match) => code.slice(match.index, match.index + match[0].length).trim() !== '')
+  const calls = code.matchAll(/\b([A-Za-z_]\w*)\.run\s*\(\s*(?:function\s*\(\s*[A-Za-z_]\w*\s*\)|([A-Za-z_]\w*)(?=\s*[),]))/g)
+  const entry = [...calls].some((call) => {
+    const before = code.slice(0, call.index)
+    if (/[.:]\s*$/.test(before)) return false
+    if (!bindings.some((binding) => binding[2] === 'libtmux.runtime.luv' && binding[1] === call[1] && binding.index < call.index)) return false
+    const callback = call[2]
+    return !callback || new RegExp(`^[ \\t]*local\\s+function\\s+${callback}\\s*\\(`, 'm').test(before)
+  })
+  return {
+    imports: bindings.length > 0,
+    entry,
+    usesHelper: /\b(?:dofile|loadfile)\s*\(|\brequire\s*\(?\s*["'](?!(?:libtmux(?:\.[\w_]+)*|luv)["'])/.test(source),
+    ownsServer: /\bruntime:with_server\(|\bruntime:start_server\([\s\S]*\w+:stop\(/.test(code),
+  }
+}
 
 /**
  * What a reader needs to paste a program and build it: its imports and its
@@ -126,12 +188,19 @@ export function programProblems(lang: string, content: string): string[] {
     typescript: { imports: /^import /m, entry: /^(?:await |void |main\()|^(?:async )?function main\(/m },
   }
   const rule = rules[lang]
+  const shape = lang === 'lua' ? luaProgramShape(content) : rule && {
+    imports: rule.imports.test(content),
+    entry: rule.entry.test(content),
+    usesHelper: rule.local?.test(content),
+    ownsServer: true,
+  }
   const problems: string[] = []
-  if (!rule) problems.push(`has no completeness rule for ${lang}`)
+  if (!shape) problems.push(`has no completeness rule for ${lang}`)
   else {
-    if (!rule.imports.test(content)) problems.push('has no import lines')
-    if (!rule.entry.test(content)) problems.push('has no entry point')
-    if (rule.local?.test(content)) problems.push('uses a helper of the repository')
+    if (!shape.imports) problems.push('has no import lines')
+    if (!shape.entry) problems.push('has no entry point')
+    if (shape.usesHelper) problems.push('uses a helper of the repository')
+    if (!shape.ownsServer) problems.push('does not own a private server')
     if (content.trimEnd().split('\n').length > MAX_PROGRAM_LINES) problems.push(`runs past ${MAX_PROGRAM_LINES} lines`)
   }
   return [...new Set([...problems, ...hygieneProblems(content)])]
@@ -199,7 +268,10 @@ export interface ShownCapability {
   source: string
   lang: string
   file: string
+  repository: string
+  revision: string
   sourceUrl: string
+  setupUrl?: string
   ci: CapabilityEntry['ci']
   tmux?: string
 }
@@ -215,23 +287,51 @@ export function evidenceProblems(owner: string, item: ExitEvidence, cache: Cache
   return texts.some((text) => found.cached!.content.includes(text)) ? [] : [`${found.file} holds none of ${texts.map((text) => JSON.stringify(text)).join(' or ')}`]
 }
 
-/** The capabilities a port shows, in order. An unresolvable anchor or missing cache throws. */
-export function portCapabilities(owner: string, table: CapabilityTable, cache: Cache): ShownCapability[] {
+function matrixProblems(owner: string, entry: CapabilityEntry, source: CachedSource, cache: Cache): string[] {
+  const proof = matrixProofs[owner]
+  if (!proof || proof.revision !== source.revision || proof.workflow !== entry.ci.workflow) return ['has no matrix proof for its revision']
+  const displayed = entry.setup ? [entry.file, entry.setup] : [entry.file]
+  if ([proof.workflow, ...displayed].some((file) => !proof.inputs[file])) return ['has missing matrix proof input hashes']
+
+  const digest = (content: string) => createHash('sha256').update(content).digest('hex')
+  for (const [file, hash] of Object.entries(proof.inputs)) {
+    const input = cache[capabilityCacheKey(owner, file)]
+    if (!input || input.revision !== source.revision || input.repository !== source.repository || digest(input.content) !== hash) {
+      return [`matrix proof source differs for ${file}`]
+    }
+  }
+  const workflow = cache[capabilityCacheKey(owner, proof.workflow)]
+  if (!workflow || !workflowStep(workflow.content, entry.ci, proof.events)) return ['its example step is not run by the recorded matrix']
+  return entry.checkedBy.flatMap((item) => evidenceProblems(owner, item, cache))
+}
+
+/** The capabilities a port shows, in order. A missing cache or invalid example throws. */
+export function portCapabilities(owner: string, table: CapabilityTable, cache: Cache, revision?: string): ShownCapability[] {
   return CAPABILITIES.flatMap(({ id, label }): ShownCapability[] => {
     const entry = table[owner]?.[id]
-    if (!entry) return []
+    if (!entry || !capabilityApplies(entry, revision)) return []
     const problems = validateCapability(entry)
     if (problems.length) throw new Error(`core-capabilities: ${owner}/${id} ${problems.join('; ')}`)
     const key = capabilityCacheKey(owner, entry.file)
     const cached = cache[key]
     if (!cached) throw new Error(`core-capabilities: ${key} is not in the example cache; run node scripts/gen-example-sources.mjs`)
+    if (entry.revision && capabilityFiles(entry, owner).some((files) => {
+      const input = files.map((file) => cache[capabilityCacheKey(owner, file)]).find(Boolean)
+      return !input || input.repository !== cached.repository || input.revision !== revision
+    })) throw new Error(`core-capabilities: ${owner}/${id} is missing sources at ${revision}`)
+    if (entry.ci.matrix) {
+      const problems = matrixProblems(owner, entry, cached, cache)
+      if (problems.length) throw new Error(`core-capabilities: ${owner}/${id} ${problems.join('; ')}`)
+    }
     const code = stripBuildMarkers(cached.content).replace(/\n$/, '')
     const incomplete = programProblems(entry.lang, code)
     if (incomplete.length) throw new Error(`core-capabilities: ${owner}/${id} ${incomplete.join('; ')}`)
     return [{
       id, label, lang: entry.lang, file: entry.file, ci: entry.ci,
       code, source: cached.content.replace(/\n$/, ''),
+      repository: cached.repository, revision: cached.revision,
       sourceUrl: `https://github.com/${cached.repository}/blob/${cached.revision}/${entry.file}`,
+      ...(entry.setup ? { setupUrl: `https://github.com/${cached.repository}/blob/${cached.revision}/${entry.setup}` } : {}),
       ...(entry.tmux ? { tmux: entry.tmux } : {}),
     }]
   })
@@ -242,19 +342,21 @@ export function portCapabilities(owner: string, table: CapabilityTable, cache: C
  * has one, its working directory, and a `run` that holds the command. A command
  * that only appears in another step or job does not count.
  */
-export function workflowStep(workflow: string, ci: CapabilityEntry['ci']): boolean {
+export function workflowStep(workflow: string, ci: CapabilityEntry['ci'], events?: MatrixEvents): boolean {
   const lines = workflow.replaceAll('\r', '').split('\n')
   const job = jobLines(lines, ci.job)
   if (!job) return false
   // A job that may not run, or may fail without failing the workflow, proves nothing.
   if (job.some((line) => mayNotRun(line) && !plannedRun(lines, job, line, ci))) return false
+  const cell = ci.matrix && plannedMatrixCell(lines, job, ci.job, ci.matrix, events)
+  if (ci.matrix && !cell) return false
   const parsed = jobSteps(job)
   if (!parsed) return false
   const { indent, steps } = parsed
   return steps.some((step) => {
     const stepName = stepKey(indent, step, 'name')
     const directory = stepKey(indent, step, 'working-directory')
-    return !mayNotRunStep(indent, step)
+    return !mayNotRunStep(indent, step, cell)
       && (ci.step === undefined || (stepName !== undefined && unquote(stepName) === ci.step))
       && (directory === undefined ? ci.directory === undefined : unquote(directory) === ci.directory)
       && runsCommand(step, ci.command)
@@ -297,9 +399,17 @@ const stepKey = (indent: string, step: string[], name: string) => step.map((line
   new RegExp(`^${indent}(?:- | {2})${name}:\\s*(.+)$`).exec(line)?.[1]).find((value) => value !== undefined)
 
 /** Whether a step carries a condition, or may fail without failing the job. */
-function mayNotRunStep(indent: string, step: string[]): boolean {
+function mayNotRunStep(indent: string, step: string[], cell?: MatrixCell): boolean {
   const tolerated = stepKey(indent, step, 'continue-on-error')
-  return stepKey(indent, step, 'if') !== undefined || (tolerated !== undefined && unquote(tolerated) !== 'false')
+  if (tolerated !== undefined && unquote(tolerated) !== 'false') return true
+  const condition = stepKey(indent, step, 'if')
+  if (condition === undefined) return false
+  const match = /^matrix\.([\w-]+)\s*(==|!=)\s*(['"])([^'"]+)\3$/.exec(
+    unquote(condition).replace(/^\$\{\{\s*|\s*\}\}$/g, ''),
+  )
+  const value = match && cell?.[match[1]!]
+  if (typeof value !== 'string') return true
+  return match![2] === '==' ? value !== match![4] : value === match![4]
 }
 
 /**
@@ -343,10 +453,13 @@ function plannedRun(lines: string[], job: string[], condition: string, ci: Capab
   if (!flag || !/^[A-Za-z_][\w-]*$/.test(flag)) return false
   const match = /^ {4}if:\s*['"]?\$?\{?\{?\s*needs\.([\w-]+)\.outputs\.([\w-]+)\s*==\s*'true'\s*\}?\}?['"]?$/.exec(stripComment(condition).trimEnd())
   if (!match || match[2] !== flag) return false
-  const plan = match[1]!
+  return publishesPlanOutput(lines, job, ci.job, match[1]!, flag)
+}
+
+function publishesPlanOutput(lines: string[], job: string[], name: string, plan: string, flag: string): boolean {
   const listed = neededJobs(job)
-  if (!listed.includes(plan) || plan === ci.job) return false
-  if (!listed.filter((name) => name !== plan).every((name) => alwaysRuns(lines, name, new Set([ci.job])))) return false
+  if (!listed.includes(plan) || plan === name) return false
+  if (!listed.filter((other) => other !== plan).every((other) => alwaysRuns(lines, other, new Set([name])))) return false
   const planned = jobLines(lines, plan)
   if (!planned || planned.some((line) => /^ {4}needs:/.test(line) || mayNotRun(line))) return false
   const outputs = planned.findIndex((line) => /^ {4}outputs:\s*$/.test(line))
@@ -363,6 +476,34 @@ function plannedRun(lines: string[], job: string[], condition: string, ci: Capab
     const id = stepKey(parsed.indent, step, 'id')
     return id !== undefined && unquote(id) === stepId && !mayNotRunStep(parsed.indent, step)
   })
+}
+
+/**
+ * A comparison on a matrix value is useful only with a cell the required
+ * producer actually plans for both normal CI events.
+ */
+function plannedMatrixCell(
+  lines: string[], job: string[], name: string, matrix: NonNullable<CapabilityEntry['ci']['matrix']>, events?: MatrixEvents,
+): MatrixCell | undefined {
+  const keys = Object.entries(matrix.cell)
+  const strategy = job.findIndex((line) => /^ {4}strategy:\s*$/.test(line))
+  if (!keys.length || strategy < 0) return undefined
+  const strategyBody = job.slice(strategy + 1)
+  const end = strategyBody.findIndex((line) => /^ {0,4}[^\s#]/.test(line))
+  const source = strategyBody.slice(0, end < 0 ? undefined : end)
+    .map((line) => /^ {6}matrix:\s*\$\{\{\s*fromJSON\(needs\.([\w-]+)\.outputs\.([\w-]+)\)\s*\}\}\s*$/.exec(stripComment(line)))
+    .find(Boolean)
+  if (!source || source[2] !== matrix.output || !publishesPlanOutput(lines, job, name, source[1]!, source[2]!)) return undefined
+  const on = lines.findIndex((line) => /^on:\s*$/.test(line))
+  if (on < 0) return undefined
+  const eventLines = lines.slice(on + 1)
+  const eventEnd = eventLines.findIndex((line) => /^[^\s#]/.test(line))
+  const triggers = eventLines.slice(0, eventEnd < 0 ? undefined : eventEnd)
+  const covered = (['pull_request', 'push'] as const).every((event) =>
+    triggers.some((line) => new RegExp(`^ {2}${event}:`).test(line))
+      && events?.[event]?.some((row) => keys.every(([key, value]) => row[key] === value)),
+  )
+  return covered ? matrix.cell : undefined
 }
 
 /** Whether a step's `run` holds the command as whole commands, not as a prefix of another or inside a string. */

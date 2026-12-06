@@ -10,7 +10,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const plugin = join(root, 'site/src/plugins/remark-port-code.mjs')
 const { LANG_TO_PORT, checkoutFor, parseMeta } = await import(`file://${plugin}`)
 const { landingCacheKey } = await import(`file://${join(root, 'site/src/lib/port-landing.ts')}`)
-const { capabilityFiles } = await import(`file://${join(root, 'site/src/lib/core-capabilities.ts')}`)
+const { capabilityApplies, capabilityFiles } = await import(`file://${join(root, 'site/src/lib/core-capabilities.ts')}`)
 
 const CONTENT = join(root, 'site/src/content/docs')
 const outArg = process.argv.indexOf('--out')
@@ -75,7 +75,9 @@ const CAPABILITIES = JSON.parse(readFileSync(join(root, 'site/src/data/core-capa
 const choices = []
 for (const [owner, capabilities] of Object.entries(CAPABILITIES)) {
   for (const entry of Object.values(capabilities)) {
-    for (const files of capabilityFiles(entry)) {
+    const source = entry.revision && sourceOf(owner, undefined, join(root, `site/src/data/api/${owner}.json`))
+    if (!capabilityApplies(entry, source?.revision)) continue
+    for (const files of capabilityFiles(entry, owner)) {
       if (files.length > 1) choices.push({ owner, files })
       else wanted.set(`${owner}:${files[0]}`, { owner, file: files[0] })
     }

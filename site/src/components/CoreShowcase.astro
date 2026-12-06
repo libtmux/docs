@@ -2,15 +2,12 @@
 import { Code } from 'astro-expressive-code/components'
 import HomeExample from './HomeExample.astro'
 import CorePlayer from './core/CorePlayer.astro'
-import { CAPABILITIES, capabilityCacheKey, portCapabilities, type CapabilityId, type CapabilityTable } from '../lib/core-capabilities'
-import { HOME_VIEWS, QUICKSTARTS, homeProgram } from '../lib/quickstarts'
+import { coreShowcase } from '../lib/core-showcase'
+import { HOME_VIEWS, homeProgram } from '../lib/quickstarts'
 import { capabilityExample, markersOnALine, playableCapability } from '../lib/core-player'
 import { PORT_BY_SLUG } from '../lib/ports'
 import { apisUsed, CORE_APIS } from '../lib/core-apis'
 import { buildTarget } from '../lib/versions'
-import TABLE from '../data/core-capabilities.json'
-import SOURCES from '../data/example-sources.json'
-import type { CachedSource } from '../lib/port-landing'
 import { homeCodeColumns } from '../lib/quickstarts'
 
 /**
@@ -37,11 +34,7 @@ interface Props {
   links?: { href: string; label: string }[]
 }
 const { port, links = [] } = Astro.props as Props
-const quickstart = QUICKSTARTS[port]?.complete
-const quickstartCapability = CAPABILITIES.find((item) => item.id === (quickstart?.capability ?? 'typed-graph'))
-if (!quickstartCapability) throw new Error(`CoreShowcase: ${port} names an unknown quickstart capability`)
-// The quickstart is the panel for its capability, so a port table entry for the same capability is not a second panel: the script selects panels by id.
-const programs = portCapabilities(port, TABLE as CapabilityTable, SOURCES as Record<string, CachedSource>).filter((item) => !quickstart || item.id !== quickstartCapability.id)
+const { quickstart, capability: quickstartCapability, programs } = coreShowcase(port)
 const quickstartCode = quickstart ? homeProgram(quickstart, 'full') : ''
 // A recording of this program, run for real, makes the first capability a player; without one the program stands alone.
 const player = quickstart ? await playableCapability(port, quickstartCapability.id, quickstartCode) : undefined
@@ -52,18 +45,13 @@ const hang = Math.max(
   ...(quickstart && player ? [markersOnALine(player.capability, HOME_VIEWS.map((view) => homeProgram(quickstart, view)), port)] : []),
   ...programs.flatMap((item) => {
     const found = capabilityPlayers.get(item.id)
-    return found ? [markersOnALine(found.capability, [homeProgram(capabilityExample({ ...item, repository: '', revision: '' }), 'concise')], port)] : []
+    return found ? [markersOnALine(found.capability, [homeProgram(capabilityExample(item), 'concise')], port)] : []
   }),
 )
 const shown = [
   ...(quickstart ? [{ ...quickstartCapability, quickstart: true as const, tmux: undefined as string | undefined }] : []),
   ...programs.map((item) => ({ ...item, quickstart: false as const })),
 ]
-const cachedSource = (id: CapabilityId) => {
-  const entry = (TABLE as CapabilityTable)[port]![id]!
-  const cached = (SOURCES as Record<string, CachedSource>)[capabilityCacheKey(port, entry.file)]!
-  return { repository: cached.repository, revision: cached.revision }
-}
 const version = buildTarget(process.env).version
 const apis = new Map(shown.map((item) => [item.id, apisUsed(port, CORE_APIS[port]?.[item.id] ?? [], item.quickstart ? quickstartCode : item.code, version, `${port}/${item.id}`)]))
 ---
@@ -103,9 +91,10 @@ const apis = new Map(shown.map((item) => [item.id, apisUsed(port, CORE_APIS[port
       style={`--home-code-columns: ${homeCodeColumns(item.code)}`}>
       {shown.length > 1 && <h3 class="core-showcase__panel-title">{item.label}</h3>}
       {capabilityPlayers.get(item.id)
-        ? <CorePlayer port={port} language={PORT_BY_SLUG[port]!.name} example={capabilityExample({ ...item, ...cachedSource(item.id) })} recording={capabilityPlayers.get(item.id)!.recording}
+        ? <CorePlayer port={port} language={PORT_BY_SLUG[port]!.name} example={capabilityExample(item)} recording={capabilityPlayers.get(item.id)!.recording}
           capability={capabilityPlayers.get(item.id)!.capability} capabilityId={item.id} options={false} run={false} hang={hang} />
         : <Code code={item.code} lang={item.lang} title={item.file} frame="code" />}
+      {item.setupUrl && <p class="core-showcase__links"><a href={item.setupUrl}>Set up and run this example</a></p>}
       {apis.get(item.id)!.shown.length > 0 && <div class="core-showcase__apis" data-core-apis>
         <p class="core-showcase__apis-title">APIs used</p>
         <ul class="core-showcase__apilist" data-apis-for={item.id} aria-label={`APIs used: ${item.label}`}>
