@@ -506,7 +506,7 @@ describe('the replay component', () => {
       expect(rule(css, "html[data-theme-mode='dark'] .mcp-replay__rail"), 'the dark theme\'s brand solids are too dark for a progress mark').toMatch(/--mcp-accent: var\(--color-link, /)
       expect(rule(css, '.mcp-replay__track')).toMatch(/height: var\(--mcp-track\);/)
       expect(css, 'the track is 2.125rem, which the controls bar and the head row both size from').toMatch(/--mcp-track: 2\.125rem;/)
-      expect(rule(css, '.mcp-replay__line')).toMatch(/inset-inline: 1rem;/)
+      expect(rule(css, '.mcp-replay__line')).toMatch(/inset-inline: 0\.625rem;/)
     })
   })
 
