@@ -59,7 +59,8 @@ function parseArgs(argv) {
  */
 export function unchanged(files, objects, prefix, policySince) {
   const since = Date.parse(policySince)
-  const remote = new Map(objects.map((object) => [object.Key, object]))
+  const remote = new Map()
+  for (const object of objects) remote.set(object.Key, object)
   return files.filter(({ path, size, md5 }) => {
     const object = remote.get(`${prefix}${path}`)
     return object !== undefined
@@ -129,14 +130,24 @@ async function listPrefix(bucket, { prefix, delimiter }) {
   return JSON.parse(stdout || 'null') ?? []
 }
 
-async function remoteObjects(bucket, prefix, directory) {
+/**
+ * Fetch remote object metadata across prefix queries without overflowing call stacks on large buckets.
+ *
+ * @param {string} bucket
+ * @param {string} prefix
+ * @param {string} directory
+ * @param {(bucket: string, query: { prefix: string, delimiter: '/' | null }) => Promise<unknown[]>} [list]
+ */
+export async function remoteObjects(bucket, prefix, directory, list = listPrefix) {
   const queries = collectPrefixQueries(directory, prefix)
   const objects = []
   const concurrency = 8
   for (let index = 0; index < queries.length; index += concurrency) {
     const batch = queries.slice(index, index + concurrency)
-    const results = await Promise.all(batch.map((query) => listPrefix(bucket, query)))
-    for (const chunk of results) objects.push(...chunk)
+    const results = await Promise.all(batch.map((query) => list(bucket, query)))
+    for (const chunk of results) {
+      for (const item of chunk) objects.push(item)
+    }
   }
   return objects
 }
