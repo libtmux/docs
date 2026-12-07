@@ -2,7 +2,7 @@ import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { collectPrefixQueries, unchanged } from '../../scripts/skip-unchanged.mjs'
+import { collectPrefixQueries, remoteObjects, unchanged } from '../../scripts/skip-unchanged.mjs'
 
 const md5 = 'd41d8cd98f00b204e9800998ecf8427e'
 const file = { path: 'rs/latest/index.html', size: 10, md5 }
@@ -49,6 +49,20 @@ describe('skip-unchanged', () => {
         { prefix: 'en/py/latest/guides/', delimiter: null },
         { prefix: 'en/py/latest/reference/', delimiter: null },
       ])
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
+
+  it('collects large remote object chunks without overflowing the call stack', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'libtmux-skip-unchanged-large-'))
+    try {
+      mkdirSync(join(dir, '_astro'), { recursive: true })
+      writeFileSync(join(dir, '_astro/app.js'), '')
+      const total = 200_000
+      const largeChunk = Array.from({ length: total }, (_, index) => ({ Key: `en/_astro/${index}.js` }))
+      const collected = await remoteObjects('example-bucket', 'en/', dir, async () => largeChunk)
+      expect(collected).toHaveLength(total)
     } finally {
       rmSync(dir, { recursive: true, force: true })
     }
