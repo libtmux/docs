@@ -748,12 +748,21 @@ server.close()
 const dir = mkdtempSync(join(tmpdir(), 'api-destination-negative-'))
 const committed = join(root, 'site', 'src', 'data', 'api-destination-evidence.json')
 const evidence = JSON.parse(readFileSync(committed, 'utf8'))
-const check = (mutate) => {
+const destinations = collectApiDestinations({ root })
+const reviewed = loadReviewedLinks(root)
+const today = new Date(`${new Date().toISOString().slice(0, 10)}T12:00:00Z`)
+const checkCli = (mutate) => {
   const copy = JSON.parse(JSON.stringify(evidence))
   mutate(copy)
   const file = join(dir, 'evidence.json')
   writeFileSync(file, `${JSON.stringify(copy)}\n`)
   return spawnSync(process.execPath, [join(root, 'scripts', 'verify-api-destinations.mjs'), '--check', '--out', file], { encoding: 'utf8' })
+}
+const checkInProcess = (mutate) => {
+  const copy = JSON.parse(JSON.stringify(evidence))
+  mutate(copy)
+  const { problems, unresolved } = checkApiEvidence(destinations, copy, { today, root, links: reviewed })
+  return { problems, unresolved }
 }
 const firstChecked = evidence.destinations.findIndex((record) => record.ok && record.terminal?.length > 0)
 const firstIdentified = evidence.destinations.findIndex((record) => record.ok && record.identity && record.terminal?.some((entry) => entry.at === 'identity'))
@@ -767,8 +776,8 @@ const blockHosts = (n) => (copy) => {
 }
 
 const drives = [
-  { name: 'control: the committed evidence', mutate: () => {}, status: 0 },
-  { name: 'a destination with no record', mutate: (copy) => { copy.destinations.splice(firstChecked, 1) }, expect: /has no evidence/ },
+  { name: 'control: the committed evidence', mutate: () => {}, status: 0, cli: true },
+  { name: 'a destination with no record', mutate: (copy) => { copy.destinations.splice(firstChecked, 1) }, expect: /has no evidence/, cli: true },
   { name: 'a record that failed', mutate: (copy) => { Object.assign(copy.destinations[firstChecked], { ok: false, failure: 'fragment', detail: 'planted' }) }, expect: /does not land on its symbol \(fragment\): planted/ },
   { name: 'a record for a link nothing generates', mutate: (copy) => { copy.destinations.push({ ...copy.destinations[firstChecked], url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Gone.html' }) }, expect: /no source generates it/ },
   { name: 'two records for one link, the second failing', mutate: (copy) => { copy.destinations.push({ ...copy.destinations[firstChecked], ok: false, failure: 'symbol', detail: 'planted' }) }, expect: /has more than one record/ },
@@ -790,7 +799,7 @@ const drives = [
   { name: 'a host that answers some requests and blocks half is counted', mutate: (copy) => { let n = 0; for (const record of copy.destinations) if (record.host === hostsLargestFirst[0][0] && n++ % 2 === 0) Object.assign(record, unverifiable) }, expect: /destinations are unverifiable, more than the \d+ a blocked or throttled host explains/ },
   { name: 'three large hosts that answer nothing is more than a host or two', mutate: blockHosts(3), expect: /destinations are unverifiable, more than the \d+ a blocked or throttled host explains/ },
   { name: 'a few destinations unverifiable is unresolved, not a failure', mutate: (copy) => { for (const record of copy.destinations.slice(0, 5)) Object.assign(record, unverifiable) }, status: 0 },
-  { name: 'every unverifiable destination is printed, not a count', mutate: (copy) => { for (const record of copy.destinations.slice(0, 30)) Object.assign(record, unverifiable) }, status: 0, printed: { pattern: /unresolved: https:/g, count: 30 } },
+  { name: 'every unverifiable destination is printed, not a count', mutate: (copy) => { for (const record of copy.destinations.slice(0, 30)) Object.assign(record, unverifiable) }, status: 0, printed: { pattern: /unresolved: https:/g, count: 30 }, cli: true },
   { name: 'a reviewed link whose record lost the heading it was compared at', mutate: (copy) => { delete copy.destinations.find((record) => record.url === 'https://doc.rust-lang.org/reference/items/structs.html').heading }, expect: /as a reviewed link without the heading it was compared at/ },
   { name: 'a heading that is not the words of one', mutate: (copy) => { copy.destinations.find((record) => record.url === 'https://doc.rust-lang.org/reference/items/structs.html').heading = '' }, expect: /records a heading that is not the words of one/ },
   { name: 'a record that saw another heading than the reviewed row records', mutate: (copy) => { copy.destinations.find((record) => record.url === 'https://doc.rust-lang.org/reference/items/structs.html').heading = 'Enumerations' }, expect: /names \(drift\): the reviewed link records the heading "Structs", and the record saw "Enumerations"/ },
@@ -800,22 +809,34 @@ const drives = [
   { name: 'a date no run could have written', mutate: (copy) => { copy.destinations[firstChecked].checkedAt = '2999-01-01' }, expect: /is dated 2999-01-01, which is in the future/ },
 ]
 for (const drive of drives) {
-  const result = check(drive.mutate)
-  const output = `${result.stdout}${result.stderr}`
+  if (drive.cli) {
+    const result = checkCli(drive.mutate)
+    const output = `${result.stdout}${result.stderr}`
+    if (drive.expect) {
+      if (result.status !== 1 || !drive.expect.test(output)) fail(`${drive.name}: expected exit 1 matching ${drive.expect}, got ${result.status}\n${output.slice(0, 600)}`)
+      else console.log(`ok   ${drive.name}`)
+    } else if (result.status !== drive.status) {
+      fail(`${drive.name}: expected exit ${drive.status}, got ${result.status}\n${output.slice(0, 600)}`)
+    } else if (drive.printed && (output.match(drive.printed.pattern) ?? []).length !== drive.printed.count) {
+      fail(`${drive.name}: expected ${drive.printed.count} lines matching ${drive.printed.pattern}, got ${(output.match(drive.printed.pattern) ?? []).length}`)
+    } else {
+      console.log(`ok   ${drive.name}`)
+    }
+    continue
+  }
+  const { problems } = checkInProcess(drive.mutate)
+  const output = problems.join('\n')
   if (drive.expect) {
-    if (result.status !== 1 || !drive.expect.test(output)) fail(`${drive.name}: expected exit 1 matching ${drive.expect}, got ${result.status}\n${output.slice(0, 600)}`)
+    if (problems.length === 0 || !drive.expect.test(output)) fail(`${drive.name}: expected problems matching ${drive.expect}, got ${problems.length}\n${output.slice(0, 600)}`)
     else console.log(`ok   ${drive.name}`)
-  } else if (result.status !== drive.status) {
-    fail(`${drive.name}: expected exit ${drive.status}, got ${result.status}\n${output.slice(0, 600)}`)
-  } else if (drive.printed && (output.match(drive.printed.pattern) ?? []).length !== drive.printed.count) {
-    fail(`${drive.name}: expected ${drive.printed.count} lines matching ${drive.printed.pattern}, got ${(output.match(drive.printed.pattern) ?? []).length}`)
+  } else if (problems.length !== 0) {
+    fail(`${drive.name}: expected no problems, got ${problems.length}\n${output.slice(0, 600)}`)
   } else {
     console.log(`ok   ${drive.name}`)
   }
 }
 
 // The third half changes what the source generates over a record that stays as it was, and checks offline.
-const destinations = collectApiDestinations({ root })
 const clone = () => new Map([...destinations].map(([url, destination]) => [url, { ...destination, uses: new Map(destination.uses) }]))
 const rename = (url, from, to, extra = {}) => {
   const map = clone()
@@ -827,7 +848,6 @@ const rename = (url, from, to, extra = {}) => {
   return map
 }
 const VEC = 'https://doc.rust-lang.org/std/vec/struct.Vec.html'
-const reviewed = loadReviewedLinks(root)
 const asTable = (rows) => ({ rows, byPair: new Map(rows.map((row) => [pairKey(row.label, row.url), row])) })
 const without = (label) => asTable(reviewed.rows.filter((row) => row.label !== label))
 const edited = (label, heading) => asTable(reviewed.rows.map((row) => (row.label === label ? { ...row, heading } : row)))

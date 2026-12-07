@@ -20,7 +20,9 @@ Usage: scripts/build-site.sh [options]
                          (default: latest)
   --ports p1,p2,...     Limit to these port slugs (default: all self-hosted
                          ports from site/src/lib/ports.ts)
+  --locales l1,l2,...   Limit root shell builds to these locale codes
   --skip-refs           Skip native reference renderers (selected-source MCP is required)
+  --skip-shell          Skip building the root locale shells (requires --ports)
   --no-cache            Rebuild every shell even if its inputs are unchanged
   --skip-pagefind       Skip the final Pagefind indexing pass
   -h, --help            Show this message
@@ -30,7 +32,9 @@ USAGE
 versions_arg="latest"
 versions_explicit=0
 ports_filter=""
+locales_filter=""
 skip_refs=0
+skip_shell=0
 skip_pagefind=0
 
 while [ $# -gt 0 ]; do
@@ -44,8 +48,16 @@ while [ $# -gt 0 ]; do
       ports_filter="$2"
       shift 2
       ;;
+    --locales)
+      locales_filter="$2"
+      shift 2
+      ;;
     --skip-refs)
       skip_refs=1
+      shift
+      ;;
+    --skip-shell)
+      skip_shell=1
       shift
       ;;
     --skip-pagefind)
@@ -70,6 +82,10 @@ done
 
 if [ "$versions_explicit" -eq 0 ] && [ -n "${LIBTMUX_DOCS_VERSION:-}" ]; then
   versions_arg="$LIBTMUX_DOCS_VERSION"
+fi
+if [ "$skip_shell" -eq 1 ] && [ -z "$ports_filter" ]; then
+  printf 'build-site: --skip-shell requires --ports\n' >&2
+  exit 1
 fi
 
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -1000,31 +1016,42 @@ build_reference() {
 # 1. Shared shell, shared prose — always built once, at the site root.
 # ---------------------------------------------------------------------------
 
-log "building shell root (shared prose)"
-# One build per locale. SITE_ROOT is a single value per invocation, so a
-# build emitting two locales gave one of them the other's prefix — a Japanese
-# page whose every link pointed into /en/.
-for shell_locale in $(list_locales); do
-  log "building the shell for $shell_locale (base=$LIBTMUX_DOCS_LOCALES_ROOT/$shell_locale/)"
-  LIBTMUX_DOCS_PORT="" LIBTMUX_DOCS_NATIVE_CONTEXT="" \
-    LIBTMUX_DOCS_LOCALE="$shell_locale" \
-    LIBTMUX_DOCS_ROOT="${LIBTMUX_DOCS_LOCALES_ROOT:-}/$shell_locale/" \
-    build_shell "$LIBTMUX_DOCS_LOCALES_ROOT/$shell_locale/" "$root_version" "trunk" "true" "latest" "$assembly_out/$shell_locale"
-done
+skipped_locales=()
+if [ "$skip_shell" -eq 0 ]; then
+  log "building shell root (shared prose)"
+  # One build per locale. SITE_ROOT is a single value per invocation, so a
+  # build emitting two locales gave one of them the other's prefix — a Japanese
+  # page whose every link pointed into /en/.
+  for shell_locale in $(list_locales); do
+    if ! contains "$locales_filter" "$shell_locale"; then
+      skipped_locales+=("$shell_locale")
+      log "skipping $shell_locale shell build (--locales $locales_filter)"
+      continue
+    fi
+    log "building the shell for $shell_locale (base=$LIBTMUX_DOCS_LOCALES_ROOT/$shell_locale/)"
+    LIBTMUX_DOCS_PORT="" LIBTMUX_DOCS_NATIVE_CONTEXT="" \
+      LIBTMUX_DOCS_LOCALE="$shell_locale" \
+      LIBTMUX_DOCS_ROOT="${LIBTMUX_DOCS_LOCALES_ROOT:-}/$shell_locale/" \
+      build_shell "$LIBTMUX_DOCS_LOCALES_ROOT/$shell_locale/" "$root_version" "trunk" "true" "latest" "$assembly_out/$shell_locale"
+  done
 
-# Every port's home page (site/src/pages/[port]/index.astro) is built here,
-# at the root, because its own getStaticPaths() only emits routes for the
-# root base. Save each one now: an ecosystem port's prose pass below is a
-# second full site build rooted at /<slug>/, and that build's own
-# site/src/pages/index.astro (the main landing page, which carries no such
-# guard) lands at exactly this port's index.html in the same output tree —
-# clobbering the port home page just built with a copy of the site
-# homepage. Restored after that pass; see below.
-port_home_snapshots="$scratch/port-homes"
-mkdir -p "$port_home_snapshots"
-while IFS='|' read -r slug _name _versioned _renderer _generator _checkout _ecosystem_host _own_api; do
-  [ -f "$site_out/$slug/index.html" ] && cp "$site_out/$slug/index.html" "$port_home_snapshots/$slug.html"
-done < <(list_ports)
+  # Every port's home page (site/src/pages/[port]/index.astro) is built here,
+  # at the root, because its own getStaticPaths() only emits routes for the
+  # root base. Save each one now: an ecosystem port's prose pass below is a
+  # second full site build rooted at /<slug>/, and that build's own
+  # site/src/pages/index.astro (the main landing page, which carries no such
+  # guard) lands at exactly this port's index.html in the same output tree —
+  # clobbering the port home page just built with a copy of the site
+  # homepage. Restored after that pass; see below.
+  port_home_snapshots="$scratch/port-homes"
+  mkdir -p "$port_home_snapshots"
+  while IFS='|' read -r slug _name _versioned _renderer _generator _checkout _ecosystem_host _own_api; do
+    [ -f "$site_out/$slug/index.html" ] && cp "$site_out/$slug/index.html" "$port_home_snapshots/$slug.html"
+  done < <(list_ports)
+else
+  log "skipping shell root (--skip-shell)"
+  mkdir -p "$site_out"
+fi
 
 # gen-versions.mjs's derived manifest supersedes the static two-entry seed
 # that the root build just copied from site/public/versions.json — the seed
@@ -1319,9 +1346,13 @@ printf '\n'
 #
 # Said out loud rather than silently: a run that checks nothing must not read
 # like a run that found nothing.
+ignored_locale_args=()
+for skipped_locale in "${skipped_locales[@]}"; do
+  ignored_locale_args+=(--ignore-target-prefix "${LIBTMUX_DOCS_LOCALES_ROOT#/}/$skipped_locale")
+done
 if [ -n "$ports_filter" ]; then
   log "skipping the link check: --ports built a partial tree, so cross-port links cannot resolve"
-elif ! node "$(dirname "$0")/check-links.mjs" "$out_dir" --all "${vendored_args[@]}"; then
+elif ! node "$(dirname "$0")/check-links.mjs" "$out_dir" --all "${vendored_args[@]}" ${ignored_locale_args[@]+"${ignored_locale_args[@]}"}; then
   printf 'build-site: broken internal links from pages this repo generates (see the list above)\n' >&2
   exit 1
 fi

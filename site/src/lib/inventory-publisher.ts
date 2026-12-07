@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { compatibilityEntries, targetEntries, targetKey, writeInventoryEntries } from '@libtmux/api-model/reference'
 import { installFragmentAlias, mergeTargets, renderedTargets, type InventoryAlias, type RenderedTarget } from './inventory-targets.ts'
@@ -11,6 +11,50 @@ export function collectInventoryTargets(out: string, base: string): RenderedTarg
     targets.push(...renderedTargets(readFileSync(join(out, file), 'utf8'), `${base}${path}`))
   }
   return mergeTargets(targets)
+}
+
+function stripKey(target: RenderedTarget & { key?: string }): RenderedTarget {
+  const { key: _key, ...rest } = target
+  return rest
+}
+
+/**
+ * Reuse `targets.partial.json` and per-port `<port>/<version>/targets.json` written during
+ * individual Astro builds instead of re-parsing 48,000+ HTML files from scratch. Any post-build
+ * native `api/` trees copied after `build_shell` are still scanned directly. Falls back to `null`
+ * if any expected precomputed catalog is absent or mismatched.
+ */
+function loadPrecomputedTargets(out: string, base: string, manifest: VersionManifest): RenderedTarget[] | null {
+  const partialPath = join(out, 'targets.partial.json')
+  const combined: RenderedTarget[] = []
+  if (existsSync(partialPath)) {
+    const partial = JSON.parse(readFileSync(partialPath, 'utf8')) as { schema?: number; base?: string; targets?: RenderedTarget[] }
+    if (partial.schema !== 1 || partial.base !== base || !Array.isArray(partial.targets)) return null
+    for (const target of partial.targets) combined.push(stripKey(target))
+  } else if (existsSync(join(out, 'index.html'))) {
+    return null
+  }
+  let loadedPort = 0
+  for (const [port, versions] of Object.entries(manifest.ports)) {
+    for (const version of versions) {
+      const catalogPath = join(out, port, version.slug, 'targets.json')
+      if (!existsSync(catalogPath)) return null
+      const catalog = JSON.parse(readFileSync(catalogPath, 'utf8')) as {
+        schema?: number
+        base?: string
+        targets?: (RenderedTarget & { key?: string })[]
+      }
+      const expectedBase = `${base}${port}/${version.slug}/`
+      if (catalog.schema !== 1 || catalog.base !== expectedBase || !Array.isArray(catalog.targets)) return null
+      for (const target of catalog.targets) combined.push(stripKey(target))
+      const nativeApiDir = join(out, port, version.slug, 'api')
+      if (existsSync(nativeApiDir)) {
+        combined.push(...collectInventoryTargets(nativeApiDir, `${expectedBase}api/`))
+      }
+      loadedPort++
+    }
+  }
+  return existsSync(partialPath) || loadedPort > 0 ? combined : null
 }
 
 const write = (out: string, path: string, bytes: string | Buffer) => {
@@ -66,7 +110,8 @@ export function publishTmuxInventories(out: string, base: string, targets: Rende
 
 /** The full export is assembled only after all advertised default trees exist. */
 export function publishAssembledInventories(out: string, base: string, manifest: VersionManifest, aliases: InventoryAlias[] = []) {
-  const all = collectInventoryTargets(out, base)
+  const precomputed = loadPrecomputedTargets(out, base, manifest)
+  const all = precomputed ? mergeTargets(precomputed) : collectInventoryTargets(out, base)
   const scopes = new Set(all.filter((target) => target.scope === 'site' || target.scope.startsWith('tmux@') || manifest.ports[target.scope]?.length).map((target) => target.scope))
   const targets = mergeTargets(all, aliases.filter((alias) => scopes.has(alias.scope)))
   for (const alias of aliases.filter((alias) => alias.fragment)) {

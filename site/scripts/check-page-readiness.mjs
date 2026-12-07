@@ -317,6 +317,10 @@ export async function checkRequiredAppearance(browser, base) {
  * page as the dev server serves it must show that difference, or the check could not notice it.
  */
 export async function checkExternalLinkFirstPaint(browser, base) {
+  const upstream = await fetch(`${base}/`)
+  assert.equal(upstream.status, 200, 'The home page loads for the external-link first-paint check')
+  const html = await upstream.text()
+  const contentType = upstream.headers.get('content-type') ?? 'text/html; charset=utf-8'
   const results = {}
   for (const built of [true, false]) {
     const context = await newCheckContext(browser, base, { reducedMotion: 'reduce' })
@@ -337,19 +341,15 @@ export async function checkExternalLinkFirstPaint(browser, base) {
     const page = await context.newPage()
     page.setDefaultTimeout(process.env.CI ? 20000 : 10000)
     try {
-      await page.route(`${base}/`, async (route) => {
-        const response = await route.fetch()
-        const html = await response.text()
-        const body = built ? markExternalLinks(html, 'https://libtmux.org') : html
-        await route.fulfill({ response, body, headers: { ...response.headers(), 'content-length': String(Buffer.byteLength(body)) } })
-      })
+      const body = built ? markExternalLinks(html, 'https://libtmux.org') : html
+      await page.route(`${base}/`, (route) => route.fulfill({ status: 200, contentType, body }))
       await page.goto(`${base}/`)
       await page.locator('html[data-page-readiness="ready"]').waitFor({ state: 'attached' })
       const { first, last } = await page.evaluate(() => ({ first: window.__firstExternalLinks, last: window.__readExternalLinks() }))
       assert(first?.length > 0, `${built ? 'built' : 'unmarked'} page: the home page has external text links`)
       assert.deepEqual(last.map((link) => link.href), first.map((link) => link.href), 'The same links are read both times')
       results[built ? 'built' : 'unmarked'] = { first, last }
-    } finally { await context.close() }
+    } finally { await page.unrouteAll({ behavior: 'ignoreErrors' }); await context.close() }
   }
   const drawn = (link) => link.content !== 'none' && link.display === 'inline-block'
   const { built, unmarked } = results

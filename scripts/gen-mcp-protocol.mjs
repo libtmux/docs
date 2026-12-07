@@ -138,8 +138,9 @@ for (const port of relevant) {
   let failure
   try {
     const goBinary = join(socketRoot, 'libtmux-mcp')
+    const swiftPrebuilt = port.slug === 'swift' && process.env.LIBTMUX_DOCS_SWIFT_PREBUILT_MCP === '1' && existsSync(join(checkout, '.build/debug/libtmux-mcp'))
     // Dependency downloads and compilation precede the protocol deadline.
-    if (!override) {
+    if (!override && !swiftPrebuilt) {
       if (port.slug === 'julia') execFileSync('julia', ['--startup-file=no', '-e',
         'using Pkg; Pkg.activate(ARGS[1]); Pkg.develop([Pkg.PackageSpec(path=ARGS[2]), Pkg.PackageSpec(path=joinpath(ARGS[2], "packages", "LibTmuxMCP"))]); Pkg.instantiate(); Pkg.precompile()',
         environment.JULIA_PROJECT, checkout,

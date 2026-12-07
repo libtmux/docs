@@ -1,7 +1,7 @@
 ---
 import type { ApiModel, ApiSymbol } from '@libtmux/api-model'
 import ApiReference from '../../components/api/ApiReference.astro'
-import { API_MODELS, pageSlug } from '../../lib/api-models'
+import { API_MODELS, apiSymbolById, pageSlug } from '../../lib/api-models'
 import { DEFAULT_LOCALE } from '../../i18n/locales'
 import { buildLocale } from '../../i18n/resolve'
 import { coreApiSymbols } from '../../lib/product-api'
@@ -16,7 +16,7 @@ export async function getStaticPaths() {
   // type `undefined`, and every push after it fails.
   const paths: {
     params: { slug: string | undefined }
-    props: { model: ApiModel | undefined; owner: ApiSymbol | undefined; searchable?: boolean }
+    props: { port: string | undefined; ownerId: string | undefined; searchable?: boolean }
   }[] = []
 
   // The root build carries the hub alone: one page listing every port's
@@ -24,11 +24,11 @@ export async function getStaticPaths() {
   // `base` is already `/<port>/<version>/`, so these routes need no port
   // segment of their own.
   const buildPort = process.env.LIBTMUX_DOCS_PORT
-  if (!buildPort) return [{ params: { slug: undefined }, props: { model: undefined, owner: undefined } }]
+  if (!buildPort) return [{ params: { slug: undefined }, props: { port: undefined, ownerId: undefined } }]
 
   const model = API_MODELS[buildPort]
   if (!model) return []
-  paths.push({ params: { slug: undefined }, props: { model, owner: undefined } })
+  paths.push({ params: { slug: undefined }, props: { port: buildPort, ownerId: undefined } })
 
   // Core only. The Workspace Manager and the MCP server are separately
   // versioned packages with references of their own, under their own section
@@ -44,11 +44,20 @@ export async function getStaticPaths() {
   for (const owner of coreApiSymbols(model)) {
     paths.push({
       params: { slug: owner.slug ?? pageSlug(owner.publicId ?? owner.id) },
-      props: { model, owner },
+      props: { port: buildPort, ownerId: owner.id },
     })
   }
   return paths
 }
 
+const { port, ownerId, model: directModel, owner: directOwner, searchable } = Astro.props as {
+  port?: string
+  ownerId?: string
+  model?: ApiModel
+  owner?: ApiSymbol
+  searchable?: boolean
+}
+const model = directModel ?? (port ? API_MODELS[port] : undefined)
+const owner = directOwner ?? (model && ownerId ? apiSymbolById(model, ownerId) : undefined)
 ---
-<ApiReference {...Astro.props} />
+<ApiReference model={model} owner={owner} searchable={searchable} />

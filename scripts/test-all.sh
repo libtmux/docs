@@ -328,8 +328,12 @@ pnpm run lint
 step 'type-check'
 pnpm run type-check
 
-step 'fresh browser matrix'
-node site/scripts/check-dev.mjs
+if [[ "${LIBTMUX_DOCS_SKIP_BROWSER_MATRIX:-}" == "1" ]]; then
+  note_skip 'fresh browser matrix (delegated to parallel browser-matrix job)'
+else
+  step 'fresh browser matrix'
+  node site/scripts/check-dev.mjs
+fi
 
 if [[ "$skip_build" == true ]]; then
   printf '\nskipped the build; link and reference checks did not run\n'
@@ -404,8 +408,13 @@ fi
 step 'output tests'
 output_log="$(mktemp "${TMPDIR:-/tmp}/libtmux-output-tests.XXXXXX")"
 trap 'rm -f "$output_log"' EXIT
+mapfile -t output_test_files < <(grep -rlE "from ['\"]\./site-root(\.ts)?['\"]" site/test --include='*.test.ts' | sed 's|^site/||' | sort)
+if (( ${#output_test_files[@]} == 0 )); then
+  echo 'no output test files found importing ./site-root' >&2
+  exit 1
+fi
 set +e
-LIBTMUX_DOCS_TEST_SOURCE_ONLY=0 pnpm --filter @libtmux/site exec vitest run --reporter=verbose 2>&1 \
+LIBTMUX_DOCS_TEST_SOURCE_ONLY=0 pnpm --filter @libtmux/site exec vitest run --reporter=verbose "${output_test_files[@]}" 2>&1 \
   | tee "$output_log" \
   | rg -v '^\s+[✓·]'
 output_codes=("${PIPESTATUS[@]}")

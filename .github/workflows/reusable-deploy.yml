@@ -235,8 +235,7 @@ jobs:
             scripts
             site/src/lib
           persist-credentials: false
-      - if: inputs.port != ''
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '26'
       - if: inputs.port != ''
@@ -335,6 +334,11 @@ jobs:
           role-to-assume: ${{ secrets.role-arn }}
           aws-region: ${{ inputs.aws-region }}
 
+      - name: Configure S3 transfer concurrency
+        run: |
+          aws configure set default.s3.max_concurrent_requests 64
+          aws configure set default.s3.max_queue_size 10000
+
       - name: Protect immutable tag contents
         if: inputs.version-kind == 'tag'
         env:
@@ -366,6 +370,14 @@ jobs:
             echo "SKIP_SYNC=true" >> "$GITHUB_ENV"
           fi
 
+      - name: Skip files the bucket already holds
+        if: inputs.version-kind != 'tag' && env.SKIP_SYNC != 'true'
+        env:
+          BUCKET: ${{ secrets.bucket }}
+        run: |
+          node publisher/scripts/skip-unchanged.mjs --dir dist \
+            --bucket "$BUCKET" --prefix "$PREFIX/" --policy-since '2026-10-12'
+
       - name: Sync to this call's own prefix
         if: env.SKIP_SYNC != 'true'
         env:
@@ -373,14 +385,14 @@ jobs:
         run: |
           set -euo pipefail
           . publisher/scripts/large-json.sh
-          # Retain old hashes for cached HTML, and update existing asset TTLs.
-          # Every copy and deleting sync remains inside this call's prefix.
+          # Retain old hashes for cached HTML, and sync only changed/new assets.
+          # Every sync remains inside this call's prefix.
           # A JSON file above CloudFront's compression limit stays out of
           # both and goes up gzip-encoded last, under the same cache policy.
           while IFS= read -r -d '' assets; do
             large_json_excludes "$assets"
-            aws s3 cp "$assets/" "s3://$BUCKET/$PREFIX/${assets#dist/}/" \
-              --recursive "${large_json_args[@]}" \
+            aws s3 sync "$assets/" "s3://$BUCKET/$PREFIX/${assets#dist/}/" \
+              "${large_json_args[@]}" \
               --cache-control "public, max-age=31536000, immutable"
           done < <(find dist -type d -name _astro -print0)
           large_json_excludes dist

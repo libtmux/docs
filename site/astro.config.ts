@@ -4,6 +4,7 @@ import sitemap from '@astrojs/sitemap'
 import tailwindcss from '@tailwindcss/vite'
 import { createReadStream, existsSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
+import { availableParallelism } from 'node:os'
 import { fileURLToPath } from 'node:url'
 import { defineConfig, fontProviders } from 'astro/config'
 import { DEFAULT_LOCALE, LOCALES, buildLocale, localeRoot } from './src/i18n/locales.ts'
@@ -151,6 +152,13 @@ const portSitemaps = buildLocale() === DEFAULT_LOCALE
 // A page's own head says whether it belongs in a sitemap; see src/lib/sitemap-heads.ts.
 const heads = pageHeads(site, base)
 
+const parallelPrerender = (() => {
+  if (env.LIBTMUX_DOCS_PARALLEL_PRERENDER === 'false') return false
+  const requested = Number(env.LIBTMUX_DOCS_PARALLEL_PRERENDER_WORKERS)
+  if (Number.isInteger(requested) && requested > 0) return { workers: requested }
+  return { workers: Math.min(Math.max(1, availableParallelism() - 1), 3) }
+})()
+
 export default defineConfig({
   site,
   base,
@@ -158,7 +166,13 @@ export default defineConfig({
   // Trailing slashes keep the CloudFront directory-index function simple:
   // one rule, every URL ends in '/', no per-generator special cases.
   trailingSlash: 'always',
-  build: { format: 'directory' },
+  build: {
+    format: 'directory',
+    concurrency: Number(env.LIBTMUX_DOCS_BUILD_CONCURRENCY) || 4,
+  },
+  experimental: {
+    parallelPrerender,
+  },
 
   integrations: [
     inventory(),

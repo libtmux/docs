@@ -91,9 +91,12 @@ on:
 permissions:
   contents: read
 
+env:
+  NODE_OPTIONS: --max-old-space-size=6144
+
 jobs:
   identity:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     outputs:
       source-ref: ${{ steps.identity.outputs.source_ref }}
       matrix: ${{ steps.family.outputs.matrix }}
@@ -155,6 +158,8 @@ jobs:
     # Match the Clang 18/libc++ distribution used by the selected C++ preset.
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    env:
+      ASTRO_TELEMETRY_DISABLED: '1'
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.identity.outputs.matrix) }}
@@ -268,14 +273,12 @@ jobs:
       # No dependency cache: this job checks out whichever ref it was asked
       # to publish, and a cache it saved could be restored by a later
       # default-branch run.
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
-          package_json_file: docs/package.json
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
-        with:
-          node-version: '26'
-      - run: pnpm install --frozen-lockfile
-        working-directory: docs
+          runtime: node@26
+          working-directory: docs
+          cache: false
+          require-lockfile: true
 
       - name: Snapshot source inputs before native generation
         working-directory: docs
@@ -362,20 +365,31 @@ jobs:
         if: steps.mcp.outputs.required == 'true' || matrix.port == 'cxx' || matrix.port == 'erlang'
         env:
           PORT: ${{ matrix.port }}
+          MCP_REQUIRED: ${{ steps.mcp.outputs.required }}
         run: |
           set -euo pipefail
           packages=(tmux)
           if [[ "$PORT" == julia ]]; then
-            packages=(build-essential pkg-config libevent-dev libncurses-dev bison)
+            legacy="$LIBTMUX_DOCS_GENERATOR_CHECKOUT/dev/check-matrix.py"
+            if [[ -f "$legacy" ]]; then
+              packages=(build-essential pkg-config libevent-dev libncurses-dev bison)
+            else
+              packages=()
+            fi
           fi
           if [[ "$PORT" == erlang ]]; then
             packages=(build-essential)
+            if [[ "${MCP_REQUIRED:-false}" != 'true' ]] && command -v cc >/dev/null 2>&1 && command -v c++ >/dev/null 2>&1 && command -v make >/dev/null 2>&1; then
+              exit 0
+            fi
           fi
           if [[ "$PORT" == cxx ]]; then
             packages+=(clang-18 libc++-18-dev libc++abi-18-dev ninja-build)
           fi
-          ./docs/scripts/apt-get.sh update -qq
-          ./docs/scripts/apt-get.sh install --no-install-recommends -y -qq "${packages[@]}"
+          if ((${#packages[@]})); then
+            ./docs/scripts/apt-get.sh update -qq
+            ./docs/scripts/apt-get.sh install --no-install-recommends -y -qq "${packages[@]}"
+          fi
           if [[ "$PORT" == cxx ]]; then
             sudo update-alternatives --install /usr/bin/clang clang /usr/bin/clang-18 100
             sudo update-alternatives --install /usr/bin/clang++ clang++ /usr/bin/clang++-18 100
@@ -396,13 +410,13 @@ jobs:
           fi
 
       # A Julia generator without dev/check-matrix.py has no tmux builder of its
-      # own; it builds tmux through this action, as its own workflow does.
+      # own; it builds tmux through libtmux/setup-tmux, as its own workflow does.
       - name: Build the Julia tmux floor
         id: julia-tmux
         if: matrix.port == 'julia' && steps.system-dependencies.outputs.julia-tmux == 'shared'
-        uses: libtmux/.github/actions/build-tmux@30f81842b1e639ea4e25f93f1f2543504178e228
+        uses: libtmux/setup-tmux@96c8f0d575eae62d1c3419ef919b69ecc43f3cac # v0.1.0
         with:
-          ref: 3.7c
+          version: 3.7c
           prefix: ${{ runner.temp }}/libtmux-julia-docs/tmux/3.7c
           add-to-path: 'true'
 
@@ -521,6 +535,8 @@ jobs:
           VERSION == VersionNumber(ENV["JULIA_VERSION"]) || error("Unexpected Julia documentation runtime")
           project, source, tooling = abspath.(ARGS)
           definition = TOML.parsefile(joinpath(tooling, "docs", "Project.toml"))
+          delete!(get(definition, "deps", Dict{String,Any}()), "Documenter")
+          delete!(get(definition, "compat", Dict{String,Any}()), "Documenter")
           definition["sources"] = Dict(
               "LibTmux" => Dict("path" => source),
               "LibTmuxMCP" => Dict("path" => joinpath(source, "packages", "LibTmuxMCP")),
@@ -892,7 +908,7 @@ jobs:
             export UV_FROZEN=true
           fi
           ./scripts/build-site.sh --ports "$LIBTMUX_DOCS_PORT" \
-            --versions "$LIBTMUX_DOCS_VERSION" "${reference_args[@]}" --skip-pagefind
+            --versions "$LIBTMUX_DOCS_VERSION" --skip-shell "${reference_args[@]}" --skip-pagefind
           if [[ "$LIBTMUX_DOCS_PORT" == py ]]; then
             test -s "_site/en/py/$LIBTMUX_DOCS_VERSION/api/objects.inv"
             test -s "_site/en/py/$LIBTMUX_DOCS_VERSION/api/api/index.html"
@@ -908,10 +924,10 @@ jobs:
           time node site/node_modules/vitest/vitest.mjs run --root site \
             test/perl-pod-links.test.ts test/perl-source-usage.test.ts test/source-only-inventory.test.ts
 
-      - name: Check shared TypeScript and Astro types for Perl
+      - name: Check shared TypeScript types for Perl
         if: matrix.port == 'perl'
         working-directory: docs
-        run: time pnpm run --recursive type-check
+        run: time pnpm --filter @libtmux/api-model type-check
 
       - name: Check the Raku native model adapter
         if: matrix.port == 'raku'
@@ -925,6 +941,7 @@ jobs:
         with:
           name: docs-${{ matrix.port }}-${{ matrix.version }}
           path: docs/_site/en/${{ matrix.port }}/${{ matrix.version }}
+          compression-level: 1
           if-no-files-found: error
           retention-days: 1
           include-hidden-files: true

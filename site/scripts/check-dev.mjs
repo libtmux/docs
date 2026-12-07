@@ -60,6 +60,40 @@ assert(requestedBrowserPort === undefined || /^\d+$/.test(requestedBrowserPort)
 const documentationNavigationOnly = process.argv.includes('--documentation-navigation')
 const guideRedirectOnly = process.argv.includes('--guide-redirect')
 const sidebarDemoOnly = process.argv.includes('--sidebar-demo')
+const shardArg = process.argv.find((arg) => arg.startsWith('--shard='))
+const listShardsArg = process.argv.find((arg) => arg.startsWith('--list-shards='))
+const parseShardSpec = (spec) => {
+  const match = /^(\d+)\/(\d+)$/.exec(spec)
+  assert(match, `--shard must have the form <index>/<total>: ${spec}`)
+  const index = Number(match[1])
+  const total = Number(match[2])
+  assert(total >= 1 && index >= 1 && index <= total, `invalid shard range: ${spec}`)
+  return { index, total }
+}
+const shardSpec = shardArg ? parseShardSpec(shardArg.slice('--shard='.length)) : undefined
+const CHECK_SHARD_NAMES = [
+  'quick-and-misc',
+  'header-menu-sections',
+  'global-header',
+  'kind-badges',
+  'product-notice',
+  'reference-suite',
+  'navigation-suite',
+  'main-walk',
+  'api-sticky-and-types',
+  'badges-and-layout',
+  'previews-and-status',
+  'api-navigation-and-anchors',
+]
+if (listShardsArg) {
+  const total = Number(listShardsArg.slice('--list-shards='.length))
+  assert(Number.isInteger(total) && total >= 1, `--list-shards must be a positive integer: ${listShardsArg}`)
+  for (let i = 1; i <= total; i += 1) {
+    const names = CHECK_SHARD_NAMES.filter((_, idx) => idx % total === i - 1)
+    console.log(`shard ${i}/${total}: ${names.join(', ')}`)
+  }
+  process.exit(0)
+}
 const workspacePortCount = PORTS.filter((port) => productAvailable(port, 'workspace')).length
 
 Object.assign(process.env, {
@@ -125,15 +159,12 @@ const { page } = Astro.params
   <a href="https://example.com/">External link</a>
 </main></body></html>
 `)
-// Exercise the production reference page in the root server. Its model and
-// owner are the same props its port route supplies, without another Vite boot.
+// Exercise the production reference page in the root server. Its port and
+// owner id are the same props its port route supplies, without another Vite boot.
 writeFileSync(join(root, 'src/pages/api-example-probe.astro'), `---
 import Reference from './reference/[...slug].astro'
-import { API_MODELS } from '../lib/api-models'
-const model = API_MODELS.ts
-const owner = model.symbols.find((symbol) => symbol.id === 'pane.Pane.capture')
 ---
-<Reference model={model} owner={owner} />
+<Reference port="ts" ownerId="pane.Pane.capture" />
 `)
 writeFileSync(join(root, 'src/pages/api-body-probe.astro'), `---
 import ApiEntry from '../components/api/ApiEntry.astro'
@@ -209,12 +240,12 @@ import { API_MODELS } from '../../../../lib/api-models'
 import { coreApiSymbols } from '../../../../lib/product-api'
 export function getStaticPaths() {
   const model = API_MODELS.${port}
-  return [{ params: { slug: undefined }, props: { model } },
-    ...coreApiSymbols(model).map((owner) => ({ params: { slug: owner.slug }, props: { model, owner } }))]
+  return [{ params: { slug: undefined }, props: { port: '${port}' } },
+    ...coreApiSymbols(model).map((owner) => ({ params: { slug: owner.slug }, props: { port: '${port}', ownerId: owner.id } }))]
 }
-const { model, owner } = Astro.props
+const { port, ownerId } = Astro.props
 ---
-<Reference model={model} owner={owner} />
+<Reference port={port} ownerId={ownerId} />
 `)
   writeFileSync(join(directory, '[...slug].md.ts'), `
 import { API_MODELS } from '../../../../lib/api-models'
@@ -822,8 +853,11 @@ try {
     : typeParametersOnly ? '/ts/latest/reference/selection-selection-where/' : '/tmux/concepts/server-session-window-pane/'
   const fullRun = ![homeLauncherOnly, homeControlsOnly, keywordHelpOnly, apiSignaturesOnly, referenceLayoutOnly, globalHeaderOnly, headerMenuSectionsOnly, statusBadgesOnly, productNoticeOnly, badgeCentringOnly, folderTabOnly, referencePreviewsOnly,
     referencePreferencesOnly, documentationNavigationOnly, guideRedirectOnly, sidebarDemoOnly, apiNavigationOnly, apiAnchorsOnly, typeParametersOnly, permalinkRevealOnly, requiredAppearanceOnly].some(Boolean)
+  const selectedTaskNames = new Set(shardSpec
+    ? CHECK_SHARD_NAMES.filter((_, idx) => idx % shardSpec.total === shardSpec.index - 1)
+    : CHECK_SHARD_NAMES)
   const setupPages = sampleOnly ? [firstPage, '/demo/widgets/pickers/', ...TMUX_KEY_PAGES]
-    : [firstPage, ...(fullRun ? TMUX_KEY_PAGES : [])]
+    : [firstPage, ...(fullRun && selectedTaskNames.has('quick-and-misc') ? TMUX_KEY_PAGES : [])]
   const ready = Promise.all(setupPages.map(async (path) => {
     const response = await fetch(`${base}${path}`)
     assert(response.ok, `Browser setup: HTTP ${response.status} at ${path}`)
@@ -932,378 +966,395 @@ try {
     await retryReload(() => checkRequiredAppearance(browser, base))
     await retryReload(() => checkExternalLinkFirstPaint(browser, base))
   } else {
-    await retryReload(() => checkRequiredAppearance(browser, base))
-    await retryReload(() => checkExternalLinkFirstPaint(browser, base))
-    await retryReload(() => checkTmuxKeys(browser, base))
-    await checkWebAnalytics(browser, base)
-    await checkWebAnalyticsTransitions(browser, base)
-    await retryReload(() => checkRowPermalinks(browser, base))
-    // Timed page loads share Vite's compiler. Finish each browser matrix
-    // before starting the next, including the main page walk below.
-    let previous = Promise.resolve()
-    const schedule = (check) => {
-      const pending = previous.then(check).then(() => null, (error) => error)
-      previous = pending
-      return pending
-    }
-    const apiExamples = schedule(() => checkCompleteApiExamples(browser, base))
-    // Cold API indexes occupy the same development server as the page walk.
-    // Finish that initial compilation before starting timed browser navigation.
-    await apiExamples
-    const page = await newCheckPage(browser, base, { reducedMotion: 'reduce' })
-    page.setDefaultTimeout(process.env.CI ? 20000 : 10000)
-    const manifest = await page.request.get(`${base}/page-links.json`)
-    assert(manifest.ok(), `Native navigation manifest: HTTP ${manifest.status()}`)
-    assert.equal((await manifest.json()).schema, 1)
-    const clipboardPage = await newCheckPage(browser, base)
-    clipboardPage.setDefaultTimeout(process.env.CI ? 20000 : 10000)
-    const clipboard = schedule(() => checkClipboard(clipboardPage, base).finally(() => clipboardPage.close()))
-    const navigationPage = await newCheckPage(browser, base, { reducedMotion: 'reduce' })
-    navigationPage.setDefaultTimeout(process.env.CI ? 20000 : 10000)
-    const navigation = schedule(() => retryReload(() => checkNavigation(navigationPage, base)).finally(() => navigationPage.close())
-      .then(() => retryReload(() => checkMcpInstallRevisit(browser, base))))
-    const reference = schedule(() => checkReferenceAndHeroes(browser, base)
-      .then(() => retryReload(() => checkMemberBodies(browser, base)))
-      .then(() => checkSignatureLayouts(browser, base))
-      .then(() => retryReload(() => checkKeywordHelp(browser, base)))
-    )
-    const preferences = schedule(() => checkReferencePreferences(browser, base))
-    const globalHeader = schedule(() => checkGlobalHeader(browser, base).then(() => checkHeaderLinksFail(browser, base))
-      .then(() => checkHeaderLinksRender(browser, base)).then(() => checkHeaderLinksRenderFail(browser, base)))
-    const headerMenuSections = schedule(() => checkHeaderMenuSections(browser, base)
-      .then(() => checkHeaderMenuSectionsFail(browser, base)))
-    const statusBadges = schedule(() => checkStatusBadges(browser, base)
-      .then(() => checkStatusBadgesFail(browser, base)))
-    const productNotice = schedule(() => retryReload(() => checkProductNotice(browser, base))
-      .then(() => checkProductNoticeFail(browser, base)))
-    const homeLauncher = schedule(() => checkHomeLauncher(browser, base))
-    const documentationNavigation = schedule(() => retryReload(() => checkDocumentationNavigation(browser, base)))
-    const apiNavigationPage = await newCheckPage(browser, base, { reducedMotion: 'reduce' })
-    apiNavigationPage.setDefaultTimeout(process.env.CI ? 20000 : 10000)
-    const apiNavigation = schedule(() => retryReload(() => checkApiNavigation(apiNavigationPage, base)).then(() => checkApiNavigationFail(browser, base)).finally(() => apiNavigationPage.close()))
-    const apiAnchors = schedule(() => retryReload(() => checkApiAnchorArrival(browser, base)))
-    const permalinkReveal = schedule(() => retryReload(() => checkPermalinkReveal(browser, base))
-      .then(() => checkPermalinkRevealFail(browser, base)))
-    // The failing control follows the clean run, so the same selectors pass on a reference page before they fail on a guide.
-    const kindBadges = schedule(() => retryReload(() => checkKindBadgeLinks(browser, base))
-      .then(() => checkKindBadgeLinksFail(browser, base)))
-    const badgeCentring = schedule(() => retryReload(() => checkBadgeCentring(browser, base, { sample: sampleOnly }))
-      .then(() => checkMentionDensity(browser, base))
-      .then(() => checkUsageChips(browser, base)))
-    const folderTab = schedule(() => retryReload(() => checkFolderTabPages(browser, base)))
-    const blockLinks = schedule(() => retryReload(() => checkBlockLinksUndecorated(browser, base)))
-    const referencePreviews = schedule(() => retryReload(() => checkTmuxReferencePreviews(browser, base, { served: servedBuild(base) }))
-      .then(() => checkTmuxReferencePreviewsFail(browser, base)))
-    await apiAnchors
-    const apiSticky = schedule(() => retryReload(() => checkApiStickyHeadings(browser, base))
-      .then(() => checkApiStickyHeadingsFail(browser, base)))
-    await apiSticky
-    await checkReferenceSidebarBounds(browser, base)
-    await checkReferenceSidebarBoundsFail(browser, base)
-    const typeParameters = schedule(() => retryReload(() => checkTypeParameters(browser, base)))
-    await typeParameters
-    const paths = ['tmux/concepts/server-session-window-pane', 'tmux/examples/attach-and-send-keys', 'mcp/tools', 'ts/latest/workspace/reference/builder-applyworkspace',
-      'ts/latest/workspace/internals/guides', 'py/v0.46.2/workspace/guides',
-      'ts/latest/mcp/tools', 'csharp/latest/mcp/tools/capture_pane']
-    for (const path of paths) await retryReload(async () => {
-      await page.setViewportSize({ width: 1440, height: 1000 })
-      const response = await page.goto(`${base}/${path}/`, { waitUntil: 'load' })
-      assert(response?.ok(), `${path}: HTTP ${response?.status()}`)
-      await page.evaluate(() => document.fonts.ready)
-      assert.equal(await page.locator('header nav[aria-label="Documentation destinations"]').count(), 0)
-      const switcher = page.locator('[data-page-port-switcher]')
-      const portLinks = switcher.locator('a[data-port]')
-      const hasSwitcher = path !== 'mcp/tools'
-      // Dependency optimization can replace the loaded document during startup.
-      if (hasSwitcher) await switcher.waitFor({ state: 'visible' })
-      assert.equal(await switcher.count(), hasSwitcher ? 1 : 0, `${path}: one page language switcher when available`)
-      const isReference = path.includes('/reference/')
-      if (hasSwitcher) {
-        assert.equal(await page.locator('[data-page-toolbar] nav[aria-label="Breadcrumb"]').count(), 1, `${path}: breadcrumbs above the heading`)
-        const geometry = await page.evaluate(() => {
-          const toolbar = document.querySelector('[data-page-toolbar]').getBoundingClientRect()
-          const breadcrumb = document.querySelector('[data-page-toolbar] nav').getBoundingClientRect()
-          const picker = document.querySelector('[data-page-port-switcher]').getBoundingClientRect()
-          const title = document.querySelector('h1').getBoundingClientRect()
-          const context = document.querySelector('[data-documentation-context]')?.getBoundingClientRect()
-          return { above: toolbar.bottom <= title.top, contextAbove: context ? context.bottom <= breadcrumb.top : picker.top < breadcrumb.bottom && breadcrumb.top < picker.bottom }
-        })
-        assert(geometry.above && geometry.contextAbove, `${path}: context controls precede the breadcrumb and heading`)
-      }
-      const expected = isReference ? '/en/py/v0.46.2/workspace/reference/tmuxp-workspace-builder-classicworkspacebuilder-build/' : path.includes('workspace/') ? `/en/${path}/`
-        : path === 'csharp/latest/mcp/tools/capture_pane' ? '/en/py/v0.46.2/mcp/tools/capture_pane/' : `/en/py/v0.46.2/${path.replace(/^(?:ts\/latest\/|tmux\/)/, '')}/`
-      if (hasSwitcher) {
-        assert.equal(await portLinks.first().getAttribute('href'), expected)
-        assert.equal(await switcher.locator('.tmux-area a').getAttribute('href'), '/en/tmux/')
-      }
-      if (path === 'py/v0.46.2/workspace/guides') {
-        // Native PowerShell and Julia articles live at workspace/source-guide,
-        // not this guide index; product availability alone is not a counterpart.
-        const guidePorts = ['py', 'ruby', 'ts', 'rs', 'go', 'java', 'csharp', 'cxx', 'swift']
-        assert.deepEqual((await portLinks.evaluateAll((links) => links.map((link) => link.dataset.port))).sort(),
-          [...guidePorts].sort())
-        assert.equal(await portLinks.count(), guidePorts.length)
-        const unmatched = switcher.locator('.doc-picker-option--unmatched')
-        const unavailablePorts = PORTS.filter((port) => !guidePorts.includes(port.slug))
-        assert.deepEqual((await unmatched.evaluateAll((rows) => rows.map((row) => row.dataset.port))).sort(),
-          unavailablePorts.map((port) => port.slug).sort())
-        assert.equal(await unmatched.count(), PORTS.length - guidePorts.length)
-        for (const port of unavailablePorts) {
-          const row = switcher.locator(`.doc-picker-option--unmatched[data-port="${port.slug}"]`)
-          assert.equal(await row.locator('a[data-port]').count(), 0, `${port.name}: no guide-index equivalent`)
-          assert.equal(await row.getAttribute('aria-disabled'), null, `${port.name}: home exit remains available`)
-          const workspace = productAvailable(port, 'workspace')
-          assert.equal(await row.locator('[data-picker-home]').getAttribute('href'),
-            `/en/${port.slug}/latest/${workspace ? 'workspace/' : ''}`)
-          assert.equal(await row.locator('[data-picker-home]').getAttribute('aria-label'),
-            `Go to ${port.name}${workspace ? ' Workspace Manager' : ''} home`)
+    // Timed page loads share Vite's compiler. Run checks sequentially within each shard.
+    const shardTasks = {
+      'quick-and-misc': async () => {
+        await retryReload(() => checkRequiredAppearance(browser, base))
+        await retryReload(() => checkExternalLinkFirstPaint(browser, base))
+        await retryReload(() => checkTmuxKeys(browser, base))
+        await checkWebAnalytics(browser, base)
+        await checkWebAnalyticsTransitions(browser, base)
+        await retryReload(() => checkRowPermalinks(browser, base))
+        await checkCompleteApiExamples(browser, base)
+        const clipboardPage = await newCheckPage(browser, base)
+        clipboardPage.setDefaultTimeout(process.env.CI ? 20000 : 10000)
+        try {
+          await checkClipboard(clipboardPage, base)
+        } finally {
+          await clipboardPage.close()
         }
-      }
-      if (path === 'ts/latest/workspace/internals/guides') {
-        const python = switcher.locator('.doc-picker-option--unmatched[data-port="py"]')
-        assert.equal(await python.count(), 1, 'Python internals guide stays unmatched')
-        assert.match(await python.textContent(), /No matching page/)
-        assert.equal(await python.locator('a[data-port]').count(), 0)
-        assert.equal(await python.getAttribute('aria-disabled'), null)
-        assert.equal(await python.locator('[data-picker-home]').getAttribute('href'), '/en/py/v0.46.2/workspace/')
-        assert.equal(await python.locator('[data-picker-home]').getAttribute('aria-label'), 'Go to Python Workspace Manager home')
-      }
-      if (path === 'csharp/latest/mcp/tools/capture_pane') {
-        const capturePorts = ['py', 'julia', 'ts', 'rs', 'go', 'java', 'csharp', 'cxx', 'swift']
-        assert.deepEqual((await portLinks.evaluateAll((links) => links.map((link) => ({
-          port: link.dataset.port, href: link.getAttribute('href'),
-        })))).sort((a, b) => a.port.localeCompare(b.port)),
-        capturePorts.map((port) => ({
-          port, href: `/en/${port}/${port === 'py' ? 'v0.46.2' : 'latest'}/mcp/tools/capture_pane/`,
-        })).sort((a, b) => a.port.localeCompare(b.port)))
-        assert.equal(await switcher.locator('a[aria-current="page"]').getAttribute('href'), `/en/${path}/`)
-      }
-      if (isReference) {
-        assert.equal(
-          await portLinks.count(),
-          workspacePortCount,
-          'Workspace construction has an equivalent in every published workspace product',
-        )
-        const target = await page.request.get(base.replace(/\/en$/, '') + expected)
-        assert(target.ok(), `Equivalent target: HTTP ${target.status()}`)
-      }
-      for (const width of [1600, 1440, 1024, 832, 768, 390]) {
-        await page.setViewportSize({ width, height: 1000 })
-
-        const result = await page.evaluate(() => ({
-          overflow: document.documentElement.scrollWidth - innerWidth,
-          headerHeight: document.querySelector('.site-header__bar').getBoundingClientRect().height,
-          headerPicker: Boolean(document.querySelector('.site-header-language [data-page-port-switcher]')),
-          badgeForeground: ((badge) => badge && getComputedStyle(badge).color)(document.querySelector('.prerelease-notice__badge')),
-          schemeLabelWidth: document.querySelector('.scheme-switch__label').getBoundingClientRect().width,
-          headerControls: ['.site-header__search', '.scheme-switch, .scheme-cycle', '.site-header__menu-button'].map((selector) => {
-            const control = [...document.querySelectorAll(selector)].find((node) => node.checkVisibility())
-            if (!control) return undefined
-            const { top, height } = control.getBoundingClientRect()
-            return { top, height }
-          }).filter(Boolean),
-          redundantHeaderLinks: document.querySelectorAll('.site-header__wide-link').length,
-          columns: [...document.querySelectorAll('table')].flatMap((table) => {
-            const head = [...(table.tHead?.rows[0]?.cells ?? [])]
-            const body = [...(table.tBodies[0]?.rows[0]?.cells ?? [])]
-            return head.length === body.length && [...head, ...body].every((cell) => cell.colSpan === 1)
-              ? head.map((cell, i) => Math.abs(cell.getBoundingClientRect().x - body[i].getBoundingClientRect().x)) : []
-          }),
-        }))
-        assert(result.headerHeight <= (result.headerPicker && width <= 560 ? 97 : 53), `${path} at ${width}px: responsive header fits`)
-        assert.equal(result.redundantHeaderLinks, 0, 'Surface destinations are absent from the header bar')
-        assert(result.headerControls.every((control) => Math.abs(control.height - result.headerControls[0].height) < 0.1
-          && Math.abs(control.top - result.headerControls[0].top) < 0.1), `${path} at ${width}px: header controls align at equal heights`)
-        // tmux pages document tmux itself, so the libtmux release notice is absent there.
-        if (path.startsWith('tmux/')) assert.equal(result.badgeForeground, null, `${path}: no libtmux release notice`)
-        else assert.equal(result.badgeForeground, 'rgb(255, 255, 255)', 'Filled badge uses white foreground')
-        // The labels share the chips' 80rem threshold (global.css).
-        if (width < 1280) assert(result.schemeLabelWidth <= 1, 'Compact color-scheme controls hide their text visually')
-        else assert(result.schemeLabelWidth > 1, 'Wide color-scheme controls show their text')
-        assert(result.overflow <= 1, `${path} at ${width}px: page overflow ${result.overflow}px`)
-        assert(result.columns.every((delta) => delta <= 1), `${path} at ${width}px: table columns misaligned`)
-        if (hasSwitcher) {
-          const selector = await switcher.locator('summary').boundingBox()
-          const action = await page.locator('[data-page-actions] > summary').boundingBox()
-          const icon = await page.locator('[data-page-actions] > summary > svg').boundingBox()
-          if (await page.locator('[data-documentation-context]').count() === 0) {
-            assert(Math.abs(action.height - selector.height) < 0.1, `${path}: page controls have equal height at ${width}px`)
-            assert(Math.abs(action.y - selector.y) < 0.1, `${path}: page controls align at ${width}px`)
-          }
-          assert(Math.abs(icon.x + icon.width / 2 - action.x - action.width / 2) < 0.1, `${path}: action icon centered horizontally`)
-          assert(Math.abs(icon.y + icon.height / 2 - action.y - action.height / 2) < 0.1, `${path}: action icon centered vertically`)
+        await checkHomeLauncher(browser, base)
+      },
+      'header-menu-sections': () => checkHeaderMenuSections(browser, base)
+        .then(() => checkHeaderMenuSectionsFail(browser, base)),
+      'global-header': () => checkGlobalHeader(browser, base).then(() => checkHeaderLinksFail(browser, base))
+        .then(() => checkHeaderLinksRender(browser, base)).then(() => checkHeaderLinksRenderFail(browser, base)),
+      'kind-badges': () => retryReload(() => checkKindBadgeLinks(browser, base))
+        .then(() => checkKindBadgeLinksFail(browser, base)),
+      'product-notice': () => retryReload(() => checkProductNotice(browser, base))
+        .then(() => checkProductNoticeFail(browser, base)),
+      'reference-suite': () => checkReferenceAndHeroes(browser, base)
+        .then(() => retryReload(() => checkMemberBodies(browser, base)))
+        .then(() => checkSignatureLayouts(browser, base))
+        .then(() => retryReload(() => checkKeywordHelp(browser, base))),
+      'navigation-suite': async () => {
+        const navigationPage = await newCheckPage(browser, base, { reducedMotion: 'reduce' })
+        navigationPage.setDefaultTimeout(process.env.CI ? 20000 : 10000)
+        try {
+          await retryReload(() => checkNavigation(navigationPage, base))
+        } finally {
+          await navigationPage.close()
         }
-      }
-
-      if (hasSwitcher) {
-        assert.equal(await switcher.count(), 1, `${path}: one page port switcher`)
-        await switcher.locator('summary').click()
-        await switcher.locator('[data-picker-panel]').waitFor({ state: 'visible' })
-        const menu = await switcher.locator('[data-picker-panel]').boundingBox()
-        assert(menu && menu.x >= 0 && menu.x + menu.width <= 390, `${path}: dropdown leaves phone viewport`)
-      }
-    }, page)
-    for (const path of [
-      'py/latest/reference/libtmux-server',
-      'py/v0.46.2/workspace/reference/tmuxp-workspace-freezer-freeze',
-      'java/latest/workspace/reference/io-github-libtmux-workspace-workspacebuilder-workspacebuilder-build',
-    ]) await retryReload(async () => {
-      const response = await page.goto(`${base}/${path}/`, { waitUntil: 'load' })
-      assert(response?.ok(), `${path}: HTTP ${response?.status()}`)
-      await page.evaluate(() => document.fonts.ready)
-      // A product page's own equivalents are a table that is always open; its members are linked rows with none.
-      assert(await page.locator('section:has(> #api-other-ports) .api-eq-table').count() > 0, `${path}: no equivalents were open to measure`)
-      for (const width of [1440, 768, 390]) {
-        await page.setViewportSize({ width, height: 1000 })
-        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
-        assert(overflow <= 1, `${path} at ${width}px: declaration page overflow ${overflow}px`)
-      }
-    })
-    for (const width of [1440, 1920]) {
-      await page.setViewportSize({ width, height: 1000 })
-      await page.goto(`${base}/sidebar-free-layout/`, { waitUntil: 'load' })
-      const reading = await page.evaluate(() => {
-        const main = document.querySelector('main')
-        const article = main.querySelector('article')
-        return {
-          unused: main.getBoundingClientRect().width - article.getBoundingClientRect().width,
-          rightSidebar: main.nextElementSibling?.tagName === 'ASIDE',
-          toc: document.querySelector('starlight-toc') !== null,
-        }
-      })
-      assert(reading.unused < 1 && !reading.rightSidebar && !reading.toc,
-        `Empty table of contents at ${width}px must leave no unused article column: ${JSON.stringify(reading)}`)
-      await page.goto(`${base}/reference/`, { waitUntil: 'load' })
-      const reference = await page.evaluate(() => {
-        const main = document.querySelector('main')
-        return { children: main.children.length,
-          unused: main.getBoundingClientRect().width - main.lastElementChild.getBoundingClientRect().width }
-      })
-      assert(reference.children === 1 && reference.unused < 1,
-        `Reference index at ${width}px must not reserve an empty navigation column: ${JSON.stringify(reference)}`)
-    }
-    console.log('Empty sidebars: article and reference index use their available width')
-    await page.goto(`${base}/`, { waitUntil: 'load' })
-    await page.locator('.scheme-switch input[value="dark"]').check({ force: true })
-    const chipPixel = await page.evaluate(() => {
-      const canvas = document.createElement('canvas')
-      const context = canvas.getContext('2d')
-      context.fillStyle = getComputedStyle(document.querySelector('.topnav-chip')).backgroundColor
-      context.fillRect(0, 0, 1, 1)
-      return [...context.getImageData(0, 0, 1, 1).data]
-    })
-    assert(chipPixel[2] > chipPixel[1] && chipPixel[1] > chipPixel[0],
-      `Python dark chip must retain its blue-gray hue: ${chipPixel}`)
-    const darkSurface = () => page.evaluate(() => ({
-      background: getComputedStyle(document.body).backgroundColor,
-      foreground: getComputedStyle(document.body).color,
-      navigation: getComputedStyle(document.querySelector('.topnav-chip:not([aria-current])')).color,
-      notice: getComputedStyle(document.querySelector('.prerelease-notice')).backgroundColor,
-    }))
-    const pythonSurface = await darkSurface()
-    await page.goto(`${base}/cxx/latest/mcp/`, { waitUntil: 'load' })
-    assert.deepEqual(await darkSurface(), pythonSurface, 'C++ keeps the shared neutral dark surfaces')
-    for (const mode of ['light', 'dark']) {
-      await page.locator(`.scheme-switch input[value="${mode}"]`).check({ force: true })
-      let reference
-      for (const port of ['py/v0.46.2', 'swift/latest', 'go/latest', 'cxx/latest']) {
-        await page.goto(`${base}/${port}/workspace/`, { waitUntil: 'load' })
-        const reading = await page.evaluate(() => {
-          const tokens = getComputedStyle(document.documentElement)
-          const style = (selector) => getComputedStyle(document.querySelector(selector))
-          return {
-            text: style('.prose > p').color, heading: style('.prose h1').color,
-            muted: tokens.getPropertyValue('--color-foreground-muted').trim(),
-            background: style('body').backgroundColor,
-            surface: tokens.getPropertyValue('--color-background-secondary').trim(),
-            border: tokens.getPropertyValue('--color-background-border').trim(),
-            nativeText: tokens.getPropertyValue('--lt-color-fg').trim(),
-            nativeSurface: tokens.getPropertyValue('--lt-color-bg-secondary').trim(),
-          }
-        })
-        reference ??= reading
-        assert.deepEqual(reading, reference, `${port}: neutral ${mode} reading colors`)
-      }
-    }
-    console.log('Reading colors: Python, Swift, Go and C++ share neutral light/dark text and surfaces')
-    for (const colorScheme of ['light', 'dark']) {
-      await page.setViewportSize({ width: 390, height: 844 })
-      await page.emulateMedia({ colorScheme })
-      await page.goto(`${base}/sidebar-free-layout/`, { waitUntil: 'load' })
-      const toolbar = await page.evaluate(() => {
-        delete document.documentElement.dataset.themeMode
-        const style = (selector) => getComputedStyle(document.querySelector(selector))
-        return { background: style('.mobile-toolbar').backgroundColor, page: style('body').backgroundColor,
-          icon: style('.toolbar-button').color, text: style('body').color }
-      })
-      assert.equal(toolbar.background, toolbar.page, `${colorScheme}: toolbar uses the page surface before theme initialization`)
-      assert.equal(toolbar.icon, toolbar.text, `${colorScheme}: toolbar icons use the page text color`)
-      const context = await newCheckContext(browser, base, { javaScriptEnabled: false, colorScheme, viewport: { width: 390, height: 844 } })
-      const noScript = await context.newPage()
-      await noScript.goto(`${base}/tmux/concepts/server-session-window-pane/`, { waitUntil: 'load' })
-      const checkContrast = async (scheme, selectors = ['h1', '.prose h2', '.prose p']) => {
-        const samples = await noScript.evaluate((selectors) => {
-          const context = document.createElement('canvas').getContext('2d')
-          const luminance = () => {
-            const channels = [...context.getImageData(0, 0, 1, 1).data].slice(0, 3)
-              .map((v) => v / 255).map((v) => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)
-            return channels[0] * .2126 + channels[1] * .7152 + channels[2] * .0722
-          }
-          return selectors.map((selector) => {
-            const element = document.querySelector(selector)
-            const backgrounds = []
-            for (let parent = element; parent; parent = parent.parentElement) {
-              backgrounds.unshift(getComputedStyle(parent).backgroundColor)
+        await retryReload(() => checkMcpInstallRevisit(browser, base))
+        await retryReload(() => checkDocumentationNavigation(browser, base))
+      },
+      'main-walk': async () => {
+        const page = await newCheckPage(browser, base, { reducedMotion: 'reduce' })
+        page.setDefaultTimeout(process.env.CI ? 20000 : 10000)
+        try {
+          const manifest = await page.request.get(`${base}/page-links.json`)
+          assert(manifest.ok(), `Native navigation manifest: HTTP ${manifest.status()}`)
+          assert.equal((await manifest.json()).schema, 1)
+          const paths = ['tmux/concepts/server-session-window-pane', 'tmux/examples/attach-and-send-keys', 'mcp/tools', 'ts/latest/workspace/reference/builder-applyworkspace',
+            'ts/latest/workspace/internals/guides', 'py/v0.46.2/workspace/guides',
+            'ts/latest/mcp/tools', 'csharp/latest/mcp/tools/capture_pane']
+          for (const path of paths) await retryReload(async () => {
+            await page.setViewportSize({ width: 1440, height: 1000 })
+            const response = await page.goto(`${base}/${path}/`, { waitUntil: 'load' })
+            assert(response?.ok(), `${path}: HTTP ${response?.status()}`)
+            await page.evaluate(() => document.fonts.ready)
+            assert.equal(await page.locator('header nav[aria-label="Documentation destinations"]').count(), 0)
+            const switcher = page.locator('[data-page-port-switcher]')
+            const portLinks = switcher.locator('a[data-port]')
+            const hasSwitcher = path !== 'mcp/tools'
+            // Dependency optimization can replace the loaded document during startup.
+            if (hasSwitcher) await switcher.waitFor({ state: 'visible' })
+            assert.equal(await switcher.count(), hasSwitcher ? 1 : 0, `${path}: one page language switcher when available`)
+            const isReference = path.includes('/reference/')
+            if (hasSwitcher) {
+              assert.equal(await page.locator('[data-page-toolbar] nav[aria-label="Breadcrumb"]').count(), 1, `${path}: breadcrumbs above the heading`)
+              const geometry = await page.evaluate(() => {
+                const toolbar = document.querySelector('[data-page-toolbar]').getBoundingClientRect()
+                const breadcrumb = document.querySelector('[data-page-toolbar] nav').getBoundingClientRect()
+                const picker = document.querySelector('[data-page-port-switcher]').getBoundingClientRect()
+                const title = document.querySelector('h1').getBoundingClientRect()
+                const context = document.querySelector('[data-documentation-context]')?.getBoundingClientRect()
+                return { above: toolbar.bottom <= title.top, contextAbove: context ? context.bottom <= breadcrumb.top : picker.top < breadcrumb.bottom && breadcrumb.top < picker.bottom }
+              })
+              assert(geometry.above && geometry.contextAbove, `${path}: context controls precede the breadcrumb and heading`)
             }
-            // Translucent anchor highlights composite over the page surface.
-            context.fillStyle = '#fff'
-            context.fillRect(0, 0, 1, 1)
-            for (const color of backgrounds) {
-              context.fillStyle = color
-              context.fillRect(0, 0, 1, 1)
+            const expected = isReference ? '/en/py/v0.46.2/workspace/reference/tmuxp-workspace-builder-classicworkspacebuilder-build/' : path.includes('workspace/') ? `/en/${path}/`
+              : path === 'csharp/latest/mcp/tools/capture_pane' ? '/en/py/v0.46.2/mcp/tools/capture_pane/' : `/en/py/v0.46.2/${path.replace(/^(?:ts\/latest\/|tmux\/)/, '')}/`
+            if (hasSwitcher) {
+              assert.equal(await portLinks.first().getAttribute('href'), expected)
+              assert.equal(await switcher.locator('.tmux-area a').getAttribute('href'), '/en/tmux/')
             }
-            const background = luminance()
-            context.fillStyle = getComputedStyle(element).color
-            context.fillRect(0, 0, 1, 1)
-            const values = [luminance(), background].sort((a, b) => b - a)
-            return { selector, contrast: (values[0] + .05) / (values[1] + .05), opacity: getComputedStyle(element).opacity }
+            if (path === 'py/v0.46.2/workspace/guides') {
+              // Native PowerShell and Julia articles live at workspace/source-guide,
+              // not this guide index; product availability alone is not a counterpart.
+              const guidePorts = ['py', 'ruby', 'ts', 'rs', 'go', 'java', 'csharp', 'cxx', 'swift']
+              assert.deepEqual((await portLinks.evaluateAll((links) => links.map((link) => link.dataset.port))).sort(),
+                [...guidePorts].sort())
+              assert.equal(await portLinks.count(), guidePorts.length)
+              const unmatched = switcher.locator('.doc-picker-option--unmatched')
+              const unavailablePorts = PORTS.filter((port) => !guidePorts.includes(port.slug))
+              assert.deepEqual((await unmatched.evaluateAll((rows) => rows.map((row) => row.dataset.port))).sort(),
+                unavailablePorts.map((port) => port.slug).sort())
+              assert.equal(await unmatched.count(), PORTS.length - guidePorts.length)
+              for (const port of unavailablePorts) {
+                const row = switcher.locator(`.doc-picker-option--unmatched[data-port="${port.slug}"]`)
+                assert.equal(await row.locator('a[data-port]').count(), 0, `${port.name}: no guide-index equivalent`)
+                assert.equal(await row.getAttribute('aria-disabled'), null, `${port.name}: home exit remains available`)
+                const workspace = productAvailable(port, 'workspace')
+                assert.equal(await row.locator('[data-picker-home]').getAttribute('href'),
+                  `/en/${port.slug}/latest/${workspace ? 'workspace/' : ''}`)
+                assert.equal(await row.locator('[data-picker-home]').getAttribute('aria-label'),
+                  `Go to ${port.name}${workspace ? ' Workspace Manager' : ''} home`)
+              }
+            }
+            if (path === 'ts/latest/workspace/internals/guides') {
+              const python = switcher.locator('.doc-picker-option--unmatched[data-port="py"]')
+              assert.equal(await python.count(), 1, 'Python internals guide stays unmatched')
+              assert.match(await python.textContent(), /No matching page/)
+              assert.equal(await python.locator('a[data-port]').count(), 0)
+              assert.equal(await python.getAttribute('aria-disabled'), null)
+              assert.equal(await python.locator('[data-picker-home]').getAttribute('href'), '/en/py/v0.46.2/workspace/')
+              assert.equal(await python.locator('[data-picker-home]').getAttribute('aria-label'), 'Go to Python Workspace Manager home')
+            }
+            if (path === 'csharp/latest/mcp/tools/capture_pane') {
+              const capturePorts = ['py', 'julia', 'ts', 'rs', 'go', 'java', 'csharp', 'cxx', 'swift']
+              assert.deepEqual((await portLinks.evaluateAll((links) => links.map((link) => ({
+                port: link.dataset.port, href: link.getAttribute('href'),
+              })))).sort((a, b) => a.port.localeCompare(b.port)),
+              capturePorts.map((port) => ({
+                port, href: `/en/${port}/${port === 'py' ? 'v0.46.2' : 'latest'}/mcp/tools/capture_pane/`,
+              })).sort((a, b) => a.port.localeCompare(b.port)))
+              assert.equal(await switcher.locator('a[aria-current="page"]').getAttribute('href'), `/en/${path}/`)
+            }
+            if (isReference) {
+              assert.equal(
+                await portLinks.count(),
+                workspacePortCount,
+                'Workspace construction has an equivalent in every published workspace product',
+              )
+              const target = await page.request.get(base.replace(/\/en$/, '') + expected)
+              assert(target.ok(), `Equivalent target: HTTP ${target.status()}`)
+            }
+            for (const width of [1600, 1440, 1024, 832, 768, 390]) {
+              await page.setViewportSize({ width, height: 1000 })
+
+              const result = await page.evaluate(() => ({
+                overflow: document.documentElement.scrollWidth - innerWidth,
+                headerHeight: document.querySelector('.site-header__bar').getBoundingClientRect().height,
+                headerPicker: Boolean(document.querySelector('.site-header-language [data-page-port-switcher]')),
+                badgeForeground: ((badge) => badge && getComputedStyle(badge).color)(document.querySelector('.prerelease-notice__badge')),
+                schemeLabelWidth: document.querySelector('.scheme-switch__label').getBoundingClientRect().width,
+                headerControls: ['.site-header__search', '.scheme-switch, .scheme-cycle', '.site-header__menu-button'].map((selector) => {
+                  const control = [...document.querySelectorAll(selector)].find((node) => node.checkVisibility())
+                  if (!control) return undefined
+                  const { top, height } = control.getBoundingClientRect()
+                  return { top, height }
+                }).filter(Boolean),
+                redundantHeaderLinks: document.querySelectorAll('.site-header__wide-link').length,
+                columns: [...document.querySelectorAll('table')].flatMap((table) => {
+                  const head = [...(table.tHead?.rows[0]?.cells ?? [])]
+                  const body = [...(table.tBodies[0]?.rows[0]?.cells ?? [])]
+                  return head.length === body.length && [...head, ...body].every((cell) => cell.colSpan === 1)
+                    ? head.map((cell, i) => Math.abs(cell.getBoundingClientRect().x - body[i].getBoundingClientRect().x)) : []
+                }),
+              }))
+              assert(result.headerHeight <= (result.headerPicker && width <= 560 ? 97 : 53), `${path} at ${width}px: responsive header fits`)
+              assert.equal(result.redundantHeaderLinks, 0, 'Surface destinations are absent from the header bar')
+              assert(result.headerControls.every((control) => Math.abs(control.height - result.headerControls[0].height) < 0.1
+                && Math.abs(control.top - result.headerControls[0].top) < 0.1), `${path} at ${width}px: header controls align at equal heights`)
+              // tmux pages document tmux itself, so the libtmux release notice is absent there.
+              if (path.startsWith('tmux/')) assert.equal(result.badgeForeground, null, `${path}: no libtmux release notice`)
+              else assert.equal(result.badgeForeground, 'rgb(255, 255, 255)', 'Filled badge uses white foreground')
+              // The labels share the chips' 80rem threshold (global.css).
+              if (width < 1280) assert(result.schemeLabelWidth <= 1, 'Compact color-scheme controls hide their text visually')
+              else assert(result.schemeLabelWidth > 1, 'Wide color-scheme controls show their text')
+              assert(result.overflow <= 1, `${path} at ${width}px: page overflow ${result.overflow}px`)
+              assert(result.columns.every((delta) => delta <= 1), `${path} at ${width}px: table columns misaligned`)
+              if (hasSwitcher) {
+                const selector = await switcher.locator('summary').boundingBox()
+                const action = await page.locator('[data-page-actions] > summary').boundingBox()
+                const icon = await page.locator('[data-page-actions] > summary > svg').boundingBox()
+                if (await page.locator('[data-documentation-context]').count() === 0) {
+                  assert(Math.abs(action.height - selector.height) < 0.1, `${path}: page controls have equal height at ${width}px`)
+                  assert(Math.abs(action.y - selector.y) < 0.1, `${path}: page controls align at ${width}px`)
+                }
+                assert(Math.abs(icon.x + icon.width / 2 - action.x - action.width / 2) < 0.1, `${path}: action icon centered horizontally`)
+                assert(Math.abs(icon.y + icon.height / 2 - action.y - action.height / 2) < 0.1, `${path}: action icon centered vertically`)
+              }
+            }
+
+            if (hasSwitcher) {
+              assert.equal(await switcher.count(), 1, `${path}: one page port switcher`)
+              await switcher.locator('summary').click()
+              await switcher.locator('[data-picker-panel]').waitFor({ state: 'visible' })
+              const menu = await switcher.locator('[data-picker-panel]').boundingBox()
+              assert(menu && menu.x >= 0 && menu.x + menu.width <= 390, `${path}: dropdown leaves phone viewport`)
+            }
+          }, page)
+          for (const path of [
+            'py/latest/reference/libtmux-server',
+            'py/v0.46.2/workspace/reference/tmuxp-workspace-freezer-freeze',
+            'java/latest/workspace/reference/io-github-libtmux-workspace-workspacebuilder-workspacebuilder-build',
+          ]) await retryReload(async () => {
+            const response = await page.goto(`${base}/${path}/`, { waitUntil: 'load' })
+            assert(response?.ok(), `${path}: HTTP ${response?.status()}`)
+            await page.evaluate(() => document.fonts.ready)
+            // A product page's own equivalents are a table that is always open; its members are linked rows with none.
+            assert(await page.locator('section:has(> #api-other-ports) .api-eq-table').count() > 0, `${path}: no equivalents were open to measure`)
+            for (const width of [1440, 768, 390]) {
+              await page.setViewportSize({ width, height: 1000 })
+              const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
+              assert(overflow <= 1, `${path} at ${width}px: declaration page overflow ${overflow}px`)
+            }
           })
-        }, selectors)
-        for (const sample of samples) {
-          assert(sample.contrast >= 4.5, `No-JS ${scheme} ${sample.selector} contrast: ${sample.contrast}`)
-          assert.equal(sample.opacity, '1', `${scheme} ${sample.selector} remains fully legible`)
+          for (const width of [1440, 1920]) {
+            await page.setViewportSize({ width, height: 1000 })
+            await page.goto(`${base}/sidebar-free-layout/`, { waitUntil: 'load' })
+            const reading = await page.evaluate(() => {
+              const main = document.querySelector('main')
+              const article = main.querySelector('article')
+              return {
+                unused: main.getBoundingClientRect().width - article.getBoundingClientRect().width,
+                rightSidebar: main.nextElementSibling?.tagName === 'ASIDE',
+                toc: document.querySelector('starlight-toc') !== null,
+              }
+            })
+            assert(reading.unused < 1 && !reading.rightSidebar && !reading.toc,
+              `Empty table of contents at ${width}px must leave no unused article column: ${JSON.stringify(reading)}`)
+            await page.goto(`${base}/reference/`, { waitUntil: 'load' })
+            const reference = await page.evaluate(() => {
+              const main = document.querySelector('main')
+              return { children: main.children.length,
+                unused: main.getBoundingClientRect().width - main.lastElementChild.getBoundingClientRect().width }
+            })
+            assert(reference.children === 1 && reference.unused < 1,
+              `Reference index at ${width}px must not reserve an empty navigation column: ${JSON.stringify(reference)}`)
+          }
+          console.log('Empty sidebars: article and reference index use their available width')
+          await page.goto(`${base}/`, { waitUntil: 'load' })
+          await page.locator('.scheme-switch input[value="dark"]').check({ force: true })
+          const chipPixel = await page.evaluate(() => {
+            const canvas = document.createElement('canvas')
+            const context = canvas.getContext('2d')
+            context.fillStyle = getComputedStyle(document.querySelector('.topnav-chip')).backgroundColor
+            context.fillRect(0, 0, 1, 1)
+            return [...context.getImageData(0, 0, 1, 1).data]
+          })
+          assert(chipPixel[2] > chipPixel[1] && chipPixel[1] > chipPixel[0],
+            `Python dark chip must retain its blue-gray hue: ${chipPixel}`)
+          const darkSurface = () => page.evaluate(() => ({
+            background: getComputedStyle(document.body).backgroundColor,
+            foreground: getComputedStyle(document.body).color,
+            navigation: getComputedStyle(document.querySelector('.topnav-chip:not([aria-current])')).color,
+            notice: getComputedStyle(document.querySelector('.prerelease-notice')).backgroundColor,
+          }))
+          const pythonSurface = await darkSurface()
+          await page.goto(`${base}/cxx/latest/mcp/`, { waitUntil: 'load' })
+          assert.deepEqual(await darkSurface(), pythonSurface, 'C++ keeps the shared neutral dark surfaces')
+          for (const mode of ['light', 'dark']) {
+            await page.locator(`.scheme-switch input[value="${mode}"]`).check({ force: true })
+            let reference
+            for (const port of ['py/v0.46.2', 'swift/latest', 'go/latest', 'cxx/latest']) {
+              await page.goto(`${base}/${port}/workspace/`, { waitUntil: 'load' })
+              const reading = await page.evaluate(() => {
+                const tokens = getComputedStyle(document.documentElement)
+                const style = (selector) => getComputedStyle(document.querySelector(selector))
+                return {
+                  text: style('.prose > p').color, heading: style('.prose h1').color,
+                  muted: tokens.getPropertyValue('--color-foreground-muted').trim(),
+                  background: style('body').backgroundColor,
+                  surface: tokens.getPropertyValue('--color-background-secondary').trim(),
+                  border: tokens.getPropertyValue('--color-background-border').trim(),
+                  nativeText: tokens.getPropertyValue('--lt-color-fg').trim(),
+                  nativeSurface: tokens.getPropertyValue('--lt-color-bg-secondary').trim(),
+                }
+              })
+              reference ??= reading
+              assert.deepEqual(reading, reference, `${port}: neutral ${mode} reading colors`)
+            }
+          }
+          console.log('Reading colors: Python, Swift, Go and C++ share neutral light/dark text and surfaces')
+          for (const colorScheme of ['light', 'dark']) {
+            await page.setViewportSize({ width: 390, height: 844 })
+            await page.emulateMedia({ colorScheme })
+            await page.goto(`${base}/sidebar-free-layout/`, { waitUntil: 'load' })
+            const toolbar = await page.evaluate(() => {
+              delete document.documentElement.dataset.themeMode
+              const style = (selector) => getComputedStyle(document.querySelector(selector))
+              return { background: style('.mobile-toolbar').backgroundColor, page: style('body').backgroundColor,
+                icon: style('.toolbar-button').color, text: style('body').color }
+            })
+            assert.equal(toolbar.background, toolbar.page, `${colorScheme}: toolbar uses the page surface before theme initialization`)
+            assert.equal(toolbar.icon, toolbar.text, `${colorScheme}: toolbar icons use the page text color`)
+            const context = await newCheckContext(browser, base, { javaScriptEnabled: false, colorScheme, viewport: { width: 390, height: 844 } })
+            const noScript = await context.newPage()
+            await noScript.goto(`${base}/tmux/concepts/server-session-window-pane/`, { waitUntil: 'load' })
+            const checkContrast = async (scheme, selectors = ['h1', '.prose h2', '.prose p']) => {
+              const samples = await noScript.evaluate((selectors) => {
+                const context = document.createElement('canvas').getContext('2d')
+                const luminance = () => {
+                  const channels = [...context.getImageData(0, 0, 1, 1).data].slice(0, 3)
+                    .map((v) => v / 255).map((v) => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)
+                  return channels[0] * .2126 + channels[1] * .7152 + channels[2] * .0722
+                }
+                return selectors.map((selector) => {
+                  const element = document.querySelector(selector)
+                  const backgrounds = []
+                  for (let parent = element; parent; parent = parent.parentElement) {
+                    backgrounds.unshift(getComputedStyle(parent).backgroundColor)
+                  }
+                  // Translucent anchor highlights composite over the page surface.
+                  context.fillStyle = '#fff'
+                  context.fillRect(0, 0, 1, 1)
+                  for (const color of backgrounds) {
+                    context.fillStyle = color
+                    context.fillRect(0, 0, 1, 1)
+                  }
+                  const background = luminance()
+                  context.fillStyle = getComputedStyle(element).color
+                  context.fillRect(0, 0, 1, 1)
+                  const values = [luminance(), background].sort((a, b) => b - a)
+                  return { selector, contrast: (values[0] + .05) / (values[1] + .05), opacity: getComputedStyle(element).opacity }
+                })
+              }, selectors)
+              for (const sample of samples) {
+                assert(sample.contrast >= 4.5, `No-JS ${scheme} ${sample.selector} contrast: ${sample.contrast}`)
+                assert.equal(sample.opacity, '1', `${scheme} ${sample.selector} remains fully legible`)
+              }
+            }
+            await checkContrast(colorScheme)
+            assert.equal(await noScript.locator('.documentation-context-navigation').isVisible(), false, 'No-JS hides inactive context drawer buttons')
+            assert.equal(await noScript.locator('.mobile-fallback').isVisible(), true, 'No-JS has usable mobile navigation')
+            await checkContrast(colorScheme, ['.mobile-fallback summary', '.documentation-context .surface-current strong', '.site-header-language [data-page-port-switcher] > summary'])
+            const browse = noScript.locator('.mobile-fallback > details').first()
+            await browse.locator('summary').first().focus()
+            await noScript.keyboard.press('Enter')
+            assert.equal(await browse.getAttribute('open'), '', 'Keyboard opens the native navigation disclosure')
+            assert.equal(await browse.locator('a:visible').count() > 0, true, 'The navigation disclosure exposes links')
+            await browse.locator('summary').first().click()
+            const contents = noScript.locator('.mobile-fallback > details').nth(1)
+            await contents.locator('summary').click()
+            const destination = await contents.locator('a').first().getAttribute('href')
+            await contents.locator('a').first().click()
+            assert.equal(new URL(noScript.url()).hash, destination, 'No-JS contents reaches its section')
+            const override = colorScheme === 'dark' ? 'light' : 'dark'
+            await noScript.evaluate((mode) => { document.documentElement.dataset.themeMode = mode }, override)
+            await checkContrast(`${colorScheme} with ${override} override`)
+            await noScript.goto(`${base}/scala/latest/reference/io-github-libtmux-scaladsl-server-windows/`)
+            await checkContrast(colorScheme, ['.api-native-signature .api-type-label', '.api-native-signature .api-punct'])
+            await context.close()
+          }
+          console.log('Fresh Astro + browser: prose, workspace, MCP tools, API equivalents, 390–1600px header and dark hue PASS')
+        } finally {
+          await page.close()
         }
-      }
-      await checkContrast(colorScheme)
-      assert.equal(await noScript.locator('.documentation-context-navigation').isVisible(), false, 'No-JS hides inactive context drawer buttons')
-      assert.equal(await noScript.locator('.mobile-fallback').isVisible(), true, 'No-JS has usable mobile navigation')
-      await checkContrast(colorScheme, ['.mobile-fallback summary', '.documentation-context .surface-current strong', '.site-header-language [data-page-port-switcher] > summary'])
-      const browse = noScript.locator('.mobile-fallback > details').first()
-      await browse.locator('summary').first().focus()
-      await noScript.keyboard.press('Enter')
-      assert.equal(await browse.getAttribute('open'), '', 'Keyboard opens the native navigation disclosure')
-      assert.equal(await browse.locator('a:visible').count() > 0, true, 'The navigation disclosure exposes links')
-      await browse.locator('summary').first().click()
-      const contents = noScript.locator('.mobile-fallback > details').nth(1)
-      await contents.locator('summary').click()
-      const destination = await contents.locator('a').first().getAttribute('href')
-      await contents.locator('a').first().click()
-      assert.equal(new URL(noScript.url()).hash, destination, 'No-JS contents reaches its section')
-      const override = colorScheme === 'dark' ? 'light' : 'dark'
-      await noScript.evaluate((mode) => { document.documentElement.dataset.themeMode = mode }, override)
-      await checkContrast(`${colorScheme} with ${override} override`)
-      await noScript.goto(`${base}/scala/latest/reference/io-github-libtmux-scaladsl-server-windows/`)
-      await checkContrast(colorScheme, ['.api-native-signature .api-type-label', '.api-native-signature .api-punct'])
-      await context.close()
+        await checkSidebarDemo(browser, `${base}/demo/sidebar/`)
+      },
+      'api-sticky-and-types': () => retryReload(() => checkApiStickyHeadings(browser, base))
+        .then(() => checkApiStickyHeadingsFail(browser, base))
+        .then(() => checkReferenceSidebarBounds(browser, base))
+        .then(() => checkReferenceSidebarBoundsFail(browser, base))
+        .then(() => retryReload(() => checkTypeParameters(browser, base))),
+      'badges-and-layout': () => retryReload(() => checkBadgeCentring(browser, base, { sample: sampleOnly }))
+        .then(() => checkMentionDensity(browser, base))
+        .then(() => checkUsageChips(browser, base))
+        .then(() => retryReload(() => checkFolderTabPages(browser, base)))
+        .then(() => retryReload(() => checkBlockLinksUndecorated(browser, base))),
+      'previews-and-status': () => retryReload(() => checkTmuxReferencePreviews(browser, base, { served: servedBuild(base) }))
+        .then(() => checkTmuxReferencePreviewsFail(browser, base))
+        .then(() => checkStatusBadges(browser, base))
+        .then(() => checkStatusBadgesFail(browser, base))
+        .then(() => checkReferencePreferences(browser, base)),
+      'api-navigation-and-anchors': async () => {
+        const apiNavigationPage = await newCheckPage(browser, base, { reducedMotion: 'reduce' })
+        apiNavigationPage.setDefaultTimeout(process.env.CI ? 20000 : 10000)
+        try {
+          await retryReload(() => checkApiNavigation(apiNavigationPage, base))
+          await checkApiNavigationFail(browser, base)
+        } finally {
+          await apiNavigationPage.close()
+        }
+        await retryReload(() => checkApiAnchorArrival(browser, base))
+        await retryReload(() => checkPermalinkReveal(browser, base))
+        await checkPermalinkRevealFail(browser, base)
+      },
     }
-    console.log('Fresh Astro + browser: prose, workspace, MCP tools, API equivalents, 390–1600px header and dark hue PASS')
-    await page.close()
-    const failures = (await Promise.all([
-      navigation, apiExamples, reference, preferences, globalHeader, headerMenuSections, statusBadges, productNotice, apiNavigation,
-      clipboard, documentationNavigation, homeLauncher, apiAnchors, permalinkReveal, apiSticky, typeParameters, kindBadges, badgeCentring, folderTab, blockLinks, referencePreviews,
-    ])).filter(Boolean)
+    const taskNames = CHECK_SHARD_NAMES.filter((name) => selectedTaskNames.has(name))
+    if (shardSpec) console.log(`Browser matrix shard ${shardSpec.index}/${shardSpec.total}: ${taskNames.join(', ')}`)
+    const failures = []
+    for (const name of taskNames) {
+      try {
+        await shardTasks[name]()
+      } catch (error) {
+        failures.push(error)
+      }
+    }
     if (failures.length) throw new AggregateError(failures, 'Browser checks failed')
-    await checkSidebarDemo(browser, `${base}/demo/sidebar/`)
   }
 } finally {
   await browser?.close()

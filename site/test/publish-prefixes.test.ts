@@ -174,9 +174,9 @@ describe('production shell publication boundaries', { timeout: 30_000 }, () => {
         }
       }
     }
-    const firstHtml = result.commands.findIndex((args) => args[1] === 'sync' || args[3]?.endsWith('.html'))
-    expect(result.commands.slice(firstHtml).some((args) => args.includes('--recursive'))).toBe(false)
-    const copies = result.commands.filter((args) => args[1] === 'cp' && !args.includes('--recursive'))
+    const firstHtml = result.commands.findIndex((args) => (args[1] === 'sync' && args.includes('--delete')) || args[3]?.endsWith('.html'))
+    expect(result.commands.slice(firstHtml).some((args) => args[3]?.endsWith('/_astro/'))).toBe(false)
+    const copies = result.commands.filter((args) => args[1] === 'cp')
     expect(copies.some((args) => args.includes('--recursive'))).toBe(false)
     expect(copies.map((args) => args[3]).sort()).toEqual([
       ...PORTS.flatMap((port) => ['index.html', 'index.md'].map((file) => `s3://docs-test/${locale}/${port.slug}/${file}`)),

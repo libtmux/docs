@@ -475,6 +475,7 @@ describe('port publisher contract', () => {
   })
 
   it('publishes only the same-run artifact that passed both the audit and publisher dry-run', () => {
+    const matrix = testWorkflow.slice(testWorkflow.indexOf('  browser-matrix:'), testWorkflow.indexOf('  test:'))
     const audit = testWorkflow.slice(testWorkflow.indexOf('  test:'), testWorkflow.indexOf('  check-publish-preview:'))
     const check = testWorkflow.slice(testWorkflow.indexOf('  check-publish-preview:'), testWorkflow.indexOf('  publish-preview:'))
     const publish = testWorkflow.slice(testWorkflow.indexOf('  publish-preview:'))
@@ -483,14 +484,14 @@ describe('port publisher contract', () => {
     expect(check).toContain('needs: test')
     expect(check).toContain('artifact-ids: ${{ needs.test.outputs.preview-artifact-id }}')
     expect(check).toContain('digest-mismatch: error')
-    expect(publish).toContain('needs: [test, check-publish-preview]')
+    expect(publish).toContain('needs: [test, check-publish-preview, browser-matrix]')
     expect(publish).toContain('artifact-id: ${{ needs.test.outputs.preview-artifact-id }}')
     expect(publish).toContain('github.event.pull_request.head.repo.full_name == github.repository')
     expect(publish).toMatch(/github\.event\.pull_request\.head\.repo\.full_name == github\.repository &&\s+!contains\(github\.event\.pull_request\.labels\.\*\.name, 'no-preview'\)/)
-    expect(audit + check).not.toContain('labels.*.name')
+    expect(matrix + audit + check).not.toContain('labels.*.name')
     expect(publish).toContain('environment: docs-preview')
     expect(testWorkflow).toContain("format('deploy-shell-pr-{0}', github.event.pull_request.number)")
-    expect((audit + check).replace(/^\s*#.*$/gm, '')).not.toMatch(/id-token:|secrets\.|continue-on-error|always\(\)|run-id:|github-token:/)
+    expect((matrix + audit + check).replace(/^\s*#.*$/gm, '')).not.toMatch(/id-token:|secrets\.|continue-on-error|always\(\)|run-id:|github-token:/)
     expect(testWorkflow + shell).not.toMatch(/pull_request_target:|workflow_run:/)
     expect(publish).not.toMatch(/continue-on-error|always\(\)/)
     const download = reusable.slice(reusable.indexOf('      # Without github-token'), reusable.indexOf("      - if: inputs.port == '' && inputs.version-kind != 'pr'"))
@@ -643,10 +644,13 @@ describe('large JSON in the reusable publisher', { timeout: 30_000 }, () => {
     const directory = workspace(large, ['docs.json', 'guides/_astro/more.json'])
     sync(directory, 'en/py/latest', MUTABLE)
     expect(expectLargeJsonGzipped(directory, 'dist', 's3://docs-test/en/py/latest', MUTABLE)).toEqual([...large].sort())
-    const deleting = recordedCommands(directory).find((args) => args[1] === 'sync')!
+    const deleting = recordedCommands(directory).find((args) => args[1] === 'sync' && args.includes('--delete'))!
     expect(deleting).toContain('--delete')
     expect(deleting.filter((arg, index) => deleting[index - 1] === '--exclude' && arg.endsWith('.json')).sort())
       .toEqual(['_astro/catalog.json', 'reference/data/index.json', 'targets.json'])
+    const assetSyncs = recordedCommands(directory).filter((args) => args[1] === 'sync' && args[3].includes('/_astro/'))
+    expect(assetSyncs.length).toBeGreaterThan(0)
+    expect(assetSyncs.every((args) => !args.includes('--delete') && args.includes(IMMUTABLE))).toBe(true)
   })
 
   it('excludes a catalog whose name holds wildcards or a newline, and nothing else', () => {

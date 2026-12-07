@@ -8,17 +8,47 @@ on:
   push:
     branches: [main]
   pull_request:
+  merge_group:
 
 permissions:
   contents: read
+
+env:
+  NODE_OPTIONS: --max-old-space-size=6144
 
 concurrency:
   group: ${{ github.event_name == 'pull_request' && format('deploy-shell-pr-{0}', github.event.pull_request.number) || format('test-{0}', github.ref) }}
   cancel-in-progress: true
 
 jobs:
+  changes:
+    runs-on: ubuntu-slim
+    outputs:
+      python: ${{ steps.filter.outputs.python }}
+      fsharp: ${{ steps.filter.outputs.fsharp }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        id: filter
+        with:
+          filters: |
+            python:
+              - 'packages/api-model/**'
+              - 'scripts/*.py'
+              - 'pyproject.toml'
+              - 'uv.lock'
+              - '.github/workflows/test.yml'
+            fsharp:
+              - 'packages/api-model/**'
+              - 'site/src/data/api/fsharp.json'
+              - '.github/workflows/test.yml'
+
   python:
     name: Python tooling (${{ matrix.python-version }})
+    needs: changes
+    if: github.event_name != 'pull_request' || needs.changes.outputs.python == 'true'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -41,6 +71,8 @@ jobs:
 
   fsharp-records:
     name: F# record extraction (.NET ${{ matrix.sdk }})
+    needs: changes
+    if: github.event_name != 'pull_request' || needs.changes.outputs.fsharp == 'true'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -50,19 +82,83 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
+      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
-          node-version: '26'
-          cache: pnpm
+          runtime: node@26
+          cache: true
+          save-cache: ${{ github.ref == 'refs/heads/main' }}
+          require-lockfile: true
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: ${{ matrix.sdk }}
-      - run: pnpm install --frozen-lockfile
       - name: Extract public F# signatures
         env:
           LIBTMUX_DOCS_FSHARP_SDK: ${{ matrix.sdk }}
         run: node site/node_modules/vitest/vitest.mjs run --root packages/api-model test/fsharp.test.ts
+
+  success:
+    name: Success
+    runs-on: ubuntu-slim
+    if: always()
+    needs: [changes, python, fsharp-records, browser-matrix, test]
+    steps:
+      - name: Verify required CI results
+        env:
+          CHANGES_RESULT: ${{ needs.changes.result }}
+          PYTHON_RESULT: ${{ needs.python.result }}
+          FSHARP_RESULT: ${{ needs.fsharp-records.result }}
+          BROWSER_MATRIX_RESULT: ${{ needs.browser-matrix.result }}
+          TEST_RESULT: ${{ needs.test.result }}
+        run: |
+          for name in CHANGES_RESULT PYTHON_RESULT FSHARP_RESULT; do
+            val="${!name}"
+            [[ "$val" == success || "$val" == skipped ]] || { echo "$name=$val"; exit 1; }
+          done
+          [[ "$BROWSER_MATRIX_RESULT" == success ]] || { echo "BROWSER_MATRIX_RESULT=$BROWSER_MATRIX_RESULT"; exit 1; }
+          [[ "$TEST_RESULT" == success ]] || { echo "TEST_RESULT=$TEST_RESULT"; exit 1; }
+
+  browser-matrix:
+    name: Browser matrix (${{ matrix.shard }}/4)
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          runtime: node@26
+          cache: true
+          save-cache: ${{ github.ref == 'refs/heads/main' }}
+          require-lockfile: true
+      - name: Read Playwright version
+        id: playwright-version
+        run: echo "version=$(node -p "require('./site/node_modules/playwright/package.json').version")" >> "$GITHUB_OUTPUT"
+      - name: Cache Playwright Chromium
+        id: playwright-cache
+        with:
+          path: ${{ runner.temp }}/ms-playwright
+          key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ steps.playwright-version.outputs.version }}
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - name: Install Playwright Chromium system dependencies
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/ms-playwright
+        run: pnpm --filter @libtmux/site exec playwright install-deps chromium
+      - name: Install browser for the rendering audit
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/ms-playwright
+        run: pnpm --filter @libtmux/site exec playwright install --with-deps chromium
+      - name: Stage cached source guides
+        run: node scripts/stage-port-docs.mjs --cached
+      - name: Fresh browser matrix shard ${{ matrix.shard }}/4
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/ms-playwright
+        run: node site/scripts/check-dev.mjs --shard=${{ matrix.shard }}/4
 
   test:
     runs-on: ubuntu-latest
@@ -72,19 +168,18 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
+      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
-          node-version: '26'
-          cache: pnpm
+          runtime: node@26
+          cache: true
+          save-cache: ${{ github.ref == 'refs/heads/main' }}
+          require-lockfile: true
 
       - name: Install audit tools
         run: |
           ./scripts/apt-get.sh update
           ./scripts/apt-get.sh install --no-install-recommends -y ripgrep fd-find
           sudo ln -s /usr/bin/fdfind /usr/local/bin/fd
-
-      - run: pnpm install --frozen-lockfile
 
       - uses: astral-sh/setup-uv@v10.4.0
         with:
@@ -94,7 +189,24 @@ jobs:
       - name: Install Python tooling
         run: uv sync --locked
 
+      - name: Read Playwright version
+        id: playwright-version
+        run: echo "version=$(node -p "require('./site/node_modules/playwright/package.json').version")" >> "$GITHUB_OUTPUT"
+      - name: Cache Playwright Chromium
+        id: playwright-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/ms-playwright
+          key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ steps.playwright-version.outputs.version }}
+      - name: Install Playwright Chromium system dependencies
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/ms-playwright
+        run: pnpm --filter @libtmux/site exec playwright install-deps chromium
       - name: Install browser for the rendering audit
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/ms-playwright
         run: pnpm --filter @libtmux/site exec playwright install --with-deps chromium
 
       - name: Resolve integrated guide sources
@@ -280,6 +392,8 @@ jobs:
             pnpm test:publication
           fi
         env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/ms-playwright
+          LIBTMUX_DOCS_SKIP_BROWSER_MATRIX: '1'
           PREVIEW_PREFIX: pr-${{ github.event.pull_request.number }}
           # check-source-links asks the GitHub API whether a pinned revision is public.
           GITHUB_TOKEN: ${{ github.token }}
@@ -305,6 +419,7 @@ jobs:
         with:
           name: preview-dist
           path: _site/pr-${{ github.event.pull_request.number }}/
+          compression-level: 1
           if-no-files-found: error
           retention-days: 1
 
@@ -316,6 +431,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          sparse-checkout: |
+            scripts
+            site/src/lib
+            site/src/i18n
           persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -356,7 +475,7 @@ jobs:
 
   # Forks and no-preview PRs keep the audit and dry-run without AWS publication.
   publish-preview:
-    needs: [test, check-publish-preview]
+    needs: [test, check-publish-preview, browser-matrix]
     if: |
       github.event_name == 'pull_request' &&
       github.event.pull_request.head.repo.full_name == github.repository &&
