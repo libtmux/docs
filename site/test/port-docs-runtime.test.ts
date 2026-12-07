@@ -200,12 +200,10 @@ binary.chmod(0o700)
     if (!exitCode) expect(result.stdout).toContain('tmux 3.7c')
   })
 
-  it('leaves the tmux floor to the shared build action when the generator has no dev/check-matrix.py', () => {
+  it('leaves the tmux floor to setup-tmux without apt-get when the generator has no dev/check-matrix.py', () => {
     const result = juliaSystemDependencies()
     expect(result.status, result.stderr).toBe(0)
-    expect(result.commands).toHaveLength(2)
-    expect(result.commands[0]).toEqual(['update', '-qq'])
-    expect(result.commands[1]).toEqual(expect.arrayContaining(['install', 'libevent-dev', 'libncurses-dev', 'bison', 'build-essential', 'pkg-config']))
+    expect(result.commands).toEqual([])
     expect(result.output).toBe('julia-tmux=shared\n')
     expect(result.path).toBe('')
   })
@@ -222,8 +220,8 @@ binary.chmod(0o700)
     const step = workflow.slice(build, check)
     expect(step).toContain("if: matrix.port == 'julia' && steps.system-dependencies.outputs.julia-tmux == 'shared'")
     expect(step).toContain('id: julia-tmux')
-    expect(step).toMatch(/uses: libtmux\/\.github\/actions\/build-tmux@[0-9a-f]{40}\n/)
-    expect(step).toContain('ref: 3.7c')
+    expect(step).toMatch(/uses: libtmux\/setup-tmux@[0-9a-f]{40}(?: # .*)?\n/)
+    expect(step).toContain('version: 3.7c')
     expect(step).toContain('prefix: ${{ runner.temp }}/libtmux-julia-docs/tmux/3.7c')
     expect(step).toContain("add-to-path: 'true'")
     expect(workflow.slice(deps, build)).toContain('id: system-dependencies')
@@ -731,21 +729,36 @@ process.exit(${status})
     } finally { rmSync(directory, { recursive: true, force: true }) }
   })
 
-  it('installs the helper compiler and make without executing tmux', () => {
+  it('installs the helper compiler and make only when absent, without executing tmux', () => {
     const directory = mkdtempSync(join(tmpdir(), 'libtmux-erlang-system-deps-'))
     const output = join(directory, 'invocations')
+    const isolatedOutput = join(directory, 'invocations-isolated')
     try {
       mkdirSync(join(directory, 'docs/scripts'), { recursive: true })
       writeFileSync(join(directory, 'docs/scripts/apt-get.sh'), `#!${process.execPath}
 require('node:fs').appendFileSync(process.env.DEPENDENCY_INVOCATIONS, JSON.stringify(process.argv.slice(2)) + '\\n')
 `, { mode: 0o700 })
       writeFileSync(join(directory, 'tmux'), '#!/bin/sh\nexit 23\n', { mode: 0o700 })
-      const result = spawnSync('bash', ['-e', '-c', script('Install native system dependencies')], {
+
+      // When cc, c++, and make are already present on PATH, apt-get is skipped.
+      for (const tool of ['cc', 'c++', 'make']) {
+        writeFileSync(join(directory, tool), '#!/bin/sh\nexit 0\n', { mode: 0o700 })
+      }
+      const cachedResult = spawnSync('/bin/bash', ['-e', '-c', script('Install native system dependencies')], {
         cwd: directory, encoding: 'utf8', timeout: 5000,
-        env: { ...process.env, PORT: 'erlang', PATH: `${directory}:${process.env.PATH}`, DEPENDENCY_INVOCATIONS: output },
+        env: { ...process.env, PORT: 'erlang', PATH: directory, DEPENDENCY_INVOCATIONS: output },
+      })
+      expect(cachedResult.status, cachedResult.stderr).toBe(0)
+      expect(existsSync(output)).toBe(false)
+
+      // When any build tool is absent on PATH, apt-get installs build-essential.
+      rmSync(join(directory, 'make'))
+      const result = spawnSync('/bin/bash', ['-e', '-c', script('Install native system dependencies')], {
+        cwd: directory, encoding: 'utf8', timeout: 5000,
+        env: { ...process.env, PORT: 'erlang', PATH: directory, DEPENDENCY_INVOCATIONS: isolatedOutput },
       })
       expect(result.status, result.stderr).toBe(0)
-      expect(readFileSync(output, 'utf8').trim().split('\n').map((line) => JSON.parse(line))).toEqual([
+      expect(readFileSync(isolatedOutput, 'utf8').trim().split('\n').map((line) => JSON.parse(line))).toEqual([
         ['update', '-qq'], ['install', '--no-install-recommends', '-y', '-qq', 'build-essential'],
       ])
     } finally { rmSync(directory, { recursive: true, force: true }) }

@@ -177,7 +177,7 @@ jobs:
           export LIBTMUX_DOCS_SOURCE_REF="$SOURCE_REF"
           node scripts/publication-provenance.mjs snapshot "$RUNNER_TEMP/build-inputs.json" "$PWD"
           LIBTMUX_DOCS_INPUT_SNAPSHOT="$RUNNER_TEMP/build-inputs.json" \
-            ./scripts/build-site.sh --ports "$PORT" --versions latest --skip-refs --skip-pagefind
+            ./scripts/build-site.sh --ports "$PORT" --versions latest --skip-refs --skip-pagefind --skip-shell
 
   badges:
     needs: matrix
