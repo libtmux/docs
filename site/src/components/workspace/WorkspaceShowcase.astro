@@ -32,8 +32,8 @@ const sections = new Set(examples.map((example) => example.topic))
 <section class="ws-showcase" data-workspace-showcase>
   <h2 id="example-workspaces">Example workspaces</h2>
   <p>
-    Each workspace below is a file that <a href={`https://github.com/${showcase.repo}/tree/${showcase.revision}`}><code>{showcase.repo}</code></a>
-    loads in a test or a scheduled run, as the list under it says. The drawing shows the panes of each window and the commands each pane receives.
+    Example workspace files from <a href={`https://github.com/${showcase.repo}/tree/${showcase.revision}`}><code>{showcase.repo}</code></a>.
+    Each drawing shows the panes of each window and the commands each pane receives.
   </p>
   {examples.map((example) => {
     const topic = TOPICS.find((entry) => entry.id === example.topic)!
@@ -57,15 +57,17 @@ const sections = new Set(examples.map((example) => example.topic))
         <p class="ws-source">
           Source: <a href={revisionUrl(showcase, example.source.path, example.source.lines)}><code>{example.source.path}</code></a>
         </p>
-        <p class="ws-source">Loaded by:</p>
-        <ul class="ws-tests">
-          {example.tests.map((test) => (
-            <li>
-              <a href={revisionUrl(showcase, test.path, test.line)}><code>{test.name}</code></a>: {test.checks}
-              {' '}<span class="ws-via">({test.path}; {VIA[test.via]})</span>
-            </li>
-          ))}
-        </ul>
+        <details class="ws-tests-disclosure">
+          <summary>Source tests ({example.tests.length})</summary>
+          <ul class="ws-tests">
+            {example.tests.map((test) => (
+              <li>
+                <a href={revisionUrl(showcase, test.path, test.line)}><code>{test.name}</code></a>: {test.checks}
+                {' '}<span class="ws-via">({test.path}; {VIA[test.via]})</span>
+              </li>
+            ))}
+          </ul>
+        </details>
       </article>
     )
   })}

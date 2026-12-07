@@ -44,11 +44,6 @@
   --mcp-bar: calc(var(--mcp-track) + 2 * var(--mcp-inset-block) + var(--mcp-edge));
 }
 
-.mcp-replay__head[hidden],
-html:not([data-js]) .mcp-replay__head {
-  display: none;
-}
-
 /*
  * The markup is drawn at the state before the first call, which is where the
  * script starts a reader who has not asked for less motion: the prompt alone,
@@ -86,27 +81,6 @@ html:not([data-js]) .mcp-replay .mcp-frame:not(:last-child) {
   .mcp-replay:not([data-live]) .mcp-replay__controls {
     visibility: hidden;
   }
-}
-
-.mcp-replay__head {
-  display: flex;
-  align-items: baseline;
-  gap: 0.25rem 1rem;
-  padding: 0.5rem 1rem;
-  border-bottom: 1px solid var(--color-edge);
-  font-size: 0.8125rem;
-}
-
-.mcp-replay__title {
-  font-weight: 600;
-}
-
-.mcp-replay__hint {
-  min-width: 0;
-  color: var(--color-muted);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 /* Two columns once the replay itself is wide enough (about 1024px of viewport with the site's sidebars); narrower, the preview stacks first and shorter. */
@@ -934,7 +908,7 @@ html[data-theme-mode='dark'] .mcp-replay__rail {
   height: 100%;
 }
 
-/* The unplayed line is a muted tone; the played part is the accent with a soft glow. It starts 0.875rem in, so the end marks and hover rings never clip inside the track. */
+/* The unplayed line is a muted tone; the played part is the accent. It starts 0.875rem in, so the end marks and hover rings never clip inside the track. */
 .mcp-replay__line {
   position: absolute;
   inset-inline: 0.875rem;
@@ -990,8 +964,7 @@ html[data-theme-mode='dark'] .mcp-replay__rail {
 .mcp-replay__fill {
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, color-mix(in srgb, var(--mcp-accent) 60%, transparent), var(--mcp-accent));
-  box-shadow: 0 0 0.5rem color-mix(in srgb, var(--mcp-accent) 45%, transparent);
+  background: var(--mcp-accent);
   transition: width 0.2s linear;
 }
 
