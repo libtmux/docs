@@ -554,7 +554,7 @@ describe('the replay component', () => {
     expect(document.querySelector('[data-live]')).toBeNull()
     const css = readFileSync(new URL('../src/styles/mcp-replay.css', import.meta.url), 'utf8')
     expect(css).toMatch(/html:not\(\[data-js\]\) \.mcp-replay__controls/)
-    expect(css).toMatch(/html:not\(\[data-js\]\) \.mcp-replay__head/)
+    expect(document.querySelector('[data-head]')).toBeNull()
     expect(css).toMatch(/html:not\(\[data-js\]\) \.mcp-replay \.mcp-frame:not\(:last-child\) \{\s*display: none;/)
     expect(css).not.toMatch(/html:not\(\[data-js\]\)[^{]*\[data-off\]/)
   })
@@ -770,7 +770,7 @@ describe('the replay component', () => {
     click(win, turn(2).querySelector('[data-pin]')!)
     expect(frameShown(document)).toEqual([3])
     expect(turn(2).classList.contains('is-pinned')).toBe(true)
-    expect(document.querySelector('[data-hint]')!.textContent).toMatch(/^Pinned/)
+    expect(turn(2).querySelector('[data-pin]')!.getAttribute('aria-pressed')).toBe('true')
     click(win, turn(2).querySelector('[data-pin]')!)
     expect(frameShown(document), 'a second press unpins').toEqual([CALLS.rs])
     click(win, turn(0).querySelector('[data-pin]')!)
@@ -786,7 +786,7 @@ describe('the replay component', () => {
     }
     expect(frameShown(document)).toEqual([CALLS.rs])
     expect(document.querySelector('.is-pinned')).toBeNull()
-    expect(document.querySelector('[data-hint]')!.textContent).not.toMatch(/^Pinned/)
+    expect(turn.querySelector('[data-pin]')!.getAttribute('aria-pressed')).toBe('false')
   })
 
   it('names the speakers in sentence case, on lines of their own', async () => {
@@ -830,7 +830,6 @@ describe('the replay component', () => {
       turns: visible(document, 'article.mcp-turn, .mcp-turn--answer').map((turn) => turn.dataset.turn),
       frames: frameShown(document),
       count: document.querySelector('[data-count]')!.textContent,
-      head: (document.querySelector('[data-head]') as HTMLElement).hidden,
       controls: (document.querySelector('[data-controls]') as HTMLElement).hidden,
       done: [...document.querySelectorAll('[data-mark].is-done')].map((mark) => mark.getAttribute('data-mark')),
       current: document.querySelector('[data-mark][aria-current="step"]')?.getAttribute('data-mark'),
@@ -853,9 +852,10 @@ describe('the replay component', () => {
     expect(readFileSync(new URL('../src/styles/mcp-replay.css', import.meta.url), 'utf8')).toMatch(/prefers-reduced-motion: no-preference\) \{[^@]*html\[data-js\] \.mcp-replay:not\(\[data-live\]\) \.mcp-result > :not\(summary\) \{\s*display: none;/)
   })
 
-  it('draws the header and the bar from the first paint, hiding them from a page with no script by its stylesheet', async () => {
+  it('omits the verbose replay header and draws the controls bar from the first paint, hiding it without script', async () => {
     const { document } = await mount('ts')
-    expect((document.querySelector('[data-head]') as HTMLElement).hidden).toBe(false)
+    expect(document.querySelector('[data-head]')).toBeNull()
+    expect(document.querySelector('[data-hint]')).toBeNull()
     expect((document.querySelector('[data-controls]') as HTMLElement).hidden).toBe(false)
   })
 
@@ -1000,6 +1000,7 @@ describe('the replay component', () => {
     expect(css, 'the track is the bar\'s content row').toMatch(/\.mcp-replay__track \{[^}]*height: var\(--mcp-track\);/)
     expect(css).toMatch(/\.mcp-replay__body \{[^}]*height: 30rem;/)
     expect(css, 'the wide stage is 30rem and gives the chat wider room beside the 19.5rem tmux column').toMatch(/@container \(min-width: 44rem\) \{[\s\S]*\.mcp-replay__tmux \{[^}]*flex: 0 0 19\.5rem;/)
+    expect(css, 'the chat stays on the left and the tmux preview sits on the right at wide widths').toMatch(/@container \(min-width: 44rem\) \{[\s\S]*\.mcp-replay__tmux \{[^}]*order: 0;[^}]*flex: 0 0 19\.5rem;[\s\S]*\.mcp-replay__chat \{\s*order: -1;/)
   })
 
   it('has no pin button before script runs, and none in the requests-only form', async () => {

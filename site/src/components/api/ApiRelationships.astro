@@ -55,14 +55,14 @@ const callSource = (section: ApiRelationshipSection, symbol: ApiSymbol) => !mode
 
 {noCallEdges && <RelationshipCollection id="api-recorded-calls" label="Recorded calls" kind="source calls">
   <div class="api-collection__state">
-    <strong>No call edges in the {portName} model.</strong>
-    <p>The {portName} reference records declarations, not calls, so this page shows no callers or callees. That is a limit of the extracted data, not a statement that nothing calls <code>{qualifiedNameOf(owner!)}</code>.</p>
+    <strong>Callers and callees are not listed for {portName}.</strong>
+    <p>The {portName} reference covers declarations, not call relationships, so callers and callees are not shown for <code>{qualifiedNameOf(owner!)}</code>.</p>
   </div>
 </RelationshipCollection>}
 
 {owner && (callers || calls) && <RelationshipCollection id="api-call-network" label="Call neighborhood" kind="source calls"
   why="Direct calls this declaration makes and receives, as recorded from the source."
-  limit={`Direct calls recorded in this source version${version ? ` (${version})` : ''}. Callback references appear separately below.${owner.doc?.summary ? '' : ` Documentation here is sparse: the model has no summary for \`${owner.name}\`.`}`}>
+  limit={`Direct calls in this version${version ? ` (${version})` : ''}. Callback references appear separately below.${owner.doc?.summary ? '' : ` No summary is written in source for \`${owner.name}\`.`}`}>
   <div class="api-call-network__columns">
     {sides.map((side, i) => <>
       {i === 1 && <div class="api-call-network__current">

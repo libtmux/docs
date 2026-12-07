@@ -25,7 +25,6 @@ const lacking = (surfaces: DocumentationSurface[]) => (['mcp', 'workspace'] as c
 ---
 <section class="home-preview" aria-label="Explore libtmux">
     <section class="home-intro">
-      <p class="home-eyebrow">tmux, in your language</p>
       <h1>Control tmux from your application.</h1>
       <p class="home-lede">Create sessions, arrange panes, send input, and capture output.</p>
       {/* The first language is the page's default without a script; the note says which, so it reads as a choice. */}
@@ -65,7 +64,6 @@ const lacking = (surfaces: DocumentationSurface[]) => (['mcp', 'workspace'] as c
   .home-preview { display: grid; grid-template-columns: minmax(0, min(20rem, 30%)) minmax(0, 1fr); gap: 2rem; }
   .home-preview [hidden] { display: none !important; }
   .home-preview > * { min-width: 0; }
-  .home-eyebrow { margin-bottom: .85rem; font-family: var(--font-sans); font-size: .8125rem; color: var(--color-muted); }
   h1 { max-width: 13ch; font-size: clamp(2rem, 4vw, 3rem); font-weight: 600; line-height: 1.15; letter-spacing: -.025em; }
   .home-noscript { max-width: 36ch; margin-top: 1rem; font-size: .8125rem; color: var(--color-muted); }
   .home-lede { max-width: 36ch; margin-top: 1.25rem; color: var(--color-muted); line-height: 1.65; }

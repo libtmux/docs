@@ -58,12 +58,6 @@ const note = (frame: Frame) => {
 <span id="worked-example"></span>
 <Heading id="tmux-through-mcp">tmux through MCP</Heading>
 <section class={`not-prose mcp-replay${recording ? '' : ' mcp-replay--requests'}`} data-mcp-replay data-steps={total} data-autoplay={autoplay ? '' : undefined} aria-label="tmux through MCP replay">
-  {recording && (
-    <header class="mcp-replay__head" data-head>
-      <span class="mcp-replay__title">Replay</span>
-      <span class="mcp-replay__hint" data-hint>Hover a call to preview the tmux state after it. Use its pin button to hold it. With the replay focused, the arrow keys, Home and End step through the calls.</span>
-    </header>
-  )}
   <div class="mcp-replay__body" tabindex={recording ? 0 : undefined} role={recording ? 'group' : undefined} aria-label={recording ? 'The chat and the tmux it leaves' : undefined} aria-keyshortcuts={recording ? 'ArrowLeft ArrowRight Home End' : undefined} data-body>
     {recording && (
       <div class="mcp-replay__tmux" data-tmux role="group" aria-label="tmux state after the call shown">
@@ -130,11 +124,8 @@ const note = (frame: Frame) => {
     // Only calls have a pin; the closing reply is not a step.
     const pins = turns.map((turn) => turn.querySelector<HTMLButtonElement>('[data-pin]'))
     const frames = [...root.querySelectorAll<HTMLElement>('[data-frame]')]
-    const hint = root.querySelector<HTMLElement>('[data-hint]')
     // A touch screen fires mouseenter on a tap and never mouseleave, so only a pointer that can hover previews.
     const canHover = window.matchMedia?.('(hover: hover)').matches ?? true
-    const KEYS = ' With the replay focused, the arrow keys, Home and End step through the calls.'
-    const IDLE_HINT = (canHover ? 'Hover a call to preview the tmux state after it. Use its pin button to hold it.' : 'Use a call\'s pin button to hold the tmux state after it.') + KEYS
     // The one call whose pin button is a tab stop; arrow keys move it, so the list is a single stop.
     let rover = -1
 
@@ -166,7 +157,6 @@ const note = (frame: Frame) => {
           pin.tabIndex = position === active ? 0 : -1
         })
         frames.forEach((frame) => { frame.toggleAttribute('data-off', Number(frame.dataset.frame) !== shown) })
-        if (hint) hint.textContent = pinned !== null ? 'Pinned. Press its pin button again, or Escape, to follow the replay.' : IDLE_HINT
         if (scroll) chat.scrollTo({ top: chat.scrollHeight, behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
       },
       ownsKey: (target) => target.hasAttribute('data-pin'),

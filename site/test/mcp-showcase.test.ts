@@ -367,17 +367,18 @@ describe('the showcase section', () => {
     return win.document as unknown as Document
   }
 
-  it('shows each tier once, with a badge on every tool and a link to its page', async () => {
+  it('shows each tier once in its heading without repeating the badge on every tool row', async () => {
     const document = await section('ts')
     expect([...document.querySelectorAll('.mcp-group__title')].map((title) => title.textContent!.trim())).toEqual(['Inspect', 'Manage', 'Execute', 'Teardown'])
-    const cards = [...document.querySelectorAll('li.mcp-tool')]
-    expect(cards.length).toBe(onDisk('ts').protocol.tools.length)
-    for (const card of cards) {
-      expect(card.querySelector('.mcp-tier')).not.toBeNull()
-      expect(card.querySelector('a')!.getAttribute('href')).toBe(`/ts/latest/mcp/tools/${card.querySelector('.mcp-tool__name')!.textContent}/`)
+    expect(document.querySelector('.mcp-group__title#tier-teardown .mcp-tier--teardown')).not.toBeNull()
+    const rows = [...document.querySelectorAll('li.mcp-tool')]
+    expect(rows.length).toBe(onDisk('ts').protocol.tools.length)
+    for (const row of rows) {
+      expect(row.querySelector('.mcp-tier')).toBeNull()
+      expect(row.querySelector('a')!.getAttribute('href')).toBe(`/ts/latest/mcp/tools/${row.querySelector('.mcp-tool__name')!.textContent}/`)
     }
-    const kill = cards.find((card) => card.querySelector('.mcp-tool__name')!.textContent === 'kill_session')!
-    expect(kill.querySelector('.mcp-tier')?.className).toContain('mcp-tier--teardown')
+    const kill = rows.find((row) => row.querySelector('.mcp-tool__name')!.textContent === 'kill_session')!
+    expect(kill.closest('.mcp-group')!.querySelector('.mcp-tier--teardown')).not.toBeNull()
     expect(kill.querySelector('.mcp-tool__purpose')?.textContent).toBe('Remove a session.')
   })
 
@@ -455,12 +456,13 @@ describe('the showcase section', () => {
       expect(css).toMatch(/\.mcp-replay \.mcp-turn--answer :is\(code, samp\) \{[^}]*background: var\(--color-inline-code-background\);[^}]*font-size: 0\.875em;[^}]*font-weight: 400;/)
     })
 
-    it('names the replay body, the one focus stop, and says its keys', async () => {
+    it('names the replay body, the one focus stop, and declares its keyboard shortcuts', async () => {
       const body = (await withReply('go', reply)).querySelector('[data-body]')!
       expect(body.getAttribute('role')).toBe('group')
       expect(body.getAttribute('aria-label')).toBe('The chat and the tmux it leaves')
       expect(body.getAttribute('tabindex')).toBe('0')
-      expect(body.closest('[data-mcp-replay]')!.querySelector('[data-hint]')!.textContent).toMatch(/arrow keys, Home and End/)
+      expect(body.getAttribute('aria-keyshortcuts')).toBe('ArrowLeft ArrowRight Home End')
+      expect(body.closest('[data-mcp-replay]')!.querySelector('[data-head], [data-hint]')).toBeNull()
     })
 
     it('draws no closing turn for a recording without a reply: nothing is built from the panes (record 0074)', async () => {

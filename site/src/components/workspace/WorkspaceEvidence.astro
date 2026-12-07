@@ -8,7 +8,7 @@
  * the command and the evidence always belong to the file above them.
  */
 import { Code } from 'astro-expressive-code/components'
-import { citedTest, revisionUrl, VIA, type ShowcaseExample, type WorkspaceShowcase } from '../../lib/workspace-showcase'
+import { citedTest, revisionUrl, type ShowcaseExample, type WorkspaceShowcase } from '../../lib/workspace-showcase'
 
 interface Props {
   showcase: Pick<WorkspaceShowcase, 'repo' | 'revision'>
@@ -18,7 +18,7 @@ interface Props {
 }
 const { showcase, example, program } = Astro.props as Props
 const test = citedTest(example)
-// Name the command only for a file a test runs it on; the evidence line says how any other file is reached.
+// Name the command only for a file a test runs it on; the source link stays free of CI narration.
 const command = test.via === 'cli' ? program : undefined
 ---
 {command && <>
@@ -26,9 +26,7 @@ const command = test.via === 'cli' ? program : undefined
   <Code code={`${command} load workspace.yaml`} lang="sh" frame="none" />
 </>}
 <p class="ws-evidence" data-landing-evidence>
-  Workspace file: <a href={revisionUrl(showcase, example.source.path, example.source.lines)}><code>{example.source.path}</code></a>.
-  Tested by <a href={revisionUrl(showcase, test.path, test.line)}><code>{test.name}</code></a>
-  ({test.path}; {VIA[test.via]}).
+  Source: <a href={revisionUrl(showcase, example.source.path, example.source.lines)}><code>{example.source.path}</code></a>.
 </p>
 
 <style>

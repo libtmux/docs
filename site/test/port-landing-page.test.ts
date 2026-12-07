@@ -5,7 +5,7 @@ import { ModuleKind, ScriptTarget, transpileModule } from 'typescript'
 import { createComponent, renderTemplate } from 'astro/runtime/server/index.js'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { EXAMPLES, mcpShowcase } from '../src/lib/mcp-showcase'
-import { citedTest, landingExample, offersPicker, presetOptions, revisionUrl, supportedPorts, TOPICS, VIA, workspaceShowcase } from '../src/lib/workspace-showcase'
+import { citedTest, landingExample, offersPicker, presetOptions, revisionUrl, supportedPorts, TOPICS, workspaceShowcase } from '../src/lib/workspace-showcase'
 import * as showcaseLibrary from '../src/lib/workspace-showcase'
 import { loadCommand } from '../src/lib/workspace-links'
 import { STORAGE_PREFIX } from '../src/lib/workspace-picker'
@@ -180,8 +180,8 @@ describe('the landing page markup', () => {
     expect(block.getAttribute('data-meta')).toBe(`role="excerpt" lines="${resolved.ranges.map(({ start, end }) => start === end ? start : `${start}-${end}`).join(',')}"`)
     const caption = disclosure.querySelector('.landing-source')!
     expect(caption.querySelector('a')!.getAttribute('href')).toBe(resolved.sourceUrl)
-    // The reader gets the file and the fact that it is tested, not the repository's workflow file or command.
-    expect(caption.textContent!.replace(/\s+/g, ' ').trim()).toBe(`Excerpt of ${entry.file}. This program is tested on every change.`)
+    // The reader gets the file link without CI narration.
+    expect(caption.textContent!.replace(/\s+/g, ' ').trim()).toBe(`Excerpt of ${entry.file}.`)
     expect(caption.textContent).not.toMatch(/\bCI\b|\.github|\.ya?ml/)
     expect(caption.textContent).not.toContain(entry.ci.workflow)
     expect(caption.textContent).not.toContain(entry.ci.command)
@@ -265,10 +265,9 @@ describe('the landing page markup', () => {
       expect(body.querySelector('h3')!.textContent, slug).toBe(TOPICS.find((topic) => topic.id === example.topic)!.title)
       expect(body.querySelector('.ws-config__panel--yaml pre')!.textContent, slug).toBe(example.yaml)
       expect(body.querySelectorAll('.ws-windows .ws-win svg').length, `${slug} drawn windows`).toBeGreaterThan(0)
-      const test = citedTest(example)
       const evidence = body.querySelector('[data-landing-evidence]')!
       expect(evidence.querySelector('a')!.getAttribute('href'), slug).toBe(revisionUrl(showcase, example.source.path, example.source.lines))
-      expect(evidence.textContent, slug).toContain(VIA[test.via])
+      expect(evidence.textContent!.trim(), slug).toBe(`Source: ${example.source.path}.`)
       const program = claimed(slug, example)
       const command = [...body.querySelectorAll('pre')].map((pre) => pre.textContent!).find((text) => text.includes(' load workspace.yaml'))
       expect(command, slug).toBe(program ? `${program} load workspace.yaml` : undefined)
@@ -339,12 +338,11 @@ describe('the landing page markup', () => {
       for (const example of showcase.examples) {
         const panel = document.querySelector(`[data-preset="${example.topic}"]`)!
         const topic = TOPICS.find((entry) => entry.id === example.topic)!
-        const test = citedTest(example)
         expect(panel.querySelector('.ws-picker__title')!.textContent, `${slug} ${example.topic}`).toBe(topic.title)
         expect(panel.querySelector('.ws-picker__summary')!.textContent, `${slug} ${example.topic}`).toBe(topic.summary)
         const links = [...panel.querySelectorAll('[data-landing-evidence] a')].map((link) => link.getAttribute('href'))
-        expect(links, `${slug} ${example.topic}`).toEqual([revisionUrl(showcase, example.source.path, example.source.lines), revisionUrl(showcase, test.path, test.line)])
-        expect(panel.querySelector('[data-landing-evidence]')!.textContent, `${slug} ${example.topic}`).toContain(VIA[test.via])
+        expect(links, `${slug} ${example.topic}`).toEqual([revisionUrl(showcase, example.source.path, example.source.lines)])
+        expect(panel.querySelector('[data-landing-evidence]')!.textContent!.trim(), `${slug} ${example.topic}`).toBe(`Source: ${example.source.path}.`)
         const program = claimed(slug, example)
         const command = [...panel.querySelectorAll('pre')].map((pre) => pre.textContent!).find((text) => text.includes(' load workspace.yaml'))
         expect(command, `${slug} ${example.topic} command`).toBe(program ? `${program} load workspace.yaml` : undefined)
@@ -524,10 +522,10 @@ describe('the version root of a port', () => {
   it('lists each example program and its workflow once, in a footer after the cards, and no link back to the version root', async () => {
     const document = await renderRoot('ocaml')
     const footer = document.querySelector('[data-ci-examples]')!
-    expect(footer.querySelector('p')!.textContent).toBe("Example programs, each run by the port's CI:")
+    expect(footer.querySelector('p')!.textContent).toBe('Example source files:')
     const items = [...footer.querySelectorAll('li')]
     expect(items.length).toBeGreaterThan(1)
-    expect(items[0]!.textContent).toBe('examples/showcase_graph.ml in .github/workflows/ocaml.yml')
+    expect(items[0]!.textContent).toBe('examples/showcase_graph.ml')
     expect(items[0]!.querySelector('a')!.getAttribute('href')).toMatch(/^https:\/\/github\.com\/.+\/blob\/[0-9a-f]{40}\/examples\/showcase_graph\.ml$/)
     expect(footer.nextElementSibling, 'nothing follows the footer').toBeNull()
     expect(document.body.textContent).not.toContain('versions and install instructions')

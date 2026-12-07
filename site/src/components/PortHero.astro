@@ -52,11 +52,9 @@ const revision = process.env.LIBTMUX_DOCS_PORT === port.slug ? process.env.LIBTM
   {
     hasReference(port) ? null : (
       <aside class="port-hero__notice">
-        <p class="font-semibold">The {port.name} reference is not published yet</p>
+        <p class="font-semibold">The {port.name} API reference is not published yet</p>
         <p class="mt-2 opacity-90">
-          It is generated with {port.generator}, which is wired into the
-          docs pipeline but has not produced a build to publish. This page
-          will link straight to it once one lands.
+          This page will link directly to it once a build is published.
         </p>
       </aside>
     )
