@@ -235,7 +235,7 @@ jobs:
             scripts
             site/src/lib
           persist-credentials: false
-      - if: inputs.port != ''
+      - if: inputs.port != '' || inputs.version-kind == 'pr'
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '26'
@@ -329,6 +329,17 @@ jobs:
             echo '::error::current PR is not open at the tested source; refusing preview publication' >&2
             exit 1
           }
+
+      - name: Require current tested root pull request
+        if: inputs.port == '' && inputs.version-kind == 'pr'
+        env:
+          EVENT: ${{ github.event_name }}
+          PR: ${{ github.event.pull_request.number }}
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
+          TESTED_MERGE: ${{ github.sha }}
+          PREFIX: ${{ inputs.path-prefix }}
+        run: |
+          node publisher/scripts/root-preview.mjs check-upload
 
       - uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5 # v6.3.1
         with:

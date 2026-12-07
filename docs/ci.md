@@ -479,28 +479,31 @@ or checkout of PR code under `pull_request_target`.
 The PR workflow shares `deploy-shell-pr-<n>` concurrency with preview cleanup.
 A superseding PR commit cancels the old audit/preview; production publication
 keeps its separate serialized, non-cancelling queue in `deploy-shell.yml`.
+Before assuming the preview role, the upload job checks that the PR is still
+open and that the tested merge has its current base and head as parents.
+A retry checks again, even when it reuses the audited artifact.
 
 ## `pr-preview-cleanup.yml`
 
-Deletes `pr-<n>/` when its PR closes, merged or not — including for fork
-PRs, which never had a preview published in the first place, making the
-delete a harmless no-op. It triggers on `pull_request_target: types:
-[closed]` and reads only `github.event.pull_request.number`, validated as
-numeric before use; it never checks out PR content, so it is safe to run
-unconditionally regardless of the PR's origin. It shares its concurrency
-group (`deploy-shell-pr-<n>`) with `publish-preview` so a preview publish
-in flight can't race a close event and leave stale files behind.
+The default branch schedules a sweep at 17 minutes past each hour. It reads
+the eight most recently updated closed PRs and one creation-ordered page of
+twenty PRs. The workflow run number cycles through the historical pages so
+older previews are revisited even after a failed sweep or a retry of an old
+publisher. Each sweep lists at most one object under each eligible closed
+same-repository PR's exact `pr-<n>/` prefix. Only a nonempty prefix gets a
+cleanup job. An incomplete GitHub listing stops the sweep. A failed storage
+lookup keeps that prefix for a later sweep while verified ones can proceed.
+GitHub may delay a sweep.
 
-It runs under its own `docs-preview-cleanup` environment rather than reusing
-`publish-preview`'s `docs-preview` — whether `pull_request_target`'s OIDC
-`sub` claim matches `pull_request`'s documented
-`repo:ORG/REPO:pull_request` format is unverified, so its trust-policy entry
-is kept separate and reviewed on its own.
+Each cleanup uses `deploy-shell-pr-<n>` and waits for an upload already in
+that slot. It checks the live PR after acquiring the slot and again after
+assuming the `docs-preview-cleanup` role. The job deletes only `pr-<n>/`
+when the second read reports the PR closed. Reopening after that read can
+require a fresh upload through the same slot to restore the preview.
+Preview pages can stay cached for up to five minutes after deletion.
 
-An S3 lifecycle rule expiring objects under `pr-*/` after roughly two weeks
-is the backstop for any cleanup run that never fires (a workflow disabled,
-a run that errors before the delete step) — that rule is `infra/`'s
-concern, not this workflow's.
+Hosting can configure an independent S3 lifecycle rule on preview objects
+to cover periods when the workflow is disabled.
 
 ## Header destination check (`verify-destinations.yml`)
 
