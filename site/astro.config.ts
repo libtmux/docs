@@ -156,9 +156,6 @@ const parallelPrerender = (() => {
   if (env.LIBTMUX_DOCS_PARALLEL_PRERENDER === 'false') return false
   const requested = Number(env.LIBTMUX_DOCS_PARALLEL_PRERENDER_WORKERS)
   if (Number.isInteger(requested) && requested > 0) return { workers: requested }
-  if (env.LIBTMUX_DOCS_PARALLEL_PRERENDER !== 'true' && (!isRootBuild || buildLocale() !== DEFAULT_LOCALE)) {
-    return false
-  }
   return { workers: Math.min(Math.max(1, availableParallelism() - 1), 3) }
 })()
 
