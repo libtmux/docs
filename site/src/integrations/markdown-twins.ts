@@ -46,7 +46,9 @@ export function markdownTwins(): AstroIntegration {
         }
         for (const page of (readdirSync(out, { recursive: true }) as string[]).filter((file) => file.endsWith('.html'))) {
           const html = readFileSync(join(out, page), 'utf8')
-          const link = [...html.matchAll(/<link\b[^>]*>/g)].map((tag) => tag[0])
+          const headEnd = html.indexOf('</head>')
+          const head = headEnd >= 0 ? html.slice(0, headEnd) : html
+          const link = [...head.matchAll(/<link\b[^>]*>/g)].map((tag) => tag[0])
             .find((tag) => attribute(tag, 'rel') === 'alternate' && attribute(tag, 'type') === 'text/markdown')
           const href = link && attribute(link, 'href')
           const twin = link && attribute(link, 'data-twin')

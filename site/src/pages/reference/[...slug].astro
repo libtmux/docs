@@ -1,4 +1,5 @@
 ---
+import type { ApiModel, ApiSymbol } from '@libtmux/api-model'
 import ApiReference from '../../components/api/ApiReference.astro'
 import { API_MODELS, apiSymbolById, pageSlug } from '../../lib/api-models'
 import { DEFAULT_LOCALE } from '../../i18n/locales'
@@ -49,12 +50,14 @@ export async function getStaticPaths() {
   return paths
 }
 
-const { port, ownerId, searchable } = Astro.props as {
-  port: string | undefined
-  ownerId: string | undefined
+const { port, ownerId, model: directModel, owner: directOwner, searchable } = Astro.props as {
+  port?: string
+  ownerId?: string
+  model?: ApiModel
+  owner?: ApiSymbol
   searchable?: boolean
 }
-const model = port ? API_MODELS[port] : undefined
-const owner = model && ownerId ? apiSymbolById(model, ownerId) : undefined
+const model = directModel ?? (port ? API_MODELS[port] : undefined)
+const owner = directOwner ?? (model && ownerId ? apiSymbolById(model, ownerId) : undefined)
 ---
 <ApiReference model={model} owner={owner} searchable={searchable} />

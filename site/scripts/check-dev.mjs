@@ -159,15 +159,12 @@ const { page } = Astro.params
   <a href="https://example.com/">External link</a>
 </main></body></html>
 `)
-// Exercise the production reference page in the root server. Its model and
-// owner are the same props its port route supplies, without another Vite boot.
+// Exercise the production reference page in the root server. Its port and
+// owner id are the same props its port route supplies, without another Vite boot.
 writeFileSync(join(root, 'src/pages/api-example-probe.astro'), `---
 import Reference from './reference/[...slug].astro'
-import { API_MODELS } from '../lib/api-models'
-const model = API_MODELS.ts
-const owner = model.symbols.find((symbol) => symbol.id === 'pane.Pane.capture')
 ---
-<Reference model={model} owner={owner} />
+<Reference port="ts" ownerId="pane.Pane.capture" />
 `)
 writeFileSync(join(root, 'src/pages/api-body-probe.astro'), `---
 import ApiEntry from '../components/api/ApiEntry.astro'
@@ -243,12 +240,12 @@ import { API_MODELS } from '../../../../lib/api-models'
 import { coreApiSymbols } from '../../../../lib/product-api'
 export function getStaticPaths() {
   const model = API_MODELS.${port}
-  return [{ params: { slug: undefined }, props: { model } },
-    ...coreApiSymbols(model).map((owner) => ({ params: { slug: owner.slug }, props: { model, owner } }))]
+  return [{ params: { slug: undefined }, props: { port: '${port}' } },
+    ...coreApiSymbols(model).map((owner) => ({ params: { slug: owner.slug }, props: { port: '${port}', ownerId: owner.id } }))]
 }
-const { model, owner } = Astro.props
+const { port, ownerId } = Astro.props
 ---
-<Reference model={model} owner={owner} />
+<Reference port={port} ownerId={ownerId} />
 `)
   writeFileSync(join(directory, '[...slug].md.ts'), `
 import { API_MODELS } from '../../../../lib/api-models'
