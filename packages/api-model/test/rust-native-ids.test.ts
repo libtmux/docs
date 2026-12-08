@@ -167,4 +167,25 @@ describe('bounded Rust ID macro projection', () => {
     await expect(attachNativeRustIdStructs(f.model, f.read, f.source)).rejects.toThrow('Unsupported Rust define_id contract')
     expect(f.model).toEqual(before)
   })
+
+  it('supports split libtmux-core declarations re-exported through crates/libtmux', async () => {
+    const coreTarget = 'crates/libtmux-core/src/target.rs'
+    const coreEntry = 'crates/libtmux-core/src/lib.rs'
+    const splitFixture = () => {
+      const f = fixture()
+      f.files[coreTarget] = f.files[target]!
+      f.files[coreEntry] = f.files[entry]!
+      delete f.files[target]
+      f.files[entry] = 'pub use libtmux_core::{ExampleId, OtherId};\n'
+      f.files[inventory] = 'struct libtmux::ExampleId = libtmux_core::target::ExampleId\nstruct libtmux::OtherId = libtmux_core::target::OtherId\n'
+      return f
+    }
+    const f = splitFixture()
+    const added = await attachNativeRustIdStructs(f.model, f.read, f.source)
+    expect(added.map((symbol) => symbol.source.file)).toEqual([coreTarget, coreTarget])
+    expect(f.model.nativeProvenance?.files.map((item) => item.path)).toEqual([coreTarget, coreEntry, entry, inventory])
+    const missing = splitFixture()
+    missing.files[entry] = 'pub use libtmux_core::{ExampleId};\n'
+    await expect(attachNativeRustIdStructs(missing.model, missing.read, missing.source)).rejects.toThrow('expected one unaliased facade reexport: OtherId')
+  })
 })

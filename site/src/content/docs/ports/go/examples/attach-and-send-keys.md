@@ -140,7 +140,7 @@ passed does not skip the cleanup, and `errors.Join` reports a cleanup failure
 beside the original error. With the default `exit-empty` setting, the private
 server exits when its last session is gone.
 
-```go file="examples/pane-io/main.go" from="=\tdefer func() {" to="=\t}()"
+```go file="examples/pane-io/main.go" from="cleanupCtx, cleanupCancel := context.WithTimeout" to="err = errors.Join(err, session.Kill(cleanupCtx))"
 ```
 
 <span id="setup-and-run" data-inventory-category="heading" data-inventory-display="Setup and run"></span>

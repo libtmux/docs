@@ -91,6 +91,15 @@ describe('the APIs a showcase example uses', () => {
       ])
     })
 
+    it('also resolves when the Ruby capture example reads CommandResult#text', () => {
+      const textPolling = polling.replaceAll('pane.capture.stdout', 'pane.capture.text')
+      expect(apisUsed('ruby', CORE_APIS.ruby!['send-keys']!, textPolling, 'latest').shown.map((item) => item.label)).toEqual([
+        'Server', 'Server.start', 'Server#new_session', 'CreationReceipt#pane', 'Pane#send_text', 'Pane#send_keys', 'Pane#capture', 'CommandResult#text',
+      ])
+      expect(() => apisUsed('ruby', CORE_APIS.ruby!['send-keys']!, polling.replaceAll('.stdout', '.raw'), 'latest', 'ruby/send-keys'))
+        .toThrow('core-apis: ruby/send-keys names LibTmux::CommandResult#text or LibTmux::CommandResult#stdout, but the program never uses text or stdout')
+    })
+
     it.each(watching)('refuses a list that still names %s', (id) => {
       const name = id.slice(id.lastIndexOf('#') + 1)
       expect(() => apisUsed('ruby', [...CORE_APIS.ruby!['send-keys']!, id], polling, 'latest', 'ruby/send-keys'))
