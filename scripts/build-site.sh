@@ -1051,6 +1051,7 @@ if [ "$skip_shell" -eq 0 ]; then
 else
   log "skipping shell root (--skip-shell)"
   mkdir -p "$site_out"
+  cp -R "$site_dir/public/." "$site_out/"
 fi
 
 # gen-versions.mjs's derived manifest supersedes the static two-entry seed
