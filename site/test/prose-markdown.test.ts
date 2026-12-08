@@ -10,7 +10,7 @@ import { linkProseMarkdown } from '../src/lib/prose-markdown'
 import { llmsPage, llmsPages, localeProse } from '../src/lib/llms'
 import { getSidebar, pageBreadcrumbs } from '../src/lib/sidebar'
 import { API_MODELS } from '../src/lib/api-models'
-import { CORE_HOME } from '../src/lib/core-home'
+import { resolveCoreHome } from '../src/lib/core-home'
 import { productApiHref } from '../src/lib/product-api'
 import { CONCEPT_DESCRIPTION, PORT_BY_SLUG } from '../src/lib/ports'
 import { resolvePortCode, remarkPortCode } from '../src/plugins/remark-port-code.mjs'
@@ -389,7 +389,7 @@ describe('prose Markdown links', () => {
 
   it.each(Object.keys(PORT_BY_SLUG))('links a real %s declaration in its selected version', (port) => {
     const model = API_MODELS[port]
-    const primaryId = port === 'haskell' ? undefined : CORE_HOME[port].objects?.server
+    const primaryId = port === 'haskell' ? undefined : resolveCoreHome(port, 'next').objects.find((object) => object.role === 'server')?.id
     const symbol = port === 'haskell'
       ? model.symbols.find((entry) => entry.name === 'PaneId' && entry.parent === 'LibTmux.Id')!
       : model.symbols.find((entry) => (entry.publicId ?? entry.id) === primaryId)!
@@ -416,15 +416,16 @@ describe('prose Markdown links', () => {
     const exported = llmsPage(entry, 'https://libtmux.org', '/en/rs/next/')
     const renderer = await createMarkdownProcessor({ remarkPlugins: [remarkPortCode], rehypePlugins: [rehypeApiLinks], syntaxHighlight: false })
     const html = (await renderer.render(content)).code
-    const expected = [...html.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*class="api-mention(?: api-mention--file)?"/g)]
+    const expected = [...html.matchAll(/<a\b[^>]*href="(https:\/\/github.com\/libtmux\/libtmux-rs\/(?:blob|tree)\/[^"]+)"/g)]
       .map((match) => new URL(match[1], 'https://libtmux.org').href)
-    expect(expected.length).toBeGreaterThan(20)
-    for (const href of expected) expect(urls(exported.body)).toContain(href)
+    const exportedUrls = urls(exported.body)
+    visit(fromMarkdown(exported.body), 'definition', (node) => { exportedUrls.push(node.url) })
+    expect(expected).toContain('https://github.com/libtmux/libtmux-rs/blob/15cfa2b1845d9894c93d8025d8b83e75d756f073/crates/libtmux/src/formats.rs')
+    expect(expected).toContain('https://github.com/libtmux/libtmux-rs/blob/master/crates/libtmux-core/src/formats/catalog.rs')
+    for (const href of expected) expect(exportedUrls).toContain(href)
     expect(exampleBytes(exported.body)).toEqual(exampleBytes(resolvePortCode(content, 'rs')))
     expect(exported.body).toContain('id="a-generated-data-table-under-a-hand-written-surface"')
     expect(exported.body).not.toMatch(/\| Port \||\*\*Rust\*\*|<!-- port:/)
-    const inventory = JSON.parse(readFileSync(new URL('../src/data/api/rs.paths.json', import.meta.url), 'utf8'))
-    expect(urls(exported.body)).toContain(`https://github.com/${inventory.repo}/blob/${inventory.revision}/crates/libtmux/src/formats.rs`)
   })
 
   it('rewrites angle destinations without corrupting parentheses or literal code', () => {

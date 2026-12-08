@@ -27,11 +27,9 @@ described below.
 Some handle accessors return `Option<T>` for unavailable values.
 Check the reference for the selected accessor and its return type.
 
-These examples read optional fields, including `pane_dead_signal` on tmux 3.3 or
-newer:
-
-`crates/libtmux/src/formats.rs` marks this token as optional. Consult the
-reference for the accessor name.
+`pane_dead_signal` is an optional text field on tmux 3.3 or newer. Consult the
+selected reference for the accessor name and the catalogues below for its
+availability.
 
 <a id="a-generated-table-under-the-accessor"></a>
 
@@ -39,7 +37,9 @@ reference for the accessor name.
 
 Field accessors retain the scope and version requirements of tmux tokens.
 
-`crates/libtmux/src/formats.rs` records each token's tmux name, required
+Released `libtmux` 0.1.2 records the tokens in [`formats.rs`][released-formats].
+The native split shares the [`libtmux-core` catalogue][native-formats] between
+the blocking and Tokio clients. Both record each token's tmux name, required
 context, first supported release, decoder, and handling of empty values.
 `pane_dead_signal` requires pane context and tmux 3.3. Its text value
 preserves arbitrary non-NUL bytes.
@@ -60,3 +60,6 @@ use the explicit relationships described in [Traversal](../traversal/).
 A pane context can include parent window and session fields. A session cannot
 identify one attached client when several clients may be attached, so client
 tokens such as `client_name` require a client context.
+
+[released-formats]: https://github.com/libtmux/libtmux-rs/blob/15cfa2b1845d9894c93d8025d8b83e75d756f073/crates/libtmux/src/formats.rs
+[native-formats]: https://github.com/libtmux/libtmux-rs/blob/master/crates/libtmux-core/src/formats/catalog.rs

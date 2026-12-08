@@ -7,6 +7,9 @@ import { QUICKSTARTS, homeProgram } from '../src/lib/quickstarts'
 import TABLE from '../src/data/core-capabilities.json'
 import SOURCES from '../src/data/example-sources.json'
 import type { CachedSource } from '../src/lib/example-source'
+import { API_MODELS } from '../src/lib/api-models'
+import type { ApiModel } from '@libtmux/api-model/reference'
+import NATIVE_RUST from './fixtures/rust-native-core-apis.json'
 
 const capabilityPorts = Object.keys(TABLE).filter((port) => portCapabilities(port, TABLE as CapabilityTable, SOURCES as Record<string, CachedSource>).length > 0)
 const showcasePorts = [...new Set([...capabilityPorts,
@@ -18,6 +21,88 @@ const programs = (port: string): Record<string, string> => ({
 })
 
 describe('the APIs a showcase example uses', () => {
+  it.each(['typed-graph', 'create-windows', 'send-keys'])('resolves the native Rust %s program against extracted declarations', (id) => {
+    const release = API_MODELS.rs!
+    try {
+      API_MODELS.rs = { port: 'rs', revision: NATIVE_RUST.revision, symbols: NATIVE_RUST.symbols } as unknown as ApiModel
+      const code = NATIVE_RUST.programs[id as keyof typeof NATIVE_RUST.programs]?.code ?? programs('rs')[id]!
+      const bindings = CORE_APIS.rs![id]!
+      const used = apisUsed('rs', bindings, code, 'latest', `rs/${id}`)
+      expect(used.shown.length + used.more).toBe(bindings.length)
+      expect(used.shown.every((item) => /^libtmux_(?:core|tokio)\./.test(item.id))).toBe(true)
+      expect(used.shown.every((item) => item.href.includes(`/rs/latest/reference/${item.id.replaceAll('.', '-').toLowerCase()}/`))).toBe(true)
+    } finally {
+      API_MODELS.rs = release
+    }
+  })
+
+  it('refuses a missing Tokio owner while its blocking namesake exists', () => {
+    const release = API_MODELS.rs!
+    try {
+      API_MODELS.rs = {
+        port: 'rs', revision: NATIVE_RUST.revision,
+        symbols: NATIVE_RUST.symbols.filter((symbol) => symbol.publicId !== 'libtmux_tokio.Server'),
+      } as unknown as ApiModel
+      expect(() => apisUsed('rs', CORE_APIS.rs!['send-keys']!, NATIVE_RUST.programs['send-keys'].code, 'latest'))
+        .toThrow(/not in the rs API model/)
+    } finally {
+      API_MODELS.rs = release
+    }
+  })
+
+  it.each(['typed-graph', 'create-windows', 'send-keys'])('keeps the released Rust %s names bound to their release model', (id) => {
+    const previous = API_MODELS.rs!
+    const model = NATIVE_RUST.release
+    try {
+      API_MODELS.rs = { port: 'rs', revision: model.revision, symbols: model.symbols } as unknown as ApiModel
+      expect(QUICKSTARTS.rs!.complete!.sourceRevision).toBe(model.revision)
+      const code = model.programs[id as keyof typeof model.programs]?.code ?? programs('rs')[id]!
+      const used = apisUsed('rs', CORE_APIS.rs![id]!, code, '0.1.2', `rs/${id}`)
+      expect(used.shown.length + used.more).toBe(CORE_APIS.rs![id]!.length)
+      expect(used.shown.every((item) => item.href.startsWith('/rs/0.1.2/reference/'))).toBe(true)
+      expect(used.shown.every((item) => !item.id.startsWith('libtmux_core.'))).toBe(true)
+    } finally { API_MODELS.rs = previous }
+  })
+
+  it('binds each explicit native Rust spelling to its source-declared alias', () => {
+    for (const bindings of Object.values(CORE_APIS.rs!)) for (const binding of bindings) {
+      if (typeof binding === 'string') continue
+      for (const choice of binding) if (typeof choice !== 'string') {
+        expect(NATIVE_RUST.aliases[choice.alias as keyof typeof NATIVE_RUST.aliases]).toBe(choice.id)
+      }
+    }
+  })
+
+  it('checks the spelling of the selected model choice without borrowing another choice', () => {
+    const previous = API_MODELS.rs!
+    const choices = [[{ id: 'libtmux_core.SplitPane', alias: 'libtmux_tokio.SplitOptions' }, 'window.SplitOptions']] as const
+    try {
+      API_MODELS.rs = { port: 'rs', revision: NATIVE_RUST.revision, symbols: NATIVE_RUST.symbols } as unknown as ApiModel
+      expect(apisUsed('rs', choices, 'use libtmux_tokio::SplitOptions;', 'latest').shown[0])
+        .toMatchObject({ id: 'libtmux_core.SplitPane', label: 'SplitOptions' })
+      expect(() => apisUsed('rs', choices, 'use libtmux_core::SplitPane;', 'latest')).toThrow(/never uses SplitOptions/)
+      API_MODELS.rs = { port: 'rs', revision: NATIVE_RUST.release.revision, symbols: NATIVE_RUST.release.symbols } as unknown as ApiModel
+      expect(apisUsed('rs', choices, 'use libtmux::SplitOptions;', '0.1.2').shown[0]?.id).toBe('window.SplitOptions')
+      expect(() => apisUsed('rs', choices, 'use libtmux_core::SplitPane;', '0.1.2')).toThrow(/never uses SplitOptions/)
+    } finally { API_MODELS.rs = previous }
+  })
+
+  it('prefers the canonical Rust ID and refuses the retired window owner', () => {
+    const release = API_MODELS.rs!
+    try {
+      API_MODELS.rs = {
+        port: 'rs', revision: NATIVE_RUST.revision,
+        symbols: [...NATIVE_RUST.symbols, release.symbols.find((symbol) => symbol.id === 'server.Server')!],
+      } as unknown as ApiModel
+      expect(apisUsed('rs', [['libtmux_tokio.Server', 'server.Server']], 'use libtmux_tokio::Server;', 'latest').shown[0]?.id)
+        .toBe('libtmux_tokio.Server')
+      expect(() => apisUsed('rs', ['window.Window.select'], 'logs.select().await?;', 'latest'))
+        .toThrow(/not in the rs API model/)
+    } finally {
+      API_MODELS.rs = release
+    }
+  })
+
   it('has a list for every example the showcase shows, and none for another', () => {
     // Capability entries require API maps; fallback quickstarts may declare their own.
     expect(showcasePorts).toEqual(expect.arrayContaining(['rs', 'ruby', 'go']))
@@ -41,7 +126,7 @@ describe('the APIs a showcase example uses', () => {
     expect(used.shown.map((item) => item.label)).toEqual([
       'PaneWait', 'Server', 'SplitDirection', 'SplitOptions', 'Server::new_session', 'Session::active_window', 'Window::rename', 'Window::active_pane', 'Pane::split', 'Session::new_window',
     ])
-    expect(used.more).toBe(17)
+    expect(used.more).toBe(16)
   })
 
   it.each([

@@ -288,7 +288,7 @@ Constraints:
     pages: ['guides/testing-with-libtmux', 'concepts/transports'],
     portNotes: {
       py: 'The pytest plugin ships with the package: the `server` and `session` fixtures, and `TestServer` for a socket of your own. See src/libtmux/pytest_plugin.py.',
-      rs: 'Use `libtmux::test::TestServer`, which runs an isolated server and shuts it down on drop.',
+      rs: 'Use `TestServer` from the selected Rust API reference with the `test-support` feature enabled. Await its `shutdown()` method to confirm cleanup, including on the failure path.',
       go: 'Use `tmuxtest.NewServer(ctx, t)` from `github.com/libtmux/libtmux-go/tmux/tmuxtest`, which registers its own cleanup.',
       java: 'Use the JUnit 5 support in `io.github.libtmux.junit5`: `TmuxExtension`, and `NamedServerFixture` when the socket name matters.',
       csharp: 'Use `LibTmux.Testing.TemporaryServerScope`, which is `IAsyncDisposable`, so `await using` handles teardown on the failure path.',
@@ -520,6 +520,11 @@ export function portParts(args: {
     '  plausible and not exist.',
     '- If the reference does not have something you expected, say so instead of',
     '  writing a call that does not exist.',
+    ...(port.slug === 'rs' ? [
+      '- Use the normal `Server` client from the selected API reference for',
+      '  application examples. Give demonstrations a private socket and clean up',
+      '  only the resources they create, including on failure.',
+    ] : []),
     '- Follow the conventions already in this repository.',
   ].join('\n')
 

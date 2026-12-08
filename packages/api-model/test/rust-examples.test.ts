@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest'
+import { readFileSync } from 'node:fs'
 import type { ApiSymbol } from '../src/model.ts'
 import { attachCompleteRustExamples } from '../src/languages/rust-examples.ts'
 
 const source = { repo: 'libtmux/libtmux-rs', revision: 'a'.repeat(40) }
+const socketCommand = readFileSync(new URL('./fixtures/rust-mixed-run-command.sh', import.meta.url), 'utf8').trimEnd()
+const nativeFixtureCommand = readFileSync(new URL('./fixtures/rust-native-fixture-run-command.sh', import.meta.url), 'utf8').trimEnd()
+const publicSocketCommand = readFileSync(new URL('./fixtures/rust-mixed-public-run-command.sh', import.meta.url), 'utf8').trimEnd()
 const symbol = (id: string, kind: ApiSymbol['kind'], parent?: string): ApiSymbol => ({
   id, name: id.split('.').at(-1)!, slug: id.toLowerCase().replaceAll('.', '-'), kind,
   signatures: [], modifiers: [], ...(parent ? { parent } : {}),
@@ -113,5 +117,173 @@ describe('complete Rust API programs', () => {
     const f = fixture()
     expect(() => attachCompleteRustExamples(f.symbols, f.read, { ...source, revision: 'master' })).toThrow('full revision')
     expect(() => attachCompleteRustExamples(f.symbols, f.read, { ...source, repo: 'other/repo' })).toThrow('Rust repository')
+  })
+})
+
+function splitFixture() {
+  const legacy = fixture()
+  const files = { ...legacy.files }
+  for (const name of ['libtmux', 'libtmux-core', 'libtmux-blocking', 'libtmux-tokio']) {
+    files[`crates/${name}/Cargo.toml`] = `[package]\nname = "${name}"\nversion = "0.1.2"\n`
+  }
+  const tokio = structuredClone(legacy.manifest)
+  tokio.nativeInventory = 'crates/libtmux-tokio/docs/public-api.txt'
+  tokio.setupFiles[0].sourceFile = 'crates/libtmux-tokio/examples/api/consumer.toml'
+  tokio.examples[0].sourceFile = 'crates/libtmux-tokio/examples/api_construction.rs'
+  tokio.examples[0].targets = ['libtmux_tokio::Server', 'libtmux_tokio::Server::builder']
+  const mixed = structuredClone(legacy.manifest)
+  mixed.examples[0] = { ...mixed.examples[0], id: 'rust-mixed', cargoExample: 'api_mixed',
+    sourceFile: 'crates/libtmux/examples/api_mixed.rs',
+    targets: ['libtmux_blocking::Server::new_session', 'libtmux_core::CreatedSession::pane'] }
+  files[tokio.nativeInventory] = 'struct libtmux_tokio::Server\nfunction libtmux_tokio::Server::builder: fn()\n'
+  files['crates/libtmux-blocking/docs/public-api.txt'] = 'struct libtmux_blocking::Server\nfunction libtmux_blocking::Server::new_session: fn(&self)\n'
+  files['crates/libtmux-core/docs/public-api.txt'] = 'struct libtmux_core::CreatedSession\nfunction libtmux_core::CreatedSession::pane: fn(&self)\n'
+  files[mixed.nativeInventory] = ''
+  files[tokio.setupFiles[0].sourceFile] = legacy.files[legacy.manifest.setupFiles[0].sourceFile]
+    .replace('libtmux = { path = "libtmux-source/crates/libtmux" }',
+      'libtmux-tokio = { path = "libtmux-source/crates/libtmux-tokio" }')
+  files[mixed.setupFiles[0].sourceFile] = legacy.files[legacy.manifest.setupFiles[0].sourceFile]
+    .replace('libtmux-source/crates/libtmux" }',
+      'libtmux-source/crates/libtmux", default-features = false, features = ["blocking", "tokio", "test-support"] }')
+  files[tokio.examples[0].sourceFile] = 'use libtmux_tokio::Server;\n#[tokio::main(flavor = "current_thread")]\nasync fn main() {}\n'
+  files[mixed.examples[0].sourceFile] = 'fn main() { let runtime = tokio::runtime::Builder::new_current_thread(); }\n'
+  files['Cargo.toml'] = files['Cargo.toml'].replace('0.1.0-alpha.17', '0.1.2')
+  const symbols = [
+    symbol('libtmux_tokio.server.Server', 'struct'),
+    symbol('libtmux_tokio.server.Server.builder', 'method', 'libtmux_tokio.server.Server'),
+    symbol('libtmux_blocking.Server', 'struct'),
+    symbol('libtmux_blocking.Server.new_session', 'method', 'libtmux_blocking.Server'),
+    symbol('libtmux_core.receipt.CreatedSession', 'struct'),
+    symbol('libtmux_core.receipt.CreatedSession.pane', 'method', 'libtmux_core.receipt.CreatedSession'),
+  ]
+  for (const entry of symbols) {
+    const namespace = entry.id.split('.')[0]
+    entry.namespace = namespace
+    entry.publicId = entry.id.replace('.server.', '.').replace('.receipt.', '.')
+    entry.source.file = `crates/${namespace.replaceAll('_', '-')}/src/lib.rs`
+  }
+  const read = (file: string) => file === 'crates/libtmux-tokio/examples/api/manifest.json' ? JSON.stringify(tokio)
+    : file === 'crates/libtmux/examples/api/manifest.json' ? JSON.stringify(mixed) : files[file]
+  return { files, tokio, mixed, symbols, read }
+}
+
+describe('complete split-crate Rust programs', () => {
+  it('shows the direct public reader with checked server identity and cleanup', () => {
+    const f = splitFixture()
+    f.mixed.runCommand = publicSocketCommand
+    const file = f.mixed.setupFiles[0].sourceFile
+    f.files[file] = f.files[file].replace(', "test-support"', '')
+    attachCompleteRustExamples(f.symbols, f.read, source)
+    const blocks = f.symbols[5].doc!.examples!
+    expect(blocks[1].code).not.toContain('test-support')
+    expect(blocks[3].code).toBe(`$ ${publicSocketCommand}\n`)
+    expect(blocks[3].code).not.toMatch(/reader_fixture|test-support|LIBTMUX_TEST_/)
+    expect(blocks[3].intro).toContain('caller-owned private tmux server')
+    expect(blocks[3].intro).toContain('server identity and existing session')
+  })
+
+  it('refuses fixture APIs inside a borrowed-socket application program', () => {
+    const f = splitFixture()
+    f.mixed.runCommand = socketCommand
+    const file = f.mixed.setupFiles[0].sourceFile
+    f.files[file] = f.files[file].replace(', "test-support"', '')
+    f.files[f.mixed.examples[0].sourceFile] = 'use libtmux::blocking::test::TestServer;\nfn main() {}\n'
+    expect(() => attachCompleteRustExamples(f.symbols, f.read, source)).toThrow('ordinary clients')
+  })
+
+  it.each([
+    ['missing identity check', (value: string) => value.replace(/\n  before=.*\n/, '\n')],
+    ['suppressed cleanup failure', (value: string) => value.replace('cleanup || {', 'cleanup || :; {')],
+    ['unbounded cleanup', (value: string) => value.replace('      [ "$attempts" -lt 100 ] || return 1\n', '')],
+  ])('refuses a public socket recipe with %s', (_name, change) => {
+    const f = splitFixture()
+    f.mixed.runCommand = change(publicSocketCommand)
+    expect(f.mixed.runCommand).not.toBe(publicSocketCommand)
+    expect(() => attachCompleteRustExamples(f.symbols, f.read, source)).toThrow('unexpected consumer setup')
+  })
+
+  it('attaches renamed native re-exports to the struct declared by the owning crate', () => {
+    const f = splitFixture()
+    const origin = 'libtmux_core.receipt.CreatedSession'
+    f.files[f.tokio.nativeInventory] += '\nstruct libtmux_tokio::SessionReceipt = libtmux_core::receipt::CreatedSession\n'
+    f.tokio.examples[0].targets.push('libtmux_tokio::SessionReceipt')
+    attachCompleteRustExamples(f.symbols, f.read, source)
+    expect(f.symbols.find((entry) => entry.id === origin)?.doc?.examples?.some((example) => example.code.includes('libtmux_tokio::Server'))).toBe(true)
+    f.files[f.tokio.nativeInventory] = f.files[f.tokio.nativeInventory].replace('receipt::CreatedSession', 'other::CreatedSession')
+    expect(() => attachCompleteRustExamples(f.symbols, f.read, source)).toThrow(/native kind/)
+  })
+
+  it('shows the complete source-owned borrowed-socket recipe without test support', () => {
+    const f = splitFixture()
+    f.mixed.runCommand = socketCommand
+    const file = f.mixed.setupFiles[0].sourceFile
+    f.files[file] = f.files[file].replace(', "test-support"', '')
+    attachCompleteRustExamples(f.symbols, f.read, source)
+    const blocks = f.symbols[5].doc!.examples!
+    expect(blocks[1].code).not.toContain('test-support')
+    expect(blocks[3].code).toBe(`$ ${socketCommand}\n`)
+    expect(blocks[3].intro).toContain('fixture')
+  })
+
+  it('runs the mixed reader under its separately built native fixture', () => {
+    const f = splitFixture()
+    f.mixed.runCommand = nativeFixtureCommand
+    const file = f.mixed.setupFiles[0].sourceFile
+    f.files[file] = f.files[file].replace(', "test-support"', '')
+    attachCompleteRustExamples(f.symbols, f.read, source)
+    expect(f.symbols[5].doc!.examples![3].code).toBe(`$ ${nativeFixtureCommand}\n`)
+  })
+
+  it('refuses a borrowed-socket recipe without the surviving-session check', () => {
+    const f = splitFixture()
+    f.mixed.runCommand = socketCommand.replace(/\n  \[ .* = fixture \]/, '')
+    expect(() => attachCompleteRustExamples(f.symbols, f.read, source)).toThrow('unexpected consumer setup')
+  })
+
+  it('refuses a borrowed-socket consumer that still enables test support', () => {
+    const f = splitFixture()
+    f.mixed.runCommand = socketCommand
+    expect(() => attachCompleteRustExamples(f.symbols, f.read, source)).toThrow('without test support')
+  })
+
+  it('attaches both roots and pins the matching source instead of the old published workspace version', () => {
+    const f = splitFixture()
+    attachCompleteRustExamples(f.symbols, f.read, source)
+    for (const index of [0, 1, 3, 5]) {
+      const blocks = f.symbols[index].doc!.examples!
+      expect(blocks).toHaveLength(5)
+      expect(blocks[1].code).toContain('--git https://github.com/libtmux/libtmux-rs')
+      expect(blocks[1].code).toContain(`--rev ${source.revision}`)
+      expect(blocks[1].code).not.toContain('libtmux@0.1.2')
+      expect(blocks[2].sourceUrl).toContain(`/blob/${source.revision}/crates/`)
+    }
+    expect(f.symbols[3].doc!.examples![1].code).toContain('--features blocking,tokio,test-support')
+    expect(f.symbols[5].doc!.examples![2].code).toBe(f.files[f.mixed.examples[0].sourceFile])
+  })
+
+  it('does not publish the first root when the second root has an invalid target', () => {
+    const f = splitFixture()
+    f.mixed.examples[0].targets.push('libtmux_core::Missing')
+    const before = structuredClone(f.symbols)
+    expect(() => attachCompleteRustExamples(f.symbols, f.read, source)).toThrow()
+    expect(f.symbols).toEqual(before)
+  })
+
+  it('accepts the synchronous mixed consumer with its actual runtime features and package name', () => {
+    const f = splitFixture()
+    const file = f.mixed.setupFiles[0].sourceFile
+    f.files[file] = f.files[file].replace('libtmux-api-example', 'libtmux-mixed-example')
+      .replace('tempfile = "3.20"\n', '').replace('"macros", ', '')
+    attachCompleteRustExamples(f.symbols, f.read, source)
+    const setup = f.symbols[5].doc!.examples![1].code
+    expect(setup).toContain('cargo init --name libtmux-mixed-example')
+    expect(setup).toContain('cargo add tokio@1.40 --features rt,time')
+    expect(setup).not.toContain('tempfile')
+  })
+
+  it('rejects a missing current manifest instead of silently using the historical one', () => {
+    const f = splitFixture()
+    expect(() => attachCompleteRustExamples(f.symbols,
+      (file) => file.includes('libtmux-tokio/examples/api/manifest.json') ? undefined : f.read(file), source)).toThrow('missing current manifest')
   })
 })
