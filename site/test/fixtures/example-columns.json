@@ -51,7 +51,7 @@
   "ports/rs/guides/batching-commands.md": 2,
   "ports/rs/guides/control-mode.md": 2,
   "ports/rs/mcp/examples/inspect-sessions.md": 11,
-  "ports/rs/topics/waiting-and-retry.md": 2,
+  "ports/rs/topics/waiting-and-retry.md": 1,
   "ports/rs/workspace/internals/examples.md": 3,
   "ports/ruby/mcp/examples/page-session-metadata.md": 1,
   "ports/scala/examples/capture-pane-output.md": 2,

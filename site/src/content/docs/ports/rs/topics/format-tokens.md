@@ -27,9 +27,9 @@ described below.
 Some handle accessors return `Option<T>` for unavailable values.
 Check the reference for the selected accessor and its return type.
 
-`pane_dead_signal` is an optional text field on tmux 3.3 or newer. Consult the
-selected reference for the accessor name and the catalogues below for its
-availability.
+`pane_dead_signal` is an optional text field present in tmux 3.3 or newer.
+Consult the selected reference for the accessor name and the catalogues below
+for its availability.
 
 <a id="a-generated-table-under-the-accessor"></a>
 
