@@ -109,7 +109,7 @@
     "mcp": {
       "file": "mcp/examples/agent-workflow/main.go",
       "lang": "go",
-      "from": "func connect(ctx context.Context",
+      "from": "func connect(",
       "to": "=}",
       "ci": {
         "workflow": ".github/workflows/tests.yml",

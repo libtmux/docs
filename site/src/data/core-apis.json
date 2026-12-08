@@ -348,10 +348,19 @@
       "tmux.Server.NewSession",
       "tmux.NewSessionRequest",
       "tmux.Session.Kill",
-      "tmux.Session.Run",
+      [
+        "tmux.Session.RunProgram",
+        "tmux.Session.Run"
+      ],
       "tmux.RunOptions",
-      "tmux.Session.Start",
-      "tmux.Running.StreamTo",
+      [
+        "tmux.Session.StartProgram",
+        "tmux.Session.Start"
+      ],
+      [
+        "tmux.Running.Wait",
+        "tmux.Running.StreamTo"
+      ],
       "tmux.Running.Kill"
     ]
   },

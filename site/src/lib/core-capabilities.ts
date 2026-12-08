@@ -105,7 +105,7 @@ export function validateCapability(entry: Partial<CapabilityEntry>): string[] {
 }
 
 /** The most lines a whole program may run; the page shows the file in full. */
-export const MAX_PROGRAM_LINES = 150
+export const MAX_PROGRAM_LINES = 175
 
 /**
  * What a reader needs to paste a program and build it: its imports and its
