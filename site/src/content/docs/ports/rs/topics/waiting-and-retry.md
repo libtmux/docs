@@ -13,7 +13,7 @@ tableOfContents: true
 After sending input or starting a process, wait for the state your next step
 requires. [Pane
 interaction](../pane-interaction/#waiting-for-something-to-finish) covers
-waiting for screen text. This page covers arbitrary conditions and tmux's named
+waiting for screen text. This page covers bounded polling and tmux's named
 `wait-for` signal channels.
 
 ## Polling a condition
@@ -21,19 +21,24 @@ waiting for screen text. This page covers arbitrary conditions and tmux's named
 Polling checks a condition repeatedly until it succeeds or a deadline expires.
 Set a deadline and choose an interval that limits unnecessary tmux commands.
 
-**Helper:** `libtmux::test::retry_until(within, condition)`
-
-**Where it lives:** `crates/libtmux/src/test.rs`, enabled with the `test-support` Cargo
-feature.
+For pane text, use the ordinary pane API's bounded wait. The fragments below
+use an async client; the blocking equivalents omit `.await`.
 
 ### Examples
 
 ```rust
-libtmux::test::retry_until(std::time::Duration::from_secs(5), async || {
-    session.windows().await.map(|ws| ws.iter().any(|w| w.name() == "build")).unwrap_or(false)
-})
-.await?;
+let outcome = pane
+    .wait_for_text("ready", std::time::Duration::from_secs(5))
+    .await?;
 ```
+
+Check the returned outcome: arrival, timeout and a dead pane are distinct
+results. A matching substring can also be an echoed command rather than its
+output. [Capture pane output](../../examples/capture-pane-output/) has a
+complete program that checks an entire output line, bounds its polling with
+`tokio::time::timeout` and cleans up on failure. For another condition, use the
+same deadline pattern around calls to the normal client. Preserve query errors
+rather than treating them as an unmet condition.
 
 ## tmux's own wait-for channel
 

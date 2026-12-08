@@ -74,7 +74,10 @@ describe('reference symbol search', () => {
       if (port === 'ocaml') expect(server).toMatchObject({ id: 'Libtmux_unix.Client', kind: 'module' })
       return
     }
-    const primaryId = CORE_HOME[port].objects!.server
+    const primaryBinding = CORE_HOME[port].objects!.server
+    const primaryId = typeof primaryBinding === 'string'
+      ? primaryBinding
+      : primaryBinding.find((id) => symbols.has(id)) ?? primaryBinding[0]!
     const primary = symbols.get(primaryId)!
     const server = searchApi(inventory, primaryId)[0]
     expect(server.id, `${port}: native server role is searchable`).toBe(primaryId)

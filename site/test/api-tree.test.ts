@@ -17,6 +17,13 @@ const PORTS = API_MODEL_PORTS.map((port) => port.slug)
 
 const segments = (id: string) => id.split(/::|[.:/]/).filter(Boolean)
 
+const primaryServerId = (port: string) => {
+  const binding = CORE_HOME[port].objects!.server
+  if (typeof binding === 'string') return binding
+  const known = new Set(API_MODELS[port].symbols.map((symbol) => symbol.publicId ?? symbol.id))
+  return binding.find((id) => known.has(id)) ?? binding[0]!
+}
+
 describe('active API sidebar category', () => {
   it.each(PORTS)('honors the explicit placement of each %s declaration', (port) => {
     const model = API_MODELS[port]
@@ -138,7 +145,7 @@ describe('shared reference index sections', () => {
       expect(firstEntry(navTree(port)[0]!)?.id).toBe('Libtmux_unix.Client')
     } else if (port === 'clojure') expect(sections[0].types[0].name).toBe('libtmux.core')
     else if (port === 'erlang') expect(sections[0].types[0]).toMatchObject({ name: 'tmux_server', kind: 'module' })
-    else if (port !== 'haskell') expect(sections[0].types[0].publicId ?? sections[0].types[0].id).toBe(CORE_HOME[port].objects!.server)
+    else if (port !== 'haskell') expect(sections[0].types[0].publicId ?? sections[0].types[0].id).toBe(primaryServerId(port))
     expect(sections[0].id).toBe('server')
     const ids = sections.flatMap((section) => [...section.types, ...section.free]).map((symbol) => symbol.id)
     expect(new Set(ids).size).toBe(ids.length)
@@ -316,7 +323,7 @@ describe('major tmux object domains', () => {
     else if (port === 'clojure') expect(owners.map((owner) => owner.name).sort())
       .toEqual(['libtmux.async', 'libtmux.control', 'libtmux.core', 'libtmux.core-async', 'libtmux.data'])
     else if (port === 'erlang') expect(owners.map((owner) => owner.name)).toEqual(expect.arrayContaining(['tmux_server', 'tmux_snapshot']))
-    else expect(owners.some((owner) => (owner.publicId ?? owner.id) === CORE_HOME[port].objects!.server), port).toBe(true)
+    else expect(owners.some((owner) => (owner.publicId ?? owner.id) === primaryServerId(port)), port).toBe(true)
     for (const owner of owners) {
       const displayed = membersOf(model, owner, memberSignals(port, mentions.mentions)).sort(compare)
       expect(branches.get(owner.publicId ?? owner.id)?.map((member) => member.id) ?? [], `${port}:${owner.id}`)

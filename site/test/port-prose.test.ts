@@ -274,23 +274,57 @@ describe('port prose ownership', () => {
     }
   })
 
-  it('links architecture files at the selected revision and preserves the old heading anchor', async () => {
+  it.each(['0.1.2', 'latest'])('keeps released and native source layouts explicit in %s topics', async (version) => {
     vi.stubEnv('LIBTMUX_DOCS_PORT', 'rs')
+    vi.stubEnv('LIBTMUX_DOCS_VERSION', version)
     const { body: content, data } = articleFor('topics/architecture', 'rs')
     expect(data.port).toBe('rs')
     const renderer = await createMarkdownProcessor({ remarkPlugins: [remarkPortCode], rehypePlugins: [rehypeApiLinks], syntaxHighlight: false })
     const html = (await renderer.render(content, { frontmatter: data })).code
-    const inventory = JSON.parse(readFileSync(new URL('../src/data/api/rs.paths.json', import.meta.url), 'utf8'))
-    for (const file of ['formats.rs', 'snapshot.rs', 'hooks.rs', 'options.rs', 'server/settings.rs', 'session/settings.rs', 'window/settings.rs', 'pane/settings.rs']) {
-      expect(html).toContain(`href="https://github.com/${inventory.repo}/blob/${inventory.revision}/crates/libtmux/src/${file}"`)
+    const repository = 'https://github.com/libtmux/libtmux-rs'
+    const released = '15cfa2b1845d9894c93d8025d8b83e75d756f073'
+    const native = 'master'
+    for (const path of ['formats.rs', 'snapshot.rs']) {
+      expect(html).toContain(`href="${repository}/blob/${released}/crates/libtmux/src/${path}"`)
     }
+    for (const path of ['formats/catalog.rs', 'snapshot.rs']) {
+      expect(html).toContain(`href="${repository}/blob/${native}/crates/libtmux-core/src/${path}"`)
+    }
+    for (const crate of ['libtmux-core', 'libtmux-blocking', 'libtmux-tokio']) {
+      expect(html).toContain(`href="${repository}/tree/${native}/crates/${crate}/src"`)
+    }
+    expect(html).toContain(`${repository}/blob/e04faf678cb3fe68fba2b1ec67affc0f76e8378c/crates/libtmux/docs/adr/0001-native-blocking-and-tokio.md`)
     for (const object of ['server', 'session', 'window', 'pane']) {
-      expect(html).toContain(`href="https://github.com/${inventory.repo}/tree/${inventory.revision}/crates/libtmux/src/${object}"`)
-      expect(html).toContain(`href="/rs/latest/reference/${object}-${object}/"`)
+      expect(html).toContain(`href="/rs/${version}/reference/${object}-${object}/"`)
     }
+    expect(html).toContain('pane.kill().await?;')
     expect(html).toContain('id="a-generated-data-table-under-a-hand-written-surface"')
     expect(html).not.toContain('<table>')
     expect(html).not.toContain('<strong>Rust</strong>')
+
+    const fields = articleFor('topics/format-tokens', 'rs')
+    const tokens = (await renderer.render(fields.body, { frontmatter: fields.data })).code
+    expect(tokens).toContain(`${repository}/blob/${released}/crates/libtmux/src/formats.rs`)
+    expect(tokens).toContain(`${repository}/blob/${native}/crates/libtmux-core/src/formats/catalog.rs`)
+  })
+
+  it.each(['topics/environment', 'topics/socket-and-servers'])('%s explains both async namespaces without retired imports in its excerpts', async (page) => {
+    vi.stubEnv('LIBTMUX_DOCS_PORT', 'rs')
+    const { body, data } = articleFor(page, 'rs')
+    const renderer = await createMarkdownProcessor({ remarkPlugins: [remarkPortCode], rehypePlugins: [rehypeApiLinks], syntaxHighlight: false })
+    const html = (await renderer.render(body, { frontmatter: data })).code
+    expect(html).toContain('0.1.2')
+    expect(html).toContain('libtmux::tokio')
+    const excerpts = (html.match(/<pre\b[\s\S]*?<\/pre>/g) ?? []).join('\n')
+    expect(excerpts).not.toMatch(/libtmux::(?:Server|Session|Window|Pane)\b/)
+    if (page === 'topics/socket-and-servers') {
+      const path = html.indexOf('>LIBTMUX_SOCKET_PATH<')
+      const name = html.indexOf('>LIBTMUX_SOCKET<')
+      const inherited = html.indexOf('>TMUX<')
+      expect(path).toBeGreaterThan(-1)
+      expect(name).toBeGreaterThan(path)
+      expect(inherited).toBeGreaterThan(name)
+    }
   })
 
   it('removes foreign headings and prose before HTML and heading metadata are generated', async () => {

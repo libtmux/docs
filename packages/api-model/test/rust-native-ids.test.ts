@@ -8,30 +8,36 @@ import type { ApiModel, ApiSymbol } from '../src/model.ts'
 const model = JSON.parse(readFileSync(new URL('../../../site/src/data/api/rs.json', import.meta.url), 'utf8')) as ApiModel
 const hrefFor = (symbol: ApiSymbol) => `/en/rs/latest/reference/${symbol.slug}/`
 const index = new SymbolIndex(model.symbols, hrefFor, 'rs')
+const split = model.nativeProvenance?.files.some((file) => file.path === 'crates/libtmux-core/src/target.rs') === true
+const idOwner = (name: string) => split ? `libtmux_core.target.${name}` : `target.${name}`
+const idPublic = (name: string) => split ? `libtmux_core.${name}` : `target.${name}`
+const controlOwner = split ? 'libtmux_core.control.events' : 'control'
+const subscriptionOwner = split ? 'libtmux_core.control' : 'control'
 
 describe('native Rust ID declarations', () => {
   it.each([
-    ['SessionId', 'session', 125], ['WindowId', 'window', 143], ['PaneId', 'pane', 162],
-  ] as const)('retains the authored %s declaration and invocation documentation', (name, noun, line) => {
-    const owner = model.symbols.find((symbol) => symbol.id === `target.${name}`)
+    ['SessionId', 'session', 125, 205], ['WindowId', 'window', 143, 223], ['PaneId', 'pane', 162, 242],
+  ] as const)('retains the authored %s declaration and invocation documentation', (name, noun, legacyLine, splitLine) => {
+    const owner = model.symbols.find((symbol) => symbol.id === idOwner(name))
     expect(owner, `missing native declaration: ${name}`).toBeDefined()
-    expect(owner).toMatchObject({ name, kind: 'struct', publicId: `target.${name}`,
+    expect(owner).toMatchObject({ name, kind: 'struct', publicId: idPublic(name),
       product: 'core', modifiers: [], signatures: [],
-      source: { file: 'crates/libtmux/src/target.rs', line, repo: 'libtmux/libtmux-rs', revision: model.revision },
+      source: { file: `crates/${split ? 'libtmux-core' : 'libtmux'}/src/target.rs`,
+        line: split ? splitLine : legacyLine, repo: 'libtmux/libtmux-rs', revision: model.revision },
     })
     expect(owner!.doc?.summary).toContain(`A native tmux ${noun} ID`)
     expect(owner!.doc?.body).toContain('Leading zeroes are accepted but canonicalized to the numeric tmux ID.')
-    expect(owner!.doc?.examples?.[0].code).toContain(`use libtmux::${name};`)
+    expect(owner!.doc?.examples?.[0].code).toContain(`use ${split ? 'libtmux_core' : 'libtmux'}::${name};`)
     expect(model.symbols.filter((symbol) => symbol.parent === owner!.id)).toEqual([])
     expect(index.resolve(name)?.href).toBe(hrefFor(owner!))
   })
 
   it('links the actual Event and Subscription ID types to their declarations', () => {
     for (const [id, name] of [
-      ['control.Event.Output', 'PaneId'], ['control.Event.Output.pane', 'PaneId'],
-      ['control.Event.pane', 'PaneId'], ['control.Event.window', 'WindowId'],
-      ['control.Subscription.Pane', 'PaneId'], ['control.Subscription.Pane.0', 'PaneId'],
-      ['control.Subscription.Window', 'WindowId'], ['control.Subscription.Window.0', 'WindowId'],
+      [`${controlOwner}.Event.Output`, 'PaneId'], [`${controlOwner}.Event.Output.pane`, 'PaneId'],
+      [`${controlOwner}.Event.pane`, 'PaneId'], [`${controlOwner}.Event.window`, 'WindowId'],
+      [`${subscriptionOwner}.Subscription.Pane`, 'PaneId'], [`${subscriptionOwner}.Subscription.Pane.0`, 'PaneId'],
+      [`${subscriptionOwner}.Subscription.Window`, 'WindowId'], [`${subscriptionOwner}.Subscription.Window.0`, 'WindowId'],
     ]) {
       const context = model.symbols.find((symbol) => symbol.id === id)!
       expect(context, `missing existing payload or method: ${id}`).toBeDefined()
@@ -40,7 +46,7 @@ describe('native Rust ID declarations', () => {
       expect(text).toContain(name)
       const spans = index.linkType(text!, context, signature)
       expect(spans.map((span) => span.text).join('')).toBe(text)
-      expect(spans.find((span) => span.text === name)?.link?.symbol?.id, id).toBe(`target.${name}`)
+      expect(spans.find((span) => span.text === name)?.link?.symbol?.id, id).toBe(idOwner(name))
     }
   })
 })
@@ -91,6 +97,28 @@ define_id!(
 type Fixture = ReturnType<typeof fixture>
 
 describe('bounded Rust ID macro projection', () => {
+  it('uses the defining core crate and inventory for split source without changing legacy paths', async () => {
+    const f = fixture()
+    const files: Record<string, string> = {}
+    for (const name of ['libtmux', 'libtmux-core', 'libtmux-blocking', 'libtmux-tokio']) {
+      files[`crates/${name}/Cargo.toml`] = `[package]\nname = "${name}"\n`
+    }
+    files['crates/libtmux-core/src/target.rs'] = f.files[target]
+    files['crates/libtmux-core/src/lib.rs'] = f.files[entry]
+    files['crates/libtmux-core/docs/public-api.txt'] = f.files[inventory].replaceAll('libtmux::', 'libtmux_core::')
+    f.model.symbols = []
+    const added = await attachNativeRustIdStructs(f.model, (file) => files[file], f.source)
+    expect(added.map((symbol) => [symbol.id, symbol.publicId])).toEqual([
+      ['libtmux_core.target.ExampleId', 'libtmux_core.ExampleId'],
+      ['libtmux_core.target.OtherId', 'libtmux_core.OtherId'],
+    ])
+    expect(added[0].source.file).toBe('crates/libtmux-core/src/target.rs')
+    expect(f.model.nativeProvenance?.files.map((file) => file.path)).toEqual([
+      'crates/libtmux-core/src/target.rs', 'crates/libtmux-core/src/lib.rs',
+      'crates/libtmux-core/docs/public-api.txt',
+    ])
+  })
+
   it('derives arbitrary names from native calls, retaining owner docs and excluding generated methods', async () => {
     const f = fixture()
     const before = structuredClone(f.model.symbols)
@@ -166,26 +194,5 @@ describe('bounded Rust ID macro projection', () => {
     const before = structuredClone(f.model)
     await expect(attachNativeRustIdStructs(f.model, f.read, f.source)).rejects.toThrow('Unsupported Rust define_id contract')
     expect(f.model).toEqual(before)
-  })
-
-  it('supports split libtmux-core declarations re-exported through crates/libtmux', async () => {
-    const coreTarget = 'crates/libtmux-core/src/target.rs'
-    const coreEntry = 'crates/libtmux-core/src/lib.rs'
-    const splitFixture = () => {
-      const f = fixture()
-      f.files[coreTarget] = f.files[target]!
-      f.files[coreEntry] = f.files[entry]!
-      delete f.files[target]
-      f.files[entry] = 'pub use libtmux_core::{ExampleId, OtherId};\n'
-      f.files[inventory] = 'struct libtmux::ExampleId = libtmux_core::target::ExampleId\nstruct libtmux::OtherId = libtmux_core::target::OtherId\n'
-      return f
-    }
-    const f = splitFixture()
-    const added = await attachNativeRustIdStructs(f.model, f.read, f.source)
-    expect(added.map((symbol) => symbol.source.file)).toEqual([coreTarget, coreTarget])
-    expect(f.model.nativeProvenance?.files.map((item) => item.path)).toEqual([coreTarget, coreEntry, entry, inventory])
-    const missing = splitFixture()
-    missing.files[entry] = 'pub use libtmux_core::{ExampleId};\n'
-    await expect(attachNativeRustIdStructs(missing.model, missing.read, missing.source)).rejects.toThrow('expected one unaliased facade reexport: OtherId')
   })
 })

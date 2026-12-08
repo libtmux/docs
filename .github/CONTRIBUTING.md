@@ -309,6 +309,41 @@ check fails when its intended invariant is broken. Root policy-guide edits
 need link, command, and diff review rather than new tests. Content edits
 under `site/` still need the relevant rendering, example, and link checks.
 
+### Native example harness
+
+The executable-example and source-bound MCP harnesses select
+`LIBTMUX_TEST_TMUX` before searching `PATH`. An empty or whitespace-only
+override is unset. Run a copied guide against a particular tmux executable
+with a new output directory:
+
+```console
+$ LIBTMUX_TEST_TMUX=/path/to/tmux python3 scripts/check-example-prose.py \
+    --example guide \
+    --page guides/getting-started \
+    --output-dir /tmp/libtmux-docs-getting-started
+```
+
+The runner removes inherited `TMUX`, `TMUX_PANE`, `LIBTMUX_SOCKET`,
+`LIBTMUX_SOCKET_PATH`, `LIBTMUX_SOCKET_NAME` and `TMUX_SOCKET` from the program
+and tmux children. Default and named `-L` sockets use a fresh `0700` directory;
+`TMUX_TMPDIR` and `LIBTMUX_TEST_SANDBOX` identify that same directory. The
+recorder requires matching, nonempty markers and private directory permissions
+before directory-routed calls and retirement. An explicit `-S` socket in a
+fresh private directory needs no marker. Teardown removes the harness's
+directory and never stops a server that existed before the example.
+
+Source-bound Rust MCP discovery selects its private socket with the public
+`--socket-name` option. Collectors probing an ambient socket selector set
+only that selector after removing inherited selection. Both paths use the
+same executable wrapper and private-directory checks. If stopping the owned
+MCP daemon fails, the collector fails and reports the retained private
+directory so its socket remains available for inspection and cleanup.
+
+Keep these test variables in harness configuration. Published libraries,
+workspace commands, MCP servers and displayed programs use their normal
+public APIs instead. Tests that deliberately check ambient discovery state
+their environment requirements separately.
+
 ### Theme test setup
 
 `packages/theme/src/test-utils.ts` compiles CSS through the real Tailwind

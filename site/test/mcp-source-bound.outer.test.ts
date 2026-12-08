@@ -8,6 +8,7 @@ import { expect, it } from 'vitest'
 const root = new URL('../../', import.meta.url).pathname
 const files = [
   'scripts/gen-mcp-protocol.mjs', 'scripts/gen-mcp-tools.mjs', 'scripts/lib/mcp-protocol.mjs', 'scripts/lib/port-checkout.mjs',
+  'scripts/lib/tmux-test-sandbox.mjs', 'scripts/example_tmux_sandbox.py',
   'packages/api-model/src/source-lines.ts', 'site/src/lib/ports.ts',
   'site/src/lib/site-root.ts', 'site/src/lib/cooldown.ts', 'site/src/lib/versions.ts',
 ]
@@ -15,7 +16,7 @@ const tool = { name: 'list_sessions', description: 'Selected source contract', i
   type: 'object', properties: { label: { type: 'string', description: 'Selected source argument' } },
 } }
 
-function fixture(slug: 'go' | 'py' | 'ruby' | 'java' | 'swift' | 'julia', run: (fixture: {
+function fixture(slug: 'go' | 'py' | 'ruby' | 'java' | 'swift' | 'julia' | 'rs', run: (fixture: {
   directory: string; checkout: string; sha: string; model: string; snapshot: string; catalog: string;
   discovery: string; env: NodeJS.ProcessEnv;
   invoke: (script: 'protocol' | 'tools', args?: string[], env?: NodeJS.ProcessEnv) => SpawnSyncReturns<string>;
@@ -67,13 +68,22 @@ function fixture(slug: 'go' | 'py' | 'ruby' | 'java' | 'swift' | 'julia', run: (
       }])),
     }))
     const discovery = join(directory, 'discovery.json')
+    const fallback = join(directory, 'fallback-tools/tmux')
+    write(fallback, `#!${process.execPath}\n`)
+    chmodSync(fallback, 0o700)
     const server = join(directory, 'server.mjs')
     write(server, `
-import { writeFileSync } from 'node:fs'
+import { statSync, writeFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { createInterface } from 'node:readline'
+if (process.env.DROP_TMUX_MARKER === '1') delete process.env.LIBTMUX_TEST_SANDBOX
+const probe = process.env.PROBE_TMUX === '1' ? JSON.parse(execFileSync('tmux',
+  JSON.parse(process.env.PROBE_TMUX_ARGS ?? '["-V"]'), { encoding: 'utf8' })) : undefined
 writeFileSync(process.env.DISCOVERY, JSON.stringify({ tmp: process.env.TMUX_TMPDIR, tmux: process.env.TMUX,
   pane: process.env.TMUX_PANE, toolsets: process.env.LIBTMUX_TOOLSETS, socket: process.env.LIBTMUX_SOCKET,
+  legacyName: process.env.LIBTMUX_SOCKET_NAME, legacyPath: process.env.LIBTMUX_SOCKET_PATH,
+  legacySocket: process.env.TMUX_SOCKET, marker: process.env.LIBTMUX_TEST_SANDBOX,
+  directoryMode: statSync(process.env.TMUX_TMPDIR).mode & 0o777, commandArgs: process.argv.slice(2), probe,
   live: process.env.LIBTMUX_MCP_LIVE }))
 createInterface({ input: process.stdin }).on('line', (line) => {
   const message = JSON.parse(line)
@@ -86,7 +96,10 @@ createInterface({ input: process.stdin }).on('line', (line) => {
   console.log(JSON.stringify({ jsonrpc: '2.0', id: message.id, result }))
 })
 `)
-    const env: NodeJS.ProcessEnv = { ...process.env, HOME: join(directory, 'empty-home'),
+    const temporary = join(directory, 'tmp')
+    mkdirSync(temporary)
+    const env: NodeJS.ProcessEnv = { ...process.env, HOME: join(directory, 'empty-home'), TMPDIR: temporary,
+      PATH: `${dirname(fallback)}:${process.env.PATH}`,
       LIBTMUX_DOCS_PORT: slug, LIBTMUX_DOCS_SOURCE_SHA: coreSha,
       [`LIBTMUX_DOCS_CHECKOUT_${slug.toUpperCase()}`]: checkout, LIBTMUX_DOCS_MCP_PY: checkout,
       [`LIBTMUX_DOCS_MCP_COMMAND_${slug.toUpperCase()}`]: JSON.stringify([process.execPath, server]),
@@ -113,6 +126,79 @@ it('extracts only the Julia declared catalog and retains its native default sele
     expect(registrations).toHaveLength(1)
     expect(registrations[0]).toMatchObject({ wireName: 'list_sessions', enabledByDefault: true,
       enableOption: '--tool', schemaStatus: 'runtime', source: { line: 2 } })
+  })
+})
+
+it.each(['selected', '', ' \t\n'])('quarantines Rust MCP discovery and selects the native executable: %j', (override) => {
+  fixture('rs', ({ directory, discovery, env, invoke }) => {
+    const bin = join(directory, 'native-tools')
+    const selectors = ['TMUX', 'TMUX_PANE', 'LIBTMUX_SOCKET', 'LIBTMUX_SOCKET_PATH', 'LIBTMUX_SOCKET_NAME', 'TMUX_SOCKET']
+    mkdirSync(bin)
+    for (const name of ['tmux', 'selected']) {
+      const path = join(bin, name)
+      writeFileSync(path, `#!${process.execPath}
+console.log(JSON.stringify({ binary: ${JSON.stringify(name)}, selectors: Object.fromEntries(
+  ${JSON.stringify(selectors)}.filter((key) => process.env[key] !== undefined).map((key) => [key, process.env[key]])) }))
+`)
+      chmodSync(path, 0o700)
+    }
+    const result = invoke('protocol', [], {
+      PATH: `${bin}:${env.PATH}`, LIBTMUX_TEST_TMUX: override === 'selected' ? join(bin, override) : override,
+      LIBTMUX_SOCKET: 'inherited', LIBTMUX_SOCKET_NAME: 'inherited', TMUX_SOCKET: '/must-not-use', PROBE_TMUX: '1',
+    })
+    expect(result.status, result.stderr).toBe(0)
+    const observed = JSON.parse(readFileSync(discovery, 'utf8'))
+    expect(observed.probe).toEqual({ binary: override === 'selected' ? 'selected' : 'tmux', selectors: {} })
+    expect(observed.marker).toBe(observed.tmp)
+    expect(observed.directoryMode).toBe(0o700)
+    for (const key of ['tmux', 'pane', 'socket', 'legacyName', 'legacyPath', 'legacySocket']) expect(observed[key], key).toBeUndefined()
+    expect(existsSync(observed.tmp)).toBe(false)
+  })
+})
+
+it('refuses a directory-routed MCP child after it loses its sandbox marker', () => {
+  fixture('rs', ({ directory, snapshot, env, invoke }) => {
+    const bin = join(directory, 'native-tools')
+    const called = join(directory, 'native-called')
+    mkdirSync(bin)
+    const binary = join(bin, 'tmux')
+    writeFileSync(binary, `#!${process.execPath}\nimport { writeFileSync } from 'node:fs'\nwriteFileSync(${JSON.stringify(called)}, 'called')\nconsole.log('{}')\n`)
+    chmodSync(binary, 0o700)
+    const result = invoke('protocol', [], { PATH: `${bin}:${env.PATH}`, PROBE_TMUX: '1',
+      PROBE_TMUX_ARGS: JSON.stringify(['-L', 'libtmux-docs-protocol', 'new-session', '-d']), DROP_TMUX_MARKER: '1' })
+    expect(result.status).not.toBe(0)
+    expect(result.stderr).toContain('LIBTMUX_TEST_SANDBOX')
+    expect(existsSync(called)).toBe(false)
+    expect(existsSync(snapshot)).toBe(false)
+  })
+})
+
+it('names the Rust discovery socket through the public CLI and refuses an unqualified override', () => {
+  fixture('rs', ({ directory, checkout, discovery, snapshot, env, invoke }) => {
+    const bin = join(directory, 'build-tools')
+    mkdirSync(bin)
+    const cargo = join(bin, 'cargo')
+    writeFileSync(cargo, `#!${process.execPath}\n`)
+    chmodSync(cargo, 0o700)
+    const executable = join(checkout, 'target/debug/tmux-mcp')
+    mkdirSync(dirname(executable), { recursive: true })
+    writeFileSync(executable, `#!${process.execPath}
+if (JSON.stringify(process.argv.slice(2)) !== '["--socket-name","libtmux-docs-protocol"]') throw new Error('explicit private socket is required')
+await import(${JSON.stringify(pathToFileURL(join(directory, 'server.mjs')).href)})
+`)
+    chmodSync(executable, 0o700)
+    const path = `${bin}:${env.PATH}`
+    const result = invoke('protocol', [], { PATH: path, LIBTMUX_DOCS_MCP_COMMAND_RS: undefined })
+    expect(result.status, result.stderr).toBe(0)
+    const observed = JSON.parse(readFileSync(discovery, 'utf8'))
+    expect(observed.commandArgs).toEqual(['--socket-name', 'libtmux-docs-protocol'])
+    expect(observed.socket).toBeUndefined()
+    const before = readFileSync(snapshot, 'utf8')
+    const unqualified = invoke('protocol', [], { PATH: path,
+      LIBTMUX_DOCS_MCP_COMMAND_RS: JSON.stringify([executable]) })
+    expect(unqualified.status).not.toBe(0)
+    expect(unqualified.stderr).toContain('explicit private socket is required')
+    expect(readFileSync(snapshot, 'utf8')).toBe(before)
   })
 })
 
@@ -297,10 +383,12 @@ it.each(['success', 'startup failure', 'capture failure', 'cleanup failure', 'ca
     const executable = join(bin, 'tmux')
     mkdirSync(bin)
     writeFileSync(executable, `#!${process.execPath}
-import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs'
+import { appendFileSync, mkdirSync, statSync, writeFileSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 const args = process.argv.slice(2)
-appendFileSync(${JSON.stringify(daemonLog)}, JSON.stringify({ args, tmp: process.env.TMUX_TMPDIR, tmux: process.env.TMUX, pane: process.env.TMUX_PANE }) + '\\n')
+appendFileSync(${JSON.stringify(daemonLog)}, JSON.stringify({ args, tmp: process.env.TMUX_TMPDIR, tmux: process.env.TMUX, pane: process.env.TMUX_PANE,
+  marker: process.env.LIBTMUX_TEST_SANDBOX, mode: statSync(process.env.TMUX_TMPDIR).mode & 0o777,
+  socket: process.env.LIBTMUX_SOCKET, legacyName: process.env.LIBTMUX_SOCKET_NAME, legacyPath: process.env.LIBTMUX_SOCKET_PATH }) + '\\n')
 if (args[0] === '-L') {
   const socket = join(process.env.TMUX_TMPDIR, 'tmux-' + process.getuid(), args[1])
   mkdirSync(dirname(socket), { recursive: true })
@@ -328,7 +416,16 @@ await import(${JSON.stringify(pathToFileURL(join(directory, 'server.mjs')).href)
     expect(calls[0].tmux).toBeUndefined()
     expect(calls[0].pane).toBeUndefined()
     expect(calls[1].args).toEqual(['-S', join(calls[0].tmp, `tmux-${process.getuid!()}`, 'libtmux-docs-protocol'), 'kill-server'])
-    expect(existsSync(calls[0].tmp)).toBe(false)
+    for (const call of calls) {
+      expect(call.marker).toBe(call.tmp)
+      expect(call.mode).toBe(0o700)
+      for (const name of ['tmux', 'pane', 'socket', 'legacyName', 'legacyPath']) expect(call[name], name).toBeUndefined()
+    }
+    expect(existsSync(calls[0].tmp)).toBe(scenario.includes('cleanup'))
+    if (scenario.includes('cleanup')) {
+      expect(existsSync(join(calls[0].tmp, `tmux-${process.getuid!()}`, 'libtmux-docs-protocol'))).toBe(true)
+      expect(result.stderr).toContain(calls[0].tmp)
+    }
     if (scenario === 'success') {
       expect(result.status, result.stderr).toBe(0)
       expect(JSON.parse(readFileSync(snapshot, 'utf8')).protocol.tools).toEqual([tool])

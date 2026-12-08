@@ -17761,6 +17761,13 @@
   },
   {
    "port": "rs",
+   "symbol": "error.Error.Timeout.timeout",
+   "page": "/rs/latest/topics/waiting-and-retry/",
+   "title": "Waiting and retrying",
+   "section": "topics"
+  },
+  {
+   "port": "rs",
    "symbol": "formats.text.TmuxText.as_bytes",
    "page": "/rs/latest/concepts/queries/",
    "title": "Filtering and queries",
@@ -17800,20 +17807,6 @@
    "page": "/rs/latest/workspace/reference/",
    "title": "Rust workspace builder API",
    "section": "ports"
-  },
-  {
-   "port": "rs",
-   "symbol": "hooks.IndexedHooks",
-   "page": "/rs/latest/topics/architecture/",
-   "title": "Architecture",
-   "section": "topics"
-  },
-  {
-   "port": "rs",
-   "symbol": "hooks.SparseValues",
-   "page": "/rs/latest/topics/architecture/",
-   "title": "Architecture",
-   "section": "topics"
   },
   {
    "port": "rs",
@@ -17988,6 +17981,13 @@
    "symbol": "pane.Pane",
    "page": "/rs/latest/topics/architecture/",
    "title": "Architecture",
+   "section": "topics"
+  },
+  {
+   "port": "rs",
+   "symbol": "pane.Pane",
+   "page": "/rs/latest/topics/environment/",
+   "title": "Environment",
    "section": "topics"
   },
   {
@@ -18525,6 +18525,27 @@
   {
    "port": "rs",
    "symbol": "server.Server",
+   "page": "/rs/latest/topics/context-managers/",
+   "title": "Ownership and cleanup",
+   "section": "topics"
+  },
+  {
+   "port": "rs",
+   "symbol": "server.Server",
+   "page": "/rs/latest/topics/environment/",
+   "title": "Environment",
+   "section": "topics"
+  },
+  {
+   "port": "rs",
+   "symbol": "server.Server",
+   "page": "/rs/latest/topics/socket-and-servers/",
+   "title": "Socket and servers",
+   "section": "topics"
+  },
+  {
+   "port": "rs",
+   "symbol": "server.Server",
    "page": "/rs/latest/workspace/internals/",
    "title": "Rust workspace internals",
    "section": "ports"
@@ -18616,6 +18637,13 @@
   {
    "port": "rs",
    "symbol": "server.Server.kill",
+   "page": "/rs/latest/topics/context-managers/",
+   "title": "Ownership and cleanup",
+   "section": "topics"
+  },
+  {
+   "port": "rs",
+   "symbol": "server.Server.kill",
    "page": "/rs/latest/topics/socket-and-servers/",
    "title": "Socket and servers",
    "section": "topics"
@@ -18675,6 +18703,13 @@
    "page": "/rs/latest/concepts/transports/",
    "title": "Subprocesses, plans, and control mode",
    "section": "concepts"
+  },
+  {
+   "port": "rs",
+   "symbol": "server.Server.shutdown",
+   "page": "/rs/latest/topics/context-managers/",
+   "title": "Ownership and cleanup",
+   "section": "topics"
   },
   {
    "port": "rs",
@@ -18909,13 +18944,6 @@
   },
   {
    "port": "rs",
-   "symbol": "test.retry_until",
-   "page": "/rs/latest/topics/waiting-and-retry/",
-   "title": "Waiting and retrying",
-   "section": "topics"
-  },
-  {
-   "port": "rs",
    "symbol": "test.TestServer",
    "page": "/rs/latest/guides/testing-with-libtmux/",
    "title": "Testing with libtmux",
@@ -18923,24 +18951,10 @@
   },
   {
    "port": "rs",
-   "symbol": "test.TestServer",
-   "page": "/rs/latest/topics/context-managers/",
-   "title": "Ownership and cleanup",
-   "section": "topics"
-  },
-  {
-   "port": "rs",
    "symbol": "test.TestServer.server",
    "page": "/rs/latest/workspace/cli/shell/",
    "title": "Evaluate in a workspace",
    "section": "ports"
-  },
-  {
-   "port": "rs",
-   "symbol": "test.TestServer.shutdown",
-   "page": "/rs/latest/topics/context-managers/",
-   "title": "Ownership and cleanup",
-   "section": "topics"
   },
   {
    "port": "rs",
@@ -22533,6 +22547,13 @@
    "text": "libtmux._internal",
    "page": "/py/latest/concepts/transports/",
    "line": 33,
+   "why": "not defined in the stated port"
+  },
+  {
+   "port": "rs",
+   "text": "libtmux::tokio",
+   "page": "/rs/latest/topics/environment/",
+   "line": 36,
    "why": "not defined in the stated port"
   },
   {
