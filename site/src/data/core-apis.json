@@ -113,7 +113,10 @@
       "LibTmux::Pane#send_text",
       "LibTmux::Pane#send_keys",
       "LibTmux::Pane#capture",
-      "LibTmux::CommandResult#stdout"
+      [
+        "LibTmux::CommandResult#text",
+        "LibTmux::CommandResult#stdout"
+      ]
     ]
   },
   "go": {

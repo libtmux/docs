@@ -5,8 +5,10 @@ import { parserFor } from '../parser.ts'
 import { extractSourceWithSpec } from './spec.ts'
 import { RUST } from './specs.ts'
 
-const targetFile = 'crates/libtmux/src/target.rs'
-const rootFile = 'crates/libtmux/src/lib.rs'
+const legacyTargetFile = 'crates/libtmux/src/target.rs'
+const coreTargetFile = 'crates/libtmux-core/src/target.rs'
+const legacyRootFile = 'crates/libtmux/src/lib.rs'
+const coreRootFile = 'crates/libtmux-core/src/lib.rs'
 const inventoryFile = 'crates/libtmux/docs/public-api.txt'
 const macroName = 'define_id'
 const comment = (node: Node) => RUST.commentTypes.includes(node.type)
@@ -26,6 +28,17 @@ function noAttributes(node: Node): void {
   }
 }
 
+function checkReexport(tree: Node, sourceMod: string, nameText: string, label: string): void {
+  const exports = tree.namedChildren.filter((node) => {
+    if (node?.type !== 'use_declaration' || !node.namedChildren.some((child) => child?.type === 'visibility_modifier' && child.text === 'pub')) return false
+    const argument = node.childForFieldName('argument')
+    return argument?.type === 'scoped_use_list' && argument.childForFieldName('path')?.text === sourceMod &&
+      argument.childForFieldName('list')?.namedChildren.some((child) => child?.type === 'identifier' && child.text === nameText)
+  })
+  requireContract(exports.length === 1, `expected one unaliased ${label} reexport: ${nameText}`)
+  noAttributes(exports[0]!)
+}
+
 /**
  * Recover the native ID owners from this repository's local macro family.
  * This transcribes its one supported rule, not arbitrary Rust macros. Only
@@ -39,7 +52,13 @@ export async function attachNativeRustIdStructs(
 ): Promise<ApiSymbol[]> {
   requireContract(model.port === 'rs' && source.repo === 'libtmux/libtmux-rs' && /^[a-f0-9]{40}$/.test(source.revision),
     'source must name the Rust repository and a full revision')
-  const files = [targetFile, rootFile, inventoryFile].map((path) => {
+  const legacyTarget = read(legacyTargetFile)
+  const splitCore = !(typeof legacyTarget === 'string' && legacyTarget.trim()) &&
+    typeof read(coreTargetFile) === 'string' && Boolean(read(coreTargetFile)?.trim())
+  const targetFile = splitCore ? coreTargetFile : legacyTargetFile
+  const rootFile = splitCore ? coreRootFile : legacyRootFile
+  const paths = splitCore ? [targetFile, rootFile, legacyRootFile, inventoryFile] : [targetFile, rootFile, inventoryFile]
+  const files = paths.map((path) => {
     const text = read(path)
     requireContract(typeof text === 'string' && text.trim(), `missing source: ${path}`)
     return { path, text, sha256: createHash('sha256').update(text).digest('hex') }
@@ -52,7 +71,9 @@ export async function attachNativeRustIdStructs(
   }
   const target = parse(files[0].text, targetFile)
   const root = parse(files[1].text, rootFile)
-  for (const tree of [target, root]) {
+  const facadeRoot = splitCore ? parse(files[2].text, legacyRootFile) : undefined
+  const inventoryEntry = files.at(-1)!
+  for (const tree of facadeRoot ? [target, root, facadeRoot] : [target, root]) {
     // This grammar calls an inner attribute on the first line a shebang.
     for (const attr of tree.namedChildren.filter((node) => node?.type === 'inner_attribute_item' ||
       (node?.type === 'shebang' && /^#!\s*\[/.test(node.text)))) {
@@ -142,17 +163,12 @@ export async function attachNativeRustIdStructs(
     requireContract(![...model.symbols, ...pending].some((entry) => entry.id === symbol.id || entry.publicId === symbol.id),
       `declaration already exists: ${symbol.id}`)
     const native = `libtmux::${name.text}`
-    requireContract(files[2].text.split('\n').filter((line) => line === `struct ${native}`).length === 1 &&
-      files[2].text.split('\n').filter((line) => /^\w+ /.test(line) && line.split(' ')[1] === native).length === 1,
+    const reexported = splitCore ? `struct ${native} = libtmux_core::target::${name.text}` : undefined
+    requireContract(inventoryEntry.text.split('\n').filter((line) => line === `struct ${native}` || line === reexported).length === 1 &&
+      inventoryEntry.text.split('\n').filter((line) => /^\w+ /.test(line) && line.split(' ')[1] === native).length === 1,
     `native inventory must name one public struct: ${native}`)
-    const exports = root.namedChildren.filter((node) => {
-      if (node?.type !== 'use_declaration' || !node.namedChildren.some((child) => child?.type === 'visibility_modifier' && child.text === 'pub')) return false
-      const argument = node.childForFieldName('argument')
-      return argument?.type === 'scoped_use_list' && argument.childForFieldName('path')?.text === 'target' &&
-        argument.childForFieldName('list')?.namedChildren.some((child) => child?.type === 'identifier' && child.text === name.text)
-    })
-    requireContract(exports.length === 1, `expected one unaliased root reexport: ${name.text}`)
-    noAttributes(exports[0]!)
+    checkReexport(root, 'target', name.text, 'root')
+    if (facadeRoot) checkReexport(facadeRoot, 'libtmux_core', name.text, 'facade')
     symbol.publicId = symbol.id
     symbol.source = { ...symbol.source, ...source, line: name.startPosition.row + 1, extractedRevision: source.revision }
     pending.push(symbol)
