@@ -37,7 +37,7 @@ the state returned by tmux.
 The format catalogue records each token's tmux name, required context, first
 supported release, decoder, and handling of empty values. Released `libtmux`
 0.1.2 keeps it in [`formats.rs`][released-formats] and decodes captured fields
-in [`snapshot.rs`][released-snapshots]. The native split shares the
+in [`snapshot.rs`][released-snapshots]. The native clients share the
 [`libtmux-core` catalogue][native-formats] and
 [`snapshot` decoders][native-snapshots] between both clients.
 
@@ -54,13 +54,14 @@ Released `libtmux` 0.1.2 defines its asynchronous `Server`, `Session`, `Window`,
 and `Pane` in [`crates/libtmux/src/`][released-source], with additional
 operations in each object's subdirectory.
 
-In the native split, [`libtmux-core`][native-core] owns shared values,
+[`libtmux-core`][native-core] owns shared values,
 snapshots, [option schemas][native-options], and [hook values][native-hooks].
-[`libtmux-blocking`][native-blocking] and [`libtmux-tokio`][native-tokio] own
-their handles, I/O, and per-object [options and hooks](../options-and-hooks/)
-methods. The `libtmux` facade exports the `blocking` and `tokio` namespaces;
-enable `tokio` for the asynchronous calls above. The
-[architecture decision][architecture-decision] explains those boundaries.
+The `libtmux::blocking` and `libtmux::tokio` clients own their handles, I/O,
+and per-object [options and hooks](../options-and-hooks/) methods. Enable
+`tokio` for the asynchronous calls above. The [application crate][native-app]
+contains both clients in the unified layout. In the 0.2.0 split-crate release,
+the [blocking package][native-blocking] and [Tokio package][native-tokio]
+contain the implementations.
 
 Workspaces and the MCP server are separate crates under
 `crates/tmux-workspace/` and `crates/tmux-mcp/`.
@@ -73,6 +74,6 @@ Workspaces and the MCP server are separate crates under
 [native-core]: https://github.com/libtmux/libtmux-rs/tree/master/crates/libtmux-core/src
 [native-options]: https://github.com/libtmux/libtmux-rs/blob/master/crates/libtmux-core/src/options.rs
 [native-hooks]: https://github.com/libtmux/libtmux-rs/blob/master/crates/libtmux-core/src/hooks.rs
-[native-blocking]: https://github.com/libtmux/libtmux-rs/tree/master/crates/libtmux-blocking/src
-[native-tokio]: https://github.com/libtmux/libtmux-rs/tree/master/crates/libtmux-tokio/src
-[architecture-decision]: https://github.com/libtmux/libtmux-rs/blob/e04faf678cb3fe68fba2b1ec67affc0f76e8378c/crates/libtmux/docs/adr/0001-native-blocking-and-tokio.md
+[native-app]: https://github.com/libtmux/libtmux-rs/tree/master/crates/libtmux/src
+[native-blocking]: https://github.com/libtmux/libtmux-rs/tree/c7b3e563a915fef16e2a6f2e0165508dd699c268/crates/libtmux-blocking/src
+[native-tokio]: https://github.com/libtmux/libtmux-rs/tree/c7b3e563a915fef16e2a6f2e0165508dd699c268/crates/libtmux-tokio/src

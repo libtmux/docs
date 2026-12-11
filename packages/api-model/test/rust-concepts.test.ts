@@ -33,4 +33,13 @@ describe('source-bound Rust concept destinations', () => {
       expect(conceptsFor('rs', publicId)).toContain(CONCEPTS[concept])
     }
   })
+
+  it('links the corresponding driver module in either workspace layout', () => {
+    const tokio = symbol('libtmux.tokio.server.Server', 'libtmux.tokio.Server')
+    const blocking = symbol('libtmux.blocking.Server')
+    expect(conceptTarget(CONCEPTS.server, 'rs', [blocking, tokio])).toBe(tokio.publicId)
+    expect(conceptTarget(CONCEPTS.server, 'rs', [blocking])).toBe(blocking.publicId)
+    expect(conceptsFor('rs', tokio.publicId!, tokio.id)).toContain(CONCEPTS.server)
+    expect(conceptsFor('rs', blocking.publicId!)).toContain(CONCEPTS.server)
+  })
 })

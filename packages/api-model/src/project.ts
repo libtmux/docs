@@ -57,30 +57,34 @@ const EXTENDABLE: ReadonlySet<SymbolKind> = new Set([
  * and none was nearer the referring page than the others, so the resolver
  * declined to guess — correctly, given what it was shown.
  *
- * A block folds only onto a *unique* declaration of its name. Rust lets two
- * modules declare different types called `Error`; where that happens the
- * block stays where it is rather than attaching to the wrong one. Across
- * libtmux-rs 16 blocks fold and none is ambiguous, and the 38 blocks on types
- * the crate does not export are left alone for want of anything to fold onto.
+ * A block folds only onto a unique declaration of its name in its scope.
+ * The unified Rust package supplies separate scopes for the two native
+ * clients, which both declare types such as `Server` and `Pane`.
  *
  * The ids are rewritten and `mergePartials` below does the folding, which is
  * the same operation C# needed for `partial class`.
  */
-export function mergeExtensions(symbols: ApiSymbol[], kind: SymbolKind | undefined): ApiSymbol[] {
+export function mergeExtensions(
+  symbols: ApiSymbol[],
+  kind: SymbolKind | undefined,
+  scope?: (id: string) => string,
+): ApiSymbol[] {
   if (!kind) return symbols
+  const key = (symbol: ApiSymbol) => scope ? `${scope(symbol.id)}:${symbol.name}` : symbol.name
   const declarations = new Map<string, Set<string>>()
   for (const s of symbols) {
     if (s.parent || s.kind === kind || !EXTENDABLE.has(s.kind)) continue
-    const ids = declarations.get(s.name) ?? new Set<string>()
+    const name = key(s)
+    const ids = declarations.get(name) ?? new Set<string>()
     ids.add(s.id)
-    declarations.set(s.name, ids)
+    declarations.set(name, ids)
   }
 
   const moves = new Map<string, string>()
   const orphans = new Set<string>()
   for (const s of symbols) {
     if (s.parent || s.kind !== kind) continue
-    const ids = declarations.get(s.name)
+    const ids = declarations.get(key(s))
     if (ids?.size === 1) moves.set(s.id, [...ids][0])
     // An extension naming a type this model does not hold is an extension of
     // something the port does not export: a private type, a foreign one like
@@ -384,6 +388,8 @@ export async function extractProject(opts: {
   root: string
   /** Additional package roots; `root` is used when omitted. */
   roots?: string[]
+  /** Subtrees whose types own extensions independently within one package. */
+  extensionScope?: (id: string) => string
   revision?: string
   options?: ExtractOptions
 }): Promise<ApiModel> {
@@ -452,7 +458,7 @@ export async function extractProject(opts: {
   }
 
   // Before inheritance, so a base class is one type rather than several.
-  const merged = mergePartials(mergeExtensions(symbols, spec?.extensionKind), spec?.extensionKind)
+  const merged = mergePartials(mergeExtensions(symbols, spec?.extensionKind, opts.extensionScope), spec?.extensionKind)
 
   const resolved = options.inheritedMembers
     ? resolveInheritance(merged, options.inheritanceStopList)

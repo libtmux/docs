@@ -421,7 +421,7 @@ export function indexFor(model: ApiModel, hrefFor: (s: ApiSymbol) => string): Sy
 }
 
 /**
- * Where a symbol is rendered, addressed across ports.
+ * Find a public symbol in the selected port's source layout.
  *
  * The route's own `hrefFor` closes over one model, which is right for a page
  * that shows one port. Anything crossing ports — the concept map's "in other
@@ -432,17 +432,21 @@ export function indexFor(model: ApiModel, hrefFor: (s: ApiSymbol) => string): Sy
  * Returns undefined when the port or the symbol is unknown, so a stale entry
  * renders as text instead of a link to nothing.
  */
-export function referenceHref(port: string, publicId: string, version?: string): string | undefined {
+export function publicApiSymbol(port: string, publicId: string): ApiSymbol | undefined {
   const model = API_MODELS[port]
   if (!model) return undefined
-  // Existence is still checked: a stale entry should render as text rather
-  // than link to a page that was never generated.
-  let symbol = model.symbols.find((s) => (s.publicId ?? s.id) === publicId)
+  const target = port === 'rs' ? conceptTarget({ label: '', symbols: { rs: publicId } }, port, model.symbols) : publicId
+  return model.symbols.find((entry) => (entry.publicId ?? entry.id) === target)
+}
+
+/** Find the reference URL for a symbol in the selected port and version. */
+export function referenceHref(port: string, publicId: string, version?: string): string | undefined {
+  let symbol = publicApiSymbol(port, publicId)
   if (!symbol && port === 'rs') {
-    const target = conceptTarget({ label: '', symbols: { rs: publicId } }, port, model.symbols) ??
-      Object.values(CONCEPTS).filter((concept) => concept.symbols.rs === publicId)
-        .map((concept) => conceptTarget(concept, port, model.symbols)).find(Boolean)
-    symbol = model.symbols.find((entry) => (entry.publicId ?? entry.id) === target)
+    const symbols = API_MODELS[port]?.symbols ?? []
+    const target = Object.values(CONCEPTS).filter((concept) => concept.symbols.rs === publicId)
+      .map((concept) => conceptTarget(concept, port, symbols)).find(Boolean)
+    symbol = symbols.find((entry) => (entry.publicId ?? entry.id) === target)
   }
   if (!symbol) return undefined
   const target = PORT_BY_SLUG[port]

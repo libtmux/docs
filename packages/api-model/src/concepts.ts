@@ -4274,7 +4274,8 @@ for (const [concept, variants] of Object.entries({
   'swap-window': ['libtmux_tokio.WindowLink.swap_with'],
 })) (CONCEPTS[concept]!.variants ??= {}).rs = variants
 
-const rustSourceId = (id: string) => id.replace(/^(?:libtmux_core|libtmux_tokio|tmux_workspace)\./, '')
+const rustClientId = (id: string) => id.replace(/^libtmux_(blocking|tokio)\./, 'libtmux.$1.')
+const rustSourceId = (id: string) => rustClientId(id).replace(/^(?:libtmux_core|libtmux\.tokio|tmux_workspace)\./, '')
 
 /** Resolve the binding that exists in this source, retaining pre-split release identities. */
 export function conceptTarget(concept: Concept, port: string, symbols: readonly ApiSymbol[]): string | undefined {
@@ -4283,6 +4284,8 @@ export function conceptTarget(concept: Concept, port: string, symbols: readonly 
     const exact = symbols.find((symbol) => (symbol.publicId ?? symbol.id) === target)
     if (exact) return exact.publicId ?? exact.id
     if (port !== 'rs') continue
+    const clientPath = symbols.find((symbol) => rustClientId(symbol.publicId ?? symbol.id) === rustClientId(target))
+    if (clientPath) return clientPath.publicId ?? clientPath.id
     const matches = symbols.filter((symbol) => symbol.id !== rustSourceId(symbol.id) &&
       rustSourceId(symbol.id) === target.replace(/^src\./, ''))
     if (matches.length === 1) return matches[0].publicId ?? matches[0].id
@@ -4292,6 +4295,8 @@ export function conceptTarget(concept: Concept, port: string, symbols: readonly 
 
 /** Every concept naming this symbol, including concepts sharing an overload group. */
 export function conceptsFor(port: string, publicId: string, sourceId?: string): Concept[] {
-  const ids = new Set([publicId, ...(port === 'rs' && sourceId ? [rustSourceId(sourceId)] : [])])
-  return Object.values(CONCEPTS).filter((c) => ids.has(c.symbols[port]) || c.variants?.[port]?.some((id) => ids.has(id)))
+  const canonical = (id: string) => port === 'rs' ? rustClientId(id) : id
+  const ids = new Set([canonical(publicId), ...(port === 'rs' && sourceId ? [rustSourceId(sourceId)] : [])])
+  return Object.values(CONCEPTS).filter((c) => ids.has(canonical(c.symbols[port] ?? '')) ||
+    c.variants?.[port]?.some((id) => ids.has(canonical(id))))
 }

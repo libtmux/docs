@@ -92,7 +92,7 @@ describe('the APIs a showcase example uses', () => {
     try {
       API_MODELS.rs = {
         port: 'rs', revision: NATIVE_RUST.revision,
-        symbols: [...NATIVE_RUST.symbols, release.symbols.find((symbol) => symbol.id === 'server.Server')!],
+        symbols: [...NATIVE_RUST.symbols, NATIVE_RUST.release.symbols.find((symbol) => symbol.id === 'server.Server')!],
       } as unknown as ApiModel
       expect(apisUsed('rs', [['libtmux_tokio.Server', 'server.Server']], 'use libtmux_tokio::Server;', 'latest').shown[0]?.id)
         .toBe('libtmux_tokio.Server')
@@ -224,7 +224,9 @@ describe('the Core player\'s links', () => {
         else expect(href, `${port} ${step.label}`).toMatch(/^\/[a-z]+\/latest\/reference\/.+\/$/)
       }
     }
-    expect([...unlinked]).toEqual(UNLINKED[port] ?? [])
+    const hasWindowSelect = API_MODELS.rs!.symbols.some((symbol) => symbol.id === 'window.Window.select')
+    const expected = port === 'rs' && !hasWindowSelect ? ['Window.select'] : UNLINKED[port] ?? []
+    expect([...unlinked]).toEqual(expected)
   })
 
   it('takes the API a program writes the namespace of, else the one with none, and links nothing it cannot tell apart', () => {
@@ -247,22 +249,28 @@ describe('the Core player\'s links', () => {
     expect(callHref('fsharp', 'Query.list')).toBe('/fsharp/latest/reference/libtmux-fsharp-query-list/')
     expect(callHref('powershell', 'New-TmuxServer')).toBe('/powershell/latest/reference/libtmux-new-tmuxserver/')
     expect(callHref('powershell', 'Window.RenameAsync')).toBe('/csharp/latest/reference/libtmux-window-renameasync/')
-    expect(callHref('rs', 'Server.new_session', { version: '0.1.2' }), 'the version of the build').toMatch(/^\/rs\/0\.1\.2\//)
+    const current = API_MODELS.rs!
+    try {
+      API_MODELS.rs = { port: 'rs', revision: NATIVE_RUST.release.revision, symbols: NATIVE_RUST.release.symbols } as unknown as ApiModel
+      expect(callHref('rs', 'Server.new_session', { version: '0.1.2' }), 'the version of the build').toMatch(/^\/rs\/0\.1\.2\//)
+    } finally {
+      API_MODELS.rs = current
+    }
   })
 
   it('links the library\'s types in a returned type and leaves the language\'s as text', () => {
-    const linked = (port: string, type: string) => typeText(port, type).filter((part) => part.href).map((part) => part.text)
+    const linked = (port: string, type: string, code?: string) => typeText(port, type, { code }).filter((part) => part.href).map((part) => part.text)
     expect(typeText('cxx', 'expected<Window, CommandFailure>').map((part) => part.text).join('')).toBe('expected<Window, CommandFailure>')
     expect(linked('cxx', 'expected<Window, CommandFailure>'), 'libtmux::expected is the library\'s alias').toEqual(['expected', 'Window', 'CommandFailure'])
-    expect(linked('rs', 'Result<Option<Session>>')).toEqual(['Session'])
+    expect(linked('rs', 'Result<Option<Session>>', 'use libtmux::tokio::Session;')).toEqual(['Session'])
     expect(linked('go', '*tmux.Pane'), 'a field named Pane is no type').toEqual(['Pane'])
     expect(linked('java', 'Optional<List<Pane>>')).toEqual(['Pane'])
   })
 
   it('reads a hyphen as part of a Lisp type\'s name and as an operator in the other languages', () => {
-    const linked = (port: string, type: string) => typeText(port, type).filter((part) => part.href).map((part) => part.text)
+    const linked = (port: string, type: string, code?: string) => typeText(port, type, { code }).filter((part) => part.href).map((part) => part.text)
     expect(linked('lisp', '(vector command-outcome)'), 'command-outcome is one class').toEqual(['command-outcome'])
     expect(typeText('lisp', '(vector command-outcome)').map((part) => part.text).join('')).toBe('(vector command-outcome)')
-    expect(linked('rs', 'Fn(Pane)->Window'), 'the arrow is not part of Pane').toEqual(['Pane', 'Window'])
+    expect(linked('rs', 'Fn(Pane)->Window', 'use libtmux::tokio::{Pane, Window};'), 'the arrow is not part of Pane').toEqual(['Pane', 'Window'])
   })
 })
