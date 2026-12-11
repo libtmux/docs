@@ -58,6 +58,20 @@ function fixture() {
 }
 
 describe('dependency-free Rust archive join', () => {
+  it('requires both unified reference copies to match the staged compilation receipts', () => {
+    const f = fixture()
+    const retired = ['libtmux-blocking', 'libtmux-tokio']
+    f.copy.expectedArchivePackages = f.copy.expectedArchivePackages.filter((name) => !retired.includes(name))
+    f.native.archives = f.native.archives.filter((entry) => !retired.includes(entry.package))
+    const driverReferenceExamples = { blocking: hash('blocking example'), tokio: hash('tokio example') }
+    const copy = { ...f.copy, driverReferenceExamples }
+    const native = { ...f.native, driverReferenceExamples: { ...driverReferenceExamples } }
+    expect(() => verifyRustArchiveJoin(copy, native, f.archiveRoot, f.repeat, source, docs)).not.toThrow()
+    native.driverReferenceExamples.blocking = hash('old crate import')
+    expect(() => verifyRustArchiveJoin(copy, native, f.archiveRoot, f.repeat, source, docs))
+      .toThrow('both copied driver examples compiled against staged archives')
+  })
+
   it('binds the public mixed fixture boundary, recipe and both normal feature graphs', () => {
     const f = fixture()
     const recipe = '(\n  cargo run --quiet -- "$socket"\n)'
@@ -118,7 +132,7 @@ describe('dependency-free Rust archive join', () => {
     }
     const args = [script, join(f.root, 'copy.json'), join(f.root, 'native.json'), f.archiveRoot,
       join(f.root, 'repeat.json'), source, docs]
-    expect(execFileSync(process.execPath, args, { cwd: f.root, encoding: 'utf8' })).toContain('seven archives verified')
+    expect(execFileSync(process.execPath, args, { cwd: f.root, encoding: 'utf8' })).toContain('7 archives verified')
     writeFileSync(join(f.root, 'native.json'), JSON.stringify({ ...f.native, guideExamples: f.native.guideExamples.slice(1) }))
     expect(spawnSync(process.execPath, args, { cwd: f.root, encoding: 'utf8' }).stderr).toContain('seven staged guide programs ran once')
     writeFileSync(join(f.root, 'native.json'), JSON.stringify(f.native))

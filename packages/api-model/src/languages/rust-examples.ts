@@ -1,6 +1,6 @@
 import { parse } from 'smol-toml'
 import type { ApiSymbol, DocBlock } from '../model.ts'
-import { rustWorkspaceLayout } from './rust-workspace.ts'
+import { rustWorkspaceLayout, type RustCrate } from './rust-workspace.ts'
 
 interface Program {
   id: string
@@ -61,6 +61,16 @@ const publicSocketCommand = socketCommand
 const table = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === 'object' && !Array.isArray(value) && !(value instanceof Date)
 
+/** The Tokio guide has its own recipe even when both clients share a Cargo package. */
+export function rustExampleSources(layout: RustCrate[] | undefined) {
+  const mixed = { name: 'libtmux', directory: 'crates/libtmux/examples/api' }
+  if (!layout) return [mixed]
+  const split = layout.some((entry) => entry.name === 'libtmux-tokio')
+  return [split
+    ? { name: 'libtmux-tokio', directory: 'crates/libtmux-tokio/examples/api' }
+    : { name: 'libtmux', directory: 'crates/libtmux/examples/api-tokio' }, mixed]
+}
+
 /** Attach complete programs from the selected source, preserving historical release recipes. */
 export function attachCompleteRustExamples(
   symbols: ApiSymbol[],
@@ -68,9 +78,8 @@ export function attachCompleteRustExamples(
   source: { repo: string; revision: string },
 ): void {
   const layout = rustWorkspaceLayout(read)
-  const packages = layout ? ['libtmux-tokio', 'libtmux'] : ['libtmux']
-  const manifests = packages.map((name) => ({ name, path: `crates/${name}/examples/api/manifest.json` }))
-  if (!layout && read(manifests[0].path) === undefined) return
+  const sources = rustExampleSources(layout)
+  if (!layout && read(`${sources[0].directory}/manifest.json`) === undefined) return
   const require = (condition: unknown, message: string): void => {
     if (!condition) throw new Error(`Invalid complete Rust examples: ${message}`)
   }
@@ -149,12 +158,13 @@ export function attachCompleteRustExamples(
   const ids = new Set<string>()
   const targets = new Set<string>()
   const pending: { symbol: ApiSymbol; blocks: NonNullable<DocBlock['examples']> }[] = []
-  for (const { name, path } of manifests) {
+  for (const { name, directory } of sources) {
+    const path = `${directory}/manifest.json`
     const raw = read(path)
     require(raw !== undefined, `missing current manifest: ${path}`)
     const manifest = JSON.parse(raw!) as Manifest
     const setup = [
-      { sourceFile: `crates/${name}/examples/api/consumer.toml`, name: 'Cargo.toml' },
+      { sourceFile: `${directory}/consumer.toml`, name: 'Cargo.toml' },
       { sourceFile: 'rust-toolchain.toml', name: 'rust-toolchain.toml' },
     ]
     require(manifest?.schemaVersion === 1 && manifest.language === 'rust' &&

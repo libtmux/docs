@@ -9,6 +9,7 @@ import { Window } from 'happy-dom'
 import { fromMarkdown } from 'mdast-util-from-markdown'
 import { parse } from 'smol-toml'
 import { pageSlug } from '../packages/api-model/src/prose.ts'
+import { rustExampleSources } from '../packages/api-model/src/languages/rust-examples.ts'
 import { rustWorkspaceLayout } from '../packages/api-model/src/languages/rust-workspace.ts'
 import { assertCompleteApiExample, readCompleteApiExample } from '../site/scripts/check-clipboard.mjs'
 
@@ -20,10 +21,12 @@ const json = (file) => JSON.parse(readFileSync(file, 'utf8'))
 const commands = (code) => code.replace(/^\$ /gm, '').trim()
 const Parser = new Window().DOMParser
 
-/** Public mixed readers must not acquire either client's private fixture feature. */
-export function verifyMixedConsumerFeatures(metadata) {
+/** Check the mixed reader's client features against its source layout. */
+export function verifyMixedConsumerFeatures(metadata, split = true) {
   const selected = {}
-  for (const name of ['libtmux', 'libtmux-tokio']) {
+  if (!split) assert(!metadata.packages.some(({ name }) => ['libtmux-blocking', 'libtmux-tokio'].includes(name)),
+    'unified mixed reader resolves no retired driver packages')
+  for (const name of split ? ['libtmux', 'libtmux-tokio'] : ['libtmux']) {
     const packages = metadata.packages.filter((entry) => entry.name === name)
     assert.equal(packages.length, 1, `one mixed reader ${name}`)
     const node = metadata.resolve.nodes.find((entry) => entry.id === packages[0].id)
@@ -34,16 +37,35 @@ export function verifyMixedConsumerFeatures(metadata) {
   return selected
 }
 
+/** Read the exact copy payload for each driver's pane-key example in both exports. */
+export function collectDriverReferenceExamples(model, renderedRoot) {
+  return Object.fromEntries(['blocking', 'tokio'].map((client) => {
+    const publicId = `libtmux.${client}.Server.pane_by_key`
+    const symbol = model.symbols.find((entry) => entry.publicId === publicId)
+    assert(symbol, `${publicId}: public reference owner`)
+    const blocks = symbol.doc?.examples?.filter((block) => block.lang === 'rust')
+    assert.equal(blocks?.length, 1, `${publicId}: one Rust example`)
+    const code = blocks[0].code.trimEnd()
+    const slug = symbol.slug ?? pageSlug(publicId)
+    const html = readFileSync(join(renderedRoot, 'reference', slug, 'index.html'), 'utf8')
+    const rendered = readCompleteApiExample({ html, symbol: publicId }, Parser)
+    assert.deepEqual(rendered?.files, [code], `${publicId}: HTML clipboard bytes`)
+    const markdown = readFileSync(join(renderedRoot, 'reference', `${slug}.md`), 'utf8')
+    const fences = fromMarkdown(markdown).children.filter((node) => node.type === 'code' && node.lang === 'rust')
+    assert.deepEqual(fences.map((fence) => fence.value), [code], `${publicId}: Markdown code bytes`)
+    return [client, hash(code)]
+  }))
+}
+
 /** Match every source-owned target page to native files and both rendered exports. */
 export function collectRustExampleProof({ model, sourceRoot, renderedRoot }) {
   assert(model.port === 'rs' && model.repo === 'libtmux/libtmux-rs' && /^[a-f0-9]{40}$/.test(model.revision), 'exact Rust model identity')
   const read = (file) => existsSync(join(sourceRoot, file)) ? readFileSync(join(sourceRoot, file), 'utf8') : undefined
   const layout = rustWorkspaceLayout(read)
-  const roots = layout ? ['libtmux-tokio', 'libtmux'] : ['libtmux']
   const examples = []
   const pages = []
-  for (const name of roots) {
-    const manifest = json(join(sourceRoot, `crates/${name}/examples/api/manifest.json`))
+  for (const { name, directory } of rustExampleSources(layout)) {
+    const manifest = json(join(sourceRoot, directory, 'manifest.json'))
     assert.equal(manifest.schemaVersion, 1)
     for (const program of manifest.examples) {
       assert(/^rust-[a-z]+$/.test(program.id) && program.cargoExample === program.id.replace('rust-', 'api_'), 'source program identity')
@@ -107,8 +129,10 @@ export function collectRustExampleProof({ model, sourceRoot, renderedRoot }) {
     const manifest = parse(raw)
     return manifest.package?.publish === false ? [] : [manifest.package.name]
   }).sort()
+  const unified = layout && !layout.some((entry) => entry.name === 'libtmux-tokio')
   return { sourceRevision: model.revision, expectedArchivePackages,
-    recorderSha256: hash(readFileSync(new URL('./example_tmux_sandbox.py', import.meta.url))), examples, pages }
+    recorderSha256: hash(readFileSync(new URL('./example_tmux_sandbox.py', import.meta.url))), examples, pages,
+    ...(unified ? { driverReferenceExamples: collectDriverReferenceExamples(model, renderedRoot) } : {}) }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
@@ -143,7 +167,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       const metadata = JSON.parse(execFileSync('cargo', ['metadata', '--locked', '--format-version', '1'], { cwd: target, encoding: 'utf8' }))
       const cores = metadata.packages.filter((entry) => entry.name === 'libtmux-core')
       assert(cores.length === 1 && cores[0].source?.endsWith(`#${model.revision}`), 'one installed core at the pinned Git source')
-      if (example.externalSocket) publicClientFeatures = verifyMixedConsumerFeatures(metadata)
+      if (example.externalSocket) publicClientFeatures = verifyMixedConsumerFeatures(metadata,
+        proof.expectedArchivePackages.includes('libtmux-tokio'))
     }
     results.push({ program: example.sourceProgramId, sourceSha256: example.files[0].sha256, native, publicClientFeatures })
   }

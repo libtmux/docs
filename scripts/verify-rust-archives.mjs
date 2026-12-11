@@ -11,11 +11,18 @@ const sha = /^[a-f0-9]{40}$/
 const digest = /^[a-f0-9]{64}$/
 const programs = ['rust-construction', 'rust-listings', 'rust-creation', 'rust-query',
   'rust-cardinality', 'rust-input', 'rust-capture', 'rust-mixed'].sort()
-const packages = ['libtmux-core', 'libtmux-blocking', 'libtmux-tokio', 'libtmux',
-  'libtmux-macros', 'tmux-workspace', 'tmux-mcp'].sort()
+const unifiedPackages = ['libtmux-core', 'libtmux', 'libtmux-macros', 'tmux-workspace', 'tmux-mcp'].sort()
+const splitPackages = [...unifiedPackages, 'libtmux-blocking', 'libtmux-tokio'].sort()
 
-function publicClientFeatures(features) {
-  for (const name of ['libtmux', 'libtmux-tokio']) assert(Array.isArray(features?.[name]), `public mixed ${name} features`)
+function publicClientFeatures(features, packages) {
+  assert(Array.isArray(features?.libtmux), 'public mixed libtmux features')
+  if (packages.includes('libtmux-tokio')) {
+    assert(Array.isArray(features['libtmux-tokio']), 'public mixed libtmux-tokio features')
+  } else {
+    for (const name of ['libtmux-blocking', 'libtmux-tokio']) {
+      assert(!Object.hasOwn(features, name), `public mixed has no ${name}`)
+    }
+  }
   for (const enabled of Object.values(features)) assert(Array.isArray(enabled) && !enabled.includes('test-support'), 'public mixed graph has no test-support')
   assert(['blocking', 'tokio'].every((feature) => features.libtmux.includes(feature)), 'public mixed enables both clients')
 }
@@ -42,7 +49,7 @@ export function verifyArchiveRecord(proof, record, archiveRoot) {
   if (mixed.externalSocket) {
     assert.equal(record.mixed.fixtureOutsideReader, true, 'staged fixture is outside the public reader')
     assert.equal(record.mixed.runCommandSha256, hash(mixed.shellRecipe[1]), 'staged/copied private socket recipe')
-    publicClientFeatures(record.mixed.normalNativeFeatures)
+    publicClientFeatures(record.mixed.normalNativeFeatures, proof.expectedArchivePackages)
   }
   assert.deepEqual(record.archives.map((entry) => entry.package).sort(), proof.expectedArchivePackages, 'complete staged archive set')
   const files = (directory) => readdirSync(directory, { withFileTypes: true }).flatMap((entry) =>
@@ -73,7 +80,15 @@ export function verifyRustArchiveJoin(copy, native, archiveRoot, repeat, expecte
   assert.deepEqual(repeat.llms.map((entry) => entry.path).sort(), ['llms-full.txt', 'llms.txt'], 'both llms exports')
   for (const entry of repeat.llms) assert(digest.test(entry.firstSha256) && entry.firstSha256 === entry.secondSha256, 'repeat llms bytes')
   assert.equal(copy.modelSha256, repeat.firstModelSha256, 'copied model matches repeated model')
-  assert.deepEqual(copy.expectedArchivePackages, packages, 'seven native-layout packages')
+  const expectedPackages = copy.expectedArchivePackages.includes('libtmux-tokio') ? splitPackages : unifiedPackages
+  assert.deepEqual(copy.expectedArchivePackages, expectedPackages, 'complete native-layout package set')
+  if (expectedPackages === unifiedPackages) {
+    assert.deepEqual(Object.keys(copy.driverReferenceExamples ?? {}).sort(), ['blocking', 'tokio'],
+      'both driver reference examples were copied')
+    assert(Object.values(copy.driverReferenceExamples).every((value) => digest.test(value)), 'driver example digests')
+    assert.deepEqual(native.driverReferenceExamples, copy.driverReferenceExamples,
+      'both copied driver examples compiled against staged archives')
+  }
   assert.deepEqual(copy.examples.map((entry) => entry.sourceProgramId).sort(), programs, 'eight source-bound copied programs')
   assert.deepEqual(copy.results.map((entry) => entry.program).sort(), programs, 'every copied program ran once')
   for (const result of copy.results) {
@@ -85,7 +100,7 @@ export function verifyRustArchiveJoin(copy, native, archiveRoot, repeat, expecte
     if (result.program === 'rust-mixed') {
       assert.equal(result.native.native.beforeHex, example.expectedOutputHex, 'copied mixed native before bytes')
       assert.equal(result.native.native.afterHex, example.expectedOutputHex, 'copied mixed native after bytes')
-      if (example.externalSocket) publicClientFeatures(result.publicClientFeatures)
+      if (example.externalSocket) publicClientFeatures(result.publicClientFeatures, copy.expectedArchivePackages)
     }
   }
   assert.deepEqual(native.guideExamples.map((entry) => entry.program).sort(),
@@ -126,5 +141,5 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     for (const entry of repeat.llms) assert.equal(row(entry.path).sha256, entry[`${which}Sha256`], 'physical manifest llms bytes')
     assert.equal(hash(readFileSync(join(proofRoot, `api-model.${which}.json`))), repeat[`${which}ModelSha256`], 'physical repeated model')
   }
-  console.log(`Rust copied readers, repeat renders and seven archives verified at ${expectedSource}`)
+  console.log(`Rust copied readers, repeat renders and ${copy.expectedArchivePackages.length} archives verified at ${expectedSource}`)
 }
