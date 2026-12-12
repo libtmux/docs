@@ -1,8 +1,8 @@
 ---
-import { directoryPattern, introBeforeCards } from '../../lib/section-index'
+import { destinationOf, directoryPattern, introBeforeCards, rowDestinations } from '../../lib/section-index'
 import { getCollection, render, type CollectionEntry } from 'astro:content'
 import DocsLayout from '../../layouts/DocsLayout.astro'
-import { docsPath, tmuxProsePath } from '../../lib/docs-paths'
+import { docsPath, proseHref, tmuxProsePath } from '../../lib/docs-paths'
 import { PORT_BY_SLUG, hasPackageInstalls, productApiPath, productAvailable, referenceUrl, workspaceInstallGuidance } from '../../lib/ports'
 import SectionBody from './SectionBody.astro'
 import ProseText from '../ProseText.astro'
@@ -25,8 +25,10 @@ import { DEFAULT_LOCALE, LOCALE_LABEL, localeRoot, type Locale } from '../../i18
 import { CONTRIBUTE_BRANCH, CONTRIBUTE_REPO, contributeLink, repoPath } from '../../i18n/contribute'
 import { isIndexSource, markdownPath } from '../../lib/markdown-twins'
 import { t } from '../../i18n/ui'
-import { withRoot } from '../../lib/site-root'
+import { SITE_ROOT, withRoot } from '../../lib/site-root'
 import { selectPortCards } from '../../lib/workspace-shared-slots'
+import { getDocumentationSurfaces } from '../../lib/documentation-navigation'
+import { productRows } from '../../lib/sidebar-head'
 import {
   localeOf,
   localeStatusesFor,
@@ -117,6 +119,18 @@ const isMcpOverview = entry.data.product === 'mcp' && pagePath === 'mcp' && prod
 const isProductOverview = productIsAvailable && pagePath === entry.data.product
 const isCoreHome = Boolean(port && !entry.data.product && pagePath === 'core' && entry.data.route === 'core')
 const directory = directoryPattern(cards.length)
+/*
+ * A product home sits beside its sidebar, which lists the product's overview, its installer and each of its sections.
+ * The rows come from `productRows`, the function that draws them, so a card is marked when its destination is one of them
+ * and the two cannot drift. From 64rem the marked cards are not drawn; below it every card is (record 0097).
+ */
+const homeSurface = port && (isCoreHome || isProductOverview)
+  ? (await getDocumentationSurfaces(port, version ?? buildTarget(process.env).version, locale)).find((surface) => surface.id === (entry.data.product ?? 'core'))
+  : undefined
+const sidebarRows = port && homeSurface ? rowDestinations(productRows(port, homeSurface), Astro.url.pathname) : undefined
+const homeCards = sidebarRows
+  ? cards.map((card) => ({ ...card, inSidebar: sidebarRows.has(destinationOf(proseHref(card.href, SITE_ROOT, port, version), Astro.url.pathname)) }))
+  : cards
 const pageKind = ({ guides: 'Guide', examples: 'Example', topics: 'Topic', concepts: 'Concept' } as Record<string, string>)[entry.data.route ?? '']
 const introFirst = !isCoreHome && introBeforeCards(entry.body, cards.length)
 const isWorkspaceOverview = entry.data.product === 'workspace'
@@ -132,8 +146,6 @@ const hasWorkspaceGuide = isWorkspaceOverview && all.some((page) => page.data.po
 // its tests load, or the tools its server advertises. The MCP worked example
 // follows the intro and the tool grid closes the page.
 const workspaceExamples = isWorkspaceOverview && port ? workspaceShowcase(port) : undefined
-// A port with one example has no picker to open the page with, so its example opens it instead.
-const workspaceExampleLeads = Boolean(workspaceExamples && !offersPicker(workspaceExamples))
 const mcpTools = isMcpOverview && port ? await mcpShowcase(port, version ?? buildTarget(process.env).version) : undefined
 
 // A product overview opens with what the product is, in the words of its port's
@@ -168,12 +180,11 @@ const heroLead = isCoreHome && port ? [coreLead(port)] : opening?.lead
   version={version}
   headings={placeholderLocale ? [] : [
     ...(workspaceExamples && offersPicker(workspaceExamples) ? [{ depth: 2, slug: 'try-a-preset', text: 'Try a preset' }] : []),
-    ...(workspaceExamples && workspaceExampleLeads ? workspaceHeadings(workspaceExamples) : []),
+    ...(workspaceExamples ? workspaceHeadings(workspaceExamples) : []),
     ...(mcpTools ? mcpExampleHeadings(mcpTools) : []),
     ...(isMcpOverview || isWorkspaceOverview ? [{ depth: 2, slug: 'install', text: 'Install' }] : []),
     ...(isCoreHome ? coreHomeHeadings(port!, version ?? buildTarget(process.env).version) : []),
     ...headings,
-    ...(workspaceExamples && !workspaceExampleLeads ? workspaceHeadings(workspaceExamples) : []),
     ...(mcpTools ? mcpToolHeadings(mcpTools) : []),
     ...(isProductApi ? [{ depth: 2, slug: 'generated-api', text: 'API declarations' }] : []),
   ]}
@@ -275,7 +286,8 @@ const heroLead = isCoreHome && port ? [coreLead(port)] : opening?.lead
   {!placeholderLocale && productIntro && <ProductIntro parts={productIntro} />}
   {!placeholderLocale && mcpTools && <McpShowcase showcase={mcpTools} part="example" />}
   {!placeholderLocale && workspaceExamples && <WorkspacePicker showcase={workspaceExamples} />}
-  {!placeholderLocale && workspaceExamples && workspaceExampleLeads && <WorkspaceShowcase showcase={workspaceExamples} />}
+  {/* Under the picker: every preset again, in a closed disclosure. A port with one preset has no picker, and its example is drawn open here instead. */}
+  {!placeholderLocale && workspaceExamples && <WorkspaceShowcase showcase={workspaceExamples} />}
   {/* The installer follows the demo (record 0059). */}
   {!placeholderLocale && isMcpOverview && port && (
     <>
@@ -299,13 +311,12 @@ const heroLead = isCoreHome && port ? [coreLead(port)] : opening?.lead
       </div>
     </>
   )}
-  {!placeholderLocale && isCoreHome && <CoreHome port={port!} version={version ?? buildTarget(process.env).version} cards={cards} />}
+  {!placeholderLocale && isCoreHome && <CoreHome port={port!} version={version ?? buildTarget(process.env).version} cards={homeCards} />}
   {!placeholderLocale && (isCoreHome ? <Content /> : (
-    <SectionBody cards={cards} directory={directory} introFirst={introFirst} pageKind={pageKind} port={port} version={version}>
+    <SectionBody cards={homeCards} directory={directory} introFirst={introFirst} pageKind={pageKind} port={port} version={version}>
       <Content />
     </SectionBody>
   ))}
-  {!placeholderLocale && workspaceExamples && !workspaceExampleLeads && <WorkspaceShowcase showcase={workspaceExamples} />}
   {!placeholderLocale && isWorkspaceOverview && !workspaceExamples && !hasWorkspaceGuide && (
     <p class="mt-6 text-sm opacity-75" data-workspace-coming>Tested example workspace files for this port are coming.</p>
   )}

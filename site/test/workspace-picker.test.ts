@@ -330,7 +330,8 @@ describe('the picker as rendered', () => {
     const css = readFileSync(new URL('../src/styles/workspace-showcase.css', import.meta.url), 'utf8')
     expect(css).not.toMatch(/content-visibility|contain-intrinsic/)
     const source = readFileSync(new URL('../src/components/workspace/WorkspaceShowcase.astro', import.meta.url), 'utf8')
-    expect(source).not.toMatch(/hidden|loading=|client:/)
+    // The `hidden` attribute would drop an example's box; the caret's `aria-hidden` hides nothing from layout.
+    expect(source).not.toMatch(/\shidden[\s>=]|loading=|client:/)
   })
 
   it('draws the configuration and the drawing in one frame, side by side at 44rem, with Copy at the end of the YAML | JSON strip', () => {

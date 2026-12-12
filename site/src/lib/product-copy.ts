@@ -10,6 +10,10 @@ import { PORT_BY_SLUG } from './ports'
  * `scripts/gen-product-copy.mjs` reads from each port's own files: a port is
  * described as having a verb, a format or an SDK only when the data says it
  * does, and the data says so only where the port's files show it.
+ *
+ * The sentence under a hero's title says what the title does not, and stays
+ * within three lines at 390px (record 0102 sets the same bound for the MCP
+ * home), so the longer claims go in the paragraph that follows.
  */
 
 export type CopyProduct = 'core' | 'workspace' | 'mcp'
@@ -52,17 +56,16 @@ export interface ProductOpening { lead: IntroPart[]; rest: IntroPart[] }
 const flatten = ({ lead, rest }: ProductOpening): IntroPart[] => [...lead, ' ', ...rest]
 
 /**
- * The workspace page's opening, before the picker: what the tool does, with
- * only the verbs and formats the port has, and a link to the library it is
- * built on.
+ * The workspace page's opening, before the picker. The sentence under the
+ * title names the verbs and formats the port has; the paragraph names the
+ * library it is built on, with a link.
  */
 export function workspaceOpening(port: string, coreHref: string): ProductOpening | undefined {
   const claims = WORKSPACE[port]
   if (!claims) return undefined
   return {
-    lead: ['Session manager for tmux.'],
+    lead: [`${verbPhrase(claims.verbs)} tmux sessions through ${claims.formats.join('/')} configuration files.`],
     rest: [
-      `${verbPhrase(claims.verbs)} tmux sessions through ${claims.formats.join('/')} configuration files. `,
       ...(claims.formatNote ? [`${claims.formatNote} `] : []),
       'Powered by ',
       { text: `libtmux for ${languageOf(port)}`, href: coreHref },
@@ -81,14 +84,15 @@ export function mcpOpening(port: string, coreHref: string, { grouped }: { groupe
   const claims = MCP[port]
   if (!claims) return undefined
   const library: IntroPart = { text: `libtmux for ${languageOf(port)}`, href: coreHref }
+  // A server with no SDK says so in fewer words: "its own implementation of the Model Context Protocol" ran to four lines at 390px.
   const builtOn: IntroPart[] = claims.sdk
     ? ['tmux terminal control for AI agents, built on ', library, ' and ', { text: claims.sdk.name, href: claims.sdk.href }, '.']
-    : ['tmux terminal control for AI agents, built on ', library, ' with its own implementation of the ', { text: claims.protocol!.name, href: claims.protocol!.href }, '.']
-  const hierarchy = 'This server maps tmux\'s object hierarchy — sessions, windows, panes — into MCP tools'
+    : ['tmux terminal control for AI agents, built on ', library, ' with its own ', { text: 'MCP', href: claims.protocol!.href }, ' implementation.']
+  const hierarchy = 'This server maps tmux sessions, windows, and panes into MCP tools'
   return {
     lead: builtOn,
     rest: [grouped
-      ? `${hierarchy} grouped by the operation they request. The server enforces the selected groups at the MCP tool boundary.`
+      ? `${hierarchy}, grouped by the operation they request. The server enforces the selected groups at the MCP tool boundary.`
       : `${hierarchy}. It offers only the tools selected when it starts.`],
   }
 }

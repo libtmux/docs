@@ -463,13 +463,10 @@ export function exampleHeadings(showcase: McpShowcase): { depth: number; slug: s
   return showcase.example ? [{ depth: 2, slug: 'tmux-through-mcp', text: 'tmux through MCP' }] : []
 }
 
-/** The headings of the tool grid, which follows the page's prose. */
+/** The heading of the tool summary, which follows the page's prose. A tier is a row of it, not a heading. */
 export function toolHeadings(showcase: McpShowcase): { depth: number; slug: string; text: string }[] {
-  const tiers = showcase.groups.flatMap((group) => (group.tier ? [group.tier] : []))
-  return [
-    { depth: 2, slug: tiers.length ? 'tools-by-tier' : 'tools', text: tiers.length ? 'Tools by tier' : 'Tools' },
-    ...tiers.map((tier) => ({ depth: 3, slug: `tier-${tier.id}`, text: tier.label })),
-  ]
+  const tiered = showcase.groups.some((group) => group.tier)
+  return [{ depth: 2, slug: tiered ? 'tools-by-tier' : 'tools', text: tiered ? 'Tools by tier' : 'Tools' }]
 }
 
 /** Every heading the showcase draws, in the order it draws them when both halves render together. */
