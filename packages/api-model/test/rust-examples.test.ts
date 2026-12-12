@@ -49,6 +49,32 @@ function fixture() {
 }
 
 describe('complete Rust API programs', () => {
+  it('shows the capture call for each client and preserves the two programs at the selected revision', () => {
+    const f = fixture()
+    const file = 'crates/libtmux/examples/first_script.rs'
+    f.files[file] = 'fn main() { let lines = pane.capture()?; }\n'
+    const program = f.manifest.examples[0]
+    program.targets = ['libtmux::tokio::Pane::capture']
+    f.files[program.sourceFile] = '#[tokio::main]\nasync fn main() {\n    let lines = pane.capture().await?;\n}\n'
+    for (const client of ['blocking', 'tokio']) {
+      const name = `libtmux::${client}::Pane`
+      const id = name.replaceAll('::', '.')
+      f.files[f.manifest.nativeInventory] += `struct ${name}\nfunction ${name}::capture: fn(&self)\n`
+      f.symbols.push({ ...symbol(id, 'struct'), publicId: id },
+        { ...symbol(`${id}.capture`, 'method', id), publicId: `${id}.capture` })
+    }
+    attachCompleteRustExamples(f.symbols, f.read, source)
+    const blocking = f.symbols.at(-3)!.doc!.examples!
+    expect(blocking[1].code).toContain(`--rev ${source.revision} libtmux`)
+    expect(blocking[2].sourceUrl).toBe(`https://github.com/${source.repo}/blob/${source.revision}/${file}`)
+    expect(blocking[2].code).toBe(f.files[file])
+    expect(blocking[3].code).toBe(`$ ${publicSocketCommand}\n`)
+    expect(blocking[4].code).toBe('existing: fixture\npane printed: ready\n')
+    const tokio = f.symbols.at(-1)!.doc!.examples!
+    expect(tokio[1].intro).toContain('`let lines = pane.capture().await?;`')
+    expect(tokio[2].code).toBe(f.files[program.sourceFile])
+  })
+
   it('preserves old docs and exact source bytes, and binds native kinds and trait owners', () => {
     const f = fixture()
     attachCompleteRustExamples(f.symbols, f.read, source)
