@@ -1089,6 +1089,7 @@ describe('the player component', () => {
     expect(css).toMatch(/^\.home-example-player > \[data-controls\] \{\s*grid-row: 2;/m)
     const stacked = css.match(/@container core-player \(width < 37\.5rem\) \{\s*html\[data-js\] \.home-example-player:not\(:has\(> \[data-controls\]\)\)::before \{([^}]+)\}/)?.[1]
     expect(stacked, 'reserve both touch rows before the controls arrive').toContain('grid-area: 2 / 1;')
+    expect(stacked, 'the empty row stays invisible as the code above it loads').toContain('visibility: hidden;')
     expect(stacked).toContain('height: calc(var(--mcp-edge) + 2 * var(--mcp-inset-block) + var(--mcp-button) + var(--touch-target));')
   })
 

@@ -186,6 +186,8 @@ html[data-js] .home-example-player {
     html[data-js] .home-example-player:not(:has(> [data-controls]))::before {
       content: '';
       grid-area: 2 / 1;
+      /* Reserve space without painting a box that moves as the code arrives. */
+      visibility: hidden;
       height: calc(var(--mcp-edge) + 2 * var(--mcp-inset-block) + var(--mcp-button) + var(--touch-target));
     }
   }
