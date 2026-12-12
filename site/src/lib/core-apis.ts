@@ -11,6 +11,7 @@
  */
 import DATA from '../data/core-apis.json'
 import { API_MODELS, publicApiSymbol, referenceHref } from './api-models.ts'
+import type { ShownCapability } from './core-capabilities.ts'
 import { PORT_BY_SLUG, referenceUrl } from './ports.ts'
 
 /** The language each port's examples are written in. */
@@ -28,6 +29,21 @@ export interface ApiAliasChoice { id: string; alias: string }
 export type ApiUseBinding = string | readonly (string | ApiAliasChoice)[]
 
 export const CORE_APIS: Readonly<Record<string, Readonly<Record<string, readonly ApiUseBinding[]>>>> = DATA
+
+/** Reuse an API example's Bundler setup and output only for the exact program it documents. */
+export function capabilityInstructions(port: string, item: ShownCapability) {
+  if (port !== 'ruby') return
+  for (const symbol of API_MODELS.ruby.symbols) {
+    const blocks = symbol.doc?.examples
+    if (!blocks) continue
+    const index = blocks.findIndex((block) => block.sourceUrl === item.sourceUrl && block.code.replace(/\n$/, '') === item.source)
+    if (index < 1) continue
+    const [gemfile, program, run, output] = blocks.slice(index - 1, index + 3)
+    if (gemfile?.lang === 'ruby' && program?.lang === 'ruby' && run?.lang === 'console' && output?.lang === 'text') {
+      return { gemfile, program, run, output }
+    }
+  }
+}
 
 export interface ApiUsed {
   id: string

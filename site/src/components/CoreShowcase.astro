@@ -1,5 +1,5 @@
 ---
-import { apisUsed, CORE_APIS } from '../lib/core-apis'
+import { apisUsed, capabilityInstructions, CORE_APIS } from '../lib/core-apis'
 import { buildTarget } from '../lib/versions'
 import { Code } from 'astro-expressive-code/components'
 import HomeExample from './HomeExample.astro'
@@ -59,7 +59,7 @@ const hang = Math.max(
 )
 const shown = [
   ...(quickstart ? [{ ...quickstartCapability, quickstart: true as const, tmux: undefined as string | undefined }] : []),
-  ...programs.map((item) => ({ ...item, quickstart: false as const })),
+  ...programs.map((item) => ({ ...item, quickstart: false as const, instructions: capabilityInstructions(port, item) })),
 ]
 const version = buildTarget(process.env).version
 const apis = new Map(shown.map((item) => [item.id, listApis ? apisUsed(port, CORE_APIS[port]?.[item.id] ?? [], item.quickstart ? quickstartCode : item.code, version, `${port}/${item.id}`) : { shown: [], more: 0, moreHref: '' }]))
@@ -113,6 +113,16 @@ const paintScript = `(function(){try{var r=document.currentScript.parentElement,
         ? <CorePlayer port={port} language={PORT_BY_SLUG[port]!.name} example={capabilityExample({ ...item, ...cachedSource(item.id) })} recording={capabilityPlayers.get(item.id)!.recording}
           capability={capabilityPlayers.get(item.id)!.capability} capabilityId={item.id} options={false} run={false} hang={hang} />
         : <Code code={item.code} lang={item.lang} title={item.file} frame="code" />}
+      {item.instructions && <details class="core-showcase__run">
+        <summary>Run this example</summary>
+        <p>{item.instructions.program.intro?.replaceAll('`', '')} <a href={item.sourceUrl}>View source</a></p>
+        <p>{item.instructions.gemfile.intro?.replaceAll('`', '').replace(/:$/, '.')}</p>
+        <Code code={item.instructions.gemfile.code.trimEnd()} lang="ruby" title="Gemfile" frame="code" />
+        <h3>Setup and run</h3>
+        <Code code={item.instructions.run.code.trimEnd()} lang="console" frame="none" />
+        <h3>Expected output</h3>
+        <Code code={item.instructions.output.code.trimEnd()} lang="text" frame="none" />
+      </details>}
       {apis.get(item.id)!.shown.length > 0 && <div class="core-showcase__apis" data-core-apis>
         <p class="core-showcase__apis-title">APIs used</p>
         <ul class="core-showcase__apilist" data-apis-for={item.id} aria-label={`APIs used: ${item.label}`}>
@@ -148,7 +158,11 @@ const paintScript = `(function(){try{var r=document.currentScript.parentElement,
     const select = (id: string) => {
       for (const option of options) option.setAttribute('href', hrefFor(option.dataset.capabilityOption!))
       root.dataset.selected = id
-      for (const panel of root.querySelectorAll<HTMLElement>('[data-capability-panel]')) panel.classList.toggle('is-selected', panel.dataset.capabilityPanel === id)
+      for (const panel of root.querySelectorAll<HTMLElement>('[data-capability-panel]')) {
+        const selected = panel.dataset.capabilityPanel === id
+        panel.classList.toggle('is-selected', selected)
+        if (!selected) panel.querySelector('.core-showcase__run[open]')?.removeAttribute('open')
+      }
       for (const option of options) {
         const on = option.dataset.capabilityOption === id
         if (on) option.setAttribute('aria-current', 'true'); else option.removeAttribute('aria-current')
@@ -218,6 +232,12 @@ const paintScript = `(function(){try{var r=document.currentScript.parentElement,
     .core-showcase__panel > :global(.expressive-code pre) { height: calc(100dvh - var(--topnav-height, 3rem) - var(--home-toolbar-row, 0rem)); }
   }
   .core-showcase__panel h3 { margin: 0 0 .6rem; font-size: 1rem; }
+  .core-showcase__run { margin-top: var(--space-3); color: var(--color-muted); }
+  .core-showcase__run summary { cursor: pointer; }
+  .core-showcase__run :is(p, h3) { margin-block: var(--space-3) var(--space-2); }
+  @media (pointer: coarse) {
+    .core-showcase__run summary { padding-block: max(0px, calc((var(--touch-target) - 1lh) / 2)); }
+  }
   /* No script: every capability shows in turn under its title, and the list of anchors replaces the picker. */
   .core-showcase__static, .core-showcase__panel-title { display: none; }
   :global(html:not([data-js])) .core-showcase__picker { display: none; }

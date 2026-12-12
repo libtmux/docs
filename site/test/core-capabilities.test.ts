@@ -623,6 +623,19 @@ describe('the showcase component', () => {
       expect(panel.querySelector('[data-core-player]')!.getAttribute('data-options'), 'no toggles for a program with one view').toBe('false')
       expect(panel.querySelector('[data-code]'), `${id} is not also drawn as a plain block`).toBeNull()
     }
+    const ruby = await render('ruby')
+    const items = portCapabilities('ruby', table, cache)
+    expect(ruby.querySelectorAll('.core-showcase__run')).toHaveLength(items.length)
+    for (const item of items) {
+      const run = ruby.querySelector(`[data-capability-panel="${item.id}"] .core-showcase__run`)!
+      expect(run.querySelector('a')?.getAttribute('href')).toBe(item.sourceUrl)
+      expect(run.textContent).toContain('Ruby 3.3 or newer')
+      expect(run.textContent).toContain('gem "libtmux", "0.1.3"')
+      expect(run.textContent).toContain(`bundle exec ruby ${item.file.split('/').at(-1)}`)
+      expect(run.querySelector('pre:last-child')?.textContent?.trim()).toBeTruthy()
+    }
+    expect(ruby.querySelector('[data-capability-panel="watch"] .core-showcase__run')?.textContent).toContain('tmux 3.7 or newer')
+    expect(ruby.querySelector('[data-capability-panel="send-keys"] .core-showcase__run')?.textContent).toContain('Hello, Ada!')
     // rs records its send-keys program, but not create-windows, whose values the recorder cannot reach.
     const rs = await render('rs')
     expect(rs.querySelector('[data-capability-panel="send-keys"] [data-core-player]')!.getAttribute('data-core-player')).toBe('send-keys')
