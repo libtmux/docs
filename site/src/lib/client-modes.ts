@@ -83,6 +83,12 @@ const typesOnly = (symbol: ApiSymbol) =>
     .replace(/\s+/g, '')
     .replace(/,([)>\]])/g, '$1')
 
+/** Only the error in a returned Result can stand for the client's usual error. */
+function resultError(types: string): string | undefined {
+  const arrow = types.lastIndexOf(')->')
+  return arrow < 0 ? undefined : /^Result<.+,(ObjectError|OperationError|Error)>$/.exec(types.slice(arrow + 3))?.[1]
+}
+
 export interface MemberDiffRow {
   name: string
   here?: ApiSymbol
@@ -97,9 +103,11 @@ export interface MemberDiff {
   shared: number
   onlyHere: MemberDiffRow[]
   onlyThere: MemberDiffRow[]
-  /** Shared members that are `async` in exactly one client. */
+  /** Shared members whose only difference is `async`. */
   asyncOnly: number
-  /** Shared members whose signatures differ beyond `async`. */
+  /** Repeated changes to the Result error, possibly alongside `async`. */
+  errorChanges: { here: string; there: string; count: number }[]
+  /** Shared members with other changes to the signature. */
   reshaped: MemberDiffRow[]
 }
 
@@ -113,6 +121,7 @@ export const memberDiff = (model: ApiModel, owner: ApiSymbol, twin: ApiSymbol): 
   const there = named(twin)
   const onlyHere: MemberDiffRow[] = []
   const reshaped: MemberDiffRow[] = []
+  const errorChanges: MemberDiff['errorChanges'] = []
   let shared = 0
   let asyncOnly = 0
   for (const [name, member] of here) {
@@ -120,12 +129,56 @@ export const memberDiff = (model: ApiModel, owner: ApiSymbol, twin: ApiSymbol): 
     if (!other) { onlyHere.push({ name, here: member, async: false, shape: false }); continue }
     shared++
     const asyncDiffers = isAsync(member) !== isAsync(other)
-    if (asyncDiffers) asyncOnly++
-    if (typesOnly(member) !== typesOnly(other)) reshaped.push({ name, here: member, there: other, async: asyncDiffers, shape: true })
+    const left = typesOnly(member)
+    const right = typesOnly(other)
+    if (left === right) {
+      if (asyncDiffers) asyncOnly++
+      continue
+    }
+    const from = resultError(left)
+    const to = resultError(right)
+    if (from && to && left.slice(0, -from.length - 1) === right.slice(0, -to.length - 1)) {
+      const pair = errorChanges.find((change) => change.here === from && change.there === to)
+      if (pair) pair.count++
+      else errorChanges.push({ here: from, there: to, count: 1 })
+      continue
+    }
+    reshaped.push({ name, here: member, there: other, async: asyncDiffers, shape: true })
   }
   const onlyThere = [...there].filter(([name]) => !here.has(name)).map(([name, member]) => ({ name, there: member, async: false, shape: false }))
   const byName = (a: MemberDiffRow, b: MemberDiffRow) => a.name.localeCompare(b.name, 'en')
-  return { shared, onlyHere: onlyHere.sort(byName), onlyThere: onlyThere.sort(byName), asyncOnly, reshaped: reshaped.sort(byName) }
+  return { shared, onlyHere: onlyHere.sort(byName), onlyThere: onlyThere.sort(byName), asyncOnly, errorChanges, reshaped: reshaped.sort(byName) }
+}
+
+function signatureTokens(symbol?: ApiSymbol) {
+  const raw = (symbol?.signatures?.[0]?.raw ?? symbol?.name ?? '')
+    .replace(/^(?:#\[[^\]]*\]\s*)+/, '').replace(/^pub(\([^)]*\))?\s+/, '')
+    .replace(/\s+/g, ' ').replace(/\( /g, '(').replace(/, \)/g, ')')
+  return (raw.match(/\w+|::|->|./gu) ?? []).map((text) => ({ text, changed: false }))
+}
+
+/** Align whole tokens so an inserted `async` leaves the rest of the signature in step. */
+export function comparisonTokens(row: MemberDiffRow) {
+  const left = signatureTokens(row.here)
+  const right = signatureTokens(row.there)
+  if (!row.shape) return [left, right]
+
+  // Length of the longest common subsequence from each pair of positions.
+  const common = Array.from({ length: left.length + 1 }, () => new Uint32Array(right.length + 1))
+  for (let i = left.length - 1; i >= 0; i--) {
+    for (let j = right.length - 1; j >= 0; j--) {
+      common[i][j] = left[i].text === right[j].text
+        ? 1 + common[i + 1][j + 1] : Math.max(common[i + 1][j], common[i][j + 1])
+    }
+  }
+  let i = 0
+  let j = 0
+  while (i < left.length || j < right.length) {
+    if (left[i]?.text === right[j]?.text) { i++; j++ }
+    else if (j === right.length || (i < left.length && common[i + 1][j] >= common[i][j + 1])) left[i++].changed = true
+    else right[j++].changed = true
+  }
+  return [left, right]
 }
 
 /** The text inside the parenthesis that opens at `open`, skipping strings. */
@@ -170,8 +223,8 @@ const cfgRequires = (expression: string): string[] => {
   return all ? terms(inside(text, all[0].length - 1)).flatMap(cfgRequires) : []
 }
 
-/** Whether the comparison has a row to show: a member on one side only, or one that differs beyond `async`. */
-export const hasComparisonRows = (diff: MemberDiff) => diff.onlyHere.length + diff.onlyThere.length + diff.reshaped.length > 0
+/** A change beyond `async` warrants a comparison, even when one sentence covers it. */
+export const hasComparisonRows = (diff: MemberDiff) => diff.onlyHere.length + diff.onlyThere.length + diff.reshaped.length + diff.errorChanges.length > 0
 
 /**
  * The Cargo features a symbol needs: its client's, the feature behind any

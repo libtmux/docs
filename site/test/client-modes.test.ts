@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 import type { ApiModel, ApiSymbol } from '@libtmux/api-model'
 import { clientOf, declaringModule, extraFeatures, memberDiff, menuFeatures, requiredFeatures, rustPublicPath, twinsOf } from '../src/lib/client-modes'
 import { PORT_BY_SLUG } from '../src/lib/ports'
+import { loadAstroTemplate, renderAstroTemplate } from './astro-templates'
+import { parseHtml } from './header-page'
 
 // Rust's one `libtmux` crate offers one interface as a blocking and a Tokio client.
 const modes = PORT_BY_SLUG.rs.clientModes!
@@ -56,6 +58,40 @@ describe('a library that offers its interface as several clients', () => {
     expect(diff.onlyThere.map((row) => row.name)).toEqual(['sessions'])
     expect(diff.asyncOnly).toBe(1)
     expect(diff.reshaped.map((row) => row.name)).toEqual(['panes'])
+  })
+
+  it('groups only return errors and keeps argument, success type and callback differences', async () => {
+    const pair = (name: string, left: string, right: string) => [
+      method(blockingServer.id, name, `pub fn ${name}${left}`),
+      method(tokioServer.id, name, `pub async fn ${name}${right}`, ['async']),
+    ]
+    const compared = { ...model, symbols: [
+      blockingServer, tokioServer,
+      ...pair('size', '(&self) -> u8', '(&self) -> u8'),
+      ...pair('cmd', '(&self) -> Result<Vec<core::Output>, ObjectError>', '(&self) -> Result<Vec<crate::tokio::Output>, Error>'),
+      ...pair('send', '(&self) -> Result<(), OperationError>', '(&self) -> Result<(), Error>'),
+      ...pair('accept', '(&self, e: ObjectError)', '(&self, e: Error)'),
+      ...pair('read', '(&self) -> Result<ObjectError, Error>', '(&self) -> Result<Error, Error>'),
+      ...pair('with', '(&self, f: impl FnOnce())', '(&self, f: impl AsyncFnOnce())'),
+    ] }
+    const diff = memberDiff(compared, blockingServer, tokioServer)
+    expect(diff.shared).toBe(6)
+    expect(diff.asyncOnly).toBe(1)
+    expect(diff.errorChanges).toEqual([
+      { here: 'ObjectError', there: 'Error', count: 1 },
+      { here: 'OperationError', there: 'Error', count: 1 },
+    ])
+    expect(diff.reshaped.map((row) => row.name)).toEqual(['accept', 'read', 'with'])
+    const template = await loadAstroTemplate('components/api/ApiClientCompare.astro')
+    const { document } = parseHtml(await renderAstroTemplate(template, { props: {
+      own: modes.clients[0], other: modes.clients[1], twin: tokioServer, diff, hrefFor: (symbol: ApiSymbol) => '/' + symbol.id,
+    } }))
+    expect(document.querySelectorAll('tbody tr')).toHaveLength(3)
+    expect(document.querySelector('tbody')?.textContent).not.toContain('OperationError')
+    expect(document.querySelector('.api-client-compare')?.textContent).toContain('OperationError')
+    const callback = document.querySelector('tbody tr:last-child')!
+    expect([...callback.querySelectorAll('mark')].map((mark) => mark.textContent)).toEqual(['FnOnce', 'async', 'AsyncFnOnce'])
+    expect(callback.querySelector('td')?.textContent).toContain('fn with(&self, f: impl FnOnce())')
   })
 
   it('lists the Cargo features a symbol needs beyond a plain dependency', () => {

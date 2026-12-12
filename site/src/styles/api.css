@@ -1161,6 +1161,7 @@ html:not([data-js]) .api-build__note { display: none; }
 .api-client-compare__table tbody tr:last-child > * { border-bottom: 0; }
 .api-client-compare__table th[scope='row'] { font-weight: inherit; white-space: nowrap; }
 .api-client-compare__table code { font-size: inherit; overflow-wrap: anywhere; }
+.api-client-compare__table mark { color: var(--text-color); background: var(--diff-bg); font-weight: 600; }
 .api-client-compare__absent { color: var(--color-muted); }
 /* Every cell links, so the shell's preview dots would underline the whole table; a link shows itself on hover and focus. */
 .api-client-compare__table a[data-link-preview]:not(:hover, :focus-visible) { text-decoration-line: none; }
