@@ -495,6 +495,16 @@ html[data-theme-mode="dark"] {
   }
 }
 
+/*
+ * The room a vertical scrollbar takes at the end of a box that scrolls its code: a classic bar takes 15px to 17px, and an
+ * overlay bar takes none. A box states it as --code-scrollbar, and the frame's copy button stands that far in from its usual
+ * place, so it never covers the bar (record 0023) and is where it stays from the first paint. The box reserves the bar's lane
+ * with `scrollbar-gutter: stable`, so the room is the same whether or not the code overflows.
+ */
+:root {
+  --scrollbar-room: 1rem;
+}
+
 /* Preserve literal tabs while keeping compact indentation. */
 .expressive-code .code {
   tab-size: 2;

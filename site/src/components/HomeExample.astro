@@ -180,6 +180,7 @@ const headingRow = heading || Astro.slots.has('hint')
   .home-example-view { display: none; }
   .home-example[data-single-view] [data-home-view="full"] { display: block; }
   .home-example[data-fixed] .home-example-view :global(.expressive-code pre) { height: calc(34rem - var(--home-toolbar-row, 0rem)); max-height: none; overflow: auto; tab-size: 8; scrollbar-gutter: stable; }
+  .home-example[data-fixed] .home-example-view :global(.expressive-code .frame) { --code-scrollbar: var(--scrollbar-room); }
   .home-example:not(:has([data-example-errors]:checked)):not(:has([data-example-cleanup]:checked)) [data-home-view="concise"],
   .home-example:has([data-example-errors]:checked):not(:has([data-example-cleanup]:checked)) [data-home-view="errors"],
   .home-example:not(:has([data-example-errors]:checked)):has([data-example-cleanup]:checked) [data-home-view="cleanup"],

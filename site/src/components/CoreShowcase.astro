@@ -212,6 +212,7 @@ const paintScript = `(function(){try{var r=document.currentScript.parentElement,
     --ec-codeFontSize: clamp(.78125rem, calc((100cqi - 2rem) / (var(--home-code-columns, 80) * .625)), .875rem);
   }
   .core-showcase__panel > :global(.expressive-code pre) { height: calc(34rem - var(--home-toolbar-row, 0rem)); max-height: none; overflow: auto; tab-size: 8; scrollbar-gutter: stable; }
+  .core-showcase__panel > :global(.expressive-code .frame) { --code-scrollbar: var(--scrollbar-room); }
   /* On a short landscape screen a block is as tall as a player is there, the screen under the site's bar, so a capability without a player does not hold the panels at 34rem. */
   @media (height < 30rem) {
     .core-showcase__panel > :global(.expressive-code pre) { height: calc(100dvh - var(--topnav-height, 3rem) - var(--home-toolbar-row, 0rem)); }
