@@ -217,7 +217,7 @@
     "watch": {
       "file": "examples/api/control.rb",
       "lang": "ruby",
-      "tmux": "3.7+",
+      "requires": "control-mode",
       "ci": {
         "workflow": ".github/workflows/compatibility.yml",
         "job": "cell",
@@ -367,6 +367,7 @@
     "watch": {
       "file": "examples/control-mode-subscribe/main.go",
       "lang": "go",
+      "requires": "control-mode",
       "ci": {
         "workflow": ".github/workflows/tests.yml",
         "job": "test",
@@ -401,6 +402,7 @@
     "run-applications": {
       "file": "examples/run-to-completion/main.go",
       "lang": "go",
+      "requires": "control-mode",
       "ci": {
         "workflow": ".github/workflows/tests.yml",
         "job": "test",

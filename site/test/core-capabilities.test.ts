@@ -53,6 +53,14 @@ describe('the capability showcase data', () => {
     expect(program?.api?.minimum_tmux).toBe('3.6')
   })
 
+  it.each(['watch', 'run-applications'])('shows the control client requirement on Go %s', (id) => {
+    const item = portCapabilities('go', table, cache).find((shown) => shown.id === id)!
+    expect(item.tmux).toBe('3.7+')
+    const key = capabilityCacheKey('go', item.file)
+    const newer = { ...cache, [key]: { ...cache[key]!, revision: 'another-revision' } }
+    expect(portCapabilities('go', table, newer).find((shown) => shown.id === id)?.tmux).toBeUndefined()
+  })
+
   it.each(entries.map((item) => [`${item.owner}/${item.id}`, item] as const))('%s records the evidence that its result is checked', (_name, { entry }) => {
     expect(validateCapability(entry)).toEqual([])
   })
