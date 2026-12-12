@@ -164,7 +164,10 @@ export async function checkHomeTaskReset(browser, base) {
       const tasks = await select.locator('option').evaluateAll((options) => options.map((option) => option.value))
       for (const width of [850, 628, 596, 280]) {
         await page.setViewportSize({ width, height: 777 })
-        const read = () => widget.locator('.lm-agent-prompt__controls').evaluate((bar) => {
+        // A click on the die plays a 0.3s roll that scales the button, for a reader who prefers reduced motion too (#446).
+        // A transform moves the drawn box and not the layout, so the rule here is that the layout stays put: read once the roll ends.
+        const read = () => widget.locator('.lm-agent-prompt__controls').evaluate(async (bar) => {
+          await Promise.allSettled(bar.getAnimations({ subtree: true }).map((animation) => animation.finished))
           const select = bar.querySelector('[data-task-menu] > summary').getBoundingClientRect()
           const reroll = bar.querySelector('[data-action="reroll"]').getBoundingClientRect()
           return { width: select.width, x: reroll.x, height: bar.getBoundingClientRect().height }
