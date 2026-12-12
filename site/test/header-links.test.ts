@@ -29,6 +29,34 @@ const portPage = (slug: string) => page(`/en/${slug}/latest/guides/panes/`, { pa
 type Doc = Window['document']
 type Placement = 'bar' | 'menu'
 const PLACEMENTS: Placement[] = ['bar', 'menu']
+
+/** The repository directory and registry page each companion product's chips open, for every port that has the product's package. */
+const PRODUCT_CHIPS: Record<string, [source: string, registry: string | undefined]> = {
+  'py/mcp': ['https://github.com/tmux-python/libtmux-mcp/tree/main/src/libtmux_mcp', 'https://pypi.org/project/libtmux-mcp/'],
+  'py/workspace': ['https://github.com/tmux-python/tmuxp/tree/master/src/tmuxp', 'https://pypi.org/project/tmuxp/'],
+  'ruby/mcp': ['https://github.com/libtmux/libtmux-ruby/tree/master/gems/libtmux-mcp', 'https://rubygems.org/gems/libtmux-mcp'],
+  'ruby/workspace': ['https://github.com/libtmux/libtmux-ruby/tree/master/gems/libtmux-workspace', 'https://rubygems.org/gems/libtmux-workspace'],
+  'powershell/workspace': ['https://github.com/libtmux/libtmux-powershell/tree/master/src/LibTmux.Workspace.PowerShell', 'https://www.powershellgallery.com/packages/LibTmux.Workspace'],
+  'julia/mcp': ['https://github.com/libtmux/libtmux-julia/tree/master/packages/LibTmuxMCP', undefined],
+  'julia/workspace': ['https://github.com/libtmux/libtmux-julia/tree/master/packages/LibTmuxWorkspace', undefined],
+  'lisp/workspace': ['https://github.com/libtmux/libtmux-lisp/tree/master/src', undefined],
+  'ts/mcp': ['https://github.com/libtmux/libtmux-ts/tree/master/packages/mcp', 'https://www.npmjs.com/package/@libtmux/mcp'],
+  'ts/workspace': ['https://github.com/libtmux/libtmux-ts/tree/master/packages/workspace-cli', 'https://www.npmjs.com/package/@libtmux/workspace-cli'],
+  'rs/mcp': ['https://github.com/libtmux/libtmux-rs/tree/master/crates/tmux-mcp', 'https://crates.io/crates/tmux-mcp'],
+  'rs/workspace': ['https://github.com/libtmux/libtmux-rs/tree/master/crates/tmux-workspace', 'https://crates.io/crates/tmux-workspace'],
+  'go/mcp': ['https://github.com/libtmux/libtmux-go/tree/master/mcp/cmd/libtmux-mcp', 'https://pkg.go.dev/github.com/libtmux/libtmux-go/mcp'],
+  'go/workspace': ['https://github.com/libtmux/libtmux-go/tree/master/workspace/cmd/tmux-workspace', 'https://pkg.go.dev/github.com/libtmux/libtmux-go/workspace'],
+  'java/mcp': ['https://github.com/libtmux/libtmux-java/tree/master/libtmux-mcp', 'https://central.sonatype.com/artifact/io.github.libtmux/libtmux-mcp'],
+  'java/workspace': ['https://github.com/libtmux/libtmux-java/tree/master/libtmux-workspace-cli', 'https://central.sonatype.com/artifact/io.github.libtmux/libtmux-workspace-cli'],
+  'csharp/mcp': ['https://github.com/libtmux/libtmux-dotnet/tree/master/src/LibTmux.Mcp', 'https://www.nuget.org/packages/LibTmux.Mcp'],
+  'csharp/workspace': ['https://github.com/libtmux/libtmux-dotnet/tree/master/src/LibTmux.Workspace.Cli', 'https://www.nuget.org/packages/LibTmux.Workspace.Cli'],
+  'cxx/mcp': ['https://github.com/libtmux/libtmux-cxx/tree/master/apps/mcp', undefined],
+  'cxx/workspace': ['https://github.com/libtmux/libtmux-cxx/tree/master/apps/workspace', undefined],
+  'swift/mcp': ['https://github.com/libtmux/libtmux-swift/tree/master/Sources/LibTmuxMCP', 'https://swiftpackageindex.com/libtmux/libtmux-swift'],
+  'swift/workspace': ['https://github.com/libtmux/libtmux-swift/tree/master/Sources/TmuxWorkspaceCLI', 'https://swiftpackageindex.com/libtmux/libtmux-swift'],
+  'ocaml/workspace': ['https://github.com/libtmux/libtmux-ocaml/tree/master/cli', undefined],
+  'perl/workspace': ['https://github.com/libtmux/libtmux-perl/tree/master/packages/workspace', 'https://metacpan.org/dist/LibTmux-Workspace'],
+}
 const container = (document: Doc, placement: Placement) =>
   document.querySelector(placement === 'bar' ? '.site-header__destinations' : '.site-header__panel-destinations')!
 const actions = (document: Doc, placement: Placement) =>
@@ -238,15 +266,38 @@ describe('header links in the ordinary shell', () => {
     }
   })
 
-  it('offers the same links on a companion page as on the library page', async () => {
+  it('keeps the index and the API reference link the same on a companion page, and moves the repository and registry links to its product', async () => {
     const library = await portPage('py')
     const companion = await page('/en/py/latest/workspace/', {
       pagePath: 'workspace', portSlug: 'py', pageSource: { repo: 'tmux-python/tmuxp', ref: 'master', path: 'docs/index.md' },
     })
-    expect(container(companion.document, 'bar').innerHTML).toBe(container(library.document, 'bar').innerHTML)
-    const hrefs = actions(library.document, 'bar').map((link) => link.getAttribute('href'))
-    expect(hrefs).toEqual(['https://github.com/tmux-python/libtmux', 'https://pypi.org/project/libtmux/'])
+    expect(actions(library.document, 'bar').map((link) => link.getAttribute('href'))).toEqual(['https://github.com/tmux-python/libtmux', 'https://pypi.org/project/libtmux/'])
+    expect(actions(companion.document, 'bar').map((link) => [link.dataset.headerAction, link.getAttribute('aria-label'), link.getAttribute('href')])).toEqual([
+      ['source', 'GitHub: tmux-python/tmuxp/src/tmuxp', 'https://github.com/tmux-python/tmuxp/tree/master/src/tmuxp'],
+      ['package', 'PyPI: tmuxp package', 'https://pypi.org/project/tmuxp/'],
+    ])
+    const rs = await page('/en/rs/latest/mcp/', { pagePath: 'mcp', portSlug: 'rs' })
+    expect(actions(rs.document, 'bar').map((link) => link.dataset.headerAction), 'the core API reference stays').toEqual(['source', 'package', 'api'])
+    expect(actions(rs.document, 'bar').map((link) => link.getAttribute('href')).at(-1)).toBe('https://docs.rs/libtmux')
+    expect(described(disclosures(library.document, 'bar')[0]!)).toEqual(described(disclosures(companion.document, 'bar')[0]!))
     expect(described(disclosures(library.document, 'bar')[0]!).map(([, , , href]) => href)).toContain('https://github.com/tmux-python/tmuxp')
+  })
+
+  it.each(Object.entries(PRODUCT_CHIPS))('opens the %s page\'s own directory and package from the bar and from the Menu', async (key, [source, registry]) => {
+    const [slug, product] = key.split('/') as [string, string]
+    const { document } = await page(`/en/${slug}/latest/${product}/guides/start/`, { pagePath: `${product}/guides/start`, portSlug: slug })
+    for (const placement of PLACEMENTS) {
+      const own = actions(document, placement).filter((link) => link.dataset.headerAction !== 'api').map((link) => link.getAttribute('href'))
+      expect(own, `${key} ${placement}`).toEqual(registry ? [source, registry] : [source])
+    }
+  })
+
+  it('keeps the core chips on a page of a product the port has no package for, and on the core library\'s own pages', async () => {
+    const core = async (slug: string, pagePath: string) => actions((await page(`/en/${slug}/latest/${pagePath}/`, { pagePath, portSlug: slug })).document, 'bar').map((link) => link.getAttribute('href'))
+    for (const [slug, product] of [['powershell', 'mcp'], ['ocaml', 'mcp'], ['lisp', 'mcp'], ['lua', 'workspace'], ['haskell', 'mcp']] as const) {
+      expect(await core(slug, `${product}/guides/start`), `${slug} ${product}`).toEqual(await core(slug, 'guides/start'))
+    }
+    for (const pagePath of ['core', 'reference/server', 'api/session']) expect(await core('ts', pagePath), pagePath).toEqual(LINKS.ts.actions.map((action) => action[3]))
   })
 
   it('heads each kind of destination with a plain-text label that its group is named by', async () => {

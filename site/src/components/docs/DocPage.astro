@@ -7,8 +7,7 @@ import { PORT_BY_SLUG, hasPackageInstalls, productApiPath, productAvailable, ref
 import SectionBody from './SectionBody.astro'
 import ProseText from '../ProseText.astro'
 import CoreHome from '../CoreHome.astro'
-import { coreHomeHeadings } from '../../lib/core-home'
-import PortLinks from '../PortLinks.astro'
+import { coreHomeHeadings, coreLead } from '../../lib/core-home'
 import { headingTitle } from '../../lib/branding'
 import McpInstall from '../widgets/McpInstall.astro'
 import ProductIntro from './ProductIntro.astro'
@@ -19,7 +18,7 @@ import PackageInstall from '../widgets/PackageInstall.astro'
 import ProductApiIndex from '../api/ProductApiIndex.astro'
 import { buildTarget } from '../../lib/versions'
 import { exampleHeadings as mcpExampleHeadings, mcpShowcase, toolHeadings as mcpToolHeadings } from '../../lib/mcp-showcase'
-import { mcpIntro, workspaceIntro } from '../../lib/product-copy'
+import { mcpOpening, workspaceOpening } from '../../lib/product-copy'
 import { offersPicker, showcaseHeadings as workspaceHeadings, workspaceShowcase } from '../../lib/workspace-showcase'
 import { API_MODELS } from '../../lib/api-models'
 import { DEFAULT_LOCALE, LOCALE_LABEL, localeRoot, type Locale } from '../../i18n/locales'
@@ -138,11 +137,14 @@ const workspaceExampleLeads = Boolean(workspaceExamples && !offersPicker(workspa
 const mcpTools = isMcpOverview && port ? await mcpShowcase(port, version ?? buildTarget(process.env).version) : undefined
 
 // A product overview opens with what the product is, in the words of its port's
-// own data: the verbs, formats and SDK a port does not have are not named.
+// own data: the verbs, formats and SDK a port does not have are not named. Its
+// first sentence goes under the hero's title and the rest follows the hero.
 const coreHome = port && PORT_BY_SLUG[port] ? referenceUrl(PORT_BY_SLUG[port], version ?? buildTarget(process.env).version) : undefined
-const productIntro = isProductOverview && port && coreHome
-  ? (entry.data.product === 'workspace' ? workspaceIntro(port, coreHome) : mcpIntro(port, coreHome, { grouped: mcpTools?.selectsToolsets ?? false }))
+const opening = isProductOverview && port && coreHome
+  ? (entry.data.product === 'workspace' ? workspaceOpening(port, coreHome) : mcpOpening(port, coreHome, { grouped: mcpTools?.selectsToolsets ?? false }))
   : undefined
+const productIntro = opening?.rest
+const heroLead = isCoreHome && port ? [coreLead(port)] : opening?.lead
 
 // `entry.data.port` is undefined for the shared pages (concepts, guides,
 // examples); DocsLayout and lib/sidebar.ts's `getSidebar` treat that as "the
@@ -165,7 +167,7 @@ const productIntro = isProductOverview && port && coreHome
   product={entry.data.product}
   version={version}
   headings={placeholderLocale ? [] : [
-    ...(workspaceExamples && offersPicker(workspaceExamples) ? [{ depth: 2, slug: 'explore-tmux-layout-workspace-possibilities', text: 'Explore tmux layout / workspace possibilities' }] : []),
+    ...(workspaceExamples && offersPicker(workspaceExamples) ? [{ depth: 2, slug: 'try-a-preset', text: 'Try a preset' }] : []),
     ...(workspaceExamples && workspaceExampleLeads ? workspaceHeadings(workspaceExamples) : []),
     ...(mcpTools ? mcpExampleHeadings(mcpTools) : []),
     ...(isMcpOverview || isWorkspaceOverview ? [{ depth: 2, slug: 'install', text: 'Install' }] : []),
@@ -191,13 +193,7 @@ const productIntro = isProductOverview && port && coreHome
   editHref={!placeholderLocale ? contribute?.href : undefined}
   editLabel={t(locale, 'i18n.editPage')}
 >
-  <Fragment slot="hero-links">
-    {!placeholderLocale && isProductOverview && port && <PortLinks
-      port={PORT_BY_SLUG[port]} product={entry.data.product}
-      version={version ?? buildTarget(process.env).version} revision={packageSource?.revision}
-      class="not-prose mt-3"
-    />}
-  </Fragment>
+  {!placeholderLocale && heroLead && <Fragment slot="hero-lead"><ProductIntro parts={heroLead} inline /></Fragment>}
   {
     placeholderLocale && (
       /*

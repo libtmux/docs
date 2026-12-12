@@ -3,18 +3,21 @@
  * What a port's Workspace Manager or MCP server is, as a dismissible bar.
  *
  * The same kind of notice as `PrereleaseNotice`, and it shares that bar's
- * styles: a status is a sentence a reader needs once, not an admonition that
- * opens every page and cannot be closed. `DocsLayout` fills `BaseLayout`'s
- * `status` slot with this bar, so it sits under the release bar and outside
- * the article, the search index and the page's Markdown.
+ * markup and styles: a status is a sentence a reader needs once, not an
+ * admonition that opens every page and cannot be closed. Below 64rem the bar is
+ * one line, its label and a short sentence, and the full sentence opens behind
+ * "More" (record 0096). `DocsLayout` fills `BaseLayout`'s `status` slot with
+ * this bar, so it sits under the release bar and outside the article, the
+ * search index and the page's Markdown.
  *
  * The id names the product and its status, and it is the storage key's
  * suffix: dismissing the concept note on one port's Workspace Manager hides it
- * on every port's, and says nothing about the MCP server's. `ThemeScript`
- * reads the keys in <head> and sets `data-product-notice-dismissed` on the
- * root before any body markup is parsed, and `global.css` hides the bar from
- * that attribute, so a dismissed bar is never painted. A status needs a hide
- * rule in `global.css`; `product-notice.test.ts` fails for one that has none.
+ * on every port's, and says nothing about the MCP server's. Dismissing the
+ * release bar hides the concept bars too (`ThemeScript`). `ThemeScript` reads
+ * the keys in <head> and sets `data-product-notice-dismissed` on the root
+ * before any body markup is parsed, and `global.css` hides the bar from that
+ * attribute, so a dismissed bar is never painted. A status needs a hide rule in
+ * `global.css`; `product-notice.test.ts` fails for one that has none.
  *
  * No-JS readers keep the bar, as they keep the release bar.
  */
@@ -33,16 +36,23 @@ const status = concept ? { name: 'concept', badge: 'Concept example', text: conc
       : 'Server behavior and tool contracts may change. Tool availability depends on the server configuration.',
   } : undefined
 const id = `${product}-${status?.name}`
+/** What the one-line bar says beside its label; it fits at 360px beside either label, and the full sentence follows from "More". */
+const LEAD = 'Subject to change.'
 ---
-{status && <div class="prerelease-notice product-notice" data-product-notice={id}>
+{status && <div class="prerelease-notice prerelease-notice--collapsible product-notice" data-product-notice={id}>
   <div class="prerelease-notice__inner">
     <p class="prerelease-notice__text">
       <strong class="prerelease-notice__badge">{status.badge}</strong>
-      <span>
+      <span class="prerelease-notice__lead" aria-hidden="true">{LEAD}</span>
+      <span class="prerelease-notice__full">
         {status.text}
         {concept && <a href={withRoot(PRODUCT_STATUS_GUIDE)}>What concept means</a>}
       </span>
     </p>
+    {/* Below 64rem the sentence waits behind this disclosure, which opens without a script (`global.css`, `.prerelease-notice--collapsible`). */}
+    <details class="prerelease-notice__more">
+      <summary><span class="prerelease-notice__more-open">More</span><span class="prerelease-notice__more-close">Less</span><span class="sr-only"> about this notice</span></summary>
+    </details>
     <button
       class="prerelease-notice__dismiss"
       type="button"

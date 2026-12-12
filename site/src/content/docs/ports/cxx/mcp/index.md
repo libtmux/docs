@@ -1,5 +1,5 @@
 ---
-title: tmux MCP, built in C++
+title: tmux MCP server for C++
 description: Build the native C++ MCP executable and use its platform-specific tmux tool catalog.
 port: cxx
 product: mcp
