@@ -298,6 +298,7 @@ const SYNTAX: Record<string, ReadonlySet<string>> = {
   // Swift doc comment ``Server`` is a symbol link, not code.
   swift: new Set(['docc']),
   ruby: new Set(['yard']),
+  lua: new Set(['markdown-link']),
   cxx: new Set([]),
   kotlin: new Set(['kdoc', 'jsdoc']),
   scala: new Set(['scaladoc', 'jsdoc']),
