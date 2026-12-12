@@ -1,0 +1,30 @@
+---
+/**
+ * The optional libtmux features that use one tmux command, with the release
+ * each needs and the ports that record it, linking to the capability map.
+ *
+ * Rows come from the same generated data as the map, so a feature appears
+ * here when a port's manifest names the command.
+ */
+import { withRoot } from '../../lib/site-root'
+import { commandRows, portName } from '../../lib/tmux-capabilities'
+
+interface Props { command: string }
+const { command } = Astro.props as Props
+const rows = commandRows(command)
+const map = withRoot('/reference/capabilities/')
+---
+{rows.length > 0 && (
+  <table>
+    <thead><tr><th scope="col">Feature</th><th scope="col">tmux</th><th scope="col">Ports</th></tr></thead>
+    <tbody>
+      {rows.map((row) => (
+        <tr>
+          <th scope="row"><a href={`${map}#${row.anchor}`}>{row.label}</a></th>
+          <td>{row.requirement}</td>
+          <td>{row.ports!.map(portName).join(', ')}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+)}

@@ -28,6 +28,8 @@ export interface Row {
   label: string
   summary: string
   cells: Cell[]
+  /** The ports that record this entry, for a row that compares ports. */
+  ports?: string[]
   /** Public API names, as the port's model spells them. */
   apis: string[]
   /** The API name of the error a refusal raises. */

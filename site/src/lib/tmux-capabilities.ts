@@ -155,6 +155,7 @@ function acrossRows(slots: Map<string, Map<string, Gate>>): Row[] {
         if (!isCapability(gate)) return { state: STATE_OF[gate.handling], text: gate.releases.join(', '), detail: requirement(gate) }
         return { state: MAP_STATE[gate.handling], text: `${gate.since}+`, detail: requirement(gate) }
       }),
+      ports: [...present.keys()],
       apis: [],
       commands: first.commands,
       requirement: acrossPorts([...present].map(([port, gate]) => [port, requirement(gate)]), portName),
