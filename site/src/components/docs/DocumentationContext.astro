@@ -99,6 +99,9 @@ const tmuxVersions = !port ? TMUX_VERSIONS.map((entry) => ({
     .documentation-context :global(.version-label) { max-width: 4.5rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .documentation-context :global(.toolbar-button) { width: 2rem; height: 2.25rem; }
   }
+  @media (pointer: coarse) {
+    .documentation-context-navigation :global(.toolbar-button) { min-width: var(--touch-target); }
+  }
   /* bp-phone (30rem): the version and the translation language fold into one trigger, and open into the bar's settings view. */
   @media (max-width: 29.999rem) {
     :global([data-js]) .documentation-context .documentation-context-settings { display: none; }

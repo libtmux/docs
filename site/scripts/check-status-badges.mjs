@@ -280,6 +280,9 @@ export async function checkStatusBadges(browser, base, options = {}) {
     try {
       await page.goto(`${base}/go/${servedVersion('go')}/core/`, { waitUntil: 'load' })
       await page.waitForSelector('[data-documentation-context] [data-surface-picker][data-enhanced]', { state: 'attached' })
+      const bar = page.locator('[data-documentation-context]')
+      assert(await bar.evaluate((element) => element.scrollWidth <= element.clientWidth),
+        'The picker and drawer touch targets fit the phone without widening the page')
       const picker = page.locator('[data-documentation-context] [data-surface-picker]')
       await picker.locator(':scope > summary').tap()
       await picker.locator('[data-picker-panel]').waitFor({ state: 'visible' })
