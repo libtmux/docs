@@ -22648,27 +22648,6 @@
    "why": "not defined in the stated port"
   },
   {
-   "port": "rs",
-   "text": "libtmux::blocking",
-   "page": "/rs/latest/topics/architecture/",
-   "line": 59,
-   "why": "not defined in the stated port"
-  },
-  {
-   "port": "rs",
-   "text": "libtmux::tokio",
-   "page": "/rs/latest/topics/architecture/",
-   "line": 59,
-   "why": "not defined in the stated port"
-  },
-  {
-   "port": "rs",
-   "text": "libtmux::tokio",
-   "page": "/rs/latest/topics/environment/",
-   "line": 36,
-   "why": "not defined in the stated port"
-  },
-  {
    "port": "swift",
    "text": "TmuxWorkspace",
    "page": "/swift/latest/concepts/workspaces/",
