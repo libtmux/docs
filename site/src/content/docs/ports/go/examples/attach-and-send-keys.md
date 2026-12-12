@@ -27,17 +27,18 @@ the same sequence in shell. [Source](#where-this-comes-from) names the file.
 Every call that reaches tmux takes a `context.Context`. The program gives the
 whole run 30 seconds, so a wait that never matches ends with
 `context.DeadlineExceeded` instead of blocking forever. `tmux.NewServer`
-validates a `tmux.ServerOptions` and does not start tmux.
+configures a server handle. The first session starts tmux if the selected
+server is absent.
 `ServerOptions.SocketName` selects a named socket, like `-L`, and
-`ServerOptions.ConfigFile` set to `os.DevNull` keeps your tmux configuration
-file out, like `-f /dev/null`. Choose a socket name that no other tmux uses,
-because [cleanup](#8-clean-up) ends the server on that socket. With an unused
-name, the program neither touches nor is changed by the tmux you already use.
+`ServerOptions.SocketPath` selects a socket by path, like `-S`.
+Use a socket dedicated to the example so [cleanup](#8-clean-up) affects only
+its own server. Setting `ServerOptions.ConfigFile` to `os.DevNull` keeps your
+tmux configuration out, like `-f /dev/null`.
 The native step is
 [Choose a private socket](/tmux/examples/attach-and-send-keys/#1-choose-a-private-socket).
 The server goes to `run`, so a test can pass in an isolated one.
 
-```go file="examples/pane-io/main.go" from="ctx, cancel := context.WithTimeout" to="return run(ctx, server)"
+```go file="examples/pane-io/main.go" from="server, err := tmux.NewServer" to="return run(ctx, server)"
 ```
 
 <span id="2-find-or-create-the-session" data-inventory-category="heading" data-inventory-display="2. Find or create the session"></span>
@@ -138,7 +139,9 @@ then the session is killed. The kill uses a context of its own that the run's
 cancellation cannot end, with one second to finish, so a deadline that has
 passed does not skip the cleanup, and `errors.Join` reports a cleanup failure
 beside the original error. With the default `exit-empty` setting, the private
-server exits when its last session is gone.
+server exits when its last session is gone. When the example owns a socket
+directory, it also defers stopping its server. It removes the directory once
+the stop succeeds or tmux reports the server is already gone.
 
 ```go file="examples/pane-io/main.go" from="cleanupCtx, cleanupCancel := context.WithTimeout" to="err = errors.Join(err, session.Kill(cleanupCtx))"
 ```
