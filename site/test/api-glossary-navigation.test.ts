@@ -49,6 +49,8 @@ import * as branding from '../src/lib/branding'
 import * as mentionBadge from '../src/lib/mention-badge'
 import * as perlPod from '../src/lib/perl-pod'
 import * as headingLink from '../src/lib/heading-link'
+import * as clientModes from '../src/lib/client-modes'
+import * as highlight from '../src/lib/highlight'
 import mentions from '../src/data/mentions.json'
 
 const windows: Window[] = []
@@ -72,7 +74,7 @@ async function components(stubs: Readonly<Record<string, string>> = {}) {
       'api-labels': labels, 'word-break': wordBreak, 'native-name': nativeName, ports, 'product-api': products,
       versions, 'site-root': roots, 'docs-paths': docsPaths, sidebar, 'documentation-navigation': documentation, 'sidebar-head': sidebarHead, 'page-end': pageEnd,
       'page-ports-for': pagePorts, 'markdown-twins': markdown, 'tmux-manual-data': manual, 'tmux-reference': reference, 'tmux-catalog': catalog,
-      branding, 'mention-badge': mentionBadge, 'perl-pod': perlPod, 'heading-link': headingLink,
+      branding, 'mention-badge': mentionBadge, 'perl-pod': perlPod, 'heading-link': headingLink, 'client-modes': clientModes, highlight,
     }).map(([name, exports]) => [new URL(`../src/lib/${name}.ts`, import.meta.url).href, exports])),
     ...Object.fromEntries(Object.entries({ locales, resolve, contribute, ui }).map(([name, exports]) =>
       [new URL(`../src/i18n/${name}.ts`, import.meta.url).href, exports])),
