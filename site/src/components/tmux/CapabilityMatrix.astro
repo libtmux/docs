@@ -23,6 +23,11 @@ const { caption, columns, rows, rowHeader = 'Capability', labels = CELL_LABEL } 
 
 const MARK: Record<string, string> = { supported: '✓', workaround: '◐', repaired: '◑', fallback: '↺', refused: '✕', absent: '–' }
 const legend = CELL_STATES.filter((state) => rows.some((row) => row.cells.some((cell) => cell.state === state)))
+// Keep a shared release in view beside the row name. Only ports with an entry count.
+const matrix = rows.map((row) => {
+  const releases = new Set(row.cells.flatMap((cell) => cell.text ? [cell.text] : []))
+  return { row, shared: releases.size === 1 ? [...releases][0] : undefined }
+})
 ---
 
 <ul class="capability-legend not-prose" aria-label="Legend">
@@ -40,9 +45,12 @@ const legend = CELL_STATES.filter((state) => rows.some((row) => row.cells.some((
       </tr>
     </thead>
     <tbody>
-      {rows.map((row) => (
+      {matrix.map(({ row, shared }) => (
         <tr id={'ports' in row ? row.anchor : undefined}>
-          <th scope="row">{'ports' in row ? row.label : <a href={`#${row.anchor}`}>{row.label}</a>}</th>
+          <th scope="row">
+            {'ports' in row ? row.label : <a href={`#${row.anchor}`}>{row.label}</a>}
+            {shared && <span class="capability-text">{shared}</span>}
+          </th>
           {row.cells.map((cell, i) => {
             const column = columns[i]
             const href = column.href && cell.state !== 'absent' ? `${column.href}#${row.anchor}` : undefined
@@ -53,7 +61,7 @@ const legend = CELL_STATES.filter((state) => rows.some((row) => row.cells.some((
               <td class={`capability-cell capability-cell--${cell.state}`} title={title}>
                 <Tag href={href}>
                   <span aria-hidden="true" class="capability-mark">{MARK[cell.state]}</span>
-                  {cell.text && <span aria-hidden="true" class="capability-text">{cell.text}</span>}
+                  {!shared && cell.text && <span aria-hidden="true" class="capability-text">{cell.text}</span>}
                   <span class="sr-only">{href ? title : detail}</span>
                 </Tag>
               </td>
@@ -71,7 +79,8 @@ const legend = CELL_STATES.filter((state) => rows.some((row) => row.cells.some((
     --capability-column: 4rem;
     --table-edge-inset: var(--capability-first-column);
   }
-  .capability-matrix:has(.capability-text) { --capability-column: 6rem; }
+  .capability-matrix:has(thead a) { --capability-column: 5.5rem; }
+  .capability-matrix:has(td .capability-text) { --capability-column: 6rem; }
   @media (min-width: 40rem) { .capability-matrix { --capability-first-column: 10rem; } }
   @media (min-width: 90rem) { .capability-matrix { --capability-first-column: 12rem; --capability-column: 5rem; } }
   /* A cell and the wrapper are positioned, so a cell's screen-reader text, which is absolutely placed, stays in its cell and adds no width to the table or the page. */

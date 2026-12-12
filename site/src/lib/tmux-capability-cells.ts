@@ -61,16 +61,16 @@ export const CELL_LABEL: Record<Cell['state'], string> = {
  * The words for a table that compares ports, where a cell names the release a
  * port needs and the mark says what the library does before it.
  */
-export function mapLabel(handling: Handling, release = 'the release shown'): string {
+export function mapLabel(handling: Handling, release: string): string {
   const before = { refuse: 'refused', fallback: 'fallback available', repair: 'result corrected' }
   return `From ${release}, ${before[handling]} before it`
 }
 
 export const MAP_LABEL: Record<Cell['state'], string> = {
   ...CELL_LABEL,
-  supported: mapLabel('refuse'),
-  fallback: mapLabel('fallback'),
-  repaired: mapLabel('repair'),
+  supported: 'Works from the minimum, refused below it',
+  fallback: 'Fallback on earlier releases',
+  repaired: 'Library corrects the result on earlier releases',
 }
 
 /** The words for the workarounds of a table that compares ports, where a cell names the releases a port works around. */

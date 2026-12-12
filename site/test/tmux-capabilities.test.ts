@@ -27,6 +27,11 @@ describe('capability pages', () => {
     const labels = [...document.querySelectorAll('.capability-text')].map((cell) => cell.textContent)
     expect(labels).toContain('Needs 3.7+')
     expect(labels).toContain('On 3.4')
+    const rename = document.getElementById('buffer-rename')!
+    expect(rename.querySelector('th .capability-text')?.textContent).toBe('Needs 3.4+')
+    expect(rename.querySelectorAll('.capability-text')).toHaveLength(1)
+    expect(rename.querySelectorAll('td a')).toHaveLength(recordingPorts().length)
+    expect(document.body.textContent).toContain('A dash means the library lists no requirement')
     expect(cells).toContain('Not recorded')
     for (const row of [...mapRows(), ...workaroundMapRows()]) {
       expect(row).not.toHaveProperty('summary')
@@ -36,6 +41,16 @@ describe('capability pages', () => {
         expect(links?.[index].getAttribute('href')).toContain(`/${port}/latest/core/capabilities/#${row.anchor}`)
       })
     }
+  })
+
+  it('keeps different minimums in the columns they belong to', async () => {
+    const template = await loadAstroTemplate('components/tmux/CapabilityMatrix.astro')
+    const columns = portColumns().slice(0, 2)
+    const cells = ['3.4', '3.7'].map((version) => ({ state: 'supported', text: `Needs ${version}+` }))
+    const rows = [{ anchor: 'example', label: 'Example', ports: columns.map(({ key }) => key), cells }]
+    const { document } = parseHtml(await renderAstroTemplate(template, { props: { caption: 'Releases', columns, rows } }))
+    expect(document.querySelector('th .capability-text')).toBeNull()
+    expect([...document.querySelectorAll('td .capability-text')].map((cell) => cell.textContent)).toEqual(['Needs 3.4+', 'Needs 3.7+'])
   })
 
   it('keeps the port’s own summaries on its detail page', async () => {

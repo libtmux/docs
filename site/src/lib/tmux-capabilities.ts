@@ -204,7 +204,8 @@ function acrossRows(slots: Map<string, Map<string, Gate>>): MapRow[] {
         const detail = gate.except?.length
           ? `tmux ${requirement(gate)}. ${HANDLING_WORDS[gate.handling]}.`
           : mapLabel(gate.handling, `tmux ${gate.since}`)
-        return { state: MAP_STATE[gate.handling], text: `Needs ${gate.since}+`, detail }
+        const text = gate.except?.length ? `Needs ${requirement(gate)}` : `Needs ${gate.since}+`
+        return { state: MAP_STATE[gate.handling], text, detail }
       }),
       ports: [...present.keys()],
       requirement: acrossPorts([...present].map(([port, gate]) => [port, requirement(gate)]), portName),

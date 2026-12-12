@@ -125,7 +125,8 @@ const manifestHref = source ? `https://github.com/${source.repo}/blob/${source.r
   ) : (
     <p>
       These tables cover {columns.length} of {libraryCount} libraries. Each column names a library.
-      Select a linked cell to see the methods and commands for that feature.{' '}
+      Select a linked cell to see the methods and commands for that feature.
+      A dash means the library lists no requirement. It may support the feature on every release or leave it out.{' '}
       {unrecorded.length + empty.length > 0 && <><a href="#other-libraries">Other libraries</a> · </>}
       <a href={manifestHref}>Source data</a>
     </p>
