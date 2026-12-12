@@ -33,6 +33,14 @@ describe('the breadcrumb (Breadcrumb, record 0021)', () => {
     expect(crumbs.at(-1)?.getAttribute('aria-current')).toBe('page')
   })
 
+  it('isolates the current symbol so the left edge gives way before the name', async () => {
+    const name = 'libtmux::blocking::Server'
+    const document = await trail([...items.slice(0, 3), { name, symbol: true }])
+    const current = document.querySelector('[aria-current="page"] bdi[dir="rtl"]')
+    expect(current?.getAttribute('title')).toBe(name)
+    expect(current?.querySelector('code[dir="ltr"]')?.textContent).toBe(name)
+  })
+
   it('collapses the middle on a phone: the first and the last two stay, and the "…" names what it hides', async () => {
     const document = await trail(items)
     const lis = [...document.querySelectorAll('nav[aria-label="Breadcrumb"] li')]

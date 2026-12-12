@@ -36,7 +36,9 @@ const nearestIndex = [...folded].reverse().find((item) => item.url)?.url
         <li class:list={['min-w-0 max-w-full wrap-anywhere', i > 0 && i <= foldedUntil && 'crumb-mid', i === last && item.symbol && 'crumb-current']}>
           {i > 0 && <span aria-hidden="true" class="me-2">/</span>}
           {i === last
-            ? <span data-breadcrumb-item aria-current="page">{item.symbol ? <code class="crumb-code"><SymbolName name={item.name} /></code> : item.name}</span>
+            ? <span data-breadcrumb-item aria-current="page">{item.symbol
+              ? <bdi dir="rtl" title={item.name}><code dir="ltr" class="crumb-code"><SymbolName name={item.name} /></code></bdi>
+              : item.name}</span>
             : item.url ? <a data-breadcrumb-item class="hover:underline" href={item.url}>{item.symbol ? <code class="crumb-code"><SymbolName name={item.name} /></code> : item.name}</a>
             : <span data-breadcrumb-item>{item.symbol ? <code class="crumb-code"><SymbolName name={item.name} /></code> : item.name}</span>}
         </li>
@@ -60,8 +62,8 @@ const nearestIndex = [...folded].reverse().find((item) => item.url)?.url
      is right-to-left so the cut falls on its left, and the name is an isolated
      left-to-right run, so a leading or trailing mark (`(`, `)`, `::`) keeps its place. */
   .crumb-current { display: flex; flex: 1 1 0; align-items: baseline; min-width: 7rem; }
-  .crumb-current > [data-breadcrumb-item] { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; direction: rtl; text-align: left; }
-  .crumb-current .crumb-code { direction: ltr; unicode-bidi: isolate; }
+  .crumb-current > [data-breadcrumb-item] { min-width: 0; }
+  .crumb-current bdi { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
   /* A <wbr> breaks the line even under nowrap, so the name's break points are off here; the other symbol crumbs keep them. */
   .crumb-current :global(wbr) { display: none; }
   @media (width < 30rem) {
