@@ -290,10 +290,15 @@ describe('port prose ownership', () => {
     for (const path of ['formats/catalog.rs', 'snapshot.rs']) {
       expect(html).toContain(`href="${repository}/blob/${native}/crates/libtmux-core/src/${path}"`)
     }
-    for (const crate of ['libtmux-core', 'libtmux-blocking', 'libtmux-tokio']) {
+    // The unified crate holds both clients on master; the 0.2.0 split release keeps them in their own packages.
+    for (const crate of ['libtmux-core', 'libtmux']) {
       expect(html).toContain(`href="${repository}/tree/${native}/crates/${crate}/src"`)
     }
-    expect(html).toContain(`${repository}/blob/e04faf678cb3fe68fba2b1ec67affc0f76e8378c/crates/libtmux/docs/adr/0001-native-blocking-and-tokio.md`)
+    const split = 'c7b3e563a915fef16e2a6f2e0165508dd699c268'
+    for (const crate of ['libtmux-blocking', 'libtmux-tokio']) {
+      expect(html).toContain(`href="${repository}/tree/${split}/crates/${crate}/src"`)
+      expect(html).not.toContain(`href="${repository}/tree/${native}/crates/${crate}/src"`)
+    }
     for (const object of ['server', 'session', 'window', 'pane']) {
       expect(html).toContain(`href="/rs/${version}/reference/${object}-${object}/"`)
     }
