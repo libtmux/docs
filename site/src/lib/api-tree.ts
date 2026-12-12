@@ -76,7 +76,7 @@ export function bucketAncestors(tree: TreeBucket[], id: string | undefined): Tre
 /** Canonical sidebar categories and declaration owners, without shortcut duplicates. */
 export function referenceBreadcrumbs(
   model: ApiModelBase, nav: PortNavData, tree: TreeBucket[], symbol: ApiSymbol,
-  base: string, hrefFor: (symbol: ApiSymbol) => string,
+  base: string, hrefFor: (symbol: ApiSymbol) => string, scope = '',
 ): BreadcrumbItem[] {
   const buckets = bucketAncestors(tree, bucketForSymbol(model, nav, symbol))
   const anchors = new Set(referenceIndexSectionsFor(model, tree).map((entry) => entry.id))
@@ -96,7 +96,12 @@ export function referenceBreadcrumbs(
   const root = entries.find((entry) => entry.id === (lineage[0]?.publicId ?? lineage[0]?.id))
   // An explicitly placed member can be a root even when its module is elsewhere.
   if (!root) lineage.splice(0, Math.max(0, lineage.length - 1))
-  const owners = lineage.map((entry, i) => ({ name: i === 0 && root ? root.name : entry.name,
+  // The sidebar cuts a colliding name to fit its column (`…tokio::Server`); the
+  // trail has room, so a cut name is written out as the full public path.
+  const crumbName = (entry: NavEntry) => entry.name.startsWith('…')
+    ? cutAtSeparators(entry.id, [], NATIVE_SEPARATOR[scope])
+    : entry.name
+  const owners = lineage.map((entry, i) => ({ name: i === 0 && root ? crumbName(root) : entry.name,
     url: hrefFor(entry), symbol: true,
   }))
   // A bucket that shares its type's name ("Pane" holding `Pane`) is a section of the sidebar, and is labelled as one.
@@ -120,11 +125,34 @@ const distinct = (entries: NavEntry[], model: ApiModelBase, scope: string): NavE
   for (const e of entries) count.set(e.name, (count.get(e.name) ?? 0) + 1)
   return entries.map((entry) => {
     if ((count.get(entry.name) ?? 0) < 2) return entry
-    const label = scope === 'scala'
-      ? `${entry.name} (${entry.id.includes('.cats.') ? 'Cats Effect' : entry.id.includes('.ox.') ? 'Ox' : 'Direct API'})`
-      : model.symbols.find((symbol) => (symbol.publicId ?? symbol.id) === entry.id)?.qualifiedName ?? entry.id
-    return { ...entry, name: label }
+    if (scope === 'scala') {
+      return { ...entry, name: `${entry.name} (${entry.id.includes('.cats.') ? 'Cats Effect' : entry.id.includes('.ox.') ? 'Ox' : 'Direct API'})` }
+    }
+    // The public path, cut at its separators and keeping the right end
+    // (record 0069): `libtmux.tokio.Server` and `libtmux.blocking.Server`
+    // read `…tokio::Server` and `…blocking::Server`, one line each.
+    const pathOf = (item: NavEntry) => model.symbols.find((symbol) => (symbol.publicId ?? symbol.id) === item.id)?.qualifiedName ?? item.id
+    const peers = entries.filter((other) => other.name === entry.name).map(pathOf)
+    return { ...entry, name: cutAtSeparators(pathOf(entry), peers, NATIVE_SEPARATOR[scope]) }
   })
+}
+
+/** How a port writes a path between its segments, where its ids use dots. */
+const NATIVE_SEPARATOR: Record<string, string> = { rs: '::' }
+
+/** The shortest right end of `path`, cut at separators, that no peer shares; a cut path starts with an ellipsis. */
+export const cutAtSeparators = (path: string, peers: string[], separator?: string): string => {
+  const segments = [...path.matchAll(/[^.:/]+/g)]
+  const parts = segments.map((segment) => segment[0])
+  const others = peers.filter((peer) => peer !== path).map((peer) => peer.match(/[^.:/]+/g) ?? [])
+  // A port that writes paths its own way where its ids use dots (`::` in Rust) is spelt that way; any
+  // other keeps the path as written, so Lua's `one:callback` stays `one:callback`.
+  const from = (start: number) => separator ? parts.slice(start).join(separator) : path.slice(segments[start]?.index ?? 0)
+  for (let length = 2; length < parts.length; length++) {
+    const tail = parts.slice(-length)
+    if (others.every((other) => other.slice(-length).join('\u0000') !== tail.join('\u0000'))) return `…${from(parts.length - length)}`
+  }
+  return from(0)
 }
 
 /** tmux's five primary objects lead their own reader-facing domains. */

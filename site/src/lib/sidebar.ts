@@ -110,7 +110,7 @@ export async function pageBreadcrumbs(title: string, path: string, version: stri
   if (symbol && model && API_NAV[port!]) return [...items,
     { name: 'Core Library', url: url('core') },
     { name: 'API reference', url: url('reference') },
-    ...referenceBreadcrumbs(model, API_NAV[port!], navTree(port!), symbol, url('reference'), (entry) => productApiHref(model, entry, version)),
+    ...referenceBreadcrumbs(model, API_NAV[port!], navTree(port!), symbol, url('reference'), (entry) => productApiHref(model, entry, version), port!),
   ]
   // The Core Library is the level between a port and its sections (record 0021): `Go / Core Library / Guides / Capturing output`.
   // The reference index and the glossary are the core library's, as the symbol pages above name it. A product's pages name the product instead.
