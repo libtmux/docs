@@ -10,7 +10,7 @@ import * as showcaseLibrary from '../src/lib/workspace-showcase'
 import { loadCommand } from '../src/lib/workspace-links'
 import { STORAGE_PREFIX } from '../src/lib/workspace-picker'
 import { isGap, landingExcerpt, landingProducts, type LandingExcerpt, type LandingTable } from '../src/lib/port-landing'
-import { PORTS, PORT_BY_SLUG, type DocProduct } from '../src/lib/ports'
+import { PORTS, PORT_BY_SLUG, PRODUCT_STATUS_GUIDE, productStatusLine, type DocProduct } from '../src/lib/ports'
 import LANDING from '../src/data/landing-examples.json'
 import SOURCES from '../src/data/example-sources.json'
 import { loadAstroTemplate, renderAstroTemplate } from './astro-templates'
@@ -101,7 +101,13 @@ describe('the task line of each panel', () => {
       expect(panel.querySelectorAll('[data-landing-task]'), `${product}: the line, once`).toHaveLength(1)
       // The MCP and Workspace lines carry their maturity, the one place it shows on the landing; Core's names none.
       expect(line.querySelectorAll('.status-badge'), `${product}: maturity`).toHaveLength(product === 'core' ? 0 : 1)
-      expect(line.querySelector('a'), `${product}: no second documentation link`).toBeNull()
+      expect(line.querySelectorAll('a'), `${product}: only the status guide`).toHaveLength(product === 'core' ? 0 : 1)
+      if (product !== 'core') {
+        const button = line.querySelector('button.status-badge')!
+        const card = document.getElementById(button.getAttribute('aria-controls')!)!
+        expect(card.textContent).toContain(productStatusLine('concept'))
+        expect(card.querySelector('a')?.getAttribute('href')).toContain(PRODUCT_STATUS_GUIDE.slice(1))
+      }
       // A command inside a link or a line cannot be selected, copied or highlighted: the installer holds it.
       expect([...line.querySelectorAll('code, pre, kbd')].filter((element) => !element.closest('.status-toggletip__card')), `${product}: no command`).toEqual([])
       expect(line.textContent, `${product}: no command`).not.toMatch(/go get|go install|npm |pip |cargo /)

@@ -93,7 +93,7 @@ const taskLabel = (product: 'core' | DocProduct) => product === 'core' ? `Contro
     const product = panel.product as 'core' | DocProduct
     const status = product === 'core' ? undefined : productStatus(port, product, REGISTRY)
     const task = panels.length > 1 && <p class="landing-task" data-landing-task={product}>
-      <strong>{taskLabel(product)}</strong>{status && <> <StatusBadge status={status} /></>}
+      <strong>{taskLabel(product)}</strong>{status && <StatusBadge status={status} product={panel.label} id={`landing-status-${product}`} />}
     </p>
     return <div class="landing-panel" id={panelId(panel.product)} data-landing-panel={panel.product}>
     {panel.product === 'core' ? <>
