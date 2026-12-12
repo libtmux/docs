@@ -367,28 +367,39 @@ describe('the showcase section', () => {
     return win.document as unknown as Document
   }
 
-  it('shows each tier once in its heading without repeating the badge on every tool row', async () => {
+  it('summarises the tools as one row per tier, and lists no tool name', async () => {
     const document = await section('ts')
-    expect([...document.querySelectorAll('.mcp-group__title')].map((title) => title.textContent!.trim())).toEqual(['Inspect', 'Manage', 'Execute', 'Teardown'])
-    expect(document.querySelector('.mcp-group__title#tier-teardown .mcp-tier--teardown')).not.toBeNull()
-    const rows = [...document.querySelectorAll('li.mcp-tool')]
-    expect(rows.length).toBe(onDisk('ts').protocol.tools.length)
+    const rows = [...document.querySelectorAll('li.mcp-tierrow')]
+    expect(rows.map((row) => row.querySelector('.mcp-tier')!.textContent)).toEqual(['Inspect', 'Manage', 'Execute', 'Teardown'])
+    const tools = onDisk('ts').protocol.tools
+    expect(document.querySelector('h2#tools-by-tier')).not.toBeNull()
     for (const row of rows) {
-      expect(row.querySelector('.mcp-tier')).toBeNull()
-      expect(row.querySelector('a')!.getAttribute('href')).toBe(`/ts/latest/mcp/tools/${row.querySelector('.mcp-tool__name')!.textContent}/`)
+      const id = row.id.replace('tier-', '')
+      const tier = TIERS.find((entry) => entry.id === id)!
+      expect(row.querySelector(`.mcp-tier--${id}`), id).not.toBeNull()
+      expect(row.querySelector('.mcp-tierrow__what')!.textContent, id).toBe(tier.summary)
+      const link = row.querySelector('a')!
+      // The Tools index reads `?tier=`, the address the tool pages' badges use.
+      expect(link.getAttribute('href'), id).toBe(`/ts/latest/mcp/tools/?tier=${id}`)
+      expect(link.textContent!.replace(/\s+/g, ' ').trim(), id).toContain(`${tools.filter((tool) => toolTier(tool) === id).length} tools`)
     }
-    const kill = rows.find((row) => row.querySelector('.mcp-tool__name')!.textContent === 'kill_session')!
-    expect(kill.closest('.mcp-group')!.querySelector('.mcp-tier--teardown')).not.toBeNull()
-    expect(kill.querySelector('.mcp-tool__purpose')?.textContent).toBe('Remove a session.')
+    expect(rows.reduce((sum, row) => sum + Number(/^\d+/.exec(row.querySelector('a')!.textContent!.trim())![0]), 0)).toBe(tools.length)
+    expect(document.querySelector('.mcp-tool, .mcp-tool__name')).toBeNull()
+    const listed = document.querySelector('.mcp-tiers')!.textContent!
+    for (const tool of tools) expect(listed, tool.name).not.toContain(tool.name)
+    expect(document.querySelector('a[href="/ts/latest/mcp/tools/"]')?.textContent).toBe('Browse every tool')
   })
 
-  it('lists a server that declares no toolsets together, with no badge', async () => {
+  it('shows a server that declares no toolsets as one row, "Tools (N)", with no badge', async () => {
     const document = await section('ruby', buildShowcase('ruby', 'latest', withoutToolsets(onDisk('ruby'))))
     expect(document.querySelector('h2#tools')).not.toBeNull()
     expect(document.querySelector('h2#tools-by-tier')).toBeNull()
-    expect(document.querySelector('.mcp-group__title')).toBeNull()
     expect(document.querySelector('.mcp-tier')).toBeNull()
-    expect(document.querySelectorAll('li.mcp-tool')).toHaveLength(onDisk('ruby').protocol.tools.length)
+    const rows = document.querySelectorAll('li.mcp-tierrow')
+    expect(rows).toHaveLength(1)
+    const link = rows[0]!.querySelector('a')!
+    expect(link.textContent!.replace(/\s+/g, ' ').trim()).toMatch(new RegExp(`^Tools \\(${onDisk('ruby').protocol.tools.length}\\)`))
+    expect(link.getAttribute('href')).toBe('/ruby/latest/mcp/tools/')
     expect(document.body.textContent).not.toContain('LIBTMUX_TOOLSETS')
   })
 

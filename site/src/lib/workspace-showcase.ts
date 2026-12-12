@@ -314,7 +314,7 @@ export function previewWindows(config: Config, idPrefix: string, defaultLayout?:
 export function showcaseHeadings(showcase: WorkspaceShowcase): { depth: number; slug: string; text: string }[] {
   const order = TOPICS.map((topic) => topic.id)
   return [
-    { depth: 2, slug: 'example-workspaces', text: 'Example workspaces' },
+    { depth: 2, slug: 'example-workspaces', text: offersPicker(showcase) ? `All ${showcase.examples.length} example workspaces` : 'Example workspaces' },
     ...[...showcase.examples].sort((a, b) => order.indexOf(a.topic) - order.indexOf(b.topic))
       .map((example) => ({ depth: 3, slug: `example-${example.topic}`, text: TOPICS[order.indexOf(example.topic)]!.title })),
   ]

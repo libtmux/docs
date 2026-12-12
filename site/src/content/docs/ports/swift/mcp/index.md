@@ -6,6 +6,25 @@ product: mcp
 sidebar:
   label: Overview
   order: 0
+cards:
+  - label: Install
+    href: '#install'
+    body: Point an MCP client at this server.
+  - label: Tools
+    href: ./tools/
+    body: Every MCP operation, with its arguments and results.
+  - label: Guides
+    href: ./guides/
+    body: Build the executable and configure its environment.
+  - label: Topics
+    href: ./topics/
+    body: Toolsets, command waits, and capability discovery.
+  - label: Examples
+    href: ./examples/
+    body: Call a tool, then explore server internals.
+  - label: Language API
+    href: ./reference/
+    body: Embedding and implementation types.
 ---
 
 `libtmux-mcp` is the Swift stdio executable.
@@ -17,15 +36,6 @@ and process control.
 The package requires Swift 6.2 or newer and supports Linux and macOS.
 The documented Darwin dependency build uses Xcode's Swift 6.3 toolchain.
 tmux is required at runtime.
-
-## Start here
-
-- [Install](#install) points an MCP client at this server.
-- [Tools](./tools/) lists the MCP operations, arguments, and results.
-- [Guides](./guides/) build the executable and configure its environment.
-- [Topics](./topics/) explain toolsets, command waits, and capability discovery.
-- [Examples](./examples/) call a tool, then explore server internals.
-- [Language API](./reference/) documents embedding and implementation types.
 
 The executable defaults to inspection, management, and execution; a
 verified dedicated daemon can also receive teardown tools. The embedding

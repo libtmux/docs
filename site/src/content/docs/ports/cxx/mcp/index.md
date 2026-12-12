@@ -6,6 +6,25 @@ product: mcp
 sidebar:
   label: Overview
   order: 0
+cards:
+  - label: Install
+    href: '#install'
+    body: Point an MCP client at this server.
+  - label: Tools
+    href: ./tools/
+    body: Every MCP operation, with its arguments and results.
+  - label: Guides
+    href: ./guides/
+    body: Build the executable and select an endpoint.
+  - label: Topics
+    href: ./topics/
+    body: Platform coverage, identifiers, and failures.
+  - label: Examples
+    href: ./examples/
+    body: Call a tool, then explore server internals.
+  - label: Language API
+    href: ./reference/
+    body: Embedding and implementation types.
 ---
 
 `libtmux-mcp-server` is a native executable that exposes tmux through
@@ -15,15 +34,6 @@ library, enabled separately in the CMake build.
 The catalog exposes discovery, creation, capture, input, search, and
 bounded text waits. Native Windows advertises the same catalog, with
 unsupported psmux operations failing explicitly at dispatch.
-
-## Start here
-
-- [Install](#install) points an MCP client at this server.
-- [Tools](./tools/) lists the MCP operations, arguments, and results.
-- [Guides](./guides/) build the executable and select an endpoint.
-- [Topics](./topics/) explain platform coverage, identifiers, and failures.
-- [Examples](./examples/) call a tool, then explore server internals.
-- [Language API](./reference/) documents embedding and implementation types.
 
 Toolsets and exact tool names select the startup surface. The static
 `tmux://capabilities` resource reports it; workflow prompts and dynamic

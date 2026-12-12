@@ -99,7 +99,10 @@ describe('the workspace introduction', () => {
   const text = (port: string) => introText(workspaceIntro(port, CORE)!)
 
   it('says what the maintainer wrote, for a port that has every verb', () => {
-    expect(text('rs')).toBe('Session manager for tmux. Load, freeze, and convert tmux sessions through YAML/JSON configuration files. Powered by libtmux for Rust.')
+    expect(text('rs')).toBe('Load, freeze, and convert tmux sessions through YAML/JSON configuration files. Powered by libtmux for Rust.')
+    // The sentence under the title says what the title does not, so it is not the title said again.
+    expect(introText(workspaceOpening('rs', CORE)!.lead)).toBe('Load, freeze, and convert tmux sessions through YAML/JSON configuration files.')
+    expect(introText(workspaceOpening('rs', CORE)!.rest)).toBe('Powered by libtmux for Rust.')
     expect(workspaceIntro('rs', CORE)!.at(-2)).toEqual({ text: 'libtmux for Rust', href: CORE })
   })
 
@@ -172,7 +175,7 @@ describe('the MCP introduction', () => {
 
   it('says what the maintainer wrote, for a server that groups and enforces', () => {
     expect(text('rs', true)).toBe(
-      'tmux terminal control for AI agents, built on libtmux for Rust and rmcp. This server maps tmux\'s object hierarchy — sessions, windows, panes — into MCP tools grouped by the operation they request. The server enforces the selected groups at the MCP tool boundary.',
+      'tmux terminal control for AI agents, built on libtmux for Rust and rmcp. This server maps tmux sessions, windows, and panes into MCP tools, grouped by the operation they request. The server enforces the selected groups at the MCP tool boundary.',
     )
     const parts = mcpIntro('rs', CORE, { grouped: true })!
     expect(parts.filter((part) => typeof part !== 'string')).toEqual([
@@ -202,7 +205,7 @@ describe('the MCP introduction', () => {
   it('says so when a server carries its own protocol layer rather than an SDK', () => {
     for (const port of ['cxx', 'swift']) {
       const parts = mcpIntro(port, CORE, { grouped: true })!
-      expect(introText(parts), port).toContain(`built on libtmux for ${NAMES[port]} with its own implementation of the Model Context Protocol.`)
+      expect(introText(parts), port).toContain(`built on libtmux for ${NAMES[port]} with its own MCP implementation.`)
       expect(parts.filter((part) => typeof part !== 'string').map((link) => (link as { href: string }).href), port).toEqual([CORE, 'https://modelcontextprotocol.io/'])
       expect(introText(parts), port).not.toMatch(/SDK/)
     }
@@ -246,11 +249,16 @@ describe('the introduction on the page', () => {
     }
   })
 
+  it('uses no em dash, which the writing guide avoids', () => {
+    for (const port of Object.keys(data.workspace)) expect(introText(workspaceIntro(port, CORE)!), port).not.toContain('\u2014')
+    for (const port of Object.keys(data.mcp)) for (const options of MCP_OPTIONS) expect(introText(mcpIntro(port, CORE, options)!), port).not.toContain('\u2014')
+  })
+
   it('renders each link as an anchor inside one paragraph, ahead of the picker and the install steps', async () => {
     const template = await loadAstroTemplate('components/docs/ProductIntro.astro')
     const { rest } = workspaceOpening('rs', CORE)!
     const html = await renderAstroTemplate(template, { props: { parts: rest } })
-    expect(html).toMatch(/<p class="product-intro" data-product-intro>Load, freeze, and convert/)
+    expect(html).toMatch(/<p class="product-intro" data-product-intro>Powered by <a /)
     expect(html).toContain(`<a href="${CORE}">libtmux for Rust</a>`)
     expect(html.match(/<p /g)).toHaveLength(1)
     const lead = await renderAstroTemplate(template, { props: { parts: mcpOpening('rs', CORE, { grouped: true })!.lead, inline: true } })

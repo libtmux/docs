@@ -28,7 +28,7 @@ import type { CachedSource } from '../lib/example-source'
 interface Props {
   port: string
   version: string
-  cards: { label: string; href: string; body: string }[]
+  cards: { label: string; href: string; body: string; inSidebar?: boolean }[]
 }
 const { port, version, cards } = Astro.props as Props
 const info = PORT_BY_SLUG[port]
@@ -64,8 +64,8 @@ const rest = (group: keyof typeof CAPABILITY_GROUPS) => home.capabilities[group]
   <div class="not-prose"><Code code={pin.code(info.packageName, series, released)} lang={pin.lang} frame="none" /></div>
 </>}
 
-{cards.length > 0 && <div class="not-prose mt-6 mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-  {cards.map((card) => <DocCard href={proseHref(card.href, SITE_ROOT, port, version)} label={card.label} body={card.body} />)}
+{cards.length > 0 && <div class:list={['not-prose mt-6 mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3', cards.some((card) => card.inSidebar) && 'doc-cards']}>
+  {cards.map((card) => <DocCard href={proseHref(card.href, SITE_ROOT, port, version)} label={card.label} body={card.body} inSidebar={card.inSidebar} />)}
 </div>}
 
 <h2 id="at-a-glance">At a glance</h2>

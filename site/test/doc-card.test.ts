@@ -51,6 +51,20 @@ describe('card anatomy', () => {
   })
 })
 
+describe('a card the sidebar already lists', () => {
+  it('carries a class that hides it from 64rem, and every other card does not', async () => {
+    const listed = await card({ href: '/guides/', label: 'Guides', body: 'Task guides.', inSidebar: true })
+    expect(listed.querySelector('a.doc-card')!.classList.contains('doc-card--in-sidebar')).toBe(true)
+    const other = await card({ href: '/guides/', label: 'Guides', body: 'Task guides.' })
+    expect(other.querySelector('a.doc-card')!.classList.contains('doc-card--in-sidebar')).toBe(false)
+  })
+
+  it('is hidden by a media query at 64rem, which is where the sidebar stops being a drawer, and the grid goes with its last card', () => {
+    expect(css).toMatch(/@media \(min-width: 64rem\) \{\s*a\.doc-card\.doc-card--in-sidebar, li\.doc-card--in-sidebar \{ display: none; \}/)
+    expect(css).toMatch(/\.doc-cards:not\(:has\(> :not\(\.doc-card--in-sidebar\)\)\) \{ display: none; \}/)
+  })
+})
+
 describe('card rules', () => {
   it('drops corner-tab selectors while keeping padding and external-link suppression', () => {
     expect(css).toMatch(/\.doc-card\s*\{[^}]*position: relative;[^}]*--gutter: 1rem;/)
