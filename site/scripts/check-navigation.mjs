@@ -532,6 +532,22 @@ export async function checkApiNavigation(page, base, { sabotage } = {}) {
   assert.equal(await page.locator('[data-api-nav-toggle]').isVisible(), false)
   console.log('API navigation: page swaps, Back, drawer close controls, disclosure alignment and desktop pass')
 
+  const actions = page.locator('[data-api-actions]')
+  await actions.locator('summary').click()
+  for (const tool of ['filters', 'picker']) {
+    const box = actions.locator(`[data-api-tool="${tool}"]`)
+    const label = actions.locator(`label:has([data-api-tool="${tool}"])`)
+    const initial = await box.isChecked()
+    // A checkbox click misses the blur between a press on the label text and its forwarded click.
+    for (const expected of [!initial, initial]) {
+      await label.click()
+      assert.equal(await actions.evaluate((menu) => menu.open), true, `The ${tool} label keeps the menu open`)
+      assert.equal(await box.isChecked(), expected)
+      assert.equal(await page.locator('html').evaluate((root, tool) => root.hasAttribute(`data-api-show-${tool}`), tool), expected)
+    }
+  }
+  await page.keyboard.press('Escape')
+
   const search = page.getByRole('searchbox', { name: 'Find a type or member' })
   const results = page.locator('[data-api-search-results]')
   await search.fill('Server:snapshot')

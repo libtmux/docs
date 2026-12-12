@@ -613,6 +613,12 @@ function initPresentation(nav: HTMLElement, tree: HTMLElement, signal: AbortSign
       actions.open = false
       actions.querySelector('summary')?.focus()
     }, { signal })
+    // A press on label text blurs the menu before the click reaches its checkbox.
+    // Leave focus where it is until the label forwards the click.
+    actions.addEventListener('mousedown', (event) => {
+      const target = event.target as Element
+      if (event.button === 0 && target.closest('label') && !target.matches('input')) event.preventDefault()
+    }, { signal })
     actions.addEventListener('focusout', (event) => {
       if (!actions.contains(event.relatedTarget as Node | null)) actions.open = false
     }, { signal })

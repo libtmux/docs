@@ -196,7 +196,7 @@ if (!mark(nodes)) {
       </div>
       {presentation && catalog && <div class="api-nav__search-menu">
         <details class="api-nav__more" data-api-actions>
-        <summary aria-label="Sidebar actions" title="Sidebar actions"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.5" /><circle cx="12" cy="12" r="1.5" /><circle cx="19" cy="12" r="1.5" /></svg></summary>
+        <summary title="Sidebar tools and layout">Tools</summary>
         <div class="api-nav__actions">
           <div class="api-nav__tools" role="group" aria-labelledby="api-nav-tools-label">
             <p class="api-nav__tools-label" id="api-nav-tools-label">Show</p>
@@ -212,7 +212,8 @@ if (!mark(nodes)) {
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m8 4 4 4 4-4M8 20l4-4 4 4M5 12h14" /></svg>
             <span>Collapse all</span>
           </button>
-          <div class="api-nav__layouts" role="radiogroup" aria-label="Sidebar layout">
+          <div class="api-nav__layouts" role="radiogroup" aria-labelledby="api-nav-layout-label">
+            <p class="api-nav__tools-label" id="api-nav-layout-label">Layout</p>
             {SIDEBAR_PRESENTATIONS.map((mode) => <button type="button" role="radio" data-api-presentation={mode}
               aria-checked={mode === presentation ? 'true' : 'false'} tabindex={mode === presentation ? 0 : -1}>
               <span class="api-nav__choice" aria-hidden="true" />{mode[0].toUpperCase() + mode.slice(1)}
