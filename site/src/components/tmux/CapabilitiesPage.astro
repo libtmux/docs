@@ -33,6 +33,7 @@ import {
   releaseGroups,
   unrecordedPorts,
   workaroundMapRows,
+  type PortRow,
   type Row,
 } from '../../lib/tmux-capabilities'
 
@@ -68,11 +69,11 @@ const apiLink = (id: string): Link => ({
   href: port ? [port, ...(PORT_BY_SLUG[port]?.apiDependencies ?? [])].map((owner) => referenceHref(owner, id, owner === port ? version : undefined)).find(Boolean) : undefined,
 })
 /** A tmux command, linked to its page in the manual when the manual has one. */
-const commandLink = (command: Row['commands'][number]): Link => ({
+const commandLink = (command: PortRow['commands'][number]): Link => ({
   label: [command.command, ...(command.flags ?? [])].join(' '),
   href: manualCommands.has(command.command) ? tmuxManualUrl('latest', command.command) : undefined,
 })
-const facts = (row: Row): [string, Link[]][] => [
+const facts = (row: PortRow): [string, Link[]][] => [
   ['Error', row.error ? [apiLink(row.error)] : []],
   ['API', row.apis.map(apiLink)],
   ['Commands', row.commands.map(commandLink)],
@@ -122,7 +123,7 @@ const manifestHref = source ? `https://github.com/${source.repo}/blob/${source.r
     <>
       <p>
         Some libtmux features need a tmux release newer than a library's minimum. Each cell below gives the
-        release a port needs; the sections say what the library does on an earlier one. The tables come from the
+        release a port needs. Select a release to see the methods and commands it affects. The tables come from the
         <code> capabilities.json</code> each port publishes, read at the revision its API reference documents.
       </p>
       {(unrecorded.length > 0 || empty.length > 0) && (
@@ -139,7 +140,7 @@ const manifestHref = source ? `https://github.com/${source.repo}/blob/${source.r
       <SectionHeading id={kind.id}>{kind.heading}</SectionHeading>
       {kind.intro && <p>{kind.intro}</p>}
       <CapabilityMatrix caption={kind.caption} columns={columns} rows={kind.rows} rowHeader={kind.rowHeader} labels={port ? undefined : kind.mapLabels} />
-      {kind.rows.map((row) => (
+      {kind.rows.map((row) => 'summary' in row && (
         <section class="capability-section">
           <SectionHeading level={3} id={row.anchor}>{row.label}</SectionHeading>
           <p>{row.summary}</p>

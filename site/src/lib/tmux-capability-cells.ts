@@ -26,10 +26,17 @@ export interface Row {
   /** The row's anchor on the pages that explain it. */
   anchor: string
   label: string
-  summary: string
   cells: Cell[]
-  /** The ports that record this entry, for a row that compares ports. */
-  ports?: string[]
+}
+
+export interface MapRow extends Row {
+  ports: string[]
+  /** The release requirement by port, for the command manual. */
+  requirement: string
+}
+
+export interface PortRow extends Row {
+  summary: string
   /** Public API names, as the port's model spells them. */
   apis: string[]
   /** The API name of the error a refusal raises. */

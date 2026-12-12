@@ -18,9 +18,9 @@ import data from '../data/tmux-capabilities.json'
 import { PORTS, PORT_BY_SLUG, portPageUrl } from './ports'
 import { withRoot } from './site-root'
 import { HANDLING_WORDS, WORKAROUND_WORDS, acrossPorts, requirement } from './tmux-capability-cells'
-import type { Cell, Column, Row } from './tmux-capability-cells'
+import type { Cell, Column, MapRow, PortRow } from './tmux-capability-cells'
 
-export type { Cell, Column, Row } from './tmux-capability-cells'
+export type { Cell, Column, MapRow, PortRow, Row } from './tmux-capability-cells'
 
 /** A gated feature or a release workaround; only a capability has `since`. */
 type Gate = CapabilityEntry | Workaround
@@ -118,11 +118,11 @@ export function releaseGroups(port: string): Column[] {
 }
 
 /** One port's capabilities and workarounds against its release columns. */
-export function portRows(port: string): { capabilities: Row[]; workarounds: Row[] } {
+export function portRows(port: string): { capabilities: PortRow[]; workarounds: PortRow[] } {
   const entry = DATA.ports[port]
   if (!entry) return { capabilities: [], workarounds: [] }
   const columns = releaseGroups(port)
-  const row = (gate: Gate): Row => ({
+  const row = (gate: Gate): PortRow => ({
     anchor: anchorOf(gate),
     label: gate.name,
     summary: gate.summary,
@@ -155,14 +155,13 @@ function byId(gates: (port: string) => Gate[], keep: (gate: Gate) => boolean = (
  * it works around, so a reader can tell whether a feature works on their tmux
  * without opening a page for each port.
  */
-function acrossRows(slots: Map<string, Map<string, Gate>>): Row[] {
+function acrossRows(slots: Map<string, Map<string, Gate>>): MapRow[] {
   const ports = recordingPorts()
   return [...slots.values()].map((present) => {
     const [first] = present.values()
     return {
       anchor: anchorOf(first),
       label: first.name,
-      summary: first.summary,
       cells: ports.map((port): Cell => {
         const gate = present.get(port)
         if (!gate) return { state: 'absent' }
@@ -170,10 +169,7 @@ function acrossRows(slots: Map<string, Map<string, Gate>>): Row[] {
         return { state: MAP_STATE[gate.handling], text: `${gate.since}+`, detail: requirement(gate) }
       }),
       ports: [...present.keys()],
-      apis: [],
-      commands: first.commands,
       requirement: acrossPorts([...present].map(([port, gate]) => [port, requirement(gate)]), portName),
-      older: acrossPorts([...present].map(([port, gate]) => [port, olderOf(gate)]), portName),
     }
   })
 }
@@ -182,13 +178,13 @@ const capabilitiesOf = (port: string): Gate[] => DATA.ports[port].capabilities
 const workaroundsOf = (port: string): Gate[] => DATA.ports[port].workarounds
 
 /** Capabilities by port, for the page that compares ports. */
-export const mapRows = (): Row[] => acrossRows(byId(capabilitiesOf))
+export const mapRows = (): MapRow[] => acrossRows(byId(capabilitiesOf))
 
 /** Release workarounds by port. */
-export const workaroundMapRows = (): Row[] => acrossRows(byId(workaroundsOf))
+export const workaroundMapRows = (): MapRow[] => acrossRows(byId(workaroundsOf))
 
 /** The gates of every port that name a tmux command, by port: the shape of a compatibility table on the command's page. */
-export function commandRows(command: string): Row[] {
+export function commandRows(command: string): MapRow[] {
   const names = (gate: Gate) => gate.commands.some((c) => c.command === command)
   return [...acrossRows(byId(capabilitiesOf, names)), ...acrossRows(byId(workaroundsOf, names))]
 }

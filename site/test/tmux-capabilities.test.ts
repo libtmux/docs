@@ -2,6 +2,42 @@ import { describe, expect, it } from 'vitest'
 import { capabilityPorts, commandRows, mapRows, portColumns, portRows, recordingPorts, releaseGroups, unrecordedPorts, workaroundMapRows } from '../src/lib/tmux-capabilities'
 import { acrossPorts, requirement } from '../src/lib/tmux-capability-cells'
 import { PORT_BY_SLUG } from '../src/lib/ports'
+import { loadAstroTemplate, renderAstroTemplate } from './astro-templates'
+import { parseHtml } from './header-page'
+
+async function page(port?: string) {
+  const template = await loadAstroTemplate('components/tmux/CapabilitiesPage.astro', {
+    real: ['components/tmux/CapabilityMatrix.astro', 'components/SectionHeading.astro'],
+    modules: {
+      '../../lib/api-models': { referenceHref: (_port: string, id: string) => `/reference/${id}/` },
+      '../../lib/tmux-manual-data': { tmuxManual: () => ({ commands: [] }), tmuxManualUrl: () => '' },
+    },
+  })
+  return parseHtml(await renderAstroTemplate(template, { props: { port } })).document
+}
+
+describe('capability pages', () => {
+  it('links each recorded cell to its own port and keeps the manual anchors on the map', async () => {
+    const document = await page()
+    expect(document.querySelector('.capability-section')).toBeNull()
+    for (const row of [...mapRows(), ...workaroundMapRows()]) {
+      expect(row).not.toHaveProperty('summary')
+      const links = document.getElementById(row.anchor)?.querySelectorAll('td a')
+      expect(links).toHaveLength(row.ports.length)
+      row.ports.forEach((port, index) => {
+        expect(links?.[index].getAttribute('href')).toContain(`/${port}/latest/core/capabilities/#${row.anchor}`)
+      })
+    }
+  })
+
+  it('keeps the port’s own summaries on its detail page', async () => {
+    const document = await page('go')
+    const { capabilities, workarounds } = portRows('go')
+    for (const row of [...capabilities, ...workarounds]) {
+      expect(document.getElementById(row.anchor)?.closest('section')?.textContent).toContain(row.summary)
+    }
+  })
+})
 
 describe('release phrases', () => {
   it('words a floor, an exception and a defective release', () => {
@@ -49,7 +85,15 @@ describe('the tables computed from the ports manifests', () => {
   })
 
   it('lists a command only where a port names it', () => {
-    for (const row of commandRows('select-layout')) expect(row.commands.map((command) => command.command)).toContain('select-layout')
+    const rows = commandRows('select-layout')
+    expect(rows.length).toBeGreaterThan(0)
+    for (const row of rows) {
+      for (const port of row.ports) {
+        const { capabilities, workarounds } = portRows(port)
+        const gate = [...capabilities, ...workarounds].find((gate) => gate.anchor === row.anchor)
+        expect(gate?.commands.map((command) => command.command)).toContain('select-layout')
+      }
+    }
     expect(commandRows('no-such-command')).toEqual([])
   })
 
