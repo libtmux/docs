@@ -6555,6 +6555,13 @@
   {
    "port": "go",
    "symbol": "tmux.ServerOptions.SocketPath",
+   "page": "/go/latest/examples/attach-and-send-keys/",
+   "title": "Attach and send keys",
+   "section": "examples"
+  },
+  {
+   "port": "go",
+   "symbol": "tmux.ServerOptions.SocketPath",
    "page": "/go/latest/examples/capture-pane-output/",
    "title": "Capture pane output",
    "section": "examples"
