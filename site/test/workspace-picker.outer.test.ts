@@ -11,12 +11,12 @@ import { loadAstroTemplate, renderAstroTemplate } from './astro-templates'
 /**
  * The picker in a real browser: the site's searchable menu opens, filters and
  * chooses; a roll never repeats; choosing a preset, a window or a roll moves
- * nothing; the configuration and the drawing stand side by side at equal height
- * where there is room and stack where there is not; a preset that is not shown
- * paints nothing; nothing scrolls the page sideways; the remembered or named
- * preset is on screen before the picker's script runs; and a page without
- * script shows the first preset with every example below it. The last
- * describe holds the same picker as a port's landing page uses it, with its
+ * nothing; the configuration and the drawing stand in one frame, side by side
+ * at equal height where there is room and stacked where there is not; a preset
+ * that is not shown paints nothing; nothing scrolls the page sideways; the
+ * remembered or named preset is on screen before the picker's script runs; and
+ * a page without script shows the first preset with every example below it. The
+ * last describe holds the same picker as a port's landing page uses it, with its
  * summary, load command and evidence in each preset.
  *
  * The page is the real picker and examples templates, the real stylesheets,
@@ -161,6 +161,8 @@ const measure = (tab: Page) => tab.evaluate(() => {
   return {
     selected,
     stage: box(document.querySelector('.ws-picker__stage'))!,
+    // The one frame (record 0089) that holds the configuration and the drawing, and the width of its border.
+    frame: { ...box(active?.querySelector(':scope > .ws-body') ?? null)!, border: parseFloat(getComputedStyle(active!.querySelector(':scope > .ws-body')!).borderTopWidth) },
     after: document.getElementById('after')!.getBoundingClientRect().top + scrollY,
     config: box(active?.querySelector('.ws-config') ?? null),
     layout: box(active?.querySelector('.ws-layout') ?? null),
@@ -301,14 +303,20 @@ describe('the workspace picker in Chromium', { timeout: 60_000 }, () => {
       const tab = await open(context)
       for (const preset of IDS) {
         await choose(tab, preset)
-        const { config, layout, stage } = await measure(tab)
+        const { config, layout, stage, frame } = await measure(tab)
         expect(config!.right, preset).toBeLessThanOrEqual(layout!.left)
         expect(config!.height, preset).toBeCloseTo(layout!.height, 1)
-        expect(config!.height, preset).toBeCloseTo(stage.height, 1)
         expect(config!.top, preset).toBeCloseTo(layout!.top, 1)
-        // No gutter: the two cards together fill the section.
-        expect(config!.left, preset).toBeCloseTo(stage.left, 1)
-        expect(layout!.right, preset).toBeCloseTo(stage.right, 1)
+        // One frame (record 0089): a 1px border around both, and nothing else between its edge and them. No gutter between
+        // the two either, only the 1px divider that the drawing's own border draws.
+        expect(frame.border, preset).toBe(1)
+        expect(frame.height, preset).toBeCloseTo(stage.height, 1)
+        expect(frame.left, preset).toBeCloseTo(stage.left, 1)
+        expect(frame.right, preset).toBeCloseTo(stage.right, 1)
+        expect(config!.height + 2 * frame.border, preset).toBeCloseTo(frame.height, 1)
+        expect(config!.left - frame.left, preset).toBeCloseTo(frame.border, 1)
+        expect(frame.right - layout!.right, preset).toBeCloseTo(frame.border, 1)
+        expect(layout!.left, preset).toBeCloseTo(config!.right, 1)
       }
       await context.close()
     })
@@ -317,10 +325,12 @@ describe('the workspace picker in Chromium', { timeout: 60_000 }, () => {
   it.concurrent('stacks the configuration over the drawing on a phone', async () => {
     const context = await browser.newContext({ viewport: { width: 390, height: 900 } })
     const tab = await open(context)
-    const { config, layout, stage } = await measure(tab)
+    const { config, layout, stage, frame } = await measure(tab)
+    // The divider is the drawing's own top border, so the drawing starts where the configuration ends.
     expect(layout!.top).toBeGreaterThanOrEqual(config!.bottom)
-    expect(config!.width).toBeCloseTo(stage.width, 1)
-    expect(layout!.width).toBeCloseTo(stage.width, 1)
+    expect(frame.width).toBeCloseTo(stage.width, 1)
+    expect(config!.width + 2 * frame.border).toBeCloseTo(frame.width, 1)
+    expect(layout!.width + 2 * frame.border).toBeCloseTo(frame.width, 1)
     await context.close()
   })
 
