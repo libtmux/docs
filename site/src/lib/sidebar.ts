@@ -25,6 +25,7 @@ import { productApiHref } from './product-api'
 import { tmuxManualUrl } from './tmux-manual-data'
 import { tmuxReferenceUrl } from './tmux-reference'
 import { CATALOG_TITLE, tmuxCatalogUrl } from './tmux-catalog'
+import { CAPABILITIES_TITLE, capabilitiesUrl, recordingPorts } from './tmux-capabilities'
 
 export interface BreadcrumbItem {
   name: string
@@ -357,8 +358,10 @@ export async function getSidebar(
    * general form of "notices last" rather than a special case for one file.
    */
   if (port === undefined && section === 'meta') return [...groups, ...ungrouped]
-  // The tmux docs end with the three references every section points into.
+  // The tmux docs end with the three references every section points into, after the page that compares the ports.
   if (port === undefined) return [...groups,
+    // Current docs only, like the prose groups above: a manual for an older tmux does not link the libtmux pages.
+    ...(version === 'latest' && recordingPorts().length ? [{ type: 'link' as const, label: CAPABILITIES_TITLE, href: capabilitiesUrl() }] : []),
     { type: 'link', label: 'CLI manual', href: tmuxManualUrl(version) },
     { type: 'link', label: CATALOG_TITLE, href: tmuxCatalogUrl(version) },
     { type: 'link', label: 'C source reference', href: tmuxReferenceUrl(version) },

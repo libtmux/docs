@@ -11,6 +11,7 @@ import { tmuxReferenceUrl } from './tmux-reference'
 import { tmuxManualUrl } from './tmux-manual-data'
 import { CATALOG_TITLE, tmuxCatalogUrl } from './tmux-catalog'
 import { mcpSectionGroups, MCP_SECTIONS, type McpSection } from './mcp-reference'
+import { CAPABILITIES_TITLE, capabilitiesUrl, capabilityPorts, recordingPorts } from './tmux-capabilities'
 
 export interface DocumentationSection {
   id: string
@@ -45,7 +46,9 @@ const labels: Record<string, string> = {
   async: 'Async', runtimes: 'Runtimes', manual: 'CLI manual',
   ...MCP_SECTIONS,
 }
-const standardSections = ['home', 'guides', 'tutorials', 'topics', 'concepts', 'examples', 'manual', 'tools', 'prompts', 'resources', 'reference']
+const standardSections = ['home', 'guides', 'tutorials', 'topics', 'concepts', 'examples', 'manual', 'tools', 'prompts', 'resources', 'capabilities', 'reference']
+/** A section of the one page it holds, whose sidebar lists that page. */
+const pageSection = (label: string, href: string): DocumentationSection => ({ id: 'capabilities', label, href, items: [{ type: 'link', label, href }] })
 const linksOf = (items: SidebarItem[]): SidebarLinkItem[] => items.flatMap((item) => item.type === 'link'
   ? [item] : [...(item.href ? [{ type: 'link' as const, label: item.label, href: item.href }] : []), ...linksOf(item.items)])
 
@@ -80,6 +83,8 @@ export function buildDocumentationSurfaces(
       section.items.push(link)
       sections.set(key, section)
     }
+    // The tmux capabilities page sits above the API reference in the Core Library, for a port whose manifest is documented.
+    if (!domain.product && capabilityPorts().includes(port)) sections.set('capabilities', pageSection(CAPABILITIES_TITLE, capabilitiesUrl(port, version)))
     const reference: DocumentationSection = sections.get('reference') ?? { id: 'reference', label: 'API reference', items: [] }
     reference.href = referenceUrl(info, version, id)
     if (domain.product) {
@@ -178,6 +183,7 @@ export function getDocumentationSurfaces(port: string | undefined, version: stri
         { id: 'home', label: current ? 'Home' : 'Current docs →', href: withPortRoot('/tmux/'), items: [] },
         ...(current ? menus : []).flatMap((item) => item.type === 'group' && item.href
           ? [{ id: item.label.toLowerCase(), label: item.label, href: item.href, items: item.items }] : []),
+        ...(current && recordingPorts().length ? [pageSection(CAPABILITIES_TITLE, capabilitiesUrl())] : []),
         { id: 'manual', label: 'CLI manual', href: tmuxManualUrl(version), items: [] },
         { id: 'catalog', label: CATALOG_TITLE, shortLabel: 'Catalog', href: tmuxCatalogUrl(version), items: [] },
         { id: 'reference', label: 'C source reference', shortLabel: 'C reference', href: tmuxReferenceUrl(version), items: [] },

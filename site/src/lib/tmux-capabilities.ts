@@ -15,7 +15,8 @@ import {
   type Workaround,
 } from '@libtmux/api-model/tmux-capabilities'
 import data from '../data/tmux-capabilities.json'
-import { PORTS, PORT_BY_SLUG } from './ports'
+import { PORTS, PORT_BY_SLUG, portPageUrl } from './ports'
+import { withRoot } from './site-root'
 import { HANDLING_WORDS, WORKAROUND_WORDS, acrossPorts, requirement } from './tmux-capability-cells'
 import type { Cell, Column, Row } from './tmux-capability-cells'
 
@@ -47,6 +48,19 @@ const olderOf = (gate: Gate) => (isCapability(gate) ? HANDLING_WORDS[gate.handli
 const anchorOf = (gate: Gate) => (isCapability(gate) ? gate.id : `workaround-${gate.id}`)
 
 export const portName = (slug: string): string => PORT_BY_SLUG[slug]?.name ?? slug
+
+/** The title of the page and of its sidebar entry. */
+export const CAPABILITIES_TITLE = 'tmux capabilities'
+
+/**
+ * Where the page lives. A port's is a Core Library page, beside its guides and above its API reference. The root's
+ * compares the ports under the tmux section, next to the tmux support guide it extends.
+ */
+export const CAPABILITIES_ROUTE = { port: 'core/capabilities', root: 'tmux/capabilities' } as const
+
+export function capabilitiesUrl(port?: string, version = 'latest'): string {
+  return port ? portPageUrl(PORT_BY_SLUG[port], version, CAPABILITIES_ROUTE.port) : withRoot(`/${CAPABILITIES_ROUTE.root}/`)
+}
 
 /** Ports that publish a manifest at the revision their model is pinned to, in the site's port order. */
 export function capabilityPorts(): string[] {

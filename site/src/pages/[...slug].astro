@@ -9,6 +9,8 @@ import { productApiRedirects, productApiRoutes } from '../lib/product-api'
 import { buildTarget } from '../lib/versions'
 import ProtocolReference from '../components/mcp/ProtocolReference.astro'
 import TmuxOverview from '../components/tmux/Overview.astro'
+import CapabilitiesPage from '../components/tmux/CapabilitiesPage.astro'
+import { CAPABILITIES_ROUTE, capabilityPorts, recordingPorts } from '../lib/tmux-capabilities'
 import { mcpReferenceRoutes, type McpSection } from '../lib/mcp-reference'
 import { docsEntriesAvailable } from '../lib/page-port-links'
 import { docsRedirects, docsRoutePath, movedPageRedirects, redirectDestination, sourceGuideRedirects, workspaceRedirects } from '../lib/docs-paths'
@@ -32,12 +34,17 @@ export async function getStaticPaths() {
     { params: { slug: 'tmux' }, props: { globalPage: 'tmux' } },
     { params: { slug: 'mcp/tools' }, props: { globalPage: 'tools' } },
   ] : []
+  // The tmux capabilities page: a Core Library page in each port build that has an entry, and the comparison of the ports
+  // under tmux in the root build. The other locales link the English page, so they build none.
+  const capabilities = locale !== DEFAULT_LOCALE ? [] : port
+    ? capabilityPorts().includes(port) ? [{ params: { slug: CAPABILITIES_ROUTE.port }, props: { capabilities: { port } } }] : []
+    : recordingPorts().length ? [{ params: { slug: CAPABILITIES_ROUTE.root }, props: { capabilities: {} } }] : []
   const reference = locale === DEFAULT_LOCALE ? productApiRoutes(API_MODELS, port, defaults, buildTarget(process.env).version)
     .map(({ path, model, symbol, version }) => ({ params: { slug: path }, props: { modelPort: model.port, symbolId: symbol.id, version } })) : []
   const protocol = locale === DEFAULT_LOCALE ? mcpReferenceRoutes(port, defaults, buildTarget(process.env).version)
     .map(({ path, port: mcpPort, ...props }) => ({ params: { slug: path }, props: { ...props, mcpPort } })) : []
   if (locale === DEFAULT_LOCALE) {
-    const reserved = [...global, ...reference, ...protocol].map((route) => route.params.slug)
+    const reserved = [...global, ...capabilities, ...reference, ...protocol].map((route) => route.params.slug)
     const redirects = [
       ...docsRedirects(prose.map((entry) => ({ ...entry, id: sourceIdOf(entry.id) })), port, defaults, reserved),
       ...sourceGuideRedirects(port, defaults),
@@ -45,7 +52,7 @@ export async function getStaticPaths() {
       ...productApiRedirects(API_MODELS, port, defaults, buildTarget(process.env).version),
     ]
       .map(({ path, target }) => ({ params: { slug: path }, props: { redirect: target } }))
-    const routes = [...real, ...global, ...reference, ...protocol, ...redirects, ...moved]
+    const routes = [...real, ...global, ...capabilities, ...reference, ...protocol, ...redirects, ...moved]
     const paths = routes.map((route) => route.params.slug)
     const duplicates = paths.filter((path, index) => paths.indexOf(path) !== index)
     if (duplicates.length) throw new Error(`Duplicate generated documentation routes: ${[...new Set(duplicates)].join(', ')}`)
@@ -65,6 +72,7 @@ interface Props {
   entry?: CollectionEntry<'docs'>
   placeholderLocale?: Locale
   globalPage?: string
+  capabilities?: { port?: string }
   version?: string
   modelPort?: string
   symbolId?: string
@@ -73,7 +81,7 @@ interface Props {
   section?: McpSection
   itemSlug?: string
 }
-const { entry, placeholderLocale, globalPage, version, modelPort, symbolId, mcpPort, section, itemSlug, redirect } = Astro.props
+const { entry, placeholderLocale, globalPage, capabilities, version, modelPort, symbolId, mcpPort, section, itemSlug, redirect } = Astro.props
 const model = modelPort ? API_MODELS[modelPort] : undefined
 const symbol = model && symbolId ? apiSymbolById(model, symbolId) : undefined
 const destination = globalPage === 'tmux' && buildLocale() !== DEFAULT_LOCALE
@@ -81,4 +89,4 @@ const destination = globalPage === 'tmux' && buildLocale() !== DEFAULT_LOCALE
   : redirect !== undefined ? redirectDestination(import.meta.env.BASE_URL, redirect) : undefined
 ---
 
-{destination ? <RedirectPage destination={destination} title="the documentation" /> : globalPage === 'tmux' ? <TmuxOverview /> : globalPage === 'tools' ? <McpTools /> : mcpPort ? <ProtocolReference port={mcpPort} section={section!} itemSlug={itemSlug} version={version!} /> : model && symbol ? <ProductApiPage model={model} symbol={symbol} version={version!} /> : entry && <DocPage entry={entry} version={version} placeholderLocale={placeholderLocale} />}
+{destination ? <RedirectPage destination={destination} title="the documentation" /> : globalPage === 'tmux' ? <TmuxOverview /> : globalPage === 'tools' ? <McpTools /> : capabilities ? <CapabilitiesPage port={capabilities.port} /> : mcpPort ? <ProtocolReference port={mcpPort} section={section!} itemSlug={itemSlug} version={version!} /> : model && symbol ? <ProductApiPage model={model} symbol={symbol} version={version!} /> : entry && <DocPage entry={entry} version={version} placeholderLocale={placeholderLocale} />}

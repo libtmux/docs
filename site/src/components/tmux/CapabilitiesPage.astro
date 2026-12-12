@@ -11,14 +11,18 @@
 import CapabilityMatrix from './CapabilityMatrix.astro'
 import SectionHeading from '../SectionHeading.astro'
 import DocsLayout from '../../layouts/DocsLayout.astro'
-import { DEFAULT_LOCALE, localeRoot } from '../../i18n/locales'
+import { DEFAULT_LOCALE } from '../../i18n/locales'
 import { CONTRIBUTE_BRANCH, CONTRIBUTE_REPO } from '../../i18n/contribute'
-import { PORT_BY_SLUG, portPageUrl, referenceUrl } from '../../lib/ports'
+import { PORT_BY_SLUG, portPageUrl } from '../../lib/ports'
+import { withRoot } from '../../lib/site-root'
 import { MAP_LABEL, WORKAROUND_MAP_LABEL } from '../../lib/tmux-capability-cells'
 import { buildTarget, linkedVersionFor } from '../../lib/versions'
 import { referenceHref } from '../../lib/api-models'
 import { tmuxManual, tmuxManualUrl } from '../../lib/tmux-manual-data'
 import {
+  CAPABILITIES_ROUTE,
+  CAPABILITIES_TITLE,
+  capabilitiesUrl,
   capabilityFloor,
   capabilitySource,
   emptyPorts,
@@ -38,10 +42,9 @@ interface Props { port?: string }
 const { port } = Astro.props as Props
 const version = buildTarget(process.env).version
 const name = port ? portName(port) : 'libtmux'
-const referenceBase = port ? referenceUrl(PORT_BY_SLUG[port], version) : `${localeRoot(DEFAULT_LOCALE)}reference/`
-const pagePath = 'reference/capabilities'
-const pageUrl = `${referenceBase}capabilities/`
-const title = 'tmux capabilities'
+const pagePath = port ? CAPABILITIES_ROUTE.port : CAPABILITIES_ROUTE.root
+const pageUrl = capabilitiesUrl(port, version)
+const title = CAPABILITIES_TITLE
 const description = port
   ? `The tmux releases ${name}'s optional features need, generated from its capabilities.json.`
   : 'The tmux release each libtmux port needs for its optional features, generated from each port\'s capabilities.json.'
@@ -51,7 +54,7 @@ const source = port ? capabilitySource(port) : undefined
 const { capabilities, workarounds } = port
   ? portRows(port)
   : { capabilities: mapRows(), workarounds: workaroundMapRows() }
-const portPage = (slug: string) => portPageUrl(PORT_BY_SLUG[slug], linkedVersionFor(slug), pagePath)
+const portPage = (slug: string) => capabilitiesUrl(slug, linkedVersionFor(slug))
 const columns = port ? releaseGroups(port) : portColumns(portPage)
 const group = (rows: Row[], label: string, id: string) => (rows.length ? [{ depth: 2, slug: id, text: label }, ...rows.map((row) => ({ depth: 3, slug: row.anchor, text: row.label }))] : [])
 const headings = [...group(capabilities, 'Capabilities', 'capabilities'), ...group(workarounds, 'Release workarounds', 'workarounds')]
@@ -98,21 +101,20 @@ const manifestHref = source ? `https://github.com/${source.repo}/blob/${source.r
   searchable
   headings={headings}
   pageSource={{ repo: CONTRIBUTE_REPO, ref: CONTRIBUTE_BRANCH, path: 'site/src/data/tmux-capabilities.json' }}
-  breadcrumbs={[
-    { name, url: port ? portPageUrl(PORT_BY_SLUG[port], version) : localeRoot(DEFAULT_LOCALE) },
-    { name: 'API reference', url: referenceBase },
+  breadcrumbs={port ? [
+    { name, url: portPageUrl(PORT_BY_SLUG[port], version) },
+    { name: 'Core Library', url: portPageUrl(PORT_BY_SLUG[port], version, 'core') },
     { name: title, url: pageUrl },
-  ]}
-  navigation={port ? undefined : [
-    { type: 'link', label: 'API reference', href: referenceBase },
-    { type: 'link', label: title, href: pageUrl },
+  ] : [
+    { name: 'tmux', url: withRoot('/tmux/') },
+    { name: title, url: pageUrl },
   ]}
 >
   {port ? (
     <p>
       {name} requires tmux {floor} or newer. Each feature below needs a newer release, or is affected by a
       defect in one. The tables and links on this page come from the library's
-      <a href={manifestHref}> <code>capabilities.json</code></a>, read at the revision this reference documents.
+      <a href={manifestHref}> <code>capabilities.json</code></a>, read at the revision its API reference documents.
     </p>
   ) : (
     <>

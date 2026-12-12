@@ -66,7 +66,7 @@ describe('documentation surface navigation', () => {
   it('offers the tmux area without inventing a library port or empty prose sections', async () => {
     const surfaces = await getDocumentationSurfaces(undefined, 'latest')
     expect(surfaces.map((surface) => surface.id)).toEqual(['tmux'])
-    expect(surfaces[0].sections.map((section) => section.id)).toEqual(['home', 'manual', 'catalog', 'reference'])
+    expect(surfaces[0].sections.map((section) => section.id)).toEqual(['home', 'capabilities', 'manual', 'catalog', 'reference'])
     expect(currentDocumentation(surfaces, '/tmux/latest/manual/capture-pane/').section.id).toBe('manual')
     expect(currentDocumentation(surfaces, '/tmux/latest/catalog/options/status-left/').section.id).toBe('catalog')
     expect(currentDocumentation(surfaces, '/tmux/latest/reference/c-struct-session/').section.id).toBe('reference')
@@ -80,6 +80,24 @@ describe('documentation surface navigation', () => {
       ['Options, hooks and formats', expect.stringMatching(/\/tmux\/3\.2a\/catalog\/$/)],
       ['C source reference', expect.stringMatching(/\/tmux\/3\.2a\/reference\/$/)],
     ])
+  })
+
+  it('lists the capabilities page before the tmux references on current docs only', async () => {
+    const { getSidebar } = await import('../src/lib/sidebar')
+    expect((await getSidebar(undefined, 'latest')).map((item) => item.label).slice(-4)).toEqual([
+      'tmux capabilities', 'CLI manual', 'Options, hooks and formats', 'C source reference',
+    ])
+    expect((await getDocumentationSurfaces(undefined, 'latest'))[0].sections.map(({ label }) => label)).toContain('tmux capabilities')
+  })
+
+  it('places each port capabilities page in Core, directly above the API reference', async () => {
+    const core = (await getDocumentationSurfaces('go', 'latest')).find((surface) => surface.id === 'core')!
+    const labels = core.sections.map((section) => section.label)
+    expect(labels.indexOf('tmux capabilities')).toBe(labels.indexOf('API reference') - 1)
+    expect(core.sections[0].items.map((item) => item.label).slice(-2)).toEqual(['tmux capabilities', 'API reference'])
+    expect(currentDocumentation([core], '/go/latest/core/capabilities/').section.label).toBe('tmux capabilities')
+    const lua = (await getDocumentationSurfaces('lua', 'latest')).find((surface) => surface.id === 'core')!
+    expect(lua.sections.map((section) => section.label)).not.toContain('tmux capabilities')
   })
 
   it('selects shared sections inside the tmux hub', () => {
@@ -178,9 +196,10 @@ describe('documentation surface navigation', () => {
       ['home', '/csharp/latest/core/'],
       ['guides', '/csharp/latest/guides/installation/'],
       ['tutorials', '/csharp/latest/tutorials/first-session/'],
+      ['capabilities', '/csharp/latest/core/capabilities/'],
       ['reference', '/csharp/latest/reference/'],
     ])
-    expect(core.sections[0].items.map((item) => item.label)).toEqual(['Overview', 'Guides', 'Tutorials', 'API reference'])
+    expect(core.sections[0].items.map((item) => item.label)).toEqual(['Overview', 'Guides', 'Tutorials', 'tmux capabilities', 'API reference'])
   })
 
   it.each(PORTS)('sends the $slug Core Library home to core/ and keeps its sibling pages in the surface', (port) => {

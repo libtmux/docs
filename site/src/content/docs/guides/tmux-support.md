@@ -74,7 +74,7 @@ feature's entry says. The gate covers that operation only.
 
 A port that publishes a `capabilities.json` records these features there: the
 release each one needs, what the library does on an earlier release, and the
-API and tmux commands involved. The [capability map](/reference/capabilities/)
+API and tmux commands involved. The [capability map](/tmux/capabilities/)
 compares the ports, and each port's reference has a capabilities page of its
 own. Both are generated from those files at the revision the reference
 documents, so they name the methods involved and change when the code does. A

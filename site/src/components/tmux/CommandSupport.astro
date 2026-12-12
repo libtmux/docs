@@ -6,13 +6,12 @@
  * Rows come from the same generated data as the map, so a feature appears
  * here when a port's manifest names the command.
  */
-import { withRoot } from '../../lib/site-root'
-import { commandRows, portName } from '../../lib/tmux-capabilities'
+import { capabilitiesUrl, commandRows, portName } from '../../lib/tmux-capabilities'
 
 interface Props { command: string }
 const { command } = Astro.props as Props
 const rows = commandRows(command)
-const map = withRoot('/reference/capabilities/')
+const map = capabilitiesUrl()
 ---
 {rows.length > 0 && (
   <table>

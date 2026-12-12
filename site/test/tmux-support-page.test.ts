@@ -12,6 +12,6 @@ const page = readFileSync(new URL('../src/content/docs/guides/tmux-support.md', 
 describe('tmux support guide', () => {
   it('keeps no table of release requirements and links to the generated map', () => {
     expect(page.split('\n').filter((line) => /^\|.*\b3\.\d+[a-z]?\b.*\|\s*$/.test(line))).toEqual([])
-    expect(page).toContain('(/reference/capabilities/)')
+    expect(page).toContain('(/tmux/capabilities/)')
   })
 })
