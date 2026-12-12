@@ -10,7 +10,7 @@
  * none.
  */
 import DATA from '../data/core-apis.json'
-import { API_MODELS, referenceHref } from './api-models.ts'
+import { API_MODELS, publicApiSymbol, referenceHref } from './api-models.ts'
 import { PORT_BY_SLUG, referenceUrl } from './ports.ts'
 
 /** The language each port's examples are written in. */
@@ -116,13 +116,13 @@ export function apisUsed(port: string, ids: readonly ApiUseBinding[], code: stri
       .map((choice) => typeof choice === 'string' ? { id: choice } : choice)
     if (rawCandidates.length === 0) throw new Error(`core-apis: ${what} has an empty alternative list`)
     const present = rawCandidates
-      .map((choice) => ({ choice, symbol: model.symbols.find((entry) => (entry.publicId ?? entry.id) === choice.id) }))
+      .map((choice) => ({ choice, symbol: publicApiSymbol(port, choice.id) }))
       .filter((item): item is { choice: { id: string } | ApiAliasChoice; symbol: NonNullable<typeof item.symbol> } => Boolean(item.symbol))
     if (present.length === 0) {
       throw new Error(`core-apis: ${what} names ${rawCandidates.map((candidate) => candidate.id).join(' or ')}, which is not in the ${port} API model`)
     }
     const checked = present.map(({ choice, symbol }) => {
-      const { id } = choice
+      const id = symbol.publicId ?? symbol.id
       if (seen.has(id)) throw new Error(`core-apis: ${what} lists ${id} twice`)
       if (symbol.apiScope === 'internal' || (symbol.product ?? 'core') !== 'core') throw new Error(`core-apis: ${what} names ${id}, which has no core reference page`)
       // A call is written `.name(` or `Type::name`; a type or constant is written bare. Comments and strings do not count.
@@ -156,15 +156,15 @@ export interface ApiLinkContext { version?: string; code?: string }
 type Symbol = (typeof API_MODELS)[string]['symbols'][number]
 // What holds a value rather than names a type: such a symbol never answers to a name in a returned type.
 const VALUE_KINDS = new Set(['method', 'function', 'field', 'property', 'attribute', 'constant', 'variable', 'parameter'])
-const indexes = new Map<string, { symbols: Symbol[]; byId: Map<string, Symbol> }>()
+const indexes = new WeakMap<(typeof API_MODELS)[string], { symbols: Symbol[]; byId: Map<string, Symbol> }>()
 function indexOf(port: string) {
   const model = API_MODELS[port]
   if (!model) return undefined
-  if (!indexes.has(port)) indexes.set(port, {
+  if (!indexes.has(model)) indexes.set(model, {
     symbols: model.symbols.filter((symbol) => symbol.apiScope !== 'internal' && (symbol.product ?? 'core') === 'core'),
     byId: new Map(model.symbols.map((symbol) => [symbol.id, symbol])),
   })
-  return indexes.get(port)!
+  return indexes.get(model)!
 }
 // A name as a program writes it: no Swift argument labels, no Elixir arity.
 const bare = (name: string) => name.replace(/\(.*$/s, '').replace(/\/\d+$/, '')

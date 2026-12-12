@@ -16,9 +16,9 @@ Choose the default socket, a named socket (`-L`), or an explicit path (`-S`).
 
 ## Naming a server
 
-The examples use the Tokio `Server`: `libtmux::Server` in version 0.1.2, or
-`libtmux::tokio::Server` with the `tokio` feature in the native split. Direct
-users of `libtmux-tokio` import `libtmux_tokio::Server`.
+The examples use the Tokio client. Import `libtmux::tokio::Server` with the
+`tokio` feature in the native-client releases. Version 0.1.2 uses
+`libtmux::Server`.
 
 An explicit builder socket path or name wins over environment selection.
 Without one, `Server::new()` uses `LIBTMUX_SOCKET_PATH`, then `LIBTMUX_SOCKET`;
@@ -65,4 +65,4 @@ A restarted server can reuse a socket path while having different state. Do
 not treat a matching path as proof that a cached object still exists.
 
 [released-builder]: https://github.com/libtmux/libtmux-rs/blob/15cfa2b1845d9894c93d8025d8b83e75d756f073/crates/libtmux/src/server/builder.rs
-[native-builder]: https://github.com/libtmux/libtmux-rs/blob/master/crates/libtmux-tokio/src/server/builder.rs
+[native-builder]: https://github.com/libtmux/libtmux-rs/blob/c7b3e563a915fef16e2a6f2e0165508dd699c268/crates/libtmux-tokio/src/server/builder.rs

@@ -176,4 +176,30 @@ constant libtmux_core::option_names::DEFAULT_COMMAND: u32 = 2
     delete f.files['crates/libtmux-core/Cargo.toml']
     expect(() => rustWorkspaceLayout(f.read)).toThrow('Incomplete Rust driver layout')
   })
+
+  it('qualifies both clients inside the unified crate and keeps the blocking root an alias', async () => {
+    const f = fixture()
+    for (const name of ['libtmux-blocking', 'libtmux-tokio']) {
+      for (const file of Object.keys(f.files)) {
+        if (file.startsWith(`crates/${name}/`)) delete f.files[file]
+      }
+    }
+    f.files['crates/libtmux/src/lib.rs'] = 'pub mod blocking; pub mod tokio; pub use blocking::Server;'
+    f.files['crates/libtmux/src/blocking/mod.rs'] = 'mod capture; pub struct Server;'
+    f.files['crates/libtmux/src/blocking/capture.rs'] = 'use super::Server; impl Server { pub fn capture(&self) {} }'
+    f.files['crates/libtmux/src/tokio/mod.rs'] = 'mod server; pub use server::Server;'
+    f.files['crates/libtmux/src/tokio/server.rs'] = 'mod capture; pub struct Server;'
+    f.files['crates/libtmux/src/tokio/server/capture.rs'] = 'use super::Server; impl Server { pub async fn capture(&self) {} }'
+    f.files['crates/libtmux/docs/public-api.txt'] = `struct libtmux::Server = libtmux::blocking::Server
+struct libtmux::blocking::Server
+struct libtmux::tokio::Server
+function libtmux::blocking::Server::capture: fn(&self)
+function libtmux::tokio::Server::capture: fn(&self)
+`
+    const model = await extract(f.files)
+    expect(model.symbols.filter((symbol) => symbol.name === 'Server').map((symbol) => symbol.publicId).sort())
+      .toEqual(['libtmux.blocking.Server', 'libtmux.tokio.Server'])
+    expect(model.symbols.filter((symbol) => symbol.name === 'capture').map((symbol) => symbol.publicId).sort())
+      .toEqual(['libtmux.blocking.Server.capture', 'libtmux.tokio.Server.capture'])
+  })
 })

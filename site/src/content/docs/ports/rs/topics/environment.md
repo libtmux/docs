@@ -34,8 +34,7 @@ the current tmux objects. Select the object your operation needs:
 
 These calls use Tokio handles. Import `Server`, `Session`, `Window`, and
 `Pane` from `libtmux` in version 0.1.2, or from `libtmux::tokio` with the
-`tokio` feature in the native split. Direct users of `libtmux-tokio` import
-them from `libtmux_tokio`.
+`tokio` feature in the native-client releases.
 
 `Session::from_env`, `Window::from_env`, and `Pane::from_env` borrow an
 existing `&Server`.

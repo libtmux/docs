@@ -12,7 +12,7 @@
 import { docSummaryText, type ApiSymbol } from '@libtmux/api-model'
 import { qualifiedNameOf } from '@libtmux/api-model/modules'
 import DATA from '../data/core-home.json'
-import { API_MODELS, referenceHref } from './api-models.ts'
+import { API_MODELS, publicApiSymbol, referenceHref } from './api-models.ts'
 import { PORT_BY_SLUG } from './ports.ts'
 import type { ApiBinding } from './core-apis.ts'
 
@@ -128,10 +128,9 @@ export const CORE_HOME: Readonly<Record<string, CoreHomeEntry>> = DATA as Record
 
 function link(port: string, binding: ApiBinding, version: string, what: string, evidence?: CapabilityKey): CoreSymbolLink {
   const candidates = typeof binding === 'string' ? [binding] : binding
-  const symbols = API_MODELS[port]?.symbols ?? []
-  const id = candidates.find((candidate) => symbols.some((entry) => (entry.publicId ?? entry.id) === candidate))
-  const symbol = symbols.find((entry) => (entry.publicId ?? entry.id) === id)
-  if (!symbol || !id) throw new Error(`core-home: ${port} ${what} names ${candidates.join(' or ')}, which is not in its API model`)
+  const symbol = candidates.map((candidate) => publicApiSymbol(port, candidate)).find(Boolean)
+  if (!symbol) throw new Error(`core-home: ${port} ${what} names ${candidates.join(' or ')}, which is not in its API model`)
+  const id = symbol.publicId ?? symbol.id
   if (symbol.apiScope === 'internal' || (symbol.product ?? 'core') !== 'core') {
     throw new Error(`core-home: ${port} ${what} names ${id}, which has no core reference page`)
   }

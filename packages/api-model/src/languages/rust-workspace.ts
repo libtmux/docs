@@ -17,12 +17,13 @@ const crate = (name: string): RustCrate => ({
   name, namespace: name.replaceAll('-', '_'), root: `crates/${name}/src`,
   inventory: `crates/${name}/docs/public-api.txt`,
 })
-const drivers = ['libtmux-core', 'libtmux-blocking', 'libtmux-tokio', 'libtmux']
+const splitDrivers = ['libtmux-blocking', 'libtmux-tokio']
 
 /** Choose package boundaries from the selected source, preserving older release identities. */
 export function rustWorkspaceLayout(read: (file: string) => string | undefined): RustCrate[] | undefined {
-  if (!drivers.slice(0, 3).some((name) => read(`crates/${name}/Cargo.toml`) !== undefined)) return undefined
-  const crates = drivers.map(crate)
+  const split = splitDrivers.some((name) => read(`crates/${name}/Cargo.toml`) !== undefined)
+  if (!split && read('crates/libtmux-core/Cargo.toml') === undefined) return undefined
+  const crates = ['libtmux-core', ...(split ? splitDrivers : []), 'libtmux'].map(crate)
   for (const entry of crates) {
     const raw = read(`crates/${entry.name}/Cargo.toml`)
     const manifest = raw === undefined ? undefined : parse(raw)
@@ -31,6 +32,10 @@ export function rustWorkspaceLayout(read: (file: string) => string | undefined):
       packageInfo instanceof Date || !('name' in packageInfo) || packageInfo.name !== entry.name) {
       throw new Error(`Incomplete Rust driver layout: ${entry.name}`)
     }
+  }
+  if (!split) for (const driver of ['blocking', 'tokio']) {
+    if (read(`crates/libtmux/src/${driver}.rs`) === undefined &&
+      read(`crates/libtmux/src/${driver}/mod.rs`) === undefined) throw new Error(`Missing Rust client module: ${driver}`)
   }
   if (read('crates/tmux-workspace/Cargo.toml') !== undefined) crates.push(crate('tmux-workspace'))
   return crates
@@ -51,9 +56,16 @@ export async function extractRustWorkspace(options: {
       .filter(existsSync), revision: options.revision, options: options.options,
   })
   const models = []
+  const unified = !layout.some((entry) => splitDrivers.includes(entry.name))
   for (const entry of layout) {
+    const scopes = entry.name === 'libtmux-core' ? ['driver']
+      : unified && entry.name === 'libtmux' ? ['blocking', 'tokio'] : []
     const model = await extractProject({
       port: 'rs', root: join(options.root, entry.root), revision: options.revision, options: options.options,
+      extensionScope: (id) => {
+        const module = id.replace(/^src\./, '').split('.')[0]
+        return scopes.includes(module) ? module : ''
+      },
     })
     const qualify = (id: string) => `${entry.namespace}.${id.replace(/^src\./, '')}`
     for (const symbol of model.symbols) {
