@@ -291,6 +291,27 @@ html { font-size: clamp(1rem, 1rem + (100vw - 120rem) / 480, 1.25rem); }
   .expressive-code .frame .copy button::after { margin: calc((var(--touch-target) - 1.55rem) / 2); }
 }
 
+/* The mark after an external link stays with the link's last character. The shell draws it as an inline-block, and a
+   line may break before an inline-block, so at 360 and 375 the mark could wrap onto a line of its own. Here it is an
+   inline box that holds one combining grapheme joiner (U+034F, zero width). The joiner belongs to the last
+   character's grapheme, so a line breaks neither between them nor, under `overflow-wrap: anywhere`, after that
+   character without the mark; the mark never hangs past the container's edge. The alt text is empty, so the link's
+   accessible name stays as written. The box is .8em wide through padding; a flex or grid link blockifies it, so
+   border-box keeps that width. An inline box is masked over its content area, which is centred on the text; the
+   -.025em shift puts the mark where the inline-block sat. The rules that suppress the mark (`content: none`) are
+   more specific and still win; print keeps a11y-print.css, which writes the address instead. */
+@media screen {
+  html a[data-external-link]:not([data-external-link-icon])::after {
+    content: '\034f';
+    content: '\034f' / '';
+    display: inline;
+    box-sizing: border-box;
+    padding-inline-end: .8em;
+    vertical-align: -.025em;
+    line-height: 0;
+  }
+}
+
 /* Header controls are already visible above the reserved reading area. Do not
    scroll the document to bring a focused control out from behind the header. */
 html:has(.site-header :focus) {

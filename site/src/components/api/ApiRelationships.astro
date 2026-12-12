@@ -98,7 +98,7 @@ const callSource = (section: ApiRelationshipSection, symbol: ApiSymbol) => !mode
     {section.items.map((symbol) => <li>
       <span><ApiBadge label={nativeKind(symbol, model?.port)} variant="kind" value={nativeKind(symbol, model?.port)} compact preview={false} /><a class="api-member-link" href={hrefFor(symbol)}>{qualifiedNameOf(symbol)}</a></span>
       <span class="api-member-badges"><ApiBadge label={nativeKind(symbol, model?.port)} variant="kind" value={nativeKind(symbol, model?.port)} plain /></span>
-      {callSource(section, symbol) && <a class="text-xs" href={callSource(section, symbol)}>Call site ↗</a>}
+      {callSource(section, symbol) && <a class="text-xs" href={callSource(section, symbol)}>Call site</a>}
     </li>)}
   </ul>
 </RelationshipCollection>)}

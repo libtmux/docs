@@ -1,6 +1,6 @@
 import { newCheckContext } from './browser-context.mjs'
 import assert from 'node:assert/strict'
-import { CONCEPT_DESCRIPTION, workspaceInstallGuidance, PORT_BY_SLUG } from '../src/lib/ports.ts'
+import { CONCEPT_DESCRIPTIONS, workspaceInstallGuidance, PORT_BY_SLUG } from '../src/lib/ports.ts'
 
 /**
  * A product's status is a dismissible bar under the header, the release bar's
@@ -18,9 +18,9 @@ const IN_DEVELOPMENT = 'Server behavior and tool contracts may change. Tool avai
 
 /** [port, page below its version root, bar id, badge, sentence] */
 const PAGES = [
-  ['ocaml', 'workspace/', 'workspace-concept', 'Concept example', CONCEPT_DESCRIPTION],
-  ['java', 'mcp/', 'mcp-concept', 'Concept example', CONCEPT_DESCRIPTION],
-  ['rs', 'mcp/tools/', 'mcp-concept', 'Concept example', CONCEPT_DESCRIPTION],
+  ['ocaml', 'workspace/', 'workspace-concept', 'Concept example', CONCEPT_DESCRIPTIONS.workspace],
+  ['java', 'mcp/', 'mcp-concept', 'Concept example', CONCEPT_DESCRIPTIONS.mcp],
+  ['rs', 'mcp/tools/', 'mcp-concept', 'Concept example', CONCEPT_DESCRIPTIONS.mcp],
   ['py', 'mcp/', 'mcp-in-development', 'In development', IN_DEVELOPMENT],
 ]
 const url = (base, port, path) => `${base}/${port}/${servedVersion(port)}/${path}`

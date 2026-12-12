@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { afterEach, describe, expect, it } from 'vitest'
 import { Window } from 'happy-dom'
 import { installExternalLinks } from '../public/_shell/external-links.js'
@@ -88,5 +89,21 @@ describe('shared external link hints', () => {
     disposals.push(cleanup)
     expect(doc.getElementById('protocol')!.getAttribute('title')).toBe('View on docs.python.org — Python reference')
     expect(doc.getElementById('protocol')!.getAttribute('aria-description')).toBe('More detail. External site: docs.python.org')
+  })
+})
+
+describe('the mark after an external link', () => {
+  it('stays with the last character: an inline box that holds a combining grapheme joiner, as wide as the shell\'s mark', () => {
+    const css = readFileSync(new URL('../src/styles/global.css', import.meta.url), 'utf8')
+    const rule = /@media screen \{\s*html a\[data-external-link\]:not\(\[data-external-link-icon\]\)::after \{([^}]*)\}/.exec(css)?.[1]
+    expect(rule, 'global.css restyles the shell mark for screens only; print keeps a11y-print.css').toBeDefined()
+    // U+034F joins the last grapheme, so no line break falls before the mark; an inline-block has one.
+    expect(rule).toContain("content: '\\034f';")
+    // The empty alt text keeps the joiner out of the link's accessible name.
+    expect(rule).toContain("content: '\\034f' / '';")
+    expect(rule).toMatch(/display: inline;/)
+    // The shell sets the box to .8em; as border-box, the padding is that width in an inline box and in a flex item alike.
+    expect(rule).toMatch(/box-sizing: border-box;/)
+    expect(rule).toMatch(/padding-inline-end: \.8em;/)
   })
 })

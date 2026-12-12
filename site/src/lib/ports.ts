@@ -21,8 +21,14 @@ export const DOC_PRODUCTS = {
 
 export type DocProduct = keyof typeof DOC_PRODUCTS
 
-/** Support scope is independent of a package's release maturity. */
-export const CONCEPT_DESCRIPTION = 'A working example of the core library. It can change without notice.'
+/**
+ * What a concept notice says, one sentence per product so that a page names
+ * its own product. Support scope is independent of a package's release maturity.
+ */
+export const CONCEPT_DESCRIPTIONS: Readonly<Record<DocProduct, string>> = {
+  mcp: 'The MCP server is a working example. It can change without notice.',
+  workspace: 'The Workspace Manager is a working example. It can change without notice.',
+}
 
 /**
  * Where a port's package is published, for the links row on its pages.
@@ -1856,7 +1862,7 @@ export function productIsConcept(port: Port, product: DocProduct): boolean {
 
 export function productConceptNotice(port: Port, product: DocProduct): { title: string; body: string } | undefined {
   return productIsConcept(port, product)
-    ? { title: `${DOC_PRODUCTS[product].label} concept example`, body: CONCEPT_DESCRIPTION }
+    ? { title: `${DOC_PRODUCTS[product].label} concept example`, body: CONCEPT_DESCRIPTIONS[product] }
     : undefined
 }
 
