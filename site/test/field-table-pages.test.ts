@@ -226,7 +226,7 @@ describe('the narrow layout of a table of fields', () => {
     const rule = (selector: string) => Object.assign({}, ...parseRules(prose).filter((entry) => entry.selectors.includes(selector)).map((entry) => entry.declarations))
     expect(rule('.prose :where(th)')['white-space']).toBe('nowrap')
     expect(rule('.prose :where(td)')['min-width']).toBe('6rem')
-    expect(rule('.prose :where(table)').display).toBe('block')
+    expect(rule('.prose :where(table, [data-capability-matrix])').display).toBe('block')
   })
 
   it.each([

@@ -67,7 +67,7 @@ describe('heading scale', () => {
 
   it('caps prose blocks at the prose measure and leaves tables and code frames alone', () => {
     expect(rule('.prose :where(p, ul, ol, dl, blockquote)')['max-width']).toBe('var(--measure-prose, 72ch)')
-    expect(rule('.prose :where(table)')['max-width']).toBe('100%')
+    expect(rule('.prose :where(table, [data-capability-matrix])')['max-width']).toBe('100%')
   })
 
   it('gives an API declaration inside prose the reference measure, not the prose one', () => {
@@ -156,8 +156,8 @@ describe('guide directories', () => {
 })
 
 describe('tables', () => {
-  it('scrolls inside a bordered box with a fade at the clipped edge', () => {
-    const table = rule('.prose :where(table)')
+  it('gives tables and capability matrices a scrolling box with a fade at the clipped edge', () => {
+    const table = rule('.prose :where(table, [data-capability-matrix])')
     expect(table['overflow-x']).toBe('auto')
     expect(table.border).toContain('1px solid')
     // Two covers that follow the content and two shadows that stay put.
