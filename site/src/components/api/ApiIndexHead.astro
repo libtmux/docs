@@ -9,6 +9,7 @@
 import { API_MODELS } from '../../lib/api-models'
 import { countsSentence, firstIndexLetter, indexCounts, sourceRevision } from '../../lib/api-index-head'
 import { PORT_BY_SLUG } from '../../lib/ports'
+import { capabilityPorts } from '../../lib/tmux-capabilities'
 
 interface Props {
   port: string
@@ -20,9 +21,11 @@ const model = API_MODELS[port]
 const counts = model ? indexCounts(model) : []
 const host = PORT_BY_SLUG[port]?.ecosystemHost
 const revision = model ? sourceRevision(model) : undefined
+const capabilitiesHref = capabilityPorts().includes(port) ? `${base.replace(/\/?$/, '/')}capabilities/` : undefined
 const azHref = model ? `${base.replace(/\/?$/, '/')}symbols/${firstIndexLetter(model)}/` : undefined
 ---
 {counts.length > 0 && <p class="api-index-counts">{countsSentence(counts)}.</p>}
+{capabilitiesHref && <p class="api-index-counts"><a href={capabilitiesHref}>tmux capabilities</a>: the tmux releases this library's optional features need.</p>}
 <div class="api-index-view-row">
   <nav class="api-index-view" aria-label="View of the reference">
     <a href="?view=area" aria-current="page">By area</a>

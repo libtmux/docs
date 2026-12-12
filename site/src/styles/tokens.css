@@ -39,6 +39,12 @@
   --aside-caution-ink: oklch(0.48 0.12 70);
   --aside-danger-ink: oklch(0.48 0.16 20);
 
+  /* A capability's state takes the ink of an aside: a tip for what works, a note for a workaround, a caution for another path, a danger for a refusal. Declared here, on the element the dark inks override, so each follows the scheme. */
+  --capability-supported: var(--aside-tip-ink);
+  --capability-workaround: var(--aside-note-ink);
+  --capability-fallback: var(--aside-caution-ink);
+  --capability-refused: var(--aside-danger-ink);
+
   /* Outline modifier badges. */
   --mod-async-fg: #7c3aed;
   --mod-async-border: #a78bfa;

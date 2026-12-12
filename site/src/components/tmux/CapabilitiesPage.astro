@@ -1,0 +1,162 @@
+---
+/**
+ * What each port's optional tmux features need, generated from the
+ * `capabilities.json` each port publishes.
+ *
+ * In a port build: that port's features against every tmux release from its
+ * floor, with the API each one gates. In the root build: each feature against
+ * every port that records one. No row or cell is written here; see
+ * `lib/tmux-capabilities.ts`.
+ */
+import CapabilityMatrix from './CapabilityMatrix.astro'
+import SectionHeading from '../SectionHeading.astro'
+import DocsLayout from '../../layouts/DocsLayout.astro'
+import { DEFAULT_LOCALE, localeRoot } from '../../i18n/locales'
+import { CONTRIBUTE_BRANCH, CONTRIBUTE_REPO } from '../../i18n/contribute'
+import { PORT_BY_SLUG, portPageUrl, referenceUrl } from '../../lib/ports'
+import { MAP_LABEL, WORKAROUND_MAP_LABEL } from '../../lib/tmux-capability-cells'
+import { buildTarget, linkedVersionFor } from '../../lib/versions'
+import { referenceHref } from '../../lib/api-models'
+import { tmuxManual, tmuxManualUrl } from '../../lib/tmux-manual-data'
+import {
+  capabilityFloor,
+  capabilitySource,
+  emptyPorts,
+  mapRows,
+  portColumns,
+  portName,
+  portRows,
+  releaseGroups,
+  unrecordedPorts,
+  workaroundMapRows,
+  type Row,
+} from '../../lib/tmux-capabilities'
+
+interface Link { label: string; href?: string }
+
+interface Props { port?: string }
+const { port } = Astro.props as Props
+const version = buildTarget(process.env).version
+const name = port ? portName(port) : 'libtmux'
+const referenceBase = port ? referenceUrl(PORT_BY_SLUG[port], version) : `${localeRoot(DEFAULT_LOCALE)}reference/`
+const pagePath = 'reference/capabilities'
+const pageUrl = `${referenceBase}capabilities/`
+const title = 'tmux capabilities'
+const description = port
+  ? `The tmux releases ${name}'s optional features need, generated from its capabilities.json.`
+  : 'The tmux release each libtmux port needs for its optional features, generated from each port\'s capabilities.json.'
+
+const floor = port ? capabilityFloor(port) : undefined
+const source = port ? capabilitySource(port) : undefined
+const { capabilities, workarounds } = port
+  ? portRows(port)
+  : { capabilities: mapRows(), workarounds: workaroundMapRows() }
+const portPage = (slug: string) => portPageUrl(PORT_BY_SLUG[slug], linkedVersionFor(slug), pagePath)
+const columns = port ? releaseGroups(port) : portColumns(portPage)
+const group = (rows: Row[], label: string, id: string) => (rows.length ? [{ depth: 2, slug: id, text: label }, ...rows.map((row) => ({ depth: 3, slug: row.anchor, text: row.label }))] : [])
+const headings = [...group(capabilities, 'Capabilities', 'capabilities'), ...group(workarounds, 'Release workarounds', 'workarounds')]
+
+const manualCommands = new Set(tmuxManual('latest').commands.map((command) => command.name))
+/** A name's reference page: the port's own, else its API dependency's, in the order the generator resolved it. */
+const apiLink = (id: string): Link => ({
+  label: id,
+  href: port ? [port, ...(PORT_BY_SLUG[port]?.apiDependencies ?? [])].map((owner) => referenceHref(owner, id, owner === port ? version : undefined)).find(Boolean) : undefined,
+})
+/** A tmux command, linked to its page in the manual when the manual has one. */
+const commandLink = (command: Row['commands'][number]): Link => ({
+  label: [command.command, ...(command.flags ?? [])].join(' '),
+  href: manualCommands.has(command.command) ? tmuxManualUrl('latest', command.command) : undefined,
+})
+const facts = (row: Row): [string, Link[]][] => [
+  ['Error', row.error ? [apiLink(row.error)] : []],
+  ['API', row.apis.map(apiLink)],
+  ['Commands', row.commands.map(commandLink)],
+].filter(([, links]) => links.length > 0) as [string, Link[]][]
+const capitalize = (text: string) => text[0].toUpperCase() + text.slice(1)
+const kinds = [
+  { id: 'capabilities', heading: 'Capabilities', rows: capabilities, rowHeader: 'Capability', olderLabel: 'Otherwise', mapLabels: MAP_LABEL,
+    caption: port ? `${name} capabilities by tmux release` : 'Capabilities by port' },
+  { id: 'workarounds', heading: 'Release workarounds', rows: workarounds, rowHeader: 'Workaround', olderLabel: 'On those', mapLabels: WORKAROUND_MAP_LABEL,
+    intro: 'A tmux release that gets one command wrong. The library repairs the result, or refuses the call, on those releases only.',
+    caption: port ? `${name} workarounds by tmux release` : 'Release workarounds by port' },
+]
+const unrecorded = unrecordedPorts().map(portName)
+const empty = emptyPorts().map(portName)
+const list = new Intl.ListFormat('en', { type: 'conjunction' })
+const manifestHref = source ? `https://github.com/${source.repo}/blob/${source.ref}/${source.path}` : undefined
+---
+
+<DocsLayout
+  title={title}
+  description={description}
+  port={port}
+  version={version}
+  pagePath={pagePath}
+  sourcePath={pagePath}
+  locale={DEFAULT_LOCALE}
+  locales={[DEFAULT_LOCALE]}
+  searchable
+  headings={headings}
+  pageSource={{ repo: CONTRIBUTE_REPO, ref: CONTRIBUTE_BRANCH, path: 'site/src/data/tmux-capabilities.json' }}
+  breadcrumbs={[
+    { name, url: port ? portPageUrl(PORT_BY_SLUG[port], version) : localeRoot(DEFAULT_LOCALE) },
+    { name: 'API reference', url: referenceBase },
+    { name: title, url: pageUrl },
+  ]}
+  navigation={port ? undefined : [
+    { type: 'link', label: 'API reference', href: referenceBase },
+    { type: 'link', label: title, href: pageUrl },
+  ]}
+>
+  {port ? (
+    <p>
+      {name} requires tmux {floor} or newer. Each feature below needs a newer release, or is affected by a
+      defect in one. The tables and links on this page come from the library's
+      <a href={manifestHref}> <code>capabilities.json</code></a>, read at the revision this reference documents.
+    </p>
+  ) : (
+    <>
+      <p>
+        Some libtmux features need a tmux release newer than a library's minimum. Each cell below gives the
+        release a port needs; the sections say what the library does on an earlier one. The tables come from the
+        <code> capabilities.json</code> each port publishes, read at the revision its API reference documents.
+      </p>
+      {(unrecorded.length > 0 || empty.length > 0) && (
+        <p>
+          {unrecorded.length > 0 && <>{list.format(unrecorded)} {unrecorded.length === 1 ? 'has' : 'have'} no <code>capabilities.json</code> at the documented revision, so {unrecorded.length === 1 ? 'it is' : 'they are'} not listed. That is not a statement about {unrecorded.length === 1 ? 'its' : 'their'} behavior. </>}
+          {empty.length > 0 && <>{list.format(empty)} publish{empty.length === 1 ? 'es' : ''} one that records no optional feature and no release workaround.</>}
+        </p>
+      )}
+    </>
+  )}
+
+  {kinds.map((kind) => kind.rows.length > 0 && (
+    <>
+      <SectionHeading id={kind.id}>{kind.heading}</SectionHeading>
+      {kind.intro && <p>{kind.intro}</p>}
+      <CapabilityMatrix caption={kind.caption} columns={columns} rows={kind.rows} rowHeader={kind.rowHeader} labels={port ? undefined : kind.mapLabels} />
+      {kind.rows.map((row) => (
+        <section class="capability-section">
+          <SectionHeading level={3} id={row.anchor}>{row.label}</SectionHeading>
+          <p>{row.summary}</p>
+          <dl class="capability-facts">
+            <dt>tmux</dt><dd>{row.requirement}</dd>
+            <dt>{kind.olderLabel}</dt><dd>{capitalize(row.older)}</dd>
+            {facts(row).map(([label, links]) => <><dt>{label}</dt><dd>{links.map((link) => link.href ? <a href={link.href}><code>{link.label}</code></a> : <code>{link.label}</code>)}</dd></>)}
+          </dl>
+        </section>
+      ))}
+    </>
+  ))}
+
+  {port && capabilities.length + workarounds.length === 0 && (
+    <p>{name}'s manifest lists no optional feature and no release workaround, so nothing here needs more than tmux {floor}.</p>
+  )}
+</DocsLayout>
+
+<style is:global>
+  .capability-facts { display: grid; grid-template-columns: 7rem minmax(0, 1fr); align-items: baseline; gap: 0.5rem 1rem; margin-block: 0.75rem 1.5rem; font-size: 0.875rem; }
+  .capability-facts :is(dt, dd) { margin: 0; }
+  .capability-facts dt { color: var(--color-muted); font-weight: 500; }
+  .capability-facts dd { display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; }
+</style>

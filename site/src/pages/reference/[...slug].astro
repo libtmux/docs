@@ -1,10 +1,12 @@
 ---
 import type { ApiModel, ApiSymbol } from '@libtmux/api-model'
 import ApiReference from '../../components/api/ApiReference.astro'
+import CapabilitiesPage from '../../components/tmux/CapabilitiesPage.astro'
 import { API_MODELS, apiSymbolById, pageSlug } from '../../lib/api-models'
 import { DEFAULT_LOCALE } from '../../i18n/locales'
 import { buildLocale } from '../../i18n/resolve'
 import { coreApiSymbols } from '../../lib/product-api'
+import { capabilityPorts, recordingPorts } from '../../lib/tmux-capabilities'
 
 export async function getStaticPaths() {
   // The default locale only. The reference is not translated — a
@@ -16,19 +18,22 @@ export async function getStaticPaths() {
   // type `undefined`, and every push after it fails.
   const paths: {
     params: { slug: string | undefined }
-    props: { port: string | undefined; ownerId: string | undefined; searchable?: boolean }
+    props: { port: string | undefined; ownerId: string | undefined; searchable?: boolean; capabilities?: true }
   }[] = []
+  // The tmux capabilities page, where a port publishes a manifest at its documented revision; the root build compares the ports.
+  const capabilities = (port: string | undefined) => ({ params: { slug: 'capabilities' }, props: { port, ownerId: undefined, capabilities: true as const } })
 
   // The root build carries the hub alone: one page listing every port's
   // reference. Each port's own tree is built inside that port's shell, where
   // `base` is already `/<port>/<version>/`, so these routes need no port
   // segment of their own.
   const buildPort = process.env.LIBTMUX_DOCS_PORT
-  if (!buildPort) return [{ params: { slug: undefined }, props: { port: undefined, ownerId: undefined } }]
+  if (!buildPort) return [{ params: { slug: undefined }, props: { port: undefined, ownerId: undefined } }, ...(recordingPorts().length ? [capabilities(undefined)] : [])]
 
   const model = API_MODELS[buildPort]
   if (!model) return []
   paths.push({ params: { slug: undefined }, props: { port: buildPort, ownerId: undefined } })
+  if (capabilityPorts().includes(buildPort)) paths.push(capabilities(buildPort))
 
   // Core only. The Workspace Manager and the MCP server are separately
   // versioned packages with references of their own, under their own section
@@ -47,11 +52,14 @@ export async function getStaticPaths() {
       props: { port: buildPort, ownerId: owner.id },
     })
   }
+  const taken = paths.filter((path) => path.params.slug === 'capabilities')
+  if (taken.length > 1) throw new Error(`A ${buildPort} reference page is at reference/capabilities/, where the tmux capabilities page is served`)
   return paths
 }
 
-const { port, ownerId, model: directModel, owner: directOwner, searchable } = Astro.props as {
+const { port, ownerId, model: directModel, owner: directOwner, searchable, capabilities } = Astro.props as {
   port?: string
+  capabilities?: true
   ownerId?: string
   model?: ApiModel
   owner?: ApiSymbol
@@ -60,4 +68,4 @@ const { port, ownerId, model: directModel, owner: directOwner, searchable } = As
 const model = directModel ?? (port ? API_MODELS[port] : undefined)
 const owner = directOwner ?? (model && ownerId ? apiSymbolById(model, ownerId) : undefined)
 ---
-<ApiReference model={model} owner={owner} searchable={searchable} />
+{capabilities ? <CapabilitiesPage port={port} /> : <ApiReference model={model} owner={owner} searchable={searchable} />}

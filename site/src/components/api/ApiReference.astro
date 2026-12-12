@@ -62,6 +62,7 @@ import SymbolName from '../../components/api/SymbolName.astro'
 import '../../styles/api.css'
 import '../../styles/vendor/gp-sphinx-api.css'
 import { tmuxManualUrl } from '../../lib/tmux-manual-data'
+import { recordingPorts } from '../../lib/tmux-capabilities'
 import type { ResolvedUsage } from '../../lib/tmux-reference'
 import TmuxUsage from '../tmux/TmuxUsage.astro'
 
@@ -564,6 +565,7 @@ const bases = owner && 'extends' in owner ? owner.extends ?? [] : []
         !glossary && !owner && !model && (
           <>
             <p class="mt-3"><a href={tmuxManualUrl()}>tmux manual</a>: command flags and behavior by tmux version.</p>
+            {recordingPorts().length > 0 && <p class="mt-3"><a href={withRoot('/reference/capabilities/')}>tmux capabilities</a>: the tmux release each port needs for its optional features.</p>}
             <p class="mt-3 max-w-2xl">
               Choose a language to browse its public types, functions, and
               members, with signatures, examples, and links to related guides.

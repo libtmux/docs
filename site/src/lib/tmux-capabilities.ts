@@ -1,0 +1,179 @@
+/**
+ * Rows for the tmux capability tables, computed from `data/tmux-capabilities.json`.
+ *
+ * `scripts/gen-tmux-capabilities.mjs` writes that file from each port's own
+ * `capabilities.json`, read at the revision of the port's API model. Nothing
+ * here stores a cell: each state comes from an entry's `since`, `except`,
+ * `releases` and `handling` against the release columns.
+ */
+import {
+  capabilityState,
+  compareTmuxVersions,
+  workaroundState,
+  type CapabilityEntry,
+  type CellState,
+  type Workaround,
+} from '@libtmux/api-model/tmux-capabilities'
+import data from '../data/tmux-capabilities.json'
+import { PORTS, PORT_BY_SLUG } from './ports'
+import { HANDLING_WORDS, WORKAROUND_WORDS, acrossPorts, requirement } from './tmux-capability-cells'
+import type { Cell, Column, Row } from './tmux-capability-cells'
+
+export type { Cell, Column, Row } from './tmux-capability-cells'
+
+/** A gated feature or a release workaround; only a capability has `since`. */
+type Gate = CapabilityEntry | Workaround
+
+interface PortEntry {
+  repo: string
+  revision: string
+  floor: { minimum: string }
+  capabilities: CapabilityEntry[]
+  workarounds: Workaround[]
+}
+
+const DATA = data as unknown as { tmux: { repo: string; releases: string[] }; ports: Record<string, PortEntry> }
+
+/** A workaround's cell: what the library does on the releases the cell names. */
+const STATE_OF = { refuse: 'refused', repair: 'workaround' } as const
+/** A capability's cell in a table of ports: what the library does before the release the cell names. */
+const MAP_STATE = { refuse: 'supported', fallback: 'fallback', repair: 'repaired' } as const
+
+const isCapability = (gate: Gate): gate is CapabilityEntry => 'since' in gate
+const gatesOf = (port: string): Gate[] => [...DATA.ports[port].capabilities, ...DATA.ports[port].workarounds]
+const stateOf = (gate: Gate, release: string): CellState => (isCapability(gate) ? capabilityState(gate, release) : workaroundState(gate, release))
+const olderOf = (gate: Gate) => (isCapability(gate) ? HANDLING_WORDS[gate.handling] : WORKAROUND_WORDS[gate.handling])
+/** A workaround's anchor keeps its own namespace, because ids are unique within one port and not across ports. */
+const anchorOf = (gate: Gate) => (isCapability(gate) ? gate.id : `workaround-${gate.id}`)
+
+export const portName = (slug: string): string => PORT_BY_SLUG[slug]?.name ?? slug
+
+/** Ports that publish a manifest at the revision their model is pinned to, in the site's port order. */
+export function capabilityPorts(): string[] {
+  return PORTS.map((port) => port.slug).filter((slug) => slug in DATA.ports)
+}
+
+/** Ports that record at least one gated feature or release workaround, which is what a map has a column for. */
+export function recordingPorts(): string[] {
+  return capabilityPorts().filter((slug) => gatesOf(slug).length > 0)
+}
+
+/** Ports that publish a manifest and record neither a gated feature nor a release workaround. */
+export function emptyPorts(): string[] {
+  return capabilityPorts().filter((slug) => gatesOf(slug).length === 0)
+}
+
+/** Ports with a manifest of their own that have none at the revision their model is pinned to. Wrapper libraries share their parent's. */
+export function unrecordedPorts(): string[] {
+  return PORTS.filter((port) => !port.parentLibrary && !(port.slug in DATA.ports)).map((port) => port.slug)
+}
+
+export function capabilityFloor(port: string): string | undefined {
+  return DATA.ports[port]?.floor.minimum
+}
+
+/** Where the port's manifest was read: the repository, the revision and the file. */
+export function capabilitySource(port: string): { repo: string; ref: string; path: string } | undefined {
+  const entry = DATA.ports[port]
+  return entry ? { repo: entry.repo, ref: entry.revision, path: 'capabilities.json' } : undefined
+}
+
+const releaseLabel = (version: string) => version.replace(/^next-/, 'next ')
+const releaseTitle = (version: string) => (version.startsWith('next-') ? `tmux ${version}, the development build` : `tmux ${version}`)
+
+/**
+ * Release columns from a port's floor, with neighbours merged where no cell
+ * changes. A column per run of identical releases ("3.5 – 3.6b") keeps every
+ * column the same width and every change visible.
+ */
+export function releaseGroups(port: string): Column[] {
+  const entry = DATA.ports[port]
+  if (!entry) return []
+  const signature = (release: string) => gatesOf(port).map((gate) => stateOf(gate, release)).join()
+  const groups: string[][] = []
+  for (const release of DATA.tmux.releases.filter((version) => compareTmuxVersions(version, entry.floor.minimum) >= 0)) {
+    const last = groups.at(-1)
+    if (last && signature(last[0]) === signature(release)) last.push(release)
+    else groups.push([release])
+  }
+  return groups.map((group) => ({
+    key: group[0],
+    label: group.length === 1 ? releaseLabel(group[0]) : `${releaseLabel(group[0])} – ${releaseLabel(group.at(-1)!)}`,
+    title: group.length === 1 ? releaseTitle(group[0]) : `tmux ${group.join(', ')}`,
+  }))
+}
+
+/** One port's capabilities and workarounds against its release columns. */
+export function portRows(port: string): { capabilities: Row[]; workarounds: Row[] } {
+  const entry = DATA.ports[port]
+  if (!entry) return { capabilities: [], workarounds: [] }
+  const columns = releaseGroups(port)
+  const row = (gate: Gate): Row => ({
+    anchor: anchorOf(gate),
+    label: gate.name,
+    summary: gate.summary,
+    cells: columns.map((column) => ({ state: stateOf(gate, column.key) })),
+    apis: gate.apis,
+    error: gate.error,
+    commands: gate.commands,
+    requirement: requirement(gate),
+    older: olderOf(gate),
+  })
+  return { capabilities: entry.capabilities.map(row), workarounds: entry.workarounds.map(row) }
+}
+
+/** One column per port that records something, linked to that port's page when `href` says where. */
+export function portColumns(href?: (port: string) => string | undefined): Column[] {
+  return recordingPorts().map((slug) => ({ key: slug, label: portName(slug), title: portName(slug), href: href?.(slug) }))
+}
+
+/** The gates of every port that share one id, with the ports that declare them. */
+function byId(gates: (port: string) => Gate[], keep: (gate: Gate) => boolean = () => true): Map<string, Map<string, Gate>> {
+  const slots = new Map<string, Map<string, Gate>>()
+  for (const port of recordingPorts()) {
+    for (const gate of gates(port).filter(keep)) slots.set(gate.id, (slots.get(gate.id) ?? new Map()).set(port, gate))
+  }
+  return slots
+}
+
+/**
+ * Gates by port: each cell names the release a port needs, or the releases
+ * it works around, so a reader can tell whether a feature works on their tmux
+ * without opening a page for each port.
+ */
+function acrossRows(slots: Map<string, Map<string, Gate>>): Row[] {
+  const ports = recordingPorts()
+  return [...slots.values()].map((present) => {
+    const [first] = present.values()
+    return {
+      anchor: anchorOf(first),
+      label: first.name,
+      summary: first.summary,
+      cells: ports.map((port): Cell => {
+        const gate = present.get(port)
+        if (!gate) return { state: 'absent' }
+        if (!isCapability(gate)) return { state: STATE_OF[gate.handling], text: gate.releases.join(', '), detail: requirement(gate) }
+        return { state: MAP_STATE[gate.handling], text: `${gate.since}+`, detail: requirement(gate) }
+      }),
+      apis: [],
+      commands: first.commands,
+      requirement: acrossPorts([...present].map(([port, gate]) => [port, requirement(gate)]), portName),
+      older: acrossPorts([...present].map(([port, gate]) => [port, olderOf(gate)]), portName),
+    }
+  })
+}
+
+const capabilitiesOf = (port: string): Gate[] => DATA.ports[port].capabilities
+const workaroundsOf = (port: string): Gate[] => DATA.ports[port].workarounds
+
+/** Capabilities by port, for the page that compares ports. */
+export const mapRows = (): Row[] => acrossRows(byId(capabilitiesOf))
+
+/** Release workarounds by port. */
+export const workaroundMapRows = (): Row[] => acrossRows(byId(workaroundsOf))
+
+/** The gates of every port that name a tmux command, by port: the shape of a compatibility table on the command's page. */
+export function commandRows(command: string): Row[] {
+  const names = (gate: Gate) => gate.commands.some((c) => c.command === command)
+  return [...acrossRows(byId(capabilitiesOf, names)), ...acrossRows(byId(workaroundsOf, names))]
+}
