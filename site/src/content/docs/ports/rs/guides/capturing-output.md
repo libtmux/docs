@@ -29,7 +29,8 @@ empty directory.
 
 ```console
 $ cargo init --name libtmux-capture &&
-  cargo add --git https://github.com/libtmux/libtmux-rs --rev f35a93d58170b530c36d90d1a6f35d08c93e7340 libtmux
+  cargo add --git https://github.com/libtmux/libtmux-rs \
+    --rev f35a93d58170b530c36d90d1a6f35d08c93e7340 libtmux
 ```
 
 Replace the contents of the file below. The program waits up to five seconds for
@@ -54,15 +55,22 @@ fn main() -> Result<(), Box<dyn Error>> {
         println!("existing: {}", session.name().to_string_lossy());
     }
 
-    let request = NewSession::new("first-script").command("printf 'ready\\n'; exec cat");
-    let lines = server.with_session(request, |session| -> Result<_, Box<dyn Error>> {
-        let pane = session.panes()?.pop().ok_or("the session has no pane")?;
-        let seen = pane.wait_for_text("ready", Duration::from_secs(5))?;
-        if seen != PaneWait::Arrived {
-            return Err(format!("waiting for output returned {seen:?}").into());
-        }
-        Ok(pane.capture()?)
-    })?;
+    let request =
+        NewSession::new("first-script").command("printf 'ready\\n'; exec cat");
+    let lines = server.with_session(
+        request,
+        |session| -> Result<_, Box<dyn Error>> {
+            let pane =
+                session.panes()?.pop().ok_or("the session has no pane")?;
+            let seen = pane.wait_for_text("ready", Duration::from_secs(5))?;
+            if seen != PaneWait::Arrived {
+                return Err(
+                    format!("waiting for output returned {seen:?}").into()
+                );
+            }
+            Ok(pane.capture()?)
+        },
+    )?;
 
     let first = lines.first().ok_or("the pane printed nothing")?;
     println!("pane printed: {}", first.to_string_lossy());
