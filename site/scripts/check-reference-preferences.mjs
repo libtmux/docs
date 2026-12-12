@@ -297,13 +297,16 @@ export async function checkHeaderLinksRender(browser, base, { path = '/rs/latest
       if (script) await context.addInitScript(script)
     }
     const page = await context.newPage()
-    page.setDefaultTimeout(process.env.CI ? 20000 : 10000)
+    const timeout = process.env.CI ? 20000 : 10000
+    page.setDefaultTimeout(timeout)
     // A slow device draws frames while the parser is still inside the header.
     // A sixth of the CPU makes such a frame happen on every load.
     const cpu = javaScriptEnabled && browser.browserType().name() === 'chromium' ? await context.newCDPSession(page) : null
-    await cpu?.send('Emulation.setCPUThrottlingRate', { rate: 6 })
+    const rate = 6
+    await cpu?.send('Emulation.setCPUThrottlingRate', { rate })
     try {
-      await page.goto(`${base}${path}`)
+      // Chromium parses the whole landing at the reduced rate. Only navigation needs that allowance.
+      await page.goto(`${base}${path}`, { timeout: cpu ? rate * timeout : timeout })
       await page.waitForFunction(() => document.fonts.status === 'loaded')
       if (javaScriptEnabled) {
         await page.waitForSelector('details[data-header-picker][data-enhanced]', { state: 'attached' })
