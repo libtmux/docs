@@ -62,6 +62,7 @@ const isOperator = (text: string) => /^(->|=>|<:|:>)$/.test(text)
         href={span.link.href}
         class:list={['api-type-link', span.link.typeParameter ? 'api-type-parameter-name' : span.declaration && 'api-parameter-name', span.role && `api-${span.role}`, chip && 'api-literal api-literal--link', span.enclosingContext && 'api-signature-context']}
         rel={span.link.external ? 'nofollow noopener' : undefined}
+        data-external-link={span.link.external ? URL.parse(span.link.href)?.hostname : undefined}
         title={span.link.external ? `${span.text} (${span.link.project ?? "external"})` : span.link.symbol ? qualifiedNameOf(span.link.symbol)
           : span.link.typeParameter ? `${span.link.typeParameter.parameter.name}, a type parameter of ${qualifiedNameOf(span.link.typeParameter.owner)}` : undefined}
         data-type-parameter={span.link.typeParameter?.parameter.name}

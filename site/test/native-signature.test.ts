@@ -118,6 +118,10 @@ it('renders Erlang compiler references with exact native declarations and Markdo
           expect(links).toContain(href(model.symbols.find((entry) => entry.id === target)!))
         }
         expect(links).toContain('https://www.erlang.org/doc/apps/kernel/file.html#t:filename_all/0')
+        for (const link of element.querySelectorAll('a.api-type-link')) {
+          const external = link.getAttribute('href')?.startsWith('https://www.erlang.org/')
+          expect(link.getAttribute('data-external-link')).toBe(external ? 'www.erlang.org' : null)
+        }
       }
       const markdown = await symbolMarkdownWithLayout({ model, symbol, index })
       expect(fromMarkdown(markdown).children.find((node) => node.type === 'code')).toMatchObject({ value: sig.raw })
