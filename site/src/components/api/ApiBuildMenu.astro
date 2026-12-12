@@ -1,0 +1,41 @@
+---
+/**
+ * The reader's Cargo build: which features they turn on. Rows that need a
+ * feature outside it dim and keep their links, and the menu writes the
+ * dependency line for it. The build is kept per crate in localStorage.
+ *
+ * Without script the menu lists the crate's features and the default line,
+ * and nothing dims.
+ */
+import ApiCopyLine from './ApiCopyLine.astro'
+import { initializeApiBuild } from './api-build'
+
+interface Props {
+  crate: string
+  /** Major and minor, as the dependency line writes it. */
+  version: string
+  features: string[]
+  defaults: string[]
+  implies: Record<string, string[]>
+}
+const { crate, version, features, defaults, implies } = Astro.props as Props
+---
+<details class="api-build" data-api-build data-crate={crate} data-version={version} data-defaults={defaults.join(' ')} data-implies={JSON.stringify(implies)} data-pagefind-ignore="all">
+  <summary title="Cargo features in your build">
+    Build<span class="api-build__state"><span data-state="default">default</span><span data-state="custom">custom</span></span>
+    <svg class="api-build__caret" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
+  </summary>
+  <div class="api-build__panel">
+    <p class="api-build__title">Cargo features in your build</p>
+    {features.map((feature) => (
+      <label class="api-build__feature">
+        <input type="checkbox" data-api-build-feature={feature} checked={defaults.includes(feature)} disabled />
+        <span>{feature}</span>
+        {defaults.includes(feature) ? <small>default</small> : implies[feature] ? <small>adds {implies[feature]!.join(', ')}</small> : null}
+      </label>
+    ))}
+    <ApiCopyLine text={`${crate} = "${version}"`} label="Copy the dependency line" done="Dependency line copied" />
+    <p class="api-build__note">Members that need a feature outside this build dim. Their links still work.</p>
+  </div>
+</details>
+<script is:inline data-astro-rerun set:html={`(${initializeApiBuild.toString()})(document.currentScript.previousElementSibling);`} />

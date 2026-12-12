@@ -243,6 +243,29 @@ export interface ApiDependencyNavigation {
   sections: Readonly<Record<string, readonly string[]>>
 }
 
+/** One client of a library that offers the same objects as several; see `Port.clientModes`. */
+export interface ClientMode {
+  /** The path segment after the crate: `tokio` in `libtmux::tokio::Server`. */
+  id: string
+  label: string
+  /** The Cargo feature that turns the client on. */
+  feature: string
+}
+
+export interface ClientModes {
+  /** The crate whose public paths carry the client segment. */
+  crate: string
+  clients: ClientMode[]
+  /** Features a plain dependency turns on. */
+  defaultFeatures: string[]
+  /** A module that exists only behind a feature: `control` needs `control-mode`. */
+  moduleFeatures: Record<string, string>
+  /** Presets and internal features left out of the build menu. */
+  hiddenFeatures: string[]
+  /** Features a feature turns on with it, from the manifest's `[features]` table. */
+  featureImplies: Record<string, string[]>
+}
+
 export interface Port {
   /** URL segment under the site root, e.g. `py` in /py/latest/. */
   slug: string
@@ -335,6 +358,12 @@ export interface Port {
   publishesOwnTree?: boolean
   /** An ecosystem-hosted reference offered alongside the reference on this site. */
   ecosystemHost?: EcosystemHost
+  /**
+   * One library offered as several clients over the same objects, such as
+   * Rust's blocking and Tokio clients. Declared, never inferred from names:
+   * a port without it shows no client switch, comparison or build menu.
+   */
+  clientModes?: ClientModes
   /**
    * Where a self-hosted reference is generated from, as a short label for
    * the build script and the docs. Empty for ecosystem ports.
@@ -1075,6 +1104,17 @@ const CORE_PORTS: readonly Port[] = [
       url: 'https://docs.rs/libtmux',
       rationale:
         'Rust API documentation for published crate versions on docs.rs.',
+    },
+    clientModes: {
+      crate: 'libtmux',
+      clients: [
+        { id: 'blocking', label: 'Blocking', feature: 'blocking' },
+        { id: 'tokio', label: 'Tokio', feature: 'tokio' },
+      ],
+      defaultFeatures: ['blocking', 'query'],
+      moduleFeatures: { control: 'control-mode', plan: 'plan', query: 'query', test: 'test-support' },
+      hiddenFeatures: ['default', 'full', 'test-support', 'unstable-fuzzing', 'conformance'],
+      featureImplies: { derive: ['query'], schema: ['serde'] },
     },
     generator: '',
     installs: [
