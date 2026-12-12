@@ -1121,9 +1121,12 @@ html:has(:is(.api-reference-layout--symbol, .api-reference-layout--glossary)):no
 .api-build > summary:focus-visible { outline: 2px solid var(--focus-ring-color); outline-offset: 2px; }
 .api-build[open] > summary .api-build__caret { transform: rotate(180deg); }
 .api-build__state { display: inline-grid; color: var(--color-muted); }
-@media (width < 24rem) {
+/* The fallback font needs more room than IBM Plex to keep Build on the client row. */
+@media (width < 26rem) {
   .api-reference-eyebrow:has(.api-client-switch) { gap: var(--space-2); }
   .api-client-switch > *, .api-build > summary { padding-inline: var(--space-2); }
+}
+@media (width < 24rem) {
   .api-build__state { display: none; }
 }
 .api-build__state > * { grid-area: 1 / 1; }
@@ -1250,6 +1253,13 @@ dl.py.gp-sphinx-api-container > dd > .gp-sphinx-api-parameters:last-child > dl.f
   margin-block: 1rem 0;
   font-size: 1rem;
   line-height: 1.75rem;
+}
+/* Keep short client summaries on two balanced lines across the font swap. */
+@media (width < 34rem) {
+  .api-reference-heading:has(.api-client-switch) .api-reference-summary {
+    max-width: calc(var(--measure-prose) / 2);
+    text-wrap: balance;
+  }
 }
 .api-qualified-name {
   position: relative;
