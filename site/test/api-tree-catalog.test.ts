@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { ApiModelBase, ApiSymbol } from '@libtmux/api-model'
 import type { PortNavData } from '../src/lib/api-models'
-import { bucketTotal, cutAtSeparators, firstEntry, membersByTypeFor, navTreeFor, referenceIndexSectionsFor, referenceTreeFor } from '../src/lib/api-tree'
+import { bucketTotal, cutAtSeparators, firstEntry, membersByTypeFor, navTreeFor, referenceBreadcrumbs, referenceIndexSectionsFor, referenceTreeFor } from '../src/lib/api-tree'
 import { searchApi } from '../src/lib/api-search'
 
 const symbol = (id: string, kind: ApiSymbol['kind'], parent?: string): ApiSymbol => ({
@@ -130,5 +130,30 @@ describe('a colliding name cut at its separators', () => {
   it('writes a path that no cut tells apart in full, keeping its own separators', () => {
     expect(cutAtSeparators('one:callback', ['one:callback', 'two:callback'])).toBe('one:callback')
     expect(cutAtSeparators('one.callback', ['one.callback', 'two.callback'], '::')).toBe('one::callback')
+  })
+})
+
+describe('a Rust client twin in the sidebar', () => {
+  // `Server` is declared in the `server` module of one client and in the client's root module in the other, and each is
+  // imported as `libtmux::<client>::Server`.
+  const twin = (id: string, publicId: string): ApiSymbol => ({ ...symbol(id, 'struct'), name: 'Server', publicId, qualifiedName: id })
+  const twins: ApiModelBase = { extractor: 'fixture', symbols: [
+    twin('libtmux.tokio.server.Server', 'libtmux.tokio.Server'), twin('libtmux.blocking.Server', 'libtmux.blocking.Server'),
+  ] }
+  const compiled: PortNavData = { port: 'rs', buckets: [{ id: 'clients', label: 'Clients', collapsed: false }],
+    assignments: { clients: twins.symbols.map((item) => ({ id: item.publicId!, name: item.name, kind: item.kind, slug: item.slug! })) },
+    placement: { 'libtmux.tokio.Server': 'clients', 'libtmux.blocking.Server': 'clients' }, unplaced: [] }
+
+  it('reads as the runtime it is imported through, however deep its declaring module is', () => {
+    const [bucket] = navTreeFor(twins, compiled, { scope: 'rs' })
+    expect(bucket.entries.map((item) => [item.name, item.path])).toEqual([
+      ['…tokio::Server', 'libtmux::tokio::Server'], ['…blocking::Server', 'libtmux::blocking::Server'],
+    ])
+  })
+
+  it('is written out in full in the trail, not as the cut the sidebar draws', () => {
+    const tree = navTreeFor(twins, compiled, { scope: 'rs' })
+    const crumbs = referenceBreadcrumbs(twins, compiled, tree, twins.symbols[0], '/en/rs/latest/reference/', (item) => `/en/rs/latest/reference/${item.slug}/`)
+    expect(crumbs.map((item) => item.name)).toEqual(['Clients', 'libtmux::tokio::Server'])
   })
 })

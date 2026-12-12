@@ -327,6 +327,19 @@ html:not([data-api-show-picker]) .api-nav:not([data-presentation='focus']) > .ap
   text-decoration: none;
 }
 
+/* A name cut from its qualified path (`…blocking::Pane`) holds one row. The qualifier gives way first, with an
+ * ellipsis, and the name keeps its characters until the row has no room for them; the label's title is the full path. */
+.api-nav__label:has(> .api-nav__qualifier) { display: flex; }
+.api-nav__qualifier,
+.api-nav__name {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.api-nav__qualifier { flex: 0 100 auto; }
+.api-nav__name { flex: 0 1 auto; }
+
 /* Keep the kind beside the name while long identifiers wrap within the link.
  * The name holds the baseline, so the line keeps its height and position. */
 a:has(> .api-link-kind) {

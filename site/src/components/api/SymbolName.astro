@@ -1,5 +1,6 @@
 ---
 import { wordBreak } from '../../lib/word-break'
+import { splitQualifiedName } from '../../lib/api-labels'
 
 /**
  * A symbol name that may break across lines, but only where a reader would
@@ -8,11 +9,19 @@ import { wordBreak } from '../../lib/word-break'
  * `<wbr>` rather than `overflow-wrap`: the browser then breaks after a colon
  * or between case changes instead of at whatever character reaches the edge.
  * See `lib/word-break.ts` — the rule is Apple's, from swift-docc-render.
+ *
+ * A `path` (`…blocking::Pane`, a name cut from its qualified name) is two runs
+ * that never break, so its row can hold one line: the qualifier gives way
+ * first and the name keeps its characters (`api-tree.css`).
  */
 interface Props {
   name: string
+  path?: boolean
 }
-const { name } = Astro.props as Props
+const { name, path = false } = Astro.props as Props
+const [qualifier, leaf] = path ? splitQualifiedName(name) : ['', name]
 const parts = wordBreak(name)
 ---
-{parts.map((part, i) => (i === 0 ? part : [<wbr />, part]))}
+{qualifier
+  ? <><span class="api-nav__qualifier">{qualifier}</span><span class="api-nav__name">{leaf}</span></>
+  : parts.map((part, i) => (i === 0 ? part : [<wbr />, part]))}

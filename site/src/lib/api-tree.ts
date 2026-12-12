@@ -14,6 +14,7 @@ import { PORT_BY_SLUG, type ApiDependencyNavigation } from './ports'
 import type { BreadcrumbItem } from './sidebar'
 import { nativeQualifiedName, nativeShortName } from './native-name'
 import { nativeKind } from './api-labels'
+import { readerName } from './client-modes'
 
 export interface TreeBucket {
   id: string
@@ -76,7 +77,7 @@ export function bucketAncestors(tree: TreeBucket[], id: string | undefined): Tre
 /** Canonical sidebar categories and declaration owners, without shortcut duplicates. */
 export function referenceBreadcrumbs(
   model: ApiModelBase, nav: PortNavData, tree: TreeBucket[], symbol: ApiSymbol,
-  base: string, hrefFor: (symbol: ApiSymbol) => string, scope = '',
+  base: string, hrefFor: (symbol: ApiSymbol) => string,
 ): BreadcrumbItem[] {
   const buckets = bucketAncestors(tree, bucketForSymbol(model, nav, symbol))
   const anchors = new Set(referenceIndexSectionsFor(model, tree).map((entry) => entry.id))
@@ -97,10 +98,8 @@ export function referenceBreadcrumbs(
   // An explicitly placed member can be a root even when its module is elsewhere.
   if (!root) lineage.splice(0, Math.max(0, lineage.length - 1))
   // The sidebar cuts a colliding name to fit its column (`…tokio::Server`); the
-  // trail has room, so a cut name is written out as the full public path.
-  const crumbName = (entry: NavEntry) => entry.name.startsWith('…')
-    ? cutAtSeparators(entry.id, [], NATIVE_SEPARATOR[scope])
-    : entry.name
+  // trail has room, so a cut name is written out as the full path it was cut from.
+  const crumbName = (entry: NavEntry) => entry.name.startsWith('…') && entry.path ? entry.path : entry.name
   const owners = lineage.map((entry, i) => ({ name: i === 0 && root ? crumbName(root) : entry.name,
     url: hrefFor(entry), symbol: true,
   }))
@@ -128,12 +127,21 @@ const distinct = (entries: NavEntry[], model: ApiModelBase, scope: string): NavE
     if (scope === 'scala') {
       return { ...entry, name: `${entry.name} (${entry.id.includes('.cats.') ? 'Cats Effect' : entry.id.includes('.ox.') ? 'Ox' : 'Direct API'})` }
     }
-    // The public path, cut at its separators and keeping the right end
-    // (record 0069): `libtmux.tokio.Server` and `libtmux.blocking.Server`
-    // read `…tokio::Server` and `…blocking::Server`, one line each.
-    const pathOf = (item: NavEntry) => model.symbols.find((symbol) => (symbol.publicId ?? symbol.id) === item.id)?.qualifiedName ?? item.id
+    // The path a reader writes, cut at its separators and keeping the right end
+    // (record 0069): `libtmux::tokio::Server` and `libtmux::blocking::Server`
+    // read `…tokio::Server` and `…blocking::Server`, one line each. A client's
+    // symbol is named by its public path, so a private module such as `pane`
+    // does not lengthen `…blocking::Pane`.
+    const modes = PORT_BY_SLUG[scope]?.clientModes
+    const pathOf = (item: NavEntry) => {
+      const symbol = model.symbols.find((candidate) => (candidate.publicId ?? candidate.id) === item.id)
+      return symbol ? readerName(modes, symbol) : item.id
+    }
     const peers = entries.filter((other) => other.name === entry.name).map(pathOf)
-    return { ...entry, name: cutAtSeparators(pathOf(entry), peers, NATIVE_SEPARATOR[scope]) }
+    const separator = NATIVE_SEPARATOR[scope]
+    const path = pathOf(entry)
+    return { ...entry, name: cutAtSeparators(path, peers, separator),
+      path: separator ? (path.match(/[^.:/]+/g) ?? [path]).join(separator) : path }
   })
 }
 
@@ -497,6 +505,7 @@ export function referenceTreeFor(scope: string, model: ApiModelBase, tree: TreeB
       shortName: symbols.get(t.id) ? nativeShortName(naming, symbols.get(t.id)!) : t.name,
       slug: t.slug, m: members.has(t.id) ? 1 : 0,
       ...(t.shortcut ? { shortcut: true } : {}),
+      ...(t.path ? { path: t.path } : {}),
       kind: symbols.get(t.id) ? nativeKind(symbols.get(t.id)!, naming.port) : t.kind,
       category: category(t.kind), summary: symbols.get(t.id)?.doc?.summary ?? '' })),
     children: b.children.map(bucket),

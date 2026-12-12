@@ -9,6 +9,7 @@
  * `Port.clientModes`; nothing here guesses a client from a name.
  */
 import type { ApiModel, ApiSymbol } from '@libtmux/api-model'
+import { qualifiedNameOf } from '@libtmux/api-model/modules'
 import type { ClientMode, ClientModes } from './ports'
 
 const publicPath = (symbol: ApiSymbol) => (symbol.publicId ?? symbol.id).split('.')
@@ -52,6 +53,10 @@ export const twinsOf = (modes: ClientModes, model: ApiModel, symbol: ApiSymbol):
 
 /** `libtmux::tokio::Server`: the path a reader writes in a `use` line. */
 export const rustPublicPath = (symbol: ApiSymbol) => publicPath(symbol).join('::')
+
+/** A client's symbol is named by the path a reader imports, as its own page names it; any other keeps its qualified name. */
+export const readerName = (modes: ClientModes | undefined, symbol: ApiSymbol) =>
+  modes && clientOf(modes, symbol) ? rustPublicPath(symbol) : qualifiedNameOf(symbol)
 
 /** The segments of a path that name modules: not the symbol itself, nor the type that owns it. */
 const modulePath = (path: string[], symbol: ApiSymbol) => path.slice(0, symbol.parent ? -2 : -1)

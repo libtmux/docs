@@ -19,6 +19,8 @@ export interface SidebarNode {
   heading?: boolean
   /** The label with inline `<code>`; already escaped. */
   labelHtml?: string
+  /** The full qualified name, on a row whose label is a path cut from it (`…blocking::Pane`). */
+  title?: string
   /** The row leaves this site. */
   external?: boolean
   href?: string
@@ -209,6 +211,7 @@ export function sidebarNodes(source: ApiTreeJson, base: string, mode: SidebarPre
     const members = catalog.membersOf(record.id)
     const open = expand && !shortcut && ancestry.has(record.id)
     return { id: nextId(), label: sidebarName(record.name, json.port), kind: record.kind, href: apiTreeHref(base, record, json.hrefs),
+      ...(record.path ? { title: record.path } : {}),
       level, current: !shortcut && record.id === selected, shortcut,
       ...(members.length && expand ? { count: members.length, lazy: `type:${record.id}`, expanded: open,
         ...(open ? { children: memberNodes(record.id, level + 1) } : {}) } : {}) }
@@ -271,7 +274,7 @@ export function sidebarNodes(source: ApiTreeJson, base: string, mode: SidebarPre
     if (branch.lazy.startsWith('type:')) return memberNodes(branch.lazy.slice(5), branch.level)
     return []
   }
-  if (allTypes) return catalog.owners.map((record) => ({ ...symbol({ ...record, name: record.qualifiedName }, 1, false, false), count: catalog.membersOf(record.id).length }))
+  if (allTypes) return catalog.owners.map(({ path: _cut, ...record }) => ({ ...symbol({ ...record, name: record.qualifiedName }, 1, false, false), count: catalog.membersOf(record.id).length }))
   if (mode === 'focus' && catalog.symbols.has(selected)) {
     const owner = catalog.ownerOf(selected)
     if (!owner) return [symbol(catalog.symbols.get(selected)!, 1)]

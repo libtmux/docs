@@ -11,6 +11,8 @@ export interface ApiTreeEntry {
   kind?: string
   category?: string
   summary?: string
+  /** The full path a colliding `name` was cut from. */
+  path?: string
 }
 
 export interface ApiTreeBucket {
@@ -50,6 +52,8 @@ export interface ApiSearchResult {
   kind: string
   category: string
   summary: string
+  /** The full path a colliding `name` was cut from. */
+  path?: string
 }
 
 const words = (value: string) => value

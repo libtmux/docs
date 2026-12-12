@@ -7,10 +7,10 @@
  * computed from model fields alone: nothing is inferred from a name. The header picker (`page-port-links.ts`) reads
  * the same rows, so the picker and the table cannot disagree.
  */
-import { docSummaryText, OWNER_KINDS, qualifiedNameOf, type ApiSymbol } from '@libtmux/api-model/reference'
+import { docSummaryText, OWNER_KINDS, type ApiSymbol } from '@libtmux/api-model/reference'
 import { API_MODELS, PORT_NAME, referenceAlternatives } from './api-models'
 import { PORT_BY_SLUG, PORTS } from './ports'
-import { clientOf, rustPublicPath } from './client-modes'
+import { readerName } from './client-modes'
 
 type Alternatives = ReturnType<typeof referenceAlternatives>
 
@@ -56,11 +56,7 @@ export interface EquivalentsGroup {
 }
 
 const order = (slug: string) => PORTS.findIndex((entry) => entry.slug === slug)
-/** A client's symbol is named by the path a reader imports (`libtmux::tokio::Server`), as its own page names it; any other keeps its qualified name. */
-const nameIn = (port: string, symbol: ApiSymbol) => {
-  const modes = PORT_BY_SLUG[port]?.clientModes
-  return modes && clientOf(modes, symbol) ? rustPublicPath(symbol) : qualifiedNameOf(symbol)
-}
+const nameIn = (port: string, symbol: ApiSymbol) => readerName(PORT_BY_SLUG[port]?.clientModes, symbol)
 
 const indexes = new Map<string, Map<string, ApiSymbol>>()
 /** A port's symbols by public id, built once. */

@@ -1,4 +1,4 @@
-import { qualifiedNameOf, symbolsForProduct, type ApiSymbol } from '@libtmux/api-model/reference'
+import { symbolsForProduct, type ApiSymbol } from '@libtmux/api-model/reference'
 import { headingTitle } from './branding'
 import { API_MODELS, pageSlug, referenceHref } from './api-models'
 import { equivalentsFor } from './api-equivalents'
@@ -8,7 +8,7 @@ import { productApiHref } from './product-api'
 import { MCP_REFERENCE, equivalentMcpObject, mcpObjectAt, type McpSection } from './mcp-reference'
 import { DEFAULT_LOCALE, LOCALES } from '../i18n/locales'
 import { apiGlossary } from './api-glossary'
-import { clientOf, rustPublicPath } from './client-modes'
+import { readerName } from './client-modes'
 import { CAPABILITIES_ROUTE, capabilitiesUrl, capabilityPorts } from './tmux-capabilities'
 
 /**
@@ -140,7 +140,7 @@ export function pagePortLinks({
         if (href && !targets.has(href)) targets.set(href, {
           label: targetSymbol ? `${targetSymbol.name} (${match?.kind ?? targetSymbol.kind})` : alternative.label,
           // A client's symbol is named by its public path (`libtmux::tokio::Server`), as its own page titles it.
-          api: targetSymbol ? (port.clientModes && clientOf(port.clientModes, targetSymbol) ? rustPublicPath(targetSymbol) : qualifiedNameOf(targetSymbol)) : undefined,
+          api: targetSymbol ? readerName(port.clientModes, targetSymbol) : undefined,
           note: match?.note,
           differences: match?.chips ?? [],
         })

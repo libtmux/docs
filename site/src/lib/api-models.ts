@@ -108,6 +108,8 @@ export interface NavEntry {
   kind: string
   /** A contextual link outside the declaration's canonical category. */
   shortcut?: boolean
+  /** The full path a colliding `name` was cut from, as a reader writes it. */
+  path?: string
 }
 
 /** One bucket in a compiled sidebar, and the buckets it splits into. */

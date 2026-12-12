@@ -37,7 +37,7 @@ import { PORT_BY_SLUG, referenceUrl } from '../../lib/ports'
 import { productApiHref } from '../../lib/product-api'
 import { alternateDocs } from '../../lib/perl-pod'
 import { nativeQualifiedName, nativeShortName } from '../../lib/native-name'
-import { clientOf, crateVersion, declaringModule, dimmedBy, extraFeatures, hasComparisonRows, inCrate, memberDiff, menuFeatures, rustPublicPath, twinsOf } from '../../lib/client-modes'
+import { clientOf, crateVersion, declaringModule, dimmedBy, extraFeatures, hasComparisonRows, inCrate, memberDiff, menuFeatures, readerName, rustPublicPath, twinsOf } from '../../lib/client-modes'
 import { highlightInline } from '../../lib/highlight'
 import ApiBuildMenu from './ApiBuildMenu.astro'
 import ApiClientCompare from './ApiClientCompare.astro'
@@ -343,7 +343,10 @@ for (const symbol of sections.flatMap((section) => [...section.types, ...section
 const indexContext = (symbol: ApiSymbol) => {
   if ((indexNames.get(symbol.name) ?? 0) < 2) return undefined
   if (port === 'scala') return { label: `API: ${symbol.id.includes('.cats.') ? 'Cats Effect' : symbol.id.includes('.ox.') ? 'Ox' : 'Direct API'}`, kind: 'context' }
-  const name = qualifiedNameOf(symbol).slice(0, -symbol.name.length).replace(/(?:::|[./])$/, '')
+  // A client's twins differ in the runtime they are imported through, not in the module that happens to declare them:
+  // `libtmux::blocking` and `libtmux::tokio`, not `libtmux.blocking` beside `libtmux.tokio.server`.
+  const path = readerName(portMeta?.clientModes, symbol)
+  const name = (port === 'rs' ? path.replaceAll('.', '::') : path).slice(0, -symbol.name.length).replace(/(?:::|[./])$/, '')
   // Qualified context can be a receiver type rather than an import package.
   const isGoPackage = port === 'go' && !symbol.parent
   return name ? { label: isGoPackage ? `Package: ${name}` : `In ${name}`, kind: isGoPackage ? 'package' : 'context' } : undefined
