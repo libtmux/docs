@@ -1,0 +1,60 @@
+name: tmp-haskell-export
+
+# Throwaway: runs the committed Haskell exporter on x86_64 against one
+# libtmux-haskell commit and uploads the artifact. Never merged.
+
+on:
+  push:
+    branches: [tmp/haskell-export-ca0093b5]
+
+permissions:
+  contents: read
+
+jobs:
+  export:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: libtmux/libtmux-haskell
+          ref: ca0093b5f47daf269d19f741ee138591244d51e1
+          fetch-depth: 0
+          path: port
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          path: docs
+          persist-credentials: false
+      - id: haskell-runtime
+        run: python3 docs/scripts/read-haskell-toolchain.py port
+      - uses: haskell-actions/setup@0f8e8c99d88aeb3fbfd523f1ef2c6f762d10d64d # v2.12.1
+        with:
+          ghc-version: ${{ steps.haskell-runtime.outputs.ghc-version }}
+          cabal-version: ${{ steps.haskell-runtime.outputs.cabal-version }}
+          enable-stack: false
+      - working-directory: port
+        run: |
+          set -euo pipefail
+          cabal update
+          cabal build lib:libtmux-haskell --only-dependencies --enable-documentation
+      - env:
+          PORT_CHECKOUT: ${{ github.workspace }}/port
+          SOURCE_SHA: ca0093b5f47daf269d19f741ee138591244d51e1
+          EXPORTER: ${{ github.workspace }}/docs/packages/api-model/scripts/export-haskell.py
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/out"
+          python3 "$EXPORTER" --checkout "$PORT_CHECKOUT" \
+            --source-revision "$SOURCE_SHA" \
+            --output "$RUNNER_TEMP/out/api.json" \
+            --native-output "$RUNNER_TEMP/out/native"
+          git -C docs rev-parse HEAD > "$RUNNER_TEMP/out/docs-head.txt"
+          sha256sum "$RUNNER_TEMP/out/api.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: haskell-export-ca0093b5
+          path: ${{ runner.temp }}/out
+          if-no-files-found: error
+          retention-days: 3
