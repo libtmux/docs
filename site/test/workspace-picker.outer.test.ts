@@ -15,9 +15,10 @@ import { loadAstroTemplate, renderAstroTemplate } from './astro-templates'
  * at equal height where there is room and stacked where there is not; a preset
  * that is not shown paints nothing; nothing scrolls the page sideways; the
  * remembered or named preset is on screen before the picker's script runs; and
- * a page without script shows the first preset with every example below it. The
- * last describe holds the same picker as a port's landing page uses it, with its
- * summary, load command and evidence in each preset.
+ * a page without script shows the first preset with every example below it, in
+ * a gallery that opens without script. The last describe holds the same picker
+ * as a port's landing page uses it, with its summary, load command and
+ * evidence in each preset.
  *
  * The page is the real picker and examples templates, the real stylesheets,
  * the real client code and the site's own menu script. Expressive Code is
@@ -858,7 +859,7 @@ describe('the workspace picker in Chromium', { timeout: 60_000 }, () => {
     await context.close()
   })
 
-  it.concurrent('without script shows the first preset alone and every example in full below it', async () => {
+  it.concurrent('without script shows the first preset alone and every example in full below it, in a gallery that opens without script', async () => {
     const context = await browser.newContext({ javaScriptEnabled: false })
     const tab = await open(context)
     const panels = tab.locator('.ws-picker__panel')
@@ -867,8 +868,15 @@ describe('the workspace picker in Chromium', { timeout: 60_000 }, () => {
     for (const index of IDS.keys()) if (index > 0) expect(await panels.nth(index).isVisible(), IDS[index]).toBe(false)
     expect(await tab.locator('.ws-picker__bar').isVisible()).toBe(false)
     expect(await tab.locator('.ws-picker__panel').first().locator('.ws-win').first().isVisible()).toBe(true)
-    const articles = tab.locator('.ws-example')
+    // The examples repeat the picker's presets, so they sit under it in a closed disclosure (#444, record 0101). It is the
+    // only route to a preset without script, so it opens with its own summary, and every example is in the page either way.
+    const gallery = tab.locator('details[data-ws-gallery]')
+    const articles = gallery.locator('.ws-example')
+    expect(await gallery.evaluate((node) => (node as HTMLDetailsElement).open), 'the gallery starts closed').toBe(false)
     expect(await articles.count()).toBe(IDS.length)
+    expect(await articles.first().locator('.ws-config__panel--yaml').isVisible(), 'a closed gallery draws none of its examples').toBe(false)
+    await gallery.locator(':scope > summary').click()
+    expect(await gallery.evaluate((node) => (node as HTMLDetailsElement).open), 'its summary opens it').toBe(true)
     for (const [index, preset] of PRESETS.entries()) {
       expect(await articles.nth(index).locator('.ws-config__panel--yaml').isVisible(), preset.id).toBe(true)
       // Every window is drawn, not only the first.
