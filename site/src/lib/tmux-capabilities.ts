@@ -45,7 +45,11 @@ const gatesOf = (port: string): Gate[] => [...DATA.ports[port].capabilities, ...
 const stateOf = (gate: Gate, release: string): CellState => (isCapability(gate) ? capabilityState(gate, release) : workaroundState(gate, release))
 /** A workaround's anchor keeps its own namespace, because ids are unique within one port and not across ports. */
 const anchorOf = (gate: Gate) => (isCapability(gate) ? gate.id : `workaround-${gate.id}`)
-const labelOf = (gate: Gate) => gate.id === 'owned-terminal-program' ? 'Run a program in a library-managed terminal' : gate.name
+const labelOf = (gate: Gate) => {
+  if (gate.id === 'owned-terminal-program') return 'Run a program in a library-managed terminal'
+  if (gate.id === 'control-mode') return 'Library-managed control clients'
+  return gate.name
+}
 
 export const portName = (slug: string): string => PORT_BY_SLUG[slug]?.name ?? slug
 

@@ -73,6 +73,10 @@ describe('capability pages', () => {
     expect(text).toContain('run-shell can omit the extra arguments')
     expect(text).toContain('A typed call uses a library method')
     expect(releaseGroups('go').at(-1)?.label).toBe('3.8 and later')
+    expect(text).toContain('Library-managed control clients')
+    const floating = document.getElementById('floating-pane')?.closest('section')
+    expect(floating?.textContent).toContain('checks the version before sending new-pane')
+    expect(floating?.querySelector('a[href*="RequireVersion"]')?.textContent).toBe('tmux.Server.RequireVersion')
   })
 
   it('describes the different fallback actions in each library', () => {

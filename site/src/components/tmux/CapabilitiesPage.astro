@@ -81,6 +81,7 @@ const facts = (row: PortRow): [string, Link[]][] => [
 ].filter(([, links]) => links.length > 0) as [string, Link[]][]
 const refusal = defaultError ? apiLink(defaultError) : undefined
 const degrade = port === 'go' ? apiLink('tmux.DegradeUnsupported') : undefined
+const checkVersion = port === 'go' ? apiLink('tmux.Server.RequireVersion') : undefined
 const kinds = [
   { id: 'capabilities', heading: 'Capabilities', rows: capabilities, rowHeader: 'Capability', mapLabels: MAP_LABEL,
     caption: port ? `${name} capabilities by tmux release` : 'Capabilities by port' },
@@ -149,6 +150,11 @@ const manifestHref = source ? `https://github.com/${source.repo}/blob/${source.r
         <section class="capability-section">
           <SectionHeading level={3} id={row.anchor}>{row.label}</SectionHeading>
           <p>{row.summary}</p>
+          {checkVersion && row.anchor === 'floating-pane' && (
+            <p><code>NewPane</code> checks the version before sending <code>new-pane</code>. To check support first,
+              call <a href={checkVersion.href}><code>{checkVersion.label}</code></a> with the version in the Floating panes row.
+            </p>
+          )}
           <dl class="capability-facts">
             {row.handling && <><dt>{row.handling.range}</dt><dd>{row.handling.action}</dd></>}
             {facts(row).map(([label, links]) => (
