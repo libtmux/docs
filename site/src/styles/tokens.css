@@ -207,6 +207,15 @@ html[data-theme-mode="dark"] {
 
   --opacity-deprecated: 0.7;
 
+  /* The Cargo build menu's panel (it narrows to its row on a phone) and the least width at which the client comparison's two signatures sit side by side before the table scrolls. */
+  --build-menu-width: 20rem;
+  /* Where the panel's room starts when the page has not measured it (no script): about the height above the summary at a phone's landscape size. The panel never shrinks below the minimum. */
+  --build-menu-offset: 15rem;
+  --build-menu-min-height: 8rem;
+  --client-compare-min-width: 42rem;
+  /* The label column of a client symbol's definition list; the longest label ("Defined in") fits. */
+  --definition-label-width: 5rem;
+
   --z-context: 35;
   --z-topnav: 40;
   --z-drawer: 50;

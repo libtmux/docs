@@ -157,7 +157,9 @@ const KEYWORD: Record<string, string> = {
   trait: 'trait',
   typealias: 'type',
 }
-const keyword = heading ? KEYWORD[kind] : undefined
+// Rust's card shows the declaration as the source writes it (`pub struct Server`), as Go's shows `type Pane struct`;
+// where the symbol is imported from is the page's Path row.
+const keyword = heading ? (language === 'rs' && KEYWORD[kind] ? `pub ${KEYWORD[kind]}` : KEYWORD[kind]) : undefined
 
 /**
  * The module path, shown only in heading mode.
@@ -166,7 +168,7 @@ const keyword = heading ? KEYWORD[kind] : undefined
  * two same-named types on different pages are the same type.
  */
 const qualifiedName = qualifiedNameOf(symbol)
-const prename = heading && qualifiedName.endsWith(symbol.name)
+const prename = heading && language !== 'rs' && qualifiedName.endsWith(symbol.name)
   ? qualifiedName.slice(0, qualifiedName.length - symbol.name.length)
   : ''
 
