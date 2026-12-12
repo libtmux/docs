@@ -38,6 +38,9 @@ describe('capability pages', () => {
     const document = await page('go')
     expect(document.querySelector('a[href$="/capabilities.json"]')?.getAttribute('href')).toMatch(/^https:\/\/github\.com\/libtmux\/libtmux-go\/blob\/[0-9a-f]{40}\//)
     const { capabilities, workarounds } = portRows('go')
+    const connection = document.querySelector('.capability-facts a[href*="NewSessionConnection"] code')
+    expect(connection?.textContent).toBe('tmux.Server.NewSessionConnection')
+    expect(connection?.querySelectorAll('wbr')).toHaveLength(2)
     for (const row of [...capabilities, ...workarounds]) {
       expect(document.getElementById(row.anchor)?.closest('section')?.textContent).toContain(row.summary)
     }

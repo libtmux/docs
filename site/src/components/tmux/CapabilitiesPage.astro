@@ -142,7 +142,18 @@ const manifestHref = source ? `https://github.com/${source.repo}/blob/${source.r
           <p>{row.summary}</p>
           <dl class="capability-facts">
             {row.handling && <><dt>{row.handling.range}</dt><dd>{capitalize(row.handling.action)}</dd></>}
-            {facts(row).map(([label, links]) => <><dt>{label}</dt><dd>{links.map((link) => link.href ? <a href={link.href}><code>{link.label}</code></a> : <code>{link.label}</code>)}</dd></>)}
+            {facts(row).map(([label, links]) => (
+              <>
+                <dt>{label}</dt>
+                <dd>
+                  {links.map((link) => {
+                    const Tag = link.href ? 'a' : 'span'
+                    const parts = link.label.split(/(?<=\.|::)/)
+                    return <Tag href={link.href}><code>{parts.map((part, i) => i ? [<wbr />, part] : part)}</code></Tag>
+                  })}
+                </dd>
+              </>
+            ))}
           </dl>
         </section>
       ))}
@@ -161,8 +172,25 @@ const manifestHref = source ? `https://github.com/${source.repo}/blob/${source.r
 </DocsLayout>
 
 <style is:global>
-  .capability-facts { display: grid; grid-template-columns: 7rem minmax(0, 1fr); align-items: baseline; gap: 0.5rem 1rem; margin-block: 0.75rem 1.5rem; font-size: 0.875rem; }
+  .capability-facts {
+    --capability-label-width: 7rem;
+    display: grid;
+    grid-template-columns: var(--capability-label-width) minmax(0, 1fr);
+    align-items: baseline;
+    gap: var(--space-2) var(--space-4);
+    margin-block: var(--space-3) var(--space-6);
+    font-size: var(--text-sm);
+  }
   .capability-facts :is(dt, dd) { margin: 0; }
   .capability-facts dt { color: var(--color-muted); font-weight: 500; }
-  .capability-facts dd { display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; }
+  .capability-facts dd { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); }
+  .capability-facts dd > * { min-inline-size: 0; max-inline-size: 100%; }
+  .capability-facts code { white-space: normal; overflow-wrap: break-word; }
+  @media (pointer: coarse) {
+    .capability-facts a { display: inline-flex; align-items: center; min-block-size: var(--touch-target); }
+  }
+  @media (width < 30rem) {
+    .capability-facts { grid-template-columns: minmax(0, 1fr); gap: var(--space-1); }
+    .capability-facts dd + dt { margin-block-start: var(--space-2); }
+  }
 </style>
