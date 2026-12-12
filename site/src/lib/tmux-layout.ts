@@ -9,7 +9,10 @@
  * and ours colour (`gp`, `s1`, `c1` and the rest).
  *
  * The geometry, text placement, clipping and class names follow the Python
- * module; `site/test/tmux-layout.test.ts` pins that correspondence.
+ * module; `site/test/tmux-layout.test.ts` pins that correspondence. One thing
+ * differs: a line wider than its pane ends in "…" at a glyph boundary, with
+ * the whole line as the text's `<title>`, where the Python module slices it at
+ * the pane's edge (`RenderOptions.ellipsis`).
  */
 
 /** Pixels per tmux character cell: column width, then row height. */
@@ -17,12 +20,17 @@ const CELL_WIDTH = 8
 const CELL_HEIGHT = 17
 /** Padding between a pane edge and its text. */
 const PAD = 6
-/** Approximate font ascent, for placing the first baseline below the padding. */
+/** The text's size and approximate ascent, for placing the first baseline below the padding; `--gp-tmux-layout-font` in `tmux-layout.css` sets the same size. */
 const FONT = 12
+/** A glyph's advance: IBM Plex Mono's 600 units per 1000 of the font size. */
+const GLYPH = FONT * 0.6
+/** The ellipsis that ends a line cut to its pane. */
+const ELLIPSIS = '…'
 /** Baseline-to-baseline distance for stacked command lines. */
 const LINE_HEIGHT = 17
 /** The shell prompt before each command. `gp` is Pygments' Generic.Prompt. */
-const PROMPT = '<tspan class="gp">❯ </tspan>'
+const PROMPT_TEXT = '❯ '
+const PROMPT = `<tspan class="gp">${PROMPT_TEXT}</tspan>`
 
 /** The arrangements tmux's `select-layout` names. */
 export const LAYOUTS = ['even-vertical', 'even-horizontal', 'main-vertical', 'main-horizontal', 'tiled'] as const
@@ -318,20 +326,45 @@ export function lexBash(line: string, used?: Set<string>): [string, string][] {
 const ESCAPES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#x27;' }
 const escapeHtml = (text: string) => text.replace(/[&<>"']/g, (char) => ESCAPES[char]!)
 
+const segmenter = new Intl.Segmenter()
+/** The glyphs of a text: grapheme clusters, so a cut never splits a letter from its accent or an emoji sequence. */
+const glyphsOf = (text: string): string[] => Array.from(segmenter.segment(text), ({ segment }) => segment)
+
+const paint = (css: string, text: string) => (css ? `<tspan class="${css}">${escapeHtml(text)}</tspan>` : escapeHtml(text))
+
+/**
+ * A command as `<tspan>`s, and whether it was cut to fit `limit` glyphs.
+ *
+ * The whole command is lexed first, so a quote the cut leaves open keeps its
+ * class. The "…" is plain text after the last kept glyph, and counts in the limit.
+ */
+function highlighted(line: string, limit: number): { svg: string; cut: boolean } {
+  const tokens = lexBash(line)
+    .map(([token, value]): [string, string] => [token === 'nb' ? '' : token, value.replace(/\n+$/, '')])
+    .filter(([, text]) => text)
+  const whole = tokens.map(([css, text]) => paint(css, text)).join('')
+  if (!Number.isFinite(limit)) return { svg: whole, cut: false }
+  const glyphs = tokens.map(([, text]) => glyphsOf(text))
+  if (glyphs.reduce((sum, parts) => sum + parts.length, 0) <= Math.max(limit, 0)) return { svg: whole, cut: false }
+  let room = Math.max(limit - ELLIPSIS.length, 0)
+  const kept = tokens.flatMap(([css], index) => {
+    const take = glyphs[index]!.slice(0, room)
+    room -= take.length
+    return take.length > 0 ? [paint(css, take.join(''))] : []
+  })
+  return { svg: `${kept.join('')}${ELLIPSIS}`, cut: true }
+}
+
 /**
  * A shell command as Pygments-classed `<tspan>`s.
  *
  * The command name (a builtin such as `echo` or `pwd`) keeps the default text
  * colour, like a freshly typed command; strings, comments and the rest keep
- * their Pygments classes.
+ * their Pygments classes. A command longer than `limit` glyphs ends in "…"
+ * within it.
  */
-export function highlight(line: string): string {
-  return lexBash(line).map(([token, value]) => {
-    const text = value.replace(/\n+$/, '')
-    if (!text) return ''
-    const css = token === 'nb' ? '' : token
-    return css ? `<tspan class="${css}">${escapeHtml(text)}</tspan>` : escapeHtml(text)
-  }).join('')
+export function highlight(line: string, limit = Number.POSITIVE_INFINITY): string {
+  return highlighted(line, limit).svg
 }
 
 /* ---------------------------------------------------------------------- */
@@ -354,6 +387,23 @@ export interface RenderOptions {
    * what tmuxp's module writes, which the parity fixture pins.
    */
   label?: string
+  /**
+   * Whether a command wider than its pane ends in "…", with the whole command
+   * as the text's `<title>`. On by default, as every tmux drawing on the site
+   * does; `false` clips at the pane's edge as tmuxp's module does, which the
+   * parity fixture pins.
+   */
+  ellipsis?: boolean
+}
+
+/**
+ * How many glyphs a pane's text can hold: the pane's cells, as a terminal of
+ * that width would, and no more than the room the text has between its
+ * padding and the clip, since a glyph is a little narrower than a cell.
+ */
+function glyphRoom(rect: Rect): number {
+  const room = (rect.w * CELL_WIDTH - PAD - 1) / GLYPH
+  return Math.max(Math.min(Math.floor(rect.w), Math.floor(room + 1e-9)), 0)
 }
 
 /** A short, stable id for one diagram. */
@@ -367,8 +417,9 @@ function diagramId(panes: readonly (readonly string[])[], layout: string, size: 
  * Render panes, each a list of command lines, to an inline `<svg>`.
  *
  * Pane fills come first. The window border and the single dividers go on top
- * so a shared edge is one line, not two abutting pane strokes. Text is clipped
- * to its pane, so a long command is cut at the edge rather than shrunk.
+ * so a shared edge is one line, not two abutting pane strokes. A command wider
+ * than its pane ends in "…" rather than shrinking, and the clip to the pane
+ * stays as a backstop.
  *
  * @throws {TmuxLayoutError} When there are no panes or the layout is unknown.
  */
@@ -435,10 +486,12 @@ export function renderRects(
   rects.forEach((rect, index) => {
     const x = rect.x * CELL_WIDTH + PAD
     const baseline = rect.y * CELL_HEIGHT + PAD + FONT
+    const limit = options.ellipsis === false ? Number.POSITIVE_INFINITY : glyphRoom(rect) - PROMPT_TEXT.length
     panes[index]!.forEach((command, line) => {
-      const body = highlight(command)
+      const { svg: body, cut } = highlighted(command, limit)
       if (!body) return
-      parts.push(`<text class="cmd" clip-path="url(#${clipId(index)})" x="${g(x)}" y="${g(baseline + line * LINE_HEIGHT)}" xml:space="preserve">${PROMPT}${body}</text>`)
+      const full = cut ? `<title>${escapeHtml(command)}</title>` : ''
+      parts.push(`<text class="cmd" clip-path="url(#${clipId(index)})" x="${g(x)}" y="${g(baseline + line * LINE_HEIGHT)}" xml:space="preserve">${full}${PROMPT}${body}</text>`)
     })
   })
   parts.push('</g></svg>')

@@ -1256,6 +1256,15 @@ describe('the drawing an attached client sees', () => {
     expect(frame(0).querySelector('[data-view]'), 'no server, no windows').toBeNull()
   })
 
+  it('titles each line a pane shows with the whole line, so a line cut with an ellipsis can be read in full', async () => {
+    const recording = (await coreRecordingFor('lua'))!
+    const capability = await quickstartOf('lua')
+    const { document } = await page(await renderAstroTemplate(await template, { props: { port: 'lua', language: 'Lua', example: QUICKSTARTS.lua!.complete!, recording, capability } }))
+    const lines = [...document.querySelectorAll('.mcp-tile__pane .mcp-pane__text > span')]
+    expect(lines.length, 'a frame of the recording shows pane text').toBeGreaterThan(0)
+    for (const line of lines) expect(line.getAttribute('title')).toBe(line.textContent)
+  })
+
   it('lets two panes meet at the line tmux draws between them', async () => {
     const recording = (await coreRecordingFor('lua'))!
     const capability = await quickstartOf('lua')
