@@ -156,4 +156,22 @@ describe('a Rust client twin in the sidebar', () => {
     const crumbs = referenceBreadcrumbs(twins, compiled, tree, twins.symbols[0], '/en/rs/latest/reference/', (item) => `/en/rs/latest/reference/${item.slug}/`)
     expect(crumbs.map((item) => item.name)).toEqual(['Clients', 'libtmux::tokio::Server'])
   })
+
+  it('finds the public member path and favors the current owner and client for a bare method', () => {
+    const owners = [...twins.symbols, ...twins.symbols.map((item) => ({
+      ...twin(item.id.replace('server.', 'pane.').replace('Server', 'Pane'), item.publicId!.replace('Server', 'Pane')), name: 'Pane',
+    }))]
+    const methods = owners.map((owner) => ({
+      ...symbol(`${owner.id}.capture`, 'method', owner.id), name: 'capture', publicId: `${owner.publicId}.capture`,
+    }))
+    const entries = owners.map((owner) => ({ id: owner.publicId!, name: owner.name, kind: owner.kind, slug: owner.slug! }))
+    const tree = referenceTreeFor('rs', { ...twins, symbols: [...owners, ...methods] }, [{
+      id: 'clients', label: 'Clients', entries, children: [], collapsed: false,
+    }])
+    const result = (active?: string) => searchApi(tree, 'capture', 'all', active).map((item) => item.qualifiedName)
+    expect(result()[0]).toContain('::Pane::capture')
+    expect(result('libtmux.blocking.Server').slice(0, 2)).toEqual(['libtmux::blocking::Server::capture', 'libtmux::blocking::Pane::capture'])
+    expect(result('libtmux.tokio.pane.Pane.capture')[0]).toBe('libtmux::tokio::Pane::capture')
+    expect(searchApi(tree, 'libtmux::tokio::Server::capture')[0].id).toBe('libtmux.tokio.server.Server.capture')
+  })
 })

@@ -145,7 +145,7 @@ function initSearch(nav: HTMLElement, tree: HTMLElement, signal: AbortSignal) {
     try {
       const json = await load(nav.dataset.src ?? '')
       if (signal.aborted || generation !== ownGeneration) return
-      const found = searchApi(json, query, kind)
+      const found = searchApi(json, query, kind, nav.dataset.symbol)
       status.textContent = found.length > 100 ? `Showing 100 of ${found.length} results. Refine your search.`
         : `${found.length} ${found.length === 1 ? 'result' : 'results'}`
       for (const record of found.slice(0, 100)) {

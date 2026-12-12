@@ -26,6 +26,8 @@ export interface ApiTreeBucket {
 
 export interface ApiTreeJson {
   port: string
+  /** Public client namespaces in the order the switch presents them. */
+  clientPaths?: string[]
   /** A reference may browse pages as well as language declarations. */
   ownerLabel?: string
   ownerPlural?: string
@@ -61,8 +63,8 @@ const words = (value: string) => value
   .replace(/([A-Z])([A-Z][a-z])/g, '$1 $2')
   .toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean)
 
-/** Exact symbols lead; other matches retain the reference's semantic order. */
-export function searchApi(json: ApiTreeJson, query: string, category = 'all'): ApiSearchResult[] {
+/** Exact symbols lead. Among client twins, prefer the type and runtime the reader is viewing. */
+export function searchApi(json: ApiTreeJson, query: string, category = 'all', currentId?: string): ApiSearchResult[] {
   const records: ApiSearchResult[] = []
   const seen = new Set<string>()
   const append = (entry: ApiSearchResult) => {
@@ -86,6 +88,13 @@ export function searchApi(json: ApiTreeJson, query: string, category = 'all'): A
   const phrase = terms.join(' ')
   const literal = query.trim().toLowerCase()
   const symbolic = /[.:/]/.test(query)
+  const current = currentId && json.clientPaths ? records.find((record) => record.id === currentId) : undefined
+  const owner = current?.category === 'members' ? current.qualifiedName.slice(0, current.qualifiedName.lastIndexOf('::')) : current?.qualifiedName
+  const client = json.clientPaths?.find((path) => owner?.startsWith(path))
+  const proximity = (entry: ApiSearchResult) => {
+    if (owner && entry.qualifiedName.startsWith(`${owner}::`)) return 0
+    return client && entry.qualifiedName.startsWith(client) ? 1 : 2
+  }
   const rank = (entry: ApiSearchResult) => {
     if (entry.symbolName === query.trim() || entry.qualifiedName === query.trim() || entry.id === query.trim()) return -1
     if (entry.symbolName.toLowerCase() === literal || entry.qualifiedName.toLowerCase() === literal || entry.id.toLowerCase() === literal) return 0
@@ -100,5 +109,9 @@ export function searchApi(json: ApiTreeJson, query: string, category = 'all'): A
     const tokens = words(`${entry.qualifiedName} ${entry.id} ${entry.name} ${entry.symbolName} ${symbolic ? '' : entry.summary}`)
     const identity = words(entry.qualifiedName).join('')
     return terms.every((term) => tokens.some((token) => token.startsWith(term)) || identity.includes(term))
-  }).sort((left, right) => rank(left) - rank(right))
+  }).sort((left, right) => {
+    const order = rank(left) - rank(right)
+    if (order || !json.clientPaths || !literal || left.symbolName.toLowerCase() !== literal || right.symbolName.toLowerCase() !== literal) return order
+    return proximity(left) - proximity(right) || (left.shortName ?? left.name).localeCompare(right.shortName ?? right.name, 'en')
+  })
 }

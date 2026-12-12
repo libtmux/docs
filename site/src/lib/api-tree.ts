@@ -14,7 +14,7 @@ import { PORT_BY_SLUG, type ApiDependencyNavigation } from './ports'
 import type { BreadcrumbItem } from './sidebar'
 import { nativeQualifiedName, nativeShortName } from './native-name'
 import { nativeKind } from './api-labels'
-import { readerName } from './client-modes'
+import { clientOf, readerName, rustPublicPath } from './client-modes'
 
 export interface TreeBucket {
   id: string
@@ -485,6 +485,8 @@ export function referenceSectionTree(json: ApiTreeJson): ApiTreeJson {
 /** Serialize the same tree consumed by initial HTML, without registry lookups. */
 export function referenceTreeFor(scope: string, model: ApiModelBase, tree: TreeBucket[], options: ReferenceTreeOptions = {}): ApiTreeJson {
   const naming = { port: scope.split(':')[0], symbols: model.symbols }
+  const modes = PORT_BY_SLUG[naming.port]?.clientModes
+  const qualified = (symbol: ApiSymbol) => modes && clientOf(modes, symbol) ? rustPublicPath(symbol) : nativeQualifiedName(naming, symbol)
   const products = new Set(options.excludeProducts ? productSymbols(model).map((symbol) => symbol.id) : [])
   const symbols = new Map(model.symbols.filter((symbol) => !products.has(symbol.id)).flatMap((symbol) =>
     [[symbol.id, symbol], [symbol.publicId ?? symbol.id, symbol]] as const))
@@ -501,7 +503,7 @@ export function referenceTreeFor(scope: string, model: ApiModelBase, tree: TreeB
     count: bucketTotal(b),
     slug: firstEntry(b)?.slug ?? null,
     types: b.entries.map((t) => ({ id: t.id, name: t.name, symbolName: symbols.get(t.id)?.name ?? t.name,
-      qualifiedName: symbols.get(t.id) ? nativeQualifiedName(naming, symbols.get(t.id)!) : t.id,
+      qualifiedName: symbols.get(t.id) ? qualified(symbols.get(t.id)!) : t.id,
       shortName: symbols.get(t.id) ? nativeShortName(naming, symbols.get(t.id)!) : t.name,
       slug: t.slug, m: members.has(t.id) ? 1 : 0,
       ...(t.shortcut ? { shortcut: true } : {}),
@@ -516,6 +518,7 @@ export function referenceTreeFor(scope: string, model: ApiModelBase, tree: TreeB
   }))
   return {
     port: scope,
+    ...(modes ? { clientPaths: modes.clients.map((client) => `${modes.crate}::${client.id}::`) } : {}),
     buckets: tree.map(bucket),
     ...(Object.keys(options.hrefs ?? {}).length ? { hrefs: options.hrefs } : {}),
     ...(Object.keys(relationships).length ? { relationships } : {}),
@@ -523,7 +526,7 @@ export function referenceTreeFor(scope: string, model: ApiModelBase, tree: TreeB
       const symbol = symbols.get(m.id)
       const kind = symbol?.kind ?? 'member'
       return [m.name, m.slug, m.id, symbol ? nativeKind(symbol, naming.port) : kind, category(kind), symbol?.doc?.summary ?? '',
-        symbol ? nativeQualifiedName(naming, symbol) : m.id, symbol ? nativeShortName(naming, symbol) : m.name]
+        symbol ? qualified(symbol) : m.id, symbol ? nativeShortName(naming, symbol) : m.name]
     })])),
   }
 }
