@@ -5,16 +5,18 @@ interface Props {
   href?: string
   /** Marks an external destination and opens it in a new tab. */
   external?: boolean
+  /** The destination is a row of the sidebar beside the page: from 64rem the card is not drawn (record 0097). */
+  inSidebar?: boolean
 }
 
-const { label, body, href, external = false } = Astro.props as Props
+const { label, body, href, external = false, inSidebar = false } = Astro.props as Props
 ---
 
 {
   href ? (
     <a
       href={href}
-      class="doc-card"
+      class:list={['doc-card', { 'doc-card--in-sidebar': inSidebar }]}
       rel={external ? 'noopener' : undefined}
       target={external ? '_blank' : undefined}
     >
@@ -96,5 +98,18 @@ const { label, body, href, external = false } = Astro.props as Props
   /* This quiet arrow marks an external card; suppress the shell's inline external glyph after it. */
   .doc-card[data-external-link]::after {
     content: none;
+  }
+</style>
+
+<style is:global>
+  /*
+   * A product home draws a card whose destination the sidebar already lists only where the sidebar is not beside the page.
+   * Below 64rem the sidebar is a drawer, so every card is the page's map. With no card left the grid goes too, with its margins.
+   * Two classes and one media query, so nothing waits on script and nothing moves. The card's own `display` is scoped, so the
+   * selector names the element to outrank it.
+   */
+  @media (min-width: 64rem) {
+    a.doc-card.doc-card--in-sidebar, li.doc-card--in-sidebar { display: none; }
+    .doc-cards:not(:has(> :not(.doc-card--in-sidebar))) { display: none; }
   }
 </style>

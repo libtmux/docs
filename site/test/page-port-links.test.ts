@@ -180,6 +180,14 @@ describe('reference picker exits', () => {
     ])
   })
 
+  it('links the capabilities page only for ports with a manifest at their documented revision', () => {
+    const entries = pagePortLinks({ ...options, pagePath: 'reference/capabilities', portSlug: 'rs' })
+    expect(entries.find((entry) => entry.port === 'go')?.links).toEqual([{ href: '/pr-42/en/go/latest/reference/capabilities/' }])
+    expect(entries.find((entry) => entry.port === 'rs')?.links).toEqual([{ href: '/pr-42/en/rs/v1.2.3/reference/capabilities/' }])
+    expect(entries.find((entry) => entry.port === 'lua')?.links).toEqual([])
+    expect(entries.find((entry) => entry.port === 'scala')?.links).toEqual([])
+  })
+
   it('advertises only real destination glossary term and group fragments', () => {
     const entries = pagePortLinks({ ...options, pagePath: 'reference/glossary', portSlug: 'scala' })
     expect(entries.find((entry) => entry.port === 'powershell')?.links[0]).toHaveProperty('fragmentIds', expect.arrayContaining(['function', 'cmdlet', 'symbol-kinds']))

@@ -1,5 +1,5 @@
 import { createRequire } from 'node:module'
-import { Language, Parser } from 'web-tree-sitter'
+import { Language, Parser, type Tree } from 'web-tree-sitter'
 
 /**
  * Grammar loading, and the version pin that makes it work.
@@ -71,4 +71,34 @@ export async function parserFor(name: GrammarName): Promise<Parser> {
   const parser = new Parser()
   parser.setLanguage(language)
   return parser
+}
+
+// The grammar reads `using x = v` as an assignment with an optional `using` prefix, so a
+// typed `await using x: T = v` is a syntax error that takes the rest of the class with it.
+const TYPED_USING = /^([ \t]*)((?:await[ \t]+)?)using(?=[ \t]+[\w$]+[ \t]*:)/gm
+
+/**
+ * Parse TypeScript, reading a typed `using` declaration as the constant it declares.
+ *
+ * `using` and `const` are both five letters, so replacing the keyword, and blanking
+ * any `await` before it, keeps every line, column and offset and leaves the annotation.
+ * A swap stands only where the grammar reads the `const` back as a declaration: the
+ * same text inside a comment or a template is not code.
+ */
+export function parseTypeScript(parser: Parser, source: string): Tree | null {
+  const swaps = [...source.matchAll(TYPED_USING)].map((found) => {
+    const start = found.index + found[1]!.length
+    return { start, keyword: start + found[2]!.length }
+  })
+  const apply = (kept: typeof swaps) => kept.reduceRight((text, { start, keyword }) =>
+    `${text.slice(0, start)}${' '.repeat(keyword - start)}const${text.slice(keyword + 5)}`, source)
+  const tree = parser.parse(apply(swaps))
+  if (!tree || !swaps.length) return tree
+  const kept = swaps.filter(({ keyword }) => {
+    const node = tree.rootNode.descendantForIndex(keyword)
+    return node?.type === 'const' && node.parent?.type === 'lexical_declaration'
+  })
+  if (kept.length === swaps.length) return tree
+  tree.delete()
+  return parser.parse(apply(kept))
 }

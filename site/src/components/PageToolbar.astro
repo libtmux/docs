@@ -33,7 +33,7 @@ const nearestIndex = [...folded].reverse().find((item) => item.url)?.url
             ? <a class="hover:underline" href={nearestIndex} aria-label={folded.map((crumb) => crumb.name).join(', ')}>…</a>
             : <span aria-label={folded.map((crumb) => crumb.name).join(', ')}>…</span>}
         </li>}
-        <li class:list={['min-w-0 max-w-full wrap-anywhere', i > 0 && i <= foldedUntil && 'crumb-mid']}>
+        <li class:list={['min-w-0 max-w-full wrap-anywhere', i > 0 && i <= foldedUntil && 'crumb-mid', i === last && item.symbol && 'crumb-current']}>
           {i > 0 && <span aria-hidden="true" class="me-2">/</span>}
           {i === last
             ? <span data-breadcrumb-item aria-current="page">{item.symbol ? <code class="crumb-code"><SymbolName name={item.name} /></code> : item.name}</span>
@@ -55,6 +55,11 @@ const nearestIndex = [...folded].reverse().find((item) => item.url)?.url
   /* The trail is muted throughout, and an owner or the page is code: a reader tells a type from the sidebar bucket that shares its name. */
   .crumb-code { padding: 0; border: 0; background: none; font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.8125rem; font-weight: 400; color: inherit; }
   .crumb-collapsed { display: none; }
+  /* The page's own name stays on the trail's line: written out where it fits,
+     cut from the left (…tokio::Server) where it does not (record 0069). */
+  .crumb-current { display: flex; flex: 1 1 0; align-items: baseline; min-width: 7rem; }
+  .crumb-current > [data-breadcrumb-item] { min-width: 0; overflow: hidden; }
+  .crumb-current .crumb-code { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; direction: rtl; text-align: left; }
   @media (width < 30rem) {
     .crumb-mid { display: none; }
     .crumb-collapsed { display: block; }

@@ -369,6 +369,34 @@ export function replayFrames(steps: readonly ReplayStep[], before?: TmuxState): 
   return frames
 }
 
+/** The window a preview draws for a frame: the first session's active window, else its first (`TmuxScreen.astro`). */
+export function shownWindow(frame: Frame): WindowState | undefined {
+  const session = frame.sessions[0]
+  return session ? session.windows.find((window) => window.active) ?? session.windows[0] : undefined
+}
+
+/** Whether the window a frame draws shows text a reader can read: a pane with what was typed into it or read back from it. */
+export const populated = (frame: Frame): boolean => shownWindow(frame)?.panes.some((pane) => Boolean(pane.output?.trim() || pane.typed?.trim())) ?? false
+
+/** Whether a step's result says something: `null`, `undefined`, an empty string, array or object do not. */
+export function hasResult(value: unknown): boolean {
+  if (value === null || value === undefined || value === '') return false
+  if (Array.isArray(value)) return value.length > 0
+  return typeof value !== 'object' || Object.keys(value).length > 0
+}
+
+/**
+ * The step a player rests on, its payoff (record 0104): the last whose drawn window is populated and whose result is not
+ * empty; failing that, the last whose result is not empty, then the last with a populated window, then the last with a
+ * session, then the first. `frames` are in step order, `frames[n - 1]` the frame after step `n`; `answered[n - 1]` says
+ * whether step `n` returned something. The result counts steps from 1, and is 0 only when there are none.
+ */
+export function restStep(frames: readonly Frame[], answered?: readonly boolean[]): number {
+  const last = (test: (frame: Frame, index: number) => boolean) => frames.findLastIndex(test) + 1
+  const returned = (index: number) => answered?.[index] === true
+  return last((frame, index) => populated(frame) && returned(index)) || last((_, index) => returned(index)) || last(populated) || last((frame) => frame.sessions.length > 0) || Math.min(1, frames.length)
+}
+
 /** A window's label in the status line: `index:name` when both were recorded, else what was. */
 export function windowLabel(window: WindowState): string {
   if (window.index !== undefined && window.name !== undefined) return `${window.index}:${window.name}`

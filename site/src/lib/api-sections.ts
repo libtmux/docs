@@ -23,34 +23,53 @@ interface FieldTable {
   owner: (owner: ApiSymbol) => boolean
   /** Whether a member of such an owner is one of its fields. */
   field: (member: ApiSymbol) => boolean
-  /** What the port calls them: C# declares properties, Rust and Go fields. */
+  /** What the port calls them: C# and Swift declare properties, Rust and Go fields. */
   label: string
   /**
    * Whether a row repeats a type that its field's own page also draws, so `check-type-links` counts the name there.
    * A row that does not is counted where it stands.
    */
   repeated: boolean
+  /** The type text a row draws, for a port whose member `type` holds more than the type. The member's own `type` when absent. */
+  cellType?: (member: ApiSymbol) => string
 }
 
 const isRecord = (owner: ApiSymbol) => owner.kind === 'struct' || owner.variant === 'struct' || owner.variant === 'tuple'
+const isClassOrStruct = (owner: ApiSymbol) => owner.kind === 'class' || owner.kind === 'struct'
 const typedAttribute = (member: ApiSymbol) => member.kind === 'attribute' && member.type !== undefined
+const typedInstanceProperty = (member: ApiSymbol) => member.kind === 'property' && member.type !== undefined && !member.modifiers.includes('static')
+
+/**
+ * A Swift property records its whole declaration as its type, `let name: Type`, and a row names the property in its own
+ * column, so the row draws what follows the name. A declaration of another shape, or of another name, stays whole.
+ */
+function swiftDeclaredType(member: ApiSymbol): string {
+  const type = member.type!
+  for (const keyword of ['let', 'var']) {
+    const head = `${keyword} ${member.name}: `
+    if (type.startsWith(head) && type.slice(head.length).trim() !== '') return type.slice(head.length)
+  }
+  return type
+}
 
 /**
  * Ports whose extracted fields carry a name, a type and a summary, and where each keeps them.
  *
- * Rust and Go declare fields on a struct or payload variant. A C# type declares its data as
+ * Rust and Go declare fields on a struct or payload variant. A C# or Swift type declares its data as
  * properties, on classes and structs alike; a static property is a named value of the type, like a
- * constant, so it stays in the member list.
+ * constant, so it stays in the member list. A Swift enum's properties are computed from its cases, so
+ * enums keep the member list.
  */
 const FIELD_TABLES: Readonly<Partial<Record<string, FieldTable>>> = {
   rs: { owner: isRecord, field: typedAttribute, label: 'Fields', repeated: false },
   go: { owner: isRecord, field: typedAttribute, label: 'Fields', repeated: false },
-  csharp: {
-    owner: (owner) => owner.kind === 'class' || owner.kind === 'struct',
-    field: (member) => member.kind === 'property' && member.type !== undefined && !member.modifiers.includes('static'),
-    label: 'Properties',
-    repeated: true,
-  },
+  csharp: { owner: isClassOrStruct, field: typedInstanceProperty, label: 'Properties', repeated: true },
+  swift: { owner: isClassOrStruct, field: typedInstanceProperty, label: 'Properties', repeated: true, cellType: swiftDeclaredType },
+}
+
+/** The type a field row draws: the member's `type`, unless its port keeps more than the type there. */
+export function fieldCellType(member: ApiSymbol, port?: string): string {
+  return FIELD_TABLES[port ?? '']?.cellType?.(member) ?? member.type!
 }
 
 /** Whether the rows of a port's Fields table repeat types that each field's own page draws and the gate counts. */
@@ -156,8 +175,8 @@ export function variantPayloads(symbols: readonly ApiSymbol[], variants: readonl
 export const LONG_CELL_CHARACTERS = 36
 
 /** The text of a Type, Payload or Value cell, as `ApiScalarMembers` writes it. */
-function cellText(member: ApiSymbol, columns: 'value' | 'fields' | 'variants', payloads?: ReadonlyMap<string, VariantPayload>): string {
-  if (columns === 'fields') return member.type ?? ''
+function cellText(member: ApiSymbol, columns: 'value' | 'fields' | 'variants', payloads?: ReadonlyMap<string, VariantPayload>, cellType?: (member: ApiSymbol) => string): string {
+  if (columns === 'fields') return cellType ? cellType(member) : member.type ?? ''
   if (columns === 'value') return String(member.value ?? '')
   const payload = payloads?.get(member.id)
   if (payload?.kind === 'fields') {
@@ -168,12 +187,12 @@ function cellText(member: ApiSymbol, columns: 'value' | 'fields' | 'variants', p
 
 /**
  * The room a table's cells ask for, in characters: its longest name and the longest run of a type that cannot break,
- * since a name stays whole and a type breaks only at its spaces.
+ * since a name stays whole and a type breaks only at its spaces. A `fields` row measures the text its `cellType` draws.
  */
-export function scalarCellCharacters(members: readonly ApiSymbol[], columns: 'value' | 'fields' | 'variants', payloads?: ReadonlyMap<string, VariantPayload>): number {
+export function scalarCellCharacters(members: readonly ApiSymbol[], columns: 'value' | 'fields' | 'variants', payloads?: ReadonlyMap<string, VariantPayload>, cellType?: (member: ApiSymbol) => string): number {
   const longest = (texts: Iterable<string>) => Math.max(0, ...[...texts].map((text) => text.length))
   return longest(members.map((member) => member.name))
-    + longest(members.flatMap((member) => cellText(member, columns, payloads).split(/\s+/)))
+    + longest(members.flatMap((member) => cellText(member, columns, payloads, cellType).split(/\s+/)))
 }
 
 /** Whether a table's cells ask for more room than the narrow stacking width leaves beside a description. */

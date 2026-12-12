@@ -4,6 +4,8 @@ import { NATIVE_KINDS } from './api-labels'
 export const SIDEBAR_PRESENTATIONS = ['outline', 'focus', 'grouped'] as const
 export type SidebarPresentation = typeof SIDEBAR_PRESENTATIONS[number]
 export const SIDEBAR_PREFERENCE_KEY = 'libtmux:sidebar-presentation'
+/** The sidebar tools a reader has turned on: `{ filters?: boolean, picker?: boolean }`. ApiTree.astro reads it inline before paint. */
+export const SIDEBAR_TOOLS_KEY = 'libtmux:sidebar-tools'
 
 /** Kotlin quoting belongs in signatures; navigation shows the identifier itself. */
 export const sidebarName = (name: string, port: string) => port === 'kotlin' ? name.replace(/`([^`]+)`/g, '$1') : name
@@ -142,6 +144,12 @@ function createCatalog(json: ApiTreeJson) {
  * owner or every entry of its category.
  */
 export const SIDEBAR_WINDOW = 40
+/**
+ * A type's members open to a short run around the page being read; the rest
+ * fold into "N more members" rows that open in place. The page's own Members
+ * section lists every member, so the tree only has to show where you are.
+ */
+export const SIDEBAR_MEMBER_WINDOW = 8
 
 /** A hidden run shorter than this is shown instead: a row to open it would save nothing. */
 export const SIDEBAR_MIN_GAP = 8
@@ -175,14 +183,17 @@ export function sidebarNodes(source: ApiTreeJson, base: string, mode: SidebarPre
   const currentBuckets = new Set([...ancestry].map((id) => placements.get(id)).find(Boolean) ?? [])
   let seq = 0
   const nextId = () => `api-presentation-${++seq}`
-  // Only Outline's first paint is bounded. A branch the reader opens, a run
-  // that was left out, and the other layouts list everything they are asked for.
-  const bounded = mode === 'outline' && !branch
+  // Outline bounds its first paint and every type it opens later, whether the
+  // reader opens it or the saved tree state reopens it, so no owner spills a
+  // hundred members above the page being read. A folded run the reader asks
+  // for, and the other layouts, list everything they are asked for.
+  const bounded = mode === 'outline' && (!branch || branch.lazy.startsWith('type:'))
   const windowed = (parent: string, level: number, list: SidebarNode[]): SidebarNode[] => {
-    if (!bounded || list.length <= SIDEBAR_WINDOW + SIDEBAR_MIN_GAP) return list
+    const size = parent.startsWith('type:') ? SIDEBAR_MEMBER_WINDOW : SIDEBAR_WINDOW
+    if (!bounded || list.length <= size + SIDEBAR_MIN_GAP) return list
     const pivot = Math.max(0, list.findIndex((node) => node.current || (node.expanded && node.children)))
-    let start = Math.min(Math.max(0, pivot - (SIDEBAR_WINDOW >> 1)), list.length - SIDEBAR_WINDOW)
-    let end = start + SIDEBAR_WINDOW
+    let start = Math.min(Math.max(0, pivot - (size >> 1)), list.length - size)
+    let end = start + size
     if (start < SIDEBAR_MIN_GAP) start = 0
     if (list.length - end < SIDEBAR_MIN_GAP) end = list.length
     // Without a script the run cannot open, so its row leads to the first page it holds, whose own window shows what follows.

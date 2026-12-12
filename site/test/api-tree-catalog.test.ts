@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { ApiModelBase, ApiSymbol } from '@libtmux/api-model'
 import type { PortNavData } from '../src/lib/api-models'
-import { bucketTotal, firstEntry, membersByTypeFor, navTreeFor, referenceIndexSectionsFor, referenceTreeFor } from '../src/lib/api-tree'
+import { bucketTotal, cutAtSeparators, firstEntry, membersByTypeFor, navTreeFor, referenceIndexSectionsFor, referenceTreeFor } from '../src/lib/api-tree'
 import { searchApi } from '../src/lib/api-search'
 
 const symbol = (id: string, kind: ApiSymbol['kind'], parent?: string): ApiSymbol => ({
@@ -117,5 +117,18 @@ describe('source catalog reference navigation', () => {
     expect(searchApi(core, '').map((item) => item.id)).toEqual(['internal', 'internal:field'])
     expect(Object.keys(core.members)).toEqual(['internal'])
     expect([...cached]).toEqual(before)
+  })
+})
+
+describe('a colliding name cut at its separators', () => {
+  it('keeps the shortest right end no peer shares, in the port\'s own spelling', () => {
+    const peers = ['libtmux.tokio.Server', 'libtmux.blocking.Server']
+    expect(peers.map((id) => cutAtSeparators(id, peers, '::'))).toEqual(['…tokio::Server', '…blocking::Server'])
+    expect(peers.map((id) => cutAtSeparators(id, peers))).toEqual(['…tokio.Server', '…blocking.Server'])
+  })
+
+  it('writes a path that no cut tells apart in full, keeping its own separators', () => {
+    expect(cutAtSeparators('one:callback', ['one:callback', 'two:callback'])).toBe('one:callback')
+    expect(cutAtSeparators('one.callback', ['one.callback', 'two.callback'], '::')).toBe('one::callback')
   })
 })

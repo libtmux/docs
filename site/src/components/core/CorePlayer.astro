@@ -11,18 +11,15 @@
  * Error handling and Cleanup choices are `HomeExample.astro`'s, so each choice
  * plays the steps its view of the program holds (`lib/core-player.ts`).
  *
- * The page is drawn at rest (record 0081): step 1's tmux and result, no line
- * highlighted, the first mark a hollow ring, which is where the script opens
- * every reader, so binding it changes nothing on screen. The reader's first
- * stepping action leaves rest. Nothing plays until the reader presses play,
- * unless the instance sets `autoplay` (a stepping player is the default; an
- * autoplay one starts from rest and stops on the reader's first interaction).
- * Clicking or dragging in the code selects text, and a numbered marker beside
- * each call's first line is the one way into a step from the code. The markers
- * hang in a rail outside the player at a negative margin, never in the code's
- * padding (record 0058). Hide preview folds the tmux and result column away
- * and the code takes its width at the same height. Without script the final
- * tmux and every step's result show instead; `core-player.css` swaps the two.
+ * The page is drawn at rest (record 0104): the tmux and result of the last step whose drawing shows text and whose result
+ * is not empty, no line highlighted, that step's bead a hollow ring, which is where the script opens every reader, so
+ * binding it changes nothing on screen. Play and Next start at step 1 and the reader's first stepping action leaves rest.
+ * Nothing plays until the reader presses play, unless the instance sets `autoplay` (a stepping player is the default; an
+ * autoplay one starts from rest and stops on the reader's first interaction). Clicking or dragging in the code selects
+ * text, and a bead on the code frame's border (record 0106) beside each call's first line is the way into a step from the
+ * code; steps that share a line are one pill that opens into numbered chips. The beads are set outside the code, so it
+ * keeps its width. Hide preview folds the tmux and result column away and the code takes its width at the same height.
+ * Without script the final tmux and every step's result show instead; `core-player.css` swaps the two.
  *
  * The caller decides whether the recording may be played at all
  * (`playableCapability`); with none, it keeps `HomeExample` on its own.
@@ -31,7 +28,7 @@ import { Code } from 'astro-expressive-code/components'
 import HomeExample from '../HomeExample.astro'
 import ReplayControls from '../replay/ReplayControls.astro'
 import TmuxScreen from '../replay/TmuxScreen.astro'
-import { coreFrames, markersOnALine, payoffStep, replyText, returnedText, stepChanges, stepNote, viewSteps, visibleCommands } from '../../lib/core-player'
+import { coreFrames, markersOnALine, payoffStep, replyText, returnedShown, returnedText, stepChanges, stepNote, viewSteps, visibleCommands } from '../../lib/core-player'
 import type { CoreCapability, CoreRecording } from '../../lib/core-recording'
 import { callHref, typeText } from '../../lib/core-apis'
 import { buildTarget } from '../../lib/versions'
@@ -63,8 +60,10 @@ const total = steps.length
 const frames = coreFrames(capability)
 // Where each call is in each view of the program: the views differ in the lines they add.
 const views = Object.fromEntries(shownViews.map((view) => [view, viewSteps(capability, homeProgram(example, view).replace(/\n$/, ''), port)]))
-// Open at rest on the last populated tmux layout of the initial view, with the code panel at line 1 and no line highlighted.
-const opening = payoffStep(capability, views.concise!)
+// Open at rest on the last step whose drawn window shows text and whose result is not empty, else the last with a result (record 0104), with no line highlighted.
+const opening = payoffStep(capability, views.concise!, frames)
+// Each view rests on its own payoff, since the choices add calls before it.
+const openings = Object.fromEntries(shownViews.map((view) => [view, payoffStep(capability, views[view]!, frames)]))
 const openingFrame = opening > 0 ? views.concise![opening - 1]!.index + 1 : 0
 // The most steps any one line holds in any view: the rail reserves that many markers' width from the first paint (record 0088).
 const hangN = hang ?? markersOnALine(capability, shownViews.map((view) => homeProgram(example, view)), port)
@@ -74,6 +73,7 @@ const beforeText = capability.tmuxBefore.sessions.length === 0 ? 'No tmux server
 const beforeNote = capability.tmuxBefore.sessions.length === 0 ? 'tmux before the first call: no server is running.' : 'tmux before the first call: the server the setup commands started is running.'
 // A call's name and its returned type link to the API reference: this build's version on the port's own site, its default version elsewhere.
 const links = { version: process.env.LIBTMUX_DOCS_PORT === port ? buildTarget(process.env).version : undefined, code: shownViews.map((view) => homeProgram(example, view)).join('\n') }
+const valueVerbs = { yield: 'yielded', observation: 'recorded' } as const
 const callLinks = new Map(steps.map((step) => [step.label, callHref(port, step.label, links)]))
 // The note under the drawing starts with the call it follows; that name links too.
 const noteParts = (index: number) => {
@@ -86,7 +86,7 @@ const noteParts = (index: number) => {
 const tips = steps.map((step, index) => ({ call: step.label, text: noteParts(index).rest.replace(/^: /, '').replace(/\.$/, '') }))
 ---
 <HomeExample port={port} language={language} example={example} heading={false} options={options} run={run} views={shownViews}>
-  <div slot="beside" class="core-player__side" id={`core-preview-${port}-${capabilityId}`} data-core-plan={JSON.stringify(views)} data-core-tips={JSON.stringify(tips)} data-opening={String(opening)} data-autoplay={autoplay ? '' : undefined} data-hang-n={hangN > 1 ? String(Math.min(hangN, 4)) : undefined}>
+  <div slot="beside" class="core-player__side" id={`core-preview-${port}-${capabilityId}`} data-core-plan={JSON.stringify(views)} data-core-tips={JSON.stringify(tips)} data-opening={String(opening)} data-openings={JSON.stringify(openings)} data-autoplay={autoplay ? '' : undefined} data-hang-n={hangN > 1 ? String(Math.min(hangN, 4)) : undefined}>
     <div class="core-player__tmux" data-tmux role="group" aria-label="tmux state after the call shown">
       {frames.map((frame) => (
         <div class="mcp-frame" data-frame={frame.done} data-off={frame.done === openingFrame ? undefined : ''}>
@@ -106,13 +106,16 @@ const tips = steps.map((step, index) => ({ call: step.label, text: noteParts(ind
       {steps.map((step, index) => {
         const { commands, probes } = visibleCommands(step)
         const changes = commands.filter((command) => command.mutates).length
+        const shown = returnedShown(step)
         return (
           <li class="core-result" data-result={index + 1} data-off={index + 1 === openingFrame ? undefined : ''} aria-current={index + 1 === openingFrame ? 'step' : undefined}>
             <p class="core-result__title">
-              <span>{callLinks.get(step.label) ? <a href={callLinks.get(step.label)}><code>{step.label}</code></a> : <code>{step.label}</code>} returned <code>{typeText(port, step.type, links).map((part) => part.href ? <a href={part.href}>{part.text}</a> : part.text)}</code></span>
-              <button type="button" class="core-result__pin" data-pin aria-pressed="false" hidden aria-label={`Pin the tmux state after ${step.label}`}><svg class="mcp-icon" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 2.5h6v11L8 11l-3 2.5z" /></svg></button>
+              <span>{callLinks.get(step.label) ? <a href={callLinks.get(step.label)}><code>{step.label}</code></a> : <code>{step.label}</code>} {step.valueKind ? valueVerbs[step.valueKind] : 'returned'} <code>{typeText(port, step.type, links).map((part) => part.href ? <a href={part.href}>{part.text}</a> : part.text)}</code></span>
             </p>
-            <div class="core-result__value"><Code code={returnedText(step)} lang="json" frame="none" wrap /></div>
+            <div class="core-result__value" data-full={shown.more > 0 ? returnedText(step) : undefined}>
+              <Code code={shown.text} lang="json" frame="none" wrap />
+              {shown.more > 1 && <p class="core-result__more">+{shown.more} empty lines</p>}
+            </div>
             {commands.length === 0
               ? <p class="core-result__plain">The call sent no tmux command.</p>
               : (
@@ -146,7 +149,7 @@ const tips = steps.map((step, index) => ({ call: step.label, text: noteParts(ind
 </HomeExample>
 
 <script>
-  import { bindClientViews, bindPreview, bindReplay, linkedStep } from '../../lib/replay-player'
+  import { bindClientViews, bindPreview, bindReplay, linkedStep, topLineFor } from '../../lib/replay-player'
 
   const PREVIEW_KEY = 'libtmux-docs.core-player-preview'
 
@@ -159,12 +162,16 @@ const tips = steps.map((step, index) => ({ call: step.label, text: noteParts(ind
     const root = side.closest<HTMLElement>('[data-home-example]')!
     const body = root.querySelector<HTMLElement>('[data-body]')!
     const plan = JSON.parse(side.dataset.corePlan!) as Record<string, Placed[]>
+    // A result drawn short of its blank rows copies whole: Expressive Code's button holds the text it draws, so it is given the value.
+    side.querySelectorAll<HTMLElement>('.core-result__value[data-full]').forEach((value) => {
+      const button = value.querySelector<HTMLElement>('.copy button')
+      if (button) button.dataset.code = value.dataset.full!.replace(/\n/g, '\u007f')
+    })
     // A program with one view has no toggles.
     const errors = root.querySelector<HTMLInputElement>('[data-example-errors]')
     const cleanup = root.querySelector<HTMLInputElement>('[data-example-cleanup]')
     const frames = [...root.querySelectorAll<HTMLElement>('[data-frame]')]
     const results = [...root.querySelectorAll<HTMLElement>('[data-result]')]
-    const pins = [...root.querySelectorAll<HTMLButtonElement>('[data-pin]')]
     const tips = JSON.parse(side.dataset.coreTips!) as { call: string; text: string }[]
     const marks = [...root.querySelectorAll<HTMLElement>('[data-mark]')]
     // A label in a frame's status line shows its window there; moving to another call shows the client's window again.
@@ -180,22 +187,33 @@ const tips = steps.map((step, index) => ({ call: step.label, text: noteParts(ind
     // The step markers, which hang in each view's rail; the one beside the shown call is current.
     const hung: { view: string; marker: HTMLElement; call: Placed }[] = []
     const codeLines = (view: string) => [...root.querySelectorAll<HTMLElement>(`[data-home-view="${view}"] .ec-line`)]
+    // Expressive Code holds a blank line open with a newline of its own, so the program has one newline per line only once that one is dropped.
+    const lineText = (line: HTMLElement) => (line.textContent ?? '').replace(/\n$/, '')
 
-    // The program is longer than its box: bring the call into the middle of it when the call changes, without moving the page.
-    // The program opens at its first line, and the first call is brought in only when the box is too short to show it there (a narrow stage).
+    // The program is longer than its box. A step scrolls the code inside its own box, never the page, to a whole number of lines
+    // (record 0100): the block that holds the call at the top, or the call one line below it. Beads follow from the scroll event.
     let revealed: Placed | undefined
     let opened = false
+    let openedView = ''
+    // Where the script last put the code, so a resize re-places a resting program only while the reader has not scrolled it.
+    let scripted: number | undefined
     const reveal = (call: Placed, instant: boolean) => {
       const lines = codeLines(viewName())
-      const first = lines[call.lines[0] - 1]
-      const last = lines[call.lines[1] - 1]
-      const pre = first?.closest('pre')
-      if (!first || !last || !pre) return
+      const pre = lines[0]?.closest('pre')
+      if (!pre || lines.length < 2) return
       const origin = pre.getBoundingClientRect().top - pre.scrollTop
-      const top = first.getBoundingClientRect().top - origin
-      const bottom = last.getBoundingClientRect().bottom - origin
-      if (top >= pre.scrollTop && bottom <= pre.scrollTop + pre.clientHeight) return
-      pre.scrollTo({ top: Math.max(0, top - (pre.clientHeight - (bottom - top)) / 2), behavior: instant || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+      const lineTop = (line: number) => lines[line - 1]!.getBoundingClientRect().top - origin
+      const pitch = lineTop(2) - lineTop(1)
+      // A view the choices hide has no layout yet.
+      if (!(pitch > 0)) return
+      let top = topLineFor(lines.map((line) => !line.textContent?.trim()), call.lines, Math.floor(pre.clientHeight / pitch))
+      const most = pre.scrollHeight - pre.clientHeight
+      while (top > 1 && lineTop(top) > most + 0.5) top -= 1
+      // Rounded up, so the line above leaves no sliver at the top.
+      const offset = top === 1 ? 0 : Math.min(Math.ceil(lineTop(top)), Math.floor(most))
+      scripted = offset
+      if (Math.abs(offset - pre.scrollTop) < 1) return
+      pre.scrollTo({ top: offset, behavior: instant || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
     }
 
     // Full screen takes the frame that holds the program, the tmux and the controls, not the choices above it or the setup below.
@@ -206,14 +224,17 @@ const tips = steps.map((step, index) => ({ call: step.label, text: noteParts(ind
     }
     const card = root.querySelector<HTMLElement>('.home-example-player')!
     const initialOpening = Number(side.dataset.opening) || 1
+    const openings = JSON.parse(side.dataset.openings ?? '{}') as Record<string, number>
     const player = bindReplay(card, {
       body,
       total: () => placed().length,
-      // Open at rest on the payoff step; a link that names a step opens on it and is not at rest, so it does not autoplay.
-      opening: linked ?? initialOpening,
+      // Open at rest on the payoff step of the view the reader chose; a link that names a step opens on it and is not at rest, so it does not autoplay.
+      opening: linked ?? (() => openings[viewName()] ?? initialOpening),
       rest: linked === undefined,
       autoplay: side.hasAttribute('data-autoplay'),
       content: root.querySelector<HTMLElement>('.home-example-code'),
+      // A step marker is one of the player's controls: the arrows step from it, and Home and End go to the ends.
+      ownsKey: (target) => target.classList.contains('core-step'),
       render({ step, shown, pinned, rest }, scroll = false) {
         matchProgramSize()
         const call = shown === 0 ? undefined : placed()[shown - 1]
@@ -227,7 +248,6 @@ const tips = steps.map((step, index) => ({ call: step.label, text: noteParts(ind
           if (current) element.setAttribute('aria-current', 'step')
           else element.removeAttribute('aria-current')
         })
-        pins.forEach((pin) => { pin.setAttribute('aria-pressed', String(pinned !== null && shown === pinned)) })
         // A dot names the call it shows in this view of the program, which the choices above it change.
         marks.forEach((mark) => {
           const position = Number(mark.dataset.mark)
@@ -242,18 +262,32 @@ const tips = steps.map((step, index) => ({ call: step.label, text: noteParts(ind
             line.classList.toggle('is-pinned', mine && pinned !== null)
           })
         }
-        // Each marker is lit by its own step alone, so two steps on one line never light together (record 0088).
+        // Each marker is lit by its own step alone, so two steps on one line never light together (record 0088). Steps before the
+        // current one are visited; at rest the payoff's marker is a hollow ring. The markers are one tab stop, on the step shown.
+        const focused = root.ownerDocument.activeElement
+        let stop: HTMLElement | undefined
         for (const { view, marker, call: own } of hung) {
+          const position = Number(marker.dataset.stepMarker)
           const mine = !rest && view === viewName() && call === own
           marker.classList.toggle('is-current', mine)
           marker.classList.toggle('is-pinned', mine && pinned !== null)
+          marker.classList.toggle('is-visited', view === viewName() && position < step)
+          marker.classList.toggle('is-rest', rest && view === viewName() && position === step)
+          marker.tabIndex = -1
+          if (view === viewName() && position === Math.max(1, step)) stop = marker
         }
-        // A call the reader previews from a marker is on screen already, so only the step itself scrolls the program. At rest the program stays where it opened.
+        if (stop) {
+          stop.tabIndex = 0
+          if (focused instanceof HTMLElement && focused !== stop && focused.classList.contains('core-step') && hung.some((entry) => entry.marker === focused)) stop.focus({ preventScroll: true })
+        }
+        // A call the reader previews from a marker is on screen already, so only the step itself scrolls the program.
         if (!rest && call && call !== revealed && shown === (pinned ?? step) && scroll) reveal(call, !opened)
+        // At rest the program opens scrolled to the payoff's line, and so does a view the reader switches to.
+        if (rest && call && (!opened || viewName() !== openedView)) reveal(call, true)
         revealed = rest ? undefined : call
+        openedView = viewName()
         opened = true
       },
-      ownsKey: (target) => target.hasAttribute('data-pin'),
       tip: (position) => {
         if (position === 0) return { text: 'tmux before the first call' }
         const at = placed()[position - 1]
@@ -262,12 +296,51 @@ const tips = steps.map((step, index) => ({ call: step.label, text: noteParts(ind
     })
     if (!player) return
 
+    // A resize, or a font that sets the code at another size, places a resting program again unless the reader has scrolled it.
+    const places: (() => void)[] = []
+    const settle = () => {
+      const { rest, shown } = player.state()
+      const call = placed()[shown - 1]
+      const pre = call && codeLines(viewName())[0]?.closest('pre')
+      if (rest && call && pre && (scripted === undefined || Math.abs(pre.scrollTop - scripted) <= 1)) reveal(call, true)
+    }
+    const replace = () => { places.forEach((place) => place()); settle() }
+    document.fonts?.ready.then(replace)
+    document.fonts?.addEventListener('loadingdone', replace, { signal: lifetime.signal })
+
     // Text in the code selects as anywhere else. A numbered marker beside each step's call, a button with a name, is the one way into a step from the code:
     // a pointer over it or focus on it previews that step and tints the call's lines, and pressing it goes there.
     const tint = (view: string, call: Placed | undefined) => {
       codeLines(view).forEach((line, position) => {
         line.classList.toggle('is-hover', call !== undefined && position + 1 >= call.lines[0] && position + 1 <= call.lines[1])
       })
+    }
+    // Steps that share a line are one pill. A mouse opens it on hover and a key on focus; a tap opens it, and the next tap on
+    // one of its numbered chips goes to that step. Escape or a tap outside closes it.
+    const openOnTap = (group: HTMLElement) => {
+      let pointer = ''
+      group.addEventListener('pointerdown', (event) => { pointer = event.pointerType }, { capture: true })
+      group.addEventListener('click', (event) => {
+        const tapped = pointer !== '' && pointer !== 'mouse'
+        pointer = ''
+        if (!tapped || group.hasAttribute('data-open')) return
+        event.stopPropagation()
+        event.preventDefault()
+        group.setAttribute('data-open', '')
+      }, { capture: true })
+      // Escape closes it even while a chip has focus or the pointer rests on it, until focus or the pointer leaves.
+      group.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape' || group.hasAttribute('data-closed')) return
+        group.removeAttribute('data-open')
+        group.setAttribute('data-closed', '')
+        event.stopPropagation()
+      })
+      const reopen = () => group.removeAttribute('data-closed')
+      group.addEventListener('pointerleave', reopen)
+      group.addEventListener('focusout', (event) => { if (!group.contains(event.relatedTarget as Node | null)) reopen() })
+      root.ownerDocument.addEventListener('pointerdown', (event) => {
+        if (!group.contains(event.target as Node)) group.removeAttribute('data-open')
+      }, { signal: lifetime.signal, passive: true })
     }
     // The markers live in a 1-column inset sticky gutter (.core-hang); lines with multiple steps compact into a pill with a ×N badge that fans out on hover or focus.
     for (const [view, calls] of Object.entries(plan)) {
@@ -302,8 +375,6 @@ const tips = steps.map((step, index) => ({ call: step.label, text: noteParts(ind
         marker.addEventListener('click', () => { tint(view, undefined); player.go(position + 1) })
         if (sharing.length > 1) {
           marker.dataset.shared = ''
-          marker.style.setProperty('--shared-i', String(sharing.indexOf(call)))
-          marker.style.setProperty('--y', '0px')
           let group = groups.get(lineNo)
           if (!group) {
             group = document.createElement('div')
@@ -312,6 +383,7 @@ const tips = steps.map((step, index) => ({ call: step.label, text: noteParts(ind
             group.dataset.sharedCount = String(sharing.length)
             track.append(group)
             groups.set(lineNo, group)
+            openOnTap(group)
           }
           group.append(marker)
         } else {
@@ -328,20 +400,26 @@ const tips = steps.map((step, index) => ({ call: step.label, text: noteParts(ind
       }
       const place = () => {
         const origin = pre.getBoundingClientRect().top - pre.scrollTop
+        // A bead is as tall as its line and sits at its top, so its dot is level with the line's row and no two hit areas overlap.
         for (const marker of markers) {
           if (marker.parentElement?.classList.contains('core-step-group')) continue
           const box = lines[Number(marker.dataset.line) - 1]?.getBoundingClientRect()
-          if (box) marker.style.setProperty('--y', `${box.top - origin + (box.height - marker.offsetHeight) / 2}px`)
+          if (!box) continue
+          marker.style.setProperty('--line', `${box.height}px`)
+          marker.style.setProperty('--y', `${box.top - origin}px`)
         }
         for (const group of groups.values()) {
           const box = lines[Number(group.dataset.line) - 1]?.getBoundingClientRect()
-          if (box) group.style.setProperty('--y', `${box.top - origin + (box.height - group.offsetHeight) / 2}px`)
+          if (!box) continue
+          group.style.setProperty('--line', `${box.height}px`)
+          group.style.setProperty('--y', `${box.top - origin}px`)
         }
         follow()
       }
       pre.addEventListener('scroll', follow, { passive: true })
       // A view the choices above hide has no size until it shows, and a narrower column sets the code at another size.
-      new ResizeObserver(place).observe(pre)
+      new ResizeObserver(() => { place(); settle() }).observe(pre)
+      places.push(place)
       place()
 
       // Clicking a call's code line with a collapsed text selection jumps to that step without scrolling the code panel;
@@ -373,20 +451,22 @@ const tips = steps.map((step, index) => ({ call: step.label, text: noteParts(ind
         })
         pre.addEventListener('mouseleave', clearLineHover)
       }
+      // A click on a line is a jump only when it selects nothing: a collapsed selection, a pointer that moved under 4px, and a single click.
+      let pressedAt: { x: number; y: number } | undefined
+      pre.addEventListener('pointerdown', (event) => { pressedAt = { x: event.clientX, y: event.clientY } }, { passive: true })
       pre.addEventListener('click', (event) => {
         if ((event.target as HTMLElement).closest('button, a, input, label, summary, .core-hang')) return
+        if (event.detail > 1) return
+        if (pressedAt && Math.hypot(event.clientX - pressedAt.x, event.clientY - pressedAt.y) >= 4) return
         const selection = root.ownerDocument.getSelection()
         if (selection && !selection.isCollapsed) return
         const target = (event.target as HTMLElement).closest<HTMLElement>('.ec-line')
         if (!target) return
         const entries = lineSteps.get(lines.indexOf(target) + 1)
         if (!entries || entries.length === 0) return
-        const current = player.state()
-        const activeIndex = current.rest ? -1 : entries.findIndex((entry) => entry.pos === current.step)
-        const next = activeIndex >= 0 ? entries[(activeIndex + 1) % entries.length]! : entries[0]!
         tint(view, undefined)
         clearLineHover()
-        player.go(next.pos, false)
+        player.go(entries[0]!.pos, false)
       })
     }
     player.refresh()
@@ -418,13 +498,13 @@ const tips = steps.map((step, index) => ({ call: step.label, text: noteParts(ind
       button.className = 'core-copy'
       button.setAttribute('aria-label', 'Copy the program')
       button.title = 'Copy the program'
-      button.innerHTML = `${COPY_ICON}<span class="core-copy__label-slot"><span class="core-copy__sizer" aria-hidden="true">Copied</span><span class="core-copy__label">Copy</span></span>`
+      button.innerHTML = `${COPY_ICON}<span class="core-copy__label">Copy</span>`
       const said = document.createElement('span')
       said.className = 'sr-only'
       said.setAttribute('role', 'status')
       said.setAttribute('aria-live', 'polite')
       const labelEl = button.querySelector<HTMLElement>('.core-copy__label')!
-      wireCopy(button, said, () => codeLines(viewName()).map((line) => line.textContent).join('\n'), labelEl)
+      wireCopy(button, said, () => codeLines(viewName()).map(lineText).join('\n'), labelEl)
       toolbar.append(button, said)
     } else {
       for (const view of Object.keys(plan)) {
@@ -440,7 +520,7 @@ const tips = steps.map((step, index) => ({ call: step.label, text: noteParts(ind
         said.className = 'sr-only'
         said.setAttribute('role', 'status')
         said.setAttribute('aria-live', 'polite')
-        wireCopy(button, said, () => codeLines(view).map((line) => line.textContent).join('\n'))
+        wireCopy(button, said, () => codeLines(view).map(lineText).join('\n'))
         frame.append(button, said)
       }
     }
@@ -448,17 +528,16 @@ const tips = steps.map((step, index) => ({ call: step.label, text: noteParts(ind
 
     const code = root.querySelector<HTMLElement>('.home-example-stage')!
     new ResizeObserver(matchProgramSize).observe(code)
-    pins.forEach((pin) => {
-      pin.hidden = false
-      pin.addEventListener('click', () => player.togglePin(player.state().shown))
-    })
-    // The choices change which calls the program has, and another script restores them after this one has bound.
+    // The choices change which calls the program has. They are set before the first paint (HomeExample); a history step restores them in another script's listener, so the player reads them after it.
     root.addEventListener('change', () => player.refresh())
-    window.addEventListener('popstate', () => setTimeout(() => player.refresh(), 0))
-    requestAnimationFrame(() => player.refresh())
+    window.addEventListener('popstate', () => setTimeout(() => player.refresh(), 0), { signal: lifetime.signal })
   }
 
+  // Listeners on the window end with the page: the router swaps the body and keeps them otherwise.
+  let lifetime = new AbortController()
   const bindAll = () => {
+    lifetime.abort()
+    lifetime = new AbortController()
     const linked = linkedStep('[data-core-plan]')
     document.querySelectorAll<HTMLElement>('[data-core-plan]:not([data-live])').forEach((side) => {
       side.setAttribute('data-live', '')

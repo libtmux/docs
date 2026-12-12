@@ -15,7 +15,7 @@ import { wordBreak } from '../../lib/word-break'
 import { kindLabel, kindMark, kindPalette, markClass } from '../../lib/api-labels'
 import { apiTreeHref, searchApi, type ApiTreeBucket as JsonBucket, type ApiTreeJson as TreeJson } from '../../lib/api-search'
 import { apiTreePath, captureApiTree, initializeApiTree, type ApiTreeSelection, type ApiTreeState } from './api-tree-state'
-import { SIDEBAR_PRESENTATIONS, SIDEBAR_PREFERENCE_KEY, sidebarCatalog, sidebarInventory, sidebarName, sidebarNodes, type SidebarNode, type SidebarPresentation } from '../../lib/api-sidebar'
+import { SIDEBAR_PRESENTATIONS, SIDEBAR_PREFERENCE_KEY, SIDEBAR_TOOLS_KEY, sidebarCatalog, sidebarInventory, sidebarName, sidebarNodes, type SidebarNode, type SidebarPresentation } from '../../lib/api-sidebar'
 import { initApiOwnerPicker } from './api-owner-picker'
 
 const ITEM = '[role="treeitem"]'
@@ -604,6 +604,20 @@ function initPresentation(nav: HTMLElement, tree: HTMLElement, signal: AbortSign
     }, { signal })
     document.addEventListener('pointerdown', (event) => {
       if (!actions.contains(event.target as Node)) actions.open = false
+    }, { signal })
+  }
+  // Show: the search filters and the type picker stay hidden until the reader
+  // turns them on. The inline script in ApiTree.astro applies the saved choice
+  // before paint; this keeps the checkboxes and the attributes in step.
+  const readTools = (): Record<string, boolean> => {
+    try { return JSON.parse(window.localStorage.getItem(SIDEBAR_TOOLS_KEY) || '{}') as Record<string, boolean> } catch { return {} }
+  }
+  for (const box of nav.querySelectorAll<HTMLInputElement>('[data-api-tool]')) {
+    const tool = box.dataset.apiTool ?? ''
+    box.checked = Boolean(readTools()[tool])
+    box.addEventListener('change', () => {
+      try { window.localStorage.setItem(SIDEBAR_TOOLS_KEY, JSON.stringify({ ...readTools(), [tool]: box.checked })) } catch { /* Preference storage is optional. */ }
+      document.documentElement.toggleAttribute(`data-api-show-${tool}`, box.checked)
     }, { signal })
   }
   const update = (symbol: string) => present(setApiSidebar(nav, nav.dataset.presentation as SidebarPresentation, symbol))

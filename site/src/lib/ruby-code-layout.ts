@@ -207,7 +207,7 @@ function printDeclaration(prefix: string, parsed: MethodShape): string {
   }).formatted
 }
 
-function methodName(name: string): string {
+export function methodName(name: string): string {
   return KEYWORDS.has(name) || !(/^_?[A-Za-z_]\w*[?!=]?$/.test(name) || OPERATORS.has(name)) ? `\`${name}\`` : name
 }
 

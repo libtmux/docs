@@ -8,23 +8,22 @@ import WorkspaceConfig from './workspace/WorkspaceConfig.astro'
 import WorkspaceEvidence from './workspace/WorkspaceEvidence.astro'
 import WorkspacePicker from './workspace/WorkspacePicker.astro'
 import WorkspaceWindows from './workspace/WorkspaceWindows.astro'
-import StatusBadge from './StatusBadge.astro'
-import { PICKER_GROUP_LABEL, portPageUrl, productStatus, type DocProduct, type Port } from '../lib/ports'
+import { portPageUrl, productStatus, type DocProduct, type Port } from '../lib/ports'
 import { REGISTRY } from '../lib/registry'
+import StatusBadge from './StatusBadge.astro'
 import { landingPanels, type LandingTable } from '../lib/port-landing'
 import { mcpShowcase, toolHeadings } from '../lib/mcp-showcase'
 import { loadCommand } from '../lib/workspace-links'
 import { landingExample, offersPicker, previewWindows, TOPICS, workspaceShowcase } from '../lib/workspace-showcase'
 import { QUICKSTARTS, homeCodeColumns } from '../lib/quickstarts'
 import { excerptMeta } from '../lib/code-frame.mjs'
-import { documentationSectionsFor } from '../lib/port-documentation'
 import LANDING from '../data/landing-examples.json'
 import SOURCES from '../data/example-sources.json'
 
 /**
  * What each product a port ships looks like in use, with its install widget.
  * The product tabs are the page's one chooser (record 0061): each panel opens
- * with the task it serves, its maturity and a link to the product's home, and
+ * with the task it serves (its maturity is the header's and the installer's to name), and
  * a command belongs to the installer, not to that line (record 0028). The demo
  * follows and the installer follows the demo (record 0059): the
  * player, then the library install; the MCP replay, then the client installer;
@@ -64,11 +63,6 @@ const workspaceWindows = workspace && workspaceExample && !offersPicker(workspac
 const workspaceProgram = loadCommand(port.slug)
 const complete = QUICKSTARTS[port.slug]?.complete
 if (!complete) throw new Error(`PortLanding: ${port.slug} has no complete homepage example; add it to home-examples.json`)
-const moreExamples = documentationSectionsFor(port.slug).includes('examples')
-const coreLinks = [
-  { href: portPageUrl(port, version, 'core'), label: 'Core Library documentation →' },
-  { href: portPageUrl(port, version, moreExamples ? 'examples' : 'guides'), label: moreExamples ? `More ${port.name} examples →` : `${port.name} guides →` },
-]
 const panelId = (product: string) => `landing-panel-${product}`
 // The line each panel opens with, where the tabs make a choice of it: what the product is for, in the reader's words.
 const taskLabel = (product: 'core' | DocProduct) => product === 'core' ? `Control tmux from ${port.language} code`
@@ -81,6 +75,8 @@ const taskLabel = (product: 'core' | DocProduct) => product === 'core' ? `Contro
       <input type="radio" name="landing-product" value={panel.product} checked={index === 0} aria-controls={panelId(panel.product)} data-landing-product />
       <span>{panel.label}</span>
     </label>)}
+    {/* The product an address names (`?product=mcp`), checked here, before the panels parse: the first paint is that panel, never the default one first. The head sets the same choice on the root (ThemeScript). */}
+    <script is:inline>(function(){try{var p=new URLSearchParams(location.search).get('product'),i=p&&document.currentScript.parentElement.querySelector('[data-landing-product][value="'+p.replace(/[^a-z-]/g,'')+'"]');if(i)i.checked=true}catch(e){}})()</script>
   </fieldset>}
   {panels.map((panel) => {
     const showcase = showcases.get(panel.product)
@@ -92,24 +88,23 @@ const taskLabel = (product: 'core' | DocProduct) => product === 'core' ? `Contro
         Excerpt of <a href={panel.excerpt.sourceUrl}><code>{panel.excerpt.file}</code></a>.
       </p>
     </details>
-    // Where there are tabs, each panel opens with its task, its maturity once and a link to the product's home.
+    // Where there are tabs, each panel opens with its task. The MCP and Workspace lines carry their maturity, the one place it
+    // shows on the landing (the installer below leaves it out); the Core line names none, and no line repeats a documentation link.
     const product = panel.product as 'core' | DocProduct
-    const maturity = productStatus(port, product, REGISTRY)
+    const status = product === 'core' ? undefined : productStatus(port, product, REGISTRY)
     const task = panels.length > 1 && <p class="landing-task" data-landing-task={product}>
-      <strong>{taskLabel(product)}</strong>
-      {maturity && <StatusBadge status={maturity} product={PICKER_GROUP_LABEL[product]} id={`landing-status-${product}`} />}
-      <a href={portPageUrl(port, version, product)}>{PICKER_GROUP_LABEL[product]} home →</a>
+      <strong>{taskLabel(product)}</strong>{status && <> <StatusBadge status={status} /></>}
     </p>
     return <div class="landing-panel" id={panelId(panel.product)} data-landing-panel={panel.product}>
     {panel.product === 'core' ? <>
       {task}
-      <CoreShowcase port={port.slug} links={coreLinks} />
+      <CoreShowcase port={port.slug} apis={false} />
       <LandingInstall panel={panel} port={port.slug} />
     </> : panel.product === 'mcp' ? <>
       <h2 class="sr-only">{panel.label}</h2>
       {task}
       {showcase?.example && <div class="landing-example" data-landing-example="mcp">
-        <McpReplay example={showcase.example} portName={port.name} level={3} />
+        <McpReplay example={showcase.example} portName={port.name} level={3} heading={false} />
       </div>}
       <LandingInstall panel={panel} port={port.slug} />
       <ul class="landing-links">
@@ -128,14 +123,16 @@ const taskLabel = (product: 'core' | DocProduct) => product === 'core' ? `Contro
               <LandingInstall slot="install" panel={panel} port={port.slug} />
             </WorkspacePicker>
             : <>
-              <h3>{workspaceTopic.title}</h3>
-              <p>{workspaceTopic.summary}</p>
+              <div class="landing-lead">
+                <h3>{workspaceTopic.title}</h3>
+                <p>{workspaceTopic.summary}</p>
+              </div>
               <div class="ws-body">
                 <WorkspaceConfig id={`landing-${port.slug}-${workspaceExample.topic}`} yaml={workspaceExample.yaml} json={workspaceExample.json} note />
                 <WorkspaceWindows windows={workspaceWindows} />
               </div>
               <LandingInstall panel={panel} port={port.slug} />
-              <WorkspaceEvidence showcase={workspace} example={workspaceExample} program={workspaceProgram?.program} />
+              <div class="landing-after"><WorkspaceEvidence showcase={workspace} example={workspaceExample} program={workspaceProgram?.program} /></div>
             </>}
         </div>
         : <LandingInstall panel={panel} port={port.slug} />}
@@ -161,9 +158,16 @@ const taskLabel = (product: 'core' | DocProduct) => product === 'core' ? `Contro
     controller = new AbortController()
     const { signal } = controller
     const path = location.pathname
+    const panels = [...document.querySelectorAll<HTMLElement>('[data-landing-panel]')]
+    // Every panel is laid out, so the ones not chosen are inert: no focus, no pointer, nothing read aloud.
+    const settle = () => {
+      const chosen = inputs.find((input) => input.checked)?.value
+      for (const panel of panels) panel.inert = panel.dataset.landingPanel !== chosen
+    }
     const select = (product: string) => {
       const target = inputs.find((input) => input.value === product)
       if (target) target.checked = true
+      settle()
     }
     // An address that names no product is the page's first.
     const restore = () => {
@@ -173,6 +177,7 @@ const taskLabel = (product: 'core' | DocProduct) => product === 'core' ? `Contro
     document.addEventListener('change', (event) => {
       const input = event.target
       if (!(input instanceof HTMLInputElement) || !inputs.includes(input)) return
+      settle()
       const search = searchWithProduct(location.search, input.value, inputs[0]!.value)
       if (search !== location.search) history.replaceState(history.state, '', `${location.pathname}${search}${location.hash}`)
     }, { signal })
@@ -200,7 +205,7 @@ const taskLabel = (product: 'core' | DocProduct) => product === 'core' ? `Contro
   @media (pointer: coarse) {
     .landing-products label { min-height: var(--touch-target); }
     .landing-links { row-gap: 0; }
-    :is(.landing-task > a, .landing-links a) { display: inline-flex; align-items: center; min-height: var(--touch-target); }
+    .landing-links a { display: inline-flex; align-items: center; min-height: var(--touch-target); }
   }
   .landing-products label:has(:checked) {
     border-color: var(--color-edge); background: var(--color-surface-hover); color: inherit; font-weight: 600;
@@ -209,16 +214,16 @@ const taskLabel = (product: 'core' | DocProduct) => product === 'core' ? `Contro
   /* The input covers its label, so a click anywhere on the tab selects it. */
   .landing-products input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
 
-  .landing-panel { display: none; }
-  .port-landing:not(:has([data-landing-product])) .landing-panel,
-  .port-landing:has([data-landing-product][value="core"]:checked) .landing-panel[data-landing-panel="core"],
-  .port-landing:has([data-landing-product][value="mcp"]:checked) .landing-panel[data-landing-panel="mcp"],
-  .port-landing:has([data-landing-product][value="workspace"]:checked) .landing-panel[data-landing-panel="workspace"] { display: block; }
+  /* Without script the checked tab's panel is the only one drawn; with script every panel is laid out (the global rules below). */
+  :global(html:not([data-js])) .port-landing:has([data-landing-product]) .landing-panel { display: none; }
+  :global(html:not([data-js])) .port-landing:has([data-landing-product][value="core"]:checked) .landing-panel[data-landing-panel="core"],
+  :global(html:not([data-js])) .port-landing:has([data-landing-product][value="mcp"]:checked) .landing-panel[data-landing-panel="mcp"],
+  :global(html:not([data-js])) .port-landing:has([data-landing-product][value="workspace"]:checked) .landing-panel[data-landing-panel="workspace"] { display: block; }
 
   /* An excerpt is short by construction, so it shows whole; a complete program scrolls past the homepage's height. */
   .landing-note { font-size: .875rem; color: var(--color-muted); }
   .landing-excerpt :global(.expressive-code pre) { overflow: auto; tab-size: 8; }
-  .landing-panel :global(.home-example .expressive-code pre) { max-height: calc(34rem - var(--home-toolbar-row, 0rem)); overflow: auto; tab-size: 8; scrollbar-gutter: stable; }
+  .landing-panel :global(.home-example .home-example-code .expressive-code pre) { max-height: calc(34rem - var(--home-toolbar-row, 0rem)); overflow: auto; tab-size: 8; scrollbar-gutter: stable; }
   .landing-source { margin-top: .8rem; font-size: .8125rem; color: var(--color-muted); }
   .landing-source a { color: var(--color-link); }
   /* A long command or path wraps instead of widening the page. */
@@ -231,10 +236,124 @@ const taskLabel = (product: 'core' | DocProduct) => product === 'core' ? `Contro
   /* The line a panel opens with: the task in the reader's words, its maturity and the way to the product's home. */
   .landing-task { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; margin: 0 0 1rem; font-size: .875rem; color: var(--color-muted); }
   .landing-task > strong { color: var(--text-color); font-size: 1rem; font-weight: 600; }
-  .landing-task > a { color: var(--color-link); }
   .landing-links { margin: 1.25rem 0 0; padding: 0; list-style: none; display: grid; gap: .35rem; font-size: .875rem; }
   .landing-links a { color: var(--color-link); }
   .landing-excerpt { margin-top: 1.25rem; }
   .landing-excerpt > summary { cursor: pointer; font-size: .875rem; color: var(--color-link); }
   .landing-excerpt[open] > summary { margin-bottom: .75rem; }
+</style>
+
+<style is:global>
+  /*
+   * One set of rows for every product panel, so the installer under each demo stands at the same height whichever tab is
+   * chosen. With script, the panels share the section's cell and its rows (a subgrid each), and only the chosen one is
+   * seen; each row is as tall as the tallest panel's part in it, and a row the demos leave over goes to the stage row.
+   * The parts after the installer (links, excerpts, load steps) are the chosen panel's alone, so the others' leave the rows.
+   * A panel not chosen is transparent rather than hidden, since a player or picker inside it makes its own current part
+   * visible again; the script makes it inert as well.
+   */
+  html[data-js] .port-landing:has(> .landing-products) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: [tabs] auto [task] auto [lead] auto [head] auto [stage] 1fr [install] auto [after] auto [links] auto [excerpt] auto [end];
+  }
+
+  html[data-js] .port-landing > .landing-products { grid-row: tabs; }
+
+  html[data-js] .port-landing:has(> .landing-products) > .landing-panel {
+    position: relative;
+    display: grid;
+    grid-row: task / end;
+    grid-column: 1;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: subgrid;
+    min-inline-size: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  html[data-js] .port-landing:has([data-landing-product][value="core"]:checked) > [data-landing-panel="core"],
+  html[data-js] .port-landing:has([data-landing-product][value="mcp"]:checked) > [data-landing-panel="mcp"],
+  html[data-js] .port-landing:has([data-landing-product][value="workspace"]:checked) > [data-landing-panel="workspace"] {
+    z-index: 1;
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  html[data-js] .port-landing > .landing-panel > .landing-task { grid-row: task; }
+  html[data-js] .port-landing > .landing-panel > :is(.core-showcase, .landing-example[data-landing-example="mcp"]) { grid-row: lead / install; }
+  /* A demo stretched by a taller one keeps its own rows at their size, so a later panel arriving moves nothing in it. */
+  html[data-js] .port-landing > .landing-panel > .core-showcase { align-content: start; }
+  html[data-js] .port-landing > .landing-panel .landing-install { grid-row: install; }
+  /* The MCP and Workspace maturity shows once, in the task line; the installer's footer leaves it out here. */
+  .port-landing > .landing-panel:is([data-landing-panel='mcp'], [data-landing-panel='workspace']) .landing-install .status-badge { display: none; }
+  html[data-js] .port-landing > .landing-panel > .landing-links { grid-row: links; }
+  html[data-js] .port-landing > .landing-panel > .landing-excerpt { grid-row: excerpt; }
+
+  /* The workspace demo lends its parts to the rows through subgrids: the menu, then the picker stage's summaries, drawings, installer and load steps. Each level keeps its box. */
+  html[data-js] .port-landing > .landing-panel > .landing-example[data-landing-example="workspace"] { grid-row: lead / links; }
+  html[data-js] .port-landing > .landing-panel > .landing-example[data-landing-example="workspace"],
+  html[data-js] .port-landing > .landing-panel > .landing-example[data-landing-example="workspace"] > .ws-picker,
+  html[data-js] .port-landing > .landing-panel > .landing-example[data-landing-example="workspace"] > .ws-picker > libtmux-workspace-picker {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: subgrid;
+    min-inline-size: 0;
+  }
+  html[data-js] .port-landing > .landing-panel > .landing-example[data-landing-example="workspace"] > .ws-picker,
+  html[data-js] .port-landing > .landing-panel > .landing-example[data-landing-example="workspace"] > .ws-picker > libtmux-workspace-picker { grid-row: 1 / -1; }
+  /* A size container lays out on its own and cannot be a subgrid, so here the picker's queries answer to the landing section, which is as wide. */
+  html[data-js] .port-landing > .landing-panel > .landing-example[data-landing-example="workspace"] > .ws-picker { container-type: normal; }
+  html[data-js] .port-landing > .landing-panel .ws-picker__bar { grid-row: lead; }
+  html[data-js] .port-landing > .landing-panel .ws-picker__stage { grid-row: head / links; grid-template-rows: subgrid; }
+  /* The configuration and the drawing fill a row a taller demo set, as they fill the tallest preset's; the configuration's code ground runs to its card's foot. */
+  html[data-js] .port-landing > .landing-panel .ws-config__panel .expressive-code .frame { background: var(--ec-codeBg); }
+  html[data-js] .port-landing > .landing-panel > .landing-example > .landing-lead { grid-row: lead / stage; }
+  html[data-js] .port-landing > .landing-panel > .landing-example > .ws-body { grid-row: stage; }
+  html[data-js] .port-landing > .landing-panel > .landing-example > .landing-after { grid-row: after; }
+
+  /* A panel not chosen keeps its demo and installer in the rows and takes its later parts out of them. */
+  html[data-js] .port-landing:has(> .landing-products) > .landing-panel :is(.landing-links, .landing-excerpt, .landing-after, .ws-picker__evidence) {
+    position: absolute;
+    inset: 0 0 auto;
+  }
+
+  html[data-js] .port-landing:has([data-landing-product][value="core"]:checked) > [data-landing-panel="core"] :is(.landing-links, .landing-excerpt, .landing-after, .ws-picker__evidence),
+  html[data-js] .port-landing:has([data-landing-product][value="mcp"]:checked) > [data-landing-panel="mcp"] :is(.landing-links, .landing-excerpt, .landing-after, .ws-picker__evidence),
+  html[data-js] .port-landing:has([data-landing-product][value="workspace"]:checked) > [data-landing-panel="workspace"] :is(.landing-links, .landing-excerpt, .landing-after, .ws-picker__evidence) {
+    position: static;
+  }
+
+  /* The replay takes the height its row leaves, so a shorter demo grows its chat rather than leaving a gap above the installer. */
+  html[data-js] .port-landing > .landing-panel > .landing-example[data-landing-example="mcp"] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  html[data-js] .port-landing > .landing-panel > .landing-example[data-landing-example="mcp"] > .mcp-replay {
+    flex: 1 1 auto;
+    margin-block-end: 0;
+  }
+
+  /*
+   * On a short landscape screen, and below 36rem where the chat is capped to keep the bar near the top, the replay keeps
+   * its own height rather than growing to the row: the row's slack falls under its frame, as under the Core player's.
+   */
+  @media (height < 30rem) {
+    html[data-js] .port-landing > .landing-panel > .landing-example[data-landing-example="mcp"] > .mcp-replay {
+      flex: none;
+    }
+  }
+
+  @container (width < 36rem) {
+    html[data-js] .port-landing > .landing-panel > .landing-example[data-landing-example="mcp"] > .mcp-replay {
+      flex: none;
+    }
+  }
+
+  /* Its own height, --mcp-stage, is the least the row reads; the chat's length is scrolled, never added. */
+  html[data-js] .port-landing > .landing-panel > .landing-example[data-landing-example="mcp"] .mcp-replay__body {
+    height: auto;
+    min-height: var(--mcp-stage, 30rem);
+  }
 </style>

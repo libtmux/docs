@@ -159,7 +159,8 @@ function rootPages(pages: string, content: string, slugRoute: string): Map<strin
 
 describe('the site root namespace', () => {
   // Sections and trees; pages about the site itself belong under `meta`.
-  const SECTIONS = ['search', 'prompts', 'demo', 'api', 'reference', 'tmux', 'meta']
+  // `home-landing` holds the front page's per-language blocks, fetched when a reader chooses a language (`HomeIntro`).
+  const SECTIONS = ['search', 'prompts', 'demo', 'api', 'reference', 'tmux', 'meta', 'home-landing']
   const ALLOWED = new Set([...SECTIONS, ...PORTS.map((port) => port.slug)])
   // Found loose at the root, with no decision yet on where it belongs: the
   // cross-port tool catalogue. Its `/mcp/` parent now redirects home.

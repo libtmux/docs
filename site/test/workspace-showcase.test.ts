@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { SOURCES, TOPICS as MANIFEST_TOPICS } from '../../scripts/lib/workspace-showcase-sources.mjs'
 import { PORT_BY_SLUG, productAvailable } from '../src/lib/ports'
 import { renderLayout } from '../src/lib/tmux-layout'
+import { bindDisclosureLinks } from '../src/lib/open-disclosure'
 import {
   citedTest, landingExample, offersPicker, paneCommands, portSupport, presetOptions, previewSize, previewWindows, revisionUrl, showcaseHeadings, showsTopic,
   supportedPorts, TMUXP, tmuxpExampleUrl, TOPICS, workspaceShowcase, type ShowcaseExample, type TopicId, type WorkspaceShowcase,
@@ -295,8 +296,8 @@ describe('what each port supports of tmuxp\'s examples', () => {
     expect(identical('go')).toEqual(names.filter((name) => !['plugin-system', 'session-environment'].includes(name)))
     expect(identical('csharp')).toEqual(names.filter((name) => !['plugin-system', '2-pane-vertical'].includes(name)))
     expect(identical('cxx')).toEqual(names.filter((name) => !['plugin-system', 'env-variables', '2-pane-vertical', 'main-pane-height'].includes(name)))
-    // Ruby shows the six the loader reads the way tmuxp does; three more load but are marked unsupported.
-    expect(identical('ruby')).toEqual(['2-pane-vertical', '3-pane', '4-pane', 'session-environment', 'shorthands', 'window-index'])
+    // Ruby shows the nine its loader reads the way tmuxp does; `start-directory` expands `~` from the HOME the caller passes, which its row says.
+    expect(identical('ruby')).toEqual(['2-pane-vertical', '3-pane', '4-pane', 'focus-window-and-panes', 'main-pane-height', 'session-environment', 'shorthands', 'start-directory', 'window-index'])
     expect(identical('julia')).toEqual(names.filter((name) => ['2-pane-synchronized', '2-pane-vertical', '3-pane', '4-pane', 'blank-panes', 'env-variables', 'focus-window-and-panes', 'main-pane-height-percentage', 'main-pane-height', 'pane-shell', 'session-environment', 'shorthands', 'start-directory', 'suppress-history', 'window-index'].includes(name)))
     for (const port of ['java', 'swift']) expect(identical(port), port).toEqual([])
     expect(Object.entries(data.ports.swift!.support.presets).filter(([, row]) => row.tested === 'library-only').map(([name]) => name))
@@ -413,23 +414,75 @@ describe('the pane drawing', () => {
 describe('the overview page', () => {
   const page = readFileSync(new URL('../src/components/docs/DocPage.astro', import.meta.url), 'utf8')
 
-  it('draws the showcase on the workspace overview, after the prose behind a picker and first without one, and lists its headings where it stands', () => {
+  it('draws the showcase on the workspace overview directly under the picker, before install, and lists its headings where it stands', () => {
     expect(page).toContain('const workspaceExamples = isWorkspaceOverview && port ? workspaceShowcase(port) : undefined')
-    expect(page).toContain('const workspaceExampleLeads = Boolean(workspaceExamples && !offersPicker(workspaceExamples))')
-    // A port with one preset renders no picker, so its table of contents lists no "Explore tmux layout" either.
-    expect(page).toContain("...(workspaceExamples && offersPicker(workspaceExamples) ? [{ depth: 2, slug: 'explore-tmux-layout-workspace-possibilities', text: 'Explore tmux layout / workspace possibilities' }] : []),")
-    // The demo follows the intro and the installer follows the demo (record 0059): the picker, or with no picker the one example, then install; behind a picker the full examples follow the prose.
-    const leads = page.indexOf('{!placeholderLocale && workspaceExamples && workspaceExampleLeads && <WorkspaceShowcase')
-    const follows = page.indexOf('{!placeholderLocale && workspaceExamples && !workspaceExampleLeads && <WorkspaceShowcase')
+    // A port with one preset renders no picker, so its table of contents lists no "Try a preset" either.
+    expect(page).toContain("...(workspaceExamples && offersPicker(workspaceExamples) ? [{ depth: 2, slug: 'try-a-preset', text: 'Try a preset' }] : []),")
+    // The demo follows the intro and the installer follows the demo (record 0059). Behind a picker the closed gallery sits under it (record 0101); a port with one preset draws its one example there, open.
+    const picker = page.indexOf('<WorkspacePicker showcase={workspaceExamples} />')
+    const gallery = page.indexOf('<WorkspaceShowcase showcase={workspaceExamples} />')
     const install = page.indexOf('<h2 id="install">Install</h2>\n      <p>Install the workspace package')
-    expect(page.indexOf('<WorkspacePicker showcase={workspaceExamples} />'), 'the picker leads').toBeLessThan(install)
-    expect(leads, 'the one example of a port with no picker leads').toBeLessThan(install)
-    expect(leads).toBeGreaterThan(page.indexOf('<WorkspacePicker showcase={workspaceExamples} />'))
-    expect(page.indexOf('<Content />')).toBeLessThan(follows)
+    expect(picker, 'the picker leads').toBeGreaterThan(0)
+    expect(gallery, 'the gallery follows the picker').toBeGreaterThan(picker)
+    expect(gallery, 'the gallery comes before install').toBeLessThan(install)
+    expect(page.match(/<WorkspaceShowcase /g), 'the gallery is drawn once').toHaveLength(1)
     const toc = page.slice(page.indexOf('headings={'), page.indexOf('pagePath={publicPagePath}'))
-    expect(toc.indexOf("slug: 'install'"), 'the contents list names install after the demo').toBeGreaterThan(toc.indexOf('workspaceExampleLeads ? workspaceHeadings'))
-    expect(toc.indexOf("slug: 'install'")).toBeGreaterThan(toc.indexOf("slug: 'explore-tmux-layout-workspace-possibilities'"))
-    expect(toc.indexOf('!workspaceExampleLeads ? workspaceHeadings')).toBeGreaterThan(toc.indexOf('...headings,'))
+    expect(toc.indexOf("slug: 'try-a-preset'")).toBeLessThan(toc.indexOf('workspaceHeadings(workspaceExamples)'))
+    expect(toc.indexOf('workspaceHeadings(workspaceExamples)'), 'the contents list names the gallery before install').toBeLessThan(toc.indexOf("slug: 'install'"))
+  })
+})
+
+describe('a link into a closed disclosure', () => {
+  /** A page with a closed disclosure holding a heading, and a heading outside it. */
+  function page(hash: string) {
+    const win = new Window({ url: `https://libtmux.org/en/ts/latest/workspace/${hash}` })
+    win.document.body.innerHTML = '<details data-ws-gallery><summary><h2 id="example-workspaces">All</h2></summary><h3 id="example-sleep">Sleep</h3><details class="inner"><summary>Tests</summary><p id="inner-test">x</p></details></details><h2 id="install">Install</h2>'
+    return win
+  }
+  const bind = (win: Window) => bindDisclosureLinks('details[data-ws-gallery]', win.document as unknown as Document, win as unknown as Parameters<typeof bindDisclosureLinks>[2])
+  const gallery = (win: Window) => win.document.querySelector('details[data-ws-gallery]') as unknown as HTMLDetailsElement
+
+  it('opens on load when the address names something inside it, the disclosure\'s own heading included', async () => {
+    for (const id of ['example-sleep', 'example-workspaces']) {
+      const win = page(`#${id}`)
+      bind(win)
+      expect(gallery(win).open, id).toBe(true)
+      await win.happyDOM.close()
+    }
+  })
+
+  it('stays closed for an address that names nothing in it, or nothing at all', async () => {
+    for (const hash of ['', '#install', '#missing', '#%E0%A4%A']) {
+      const win = page(hash)
+      bind(win)
+      expect(gallery(win).open, hash).toBe(false)
+      await win.happyDOM.close()
+    }
+  })
+
+  it('opens when the address changes on the page, and scrolls to the target once it can be drawn', async () => {
+    const win = page('')
+    bind(win)
+    const target = win.document.getElementById('example-sleep')!
+    let scrolled = 0
+    target.scrollIntoView = () => { scrolled++ }
+    win.location.hash = '#example-sleep'
+    win.dispatchEvent(new win.Event('hashchange'))
+    expect(gallery(win).open).toBe(true)
+    expect(scrolled).toBe(1)
+    // A target already in view is the browser's to scroll to.
+    win.location.hash = '#example-sleep'
+    win.dispatchEvent(new win.Event('hashchange'))
+    expect(scrolled).toBe(1)
+    await win.happyDOM.close()
+  })
+
+  it('opens only the disclosure the page names, and not the ones inside it', async () => {
+    const win = page('#inner-test')
+    bind(win)
+    expect(gallery(win).open).toBe(true)
+    expect((win.document.querySelector('details.inner') as unknown as HTMLDetailsElement).open).toBe(false)
+    await win.happyDOM.close()
   })
 })
 
@@ -474,6 +527,31 @@ describe('the showcase section', () => {
     const drawn = showcase.examples.reduce((sum, example) => sum + previewWindows(parsed(example), 'probe', showcase.support.defaultLayout?.layout).length, 0)
     expect(document.querySelectorAll('svg.gp-tmux-layout').length).toBe(drawn)
     expect(drawn).toBeGreaterThan(showcase.examples.length)
+  })
+
+  it('folds the examples under a closed disclosure that names the count, with every example still in the page text', async () => {
+    const document = await section('rs')
+    const gallery = document.querySelector('details[data-ws-gallery]')!
+    const count = workspaceShowcase('rs')!.examples.length
+    expect(gallery.hasAttribute('open')).toBe(false)
+    expect(gallery.querySelector(':scope > summary h2#example-workspaces')?.textContent).toBe(`All ${count} example workspaces`)
+    expect(gallery.querySelectorAll('article.ws-example')).toHaveLength(count)
+    // Search indexes this copy; the picker above it is excluded.
+    expect(document.querySelector('[data-pagefind-ignore]')).toBeNull()
+    // The opener sits after the disclosure, so it is open before the first paint.
+    expect(gallery.nextElementSibling?.tagName).toBe('SCRIPT')
+    expect(gallery.nextElementSibling?.textContent).toContain('bindDisclosureLinks')
+  })
+
+  it('shows the one example of a port with one preset open, with no disclosure', async () => {
+    const single = Object.keys(data.ports).filter((name) => workspaceShowcase(name) && !offersPicker(workspaceShowcase(name)!))
+    expect(single, 'a port with one preset').toContain('swift')
+    for (const port of single) {
+      const document = await section(port)
+      expect(document.querySelector('details[data-ws-gallery], summary.ws-gallery__summary, script'), port).toBeNull()
+      expect(document.querySelector('h2#example-workspaces')?.textContent, port).toBe('Example workspaces')
+      expect(document.querySelectorAll('article.ws-example'), port).toHaveLength(1)
+    }
   })
 
   it('gives every heading the table of contents lists an id on the page', async () => {

@@ -2,9 +2,7 @@
 port: ocaml
 product: workspace
 route: workspace
-title: tmux workspace manager,
-subtitle: forged in OCaml.
-shortTitle: OCaml-based tmux workspace manager
+title: tmux workspace manager for OCaml
 description: Validate, preview and apply JSON workspaces through the native OCaml library.
 sidebar:
   label: Overview

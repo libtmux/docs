@@ -49,15 +49,9 @@ namespace fs = std::filesystem;
 void find_work(const std::string& socket) {
   auto server = libtmux::Server::at_socket_path(socket);
   if (!server) throw std::runtime_error(server.error().diagnostic);
-  auto sessions = server->sessions();
-  if (!sessions) throw std::runtime_error(sessions.error().diagnostic);
-  for (const auto& session : *sessions) {
-    if (session.name() == "work") {
-      std::cout << "work\n";
-      return;
-    }
-  }
-  throw std::runtime_error("The work session does not exist");
+  const auto session = server->session("=work:");
+  if (!session) throw std::runtime_error(session.error().diagnostic);
+  std::cout << session->name() << '\n';
 }
 
 // Stops the private server and removes its directory when it leaves scope,
@@ -135,11 +129,11 @@ target_compile_features(connect PRIVATE cxx_std_23)
 target_link_libraries(connect PRIVATE libtmux::libtmux)
 ```
 
-Fetch the verified library revision, build, and run:
+Build and run with the verified v0.1.1 revision:
 
 ```console
 $ git clone https://github.com/libtmux/libtmux-cxx libtmux-source &&
-  git -C libtmux-source checkout 393d4b0ad666f18a6581f1eb281741a75a7503f0 &&
+  git -C libtmux-source checkout e4766b2870c055bd73b2e1cf6b5f21caad59279b &&
   cmake -S . -B build -G Ninja \
     -DCMAKE_CXX_COMPILER=clang++ \
     -DCMAKE_CXX_FLAGS=-stdlib=libc++ \
@@ -156,10 +150,16 @@ leaves that server running.
 
 ## Find or create a session
 
-The example only looks up a session. If your application creates a session
-after an unsuccessful lookup, another client may create the same name between
-those operations. Handle the creation error instead of assuming the lookup
-reserves the name.
+`server->session("=work:")` looks up the literal name `work`. With only
+`workshop` running, `server->session("work")` can select it by prefix.
+Create `work` only when the lookup reports `FailureKind::missing`. If another
+client creates it first and your application can adopt that session, look up
+the exact name again. Report other command failures to the caller.
+
+To follow a rename, copy the session ID with
+`std::string id{session->id().value()}` and look it up on the same server.
+A replacement daemon can reuse that ID. An application resuming saved work
+can check its own session-local marker before adopting the session.
 
 For a complete program that starts and owns its server, see
 [Capture pane output](/examples/capture-pane-output/). Continue with

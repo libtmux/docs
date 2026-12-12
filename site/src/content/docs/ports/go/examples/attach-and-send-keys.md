@@ -29,15 +29,17 @@ whole run 30 seconds, so a wait that never matches ends with
 `context.DeadlineExceeded` instead of blocking forever. `tmux.NewServer`
 validates a `tmux.ServerOptions` and does not start tmux.
 `ServerOptions.SocketName` selects a named socket, like `-L`, and
-`ServerOptions.ConfigFile` set to `os.DevNull` keeps your tmux configuration
-file out, like `-f /dev/null`. Choose a socket name that no other tmux uses,
-because [cleanup](#8-clean-up) ends the server on that socket. With an unused
-name, the program neither touches nor is changed by the tmux you already use.
+`ServerOptions.SocketPath` selects a socket by its path, like `-S`; the path
+wins when both are set. `ServerOptions.ConfigFile` set to `os.DevNull` keeps
+your tmux configuration file out, like `-f /dev/null`. Choose a socket that no
+other tmux uses, because [cleanup](#8-clean-up) ends the server on that socket.
+On an unused socket, the program neither touches nor is changed by the tmux you
+already use.
 The native step is
 [Choose a private socket](/tmux/examples/attach-and-send-keys/#1-choose-a-private-socket).
 The server goes to `run`, so a test can pass in an isolated one.
 
-```go file="examples/pane-io/main.go" from="ctx, cancel := context.WithTimeout" to="return run(ctx, server)"
+```go file="examples/pane-io/main.go" from="server, err := tmux.NewServer" to="return run(ctx, server)"
 ```
 
 <span id="2-find-or-create-the-session" data-inventory-category="heading" data-inventory-display="2. Find or create the session"></span>

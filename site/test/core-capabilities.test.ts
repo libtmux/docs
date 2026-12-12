@@ -43,6 +43,16 @@ describe('the capability showcase data', () => {
     }
   })
 
+  it('shows the Ruby interactive recipe\'s tmux minimum from the pinned source', () => {
+    const shown = portCapabilities('ruby', table, cache).find((entry) => entry.id === 'send-keys')
+    expect(shown?.tmux).toBe('3.6+')
+    const manifest = JSON.parse(cache['ruby:examples/manifest.json']!.content) as {
+      programs: { path: string, api?: { minimum_tmux?: string } }[]
+    }
+    const program = manifest.programs.find((entry) => entry.path === shown?.file)
+    expect(program?.api?.minimum_tmux).toBe('3.6')
+  })
+
   it.each(entries.map((item) => [`${item.owner}/${item.id}`, item] as const))('%s records the evidence that its result is checked', (_name, { entry }) => {
     expect(validateCapability(entry)).toEqual([])
   })
@@ -183,6 +193,18 @@ describe('the capability showcase data', () => {
       const files = { [capabilityCacheKey('elixir', entry.file)]: { repository: 'libtmux/libtmux-elixir', revision: 'local', content: `${load}\n${source}` } }
       expect(() => portCapabilities('elixir', { elixir: { 'send-keys': entry } }, files)).toThrow(/uses a helper of the repository/)
     }
+  })
+
+  it.each([
+    ['watch', 'examples/api/control.rb', '3.7+'],
+    ['rename-windows', 'examples/api/control.rb', '3.7+'],
+    ['move-windows', 'examples/api/move_window.rb', undefined],
+    ['set-layouts', 'examples/api/select_layout.rb', undefined],
+    ['run-applications', 'examples/api/run_to_exit.rb', '3.6+'],
+  ] as const)('shows %s for Ruby with its declared tmux floor', (id, file, tmux) => {
+    const item = portCapabilities('ruby', table, cache).find((shown) => shown.id === id)
+    expect(item).toMatchObject({ file })
+    expect(item?.tmux).toBe(tmux)
   })
 
   it('shows each program in full, in the maintainer order', () => {

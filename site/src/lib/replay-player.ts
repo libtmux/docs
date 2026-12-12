@@ -7,14 +7,21 @@
  * under the pointer, and playing. A host draws what a step looks like, in its
  * `render`; the player draws the controls from `ReplayControls.astro`'s
  * markup: `[data-controls]` holding `[data-action]` buttons for play, back,
- * forward and fullscreen, one `[data-mark]` per step, `[data-fill]` and
- * `[data-count]`. Step `n` means the state after the `n`th call, and step 0
- * the state before the first.
+ * forward and fullscreen, the rail's slider (`[data-track]`) with one
+ * `[data-mark]` segment per step, and `[data-count]`. Step `n` means the state
+ * after the `n`th call, and step 0 the state before the first.
  *
- * A player opens at rest (record 0081): it shows step 1 because nothing is
- * chosen yet, and the host highlights nothing. The reader's first stepping
- * action leaves rest. `bindPreview` adds the Hide preview and Show preview
- * buttons, which both hosts share.
+ * A player opens at rest (record 0104) on its payoff, the last step whose
+ * window shows text and whose result, where steps return one, is not empty
+ * (else the last with a result, then the last with text): the step is shown,
+ * not chosen, the host highlights nothing, and the count reads "Result · N
+ * steps". Play and Next from rest start at step 1, and Previous goes to the
+ * step before the payoff.
+ * `bindPreview` adds the Hide preview and Show preview button.
+ *
+ * Full screen takes the browser's full screen, or fills the viewport
+ * (`data-expanded`) where the browser refuses it. The player's own listeners
+ * on the document end when the router swaps the page.
  */
 
 const REDUCED = '(prefers-reduced-motion: reduce)'
@@ -54,7 +61,7 @@ export interface ReplayOptions {
   /** Play by itself once the player is on screen and still at rest. Off unless the instance opts in, and never under reduced motion. */
   autoplay?: boolean
   /**
-   * Open at rest on step 1, which is shown but not chosen. Ignored for a reader who asked for less motion when
+   * Open at rest on `opening`, which is shown but not chosen. Ignored for a reader who asked for less motion when
    * `reducedOpening` names another place for them, and when there is no step to rest on. A host that opens on a
    * step a link names leaves it off, so that player is not at rest and does not autoplay.
    */
@@ -62,9 +69,10 @@ export interface ReplayOptions {
   /**
    * The step the markup is drawn at and the player opens on: 0 is the state
    * before the first call, `'end'` the last. A page the script has not bound
-   * draws this step, so binding changes nothing on screen.
+   * draws this step, so binding changes nothing on screen. A function is read
+   * again while the player rests, for a host whose payoff moves with a choice.
    */
-  opening?: number | 'end'
+  opening?: number | 'end' | (() => number)
   /** Where a reader who asked for less motion opens; `opening` by default. */
   reducedOpening?: number | 'end'
 }
@@ -96,49 +104,30 @@ export function bindReplay(root: HTMLElement, options: ReplayOptions): ReplayPla
   const { body, render: draw } = options
   const play = root.querySelector<HTMLButtonElement>('[data-action="play"]')!
   const marks = [...root.querySelectorAll<HTMLElement>('[data-mark]')]
-  const fill = root.querySelector<HTMLElement>('[data-fill]')!
   const count = root.querySelector<HTMLElement>('[data-count]')!
   const interval = Number(root.dataset.interval) || 1600
   const reduced = window.matchMedia?.(REDUCED).matches ?? false
   const total = () => options.total()
 
-  const rail = root.querySelector<HTMLElement>('[data-rail]')
-  const track = rail?.querySelector<HTMLElement>('[data-track]')
-  const pages = [...(rail?.querySelectorAll<HTMLButtonElement>('[data-page]') ?? [])]
-  const behavior = (): ScrollBehavior => (reduced ? 'auto' : 'smooth')
-  // The dots outrun the track on a tight bar: it scrolls, its buttons page it, and the edges say which side has more.
-  const edges = () => {
-    if (!rail || !track) return
-    const room = track.scrollWidth - track.clientWidth
-    const more = [track.scrollLeft > 1 ? 'start' : '', track.scrollLeft < room - 1 ? 'end' : ''].filter(Boolean).join(' ')
-    if (more) rail.dataset.more = more
-    else delete rail.dataset.more
-    rail.toggleAttribute('data-fits', room <= 1)
-    pages.forEach((button) => { button.disabled = Number(button.dataset.page) < 0 ? track.scrollLeft <= 1 : track.scrollLeft >= room - 1 })
+  const doc = root.ownerDocument
+  const track = root.querySelector<HTMLElement>('[data-rail] [data-track]')
+  const tip = root.querySelector<HTMLElement>('[data-tip]')
+  // The slider's words for a step: its number, and the call and what it did where the host says (`tip`).
+  const named = (at: number) => (at === 0 ? undefined : options.tip?.(at))
+  const valueText = (at: number, last: number) => {
+    const content = named(at)
+    const label = content ? [content.call, content.text].filter(Boolean).join(': ') : at === 0 ? 'before the first step' : marks[at - 1]?.dataset.label
+    return `Step ${at} of ${last}${label ? `: ${label}` : ''}`
   }
-  // The shown dot stays inside the track. The track's own scroll moves, never the page's.
-  const keepInView = (smooth: boolean) => {
-    const mark = marks.find((candidate) => candidate.getAttribute('aria-current') === 'step')
-    if (!track || !mark) return
-    const box = track.getBoundingClientRect()
-    const dot = mark.getBoundingClientRect()
-    const margin = 24 + dot.width
-    if (dot.left >= box.left + margin && dot.right <= box.right - margin) return
-    const left = track.scrollLeft + (dot.left + dot.width / 2) - (box.left + box.width / 2)
-    track.scrollTo({ left: Math.max(0, left), behavior: smooth ? behavior() : 'auto' })
-  }
-  let railStep = -1
 
-  const reducedStart = options.reducedOpening ?? options.opening ?? 0
-  const opening = (reduced ? reducedStart : options.opening ?? 0)
-  // At rest the player opens on its chosen opening step (step 1 unless an opening payoff was supplied).
+  const place = (at: ReplayOptions['opening'], fallback: number) => {
+    const value = typeof at === 'function' ? at() : at
+    return value === undefined ? fallback : value === 'end' ? total() : Math.min(value, total())
+  }
+  // At rest the player shows its payoff step (step 1 unless the host names one); a function follows the host's choices.
   let rest = options.rest === true && total() > 0 && !(reduced && options.reducedOpening !== undefined)
-  const restStep = options.opening === undefined
-    ? 1
-    : options.opening === 'end'
-      ? total()
-      : Math.min(options.opening, total())
-  let step = rest ? restStep : opening === 'end' ? total() : Math.min(opening, total())
+  const restStep = () => place(options.opening, 1)
+  let step = rest ? restStep() : place(reduced ? options.reducedOpening ?? options.opening : options.opening, 0)
   let pinned: number | null = null
   let hover: number | null = null
   let timer: ReturnType<typeof setTimeout> | undefined
@@ -157,21 +146,27 @@ export function bindReplay(root: HTMLElement, options: ReplayOptions): ReplayPla
     if (step > last) step = last
     if (pinned !== null && pinned > last) pinned = null
     if (last < 1) rest = false
+    if (rest) step = restStep()
     marks.forEach((mark) => {
       const position = Number(mark.dataset.mark)
       mark.hidden = position > last
-      mark.style.left = `${(position / last) * 100}%`
-      // At rest the step-1 mark is a hollow ring: shown, not yet reached.
+      // At rest the rest step's segment is a hollow ring: shown, not yet reached.
       mark.classList.toggle('is-done', rest ? position < step : position <= step)
       mark.classList.toggle('is-rest', rest && position === step)
       if (position === step) mark.setAttribute('aria-current', 'step')
       else mark.removeAttribute('aria-current')
     })
-    fill.style.width = `${last > 0 && !(rest && step <= 1) ? (step / last) * 100 : 0}%`
-    track?.style.setProperty('--mcp-count', String(last + 1))
-    if (step !== railStep) { keepInView(railStep !== -1); railStep = step }
-    edges()
-    count.textContent = `${step}/${last}`
+    track?.setAttribute('aria-valuemax', String(last))
+    track?.setAttribute('aria-valuenow', String(step))
+    track?.setAttribute('aria-valuetext', valueText(step, last))
+    // At rest the count names the result and how many steps lead to it, in a slot reserved for it, so leaving rest moves nothing.
+    if (rest) {
+      const steps = doc.createElement('span')
+      steps.className = 'mcp-replay__count-steps'
+      steps.textContent = ` · ${last} steps`
+      count.replaceChildren('Result', steps)
+    } else count.textContent = `${step}/${last}`
+    count.toggleAttribute('data-rest', rest)
     const ended = step >= last && !rest
     const playText = ended && !playing ? 'Replay' : playing ? 'Pause' : 'Play'
     play.setAttribute('aria-label', playText)
@@ -187,6 +182,8 @@ export function bindReplay(root: HTMLElement, options: ReplayOptions): ReplayPla
   function tick() {
     timer = undefined
     if (!playing) return
+    // A panel the reader switched away from, or a page the router swapped out, stops where it is.
+    if (!root.isConnected || !(root.checkVisibility?.({ visibilityProperty: true, opacityProperty: true }) ?? true)) { stop(); render(); return }
     if (step >= total()) { stop(); render(); return }
     step += 1
     render(true)
@@ -223,65 +220,123 @@ export function bindReplay(root: HTMLElement, options: ReplayOptions): ReplayPla
   root.setAttribute('data-live', '')
   controls.hidden = false
   const fullscreen = root.querySelector<HTMLElement>('[data-action="fullscreen"]')!
-  if (!root.requestFullscreen) fullscreen.hidden = true
+  // Listeners on the document and the window end with the page: the router swaps the body and keeps them otherwise.
+  const lifetime = new AbortController()
+  const { signal } = lifetime
+  root.ownerDocument.addEventListener('astro:before-swap', () => { stop(); lifetime.abort() }, { once: true })
 
-  const stepForward = () => go(rest && step >= total() ? 1 : step + 1)
+  // Next from a payoff starts the program from its first call; from a rest on step 1 it goes on to step 2.
+  const stepForward = () => go(rest && step !== 1 ? 1 : step + 1)
 
   play.addEventListener('click', () => { if (playing) { stop(); render() } else start() })
   root.querySelector('[data-action="back"]')!.addEventListener('click', () => go(step - 1))
   root.querySelector('[data-action="forward"]')!.addEventListener('click', stepForward)
-  marks.forEach((mark) => mark.addEventListener('click', () => go(Number(mark.dataset.mark))))
-  if (track) {
-    track.addEventListener('scroll', edges, { passive: true })
-    if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => { edges(); keepInView(false) }).observe(track)
-    pages.forEach((button) => button.addEventListener('click', () => {
-      track.scrollBy({ left: Number(button.dataset.page) * track.clientWidth * 0.75, behavior: behavior() })
-    }))
-  }
-  const tip = root.querySelector<HTMLElement>('[data-tip]')
-  if (tip && options.tip) {
-    const describe = options.tip
-    // A touch screen fires mouseenter on a tap and never mouseleave, so only a pointer that can hover previews.
-    const canHover = window.matchMedia?.('(hover: hover)').matches ?? true
-    const show = (mark: HTMLElement) => {
-      const content = describe(Number(mark.dataset.mark))
-      if (!content) { tip.hidden = true; return }
-      const call = document.createElement('code')
-      call.textContent = content.call ?? ''
-      const text = document.createElement('span')
-      text.textContent = content.text
-      tip.replaceChildren(...(content.call ? [call] : []), ...(content.text ? [text] : []))
+  // A tip above the rail names a step: "n · call what it did", one line, clamped to the rail's width and cut with an ellipsis.
+  let tipTimer: ReturnType<typeof setTimeout> | undefined
+  const hideTip = () => { clearTimeout(tipTimer); if (tip) tip.hidden = true }
+  const showTip = (at: number, delay = 0) => {
+    clearTimeout(tipTimer)
+    if (!tip || !track) return
+    const draw = () => {
+      const content = named(at)
+      const number = doc.createElement('b')
+      number.textContent = `${at} · `
+      const call = doc.createElement('code')
+      call.textContent = content?.call ?? ''
+      const text = doc.createElement('span')
+      text.textContent = content ? ` ${content.text}` : at === 0 ? 'Before the first step' : ''
+      tip.replaceChildren(number, ...(content?.call ? [call] : []), text)
       tip.hidden = false
-      // Centred on the dot, and kept inside the rail's ends so a dot at either end keeps its tooltip on the page.
+      const rail = tip.parentElement!.getBoundingClientRect()
+      const segment = marks[at - 1]?.getBoundingClientRect()
       const half = tip.offsetWidth / 2
-      const box = tip.parentElement!.getBoundingClientRect()
-      const dot = mark.getBoundingClientRect()
-      tip.style.left = `${Math.max(half - 8, Math.min(box.width - half + 8, dot.left + dot.width / 2 - box.left))}px`
+      const centre = segment ? segment.left + segment.width / 2 - rail.left : 0
+      tip.style.left = `${Math.max(half, Math.min(rail.width - half, centre))}px`
     }
-    const hide = () => { tip.hidden = true }
-    marks.forEach((mark) => {
-      if (canHover) {
-        mark.addEventListener('mouseenter', () => { show(mark); hover = Number(mark.dataset.mark); render() })
-        mark.addEventListener('mouseleave', () => { hide(); hover = null; render() })
-      }
-      mark.addEventListener('focus', () => show(mark))
-      mark.addEventListener('blur', hide)
-    })
+    if (delay > 0) tipTimer = setTimeout(draw, delay)
+    else draw()
   }
+  // The rail is one slider: a press or a drag goes to the nearest step, so the gaps between segments are no dead zone.
+  if (track) {
+    const nearest = (x: number) => {
+      const shown = marks.filter((mark) => !mark.hidden).length
+      const box = track.getBoundingClientRect()
+      if (shown === 0 || box.width === 0) return step
+      if (x < box.left) return 0
+      return Math.max(1, Math.min(shown, Math.ceil(((x - box.left) / box.width) * shown)))
+    }
+    // A touch screen fires no hover, so only a mouse previews the step under it.
+    const canHover = window.matchMedia?.('(hover: hover)').matches ?? true
+    let dragging = false
+    track.addEventListener('pointerdown', (event) => {
+      if (event.button !== 0) return
+      dragging = true
+      track.setPointerCapture?.(event.pointerId)
+      track.focus({ preventScroll: true })
+      go(nearest(event.clientX))
+      showTip(step)
+    })
+    track.addEventListener('pointermove', (event) => {
+      if (dragging) {
+        const next = nearest(event.clientX)
+        if (next !== step) go(next)
+        showTip(step)
+      } else if (canHover && event.pointerType === 'mouse') {
+        const at = nearest(event.clientX)
+        if (at !== hover) { hover = at; render(); showTip(at, 80) }
+      }
+    })
+    const release = () => { dragging = false }
+    for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) track.addEventListener(type, release)
+    track.addEventListener('pointerleave', () => {
+      if (dragging) return
+      if (doc.activeElement !== track) hideTip()
+      if (hover !== null) { hover = null; render() }
+    })
+    // A click with no press before it (an assistive tool, a script) on a segment goes to that step.
+    track.addEventListener('click', (event) => {
+      const mark = (event.target as HTMLElement).closest<HTMLElement>('[data-mark]')
+      if (mark && Number(mark.dataset.mark) !== step) go(Number(mark.dataset.mark))
+    })
+    track.addEventListener('focus', () => showTip(step))
+    track.addEventListener('blur', hideTip)
+  }
+  // The browser's full screen where it grants one; otherwise the player fills the viewport, and Escape or the button lets go.
+  const expanded = () => doc.fullscreenElement === root || root.hasAttribute('data-expanded')
+  const sync = () => {
+    const on = expanded()
+    fullscreen.setAttribute('aria-pressed', String(on))
+    fullscreen.setAttribute('aria-label', on ? 'Exit full screen' : 'Full screen')
+    doc.documentElement.toggleAttribute('data-player-expanded', root.hasAttribute('data-expanded'))
+  }
+  const expand = (on: boolean) => { root.toggleAttribute('data-expanded', on); sync() }
   fullscreen.addEventListener('click', () => {
-    if (document.fullscreenElement) void document.exitFullscreen()
-    else void root.requestFullscreen?.()
+    if (doc.fullscreenElement === root) { void doc.exitFullscreen?.().catch(() => {}); return }
+    if (root.hasAttribute('data-expanded')) { expand(false); return }
+    if (!doc.fullscreenEnabled || !root.requestFullscreen) { expand(true); return }
+    root.requestFullscreen().then(sync, () => expand(true))
   })
-  body.addEventListener('keydown', (event) => {
-    // Leave the browser's own shortcuts, such as Alt+Left for back, alone, and keys meant for a result being scrolled.
+  doc.addEventListener('fullscreenchange', sync, { signal })
+  root.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && root.hasAttribute('data-expanded')) { expand(false); fullscreen.focus(); event.preventDefault() }
+  })
+  signal.addEventListener('abort', () => doc.documentElement.removeAttribute('data-player-expanded'))
+  sync()
+  // The arrows step and Home and End go to the first and last step from the stage, any control, the rail or the host's own
+  // markers (`ownsKey`); inside the code's scroll box, a link or a disclosure they keep their own meaning. Space on the stage plays.
+  root.addEventListener('keydown', (event) => {
+    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
     const target = event.target as HTMLElement
-    if (target !== body && !options.ownsKey?.(target)) return
-    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
-    if (event.key === 'ArrowRight') { stepForward(); event.preventDefault() }
-    else if (event.key === 'ArrowLeft') { go(step - 1); event.preventDefault() }
-    else if (event.key === 'Home') { go(0); event.preventDefault() }
-    else if (event.key === 'End') { go(total()); event.preventDefault() }
-    else if (event.key === 'Escape' && pinned !== null) { pinned = null; hover = null; render(); event.preventDefault() }
+    if (target !== body && !target.closest('[data-controls]') && !(options.ownsKey?.(target) ?? false)) return
+    if (event.key === 'ArrowRight' || (event.key === 'ArrowUp' && target === track)) stepForward()
+    else if (event.key === 'ArrowLeft' || (event.key === 'ArrowDown' && target === track)) go(step - 1)
+    else if (event.key === 'Home') go(0)
+    else if (event.key === 'End') go(total())
+    else if (event.key === ' ' && target === body) { if (playing) { stop(); render() } else start() }
+    else if (event.key === 'Escape' && pinned !== null) { pinned = null; hover = null; render() }
+    else return
+    if (target === track) showTip(step)
+    event.preventDefault()
   })
 
   const player: ReplayPlayer = {
@@ -306,23 +361,22 @@ export function bindReplay(root: HTMLElement, options: ReplayOptions): ReplayPla
   const content = options.content
   // A pointer press on a control also focuses it. That focus is not the stop: the click that follows is the reader's control, and pressing Pause must leave it paused.
   let pressing = false
-  const doc = root.ownerDocument
   root.addEventListener('pointerdown', () => { pressing = true }, true)
-  for (const type of ['pointerup', 'pointercancel']) doc.addEventListener(type, () => { setTimeout(() => { pressing = false }, 0) }, true)
+  for (const type of ['pointerup', 'pointercancel']) doc.addEventListener(type, () => { setTimeout(() => { pressing = false }, 0) }, { capture: true, signal })
   root.addEventListener('focusin', (event) => { if (!(pressing && (event.target as HTMLElement).closest('[data-controls]'))) halt() })
-  // A step control stops the run in its own handler; a button that steps nothing (Hide preview, copy, the rail's pages) ends autoplay here.
+  // A step control stops the run in its own handler; a button that steps nothing (Hide preview, Copy) ends autoplay here.
   root.addEventListener('click', (event) => { if ((event.target as HTMLElement).closest('button')) halt() })
   for (const type of ['wheel', 'touchstart', 'touchmove', 'pointerdown']) content?.addEventListener(type, halt, { passive: true })
   const selected = () => {
     const selection = doc.getSelection()
-    if (!root.isConnected) { doc.removeEventListener('selectionchange', selected); return }
+    if (!root.isConnected) { lifetime.abort(); return }
     if (content && selection && !selection.isCollapsed && content.contains(selection.anchorNode)) halt()
   }
-  doc.addEventListener('selectionchange', selected)
+  doc.addEventListener('selectionchange', selected, { signal })
 
   const begin = () => {
     // A hidden panel can still intersect the viewport; it plays when the reader sees it.
-    const shown = root.checkVisibility?.({ visibilityProperty: true }) ?? true
+    const shown = root.checkVisibility?.({ visibilityProperty: true, opacityProperty: true }) ?? true
     if (!shown || touched || playing || !rest) return
     automatic = true
     rest = false
@@ -339,6 +393,21 @@ export function bindReplay(root: HTMLElement, options: ReplayOptions): ReplayPla
     watcher.observe(root)
   }
   return player
+}
+
+/**
+ * The line a code pane scrolls to the top for a step, counted from 1 (record 0100): the first line of the blank-line-separated
+ * block that holds the step when the block fits in `visible` lines, else the line above the step's, so the step sits one
+ * line below the top. `blank[n - 1]` says whether line `n` is blank.
+ */
+export function topLineFor(blank: readonly boolean[], [first, last]: readonly [number, number], visible: number): number {
+  let start = first
+  while (start > 1 && !blank[start - 2]) start -= 1
+  let end = last
+  while (end < blank.length && !blank[end]) end += 1
+  if (end - start + 1 <= visible) return start
+  const above = Math.max(1, first - 1)
+  return last - above + 1 <= visible ? above : first
 }
 
 /**

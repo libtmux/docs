@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { Window } from 'happy-dom'
 import { ModuleKind, ScriptTarget, transpileModule } from 'typescript'
 import { afterEach, describe, expect, it } from 'vitest'
-import type { ReplayOptions, ReplayPlayer, ReplayState } from '../src/lib/replay-player'
+import { topLineFor, type ReplayOptions, type ReplayPlayer, type ReplayState } from '../src/lib/replay-player'
 
 /**
  * The shared replay player (`lib/replay-player.ts`) on a hand-built bar: which
@@ -14,10 +14,12 @@ import type { ReplayOptions, ReplayPlayer, ReplayState } from '../src/lib/replay
 const source = transpileModule(readFileSync(new URL('../src/lib/replay-player.ts', import.meta.url), 'utf8'), { compilerOptions: { module: ModuleKind.CommonJS, target: ScriptTarget.ES2022 } }).outputText
 
 const TOTAL = 4
-const MARKS = Array.from({ length: TOTAL + 1 }, (_, index) => `<button type="button" data-mark="${index}"></button>`).join('')
+// The rail is one slider with a segment per step (ReplayControls.astro); step 0 has no segment.
+const MARKS = `<div data-rail><div data-track role="slider" tabindex="0">${Array.from({ length: TOTAL }, (_, index) => `<span data-mark="${index + 1}"></span>`).join('')}</div><div data-tip hidden></div></div>`
+const REST = `Result · ${TOTAL} steps`
 const MARKUP = `<section id="root" data-interval="5"><div data-body tabindex="0"><div id="content"><p id="words">Some words to select.</p></div><div id="column" data-column></div></div><div id="head"></div>
   <div data-controls hidden><button type="button" data-action="play"></button><button type="button" data-action="back"></button><button type="button" data-action="forward"></button>
-  <div data-fill></div>${MARKS}<span data-count></span><button type="button" data-action="fullscreen"></button></div></section>`
+  ${MARKS}<span data-count></span><button type="button" data-action="fullscreen"></button></div></section>`
 
 interface Setup { reduced?: boolean; intersect?: boolean }
 
@@ -82,11 +84,10 @@ describe('the replay player', () => {
       const setup = bind({ rest: true, opening: TOTAL })
       const play = setup.document.querySelector('[data-action="play"]')!
       play.innerHTML = '<span data-play-label>Play</span>'
-      expect(setup.count()).toBe('4/4')
+      expect(setup.count(), 'at rest the count names the result').toBe(REST)
       expect(setup.player.state().rest).toBe(true)
       expect(setup.root.classList.contains('is-stepping')).toBe(false)
       expect(play.getAttribute('aria-label')).toBe('Play')
-      expect(setup.document.querySelector<HTMLElement>('[data-fill]')!.style.width).toBe('100%')
 
       // Forward from resting at the end restarts cleanly at step 1 and leaves rest.
       setup.click(setup.document.querySelector('[data-action="forward"]')!)
@@ -116,13 +117,13 @@ describe('the replay player', () => {
       const { reveal, count, wait, player } = bind({ rest: true })
       reveal()
       await wait(60)
-      expect(count()).toBe('1/4')
+      expect(count()).toBe(REST)
       expect(player.state().playing).toBe(false)
     })
 
     it('plays from rest to the last step once an opted-in player is on screen, highlighting step 1 first, and then rests', async () => {
       const { reveal, count, wait, player, document } = bind({ rest: true, autoplay: true })
-      expect(count(), 'nothing plays before it is seen').toBe('1/4')
+      expect(count(), 'nothing plays before it is seen').toBe(REST)
       expect(player.state().rest).toBe(true)
       reveal()
       expect(player.state(), 'step 1 is chosen the moment it starts').toMatchObject({ step: 1, rest: false, playing: true })
@@ -144,7 +145,7 @@ describe('the replay player', () => {
       const { reveal, count, wait } = bind({ rest: true, autoplay: true }, { reduced: true })
       reveal()
       await wait(60)
-      expect(count()).toBe('1/4')
+      expect(count()).toBe(REST)
     })
 
     it('stops when the reader selects text in the content, and stays stopped when it is seen again', async () => {
@@ -163,7 +164,7 @@ describe('the replay player', () => {
       select()
       reveal()
       await wait(40)
-      expect(count()).toBe('1/4')
+      expect(count()).toBe(REST)
     })
 
     it('ignores a selection outside the content', async () => {
@@ -217,7 +218,7 @@ describe('the replay player', () => {
       click(root.querySelector('#elsewhere')!)
       reveal()
       await wait(40)
-      expect(count()).toBe('1/4')
+      expect(count()).toBe(REST)
     })
 
     it('stops on a button that steps nothing while it plays', async () => {
@@ -248,10 +249,9 @@ describe('the replay player', () => {
     it('shows step 1 without choosing it: the count, a hollow first mark, an empty fill and a Play button', () => {
       const { player, count, marks, document } = bind({ rest: true })
       expect(player.state()).toMatchObject({ step: 1, shown: 1, rest: true, playing: false })
-      expect(count()).toBe('1/4')
-      expect(marks().map((mark) => [mark.classList.contains('is-done'), mark.classList.contains('is-rest')])).toEqual([[true, false], [false, true], [false, false], [false, false], [false, false]])
-      expect(marks()[1]!.getAttribute('aria-current')).toBe('step')
-      expect(document.querySelector<HTMLElement>('[data-fill]')!.style.width).toBe('0%')
+      expect(count()).toBe(REST)
+      expect(marks().map((mark) => [mark.classList.contains('is-done'), mark.classList.contains('is-rest')])).toEqual([[false, true], [false, false], [false, false], [false, false]])
+      expect(marks()[0]!.getAttribute('aria-current')).toBe('step')
       expect(document.querySelector('[data-action="play"]')!.getAttribute('aria-label')).toBe('Play')
     })
 
@@ -423,5 +423,29 @@ describe('the replay player', () => {
       expect(toggle.getAttribute('aria-label')).toBe('Hide preview')
       expect(win.localStorage.getItem(KEY)).toBeNull()
     })
+  })
+})
+
+describe('the line a program scrolls to for a step (record 0100)', () => {
+  // Lines 1-3 and 5-7 are two blocks, 9-30 a third that is longer than a pane of 10 lines.
+  const blank = Array.from({ length: 30 }, (_, index) => [4, 8].includes(index + 1))
+
+  it('starts at the block that holds the step when the block fits', () => {
+    expect(topLineFor(blank, [6, 6], 10)).toBe(5)
+    expect(topLineFor(blank, [2, 3], 10)).toBe(1)
+  })
+
+  it('puts the step one line below the top when its block is longer than the pane', () => {
+    expect(topLineFor(blank, [20, 20], 10)).toBe(19)
+    expect(topLineFor(blank, [9, 9], 10)).toBe(8)
+  })
+
+  it('keeps a call taller than the pane at the top', () => {
+    expect(topLineFor(blank, [12, 21], 10)).toBe(12)
+  })
+
+  it('never starts above the first line', () => {
+    expect(topLineFor(blank, [1, 1], 10)).toBe(1)
+    expect(topLineFor([false, false, false], [1, 3], 1)).toBe(1)
   })
 })

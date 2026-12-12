@@ -10,6 +10,8 @@ import { symbolMarkdown } from '../src/lib/symbol-markdown'
 const model = ruby as unknown as ApiModel
 const examples = receipt.examples.filter((example) => example.port === 'ruby')
 const hash = (code: string) => createHash('sha256').update(code).digest('hex')
+// Every other program owns a private server; these read a catalog, or run one program on a terminal of its own.
+const serverless = new Set(['examples/api/option_catalog.rb', 'examples/api/owned_program.rb'])
 
 describe('verified complete Ruby API programs', () => {
   it('covers every declared example target without changing public identities', () => {
@@ -46,8 +48,11 @@ describe('verified complete Ruby API programs', () => {
     expect(blocks[1].sourceUrl).toBe(`https://github.com/${model.repo}/blob/${example.sourceRevision}/${example.sourceFile}`)
     expect(markdown).toContain(`[Source example](${blocks[1].sourceUrl}).`)
     expect(blocks[1].code).toContain('require "libtmux"')
-    expect(blocks[1].code).toContain('LibTmux::Server.start do')
-    expect(blocks[1].code).toContain('rescue StandardError => error')
+    if (!serverless.has(example.sourceFile)) expect(blocks[1].code).toContain('LibTmux::Server.start do')
+    if (example.sourceFile === 'examples/api/capture.rb') {
+      expect(blocks[1].code).toContain('raise "CLI exited with status #{status}" unless status == 0')
+      expect(blocks[1].code).toContain('raise "CLI did not greet Ada" unless greeting')
+    }
     expect(blocks[1].code).not.toContain('require_relative')
     expect(blocks[3].code.split('\n').slice(0, -1)).toEqual(example.expectedOutputs.at(-1))
     expect(blocks[0].code).toMatch(/^source "https:\/\/rubygems\.org"\n\ngem "libtmux[\w-]*", "\d[^"]*"\n$/)
@@ -57,20 +62,38 @@ describe('verified complete Ruby API programs', () => {
   })
 })
 
-describe('the Ruby workspace and control programs on their pages', () => {
-  const manifest = (sources as Record<string, { revision: string, content: string }>)['ruby:examples/manifest.json']!
-  const parsed = JSON.parse(manifest.content) as { version: number, programs: { path: string, api?: { symbols: string[], capabilities?: string[] } }[] }
+describe('the Ruby programs on their pages', () => {
+  const cache = sources as Record<string, { revision: string, content: string }>
+  const manifest = cache['ruby:examples/manifest.json']!
+  const capabilities = cache['ruby:capabilities.json']!
+  const catalog = JSON.parse(capabilities.content) as { floor: { minimum: string }, capabilities: { id: string, since: string }[] }
+  const parsed = JSON.parse(manifest.content) as {
+    version: number
+    programs: { path: string, api?: { symbols: string[], capabilities?: string[], minimum_tmux?: string } }[]
+  }
   const selected = parsed.programs.filter((program) => program.api)
   const attached = model.symbols.flatMap((symbol) => (symbol.doc?.examples ?? []).flatMap((block) =>
     block.sourceUrl ? [{ id: symbol.id, path: block.sourceUrl.replace(/^.*\/blob\/[0-9a-f]{40}\//, ''), intro: symbol.doc!.examples![0]!.intro! }] : []))
   const held = Object.keys(HELD_RUBY_PROGRAMS)
+  const release = (path: string) => {
+    const api = selected.find((program) => program.path === path)!.api!
+    const minimums = (api.capabilities ?? []).map((id) => {
+      const capability = catalog.capabilities.find((entry) => entry.id === id)
+      expect(capability, id).toBeDefined()
+      return capability!.since
+    })
+    minimums.push(catalog.floor.minimum)
+    if (api.minimum_tmux) minimums.push(api.minimum_tmux)
+    return minimums.sort((left, right) => left.localeCompare(right, 'en', { numeric: true })).at(-1)!
+  }
 
-  it('are selected by a manifest of version 2, which names each program\'s tmux capabilities', () => {
+  it('are selected by a version 2 manifest with tmux requirements', () => {
     expect(manifest.revision).toBe(model.revision)
+    expect(capabilities.revision).toBe(model.revision)
     expect(parsed.version).toBe(2)
     expect(held.filter((path) => !selected.some((program) => program.path === path)), 'a hold for a program that is gone').toEqual([])
-    expect(selected.filter((program) => program.api!.capabilities).map((program) => program.path).sort())
-      .toEqual(['examples/api/async_control.rb', 'examples/api/control.rb'])
+    for (const path of ['examples/api/async_control.rb', 'examples/api/control.rb']) expect(release(path)).toBe('3.7')
+    expect(release('examples/api/capture.rb')).toBe('3.6')
   })
 
   it('are shown on every page they document', () => {
@@ -81,19 +104,14 @@ describe('the Ruby workspace and control programs on their pages', () => {
     }
   })
 
-  it('attach every selected program, each stating the tmux release its capabilities open', () => {
+  it('attach every selected program and state its minimum tmux release', () => {
     const wanted = selected.flatMap((program) => program.api!.symbols.map((id) => `${id} ${program.path}`)).sort()
     expect(attached.map(({ id, path }) => `${id} ${path}`).sort()).toEqual(wanted)
-    // control-mode opens at tmux 3.7; every other program runs on the 3.3a floor.
-    const release = (path: string) => selected.find((program) => program.path === path)!.api!.capabilities?.includes('control-mode') ? '3.7' : '3.3a'
     for (const { id, path, intro } of attached) expect(intro, `${id} ${path}`).toContain(`and tmux ${release(path)} or newer, on Unix`)
   })
 
-  it('are verified by the receipt, which records the control programs on tmux 3.7 and above only', () => {
-    const control = examples.filter((example) => /\/(?:async_)?control\.rb$/.test(example.sourceFile))
-    expect(control.length).toBeGreaterThan(0)
-    for (const example of control) expect(example.tmuxVersions, example.symbol).toEqual(['3.7', '3.7c'])
-    for (const example of examples.filter((entry) => !control.includes(entry))) expect(example.tmuxVersions, example.symbol).toEqual(['3.3a', '3.7c'])
+  it('have a receipt for their minimum tmux release and tmux 3.7c', () => {
+    for (const example of examples) expect(example.tmuxVersions, example.symbol).toEqual([release(example.sourceFile), '3.7c'])
     expect(examples.filter((example) => example.sourceFile === 'examples/api/workspace_apply.rb').map((example) => example.verificationScope))
       .not.toContainEqual(expect.stringMatching(/^Not verified/))
   })

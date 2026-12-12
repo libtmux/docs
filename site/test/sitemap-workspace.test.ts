@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import type { AstroIntegration } from 'astro'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
+import { GET as robots } from '../src/pages/robots.txt'
 import { PORTS } from '../src/lib/ports'
 
 const { sitemapOptions } = vi.hoisted(() => ({
@@ -140,5 +141,18 @@ describe('canonical workspace sitemap routes', () => {
     } finally {
       await rm(dir, { recursive: true, force: true })
     }
+  })
+})
+
+// The front page's per-language blocks are files its script fetches: no head, nothing to rank, and not a page to list.
+describe('the front page blocks', () => {
+  it('keeps the blocks out of the sitemap and the front page in it', () => {
+    for (const port of PORTS) expect(sitemapOptions.filter!(`https://libtmux.org/en/home-landing/${port.slug}/`)).toBe(false)
+    expect(sitemapOptions.filter!('https://libtmux.org/en/')).toBe(true)
+  })
+
+  it('disallows the folder in every locale, beside the other trees a crawler should not fetch', async () => {
+    const body = await (robots({ site: new URL('https://libtmux.org') } as Parameters<typeof robots>[0]) as Response).text()
+    for (const locale of ['en', 'ja']) expect(body).toMatch(new RegExp(`^Disallow: /${locale}/home-landing/$`, 'm'))
   })
 })

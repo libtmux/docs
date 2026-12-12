@@ -9,7 +9,8 @@
     "./products": "./src/products.ts",
     "./modules": "./src/modules.ts",
     "./link": "./src/link.ts",
-    "./reference": "./src/reference.ts"
+    "./reference": "./src/reference.ts",
+    "./tmux-capabilities": "./src/tmux-capabilities.ts"
   },
   "scripts": {
     "test": "vitest run",

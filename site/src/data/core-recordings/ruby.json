@@ -1203,7 +1203,7 @@
         "file": "new_window.rb",
         "sha256": "fe781647d629995d9468f00be1afe2628681b642f6a6e13c496a03e6b7507cf7"
       },
-      "revision": "20744401ee9f78a131592481e251c6a09ac8f5fa",
+      "revision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
       "stepMap": "hand-written",
       "printed": [
         "window: logs",
@@ -1224,6 +1224,7 @@
             "owned": true,
             "tmuxVersion": "3.8a"
           },
+          "valueKind": "yield",
           "commands": [
             {
               "role": "probe",
@@ -1235,7 +1236,7 @@
             },
             {
               "role": "probe",
-              "tmux": "run-shel -C libtmux-version-60e89dd232bfa706e03970ebe80044b7-#{version}",
+              "tmux": "run-shel -C libtmux-version-114ca9d1ac9bf6f8f117f1110c39a60c-#{version}",
               "mutates": false,
               "exit": 1,
               "stdout": "",
@@ -1243,7 +1244,7 @@
             },
             {
               "role": "probe",
-              "tmux": "if-shel -F 1 'run-shel -C libtmux-fence-5d305f2195c2fcd25562da340e8ef0aa'",
+              "tmux": "if-shel -F 1 'run-shel -C libtmux-fence-eda7f332ba7667fb4e0110de299310b7'",
               "mutates": false,
               "exit": 1,
               "stdout": "",
@@ -1387,7 +1388,7 @@
           "commands": [
             {
               "role": "probe",
-              "tmux": "run-shel -C libtmux-identity-f0950eeab9c5a1ca4287b096e52cba41-#{version},#{pid},#{start_time}",
+              "tmux": "run-shel -C libtmux-identity-0cf0b9a6e6f01ea16b32cb631ee9b954-#{version},#{pid},#{start_time}",
               "mutates": false,
               "exit": 1,
               "stdout": "",
@@ -1398,7 +1399,7 @@
               "tmux": "list-sessions -F #{n:session_id}:#{q:session_id}#{n:session_name}:#{q:session_name}#{n:session_created}:#{q:session_created}#{n:session_attached}:#{q:session_attached}#{n:session_windows}:#{q:session_windows}",
               "mutates": false,
               "exit": 0,
-              "stdout": "2:\\$04:work10:17938754101:01:2",
+              "stdout": "2:\\$04:work10:17970846961:01:2",
               "stderr": ""
             },
             {
@@ -1414,7 +1415,7 @@
               "tmux": "list-panes -a -F #{n:pane_id}:#{q:pane_id}#{n:window_id}:#{q:window_id}#{n:pane_index}:#{q:pane_index}#{n:pane_pid}:#{q:pane_pid}#{n:pane_current_command}:#{q:pane_current_command}#{n:pane_current_path}:#{q:pane_current_path}#{n:pane_title}:#{q:pane_title}#{n:pane_active}:#{q:pane_active}#{n:pane_dead}:#{q:pane_dead}#{n:pane_dead_status}:#{q:pane_dead_status}#{n:pane_width}:#{q:pane_width}#{n:pane…",
               "mutates": false,
               "exit": 0,
-              "stdout": "2:\\%02:@01:07:25770323:cat31:/tmp/marked1:d1:11:00:2:802:24\n2:\\%12:@11:07:25770553:cat31:/tmp/marked1:d1:11:00:2:802:24",
+              "stdout": "2:\\%02:@01:07:17930103:cat31:/tmp/marked2:nv1:11:00:2:802:24\n2:\\%12:@11:07:17931183:cat31:/tmp/marked2:nv1:11:00:2:802:24",
               "stderr": "",
               "shortened": true
             }
@@ -1545,12 +1546,12 @@
     "send-keys": {
       "program": {
         "file": "capture.rb",
-        "sha256": "521244808fe452271f7bbb4d1170f7cb988778050ee0987c367aafcb5ecdf258"
+        "sha256": "2e788808b8beedd9bebc978a7c268bd90d4de77a9b840778bb3646678ac6450e"
       },
-      "revision": "20744401ee9f78a131592481e251c6a09ac8f5fa",
+      "revision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
       "stepMap": "hand-written",
       "printed": [
-        "libtmux capture ready"
+        "Hello, Ada!"
       ],
       "tmuxBefore": {
         "sessions": [],
@@ -1567,6 +1568,7 @@
             "owned": true,
             "tmuxVersion": "3.8a"
           },
+          "valueKind": "yield",
           "commands": [
             {
               "role": "probe",
@@ -1578,7 +1580,7 @@
             },
             {
               "role": "probe",
-              "tmux": "run-shel -C libtmux-version-76e399b12c2dd439e8fc7934f8452225-#{version}",
+              "tmux": "run-shel -C libtmux-version-bdfe6e38d90e510e73cf8dbb2989f236-#{version}",
               "mutates": false,
               "exit": 1,
               "stdout": "",
@@ -1586,9 +1588,34 @@
             },
             {
               "role": "probe",
-              "tmux": "if-shel -F 1 'run-shel -C libtmux-fence-52c85df674bcfdcedc0caf0ca96d3ee4'",
+              "tmux": "if-shel -F 1 'run-shel -C libtmux-fence-2f0795e993da2122fe23f14e283705dd'",
               "mutates": false,
               "exit": 1,
+              "stdout": "",
+              "stderr": ""
+            }
+          ],
+          "transient": [],
+          "tmux": {
+            "sessions": [],
+            "windows": [],
+            "panes": []
+          }
+        },
+        {
+          "id": "retain-pane",
+          "label": "Options#set",
+          "anchor": "server.options(scope: :window).set",
+          "type": "LibTmux::CommandResult",
+          "returned": {
+            "success": true
+          },
+          "commands": [
+            {
+              "role": "command",
+              "tmux": "set-option -g -w -- remain-on-exit on",
+              "mutates": true,
+              "exit": 0,
               "stdout": "",
               "stderr": ""
             }
@@ -1613,7 +1640,7 @@
           "commands": [
             {
               "role": "command",
-              "tmux": "new-session -d -P -F #{n:session_id}:#{session_id}#{n:window_id}:#{window_id}#{n:pane_id}:#{pane_id} -s capture -e ENV=/dev/null -- /usr/bin/env -- /bin/sh",
+              "tmux": "new-session -d -P -F #{n:session_id}:#{session_id}#{n:window_id}:#{window_id}#{n:pane_id}:#{pane_id} -s greeting -- /usr/bin/ruby -e '$stdout.sync = true\nputs \"What is your name?\"\nname = STDIN.gets or exit 1\nputs \"Hello, #{name.chomp}!\"\n'",
               "mutates": true,
               "exit": 0,
               "stdout": "2:$02:@02:%0",
@@ -1625,7 +1652,7 @@
             "sessions": [
               {
                 "id": "$0",
-                "name": "capture"
+                "name": "greeting"
               }
             ],
             "windows": [
@@ -1633,7 +1660,7 @@
                 "session": "$0",
                 "id": "@0",
                 "index": 0,
-                "name": "env",
+                "name": "ruby",
                 "active": true,
                 "layout": "{\"V\":2,\"L\":{\"t\":\"p\",\"w\":80,\"h\":24,\"x\":0,\"y\":0,\"a\":true,\"i\":0,\"I\":\"%0\"}}"
               }
@@ -1642,7 +1669,59 @@
               {
                 "window": "@0",
                 "id": "%0",
-                "command": "sh",
+                "command": "ruby",
+                "left": 0,
+                "top": 0,
+                "width": 80,
+                "height": 24,
+                "active": true
+              }
+            ]
+          }
+        },
+        {
+          "id": "prompt",
+          "label": "Pane#capture",
+          "anchor": "wait_until(\"CLI did not prompt for a name\")",
+          "type": "LibTmux::CommandResult",
+          "returned": {
+            "lines": [
+              "What is your name?"
+            ]
+          },
+          "commands": [
+            {
+              "role": "command",
+              "tmux": "capture-pane -p -t %0",
+              "mutates": false,
+              "exit": 0,
+              "stdout": "What is your name?\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+              "stderr": ""
+            }
+          ],
+          "transient": [],
+          "tmux": {
+            "sessions": [
+              {
+                "id": "$0",
+                "name": "greeting"
+              }
+            ],
+            "windows": [
+              {
+                "session": "$0",
+                "id": "@0",
+                "index": 0,
+                "name": "ruby",
+                "active": true,
+                "layout": "{\"V\":2,\"L\":{\"t\":\"p\",\"w\":80,\"h\":24,\"x\":0,\"y\":0,\"a\":true,\"i\":0,\"I\":\"%0\"}}"
+              }
+            ],
+            "panes": [
+              {
+                "window": "@0",
+                "id": "%0",
+                "command": "ruby",
                 "left": 0,
                 "top": 0,
                 "width": 80,
@@ -1663,7 +1742,7 @@
           "commands": [
             {
               "role": "command",
-              "tmux": "send-keys -l -t %0 -- 'printf '\\''\\nlibtmux capture ready\\n'\\'''",
+              "tmux": "send-keys -l -t %0 -- Ada",
               "mutates": true,
               "exit": 0,
               "stdout": "",
@@ -1675,7 +1754,7 @@
             "sessions": [
               {
                 "id": "$0",
-                "name": "capture"
+                "name": "greeting"
               }
             ],
             "windows": [
@@ -1683,7 +1762,7 @@
                 "session": "$0",
                 "id": "@0",
                 "index": 0,
-                "name": "sh",
+                "name": "ruby",
                 "active": true,
                 "layout": "{\"V\":2,\"L\":{\"t\":\"p\",\"w\":80,\"h\":24,\"x\":0,\"y\":0,\"a\":true,\"i\":0,\"I\":\"%0\"}}"
               }
@@ -1692,7 +1771,7 @@
               {
                 "window": "@0",
                 "id": "%0",
-                "command": "sh",
+                "command": "ruby",
                 "left": 0,
                 "top": 0,
                 "width": 80,
@@ -1703,13 +1782,15 @@
           }
         },
         {
-          "id": "send-keys",
-          "label": "Pane#send_keys",
-          "anchor": "pane.send_keys(",
-          "type": "LibTmux::CommandResult",
+          "id": "submit-and-verify",
+          "label": "Interactive exchange",
+          "anchor": "greeting = pane.capture(start: \"-\")",
+          "type": "Hash",
           "returned": {
-            "success": true
+            "exit_status": 0,
+            "greeting": "Hello, Ada!"
           },
+          "valueKind": "observation",
           "commands": [
             {
               "role": "command",
@@ -1718,60 +1799,46 @@
               "exit": 0,
               "stdout": "",
               "stderr": ""
-            }
-          ],
-          "transient": [],
-          "tmux": {
-            "sessions": [
-              {
-                "id": "$0",
-                "name": "capture"
-              }
-            ],
-            "windows": [
-              {
-                "session": "$0",
-                "id": "@0",
-                "index": 0,
-                "name": "sh",
-                "active": true,
-                "layout": "{\"V\":2,\"L\":{\"t\":\"p\",\"w\":80,\"h\":24,\"x\":0,\"y\":0,\"a\":true,\"i\":0,\"I\":\"%0\"}}"
-              }
-            ],
-            "panes": [
-              {
-                "window": "@0",
-                "id": "%0",
-                "command": "sh",
-                "left": 0,
-                "top": 0,
-                "width": 80,
-                "height": 24,
-                "active": true
-              }
-            ]
-          }
-        },
-        {
-          "id": "capture",
-          "label": "Pane#capture",
-          "anchor": "captured = pane.capture.stdout.lines(chomp: true)",
-          "occurrence": 1,
-          "type": "LibTmux::CommandResult",
-          "returned": {
-            "lines": [
-              "$ printf '\\nlibtmux capture ready\\n'",
-              "libtmux capture ready",
-              "$"
-            ]
-          },
-          "commands": [
+            },
+            {
+              "role": "probe",
+              "tmux": "run-shel -C libtmux-identity-65422fba5ec43ceef78a4efb62b8043a-#{version},#{pid},#{start_time}",
+              "mutates": false,
+              "exit": 1,
+              "stdout": "",
+              "stderr": ""
+            },
             {
               "role": "command",
-              "tmux": "capture-pane -p -t %0",
+              "tmux": "list-sessions -F #{n:session_id}:#{q:session_id}#{n:session_name}:#{q:session_name}#{n:session_created}:#{q:session_created}#{n:session_attached}:#{q:session_attached}#{n:session_windows}:#{q:session_windows}",
               "mutates": false,
               "exit": 0,
-              "stdout": "$ printf '\\nlibtmux capture ready\\n'\n\nlibtmux capture ready\n$\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+              "stdout": "2:\\$08:greeting10:17970847011:01:1",
+              "stderr": ""
+            },
+            {
+              "role": "command",
+              "tmux": "list-windows -a -F #{n:window_id}:#{q:window_id}#{n:window_name}:#{q:window_name}#{n:window_width}:#{q:window_width}#{n:window_height}:#{q:window_height}#{n:window_panes}:#{q:window_panes}#{n:window_layout}:#{q:window_layout}#{n:session_id}:#{q:session_id}#{n:window_id}:#{q:window_id}#{n:window_index}:#{q:window_index}#{n:window_active}:#{q:window_active}",
+              "mutates": false,
+              "exit": 0,
+              "stdout": "2:@04:ruby2:802:241:171:\\{\\\"V\\\":2,\\\"L\\\":\\{\\\"t\\\":\\\"p\\\",\\\"w\\\":80,\\\"h\\\":24,\\\"x\\\":0,\\\"y\\\":0,\\\"a\\\":true,\\\"i\\\":0,\\\"I\\\":\\\"\\%0\\\"\\}\\}2:\\$02:@01:01:1",
+              "stderr": ""
+            },
+            {
+              "role": "command",
+              "tmux": "list-panes -a -F #{n:pane_id}:#{q:pane_id}#{n:window_id}:#{q:window_id}#{n:pane_index}:#{q:pane_index}#{n:pane_pid}:#{q:pane_pid}#{n:pane_current_command}:#{q:pane_current_command}#{n:pane_current_path}:#{q:pane_current_path}#{n:pane_title}:#{q:pane_title}#{n:pane_active}:#{q:pane_active}#{n:pane_dead}:#{q:pane_dead}#{n:pane_dead_status}:#{q:pane_dead_status}#{n:pane_width}:#{q:pane_width}#{n:pane…",
+              "mutates": false,
+              "exit": 0,
+              "stdout": "2:\\%02:@01:00:4:ruby0:2:nv1:11:11:02:802:24",
+              "stderr": "",
+              "shortened": true
+            },
+            {
+              "role": "command",
+              "tmux": "capture-pane -p -t %0 -S -",
+              "mutates": false,
+              "exit": 0,
+              "stdout": "What is your name?\nAda\nHello, Ada!\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nPane is dead (status 0, Sat Dec 12 08:11:42 2026)",
               "stderr": ""
             }
           ],
@@ -1780,7 +1847,7 @@
             "sessions": [
               {
                 "id": "$0",
-                "name": "capture"
+                "name": "greeting"
               }
             ],
             "windows": [
@@ -1788,7 +1855,7 @@
                 "session": "$0",
                 "id": "@0",
                 "index": 0,
-                "name": "sh",
+                "name": "ruby[dead]",
                 "active": true,
                 "layout": "{\"V\":2,\"L\":{\"t\":\"p\",\"w\":80,\"h\":24,\"x\":0,\"y\":0,\"a\":true,\"i\":0,\"I\":\"%0\"}}"
               }
@@ -1797,7 +1864,7 @@
               {
                 "window": "@0",
                 "id": "%0",
-                "command": "sh",
+                "command": "ruby",
                 "left": 0,
                 "top": 0,
                 "width": 80,

@@ -16,7 +16,7 @@ import {
   type TypeParameter,
 } from '../model.ts'
 import { markOverload } from '../overloads.ts'
-import { type GrammarName, parserFor } from '../parser.ts'
+import { type GrammarName, parseTypeScript, parserFor } from '../parser.ts'
 import { parseTypeParameters, splitTopLevel, withTypeParameterDocs } from '../type-params.ts'
 import { attachTypeScriptConstants } from './typescript-constants.ts'
 
@@ -589,7 +589,7 @@ export async function extractSourceWithSpec(
   options: ExtractOptions = {},
 ): Promise<ApiSymbol[]> {
   const parser = await parserFor(spec.grammar)
-  const tree = parser.parse(source)
+  const tree = spec.grammar === 'typescript' ? parseTypeScript(parser, source) : parser.parse(source)
   if (!tree) return []
   const packageName = spec.grammar === 'java'
     ? tree.rootNode.namedChildren.find((node) => node?.type === 'package_declaration')

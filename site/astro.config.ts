@@ -135,6 +135,9 @@ const isPortRoot = (page: string): boolean => {
   return segments.length === 2 && Boolean(PORT_BY_SLUG[segments[1]])
 }
 
+/** `/<locale>/home-landing/<port>/`: a block of the front page that its script fetches, not a page. */
+const isHomeLandingBlock = (page: string): boolean => new URL(page).pathname.split('/').filter(Boolean)[1] === 'home-landing'
+
 const isRootBuild = !env.LIBTMUX_DOCS_PORT
 const wantSitemap = isDefaultBuild && isRootBuild && versionKind !== 'pr'
 
@@ -189,7 +192,7 @@ export default defineConfig({
             customSitemaps: portSitemaps,
             filter: (page) =>
               heads.listed(page) && !page.includes('/pr-') && !page.includes('/demo') && !isPlaceholder(page) &&
-              !isWorkspaceRedirect(page) && !isSourceGuideRedirect(page) && !isMovedPage(page) && !isPortRoot(page) &&
+              !isWorkspaceRedirect(page) && !isSourceGuideRedirect(page) && !isMovedPage(page) && !isPortRoot(page) && !isHomeLandingBlock(page) &&
               !isLegacyTmuxManualPath(new URL(page).pathname) &&
               !/\/tmux\/(?!latest\/)[^/]+\/(?:manual|reference|catalog)\//.test(new URL(page).pathname),
           }),

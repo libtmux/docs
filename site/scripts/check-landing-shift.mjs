@@ -20,6 +20,12 @@ import { newCheckContext } from './browser-context.mjs'
  * `/en/go/latest/` maps to the build directory:
  *
  *   node scripts/check-landing-shift.mjs http://127.0.0.1:4321/en go
+ *
+ * The root landing (`/en/`) draws the default language's block and fetches another when it is chosen. `root`
+ * measures it for the default language and for a deep link (`?port=ts`), which keeps the default hidden, in its
+ * place, until the chosen block arrives:
+ *
+ *   node scripts/check-landing-shift.mjs http://127.0.0.1:4321/en root
  */
 
 export const WIDTHS = [390, 1280]
@@ -110,6 +116,25 @@ export async function checkLandingShift(browser, base, { port = 'go', widths = W
   console.log(`${port} landing (${ids.length} Core programs) and ${homes.join(', ')}: layout shift 0 at ${widths.join(', ')}px in ${schemes.join(' and ')} PASS`)
 }
 
+/** The root landing as a reader opens it: with the default language, and with one named in the address. */
+export const ROOT_PAGES = ['', '?port=ts']
+
+export async function checkRootLandingShift(browser, base, { widths = WIDTHS, schemes = SCHEMES, pages = ROOT_PAGES } = {}) {
+  const root = `${base.replace(/\/$/, '')}/`
+  const failures = []
+  for (const width of widths) {
+    for (const colorScheme of schemes) {
+      for (const page of pages) {
+        const { shift, streamed, sources } = await measureShift(browser, base, `${root}${page}`, { width, colorScheme })
+        console.log(`  root ${width}px ${colorScheme} ${page || '(default language)'}: shift ${shift.toFixed(5)} (${streamed.toFixed(5)} while streaming in)`)
+        if (shift > SHIFT_LIMIT) failures.push(`root ${width}px ${colorScheme} ${page || '(default language)'}: layout shift ${shift.toFixed(5)}\n    ${sources.join('\n    ')}`)
+      }
+    }
+  }
+  assert.deepEqual(failures, [], `root: nothing moves between first paint and ready\n${failures.join('\n')}`)
+  console.log(`root landing (${pages.map((page) => page || 'default').join(', ')}): layout shift 0 at ${widths.join(', ')}px in ${schemes.join(' and ')} PASS`)
+}
+
 /** The probe fails on a page whose showcase grows after it is ready: 120px of content slides in above it. */
 export async function checkLandingShiftFail(browser, base, { port = 'go' } = {}) {
   const root = `${base.replace(/\/$/, '')}/${port}/latest/`
@@ -128,15 +153,19 @@ export async function checkLandingShiftFail(browser, base, { port = 'go' } = {})
   console.log(`Landing shift probe fails on injected content (${shift.toFixed(3)}) PASS`)
 }
 
-// node scripts/check-landing-shift.mjs [http://127.0.0.1:4321/en] [go]
+// node scripts/check-landing-shift.mjs [http://127.0.0.1:4321/en] [go | root]
 if (import.meta.url === `file://${process.argv[1]}`) {
   const { chromium } = await import('playwright')
   const browser = await chromium.launch()
   try {
     const base = (process.argv[2] ?? 'http://127.0.0.1:4321/en').replace(/\/$/, '')
     const port = process.argv[3] ?? 'go'
-    await checkLandingShiftFail(browser, base, { port })
-    await checkLandingShift(browser, base, { port })
+    if (port === 'root') {
+      await checkRootLandingShift(browser, base)
+    } else {
+      await checkLandingShiftFail(browser, base, { port })
+      await checkLandingShift(browser, base, { port })
+    }
   } finally {
     await browser.close()
   }

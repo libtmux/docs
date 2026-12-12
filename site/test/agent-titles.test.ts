@@ -16,10 +16,8 @@ const page = (id: string, data: Record<string, unknown>) => ({
 // `machine-readable.test.ts` asserts the same of the assembled site, which only CI builds.
 it('titles a page in the manifest as its Markdown twin titles it', async () => {
   entries.splice(0, entries.length,
-    page('ports/rs/workspace', {
-      port: 'rs', product: 'workspace', title: 'tmux workspace manager, forged in Rust', shortTitle: 'Rust-based tmux workspace manager',
-    }),
-    page('ports/rs/mcp', { port: 'rs', product: 'mcp', title: 'tmux MCP, built in Rust' }))
+    page('ports/rs/workspace', { port: 'rs', product: 'workspace', title: 'tmux workspace manager for Rust' }),
+    page('ports/rs/mcp', { port: 'rs', product: 'mcp', title: 'tmux MCP server for Rust' }))
   vi.stubEnv('LIBTMUX_DOCS_PORT', 'rs')
   vi.stubEnv('LIBTMUX_DOCS_VERSION', 'latest')
   const origin = 'https://libtmux.org'
@@ -28,7 +26,7 @@ it('titles a page in the manifest as its Markdown twin titles it', async () => {
   const checked = json.pages.filter((entry) => twins.has(entry.url) && /\/(workspace|mcp)\/$/.test(new URL(entry.url).pathname))
   expect(checked, 'the two pages the test describes').toHaveLength(2)
   for (const entry of checked) expect(entry.title, entry.url).toBe(twins.get(entry.url))
-  expect(checked.map((entry) => entry.title)).toEqual(['Rust-based tmux workspace manager', 'tmux MCP, built in Rust'])
+  expect(checked.map((entry) => entry.title)).toEqual(['tmux workspace manager for Rust', 'tmux MCP server for Rust'])
 })
 
 it('lists no product or documentation area for a product a port does not ship', async () => {

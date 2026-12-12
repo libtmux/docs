@@ -12,7 +12,9 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, 
 import { homedir, tmpdir } from 'node:os'
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { isDeepStrictEqual } from 'node:util'
 import { PORTS as PORT_DEFS } from '../site/src/lib/ports.ts'
+import { buildTarget, releaseRockForBuild } from '../site/src/lib/versions.ts'
 import { extractDoxygen } from '../packages/api-model/src/languages/doxygen.ts'
 import { extractLua } from '../packages/api-model/src/languages/lua.ts'
 import { extractPerlArtifact } from '../packages/api-model/src/languages/perl.ts'
@@ -699,7 +701,54 @@ for (const [port, cfg] of Object.entries(PORTS)) {
     }
     const artifact = JSON.parse(readFileSync(artifactPath, 'utf8'))
     const nativeExtractors = { raku: extractRakuArtifact, perl: extractPerlArtifact, ruby: extractRuby, lua: extractLua, powershell: extractPowerShell, julia: extractJulia, elixir: extractElixir, ocaml: extractOcamlArtifact, haskell: extractHaskellArtifact, clojure: extractClojure, lisp: extractCommonLisp, erlang: extractErlang }
-    model = nativeExtractors[port](artifact, head)
+    if (port === 'lua' && artifact.api_examples !== undefined) {
+      const status = git(checkout, 'status', '--porcelain', '--untracked-files=normal')
+      if (status === undefined) throw new Error(`gen-api-model: cannot inspect the Lua checkout at ${checkout}`)
+      const localCheckout = status !== '' || revision !== head
+      const build = process.env.LIBTMUX_DOCS_PORT === port ? buildTarget(process.env) : undefined
+      const releaseManifest = build && (build.kind === 'tag' || build.kind === 'alias')
+        ? git(checkout, 'show', `${head}:release.json`)
+        : undefined
+      // The public tag carries the package version even in older exporter artifacts.
+      const declaredRock = releaseManifest === undefined ? artifact.package?.version : JSON.parse(releaseManifest).version
+      const releaseRock = build && releaseRockForBuild(build, declaredRock)
+      if (releaseRock) {
+        const ref = `refs/tags/${releaseRock.tag}`
+        const commit = git(checkout, 'rev-parse', '--verify', `${ref}^{commit}`)
+        if (commit !== head) {
+          throw new Error(`gen-api-model: Lua checkout ${head} does not match ${ref} (${commit ?? 'missing tag'})`)
+        }
+      }
+      const readExample = (path) => {
+        try {
+          return localCheckout
+            ? readFileSync(join(checkout, path))
+            : execFileSync('git', ['-C', checkout, 'show', `${head}:${path}`], { stdio: ['ignore', 'pipe', 'ignore'] })
+        } catch {
+          return undefined
+        }
+      }
+      const manifestPath = 'examples/api/manifest.json'
+      let manifest
+      try {
+        manifest = JSON.parse(readExample(manifestPath)?.toString('utf8') ?? '')
+      } catch {
+        manifest = undefined
+      }
+      if (!isDeepStrictEqual(artifact.api_examples, manifest)) {
+        throw new Error(`${manifestPath} differs from the selected checkout. Regenerate the native Lua docs artifact with scripts/docs/docs.lua export.`)
+      }
+      const matchesExample = (path, content) => readExample(path)?.equals(Buffer.from(content)) ?? false
+      model = extractLua(artifact, head, { releaseRock: releaseRock?.version, localCheckout, matchesExample })
+    } else if (port === 'ruby' && selectedSource) {
+      const tags = git(checkout, 'tag', '--points-at', selectedSource)
+      if (tags === undefined) throw new Error('gen-api-model: cannot read release tags from the selected Ruby checkout')
+      model = extractRuby(artifact, head, {
+        checkout: { repository: process.env.LIBTMUX_DOCS_SOURCE_REPOSITORY || cfg.repo, tags: tags.split('\n') },
+      })
+    } else {
+      model = nativeExtractors[port](artifact, head)
+    }
     if (port === 'raku') {
       // The exporter runs in the library checkout, so its bytes and compiler are part of what the model claims.
       const producer = model.nativeProvenance.exporter

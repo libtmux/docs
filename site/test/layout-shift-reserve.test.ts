@@ -43,8 +43,6 @@ function rules(css: string, selector: string) {
   return found.join(';')
 }
 
-const rem = (value: string) => Number(/^(-?[\d.]+)rem$/.exec(value.trim())?.[1])
-
 describe('the capability list at a phone width', () => {
   /** True when the server draws the list open, which a phone's script then closes and the page below moves up. */
   const drawsOpen = (html: string) => /<details\b[^>]*\bcore-showcase__picker[^>]*\sopen(=|\s|>)/.test(html)
@@ -67,26 +65,6 @@ describe('the capability list at a phone width', () => {
   })
 })
 
-describe('a result title with its pin button', () => {
-  /** What the title row lacks of the pin button's box: the button's height less its negative block margins. */
-  function shortfall(css: string) {
-    const pin = rules(css, '.core-result__pin')
-    const height = rem(/(?:^|;)\s*height:\s*([^;]+)/.exec(pin)![1]!)
-    const margin = rem(/margin-block:\s*(-[^;]+)/.exec(pin)![1]!)
-    const title = rules(css, '.core-result__title')
-    const floor = /min-height:\s*([^;]+)/.exec(title)?.[1]
-    return height + 2 * margin - (floor ? rem(floor) : 0)
-  }
-
-  it('keeps the row as tall hidden as shown, so unhiding the button grows nothing', () => {
-    expect(shortfall(playerCss), 'the script unhides the pin, a taller box than the title line').toBeLessThanOrEqual(0)
-  })
-
-  it('has a negative case: a title row with no floor falls short of its button', () => {
-    expect(shortfall(playerCss.replace(/min-height:[^;]+;/g, ''))).toBeGreaterThan(0)
-  })
-})
-
 describe('the capability tabs', () => {
   it('reserve the semibold width, so moving the current tab changes no tab\'s width', async () => {
     const doc = await renderShowcase('rs')
@@ -103,14 +81,19 @@ describe('the capability tabs', () => {
   })
 })
 
-describe('the inset gutter, stacked results height, Copy sizer, and narrow controls bar', () => {
+describe('the inset gutter, stacked results height, Copy, and narrow controls bar', () => {
   const replayCss = read('styles/mcp-replay.css')
 
   it('keeps zero gutter padding on pre and reserves stacked results height before hydration under html[data-js]', () => {
     expect(playerCss).not.toMatch(/pre \{[^}]*padding-inline-start/)
     expect(playerCss).toMatch(/\.core-hang \{[^}]*background:\s*transparent;/)
-    expect(playerCss).toMatch(/html\[data-js\] \.core-player__results \{\s*height:\s*11\.5rem;/)
-    expect(playerCss).toMatch(/\.core-copy__sizer \{[^}]*visibility:\s*hidden;/)
-    expect(replayCss).toMatch(/@container \(max-width:\s*24rem\)/)
+    // Every step's result shares one grid cell, so the area is as tall as its tallest step; nothing in it scrolls (record 0099).
+    expect(playerCss).toMatch(/html\[data-js\] \.core-player__results > \.core-result \{\s*grid-area: 1 \/ 1;/)
+    expect(playerCss).not.toMatch(/\.core-player__results \{[^}]*overflow-y:/)
+    expect(playerCss, 'a short value is as tall as its Copy button, so it never scrolls').toMatch(/\.core-result__value \{[^}]*min-height:\s*var\(--core-copy-reach\);/)
+    // Copy is an icon: its word is for assistive technology only, so "Copied" moves nothing and no sizer is needed.
+    expect(playerCss).toMatch(/\.home-example-toolbar \.core-copy__label \{[^}]*clip-path:\s*inset\(50%\);/)
+    expect(playerCss, 'on touch the Copy row is drawn as tall as the button the script puts in it').toMatch(/@media \(pointer: coarse\) \{[^}]*html\[data-js\] \.home-example-toolbar--copy \{ min-height: calc\(var\(--touch-target\) \+ 1px\); \}/)
+    expect(replayCss, 'a narrow bar gives the rail its own row').toMatch(/@container \(width < 36rem\) \{\s*\.mcp-replay__rail \{[^}]*flex: 1 0 100%;[^}]*order: -1;/)
   })
 })

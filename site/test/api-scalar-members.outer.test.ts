@@ -3,19 +3,19 @@ import { chromium, type Browser } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 // A reference page asks the content collection for its sidebar; the tables here are drawn without one.
 vi.mock('astro:content', () => ({ getCollection: async () => [] }))
-import { SymbolIndex } from '@libtmux/api-model/reference'
+import { SymbolIndex, type ApiSymbol } from '@libtmux/api-model/reference'
 import { API_MODELS } from '../src/lib/api-models'
-import { LONG_CELL_CHARACTERS, memberTable, scalarCellCharacters, variantPayloads } from '../src/lib/api-sections'
+import { fieldCellType, LONG_CELL_CHARACTERS, memberTable, scalarCellCharacters, variantPayloads } from '../src/lib/api-sections'
 import { wordBreak } from '../src/lib/word-break'
 import { loadAstroTemplate, renderAstroTemplate } from './astro-templates'
 import { siteCss } from './site-css'
 
 /**
  * The Name, Type and Description table of a type page, in a real browser with the site's compiled stylesheet and no
- * server: the Go fields, the C# properties and the Rust variants that one component draws, with the type cell as the
- * page draws it (linked names, each broken only where `SymbolName` allows). The reference column lets any word break,
- * so a description with long lines used to squeeze the first two columns until a name broke between letters. Each table
- * sits in the page's own grid, so its box is the width a reader has at that screen.
+ * server: the Go fields, the C# and Swift properties and the Rust variants that one component draws, with the type cell
+ * as the page draws it (linked names, each broken only where `SymbolName` allows). The reference column lets any word
+ * break, so a description with long lines used to squeeze the first two columns until a name broke between letters.
+ * Each table sits in the page's own grid, so its box is the width a reader has at that screen.
  */
 const API = readFileSync(new URL('../src/styles/api.css', import.meta.url), 'utf8')
 const TABLE_RULES = /\/\* In the table, a name and a type are read whole[\s\S]*?(?=\/\* A variant with no recorded shape)/
@@ -26,10 +26,13 @@ const LONG_RULES = /\/\* A table whose cells need more room[\s\S]*?\n\}\n(?=\.ap
 const WIDTHS = [320, 360, 390, 640, 768, 1024, 1180, 1440]
 const BOXES = [560, 580, 600, 700, 760, 770, 800]
 
-type Pick = readonly [port: 'go' | 'csharp' | 'rs', id: string]
-/** The tables the page names, then the widest table the narrow width serves, and the narrowest and the widest the wide width is for. */
+type Pick = readonly [port: 'go' | 'csharp' | 'rs' | 'swift', id: string]
+/**
+ * The tables the page names, then the widest table the narrow width serves, and the narrowest and the widest the wide
+ * width is for. The Swift `Client` table is a named one: a row draws the type its port's `cellType` returns.
+ */
 function picks(): Pick[] {
-  const named: Pick[] = [['go', 'tmux.ServerOptions'], ['csharp', 'LibTmux.Workspace.WorkspacePlan'], ['csharp', 'LibTmux.Workspace.WorkspaceResult'], ['rs', 'control.Event']]
+  const named: Pick[] = [['go', 'tmux.ServerOptions'], ['csharp', 'LibTmux.Workspace.WorkspacePlan'], ['csharp', 'LibTmux.Workspace.WorkspaceResult'], ['rs', 'control.Event'], ['swift', 'Client']]
   const sized: { pick: Pick; characters: number }[] = []
   for (const port of ['go', 'csharp', 'rs'] as const) {
     const model = API_MODELS[port]
@@ -65,6 +68,7 @@ async function tables() {
     const hrefFor = (symbol: { slug?: string }) => `/en/${port}/latest/reference/${symbol.slug}/`
     html.push(await renderAstroTemplate(template, { props: {
       owner, members: table.rows, index: new SymbolIndex(model.symbols, hrefFor, port), hrefFor, columns: table.columns, label: table.label,
+      cellType: (member: ApiSymbol) => fieldCellType(member, port),
       payloads: table.columns === 'variants' ? variantPayloads(model.symbols, table.rows) : undefined,
     } }))
   }
@@ -251,6 +255,8 @@ describe('the Name, Type and Description table', () => {
     // A name such as `WorkspaceAction` is drawn `Workspace<wbr>Action`, and a narrow column breaks it there.
     const cut = seen.broken.filter((word) => / at (1180px|1440px|a \d+px box): [^:\s]*[a-z][A-Z]/.test(word))
     expect(cut.length, seen.broken.join('\n')).toBeGreaterThan(0)
+    // A Swift type is a linked name such as `ServerIncarnation`, which breaks at its hint too.
+    expect(cut.filter((word) => word.startsWith('Client at ')), seen.broken.join('\n')).not.toEqual([])
   })
 
   it('leaves a long-celled table a table with a short description when its class is ignored, so that the checks above can fail', { timeout: 180_000 }, async () => {

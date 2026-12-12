@@ -75,6 +75,26 @@ describe('Ruby native documentation adapter', () => {
     expect(model.symbols[2]).toMatchObject({ package: 'libtmux', publicOwner: 'LibTmux::Pane#active?' })
   })
 
+  // A gem whose top-level module defines a module function exports that module as a namespace of its own.
+  // Its classes would then be members of a module with no page, so the export leaves it out: the classes
+  // stand at the top, as they do when the module has no function, and the function is a free one.
+  it('leaves the root namespace out, so its classes and module functions stand at the top', () => {
+    const [pane] = artifact.namespaces
+    const root = { id: 'LibTmux', name: 'LibTmux', kind: 'module', package: 'libtmux', product: 'core', documentation: '', source: { path: 'gems/libtmux/lib/libtmux/program.rb', line: 16 } }
+    const nested = { id: 'LibTmux::Async', name: 'Async', kind: 'module', package: 'libtmux-async', product: 'core', documentation: '', source: { path: 'gems/libtmux-async/lib/libtmux/async.rb', line: 41 } }
+    const [instance] = artifact.symbols
+    const run = { ...instance!, id: 'LibTmux.run_program', owner: 'LibTmux.run_program', namespace: 'LibTmux', name: 'run_program', method_kind: 'singleton' }
+    const model = extractRuby({ ...artifact, namespaces: [root, nested, pane!], symbols: [run, instance!] }, REVISION)
+    const parents = Object.fromEntries(model.symbols.map((symbol) => [symbol.id, symbol.parent]))
+    expect(parents).toEqual({
+      'LibTmux::Async': undefined,
+      'LibTmux::Pane': undefined,
+      'LibTmux::Async::scope_diagnostics': 'LibTmux::Async',
+      'LibTmux.run_program': undefined,
+      'LibTmux::Pane#active?': 'LibTmux::Pane',
+    })
+  })
+
   it('reads the name an RBS positional parameter writes after its type, and not the last member of a union', () => {
     const [base] = artifact.symbols
     const signature = '(::String value, ?::Array[::String] | nil items, ::Integer | nil, Hash[Symbol, untyped] options) -> void'
@@ -91,7 +111,10 @@ describe('Ruby native documentation adapter', () => {
     expect(() => extractRuby(artifact, 'b'.repeat(40))).toThrow(/source revision/i)
   })
 
-  it('attaches source-owned complete programs to their declared API targets', () => {
+  it.each([
+    { build: 'cached', checkout: undefined, dependency: /^gem "libtmux", "\d[^"]*"$/m },
+    { build: 'source', checkout: { repository: 'libtmux/libtmux-ruby', tags: [] }, dependency: new RegExp(`ref: "${REVISION}"`) },
+  ])('attaches complete programs with their $build installation to their declared targets', ({ checkout, dependency }) => {
     const code = 'require "libtmux"\n\nputs :active\n'
     const input = {
       ...artifact,
@@ -106,11 +129,11 @@ describe('Ruby native documentation adapter', () => {
         files: [{ path: 'examples/api/active.rb', content: code }],
       },
     }
-    const model = extractRuby(input, REVISION, {})
+    const model = extractRuby(input, REVISION, { held: {}, checkout })
     for (const id of input.examples.manifest.programs[0].api.symbols) {
       const symbol = model.symbols.find((entry) => entry.id === id)!
       expect(symbol.doc?.examples).toHaveLength(4)
-      expect(symbol.doc!.examples![0].code).toMatch(/^gem "libtmux", "\d[^"]*"$/m)
+      expect(symbol.doc!.examples![0].code).toMatch(dependency)
       expect(symbol.doc!.examples![1]).toMatchObject({
         lang: 'ruby', code,
         sourceUrl: `https://github.com/libtmux/libtmux-ruby/blob/${REVISION}/examples/api/active.rb`,

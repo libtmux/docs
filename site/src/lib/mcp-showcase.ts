@@ -266,8 +266,36 @@ function listedTools(value: unknown, called: readonly string[]): string[][] {
   return value && typeof value === 'object' ? Object.values(value).flatMap((item) => listedTools(item, called)) : []
 }
 
+/** Where two JSON values first differ, as a path such as `$.properties.outcome.oneOf[3]`, or nothing when they are equal. Object keys are read in sorted order, as `sameContract` reads them. */
+function firstDifference(a: unknown, b: unknown, path = '$'): string | undefined {
+  const isObject = (value: unknown): value is Record<string, unknown> => value !== null && typeof value === 'object' && !Array.isArray(value)
+  if (Array.isArray(a) && Array.isArray(b)) {
+    for (let index = 0; index < Math.max(a.length, b.length); index += 1) {
+      const found = firstDifference(a[index], b[index], `${path}[${index}]`)
+      if (found) return found
+    }
+    return undefined
+  }
+  if (isObject(a) && isObject(b)) {
+    for (const key of [...new Set([...Object.keys(a), ...Object.keys(b)])].sort()) {
+      const found = firstDifference(a[key], b[key], `${path}.${key}`)
+      if (found) return found
+    }
+    return undefined
+  }
+  return JSON.stringify(a) === JSON.stringify(b) ? undefined : path
+}
+
+/** How a recorded contract differs from the advertised one: which schema, and where it first differs. */
+function contractDifference(recorded: ToolContract, advertised: ToolContract): string {
+  const input = firstDifference(recorded.inputSchema, advertised.inputSchema)
+  const output = firstDifference(recorded.outputSchema, advertised.outputSchema)
+  return [input && `its input schema differs at ${input}`, output && `its output schema differs at ${output}`].filter(Boolean).join(' and ') || 'its contract differs'
+}
+
 /**
- * Whether a recording still describes the server a snapshot documents.
+ * Why a recording no longer describes the server a snapshot documents, or
+ * nothing when it still does.
  *
  * The snapshot's revision need not be the recording's. A port's own build
  * regenerates the snapshot at the port's head (`gen-mcp-protocol.mjs
@@ -283,21 +311,43 @@ function listedTools(value: unknown, called: readonly string[]): string[][] {
  * (`recordingStateProblems`); a recording that stores none is drawn from its
  * results. One that rewrites the generation holds only if it also says which
  * tool listed it and that the server refuses the token as `stale_target`.
+ *
+ * The checks run in the order above and the first failure is named, with its
+ * step when it belongs to one: the step count, the calls, the tools a result
+ * lists, or the schema a tool advertises now and where it first differs from
+ * the one recorded.
  */
-export function recordingHolds(transcript: Transcript, steps: readonly ExampleStep[], advertised: ReadonlyMap<string, ProtocolTool>): boolean {
+export function recordingProblem(transcript: Transcript, steps: readonly ExampleStep[], advertised: ReadonlyMap<string, ProtocolTool>): string | undefined {
   const called = [...new Set(transcript.steps.map((step) => step.tool))]
   const rewritten = transcript.sandbox.rewritten
-  return transcript.steps.length === steps.length
-    && recordingStateProblems(transcript).length === 0
-    && (!rewritten?.generation || (called.includes(rewritten.generationListedBy ?? '') && rewritten.generationRefusedAs === STALE_TARGET))
-    && transcript.steps.every((step, index) => {
-      const tool = advertised.get(step.tool)
-      return !step.isError && step.tool === steps[index]!.tool
-        && JSON.stringify(step.arguments) === JSON.stringify(steps[index]!.arguments)
-        && sameContract(transcript.contracts?.[step.tool], tool && contractOf(tool))
-        && listedTools(stepResult(step), called).every((list) => new Set(list).size === advertised.size && list.every((name) => advertised.has(name)))
-    })
+  if (transcript.steps.length !== steps.length) return `the recording has ${transcript.steps.length} steps and the example has ${steps.length}`
+  const [unstated] = recordingStateProblems(transcript)
+  if (unstated) return `its tmux state does not follow from its calls (${unstated})`
+  if (rewritten?.generation && !(called.includes(rewritten.generationListedBy ?? '') && rewritten.generationRefusedAs === STALE_TARGET)) {
+    return `it replaces the server's generation without naming the tool that listed it and the ${STALE_TARGET} refusal`
+  }
+  for (const [index, step] of transcript.steps.entries()) {
+    const at = `step ${index + 1} (${step.tool})`
+    const expected = steps[index]!
+    if (step.isError) return `${at} was an error when it was recorded`
+    if (step.tool !== expected.tool) return `step ${index + 1} called ${step.tool} and the example calls ${expected.tool}`
+    if (JSON.stringify(step.arguments) !== JSON.stringify(expected.arguments)) return `${at}: the recorded arguments differ from the example's`
+    const tool = advertised.get(step.tool)
+    if (!tool) return `${at}: the snapshot no longer advertises the tool`
+    const recorded = transcript.contracts?.[step.tool]
+    if (!recorded) return `${at}: the recording stores no contract for the tool`
+    if (!sameContract(recorded, contractOf(tool))) return `${at}: ${contractDifference(recorded, contractOf(tool))}`
+    const listing = listedTools(stepResult(step), called).find((list) => new Set(list).size !== advertised.size || !list.every((name) => advertised.has(name)))
+    if (listing) {
+      const unlisted = listing.find((name) => !advertised.has(name))
+      return `${at}: its result lists ${new Set(listing).size} tools and the snapshot advertises ${advertised.size}${unlisted ? ` (${unlisted} is not among them)` : ''}`
+    }
+  }
+  return undefined
 }
+
+/** Whether a recording still describes the server a snapshot documents (`recordingProblem` names why it does not). */
+export const recordingHolds = (transcript: Transcript, steps: readonly ExampleStep[], advertised: ReadonlyMap<string, ProtocolTool>): boolean => recordingProblem(transcript, steps, advertised) === undefined
 
 export interface McpShowcase {
   port: string
@@ -326,11 +376,44 @@ export async function mcpToolFacts(port: string): Promise<{ capabilities: Map<st
 }
 
 /**
+ * The sentence a build reports when it drops a port's recording: which
+ * revisions the recording and the snapshot describe, and the first mismatch.
+ */
+export function droppedRecordingMessage(port: string, transcript: Pick<Transcript, 'repo' | 'revision'>, snapshot: Pick<ProtocolSnapshot, 'repo' | 'revision'>, problem: string): string {
+  const where = (source: { repo: string; revision: string }) => `${source.repo} ${source.revision.slice(0, 9)}`
+  return `${port}: the recorded MCP session (${where(transcript)}) no longer matches the tools this build documents (${where(snapshot)}), `
+    + `so the worked example shows its calls without results. First mismatch: ${problem}. `
+    + `Record it again with \`node scripts/gen-mcp-transcript.mjs --port ${port}\`, which needs a clean checkout at the revision \`site/src/data/mcp-protocol/${port}.json\` describes.`
+}
+
+const reported = new Set<string>()
+
+/**
+ * Report a dropped recording once per process, as a GitHub Actions annotation
+ * under CI and as a warning elsewhere.
+ *
+ * It warns and does not fail. A port's publish regenerates the snapshot at the
+ * port's head but cannot record a session, so a contract change upstream would
+ * otherwise stop every publish of that port until someone records again; the
+ * page is still correct without the results. The committed snapshot and
+ * transcript are held to each other by the tests, which do fail.
+ */
+export function reportDroppedRecording(port: string, message: string): void {
+  if (reported.has(message)) return
+  reported.add(message)
+  if (process.env.GITHUB_ACTIONS === 'true') console.log(`::warning title=Dropped ${port} MCP recording::${message}`)
+  else console.warn(`warning: ${message}`)
+}
+
+/**
  * Group a port's tools and attach its worked example.
+ *
+ * `onDropped` hears why a transcript was left out of the example, with the
+ * message a build reports. A port with no transcript has nothing to drop.
  *
  * @throws {Error} When a tool the server advertises has no reference page.
  */
-export function buildShowcase(port: string, version: string, snapshot: ProtocolSnapshot, transcript?: Transcript): McpShowcase {
+export function buildShowcase(port: string, version: string, snapshot: ProtocolSnapshot, transcript?: Transcript, onDropped?: (message: string) => void): McpShowcase {
   const info = PORT_BY_SLUG[port]!
   const pages = new Map(mcpObjects(port).filter((object) => object.kind === 'tool').map((object) => [object.name, object.path]))
   const purposes = toolPurposes(snapshot.protocol.tools)
@@ -346,7 +429,9 @@ export function buildShowcase(port: string, version: string, snapshot: ProtocolS
     : [{ tools: sorted }]
   const definition = EXAMPLES[port]
   const advertised = new Map(snapshot.protocol.tools.map((tool) => [tool.name, tool]))
-  const recorded = definition && transcript && recordingHolds(transcript, definition.steps, advertised) ? transcript : undefined
+  const problem = definition && transcript ? recordingProblem(transcript, definition.steps, advertised) : undefined
+  if (problem !== undefined) onDropped?.(droppedRecordingMessage(port, transcript!, snapshot, problem))
+  const recorded = definition && transcript && problem === undefined ? transcript : undefined
   const full = recorded?.steps.map(stepResult) ?? []
   const shown = full.map((value) => abbreviate(value))
   const example: WorkedExample | undefined = definition && definition.steps.every((step) => tools.has(step.tool))
@@ -370,7 +455,7 @@ export function buildShowcase(port: string, version: string, snapshot: ProtocolS
 /** A port's showcase, or nothing for a port with no committed `tools/list` snapshot. */
 export async function mcpShowcase(port: string, version: string): Promise<McpShowcase | undefined> {
   const snapshot = await protocolSnapshot(port)
-  return snapshot && PORT_BY_SLUG[port] ? buildShowcase(port, version, snapshot, await transcriptFor(port)) : undefined
+  return snapshot && PORT_BY_SLUG[port] ? buildShowcase(port, version, snapshot, await transcriptFor(port), (message) => reportDroppedRecording(port, message)) : undefined
 }
 
 /** The heading of the worked example, which opens the overview. */
@@ -378,13 +463,10 @@ export function exampleHeadings(showcase: McpShowcase): { depth: number; slug: s
   return showcase.example ? [{ depth: 2, slug: 'tmux-through-mcp', text: 'tmux through MCP' }] : []
 }
 
-/** The headings of the tool grid, which follows the page's prose. */
+/** The heading of the tool summary, which follows the page's prose. A tier is a row of it, not a heading. */
 export function toolHeadings(showcase: McpShowcase): { depth: number; slug: string; text: string }[] {
-  const tiers = showcase.groups.flatMap((group) => (group.tier ? [group.tier] : []))
-  return [
-    { depth: 2, slug: tiers.length ? 'tools-by-tier' : 'tools', text: tiers.length ? 'Tools by tier' : 'Tools' },
-    ...tiers.map((tier) => ({ depth: 3, slug: `tier-${tier.id}`, text: tier.label })),
-  ]
+  const tiered = showcase.groups.some((group) => group.tier)
+  return [{ depth: 2, slug: tiered ? 'tools-by-tier' : 'tools', text: tiered ? 'Tools by tier' : 'Tools' }]
 }
 
 /** Every heading the showcase draws, in the order it draws them when both halves render together. */

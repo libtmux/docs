@@ -96,7 +96,7 @@ it('leads a protocol page twin with the status bar the page draws under its head
     writeMcpExports(out, base, routes)
     for (const { path } of routes) {
       const twin = readFileSync(join(out, `${path}.md`), 'utf8')
-      const status = twin.indexOf('**Concept example** A working example of the core library. It can change without notice.')
+      const status = twin.indexOf('**Concept example** The MCP server is a working example. It can change without notice.')
       expect(status, path).toBeGreaterThan(twin.indexOf('# '))
       expect(status, `${path} precedes the page's prose`).toBeLessThan(twin.lastIndexOf('Resolved Go contract'))
       expect(twin, path).toMatch(/\[What concept means\]\(https:\/\/libtmux\.org\/[^)]*#concept-and-alpha\)/)

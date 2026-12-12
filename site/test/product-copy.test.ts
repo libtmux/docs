@@ -3,8 +3,9 @@ import { parseFrontmatter } from '@astrojs/markdown-remark'
 import { describe, expect, it, vi } from 'vitest'
 import data from '../src/data/product-copy.json'
 import { documentationTitle, headingTitle } from '../src/lib/branding'
-import { PORT_BY_SLUG } from '../src/lib/ports'
-import { mcpIntro, mcpTitle, workspaceIntro, workspaceShortTitle, workspaceSubtitle, workspaceTitle, introText } from '../src/lib/product-copy'
+import { PORTS } from '../src/lib/ports'
+import { mcpIntro, mcpOpening, productTitle, workspaceIntro, workspaceOpening, introText } from '../src/lib/product-copy'
+import { coreTitle } from '../src/lib/core-home'
 import { mcpShowcase } from '../src/lib/mcp-showcase'
 import { loadAstroTemplate, renderAstroTemplate } from './astro-templates'
 
@@ -18,43 +19,38 @@ const NAMES: Record<string, string> = {
 }
 /** Ports whose workspace overview the shared source writes, and the ones with a page of their own. */
 const SHARED_WORKSPACE = ['py', 'ts', 'rs', 'go', 'java', 'csharp', 'cxx', 'swift']
-const OWN_WORKSPACE = ['ruby', 'julia', 'powershell']
+const OWN_WORKSPACE = ['ruby', 'julia', 'powershell', 'ocaml', 'perl', 'lisp']
 const MCP_PORTS = ['py', 'ts', 'rs', 'go', 'java', 'csharp', 'cxx', 'swift', 'ruby', 'julia']
 const CORE = '/en/rs/latest/reference/'
 
 describe('the product page titles', () => {
-  it('name the language in one form for every port, and keep the short form for the tab', () => {
-    expect(workspaceTitle('rs')).toBe('tmux workspace manager,')
-    expect(workspaceSubtitle('rs')).toBe('forged in Rust.')
-    expect(workspaceShortTitle('rs')).toBe('Rust-based tmux workspace manager')
-    expect(mcpTitle('rs')).toBe('tmux MCP, built in Rust')
-    for (const [port, name] of Object.entries(NAMES)) {
-      expect(PORT_BY_SLUG[port]!.name, port).toBe(name)
-      expect(`${workspaceTitle(port)} ${workspaceSubtitle(port)}`).toBe(`tmux workspace manager, forged in ${name}.`)
-      expect(workspaceShortTitle(port)).toBe(`${name}-based tmux workspace manager`)
-      expect(mcpTitle(port)).toBe(`tmux MCP, built in ${name}`)
+  it('read "tmux <product> for <Language>" for every port, with no second span or claim word', () => {
+    expect(productTitle('rs', 'core')).toBe('tmux client library for Rust')
+    expect(productTitle('rs', 'mcp')).toBe('tmux MCP server for Rust')
+    expect(productTitle('rs', 'workspace')).toBe('tmux workspace manager for Rust')
+    for (const port of PORTS) {
+      expect(productTitle(port.slug, 'workspace'), port.slug).toBe(`tmux workspace manager for ${port.name}`)
+      expect(productTitle(port.slug, 'mcp'), port.slug).toBe(`tmux MCP server for ${port.name}`)
+      expect(productTitle(port.slug, 'core'), `${port.slug} core home`).toBe(coreTitle(port.slug))
     }
   })
 
-  it('are what every workspace overview carries, with the short form beside it', () => {
+  it('are what every workspace overview carries, with no subtitle or short form', () => {
     const shared = frontmatter('_workspace-shared/workspace/index.md')
-    for (const port of SHARED_WORKSPACE) {
-      expect(shared.ports![port]!.title, port).toBe(workspaceTitle(port))
-      expect(shared.ports![port]!.subtitle, port).toBe(workspaceSubtitle(port))
-      expect(shared.ports![port]!.shortTitle, port).toBe(workspaceShortTitle(port))
-    }
+    for (const port of SHARED_WORKSPACE) expect(shared.ports![port], port).toEqual({ title: productTitle(port, 'workspace') })
     for (const port of OWN_WORKSPACE) {
       const page = frontmatter(`docs/ports/${port}/workspace/index.md`)
-      expect(page.title, port).toBe(workspaceTitle(port))
-      expect(page.subtitle, port).toBe(workspaceSubtitle(port))
-      expect(page.shortTitle, port).toBe(workspaceShortTitle(port))
+      expect(page.title, port).toBe(productTitle(port, 'workspace'))
+      expect(page.subtitle, port).toBeUndefined()
+      expect(page.shortTitle, port).toBeUndefined()
     }
   })
 
   it('are what every MCP overview carries, and its tab says the same', () => {
     for (const port of MCP_PORTS) {
       const page = frontmatter(`docs/ports/${port}/mcp/index.md`)
-      expect(page.title, port).toBe(mcpTitle(port))
+      expect(page.title, port).toBe(productTitle(port, 'mcp'))
+      expect(page.subtitle, port).toBeUndefined()
       expect(page.shortTitle, port).toBeUndefined()
     }
   })
@@ -63,45 +59,37 @@ describe('the product page titles', () => {
     const files = [...SHARED_WORKSPACE.map(() => '_workspace-shared/workspace/index.md'), ...OWN_WORKSPACE.map((port) => `docs/ports/${port}/workspace/index.md`),
       ...MCP_PORTS.map((port) => `docs/ports/${port}/mcp/index.md`)]
     for (const file of new Set(files)) {
-      expect(read(file), file).not.toMatch(/^\s*title: (?:(?:Python|TypeScript|Rust|Go|Java|C#|C\+\+|Swift|Ruby|Julia|PowerShell) workspace manager|tmux workspace manager for \S+|Workspace Manager|tmux MCP for \S+|MCP server)$/m)
+      expect(read(file), file).not.toMatch(/^\s*(?:title: (?:tmux workspace manager,|tmux MCP, built in .*|(?:Python|TypeScript|Rust|Go|Java|C#|C\+\+|Swift|Ruby|Julia|PowerShell) workspace manager|Workspace Manager|MCP server)|subtitle: forged in .*|shortTitle: .*)$/m)
     }
     for (const port of ['elixir', 'lua']) {
       for (const product of ['workspace', 'mcp']) expect(existsSync(new URL(`docs/ports/${port}/${product}`, CONTENT)), `${port} ${product}`).toBe(false)
     }
   })
 
-  it('reach the tab, the social tags and the lists through a short form, and the heading through the long one', () => {
-    const config = readFileSync(new URL('../src/content.config.ts', import.meta.url), 'utf8')
-    expect(config).toMatch(/shortTitle: z\.string\(\)\.optional\(\)/)
+  it('reach the tab and the social tags through the heading, and show the hero with its title alone', () => {
     const layout = readFileSync(new URL('../src/layouts/DocsLayout.astro', import.meta.url), 'utf8')
     expect(layout).toContain('title={documentTitle ?? title}')
-    expect(layout).toMatch(/<h1[^>]*>\{title\}\{subtitle && /)
-    // The subtitle is the heading's second line, so the heading, a heading list and search still read the whole sentence.
-    expect(layout.match(/<span class="page-subtitle">\{' '\}\{subtitle\}<\/span>\}/g)).toHaveLength(2)
-    expect(layout).not.toContain('<p class="page-subtitle')
-    expect(config).toMatch(/subtitle: z\.string\(\)\.optional\(\)/)
+    expect(layout).toContain('<DocumentationHero variant="product" name={title}')
+    expect(layout).not.toMatch(/product-hero|hero-links/)
     const page = readFileSync(new URL('../src/components/docs/DocPage.astro', import.meta.url), 'utf8')
     expect(page).toContain('documentTitle={entry.data.shortTitle}')
-    expect(page).toContain('subtitle={entry.data.subtitle}')
-    const llms = readFileSync(new URL('../src/lib/llms.ts', import.meta.url), 'utf8')
-    expect(llms).toContain('data.shortTitle ?? data.title')
-    expect(llms).toContain('title: agentTitle(entry.data),')
-    // The manifest titles a page as its Markdown twin does (test/agent-titles.test.ts).
-    expect(readFileSync(new URL('../src/pages/docs.json.ts', import.meta.url), 'utf8')).toContain('title: agentTitle(served.data),')
-    expect(documentationTitle({ title: workspaceShortTitle('rs'), pagePath: 'workspace', portSlug: 'rs' }).title).toBe('Rust-based tmux workspace manager | libtmux.org')
+    expect(page).not.toContain('<PortLinks')
+    expect(documentationTitle({ title: productTitle('rs', 'workspace'), pagePath: 'workspace', portSlug: 'rs' }).title).toBe('tmux workspace manager for Rust | libtmux.org')
+    expect(documentationTitle({ title: productTitle('ts', 'mcp'), pagePath: 'mcp', portSlug: 'ts' }).title).toBe('tmux MCP server for TypeScript | libtmux.org')
   })
 })
 
 describe('a heading as plain text', () => {
   it('joins the title and the subtitle, and leaves a page without one alone', () => {
-    expect(headingTitle({ title: workspaceTitle('rs'), subtitle: workspaceSubtitle('rs') })).toBe('tmux workspace manager, forged in Rust.')
+    expect(headingTitle({ title: 'Guide', subtitle: 'Part two.' })).toBe('Guide Part two.')
     expect(headingTitle({ title: 'Quickstart' })).toBe('Quickstart')
   })
 
   it('is what the backlinks, the contribute link and the port labels carry', () => {
     const mentions = readFileSync(new URL('../src/data/mentions.json', import.meta.url), 'utf8')
-    expect(mentions).toContain('"title": "tmux workspace manager, forged in Julia."')
-    expect(mentions).not.toMatch(/"title": "tmux workspace manager,(?! forged in \w+\.|[^"]*not published)/)
+    // Regenerate the index with `node scripts/gen-mentions.mjs` after a title changes.
+    expect(mentions).toContain('"title": "tmux workspace manager for Julia"')
+    expect(mentions).not.toMatch(/forged in|tmux MCP, built in|-based tmux workspace manager/)
     expect(readFileSync(new URL('../src/components/docs/DocPage.astro', import.meta.url), 'utf8')).toContain('headingTitle(entry.data)')
     expect(readFileSync(new URL('../src/lib/page-port-links.ts', import.meta.url), 'utf8')).toContain('headingTitle({ title, subtitle })')
   })
@@ -111,7 +99,10 @@ describe('the workspace introduction', () => {
   const text = (port: string) => introText(workspaceIntro(port, CORE)!)
 
   it('says what the maintainer wrote, for a port that has every verb', () => {
-    expect(text('rs')).toBe('Session manager for tmux. Load, freeze, and convert tmux sessions through YAML/JSON configuration files. Powered by libtmux for Rust.')
+    expect(text('rs')).toBe('Load, freeze, and convert tmux sessions through YAML/JSON configuration files. Powered by libtmux for Rust.')
+    // The sentence under the title says what the title does not, so it is not the title said again.
+    expect(introText(workspaceOpening('rs', CORE)!.lead)).toBe('Load, freeze, and convert tmux sessions through YAML/JSON configuration files.')
+    expect(introText(workspaceOpening('rs', CORE)!.rest)).toBe('Powered by libtmux for Rust.')
     expect(workspaceIntro('rs', CORE)!.at(-2)).toEqual({ text: 'libtmux for Rust', href: CORE })
   })
 
@@ -184,7 +175,7 @@ describe('the MCP introduction', () => {
 
   it('says what the maintainer wrote, for a server that groups and enforces', () => {
     expect(text('rs', true)).toBe(
-      'tmux terminal control for AI agents, built on libtmux for Rust and rmcp. This server maps tmux\'s object hierarchy — sessions, windows, panes — into MCP tools grouped by the operation they request. The server enforces the selected groups at the MCP tool boundary.',
+      'tmux terminal control for AI agents, built on libtmux for Rust and rmcp. This server maps tmux sessions, windows, and panes into MCP tools, grouped by the operation they request. The server enforces the selected groups at the MCP tool boundary.',
     )
     const parts = mcpIntro('rs', CORE, { grouped: true })!
     expect(parts.filter((part) => typeof part !== 'string')).toEqual([
@@ -214,7 +205,7 @@ describe('the MCP introduction', () => {
   it('says so when a server carries its own protocol layer rather than an SDK', () => {
     for (const port of ['cxx', 'swift']) {
       const parts = mcpIntro(port, CORE, { grouped: true })!
-      expect(introText(parts), port).toContain(`built on libtmux for ${NAMES[port]} with its own implementation of the Model Context Protocol.`)
+      expect(introText(parts), port).toContain(`built on libtmux for ${NAMES[port]} with its own MCP implementation.`)
       expect(parts.filter((part) => typeof part !== 'string').map((link) => (link as { href: string }).href), port).toEqual([CORE, 'https://modelcontextprotocol.io/'])
       expect(introText(parts), port).not.toMatch(/SDK/)
     }
@@ -243,16 +234,65 @@ describe('the MCP introduction', () => {
 })
 
 describe('the introduction on the page', () => {
+  const MCP_OPTIONS = [{ grouped: true }, { grouped: false }]
+
+  it('is one sentence under the hero\'s title and a paragraph after it, which together are the whole introduction', () => {
+    for (const port of Object.keys(data.workspace)) {
+      const { lead, rest } = workspaceOpening(port, CORE)!
+      expect(`${introText(lead)} ${introText(rest)}`, port).toBe(introText(workspaceIntro(port, CORE)!))
+      expect(introText(lead), `${port} lead`).toMatch(/^(?:(?!\.\s).)+\.$/)
+    }
+    for (const port of Object.keys(data.mcp)) for (const options of MCP_OPTIONS) {
+      const { lead, rest } = mcpOpening(port, CORE, options)!
+      expect(`${introText(lead)} ${introText(rest)}`, port).toBe(introText(mcpIntro(port, CORE, options)!))
+      expect(introText(lead), `${port} lead`).toMatch(/^(?:(?!\.\s).)+\.$/)
+    }
+  })
+
+  it('uses no em dash, which the writing guide avoids', () => {
+    for (const port of Object.keys(data.workspace)) expect(introText(workspaceIntro(port, CORE)!), port).not.toContain('\u2014')
+    for (const port of Object.keys(data.mcp)) for (const options of MCP_OPTIONS) expect(introText(mcpIntro(port, CORE, options)!), port).not.toContain('\u2014')
+  })
+
   it('renders each link as an anchor inside one paragraph, ahead of the picker and the install steps', async () => {
     const template = await loadAstroTemplate('components/docs/ProductIntro.astro')
-    const html = await renderAstroTemplate(template, { props: { parts: workspaceIntro('rs', CORE) } })
-    expect(html).toMatch(/<p class="product-intro" data-product-intro>Session manager for tmux\./)
+    const { rest } = workspaceOpening('rs', CORE)!
+    const html = await renderAstroTemplate(template, { props: { parts: rest } })
+    expect(html).toMatch(/<p class="product-intro" data-product-intro>Powered by <a /)
     expect(html).toContain(`<a href="${CORE}">libtmux for Rust</a>`)
     expect(html.match(/<p /g)).toHaveLength(1)
+    const lead = await renderAstroTemplate(template, { props: { parts: mcpOpening('rs', CORE, { grouped: true })!.lead, inline: true } })
+    expect(lead, 'the hero\'s sentence has no paragraph of its own').not.toContain('<p')
+    expect(lead).toContain(`<a href="${CORE}">libtmux for Rust</a>`)
     const page = readFileSync(new URL('../src/components/docs/DocPage.astro', import.meta.url), 'utf8')
     expect(page.indexOf('<ProductIntro parts={productIntro} />')).toBeGreaterThan(0)
     expect(page.indexOf('<ProductIntro parts={productIntro} />')).toBeLessThan(page.indexOf('<WorkspacePicker showcase={workspaceExamples} />'))
     expect(page.indexOf('<ProductIntro parts={productIntro} />')).toBeLessThan(page.indexOf('<McpInstall port={port} />'))
-    expect(page).toContain("mcpIntro(port, coreHome, { grouped: mcpTools?.selectsToolsets ?? false })")
+    expect(page).toContain("mcpOpening(port, coreHome, { grouped: mcpTools?.selectsToolsets ?? false })")
+    expect(page).toContain('<Fragment slot="hero-lead"><ProductIntro parts={heroLead} inline /></Fragment>')
+  })
+})
+
+describe('the shared product hero', () => {
+  const css = readFileSync(new URL('../src/components/DocumentationHero.astro', import.meta.url), 'utf8')
+
+  it('keeps the title at 48px and 600 on the column\'s width, and drops the logo below 40rem', () => {
+    expect(css).toMatch(/\.port-hero--product h1 \{[^}]*font-size: 2\.25rem;[^}]*font-weight: 600;/)
+    expect(css).toMatch(/min-width: 40rem\) \{ \.port-hero--product h1 \{ font-size: 3rem; line-height: 3rem; \} \}/)
+    expect(css).toMatch(/\.port-hero--product > div:not\(\.port-hero__links\) \{ max-width: none; \}/)
+    expect(css).toMatch(/max-width: 39\.999rem\) \{[\s\S]*?\.port-hero--product \.port-hero__mark \{ display: none; \}/)
+  })
+
+  it('draws a logo, a title and one sentence, and the landing variant stays as it was', async () => {
+    const template = await loadAstroTemplate('components/DocumentationHero.astro')
+    const product = await renderAstroTemplate(template, { props: { name: 'tmux MCP server for Rust', logo: '/logo.svg', variant: 'product' }, slots: { tagline: 'One sentence.' } })
+    expect(product).toMatch(/class="port-hero port-hero--product not-prose[^"]*"/)
+    expect(product).toContain('<h1 id="_top"')
+    expect(product).toMatch(/<p class="port-hero__tagline[^"]*"[^>]*>One sentence\.<\/p>/)
+    expect(product).not.toContain('port-hero__links')
+    const landing = await renderAstroTemplate(template, { props: { name: 'libtmux for Rust', tagline: 'Rust-based tmux client', logo: '/logo.svg' } })
+    expect(landing).toMatch(/class="port-hero max-w-4xl[^"]*"/)
+    expect(landing).toContain('Rust-based tmux client')
+    expect(landing).not.toContain('port-hero--product')
   })
 })

@@ -1,8 +1,8 @@
 ---
 import HeaderPicker from './HeaderPicker.astro'
 import RegistryIcon from './icons/RegistryIcon.astro'
-import type { PortHeaderLinks } from '../lib/header-links'
-import type { Port } from '../lib/ports'
+import type { HeaderAction, PortHeaderLinks } from '../lib/header-links'
+import { productChips, type Port } from '../lib/ports'
 
 /**
  * A port's repository, package host and API reference as ordinary links, then
@@ -12,15 +12,27 @@ import type { Port } from '../lib/ports'
  *
  * Below 80rem the bar shows each mark alone, so every link carries an
  * accessible name that begins with the label CSS hides.
+ *
+ * On a product's page the repository and registry links open that product's
+ * directory and package (record 0093); the API reference link stays the core
+ * library's. The bar and the Menu share this one derivation.
  */
 interface Props {
   port: Port
   links: PortHeaderLinks
   placement: 'bar' | 'menu'
+  /** The page's path within the port and version, which names the product. */
+  pagePath?: string
 }
-const { port, links, placement } = Astro.props
+const { port, links, placement, pagePath = '' } = Astro.props
+const chips = productChips(port, pagePath)
+const actions: HeaderAction[] = chips ? [
+  { kind: 'source', label: 'GitHub', icon: 'github', url: chips.source.url, name: `GitHub: ${chips.source.repo}${chips.source.path ? `/${chips.source.path}` : ''}` },
+  ...(chips.package ? [{ kind: 'package' as const, label: chips.package.registry.name, icon: chips.package.registry.icon, url: chips.package.registry.url, name: `${chips.package.registry.name}: ${chips.package.name} package` }] : []),
+  ...links.actions.filter((action) => action.kind === 'api'),
+] : links.actions
 ---
-{links.actions.map((action) => <a class="topnav-chip header-link" href={action.url} rel="noopener" aria-label={action.name} data-header-action={action.kind} data-placement={placement}>
+{actions.map((action) => <a class="topnav-chip header-link" href={action.url} rel="noopener" aria-label={action.name} data-header-action={action.kind} data-placement={placement}>
   <RegistryIcon icon={action.icon} decorative />
   <span class="header-link__label">{action.label}</span>
 </a>)}

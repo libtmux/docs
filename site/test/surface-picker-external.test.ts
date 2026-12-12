@@ -86,3 +86,28 @@ describe('the documentation picker offers the language Home first', () => {
     expect(core.querySelector('a[href="/rs/latest/core/"][aria-current="location"]')).not.toBeNull()
   })
 })
+
+describe('the documentation picker omits its badge only where the sidebar head states the maturity', () => {
+  it('marks the trigger badge on a product home and leaves it on a section page', async () => {
+    vi.stubEnv('LIBTMUX_DOCS_BASE', '/')
+    vi.stubEnv('LIBTMUX_DOCS_PORT', '')
+    const surfaces = withLanguageHome('ts', 'latest', buildDocumentationSurfaces('ts', 'latest', { workspace: [link('Guides', '/ts/latest/workspace/guides/')] }))
+    const picker = await loadAstroTemplate('components/docs/SurfacePicker.astro', { real: ['components/docs/DocumentationIcon.astro', 'components/StatusBadge.astro'] })
+    const badge = async (currentPath: string) => {
+      const html = await renderAstroTemplate(picker, {
+        url: `https://libtmux.org${currentPath}`, props: { surfaces, currentPath, port: 'ts', version: 'latest', locale: 'en' },
+      })
+      const win = new Window()
+      windows.push(win)
+      win.document.write(html)
+      return win.document.querySelector('summary .surface-current__badge')
+    }
+    // Record 0021 puts a badge in the sidebar head of a product home only; record 0095 drops the strip's copy of it from 64rem.
+    const home = await badge('/ts/latest/workspace/')
+    expect(home?.getAttribute('data-status')).toBe('concept')
+    expect(home?.classList.contains('surface-current__badge--head')).toBe(true)
+    const section = await badge('/ts/latest/workspace/guides/')
+    expect(section?.getAttribute('data-status')).toBe('concept')
+    expect(section?.classList.contains('surface-current__badge--head')).toBe(false)
+  })
+})

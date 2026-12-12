@@ -92,6 +92,7 @@ try {
     node('scripts/gen-product-copy.mjs', '--check'),
     node('scripts/gen-tmux-catalog.mjs', '--check'),
     node('scripts/gen-tmux-usage.mjs', '--check'),
+    node('scripts/gen-tmux-capabilities.mjs', '--check'),
     node('scripts/gen-shell-ports.mjs', '--check'),
     node('scripts/gen-brand-css.mjs', '--check'),
   )

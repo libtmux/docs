@@ -274,7 +274,9 @@ export async function checkDevSample(browser, base) {
     }
     await page.goto(`${base}/?port=rs&prompt=eval-sweep&errors=1&cleanup=0`)
     await page.waitForSelector('[data-task-enhanced]:not([hidden])')
-    const example = page.locator('[data-home-example="rs"]')
+    // The block is fetched for the language the address names, so the example is there once it arrives; its first program is the quickstart.
+    await page.locator('[data-home-landing][data-home-settled] > [data-home-language="rs"][data-bound]').waitFor()
+    const example = page.locator('[data-home-example="rs"]').first()
     assert(await example.locator('[data-home-view="errors"]').isVisible())
     await example.locator('[data-example-cleanup]').check()
     assert(await example.locator('[data-home-view="full"]').isVisible())
