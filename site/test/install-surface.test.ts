@@ -214,7 +214,8 @@ describe('the package installer draws one code surface', () => {
     const [head, bar, body] = ['.lm-install__head', '.lm-install__bar', '.lm-install__body'].map((selector) => surface.querySelector(selector)!)
     expect([...surface.children].map((child) => child.className)).toEqual([head, bar, body].map((child) => child.className))
     expect([...head.querySelectorAll('[role="tab"]')].map((tab) => text(tab).replace(' (no cooldown)', ''))).toEqual(['pip', 'uv', 'pipx'])
-    expect(text(head.querySelector('.lm-install__headend .lm-pkg-install__cmd[data-default] .lm-install__target'))).toBe('Terminal')
+    // The terminal is where a command goes, so the header does not state it; Copy is still there.
+    expect(head.querySelector('.lm-install__headend .lm-pkg-install__cmd[data-default] .lm-install__target')).toBeNull()
     expect(head.querySelectorAll('.lm-install__headend [data-copy-key]').length).toBeGreaterThan(0)
     expect(body.querySelector('[data-action="copy"]')).toBeNull()
   })
@@ -438,14 +439,16 @@ describe('driving the cooldown strip', () => {
 })
 
 /** The MCP installer, rendered with its real parts; each body is split into one `line` span per line, as Shiki does. */
-async function renderMcp(port: string, options: { saved?: Record<string, string>; scripts?: boolean; highlighter?: 'real' } = {}) {
+async function renderMcp(port: string, options: { saved?: Record<string, string>; scripts?: boolean; highlighter?: 'real'; blocked?: boolean } = {}) {
   const lines = (code: string) => code.replace(/<COOLDOWN_[A-Z]+>/g, '7').split('\n').map((line) => `<span class="line">${line.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</span>`).join('\n')
   const template = await loadAstroTemplate('components/widgets/McpInstall.astro', {
     real: ['InstallCode', 'InstallCooldown', 'InstallCopy', 'InstallFacts', 'InstallTabRow', 'InstallWhere'].map((name) => `components/widgets/${name}.astro`),
     modules: options.highlighter === 'real' ? undefined : { '../../lib/highlight': { highlightWithCooldownSlots: async (code: string) => lines(code), highlightInline: async (code: string) => lines(code) } },
   })
   const window = openWindow()
-  for (const [key, value] of Object.entries(options.saved ?? {})) window.localStorage.setItem(key, value)
+  // A privacy setting makes storage throw on access.
+  if (options.blocked) Object.defineProperty(window, 'localStorage', { get() { throw new window.DOMException('Storage blocked', 'SecurityError') } })
+  else for (const [key, value] of Object.entries(options.saved ?? {})) window.localStorage.setItem(key, value)
   window.document.body.innerHTML = await renderAstroTemplate(template, { props: { port } })
   if (options.scripts) {
     hydrate(window, new URL('mcp-install.js', widgets))
@@ -463,7 +466,9 @@ describe('the MCP installer draws one code surface', () => {
     const head = document.querySelector('.lm-install__head')!
     expect([...head.querySelectorAll('.lm-install__tabs [role="tab"]')].map(text)).toEqual(['Claude Code', 'Claude Desktop', 'Codex CLI', 'Gemini CLI', 'Cursor', 'Grok CLI', 'Antigravity', 'opencode'])
     const where = (selector: string) => head.querySelector(`.lm-install__headend .lm-mcp-install__panel${selector}`)!
-    expect(text(where(key('claude-code', 'uvx', 'local', 'off')).querySelector('.lm-install__target'))).toBe('Terminal')
+    // A command in the terminal states no target; a file does, and both keep their Copy.
+    expect(where(key('claude-code', 'uvx', 'local', 'off')).querySelector('.lm-install__target')).toBeNull()
+    expect(where(key('claude-code', 'uvx', 'local', 'off')).querySelector('[data-copy-key]')).not.toBeNull()
     expect(text(where(key('cursor', 'uvx', 'global', 'off')).querySelector('.lm-install__target'))).toBe('~/.cursor/mcp.json')
     expect(where(key('cursor', 'uvx', 'global', 'off')).querySelector('[data-copy-key]')?.getAttribute('data-copy-key')).toBe('cursor/uvx/global/off')
     // A long file target cuts its folder, never its file name.
@@ -576,6 +581,14 @@ describe('driving the MCP installer', () => {
     expect(store(window, 'client')).toBe('cursor')
     expect(store(window, 'scope.cursor')).toBe('global')
     expect(store(window, 'method.py')).toBe('pipx')
+  })
+
+  it('keeps its choices for the page when storage is blocked, as the front page needs', async () => {
+    const { document } = await renderMcp('py', { scripts: true, blocked: true })
+    click(document, '.lm-install__tabs [data-tab-kind="client"][data-tab-value="cursor"]')
+    expect(document.documentElement.getAttribute('data-mcp-install-client')).toBe('cursor')
+    click(document, '[data-mcp-cooldown="toggle"]')
+    expect(document.documentElement.getAttribute('data-mcp-install-cooldown-enabled')).toBe('1')
   })
 
   it('turns the cooldown on from the toggle and back off from the strip, for every installer', async () => {

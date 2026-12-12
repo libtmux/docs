@@ -1,0 +1,42 @@
+---
+import { getCollection } from 'astro:content'
+import HomePort from '../../components/landing/HomePort.astro'
+import { DEFAULT_LOCALE } from '../../i18n/locales'
+import { buildLocale } from '../../i18n/resolve'
+import { getDocumentationSurfaces } from '../../lib/documentation-navigation'
+import { PORTS, type Port } from '../../lib/ports'
+import { IS_ROOT_BUILD } from '../../lib/site-root'
+import { defaultVersionFor } from '../../lib/versions'
+
+/**
+ * `/<locale>/home-landing/<port>/`: one language's block of the root landing,
+ * without layout, header or head, for the front page to fetch when a reader
+ * chooses that language (`HomeIntro`).
+ *
+ * Directory format, so the URL ends in a slash like every other route and the
+ * edge function needs no rule for it. A partial page: Astro adds no doctype
+ * and no head to it.
+ *
+ * Root build only, and only where the front page draws the block: a locale
+ * with a landing of its own never shows the language picker's landing.
+ *
+ * These are files for the page's script, not pages: the sitemap leaves them out
+ * (`astro.config.ts`), robots.txt disallows the folder (`robots.txt.ts`), and
+ * Pagefind skips them because they carry no `data-pagefind-body`.
+ */
+export const partial = true
+
+export async function getStaticPaths() {
+  if (!IS_ROOT_BUILD) return []
+  const locale = buildLocale()
+  if (locale !== DEFAULT_LOCALE && (await getCollection('docs')).some((entry) => entry.id === locale)) return []
+  return PORTS.map((port) => ({ params: { port: port.slug }, props: { port } }))
+}
+
+interface Props {
+  port: Port
+}
+const { port } = Astro.props as Props
+const surfaces = await getDocumentationSurfaces(port.slug, defaultVersionFor(port.slug), buildLocale())
+---
+<HomePort port={port} surfaces={surfaces} />

@@ -186,6 +186,8 @@ const tips = steps.map((step, index) => ({ call: step.label, text: noteParts(ind
     // The step markers, which hang in each view's rail; the one beside the shown call is current.
     const hung: { view: string; marker: HTMLElement; call: Placed }[] = []
     const codeLines = (view: string) => [...root.querySelectorAll<HTMLElement>(`[data-home-view="${view}"] .ec-line`)]
+    // Expressive Code holds a blank line open with a newline of its own, so the program has one newline per line only once that one is dropped.
+    const lineText = (line: HTMLElement) => (line.textContent ?? '').replace(/\n$/, '')
 
     // The program is longer than its box. A step scrolls the code inside its own box, never the page, to a whole number of lines
     // (record 0100): the block that holds the call at the top, or the call one line below it. Beads follow from the scroll event.
@@ -501,7 +503,7 @@ const tips = steps.map((step, index) => ({ call: step.label, text: noteParts(ind
       said.setAttribute('role', 'status')
       said.setAttribute('aria-live', 'polite')
       const labelEl = button.querySelector<HTMLElement>('.core-copy__label')!
-      wireCopy(button, said, () => codeLines(viewName()).map((line) => line.textContent).join('\n'), labelEl)
+      wireCopy(button, said, () => codeLines(viewName()).map(lineText).join('\n'), labelEl)
       toolbar.append(button, said)
     } else {
       for (const view of Object.keys(plan)) {
@@ -517,7 +519,7 @@ const tips = steps.map((step, index) => ({ call: step.label, text: noteParts(ind
         said.className = 'sr-only'
         said.setAttribute('role', 'status')
         said.setAttribute('aria-live', 'polite')
-        wireCopy(button, said, () => codeLines(view).map((line) => line.textContent).join('\n'))
+        wireCopy(button, said, () => codeLines(view).map(lineText).join('\n'))
         frame.append(button, said)
       }
     }

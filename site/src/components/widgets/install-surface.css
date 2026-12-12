@@ -183,26 +183,39 @@ html[data-theme-mode='dark'] .lm-install {
   flex: none;
 }
 
-/* Narrow: the tabs take the header's first row; where the code goes and Copy share a second. */
+/* Narrow: the tabs take the header's first row, with Copy at its end where it stands when the header is wide. A target the
+ * code names, which is not the terminal, takes a second row; with none, the header is that one row. */
 @container lm-install (max-width: 34rem) {
   .lm-install__head {
+    position: relative;
     flex-wrap: wrap;
     row-gap: 0;
   }
 
   .lm-install__tabrow {
     flex: 1 0 100%;
+    padding-inline-end: 2.25rem;
   }
 
   .lm-install__headend {
-    flex: 1 1 auto;
+    flex: 1 0 100%;
     max-width: none;
+  }
+
+  .lm-install__where {
+    display: block;
+  }
+
+  .lm-install__where:has(.lm-install__target) {
     padding: 0.4rem 0;
     border-top: 1px solid var(--lm-install-edge);
   }
 
-  .lm-install__where {
-    justify-content: space-between;
+  .lm-install__where .lm-pkg-install__copy,
+  .lm-install__where .lm-mcp-install__copy {
+    position: absolute;
+    top: 0.3125rem;
+    inset-inline-end: 0.3rem;
   }
 }
 

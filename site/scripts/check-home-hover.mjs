@@ -42,7 +42,8 @@ export async function checkHomeHover(browser, base) {
       assert.equal(state.savedPort, 'py', 'Hover does not save a language')
       assert.equal(page.url(), url, 'Hover does not change any URL state')
       assert.equal(await language.locator('[aria-current]').getAttribute('data-port'), 'py', 'Only the committed menu option is checked')
-      assert(await page.locator(`.home-examples > [data-home-language="${slug}"]`).isVisible())
+      // The block is fetched when the preview needs it, so it arrives after the launcher has painted.
+      await page.locator(`.home-landing > [data-home-language="${slug}"]`).waitFor()
       assert.equal(await page.locator('.lm-agent-prompt [data-select="topic"]').inputValue(), 'session-switcher')
       const promptText = await page.locator(`.lm-agent-prompt__panel[data-port="${slug}"] [data-prompt-text]`).innerText()
       const entry = REGISTRY.ports[slug]

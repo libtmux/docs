@@ -406,8 +406,8 @@ describe('what a step shows of the commands it sent', () => {
   })
 })
 
-/** What the page's code block draws, for a test: each line in the element Expressive Code gives it. */
-const Code = createComponent((_result: unknown, props: { code: string; lang: string; meta?: string }) => renderTemplate`<div class="expressive-code" data-meta="${props.meta ?? ''}"><pre data-lang="${props.lang}"><code>${props.code.split('\n').map((line) => renderTemplate`<div class="ec-line"><div class="code">${line}</div></div>`)}</code></pre></div>`)
+/** What the page's code block draws, for a test: each line in the element Expressive Code gives it, a blank one holding a newline as it does. */
+const Code = createComponent((_result: unknown, props: { code: string; lang: string; meta?: string }) => renderTemplate`<div class="expressive-code" data-meta="${props.meta ?? ''}"><pre data-lang="${props.lang}"><code>${props.code.split('\n').map((line) => renderTemplate`<div class="ec-line"><div class="code">${line === '' ? '\n' : line}</div></div>`)}</code></pre></div>`)
 const PARTS = ['components/HomeExample.astro', 'components/replay/TmuxScreen.astro', 'components/replay/ReplayControls.astro']
 
 describe('the player component', () => {
@@ -481,7 +481,9 @@ describe('the player component', () => {
     expect(example).toMatch(/\.home-example-toolbar \{[^}]*grid-row: 2;[^}]*\}/)
     expect(example).toMatch(/\.home-example-code:has\(> \.home-example-toolbar\) \{ --home-toolbar-row: 1\.5rem; \}/)
     expect(css, 'the stacked code gives up the toolbar\'s row').toMatch(/height: calc\(17rem - var\(--home-toolbar-row, 0rem\)\);/)
-    for (const host of ['HomeIntro', 'PortLanding', 'CoreShowcase']) {
+    // The root landing draws the same PortLanding for the language it shows (HomePort), so its code gives up the row there too.
+    expect(readFileSync(new URL('../src/components/landing/HomePort.astro', import.meta.url), 'utf8'), 'the root landing is a PortLanding').toMatch(/<PortLanding\b/)
+    for (const host of ['PortLanding', 'CoreShowcase']) {
       expect(readFileSync(new URL(`../src/components/${host}.astro`, import.meta.url), 'utf8'), host).toMatch(/calc\(34rem - var\(--home-toolbar-row, 0rem\)\)/)
     }
     expect(example, 'the toolbar is not placed over the code').not.toMatch(/\.home-example-(options|toolbar) \{[^}]*position: (absolute|fixed|sticky)/)

@@ -370,7 +370,7 @@ describe('Expressive Code frames', () => {
       const read = (path: string) => readFileSync(new URL(`../src/${path}`, import.meta.url), 'utf8')
       expect(read('styles/global.css')).toMatch(/:root\s*\{\s*--scrollbar-room:\s*1rem;/)
       // The boxes that reserve the bar's lane for a frame whose own Copy button is on.
-      for (const file of ['components/HomeIntro.astro', 'components/HomeExample.astro', 'components/CoreShowcase.astro']) {
+      for (const file of ['components/HomeExample.astro', 'components/CoreShowcase.astro']) {
         expect(read(file), file).toMatch(/scrollbar-gutter: stable[^\n]*\n[^\n]*\.expressive-code \.frame\) \{ --code-scrollbar: var\(--scrollbar-room\); \}/)
       }
     })

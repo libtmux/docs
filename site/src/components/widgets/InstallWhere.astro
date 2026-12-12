@@ -2,10 +2,17 @@
 import InstallCopy from './InstallCopy.astro'
 import { targetParts } from '../../lib/install-surface'
 
+/** The place a command runs unless it says otherwise; the header does not name it. */
+const DEFAULT_TARGET = 'Terminal'
+
 /**
  * Where the code goes and the one Copy that takes it, at the end of the
  * installer's header. The code itself sits further down the surface, so Copy
  * names it by `copyKey`.
+ *
+ * The target is stated only when it is not the terminal, which is where a
+ * command goes unless the code says otherwise (a file, or another console).
+ * Copy keeps its place either way.
  */
 interface Props {
   target: string
@@ -15,5 +22,6 @@ interface Props {
 }
 const { target, lang, copyKey, family } = Astro.props as Props
 const { dir, base } = targetParts(target)
+const stated = target !== DEFAULT_TARGET
 ---
-<div class="lm-install__where"><span class="lm-install__target" title={target}>{dir && <span class="lm-install__dir">{dir}</span>}<span class="lm-install__base">{base}</span></span><InstallCopy family={family} copyKey={copyKey} label={`Copy ${lang === 'console' ? 'command' : target}`} /></div>
+<div class="lm-install__where">{stated && <span class="lm-install__target" title={target}>{dir && <span class="lm-install__dir">{dir}</span>}<span class="lm-install__base">{base}</span></span>}<InstallCopy family={family} copyKey={copyKey} label={`Copy ${lang === 'console' ? 'command' : target}`} /></div>
