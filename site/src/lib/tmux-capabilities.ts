@@ -193,13 +193,13 @@ function acrossRows(slots: Map<string, Map<string, Gate>>): MapRow[] {
         const gate = present.get(port)
         if (!gate) return { state: 'absent' }
         if (!isCapability(gate)) {
-          const text = gate.releases.join(', ')
-          return { state: STATE_OF[gate.handling], text, detail: `${gate.handling === 'repair' ? 'Repaired' : 'Refused'} on tmux ${text}` }
+          const releases = gate.releases.join(', ')
+          return { state: STATE_OF[gate.handling], text: `On ${releases}`, detail: `${gate.handling === 'repair' ? 'Repaired' : 'Refused'} on tmux ${releases}` }
         }
         const detail = gate.except?.length
           ? `tmux ${requirement(gate)}. ${HANDLING_WORDS[gate.handling]}.`
           : mapLabel(gate.handling, `tmux ${gate.since}`)
-        return { state: MAP_STATE[gate.handling], text: `${gate.since}+`, detail }
+        return { state: MAP_STATE[gate.handling], text: `Needs ${gate.since}+`, detail }
       }),
       ports: [...present.keys()],
       requirement: acrossPorts([...present].map(([port, gate]) => [port, requirement(gate)]), portName),

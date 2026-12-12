@@ -24,6 +24,10 @@ describe('capability pages', () => {
     expect(cells.some((text) => text?.includes('From tmux 3.4, refused before it'))).toBe(true)
     expect(cells.some((text) => text?.includes('Refused on tmux 3.4'))).toBe(true)
     expect(cells.join(' ')).not.toContain('release shown')
+    const labels = [...document.querySelectorAll('.capability-text')].map((cell) => cell.textContent)
+    expect(labels).toContain('Needs 3.7+')
+    expect(labels).toContain('On 3.4')
+    expect(cells).toContain('Not recorded')
     for (const row of [...mapRows(), ...workaroundMapRows()]) {
       expect(row).not.toHaveProperty('summary')
       const links = document.getElementById(row.anchor)?.querySelectorAll('td a')
@@ -51,6 +55,7 @@ describe('capability pages', () => {
     const document = await page()
     expect(document.body.textContent).toMatch(/omit [^.]+Swift[^.]+documented revisions lack/)
     expect(document.body.textContent).toContain('Haskell lists no optional features')
+    for (const port of ['Clojure', 'Scala', 'Kotlin', 'F#']) expect(document.body.textContent).toContain(port)
   })
 
   it('names the usual refusal once and keeps release-specific behavior beside its API', async () => {

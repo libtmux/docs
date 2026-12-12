@@ -13,7 +13,7 @@ import SectionHeading from '../SectionHeading.astro'
 import DocsLayout from '../../layouts/DocsLayout.astro'
 import { DEFAULT_LOCALE } from '../../i18n/locales'
 import { CONTRIBUTE_BRANCH, CONTRIBUTE_REPO } from '../../i18n/contribute'
-import { PORT_BY_SLUG, portPageUrl } from '../../lib/ports'
+import { PORTS, PORT_BY_SLUG, portPageUrl } from '../../lib/ports'
 import { withRoot } from '../../lib/site-root'
 import { MAP_LABEL, WORKAROUND_MAP_LABEL } from '../../lib/tmux-capability-cells'
 import { buildTarget, linkedVersionFor } from '../../lib/versions'
@@ -90,6 +90,7 @@ const kinds = [
 ]
 const unrecorded = unrecordedPorts().map(portName)
 const empty = emptyPorts().map(portName)
+const wrappers = Map.groupBy(PORTS.filter((entry) => entry.parentLibrary), (entry) => entry.parentLibrary!.slug)
 const list = new Intl.ListFormat('en', { type: 'conjunction' })
 const manifestHref = source ? `https://github.com/${source.repo}/blob/${source.ref}/${source.path}` : undefined
 ---
@@ -173,6 +174,11 @@ const manifestHref = source ? `https://github.com/${source.repo}/blob/${source.r
   )}
   {!port && empty.length > 0 && (
     <p>{list.format(empty)} list{empty.length === 1 ? 's' : ''} no optional features or release workarounds.</p>
+  )}
+  {!port && wrappers.size > 0 && (
+    <p>{[...wrappers].map(([parent, ports]) => (
+      <>{list.format(ports.map(({ name }) => name))} use{ports.length === 1 ? 's' : ''} the {portName(parent)} library.{' '}</>
+    ))}</p>
   )}
   {port && capabilities.length + workarounds.length === 0 && (
     <p>{name} lists no optional features or release workarounds.</p>

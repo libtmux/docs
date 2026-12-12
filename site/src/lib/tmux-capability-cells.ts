@@ -16,7 +16,7 @@ export interface Column {
 
 export interface Cell {
   state: CellState | 'absent'
-  /** Short text under the mark, such as the release a port needs. */
+  /** Short text under the mark, such as "Needs 3.7+" or "On 3.4". */
   text?: string
   /** The release and behavior in words, for a tooltip and a screen reader. */
   detail?: string
@@ -52,7 +52,7 @@ export const CELL_LABEL: Record<Cell['state'], string> = {
   repaired: 'Library corrects the result',
   fallback: 'Fallback available',
   refused: 'Refused with an error',
-  absent: 'No entry in this port',
+  absent: 'Not recorded',
 }
 
 /**
