@@ -494,6 +494,7 @@ const bases = owner && 'extends' in owner ? owner.extends ?? [] : []
     {model && sidebarInventory && (
       <ApiTree
         presentation="outline"
+        outlineScope={ownClient ? `outline:${ownClient.id}` : undefined}
         inventory={sidebarInventory}
         selectedSymbol={sidebarSelection(sidebarInventory, treeRowSymbol(model, owner))}
         referenceBase={refBase}

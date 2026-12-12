@@ -129,6 +129,18 @@ const owners: ApiTreeJson = { port: 'sample', ownerLabel: 'type', ownerPlural: '
   window: [['title', 'window-title', 'window-title', 'property']],
 } }
 
+it('keeps the other client’s expanded members out of the new outline', async () => {
+  const { nav, setApiSidebar } = await mount(owners, 'https://libtmux.org/en/sample/latest/reference/create/', 'create')
+  nav.dataset.outlineScope = 'outline:blocking'
+  await setApiSidebar(nav, 'outline', 'create')
+  expect(nav.dataset.stateScope).toBe('outline:blocking')
+  nav.dataset.outlineScope = 'outline:tokio'
+  await setApiSidebar(nav, 'outline', 'window-title')
+  expect(nav.dataset.stateScope).toBe('outline:tokio')
+  expect(nav.querySelector('[data-lazy="type:session"]')?.getAttribute('aria-expanded')).toBe('false')
+  expect(nav.querySelector('[data-lazy="type:window"]')?.getAttribute('aria-expanded')).toBe('true')
+})
+
 it('builds the picker options on first use, enables the picker, and lets it filter them', async () => {
   const { nav, setApiSidebar } = await mount(owners, 'https://libtmux.org/en/sample/latest/reference/create/', 'create')
   const trigger = nav.querySelector<HTMLButtonElement>('[data-api-owner]')!

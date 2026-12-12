@@ -516,7 +516,7 @@ export async function setApiSidebar(nav: HTMLElement, mode: SidebarPresentation,
   const owner = catalog.ownerOf(selected)
   nav.dataset.presentation = mode
   nav.dataset.symbol = selected
-  nav.dataset.stateScope = mode === 'outline' ? mode : `${mode}:${options.allTypes ? 'all-types' : owner?.id ?? ''}`
+  nav.dataset.stateScope = mode === 'outline' ? nav.dataset.outlineScope ?? mode : `${mode}:${options.allTypes ? 'all-types' : owner?.id ?? ''}`
   if (options.allTypes) nav.dataset.ownerOverview = 'true'
   else delete nav.dataset.ownerOverview
   nav.dataset.currentHref = record ? apiTreeHref(nav.dataset.base ?? '/', record, json.hrefs) : location.pathname
