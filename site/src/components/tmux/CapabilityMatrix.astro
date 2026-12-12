@@ -28,7 +28,7 @@ const legend = CELL_STATES.filter((state) => rows.some((row) => row.cells.some((
 <ul class="capability-legend not-prose" aria-label="Legend">
   {legend.map((state) => <li class={`capability-cell--${state}`}><span aria-hidden="true" class="capability-mark">{MARK[state]}</span> {labels[state]}</li>)}
 </ul>
-<div class="capability-matrix not-prose" data-capability-matrix>
+<div class="capability-matrix not-prose" data-capability-matrix role="region" aria-label={caption} tabindex="0">
   <table style={`--capability-columns: ${columns.length}`}>
     <caption class="sr-only">{caption}</caption>
     <thead>
@@ -66,15 +66,17 @@ const legend = CELL_STATES.filter((state) => rows.some((row) => row.cells.some((
 </div>
 
 <style is:global>
-  .capability-matrix, .capability-legend {
+  .capability-matrix {
     --capability-first-column: 8rem;
-    --capability-column: 5rem;
+    --capability-column: 4rem;
+    --table-edge-inset: var(--capability-first-column);
   }
   .capability-matrix:has(.capability-text) { --capability-column: 6rem; }
-  @media (min-width: 40rem) { .capability-matrix { --capability-first-column: 12rem; } }
+  @media (min-width: 40rem) { .capability-matrix { --capability-first-column: 10rem; } }
+  @media (min-width: 90rem) { .capability-matrix { --capability-first-column: 12rem; --capability-column: 5rem; } }
   /* A cell and the wrapper are positioned, so a cell's screen-reader text, which is absolutely placed, stays in its cell and adds no width to the table or the page. */
   .capability-matrix { position: relative; margin-block: 1rem 0.75rem; max-inline-size: 100%; overflow-x: auto; border: 1px solid var(--color-edge); border-radius: var(--radius-md, 6px); }
-  /* The wrapper scrolls and draws the border, so the prose table's own scroll box, border and edge shadows are turned off here. */
+  /* Draw the scroll shadows on the wrapper, starting just beyond the sticky labels. */
   .capability-matrix table { display: table; width: 100%; min-width: calc(var(--capability-first-column) + var(--capability-columns) * var(--capability-column)); table-layout: fixed; border: 0; border-radius: 0; background: none; overflow: visible; border-collapse: collapse; font-size: 0.875rem; }
   .capability-matrix thead th:first-child { width: var(--capability-first-column); }
   .capability-matrix :is(th, td) { min-width: 0; padding: 0.5rem 0.25rem; white-space: normal; border-bottom: 1px solid var(--color-edge); }

@@ -903,7 +903,7 @@ html[data-theme="purple"][data-theme-mode="dark"] {
 
 /* Keep row groups in one table grid; the block contains horizontal scrolling. */
 @layer components {
-  .prose :where(table) {
+  .prose :where(table, [data-capability-matrix]) {
     display: block;
     width: 100%;
     max-width: 100%;
@@ -918,17 +918,17 @@ html[data-theme="purple"][data-theme-mode="dark"] {
     border: 1px solid var(--color-background-border);
     border-radius: 0.25rem;
     background:
-      linear-gradient(to right, var(--background-color) 30%, transparent) left center / 2rem 100% no-repeat local,
+      linear-gradient(to right, var(--background-color) 30%, transparent) left var(--table-edge-inset, 0px) center / 2rem 100% no-repeat local,
       linear-gradient(to left, var(--background-color) 30%, transparent) right center / 2rem 100% no-repeat local,
-      linear-gradient(to right, var(--table-edge-shadow, rgb(0 0 0 / 0.16)), transparent) left center / 0.75rem 100% no-repeat scroll,
+      linear-gradient(to right, var(--table-edge-shadow, rgb(0 0 0 / 0.16)), transparent) left var(--table-edge-inset, 0px) center / 0.75rem 100% no-repeat scroll,
       linear-gradient(to left, var(--table-edge-shadow, rgb(0 0 0 / 0.16)), transparent) right center / 0.75rem 100% no-repeat scroll;
   }
 
-  html[data-theme-mode='dark'] .prose :where(table) {
+  html[data-theme-mode='dark'] .prose :where(table, [data-capability-matrix]) {
     --table-edge-shadow: rgb(255 255 255 / 0.18);
   }
 
-  .prose :where(table:focus-visible) {
+  .prose :where(table:focus-visible, [data-capability-matrix]:focus-visible) {
     outline: 2px solid var(--focus-ring-color, var(--theme-primary));
     outline-offset: 2px;
   }

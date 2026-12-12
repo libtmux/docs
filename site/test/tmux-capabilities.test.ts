@@ -41,6 +41,10 @@ describe('capability pages', () => {
   it('keeps the port’s own summaries on its detail page', async () => {
     const document = await page('go')
     expect(document.querySelectorAll('.capability-legend + .capability-matrix')).toHaveLength(2)
+    for (const table of document.querySelectorAll('.capability-matrix table')) {
+      const scroll = table.closest('[role="region"][tabindex="0"]')
+      expect(scroll?.getAttribute('aria-label')).toBe(table.querySelector('caption')?.textContent)
+    }
     expect(document.querySelector('a[href$="/capabilities.json"]')?.getAttribute('href')).toMatch(/^https:\/\/github\.com\/libtmux\/libtmux-go\/blob\/[0-9a-f]{40}\//)
     const { capabilities, workarounds } = portRows('go')
     const connection = document.querySelector('.capability-facts a[href*="NewSessionConnection"] code')
