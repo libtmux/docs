@@ -1,0 +1,28 @@
+---
+/**
+ * A line of code with the page's copy button: the `use` line of a type and the
+ * dependency line of the build menu. The button is the qualified name's
+ * (`api-copy-name`): ApiQualifiedName's script handles its click and reports `done`.
+ */
+interface Props {
+  /** What the button copies. */
+  text: string
+  /** The line as highlighted markup; omitted, the text is shown as it is. */
+  html?: string
+  /** The button's accessible name, naming what it copies. */
+  label: string
+  /** The status message after a successful copy. */
+  done: string
+}
+const { text, html, label, done } = Astro.props as Props
+---
+<div class="api-copy-line" data-pagefind-ignore="all">
+  {html === undefined ? <code>{text}</code> : <code class="lm-highlighted" set:html={html} />}
+  <button type="button" class="api-copy-name" data-api-copy-name={text} data-api-copy-done={done} aria-label={label} title={label}>
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+      <rect x="8" y="8" width="12" height="13" rx="2" />
+      <path d="M15 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3" />
+    </svg>
+  </button>
+  <span class="api-copy-status" role="status"></span>
+</div>

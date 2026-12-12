@@ -34,7 +34,7 @@ const [path, leaf] = splitQualifiedName(name)
     clearTimeout(dismissals.get(status))
     try {
       await navigator.clipboard.writeText(button.dataset.apiCopyName!)
-      status.textContent = 'Name copied'
+      status.textContent = button.dataset.apiCopyDone ?? 'Name copied'
     } catch {
       status.textContent = `Copy failed. Select and copy: ${button.dataset.apiCopyName}`
     }

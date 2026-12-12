@@ -1,0 +1,54 @@
+---
+/**
+ * How a type lines up with its twin in the other client: how many members
+ * they share, which exist on one side only, and which differ beyond `async`.
+ *
+ * Members that differ only by `async` are counted, not listed: in the Tokio
+ * client nearly every method is async, so a row each would bury the few real
+ * differences. The page draws this only when the table has a row. A plain
+ * table, so it reads and copies without script.
+ */
+import type { ApiSymbol } from '@libtmux/api-model'
+import HeadingLink from '../HeadingLink.astro'
+import type { ClientMode } from '../../lib/ports'
+import type { MemberDiff } from '../../lib/client-modes'
+
+interface Props {
+  own: ClientMode
+  other: ClientMode
+  twin: ApiSymbol
+  diff: MemberDiff
+  hrefFor: (symbol: ApiSymbol) => string
+}
+const { own, other, twin, diff, hrefFor } = Astro.props as Props
+// Attributes and visibility are the same on both sides of a row; the signature after them is what differs.
+const signature = (symbol?: ApiSymbol) => (symbol?.signatures?.[0]?.raw ?? symbol?.name ?? '')
+  .replace(/^(?:#\[[^\]]*\]\s*)+/, '').replace(/^pub(\([^)]*\))?\s+/, '')
+const rows = [...diff.reshaped, ...diff.onlyHere, ...diff.onlyThere].sort((a, b) => a.name.localeCompare(b.name, 'en'))
+const heading = `${own.label} vs ${other.label}`
+---
+<section class="api-client-compare mt-12" aria-labelledby="api-client-compare">
+  <h2 class="api-section-heading text-lg font-semibold" id="api-client-compare">{heading}<HeadingLink href="#api-client-compare" label={`Link to ${heading}`} /></h2>
+  <p class="api-client-compare__totals">
+    <span><strong>{diff.shared}</strong> shared</span>
+    <span><strong>{diff.onlyThere.length}</strong> only in <a href={hrefFor(twin)}>{other.label}</a></span>
+    <span><strong>{diff.onlyHere.length}</strong> only in {own.label}</span>
+    {diff.asyncOnly > 0 && <span><strong>{diff.asyncOnly}</strong> shared members differ only by <code>async</code></span>}
+  </p>
+  <div class="api-client-compare__scroll">
+    <table class="api-client-compare__table">
+      <thead>
+        <tr><th scope="col">Member</th><th scope="col">{own.label}</th><th scope="col">{other.label}</th></tr>
+      </thead>
+      <tbody>
+        {rows.map((row) => (
+          <tr>
+            <th scope="row"><a href={hrefFor((row.here ?? row.there)!)}><code>{row.name}</code></a></th>
+            <td>{row.here ? <a href={hrefFor(row.here)}><code>{signature(row.here)}</code></a> : <span class="api-client-compare__absent">Not in {own.label}</span>}</td>
+            <td>{row.there ? <a href={hrefFor(row.there)}><code>{signature(row.there)}</code></a> : <span class="api-client-compare__absent">Not in {other.label}</span>}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</section>
