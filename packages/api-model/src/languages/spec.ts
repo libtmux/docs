@@ -86,6 +86,17 @@ export interface LanguageSpec {
    * never sees it.
    */
   attributeTypes?: string[]
+  /**
+   * The documentation an attribute from `attributeTypes` writes, or undefined
+   * when it writes none. An attribute that writes none is skipped, not a break:
+   * it belongs to the declaration, and the doc lines above it still do too.
+   *
+   * Rust documents with `#[doc = "…"]`, and `#[cfg_attr(feature = "query",
+   * doc = "…")]` is how a feature-gated line sits among `///` lines. Stopping
+   * at one cut `Pane`'s overview off at the last such line, so its summary
+   * became the list item after it.
+   */
+  docAttribute?: (node: Node) => string | undefined
   /** Strip a doc comment's markers. Returning undefined rejects the comment. */
   stripDoc: (raw: string) => string | undefined
   /** Keywords or attributes that map to model modifiers. */
@@ -238,7 +249,7 @@ function docCommentFor(node: Node, spec: LanguageSpec): string | undefined {
     if (cursor.endPosition.row < expectedRow - 1) break
     const isComment = spec.commentTypes.includes(cursor.type)
     if (!isComment && !spec.attributeTypes?.includes(cursor.type)) break
-    const stripped = isComment ? spec.stripDoc(cursor.text) : undefined
+    const stripped = isComment ? spec.stripDoc(cursor.text) : spec.docAttribute?.(cursor)
     if (stripped === undefined) {
       // A comment the language does not count as documentation, sitting
       // between a declaration and its doc comment. libtmux-ts writes
@@ -248,7 +259,9 @@ function docCommentFor(node: Node, spec: LanguageSpec): string | undefined {
       //
       // Only before any documentation has been collected. A plain comment
       // *above* a doc block belongs to whatever is above it, not to this.
-      if (lines.length) break
+      // An attribute belongs to the declaration wherever it sits among the doc
+      // lines, so one that writes no documentation is stepped over.
+      if (isComment && lines.length) break
       expectedRow = cursor.startPosition.row
       cursor = cursor.previousNamedSibling
       continue

@@ -456,3 +456,36 @@ describe('Rust crate-relative paths in a signature', () => {
     expect(id('crate::missing::Gone')).toBeUndefined()
   })
 })
+
+describe('Rust doc attributes among doc comment lines', () => {
+  it('keeps the whole doc block across a feature-gated doc line and skips an attribute that writes none', async () => {
+    const symbols = await extract(`/// One pane.
+///
+/// Reached through:
+///
+/// - Identity: [\`id\`]
+#[cfg_attr(feature = "query", doc = "- Any field: [\`Pane::get\`]")]
+/// - Refresh: [\`refresh\`]
+#[cfg_attr(
+    feature = "stream",
+    doc = "- Stream: [\`Pane::stream\`], a \\"quoted\\" word"
+)]
+#[cfg_attr(not(feature = "off"), doc = "- Not counted")]
+#[doc = concat!("- Not a literal")]
+#[derive(Clone)]
+/// - Last: [\`last\`]
+pub struct Pane {}
+`)
+    const pane = symbols.find((symbol) => symbol.name === 'Pane')!
+    expect(pane.doc?.summary).toBe('One pane.')
+    expect(pane.doc?.body).toBe([
+      'Reached through:',
+      '',
+      '- Identity: [`id`]',
+      '- Any field: [`Pane::get`]',
+      '- Refresh: [`refresh`]',
+      '- Stream: [`Pane::stream`], a "quoted" word',
+      '- Last: [`last`]',
+    ].join('\n'))
+  })
+})
