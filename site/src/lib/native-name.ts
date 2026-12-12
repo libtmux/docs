@@ -10,9 +10,9 @@ import { qualifiedNameOf } from '@libtmux/api-model/modules'
  * `libtmux.Buffer:reference`, Elixir `LibTmux.Capture.fetch/2`, PowerShell `LibTmux\Connect-TmuxServer`). Rust and
  * TypeScript need a spelling of their own:
  *
- * - Rust names a path with `::` from the crate: `libtmux::control::ControlSender::unmute_pane`. The id begins at the
- *   module, so the crate comes from the file the symbol is written in, and the markers the extractor adds for the
- *   product (`mcp`) and for the crate root (`src`) are not part of the path.
+ * - Rust names a path with `::` from the crate: `libtmux::control::ControlSender::unmute_pane`. An id that begins at the
+ *   module takes its crate from the file the symbol is written in (one that already begins at the crate keeps it), and the
+ *   markers the extractor adds for the product (`mcp`) and for the crate root (`src`) are not part of the path.
  * - TypeScript names a member by its owner: `Client.session`. The id begins with the file the symbol is written in
  *   (`client`), which a reader never writes; the file is the Module row of the page.
  *
@@ -78,7 +78,9 @@ function rustName(model: { symbols: readonly ApiSymbol[] }, symbol: ApiSymbol, i
   if (symbol.product && symbol.product !== 'core' && path[0] === symbol.product) path.shift()
   // A member can be written in another file than its type, so the root is told by the file of the outermost declaration.
   if (path[0] === 'src' && /\/(?:lib|main)\.rs$/.test(outermost(model.symbols, symbol).source?.file ?? file)) path.shift()
-  return [crate, ...path].filter((segment): segment is string => !!segment).reduce((name, segment) => tupleField(segment) ? `${name}.${segment}` : name ? `${name}::${segment}` : segment, '')
+  // A model whose ids begin at the crate (`libtmux_core.capabilities.Foo`) has the crate already; one that begins at the module needs it put in front.
+  const root = path[0] === crate ? undefined : crate
+  return [root, ...path].filter((segment): segment is string => !!segment).reduce((name, segment) => tupleField(segment) ? `${name}.${segment}` : name ? `${name}::${segment}` : segment, '')
 }
 
 function typescriptName(model: { symbols: readonly ApiSymbol[] }, symbol: ApiSymbol, id: string): string {
