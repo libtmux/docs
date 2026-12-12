@@ -1,4 +1,4 @@
-import { newCheckContext, newCheckPage } from './browser-context.mjs'
+import { newCheckContext, newCheckPage, showSidebarTools } from './browser-context.mjs'
 import { checkBrowserNetwork } from './check-browser-network.mjs'
 import assert from 'node:assert/strict'
 import { PORTS, productAvailable, productStatus } from '../src/lib/ports.ts'
@@ -454,6 +454,7 @@ async function observeInitialPageLoad(page) {
 /** Keep API controls and history usable across document navigation. */
 export async function checkApiNavigation(page, base, { sabotage } = {}) {
   if (sabotage) await page.addInitScript(sabotage)
+  await showSidebarTools(page)
   await observeInitialPageLoad(page)
   const server = `${base}/lua/latest/reference/libtmux-server/`
   const snapshot = `${base}/lua/latest/reference/libtmux-server-snapshot/`
@@ -980,6 +981,7 @@ export async function checkApiNavigationFail(browser, base) {
 export async function checkReferenceSidebarBounds(browser, base, { sabotage } = {}) {
   const page = await newCheckPage(browser, base, { viewport: { width: 1233, height: 1220 }, reducedMotion: 'reduce', colorScheme: 'dark' })
   try {
+    await showSidebarTools(page)
     await page.goto(`${base}/tmux/latest/manual/#options`)
     await page.locator('html[data-page-readiness="ready"]').waitFor()
     await page.locator('.api-nav[data-presentation-ready="true"]').waitFor()
