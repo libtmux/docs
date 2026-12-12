@@ -79,8 +79,8 @@ const facts = (row: PortRow): [string, Link[]][] => [
   ['API', row.apis.map(apiLink)],
   ['Commands', row.commands.map(commandLink)],
 ].filter(([, links]) => links.length > 0) as [string, Link[]][]
-const capitalize = (text: string) => text[0].toUpperCase() + text.slice(1)
 const refusal = defaultError ? apiLink(defaultError) : undefined
+const degrade = port === 'go' ? apiLink('tmux.DegradeUnsupported') : undefined
 const kinds = [
   { id: 'capabilities', heading: 'Capabilities', rows: capabilities, rowHeader: 'Capability', mapLabels: MAP_LABEL,
     caption: port ? `${name} capabilities by tmux release` : 'Capabilities by port' },
@@ -134,14 +134,22 @@ const manifestHref = source ? `https://github.com/${source.repo}/blob/${source.r
           {refusal.href ? <a href={refusal.href}><code>{refusal.label}</code></a> : <code>{refusal.label}</code>}.
         </p>
       )}
+      {kind.id === 'capabilities' && degrade && (
+        <p>Go refuses unsupported command options by default. Set <code>ServerOptions.Unsupported</code> to{' '}
+          <a href={degrade.href}><code>{degrade.label}</code></a> to run the command without those options.
+        </p>
+      )}
       {kind.intro && <p>{kind.intro}</p>}
+      {kind.id === 'workarounds' && kind.rows.some((row) => 'summary' in row && /\b(?:typed|raw)\b/.test(row.summary)) && (
+        <p>A typed call uses a library method that builds the command. In a raw call, you supply the command and its arguments.</p>
+      )}
       <CapabilityMatrix caption={kind.caption} columns={columns} rows={kind.rows} rowHeader={kind.rowHeader} labels={port ? undefined : kind.mapLabels} />
       {kind.rows.map((row) => 'summary' in row && (
         <section class="capability-section">
           <SectionHeading level={3} id={row.anchor}>{row.label}</SectionHeading>
           <p>{row.summary}</p>
           <dl class="capability-facts">
-            {row.handling && <><dt>{row.handling.range}</dt><dd>{capitalize(row.handling.action)}</dd></>}
+            {row.handling && <><dt>{row.handling.range}</dt><dd>{row.handling.action}</dd></>}
             {facts(row).map(([label, links]) => (
               <>
                 <dt>{label}</dt>

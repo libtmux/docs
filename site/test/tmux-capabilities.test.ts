@@ -63,6 +63,19 @@ describe('capability pages', () => {
     expect(labels).toContain('On tmux 3.4')
     expect(labels.some((label) => label?.startsWith('Before tmux'))).toBe(true)
     expect(document.querySelector('.capability-section')?.textContent).not.toContain('VersionTooLowError')
+    expect(text).toContain('tmux.DegradeUnsupported')
+    expect(text).toContain('capture-pane can omit -M')
+    expect(text).toContain('run-shell can omit the extra arguments')
+    expect(text).toContain('A typed call uses a library method')
+    expect(releaseGroups('go').at(-1)?.label).toBe('3.8 and later')
+  })
+
+  it('describes the different fallback actions in each library', () => {
+    for (const port of ['go', 'rs', 'csharp']) {
+      const fallbacks = portRows(port).capabilities.filter((row) => row.cells.some((cell) => cell.state === 'fallback'))
+      expect(fallbacks.length).toBeGreaterThan(0)
+      for (const row of fallbacks) expect(row.handling?.action).toContain(row.commands[0].command)
+    }
   })
 
   it('keeps a different error by the feature it applies to and handles an empty manifest', async () => {

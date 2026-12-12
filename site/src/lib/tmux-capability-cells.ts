@@ -48,9 +48,9 @@ export interface PortRow extends Row {
 
 export const CELL_LABEL: Record<Cell['state'], string> = {
   supported: 'Works',
-  workaround: 'Works with a workaround',
-  repaired: 'Repaired after the command',
-  fallback: 'Uses another path',
+  workaround: 'Library works around a tmux defect',
+  repaired: 'Library corrects the result',
+  fallback: 'Fallback available',
   refused: 'Refused with an error',
   absent: 'No entry in this port',
 }
@@ -60,7 +60,7 @@ export const CELL_LABEL: Record<Cell['state'], string> = {
  * port needs and the mark says what the library does before it.
  */
 export function mapLabel(handling: Handling, release = 'the release shown'): string {
-  const before = { refuse: 'refused', fallback: 'uses another path', repair: 'repaired' }
+  const before = { refuse: 'refused', fallback: 'fallback available', repair: 'result corrected' }
   return `From ${release}, ${before[handling]} before it`
 }
 
@@ -83,9 +83,9 @@ export const CELL_STATES = ['supported', 'workaround', 'repaired', 'fallback', '
 
 /** What the library does on a release a capability does not cover, as a phrase that follows "On other releases the call is". */
 export const HANDLING_WORDS: Record<Handling, string> = {
-  refuse: 'refused with an error',
-  fallback: 'handled through another path',
-  repair: 'repaired after the command',
+  refuse: 'Refused with an error',
+  fallback: 'Fallback available',
+  repair: 'The library corrects the result after the command runs',
 }
 
 /** What the library does on a release a workaround names. */

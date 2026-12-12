@@ -45,6 +45,7 @@ const gatesOf = (port: string): Gate[] => [...DATA.ports[port].capabilities, ...
 const stateOf = (gate: Gate, release: string): CellState => (isCapability(gate) ? capabilityState(gate, release) : workaroundState(gate, release))
 /** A workaround's anchor keeps its own namespace, because ids are unique within one port and not across ports. */
 const anchorOf = (gate: Gate) => (isCapability(gate) ? gate.id : `workaround-${gate.id}`)
+const labelOf = (gate: Gate) => gate.id === 'owned-terminal-program' ? 'Run a program in a library-managed terminal' : gate.name
 
 export const portName = (slug: string): string => PORT_BY_SLUG[slug]?.name ?? slug
 
@@ -111,9 +112,25 @@ export function releaseGroups(port: string): Column[] {
   }
   return groups.map((group) => ({
     key: group[0],
-    label: group.length === 1 ? releaseLabel(group[0]) : `${releaseLabel(group[0])} – ${releaseLabel(group.at(-1)!)}`,
+    label: group.length === 1 ? releaseLabel(group[0])
+      : group.at(-1)!.startsWith('next-') ? `${group[0]} and later`
+      : `${releaseLabel(group[0])} – ${releaseLabel(group.at(-1)!)}`,
     title: group.length === 1 ? releaseTitle(group[0]) : `tmux ${group.join(', ')}`,
   }))
+}
+
+/** A manifest names the requested command. Only some fallbacks omit its flags. */
+function onOlderRelease(port: string, gate: CapabilityEntry): string {
+  if (gate.handling !== 'fallback') return HANDLING_WORDS[gate.handling]
+  if (port === 'rs' && gate.id === 'control-pane-off') return 'refresh-client -A pauses the pane on this connection'
+  if (port === 'go' && gate.id === 'control-no-detach-on-destroy') return 'attach-session follows the session’s detach-on-destroy setting'
+  if (port === 'go' && gate.id === 'run-shell-args') return 'run-shell can omit the extra arguments'
+  const [command] = gate.commands
+  if ((port === 'go' || port === 'csharp') && command?.flags?.length) {
+    const verb = port === 'go' ? 'can omit' : 'omits'
+    return `${command.command} ${verb} ${new Intl.ListFormat('en').format(command.flags)}`
+  }
+  return HANDLING_WORDS.fallback
 }
 
 /** One port's capabilities and workarounds against its release columns. */
@@ -128,7 +145,7 @@ export function portRows(port: string): { capabilities: PortRow[]; workarounds: 
     const common = isCapability(gate) && gate.handling === 'refuse' && defaultError && gate.error === defaultError && !gate.except?.length
     return {
       anchor: anchorOf(gate),
-      label: gate.name,
+      label: labelOf(gate),
       summary: gate.summary,
       cells: columns.map((column) => ({ state: stateOf(gate, column.key) })),
       apis: gate.apis,
@@ -136,7 +153,7 @@ export function portRows(port: string): { capabilities: PortRow[]; workarounds: 
       commands: gate.commands,
       handling: common ? undefined : isCapability(gate) ? {
         range: `Before tmux ${gate.since}${gate.except?.length ? ` and on ${gate.except.join(', ')}` : ''}`,
-        action: HANDLING_WORDS[gate.handling],
+        action: onOlderRelease(port, gate),
       } : {
         range: `On tmux ${gate.releases.join(', ')}`,
         action: WORKAROUND_WORDS[gate.handling],
@@ -171,7 +188,7 @@ function acrossRows(slots: Map<string, Map<string, Gate>>): MapRow[] {
     const [first] = present.values()
     return {
       anchor: anchorOf(first),
-      label: first.name,
+      label: labelOf(first),
       cells: ports.map((port): Cell => {
         const gate = present.get(port)
         if (!gate) return { state: 'absent' }
@@ -180,7 +197,7 @@ function acrossRows(slots: Map<string, Map<string, Gate>>): MapRow[] {
           return { state: STATE_OF[gate.handling], text, detail: `${gate.handling === 'repair' ? 'Repaired' : 'Refused'} on tmux ${text}` }
         }
         const detail = gate.except?.length
-          ? `tmux ${requirement(gate)}. On other releases the call is ${HANDLING_WORDS[gate.handling]}.`
+          ? `tmux ${requirement(gate)}. ${HANDLING_WORDS[gate.handling]}.`
           : mapLabel(gate.handling, `tmux ${gate.since}`)
         return { state: MAP_STATE[gate.handling], text: `${gate.since}+`, detail }
       }),
