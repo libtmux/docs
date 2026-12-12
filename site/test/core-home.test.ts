@@ -102,9 +102,10 @@ describe('Core Library home data', () => {
   it('links authored task guides and validates optional source-owned guide cards', () => {
     for (const port of PORTS) {
       const { frontmatter } = parseFrontmatter(readFileSync(page(port.slug), 'utf8'), { frontmatter: 'remove' })
-      const hrefs = (frontmatter.cards as { href: string }[]).map((card) => card.href)
+      const hrefs = ((frontmatter.cards ?? []) as { href: string }[]).map((card) => card.href)
       expect(frontmatter).toMatchObject({ port: port.slug, route: 'core', title: coreTitle(port.slug), description: coreDescription(port.slug) })
-      expect(hrefs, port.slug).toContain('../reference/')
+      if (port.slug === 'ruby') expect(hrefs, 'Ruby reaches all four sections through the sidebar').toEqual([])
+      else expect(hrefs, port.slug).toContain('../reference/')
       for (const name of ['getting-started', 'testing-with-libtmux']) {
         const file = new URL(`../src/content/docs/ports/${port.slug}/guides/${name}.md`, import.meta.url)
         const href = `../guides/${name}/`
@@ -290,7 +291,7 @@ describe('the cards of the Core Library page', () => {
   it.each(PORTS.map((port) => port.slug))('open pages that exist for %s', (slug) => {
     const { frontmatter } = parseFrontmatter(readFileSync(page(slug), 'utf8'), { frontmatter: 'remove' })
     const routes = routesOf(slug)
-    for (const card of frontmatter.cards as { label: string; href: string }[]) {
+    for (const card of (frontmatter.cards ?? []) as { label: string; href: string }[]) {
       expect(routes.has(cardRoute(card.href)), `${slug}: ${card.label} -> ${card.href}`).toBe(true)
     }
   })
