@@ -33,8 +33,8 @@
   "ruby": {
     "lang": "ruby",
     "sourceRepository": "libtmux/libtmux-ruby",
-    "sourceRevision": "46474e8a2f03e39fc2b0ff73b6a841777b79c4d2",
-    "sourceTree": "df766c699529d324b9da8cda45934c4324f358b4",
+    "sourceRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
+    "sourceTree": "9064f173fe85228798476a1830a8e08ff4b1f54b",
     "program": "quickstart.rb",
     "excerpt": {
       "startLine": 1,
@@ -51,15 +51,15 @@
       {
         "name": "Gemfile",
         "lang": "ruby",
-        "code": "source \"https://rubygems.org\"\ngem \"libtmux\", \"~> 0.1\"\n"
+        "code": "source \"https://rubygems.org\"\ngem \"libtmux\", \"= 0.1.3\"\n"
       },
       {
         "name": "Gemfile.lock",
         "lang": "gemfile-lock",
-        "code": "GEM\n  remote: https://rubygems.org/\n  specs:\n    fiddle (1.1.8)\n    fileutils (1.8.1)\n    io-console (0.9.5)\n    json (3.0.2)\n    libtmux (0.1.2)\n      fiddle (~> 1.1)\n      io-console (~> 0.8)\n      json (~> 3.0.2)\n      securerandom (~> 0.4)\n      tmpdir (~> 0.3)\n    securerandom (0.4.1)\n    tmpdir (0.3.2)\n      fileutils\n\nPLATFORMS\n  ruby\n  x86_64-linux\n\nDEPENDENCIES\n  libtmux (~> 0.1)\n\nCHECKSUMS\n  fiddle (1.1.8) sha256=7fa8ee3627271497f3add5503acdbc3f40b32f610fc1cf49634f083ef3f32eee\n  fileutils (1.8.1) sha256=2d541a1ee34a9ed5c4f054be8fb819a26b5d654488a31dc8806917cf448b9cc3\n  io-console (0.9.5) sha256=83dd9bbf4c4680416629245b39cd4212eb5f4d9a4ea91804870c1f6b846414d5\n  json (3.0.2) sha256=8e6d7e7b11384c21230430cef90b71f14849a34a1f4452796670f7c981bd19df\n  libtmux (0.1.2) sha256=340498b8e45b5b5d6511668909d9c3104fe7b17e65daaa9cfa50661ce299356a\n  securerandom (0.4.1) sha256=cc5193d414a4341b6e225f0cb4446aceca8e50d5e1888743fac16987638ea0b1\n  tmpdir (0.3.2) sha256=e276ef386182169f8d417d9e90f12dba82a54e81646df0caf21de4a7987a0c27\n\nBUNDLED WITH\n  4.0.20\n"
+        "code": "GEM\n  remote: https://rubygems.org/\n  specs:\n    fiddle (1.1.8)\n    fileutils (1.8.1)\n    io-console (0.9.5)\n    json (3.0.2)\n    libtmux (0.1.3)\n      fiddle (~> 1.1)\n      io-console (~> 0.8)\n      json (>= 3.0.2, < 4)\n      securerandom (~> 0.4)\n      tmpdir (~> 0.3)\n    securerandom (0.4.1)\n    tmpdir (0.3.2)\n      fileutils\n\nPLATFORMS\n  ruby\n  x86_64-linux\n\nDEPENDENCIES\n  libtmux (= 0.1.3)\n\nCHECKSUMS\n  fiddle (1.1.8) sha256=7fa8ee3627271497f3add5503acdbc3f40b32f610fc1cf49634f083ef3f32eee\n  fileutils (1.8.1) sha256=2d541a1ee34a9ed5c4f054be8fb819a26b5d654488a31dc8806917cf448b9cc3\n  io-console (0.9.5) sha256=83dd9bbf4c4680416629245b39cd4212eb5f4d9a4ea91804870c1f6b846414d5\n  json (3.0.2) sha256=8e6d7e7b11384c21230430cef90b71f14849a34a1f4452796670f7c981bd19df\n  libtmux (0.1.3) sha256=1409ecdb01d7fe31e0db664a9ea7f3c925465c113da7632ccf3e12fb498c64d1\n  securerandom (0.4.1) sha256=cc5193d414a4341b6e225f0cb4446aceca8e50d5e1888743fac16987638ea0b1\n  tmpdir (0.3.2) sha256=e276ef386182169f8d417d9e90f12dba82a54e81646df0caf21de4a7987a0c27\n\nBUNDLED WITH\n  4.0.20\n"
       }
     ],
-    "prerequisites": "POSIX shell, tmux 3.3a or newer, Ruby 4.0.7, Bundler 4.0.20, a C build toolchain for gems and access to rubygems.org.",
+    "prerequisites": "Ruby 3.3 or newer, tmux 3.3a or newer, Bundler, a POSIX shell, a C build toolchain and access to rubygems.org. Tested with Ruby 4.0.7 and Bundler 4.0.20.",
     "commands": [
       "bundle config set --local path vendor/bundle\nbundle install --jobs 2",
       "unset TMUX TMUX_PANE\nexport ENV=/dev/null BASH_ENV=/dev/null SHELL=/bin/sh\nbundle exec ruby quickstart.rb"
