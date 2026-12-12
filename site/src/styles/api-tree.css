@@ -15,6 +15,7 @@
   --api-nav-indent: 0.75rem;
   --api-nav-mark: round(1.35em, 2px);
   --api-nav-row-height: 2rem;
+  --api-nav-control-size: 2.25rem;
   --api-nav-row-gap: 2px;
   --api-nav-guide: color-mix(in srgb, var(--text-color) 28%, var(--background-color));
   font-size: 0.875rem;
@@ -24,7 +25,7 @@ html[data-theme-mode='dark'] .api-nav { --api-nav-guide: color-mix(in srgb, var(
 .api-nav[data-presentation] { --api-nav-indent: 1rem; }
 
 .api-nav__presentation { padding: 0 0.5rem 0.75rem; border-bottom: 1px solid var(--color-edge); }
-.api-nav__picker-row { --api-nav-control-size: 2.25rem; display: flex; position: relative; align-items: center; gap: 0.35rem; }
+.api-nav__picker-row { display: flex; position: relative; align-items: center; gap: 0.35rem; }
 .api-nav__owner-picker { flex: 1; min-width: 0; }
 .api-nav__owner-field { display: flex; align-items: center; gap: 0.5rem; width: 100%; height: var(--api-nav-control-size); padding: 0.4rem; border: 1px solid var(--control-border); border-radius: 0.3rem; background: var(--background-color); color: inherit; cursor: pointer; text-align: start; }
 .api-nav__owner-field > [data-api-owner-mark] { display: flex; }
@@ -55,12 +56,10 @@ html[data-theme-mode='dark'] .api-nav { --api-nav-guide: color-mix(in srgb, var(
 .api-nav__layouts [aria-checked='true'] .api-nav__choice::before { background: currentColor; box-shadow: inset 0 0 0 2px var(--background-color); }
 .api-nav__destinations { border-top: 1px solid var(--color-edge); padding-top: 0.25rem; margin-top: 0.25rem; }
 .api-nav__actions a { margin: 0; padding: 0.5rem 0.6rem; color: var(--color-link); }
-.api-nav__destinations a { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.api-nav__destinations a { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; min-height: var(--api-nav-control-size); }
 .api-nav__destinations a:hover { background: var(--color-surface-hover); }
-/* Rows and controls reach the touch target below the phone breakpoint and under any coarse pointer. */
-@media (pointer: coarse), (width < 30rem) { .api-nav { --api-nav-row-height: var(--touch-target); } .api-nav__picker-row, .api-nav__search-row { --api-nav-control-size: var(--touch-target); } }
 /* The sidebar menu sits beside the search field, so it stays reachable while the type picker row is hidden. */
-.api-nav__search-row { --api-nav-control-size: 2.25rem; display: flex; align-items: stretch; gap: 0.35rem; }
+.api-nav__search-row { display: flex; align-items: stretch; gap: 0.35rem; }
 .api-nav__search-row > .api-nav__search-field { flex: 1; min-width: 0; }
 .api-nav__search-menu { display: flex; flex: none; }
 .api-nav__search-menu > .api-nav__more { display: flex; }
@@ -595,8 +594,12 @@ html[data-api-nav] .api-nav__item[aria-expanded='false'] > [role='group']:not([d
   background: none;
 }
 
-/* Documentation sidebar rows are not tree rows but share the class; they reach the same touch target. */
+/* Search, Tools and the type picker share the control size. Both sidebars use the same touch target. */
 @media (pointer: coarse), (width < 30rem) {
+  .api-nav {
+    --api-nav-row-height: var(--touch-target);
+    --api-nav-control-size: var(--touch-target);
+  }
   .api-nav__row { min-height: var(--touch-target); }
   .api-nav__search input[type='search'], .api-nav__filters button { min-height: var(--touch-target); }
 }

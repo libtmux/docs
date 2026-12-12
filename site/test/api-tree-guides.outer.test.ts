@@ -118,6 +118,22 @@ describe('sidebar rows and guide lines', () => {
     expect(heights(await outlineRows(styles, { hasTouch: true })), 'a coarse pointer').toEqual([44, 44, 44, 44])
     expect(heights(await outlineRows(styles, { width: 390 })), 'a 390px window with a fine pointer').toEqual([44, 44, 44, 44])
   })
+
+  it.each([{ width: 390, hasTouch: false }, { width: 1024, hasTouch: true }])('give each Tools action a full touch row at $width px', async ({ width, hasTouch }) => {
+    const menu = `<div class="api-nav"><div class="api-nav__search-row"><div class="api-nav__actions">
+      <div class="api-nav__tools"><label><input type="checkbox">Search filters</label></div>
+      <button type="button">Reveal current</button>
+      <div class="api-nav__destinations"><a href="#">Root</a></div>
+    </div></div></div>`
+    const target = await browser.newPage({ viewport: { width, height: 600 }, hasTouch })
+    try {
+      await target.setContent(page(`* { box-sizing: border-box; }\n${styles}`).replace('<body>', `<body>${menu}`))
+      const rows = target.locator('.api-nav__actions :is(label, button, a)')
+      expect(await rows.evaluateAll((items) => items.map((row) => row.getBoundingClientRect().height))).toEqual([44, 44, 44])
+    } finally {
+      await target.close()
+    }
+  })
 })
 
 // A top-level bucket closed over the current page, in a tree with a presentation and in one without. The tint and weight
