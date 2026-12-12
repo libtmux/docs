@@ -66,3 +66,46 @@ describe('TypeScript signatures and parameter documentation', () => {
     expect(symbols.find((symbol) => symbol.name === 'assertText')!.signatures[0].returns).toBe('asserts value is string')
   })
 })
+
+describe('TypeScript explicit resource management', () => {
+  it('extracts the members around a typed await using declaration', async () => {
+    const symbols = await extract(`
+      /** A tmux server, the owner of one socket — and its cleanup. */
+      export class Server {
+        /**
+         * Run a callback against a private server.
+         *
+         * \`\`\`ts
+         * await using scope: AsyncDisposable = open();
+         * \`\`\`
+         */
+        static async withPrivate<Result>(
+          body: (server: Server) => Promise<Result>,
+        ): Promise<Result> {
+          await using scope: AsyncDisposable & { server?: Server } = {
+            async [Symbol.asyncDispose](): Promise<void> {
+              await rm(directory, { recursive: true });
+            },
+          };
+          using lock: Disposable = acquire();
+          return await body(scope.server!);
+        }
+
+        /**
+        Stop the server.
+        await using spare: Server = open()
+        */
+        async kill(): Promise<void> { return; }
+      }
+    `)
+    expect(symbols.find((symbol) => symbol.id === 'server.Server')?.kind).toBe('class')
+    expect(symbols.map((symbol) => symbol.id)).toEqual(['server.Server', 'server.Server.withPrivate', 'server.Server.kill'])
+    const kill = symbols.find((symbol) => symbol.name === 'kill')!
+    expect(kill.source.line).toBe(27)
+    // Text that only looks like a declaration, in a doc comment, stays as written.
+    expect(kill.doc?.summary).toContain('await using spare: Server = open()')
+    expect(symbols.find((symbol) => symbol.name === 'withPrivate')?.doc?.examples).toEqual([
+      { lang: 'ts', code: 'await using scope: AsyncDisposable = open();' },
+    ])
+  })
+})
