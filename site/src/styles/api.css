@@ -1057,11 +1057,23 @@ html:has(:is(.api-reference-layout--symbol, .api-reference-layout--glossary)):no
 .api-client-switch > a[data-link-preview][href]:not(:hover, :focus-visible) { text-decoration-line: none; }
 /* A Cargo feature a page or member needs beyond the default build: muted text, since it is a fact and does nothing (record 0008). */
 .api-feature-gate { margin-inline-start: var(--space-2); color: var(--color-muted); font: 400 0.75rem/1.4 var(--font-sans); white-space: nowrap; }
-.api-reference-eyebrow > .api-feature-gate { margin-inline-start: 0; font-size: inherit; }
-/* The note keeps its room whether or not the build lacks the feature, so the row never reflows when the build changes. */
-.api-feature-gate__note { visibility: hidden; }
-.api-feature-gate__note[data-outside] { visibility: visible; }
-html:not([data-js]) .api-feature-gate__note { display: none; }
+.api-cargo-requirement {
+  display: flex;
+  order: 1;
+  flex: 0 0 100%;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  color: var(--text-color);
+  font-size: 0.875rem;
+}
+.api-cargo-requirement code { font-weight: 600; }
+/* Reserve the wider state so changing the build never moves the heading. */
+.api-cargo-requirement__state { display: inline-grid; color: var(--color-muted); }
+.api-cargo-requirement__state > * { grid-area: 1 / 1; }
+.api-cargo-requirement__state > strong { color: var(--text-color); }
+.api-cargo-requirement__state:not([data-outside]) > strong,
+.api-cargo-requirement__state[data-outside] > span { visibility: hidden; }
+html:not([data-js]) .api-cargo-requirement__state { display: none; }
 .is-outside-build {
   color: var(--client-outside-build);
   --api-kind-text: var(--client-outside-build);
@@ -1132,11 +1144,12 @@ html:not([data-js]) .api-feature-gate__note { display: none; }
 .api-build__note { margin-top: var(--space-2); }
 html:not([data-js]) .api-build__note { display: none; }
 .api-build__feature {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
   align-items: center;
-  gap: var(--space-2);
+  column-gap: var(--space-2);
   min-height: var(--row-compact);
-  padding-inline: var(--space-2);
+  padding: var(--space-1) var(--space-2);
   border-radius: var(--radius-xs);
   font: 400 0.8125rem/1.3 var(--font-mono, ui-monospace, monospace);
   cursor: pointer;
@@ -1144,7 +1157,8 @@ html:not([data-js]) .api-build__note { display: none; }
 .api-build__feature:hover { background: var(--color-surface-hover); }
 .api-build__feature > input { margin: 0; accent-color: var(--theme-primary); }
 .api-build__feature > input:focus-visible { outline: 2px solid var(--focus-ring-color); outline-offset: 2px; }
-.api-build__feature > small { margin-inline-start: auto; color: var(--color-muted); font: 400 0.75rem/1.3 var(--font-sans); }
+.api-build__feature > small { color: var(--color-muted); font: 400 0.75rem/1.3 var(--font-sans); }
+.api-build__description { grid-column: 2 / -1; }
 .api-build .api-copy-line { margin-top: var(--space-2); padding: var(--space-2); }
 .api-build .api-copy-line > code { font-size: 0.75rem; }
 /* The comparison with the other client: totals, then the members that exist on one side or differ beyond `async`. */

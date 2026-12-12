@@ -37,7 +37,7 @@ import { PORT_BY_SLUG, referenceUrl } from '../../lib/ports'
 import { productApiHref } from '../../lib/product-api'
 import { alternateDocs } from '../../lib/perl-pod'
 import { nativeQualifiedName, nativeShortName } from '../../lib/native-name'
-import { clientOf, crateVersion, declaringModule, dimmedBy, extraFeatures, hasComparisonRows, inCrate, memberDiff, menuFeatures, readerName, rustPublicPath, twinsOf } from '../../lib/client-modes'
+import { clientOf, crateVersion, declaringModule, dimmedBy, extraFeatures, hasComparisonRows, inCrate, memberDiff, menuFeatures, readerName, requiredFeatures, rustPublicPath, twinsOf } from '../../lib/client-modes'
 import { highlightInline } from '../../lib/highlight'
 import ApiBuildMenu from './ApiBuildMenu.astro'
 import ApiClientCompare from './ApiClientCompare.astro'
@@ -394,7 +394,7 @@ const twinDiff = twin?.symbol && owner && portModel && members.length ? memberDi
 // A page with only `async` differences gets no section: the table would be empty.
 const compareClients = clientModes?.clients.filter((client) => client === ownClient || client === twin?.client) ?? []
 const twinDiffers = Boolean(twinDiff && hasComparisonRows(twinDiff))
-const ownFeatures = clientModes && owner ? extraFeatures(clientModes, owner) : []
+const ownFeatures = clientModes && owner ? requiredFeatures(clientModes, owner) : []
 // A member's mark names what it needs beyond its page's own requirement.
 const memberGates = clientModes ? (member: ApiSymbol) => extraFeatures(clientModes, member).filter((feature) => !ownFeatures.includes(feature)) : undefined
 // A row dims only by features the build menu can turn on.
@@ -529,12 +529,21 @@ const bases = owner && 'extends' in owner ? owner.extends ?? [] : []
                 : <a role="link" aria-disabled="true" tabindex="0" title={`${owner.name} is not in the ${client.label} client`}>{client.label}<span class="sr-only">: {owner.name} is not in this client</span></a>
             })}
           </span>}
-          {/* A feature the page needs is a fact about the page, never dimmed; the note says when the reader's build lacks it. Its room is kept, so the build menu moves nothing. */}
-          {ownFeatures.map((feature) => <span class="api-feature-gate">needs {feature}{!clientModes?.hiddenFeatures.includes(feature) && <span class="api-feature-gate__note" data-api-build-subject={feature}> · not in your build</span>}</span>)}
           <span>{source?.model.project ?? portMeta?.projectName}</span>
           {owner.doc?.since && <span>Since {owner.doc.since}</span>}
+          {clientModes && ownFeatures.map((feature) => (
+            <span class="api-cargo-requirement">
+              <span>Needs Cargo feature <code>{feature}</code> ({clientModes.defaultFeatures.includes(feature) ? 'on' : 'off'} by default)</span>
+              {buildFeatures.includes(feature) && (
+                <span class="api-cargo-requirement__state" data-api-build-subject={feature}>
+                  <span>In your build</span><strong>Missing from your build</strong>
+                </span>
+              )}
+            </span>
+          ))}
           {clientModes && buildFeatures.length > 0 && <ApiBuildMenu crate={clientModes.crate} version={crateVersion(clientModes, portModel!)}
-            features={buildFeatures} defaults={clientModes.defaultFeatures} implies={clientModes.featureImplies} />}
+            features={buildFeatures} descriptions={clientModes.featureDescriptions}
+            defaults={clientModes.defaultFeatures} implies={clientModes.featureImplies} />}
         </div>}
         <h1 class="scroll-mt-24 api-reference-title" data-pagefind-weight={owner ? '10' : undefined}>
           <SymbolName name={displayName} />

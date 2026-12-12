@@ -76,6 +76,7 @@ describe('the build menu', () => {
         <div class="api-copy-line"><code>libtmux = "0.2"</code><button data-api-copy-name='libtmux = "0.2"'></button></div>
       </details>
       <span data-api-build-subject="tokio"></span>
+      <span data-api-build-subject="blocking"></span>
       <li data-requires="tokio"></li><li data-requires="blocking query"></li>`
     if (stored instanceof Error) {
       Object.defineProperty(win, 'localStorage', { get() { throw stored } })
@@ -89,7 +90,7 @@ describe('the build menu', () => {
     const box = (feature: string) => document.querySelector(`[data-api-build-feature="${feature}"]`) as unknown as HTMLInputElement
     const line = () => document.querySelector('.api-copy-line > code')!.textContent
     const dimmed = () => [...document.querySelectorAll('li')].map((li) => li.classList.contains('is-outside-build'))
-    const note = () => document.querySelector('[data-api-build-subject]')!.hasAttribute('data-outside')
+    const note = (feature = 'tokio') => document.querySelector(`[data-api-build-subject="${feature}"]`)!.hasAttribute('data-outside')
     const toggle = (feature: string) => { const input = box(feature); input.checked = !input.checked; input.dispatchEvent(new win.Event('change') as unknown as Event) }
     return { win, menu, box, line, dimmed, note, toggle }
   }
@@ -109,8 +110,10 @@ describe('the build menu', () => {
     expect(line()).toBe('libtmux = { version = "0.2", features = ["tokio"] }')
     expect(dimmed()).toEqual([false, false])
     expect(note()).toBe(false)
+    expect(note('blocking')).toBe(false)
     expect(menu.hasAttribute('data-custom')).toBe(true)
     toggle('blocking')
+    expect(note('blocking')).toBe(true)
     expect(line()).toBe('libtmux = { version = "0.2", default-features = false, features = ["tokio", "query"] }')
     expect(dimmed()).toEqual([false, true])
   })

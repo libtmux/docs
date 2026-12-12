@@ -264,6 +264,8 @@ export interface ClientModes {
   clients: ClientMode[]
   /** Features a plain dependency turns on. */
   defaultFeatures: string[]
+  /** What each feature enables in the crate. */
+  featureDescriptions: Record<string, string>
   /** A module that exists only behind a feature: `control` needs `control-mode`. */
   moduleFeatures: Record<string, string>
   /** Presets and internal features left out of the build menu. */
@@ -1118,6 +1120,17 @@ const CORE_PORTS: readonly Port[] = [
         { id: 'tokio', label: 'Tokio', feature: 'tokio' },
       ],
       defaultFeatures: ['blocking', 'query'],
+      featureDescriptions: {
+        blocking: 'Call tmux synchronously.',
+        tokio: 'Await tmux calls on a Tokio runtime.',
+        'control-mode': 'Subscribe to tmux events and pane output.',
+        derive: 'Derive Filterable for your own types.',
+        plan: 'Record commands to run later.',
+        query: 'Filter lists of sessions, windows and panes.',
+        schema: 'Generate JSON schemas for plans and filters.',
+        serde: 'Serialize and deserialize plans and filters.',
+        tracing: 'Trace tmux commands.',
+      },
       moduleFeatures: { control: 'control-mode', plan: 'plan', query: 'query', test: 'test-support' },
       hiddenFeatures: ['default', 'full', 'test-support', 'unstable-fuzzing', 'conformance'],
       featureImplies: { derive: ['query'], schema: ['serde'] },

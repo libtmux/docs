@@ -32,12 +32,17 @@ describe('the page header (PageApiDetail, adoption steps 2 and 3)', () => {
     expect(document.querySelector('[data-api-copy-name]')?.getAttribute('data-api-copy-name')).toBe('use libtmux::tokio::Server;')
     const header = document.querySelector('.api-reference-eyebrow')!
     expect(header.querySelector('.api-client-switch [aria-current]')?.textContent).toBe('Tokio')
-    expect(header.textContent).toContain('needs tokio')
+    expect(header.textContent).toContain('Needs Cargo feature tokio (off by default)')
     expect(header.textContent).not.toContain('members')
     const details = document.querySelector('.api-source-details')!
     expect([...details.querySelectorAll('dt')].map((dt) => dt.textContent)).not.toContain('Path')
     expect(details.textContent).not.toMatch(/Features|members/)
     expect(details.textContent).toContain('libtmux::blocking::Server')
+    document.body.innerHTML = withoutScope(await renderAstroTemplate(template, {
+      url: `https://libtmux.org/en/rs/latest/reference/${blocking.slug}/`, props: { model, owner: blocking },
+    }))
+    expect(document.querySelector('.api-cargo-requirement')?.textContent).toContain('Needs Cargo feature blocking (on by default)')
+    expect(document.querySelector('[data-api-build-subject="blocking"]')?.textContent).toContain('Missing from your build')
   })
 
   it('states the version once, in the context strip: no `latest` badge beside the title', async () => {

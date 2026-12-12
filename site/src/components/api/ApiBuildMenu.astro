@@ -15,10 +15,11 @@ interface Props {
   /** Major and minor, as the dependency line writes it. */
   version: string
   features: string[]
+  descriptions: Record<string, string>
   defaults: string[]
   implies: Record<string, string[]>
 }
-const { crate, version, features, defaults, implies } = Astro.props as Props
+const { crate, version, features, descriptions, defaults, implies } = Astro.props as Props
 ---
 <details class="api-build" data-api-build data-crate={crate} data-version={version} data-defaults={defaults.join(' ')} data-implies={JSON.stringify(implies)} data-pagefind-ignore="all">
   <summary title="Cargo features in your build">
@@ -32,10 +33,11 @@ const { crate, version, features, defaults, implies } = Astro.props as Props
         <input type="checkbox" data-api-build-feature={feature} checked={defaults.includes(feature)} disabled />
         <span>{feature}</span>
         {defaults.includes(feature) ? <small>default</small> : implies[feature] ? <small>adds {implies[feature]!.join(', ')}</small> : null}
+        {descriptions[feature] && <small class="api-build__description">{descriptions[feature]}</small>}
       </label>
     ))}
     <ApiCopyLine text={`${crate} = "${version}"`} label="Copy the dependency line" done="Dependency line copied" />
-    <p class="api-build__note">Members that need a feature outside this build dim. Their links still work.</p>
+    <p class="api-build__note">Dimmed members need a feature you’ve left off.</p>
   </div>
 </details>
 <script is:inline data-astro-rerun set:html={`(${initializeApiBuild.toString()})(document.currentScript.previousElementSibling);`} />
