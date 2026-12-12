@@ -383,9 +383,9 @@ const mixedInherited = new Set(otherInherited.map((member) => nativeKind(member,
 const clientModes = port ? PORT_BY_SLUG[port]?.clientModes : undefined
 const ownClient = clientModes && owner ? clientOf(clientModes, owner) : undefined
 const ownKind = ownClient && owner ? nativeKind(owner, language) : undefined
-const twins = clientModes && owner && model ? twinsOf(clientModes, model, owner) : []
+const twins = clientModes && owner && portModel ? twinsOf(clientModes, portModel, owner) : []
 const twin = twins.find((candidate) => candidate.symbol)
-const twinDiff = twin?.symbol && owner && model && members.length ? memberDiff(model, owner, twin.symbol) : undefined
+const twinDiff = twin?.symbol && owner && portModel && members.length ? memberDiff(portModel, owner, twin.symbol) : undefined
 // A page with only `async` differences gets no section: the table would be empty.
 const twinDiffers = Boolean(twinDiff && hasComparisonRows(twinDiff))
 const twinMemberChange = twinDiff ? twinDiff.onlyThere.length - twinDiff.onlyHere.length : 0
@@ -394,7 +394,7 @@ const ownFeatures = clientModes && owner ? extraFeatures(clientModes, owner) : [
 const memberGates = clientModes ? (member: ApiSymbol) => extraFeatures(clientModes, member).filter((feature) => !ownFeatures.includes(feature)) : undefined
 // A row dims only by features the build menu can turn on.
 const memberDims = clientModes ? (member: ApiSymbol) => dimmedBy(clientModes, member, ownFeatures) : undefined
-const buildFeatures = clientModes && model && owner && inCrate(clientModes, owner) ? menuFeatures(clientModes, model) : []
+const buildFeatures = clientModes && portModel && owner && inCrate(clientModes, owner) ? menuFeatures(clientModes, portModel) : []
 // The `use` line is for a client's own types: a member is reached through its type, and a shared type has no client to name.
 const useLine = clientModes && owner && !owner.parent && ownClient ? `use ${rustPublicPath(owner)};` : undefined
 const useLineHtml = useLine ? await highlightInline(useLine, 'rust') : undefined
@@ -529,7 +529,7 @@ const bases = owner && 'extends' in owner ? owner.extends ?? [] : []
           {ownFeatures.map((feature) => <span class="api-feature-gate">needs {feature}{!clientModes?.hiddenFeatures.includes(feature) && <span class="api-feature-gate__note" data-api-build-subject={feature}> · not in your build</span>}</span>)}
           <span>{source?.model.project ?? portMeta?.projectName}</span>
           {owner.doc?.since && <span>Since {owner.doc.since}</span>}
-          {clientModes && buildFeatures.length > 0 && <ApiBuildMenu crate={clientModes.crate} version={crateVersion(clientModes, model!)}
+          {clientModes && buildFeatures.length > 0 && <ApiBuildMenu crate={clientModes.crate} version={crateVersion(clientModes, portModel!)}
             features={buildFeatures} defaults={clientModes.defaultFeatures} implies={clientModes.featureImplies} />}
         </div>}
         <h1 class="scroll-mt-24 api-reference-title" data-pagefind-weight={owner ? '10' : undefined}>
@@ -778,7 +778,7 @@ const bases = owner && 'extends' in owner ? owner.extends ?? [] : []
               <summary>{source ? 'Source' : 'Source and package'}</summary>
               <dl class:list={['api-definition', ownClient && 'api-definition--clients']}>
               {/* The module, namespace or package this symbol is in, and its full name with a button to copy it; the page heading above carries neither. */}
-              {ownClient && clientModes ? (
+              {ownClient && clientModes && owner && ownKind ? (
                 <>
                   <dt>Path</dt>
                   <dd><ApiQualifiedName name={rustPublicPath(owner)} kind={ownKind} /></dd>
