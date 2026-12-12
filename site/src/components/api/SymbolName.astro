@@ -1,6 +1,5 @@
 ---
 import { wordBreak } from '../../lib/word-break'
-import { splitQualifiedName } from '../../lib/api-labels'
 
 /**
  * A symbol name that may break across lines, but only where a reader would
@@ -16,10 +15,10 @@ import { splitQualifiedName } from '../../lib/api-labels'
  */
 interface Props {
   name: string
-  path?: boolean
+  path?: [qualifier: string, leaf: string]
 }
-const { name, path = false } = Astro.props as Props
-const [qualifier, leaf] = path ? splitQualifiedName(name) : ['', name]
+const { name, path } = Astro.props as Props
+const [qualifier, leaf] = path ?? ['', name]
 const parts = wordBreak(name)
 ---
 {qualifier
