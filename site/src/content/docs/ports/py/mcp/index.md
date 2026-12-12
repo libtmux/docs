@@ -1,5 +1,5 @@
 ---
-title: tmux MCP, built in Python
+title: tmux MCP server for Python
 description: Expose tmux tools, resources, and prompts through Python's libtmux-mcp server.
 port: py
 product: mcp

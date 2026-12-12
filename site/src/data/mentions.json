@@ -11106,7 +11106,7 @@
    "port": "julia",
    "symbol": "LibTmuxMCP",
    "page": "/julia/latest/mcp/",
-   "title": "tmux MCP, built in Julia",
+   "title": "tmux MCP server for Julia",
    "section": "ports"
   },
   {
@@ -11120,7 +11120,7 @@
    "port": "julia",
    "symbol": "LibTmuxWorkspace",
    "page": "/julia/latest/workspace/",
-   "title": "tmux workspace manager, forged in Julia.",
+   "title": "tmux workspace manager for Julia",
    "section": "ports"
   },
   {
@@ -15663,7 +15663,7 @@
    "port": "powershell",
    "symbol": "LibTmux",
    "page": "/powershell/latest/workspace/",
-   "title": "tmux workspace manager, forged in PowerShell.",
+   "title": "tmux workspace manager for PowerShell",
    "section": "ports"
   },
   {
@@ -15677,7 +15677,7 @@
    "port": "powershell",
    "symbol": "LibTmux.Workspace",
    "page": "/powershell/latest/workspace/",
-   "title": "tmux workspace manager, forged in PowerShell.",
+   "title": "tmux workspace manager for PowerShell",
    "section": "ports"
   },
   {
@@ -20129,7 +20129,7 @@
    "port": "ruby",
    "symbol": "LibTmux::Workspace.load",
    "page": "/ruby/latest/workspace/",
-   "title": "tmux workspace manager, forged in Ruby.",
+   "title": "tmux workspace manager for Ruby",
    "section": "ports"
   },
   {
@@ -20171,7 +20171,7 @@
    "port": "ruby",
    "symbol": "LibTmux::Workspace#plan",
    "page": "/ruby/latest/workspace/",
-   "title": "tmux workspace manager, forged in Ruby.",
+   "title": "tmux workspace manager for Ruby",
    "section": "ports"
   },
   {

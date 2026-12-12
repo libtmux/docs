@@ -25,6 +25,7 @@ import PageNeeds from '../components/docs/PageNeeds.astro'
 import type { PagePortLink } from '../lib/page-port-links'
 import { pagePortsFor } from '../lib/page-ports-for'
 import ProductNotice from '../components/ProductNotice.astro'
+import DocumentationHero from '../components/DocumentationHero.astro'
 import BaseLayout from './BaseLayout.astro'
 import type { PageSource } from '../lib/markdown-twins'
 import { API_MODELS } from '../lib/api-models'
@@ -35,7 +36,7 @@ import { branding } from '../lib/branding'
 import { withRoot } from '../lib/site-root'
 import { contentKind } from '../lib/docs-paths'
 import '../styles/content-pages.css'
-import { DOC_PRODUCTS, PORT_BY_SLUG, portPageUrl, referenceUrl, productAvailable, type DocProduct } from '../lib/ports'
+import { DOC_PRODUCTS, PORT_BY_SLUG, portPageUrl, referenceUrl, type DocProduct } from '../lib/ports'
 
 /**
  * The documentation reading shell: sidebar | content | table of contents.
@@ -195,8 +196,8 @@ const contextVersion = port ? version : pagePath.match(/^tmux\/([^/]+)\/(?:refer
 const tocItems =
   tableOfContents && !overview && headings.length > 0 ? generateToC(headings) : []
 const pagePorts = requestedPagePorts ?? await pagePortsFor(sourcePath ?? pagePath, port, version)
-const productBrand = port && product && pagePath === product && productAvailable(PORT_BY_SLUG[port], product)
-  ? branding(port, pagePath) : undefined
+// A product overview opens with one hero (record 0094): its logo, its title and one sentence.
+const heroBrand = overview && port ? branding(port, pagePath) : undefined
 const workspaceInternals = product === 'workspace' && pagePath.startsWith('workspace/internals/')
 const surfaces = port ? await getDocumentationSurfaces(port, version, locale) : []
 const selectedDocumentation = surfaces.length ? currentDocumentation(surfaces, currentPath) : undefined
@@ -327,14 +328,10 @@ const breadcrumbs = withSidebarBreadcrumbs(requestedBreadcrumbs ?? (product && p
       {bare ? <slot /> : (
       <article class:list={[!reference && 'prose max-w-none dark:prose-invert']} data-content={contentKind(pagePath)}>
         <div class:list={[reference && 'prose max-w-none dark:prose-invert']}>
-        {productBrand ? (
-          <div class="product-hero">
-            <img src={withRoot(productBrand.asset('logo.svg'))} width="88" height="88" alt="" class="not-prose" />
-            <div class="min-w-0">
-              <h1 id={PAGE_TITLE_ID} class="wrap-anywhere">{title}{subtitle && <span class="page-subtitle">{' '}{subtitle}</span>}</h1>
-              <slot name="hero-links" />
-            </div>
-          </div>
+        {heroBrand ? (
+          <DocumentationHero variant="product" name={title} logo={withRoot(heroBrand.asset('logo.svg'))}>
+            {Astro.slots.has('hero-lead') && <Fragment slot="tagline"><slot name="hero-lead" /></Fragment>}
+          </DocumentationHero>
         ) : <h1 id={PAGE_TITLE_ID} class="wrap-anywhere">{symbolTitle
           ? <code class="not-prose symbol-title"><SymbolName name={title} /></code>
           : title}{subtitle && <span class="page-subtitle">{' '}{subtitle}</span>}</h1>}
@@ -461,11 +458,7 @@ const breadcrumbs = withSidebarBreadcrumbs(requestedBreadcrumbs ?? (product && p
 </BaseLayout>
 
 <style>
-  /*
-   * The second half of the heading, on its own line: the heading reads "tmux
-   * workspace manager, forged in Rust." to a screen reader and to search, and
-   * sits under the title as a language page's tagline sits under its name.
-   */
+  /* A second line under a heading, which the heading still reads whole to a screen reader and to search. */
   .page-subtitle {
     display: block;
     margin-top: 0.25rem;
@@ -484,13 +477,6 @@ const breadcrumbs = withSidebarBreadcrumbs(requestedBreadcrumbs ?? (product && p
     border-radius: 0;
     padding: 0;
     box-shadow: none;
-  }
-  .product-hero { display: flex; align-items: center; gap: 1.5rem; margin-bottom: 1.5rem; }
-  .product-hero img { width: 88px; height: 88px; flex: none; margin: 0; }
-  .product-hero h1 { min-width: 0; margin: 0; }
-  @media (max-width: 479px) {
-    .product-hero { display: block; }
-    .product-hero img { margin-bottom: 1rem; }
   }
   /* Scoped display rules use the same breakpoints as the replacement columns. */
   .mobile-toolbar {

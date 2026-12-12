@@ -1,5 +1,5 @@
 ---
-title: tmux MCP, built in Ruby
+title: tmux MCP server for Ruby
 description: Run the libtmux-mcp server with an explicit tmux endpoint and tool policy.
 port: ruby
 product: mcp

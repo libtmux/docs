@@ -1,5 +1,5 @@
 ---
-title: tmux MCP, built in Java
+title: tmux MCP server for Java
 description: Run or embed the Java MCP server with typed tmux tools and a static capability resource.
 port: java
 product: mcp

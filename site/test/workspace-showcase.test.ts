@@ -416,8 +416,8 @@ describe('the overview page', () => {
   it('draws the showcase on the workspace overview, after the prose behind a picker and first without one, and lists its headings where it stands', () => {
     expect(page).toContain('const workspaceExamples = isWorkspaceOverview && port ? workspaceShowcase(port) : undefined')
     expect(page).toContain('const workspaceExampleLeads = Boolean(workspaceExamples && !offersPicker(workspaceExamples))')
-    // A port with one preset renders no picker, so its table of contents lists no "Explore tmux layout" either.
-    expect(page).toContain("...(workspaceExamples && offersPicker(workspaceExamples) ? [{ depth: 2, slug: 'explore-tmux-layout-workspace-possibilities', text: 'Explore tmux layout / workspace possibilities' }] : []),")
+    // A port with one preset renders no picker, so its table of contents lists no "Try a preset" either.
+    expect(page).toContain("...(workspaceExamples && offersPicker(workspaceExamples) ? [{ depth: 2, slug: 'try-a-preset', text: 'Try a preset' }] : []),")
     // The demo follows the intro and the installer follows the demo (record 0059): the picker, or with no picker the one example, then install; behind a picker the full examples follow the prose.
     const leads = page.indexOf('{!placeholderLocale && workspaceExamples && workspaceExampleLeads && <WorkspaceShowcase')
     const follows = page.indexOf('{!placeholderLocale && workspaceExamples && !workspaceExampleLeads && <WorkspaceShowcase')
@@ -428,7 +428,7 @@ describe('the overview page', () => {
     expect(page.indexOf('<Content />')).toBeLessThan(follows)
     const toc = page.slice(page.indexOf('headings={'), page.indexOf('pagePath={publicPagePath}'))
     expect(toc.indexOf("slug: 'install'"), 'the contents list names install after the demo').toBeGreaterThan(toc.indexOf('workspaceExampleLeads ? workspaceHeadings'))
-    expect(toc.indexOf("slug: 'install'")).toBeGreaterThan(toc.indexOf("slug: 'explore-tmux-layout-workspace-possibilities'"))
+    expect(toc.indexOf("slug: 'install'")).toBeGreaterThan(toc.indexOf("slug: 'try-a-preset'"))
     expect(toc.indexOf('!workspaceExampleLeads ? workspaceHeadings')).toBeGreaterThan(toc.indexOf('...headings,'))
   })
 })

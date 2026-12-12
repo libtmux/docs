@@ -99,6 +99,11 @@ describe('the status bar of a product', () => {
     expect(element.querySelector('.prerelease-notice__badge')?.textContent?.trim()).toBe(expected.badge)
     const text = element.querySelector('.prerelease-notice__text')!
     expect(text.textContent).toContain(expected.text)
+    // Below 64rem the bar is one line: its label, a short sentence and "More", which opens the full sentence.
+    expect(element.classList.contains('prerelease-notice--collapsible')).toBe(true)
+    expect(element.querySelector('.prerelease-notice__lead')?.textContent).toBe('Subject to change.')
+    expect(element.querySelector('.prerelease-notice__full')?.textContent).toContain(expected.text)
+    expect(element.querySelector('details.prerelease-notice__more > summary .prerelease-notice__more-open')?.textContent).toBe('More')
     expect(text.querySelector('code'), 'a bar carries prose with no code span to link').toBeNull()
     const guide = [...text.querySelectorAll('a')]
     if (expected.badge === 'Concept example') {
@@ -281,12 +286,22 @@ describe('remembering a dismissal', () => {
     expect(shown(win, '[data-product-notice]')).toBe(true)
   })
 
-  it('shows a bar nobody dismissed, and keeps it when only the release bar was dismissed', async () => {
-    const win = await reader({ 'libtmux-docs.release-notice-0.1': 'dismissed' })
-    expect(win.document.documentElement.getAttribute('data-prerelease')).toBe('dismissed')
+  it('shows a bar nobody dismissed', async () => {
+    const win = await reader()
+    expect(win.document.documentElement.hasAttribute('data-prerelease')).toBe(false)
     expect(win.document.documentElement.hasAttribute('data-product-notice-dismissed')).toBe(false)
-    expect(shown(win, '[data-prerelease-notice]')).toBe(false)
     expect(shown(win, '[data-product-notice]')).toBe(true)
+  })
+
+  it('hides every concept bar, and only those, once the release bar was dismissed (record 0096)', async () => {
+    const win = await reader({ 'libtmux-docs.release-notice-0.1': 'dismissed' }, [['rs', 'mcp'], ['rs', 'workspace'], ['py', 'mcp']])
+    expect(win.document.documentElement.getAttribute('data-prerelease')).toBe('dismissed')
+    const concepts = PRIMARY.flatMap((port) => PRODUCTS.map((product) => expectedStatus(port.slug, product)?.id)).filter((id): id is string => Boolean(id?.endsWith('-concept')))
+    expect(win.document.documentElement.getAttribute('data-product-notice-dismissed')?.split(' ').sort()).toEqual([...new Set(concepts)].sort())
+    expect(shown(win, '[data-prerelease-notice]')).toBe(false)
+    expect(shown(win, '[data-product-notice="mcp-concept"]')).toBe(false)
+    expect(shown(win, '[data-product-notice="workspace-concept"]')).toBe(false)
+    expect(shown(win, '[data-product-notice="mcp-in-development"]'), 'a status the release bar does not cover stays').toBe(true)
   })
 
   it('hides one status of one product and leaves the others', async () => {

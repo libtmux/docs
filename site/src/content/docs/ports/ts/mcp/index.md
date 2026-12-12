@@ -1,5 +1,5 @@
 ---
-title: tmux MCP, built in TypeScript
+title: tmux MCP server for TypeScript
 description: Run or embed @libtmux/mcp to inspect tmux, drive panes, and wait for commands.
 port: ts
 product: mcp

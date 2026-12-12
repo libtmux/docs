@@ -1,5 +1,5 @@
 ---
-title: tmux MCP, built in Rust
+title: tmux MCP server for Rust
 description: Run tmux-mcp or embed its typed tool surface in a Rust application.
 port: rs
 product: mcp

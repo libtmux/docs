@@ -1795,6 +1795,34 @@ export function portDestinations({ port, project, product, version = 'latest', r
   }
 }
 
+/** The companion product a page path belongs to: `mcp/guides/clients` is MCP, `reference/server` and `core` are the core library. */
+export function pageProduct(pagePath: string): DocProduct | undefined {
+  const first = pagePath.split('/').find(Boolean)
+  return first === 'mcp' || first === 'workspace' ? first : undefined
+}
+
+/** What the header's repository and registry chips open on a product's page. */
+export interface ProductChips {
+  product: DocProduct
+  source: SourceDestination
+  /** The product's package, when it is on a registry. */
+  package?: { registry: PackageRegistry; name: string }
+}
+
+/**
+ * Where the header's repository and registry chips go on a page of a companion
+ * product: the product's directory and package, not the core library's. A page
+ * of the core library, and a port with no package of its own for the product,
+ * return nothing and keep the core chips.
+ */
+export function productChips(port: Port, pagePath: string): ProductChips | undefined {
+  const product = pageProduct(pagePath)
+  const pkg = product && productAvailable(port, product) ? port.packages?.find((entry) => entry.id === product) : undefined
+  if (!product || !pkg) return undefined
+  const { source, registry } = portDestinations({ port, product })
+  return { product, source, ...(registry && { package: { registry, name: pkg.name } }) }
+}
+
 export type PickerGroup = 'core' | DocProduct
 
 export const PICKER_GROUP_LABEL: Readonly<Record<PickerGroup, string>> = {

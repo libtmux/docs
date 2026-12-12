@@ -50,7 +50,9 @@ const read = (id) => {
   return {
     bars: bars.map((element) => element.getAttribute('data-product-notice')),
     badge: bar?.querySelector('.prerelease-notice__badge')?.textContent?.trim(),
-    text: bar?.querySelector('.prerelease-notice__text span')?.textContent?.replace(/\s+/g, ' ').trim(),
+    // The sentence is the bar's `__full` span; the span before it is the short lead the one-line bar shows (record 0096).
+    text: bar?.querySelector('.prerelease-notice__text .prerelease-notice__full')?.textContent?.replace(/\s+/g, ' ').trim(),
+    lead: bar?.querySelector('.prerelease-notice__text .prerelease-notice__lead')?.textContent?.trim(),
     link: bar?.querySelector('.prerelease-notice__text a')?.getAttribute('href'),
     follows: Boolean(bar && release && release.compareDocumentPosition(bar) & Node.DOCUMENT_POSITION_FOLLOWING),
     outside: Boolean(bar) && !bar.closest('main, [data-pagefind-body]'),
@@ -63,15 +65,15 @@ const read = (id) => {
   }
 }
 
-/** Check the bar on one page of each product status, its dismissal and its fallbacks. */
+/** Check the bar on one page of each product status (or on `options.pages`, as PAGES lists them), its dismissal and its fallbacks. */
 export async function checkProductNotice(browser, base, options = {}) {
-  const { sabotage, timeout } = options
+  const { sabotage, timeout, pages = PAGES } = options
   const context = await newCheckContext(browser, base, { reducedMotion: 'reduce' })
   const page = await context.newPage()
   page.setDefaultTimeout(timeout ?? (process.env.CI ? 20000 : 10000))
   page.setDefaultNavigationTimeout(60000)
   try {
-    for (const [port, path, id, badge, sentence] of PAGES) {
+    for (const [port, path, id, badge, sentence] of pages) {
       const where = `${port} ${path}`
       await open(page, url(base, port, path))
       if (sabotage?.admonition) {
@@ -86,6 +88,7 @@ export async function checkProductNotice(browser, base, options = {}) {
       assert.deepEqual(state.notes, [], `${where}: the article opens with no status admonition`)
       assert.equal(state.badge, badge, `${where}: the badge`)
       assert.equal(state.text.startsWith(sentence), true, `${where}: the bar says "${sentence}", not "${state.text}"`)
+      assert.equal(state.lead, 'Subject to change.', `${where}: the one-line bar's short sentence`)
       if (badge === 'Concept example') assert.match(state.link ?? '', /\/meta\/support\/#concept-and-alpha$/, `${where}: the bar links the guide`)
       assert.equal(state.follows && state.outside, true, `${where}: the bar follows the release bar and sits outside the page body`)
       // One banner (PageProductHome): a product bar, concept or in development, already says the work can change, so the release bar hides under it.
@@ -155,7 +158,7 @@ export async function checkProductNotice(browser, base, options = {}) {
   } finally {
     await plain.close()
   }
-  if (!sabotage) console.log(`Product notice: ${PAGES.length} product pages draw one dismissible bar under the release bar and no status admonition; Dismiss is remembered, paints hidden before bundled scripts run and survives a client-routed swap; the bar shows without JavaScript`)
+  if (!sabotage) console.log(`Product notice: ${pages.length} product pages draw one dismissible bar under the release bar and no status admonition; Dismiss is remembered, paints hidden before bundled scripts run and survives a client-routed swap; the bar shows without JavaScript`)
 }
 
 /** Break one thing the check holds, and require it to notice by the problem it names. */

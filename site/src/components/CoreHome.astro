@@ -4,7 +4,7 @@ import CoreShowcase from './CoreShowcase.astro'
 import PackageInstall from './widgets/PackageInstall.astro'
 import DocCard from './DocCard.astro'
 import { PORT_BY_SLUG } from '../lib/ports'
-import { CAPABILITY_GROUPS, coreLead, resolveCoreHome } from '../lib/core-home'
+import { CAPABILITY_GROUPS, resolveCoreHome } from '../lib/core-home'
 import { portCapabilities, type CapabilityTable } from '../lib/core-capabilities'
 import { QUICKSTARTS } from '../lib/quickstarts'
 import { registryFor } from '../lib/registry'
@@ -16,9 +16,10 @@ import type { CachedSource } from '../lib/example-source'
 
 /**
  * The body of a port's Core Library home, in the order of the Python front
- * page: what the library is, where to go next, install, the hierarchy at a
- * glance, what it does, what it adds over the tmux command line, and where
- * the port tells you where it is running and how to test with it.
+ * page: what it does, install, where to go next, the hierarchy at a glance,
+ * what it adds over the tmux command line, and where the port tells you where
+ * it is running and how to test with it. The sentence that says what the
+ * library is sits under the hero's title (`DocPage.astro`).
  *
  * Every type and capability is read from the port's API model by
  * `resolveCoreHome`, which throws on a symbol the model lacks. The examples
@@ -52,8 +53,6 @@ const location = capabilityOf('current-pane')
 const testing = capabilityOf('test-fixtures')
 const rest = (group: keyof typeof CAPABILITY_GROUPS) => home.capabilities[group].filter((row) => row.key !== 'current-pane' && row.key !== 'test-fixtures')
 ---
-<p>{coreLead(port)}</p>
-
 <h2 id="what-it-does">What it does</h2>
 {(example || showcase.length > 0) && <div class="not-prose"><CoreShowcase port={port} /></div>}
 

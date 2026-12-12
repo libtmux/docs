@@ -1,5 +1,5 @@
 ---
-title: tmux MCP, built in Go
+title: tmux MCP server for Go
 description: Connect an MCP client to tmux and read structured results from complete Go programs.
 port: go
 product: mcp

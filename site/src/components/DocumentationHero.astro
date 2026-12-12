@@ -1,12 +1,20 @@
 ---
-interface Props { name: string; tagline: string; logo: string }
-const { name, tagline, logo } = Astro.props
+/**
+ * The title of a language landing, the tmux overview or a product home: a logo, a title and one sentence.
+ *
+ * A product home (`variant="product"`, record 0094) has no links beside it. Its title takes the width of the column so it
+ * stays on one line where it fits, its sentence keeps the measure, and below 40rem the logo goes so the title starts at the
+ * top of the content. The sentence is `tagline`, or the `tagline` slot when it carries links.
+ */
+interface Props { name: string; tagline?: string; logo: string; variant?: 'landing' | 'product' }
+const { name, tagline, logo, variant = 'landing' } = Astro.props
+const sentence = tagline !== undefined || Astro.slots.has('tagline')
 ---
-<section class="port-hero max-w-4xl">
+<section class:list={['port-hero', variant === 'product' ? 'port-hero--product not-prose' : 'max-w-4xl']}>
   <img src={logo} width="88" height="88" alt="" class="port-hero__mark" />
   <div class="min-w-0 wrap-anywhere">
     <h1 id="_top" class="mt-1 text-4xl font-semibold tracking-tight sm:text-5xl">{name}</h1>
-    <p class="port-hero__tagline mt-2 text-xl">{tagline}</p>
+    {sentence && <p class="port-hero__tagline mt-2 text-xl"><slot name="tagline">{tagline}</slot></p>}
     <slot />
   </div>
   {Astro.slots.has('links') && <div class="port-hero__links"><slot name="links" /></div>}
@@ -20,6 +28,18 @@ const { name, tagline, logo } = Astro.props
   /* About 60 to 65 characters a line: the sentence keeps its measure whether or not the pills are beside it. */
   @media (min-width: 48rem) {
     .port-hero > div:not(.port-hero__links) { max-width: 36rem; }
+  }
+  /* The product home: the title may run the column; the sentence under it keeps its measure. */
+  .port-hero--product { margin-bottom: 1.5rem; }
+  .port-hero--product > div:not(.port-hero__links) { max-width: none; }
+  /* Inside `.prose`, whose `h1` rule in the utilities layer sets the 32/38 page title and hyphenates it: unlayered, this keeps the landing's title. */
+  .port-hero--product h1 { margin: 0; font-size: 2.25rem; line-height: 2.5rem; font-weight: 600; hyphens: manual; }
+  @media (min-width: 40rem) { .port-hero--product h1 { font-size: 3rem; line-height: 3rem; } }
+  .port-hero--product .port-hero__tagline { max-width: 36rem; }
+  .port-hero--product .port-hero__tagline :global(a) { color: inherit; text-decoration: underline; text-underline-offset: .15em; }
+  @media (max-width: 39.999rem) {
+    .port-hero--product { display: block; }
+    .port-hero--product .port-hero__mark { display: none; }
   }
   /* One pill per row, as wide as the widest, in the top right cell. */
   .port-hero__links :global(.port-links) { display: grid; grid-template-columns: max-content; gap: .5rem; justify-items: stretch; }

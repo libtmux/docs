@@ -143,7 +143,8 @@
    * One key per bar, named for its product and status (`mcp-concept`), so the
    * attribute lists every dismissed id and `global.css` hides each bar whose
    * id it holds. Keys that are not such an id are ignored rather than copied
-   * into an attribute.
+   * into an attribute. Dismissing the early-release bar dismisses the concept
+   * bars too, so a reader answers the one question once (record 0096).
    */
   function applyProductNotices() {
     const prefix = 'libtmux-docs.product-notice.';
@@ -153,6 +154,9 @@
       if (!key || !key.startsWith(prefix) || localStorage.getItem(key) !== 'dismissed') continue;
       const id = key.slice(prefix.length);
       if (/^[a-z]+(?:-[a-z]+)*$/.test(id)) dismissed.push(id);
+    }
+    if (localStorage.getItem('libtmux-docs.release-notice-0.1') === 'dismissed') {
+      for (const id of ['mcp-concept', 'workspace-concept']) if (!dismissed.includes(id)) dismissed.push(id);
     }
     if (dismissed.length) {
       document.documentElement.setAttribute('data-product-notice-dismissed', dismissed.join(' '));
