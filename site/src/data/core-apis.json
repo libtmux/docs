@@ -295,13 +295,10 @@
     "watch": [
       "LibTmux::Server#open_control",
       "LibTmux::ControlConnection#subscribe",
-      "LibTmux::ControlSubscription#next",
-      "LibTmux::ControlEvent#raw"
-    ],
-    "rename-windows": [
       "LibTmux::Session#list_windows",
       "LibTmux::Window#rename",
-      "LibTmux::ControlSubscription#next"
+      "LibTmux::ControlSubscription#next",
+      "LibTmux::ControlEvent#raw"
     ],
     "move-windows": [
       "LibTmux::Session#list_window_links",

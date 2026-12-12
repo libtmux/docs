@@ -43,9 +43,9 @@ describe('the capability showcase data', () => {
     }
   })
 
-  it('shows the Ruby interactive recipe\'s tmux minimum from the pinned source', () => {
-    const shown = portCapabilities('ruby', table, cache).find((entry) => entry.id === 'send-keys')
-    expect(shown?.tmux).toBe('3.6+')
+  it.each(['send-keys', 'run-applications'])('keeps the Ruby example minimum off the %s chip', (id) => {
+    const shown = portCapabilities('ruby', table, cache).find((entry) => entry.id === id)
+    expect(shown?.tmux).toBeUndefined()
     const manifest = JSON.parse(cache['ruby:examples/manifest.json']!.content) as {
       programs: { path: string, api?: { minimum_tmux?: string } }[]
     }
@@ -197,14 +197,18 @@ describe('the capability showcase data', () => {
 
   it.each([
     ['watch', 'examples/api/control.rb', '3.7+'],
-    ['rename-windows', 'examples/api/control.rb', '3.7+'],
     ['move-windows', 'examples/api/move_window.rb', undefined],
     ['set-layouts', 'examples/api/select_layout.rb', undefined],
-    ['run-applications', 'examples/api/run_to_exit.rb', '3.6+'],
+    ['run-applications', 'examples/api/run_to_exit.rb', undefined],
   ] as const)('shows %s for Ruby with its declared tmux floor', (id, file, tmux) => {
     const item = portCapabilities('ruby', table, cache).find((shown) => shown.id === id)
     expect(item).toMatchObject({ file })
     expect(item?.tmux).toBe(tmux)
+  })
+
+  it('offers the Ruby control program once, under Watch for changes', () => {
+    const programs = portCapabilities('ruby', table, cache)
+    expect(programs.filter((item) => item.file === 'examples/api/control.rb').map((item) => item.id)).toEqual(['watch'])
   })
 
   it('shows each program in full, in the maintainer order', () => {
