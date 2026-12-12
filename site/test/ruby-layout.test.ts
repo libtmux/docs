@@ -4,7 +4,7 @@ import { fromMarkdown } from 'mdast-util-from-markdown'
 import { parameterId, SymbolIndex, type ApiModel, type ApiSymbol, type Signature } from '@libtmux/api-model/reference'
 import { apiEntryFields, usesNativeSignatures } from '../src/lib/api-sections'
 import { apiSignatureLayouts, codeWidthFailures, signatureSpans, supportsRubySignatures, typeLayout, type SpanLayout } from '../src/lib/code-layout'
-import { rubyTypeLayout } from '../src/lib/ruby-code-layout'
+import { methodName, rubyTypeLayout } from '../src/lib/ruby-code-layout'
 import { symbolMarkdownWithLayout } from '../src/lib/symbol-markdown'
 
 interface Reference { tools: Record<string, string>; width: number; cases: { id: string; name: string; static: boolean; raw: string; reference: string; stock?: string | null }[] }
@@ -22,7 +22,8 @@ async function layouts(symbol: ApiSymbol) {
 }
 /** Tokens survive layout; only the whitespace between them is the layout's. */
 const compact = (text: string) => text.replace(/\s+/g, '')
-const signatureText = (symbol: ApiSymbol, signature: Signature) => `def ${symbol.modifiers.includes('static') ? 'self.' : ''}${symbol.name}: ${signature.raw}`
+// A method named for an RBS keyword (`type`) is written with backticks, as the layout writes it; the case above pins that rule.
+const signatureText = (symbol: ApiSymbol, signature: Signature) => `def ${symbol.modifiers.includes('static') ? 'self.' : ''}${methodName(symbol.name)}: ${signature.raw}`
 
 describe('Ruby RBS layouts', () => {
   it('reproduces the syntax_tree-rbs layout of every recorded definition', async () => {

@@ -87,7 +87,7 @@ export const WORKSPACE = {
   ruby: {
     verbs: ['load'],
     formats: YAML_JSON,
-    checks: [{ path: 'gems/libtmux-workspace/lib/libtmux/workspace/cli.rb', find: '%w[validate plan load]', absent: ['freeze', 'convert'] },
+    checks: [{ path: 'gems/libtmux-workspace/lib/libtmux/workspace/cli.rb', find: 'libtmux-workspace validate|plan|load', absent: ['freeze', 'convert'] },
       { path: 'gems/libtmux-workspace/lib/libtmux/workspace.rb', find: ['when ".json" then :json', 'when ".yaml", ".yml" then :yaml'] },
     ],
   },

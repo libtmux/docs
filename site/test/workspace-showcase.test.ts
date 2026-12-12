@@ -296,8 +296,8 @@ describe('what each port supports of tmuxp\'s examples', () => {
     expect(identical('go')).toEqual(names.filter((name) => !['plugin-system', 'session-environment'].includes(name)))
     expect(identical('csharp')).toEqual(names.filter((name) => !['plugin-system', '2-pane-vertical'].includes(name)))
     expect(identical('cxx')).toEqual(names.filter((name) => !['plugin-system', 'env-variables', '2-pane-vertical', 'main-pane-height'].includes(name)))
-    // Ruby shows the six the loader reads the way tmuxp does; three more load but are marked unsupported.
-    expect(identical('ruby')).toEqual(['2-pane-vertical', '3-pane', '4-pane', 'session-environment', 'shorthands', 'window-index'])
+    // Ruby shows the nine its loader reads the way tmuxp does; `start-directory` expands `~` from the HOME the caller passes, which its row says.
+    expect(identical('ruby')).toEqual(['2-pane-vertical', '3-pane', '4-pane', 'focus-window-and-panes', 'main-pane-height', 'session-environment', 'shorthands', 'start-directory', 'window-index'])
     expect(identical('julia')).toEqual(names.filter((name) => ['2-pane-synchronized', '2-pane-vertical', '3-pane', '4-pane', 'blank-panes', 'env-variables', 'focus-window-and-panes', 'main-pane-height-percentage', 'main-pane-height', 'pane-shell', 'session-environment', 'shorthands', 'start-directory', 'suppress-history', 'window-index'].includes(name)))
     for (const port of ['java', 'swift']) expect(identical(port), port).toEqual([])
     expect(Object.entries(data.ports.swift!.support.presets).filter(([, row]) => row.tested === 'library-only').map(([name]) => name))

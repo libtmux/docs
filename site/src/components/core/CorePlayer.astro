@@ -73,6 +73,7 @@ const beforeText = capability.tmuxBefore.sessions.length === 0 ? 'No tmux server
 const beforeNote = capability.tmuxBefore.sessions.length === 0 ? 'tmux before the first call: no server is running.' : 'tmux before the first call: the server the setup commands started is running.'
 // A call's name and its returned type link to the API reference: this build's version on the port's own site, its default version elsewhere.
 const links = { version: process.env.LIBTMUX_DOCS_PORT === port ? buildTarget(process.env).version : undefined, code: shownViews.map((view) => homeProgram(example, view)).join('\n') }
+const valueVerbs = { yield: 'yielded', observation: 'recorded' } as const
 const callLinks = new Map(steps.map((step) => [step.label, callHref(port, step.label, links)]))
 // The note under the drawing starts with the call it follows; that name links too.
 const noteParts = (index: number) => {
@@ -109,7 +110,7 @@ const tips = steps.map((step, index) => ({ call: step.label, text: noteParts(ind
         return (
           <li class="core-result" data-result={index + 1} data-off={index + 1 === openingFrame ? undefined : ''} aria-current={index + 1 === openingFrame ? 'step' : undefined}>
             <p class="core-result__title">
-              <span>{callLinks.get(step.label) ? <a href={callLinks.get(step.label)}><code>{step.label}</code></a> : <code>{step.label}</code>} returned <code>{typeText(port, step.type, links).map((part) => part.href ? <a href={part.href}>{part.text}</a> : part.text)}</code></span>
+              <span>{callLinks.get(step.label) ? <a href={callLinks.get(step.label)}><code>{step.label}</code></a> : <code>{step.label}</code>} {step.valueKind ? valueVerbs[step.valueKind] : 'returned'} <code>{typeText(port, step.type, links).map((part) => part.href ? <a href={part.href}>{part.text}</a> : part.text)}</code></span>
             </p>
             <div class="core-result__value" data-full={shown.more > 0 ? returnedText(step) : undefined}>
               <Code code={shown.text} lang="json" frame="none" wrap />

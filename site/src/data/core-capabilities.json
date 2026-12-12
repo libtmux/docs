@@ -161,13 +161,17 @@
         },
         {
           "file": "test/support/installed_gems.rb",
-          "contains": "assert_equal entry.dig(\"api\", \"output\")"
+          "contains": [
+            "entry.dig(\"api\", \"output\")",
+            "assert_equal expected.b, output.b"
+          ]
         }
       ]
     },
     "send-keys": {
       "file": "examples/api/capture.rb",
       "lang": "ruby",
+      "tmux": "3.6+",
       "ci": {
         "workflow": ".github/workflows/compatibility.yml",
         "job": "cell",
@@ -178,11 +182,17 @@
       "checkedBy": [
         {
           "file": "examples/api/capture.rb",
-          "contains": "raise \"Expected output is absent from the pane\" unless captured.include?(\"libtmux capture ready\")"
+          "contains": [
+            "raise \"CLI exited with status #{status}\" unless status == 0",
+            "raise \"CLI did not greet Ada\" unless greeting"
+          ]
         },
         {
           "file": "examples/manifest.json",
-          "contains": "\"output\": \"libtmux capture ready\\n\""
+          "contains": [
+            "\"minimum_tmux\": \"3.6\"",
+            "\"output\": \"Hello, Ada!\\n\""
+          ]
         },
         {
           "file": "scripts/matrix/matrix",
@@ -198,7 +208,10 @@
         },
         {
           "file": "test/support/installed_gems.rb",
-          "contains": "assert_equal entry.dig(\"api\", \"output\")"
+          "contains": [
+            "entry.dig(\"api\", \"output\")",
+            "assert_equal expected.b, output.b"
+          ]
         }
       ]
     }

@@ -19133,6 +19133,20 @@
   },
   {
    "port": "ruby",
+   "symbol": "LibTmux::Async::Server.open",
+   "page": "/ruby/latest/guides/async/",
+   "title": "Async",
+   "section": "guides"
+  },
+  {
+   "port": "ruby",
+   "symbol": "LibTmux::Async::Server.start",
+   "page": "/ruby/latest/guides/async/",
+   "title": "Async",
+   "section": "guides"
+  },
+  {
+   "port": "ruby",
    "symbol": "LibTmux::Async::Server#open_control",
    "page": "/ruby/latest/guides/async/",
    "title": "Async",
@@ -19256,6 +19270,34 @@
    "page": "/ruby/latest/topics/errors-and-exceptions/",
    "title": "Ownership and errors",
    "section": "topics"
+  },
+  {
+   "port": "ruby",
+   "symbol": "LibTmux::Capabilities::Command#command",
+   "page": "/ruby/latest/mcp/source-guide/",
+   "title": "MCP server guide",
+   "section": "mcp"
+  },
+  {
+   "port": "ruby",
+   "symbol": "LibTmux::Capabilities::Feature#error",
+   "page": "/ruby/latest/mcp/topics/snapshots-and-references/",
+   "title": "Snapshots, cursors, and references",
+   "section": "ports"
+  },
+  {
+   "port": "ruby",
+   "symbol": "LibTmux::Capabilities#version",
+   "page": "/ruby/latest/workspace/cli/validate/",
+   "title": "validate",
+   "section": "ports"
+  },
+  {
+   "port": "ruby",
+   "symbol": "LibTmux::Capabilities#workarounds",
+   "page": "/ruby/latest/mcp/source-guide/",
+   "title": "MCP server guide",
+   "section": "mcp"
   },
   {
    "port": "ruby",
@@ -19673,13 +19715,6 @@
   {
    "port": "ruby",
    "symbol": "LibTmux::Pane#send_text",
-   "page": "/ruby/latest/guides/core/",
-   "title": "Server bindings",
-   "section": "guides"
-  },
-  {
-   "port": "ruby",
-   "symbol": "LibTmux::Pane#send_text",
    "page": "/ruby/latest/guides/getting-started/",
    "title": "Getting started",
    "section": "guides"
@@ -19697,6 +19732,13 @@
    "page": "/ruby/latest/guides/core/",
    "title": "Server bindings",
    "section": "guides"
+  },
+  {
+   "port": "ruby",
+   "symbol": "LibTmux::PaneSnapshot#dead_status",
+   "page": "/ruby/latest/examples/recipes/",
+   "title": "Recipes",
+   "section": "examples"
   },
   {
    "port": "ruby",
@@ -19945,6 +19987,13 @@
   },
   {
    "port": "ruby",
+   "symbol": "LibTmux::Session#id",
+   "page": "/ruby/latest/workspace/source-guide/",
+   "title": "Workspace guide",
+   "section": "workspace"
+  },
+  {
+   "port": "ruby",
    "symbol": "LibTmux::Session#link_window",
    "page": "/ruby/latest/guides/core/",
    "title": "Server bindings",
@@ -19977,6 +20026,13 @@
    "page": "/ruby/latest/concepts/transports/",
    "title": "Execution modes",
    "section": "concepts"
+  },
+  {
+   "port": "ruby",
+   "symbol": "LibTmux::SubscriptionOverflow",
+   "page": "/ruby/latest/examples/recipes/",
+   "title": "Recipes",
+   "section": "examples"
   },
   {
    "port": "ruby",
@@ -22502,9 +22558,37 @@
   },
   {
    "port": "ruby",
+   "text": "injected failure in summarize (résumé)",
+   "page": "/ruby/latest/examples/recipes/",
+   "line": 316,
+   "why": "not defined in the stated port"
+  },
+  {
+   "port": "ruby",
    "text": "Enumerable",
    "page": "/ruby/latest/guides/getting-started/",
    "line": 15,
+   "why": "not defined in the stated port"
+  },
+  {
+   "port": "ruby",
+   "text": "Ada",
+   "page": "/ruby/latest/guides/getting-started/",
+   "line": 37,
+   "why": "not defined in the stated port"
+  },
+  {
+   "port": "ruby",
+   "text": "Ada",
+   "page": "/ruby/latest/guides/getting-started/",
+   "line": 104,
+   "why": "not defined in the stated port"
+  },
+  {
+   "port": "ruby",
+   "text": "steps[].arguments.cwd",
+   "page": "/ruby/latest/workspace/source-guide/",
+   "line": 113,
    "why": "not defined in the stated port"
   },
   {

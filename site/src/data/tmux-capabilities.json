@@ -24,11 +24,27 @@
   "ports": {
     "ruby": {
       "repo": "libtmux/libtmux-ruby",
-      "revision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "revision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
       "floor": {
         "minimum": "3.3a"
       },
       "capabilities": [
+        {
+          "id": "owned-terminal-program",
+          "name": "Owned terminal program",
+          "summary": "Run literal argv in an owned terminal and retain its final screen on the bound daemon.",
+          "since": "3.7",
+          "handling": "refuse",
+          "error": "LibTmux::UnsupportedFeatureError",
+          "apis": [
+            "LibTmux.start_program",
+            "LibTmux.run_program",
+            "LibTmux::Server#start_program",
+            "LibTmux::Async.start_program",
+            "LibTmux::Async.run_program"
+          ],
+          "commands": []
+        },
         {
           "id": "control-mode",
           "name": "Control mode",
@@ -38,9 +54,7 @@
           "error": "LibTmux::UnsupportedFeatureError",
           "apis": [
             "LibTmux::Server#open_control",
-            "LibTmux::Async::Server#open_control",
-            "LibTmux::ControlConnection.open",
-            "LibTmux::ControlConnection.new"
+            "LibTmux::Async::Server#open_control"
           ],
           "commands": [
             {

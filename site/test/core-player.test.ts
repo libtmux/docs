@@ -4,7 +4,7 @@ import { Window } from 'happy-dom'
 import { ModuleKind, ScriptTarget, transpileModule } from 'typescript'
 import { afterEach, describe, expect, it } from 'vitest'
 import { capabilityExample, coreFrames, coreRecordingFor, paneActivity, payoffStep, playableCapability, returnedShown, returnedText, stepChanges, stepNote, tmuxChanges, viewSteps, visibleCommands } from '../src/lib/core-player'
-import type { CoreCapability } from '../src/lib/core-recording'
+import type { CoreCapability, CoreStep } from '../src/lib/core-recording'
 import { hasResult, populated, restStep } from '../src/lib/mcp-replay'
 import { mcpShowcase } from '../src/lib/mcp-showcase'
 import { statementLines, syntaxOf } from '../src/lib/core-statement'
@@ -420,10 +420,12 @@ describe('the player component', () => {
   // The page's script imports the shared player; the stand-in `require` hands it the player's own source, evaluated beside it.
   const script = `var exports = {};\nvar playerExports = {};\n(function (exports) {\n${commonjs(readFileSync(new URL('../src/lib/replay-player.ts', import.meta.url), 'utf8'))}\n})(playerExports);\nvar require = function (name) { if (/replay-player$/.test(name)) return playerExports; throw new Error('unexpected import ' + name) };\n${commonjs(/<script>([\s\S]*?)<\/script>/.exec(component)![1]!)}`
 
-  async function mount({ run = false, reduced = true, autoplay = false, intersect = false, single = false, search = '', share }: { run?: boolean; reduced?: boolean; autoplay?: boolean; intersect?: boolean; single?: boolean; search?: string; share?: number } = {}) {
+  async function mount({ run = false, reduced = true, autoplay = false, intersect = false, single = false, search = '', share, origins }: { run?: boolean; reduced?: boolean; autoplay?: boolean; intersect?: boolean; single?: boolean; search?: string; share?: number; origins?: NonNullable<CoreStep['valueKind']>[] } = {}) {
     const { recording, capability: recordedCapability } = await recorded()
     // `share` makes that step (zero-based) call what the step before it calls, so two steps resolve to one line.
-    const capability = share === undefined ? recordedCapability : { ...recordedCapability, steps: recordedCapability.steps.map((step, index) => (index === share ? { ...step, anchor: recordedCapability.steps[index - 1]!.anchor } : step)) }
+    // `origins` gives the steps, from the first, where their value came from.
+    const shared = share === undefined ? recordedCapability : { ...recordedCapability, steps: recordedCapability.steps.map((step, index) => (index === share ? { ...step, anchor: recordedCapability.steps[index - 1]!.anchor } : step)) }
+    const capability = origins === undefined ? shared : { ...shared, steps: shared.steps.map((step, index) => (origins[index] ? { ...step, valueKind: origins[index] } : step)) }
     const win = new Window({ url: `https://libtmux.org/go/latest/${search}` })
     windows.push(win)
     win.document.body.innerHTML = await renderAstroTemplate(await template, { props: { port: 'go', language: 'Go', example: single ? { ...example, singleView: 'This program has one view.' } : example, recording, capability, autoplay } })
@@ -928,6 +930,12 @@ describe('the player component', () => {
     click(win, copy)
     await new Promise((resolve) => setTimeout(resolve, 0))
     expect(written.at(-1)).toBe(code('errors'))
+  })
+
+  it('says where a step\'s value came from: a call returns it, a block yields it, several calls observe it', async () => {
+    const { document } = await mount({ origins: ['yield', 'observation'] })
+    const verbs = [...document.querySelectorAll('.core-result[data-result] .core-result__title > span')].slice(0, 3).map((title) => (title.textContent ?? '').replace(/^\S+(?: \S+)*? (returned|yielded|recorded) .*$/, '$1'))
+    expect(verbs).toEqual(['yielded', 'recorded', 'returned'])
   })
 
   it('says a copy failed, and keeps the reader able to select the code', async () => {

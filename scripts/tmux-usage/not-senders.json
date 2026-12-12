@@ -3442,6 +3442,26 @@
     },
     {
       "port": "ruby",
+      "owner": "Pane",
+      "names": [
+        "wait_for_text"
+      ],
+      "commands": [
+        "wait-for"
+      ],
+      "kind": "other-command",
+      "why": "wait_for_text polls the pane with capture-pane until the text is on screen; it sends no wait-for.",
+      "evidence": [
+        {
+          "at": "gems/libtmux/lib/libtmux/text_wait.rb",
+          "has": [
+            "\"capture-pane\", \"-p\", \"-J\", \"-t\", pane_id"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "ruby",
       "owner": "PaneSnapshot",
       "names": [
         "capture_id"
@@ -3574,6 +3594,32 @@
           "at": "gems/libtmux/lib/libtmux/owned.rb",
           "has": [
             "\"-u\", \"-D\""
+          ]
+        }
+      ]
+    },
+    {
+      "port": "ruby",
+      "owner": "Server",
+      "names": [
+        "start_program"
+      ],
+      "commands": [
+        "start-server"
+      ],
+      "kind": "no-send",
+      "why": "Server#start_program hands its argv to a terminal program on a daemon the server is already bound to; it sends no start-server command.",
+      "evidence": [
+        {
+          "at": "gems/libtmux/lib/libtmux/program.rb",
+          "has": [
+            "LibTmux.start_program(argv, **options, server: self, &block)"
+          ]
+        },
+        {
+          "at": "gems/libtmux/lib/libtmux/program.rb",
+          "has": [
+            "Program.__send__(:start_with, nil, argv, **options, &block)"
           ]
         }
       ]
