@@ -44,7 +44,8 @@ const quickstart = QUICKSTARTS[port]?.complete
 const quickstartCapability = CAPABILITIES.find((item) => item.id === (quickstart?.capability ?? 'typed-graph'))
 if (!quickstartCapability) throw new Error(`CoreShowcase: ${port} names an unknown quickstart capability`)
 // The quickstart is the panel for its capability, so a port table entry for the same capability is not a second panel: the script selects panels by id.
-const programs = portCapabilities(port, TABLE as CapabilityTable, SOURCES as Record<string, CachedSource>).filter((item) => !quickstart || item.id !== quickstartCapability.id)
+const sources = SOURCES as Record<string, CachedSource>
+const programs = portCapabilities(port, TABLE as CapabilityTable, sources).filter((item) => !quickstart || item.id !== quickstartCapability.id)
 const quickstartCode = quickstart ? homeProgram(quickstart, 'full') : ''
 // A recording of this program, run for real, makes the first capability a player; without one the program stands alone.
 const player = quickstart ? await playableCapability(port, quickstartCapability.id, quickstartCode) : undefined
@@ -60,13 +61,13 @@ const hang = Math.max(
 )
 const shown = [
   ...(quickstart ? [{ ...quickstartCapability, quickstart: true as const, tmux: undefined as string | undefined }] : []),
-  ...programs.map((item) => ({ ...item, quickstart: false as const, instructions: capabilityInstructions(port, item) })),
+  ...programs.map((item) => ({ ...item, quickstart: false as const, instructions: capabilityInstructions(port, item, sources) })),
 ]
 const version = buildTarget(process.env).version
 const apis = new Map(shown.map((item) => [item.id, listApis ? apisUsed(port, CORE_APIS[port]?.[item.id] ?? [], item.quickstart ? quickstartCode : item.code, version, `${port}/${item.id}`) : { shown: [], more: 0, moreHref: '' }]))
 const cachedSource = (id: CapabilityId) => {
   const file = programs.find((program) => program.id === id)!.file
-  const cached = (SOURCES as Record<string, CachedSource>)[capabilityCacheKey(port, file)]!
+  const cached = sources[capabilityCacheKey(port, file)]!
   return { repository: cached.repository, revision: cached.revision }
 }
 // A capability an address names (`?capability=`) shows from the first paint: the inline script below marks the showcase before its panels parse, and these rules show the marked panel.
@@ -116,11 +117,13 @@ const paintScript = `(function(){try{var r=document.currentScript.parentElement,
         : <Code code={item.code} lang={item.lang} title={item.file} frame="code" />}
       {item.instructions && <details class="core-showcase__run">
         <summary>Run this example</summary>
-        {item.instructions.gemfile.intro && <ProseText port={port} text={item.instructions.gemfile.intro} />}
-        <Code code={item.instructions.gemfile.code.trimEnd()} lang="ruby" title="Gemfile" frame="code" />
+        {item.instructions.setup.intro && <ProseText port={port} text={item.instructions.setup.intro} />}
+        {item.instructions.setup.lang === 'ruby'
+          ? <Code code={item.instructions.setup.code.trimEnd()} lang="ruby" title="Gemfile" frame="code" />
+          : <Code code={item.instructions.setup.code.trimEnd()} lang="console" frame="none" />}
         {item.instructions.program.intro && <ProseText port={port} text={item.instructions.program.intro} />}
         <p><a href={item.sourceUrl}>View source</a></p>
-        <h3>Install and run</h3>
+        <h3>{port === 'ruby' ? 'Install and run' : 'Run'}</h3>
         <Code code={item.instructions.run.code.trimEnd()} lang="console" frame="none" />
         <h3>Expected output</h3>
         <Code code={item.instructions.output.code.trimEnd()} lang="text" frame="none" />

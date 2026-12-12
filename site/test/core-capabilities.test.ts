@@ -630,7 +630,13 @@ describe('the showcase component', () => {
       const panel = go.querySelector(`[data-capability-panel="${id}"]`)!
       expect(panel.querySelector('[data-core-player]')!.getAttribute('data-core-player'), id).toBe(id)
       expect(panel.querySelector('[data-core-player]')!.getAttribute('data-options'), 'no toggles for a program with one view').toBe('false')
-      expect(panel.querySelector('[data-code]'), `${id} is not also drawn as a plain block`).toBeNull()
+      expect(panel.querySelector(':scope > [data-code]'), `${id} is not also drawn as a plain block`).toBeNull()
+      const run = panel.querySelector('.core-showcase__run')!
+      expect(run.textContent).toContain('tmux 3.7 or newer')
+      expect(run.textContent).toContain(`go get github.com/libtmux/libtmux-go/tmux@${model('go').revision}`)
+      expect(run.textContent).toContain('TMUX_TMPDIR="$dir" go run .')
+      expect(run.textContent).toContain(id === 'watch' ? 'heard the rename' : 'stdout is a terminal')
+      expect(run.querySelector('a[href*="/blob/"]')?.getAttribute('href')).toContain(`/${model('go').revision}/`)
     }
     const ruby = await render('ruby')
     const items = portCapabilities('ruby', table, cache)
@@ -651,6 +657,14 @@ describe('the showcase component', () => {
     expect(ruby.querySelector('[data-capability-panel="send-keys"] .core-showcase__run')?.textContent).toContain('Hello, Ada!')
     // rs records its send-keys program, but not create-windows, whose values the recorder cannot reach.
     const rs = await render('rs')
+    for (const item of portCapabilities('rs', table, cache)) {
+      const run = rs.querySelector(`[data-capability-panel="${item.id}"] .core-showcase__run`)!
+      expect(run.textContent).toContain('cargo init')
+      expect(run.textContent).toContain('src/main.rs')
+      expect(run.textContent).toContain('cargo run --quiet')
+      expect(run.textContent).toContain(item.id === 'send-keys' ? 'input: C-c is text' : 'creation: 2 windows, 4 panes')
+      expect([...run.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toContain(item.sourceUrl)
+    }
     expect(rs.querySelector('[data-capability-panel="send-keys"] [data-core-player]')!.getAttribute('data-core-player')).toBe('send-keys')
     expect(rs.querySelector('[data-capability-panel="create-windows"] [data-core-player]'), 'no recording, no player').toBeNull()
     expect(rs.querySelector('[data-capability-panel="create-windows"] [data-code]')).not.toBeNull()

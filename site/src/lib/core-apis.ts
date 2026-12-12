@@ -11,7 +11,8 @@
  */
 import DATA from '../data/core-apis.json'
 import { API_MODELS, publicApiSymbol, referenceHref } from './api-models.ts'
-import type { ShownCapability } from './core-capabilities.ts'
+import { capabilityCacheKey, type ShownCapability } from './core-capabilities.ts'
+import type { CachedSource } from './example-source.ts'
 import { PORT_BY_SLUG, referenceUrl } from './ports.ts'
 
 /** The language each port's examples are written in. */
@@ -30,17 +31,39 @@ export type ApiUseBinding = string | readonly (string | ApiAliasChoice)[]
 
 export const CORE_APIS: Readonly<Record<string, Readonly<Record<string, readonly ApiUseBinding[]>>>> = DATA
 
-/** Reuse an API example's Bundler setup and output only for the exact program it documents. */
-export function capabilityInstructions(port: string, item: ShownCapability) {
-  if (port !== 'ruby') return
-  for (const symbol of API_MODELS.ruby.symbols) {
+/** Keep the setup and expected output bound to the program on screen. */
+export function capabilityInstructions(port: string, item: ShownCapability, sources: Readonly<Record<string, CachedSource>>) {
+  if (port === 'go' && (item.id === 'watch' || item.id === 'run-applications')) {
+    const source = sources[capabilityCacheKey(port, item.file)]
+    const output = sources[capabilityCacheKey(port, item.file.replace(/[^/]+$/, 'output.txt'))]
+    if (!source || source.content.trimEnd() !== item.source || !output || output.revision !== source.revision || !item.tmux) return
+    const minimum = item.tmux.replace(/\+$/, '')
+    const seq = item.id === 'run-applications' ? ' The command also uses `seq`.' : ''
+    return {
+      setup: {
+        lang: 'console',
+        intro: `Use Go 1.26 or newer and tmux ${minimum} or newer on Unix.${seq} Start in an empty directory.`,
+        code: `$ go mod init example.com/libtmux-demo &&\n  go get github.com/${source.repository}/tmux@${source.revision}`,
+      },
+      program: { intro: 'Save the program above as `main.go`. Run it with a private socket directory so it cannot reuse an existing server.' },
+      run: { code: `$ (
+  set -eu
+  dir=$(mktemp -d /tmp/libtmux.XXXXXXXX)
+  trap 'rm -rf "$dir"' EXIT
+  TMUX_TMPDIR="$dir" go run .
+)` },
+      output: { code: output.content },
+    }
+  }
+  if (port !== 'ruby' && port !== 'rs') return
+  for (const symbol of API_MODELS[port].symbols) {
     const blocks = symbol.doc?.examples
     if (!blocks) continue
     const index = blocks.findIndex((block) => block.sourceUrl === item.sourceUrl && block.code.replace(/\n$/, '') === item.source)
     if (index < 1) continue
-    const [gemfile, program, run, output] = blocks.slice(index - 1, index + 3)
-    if (gemfile?.lang === 'ruby' && program?.lang === 'ruby' && run?.lang === 'console' && output?.lang === 'text') {
-      return { gemfile, program, run, output }
+    const [setup, program, run, output] = blocks.slice(index - 1, index + 3)
+    if (setup?.lang === (port === 'ruby' ? 'ruby' : 'console') && program?.lang === item.lang && run?.lang === 'console' && output?.lang === 'text') {
+      return { setup, program, run, output }
     }
   }
 }
