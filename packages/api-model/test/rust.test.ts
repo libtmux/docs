@@ -458,6 +458,24 @@ describe('Rust crate-relative paths in a signature', () => {
 })
 
 describe('Rust doc attributes among doc comment lines', () => {
+  it('keeps a list in the body even when the overview is missing or runs into the list', async () => {
+    const symbols = await extract(`/// - Pipe: [\`pipe\`]
+/// - Read: [\`capture\`]
+pub struct Pane {}
+
+/// An attached session.
+/// 1. Move to the next window.
+/// 2. Select a pane.
+pub struct Session {}
+`)
+    expect(symbols.find((item) => item.name === 'Pane')?.doc).toMatchObject({
+      summary: '', body: '- Pipe: [`pipe`]\n- Read: [`capture`]',
+    })
+    expect(symbols.find((item) => item.name === 'Session')?.doc).toMatchObject({
+      summary: 'An attached session.', body: '1. Move to the next window.\n2. Select a pane.',
+    })
+  })
+
   it('keeps the whole doc block across a feature-gated doc line and skips an attribute that writes none', async () => {
     const symbols = await extract(`/// One pane.
 ///

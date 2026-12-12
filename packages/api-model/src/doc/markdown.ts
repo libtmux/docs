@@ -302,11 +302,15 @@ export function parseMarkdownDocFull(raw: string | MarkdownDocLine[], defaultLan
   closeTag()
 
   const text = prose.join('\n').trim()
-  const [summary, ...rest] = text.split(/\n\s*\n/)
+  const [first, ...rest] = text.split(/\n\s*\n/)
+  // Rustdoc often puts a method list directly below the overview, with no blank line.
+  const list = defaultLang === 'rust' ? first.search(/^\s*(?:[-*+]|\d+[.)])\s+/m) : -1
+  const summary = list < 0 ? first : first.slice(0, list)
+  if (list >= 0) rest.unshift(first.slice(list))
 
   return {
     doc: {
-      summary: (summary ?? '').replace(/\s+/g, ' ').trim(),
+      summary: summary.replace(/\s+/g, ' ').trim(),
       body: rest.join('\n\n').trim() || undefined,
       examples: examples.length ? dropAdjacentRepeats(examples) : undefined,
       admonitions: admonitions.length ? admonitions : undefined,
