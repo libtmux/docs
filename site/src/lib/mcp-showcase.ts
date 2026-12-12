@@ -1,9 +1,10 @@
 import { mcpObjects } from './mcp-catalog'
 import { PORT_BY_SLUG, portPageUrl } from './ports'
-import { EXAMPLES, STALE_TARGET, type ExampleStep } from './mcp-examples.ts'
-import { contractOf, sameContract, statesOutputs, type ToolContract } from './mcp-contract.ts'
+import { EXAMPLES } from './mcp-examples.ts'
+import { statesOutputs, type ToolContract } from './mcp-contract.ts'
 import { replayFrames, type Frame } from './mcp-replay'
-import { hasState, recordingStateProblems, type TmuxState } from './mcp-tmux-state.ts'
+import { recordingHolds, recordingProblem, stepResult, type RecordingProblem } from './mcp-recording.ts'
+import { hasState, type TmuxState } from './mcp-tmux-state.ts'
 
 export { EXAMPLES }
 
@@ -246,58 +247,8 @@ export function abbreviate(value: unknown, depth = 0): unknown {
   return value
 }
 
-/** What a step answered: the structured result when the server sent one, else its text. */
-function stepResult(step: Transcript['steps'][number]): unknown {
-  if (step.structuredContent !== undefined) return step.structuredContent
-  return step.content.map((part) => part.text ?? '').join('\n')
-}
-
-/**
- * The lists of tool names a recorded result states, such as the enabled tools
- * Ruby's `tmux_capabilities` returns: a list of strings, at any depth, that
- * names every tool the session called. A tool the session called was enabled
- * when it was recorded, so a list of the server's tools includes it.
- */
-function listedTools(value: unknown, called: readonly string[]): string[][] {
-  if (Array.isArray(value)) {
-    const lists = value.length > 1 && value.every((item) => typeof item === 'string') && called.every((name) => value.includes(name)) ? [value as string[]] : []
-    return [...lists, ...value.flatMap((item) => listedTools(item, called))]
-  }
-  return value && typeof value === 'object' ? Object.values(value).flatMap((item) => listedTools(item, called)) : []
-}
-
-/**
- * Whether a recording still describes the server a snapshot documents.
- *
- * The snapshot's revision need not be the recording's. A port's own build
- * regenerates the snapshot at the port's head (`gen-mcp-protocol.mjs
- * --source-bound`), which need not be the commit the session was recorded
- * at. The recording stays shown while the calls are the example's, none
- * failed, every tool it called is still advertised with the input and output
- * schemas the transcript recorded, and any list of tools a result states is
- * the set the snapshot advertises. Matching schemas do not make the values
- * equal; the page says so.
- *
- * A recording that stores tmux's state holds only if every step and the start
- * store one and each describes the session the calls made
- * (`recordingStateProblems`); a recording that stores none is drawn from its
- * results. One that rewrites the generation holds only if it also says which
- * tool listed it and that the server refuses the token as `stale_target`.
- */
-export function recordingHolds(transcript: Transcript, steps: readonly ExampleStep[], advertised: ReadonlyMap<string, ProtocolTool>): boolean {
-  const called = [...new Set(transcript.steps.map((step) => step.tool))]
-  const rewritten = transcript.sandbox.rewritten
-  return transcript.steps.length === steps.length
-    && recordingStateProblems(transcript).length === 0
-    && (!rewritten?.generation || (called.includes(rewritten.generationListedBy ?? '') && rewritten.generationRefusedAs === STALE_TARGET))
-    && transcript.steps.every((step, index) => {
-      const tool = advertised.get(step.tool)
-      return !step.isError && step.tool === steps[index]!.tool
-        && JSON.stringify(step.arguments) === JSON.stringify(steps[index]!.arguments)
-        && sameContract(transcript.contracts?.[step.tool], tool && contractOf(tool))
-        && listedTools(stepResult(step), called).every((list) => new Set(list).size === advertised.size && list.every((name) => advertised.has(name)))
-    })
-}
+export { recordingHolds, recordingProblem, stepResult }
+export type { RecordingProblem }
 
 export interface McpShowcase {
   port: string

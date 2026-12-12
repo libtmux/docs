@@ -1,11 +1,14 @@
-import { readdirSync, readFileSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { Window } from 'happy-dom'
 import { createComponent, renderTemplate } from 'astro/runtime/server/index.js'
 import { afterEach, describe, expect, it } from 'vitest'
 import { contractOf, contractsOf, sameContract, sameContracts, type ToolContract } from '../src/lib/mcp-contract'
 import { MCP_REFERENCE, mcpReferenceRoutes } from '../src/lib/mcp-reference'
 import {
-  abbreviate, buildShowcase, CAPABILITY_KEY, replyParagraphs, transcriptFor, EXAMPLES, mcpShowcase, protocolSnapshot, recordingHolds, showcaseHeadings, TIERS, toolHeadings, toolPurposes, toolTier,
+  abbreviate, buildShowcase, CAPABILITY_KEY, replyParagraphs, transcriptFor, EXAMPLES, mcpShowcase, protocolSnapshot, recordingHolds, recordingProblem, showcaseHeadings, TIERS, toolHeadings, toolPurposes, toolTier,
   type McpShowcase, type ProtocolSnapshot, type ProtocolTool, type Transcript,
 } from '../src/lib/mcp-showcase'
 import { loadAstroTemplate, renderAstroTemplate } from './astro-templates'
@@ -742,6 +745,60 @@ describe('a recording made at an earlier revision', () => {
     const snapshot = changing(onDisk('ts'), 'split_window', (tool) => ({ ...tool, inputSchema: withProperty(tool.inputSchema) }))
     expect(snapshot.revision).toBe(transcript.revision)
     expect(built('ts', snapshot, transcript).example?.recording).toBeUndefined()
+  })
+
+  describe('the condition a stale recording fails (record 0092)', () => {
+    const advertised = (snapshot: ProtocolSnapshot) => new Map(snapshot.protocol.tools.map((tool) => [tool.name, tool]))
+    const requiringOutput = (tool: Tool) => {
+      const output = tool.outputSchema as Schema as Record<string, unknown>
+      return { ...tool, outputSchema: { ...output, properties: { ...(output.properties as object), added_at_head: { type: 'string' } }, required: [...((output.required as string[] | undefined) ?? []), 'added_at_head'] } }
+    }
+
+    it.each(RECORDED)('names no condition for the committed %s recording, and recordingHolds agrees', async (port) => {
+      const transcript = (await transcriptFor(port))!
+      const map = advertised(onDisk(port))
+      expect(recordingProblem(transcript, EXAMPLES[port]!.steps, map)).toBeUndefined()
+      expect(recordingHolds(transcript, EXAMPLES[port]!.steps, map)).toBe(true)
+    })
+
+    it('names sameContract when a recorded tool\'s output schema gains a required property', async () => {
+      const transcript = (await transcriptFor('ts'))!
+      const target = onDisk('ts').protocol.tools.find((tool) => recordedTools(transcript).includes(tool.name) && tool.outputSchema)!
+      const snapshot = changing(atHead(onDisk('ts')), target.name, requiringOutput)
+      const problem = recordingProblem(transcript, EXAMPLES.ts!.steps, advertised(snapshot))
+      expect(problem?.condition).toBe('sameContract')
+      expect(problem?.detail).toContain(target.name)
+      expect(recordingHolds(transcript, EXAMPLES.ts!.steps, advertised(snapshot))).toBe(false)
+    })
+
+    it('names the step count, the tool or arguments, and the listed tools', async () => {
+      const transcript = (await transcriptFor('ts'))!
+      const steps = EXAMPLES.ts!.steps
+      const map = advertised(onDisk('ts'))
+      expect(recordingProblem(transcript, steps.slice(1), map)?.condition).toBe('step count')
+      expect(recordingProblem(transcript, steps.map((step, index) => (index ? step : { ...step, arguments: { ...step.arguments, extra: 1 } })), map)?.condition).toBe('tool or argument mismatch')
+      expect(recordingProblem({ ...transcript, steps: transcript.steps.map((step, index) => (index ? step : { ...step, isError: true })) }, steps, map)?.condition).toBe('tool or argument mismatch')
+      const ruby = (await transcriptFor('ruby'))!
+      const rubyMap = advertised(onDisk('ruby'))
+      rubyMap.set('tmux_added_at_head', { ...[...rubyMap.values()][0]!, name: 'tmux_added_at_head' })
+      expect(recordingProblem(ruby, EXAMPLES.ruby!.steps, rubyMap)?.condition).toBe('listedTools')
+    })
+
+    it('prints a GitHub Actions warning naming the port and the condition from the build script, and stays quiet when the recording holds', async () => {
+      const dir = mkdtempSync(join(tmpdir(), 'mcp-recording-'))
+      try {
+        const transcript = (await transcriptFor('ts'))!
+        const target = onDisk('ts').protocol.tools.find((tool) => recordedTools(transcript).includes(tool.name) && tool.outputSchema)!
+        writeFileSync(join(dir, 'stale.json'), JSON.stringify(changing(atHead(onDisk('ts')), target.name, requiringOutput)))
+        writeFileSync(join(dir, 'fresh.json'), JSON.stringify(atHead(onDisk('ts'))))
+        const run = (snapshot: string) => execFileSync('node', [new URL('../../scripts/check-mcp-recording.mjs', import.meta.url).pathname, '--port', 'ts', '--snapshot', join(dir, snapshot)], { encoding: 'utf8' })
+        const warning = run('stale.json')
+        expect(warning).toMatch(/^::warning title=ts MCP recording is stale::ts: .*\(sameContract: /)
+        expect(warning).toContain('gen-mcp-transcript.mjs --port ts')
+        expect(warning.trim().split('\n')).toHaveLength(1)
+        expect(run('fresh.json')).not.toContain('::warning')
+      } finally { rmSync(dir, { recursive: true, force: true }) }
+    })
   })
 
   it('keeps the recording when only a tool the example does not call changes', async () => {
