@@ -916,7 +916,7 @@ describe('a C page', () => {
 describe('the manual page', () => {
   async function page(slug: string) {
     const template = await loadAstroTemplate('pages/tmux/[version]/manual/[...slug].astro', {
-      real: ['components/tmux/TmuxUsage.astro', 'components/api/ApiBadge.astro', 'components/api/SymbolName.astro', 'components/SectionHeading.astro'],
+      real: ['components/tmux/CommandSupport.astro', 'components/tmux/TmuxUsage.astro', 'components/api/ApiBadge.astro', 'components/api/SymbolName.astro', 'components/SectionHeading.astro'],
       // Neither the code highlighter nor the content collection runs outside a build.
       modules: {
         'astro-expressive-code/components': { Code: Object.assign(() => '', { isAstroComponentFactory: true }) },
@@ -956,6 +956,14 @@ describe('the manual page', () => {
       // The entry is a table and the callback a function, so the badges are not one kind throughout.
       expect(new Set(links.map((a) => a.querySelector('.api-nav__kind')!.textContent)).size, slug).toBeGreaterThan(1)
     }
+  })
+
+  it('distinguishes the split-window workaround from a minimum version', async () => {
+    const document = await page('split-window')
+    const heading = document.querySelector('#split-window-release-requirements')!
+    expect(heading.textContent).toContain('Release requirements')
+    expect(heading.nextElementSibling?.querySelector('a')?.textContent).toBe('tmux capabilities')
+    expect(heading.nextElementSibling?.nextElementSibling?.textContent).toContain('Workaround for 3.4')
   })
 
   it('ends with Use from a library, after the C implementation and everything else', async () => {

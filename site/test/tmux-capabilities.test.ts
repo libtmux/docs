@@ -7,7 +7,7 @@ describe('release phrases', () => {
   it('words a floor, an exception and a defective release', () => {
     expect(requirement({ since: '3.7' })).toBe('3.7 and later')
     expect(requirement({ since: '3.3a', except: ['3.4'] })).toBe('3.3a and later, not 3.4')
-    expect(requirement({ releases: ['3.3a', '3.4'] })).toBe('Applies to 3.3a, 3.4')
+    expect(requirement({ releases: ['3.3a', '3.4'] })).toBe('Workaround for 3.3a, 3.4')
   })
 
   it('names the ports only where they disagree', () => {

@@ -59,6 +59,7 @@ const headings = tmuxManualHeadings(version, slug)
 const notes = tmuxCommandNotes(version, slug)
 const implementations = command ? tmuxCommandSources(version, command.name) : []
 const usage = command ? tmuxResolvedUsage(version, command.name) : undefined
+const requirements = command ? commandRows(command.name) : []
 // The command's sections in reading order, for the bar under its summary (the reference layout's section bar).
 const sectionBar = command ? [
   ...(notes ? [{ id: rowAnchor(command.name, 'common uses'), label: 'Common uses' }] : []),
@@ -66,8 +67,8 @@ const sectionBar = command ? [
   { id: rowAnchor(command.name, notes ? 'options' : 'behavior'), label: notes ? 'Options' : 'Behavior' },
   ...(guides.length > 0 ? [{ id: rowAnchor(command.name, 'guides'), label: 'Guides' }] : []),
   ...(implementations.length > 0 ? [{ id: rowAnchor(command.name, 'implementation'), label: 'C implementation' }] : []),
+  ...(requirements.length ? [{ id: rowAnchor(command.name, 'release requirements'), label: 'Release requirements' }] : []),
   ...(tmuxLibrarySection(command.name) ? [{ id: rowAnchor(command.name, 'use from a library'), label: 'Use from a library' }] : []),
-  ...(commandRows(command.name).length > 0 ? [{ id: rowAnchor(command.name, 'optional features'), label: 'Optional features' }] : []),
 ] : []
 const source: PageSource = { repo: TMUX_REPOSITORY, path: 'tmux.1', ref: reference.sourceCommit }
 const manualHtml = command || isManual
@@ -132,6 +133,11 @@ const manualHtml = command || isManual
       <p>Internal declarations in tmux {reference.version}:</p>
       <div class="tmux-usage"><span class="tmux-usage__links">{implementations.map((entry) => <span class="tmux-usage__item"><a href={entry.href}><ApiBadge label={entry.kind} variant="kind" value={entry.kind} compact preview={false} /><code>{entry.name}</code></a></span>)}</span></div>
     </>}
+    {requirements.length > 0 && <>
+      <SectionHeading id={rowAnchor(command.name, 'release requirements')} legacyId={rowAnchor(command.name, 'optional features')}>Release requirements</SectionHeading>
+      <p>See <a href={capabilitiesUrl()}>tmux capabilities</a> for how each library handles older releases and works around defects in <code>{command.name}</code>.</p>
+      <CommandSupport rows={requirements} />
+    </>}
     {tmuxLibrarySection(command.name) && <>
       <SectionHeading id={rowAnchor(command.name, 'use from a library')} legacyId="libraries">Use from a library</SectionHeading>
       {usage ? <>
@@ -141,11 +147,6 @@ const manualHtml = command || isManual
         <p>Each API describes its own defaults, errors and execution model.</p>
         <ul>{equivalents.map((entry) => <li><a href={entry.href}>{entry.name}</a></li>)}</ul>
       </>}
-    </>}
-    {commandRows(command.name).length > 0 && <>
-      <SectionHeading id={rowAnchor(command.name, 'optional features')}>Optional features</SectionHeading>
-      <p>Features of the libtmux libraries that use <code>{command.name}</code> and need a newer tmux than the library's minimum. The <a href={capabilitiesUrl()}>capability map</a> says what each library does on an earlier release.</p>
-      <CommandSupport command={command.name} />
     </>}
   </> : isManual ? <div class="tmux-manual" set:html={manualHtml} /> : <>
     <p>Look up the flags and behavior supported by tmux {reference.version}. Choose the version installed on your machine with <code>tmux -V</code>.</p>
