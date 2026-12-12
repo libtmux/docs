@@ -124,6 +124,36 @@ def stop_process_group(process):
     process.wait()
 
 
+def capture_target(words: list[str]) -> tuple[str, bytes | None] | None:
+    """Recognise a direct capture or one guarded by a daemon and pane check."""
+    if words[:2] == ["if-shell", "-F"] and len(words) == 5:
+        # The successful branch is one tmux argument. Only its pane check
+        # may precede the capture. Never search the fallback or quoted text.
+        guard = re.fullmatch(
+            r"#{&&:#{==:#{pid},([1-9][0-9]*)},#{==:#{start_time},([0-9]+)}}", words[2]
+        )
+        branch = re.fullmatch(
+            r'if-shell -F -t (%[0-9]+) "[^"\n]+" "" "}" ; capture-pane -p -t \1', words[3]
+        )
+        if guard and branch:
+            pane = branch[1]
+            return pane, f"{guard[1]} {guard[2]} {pane}\n".encode("ascii")
+        return None
+
+    if words.count("capture-pane") != 1:
+        return None
+    command = words.index("capture-pane")
+    if command and words[command - 1] != ";":
+        return None
+    capture = words[command + 1 :]
+    if ";" in capture:
+        capture = capture[: capture.index(";")]
+    targets = [capture[i + 1] for i, option in enumerate(capture[:-1]) if option == "-t"]
+    if "-p" in capture and len(targets) == 1 and re.fullmatch(r"%[0-9]+", targets[0]):
+        return targets[0], None
+    return None
+
+
 def native_capture_witness(stdout, captures):
     """Bind raw stdout to the final capture on one unchanged pane generation."""
     if not captures:
@@ -139,6 +169,7 @@ def native_capture_witness(stdout, captures):
         len(statuses) != 5
         or any(type(status) is not int or status != 0 for status in statuses)
         or parsed is None
+        or final.get("guardGenerationHex", generation.hex()) != generation.hex()
         or generation != bytes.fromhex(final["generationAfterHex"])
         or parsed[3].decode("ascii") != final["pane"]
         or before != stdout
@@ -184,6 +215,7 @@ import json, os, re, stat, subprocess, sys
 from pathlib import Path
 
 {inspect.getsource(require_sandbox_directory)}
+{inspect.getsource(capture_target)}
 def refuse(message):
     descriptor = os.open({str(self.selection_refusals)!r},
                          os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
@@ -261,13 +293,10 @@ if endpoint:
                          os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
     os.write(descriptor, (entry + '\\n').encode())
     os.close(descriptor)
-if {record_captures!r} and endpoint and args.count('capture-pane') == 1:
-    capture = args[args.index('capture-pane') + 1:]
-    if ';' in capture:
-        capture = capture[:capture.index(';')]
-    targets = [capture[index + 1] for index, value in enumerate(capture[:-1]) if value == '-t']
-    if '-p' in capture and len(targets) == 1 and re.fullmatch(r'%[0-9]+', targets[0]):
-        pane = targets[0]
+if {record_captures!r} and endpoint:
+    target = capture_target(args[i:])
+    if target is not None:
+        pane, expected_generation = target
         def native(arguments):
             return subprocess.run([{self.binary!r}, *arguments], capture_output=True,
                                   timeout=10, check=False)
@@ -286,6 +315,8 @@ if {record_captures!r} and endpoint and args.count('capture-pane') == 1:
                        generationAfterHex=generation_after.stdout.hex(),
                        beforeHex=before.stdout.hex(), afterHex=after.stdout.hex(),
                        libraryStdoutHex=original.stdout.hex())
+        if expected_generation is not None:
+            witness['guardGenerationHex'] = expected_generation.hex()
         descriptor = os.open({str(self.capture_trace)!r},
                              os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
         os.write(descriptor, (json.dumps(witness) + '\\n').encode())
