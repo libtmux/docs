@@ -13,45 +13,53 @@ import { comparisonTokens, type MemberDiff } from '../../lib/client-modes'
 
 interface Props {
   own: ClientMode
-  other: ClientMode
+  clients: ClientMode[]
   twin: ApiSymbol
   diff: MemberDiff
   hrefFor: (symbol: ApiSymbol) => string
 }
-const { own, other, twin, diff, hrefFor } = Astro.props as Props
+const { own, clients, twin, diff, hrefFor } = Astro.props as Props
 const rows = [...diff.reshaped, ...diff.onlyHere, ...diff.onlyThere].sort((a, b) => a.name.localeCompare(b.name, 'en'))
-const heading = `${own.label} vs ${other.label}`
+const heading = clients.map((client) => client.label).join(' vs ')
+const columns = clients.map(({ id, label }) => id === own.id
+  ? { label, side: 'here' as const, count: diff.onlyHere.length, href: undefined }
+  : { label, side: 'there' as const, count: diff.onlyThere.length, href: hrefFor(twin) })
 ---
 <section class="api-client-compare mt-12" aria-labelledby="api-client-compare">
   <h2 class="api-section-heading text-lg font-semibold" id="api-client-compare">{heading}<HeadingLink href="#api-client-compare" label={`Link to ${heading}`} /></h2>
   <p class="api-client-compare__totals">
     <span><strong>{diff.shared}</strong> shared</span>
-    <span><strong>{diff.onlyThere.length}</strong> only in <a href={hrefFor(twin)}>{other.label}</a></span>
-    <span><strong>{diff.onlyHere.length}</strong> only in {own.label}</span>
+    {columns.map(({ label, count, href }) => (
+      <span><strong>{count}</strong> only in {href ? <a href={href}>{label}</a> : label}</span>
+    ))}
     {diff.asyncOnly > 0 && <span><strong>{diff.asyncOnly}</strong> {diff.asyncOnly === 1 ? 'member differs' : 'members differ'} only by <code>async</code></span>}
     {diff.errorChanges.map((pair) => (
       <span>For <strong>{pair.count}</strong> {pair.count === 1 ? 'method' : 'methods'}, the <code>Result</code> error type is{' '}
-        <code>{pair.here}</code> in {own.label} and <code>{pair.there}</code> in {other.label}.</span>
+        <code>{pair[columns[0].side]}</code> in {columns[0].label} and <code>{pair[columns[1].side]}</code> in {columns[1].label}.</span>
     ))}
   </p>
-  {rows.length > 0 && <div class="api-client-compare__scroll">
+  {rows.length > 0 && <div class="api-client-compare__box">
     <table class="api-client-compare__table">
       <thead>
-        <tr><th scope="col">Member</th><th scope="col">{own.label}</th><th scope="col">{other.label}</th></tr>
+        <tr><th scope="col">Member</th>{columns.map(({ label }) => <th scope="col">{label}</th>)}</tr>
       </thead>
       <tbody>
         {rows.map((row) => {
           const tokens = comparisonTokens(row)
           return (
-          <tr>
-            <th scope="row"><a href={hrefFor((row.here ?? row.there)!)}><code>{row.name}</code></a></th>
-            {[row.here, row.there].map((member, index) => (
-              <td>{member
-                ? <a href={hrefFor(member)}><code>{tokens[index].map(({ text, changed }) => changed && text.trim() ? <mark>{text}</mark> : text)}</code></a>
-                : <span class="api-client-compare__absent">Not in {[own, other][index].label}</span>}
-              </td>
-            ))}
-          </tr>
+            <tr>
+              <th scope="row"><a href={hrefFor((row.here ?? row.there)!)}><code>{row.name}</code></a></th>
+              {columns.map(({ label, side }) => (
+                <td>{row[side] ? (
+                  <>
+                    <span class="api-client-compare__label" aria-hidden="true">{label}</span>
+                    <a href={hrefFor(row[side])}><code>{tokens[side].map(({ text, changed }) => (
+                      <>{text === '<' && <wbr />}{changed && text.trim() ? <mark>{text}</mark> : text}{text === '::' && <wbr />}</>
+                    ))}</code></a>
+                  </>
+                ) : <span class="api-client-compare__absent">Not in {label}</span>}</td>
+              ))}
+            </tr>
           )
         })}
       </tbody>

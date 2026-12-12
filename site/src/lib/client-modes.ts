@@ -161,7 +161,7 @@ function signatureTokens(symbol?: ApiSymbol) {
 export function comparisonTokens(row: MemberDiffRow) {
   const left = signatureTokens(row.here)
   const right = signatureTokens(row.there)
-  if (!row.shape) return [left, right]
+  if (!row.shape) return { here: left, there: right }
 
   // Length of the longest common subsequence from each pair of positions.
   const common = Array.from({ length: left.length + 1 }, () => new Uint32Array(right.length + 1))
@@ -178,7 +178,7 @@ export function comparisonTokens(row: MemberDiffRow) {
     else if (j === right.length || (i < left.length && common[i + 1][j] >= common[i][j + 1])) left[i++].changed = true
     else right[j++].changed = true
   }
-  return [left, right]
+  return { here: left, there: right }
 }
 
 /** The text inside the parenthesis that opens at `open`, skipping strings. */

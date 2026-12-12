@@ -392,6 +392,7 @@ const twins = clientModes && owner && portModel ? twinsOf(clientModes, portModel
 const twin = twins.find((candidate) => candidate.symbol)
 const twinDiff = twin?.symbol && owner && portModel && members.length ? memberDiff(portModel, owner, twin.symbol) : undefined
 // A page with only `async` differences gets no section: the table would be empty.
+const compareClients = clientModes?.clients.filter((client) => client === ownClient || client === twin?.client) ?? []
 const twinDiffers = Boolean(twinDiff && hasComparisonRows(twinDiff))
 const ownFeatures = clientModes && owner ? extraFeatures(clientModes, owner) : []
 // A member's mark names what it needs beyond its page's own requirement.
@@ -410,7 +411,7 @@ const pageSections: ApiSection[] = glossary ? apiGlossaryHeadings(glossaryContex
   ...apiEntrySections(owner, language, index),
   ...apiMemberSections({ fields: fieldsAndRest ? table.rows.length : 0, members: shown.length, label: membersLabel, fieldsLabel: tableHeading, fieldsId: table?.id, groups: showMemberGroups ? memberGroups : [] }),
   ...(otherInherited.length ? [{ id: 'api-inherited', label: 'Inherited members', count: otherInherited.length }] : []),
-  ...(twinDiffers && ownClient && twin ? [{ id: 'api-client-compare', label: `${ownClient.label} vs ${twin.client.label}` }] : []),
+  ...(twinDiffers && ownClient && twin ? [{ id: 'api-client-compare', label: compareClients.map((client) => client.label).join(' vs ') }] : []),
 ] : []
 const relationshipSections = owner && model ? apiRelationshipSections(model, owner) : []
 const paths = (source?.paths ?? []).filter((path) => !owner || path.symbols.some((symbol) => symbol.id === owner.id))
@@ -904,7 +905,7 @@ const bases = owner && 'extends' in owner ? owner.extends ?? [] : []
               </div>
             )}
             {twinDiffers && ownClient && twin?.symbol && twinDiff && (
-              <ApiClientCompare own={ownClient} other={twin.client} twin={twin.symbol} diff={twinDiff} hrefFor={hrefFor} />
+              <ApiClientCompare own={ownClient} clients={compareClients} twin={twin.symbol} diff={twinDiff} hrefFor={hrefFor} />
             )}
 
             {otherInherited.length > 0 && (

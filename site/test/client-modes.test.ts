@@ -84,7 +84,7 @@ describe('a library that offers its interface as several clients', () => {
     expect(diff.reshaped.map((row) => row.name)).toEqual(['accept', 'read', 'with'])
     const template = await loadAstroTemplate('components/api/ApiClientCompare.astro')
     const { document } = parseHtml(await renderAstroTemplate(template, { props: {
-      own: modes.clients[0], other: modes.clients[1], twin: tokioServer, diff, hrefFor: (symbol: ApiSymbol) => '/' + symbol.id,
+      own: modes.clients[0], clients: modes.clients, twin: tokioServer, diff, hrefFor: (symbol: ApiSymbol) => '/' + symbol.id,
     } }))
     expect(document.querySelectorAll('tbody tr')).toHaveLength(3)
     expect(document.querySelector('tbody')?.textContent).not.toContain('OperationError')
@@ -92,6 +92,14 @@ describe('a library that offers its interface as several clients', () => {
     const callback = document.querySelector('tbody tr:last-child')!
     expect([...callback.querySelectorAll('mark')].map((mark) => mark.textContent)).toEqual(['FnOnce', 'async', 'AsyncFnOnce'])
     expect(callback.querySelector('td')?.textContent).toContain('fn with(&self, f: impl FnOnce())')
+    const reverse = parseHtml(await renderAstroTemplate(template, { props: {
+      own: modes.clients[1], clients: modes.clients, twin: blockingServer, diff: memberDiff(compared, tokioServer, blockingServer),
+      hrefFor: (symbol: ApiSymbol) => '/' + symbol.id,
+    } })).document
+    const labels = reverse.querySelectorAll('tbody tr:last-child .api-client-compare__label')
+    expect([...labels].map((label) => label.textContent)).toEqual(['Blocking', 'Tokio'])
+    expect(reverse.querySelector('tbody tr:last-child td a')?.getAttribute('href')).toContain('blocking')
+    expect(reverse.querySelector('tbody tr:nth-child(2) wbr')).not.toBeNull()
   })
 
   it('lists the Cargo features a symbol needs beyond a plain dependency', () => {

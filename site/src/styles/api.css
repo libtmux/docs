@@ -1145,11 +1145,11 @@ html:not([data-js]) .api-build__note { display: none; }
 /* The comparison with the other client: totals, then the members that exist on one side or differ beyond `async`. */
 .api-client-compare__totals { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); margin: var(--space-2) 0 var(--space-4); color: var(--color-muted); font-size: 0.875rem; }
 .api-client-compare__totals strong { color: var(--text-color); font-weight: 600; }
-.api-client-compare__scroll { overflow-x: auto; }
-/* Two signatures side by side need room: below it the table scrolls in its own box rather than breaking names mid-word. */
+.api-client-compare__box { container: client-compare / inline-size; }
+.api-client-compare__label { display: none; }
 .api-client-compare__table {
   width: 100%;
-  min-width: var(--client-compare-min-width);
+  table-layout: fixed;
   border-collapse: separate;
   border-spacing: 0;
   border: 1px solid var(--color-edge);
@@ -1158,13 +1158,25 @@ html:not([data-js]) .api-build__note { display: none; }
 }
 .api-client-compare__table :is(th, td) { padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--color-edge); text-align: start; vertical-align: top; }
 .api-client-compare__table thead th { background: var(--color-background-secondary); color: var(--color-muted); font-weight: 600; white-space: nowrap; }
+.api-client-compare__table thead th:first-child { width: var(--client-compare-member-width); }
 .api-client-compare__table tbody tr:last-child > * { border-bottom: 0; }
 .api-client-compare__table th[scope='row'] { font-weight: inherit; white-space: nowrap; }
-.api-client-compare__table code { font-size: inherit; overflow-wrap: anywhere; }
+.api-client-compare__table code { font-size: inherit; white-space: normal; word-break: normal; overflow-wrap: normal; }
 .api-client-compare__table mark { color: var(--text-color); background: var(--diff-bg); font-weight: 600; }
 .api-client-compare__absent { color: var(--color-muted); }
 /* Every cell links, so the shell's preview dots would underline the whole table; a link shows itself on hover and focus. */
 .api-client-compare__table a[data-link-preview]:not(:hover, :focus-visible) { text-decoration-line: none; }
+@media (pointer: coarse) {
+  .api-client-compare__table a { display: flex; align-items: center; min-block-size: var(--touch-target); }
+}
+/* Keep enough space for the longest method and its receiver in each column. */
+@container client-compare (width < 44rem) {
+  .api-client-compare__table, .api-client-compare__table :is(tbody, tr, th, td) { display: block; }
+  .api-client-compare__table thead { position: absolute; clip-path: inset(50%); inline-size: 0; block-size: 0; overflow: hidden; }
+  .api-client-compare__table th[scope='row'] { background: var(--color-background-secondary); font-weight: 600; }
+  .api-client-compare__table tbody td:first-of-type { border-bottom: 0; }
+  .api-client-compare__label { display: block; margin-block-end: var(--space-1); font-weight: 600; color: var(--color-muted); }
+}
 .api-reference-relationships {
   display: flex;
   flex-wrap: wrap;
