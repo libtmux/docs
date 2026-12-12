@@ -72,14 +72,9 @@ daemon's release before it runs the command. It refuses with an error that
 names the requirement, uses another path, or repairs the result, as the
 feature's entry says. The gate covers that operation only.
 
-A port that publishes a `capabilities.json` records these features there: the
-release each one needs, what the library does on an earlier release, and the
-API and tmux commands involved. The [capability map](/tmux/capabilities/)
-compares the ports, and each port's reference has a capabilities page of its
-own. Both are generated from those files at the revision the reference
-documents, so they name the methods involved and change when the code does. A
-port with no such file at that revision has no entry. That says what the page
-can show, not that the port behaves like another.
+Compare releases on [tmux capabilities](/tmux/capabilities/). Select a
+release to see the port's methods, the commands they send and what happens
+on older releases. Each port records these details in `capabilities.json`.
 
 ## Release candidates
 

@@ -36,10 +36,17 @@ describe('capability pages', () => {
 
   it('keeps the port’s own summaries on its detail page', async () => {
     const document = await page('go')
+    expect(document.querySelector('a[href$="/capabilities.json"]')?.getAttribute('href')).toMatch(/^https:\/\/github\.com\/libtmux\/libtmux-go\/blob\/[0-9a-f]{40}\//)
     const { capabilities, workarounds } = portRows('go')
     for (const row of [...capabilities, ...workarounds]) {
       expect(document.getElementById(row.anchor)?.closest('section')?.textContent).toContain(row.summary)
     }
+  })
+
+  it('distinguishes missing manifests at the documented revision from empty ones', async () => {
+    const document = await page()
+    expect(document.body.textContent).toMatch(/omit [^.]+Swift[^.]+documented revisions lack/)
+    expect(document.body.textContent).toContain('Haskell lists no optional features')
   })
 
   it('names the usual refusal once and keeps release-specific behavior beside its API', async () => {
