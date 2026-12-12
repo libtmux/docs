@@ -195,6 +195,18 @@ describe('the capability showcase data', () => {
     }
   })
 
+  it.each([
+    ['watch', 'examples/api/control.rb', '3.7+'],
+    ['rename-windows', 'examples/api/control.rb', '3.7+'],
+    ['move-windows', 'examples/api/move_window.rb', undefined],
+    ['set-layouts', 'examples/api/select_layout.rb', undefined],
+    ['run-applications', 'examples/api/run_to_exit.rb', '3.6+'],
+  ] as const)('shows %s for Ruby with its declared tmux floor', (id, file, tmux) => {
+    const item = portCapabilities('ruby', table, cache).find((shown) => shown.id === id)
+    expect(item).toMatchObject({ file })
+    expect(item?.tmux).toBe(tmux)
+  })
+
   it('shows each program in full, in the maintainer order', () => {
     const shown = portCapabilities('rs', table, cache)
     expect(shown.map((item) => item.id)).toEqual(ids.filter((id) => table.rs![id as CapabilityId]))

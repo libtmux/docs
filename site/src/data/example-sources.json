@@ -233,11 +233,35 @@
     "sha256": "7ffb63e96131cfb8ac6d9aaf5fe07a36742b4a57a235beac9b9736d3eaa4d334",
     "content": "# frozen_string_literal: true\n\n# docs:begin main\nrequire \"libtmux\"\nrequire \"rbconfig\"\n\ndef wait_until(message)\n  deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + 5\n  loop do\n    remaining = deadline - Process.clock_gettime(Process::CLOCK_MONOTONIC)\n    raise message unless remaining.positive?\n    result = yield remaining\n    return result if result\n\n    sleep [0.02, remaining].min\n  end\nend\n\ncommand = [RbConfig.ruby, \"-e\", <<~'RUBY']\n  $stdout.sync = true\n  puts \"What is your name?\"\n  name = STDIN.gets or exit 1\n  puts \"Hello, #{name.chomp}!\"\nRUBY\n\nLibTmux::Server.start do |server|\n  server.options(scope: :window).set(\"remain-on-exit\", true)\n  pane = server.new_session(\n    name: \"greeting\", command: command, receipt: true\n  ).pane\n\n  wait_until(\"CLI did not prompt for a name\") do |remaining|\n    lines = pane.capture(timeout: remaining).text.lines(chomp: true)\n    lines.include?(\"What is your name?\")\n  end\n  pane.send_text(\"Ada\")\n  pane.send_keys(\"Enter\")\n\n  status = wait_until(\"CLI did not report an exit status\") do |remaining|\n    state = pane.snapshot(timeout: remaining)\n    state.dead_status if state.dead?\n  end\n  raise \"CLI exited with status #{status}\" unless status == 0\n\n  greeting = pane.capture(start: \"-\").text.lines(chomp: true).find do |line|\n    line == \"Hello, Ada!\"\n  end\n  raise \"CLI did not greet Ada\" unless greeting\n  puts greeting\nend\n# docs:end main\n"
   },
+  "ruby:examples/api/control.rb": {
+    "repository": "libtmux/libtmux-ruby",
+    "revision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
+    "sha256": "9efd650c244183fe8e67b3e7d362f2ca4e894dcb751c1a90ba2f1677b5c803bc",
+    "content": "# frozen_string_literal: true\n\nbegin\n  # docs:begin main\n  require \"libtmux\"\n\n  LibTmux::Server.start do |server|\n    session = server.new_session(name: \"work\", command: [\"/bin/cat\"])\n    window = session.list_windows.fetch(0)\n    server.open_control(session: session.ref) do |control|\n      reply = control.exchange(\"display-message -p ready\", timeout: 5)\n      puts \"reply: #{reply.blocks.last.body.strip}\"\n      events = control.subscribe(max_events: 64, max_bytes: 65_536)\n      window.rename(\"renamed\")\n      event = nil\n      until event&.raw&.start_with?(\"%window-renamed\")\n        event = events.next(timeout: 5)\n      end\n      puts \"event: #{event.raw.strip}\"\n    end\n  end\n  # docs:end main\nrescue StandardError => error\n  warn \"#{error.class}: #{error.message}\"\n  exit 1\nend\n"
+  },
+  "ruby:examples/api/move_window.rb": {
+    "repository": "libtmux/libtmux-ruby",
+    "revision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
+    "sha256": "c74aa9cf227802d7e06a44bb994838274c44006300f4f9c5a934d52718dd8c36",
+    "content": "# frozen_string_literal: true\n\nrequire \"libtmux\"\n\nLibTmux::Server.start do |server|\n  session = server.new_session(name: \"work\", command: [\"/bin/cat\"])\n  link = session.list_window_links.fetch(0)\n  id = link.window.id\n  link.move(session: session.ref, index: 7)\n\n  moved = session.list_window_links.find { |current| current.window.id == id }\n  raise \"Expected the window at index 7\" unless moved&.index == 7\n  puts \"Window #{moved.window.id} is at index #{moved.index}\"\nend\n"
+  },
   "ruby:examples/api/new_window.rb": {
     "repository": "libtmux/libtmux-ruby",
     "revision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
     "sha256": "df143420df9a3042596ffb5e2ec20806fcddd3ad2461e5f1563518aeb8376390",
     "content": "# frozen_string_literal: true\n\nbegin\n  # docs:begin main\n  require \"libtmux\"\n\n  LibTmux::Server.start do |server|\n    session = server.new_session(name: \"work\", command: [\"/bin/cat\"])\n    window = session.new_window(name: \"logs\", command: [\"/bin/cat\"])\n    puts \"window: #{window.snapshot.name}\"\n    puts \"session windows: #{session.list_windows.length}\"\n  end\n  # docs:end main\nrescue StandardError => error\n  warn \"#{error.class}: #{error.message}\"\n  exit 1\nend\n"
+  },
+  "ruby:examples/api/run_to_exit.rb": {
+    "repository": "libtmux/libtmux-ruby",
+    "revision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
+    "sha256": "3eb70662f4d4df1346c9728f0f0b5f98dd3e9aad6f8b8072de69d2c0452f097f",
+    "content": "# frozen_string_literal: true\n\nrequire \"libtmux\"\nrequire \"rbconfig\"\n\nLibTmux::Server.start do |server|\n  server.options(scope: :window).set(\"remain-on-exit\", true)\n  hooks = server.hooks(scope: :session)\n  hooks.set(\"pane-died\", command: \"wait-for -S build-finished\")\n  worker = [RbConfig.ruby, \"-e\", \"warn ARGV.fetch(0); exit 7\", \"Missing résumé\"]\n  pane = server.new_session(\n    name: \"build\", command: worker, receipt: true\n  ).pane\n\n  server.wait_for(\"build-finished\", timeout: 5)\n  state = pane.snapshot\n  raise \"Build pane did not report an exit status\" unless state.dead? && state.dead_status\n\n  lines = pane.capture(start: \"-\").text.lines(chomp: true)\n  diagnostic = lines.find { |line| line == \"Missing résumé\" }\n  raise \"Expected the failed build and its diagnostic\" unless state.dead_status == 7 && diagnostic\n\n  puts \"Exit #{state.dead_status}: #{diagnostic}\"\nend\n"
+  },
+  "ruby:examples/api/select_layout.rb": {
+    "repository": "libtmux/libtmux-ruby",
+    "revision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
+    "sha256": "33821cafb2afe3f3bc4251a31412375d648e4e4b2dfbb2fb5e534bb0e2d7edc2",
+    "content": "# frozen_string_literal: true\n\nrequire \"libtmux\"\n\nLibTmux::Server.start do |server|\n  created = server.new_session(\n    name: \"work\", command: [\"/bin/cat\"], width: 81, height: 24, receipt: true\n  )\n  window = created.window\n  window.split(direction: :vertical, command: [\"/bin/cat\"])\n  window.select_layout(:even_horizontal)\n\n  layout = window.snapshot\n  widths = layout.panes.map(&:width)\n  full_height = layout.panes.all? { |pane| pane.height == layout.height }\n  raise \"Expected two equal columns\" unless widths == [40, 40] && full_height\n  puts \"Pane widths: #{widths.join(', ')}\"\nend\n"
   },
   "ruby:examples/async_cancel.rb": {
     "repository": "libtmux/libtmux-ruby",
