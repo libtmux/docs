@@ -101,7 +101,7 @@ const example = (id: string) => showcase.examples.find((item) => item.topic === 
                       {preset.windows.map((win, position) => (
                         <button type="button" role="tab" id={`ws-pick-${showcase.port}-${preset.id}-tab-${position}`}
                           aria-controls={`ws-pick-${showcase.port}-${preset.id}-win-${position}`}
-                          aria-selected={position === 0 ? 'true' : 'false'} tabindex={position === 0 ? 0 : -1}
+                          aria-selected={position === preset.opening ? 'true' : 'false'} tabindex={position === preset.opening ? 0 : -1}
                           ><span class="ws-layout__tab-label">{win.index}:{win.name ?? 'window'}</span></button>
                       ))}
                     </div>
@@ -118,7 +118,7 @@ const example = (id: string) => showcase.examples.find((item) => item.topic === 
                   </div>
                   <div class="ws-layout__stack">
                     {preset.windows.map((win, position) => (
-                      <figure class="ws-win" role="tabpanel" data-window={position} data-active={position === 0 ? '' : undefined}
+                      <figure class="ws-win" role="tabpanel" data-window={position} data-active={position === preset.opening ? '' : undefined}
                         id={`ws-pick-${showcase.port}-${preset.id}-win-${position}`}
                         aria-labelledby={`ws-pick-${showcase.port}-${preset.id}-tab-${position}`}>
                         <Fragment set:html={win.svg} />

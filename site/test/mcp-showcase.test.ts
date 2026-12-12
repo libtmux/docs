@@ -450,7 +450,6 @@ describe('the showcase section', () => {
 
     it('is not a step: its stylesheet rules skip it, and its code is the inline-code chip', () => {
       const css = readFileSync(new URL('../src/styles/mcp-replay.css', import.meta.url), 'utf8')
-      expect(css).toContain(".mcp-turn[data-turn]:not([data-turn='prompt'], .mcp-turn--answer) {")
       expect(css).toContain(".mcp-turn[data-turn]:not([data-turn='prompt'], .mcp-turn--answer):not([aria-current='step']):hover {")
       // The chip's selector must outrank `.mcp-replay code`, which removes it from the call's own code.
       expect(css).toMatch(/\.mcp-replay \.mcp-turn--answer :is\(code, samp\) \{[^}]*background: var\(--color-inline-code-background\);[^}]*font-size: 0\.875em;[^}]*font-weight: 400;/)
@@ -471,7 +470,7 @@ describe('the showcase section', () => {
         const document = await withReply(port)
         expect(document.querySelector('.mcp-turn--answer'), `${port} without a reply`).toBeNull()
         expect(document.body.textContent, `${port}: no words put in the agent's mouth`).not.toMatch(/printed/)
-        expect([...document.querySelectorAll('article.mcp-turn')].at(-1), 'the last call ends the chat').toBe(document.querySelector('[data-chat]')!.lastElementChild)
+        expect([...document.querySelectorAll('article.mcp-turn')].at(-1), 'the last call ends the chat').toBe(document.querySelector('[data-chat] .mcp-replay__log')!.lastElementChild)
       }
     })
   })

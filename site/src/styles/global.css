@@ -1098,6 +1098,13 @@ body {
   }
 }
 
+/* On a short landscape screen a player fills the height under the site's bar, and the button would sit over its controls. */
+@media (height < 30rem) {
+  html:has(:is(.home-example-player, .mcp-replay)) #back-to-top {
+    display: none;
+  }
+}
+
 body[data-documentation-layout='prose'] {
   --site-frame-width: 108rem;
 }

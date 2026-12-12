@@ -223,6 +223,10 @@
     // keys off data-theme-mode: a mode resolved only in astro:after-swap leaves
     // one frame on the system palette (tokens.css), which flashes the header.
     window.__applyTheme?.(root)
+    // A port landing's product tab named in the address (`?product=mcp`) is checked before the new page paints; on a first load the landing's own inline script does it.
+    const product = event.to.searchParams.get('product')
+    const inputs = [...event.newDocument.querySelectorAll<HTMLInputElement>('input[data-landing-product]')]
+    if (product && inputs.some((input) => input.value === product)) for (const input of inputs) input.toggleAttribute('checked', input.value === product)
   })
   document.addEventListener('astro:after-swap', () => {
     window.__applyTheme?.()

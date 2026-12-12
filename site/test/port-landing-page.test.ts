@@ -10,8 +10,7 @@ import * as showcaseLibrary from '../src/lib/workspace-showcase'
 import { loadCommand } from '../src/lib/workspace-links'
 import { STORAGE_PREFIX } from '../src/lib/workspace-picker'
 import { isGap, landingExcerpt, landingProducts, type LandingExcerpt, type LandingTable } from '../src/lib/port-landing'
-import { PICKER_GROUP_LABEL, PORTS, PORT_BY_SLUG, portPageUrl, productStatus, productStatusLine, type DocProduct } from '../src/lib/ports'
-import { REGISTRY } from '../src/lib/registry'
+import { PORTS, PORT_BY_SLUG, type DocProduct } from '../src/lib/ports'
 import LANDING from '../src/data/landing-examples.json'
 import SOURCES from '../src/data/example-sources.json'
 import { loadAstroTemplate, renderAstroTemplate } from './astro-templates'
@@ -37,7 +36,7 @@ const REAL = [
 ]
 const stubs = {
   'components/HomeExample.astro': '---\nconst { port, language } = Astro.props\n---\n<div data-home-example={port} data-language={language} />',
-  'components/CoreShowcase.astro': '---\nconst { port, links } = Astro.props\n---\n<div data-core-showcase={port} data-links={links.length} data-link-targets={JSON.stringify(links)} />',
+  'components/CoreShowcase.astro': '---\nconst { port, links = [] } = Astro.props\n---\n<div data-core-showcase={port} data-links={links.length} data-link-targets={JSON.stringify(links)} />',
   'components/widgets/PackageInstall.astro': '---\nconst { ports, packageId = "core" } = Astro.props\n---\n<div data-package-install={ports.join()} data-package-id={packageId} />',
   'components/widgets/McpInstall.astro': '---\nconst { port } = Astro.props\n---\n<div data-mcp-install={port} />',
 }
@@ -77,8 +76,9 @@ async function render(slug: string) {
 }
 
 /**
- * The product tabs are the landing's one chooser (record 0061, adoption step 42). Each panel opens with the task it serves,
- * its maturity and a link to the product's home, and a command belongs to the installer, not to this line (record 0028).
+ * The product tabs are the landing's one chooser (record 0061, adoption step 42). Each panel opens with the task it serves;
+ * its maturity is the page header's and the installer's to name and its documentation link is the header's or the panel's
+ * list, so the line repeats neither. A command belongs to the installer, not to this line (record 0028).
  */
 describe('the task line of each panel', () => {
   const task = (panel: Element) => panel.querySelector('[data-landing-task]')!
@@ -91,21 +91,17 @@ describe('the task line of each panel', () => {
     }
   })
 
-  it('opens each panel with its task, its maturity and a link to the product home, before the demo and the installer', async () => {
+  it('opens each panel with its task, and the MCP and Workspace maturity, before the demo and the installer', async () => {
     const document = await render('go')
-    const go = PORT_BY_SLUG.go!
     const panels = [...document.querySelectorAll('[data-landing-panel]')]
     expect(panels.map((panel) => task(panel).querySelector('strong')!.textContent)).toEqual(['Control tmux from Go code', 'Give an assistant tmux tools', 'Load a workspace file'])
     for (const [index, product] of (['core', 'mcp', 'workspace'] as const).entries()) {
       const panel = panels[index]!
       const line = task(panel)
       expect(panel.querySelectorAll('[data-landing-task]'), `${product}: the line, once`).toHaveLength(1)
-      const status = productStatus(go, product, REGISTRY)!
-      expect(line.querySelector('.status-badge')!.getAttribute('data-status'), `${product}: maturity`).toBe(status)
-      expect(line.textContent, `${product}: the badge explains itself`).toContain(productStatusLine(status))
-      const home = [...line.children].find((child) => child.localName === 'a')!
-      expect(home.getAttribute('href'), `${product}: home`).toBe(portPageUrl(go, 'latest', product))
-      expect(home.textContent, `${product}: home`).toBe(`${PICKER_GROUP_LABEL[product]} home →`)
+      // The MCP and Workspace lines carry their maturity, the one place it shows on the landing; Core's names none.
+      expect(line.querySelectorAll('.status-badge'), `${product}: maturity`).toHaveLength(product === 'core' ? 0 : 1)
+      expect(line.querySelector('a'), `${product}: no second documentation link`).toBeNull()
       // A command inside a link or a line cannot be selected, copied or highlighted: the installer holds it.
       expect([...line.querySelectorAll('code, pre, kbd')].filter((element) => !element.closest('.status-toggletip__card')), `${product}: no command`).toEqual([])
       expect(line.textContent, `${product}: no command`).not.toMatch(/go get|go install|npm |pip |cargo /)
@@ -117,10 +113,10 @@ describe('the task line of each panel', () => {
     expect(panels[2]!.querySelector('.landing-install')!.textContent).not.toMatch(/load/i)
   })
 
-  it('names each product\'s maturity once, in its task line', async () => {
+  it('names the MCP and Workspace maturity once, in the task line, and Core\'s nowhere in its panel line', async () => {
     const document = await render('go')
     expect(document.querySelector('[data-landing-status]')).toBeNull()
-    for (const panel of document.querySelectorAll('[data-landing-panel]')) expect(panel.querySelectorAll('[data-landing-task] .status-badge')).toHaveLength(1)
+    for (const panel of document.querySelectorAll('[data-landing-panel]')) expect(panel.querySelectorAll('[data-landing-task] .status-badge')).toHaveLength(panel.getAttribute('data-landing-panel') === 'core' ? 0 : 1)
   })
 
   it('leaves out a product the port has not published, and the line where there is only one product', async () => {
@@ -159,7 +155,7 @@ describe('the landing page markup', () => {
     const document = await render('py')
     const showcase = document.querySelector('[data-landing-panel="core"] [data-core-showcase]')!
     expect(showcase.getAttribute('data-core-showcase')).toBe('py')
-    expect(showcase.getAttribute('data-links'), 'the showcase carries the panel links').toBe('2')
+    expect(showcase.getAttribute('data-links'), 'no documentation links under the player: the page header and the installer lead on').toBe('0')
     expect(document.querySelector('[data-landing-panel="core"] [data-home-example]'), 'no second, plain quickstart').toBeNull()
     expect(document.querySelector('[data-landing-panel="core"] [data-package-install]')!.getAttribute('data-package-id')).toBe('core')
     expect(document.querySelector('[data-home-language]'), 'no language switcher').toBeNull()
@@ -276,7 +272,8 @@ describe('the landing page markup', () => {
       expect(body.querySelector('.ws-windows')!.compareDocumentPosition(installer) & 4, `${slug} install follows the drawing`).toBeTruthy()
       expect(installer.parentElement!.compareDocumentPosition(evidence) & 4, `${slug} install precedes the evidence`).toBeTruthy()
       const lead = body.querySelector('.ws-evidence__lead')
-      if (lead) expect(installer.parentElement!.nextElementSibling, `${slug} install is the step before the load step`).toBe(lead)
+      // The load step sits in the row after the installer's (PortLanding's shared rows), so it is the first thing in the next block.
+      if (lead) expect(installer.parentElement!.nextElementSibling!.firstElementChild, `${slug} install is the step before the load step`).toBe(lead)
       const after = ['.landing-links', '[data-landing-excerpt]'].map((selector) => panel.querySelector(selector))
       expect(body.compareDocumentPosition(after[0] ?? after[1]!) & 4, `${slug} links follow the example`).toBeTruthy()
     }
@@ -516,7 +513,7 @@ describe('the version root of a port', () => {
     expect(targets.some((href) => /\/haskell\/latest\/guides\/$/.test(href))).toBe(true)
     expect(targets.filter((href) => /\/haskell\/latest\/(examples|topics|concepts)\//.test(href))).toEqual([])
     const links = JSON.parse(document.querySelector('[data-core-showcase]')!.getAttribute('data-link-targets')!) as { href: string }[]
-    expect(links.map((link) => link.href)).toEqual(['/haskell/latest/core/', '/haskell/latest/guides/'])
+    expect(links, 'the Core panel repeats no documentation link under its player').toEqual([])
   })
 
   it('lists each example program and its workflow once, in a footer after the cards, and no link back to the version root', async () => {
@@ -750,5 +747,23 @@ describe('the quickstart code height', () => {
       expect(read(path), path).not.toMatch(/<HomeExample\b/)
       expect(read(path), path).toMatch(/<CoreShowcase\b/)
     }
+  })
+})
+
+describe('the product named in the address across a client-routed navigation', () => {
+  // On a first load the landing's inline script checks the tab; a client-routed visit is swapped in from a
+  // parsed page, so ThemeScript checks the tab on that page before it replaces the live one.
+  it.each(['mcp', 'workspace'])('checks the %s tab on the incoming page, as a first load does', async (product) => {
+    const window = openWindow({ url: 'https://libtmux.org/en/go/latest/reference/' })
+    const source = readFileSync(new URL('../src/components/ThemeScript.astro', import.meta.url), 'utf8')
+    const bundled = /<script>([\s\S]*?)<\/script>/.exec(source)![1]!
+    window.eval(transpileModule(bundled, { compilerOptions: { target: ScriptTarget.ES2022 } }).outputText)
+    const next = new window.DOMParser().parseFromString(`<!doctype html><html><body>${await renderHtml('go')}</body></html>`, 'text/html')
+    const checked = () => [...next.querySelectorAll('input[data-landing-product]')].filter((input) => input.hasAttribute('checked')).map((input) => input.getAttribute('value'))
+    expect(checked()).toEqual(['core'])
+    const event = new window.Event('astro:before-swap')
+    Object.assign(event, { newDocument: next, to: new URL(`https://libtmux.org/en/go/latest/?product=${product}`) })
+    window.document.dispatchEvent(event)
+    expect(checked()).toEqual([product])
   })
 })

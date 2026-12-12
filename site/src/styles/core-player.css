@@ -15,10 +15,17 @@
   container: core-player / inline-size;
   --mcp-mono: var(--font-ibm-plex-mono, ui-monospace, 'SFMono-Regular', Menlo, monospace);
   --hang-w: 1.1rem;
+  /* The Copy label's width: "Copied" in the toolbar's 0.75rem sans, so the confirmation moves nothing. */
+  --core-copy-label: 6ch;
   --step-gap: 0.2rem;
   /* Odd-pixel 15px border rail (7px outside + 1px border + 7px inside); shared-line dots stack vertically and fan out on hover or focus. */
   --hang-n: 1;
   --gutter-w: 0.9375rem;
+  /* A marker's hit width and an open group's chip, from the touch-target scale: 24px, and 44px on a coarse pointer. */
+  --core-hit: 1.5rem;
+  --core-chip: 1.5rem;
+  /* A code block's copy button: its offset from the top of the block plus its 2rem square. */
+  --core-copy-reach: 2.5rem;
   border: 1px solid var(--color-edge);
   border-radius: var(--card-radius, 0.5rem);
   background: var(--color-surface);
@@ -30,20 +37,23 @@
 .home-example-player:has([data-hang-n='3']) { --hang-n: 3; }
 .home-example-player:has([data-hang-n='4']) { --hang-n: 4; }
 
-.home-example-player:fullscreen {
+.home-example-player:fullscreen,
+.home-example-player[data-expanded] {
   display: flex;
   flex-direction: column;
   border-radius: 0;
   background: var(--color-background-primary, var(--color-surface));
 }
 
-.home-example-player:fullscreen .home-example-stage {
+.home-example-player:fullscreen .home-example-stage,
+.home-example-player[data-expanded] .home-example-stage {
   flex: 1;
   height: auto;
   min-height: 0;
 }
 
-.home-example-player:fullscreen .expressive-code .core-hang {
+.home-example-player:fullscreen .expressive-code .core-hang,
+.home-example-player[data-expanded] .expressive-code .core-hang {
   inset-inline-start: 0;
 }
 
@@ -135,7 +145,9 @@
     height: 100%;
   }
 
+  /* The stage is a fixed height here, so the side (tmux and result together) is the one box that scrolls, and only when a step is taller than it. */
   .home-example-stage > .core-player__side {
+    overflow-y: auto;
     border-top: 0;
     border-inline-start: 1px solid var(--color-edge);
   }
@@ -150,9 +162,91 @@
  * below the player moves. Stacked, the tmux and result boxes go. A stored choice is on the root before the first paint, so a
  * player the script has not bound yet is drawn the same way; once bound it follows its own `data-preview-hidden`.
  */
-.home-example-player[data-preview-hidden] .core-player__side,
-html[data-core-preview] .home-example-player:not([data-live]) .core-player__side {
-  display: none;
+/*
+ * Stacked, the bar follows the code: code, bar, preview, result, so Play, the step's code and its tmux share a screen. The
+ * player's rows are a grid the stage and the side share as subgrids, so the stage keeps its box, its focus and its name.
+ */
+.home-example-player {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@container core-player (width < 44rem) {
+  .home-example-player > .home-example-stage {
+    grid-row: 1 / span 4;
+    grid-template-rows: subgrid;
+  }
+
+  .home-example-player > .home-example-stage > .home-example-code {
+    grid-row: 1;
+  }
+
+  /* Placed explicitly, so it shares the stage's area instead of opening a second column beside it. */
+  .home-example-player > .home-example-stage,
+  .home-example-player > [data-controls] {
+    grid-column: 1;
+  }
+
+  .home-example-player > [data-controls] {
+    grid-row: 2;
+  }
+
+  .home-example-player > .home-example-stage > .core-player__side {
+    grid-row: 3 / span 2;
+    display: grid;
+    grid-template-rows: subgrid;
+  }
+}
+
+/*
+ * A short landscape screen (under 30rem tall, the player 30rem or wider): the code and the side stand side by side at the
+ * short stage, the bar under both, so Play, the step's code and its tmux fit the screen.
+ */
+@media (height < 30rem) {
+  @container core-player (width >= 30rem) {
+    .home-example-player > .home-example-stage {
+      grid-row: 1;
+      grid-template-columns: minmax(0, 1fr) min(19.5rem, 45%);
+      grid-template-rows: minmax(0, 1fr);
+      height: var(--player-stage-short);
+    }
+
+    .home-example-player > [data-controls] {
+      grid-row: 2;
+    }
+
+    .home-example-player > .home-example-stage > .home-example-code {
+      grid-row: auto;
+    }
+
+    .home-example-stage > .home-example-code,
+    .home-example-stage > .home-example-code > .home-example-view,
+    .home-example-stage > .home-example-code > .home-example-view .expressive-code,
+    .home-example-stage > .home-example-code > .home-example-view .expressive-code .frame,
+    .home-example[data-player] .home-example-player .home-example-stage > .home-example-code > .home-example-view .expressive-code pre {
+      height: 100%;
+    }
+
+    .home-example-player > .home-example-stage > .core-player__side {
+      grid-row: auto;
+      display: flex;
+      overflow-y: auto;
+      border-top: 0;
+      border-inline-start: 1px solid var(--color-edge);
+    }
+
+    .home-example[data-player] .home-example-player .home-example-stage > .home-example-code > .home-example-view .expressive-code pre {
+      border-start-end-radius: 0;
+    }
+  }
+}
+
+/* Below 36rem the preview is the payoff: the bar draws no Hide preview there and a stored choice is ignored. */
+@container core-player (width >= 36rem) {
+  .home-example-player[data-preview-hidden] > .home-example-stage > .core-player__side,
+  html[data-core-preview] .home-example-player:not([data-live]) > .home-example-stage > .core-player__side {
+    display: none;
+  }
 }
 
 @container core-player (min-width: 44rem) {
@@ -199,9 +293,9 @@ html[data-theme-mode="dark"] .home-example-view {
   background: color-mix(in srgb, var(--color-link) var(--core-tint-current), transparent);
 }
 
-/* Focus gently towards the active lines when actively stepping, while leaving every line crisp at rest. */
+/* Focus gently towards the active lines when actively stepping, while leaving every line crisp at rest. Only opacity eases: a tint snaps, so a theme switch repaints the code at once. */
 .home-example-player .expressive-code .ec-line {
-  transition: opacity 150ms ease, background-color 150ms ease;
+  transition: opacity 150ms ease;
 }
 
 .home-example-player.is-stepping .expressive-code .ec-line:not(.is-current):not(.is-hover):not(.is-line-hover) {
@@ -246,7 +340,7 @@ html[data-theme-mode="dark"] .home-example-view {
   display: grid;
   place-items: center;
   width: var(--gutter-w);
-  height: 1.1rem;
+  height: var(--line, 1.1rem);
   padding: 0;
   transform: translateY(var(--y, 0));
   border: 0;
@@ -266,70 +360,111 @@ html[data-theme-mode="dark"] .home-example-view {
   border: 1.5px solid var(--color-muted);
   border-radius: 50%;
   background: var(--ec-codeBg, var(--color-surface));
-  opacity: 0.78;
-  transition: width 140ms ease, height 140ms ease, opacity 140ms ease, border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
 }
 
-/* Shared-line steps stack as tiny beads along the border and fan out into a numbered pill on hover or keyboard focus. */
+/* Three states, all at full opacity: upcoming a 7px hollow ring, visited a 7px muted dot, current a 9px accent dot with a halo. */
+.expressive-code .core-step.is-visited::before {
+  background: var(--color-muted);
+}
+
+/* At rest the payoff's marker is a hollow ring in the accent: shown, not yet reached. */
+.expressive-code .core-step.is-rest::before {
+  width: 9px;
+  height: 9px;
+  border-color: var(--player-accent);
+  background: var(--ec-codeBg, var(--color-surface));
+}
+
+/*
+ * Steps that share a line are one pill on the border, as tall as a bead and wider: hollow while none is reached, muted
+ * when all are visited, an accent fill when it holds the current step. The steps' own buttons lie under it, unseen,
+ * until hover, focus or a tap opens the pill into numbered chips.
+ */
 .expressive-code .core-step-group {
   position: absolute;
   top: 0;
   left: 0;
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.125rem;
+  display: grid;
+  place-items: center;
   width: var(--gutter-w);
-  height: 1.1rem;
+  height: var(--line, 1.1rem);
   transform: translateY(var(--y, 0));
   pointer-events: auto;
 }
 
+.expressive-code .core-step-group::before {
+  content: '';
+  box-sizing: border-box;
+  width: 13px;
+  height: 7px;
+  border: 1.5px solid var(--color-muted);
+  border-radius: 999px;
+  background: var(--ec-codeBg, var(--color-surface));
+}
+
+.expressive-code .core-step-group:not(:has(> .core-step:not(.is-visited)))::before {
+  background: var(--color-muted);
+}
+
+.expressive-code .core-step-group:has(> .core-step.is-rest)::before {
+  width: 15px;
+  height: 9px;
+  border-color: var(--player-accent);
+}
+
+.expressive-code .core-step-group:has(> .core-step:is(.is-current, .is-pinned))::before {
+  width: 15px;
+  height: 9px;
+  border-color: var(--player-accent);
+  background: var(--player-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--player-accent) 25%, transparent);
+}
+
+.expressive-code .core-step-group:has(> .core-step:focus-visible)::before {
+  outline: 2px solid var(--focus-ring-color, currentColor);
+  outline-offset: 2px;
+}
+
 .expressive-code .core-step-group > .core-step {
-  position: static;
+  position: absolute;
+  inset: 0 calc((var(--gutter-w) - var(--core-hit)) / 2);
+  width: auto;
+  height: auto;
   transform: none;
-  flex: none;
-  width: var(--gutter-w);
-  height: 0.375rem;
+  outline: none;
 }
 
-.expressive-code .core-step-group > .core-step::before {
-  width: 5px;
-  height: 5px;
-  border-width: 1.25px;
+.expressive-code .core-step-group > .core-step::before,
+.expressive-code .core-step-group > .core-step::after {
+  content: none;
 }
 
-.expressive-code .core-step-group > .core-step:is(.is-current, .is-pinned, .is-line-hover, :hover, :focus-visible)::before {
-  width: 5px;
-  height: 5px;
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-link) 28%, transparent);
-}
-
-.expressive-code .core-step-group:is(:hover, :focus-within) {
+.expressive-code .core-step-group:is(:hover, :focus-within, [data-open]):not([data-closed]) {
   z-index: 4;
   left: 0.25rem;
-  flex-direction: row;
+  display: inline-flex;
+  align-items: center;
   width: max-content;
-  height: 1.5rem;
-  margin-top: -0.2rem;
+  height: calc(var(--core-chip) + 0.25rem);
+  margin-top: calc((var(--line, 1.1rem) - var(--core-chip) - 0.25rem) / 2);
   padding: 0 0.375rem;
   gap: 0.25rem;
   border: 1px solid var(--color-edge);
   border-radius: 999px;
   background: var(--ec-codeBg, var(--color-surface));
-  box-shadow: 0 2px 8px color-mix(in srgb, black 22%, transparent);
 }
 
-.expressive-code .core-step-group:is(:hover, :focus-within) > .core-step {
-  width: var(--hang-w);
-  height: var(--hang-w);
+.expressive-code .core-step-group:is(:hover, :focus-within, [data-open]):not([data-closed]) > .core-step {
+  position: relative;
+  inset: auto;
+  width: var(--core-chip);
+  height: var(--core-chip);
   border: 1px solid color-mix(in srgb, var(--color-edge) 75%, transparent);
   font: 600 0.65625rem / 1 var(--font-sans, inherit);
   color: var(--ec-codeFg, var(--text-color));
 }
 
-.expressive-code .core-step-group:is(:hover, :focus-within) > .core-step::before {
+.expressive-code .core-step-group:is(:hover, :focus-within, [data-open]):not([data-closed]) > .core-step::before {
   content: attr(data-n);
   width: auto;
   height: auto;
@@ -341,16 +476,44 @@ html[data-theme-mode="dark"] .home-example-view {
   box-shadow: none;
 }
 
-.expressive-code .core-step-group:is(:hover, :focus-within) > .core-step:is(:hover, :focus-visible) {
-  border-color: var(--color-link);
-  color: var(--color-link);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-link) 25%, transparent);
+.expressive-code .core-step-group:is(:hover, :focus-within, [data-open]):not([data-closed]) > .core-step:is(:hover, :focus-visible) {
+  border-color: var(--player-accent);
+  color: var(--player-accent);
 }
 
-.expressive-code .core-step-group:is(:hover, :focus-within) > .core-step:is(.is-current, .is-pinned) {
-  border-color: var(--color-link);
-  background: var(--color-link);
+.expressive-code .core-step-group:is(:hover, :focus-within, [data-open]):not([data-closed]) > .core-step:is(.is-current, .is-pinned) {
+  border-color: var(--player-accent);
+  background: var(--player-accent);
   color: var(--ec-codeBg, var(--color-surface));
+}
+
+/*
+ * A marker's hit area is 24px wide (44px on a coarse pointer) and its line's height tall (the script sets --line), so
+ * neighbours never overlap; the drawn dot keeps its size. An open group's chips are 24px (44px coarse) with 10.5px numerals.
+ */
+.expressive-code .core-step::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline: calc((var(--gutter-w) - var(--core-hit)) / 2);
+}
+
+.expressive-code .core-step-group::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline: calc((var(--gutter-w) - var(--core-hit)) / 2);
+}
+
+.expressive-code .core-step-group:is(:hover, :focus-within, [data-open]):not([data-closed]) > .core-step::after {
+  content: '';
+  inset-inline: 0;
+}
+
+/* Open, each chip is its own target: the closed pill's hit area would lie over them. */
+.expressive-code .core-step-group:is(:hover, :focus-within, [data-open]):not([data-closed])::before,
+.expressive-code .core-step-group:is(:hover, :focus-within, [data-open]):not([data-closed])::after {
+  content: none;
 }
 
 .expressive-code .core-step[data-shared]:is(:hover, :focus-visible, .is-current) {
@@ -360,12 +523,11 @@ html[data-theme-mode="dark"] .home-example-view {
 .expressive-code .core-step:hover::before,
 .expressive-code .core-step:focus-visible::before,
 .expressive-code .core-step.is-line-hover::before {
-  opacity: 1;
   width: 9px;
   height: 9px;
-  border-color: var(--color-link);
-  background: var(--color-link);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-link) 25%, transparent);
+  border-color: var(--player-accent);
+  background: var(--player-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--player-accent) 25%, transparent);
 }
 
 .expressive-code .core-step:focus-visible {
@@ -376,16 +538,15 @@ html[data-theme-mode="dark"] .home-example-view {
 /* The shown call's bead is lit, and a pinned call adds a symmetric double ring so nothing collides behind the border bead. */
 .expressive-code .core-step.is-current::before,
 .expressive-code .core-step.is-pinned::before {
-  opacity: 1;
   width: 9px;
   height: 9px;
-  border-color: var(--color-link);
-  background: var(--color-link);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-link) 28%, transparent);
+  border-color: var(--player-accent);
+  background: var(--player-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--player-accent) 25%, transparent);
 }
 
 .expressive-code .core-step.is-pinned::before {
-  box-shadow: 0 0 0 2px var(--ec-codeBg, var(--color-surface)), 0 0 0 4px var(--color-link);
+  box-shadow: 0 0 0 2px var(--ec-codeBg, var(--color-surface)), 0 0 0 4px var(--player-accent);
 }
 
 /*
@@ -403,11 +564,13 @@ html[data-theme-mode="dark"] .home-example-view {
   margin-inline-start: auto;
   display: inline-flex;
   align-items: center;
-  gap: 0.3rem;
+  position: relative;
+  justify-content: center;
+  width: var(--control-sm);
   height: 1.5rem;
-  padding: 0 0.5rem;
+  padding: 0;
   border: 0;
-  border-radius: 0.25rem;
+  border-radius: 0.375rem;
   background: none;
   color: var(--color-muted);
   font: inherit;
@@ -418,21 +581,14 @@ html[data-theme-mode="dark"] .home-example-view {
   cursor: pointer;
 }
 
-.home-example-toolbar .core-copy__label-slot {
-  display: inline-grid;
-  align-items: center;
-}
-
-.home-example-toolbar .core-copy__label-slot > span {
-  grid-area: 1 / 1;
-  white-space: nowrap;
-}
-
-.home-example-toolbar .core-copy__sizer {
-  visibility: hidden;
-  height: 0;
+/* Copy is an icon (record 0087) at the footer's end; its word is for assistive technology only, so "Copied" moves nothing. */
+.home-example-toolbar .core-copy__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
   overflow: hidden;
-  user-select: none;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 html:not([data-js]) .home-example-toolbar--copy {
@@ -453,7 +609,7 @@ html[data-js] .home-example-toolbar--copy {
     padding: 0 0.375rem;
   }
 
-  .home-example-toolbar .core-copy__label-slot {
+  .home-example-toolbar .core-copy__label {
     display: none;
   }
 }
@@ -538,30 +694,20 @@ html[data-js] .home-example-toolbar--copy {
   margin-inline: auto;
 }
 
+/* The results are as tall as the tallest step's (the steps share one grid cell below), so no result scrolls (record 0099). */
 .core-player__results {
-  flex: 1;
-  min-height: 0;
+  flex: 1 0 auto;
   margin: 0;
   padding: 0 0.75rem 0.75rem;
   list-style: none;
   border-top: 1px solid var(--color-edge);
-  overflow-y: auto;
-  overscroll-behavior: contain;
   font-size: 0.8125rem;
   line-height: 1.5;
-}
-
-html[data-js] .core-player__results {
-  height: 11.5rem;
 }
 
 @container core-player (min-width: 44rem) {
   .core-player__tmux .mcp-tmux {
     width: 100%;
-  }
-
-  html[data-js] .core-player__results {
-    height: auto;
   }
 }
 
@@ -579,7 +725,7 @@ html[data-js] .core-player__results {
 }
 
 /*
- * The markup is drawn at the first call, which is where the script opens the
+ * The markup is drawn at the payoff step, which is where the script opens the
  * player for every reader, reduced motion included (nothing plays until the
  * reader presses play). A page without script shows the final frame and every
  * result instead.
@@ -619,10 +765,10 @@ html[data-js] .core-player__results > .core-result[data-off] {
   list-style: none;
 }
 
+/* A metadata row: the call, "returned" and the type share one baseline. */
 .core-result__title {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  align-items: baseline;
   gap: 0.5rem;
   margin: 0.5rem 0 0.375rem;
   font-size: 0.75rem;
@@ -630,7 +776,6 @@ html[data-js] .core-player__results > .core-result[data-off] {
   line-height: 1.4;
 }
 
-/* The script unhides the pin, a 1.75rem button with a -0.25rem block margin each side: the row is its 1.25rem before and after. */
 .core-result__title {
   min-height: 1.25rem;
 }
@@ -643,35 +788,6 @@ html[data-js] .core-player__results > .core-result[data-off] {
   font-weight: 700;
 }
 
-.core-result__pin {
-  flex: none;
-  display: inline-grid;
-  place-items: center;
-  width: 1.75rem;
-  height: 1.75rem;
-  margin-block: -0.25rem;
-  padding: 0;
-  border: 0;
-  border-radius: 0.375rem;
-  background: none;
-  color: var(--color-muted);
-  cursor: pointer;
-}
-
-.core-result__pin[hidden] {
-  display: none;
-}
-
-.core-result__pin:hover,
-.core-result__pin[aria-pressed='true'] {
-  color: var(--color-link);
-}
-
-.core-result__pin[aria-pressed='true'] svg {
-  fill: currentColor;
-}
-
-.core-result__pin:focus-visible,
 .core-result__tmux > summary:focus-visible {
   outline: 2px solid var(--focus-ring-color, currentColor);
   outline-offset: 2px;
@@ -682,12 +798,22 @@ html[data-js] .core-player__results > .core-result[data-off] {
   color: var(--color-muted);
 }
 
+/* What the page left out of a pane capture: not JSON, so in the page's own face and muted, at one size and line height whatever the program's, so it moves nothing. */
+.core-result__more {
+  margin: 0;
+  padding: 0 0.5rem 0.375rem;
+  color: var(--color-muted);
+  font-size: 0.75rem;
+  line-height: calc(1.7 * 0.8125rem);
+}
+
 .core-result__value + .core-result__plain {
   margin-top: 0.5rem;
 }
 
-/* The returned value sits cleanly in an inset block without a redundant outer border. */
+/* The returned value sits cleanly in an inset block without a redundant outer border. It is at least as tall as the copy button reaches, so a short value never scrolls (record 0099). */
 .core-result__value {
+  min-height: var(--core-copy-reach);
   overflow: auto;
   border: 0;
   border-radius: 0.375rem;
@@ -711,6 +837,8 @@ html[data-js] .core-player__results > .core-result[data-off] {
   --ec-codePadBlk: 0.375rem;
   --ec-codePadInl: 0.5rem;
   --ec-codeFontSize: var(--core-program-size, 0.8125rem);
+  /* One line height at every size, so copying the program's size onto a value in the script moves nothing below the player. */
+  --ec-codeLineHt: calc(1.7 * 0.8125rem);
 }
 
 /* The showcase and the landing page set the height of their programs on every code block in a panel; a returned value takes the height it needs. */
@@ -791,16 +919,33 @@ html[data-js] .core-player__results > .core-result[data-off] {
   content: none;
 }
 
+/* The call, its type and the call a note names link to the reference: the text keeps its colour, and a dotted underline says it leads somewhere. */
 .core-player__side a {
   color: inherit;
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--player-link-underline);
+  text-underline-offset: 0.2em;
 }
 
-/* On touch screens the copy and pin buttons keep their drawn size and take a touch-target square, the pin's row growing to
-   match (record 0071). The step dots stand one to a line down the program's margin, closer together than a touch target, so
-   they keep their size: a taller hit area would let each cover its neighbours. */
+.core-player__side a:hover {
+  text-decoration-color: currentColor;
+}
+
+/* On touch screens the copy button keeps its drawn size and takes a touch-target square (record 0071). The step dots stand
+   one to a line down the program's margin, so each hit area is as tall as its line and never covers a neighbour. */
 @media (pointer: coarse) {
+  /* The row is drawn as tall as the Copy button the script puts in it, so adding the button moves nothing. */
+  html[data-js] .home-example-toolbar--copy { min-height: calc(var(--touch-target) + 1px); }
   .home-example-toolbar .core-copy { min-height: var(--touch-target); }
-  .core-result__pin { position: relative; }
-  .core-result__title { min-height: var(--touch-target); }
-  :is(.expressive-code .core-copy, .core-result__pin)::after { content: ''; position: absolute; inset: min(0px, calc((100% - var(--touch-target)) / 2)); }
+  .expressive-code .core-copy::after { content: ''; position: absolute; inset: min(0px, calc((100% - var(--touch-target)) / 2)); }
+}
+
+@media (pointer: coarse) {
+  .home-example-player {
+    --core-hit: var(--touch-target);
+    --core-chip: var(--touch-target);
+    --core-copy-reach: calc(0.5rem + var(--touch-target));
+  }
 }
