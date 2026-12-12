@@ -94,7 +94,14 @@ async function checkCorePanel(browser, base, url) {
         - widget.getBoundingClientRect().bottom - parseFloat(getComputedStyle(widget).marginBlockEnd))
       assert(slack < 1, `${url}: another product leaves ${slack}px below the Core installer`)
     }
-    return await page.locator('nav[aria-label="Capabilities"] [data-capability-option]').evaluateAll((links) => links.map((link) => link.dataset.capabilityOption))
+    const capabilities = await page.locator('nav[aria-label="Capabilities"] [data-capability-option]').evaluateAll((links) => links.map((link) => link.dataset.capabilityOption))
+    const workspace = page.locator('[data-landing-product][value="workspace"]')
+    if (await workspace.count()) {
+      await workspace.check()
+      assert(await page.locator('[data-landing-panel="workspace"]').isVisible(), 'the workspace panel opens')
+      assert(await page.locator('[data-landing-panel="core"]').isHidden(), 'the Core player leaves the workspace layout')
+    }
+    return capabilities
   } finally {
     await context.close()
   }

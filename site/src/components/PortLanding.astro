@@ -159,7 +159,6 @@ const taskLabel = (product: 'core' | DocProduct) => product === 'core' ? `Contro
     const { signal } = controller
     const path = location.pathname
     const panels = [...document.querySelectorAll<HTMLElement>('[data-landing-panel]')]
-    // Every panel is laid out, so the ones not chosen are inert: no focus, no pointer, nothing read aloud.
     const settle = () => {
       const chosen = inputs.find((input) => input.checked)?.value
       for (const panel of panels) panel.inert = panel.dataset.landingPanel !== chosen
@@ -214,11 +213,11 @@ const taskLabel = (product: 'core' | DocProduct) => product === 'core' ? `Contro
   /* The input covers its label, so a click anywhere on the tab selects it. */
   .landing-products input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
 
-  /* Without script the checked tab's panel is the only one drawn; with script every panel is laid out (the global rules below). */
-  :global(html:not([data-js])) .port-landing:has([data-landing-product]) .landing-panel { display: none; }
-  :global(html:not([data-js])) .port-landing:has([data-landing-product][value="core"]:checked) .landing-panel[data-landing-panel="core"],
-  :global(html:not([data-js])) .port-landing:has([data-landing-product][value="mcp"]:checked) .landing-panel[data-landing-panel="mcp"],
-  :global(html:not([data-js])) .port-landing:has([data-landing-product][value="workspace"]:checked) .landing-panel[data-landing-panel="workspace"] { display: block; }
+  /* Each product sizes its own demo and installer. The workspace presets still share a frame. */
+  .port-landing:has([data-landing-product]) .landing-panel { display: none; }
+  .port-landing:has([data-landing-product][value="core"]:checked) .landing-panel[data-landing-panel="core"],
+  .port-landing:has([data-landing-product][value="mcp"]:checked) .landing-panel[data-landing-panel="mcp"],
+  .port-landing:has([data-landing-product][value="workspace"]:checked) .landing-panel[data-landing-panel="workspace"] { display: block; }
 
   /* An excerpt is short by construction, so it shows whole; a complete program scrolls past the homepage's height. */
   .landing-note { font-size: .875rem; color: var(--color-muted); }
@@ -244,116 +243,6 @@ const taskLabel = (product: 'core' | DocProduct) => product === 'core' ? `Contro
 </style>
 
 <style is:global>
-  /*
-   * One set of rows for every product panel, so the installer under each demo stands at the same height whichever tab is
-   * chosen. With script, the panels share the section's cell and its rows (a subgrid each), and only the chosen one is
-   * seen; each row is as tall as the tallest panel's part in it, and a row the demos leave over goes to the stage row.
-   * The chosen panel sets the installer row and the rows after it.
-   * A panel not chosen is transparent rather than hidden, since a player or picker inside it makes its own current part
-   * visible again; the script makes it inert as well.
-   */
-  html[data-js] .port-landing:has(> .landing-products) {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: [tabs] auto [task] auto [lead] auto [head] auto [stage] 1fr [install] auto [after] auto [links] auto [excerpt] auto [end];
-  }
-
-  html[data-js] .port-landing > .landing-products { grid-row: tabs; }
-
-  html[data-js] .port-landing:has(> .landing-products) > .landing-panel {
-    position: relative;
-    display: grid;
-    grid-row: task / end;
-    grid-column: 1;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: subgrid;
-    min-inline-size: 0;
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  html[data-js] .port-landing:has([data-landing-product][value="core"]:checked) > [data-landing-panel="core"],
-  html[data-js] .port-landing:has([data-landing-product][value="mcp"]:checked) > [data-landing-panel="mcp"],
-  html[data-js] .port-landing:has([data-landing-product][value="workspace"]:checked) > [data-landing-panel="workspace"] {
-    z-index: 1;
-    opacity: 1;
-    pointer-events: auto;
-  }
-
-  html[data-js] .port-landing > .landing-panel > .landing-task { grid-row: task; }
-  html[data-js] .port-landing > .landing-panel > :is(.core-showcase, .landing-example[data-landing-example="mcp"]) { grid-row: lead / install; }
-  /* A demo stretched by a taller one keeps its own rows at their size, so a later panel arriving moves nothing in it. */
-  html[data-js] .port-landing > .landing-panel > .core-showcase { align-content: start; }
-  html[data-js] .port-landing > .landing-panel .landing-install { grid-row: install; }
-  /* The MCP and Workspace maturity shows once, in the task line; the installer's footer leaves it out here. */
+  /* The task line already names the release stage for MCP and Workspace. */
   .port-landing > .landing-panel:is([data-landing-panel='mcp'], [data-landing-panel='workspace']) .landing-install .status-badge { display: none; }
-  html[data-js] .port-landing > .landing-panel > .landing-links { grid-row: links; }
-  html[data-js] .port-landing > .landing-panel > .landing-excerpt { grid-row: excerpt; }
-
-  /* The workspace demo lends its parts to the rows through subgrids: the menu, then the picker stage's summaries, drawings, installer and load steps. Each level keeps its box. */
-  html[data-js] .port-landing > .landing-panel > .landing-example[data-landing-example="workspace"] { grid-row: lead / links; }
-  html[data-js] .port-landing > .landing-panel > .landing-example[data-landing-example="workspace"],
-  html[data-js] .port-landing > .landing-panel > .landing-example[data-landing-example="workspace"] > .ws-picker,
-  html[data-js] .port-landing > .landing-panel > .landing-example[data-landing-example="workspace"] > .ws-picker > libtmux-workspace-picker {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: subgrid;
-    min-inline-size: 0;
-  }
-  html[data-js] .port-landing > .landing-panel > .landing-example[data-landing-example="workspace"] > .ws-picker,
-  html[data-js] .port-landing > .landing-panel > .landing-example[data-landing-example="workspace"] > .ws-picker > libtmux-workspace-picker { grid-row: 1 / -1; }
-  /* A size container lays out on its own and cannot be a subgrid, so here the picker's queries answer to the landing section, which is as wide. */
-  html[data-js] .port-landing > .landing-panel > .landing-example[data-landing-example="workspace"] > .ws-picker { container-type: normal; }
-  html[data-js] .port-landing > .landing-panel .ws-picker__bar { grid-row: lead; }
-  html[data-js] .port-landing > .landing-panel .ws-picker__stage { grid-row: head / links; grid-template-rows: subgrid; }
-  /* The configuration and the drawing fill a row a taller demo set, as they fill the tallest preset's; the configuration's code ground runs to its card's foot. */
-  html[data-js] .port-landing > .landing-panel .ws-config__panel .expressive-code .frame { background: var(--ec-codeBg); }
-  html[data-js] .port-landing > .landing-panel > .landing-example > .landing-lead { grid-row: lead / stage; }
-  html[data-js] .port-landing > .landing-panel > .landing-example > .ws-body { grid-row: stage; }
-  html[data-js] .port-landing > .landing-panel > .landing-example > .landing-after { grid-row: after; }
-
-  /* Only the selected installer contributes to the row height. */
-  html[data-js] .port-landing:has(> .landing-products) > .landing-panel :is(.landing-install, .landing-links, .landing-excerpt, .landing-after, .ws-picker__evidence) {
-    position: absolute;
-    inset: 0 0 auto;
-  }
-
-  html[data-js] .port-landing:has([data-landing-product][value="core"]:checked) > [data-landing-panel="core"] :is(.landing-install, .landing-links, .landing-excerpt, .landing-after, .ws-picker__evidence),
-  html[data-js] .port-landing:has([data-landing-product][value="mcp"]:checked) > [data-landing-panel="mcp"] :is(.landing-install, .landing-links, .landing-excerpt, .landing-after, .ws-picker__evidence),
-  html[data-js] .port-landing:has([data-landing-product][value="workspace"]:checked) > [data-landing-panel="workspace"] :is(.landing-install, .landing-links, .landing-excerpt, .landing-after, .ws-picker__evidence) {
-    position: static;
-  }
-
-  /* The replay takes the height its row leaves, so a shorter demo grows its chat rather than leaving a gap above the installer. */
-  html[data-js] .port-landing > .landing-panel > .landing-example[data-landing-example="mcp"] {
-    display: flex;
-    flex-direction: column;
-  }
-
-  html[data-js] .port-landing > .landing-panel > .landing-example[data-landing-example="mcp"] > .mcp-replay {
-    flex: 1 1 auto;
-    margin-block-end: 0;
-  }
-
-  /*
-   * On a short landscape screen, and below 36rem where the chat is capped to keep the bar near the top, the replay keeps
-   * its own height rather than growing to the row: the row's slack falls under its frame, as under the Core player's.
-   */
-  @media (height < 30rem) {
-    html[data-js] .port-landing > .landing-panel > .landing-example[data-landing-example="mcp"] > .mcp-replay {
-      flex: none;
-    }
-  }
-
-  @container (width < 36rem) {
-    html[data-js] .port-landing > .landing-panel > .landing-example[data-landing-example="mcp"] > .mcp-replay {
-      flex: none;
-    }
-  }
-
-  /* Its own height, --mcp-stage, is the least the row reads; the chat's length is scrolled, never added. */
-  html[data-js] .port-landing > .landing-panel > .landing-example[data-landing-example="mcp"] .mcp-replay__body {
-    height: auto;
-    min-height: var(--mcp-stage, 30rem);
-  }
 </style>
