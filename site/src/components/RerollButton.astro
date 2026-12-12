@@ -215,4 +215,10 @@ const { size = 'md', label, title = 'Reroll', animateOnMount = false, class: cla
   .lm-reroll--label.lm-reroll--md { gap: 0.375rem; padding: 0 0.75rem; }
   .lm-reroll--label.lm-reroll--xxl,
   .lm-reroll--label.lm-reroll--xxxl { padding: 0 1.25rem; }
+
+  /* A fingertip is wider than the drawn die: the hit area grows to the touch target and the drawing keeps its size (record 0071). */
+  @media (pointer: coarse) {
+    .lm-reroll { position: relative; }
+    .lm-reroll::after { content: ''; position: absolute; inset: min(0px, calc((100% - var(--touch-target)) / 2)); }
+  }
 </style>

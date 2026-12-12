@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto'
 import { parseFrontmatter } from '@astrojs/markdown-remark'
 import { Window, type Element as DomElement } from 'happy-dom'
 import { describe, expect, it } from 'vitest'
-import { CONCEPT_DESCRIPTION, PORTS, hasPackageInstalls, productAvailable, productDescription, productIsConcept, productInDevelopment, productStatus, workspaceInstallGuidance, workspaceOverviewNotice, type Port } from '../src/lib/ports'
+import { CONCEPT_DESCRIPTIONS, PORTS, hasPackageInstalls, productAvailable, productDescription, productIsConcept, productInDevelopment, productStatus, workspaceInstallGuidance, workspaceOverviewNotice, type Port } from '../src/lib/ports'
 import { proseSources } from '../../scripts/lib/api-destinations.mjs'
 import { REGISTRY } from '../src/lib/registry'
 import { LANG_TO_PORT } from '../src/plugins/remark-port-code.mjs'
@@ -170,8 +170,8 @@ it('keeps the install guidance out of the status the overview reports', () => {
       expect(guidance, `${port.slug} has no command to obtain`).toBeUndefined()
       continue
     }
-    expect(guidance, `${port.slug} install guidance`).not.toContain(CONCEPT_DESCRIPTION)
-    expect(notice?.body, `${port.slug} export keeps scope and guidance together`).toBe(productIsConcept(port, 'workspace') ? `${CONCEPT_DESCRIPTION} ${guidance}` : guidance)
+    expect(guidance, `${port.slug} install guidance`).not.toContain(CONCEPT_DESCRIPTIONS.workspace)
+    expect(notice?.body, `${port.slug} export keeps scope and guidance together`).toBe(productIsConcept(port, 'workspace') ? `${CONCEPT_DESCRIPTIONS.workspace} ${guidance}` : guidance)
     expect(hasPackageInstalls(port, 'workspace'), `${port.slug} has an install section to hold the guidance`).toBe(true)
   }
 })
@@ -430,7 +430,7 @@ function developmentStatus(document: Window['document'], path: string, concept: 
   expect(bar.getAttribute('data-product-notice'), `${path} status`).toBe(`${product}-${concept ? 'concept' : 'in-development'}`)
   expect(bar.closest('main, [data-pagefind-body]'), `${path} status sits outside the page body`).toBeNull()
   expect(bar.querySelector('button[data-product-notice-dismiss]'), `${path} status is dismissible`).not.toBeNull()
-  if (concept) expect(bar.textContent).toContain(CONCEPT_DESCRIPTION)
+  if (concept) expect(bar.textContent).toContain(CONCEPT_DESCRIPTIONS[product])
   const notes = [...document.querySelectorAll('main [role="note"]')]
     .filter((note) => /^\s*(?:Workspace Manager|MCP)\s+(?:concept example|is in development)/i.test(note.textContent ?? ''))
   expect(notes, `${path} opens with no status admonition`).toHaveLength(0)
@@ -1080,7 +1080,7 @@ describe.skipIf(!SITE_BUILT)('assembled MCP and Workspace Manager docs', () => {
           expect(metadata.inDevelopment, `${root}${port.slug} ${product} development status`).toBe(productInDevelopment(port, product))
           if (productIsConcept(port, product)) {
             expect(metadata.support).toBe('concept')
-            expect(metadata.supportDescription).toBe(CONCEPT_DESCRIPTION)
+            expect(metadata.supportDescription).toBe(CONCEPT_DESCRIPTIONS[product])
           } else expect(metadata.support).toBeUndefined()
           const section = 'reference'
           if (productAvailable(port, product)) {

@@ -6,7 +6,7 @@ import { createComponent, render } from 'astro/compiler-runtime'
 vi.mock('astro:content', () => ({ getCollection: vi.fn(async () => []) }))
 import { loadAstroTemplate, renderAstroTemplate, withoutScope } from './astro-templates'
 import {
-  CONCEPT_DESCRIPTION, DOC_PRODUCTS, PORT_BY_SLUG, PORTS, PRODUCT_STATUS_GUIDE,
+  DOC_PRODUCTS, PORT_BY_SLUG, PORTS, PRODUCT_STATUS_GUIDE,
   productDescription, productInDevelopment, productIsConcept, releaseMaturity, type DocProduct,
 } from '../src/lib/ports'
 import { registryFor } from '../src/lib/registry'
@@ -27,6 +27,11 @@ const script = (text: string, what: string) => {
 }
 const KEY = 'libtmux-docs.product-notice.'
 const IN_DEVELOPMENT = 'Server behavior and tool contracts may change. Tool availability depends on the server configuration.'
+/** Written out, so a notice that names the wrong product fails here. */
+const CONCEPT_TEXT = {
+  mcp: 'The MCP server is a working example. It can change without notice.',
+  workspace: 'The Workspace Manager is a working example. It can change without notice.',
+} as const satisfies Record<DocProduct, string>
 const PRODUCTS = Object.keys(DOC_PRODUCTS) as DocProduct[]
 const PRIMARY = PORTS.filter((port) => !port.parentLibrary)
 const windows: Window[] = []
@@ -34,7 +39,7 @@ const windows: Window[] = []
 /** What a port's product says about itself, written out from the support policy rather than read from the notice. */
 function expectedStatus(slug: string, product: DocProduct) {
   const port = PORT_BY_SLUG[slug]!
-  if (productIsConcept(port, product)) return { id: `${product}-concept`, badge: 'Concept example', text: CONCEPT_DESCRIPTION }
+  if (productIsConcept(port, product)) return { id: `${product}-concept`, badge: 'Concept example', text: CONCEPT_TEXT[product] }
   if (productInDevelopment(port, product)) {
     return { id: `${product}-in-development`, badge: 'In development', text: product === 'workspace' ? productDescription(port, product) : IN_DEVELOPMENT }
   }
@@ -134,7 +139,7 @@ describe('where a page puts the bar', () => {
 
   /** The status the article used to open with: an admonition naming the concept scope or the development state. */
   const statusNotes = (document: Document) => [...document.querySelectorAll('main [role="note"]')]
-    .filter((note) => /concept example|in development|working example of the core/i.test(note.textContent ?? ''))
+    .filter((note) => /concept example|in development|is a working example/i.test(note.textContent ?? ''))
 
   it.each([
     ['ocaml', 'workspace', 'workspace', 'workspace-concept'],

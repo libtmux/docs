@@ -4,6 +4,7 @@ import StatusBadge from '../StatusBadge.astro'
 import { currentDocumentation, type DocumentationSurface } from '../../lib/documentation-navigation'
 import { branding } from '../../lib/branding'
 import { PICKER_GROUP_SUMMARY, PORT_BY_SLUG, productStatusLine } from '../../lib/ports'
+import { sidebarHead } from '../../lib/sidebar-head'
 import { withRoot } from '../../lib/site-root'
 import type { Locale } from '../../i18n/locales'
 import '../../styles/documentation-picker.css'
@@ -12,6 +13,8 @@ interface Props { surfaces: DocumentationSurface[]; currentPath: string; port?: 
 const { surfaces, currentPath, port, version, locale, solutionsOnly = false } = Astro.props
 const { surface, section, alternative } = currentDocumentation(surfaces, currentPath)
 const currentLabel = alternative?.label ?? section.label
+// The sidebar head states a product home's maturity itself (record 0021). From 64rem the trigger omits its badge there, so a reader sees one (record 0095).
+const headStatesStatus = !solutionsOnly && port !== undefined && port in PORT_BY_SLUG && Boolean(sidebarHead(port, version, { surface, section }).title.status)
 const descriptions: Record<string, string> = { ...PICKER_GROUP_SUMMARY, tmux: 'Commands, configuration and terminal workflows', home: 'Core, MCP and Workspace Manager' }
 // A badge sits beside its label without being inside the row's control, so CSS
 // anchors it to the label; the name is unique per port and product on a page.
@@ -28,7 +31,7 @@ const artwork = (id: string) => {
     {port ? <img class="surface-artwork" src={artwork(surface.id)} width="30" height="30" alt="" /> : <TmuxLogo />}
     <span class="surface-current"><strong><span class="surface-label">{!solutionsOnly && surface.id === 'tmux'
       ? <><span class="surface-name-full">{surface.label}</span><span class="surface-name-short">tmux</span></>
-      : solutionsOnly ? <><span class="home-solution-name-full">Choose a solution</span><span class="home-solution-name-short" aria-hidden="true">Solution</span></> : surface.label}</span>{!solutionsOnly && surface.status && <StatusBadge status={surface.status} class="surface-current__badge" />}</strong>{!solutionsOnly && <small>{currentLabel}</small>}</span>
+      : solutionsOnly ? <><span class="home-solution-name-full">Choose a solution</span><span class="home-solution-name-short" aria-hidden="true">Solution</span></> : surface.label}</span>{!solutionsOnly && surface.status && <StatusBadge status={surface.status} class={headStatesStatus ? 'surface-current__badge surface-current__badge--head' : 'surface-current__badge'} />}</strong>{!solutionsOnly && <small>{currentLabel}</small>}</span>
     <svg class="doc-picker-caret" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
   </summary>
   <div class="surface-panel doc-picker-panel" data-surface-panel data-picker-panel>

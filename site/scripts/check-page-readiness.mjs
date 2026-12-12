@@ -351,7 +351,8 @@ export async function checkExternalLinkFirstPaint(browser, base) {
       results[built ? 'built' : 'unmarked'] = { first, last }
     } finally { await page.unrouteAll({ behavior: 'ignoreErrors' }); await context.close() }
   }
-  const drawn = (link) => link.content !== 'none' && link.display === 'inline-block'
+  // The mark is an inline box (global.css), or a flex item when its link is a flex container.
+  const drawn = (link) => link.content !== 'none' && link.display !== 'none'
   const { built, unmarked } = results
   const late = (state) => state.first.filter((link, index) => drawn(state.last[index]) && !drawn(link))
   assert(built.last.some(drawn), 'The page draws a glyph on an external text link')

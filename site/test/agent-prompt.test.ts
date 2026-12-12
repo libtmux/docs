@@ -60,6 +60,16 @@ describe('the language control', () => {
     expect(/\.lm-agent-prompt__code code \{[^}]*font-size: 0\.8125rem;/.test('.lm-agent-prompt__code code { font-size: 0.875rem; line-height: 1.7; }')).toBe(false)
   })
 
+  it('keeps Copy off the text at every width: the prompt wraps, the corner reserves the widest label, a strip takes over below bp-tablet', () => {
+    const source = readFileSync(new URL('../src/components/widgets/AgentPrompt.astro', import.meta.url), 'utf8')
+    // A line that scrolls sideways passes under the button; an address longer than the box wraps instead.
+    expect(/\.lm-agent-prompt__code code \{[^}]*white-space: pre-wrap;[^}]*overflow-wrap: anywhere;/.test(source)).toBe(true)
+    // "Copy failed" is 78px and sits .85rem in, so the text's end stops 6rem short of the edge.
+    expect(source).toMatch(/\.lm-agent-prompt--copy-overlay \.lm-agent-prompt__code pre \{\s*padding-right: 6rem;/)
+    // Below 48rem the corner's width is the text's, so Copy moves into a strip above it.
+    expect(source).toMatch(/@media \(max-width: 47\.999rem\) \{\s*\.lm-agent-prompt--copy-overlay \.lm-agent-prompt__code \{\s*padding-top: 2\.5rem;/)
+  })
+
   it('is left out where the page supplies a language picker of its own', async () => {
     const document = await widget({ showLanguageTabs: false })
     expect(document.querySelector('[data-lang-picker], [data-lang-menu]')).toBeNull()
