@@ -51,5 +51,8 @@ const { up, title, titleId } = Astro.props
   .sidebar-head__title:focus-visible { outline: 2px solid var(--focus-ring-color); outline-offset: -2px; border-radius: var(--radius-xs, .25rem); }
   /* In the API column the head sits on the tree's own inset, as the search field and the rows do. */
   :global(.api-nav) > .sidebar-head { margin-inline: .5rem; }
+  /* Keep Core Library and API reference on one row while the web font loads. */
+  :global(.api-nav) .sidebar-head__up { padding-inline-end: 0; }
+  :global(.api-nav) .sidebar-head__title { font-size: inherit; }
   .sidebar-head__scope > :global(.status-badge) { flex: none; margin-left: auto; }
 </style>

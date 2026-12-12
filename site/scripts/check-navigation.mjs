@@ -530,6 +530,15 @@ export async function checkApiNavigation(page, base, { sabotage } = {}) {
   await page.locator('#api-nav').waitFor({ state: 'visible' })
   assert.equal(await page.locator('#api-nav').evaluate((el) => el.inert), false)
   assert.equal(await page.locator('[data-api-nav-toggle]').isVisible(), false)
+  const { height, fallbackHeight } = await page.locator('#api-nav [data-sidebar-head]').evaluate((head) => {
+    const height = head.offsetHeight
+    const fallback = getComputedStyle(head).fontFamily.split(',').slice(1).join(',')
+    head.style.setProperty('--font-sans', fallback)
+    const fallbackHeight = head.offsetHeight
+    head.style.removeProperty('--font-sans')
+    return { height, fallbackHeight }
+  })
+  assert.equal(fallbackHeight, height, 'Loading the API sidebar font keeps the search box in place')
   console.log('API navigation: page swaps, Back, drawer close controls, disclosure alignment and desktop pass')
 
   const actions = page.locator('[data-api-actions]')
