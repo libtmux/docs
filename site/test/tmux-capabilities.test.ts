@@ -37,6 +37,25 @@ describe('capability pages', () => {
       expect(document.getElementById(row.anchor)?.closest('section')?.textContent).toContain(row.summary)
     }
   })
+
+  it('names the usual refusal once and keeps release-specific behavior beside its API', async () => {
+    const document = await page('go')
+    const text = document.body.textContent
+    expect(text.match(/tmux\.VersionTooLowError/g)).toHaveLength(1)
+    expect(text).not.toMatch(/Otherwise|On those/)
+    const labels = [...document.querySelectorAll('dt')].map((dt) => dt.textContent)
+    expect(labels).not.toContain('tmux')
+    expect(labels).toContain('On tmux 3.4')
+    expect(labels.some((label) => label?.startsWith('Before tmux'))).toBe(true)
+    expect(document.querySelector('.capability-section')?.textContent).not.toContain('VersionTooLowError')
+  })
+
+  it('keeps a different error by the feature it applies to and handles an empty manifest', async () => {
+    const document = await page('ts')
+    expect(document.body.textContent.match(/errors\.VersionTooLowError/g)).toHaveLength(1)
+    expect(document.querySelector('.capability-section a[href*="TmuxTransportError"]')?.textContent).toBe('errors.TmuxTransportError')
+    expect((await page('haskell')).body.textContent).not.toContain('default error')
+  })
 })
 
 describe('release phrases', () => {

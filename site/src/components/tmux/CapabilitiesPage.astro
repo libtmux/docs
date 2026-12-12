@@ -52,9 +52,9 @@ const description = port
 
 const floor = port ? capabilityFloor(port) : undefined
 const source = port ? capabilitySource(port) : undefined
-const { capabilities, workarounds } = port
+const { capabilities, workarounds, defaultError } = port
   ? portRows(port)
-  : { capabilities: mapRows(), workarounds: workaroundMapRows() }
+  : { capabilities: mapRows(), workarounds: workaroundMapRows(), defaultError: undefined }
 const portPage = (slug: string) => capabilitiesUrl(slug, linkedVersionFor(slug))
 const columns = port ? releaseGroups(port) : portColumns(portPage)
 // The outline lists the two tables. A row's own section stays an anchor the table links to, not an outline entry: sixteen
@@ -79,11 +79,12 @@ const facts = (row: PortRow): [string, Link[]][] => [
   ['Commands', row.commands.map(commandLink)],
 ].filter(([, links]) => links.length > 0) as [string, Link[]][]
 const capitalize = (text: string) => text[0].toUpperCase() + text.slice(1)
+const refusal = defaultError ? apiLink(defaultError) : undefined
 const kinds = [
-  { id: 'capabilities', heading: 'Capabilities', rows: capabilities, rowHeader: 'Capability', olderLabel: 'Otherwise', mapLabels: MAP_LABEL,
+  { id: 'capabilities', heading: 'Capabilities', rows: capabilities, rowHeader: 'Capability', mapLabels: MAP_LABEL,
     caption: port ? `${name} capabilities by tmux release` : 'Capabilities by port' },
-  { id: 'workarounds', heading: 'Release workarounds', rows: workarounds, rowHeader: 'Workaround', olderLabel: 'On those', mapLabels: WORKAROUND_MAP_LABEL,
-    intro: 'A tmux release that gets one command wrong. The library repairs the result, or refuses the call, on those releases only.',
+  { id: 'workarounds', heading: 'Release workarounds', rows: workarounds, rowHeader: 'Workaround', mapLabels: WORKAROUND_MAP_LABEL,
+    intro: 'On the affected tmux releases, the library repairs the result or refuses the call.',
     caption: port ? `${name} workarounds by tmux release` : 'Release workarounds by port' },
 ]
 const unrecorded = unrecordedPorts().map(portName)
@@ -138,6 +139,11 @@ const manifestHref = source ? `https://github.com/${source.repo}/blob/${source.r
   {kinds.map((kind) => kind.rows.length > 0 && (
     <>
       <SectionHeading id={kind.id}>{kind.heading}</SectionHeading>
+      {kind.id === 'capabilities' && refusal && (
+        <p>On older tmux releases, the default error for a refused call is{' '}
+          {refusal.href ? <a href={refusal.href}><code>{refusal.label}</code></a> : <code>{refusal.label}</code>}.
+        </p>
+      )}
       {kind.intro && <p>{kind.intro}</p>}
       <CapabilityMatrix caption={kind.caption} columns={columns} rows={kind.rows} rowHeader={kind.rowHeader} labels={port ? undefined : kind.mapLabels} />
       {kind.rows.map((row) => 'summary' in row && (
@@ -145,8 +151,7 @@ const manifestHref = source ? `https://github.com/${source.repo}/blob/${source.r
           <SectionHeading level={3} id={row.anchor}>{row.label}</SectionHeading>
           <p>{row.summary}</p>
           <dl class="capability-facts">
-            <dt>tmux</dt><dd>{row.requirement}</dd>
-            <dt>{kind.olderLabel}</dt><dd>{capitalize(row.older)}</dd>
+            {row.handling && <><dt>{row.handling.range}</dt><dd>{capitalize(row.handling.action)}</dd></>}
             {facts(row).map(([label, links]) => <><dt>{label}</dt><dd>{links.map((link) => link.href ? <a href={link.href}><code>{link.label}</code></a> : <code>{link.label}</code>)}</dd></>)}
           </dl>
         </section>

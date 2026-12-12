@@ -43,7 +43,6 @@ const MAP_STATE = { refuse: 'supported', fallback: 'fallback', repair: 'repaired
 const isCapability = (gate: Gate): gate is CapabilityEntry => 'since' in gate
 const gatesOf = (port: string): Gate[] => [...DATA.ports[port].capabilities, ...DATA.ports[port].workarounds]
 const stateOf = (gate: Gate, release: string): CellState => (isCapability(gate) ? capabilityState(gate, release) : workaroundState(gate, release))
-const olderOf = (gate: Gate) => (isCapability(gate) ? HANDLING_WORDS[gate.handling] : WORKAROUND_WORDS[gate.handling])
 /** A workaround's anchor keeps its own namespace, because ids are unique within one port and not across ports. */
 const anchorOf = (gate: Gate) => (isCapability(gate) ? gate.id : `workaround-${gate.id}`)
 
@@ -118,22 +117,33 @@ export function releaseGroups(port: string): Column[] {
 }
 
 /** One port's capabilities and workarounds against its release columns. */
-export function portRows(port: string): { capabilities: PortRow[]; workarounds: PortRow[] } {
+export function portRows(port: string): { capabilities: PortRow[]; workarounds: PortRow[]; defaultError?: string } {
   const entry = DATA.ports[port]
   if (!entry) return { capabilities: [], workarounds: [] }
   const columns = releaseGroups(port)
-  const row = (gate: Gate): PortRow => ({
-    anchor: anchorOf(gate),
-    label: gate.name,
-    summary: gate.summary,
-    cells: columns.map((column) => ({ state: stateOf(gate, column.key) })),
-    apis: gate.apis,
-    error: gate.error,
-    commands: gate.commands,
-    requirement: requirement(gate),
-    older: olderOf(gate),
-  })
-  return { capabilities: entry.capabilities.map(row), workarounds: entry.workarounds.map(row) }
+  const refusals = entry.capabilities.filter((gate) => gate.handling === 'refuse')
+  const errors = Map.groupBy(refusals, (gate) => gate.error)
+  const defaultError = [...errors].find(([, gates]) => gates.length > 1 && gates.length > refusals.length / 2)?.[0]
+  const row = (gate: Gate): PortRow => {
+    const common = isCapability(gate) && gate.handling === 'refuse' && defaultError && gate.error === defaultError && !gate.except?.length
+    return {
+      anchor: anchorOf(gate),
+      label: gate.name,
+      summary: gate.summary,
+      cells: columns.map((column) => ({ state: stateOf(gate, column.key) })),
+      apis: gate.apis,
+      error: common ? undefined : gate.error,
+      commands: gate.commands,
+      handling: common ? undefined : isCapability(gate) ? {
+        range: `Before tmux ${gate.since}${gate.except?.length ? ` and on ${gate.except.join(', ')}` : ''}`,
+        action: HANDLING_WORDS[gate.handling],
+      } : {
+        range: `On tmux ${gate.releases.join(', ')}`,
+        action: WORKAROUND_WORDS[gate.handling],
+      },
+    }
+  }
+  return { capabilities: entry.capabilities.map(row), workarounds: entry.workarounds.map(row), defaultError }
 }
 
 /** One column per port that records something, linked to that port's page when `href` says where. */

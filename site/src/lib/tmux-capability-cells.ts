@@ -42,10 +42,8 @@ export interface PortRow extends Row {
   /** The API name of the error a refusal raises. */
   error?: string
   commands: CapabilityCommand[]
-  /** The releases in words: "3.7 and later", "3.3a and later, not 3.4", "Workaround for 3.7". */
-  requirement: string
-  /** What the library does on the releases the entry does not cover (a workaround: on those it names), in words. */
-  older: string
+  /** How the port handles the affected releases, when different from the table's default. */
+  handling?: { range: string; action: string }
 }
 
 export const CELL_LABEL: Record<Cell['state'], string> = {
