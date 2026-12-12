@@ -64,7 +64,7 @@ const rest = (group: keyof typeof CAPABILITY_GROUPS) => home.capabilities[group]
   <div class="not-prose"><Code code={pin.code(info.packageName, series, released)} lang={pin.lang} frame="none" /></div>
 </>}
 
-{cards.length > 0 && <div class:list={['not-prose mt-6 mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3', cards.some((card) => card.inSidebar) && 'doc-cards']}>
+{cards.length > 0 && <div class:list={['core-home__cards not-prose mt-6 mb-8 grid gap-4', cards.some((card) => card.inSidebar) && 'doc-cards']}>
   {cards.map((card) => <DocCard href={proseHref(card.href, SITE_ROOT, port, version)} label={card.label} body={card.body} inSidebar={card.inSidebar} />)}
 </div>}
 
@@ -114,6 +114,7 @@ const rest = (group: keyof typeof CAPABILITY_GROUPS) => home.capabilities[group]
 </>}
 
 <style>
+  .core-home__cards { grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--core-card-min)), 1fr)); }
   .core-home__table { overflow-x: auto; }
   .core-home__table table { width: 100%; border-collapse: collapse; font-size: .875rem; }
   .core-home__table :global(th), .core-home__table :global(td) {
