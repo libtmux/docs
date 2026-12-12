@@ -1,11 +1,11 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { Window } from 'happy-dom'
 import { createComponent, renderTemplate } from 'astro/runtime/server/index.js'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { contractOf, contractsOf, sameContract, sameContracts, type ToolContract } from '../src/lib/mcp-contract'
 import { MCP_REFERENCE, mcpReferenceRoutes } from '../src/lib/mcp-reference'
 import {
-  abbreviate, buildShowcase, CAPABILITY_KEY, replyParagraphs, transcriptFor, EXAMPLES, mcpShowcase, protocolSnapshot, recordingHolds, showcaseHeadings, TIERS, toolHeadings, toolPurposes, toolTier,
+  abbreviate, buildShowcase, CAPABILITY_KEY, droppedRecordingMessage, replyParagraphs, transcriptFor, EXAMPLES, mcpShowcase, protocolSnapshot, recordingHolds, recordingProblem, reportDroppedRecording, showcaseHeadings, TIERS, toolHeadings, toolPurposes, toolTier,
   type McpShowcase, type ProtocolSnapshot, type ProtocolTool, type Transcript,
 } from '../src/lib/mcp-showcase'
 import { loadAstroTemplate, renderAstroTemplate } from './astro-templates'
@@ -877,6 +877,135 @@ describe('a recording made at an earlier revision', () => {
         const listsThem = [...names].filter((name) => text.includes(`"${name}"`))
         expect(listsThem, `${port} results name no tool`).toEqual([])
       }
+    })
+  })
+})
+
+/**
+ * A publish regenerates a port's snapshot at the port's head and cannot record a
+ * session, so a changed contract drops the recording. The build says so, with
+ * the first thing that no longer matches.
+ */
+describe('a recording the build drops', () => {
+  type Tool = ProtocolSnapshot['protocol']['tools'][number]
+  const advertisedBy = (snapshot: ProtocolSnapshot) => new Map(snapshot.protocol.tools.map((tool) => [tool.name, tool as ProtocolTool]))
+  const problemFor = (port: string, snapshot: ProtocolSnapshot, transcript: Transcript) => recordingProblem(transcript, EXAMPLES[port]!.steps, advertisedBy(snapshot))
+  const changing = (snapshot: ProtocolSnapshot, name: string, change: (tool: Tool) => Tool): ProtocolSnapshot => ({
+    ...snapshot, protocol: { tools: snapshot.protocol.tools.map((tool) => (tool.name === name ? change(tool) : tool)) },
+  })
+  const withProperty = (schema: Record<string, unknown>) => ({ ...schema, properties: { ...(schema.properties as object), added_at_head: { type: 'string' } } })
+
+  it.each(['ts', 'rs'])('finds nothing to report for the committed %s pair', async (port) => {
+    expect(problemFor(port, onDisk(port), (await transcriptFor(port))!)).toBeUndefined()
+  })
+
+  it('names the first step whose output schema changed, and where the schema first differs', async () => {
+    const transcript = (await transcriptFor('rs'))!
+    const [first, second] = [...new Set(transcript.steps.map((step) => step.tool))].filter((name) => transcript.contracts![name]!.outputSchema)
+    const output = (tool: Tool) => ({ ...tool, outputSchema: withProperty(tool.outputSchema as Record<string, unknown>) })
+    const snapshot = changing(changing(onDisk('rs'), second!, output), first!, output)
+    const index = transcript.steps.findIndex((step) => step.tool === first)
+    expect(problemFor('rs', snapshot, transcript)).toBe(`step ${index + 1} (${first}): its output schema differs at $.properties.added_at_head`)
+  })
+
+  it('names an input schema that changed', async () => {
+    const transcript = (await transcriptFor('rs'))!
+    const name = transcript.steps[0]!.tool
+    const snapshot = changing(onDisk('rs'), name, (tool) => ({ ...tool, inputSchema: withProperty(tool.inputSchema) }))
+    expect(problemFor('rs', snapshot, transcript)).toBe(`step 1 (${name}): its input schema differs at $.properties.added_at_head`)
+  })
+
+  it('names a value added in the middle of a list, as the Rust outcome enum gained `stream_lost`', async () => {
+    const transcript = (await transcriptFor('rs'))!
+    const name = 'run_shell_command'
+    const insert = (value: unknown): unknown => {
+      if (Array.isArray(value)) return value.map(insert)
+      if (!value || typeof value !== 'object') return value
+      const object = value as Record<string, unknown>
+      const members = object.oneOf
+      return Array.isArray(members) && members.length > 1 ? { ...object, oneOf: [members[0], { const: 'added_at_head' }, ...members.slice(1)] } : Object.fromEntries(Object.entries(object).map(([key, item]) => [key, insert(item)]))
+    }
+    const snapshot = changing(onDisk('rs'), name, (tool) => ({ ...tool, outputSchema: insert(tool.outputSchema) as Record<string, unknown> }))
+    expect(problemFor('rs', snapshot, transcript)).toMatch(new RegExp(`^step ${transcript.steps.findIndex((step) => step.tool === name) + 1} \\(${name}\\): its output schema differs at \\$\\.\\$defs\\.\\w+\\.oneOf\\[1\\]\\.const$`))
+  })
+
+  it('names the step count, the arguments, the tools a result lists and a tool no longer advertised', async () => {
+    const transcript = (await transcriptFor('ts'))!
+    const snapshot = onDisk('ts')
+    expect(problemFor('ts', snapshot, { ...transcript, steps: transcript.steps.slice(1) })).toBe(`the recording has ${transcript.steps.length - 1} steps and the example has ${transcript.steps.length}`)
+    const other: Transcript = { ...transcript, steps: transcript.steps.map((step, index) => (index === 1 ? { ...step, arguments: { ...step.arguments, extra: true } } : step)) }
+    expect(problemFor('ts', snapshot, other)).toBe(`step 2 (${transcript.steps[1]!.tool}): the recorded arguments differ from the example's`)
+    const gone = transcript.steps[2]!.tool
+    expect(problemFor('ts', { ...snapshot, protocol: { tools: snapshot.protocol.tools.filter((tool) => tool.name !== gone) } }, transcript)).toBe(`step 3 (${gone}): the snapshot no longer advertises the tool`)
+    const failed: Transcript = { ...transcript, steps: transcript.steps.map((step, index) => (index === 0 ? { ...step, isError: true } : step)) }
+    expect(problemFor('ts', snapshot, failed)).toBe(`step 1 (${transcript.steps[0]!.tool}) was an error when it was recorded`)
+    const { contracts: _unstated, ...unproven } = transcript
+    expect(problemFor('ts', snapshot, unproven)).toBe(`step 1 (${transcript.steps[0]!.tool}): the recording stores no contract for the tool`)
+    const ruby = (await transcriptFor('ruby'))!
+    const listed = (ruby.steps[0]!.structuredContent as { data: { enabled_tools: string[] } }).data.enabled_tools
+    const advertised = onDisk('ruby')
+    const extra = { ...advertised, protocol: { tools: [...advertised.protocol.tools, { ...advertised.protocol.tools[0]!, name: 'tool_added_later' }] } }
+    expect(problemFor('ruby', extra, ruby)).toBe(`step 1 (${ruby.steps[0]!.tool}): its result lists ${listed.length} tools and the snapshot advertises ${listed.length + 1}`)
+  })
+
+  it('tells buildShowcase\'s caller why the recording went, naming the port, both revisions and the first mismatch', async () => {
+    const transcript = (await transcriptFor('rs'))!
+    const name = transcript.steps.find((step) => transcript.contracts![step.tool]!.outputSchema)!.tool
+    const snapshot = { ...changing(onDisk('rs'), name, (tool) => ({ ...tool, outputSchema: withProperty(tool.outputSchema as Record<string, unknown>) })), revision: 'f'.repeat(40) }
+    const heard: string[] = []
+    const { example } = buildShowcase('rs', 'latest', snapshot, transcript, (message) => heard.push(message))
+    expect(example!.recording, 'the page keeps the calls and drops the results').toBeUndefined()
+    expect(example!.steps.map((step) => step.result)).toEqual(transcript.steps.map(() => undefined))
+    expect(heard).toEqual([droppedRecordingMessage('rs', transcript, snapshot, `step ${transcript.steps.findIndex((step) => step.tool === name) + 1} (${name}): its output schema differs at $.properties.added_at_head`)])
+    expect(heard[0]).toContain(`rs: the recorded MCP session (libtmux/libtmux-rs ${transcript.revision.slice(0, 9)})`)
+    expect(heard[0]).toContain(`(libtmux/libtmux-rs ${'f'.repeat(9)})`)
+    expect(heard[0]).toContain('node scripts/gen-mcp-transcript.mjs --port rs')
+  })
+
+  it('stays quiet when the recording holds and when the port has no transcript', async () => {
+    const heard: string[] = []
+    buildShowcase('rs', 'latest', onDisk('rs'), (await transcriptFor('rs'))!, (message) => heard.push(message))
+    buildShowcase('rs', 'latest', onDisk('rs'), undefined, (message) => heard.push(message))
+    expect(heard).toEqual([])
+  })
+
+  it('does not report any committed pair while the build reads them', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {})
+    try {
+      for (const port of readdirSync(new URL('../src/data/mcp-transcripts/', import.meta.url)).map((file) => file.replace(/\.json$/, ''))) await mcpShowcase(port, 'latest')
+      expect(warn).not.toHaveBeenCalled()
+      expect(log).not.toHaveBeenCalled()
+    } finally {
+      warn.mockRestore()
+      log.mockRestore()
+    }
+  })
+
+  describe('where the build says so', () => {
+    const original = process.env.GITHUB_ACTIONS
+    afterEach(() => {
+      if (original === undefined) delete process.env.GITHUB_ACTIONS
+      else process.env.GITHUB_ACTIONS = original
+      vi.restoreAllMocks()
+    })
+
+    it('warns once per message on the console, and does not fail the build', () => {
+      delete process.env.GITHUB_ACTIONS
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+      reportDroppedRecording('zz', 'zz: first report')
+      reportDroppedRecording('zz', 'zz: first report')
+      reportDroppedRecording('zz', 'zz: second report')
+      expect(warn.mock.calls).toEqual([['warning: zz: first report'], ['warning: zz: second report']])
+    })
+
+    it('writes a GitHub Actions annotation under CI', () => {
+      process.env.GITHUB_ACTIONS = 'true'
+      const log = vi.spyOn(console, 'log').mockImplementation(() => {})
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+      reportDroppedRecording('zz', 'zz: annotated report')
+      expect(log.mock.calls).toEqual([['::warning title=Dropped zz MCP recording::zz: annotated report']])
+      expect(warn).not.toHaveBeenCalled()
     })
   })
 })
