@@ -3,6 +3,7 @@ import { apisUsed, capabilityInstructions, CORE_APIS } from '../lib/core-apis'
 import { buildTarget } from '../lib/versions'
 import { Code } from 'astro-expressive-code/components'
 import HomeExample from './HomeExample.astro'
+import ProseText from './ProseText.astro'
 import CorePlayer from './core/CorePlayer.astro'
 import { CAPABILITIES, capabilityCacheKey, portCapabilities, type CapabilityId, type CapabilityTable } from '../lib/core-capabilities'
 import { HOME_VIEWS, QUICKSTARTS, homeProgram } from '../lib/quickstarts'
@@ -115,10 +116,11 @@ const paintScript = `(function(){try{var r=document.currentScript.parentElement,
         : <Code code={item.code} lang={item.lang} title={item.file} frame="code" />}
       {item.instructions && <details class="core-showcase__run">
         <summary>Run this example</summary>
-        <p>{item.instructions.program.intro?.replaceAll('`', '')} <a href={item.sourceUrl}>View source</a></p>
-        <p>{item.instructions.gemfile.intro?.replaceAll('`', '').replace(/:$/, '.')}</p>
+        {item.instructions.gemfile.intro && <ProseText port={port} text={item.instructions.gemfile.intro} />}
         <Code code={item.instructions.gemfile.code.trimEnd()} lang="ruby" title="Gemfile" frame="code" />
-        <h3>Setup and run</h3>
+        {item.instructions.program.intro && <ProseText port={port} text={item.instructions.program.intro} />}
+        <p><a href={item.sourceUrl}>View source</a></p>
+        <h3>Install and run</h3>
         <Code code={item.instructions.run.code.trimEnd()} lang="console" frame="none" />
         <h3>Expected output</h3>
         <Code code={item.instructions.output.code.trimEnd()} lang="text" frame="none" />

@@ -605,6 +605,7 @@ describe('the showcase component', () => {
     const { loadAstroTemplate, renderAstroTemplate } = await import('./astro-templates')
     const Code = createComponent((_result: unknown, props: { code: string }) => renderTemplate`<pre data-code>${props.code}</pre>`)
     const template = await loadAstroTemplate('components/CoreShowcase.astro', {
+      real: ['components/ProseText.astro'],
       stubs: {
         'components/HomeExample.astro': '---\n---\n<div data-home-example />',
         'components/core/CorePlayer.astro': '---\nconst { capabilityId, options, run } = Astro.props\n---\n<div data-core-player={capabilityId} data-options={String(options)} data-run={String(run)} />',
@@ -628,8 +629,12 @@ describe('the showcase component', () => {
     expect(ruby.querySelectorAll('.core-showcase__run')).toHaveLength(items.length)
     for (const item of items) {
       const run = ruby.querySelector(`[data-capability-panel="${item.id}"] .core-showcase__run`)!
-      expect(run.querySelector('a')?.getAttribute('href')).toBe(item.sourceUrl)
+      expect([...run.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toContain(item.sourceUrl)
       expect(run.textContent).toContain('Ruby 3.3 or newer')
+      expect(run.textContent!.indexOf('Ruby 3.3')).toBeLessThan(run.textContent!.indexOf('Save this complete program'))
+      const literals = [...run.querySelectorAll('p code')].map((code) => code.textContent)
+      expect(literals).toContain('Gemfile')
+      expect(literals).toContain(item.file.split('/').at(-1))
       expect(run.textContent).toContain('gem "libtmux", "0.1.3"')
       expect(run.textContent).toContain(`bundle exec ruby ${item.file.split('/').at(-1)}`)
       expect(run.querySelector('pre:last-child')?.textContent?.trim()).toBeTruthy()
