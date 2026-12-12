@@ -102,6 +102,7 @@ describe('the build menu', () => {
     expect(dimmed()).toEqual([true, false])
     expect(note()).toBe(true)
     expect(menu.hasAttribute('data-custom')).toBe(false)
+    expect(document.querySelector('[data-api-build-subject]')?.hasAttribute('data-custom')).toBe(false)
   })
 
   it('writes the dependency line for the chosen build and dims by it', () => {
@@ -112,10 +113,14 @@ describe('the build menu', () => {
     expect(note()).toBe(false)
     expect(note('blocking')).toBe(false)
     expect(menu.hasAttribute('data-custom')).toBe(true)
+    expect(document.querySelector('[data-api-build-subject]')?.hasAttribute('data-custom')).toBe(true)
     toggle('blocking')
     expect(note('blocking')).toBe(true)
     expect(line()).toBe('libtmux = { version = "0.2", default-features = false, features = ["tokio", "query"] }')
     expect(dimmed()).toEqual([false, true])
+    toggle('blocking')
+    toggle('tokio')
+    expect(document.querySelector('[data-api-build-subject]')?.hasAttribute('data-custom')).toBe(false)
   })
 
   it('restores a stored build, and ignores a store that refuses to be read or written', () => {

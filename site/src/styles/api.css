@@ -1059,21 +1059,21 @@ html:has(:is(.api-reference-layout--symbol, .api-reference-layout--glossary)):no
 .api-feature-gate { margin-inline-start: var(--space-2); color: var(--color-muted); font: 400 0.75rem/1.4 var(--font-sans); white-space: nowrap; }
 .api-cargo-requirement {
   display: flex;
-  order: 1;
-  flex: 0 0 100%;
   flex-wrap: wrap;
-  gap: var(--space-1) var(--space-3);
+  gap: var(--space-1);
+  margin-block: var(--space-2) 0;
   color: var(--text-color);
   font-size: 0.875rem;
 }
 .api-cargo-requirement code { font-weight: 600; }
-/* Reserve the wider state so changing the build never moves the heading. */
+/* Reserve the widest state so choosing features never reflows the example. */
 .api-cargo-requirement__state { display: inline-grid; color: var(--color-muted); }
-.api-cargo-requirement__state > * { grid-area: 1 / 1; }
-.api-cargo-requirement__state > strong { color: var(--text-color); }
-.api-cargo-requirement__state:not([data-outside]) > strong,
-.api-cargo-requirement__state[data-outside] > span { visibility: hidden; }
-html:not([data-js]) .api-cargo-requirement__state { display: none; }
+.api-cargo-requirement__state > * { grid-area: 1 / 1; visibility: hidden; }
+.api-cargo-requirement__state > [data-state='off'],
+.api-cargo-requirement__state[data-outside] > [data-state='default'] { color: var(--client-outside-build); font-weight: 600; }
+.api-cargo-requirement__state:not([data-custom]) > [data-state='default'],
+.api-cargo-requirement__state[data-custom]:not([data-outside]) > [data-state='on'],
+.api-cargo-requirement__state[data-custom][data-outside] > [data-state='off'] { visibility: visible; }
 .is-outside-build {
   color: var(--client-outside-build);
   --api-kind-text: var(--client-outside-build);
@@ -1119,6 +1119,11 @@ html:not([data-js]) .api-cargo-requirement__state { display: none; }
 .api-build > summary:focus-visible { outline: 2px solid var(--focus-ring-color); outline-offset: 2px; }
 .api-build[open] > summary .api-build__caret { transform: rotate(180deg); }
 .api-build__state { display: inline-grid; color: var(--color-muted); }
+@media (width < 24rem) {
+  .api-reference-eyebrow:has(.api-client-switch) { gap: var(--space-2); }
+  .api-client-switch > *, .api-build > summary { padding-inline: var(--space-2); }
+  .api-build__state { display: none; }
+}
 .api-build__state > * { grid-area: 1 / 1; }
 .api-build:not([data-custom]) .api-build__state > [data-state='custom'],
 .api-build[data-custom] .api-build__state > [data-state='default'] { visibility: hidden; }

@@ -28,13 +28,14 @@ export function initializeApiBuild(menu: HTMLDetailsElement): void {
     for (const element of document.querySelectorAll<HTMLElement>('[data-requires]')) {
       element.classList.toggle('is-outside-build', (element.dataset.requires ?? '').split(' ').some((feature) => feature && !enabled.has(feature)))
     }
-    // The page's own subject never dims; its mark says when the build lacks the feature.
-    for (const note of document.querySelectorAll<HTMLElement>('[data-api-build-subject]')) {
-      note.toggleAttribute('data-outside', !enabled.has(note.dataset.apiBuildSubject ?? ''))
-    }
     const keepsDefaults = defaults.every((feature) => chosen.includes(feature))
     const added = chosen.filter((feature) => !defaults.includes(feature))
-    menu.toggleAttribute('data-custom', !keepsDefaults || added.length > 0)
+    const custom = !keepsDefaults || added.length > 0
+    menu.toggleAttribute('data-custom', custom)
+    for (const note of document.querySelectorAll<HTMLElement>('[data-api-build-subject]')) {
+      note.toggleAttribute('data-custom', custom)
+      note.toggleAttribute('data-outside', !enabled.has(note.dataset.apiBuildSubject ?? ''))
+    }
     const version = JSON.stringify(menu.dataset.version ?? '')
     const list = (keepsDefaults ? added : chosen).map((feature) => JSON.stringify(feature)).join(', ')
     const text = keepsDefaults && added.length === 0 ? `${crate} = ${version}`
