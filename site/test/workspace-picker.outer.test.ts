@@ -486,16 +486,25 @@ describe('the workspace picker in Chromium', { timeout: 60_000 }, () => {
           continue
         }
         overflowed += 1
-        // At the start: the end button, the slider and a fade at the right; no start button.
-        expect(now.start!.shown, label).toBe(false)
-        expect(now.end!.shown, label).toBe(true)
+        // A preset opens on its fullest window (#446), which may lie past the strip's end: the strip is scrolled just far enough
+        // to show it, and otherwise rests at its start. The buttons follow where it rests: a start button once it has moved
+        // off the start, an end button until it reaches the end, a fade on the side of each, and the slider throughout.
+        const atStart = now.scrollLeft <= 1
+        const atEnd = now.scrollLeft + now.clientWidth >= now.scrollWidth - 1
+        expect(now.start!.shown, label).toBe(!atStart)
+        expect(now.end!.shown, label).toBe(!atEnd)
         expect(now.slider!.shown, label).toBe(true)
-        expect(now.end!.fade, label).toContain('linear-gradient')
-        expect(now.end!.label, label).toBe('Scroll windows right')
+        expect(now.selected.left, `${label}: the opening window is in view`).toBeGreaterThanOrEqual(now.strip.left - 1)
+        expect(now.selected.right, `${label}: the opening window is in view`).toBeLessThanOrEqual(now.strip.right + 1)
         // Over the strip's own edge, never beyond it, and not over the drawing.
-        expect(now.end!.box!.right, label).toBeLessThanOrEqual(now.strip.right + 0.5)
-        expect(now.end!.box!.left, label).toBeGreaterThanOrEqual(now.strip.left)
-        expect(now.end!.box!.bottom, label).toBeLessThanOrEqual(now.strip.bottom)
+        for (const [side, button, name] of [['start', now.start!, 'Scroll windows left'], ['end', now.end!, 'Scroll windows right']] as const) {
+          if (!button.shown) continue
+          expect(button.fade, `${label}: ${side}`).toContain('linear-gradient')
+          expect(button.label, `${label}: ${side}`).toBe(name)
+          expect(button.box!.right, `${label}: ${side}`).toBeLessThanOrEqual(now.strip.right + 0.5)
+          expect(button.box!.left, `${label}: ${side}`).toBeGreaterThanOrEqual(now.strip.left)
+          expect(button.box!.bottom, `${label}: ${side}`).toBeLessThanOrEqual(now.strip.bottom)
+        }
         expect(now.slider!.ariaHidden, label).toBe('true')
         expect((await measure(tab)).sideways, label).toBeLessThanOrEqual(0)
       }
