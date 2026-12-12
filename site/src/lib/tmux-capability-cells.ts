@@ -18,7 +18,7 @@ export interface Cell {
   state: CellState | 'absent'
   /** Short text under the mark, such as the release a port needs. */
   text?: string
-  /** The same in words, for a tooltip and a screen reader: "3.3a and later, not 3.4". */
+  /** The release and behavior in words, for a tooltip and a screen reader. */
   detail?: string
 }
 
@@ -59,18 +59,23 @@ export const CELL_LABEL: Record<Cell['state'], string> = {
  * The words for a table that compares ports, where a cell names the release a
  * port needs and the mark says what the library does before it.
  */
+export function mapLabel(handling: Handling, release = 'the release shown'): string {
+  const before = { refuse: 'refused', fallback: 'uses another path', repair: 'repaired' }
+  return `From ${release}, ${before[handling]} before it`
+}
+
 export const MAP_LABEL: Record<Cell['state'], string> = {
   ...CELL_LABEL,
-  supported: 'Works from the release shown, refused with an error before it',
-  fallback: 'Works from the release shown, uses another path before it',
-  repaired: 'Works from the release shown, repaired after the command before it',
+  supported: mapLabel('refuse'),
+  fallback: mapLabel('fallback'),
+  repaired: mapLabel('repair'),
 }
 
 /** The words for the workarounds of a table that compares ports, where a cell names the releases a port works around. */
 export const WORKAROUND_MAP_LABEL: Record<Cell['state'], string> = {
   ...CELL_LABEL,
-  workaround: 'Works with a workaround on the releases shown',
-  refused: 'Refused with an error on the releases shown',
+  workaround: 'Repaired on the releases shown',
+  refused: 'Refused on the releases shown',
 }
 
 /** The cell states in the order a legend lists them. */

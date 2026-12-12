@@ -44,7 +44,7 @@ const legend = CELL_STATES.filter((state) => rows.some((row) => row.cells.some((
             const column = columns[i]
             const href = column.href && cell.state !== 'absent' ? `${column.href}#${row.anchor}` : undefined
             const Tag = href ? 'a' : 'span'
-            const detail = labels[cell.state] + (cell.detail ? `, ${cell.detail}` : '')
+            const detail = cell.detail ?? labels[cell.state]
             const title = `${row.label}, ${column.title}: ${detail}`
             return (
               <td class={`capability-cell capability-cell--${cell.state}`} title={title}>

@@ -20,6 +20,10 @@ describe('capability pages', () => {
   it('links each recorded cell to its own port and keeps the manual anchors on the map', async () => {
     const document = await page()
     expect(document.querySelector('.capability-section')).toBeNull()
+    const cells = [...document.querySelectorAll('td .sr-only')].map((cell) => cell.textContent)
+    expect(cells.some((text) => text?.includes('From tmux 3.4, refused before it'))).toBe(true)
+    expect(cells.some((text) => text?.includes('Refused on tmux 3.4'))).toBe(true)
+    expect(cells.join(' ')).not.toContain('release shown')
     for (const row of [...mapRows(), ...workaroundMapRows()]) {
       expect(row).not.toHaveProperty('summary')
       const links = document.getElementById(row.anchor)?.querySelectorAll('td a')

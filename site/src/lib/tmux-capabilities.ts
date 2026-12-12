@@ -17,7 +17,7 @@ import {
 import data from '../data/tmux-capabilities.json'
 import { PORTS, PORT_BY_SLUG, portPageUrl } from './ports'
 import { withRoot } from './site-root'
-import { HANDLING_WORDS, WORKAROUND_WORDS, acrossPorts, requirement } from './tmux-capability-cells'
+import { HANDLING_WORDS, WORKAROUND_WORDS, acrossPorts, mapLabel, requirement } from './tmux-capability-cells'
 import type { Cell, Column, MapRow, PortRow } from './tmux-capability-cells'
 
 export type { Cell, Column, MapRow, PortRow, Row } from './tmux-capability-cells'
@@ -175,8 +175,14 @@ function acrossRows(slots: Map<string, Map<string, Gate>>): MapRow[] {
       cells: ports.map((port): Cell => {
         const gate = present.get(port)
         if (!gate) return { state: 'absent' }
-        if (!isCapability(gate)) return { state: STATE_OF[gate.handling], text: gate.releases.join(', '), detail: requirement(gate) }
-        return { state: MAP_STATE[gate.handling], text: `${gate.since}+`, detail: requirement(gate) }
+        if (!isCapability(gate)) {
+          const text = gate.releases.join(', ')
+          return { state: STATE_OF[gate.handling], text, detail: `${gate.handling === 'repair' ? 'Repaired' : 'Refused'} on tmux ${text}` }
+        }
+        const detail = gate.except?.length
+          ? `tmux ${requirement(gate)}. On other releases the call is ${HANDLING_WORDS[gate.handling]}.`
+          : mapLabel(gate.handling, `tmux ${gate.since}`)
+        return { state: MAP_STATE[gate.handling], text: `${gate.since}+`, detail }
       }),
       ports: [...present.keys()],
       requirement: acrossPorts([...present].map(([port, gate]) => [port, requirement(gate)]), portName),
