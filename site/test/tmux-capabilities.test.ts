@@ -59,6 +59,10 @@ describe('capability pages', () => {
 
   it('distinguishes missing manifests at the documented revision from empty ones', async () => {
     const document = await page()
+    expect(document.body.textContent).toContain('These tables cover 6 of 19 libraries')
+    expect(document.body.textContent).toContain('Select a linked cell')
+    expect(document.querySelector('a[href="#other-libraries"]')).not.toBeNull()
+    expect(document.getElementById('other-libraries')?.textContent).toContain('Swift')
     expect(document.body.textContent).toMatch(/omit [^.]+Swift[^.]+documented revisions lack/)
     expect(document.body.textContent).toContain('Haskell lists no optional features')
     for (const port of ['Clojure', 'Scala', 'Kotlin', 'F#']) expect(document.body.textContent).toContain(port)
