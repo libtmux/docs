@@ -1083,9 +1083,15 @@ describe('the player component', () => {
     expect(theme, 'a swapped page is resolved too').toContain('window.__applyPlayerPreviews?.()')
   })
 
+  it('reserves the second row before the controls arrive, only when the player runs', () => {
+    const css = readFileSync(new URL('../src/styles/core-player.css', import.meta.url), 'utf8')
+    expect(css).toMatch(/html\[data-js\] \.home-example-player \{\s*grid-template-rows: auto minmax\(var\(--mcp-bar\), auto\);/)
+    expect(css).toMatch(/^\.home-example-player > \[data-controls\] \{\s*grid-row: 2;/m)
+  })
+
   it('stands the code beside the side at the short stage on a short landscape screen, and hides Back to top there', () => {
     const css = readFileSync(new URL('../src/styles/core-player.css', import.meta.url), 'utf8')
-    expect(css).toMatch(/@media \(height < 30rem\) \{\s*@container core-player \(width >= 30rem\) \{\s*\.home-example-player > \.home-example-stage \{\s*grid-row: 1;\s*grid-template-columns: minmax\(0, 1fr\) min\(19\.5rem, 45%\);\s*grid-template-rows: minmax\(0, 1fr\);\s*height: var\(--player-stage-short\);\s*\}\s*\.home-example-player > \[data-controls\] \{\s*grid-row: 2;/)
+    expect(css).toMatch(/@media \(height < 30rem\) \{\s*@container core-player \(width >= 30rem\) \{\s*\.home-example-player > \.home-example-stage \{\s*grid-row: 1;\s*grid-template-columns: minmax\(0, 1fr\) min\(19\.5rem, 45%\);\s*grid-template-rows: minmax\(0, 1fr\);\s*height: var\(--player-stage-short\);/)
     const global = readFileSync(new URL('../src/styles/global.css', import.meta.url), 'utf8')
     expect(global).toMatch(/@media \(height < 30rem\) \{\s*html:has\(:is\(\.home-example-player, \.mcp-replay\)\) #back-to-top \{\s*display: none;/)
   })

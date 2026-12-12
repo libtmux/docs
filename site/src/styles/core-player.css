@@ -173,6 +173,15 @@
   grid-template-columns: minmax(0, 1fr);
 }
 
+/* The preview can paint before the parser reaches the controls that sit above it. */
+html[data-js] .home-example-player {
+  grid-template-rows: auto minmax(var(--mcp-bar), auto);
+}
+
+.home-example-player > [data-controls] {
+  grid-row: 2;
+}
+
 @container core-player (width < 44rem) {
   .home-example-player > .home-example-stage {
     grid-row: 1 / span 4;
@@ -187,10 +196,6 @@
   .home-example-player > .home-example-stage,
   .home-example-player > [data-controls] {
     grid-column: 1;
-  }
-
-  .home-example-player > [data-controls] {
-    grid-row: 2;
   }
 
   .home-example-player > .home-example-stage > .core-player__side {
@@ -211,10 +216,6 @@
       grid-template-columns: minmax(0, 1fr) min(19.5rem, 45%);
       grid-template-rows: minmax(0, 1fr);
       height: var(--player-stage-short);
-    }
-
-    .home-example-player > [data-controls] {
-      grid-row: 2;
     }
 
     .home-example-player > .home-example-stage > .home-example-code {
