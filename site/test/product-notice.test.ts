@@ -6,7 +6,7 @@ import { createComponent, render } from 'astro/compiler-runtime'
 vi.mock('astro:content', () => ({ getCollection: vi.fn(async () => []) }))
 import { loadAstroTemplate, renderAstroTemplate, withoutScope } from './astro-templates'
 import {
-  CONCEPT_DESCRIPTION, DOC_PRODUCTS, PORT_BY_SLUG, PORTS, PRODUCT_STATUS_GUIDE,
+  DOC_PRODUCTS, PORT_BY_SLUG, PORTS, PRODUCT_STATUS_GUIDE,
   productDescription, productInDevelopment, productIsConcept, releaseMaturity, type DocProduct,
 } from '../src/lib/ports'
 import { registryFor } from '../src/lib/registry'
@@ -27,6 +27,11 @@ const script = (text: string, what: string) => {
 }
 const KEY = 'libtmux-docs.product-notice.'
 const IN_DEVELOPMENT = 'Server behavior and tool contracts may change. Tool availability depends on the server configuration.'
+/** Written out, so a notice that names the wrong product fails here. */
+const CONCEPT_TEXT = {
+  mcp: 'The MCP server is a working example. It can change without notice.',
+  workspace: 'The Workspace Manager is a working example. It can change without notice.',
+} as const satisfies Record<DocProduct, string>
 const PRODUCTS = Object.keys(DOC_PRODUCTS) as DocProduct[]
 const PRIMARY = PORTS.filter((port) => !port.parentLibrary)
 const windows: Window[] = []
@@ -34,7 +39,7 @@ const windows: Window[] = []
 /** What a port's product says about itself, written out from the support policy rather than read from the notice. */
 function expectedStatus(slug: string, product: DocProduct) {
   const port = PORT_BY_SLUG[slug]!
-  if (productIsConcept(port, product)) return { id: `${product}-concept`, badge: 'Concept example', text: CONCEPT_DESCRIPTION }
+  if (productIsConcept(port, product)) return { id: `${product}-concept`, badge: 'Concept example', text: CONCEPT_TEXT[product] }
   if (productInDevelopment(port, product)) {
     return { id: `${product}-in-development`, badge: 'In development', text: product === 'workspace' ? productDescription(port, product) : IN_DEVELOPMENT }
   }
@@ -94,6 +99,11 @@ describe('the status bar of a product', () => {
     expect(element.querySelector('.prerelease-notice__badge')?.textContent?.trim()).toBe(expected.badge)
     const text = element.querySelector('.prerelease-notice__text')!
     expect(text.textContent).toContain(expected.text)
+    // Below 64rem the bar is one line: its label, a short sentence and "More", which opens the full sentence.
+    expect(element.classList.contains('prerelease-notice--collapsible')).toBe(true)
+    expect(element.querySelector('.prerelease-notice__lead')?.textContent).toBe('Subject to change.')
+    expect(element.querySelector('.prerelease-notice__full')?.textContent).toContain(expected.text)
+    expect(element.querySelector('details.prerelease-notice__more > summary .prerelease-notice__more-open')?.textContent).toBe('More')
     expect(text.querySelector('code'), 'a bar carries prose with no code span to link').toBeNull()
     const guide = [...text.querySelectorAll('a')]
     if (expected.badge === 'Concept example') {
@@ -134,7 +144,7 @@ describe('where a page puts the bar', () => {
 
   /** The status the article used to open with: an admonition naming the concept scope or the development state. */
   const statusNotes = (document: Document) => [...document.querySelectorAll('main [role="note"]')]
-    .filter((note) => /concept example|in development|working example of the core/i.test(note.textContent ?? ''))
+    .filter((note) => /concept example|in development|is a working example/i.test(note.textContent ?? ''))
 
   it.each([
     ['ocaml', 'workspace', 'workspace', 'workspace-concept'],
@@ -276,12 +286,22 @@ describe('remembering a dismissal', () => {
     expect(shown(win, '[data-product-notice]')).toBe(true)
   })
 
-  it('shows a bar nobody dismissed, and keeps it when only the release bar was dismissed', async () => {
-    const win = await reader({ 'libtmux-docs.release-notice-0.1': 'dismissed' })
-    expect(win.document.documentElement.getAttribute('data-prerelease')).toBe('dismissed')
+  it('shows a bar nobody dismissed', async () => {
+    const win = await reader()
+    expect(win.document.documentElement.hasAttribute('data-prerelease')).toBe(false)
     expect(win.document.documentElement.hasAttribute('data-product-notice-dismissed')).toBe(false)
-    expect(shown(win, '[data-prerelease-notice]')).toBe(false)
     expect(shown(win, '[data-product-notice]')).toBe(true)
+  })
+
+  it('hides every concept bar, and only those, once the release bar was dismissed (record 0096)', async () => {
+    const win = await reader({ 'libtmux-docs.release-notice-0.1': 'dismissed' }, [['rs', 'mcp'], ['rs', 'workspace'], ['py', 'mcp']])
+    expect(win.document.documentElement.getAttribute('data-prerelease')).toBe('dismissed')
+    const concepts = PRIMARY.flatMap((port) => PRODUCTS.map((product) => expectedStatus(port.slug, product)?.id)).filter((id): id is string => Boolean(id?.endsWith('-concept')))
+    expect(win.document.documentElement.getAttribute('data-product-notice-dismissed')?.split(' ').sort()).toEqual([...new Set(concepts)].sort())
+    expect(shown(win, '[data-prerelease-notice]')).toBe(false)
+    expect(shown(win, '[data-product-notice="mcp-concept"]')).toBe(false)
+    expect(shown(win, '[data-product-notice="workspace-concept"]')).toBe(false)
+    expect(shown(win, '[data-product-notice="mcp-in-development"]'), 'a status the release bar does not cover stays').toBe(true)
   })
 
   it('hides one status of one product and leaves the others', async () => {

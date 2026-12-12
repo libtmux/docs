@@ -13,7 +13,8 @@ import { SITE_ROOT } from '../../lib/site-root'
 import { splitAtFirstHeading } from '../../lib/section-index'
 
 interface Props {
-  cards: { href: string; label: string; body: string }[]
+  /** `inSidebar` is set on a product home's cards (record 0097); the rest of the sections index show them all. */
+  cards: { href: string; label: string; body: string; inSidebar?: boolean }[]
   /** Cards for a few peers, a compact list for many, nothing for none. */
   directory: 'cards' | 'list' | 'none'
   introFirst: boolean
@@ -28,14 +29,14 @@ const gap = introFirst ? 'mt-6 mb-10' : 'mt-8 mb-10'
 ---
 {introFirst && <Fragment set:html={lead} />}
 {directory === 'cards' && (
-  <div class:list={['not-prose grid gap-4 sm:grid-cols-2 lg:grid-cols-3', gap]}>
-    {cards.map((card) => <DocCard href={proseHref(card.href, SITE_ROOT, port, version)} label={card.label} body={card.body} />)}
+  <div class:list={['not-prose grid gap-4 sm:grid-cols-2 lg:grid-cols-3', gap, cards.some((card) => card.inSidebar) && 'doc-cards']}>
+    {cards.map((card) => <DocCard href={proseHref(card.href, SITE_ROOT, port, version)} label={card.label} body={card.body} inSidebar={card.inSidebar} />)}
   </div>
 )}
 {/* A directory of seven or more is scanned, not chosen from: a compact list with the kind of page beside its sentence. */}
 {directory === 'list' && (
-  <ul class:list={['doc-dirlist not-prose', gap]}>
-    {cards.map((card) => <li>
+  <ul class:list={['doc-dirlist not-prose', gap, cards.some((card) => card.inSidebar) && 'doc-cards']}>
+    {cards.map((card) => <li class:list={{ 'doc-card--in-sidebar': card.inSidebar }}>
       <a href={proseHref(card.href, SITE_ROOT, port, version)}>{card.label}</a>
       <span>{[pageKind, card.body].filter(Boolean).join(' · ')}</span>
     </li>)}

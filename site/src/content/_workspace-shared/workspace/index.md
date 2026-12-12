@@ -4,37 +4,21 @@ description: Describe a tmux session in a file, then load, inspect and capture i
 product: workspace
 ports:
   py:
-    title: tmux workspace manager,
-    subtitle: forged in Python.
-    shortTitle: Python-based tmux workspace manager
+    title: tmux workspace manager for Python
   ts:
-    title: tmux workspace manager,
-    subtitle: forged in TypeScript.
-    shortTitle: TypeScript-based tmux workspace manager
+    title: tmux workspace manager for TypeScript
   rs:
-    title: tmux workspace manager,
-    subtitle: forged in Rust.
-    shortTitle: Rust-based tmux workspace manager
+    title: tmux workspace manager for Rust
   go:
-    title: tmux workspace manager,
-    subtitle: forged in Go.
-    shortTitle: Go-based tmux workspace manager
+    title: tmux workspace manager for Go
   java:
-    title: tmux workspace manager,
-    subtitle: forged in Java.
-    shortTitle: Java-based tmux workspace manager
+    title: tmux workspace manager for Java
   csharp:
-    title: tmux workspace manager,
-    subtitle: forged in C#.
-    shortTitle: C#-based tmux workspace manager
+    title: tmux workspace manager for C#
   cxx:
-    title: tmux workspace manager,
-    subtitle: forged in C++.
-    shortTitle: C++-based tmux workspace manager
+    title: tmux workspace manager for C++
   swift:
-    title: tmux workspace manager,
-    subtitle: forged in Swift.
-    shortTitle: Swift-based tmux workspace manager
+    title: tmux workspace manager for Swift
 sidebar:
   label: Workspace manager
   order: 0

@@ -1,11 +1,30 @@
 ---
-title: tmux MCP, built in TypeScript
+title: tmux MCP server for TypeScript
 description: Run or embed @libtmux/mcp to inspect tmux, drive panes, and wait for commands.
 port: ts
 product: mcp
 sidebar:
   label: Overview
   order: 0
+cards:
+  - label: Install
+    href: '#install'
+    body: Point an MCP client at this server.
+  - label: Tools
+    href: ./tools/
+    body: Every MCP operation, with its arguments and results.
+  - label: Guides
+    href: ./guides/
+    body: Install and connect a client.
+  - label: Topics
+    href: ./topics/
+    body: Toolsets, socket provenance, and waiting.
+  - label: Examples
+    href: ./examples/
+    body: Call a tool, then explore server internals.
+  - label: Language API
+    href: ./reference/
+    body: Embedding and implementation types.
 ---
 
 `@libtmux/mcp` exposes tmux through an MCP stdio server and an embeddable
@@ -15,15 +34,6 @@ shell commands, and create or arrange panes.
 The package requires Node 22 or newer, or Bun 1.3.14 or newer, plus tmux
 3.3a or newer. Real tmux operation is supported on Linux; the package's
 macOS artifact checks do not establish runtime support.
-
-## Start here
-
-- [Install](#install) points an MCP client at this server.
-- [Tools](./tools/) lists the MCP operations, arguments, and results.
-- [Guides](./guides/) install and connect a client.
-- [Topics](./topics/) explain toolsets, socket provenance, and waiting.
-- [Examples](./examples/) call a tool, then explore server internals.
-- [Language API](./reference/) documents embedding and implementation types.
 
 The server exposes a static `tmux://capabilities` resource. It does not
 register workflow prompts or dynamic hierarchy resources.

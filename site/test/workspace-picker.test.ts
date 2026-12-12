@@ -234,8 +234,9 @@ describe('the picker as rendered', () => {
       expect(figures, option.id).toHaveLength(option.windows.length)
       expect(panel.querySelectorAll('svg.gp-tmux-layout'), option.id).toHaveLength(option.windows.length)
       tabs.forEach((tab, index) => {
-        expect(tab.getAttribute('aria-selected')).toBe(index === 0 ? 'true' : 'false')
-        expect((tab as HTMLElement).tabIndex).toBe(index === 0 ? 0 : -1)
+        // The preset opens on its fullest window (openingWindow), so the drawing shows a layout.
+        expect(tab.getAttribute('aria-selected')).toBe(index === option.opening ? 'true' : 'false')
+        expect((tab as HTMLElement).tabIndex).toBe(index === option.opening ? 0 : -1)
         expect(tab.getAttribute('aria-controls')).toBe(figures[index]!.id)
         expect(figures[index]!.getAttribute('aria-labelledby')).toBe(tab.id)
         expect(figures[index]!.getAttribute('role')).toBe('tabpanel')
@@ -284,9 +285,9 @@ describe('the picker as rendered', () => {
 
   it('heads the section with the id the table of contents lists, and stays out of search', async () => {
     const { document } = await page('rs')
-    expect(document.querySelector('h2')?.id).toBe('explore-tmux-layout-workspace-possibilities')
-    expect(document.querySelector('h2')?.textContent).toBe('Explore tmux layout / workspace possibilities')
-    expect(document.querySelector('#try-a-preset')?.nextElementSibling, 'old links keep landing at the heading').toBe(document.querySelector('h2'))
+    expect(document.querySelector('h2')?.id).toBe('try-a-preset')
+    expect(document.querySelector('h2')?.textContent).toBe('Try a preset')
+    expect(document.querySelector('#explore-tmux-layout-workspace-possibilities')?.nextElementSibling, 'old links keep landing at the heading').toBe(document.querySelector('h2'))
     expect(document.querySelector('[data-workspace-picker]')?.getAttribute('data-pagefind-ignore')).toBe('all')
   })
 
@@ -329,7 +330,20 @@ describe('the picker as rendered', () => {
     const css = readFileSync(new URL('../src/styles/workspace-showcase.css', import.meta.url), 'utf8')
     expect(css).not.toMatch(/content-visibility|contain-intrinsic/)
     const source = readFileSync(new URL('../src/components/workspace/WorkspaceShowcase.astro', import.meta.url), 'utf8')
-    expect(source).not.toMatch(/hidden|loading=|client:/)
+    // The `hidden` attribute would drop an example's box; the caret's `aria-hidden` hides nothing from layout.
+    expect(source).not.toMatch(/\shidden[\s>=]|loading=|client:/)
+  })
+
+  it('draws the configuration and the drawing in one frame, side by side at 44rem, with Copy at the end of the YAML | JSON strip', () => {
+    const css = readFileSync(new URL('../src/styles/workspace-picker.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+    expect(css).toMatch(/\.ws-picker__panel > \.ws-body \{[^}]*--ws-radius: 0\.5rem;[^}]*gap: 0;\s*border: 1px solid var\(--color-edge\);\s*border-radius: var\(--ws-radius\);\s*box-shadow: none;/)
+    expect(css, 'stacked below 44rem, a 1px divider over the drawing').toMatch(/@container \(min-width: 36rem\) \{\s*\.ws-picker__panel > \.ws-body \{\s*grid-template-columns: minmax\(0, 1fr\);/)
+    expect(css, 'side by side from 44rem, a 1px divider between').toMatch(/@container \(min-width: 44rem\) \{\s*\.ws-picker__panel > \.ws-body \{\s*grid-template-columns: minmax\(0, 1\.15fr\) minmax\(0, 1fr\);[\s\S]*?\.ws-picker__panel > \.ws-body > \.ws-layout \{\s*border-block-start: 0;\s*border-inline-start: 1px solid var\(--color-edge\);/)
+    for (const inner of ['.ws-config__panel', '.ws-layout__tabs', '.ws-layout__stack']) expect(css, `${inner} draws no border of its own`).toMatch(new RegExp(`\\.ws-picker__panel > \\.ws-body \\${inner} \\{\\s*border: 0;`))
+    const showcase = readFileSync(new URL('../src/styles/workspace-showcase.css', import.meta.url), 'utf8')
+    expect(showcase, 'Copy is placed against the configuration, not its frame').toMatch(/\.ws-config \.ws-config__panel \.expressive-code \.frame \{\s*position: static;/)
+    expect(showcase).toMatch(/\.ws-config \.ws-config__panel \.expressive-code \.frame \.copy \{\s*inset-block-start: calc\(\(var\(--ws-strip\) - var\(--ws-copy\)\) \/ 2\);\s*inset-inline-end: 0\.25rem;/)
+    expect(showcase, 'shown at rest').toMatch(/\.copy button \{\s*width: var\(--control-sm\);\s*height: var\(--ws-copy\);\s*opacity: 1;/)
   })
 
   it('keeps the window tabs on one line in a strip that scrolls', () => {

@@ -6,10 +6,18 @@
  * content-collection entry cannot import a component. The data and the
  * evidence for it come from `lib/workspace-showcase.ts`. Every window of a
  * file is drawn, so a reader without script sees the whole of it.
+ *
+ * Where the picker is offered the examples repeat its presets, so they sit
+ * under it in a closed `<details>` whose summary names the count (record
+ * 0101). It is the only copy search indexes and the only route to a preset
+ * without script, so it stays in the page's text and opens without script. A
+ * link to an example's anchor opens it (`lib/open-disclosure.ts`). A port with
+ * one preset has no picker; its example is the page's demo and stays open.
  */
 import {
-  previewWindows, revisionUrl, tmuxpExampleUrl, TOPICS, VIA, type ShowcaseExample, type WorkspaceShowcase,
+  offersPicker, previewWindows, revisionUrl, tmuxpExampleUrl, TOPICS, VIA, type ShowcaseExample, type WorkspaceShowcase,
 } from '../../lib/workspace-showcase'
+import { bindDisclosureLinks } from '../../lib/open-disclosure'
 import WorkspaceConfig from './WorkspaceConfig.astro'
 import WorkspaceWindows from './WorkspaceWindows.astro'
 import '../../styles/tmux-layout.css'
@@ -28,9 +36,17 @@ const windows = new Map(examples.map((example) => [example.topic, previewWindows
 const parts = (text: string) => text.split('`')
 // An "also shows" link needs a section of its own to land on.
 const sections = new Set(examples.map((example) => example.topic))
+const collapsed = offersPicker(showcase)
+const Gallery = collapsed ? 'details' : 'div'
 ---
 <section class="ws-showcase" data-workspace-showcase>
-  <h2 id="example-workspaces">Example workspaces</h2>
+  <Gallery class:list={['ws-gallery', { 'ws-gallery--collapsed': collapsed }]} data-ws-gallery={collapsed ? '' : undefined}>
+  {collapsed
+    ? <summary class="ws-gallery__summary">
+        <h2 id="example-workspaces">All {examples.length} example workspaces</h2>
+        <svg class="ws-gallery__caret" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
+      </summary>
+    : <h2 id="example-workspaces">Example workspaces</h2>}
   <p>
     Example workspace files from <a href={`https://github.com/${showcase.repo}/tree/${showcase.revision}`}><code>{showcase.repo}</code></a>.
     Each drawing shows the panes of each window and the commands each pane receives.
@@ -71,4 +87,28 @@ const sections = new Set(examples.map((example) => example.topic))
       </article>
     )
   })}
+  </Gallery>
+  {collapsed && <script is:inline set:html={`(${bindDisclosureLinks.toString()})('details[data-ws-gallery]')`} />}
 </section>
+<style>
+  /* The summary is the section's heading, a full row with the caret at its end. */
+  .ws-gallery__summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    min-height: var(--touch-target);
+    margin-block-start: 2rem;
+    padding-block: var(--space-2);
+    border-block: 1px solid var(--color-edge);
+    cursor: pointer;
+    list-style: none;
+  }
+  .ws-gallery__summary::-webkit-details-marker { display: none; }
+  .ws-gallery__summary:hover { background: var(--color-surface-hover); }
+  .ws-gallery__summary:focus-visible { outline: 2px solid var(--focus-ring-color, currentColor); outline-offset: 2px; }
+  .ws-gallery__summary h2 { margin: 0; }
+  .ws-gallery__caret { flex: none; color: var(--color-muted); transition: transform 0.15s; }
+  .ws-gallery--collapsed[open] > .ws-gallery__summary .ws-gallery__caret { transform: rotate(180deg); }
+  @media (prefers-reduced-motion: reduce) { .ws-gallery__caret { transition: none; } }
+</style>

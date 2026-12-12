@@ -32,6 +32,62 @@ Start the Astro development server:
 $ pnpm dev
 ```
 
+## Run several ports on one address
+
+`pnpm dev` serves one port at its own address, so the language picker and
+the "In other ports" links leave the local site. `pnpm dev:ports` starts the
+named ports' dev servers and the root shell on free internal ports, puts one
+proxy in front of them, and prints the address to open. Ctrl-C stops every
+server.
+
+The proxy sends `/en/<port>/latest/` to that port's dev server, which reloads
+as `pnpm dev` does. Any other page under `/en/` goes to the root shell, then
+to the assembled site in `_site/` when `pnpm build:site` has produced one.
+A language with no local build gets a page that names it and links to the
+same path on libtmux.org. A dev server also loads modules from root-level
+paths that carry no port, such as `/@vite/client`. The proxy sends those, and
+the live-reload socket, to the port of the page that asked: by `Referer` when
+it names a port page, otherwise by a cookie set when a port page opens. A
+socket sends no `Referer`, so after you open a second port in another tab,
+reload the first. A device that reaches the address as `bs-local.com`, as
+BrowserStack's do, works: the proxy rewrites the `Host` header to the one
+each dev server accepts. Because that rewrite bypasses the dev servers' own
+host check, the proxy answers only to `127.0.0.1`, `localhost` and
+`bs-local.com` on its own port.
+
+Each server needs its own checkout of this repository. Astro keeps a dev
+server's content in `site/.astro/data-store.json`, every dev server reloads
+that file when it changes, and the HTML stored in it carries the building
+port's base path. Two servers in one checkout show each other's links, so the
+script stops with the fix when two would share one. Keep one server in this
+checkout and add a worktree for each of the others, installed on its own:
+
+```console
+$ for name in go ts root; do \
+    git worktree add --detach "../docs-$name" && \
+    pnpm --dir "../docs-$name" install; \
+  done
+```
+
+Name each worktree with `--worktree NAME=DIR`, where `NAME` is a port slug or
+`root`. A relative `DIR` resolves against the directory you run the command
+from:
+
+```console
+$ pnpm dev:ports \
+    --worktree go=../docs-go \
+    --worktree ts=../docs-ts \
+    --worktree root=../docs-root \
+    rs go ts
+```
+
+A worktree starts at the commit it was added from. Edit a port's pages in the
+checkout that runs its server, and keep the checkouts on one commit when you
+compare ports. `--listen PORT` changes the address's port (default 4322), and
+`--no-root` leaves out the root shell. Each server reads its port's source
+from the first existing path among `LIBTMUX_DOCS_CHECKOUT_<PORT>`, then
+`worktree` and `checkout` in [`ports.ts`](../site/src/lib/ports.ts).
+
 ## Toolchain constraints
 
 `@astrojs/check` accepts TypeScript 5 or 6 as a peer dependency. The site's

@@ -3,8 +3,9 @@
  * A button that picks something at random, with a die that spins on click.
  *
  * Ported from social-embed's RerollButton, a React component that replayed its
- * animation by remounting. Here a class comes off and goes back on, and a
- * reader who asks for reduced motion gets no animation. The caller handles
+ * animation by remounting. Here a class comes off and goes back on. A reader
+ * who asks for reduced motion gets no hover motion and no roll on mount, but
+ * the roll still answers their own click (`data-clicked`). The caller handles
  * what a click does; this only draws and animates the button.
  */
 type Size = 'xxs' | 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'
@@ -62,6 +63,7 @@ const { size = 'md', label, title = 'Reroll', animateOnMount = false, class: cla
     finishRoll(button)
     void button.offsetWidth
     button.classList.add('lm-reroll--rolling')
+    button.setAttribute('data-clicked', '')
     clearTimers.set(button, setTimeout(() => finishRoll(button), 340))
   })
 
@@ -163,8 +165,9 @@ const { size = 'md', label, title = 'Reroll', animateOnMount = false, class: cla
       transform: none;
     }
 
-    .lm-reroll--rolling,
-    .lm-reroll--rolling .lm-reroll__die {
+    /* The roll answers the reader's own click, so it still plays then; a roll on mount does not. */
+    .lm-reroll--rolling:not([data-clicked]),
+    .lm-reroll--rolling:not([data-clicked]) .lm-reroll__die {
       animation: none;
     }
   }
@@ -212,4 +215,10 @@ const { size = 'md', label, title = 'Reroll', animateOnMount = false, class: cla
   .lm-reroll--label.lm-reroll--md { gap: 0.375rem; padding: 0 0.75rem; }
   .lm-reroll--label.lm-reroll--xxl,
   .lm-reroll--label.lm-reroll--xxxl { padding: 0 1.25rem; }
+
+  /* A fingertip is wider than the drawn die: the hit area grows to the touch target and the drawing keeps its size (record 0071). */
+  @media (pointer: coarse) {
+    .lm-reroll { position: relative; }
+    .lm-reroll::after { content: ''; position: absolute; inset: min(0px, calc((100% - var(--touch-target)) / 2)); }
+  }
 </style>

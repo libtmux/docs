@@ -1,8 +1,14 @@
 import { parseFrontmatter } from '@astrojs/markdown-remark'
 import { existsSync, readFileSync } from 'node:fs'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+vi.mock('astro:content', () => ({ getCollection: vi.fn(async () => []) }))
 import { selectPortCards } from '../src/lib/workspace-shared-slots'
 import { docsEntriesAvailable } from '../src/lib/page-port-links'
+import { destinationOf, rowDestinations } from '../src/lib/section-index'
+import type { SidebarItem } from '../src/lib/sidebar'
+import { buildDocumentationSurfaces } from '../src/lib/documentation-navigation'
+import { PORT_BY_SLUG, portPageUrl, type DocProduct } from '../src/lib/ports'
+import { productRows } from '../src/lib/sidebar-head'
 
 interface Card {
   label: string
@@ -101,5 +107,73 @@ describe('shared browse cards', () => {
     expect(body).toContain('other examples or other versions')
     expect(body).toContain('/tmux/latest/manual/send-keys/')
     expect(body).not.toMatch(/Swift|Scripts\/check_examples\.py|swift test|\| Port \|/)
+  })
+})
+
+describe('a product home\'s cards and its sidebar rows (record 0097)', () => {
+  const home = '/en/rs/latest/core/'
+  // The rows `productRows` draws for a product home: its overview, the installer, one row per section.
+  const rows: SidebarItem[] = [
+    { type: 'link', label: 'Overview', href: home },
+    { type: 'link', label: 'Install', href: `${home}#install`, install: true },
+    { type: 'link', label: 'Guides', href: '/en/rs/latest/guides/' },
+    { type: 'group', label: 'Topics', href: '/en/rs/latest/topics/', items: [{ type: 'link', label: 'Architecture', href: '/en/rs/latest/topics/architecture/' }] },
+    { type: 'link', label: 'Docs', href: 'https://docs.rs/libtmux/', external: true },
+  ]
+
+  it('compares links as the browser resolves them, whatever their spelling', () => {
+    expect(destinationOf('../guides/', home)).toBe('/en/rs/latest/guides')
+    expect(destinationOf('/en/rs/latest/guides', home)).toBe('/en/rs/latest/guides')
+    expect(destinationOf('#install', home)).toBe('/en/rs/latest/core#install')
+    expect(destinationOf('./tools/', '/en/rs/latest/mcp')).toBe('/en/rs/latest/mcp/tools')
+    expect(destinationOf('https://docs.rs/libtmux/', home)).toBe('https://docs.rs/libtmux/')
+  })
+
+  it('marks a card whose destination is a row, a group row or a row inside a group, and no other', () => {
+    const found = rowDestinations(rows, home)
+    const isRow = (href: string) => found.has(destinationOf(href, home))
+    expect(isRow('../guides/')).toBe(true)
+    expect(isRow('../topics/')).toBe(true)
+    expect(isRow('../topics/architecture/')).toBe(true)
+    expect(isRow('#install')).toBe(true)
+    // Quickstart and Testing are pages inside a section, and no row of their own.
+    expect(isRow('../guides/getting-started/')).toBe(false)
+    expect(isRow('../guides/testing-with-libtmux/')).toBe(false)
+    // A row that leaves the site is not a row of this one.
+    expect(isRow('https://docs.rs/libtmux/')).toBe(false)
+  })
+
+  it('reads the rows from productRows and keeps a task page that has no row of its own', () => {
+    const port = PORT_BY_SLUG.rs!
+    const link = (label: string, href: string): SidebarItem => ({ type: 'link', label, href })
+    const menus = Object.fromEntries((['core', 'workspace', 'mcp'] as const).map((surface) => {
+      const base = (path = '') => portPageUrl(port, 'latest', [surface === 'core' ? '' : surface, path].filter(Boolean).join('/'))
+      return [surface, [link('Overview', base()), link('Guides', base('guides')), link('Getting started', base('guides/getting-started')),
+        link('Topics', base('topics')), link('Examples', base('examples')), link('API', base('reference')),
+        ...(surface === 'workspace' ? [link('CLI manual', base('cli')), link('Configuration', base('configuration')), link('Internals', base('internals'))] : []),
+        ...(surface === 'mcp' ? [link('Tools', base('tools'))] : [])]]
+    })) as Record<'core' | DocProduct, SidebarItem[]>
+    const surfaces = buildDocumentationSurfaces('rs', 'latest', menus)
+    const shown = (surface: string, page: string, frontmatter: Card[]) => {
+      const rows = rowDestinations(productRows('rs', surfaces.find((entry) => entry.id === surface)!), page)
+      return frontmatter.filter((card) => !rows.has(destinationOf(card.href, page))).map((card) => card.label)
+    }
+    const read = (file: string) => parseFrontmatter(readFileSync(new URL(file, import.meta.url), 'utf8'), { frontmatter: 'remove' }).frontmatter.cards as Card[]
+    expect(shown('core', '/rs/latest/core/', read('../src/content/docs/ports/rs/core/index.md'))).toEqual(['Quickstart', 'Testing'])
+    expect(shown('mcp', '/rs/latest/mcp/', read('../src/content/docs/ports/rs/mcp/index.md'))).toEqual([])
+    expect(shown('workspace', '/rs/latest/workspace/', read('../src/content/_workspace-shared/workspace/index.md')))
+      .toEqual(['Install and load', 'Example gallery', 'Runtime support'])
+  })
+
+  it('leaves every MCP home with its section links as cards, and none as a "Start here" list', () => {
+    for (const port of ['py', 'ts', 'rs', 'go', 'java', 'ruby', 'swift', 'cxx', 'csharp']) {
+      const file = new URL(`../src/content/docs/ports/${port}/mcp/index.md`, import.meta.url)
+      const parsed = parseFrontmatter(readFileSync(file, 'utf8'), { frontmatter: 'remove' })
+      const hrefs = (parsed.frontmatter.cards as Card[]).map((card) => card.href)
+      expect(parsed.content, port).not.toContain('## Start here')
+      for (const section of ['./tools/', './guides/', './topics/', './examples/', './reference/']) expect(hrefs, port).toContain(section)
+      // Every card has a destination: a bare `#install` in YAML is a comment, so it must be quoted.
+      for (const card of parsed.frontmatter.cards as Card[]) expect(card.href, `${port} ${card.label}`).toEqual(expect.any(String))
+    }
   })
 })

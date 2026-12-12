@@ -206,10 +206,11 @@ describe('Core Library home page', () => {
     })
     const doc = window.document as unknown as Document
     const home = resolveCoreHome(slug, 'latest')
-    expect(doc.querySelector('p')!.textContent).toBe(coreLead(slug))
-    expect(doc.querySelector('p')!.textContent!.startsWith('Control tmux, ')).toBe(true)
-    expect(doc.querySelector('p')!.textContent!.endsWith('.')).toBe(true)
-    expect(doc.querySelector('p')!.textContent).not.toContain(coreTitle(slug))
+    // The sentence under the title is the shared product hero's (`DocPage.astro`), so the body opens with its first section.
+    expect(doc.body.textContent).not.toContain(coreLead(slug))
+    expect(doc.body.textContent).not.toContain(coreTitle(slug))
+    expect(coreLead(slug).startsWith('Control tmux, ')).toBe(true)
+    expect(coreLead(slug).endsWith('.')).toBe(true)
     if (slug === 'rs') {
       const registryVersion = REGISTRY.ports.rs!.version
       expect(doc.body.textContent).toContain(`libtmux ${registryVersion} is pre-1.0`)

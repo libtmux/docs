@@ -24,7 +24,7 @@ export function branding(portSlug?: string, pagePath = '', root = '') {
   return { language, variant, palette, port, projectName, label, asset: (filename: string) => `${base}/${filename}` }
 }
 
-/** A page's heading as plain text: its title and, when it has one, its subtitle ("tmux workspace manager, forged in Rust."). */
+/** A page's heading as plain text: its title and, when it has one, its subtitle. A product home has a title only ("tmux workspace manager for Rust"). */
 export function headingTitle(data: { title: string; subtitle?: string }): string {
   return data.subtitle ? `${data.title} ${data.subtitle}` : data.title
 }

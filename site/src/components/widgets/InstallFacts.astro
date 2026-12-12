@@ -33,5 +33,5 @@ function registryName(url: string): string {
   : <>
     {version && <><span>{version}</span>{' '}</>}
     {status && <><StatusBadge status={status} />{' '}</>}
-    <a href={registry.url} target="_blank" rel="noopener">{registry.name ?? registryName(registry.url)} <span aria-hidden="true">↗</span></a>
+    <a href={registry.url} target="_blank" rel="noopener">{registry.name ?? registryName(registry.url)}</a>
   </>}</span>

@@ -4,16 +4,23 @@
  * page never grows as it plays. Colours come from the site's tokens, so the
  * widget follows the colour scheme.
  *
- * Without script every turn and the final state show. The script hides the
- * turns not yet played with the `hidden` attribute, so nothing here depends on it.
+ * Without script every turn and the final state show. With script the markup
+ * is drawn at the payoff the player rests on, and the script hides the turns
+ * not yet played with `data-off`.
  */
 
 .mcp-replay {
   container-type: inline-size;
   --mcp-gap: 1rem;
   --mcp-mono: var(--font-ibm-plex-mono, ui-monospace, 'SFMono-Regular', Menlo, monospace);
-  display: flex;
-  flex-direction: column;
+  /*
+   * Rows: two that only a stacked chat and the bar take, the row that grows, and the bar's. Wide, the body spans the first
+   * three and the bar takes the last, as a column would stack them; below 36rem the body's chat, the bar and its tmux take
+   * the first three, so the bar sits under the chat (see the stacked rules).
+   */
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr auto;
   margin: 0 0 var(--mcp-gap);
   border: 1px solid var(--color-edge);
   border-radius: var(--card-radius, 0.5rem);
@@ -21,9 +28,26 @@
   overflow: hidden;
 }
 
-.mcp-replay:fullscreen {
+.mcp-replay:fullscreen,
+.mcp-replay[data-expanded] {
   border-radius: 0;
   background: var(--color-background-primary, var(--color-surface));
+}
+
+/* Where the browser refuses full screen, the player fills the viewport instead and the page under it holds still. */
+.mcp-replay[data-expanded],
+.home-example-player[data-expanded] {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-player-expanded);
+  max-width: none;
+  height: 100dvh;
+  margin: 0;
+  border: 0;
+}
+
+html[data-player-expanded] {
+  overflow: hidden;
 }
 
 /*
@@ -42,53 +66,43 @@
   --mcp-track: 2.125rem;
   --mcp-edge: 1px;
   --mcp-bar: calc(var(--mcp-track) + 2 * var(--mcp-inset-block) + var(--mcp-edge));
+  /* A stacked chat is as tall as the Core player's program block, so Play stands at one height in both. */
+  --mcp-chat-stacked: 17rem;
+  /* The stage of a short landscape screen: the viewport under the site's bar, less the player's own bar. */
+  --player-stage-short: calc(100dvh - var(--topnav-height, 3rem) - var(--mcp-bar));
+  /* The replay's body height: 30rem, or the short stage on a screen under 30rem tall. */
+  --mcp-stage: 30rem;
+}
+
+@media (height < 30rem) {
+  .mcp-replay {
+    --mcp-stage: var(--player-stage-short);
+  }
 }
 
 /*
- * The markup is drawn at the state before the first call, which is where the
- * script starts a reader who has not asked for less motion: the prompt alone,
- * and the empty tmux. A page with no script shows the whole chat and the final
- * tmux, and so does one for a reader who asked for less motion until the
- * script binds (the player starts finished). A call or frame out of view is
+ * The markup is drawn at the payoff the script rests on, for every reader: the
+ * calls up to it, its result open and the tmux after it. A page with no script
+ * shows the whole chat and that same tmux, never an emptied one. A call or frame out of view is
  * data-off, not [hidden]: Tailwind's preflight hides [hidden] with !important
  * from a layer, which no rule here can undo.
  */
-html[data-js] .mcp-replay[data-live] :is(.mcp-turn, .mcp-frame)[data-off] {
+html[data-js] .mcp-replay :is(.mcp-turn, .mcp-frame)[data-off] {
   display: none;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  html[data-js] .mcp-replay:not([data-live]) :is(.mcp-turn, .mcp-frame)[data-off] {
-    display: none;
-  }
-
-  /* The first call is on screen at rest, and the script folds its Result away as it does every played call's; until it has, the page draws it folded. */
-  html[data-js] .mcp-replay:not([data-live]) .mcp-result > :not(summary) {
-    display: none;
-  }
-}
-
-html:not([data-js]) .mcp-replay .mcp-frame:not(:last-child) {
+html:not([data-js]) .mcp-replay .mcp-frame[data-off] {
   display: none;
-}
-
-/* The bar is drawn at the start, which a finished replay is not: it keeps its place and shows once the script has set it. */
-@media (prefers-reduced-motion: reduce) {
-  html[data-js] .mcp-replay:not([data-live]) .mcp-frame:not(:last-child) {
-    display: none;
-  }
-
-  .mcp-replay:not([data-live]) .mcp-replay__controls {
-    visibility: hidden;
-  }
 }
 
 /* Two columns once the replay itself is wide enough (about 1024px of viewport with the site's sidebars); narrower, the preview stacks first and shorter. */
 .mcp-replay__body {
+  grid-row: 1 / 4;
+  grid-column: 1;
   position: relative;
   display: flex;
   flex-direction: column;
-  height: 30rem;
+  height: var(--mcp-stage);
   min-height: 0;
 }
 
@@ -101,7 +115,8 @@ html:not([data-js]) .mcp-replay .mcp-frame:not(:last-child) {
   outline-offset: -2px;
 }
 
-.mcp-replay:fullscreen .mcp-replay__body {
+.mcp-replay:fullscreen .mcp-replay__body,
+.mcp-replay[data-expanded] .mcp-replay__body {
   height: auto;
   flex: 1;
 }
@@ -115,7 +130,13 @@ html:not([data-js]) .mcp-replay .mcp-frame:not(:last-child) {
   overflow: hidden;
 }
 
+/*
+ * The chat is anchored at its end: a column-reverse scroller starts scrolled to its end, so the payoff call shows from
+ * the first paint with no script and no jump. The log's auto start margin keeps a short chat at the top.
+ */
 .mcp-replay__chat {
+  display: flex;
+  flex-direction: column-reverse;
   flex: 1;
   min-height: 0;
   padding: 0.75rem 1rem;
@@ -124,7 +145,11 @@ html:not([data-js]) .mcp-replay .mcp-frame:not(:last-child) {
   font-family: var(--font-sans, inherit);
   font-size: 0.875rem;
   line-height: 1.55;
-  overscroll-behavior: contain;
+}
+
+.mcp-replay__log {
+  flex: none;
+  margin-block-end: auto;
 }
 
 .mcp-replay--requests .mcp-replay__chat {
@@ -134,7 +159,7 @@ html:not([data-js]) .mcp-replay .mcp-frame:not(:last-child) {
 @container (min-width: 44rem) {
   .mcp-replay__body {
     flex-direction: row;
-    height: 30rem;
+    height: var(--mcp-stage);
   }
 
   .mcp-replay__tmux {
@@ -154,11 +179,112 @@ html:not([data-js]) .mcp-replay .mcp-frame:not(:last-child) {
 
 /*
  * Hide preview folds the tmux column away and the chat takes the full width at the same stage height;
- * the toggle lives in the controls bar alongside Fullscreen. A stored choice is on the root before the first paint.
+ * the toggle lives in the controls bar alongside Fullscreen. A stored choice is on the root before the first paint. Below 36rem the
+ * toggle is not drawn and a stored choice is ignored: one tap on a phone never hides the payoff everywhere.
  */
-.mcp-replay[data-preview-hidden] .mcp-replay__tmux,
-html[data-replay-preview] .mcp-replay:not([data-live]) .mcp-replay__tmux {
-  display: none;
+/*
+ * Stacked, the bar follows the chat: chat, bar, tmux, as the Core player stacks code, bar, preview, so Play, the call and
+ * its tmux share a screen. The body's rows are the replay's, shared as a subgrid, so the body keeps its box, its focus
+ * and its name; the chat keeps the Core program's height and the tmux takes what the row adds.
+ */
+@container (width < 36rem) {
+  .mcp-replay__body {
+    display: grid;
+    grid-template-rows: subgrid;
+    height: auto;
+  }
+
+  .mcp-replay__chat {
+    grid-row: 1;
+    height: var(--mcp-chat-stacked);
+  }
+
+  .mcp-replay:not(.mcp-replay--requests) > .mcp-replay__controls {
+    grid-row: 2;
+  }
+
+  .mcp-replay__tmux {
+    grid-row: 3;
+    height: auto;
+    min-height: 14rem;
+    border-top: var(--mcp-edge) solid var(--color-edge);
+    border-bottom: 0;
+  }
+
+  .mcp-replay--requests .mcp-replay__chat {
+    height: auto;
+  }
+
+  /* The resting turn's result opens closed here (record 0099); the script closes it, and until then the page draws it closed. */
+  html[data-js] .mcp-replay:not([data-live]) .mcp-result[data-rest][open] > summary {
+    list-style-type: disclosure-closed;
+  }
+
+  html[data-js] .mcp-replay:not([data-live]) .mcp-result[data-rest][open] > :not(summary) {
+    display: none;
+  }
+}
+
+/*
+ * A browser may paint the replay before its bar is parsed. The tmux comes first in the markup, so stacked it would show
+ * at the top until the chat and the bar arrive and then drop below them. Nothing of the body is visible until the bar is
+ * parsed, as the workspace picker waits for its end; a replay with no recording has no bar and does not wait.
+ */
+.mcp-replay:not(.mcp-replay--requests):not(:has(> .mcp-replay__controls)) > .mcp-replay__body,
+.mcp-replay:not(.mcp-replay--requests):not(:has(> .mcp-replay__controls)) > .mcp-replay__body * {
+  visibility: hidden !important;
+}
+
+/*
+ * Side by side or tmux above, the body is a box of its own height, 30rem or what the row gives it: as a grid item it would
+ * otherwise take the chat's whole length as its size, where as a flex item it took its basis.
+ */
+@container (width >= 36rem) {
+  .mcp-replay:not(.mcp-replay--requests) > .mcp-replay__body {
+    contain: size;
+  }
+}
+
+/*
+ * A short landscape screen (under 30rem tall, the replay 30rem or wider) sets the chat and the tmux side by side at the
+ * short stage, so the call, its tmux and the bar fit the screen; the stacked order would push the tmux below it.
+ */
+@media (height < 30rem) {
+  @container (width >= 30rem) {
+    .mcp-replay:not(.mcp-replay--requests) > .mcp-replay__body {
+      display: flex;
+      flex-direction: row;
+      height: var(--mcp-stage);
+      contain: size;
+    }
+
+    .mcp-replay__chat {
+      order: -1;
+      height: auto;
+    }
+
+    .mcp-replay:not(.mcp-replay--requests) > .mcp-replay__controls {
+      grid-row: 4;
+    }
+
+    .mcp-replay__tmux {
+      order: 0;
+      flex: 0 0 min(19.5rem, 45%);
+      height: auto;
+      min-height: 0;
+      border-top: 0;
+      border-bottom: 0;
+      border-inline-start: var(--mcp-edge) solid var(--color-edge);
+      overflow-y: auto;
+    }
+  }
+}
+
+@container (width >= 36rem) {
+  .mcp-replay[data-preview-hidden] .mcp-replay__tmux,
+  html[data-replay-preview] .mcp-replay:not([data-live]) .mcp-replay__tmux {
+    display: none;
+  }
 }
 
 /* Chat */
@@ -177,10 +303,6 @@ html[data-replay-preview] .mcp-replay:not([data-live]) .mcp-replay__tmux {
   color: var(--text-color);
 }
 
-/* The pin button's room is there from the first paint, so binding the script does not rewrap a call. The closing reply has no pin. */
-html[data-js] .mcp-replay .mcp-turn[data-turn]:not([data-turn='prompt'], .mcp-turn--answer) {
-  padding-inline-end: 2.25rem;
-}
 
 /*
  * Selecting text in a turn never changes the step: hovering one previews the
@@ -214,53 +336,8 @@ html[data-theme-mode="dark"] .mcp-replay {
   }
 }
 
-.mcp-turn[aria-current='step'],
-.mcp-turn.is-pinned {
+.mcp-turn[aria-current='step'] {
   background: color-mix(in srgb, var(--color-link) var(--mcp-tint-current), transparent);
-}
-
-/* A pinned call keeps the current tint, since a heavier wash would take its text under 4.5:1. A 1px hairline along the turn's start marks it: an inset shadow, so no border takes width and nothing shifts. */
-.mcp-turn.is-pinned {
-  box-shadow: inset 1px 0 0 var(--color-link);
-}
-
-/* A call is pinned with a real button at its top right; the state is aria-pressed. */
-.mcp-turn {
-  position: relative;
-}
-
-.mcp-turn__pin {
-  position: absolute;
-  top: 0.125rem;
-  right: 0.25rem;
-  display: inline-grid;
-  place-items: center;
-  width: 1.75rem;
-  height: 1.75rem;
-  padding: 0;
-  border: 0;
-  border-radius: 0.375rem;
-  background: none;
-  color: var(--color-muted);
-  cursor: pointer;
-}
-
-.mcp-turn__pin[hidden] {
-  display: none;
-}
-
-.mcp-turn__pin:hover,
-.mcp-turn__pin[aria-pressed='true'] {
-  color: var(--color-link);
-}
-
-.mcp-turn__pin[aria-pressed='true'] svg {
-  fill: currentColor;
-}
-
-.mcp-turn__pin:focus-visible {
-  outline: 2px solid var(--focus-ring-color, currentColor);
-  outline-offset: 2px;
 }
 
 /* A speaker's name, in sentence case on a line of its own. */
@@ -319,8 +396,19 @@ html[data-theme-mode="dark"] .mcp-replay {
   font-size: 0.8125rem;
 }
 
+/* A tool's name links to its reference: the text keeps its colour, and a dotted underline says it leads somewhere (as the Core player's calls do). */
 .mcp-call__tool a {
   font-weight: 500;
+  color: inherit;
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--player-link-underline);
+  text-underline-offset: 0.2em;
+}
+
+.mcp-call__tool a:hover {
+  text-decoration-color: currentColor;
 }
 
 .mcp-call__dot {
@@ -352,11 +440,10 @@ html[data-theme-mode="dark"] .mcp-replay {
   font-size: 0.8125rem;
 }
 
-/* The recorded result is the site's own highlighted JSON; the block scrolls inside the chat, whose height is fixed. */
+/* The recorded result is the site's own highlighted JSON, at its full height: the chat scrolls, the result does not (record 0099). */
 .mcp-result__body {
-  max-height: 12rem;
   margin-top: 0.375rem;
-  overflow: auto;
+  overflow: hidden;
   border: 1px solid var(--color-edge);
   border-radius: 0.375rem;
   font-size: 0.8125rem;
@@ -436,15 +523,16 @@ html[data-theme-mode="dark"] .mcp-replay {
   color: var(--color-muted);
 }
 
+/* One row to a line. A line wider than its pane ends in an ellipsis (record 0098); its span carries the whole line as a title. A row tmux itself wrapped is a line of its own in the capture. */
 .mcp-pane__text {
   margin: 0;
   padding: 0;
   border: 0;
   background: none;
   font: inherit;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
+  white-space: pre;
   overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .mcp-tmux__status {
@@ -517,12 +605,6 @@ html[data-theme-mode="dark"] .mcp-replay {
 
 .mcp-tile__pane.has-below {
   border-bottom: 1px solid var(--color-edge);
-}
-
-/* A tile is a few cells wide, so a line is cut at its edge, as a terminal row is, rather than wrapped onto the rows below it. */
-.mcp-tile__pane .mcp-pane__text {
-  white-space: pre;
-  overflow-wrap: normal;
 }
 
 .mcp-tile__pane.is-active .mcp-pane__id {
@@ -693,29 +775,36 @@ html[data-theme-mode="dark"] .mcp-replay {
   font-weight: 700;
 }
 
-/* A call's dot names the call and what it did to tmux, above the rail (its dots' line sits 9px below the rail's top). */
+/* The rail's tip names a step, "n · call what it did", on one line above the rail: clamped to the rail's width and cut with an ellipsis. */
 .mcp-replay__tip {
   position: absolute;
-  bottom: calc(100% + 3px);
+  bottom: calc(100% + 0.25rem);
   z-index: 5;
-  display: grid;
-  gap: 0.125rem;
+  display: block;
+  box-sizing: border-box;
   width: max-content;
-  max-inline-size: min(20rem, 80vw);
-  padding: 0.35rem 0.6rem;
+  max-inline-size: 100%;
+  overflow: hidden;
+  padding: 0.25rem 0.5rem;
   transform: translateX(-50%);
   border: 1px solid var(--color-edge);
-  border-radius: 0.5rem;
+  border-radius: 0.375rem;
   background: var(--background-color);
   color: var(--text-color);
-  box-shadow: 0 0.4rem 1.5rem #0003;
   font-size: 0.75rem;
   line-height: 1.4;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   pointer-events: none;
 }
 
 .mcp-replay__tip[hidden] {
   display: none;
+}
+
+.mcp-replay__tip b {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 .mcp-replay__tip code {
@@ -734,7 +823,13 @@ html[data-theme-mode="dark"] .mcp-replay {
 }
 
 /* Controls */
+/* Positioned, so the bar paints over the body, which is positioned too and spans the bar's row when they stack. */
 .mcp-replay__controls {
+  grid-row: 4;
+  grid-column: 1;
+  position: relative;
+  box-sizing: border-box;
+  min-height: var(--mcp-bar);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -764,26 +859,23 @@ html:not([data-js]) .mcp-replay__controls {
   cursor: pointer;
 }
 
-/* Primary action pill: Play / Pause / Replay centered together inside a fixed-width grid sizer ("Replay") so label changes never shift the bar. */
+/* Play / Pause / Replay: an icon and a word, as wide as "Replay" (a hidden sizer), borderless like every bar button (record 0086), in the player accent. */
 .mcp-replay__button--play,
 .expressive-code .mcp-replay__button--play {
   display: inline-grid;
   place-items: center;
   width: auto;
   padding-inline: 0.625rem;
-  border: 1px solid color-mix(in srgb, var(--color-link) 32%, var(--color-edge));
-  background: color-mix(in srgb, var(--color-link) 12%, var(--color-surface));
-  color: var(--color-link);
+  background: color-mix(in srgb, var(--player-accent) 12%, var(--color-surface));
+  color: var(--player-accent);
   font-size: 0.8125rem;
   font-weight: 600;
   line-height: 1;
-  transition: background-color 140ms ease, border-color 140ms ease;
 }
 
 .mcp-replay__button--play:hover,
 .expressive-code .mcp-replay__button--play:hover {
-  border-color: color-mix(in srgb, var(--color-link) 55%, var(--color-edge));
-  background: color-mix(in srgb, var(--color-link) 18%, var(--color-surface));
+  background: color-mix(in srgb, var(--player-accent) 20%, var(--color-surface));
 }
 
 .mcp-replay__play-sizer,
@@ -843,231 +935,101 @@ html:not([data-js]) .mcp-replay__controls {
 }
 
 .mcp-replay__button:focus-visible,
-.mcp-replay__mark:focus-visible {
+.mcp-replay__track:focus-visible {
   outline: 2px solid var(--focus-ring-color, currentColor);
   outline-offset: 2px;
 }
 
 /*
- * The rail holds the track and a button at each end that pages it. The track
- * scrolls sideways when its dots do not fit a comfortable pitch, with no
- * scrollbar, a fade at each edge that has more dots, and a snap to a dot.
- * The tooltip is the rail's, not the track's, so the scroll box does not clip it.
+ * The rail is one segmented slider: a segment per step, every step in view, 4px
+ * tall with 2px gaps and the current one 6px. Its box is the hit area (24px, a
+ * touch target on a coarse pointer) and a drag goes to the nearest step, so the
+ * gaps are no dead zone. Past 40 steps the segments join into one track.
  */
 .mcp-replay__rail {
-  /* The rail takes the port's solid brand colour, as filled elements do; the current call's tint stays the link colour. */
-  --mcp-accent: var(--brand-solid, var(--color-link, currentColor));
   position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-items: center;
   flex: 1;
   min-width: 0;
-  margin-inline: 0.125rem;
-}
-
-/*
- * The solid brand colours are dark in both themes, and against the dark surface none of the 23 palettes reaches the
- * 3:1 a progress mark needs (the Ruby solid measures 1.03:1, the best are about 2.5:1), so the played line and the
- * marks would not show. In the dark theme the rail takes the link colour, which every palette keeps at 7.3:1 or more.
- */
-html[data-theme-mode='dark'] .mcp-replay__rail {
-  --mcp-accent: var(--color-link, currentColor);
+  margin-inline: 0.25rem;
 }
 
 .mcp-replay__track {
-  overflow-x: auto;
-  overflow-y: hidden;
-  /* Tall enough for the current mark at its hover scale with its ring and shadow. */
-  height: var(--mcp-track);
-  scroll-snap-type: x proximity;
-  scrollbar-width: none;
-  overscroll-behavior-x: contain;
-}
-
-.mcp-replay__track::-webkit-scrollbar {
-  display: none;
-}
-
-.mcp-replay__rail[data-more='start'] .mcp-replay__track {
-  mask-image: linear-gradient(to right, transparent, black 1.5rem);
-}
-
-.mcp-replay__rail[data-more='end'] .mcp-replay__track {
-  mask-image: linear-gradient(to left, transparent, black 1.5rem);
-}
-
-.mcp-replay__rail[data-more='start end'] .mcp-replay__track {
-  mask-image: linear-gradient(to right, transparent, black 1.5rem, black calc(100% - 1.5rem), transparent);
-}
-
-/* The dots keep a pitch of 1.5rem or more: the strip is the track's width, or as wide as they need. */
-.mcp-replay__strip {
   position: relative;
-  width: max(100%, calc(var(--mcp-count, 2) * 1.5rem));
-  height: 100%;
-}
-
-/* The unplayed line is a muted tone; the played part is the accent. It starts 0.875rem in, so the end marks and hover rings never clip inside the track. */
-.mcp-replay__line {
-  position: absolute;
-  inset-inline: 0.875rem;
-  top: 50%;
-  height: 0.375rem;
-  transform: translateY(-50%);
-  border-radius: 0.1875rem;
-  background: color-mix(in srgb, var(--color-muted) 28%, transparent);
-  box-shadow: inset 0 1px 2px color-mix(in srgb, black 25%, transparent);
-}
-
-.mcp-replay__page {
-  display: none;
-  place-items: center;
-  width: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 2px;
   height: 1.5rem;
-  padding: 0;
-  border: 0;
-  border-radius: 0.375rem;
-  background: var(--color-surface-hover);
-  color: inherit;
+  border-radius: 0.25rem;
   cursor: pointer;
+  touch-action: pan-y;
+  user-select: none;
 }
 
-.mcp-replay__page:disabled {
-  opacity: 0.35;
-  cursor: default;
-}
-
-.mcp-replay__page:focus-visible {
-  outline: 2px solid var(--focus-ring-color, currentColor);
-  outline-offset: 2px;
-}
-
-.mcp-icon--small {
-  width: 0.75rem;
-  height: 0.75rem;
-}
-
-/* Buttons keep their columns from the first paint where dots can outrun the track; they only go quiet when everything fits. */
-.mcp-replay__rail[data-long] {
-  grid-template-columns: auto minmax(0, 1fr) auto;
-}
-
-.mcp-replay__rail[data-long] .mcp-replay__page {
-  display: inline-grid;
-}
-
-.mcp-replay__rail[data-fits] .mcp-replay__page {
-  visibility: hidden;
-}
-
-.mcp-replay__fill {
-  height: 100%;
-  border-radius: inherit;
-  background: var(--mcp-accent);
-  transition: width 0.2s linear;
+.mcp-replay__track[data-continuous] {
+  gap: 0;
 }
 
 .mcp-replay__mark {
-  position: absolute;
-  top: 50%;
-  scroll-snap-align: center;
-  width: 0.75rem;
-  height: 0.75rem;
-  padding: 0;
-  transform: translate(-50%, -50%);
-  border: 2px solid color-mix(in srgb, var(--color-muted) 55%, transparent);
-  border-radius: 50%;
-  background: var(--color-surface);
-  box-shadow: 0 0 0 2px var(--color-surface), 0 1px 3px color-mix(in srgb, black 35%, transparent);
-  cursor: pointer;
-  transition: transform 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 4px;
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--color-muted) 40%, transparent);
+}
+
+.mcp-replay__mark[hidden] {
+  display: none;
 }
 
 .mcp-replay__mark.is-done {
-  border-color: var(--mcp-accent);
-  background: var(--mcp-accent);
+  background: var(--player-accent);
 }
 
-.mcp-replay__mark:hover {
-  transform: translate(-50%, -50%) scale(1.25);
-  border-color: var(--mcp-accent);
-}
-
-/* The call being shown stands out with a ring in the accent. */
 .mcp-replay__mark[aria-current='step'] {
-  transform: translate(-50%, -50%) scale(1.3);
-  border-color: var(--mcp-accent);
-  background: var(--mcp-accent);
-  box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 4px color-mix(in srgb, var(--mcp-accent) 45%, transparent), 0 1px 4px color-mix(in srgb, black 35%, transparent);
+  height: 6px;
+  background: var(--player-accent);
 }
 
-.mcp-replay__mark[aria-current='step']:hover {
-  transform: translate(-50%, -50%) scale(1.45);
+/* At rest (record 0104) the shown step is only the inferred one: a hollow segment, not the filled current one. */
+.mcp-replay__mark.is-rest {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--player-accent);
 }
 
-/* At rest (record 0081) the shown mark is only the inferred one: a hollow ring, not the filled current mark. */
-.mcp-replay__mark.is-rest[aria-current='step'],
-.mcp-replay__mark.is-rest[aria-current='step']:hover {
-  background: var(--color-surface);
-}
-
+/* The count: "k/N" while stepping, "Result · N steps" at rest, in a slot as wide as the rest text, so leaving rest moves nothing. */
 .mcp-replay__count {
-  min-width: 2.5rem;
+  min-inline-size: 17ch;
   font-family: var(--mcp-mono);
   font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
   color: var(--color-muted);
   text-align: end;
+  white-space: nowrap;
 }
 
-/*
- * A narrow bar gives the track a row of its own above the buttons: beside
- * them, a program's dots would sit closer than a finger can tell apart.
- */
-@container (max-width: 40rem) {
+/* A narrow bar gives the rail a row of its own above the buttons, and has no Hide preview: the preview is the payoff. */
+@container (width < 36rem) {
   .mcp-replay__rail {
     flex: 1 0 100%;
     order: -1;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    margin-block: 0;
-  }
-
-  .mcp-replay__page {
-    display: inline-grid;
   }
 
   .mcp-replay__count {
     margin-inline-start: auto;
   }
+
+  .mcp-replay__button[data-action='preview'] {
+    display: none;
+  }
 }
 
-@container (max-width: 24rem) {
-  .mcp-replay__controls {
-    --mcp-button: 1.75rem;
-    gap: 0.25rem;
-    padding-inline: 0.5rem;
-  }
-
-  .mcp-replay__button--play,
-  .expressive-code .mcp-replay__button--play {
-    padding-inline: 0.45rem;
-    font-size: 0.75rem;
-  }
-
-  .mcp-replay__play-sizer,
-  .mcp-replay__play-content {
-    gap: 0.25rem;
-  }
-
-  .mcp-replay__play-icon-spacer,
-  .mcp-replay__button--play .mcp-icon {
-    width: 0.875rem;
-    height: 0.875rem;
-  }
-
+@container (width < 30rem) {
   .mcp-replay__count {
-    min-width: 1.85rem;
-    font-size: 0.6875rem;
+    min-inline-size: 6ch;
+  }
+
+  .mcp-replay__count-steps {
+    display: none;
   }
 }
 
@@ -1116,23 +1078,14 @@ html[data-theme-mode='dark'] .mcp-replay__rail {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mcp-replay__fill,
-  .mcp-replay__mark,
-  .mcp-replay__button--play {
-    transition: none;
-  }
-
   .is-stepping [data-frame]:not([hidden]):not([data-off]) .mcp-tile__pane.is-changed,
   .is-stepping [data-frame]:not([hidden]):not([data-off]) .mcp-tile.is-new {
     animation: none;
   }
 }
 
-/* On touch screens the replay's buttons and its dots keep their drawn size and take a touch-target-tall hit area (record 0071).
-   The controls sit in one row and the dots along one line, so the area reaches no further sideways than a dot's own width. */
+/* On touch screens the buttons and the rail keep their drawn size and take a touch-target-tall hit area (record 0071). */
 @media (pointer: coarse) {
-  .mcp-replay__button, .mcp-replay__page { position: relative; }
-  :is(.mcp-replay__button, .mcp-replay__page)::after { content: ''; position: absolute; inset: calc((100% - var(--touch-target)) / 2) 0; }
-  .mcp-replay__track { height: var(--touch-target); }
-  .mcp-replay__mark::after { content: ''; position: absolute; inset: calc((100% - var(--touch-target)) / 2) -.375rem; }
+  .mcp-replay__button { position: relative; }
+  :is(.mcp-replay__button, .mcp-replay__track)::after { content: ''; position: absolute; inset: calc((100% - var(--touch-target)) / 2) 0; }
 }

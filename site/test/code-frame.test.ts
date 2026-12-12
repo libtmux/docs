@@ -363,6 +363,18 @@ describe('Expressive Code frames', () => {
       for (const value of fill) expect(value).toBe('0')
     })
 
+    // Fixed in CSS, not measured after load, so the button is where it stays from the first paint.
+    it('stands off the vertical scrollbar of every box that scrolls its code, by the room that box states', () => {
+      expect(baseStyles).toMatch(/\.frame \.copy\s*\{\s*inset-inline-end:\s*calc\(var\(--ec-brdWd\) \+ var\(--ec-uiPadInl\) \/ 2 \+ var\(--code-scrollbar, 0px\)\)/)
+      expect(baseStyles, 'a capped frame').toMatch(/@media \(scripting:\s*enabled\)\s*\{[^@]*\.frame\[data-cap\]\s*\{[^}]*--code-scrollbar:\s*var\(--scrollbar-room\)/)
+      const read = (path: string) => readFileSync(new URL(`../src/${path}`, import.meta.url), 'utf8')
+      expect(read('styles/global.css')).toMatch(/:root\s*\{\s*--scrollbar-room:\s*1rem;/)
+      // The boxes that reserve the bar's lane for a frame whose own Copy button is on.
+      for (const file of ['components/HomeIntro.astro', 'components/HomeExample.astro', 'components/CoreShowcase.astro']) {
+        expect(read(file), file).toMatch(/scrollbar-gutter: stable[^\n]*\n[^\n]*\.expressive-code \.frame\) \{ --code-scrollbar: var\(--scrollbar-room\); \}/)
+      }
+    })
+
     it('shows the button at full opacity wherever it shows, so the icon keeps its contrast', () => {
       // On a pointer device it appears with the frame hovered or focused; on touch it is always there.
       expect(baseStyles).toMatch(/\.frame:hover \.copy button:not\(:hover\)[^{]*\{[^}]*opacity:\s*1\b/)

@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 import { execFileSync } from 'node:child_process'
-import { existsSync, realpathSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { accessSync, constants, existsSync, realpathSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
 import { homedir, hostname, tmpdir, userInfo } from 'node:os'
-import { basename, dirname, join, resolve } from 'node:path'
+import { basename, delimiter, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { PORTS } from '../site/src/lib/ports.ts'
 import { checkoutOverride } from './lib/port-checkout.mjs'
@@ -10,7 +10,7 @@ import { EXAMPLES, STALE_TARGET } from '../site/src/lib/mcp-examples.ts'
 import { hasState, recordingStateProblems } from '../site/src/lib/mcp-tmux-state.ts'
 import { contractsOf, sameContracts } from '../site/src/lib/mcp-contract.ts'
 import { listedBy, listedValue, recordCalls, recordSettled, requireRefusal, standInCalls, standInControls } from './lib/mcp-session.mjs'
-import { readTmuxState, settledState, stopSandboxServers } from './lib/mcp-tmux-state.mjs'
+import { readTmuxState, runTmux, settledState, stopSandboxServers } from './lib/mcp-tmux-state.mjs'
 import { hostLeaks, recordedReply, sanitize, verifyRecording } from './lib/mcp-transcript-checks.mjs'
 
 /**
@@ -53,11 +53,35 @@ import { hostLeaks, recordedReply, sanitize, verifyRecording } from './lib/mcp-t
  *
  * Usage: node scripts/gen-mcp-transcript.mjs --port <port> [--check]
  * The checkout comes from LIBTMUX_DOCS_CHECKOUT_<PORT> or the port's worktree.
+ *
+ * The tmux is LIBTMUX_TEST_TMUX when it is set and not blank, else `tmux` from
+ * PATH, as scripts/example_tmux_sandbox.py chooses it. The recorder runs every
+ * tmux command with it, and the server it starts finds the same binary first
+ * on its PATH, so a port that needs a newer tmux than the default one (Rust
+ * wants 3.7 or newer) records with LIBTMUX_TEST_TMUX=/path/to/tmux.
  */
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const only = process.argv.includes('--port') ? process.argv[process.argv.indexOf('--port') + 1] : undefined
 const checking = process.argv.includes('--check')
 const expand = (path) => path.startsWith('~/') ? join(homedir(), path.slice(2)) : path
+
+// The file a command name or path selects, searching `path` for a bare name, as Python's shutil.which does.
+const which = (name, path = '') => (name.includes('/') ? [name] : path.split(delimiter).filter(Boolean).map((directory) => join(directory, name))).find((candidate) => {
+  try {
+    accessSync(candidate, constants.X_OK)
+    return statSync(candidate).isFile()
+  } catch {
+    return false
+  }
+})
+// `tmux_executable` in scripts/example_tmux_sandbox.py: the test override, or PATH when that override is blank.
+function tmuxExecutable(env = process.env) {
+  const override = env.LIBTMUX_TEST_TMUX ?? ''
+  const selected = override.trim() ? override : 'tmux'
+  const binary = which(selected, env.PATH)
+  if (binary === undefined) throw new Error(`tmux executable '${selected}' was not found; set LIBTMUX_TEST_TMUX or PATH`)
+  return binary
+}
 
 // How to build and start each port's server from its checkout, as gen-mcp-protocol.mjs does. `cwd` is below the checkout, `build` runs there,
 // and `command` gets the checkout and the sandbox (a binary may be built into the latter).
@@ -125,17 +149,26 @@ const revision = git('rev-parse', 'HEAD')
 const snapshot = JSON.parse(readFileSync(join(root, 'site/src/data/mcp-protocol', `${only}.json`), 'utf8'))
 if (snapshot.revision !== revision) throw new Error(`${only}: checkout is at ${revision}, the protocol snapshot at ${snapshot.revision}`)
 const contracts = contractsOf(snapshot.protocol.tools, example.steps.map((step) => step.tool))
+const selectedTmux = tmuxExecutable()
 
 // A tmux and a home of its own: nothing here may reach the reader's server, socket or shell setup.
 const sandbox = mkdtempSync(join(tmpdir(), `t239-${only}-`))
 const sandboxReal = realpathSync(sandbox)
+// The selected tmux is linked here as `tmux`. The recorder runs every tmux command through the link, and the directory goes first on the
+// PATH of the server and the panes it starts, so none of them finds another `tmux` first. A link keeps the name a launcher such as a mise shim reads.
+const tmuxBin = join(sandbox, 'tmux-bin')
+const tmux = join(tmuxBin, 'tmux')
+const runWithTmux = (socket, args, options) => runTmux(socket, args, { ...options, command: tmux })
 const project = join(sandbox, 'project')
 let transcript
 let listed
 // Every tmux server the sandbox started; the sandbox is the only place they can be, and a socket that resolves outside it is not stopped.
-const stopServers = () => stopSandboxServers(sandboxReal)
+const stopServers = () => stopSandboxServers(sandboxReal, { run: runWithTmux })
 try {
   mkdirSync(project, { recursive: true })
+  mkdirSync(tmuxBin)
+  symlinkSync(resolve(selectedTmux), tmux)
+  const toolPath = [tmuxBin, join(sandbox, 'venv/bin'), process.env.PATH].join(delimiter)
   writeFileSync(join(project, 'test_example.py'), TEST_FILE)
   writeFileSync(join(project, 'checks.log'), LOG_FILE)
   execFileSync('uv', ['venv', '-q', join(sandbox, 'venv')], { stdio: 'inherit' })
@@ -149,13 +182,13 @@ try {
   // A borrowed session names its window when it is created: tmux names it `tmux` until it renames it for the program a moment after that starts.
   const pane = server.pane ?? ['/bin/cat']
   const startBorrowed = () => {
-    if (server.borrowed) execFileSync('tmux', ['-L', server.borrowed, '-f', '/dev/null', 'new-session', '-d', '-s', 'docs', '-n', basename(pane[0]), ...pane], { cwd: project, env: { ...process.env, TMUX: '', TMUX_TMPDIR: sandbox, PATH: `${join(sandbox, 'venv/bin')}:${process.env.PATH}` }, stdio: 'inherit' })
+    if (server.borrowed) execFileSync(tmux, ['-L', server.borrowed, '-f', '/dev/null', 'new-session', '-d', '-s', 'docs', '-n', basename(pane[0]), ...pane], { cwd: project, env: { ...process.env, TMUX: '', TMUX_TMPDIR: sandbox, PATH: toolPath }, stdio: 'inherit' })
   }
   const environment = {
     TMUX: undefined, TMUX_PANE: undefined, TMUX_TMPDIR: sandbox, HOME: join(sandbox, 'home'), SHELL: '/bin/sh',
     // No user tmux configuration, whichever way tmux looks for it.
     XDG_CONFIG_HOME: join(sandbox, 'config'), XDG_CONFIG_DIRS: join(sandbox, 'config'),
-    PATH: `${join(sandbox, 'venv/bin')}:${process.env.PATH}`, PS1: '$ ', ENV: '', LIBTMUX_SOCKET: 'transcript',
+    PATH: toolPath, PS1: '$ ', ENV: '', LIBTMUX_SOCKET: 'transcript',
     ...TOOLSETS, ...server.env?.(checkout),
   }
   mkdirSync(environment.HOME)
@@ -169,7 +202,7 @@ try {
       return recordCalls({
         command: command.startsWith('/') || !command.includes('/') ? command : join(checkout, command), args: args.map((arg) => (arg.includes('/') && !arg.startsWith('-') ? join(checkout, arg) : arg)),
         cwd: project, env: environment, calls: standInCalls(example.steps, standIn, 'generation'), controls: standInControls(example.steps, standIn),
-        observe: settledState({ read: readTmuxState({ sandbox: sandboxReal }), commands: PANE_COMMANDS[only] ?? ['sh'], port: only }),
+        observe: settledState({ read: readTmuxState({ sandbox: sandboxReal, run: runWithTmux }), commands: PANE_COMMANDS[only] ?? ['sh'], port: only }),
       })
     },
     check: (recorded) => {
@@ -197,7 +230,7 @@ try {
   transcript = {
     generated: 'scripts/gen-mcp-transcript.mjs',
     repo: snapshot.repo, revision,
-    sandbox: { tmux: execFileSync('tmux', ['-V'], { encoding: 'utf8' }).trim(), pytest, project: ['test_example.py', 'checks.log'], expected: EXPECTED_OUTPUT, rewritten: { projectDirectory: FIXED, ...(standIn ? { generation: standIn, generationListedBy: listedBy(run.steps, 'generation'), generationRefusedAs: refusedAs } : {}) } },
+    sandbox: { tmux: execFileSync(tmux, ['-V'], { encoding: 'utf8' }).trim(), pytest, project: ['test_example.py', 'checks.log'], expected: EXPECTED_OUTPUT, rewritten: { projectDirectory: FIXED, ...(standIn ? { generation: standIn, generationListedBy: listedBy(run.steps, 'generation'), generationRefusedAs: refusedAs } : {}) } },
     serverInfo: run.serverInfo,
     contracts,
     prompt: example.prompt,

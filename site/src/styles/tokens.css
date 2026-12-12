@@ -20,6 +20,10 @@
   --control-border: #7f8d9b;
   --scrim: rgba(15, 20, 25, 0.5);
   --diff-bg: #fdf3d8;
+  /* A cross-link inside a player keeps its text colour; its dotted underline is the text at partial strength, in either scheme. */
+  --player-link-underline: color-mix(in srgb, currentColor 45%, transparent);
+  /* The one accent of the three players (record 0050): the port's solid brand colour in light, the link colour in dark, where no solid keeps 3:1 on the surface. */
+  --player-accent: var(--brand-solid, var(--color-link));
 
   /* The mark's primary pane is the port's brand colour and its base is the same in every port. The upper and lower panes are per-port art in libtmux/assets, with no source here. */
   --logo-primary: var(--brand-color);
@@ -77,6 +81,7 @@
 
 html[data-theme-mode="dark"] {
   --control-border: #718294;
+  --player-accent: var(--color-link);
   --scrim: rgba(0, 0, 0, 0.6);
   --diff-bg: #3a2c0c;
   --aside-note-ink: oklch(0.82 0.09 250);
@@ -212,6 +217,8 @@ html[data-theme-mode="dark"] {
   --z-drawer: 50;
   --z-pane: 55;
   --z-dialog: 60;
+  /* A player that fills the viewport where the browser refuses full screen: above the header and drawers, under a dialog. */
+  --z-player-expanded: 58;
 
   /* Breakpoints. A custom property cannot name a media query, so these document the widths the queries use. */
   --bp-phone: 30rem;

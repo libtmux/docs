@@ -367,7 +367,9 @@ describe('control outlines', () => {
   it('sizes the controls bar cleanly from --mcp-track, --mcp-inset-block, and --mcp-edge', () => {
     const css = source('styles/mcp-replay.css')
     expect(css).toMatch(/--mcp-bar:\s*calc\(var\(--mcp-track\) \+ 2 \* var\(--mcp-inset-block\) \+ var\(--mcp-edge\)\);/)
-    expect(css).toMatch(/\.mcp-replay__track \{[^}]*height:\s*var\(--mcp-track\);/)
+    // The bar is --mcp-bar tall at least, so it matches the side head; the rail's slider is a 1.5rem hit area inside it.
+    expect(css).toMatch(/\.mcp-replay__controls \{[^}]*min-height:\s*var\(--mcp-bar\);/)
+    expect(css).toMatch(/\.mcp-replay__track \{[^}]*height:\s*1\.5rem;/)
   })
 
   /** Every copy button is a bare clipboard (record 0087): 2rem square, no border, no fill at rest, muted ink, the control hover fill on hover. */
@@ -501,7 +503,9 @@ describe('pickers, touch targets, focus and labels', () => {
       ['components/docs/PageEnd.astro', ':is(.page-end__up a, .page-end__group li a) { display: inline-flex; align-items: center; min-height: var(--touch-target); }'],
       ['components/PortLinks.astro', '.port-link::before { ' + hit],
       ['components/widgets/install-surface.css', '.lm-install__seg button::after { ' + hit],
-      ['styles/mcp-replay.css', '.mcp-replay__mark::after { content: \'\'; position: absolute; inset: calc((100% - var(--touch-target)) / 2) -.375rem; }'],
+      ['components/RerollButton.astro', '.lm-reroll::after { ' + square],
+      ['components/widgets/AgentPrompt.astro', '.lm-agent-prompt__copy::after { ' + square],
+      ['styles/mcp-replay.css', ':is(.mcp-replay__button, .mcp-replay__track)::after { content: \'\'; position: absolute; inset: calc((100% - var(--touch-target)) / 2) 0; }'],
     ]
     for (const [file, rule] of rules) {
       const css = source(file)

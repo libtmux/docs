@@ -395,6 +395,12 @@ export function defineWorkspacePicker(): void {
           tabs[next]!.focus()
         }, { signal })
         if (strip) syncs.push(scrollControls(panel, strip, tabs, signal))
+        // A preset opens on its fullest window, which may sit past the strip's end: the strip scrolls to it, the page does not.
+        const opened = tabs.find((tab) => tab.getAttribute('aria-selected') === 'true')
+        if (strip && opened && opened !== tabs[0]) {
+          const overflow = opened.getBoundingClientRect().right - strip.getBoundingClientRect().right
+          if (overflow > 0) strip.scrollLeft += overflow
+        }
       }
       const tip = this.querySelector<HTMLElement>('[data-tab-tip]')
       if (tip) tabTips(tip, panels.flatMap((panel) => [...panel.querySelectorAll<HTMLElement>('[role="tab"]')]), signal)

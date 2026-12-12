@@ -1,7 +1,5 @@
 ---
-title: tmux workspace manager,
-subtitle: forged in Ruby.
-shortTitle: Ruby-based tmux workspace manager
+title: tmux workspace manager for Ruby
 description: Validate, plan, and load bounded YAML or JSON workspaces with libtmux-workspace.
 port: ruby
 product: workspace

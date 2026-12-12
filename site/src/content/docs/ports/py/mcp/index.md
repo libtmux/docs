@@ -1,11 +1,30 @@
 ---
-title: tmux MCP, built in Python
+title: tmux MCP server for Python
 description: Expose tmux tools, resources, and prompts through Python's libtmux-mcp server.
 port: py
 product: mcp
 sidebar:
   label: Overview
   order: 0
+cards:
+  - label: Install
+    href: '#install'
+    body: Point an MCP client at this server.
+  - label: Tools
+    href: ./tools/
+    body: Every MCP operation, with its arguments and results.
+  - label: Guides
+    href: ./guides/
+    body: Connect a client and select a tmux socket.
+  - label: Topics
+    href: ./topics/
+    body: Toolsets, trust, waiting, and caller context.
+  - label: Examples
+    href: ./examples/
+    body: Call a tool, then explore server internals.
+  - label: Language API
+    href: ./reference/
+    body: Embedding and implementation types.
 ---
 
 `libtmux-mcp` lets an MCP client inspect tmux, create sessions and panes,
@@ -15,15 +34,6 @@ run commands, and wait for their results. The distribution and executable are
 The server runs over standard input and output. It requires Python 3.10 or
 newer and tmux 3.2a or newer; see [tmux support](../../../tmux/guides/tmux-support/). Its default toolsets are `inspect`, `manage`,
 and `execute`; deletion tools require an explicit selection.
-
-## Start here
-
-- [Install](#install) points an MCP client at this server.
-- [Tools](./tools/) lists the MCP operations, arguments, and results.
-- [Guides](./guides/) connect a client and select a tmux socket.
-- [Topics](./topics/) explain toolsets, trust, waiting, and caller context.
-- [Examples](./examples/) call a tool, then explore server internals.
-- [Language API](./reference/) documents embedding and implementation types.
 
 For declarative session configuration, use the
 [Workspace Manager](../workspace/), provided by the separate `tmuxp`
