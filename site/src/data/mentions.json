@@ -18539,13 +18539,6 @@
   {
    "port": "rs",
    "symbol": "server.Server",
-   "page": "/rs/latest/topics/socket-and-servers/",
-   "title": "Socket and servers",
-   "section": "topics"
-  },
-  {
-   "port": "rs",
-   "symbol": "server.Server",
    "page": "/rs/latest/workspace/internals/",
    "title": "Rust workspace internals",
    "section": "ports"
@@ -22547,6 +22540,20 @@
    "text": "libtmux._internal",
    "page": "/py/latest/concepts/transports/",
    "line": 33,
+   "why": "not defined in the stated port"
+  },
+  {
+   "port": "rs",
+   "text": "libtmux::blocking",
+   "page": "/rs/latest/topics/architecture/",
+   "line": 59,
+   "why": "not defined in the stated port"
+  },
+  {
+   "port": "rs",
+   "text": "libtmux::tokio",
+   "page": "/rs/latest/topics/architecture/",
+   "line": 59,
    "why": "not defined in the stated port"
   },
   {
