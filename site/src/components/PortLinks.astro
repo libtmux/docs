@@ -16,14 +16,14 @@ const { source, registry, ecosystem } = portDestinations({ port, project, produc
 ---
 
 <nav class:list={['port-links', className]} aria-label={project ? `${project.name} website and source` : `${port!.name} package and source`}>
-  {project && <a class="port-link" href={project.homepage} rel="noopener"><span>Official website</span></a>}
-  <a class="port-link" href={source.url} title={product && source.path ? `${source.repo}/${source.path} (${source.ref})` : undefined} rel="noopener">
+  {project && <a class="port-link" href={project.homepage} rel="noopener" data-external-link={new URL(project.homepage).hostname}><span>Official website</span></a>}
+  <a class="port-link" href={source.url} title={product && source.path ? `${source.repo}/${source.path} (${source.ref})` : undefined} rel="noopener" data-external-link={new URL(source.url).hostname}>
     <RegistryIcon icon="github" decorative />
     <span>{product ? 'GitHub' : source.repo}</span>
   </a>
   {
     registry && (
-      <a class="port-link" href={registry.url} rel="noopener">
+      <a class="port-link" href={registry.url} rel="noopener" data-external-link={new URL(registry.url).hostname}>
         <RegistryIcon icon={registry.icon} decorative />
         <span>{registry.name}</span>
       </a>
@@ -31,7 +31,7 @@ const { source, registry, ecosystem } = portDestinations({ port, project, produc
   }
   {
     ecosystem && (
-      <a class="port-link" href={ecosystem.url} rel="noopener">
+      <a class="port-link" href={ecosystem.url} rel="noopener" data-external-link={new URL(ecosystem.url).hostname}>
         <span>{ecosystem.name}</span>
       </a>
     )

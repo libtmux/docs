@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { beforeAll, describe, expect, it } from 'vitest'
+import { markExternalLinks } from '../src/integrations/external-links'
 import { PORTS, type Port } from '../src/lib/ports'
 import { loadAstroTemplate, renderAstroTemplate, withoutScope } from './astro-templates'
 
@@ -64,6 +65,6 @@ describe('PortLinks destinations', () => {
   })
 
   it.each(cases().map(({ id, props }) => [id, props] as const))('renders the configured %s destinations', async (id, props) => {
-    expect(await render(props)).toBe(fixture[id])
+    expect(await render(props)).toBe(markExternalLinks(fixture[id]!))
   })
 })
