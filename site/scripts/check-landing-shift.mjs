@@ -82,12 +82,18 @@ export async function measureShift(browser, base, url, { width, colorScheme, dis
   }
 }
 
-/** The capability ids of the landing's Core showcase, in tab order. */
-async function capabilitiesOf(browser, base, url) {
+/** Check the initial Core panel and return its capability ids in tab order. */
+async function checkCorePanel(browser, base, url) {
   const context = await newCheckContext(browser, base, { viewport: { width: 1280, height: 900 } })
   try {
     const page = await context.newPage()
     await page.goto(url, { waitUntil: 'load' })
+    const install = page.locator('[data-landing-panel="core"] .landing-install .lm-pkg-install')
+    if (await install.count()) {
+      const slack = await install.evaluate((widget) => widget.closest('.landing-panel').getBoundingClientRect().bottom
+        - widget.getBoundingClientRect().bottom - parseFloat(getComputedStyle(widget).marginBlockEnd))
+      assert(slack < 1, `${url}: another product leaves ${slack}px below the Core installer`)
+    }
     return await page.locator('nav[aria-label="Capabilities"] [data-capability-option]').evaluateAll((links) => links.map((link) => link.dataset.capabilityOption))
   } finally {
     await context.close()
@@ -99,7 +105,7 @@ export const SHIFT_LIMIT = 0.00001
 
 export async function checkLandingShift(browser, base, { port = 'go', widths = WIDTHS, schemes = SCHEMES, homes = PRODUCT_HOMES } = {}) {
   const root = `${base.replace(/\/$/, '')}/${port}/latest/`
-  const ids = await capabilitiesOf(browser, base, root)
+  const ids = await checkCorePanel(browser, base, root)
   assert(ids.length >= 1, `${port}: the landing offers a Core program`)
   const pages = [...ids.map((id, index) => (index === 0 ? '' : `?capability=${id}`)), ...homes]
   const failures = []

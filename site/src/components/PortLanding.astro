@@ -248,7 +248,7 @@ const taskLabel = (product: 'core' | DocProduct) => product === 'core' ? `Contro
    * One set of rows for every product panel, so the installer under each demo stands at the same height whichever tab is
    * chosen. With script, the panels share the section's cell and its rows (a subgrid each), and only the chosen one is
    * seen; each row is as tall as the tallest panel's part in it, and a row the demos leave over goes to the stage row.
-   * The parts after the installer (links, excerpts, load steps) are the chosen panel's alone, so the others' leave the rows.
+   * The chosen panel sets the installer row and the rows after it.
    * A panel not chosen is transparent rather than hidden, since a player or picker inside it makes its own current part
    * visible again; the script makes it inert as well.
    */
@@ -312,15 +312,15 @@ const taskLabel = (product: 'core' | DocProduct) => product === 'core' ? `Contro
   html[data-js] .port-landing > .landing-panel > .landing-example > .ws-body { grid-row: stage; }
   html[data-js] .port-landing > .landing-panel > .landing-example > .landing-after { grid-row: after; }
 
-  /* A panel not chosen keeps its demo and installer in the rows and takes its later parts out of them. */
-  html[data-js] .port-landing:has(> .landing-products) > .landing-panel :is(.landing-links, .landing-excerpt, .landing-after, .ws-picker__evidence) {
+  /* Only the selected installer contributes to the row height. */
+  html[data-js] .port-landing:has(> .landing-products) > .landing-panel :is(.landing-install, .landing-links, .landing-excerpt, .landing-after, .ws-picker__evidence) {
     position: absolute;
     inset: 0 0 auto;
   }
 
-  html[data-js] .port-landing:has([data-landing-product][value="core"]:checked) > [data-landing-panel="core"] :is(.landing-links, .landing-excerpt, .landing-after, .ws-picker__evidence),
-  html[data-js] .port-landing:has([data-landing-product][value="mcp"]:checked) > [data-landing-panel="mcp"] :is(.landing-links, .landing-excerpt, .landing-after, .ws-picker__evidence),
-  html[data-js] .port-landing:has([data-landing-product][value="workspace"]:checked) > [data-landing-panel="workspace"] :is(.landing-links, .landing-excerpt, .landing-after, .ws-picker__evidence) {
+  html[data-js] .port-landing:has([data-landing-product][value="core"]:checked) > [data-landing-panel="core"] :is(.landing-install, .landing-links, .landing-excerpt, .landing-after, .ws-picker__evidence),
+  html[data-js] .port-landing:has([data-landing-product][value="mcp"]:checked) > [data-landing-panel="mcp"] :is(.landing-install, .landing-links, .landing-excerpt, .landing-after, .ws-picker__evidence),
+  html[data-js] .port-landing:has([data-landing-product][value="workspace"]:checked) > [data-landing-panel="workspace"] :is(.landing-install, .landing-links, .landing-excerpt, .landing-after, .ws-picker__evidence) {
     position: static;
   }
 
