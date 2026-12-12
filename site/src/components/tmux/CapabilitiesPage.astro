@@ -56,7 +56,9 @@ const { capabilities, workarounds } = port
   : { capabilities: mapRows(), workarounds: workaroundMapRows() }
 const portPage = (slug: string) => capabilitiesUrl(slug, linkedVersionFor(slug))
 const columns = port ? releaseGroups(port) : portColumns(portPage)
-const group = (rows: Row[], label: string, id: string) => (rows.length ? [{ depth: 2, slug: id, text: label }, ...rows.map((row) => ({ depth: 3, slug: row.anchor, text: row.label }))] : [])
+// The outline lists the two tables. A row's own section stays an anchor the table links to, not an outline entry: sixteen
+// short entries under one table are the table again, and the longer labels wrap in a column this narrow.
+const group = (rows: Row[], text: string, slug: string) => (rows.length ? [{ depth: 2, slug, text }] : [])
 const headings = [...group(capabilities, 'Capabilities', 'capabilities'), ...group(workarounds, 'Release workarounds', 'workarounds')]
 
 const manualCommands = new Set(tmuxManual('latest').commands.map((command) => command.name))
