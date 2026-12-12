@@ -581,6 +581,18 @@ describe('the replay component', () => {
     expect(frame(0).querySelector('.mcp-tmux__screen--empty')!.textContent, 'nothing is said before the first call').toBe('')
   })
 
+  it('draws a pane\'s text a line to a row, each line titled with the whole line, and ends a line wider than its pane in an ellipsis rather than wrapping it', async () => {
+    const { document } = await mount('rs', { stateless: true })
+    const lines = [...document.querySelector('[data-frame="5"]')!.querySelectorAll('.mcp-pane__text > span')]
+    expect(lines.map((line) => line.textContent)).toEqual(['$ pytest -q', '..                               [100%]', '2 passed in 0.01s'])
+    for (const line of lines) expect(line.getAttribute('title')).toBe(line.textContent)
+    const rule = /\.mcp-pane__text \{[^}]*\}/.exec(readFileSync(new URL('../src/styles/mcp-replay.css', import.meta.url), 'utf8'))![0]
+    expect(rule).toMatch(/white-space: pre;/)
+    expect(rule).toMatch(/overflow: hidden;/)
+    expect(rule).toMatch(/text-overflow: ellipsis;/)
+    expect(rule).not.toMatch(/overflow-wrap|pre-wrap/)
+  })
+
   it('places the Go panes at the position and size its second pane listing gives, when the recording has no tmux state', async () => {
     const { document } = await mount('go', { stateless: true })
     const panes = [...document.querySelector('[data-frame="4"]')!.querySelectorAll<HTMLElement>('.mcp-pane')]

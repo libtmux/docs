@@ -19,7 +19,13 @@
 
 .gp-tmux-layout {
   --gp-tmux-layout-edge: color-mix(in srgb, var(--color-foreground-muted) 55%, transparent);
-  max-width: min(100%, 480px);
+  /*
+   * The command text's size in the drawing's own units, where a cell is 8 by 17: tmux-layout.ts counts glyphs of this
+   * size to end a line wider than its pane in "…", so it must not follow the root size, which a larger display grows.
+   * The drawing grows with the page through its width instead, 30rem being 480px at the base size.
+   */
+  --gp-tmux-layout-font: 12px;
+  max-width: min(100%, 30rem);
   height: auto;
   display: block;
   margin: 0 auto;
@@ -44,7 +50,7 @@
 .gp-tmux-layout text {
   fill: var(--text-color);
   font-family: var(--font-ibm-plex-mono, ui-monospace, 'SFMono-Regular', Menlo, monospace);
-  font-size: 0.75rem;
+  font-size: var(--gp-tmux-layout-font);
   /* Even monospace advance, as in the site's code blocks. */
   font-kerning: none;
   text-rendering: optimizeSpeed;
