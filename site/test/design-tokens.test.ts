@@ -515,6 +515,9 @@ describe('pickers, touch targets, focus and labels', () => {
       ['components/widgets/install-surface.css', '.lm-install__seg button::after { ' + hit],
       ['components/RerollButton.astro', '.lm-reroll::after { ' + square],
       ['components/widgets/AgentPrompt.astro', '.lm-agent-prompt__copy::after { ' + square],
+      ['styles/core-player.css', ':is(.home-example-toolbar, .expressive-code) .core-copy::after { ' + square],
+      ['styles/mcp-replay.css', '.mcp-replay__track { height: var(--mcp-button); }'],
+      ['styles/mcp-replay.css', '.mcp-replay__controls { row-gap: calc(var(--touch-target) - var(--mcp-button)); }'],
       ['styles/mcp-replay.css', ':is(.mcp-replay__button, .mcp-replay__track)::after { content: \'\'; position: absolute; inset: calc((100% - var(--touch-target)) / 2) 0; }'],
     ]
     for (const [file, rule] of rules) {

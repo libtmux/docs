@@ -15,8 +15,6 @@
   container: core-player / inline-size;
   --mcp-mono: var(--font-ibm-plex-mono, ui-monospace, 'SFMono-Regular', Menlo, monospace);
   --hang-w: 1.1rem;
-  /* The Copy label's width: "Copied" in the toolbar's 0.75rem sans, so the confirmation moves nothing. */
-  --core-copy-label: 6ch;
   --step-gap: 0.2rem;
   /* Odd-pixel 15px border rail (7px outside + 1px border + 7px inside); shared-line dots stack vertically and fan out on hover or focus. */
   --hang-n: 1;
@@ -180,6 +178,17 @@ html[data-js] .home-example-player {
 
 .home-example-player > [data-controls] {
   grid-row: 2;
+}
+
+@media (pointer: coarse) {
+  /* The rail wraps when the bar has less than 36rem between its two 0.75rem insets. */
+  @container core-player (width < 37.5rem) {
+    html[data-js] .home-example-player:not(:has(> [data-controls]))::before {
+      content: '';
+      grid-area: 2 / 1;
+      height: calc(var(--mcp-edge) + 2 * var(--mcp-inset-block) + var(--mcp-button) + var(--touch-target));
+    }
+  }
 }
 
 @container core-player (width < 44rem) {
@@ -942,7 +951,7 @@ html[data-js] .core-player__results > .core-result[data-off] {
   /* The row is drawn as tall as the Copy button the script puts in it, so adding the button moves nothing. */
   html[data-js] .home-example-toolbar--copy { min-height: calc(var(--touch-target) + 1px); }
   .home-example-toolbar .core-copy { min-height: var(--touch-target); }
-  .expressive-code .core-copy::after { content: ''; position: absolute; inset: min(0px, calc((100% - var(--touch-target)) / 2)); }
+  :is(.home-example-toolbar, .expressive-code) .core-copy::after { content: ''; position: absolute; inset: min(0px, calc((100% - var(--touch-target)) / 2)); }
 }
 
 @media (pointer: coarse) {
