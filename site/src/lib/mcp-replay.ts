@@ -387,14 +387,14 @@ export function hasResult(value: unknown): boolean {
 
 /**
  * The step a player rests on, its payoff (record 0104): the last whose drawn window is populated and whose result is not
- * empty; failing that, the last whose result is not empty, then the last with a populated window, then the last with a
+ * empty. Otherwise use the last populated window, then the last result, then the last with a
  * session, then the first. `frames` are in step order, `frames[n - 1]` the frame after step `n`; `answered[n - 1]` says
  * whether step `n` returned something. The result counts steps from 1, and is 0 only when there are none.
  */
 export function restStep(frames: readonly Frame[], answered?: readonly boolean[]): number {
   const last = (test: (frame: Frame, index: number) => boolean) => frames.findLastIndex(test) + 1
   const returned = (index: number) => answered?.[index] === true
-  return last((frame, index) => populated(frame) && returned(index)) || last((_, index) => returned(index)) || last(populated) || last((frame) => frame.sessions.length > 0) || Math.min(1, frames.length)
+  return last((frame, index) => populated(frame) && returned(index)) || last(populated) || last((_, index) => returned(index)) || last((frame) => frame.sessions.length > 0) || Math.min(1, frames.length)
 }
 
 /** A window's label in the status line: `index:name` when both were recorded, else what was. */

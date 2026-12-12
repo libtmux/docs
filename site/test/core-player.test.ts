@@ -267,8 +267,7 @@ describe('the other programs of Go\'s landing page', () => {
 })
 
 describe('the frame a player rests on (record 0104)', () => {
-  // The build's check that no player opens on an empty box: each recorded program and replay rests on a drawn session, on a step
-  // that shows text and returned something when one qualifies on both, else on the last that returned something, else on the last that shows text.
+  // Prefer a window with both text and a result. A program with no pane text can still show its last result.
   it.each(['ts', 'rs', 'go'])('%s: the Core API player and the MCP replay rest on a drawn session and, where one qualifies, a window with text and a returned value', async (port) => {
     const recording = (await coreRecordingFor(port))!
     for (const [id, capability] of Object.entries(recording.capabilities)) {
@@ -279,8 +278,9 @@ describe('the frame a player rests on (record 0104)', () => {
       const answered = steps.filter((at) => hasResult(capability.steps[at - 1]!.returned))
       const qualifying = answered.filter((at) => populated(frames[at]!))
       expect(frames[rest]!.sessions.length, `${port} ${id}: step ${rest} draws a session`).toBeGreaterThan(0)
-      expect(rest, `${port} ${id}`).toBe(qualifying.at(-1) ?? answered.at(-1) ?? frames.findLastIndex(populated))
-      if (qualifying.length > 0) expect(populated(frames[rest]!), `${port} ${id}: step ${rest} shows text`).toBe(true)
+      const visible = steps.filter((at) => populated(frames[at]!))
+      expect(rest, `${port} ${id}`).toBe(qualifying.at(-1) ?? visible.at(-1) ?? answered.at(-1) ?? steps.filter((at) => frames[at]!.sessions.length).at(-1))
+      if (visible.length) expect(populated(frames[rest]!), `${port} ${id}: step ${rest} shows text`).toBe(true)
     }
     const replay = (await mcpShowcase(port, 'latest'))?.example
     if (replay?.recording) {
@@ -304,19 +304,18 @@ describe('the frame a player rests on (record 0104)', () => {
     expect(restStep(frames)).toBe(2)
   })
 
-  // Go's typed-graph shows text only after calls that return null, so no step qualifies on both: it rests on its last step with a value.
-  it('rests on the last step that returned something when none shows text and returns something', async () => {
+  it('keeps Go on the last populated pane when only empty windows have a result', async () => {
     const shows = { done: 1, sessions: [{ windows: [{ active: true, panes: [{ id: '%0', output: 'ready' }] }] }] }
     const bare = { done: 2, sessions: [{ windows: [{ active: true, panes: [{ id: '%0' }] }] }] }
-    expect(restStep([shows, bare], [false, true])).toBe(2)
+    expect(restStep([shows, bare], [false, true])).toBe(1)
     expect(restStep([shows, bare], [false, false])).toBe(1)
     const capability = (await coreRecordingFor('go'))!.capabilities['typed-graph']!
     const frames = coreFrames(capability)
     const placed = capability.steps.map((_, index) => ({ index, lines: [1, 1] as [number, number] }))
     const rest = payoffStep(capability, placed, frames)
     expect(capability.steps.map((step, index) => populated(frames[index + 1]!) && hasResult(step.returned)).some(Boolean), 'no step shows text and returns something').toBe(false)
-    expect(hasResult(capability.steps[rest - 1]!.returned), `step ${rest} returned a value`).toBe(true)
-    expect(rest, 'the last one that did').toBe(capability.steps.findLastIndex((step) => hasResult(step.returned)) + 1)
+    expect(rest).toBe(frames.findLastIndex(populated))
+    expect(capability.steps[rest - 1]?.label).toBe('Pane.Select')
   })
 
   it.each([[null, false], [undefined, false], ['', false], [[], false], [{}, false], [0, true], [false, true], ['Arrived', true], [['%0'], true], [{ id: '%1' }, true]])('reads %j as having a result: %s', (value, has) => {
@@ -547,7 +546,11 @@ describe('the player component', () => {
     const refused = details.querySelector('.is-refused')!
     expect(refused.textContent, 'a refusal is shown as the reply').toMatch(/error connecting to/)
     expect(details.querySelector('.core-commands__note')!.textContent).toMatch(/asked tmux about itself \d+ times/)
-    expect(document.querySelector('[data-result="1"]')!.textContent).toContain('The call sent no tmux command.')
+    expect(document.querySelector('[data-frame="1"] .mcp-frame__note')!.textContent).toContain('the call sent no command')
+    expect(document.querySelector('[data-result="1"]')!.textContent).not.toContain('sent no tmux command')
+    const selected = document.querySelector('[data-result][aria-current="step"]')!
+    expect(selected.textContent).toContain('Pane.Select')
+    expect(selected.querySelector('.core-result__value')!.textContent).toContain('nil')
   })
 
   it('sets a returned value at the size of the program shown beside it, in each view', async () => {

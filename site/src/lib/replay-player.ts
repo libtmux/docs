@@ -13,7 +13,7 @@
  *
  * A player opens at rest (record 0104) on its payoff, the last step whose
  * window shows text and whose result, where steps return one, is not empty
- * (else the last with a result, then the last with text): the step is shown,
+ * (else the last with text, then the last with a result): the step is shown,
  * not chosen, the host highlights nothing, and the count reads "Result · N
  * steps". Play and Next from rest start at step 1, and Previous goes to the
  * step before the payoff.

@@ -107,31 +107,30 @@ const tips = steps.map((step, index) => ({ call: step.label, text: noteParts(ind
         const { commands, probes } = visibleCommands(step)
         const changes = commands.filter((command) => command.mutates).length
         const shown = returnedShown(step)
+        const nilError = port === 'go' && step.type === 'error' && step.returned === null
         return (
           <li class="core-result" data-result={index + 1} data-off={index + 1 === openingFrame ? undefined : ''} aria-current={index + 1 === openingFrame ? 'step' : undefined}>
             <p class="core-result__title">
-              <span>{callLinks.get(step.label) ? <a href={callLinks.get(step.label)}><code>{step.label}</code></a> : <code>{step.label}</code>} {step.valueKind ? valueVerbs[step.valueKind] : 'returned'} <code>{typeText(port, step.type, links).map((part) => part.href ? <a href={part.href}>{part.text}</a> : part.text)}</code></span>
+              <span>{callLinks.get(step.label) ? <a href={callLinks.get(step.label)}><code>{step.label}</code></a> : <code>{step.label}</code>} {step.valueKind ? valueVerbs[step.valueKind] : 'returned'} {nilError && 'no '}<code>{typeText(port, step.type, links).map((part) => part.href ? <a href={part.href}>{part.text}</a> : part.text)}</code></span>
             </p>
             <div class="core-result__value" data-full={shown.more > 0 ? returnedText(step) : undefined}>
-              <Code code={shown.text} lang="json" frame="none" wrap />
+              <Code code={nilError ? 'nil' : shown.text} lang={nilError ? 'go' : 'json'} frame="none" wrap />
               {shown.more > 1 && <p class="core-result__more">+{shown.more} empty lines</p>}
             </div>
-            {commands.length === 0
-              ? <p class="core-result__plain">The call sent no tmux command.</p>
-              : (
-                <details class="core-result__tmux">
-                  <summary>{commands.length} tmux command{commands.length === 1 ? '' : 's'}{changes > 0 && <>, {changes} that change{changes === 1 ? 's' : ''} tmux</>}</summary>
-                  <ol class="core-commands">
-                    {commands.map((command) => (
-                      <li class={command.mutates ? 'is-change' : undefined}>
-                        <code class="core-commands__sent" title={command.tmux}>{command.tmux}</code>
-                        <span class={`core-commands__reply${command.exit === 0 ? '' : ' is-refused'}`}>{replyText(command)}</span>
-                      </li>
-                    ))}
-                  </ol>
-                  {probes > 0 && <p class="core-commands__note">Before these, the library asked tmux about itself {probes} time{probes === 1 ? '' : 's'} (its version, its daemon, how a control client reads escapes).</p>}
-                </details>
-              )}
+            {commands.length > 0 && (
+              <details class="core-result__tmux">
+                <summary>{commands.length} tmux command{commands.length === 1 ? '' : 's'}{changes > 0 && <>, {changes} that change{changes === 1 ? 's' : ''} tmux</>}</summary>
+                <ol class="core-commands">
+                  {commands.map((command) => (
+                    <li class={command.mutates ? 'is-change' : undefined}>
+                      <code class="core-commands__sent" title={command.tmux}>{command.tmux}</code>
+                      <span class={`core-commands__reply${command.exit === 0 ? '' : ' is-refused'}`}>{replyText(command)}</span>
+                    </li>
+                  ))}
+                </ol>
+                {probes > 0 && <p class="core-commands__note">Before these, the library asked tmux about itself {probes} time{probes === 1 ? '' : 's'} (its version, its daemon, how a control client reads escapes).</p>}
+              </details>
+            )}
             {step.notifications && step.notifications.length > 0 && (
               <details class="core-result__tmux">
                 <summary>{step.notifications.length} notification{step.notifications.length === 1 ? '' : 's'} from tmux while the call ran</summary>
