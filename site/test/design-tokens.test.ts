@@ -141,6 +141,16 @@ describe('contrast of the shared chrome', () => {
   const grounds = (palette: (typeof palettes)[keyof typeof palettes], mode: (typeof modes)[number]) =>
     [['page', hex(palette[mode].background)], ['panel', hex(palette[mode].surface)]] as const
 
+  it('keeps Rust members outside a Cargo build legible on every row background', () => {
+    expect(LIGHT['--client-outside-build']).toBe('var(--color-muted)')
+    for (const mode of modes) {
+      const palette = palettes.rust[mode]
+      for (const ground of [palette.background, palette.surface, palette.hover]) {
+        expect(ratio(hex(palette.muted), hex(ground)), `${mode} on ${ground}`).toBeGreaterThanOrEqual(4.5)
+      }
+    }
+  })
+
   it('keeps the control outline at 3:1 on the page and on a panel in every palette', () => {
     for (const [slug, palette] of Object.entries(palettes)) {
       for (const mode of modes) {

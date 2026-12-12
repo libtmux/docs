@@ -224,6 +224,7 @@ html[data-theme-mode="dark"] {
   --build-menu-offset: 15rem;
   --build-menu-min-height: 8rem;
   --client-compare-member-width: 12rem;
+  --client-outside-build: var(--color-muted);
   /* The label column of a client symbol's definition list; the longest label ("Defined in") fits. */
   --definition-label-width: 5rem;
 

@@ -1062,7 +1062,12 @@ html:has(:is(.api-reference-layout--symbol, .api-reference-layout--glossary)):no
 .api-feature-gate__note { visibility: hidden; }
 .api-feature-gate__note[data-outside] { visibility: visible; }
 html:not([data-js]) .api-feature-gate__note { display: none; }
-.is-outside-build { opacity: var(--opacity-deprecated); }
+.is-outside-build {
+  color: var(--client-outside-build);
+  --api-kind-text: var(--client-outside-build);
+}
+.is-outside-build :is(.api-member-link:not(:hover, :focus-visible), .api-feature-gate) { color: inherit; }
+.is-outside-build .api-member-summary { opacity: 1; }
 .api-definition__aside { color: var(--color-muted); font-size: 0.8125rem; }
 /* A line of code with its copy button: a type's `use` line and the build menu's dependency line. */
 .api-copy-line {
