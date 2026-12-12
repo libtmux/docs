@@ -21,13 +21,10 @@ export const DOC_PRODUCTS = {
 
 export type DocProduct = keyof typeof DOC_PRODUCTS
 
-/**
- * What a concept notice says, one sentence per product so that a page names
- * its own product. Support scope is independent of a package's release maturity.
- */
+/** The badge identifies the concept. Its notice explains what that means. */
 export const CONCEPT_DESCRIPTIONS: Readonly<Record<DocProduct, string>> = {
-  mcp: 'The MCP server is a working example. It can change without notice.',
-  workspace: 'The Workspace Manager is a working example. It can change without notice.',
+  mcp: 'It can change without notice.',
+  workspace: 'It can change without notice.',
 }
 
 /**

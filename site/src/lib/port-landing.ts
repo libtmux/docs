@@ -2,7 +2,7 @@
  * What a port's landing page offers: the products the port ships and, for
  * each, a tested example.
  *
- * Core API shows the homepage's complete program (`quickstarts.ts`). MCP and
+ * Core Library shows the homepage's complete program (`quickstarts.ts`). MCP and
  * Workspace Manager show an excerpt of a program the port's own CI runs. The
  * excerpt is named in `site/src/data/landing-examples.json` and read from the
  * revision-bound example cache, the way a `file=` fence with `from` and `to`
@@ -22,7 +22,7 @@ export const LANDING_PRODUCTS: readonly LandingProduct[] = ['core', 'mcp', 'work
 
 /** The selector's option labels. */
 export const LANDING_LABEL: Readonly<Record<LandingProduct, string>> = {
-  core: 'Core API',
+  core: 'Core Library',
   mcp: DOC_PRODUCTS.mcp.label,
   workspace: DOC_PRODUCTS.workspace.label,
 }
@@ -95,7 +95,7 @@ export function workflowRuns(workflow: string, command: string): boolean {
 /** Where the cache holds a product's file; a product may live outside the library's repository. */
 export const landingCacheKey = (owner: string, product: DocProduct, file: string) => exampleSourceKey(`${owner}/${product}`, file)
 
-/** The products a port ships, in selector order. Core API is always first. */
+/** The products a port ships, in selector order. Core Library is always first. */
 export function landingProducts(port: Port): LandingProduct[] {
   return LANDING_PRODUCTS.filter((product) => product === 'core'
     || productAvailable(port, product))
@@ -147,7 +147,7 @@ export function landingExcerpt(
 export interface LandingPanel {
   product: LandingProduct
   label: string
-  /** The product's documentation, absent for Core API, which the page itself introduces. */
+  /** The product's documentation, absent for Core Library, which the page itself introduces. */
   href?: string
   /** Absent when the port has no program its CI runs for the product. */
   excerpt?: ResolvedExcerpt

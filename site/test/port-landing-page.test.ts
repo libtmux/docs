@@ -127,11 +127,11 @@ describe('the task line of each panel', () => {
 })
 
 describe('the landing page markup', () => {
-  it('offers Core API, MCP and Workspace Manager as a selector for a port that ships all three', async () => {
+  it('offers Core Library, MCP and Workspace Manager as a selector for a port that ships all three', async () => {
     const document = await render('go')
     const options = [...document.querySelectorAll<HTMLInputElement>('input[data-landing-product]')]
     expect(options.map((input) => input.value)).toEqual(['core', 'mcp', 'workspace'])
-    expect(options.map((input) => input.closest('label')!.textContent!.trim())).toEqual(['Core API', 'MCP', 'Workspace Manager'])
+    expect(options.map((input) => input.closest('label')!.textContent!.trim())).toEqual(['Core Library', 'MCP', 'Workspace Manager'])
     expect(options.map((input) => input.type)).toEqual(['radio', 'radio', 'radio'])
     expect(options.map((input) => input.checked)).toEqual([true, false, false])
     expect(new Set(options.map((input) => input.name)).size, 'one radio group').toBe(1)
@@ -150,7 +150,7 @@ describe('the landing page markup', () => {
     }
   })
 
-  it('fixes the Core API panel to the port, with its showcase even when the quickstart is its only example', async () => {
+  it('fixes the Core Library panel to the port, with its showcase even when the quickstart is its only example', async () => {
     // py has no capability programs of its own: its quickstart still shows in the showcase, as every port's does.
     const document = await render('py')
     const showcase = document.querySelector('[data-landing-panel="core"] [data-core-showcase]')!

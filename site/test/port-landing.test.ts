@@ -91,8 +91,8 @@ describe('the products a port landing page offers', () => {
     expect(landingProducts(PORT_BY_SLUG[slug]!)).toEqual(expected)
   })
 
-  it('labels the selector Core API, MCP and Workspace Manager', () => {
-    expect(landingProducts(PORT_BY_SLUG.go!).map((product) => LANDING_LABEL[product])).toEqual(['Core API', 'MCP', 'Workspace Manager'])
+  it('labels the selector Core Library, MCP and Workspace Manager', () => {
+    expect(landingProducts(PORT_BY_SLUG.go!).map((product) => LANDING_LABEL[product])).toEqual(['Core Library', 'MCP', 'Workspace Manager'])
   })
 
   it('derives the set from what each port ships', () => {

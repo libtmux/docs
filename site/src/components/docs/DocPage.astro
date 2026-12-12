@@ -156,7 +156,7 @@ const opening = isProductOverview && port && coreHome
   ? (entry.data.product === 'workspace' ? workspaceOpening(port, coreHome) : mcpOpening(port, coreHome, { grouped: mcpTools?.selectsToolsets ?? false }))
   : undefined
 const productIntro = opening?.rest
-const heroLead = isCoreHome && port ? [coreLead(port)] : opening?.lead
+const heroLead = isCoreHome && port && entry.data.showCoreLead !== false ? [coreLead(port)] : opening?.lead
 
 // `entry.data.port` is undefined for the shared pages (concepts, guides,
 // examples); DocsLayout and lib/sidebar.ts's `getSidebar` treat that as "the

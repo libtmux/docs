@@ -27,11 +27,6 @@ const script = (text: string, what: string) => {
 }
 const KEY = 'libtmux-docs.product-notice.'
 const IN_DEVELOPMENT = 'Server behavior and tool contracts may change. Tool availability depends on the server configuration.'
-/** Written out, so a notice that names the wrong product fails here. */
-const CONCEPT_TEXT = {
-  mcp: 'The MCP server is a working example. It can change without notice.',
-  workspace: 'The Workspace Manager is a working example. It can change without notice.',
-} as const satisfies Record<DocProduct, string>
 const PRODUCTS = Object.keys(DOC_PRODUCTS) as DocProduct[]
 const PRIMARY = PORTS.filter((port) => !port.parentLibrary)
 const windows: Window[] = []
@@ -39,7 +34,7 @@ const windows: Window[] = []
 /** What a port's product says about itself, written out from the support policy rather than read from the notice. */
 function expectedStatus(slug: string, product: DocProduct) {
   const port = PORT_BY_SLUG[slug]!
-  if (productIsConcept(port, product)) return { id: `${product}-concept`, badge: 'Concept example', text: CONCEPT_TEXT[product] }
+  if (productIsConcept(port, product)) return { id: `${product}-concept`, badge: 'Concept example', text: 'It can change without notice.' }
   if (productInDevelopment(port, product)) {
     return { id: `${product}-in-development`, badge: 'In development', text: product === 'workspace' ? productDescription(port, product) : IN_DEVELOPMENT }
   }
