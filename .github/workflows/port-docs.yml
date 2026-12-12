@@ -34,7 +34,9 @@ on:
         type: boolean
         default: false
       publish-previews:
-        description: Publish same-repository pull requests under their pr-N version using the caller's preview role.
+        description: >
+          Publish same-repository pull requests under their pr-N version using
+          the caller's preview role. Lua also accepts manual PR dispatches.
         required: false
         type: boolean
         default: false
@@ -132,6 +134,8 @@ jobs:
           REF_TYPE: ${{ github.ref_type }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           TAG_PREFIX: ${{ inputs.tag-prefix }}
+          PORT: ${{ inputs.port }}
+          SOURCE_REPOSITORY: ${{ inputs.source-repository || github.repository }}
           INPUT_SOURCE_REF: ${{ inputs.source-ref }}
           INPUT_VERSION: ${{ inputs.version }}
           INPUT_KIND: ${{ inputs.version-kind }}
