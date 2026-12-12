@@ -25,6 +25,9 @@ const MARK: Record<string, string> = { supported: '✓', workaround: '◐', repa
 const legend = CELL_STATES.filter((state) => rows.some((row) => row.cells.some((cell) => cell.state === state)))
 ---
 
+<ul class="capability-legend not-prose" aria-label="Legend">
+  {legend.map((state) => <li class={`capability-cell--${state}`}><span aria-hidden="true" class="capability-mark">{MARK[state]}</span> {labels[state]}</li>)}
+</ul>
 <div class="capability-matrix not-prose" data-capability-matrix>
   <table style={`--capability-columns: ${columns.length}`}>
     <caption class="sr-only">{caption}</caption>
@@ -61,9 +64,6 @@ const legend = CELL_STATES.filter((state) => rows.some((row) => row.cells.some((
     </tbody>
   </table>
 </div>
-<ul class="capability-legend not-prose" aria-label="Legend">
-  {legend.map((state) => <li class={`capability-cell--${state}`}><span aria-hidden="true" class="capability-mark">{MARK[state]}</span> {labels[state]}</li>)}
-</ul>
 
 <style is:global>
   .capability-matrix, .capability-legend {
