@@ -609,14 +609,11 @@ function initPresentation(nav: HTMLElement, tree: HTMLElement, signal: AbortSign
   // Show: the search filters and the type picker stay hidden until the reader
   // turns them on. The inline script in ApiTree.astro applies the saved choice
   // before paint; this keeps the checkboxes and the attributes in step.
-  const readTools = (): Record<string, boolean> => {
-    try { return JSON.parse(window.localStorage.getItem(SIDEBAR_TOOLS_KEY) || '{}') as Record<string, boolean> } catch { return {} }
-  }
   for (const box of nav.querySelectorAll<HTMLInputElement>('[data-api-tool]')) {
     const tool = box.dataset.apiTool ?? ''
-    box.checked = Boolean(readTools()[tool])
+    box.checked = Boolean(readSidebarTools()[tool])
     box.addEventListener('change', () => {
-      try { window.localStorage.setItem(SIDEBAR_TOOLS_KEY, JSON.stringify({ ...readTools(), [tool]: box.checked })) } catch { /* Preference storage is optional. */ }
+      try { window.localStorage.setItem(SIDEBAR_TOOLS_KEY, JSON.stringify({ ...readSidebarTools(), [tool]: box.checked })) } catch { /* Preference storage is optional. */ }
       document.documentElement.toggleAttribute(`data-api-show-${tool}`, box.checked)
     }, { signal })
   }
@@ -936,6 +933,11 @@ function initDrawer(nav: HTMLElement, signal: AbortSignal) {
   phone.addEventListener('change', () => setOpen(false), { signal })
 }
 
+/** The sidebar tools the reader turned on (`{ filters?: boolean, picker?: boolean }`), none when storage is unavailable. */
+function readSidebarTools(): Record<string, boolean> {
+  try { return JSON.parse(window.localStorage.getItem(SIDEBAR_TOOLS_KEY) || '{}') as Record<string, boolean> } catch { return {} }
+}
+
 export function initApiTree() {
   controller?.abort()
   controller = new AbortController()
@@ -945,6 +947,9 @@ export function initApiTree() {
   // ClientRouter replaces the html attributes without rerunning the inline
   // pre-paint script. Restore the enhancement before initializing the drawer.
   document.documentElement.toggleAttribute('data-api-nav', navs.length > 0)
+  // The tools a reader turned on are set by the same pre-paint script, so a swap drops them too: restore them from storage.
+  const tools = readSidebarTools()
+  for (const tool of ['filters', 'picker']) document.documentElement.toggleAttribute(`data-api-show-${tool}`, navs.length > 0 && Boolean(tools[tool]))
   navs.forEach((nav) => {
     const tree = nav.querySelector<HTMLElement>('[role="tree"]')
     if (tree) {
