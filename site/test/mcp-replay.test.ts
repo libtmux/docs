@@ -401,6 +401,9 @@ describe('the replay component', () => {
   const click = (win: Window, element: Element) => element.dispatchEvent(new win.MouseEvent('click', { bubbles: true }) as unknown as Event)
   const key = (win: Window, element: Element, name: string) => element.dispatchEvent(new win.KeyboardEvent('keydown', { key: name, bubbles: true }) as unknown as Event)
   const action = (document: Document, name: string) => document.querySelector<HTMLButtonElement>(`[data-action="${name}"]`)!
+  // The call the replay rests on: the last whose tmux window shows text (record 0081, as amended), which the markup carries.
+  const restOf = (document: Document) => Number(document.querySelector<HTMLElement>('[data-mcp-replay]')!.dataset.opening)
+  const resting = (port: keyof typeof CALLS) => `Result · ${CALLS[port]} steps`
 
   it('draws its buttons as SVG icons and leaves no character a platform can turn into an emoji', async () => {
     // Pictographs, the variation selector that asks for emoji, and the keycap mark.
@@ -427,17 +430,14 @@ describe('the replay component', () => {
   it('shows the play button\'s icon for its state, and keeps its label in step', async () => {
     const { win, document } = await mount('ts', { run: true, reduced: true })
     const play = action(document, 'play')
-    const playLabel = play.querySelector('[data-play-label]')!
-    expect(play.dataset.state, 'finished').toBe('replay')
-    expect(playLabel.textContent).toBe('Replay')
+    const state = () => [play.dataset.state, play.querySelector('[data-play-label]')!.textContent, play.getAttribute('aria-label')]
+    expect(state(), 'at rest').toEqual(['play', 'Play', 'Play'])
+    key(win, document.querySelector('[data-body]')!, 'End')
+    expect(state(), 'finished').toEqual(['replay', 'Replay', 'Replay'])
     click(win, play)
-    expect(play.dataset.state).toBe('pause')
-    expect(play.getAttribute('aria-label')).toBe('Pause')
-    expect(playLabel.textContent).toBe('Pause')
+    expect(state()).toEqual(['pause', 'Pause', 'Pause'])
     click(win, play)
-    expect(play.dataset.state).toBe('play')
-    expect(playLabel.textContent).toBe('Play')
-    expect(play.getAttribute('aria-label')).toBe('Play')
+    expect(state()).toEqual(['play', 'Play', 'Play'])
   })
 
   it('has a control: the emoji check does catch the glyphs it is for', () => {
@@ -467,8 +467,8 @@ describe('the replay component', () => {
 
     it('draws no bar on the start edge of a turn: the tint and aria-current mark the current one', () => {
       expect(css).not.toMatch(startBar)
-      expect(css, 'the tint stays the link colour, at the current share for a current or pinned turn').toMatch(/\.mcp-turn\[aria-current='step'\],\s*\.mcp-turn\.is-pinned \{\s*background: color-mix\(in srgb, var\(--color-link\) var\(--mcp-tint-current\), transparent\);/)
-      expect(css, 'a pinned turn is marked by an inset hairline, not a heavier wash or a border').toMatch(/\.mcp-turn\.is-pinned \{\s*box-shadow: inset 1px 0 0 var\(--color-link\);/)
+      expect(css, 'the tint stays the link colour, at the current share for the current turn').toMatch(/\.mcp-turn\[aria-current='step'\] \{\s*background: color-mix\(in srgb, var\(--color-link\) var\(--mcp-tint-current\), transparent\);/)
+      expect(css, 'no pinned state is left to draw').not.toMatch(/is-pinned/)
     })
 
     it('takes the tint shares from the theme, as the Core player does (record 0079): current 8% light and 7% dark, hover 5% and 4%', () => {
@@ -501,23 +501,27 @@ describe('the replay component', () => {
       expect(rule(tier, '.mcp-tier')).not.toMatch(/999px/)
     })
 
-    it('takes the rail from the port\'s solid brand colour, and keeps its marks clear of the track\'s edge', () => {
-      expect(rule(css, '.mcp-replay__rail')).toMatch(/--mcp-accent: var\(--brand-solid, /)
-      expect(rule(css, "html[data-theme-mode='dark'] .mcp-replay__rail"), 'the dark theme\'s brand solids are too dark for a progress mark').toMatch(/--mcp-accent: var\(--color-link, /)
-      expect(rule(css, '.mcp-replay__track')).toMatch(/height: var\(--mcp-track\);/)
-      expect(css, 'the track is 2.125rem, which the controls bar and the head row both size from').toMatch(/--mcp-track: 2\.125rem;/)
-      expect(rule(css, '.mcp-replay__line')).toMatch(/inset-inline: 0\.875rem;/)
+    it('draws the rail in the players\' one accent (record 0050): segments 4px with 2px gaps, the current one 6px', () => {
+      const tokens = readFileSync(new URL('../src/styles/tokens.css', import.meta.url), 'utf8')
+      expect(tokens).toMatch(/--player-accent: var\(--brand-solid, var\(--color-link\)\);/)
+      expect(tokens, 'the dark theme\'s brand solids are too dark for a progress mark').toMatch(/html\[data-theme-mode="dark"\] \{[^}]*--player-accent: var\(--color-link\);/)
+      expect(rule(css, '.mcp-replay__track')).toMatch(/gap: 2px;/)
+      expect(rule(css, '.mcp-replay__mark')).toMatch(/height: 4px;/)
+      expect(rule(css, '.mcp-replay__mark.is-done')).toMatch(/background: var\(--player-accent\);/)
+      expect(rule(css, ".mcp-replay__mark[aria-current='step']")).toMatch(/height: 6px;\s*background: var\(--player-accent\);/)
+      expect(rule(css, '.mcp-replay__mark.is-rest'), 'the rest step is a hollow segment').toMatch(/background: transparent;\s*box-shadow: inset 0 0 0 1\.5px var\(--player-accent\);/)
     })
   })
 
-  it('gives the rail a row of its own on a narrow bar, after the rule that sizes it beside the buttons', () => {
+  it('gives the rail a row of its own on a narrow bar, after the rule that sizes it beside the buttons, and draws no Hide preview there', () => {
     const css = readFileSync(new URL('../src/styles/mcp-replay.css', import.meta.url), 'utf8')
     expect(css).toMatch(/\.mcp-replay__controls \{[^}]*flex-wrap: wrap;[^}]*container-type: inline-size;/)
     const base = css.search(/^\.mcp-replay__rail \{/m)
-    const narrow = css.search(/@container \(max-width: 40rem\) \{\s*\.mcp-replay__rail \{\s*flex: 1 0 100%;\s*order: -1;/)
+    const narrow = css.search(/@container \(width < 36rem\) \{\s*\.mcp-replay__rail \{\s*flex: 1 0 100%;\s*order: -1;/)
     expect(base).toBeGreaterThan(0)
     // Both rules have one class, so the later one wins: before the base rule, the narrow one would lose its flex.
     expect(narrow, 'the narrow rule comes after the base rule').toBeGreaterThan(base)
+    expect(css, 'below 36rem the preview is the payoff, so there is no button to hide it').toMatch(/@container \(width < 36rem\) \{[^@]*\.mcp-replay__button\[data-action='preview'\] \{\s*display: none;/)
   })
 
   it('opts out of the article\'s prose styles, so it renders the same on the overview as on the language page', async () => {
@@ -544,19 +548,20 @@ describe('the replay component', () => {
     expect(JSON.parse(blocks[0]!.textContent!).paneId).toBe('%0')
   })
 
-  it('without script shows the whole chat, every result and the final state, and no controls', async () => {
+  it('without script shows the whole chat, the payoff call\'s result and its tmux, and no controls', async () => {
     const { document } = await mount('rs')
-    // The markup is drawn at the start; the stylesheet shows every call and the last frame, and hides the bar, where there is no script.
+    const rest = restOf(document)
     expect(document.querySelectorAll('article.mcp-turn, .mcp-turn--answer')).toHaveLength(CALLS.rs + 1)
-    expect(document.querySelectorAll('details.mcp-result[open]')).toHaveLength(CALLS.rs)
+    expect([...document.querySelectorAll('details.mcp-result[open]')].map((result) => result.closest('[data-turn]')!.getAttribute('data-turn')), 'the payoff call\'s result is open').toEqual([String(rest - 1)])
     expect(document.querySelectorAll('[data-frame]')).toHaveLength(CALLS.rs + 1)
-    expect(document.querySelectorAll('[hidden]:not([data-pin], [data-tip])')).toHaveLength(0)
+    expect([...document.querySelectorAll<HTMLElement>('[data-frame]:not([data-off])')].map((frame) => Number(frame.dataset.frame)), 'the payoff frame, not the emptied last one').toEqual([rest])
+    expect(document.querySelectorAll('[hidden]:not([data-tip])')).toHaveLength(0)
     expect(document.querySelector('[data-live]')).toBeNull()
     const css = readFileSync(new URL('../src/styles/mcp-replay.css', import.meta.url), 'utf8')
     expect(css).toMatch(/html:not\(\[data-js\]\) \.mcp-replay__controls/)
     expect(document.querySelector('[data-head]')).toBeNull()
-    expect(css).toMatch(/html:not\(\[data-js\]\) \.mcp-replay \.mcp-frame:not\(:last-child\) \{\s*display: none;/)
-    expect(css).not.toMatch(/html:not\(\[data-js\]\)[^{]*\[data-off\]/)
+    expect(css).toMatch(/html:not\(\[data-js\]\) \.mcp-replay \.mcp-frame\[data-off\] \{\s*display: none;/)
+    expect(css, 'every turn shows without script').not.toMatch(/html:not\(\[data-js\]\)[^{]*\.mcp-turn[^{]*\[data-off\]/)
   })
 
   it('draws the status line, the unsized list and the panes of each state from the results of a recording with no tmux state', async () => {
@@ -682,22 +687,26 @@ describe('the replay component', () => {
     expect(results.querySelector('.mcp-provenance')).toBeNull()
   })
 
-  it('with a reduced-motion preference starts at the end and does not play', async () => {
+  it('with a reduced-motion preference rests on the payoff, as without it, and does not play', async () => {
     const { document } = await mount('ts', { run: true, reduced: true, interval: 5 })
     await new Promise((resolve) => setTimeout(resolve, 80))
-    expect(turnsShown(document)).toBe(CALLS.ts + 1)
-    expect(frameShown(document)).toEqual([CALLS.ts])
-    expect(action(document, 'play').getAttribute('aria-label')).toBe('Replay')
-    expect(document.querySelectorAll('details.mcp-result[open]'), 'a finished replay keeps its results open, as the page drew them').toHaveLength(CALLS.ts)
+    const rest = restOf(document)
+    expect(rest, 'the payoff comes before the call that kills the session').toBeLessThan(CALLS.ts)
+    expect(turnsShown(document)).toBe(rest)
+    expect(frameShown(document)).toEqual([rest])
+    expect(document.querySelector('[data-count]')!.textContent).toBe(resting('ts'))
+    expect(action(document, 'play').getAttribute('aria-label')).toBe('Play')
+    expect(document.querySelectorAll('details.mcp-result[open]'), 'the payoff\'s result stays open, as the page drew it').toHaveLength(1)
     expect((document.querySelector('[data-controls]') as HTMLElement).hidden).toBe(false)
   })
 
-  it('without that preference opens at rest on the first call and waits for the reader to press play', async () => {
+  it('without that preference also rests on the payoff and waits for the reader; Play starts from the first call', async () => {
     const { win, document } = await mount('ts', { run: true, reduced: false, interval: 15 })
     await new Promise((resolve) => setTimeout(resolve, 80))
-    expect(turnsShown(document), 'nothing plays by itself: the first call shows and no more').toBe(1)
+    expect(turnsShown(document), 'nothing plays by itself').toBe(restOf(document))
     expect(action(document, 'play').getAttribute('aria-label')).toBe('Play')
     click(win, action(document, 'play'))
+    expect(turnsShown(document), 'Play starts from the first call').toBe(1)
     await new Promise((resolve) => setTimeout(resolve, 900))
     expect(turnsShown(document)).toBe(CALLS.ts + 1)
     expect(frameShown(document)).toEqual([CALLS.ts])
@@ -712,7 +721,7 @@ describe('the replay component', () => {
     expect(document.querySelector('[data-count]')!.textContent).toBe(`${CALLS.ts}/${CALLS.ts}`)
     const never = await mount('ts', { run: true, reduced: true, interval: 15, autoplay: true })
     await new Promise((resolve) => setTimeout(resolve, 100))
-    expect(turnsShown(never.document), 'reduced motion shows the finished chat and plays nothing').toBe(CALLS.ts + 1)
+    expect(turnsShown(never.document), 'reduced motion shows the payoff and plays nothing').toBe(restOf(never.document))
   })
 
   it('stops an opted-in replay when the reader selects text in the chat, scrolls it or focuses in', async () => {
@@ -737,18 +746,18 @@ describe('the replay component', () => {
     expect(kept, 'focus into the replay pauses it').toBe(focused)
   })
 
-  it('steps back and forward, jumps to a marker, and restarts from the end', async () => {
+  it('steps back from the payoff and forward, jumps to a segment, and restarts from the end', async () => {
     const { win, document } = await mount('ts', { run: true, reduced: true, interval: 15 })
+    const rest = restOf(document)
     click(win, action(document, 'back'))
-    expect(frameShown(document)).toEqual([CALLS.ts - 1])
-    expect(turnsShown(document)).toBe(CALLS.ts - 1)
-    expect(document.querySelector('[data-count]')!.textContent).toBe(`${CALLS.ts - 1}/${CALLS.ts}`)
+    expect(frameShown(document), 'Previous from rest goes to the call before the payoff').toEqual([rest - 1])
+    expect(turnsShown(document)).toBe(rest - 1)
+    expect(document.querySelector('[data-count]')!.textContent).toBe(`${rest - 1}/${CALLS.ts}`)
     click(win, action(document, 'forward'))
-    expect(frameShown(document)).toEqual([CALLS.ts])
+    expect(frameShown(document)).toEqual([rest])
     click(win, document.querySelector('[data-mark="1"]')!)
     expect(frameShown(document)).toEqual([1])
-    // The start dot and the first call's.
-    expect(document.querySelectorAll('[data-mark].is-done')).toHaveLength(2)
+    expect(document.querySelectorAll('[data-mark].is-done')).toHaveLength(1)
     click(win, document.querySelector(`[data-mark="${CALLS.ts}"]`)!)
     click(win, action(document, 'play'))
     expect(turnsShown(document), 'play at the end starts again from the prompt').toBe(0)
@@ -759,23 +768,16 @@ describe('the replay component', () => {
     expect(turnsShown(document), 'paused, so it stays').toBe(0)
   })
 
-  it('previews a call\'s state on hover and pins it with its button, without changing what has played', async () => {
+  it('previews a call\'s state on hover, without changing what has played, and draws no pin button', async () => {
     const { win, document } = await mount('rs', { run: true, reduced: true })
+    const rest = restOf(document)
     const turn = (index: number) => document.querySelector(`[data-turn="${index}"]`)!
     turn(1).dispatchEvent(new win.MouseEvent('mouseenter') as unknown as Event)
     expect(frameShown(document)).toEqual([2])
-    expect(turnsShown(document), 'everything stays visible').toBe(CALLS.rs + 1)
+    expect(turnsShown(document), 'what has played stays').toBe(rest)
     turn(1).dispatchEvent(new win.MouseEvent('mouseleave') as unknown as Event)
-    expect(frameShown(document)).toEqual([CALLS.rs])
-    click(win, turn(2).querySelector('[data-pin]')!)
-    expect(frameShown(document)).toEqual([3])
-    expect(turn(2).classList.contains('is-pinned')).toBe(true)
-    expect(turn(2).querySelector('[data-pin]')!.getAttribute('aria-pressed')).toBe('true')
-    click(win, turn(2).querySelector('[data-pin]')!)
-    expect(frameShown(document), 'a second press unpins').toEqual([CALLS.rs])
-    click(win, turn(0).querySelector('[data-pin]')!)
-    key(win, document.querySelector('[data-body]')!, 'Escape')
-    expect(frameShown(document), 'Escape unpins').toEqual([CALLS.rs])
+    expect(frameShown(document)).toEqual([rest])
+    expect(document.querySelector('[data-pin]')).toBeNull()
   })
 
   it('leaves the step alone when the reader clicks or drags in a turn, so its text selects', async () => {
@@ -784,9 +786,8 @@ describe('the replay component', () => {
     for (const target of [turn, turn.querySelector('p')!, document.querySelector('[data-turn="prompt"] p')!]) {
       for (const type of ['mousedown', 'mouseup', 'click']) target.dispatchEvent(new win.MouseEvent(type, { bubbles: true }) as unknown as Event)
     }
-    expect(frameShown(document)).toEqual([CALLS.rs])
-    expect(document.querySelector('.is-pinned')).toBeNull()
-    expect(turn.querySelector('[data-pin]')!.getAttribute('aria-pressed')).toBe('false')
+    expect(frameShown(document)).toEqual([restOf(document)])
+    expect(document.querySelector('.mcp-turn[aria-current]'), 'still at rest').toBeNull()
   })
 
   it('names the speakers in sentence case, on lines of their own', async () => {
@@ -798,10 +799,10 @@ describe('the replay component', () => {
     const { win, document } = await mount('ts', { run: true, reduced: true })
     const turn = document.querySelector('[data-turn="0"]')!
     turn.dispatchEvent(new win.FocusEvent('focus') as unknown as Event)
-    expect(frameShown(document), 'focus does not preview').toEqual([CALLS.ts])
+    expect(frameShown(document), 'focus does not preview').toEqual([restOf(document)])
     const body = document.querySelector('[data-body]')!
     body.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'ArrowLeft', altKey: true, bubbles: true }) as unknown as Event)
-    expect(frameShown(document), 'Alt+Left is the browser\'s').toEqual([CALLS.ts])
+    expect(frameShown(document), 'Alt+Left is the browser\'s').toEqual([restOf(document)])
   })
 
   it('does not start by itself, even when opted in, once the reader has used a control before it was on screen', async () => {
@@ -817,11 +818,12 @@ describe('the replay component', () => {
     target.IntersectionObserver = class { constructor(callback: (entries: { isIntersecting: boolean }[]) => void) { reveal = () => callback([{ isIntersecting: true }]) } observe() {} disconnect() {} }
     win.eval(`(function() {\n${script}\n})()`)
     const document = win.document as unknown as Document
-    expect(turnsShown(document), 'at rest on the first call').toBe(1)
-    click(win, document.querySelector('[data-mark="0"], [data-action="back"]')!)
+    const rest = restOf(document)
+    expect(turnsShown(document), 'at rest on the payoff').toBe(rest)
+    click(win, action(document, 'back'))
     reveal!()
     await new Promise((resolve) => setTimeout(resolve, 80))
-    expect(turnsShown(document), 'still at the start').toBe(0)
+    expect(turnsShown(document), 'still where the reader stepped to').toBe(rest - 1)
     expect(action(document, 'play').getAttribute('aria-label')).toBe('Play')
   })
 
@@ -835,21 +837,21 @@ describe('the replay component', () => {
       current: document.querySelector('[data-mark][aria-current="step"]')?.getAttribute('data-mark'),
       rest: [...document.querySelectorAll('[data-mark].is-rest')].map((mark) => mark.getAttribute('data-mark')),
       highlighted: document.querySelectorAll('.mcp-turn[aria-current]').length,
-      filled: (document.querySelector('[data-fill]') as HTMLElement).style.width,
+      value: document.querySelector('[data-track]')!.getAttribute('aria-valuenow'),
+      open: [...document.querySelectorAll('details.mcp-result[open]')].map((result) => result.closest('[data-turn]')!.getAttribute('data-turn')),
     })
     const drawn = onScreen((await mount('ts')).document)
     const bound = onScreen((await mount('ts', { run: true, reduced: false, interval: 100000 })).document)
-    expect(drawn.turns, 'the first call, which is on screen at rest').toEqual(['0'])
-    expect(drawn.frames, 'the tmux after the first call').toEqual([1])
-    expect(drawn.count).toBe(`1/${CALLS.ts}`)
-    expect(drawn.rest, 'the first mark is a hollow ring').toEqual(['1'])
-    expect(drawn.done).toEqual(['0'])
-    expect([drawn.highlighted, drawn.filled], 'no turn is highlighted and the fill is empty').toEqual([0, '0%'])
+    const rest = Number(drawn.value)
+    expect(drawn.turns, 'the calls up to the payoff').toEqual(Array.from({ length: rest }, (_, index) => String(index)))
+    expect(drawn.frames, 'the tmux after the payoff').toEqual([rest])
+    expect(drawn.count).toBe(resting('ts'))
+    expect(drawn.rest, 'the payoff\'s segment is a hollow ring').toEqual([String(rest)])
+    expect(drawn.done).toEqual(Array.from({ length: rest - 1 }, (_, index) => String(index + 1)))
+    expect(drawn.highlighted, 'no turn is highlighted').toBe(0)
+    expect(drawn.open, 'the payoff\'s result is open').toEqual([String(rest - 1)])
     expect(bound).toEqual(drawn)
-    // The first call's Result is open in the markup, which a page with no script shows; the sheet draws it folded until the script has folded it, so nothing moves.
-    expect(visible((await mount('ts')).document, 'article.mcp-turn').every((turn) => turn.querySelector('details.mcp-result')!.hasAttribute('open'))).toBe(true)
-    expect((await mount('ts', { run: true, reduced: false, interval: 100000 })).document.querySelector('[data-turn="0"] details.mcp-result')!.hasAttribute('open')).toBe(false)
-    expect(readFileSync(new URL('../src/styles/mcp-replay.css', import.meta.url), 'utf8')).toMatch(/prefers-reduced-motion: no-preference\) \{[^@]*html\[data-js\] \.mcp-replay:not\(\[data-live\]\) \.mcp-result > :not\(summary\) \{\s*display: none;/)
+    expect(readFileSync(new URL('../src/styles/mcp-replay.css', import.meta.url), 'utf8'), 'no sheet folds a result the markup drew open').not.toMatch(/\.mcp-result > :not\(summary\) \{\s*display: none;/)
   })
 
   it('omits the verbose replay header and draws the controls bar from the first paint, hiding it without script', async () => {
@@ -859,106 +861,68 @@ describe('the replay component', () => {
     expect((document.querySelector('[data-controls]') as HTMLElement).hidden).toBe(false)
   })
 
-  it('works from the keyboard: arrows, Home and End step the replay from its body and from a call\'s pin button', async () => {
+  it('works from the keyboard: arrows, Home and End step from the body, a control and the rail, and Space on the body plays', async () => {
     const { win, document } = await mount('ts', { run: true, reduced: true })
     const body = document.querySelector('[data-body]')!
+    const track = document.querySelector('[data-track]')!
     expect(body.getAttribute('tabindex')).toBe('0')
     key(win, body, 'ArrowLeft')
-    expect(frameShown(document)).toEqual([CALLS.ts - 1])
+    expect(frameShown(document)).toEqual([restOf(document) - 1])
     key(win, body, 'Home')
     expect(frameShown(document)).toEqual([0])
     key(win, body, 'ArrowRight')
     expect(frameShown(document)).toEqual([1])
     key(win, body, 'End')
     expect(frameShown(document)).toEqual([CALLS.ts])
-    const pin = document.querySelector('[data-turn="0"] [data-pin]')!
-    key(win, pin, 'ArrowLeft')
-    expect(frameShown(document), 'a key on the pin button steps the replay too').toEqual([CALLS.ts - 1])
+    key(win, action(document, 'back'), 'ArrowLeft')
+    expect(frameShown(document), 'from a control').toEqual([CALLS.ts - 1])
+    key(win, track, 'Home')
+    expect(frameShown(document), 'from the rail').toEqual([0])
+    key(win, body, ' ')
+    expect(action(document, 'play').getAttribute('aria-label')).toBe('Pause')
+    key(win, body, ' ')
+    expect(action(document, 'play').getAttribute('aria-label')).toBe('Play')
   })
 
-  it('pins a call with a real button that says whether it is pressed, and leaves the calls out of the tab order', async () => {
-    const { win, document } = await mount('ts', { run: true, reduced: true })
+  it('draws no pin button and keeps the calls out of the tab order: the body and the rail\'s slider are its stops', async () => {
+    const { document } = await mount('ts', { run: true, reduced: true })
     const turns = [...document.querySelectorAll('[data-turn]')].filter((turn) => turn.getAttribute('data-turn') !== 'prompt')
     expect(turns).toHaveLength(CALLS.ts + 1)
     for (const turn of turns) expect(turn.hasAttribute('tabindex'), 'a call is not a tab stop of its own').toBe(false)
-    expect(turns.at(-1)!.querySelector('[data-pin]'), 'the closing reply is not a call, so it has no pin').toBeNull()
-    const pins = turns.slice(0, CALLS.ts).map((turn) => turn.querySelector<HTMLButtonElement>('button[data-pin]')!)
-    for (const pin of pins) {
-      expect(pin.tagName).toBe('BUTTON')
-      expect(pin.type).toBe('button')
-      expect(pin.hidden).toBe(false)
-      expect(pin.getAttribute('aria-label')).toMatch(/^Pin the tmux state after \w+$/)
-      expect(pin.getAttribute('aria-pressed')).toBe('false')
-    }
-    // Enter and Space on a button click it; a click pins the call's state and presses the button.
-    click(win, pins[1]!)
-    expect(frameShown(document)).toEqual([2])
-    expect(pins[1]!.getAttribute('aria-pressed')).toBe('true')
-    expect(pins.filter((pin) => pin.getAttribute('aria-pressed') === 'true')).toHaveLength(1)
-    expect(turns[1]!.classList.contains('is-pinned')).toBe(true)
-    click(win, pins[1]!)
-    expect(frameShown(document)).toEqual([CALLS.ts])
-    expect(pins[1]!.getAttribute('aria-pressed')).toBe('false')
-    click(win, turns[2]!)
-    expect(pins[2]!.getAttribute('aria-pressed'), 'a click on the call itself pins nothing').toBe('false')
-    click(win, pins[2]!)
-    expect(pins[2]!.getAttribute('aria-pressed')).toBe('true')
-    key(win, document.querySelector('[data-body]')!, 'Escape')
-    expect(pins[2]!.getAttribute('aria-pressed')).toBe('false')
-  })
-
-  it('makes the list of calls one tab stop that arrow keys move along', async () => {
-    const { win, document } = await mount('ts', { run: true, reduced: true })
-    const pins = [...document.querySelectorAll<HTMLButtonElement>('[data-pin]')]
-    const stops = () => pins.filter((pin) => pin.tabIndex === 0)
-    expect(stops(), 'one stop, on the last call played').toEqual([pins.at(-1)])
-    pins[2]!.focus()
-    key(win, pins[2]!, 'ArrowDown')
-    expect(document.activeElement).toBe(pins[3])
-    expect(stops()).toEqual([pins[3]])
-    key(win, pins[3]!, 'ArrowUp')
-    key(win, pins[2]!, 'ArrowUp')
-    expect(document.activeElement).toBe(pins[1])
-    expect(stops()).toEqual([pins[1]])
-    // At the ends the key does nothing.
-    pins[0]!.focus()
-    key(win, pins[0]!, 'ArrowUp')
-    expect(document.activeElement).toBe(pins[0])
-    // Calls not yet played have no stop; stepping back moves the stop onto a played one.
-    click(win, action(document, 'back'))
-    expect(stops()).toHaveLength(1)
-    expect(stops()[0]!.closest('[data-turn]')!.hasAttribute('hidden')).toBe(false)
+    expect(document.querySelector('[data-pin]')).toBeNull()
+    const track = document.querySelector('[data-track]')!
+    expect([track.getAttribute('role'), track.getAttribute('tabindex'), track.getAttribute('aria-valuemin'), track.getAttribute('aria-valuemax'), track.getAttribute('aria-valuenow')])
+      .toEqual(['slider', '0', '0', String(CALLS.ts), String(restOf(document))])
+    expect(track.getAttribute('aria-valuetext')).toMatch(new RegExp(`^Step ${restOf(document)} of ${CALLS.ts}: `))
   })
 
   it('closes on the agent\'s reply: its words after the last call, with no call parts, no rail mark and no step of its own (record 0074)', async () => {
     const before = await mount('ts')
-    const reply = before.document.querySelector('[data-chat]')!.lastElementChild as HTMLElement
+    const reply = before.document.querySelector('[data-chat] .mcp-replay__log')!.lastElementChild as HTMLElement
     expect(reply.classList.contains('mcp-turn--answer')).toBe(true)
     expect(reply.querySelector('.mcp-turn__who')!.textContent).toBe('Agent')
-    expect(reply.querySelector('[data-pin], .mcp-call, .mcp-tier, details.mcp-result'), 'no tool, tier, arguments, result or pin').toBeNull()
+    expect(reply.querySelector('[data-pin], .mcp-call, .mcp-tier, details.mcp-result'), 'no tool, tier, arguments or result').toBeNull()
     // Quoted output is verified terminal output: <samp> in mono, with no quotation marks (record 0074).
     expect(reply.querySelector('p samp')!.textContent).toBe('2 passed')
     expect(reply.textContent, 'no quotation marks around it').not.toContain('"2 passed"')
     const { win, document } = await mount('ts', { run: true, reduced: true })
-    expect(document.querySelectorAll('[data-mark]'), 'one mark per call and the start, none for the reply').toHaveLength(CALLS.ts + 1)
-    expect(document.querySelector('[data-count]')!.textContent).toBe(`${CALLS.ts}/${CALLS.ts}`)
+    expect(document.querySelectorAll('[data-mark]'), 'one segment per call, none for the reply').toHaveLength(CALLS.ts)
     const shown = () => visible(document, '.mcp-turn--answer').length
+    expect(shown(), 'hidden at the payoff, before the last call').toBe(0)
+    key(win, document.querySelector('[data-body]')!, 'End')
+    expect(document.querySelector('[data-count]')!.textContent).toBe(`${CALLS.ts}/${CALLS.ts}`)
     expect(shown(), 'shown once the last call has played').toBe(1)
     click(win, action(document, 'back'))
     expect(shown(), 'hidden before the last call').toBe(0)
-    const last = document.querySelectorAll<HTMLButtonElement>('[data-pin]')[CALLS.ts - 1]!
-    click(win, action(document, 'forward'))
-    click(win, last)
-    expect(document.querySelector('.mcp-turn--answer')!.classList.contains('is-pinned'), 'pinning the last call does not mark the reply').toBe(false)
   })
 
-  it('rests at the first call: no turn is highlighted, Next shows the second, and a link that names a step opens on it', async () => {
+  it('rests on the payoff: no turn is highlighted, Next starts from the first call, and a link that names a step opens on it', async () => {
     const { win, document } = await mount('ts', { run: true, reduced: false, interval: 100000 })
     expect(document.querySelectorAll('.mcp-turn[aria-current]'), 'nothing highlighted at rest').toHaveLength(0)
     expect(document.querySelector('[data-chat]')!.getAttribute('data-off')).toBeNull()
     click(win, action(document, 'forward'))
-    expect(turnsShown(document), 'the second call shows').toBe(2)
-    expect(frameShown(document)).toEqual([2])
+    expect(turnsShown(document), 'the first call shows').toBe(1)
+    expect(frameShown(document)).toEqual([1])
     expect(document.querySelectorAll('.mcp-turn[aria-current="step"]')).toHaveLength(1)
     const linked = await mount('ts', { run: true, reduced: false, interval: 100000, search: '?step=3' })
     expect(linked.document.querySelector('[data-count]')!.textContent, 'a step link opens on that step').toBe(`3/${CALLS.ts}`)
@@ -976,7 +940,7 @@ describe('the replay component', () => {
     expect([root.hasAttribute('data-preview-hidden'), win.localStorage.getItem('libtmux-docs.replay-preview')]).toEqual([true, 'hidden'])
     expect([toggle.getAttribute('aria-label'), toggle.getAttribute('aria-expanded')]).toEqual(['Show preview', 'false'])
     click(win, action(document, 'forward'))
-    expect(turnsShown(document), 'stepping still works with the preview hidden').toBe(2)
+    expect(turnsShown(document), 'stepping still works with the preview hidden').toBe(1)
     click(win, toggle)
     expect([root.hasAttribute('data-preview-hidden'), win.localStorage.getItem('libtmux-docs.replay-preview')]).toEqual([false, null])
     expect([toggle.getAttribute('aria-label'), toggle.getAttribute('aria-expanded')]).toEqual(['Hide preview', 'true'])
@@ -996,16 +960,22 @@ describe('the replay component', () => {
 
   it('draws a hidden preview from the first paint and keeps the stage height cleanly at 30rem', () => {
     const css = readFileSync(new URL('../src/styles/mcp-replay.css', import.meta.url), 'utf8')
-    expect(css).toMatch(/\.mcp-replay\[data-preview-hidden\] \.mcp-replay__tmux,\s*html\[data-replay-preview\] \.mcp-replay:not\(\[data-live\]\) \.mcp-replay__tmux \{\s*display: none;/)
-    expect(css, 'the track is the bar\'s content row').toMatch(/\.mcp-replay__track \{[^}]*height: var\(--mcp-track\);/)
-    expect(css).toMatch(/\.mcp-replay__body \{[^}]*height: 30rem;/)
+    expect(css, 'only at 36rem and wider: below, a stored choice never hides the payoff').toMatch(/@container \(width >= 36rem\) \{\s*\.mcp-replay\[data-preview-hidden\] \.mcp-replay__tmux,\s*html\[data-replay-preview\] \.mcp-replay:not\(\[data-live\]\) \.mcp-replay__tmux \{\s*display: none;/)
+    expect(css, 'the bar is --mcp-bar tall at least').toMatch(/\.mcp-replay__controls \{[^}]*min-height: var\(--mcp-bar\);/)
+    expect(css).toMatch(/\.mcp-replay__body \{[^}]*height: var\(--mcp-stage\);/)
+    expect(css, 'the stage is 30rem').toMatch(/--mcp-stage: 30rem;/)
+    expect(css, 'and the short stage on a screen under 30rem tall').toMatch(/@media \(height < 30rem\) \{\s*\.mcp-replay \{\s*--mcp-stage: var\(--player-stage-short\);/)
+    expect(css, 'the short stage is the viewport under the site\'s bar, less the player\'s').toMatch(/--player-stage-short: calc\(100dvh - var\(--topnav-height, 3rem\) - var\(--mcp-bar\)\);/)
+    // Stacked, the bar follows the chat, at the Core program's height, and the tmux takes what the row adds.
+    expect(css).toMatch(/--mcp-chat-stacked: 17rem;/)
+    expect(css).toMatch(/@container \(width < 36rem\) \{\s*\.mcp-replay__body \{\s*display: grid;\s*grid-template-rows: subgrid;[^}]*\}\s*\.mcp-replay__chat \{\s*grid-row: 1;\s*height: var\(--mcp-chat-stacked\);\s*\}\s*\.mcp-replay:not\(\.mcp-replay--requests\) > \.mcp-replay__controls \{\s*grid-row: 2;\s*\}\s*\.mcp-replay__tmux \{\s*grid-row: 3;/)
     expect(css, 'the wide stage is 30rem and gives the chat wider room beside the 19.5rem tmux column').toMatch(/@container \(min-width: 44rem\) \{[\s\S]*\.mcp-replay__tmux \{[^}]*flex: 0 0 19\.5rem;/)
     expect(css, 'the chat stays on the left and the tmux preview sits on the right at wide widths').toMatch(/@container \(min-width: 44rem\) \{[\s\S]*\.mcp-replay__tmux \{[^}]*order: 0;[^}]*flex: 0 0 19\.5rem;[\s\S]*\.mcp-replay__chat \{\s*order: -1;/)
   })
 
   it('has no pin button before script runs, and none in the requests-only form', async () => {
     const before = await mount('ts')
-    for (const pin of before.document.querySelectorAll<HTMLButtonElement>('[data-pin]')) expect(pin.hidden).toBe(true)
+    expect(before.document.querySelector('[data-pin]')).toBeNull()
     const requests = await mount('go', { recorded: false })
     expect(requests.document.querySelector('[data-pin]')).toBeNull()
     expect(requests.document.querySelector('[tabindex]')).toBeNull()

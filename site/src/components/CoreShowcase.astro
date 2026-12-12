@@ -1,4 +1,6 @@
 ---
+import { apisUsed, CORE_APIS } from '../lib/core-apis'
+import { buildTarget } from '../lib/versions'
 import { Code } from 'astro-expressive-code/components'
 import HomeExample from './HomeExample.astro'
 import CorePlayer from './core/CorePlayer.astro'
@@ -6,8 +8,6 @@ import { CAPABILITIES, capabilityCacheKey, portCapabilities, type CapabilityId, 
 import { HOME_VIEWS, QUICKSTARTS, homeProgram } from '../lib/quickstarts'
 import { capabilityExample, markersOnALine, playableCapability } from '../lib/core-player'
 import { PORT_BY_SLUG } from '../lib/ports'
-import { apisUsed, CORE_APIS } from '../lib/core-apis'
-import { buildTarget } from '../lib/versions'
 import TABLE from '../data/core-capabilities.json'
 import SOURCES from '../data/example-sources.json'
 import type { CachedSource } from '../lib/example-source'
@@ -35,8 +35,10 @@ interface Props {
   port: string
   /** Pages the example leads to, listed under the capability list. */
   links?: { href: string; label: string }[]
+  /** List the APIs each program calls under it; the landing leaves the list out, so only Run this example follows its player. */
+  apis?: boolean
 }
-const { port, links = [] } = Astro.props as Props
+const { port, links = [], apis: listApis = true } = Astro.props as Props
 const quickstart = QUICKSTARTS[port]?.complete
 const quickstartCapability = CAPABILITIES.find((item) => item.id === (quickstart?.capability ?? 'typed-graph'))
 if (!quickstartCapability) throw new Error(`CoreShowcase: ${port} names an unknown quickstart capability`)
@@ -59,13 +61,17 @@ const shown = [
   ...(quickstart ? [{ ...quickstartCapability, quickstart: true as const, tmux: undefined as string | undefined }] : []),
   ...programs.map((item) => ({ ...item, quickstart: false as const })),
 ]
+const version = buildTarget(process.env).version
+const apis = new Map(shown.map((item) => [item.id, listApis ? apisUsed(port, CORE_APIS[port]?.[item.id] ?? [], item.quickstart ? quickstartCode : item.code, version, `${port}/${item.id}`) : { shown: [], more: 0, moreHref: '' }]))
 const cachedSource = (id: CapabilityId) => {
   const file = programs.find((program) => program.id === id)!.file
   const cached = (SOURCES as Record<string, CachedSource>)[capabilityCacheKey(port, file)]!
   return { repository: cached.repository, revision: cached.revision }
 }
-const version = buildTarget(process.env).version
-const apis = new Map(shown.map((item) => [item.id, apisUsed(port, CORE_APIS[port]?.[item.id] ?? [], item.quickstart ? quickstartCode : item.code, version, `${port}/${item.id}`)]))
+// A capability an address names (`?capability=`) shows from the first paint: the inline script below marks the showcase before its panels parse, and these rules show the marked panel.
+const quoted = (value: string) => `"${value.replace(/["\\]/g, '\\$&')}"`
+const selectionRules = shown.map((item) => `.core-showcase[data-selected=${quoted(item.id)}] .core-showcase__panel[data-capability-panel=${quoted(item.id)}]{visibility:visible}`).join('\n')
+const paintScript = `(function(){try{var r=document.currentScript.parentElement,ids=${JSON.stringify(shown.map((item) => item.id))},id=new URLSearchParams(location.search).get('capability');if(!id||ids.indexOf(id)<1)return;r.setAttribute('data-selected',id);r.querySelectorAll('[data-capability-option]').forEach(function(o){var on=o.getAttribute('data-capability-option')===id;if(on){o.setAttribute('aria-current','true');var c=r.querySelector('[data-capability-current]'),l=o.querySelector('.core-showcase__label');if(c&&l)c.textContent=l.getAttribute('data-text')}else o.removeAttribute('aria-current')})}catch(e){}})()`
 ---
 {shown.length > 0 && <div class="core-showcase" data-core-showcase={port}>
   {shown.length > 1 && <details class="core-showcase__picker">
@@ -81,6 +87,7 @@ const apis = new Map(shown.map((item) => [item.id, apisUsed(port, CORE_APIS[port
       </nav>
     </div>
   </details>}
+  {shown.length > 1 && <Fragment><style is:inline set:html={selectionRules}></style><script is:inline set:html={paintScript}></script></Fragment>}
   {/* Without a script every panel is stacked below with its title, so these links jump to them. */}
   {shown.length > 1 && <nav class="core-showcase__static" aria-label="Capabilities">
     {shown.map((item) => <a href={`#capability-${item.id}`}>{item.label}</a>)}
@@ -200,16 +207,15 @@ const apis = new Map(shown.map((item) => [item.id, apisUsed(port, CORE_APIS[port
   .core-showcase__panels { display: grid; container-type: inline-size; }
   .core-showcase__panel { grid-area: 1 / 1; visibility: hidden; }
   .core-showcase:not([data-selected]) .core-showcase__panel[data-default], .core-showcase :global(.core-showcase__panel.is-selected) { visibility: visible; }
-  .core-showcase__apis { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem 1rem; min-width: 0; margin-top: .6rem; }
-  .core-showcase__apis-title { margin: 0; font-size: .75rem; font-weight: 600; text-transform: none; color: var(--color-muted); }
-  .core-showcase__apilist { flex: 1 1 20rem; min-width: 0; display: flex; flex-wrap: wrap; gap: .125rem 1rem; margin: 0; padding: 0; list-style: none; font-size: .8125rem; line-height: 1.5; }
-  .core-showcase__apilist a { color: var(--color-link); }
-  .core-showcase__apilist code { font-size: inherit; overflow-wrap: anywhere; }
   /* The treatment of the front page examples: column-fit type size, a fixed height, scrolling inside the block. */
   .core-showcase__panel > :global(.expressive-code) {
     --ec-codeFontSize: clamp(.78125rem, calc((100cqi - 2rem) / (var(--home-code-columns, 80) * .625)), .875rem);
   }
   .core-showcase__panel > :global(.expressive-code pre) { height: calc(34rem - var(--home-toolbar-row, 0rem)); max-height: none; overflow: auto; tab-size: 8; scrollbar-gutter: stable; }
+  /* On a short landscape screen a block is as tall as a player is there, the screen under the site's bar, so a capability without a player does not hold the panels at 34rem. */
+  @media (height < 30rem) {
+    .core-showcase__panel > :global(.expressive-code pre) { height: calc(100dvh - var(--topnav-height, 3rem) - var(--home-toolbar-row, 0rem)); }
+  }
   .core-showcase__panel h3 { margin: 0 0 .6rem; font-size: 1rem; }
   /* No script: every capability shows in turn under its title, and the list of anchors replaces the picker. */
   .core-showcase__static, .core-showcase__panel-title { display: none; }
@@ -232,4 +238,9 @@ const apis = new Map(shown.map((item) => [item.id, apisUsed(port, CORE_APIS[port
     .core-showcase__option { border: 1px solid var(--color-edge); }
     .core-showcase__option[aria-current='true'] { border-color: color-mix(in srgb, var(--color-link) 55%, var(--color-edge)); }
   }
+  .core-showcase__apis { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem 1rem; min-width: 0; margin-top: .6rem; }
+  .core-showcase__apis-title { margin: 0; font-size: .75rem; font-weight: 600; text-transform: none; color: var(--color-muted); }
+  .core-showcase__apilist { flex: 1 1 20rem; min-width: 0; display: flex; flex-wrap: wrap; gap: .125rem 1rem; margin: 0; padding: 0; list-style: none; font-size: .8125rem; line-height: 1.5; }
+  .core-showcase__apilist a { color: var(--color-link); }
+  .core-showcase__apilist code { font-size: inherit; overflow-wrap: anywhere; }
 </style>

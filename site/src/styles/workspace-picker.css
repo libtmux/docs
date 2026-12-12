@@ -172,6 +172,158 @@ html[data-js] .ws-picker__panel {
   block-size: 100%;
 }
 
+/*
+ * One frame (record 0089, as amended): the configuration and the drawing share a 1px --color-edge border, a 0.5rem radius
+ * and no shadow, with a 1px divider between them; side by side at 44rem and wider, stacked below. The boxes inside draw no
+ * border of their own, and round only the corners they share with the frame.
+ */
+.ws-picker__panel > .ws-body {
+  --ws-radius: 0.5rem;
+  --ws-inner: calc(var(--ws-radius) - 1px);
+  gap: 0;
+  border: 1px solid var(--color-edge);
+  border-radius: var(--ws-radius);
+  box-shadow: none;
+}
+
+.ws-picker__panel > .ws-body > .ws-layout {
+  border-block-start: 1px solid var(--color-edge);
+}
+
+.ws-picker__panel > .ws-body .ws-config__tabs {
+  border: 0;
+  border-block-end: 1px solid var(--color-edge);
+  border-radius: var(--ws-inner) var(--ws-inner) 0 0;
+}
+
+.ws-picker__panel > .ws-body .ws-config__tabs label:first-child {
+  border-top-left-radius: var(--ws-inner);
+}
+
+.ws-picker__panel > .ws-body .ws-config__panel {
+  border: 0;
+  border-radius: 0;
+}
+
+.ws-picker__panel > .ws-body .ws-layout__tabs {
+  border: 0;
+  border-radius: 0;
+}
+
+.ws-picker__panel > .ws-body .ws-layout__tabs button:first-child,
+.ws-picker__panel > .ws-body .ws-layout__scroll--start {
+  border-top-left-radius: 0;
+}
+
+.ws-picker__panel > .ws-body .ws-layout__scroll--end {
+  border-top-right-radius: 0;
+}
+
+.ws-picker__panel > .ws-body .ws-layout__stack {
+  border: 0;
+  border-radius: 0 0 var(--ws-inner) var(--ws-inner);
+}
+
+.ws-picker__panel > .ws-body:has(> :only-child) .ws-config__panel {
+  border-radius: 0 0 var(--ws-inner) var(--ws-inner);
+}
+
+@container (min-width: 36rem) {
+  .ws-picker__panel > .ws-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@container (min-width: 44rem) {
+  .ws-picker__panel > .ws-body {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  }
+
+  .ws-picker__panel > .ws-body:has(> :only-child) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ws-picker__panel > .ws-body > .ws-layout {
+    border-block-start: 0;
+    border-inline-start: 1px solid var(--color-edge);
+  }
+
+  .ws-picker__panel > .ws-body .ws-config__tabs {
+    border-start-end-radius: 0;
+  }
+
+  .ws-picker__panel > .ws-body .ws-layout__tabs {
+    border-start-end-radius: var(--ws-inner);
+  }
+
+  .ws-picker__panel > .ws-body .ws-layout__scroll--end {
+    border-top-right-radius: var(--ws-inner);
+  }
+
+  .ws-picker__panel > .ws-body .ws-config__panel {
+    border-end-start-radius: var(--ws-inner);
+  }
+
+  .ws-picker__panel > .ws-body .ws-layout__stack {
+    border-end-start-radius: 0;
+  }
+}
+
+/* Stacked, the configuration takes the row's slack, so it shows as more code ground rather than an empty drawing. */
+@container (width < 44rem) {
+  .ws-picker__panel > .ws-body {
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+}
+
+/*
+ * A short landscape screen puts the configuration and the drawing side by side from 36rem, as the Core and MCP players
+ * do there, so the stage fits the screen and the other tabs keep no stacked height in reserve. The rules repeat the
+ * 44rem split above, since a container query cannot be joined with a media query.
+ */
+@media (height < 30rem) {
+  /* Under the 24rem file height set below, which a stage on this screen cannot hold. */
+  .ws-picker .ws-picker__panel {
+    --ws-config-max: calc(100dvh - 7rem);
+  }
+
+  @container (min-width: 36rem) {
+    .ws-picker__panel > .ws-body {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      grid-template-rows: none;
+    }
+
+    .ws-picker__panel > .ws-body:has(> :only-child) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ws-picker__panel > .ws-body > .ws-layout {
+      border-block-start: 0;
+      border-inline-start: 1px solid var(--color-edge);
+    }
+
+    .ws-picker__panel > .ws-body .ws-config__tabs {
+      border-start-end-radius: 0;
+    }
+
+    .ws-picker__panel > .ws-body .ws-layout__tabs {
+      border-start-end-radius: var(--ws-inner);
+    }
+
+    .ws-picker__panel > .ws-body .ws-layout__scroll--end {
+      border-top-right-radius: var(--ws-inner);
+    }
+
+    .ws-picker__panel > .ws-body .ws-config__panel {
+      border-end-start-radius: var(--ws-inner);
+    }
+
+    .ws-picker__panel > .ws-body .ws-layout__stack {
+      border-end-start-radius: 0;
+    }
+  }
+}
+
 /* A long file scrolls inside the panel; the example below the picker shows all of it. */
 .ws-picker__panel {
   --ws-config-max: 24rem;
@@ -318,7 +470,6 @@ html[data-js] .ws-picker__panel {
   border-radius: 0.5rem;
   background: var(--background-color);
   color: var(--text-color);
-  box-shadow: 0 0.4rem 1.5rem #0003;
   font-family: var(--font-ibm-plex-mono, ui-monospace, 'SFMono-Regular', Menlo, monospace);
   font-size: 0.75rem;
   line-height: 1.5;
@@ -511,4 +662,29 @@ html[data-js] .ws-picker--landing .ws-picker__stage > .ws-picker__panel > .ws-pi
 .ws-picker--landing .ws-picker__panel > .ws-body {
   block-size: auto;
   min-block-size: 0;
+}
+
+/*
+ * Below 36rem the frame keeps its own height, with the shared row's slack under it, as the MCP replay does there: the
+ * configuration is not stretched down to the tallest panel's height.
+ */
+@container (width < 36rem) {
+  html[data-js] .ws-picker--landing .ws-picker__stage > .ws-picker__panel > .ws-body {
+    align-self: start;
+  }
+}
+
+/* On a short landscape screen the picker's own rows are as tight as the player's, so the Core tab is not the shorter one. */
+@media (height < 30rem) {
+  html[data-js] .ws-picker--landing .ws-picker__bar {
+    margin-block-end: 0.375rem;
+  }
+
+  .ws-picker--landing .ws-picker__summary {
+    margin-block-end: 0.375rem;
+  }
+
+  .ws-picker--landing .ws-layout__stack {
+    padding-block: 0.5rem;
+  }
 }
