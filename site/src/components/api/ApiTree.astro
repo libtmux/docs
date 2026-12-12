@@ -164,6 +164,13 @@ if (!mark(nodes)) {
     // Before the tree is parsed, so the drawer's rules apply at first paint.
     // Without JavaScript the column stays inline and closed rows stay links.
     document.documentElement.setAttribute('data-api-nav', '')
+    // The search filters and the type picker are shown only when the reader
+    // turns them on in the sidebar menu; the choice is set before paint.
+    try {
+      const tools = JSON.parse(window.localStorage.getItem('libtmux:sidebar-tools') || '{}')
+      if (tools.filters) document.documentElement.setAttribute('data-api-show-filters', '')
+      if (tools.picker) document.documentElement.setAttribute('data-api-show-picker', '')
+    } catch { /* Preference storage is optional. */ }
   </script>
   <div class="api-nav-overlay" data-api-nav-overlay></div>
   <div id="api-nav" class="api-nav" data-src={inventorySrc ?? `${base}tree.json`} data-base={base} data-version={presentation ? `3:${version}` : version}
@@ -181,10 +188,50 @@ if (!mark(nodes)) {
     {head && <SidebarHead up={head.up} title={head.title} />}
     <div class="api-nav__search">
       <label for="api-symbol-search" class="sr-only">{searchLabel}</label>
+      <div class="api-nav__search-row">
       <div class="api-nav__search-field">
         <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="6.75" cy="6.75" r="4.5" /><path d="m10.25 10.25 3.5 3.5" /></svg>
         <input id="api-symbol-search" type="search" autocomplete="off" placeholder={searchPlaceholder} aria-keyshortcuts="/" disabled />
         <kbd aria-hidden="true">/</kbd>
+      </div>
+      {presentation && catalog && <div class="api-nav__search-menu">
+        <details class="api-nav__more" data-api-actions>
+        <summary aria-label="Sidebar actions" title="Sidebar actions"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.5" /><circle cx="12" cy="12" r="1.5" /><circle cx="19" cy="12" r="1.5" /></svg></summary>
+        <div class="api-nav__actions">
+          <div class="api-nav__tools" role="group" aria-labelledby="api-nav-tools-label">
+            <p class="api-nav__tools-label" id="api-nav-tools-label">Show</p>
+            <label><input type="checkbox" data-api-tool="filters" />Search filters</label>
+            <label><input type="checkbox" data-api-tool="picker" />Type picker</label>
+          </div>
+          <button type="button" data-api-owner-all hidden={presentation === 'outline'}>All {ownerPlural}</button>
+          <button type="button" data-api-reveal aria-label="Reveal current" title="Reveal current">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="6" /><circle cx="12" cy="12" r="2" /><path d="M12 2v4m0 12v4M2 12h4m12 0h4" /></svg>
+            <span>Reveal current</span>
+          </button>
+          <button type="button" data-api-collapse aria-label="Collapse all" title="Collapse all">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m8 4 4 4 4-4M8 20l4-4 4 4M5 12h14" /></svg>
+            <span>Collapse all</span>
+          </button>
+          <div class="api-nav__layouts" role="radiogroup" aria-label="Sidebar layout">
+            {SIDEBAR_PRESENTATIONS.map((mode) => <button type="button" role="radio" data-api-presentation={mode}
+              aria-checked={mode === presentation ? 'true' : 'false'} tabindex={mode === presentation ? 0 : -1}>
+              <span class="api-nav__choice" aria-hidden="true" />{mode[0].toUpperCase() + mode.slice(1)}
+            </button>)}
+          </div>
+          <div class="api-nav__destinations" role="group" aria-label="Reference navigation">
+            <a data-api-owner-back data-symbol={selectedParent?.id} hidden={!selectedParent && indexNode.current}
+              href={selectedParent ? apiTreeHref(base, selectedParent, inventory?.hrefs) : base} target={controlled ? '_top' : undefined}
+              aria-label={selectedParent ? `Up to ${selectedParent.name}` : 'Up to reference root'}
+              title={selectedParent ? `Up to ${selectedParent.name}` : 'Up to reference root'}>
+              <span>Up</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m7 10 5-5 5 5M12 5v14" /></svg>
+            </a>
+            <a data-api-root href={base} target={controlled ? '_top' : undefined} aria-current={indexNode.current ? 'page' : undefined} title="Reference root">
+              <span>Root</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 5h14M12 19V9m-4 4 4-4 4 4" /></svg>
+            </a>
+          </div>
+        </div>
+        </details>
+      </div>}
       </div>
       <div class="api-nav__filters" role="group" aria-label={`${treeLabel} search category`}>
         {filters.map((filter) => <button type="button" data-api-search-kind={filter.id} aria-pressed={filter.id === 'all' ? 'true' : 'false'} disabled>{filter.label}</button>)}
@@ -208,37 +255,6 @@ if (!mark(nodes)) {
           <p data-api-owner-empty role="status" hidden>No {ownerPlural} found.</p>
         </div>
       </div>
-      <details class="api-nav__more" data-api-actions>
-      <summary aria-label="Sidebar actions" title="Sidebar actions"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.5" /><circle cx="12" cy="12" r="1.5" /><circle cx="19" cy="12" r="1.5" /></svg></summary>
-      <div class="api-nav__actions">
-        <button type="button" data-api-owner-all hidden={presentation === 'outline'}>All {ownerPlural}</button>
-        <button type="button" data-api-reveal aria-label="Reveal current" title="Reveal current">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="6" /><circle cx="12" cy="12" r="2" /><path d="M12 2v4m0 12v4M2 12h4m12 0h4" /></svg>
-          <span>Reveal current</span>
-        </button>
-        <button type="button" data-api-collapse aria-label="Collapse all" title="Collapse all">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m8 4 4 4 4-4M8 20l4-4 4 4M5 12h14" /></svg>
-          <span>Collapse all</span>
-        </button>
-        <div class="api-nav__layouts" role="radiogroup" aria-label="Sidebar layout">
-          {SIDEBAR_PRESENTATIONS.map((mode) => <button type="button" role="radio" data-api-presentation={mode}
-            aria-checked={mode === presentation ? 'true' : 'false'} tabindex={mode === presentation ? 0 : -1}>
-            <span class="api-nav__choice" aria-hidden="true" />{mode[0].toUpperCase() + mode.slice(1)}
-          </button>)}
-        </div>
-        <div class="api-nav__destinations" role="group" aria-label="Reference navigation">
-          <a data-api-owner-back data-symbol={selectedParent?.id} hidden={!selectedParent && indexNode.current}
-            href={selectedParent ? apiTreeHref(base, selectedParent, inventory?.hrefs) : base} target={controlled ? '_top' : undefined}
-            aria-label={selectedParent ? `Up to ${selectedParent.name}` : 'Up to reference root'}
-            title={selectedParent ? `Up to ${selectedParent.name}` : 'Up to reference root'}>
-            <span>Up</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m7 10 5-5 5 5M12 5v14" /></svg>
-          </a>
-          <a data-api-root href={base} target={controlled ? '_top' : undefined} aria-current={indexNode.current ? 'page' : undefined} title="Reference root">
-            <span>Root</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 5h14M12 19V9m-4 4 4-4 4 4" /></svg>
-          </a>
-        </div>
-      </div>
-      </details>
       </div>
     </div>}
     <nav class="api-nav__nav" aria-label={treeLabel} data-pagefind-ignore="all">

@@ -59,7 +59,24 @@ html[data-theme-mode='dark'] .api-nav { --api-nav-guide: color-mix(in srgb, var(
 .api-nav__destinations a { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
 .api-nav__destinations a:hover { background: var(--color-surface-hover); }
 /* Rows and controls reach the touch target below the phone breakpoint and under any coarse pointer. */
-@media (pointer: coarse), (width < 30rem) { .api-nav { --api-nav-row-height: var(--touch-target); } .api-nav__picker-row { --api-nav-control-size: var(--touch-target); } }
+@media (pointer: coarse), (width < 30rem) { .api-nav { --api-nav-row-height: var(--touch-target); } .api-nav__picker-row, .api-nav__search-row { --api-nav-control-size: var(--touch-target); } }
+/* The sidebar menu sits beside the search field, so it stays reachable while the type picker row is hidden. */
+.api-nav__search-row { --api-nav-control-size: 2.25rem; display: flex; align-items: stretch; gap: 0.35rem; }
+.api-nav__search-row > .api-nav__search-field { flex: 1; min-width: 0; }
+.api-nav__search-menu { display: flex; flex: none; }
+.api-nav__search-menu > .api-nav__more { display: flex; }
+.api-nav__search-menu > .api-nav__more > summary { height: auto; min-height: 100%; }
+/* Show: the search filters and the type picker are the reader's to turn on. */
+.api-nav__tools { margin-bottom: 0.25rem; padding-bottom: 0.25rem; border-bottom: 1px solid var(--color-edge); }
+.api-nav__tools-label { margin: 0.25rem 0.6rem 0.15rem; color: var(--color-muted); font: 600 0.6875rem/1.4 var(--font-sans); letter-spacing: 0.04em; text-transform: uppercase; }
+.api-nav__tools label { display: flex; align-items: center; gap: 0.5rem; min-height: var(--api-nav-control-size); padding: 0.4rem 0.6rem; border-radius: 0.2rem; color: var(--color-muted); font-size: 0.8125rem; white-space: nowrap; cursor: pointer; }
+.api-nav__tools label:hover { color: var(--text-color); background: var(--color-surface-hover); }
+/* The label row is the touch target; the box keeps its own size under a coarse pointer. */
+.api-nav__tools input { flex: none; width: 0.9375rem; height: 0.9375rem; min-width: 0; min-height: 0; margin: 0; accent-color: var(--theme-primary); }
+/* Beside the search field the menu opens higher up the column, so it may use more of a short screen. */
+.api-nav__search-menu .api-nav__actions { max-height: min(28rem, calc(100dvh - 7rem)); }
+html:not([data-api-show-filters]) .api-nav__filters { display: none; }
+html:not([data-api-show-picker]) .api-nav:not([data-presentation='focus']) > .api-nav__presentation { display: none; }
 /* Each level past the second indents the whole row, mark and label together. Rows align to their first line, so a name that
    wraps keeps its mark and count beside line 1. */
 .api-nav[data-presentation] .api-nav__row {
@@ -112,15 +129,19 @@ html[data-theme-mode='dark'] .api-nav { --api-nav-guide: color-mix(in srgb, var(
   right: 0.65rem;
   top: 50%;
   transform: translateY(-50%);
+  /* The header's search hint is a key cap; this one is too. One character gets a square cap, not a box it fills. */
+  min-inline-size: 1.25rem;
   border: 1px solid var(--control-border);
-  border-radius: 0.2rem;
-  padding-inline: 0.2rem;
+  border-bottom-width: 2px;
+  border-radius: var(--radius-xs, 0.25rem);
+  padding: 0.125rem 0.3rem;
   color: var(--color-muted);
-  font: 0.75rem/1.25 var(--font-mono, monospace);
+  font: 500 0.75rem/1 var(--font-mono, monospace);
+  text-align: center;
   pointer-events: none;
 }
 .api-nav__search-field:focus-within > kbd { display: none; }
-.api-nav__search input {
+.api-nav__search input[type='search'] {
   width: 100%;
   min-width: 0;
   border: 1px solid var(--control-border);
@@ -565,5 +586,5 @@ html[data-api-nav] .api-nav__item[aria-expanded='false'] > [role='group']:not([d
 /* Documentation sidebar rows are not tree rows but share the class; they reach the same touch target. */
 @media (pointer: coarse), (width < 30rem) {
   .api-nav__row { min-height: var(--touch-target); }
-  .api-nav__search input, .api-nav__filters button { min-height: var(--touch-target); }
+  .api-nav__search input[type='search'], .api-nav__filters button { min-height: var(--touch-target); }
 }
