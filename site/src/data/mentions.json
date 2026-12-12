@@ -18174,6 +18174,13 @@
   },
   {
    "port": "rs",
+   "symbol": "pane.PaneWait",
+   "page": "/rs/latest/guides/capturing-output/",
+   "title": "Capturing output",
+   "section": "guides"
+  },
+  {
+   "port": "rs",
    "symbol": "plan.ops.panes.SendKeys",
    "page": "/rs/latest/guides/batching-commands/",
    "title": "Batch commands with a plan",
@@ -18518,6 +18525,13 @@
   {
    "port": "rs",
    "symbol": "server.Server",
+   "page": "/rs/latest/guides/capturing-output/",
+   "title": "Capturing output",
+   "section": "guides"
+  },
+  {
+   "port": "rs",
+   "symbol": "server.Server",
    "page": "/rs/latest/guides/control-mode/",
    "title": "Send commands over control mode",
    "section": "guides"
@@ -18745,6 +18759,13 @@
    "page": "/rs/latest/topics/waiting-and-retry/",
    "title": "Waiting and retrying",
    "section": "topics"
+  },
+  {
+   "port": "rs",
+   "symbol": "server.Server.with_session",
+   "page": "/rs/latest/guides/capturing-output/",
+   "title": "Capturing output",
+   "section": "guides"
   },
   {
    "port": "rs",
