@@ -12,7 +12,7 @@ import ApiDoc from './ApiDoc.astro'
 import SymbolName from './SymbolName.astro'
 import RelationshipCollection from './RelationshipCollection.astro'
 import { API_MODELS, PORT_NAME } from '../../lib/api-models'
-import { FILTER_AFTER_ROWS, genericAbsenceSentence, unmappedSentence, type EquivalentsGroup } from '../../lib/api-equivalents'
+import { FILTER_AFTER_ROWS, genericAbsenceSentence, symbolIn, unmappedSentence, type EquivalentsGroup, type EquivalentRow } from '../../lib/api-equivalents'
 import { productApiIndex } from '../../lib/product-api'
 import { defaultVersionFor } from '../../lib/versions'
 
@@ -30,6 +30,9 @@ const portName = PORT_NAME[port] ?? port
 // A reason names symbols of another language in backticks, which render as code.
 const reasonParts = (text: string) => text.split(/`([^`]+)`/)
 const noteIndex = (slug: string) => API_MODELS[slug] ? productApiIndex(API_MODELS[slug], defaultVersionFor(slug)) : undefined
+// A note is about its row's declaration, so a bare name in it resolves there first: Erlang's `window_links/1` is the one in
+// `tmux_snapshot`, beside `tmux_snapshot:windows/1`, not one of the modules that also declare it.
+const noteContext = (row: EquivalentRow) => row.publicId ? symbolIn(row.port, row.publicId) : undefined
 const total = groups.reduce((sum, group) => sum + group.mappedCount, 0)
 const countText = (count: number) => `${count} other ${count === 1 ? 'port' : 'ports'} mapped`
 ---
@@ -65,7 +68,7 @@ const countText = (count: number) => `${count} other ${count === 1 ? 'port' : 'p
                   : row.chips.length
                     ? <span class="api-eq-chips">{row.chips.map((chip) => <span class="api-eq-diff">{chip}</span>)}</span>
                     : !row.note && <span class="api-eq-muted">None recorded in the model</span>}
-                {row.note && <div class="api-eq-note">{noteIndex(row.port) ? <ApiDoc text={row.note} index={noteIndex(row.port)!} /> : row.note}</div>}
+                {row.note && <div class="api-eq-note">{noteIndex(row.port) ? <ApiDoc text={row.note} index={noteIndex(row.port)!} context={noteContext(row)} /> : row.note}</div>}
               </td>
             </tr>)}
           </tbody>

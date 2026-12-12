@@ -58,7 +58,7 @@ const order = (slug: string) => PORTS.findIndex((entry) => entry.slug === slug)
 
 const indexes = new Map<string, Map<string, ApiSymbol>>()
 /** A port's symbols by public id, built once. */
-function symbolIn(port: string, publicId: string): ApiSymbol | undefined {
+export function symbolIn(port: string, publicId: string): ApiSymbol | undefined {
   let index = indexes.get(port)
   if (!index) {
     index = new Map()
