@@ -393,7 +393,6 @@ const twin = twins.find((candidate) => candidate.symbol)
 const twinDiff = twin?.symbol && owner && portModel && members.length ? memberDiff(portModel, owner, twin.symbol) : undefined
 // A page with only `async` differences gets no section: the table would be empty.
 const twinDiffers = Boolean(twinDiff && hasComparisonRows(twinDiff))
-const twinMemberChange = twinDiff ? twinDiff.onlyThere.length - twinDiff.onlyHere.length : 0
 const ownFeatures = clientModes && owner ? extraFeatures(clientModes, owner) : []
 // A member's mark names what it needs beyond its page's own requirement.
 const memberGates = clientModes ? (member: ApiSymbol) => extraFeatures(clientModes, member).filter((feature) => !ownFeatures.includes(feature)) : undefined
@@ -429,7 +428,7 @@ if (related.length) pageSections.push({ id: 'api-related-types', label: 'Related
 const usage = source?.usage ?? []
 if (owner && usage.length) pageSections.push({ id: 'api-tmux-usage', label: 'In libtmux' })
 const title = glossary ? API_GLOSSARY_TITLE : owner
-  // A client's symbol is named by the path a reader imports, as its Path row says.
+  // A client symbol is named by the path a reader imports.
   ? (ownClient ? rustPublicPath(owner) : qualifiedNameOf(owner))
   : model
     ? source?.title ?? `${label} API reference`
@@ -529,7 +528,6 @@ const bases = owner && 'extends' in owner ? owner.extends ?? [] : []
                 : <a role="link" aria-disabled="true" tabindex="0" title={`${owner.name} is not in the ${client.label} client`}>{client.label}<span class="sr-only">: {owner.name} is not in this client</span></a>
             })}
           </span>}
-          {twin && twinMemberChange !== 0 && <span>{twin.client.label} has {Math.abs(twinMemberChange)} {twinMemberChange > 0 ? 'more' : 'fewer'} members</span>}
           {/* A feature the page needs is a fact about the page, never dimmed; the note says when the reader's build lacks it. Its room is kept, so the build menu moves nothing. */}
           {ownFeatures.map((feature) => <span class="api-feature-gate">needs {feature}{!clientModes?.hiddenFeatures.includes(feature) && <span class="api-feature-gate__note" data-api-build-subject={feature}> · not in your build</span>}</span>)}
           <span>{source?.model.project ?? portMeta?.projectName}</span>
@@ -785,24 +783,22 @@ const bases = owner && 'extends' in owner ? owner.extends ?? [] : []
               {/* The module, namespace or package this symbol is in, and its full name with a button to copy it; the page heading above carries neither. */}
               {ownClient && clientModes && owner && ownKind ? (
                 <>
-                  <dt>Path</dt>
-                  <dd><ApiQualifiedName name={rustPublicPath(owner)} kind={ownKind} /></dd>
+                  {!useLine && (
+                    <>
+                      <dt>Path</dt>
+                      <dd><ApiQualifiedName name={rustPublicPath(owner)} kind={ownKind} /></dd>
+                    </>
+                  )}
                   {declaringModule(owner) && (
                     <>
                       <dt>Defined in</dt>
                       <dd><code>{declaringModule(owner)}</code></dd>
                     </>
                   )}
-                  {ownFeatures.length > 0 && (
-                    <>
-                      <dt>Features</dt>
-                      <dd>{ownFeatures.map((feature, at) => <>{at > 0 && ', '}<code>{feature}</code></>)} <span class="api-definition__aside">not in the default build</span></dd>
-                    </>
-                  )}
                   {twin?.symbol && (
                     <>
                       <dt>Twin</dt>
-                      <dd><a href={hrefFor(twin.symbol)}><code>{rustPublicPath(twin.symbol)}</code></a>{twinDiff && <span class="api-definition__aside"> {twinDiff.shared + twinDiff.onlyThere.length} members, {twinDiff.onlyThere.length} only in {twin.client.label}</span>}</dd>
+                      <dd><a href={hrefFor(twin.symbol)}><code>{rustPublicPath(twin.symbol)}</code></a></dd>
                     </>
                   )}
                 </>

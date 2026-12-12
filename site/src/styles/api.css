@@ -374,7 +374,7 @@ a.api-member-link[data-link-preview]:not(:hover, :focus-visible) { text-decorati
   overflow-wrap: anywhere;
 }
 .api-definition dd code { font-size: inherit; }
-/* A client symbol's list opens with its shortest labels (Path, Twin), so a paint before the rest arrives would size the label column to them and move the rows when it grows: the column keeps room for the longest. */
+/* Reserve room for the longer labels before the rest of the disclosure arrives. */
 .api-definition--clients { grid-template-columns: minmax(var(--definition-label-width), max-content) 1fr; }
 .api-command-facts { row-gap: 0.55rem; margin-bottom: 1rem; }
 .api-command-facts dt { font-weight: 600; opacity: 1; }
