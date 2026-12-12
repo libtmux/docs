@@ -88,6 +88,13 @@ export function codeFrame() {
         .frame:focus-within :focus-visible ~ .copy button:not(:hover),
         .frame .copy .feedback.show ~ button:not(:hover) { opacity: 1; }
       }
+      /*
+       * The copy button stands beside the code's vertical scrollbar, never over it (record 0023). A box that scrolls its code
+       * states the room the bar takes in --code-scrollbar (default 0), as a layout states --code-hang-room, and Expressive
+       * Code's own offset grows by it. The room is fixed rather than measured, so the button is where it stays from the first
+       * paint. A layout that places Copy elsewhere sets its own offset, which outranks this.
+       */
+      .frame .copy { inset-inline-end: calc(var(--ec-brdWd) + var(--ec-uiPadInl) / 2 + var(--code-scrollbar, 0px)); }
       /* The role label, after the file name. */
       .frame .header .role { align-self: center; padding-inline: 0.75rem; font-size: 0.8125rem; font-weight: 400; line-height: 1.3; color: var(--color-foreground-muted, var(--color-muted)); }
       .frame .header .role b { font-weight: 600; color: var(--text-color, inherit); }
@@ -124,7 +131,7 @@ export function codeFrame() {
       .frame > .rail .ln { display: block; height: calc(var(--ec-codeLineHt) * var(--ec-codeFontSize)); text-align: end; }
       /* A cap on a long frame, where a script can lift it. Without one the frame shows every line. */
       @media (scripting: enabled) {
-        .frame[data-cap] { scroll-margin-top: 4rem; }
+        .frame[data-cap] { scroll-margin-top: 4rem; --code-scrollbar: var(--scrollbar-room); }
         .frame[data-cap] pre { max-height: calc(var(--cap-lines) * var(--ec-codeLineHt) * var(--ec-codeFontSize) + 2 * var(--ec-codePadBlk)); overflow-y: auto; scrollbar-gutter: stable; border-end-start-radius: 0; border-end-end-radius: 0; }
         .frame[data-cap][data-expanded] pre { max-height: none; overflow-y: visible; }
         .frame[data-cap] > .rail { max-height: calc(var(--cap-lines) * var(--ec-codeLineHt) * var(--ec-codeFontSize) + 2 * var(--ec-codePadBlk)); }
