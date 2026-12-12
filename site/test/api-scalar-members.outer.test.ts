@@ -24,7 +24,7 @@ const LONG_RULES = /\/\* A table whose cells need more room[\s\S]*?\n\}\n(?=\.ap
 
 /** Screens from a small phone to a wide desktop, and boxes around the two widths where the rows stop stacking. */
 const WIDTHS = [320, 360, 390, 640, 768, 1024, 1180, 1440]
-const BOXES = [560, 580, 600, 700, 760, 770, 800]
+const BOXES = [560, 580, 600, 700, 760, 769, 770, 800]
 
 type Pick = readonly [port: 'go' | 'csharp' | 'rs' | 'swift', id: string]
 /**
@@ -237,8 +237,8 @@ describe('the Name, Type and Description table', () => {
     expect(tableAt(seen, TABLES.length - 2)).toContain('a 770px box')
     // The widest table over the limit is stacked up to the wide width and is a table, with its description, just above it.
     expect(stackedAt(seen, LONGEST_EDGE)).toContain('a 760px box')
-    expect(tableAt(seen, LONGEST_EDGE)).toContain('a 770px box')
-    const widest = seen.columns.find((column) => column.table === LONGEST_EDGE && column.screen === 'a 770px box')!
+    expect(tableAt(seen, LONGEST_EDGE)).toContain('a 769px box')
+    const widest = seen.columns.find((column) => column.table === LONGEST_EDGE && column.screen === 'a 769px box')!
     expect(widest.description, JSON.stringify(widest)).toBeGreaterThanOrEqual(192)
   })
 

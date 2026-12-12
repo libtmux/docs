@@ -185,6 +185,8 @@ dl.gp-sphinx-api-container > dt.gp-sphinx-api-header:only-child {
   vertical-align: top;
 }
 .api-scalar-members th[scope="row"] { font-weight: inherit; }
+/* Leave room for the external link mark next to a long type. */
+.api-scalar-members--long-cells :is(th, td) { padding-inline: var(--space-2); }
 /* In the table, a name and a type are read whole. The reference column lets any word break, which gives a cell no
    minimum width, so a description with long lines squeezed these columns to a letter, and a linked type breaks at each
    `<wbr>` of its names. A name stays on one line, a type breaks at its spaces only, up to a cap, and the description
