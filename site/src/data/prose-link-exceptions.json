@@ -13,8 +13,8 @@
     "spans": ["libtmux._internal", "libtmux::testing", "LibTmux.csproj", "<doc:Waiting>"]
   },
   "split-crate modules absent from the 0.1.2 model": {
-    "why": "re-exported under libtmux::tokio in the workspace split; site/src/data/api/rs.json still cites pre-split 0.1.2 until refreshed",
-    "spans": ["libtmux::tokio"]
+    "why": "client modules: libtmux::blocking and libtmux::tokio in the unified crate, re-exported under libtmux::tokio in the workspace split; site/src/data/api/rs.json still cites pre-split 0.1.2 until refreshed",
+    "spans": ["libtmux::blocking", "libtmux::tokio"]
   },
   "a method without its type": {
     "why": "several types define this name and the sentence does not say which; clause 3 leaves it plain rather than guessing",
