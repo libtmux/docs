@@ -398,16 +398,21 @@ export function bindReplay(root: HTMLElement, options: ReplayOptions): ReplayPla
 /**
  * The line a code pane scrolls to the top for a step, counted from 1 (record 0100): the first line of the blank-line-separated
  * block that holds the step when the block fits in `visible` lines, else the line above the step's, so the step sits one
- * line below the top. `blank[n - 1]` says whether line `n` is blank.
+ * line below the top. Near the end of the program the pane can scroll only as far as `latest`.
  */
-export function topLineFor(blank: readonly boolean[], [first, last]: readonly [number, number], visible: number): number {
+export function topLineFor(lines: readonly string[], [first, last]: readonly [number, number], visible: number, latest = lines.length): number {
   let start = first
-  while (start > 1 && !blank[start - 2]) start -= 1
+  while (start > 1 && lines[start - 2]?.trim()) start -= 1
   let end = last
-  while (end < blank.length && !blank[end]) end += 1
-  if (end - start + 1 <= visible) return start
+  while (end < lines.length && lines[end]?.trim()) end += 1
   const above = Math.max(1, first - 1)
-  return last - above + 1 <= visible ? above : first
+  const target = end - start + 1 <= visible ? start : last - above + 1 <= visible ? above : first
+  let top = Math.min(target, latest)
+  // A short tail can put the previous block's closing braces or final statement at the top.
+  // Bring their context into view only while the full call still fits.
+  const closes = (line: number) => /^(?:end|[})\]]+)[,;]?$/.test(lines[line - 1]?.trim() ?? '')
+  while (top > 1 && top > last - visible + 1 && (closes(top) || (top < first && closes(top + 1)))) top -= 1
+  return top
 }
 
 /**

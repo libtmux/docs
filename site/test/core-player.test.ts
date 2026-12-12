@@ -858,6 +858,10 @@ describe('the player component', () => {
     pre.scrollLeft = 40
     pre.dispatchEvent(new win.Event('scroll') as unknown as Event)
     expect(inner.style.transform).toBe('translateY(-64px)')
+    expect(pre.hasAttribute('data-earlier-lines')).toBe(true)
+    pre.scrollTop = 0
+    pre.dispatchEvent(new win.Event('scroll') as unknown as Event)
+    expect(pre.hasAttribute('data-earlier-lines')).toBe(false)
   })
 
   it('places step beads directly on the card\'s left border with zero gutter inside pre', () => {

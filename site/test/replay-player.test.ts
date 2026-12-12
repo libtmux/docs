@@ -428,24 +428,33 @@ describe('the replay player', () => {
 
 describe('the line a program scrolls to for a step (record 0100)', () => {
   // Lines 1-3 and 5-7 are two blocks, 9-30 a third that is longer than a pane of 10 lines.
-  const blank = Array.from({ length: 30 }, (_, index) => [4, 8].includes(index + 1))
+  const lines = Array.from({ length: 30 }, (_, index) => [4, 8].includes(index + 1) ? '' : 'statement')
 
   it('starts at the block that holds the step when the block fits', () => {
-    expect(topLineFor(blank, [6, 6], 10)).toBe(5)
-    expect(topLineFor(blank, [2, 3], 10)).toBe(1)
+    expect(topLineFor(lines, [6, 6], 10)).toBe(5)
+    expect(topLineFor(lines, [2, 3], 10)).toBe(1)
   })
 
   it('puts the step one line below the top when its block is longer than the pane', () => {
-    expect(topLineFor(blank, [20, 20], 10)).toBe(19)
-    expect(topLineFor(blank, [9, 9], 10)).toBe(8)
+    expect(topLineFor(lines, [20, 20], 10)).toBe(19)
+    expect(topLineFor(lines, [9, 9], 10)).toBe(8)
   })
 
   it('keeps a call taller than the pane at the top', () => {
-    expect(topLineFor(blank, [12, 21], 10)).toBe(12)
+    expect(topLineFor(lines, [12, 21], 10)).toBe(12)
+  })
+
+  it('backs up from a closing block when the scroll range ends before the call', () => {
+    const go = ['for _, p := range panes {', '  print(p)', '}', 'println()', '}', '}', '', 'pick()']
+    expect(topLineFor(go, [8, 8], 10, 5)).toBe(1)
+    expect(topLineFor(go, [8, 8], 10, 4)).toBe(1)
+    expect(topLineFor(go, [8, 8], 4, 5), 'the call must remain visible').toBe(5)
+    const ruby = ['if late', '  raise', 'end', 'sleep', 'end', '', 'read']
+    expect(topLineFor(ruby, [7, 7], 8, 3)).toBe(1)
   })
 
   it('never starts above the first line', () => {
-    expect(topLineFor(blank, [1, 1], 10)).toBe(1)
-    expect(topLineFor([false, false, false], [1, 3], 1)).toBe(1)
+    expect(topLineFor(lines, [1, 1], 10)).toBe(1)
+    expect(topLineFor(['a', 'b', 'c'], [1, 3], 1)).toBe(1)
   })
 })

@@ -26,6 +26,7 @@
   --core-chip: 1.5rem;
   /* A code block's copy button: its offset from the top of the block plus its 2rem square. */
   --core-copy-reach: 2.5rem;
+  --core-scroll-shadow: inset 0 var(--space-2) var(--space-2) calc(-1 * var(--space-2)) var(--color-muted);
   border: 1px solid var(--color-edge);
   border-radius: var(--card-radius, 0.5rem);
   background: var(--color-surface);
@@ -114,6 +115,7 @@
   overflow: auto;
   tab-size: 8;
   scrollbar-gutter: stable;
+  &[data-earlier-lines] { box-shadow: var(--core-scroll-shadow); }
 }
 
 .home-example[data-player] .home-example-player .home-example-stage > .home-example-code:not(:has(> .home-example-toolbar)) > .home-example-view .expressive-code pre > code {

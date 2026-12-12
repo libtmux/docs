@@ -205,9 +205,9 @@ const tips = steps.map((step, index) => ({ call: step.label, text: noteParts(ind
       const pitch = lineTop(2) - lineTop(1)
       // A view the choices hide has no layout yet.
       if (!(pitch > 0)) return
-      let top = topLineFor(lines.map((line) => !line.textContent?.trim()), call.lines, Math.floor(pre.clientHeight / pitch))
       const most = pre.scrollHeight - pre.clientHeight
-      while (top > 1 && lineTop(top) > most + 0.5) top -= 1
+      const latest = Math.max(1, 1 + Math.floor((most + 0.5 - lineTop(1)) / pitch))
+      const top = topLineFor(lines.map((line) => line.textContent ?? ''), call.lines, Math.floor(pre.clientHeight / pitch), latest)
       // Rounded up, so the line above leaves no sliver at the top.
       const offset = top === 1 ? 0 : Math.min(Math.ceil(lineTop(top)), Math.floor(most))
       scripted = offset
@@ -394,6 +394,7 @@ const tips = steps.map((step, index) => ({ call: step.label, text: noteParts(ind
       pre.before(rail)
       const follow = () => {
         track.style.transform = `translateY(${-pre.scrollTop}px)`
+        pre.toggleAttribute('data-earlier-lines', pre.scrollTop > 0)
         // The code's own scrollbar is not code, so the rail stops above it.
         rail.style.bottom = `${pre.offsetHeight - pre.clientHeight}px`
       }
