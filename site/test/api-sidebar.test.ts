@@ -1,7 +1,7 @@
 import { experimental_AstroContainer } from 'astro/container'
 import { Window } from 'happy-dom'
 import { describe, expect, it, vi } from 'vitest'
-import { sidebarCatalog, sidebarInventory, sidebarNodes, sidebarSelection, SIDEBAR_MIN_GAP, SIDEBAR_PRESENTATIONS, SIDEBAR_WINDOW, type SidebarNode } from '../src/lib/api-sidebar'
+import { sidebarCatalog, sidebarInventory, sidebarNodes, sidebarSelection, SIDEBAR_MEMBER_WINDOW, SIDEBAR_MIN_GAP, SIDEBAR_PRESENTATIONS, SIDEBAR_WINDOW, type SidebarNode } from '../src/lib/api-sidebar'
 import { apiTreeHref, searchApi, type ApiSearchResult, type ApiTreeJson } from '../src/lib/api-search'
 import { API_MODELS, pageSlug } from '../src/lib/api-models'
 import { API_MODEL_PORTS } from '../src/lib/ports'
@@ -198,9 +198,9 @@ describe('long lists in Outline', () => {
     { hidden: SIDEBAR_MIN_GAP, absorbed: false },
   ])('shows a run of $hidden before the window rather than folding it: $absorbed', ({ hidden, absorbed }) => {
     // The window starts half its length before the selected row.
-    const children = membersOfBig(sidebarNodes(longOwner(), base, 'outline', `big.m${hidden + (SIDEBAR_WINDOW >> 1)}`))
+    const children = membersOfBig(sidebarNodes(longOwner(), base, 'outline', `big.m${hidden + (SIDEBAR_MEMBER_WINDOW >> 1)}`))
     expect(children.filter(isMore).map((node) => node.lazy)).toEqual(absorbed
-      ? [`more:type:big:${hidden + SIDEBAR_WINDOW}-${COUNT}`] : [`more:type:big:0-${hidden}`, `more:type:big:${hidden + SIDEBAR_WINDOW}-${COUNT}`])
+      ? [`more:type:big:${hidden + SIDEBAR_MEMBER_WINDOW}-${COUNT}`] : [`more:type:big:0-${hidden}`, `more:type:big:${hidden + SIDEBAR_MEMBER_WINDOW}-${COUNT}`])
     expect(children[0]!.label).toBe(absorbed ? 'm0' : `${hidden} more members`)
   })
 
@@ -208,14 +208,14 @@ describe('long lists in Outline', () => {
     { hidden: SIDEBAR_MIN_GAP - 1, absorbed: true },
     { hidden: SIDEBAR_MIN_GAP, absorbed: false },
   ])('shows a run of $hidden after the window rather than folding it: $absorbed', ({ hidden, absorbed }) => {
-    const start = COUNT - hidden - SIDEBAR_WINDOW
-    const children = membersOfBig(sidebarNodes(longOwner(), base, 'outline', `big.m${start + (SIDEBAR_WINDOW >> 1)}`))
+    const start = COUNT - hidden - SIDEBAR_MEMBER_WINDOW
+    const children = membersOfBig(sidebarNodes(longOwner(), base, 'outline', `big.m${start + (SIDEBAR_MEMBER_WINDOW >> 1)}`))
     expect(children.filter(isMore).map((node) => node.lazy)).toEqual(absorbed
       ? [`more:type:big:0-${start}`] : [`more:type:big:0-${start}`, `more:type:big:${COUNT - hidden}-${COUNT}`])
     expect(children.at(-1)!.label).toBe(absorbed ? `m${COUNT - 1}` : `${hidden} more members`)
   })
 
-  it.each([SIDEBAR_WINDOW, SIDEBAR_WINDOW + 2])('lists %i members whole, as a run that short is not worth a row', (count) => {
+  it.each([SIDEBAR_MEMBER_WINDOW, SIDEBAR_MEMBER_WINDOW + SIDEBAR_MIN_GAP])('lists %i members whole, as a run that short is not worth a row', (count) => {
     const children = membersOfBig(sidebarNodes(longOwner(count), base, 'outline', `big.m${count - 1}`))
     expect(children.map((node) => node.label)).toEqual(Array.from({ length: count }, (_, i) => `m${i}`))
   })
@@ -241,9 +241,12 @@ describe('long lists in Outline', () => {
     expect(hidden.map(index)).toEqual(Array.from({ length: index(children[1]!) }, (_, i) => i))
   })
 
-  it('lists every member when the reader opens the owner, or chooses another layout', () => {
+  it('folds an owner the reader opens in Outline as it folds the first paint, and lists every member in another layout', () => {
     const json = longOwner()
-    expect(sidebarNodes(json, base, 'outline', 'big.m100', false, { lazy: 'type:big', level: 3 })).toHaveLength(COUNT)
+    // An owner opened later (a click, or the saved tree state reopening it) shows its window and folds the rest.
+    const opened = sidebarNodes(json, base, 'outline', 'big.m100', false, { lazy: 'type:big', level: 3 })
+    expect(opened.filter((node) => !isMore(node)).length).toBeLessThanOrEqual(SIDEBAR_MEMBER_WINDOW + SIDEBAR_MIN_GAP)
+    expect(opened.filter(isMore).length).toBeGreaterThan(0)
     expect(sidebarNodes(json, base, 'focus', 'big.m100')).toHaveLength(COUNT + 1)
     const grouped = sidebarNodes(json, base, 'grouped', 'big.m100')[0]!.children![0]!.children!
     expect(grouped).toHaveLength(1)
