@@ -51,7 +51,9 @@ describe('capability pages', () => {
     expect(connection?.textContent).toBe('tmux.Server.NewSessionConnection')
     expect(connection?.querySelectorAll('wbr')).toHaveLength(2)
     for (const row of [...capabilities, ...workarounds]) {
-      expect(document.getElementById(row.anchor)?.closest('section')?.textContent).toContain(row.summary)
+      const details = document.getElementById(row.anchor)?.closest('section')?.textContent
+      expect(details).toContain(row.summary)
+      if (row.available) expect(details).toContain(`tmux ${row.available}`)
     }
   })
 
@@ -79,6 +81,8 @@ describe('capability pages', () => {
     expect(releaseGroups('go').at(-1)?.label).toBe('3.8 and later')
     expect(text).toContain('Library-managed control clients')
     const floating = document.getElementById('floating-pane')?.closest('section')
+    expect(floating?.textContent).toContain('tmux 3.7 and later')
+    expect(document.getElementById('layout-json')?.closest('section')?.textContent).toContain('tmux 3.8 and later')
     expect(floating?.textContent).toContain('checks the version before sending new-pane')
     expect(floating?.querySelector('a[href*="RequireVersion"]')?.textContent).toBe('tmux.Server.RequireVersion')
   })

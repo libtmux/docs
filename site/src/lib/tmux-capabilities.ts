@@ -151,6 +151,7 @@ export function portRows(port: string): { capabilities: PortRow[]; workarounds: 
       anchor: anchorOf(gate),
       label: labelOf(gate),
       summary: gate.summary,
+      available: isCapability(gate) ? requirement(gate) : undefined,
       cells: columns.map((column) => ({ state: stateOf(gate, column.key) })),
       apis: gate.apis,
       error: common ? undefined : gate.error,

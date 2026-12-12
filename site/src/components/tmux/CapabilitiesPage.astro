@@ -150,12 +150,14 @@ const manifestHref = source ? `https://github.com/${source.repo}/blob/${source.r
         <section class="capability-section">
           <SectionHeading level={3} id={row.anchor}>{row.label}</SectionHeading>
           <p>{row.summary}</p>
-          {checkVersion && row.anchor === 'floating-pane' && (
-            <p><code>NewPane</code> checks the version before sending <code>new-pane</code>. To check support first,
-              call <a href={checkVersion.href}><code>{checkVersion.label}</code></a> with the version in the Floating panes row.
-            </p>
-          )}
           <dl class="capability-facts">
+            {row.available && <>
+              <dt>Available on</dt>
+              <dd><span>tmux {row.available}{checkVersion && row.anchor === 'floating-pane' && (
+                <>. <code>NewPane</code> checks the version before sending <code>new-pane</code>. To check first,
+                  call <a href={checkVersion.href}><code>{checkVersion.label}</code></a>.</>
+              )}</span></dd>
+            </>}
             {row.handling && <><dt>{row.handling.range}</dt><dd>{row.handling.action}</dd></>}
             {facts(row).map(([label, links]) => (
               <>

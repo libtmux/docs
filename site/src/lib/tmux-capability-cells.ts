@@ -37,6 +37,8 @@ export interface MapRow extends Row {
 
 export interface PortRow extends Row {
   summary: string
+  /** Releases on which the feature works without a fallback. */
+  available?: string
   /** Public API names, as the port's model spells them. */
   apis: string[]
   /** The API name of the error a refusal raises. */
