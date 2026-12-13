@@ -96,12 +96,14 @@ describe('the status bar of a product', () => {
     expect(text.textContent).toContain(expected.text)
     // Below 64rem the bar is one line: its label, a short sentence and "More", which opens the full sentence.
     expect(element.classList.contains('prerelease-notice--collapsible')).toBe(true)
-    expect(element.querySelector('.prerelease-notice__lead')?.textContent).toBe('Subject to change.')
+    const lead = expected.badge === 'Concept example' ? 'Pin versions.' : product === 'mcp' ? 'Tools may change.' : 'APIs may change.'
+    expect(element.querySelector('.prerelease-notice__lead')?.textContent).toBe(lead)
     expect(element.querySelector('.prerelease-notice__full')?.textContent).toContain(expected.text)
     expect(element.querySelector('details.prerelease-notice__more > summary .prerelease-notice__more-open')?.textContent).toBe('More')
     expect(text.querySelector('code'), 'a bar carries prose with no code span to link').toBeNull()
     const guide = [...text.querySelectorAll('a')]
     if (expected.badge === 'Concept example') {
+      expect(text.textContent).toContain('Pin the example and the core library together.')
       expect(guide.map((link) => link.textContent?.trim())).toEqual(['What concept means'])
       expect(guide[0]!.getAttribute('href')).toMatch(new RegExp(`${PRODUCT_STATUS_GUIDE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`))
     } else expect(guide).toHaveLength(0)

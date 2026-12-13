@@ -37,16 +37,16 @@ const status = concept ? { name: 'concept', badge: 'Concept example', text: conc
   } : undefined
 const id = `${product}-${status?.name}`
 /** What the one-line bar says beside its label; it fits at 360px beside either label, and the full sentence follows from "More". */
-const LEAD = 'Subject to change.'
+const lead = concept ? 'Pin versions.' : product === 'mcp' ? 'Tools may change.' : 'APIs may change.'
 ---
 {status && <div class="prerelease-notice prerelease-notice--collapsible product-notice" data-product-notice={id}>
   <div class="prerelease-notice__inner">
     <p class="prerelease-notice__text">
       <strong class="prerelease-notice__badge">{status.badge}</strong>
-      <span class="prerelease-notice__lead" aria-hidden="true">{LEAD}</span>
+      <span class="prerelease-notice__lead" aria-hidden="true">{lead}</span>
       <span class="prerelease-notice__full">
         {status.text}
-        {concept && <a href={withRoot(PRODUCT_STATUS_GUIDE)}>What concept means</a>}
+        {concept && <>Pin the example and the core library together. <a href={withRoot(PRODUCT_STATUS_GUIDE)}>What concept means</a></>}
       </span>
     </p>
     {/* Below 64rem the sentence waits behind this disclosure, which opens without a script (`global.css`, `.prerelease-notice--collapsible`). */}

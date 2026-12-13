@@ -88,7 +88,8 @@ export async function checkProductNotice(browser, base, options = {}) {
       assert.deepEqual(state.notes, [], `${where}: the article opens with no status admonition`)
       assert.equal(state.badge, badge, `${where}: the badge`)
       assert.equal(state.text.startsWith(sentence), true, `${where}: the bar says "${sentence}", not "${state.text}"`)
-      assert.equal(state.lead, 'Subject to change.', `${where}: the one-line bar's short sentence`)
+      const lead = badge === 'Concept example' ? 'Pin versions.' : id.startsWith('mcp-') ? 'Tools may change.' : 'APIs may change.'
+      assert.equal(state.lead, lead, `${where}: the one-line bar's short sentence`)
       if (badge === 'Concept example') assert.match(state.link ?? '', /\/meta\/support\/#concept-and-alpha$/, `${where}: the bar links the guide`)
       assert.equal(state.follows && state.outside, true, `${where}: the bar follows the release bar and sits outside the page body`)
       // One banner (PageProductHome): a product bar, concept or in development, already says the work can change, so the release bar hides under it.
