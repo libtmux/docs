@@ -80,13 +80,13 @@ const products = groups.length === 1 && groups[0]?.id === 'products'
   }
   /* Product links carry their status. Leave the corner clear for Back to top. */
   .page-end__links--products { padding-inline-end: calc(var(--back-to-top-size) + var(--back-to-top-inset)); }
+  .page-end__links--products a { min-height: var(--control-sm); }
   .page-end__links--products .page-end__group ul { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
   .page-end__links--products .page-end__group li a {
     display: inline-flex;
     align-items: center;
     gap: var(--space-2);
     padding: var(--space-1) var(--space-3);
-    min-height: var(--control-sm);
     border: 1px solid var(--color-edge);
     border-radius: var(--radius-md);
     text-decoration: none;
@@ -95,10 +95,12 @@ const products = groups.length === 1 && groups[0]?.id === 'products'
   .page-end__links--products .page-end__up { border: 0; padding: 0; }
   @container (min-width: 40rem) {
     .page-end__links--products { display: flex; align-items: end; flex-wrap: wrap; justify-content: space-between; }
-    .page-end__links--products .page-end__up a { min-height: var(--control-sm); }
+  }
+  @container (width < 24rem) {
+    .page-end__links--products .page-end__group li a { gap: var(--space-1); padding-inline: var(--space-2); }
   }
   @media (pointer: coarse), (width < 40rem) {
-    .page-end__links--products :is(.page-end__group li a, .page-end__up a) { min-height: var(--touch-target); }
+    .page-end__links--products a { min-height: var(--touch-target); }
   }
   /* A short landscape display can put Next alongside the other products. */
   @media (height <= 30rem) {

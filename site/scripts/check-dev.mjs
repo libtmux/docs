@@ -672,6 +672,12 @@ async function checkReferenceAndHeroes(browser, base) {
           const credit = await hero.locator('[data-product-intro]').boundingBox()
           assert.equal(credit.x, lead.x, `${path}: the workspace credit lines up with the introduction`)
           assert.equal(lead.x, width < 480 ? mark.x : title.x, `${path}: the introduction uses the full phone width`)
+          if (width < 480) {
+            const heights = await page.locator('.page-end__links--products a').evaluateAll((links) =>
+              links.map((link) => link.getBoundingClientRect().height))
+            assert.equal(heights.length, 4, `${path}: both products and both links up`)
+            assert(heights.every((height) => height >= 44), `${path}: ${width}px product and parent links reach 44px (${heights})`)
+          }
           if (width >= 600) {
             const lines = await hero.locator('h1').evaluate((el) => el.offsetHeight / parseFloat(getComputedStyle(el).lineHeight))
             assert(Math.round(lines) <= 2, `${path}: ${width}px title fits on two lines`)
