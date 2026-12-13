@@ -23,7 +23,8 @@ import { newCheckContext } from './browser-context.mjs'
  *
  * The root landing (`/en/`) draws the default language's block and fetches another when it is chosen. `root`
  * measures it for the default language and for a deep link (`?port=ts`), which keeps the default hidden, in its
- * place, until the chosen block arrives:
+ * place, until the chosen block arrives. On the default page it also checks that a failed switch leaves
+ * the example in place while the reader decides whether to retry.
  *
  *   node scripts/check-landing-shift.mjs http://127.0.0.1:4321/en root
  */
@@ -33,7 +34,7 @@ export const SCHEMES = ['light', 'dark']
 /** Product homes under a port's version root. Each one carries a player or a chrome strip that must not move. */
 export const PRODUCT_HOMES = ['core/', 'mcp/', 'workspace/']
 /** What the page may still add before it counts as settled: the showcase binds its script on `data-live`. */
-const BOUND = '[data-core-plan]:not([data-live])'
+const BOUND = '[data-core-plan]:not([data-live]), [data-home-landing][aria-busy]'
 
 /** Records layout shifts with the element that moved, from the first byte. */
 function recordShifts() {
@@ -156,13 +157,29 @@ export async function checkLandingShift(browser, base, { port = 'go', widths = W
 /** The root landing as a reader opens it: with the default language, and with one named in the address. */
 export const ROOT_PAGES = ['', '?port=ts']
 
+/** Check the actual block, since the address changes before the language arrives. */
+async function checkRootLanguage() {
+  const current = document.querySelector('[data-home-landing] > [data-home-language]')
+  const port = new URL(location.href).searchParams.get('port')
+  if (port) {
+    if (current.dataset.homeLanguage !== port) throw new Error(`Expected ${port}, found ${current.dataset.homeLanguage}`)
+    return
+  }
+  const landing = window.lmHomeLanding
+  const top = current.getBoundingClientRect().top
+  landing.prefetch = () => Promise.reject(new Error('offline'))
+  await landing.show('ts')
+  if (!document.querySelector('[data-home-notice]')?.offsetHeight) throw new Error('No visible retry notice')
+  if (!current.isConnected || current.getBoundingClientRect().top !== top) throw new Error('The notice displaced the current language')
+}
+
 export async function checkRootLandingShift(browser, base, { widths = WIDTHS, schemes = SCHEMES, pages = ROOT_PAGES } = {}) {
   const root = `${base.replace(/\/$/, '')}/`
   const failures = []
   for (const width of widths) {
     for (const colorScheme of schemes) {
       for (const page of pages) {
-        const { shift, streamed, sources } = await measureShift(browser, base, `${root}${page}`, { width, colorScheme })
+        const { shift, streamed, sources } = await measureShift(browser, base, `${root}${page}`, { width, colorScheme, disturb: checkRootLanguage })
         console.log(`  root ${width}px ${colorScheme} ${page || '(default language)'}: shift ${shift.toFixed(5)} (${streamed.toFixed(5)} while streaming in)`)
         if (shift > SHIFT_LIMIT) failures.push(`root ${width}px ${colorScheme} ${page || '(default language)'}: layout shift ${shift.toFixed(5)}\n    ${sources.join('\n    ')}`)
       }

@@ -88,11 +88,34 @@ const shown = rendered.replace(PAGE_ASSETS, '')
   /* The default block is hidden but keeps its height while another language arrives; its place is a quiet surface that names the wait. */
   .home-landing[aria-busy='true']:not([data-home-settled])::before { content: ''; position: absolute; inset: 0; border: 1px solid var(--color-edge); border-radius: .5rem; background: var(--color-surface); }
   .home-landing :global(.home-landing-loading) { position: absolute; inset: 0 0 auto; padding: 1rem; font-size: .875rem; color: var(--color-muted); }
-  .home-landing :global(.home-landing-notice) { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem 1rem; margin-bottom: 1rem; padding: .75rem 1rem; border: 1px solid var(--color-edge); border-radius: .5rem; background: var(--color-surface); font-size: .875rem; }
+  /* A late failure must not move the links or player the reader is using. */
+  .home-landing :global(.home-landing-notice) {
+    --notice-inset: var(--space-3);
+    position: fixed;
+    inset: auto var(--notice-inset) max(var(--notice-inset), env(safe-area-inset-bottom));
+    z-index: var(--z-dialog);
+    margin: 0 auto;
+    width: fit-content;
+    max-width: calc(100% - 2 * var(--notice-inset));
+    max-height: calc(100dvh - 2 * var(--notice-inset));
+    overflow: auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-3);
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--color-edge);
+    border-radius: var(--space-2);
+    background: var(--color-surface);
+    color: var(--text-color);
+    font-size: .875rem;
+  }
+  .home-landing :global(.home-landing-notice[popover]:not(:popover-open)) { display: none; }
+  .home-landing :global(.home-landing-notice div) { display: flex; flex-wrap: wrap; gap: var(--space-3); }
   .home-landing :global(.home-landing-notice strong) { font-weight: 600; }
   .home-landing :global(.home-landing-notice span) { color: var(--color-muted); }
   .home-landing :global(.home-landing-notice a),
-  .home-landing :global(.home-landing-notice button) { padding: .25rem 0; color: var(--color-link); font-size: .8125rem; }
+  .home-landing :global(.home-landing-notice button) { display: inline-flex; align-items: center; min-height: var(--touch-target); min-width: var(--touch-target); color: var(--color-link); font-size: .8125rem; }
   .home-landing :global(.home-landing-notice button) { text-decoration: underline; text-underline-offset: .15em; cursor: pointer; }
   .home-landing :global(.home-landing-notice :focus-visible) { outline: 2px solid var(--focus-ring-color); outline-offset: 2px; }
 </style>

@@ -37,7 +37,7 @@ export type HomeLandingWindow = Window & typeof globalThis & { lmHomeLanding?: H
  * the default block hidden in its place. It reads the languages, their names and landings from the
  * picker's options, and holds nothing outside this function: it runs as text.
  *
- * A block that does not arrive in `timeout` leaves the shown block where it is and says so beside it.
+ * A block that does not arrive in `timeout` leaves the current block in place and offers a retry.
  * A block built apart from the page, one whose files are the same ones under another hash, is
  * not injected: the page loads again at the chosen language, once.
  */
@@ -97,7 +97,7 @@ export function initializeHomeLanding(win: HomeLandingWindow, config: HomeLandin
     host.removeAttribute('data-home-failed')
   }
 
-  /** The language that was asked for and not shown, with the two ways on: the choice again, or its own landing. */
+  /** Keep the current example visible when the reader cannot load another language. */
   const notify = (host: HTMLElement, slug: string, option: HTMLAnchorElement) => {
     const notice = doc.createElement('div')
     notice.className = 'home-landing-notice'
@@ -114,11 +114,21 @@ export function initializeHomeLanding(win: HomeLandingWindow, config: HomeLandin
     retry.addEventListener('click', () => option.click())
     const landingLink = doc.createElement('a')
     landingLink.href = option.getAttribute('href') ?? '#'
-    landingLink.textContent = `Open the ${nameOf(slug)} home page`
-    notice.append(fact, reason, retry, landingLink)
+    landingLink.textContent = `Open ${nameOf(slug)} docs`
+    const dismiss = doc.createElement('button')
+    dismiss.type = 'button'
+    dismiss.textContent = 'Dismiss'
+    dismiss.addEventListener('click', () => notice.remove())
+    const actions = doc.createElement('div')
+    actions.append(retry, landingLink, dismiss)
+    notice.append(fact, reason, actions)
     clearNotice(host)
     host.prepend(notice)
     host.setAttribute('data-home-failed', slug)
+    if (typeof notice.showPopover === 'function') {
+      notice.popover = 'auto'
+      notice.showPopover()
+    }
   }
 
   /** The page loads again at the chosen language, once: a second mismatch is a failure like any other. */

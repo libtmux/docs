@@ -262,6 +262,19 @@ describe('the front page mounts only the language it shows', () => {
     expect(page.host.hasAttribute('data-home-failed')).toBe(false)
   })
 
+  it('dismisses a failed switch without losing the current language or trying another request', async () => {
+    const page = await mount(null, { serve: async () => new Response('', { status: 503 }) })
+    page.run()
+    const current = page.host.querySelector('[data-home-language]')
+    await page.api().show('ts')
+    const dismiss = [...page.notice()!.querySelectorAll('button')].find((button) => text(button) === 'Dismiss')
+    expect(dismiss).toBeDefined()
+    dismiss!.click()
+    expect(page.notice()).toBeNull()
+    expect(page.host.querySelector('[data-home-language]')).toBe(current)
+    expect(page.served).toHaveLength(1)
+  })
+
   it('tells the picker about a preview that fails, and leaves the notice to a choice', async () => {
     const page = await mount(null, { serve: async () => new Response('', { status: 503 }) })
     page.run()
