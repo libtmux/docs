@@ -206,6 +206,7 @@ html[data-theme-mode="dark"] {
   --content-max: 100rem;
   --pane-width: 34rem;
   --measure-prose: 72ch;
+  --measure-product-title: 16ch;
   --measure-reference: 100ch;
   --code-columns-example: 80;
   --code-columns-api: 60;

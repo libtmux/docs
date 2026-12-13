@@ -2,9 +2,9 @@
 /**
  * The title of a language landing, the tmux overview or a product home: a logo, a title and one sentence.
  *
- * A product home (`variant="product"`, record 0094) has no links beside it. Its title takes the width of the column so it
- * stays on one line where it fits, its sentence keeps the measure, and below 40rem the logo goes so the title starts at the
- * top of the content. The sentence is `tagline`, or the `tagline` slot when it carries links.
+ * A product home (`variant="product"`, record 0094) has no links beside it. Its title can use the whole column on a
+ * wide page. Below 40rem the logo goes so the title starts at the top of the content. The sentence is `tagline`,
+ * or the `tagline` slot when it carries links.
  */
 interface Props { name: string; tagline?: string; logo: string; variant?: 'landing' | 'product' }
 const { name, tagline, logo, variant = 'landing' } = Astro.props
@@ -37,6 +37,22 @@ const sentence = tagline !== undefined || Astro.slots.has('tagline')
   .port-hero--product h1 { margin: 0; font-size: 2.25rem; line-height: 2.5rem; font-weight: 600; hyphens: manual; }
   @media (min-width: 40rem) { .port-hero--product h1 { font-size: 3rem; line-height: 3rem; } }
   .port-hero--product .port-hero__tagline { max-width: 36rem; }
+  /* Keep a Go or Ruby heading on two balanced lines where only Plex would fit it on one.
+     Size the introduction to the column beside the logo, which narrows again when the sidebar appears. */
+  .port-hero--product :is(h1, .port-hero__tagline) { text-wrap: balance; }
+  @container (width < 45rem) {
+    .port-hero--product h1 { max-width: var(--measure-product-title); }
+  }
+  @container (width < 34rem) {
+    .port-hero--product .port-hero__tagline { max-width: calc(var(--measure-prose) / 2); }
+  }
+  @container (width < 28rem) {
+    .port-hero--product .port-hero__tagline { max-width: calc(var(--measure-prose) * 3 / 8); }
+  }
+  @container (width < 22rem) {
+    .port-hero--product h1 { font-size: var(--text-3xl); line-height: var(--text-3xl--line-height); }
+    .port-hero--product .port-hero__tagline { max-width: calc(var(--measure-prose) / 3); font-size: var(--text-lg); }
+  }
   .port-hero--product .port-hero__tagline :global(a) { color: inherit; text-decoration: underline; text-underline-offset: .15em; }
   @media (max-width: 39.999rem) {
     .port-hero--product { display: block; }

@@ -82,8 +82,27 @@ export async function measureShift(browser, base, url, { width, colorScheme, dis
   }
 }
 
+/** A new line in either introduction or the example choices moves the whole player. */
+async function checkFontSwap(page) {
+  for (const width of [320, 411, 540, 800, 1024, 1114]) {
+    await page.setViewportSize({ width, height: 777 })
+    const [plex, fallback] = await page.locator('main').evaluate(async (main) => {
+      await document.fonts.ready
+      const parts = main.querySelectorAll('.port-hero h1, .port-hero--product .port-hero__tagline, [data-port-definition], .port-hero__links, .core-showcase__panel-list nav')
+      const heights = () => [...parts].map((part) => part.offsetHeight)
+      const before = heights()
+      main.style.fontFamily = getComputedStyle(main).fontFamily.split(',').slice(1).join(',')
+      const after = heights()
+      main.style.removeProperty('font-family')
+      return [before, after]
+    })
+    assert(plex.length > 0, `${page.url()}: the page has a heading to check`)
+    assert.deepEqual(plex, fallback, `${page.url()} at ${width}px: the heading, introduction, links and example tabs keep their height when the font loads`)
+  }
+}
+
 /** Check the initial Core panel and return its capability ids in tab order. */
-async function checkCorePanel(browser, base, url) {
+async function checkCorePanel(browser, base, url, homes) {
   const context = await newCheckContext(browser, base, { viewport: { width: 1280, height: 900 } })
   try {
     const page = await context.newPage()
@@ -95,26 +114,16 @@ async function checkCorePanel(browser, base, url) {
       assert(slack < 1, `${url}: another product leaves ${slack}px below the Core installer`)
     }
     const capabilities = await page.locator('nav[aria-label="Capabilities"] [data-capability-option]').evaluateAll((links) => links.map((link) => link.dataset.capabilityOption))
-    // The system font added a line to the introduction on phones and a row of links or examples on foldables.
-    for (const width of [411, 540, 800, 1024, 1114]) {
-      await page.setViewportSize({ width, height: 777 })
-      const [plex, fallback] = await page.locator('main').evaluate(async (main) => {
-        await document.fonts.ready
-        const parts = main.querySelectorAll('.port-hero h1, [data-port-definition], .port-hero__links, [data-landing-panel="core"] .core-showcase__panel-list nav')
-        const heights = () => [...parts].map((part) => part.offsetHeight)
-        const before = heights()
-        main.style.fontFamily = getComputedStyle(main).fontFamily.split(',').slice(1).join(',')
-        const after = heights()
-        main.style.removeProperty('font-family')
-        return [before, after]
-      })
-      assert.deepEqual(plex, fallback, `${url} at ${width}px: the heading, introduction, links and example tabs keep their height when the font loads`)
-    }
+    await checkFontSwap(page)
     const workspace = page.locator('[data-landing-product][value="workspace"]')
     if (await workspace.count()) {
       await workspace.check()
       assert(await page.locator('[data-landing-panel="workspace"]').isVisible(), 'the workspace panel opens')
       assert(await page.locator('[data-landing-panel="core"]').isHidden(), 'the Core player leaves the workspace layout')
+    }
+    if (homes.includes('core/')) {
+      await page.goto(`${url}core/`, { waitUntil: 'load' })
+      await checkFontSwap(page)
     }
     return capabilities
   } finally {
@@ -127,7 +136,7 @@ export const SHIFT_LIMIT = 0.00001
 
 export async function checkLandingShift(browser, base, { port = 'go', widths = WIDTHS, schemes = SCHEMES, homes = PRODUCT_HOMES } = {}) {
   const root = `${base.replace(/\/$/, '')}/${port}/latest/`
-  const ids = await checkCorePanel(browser, base, root)
+  const ids = await checkCorePanel(browser, base, root, homes)
   assert(ids.length >= 1, `${port}: the landing offers a Core program`)
   const pages = [...ids.map((id, index) => (index === 0 ? '' : `?capability=${id}`)), ...homes]
   const failures = []
