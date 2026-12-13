@@ -1,0 +1,383 @@
+{
+ "port": "lean",
+ "repo": "libtmux/libtmux-lean",
+ "revision": "4a6b506ae5097c1ea8dd51bf1d3f0598d22be30c",
+ "symbols": {
+  "Tmux.Connection.applyTo": {
+   "behavior": {
+    "errors": {
+     "text": "Each dependent plan stops at its first failure, independent of the batch policy.",
+     "source": {
+      "file": "Tmux/Plan.lean",
+      "line": 120
+     },
+     "origin": "doc comment"
+    }
+   },
+   "evidence": {
+    "errors": {
+     "line": 120,
+     "text": "step before acting. The stop policy returns only attempted targets. Each dependent plan"
+    }
+   }
+  },
+  "Tmux.Connection.captureText": {
+   "behavior": {
+    "errors": {
+     "text": "Invalid text raises `Error.decode`.",
+     "source": {
+      "file": "Tmux/Capture.lean",
+      "line": 128
+     },
+     "origin": "doc comment"
+    }
+   },
+   "evidence": {
+    "errors": {
+     "line": 128,
+     "text": "Decode `Connection.captureBytes` as UTF-8. Invalid text raises `Error.decode`."
+    }
+   }
+  },
+  "Tmux.Connection.pasteTextReport": {
+   "behavior": {
+    "errors": {
+     "text": "Preserve the paste result and any separate cleanup failure.",
+     "source": {
+      "file": "Tmux/Buffers.lean",
+      "line": 83
+     },
+     "origin": "doc comment"
+    }
+   },
+   "evidence": {
+    "errors": {
+     "line": 83,
+     "text": "Paste a temporary text buffer. Preserve the paste result and any separate"
+    }
+   }
+  },
+  "Tmux.Connection.processFields": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.7",
+     "source": {
+      "file": "Tmux/Capture.lean",
+      "line": 169
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 169,
+     "text": "collapse. Conflicts or malformed rows invalidate the observation. Requires tmux 3.7."
+    }
+   }
+  },
+  "Tmux.Connection.project": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "Tmux/Connection.lean",
+      "line": 26
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 26,
+     "text": "core field still requires tmux 3.8. The result alone cannot issue commands."
+    }
+   }
+  },
+  "Tmux.Connection.rawBatch": {
+   "behavior": {
+    "errors": {
+     "text": "The stop policy returns a prefix ending at the failed item.",
+     "source": {
+      "file": "Tmux/Plan.lean",
+      "line": 143
+     },
+     "origin": "doc comment"
+    }
+   },
+   "evidence": {
+    "errors": {
+     "line": 143,
+     "text": "status and separate output. The stop policy returns a prefix ending at the failed item."
+    }
+   }
+  },
+  "Tmux.Connection.setPaneTitle": {
+   "behavior": {
+    "errors": {
+     "text": "A removed pane yields `Error.stale`.",
+     "source": {
+      "file": "Tmux/Connection.lean",
+      "line": 96
+     },
+     "origin": "doc comment"
+    }
+   },
+   "evidence": {
+    "errors": {
+     "line": 96,
+     "text": "to verify the effect after a lost reply. A removed pane yields `Error.stale`."
+    }
+   }
+  },
+  "Tmux.Connection.snapshot": {
+   "behavior": {
+    "boundedBy": {
+     "text": "A conflict can repeat that pass once within the original deadline.",
+     "source": {
+      "file": "Tmux/Connection.lean",
+      "line": 52
+     },
+     "origin": "doc comment"
+    }
+   },
+   "evidence": {
+    "boundedBy": {
+     "line": 52,
+     "text": "four listings and one qualification client per listing. A conflict can repeat that"
+    }
+   }
+  },
+  "Tmux.Connection.splitAndSend": {
+   "behavior": {
+    "errors": {
+     "text": "If the split succeeds, keep the returned `PaneRef` even if the send fails.",
+     "source": {
+      "file": "Tmux/Plan.lean",
+      "line": 107
+     },
+     "origin": "doc comment"
+    }
+   },
+   "evidence": {
+    "errors": {
+     "line": 107,
+     "text": "Split once, then send literal input. If the split succeeds, keep the returned `PaneRef`"
+    }
+   }
+  },
+  "Tmux.Connection.withControl": {
+   "behavior": {
+    "errors": {
+     "text": "Use `Connection.withControlReport` to inspect shutdown after a command error.",
+     "source": {
+      "file": "Tmux/Control.lean",
+      "line": 273
+     },
+     "origin": "doc comment"
+    }
+   },
+   "evidence": {
+    "errors": {
+     "line": 273,
+     "text": "Use `Connection.withControlReport` to inspect shutdown after a command error."
+    }
+   }
+  },
+  "Tmux.Connection.withControlReport": {
+   "behavior": {
+    "boundedBy": {
+     "text": "The setup deadline covers attachment, subscription and the identity barrier.",
+     "source": {
+      "file": "Tmux/Control.lean",
+      "line": 256
+     },
+     "origin": "doc comment"
+    },
+    "errors": {
+     "text": "A guarded error can leave the client usable and later cause exit status one.",
+     "source": {
+      "file": "Tmux/Control.lean",
+      "line": 255
+     },
+     "origin": "doc comment"
+    }
+   },
+   "evidence": {
+    "boundedBy": {
+     "line": 256,
+     "text": "exit status one. The setup deadline covers attachment, subscription and the identity barrier."
+    },
+    "errors": {
+     "line": 255,
+     "text": "independently of the callback. A guarded error can leave the client usable and later cause"
+    }
+   }
+  },
+  "Tmux.Control.Decoder.step": {
+   "behavior": {
+    "errors": {
+     "text": "A new begin inside a block, a mismatched end or an unmatched error invalidates the stream.",
+     "source": {
+      "file": "Tmux/Control/Protocol.lean",
+      "line": 146
+     },
+     "origin": "doc comment"
+    }
+   },
+   "evidence": {
+    "errors": {
+     "line": 146,
+     "text": "Consumes a line without its final LF. A new begin inside a block, a mismatched end or an"
+    }
+   }
+  },
+  "Tmux.Control.encodeLine": {
+   "behavior": {
+    "transport": {
+     "text": "The control parser has different quoting rules from the subprocess argument parser.",
+     "source": {
+      "file": "Tmux/Control/Protocol.lean",
+      "line": 70
+     },
+     "origin": "doc comment"
+    }
+   },
+   "evidence": {
+    "transport": {
+     "line": 70,
+     "text": "Encodes one command as one control line. The control parser has different quoting rules from"
+    }
+   }
+  },
+  "Tmux.Protocol.advance": {
+   "behavior": {
+    "errors": {
+     "text": "Error offsets are independent of input chunks.",
+     "source": {
+      "file": "Tmux/Protocol.lean",
+      "line": 80
+     },
+     "origin": "doc comment"
+    }
+   },
+   "evidence": {
+    "errors": {
+     "line": 80,
+     "text": "One byte of an ordered schema. Error offsets are independent of input chunks."
+    }
+   }
+  },
+  "Tmux.Query.decode": {
+   "behavior": {
+    "transport": {
+     "text": "Neither a socket nor a live reference can appear in the document.",
+     "source": {
+      "file": "Tmux/Query.lean",
+      "line": 145
+     },
+     "origin": "doc comment"
+    }
+   },
+   "evidence": {
+    "transport": {
+     "line": 145,
+     "text": "ill-typed operators. Neither a socket nor a live reference can appear in the document."
+    }
+   }
+  },
+  "Tmux.Selection.one?_eq_none_iff": {
+   "behavior": {
+    "errors": {
+     "text": "Ambiguity remains an error.",
+     "source": {
+      "file": "Tmux/Proofs/Selection.lean",
+      "line": 53
+     },
+     "origin": "doc comment"
+    }
+   },
+   "evidence": {
+    "errors": {
+     "line": 53,
+     "text": "Absence is successful only for the empty array. Ambiguity remains an error."
+    }
+   }
+  },
+  "Tmux.withConnection": {
+   "behavior": {
+    "errors": {
+     "text": "If hard linking fails, no commands are sent to an unpinned replacement.",
+     "source": {
+      "file": "Tmux/Internal/Engine.lean",
+      "line": 391
+     },
+     "origin": "doc comment"
+    },
+    "transport": {
+     "text": "The library removes its temporary socket link when the callback returns and invalidates all issued references.",
+     "source": {
+      "file": "Tmux/Internal/Engine.lean",
+      "line": 389
+     },
+     "origin": "doc comment"
+    }
+   },
+   "evidence": {
+    "errors": {
+     "line": 391,
+     "text": "If hard linking fails, no commands are sent to an unpinned replacement."
+    },
+    "transport": {
+     "line": 389,
+     "text": "Borrow an existing endpoint. The caller owns the daemon. The library removes its"
+    }
+   }
+  },
+  "Tmux.withConnectionReport": {
+   "behavior": {
+    "transport": {
+     "text": "The socket must be linkable into a private temporary directory on the same filesystem.",
+     "source": {
+      "file": "Tmux/Internal/Engine.lean",
+      "line": 384
+     },
+     "origin": "doc comment"
+    }
+   },
+   "evidence": {
+    "transport": {
+     "line": 384,
+     "text": "The socket must be linkable into a private temporary directory on the same filesystem."
+    }
+   }
+  },
+  "Tmux.withPrivateServer": {
+   "behavior": {
+    "boundedBy": {
+     "text": "A returned `Snapshot` remains readable, but its references expire at scope exit.",
+     "source": {
+      "file": "Tmux/Internal/Engine.lean",
+      "line": 405
+     },
+     "origin": "doc comment"
+    },
+    "cleanup": {
+     "text": "Use `withPrivateServerReport` when both the callback result and cleanup diagnostics matter.",
+     "source": {
+      "file": "Tmux/Internal/Engine.lean",
+      "line": 408
+     },
+     "origin": "doc comment"
+    }
+   },
+   "evidence": {
+    "boundedBy": {
+     "line": 405,
+     "text": "and exceptional returns stop the owned child and remove its directory. A returned"
+    },
+    "cleanup": {
+     "line": 408,
+     "text": "Use `withPrivateServerReport` when both the callback result and cleanup diagnostics"
+    }
+   }
+  }
+ }
+}

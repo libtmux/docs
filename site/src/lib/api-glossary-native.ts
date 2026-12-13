@@ -57,6 +57,17 @@ export const NATIVE_API_GLOSSARIES: Record<string, Record<string, Definition>> =
     attribute: term('A field of an OCaml record. Its module supplies the qualified name; the reference groups it under its declaring type.', 'OCaml type and exception definitions', 'https://ocaml.org/manual/5.5/typedecl.html#s:tydef'),
     exception: term('An OCaml exception constructor.', 'OCaml type and exception definitions', 'https://ocaml.org/manual/5.5/typedecl.html#s:tydef'),
   },
+  lean: {
+    struct: term('A Lean structure groups named fields into a single value.', 'Inductive types', 'https://lean-lang.org/doc/reference/4.36.0/The-Type-System/Inductive-Types/'),
+    enum: term('An inductive type lists the ways to build a value. Each constructor can take its own arguments.', 'Inductive types', 'https://lean-lang.org/doc/reference/4.36.0/The-Type-System/Inductive-Types/'),
+    typealias: term('An abbreviation gives a short, reducible name to another expression.', 'Lean definitions', 'https://lean-lang.org/doc/reference/4.36.0/Definitions/'),
+    property: term('A projection returns one named component of a structure.', 'Inductive types', 'https://lean-lang.org/doc/reference/4.36.0/The-Type-System/Inductive-Types/'),
+    function: term('A definition gives a Lean expression a name and a type. Its arguments can include implicit parameters.', 'Lean definitions', 'https://lean-lang.org/doc/reference/4.36.0/Definitions/'),
+    'lean-constructor': { ...term('Builds a value of an inductive type, such as one case of a query.', 'Inductive types', 'https://lean-lang.org/doc/reference/4.36.0/The-Type-System/Inductive-Types/'), label: kindLabel('lean-constructor') },
+    'lean-instance': { ...term('Supplies an implementation that Lean can find during type class synthesis.', 'Lean type classes', 'https://lean-lang.org/doc/reference/4.36.0/Type-Classes/'), label: kindLabel('lean-instance') },
+    'lean-theorem': { ...term('A proof of the stated proposition under its listed assumptions.', 'Lean definitions', 'https://lean-lang.org/doc/reference/4.36.0/Definitions/'), label: kindLabel('lean-theorem') },
+    package: term('Lake resolves the Git dependency named libtmux. Import Tmux to use its public declarations.', 'Lake', 'https://lean-lang.org/doc/reference/4.36.0/Build-Tools-and-Distribution/Lake/'),
+  },
   haskell: {
     typealias: term('A Haskell type synonym introduced with type, naming an existing type without creating a distinct data type.', 'Haskell type synonym declarations', 'https://www.haskell.org/onlinereport/haskell2010/haskellch4.html#x10-730004.2.2', 'CreatedSession, CreatedWindow and CreatedPane name the same CreatedEntities type.'),
     module: term('A named Haskell module that imports and exports declarations.', 'Haskell modules', 'https://www.haskell.org/onlinereport/haskell2010/haskellch5.html', 'A module qualifies names such as LibTmux.Id.parsePaneId. Documentation ownership by a data type does not add that type to the source name.'),

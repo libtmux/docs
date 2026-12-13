@@ -781,6 +781,26 @@ const OVERRIDES: Record<string, { unsettled?: Record<string, string> }> = {
 
 /** Place language-specific public helpers with the task they support. */
 const LANGUAGE_PLACEMENTS: Record<string, Record<string, string[]>> = {
+  // Protocol is the byte-level FORMAT decoder. Connection and ScopeReport
+  // describe ownership of a daemon even when the code runs offline.
+  lean: {
+    server: ['Tmux.Daemon', 'Tmux.Endpoint', 'Tmux.Connection', 'Tmux.ScopeReport', 'Tmux.withConnection',
+      'Tmux.withConnectionReport', 'Tmux.ConnectOptions', 'Tmux.PrivateOptions'],
+    snapshots: ['Tmux.Acquisition', 'Tmux.Listings', 'Tmux.Id', 'Tmux.Kind', 'Tmux.instToStringId', 'Tmux.Ref'],
+    session: ['Tmux.SessionOptions'],
+    window: ['Tmux.LinkRef', 'Tmux.WindowOptions'],
+    pane: ['Tmux.CaptureOptions', 'Tmux.SplitOptions'],
+    // A Plan is a serial list of pane commands in the core library.
+    commands: ['Tmux.NativeOutput', 'Tmux.Plan', 'Tmux.OnFailure', 'Tmux.PlanReport', 'Tmux.PaneStep',
+      'Tmux.RequestOptions', 'Tmux.StepResult'],
+    queries: ['Tmux.Selection'],
+    formats: [
+      'Tmux.decimal_bytes', 'Tmux.decimal?', 'Tmux.decimal?_toString',
+      ...['Bounds', 'Cell', 'Cursor', 'Reader', 'advance', 'argument', 'decode', 'decode_encodeRow', 'encodeField', 'encodeRow',
+        'expectedCell', 'expectedCells', 'feed', 'feed_append', 'feed_chunks', 'finish', 'octal?', 'problem']
+        .map((name) => `Tmux.Protocol.${name}`),
+    ],
+  },
   ocaml: {
     server: ['Libtmux_unix.Client', 'Libtmux_eio.Client', 'Libtmux.Endpoint', 'Libtmux.Generation', 'Libtmux.Source'],
     snapshots: ['Libtmux.Snapshot', 'Libtmux.Captured_text', 'Libtmux_unix.Rendered', 'Libtmux_eio.Rendered'],
@@ -978,6 +998,7 @@ const LANGUAGE_ORDER: Record<string, Record<string, string[]>> = {
     pane: ['LibTmux.Snapshot#t:Pane', 'LibTmux.Snapshot#t:PaneOccurrence', 'LibTmux.Snapshot#t:PaneRef', 'LibTmux.Id#t:PaneId'],
     client: ['LibTmux.Snapshot#t:Client', 'LibTmux.Snapshot#t:ClientAttachment'],
   },
+  lean: { server: ['Tmux.Connection', 'Tmux.withConnection', 'Tmux.withConnectionReport', 'Tmux.Endpoint', 'Tmux.Daemon'] },
   ocaml: { server: ['Libtmux_unix.Client', 'Libtmux_eio.Client', 'Libtmux.Endpoint', 'Libtmux.Source', 'Libtmux.Generation'] },
   julia: Object.fromEntries(Object.entries({
     server: ['Server', 'open_server', 'with_server', 'from_env', 'OwnedServer', 'ServerIdentity'],
@@ -1034,7 +1055,7 @@ function languageBucket(bucket: Bucket, port: string, root = bucket.id): Bucket 
 }
 
 export const NAV: Record<string, PortNav> = Object.fromEntries(
-  ['perl', 'powershell', 'julia', 'elixir', 'lisp', 'erlang', 'py', 'ruby', 'lua', 'ts', 'rs', 'go', 'java', 'clojure', 'kotlin', 'scala', 'fsharp', 'csharp', 'cxx', 'swift', 'ocaml', 'haskell', 'raku'].map((port) => [
+  ['perl', 'powershell', 'julia', 'elixir', 'lisp', 'erlang', 'py', 'ruby', 'lua', 'ts', 'rs', 'go', 'java', 'clojure', 'kotlin', 'scala', 'fsharp', 'csharp', 'cxx', 'swift', 'ocaml', 'haskell', 'lean', 'raku'].map((port) => [
     port,
     {
       port,

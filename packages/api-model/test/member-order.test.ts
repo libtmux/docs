@@ -47,9 +47,9 @@ function violations(compare: Compare): string[] {
       if (!listing?.parent) continue
       const ordered = [...children.get(listing.parent)!].sort(cmp)
         .filter((member) => memberTier(member, signals) !== 'parent')
-      // Erlang's snapshot module has three physical listings and one shared
-      // relationship traversal for both session windows and window panes.
-      const top = port === 'erlang'
+      // Erlang and Lean group physical listings and contextual traversals
+      // on one snapshot. The Lean test below checks all six in order.
+      const top = port === 'erlang' || port === 'lean'
         ? Math.max(TOP, ordered.filter((member) => memberTier(member, signals) === 'listing').length)
         : TOP
       const rank = ordered.indexOf(listing)
@@ -133,6 +133,17 @@ d('member order', () => {
       }
     }
     expect(checked, `${port} must exercise at least one real listing or query`).toBeGreaterThan(0)
+  })
+
+  it('keeps distinct server entities and both contextual traversals together on a Lean snapshot', () => {
+    const signals = memberSignals('lean')
+    const members = model('lean').symbols.filter((s) => s.parent === 'Tmux.Snapshot').sort(compareMembers(signals))
+    expect(members.slice(0, 7).map((s) => s.name)).toEqual([
+      'sessionFor?', 'sessions', 'windows', 'panes', 'attachedClients', 'panesIn', 'windowsLinkedTo',
+    ])
+    expect(members.slice(1, 7).map((s) => signals.listingConcepts.get(s.id))).toEqual([
+      'list-sessions', 'list-server-windows', 'list-server-panes', 'list-clients', 'list-panes', 'list-windows',
+    ])
   })
 
   it('leads a Lua Server, which has no sessions accessor, with its queries', () => {

@@ -18,6 +18,8 @@ import { apiDocLinkRewriter } from './port-documentation'
 import powershellNav from '../data/api/powershell.nav.json'
 import juliaNav from '../data/api/julia.nav.json'
 import elixirNav from '../data/api/elixir.nav.json'
+import leanNav from '../data/api/lean.nav.json'
+import leanModel from '../data/api/lean.json'
 import haskellNav from '../data/api/haskell.nav.json'
 import lispNav from '../data/api/lisp.nav.json'
 import powershellModel from '../data/api/powershell.json'
@@ -40,6 +42,7 @@ import tsNav from '../data/api/ts.nav.json'
 import cxxModel from '../data/api/cxx.json'
 import csharpModel from '../data/api/csharp.json'
 import goModel from '../data/api/go.json'
+import leanBehavior from '../data/api/lean.behavior.json'
 import goBehavior from '../data/api/go.behavior.json'
 import rsBehavior from '../data/api/rs.behavior.json'
 import { attachBehavior, type BehaviorSidecar } from './api-behavior'
@@ -77,6 +80,7 @@ export const API_MODELS: Record<string, ApiModel> = {
   powershell: powershellModel as unknown as ApiModel,
   julia: juliaModel as unknown as ApiModel,
   elixir: elixirModel as unknown as ApiModel,
+  lean: leanModel as unknown as ApiModel,
   haskell: haskellModel as unknown as ApiModel,
   lisp: lispModel as unknown as ApiModel,
   py: pyModel as unknown as ApiModel,
@@ -97,6 +101,7 @@ export const API_MODELS: Record<string, ApiModel> = {
 }
 
 // Doc-comment facts for the ports whose comments state completion, ownership and errors.
+attachBehavior(API_MODELS.lean, leanBehavior as unknown as BehaviorSidecar)
 attachBehavior(API_MODELS.go, goBehavior as unknown as BehaviorSidecar)
 attachBehavior(API_MODELS.rs, rsBehavior as unknown as BehaviorSidecar)
 
@@ -153,6 +158,7 @@ export const API_NAV: Record<string, PortNavData> = {
   powershell: powershellNav as unknown as PortNavData,
   julia: juliaNav as unknown as PortNavData,
   elixir: elixirNav as unknown as PortNavData,
+  lean: leanNav as unknown as PortNavData,
   haskell: haskellNav as unknown as PortNavData,
   lisp: lispNav as unknown as PortNavData,
   py: pyNav as unknown as PortNavData,
@@ -182,6 +188,7 @@ export const PORT_NAME: Record<string, string> = {
   julia: 'Julia',
   elixir: 'Elixir',
   haskell: 'Haskell',
+  lean: 'Lean',
   lisp: 'Common Lisp',
   py: 'Python',
   ruby: 'Ruby',

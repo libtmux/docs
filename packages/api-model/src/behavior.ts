@@ -12,10 +12,16 @@
  */
 import type { ApiSymbol, Behavior, BehaviorFact } from './model.ts'
 
-export type CommentStyle = 'go' | 'rust'
+export type CommentStyle = 'go' | 'rust' | 'lean'
 
 /** Languages whose doc comments this reads, and how a doc comment line starts. */
-const PREFIX: Record<CommentStyle, RegExp> = { go: /^\s*\/\/ ?/, rust: /^\s*\/\/\/ ?/ }
+const PREFIX: Record<CommentStyle, RegExp> = { go: /^\s*\/\/ ?/, rust: /^\s*\/\/\/ ?/, lean: /^\s*\/-- ?/ }
+
+/** A Lean range begins at its docstring. Keep original line numbers while removing Verso roles. */
+export function evidenceText(raw: string, style: CommentStyle): string {
+  const text = raw.replace(PREFIX[style], '')
+  return style === 'lean' ? text.replace(/\s*-\/\s*$/, '').replace(/\{(?:name|lit|module|lean)\}(?=`)/g, '') : text
+}
 
 export interface Sentence {
   text: string
@@ -49,6 +55,15 @@ const REQUIRES = /\b(?:requires?|needs?|since|from|before) tmux (\d+(?:\.\d+)+[a
 /** The doc comment directly above a declaration, line by line, without its comment markers. */
 export function docCommentAbove(lines: string[], declarationLine: number, style: CommentStyle): { line: number; text: string }[] {
   const out: { line: number; text: string }[] = []
+  if (style === 'lean') {
+    if (!PREFIX.lean.test(lines[declarationLine - 1] ?? '')) return out
+    for (let index = declarationLine - 1; index < lines.length; index++) {
+      const raw = lines[index]!
+      out.push({ line: index + 1, text: evidenceText(raw, style) })
+      if (/-\/\s*$/.test(raw)) return out
+    }
+    return []
+  }
   for (let index = declarationLine - 2; index >= 0; index--) {
     const raw = lines[index] ?? ''
     if (style === 'rust' && /^\s*#\[.*\]\s*$/.test(raw)) continue
@@ -201,7 +216,7 @@ export function verifyBehavior(symbol: ApiSymbol, behavior: Behavior, lines: str
     const raw = lines[fact.source.line - 1]
     if (raw === undefined) { problems.push(`${nameOf(symbol)} ${row}: line ${fact.source.line} is past the end of ${fact.source.file}`); continue }
     if (fact.source.file !== symbol.source.file) { problems.push(`${nameOf(symbol)} ${row}: cites ${fact.source.file}, not the declaration's file`); continue }
-    const line = squash(raw.replace(PREFIX[style], ''))
+    const line = squash(evidenceText(raw, style))
     if (origin === 'signature') {
       if (fact.source.line !== symbol.source.line) problems.push(`${nameOf(symbol)} ${row}: a signature fact cites the declaration line`)
     } else if (origin === 'curated') {

@@ -37,6 +37,7 @@ export const PORT_NAME: Record<string, string> = {
   julia: 'Julia',
   elixir: 'Elixir',
   haskell: 'Haskell',
+  lean: 'Lean',
   lisp: 'Common Lisp',
 }
 

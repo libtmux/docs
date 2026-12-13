@@ -310,7 +310,8 @@ describe('major tmux object domains', () => {
     const model = API_MODELS[port]!
     const branches = membersByType(port)
     const compare = compareMembers(memberSignals(port, mentions.mentions))
-    const primaryNames = port === 'lisp' ? ['client', 'session', 'window', 'pane', 'snapshot'] : ['Server', 'Session', 'Window', 'Pane', 'Client', 'Snapshot']
+    const primaryNames = port === 'lean' ? ['Connection', 'Session', 'Window', 'WindowLink', 'Pane', 'AttachedClient', 'Snapshot']
+      : port === 'lisp' ? ['client', 'session', 'window', 'pane', 'snapshot'] : ['Server', 'Session', 'Window', 'Pane', 'Client', 'Snapshot']
     const owners = model.symbols.filter((symbol) => ['powershell', 'clojure', 'erlang'].includes(port)
       ? symbol.kind === 'module'
       : port === 'haskell' ? OWNER_KINDS.has(symbol.kind)

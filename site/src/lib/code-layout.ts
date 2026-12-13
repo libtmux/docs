@@ -313,8 +313,46 @@ export function supportsCSignatures(symbol: ApiSymbol, language?: string): boole
   })
 }
 
+/**
+ * Wrap only whitespace between Lean tokens. Quoted identifiers, strings
+ * and references keep their spelling. Clipboard and Markdown share this
+ * layout while the JSON view always retains the compiler's original text.
+ */
+async function leanLayout(id: string, entry: Signature): Promise<CodeLayout> {
+  const { util } = await import('prettier')
+  if (!entry.raw || !entry.nativeSpans || entry.nativeSpans.map((s) => s.text).join('') !== entry.raw) {
+    throw new Error(`Invalid native Lean signature for ${id}`)
+  }
+  const limit = CODE_COLUMNS.api
+  const spans: NonNullable<Signature['nativeSpans']> = []
+  let columns = 0
+  let space = ''
+  for (const span of entry.nativeSpans) {
+    const words = span.declaration || span.target ? [span.text]
+      : span.text.match(/(?:«[^»]*»|"(?:\\.|[^"\\])*"|[^\s"«])+|\s+|./gu) ?? []
+    for (const word of words) {
+      if (/^\s+$/u.test(word)) { space += word; continue }
+      const size = util.getStringWidth(word)
+      if (space.length) {
+        const wrap = space.includes('\n') || columns + size + space.length > limit
+        spans.push({ text: wrap ? '\n  ' : space })
+        columns = wrap ? 2 : columns + space.length
+        space = ''
+      }
+      spans.push({ ...span, text: word })
+      columns += size
+    }
+  }
+  const text = spans.map((s) => s.text).join('')
+  return { text, nativeSpans: spans, limit, failures: await codeWidthFailures(text, 'api') }
+}
+
 /** Prepare one layout per overload for both HTML and the Markdown twin. */
 export async function apiSignatureLayouts(symbol: ApiSymbol, language?: string): Promise<Map<Signature, CodeLayout>> {
+  if (language === 'lean') {
+    return new Map(await Promise.all(symbol.signatures.map(async (signature) =>
+      [signature, await leanLayout(symbol.id, signature)] as const)))
+  }
   if (language === 'haskell') {
     const { haskellSignatureLayout } = await import('./haskell-code-layout.ts')
     return new Map(await Promise.all(symbol.signatures.map(async (signature) =>

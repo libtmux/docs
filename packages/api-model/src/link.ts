@@ -4,6 +4,7 @@ import { symbolEntries, type InventoryEntry } from './inventory.ts'
 import type { ApiProduct, ApiSource, ApiSymbol, Param, Signature, SymbolKind, TypeParameter } from './model.ts'
 import { cargoFeatureHref, documentedFeature } from './cargo-features.ts'
 import { builtinHref, CURATED_BEFORE_INVENTORY, ELIXIR_STDLIB_MODULES, elixirStdlibHref, NOT_THE_JDKS } from './builtins.ts'
+import { leanNames } from './languages/lean.ts'
 import { neverLinks } from './never-links.ts'
 import { qualifiedNameOf } from './modules.ts'
 import { findTopLevel, splitTopLevel, typeParametersOf } from './type-params.ts'
@@ -1245,13 +1246,18 @@ export class SymbolIndex {
     return spans.map((span) => {
       if (span.kind === 'link' && this.docHref) return { ...span, href: this.docHref(span.href) }
       if (span.kind !== 'ref') return span
+      // A Lean term such as `.ok none` is one literal. Resolving each word separately
+      // can send readers to an unrelated field named `ok` and the predicate `Selection.none`.
+      if (this.lang === 'lean' && (/^\./.test(span.target) || /\s/.test(span.target) && !span.target.includes('«'))) {
+        return { kind: 'code' as const, text: span.label }
+      }
       const resolved = this.resolve(span.target, span.role, context)
       const lone = /^([A-Za-z_$][\w$]*)(\(.*\))?$/s.exec(span.target)
       const link = lone && this.isAnotherOwnersMember(lone[1]!, resolved, context, this.isCall(lone[2] ?? '')) ? undefined : resolved
       // A `typeparam` reference that names nothing in scope is a literal, not a lookup of a global. So is a Raku span that names
       // nothing whole: a name has hyphens and an adverb a leading colon (`:deadline(Instant)`), which the literal tokenizer reads as
       // operators between other names, so it would link `deadline` to the member of another class.
-      return !link && (span.role === 'typeparam' || this.lang === 'raku') ? { kind: 'code' as const, text: span.label } : { ...span, link }
+      return !link && (span.role === 'typeparam' || this.lang === 'raku' || this.lang === 'lean') ? { kind: 'code' as const, text: span.label } : { ...span, link }
     })
   }
 
@@ -1493,6 +1499,37 @@ export class SymbolIndex {
     return [{ text: ident, ...(builtin ? { link: { href: builtin, external: true } } : {}) }]
   }
 
+  /**
+   * In a dependent argument, only earlier parameters are in scope. Use the
+   * first occurrence of a repeated annotation so every such link is valid.
+   * A fully qualified library type keeps its compiler identity.
+   */
+  private leanTypeSpans(annotation: string, context?: ApiSymbol, signature?: Signature): TypeSpan[] {
+    const sig = signature ?? context?.signatures?.[0]
+    const params = sig?.params ?? []
+    const at = params.findIndex((param) => param.type === annotation)
+    const bound = new Set(params.slice(0, at < 0 ? params.length : at).map((param) => param.name))
+    const spans: TypeSpan[] = []
+    let offset = 0
+    for (const match of leanNames(annotation)) {
+      if (match.index > offset) spans.push({ text: annotation.slice(offset, match.index), nonReference: true })
+      const text = match[0]
+      if (context && bound.has(text)) {
+        const anchor = encodeURIComponent(parameterId(context, text))
+        spans.push({ text, link: { href: `${this.hrefFor(context).split('#')[0]}#${anchor}`, external: false } })
+      } else if (text.startsWith('Tmux.')) {
+        const symbol = this.byDeclared.get(text)
+        spans.push({ text, link: symbol && { href: this.hrefFor(symbol), symbol, external: false } })
+      } else {
+        const href = builtinHref('lean', text)
+        spans.push({ text, ...(href ? { link: { href, external: true } } : {}) })
+      }
+      offset = match.index + text.length
+    }
+    if (offset < annotation.length) spans.push({ text: annotation.slice(offset), nonReference: true })
+    return spans
+  }
+
   /** Consume exact compiler ranges; literal gaps never introduce a guessed type. */
   private erlangTypeSpans(annotation: string, context?: ApiSymbol, signature?: Signature): TypeSpan[] {
     const candidates = (signature ? [signature] : context?.signatures ?? []).flatMap((entry) => [
@@ -1558,6 +1595,7 @@ export class SymbolIndex {
    * makes those all work without a grammar for type syntax.
    */
   linkType(annotation: string, context?: ApiSymbol, signature?: Signature): TypeSpan[] {
+    if (this.lang === 'lean') return this.leanTypeSpans(annotation, context, signature)
     if (this.lang === 'erlang') return this.erlangTypeSpans(annotation, context, signature)
     if (neverLinks(annotation)) return [{ text: annotation }]
     if (this.lang === 'lisp') return this.lispType(annotation, context, signature)
