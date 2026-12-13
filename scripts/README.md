@@ -113,6 +113,64 @@ The preflight verifies the ref, SHA, checkout HEAD, native export, API model,
 staged guides, examples, manifest identity, canonical URLs, and robots policy
 before producing the version subtree.
 
+## Lean library builds
+
+Use the [Lean contributor instructions](../.github/CONTRIBUTING.md#rebuild-the-lean-reference-and-the-lake-example)
+to produce `.lake/lean-api.json` in a clean library checkout. The
+[model importer](../packages/api-model/src/languages/lean.ts) preserves
+each declaration's full name, import, signature, binder information and
+source range. The [operation checks](../packages/api-model/src/languages/lean-claims.ts)
+validate the compatibility table against those public names.
+
+After changing an integrated pin and running the exporter, regenerate
+the source data in this order. Keep both checkout variables exported.
+
+```sh
+node scripts/gen-api-model.mjs --port lean
+node scripts/stage-port-docs.mjs --port lean --from-source --refresh-cache
+node scripts/gen-api-model.mjs --port lean --nav
+node scripts/gen-api-sources.mjs --port lean --source-bound
+node scripts/gen-api-behavior.mjs --source-bound lean
+node scripts/gen-tmux-usage.mjs --ports lean --source
+node scripts/gen-mentions.mjs
+node scripts/gen-api-model.mjs --port lean --check
+node scripts/stage-port-docs.mjs --port lean --cached --check
+```
+
+Check the new [program links](../site/src/content/docs/ports/lean/examples/index.md),
+[install snippet](../site/src/lib/ports.ts) and [command evidence](tmux-usage/claims.json).
+The [Lean scanner](lib/tmux-usage-lean.mjs) uses declaration ranges and
+source digests to locate sends. A changed command string requires review.
+The links for `Selection.one` and `Selection.one?` must still lead to
+different declarations. The [output test](../site/test/lean-pages.test.ts)
+checks every HTML anchor and Markdown source range against the compiler
+model. The [reference verifier](lib/api-identities.mjs) also checks the
+signature at a Lean manual link. A Verso anchor such as `Bool___false`
+can name the block for a type and all its constructors.
+
+For an isolated local preview of that library, run the following from
+the repository root. `latest` is the default while the port has no
+stable release. The [reusable workflow](../.github/workflows/port-docs.yml)
+supplies the version, ref, default status and alias target for CI.
+
+```sh
+(
+  set -eu
+  export LIBTMUX_DOCS_PORT=lean LIBTMUX_DOCS_VERSION=latest
+  export LIBTMUX_DOCS_VERSION_KIND=trunk LIBTMUX_DOCS_IS_DEFAULT=true
+  export LIBTMUX_DOCS_SOURCE_REF=HEAD
+  export LIBTMUX_DOCS_SOURCE_SHA=$(git -C "$LIBTMUX_DOCS_CHECKOUT_LEAN" rev-parse HEAD)
+  ./scripts/build-site.sh --ports lean --versions latest --skip-shell --skip-pagefind
+  LIBTMUX_DOCS_TEST_SOURCE_ONLY=0 pnpm --filter @libtmux/site exec vitest run test/lean-pages.test.ts
+)
+```
+
+Open `/en/lean/latest/` on the [local server](../.github/CONTRIBUTING.md#building-and-previewing).
+Verify the Git revision in `lakefile.toml`, run the displayed files,
+and compare both source and Markdown views of the reference. This
+target replaces the local output tree with one port. Use the full
+publication audit to check other ports' links and the search index.
+
 ## Checks
 
 ### Versioned tmux manual
