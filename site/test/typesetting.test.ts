@@ -50,6 +50,7 @@ describe('heading scale', () => {
     expect([h1['font-size'], h1['line-height'], h1['font-weight']]).toEqual(['2rem', '2.375rem', '600'])
     expect([h2['font-size'], h2['line-height'], h2['font-weight']]).toEqual(['1.5rem', '2rem', '600'])
     expect([h3['font-size'], h3['line-height'], h3['font-weight']]).toEqual(['1.125rem', '1.625rem', '600'])
+    expect(rule('.prose h1#_top')['margin-top']).toBe('0')
   })
 
   it('makes the glossary headings descend from the page title', () => {

@@ -459,6 +459,7 @@ const breadcrumbs = withSidebarBreadcrumbs(requestedBreadcrumbs ?? (product && p
 </BaseLayout>
 
 <style>
+  .docs-shell { padding-top: var(--space-3); }
   @media (height <= 30rem) {
     .docs-product-home { padding-block: var(--space-3); }
     .docs-product-home :global([data-page-toolbar]) { margin-bottom: var(--space-1); }
@@ -520,7 +521,7 @@ const breadcrumbs = withSidebarBreadcrumbs(requestedBreadcrumbs ?? (product && p
 
 <style>
   .docs-reference-navigation { display: grid; grid-template-columns: minmax(0, 1fr); padding-block: 0; }
-  .docs-reference-navigation > main { padding-block: 1.5rem; }
+  .docs-reference-navigation > main { padding-block: var(--space-3) var(--space-6); }
   @media (min-width: 56rem) {
     .docs-reference-navigation { grid-template-columns: 16rem minmax(0, 1fr); }
   }
@@ -539,7 +540,7 @@ const breadcrumbs = withSidebarBreadcrumbs(requestedBreadcrumbs ?? (product && p
     }
     .docs-has-toc:not(.docs-reference-navigation) > [data-toc-rail] {
       position: absolute;
-      inset-block: 1.5rem;
+      inset-block: var(--space-3) var(--space-6);
       inset-inline-end: 1.25rem;
     }
   }
