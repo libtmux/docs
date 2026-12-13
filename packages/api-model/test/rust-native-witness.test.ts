@@ -279,6 +279,8 @@ entry = dict(socket='/private/socket', pane='%7', statuses=[0] * 5,
 changes = [dict(statuses=[0, 0, 1, 0, 0]), dict(statuses=[0, 0, None, 0, 0]),
            dict(afterHex=b'changed\\n'.hex()), dict(libraryStdoutHex=b'other\\n'.hex()),
            dict(generationAfterHex=b'124 456 %7\\n'.hex()),
+           dict(guardGenerationHex=b'124 456 %7\\n'.hex()),
+           dict(guardGenerationHex=b'123 460 %7\\n'.hex()),
            dict(generationAfterHex=b'123 456 %7'.hex()), dict(pane='%8')]
 for candidates in [[], *[[entry, dict(entry, **change)] for change in changes]]:
     try:
@@ -286,7 +288,41 @@ for candidates in [[], *[[entry, dict(entry, **change)] for change in changes]]:
     except ValueError:
         continue
     raise AssertionError(candidates)
-print(json.dumps(len(changes) + 1))`)).toBe(8)
+print(json.dumps(len(changes) + 1))`)).toBe(10)
+  })
+
+  it('checks the daemon generation of a conditional pane capture', () => {
+    expect(python(`
+import os, pathlib, subprocess, sys, tempfile
+with tempfile.TemporaryDirectory(prefix='guarded-capture-') as temporary:
+    root = pathlib.Path(temporary)
+    binary = root / 'tmux'
+    binary.write_text('#!' + sys.executable + '\\nimport sys\\n'
+                      'print("123 456 %7" if "display-message" in sys.argv else "screen")\\n')
+    binary.chmod(0o700)
+    env = dict(os.environ, LIBTMUX_TEST_TMUX=str(binary))
+    matches = '#{&&:#{==:#{pid},123},#{==:#{start_time},456}}'
+    read = 'if-shell -F -t %7 "#{pane_id}" "" "}" ; capture-pane -p -t %7'
+    direct = ['capture-pane', '-p', '-t', '%7']
+    earlier = ['if-shell', '-F', '-t', '%7', '#{pane_id}', '', '}', ';']
+    assert sandbox.capture_target([*earlier, *direct]) == ('%7', None)
+    assert sandbox.capture_target(['display-message', '-p', *direct]) is None
+    condition = ['if-shell', '-F', matches]
+    assert sandbox.capture_target([*condition, 'display-message -p screen', read]) is None
+    assert sandbox.capture_target([*condition, 'display-message -p "' + read + '"', '']) is None
+    wrong = read.replace('capture-pane -p -t %7', 'capture-pane -p -t %8')
+    assert sandbox.capture_target([*condition, wrong, '']) is None
+    output = root / 'record'
+    args = ['-S', str(root / 'unused.sock'), '-N', *condition, read, 'run-shell -C refused']
+    result = subprocess.run([sys.executable, sandbox.__file__, '--output-dir', str(output),
+                             '--require-capture', '--', 'tmux', *args], env=env, capture_output=True)
+    record = json.loads((output / 'result.json').read_bytes())
+    assert result.returncode == 0 and record['passed'] and result.stdout == b'screen\\n', record
+    trace = json.loads((output / 'tmux-commands.jsonl').read_text())
+    assert trace['args'] == args
+    capture = json.loads((output / 'native-captures.jsonl').read_text())
+    assert bytes.fromhex(capture['guardGenerationHex']) == b'123 456 %7\\n'
+    print(json.dumps(True))`)).toBe(true)
   })
 
   it('records an unmodified command through the standalone stdlib entrypoint', () => {
