@@ -24,6 +24,12 @@ describe('the type scale and measure (15-typesetting)', () => {
     expect(css).toMatch(/max-width: var\(--measure-reference, 100ch\)/)
   })
 
+  it('balances the client description above the member links', () => {
+    const lead = rule('.api-reference-content:has(.api-client-switch) .api-overview .gp-sphinx-api-description > p:first-of-type')
+    expect(lead).toContain('text-wrap: balance')
+    expect(rule('.api-directory .api-directory__guidance')).toContain('font-size: var(--text-sm)')
+  })
+
   it('sets a collection heading 24/32 and a subsection 18/26, both at 600', () => {
     expect(css).toMatch(/\.api-reference-content > section > h2\.api-section-heading \{[^}]*font-size: 1\.5rem;[^}]*line-height: 2rem;[^}]*font-weight: 600/)
     expect(css).toMatch(/\.api-reference-content \.prose h3,\s*\.api-source-path h3 \{[^}]*font-size: 1\.125rem;[^}]*line-height: 1\.625rem;[^}]*font-weight: 600/)

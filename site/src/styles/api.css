@@ -1630,7 +1630,7 @@ a.api-doc-link[data-api-kind]:not(.api-mention--chip):hover { text-decoration-st
   grid-area: guidance;
   margin: .3rem 0 0;
   padding: 0;
-  font-size: .8125rem;
+  font-size: var(--text-sm);
   line-height: 1.6;
   color: var(--color-foreground-secondary);
 }
@@ -1728,6 +1728,10 @@ a.api-doc-link.is-cross-lit:not(.api-mention--chip):not(:has(.api-literal--link)
 }
 .api-reference-content .gp-sphinx-api-example-intro {
   max-width: var(--measure-prose);
+  text-wrap: balance;
+}
+/* A link near the end of a line can jump a full column when Plex loads. */
+.api-reference-content:has(.api-client-switch) .api-overview .gp-sphinx-api-description > p:first-of-type {
   text-wrap: balance;
 }
 /* Section headings that stand alone. The Members and Fields bars are panels and keep the panel scale. */
