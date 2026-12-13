@@ -16,34 +16,25 @@ output you expect before you capture it. The blocking client uses
 
 ## Capture with the blocking client
 
-[libtmux 0.2.0](https://crates.io/crates/libtmux/0.2.0) includes the blocking
-client by default. Enable the `tokio` feature to use the async client. The
-[first script](https://github.com/libtmux/libtmux-rs/blob/f35a93d58170b530c36d90d1a6f35d08c93e7340/crates/libtmux/examples/first_script.rs)
-below uses a newer revision that also exports `PaneWait` and `Server` at the
-crate root. With 0.2.0, keep `use libtmux::NewSession;` and import the
-[blocking types](https://github.com/libtmux/libtmux-rs/blob/c7b3e563a915fef16e2a6f2e0165508dd699c268/crates/libtmux/src/lib.rs#L65-L70)
-with `use libtmux::blocking::{PaneWait, Server};`.
-
-On Unix with Rust 1.85 or newer, Cargo and tmux 3.3a or newer, start in an
-empty directory.
+[libtmux 0.2.0](https://crates.io/crates/libtmux/0.2.0) enables the blocking
+client by default. On Unix with Rust 1.85 or newer, Cargo and tmux 3.3a or
+newer, start in an empty directory.
 
 ```console
-$ cargo init --name libtmux-capture &&
-  cargo add --git https://github.com/libtmux/libtmux-rs \
-    --rev f35a93d58170b530c36d90d1a6f35d08c93e7340 libtmux
+$ cargo init --name libtmux-capture
+$ cargo add libtmux@0.2.0
 ```
 
-Replace the contents of the file below. The program waits up to five seconds for
-`ready` before it reads the screen. `with_session` removes the session
-when the closure returns, including on error.
+Replace `src/main.rs` with this program. It waits up to five seconds for
+`ready` before it reads the screen. `with_session` removes the session when
+the closure returns, including on error.
 
 ```rust title="src/main.rs"
-//! List sessions, create one with cleanup and read its pane, without a runtime.
-
 use std::error::Error;
 use std::time::Duration;
 
-use libtmux::{NewSession, PaneWait, Server};
+use libtmux::NewSession;
+use libtmux::blocking::{PaneWait, Server};
 
 fn main() -> Result<(), Box<dyn Error>> {
     let socket = std::env::args_os()
@@ -86,7 +77,7 @@ $ (
   set -eu
   dir=$(mktemp -d /tmp/capture.XXXXXXXX)
   socket="$dir/tmux"
-  trap 'tmux -S "$socket" kill-server; rm -f "$socket"; rmdir "$dir"' EXIT
+  trap 'tmux -S "$socket" kill-server; unlink "$socket"; rmdir "$dir"' EXIT
   tmux -S "$socket" -f /dev/null new-session -ds fixture
   cargo run --quiet -- "$socket"
 )
@@ -103,11 +94,12 @@ pane printed: ready
 
 ## Capture with Tokio
 
-[Capture pane output](../../examples/capture-pane-output/) runs on `libtmux`
-0.1.2 and uses [`tokio::time::timeout`](https://docs.rs/tokio/latest/tokio/time/fn.timeout.html)
-to bound the task. It matches `libtmux capture ready` as a complete line,
-so the echoed command cannot satisfy the check. It creates and cleans up
-its own tmux server.
+Enable the `tokio` feature and import `libtmux::tokio::Server`. The
+[Tokio capture example](../../examples/capture-pane-output/) calls
+`pane.capture().await?` and uses [`tokio::time::timeout`](https://docs.rs/tokio/latest/tokio/time/fn.timeout.html)
+to bound the wait. It matches `libtmux capture ready` as a complete line so
+the echoed command cannot satisfy the check. It starts and stops its own
+tmux server.
 
 ## Visible pane vs. scrollback
 

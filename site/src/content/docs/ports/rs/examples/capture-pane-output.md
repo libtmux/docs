@@ -14,10 +14,10 @@ A pane runs asynchronously: sending a command does not mean its output is
 already on screen. Capture repeatedly until the expected line appears, with a
 deadline so a failed command cannot leave the program waiting forever.
 
-This complete program creates a private tmux server, captures its output, and
-cleans up. Follow the [setup and run instructions](#setup-and-run) below. You need
-tmux 3.3a or newer and a Unix environment; no existing tmux session is
-required.
+This example uses the Tokio client in `libtmux` 0.2.0. It starts a private
+tmux server and stops it after the capture. You need tmux 3.3a or newer and
+a Unix environment. The [setup instructions](#setup-and-run) include the
+Cargo features for this client.
 
 ## Read what's on screen
 
@@ -29,7 +29,8 @@ line. Matching the whole line avoids mistaking the echoed command for its output
 use std::error::Error;
 use std::time::Duration;
 
-use libtmux::{NewSessionOptions, Server};
+use libtmux::NewSession;
+use libtmux::tokio::Server;
 use tokio::time::{sleep, timeout};
 
 #[tokio::main]
@@ -41,11 +42,13 @@ async fn main() -> Result<(), Box<dyn Error>> {
         .build()?;
 
     let captured = timeout(Duration::from_secs(5), async {
-        let session = server
-            .new_session(NewSessionOptions::new("capture").command("env ENV=/dev/null sh"))
+        let created = server
+            .new_session(NewSession::new("capture").command("env ENV=/dev/null sh"))
             .await?;
-        let panes = session.panes().await?;
-        let pane = panes.first().ok_or("the session has no pane")?;
+        let pane = server
+            .pane_by_id(&created.pane().id())
+            .await?
+            .ok_or("the pane closed")?;
         pane.send_line("printf '\\nlibtmux capture ready\\n'").await?;
         loop {
             let lines = pane.capture().await?;
@@ -86,10 +89,8 @@ explains why sending and waiting are separate operations.
 
 ## Setup and run
 
-Use an empty directory. Cargo installs `libtmux` 0.1.2 from crates.io.
-
-Save the program as `src/main.rs` and this file as `Cargo.toml`. Use Rust
-1.97.1 with rustup.
+In an empty directory, save the program as `src/main.rs` and this file as
+`Cargo.toml`. Use Rust 1.97.1 with rustup.
 
 ```toml title="Cargo.toml"
 [package]
@@ -98,7 +99,7 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-libtmux = "=0.1.2"
+libtmux = { version = "=0.2.0", features = ["tokio"] }
 tempfile = "3.27.0"
 tokio = { version = "1.53.1", features = ["macros", "rt-multi-thread", "time"] }
 ```
@@ -111,5 +112,5 @@ $ cargo +1.97.1 run
 
 ## Where this comes from
 
-This program uses `libtmux` 0.1.2 from crates.io. Its [source](https://github.com/libtmux/libtmux-rs/tree/15cfa2b1845d9894c93d8025d8b83e75d756f073/crates/libtmux)
-is on GitHub.
+The [libtmux crate](https://github.com/libtmux/libtmux-rs/tree/c7b3e563a915fef16e2a6f2e0165508dd699c268/crates/libtmux)
+exports the asynchronous client under `libtmux::tokio`.
