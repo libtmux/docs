@@ -92,19 +92,21 @@ export async function checkNavigationBeforeAnalytics(browser, base) {
 }
 
 async function checkNoticeAlignment(page, centered = false) {
-  const { noticeLeft, contentLeft, artworkLeft } = await page.evaluate((landing) => {
+  const { noticeLeft, contentLeft, pickerLeft } = await page.evaluate((landing) => {
     const badge = [...document.querySelectorAll('.prerelease-notice__badge')].find((element) => element.checkVisibility())
     const content = document.querySelector(landing ? 'main' : '.site-header__mark')
-    const artwork = document.querySelector('[data-documentation-context] [data-surface-picker] > summary .surface-artwork')
+    const summary = document.querySelector('[data-documentation-context] [data-surface-picker] > summary')
+    const artwork = summary?.querySelector('.surface-artwork')
+    const start = artwork?.getClientRects().length ? artwork : summary?.querySelector('.surface-current')
     return {
       noticeLeft: badge.getBoundingClientRect().left,
       contentLeft: content.getBoundingClientRect().left + (landing ? parseFloat(getComputedStyle(content).paddingLeft) : 0),
-      artworkLeft: artwork?.getBoundingClientRect().left,
+      pickerLeft: start?.getBoundingClientRect().left,
     }
   }, centered)
   assert(Math.abs(noticeLeft - contentLeft) <= 1, `${page.url()}: notice at ${noticeLeft}px aligns with ${centered ? 'landing content' : 'documentation header'} at ${contentLeft}px`)
-  if (artworkLeft !== undefined) {
-    assert(Math.abs(noticeLeft - artworkLeft) <= 1, `${page.url()}: notice at ${noticeLeft}px aligns with documentation artwork at ${artworkLeft}px`)
+  if (pickerLeft !== undefined) {
+    assert(Math.abs(noticeLeft - pickerLeft) <= 1, `${page.url()}: notice at ${noticeLeft}px aligns with the documentation picker at ${pickerLeft}px`)
   }
 }
 
@@ -123,10 +125,11 @@ async function checkContextControls(page) {
           selector: element.matches('.documentation-context-selectors .doc-picker > summary'),
           reachable: element.contains(hit), coveredBy: hit?.outerHTML.slice(0, 180) }
       }).filter(({ width, height }) => width > 0 && height > 0)
-    return { height: bar.getBoundingClientRect().height, controls }
+    const pickerHeight = matchMedia('(width < 30rem), (pointer: coarse)').matches ? 44 : 36
+    return { height: bar.getBoundingClientRect().height, controls, pickerHeight }
   })
   for (const [index, control] of layout.controls.entries()) {
-    if (control.selector) assert.equal(control.height, 36, `${page.url()}: ${control.name} matches the homepage's 36px controls`)
+    if (control.selector) assert.equal(control.height, layout.pickerHeight, `${page.url()}: ${control.name} uses the picker height for this screen`)
     assert(control.reachable, `${page.url()}: context control is reachable: ${JSON.stringify(control)}`)
     for (const other of layout.controls.slice(index + 1)) {
       const overlap = Math.min(control.x + control.width, other.x + other.width) - Math.max(control.x, other.x)
@@ -143,15 +146,14 @@ export async function checkContextSettings(page, javaScriptEnabled = true) {
   const settings = context.locator('[data-context-settings]')
   const back = context.locator('[data-context-settings-back]')
   const navigation = context.locator('.documentation-context-navigation > button')
-  // Below bp-phone the version and translation language fold into one trigger; below 22rem the navigation buttons fold in with them.
+  // Below bp-phone the version and translation language fold into one trigger.
   const compact = await page.evaluate(() => matchMedia('(max-width: 29.999rem)').matches)
-  const narrow = await page.evaluate(() => matchMedia('(max-width: 21.875rem)').matches)
   assert.equal(await toggle.isVisible(), javaScriptEnabled && compact, 'The version and language trigger appears on enhanced phone screens')
   if (!await toggle.isVisible()) {
     assert(await settings.isVisible(), 'Version and locale remain directly available without compact enhancement')
     return
   }
-  if (narrow) for (const button of await navigation.all()) assert(!await button.isVisible(), 'Narrow navigation controls live in the settings view')
+  for (const button of await navigation.all()) assert(await button.isVisible(), 'Navigation is available before opening settings')
   const before = await context.boundingBox()
   await toggle.focus()
   await page.keyboard.press('Enter')
@@ -188,13 +190,11 @@ export async function checkContextSettings(page, javaScriptEnabled = true) {
     await page.setViewportSize({ ...viewport, width: 641 })
     await drawerButton.click()
     await page.setViewportSize(viewport)
-    // Only below 22rem do the navigation buttons fold into the settings view, which must then open to keep the drawer's opener visible.
-    if (narrow) await context.locator(':scope[data-settings-open]').waitFor()
+    assert(!await settings.isVisible(), 'Resizing an open drawer keeps the product picker in place')
     await page.keyboard.press('Escape')
     await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))))
     assert(await drawerButton.isVisible(), 'Resizing an open drawer keeps its return control visible')
     assert(await drawerButton.evaluate((button) => button === document.activeElement), 'Drawer return focus survives a resize into compact mode')
-    await back.click()
   }
 }
 
@@ -338,7 +338,7 @@ export async function checkDocumentationNavigation(browser, base, complete = fal
       reader.setDefaultTimeout(process.env.CI ? 20000 : 10000)
       try {
         if (javaScriptEnabled) await reader.addInitScript((scheme) => localStorage.setItem('color-scheme', scheme), colorScheme)
-        for (const width of [320, 390, 641, 768, 1440, 1920]) {
+        for (const width of [320, 344, 350, 351, 390, 641, 768, 1440, 1920]) {
           await reader.setViewportSize({ width, height: 900 })
           await reader.goto(`${base}/go/latest/workspace/`, { waitUntil: 'load' })
           await checkNoticeAlignment(reader)
@@ -392,11 +392,7 @@ export async function checkDocumentationNavigation(browser, base, complete = fal
           if (width < 1024 && javaScriptEnabled) assert.equal(await reader.locator('#mobile-sidebar-toggle').getAttribute('aria-expanded'), 'false',
             'Changing sections closes the mobile drawer')
           if (javaScriptEnabled) {
-            if (width < 1024) {
-              const settings = reader.locator('[data-context-settings-toggle]')
-              if (await settings.isVisible()) await settings.click()
-              await reader.locator('#mobile-sidebar-toggle').click()
-            }
+            if (width < 1024) await reader.locator('#mobile-sidebar-toggle').click()
             const search = reader.locator('[data-section-search]:visible')
             await search.fill('troubleshoot')
             const links = reader.locator('.sidebar-nav:visible a:visible')

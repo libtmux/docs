@@ -48,8 +48,8 @@ const tmuxVersions = !port ? TMUX_VERSIONS.map((entry) => ({
       {/* Below 30rem the version and the translation language fold into this one trigger: "latest · EN". The stylesheet draws it from the first paint on a page with script (`[data-js]` on the root, set in the head), so binding the script moves nothing; without script its base rule hides it and the two pickers stay. */}
       <button type="button" class="context-settings-toggle" data-context-settings-toggle
         aria-label={`${t(locale, 'navigation.version')} ${version}, ${LOCALE_LABEL[locale]}. ${t(locale, 'navigation.change')}`}
-        aria-controls="documentation-settings documentation-navigation" aria-expanded="false">
-        <span class="context-settings-summary" aria-hidden="true">{version} · {locale.toUpperCase()}</span>
+        aria-controls="documentation-settings" aria-expanded="false">
+        <span class="context-settings-summary" aria-hidden="true"><span>{version}</span><span> · </span>{locale.toUpperCase()}</span>
       </button>
     </div>
     <div class="documentation-context-navigation" id="documentation-navigation"><slot name="navigation" /></div>
@@ -112,14 +112,18 @@ const tmuxVersions = !port ? TMUX_VERSIONS.map((entry) => ({
     .documentation-context[data-settings-open] .documentation-context-settings { display: flex; flex: 1; min-height: 2.5rem; }
     .documentation-context[data-settings-open] .context-settings-back { display: inline-flex; margin-right: auto; }
   }
-  /* Below 22rem there is no room for the navigation buttons beside the surface: they live in the settings view. */
+  /* Below 22rem the version and locale share a button as wide as a drawer opener. */
   @media (max-width: 21.875rem) {
-    .documentation-context-inner { min-height: 3rem; }
-    :global([data-js]) .documentation-context .documentation-context-navigation { display: none; }
-    .documentation-context[data-settings-open] .documentation-context-navigation:not(:empty) { display: flex; padding-right: var(--site-gutter); }
+    .documentation-context-inner { min-height: var(--context-height); }
+    .context-settings-toggle { width: var(--touch-target); padding: 0; }
+    .context-settings-summary { display: grid; gap: var(--space-1); }
+    .context-settings-summary span:first-child { overflow: hidden; text-overflow: ellipsis; }
+    .context-settings-summary span + span { display: none; }
+    .documentation-context :global(.surface-picker > summary > .surface-artwork) { display: none; }
+    .documentation-context-navigation { padding-right: var(--site-gutter); }
   }
   @media (max-width: 20rem) {
-    .documentation-context-selectors { padding-right: var(--site-gutter); }
+    .documentation-context:not([data-settings-open]) .documentation-context-navigation { padding-right: var(--space-1); }
     .context-settings-back { width: 2.25rem; padding: 0; }
     .context-settings-back span { display: none; }
   }

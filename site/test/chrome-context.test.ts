@@ -49,6 +49,7 @@ describe('the context trigger below bp-phone', () => {
   it('shows "latest · EN" as one trigger that names both and says it changes them', async () => {
     const toggle = (await render()).querySelector<HTMLButtonElement>('[data-context-settings-toggle]')!
     expect(toggle.getAttribute('aria-label')).toBe('Version latest, English. Change')
+    expect(toggle.getAttribute('aria-controls')).toBe('documentation-settings')
     const summary = toggle.querySelector('.context-settings-summary')!
     expect(summary.textContent).toBe('latest · EN')
     // The accessible name carries it; the short text is for sighted readers.
@@ -116,6 +117,11 @@ describe('the context strip below bp-phone, before its script runs', () => {
     expect(foldsAfterScript(strip), 'a script that sets data-settings-enhanced moves the selectors after the first paint').toBe(false)
     expect(phoneRules(strip)).toMatch(/:global\(\[data-js\]\) \.documentation-context \.documentation-context-settings \{ display: none; \}/)
     expect(phoneRules(strip)).toMatch(/:global\(\[data-js\]\) \.documentation-context \.context-settings-toggle \{ display: inline-flex; \}/)
+  })
+
+  it('keeps the drawer openers outside the version and language switcher on a narrow phone', () => {
+    expect(strip).not.toMatch(/\.documentation-context \.documentation-context-navigation \{ display: none;/)
+    expect(strip).toContain('.context-settings-summary { display: grid;')
   })
 
   it('leaves a page without script its two pickers: the trigger is hidden by its base rule, not by an attribute the script removes', () => {
