@@ -642,6 +642,11 @@ html[data-theme="purple"][data-theme-mode="dark"] {
     margin-bottom: 1rem;
   }
 
+  /* The page's lead title sits directly below the breadcrumb toolbar, which sets the gap. */
+  .prose h1#_top {
+    margin-top: 0;
+  }
+
   .prose h2 {
     font-size: 1.5rem;
     line-height: 2rem;

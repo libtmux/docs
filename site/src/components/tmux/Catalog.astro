@@ -98,7 +98,7 @@ const typeChips = kind ? catalogTypeCounts(tmuxCatalogEntries(version, kind)) : 
       treeLabel={`tmux ${model.version} ${CATALOG_TITLE.toLowerCase()}`} searchLabel="Find an option, hook or format variable"
       searchPlaceholder="Find a name"
       filters={[{ id: 'all', label: 'All' }, ...kinds.map((candidate) => ({ id: CATALOG_KINDS[candidate].segment, label: CATALOG_KINDS[candidate].label }))]} />
-    <div class="api-reference-content min-w-0 px-4 py-6 lg:px-6">
+    <div class="api-reference-content min-w-0 px-4 pt-3 pb-6 lg:px-6">
       <PageToolbar breadcrumbs={breadcrumbs} />
       <header id={entry ? 'api-overview' : undefined} class:list={[entry && 'api-reference-heading']}>
         {entry && <div class="api-reference-eyebrow">
