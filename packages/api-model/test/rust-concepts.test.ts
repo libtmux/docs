@@ -16,12 +16,14 @@ describe('source-bound Rust concept destinations', () => {
   })
 
   it('uses WindowLink actions in the new source and preserves Window actions in old releases', () => {
-    for (const [concept, method] of [['select-window', 'select'], ['move-window', 'move_to'], ['swap-window', 'swap_with']]) {
+    for (const [concept, method] of [['select-window', 'select'], ['move-window', 'move_to'], ['swap-window', 'swap_with'], ['unlink-window', 'unlink']]) {
       const current = symbol(`libtmux_tokio.window.WindowLink.${method}`, `libtmux_tokio.WindowLink.${method}`)
       const old = symbol(`window.Window.${method}`)
       expect(conceptTarget(CONCEPTS[concept], 'rs', [current])).toBe(current.publicId)
       expect(conceptTarget(CONCEPTS[concept], 'rs', [old])).toBe(old.publicId)
       expect(conceptsFor('rs', current.publicId!, current.id)).toContain(CONCEPTS[concept])
+      const unified = symbol(`libtmux.tokio.window.WindowLink.${method}`, `libtmux.tokio.WindowLink.${method}`)
+      expect(conceptTarget(CONCEPTS[concept], 'rs', [unified])).toBe(unified.publicId)
       expect(conceptsFor('rs', old.publicId!, old.id)).toContain(CONCEPTS[concept])
     }
   })
