@@ -65,6 +65,17 @@ describe('moving an exact member to the front', () => {
     expect(order(await boostExactMembers('open!', found))).toEqual(['marked', 'plain', 'other'])
   })
 
+  it('prefers an indexed spelling only when the whole name matches', async () => {
+    const guide = result('guide', 'Control mode')
+    const declaration = {
+      id: 'field',
+      data: async () => ({ meta: { title: 'Report.result', owner: 'Report', alias: 'Control.Report.result' } }),
+    }
+    const hits = [guide, declaration]
+    expect(order(await boostExactMembers('Control.Report.result', hits))).toEqual(['field', 'guide'])
+    expect(order(await boostExactMembers('Unrelated.Report.result', hits))).toEqual(['guide', 'field'])
+  })
+
   it('leaves a plain word alone and reads nothing', async () => {
     const found = list()
     expect(order(await boostExactMembers('capture', found))).toEqual(['a', 'b', 'c', 'd'])

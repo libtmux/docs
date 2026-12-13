@@ -48,7 +48,8 @@ export function namesMember(query: readonly string[], owner: string, leaf: strin
  * Prefer the spelling a reader typed, then a match on the words in any
  * order. Pagefind's order breaks ties. Only read the first `window` results.
  * A plain word needs no extra reads. A suffix such as the `?` in `one?`
- * identifies a member even when the reader omits the owner.
+ * identifies a member even when the reader omits the owner. An indexed
+ * alias covers spellings such as `Control.Report.result` after `open Tmux`.
  */
 export async function boostExactMembers<T extends RankableResult>(query: string, results: T[], window = RANK_WINDOW): Promise<T[]> {
   const words = nameWords(query)
@@ -66,6 +67,10 @@ export async function boostExactMembers<T extends RankableResult>(query: string,
   const rest: T[] = []
   head.forEach((result, i) => {
     const meta = reads[i]?.meta
+    if (meta?.alias?.toLowerCase() === spelling) {
+      exact.push(result)
+      return
+    }
     const owner = meta?.owner
     const title = meta?.title
     if (!owner || !title) {

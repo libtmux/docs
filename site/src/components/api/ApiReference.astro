@@ -438,6 +438,10 @@ const pageTitle = glossary ? API_GLOSSARY_TITLE : owner ? title : source?.title 
 const displayName = owner ? (language === 'haskell' || language === 'erlang' ? nativeShortName(model, owner)
   : language === 'clojure' || language === 'lisp' ? nativeQualifiedName(model, owner)
   : declaringType ? `${declaringType.name}.${owner.name}` : owner.name) : pageTitle
+// After `open Tmux`, readers write Control.Report.result. The heading says
+// Report.result and the signature includes the full Tmux prefix.
+const openedName = language === 'lean' && owner?.id.startsWith('Tmux.') ? owner.id.slice('Tmux.'.length) : undefined
+const searchAlias = openedName !== displayName ? openedName : undefined
 const breadcrumbs = source?.breadcrumbs ?? await pageBreadcrumbs(displayName, glossary ? 'reference/glossary' : slug ? `reference/${slug}` : 'reference', version, port)
 // A symbol page ends on the previous and next row of its tree and the way up the breadcrumb climbs (record 0021). The index
 // and the glossary are no row of the tree, so they end on the way up alone.
@@ -536,7 +540,13 @@ const bases = owner && 'extends' in owner ? owner.extends ?? [] : []
             features={buildFeatures} descriptions={clientModes.featureDescriptions}
             defaults={clientModes.defaultFeatures} implies={clientModes.featureImplies} />}
         </div>}
-        <h1 class="scroll-mt-24 api-reference-title" data-pagefind-weight={owner ? '10' : undefined}>
+        <h1
+          class="scroll-mt-24 api-reference-title"
+          data-pagefind-weight={owner ? '10' : undefined}
+          data-search-alias={searchAlias}
+          data-pagefind-index-attrs={searchAlias ? 'data-search-alias' : undefined}
+          data-pagefind-meta={searchAlias ? 'alias[data-search-alias]' : undefined}
+        >
           <SymbolName name={displayName} />
         </h1>
         {owner && <>

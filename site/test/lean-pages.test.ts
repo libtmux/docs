@@ -172,11 +172,34 @@ describe.runIf(SITE_BUILT || (selected && !ASSEMBLY_RUNNING && process.env.LIBTM
     expect(projection.includes(`href="${manual}Basic-Types/Tuples/#Prod___mk"`)).toBe(true)
   })
 
+  /** Index the same HTML and route the search panel receives after publication. */
+  function page(slug: string) {
+    return { url: `${base}reference/${slug}/`, html: read(`reference/${slug}/index.html`) }
+  }
+
+  it('finds a nested name as written after open Tmux', async () => {
+    // A guide using the short name used to be the only hit for Control.Report.result.
+    const report = page('tmux-control-report-result')
+    const delivery = page('tmux-control-delivery-snapshots')
+    const index = await buildIndex([
+      { url: `${base}guides/control/`, html: read('guides/control/index.html') },
+      report, delivery, page('tmux-scopereport-result'),
+    ])
+    try {
+      for (const [query, expected] of [
+        ['Control.Report.result', report], ['Control.Delivery.snapshots', delivery],
+        ['Report.result', report], ['Tmux.Control.Delivery.snapshots', delivery],
+      ] as const) {
+        const { results } = await index.api.search(query, { filters: { port: ['Lean'] } })
+        const [first] = await boostExactMembers(query, results)
+        expect.soft((await first?.data())?.url, query).toBe(expected.url)
+      }
+    } finally {
+      await index.close()
+    }
+  })
+
   it('opens the requested singleton operation first in the Lean search results', async () => {
-    const page = (slug: string) => ({
-      url: `${base}reference/${slug}/`,
-      html: read(`reference/${slug}/index.html`),
-    })
     const required = page('tmux-selection-one')
     const optional = page('tmux-selection-one-question')
     const index = await buildIndex([required, optional])
