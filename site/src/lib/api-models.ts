@@ -2,7 +2,7 @@ import perlModel from '../data/api/perl.json'
 import perlNav from '../data/api/perl.nav.json'
 import rakuModel from '../data/api/raku.json'
 import rakuNav from '../data/api/raku.nav.json'
-import { CONCEPTS, conceptTarget, conceptsFor, isMemberOwner, OWNER_KINDS, parameterId, parentInventory, sourceUrl, SymbolIndex, type ApiModel, type ApiModelBase, type ApiSymbol, type InventoryEntry } from '@libtmux/api-model/reference'
+import { CONCEPTS, conceptTarget, conceptsFor, isMemberOwner, OWNER_KINDS, parameterId, parentInventory, sourceUrl, SymbolIndex, type ApiModel, type Concept, type ApiModelBase, type ApiSymbol, type InventoryEntry } from '@libtmux/api-model/reference'
 import mentionIndex from '../data/mentions.json'
 import domInv from '../data/inventories/dom.entries.json'
 import jdkInv from '../data/inventories/jdk.entries.json'
@@ -474,9 +474,8 @@ export function referenceHref(port: string, publicId: string, version?: string):
 }
 
 /** APIs for the same concept, preserving each port's native kind and behavior. */
-export function referenceAlternatives(port: string, publicId: string) {
-  const sourceId = API_MODELS[port]?.symbols.find((symbol) => (symbol.publicId ?? symbol.id) === publicId)?.id
-  return conceptsFor(port, publicId, sourceId).map((concept) => ({
+function linksForConcept(concept: Concept) {
+  return {
     label: concept.label,
     ports: Object.entries(PORT_NAME).map(([targetPort, name]) => {
       const targetId = targetPort === 'rs' ? conceptTarget(concept, targetPort, API_MODELS.rs?.symbols ?? []) ?? concept.symbols.rs : concept.symbols[targetPort]
@@ -498,7 +497,22 @@ export function referenceAlternatives(port: string, publicId: string) {
         absent: concept.absent?.[targetPort],
       }
     }),
-  }))
+  }
+}
+
+/** A concept has the same links for each source alias within one manifest. */
+export type ConceptLinks = Map<Concept, ReturnType<typeof linksForConcept>>
+
+/** Resolve the groups for this symbol, retaining overloads and port-specific variants. */
+export function referenceAlternatives(port: string, publicId: string, resolved?: ConceptLinks) {
+  const sourceId = API_MODELS[port]?.symbols.find((symbol) => (symbol.publicId ?? symbol.id) === publicId)?.id
+  return conceptsFor(port, publicId, sourceId).map((concept) => {
+    const known = resolved?.get(concept)
+    if (known) return known
+    const result = linksForConcept(concept)
+    resolved?.set(concept, result)
+    return result
+  })
 }
 
 interface MentionIndex {
