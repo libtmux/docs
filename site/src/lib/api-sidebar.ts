@@ -253,12 +253,26 @@ export function sidebarNodes(source: ApiTreeJson, base: string, mode: SidebarPre
     return windowed(`bucket:${bucket.id}`, level, [...entries.map((entry) => symbol({ ...entry, name: rootName(entry, entries, names) }, level, entry.shortcut, expands(entry))),
       ...bucket.children.map((child) => bucketNode(child, level))])
   }
-  const bucketNode = (bucket: ApiTreeBucket, level: number): SidebarNode => ({
-    id: nextId(), label: bucket.label, level, count: bucket.count, lazy: `bucket:${bucket.id}`,
-    ...(bucket.slug ? { href: `${base}${bucket.slug}/` } : {}),
-    expanded: currentBuckets.has(bucket.id),
-    ...(currentBuckets.has(bucket.id) ? { children: bucketNodes(bucket, level + 1) } : {}),
-  })
+  const clientPath = (name?: string) => json.clientPaths?.find((path) => name?.startsWith(path))
+  const client = clientPath(catalog.symbols.get(selected)?.qualifiedName)
+  // Keep the category's chosen type. Only its twin in the current client can replace it.
+  const bucketSlug = (bucket: ApiTreeBucket) => {
+    if (!client || !bucket.slug) return bucket.slug
+    const target = bucket.types.find((entry) => entry.slug === bucket.slug)?.qualifiedName
+    const source = clientPath(target)
+    if (!target || !source || source === client) return bucket.slug
+    const twin = client + target.slice(source.length)
+    return bucket.types.find((entry) => entry.qualifiedName === twin)?.slug ?? bucket.slug
+  }
+  const bucketNode = (bucket: ApiTreeBucket, level: number): SidebarNode => {
+    const slug = bucketSlug(bucket)
+    return {
+      id: nextId(), label: bucket.label, level, count: bucket.count, lazy: `bucket:${bucket.id}`,
+      ...(slug ? { href: `${base}${slug}/` } : {}),
+      expanded: currentBuckets.has(bucket.id),
+      ...(currentBuckets.has(bucket.id) ? { children: bucketNodes(bucket, level + 1) } : {}),
+    }
+  }
   if (branch) {
     // A run a window left out, by position in the list it was cut from.
     const folded = /^more:(bucket|type):(.+):(\d+)-(\d+)$/.exec(branch.lazy)

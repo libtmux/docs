@@ -51,6 +51,29 @@ describe('API sidebar presentations', () => {
     expect(nodes[0]?.kind).toBeUndefined()
   })
 
+  it('keeps category links on the current client when their target has a twin', () => {
+    const base = '/pr-42/en/rs/latest/reference/'
+    const entry = (client: string, name: string) => ({
+      id: `libtmux.${client}.${name}`, name, qualifiedName: `libtmux::${client}::${name}`,
+      slug: `libtmux-${client}-${name.toLowerCase()}`, m: 0 as const,
+    })
+    const server = entry('tokio', 'Server')
+    const inventory: ApiTreeJson = {
+      port: 'rs', clientPaths: ['libtmux::blocking::', 'libtmux::tokio::'],
+      buckets: [
+        { id: 'server', label: 'Server', count: 1, slug: server.slug, children: [], types: [server] },
+        { id: 'session', label: 'Session', count: 3, slug: 'libtmux-blocking-session', children: [],
+          types: [entry('blocking', 'Session'), entry('tokio', 'SessionOptions'), entry('tokio', 'Session')] },
+      ],
+      members: { [server.id]: [['sessions', 'sessions', 'sessions', 'method', 'members', '', 'libtmux::tokio::Server::sessions']] },
+    }
+    const links = (id: string, mode: 'outline' | 'grouped') => sidebarNodes(inventory, base, mode, id).map((node) => node.href)
+    expect(links(server.id, 'outline')[1]).toBe(`${base}libtmux-tokio-session/`)
+    expect(links('sessions', 'grouped')[1]).toBe(`${base}libtmux-tokio-session/`)
+    expect(links('libtmux.blocking.Session', 'outline')[0]).toBe(`${base}libtmux-tokio-server/`)
+    expect(links('', 'outline')[1]).toBe(`${base}libtmux-blocking-session/`)
+  })
+
   it('opens a curated root once when its module also lists it as a member', () => {
     const inventory = structuredClone(json)
     inventory.buckets[0]!.types.push({ id: 'nested', name: 'Companion', slug: 'companion', m: 1, kind: 'module', category: 'types' })
