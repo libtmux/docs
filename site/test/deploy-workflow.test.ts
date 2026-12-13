@@ -337,7 +337,7 @@ describe('port publisher contract', () => {
     expect(result.environment).toBe(`PREFIX=en/${slug}/pr-42\n`)
   })
 
-  it.each(['powershell', 'julia', 'elixir', 'haskell'])('accepts %s latest while rejecting bare and cross-port prefixes', (slug) => {
+  it.each(['powershell', 'julia', 'elixir', 'haskell', 'lean'])('accepts %s latest while rejecting bare and cross-port prefixes', (slug) => {
     const repo = `libtmux/libtmux-${slug}`
     const latest = validatePrefix(repo, slug, `${slug}/latest`, { VERSION_IN: 'latest', KIND_IN: 'trunk' })
     expect(latest.status, latest.stderr).toBe(0)
@@ -427,17 +427,36 @@ describe('port publisher contract', () => {
     expect(() => sourceCheckoutContract(workflow)).toThrow(/source revisions emitted to GITHUB_OUTPUT/)
   })
 
+  it('reproduces the public Lean API before either build reads it', () => {
+    const builder = readFileSync(new URL('../../.github/workflows/port-docs.yml', import.meta.url), 'utf8')
+    for (const workflow of [builder, testWorkflow]) {
+      expect(workflow).toContain('libtmux/libtmux-lean')
+      expect(workflow).toContain('leanprover/lean4:v4.36.0')
+      expect(workflow).toMatch(/leanprover\/lean-action@[a-f0-9]{40}/)
+      expect(workflow).toContain('LIBTMUX_DOCS_LEAN_EXPORTER_SHA')
+      expect(workflow).toContain('LIBTMUX_DOCS_CHECKOUT_LEAN_EXPORTER')
+      expect(workflow).toContain('lean --run scripts/Reference.lean')
+    }
+    expect(builder.indexOf('snapshot "$RUNNER_TEMP/build-inputs.json"')).toBeGreaterThan(-1)
+    expect(builder.indexOf('lean --run scripts/Reference.lean')).toBeGreaterThan(builder.indexOf('snapshot "$RUNNER_TEMP/build-inputs.json"'))
+    expect(builder.indexOf('lean --run scripts/Reference.lean')).toBeLessThan(builder.lastIndexOf('scripts/build-site.sh'))
+    expect(testWorkflow).toContain('ref: ${{ steps.lean-revisions.outputs.library }}')
+    expect(testWorkflow).toContain('ref: ${{ steps.lean-revisions.outputs.exporter }}')
+    expect(testWorkflow.indexOf('lean --run scripts/Reference.lean')).toBeLessThan(testWorkflow.indexOf('node scripts/stage-port-docs.mjs --from-source'))
+    expect(testWorkflow).not.toMatch(/LIBTMUX_DOCS_SKIP_NATIVE_MODEL_PORTS:.*\blean\b/)
+  })
+
   it('stages every source-bound native guide before the publication audit checks backlinks', () => {
     sourceCheckoutContract(testWorkflow)
     expect(testWorkflow).toContain('node scripts/stage-port-docs.mjs --from-source')
     const stage = testWorkflow.slice(testWorkflow.indexOf('- name: Stage integrated source guides'), testWorkflow.indexOf('- name: test-all'))
     const audit = testWorkflow.slice(testWorkflow.indexOf('- name: test-all'), testWorkflow.indexOf('- name: Upload audited preview'))
-    for (const port of sourceGuidePorts) {
+    for (const port of [...sourceGuidePorts, 'lean']) {
       expect(stage).toContain(`LIBTMUX_DOCS_CHECKOUT_${port.toUpperCase()}: ` + '${{ github.workspace }}/.port-sources/' + port)
     }
     expect(stage).toContain('node scripts/stage-port-docs.mjs --cached --check')
     expect(stage.indexOf('--cached --check')).toBeGreaterThan(stage.indexOf('--from-source'))
-    for (const port of ['ruby', 'lua', 'ocaml', 'lisp']) {
+    for (const port of ['ruby', 'lua', 'ocaml', 'lisp', 'lean']) {
       expect(audit).toContain(`LIBTMUX_DOCS_CHECKOUT_${port.toUpperCase()}: ` + '${{ github.workspace }}/.port-sources/' + port)
     }
     expect(audit).not.toMatch(/LIBTMUX_DOCS_CHECKOUT_(POWERSHELL|JULIA|ELIXIR|HASKELL|PERL|ERLANG):/)

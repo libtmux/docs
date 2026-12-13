@@ -293,6 +293,47 @@ jobs:
           path: .port-sources/raku
           persist-credentials: false
 
+      # The ordinary integrated build must reproduce both the checked-in public
+      # declarations and the guides at the commit a Lake consumer installs.
+      - name: Resolve the Lean library and exporter independently
+        id: lean-revisions
+        run: |
+          node --input-type=module -e '
+            import { LEAN_REVISION, LEAN_EXPORTER } from "./site/src/lib/lean-revisions.ts"
+            for (const [name, sha] of Object.entries({ library: LEAN_REVISION, exporter: LEAN_EXPORTER })) {
+              if (!/^[a-f0-9]{40}$/.test(sha)) throw new Error("Expected an immutable Lean " + name)
+              console.log(name + "=" + sha)
+            }
+          ' >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: libtmux/libtmux-lean
+          ref: ${{ steps.lean-revisions.outputs.library }}
+          path: .port-sources/lean
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: libtmux/libtmux-lean
+          ref: ${{ steps.lean-revisions.outputs.exporter }}
+          path: .port-sources/lean-exporter
+          persist-credentials: false
+      - name: Check Lean inputs before installing the toolchain
+        run: |
+          test "$(cat .port-sources/lean/lean-toolchain)" = leanprover/lean4:v4.36.0
+          cmp .port-sources/lean/lean-toolchain .port-sources/lean-exporter/lean-toolchain
+      - uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1.7.1
+        with:
+          lake-package-directory: .port-sources/lean
+          auto-config: false
+          use-github-cache: false
+          use-mathlib-cache: false
+      - name: Produce the compiler input to the Lean reference audit
+        working-directory: .port-sources/lean-exporter
+        env:
+          LIBTMUX_DOCS_SOURCE_SHA: ${{ steps.lean-revisions.outputs.library }}
+          LIBTMUX_DOCS_LEAN_EXPORTER_SHA: ${{ steps.lean-revisions.outputs.exporter }}
+        run: lean --run scripts/Reference.lean "$GITHUB_WORKSPACE/.port-sources/lean"
+
       # The usage scanner parses library source with the compiler that revision pins; RakuAST can run compile-time code.
       - name: Read the integrated Raku compiler
         id: raku-runtime
@@ -365,6 +406,7 @@ jobs:
 
       - name: Stage integrated source guides
         env:
+          LIBTMUX_DOCS_CHECKOUT_LEAN: ${{ github.workspace }}/.port-sources/lean
           LIBTMUX_DOCS_CHECKOUT_RUBY: ${{ github.workspace }}/.port-sources/ruby
           LIBTMUX_DOCS_CHECKOUT_LUA: ${{ github.workspace }}/.port-sources/lua
           LIBTMUX_DOCS_CHECKOUT_POWERSHELL: ${{ github.workspace }}/.port-sources/powershell
@@ -402,6 +444,9 @@ jobs:
           LIBTMUX_DOCS_CHECKOUT_OCAML: ${{ github.workspace }}/.port-sources/ocaml
           LIBTMUX_DOCS_CHECKOUT_LISP: ${{ github.workspace }}/.port-sources/lisp
           LIBTMUX_DOCS_CHECKOUT_RAKU: ${{ github.workspace }}/.port-sources/raku
+          LIBTMUX_DOCS_CHECKOUT_LEAN: ${{ github.workspace }}/.port-sources/lean
+          LIBTMUX_DOCS_CHECKOUT_LEAN_EXPORTER: ${{ github.workspace }}/.port-sources/lean-exporter
+          LIBTMUX_DOCS_LEAN_EXPORTER_SHA: ${{ steps.lean-revisions.outputs.exporter }}
           # PowerShell, Julia, Elixir, Haskell and Perl paths stay scoped to guide staging
           # above, which checks the cache used by ordinary builds. Native API
           # and MCP export freshness remain owning-port checks, not claims of

@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { execFileSync } from 'node:child_process'
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { LEAN_EXPORTER } from '../src/lib/lean-revisions'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import {
@@ -218,6 +219,25 @@ describe('deterministic build provenance', () => {
     if (mutation === 'missing') Reflect.deleteProperty(record, 'nativeGenerator')
     recordBuild(root, record)
     expect(() => verifyBuild(root, { ...expected(), port, prefix: `en/${port}/v1`, repository })).toThrow(/native generator/)
+  })
+
+  it('binds a Lean build to the reviewed exporter even if another valid commit exists', () => {
+    const root = tree()
+    const repo = 'libtmux/libtmux-lean'
+    const destination = { ...expected(), port: 'lean', prefix: 'en/lean/v1', repository: repo }
+    const record = { ...inputs(), port: 'lean', sources: [{ product: 'core', repository: repo, sha: sourceSha, dirty: false }],
+      nativeGenerator: { repository: repo, sha: LEAN_EXPORTER, dirty: false } }
+    recordBuild(root, record)
+    expect(verifyBuild(root, destination).nativeGenerator.sha).toBe(LEAN_EXPORTER)
+    record.nativeGenerator.sha = sourceSha
+    recordBuild(root, record)
+    expect(() => verifyBuild(root, destination)).toThrow('unexpected Lean exporter revision')
+    const docs = repository('libtmux/docs')
+    const source = repository(repo)
+    expect(() => snapshot(docs.directory, {
+      LIBTMUX_DOCS_PORT: 'lean', LIBTMUX_DOCS_VERSION: 'latest', LIBTMUX_DOCS_SOURCE_SHA: source.sha,
+      LIBTMUX_DOCS_CHECKOUT_LEAN: source.directory, LIBTMUX_DOCS_CHECKOUT_LEAN_EXPORTER: source.directory,
+    })).toThrow('unexpected Lean exporter revision')
   })
 
   it('rejects a native exporter claim on a shared-generator port', () => {

@@ -1,0 +1,63 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { decodeHTMLAttribute } from 'entities'
+import { parse } from 'smol-toml'
+import { describe, expect, it } from 'vitest'
+import reference from '../src/data/api/lean.json'
+import examples from '../src/data/home-examples.json'
+import { LEAN_REVISION } from '../src/lib/lean-revisions'
+import { ASSEMBLY_ROOT, ASSEMBLY_RUNNING, PREVIEW_PREFIX, SITE_BUILT } from './site-root'
+
+// A port build has its own version and no shell index. A full preview
+// mounts the integrated latest tree under the preview's root instead.
+const selected = process.env.LIBTMUX_DOCS_PORT === 'lean' && !!process.env.LIBTMUX_DOCS_SOURCE_SHA
+const version = selected ? process.env.LIBTMUX_DOCS_VERSION! : 'latest'
+const read = (file: string) => readFileSync(join(ASSEMBLY_ROOT, 'en', 'lean', version, file), 'utf8')
+const base = `${PREVIEW_PREFIX}/en/lean/${version}/`
+
+/** Read the value a reader copies. The code frame encodes LF as DEL. */
+function copied(file: string) {
+  return Array.from(read(file).matchAll(/data-code="([^"]*)"/g),
+    (match) => decodeHTMLAttribute(match[1]!).replaceAll('\x7f', '\n'))
+}
+
+describe.runIf(SITE_BUILT || (selected && !ASSEMBLY_RUNNING && process.env.LIBTMUX_DOCS_TEST_SOURCE_ONLY !== '1'))('Lean publication', () => {
+  it('offers the tested Lake dependency and every file of the linked-pane program', () => {
+    const landing = copied('index.html')
+    const guide = copied('guides/getting-started/index.html')
+    const dependency = { name: 'libtmux', git: 'https://github.com/libtmux/libtmux-lean.git', rev: LEAN_REVISION }
+    for (const blocks of [landing, guide]) {
+      const snippets = blocks.filter((code) => code.includes('[[require]]'))
+      expect(snippets).toHaveLength(1)
+      expect(parse(snippets[0]!).require).toEqual([dependency])
+      expect(snippets[0]!.match(/^rev = .+$/gm)).toEqual([`rev = "${LEAN_REVISION}"`])
+    }
+    expect(read('guides/getting-started/index.md')).toContain(guide.find((code) => code.includes('[[require]]'))!)
+    for (const file of examples.lean.files) expect(landing, file.name).toContain(file.code.replace(/\n$/, ''))
+    expect(landing).toContain(examples.lean.expectedOutput.trimEnd())
+  })
+
+  it('publishes a distinct target, source range and Markdown page for every public name', () => {
+    type Entry = { category: string; identity: string; href: string; source: { ref: string; path: string } }
+    const entries: Entry[] = JSON.parse(read('targets.json')).targets
+    const api = entries.filter((entry) => entry.category === 'api')
+    const byName = new Map(api.map((entry) => [entry.identity, entry]))
+    expect(reference.revision).toBe(LEAN_REVISION)
+    expect(new Set(api.map((entry) => entry.href)).size).toBe(reference.symbols.length)
+    expect(api.length).toBe(reference.symbols.length)
+    const broken = []
+    for (const { id, source, slug } of reference.symbols) {
+      const entry = byName.get(id)
+      const page = `reference/${slug}`
+      const url = `https://github.com/${reference.repo}/blob/${LEAN_REVISION}/${source.file}#L${source.line}` +
+        (source.endLine === source.line ? '' : `-L${source.endLine}`)
+      const html = read(`${page}/index.html`)
+      if (entry?.href !== `${base}${page}/#${encodeURIComponent(id)}` ||
+        entry.source.ref !== LEAN_REVISION || entry.source.path !== source.file ||
+        !html.includes(`id="${id}"`) || !html.includes(`href="${url}"`) ||
+        !read(`${page}.md`).includes(`**Source:** ${url}\n`)) broken.push(id)
+    }
+    expect(broken).toEqual([])
+    expect(read('reference/tmux-selection-one-question/index.html')).toContain(`href="${base}reference/tmux-selection-one/"`)
+  })
+})
