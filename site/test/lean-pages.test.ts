@@ -83,6 +83,20 @@ describe.runIf(SITE_BUILT || (selected && !ASSEMBLY_RUNNING && process.env.LIBTM
     expect(md.includes('<wbr>')).toBe(false)
   })
 
+  it('lists compatibility calls separately so commas cannot wrap onto an empty line', () => {
+    const html = read('guides/compatibility/index.html')
+    const md = read('guides/compatibility/index.md')
+    for (const name of ['withControl', 'withControlReport', 'createSession', 'renameWindow']) {
+      const id = `Tmux.Connection.${name}`
+      const { slug } = reference.symbols.find((s) => s.id === id)!
+      const route = `reference/${slug}/`
+      const item = html.split(`<li><a href="../../${route}"`)[1]?.split('</li>')[0]
+      expect.soft(item?.trimEnd().endsWith('</a>'), id).toBe(true)
+      const link = '[`' + id + '`](https://libtmux.org' + base + route + ')'
+      expect.soft(md.split('\n').some((line) => line.trim() === '- ' + link), id).toBe(true)
+    }
+  })
+
   it('keeps Except results and downstream project files out of the library reference', () => {
     for (const ext of ['html', 'md']) {
       const architecture = read(`guides/architecture/index.${ext}`)

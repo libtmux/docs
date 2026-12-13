@@ -116,8 +116,10 @@ export function leanCompatibility(model) {
     const group = rules.slice(start, start + 3)
     lines.push(`### ${group.map((row) => row.name).join(' · ')}`, '')
     for (const row of group) {
-      const calls = row.apis.map(link).join(', ')
-      lines.push(`- **${row.name}**. ${row.summary} ${calls}.${row.error ? ' A refusal returns ' + link(row.error) + '.' : ''}`)
+      lines.push(`- **${row.name}**. ${row.summary}`)
+      // A badge and a full name can fill the line, leaving a separator on a line of its own.
+      for (const id of row.apis) lines.push(`  - ${link(id)}`)
+      if (row.error) lines.push(`  - Returns ${link(row.error)} on refusal`)
     }
     lines.push('', `| tmux | ${group.map((row) => row.name).join(' | ')} |`, '| --- |' + ' --- |'.repeat(group.length))
     for (const [i, version] of leanReleases.entries()) {
