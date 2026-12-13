@@ -12085,6 +12085,13 @@
   {
    "port": "lean",
    "symbol": "Tmux.Connection.newWindow",
+   "page": "/lean/latest/guides/commands/",
+   "title": "Split a pane and send input",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.newWindow",
    "page": "/lean/latest/guides/compatibility/",
    "title": "Choose a supported tmux operation",
    "section": "guides"
@@ -12402,6 +12409,13 @@
    "symbol": "Tmux.Connection.withControlReport",
    "page": "/lean/latest/guides/control/",
    "title": "Watch pane output",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.ConnectOptions.executable",
+   "page": "/lean/latest/guides/projections/",
+   "title": "Read pane sizes from a running server",
    "section": "guides"
   },
   {
@@ -13158,6 +13172,13 @@
    "symbol": "Tmux.WindowLink",
    "page": "/lean/latest/guides/architecture/",
    "title": "Update a pane shared by two sessions",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.WindowOptions.name",
+   "page": "/lean/latest/guides/commands/",
+   "title": "Split a pane and send input",
    "section": "guides"
   },
   {

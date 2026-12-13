@@ -77,6 +77,7 @@ describe.runIf(SITE_BUILT || (selected && !ASSEMBLY_RUNNING && process.env.LIBTM
       commands: [
         'Percent.checked', 'Cells.checked', 'Plan.run', 'Connection.applyTo', 'PlanReport.current',
         'PlanReport.results', 'PlanReport.failure?', 'OnFailure.continueBatch', 'Connection.splitAndSend',
+        'Connection.newWindow',
       ],
       'getting-started': [
         'Selection.filter', 'Query.fetch', 'Plan.run', 'Connection.withControl',
@@ -87,6 +88,7 @@ describe.runIf(SITE_BUILT || (selected && !ASSEMBLY_RUNNING && process.env.LIBTM
         'Control.nextEvent', 'Control.nextOutput', 'Control.nextSnapshot',
       ],
       layouts: ['Connection.windowLayout'],
+      projections: ['ConnectOptions.executable'],
       queries: [
         'Selection.filter', 'Query.fetch', 'Query.evaluate', 'Selection.matching', 'Query.encode', 'Query.decode',
         'PanePred.sessions', 'PanePred.clients', 'Quantifier.none', 'PanePred.textPrefix', 'PanePred.natAtLeast',
@@ -103,6 +105,12 @@ describe.runIf(SITE_BUILT || (selected && !ASSEMBLY_RUNNING && process.env.LIBTM
         expect.soft(link?.replaceAll('<wbr>', '').includes(`<code>${name}</code>`), `${guide} → ${name}`).toBe(true)
         const destination = `https://libtmux.org${base}${route}`
         expect.soft(md.includes('[`' + name + '`](' + destination + ')'), `${guide}.md → ${name}`).toBe(true)
+        // The layout recovery step needs the connection method again.
+        // Format and Control also declare a windowLayout.
+        if (name === 'Connection.windowLayout') {
+          expect.soft(html.split(`href="../../${route}"`).length - 1).toBeGreaterThanOrEqual(2)
+          expect.soft(md.split('[`' + name + '`](' + destination + ')').length - 1).toBeGreaterThanOrEqual(2)
+        }
       }
     }
   })
