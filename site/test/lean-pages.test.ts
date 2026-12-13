@@ -40,6 +40,20 @@ describe.runIf(SITE_BUILT || (selected && !ASSEMBLY_RUNNING && process.env.LIBTM
     expect(landing).toContain(examples.lean.expectedOutput.trimEnd())
   })
 
+  it('connects the proof guide, its assumptions and the command theorem in both directions', () => {
+    const guide = read('guides/proofs/index.html')
+    const theorem = reference.symbols.find((s) => s.id === 'Tmux.Command.argv_roundTrip')!
+    const owner = read(`reference/${theorem.slug}/index.html`)
+    expect(owner.includes(`href="${base}guides/proofs/"`)).toBe(true)
+    expect(guide.includes(`href="../../reference/${theorem.slug}/"`)).toBe(true)
+    const manual = 'https://lean-lang.org/doc/reference/4.36.0/'
+    for (const page of ['The-Type-System/Propositions/#propext', 'Axioms/#standard-axioms', 'The-Type-System/Quotients/#Quot___sound']) {
+      expect(guide.includes(`href="${manual}${page}"`), page).toBe(true)
+    }
+    const projection = read('guides/projections/index.html')
+    expect(projection.includes(`href="${manual}Basic-Types/Tuples/#Prod___mk"`)).toBe(true)
+  })
+
   it('publishes a distinct target, source range and Markdown page for every public name', () => {
     type Entry = { category: string; identity: string; href: string; source: { ref: string; path: string } }
     const entries: Entry[] = JSON.parse(read('targets.json')).targets

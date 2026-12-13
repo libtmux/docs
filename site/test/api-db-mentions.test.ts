@@ -48,7 +48,7 @@ describe('prose mention index', () => {
       && row.page === '/powershell/latest/workspace/source-guide/')).toBe(true)
     // Perl's guides name a CPAN changelog file, a wire-format identifier and a filter criterion path in code spans; none is API.
     const notApi = new Set(['Changes', 'libtmux.where/v1', 'pane.where.width.-gte'])
-    expect(mentionIndex.dangling.filter((row) => ['powershell', 'julia', 'elixir', 'perl'].includes(row.port)
+    expect(mentionIndex.dangling.filter((row) => ['powershell', 'julia', 'elixir', 'perl', 'lean'].includes(row.port)
       && !(row.port === 'perl' && notApi.has(row.text)))).toEqual([])
     expect(mentionIndex.mentions.some((row) => row.port === 'perl'
       && row.symbol === 'LibTmux::Filter'
@@ -57,6 +57,12 @@ describe('prose mention index', () => {
     const input = '/powershell/latest/guides/input/'
     expect(mentionIndex.mentions.filter((row) => row.page === input && row.symbol === 'LibTmux.PaneWaitOutcome.PaneExited')).toHaveLength(1)
     expect(mentionIndex.dangling.some((row) => row.page === input && row.text === 'PaneExited')).toBe(false)
+  })
+
+  it('connects the Lean proof guide to the theorem about command arguments', () => {
+    expect(mentionIndex.mentions.some((row) => row.port === 'lean'
+      && row.symbol === 'Tmux.Command.argv_roundTrip'
+      && row.page === '/lean/latest/guides/proofs/')).toBe(true)
   })
 
   it('does not turn language types into unrelated API backlinks', () => {

@@ -23656,41 +23656,6 @@
    "why": "not defined in the stated port"
   },
   {
-   "port": "lean",
-   "text": "Main.lean",
-   "page": "/lean/latest/guides/getting-started/",
-   "line": 47,
-   "why": "not defined in the stated port"
-  },
-  {
-   "port": "lean",
-   "text": "Tmux.Proofs",
-   "page": "/lean/latest/guides/getting-started/",
-   "line": 105,
-   "why": "not defined in the stated port"
-  },
-  {
-   "port": "lean",
-   "text": "Prod.mk",
-   "page": "/lean/latest/guides/projections/",
-   "line": 73,
-   "why": "not defined in the stated port"
-  },
-  {
-   "port": "lean",
-   "text": "Classical.choice",
-   "page": "/lean/latest/guides/proofs/",
-   "line": 126,
-   "why": "not defined in the stated port"
-  },
-  {
-   "port": "lean",
-   "text": "Quot.sound",
-   "page": "/lean/latest/guides/proofs/",
-   "line": 127,
-   "why": "not defined in the stated port"
-  },
-  {
    "port": "lua",
    "text": "err.partial.outcomes",
    "page": "/lua/latest/guides/commands/",
