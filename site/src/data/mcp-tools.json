@@ -10209,12 +10209,12 @@
           "wireName": "tmux_capabilities",
           "source": {
             "repo": "libtmux/libtmux-ruby",
-            "revision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
-            "extractedRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+            "revision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
+            "extractedRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
             "file": "gems/libtmux-mcp/lib/libtmux/mcp/catalog.rb",
-            "line": 271
+            "line": 291
           },
-          "description": "Discover the fixed endpoint, server binding, enabled tools, criteria schema and limits. Acquires metadata; starts no daemon.",
+          "description": "Discover the bound daemon's optional features, required releases and active workarounds, plus enabled tools, criteria schema and limits. Feature IDs match capabilities.json. Starts no daemon; feature support does not grant tool permission.",
           "schemaStatus": "runtime",
           "enabledByDefault": true,
           "inputSchema": {
@@ -10337,6 +10337,89 @@
                         ],
                         "type": "object"
                       },
+                      "optional_features": {
+                        "items": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "apis": {
+                              "items": {
+                                "type": "string"
+                              },
+                              "type": "array"
+                            },
+                            "available": {
+                              "type": "boolean"
+                            },
+                            "commands": {
+                              "items": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "command": {
+                                    "type": "string"
+                                  },
+                                  "flags": {
+                                    "items": {
+                                      "type": "string"
+                                    },
+                                    "type": "array"
+                                  }
+                                },
+                                "required": [
+                                  "command",
+                                  "flags"
+                                ],
+                                "type": "object"
+                              },
+                              "type": "array"
+                            },
+                            "error": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "except": {
+                              "items": {
+                                "type": "string"
+                              },
+                              "type": "array"
+                            },
+                            "handling": {
+                              "enum": [
+                                "refuse",
+                                "fallback",
+                                "repair"
+                              ]
+                            },
+                            "id": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "since": {
+                              "type": "string"
+                            },
+                            "summary": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "name",
+                            "summary",
+                            "handling",
+                            "apis",
+                            "commands",
+                            "since",
+                            "error",
+                            "except",
+                            "available"
+                          ],
+                          "type": "object"
+                        },
+                        "type": "array"
+                      },
                       "owns_daemon": {
                         "const": false
                       },
@@ -10366,11 +10449,85 @@
                           "tmux_version"
                         ],
                         "type": "object"
+                      },
+                      "workarounds": {
+                        "items": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "active": {
+                              "type": "boolean"
+                            },
+                            "apis": {
+                              "items": {
+                                "type": "string"
+                              },
+                              "type": "array"
+                            },
+                            "commands": {
+                              "items": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "command": {
+                                    "type": "string"
+                                  },
+                                  "flags": {
+                                    "items": {
+                                      "type": "string"
+                                    },
+                                    "type": "array"
+                                  }
+                                },
+                                "required": [
+                                  "command",
+                                  "flags"
+                                ],
+                                "type": "object"
+                              },
+                              "type": "array"
+                            },
+                            "handling": {
+                              "enum": [
+                                "refuse",
+                                "fallback",
+                                "repair"
+                              ]
+                            },
+                            "id": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "releases": {
+                              "items": {
+                                "type": "string"
+                              },
+                              "type": "array"
+                            },
+                            "summary": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "name",
+                            "summary",
+                            "handling",
+                            "apis",
+                            "commands",
+                            "releases",
+                            "active"
+                          ],
+                          "type": "object"
+                        },
+                        "type": "array"
                       }
                     },
                     "required": [
                       "endpoint",
                       "server_identity",
+                      "optional_features",
+                      "workarounds",
                       "enabled_tools",
                       "criteria_schema",
                       "limits",
@@ -10584,10 +10741,10 @@
           "wireName": "tmux_capture",
           "source": {
             "repo": "libtmux/libtmux-ruby",
-            "revision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
-            "extractedRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+            "revision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
+            "extractedRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
             "file": "gems/libtmux-mcp/lib/libtmux/mcp/catalog.rb",
-            "line": 261
+            "line": 281
           },
           "description": "Read exact-pane screen/history rows preserving LF. Defaults: 200 lines, 65536 bytes, zero history lines, track=false. Limits: 1000 lines/history, 262144 bytes. UTF-8 or base64; truncation is separate from unknown history continuity. Tracked process cursors require tmux>=3.3a and a native process identity backend: Linux peer pidfds with matching PID namespaces, or Darwin kqueue process observation. Continuation returns an exact state row splice, not a live-output journal. Refuses capture after-hooks.",
           "schemaStatus": "runtime",
@@ -11213,10 +11370,10 @@
           "wireName": "tmux_close",
           "source": {
             "repo": "libtmux/libtmux-ruby",
-            "revision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
-            "extractedRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+            "revision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
+            "extractedRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
             "file": "gems/libtmux-mcp/lib/libtmux/mcp/catalog.rb",
-            "line": 269
+            "line": 289
           },
           "description": "Destroy one exact session, window or pane. Opt-in destructive operation; closing a session or window also removes its contained topology. Never selects by name or closes the daemon directly. Returns the final tmux client outcome.",
           "schemaStatus": "runtime",
@@ -11650,10 +11807,10 @@
           "wireName": "tmux_create",
           "source": {
             "repo": "libtmux/libtmux-ruby",
-            "revision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
-            "extractedRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+            "revision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
+            "extractedRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
             "file": "gems/libtmux-mcp/lib/libtmux/mcp/catalog.rb",
-            "line": 267
+            "line": 287
           },
           "description": "Create a session, window in an exact session, or split an exact pane using argv. Opt-in mutation; 64 KiB total string bytes and at most 256 argv entries. Window/pane focus defaults false. Cwd/environment are optional; size is cells or percent. Assigned refs prove creation, not program readiness or completion.",
           "schemaStatus": "runtime",
@@ -12385,10 +12542,10 @@
           "wireName": "tmux_run",
           "source": {
             "repo": "libtmux/libtmux-ruby",
-            "revision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
-            "extractedRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+            "revision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
+            "extractedRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
             "file": "gems/libtmux-mcp/lib/libtmux/mcp/catalog.rb",
-            "line": 259
+            "line": 279
           },
           "description": "Run an authored POSIX script in an explicitly enrolled idle, empty zsh 5.9 editor. Opt-in; no terminal injection. Exact queue authorization binds the existing shell generation; execution may follow a later pane replacement without retargeting it. Inherits cwd/exported environment, closed stdin, separate bounded UTF-8/base64 outputs. Defaults: 65536 bytes per output, 65536 script bytes; overflow refuses completion. Reports native exit/signal only from the helper; cancellation never proves descendants stopped.",
           "schemaStatus": "runtime",
@@ -12855,10 +13012,10 @@
           "wireName": "tmux_send",
           "source": {
             "repo": "libtmux/libtmux-ruby",
-            "revision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
-            "extractedRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+            "revision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
+            "extractedRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
             "file": "gems/libtmux-mcp/lib/libtmux/mcp/catalog.rb",
-            "line": 265
+            "line": 285
           },
           "description": "Send literal UTF-8 text or named keys to one exact pane. Opt-in mutation; 64 KiB total text bytes, at most 256 keys. Reports tmux client completion and input dispatch only; never shell completion.",
           "schemaStatus": "runtime",
@@ -13295,12 +13452,12 @@
           "wireName": "tmux_snapshot",
           "source": {
             "repo": "libtmux/libtmux-ruby",
-            "revision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
-            "extractedRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+            "revision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
+            "extractedRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
             "file": "gems/libtmux-mcp/lib/libtmux/mcp/catalog.rb",
             "line": 22
           },
-          "description": "Capture ordered metadata and evaluate Ruby criteria locally. Pages retain one immutable capture; expired cursors require a new query. Limit defaults to 50 records, maximum 200.",
+          "description": "Capture ordered metadata. Provide entity with optional criteria and limit for a new query, or cursor alone to continue a capture. Limit defaults to 50 records, maximum 200. Expired cursors require a new query.",
           "schemaStatus": "runtime",
           "enabledByDefault": true,
           "inputSchema": {
@@ -16416,10 +16573,10 @@
           "wireName": "tmux_wait",
           "source": {
             "repo": "libtmux/libtmux-ruby",
-            "revision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
-            "extractedRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+            "revision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
+            "extractedRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
             "file": "gems/libtmux-mcp/lib/libtmux/mcp/catalog.rb",
-            "line": 263
+            "line": 283
           },
           "description": "Wait for observed literal screen text or the initial pane process exit. Deadline in seconds is capped by the application limit. Pane exit is observed through process descriptors. The screen_contains condition joins wrapped rows, uses control events on tmux>=3.7 and polls the pane screen on older daemons, which take no control client. A pane or tmux server that ends first fails with pane_died and the last rows read in error.capture; a lost control stream fails with observation_lost. Requires tmux>=3.3a and Linux peer pidfds with matching PID namespaces or Darwin kqueue process observation. Reports observed evidence, never remote termination caused by cancellation or an inferred process exit status.",
           "schemaStatus": "runtime",
@@ -17446,8 +17603,8 @@
       "selectable": false,
       "source": "gems/libtmux-mcp/lib/libtmux/mcp",
       "repo": "libtmux/libtmux-ruby",
-      "revision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
-      "extractedRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "revision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
+      "extractedRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
       "selection": {
         "mode": "explicit CLI options",
         "tools": "tmux_capabilities,tmux_snapshot,tmux_capture,tmux_wait,tmux_create,tmux_send,tmux_close,tmux_run"
@@ -17487,7 +17644,7 @@
         ],
         "serverInfo": {
           "name": "libtmux",
-          "version": "0.1.2"
+          "version": "0.1.3"
         }
       }
     },
@@ -40995,10 +41152,10 @@
           "wireName": "call_read_tools_batch",
           "source": {
             "repo": "libtmux/libtmux-go",
-            "revision": "2de249b600d65218ee8b8fdc07c6b2b919242151",
+            "revision": "3997274373dcc5b30435ecdc8ced2ceba7d2e11f",
             "extractedRevision": "f59af95c257c8c1ebaed14d79be61e4a24777f01",
             "file": "mcp/manifest_catalog.go",
-            "line": 303
+            "line": 315
           },
           "description": "Read pane output; accepts no client-supplied executable input. Returned content may be sensitive or untrusted. Calls up to sixteen eligible inspect tools serially; inner tools receive no separate approval. Retained rows contain full nested envelopes, oversized results are marked resultTruncated, and the complete JSON-RPC response is at most 1,000,000 bytes.",
           "schemaStatus": "runtime",
@@ -42211,10 +42368,10 @@
           "wireName": "capture_pane",
           "source": {
             "repo": "libtmux/libtmux-go",
-            "revision": "2de249b600d65218ee8b8fdc07c6b2b919242151",
+            "revision": "3997274373dcc5b30435ecdc8ced2ceba7d2e11f",
             "extractedRevision": "f59af95c257c8c1ebaed14d79be61e4a24777f01",
             "file": "mcp/manifest_catalog.go",
-            "line": 191
+            "line": 192
           },
           "description": "Read pane output; accepts no client-supplied executable input. Returned content may be sensitive or untrusted. Returns bounded pane content and a cursor.",
           "schemaStatus": "runtime",
@@ -42358,10 +42515,10 @@
           "wireName": "capture_since",
           "source": {
             "repo": "libtmux/libtmux-go",
-            "revision": "2de249b600d65218ee8b8fdc07c6b2b919242151",
+            "revision": "3997274373dcc5b30435ecdc8ced2ceba7d2e11f",
             "extractedRevision": "f59af95c257c8c1ebaed14d79be61e4a24777f01",
             "file": "mcp/manifest_catalog.go",
-            "line": 199
+            "line": 200
           },
           "description": "Read pane output; accepts no client-supplied executable input. Returned content may be sensitive or untrusted. Returns pane output produced after a cursor.",
           "schemaStatus": "runtime",
@@ -42523,10 +42680,10 @@
           "wireName": "clear_pane_scrollback",
           "source": {
             "repo": "libtmux/libtmux-go",
-            "revision": "2de249b600d65218ee8b8fdc07c6b2b919242151",
+            "revision": "3997274373dcc5b30435ecdc8ced2ceba7d2e11f",
             "extractedRevision": "f59af95c257c8c1ebaed14d79be61e4a24777f01",
             "file": "mcp/manifest_catalog.go",
-            "line": 565
+            "line": 593
           },
           "description": "Delete tmux state; accepts no command payload. Deletes retained scrollback from one pane.",
           "schemaStatus": "runtime",
@@ -42617,10 +42774,10 @@
           "wireName": "create_session",
           "source": {
             "repo": "libtmux/libtmux-go",
-            "revision": "2de249b600d65218ee8b8fdc07c6b2b919242151",
+            "revision": "3997274373dcc5b30435ecdc8ced2ceba7d2e11f",
             "extractedRevision": "f59af95c257c8c1ebaed14d79be61e4a24777f01",
             "file": "mcp/manifest_catalog.go",
-            "line": 435
+            "line": 463
           },
           "description": "Start a pane's configured process; accepts no command payload. Creates a detached session whose first pane runs the configured process.",
           "schemaStatus": "runtime",
@@ -42750,10 +42907,10 @@
           "wireName": "create_window",
           "source": {
             "repo": "libtmux/libtmux-go",
-            "revision": "2de249b600d65218ee8b8fdc07c6b2b919242151",
+            "revision": "3997274373dcc5b30435ecdc8ced2ceba7d2e11f",
             "extractedRevision": "f59af95c257c8c1ebaed14d79be61e4a24777f01",
             "file": "mcp/manifest_catalog.go",
-            "line": 452
+            "line": 480
           },
           "description": "Start a pane's configured process; accepts no command payload. Creates a window whose first pane runs the configured process.",
           "schemaStatus": "runtime",
@@ -42896,10 +43053,10 @@
           "wireName": "find_pane_by_position",
           "source": {
             "repo": "libtmux/libtmux-go",
-            "revision": "2de249b600d65218ee8b8fdc07c6b2b919242151",
+            "revision": "3997274373dcc5b30435ecdc8ced2ceba7d2e11f",
             "extractedRevision": "f59af95c257c8c1ebaed14d79be61e4a24777f01",
             "file": "mcp/manifest_catalog.go",
-            "line": 229
+            "line": 230
           },
           "description": "Inspect tmux metadata; accepts no client-supplied executable input. Finds a pane at one of a window's four corners.",
           "schemaStatus": "runtime",
@@ -43070,7 +43227,7 @@
           "wireName": "get_pane_info",
           "source": {
             "repo": "libtmux/libtmux-go",
-            "revision": "2de249b600d65218ee8b8fdc07c6b2b919242151",
+            "revision": "3997274373dcc5b30435ecdc8ced2ceba7d2e11f",
             "extractedRevision": "f59af95c257c8c1ebaed14d79be61e4a24777f01",
             "file": "mcp/manifest_catalog.go",
             "line": 174
@@ -43370,7 +43527,7 @@
           "wireName": "get_server_info",
           "source": {
             "repo": "libtmux/libtmux-go",
-            "revision": "2de249b600d65218ee8b8fdc07c6b2b919242151",
+            "revision": "3997274373dcc5b30435ecdc8ced2ceba7d2e11f",
             "extractedRevision": "f59af95c257c8c1ebaed14d79be61e4a24777f01",
             "file": "mcp/manifest_catalog.go",
             "line": 151
@@ -43622,7 +43779,7 @@
           "wireName": "get_session_info",
           "source": {
             "repo": "libtmux/libtmux-go",
-            "revision": "2de249b600d65218ee8b8fdc07c6b2b919242151",
+            "revision": "3997274373dcc5b30435ecdc8ced2ceba7d2e11f",
             "extractedRevision": "f59af95c257c8c1ebaed14d79be61e4a24777f01",
             "file": "mcp/manifest_catalog.go",
             "line": 158
@@ -43858,10 +44015,10 @@
           "wireName": "get_tmux_variables",
           "source": {
             "repo": "libtmux/libtmux-go",
-            "revision": "2de249b600d65218ee8b8fdc07c6b2b919242151",
+            "revision": "3997274373dcc5b30435ecdc8ced2ceba7d2e11f",
             "extractedRevision": "f59af95c257c8c1ebaed14d79be61e4a24777f01",
             "file": "mcp/manifest_catalog.go",
-            "line": 251
+            "line": 263
           },
           "description": "Read configured tmux commands; accepts no client-supplied executable input. Returned values may contain executable configuration. Reads a capped list of validated tmux variable names, not free-form formats.",
           "schemaStatus": "runtime",
@@ -43973,7 +44130,7 @@
           "wireName": "get_window_info",
           "source": {
             "repo": "libtmux/libtmux-go",
-            "revision": "2de249b600d65218ee8b8fdc07c6b2b919242151",
+            "revision": "3997274373dcc5b30435ecdc8ced2ceba7d2e11f",
             "extractedRevision": "f59af95c257c8c1ebaed14d79be61e4a24777f01",
             "file": "mcp/manifest_catalog.go",
             "line": 166
@@ -44305,10 +44462,10 @@
           "wireName": "kill_pane",
           "source": {
             "repo": "libtmux/libtmux-go",
-            "revision": "2de249b600d65218ee8b8fdc07c6b2b919242151",
+            "revision": "3997274373dcc5b30435ecdc8ced2ceba7d2e11f",
             "extractedRevision": "f59af95c257c8c1ebaed14d79be61e4a24777f01",
             "file": "mcp/manifest_catalog.go",
-            "line": 570
+            "line": 598
           },
           "description": "Delete tmux state; accepts no command payload. Deletes one pane and ends its process.",
           "schemaStatus": "runtime",
@@ -44416,10 +44573,10 @@
           "wireName": "kill_session",
           "source": {
             "repo": "libtmux/libtmux-go",
-            "revision": "2de249b600d65218ee8b8fdc07c6b2b919242151",
+            "revision": "3997274373dcc5b30435ecdc8ced2ceba7d2e11f",
             "extractedRevision": "f59af95c257c8c1ebaed14d79be61e4a24777f01",
             "file": "mcp/manifest_catalog.go",
-            "line": 578
+            "line": 606
           },
           "description": "Delete tmux state; accepts no command payload. Deletes one session and every window and pane in it.",
           "schemaStatus": "runtime",
@@ -44519,10 +44676,10 @@
           "wireName": "kill_window",
           "source": {
             "repo": "libtmux/libtmux-go",
-            "revision": "2de249b600d65218ee8b8fdc07c6b2b919242151",
+            "revision": "3997274373dcc5b30435ecdc8ced2ceba7d2e11f",
             "extractedRevision": "f59af95c257c8c1ebaed14d79be61e4a24777f01",
             "file": "mcp/manifest_catalog.go",
-            "line": 574
+            "line": 602
           },
           "description": "Delete tmux state; accepts no command payload. Deletes one window and every pane in it.",
           "schemaStatus": "runtime",
@@ -44630,7 +44787,7 @@
           "wireName": "list_panes",
           "source": {
             "repo": "libtmux/libtmux-go",
-            "revision": "2de249b600d65218ee8b8fdc07c6b2b919242151",
+            "revision": "3997274373dcc5b30435ecdc8ced2ceba7d2e11f",
             "extractedRevision": "f59af95c257c8c1ebaed14d79be61e4a24777f01",
             "file": "mcp/manifest_catalog.go",
             "line": 143
@@ -44936,7 +45093,7 @@
           "wireName": "list_sessions",
           "source": {
             "repo": "libtmux/libtmux-go",
-            "revision": "2de249b600d65218ee8b8fdc07c6b2b919242151",
+            "revision": "3997274373dcc5b30435ecdc8ced2ceba7d2e11f",
             "extractedRevision": "f59af95c257c8c1ebaed14d79be61e4a24777f01",
             "file": "mcp/manifest_catalog.go",
             "line": 127
@@ -45084,7 +45241,7 @@
           "wireName": "list_windows",
           "source": {
             "repo": "libtmux/libtmux-go",
-            "revision": "2de249b600d65218ee8b8fdc07c6b2b919242151",
+            "revision": "3997274373dcc5b30435ecdc8ced2ceba7d2e11f",
             "extractedRevision": "f59af95c257c8c1ebaed14d79be61e4a24777f01",
             "file": "mcp/manifest_catalog.go",
             "line": 135
@@ -45260,10 +45417,10 @@
           "wireName": "move_window",
           "source": {
             "repo": "libtmux/libtmux-go",
-            "revision": "2de249b600d65218ee8b8fdc07c6b2b919242151",
+            "revision": "3997274373dcc5b30435ecdc8ced2ceba7d2e11f",
             "extractedRevision": "f59af95c257c8c1ebaed14d79be61e4a24777f01",
             "file": "mcp/manifest_catalog.go",
-            "line": 379
+            "line": 391
           },
           "description": "Change tmux state; no client-supplied executable input. Moves a window to another session, optionally at an index.",
           "schemaStatus": "runtime",
@@ -45395,10 +45552,10 @@
           "wireName": "paste_text",
           "source": {
             "repo": "libtmux/libtmux-go",
-            "revision": "2de249b600d65218ee8b8fdc07c6b2b919242151",
+            "revision": "3997274373dcc5b30435ecdc8ced2ceba7d2e11f",
             "extractedRevision": "f59af95c257c8c1ebaed14d79be61e4a24777f01",
             "file": "mcp/manifest_catalog.go",
-            "line": 527
+            "line": 555
           },
           "description": "Send input to a pane's program; a shell that receives it runs it with your user's permissions. Pastes literal text only to its target; optional Enter appends one newline to the same private buffer. Non-empty text requires tmux 3.4 for safe named-buffer cleanup.",
           "schemaStatus": "runtime",
@@ -45516,10 +45673,10 @@
           "wireName": "rename_session",
           "source": {
             "repo": "libtmux/libtmux-go",
-            "revision": "2de249b600d65218ee8b8fdc07c6b2b919242151",
+            "revision": "3997274373dcc5b30435ecdc8ced2ceba7d2e11f",
             "extractedRevision": "f59af95c257c8c1ebaed14d79be61e4a24777f01",
             "file": "mcp/manifest_catalog.go",
-            "line": 333
+            "line": 345
           },
           "description": "Change tmux state; no client-supplied executable input. Replaces a session's name.",
           "schemaStatus": "runtime",
@@ -45631,10 +45788,10 @@
           "wireName": "rename_window",
           "source": {
             "repo": "libtmux/libtmux-go",
-            "revision": "2de249b600d65218ee8b8fdc07c6b2b919242151",
+            "revision": "3997274373dcc5b30435ecdc8ced2ceba7d2e11f",
             "extractedRevision": "f59af95c257c8c1ebaed14d79be61e4a24777f01",
             "file": "mcp/manifest_catalog.go",
-            "line": 341
+            "line": 353
           },
           "description": "Change tmux state; no client-supplied executable input. Replaces a window's name.",
           "schemaStatus": "runtime",
@@ -45746,10 +45903,10 @@
           "wireName": "resize_pane",
           "source": {
             "repo": "libtmux/libtmux-go",
-            "revision": "2de249b600d65218ee8b8fdc07c6b2b919242151",
+            "revision": "3997274373dcc5b30435ecdc8ced2ceba7d2e11f",
             "extractedRevision": "f59af95c257c8c1ebaed14d79be61e4a24777f01",
             "file": "mcp/manifest_catalog.go",
-            "line": 372
+            "line": 384
           },
           "description": "Change tmux state; no client-supplied executable input. Sets a pane's width, height, or both.",
           "schemaStatus": "runtime",
@@ -45873,10 +46030,10 @@
           "wireName": "resize_window",
           "source": {
             "repo": "libtmux/libtmux-go",
-            "revision": "2de249b600d65218ee8b8fdc07c6b2b919242151",
+            "revision": "3997274373dcc5b30435ecdc8ced2ceba7d2e11f",
             "extractedRevision": "f59af95c257c8c1ebaed14d79be61e4a24777f01",
             "file": "mcp/manifest_catalog.go",
-            "line": 365
+            "line": 377
           },
           "description": "Change tmux state; no client-supplied executable input. Sets a window's width, height, or both.",
           "schemaStatus": "runtime",
@@ -46000,10 +46157,10 @@
           "wireName": "respawn_pane",
           "source": {
             "repo": "libtmux/libtmux-go",
-            "revision": "2de249b600d65218ee8b8fdc07c6b2b919242151",
+            "revision": "3997274373dcc5b30435ecdc8ced2ceba7d2e11f",
             "extractedRevision": "f59af95c257c8c1ebaed14d79be61e4a24777f01",
             "file": "mcp/manifest_catalog.go",
-            "line": 481
+            "line": 509
           },
           "description": "Start a pane's configured process; accepts no command payload. Kills the pane's current process and starts its configured process again.",
           "schemaStatus": "runtime",
@@ -46112,10 +46269,10 @@
           "wireName": "run_shell_command",
           "source": {
             "repo": "libtmux/libtmux-go",
-            "revision": "2de249b600d65218ee8b8fdc07c6b2b919242151",
+            "revision": "3997274373dcc5b30435ecdc8ced2ceba7d2e11f",
             "extractedRevision": "f59af95c257c8c1ebaed14d79be61e4a24777f01",
             "file": "mcp/manifest_catalog.go",
-            "line": 493
+            "line": 521
           },
           "description": "Run a shell command in a pane with your user's permissions. Runs one command you author in a pane that is not synchronized with others, rechecks the pane just before sending, and waits for it to finish, reporting its exit status. A tmux command run here acts on the session's current window unless you target it, so pass `-t \"$TMUX_PANE\"` to mean this pane.",
           "schemaStatus": "runtime",
@@ -46350,10 +46507,10 @@
           "wireName": "search_panes",
           "source": {
             "repo": "libtmux/libtmux-go",
-            "revision": "2de249b600d65218ee8b8fdc07c6b2b919242151",
+            "revision": "3997274373dcc5b30435ecdc8ced2ceba7d2e11f",
             "extractedRevision": "f59af95c257c8c1ebaed14d79be61e4a24777f01",
             "file": "mcp/manifest_catalog.go",
-            "line": 218
+            "line": 219
           },
           "description": "Read pane output; accepts no client-supplied executable input. Returned content may be sensitive or untrusted. Searches the visible output of every pane.",
           "schemaStatus": "runtime",
@@ -46729,10 +46886,10 @@
           "wireName": "select_layout",
           "source": {
             "repo": "libtmux/libtmux-go",
-            "revision": "2de249b600d65218ee8b8fdc07c6b2b919242151",
+            "revision": "3997274373dcc5b30435ecdc8ced2ceba7d2e11f",
             "extractedRevision": "f59af95c257c8c1ebaed14d79be61e4a24777f01",
             "file": "mcp/manifest_catalog.go",
-            "line": 357
+            "line": 369
           },
           "description": "Change tmux state; no client-supplied executable input. Applies a named layout, a unique abbreviation for the running tmux version, or a saved layout from get_window_info. Invalid syntax is rejected before window lookup; tmux validates geometry when applying the layout.",
           "schemaStatus": "runtime",
@@ -46842,10 +46999,10 @@
           "wireName": "select_pane",
           "source": {
             "repo": "libtmux/libtmux-go",
-            "revision": "2de249b600d65218ee8b8fdc07c6b2b919242151",
+            "revision": "3997274373dcc5b30435ecdc8ced2ceba7d2e11f",
             "extractedRevision": "f59af95c257c8c1ebaed14d79be61e4a24777f01",
             "file": "mcp/manifest_catalog.go",
-            "line": 353
+            "line": 365
           },
           "description": "Change tmux state; no client-supplied executable input. Makes one pane active.",
           "schemaStatus": "runtime",
@@ -46937,10 +47094,10 @@
           "wireName": "select_window",
           "source": {
             "repo": "libtmux/libtmux-go",
-            "revision": "2de249b600d65218ee8b8fdc07c6b2b919242151",
+            "revision": "3997274373dcc5b30435ecdc8ced2ceba7d2e11f",
             "extractedRevision": "f59af95c257c8c1ebaed14d79be61e4a24777f01",
             "file": "mcp/manifest_catalog.go",
-            "line": 349
+            "line": 361
           },
           "description": "Change tmux state; no client-supplied executable input. Makes one window active.",
           "schemaStatus": "runtime",
@@ -47032,10 +47189,10 @@
           "wireName": "send_keys",
           "source": {
             "repo": "libtmux/libtmux-go",
-            "revision": "2de249b600d65218ee8b8fdc07c6b2b919242151",
+            "revision": "3997274373dcc5b30435ecdc8ced2ceba7d2e11f",
             "extractedRevision": "f59af95c257c8c1ebaed14d79be61e4a24777f01",
             "file": "mcp/manifest_catalog.go",
-            "line": 506
+            "line": 534
           },
           "description": "Send input to a pane's program; a shell that receives it runs it with your user's permissions. Sends keys to a pane and to every pane synchronize-panes links it with; the ids reported are the panes checked before sending, not proof that each one received the keys.",
           "schemaStatus": "runtime",
@@ -47191,10 +47348,10 @@
           "wireName": "send_keys_batch",
           "source": {
             "repo": "libtmux/libtmux-go",
-            "revision": "2de249b600d65218ee8b8fdc07c6b2b919242151",
+            "revision": "3997274373dcc5b30435ecdc8ced2ceba7d2e11f",
             "extractedRevision": "f59af95c257c8c1ebaed14d79be61e4a24777f01",
             "file": "mcp/manifest_catalog.go",
-            "line": 517
+            "line": 545
           },
           "description": "Send input to a pane's program; a shell that receives it runs it with your user's permissions. Sends up to sixty-four key sequences in order, rechecking before each one which panes synchronize-panes links to its target.",
           "schemaStatus": "runtime",
@@ -47438,10 +47595,10 @@
           "wireName": "set_history_limit",
           "source": {
             "repo": "libtmux/libtmux-go",
-            "revision": "2de249b600d65218ee8b8fdc07c6b2b919242151",
+            "revision": "3997274373dcc5b30435ecdc8ced2ceba7d2e11f",
             "extractedRevision": "f59af95c257c8c1ebaed14d79be61e4a24777f01",
             "file": "mcp/manifest_catalog.go",
-            "line": 422
+            "line": 450
           },
           "description": "Change tmux state; no client-supplied executable input. Sets a bounded integer scrollback limit for future panes in a session.",
           "schemaStatus": "runtime",
@@ -47566,10 +47723,10 @@
           "wireName": "set_mouse_enabled",
           "source": {
             "repo": "libtmux/libtmux-go",
-            "revision": "2de249b600d65218ee8b8fdc07c6b2b919242151",
+            "revision": "3997274373dcc5b30435ecdc8ced2ceba7d2e11f",
             "extractedRevision": "f59af95c257c8c1ebaed14d79be61e4a24777f01",
             "file": "mcp/manifest_catalog.go",
-            "line": 417
+            "line": 445
           },
           "description": "Change tmux state; no client-supplied executable input. Enables or disables tmux mouse handling.",
           "schemaStatus": "runtime",
@@ -47678,10 +47835,10 @@
           "wireName": "set_pane_title",
           "source": {
             "repo": "libtmux/libtmux-go",
-            "revision": "2de249b600d65218ee8b8fdc07c6b2b919242151",
+            "revision": "3997274373dcc5b30435ecdc8ced2ceba7d2e11f",
             "extractedRevision": "f59af95c257c8c1ebaed14d79be61e4a24777f01",
             "file": "mcp/manifest_catalog.go",
-            "line": 391
+            "line": 419
           },
           "description": "Change tmux state; no client-supplied executable input. Replaces a pane's literal title.",
           "schemaStatus": "runtime",
@@ -47793,10 +47950,10 @@
           "wireName": "set_synchronize_panes",
           "source": {
             "repo": "libtmux/libtmux-go",
-            "revision": "2de249b600d65218ee8b8fdc07c6b2b919242151",
+            "revision": "3997274373dcc5b30435ecdc8ced2ceba7d2e11f",
             "extractedRevision": "f59af95c257c8c1ebaed14d79be61e4a24777f01",
             "file": "mcp/manifest_catalog.go",
-            "line": 538
+            "line": 566
           },
           "description": "Change tmux state; no client-supplied executable input. Sets the window synchronization default (synchronize-panes); pane-level overrides still decide which panes receive later input.",
           "schemaStatus": "runtime",
@@ -47919,10 +48076,10 @@
           "wireName": "show_environment",
           "source": {
             "repo": "libtmux/libtmux-go",
-            "revision": "2de249b600d65218ee8b8fdc07c6b2b919242151",
+            "revision": "3997274373dcc5b30435ecdc8ced2ceba7d2e11f",
             "extractedRevision": "f59af95c257c8c1ebaed14d79be61e4a24777f01",
             "file": "mcp/manifest_catalog.go",
-            "line": 275
+            "line": 287
           },
           "description": "Read the tmux environment; accepts no client-supplied executable input. Returned values may contain secrets. Reads the environment tmux passes to processes.",
           "schemaStatus": "runtime",
@@ -48089,10 +48246,10 @@
           "wireName": "show_hooks",
           "source": {
             "repo": "libtmux/libtmux-go",
-            "revision": "2de249b600d65218ee8b8fdc07c6b2b919242151",
+            "revision": "3997274373dcc5b30435ecdc8ced2ceba7d2e11f",
             "extractedRevision": "f59af95c257c8c1ebaed14d79be61e4a24777f01",
             "file": "mcp/manifest_catalog.go",
-            "line": 283
+            "line": 295
           },
           "description": "Read configured tmux commands; accepts no client-supplied executable input. Returned values may contain executable configuration. Reads configured tmux hooks.",
           "schemaStatus": "runtime",
@@ -48253,10 +48410,10 @@
           "wireName": "show_option",
           "source": {
             "repo": "libtmux/libtmux-go",
-            "revision": "2de249b600d65218ee8b8fdc07c6b2b919242151",
+            "revision": "3997274373dcc5b30435ecdc8ced2ceba7d2e11f",
             "extractedRevision": "f59af95c257c8c1ebaed14d79be61e4a24777f01",
             "file": "mcp/manifest_catalog.go",
-            "line": 263
+            "line": 275
           },
           "description": "Read configured tmux commands; accepts no client-supplied executable input. Returned values may contain executable configuration. Reads one named tmux option.",
           "schemaStatus": "runtime",
@@ -48418,10 +48575,10 @@
           "wireName": "signal_channel",
           "source": {
             "repo": "libtmux/libtmux-go",
-            "revision": "2de249b600d65218ee8b8fdc07c6b2b919242151",
+            "revision": "3997274373dcc5b30435ecdc8ced2ceba7d2e11f",
             "extractedRevision": "f59af95c257c8c1ebaed14d79be61e4a24777f01",
             "file": "mcp/manifest_catalog.go",
-            "line": 412
+            "line": 440
           },
           "description": "Change tmux state; no client-supplied executable input. Signals one server-wide tmux channel.",
           "schemaStatus": "runtime",
@@ -48512,10 +48669,10 @@
           "wireName": "snapshot_pane",
           "source": {
             "repo": "libtmux/libtmux-go",
-            "revision": "2de249b600d65218ee8b8fdc07c6b2b919242151",
+            "revision": "3997274373dcc5b30435ecdc8ced2ceba7d2e11f",
             "extractedRevision": "f59af95c257c8c1ebaed14d79be61e4a24777f01",
             "file": "mcp/manifest_catalog.go",
-            "line": 210
+            "line": 211
           },
           "description": "Read pane output; accepts no client-supplied executable input. Returned content may be sensitive or untrusted. Returns pane metadata and bounded terminal content together.",
           "schemaStatus": "runtime",
@@ -48811,10 +48968,10 @@
           "wireName": "split_window",
           "source": {
             "repo": "libtmux/libtmux-go",
-            "revision": "2de249b600d65218ee8b8fdc07c6b2b919242151",
+            "revision": "3997274373dcc5b30435ecdc8ced2ceba7d2e11f",
             "extractedRevision": "f59af95c257c8c1ebaed14d79be61e4a24777f01",
             "file": "mcp/manifest_catalog.go",
-            "line": 468
+            "line": 496
           },
           "description": "Start a pane's configured process; accepts no command payload. Creates a pane whose configured process starts after the split.",
           "schemaStatus": "runtime",
@@ -48946,10 +49103,10 @@
           "wireName": "swap_pane",
           "source": {
             "repo": "libtmux/libtmux-go",
-            "revision": "2de249b600d65218ee8b8fdc07c6b2b919242151",
+            "revision": "3997274373dcc5b30435ecdc8ced2ceba7d2e11f",
             "extractedRevision": "f59af95c257c8c1ebaed14d79be61e4a24777f01",
             "file": "mcp/manifest_catalog.go",
-            "line": 386
+            "line": 398
           },
           "description": "Change tmux state; no client-supplied executable input. Swaps the positions of two panes.",
           "schemaStatus": "runtime",
@@ -49059,10 +49216,10 @@
           "wireName": "wait_for_channel",
           "source": {
             "repo": "libtmux/libtmux-go",
-            "revision": "2de249b600d65218ee8b8fdc07c6b2b919242151",
+            "revision": "3997274373dcc5b30435ecdc8ced2ceba7d2e11f",
             "extractedRevision": "f59af95c257c8c1ebaed14d79be61e4a24777f01",
             "file": "mcp/manifest_catalog.go",
-            "line": 402
+            "line": 430
           },
           "description": "Change tmux state; no client-supplied executable input. Waits on tmux's channel state with a bounded timeout.",
           "schemaStatus": "runtime",
@@ -49185,10 +49342,10 @@
           "wireName": "wait_for_text",
           "source": {
             "repo": "libtmux/libtmux-go",
-            "revision": "2de249b600d65218ee8b8fdc07c6b2b919242151",
+            "revision": "3997274373dcc5b30435ecdc8ced2ceba7d2e11f",
             "extractedRevision": "f59af95c257c8c1ebaed14d79be61e4a24777f01",
             "file": "mcp/manifest_catalog.go",
-            "line": 239
+            "line": 240
           },
           "description": "Read pane output; accepts no client-supplied executable input. Returned content may be sensitive or untrusted. Waits for new pane output without accepting executable input. Follows control output from tmux 3.7 and polls capture-pane below it, joining wrapped lines on both. Below 3.7, rows that scroll past between two reads can be missed without a flag; capture_since reports linesMissed. outcome says why it ended: matched, alreadyOnScreen, stopped, output, idle, timeout, paneDied or streamLost. paneDied means the pane was killed, its program exited under remain-on-exit, its window or session went, or the server stopped; lines holds the output it wrote first. The wait asks tmux once a second whether the pane is dead, and tmux's answer decides. streamLost means the pane is still alive but its output stream ended, so lines may be incomplete: read it again with capture_since.",
           "schemaStatus": "runtime",
@@ -49470,7 +49627,7 @@
       "selectable": true,
       "source": "mcp",
       "repo": "libtmux/libtmux-go",
-      "revision": "2de249b600d65218ee8b8fdc07c6b2b919242151",
+      "revision": "3997274373dcc5b30435ecdc8ced2ceba7d2e11f",
       "extractedRevision": "f59af95c257c8c1ebaed14d79be61e4a24777f01",
       "selection": {
         "LIBTMUX_TOOLSETS": "inspect,manage,execute,teardown"

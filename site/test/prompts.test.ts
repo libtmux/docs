@@ -203,6 +203,7 @@ describe('prompt composition', () => {
   it.each(MATRIX)('$port.slug/$topic.id names the language once, correctly', ({ port, topic }) => {
     const text = promptFor(port, topic.id)
     expect(text).toContain(`Language:   ${port.language}`)
+    expect(text).not.toMatch(/\b(?:ten|\d+) libtmux\s+ports/i)
     // A prompt naming another port's package is the cross-contamination this
     // composition model is meant to make impossible; check it anyway.
     for (const other of PORTS) {

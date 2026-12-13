@@ -22,6 +22,8 @@ import { BUCKET_ROOT, ASSEMBLY_ROOT, PREVIEW_PREFIX, REPO_ROOT, SITE_BUILT } fro
 
 /** Native Sphinx output the publisher deletes before upload. */
 const NATIVE = /^(?:pr-\d+\/)?[a-z]{2}\/py\/[^/]+\/api\//
+/** HomeIntro fetches a HomePort fragment for each language. The enclosing page owns the footer. */
+const HOME_BLOCK = /^(?:pr-[1-9]\d*\/)?[a-z]{2}\/home-landing\/([^/]+)\/index\.html$/
 const DATA = fileURLToPath(new URL('../src/data/', import.meta.url))
 const json = (file: string) => JSON.parse(readFileSync(join(DATA, file), 'utf8'))
 
@@ -184,6 +186,14 @@ describe.skipIf(!SITE_BUILT)('machine-readable footer', () => {
     for (const page of htmlFiles()) {
       if (problems.length >= 40) break
       const html = readFileSync(join(BUCKET_ROOT, page), 'utf8')
+      const block = HOME_BLOCK.exec(page)
+      if (block) {
+        const language = value(/^\s*<div\b[^>]*>/.exec(html)?.[0] ?? '', 'data-home-language')
+        if (language !== block[1] || !PORTS.some((port) => port.slug === language)) {
+          problems.push(`${page}: expected the ${block[1]} home page fragment`)
+        }
+        continue
+      }
       if (/http-equiv=(?:"refresh"|refresh)/.test(html)) continue
       if (NATIVE.test(page)) continue
       const root = /<html\b[^>]*>/.exec(html)?.[0] ?? ''

@@ -1,7 +1,7 @@
 ---
 supportedPorts: []
 title: tmux support
-description: The tmux release every libtmux port requires and how a library refuses an older daemon.
+description: The tmux release every libtmux port requires, how a library refuses an older daemon, and where the optional features that need a newer release are recorded.
 sidebar:
   label: tmux support
   group: Guides
@@ -12,7 +12,9 @@ tableOfContents: true
 No libtmux port requires a tmux newer than 3.3a. The ports, the MCP servers
 and the workspace builders support tmux 3.3a and newer, except Python and
 Elixir, which state an earlier floor. A port that enforces its minimum
-refuses an older daemon before the requested operation has any effect.
+refuses an older daemon before the requested operation has any effect. A few
+optional features need a newer release; each is handled on its own and does
+not raise the minimum for anything else.
 
 ## Minimum by port
 
@@ -61,6 +63,18 @@ The check assumes tmux's built-in commands keep their meaning. A
 [`command-alias`](/tmux/latest/manual/full/#OPTIONS) that redefines a built-in command the library uses to
 identify or guard the daemon is outside this guarantee, as are the contents
 of user-written aliases and shell programs a library only forwards.
+
+## Optional features
+
+Some operations need behavior that only newer tmux releases have, or that one
+release gets wrong. A library that gates such an operation decides from the
+daemon's release before it runs the command. It refuses with an error that
+names the requirement, uses another path, or repairs the result, as the
+feature's entry says. The gate covers that operation only.
+
+Compare releases on [tmux capabilities](/tmux/capabilities/). Select a
+release to see the port's methods, the commands they send and what happens
+on older releases. Each port records these details in `capabilities.json`.
 
 ## Release candidates
 

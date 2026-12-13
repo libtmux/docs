@@ -48,8 +48,8 @@ const tmuxVersions = !port ? TMUX_VERSIONS.map((entry) => ({
       {/* Below 30rem the version and the translation language fold into this one trigger: "latest · EN". The stylesheet draws it from the first paint on a page with script (`[data-js]` on the root, set in the head), so binding the script moves nothing; without script its base rule hides it and the two pickers stay. */}
       <button type="button" class="context-settings-toggle" data-context-settings-toggle
         aria-label={`${t(locale, 'navigation.version')} ${version}, ${LOCALE_LABEL[locale]}. ${t(locale, 'navigation.change')}`}
-        aria-controls="documentation-settings documentation-navigation" aria-expanded="false">
-        <span class="context-settings-summary" aria-hidden="true">{version} · {locale.toUpperCase()}</span>
+        aria-controls="documentation-settings" aria-expanded="false">
+        <span class="context-settings-summary" aria-hidden="true"><span>{version}</span><span> · </span>{locale.toUpperCase()}</span>
       </button>
     </div>
     <div class="documentation-context-navigation" id="documentation-navigation"><slot name="navigation" /></div>
@@ -59,7 +59,8 @@ const tmuxVersions = !port ? TMUX_VERSIONS.map((entry) => ({
   .documentation-context { position: relative; z-index: 35; border-bottom: 1px solid var(--color-edge); background: var(--color-surface); }
   .documentation-context-inner { position: relative; display: flex; align-items: stretch; max-width: var(--site-frame-width, 100rem); margin-inline: auto; }
   .documentation-context--reference .documentation-context-inner { max-width: var(--site-frame-width, 108rem); }
-  .documentation-context-surface { display: flex; align-items: center; flex: 0 1 16rem; min-width: 0; padding: .25rem .75rem; border-right: 1px solid var(--color-edge); }
+  /* Room first (record 0095): the column is 16rem wide and grows to the product name and its badge, so a name is cut only when the strip itself runs out. */
+  .documentation-context-surface { display: flex; align-items: center; flex: 0 1 auto; min-width: 16rem; padding: .25rem .75rem; border-right: 1px solid var(--color-edge); }
   .documentation-context-selectors { display: flex; flex: none; align-items: center; gap: .4rem; min-width: 0; padding: .25rem .75rem; }
   .documentation-context-settings { display: flex; align-items: center; gap: .4rem; }
   .context-settings-toggle, .context-settings-back { display: none; align-items: center; justify-content: center; flex: none; height: 2.25rem; border: 1px solid var(--control-border); border-radius: .375rem; }
@@ -84,8 +85,10 @@ const tmuxVersions = !port ? TMUX_VERSIONS.map((entry) => ({
   .documentation-context :global(.surface-current strong) { display: flex; align-items: center; min-width: 0; white-space: nowrap; }
   .documentation-context :global(.surface-current .surface-label) { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .documentation-context :global(.surface-current__badge) { flex: none; }
+  /* From 64rem the sidebar head states a product home's maturity, so the strip says it once there (record 0095). The badge keeps its room, so the divider sits where it does on the product's other pages. */
+  @media (min-width: 64rem) { .documentation-context :global(.surface-current__badge--head) { visibility: hidden; } }
   @media (max-width: 40rem) {
-    .documentation-context-surface { flex: 1 1 0; padding: .25rem; }
+    .documentation-context-surface { flex: 1 1 0; min-width: 0; padding: .25rem; }
     .documentation-context-selectors { flex: none; gap: .2rem; padding: .25rem; }
     .documentation-context-settings { gap: .2rem; }
     .documentation-context-navigation { gap: .2rem; padding: .25rem .25rem .25rem 0; }
@@ -95,6 +98,9 @@ const tmuxVersions = !port ? TMUX_VERSIONS.map((entry) => ({
     .documentation-context :global([data-locale-picker] > summary > span[lang]) { display: none; }
     .documentation-context :global(.version-label) { max-width: 4.5rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .documentation-context :global(.toolbar-button) { width: 2rem; height: 2.25rem; }
+  }
+  @media (pointer: coarse) {
+    .documentation-context-navigation :global(.toolbar-button) { min-width: var(--touch-target); }
   }
   /* bp-phone (30rem): the version and the translation language fold into one trigger, and open into the bar's settings view. */
   @media (max-width: 29.999rem) {
@@ -106,14 +112,18 @@ const tmuxVersions = !port ? TMUX_VERSIONS.map((entry) => ({
     .documentation-context[data-settings-open] .documentation-context-settings { display: flex; flex: 1; min-height: 2.5rem; }
     .documentation-context[data-settings-open] .context-settings-back { display: inline-flex; margin-right: auto; }
   }
-  /* Below 22rem there is no room for the navigation buttons beside the surface: they live in the settings view. */
+  /* Below 22rem the version and locale share a button as wide as a drawer opener. */
   @media (max-width: 21.875rem) {
-    .documentation-context-inner { min-height: 3rem; }
-    :global([data-js]) .documentation-context .documentation-context-navigation { display: none; }
-    .documentation-context[data-settings-open] .documentation-context-navigation:not(:empty) { display: flex; padding-right: var(--site-gutter); }
+    .documentation-context-inner { min-height: var(--context-height); }
+    .context-settings-toggle { width: var(--touch-target); padding: 0; }
+    .context-settings-summary { display: grid; gap: var(--space-1); }
+    .context-settings-summary span:first-child { overflow: hidden; text-overflow: ellipsis; }
+    .context-settings-summary span + span { display: none; }
+    .documentation-context :global(.surface-picker > summary > .surface-artwork) { display: none; }
+    .documentation-context-navigation { padding-right: var(--site-gutter); }
   }
   @media (max-width: 20rem) {
-    .documentation-context-selectors { padding-right: var(--site-gutter); }
+    .documentation-context:not([data-settings-open]) .documentation-context-navigation { padding-right: var(--space-1); }
     .context-settings-back { width: 2.25rem; padding: 0; }
     .context-settings-back span { display: none; }
   }

@@ -129,6 +129,18 @@ const owners: ApiTreeJson = { port: 'sample', ownerLabel: 'type', ownerPlural: '
   window: [['title', 'window-title', 'window-title', 'property']],
 } }
 
+it('keeps the other client’s expanded members out of the new outline', async () => {
+  const { nav, setApiSidebar } = await mount(owners, 'https://libtmux.org/en/sample/latest/reference/create/', 'create')
+  nav.dataset.outlineScope = 'outline:blocking'
+  await setApiSidebar(nav, 'outline', 'create')
+  expect(nav.dataset.stateScope).toBe('outline:blocking')
+  nav.dataset.outlineScope = 'outline:tokio'
+  await setApiSidebar(nav, 'outline', 'window-title')
+  expect(nav.dataset.stateScope).toBe('outline:tokio')
+  expect(nav.querySelector('[data-lazy="type:session"]')?.getAttribute('aria-expanded')).toBe('false')
+  expect(nav.querySelector('[data-lazy="type:window"]')?.getAttribute('aria-expanded')).toBe('true')
+})
+
 it('builds the picker options on first use, enables the picker, and lets it filter them', async () => {
   const { nav, setApiSidebar } = await mount(owners, 'https://libtmux.org/en/sample/latest/reference/create/', 'create')
   const trigger = nav.querySelector<HTMLButtonElement>('[data-api-owner]')!
@@ -230,4 +242,24 @@ it('opens the members a window folded away in place, one level in', async () => 
   expect(revealed.at(-1)?.getAttribute('href')).toBe('/en/sample/latest/reference/big-m199/')
   expect(nav.querySelectorAll('.api-nav__tree a[href*="big-m"]').length).toBe(before + revealed.length)
   expect(nav.querySelectorAll('[aria-current="page"]')).toHaveLength(1)
+})
+
+it('restores the sidebar tools a reader turned on after a page swap drops the root attributes', async () => {
+  win = new Window({ url: 'https://libtmux.org/pr/42/kotlin/latest/reference/session/' })
+  for (const [name, value] of Object.entries({ window: win, document: win.document, location: win.location, CustomEvent: win.CustomEvent })) vi.stubGlobal(name, value)
+  win.document.body.innerHTML = '<div class="api-nav"></div>'
+  vi.resetModules()
+  const { initApiTree } = await import('../src/components/api/api-tree')
+  const root = win.document.documentElement
+  // The inline script sets them once, before first paint; ClientRouter's swap then replaces the root's attributes and does not rerun it.
+  win.localStorage.setItem('libtmux:sidebar-tools', JSON.stringify({ filters: true }))
+  initApiTree()
+  expect([root.hasAttribute('data-api-show-filters'), root.hasAttribute('data-api-show-picker')]).toEqual([true, false])
+  root.removeAttribute('data-api-show-filters')
+  win.localStorage.setItem('libtmux:sidebar-tools', JSON.stringify({ picker: true }))
+  initApiTree()
+  expect([root.hasAttribute('data-api-show-filters'), root.hasAttribute('data-api-show-picker')], 'the stored choice, not the last one drawn').toEqual([false, true])
+  win.document.body.innerHTML = ''
+  initApiTree()
+  expect(root.hasAttribute('data-api-show-picker'), 'a page without the sidebar has no tools to show').toBe(false)
 })

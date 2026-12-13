@@ -5,12 +5,14 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
+  buildTarget,
   comparePackageVersions,
   compareTags,
   newestPublishedTag,
   packageVersionIsPrerelease,
   parseTag,
   registryVersion,
+  releaseRockForBuild,
   releaseTag,
   selectBuildVersions,
   sortVersions,
@@ -467,5 +469,31 @@ describe('registryVersion', () => {
   it('shows the registry\'s newest when the crate declares no version', () => {
     expect(registryVersion(tag, undefined, ['0.1.0'], rust)).toBe('latest')
     expect(registryVersion(next, undefined, ['0.1.0'], rust)).toBe('latest')
+  })
+})
+
+describe('releaseRockForBuild', () => {
+  it.each(['0.1.1', '0.1.0alpha4', '0.1.0beta2', '0.1.0rc1'])('keeps the matching rock revision for tag %s', (version) => {
+    const build = buildTarget({ LIBTMUX_DOCS_VERSION_KIND: 'tag', LIBTMUX_DOCS_VERSION: `v${version}` })
+    expect(releaseRockForBuild(build, `${version}-1`)).toEqual({ tag: `v${version}`, version: `${version}-1` })
+  })
+
+  it('uses the alias target when latest points to a tag', () => {
+    const build = buildTarget({
+      LIBTMUX_DOCS_VERSION_KIND: 'alias', LIBTMUX_DOCS_VERSION: 'latest', LIBTMUX_DOCS_RESOLVES_TO: 'v0.1.1',
+    })
+    expect(releaseRockForBuild(build, '0.1.1-1')).toEqual({ tag: 'v0.1.1', version: '0.1.1-1' })
+    expect(releaseRockForBuild({ ...build, resolvesTo: 'latest' }, '0.1.1-1')).toBeUndefined()
+  })
+
+  it.each(['trunk', 'branch', 'pr'] as const)('builds from source for %s even when the manifest declares a rock', (kind) => {
+    expect(releaseRockForBuild({ kind, version: 'v0.1.1' }, '0.1.1-1')).toBeUndefined()
+  })
+
+  it('rejects stale package metadata or an unnumbered rock on a release page', () => {
+    const build = { kind: 'tag' as const, version: 'v0.1.1' }
+    for (const rock of ['0.1.0-1', '0.1.1', 'scm-1']) {
+      expect(() => releaseRockForBuild(build, rock)).toThrow(/does not match release tag v0\.1\.1/)
+    }
   })
 })

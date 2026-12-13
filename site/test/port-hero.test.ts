@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { Window } from 'happy-dom'
 import { describe, expect, it } from 'vitest'
 import { loadAstroTemplate, renderAstroTemplate } from './astro-templates'
+import { coreLead } from '../src/lib/core-home'
 import { PORT_BY_SLUG } from '../src/lib/ports'
 
 const stubs = { 'components/PortLinks.astro': '---\n---\n<nav class="port-links"><a class="port-link" href="https://github.com/x">GitHub</a><a class="port-link" href="https://crates.io/x">crates.io</a></nav>' }
@@ -27,7 +28,7 @@ describe('the port hero', () => {
     expect(links.querySelector('h1')).toBeNull()
     expect([...section.children].map((node) => node.tagName.toLowerCase() + (node.classList.contains('port-hero__links') ? '.links' : ''))).toEqual(['img', 'div', 'div.links'])
     expect([...text.children].map((node) => node.tagName.toLowerCase())).toContain('p')
-    expect(text.querySelector('[data-port-definition]')).not.toBeNull()
+    expect(text.querySelector('[data-port-definition]')?.textContent).toBe(coreLead(slug))
     // No monospace package line: the package is in the install block, the registry link and the title.
     expect(text.querySelector('.font-mono')).toBeNull()
     expect(section.textContent).not.toContain(PORT_BY_SLUG[slug]!.packageName === 'libtmux' ? 'libtmux\n' : '\u0000')

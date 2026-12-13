@@ -72,7 +72,7 @@ const items = await Promise.all(platforms.map(async (platform) => ({
         <p class="tmux-install__lead">{step.lead}</p>
         <InstallCode html={step.html} language={step.lang} />
       </>)}
-      <p class="lm-pkg-install__links"><a href={platform.source ?? 'https://github.com/tmux/tmux/wiki/Installing#Binary-packages'}>Installation documentation ↗</a></p>
+      <p class="lm-pkg-install__links"><a href={platform.source ?? 'https://github.com/tmux/tmux/wiki/Installing#Binary-packages'}>Installation documentation</a></p>
     </section>)}
   </div>
   <span class="sr-only" data-copy-status role="status" aria-live="polite" aria-atomic="true" />

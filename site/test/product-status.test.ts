@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import {
-  CONCEPT_DESCRIPTION, PORT_BY_SLUG, PORTS, PRODUCT_STATUS_GUIDE, PRODUCT_STATUS_LINK, productAvailable, productStatusLine, isReleaseSeries, productStatus, releaseMaturity,
+  CONCEPT_DESCRIPTIONS, PORT_BY_SLUG, PORTS, PRODUCT_STATUS_GUIDE, PRODUCT_STATUS_LINK, productAvailable, productStatusLine, isReleaseSeries, productStatus, releaseMaturity,
   type ProductStatus, type RegistryEntry,
 } from '../src/lib/ports'
 import { REGISTRY } from '../src/lib/registry'
@@ -184,7 +184,7 @@ describe('product status', () => {
       expect(line.length, status).toBeLessThanOrEqual(60)
       expect(line.split(/\s+/).length, status).toBeLessThanOrEqual(8)
       expect(line, status).toMatch(/^[A-Z][^.]*\.$/)
-      expect(line, status).not.toBe(CONCEPT_DESCRIPTION)
+      expect(Object.values(CONCEPT_DESCRIPTIONS), status).not.toContain(line)
     }
     expect(new Set(statuses.map(productStatusLine)).size).toBe(statuses.length - 1)
     expect(PRODUCT_STATUS_LINK).toBe('Read more')

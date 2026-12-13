@@ -65,6 +65,8 @@ export async function checkHomeLanguageIcon(page, port = null) {
 /** Keep compact labels inside their row and example options inside the code panel. */
 export async function checkHomeResponsiveLayout(page, width, port = null) {
   await page.setViewportSize({ width, height: 789 })
+  // The block is fetched when a language other than the default is named, so a layout is read once it is in place.
+  await page.locator('[data-home-landing][data-home-settled] > [data-home-language][data-bound]').waitFor()
   await page.evaluate(async () => {
     await document.fonts.ready
     await new Promise(requestAnimationFrame)
@@ -86,20 +88,20 @@ export async function checkHomeResponsiveLayout(page, width, port = null) {
     const launcher = document.querySelector('[data-home-launcher]')
     const language = bounds(launcher.querySelector('[data-page-port-switcher] > summary'))
     const solution = bounds(launcher.querySelector('.home-launcher-solution:not([hidden]) summary'))
-    const example = document.querySelector('.home-examples > [data-home-language]:not([hidden]) [data-home-example]')
-    const title = bounds(example.querySelector('.home-example-heading h2'))
+    // The showcase's first program is the quickstart; the program has no heading, so its options are measured against the panel alone.
+    const example = document.querySelector('.home-landing > [data-home-language] [data-home-example]')
     const panel = bounds(example.querySelector('.home-example-code'))
     const toolbar = example.querySelector('.home-example-toolbar')
     const options = toolbar ? bounds(toolbar) : null
     return {
       singleView: example.hasAttribute('data-single-view'),
-      hasOptions: Boolean(options),
+      // The toolbar also holds Copy, so a program of one view still has it; the choices are the toggles.
+      hasOptions: Boolean(example.querySelector('[data-example-errors], [data-example-cleanup]')),
       overflow: document.documentElement.scrollWidth > innerWidth + 1,
       pickerRow: Math.abs(language.y - solution.y) < 1,
       pickerRight: solution.right,
       headerHeight: bounds(document.querySelector('.site-header__bar')).height,
       optionsInPanel: !options || (options.left >= panel.left - 1 && options.right <= panel.right + 1 && options.bottom <= panel.bottom + 1),
-      optionsBelowTitle: !options || options.top >= title.bottom,
     }
   })
   assert(!layout.overflow && layout.pickerRight <= width, `${width}: the header fits without page overflow`)
@@ -108,7 +110,7 @@ export async function checkHomeResponsiveLayout(page, width, port = null) {
   assert.equal(layout.singleView, singleView, `${port}: the example declares its available views`)
   assert.equal(layout.hasOptions, !singleView, `${port}: only selectable examples offer detail toggles`)
   if (width >= 561) assert(layout.headerHeight <= 53, `${width}: the entire header fits on one row`)
-  assert(layout.optionsInPanel && layout.optionsBelowTitle, `${width}: example options stay inside the code panel's bottom row`)
+  assert(layout.optionsInPanel, `${width}: example options stay inside the code panel's bottom row`)
 }
 
 /**
@@ -150,7 +152,7 @@ async function checkSolutionHome(page, solution, port) {
   const rows = solution.locator('nav a[data-picker-option]')
   const home = rows.first()
   assert.equal(await home.locator('span').first().textContent(), 'Home', `${port}: Home leads the solution menu`)
-  const intro = await page.locator(`.home-intro [data-home-language="${port}"] .brand-action`).getAttribute('href')
+  const intro = await page.locator(`.home-landing > [data-home-language="${port}"] .brand-action`).getAttribute('href')
   assert.equal(await home.getAttribute('href'), intro, `${port}: Home opens the language page`)
   assert.equal(Number(await solution.locator('.doc-picker-count').textContent()), (await rows.count()) - 1, `${port}: the count excludes Home`)
   await solution.locator('summary').click()
@@ -175,21 +177,25 @@ export async function checkHomeLauncher(browser, base) {
     await language.locator('summary').click()
     await language.locator(`a[data-port="${port}"]`).click()
     await page.waitForFunction((port) => document.querySelector('.lm-agent-prompt')?.dataset.activePort === port, port)
-    assert(await page.locator(`.home-examples [data-home-language="${port}"]`).isVisible())
+    // The block is fetched when the language is chosen, so it follows the prompt; the page holds only the language it shows.
+    await page.locator(`[data-home-landing][data-home-settled] > [data-home-language="${port}"][data-bound]`).waitFor()
+    assert.equal(await page.locator('.home-landing > [data-home-language]').count(), 1, `${port}: the page holds only the language it shows`)
     assert.equal(await solution.getAttribute('data-home-language'), port)
     assert.equal(new URL(page.url()).searchParams.get('port'), port, 'The address carries the chosen language')
     assert(await reset.isVisible(), 'A chosen language can be reset')
     assert.equal(await logo.count(), 0, 'The top header keeps only the wordmark')
     await checkHomeLanguageIcon(page, port)
     assert.equal((await language.locator('summary').boundingBox()).width, previousWidth, 'Changing language leaves the adjacent solution selector in place')
-    const cards = await page.locator(`.home-intro [data-home-language="${port}"] .home-solutions > a`).evaluateAll((links) => links.map((link) => ({
-      display: getComputedStyle(link).display,
-      border: getComputedStyle(link).borderTopWidth,
-      label: getComputedStyle(link.querySelector('strong')).display,
-      description: getComputedStyle(link.querySelector('small')).display,
-    })))
-    assert(cards.length > 0 && cards.every((card) => card.display === 'flex' && card.border === '1px'
-      && card.label === 'block' && card.description === 'block'), `${port}: solution cards retain their layout and borders`)
+    const landing = await page.locator(`.home-landing > [data-home-language="${port}"]`).evaluate((block) => ({
+      brand: block.querySelector('.brand-action')?.textContent.trim(),
+      brandShown: Boolean(block.querySelector('.brand-action')?.getClientRects().length),
+      core: Boolean(block.querySelector('[data-landing-panel="core"]')?.getClientRects().length),
+      // A language with a single product has no tabs; with more, exactly one is chosen.
+      tabs: [...block.querySelectorAll('.landing-products label')].map((label) => ({ shown: label.getClientRects().length > 0, checked: label.querySelector('input').checked })),
+    }))
+    assert.equal(landing.brand, `Explore ${PORTS.find((entry) => entry.slug === port).name} →`, `${port}: the way into the language leads the block`)
+    assert(landing.brandShown && landing.core, `${port}: the way in and the core product are shown`)
+    assert(landing.tabs.every((tab) => tab.shown) && (landing.tabs.length === 0 || landing.tabs.filter((tab) => tab.checked).length === 1), `${port}: the product tabs are shown with one chosen`)
   }
   try {
     await page.goto(`${base}/`)
@@ -221,7 +227,7 @@ export async function checkHomeLauncher(browser, base) {
     // Controls: a Home that points at another language, or that no longer leads, fails the check.
     const last = PORTS.at(-1).slug
     await page.evaluate((other) => {
-      const intro = document.querySelector(`.home-intro [data-home-language="${other}"] .brand-action`).getAttribute('href')
+      const intro = document.querySelector(`[data-home-launcher] [data-page-port-switcher] a[data-port="${other}"]`).getAttribute('href')
       document.querySelector('.home-launcher-solution:not([hidden]) a.surface-home').setAttribute('href', intro)
     }, PORTS[0].slug)
     await assert.rejects(checkSolutionHome(page, solution, last), /Home opens the language page/)
@@ -323,7 +329,7 @@ export async function checkHomeLauncher(browser, base) {
     for (const theme of ['light', 'dark']) {
       await page.evaluate((theme) => { document.documentElement.dataset.themeMode = theme }, theme)
       const colors = await page.evaluate(() => {
-        const code = document.querySelector('.home-examples [data-home-language="py"] .expressive-code pre')
+        const code = document.querySelector('.home-landing > [data-home-language="py"] .expressive-code pre')
         const prompt = document.querySelector('.lm-agent-prompt__code')
         return [getComputedStyle(code).backgroundColor, getComputedStyle(prompt).backgroundColor]
       })
@@ -338,7 +344,9 @@ export async function checkHomeLauncher(browser, base) {
     await page.setViewportSize({ width: 1093, height: 777 })
     for (const proof of HOME_PROOF.examples) {
       await choose(proof.port)
-      const panel = page.locator(`.home-examples > [data-home-language="${proof.port}"]`)
+      await page.locator(`[data-home-landing][data-home-settled] > [data-home-language="${proof.port}"][data-bound]`).waitFor()
+      // The quickstart is the showcase's first program; its other capabilities are programs of their own.
+      const panel = page.locator(`.home-landing > [data-home-language="${proof.port}"] [data-home-example]`).first()
       const rendered = await panel.evaluate((element) => ({
         files: [...element.querySelectorAll('.home-example-run [data-home-file]')].map((file) => ({
           name: file.dataset.homeFile,
@@ -349,7 +357,7 @@ export async function checkHomeLauncher(browser, base) {
       const hash = (text) => createHash('sha256').update(text).digest('hex')
       assert.deepEqual(rendered.commands, proof.shellRecipe, `${proof.port}: exact setup and run copy payloads`)
       const singleView = Boolean(HOME_EXAMPLES[proof.port].singleView)
-      assert.equal(await panel.locator('[data-single-view]').count(), singleView ? 1 : 0)
+      assert.equal(await panel.evaluate((element) => element.hasAttribute('data-single-view')), singleView)
       if (singleView) assert.equal(await panel.locator('.home-example-options').count(), 0)
       for (const view of singleView ? ['full'] : ['concise', 'errors', 'cleanup', 'full']) {
         if (!singleView) {
@@ -360,12 +368,12 @@ export async function checkHomeLauncher(browser, base) {
         assert.equal(await panel.locator('[data-home-view]:visible').count(), 1, `${proof.port}/${view}: exactly one complete program is shown`)
         assert(await selected.isVisible(), `${proof.port}/${view}: the selected program is shown`)
         const binding = view === 'full' ? proof : proof.variants[view]
-        const main = await selected.locator('[data-code]').getAttribute('data-code')
-        const codeText = main.replaceAll('\x7f', '\n')
-        assert.equal(hash(codeText), binding.excerptSha256, `${proof.port}/${view}: exact visible program`)
+        // The player draws one Copy for the program, in the toolbar below the code, whether or not the program has choices.
         await page.evaluate(() => { window.__homeCopiedPrompt = null })
-        await selected.locator('[data-code]').click()
-        assert.equal(await page.evaluate(() => window.__homeCopiedPrompt), codeText, `${proof.port}/${view}: Copy matches the visible program`)
+        await panel.locator('.home-example-toolbar .core-copy').click()
+        await page.waitForFunction(() => window.__homeCopiedPrompt, undefined, { timeout: 3000 }).catch(() => assert.fail(`${proof.port}/${view}: Copy wrote nothing`))
+        const codeText = await page.evaluate(() => window.__homeCopiedPrompt)
+        assert.equal(hash(codeText), binding.excerptSha256, `${proof.port}/${view}: Copy writes the exact visible program`)
         const files = [{ name: await selected.getAttribute('data-home-file'), code: codeText }, ...rendered.files]
         const byName = (a, b) => a.name.localeCompare(b.name)
         assert.deepEqual(files.map((file) => ({ name: file.name, sha256: hash(file.code) })).sort(byName), binding.files.map((file) => ({ name: file.name, sha256: file.clipboardSha256 })).sort(byName), `${proof.port}/${view}: complete native-verified file copy payloads`)
@@ -391,24 +399,26 @@ export async function checkHomeLauncher(browser, base) {
       }
     }
     await choose('rs')
-    const code = page.locator('.home-examples > [data-home-language="rs"] [data-home-view="full"] pre code')
+    // The program is sized to its own column, from 13px to 14px, whatever the page's width.
+    const quickstart = '.home-landing > [data-home-language="rs"] [data-home-example]'
+    const code = page.locator(`${quickstart} [data-home-view]:visible pre code`).first()
     const fontSizes = []
     for (const width of [906, 1135, 1920]) {
       await page.setViewportSize({ width, height: 777 })
-      const layout = await page.evaluate(() => {
-        const intro = document.querySelector('.home-intro').getBoundingClientRect()
-        const examples = document.querySelector('.home-examples').getBoundingClientRect()
-        const font = getComputedStyle(document.querySelector('.home-examples [data-home-language="rs"] [data-home-view="full"] pre code')).fontSize
-        return { intro: intro.width, examples: examples.width, font: parseFloat(font) }
-      })
-      assert(layout.intro <= 320.5, `${width}: intro stops at 20rem`)
-      assert(layout.examples > layout.intro, `${width}: code receives remaining width`)
-      assert(layout.font >= 12.5 && layout.font <= 14, `${width}: readable font bounds`)
+      const layout = await page.evaluate((quickstart) => {
+        const landing = document.querySelector('.home-landing').getBoundingClientRect()
+        const example = document.querySelector(quickstart)
+        const panel = example.querySelector('.home-example-code').getBoundingClientRect()
+        const view = [...example.querySelectorAll('[data-home-view]')].find((candidate) => candidate.getClientRects().length > 0)
+        return { landing: landing.width, panel: panel.width, font: parseFloat(getComputedStyle(view.querySelector('pre code')).fontSize) }
+      }, quickstart)
+      assert(layout.panel > 0 && layout.panel <= layout.landing + 1, `${width}: the code panel fills no more than the landing`)
+      assert(layout.font >= 13 && layout.font <= 14, `${width}: readable font bounds`)
       fontSizes.push(layout.font)
     }
     assert(fontSizes[0] < fontSizes[2], 'Code grows with its container')
-    await page.locator('.home-examples').evaluate((element) => { element.style.width = '360px' })
-    assert.equal(await code.evaluate((element) => getComputedStyle(element).fontSize), '12.5px', 'Sizing follows the container at the same viewport')
+    await page.locator(`${quickstart} .home-example-stage`).first().evaluate((element) => { element.style.width = '360px' })
+    assert.equal(await code.evaluate((element) => getComputedStyle(element).fontSize), '13px', 'Sizing follows the container at the same viewport')
     await code.locator('.ec-line').first().evaluate((line) => { line.textContent = 'unusuallyLongSymbol'.repeat(12) })
     assert(await code.locator('..').evaluate((pre) => pre.scrollWidth > pre.clientWidth), 'An indivisible symbol remains scrollable')
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'Long symbols do not widen the page')
@@ -453,7 +463,15 @@ export async function checkHomeLauncher(browser, base) {
     const page = await noScript.newPage()
     await page.goto(`${base}/`)
     const picker = page.locator('[data-home-launcher] [data-page-port-switcher]')
-    const example = page.locator('[data-home-example="py"]')
+    // Without script the page shows the default language, says so, and a named language changes nothing.
+    const note = `Without JavaScript this page shows ${PORTS[0].name}. Choose another language from the picker in the header.`
+    for (const path of ['/', '/?port=ts']) {
+      await page.goto(`${base}${path}`)
+      assert.equal(await page.locator('.home-noscript').innerText(), note, `No-JS ${path}: the note says which language the page shows`)
+      assert.deepEqual(await page.locator('.home-landing > [data-home-language]').evaluateAll((blocks) => blocks.map((block) => block.dataset.homeLanguage)), [PORTS[0].slug], `No-JS ${path}: the default block is the only one`)
+      assert(await page.locator(`.home-landing > [data-home-language="${PORTS[0].slug}"]`).isVisible(), `No-JS ${path}: the default block is shown`)
+    }
+    const example = page.locator('[data-home-example]').first()
     for (const view of ['concise', 'errors', 'cleanup', 'full']) {
       await example.locator('[data-example-errors]').setChecked(view === 'errors' || view === 'full')
       await example.locator('[data-example-cleanup]').setChecked(view === 'cleanup' || view === 'full')

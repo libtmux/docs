@@ -43,6 +43,24 @@ describe('the capability showcase data', () => {
     }
   })
 
+  it.each(['send-keys', 'run-applications'])('keeps the Ruby example minimum off the %s chip', (id) => {
+    const shown = portCapabilities('ruby', table, cache).find((entry) => entry.id === id)
+    expect(shown?.tmux).toBeUndefined()
+    const manifest = JSON.parse(cache['ruby:examples/manifest.json']!.content) as {
+      programs: { path: string, api?: { minimum_tmux?: string } }[]
+    }
+    const program = manifest.programs.find((entry) => entry.path === shown?.file)
+    expect(program?.api?.minimum_tmux).toBe('3.6')
+  })
+
+  it.each(['watch', 'run-applications'])('shows the control client requirement on Go %s', (id) => {
+    const item = portCapabilities('go', table, cache).find((shown) => shown.id === id)!
+    expect(item.tmux).toBe('3.7+')
+    const key = capabilityCacheKey('go', item.file)
+    const newer = { ...cache, [key]: { ...cache[key]!, revision: 'another-revision' } }
+    expect(portCapabilities('go', table, newer).find((shown) => shown.id === id)?.tmux).toBeUndefined()
+  })
+
   it.each(entries.map((item) => [`${item.owner}/${item.id}`, item] as const))('%s records the evidence that its result is checked', (_name, { entry }) => {
     expect(validateCapability(entry)).toEqual([])
   })
@@ -183,6 +201,22 @@ describe('the capability showcase data', () => {
       const files = { [capabilityCacheKey('elixir', entry.file)]: { repository: 'libtmux/libtmux-elixir', revision: 'local', content: `${load}\n${source}` } }
       expect(() => portCapabilities('elixir', { elixir: { 'send-keys': entry } }, files)).toThrow(/uses a helper of the repository/)
     }
+  })
+
+  it.each([
+    ['watch', 'examples/api/control.rb', '3.7+'],
+    ['move-windows', 'examples/api/move_window.rb', undefined],
+    ['set-layouts', 'examples/api/select_layout.rb', undefined],
+    ['run-applications', 'examples/api/run_to_exit.rb', undefined],
+  ] as const)('shows %s for Ruby with its declared tmux floor', (id, file, tmux) => {
+    const item = portCapabilities('ruby', table, cache).find((shown) => shown.id === id)
+    expect(item).toMatchObject({ file })
+    expect(item?.tmux).toBe(tmux)
+  })
+
+  it('offers the Ruby control program once, under Watch for changes', () => {
+    const programs = portCapabilities('ruby', table, cache)
+    expect(programs.filter((item) => item.file === 'examples/api/control.rb').map((item) => item.id)).toEqual(['watch'])
   })
 
   it('shows each program in full, in the maintainer order', () => {
@@ -579,6 +613,7 @@ describe('the showcase component', () => {
     const { loadAstroTemplate, renderAstroTemplate } = await import('./astro-templates')
     const Code = createComponent((_result: unknown, props: { code: string }) => renderTemplate`<pre data-code>${props.code}</pre>`)
     const template = await loadAstroTemplate('components/CoreShowcase.astro', {
+      real: ['components/ProseText.astro'],
       stubs: {
         'components/HomeExample.astro': '---\n---\n<div data-home-example />',
         'components/core/CorePlayer.astro': '---\nconst { capabilityId, options, run } = Astro.props\n---\n<div data-core-player={capabilityId} data-options={String(options)} data-run={String(run)} />',
@@ -595,10 +630,41 @@ describe('the showcase component', () => {
       const panel = go.querySelector(`[data-capability-panel="${id}"]`)!
       expect(panel.querySelector('[data-core-player]')!.getAttribute('data-core-player'), id).toBe(id)
       expect(panel.querySelector('[data-core-player]')!.getAttribute('data-options'), 'no toggles for a program with one view').toBe('false')
-      expect(panel.querySelector('[data-code]'), `${id} is not also drawn as a plain block`).toBeNull()
+      expect(panel.querySelector(':scope > [data-code]'), `${id} is not also drawn as a plain block`).toBeNull()
+      const run = panel.querySelector('.core-showcase__run')!
+      expect(run.textContent).toContain('tmux 3.7 or newer')
+      expect(run.textContent).toContain(`go get github.com/libtmux/libtmux-go/tmux@${model('go').revision}`)
+      expect(run.textContent).toContain('TMUX_TMPDIR="$dir" go run .')
+      expect(run.textContent).toContain(id === 'watch' ? 'heard the rename' : 'stdout is a terminal')
+      expect(run.querySelector('a[href*="/blob/"]')?.getAttribute('href')).toContain(`/${model('go').revision}/`)
     }
+    const ruby = await render('ruby')
+    const items = portCapabilities('ruby', table, cache)
+    expect(ruby.querySelectorAll('.core-showcase__run')).toHaveLength(items.length)
+    for (const item of items) {
+      const run = ruby.querySelector(`[data-capability-panel="${item.id}"] .core-showcase__run`)!
+      expect([...run.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toContain(item.sourceUrl)
+      expect(run.textContent).toContain('Ruby 3.3 or newer')
+      expect(run.textContent!.indexOf('Ruby 3.3')).toBeLessThan(run.textContent!.indexOf('Save this complete program'))
+      const literals = [...run.querySelectorAll('p code')].map((code) => code.textContent)
+      expect(literals).toContain('Gemfile')
+      expect(literals).toContain(item.file.split('/').at(-1))
+      expect(run.textContent).toContain('gem "libtmux", "0.1.3"')
+      expect(run.textContent).toContain(`bundle exec ruby ${item.file.split('/').at(-1)}`)
+      expect(run.querySelector('pre:last-child')?.textContent?.trim()).toBeTruthy()
+    }
+    expect(ruby.querySelector('[data-capability-panel="watch"] .core-showcase__run')?.textContent).toContain('tmux 3.7 or newer')
+    expect(ruby.querySelector('[data-capability-panel="send-keys"] .core-showcase__run')?.textContent).toContain('Hello, Ada!')
     // rs records its send-keys program, but not create-windows, whose values the recorder cannot reach.
     const rs = await render('rs')
+    for (const item of portCapabilities('rs', table, cache)) {
+      const run = rs.querySelector(`[data-capability-panel="${item.id}"] .core-showcase__run`)!
+      expect(run.textContent).toContain('cargo init')
+      expect(run.textContent).toContain('src/main.rs')
+      expect(run.textContent).toContain('cargo run --quiet')
+      expect(run.textContent).toContain(item.id === 'send-keys' ? 'input: C-c is text' : 'creation: 2 windows, 4 panes')
+      expect([...run.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toContain(item.sourceUrl)
+    }
     expect(rs.querySelector('[data-capability-panel="send-keys"] [data-core-player]')!.getAttribute('data-core-player')).toBe('send-keys')
     expect(rs.querySelector('[data-capability-panel="create-windows"] [data-core-player]'), 'no recording, no player').toBeNull()
     expect(rs.querySelector('[data-capability-panel="create-windows"] [data-code]')).not.toBeNull()

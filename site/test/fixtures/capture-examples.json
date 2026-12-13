@@ -83,21 +83,21 @@
     {
       "port": "rs",
       "language": "rust",
-      "sourceRevision": "15cfa2b1845d9894c93d8025d8b83e75d756f073",
+      "sourceRevision": "c7b3e563a915fef16e2a6f2e0165508dd699c268",
       "sourceRepository": "libtmux/libtmux-rs",
       "files": [
         {
           "name": "src/main.rs",
-          "sha256": "a207a4ace3c97f9226503ccc90b03e81cbd1704333ffa6d44d4d6544deef7b67"
+          "sha256": "1db1a6252cefb8fccb61d6a2b39d058b811a10b5602d797833a4d8f26ea2d495"
         },
         {
           "name": "Cargo.toml",
-          "sha256": "9b9a477a84eb23b99347dc90772726c1cbf1edc0b4d73b7a9d9ef0536864ecb0"
+          "sha256": "1eaa0c877d820271e8733f1feae042dbc3f28d4dfcc8b022bd65b3886975626f"
         }
       ],
       "toolchain": [
         "Rust 1.97.1",
-        "libtmux 0.1.2"
+        "libtmux 0.2.0"
       ],
       "tmux": [
         "3.3a",

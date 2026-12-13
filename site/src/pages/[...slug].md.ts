@@ -54,7 +54,7 @@ export async function getStaticPaths() {
     .map(({ path, model, symbol, version }) => ({ params: { slug: path }, props: { port: model.port, id: symbol.id, version } as Props }))
   const byPath = new Map(routes.map((route) => [route.params.slug, route.props]))
   const retired = productApiRedirects(API_MODELS, port, defaults, buildTarget(process.env).version)
-    .map(({ path, target }) => ({ params: { slug: path }, props: byPath.get(target)! }))
+    .map(({ path, model, symbol, version }) => ({ params: { slug: path }, props: { port: model.port, id: symbol.id, version } as Props }))
   const all = [...prose, ...aliases, ...routes, ...retired, ...workspaceRedirects([...byPath.keys()])
     .map(({ path, target }) => ({ params: { slug: path }, props: byPath.get(target)! }))]
   const paths = all.map((route) => route.params.slug)

@@ -111,3 +111,15 @@ export async function newCheckPage(browser, base, options = {}) {
     return page
   } catch (error) { proxy.close(); await page?.close().catch(() => {}); throw error }
 }
+
+/**
+ * Turn on the sidebar's search filters and type picker for every document the page or context loads next.
+ *
+ * The sidebar draws them only once a reader has turned them on under "Show" in its menu (#450), and it keeps the choice in
+ * storage (`SIDEBAR_TOOLS_KEY` in `src/lib/api-sidebar.ts`, which its inline script reads before first paint). Seeding that
+ * choice is how a returning reader has them, so a check of the filters or the picker gets the controls it measures without
+ * a click that is not its subject. The key is spelled out because plain Node cannot import that module's extensionless imports.
+ */
+export const showSidebarTools = (target) => target.addInitScript(() => {
+  try { window.localStorage.setItem('libtmux:sidebar-tools', JSON.stringify({ filters: true, picker: true })) } catch { /* Storage is optional. */ }
+})

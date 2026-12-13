@@ -12,7 +12,7 @@ import { getSidebar, pageBreadcrumbs } from '../src/lib/sidebar'
 import { API_MODELS } from '../src/lib/api-models'
 import { resolveCoreHome } from '../src/lib/core-home'
 import { productApiHref } from '../src/lib/product-api'
-import { CONCEPT_DESCRIPTION, PORT_BY_SLUG } from '../src/lib/ports'
+import { CONCEPT_DESCRIPTIONS, PORT_BY_SLUG } from '../src/lib/ports'
 import { resolvePortCode, remarkPortCode } from '../src/plugins/remark-port-code.mjs'
 import { rehypeApiLinks } from '../src/plugins/rehype-api-links'
 import { remarkDocumenterHeadings } from '../src/plugins/remark-documenter-headings'
@@ -84,8 +84,8 @@ describe('prose Markdown links', () => {
       const entry = { id: `ports/${port}/${product}/guides`, body: 'Read the guide.',
         data: { title: 'Guide', port, product, route: `${product}/guides` } } as CollectionEntry<'docs'>
       const exported = llmsPage(entry, 'https://libtmux.org', '/en/')
-      if (port === 'go' || port === 'ruby') expect(exported.body).toContain(CONCEPT_DESCRIPTION)
-      else expect(exported.body).not.toContain(CONCEPT_DESCRIPTION)
+      if (port === 'go' || port === 'ruby') expect(exported.body).toContain(CONCEPT_DESCRIPTIONS[product])
+      else expect(exported.body).not.toContain(CONCEPT_DESCRIPTIONS[product])
     }
   })
 

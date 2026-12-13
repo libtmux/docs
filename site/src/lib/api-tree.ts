@@ -14,6 +14,7 @@ import { PORT_BY_SLUG, type ApiDependencyNavigation } from './ports'
 import type { BreadcrumbItem } from './sidebar'
 import { nativeQualifiedName, nativeShortName } from './native-name'
 import { nativeKind } from './api-labels'
+import { clientOf, readerName, rustPublicPath } from './client-modes'
 
 export interface TreeBucket {
   id: string
@@ -96,7 +97,10 @@ export function referenceBreadcrumbs(
   const root = entries.find((entry) => entry.id === (lineage[0]?.publicId ?? lineage[0]?.id))
   // An explicitly placed member can be a root even when its module is elsewhere.
   if (!root) lineage.splice(0, Math.max(0, lineage.length - 1))
-  const owners = lineage.map((entry, i) => ({ name: i === 0 && root ? root.name : entry.name,
+  // The sidebar cuts a colliding name to fit its column (`…tokio::Server`); the
+  // trail has room, so a cut name is written out as the full path it was cut from.
+  const crumbName = (entry: NavEntry) => entry.name.startsWith('…') && entry.path ? entry.path : entry.name
+  const owners = lineage.map((entry, i) => ({ name: i === 0 && root ? crumbName(root) : entry.name,
     url: hrefFor(entry), symbol: true,
   }))
   // A bucket that shares its type's name ("Pane" holding `Pane`) is a section of the sidebar, and is labelled as one.
@@ -120,11 +124,43 @@ const distinct = (entries: NavEntry[], model: ApiModelBase, scope: string): NavE
   for (const e of entries) count.set(e.name, (count.get(e.name) ?? 0) + 1)
   return entries.map((entry) => {
     if ((count.get(entry.name) ?? 0) < 2) return entry
-    const label = scope === 'scala'
-      ? `${entry.name} (${entry.id.includes('.cats.') ? 'Cats Effect' : entry.id.includes('.ox.') ? 'Ox' : 'Direct API'})`
-      : model.symbols.find((symbol) => (symbol.publicId ?? symbol.id) === entry.id)?.qualifiedName ?? entry.id
-    return { ...entry, name: label }
+    if (scope === 'scala') {
+      return { ...entry, name: `${entry.name} (${entry.id.includes('.cats.') ? 'Cats Effect' : entry.id.includes('.ox.') ? 'Ox' : 'Direct API'})` }
+    }
+    // The path a reader writes, cut at its separators and keeping the right end
+    // (record 0069): `libtmux::tokio::Server` and `libtmux::blocking::Server`
+    // read `…tokio::Server` and `…blocking::Server`, one line each. A client's
+    // symbol is named by its public path, so a private module such as `pane`
+    // does not lengthen `…blocking::Pane`.
+    const modes = PORT_BY_SLUG[scope]?.clientModes
+    const pathOf = (item: NavEntry) => {
+      const symbol = model.symbols.find((candidate) => (candidate.publicId ?? candidate.id) === item.id)
+      return symbol ? readerName(modes, symbol) : item.id
+    }
+    const peers = entries.filter((other) => other.name === entry.name).map(pathOf)
+    const separator = NATIVE_SEPARATOR[scope]
+    const path = pathOf(entry)
+    return { ...entry, name: cutAtSeparators(path, peers, separator),
+      path: separator ? (path.match(/[^.:/]+/g) ?? [path]).join(separator) : path }
   })
+}
+
+/** How a port writes a path between its segments, where its ids use dots. */
+const NATIVE_SEPARATOR: Record<string, string> = { rs: '::' }
+
+/** The shortest right end of `path`, cut at separators, that no peer shares; a cut path starts with an ellipsis. */
+export const cutAtSeparators = (path: string, peers: string[], separator?: string): string => {
+  const segments = [...path.matchAll(/[^.:/]+/g)]
+  const parts = segments.map((segment) => segment[0])
+  const others = peers.filter((peer) => peer !== path).map((peer) => peer.match(/[^.:/]+/g) ?? [])
+  // A port that writes paths its own way where its ids use dots (`::` in Rust) is spelt that way; any
+  // other keeps the path as written, so Lua's `one:callback` stays `one:callback`.
+  const from = (start: number) => separator ? parts.slice(start).join(separator) : path.slice(segments[start]?.index ?? 0)
+  for (let length = 2; length < parts.length; length++) {
+    const tail = parts.slice(-length)
+    if (others.every((other) => other.slice(-length).join('\u0000') !== tail.join('\u0000'))) return `…${from(parts.length - length)}`
+  }
+  return from(0)
 }
 
 /** tmux's five primary objects lead their own reader-facing domains. */
@@ -449,6 +485,8 @@ export function referenceSectionTree(json: ApiTreeJson): ApiTreeJson {
 /** Serialize the same tree consumed by initial HTML, without registry lookups. */
 export function referenceTreeFor(scope: string, model: ApiModelBase, tree: TreeBucket[], options: ReferenceTreeOptions = {}): ApiTreeJson {
   const naming = { port: scope.split(':')[0], symbols: model.symbols }
+  const modes = PORT_BY_SLUG[naming.port]?.clientModes
+  const qualified = (symbol: ApiSymbol) => modes && clientOf(modes, symbol) ? rustPublicPath(symbol) : nativeQualifiedName(naming, symbol)
   const products = new Set(options.excludeProducts ? productSymbols(model).map((symbol) => symbol.id) : [])
   const symbols = new Map(model.symbols.filter((symbol) => !products.has(symbol.id)).flatMap((symbol) =>
     [[symbol.id, symbol], [symbol.publicId ?? symbol.id, symbol]] as const))
@@ -465,10 +503,11 @@ export function referenceTreeFor(scope: string, model: ApiModelBase, tree: TreeB
     count: bucketTotal(b),
     slug: firstEntry(b)?.slug ?? null,
     types: b.entries.map((t) => ({ id: t.id, name: t.name, symbolName: symbols.get(t.id)?.name ?? t.name,
-      qualifiedName: symbols.get(t.id) ? nativeQualifiedName(naming, symbols.get(t.id)!) : t.id,
+      qualifiedName: symbols.get(t.id) ? qualified(symbols.get(t.id)!) : t.id,
       shortName: symbols.get(t.id) ? nativeShortName(naming, symbols.get(t.id)!) : t.name,
       slug: t.slug, m: members.has(t.id) ? 1 : 0,
       ...(t.shortcut ? { shortcut: true } : {}),
+      ...(t.path ? { path: t.path } : {}),
       kind: symbols.get(t.id) ? nativeKind(symbols.get(t.id)!, naming.port) : t.kind,
       category: category(t.kind), summary: symbols.get(t.id)?.doc?.summary ?? '' })),
     children: b.children.map(bucket),
@@ -479,14 +518,17 @@ export function referenceTreeFor(scope: string, model: ApiModelBase, tree: TreeB
   }))
   return {
     port: scope,
+    ...(modes ? { clientPaths: modes.clients.map((client) => `${modes.crate}::${client.id}::`) } : {}),
     buckets: tree.map(bucket),
     ...(Object.keys(options.hrefs ?? {}).length ? { hrefs: options.hrefs } : {}),
     ...(Object.keys(relationships).length ? { relationships } : {}),
     members: Object.fromEntries([...members].map(([id, list]) => [id, list.map((m) => {
       const symbol = symbols.get(m.id)
       const kind = symbol?.kind ?? 'member'
-      return [m.name, m.slug, m.id, symbol ? nativeKind(symbol, naming.port) : kind, category(kind), symbol?.doc?.summary ?? '',
-        symbol ? nativeQualifiedName(naming, symbol) : m.id, symbol ? nativeShortName(naming, symbol) : m.name]
+      // An enum variant can own fields under its public path even when its defining module is private.
+      const rowId = symbol?.publicId && members.has(symbol.publicId) ? symbol.publicId : m.id
+      return [m.name, m.slug, rowId, symbol ? nativeKind(symbol, naming.port) : kind, category(kind), symbol?.doc?.summary ?? '',
+        symbol ? qualified(symbol) : m.id, symbol ? nativeShortName(naming, symbol) : m.name]
     })])),
   }
 }

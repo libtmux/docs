@@ -20,6 +20,13 @@ import { newCheckContext } from './browser-context.mjs'
  * `/en/go/latest/` maps to the build directory:
  *
  *   node scripts/check-landing-shift.mjs http://127.0.0.1:4321/en go
+ *
+ * The root landing (`/en/`) draws the default language's block and fetches another when it is chosen. `root`
+ * measures it for the default language and for a deep link (`?port=ts`), which keeps the default hidden, in its
+ * place, until the chosen block arrives. On the default page it also checks that a failed switch leaves
+ * the example in place while the reader decides whether to retry.
+ *
+ *   node scripts/check-landing-shift.mjs http://127.0.0.1:4321/en root
  */
 
 export const WIDTHS = [390, 1280]
@@ -27,7 +34,7 @@ export const SCHEMES = ['light', 'dark']
 /** Product homes under a port's version root. Each one carries a player or a chrome strip that must not move. */
 export const PRODUCT_HOMES = ['core/', 'mcp/', 'workspace/']
 /** What the page may still add before it counts as settled: the showcase binds its script on `data-live`. */
-const BOUND = '[data-core-plan]:not([data-live])'
+const BOUND = '[data-core-plan]:not([data-live]), [data-home-landing][aria-busy]'
 
 /** Records layout shifts with the element that moved, from the first byte. */
 function recordShifts() {
@@ -76,13 +83,66 @@ export async function measureShift(browser, base, url, { width, colorScheme, dis
   }
 }
 
-/** The capability ids of the landing's Core showcase, in tab order. */
-async function capabilitiesOf(browser, base, url) {
+/** A new line in either introduction or the example choices moves the whole player. */
+async function checkFontSwap(page) {
+  for (const width of [320, 411, 540, 800, 1024, 1114]) {
+    await page.setViewportSize({ width, height: 777 })
+    const [plex, fallback] = await page.locator('main').evaluate(async (main) => {
+      await document.fonts.ready
+      const parts = main.querySelectorAll('.port-hero h1, .port-hero--product .port-hero__tagline, [data-port-definition], .port-hero__links, .core-showcase__panel-list nav')
+      const heights = () => [...parts].map((part) => part.offsetHeight)
+      const before = heights()
+      main.style.fontFamily = getComputedStyle(main).fontFamily.split(',').slice(1).join(',')
+      const after = heights()
+      main.style.removeProperty('font-family')
+      return [before, after]
+    })
+    assert(plex.length > 0, `${page.url()}: the page has a heading to check`)
+    assert.deepEqual(plex, fallback, `${page.url()} at ${width}px: the heading, introduction, links and example tabs keep their height when the font loads`)
+  }
+}
+
+/** A link can paint before the rest of the response brings its tmux version. */
+async function checkOptionWidths(page) {
+  await page.setViewportSize({ width: 1024, height: 768 })
+  const resized = await page.locator('.core-showcase__option .core-showcase__tmux').evaluateAll((badges) => badges.flatMap((badge) => {
+    const link = badge.closest('[data-capability-option]')
+    const parent = badge.parentElement
+    const width = link.offsetWidth
+    badge.remove()
+    const pending = link.offsetWidth
+    parent.append(badge)
+    return pending === width ? [] : [{ option: link.dataset.capabilityOption, pending, width }]
+  }))
+  assert.deepEqual(resized, [], `${page.url()}: Core example links keep their width as version badges arrive`)
+}
+
+/** Check the initial Core panel and return its capability ids in tab order. */
+async function checkCorePanel(browser, base, url, homes) {
   const context = await newCheckContext(browser, base, { viewport: { width: 1280, height: 900 } })
   try {
     const page = await context.newPage()
     await page.goto(url, { waitUntil: 'load' })
-    return await page.locator('nav[aria-label="Capabilities"] [data-capability-option]').evaluateAll((links) => links.map((link) => link.dataset.capabilityOption))
+    const install = page.locator('[data-landing-panel="core"] .landing-install .lm-pkg-install')
+    if (await install.count()) {
+      const slack = await install.evaluate((widget) => widget.closest('.landing-panel').getBoundingClientRect().bottom
+        - widget.getBoundingClientRect().bottom - parseFloat(getComputedStyle(widget).marginBlockEnd))
+      assert(slack < 1, `${url}: another product leaves ${slack}px below the Core installer`)
+    }
+    const capabilities = await page.locator('nav[aria-label="Capabilities"] [data-capability-option]').evaluateAll((links) => links.map((link) => link.dataset.capabilityOption))
+    await checkFontSwap(page)
+    const workspace = page.locator('[data-landing-product][value="workspace"]')
+    if (await workspace.count()) {
+      await workspace.check()
+      assert(await page.locator('[data-landing-panel="workspace"]').isVisible(), 'the workspace panel opens')
+      assert(await page.locator('[data-landing-panel="core"]').isHidden(), 'the Core player leaves the workspace layout')
+    }
+    if (homes.includes('core/')) {
+      await page.goto(`${url}core/`, { waitUntil: 'load' })
+      await checkFontSwap(page)
+      await checkOptionWidths(page)
+    }
+    return capabilities
   } finally {
     await context.close()
   }
@@ -93,7 +153,7 @@ export const SHIFT_LIMIT = 0.00001
 
 export async function checkLandingShift(browser, base, { port = 'go', widths = WIDTHS, schemes = SCHEMES, homes = PRODUCT_HOMES } = {}) {
   const root = `${base.replace(/\/$/, '')}/${port}/latest/`
-  const ids = await capabilitiesOf(browser, base, root)
+  const ids = await checkCorePanel(browser, base, root, homes)
   assert(ids.length >= 1, `${port}: the landing offers a Core program`)
   const pages = [...ids.map((id, index) => (index === 0 ? '' : `?capability=${id}`)), ...homes]
   const failures = []
@@ -108,6 +168,41 @@ export async function checkLandingShift(browser, base, { port = 'go', widths = W
   }
   assert.deepEqual(failures, [], `${port}: nothing moves between first paint and ready\n${failures.join('\n')}`)
   console.log(`${port} landing (${ids.length} Core programs) and ${homes.join(', ')}: layout shift 0 at ${widths.join(', ')}px in ${schemes.join(' and ')} PASS`)
+}
+
+/** The root landing as a reader opens it: with the default language, and with one named in the address. */
+export const ROOT_PAGES = ['', '?port=ts']
+
+/** Check the actual block, since the address changes before the language arrives. */
+async function checkRootLanguage() {
+  const current = document.querySelector('[data-home-landing] > [data-home-language]')
+  const port = new URL(location.href).searchParams.get('port')
+  if (port) {
+    if (current.dataset.homeLanguage !== port) throw new Error(`Expected ${port}, found ${current.dataset.homeLanguage}`)
+    return
+  }
+  const landing = window.lmHomeLanding
+  const top = current.getBoundingClientRect().top
+  landing.prefetch = () => Promise.reject(new Error('offline'))
+  await landing.show('ts')
+  if (!document.querySelector('[data-home-notice]')?.offsetHeight) throw new Error('No visible retry notice')
+  if (!current.isConnected || current.getBoundingClientRect().top !== top) throw new Error('The notice displaced the current language')
+}
+
+export async function checkRootLandingShift(browser, base, { widths = WIDTHS, schemes = SCHEMES, pages = ROOT_PAGES } = {}) {
+  const root = `${base.replace(/\/$/, '')}/`
+  const failures = []
+  for (const width of widths) {
+    for (const colorScheme of schemes) {
+      for (const page of pages) {
+        const { shift, streamed, sources } = await measureShift(browser, base, `${root}${page}`, { width, colorScheme, disturb: checkRootLanguage })
+        console.log(`  root ${width}px ${colorScheme} ${page || '(default language)'}: shift ${shift.toFixed(5)} (${streamed.toFixed(5)} while streaming in)`)
+        if (shift > SHIFT_LIMIT) failures.push(`root ${width}px ${colorScheme} ${page || '(default language)'}: layout shift ${shift.toFixed(5)}\n    ${sources.join('\n    ')}`)
+      }
+    }
+  }
+  assert.deepEqual(failures, [], `root: nothing moves between first paint and ready\n${failures.join('\n')}`)
+  console.log(`root landing (${pages.map((page) => page || 'default').join(', ')}): layout shift 0 at ${widths.join(', ')}px in ${schemes.join(' and ')} PASS`)
 }
 
 /** The probe fails on a page whose showcase grows after it is ready: 120px of content slides in above it. */
@@ -128,15 +223,19 @@ export async function checkLandingShiftFail(browser, base, { port = 'go' } = {})
   console.log(`Landing shift probe fails on injected content (${shift.toFixed(3)}) PASS`)
 }
 
-// node scripts/check-landing-shift.mjs [http://127.0.0.1:4321/en] [go]
+// node scripts/check-landing-shift.mjs [http://127.0.0.1:4321/en] [go | root]
 if (import.meta.url === `file://${process.argv[1]}`) {
   const { chromium } = await import('playwright')
   const browser = await chromium.launch()
   try {
     const base = (process.argv[2] ?? 'http://127.0.0.1:4321/en').replace(/\/$/, '')
     const port = process.argv[3] ?? 'go'
-    await checkLandingShiftFail(browser, base, { port })
-    await checkLandingShift(browser, base, { port })
+    if (port === 'root') {
+      await checkRootLandingShift(browser, base)
+    } else {
+      await checkLandingShiftFail(browser, base, { port })
+      await checkLandingShift(browser, base, { port })
+    }
   } finally {
     await browser.close()
   }

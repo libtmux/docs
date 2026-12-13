@@ -4270,6 +4270,7 @@ for (const [concept, variants] of Object.entries({
   'new-session': ['libtmux_blocking.Server.new_session'],
   'capture-pane': ['libtmux_blocking.Server.capture'],
   'select-window': ['libtmux_tokio.WindowLink.select'],
+  'unlink-window': ['libtmux_tokio.WindowLink.unlink'],
   'move-window': ['libtmux_tokio.WindowLink.move_to'],
   'swap-window': ['libtmux_tokio.WindowLink.swap_with'],
 })) (CONCEPTS[concept]!.variants ??= {}).rs = variants

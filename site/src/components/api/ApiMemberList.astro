@@ -27,8 +27,14 @@ interface Props {
    * is the search of the whole API that an empty result links to.
    */
   budget?: { region: string; owner: string; searchHref: string }
+  /**
+   * The Cargo features a member needs beyond its page's own, for a port with client modes. A row names them in a quiet mark.
+   */
+  gates?: (symbol: ApiSymbol) => string[]
+  /** The features a row carries in `data-requires`, which the build menu dims by: `gates` less those no build can turn on. */
+  requires?: (symbol: ApiSymbol) => string[]
 }
-const { groups, showGroups, index, hrefFor, anchorsFor, language, mixed = true, budget } = Astro.props
+const { groups, showGroups, index, hrefFor, anchorsFor, language, mixed = true, budget, gates, requires } = Astro.props
 const kindOf = (member: ApiSymbol) => nativeKind(member, language)
 const all = groups.flatMap((group) => group.members)
 const kinds = [...new Set(all.map(kindOf))]
@@ -61,8 +67,8 @@ const box = budget ? { class: 'api-member-budget', role: 'region', tabindex: 0, 
   {showGroups && <h3 id={group.id}>{group.label}<span class="api-section-count">{group.members.length}</span><HeadingLink href={`#${group.id}`} label={`Link to ${group.label}`} /></h3>}
   <ul class="api-member-list mt-3">
     {group.members.map((m) => (
-      <li data-member-kind={kindOf(m)}>
-        <span><ApiBadge label={kindOf(m)} variant="kind" value={kindOf(m)} compact preview={false} /><a class="api-member-link" href={hrefFor(m)}>{m.name}</a>{m.type && <span class="api-member-type">: <ApiType type={m.type} index={index} context={m} /></span>}</span>
+      <li data-member-kind={kindOf(m)} data-requires={requires?.(m).join(' ') || undefined}>
+        <span><ApiBadge label={kindOf(m)} variant="kind" value={kindOf(m)} compact preview={false} /><a class="api-member-link" href={hrefFor(m)}>{m.name}</a>{m.type && <span class="api-member-type">: <ApiType type={m.type} index={index} context={m} /></span>}{gates?.(m).map((feature) => <span class="api-feature-gate">needs {feature}</span>)}</span>
         {/* Hidden anchors follow the head: the mark's spacing, baseline and hover rules select `li > span:first-child`. */}
         {anchorsFor?.(m).map((id) => <span id={id} class="sr-only" />)}
         {(mixed || m.inheritedFrom) && <span class="api-member-badges">

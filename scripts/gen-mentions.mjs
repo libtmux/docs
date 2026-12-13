@@ -100,7 +100,7 @@ function pageOf(file, source) {
 function titleOf(source, file) {
   const front = /^---\n([\s\S]*?)\n---/.exec(source)
   const title = front && /^title:\s*(.+)$/m.exec(front[1])
-  // A page's heading is its title and subtitle together: "tmux workspace manager, forged in Rust."
+  // A page's heading is its title, with its subtitle after it when it has one; a product home has a title only: "tmux workspace manager for Rust".
   const subtitle = front && /^subtitle:\s*(.+)$/m.exec(front[1])
   const plain = (text) => text.trim().replace(/^["']|["']$/g, '')
   if (title) return subtitle ? `${plain(title[1])} ${plain(subtitle[1])}` : plain(title[1])

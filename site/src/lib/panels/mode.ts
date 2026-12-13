@@ -2,11 +2,16 @@
  * Panel mode: an opt-in way to read any page of the site. The page's article becomes the main panel of a workspace
  * of movable panels, and a link in a panel opens the linked page in a panel.
  *
- * The mode is a reader's choice kept in the browser. Nothing on the site links to it: `?panels=1` turns it on,
- * `?panels=0` or the workspace's Exit button turns it off. A page the reader never opted into is untouched.
+ * The mode is a reader's choice that lasts for the tab (record 0091). Nothing on the site links to it: `?panels=1`
+ * turns it on, `?panels=0` or the workspace's Exit button turns it off. The choice lives in session storage, so links
+ * followed in the tab stay in the mode, and a new tab, a new window or a later visit opens ordinary pages. A page the
+ * reader never opted into is untouched. The arranged layout is a separate matter and stays in local storage.
  */
 
-/** Where the choice is kept. */
+/**
+ * Where the choice is kept, in session storage. Before record 0091 the same key held the choice in local storage,
+ * where it outlived the tab; `applyPanelMode` removes that copy.
+ */
 export const MODE_KEY = 'libtmux-docs.panel-mode'
 /** The query parameter that sets the choice from an address. */
 export const MODE_PARAM = 'panels'
@@ -16,12 +21,15 @@ export const MODE_ATTRIBUTE = 'data-panels'
 export const READY_ATTRIBUTE = 'data-panels-ready'
 
 /**
- * Read the choice from the address and storage, remember an explicit one, and set `data-panels` on the root.
- * Returns whether the mode is on.
+ * Read the choice from the address and the tab's session storage, remember an explicit one, and set `data-panels`
+ * on the root. Returns whether the mode is on.
  *
  * `?panels=1` and `?panels=0` are the only values that choose; anything else leaves the stored choice. A choice that
  * storage kept is removed from the address, so a reload or a shared link carries no stale value. Where storage is
  * blocked the choice lasts for this page: `?panels=1` stays in the address so a reload keeps it.
+ *
+ * A choice that an earlier version kept in local storage under the same key is removed on every call and never
+ * turns the mode on, so readers who opted in before record 0091 open ordinary pages.
  *
  * This runs in `<head>` before the body is parsed and again after each router swap, so it is serialized into the
  * page and must not refer to anything outside itself.
@@ -33,9 +41,10 @@ export function applyPanelMode(doc: Document, key: string, param: string, attrib
   const choice = asked === '1' || asked === '0' ? asked : null
   let stored: string | null = null
   let kept = true
+  try { win.localStorage.removeItem(key) } catch { /* Nothing to forget where storage is blocked. */ }
   try {
-    if (choice) win.localStorage.setItem(key, choice)
-    stored = win.localStorage.getItem(key)
+    if (choice) win.sessionStorage.setItem(key, choice)
+    stored = win.sessionStorage.getItem(key)
   } catch { kept = false }
   const on = choice ? choice === '1' : stored === '1'
   doc.documentElement.toggleAttribute(attribute, on)

@@ -314,7 +314,7 @@ export function previewWindows(config: Config, idPrefix: string, defaultLayout?:
 export function showcaseHeadings(showcase: WorkspaceShowcase): { depth: number; slug: string; text: string }[] {
   const order = TOPICS.map((topic) => topic.id)
   return [
-    { depth: 2, slug: 'example-workspaces', text: 'Example workspaces' },
+    { depth: 2, slug: 'example-workspaces', text: offersPicker(showcase) ? `All ${showcase.examples.length} example workspaces` : 'Example workspaces' },
     ...[...showcase.examples].sort((a, b) => order.indexOf(a.topic) - order.indexOf(b.topic))
       .map((example) => ({ depth: 3, slug: `example-${example.topic}`, text: TOPICS[order.indexOf(example.topic)]!.title })),
   ]
@@ -329,9 +329,11 @@ export interface PresetOption {
   json: string
   /** Every window of the preset, drawn; empty when none can be. */
   windows: WindowPreview[]
+  /** The window the preset opens on (`openingWindow`): the one with the most panes, so a reader first sees a layout, not one empty pane. */
+  opening: number
   /** The workspace keys the file uses, which a search by key finds. */
   keys: string[]
-  /** The first window's panes as a small tile, with a hint when more windows follow. */
+  /** The opening window's panes as a small tile, with a hint when more windows follow. */
   icon: string
   /** What a menu search matches: the title, the summary, the id and the keys. */
   match: string
@@ -361,6 +363,14 @@ export function configKeys(config: unknown, found: Set<string> = new Set()): str
 export const offersPicker = (showcase: Pick<WorkspaceShowcase, 'examples'>) => showcase.examples.length > 1
 
 /**
+ * The window a preset opens on: the one with the most panes, the first of
+ * those in tmux's order, so the drawing shows a layout. With no window drawn, 0.
+ */
+export function openingWindow(windows: readonly Pick<WindowPreview, 'panes'>[]): number {
+  return windows.reduce((best, window, position) => (window.panes > windows[best]!.panes ? position : best), 0)
+}
+
+/**
  * The presets a picker offers: each example, in the order of the classics, with
  * its YAML, its JSON and every window drawn. The first is what a reader sees
  * before choosing; `first` moves one preset there and leaves the rest in order.
@@ -372,7 +382,8 @@ export function presetOptions(showcase: WorkspaceShowcase, first?: TopicId): Pre
     const topic = TOPICS[order.indexOf(example.topic)]!
     const config = JSON.parse(example.json) as Config
     const windows = previewWindows(config, `ws-pick-${showcase.port}-${example.topic}`, showcase.support.defaultLayout?.layout)
-    const first = windows[0]
+    const opening = windows.length ? openingWindow(windows) : 0
+    const first = windows[opening]
     const keys = configKeys(config)
     return {
       id: example.topic,
@@ -381,6 +392,7 @@ export function presetOptions(showcase: WorkspaceShowcase, first?: TopicId): Pre
       yaml: example.yaml,
       json: example.json,
       windows,
+      opening,
       keys,
       icon: layoutIcon((first?.layout ?? first?.defaulted ?? 'even-vertical') as TmuxLayout, first?.panes ?? 1, windows.length > 1),
       match: [topic.title, topic.summary, example.topic, ...keys].join(' '),

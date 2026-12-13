@@ -474,8 +474,10 @@ const activePortRules = items
     scrollbar-width: thin;
     scrollbar-color: var(--lm-agent-prompt-scroll) transparent;
     /* The prompt is pre-wrapped to 76 columns, so it needs no horizontal
-     * scrolling at desktop width; the cap keeps a long one from taking over
-     * the page, and it stays selectable in one gesture. */
+     * scrolling at desktop width, and an address or command longer than the
+     * box wraps instead of scrolling, so no line passes under the copy button.
+     * The cap keeps a long one from taking over the page, and it stays
+     * selectable in one gesture. */
     max-height: 26rem;
     overflow: auto;
     padding: 1rem;
@@ -486,7 +488,8 @@ const activePortRules = items
     /* Code blocks are 13px at 1.7 (record 0032); signature headers keep 14px. */
     font-size: 0.8125rem;
     line-height: 1.7;
-    white-space: pre;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
     color: var(--lm-agent-prompt-code-fg);
   }
 
@@ -559,15 +562,38 @@ const activePortRules = items
     border-color: var(--lm-agent-prompt-accent);
   }
 
+  /* A fingertip is taller than the drawn button: the hit area grows to the touch target and the drawing keeps its size
+   * (record 0071). The overlay's absolute position is more specific than this one, so the button does not move. */
+  @media (pointer: coarse) {
+    .lm-agent-prompt__copy { position: relative; }
+    .lm-agent-prompt__copy::after { content: ''; position: absolute; inset: min(0px, calc((100% - var(--touch-target)) / 2)); }
+  }
+
   .lm-agent-prompt--compact .lm-agent-prompt__code pre {
     max-height: 18rem;
     padding: 0.7rem 0.5rem 0.7rem 0.8rem;
   }
 
-  /* An overlay button needs the code's end padded clear of it. After the
-   * compact rule, which sets all four sides at the same specificity. */
+  /* An overlay button needs the code's end padded clear of it: its offset and
+   * its widest label, "Copy failed", about 6rem. After the compact rule, which
+   * sets all four sides at the same specificity. */
   .lm-agent-prompt--copy-overlay .lm-agent-prompt__code pre {
-    padding-right: 3.25rem;
+    padding-right: 6rem;
+  }
+
+  /* Below 48rem (bp-tablet) the text needs the width the corner would take, so
+   * Copy gets a strip above it instead. The strip is the holder's padding, not
+   * the scroller's, so a scrolled line stops at its edge and never passes
+   * under the button. */
+  @media (max-width: 47.999rem) {
+    .lm-agent-prompt--copy-overlay .lm-agent-prompt__code {
+      padding-top: 2.5rem;
+    }
+
+    .lm-agent-prompt--copy-overlay .lm-agent-prompt__code pre {
+      padding-top: 0.5rem;
+      padding-right: 1rem;
+    }
   }
 
 </style>

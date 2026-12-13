@@ -186,6 +186,7 @@ async function renderType(language: string, type: string) {
   const spans = [...win.document.querySelectorAll('.api-type span')]
   return {
     html: win.document.body.innerHTML,
+    links: [...win.document.querySelectorAll('.api-type a.api-type-link')].map((link) => [link.textContent, link.getAttribute('href')]),
     syntax: spans.filter((span) => span.getAttribute('data-api-role') === 'syntax').map((span) => span.textContent),
     plain: spans.filter((span) => span.className === 'api-punct' && !span.hasAttribute('data-api-role') && /^\w+$/.test(span.textContent ?? '')).map((span) => span.textContent),
   }
@@ -206,8 +207,19 @@ it.each([
   expect(auditTypeLinks(rendered.html)).toMatchObject({ code: 0 })
 })
 
+it('links qualified Ruby core types in a parameter and keeps untyped as syntax', async () => {
+  const rendered = await renderType('ruby', '::Hash[::String, untyped]')
+  expect(rendered.links).toEqual([
+    ['Hash', 'https://docs.ruby-lang.org/en/3.4/Hash.html'],
+    ['String', 'https://docs.ruby-lang.org/en/3.4/String.html'],
+  ])
+  expect(rendered.syntax).toEqual(['untyped'])
+  expect(rendered.plain).toEqual([])
+  expect(auditTypeLinks(rendered.html)).toMatchObject({ code: 0 })
+})
+
 it.each([
-  ['ruby', '::Hash[::String, untyped]', ['untyped'], ['Hash', 'String']],
+  ['ruby', '::Lookup[::Key, untyped]', ['untyped'], ['Lookup', 'Key']],
   ['swift', '(Hasher) async -> Self', ['async', 'Self'], ['Hasher']],
 ])('keeps a %s type name no model entry resolves plain in %s', async (language, type, syntax, plain) => {
   const rendered = await renderType(language, type)

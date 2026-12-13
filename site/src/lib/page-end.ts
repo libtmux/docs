@@ -43,8 +43,8 @@ export interface PageEndGroup {
   id: string
   title: string
   count?: number
-  /** One line saying why these entries belong here. */
-  why: string
+  /** Explain the connection when the group title alone cannot. */
+  why?: string
   items: PageEndItem[]
 }
 
@@ -199,7 +199,7 @@ export function pageEnd(input: PageEndInput & { title: string }): PageEndData {
   if (head.level === 'product') {
     const next = firstPage(surface)
     const others = surfaces.filter((entry) => entry.id !== 'home' && entry.id !== surface.id)
-    return { ...(next ? { next } : {}), up: [portLink, everyLanguage], groups: others.length ? [{ id: 'products', title: `Also in ${info.name}`, why: 'The other products for this language.',
+    return { ...(next ? { next } : {}), up: [portLink, everyLanguage], groups: others.length ? [{ id: 'products', title: `Also in ${info.name}`,
       items: others.map((entry) => ({ label: entry.label, href: entry.href, ...(entry.status ? { status: entry.status } : {}) })) }] : [] }
   }
 

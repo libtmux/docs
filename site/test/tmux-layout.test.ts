@@ -171,20 +171,28 @@ describe('renderLayout', () => {
     expect(renderLayout([['a'], ['b']], 'even-horizontal', [40, 12]).match(/class="divider"/g)).toHaveLength(1)
   })
 
-  it('clips a compact pane instead of rescaling its text', () => {
-    const svg = renderLayout(
-      [['cd /var/log', 'ls -al | grep \\.log'], ['echo hello'], ['echo hello'], ['echo hello']],
-      'tiled',
-      [30, 12],
-    )
-    expect(svg).toContain('<clipPath')
-    expect(svg).toContain('clip-path="url(#tmux-layout-')
+  it('ends a command wider than its pane in "…" and keeps the whole command as its title, never rescaling it', () => {
+    const panes = [['cd /var/log', 'ls -al | grep \\.log'], ['echo hello'], ['echo hello'], ['echo hello']]
+    const svg = renderLayout(panes, 'tiled', [30, 12])
+    // A pane of 15 cells holds 15 glyphs: the prompt, 12 of the command, and the "…".
+    expect(svg).toContain('</tspan>gre…</text>')
+    expect(svg).toContain('<title>ls -al | grep \\.log</title><tspan class="gp">')
+    expect(svg.match(/<title>/g), 'a command that fits has no title').toHaveLength(1)
+    expect(svg).toContain('x="6" y="18"')
     expect(svg).not.toContain('scale(')
     expect(svg).not.toContain('transform="translate')
-    expect(svg).toContain('x="6" y="18"')
-    expect(svg).toContain('>ls<')
-    expect(svg).toContain('>grep<')
-    expect(svg).toContain('\\.</tspan>log')
+    // The clip to the pane stays under the cut, and the edge-clipped drawing is still available.
+    expect(svg).toContain('clip-path="url(#tmux-layout-')
+    const clipped = renderLayout(panes, 'tiled', [30, 12], { ellipsis: false })
+    expect(clipped).not.toContain('…')
+    expect(clipped).toContain('\\.</tspan>log')
+  })
+
+  it('cuts at a glyph and keeps the classes of what it keeps', () => {
+    // An "e" and its combining accent are one glyph; the quote the cut leaves open is still a string.
+    expect(highlight("echo 'cafe\u0301 au lait'", 11)).toBe('echo<tspan class="w"> </tspan><tspan class="s1">&#x27;cafe\u0301</tspan>…')
+    expect(highlight("echo 'cafe\u0301 au lait'", 24)).toBe(highlight("echo 'cafe\u0301 au lait'"))
+    expect(highlight('ls', 0)).toBe('…')
   })
 
   it('stacks a pane\'s commands one line apart', () => {
@@ -219,7 +227,7 @@ describe('renderLayout', () => {
 
   it('draws every layout and command as the Python module does', () => {
     for (const { layout, panes, size, svg } of pygments.render) {
-      expect(renderLayout(panes, layout, size, { id: 'tmux-layout-1' }), layout).toBe(svg)
+      expect(renderLayout(panes, layout, size, { id: 'tmux-layout-1', ellipsis: false }), layout).toBe(svg)
     }
   })
 })

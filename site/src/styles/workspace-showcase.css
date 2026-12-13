@@ -18,6 +18,8 @@
   --ws-radius: 0.45rem;
   --ws-strip: 2rem;
   --ws-ground: var(--background-color);
+  /* Copy's drawn height in the strip. */
+  --ws-copy: 1.5rem;
 }
 
 /* A radio button stands in for each tab, so the switch works without script. */
@@ -119,6 +121,50 @@
 .ws-config .ws-config__panel .expressive-code pre {
   max-block-size: var(--ws-config-max, none);
   overflow: auto;
+}
+
+/*
+ * Copy sits at the end of the YAML | JSON strip, as the Core player's sits at the end of its code's footer (record 0087):
+ * Expressive Code's own button for the shown file, placed against the configuration rather than its frame, and shown at
+ * rest. Its drawn box is 1.5rem tall in the 2rem strip; on a coarse pointer it takes the touch target, centred on the strip.
+ */
+.ws-config .ws-config__panel .expressive-code .frame {
+  position: static;
+}
+
+.ws-config .ws-config__panel .expressive-code .frame .copy {
+  inset-block-start: calc((var(--ws-strip) - var(--ws-copy)) / 2);
+  inset-inline-end: 0.25rem;
+}
+
+.ws-config.ws-config .ws-config__panel .expressive-code .frame .copy button {
+  width: var(--control-sm);
+  height: var(--ws-copy);
+  opacity: 1;
+}
+
+/* The icon is the box less its margins: 1rem square, centred. */
+.ws-config.ws-config .ws-config__panel .expressive-code .frame .copy button::after {
+  margin: calc((var(--ws-copy) - 1rem) / 2) calc((var(--control-sm) - 1rem) / 2);
+}
+
+.ws-config__tabs {
+  padding-inline-end: calc(var(--control-sm) + 0.5rem);
+}
+
+@media (pointer: coarse) {
+  .ws-body,
+  .ws-config {
+    --ws-copy: var(--touch-target);
+  }
+
+  .ws-config.ws-config .ws-config__panel .expressive-code .frame .copy button {
+    width: var(--touch-target);
+  }
+
+  .ws-config.ws-config .ws-config__panel .expressive-code .frame .copy button::after {
+    margin: calc((var(--touch-target) - 1rem) / 2);
+  }
 }
 
 .ws-config__note {

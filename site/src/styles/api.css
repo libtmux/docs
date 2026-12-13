@@ -185,6 +185,8 @@ dl.gp-sphinx-api-container > dt.gp-sphinx-api-header:only-child {
   vertical-align: top;
 }
 .api-scalar-members th[scope="row"] { font-weight: inherit; }
+/* Leave room for the external link mark next to a long type. */
+.api-scalar-members--long-cells :is(th, td) { padding-inline: var(--space-2); }
 /* In the table, a name and a type are read whole. The reference column lets any word break, which gives a cell no
    minimum width, so a description with long lines squeezed these columns to a letter, and a linked type breaks at each
    `<wbr>` of its names. A name stays on one line, a type breaks at its spaces only, up to a cap, and the description
@@ -202,7 +204,8 @@ dl.gp-sphinx-api-container > dt.gp-sphinx-api-header:only-child {
    prose table rules of a docs page, which keep a heading on one line and a cell at six rem. In a card, a word breaks
    only when it is wider than the card, and then at a `<wbr>` of its names. */
 .api-scalar-box { container: api-scalar-members / inline-size; }
-.api-scalar-box { overflow-x: auto; }
+/* Size each card to the name and type in the fonts the browser has. */
+.api-scalar-box { overflow-x: auto; font-size-adjust: none; }
 @container api-scalar-members (max-width: 36rem) {
   .api-scalar-members,
   .api-scalar-members tbody { display: block; }
@@ -374,6 +377,8 @@ a.api-member-link[data-link-preview]:not(:hover, :focus-visible) { text-decorati
   overflow-wrap: anywhere;
 }
 .api-definition dd code { font-size: inherit; }
+/* Reserve room for the longer labels before the rest of the disclosure arrives. */
+.api-definition--clients { grid-template-columns: minmax(var(--definition-label-width), max-content) 1fr; }
 .api-command-facts { row-gap: 0.55rem; margin-bottom: 1rem; }
 .api-command-facts dt { font-weight: 600; opacity: 1; }
 .api-command-related { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem 1rem; margin-block: .75rem; }
@@ -1017,12 +1022,190 @@ html:has(:is(.api-reference-layout--symbol, .api-reference-layout--glossary)):no
   text-wrap: balance;
 }
 .api-reference-eyebrow {
+  position: relative;
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 0.75rem;
+  gap: var(--space-3);
   color: var(--color-muted);
   font-size: 0.8125rem;
+}
+/*
+ * Client modes (`Port.clientModes`): the switch to a symbol's twin sits beside the kind badge. Its items are links, so it works
+ * without script; the current client takes the current-row treatment (record 0016) and a missing twin is dimmed, not a link.
+ * The corners are rounded on the items, not clipped, so a touch hit area can reach past the border.
+ */
+.api-client-switch {
+  display: inline-flex;
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-md);
+}
+.api-client-switch > * {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--row-compact);
+  padding-inline: var(--space-3);
+  color: var(--text-color);
+  text-decoration: none;
+}
+.api-client-switch > :first-child { border-start-start-radius: inherit; border-end-start-radius: inherit; }
+.api-client-switch > :last-child { border-start-end-radius: inherit; border-end-end-radius: inherit; }
+.api-client-switch > * + * { border-inline-start: 1px solid var(--control-border); }
+.api-client-switch > a[href]:hover { background: var(--color-surface-hover); }
+.api-client-switch > a[aria-current='page'] { background: var(--current-row-bg); color: var(--theme-primary); font-weight: 600; }
+.api-client-switch > a[aria-disabled='true'] { color: var(--color-muted); cursor: default; }
+.api-client-switch > a:focus-visible { outline: 2px solid var(--focus-ring-color); outline-offset: 2px; }
+/* The shell dots every previewable link; at rest the switch stays plain, as member names do. */
+.api-client-switch > a[data-link-preview][href]:not(:hover, :focus-visible) { text-decoration-line: none; }
+/* A Cargo feature a page or member needs beyond the default build: muted text, since it is a fact and does nothing (record 0008). */
+.api-feature-gate { margin-inline-start: var(--space-2); color: var(--color-muted); font: 400 0.75rem/1.4 var(--font-sans); white-space: nowrap; }
+.api-cargo-requirement {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-block: var(--space-2) 0;
+  color: var(--text-color);
+  font-size: 0.875rem;
+}
+.api-cargo-requirement code { font-weight: 600; }
+/* Reserve the widest state so choosing features never reflows the example. */
+.api-cargo-requirement__state { display: inline-grid; color: var(--color-muted); }
+.api-cargo-requirement__state > * { grid-area: 1 / 1; visibility: hidden; }
+.api-cargo-requirement__state > [data-state='off'],
+.api-cargo-requirement__state[data-outside] > [data-state='default'] { color: var(--client-outside-build); font-weight: 600; }
+.api-cargo-requirement__state:not([data-custom]) > [data-state='default'],
+.api-cargo-requirement__state[data-custom]:not([data-outside]) > [data-state='on'],
+.api-cargo-requirement__state[data-custom][data-outside] > [data-state='off'] { visibility: visible; }
+.is-outside-build {
+  color: var(--client-outside-build);
+  --api-kind-text: var(--client-outside-build);
+}
+.is-outside-build :is(.api-member-link:not(:hover, :focus-visible), .api-feature-gate) { color: inherit; }
+.is-outside-build .api-member-summary { opacity: 1; }
+.api-definition__aside { color: var(--color-muted); font-size: 0.8125rem; }
+/* A line of code with its copy button: a type's `use` line and the build menu's dependency line. */
+.api-copy-line {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: var(--measure-reference);
+  margin-top: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-background-border);
+  border-radius: var(--radius-md);
+  background: var(--color-background-secondary);
+}
+.api-copy-line > code { flex: 1; min-width: 0; font-size: 0.875rem; overflow-wrap: anywhere; }
+/*
+ * The Cargo build menu, right-aligned in the eyebrow. Its summary keeps one width for either state, and its panel hangs from
+ * the row without taking room in it, so choosing a build moves nothing. A picker's panel has two left edges (record 0035):
+ * boxes on the panel's padding, text and icons inside them.
+ */
+.api-build { margin-inline-start: auto; }
+.api-build > summary {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--row-compact);
+  padding-inline: var(--space-3);
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-md);
+  color: var(--text-color);
+  cursor: pointer;
+  list-style: none;
+}
+.api-build > summary::-webkit-details-marker { display: none; }
+.api-build > summary:hover { background: var(--color-surface-hover); }
+.api-build > summary:focus-visible { outline: 2px solid var(--focus-ring-color); outline-offset: 2px; }
+.api-build[open] > summary .api-build__caret { transform: rotate(180deg); }
+.api-build__state { display: inline-grid; color: var(--color-muted); }
+/* The fallback font needs more room than IBM Plex to keep Build on the client row. */
+@media (width < 26rem) {
+  .api-reference-eyebrow:has(.api-client-switch) { gap: var(--space-2); }
+  .api-client-switch > *, .api-build > summary { padding-inline: var(--space-2); }
+}
+@media (width < 24rem) {
+  .api-build__state { display: none; }
+}
+.api-build__state > * { grid-area: 1 / 1; }
+.api-build:not([data-custom]) .api-build__state > [data-state='custom'],
+.api-build[data-custom] .api-build__state > [data-state='default'] { visibility: hidden; }
+.api-build__panel {
+  position: absolute;
+  z-index: var(--z-context);
+  inset: calc(100% + var(--space-1)) 0 auto auto;
+  box-sizing: border-box;
+  width: min(var(--build-menu-width), 100%);
+  padding: var(--space-3);
+  border: 1px solid var(--color-edge);
+  border-radius: var(--radius-md);
+  background: var(--background-color);
+  box-shadow: 0 10px 30px color-mix(in srgb, var(--text-color) 18%, transparent);
+  color: var(--text-color);
+  /* The panel fits the visible viewport below its summary and scrolls inside it; the script sets --api-build-top to the summary's bottom edge. */
+  max-height: max(var(--build-menu-min-height), calc(100dvh - var(--api-build-top, var(--build-menu-offset)) - var(--space-3)));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.api-build__title, .api-build__note { margin: 0; padding-inline: var(--space-2); color: var(--color-muted); font-size: 0.75rem; line-height: 1.5; }
+.api-build__title { margin-bottom: var(--space-1); color: var(--text-color); font-weight: 600; }
+.api-build__note { margin-top: var(--space-2); }
+html:not([data-js]) .api-build__note { display: none; }
+.api-build__feature {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  column-gap: var(--space-2);
+  min-height: var(--row-compact);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-xs);
+  font: 400 0.8125rem/1.3 var(--font-mono, ui-monospace, monospace);
+  cursor: pointer;
+}
+.api-build__feature:hover { background: var(--color-surface-hover); }
+.api-build__feature > input { margin: 0; accent-color: var(--theme-primary); }
+.api-build__feature > input:focus-visible { outline: 2px solid var(--focus-ring-color); outline-offset: 2px; }
+.api-build__feature > small { color: var(--color-muted); font: 400 0.75rem/1.3 var(--font-sans); }
+.api-build__description { grid-column: 2 / -1; }
+.api-build .api-copy-line { margin-top: var(--space-2); padding: var(--space-2); }
+.api-build .api-copy-line > code { font-size: 0.75rem; }
+/* The comparison with the other client: totals, then the members that exist on one side or differ beyond `async`. */
+.api-client-compare__totals { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); margin: var(--space-2) 0 var(--space-4); color: var(--color-muted); font-size: 0.875rem; }
+.api-client-compare__totals strong { color: var(--text-color); font-weight: 600; }
+.api-client-compare__box { container: client-compare / inline-size; }
+.api-client-compare__label { display: none; }
+.api-client-compare__table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid var(--color-edge);
+  border-radius: var(--radius-md);
+  font-size: 0.8125rem;
+}
+.api-client-compare__table :is(th, td) { padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--color-edge); text-align: start; vertical-align: top; }
+.api-client-compare__table thead th { background: var(--color-background-secondary); color: var(--color-muted); font-weight: 600; white-space: nowrap; }
+.api-client-compare__table thead th:first-child { width: var(--client-compare-member-width); }
+.api-client-compare__table tbody tr:last-child > * { border-bottom: 0; }
+.api-client-compare__table th[scope='row'] { font-weight: inherit; white-space: nowrap; }
+.api-client-compare__table code { font-size: inherit; white-space: normal; word-break: normal; overflow-wrap: normal; }
+.api-client-compare__table mark { color: var(--text-color); background: var(--diff-bg); font-weight: 600; }
+.api-client-compare__absent { color: var(--color-muted); }
+/* Every cell links, so the shell's preview dots would underline the whole table; a link shows itself on hover and focus. */
+.api-client-compare__table a[data-link-preview]:not(:hover, :focus-visible) { text-decoration-line: none; }
+@media (pointer: coarse) {
+  .api-client-compare__table a { display: flex; align-items: center; min-block-size: var(--touch-target); }
+}
+/* Keep enough space for the longest method and its receiver in each column. */
+@container client-compare (width < 44rem) {
+  .api-client-compare__table, .api-client-compare__table :is(tbody, tr, th, td) { display: block; }
+  .api-client-compare__table thead { position: absolute; clip-path: inset(50%); inline-size: 0; block-size: 0; overflow: hidden; }
+  .api-client-compare__table th[scope='row'] { background: var(--color-background-secondary); font-weight: 600; }
+  .api-client-compare__table tbody td:first-of-type { border-bottom: 0; }
+  .api-client-compare__label { display: block; margin-block-end: var(--space-1); font-weight: 600; color: var(--color-muted); }
 }
 .api-reference-relationships {
   display: flex;
@@ -1071,6 +1254,18 @@ dl.py.gp-sphinx-api-container > dd > .gp-sphinx-api-parameters:last-child > dl.f
   margin-block: 1rem 0;
   font-size: 1rem;
   line-height: 1.75rem;
+}
+/* Leave room for wider fallback text before the section links. */
+@media (width < 34rem) {
+  .api-reference-summary {
+    max-width: calc(var(--measure-prose) / 2);
+    text-wrap: balance;
+  }
+}
+@media (28rem <= width < 34rem) {
+  .api-reference-heading:not(:has(.api-client-switch)) .api-reference-summary {
+    max-width: calc(var(--measure-prose) * 2 / 3);
+  }
 }
 .api-qualified-name {
   position: relative;
@@ -1440,7 +1635,7 @@ a.api-doc-link[data-api-kind]:not(.api-mention--chip):hover { text-decoration-st
   grid-area: guidance;
   margin: .3rem 0 0;
   padding: 0;
-  font-size: .8125rem;
+  font-size: var(--text-sm);
   line-height: 1.6;
   color: var(--color-foreground-secondary);
 }
@@ -1532,7 +1727,17 @@ a.api-doc-link.is-cross-lit:not(.api-mention--chip):not(:has(.api-literal--link)
  */
 .api-reference-layout--symbol > .api-reference-content {
   box-sizing: content-box;
+  /* Keep ch measures at their Plex width while the system font is in use. */
+  font-size-adjust: ch-width var(--plex-zero-width);
   max-width: var(--measure-reference, 100ch);
+}
+.api-reference-content .gp-sphinx-api-example-intro {
+  max-width: var(--measure-prose);
+  text-wrap: balance;
+}
+/* A link near the end of a line can jump a full column when Plex loads. */
+.api-reference-content:has(.api-client-switch) .api-overview .gp-sphinx-api-description > p:first-of-type {
+  text-wrap: balance;
 }
 /* Section headings that stand alone. The Members and Fields bars are panels and keep the panel scale. */
 .api-reference-content > h2.api-section-heading,
@@ -1648,6 +1853,8 @@ html[data-js] .api-member-tools { display: flex; }
   .api-reference-eyebrow > a.api-badge:is(.api-leg, .api-badge--mod) { overflow: visible; }
   .api-reference-eyebrow > a.api-badge.api-leg > .api-leg__m { border-start-start-radius: inherit; border-end-start-radius: inherit; }
   .api-member-search > input { min-height: var(--touch-target); }
+  .api-client-switch > a[href]::before, .api-build > summary::before { content: ''; position: absolute; inset: calc((100% - var(--touch-target)) / 2) 0; }
+  .api-build__feature { min-height: var(--touch-target); }
   :is(.api-source-details > summary, .api-module__name, .api-index-summary) { padding-block: max(0px, calc((var(--touch-target) - 1lh) / 2)); }
   :is(a.api-member-link, .api-guides-list a, .api-collection__limit a, .api-definition dd a, .tmux-usage__links a) { display: inline-flex; align-items: center; min-height: var(--touch-target); }
   .tmux-usage__links { row-gap: 0; }

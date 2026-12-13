@@ -11,13 +11,14 @@
  */
 
 // gen-example-sources.mjs imports this module with bare Node; local imports need `.ts`.
+import TMUX from '../data/tmux-capabilities.json' with { type: 'json' }
 import { stripBuildMarkers } from './example-excerpt.ts'
 import { exampleSourceKey as capabilityCacheKey, type CachedSource } from './example-source.ts'
 import { workflowRuns, type LandingCi } from './port-landing.ts'
 
 /** The showcase's capabilities, in the order a reader sees them. */
 export const CAPABILITIES = [
-  { id: 'typed-graph', label: 'Navigate tmux via a typed object graph' },
+  { id: 'typed-graph', label: 'Navigate a session' },
   { id: 'watch', label: 'Watch for changes' },
   { id: 'send-keys', label: 'Send keys' },
   { id: 'run-applications', label: 'Run applications' },
@@ -79,6 +80,8 @@ export interface CapabilityEntry {
   checkedBy: readonly ExitEvidence[]
   /** The qualified tmux release (such as `3.8`) or minimum release (`3.8+`). */
   tmux?: string
+  /** ID in the port's capability manifest when the program needs a gated feature. */
+  requires?: string
 }
 
 export type CapabilityTable = Readonly<Record<string, Partial<Record<CapabilityId, CapabilityEntry>>>>
@@ -213,6 +216,8 @@ export interface ShownCapability {
 
 type Cache = Readonly<Record<string, CachedSource | undefined>>
 
+const manifests: Record<string, { revision: string, capabilities: { id: string, handling: string, since: string }[] }> = TMUX.ports
+
 /** Why an evidence item fails against the example cache; empty when the file the revision has holds one of its texts. */
 export function evidenceProblems(owner: string, item: ExitEvidence, cache: Cache): string[] {
   const files = alternatives(item.file)
@@ -236,11 +241,16 @@ export function portCapabilities(owner: string, table: CapabilityTable, cache: C
     const code = stripBuildMarkers(cached.content).replace(/\n$/, '')
     const incomplete = programProblems(entry.lang, code)
     if (incomplete.length) throw new Error(`core-capabilities: ${owner}/${id} ${incomplete.join('; ')}`)
+    const manifest = manifests[owner]
+    const gate = entry.requires && manifest?.revision === cached.revision
+      ? manifest.capabilities.find((feature) => feature.id === entry.requires)
+      : undefined
+    const tmux = gate?.handling === 'refuse' ? `${gate.since}+` : entry.tmux
     return [{
       id, label, lang: entry.lang, file, ci: entry.ci,
       code, source: cached.content.replace(/\n$/, ''),
       sourceUrl: `https://github.com/${cached.repository}/blob/${cached.revision}/${file}`,
-      ...(entry.tmux ? { tmux: entry.tmux } : {}),
+      ...(tmux ? { tmux } : {}),
     }]
   })
 }

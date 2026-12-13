@@ -1,12 +1,12 @@
 import { experimental_AstroContainer } from 'astro/container'
 import { Window } from 'happy-dom'
 import { describe, expect, it, vi } from 'vitest'
-import { sidebarCatalog, sidebarInventory, sidebarNodes, sidebarSelection, SIDEBAR_MIN_GAP, SIDEBAR_PRESENTATIONS, SIDEBAR_WINDOW, type SidebarNode } from '../src/lib/api-sidebar'
+import { sidebarCatalog, sidebarInventory, sidebarNodes, sidebarSelection, SIDEBAR_MEMBER_WINDOW, SIDEBAR_MIN_GAP, SIDEBAR_PRESENTATIONS, SIDEBAR_WINDOW, type SidebarNode } from '../src/lib/api-sidebar'
 import { apiTreeHref, searchApi, type ApiSearchResult, type ApiTreeJson } from '../src/lib/api-search'
 import { API_MODELS, pageSlug } from '../src/lib/api-models'
 import { API_MODEL_PORTS } from '../src/lib/ports'
 import { coreApiSymbols } from '../src/lib/product-api'
-import { referenceTree, treeRowSymbol } from '../src/lib/api-tree'
+import { referenceTree, referenceTreeFor, treeRowSymbol } from '../src/lib/api-tree'
 import { tmuxReferenceTree, tmuxReferenceUrl, tmuxSourceModel } from '../src/lib/tmux-reference'
 import { loadAstroTemplate } from './astro-templates'
 
@@ -49,6 +49,29 @@ describe('API sidebar presentations', () => {
     expect(owner?.level).toBe(2)
     expect(nested?.level).toBe(3)
     expect(nodes[0]?.kind).toBeUndefined()
+  })
+
+  it('keeps category links on the current client when their target has a twin', () => {
+    const base = '/pr-42/en/rs/latest/reference/'
+    const entry = (client: string, name: string) => ({
+      id: `libtmux.${client}.${name}`, name, qualifiedName: `libtmux::${client}::${name}`,
+      slug: `libtmux-${client}-${name.toLowerCase()}`, m: 0 as const,
+    })
+    const server = entry('tokio', 'Server')
+    const inventory: ApiTreeJson = {
+      port: 'rs', clientPaths: ['libtmux::blocking::', 'libtmux::tokio::'],
+      buckets: [
+        { id: 'server', label: 'Server', count: 1, slug: server.slug, children: [], types: [server] },
+        { id: 'session', label: 'Session', count: 3, slug: 'libtmux-blocking-session', children: [],
+          types: [entry('blocking', 'Session'), entry('tokio', 'SessionOptions'), entry('tokio', 'Session')] },
+      ],
+      members: { [server.id]: [['sessions', 'sessions', 'sessions', 'method', 'members', '', 'libtmux::tokio::Server::sessions']] },
+    }
+    const links = (id: string, mode: 'outline' | 'grouped') => sidebarNodes(inventory, base, mode, id).map((node) => node.href)
+    expect(links(server.id, 'outline')[1]).toBe(`${base}libtmux-tokio-session/`)
+    expect(links('sessions', 'grouped')[1]).toBe(`${base}libtmux-tokio-session/`)
+    expect(links('libtmux.blocking.Session', 'outline')[0]).toBe(`${base}libtmux-tokio-server/`)
+    expect(links('', 'outline')[1]).toBe(`${base}libtmux-blocking-session/`)
   })
 
   it('opens a curated root once when its module also lists it as a member', () => {
@@ -198,9 +221,9 @@ describe('long lists in Outline', () => {
     { hidden: SIDEBAR_MIN_GAP, absorbed: false },
   ])('shows a run of $hidden before the window rather than folding it: $absorbed', ({ hidden, absorbed }) => {
     // The window starts half its length before the selected row.
-    const children = membersOfBig(sidebarNodes(longOwner(), base, 'outline', `big.m${hidden + (SIDEBAR_WINDOW >> 1)}`))
+    const children = membersOfBig(sidebarNodes(longOwner(), base, 'outline', `big.m${hidden + (SIDEBAR_MEMBER_WINDOW >> 1)}`))
     expect(children.filter(isMore).map((node) => node.lazy)).toEqual(absorbed
-      ? [`more:type:big:${hidden + SIDEBAR_WINDOW}-${COUNT}`] : [`more:type:big:0-${hidden}`, `more:type:big:${hidden + SIDEBAR_WINDOW}-${COUNT}`])
+      ? [`more:type:big:${hidden + SIDEBAR_MEMBER_WINDOW}-${COUNT}`] : [`more:type:big:0-${hidden}`, `more:type:big:${hidden + SIDEBAR_MEMBER_WINDOW}-${COUNT}`])
     expect(children[0]!.label).toBe(absorbed ? 'm0' : `${hidden} more members`)
   })
 
@@ -208,14 +231,14 @@ describe('long lists in Outline', () => {
     { hidden: SIDEBAR_MIN_GAP - 1, absorbed: true },
     { hidden: SIDEBAR_MIN_GAP, absorbed: false },
   ])('shows a run of $hidden after the window rather than folding it: $absorbed', ({ hidden, absorbed }) => {
-    const start = COUNT - hidden - SIDEBAR_WINDOW
-    const children = membersOfBig(sidebarNodes(longOwner(), base, 'outline', `big.m${start + (SIDEBAR_WINDOW >> 1)}`))
+    const start = COUNT - hidden - SIDEBAR_MEMBER_WINDOW
+    const children = membersOfBig(sidebarNodes(longOwner(), base, 'outline', `big.m${start + (SIDEBAR_MEMBER_WINDOW >> 1)}`))
     expect(children.filter(isMore).map((node) => node.lazy)).toEqual(absorbed
       ? [`more:type:big:0-${start}`] : [`more:type:big:0-${start}`, `more:type:big:${COUNT - hidden}-${COUNT}`])
     expect(children.at(-1)!.label).toBe(absorbed ? `m${COUNT - 1}` : `${hidden} more members`)
   })
 
-  it.each([SIDEBAR_WINDOW, SIDEBAR_WINDOW + 2])('lists %i members whole, as a run that short is not worth a row', (count) => {
+  it.each([SIDEBAR_MEMBER_WINDOW, SIDEBAR_MEMBER_WINDOW + SIDEBAR_MIN_GAP])('lists %i members whole, as a run that short is not worth a row', (count) => {
     const children = membersOfBig(sidebarNodes(longOwner(count), base, 'outline', `big.m${count - 1}`))
     expect(children.map((node) => node.label)).toEqual(Array.from({ length: count }, (_, i) => `m${i}`))
   })
@@ -241,9 +264,12 @@ describe('long lists in Outline', () => {
     expect(hidden.map(index)).toEqual(Array.from({ length: index(children[1]!) }, (_, i) => i))
   })
 
-  it('lists every member when the reader opens the owner, or chooses another layout', () => {
+  it('folds an owner the reader opens in Outline as it folds the first paint, and lists every member in another layout', () => {
     const json = longOwner()
-    expect(sidebarNodes(json, base, 'outline', 'big.m100', false, { lazy: 'type:big', level: 3 })).toHaveLength(COUNT)
+    // An owner opened later (a click, or the saved tree state reopening it) shows its window and folds the rest.
+    const opened = sidebarNodes(json, base, 'outline', 'big.m100', false, { lazy: 'type:big', level: 3 })
+    expect(opened.filter((node) => !isMore(node)).length).toBeLessThanOrEqual(SIDEBAR_MEMBER_WINDOW + SIDEBAR_MIN_GAP)
+    expect(opened.filter(isMore).length).toBeGreaterThan(0)
     expect(sidebarNodes(json, base, 'focus', 'big.m100')).toHaveLength(COUNT + 1)
     const grouped = sidebarNodes(json, base, 'grouped', 'big.m100')[0]!.children![0]!.children!
     expect(grouped).toHaveLength(1)
@@ -339,6 +365,20 @@ describe('first paint of a reference page', () => {
     }
     return { wrong, shown, left: hiddenOnPurpose.size }
   }
+
+  it('finds a field under an enum variant exported through a shorter Rust path', () => {
+    const prefix = '/en/rs/latest/reference/'
+    const common = { modifiers: [], signatures: [], source: { file: 'events.rs', line: 1 } }
+    const event = { ...common, id: 'control.events.Event', publicId: 'control.Event', kind: 'enum' as const, name: 'Event', slug: 'event' }
+    const output = { ...common, id: 'control.events.Event.Output', publicId: 'control.Event.Output', kind: 'constant' as const,
+      variant: 'struct' as const, name: 'Output', slug: 'output', parent: event.id }
+    const pane = { ...common, id: 'control.events.Event.Output.pane', publicId: 'control.Event.Output.pane',
+      kind: 'attribute' as const, name: 'pane', slug: 'pane', parent: output.id }
+    const tree = referenceTreeFor('rs', { extractor: 'rust', symbols: [event, output, pane] }, [{
+      id: 'events', label: 'Events', collapsed: false, entries: [{ ...event, id: event.publicId }], children: [],
+    }])
+    expect(misses(tree, prefix, [output, pane].map((symbol) => ({ symbol, href: `${prefix}${symbol.slug}/` }))).shown).toBe(2)
+  })
 
   it.each(API_MODEL_PORTS.map((port) => port.slug))('marks its own row in the first paint of every %s declaration page', (slug) => {
     const json = referenceTree(slug)

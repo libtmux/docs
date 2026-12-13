@@ -11,13 +11,14 @@ import { loadAstroTemplate, renderAstroTemplate } from './astro-templates'
 /**
  * The picker in a real browser: the site's searchable menu opens, filters and
  * chooses; a roll never repeats; choosing a preset, a window or a roll moves
- * nothing; the configuration and the drawing stand side by side at equal height
- * where there is room and stack where there is not; a preset that is not shown
- * paints nothing; nothing scrolls the page sideways; the remembered or named
- * preset is on screen before the picker's script runs; and a page without
- * script shows the first preset with every example below it. The last
- * describe holds the same picker as a port's landing page uses it, with its
- * summary, load command and evidence in each preset.
+ * nothing; the configuration and the drawing stand in one frame, side by side
+ * at equal height where there is room and stacked where there is not; a preset
+ * that is not shown paints nothing; nothing scrolls the page sideways; the
+ * remembered or named preset is on screen before the picker's script runs; and
+ * a page without script shows the first preset with every example below it, in
+ * a gallery that opens without script. The last describe holds the same picker
+ * as a port's landing page uses it, with its summary, load command and
+ * evidence in each preset.
  *
  * The page is the real picker and examples templates, the real stylesheets,
  * the real client code and the site's own menu script. Expressive Code is
@@ -41,7 +42,7 @@ const FRAME = `.expressive-code { margin: 1rem 0; }
 .expressive-code .frame { display: block; border: 1px solid #d0d7de; border-radius: 7px; overflow: hidden; }
 .expressive-code .frame .header { display: block; border-radius: 7px 7px 0 0; }
 .expressive-code pre { margin: 0; padding: 1rem; border: 0; font: 0.875rem/1.7 monospace; white-space: pre; overflow: auto; background: #fff; }`
-const TOKENS = `:root { --color-edge: #ddd; --color-surface: #f8f9fb; --color-surface-hover: #efeff4; --color-muted: #666; --text-color: #000; --background-color: #fff; --theme-primary: #4f46e5;
+const TOKENS = `:root { --space-2: 8px; --space-3: 12px; --space-4: 16px; --text-lg: 1.125rem; --touch-target: 2.75rem; --color-edge: #ddd; --color-surface: #f8f9fb; --color-surface-hover: #efeff4; --color-muted: #666; --text-color: #000; --background-color: #fff; --theme-primary: #4f46e5;
   --color-link: #4f46e5; --focus-ring-color: #4f46e5; --text-color-inverted: #fff; --lm-shell-prompt: #a855f7; --color-background-secondary: #f8f9fb; --color-foreground-muted: #666; }
 html[data-theme-mode="dark"] { --color-edge: #303335; --color-surface: #1a1c1e; --color-surface-hover: #1e2124; --color-muted: #81868d; --text-color: #cfd0d0; --background-color: #131416; }
 * { box-sizing: border-box; }
@@ -161,6 +162,8 @@ const measure = (tab: Page) => tab.evaluate(() => {
   return {
     selected,
     stage: box(document.querySelector('.ws-picker__stage'))!,
+    // The one frame (record 0089) that holds the configuration and the drawing, and the width of its border.
+    frame: { ...box(active?.querySelector(':scope > .ws-body') ?? null)!, border: parseFloat(getComputedStyle(active!.querySelector(':scope > .ws-body')!).borderTopWidth) },
     after: document.getElementById('after')!.getBoundingClientRect().top + scrollY,
     config: box(active?.querySelector('.ws-config') ?? null),
     layout: box(active?.querySelector('.ws-layout') ?? null),
@@ -295,20 +298,50 @@ describe('the workspace picker in Chromium', { timeout: 60_000 }, () => {
     })
   })
 
+  it.concurrent('keeps the preset controls by the heading on a foldable and below it on a phone', async () => {
+    const context = await browser.newContext({ viewport: { width: 672, height: 840 }, hasTouch: true })
+    try {
+      const tab = await open(context)
+      const title = tab.locator('#try-a-preset')
+      const menu = tab.locator('[data-preset-menu] > summary')
+      const die = tab.locator('.ws-picker__bar [data-action="roll"]')
+      const heading = (await title.boundingBox())!
+      const bar = (await menu.boundingBox())!
+      expect(heading.x + heading.width).toBeLessThanOrEqual(bar.x)
+      expect(heading.y + heading.height / 2).toBeCloseTo(bar.y + bar.height / 2, 0)
+      const { config, layout } = await measure(tab)
+      expect(config!.top).toBeCloseTo(layout!.top, 1)
+      expect(config!.width).toBeCloseTo(layout!.width, 0)
+      await tab.setViewportSize({ width: 344, height: 882 })
+      const phone = (await title.boundingBox())!
+      expect((await menu.boundingBox())!.y).toBeGreaterThanOrEqual(phone.y + phone.height)
+      expect((await die.boundingBox())!.width).toBeGreaterThanOrEqual(44)
+      expect((await die.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+    } finally {
+      await context.close()
+    }
+  })
+
   for (const width of [1440, 1024, 768]) {
     it.concurrent(`puts the configuration and the drawing side by side at equal height at ${width} px`, async () => {
       const context = await browser.newContext({ viewport: { width, height: 900 } })
       const tab = await open(context)
       for (const preset of IDS) {
         await choose(tab, preset)
-        const { config, layout, stage } = await measure(tab)
+        const { config, layout, stage, frame } = await measure(tab)
         expect(config!.right, preset).toBeLessThanOrEqual(layout!.left)
         expect(config!.height, preset).toBeCloseTo(layout!.height, 1)
-        expect(config!.height, preset).toBeCloseTo(stage.height, 1)
         expect(config!.top, preset).toBeCloseTo(layout!.top, 1)
-        // No gutter: the two cards together fill the section.
-        expect(config!.left, preset).toBeCloseTo(stage.left, 1)
-        expect(layout!.right, preset).toBeCloseTo(stage.right, 1)
+        // One frame (record 0089): a 1px border around both, and nothing else between its edge and them. No gutter between
+        // the two either, only the 1px divider that the drawing's own border draws.
+        expect(frame.border, preset).toBe(1)
+        expect(frame.height, preset).toBeCloseTo(stage.height, 1)
+        expect(frame.left, preset).toBeCloseTo(stage.left, 1)
+        expect(frame.right, preset).toBeCloseTo(stage.right, 1)
+        expect(config!.height + 2 * frame.border, preset).toBeCloseTo(frame.height, 1)
+        expect(config!.left - frame.left, preset).toBeCloseTo(frame.border, 1)
+        expect(frame.right - layout!.right, preset).toBeCloseTo(frame.border, 1)
+        expect(layout!.left, preset).toBeCloseTo(config!.right, 1)
       }
       await context.close()
     })
@@ -317,10 +350,12 @@ describe('the workspace picker in Chromium', { timeout: 60_000 }, () => {
   it.concurrent('stacks the configuration over the drawing on a phone', async () => {
     const context = await browser.newContext({ viewport: { width: 390, height: 900 } })
     const tab = await open(context)
-    const { config, layout, stage } = await measure(tab)
+    const { config, layout, stage, frame } = await measure(tab)
+    // The divider is the drawing's own top border, so the drawing starts where the configuration ends.
     expect(layout!.top).toBeGreaterThanOrEqual(config!.bottom)
-    expect(config!.width).toBeCloseTo(stage.width, 1)
-    expect(layout!.width).toBeCloseTo(stage.width, 1)
+    expect(frame.width).toBeCloseTo(stage.width, 1)
+    expect(config!.width + 2 * frame.border).toBeCloseTo(frame.width, 1)
+    expect(layout!.width + 2 * frame.border).toBeCloseTo(frame.width, 1)
     await context.close()
   })
 
@@ -476,16 +511,25 @@ describe('the workspace picker in Chromium', { timeout: 60_000 }, () => {
           continue
         }
         overflowed += 1
-        // At the start: the end button, the slider and a fade at the right; no start button.
-        expect(now.start!.shown, label).toBe(false)
-        expect(now.end!.shown, label).toBe(true)
+        // A preset opens on its fullest window (#446), which may lie past the strip's end: the strip is scrolled just far enough
+        // to show it, and otherwise rests at its start. The buttons follow where it rests: a start button once it has moved
+        // off the start, an end button until it reaches the end, a fade on the side of each, and the slider throughout.
+        const atStart = now.scrollLeft <= 1
+        const atEnd = now.scrollLeft + now.clientWidth >= now.scrollWidth - 1
+        expect(now.start!.shown, label).toBe(!atStart)
+        expect(now.end!.shown, label).toBe(!atEnd)
         expect(now.slider!.shown, label).toBe(true)
-        expect(now.end!.fade, label).toContain('linear-gradient')
-        expect(now.end!.label, label).toBe('Scroll windows right')
+        expect(now.selected.left, `${label}: the opening window is in view`).toBeGreaterThanOrEqual(now.strip.left - 1)
+        expect(now.selected.right, `${label}: the opening window is in view`).toBeLessThanOrEqual(now.strip.right + 1)
         // Over the strip's own edge, never beyond it, and not over the drawing.
-        expect(now.end!.box!.right, label).toBeLessThanOrEqual(now.strip.right + 0.5)
-        expect(now.end!.box!.left, label).toBeGreaterThanOrEqual(now.strip.left)
-        expect(now.end!.box!.bottom, label).toBeLessThanOrEqual(now.strip.bottom)
+        for (const [side, button, name] of [['start', now.start!, 'Scroll windows left'], ['end', now.end!, 'Scroll windows right']] as const) {
+          if (!button.shown) continue
+          expect(button.fade, `${label}: ${side}`).toContain('linear-gradient')
+          expect(button.label, `${label}: ${side}`).toBe(name)
+          expect(button.box!.right, `${label}: ${side}`).toBeLessThanOrEqual(now.strip.right + 0.5)
+          expect(button.box!.left, `${label}: ${side}`).toBeGreaterThanOrEqual(now.strip.left)
+          expect(button.box!.bottom, `${label}: ${side}`).toBeLessThanOrEqual(now.strip.bottom)
+        }
         expect(now.slider!.ariaHidden, label).toBe('true')
         expect((await measure(tab)).sideways, label).toBeLessThanOrEqual(0)
       }
@@ -839,7 +883,7 @@ describe('the workspace picker in Chromium', { timeout: 60_000 }, () => {
     await context.close()
   })
 
-  it.concurrent('without script shows the first preset alone and every example in full below it', async () => {
+  it.concurrent('without script shows the first preset alone and every example in full below it, in a gallery that opens without script', async () => {
     const context = await browser.newContext({ javaScriptEnabled: false })
     const tab = await open(context)
     const panels = tab.locator('.ws-picker__panel')
@@ -848,8 +892,15 @@ describe('the workspace picker in Chromium', { timeout: 60_000 }, () => {
     for (const index of IDS.keys()) if (index > 0) expect(await panels.nth(index).isVisible(), IDS[index]).toBe(false)
     expect(await tab.locator('.ws-picker__bar').isVisible()).toBe(false)
     expect(await tab.locator('.ws-picker__panel').first().locator('.ws-win').first().isVisible()).toBe(true)
-    const articles = tab.locator('.ws-example')
+    // The examples repeat the picker's presets, so they sit under it in a closed disclosure (#444, record 0101). It is the
+    // only route to a preset without script, so it opens with its own summary, and every example is in the page either way.
+    const gallery = tab.locator('details[data-ws-gallery]')
+    const articles = gallery.locator('.ws-example')
+    expect(await gallery.evaluate((node) => (node as HTMLDetailsElement).open), 'the gallery starts closed').toBe(false)
     expect(await articles.count()).toBe(IDS.length)
+    expect(await articles.first().locator('.ws-config__panel--yaml').isVisible(), 'a closed gallery draws none of its examples').toBe(false)
+    await gallery.locator(':scope > summary').click()
+    expect(await gallery.evaluate((node) => (node as HTMLDetailsElement).open), 'its summary opens it').toBe(true)
     for (const [index, preset] of PRESETS.entries()) {
       expect(await articles.nth(index).locator('.ws-config__panel--yaml').isVisible(), preset.id).toBe(true)
       // Every window is drawn, not only the first.

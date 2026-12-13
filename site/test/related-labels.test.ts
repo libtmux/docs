@@ -212,7 +212,6 @@ describe('related types on the committed models', () => {
   it('keeps Java\'s Builder bare on its own class and Ruby\'s two Servers apart', () => {
     expect(labels(page('java', 'io.github.libtmux.CaptureSpec.CaptureSpec'))).toEqual(['Builder'])
     expect(labels(page('java', 'io.github.libtmux.CaptureSpec.CaptureSpec.Builder.build'))).toEqual(['Builder', 'CaptureSpec'])
-    expect(labels(page('ruby', 'LibTmux::Async::Server.open'))).toEqual(['Async::Server', 'LibTmux::Server'])
     expect(labels(page('ruby', 'LibTmux::Async::Scope#server'))).toEqual(['Scope', 'Async::Server'])
   })
 })

@@ -351,7 +351,8 @@ export async function checkExternalLinkFirstPaint(browser, base) {
       results[built ? 'built' : 'unmarked'] = { first, last }
     } finally { await page.unrouteAll({ behavior: 'ignoreErrors' }); await context.close() }
   }
-  const drawn = (link) => link.content !== 'none' && link.display === 'inline-block'
+  // The mark is an inline box (global.css), or a flex item when its link is a flex container.
+  const drawn = (link) => link.content !== 'none' && link.display !== 'none'
   const { built, unmarked } = results
   const late = (state) => state.first.filter((link, index) => drawn(state.last[index]) && !drawn(link))
   assert(built.last.some(drawn), 'The page draws a glyph on an external text link')
@@ -596,7 +597,7 @@ export async function checkKindBadgeLinksFail(browser, base) {
 const BLOCK_LINK_PAGES = [
   { path: '/ts/latest/workspace/', sample: true },
   { path: '/rs/latest/', sample: true },
-  { path: '/go/latest/mcp/', sample: true },
+  { path: '/go/latest/mcp/guides/', sample: true },
   { path: '/rs/latest/concepts/server-session-window-pane/', inline: true, sample: true },
 ]
 
@@ -636,19 +637,29 @@ export async function checkBlockLinksUndecorated(browser, base, { sample = false
     for (const { path, inline } of BLOCK_LINK_PAGES.filter((entry) => !sample || entry.sample)) {
       await page.goto(`${base}${path}`, { waitUntil: 'load' })
       await page.waitForFunction(() => document.documentElement.dataset.pageReadiness === 'ready')
-      // Hovering is what asks for a preview, so exercise every block link on the page.
-      const cards = page.locator('main a[href]').filter({ has: page.locator('h1, h2, h3, h4, h5, h6, p') })
-      for (let index = 0; index < Math.min(await cards.count(), 8); index++) {
-        await cards.nth(index).hover()
-        // The preview waits out its dwell before it marks a link, so wait past it.
-        await page.waitForTimeout(700)
+      // Hovering is what asks for a preview, so exercise every block link on the page. A card that repeats a sidebar row is
+      // not drawn from 64rem (#444), where nothing can hover it; below that width it is, so it is hovered there.
+      const hoverEach = async (cards) => {
+        const hovered = Math.min(await cards.count(), 8)
+        for (let index = 0; index < hovered; index++) {
+          await cards.nth(index).hover()
+          // The preview waits out its dwell before it marks a link, so wait past it.
+          await page.waitForTimeout(700)
+        }
+        await page.mouse.move(0, 0)
+        const dotted = await page.evaluate(dottedDecorations)
+        for (const { element, href, reason } of dotted) {
+          if (reason) failures.push(`${path}: ${element} (${href}) carries a dotted line but is ${reason}`)
+        }
+        return { dotted, hovered }
       }
-      await page.mouse.move(0, 0)
-      const dotted = await page.evaluate(dottedDecorations)
-      for (const { element, href, reason } of dotted) {
-        if (reason) failures.push(`${path}: ${element} (${href}) carries a dotted line but is ${reason}`)
-      }
-      if (inline) assert(dotted.some(({ reason }) => !reason), `${path}: an inline preview link keeps its dotted line`)
+      const wide = await hoverEach(page.locator('main a[href]').filter({ has: page.locator('h1, h2, h3, h4, h5, h6, p'), visible: true }))
+      await page.setViewportSize({ width: 1000, height: 1000 })
+      const narrow = await hoverEach(page.locator('main a.doc-card--in-sidebar').filter({ visible: true }))
+      await page.setViewportSize({ width: 1440, height: 1000 })
+      // A page with no block link to hover has nothing to measure and must fail, not pass empty.
+      if (inline) assert(wide.dotted.some(({ reason }) => !reason), `${path}: an inline preview link keeps its dotted line`)
+      else assert(wide.hovered + narrow.hovered > 0, `${path}: no block link to hover`)
     }
     assert.deepEqual(failures, [], 'Block links with a preview line')
     console.log(`Block links: ${sample ? 'sampled' : 'every'} overview card page keeps preview lines on inline links only PASS`)

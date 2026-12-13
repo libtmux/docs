@@ -28,6 +28,8 @@ const docs = defineCollection({
     shortTitle: z.string().optional(),
     /** A line under the heading, as a language page's tagline sits under its name. */
     subtitle: z.string().optional(),
+    /** Omit the Core summary when the example list already names the same tasks. */
+    showCoreLead: z.boolean().optional(),
     inventoryId: z.string().min(1).optional(),
     inventoryAliases: z.array(z.string().min(1)).optional(),
     inventoryTables: z.record(z.string(), z.object({

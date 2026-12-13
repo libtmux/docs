@@ -1,5 +1,5 @@
 ---
-title: tmux MCP, built in Go
+title: tmux MCP server for Go
 description: Connect an MCP client to tmux and read structured results from complete Go programs.
 port: go
 product: mcp
@@ -19,6 +19,24 @@ cards:
   - label: Run a command
     href: examples/run-command/
     body: Check command completion, exit status, and captured output.
+  - label: Install
+    href: '#install'
+    body: Point an MCP client at this server.
+  - label: Tools
+    href: ./tools/
+    body: Every MCP operation, with its arguments and results.
+  - label: Guides
+    href: ./guides/
+    body: Install the command and diagnose its connection.
+  - label: Topics
+    href: ./topics/
+    body: Toolsets, command waits, and capability discovery.
+  - label: Examples
+    href: ./examples/
+    body: Complete client programs and their setup.
+  - label: Language API
+    href: ./reference/
+    body: Embedding and implementation types.
 ---
 
 [`github.com/libtmux/libtmux-go/mcp`](https://github.com/libtmux/libtmux-go/blob/6e7420927f4cb717fe089a710328e44e8d551025/mcp/README.md)
@@ -30,15 +48,6 @@ The server requires Go 1.26 or newer to build and tmux 3.3a or newer to run. A d
 The MCP client launches `libtmux-mcp` and exchanges messages over stdin and
 stdout. The server selects one tmux endpoint and its offered tools at startup.
 Reconnect after changing that configuration.
-
-## Start here
-
-- [Install](#install) points an MCP client at this server.
-- [Tools](./tools/) lists the MCP operations, arguments, and results.
-- [Guides](./guides/) install the command and diagnose its connection.
-- [Topics](./topics/) explain toolsets, command waits, and capability discovery.
-- [Examples](./examples/) include complete client programs and their setup.
-- [Language API](./reference/) documents embedding and implementation types.
 
 Read `tmux://capabilities` for the effective startup selection. The
 [Workspace Manager](../workspace/) is a separate module; the current MCP

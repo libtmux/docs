@@ -1,0 +1,229 @@
+import { describe, expect, it } from 'vitest'
+import { API_MODELS, referenceTarget } from '../src/lib/api-models'
+import { capabilityPorts, commandRows, mapRows, portColumns, portRows, recordingPorts, releaseGroups, unrecordedPorts, workaroundMapRows } from '../src/lib/tmux-capabilities'
+import { acrossPorts, requirement } from '../src/lib/tmux-capability-cells'
+import { PORT_BY_SLUG } from '../src/lib/ports'
+import { loadAstroTemplate, renderAstroTemplate } from './astro-templates'
+import { parseHtml } from './header-page'
+
+async function page(port?: string) {
+  const template = await loadAstroTemplate('components/tmux/CapabilitiesPage.astro', {
+    real: ['components/tmux/CapabilityMatrix.astro', 'components/SectionHeading.astro'],
+    modules: {
+      '../../lib/api-models': { API_MODELS, referenceTarget },
+      '../../lib/tmux-manual-data': { tmuxManual: () => ({ commands: [] }), tmuxManualUrl: () => '' },
+    },
+  })
+  return parseHtml(await renderAstroTemplate(template, { props: { port } })).document
+}
+
+describe('capability pages', () => {
+  it('reserves the GitHub icon on both source links in the initial HTML', async () => {
+    for (const port of [undefined, 'go']) {
+      const document = await page(port)
+      const source = document.querySelector('a[href^="https://github.com/"][href$="capabilities.json"]')
+      expect(source?.getAttribute('data-external-link')).toBe('github.com')
+    }
+  })
+
+  it('links each recorded cell to its own port and keeps the manual anchors on the map', async () => {
+    const document = await page()
+    expect(document.querySelector('.capability-section')).toBeNull()
+    const cells = [...document.querySelectorAll('td .sr-only')].map((cell) => cell.textContent)
+    expect(cells.some((text) => text?.includes('From tmux 3.4, refused before it'))).toBe(true)
+    expect(cells.some((text) => text?.includes('Refused on tmux 3.4'))).toBe(true)
+    expect(cells.join(' ')).not.toContain('release shown')
+    const labels = [...document.querySelectorAll('.capability-text')].map((cell) => cell.textContent)
+    expect(labels).toContain('Needs 3.7+')
+    expect(labels).toContain('On 3.4')
+    const rename = document.getElementById('buffer-rename')!
+    expect(rename.querySelector('th .capability-text')?.textContent).toBe('Needs 3.4+')
+    expect(rename.querySelectorAll('.capability-text')).toHaveLength(1)
+    expect(rename.querySelectorAll('td a')).toHaveLength(recordingPorts().length)
+    expect(document.body.textContent).toContain('A dash means the library lists no requirement')
+    expect(cells).toContain('Not recorded')
+    for (const row of [...mapRows(), ...workaroundMapRows()]) {
+      expect(row).not.toHaveProperty('summary')
+      const links = document.getElementById(row.anchor)?.querySelectorAll('td a')
+      expect(links).toHaveLength(row.ports.length)
+      row.ports.forEach((port, index) => {
+        expect(links?.[index].getAttribute('href')).toContain(`/${port}/latest/core/capabilities/#${row.anchor}`)
+      })
+    }
+  })
+
+  it('keeps different minimums in the columns they belong to', async () => {
+    const template = await loadAstroTemplate('components/tmux/CapabilityMatrix.astro')
+    const columns = portColumns().slice(0, 2)
+    const cells = ['3.4', '3.7'].map((version) => ({ state: 'supported', text: `Needs ${version}+` }))
+    const rows = [{ anchor: 'example', label: 'Example', ports: columns.map(({ key }) => key), cells }]
+    const { document } = parseHtml(await renderAstroTemplate(template, { props: { caption: 'Releases', columns, rows } }))
+    expect(document.querySelector('th .capability-text')).toBeNull()
+    expect([...document.querySelectorAll('td .capability-text')].map((cell) => cell.textContent)).toEqual(['Needs 3.4+', 'Needs 3.7+'])
+  })
+
+  it('keeps the port’s own summaries on its detail page', async () => {
+    const document = await page('go')
+    expect(document.querySelectorAll('.capability-legend + .capability-matrix')).toHaveLength(2)
+    for (const table of document.querySelectorAll('.capability-matrix table')) {
+      const scroll = table.closest('[role="region"][tabindex="0"]')
+      expect(scroll?.getAttribute('aria-label')).toBe(table.querySelector('caption')?.textContent)
+    }
+    expect(document.querySelector('a[href$="/capabilities.json"]')?.getAttribute('href')).toMatch(/^https:\/\/github\.com\/libtmux\/libtmux-go\/blob\/[0-9a-f]{40}\//)
+    const { capabilities, workarounds } = portRows('go')
+    const connection = document.querySelector('.capability-facts a[href$="/tmux-server-newsessionconnection/"] code')
+    expect(connection?.textContent).toBe('tmux.Server.NewSessionConnection')
+    expect(connection?.querySelectorAll('wbr')).toHaveLength(2)
+    for (const row of [...capabilities, ...workarounds]) {
+      const details = document.getElementById(row.anchor)?.closest('section')?.textContent
+      expect(details).toContain(row.summary)
+      if (row.available) expect(details).toContain(`tmux ${row.available}`)
+    }
+  })
+
+  it('links every recorded method and error using the name a caller writes', async () => {
+    for (const port of recordingPorts()) {
+      const document = await page(port)
+      const rows = portRows(port)
+      const expected = [...rows.capabilities, ...rows.workarounds]
+        .reduce((n, row) => n + row.apis.length + Number(Boolean(row.error)), Number(Boolean(rows.defaultError)))
+      const links = [...document.querySelectorAll('.capability-facts dt')]
+        .filter((term) => ['API', 'Error'].includes(term.textContent!))
+        .flatMap((term) => [...term.nextElementSibling!.querySelectorAll('a[href]')])
+      if (rows.defaultError) links.push(...document.querySelectorAll('#capabilities + p a[href]'))
+      expect(links, port).toHaveLength(expected)
+      for (const link of links) expect(link.getAttribute('href'), link.textContent!).toContain('/reference/')
+      const names = links.map((link) => link.textContent)
+      if (port === 'rs') {
+        expect(names).toContain('libtmux::Error::UnsupportedCapability')
+        expect(names.every((name) => !name?.includes('.'))).toBe(true)
+      }
+      if (port === 'ts') {
+        expect(names).toEqual(expect.arrayContaining(['VersionTooLowError', 'Server.watch']))
+        expect(names.join(' ')).not.toMatch(/\b(?:errors|server|pane)\./)
+      }
+    }
+  })
+
+  it('distinguishes missing manifests at the documented revision from empty ones', async () => {
+    const document = await page()
+    expect(document.body.textContent).toContain('Of the 19 libraries, 6 record a tmux version requirement or workaround')
+    expect(document.body.textContent).toContain('Select a linked cell')
+    expect(document.querySelector('a[href="#other-libraries"]')).not.toBeNull()
+    expect(document.getElementById('other-libraries')?.textContent).toContain('Swift')
+    expect(document.body.textContent).toMatch(/omit [^.]+Swift[^.]+documented revisions lack/)
+    expect(document.body.textContent).toContain('Haskell lists no optional features')
+    for (const port of ['Clojure', 'Scala', 'Kotlin', 'F#']) expect(document.body.textContent).toContain(port)
+  })
+
+  it('names the usual refusal once and keeps release-specific behavior beside its API', async () => {
+    const document = await page('go')
+    const text = document.body.textContent
+    expect(text.match(/tmux\.VersionTooLowError/g)).toHaveLength(1)
+    expect(text).not.toMatch(/Otherwise|On those/)
+    const labels = [...document.querySelectorAll('dt')].map((dt) => dt.textContent)
+    expect(labels).not.toContain('tmux')
+    expect(labels).toContain('On tmux 3.4')
+    expect(labels.some((label) => label?.startsWith('Before tmux'))).toBe(true)
+    expect(document.querySelector('.capability-section')?.textContent).not.toContain('VersionTooLowError')
+    expect(text).toContain('tmux.DegradeUnsupported')
+    expect(text).toContain('capture-pane can omit -M')
+    expect(text).toContain('run-shell can omit the extra arguments')
+    expect(text).toContain('A typed call uses a library method')
+    expect(releaseGroups('go').at(-1)?.label).toBe('3.8 and later')
+    expect(text).toContain('Library-managed control clients')
+    const floating = document.getElementById('floating-pane')?.closest('section')
+    expect(floating?.textContent).toContain('tmux 3.7 and later')
+    expect(document.getElementById('layout-json')?.closest('section')?.textContent).toContain('tmux 3.8 and later')
+    expect(floating?.textContent).toContain('checks the version before sending new-pane')
+    expect(floating?.querySelector('a[href$="/tmux-server-requireversion/"]')?.textContent).toBe('tmux.Server.RequireVersion')
+  })
+
+  it('explains the risks of a missing buffer on earlier tmux releases', () => {
+    const { capabilities, workarounds } = portRows('rs')
+    const rows = [...capabilities, ...workarounds]
+    expect(rows.find((row) => row.anchor === 'buffer-delete-named')?.summary).toMatch(/Before (tmux )?3\.4, .*most recent buffer/)
+    expect(rows.map((row) => row.summary).join(' ')).not.toMatch(/\bNested(?:,| below| without)/)
+  })
+
+  it('describes the different fallback actions in each library', () => {
+    for (const port of ['go', 'rs', 'csharp']) {
+      const fallbacks = portRows(port).capabilities.filter((row) => row.cells.some((cell) => cell.state === 'fallback'))
+      expect(fallbacks.length).toBeGreaterThan(0)
+      for (const row of fallbacks) expect(row.handling?.action).toContain(row.commands[0].command)
+    }
+  })
+
+  it('keeps a different error by the feature it applies to and handles an empty manifest', async () => {
+    const document = await page('ts')
+    expect(document.body.textContent.match(/VersionTooLowError/g)).toHaveLength(1)
+    expect(document.querySelector('.capability-section a[href$="/errors-tmuxtransporterror/"]')?.textContent).toBe('TmuxTransportError')
+    expect((await page('haskell')).body.textContent).not.toContain('when it refuses a call')
+  })
+})
+
+describe('release phrases', () => {
+  it('words a floor, an exception and a defective release', () => {
+    expect(requirement({ since: '3.7' })).toBe('3.7 and later')
+    expect(requirement({ since: '3.3a', except: ['3.4'] })).toBe('3.3a and later, not 3.4')
+    expect(requirement({ releases: ['3.3a', '3.4'] })).toBe('Workaround for 3.3a, 3.4')
+  })
+
+  it('names the ports only where they disagree', () => {
+    const name = (port: string) => port.toUpperCase()
+    expect(acrossPorts([['go', 'A'], ['rs', 'A']], name)).toBe('A')
+    expect(acrossPorts([['go', 'A'], ['rs', 'B'], ['ts', 'B']], name)).toBe('A (GO); B (RS, TS)')
+  })
+})
+
+describe('the tables computed from the ports manifests', () => {
+  it('draws every cell of a port from its columns, from the floor up', () => {
+    for (const port of capabilityPorts()) {
+      const columns = releaseGroups(port)
+      const { capabilities, workarounds } = portRows(port)
+      for (const row of [...capabilities, ...workarounds]) expect(row.cells, `${port} ${row.anchor}`).toHaveLength(columns.length)
+    }
+  })
+
+  it('merges neighbouring releases only where no cell changes between them', () => {
+    const port = recordingPorts()[0]
+    const { capabilities, workarounds } = portRows(port)
+    const rows = [...capabilities, ...workarounds]
+    const columns = releaseGroups(port)
+    for (let i = 1; i < columns.length; i++) {
+      expect(rows.some((row) => row.cells[i].state !== row.cells[i - 1].state), `${columns[i - 1].label} and ${columns[i].label}`).toBe(true)
+    }
+  })
+
+  it('compares ports in one column each, for the ports that record something', () => {
+    const columns = portColumns()
+    expect(columns.map((column) => column.key)).toEqual(recordingPorts())
+    for (const row of mapRows()) expect(row.cells).toHaveLength(columns.length)
+  })
+
+  it('marks a workaround on the map as its port page does', () => {
+    const states = (rows: { cells: { state: string }[] }[]) => new Set(rows.flatMap((row) => row.cells.map((cell) => cell.state)))
+    const onPorts = states(recordingPorts().flatMap((port) => portRows(port).workarounds))
+    for (const state of states(workaroundMapRows())) expect(state === 'absent' || onPorts.has(state), state).toBe(true)
+  })
+
+  it('lists a command only where a port names it', () => {
+    const rows = commandRows('select-layout')
+    expect(rows.length).toBeGreaterThan(0)
+    for (const row of rows) {
+      for (const port of row.ports) {
+        const { capabilities, workarounds } = portRows(port)
+        const gate = [...capabilities, ...workarounds].find((gate) => gate.anchor === row.anchor)
+        expect(gate?.commands.map((command) => command.command)).toContain('select-layout')
+      }
+    }
+    expect(commandRows('no-such-command')).toEqual([])
+  })
+
+  it('leaves out wrapper libraries and ports with a manifest of their own that is not documented', () => {
+    const missing = unrecordedPorts()
+    expect(missing).not.toContain('scala')
+    for (const slug of missing) expect(PORT_BY_SLUG[slug].parentLibrary, slug).toBeUndefined()
+    expect(missing.filter((slug) => capabilityPorts().includes(slug))).toEqual([])
+  })
+})

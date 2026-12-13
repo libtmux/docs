@@ -3334,6 +3334,43 @@
       ]
     },
     {
+      "port": "ruby",
+      "symbol": "LibTmux::Pane#wait_for_text",
+      "command": "capture-pane",
+      "scope": null,
+      "evidence": [
+        {
+          "at": "gems/libtmux/lib/libtmux/text_wait.rb",
+          "has": [
+            "\"capture-pane\", \"-p\", \"-J\", \"-t\", pane_id"
+          ],
+          "in": "LibTmux::Pane#wait_for_text"
+        }
+      ]
+    },
+    {
+      "port": "ruby",
+      "symbol": "LibTmux::Program#send_keys",
+      "command": "send-keys",
+      "scope": null,
+      "evidence": [
+        {
+          "at": "gems/libtmux/lib/libtmux/program.rb",
+          "has": [
+            "yes = native.call([@names.fetch(command), *arguments])"
+          ],
+          "within": "guarded"
+        },
+        {
+          "at": "gems/libtmux/lib/libtmux/program.rb",
+          "has": [
+            "guarded(\"send-keys\", [\"-t\", @pane.id, \"--\", *keys]"
+          ],
+          "in": "LibTmux::Program#send_keys"
+        }
+      ]
+    },
+    {
       "port": "go",
       "symbol": "tmux.Server.NewSession",
       "command": "new-session",

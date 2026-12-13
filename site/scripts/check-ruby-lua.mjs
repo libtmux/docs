@@ -113,10 +113,13 @@ for (const scheme of ['light', 'dark']) {
         await option.focus()
         await option.press('Enter')
         await page.waitForFunction((port) => document.querySelector('.lm-agent-prompt')?.dataset.activePort === port, port)
+        // The language's block is fetched when it is chosen, so it follows the prompt.
+        await page.locator(`.home-landing > [data-home-language="${port}"]`).waitFor()
         check(new URL(page.url()).searchParams.get('port') === port,
           `${scheme}/${viewport}: keyboard language selection did not select ${port}`)
       }
-      const install = (port) => page.locator(`.home-examples > [data-home-language="${port}"] .lm-pkg-install`)
+      // The page holds only the language it shows; its first installer is the library's.
+      const install = (port) => page.locator(`.home-landing > [data-home-language="${port}"] .lm-pkg-install`).first()
       await choose('ruby')
       check(await install('ruby').isVisible(), `${scheme}/${viewport}: Ruby install is not visible`)
       check(await install('ruby').locator('.lm-install__body code').first().textContent().then((text) => /gem install/.test(text ?? '')),

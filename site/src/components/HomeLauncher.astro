@@ -72,6 +72,7 @@ const initial = entries[0].port
 
 <script>
   import { bindHomeHoverPreview, HOME_PORT_PREVIEW_EVENT, HOME_PREVIEW_FADE } from '../lib/home-hover-preview'
+  import { HOME_LANDING_FAILED_EVENT } from '../lib/home-landing'
 
   let controller: AbortController | undefined
   const storageKey = 'libtmux-docs.package-install.port'
@@ -93,7 +94,8 @@ const initial = entries[0].port
       const port = chosen?.dataset.port ?? root.dataset.defaultPort!
       for (const animation of animations) animation.cancel()
       animations.clear()
-      for (const panel of document.querySelectorAll<HTMLElement>('[data-home-language]')) {
+      // The launcher's own panels: the landing's block is replaced when its language arrives, not hidden while it is fetched.
+      for (const panel of root.querySelectorAll<HTMLElement>('[data-home-language]')) {
         panel.hidden = panel.dataset.homeLanguage !== port
         if (!panel.hidden && fade && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
           const animation = panel.animate([{ opacity: .65 }, { opacity: 1 }], {
@@ -112,15 +114,16 @@ const initial = entries[0].port
       }
       if (chosen) document.documentElement.setAttribute('data-home-selected-port', port)
       else document.documentElement.removeAttribute('data-home-selected-port')
-      // Widgets render the current task and package without saving a hover.
-      window.dispatchEvent(new CustomEvent(HOME_PORT_PREVIEW_EVENT, { detail: { slug: port } }))
+      // Widgets render the current task and package without saving a hover; a fading paint is one.
+      window.dispatchEvent(new CustomEvent(HOME_PORT_PREVIEW_EVENT, { detail: { slug: port, preview: fade } }))
     }
-    const select = (selection: string | null, moveFocus = false, notify = false) => {
+    const select = (selection: string | null, moveFocus = false, notify = false, persist = true) => {
       const chosen = links.find((link) => link.dataset.port === selection)
       if (selection && !chosen) return
       preview.commit()
       selected = selection
-      paint(selection)
+      // A selection that is not persisted is the page's own state coming back to the picker: painted as a preview is, it asks nothing of the page.
+      paint(selection, !persist)
       const port = chosen?.dataset.port ?? root.dataset.defaultPort!
       for (const link of links) {
         link.removeAttribute('aria-current')
@@ -136,14 +139,16 @@ const initial = entries[0].port
       }
       const name = chosen?.dataset.portName ?? 'Programming language'
       picker.open = false
-      try {
-        if (chosen) localStorage.setItem(storageKey, port)
-        else localStorage.removeItem(storageKey)
-      } catch { /* The URL still carries the selection without storage. */ }
-      const url = new URL(window.location.href)
-      if (chosen) url.searchParams.set('port', port)
-      else url.searchParams.delete('port')
-      if (url.href !== window.location.href) history.replaceState(history.state, '', url)
+      if (persist) {
+        try {
+          if (chosen) localStorage.setItem(storageKey, port)
+          else localStorage.removeItem(storageKey)
+        } catch { /* The URL still carries the selection without storage. */ }
+        const url = new URL(window.location.href)
+        if (chosen) url.searchParams.set('port', port)
+        else url.searchParams.delete('port')
+        if (url.href !== window.location.href) history.replaceState(history.state, '', url)
+      }
       for (const reset of root.querySelectorAll<HTMLButtonElement>('[data-home-reset]')) reset.hidden = !chosen
       root.querySelector('[data-home-selection-status]')!.textContent = chosen
         ? `${name} selected. Choose a solution to open its documentation.`
@@ -187,7 +192,20 @@ const initial = entries[0].port
       const port = [shared, saved].find((value) => links.some((link) => link.dataset.port === value))
       select(port ?? null, false, true)
     }
+    // A language that could not be shown leaves the page on the one it shows, so the picker names that one. The saved
+    // choice and the address keep what the reader asked for, which is what the notice offers to try again.
+    const reflectShown = () => {
+      const shown = document.querySelector('[data-home-landing] > [data-home-language]')?.getAttribute('data-home-language')
+      if (!shown || !links.some((link) => link.dataset.port === shown)) return
+      if (picker.open) {
+        selected = shown
+        paint(shown, true)
+      } else select(shown, false, true, false)
+    }
     restore()
+    // The block may have failed before this script ran: the loader runs while the page parses.
+    if (document.querySelector('[data-home-landing][data-home-failed]')) reflectShown()
+    window.addEventListener(HOME_LANDING_FAILED_EVENT, reflectShown, { signal: controller.signal })
     window.addEventListener('popstate', restore, { signal: controller.signal })
   }
   initHomeLauncher()

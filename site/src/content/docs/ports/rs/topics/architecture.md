@@ -56,9 +56,9 @@ operations in each object's subdirectory.
 
 [`libtmux-core`][native-core] owns shared values,
 snapshots, [option schemas][native-options], and [hook values][native-hooks].
-The `libtmux::blocking` and `libtmux::tokio` clients own their handles, I/O,
-and per-object [options and hooks](../options-and-hooks/) methods. Enable
-`tokio` for the asynchronous calls above. The [application crate][native-app]
+The [`libtmux::blocking`][blocking] and [`libtmux::tokio`][tokio] clients
+own their handles, I/O and [options and hooks](../options-and-hooks/).
+Enable `tokio` for the asynchronous calls above. The [application crate][native-app]
 contains both clients in the unified layout. In the 0.2.0 split-crate release,
 the [blocking package][native-blocking] and [Tokio package][native-tokio]
 contain the implementations.
@@ -75,5 +75,7 @@ Workspaces and the MCP server are separate crates under
 [native-options]: https://github.com/libtmux/libtmux-rs/blob/master/crates/libtmux-core/src/options.rs
 [native-hooks]: https://github.com/libtmux/libtmux-rs/blob/master/crates/libtmux-core/src/hooks.rs
 [native-app]: https://github.com/libtmux/libtmux-rs/tree/master/crates/libtmux/src
+[blocking]: https://github.com/libtmux/libtmux-rs/tree/master/crates/libtmux/src/blocking
+[tokio]: https://github.com/libtmux/libtmux-rs/tree/master/crates/libtmux/src/tokio
 [native-blocking]: https://github.com/libtmux/libtmux-rs/tree/c7b3e563a915fef16e2a6f2e0165508dd699c268/crates/libtmux-blocking/src
 [native-tokio]: https://github.com/libtmux/libtmux-rs/tree/c7b3e563a915fef16e2a6f2e0165508dd699c268/crates/libtmux-tokio/src

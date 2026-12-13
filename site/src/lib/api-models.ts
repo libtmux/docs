@@ -108,6 +108,8 @@ export interface NavEntry {
   kind: string
   /** A contextual link outside the declaration's canonical category. */
   shortcut?: boolean
+  /** The full path a colliding `name` was cut from, as a reader writes it. */
+  path?: string
 }
 
 /** One bucket in a compiled sidebar, and the buckets it splits into. */
@@ -439,8 +441,8 @@ export function publicApiSymbol(port: string, publicId: string): ApiSymbol | und
   return model.symbols.find((entry) => (entry.publicId ?? entry.id) === target)
 }
 
-/** Find the reference URL for a symbol in the selected port and version. */
-export function referenceHref(port: string, publicId: string, version?: string): string | undefined {
+/** Resolve the symbol and its link together so labels follow the same API revision as the destination. */
+export function referenceTarget(port: string, publicId: string, version?: string): { symbol: ApiSymbol; href: string } | undefined {
   let symbol = publicApiSymbol(port, publicId)
   if (!symbol && port === 'rs') {
     const symbols = API_MODELS[port]?.symbols ?? []
@@ -455,7 +457,13 @@ export function referenceHref(port: string, publicId: string, version?: string):
   // that port and knows better: this is called from ApiEntry, which renders
   // inside shared prose and so runs in builds of every port and locale.
   const product = (symbol.product ?? 'core') === 'core' || symbol.apiScope === 'internal' ? 'core' : symbol.product
-  return `${referenceUrl(target, version ?? defaultVersionFor(port), product as DocProduct | 'core')}${symbol.slug ?? pageSlug(symbol.publicId ?? symbol.id)}/`
+  const href = `${referenceUrl(target, version ?? defaultVersionFor(port), product as DocProduct | 'core')}${symbol.slug ?? pageSlug(symbol.publicId ?? symbol.id)}/`
+  return { symbol, href }
+}
+
+/** Find the reference URL for a symbol in the selected port and version. */
+export function referenceHref(port: string, publicId: string, version?: string): string | undefined {
+  return referenceTarget(port, publicId, version)?.href
 }
 
 /** APIs for the same concept, preserving each port's native kind and behavior. */

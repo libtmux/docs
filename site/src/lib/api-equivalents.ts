@@ -7,9 +7,10 @@
  * computed from model fields alone: nothing is inferred from a name. The header picker (`page-port-links.ts`) reads
  * the same rows, so the picker and the table cannot disagree.
  */
-import { docSummaryText, OWNER_KINDS, qualifiedNameOf, type ApiSymbol } from '@libtmux/api-model/reference'
+import { docSummaryText, OWNER_KINDS, type ApiSymbol } from '@libtmux/api-model/reference'
 import { API_MODELS, PORT_NAME, referenceAlternatives } from './api-models'
-import { PORTS } from './ports'
+import { PORT_BY_SLUG, PORTS } from './ports'
+import { readerName } from './client-modes'
 
 type Alternatives = ReturnType<typeof referenceAlternatives>
 
@@ -55,10 +56,11 @@ export interface EquivalentsGroup {
 }
 
 const order = (slug: string) => PORTS.findIndex((entry) => entry.slug === slug)
+const nameIn = (port: string, symbol: ApiSymbol) => readerName(PORT_BY_SLUG[port]?.clientModes, symbol)
 
 const indexes = new Map<string, Map<string, ApiSymbol>>()
 /** A port's symbols by public id, built once. */
-function symbolIn(port: string, publicId: string): ApiSymbol | undefined {
+export function symbolIn(port: string, publicId: string): ApiSymbol | undefined {
   let index = indexes.get(port)
   if (!index) {
     index = new Map()
@@ -108,7 +110,7 @@ export function equivalentsFor(port: string, symbol: ApiSymbol, alternatives: Al
       port, name: PORT_NAME[port] ?? port, status: 'mapped', current: true, chips: [],
       // The concept's own id for this port, which is what the header picker links to; a variant page names its primary.
       publicId: group.ports.find((entry) => entry.port === port)?.publicId ?? symbol.publicId ?? symbol.id,
-      qualifiedName: qualifiedNameOf(symbol), kind: symbol.kind,
+      qualifiedName: nameIn(port, symbol), kind: symbol.kind,
       summary: symbol.doc?.summary ? docSummaryText(symbol.doc.summary, port) : undefined,
     }]
     const absent: EquivalentRow[] = []
@@ -120,7 +122,7 @@ export function equivalentsFor(port: string, symbol: ApiSymbol, alternatives: Al
         const target = symbolIn(entry.port, entry.publicId)
         rows.push({
           port: entry.port, name: entry.name, status: 'mapped', publicId: entry.publicId,
-          qualifiedName: target ? qualifiedNameOf(target) : entry.publicId, href: entry.href, kind: entry.kind,
+          qualifiedName: target ? nameIn(entry.port, target) : entry.publicId, href: entry.href, kind: entry.kind,
           summary: target?.doc?.summary ? docSummaryText(target.doc.summary, entry.port) : undefined,
           chips: target ? differenceChips({ port, symbol }, { port: entry.port, symbol: target }) : [],
           note: entry.note,

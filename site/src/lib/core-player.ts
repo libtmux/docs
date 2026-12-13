@@ -1,7 +1,7 @@
 import { stepLines, syntaxOf, type LineRange } from './core-statement.ts'
 import type { CoreCapability, CoreCommand, CoreRecording, CoreStep } from './core-recording.ts'
 import { recordingProblems } from './core-recording.ts'
-import { replayFrames, type Frame, type ReplayStep } from './mcp-replay'
+import { hasResult, replayFrames, restStep, type Frame, type ReplayStep } from './mcp-replay'
 import type { TmuxState, TmuxWindow } from './mcp-tmux-state.ts'
 import { parseLayout } from './tmux-layout-string'
 import type { HomeExample } from './quickstarts'
@@ -229,20 +229,42 @@ export function tmuxChanges(before: TmuxState, after: TmuxState): { marks: TmuxM
   return { marks, phrases }
 }
 
-/**
- * 1-based step position of the last step in `placed` that still has a live
- * tmux session, so players opening at rest show a populated layout instead of
- * an empty placeholder when one exists. Falls back to step 1 (or 0 if empty).
- */
-export function payoffStep(capability: CoreCapability, placed: PlayerStep[]): number {
-  for (let position = placed.length - 1; position >= 0; position -= 1) {
-    if (capability.steps[placed[position]!.index]!.tmux.sessions.length > 0) return position + 1
-  }
-  return Math.min(1, placed.length)
+/** The step of `placed`, from 1, a player rests on: the last whose drawn window shows text and whose call returned something (`restStep`). */
+export function payoffStep(capability: CoreCapability, placed: PlayerStep[], frames: Frame[] = coreFrames(capability)): number {
+  return restStep(placed.map((step) => frames[step.index + 1]!), placed.map((step) => hasResult(capability.steps[step.index]!.returned)))
 }
 
-/** What a step returned, as the page prints it. */
-export const returnedText = (step: CoreStep): string => JSON.stringify(step.returned, null, 2)
+/**
+ * JSON as a reader scans it: a value that fits in `width` columns at its depth
+ * stays on one line (`{ "id": "$0", "name": "demo" }`, `[1, 2]`), and only a
+ * longer object or array breaks, one member a line, indented by two.
+ */
+export function compactJson(value: unknown, width = 36, depth = 0): string {
+  const flat = JSON.stringify(value, null, 1)?.replace(/\n\s*/g, ' ').replace(/\[ /g, '[').replace(/ \]/g, ']') ?? 'undefined'
+  if (value === null || typeof value !== 'object' || depth * 2 + flat.length <= width) return flat
+  const inner = '  '.repeat(depth + 1)
+  const close = '  '.repeat(depth)
+  if (Array.isArray(value)) return value.length === 0 ? '[]' : `[\n${value.map((item) => inner + compactJson(item, width, depth + 1)).join(',\n')}\n${close}]`
+  const entries = Object.entries(value as Record<string, unknown>)
+  return entries.length === 0 ? '{}' : `{\n${entries.map(([key, item]) => `${inner}${JSON.stringify(key)}: ${compactJson(item, width - key.length - 4, depth + 1)}`).join(',\n')}\n${close}}`
+}
+
+/** What a step returned, as the page prints it: compact JSON (`compactJson`). */
+export const returnedText = (step: CoreStep): string => compactJson(step.returned)
+
+/**
+ * What the page draws of a step's result. A pane capture, an array of strings, ends in the pane's blank rows, which would make
+ * the result as tall as the pane: the page ends it at the last line with text, and `more` counts the blank strings left out.
+ * The value `returnedText` prints is what Copy copies.
+ */
+export function returnedShown(step: CoreStep): { text: string; more: number } {
+  const value = step.returned
+  if (Array.isArray(value) && value.every((item) => typeof item === 'string')) {
+    const kept = value.findLastIndex((item) => item !== '') + 1
+    if (kept > 0 && kept < value.length) return { text: compactJson(value.slice(0, kept)), more: value.length - kept }
+  }
+  return { text: returnedText(step), more: 0 }
+}
 
 /** The commands of a step a reader should see, and how many identity checks the library made before them. */
 export function visibleCommands(step: CoreStep): { commands: CoreCommand[]; probes: number } {

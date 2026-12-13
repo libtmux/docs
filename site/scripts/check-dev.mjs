@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { dev } from 'astro'
 import { chromium, firefox, webkit } from 'playwright'
-import { API_MODEL_PORTS, PORTS, productAvailable, referenceSegment } from '../src/lib/ports.ts'
+import { API_MODEL_PORTS, PORTS, productAvailable, productChips, referenceSegment } from '../src/lib/ports.ts'
 import { buildTarget, defaultVersionFor } from '../src/lib/versions.ts'
 import { checkClipboard, checkCompleteApiExamples } from './check-clipboard.mjs'
 import { checkApiAnchorArrival, checkApiExampleOwnership, checkApiNavigation, checkApiNavigationFail, checkApiStickyHeadings, checkApiStickyHeadingsFail, checkReferenceSidebarBounds, checkReferenceSidebarBoundsFail, checkDocumentationNavigation, checkMcpInstallRevisit, checkNavigation, checkPermalinkReveal, checkPermalinkRevealFail } from './check-navigation.mjs'
@@ -644,33 +644,48 @@ async function checkReferenceAndHeroes(browser, base) {
     await checkApiExampleOwnership(page, base, 'api-example-probe/')
     for (const path of ['ts/latest/workspace/', 'ruby/latest/mcp/', 'cxx/latest/workspace/', 'cxx/latest/mcp/']) {
       await page.goto(`${base}/${path}`, { waitUntil: 'load' })
-      const hero = page.locator('.port-hero, .product-hero').first()
-      assert(!(await hero.locator('h1').textContent()).includes('(in development)'), `${path}: development stays in the callout`)
-      const source = hero.getByRole('link', { name: 'GitHub', exact: true })
-      assert.equal(await source.count(), 1, `${path}: source button belongs to the heading`)
-      if (path.startsWith('cxx/')) {
-        const product = path.includes('/mcp/') ? 'mcp' : 'workspace'
-        assert.equal(await source.getAttribute('href'), `https://github.com/libtmux/libtmux-cxx/tree/master/apps/${product}`)
-        assert.equal(await hero.locator('.port-link').count(), 1, 'C++ source applications do not advertise a registry package')
-      } else {
-        assert.equal(await hero.locator('.port-link').count(), 2, `${path}: source and registry buttons`)
+      const [slug, , product] = path.split('/')
+      const port = PORTS.find((entry) => entry.slug === slug)
+      const hero = page.locator('.port-hero--product')
+      assert.equal(await hero.count(), 1, `${path}: one product hero`)
+      const heading = (await hero.locator('h1').textContent()).trim()
+      assert.equal(heading, `tmux ${product === 'mcp' ? 'MCP server' : 'workspace manager'} for ${port.name}`, `${path}: the title names the product and the language`)
+      assert(!heading.includes('(in development)'), `${path}: development stays in the callout`)
+      assert.equal(await hero.locator('.port-link, .port-links').count(), 0, `${path}: a product hero has no link pills`)
+      // The header's repository and registry chips open the shown product's directory and package (record 0093).
+      const chips = await page.locator('[data-header-action][data-placement="bar"]:not([data-header-action="api"])').evaluateAll((links) => links.map((link) => link.getAttribute('href')))
+      const own = productChips(port, product)
+      assert.deepEqual(chips, [own.source.url, ...(own.package ? [own.package.registry.url] : [])], `${path}: header chips follow the product`)
+      if (slug === 'cxx') {
+        assert.equal(chips[0], `https://github.com/libtmux/libtmux-cxx/tree/master/apps/${product}`)
+        assert.equal(chips.length, 1, 'C++ source applications do not advertise a registry package')
       }
-      for (const width of [1440, 600, 390]) {
+      for (const width of [1440, 1024, 768, 600, 390, 344, 320]) {
         await page.setViewportSize({ width, height: 1000 })
-        const logo = await hero.locator('img').first().boundingBox()
+        const mark = await hero.locator('img').boundingBox()
         const title = await hero.locator('h1').boundingBox()
-        assert(Math.abs(logo.width - 88) < 0.01, `${path}: ${width}px logo width`)
-        assert(Math.abs(logo.height - 88) < 0.01, `${path}: ${width}px logo height`)
-        if (width >= 480) {
-          assert(logo.x + logo.width <= title.x, `${path}: mark beside title`)
-          assert(title.y < logo.y + logo.height, `${path}: title shares the logo row`)
-        } else {
-          assert(title.y >= logo.y + logo.height, `${path}: phone title follows mark`)
-        }
+        assert(mark && mark.width >= 40 && mark.width <= 72 && mark.width === mark.height, `${path}: ${width}px product mark`)
+        assert(mark.x + mark.width <= title.x && title.y < mark.y + mark.height, `${path}: mark beside title`)
         assert(title.x + title.width <= width, `${path}: heading fits the viewport`)
+        if (slug === 'ts') {
+          const lead = await hero.locator('.port-hero__tagline').boundingBox()
+          const credit = await hero.locator('[data-product-intro]').boundingBox()
+          assert.equal(credit.x, lead.x, `${path}: the workspace credit lines up with the introduction`)
+          assert.equal(lead.x, width < 480 ? mark.x : title.x, `${path}: the introduction uses the full phone width`)
+          if (width < 480) {
+            const heights = await page.locator('.page-end__links--products a').evaluateAll((links) =>
+              links.map((link) => link.getBoundingClientRect().height))
+            assert.equal(heights.length, 4, `${path}: both products and both links up`)
+            assert(heights.every((height) => height >= 44), `${path}: ${width}px product and parent links reach 44px (${heights})`)
+          }
+          if (width >= 600) {
+            const lines = await hero.locator('h1').evaluate((el) => el.offsetHeight / parseFloat(getComputedStyle(el).lineHeight))
+            assert(Math.round(lines) <= 2, `${path}: ${width}px title fits on two lines`)
+          }
+        }
       }
     }
-    console.log('Heroes: 88px marks share the title row and stack at phone widths')
+    console.log('Heroes: one product mark and heading, workspace credit aligned with the introduction, header links follow the product')
     await page.goto(`${base}/kotlin/latest/reference/io-github-libtmux-kotlin-server-livestate/`)
     for (const width of [1440, 768, 390]) {
       await page.setViewportSize({ width, height: 900 })

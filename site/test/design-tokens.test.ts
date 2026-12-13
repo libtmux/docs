@@ -141,6 +141,16 @@ describe('contrast of the shared chrome', () => {
   const grounds = (palette: (typeof palettes)[keyof typeof palettes], mode: (typeof modes)[number]) =>
     [['page', hex(palette[mode].background)], ['panel', hex(palette[mode].surface)]] as const
 
+  it('keeps Rust members outside a Cargo build legible on every row background', () => {
+    expect(LIGHT['--client-outside-build']).toBe('var(--color-muted)')
+    for (const mode of modes) {
+      const palette = palettes.rust[mode]
+      for (const ground of [palette.background, palette.surface, palette.hover]) {
+        expect(ratio(hex(palette.muted), hex(ground)), `${mode} on ${ground}`).toBeGreaterThanOrEqual(4.5)
+      }
+    }
+  })
+
   it('keeps the control outline at 3:1 on the page and on a panel in every palette', () => {
     for (const [slug, palette] of Object.entries(palettes)) {
       for (const mode of modes) {
@@ -367,7 +377,9 @@ describe('control outlines', () => {
   it('sizes the controls bar cleanly from --mcp-track, --mcp-inset-block, and --mcp-edge', () => {
     const css = source('styles/mcp-replay.css')
     expect(css).toMatch(/--mcp-bar:\s*calc\(var\(--mcp-track\) \+ 2 \* var\(--mcp-inset-block\) \+ var\(--mcp-edge\)\);/)
-    expect(css).toMatch(/\.mcp-replay__track \{[^}]*height:\s*var\(--mcp-track\);/)
+    // The bar is --mcp-bar tall at least, so it matches the side head; the rail's slider is a 1.5rem hit area inside it.
+    expect(css).toMatch(/\.mcp-replay__controls \{[^}]*min-height:\s*var\(--mcp-bar\);/)
+    expect(css).toMatch(/\.mcp-replay__track \{[^}]*height:\s*1\.5rem;/)
   })
 
   /** Every copy button is a bare clipboard (record 0087): 2rem square, no border, no fill at rest, muted ink, the control hover fill on hover. */
@@ -501,7 +513,13 @@ describe('pickers, touch targets, focus and labels', () => {
       ['components/docs/PageEnd.astro', ':is(.page-end__up a, .page-end__group li a) { display: inline-flex; align-items: center; min-height: var(--touch-target); }'],
       ['components/PortLinks.astro', '.port-link::before { ' + hit],
       ['components/widgets/install-surface.css', '.lm-install__seg button::after { ' + hit],
-      ['styles/mcp-replay.css', '.mcp-replay__mark::after { content: \'\'; position: absolute; inset: calc((100% - var(--touch-target)) / 2) -.375rem; }'],
+      ['components/RerollButton.astro', '.lm-reroll::after { ' + square],
+      ['components/widgets/AgentPrompt.astro', '.lm-agent-prompt__copy::after { ' + square],
+      ['styles/core-player.css', ':is(.home-example-toolbar, .expressive-code) .core-copy::after { ' + square],
+      ['styles/mcp-replay.css', '.mcp-replay__track { height: var(--mcp-button); }'],
+      ['styles/mcp-replay.css', '.mcp-replay__controls { row-gap: calc(var(--touch-target) - var(--mcp-button)); }'],
+      ['styles/mcp-replay.css', '.mcp-replay__button:not(.mcp-replay__button--play):has(+ .mcp-replay__button) { margin-inline-end: calc(var(--touch-target) - var(--mcp-button) - var(--mcp-control-gap)); }'],
+      ['styles/mcp-replay.css', ':is(.mcp-replay__button, .mcp-replay__track)::after { ' + square],
     ]
     for (const [file, rule] of rules) {
       const css = source(file)

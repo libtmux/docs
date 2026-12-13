@@ -126,10 +126,8 @@ const openState = (p, id, closedClass) => p.evaluate(([i, c]) => {
   await p.close()
 }
 // breakpoint
-for (const [w, want] of [[360, true], [390, true], [768, true], [1023, true], [1024, false], [1440, false]]) {
+for (const [w, want] of [[320, true], [344, true], [350, true], [351, true], [390, true], [768, true], [1023, true], [1024, false], [1440, false]]) {
   const p = await page(WITH_TOC, w)
-  const settings = p.locator('[data-context-settings-toggle]')
-  if (await settings.isVisible()) await settings.click()
   const visible = await p.locator('#mobile-sidebar-toggle').isVisible()
   note(visible === want, `navigation control ${want ? 'visible' : 'hidden'} at ${w}px`)
   await p.close()
@@ -137,6 +135,9 @@ for (const [w, want] of [[360, true], [390, true], [768, true], [1023, true], [1
 // The shared picker stays reachable while the API drawer opens and resizes.
 for (const path of ['/go/latest/reference/', '/py/latest/reference/libtmux-server/']) {
   const p = await page(path)
+  await p.setViewportSize({ width: 344, height: 882 })
+  note(await p.locator('[data-api-nav-toggle]').isVisible(), `${path}: API navigation appears without opening settings on a cover screen`)
+  note(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${path}: the context fits on a cover screen`)
   const menu = p.locator('[data-documentation-context] [data-surface-picker]')
   const trigger = menu.locator(':scope > summary')
   const contents = p.locator('#api-nav')

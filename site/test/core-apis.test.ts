@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { apisUsed, callHref, CORE_APIS, MAX_APIS, typeText, withoutLiterals } from '../src/lib/core-apis'
 import { coreRecordingFor } from '../src/lib/core-player'
@@ -159,35 +158,32 @@ describe('the APIs a showcase example uses', () => {
     expect(apisUsed('rs', CORE_APIS.rs!['typed-graph']!, real, 'latest').shown.length).toBeGreaterThan(0)
   })
 
-  // The Ruby send-keys program polls Pane#capture and attaches no control
-  // client. A frozen copy keeps the list held to that program whatever the
-  // example cache holds: the list must resolve against it, and a list that
-  // names a control-mode symbol the program never calls must be refused.
-  describe('the Ruby send-keys program that polls capture instead of watching', () => {
-    const polling = readFileSync(new URL('./fixtures/ruby-capture-begin-wrapped.rb', import.meta.url), 'utf8')
+  // The Ruby send-keys program waits on Pane#capture and a pane snapshot and
+  // attaches no control client. The list must resolve against it, and a list
+  // that names a control-mode symbol the program never calls must be refused.
+  describe('the Ruby send-keys program that waits on capture instead of watching', () => {
+    const program = programs('ruby')['send-keys']!
     const watching = [
       'LibTmux::Server#open_control', 'LibTmux::ControlConnection#exchange', 'LibTmux::ControlConnection#subscribe',
       'LibTmux::ControlSubscription#next', 'LibTmux::ControlEvent#data',
     ]
 
     it('resolves the list the showcase holds for it', () => {
-      expect(apisUsed('ruby', CORE_APIS.ruby!['send-keys']!, polling, 'latest').shown.map((item) => item.label)).toEqual([
-        'Server', 'Server.start', 'Server#new_session', 'CreationReceipt#pane', 'Pane#send_text', 'Pane#send_keys', 'Pane#capture', 'CommandResult#stdout',
+      expect(apisUsed('ruby', CORE_APIS.ruby!['send-keys']!, program, 'latest').shown.map((item) => item.label)).toEqual([
+        'Server', 'Server.start', 'Server#new_session', 'CreationReceipt#pane', 'Pane#capture', 'CommandResult#text', 'Pane#send_text', 'Pane#send_keys', 'Pane#snapshot', 'PaneSnapshot#dead_status',
       ])
     })
 
-    it('also resolves when the Ruby capture example reads CommandResult#text', () => {
-      const textPolling = polling.replaceAll('pane.capture.stdout', 'pane.capture.text')
-      expect(apisUsed('ruby', CORE_APIS.ruby!['send-keys']!, textPolling, 'latest').shown.map((item) => item.label)).toEqual([
-        'Server', 'Server.start', 'Server#new_session', 'CreationReceipt#pane', 'Pane#send_text', 'Pane#send_keys', 'Pane#capture', 'CommandResult#text',
-      ])
-      expect(() => apisUsed('ruby', CORE_APIS.ruby!['send-keys']!, polling.replaceAll('.stdout', '.raw'), 'latest', 'ruby/send-keys'))
+    it('also resolves when the Ruby capture example reads CommandResult#stdout', () => {
+      const raw = program.replaceAll('.text', '.stdout')
+      expect(apisUsed('ruby', CORE_APIS.ruby!['send-keys']!, raw, 'latest').shown.map((item) => item.label)).toContain('CommandResult#stdout')
+      expect(() => apisUsed('ruby', CORE_APIS.ruby!['send-keys']!, program.replaceAll('.text', '.raw'), 'latest', 'ruby/send-keys'))
         .toThrow('core-apis: ruby/send-keys names LibTmux::CommandResult#text or LibTmux::CommandResult#stdout, but the program never uses text or stdout')
     })
 
     it.each(watching)('refuses a list that still names %s', (id) => {
       const name = id.slice(id.lastIndexOf('#') + 1)
-      expect(() => apisUsed('ruby', [...CORE_APIS.ruby!['send-keys']!, id], polling, 'latest', 'ruby/send-keys'))
+      expect(() => apisUsed('ruby', [...CORE_APIS.ruby!['send-keys']!, id], program, 'latest', 'ruby/send-keys'))
         .toThrow(`core-apis: ruby/send-keys names ${id}, but the program never uses ${name}`)
     })
   })
@@ -210,6 +206,7 @@ describe('the Core player\'s links', () => {
     fsharp: ['Window.rename', 'Window.activePane', 'Session.newWindow', 'Pane.select', 'Window.select', 'Seq.find'],
     julia: ['wait_for_text'],
     lua: ['tmux', 'Pane:wait_for_text'],
+    ruby: ['Interactive exchange'],
   }
   const ports = ['csharp', 'cxx', 'elixir', 'fsharp', 'go', 'java', 'julia', 'kotlin', 'lua', 'powershell', 'py', 'rs', 'ruby', 'scala', 'swift', 'ts']
 

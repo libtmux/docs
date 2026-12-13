@@ -253,9 +253,33 @@ export function attachCompleteRustExamples(
         require(typeof target === 'string' && /^libtmux(?:_core|_blocking|_tokio)?::[\w:]+$/.test(target), 'invalid native target')
         require(!targets.has(target), `duplicate API target: ${target}`)
         targets.add(target)
-        pending.push({ symbol: resolve(target), blocks })
+        const call = target === 'libtmux::tokio::Pane::capture'
+          ? code.match(/^\s*(let \w+ = pane\.capture\(\)\.await\?;)$/m)?.[1] : undefined
+        pending.push({ symbol: resolve(target), blocks: call
+          ? [{ ...blocks[0], intro: `Read the visible lines with \`${call}\` ${blocks[0].intro}` }, ...blocks.slice(1)]
+          : blocks })
       }
     }
+  }
+  // The unified crate ships its blocking capture example outside the Tokio manifest.
+  const capture = 'libtmux::blocking::Pane::capture'
+  const script = 'crates/libtmux/examples/first_script.rs'
+  if (!targets.has(capture) && read(script) !== undefined && nativeDeclarations(capture).length) {
+    const code = codeFor(script)
+    require(/^fn main\(\)/m.test(code) && code.includes('pane.capture()?'), 'missing blocking pane capture')
+    pending.push({ symbol: resolve(capture), blocks: [{
+      lang: 'console',
+      intro: `Read the visible lines with \`pane.capture()?\` after the pane prints \`ready\`. Use Rust ${rustFloor} or newer with Cargo and tmux 3.3a or newer on Unix. Start in an empty directory.`,
+      code: `$ cargo init --name libtmux-capture &&\n  cargo add --git https://github.com/${source.repo} --rev ${source.revision} libtmux\n`,
+    }, {
+      lang: 'rust', sourceUrl: urlFor(script), code,
+      intro: 'Replace `src/main.rs` with this program. The blocking client needs no async runtime.',
+    }, {
+      lang: 'console', code: `$ ${publicSocketCommand}\n`,
+      intro: 'Run on a private tmux server. The script checks that the original session survives, then stops the server.',
+    }, {
+      lang: 'text', intro: 'Expected output', code: 'existing: fixture\npane printed: ready\n',
+    }] })
   }
   for (const { symbol, blocks } of pending) {
     symbol.doc = { summary: '', ...symbol.doc, examples: [...(symbol.doc?.examples ?? []), ...blocks] }

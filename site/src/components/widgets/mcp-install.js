@@ -69,6 +69,23 @@ import { revealSelected, watchTabRows } from './install-tabs'
   var VALID_COOLDOWN_TYPES = { days: 1, bypass: 1 }
   var SYNC_EVENT = 'lm-mcp-install:change'
 
+  // A privacy setting can make storage throw on access. A read then finds nothing, and a choice lasts until the page closes.
+  function readStored(key) {
+    try {
+      return localStorage.getItem(key)
+    } catch {
+      return null
+    }
+  }
+
+  function writeStored(key, value) {
+    try {
+      localStorage.setItem(key, value)
+    } catch {
+      /* the choice stays on the page */
+    }
+  }
+
   // Bind once on document/window — these listeners survive every swap.
   document.addEventListener('click', onClick)
   document.addEventListener('change', onChange)
@@ -114,7 +131,7 @@ import { revealSelected, watchTabRows } from './install-tabs'
   function applySavedState() {
     var widgets = document.querySelectorAll('.lm-mcp-install')
     if (!widgets.length) return
-    var savedClient = localStorage.getItem(STORAGE.client)
+    var savedClient = readStored(STORAGE.client)
     var enabled = readCooldownEnabled()
     var type = readCooldownType()
     var days = readCooldownDays()
@@ -132,7 +149,7 @@ import { revealSelected, watchTabRows } from './install-tabs'
       if (clientValue) {
         select(widget, 'client', clientValue, { persist: false, broadcast: false })
       }
-      var savedMethod = localStorage.getItem(STORAGE.method(widget.dataset.port))
+      var savedMethod = readStored(STORAGE.method(widget.dataset.port))
       if (savedMethod) {
         select(widget, 'method', savedMethod, { persist: false, broadcast: false })
       }
@@ -291,7 +308,7 @@ import { revealSelected, watchTabRows } from './install-tabs'
       // Switching clients: also restore that client's saved scope (or
       // default) so the scope row updates atomically with the client
       // change.
-      var savedScope = localStorage.getItem(STORAGE.scope(value)) || readDefaults().scopes[value]
+      var savedScope = readStored(STORAGE.scope(value)) || readDefaults().scopes[value]
       if (savedScope) {
         select(widget, 'scope', savedScope, { persist: false, broadcast: false })
       }
@@ -312,12 +329,12 @@ import { revealSelected, watchTabRows } from './install-tabs'
       if (kind === 'scope') {
         var clientForScope = document.documentElement.getAttribute('data-mcp-install-client')
         if (clientForScope) {
-          localStorage.setItem(STORAGE.scope(clientForScope), value)
+          writeStored(STORAGE.scope(clientForScope), value)
         }
       } else if (kind === 'method') {
-        localStorage.setItem(STORAGE.method(widget.dataset.port), value)
+        writeStored(STORAGE.method(widget.dataset.port), value)
       } else {
-        localStorage.setItem(STORAGE[kind], value)
+        writeStored(STORAGE[kind], value)
       }
     }
     if (opts.broadcast) {
@@ -346,7 +363,7 @@ import { revealSelected, watchTabRows } from './install-tabs'
       )
       var scope = scopeTab
         ? scopeTab.dataset.tabValue
-        : localStorage.getItem(STORAGE.scope(client)) || readDefaults().scopes[client]
+        : readStored(STORAGE.scope(client)) || readDefaults().scopes[client]
       if (scope) html.setAttribute('data-mcp-install-scope', scope)
     }
   }
@@ -395,19 +412,19 @@ import { revealSelected, watchTabRows } from './install-tabs'
   // -------- cooldown helpers --------------------------------------------
 
   function readCooldownEnabled() {
-    var v = localStorage.getItem(STORAGE.cooldownEnabled)
+    var v = readStored(STORAGE.cooldownEnabled)
     if (v === '1') return true
     if (v === '0') return false
     return readDefaults().enabled
   }
 
   function readCooldownType() {
-    var t = localStorage.getItem(STORAGE.cooldownType)
+    var t = readStored(STORAGE.cooldownType)
     return VALID_COOLDOWN_TYPES[t] ? t : readDefaults().type
   }
 
   function readCooldownDays() {
-    var d = parseInt(localStorage.getItem(STORAGE.cooldownDays), 10)
+    var d = parseInt(readStored(STORAGE.cooldownDays), 10)
     return isNaN(d) ? readDefaults().days : clampDays(d)
   }
 
@@ -421,7 +438,7 @@ import { revealSelected, watchTabRows } from './install-tabs'
   function setCooldownEnabled(enabled, opts) {
     var v = enabled ? '1' : '0'
     document.documentElement.setAttribute('data-mcp-install-cooldown-enabled', v)
-    if (opts.persist) localStorage.setItem(STORAGE.cooldownEnabled, v)
+    if (opts.persist) writeStored(STORAGE.cooldownEnabled, v)
     document.querySelectorAll('.lm-mcp-install').forEach(function (widget) {
       applyCooldownToWidget(widget, enabled, readCooldownType(), readCooldownDays())
     })
@@ -437,7 +454,7 @@ import { revealSelected, watchTabRows } from './install-tabs'
   function setCooldownType(type, opts) {
     if (!VALID_COOLDOWN_TYPES[type]) return
     document.documentElement.setAttribute('data-mcp-install-cooldown-type', type)
-    if (opts.persist) localStorage.setItem(STORAGE.cooldownType, type)
+    if (opts.persist) writeStored(STORAGE.cooldownType, type)
     document.querySelectorAll('.lm-mcp-install').forEach(function (widget) {
       applyCooldownToWidget(widget, readCooldownEnabled(), type, readCooldownDays())
     })
@@ -453,7 +470,7 @@ import { revealSelected, watchTabRows } from './install-tabs'
   function setCooldownDays(days, opts) {
     var n = clampDays(days)
     document.documentElement.setAttribute('data-mcp-install-cooldown-days', String(n))
-    if (opts.persist) localStorage.setItem(STORAGE.cooldownDays, String(n))
+    if (opts.persist) writeStored(STORAGE.cooldownDays, String(n))
     updateAllCooldownSlots(n)
     // Sync the days input across every widget (multi-widget page).
     document.querySelectorAll('[data-action="cooldown-days"]').forEach(function (input) {

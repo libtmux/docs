@@ -10,6 +10,12 @@
  * whose sizes nothing stated; a window of one pane fills the screen, which is
  * what one pane is.
  *
+ * A pane's text is a row to a line, and a line wider than its pane ends in "…"
+ * rather than wrapping or running off silently. The stylesheet draws the
+ * mark, since a pane's width follows its screen's; each line's span carries the
+ * whole line as its title. A row tmux itself wrapped when the screen was
+ * captured is already a line of its own, so it stays wrapped (record 0098).
+ *
  * With `every`, the screen holds every window of every session side by side,
  * as tmux's own tree mode previews them, each labelled with its index and
  * name, over one status line of the sessions, so a window made in the
@@ -140,7 +146,7 @@ const sessionMarked = (owner: SessionOf) => (owner.id !== undefined && marks.ses
                 return (
                   <div class={`mcp-pane mcp-tile__pane${edges}${pane.active && shape.panes.length > 1 ? ' is-active' : ''}${pane.id && marks.panes.includes(pane.id) ? ' is-changed' : ''}`} style={spread(rect, shape.size)}>
                     {pane.id && <span class="mcp-pane__id">{pane.id}{pane.command ? ` ${pane.command}` : ''}</span>}
-                    {lines.length > 0 && <pre class="mcp-pane__text">{lines.join('\n')}</pre>}
+                    {lines.length > 0 && <pre class="mcp-pane__text">{lines.map((line, index) => <Fragment>{index > 0 && '\n'}{line && <span title={line}>{line}</span>}</Fragment>)}</pre>}
                   </div>
                 )
               }) : <ul class="mcp-tile__list">{window.panes.map((pane) => <li class="mcp-pane__id">{pane.id ?? ''}{pane.command ? ` ${pane.command}` : ''}</li>)}</ul>}
@@ -186,7 +192,7 @@ const sessionMarked = (owner: SessionOf) => (owner.id !== undefined && marks.ses
               return (
                 <div class={`mcp-pane mcp-tile__pane${edges}${pane.active && shape.panes.length > 1 ? ' is-active' : ''}${pane.id && marks.panes.includes(pane.id) ? ' is-changed' : ''}`} style={`left:${percent(rect.x, shape.size[0])};top:${percent(rect.y, shape.size[1])};width:${percent(rect.w, shape.size[0])};height:${percent(rect.h, shape.size[1])}`}>
                   {pane.id && <span class="mcp-pane__id">{pane.id}{pane.command ? ` ${pane.command}` : ''}</span>}
-                  {lines.length > 0 && <pre class="mcp-pane__text">{lines.join('\n')}</pre>}
+                  {lines.length > 0 && <pre class="mcp-pane__text">{lines.map((line, index) => <Fragment>{index > 0 && '\n'}{line && <span title={line}>{line}</span>}</Fragment>)}</pre>}
                 </div>
               )
             }) : <ul class="mcp-tile__list">{window.panes.map((pane) => <li class="mcp-pane__id">{pane.id ?? ''}{pane.command ? ` ${pane.command}` : ''}</li>)}</ul>}
@@ -209,7 +215,7 @@ const sessionMarked = (owner: SessionOf) => (owner.id !== undefined && marks.ses
         return (
           <div class="mcp-pane" style={`left:${(rect.x / drawn.size[0]) * 100}%;top:${(rect.y / drawn.size[1]) * 100}%;width:${(rect.w / drawn.size[0]) * 100}%;height:${(rect.h / drawn.size[1]) * 100}%`}>
             {pane.id && <span class="mcp-pane__id">{pane.id}{pane.command ? ` ${pane.command}` : ''}</span>}
-            {lines.length > 0 && <pre class="mcp-pane__text">{lines.join('\n')}</pre>}
+            {lines.length > 0 && <pre class="mcp-pane__text">{lines.map((line, index) => <Fragment>{index > 0 && '\n'}{line && <span title={line}>{line}</span>}</Fragment>)}</pre>}
           </div>
         )
       })}

@@ -88,6 +88,7 @@ describe('the Go recording of the landing page program', () => {
       ['a call whose anchor is not in the program', (recording) => { capability(recording).steps[1]!.anchor = 'server.NewWindow(' }, /anchor "server.NewWindow\(" is not on exactly one line/],
       ['a call whose anchor is on two lines', (recording) => { capability(recording).steps[1]!.anchor = 'err != nil' }, /anchor "err != nil" is not on exactly one line/],
       ['two steps with one id', (recording) => { capability(recording).steps[1]!.id = 'new-server' }, /has no unique id/],
+      ['a step with an unknown value origin', (recording) => { Object.assign(capability(recording).steps[0]!, { valueKind: 'guess' }) }, /unknown value origin/],
       ['a step that records no returned value', (recording) => { delete (capability(recording).steps[0] as { returned?: unknown }).returned }, /records no returned value/],
       ['a map that does not say who wrote it', (recording) => { (capability(recording) as { stepMap: string }).stepMap = 'derived' }, /does not say whether its step map was written by hand/],
       ['a command with no exit status', (recording) => { delete (capability(recording).steps[1]!.commands[2] as { exit?: number }).exit }, /a command that is not recorded whole/],

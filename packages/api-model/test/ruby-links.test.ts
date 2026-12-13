@@ -61,6 +61,14 @@ describe('YARD links resolve to the declaration they name', () => {
     expect(resolved('{Selection#one}', 'LibTmux::Async::Gate#wait')).toEqual(['LibTmux::Selection#one'])
   })
 
+  it('resolves a local constant before the Ruby core class of the same name', () => {
+    const local = symbol('LibTmux::String', 'class')
+    const withLocal = new SymbolIndex([...SYMBOLS, local], (entry) => `/${entry.id}/`, 'ruby')
+    expect(withLocal.linkType('String', owner('LibTmux::Server'))[0]?.link).toMatchObject({
+      href: '/LibTmux::String/', external: false, symbol: local,
+    })
+  })
+
   it('prefers the nearest namespace, as Ruby does', () => {
     expect(resolved('{Server}', 'LibTmux::Async::Gate#wait')).toEqual(['LibTmux::Async::Server'])
     expect(resolved('{Server}', 'LibTmux::Session')).toEqual(['LibTmux::Server'])

@@ -1,7 +1,7 @@
 {
   "generated": "scripts/gen-mcp-transcript.mjs",
   "repo": "libtmux/libtmux-ruby",
-  "revision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+  "revision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
   "sandbox": {
     "tmux": "tmux 3.7c",
     "pytest": "pytest 9.2.0",
@@ -22,7 +22,7 @@
   },
   "serverInfo": {
     "name": "libtmux",
-    "version": "0.1.2"
+    "version": "0.1.3"
   },
   "contracts": {
     "tmux_capabilities": {
@@ -146,6 +146,89 @@
                     ],
                     "type": "object"
                   },
+                  "optional_features": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "apis": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
+                        "available": {
+                          "type": "boolean"
+                        },
+                        "commands": {
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "command": {
+                                "type": "string"
+                              },
+                              "flags": {
+                                "items": {
+                                  "type": "string"
+                                },
+                                "type": "array"
+                              }
+                            },
+                            "required": [
+                              "command",
+                              "flags"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        "error": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "except": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
+                        "handling": {
+                          "enum": [
+                            "refuse",
+                            "fallback",
+                            "repair"
+                          ]
+                        },
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "since": {
+                          "type": "string"
+                        },
+                        "summary": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "summary",
+                        "handling",
+                        "apis",
+                        "commands",
+                        "since",
+                        "error",
+                        "except",
+                        "available"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array"
+                  },
                   "owns_daemon": {
                     "const": false
                   },
@@ -175,11 +258,85 @@
                       "tmux_version"
                     ],
                     "type": "object"
+                  },
+                  "workarounds": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "active": {
+                          "type": "boolean"
+                        },
+                        "apis": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
+                        "commands": {
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "command": {
+                                "type": "string"
+                              },
+                              "flags": {
+                                "items": {
+                                  "type": "string"
+                                },
+                                "type": "array"
+                              }
+                            },
+                            "required": [
+                              "command",
+                              "flags"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        "handling": {
+                          "enum": [
+                            "refuse",
+                            "fallback",
+                            "repair"
+                          ]
+                        },
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "releases": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
+                        "summary": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "summary",
+                        "handling",
+                        "apis",
+                        "commands",
+                        "releases",
+                        "active"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array"
                   }
                 },
                 "required": [
                   "endpoint",
                   "server_identity",
+                  "optional_features",
+                  "workarounds",
                   "enabled_tools",
                   "criteria_schema",
                   "limits",
@@ -6045,13 +6202,291 @@
       "structuredContent": {
         "ok": true,
         "data": {
-          "endpoint": "docs",
           "server_identity": {
             "generation": "3f9a1c",
-            "pid": 2968774,
-            "start_time": 1795831939,
+            "pid": 1257870,
+            "start_time": 1797083227,
             "tmux_version": "3.7c"
           },
+          "workarounds": [
+            {
+              "id": "break-pane-misnames-windows",
+              "name": "break-pane window naming",
+              "summary": "break-pane gets the new window wrong on exactly tmux 3.7; Pane#break_out names it again, and raw break-pane is refused. A nested break-pane is not checked and stops an exact 3.7 daemon: name every one with -n, which avoids the crash while 3.7 still ignores the name, or upgrade to 3.7a.",
+              "releases": [
+                "3.7"
+              ],
+              "handling": "repair",
+              "apis": [
+                "LibTmux::Pane#break_out",
+                "LibTmux::Server#run",
+                "LibTmux::Server#run_group",
+                "LibTmux::Async::Server#run",
+                "LibTmux::Async::Server#run_group",
+                "LibTmux::ControlConnection#exchange",
+                "LibTmux::Async::ControlConnection#exchange"
+              ],
+              "commands": [
+                {
+                  "command": "break-pane",
+                  "flags": []
+                }
+              ],
+              "active": false
+            },
+            {
+              "id": "split-window-percent-size",
+              "name": "split-window -p",
+              "summary": "split-window -p is broken on tmux 3.4; use -l N%.",
+              "releases": [
+                "3.4"
+              ],
+              "handling": "refuse",
+              "apis": [
+                "LibTmux::Server#run",
+                "LibTmux::Server#run_group",
+                "LibTmux::Async::Server#run",
+                "LibTmux::Async::Server#run_group"
+              ],
+              "commands": [
+                {
+                  "command": "split-window",
+                  "flags": [
+                    "-p"
+                  ]
+                }
+              ],
+              "active": false
+            },
+            {
+              "id": "name-separators-rejected",
+              "name": "Colon and dot in names",
+              "summary": "tmux 3.7 rejects ':' and '.' in session and window names; the library refuses them before dispatch, typed or raw.",
+              "releases": [
+                "3.7"
+              ],
+              "handling": "refuse",
+              "apis": [
+                "LibTmux::Server#new_session",
+                "LibTmux::Async::Server#new_session",
+                "LibTmux::Session#new_window",
+                "LibTmux::Session#rename",
+                "LibTmux::Window#rename",
+                "LibTmux::Server#run",
+                "LibTmux::Server#run_group",
+                "LibTmux::Async::Server#run",
+                "LibTmux::Async::Server#run_group"
+              ],
+              "commands": [
+                {
+                  "command": "new-session",
+                  "flags": [
+                    "-s"
+                  ]
+                },
+                {
+                  "command": "new-window",
+                  "flags": [
+                    "-n"
+                  ]
+                },
+                {
+                  "command": "rename-session",
+                  "flags": []
+                },
+                {
+                  "command": "rename-window",
+                  "flags": []
+                }
+              ],
+              "active": false
+            }
+          ],
+          "optional_features": [
+            {
+              "id": "owned-terminal-program",
+              "name": "Owned terminal program",
+              "summary": "Run literal argv in an owned terminal and retain its final screen on the bound daemon.",
+              "since": "3.7",
+              "handling": "refuse",
+              "error": "LibTmux::UnsupportedFeatureError",
+              "apis": [
+                "LibTmux.start_program",
+                "LibTmux.run_program",
+                "LibTmux::Server#start_program",
+                "LibTmux::Async.start_program",
+                "LibTmux::Async.run_program"
+              ],
+              "commands": [],
+              "except": [],
+              "available": true
+            },
+            {
+              "id": "control-mode",
+              "name": "Control mode",
+              "summary": "Attach a library-managed control client and stream events.",
+              "since": "3.7",
+              "handling": "refuse",
+              "error": "LibTmux::UnsupportedFeatureError",
+              "apis": [
+                "LibTmux::Server#open_control",
+                "LibTmux::Async::Server#open_control"
+              ],
+              "commands": [
+                {
+                  "command": "attach-session",
+                  "flags": []
+                }
+              ],
+              "except": [],
+              "available": true
+            },
+            {
+              "id": "buffer-delete-named",
+              "name": "Named buffer deletion",
+              "summary": "Delete one paste buffer by name without risking another buffer.",
+              "since": "3.4",
+              "handling": "refuse",
+              "error": "LibTmux::UnsupportedFeatureError",
+              "apis": [
+                "LibTmux::Server#delete_buffer",
+                "LibTmux::Async::Server#delete_buffer",
+                "LibTmux::Server#run",
+                "LibTmux::Server#run_group",
+                "LibTmux::Async::Server#run",
+                "LibTmux::Async::Server#run_group"
+              ],
+              "commands": [
+                {
+                  "command": "delete-buffer",
+                  "flags": [
+                    "-b"
+                  ]
+                }
+              ],
+              "except": [],
+              "available": true
+            },
+            {
+              "id": "buffer-rename",
+              "name": "Buffer rename",
+              "summary": "Rename a paste buffer without risking another buffer.",
+              "since": "3.4",
+              "handling": "refuse",
+              "error": "LibTmux::UnsupportedFeatureError",
+              "apis": [
+                "LibTmux::Server#run",
+                "LibTmux::Server#run_group",
+                "LibTmux::Async::Server#run",
+                "LibTmux::Async::Server#run_group"
+              ],
+              "commands": [
+                {
+                  "command": "set-buffer",
+                  "flags": [
+                    "-b",
+                    "-n"
+                  ]
+                }
+              ],
+              "except": [],
+              "available": true
+            },
+            {
+              "id": "layout-without-checksum",
+              "name": "Layouts without a checksum",
+              "summary": "Apply a layout string or a named layout that tmux validates before use.",
+              "since": "3.4",
+              "handling": "refuse",
+              "error": "LibTmux::UnsupportedFeatureError",
+              "apis": [
+                "LibTmux::Window#select_layout",
+                "LibTmux::Server#run",
+                "LibTmux::Server#run_group",
+                "LibTmux::Async::Server#run",
+                "LibTmux::Async::Server#run_group"
+              ],
+              "commands": [
+                {
+                  "command": "select-layout",
+                  "flags": []
+                }
+              ],
+              "except": [],
+              "available": true
+            },
+            {
+              "id": "layout-mirrored-main",
+              "name": "Mirrored main layouts",
+              "summary": "Apply main-horizontal-mirrored and main-vertical-mirrored.",
+              "since": "3.5",
+              "handling": "refuse",
+              "error": "LibTmux::UnsupportedFeatureError",
+              "apis": [
+                "LibTmux::Window#select_layout"
+              ],
+              "commands": [
+                {
+                  "command": "select-layout",
+                  "flags": []
+                }
+              ],
+              "except": [],
+              "available": true
+            },
+            {
+              "id": "layout-json",
+              "name": "JSON layout strings",
+              "summary": "Apply a layout saved in the JSON form tmux reports.",
+              "since": "3.8",
+              "handling": "refuse",
+              "error": "LibTmux::UnsupportedFeatureError",
+              "apis": [
+                "LibTmux::Window#select_layout",
+                "LibTmux::Server#run",
+                "LibTmux::Server#run_group",
+                "LibTmux::Async::Server#run",
+                "LibTmux::Async::Server#run_group",
+                "LibTmux::ControlConnection#exchange",
+                "LibTmux::Async::ControlConnection#exchange"
+              ],
+              "commands": [
+                {
+                  "command": "select-layout",
+                  "flags": []
+                }
+              ],
+              "except": [],
+              "available": false
+            },
+            {
+              "id": "clipboard-query",
+              "name": "Clipboard query",
+              "summary": "Ask an attached client's terminal for its clipboard with refresh-client -l.",
+              "since": "3.6a",
+              "handling": "refuse",
+              "error": "LibTmux::UnsupportedFeatureError",
+              "apis": [
+                "LibTmux::Server#run",
+                "LibTmux::Server#run_group",
+                "LibTmux::Async::Server#run",
+                "LibTmux::Async::Server#run_group",
+                "LibTmux::ControlConnection#exchange",
+                "LibTmux::Async::ControlConnection#exchange"
+              ],
+              "commands": [
+                {
+                  "command": "refresh-client",
+                  "flags": [
+                    "-l"
+                  ]
+                }
+              ],
+              "except": [],
+              "available": true
+            }
+          ],
+          "endpoint": "docs",
           "enabled_tools": [
             "tmux_capabilities",
             "tmux_snapshot",
@@ -8682,11 +9117,11 @@
       "structuredContent": {
         "ok": true,
         "data": {
-          "capture_id": "1b0b18e721a3ceaa27d05c92d6882993",
+          "capture_id": "6eb261530d9475501c1cb75425177bed",
           "server_identity": {
             "generation": "3f9a1c",
-            "pid": 2968774,
-            "start_time": 1795831939,
+            "pid": 1257870,
+            "start_time": 1797083227,
             "tmux_version": "3.7c"
           },
           "entity": "window",
@@ -8699,8 +9134,8 @@
           },
           "interval": {
             "clock": "monotonic_seconds",
-            "started": 359734.940467385,
-            "finished": 359734.954352013,
+            "started": 134687.858732578,
+            "finished": 134687.894759424,
             "reads": 5
           },
           "items": [
@@ -8938,8 +9373,8 @@
               "id": "%1",
               "generation": "3f9a1c"
             },
-            "capture_id": "679328a5543fef20f0937c251c096825",
-            "process_generation": "074061a159c8162f8a9ea11564a11128",
+            "capture_id": "8ffa7c60d23e2ef053cf103befdf8c9b",
+            "process_generation": "3dfd7f247ec7d23385f323bc4a351bd3",
             "rows": [
               "$ pytest -q\n",
               "..                               [100%]\n",
@@ -8978,8 +9413,8 @@
             },
             "interval": {
               "clock": "monotonic_seconds",
-              "started": 359738.542304256,
-              "finished": 359738.563216274
+              "started": 134691.984484148,
+              "finished": 134692.07395991
             }
           }
         }
@@ -9182,8 +9617,8 @@
               "id": "%2",
               "generation": "3f9a1c"
             },
-            "capture_id": "9987a2307899a1d2dfb2373cfc76d443",
-            "process_generation": "7e653119c7552e5ce6ee789161a5ac7c",
+            "capture_id": "140dcc4614bc38470f2fd2b1178e6aa4",
+            "process_generation": "936722d1f840169f2f2e659ea0406984",
             "rows": [
               "$ cat checks.log\n",
               "2026-01-01 checks started\n",
@@ -9222,8 +9657,8 @@
             },
             "interval": {
               "clock": "monotonic_seconds",
-              "started": 359742.108498674,
-              "finished": 359742.131042831
+              "started": 134695.864083916,
+              "finished": 134696.032811299
             }
           }
         }

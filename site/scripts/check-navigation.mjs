@@ -1,7 +1,8 @@
-import { newCheckContext, newCheckPage } from './browser-context.mjs'
+import { newCheckContext, newCheckPage, showSidebarTools } from './browser-context.mjs'
 import { checkBrowserNetwork } from './check-browser-network.mjs'
 import assert from 'node:assert/strict'
 import { PORTS, productAvailable, productStatus } from '../src/lib/ports.ts'
+import { documentationSectionsFor } from '../src/lib/port-documentation.ts'
 import registry from '../src/data/registry.json' with { type: 'json' }
 import mcpCatalogs from '../src/data/mcp-tools.json' with { type: 'json' }
 import { checkPickerFilters } from './check-picker-filters.mjs'
@@ -91,19 +92,21 @@ export async function checkNavigationBeforeAnalytics(browser, base) {
 }
 
 async function checkNoticeAlignment(page, centered = false) {
-  const { noticeLeft, contentLeft, artworkLeft } = await page.evaluate((landing) => {
-    const badge = document.querySelector('.prerelease-notice__badge')
+  const { noticeLeft, contentLeft, pickerLeft } = await page.evaluate((landing) => {
+    const badge = [...document.querySelectorAll('.prerelease-notice__badge')].find((element) => element.checkVisibility())
     const content = document.querySelector(landing ? 'main' : '.site-header__mark')
-    const artwork = document.querySelector('[data-documentation-context] [data-surface-picker] > summary .surface-artwork')
+    const summary = document.querySelector('[data-documentation-context] [data-surface-picker] > summary')
+    const artwork = summary?.querySelector('.surface-artwork')
+    const start = artwork?.getClientRects().length ? artwork : summary?.querySelector('.surface-current')
     return {
       noticeLeft: badge.getBoundingClientRect().left,
       contentLeft: content.getBoundingClientRect().left + (landing ? parseFloat(getComputedStyle(content).paddingLeft) : 0),
-      artworkLeft: artwork?.getBoundingClientRect().left,
+      pickerLeft: start?.getBoundingClientRect().left,
     }
   }, centered)
   assert(Math.abs(noticeLeft - contentLeft) <= 1, `${page.url()}: notice at ${noticeLeft}px aligns with ${centered ? 'landing content' : 'documentation header'} at ${contentLeft}px`)
-  if (artworkLeft !== undefined) {
-    assert(Math.abs(noticeLeft - artworkLeft) <= 1, `${page.url()}: notice at ${noticeLeft}px aligns with documentation artwork at ${artworkLeft}px`)
+  if (pickerLeft !== undefined) {
+    assert(Math.abs(noticeLeft - pickerLeft) <= 1, `${page.url()}: notice at ${noticeLeft}px aligns with the documentation picker at ${pickerLeft}px`)
   }
 }
 
@@ -122,10 +125,11 @@ async function checkContextControls(page) {
           selector: element.matches('.documentation-context-selectors .doc-picker > summary'),
           reachable: element.contains(hit), coveredBy: hit?.outerHTML.slice(0, 180) }
       }).filter(({ width, height }) => width > 0 && height > 0)
-    return { height: bar.getBoundingClientRect().height, controls }
+    const pickerHeight = matchMedia('(width < 30rem), (pointer: coarse)').matches ? 44 : 36
+    return { height: bar.getBoundingClientRect().height, controls, pickerHeight }
   })
   for (const [index, control] of layout.controls.entries()) {
-    if (control.selector) assert.equal(control.height, 36, `${page.url()}: ${control.name} matches the homepage's 36px controls`)
+    if (control.selector) assert.equal(control.height, layout.pickerHeight, `${page.url()}: ${control.name} uses the picker height for this screen`)
     assert(control.reachable, `${page.url()}: context control is reachable: ${JSON.stringify(control)}`)
     for (const other of layout.controls.slice(index + 1)) {
       const overlap = Math.min(control.x + control.width, other.x + other.width) - Math.max(control.x, other.x)
@@ -142,15 +146,14 @@ export async function checkContextSettings(page, javaScriptEnabled = true) {
   const settings = context.locator('[data-context-settings]')
   const back = context.locator('[data-context-settings-back]')
   const navigation = context.locator('.documentation-context-navigation > button')
-  // Below bp-phone the version and translation language fold into one trigger; below 22rem the navigation buttons fold in with them.
+  // Below bp-phone the version and translation language fold into one trigger.
   const compact = await page.evaluate(() => matchMedia('(max-width: 29.999rem)').matches)
-  const narrow = await page.evaluate(() => matchMedia('(max-width: 21.875rem)').matches)
   assert.equal(await toggle.isVisible(), javaScriptEnabled && compact, 'The version and language trigger appears on enhanced phone screens')
   if (!await toggle.isVisible()) {
     assert(await settings.isVisible(), 'Version and locale remain directly available without compact enhancement')
     return
   }
-  if (narrow) for (const button of await navigation.all()) assert(!await button.isVisible(), 'Narrow navigation controls live in the settings view')
+  for (const button of await navigation.all()) assert(await button.isVisible(), 'Navigation is available before opening settings')
   const before = await context.boundingBox()
   await toggle.focus()
   await page.keyboard.press('Enter')
@@ -187,13 +190,11 @@ export async function checkContextSettings(page, javaScriptEnabled = true) {
     await page.setViewportSize({ ...viewport, width: 641 })
     await drawerButton.click()
     await page.setViewportSize(viewport)
-    // Only below 22rem do the navigation buttons fold into the settings view, which must then open to keep the drawer's opener visible.
-    if (narrow) await context.locator(':scope[data-settings-open]').waitFor()
+    assert(!await settings.isVisible(), 'Resizing an open drawer keeps the product picker in place')
     await page.keyboard.press('Escape')
     await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))))
     assert(await drawerButton.isVisible(), 'Resizing an open drawer keeps its return control visible')
     assert(await drawerButton.evaluate((button) => button === document.activeElement), 'Drawer return focus survives a resize into compact mode')
-    await back.click()
   }
 }
 
@@ -246,8 +247,9 @@ export async function checkDocumentationNavigation(browser, base, complete = fal
       const sections = await core.locator('.surface-options a').evaluateAll((links) =>
         links.map((link) => ({ label: link.textContent.trim().replace(/\s*✓$/, ''), href: link.getAttribute('href') })))
       for (const label of ['Home', 'Guides', 'Concepts', 'Examples', 'API reference']) {
-        assert.equal(sections.filter((section) => section.label === label).length, 1,
-          `${slug}: ${label} has one real destination`)
+        const expected = label === 'Concepts' && !documentationSectionsFor(slug).includes('concepts') ? 0 : 1
+        assert.equal(sections.filter((section) => section.label === label).length, expected,
+          `${slug}: ${label} matches the port’s sections`)
       }
       assert(sections.every(({ href }) => href.startsWith(`${new URL(base).pathname}/${slug}/latest/`)),
         `${slug}: sections retain the selected port and version`)
@@ -336,7 +338,7 @@ export async function checkDocumentationNavigation(browser, base, complete = fal
       reader.setDefaultTimeout(process.env.CI ? 20000 : 10000)
       try {
         if (javaScriptEnabled) await reader.addInitScript((scheme) => localStorage.setItem('color-scheme', scheme), colorScheme)
-        for (const width of [320, 390, 641, 768, 1440, 1920]) {
+        for (const width of [320, 344, 350, 351, 390, 641, 768, 1440, 1920]) {
           await reader.setViewportSize({ width, height: 900 })
           await reader.goto(`${base}/go/latest/workspace/`, { waitUntil: 'load' })
           await checkNoticeAlignment(reader)
@@ -349,15 +351,19 @@ export async function checkDocumentationNavigation(browser, base, complete = fal
               const { top, bottom, height, width } = visible.getBoundingClientRect()
               return { top, bottom, height, width }
             }
+            const buttons = ['.site-header__search', '.scheme-switch, .scheme-cycle']
+            const narrow = matchMedia('(width < 48rem)').matches
+            if (narrow) buttons.push('.site-header__menu-button')
             return { bar: bounds('[data-documentation-context]'), surface: bounds('[data-surface-picker] > summary'),
-              context: bounds('.documentation-context-selectors .doc-picker > summary, [data-context-settings-toggle]'), header: ['.site-header__search', '.scheme-switch, .scheme-cycle', '.site-header__menu-button'].map(bounds) }
+              context: bounds('.documentation-context-selectors .doc-picker > summary, [data-context-settings-toggle]'), header: buttons.map(bounds) }
           })
           assert(layout.bar.height <= 58, `${width}: context remains a single compact row`)
           assert(Math.abs((layout.surface.top + layout.surface.bottom) - (layout.context.top + layout.context.bottom)) <= 1,
             `${width}: surface and context controls are vertically centered`)
           assert(layout.surface.width >= 60, `${width}: the surface trigger remains usable`)
+          assert.equal(await reader.locator('.site-header__menu-button').isVisible(), width < 768, `${width}: Menu appears below the tablet breakpoint`)
           assert(layout.header.every((item) => Math.abs(item.height - layout.header[0].height) < .1
-            && Math.abs(item.top - layout.header[0].top) < .1), `${width}: Search, scheme and menu have equal heights`)
+            && Math.abs(item.top - layout.header[0].top) < .1), `${width}: visible header controls have equal heights`)
           assert.equal((await picker.locator('.surface-current .surface-label').innerText()).trim(), 'Workspace Manager')
           assert.equal((await picker.locator('.surface-current small').innerText()).trim(), 'Home')
           assert.equal(await picker.locator('.surface-current .status-badge[data-status="concept"]').count(), 1)
@@ -390,11 +396,7 @@ export async function checkDocumentationNavigation(browser, base, complete = fal
           if (width < 1024 && javaScriptEnabled) assert.equal(await reader.locator('#mobile-sidebar-toggle').getAttribute('aria-expanded'), 'false',
             'Changing sections closes the mobile drawer')
           if (javaScriptEnabled) {
-            if (width < 1024) {
-              const settings = reader.locator('[data-context-settings-toggle]')
-              if (await settings.isVisible()) await settings.click()
-              await reader.locator('#mobile-sidebar-toggle').click()
-            }
+            if (width < 1024) await reader.locator('#mobile-sidebar-toggle').click()
             const search = reader.locator('[data-section-search]:visible')
             await search.fill('troubleshoot')
             const links = reader.locator('.sidebar-nav:visible a:visible')
@@ -454,6 +456,7 @@ async function observeInitialPageLoad(page) {
 /** Keep API controls and history usable across document navigation. */
 export async function checkApiNavigation(page, base, { sabotage } = {}) {
   if (sabotage) await page.addInitScript(sabotage)
+  await showSidebarTools(page)
   await observeInitialPageLoad(page)
   const server = `${base}/lua/latest/reference/libtmux-server/`
   const snapshot = `${base}/lua/latest/reference/libtmux-server-snapshot/`
@@ -529,7 +532,32 @@ export async function checkApiNavigation(page, base, { sabotage } = {}) {
   await page.locator('#api-nav').waitFor({ state: 'visible' })
   assert.equal(await page.locator('#api-nav').evaluate((el) => el.inert), false)
   assert.equal(await page.locator('[data-api-nav-toggle]').isVisible(), false)
+  const { height, fallbackHeight } = await page.locator('#api-nav [data-sidebar-head]').evaluate((head) => {
+    const height = head.offsetHeight
+    const fallback = getComputedStyle(head).fontFamily.split(',').slice(1).join(',')
+    head.style.setProperty('--font-sans', fallback)
+    const fallbackHeight = head.offsetHeight
+    head.style.removeProperty('--font-sans')
+    return { height, fallbackHeight }
+  })
+  assert.equal(fallbackHeight, height, 'Loading the API sidebar font keeps the search box in place')
   console.log('API navigation: page swaps, Back, drawer close controls, disclosure alignment and desktop pass')
+
+  const actions = page.locator('[data-api-actions]')
+  await actions.locator('summary').click()
+  for (const tool of ['filters', 'picker']) {
+    const box = actions.locator(`[data-api-tool="${tool}"]`)
+    const label = actions.locator(`label:has([data-api-tool="${tool}"])`)
+    const initial = await box.isChecked()
+    // A checkbox click misses the blur between a press on the label text and its forwarded click.
+    for (const expected of [!initial, initial]) {
+      await label.click()
+      assert.equal(await actions.evaluate((menu) => menu.open), true, `The ${tool} label keeps the menu open`)
+      assert.equal(await box.isChecked(), expected)
+      assert.equal(await page.locator('html').evaluate((root, tool) => root.hasAttribute(`data-api-show-${tool}`), tool), expected)
+    }
+  }
+  await page.keyboard.press('Escape')
 
   const search = page.getByRole('searchbox', { name: 'Find a type or member' })
   const results = page.locator('[data-api-search-results]')
@@ -980,6 +1008,7 @@ export async function checkApiNavigationFail(browser, base) {
 export async function checkReferenceSidebarBounds(browser, base, { sabotage } = {}) {
   const page = await newCheckPage(browser, base, { viewport: { width: 1233, height: 1220 }, reducedMotion: 'reduce', colorScheme: 'dark' })
   try {
+    await showSidebarTools(page)
     await page.goto(`${base}/tmux/latest/manual/#options`)
     await page.locator('html[data-page-readiness="ready"]').waitFor()
     await page.locator('.api-nav[data-presentation-ready="true"]').waitFor()

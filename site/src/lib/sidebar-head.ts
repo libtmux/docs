@@ -44,7 +44,8 @@ export function sidebarHead(port: string, version: string, { surface, section }:
     return { level: 'port', up: { label: 'All languages', href: withRoot('/') },
       title: { label: info.name, href: home, status: productStatus(info, 'core', REGISTRY) } }
   }
-  if (section.id === 'home') {
+  // The capability matrix is a single Core page without a section tree of its own.
+  if (section.id === 'home' || (surface.id === 'core' && section.id === 'capabilities')) {
     return { level: 'product', up: { label: info.name, href: home },
       title: { label: surface.label, href: surface.href, ...(surface.status ? { status: surface.status } : {}) } }
   }

@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro'
 import { getCollection } from 'astro:content'
 import { API_MODELS } from '../lib/api-models'
-import { productApiHref } from '../lib/product-api'
+import { productApiHref, rustApiRedirects } from '../lib/product-api'
 import { symbolPreview, glossaryPreview, highlightedPreview, proseReferencePreviews, tmuxManualPreview, type LinkPreview } from '../lib/link-preview'
 import { PORT_BY_SLUG, portPageUrl, referenceUrl } from '../lib/ports'
 import { docsPath } from '../lib/docs-paths'
@@ -34,6 +34,12 @@ export async function getStaticPaths() {
     for (const symbol of model.symbols) {
       if (!buildPort && (!symbol.product || symbol.product === 'core' || symbol.apiScope === 'internal')) continue
       paths.push(route(productApiHref(model, symbol, version), symbolPreview(model, symbol, version)))
+    }
+    if (port === 'rs') {
+      for (const { path, symbol } of rustApiRedirects(model, version, !buildPort)) {
+        const href = `${buildBase}${path}/`
+        paths.push(route(href, { ...symbolPreview(model, symbol, version), href }))
+      }
     }
     for (const product of ['core', 'mcp', 'workspace'] as const) {
       if (!buildPort && product === 'core') continue

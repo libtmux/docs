@@ -262,9 +262,25 @@ describe('standard types in product signatures', () => {
     expect(linked).toMatchObject({ href, external: true })
   })
 
+  it('links the core classes and modules in Ruby annotations', () => {
+    const index = new SymbolIndex([], () => '#', 'ruby')
+    for (const name of [
+      'ArgumentError', 'Array', 'Enumerable', 'Enumerator', 'Exception', 'Float', 'Hash',
+      'IO', 'Integer', 'Numeric', 'Range', 'String', 'Symbol',
+    ]) {
+      expect(index.linkType(name)[0]?.link, name).toMatchObject({
+        external: true, href: `https://docs.ruby-lang.org/en/3.4/${name}.html`,
+      })
+    }
+    for (const name of ['string', 'Other::String']) {
+      expect(index.linkType(name).some((span) => span.link), name).toBe(false)
+    }
+  })
+
   it('does not classify placeholders, return labels, or dependency types as builtins', () => {
     for (const port of ['py', 'ruby', 'lua', 'ts', 'rs', 'go', 'java', 'csharp', 'cxx', 'swift']) {
-      for (const name of ['T', 'Self', 'Integer', 'tools', 'err', 'ILogger', 'IServiceCollection', 'McpServer']) {
+      if (port !== 'ruby') expect(builtinHref(port, 'Integer'), port).toBeUndefined()
+      for (const name of ['T', 'Self', 'tools', 'err', 'ILogger', 'IServiceCollection', 'McpServer']) {
         expect(builtinHref(port, name), `${port}:${name}`).toBeUndefined()
       }
     }
@@ -293,6 +309,46 @@ describe('standard types in product signatures', () => {
       expect(builtinHref('rs', name)).toBeUndefined()
     }
     expect(builtinHref('cxx', 'std::io::Error')).toBeUndefined()
+  })
+
+  it.each([
+    ['impl AsRef<str>', ['impl']],
+    ['&mut str', ['mut']],
+    ['*const str', ['const']],
+    ['Box<dyn Send>', ['dyn']],
+    ['unsafe extern "C" fn() -> bool', ['unsafe', 'extern', 'fn']],
+    ["for<'a> fn()", ['for', 'fn']],
+    ['<T as Iterator>::Item', ['as']],
+  ] as const)('classifies Rust type syntax in %s without changing its text', (annotation, keywords) => {
+    const index = new SymbolIndex([], () => '#', 'rs')
+    const spans = index.linkType(annotation)
+    expect(spans.map((span) => span.text).join('')).toBe(annotation)
+    expect(spans.filter((span) => span.keyword).map((span) => span.text)).toEqual(keywords)
+  })
+
+  it('keeps Rust unknown types, raw identifiers, and weak keywords eligible for links', () => {
+    const rust = new SymbolIndex([], () => '#', 'rs')
+    const spans = rust.linkType('impl MissingTrait<Item = r#impl>')
+    for (const name of ['MissingTrait', 'Item', 'r#impl']) {
+      expect(spans.find((span) => span.text === name)).toEqual({ text: name, link: undefined })
+    }
+    for (const name of ['union', 'raw', 'safe', 'macro_rules']) {
+      expect(rust.linkType(name)[0]).toEqual({ text: name, link: undefined })
+    }
+    const names = ['Item', 'union', 'raw', 'safe', 'macro_rules', 'r#impl', 'r#type']
+    const symbols: ApiSymbol[] = names.map((name) => ({
+      id: `example.${name}`, name, kind: 'struct', modifiers: [], signatures: [], source: { file: 'example.rs' },
+    }))
+    const declared = new SymbolIndex(symbols, (symbol) => `#${symbol.id}`, 'rs')
+    for (const name of names) {
+      expect(declared.linkType(name)[0].link?.href).toBe(`#example.${name}`)
+      expect(declared.linkType(`crate::${name}`)[0].link?.href).toBe(`#example.${name}`)
+    }
+    expect(rust.linkType('"impl mut"')).toEqual([{ text: '"impl mut"' }])
+    expect(rust.linkType('/* impl mut */')).toEqual([{ text: '/* impl mut */' }])
+    for (const port of ['py', 'go', 'ts']) {
+      expect(new SymbolIndex([], () => '#', port).linkType('impl')[0]).toEqual({ text: 'impl', link: undefined })
+    }
   })
 
   it('keeps Swift existential any as syntax while resolving the error protocol', () => {

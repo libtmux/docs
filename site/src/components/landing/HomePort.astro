@@ -1,0 +1,40 @@
+---
+/**
+ * One language's block of the root landing: the way into its documentation,
+ * then the port landing itself (product tabs, a live player, the installer;
+ * records 0059 and 0061). `HomeIntro` draws the shown language's block in the
+ * page; every other one is a file of its own (`pages/home-landing/[port].astro`)
+ * that the page fetches when a reader chooses it.
+ */
+import PortLanding from '../PortLanding.astro'
+import { DOC_PRODUCTS, portHomeUrl, referenceUrl, type Port } from '../../lib/ports'
+import type { DocumentationSurface } from '../../lib/documentation-navigation'
+import { defaultVersionFor } from '../../lib/versions'
+
+interface Props {
+  port: Port
+  /** The products the language documents, which say what it has no package for. */
+  surfaces: DocumentationSurface[]
+}
+const { port, surfaces } = Astro.props as Props
+const version = defaultVersionFor(port.slug)
+/** The companion products the language lacks, by label: the tabs offer only what exists, so this says what is missing instead of dropping it silently (record 0026). */
+const lacking = (['mcp', 'workspace'] as const)
+  .filter((id) => !surfaces.some((surface) => surface.id === id)).map((id) => DOC_PRODUCTS[id].label)
+---
+<div class="home-port" data-home-language={port.slug}>
+  <div class="home-actions">
+    <a class="brand-action" href={portHomeUrl(port, version)}>Explore {port.name} →</a>
+    <a href={referenceUrl(port, version)}>API reference</a>
+  </div>
+  {lacking.length > 0 && <p class="home-no-package" data-home-no-package>{port.name} has no {lacking.join(' or ')} package yet.</p>}
+  <PortLanding port={port} version={version} />
+</div>
+
+<style>
+  .home-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; font-size: .875rem; }
+  .home-actions .brand-action { padding: .65rem .9rem; border-radius: .35rem; }
+  .home-no-package { margin-top: .75rem; font-size: .8125rem; color: var(--color-muted); }
+  /* The tabs follow the actions with one gap, as the port landing follows its hero. */
+  .home-port > :global(.port-landing) { margin-top: 1.5rem; }
+</style>

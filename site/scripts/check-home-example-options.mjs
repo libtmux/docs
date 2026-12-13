@@ -17,37 +17,42 @@ export async function checkHomeExampleOptions(browser, base) {
       const page = await context.newPage()
       const runtimeErrors = []
       page.on('pageerror', (error) => runtimeErrors.push(error.message))
-      const active = page.locator('.home-examples > [data-home-language]:not([hidden])')
-      const errors = active.locator('[data-example-errors]')
-      const cleanup = active.locator('[data-example-cleanup]')
-      const check = async (handling, cleaning) => {
-        const actual = await page.locator('[data-home-example]').evaluateAll((examples) => examples.map((example) => ({
+      // The page holds one language's block. It is fetched when a language is chosen or named, so a check first waits for the
+      // block to be in place and bound; every block that arrives takes the same two choices.
+      const active = page.locator('.home-landing > [data-home-language]')
+      const errors = active.locator('[data-example-errors]').first()
+      const cleanup = active.locator('[data-example-cleanup]').first()
+      const arrived = (slug = '') => page.locator(`[data-home-landing][data-home-settled] > [data-home-language${slug ? `="${slug}"` : ''}][data-bound]`).waitFor()
+      const check = async (handling, cleaning, slug = '') => {
+        await arrived(slug)
+        // The showcase's first program is the quickstart, which carries the choices; its other capabilities are programs of their own.
+        const actual = await page.locator('[data-home-example]').first().evaluate((example) => ({
           port: example.dataset.homeExample,
           singleView: example.hasAttribute('data-single-view'),
           handling: example.querySelector('[data-example-errors]')?.checked ?? null,
           cleaning: example.querySelector('[data-example-cleanup]')?.checked ?? null,
-        })))
-        assert.deepEqual(actual, PORTS.map(({ slug }) => ({
-          port: slug, singleView: Boolean(HOME_EXAMPLES[slug].singleView),
-          handling: HOME_EXAMPLES[slug].singleView ? null : handling,
-          cleaning: HOME_EXAMPLES[slug].singleView ? null : cleaning,
-        })), 'Selectable examples share both choices; single-view examples have no toggles')
+        }))
         const port = await active.getAttribute('data-home-language')
+        assert.deepEqual(actual, {
+          port, singleView: Boolean(HOME_EXAMPLES[port].singleView),
+          handling: HOME_EXAMPLES[port].singleView ? null : handling,
+          cleaning: HOME_EXAMPLES[port].singleView ? null : cleaning,
+        }, 'The shown example takes both choices; a single-view example has no toggles')
         const view = HOME_EXAMPLES[port].singleView ? 'full'
           : handling ? (cleaning ? 'full' : 'errors') : (cleaning ? 'cleanup' : 'concise')
         assert.equal(await active.locator('[data-home-view]:visible').getAttribute('data-home-view'), view)
       }
       await page.goto(`${base}/?port=rs&prompt=eval-sweep&from=a&from=b#program`)
       await page.waitForSelector('[data-task-enhanced]:not([hidden])')
-      await check(false, false)
-      // The toggles are the code panel's own bottom row, outside the scrolling code, and toggling moves no edge of the panel.
-      const panel = async () => active.locator('[data-home-example] .home-example-code').evaluate((element) => {
+      await check(false, false, 'rs')
+      // The toggles are the code panel's own bottom row, outside the scrolling code, and toggling moves no edge of the panel (in the document, which a click's scroll does not move).
+      const panel = async () => active.locator('[data-home-example] .home-example-code').first().evaluate((element) => {
         const toolbar = element.querySelector('.home-example-toolbar')
         const box = element.getBoundingClientRect()
         const bar = toolbar.getBoundingClientRect()
         const view = [...element.querySelectorAll('.home-example-view')].find((candidate) => candidate.getClientRects().length > 0)
         return { inside: toolbar.parentElement === element, outsidePre: ![...element.querySelectorAll('pre')].some((pre) => pre.contains(toolbar)),
-          below: Math.abs(bar.bottom - box.bottom) <= 2 && view.getBoundingClientRect().bottom <= bar.top + 1, box: [box.x, box.y, box.width, box.height].map(Math.round) }
+          below: Math.abs(bar.bottom - box.bottom) <= 2 && view.getBoundingClientRect().bottom <= bar.top + 1, box: [box.x + scrollX, box.y + scrollY, box.width, box.height].map(Math.round) }
       })
       const resting = await panel()
       assert.deepEqual([resting.inside, resting.outsidePre, resting.below], [true, true, true], 'The toggles are a row of the code panel, below the code and outside its scroll area')
@@ -65,7 +70,7 @@ export async function checkHomeExampleOptions(browser, base) {
         const picker = page.locator('[data-home-launcher] [data-page-port-switcher]')
         await picker.locator('summary').click()
         await picker.locator(`[data-port="${slug}"]`).click()
-        await check(true, true)
+        await check(true, true, slug)
       }
       await chooseHomeTask(page, 'agent-orchestrator')
       const selectedUrl = new URL(page.url())
@@ -81,12 +86,12 @@ export async function checkHomeExampleOptions(browser, base) {
         assert.equal(await page.evaluate(() => localStorage.getItem('libtmux-docs.home-example.cleanup')), '1')
         await page.goto(`${base}/?port=py`)
         await page.waitForSelector('[data-task-enhanced]:not([hidden])')
-        await check(true, true)
+        await check(true, true, 'py')
         assert.equal(new URL(page.url()).searchParams.get('errors'), '1', 'Stored choices are reflected in shareable URLs')
       }
       await page.goto(`${base}/?port=rs&errors=0&cleanup=0`)
       await page.waitForSelector('[data-task-enhanced]:not([hidden])')
-      await check(false, false)
+      await check(false, false, 'rs')
       assert.equal(new URL(page.url()).searchParams.get('errors'), '0', 'An explicit off URL overrides saved choices')
       await errors.check()
       await cleanup.check()

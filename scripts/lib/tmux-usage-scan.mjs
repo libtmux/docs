@@ -8,7 +8,7 @@
  */
 import { scanPerl } from './tmux-usage-perl.mjs'
 import { scanRaku } from './tmux-usage-raku.mjs'
-import { parserFor } from '../../packages/api-model/src/parser.ts'
+import { parseTypeScript, parserFor } from '../../packages/api-model/src/parser.ts'
 import { receiverOf, scanElixir, scanFSharp, scanJulia, scanLisp } from './tmux-usage-lexical.mjs'
 import { scanHaskell } from './tmux-usage-haskell.mjs'
 import { scanClojure } from './tmux-usage-clojure.mjs'
@@ -636,8 +636,10 @@ export async function scanSource({ grammar, text, commands, known, dispatch, bui
   // A grammar that no reader above or below handles would reach the loader as a file that does not exist.
   if (!(grammar in FUNCTIONS)) throw new Error(`no reader for the grammar ${JSON.stringify(grammar)}: scanSource reads ${[...Object.keys(FUNCTIONS), 'julia', 'fsharp', 'elixir', 'commonlisp', 'erlang'].join(', ')}`)
   const parser = await parserFor(grammar)
+  // The TypeScript grammar has no typed `using` declaration; parseTypeScript reads it as a `const`.
   // The Swift grammar predates typed throws; blanking the type keeps every line and column.
-  const tree = parser.parse(grammar === 'swift' ? withoutNewSwift(text) : grammar === 'csharp' ? withoutPrimaryConstructors(text) : text)
+  const tree = grammar === 'typescript' ? parseTypeScript(parser, text)
+    : parser.parse(grammar === 'swift' ? withoutNewSwift(text) : grammar === 'csharp' ? withoutPrimaryConstructors(text) : text)
   if (grammar === 'ocaml' && tree.rootNode.hasError) {
     tree.delete()
     throw new Error('the OCaml grammar could not parse the implementation source')

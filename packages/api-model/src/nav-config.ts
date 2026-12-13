@@ -633,6 +633,10 @@ const OVERRIDES: Record<string, { unsettled?: Record<string, string> }> = {
     unsettled: {
       'LibTmux::Entity': 'base of the tmux entity hierarchy; the concrete entity is the subclass',
       'LibTmux::EntityRef': 'target identity shared by every entity, owned by none',
+      'LibTmux::Program': 'a terminal program on a daemon of its own; its members and result types are listed on its page, and the handle has no bucket of its own',
+      'LibTmux::TextWait': 'namespace of the result Pane#wait_for_text returns; the method sits with Pane',
+      'LibTmux.run_program': 'runs one terminal program to its exit on a private server; its result types sit with Program',
+      'LibTmux.start_program': 'starts one terminal program on a private or supplied server; its handle is Program',
       'LibTmux::Support': 'namespace of the tmux release check; its module and functions have their own placements',
     },
   },

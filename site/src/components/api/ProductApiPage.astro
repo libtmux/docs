@@ -6,7 +6,7 @@ import ApiMemberList from './ApiMemberList.astro'
 import ApiScalarMembers from './ApiScalarMembers.astro'
 import ApiTmuxSections from './ApiTmuxSections.astro'
 import mentionsData from '../../data/mentions.json'
-import { apiEntryFields, apiEntrySections, apiMemberGroups, fieldsRepeated, memberCollectionFacts, memberTable, variantPayloads } from '../../lib/api-sections'
+import { apiEntryFields, apiEntrySections, apiMemberGroups, fieldCellType, fieldsRepeated, memberCollectionFacts, memberTable, variantPayloads } from '../../lib/api-sections'
 import { nativeKind } from '../../lib/api-labels'
 import { apiTmuxSections } from '../../lib/api-tmux-sections'
 import { productApiAlternatives, productApiHref, productApiIndex } from '../../lib/product-api'
@@ -27,6 +27,8 @@ const members = symbolsForProduct(model, product).filter((entry) => entry.parent
 // Where the port keeps a type's data in a table, its fields or an enum's variants lead as a summary of the entries below, in their order.
 const table = memberTable(symbol, members, model.port)
 const payloads = table?.columns === 'variants' ? variantPayloads(model.symbols, table.rows) : undefined
+// A row draws the type its port keeps in a field's `type`, which for a Swift property is the declaration without its name.
+const cellType = (member: ApiSymbol) => fieldCellType(member, model.port)
 // Members are listed once, as a core type's are: the table's rows, then the rest as the compact list. Each links to its own page.
 const listed = table ? table.rest : members
 const groups = apiMemberGroups(listed, memberSignals(model.port, mentionsData.mentions))
@@ -66,7 +68,7 @@ const tmuxSections = apiTmuxSections(model.port, symbol, alternativesFor(symbol)
   <ApiTmuxSections sections={tmuxSections} port={model.port} />
   {table && <div class="api-field-table mt-8">
     <h2 class="api-section-heading text-lg font-semibold" id={table.id}>{table.label}<span class="api-section-count">{table.rows.length}</span><HeadingLink href={`#${table.id}`} label={`Link to ${table.label}`} /></h2>
-    <ApiScalarMembers owner={symbol} members={table.rows} index={index} hrefFor={hrefFor} columns={table.columns} label={table.label} payloads={payloads} repeated={table.columns === 'variants' || (table.columns === 'fields' && fieldsRepeated(model.port))} />
+    <ApiScalarMembers owner={symbol} members={table.rows} index={index} hrefFor={hrefFor} columns={table.columns} label={table.label} payloads={payloads} repeated={table.columns === 'variants' || (table.columns === 'fields' && fieldsRepeated(model.port))} cellType={cellType} />
   </div>}
   {table && <div class="sr-only">{table.rows.flatMap(anchorsFor).map((id) => <span id={id} />)}</div>}
   {listed.length > 0 && <div class="api-members mt-8">

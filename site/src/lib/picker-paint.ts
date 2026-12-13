@@ -37,12 +37,27 @@ function paintHomePort(slug: string): string {
   // Tailwind's base layer hides [hidden] with !important. Important layered
   // declarations outrank unlayered ones, so join that layer and win by
   // specificity while the selected panel still has its server-rendered flag.
+  // Only the launcher's panels: the landing block is not one of them (below).
   return (
-    `@layer base{${page} [data-home-language]{display:none!important}` +
-    `${page} [data-home-language="${slug}"]{display:block!important}}` +
+    `@layer base{${page} .home-launcher-solution[data-home-language]{display:none!important}` +
+    `${page} .home-launcher-solution[data-home-language="${slug}"]{display:block!important}}` +
+    // The page draws the default language's block; another is fetched. Until the loader has settled the first choice
+    // (`data-home-settled`), a block that is not the chosen one is hidden but keeps its place, so nothing below it moves
+    // and a deep link never paints the default. After that the block that is there stays until the new one replaces it.
+    // Its descendants are hidden too, and by `!important`: a panel that sets `visibility: visible` for itself (the Core
+    // showcase's selected one does) would paint through a hidden ancestor.
+    // The place keeps the default's height, near the middle of the languages' (their installers differ by up to 400px),
+    // so a language whose block is taller or shorter moves what follows it when it arrives.
+    `${hiddenBlock(page, slug)}{visibility:hidden!important}` +
     `${selected} [data-home-unselected-name]{display:none}` +
     `${selected} [data-home-port-name="${slug}"]{display:inline}`
   )
+}
+
+/** The block, and everything in it, that is not `slug`'s, until the first choice has settled. */
+function hiddenBlock(page: string, slug: string): string {
+  const block = `${page} [data-home-landing]:not([data-home-settled]) > [data-home-language]:not([data-home-language="${slug}"])`
+  return `${block},${block} *`
 }
 
 /** A port's library and each companion package keep their own saved manager. */

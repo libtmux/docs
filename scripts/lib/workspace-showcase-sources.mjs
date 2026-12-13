@@ -527,12 +527,9 @@ export const SOURCES = {
       needles: ['Catalog::LOADED'], via: 'loader',
       checks: 'Loads the file with Workspace.load and compares the session, windows and panes with the structure written by hand in test/fixtures/tmuxp/expected from what tmuxp documents.',
     }], {
-      // Every file the support table marks unsupported. Three of them load (`focus-window-and-panes`,
-      // `main-pane-height`, `start-directory`) but the loader reads their `~` paths and bare `pane`
-      // entries differently from tmuxp; the rest it refuses.
-      skip: ['2-pane-synchronized', 'blank-panes', 'env-variables', 'focus-window-and-panes', 'main-pane-height-percentage',
-        'main-pane-height', 'minimal', 'options', 'pane-shell', 'skip-send-pane-level', 'skip-send', 'sleep-pane-level',
-        'sleep-virtualenv', 'sleep', 'start-directory', 'suppress-history'],
+      // Every file the support table marks unsupported: the loader refuses each of them.
+      skip: ['2-pane-synchronized', 'blank-panes', 'env-variables', 'main-pane-height-percentage', 'minimal', 'options',
+        'pane-shell', 'skip-send-pane-level', 'skip-send', 'sleep-pane-level', 'sleep-virtualenv', 'sleep', 'suppress-history'],
     }), {
       topic: 'tiled', also: ['two-pane', 'environment'],
       source: file('examples/workspace.yaml'),
@@ -763,9 +760,7 @@ export const SUPPORT = {
       '2-pane-synchronized': ruby('A window has no `options_after`.', 'WINDOW = (COMMON + %w[window_name window_index panes focus layout options])'),
       'blank-panes': ruby('A null pane is refused; a pane is a mapping.', 'fail_at(path, "configuration object") unless value.is_a?(Hash)'),
       'env-variables': ruby('`before_script` is refused.', 'known_unsupported = %w[before_script plugins hooks erb callback callbacks]'),
-      'focus-window-and-panes': ruby('A bare string pane is a command, so the `pane` entries would be typed into the shell.', 'pane = {"shell_command" => pane} if pane.is_a?(String)'),
       'main-pane-height-percentage': ruby('`main-pane-height` takes a row count, not `67%`.', 'unless value.is_a?(Integer) && value.between?(0, maximum)'),
-      'main-pane-height': ruby('`~` is not the home directory; a relative path joins the file\'s directory.', 'File.expand_path(value.start_with?(File::SEPARATOR) ? value : File.join(@base, value))'),
       minimal: ruby('A window needs a `window_name`, and a null pane is refused.', REQUIRES_NAME),
       options: ruby('There is no `global_options`, and `main-pane-height` is not a session option.', ROOT_KEYS),
       'pane-shell': ruby('A pane has no `shell`, and a window has no `window_shell` or `suppress_history`.', PANE_KEYS),
@@ -775,8 +770,10 @@ export const SUPPORT = {
       'sleep-pane-level': ruby('A pane has no `sleep_before`.', PANE_KEYS),
       'sleep-virtualenv': ruby('A command is a string, not a mapping with `cmd` and `sleep_before`.', COMMAND_TEXT),
       sleep: ruby('A command is a string, not a mapping with `cmd` and `sleep_before`.', COMMAND_TEXT),
-      'start-directory': ruby('A relative directory joins the file\'s directory, and `~` is literal.', 'File.expand_path(value.start_with?(File::SEPARATOR) ? value : File.join(@base, value))'),
       'suppress-history': ruby('`suppress_history` is not a key at any level.', ROOT_KEYS),
+    },
+    caveats: {
+      'start-directory': ruby('A leading `~` expands from the `HOME` the caller passes to the loader, not from the process environment.', 'home = @environment["HOME"]'),
     },
   },
   julia: {

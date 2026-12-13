@@ -510,6 +510,38 @@ hop that does not hold its text, a label that names no parameter, a conditional
 that does not say when, a condition that qualifies nothing, and a guard that is
 not one or has been dropped.
 
+### Which tmux release each port's optional features need
+
+`gen-tmux-capabilities.mjs` records, per port, the optional features its
+library gates by tmux release and the release defects it works around, in
+`site/src/data/tmux-capabilities.json`. A port emits `capabilities.json`
+(schema `libtmux-capabilities/1`) at the root of its repository from the
+typed registry its library refuses with, and its own drift test keeps the two
+equal. The script reads that file at the revision the port's API model is
+pinned to, through the checkouts named in `ports.ts` or
+`LIBTMUX_DOCS_CHECKOUT_<PORT>`, validates it, and resolves every API and error
+name through the API model, the models of `apiDependencies` included. A name
+the model lacks fails the run. A port whose pinned revision has no manifest has
+no entry until its pin moves, and a wrapper library has none because its parent
+publishes the manifest.
+
+The release columns come from the refs of a tmux checkout, given by `--source`
+or `LIBTMUX_TMUX_SOURCE`. Writing defaults to `~/study/c/tmux`.
+
+```console
+$ node scripts/gen-tmux-capabilities.mjs
+```
+
+After a port's pin moves, run it again: `--check` fails for an entry read at
+another revision. `--port <slug>` rewrites one port's entry and keeps the rest.
+Without port checkouts, `--check` still validates every committed entry and
+resolves its names against the committed models, and names the ports it did not
+compare. With `--source` it also compares the release columns with tmux's refs.
+
+```console
+$ node scripts/gen-tmux-capabilities.mjs --check --source ~/study/c/tmux
+```
+
 ### Site checks
 
 Four scripts assert things the build itself cannot notice. None of them needs

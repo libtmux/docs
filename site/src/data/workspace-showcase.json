@@ -4099,7 +4099,7 @@
     },
     "ruby": {
       "repo": "libtmux/libtmux-ruby",
-      "revision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "revision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
       "support": {
         "presets": {
           "2-pane-synchronized": {
@@ -4130,7 +4130,7 @@
             "cite": {
               "path": "gems/libtmux-workspace/lib/libtmux/workspace/normalizer.rb",
               "find": "fail_at(path, \"configuration object\") unless value.is_a?(Hash)",
-              "line": 150
+              "line": 161
             },
             "tested": "missing"
           },
@@ -4140,19 +4140,13 @@
             "cite": {
               "path": "gems/libtmux-workspace/lib/libtmux/workspace/normalizer.rb",
               "find": "known_unsupported = %w[before_script plugins hooks erb callback callbacks]",
-              "line": 153
+              "line": 164
             },
             "tested": "missing"
           },
           "focus-window-and-panes": {
-            "supported": "no",
-            "reason": "A bare string pane is a command, so the `pane` entries would be typed into the shell.",
-            "cite": {
-              "path": "gems/libtmux-workspace/lib/libtmux/workspace/normalizer.rb",
-              "find": "pane = {\"shell_command\" => pane} if pane.is_a?(String)",
-              "line": 109
-            },
-            "tested": "missing"
+            "supported": "yes",
+            "tested": "identical"
           },
           "main-pane-height-percentage": {
             "supported": "no",
@@ -4160,19 +4154,13 @@
             "cite": {
               "path": "gems/libtmux-workspace/lib/libtmux/workspace/normalizer.rb",
               "find": "unless value.is_a?(Integer) && value.between?(0, maximum)",
-              "line": 241
+              "line": 252
             },
             "tested": "missing"
           },
           "main-pane-height": {
-            "supported": "no",
-            "reason": "`~` is not the home directory; a relative path joins the file's directory.",
-            "cite": {
-              "path": "gems/libtmux-workspace/lib/libtmux/workspace/normalizer.rb",
-              "find": "File.expand_path(value.start_with?(File::SEPARATOR) ? value : File.join(@base, value))",
-              "line": 137
-            },
-            "tested": "missing"
+            "supported": "yes",
+            "tested": "identical"
           },
           "minimal": {
             "supported": "no",
@@ -4210,7 +4198,7 @@
             "cite": {
               "path": "gems/libtmux-workspace/lib/libtmux/workspace/normalizer.rb",
               "find": "known_unsupported = %w[before_script plugins hooks erb callback callbacks]",
-              "line": 153
+              "line": 164
             },
             "tested": "missing"
           },
@@ -4238,7 +4226,7 @@
             "cite": {
               "path": "gems/libtmux-workspace/lib/libtmux/workspace/normalizer.rb",
               "find": "value.map { |command| text(command, path) }",
-              "line": 230
+              "line": 241
             },
             "tested": "missing"
           },
@@ -4258,7 +4246,7 @@
             "cite": {
               "path": "gems/libtmux-workspace/lib/libtmux/workspace/normalizer.rb",
               "find": "value.map { |command| text(command, path) }",
-              "line": 230
+              "line": 241
             },
             "tested": "missing"
           },
@@ -4268,19 +4256,19 @@
             "cite": {
               "path": "gems/libtmux-workspace/lib/libtmux/workspace/normalizer.rb",
               "find": "value.map { |command| text(command, path) }",
-              "line": 230
+              "line": 241
             },
             "tested": "missing"
           },
           "start-directory": {
-            "supported": "no",
-            "reason": "A relative directory joins the file's directory, and `~` is literal.",
+            "supported": "caveat",
+            "reason": "A leading `~` expands from the `HOME` the caller passes to the loader, not from the process environment.",
             "cite": {
               "path": "gems/libtmux-workspace/lib/libtmux/workspace/normalizer.rb",
-              "find": "File.expand_path(value.start_with?(File::SEPARATOR) ? value : File.join(@base, value))",
-              "line": 137
+              "find": "home = @environment[\"HOME\"]",
+              "line": 152
             },
-            "tested": "missing"
+            "tested": "identical"
           },
           "suppress-history": {
             "supported": "no",
@@ -4427,7 +4415,7 @@
             {
               "path": "test/packaging/package_test.rb",
               "name": "test_installed_imports_use_declared_dependencies_without_starting_resources",
-              "line": 21,
+              "line": 41,
               "via": "cli",
               "checks": "Installs the gems into an isolated home and runs each installed example program in examples/manifest.json, including workspace_apply, which runs the installed libtmux-workspace executable on this file."
             },
@@ -4441,6 +4429,35 @@
           ]
         },
         {
+          "topic": "main-horizontal",
+          "also": [
+            "three-pane"
+          ],
+          "tmuxp": "main-pane-height",
+          "source": {
+            "path": "test/fixtures/tmuxp/main-pane-height.yaml"
+          },
+          "yaml": "session_name: main-pane-height\nstart_directory: \"~\"\nwindows:\n  - layout: main-horizontal\n    options:\n      main-pane-height: 30\n    panes:\n      - shell_command:\n          - top\n        start_directory: \"~\"\n      - shell_command:\n          - echo \"hey\"\n      - shell_command:\n          - echo \"moo\"\n    window_name: my window name",
+          "sha256": "2459e4ba0b9ff7232a4a3fd48b7ff5942d7aa52ee349a038763596eba6c9e42e",
+          "json": "{\n  \"session_name\": \"main-pane-height\",\n  \"start_directory\": \"~\",\n  \"windows\": [\n    {\n      \"layout\": \"main-horizontal\",\n      \"options\": {\n        \"main-pane-height\": 30\n      },\n      \"panes\": [\n        {\n          \"shell_command\": [\n            \"top\"\n          ],\n          \"start_directory\": \"~\"\n        },\n        {\n          \"shell_command\": [\n            \"echo \\\"hey\\\"\"\n          ]\n        },\n        {\n          \"shell_command\": [\n            \"echo \\\"moo\\\"\"\n          ]\n        }\n      ],\n      \"window_name\": \"my window name\"\n    }\n  ]\n}",
+          "tests": [
+            {
+              "path": "test/unit/workspace_tmuxp_test.rb",
+              "name": "test_tmuxp_examples_load_through_workspace_load",
+              "line": 21,
+              "via": "loader",
+              "checks": "Loads the file with Workspace.load and checks its profile."
+            },
+            {
+              "path": "test/unit/workspace_tmuxp_test.rb",
+              "name": "test_each_loaded_example_produces_the_structure_tmuxp_documents_for_it",
+              "line": 40,
+              "via": "loader",
+              "checks": "Loads the file with Workspace.load and compares the session, windows and panes with the structure written by hand in test/fixtures/tmuxp/expected from what tmuxp documents."
+            }
+          ]
+        },
+        {
           "topic": "environment",
           "also": [],
           "tmuxp": "session-environment",
@@ -4450,6 +4467,62 @@
           "yaml": "session_name: Environment variables test\nenvironment:\n  EDITOR: /usr/bin/vim\n  DJANGO_SETTINGS_MODULE: my_app.settings.local\n  SERVER_PORT: \"8009\"\nwindows:\n  - window_name: Django project\n    panes:\n      - ./manage.py runserver 0.0.0.0:${SERVER_PORT}\n  - window_name: Another Django project\n    environment:\n      DJANGO_SETTINGS_MODULE: my_app.settings.local\n      SERVER_PORT: \"8010\"\n    panes:\n      - ./manage.py runserver 0.0.0.0:${SERVER_PORT}\n      - environment:\n          DJANGO_SETTINGS_MODULE: my_app.settings.local-testing\n          SERVER_PORT: \"8011\"\n        shell_command: ./manage.py runserver 0.0.0.0:${SERVER_PORT}",
           "sha256": "049667c802bc6ba3dc8e5cd80370ae599eca29112d820b572379b2385327371b",
           "json": "{\n  \"session_name\": \"Environment variables test\",\n  \"environment\": {\n    \"EDITOR\": \"/usr/bin/vim\",\n    \"DJANGO_SETTINGS_MODULE\": \"my_app.settings.local\",\n    \"SERVER_PORT\": \"8009\"\n  },\n  \"windows\": [\n    {\n      \"window_name\": \"Django project\",\n      \"panes\": [\n        \"./manage.py runserver 0.0.0.0:${SERVER_PORT}\"\n      ]\n    },\n    {\n      \"window_name\": \"Another Django project\",\n      \"environment\": {\n        \"DJANGO_SETTINGS_MODULE\": \"my_app.settings.local\",\n        \"SERVER_PORT\": \"8010\"\n      },\n      \"panes\": [\n        \"./manage.py runserver 0.0.0.0:${SERVER_PORT}\",\n        {\n          \"environment\": {\n            \"DJANGO_SETTINGS_MODULE\": \"my_app.settings.local-testing\",\n            \"SERVER_PORT\": \"8011\"\n          },\n          \"shell_command\": \"./manage.py runserver 0.0.0.0:${SERVER_PORT}\"\n        }\n      ]\n    }\n  ]\n}",
+          "tests": [
+            {
+              "path": "test/unit/workspace_tmuxp_test.rb",
+              "name": "test_tmuxp_examples_load_through_workspace_load",
+              "line": 21,
+              "via": "loader",
+              "checks": "Loads the file with Workspace.load and checks its profile."
+            },
+            {
+              "path": "test/unit/workspace_tmuxp_test.rb",
+              "name": "test_each_loaded_example_produces_the_structure_tmuxp_documents_for_it",
+              "line": 40,
+              "via": "loader",
+              "checks": "Loads the file with Workspace.load and compares the session, windows and panes with the structure written by hand in test/fixtures/tmuxp/expected from what tmuxp documents."
+            }
+          ]
+        },
+        {
+          "topic": "start-directory",
+          "also": [],
+          "tmuxp": "start-directory",
+          "source": {
+            "path": "test/fixtures/tmuxp/start-directory.yaml"
+          },
+          "yaml": "session_name: start directory\nstart_directory: /var/\nwindows:\n  - window_name: should be /var/\n    panes:\n      - shell_command:\n          - echo \"\\033c\n          - it trickles down from session-level\"\n      - echo hello\n  - window_name: should be /var/log\n    start_directory: log\n    panes:\n      - shell_command:\n          - echo '\\033c\n          - window start_directory concatenates to session start_directory\n          - if it is not absolute'\n      - echo hello\n  - window_name: should be ~\n    start_directory: \"~\"\n    panes:\n      - shell_command:\n          - 'echo \\\\033c ~ has precedence. note: remember to quote ~ in YAML'\n      - echo hello\n  - window_name: should be /bin\n    start_directory: /bin\n    panes:\n      - echo '\\033c absolute paths also have precedence.'\n      - echo hello\n  - window_name: should be workspace file's dir\n\n    start_directory: ./\n    panes:\n      - shell_command:\n          - echo '\\033c\n          - ./ is relative to workspace file location\n          - ../ will be parent of workspace file\n          - ./test will be \\\"test\\\" dir inside dir of workspace file'\n      - shell_command:\n          - echo '\\033c\n          - This way you can load up workspaces from projects and maintain\n          - relative paths.'",
+          "sha256": "66197ef11629617afa291ea351ec051b7f9ed382d980bd43fd04cb88c772b431",
+          "json": "{\n  \"session_name\": \"start directory\",\n  \"start_directory\": \"/var/\",\n  \"windows\": [\n    {\n      \"window_name\": \"should be /var/\",\n      \"panes\": [\n        {\n          \"shell_command\": [\n            \"echo \\\"\\\\033c\",\n            \"it trickles down from session-level\\\"\"\n          ]\n        },\n        \"echo hello\"\n      ]\n    },\n    {\n      \"window_name\": \"should be /var/log\",\n      \"start_directory\": \"log\",\n      \"panes\": [\n        {\n          \"shell_command\": [\n            \"echo '\\\\033c\",\n            \"window start_directory concatenates to session start_directory\",\n            \"if it is not absolute'\"\n          ]\n        },\n        \"echo hello\"\n      ]\n    },\n    {\n      \"window_name\": \"should be ~\",\n      \"start_directory\": \"~\",\n      \"panes\": [\n        {\n          \"shell_command\": [\n            \"echo \\\\\\\\033c ~ has precedence. note: remember to quote ~ in YAML\"\n          ]\n        },\n        \"echo hello\"\n      ]\n    },\n    {\n      \"window_name\": \"should be /bin\",\n      \"start_directory\": \"/bin\",\n      \"panes\": [\n        \"echo '\\\\033c absolute paths also have precedence.'\",\n        \"echo hello\"\n      ]\n    },\n    {\n      \"window_name\": \"should be workspace file's dir\",\n      \"start_directory\": \"./\",\n      \"panes\": [\n        {\n          \"shell_command\": [\n            \"echo '\\\\033c\",\n            \"./ is relative to workspace file location\",\n            \"../ will be parent of workspace file\",\n            \"./test will be \\\\\\\"test\\\\\\\" dir inside dir of workspace file'\"\n          ]\n        },\n        {\n          \"shell_command\": [\n            \"echo '\\\\033c\",\n            \"This way you can load up workspaces from projects and maintain\",\n            \"relative paths.'\"\n          ]\n        }\n      ]\n    }\n  ]\n}",
+          "tests": [
+            {
+              "path": "test/unit/workspace_tmuxp_test.rb",
+              "name": "test_tmuxp_examples_load_through_workspace_load",
+              "line": 21,
+              "via": "loader",
+              "checks": "Loads the file with Workspace.load and checks its profile."
+            },
+            {
+              "path": "test/unit/workspace_tmuxp_test.rb",
+              "name": "test_each_loaded_example_produces_the_structure_tmuxp_documents_for_it",
+              "line": 40,
+              "via": "loader",
+              "checks": "Loads the file with Workspace.load and compares the session, windows and panes with the structure written by hand in test/fixtures/tmuxp/expected from what tmuxp documents."
+            }
+          ]
+        },
+        {
+          "topic": "focus-window-and-panes",
+          "also": [
+            "shell-command-before"
+          ],
+          "tmuxp": "focus-window-and-panes",
+          "source": {
+            "path": "test/fixtures/tmuxp/focus-window-and-panes.yaml"
+          },
+          "yaml": "session_name: focus\nwindows:\n  - window_name: attached window\n    focus: true\n    panes:\n      - shell_command:\n          - echo hello\n          - echo 'this pane should be selected on load'\n        focus: true\n      - shell_command:\n          - cd /var/log\n          - echo hello\n  - window_name: second window\n    shell_command_before: cd /var/log\n    panes:\n      - pane\n      - shell_command:\n          - echo 'this pane should be focused, when window switched to first time'\n        focus: true\n      - pane",
+          "sha256": "e42b3241333acd36324225dcfd1efeef4159bbb2bd71f0c5244fab4eeac4584d",
+          "json": "{\n  \"session_name\": \"focus\",\n  \"windows\": [\n    {\n      \"window_name\": \"attached window\",\n      \"focus\": true,\n      \"panes\": [\n        {\n          \"shell_command\": [\n            \"echo hello\",\n            \"echo 'this pane should be selected on load'\"\n          ],\n          \"focus\": true\n        },\n        {\n          \"shell_command\": [\n            \"cd /var/log\",\n            \"echo hello\"\n          ]\n        }\n      ]\n    },\n    {\n      \"window_name\": \"second window\",\n      \"shell_command_before\": \"cd /var/log\",\n      \"panes\": [\n        \"pane\",\n        {\n          \"shell_command\": [\n            \"echo 'this pane should be focused, when window switched to first time'\"\n          ],\n          \"focus\": true\n        },\n        \"pane\"\n      ]\n    }\n  ]\n}",
           "tests": [
             {
               "path": "test/unit/workspace_tmuxp_test.rb",

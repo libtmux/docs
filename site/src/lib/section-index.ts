@@ -1,3 +1,5 @@
+import type { SidebarItem } from './sidebar'
+
 /**
  * Where a section index puts its intro.
  *
@@ -31,3 +33,24 @@ export function splitAtFirstHeading(html: string): { lead: string; rest: string 
 export const DIRECTORY_CARDS = 6
 
 export const directoryPattern = (items: number): 'cards' | 'list' | 'none' => (items === 0 ? 'none' : items <= DIRECTORY_CARDS ? 'cards' : 'list')
+
+/** A link as the browser resolves it: path without a trailing slash, plus fragment. A link that leaves the site keeps its whole address. */
+export function destinationOf(href: string, page: string): string {
+  const origin = 'https://libtmux.invalid'
+  const url = new URL(href, new URL(page.endsWith('/') ? page : `${page}/`, origin))
+  return url.origin === origin ? `${url.pathname.replace(/\/+$/, '')}${url.hash}` : url.href
+}
+
+/** The destinations of every row a sidebar draws, group rows and the rows inside groups included, with the rows that leave the site left out. */
+export function rowDestinations(rows: readonly SidebarItem[], page: string): Set<string> {
+  const found = new Set<string>()
+  const visit = (items: readonly SidebarItem[]) => {
+    for (const item of items) {
+      if (item.type === 'link' ? item.external : false) continue
+      if (item.href) found.add(destinationOf(item.href, page))
+      if (item.type === 'group') visit(item.items)
+    }
+  }
+  visit(rows)
+  return found
+}

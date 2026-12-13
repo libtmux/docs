@@ -1,10 +1,16 @@
 ---
 /**
- * A port's MCP worked example and its tools grouped by what they request.
+ * A port's MCP worked example and a summary of its tools by tier.
  *
  * `part` picks one half: the overview opens with the example (a reader who
- * came to see the server work should not scroll past the tool grid) and closes
+ * came to see the server work should not scroll past the tool list) and closes
  * with the tools. Without it, both render, the example first.
+ *
+ * The home draws one row per tier, with the tier's badge, what it permits and
+ * its tool count, and the count links to the Tools index on that tier
+ * (`?tier=`, the address the tool pages' badges use). The tool names are the
+ * index's business, not the home's (record 0102). A server that declares no
+ * toolsets has one row, "Tools (N)".
  *
  * Rendered from the MCP overview rather than from Markdown, because a
  * content-collection entry cannot import a component. Grouping, purposes and
@@ -12,8 +18,7 @@
  * `tools/list` snapshot.
  */
 import { PORT_BY_SLUG } from '../../lib/ports'
-import type { McpShowcase, ShowcaseTool } from '../../lib/mcp-showcase'
-import { tierFor } from '../../lib/mcp-showcase'
+import type { McpShowcase } from '../../lib/mcp-showcase'
 import McpReplay from './McpReplay.astro'
 import '../../styles/mcp-showcase.css'
 
@@ -25,7 +30,8 @@ const { showcase, part } = Astro.props as Props
 const showExample = part !== 'tools' && Boolean(showcase.example)
 const showTools = part !== 'example'
 const grouped = showcase.groups.some((group) => group.tier)
-const tier = (tool: ShowcaseTool) => tierFor(tool)
+const total = showcase.groups.reduce((sum, group) => sum + group.tools.length, 0)
+const count = (tools: number) => `${tools} ${tools === 1 ? 'tool' : 'tools'}`
 const name = PORT_BY_SLUG[showcase.port].name
 ---
 <section class="mcp-showcase" data-mcp-showcase>
@@ -38,94 +44,89 @@ const name = PORT_BY_SLUG[showcase.port].name
       : <>The {name} server declares no toolsets, so its tools are listed together. Read each tool's page before enabling it.</>}
     {showcase.selectsToolsets && <> Set <code>LIBTMUX_TOOLSETS</code> to a comma-separated list of tiers, such as <code>inspect,manage</code>, to offer only those tools.</>}
   </p>
-  <div class="not-prose">
-    {showcase.groups.map((group) => (
-      <section class="mcp-group">
-        {group.tier && (
-          <>
-            <h3 class="mcp-group__title" id={`tier-${group.tier.id}`}>
-              <span class={`mcp-tier mcp-tier--${group.tier.id}`} title={group.tier.tooltip}>{group.tier.label}</span>
-            </h3>
-            <p class="mcp-group__summary">{group.tier.summary}</p>
-          </>
-        )}
-        <ul class="mcp-tools" role="list">
-          {group.tools.map((tool) => (
-            <li class="mcp-tool">
-              <span class="mcp-tool__head">
-                <span class="mcp-tool__title"><a class="mcp-tool__name" href={tool.href}><code>{tool.name}</code></a></span>
-                {!group.tier && tier(tool) && <span class={`mcp-tier mcp-tier--${tool.tier}`} title={tier(tool)!.tooltip}>{tier(tool)!.label}</span>}
-              </span>
-              {tool.purpose && <span class="mcp-tool__purpose" title={tool.purpose}>{tool.purpose}</span>}
-            </li>
-          ))}
-        </ul>
-      </section>
-    ))}
-  </div>
-  <p><a href={showcase.toolsHref}>Browse every tool</a>, with its arguments, result and protocol data.</p>
+  <ul class="mcp-tiers not-prose" role="list">
+    {grouped
+      ? showcase.groups.map((group) => group.tier && (
+        <li class="mcp-tierrow" id={`tier-${group.tier.id}`}>
+          <span class={`mcp-tier mcp-tier--${group.tier.id}`} title={group.tier.tooltip}>{group.tier.label}</span>
+          <span class="mcp-tierrow__what">{group.tier.summary}</span>
+          <a class="mcp-tierrow__link" href={`${showcase.toolsHref}?tier=${group.tier.id}`}>
+            {count(group.tools.length)}<span class="sr-only"> in the {group.tier.label} tier</span><span aria-hidden="true"> &rarr;</span>
+          </a>
+        </li>
+      ))
+      : (
+        <li class="mcp-tierrow mcp-tierrow--all">
+          <a class="mcp-tierrow__link" href={showcase.toolsHref}>Tools ({total})<span aria-hidden="true"> &rarr;</span></a>
+        </li>
+      )}
+  </ul>
+  {grouped && <p><a href={showcase.toolsHref}>Browse every tool</a>, with its arguments, result and protocol data.</p>}
   </>}
 </section>
 <style>
-  .mcp-group {
-    margin-block: 1.75rem;
-  }
-  .mcp-group__title {
-    margin: 0;
-    font-size: 1rem;
-    line-height: 1.5;
-  }
-  .mcp-group__summary {
-    margin-block: 0.25rem 0.75rem;
-    font-size: 0.875rem;
-    color: var(--color-muted);
-  }
-  .mcp-tools {
+  /* One row per tier: the badge, what the tier permits, and the count that links to the index. The rows share three columns, so the sentences line up. */
+  .mcp-tiers {
     display: grid;
-    column-gap: 2rem;
-    row-gap: 0;
-    margin: 0;
+    grid-template-columns: max-content minmax(0, 1fr) max-content;
+    column-gap: var(--space-6);
+    margin: 0 0 var(--space-4);
     padding: 0;
     list-style: none;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+    border-bottom: 1px solid var(--color-edge);
   }
-  .mcp-tool {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-    padding: 0.625rem 0;
+  .mcp-tierrow {
+    display: grid;
+    grid-template-columns: subgrid;
+    grid-column: 1 / -1;
+    align-items: center;
+    padding-block: var(--space-3);
     border-top: 1px solid var(--color-edge);
     border-radius: 0;
     background: transparent;
   }
-  /* A flex row makes each child a block, and a block link takes no preview line. The name sits in a span of its own to stay inline. */
-  .mcp-tool__head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.25rem 0.5rem;
+  .mcp-tierrow .mcp-tier {
+    justify-self: start;
   }
-  /* The span's own text size keeps its line as tall as the name's. */
-  .mcp-tool__title {
+  .mcp-tierrow__what {
     font-size: 0.875rem;
+    line-height: 1.375rem;
+    color: var(--color-muted);
   }
-  .mcp-tool__name {
+  .mcp-tierrow__link {
+    color: var(--color-link);
     font-size: 0.875rem;
     font-weight: 600;
-    overflow-wrap: anywhere;
+    white-space: nowrap;
+    text-decoration: none;
   }
-  .mcp-tool__name code {
-    font-size: inherit;
-    font-weight: inherit;
+  .mcp-tierrow__link:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
   }
-  .mcp-tool__purpose {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
-    line-clamp: 3;
-    overflow: hidden;
-    font-size: 0.875rem;
-    color: var(--color-muted);
+  /* A server with no tiers has the one row, and its link is the row. */
+  .mcp-tierrow--all {
+    display: block;
+  }
+  /* On a phone the badge and the count share the first line and the sentence takes the full width under them. */
+  @media (max-width: 39.999rem) {
+    .mcp-tiers {
+      grid-template-columns: minmax(0, 1fr) max-content;
+    }
+    .mcp-tierrow {
+      grid-template-areas: 'badge link' 'what what';
+      row-gap: var(--space-2);
+    }
+    .mcp-tierrow .mcp-tier { grid-area: badge; }
+    .mcp-tierrow__what { grid-area: what; }
+    .mcp-tierrow__link { grid-area: link; justify-self: end; }
+  }
+  @media (pointer: coarse) {
+    .mcp-tierrow__link {
+      display: inline-flex;
+      align-items: center;
+      min-height: var(--touch-target);
+    }
+    .mcp-tierrow--all .mcp-tierrow__link { display: flex; }
   }
 </style>

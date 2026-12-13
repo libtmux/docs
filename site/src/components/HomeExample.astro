@@ -51,6 +51,8 @@ const headingRow = heading || Astro.slots.has('hint')
         <legend class="sr-only">Example details</legend>
         <label><input type="checkbox" data-example-errors /> + Error handling</label>
         <label><input type="checkbox" data-example-cleanup /> + Cleanup</label>
+        {/* The reader's choices, from the address, the history entry or storage, as the script below resolves them: set here, before the program and the player parse, the first paint shows the chosen program and binding moves nothing. */}
+        <script is:inline>(function(){try{var f=document.currentScript.parentElement,q=new URLSearchParams(location.search),h=history.state&&history.state.libtmuxHomeExamples;['errors','cleanup'].forEach(function(o){var v=q.get(o),on=v==='1';if(v!=='0'&&v!=='1'){if(h&&typeof h[o]==='boolean')on=h[o];else{try{on=localStorage.getItem('libtmux-docs.home-example.'+o)==='1'}catch(e){}}}var i=f.querySelector('[data-example-'+o+']');if(i)i.checked=on})}catch(e){}})()</script>
       </fieldset>}
       {player && (!options || example.singleView) && <div class="home-example-toolbar home-example-toolbar--copy"></div>}
       </div>
@@ -178,6 +180,7 @@ const headingRow = heading || Astro.slots.has('hint')
   .home-example-view { display: none; }
   .home-example[data-single-view] [data-home-view="full"] { display: block; }
   .home-example[data-fixed] .home-example-view :global(.expressive-code pre) { height: calc(34rem - var(--home-toolbar-row, 0rem)); max-height: none; overflow: auto; tab-size: 8; scrollbar-gutter: stable; }
+  .home-example[data-fixed] .home-example-view :global(.expressive-code .frame) { --code-scrollbar: var(--scrollbar-room); }
   .home-example:not(:has([data-example-errors]:checked)):not(:has([data-example-cleanup]:checked)) [data-home-view="concise"],
   .home-example:has([data-example-errors]:checked):not(:has([data-example-cleanup]:checked)) [data-home-view="errors"],
   .home-example:not(:has([data-example-errors]:checked)):has([data-example-cleanup]:checked) [data-home-view="cleanup"],

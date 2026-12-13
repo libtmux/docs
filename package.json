@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "pnpm --filter @libtmux/site dev",
+    "dev:ports": "node scripts/dev-ports.mjs",
     "build": "pnpm --filter @libtmux/site build",
     "preview": "pnpm --filter @libtmux/site preview",
     "build:site": "./scripts/build-site.sh",

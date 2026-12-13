@@ -350,6 +350,7 @@ fi
 if [ -n "${LIBTMUX_DOCS_PORT:-}" ] && [ -n "${LIBTMUX_DOCS_SOURCE_SHA:-}" ]; then
   node "$script_dir/gen-api-sources.mjs" --port "$LIBTMUX_DOCS_PORT" --source-bound
   node "$script_dir/gen-api-behavior.mjs" --source-bound "$LIBTMUX_DOCS_PORT"
+  node "$script_dir/gen-tmux-capabilities.mjs" --port "$LIBTMUX_DOCS_PORT" --source-bound
 elif [ "${LIBTMUX_DOCS_PORT:-}" = ruby ] || [ "${LIBTMUX_DOCS_PORT:-}" = lua ]; then
   node "$script_dir/gen-api-sources.mjs" --port "$LIBTMUX_DOCS_PORT"
 fi

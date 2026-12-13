@@ -281,17 +281,217 @@
     },
     {
       "port": "ruby",
+      "page": "ports/ruby/reference/libtmux-run_program",
+      "symbol": "LibTmux.run_program",
+      "sourceRepository": "libtmux/libtmux-ruby",
+      "sourceRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
+      "sourceFile": "examples/api/owned_program.rb",
+      "files": [
+        {
+          "name": "Gemfile",
+          "block": 0,
+          "sha256": "a873d76e013e145c526337210ebe0f27f616d1a9b689637bded4ede6de4f38af",
+          "clipboardSha256": "b8cd51de2866b54cc7354b5caac1f6803ab426232499522bfa5534e2d3b2ce2b"
+        },
+        {
+          "name": "owned_program.rb",
+          "block": 1,
+          "sha256": "00b20868be8a9fd8940a2032d6f2cf2a6f75802744c8787d11b95b08f42fc075",
+          "clipboardSha256": "b44fa36cc09654ceeb4a4064d24ee913b971ab2dd24c9e30f81b213e2b936d54",
+          "sourceFile": "examples/api/owned_program.rb"
+        }
+      ],
+      "consoleBlocks": [
+        2
+      ],
+      "shellRecipe": [
+        "bundle install && \\\n  bundle exec ruby owned_program.rb"
+      ],
+      "expectedOutputs": [
+        [
+          "Exit 7. Migration stopped: café table missing"
+        ]
+      ],
+      "runtime": "Ruby 4.0.7; Bundler 4.0.20",
+      "tmuxVersions": [
+        "3.7",
+        "3.7c"
+      ],
+      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.3), then bundle exec. Every program passed with its expected output on the tmux releases listed: the lowest release that this revision's manifest and capability table name for it, and tmux 3.7c. That is 3.3a for most programs, 3.6 for capture.rb and run_to_exit.rb, and 3.7 for the control programs (control.rb, async_control.rb) and the owned-program programs (owned_program.rb, owned_program_input.rb). tmux 3.3a, 3.6, 3.7 and 3.7c were built from their release tarballs."
+    },
+    {
+      "port": "ruby",
+      "page": "ports/ruby/reference/libtmux-server-start_program",
+      "symbol": "LibTmux::Server#start_program",
+      "sourceRepository": "libtmux/libtmux-ruby",
+      "sourceRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
+      "sourceFile": "examples/api/owned_program_input.rb",
+      "files": [
+        {
+          "name": "Gemfile",
+          "block": 0,
+          "sha256": "a873d76e013e145c526337210ebe0f27f616d1a9b689637bded4ede6de4f38af",
+          "clipboardSha256": "b8cd51de2866b54cc7354b5caac1f6803ab426232499522bfa5534e2d3b2ce2b"
+        },
+        {
+          "name": "owned_program_input.rb",
+          "block": 1,
+          "sha256": "b0c27a2ed11da04cdfd039fc2b715fca0c9e1ba4a59370c65e60ca9e0e6997e8",
+          "clipboardSha256": "4893f7cff95667357297438863ab98d7966cc191675032cc33fc253d3043c783",
+          "sourceFile": "examples/api/owned_program_input.rb"
+        }
+      ],
+      "consoleBlocks": [
+        2
+      ],
+      "shellRecipe": [
+        "bundle install && \\\n  bundle exec ruby owned_program_input.rb"
+      ],
+      "expectedOutputs": [
+        [
+          "Received: café"
+        ]
+      ],
+      "runtime": "Ruby 4.0.7; Bundler 4.0.20",
+      "tmuxVersions": [
+        "3.7",
+        "3.7c"
+      ],
+      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.3), then bundle exec. Every program passed with its expected output on the tmux releases listed: the lowest release that this revision's manifest and capability table name for it, and tmux 3.7c. That is 3.3a for most programs, 3.6 for capture.rb and run_to_exit.rb, and 3.7 for the control programs (control.rb, async_control.rb) and the owned-program programs (owned_program.rb, owned_program_input.rb). tmux 3.3a, 3.6, 3.7 and 3.7c were built from their release tarballs."
+    },
+    {
+      "port": "ruby",
+      "page": "ports/ruby/reference/libtmux-program-send_text",
+      "symbol": "LibTmux::Program#send_text",
+      "sourceRepository": "libtmux/libtmux-ruby",
+      "sourceRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
+      "sourceFile": "examples/api/owned_program_input.rb",
+      "files": [
+        {
+          "name": "Gemfile",
+          "block": 0,
+          "sha256": "a873d76e013e145c526337210ebe0f27f616d1a9b689637bded4ede6de4f38af",
+          "clipboardSha256": "b8cd51de2866b54cc7354b5caac1f6803ab426232499522bfa5534e2d3b2ce2b"
+        },
+        {
+          "name": "owned_program_input.rb",
+          "block": 1,
+          "sha256": "b0c27a2ed11da04cdfd039fc2b715fca0c9e1ba4a59370c65e60ca9e0e6997e8",
+          "clipboardSha256": "4893f7cff95667357297438863ab98d7966cc191675032cc33fc253d3043c783",
+          "sourceFile": "examples/api/owned_program_input.rb"
+        }
+      ],
+      "consoleBlocks": [
+        2
+      ],
+      "shellRecipe": [
+        "bundle install && \\\n  bundle exec ruby owned_program_input.rb"
+      ],
+      "expectedOutputs": [
+        [
+          "Received: café"
+        ]
+      ],
+      "runtime": "Ruby 4.0.7; Bundler 4.0.20",
+      "tmuxVersions": [
+        "3.7",
+        "3.7c"
+      ],
+      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.3), then bundle exec. Every program passed with its expected output on the tmux releases listed: the lowest release that this revision's manifest and capability table name for it, and tmux 3.7c. That is 3.3a for most programs, 3.6 for capture.rb and run_to_exit.rb, and 3.7 for the control programs (control.rb, async_control.rb) and the owned-program programs (owned_program.rb, owned_program_input.rb). tmux 3.3a, 3.6, 3.7 and 3.7c were built from their release tarballs."
+    },
+    {
+      "port": "ruby",
+      "page": "ports/ruby/reference/libtmux-program-send_keys",
+      "symbol": "LibTmux::Program#send_keys",
+      "sourceRepository": "libtmux/libtmux-ruby",
+      "sourceRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
+      "sourceFile": "examples/api/owned_program_input.rb",
+      "files": [
+        {
+          "name": "Gemfile",
+          "block": 0,
+          "sha256": "a873d76e013e145c526337210ebe0f27f616d1a9b689637bded4ede6de4f38af",
+          "clipboardSha256": "b8cd51de2866b54cc7354b5caac1f6803ab426232499522bfa5534e2d3b2ce2b"
+        },
+        {
+          "name": "owned_program_input.rb",
+          "block": 1,
+          "sha256": "b0c27a2ed11da04cdfd039fc2b715fca0c9e1ba4a59370c65e60ca9e0e6997e8",
+          "clipboardSha256": "4893f7cff95667357297438863ab98d7966cc191675032cc33fc253d3043c783",
+          "sourceFile": "examples/api/owned_program_input.rb"
+        }
+      ],
+      "consoleBlocks": [
+        2
+      ],
+      "shellRecipe": [
+        "bundle install && \\\n  bundle exec ruby owned_program_input.rb"
+      ],
+      "expectedOutputs": [
+        [
+          "Received: café"
+        ]
+      ],
+      "runtime": "Ruby 4.0.7; Bundler 4.0.20",
+      "tmuxVersions": [
+        "3.7",
+        "3.7c"
+      ],
+      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.3), then bundle exec. Every program passed with its expected output on the tmux releases listed: the lowest release that this revision's manifest and capability table name for it, and tmux 3.7c. That is 3.3a for most programs, 3.6 for capture.rb and run_to_exit.rb, and 3.7 for the control programs (control.rb, async_control.rb) and the owned-program programs (owned_program.rb, owned_program_input.rb). tmux 3.3a, 3.6, 3.7 and 3.7c were built from their release tarballs."
+    },
+    {
+      "port": "ruby",
+      "page": "ports/ruby/reference/libtmux-program-wait",
+      "symbol": "LibTmux::Program#wait",
+      "sourceRepository": "libtmux/libtmux-ruby",
+      "sourceRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
+      "sourceFile": "examples/api/owned_program_input.rb",
+      "files": [
+        {
+          "name": "Gemfile",
+          "block": 0,
+          "sha256": "a873d76e013e145c526337210ebe0f27f616d1a9b689637bded4ede6de4f38af",
+          "clipboardSha256": "b8cd51de2866b54cc7354b5caac1f6803ab426232499522bfa5534e2d3b2ce2b"
+        },
+        {
+          "name": "owned_program_input.rb",
+          "block": 1,
+          "sha256": "b0c27a2ed11da04cdfd039fc2b715fca0c9e1ba4a59370c65e60ca9e0e6997e8",
+          "clipboardSha256": "4893f7cff95667357297438863ab98d7966cc191675032cc33fc253d3043c783",
+          "sourceFile": "examples/api/owned_program_input.rb"
+        }
+      ],
+      "consoleBlocks": [
+        2
+      ],
+      "shellRecipe": [
+        "bundle install && \\\n  bundle exec ruby owned_program_input.rb"
+      ],
+      "expectedOutputs": [
+        [
+          "Received: café"
+        ]
+      ],
+      "runtime": "Ruby 4.0.7; Bundler 4.0.20",
+      "tmuxVersions": [
+        "3.7",
+        "3.7c"
+      ],
+      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.3), then bundle exec. Every program passed with its expected output on the tmux releases listed: the lowest release that this revision's manifest and capability table name for it, and tmux 3.7c. That is 3.3a for most programs, 3.6 for capture.rb and run_to_exit.rb, and 3.7 for the control programs (control.rb, async_control.rb) and the owned-program programs (owned_program.rb, owned_program_input.rb). tmux 3.3a, 3.6, 3.7 and 3.7c were built from their release tarballs."
+    },
+    {
+      "port": "ruby",
       "page": "ports/ruby/reference/libtmux-server",
       "symbol": "LibTmux::Server",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
       "sourceFile": "examples/api/server.rb",
       "files": [
         {
           "name": "Gemfile",
           "block": 0,
-          "sha256": "6634416a9f2b1f3bafc69333bec5ee1a4cbd67e0ab7443e9c567f35498e20444",
-          "clipboardSha256": "7de2fd8bf0d482c56906705ad67423326c75648f4544f7f49928c339399d6281"
+          "sha256": "a873d76e013e145c526337210ebe0f27f616d1a9b689637bded4ede6de4f38af",
+          "clipboardSha256": "b8cd51de2866b54cc7354b5caac1f6803ab426232499522bfa5534e2d3b2ce2b"
         },
         {
           "name": "server.rb",
@@ -318,21 +518,21 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.2), then bundle exec. Every program passed with its expected output on the tmux releases listed. The two that attach a control client ran on tmux 3.7 and 3.7c only: the library refuses a control client below tmux 3.7, and both stop with UnsupportedFeatureError on 3.3a."
+      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.3), then bundle exec. Every program passed with its expected output on the tmux releases listed: the lowest release that this revision's manifest and capability table name for it, and tmux 3.7c. That is 3.3a for most programs, 3.6 for capture.rb and run_to_exit.rb, and 3.7 for the control programs (control.rb, async_control.rb) and the owned-program programs (owned_program.rb, owned_program_input.rb). tmux 3.3a, 3.6, 3.7 and 3.7c were built from their release tarballs."
     },
     {
       "port": "ruby",
       "page": "ports/ruby/reference/libtmux-server-new",
       "symbol": "LibTmux::Server.new",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
       "sourceFile": "examples/api/server.rb",
       "files": [
         {
           "name": "Gemfile",
           "block": 0,
-          "sha256": "6634416a9f2b1f3bafc69333bec5ee1a4cbd67e0ab7443e9c567f35498e20444",
-          "clipboardSha256": "7de2fd8bf0d482c56906705ad67423326c75648f4544f7f49928c339399d6281"
+          "sha256": "a873d76e013e145c526337210ebe0f27f616d1a9b689637bded4ede6de4f38af",
+          "clipboardSha256": "b8cd51de2866b54cc7354b5caac1f6803ab426232499522bfa5534e2d3b2ce2b"
         },
         {
           "name": "server.rb",
@@ -359,21 +559,21 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.2), then bundle exec. Every program passed with its expected output on the tmux releases listed. The two that attach a control client ran on tmux 3.7 and 3.7c only: the library refuses a control client below tmux 3.7, and both stop with UnsupportedFeatureError on 3.3a."
+      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.3), then bundle exec. Every program passed with its expected output on the tmux releases listed: the lowest release that this revision's manifest and capability table name for it, and tmux 3.7c. That is 3.3a for most programs, 3.6 for capture.rb and run_to_exit.rb, and 3.7 for the control programs (control.rb, async_control.rb) and the owned-program programs (owned_program.rb, owned_program_input.rb). tmux 3.3a, 3.6, 3.7 and 3.7c were built from their release tarballs."
     },
     {
       "port": "ruby",
       "page": "ports/ruby/reference/libtmux-server-list_sessions",
       "symbol": "LibTmux::Server#list_sessions",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
       "sourceFile": "examples/api/list_sessions.rb",
       "files": [
         {
           "name": "Gemfile",
           "block": 0,
-          "sha256": "6634416a9f2b1f3bafc69333bec5ee1a4cbd67e0ab7443e9c567f35498e20444",
-          "clipboardSha256": "7de2fd8bf0d482c56906705ad67423326c75648f4544f7f49928c339399d6281"
+          "sha256": "a873d76e013e145c526337210ebe0f27f616d1a9b689637bded4ede6de4f38af",
+          "clipboardSha256": "b8cd51de2866b54cc7354b5caac1f6803ab426232499522bfa5534e2d3b2ce2b"
         },
         {
           "name": "list_sessions.rb",
@@ -399,21 +599,21 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.2), then bundle exec. Every program passed with its expected output on the tmux releases listed. The two that attach a control client ran on tmux 3.7 and 3.7c only: the library refuses a control client below tmux 3.7, and both stop with UnsupportedFeatureError on 3.3a."
+      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.3), then bundle exec. Every program passed with its expected output on the tmux releases listed: the lowest release that this revision's manifest and capability table name for it, and tmux 3.7c. That is 3.3a for most programs, 3.6 for capture.rb and run_to_exit.rb, and 3.7 for the control programs (control.rb, async_control.rb) and the owned-program programs (owned_program.rb, owned_program_input.rb). tmux 3.3a, 3.6, 3.7 and 3.7c were built from their release tarballs."
     },
     {
       "port": "ruby",
       "page": "ports/ruby/reference/libtmux-server-list_windows",
       "symbol": "LibTmux::Server#list_windows",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
       "sourceFile": "examples/api/list_windows.rb",
       "files": [
         {
           "name": "Gemfile",
           "block": 0,
-          "sha256": "6634416a9f2b1f3bafc69333bec5ee1a4cbd67e0ab7443e9c567f35498e20444",
-          "clipboardSha256": "7de2fd8bf0d482c56906705ad67423326c75648f4544f7f49928c339399d6281"
+          "sha256": "a873d76e013e145c526337210ebe0f27f616d1a9b689637bded4ede6de4f38af",
+          "clipboardSha256": "b8cd51de2866b54cc7354b5caac1f6803ab426232499522bfa5534e2d3b2ce2b"
         },
         {
           "name": "list_windows.rb",
@@ -440,21 +640,21 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.2), then bundle exec. Every program passed with its expected output on the tmux releases listed. The two that attach a control client ran on tmux 3.7 and 3.7c only: the library refuses a control client below tmux 3.7, and both stop with UnsupportedFeatureError on 3.3a."
+      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.3), then bundle exec. Every program passed with its expected output on the tmux releases listed: the lowest release that this revision's manifest and capability table name for it, and tmux 3.7c. That is 3.3a for most programs, 3.6 for capture.rb and run_to_exit.rb, and 3.7 for the control programs (control.rb, async_control.rb) and the owned-program programs (owned_program.rb, owned_program_input.rb). tmux 3.3a, 3.6, 3.7 and 3.7c were built from their release tarballs."
     },
     {
       "port": "ruby",
       "page": "ports/ruby/reference/libtmux-session-list_windows",
       "symbol": "LibTmux::Session#list_windows",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
       "sourceFile": "examples/api/list_windows.rb",
       "files": [
         {
           "name": "Gemfile",
           "block": 0,
-          "sha256": "6634416a9f2b1f3bafc69333bec5ee1a4cbd67e0ab7443e9c567f35498e20444",
-          "clipboardSha256": "7de2fd8bf0d482c56906705ad67423326c75648f4544f7f49928c339399d6281"
+          "sha256": "a873d76e013e145c526337210ebe0f27f616d1a9b689637bded4ede6de4f38af",
+          "clipboardSha256": "b8cd51de2866b54cc7354b5caac1f6803ab426232499522bfa5534e2d3b2ce2b"
         },
         {
           "name": "list_windows.rb",
@@ -481,21 +681,21 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.2), then bundle exec. Every program passed with its expected output on the tmux releases listed. The two that attach a control client ran on tmux 3.7 and 3.7c only: the library refuses a control client below tmux 3.7, and both stop with UnsupportedFeatureError on 3.3a."
+      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.3), then bundle exec. Every program passed with its expected output on the tmux releases listed: the lowest release that this revision's manifest and capability table name for it, and tmux 3.7c. That is 3.3a for most programs, 3.6 for capture.rb and run_to_exit.rb, and 3.7 for the control programs (control.rb, async_control.rb) and the owned-program programs (owned_program.rb, owned_program_input.rb). tmux 3.3a, 3.6, 3.7 and 3.7c were built from their release tarballs."
     },
     {
       "port": "ruby",
       "page": "ports/ruby/reference/libtmux-server-list_panes",
       "symbol": "LibTmux::Server#list_panes",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
       "sourceFile": "examples/api/list_panes.rb",
       "files": [
         {
           "name": "Gemfile",
           "block": 0,
-          "sha256": "6634416a9f2b1f3bafc69333bec5ee1a4cbd67e0ab7443e9c567f35498e20444",
-          "clipboardSha256": "7de2fd8bf0d482c56906705ad67423326c75648f4544f7f49928c339399d6281"
+          "sha256": "a873d76e013e145c526337210ebe0f27f616d1a9b689637bded4ede6de4f38af",
+          "clipboardSha256": "b8cd51de2866b54cc7354b5caac1f6803ab426232499522bfa5534e2d3b2ce2b"
         },
         {
           "name": "list_panes.rb",
@@ -523,21 +723,21 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.2), then bundle exec. Every program passed with its expected output on the tmux releases listed. The two that attach a control client ran on tmux 3.7 and 3.7c only: the library refuses a control client below tmux 3.7, and both stop with UnsupportedFeatureError on 3.3a."
+      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.3), then bundle exec. Every program passed with its expected output on the tmux releases listed: the lowest release that this revision's manifest and capability table name for it, and tmux 3.7c. That is 3.3a for most programs, 3.6 for capture.rb and run_to_exit.rb, and 3.7 for the control programs (control.rb, async_control.rb) and the owned-program programs (owned_program.rb, owned_program_input.rb). tmux 3.3a, 3.6, 3.7 and 3.7c were built from their release tarballs."
     },
     {
       "port": "ruby",
       "page": "ports/ruby/reference/libtmux-session-list_panes",
       "symbol": "LibTmux::Session#list_panes",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
       "sourceFile": "examples/api/list_panes.rb",
       "files": [
         {
           "name": "Gemfile",
           "block": 0,
-          "sha256": "6634416a9f2b1f3bafc69333bec5ee1a4cbd67e0ab7443e9c567f35498e20444",
-          "clipboardSha256": "7de2fd8bf0d482c56906705ad67423326c75648f4544f7f49928c339399d6281"
+          "sha256": "a873d76e013e145c526337210ebe0f27f616d1a9b689637bded4ede6de4f38af",
+          "clipboardSha256": "b8cd51de2866b54cc7354b5caac1f6803ab426232499522bfa5534e2d3b2ce2b"
         },
         {
           "name": "list_panes.rb",
@@ -565,21 +765,21 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.2), then bundle exec. Every program passed with its expected output on the tmux releases listed. The two that attach a control client ran on tmux 3.7 and 3.7c only: the library refuses a control client below tmux 3.7, and both stop with UnsupportedFeatureError on 3.3a."
+      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.3), then bundle exec. Every program passed with its expected output on the tmux releases listed: the lowest release that this revision's manifest and capability table name for it, and tmux 3.7c. That is 3.3a for most programs, 3.6 for capture.rb and run_to_exit.rb, and 3.7 for the control programs (control.rb, async_control.rb) and the owned-program programs (owned_program.rb, owned_program_input.rb). tmux 3.3a, 3.6, 3.7 and 3.7c were built from their release tarballs."
     },
     {
       "port": "ruby",
       "page": "ports/ruby/reference/libtmux-window-list_panes",
       "symbol": "LibTmux::Window#list_panes",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
       "sourceFile": "examples/api/list_panes.rb",
       "files": [
         {
           "name": "Gemfile",
           "block": 0,
-          "sha256": "6634416a9f2b1f3bafc69333bec5ee1a4cbd67e0ab7443e9c567f35498e20444",
-          "clipboardSha256": "7de2fd8bf0d482c56906705ad67423326c75648f4544f7f49928c339399d6281"
+          "sha256": "a873d76e013e145c526337210ebe0f27f616d1a9b689637bded4ede6de4f38af",
+          "clipboardSha256": "b8cd51de2866b54cc7354b5caac1f6803ab426232499522bfa5534e2d3b2ce2b"
         },
         {
           "name": "list_panes.rb",
@@ -607,27 +807,27 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.2), then bundle exec. Every program passed with its expected output on the tmux releases listed. The two that attach a control client ran on tmux 3.7 and 3.7c only: the library refuses a control client below tmux 3.7, and both stop with UnsupportedFeatureError on 3.3a."
+      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.3), then bundle exec. Every program passed with its expected output on the tmux releases listed: the lowest release that this revision's manifest and capability table name for it, and tmux 3.7c. That is 3.3a for most programs, 3.6 for capture.rb and run_to_exit.rb, and 3.7 for the control programs (control.rb, async_control.rb) and the owned-program programs (owned_program.rb, owned_program_input.rb). tmux 3.3a, 3.6, 3.7 and 3.7c were built from their release tarballs."
     },
     {
       "port": "ruby",
       "page": "ports/ruby/reference/libtmux-server-start",
       "symbol": "LibTmux::Server.start",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
       "sourceFile": "examples/api/new_session.rb",
       "files": [
         {
           "name": "Gemfile",
           "block": 0,
-          "sha256": "6634416a9f2b1f3bafc69333bec5ee1a4cbd67e0ab7443e9c567f35498e20444",
-          "clipboardSha256": "7de2fd8bf0d482c56906705ad67423326c75648f4544f7f49928c339399d6281"
+          "sha256": "a873d76e013e145c526337210ebe0f27f616d1a9b689637bded4ede6de4f38af",
+          "clipboardSha256": "b8cd51de2866b54cc7354b5caac1f6803ab426232499522bfa5534e2d3b2ce2b"
         },
         {
           "name": "new_session.rb",
           "block": 1,
-          "sha256": "5fe5f3495ccf7af3ce829bf685b11af289bd1043ca8c9d877db8569e74498d04",
-          "clipboardSha256": "9b7f97ab37bf7164b28d0d9df18a94bfc7aa72d82d2cbba56168a6a2f7b89595",
+          "sha256": "56f6357d64a17825467fb7adc0054a1deee074d672eff2c4baa28a7227d4fc8b",
+          "clipboardSha256": "07af62dd3ea05f5652378e96b43300d7f897d0b6d606a42cae8bdc8e7cf1f4ef",
           "sourceFile": "examples/api/new_session.rb"
         }
       ],
@@ -640,6 +840,7 @@
       "expectedOutputs": [
         [
           "session: $0",
+          "name: work",
           "window: @0",
           "pane: %0"
         ]
@@ -649,27 +850,27 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.2), then bundle exec. Every program passed with its expected output on the tmux releases listed. The two that attach a control client ran on tmux 3.7 and 3.7c only: the library refuses a control client below tmux 3.7, and both stop with UnsupportedFeatureError on 3.3a."
+      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.3), then bundle exec. Every program passed with its expected output on the tmux releases listed: the lowest release that this revision's manifest and capability table name for it, and tmux 3.7c. That is 3.3a for most programs, 3.6 for capture.rb and run_to_exit.rb, and 3.7 for the control programs (control.rb, async_control.rb) and the owned-program programs (owned_program.rb, owned_program_input.rb). tmux 3.3a, 3.6, 3.7 and 3.7c were built from their release tarballs."
     },
     {
       "port": "ruby",
       "page": "ports/ruby/reference/libtmux-server-new_session",
       "symbol": "LibTmux::Server#new_session",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
       "sourceFile": "examples/api/new_session.rb",
       "files": [
         {
           "name": "Gemfile",
           "block": 0,
-          "sha256": "6634416a9f2b1f3bafc69333bec5ee1a4cbd67e0ab7443e9c567f35498e20444",
-          "clipboardSha256": "7de2fd8bf0d482c56906705ad67423326c75648f4544f7f49928c339399d6281"
+          "sha256": "a873d76e013e145c526337210ebe0f27f616d1a9b689637bded4ede6de4f38af",
+          "clipboardSha256": "b8cd51de2866b54cc7354b5caac1f6803ab426232499522bfa5534e2d3b2ce2b"
         },
         {
           "name": "new_session.rb",
           "block": 1,
-          "sha256": "5fe5f3495ccf7af3ce829bf685b11af289bd1043ca8c9d877db8569e74498d04",
-          "clipboardSha256": "9b7f97ab37bf7164b28d0d9df18a94bfc7aa72d82d2cbba56168a6a2f7b89595",
+          "sha256": "56f6357d64a17825467fb7adc0054a1deee074d672eff2c4baa28a7227d4fc8b",
+          "clipboardSha256": "07af62dd3ea05f5652378e96b43300d7f897d0b6d606a42cae8bdc8e7cf1f4ef",
           "sourceFile": "examples/api/new_session.rb"
         }
       ],
@@ -682,6 +883,7 @@
       "expectedOutputs": [
         [
           "session: $0",
+          "name: work",
           "window: @0",
           "pane: %0"
         ]
@@ -691,21 +893,21 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.2), then bundle exec. Every program passed with its expected output on the tmux releases listed. The two that attach a control client ran on tmux 3.7 and 3.7c only: the library refuses a control client below tmux 3.7, and both stop with UnsupportedFeatureError on 3.3a."
+      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.3), then bundle exec. Every program passed with its expected output on the tmux releases listed: the lowest release that this revision's manifest and capability table name for it, and tmux 3.7c. That is 3.3a for most programs, 3.6 for capture.rb and run_to_exit.rb, and 3.7 for the control programs (control.rb, async_control.rb) and the owned-program programs (owned_program.rb, owned_program_input.rb). tmux 3.3a, 3.6, 3.7 and 3.7c were built from their release tarballs."
     },
     {
       "port": "ruby",
       "page": "ports/ruby/reference/libtmux-session-new_window",
       "symbol": "LibTmux::Session#new_window",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
       "sourceFile": "examples/api/new_window.rb",
       "files": [
         {
           "name": "Gemfile",
           "block": 0,
-          "sha256": "6634416a9f2b1f3bafc69333bec5ee1a4cbd67e0ab7443e9c567f35498e20444",
-          "clipboardSha256": "7de2fd8bf0d482c56906705ad67423326c75648f4544f7f49928c339399d6281"
+          "sha256": "a873d76e013e145c526337210ebe0f27f616d1a9b689637bded4ede6de4f38af",
+          "clipboardSha256": "b8cd51de2866b54cc7354b5caac1f6803ab426232499522bfa5534e2d3b2ce2b"
         },
         {
           "name": "new_window.rb",
@@ -732,21 +934,21 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.2), then bundle exec. Every program passed with its expected output on the tmux releases listed. The two that attach a control client ran on tmux 3.7 and 3.7c only: the library refuses a control client below tmux 3.7, and both stop with UnsupportedFeatureError on 3.3a."
+      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.3), then bundle exec. Every program passed with its expected output on the tmux releases listed: the lowest release that this revision's manifest and capability table name for it, and tmux 3.7c. That is 3.3a for most programs, 3.6 for capture.rb and run_to_exit.rb, and 3.7 for the control programs (control.rb, async_control.rb) and the owned-program programs (owned_program.rb, owned_program_input.rb). tmux 3.3a, 3.6, 3.7 and 3.7c were built from their release tarballs."
     },
     {
       "port": "ruby",
       "page": "ports/ruby/reference/libtmux-server-snapshot",
       "symbol": "LibTmux::Server#snapshot",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
       "sourceFile": "examples/api/query.rb",
       "files": [
         {
           "name": "Gemfile",
           "block": 0,
-          "sha256": "6634416a9f2b1f3bafc69333bec5ee1a4cbd67e0ab7443e9c567f35498e20444",
-          "clipboardSha256": "7de2fd8bf0d482c56906705ad67423326c75648f4544f7f49928c339399d6281"
+          "sha256": "a873d76e013e145c526337210ebe0f27f616d1a9b689637bded4ede6de4f38af",
+          "clipboardSha256": "b8cd51de2866b54cc7354b5caac1f6803ab426232499522bfa5534e2d3b2ce2b"
         },
         {
           "name": "query.rb",
@@ -774,21 +976,21 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.2), then bundle exec. Every program passed with its expected output on the tmux releases listed. The two that attach a control client ran on tmux 3.7 and 3.7c only: the library refuses a control client below tmux 3.7, and both stop with UnsupportedFeatureError on 3.3a."
+      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.3), then bundle exec. Every program passed with its expected output on the tmux releases listed: the lowest release that this revision's manifest and capability table name for it, and tmux 3.7c. That is 3.3a for most programs, 3.6 for capture.rb and run_to_exit.rb, and 3.7 for the control programs (control.rb, async_control.rb) and the owned-program programs (owned_program.rb, owned_program_input.rb). tmux 3.3a, 3.6, 3.7 and 3.7c were built from their release tarballs."
     },
     {
       "port": "ruby",
       "page": "ports/ruby/reference/libtmux-server-search_panes",
       "symbol": "LibTmux::Server#search_panes",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
       "sourceFile": "examples/api/query.rb",
       "files": [
         {
           "name": "Gemfile",
           "block": 0,
-          "sha256": "6634416a9f2b1f3bafc69333bec5ee1a4cbd67e0ab7443e9c567f35498e20444",
-          "clipboardSha256": "7de2fd8bf0d482c56906705ad67423326c75648f4544f7f49928c339399d6281"
+          "sha256": "a873d76e013e145c526337210ebe0f27f616d1a9b689637bded4ede6de4f38af",
+          "clipboardSha256": "b8cd51de2866b54cc7354b5caac1f6803ab426232499522bfa5534e2d3b2ce2b"
         },
         {
           "name": "query.rb",
@@ -816,21 +1018,21 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.2), then bundle exec. Every program passed with its expected output on the tmux releases listed. The two that attach a control client ran on tmux 3.7 and 3.7c only: the library refuses a control client below tmux 3.7, and both stop with UnsupportedFeatureError on 3.3a."
+      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.3), then bundle exec. Every program passed with its expected output on the tmux releases listed: the lowest release that this revision's manifest and capability table name for it, and tmux 3.7c. That is 3.3a for most programs, 3.6 for capture.rb and run_to_exit.rb, and 3.7 for the control programs (control.rb, async_control.rb) and the owned-program programs (owned_program.rb, owned_program_input.rb). tmux 3.3a, 3.6, 3.7 and 3.7c were built from their release tarballs."
     },
     {
       "port": "ruby",
       "page": "ports/ruby/reference/libtmux-selection-where",
       "symbol": "LibTmux::Selection#where",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
       "sourceFile": "examples/api/query.rb",
       "files": [
         {
           "name": "Gemfile",
           "block": 0,
-          "sha256": "6634416a9f2b1f3bafc69333bec5ee1a4cbd67e0ab7443e9c567f35498e20444",
-          "clipboardSha256": "7de2fd8bf0d482c56906705ad67423326c75648f4544f7f49928c339399d6281"
+          "sha256": "a873d76e013e145c526337210ebe0f27f616d1a9b689637bded4ede6de4f38af",
+          "clipboardSha256": "b8cd51de2866b54cc7354b5caac1f6803ab426232499522bfa5534e2d3b2ce2b"
         },
         {
           "name": "query.rb",
@@ -858,21 +1060,21 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.2), then bundle exec. Every program passed with its expected output on the tmux releases listed. The two that attach a control client ran on tmux 3.7 and 3.7c only: the library refuses a control client below tmux 3.7, and both stop with UnsupportedFeatureError on 3.3a."
+      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.3), then bundle exec. Every program passed with its expected output on the tmux releases listed: the lowest release that this revision's manifest and capability table name for it, and tmux 3.7c. That is 3.3a for most programs, 3.6 for capture.rb and run_to_exit.rb, and 3.7 for the control programs (control.rb, async_control.rb) and the owned-program programs (owned_program.rb, owned_program_input.rb). tmux 3.3a, 3.6, 3.7 and 3.7c were built from their release tarballs."
     },
     {
       "port": "ruby",
       "page": "ports/ruby/reference/libtmux-selection-one",
       "symbol": "LibTmux::Selection#one",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
       "sourceFile": "examples/api/query.rb",
       "files": [
         {
           "name": "Gemfile",
           "block": 0,
-          "sha256": "6634416a9f2b1f3bafc69333bec5ee1a4cbd67e0ab7443e9c567f35498e20444",
-          "clipboardSha256": "7de2fd8bf0d482c56906705ad67423326c75648f4544f7f49928c339399d6281"
+          "sha256": "a873d76e013e145c526337210ebe0f27f616d1a9b689637bded4ede6de4f38af",
+          "clipboardSha256": "b8cd51de2866b54cc7354b5caac1f6803ab426232499522bfa5534e2d3b2ce2b"
         },
         {
           "name": "query.rb",
@@ -900,21 +1102,21 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.2), then bundle exec. Every program passed with its expected output on the tmux releases listed. The two that attach a control client ran on tmux 3.7 and 3.7c only: the library refuses a control client below tmux 3.7, and both stop with UnsupportedFeatureError on 3.3a."
+      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.3), then bundle exec. Every program passed with its expected output on the tmux releases listed: the lowest release that this revision's manifest and capability table name for it, and tmux 3.7c. That is 3.3a for most programs, 3.6 for capture.rb and run_to_exit.rb, and 3.7 for the control programs (control.rb, async_control.rb) and the owned-program programs (owned_program.rb, owned_program_input.rb). tmux 3.3a, 3.6, 3.7 and 3.7c were built from their release tarballs."
     },
     {
       "port": "ruby",
       "page": "ports/ruby/reference/libtmux-selection-one_or_nil",
       "symbol": "LibTmux::Selection#one_or_nil",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
       "sourceFile": "examples/api/query.rb",
       "files": [
         {
           "name": "Gemfile",
           "block": 0,
-          "sha256": "6634416a9f2b1f3bafc69333bec5ee1a4cbd67e0ab7443e9c567f35498e20444",
-          "clipboardSha256": "7de2fd8bf0d482c56906705ad67423326c75648f4544f7f49928c339399d6281"
+          "sha256": "a873d76e013e145c526337210ebe0f27f616d1a9b689637bded4ede6de4f38af",
+          "clipboardSha256": "b8cd51de2866b54cc7354b5caac1f6803ab426232499522bfa5534e2d3b2ce2b"
         },
         {
           "name": "query.rb",
@@ -942,27 +1144,27 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.2), then bundle exec. Every program passed with its expected output on the tmux releases listed. The two that attach a control client ran on tmux 3.7 and 3.7c only: the library refuses a control client below tmux 3.7, and both stop with UnsupportedFeatureError on 3.3a."
+      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.3), then bundle exec. Every program passed with its expected output on the tmux releases listed: the lowest release that this revision's manifest and capability table name for it, and tmux 3.7c. That is 3.3a for most programs, 3.6 for capture.rb and run_to_exit.rb, and 3.7 for the control programs (control.rb, async_control.rb) and the owned-program programs (owned_program.rb, owned_program_input.rb). tmux 3.3a, 3.6, 3.7 and 3.7c were built from their release tarballs."
     },
     {
       "port": "ruby",
       "page": "ports/ruby/reference/libtmux-pane-send_text",
       "symbol": "LibTmux::Pane#send_text",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
       "sourceFile": "examples/api/capture.rb",
       "files": [
         {
           "name": "Gemfile",
           "block": 0,
-          "sha256": "6634416a9f2b1f3bafc69333bec5ee1a4cbd67e0ab7443e9c567f35498e20444",
-          "clipboardSha256": "7de2fd8bf0d482c56906705ad67423326c75648f4544f7f49928c339399d6281"
+          "sha256": "a873d76e013e145c526337210ebe0f27f616d1a9b689637bded4ede6de4f38af",
+          "clipboardSha256": "b8cd51de2866b54cc7354b5caac1f6803ab426232499522bfa5534e2d3b2ce2b"
         },
         {
           "name": "capture.rb",
           "block": 1,
-          "sha256": "2a01c09d0016c461fb6f4489cb726308ea0e698b929ea94dee51ed07f1b9d364",
-          "clipboardSha256": "521244808fe452271f7bbb4d1170f7cb988778050ee0987c367aafcb5ecdf258",
+          "sha256": "7ffb63e96131cfb8ac6d9aaf5fe07a36742b4a57a235beac9b9736d3eaa4d334",
+          "clipboardSha256": "2e788808b8beedd9bebc978a7c268bd90d4de77a9b840778bb3646678ac6450e",
           "sourceFile": "examples/api/capture.rb"
         }
       ],
@@ -974,35 +1176,35 @@
       ],
       "expectedOutputs": [
         [
-          "libtmux capture ready"
+          "Hello, Ada!"
         ]
       ],
       "runtime": "Ruby 4.0.7; Bundler 4.0.20",
       "tmuxVersions": [
-        "3.3a",
+        "3.6",
         "3.7c"
       ],
-      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.2), then bundle exec. Every program passed with its expected output on the tmux releases listed. The two that attach a control client ran on tmux 3.7 and 3.7c only: the library refuses a control client below tmux 3.7, and both stop with UnsupportedFeatureError on 3.3a."
+      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.3), then bundle exec. Every program passed with its expected output on the tmux releases listed: the lowest release that this revision's manifest and capability table name for it, and tmux 3.7c. That is 3.3a for most programs, 3.6 for capture.rb and run_to_exit.rb, and 3.7 for the control programs (control.rb, async_control.rb) and the owned-program programs (owned_program.rb, owned_program_input.rb). tmux 3.3a, 3.6, 3.7 and 3.7c were built from their release tarballs."
     },
     {
       "port": "ruby",
       "page": "ports/ruby/reference/libtmux-pane-send_keys",
       "symbol": "LibTmux::Pane#send_keys",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
       "sourceFile": "examples/api/capture.rb",
       "files": [
         {
           "name": "Gemfile",
           "block": 0,
-          "sha256": "6634416a9f2b1f3bafc69333bec5ee1a4cbd67e0ab7443e9c567f35498e20444",
-          "clipboardSha256": "7de2fd8bf0d482c56906705ad67423326c75648f4544f7f49928c339399d6281"
+          "sha256": "a873d76e013e145c526337210ebe0f27f616d1a9b689637bded4ede6de4f38af",
+          "clipboardSha256": "b8cd51de2866b54cc7354b5caac1f6803ab426232499522bfa5534e2d3b2ce2b"
         },
         {
           "name": "capture.rb",
           "block": 1,
-          "sha256": "2a01c09d0016c461fb6f4489cb726308ea0e698b929ea94dee51ed07f1b9d364",
-          "clipboardSha256": "521244808fe452271f7bbb4d1170f7cb988778050ee0987c367aafcb5ecdf258",
+          "sha256": "7ffb63e96131cfb8ac6d9aaf5fe07a36742b4a57a235beac9b9736d3eaa4d334",
+          "clipboardSha256": "2e788808b8beedd9bebc978a7c268bd90d4de77a9b840778bb3646678ac6450e",
           "sourceFile": "examples/api/capture.rb"
         }
       ],
@@ -1014,35 +1216,35 @@
       ],
       "expectedOutputs": [
         [
-          "libtmux capture ready"
+          "Hello, Ada!"
         ]
       ],
       "runtime": "Ruby 4.0.7; Bundler 4.0.20",
       "tmuxVersions": [
-        "3.3a",
+        "3.6",
         "3.7c"
       ],
-      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.2), then bundle exec. Every program passed with its expected output on the tmux releases listed. The two that attach a control client ran on tmux 3.7 and 3.7c only: the library refuses a control client below tmux 3.7, and both stop with UnsupportedFeatureError on 3.3a."
+      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.3), then bundle exec. Every program passed with its expected output on the tmux releases listed: the lowest release that this revision's manifest and capability table name for it, and tmux 3.7c. That is 3.3a for most programs, 3.6 for capture.rb and run_to_exit.rb, and 3.7 for the control programs (control.rb, async_control.rb) and the owned-program programs (owned_program.rb, owned_program_input.rb). tmux 3.3a, 3.6, 3.7 and 3.7c were built from their release tarballs."
     },
     {
       "port": "ruby",
       "page": "ports/ruby/reference/libtmux-pane-capture",
       "symbol": "LibTmux::Pane#capture",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
       "sourceFile": "examples/api/capture.rb",
       "files": [
         {
           "name": "Gemfile",
           "block": 0,
-          "sha256": "6634416a9f2b1f3bafc69333bec5ee1a4cbd67e0ab7443e9c567f35498e20444",
-          "clipboardSha256": "7de2fd8bf0d482c56906705ad67423326c75648f4544f7f49928c339399d6281"
+          "sha256": "a873d76e013e145c526337210ebe0f27f616d1a9b689637bded4ede6de4f38af",
+          "clipboardSha256": "b8cd51de2866b54cc7354b5caac1f6803ab426232499522bfa5534e2d3b2ce2b"
         },
         {
           "name": "capture.rb",
           "block": 1,
-          "sha256": "2a01c09d0016c461fb6f4489cb726308ea0e698b929ea94dee51ed07f1b9d364",
-          "clipboardSha256": "521244808fe452271f7bbb4d1170f7cb988778050ee0987c367aafcb5ecdf258",
+          "sha256": "7ffb63e96131cfb8ac6d9aaf5fe07a36742b4a57a235beac9b9736d3eaa4d334",
+          "clipboardSha256": "2e788808b8beedd9bebc978a7c268bd90d4de77a9b840778bb3646678ac6450e",
           "sourceFile": "examples/api/capture.rb"
         }
       ],
@@ -1054,29 +1256,69 @@
       ],
       "expectedOutputs": [
         [
-          "libtmux capture ready"
+          "Hello, Ada!"
         ]
       ],
       "runtime": "Ruby 4.0.7; Bundler 4.0.20",
       "tmuxVersions": [
-        "3.3a",
+        "3.6",
         "3.7c"
       ],
-      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.2), then bundle exec. Every program passed with its expected output on the tmux releases listed. The two that attach a control client ran on tmux 3.7 and 3.7c only: the library refuses a control client below tmux 3.7, and both stop with UnsupportedFeatureError on 3.3a."
+      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.3), then bundle exec. Every program passed with its expected output on the tmux releases listed: the lowest release that this revision's manifest and capability table name for it, and tmux 3.7c. That is 3.3a for most programs, 3.6 for capture.rb and run_to_exit.rb, and 3.7 for the control programs (control.rb, async_control.rb) and the owned-program programs (owned_program.rb, owned_program_input.rb). tmux 3.3a, 3.6, 3.7 and 3.7c were built from their release tarballs."
+    },
+    {
+      "port": "ruby",
+      "page": "ports/ruby/reference/libtmux-commandresult-text",
+      "symbol": "LibTmux::CommandResult#text",
+      "sourceRepository": "libtmux/libtmux-ruby",
+      "sourceRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
+      "sourceFile": "examples/api/capture.rb",
+      "files": [
+        {
+          "name": "Gemfile",
+          "block": 0,
+          "sha256": "a873d76e013e145c526337210ebe0f27f616d1a9b689637bded4ede6de4f38af",
+          "clipboardSha256": "b8cd51de2866b54cc7354b5caac1f6803ab426232499522bfa5534e2d3b2ce2b"
+        },
+        {
+          "name": "capture.rb",
+          "block": 1,
+          "sha256": "7ffb63e96131cfb8ac6d9aaf5fe07a36742b4a57a235beac9b9736d3eaa4d334",
+          "clipboardSha256": "2e788808b8beedd9bebc978a7c268bd90d4de77a9b840778bb3646678ac6450e",
+          "sourceFile": "examples/api/capture.rb"
+        }
+      ],
+      "consoleBlocks": [
+        2
+      ],
+      "shellRecipe": [
+        "bundle install && \\\n  bundle exec ruby capture.rb"
+      ],
+      "expectedOutputs": [
+        [
+          "Hello, Ada!"
+        ]
+      ],
+      "runtime": "Ruby 4.0.7; Bundler 4.0.20",
+      "tmuxVersions": [
+        "3.6",
+        "3.7c"
+      ],
+      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.3), then bundle exec. Every program passed with its expected output on the tmux releases listed: the lowest release that this revision's manifest and capability table name for it, and tmux 3.7c. That is 3.3a for most programs, 3.6 for capture.rb and run_to_exit.rb, and 3.7 for the control programs (control.rb, async_control.rb) and the owned-program programs (owned_program.rb, owned_program_input.rb). tmux 3.3a, 3.6, 3.7 and 3.7c were built from their release tarballs."
     },
     {
       "port": "ruby",
       "page": "ports/ruby/reference/libtmux-async-open",
       "symbol": "LibTmux::Async.open",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
       "sourceFile": "examples/api/async_scope.rb",
       "files": [
         {
           "name": "Gemfile",
           "block": 0,
-          "sha256": "ec914de21a8bdaa46750e8d80a27e458f9f382b80648753a2def886201e23df7",
-          "clipboardSha256": "04da340a4edcbdddde1a88e6190c4bb5b80cd5dcfcdcc5e853d44941b5b3fd4e"
+          "sha256": "551688c9d7e75080015c470c53ffc7729f28142d902005e88acfb1ac5c3139f0",
+          "clipboardSha256": "92b52ba6310830828e4f4132f13dcff07ed5408f45895e70602a47f5004168ad"
         },
         {
           "name": "async_scope.rb",
@@ -1103,21 +1345,21 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.2), then bundle exec. Every program passed with its expected output on the tmux releases listed. The two that attach a control client ran on tmux 3.7 and 3.7c only: the library refuses a control client below tmux 3.7, and both stop with UnsupportedFeatureError on 3.3a."
+      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.3), then bundle exec. Every program passed with its expected output on the tmux releases listed: the lowest release that this revision's manifest and capability table name for it, and tmux 3.7c. That is 3.3a for most programs, 3.6 for capture.rb and run_to_exit.rb, and 3.7 for the control programs (control.rb, async_control.rb) and the owned-program programs (owned_program.rb, owned_program_input.rb). tmux 3.3a, 3.6, 3.7 and 3.7c were built from their release tarballs."
     },
     {
       "port": "ruby",
       "page": "ports/ruby/reference/libtmux-async-controlconnection-events",
       "symbol": "LibTmux::Async::ControlConnection#events",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
       "sourceFile": "examples/api/async_control.rb",
       "files": [
         {
           "name": "Gemfile",
           "block": 0,
-          "sha256": "ec914de21a8bdaa46750e8d80a27e458f9f382b80648753a2def886201e23df7",
-          "clipboardSha256": "04da340a4edcbdddde1a88e6190c4bb5b80cd5dcfcdcc5e853d44941b5b3fd4e"
+          "sha256": "551688c9d7e75080015c470c53ffc7729f28142d902005e88acfb1ac5c3139f0",
+          "clipboardSha256": "92b52ba6310830828e4f4132f13dcff07ed5408f45895e70602a47f5004168ad"
         },
         {
           "name": "async_control.rb",
@@ -1144,21 +1386,21 @@
         "3.7",
         "3.7c"
       ],
-      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.2), then bundle exec. Every program passed with its expected output on the tmux releases listed. The two that attach a control client ran on tmux 3.7 and 3.7c only: the library refuses a control client below tmux 3.7, and both stop with UnsupportedFeatureError on 3.3a."
+      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.3), then bundle exec. Every program passed with its expected output on the tmux releases listed: the lowest release that this revision's manifest and capability table name for it, and tmux 3.7c. That is 3.3a for most programs, 3.6 for capture.rb and run_to_exit.rb, and 3.7 for the control programs (control.rb, async_control.rb) and the owned-program programs (owned_program.rb, owned_program_input.rb). tmux 3.3a, 3.6, 3.7 and 3.7c were built from their release tarballs."
     },
     {
       "port": "ruby",
       "page": "ports/ruby/reference/libtmux-async-controlsubscription-next",
       "symbol": "LibTmux::Async::ControlSubscription#next",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
       "sourceFile": "examples/api/async_control.rb",
       "files": [
         {
           "name": "Gemfile",
           "block": 0,
-          "sha256": "ec914de21a8bdaa46750e8d80a27e458f9f382b80648753a2def886201e23df7",
-          "clipboardSha256": "04da340a4edcbdddde1a88e6190c4bb5b80cd5dcfcdcc5e853d44941b5b3fd4e"
+          "sha256": "551688c9d7e75080015c470c53ffc7729f28142d902005e88acfb1ac5c3139f0",
+          "clipboardSha256": "92b52ba6310830828e4f4132f13dcff07ed5408f45895e70602a47f5004168ad"
         },
         {
           "name": "async_control.rb",
@@ -1185,21 +1427,21 @@
         "3.7",
         "3.7c"
       ],
-      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.2), then bundle exec. Every program passed with its expected output on the tmux releases listed. The two that attach a control client ran on tmux 3.7 and 3.7c only: the library refuses a control client below tmux 3.7, and both stop with UnsupportedFeatureError on 3.3a."
+      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.3), then bundle exec. Every program passed with its expected output on the tmux releases listed: the lowest release that this revision's manifest and capability table name for it, and tmux 3.7c. That is 3.3a for most programs, 3.6 for capture.rb and run_to_exit.rb, and 3.7 for the control programs (control.rb, async_control.rb) and the owned-program programs (owned_program.rb, owned_program_input.rb). tmux 3.3a, 3.6, 3.7 and 3.7c were built from their release tarballs."
     },
     {
       "port": "ruby",
       "page": "ports/ruby/reference/libtmux-async-scope-map",
       "symbol": "LibTmux::Async::Scope#map",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
       "sourceFile": "examples/api/async_scope.rb",
       "files": [
         {
           "name": "Gemfile",
           "block": 0,
-          "sha256": "ec914de21a8bdaa46750e8d80a27e458f9f382b80648753a2def886201e23df7",
-          "clipboardSha256": "04da340a4edcbdddde1a88e6190c4bb5b80cd5dcfcdcc5e853d44941b5b3fd4e"
+          "sha256": "551688c9d7e75080015c470c53ffc7729f28142d902005e88acfb1ac5c3139f0",
+          "clipboardSha256": "92b52ba6310830828e4f4132f13dcff07ed5408f45895e70602a47f5004168ad"
         },
         {
           "name": "async_scope.rb",
@@ -1226,21 +1468,21 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.2), then bundle exec. Every program passed with its expected output on the tmux releases listed. The two that attach a control client ran on tmux 3.7 and 3.7c only: the library refuses a control client below tmux 3.7, and both stop with UnsupportedFeatureError on 3.3a."
+      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.3), then bundle exec. Every program passed with its expected output on the tmux releases listed: the lowest release that this revision's manifest and capability table name for it, and tmux 3.7c. That is 3.3a for most programs, 3.6 for capture.rb and run_to_exit.rb, and 3.7 for the control programs (control.rb, async_control.rb) and the owned-program programs (owned_program.rb, owned_program_input.rb). tmux 3.3a, 3.6, 3.7 and 3.7c were built from their release tarballs."
     },
     {
       "port": "ruby",
       "page": "ports/ruby/reference/libtmux-async-server-open_control",
       "symbol": "LibTmux::Async::Server#open_control",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
       "sourceFile": "examples/api/async_control.rb",
       "files": [
         {
           "name": "Gemfile",
           "block": 0,
-          "sha256": "ec914de21a8bdaa46750e8d80a27e458f9f382b80648753a2def886201e23df7",
-          "clipboardSha256": "04da340a4edcbdddde1a88e6190c4bb5b80cd5dcfcdcc5e853d44941b5b3fd4e"
+          "sha256": "551688c9d7e75080015c470c53ffc7729f28142d902005e88acfb1ac5c3139f0",
+          "clipboardSha256": "92b52ba6310830828e4f4132f13dcff07ed5408f45895e70602a47f5004168ad"
         },
         {
           "name": "async_control.rb",
@@ -1267,21 +1509,21 @@
         "3.7",
         "3.7c"
       ],
-      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.2), then bundle exec. Every program passed with its expected output on the tmux releases listed. The two that attach a control client ran on tmux 3.7 and 3.7c only: the library refuses a control client below tmux 3.7, and both stop with UnsupportedFeatureError on 3.3a."
+      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.3), then bundle exec. Every program passed with its expected output on the tmux releases listed: the lowest release that this revision's manifest and capability table name for it, and tmux 3.7c. That is 3.3a for most programs, 3.6 for capture.rb and run_to_exit.rb, and 3.7 for the control programs (control.rb, async_control.rb) and the owned-program programs (owned_program.rb, owned_program_input.rb). tmux 3.3a, 3.6, 3.7 and 3.7c were built from their release tarballs."
     },
     {
       "port": "ruby",
       "page": "ports/ruby/reference/libtmux-async-server-run",
       "symbol": "LibTmux::Async::Server#run",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
       "sourceFile": "examples/api/async_run.rb",
       "files": [
         {
           "name": "Gemfile",
           "block": 0,
-          "sha256": "ec914de21a8bdaa46750e8d80a27e458f9f382b80648753a2def886201e23df7",
-          "clipboardSha256": "04da340a4edcbdddde1a88e6190c4bb5b80cd5dcfcdcc5e853d44941b5b3fd4e"
+          "sha256": "551688c9d7e75080015c470c53ffc7729f28142d902005e88acfb1ac5c3139f0",
+          "clipboardSha256": "92b52ba6310830828e4f4132f13dcff07ed5408f45895e70602a47f5004168ad"
         },
         {
           "name": "async_run.rb",
@@ -1308,21 +1550,21 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.2), then bundle exec. Every program passed with its expected output on the tmux releases listed. The two that attach a control client ran on tmux 3.7 and 3.7c only: the library refuses a control client below tmux 3.7, and both stop with UnsupportedFeatureError on 3.3a."
+      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.3), then bundle exec. Every program passed with its expected output on the tmux releases listed: the lowest release that this revision's manifest and capability table name for it, and tmux 3.7c. That is 3.3a for most programs, 3.6 for capture.rb and run_to_exit.rb, and 3.7 for the control programs (control.rb, async_control.rb) and the owned-program programs (owned_program.rb, owned_program_input.rb). tmux 3.3a, 3.6, 3.7 and 3.7c were built from their release tarballs."
     },
     {
       "port": "ruby",
       "page": "ports/ruby/reference/libtmux-async-server-wait_for",
       "symbol": "LibTmux::Async::Server#wait_for",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
       "sourceFile": "examples/api/async_run.rb",
       "files": [
         {
           "name": "Gemfile",
           "block": 0,
-          "sha256": "ec914de21a8bdaa46750e8d80a27e458f9f382b80648753a2def886201e23df7",
-          "clipboardSha256": "04da340a4edcbdddde1a88e6190c4bb5b80cd5dcfcdcc5e853d44941b5b3fd4e"
+          "sha256": "551688c9d7e75080015c470c53ffc7729f28142d902005e88acfb1ac5c3139f0",
+          "clipboardSha256": "92b52ba6310830828e4f4132f13dcff07ed5408f45895e70602a47f5004168ad"
         },
         {
           "name": "async_run.rb",
@@ -1349,27 +1591,27 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.2), then bundle exec. Every program passed with its expected output on the tmux releases listed. The two that attach a control client ran on tmux 3.7 and 3.7c only: the library refuses a control client below tmux 3.7, and both stop with UnsupportedFeatureError on 3.3a."
+      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.3), then bundle exec. Every program passed with its expected output on the tmux releases listed: the lowest release that this revision's manifest and capability table name for it, and tmux 3.7c. That is 3.3a for most programs, 3.6 for capture.rb and run_to_exit.rb, and 3.7 for the control programs (control.rb, async_control.rb) and the owned-program programs (owned_program.rb, owned_program_input.rb). tmux 3.3a, 3.6, 3.7 and 3.7c were built from their release tarballs."
     },
     {
       "port": "ruby",
       "page": "ports/ruby/reference/libtmux-cancellation-cancel",
       "symbol": "LibTmux::Cancellation#cancel",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
       "sourceFile": "examples/api/cancellation.rb",
       "files": [
         {
           "name": "Gemfile",
           "block": 0,
-          "sha256": "6634416a9f2b1f3bafc69333bec5ee1a4cbd67e0ab7443e9c567f35498e20444",
-          "clipboardSha256": "7de2fd8bf0d482c56906705ad67423326c75648f4544f7f49928c339399d6281"
+          "sha256": "a873d76e013e145c526337210ebe0f27f616d1a9b689637bded4ede6de4f38af",
+          "clipboardSha256": "b8cd51de2866b54cc7354b5caac1f6803ab426232499522bfa5534e2d3b2ce2b"
         },
         {
           "name": "cancellation.rb",
           "block": 1,
-          "sha256": "d634dc918c7127c18700ab5793d7af5a798941e06a4d8f6dace7b9e5da7af670",
-          "clipboardSha256": "d3320693b108ce8a7b4fa4651692a0802c7cb00ec0542809cb1433ce81e4fc99",
+          "sha256": "7e252bae2856724d163a08d32c98c8484adde857a990b7dce2ffe4aa49f73e5f",
+          "clipboardSha256": "2acaea6ab4cb84a0347e66b25d88104f8b10572b85fd584838039b203340dace",
           "sourceFile": "examples/api/cancellation.rb"
         }
       ],
@@ -1390,27 +1632,27 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.2), then bundle exec. Every program passed with its expected output on the tmux releases listed. The two that attach a control client ran on tmux 3.7 and 3.7c only: the library refuses a control client below tmux 3.7, and both stop with UnsupportedFeatureError on 3.3a."
+      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.3), then bundle exec. Every program passed with its expected output on the tmux releases listed: the lowest release that this revision's manifest and capability table name for it, and tmux 3.7c. That is 3.3a for most programs, 3.6 for capture.rb and run_to_exit.rb, and 3.7 for the control programs (control.rb, async_control.rb) and the owned-program programs (owned_program.rb, owned_program_input.rb). tmux 3.3a, 3.6, 3.7 and 3.7c were built from their release tarballs."
     },
     {
       "port": "ruby",
       "page": "ports/ruby/reference/libtmux-cancellation-close",
       "symbol": "LibTmux::Cancellation#close",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
       "sourceFile": "examples/api/cancellation.rb",
       "files": [
         {
           "name": "Gemfile",
           "block": 0,
-          "sha256": "6634416a9f2b1f3bafc69333bec5ee1a4cbd67e0ab7443e9c567f35498e20444",
-          "clipboardSha256": "7de2fd8bf0d482c56906705ad67423326c75648f4544f7f49928c339399d6281"
+          "sha256": "a873d76e013e145c526337210ebe0f27f616d1a9b689637bded4ede6de4f38af",
+          "clipboardSha256": "b8cd51de2866b54cc7354b5caac1f6803ab426232499522bfa5534e2d3b2ce2b"
         },
         {
           "name": "cancellation.rb",
           "block": 1,
-          "sha256": "d634dc918c7127c18700ab5793d7af5a798941e06a4d8f6dace7b9e5da7af670",
-          "clipboardSha256": "d3320693b108ce8a7b4fa4651692a0802c7cb00ec0542809cb1433ce81e4fc99",
+          "sha256": "7e252bae2856724d163a08d32c98c8484adde857a990b7dce2ffe4aa49f73e5f",
+          "clipboardSha256": "2acaea6ab4cb84a0347e66b25d88104f8b10572b85fd584838039b203340dace",
           "sourceFile": "examples/api/cancellation.rb"
         }
       ],
@@ -1431,27 +1673,27 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.2), then bundle exec. Every program passed with its expected output on the tmux releases listed. The two that attach a control client ran on tmux 3.7 and 3.7c only: the library refuses a control client below tmux 3.7, and both stop with UnsupportedFeatureError on 3.3a."
+      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.3), then bundle exec. Every program passed with its expected output on the tmux releases listed: the lowest release that this revision's manifest and capability table name for it, and tmux 3.7c. That is 3.3a for most programs, 3.6 for capture.rb and run_to_exit.rb, and 3.7 for the control programs (control.rb, async_control.rb) and the owned-program programs (owned_program.rb, owned_program_input.rb). tmux 3.3a, 3.6, 3.7 and 3.7c were built from their release tarballs."
     },
     {
       "port": "ruby",
       "page": "ports/ruby/reference/libtmux-cancellation-new",
       "symbol": "LibTmux::Cancellation.new",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
       "sourceFile": "examples/api/cancellation.rb",
       "files": [
         {
           "name": "Gemfile",
           "block": 0,
-          "sha256": "6634416a9f2b1f3bafc69333bec5ee1a4cbd67e0ab7443e9c567f35498e20444",
-          "clipboardSha256": "7de2fd8bf0d482c56906705ad67423326c75648f4544f7f49928c339399d6281"
+          "sha256": "a873d76e013e145c526337210ebe0f27f616d1a9b689637bded4ede6de4f38af",
+          "clipboardSha256": "b8cd51de2866b54cc7354b5caac1f6803ab426232499522bfa5534e2d3b2ce2b"
         },
         {
           "name": "cancellation.rb",
           "block": 1,
-          "sha256": "d634dc918c7127c18700ab5793d7af5a798941e06a4d8f6dace7b9e5da7af670",
-          "clipboardSha256": "d3320693b108ce8a7b4fa4651692a0802c7cb00ec0542809cb1433ce81e4fc99",
+          "sha256": "7e252bae2856724d163a08d32c98c8484adde857a990b7dce2ffe4aa49f73e5f",
+          "clipboardSha256": "2acaea6ab4cb84a0347e66b25d88104f8b10572b85fd584838039b203340dace",
           "sourceFile": "examples/api/cancellation.rb"
         }
       ],
@@ -1472,21 +1714,21 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.2), then bundle exec. Every program passed with its expected output on the tmux releases listed. The two that attach a control client ran on tmux 3.7 and 3.7c only: the library refuses a control client below tmux 3.7, and both stop with UnsupportedFeatureError on 3.3a."
+      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.3), then bundle exec. Every program passed with its expected output on the tmux releases listed: the lowest release that this revision's manifest and capability table name for it, and tmux 3.7c. That is 3.3a for most programs, 3.6 for capture.rb and run_to_exit.rb, and 3.7 for the control programs (control.rb, async_control.rb) and the owned-program programs (owned_program.rb, owned_program_input.rb). tmux 3.3a, 3.6, 3.7 and 3.7c were built from their release tarballs."
     },
     {
       "port": "ruby",
       "page": "ports/ruby/reference/libtmux-controlconnection-exchange",
       "symbol": "LibTmux::ControlConnection#exchange",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
       "sourceFile": "examples/api/control.rb",
       "files": [
         {
           "name": "Gemfile",
           "block": 0,
-          "sha256": "6634416a9f2b1f3bafc69333bec5ee1a4cbd67e0ab7443e9c567f35498e20444",
-          "clipboardSha256": "7de2fd8bf0d482c56906705ad67423326c75648f4544f7f49928c339399d6281"
+          "sha256": "a873d76e013e145c526337210ebe0f27f616d1a9b689637bded4ede6de4f38af",
+          "clipboardSha256": "b8cd51de2866b54cc7354b5caac1f6803ab426232499522bfa5534e2d3b2ce2b"
         },
         {
           "name": "control.rb",
@@ -1513,21 +1755,21 @@
         "3.7",
         "3.7c"
       ],
-      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.2), then bundle exec. Every program passed with its expected output on the tmux releases listed. The two that attach a control client ran on tmux 3.7 and 3.7c only: the library refuses a control client below tmux 3.7, and both stop with UnsupportedFeatureError on 3.3a."
+      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.3), then bundle exec. Every program passed with its expected output on the tmux releases listed: the lowest release that this revision's manifest and capability table name for it, and tmux 3.7c. That is 3.3a for most programs, 3.6 for capture.rb and run_to_exit.rb, and 3.7 for the control programs (control.rb, async_control.rb) and the owned-program programs (owned_program.rb, owned_program_input.rb). tmux 3.3a, 3.6, 3.7 and 3.7c were built from their release tarballs."
     },
     {
       "port": "ruby",
       "page": "ports/ruby/reference/libtmux-controlconnection-subscribe",
       "symbol": "LibTmux::ControlConnection#subscribe",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
       "sourceFile": "examples/api/control.rb",
       "files": [
         {
           "name": "Gemfile",
           "block": 0,
-          "sha256": "6634416a9f2b1f3bafc69333bec5ee1a4cbd67e0ab7443e9c567f35498e20444",
-          "clipboardSha256": "7de2fd8bf0d482c56906705ad67423326c75648f4544f7f49928c339399d6281"
+          "sha256": "a873d76e013e145c526337210ebe0f27f616d1a9b689637bded4ede6de4f38af",
+          "clipboardSha256": "b8cd51de2866b54cc7354b5caac1f6803ab426232499522bfa5534e2d3b2ce2b"
         },
         {
           "name": "control.rb",
@@ -1554,21 +1796,21 @@
         "3.7",
         "3.7c"
       ],
-      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.2), then bundle exec. Every program passed with its expected output on the tmux releases listed. The two that attach a control client ran on tmux 3.7 and 3.7c only: the library refuses a control client below tmux 3.7, and both stop with UnsupportedFeatureError on 3.3a."
+      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.3), then bundle exec. Every program passed with its expected output on the tmux releases listed: the lowest release that this revision's manifest and capability table name for it, and tmux 3.7c. That is 3.3a for most programs, 3.6 for capture.rb and run_to_exit.rb, and 3.7 for the control programs (control.rb, async_control.rb) and the owned-program programs (owned_program.rb, owned_program_input.rb). tmux 3.3a, 3.6, 3.7 and 3.7c were built from their release tarballs."
     },
     {
       "port": "ruby",
       "page": "ports/ruby/reference/libtmux-controlsubscription-next",
       "symbol": "LibTmux::ControlSubscription#next",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
       "sourceFile": "examples/api/control.rb",
       "files": [
         {
           "name": "Gemfile",
           "block": 0,
-          "sha256": "6634416a9f2b1f3bafc69333bec5ee1a4cbd67e0ab7443e9c567f35498e20444",
-          "clipboardSha256": "7de2fd8bf0d482c56906705ad67423326c75648f4544f7f49928c339399d6281"
+          "sha256": "a873d76e013e145c526337210ebe0f27f616d1a9b689637bded4ede6de4f38af",
+          "clipboardSha256": "b8cd51de2866b54cc7354b5caac1f6803ab426232499522bfa5534e2d3b2ce2b"
         },
         {
           "name": "control.rb",
@@ -1595,21 +1837,182 @@
         "3.7",
         "3.7c"
       ],
-      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.2), then bundle exec. Every program passed with its expected output on the tmux releases listed. The two that attach a control client ran on tmux 3.7 and 3.7c only: the library refuses a control client below tmux 3.7, and both stop with UnsupportedFeatureError on 3.3a."
+      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.3), then bundle exec. Every program passed with its expected output on the tmux releases listed: the lowest release that this revision's manifest and capability table name for it, and tmux 3.7c. That is 3.3a for most programs, 3.6 for capture.rb and run_to_exit.rb, and 3.7 for the control programs (control.rb, async_control.rb) and the owned-program programs (owned_program.rb, owned_program_input.rb). tmux 3.3a, 3.6, 3.7 and 3.7c were built from their release tarballs."
+    },
+    {
+      "port": "ruby",
+      "page": "ports/ruby/reference/libtmux-window-rename",
+      "symbol": "LibTmux::Window#rename",
+      "sourceRepository": "libtmux/libtmux-ruby",
+      "sourceRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
+      "sourceFile": "examples/api/control.rb",
+      "files": [
+        {
+          "name": "Gemfile",
+          "block": 0,
+          "sha256": "a873d76e013e145c526337210ebe0f27f616d1a9b689637bded4ede6de4f38af",
+          "clipboardSha256": "b8cd51de2866b54cc7354b5caac1f6803ab426232499522bfa5534e2d3b2ce2b"
+        },
+        {
+          "name": "control.rb",
+          "block": 1,
+          "sha256": "9efd650c244183fe8e67b3e7d362f2ca4e894dcb751c1a90ba2f1677b5c803bc",
+          "clipboardSha256": "c7b13db1cdfed61dd8ea4dbd5a9c5bd7469e49264018c0c6d6b8362e2c384e78",
+          "sourceFile": "examples/api/control.rb"
+        }
+      ],
+      "consoleBlocks": [
+        2
+      ],
+      "shellRecipe": [
+        "bundle install && \\\n  bundle exec ruby control.rb"
+      ],
+      "expectedOutputs": [
+        [
+          "reply: ready",
+          "event: %window-renamed @0 renamed"
+        ]
+      ],
+      "runtime": "Ruby 4.0.7; Bundler 4.0.20",
+      "tmuxVersions": [
+        "3.7",
+        "3.7c"
+      ],
+      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.3), then bundle exec. Every program passed with its expected output on the tmux releases listed: the lowest release that this revision's manifest and capability table name for it, and tmux 3.7c. That is 3.3a for most programs, 3.6 for capture.rb and run_to_exit.rb, and 3.7 for the control programs (control.rb, async_control.rb) and the owned-program programs (owned_program.rb, owned_program_input.rb). tmux 3.3a, 3.6, 3.7 and 3.7c were built from their release tarballs."
+    },
+    {
+      "port": "ruby",
+      "page": "ports/ruby/reference/libtmux-windowlink-move",
+      "symbol": "LibTmux::WindowLink#move",
+      "sourceRepository": "libtmux/libtmux-ruby",
+      "sourceRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
+      "sourceFile": "examples/api/move_window.rb",
+      "files": [
+        {
+          "name": "Gemfile",
+          "block": 0,
+          "sha256": "a873d76e013e145c526337210ebe0f27f616d1a9b689637bded4ede6de4f38af",
+          "clipboardSha256": "b8cd51de2866b54cc7354b5caac1f6803ab426232499522bfa5534e2d3b2ce2b"
+        },
+        {
+          "name": "move_window.rb",
+          "block": 1,
+          "sha256": "c74aa9cf227802d7e06a44bb994838274c44006300f4f9c5a934d52718dd8c36",
+          "clipboardSha256": "bbb0fa8b6da382a944fbe2b6e79967a5cda2f933713b078b08c4b64b3557844b",
+          "sourceFile": "examples/api/move_window.rb"
+        }
+      ],
+      "consoleBlocks": [
+        2
+      ],
+      "shellRecipe": [
+        "bundle install && \\\n  bundle exec ruby move_window.rb"
+      ],
+      "expectedOutputs": [
+        [
+          "Window @0 is at index 7"
+        ]
+      ],
+      "runtime": "Ruby 4.0.7; Bundler 4.0.20",
+      "tmuxVersions": [
+        "3.3a",
+        "3.7c"
+      ],
+      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.3), then bundle exec. Every program passed with its expected output on the tmux releases listed: the lowest release that this revision's manifest and capability table name for it, and tmux 3.7c. That is 3.3a for most programs, 3.6 for capture.rb and run_to_exit.rb, and 3.7 for the control programs (control.rb, async_control.rb) and the owned-program programs (owned_program.rb, owned_program_input.rb). tmux 3.3a, 3.6, 3.7 and 3.7c were built from their release tarballs."
+    },
+    {
+      "port": "ruby",
+      "page": "ports/ruby/reference/libtmux-window-select_layout",
+      "symbol": "LibTmux::Window#select_layout",
+      "sourceRepository": "libtmux/libtmux-ruby",
+      "sourceRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
+      "sourceFile": "examples/api/select_layout.rb",
+      "files": [
+        {
+          "name": "Gemfile",
+          "block": 0,
+          "sha256": "a873d76e013e145c526337210ebe0f27f616d1a9b689637bded4ede6de4f38af",
+          "clipboardSha256": "b8cd51de2866b54cc7354b5caac1f6803ab426232499522bfa5534e2d3b2ce2b"
+        },
+        {
+          "name": "select_layout.rb",
+          "block": 1,
+          "sha256": "33821cafb2afe3f3bc4251a31412375d648e4e4b2dfbb2fb5e534bb0e2d7edc2",
+          "clipboardSha256": "56eec03100a7c138c2141271ed08ccf2104d91ab4ac6c119fcabb9d0b4210453",
+          "sourceFile": "examples/api/select_layout.rb"
+        }
+      ],
+      "consoleBlocks": [
+        2
+      ],
+      "shellRecipe": [
+        "bundle install && \\\n  bundle exec ruby select_layout.rb"
+      ],
+      "expectedOutputs": [
+        [
+          "Pane widths: 40, 40"
+        ]
+      ],
+      "runtime": "Ruby 4.0.7; Bundler 4.0.20",
+      "tmuxVersions": [
+        "3.3a",
+        "3.7c"
+      ],
+      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.3), then bundle exec. Every program passed with its expected output on the tmux releases listed: the lowest release that this revision's manifest and capability table name for it, and tmux 3.7c. That is 3.3a for most programs, 3.6 for capture.rb and run_to_exit.rb, and 3.7 for the control programs (control.rb, async_control.rb) and the owned-program programs (owned_program.rb, owned_program_input.rb). tmux 3.3a, 3.6, 3.7 and 3.7c were built from their release tarballs."
+    },
+    {
+      "port": "ruby",
+      "page": "ports/ruby/reference/libtmux-panesnapshot-dead_status",
+      "symbol": "LibTmux::PaneSnapshot#dead_status",
+      "sourceRepository": "libtmux/libtmux-ruby",
+      "sourceRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
+      "sourceFile": "examples/api/run_to_exit.rb",
+      "files": [
+        {
+          "name": "Gemfile",
+          "block": 0,
+          "sha256": "a873d76e013e145c526337210ebe0f27f616d1a9b689637bded4ede6de4f38af",
+          "clipboardSha256": "b8cd51de2866b54cc7354b5caac1f6803ab426232499522bfa5534e2d3b2ce2b"
+        },
+        {
+          "name": "run_to_exit.rb",
+          "block": 1,
+          "sha256": "3eb70662f4d4df1346c9728f0f0b5f98dd3e9aad6f8b8072de69d2c0452f097f",
+          "clipboardSha256": "0db78489c8819edf480861ef8bc722ef425bc810b3aa79243b5174b3877b42a4",
+          "sourceFile": "examples/api/run_to_exit.rb"
+        }
+      ],
+      "consoleBlocks": [
+        2
+      ],
+      "shellRecipe": [
+        "bundle install && \\\n  bundle exec ruby run_to_exit.rb"
+      ],
+      "expectedOutputs": [
+        [
+          "Exit 7: Missing résumé"
+        ]
+      ],
+      "runtime": "Ruby 4.0.7; Bundler 4.0.20",
+      "tmuxVersions": [
+        "3.6",
+        "3.7c"
+      ],
+      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.3), then bundle exec. Every program passed with its expected output on the tmux releases listed: the lowest release that this revision's manifest and capability table name for it, and tmux 3.7c. That is 3.3a for most programs, 3.6 for capture.rb and run_to_exit.rb, and 3.7 for the control programs (control.rb, async_control.rb) and the owned-program programs (owned_program.rb, owned_program_input.rb). tmux 3.3a, 3.6, 3.7 and 3.7c were built from their release tarballs."
     },
     {
       "port": "ruby",
       "page": "ports/ruby/reference/libtmux-hooks-get",
       "symbol": "LibTmux::Hooks#get",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
       "sourceFile": "examples/api/options.rb",
       "files": [
         {
           "name": "Gemfile",
           "block": 0,
-          "sha256": "6634416a9f2b1f3bafc69333bec5ee1a4cbd67e0ab7443e9c567f35498e20444",
-          "clipboardSha256": "7de2fd8bf0d482c56906705ad67423326c75648f4544f7f49928c339399d6281"
+          "sha256": "a873d76e013e145c526337210ebe0f27f616d1a9b689637bded4ede6de4f38af",
+          "clipboardSha256": "b8cd51de2866b54cc7354b5caac1f6803ab426232499522bfa5534e2d3b2ce2b"
         },
         {
           "name": "options.rb",
@@ -1637,21 +2040,190 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.2), then bundle exec. Every program passed with its expected output on the tmux releases listed. The two that attach a control client ran on tmux 3.7 and 3.7c only: the library refuses a control client below tmux 3.7, and both stop with UnsupportedFeatureError on 3.3a."
+      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.3), then bundle exec. Every program passed with its expected output on the tmux releases listed: the lowest release that this revision's manifest and capability table name for it, and tmux 3.7c. That is 3.3a for most programs, 3.6 for capture.rb and run_to_exit.rb, and 3.7 for the control programs (control.rb, async_control.rb) and the owned-program programs (owned_program.rb, owned_program_input.rb). tmux 3.3a, 3.6, 3.7 and 3.7c were built from their release tarballs."
+    },
+    {
+      "port": "ruby",
+      "page": "ports/ruby/reference/libtmux-pane-wait_for_text",
+      "symbol": "LibTmux::Pane#wait_for_text",
+      "sourceRepository": "libtmux/libtmux-ruby",
+      "sourceRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
+      "sourceFile": "examples/api/text_wait.rb",
+      "files": [
+        {
+          "name": "Gemfile",
+          "block": 0,
+          "sha256": "a873d76e013e145c526337210ebe0f27f616d1a9b689637bded4ede6de4f38af",
+          "clipboardSha256": "b8cd51de2866b54cc7354b5caac1f6803ab426232499522bfa5534e2d3b2ce2b"
+        },
+        {
+          "name": "text_wait.rb",
+          "block": 1,
+          "sha256": "b64f208eece85c98ffc77314962a11bafe05f1402b41e0b23805268e2d611096",
+          "clipboardSha256": "d66f656929ffea68696357d834cdf87ff76efefbb9a50ff53bef2b37dd81c8db",
+          "sourceFile": "examples/api/text_wait.rb"
+        }
+      ],
+      "consoleBlocks": [
+        2
+      ],
+      "shellRecipe": [
+        "bundle install && \\\n  bundle exec ruby text_wait.rb"
+      ],
+      "expectedOutputs": [
+        [
+          "Reply from the fixture"
+        ]
+      ],
+      "runtime": "Ruby 4.0.7; Bundler 4.0.20",
+      "tmuxVersions": [
+        "3.3a",
+        "3.7c"
+      ],
+      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.3), then bundle exec. Every program passed with its expected output on the tmux releases listed: the lowest release that this revision's manifest and capability table name for it, and tmux 3.7c. That is 3.3a for most programs, 3.6 for capture.rb and run_to_exit.rb, and 3.7 for the control programs (control.rb, async_control.rb) and the owned-program programs (owned_program.rb, owned_program_input.rb). tmux 3.3a, 3.6, 3.7 and 3.7c were built from their release tarballs."
+    },
+    {
+      "port": "ruby",
+      "page": "ports/ruby/reference/libtmux-optioncatalog-tmux_version",
+      "symbol": "LibTmux::OptionCatalog.tmux_version",
+      "sourceRepository": "libtmux/libtmux-ruby",
+      "sourceRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
+      "sourceFile": "examples/api/option_catalog.rb",
+      "files": [
+        {
+          "name": "Gemfile",
+          "block": 0,
+          "sha256": "a873d76e013e145c526337210ebe0f27f616d1a9b689637bded4ede6de4f38af",
+          "clipboardSha256": "b8cd51de2866b54cc7354b5caac1f6803ab426232499522bfa5534e2d3b2ce2b"
+        },
+        {
+          "name": "option_catalog.rb",
+          "block": 1,
+          "sha256": "eaa0de4ff967448d69f555fe26a9fde4e84428754c7ea67380094d611379dfa8",
+          "clipboardSha256": "c916b54b938c23f6c47d334ae99c2a4b53ee303784c3d33452d72a87138f0669",
+          "sourceFile": "examples/api/option_catalog.rb"
+        }
+      ],
+      "consoleBlocks": [
+        2
+      ],
+      "shellRecipe": [
+        "bundle install && \\\n  bundle exec ruby option_catalog.rb"
+      ],
+      "expectedOutputs": [
+        [
+          "tmux source: 3.8",
+          "history-limit: number, session, 0..2147483647",
+          "status-position: top, bottom",
+          "pane-created: window, pane"
+        ]
+      ],
+      "runtime": "Ruby 4.0.7; Bundler 4.0.20",
+      "tmuxVersions": [
+        "3.3a",
+        "3.7c"
+      ],
+      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.3), then bundle exec. Every program passed with its expected output on the tmux releases listed: the lowest release that this revision's manifest and capability table name for it, and tmux 3.7c. That is 3.3a for most programs, 3.6 for capture.rb and run_to_exit.rb, and 3.7 for the control programs (control.rb, async_control.rb) and the owned-program programs (owned_program.rb, owned_program_input.rb). tmux 3.3a, 3.6, 3.7 and 3.7c were built from their release tarballs."
+    },
+    {
+      "port": "ruby",
+      "page": "ports/ruby/reference/libtmux-optioncatalog-options",
+      "symbol": "LibTmux::OptionCatalog.options",
+      "sourceRepository": "libtmux/libtmux-ruby",
+      "sourceRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
+      "sourceFile": "examples/api/option_catalog.rb",
+      "files": [
+        {
+          "name": "Gemfile",
+          "block": 0,
+          "sha256": "a873d76e013e145c526337210ebe0f27f616d1a9b689637bded4ede6de4f38af",
+          "clipboardSha256": "b8cd51de2866b54cc7354b5caac1f6803ab426232499522bfa5534e2d3b2ce2b"
+        },
+        {
+          "name": "option_catalog.rb",
+          "block": 1,
+          "sha256": "eaa0de4ff967448d69f555fe26a9fde4e84428754c7ea67380094d611379dfa8",
+          "clipboardSha256": "c916b54b938c23f6c47d334ae99c2a4b53ee303784c3d33452d72a87138f0669",
+          "sourceFile": "examples/api/option_catalog.rb"
+        }
+      ],
+      "consoleBlocks": [
+        2
+      ],
+      "shellRecipe": [
+        "bundle install && \\\n  bundle exec ruby option_catalog.rb"
+      ],
+      "expectedOutputs": [
+        [
+          "tmux source: 3.8",
+          "history-limit: number, session, 0..2147483647",
+          "status-position: top, bottom",
+          "pane-created: window, pane"
+        ]
+      ],
+      "runtime": "Ruby 4.0.7; Bundler 4.0.20",
+      "tmuxVersions": [
+        "3.3a",
+        "3.7c"
+      ],
+      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.3), then bundle exec. Every program passed with its expected output on the tmux releases listed: the lowest release that this revision's manifest and capability table name for it, and tmux 3.7c. That is 3.3a for most programs, 3.6 for capture.rb and run_to_exit.rb, and 3.7 for the control programs (control.rb, async_control.rb) and the owned-program programs (owned_program.rb, owned_program_input.rb). tmux 3.3a, 3.6, 3.7 and 3.7c were built from their release tarballs."
+    },
+    {
+      "port": "ruby",
+      "page": "ports/ruby/reference/libtmux-optioncatalog-hooks",
+      "symbol": "LibTmux::OptionCatalog.hooks",
+      "sourceRepository": "libtmux/libtmux-ruby",
+      "sourceRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
+      "sourceFile": "examples/api/option_catalog.rb",
+      "files": [
+        {
+          "name": "Gemfile",
+          "block": 0,
+          "sha256": "a873d76e013e145c526337210ebe0f27f616d1a9b689637bded4ede6de4f38af",
+          "clipboardSha256": "b8cd51de2866b54cc7354b5caac1f6803ab426232499522bfa5534e2d3b2ce2b"
+        },
+        {
+          "name": "option_catalog.rb",
+          "block": 1,
+          "sha256": "eaa0de4ff967448d69f555fe26a9fde4e84428754c7ea67380094d611379dfa8",
+          "clipboardSha256": "c916b54b938c23f6c47d334ae99c2a4b53ee303784c3d33452d72a87138f0669",
+          "sourceFile": "examples/api/option_catalog.rb"
+        }
+      ],
+      "consoleBlocks": [
+        2
+      ],
+      "shellRecipe": [
+        "bundle install && \\\n  bundle exec ruby option_catalog.rb"
+      ],
+      "expectedOutputs": [
+        [
+          "tmux source: 3.8",
+          "history-limit: number, session, 0..2147483647",
+          "status-position: top, bottom",
+          "pane-created: window, pane"
+        ]
+      ],
+      "runtime": "Ruby 4.0.7; Bundler 4.0.20",
+      "tmuxVersions": [
+        "3.3a",
+        "3.7c"
+      ],
+      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.3), then bundle exec. Every program passed with its expected output on the tmux releases listed: the lowest release that this revision's manifest and capability table name for it, and tmux 3.7c. That is 3.3a for most programs, 3.6 for capture.rb and run_to_exit.rb, and 3.7 for the control programs (control.rb, async_control.rb) and the owned-program programs (owned_program.rb, owned_program_input.rb). tmux 3.3a, 3.6, 3.7 and 3.7c were built from their release tarballs."
     },
     {
       "port": "ruby",
       "page": "ports/ruby/reference/libtmux-hooks-set",
       "symbol": "LibTmux::Hooks#set",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
       "sourceFile": "examples/api/options.rb",
       "files": [
         {
           "name": "Gemfile",
           "block": 0,
-          "sha256": "6634416a9f2b1f3bafc69333bec5ee1a4cbd67e0ab7443e9c567f35498e20444",
-          "clipboardSha256": "7de2fd8bf0d482c56906705ad67423326c75648f4544f7f49928c339399d6281"
+          "sha256": "a873d76e013e145c526337210ebe0f27f616d1a9b689637bded4ede6de4f38af",
+          "clipboardSha256": "b8cd51de2866b54cc7354b5caac1f6803ab426232499522bfa5534e2d3b2ce2b"
         },
         {
           "name": "options.rb",
@@ -1679,21 +2251,21 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.2), then bundle exec. Every program passed with its expected output on the tmux releases listed. The two that attach a control client ran on tmux 3.7 and 3.7c only: the library refuses a control client below tmux 3.7, and both stop with UnsupportedFeatureError on 3.3a."
+      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.3), then bundle exec. Every program passed with its expected output on the tmux releases listed: the lowest release that this revision's manifest and capability table name for it, and tmux 3.7c. That is 3.3a for most programs, 3.6 for capture.rb and run_to_exit.rb, and 3.7 for the control programs (control.rb, async_control.rb) and the owned-program programs (owned_program.rb, owned_program_input.rb). tmux 3.3a, 3.6, 3.7 and 3.7c were built from their release tarballs."
     },
     {
       "port": "ruby",
       "page": "ports/ruby/reference/libtmux-optionvalue-as",
       "symbol": "LibTmux::OptionValue#as",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
       "sourceFile": "examples/api/options.rb",
       "files": [
         {
           "name": "Gemfile",
           "block": 0,
-          "sha256": "6634416a9f2b1f3bafc69333bec5ee1a4cbd67e0ab7443e9c567f35498e20444",
-          "clipboardSha256": "7de2fd8bf0d482c56906705ad67423326c75648f4544f7f49928c339399d6281"
+          "sha256": "a873d76e013e145c526337210ebe0f27f616d1a9b689637bded4ede6de4f38af",
+          "clipboardSha256": "b8cd51de2866b54cc7354b5caac1f6803ab426232499522bfa5534e2d3b2ce2b"
         },
         {
           "name": "options.rb",
@@ -1721,21 +2293,21 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.2), then bundle exec. Every program passed with its expected output on the tmux releases listed. The two that attach a control client ran on tmux 3.7 and 3.7c only: the library refuses a control client below tmux 3.7, and both stop with UnsupportedFeatureError on 3.3a."
+      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.3), then bundle exec. Every program passed with its expected output on the tmux releases listed: the lowest release that this revision's manifest and capability table name for it, and tmux 3.7c. That is 3.3a for most programs, 3.6 for capture.rb and run_to_exit.rb, and 3.7 for the control programs (control.rb, async_control.rb) and the owned-program programs (owned_program.rb, owned_program_input.rb). tmux 3.3a, 3.6, 3.7 and 3.7c were built from their release tarballs."
     },
     {
       "port": "ruby",
       "page": "ports/ruby/reference/libtmux-optionvalue-inherited",
       "symbol": "LibTmux::OptionValue#inherited?",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
       "sourceFile": "examples/api/options.rb",
       "files": [
         {
           "name": "Gemfile",
           "block": 0,
-          "sha256": "6634416a9f2b1f3bafc69333bec5ee1a4cbd67e0ab7443e9c567f35498e20444",
-          "clipboardSha256": "7de2fd8bf0d482c56906705ad67423326c75648f4544f7f49928c339399d6281"
+          "sha256": "a873d76e013e145c526337210ebe0f27f616d1a9b689637bded4ede6de4f38af",
+          "clipboardSha256": "b8cd51de2866b54cc7354b5caac1f6803ab426232499522bfa5534e2d3b2ce2b"
         },
         {
           "name": "options.rb",
@@ -1763,21 +2335,21 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.2), then bundle exec. Every program passed with its expected output on the tmux releases listed. The two that attach a control client ran on tmux 3.7 and 3.7c only: the library refuses a control client below tmux 3.7, and both stop with UnsupportedFeatureError on 3.3a."
+      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.3), then bundle exec. Every program passed with its expected output on the tmux releases listed: the lowest release that this revision's manifest and capability table name for it, and tmux 3.7c. That is 3.3a for most programs, 3.6 for capture.rb and run_to_exit.rb, and 3.7 for the control programs (control.rb, async_control.rb) and the owned-program programs (owned_program.rb, owned_program_input.rb). tmux 3.3a, 3.6, 3.7 and 3.7c were built from their release tarballs."
     },
     {
       "port": "ruby",
       "page": "ports/ruby/reference/libtmux-options-get",
       "symbol": "LibTmux::Options#get",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
       "sourceFile": "examples/api/options.rb",
       "files": [
         {
           "name": "Gemfile",
           "block": 0,
-          "sha256": "6634416a9f2b1f3bafc69333bec5ee1a4cbd67e0ab7443e9c567f35498e20444",
-          "clipboardSha256": "7de2fd8bf0d482c56906705ad67423326c75648f4544f7f49928c339399d6281"
+          "sha256": "a873d76e013e145c526337210ebe0f27f616d1a9b689637bded4ede6de4f38af",
+          "clipboardSha256": "b8cd51de2866b54cc7354b5caac1f6803ab426232499522bfa5534e2d3b2ce2b"
         },
         {
           "name": "options.rb",
@@ -1805,21 +2377,21 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.2), then bundle exec. Every program passed with its expected output on the tmux releases listed. The two that attach a control client ran on tmux 3.7 and 3.7c only: the library refuses a control client below tmux 3.7, and both stop with UnsupportedFeatureError on 3.3a."
+      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.3), then bundle exec. Every program passed with its expected output on the tmux releases listed: the lowest release that this revision's manifest and capability table name for it, and tmux 3.7c. That is 3.3a for most programs, 3.6 for capture.rb and run_to_exit.rb, and 3.7 for the control programs (control.rb, async_control.rb) and the owned-program programs (owned_program.rb, owned_program_input.rb). tmux 3.3a, 3.6, 3.7 and 3.7c were built from their release tarballs."
     },
     {
       "port": "ruby",
       "page": "ports/ruby/reference/libtmux-options-set",
       "symbol": "LibTmux::Options#set",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
       "sourceFile": "examples/api/options.rb",
       "files": [
         {
           "name": "Gemfile",
           "block": 0,
-          "sha256": "6634416a9f2b1f3bafc69333bec5ee1a4cbd67e0ab7443e9c567f35498e20444",
-          "clipboardSha256": "7de2fd8bf0d482c56906705ad67423326c75648f4544f7f49928c339399d6281"
+          "sha256": "a873d76e013e145c526337210ebe0f27f616d1a9b689637bded4ede6de4f38af",
+          "clipboardSha256": "b8cd51de2866b54cc7354b5caac1f6803ab426232499522bfa5534e2d3b2ce2b"
         },
         {
           "name": "options.rb",
@@ -1847,21 +2419,21 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.2), then bundle exec. Every program passed with its expected output on the tmux releases listed. The two that attach a control client ran on tmux 3.7 and 3.7c only: the library refuses a control client below tmux 3.7, and both stop with UnsupportedFeatureError on 3.3a."
+      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.3), then bundle exec. Every program passed with its expected output on the tmux releases listed: the lowest release that this revision's manifest and capability table name for it, and tmux 3.7c. That is 3.3a for most programs, 3.6 for capture.rb and run_to_exit.rb, and 3.7 for the control programs (control.rb, async_control.rb) and the owned-program programs (owned_program.rb, owned_program_input.rb). tmux 3.3a, 3.6, 3.7 and 3.7c were built from their release tarballs."
     },
     {
       "port": "ruby",
       "page": "ports/ruby/reference/libtmux-server-open_control",
       "symbol": "LibTmux::Server#open_control",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
       "sourceFile": "examples/api/control.rb",
       "files": [
         {
           "name": "Gemfile",
           "block": 0,
-          "sha256": "6634416a9f2b1f3bafc69333bec5ee1a4cbd67e0ab7443e9c567f35498e20444",
-          "clipboardSha256": "7de2fd8bf0d482c56906705ad67423326c75648f4544f7f49928c339399d6281"
+          "sha256": "a873d76e013e145c526337210ebe0f27f616d1a9b689637bded4ede6de4f38af",
+          "clipboardSha256": "b8cd51de2866b54cc7354b5caac1f6803ab426232499522bfa5534e2d3b2ce2b"
         },
         {
           "name": "control.rb",
@@ -1888,27 +2460,27 @@
         "3.7",
         "3.7c"
       ],
-      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.2), then bundle exec. Every program passed with its expected output on the tmux releases listed. The two that attach a control client ran on tmux 3.7 and 3.7c only: the library refuses a control client below tmux 3.7, and both stop with UnsupportedFeatureError on 3.3a."
+      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.3), then bundle exec. Every program passed with its expected output on the tmux releases listed: the lowest release that this revision's manifest and capability table name for it, and tmux 3.7c. That is 3.3a for most programs, 3.6 for capture.rb and run_to_exit.rb, and 3.7 for the control programs (control.rb, async_control.rb) and the owned-program programs (owned_program.rb, owned_program_input.rb). tmux 3.3a, 3.6, 3.7 and 3.7c were built from their release tarballs."
     },
     {
       "port": "ruby",
       "page": "ports/ruby/reference/libtmux-server-run",
       "symbol": "LibTmux::Server#run",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
       "sourceFile": "examples/api/cancellation.rb",
       "files": [
         {
           "name": "Gemfile",
           "block": 0,
-          "sha256": "6634416a9f2b1f3bafc69333bec5ee1a4cbd67e0ab7443e9c567f35498e20444",
-          "clipboardSha256": "7de2fd8bf0d482c56906705ad67423326c75648f4544f7f49928c339399d6281"
+          "sha256": "a873d76e013e145c526337210ebe0f27f616d1a9b689637bded4ede6de4f38af",
+          "clipboardSha256": "b8cd51de2866b54cc7354b5caac1f6803ab426232499522bfa5534e2d3b2ce2b"
         },
         {
           "name": "cancellation.rb",
           "block": 1,
-          "sha256": "d634dc918c7127c18700ab5793d7af5a798941e06a4d8f6dace7b9e5da7af670",
-          "clipboardSha256": "d3320693b108ce8a7b4fa4651692a0802c7cb00ec0542809cb1433ce81e4fc99",
+          "sha256": "7e252bae2856724d163a08d32c98c8484adde857a990b7dce2ffe4aa49f73e5f",
+          "clipboardSha256": "2acaea6ab4cb84a0347e66b25d88104f8b10572b85fd584838039b203340dace",
           "sourceFile": "examples/api/cancellation.rb"
         }
       ],
@@ -1929,21 +2501,21 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.2), then bundle exec. Every program passed with its expected output on the tmux releases listed. The two that attach a control client ran on tmux 3.7 and 3.7c only: the library refuses a control client below tmux 3.7, and both stop with UnsupportedFeatureError on 3.3a."
+      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.3), then bundle exec. Every program passed with its expected output on the tmux releases listed: the lowest release that this revision's manifest and capability table name for it, and tmux 3.7c. That is 3.3a for most programs, 3.6 for capture.rb and run_to_exit.rb, and 3.7 for the control programs (control.rb, async_control.rb) and the owned-program programs (owned_program.rb, owned_program_input.rb). tmux 3.3a, 3.6, 3.7 and 3.7c were built from their release tarballs."
     },
     {
       "port": "ruby",
       "page": "ports/ruby/reference/libtmux-server-run_group",
       "symbol": "LibTmux::Server#run_group",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
       "sourceFile": "examples/api/run_group.rb",
       "files": [
         {
           "name": "Gemfile",
           "block": 0,
-          "sha256": "6634416a9f2b1f3bafc69333bec5ee1a4cbd67e0ab7443e9c567f35498e20444",
-          "clipboardSha256": "7de2fd8bf0d482c56906705ad67423326c75648f4544f7f49928c339399d6281"
+          "sha256": "a873d76e013e145c526337210ebe0f27f616d1a9b689637bded4ede6de4f38af",
+          "clipboardSha256": "b8cd51de2866b54cc7354b5caac1f6803ab426232499522bfa5534e2d3b2ce2b"
         },
         {
           "name": "run_group.rb",
@@ -1971,27 +2543,27 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.2), then bundle exec. Every program passed with its expected output on the tmux releases listed. The two that attach a control client ran on tmux 3.7 and 3.7c only: the library refuses a control client below tmux 3.7, and both stop with UnsupportedFeatureError on 3.3a."
+      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.3), then bundle exec. Every program passed with its expected output on the tmux releases listed: the lowest release that this revision's manifest and capability table name for it, and tmux 3.7c. That is 3.3a for most programs, 3.6 for capture.rb and run_to_exit.rb, and 3.7 for the control programs (control.rb, async_control.rb) and the owned-program programs (owned_program.rb, owned_program_input.rb). tmux 3.3a, 3.6, 3.7 and 3.7c were built from their release tarballs."
     },
     {
       "port": "ruby",
       "page": "ports/ruby/reference/libtmux-server-wait_for",
       "symbol": "LibTmux::Server#wait_for",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
       "sourceFile": "examples/api/cancellation.rb",
       "files": [
         {
           "name": "Gemfile",
           "block": 0,
-          "sha256": "6634416a9f2b1f3bafc69333bec5ee1a4cbd67e0ab7443e9c567f35498e20444",
-          "clipboardSha256": "7de2fd8bf0d482c56906705ad67423326c75648f4544f7f49928c339399d6281"
+          "sha256": "a873d76e013e145c526337210ebe0f27f616d1a9b689637bded4ede6de4f38af",
+          "clipboardSha256": "b8cd51de2866b54cc7354b5caac1f6803ab426232499522bfa5534e2d3b2ce2b"
         },
         {
           "name": "cancellation.rb",
           "block": 1,
-          "sha256": "d634dc918c7127c18700ab5793d7af5a798941e06a4d8f6dace7b9e5da7af670",
-          "clipboardSha256": "d3320693b108ce8a7b4fa4651692a0802c7cb00ec0542809cb1433ce81e4fc99",
+          "sha256": "7e252bae2856724d163a08d32c98c8484adde857a990b7dce2ffe4aa49f73e5f",
+          "clipboardSha256": "2acaea6ab4cb84a0347e66b25d88104f8b10572b85fd584838039b203340dace",
           "sourceFile": "examples/api/cancellation.rb"
         }
       ],
@@ -2012,21 +2584,21 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.2), then bundle exec. Every program passed with its expected output on the tmux releases listed. The two that attach a control client ran on tmux 3.7 and 3.7c only: the library refuses a control client below tmux 3.7, and both stop with UnsupportedFeatureError on 3.3a."
+      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.3), then bundle exec. Every program passed with its expected output on the tmux releases listed: the lowest release that this revision's manifest and capability table name for it, and tmux 3.7c. That is 3.3a for most programs, 3.6 for capture.rb and run_to_exit.rb, and 3.7 for the control programs (control.rb, async_control.rb) and the owned-program programs (owned_program.rb, owned_program_input.rb). tmux 3.3a, 3.6, 3.7 and 3.7c were built from their release tarballs."
     },
     {
       "port": "ruby",
       "page": "ports/ruby/reference/libtmux-session-hooks",
       "symbol": "LibTmux::Session#hooks",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
       "sourceFile": "examples/api/options.rb",
       "files": [
         {
           "name": "Gemfile",
           "block": 0,
-          "sha256": "6634416a9f2b1f3bafc69333bec5ee1a4cbd67e0ab7443e9c567f35498e20444",
-          "clipboardSha256": "7de2fd8bf0d482c56906705ad67423326c75648f4544f7f49928c339399d6281"
+          "sha256": "a873d76e013e145c526337210ebe0f27f616d1a9b689637bded4ede6de4f38af",
+          "clipboardSha256": "b8cd51de2866b54cc7354b5caac1f6803ab426232499522bfa5534e2d3b2ce2b"
         },
         {
           "name": "options.rb",
@@ -2054,21 +2626,21 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.2), then bundle exec. Every program passed with its expected output on the tmux releases listed. The two that attach a control client ran on tmux 3.7 and 3.7c only: the library refuses a control client below tmux 3.7, and both stop with UnsupportedFeatureError on 3.3a."
+      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.3), then bundle exec. Every program passed with its expected output on the tmux releases listed: the lowest release that this revision's manifest and capability table name for it, and tmux 3.7c. That is 3.3a for most programs, 3.6 for capture.rb and run_to_exit.rb, and 3.7 for the control programs (control.rb, async_control.rb) and the owned-program programs (owned_program.rb, owned_program_input.rb). tmux 3.3a, 3.6, 3.7 and 3.7c were built from their release tarballs."
     },
     {
       "port": "ruby",
       "page": "ports/ruby/reference/libtmux-session-link_window",
       "symbol": "LibTmux::Session#link_window",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
       "sourceFile": "examples/api/link_window.rb",
       "files": [
         {
           "name": "Gemfile",
           "block": 0,
-          "sha256": "6634416a9f2b1f3bafc69333bec5ee1a4cbd67e0ab7443e9c567f35498e20444",
-          "clipboardSha256": "7de2fd8bf0d482c56906705ad67423326c75648f4544f7f49928c339399d6281"
+          "sha256": "a873d76e013e145c526337210ebe0f27f616d1a9b689637bded4ede6de4f38af",
+          "clipboardSha256": "b8cd51de2866b54cc7354b5caac1f6803ab426232499522bfa5534e2d3b2ce2b"
         },
         {
           "name": "link_window.rb",
@@ -2095,21 +2667,21 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.2), then bundle exec. Every program passed with its expected output on the tmux releases listed. The two that attach a control client ran on tmux 3.7 and 3.7c only: the library refuses a control client below tmux 3.7, and both stop with UnsupportedFeatureError on 3.3a."
+      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.3), then bundle exec. Every program passed with its expected output on the tmux releases listed: the lowest release that this revision's manifest and capability table name for it, and tmux 3.7c. That is 3.3a for most programs, 3.6 for capture.rb and run_to_exit.rb, and 3.7 for the control programs (control.rb, async_control.rb) and the owned-program programs (owned_program.rb, owned_program_input.rb). tmux 3.3a, 3.6, 3.7 and 3.7c were built from their release tarballs."
     },
     {
       "port": "ruby",
       "page": "ports/ruby/reference/libtmux-session-list_window_links",
       "symbol": "LibTmux::Session#list_window_links",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
       "sourceFile": "examples/api/link_window.rb",
       "files": [
         {
           "name": "Gemfile",
           "block": 0,
-          "sha256": "6634416a9f2b1f3bafc69333bec5ee1a4cbd67e0ab7443e9c567f35498e20444",
-          "clipboardSha256": "7de2fd8bf0d482c56906705ad67423326c75648f4544f7f49928c339399d6281"
+          "sha256": "a873d76e013e145c526337210ebe0f27f616d1a9b689637bded4ede6de4f38af",
+          "clipboardSha256": "b8cd51de2866b54cc7354b5caac1f6803ab426232499522bfa5534e2d3b2ce2b"
         },
         {
           "name": "link_window.rb",
@@ -2136,21 +2708,21 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.2), then bundle exec. Every program passed with its expected output on the tmux releases listed. The two that attach a control client ran on tmux 3.7 and 3.7c only: the library refuses a control client below tmux 3.7, and both stop with UnsupportedFeatureError on 3.3a."
+      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.3), then bundle exec. Every program passed with its expected output on the tmux releases listed: the lowest release that this revision's manifest and capability table name for it, and tmux 3.7c. That is 3.3a for most programs, 3.6 for capture.rb and run_to_exit.rb, and 3.7 for the control programs (control.rb, async_control.rb) and the owned-program programs (owned_program.rb, owned_program_input.rb). tmux 3.3a, 3.6, 3.7 and 3.7c were built from their release tarballs."
     },
     {
       "port": "ruby",
       "page": "ports/ruby/reference/libtmux-session-options",
       "symbol": "LibTmux::Session#options",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
       "sourceFile": "examples/api/options.rb",
       "files": [
         {
           "name": "Gemfile",
           "block": 0,
-          "sha256": "6634416a9f2b1f3bafc69333bec5ee1a4cbd67e0ab7443e9c567f35498e20444",
-          "clipboardSha256": "7de2fd8bf0d482c56906705ad67423326c75648f4544f7f49928c339399d6281"
+          "sha256": "a873d76e013e145c526337210ebe0f27f616d1a9b689637bded4ede6de4f38af",
+          "clipboardSha256": "b8cd51de2866b54cc7354b5caac1f6803ab426232499522bfa5534e2d3b2ce2b"
         },
         {
           "name": "options.rb",
@@ -2178,27 +2750,27 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.2), then bundle exec. Every program passed with its expected output on the tmux releases listed. The two that attach a control client ran on tmux 3.7 and 3.7c only: the library refuses a control client below tmux 3.7, and both stop with UnsupportedFeatureError on 3.3a."
+      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.3), then bundle exec. Every program passed with its expected output on the tmux releases listed: the lowest release that this revision's manifest and capability table name for it, and tmux 3.7c. That is 3.3a for most programs, 3.6 for capture.rb and run_to_exit.rb, and 3.7 for the control programs (control.rb, async_control.rb) and the owned-program programs (owned_program.rb, owned_program_input.rb). tmux 3.3a, 3.6, 3.7 and 3.7c were built from their release tarballs."
     },
     {
       "port": "ruby",
       "page": "ports/ruby/workspace/reference/libtmux-workspace-plan-1c5c",
       "symbol": "LibTmux::Workspace#plan",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
       "sourceFile": "examples/api/workspace_apply.rb",
       "files": [
         {
           "name": "Gemfile",
           "block": 0,
-          "sha256": "68c66eb5c549559aba6c0769cb9e1647ada933909792dfb726406e51ccb05614",
-          "clipboardSha256": "97077dfe88be92aca7c6823948d7fd0ca7808366c8f828bfd59795892b52c6ce"
+          "sha256": "b8ba6166a2da60d9385e9325c484fba364cd40414110a7f4ba5ec096a5104146",
+          "clipboardSha256": "f2d7b65281824c6e307f00c3675e2a52ab8127bbae0fcc160692b555989d2201"
         },
         {
           "name": "workspace_apply.rb",
           "block": 1,
-          "sha256": "bbefd74fe2acfb3778811f8043157bb6c2390cfdef8a7766d46c6a9b5bbf0557",
-          "clipboardSha256": "4a4421fb2c50496600cf9d2efd4be7be86d81773296983973e667207a1d4425a",
+          "sha256": "592168b437a50c85d8eba2842bebae9df49204cb4a2c4ff27f3e0926c3c68cca",
+          "clipboardSha256": "66df02e6afe1a63a6dd1edf69081c340a264fbc4ba369465408b25482e3b2c6b",
           "sourceFile": "examples/api/workspace_apply.rb"
         }
       ],
@@ -2220,27 +2792,27 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.2), then bundle exec. Every program passed with its expected output on the tmux releases listed. The two that attach a control client ran on tmux 3.7 and 3.7c only: the library refuses a control client below tmux 3.7, and both stop with UnsupportedFeatureError on 3.3a."
+      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.3), then bundle exec. Every program passed with its expected output on the tmux releases listed: the lowest release that this revision's manifest and capability table name for it, and tmux 3.7c. That is 3.3a for most programs, 3.6 for capture.rb and run_to_exit.rb, and 3.7 for the control programs (control.rb, async_control.rb) and the owned-program programs (owned_program.rb, owned_program_input.rb). tmux 3.3a, 3.6, 3.7 and 3.7c were built from their release tarballs."
     },
     {
       "port": "ruby",
       "page": "ports/ruby/workspace/reference/libtmux-workspace-load",
       "symbol": "LibTmux::Workspace.load",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
       "sourceFile": "examples/api/workspace_apply.rb",
       "files": [
         {
           "name": "Gemfile",
           "block": 0,
-          "sha256": "68c66eb5c549559aba6c0769cb9e1647ada933909792dfb726406e51ccb05614",
-          "clipboardSha256": "97077dfe88be92aca7c6823948d7fd0ca7808366c8f828bfd59795892b52c6ce"
+          "sha256": "b8ba6166a2da60d9385e9325c484fba364cd40414110a7f4ba5ec096a5104146",
+          "clipboardSha256": "f2d7b65281824c6e307f00c3675e2a52ab8127bbae0fcc160692b555989d2201"
         },
         {
           "name": "workspace_apply.rb",
           "block": 1,
-          "sha256": "bbefd74fe2acfb3778811f8043157bb6c2390cfdef8a7766d46c6a9b5bbf0557",
-          "clipboardSha256": "4a4421fb2c50496600cf9d2efd4be7be86d81773296983973e667207a1d4425a",
+          "sha256": "592168b437a50c85d8eba2842bebae9df49204cb4a2c4ff27f3e0926c3c68cca",
+          "clipboardSha256": "66df02e6afe1a63a6dd1edf69081c340a264fbc4ba369465408b25482e3b2c6b",
           "sourceFile": "examples/api/workspace_apply.rb"
         }
       ],
@@ -2262,27 +2834,27 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.2), then bundle exec. Every program passed with its expected output on the tmux releases listed. The two that attach a control client ran on tmux 3.7 and 3.7c only: the library refuses a control client below tmux 3.7, and both stop with UnsupportedFeatureError on 3.3a."
+      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.3), then bundle exec. Every program passed with its expected output on the tmux releases listed: the lowest release that this revision's manifest and capability table name for it, and tmux 3.7c. That is 3.3a for most programs, 3.6 for capture.rb and run_to_exit.rb, and 3.7 for the control programs (control.rb, async_control.rb) and the owned-program programs (owned_program.rb, owned_program_input.rb). tmux 3.3a, 3.6, 3.7 and 3.7c were built from their release tarballs."
     },
     {
       "port": "ruby",
       "page": "ports/ruby/workspace/reference/libtmux-workspace-parse",
       "symbol": "LibTmux::Workspace.parse",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
       "sourceFile": "examples/api/workspace_failure.rb",
       "files": [
         {
           "name": "Gemfile",
           "block": 0,
-          "sha256": "68c66eb5c549559aba6c0769cb9e1647ada933909792dfb726406e51ccb05614",
-          "clipboardSha256": "97077dfe88be92aca7c6823948d7fd0ca7808366c8f828bfd59795892b52c6ce"
+          "sha256": "b8ba6166a2da60d9385e9325c484fba364cd40414110a7f4ba5ec096a5104146",
+          "clipboardSha256": "f2d7b65281824c6e307f00c3675e2a52ab8127bbae0fcc160692b555989d2201"
         },
         {
           "name": "workspace_failure.rb",
           "block": 1,
-          "sha256": "1110fd49c20854ca85dbcd618a141b49ad2b25af085c7548fb739edd172083fc",
-          "clipboardSha256": "edc0236a083ce39f509bb6bb5263cd0f9defc6c0f4e9c8e1251e3f2cbf8de734",
+          "sha256": "a6c3e4b2614b11990835ac9e43e977193d205869bbc5a7911cfabf55a3b6f0db",
+          "clipboardSha256": "684e4f02b3c319b7d351b141551999b17cd87983854f978a351fce94dbf2e07a",
           "sourceFile": "examples/api/workspace_failure.rb"
         }
       ],
@@ -2305,27 +2877,27 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.2), then bundle exec. Every program passed with its expected output on the tmux releases listed. The two that attach a control client ran on tmux 3.7 and 3.7c only: the library refuses a control client below tmux 3.7, and both stop with UnsupportedFeatureError on 3.3a."
+      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.3), then bundle exec. Every program passed with its expected output on the tmux releases listed: the lowest release that this revision's manifest and capability table name for it, and tmux 3.7c. That is 3.3a for most programs, 3.6 for capture.rb and run_to_exit.rb, and 3.7 for the control programs (control.rb, async_control.rb) and the owned-program programs (owned_program.rb, owned_program_input.rb). tmux 3.3a, 3.6, 3.7 and 3.7c were built from their release tarballs."
     },
     {
       "port": "ruby",
       "page": "ports/ruby/workspace/reference/libtmux-workspace-applyerror-result",
       "symbol": "LibTmux::Workspace::ApplyError#result",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
       "sourceFile": "examples/api/workspace_failure.rb",
       "files": [
         {
           "name": "Gemfile",
           "block": 0,
-          "sha256": "68c66eb5c549559aba6c0769cb9e1647ada933909792dfb726406e51ccb05614",
-          "clipboardSha256": "97077dfe88be92aca7c6823948d7fd0ca7808366c8f828bfd59795892b52c6ce"
+          "sha256": "b8ba6166a2da60d9385e9325c484fba364cd40414110a7f4ba5ec096a5104146",
+          "clipboardSha256": "f2d7b65281824c6e307f00c3675e2a52ab8127bbae0fcc160692b555989d2201"
         },
         {
           "name": "workspace_failure.rb",
           "block": 1,
-          "sha256": "1110fd49c20854ca85dbcd618a141b49ad2b25af085c7548fb739edd172083fc",
-          "clipboardSha256": "edc0236a083ce39f509bb6bb5263cd0f9defc6c0f4e9c8e1251e3f2cbf8de734",
+          "sha256": "a6c3e4b2614b11990835ac9e43e977193d205869bbc5a7911cfabf55a3b6f0db",
+          "clipboardSha256": "684e4f02b3c319b7d351b141551999b17cd87983854f978a351fce94dbf2e07a",
           "sourceFile": "examples/api/workspace_failure.rb"
         }
       ],
@@ -2348,27 +2920,27 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.2), then bundle exec. Every program passed with its expected output on the tmux releases listed. The two that attach a control client ran on tmux 3.7 and 3.7c only: the library refuses a control client below tmux 3.7, and both stop with UnsupportedFeatureError on 3.3a."
+      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.3), then bundle exec. Every program passed with its expected output on the tmux releases listed: the lowest release that this revision's manifest and capability table name for it, and tmux 3.7c. That is 3.3a for most programs, 3.6 for capture.rb and run_to_exit.rb, and 3.7 for the control programs (control.rb, async_control.rb) and the owned-program programs (owned_program.rb, owned_program_input.rb). tmux 3.3a, 3.6, 3.7 and 3.7c were built from their release tarballs."
     },
     {
       "port": "ruby",
       "page": "ports/ruby/workspace/reference/libtmux-workspace-applyresult-compensation",
       "symbol": "LibTmux::Workspace::ApplyResult#compensation",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
       "sourceFile": "examples/api/workspace_failure.rb",
       "files": [
         {
           "name": "Gemfile",
           "block": 0,
-          "sha256": "68c66eb5c549559aba6c0769cb9e1647ada933909792dfb726406e51ccb05614",
-          "clipboardSha256": "97077dfe88be92aca7c6823948d7fd0ca7808366c8f828bfd59795892b52c6ce"
+          "sha256": "b8ba6166a2da60d9385e9325c484fba364cd40414110a7f4ba5ec096a5104146",
+          "clipboardSha256": "f2d7b65281824c6e307f00c3675e2a52ab8127bbae0fcc160692b555989d2201"
         },
         {
           "name": "workspace_failure.rb",
           "block": 1,
-          "sha256": "1110fd49c20854ca85dbcd618a141b49ad2b25af085c7548fb739edd172083fc",
-          "clipboardSha256": "edc0236a083ce39f509bb6bb5263cd0f9defc6c0f4e9c8e1251e3f2cbf8de734",
+          "sha256": "a6c3e4b2614b11990835ac9e43e977193d205869bbc5a7911cfabf55a3b6f0db",
+          "clipboardSha256": "684e4f02b3c319b7d351b141551999b17cd87983854f978a351fce94dbf2e07a",
           "sourceFile": "examples/api/workspace_failure.rb"
         }
       ],
@@ -2391,27 +2963,27 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.2), then bundle exec. Every program passed with its expected output on the tmux releases listed. The two that attach a control client ran on tmux 3.7 and 3.7c only: the library refuses a control client below tmux 3.7, and both stop with UnsupportedFeatureError on 3.3a."
+      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.3), then bundle exec. Every program passed with its expected output on the tmux releases listed: the lowest release that this revision's manifest and capability table name for it, and tmux 3.7c. That is 3.3a for most programs, 3.6 for capture.rb and run_to_exit.rb, and 3.7 for the control programs (control.rb, async_control.rb) and the owned-program programs (owned_program.rb, owned_program_input.rb). tmux 3.3a, 3.6, 3.7 and 3.7c were built from their release tarballs."
     },
     {
       "port": "ruby",
       "page": "ports/ruby/workspace/reference/libtmux-workspace-applyresult-created_refs",
       "symbol": "LibTmux::Workspace::ApplyResult#created_refs",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
       "sourceFile": "examples/api/workspace_failure.rb",
       "files": [
         {
           "name": "Gemfile",
           "block": 0,
-          "sha256": "68c66eb5c549559aba6c0769cb9e1647ada933909792dfb726406e51ccb05614",
-          "clipboardSha256": "97077dfe88be92aca7c6823948d7fd0ca7808366c8f828bfd59795892b52c6ce"
+          "sha256": "b8ba6166a2da60d9385e9325c484fba364cd40414110a7f4ba5ec096a5104146",
+          "clipboardSha256": "f2d7b65281824c6e307f00c3675e2a52ab8127bbae0fcc160692b555989d2201"
         },
         {
           "name": "workspace_failure.rb",
           "block": 1,
-          "sha256": "1110fd49c20854ca85dbcd618a141b49ad2b25af085c7548fb739edd172083fc",
-          "clipboardSha256": "edc0236a083ce39f509bb6bb5263cd0f9defc6c0f4e9c8e1251e3f2cbf8de734",
+          "sha256": "a6c3e4b2614b11990835ac9e43e977193d205869bbc5a7911cfabf55a3b6f0db",
+          "clipboardSha256": "684e4f02b3c319b7d351b141551999b17cd87983854f978a351fce94dbf2e07a",
           "sourceFile": "examples/api/workspace_failure.rb"
         }
       ],
@@ -2434,27 +3006,27 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.2), then bundle exec. Every program passed with its expected output on the tmux releases listed. The two that attach a control client ran on tmux 3.7 and 3.7c only: the library refuses a control client below tmux 3.7, and both stop with UnsupportedFeatureError on 3.3a."
+      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.3), then bundle exec. Every program passed with its expected output on the tmux releases listed: the lowest release that this revision's manifest and capability table name for it, and tmux 3.7c. That is 3.3a for most programs, 3.6 for capture.rb and run_to_exit.rb, and 3.7 for the control programs (control.rb, async_control.rb) and the owned-program programs (owned_program.rb, owned_program_input.rb). tmux 3.3a, 3.6, 3.7 and 3.7c were built from their release tarballs."
     },
     {
       "port": "ruby",
       "page": "ports/ruby/workspace/reference/libtmux-workspace-applyresult-failed_action",
       "symbol": "LibTmux::Workspace::ApplyResult#failed_action",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
       "sourceFile": "examples/api/workspace_failure.rb",
       "files": [
         {
           "name": "Gemfile",
           "block": 0,
-          "sha256": "68c66eb5c549559aba6c0769cb9e1647ada933909792dfb726406e51ccb05614",
-          "clipboardSha256": "97077dfe88be92aca7c6823948d7fd0ca7808366c8f828bfd59795892b52c6ce"
+          "sha256": "b8ba6166a2da60d9385e9325c484fba364cd40414110a7f4ba5ec096a5104146",
+          "clipboardSha256": "f2d7b65281824c6e307f00c3675e2a52ab8127bbae0fcc160692b555989d2201"
         },
         {
           "name": "workspace_failure.rb",
           "block": 1,
-          "sha256": "1110fd49c20854ca85dbcd618a141b49ad2b25af085c7548fb739edd172083fc",
-          "clipboardSha256": "edc0236a083ce39f509bb6bb5263cd0f9defc6c0f4e9c8e1251e3f2cbf8de734",
+          "sha256": "a6c3e4b2614b11990835ac9e43e977193d205869bbc5a7911cfabf55a3b6f0db",
+          "clipboardSha256": "684e4f02b3c319b7d351b141551999b17cd87983854f978a351fce94dbf2e07a",
           "sourceFile": "examples/api/workspace_failure.rb"
         }
       ],
@@ -2477,27 +3049,149 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.2), then bundle exec. Every program passed with its expected output on the tmux releases listed. The two that attach a control client ran on tmux 3.7 and 3.7c only: the library refuses a control client below tmux 3.7, and both stop with UnsupportedFeatureError on 3.3a."
+      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.3), then bundle exec. Every program passed with its expected output on the tmux releases listed: the lowest release that this revision's manifest and capability table name for it, and tmux 3.7c. That is 3.3a for most programs, 3.6 for capture.rb and run_to_exit.rb, and 3.7 for the control programs (control.rb, async_control.rb) and the owned-program programs (owned_program.rb, owned_program_input.rb). tmux 3.3a, 3.6, 3.7 and 3.7c were built from their release tarballs."
+    },
+    {
+      "port": "ruby",
+      "page": "ports/ruby/reference/libtmux-server-capabilities",
+      "symbol": "LibTmux::Server#capabilities",
+      "sourceRepository": "libtmux/libtmux-ruby",
+      "sourceRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
+      "sourceFile": "examples/api/capabilities.rb",
+      "files": [
+        {
+          "name": "Gemfile",
+          "block": 0,
+          "sha256": "a873d76e013e145c526337210ebe0f27f616d1a9b689637bded4ede6de4f38af",
+          "clipboardSha256": "b8cd51de2866b54cc7354b5caac1f6803ab426232499522bfa5534e2d3b2ce2b"
+        },
+        {
+          "name": "capabilities.rb",
+          "block": 1,
+          "sha256": "777c10c134597756bc32ec6e8e1752a6a9c1837c5e0d2162932d925f35a13fd5",
+          "clipboardSha256": "13431d81e0beae40375d09f118161fbd12cbf92c1d7d6cb4f5ffe3cb3674c4a2",
+          "sourceFile": "examples/api/capabilities.rb"
+        }
+      ],
+      "consoleBlocks": [
+        2
+      ],
+      "shellRecipe": [
+        "bundle install && \\\n  bundle exec ruby capabilities.rb"
+      ],
+      "expectedOutputs": [
+        [
+          "JSON layouts require tmux 3.8",
+          "Refusal: LibTmux::UnsupportedFeatureError"
+        ]
+      ],
+      "runtime": "Ruby 4.0.7; Bundler 4.0.20",
+      "tmuxVersions": [
+        "3.3a",
+        "3.7c"
+      ],
+      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.3), then bundle exec. Every program passed with its expected output on the tmux releases listed: the lowest release that this revision's manifest and capability table name for it, and tmux 3.7c. That is 3.3a for most programs, 3.6 for capture.rb and run_to_exit.rb, and 3.7 for the control programs (control.rb, async_control.rb) and the owned-program programs (owned_program.rb, owned_program_input.rb). tmux 3.3a, 3.6, 3.7 and 3.7c were built from their release tarballs."
+    },
+    {
+      "port": "ruby",
+      "page": "ports/ruby/reference/libtmux-capabilities-feature-o71l",
+      "symbol": "LibTmux::Capabilities#feature",
+      "sourceRepository": "libtmux/libtmux-ruby",
+      "sourceRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
+      "sourceFile": "examples/api/capabilities.rb",
+      "files": [
+        {
+          "name": "Gemfile",
+          "block": 0,
+          "sha256": "a873d76e013e145c526337210ebe0f27f616d1a9b689637bded4ede6de4f38af",
+          "clipboardSha256": "b8cd51de2866b54cc7354b5caac1f6803ab426232499522bfa5534e2d3b2ce2b"
+        },
+        {
+          "name": "capabilities.rb",
+          "block": 1,
+          "sha256": "777c10c134597756bc32ec6e8e1752a6a9c1837c5e0d2162932d925f35a13fd5",
+          "clipboardSha256": "13431d81e0beae40375d09f118161fbd12cbf92c1d7d6cb4f5ffe3cb3674c4a2",
+          "sourceFile": "examples/api/capabilities.rb"
+        }
+      ],
+      "consoleBlocks": [
+        2
+      ],
+      "shellRecipe": [
+        "bundle install && \\\n  bundle exec ruby capabilities.rb"
+      ],
+      "expectedOutputs": [
+        [
+          "JSON layouts require tmux 3.8",
+          "Refusal: LibTmux::UnsupportedFeatureError"
+        ]
+      ],
+      "runtime": "Ruby 4.0.7; Bundler 4.0.20",
+      "tmuxVersions": [
+        "3.3a",
+        "3.7c"
+      ],
+      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.3), then bundle exec. Every program passed with its expected output on the tmux releases listed: the lowest release that this revision's manifest and capability table name for it, and tmux 3.7c. That is 3.3a for most programs, 3.6 for capture.rb and run_to_exit.rb, and 3.7 for the control programs (control.rb, async_control.rb) and the owned-program programs (owned_program.rb, owned_program_input.rb). tmux 3.3a, 3.6, 3.7 and 3.7c were built from their release tarballs."
+    },
+    {
+      "port": "ruby",
+      "page": "ports/ruby/reference/libtmux-async-server-capabilities",
+      "symbol": "LibTmux::Async::Server#capabilities",
+      "sourceRepository": "libtmux/libtmux-ruby",
+      "sourceRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
+      "sourceFile": "examples/api/async_capabilities.rb",
+      "files": [
+        {
+          "name": "Gemfile",
+          "block": 0,
+          "sha256": "551688c9d7e75080015c470c53ffc7729f28142d902005e88acfb1ac5c3139f0",
+          "clipboardSha256": "92b52ba6310830828e4f4132f13dcff07ed5408f45895e70602a47f5004168ad"
+        },
+        {
+          "name": "async_capabilities.rb",
+          "block": 1,
+          "sha256": "422edcc959e38e5caf26a7a2d7c943097949a78aba77019856cb6fef9033dbc0",
+          "clipboardSha256": "c4b264edc14103397a59103899b63d453d735b236c33aa2d918fa7fd051e1fd7",
+          "sourceFile": "examples/api/async_capabilities.rb"
+        }
+      ],
+      "consoleBlocks": [
+        2
+      ],
+      "shellRecipe": [
+        "bundle install && \\\n  bundle exec ruby async_capabilities.rb"
+      ],
+      "expectedOutputs": [
+        [
+          "Control mode requires tmux 3.7"
+        ]
+      ],
+      "runtime": "Ruby 4.0.7; Bundler 4.0.20",
+      "tmuxVersions": [
+        "3.3a",
+        "3.7c"
+      ],
+      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.3), then bundle exec. Every program passed with its expected output on the tmux releases listed: the lowest release that this revision's manifest and capability table name for it, and tmux 3.7c. That is 3.3a for most programs, 3.6 for capture.rb and run_to_exit.rb, and 3.7 for the control programs (control.rb, async_control.rb) and the owned-program programs (owned_program.rb, owned_program_input.rb). tmux 3.3a, 3.6, 3.7 and 3.7c were built from their release tarballs."
     },
     {
       "port": "ruby",
       "page": "ports/ruby/workspace/reference/libtmux-workspace-plan-apply",
       "symbol": "LibTmux::Workspace::Plan#apply",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
       "sourceFile": "examples/api/workspace_apply.rb",
       "files": [
         {
           "name": "Gemfile",
           "block": 0,
-          "sha256": "68c66eb5c549559aba6c0769cb9e1647ada933909792dfb726406e51ccb05614",
-          "clipboardSha256": "97077dfe88be92aca7c6823948d7fd0ca7808366c8f828bfd59795892b52c6ce"
+          "sha256": "b8ba6166a2da60d9385e9325c484fba364cd40414110a7f4ba5ec096a5104146",
+          "clipboardSha256": "f2d7b65281824c6e307f00c3675e2a52ab8127bbae0fcc160692b555989d2201"
         },
         {
           "name": "workspace_apply.rb",
           "block": 1,
-          "sha256": "bbefd74fe2acfb3778811f8043157bb6c2390cfdef8a7766d46c6a9b5bbf0557",
-          "clipboardSha256": "4a4421fb2c50496600cf9d2efd4be7be86d81773296983973e667207a1d4425a",
+          "sha256": "592168b437a50c85d8eba2842bebae9df49204cb4a2c4ff27f3e0926c3c68cca",
+          "clipboardSha256": "66df02e6afe1a63a6dd1edf69081c340a264fbc4ba369465408b25482e3b2c6b",
           "sourceFile": "examples/api/workspace_apply.rb"
         }
       ],
@@ -2519,27 +3213,27 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.2), then bundle exec. Every program passed with its expected output on the tmux releases listed. The two that attach a control client ran on tmux 3.7 and 3.7c only: the library refuses a control client below tmux 3.7, and both stop with UnsupportedFeatureError on 3.3a."
+      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.3), then bundle exec. Every program passed with its expected output on the tmux releases listed: the lowest release that this revision's manifest and capability table name for it, and tmux 3.7c. That is 3.3a for most programs, 3.6 for capture.rb and run_to_exit.rb, and 3.7 for the control programs (control.rb, async_control.rb) and the owned-program programs (owned_program.rb, owned_program_input.rb). tmux 3.3a, 3.6, 3.7 and 3.7c were built from their release tarballs."
     },
     {
       "port": "ruby",
       "page": "ports/ruby/workspace/reference/libtmux-workspace-plan-steps",
       "symbol": "LibTmux::Workspace::Plan#steps",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
       "sourceFile": "examples/api/workspace_apply.rb",
       "files": [
         {
           "name": "Gemfile",
           "block": 0,
-          "sha256": "68c66eb5c549559aba6c0769cb9e1647ada933909792dfb726406e51ccb05614",
-          "clipboardSha256": "97077dfe88be92aca7c6823948d7fd0ca7808366c8f828bfd59795892b52c6ce"
+          "sha256": "b8ba6166a2da60d9385e9325c484fba364cd40414110a7f4ba5ec096a5104146",
+          "clipboardSha256": "f2d7b65281824c6e307f00c3675e2a52ab8127bbae0fcc160692b555989d2201"
         },
         {
           "name": "workspace_apply.rb",
           "block": 1,
-          "sha256": "bbefd74fe2acfb3778811f8043157bb6c2390cfdef8a7766d46c6a9b5bbf0557",
-          "clipboardSha256": "4a4421fb2c50496600cf9d2efd4be7be86d81773296983973e667207a1d4425a",
+          "sha256": "592168b437a50c85d8eba2842bebae9df49204cb4a2c4ff27f3e0926c3c68cca",
+          "clipboardSha256": "66df02e6afe1a63a6dd1edf69081c340a264fbc4ba369465408b25482e3b2c6b",
           "sourceFile": "examples/api/workspace_apply.rb"
         }
       ],
@@ -2561,27 +3255,27 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.2), then bundle exec. Every program passed with its expected output on the tmux releases listed. The two that attach a control client ran on tmux 3.7 and 3.7c only: the library refuses a control client below tmux 3.7, and both stop with UnsupportedFeatureError on 3.3a."
+      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.3), then bundle exec. Every program passed with its expected output on the tmux releases listed: the lowest release that this revision's manifest and capability table name for it, and tmux 3.7c. That is 3.3a for most programs, 3.6 for capture.rb and run_to_exit.rb, and 3.7 for the control programs (control.rb, async_control.rb) and the owned-program programs (owned_program.rb, owned_program_input.rb). tmux 3.3a, 3.6, 3.7 and 3.7c were built from their release tarballs."
     },
     {
       "port": "ruby",
       "page": "ports/ruby/reference/libtmux-pane-resize",
       "symbol": "LibTmux::Pane#resize",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
       "sourceFile": "examples/api/split_resize.rb",
       "files": [
         {
           "name": "Gemfile",
           "block": 0,
-          "sha256": "6634416a9f2b1f3bafc69333bec5ee1a4cbd67e0ab7443e9c567f35498e20444",
-          "clipboardSha256": "7de2fd8bf0d482c56906705ad67423326c75648f4544f7f49928c339399d6281"
+          "sha256": "a873d76e013e145c526337210ebe0f27f616d1a9b689637bded4ede6de4f38af",
+          "clipboardSha256": "b8cd51de2866b54cc7354b5caac1f6803ab426232499522bfa5534e2d3b2ce2b"
         },
         {
           "name": "split_resize.rb",
           "block": 1,
-          "sha256": "f512ea16f003e130800490a0c32d4593ee8280a81176f6db0c9adc145b7636ce",
-          "clipboardSha256": "f9eab880eaf47708d69ab1ce7db8b31ccbbf21985643576fd3c127eaf98753b9",
+          "sha256": "02ab2088d143637f19a370f7b563ca254a5b1cd610fa410e8bad5a58cd36c026",
+          "clipboardSha256": "ffef80ff907b9fd94adb8b0dc1a3d1c47ece0aec8bd668039cb2b25a02449d7a",
           "sourceFile": "examples/api/split_resize.rb"
         }
       ],
@@ -2593,7 +3287,7 @@
       ],
       "expectedOutputs": [
         [
-          "captured: ready",
+          "captured: café",
           "side pane: 20 columns"
         ]
       ],
@@ -2602,27 +3296,27 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.2), then bundle exec. Every program passed with its expected output on the tmux releases listed. The two that attach a control client ran on tmux 3.7 and 3.7c only: the library refuses a control client below tmux 3.7, and both stop with UnsupportedFeatureError on 3.3a."
+      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.3), then bundle exec. Every program passed with its expected output on the tmux releases listed: the lowest release that this revision's manifest and capability table name for it, and tmux 3.7c. That is 3.3a for most programs, 3.6 for capture.rb and run_to_exit.rb, and 3.7 for the control programs (control.rb, async_control.rb) and the owned-program programs (owned_program.rb, owned_program_input.rb). tmux 3.3a, 3.6, 3.7 and 3.7c were built from their release tarballs."
     },
     {
       "port": "ruby",
       "page": "ports/ruby/reference/libtmux-pane-split",
       "symbol": "LibTmux::Pane#split",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
       "sourceFile": "examples/api/split_resize.rb",
       "files": [
         {
           "name": "Gemfile",
           "block": 0,
-          "sha256": "6634416a9f2b1f3bafc69333bec5ee1a4cbd67e0ab7443e9c567f35498e20444",
-          "clipboardSha256": "7de2fd8bf0d482c56906705ad67423326c75648f4544f7f49928c339399d6281"
+          "sha256": "a873d76e013e145c526337210ebe0f27f616d1a9b689637bded4ede6de4f38af",
+          "clipboardSha256": "b8cd51de2866b54cc7354b5caac1f6803ab426232499522bfa5534e2d3b2ce2b"
         },
         {
           "name": "split_resize.rb",
           "block": 1,
-          "sha256": "f512ea16f003e130800490a0c32d4593ee8280a81176f6db0c9adc145b7636ce",
-          "clipboardSha256": "f9eab880eaf47708d69ab1ce7db8b31ccbbf21985643576fd3c127eaf98753b9",
+          "sha256": "02ab2088d143637f19a370f7b563ca254a5b1cd610fa410e8bad5a58cd36c026",
+          "clipboardSha256": "ffef80ff907b9fd94adb8b0dc1a3d1c47ece0aec8bd668039cb2b25a02449d7a",
           "sourceFile": "examples/api/split_resize.rb"
         }
       ],
@@ -2634,7 +3328,7 @@
       ],
       "expectedOutputs": [
         [
-          "captured: ready",
+          "captured: café",
           "side pane: 20 columns"
         ]
       ],
@@ -2643,27 +3337,27 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.2), then bundle exec. Every program passed with its expected output on the tmux releases listed. The two that attach a control client ran on tmux 3.7 and 3.7c only: the library refuses a control client below tmux 3.7, and both stop with UnsupportedFeatureError on 3.3a."
+      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.3), then bundle exec. Every program passed with its expected output on the tmux releases listed: the lowest release that this revision's manifest and capability table name for it, and tmux 3.7c. That is 3.3a for most programs, 3.6 for capture.rb and run_to_exit.rb, and 3.7 for the control programs (control.rb, async_control.rb) and the owned-program programs (owned_program.rb, owned_program_input.rb). tmux 3.3a, 3.6, 3.7 and 3.7c were built from their release tarballs."
     },
     {
       "port": "ruby",
       "page": "ports/ruby/reference/libtmux-window-resize",
       "symbol": "LibTmux::Window#resize",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
       "sourceFile": "examples/api/split_resize.rb",
       "files": [
         {
           "name": "Gemfile",
           "block": 0,
-          "sha256": "6634416a9f2b1f3bafc69333bec5ee1a4cbd67e0ab7443e9c567f35498e20444",
-          "clipboardSha256": "7de2fd8bf0d482c56906705ad67423326c75648f4544f7f49928c339399d6281"
+          "sha256": "a873d76e013e145c526337210ebe0f27f616d1a9b689637bded4ede6de4f38af",
+          "clipboardSha256": "b8cd51de2866b54cc7354b5caac1f6803ab426232499522bfa5534e2d3b2ce2b"
         },
         {
           "name": "split_resize.rb",
           "block": 1,
-          "sha256": "f512ea16f003e130800490a0c32d4593ee8280a81176f6db0c9adc145b7636ce",
-          "clipboardSha256": "f9eab880eaf47708d69ab1ce7db8b31ccbbf21985643576fd3c127eaf98753b9",
+          "sha256": "02ab2088d143637f19a370f7b563ca254a5b1cd610fa410e8bad5a58cd36c026",
+          "clipboardSha256": "ffef80ff907b9fd94adb8b0dc1a3d1c47ece0aec8bd668039cb2b25a02449d7a",
           "sourceFile": "examples/api/split_resize.rb"
         }
       ],
@@ -2675,7 +3369,7 @@
       ],
       "expectedOutputs": [
         [
-          "captured: ready",
+          "captured: café",
           "side pane: 20 columns"
         ]
       ],
@@ -2684,21 +3378,21 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.2), then bundle exec. Every program passed with its expected output on the tmux releases listed. The two that attach a control client ran on tmux 3.7 and 3.7c only: the library refuses a control client below tmux 3.7, and both stop with UnsupportedFeatureError on 3.3a."
+      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.3), then bundle exec. Every program passed with its expected output on the tmux releases listed: the lowest release that this revision's manifest and capability table name for it, and tmux 3.7c. That is 3.3a for most programs, 3.6 for capture.rb and run_to_exit.rb, and 3.7 for the control programs (control.rb, async_control.rb) and the owned-program programs (owned_program.rb, owned_program_input.rb). tmux 3.3a, 3.6, 3.7 and 3.7c were built from their release tarballs."
     },
     {
       "port": "ruby",
       "page": "ports/ruby/reference/libtmux-server-explain_panes",
       "symbol": "LibTmux::Server#explain_panes",
       "sourceRepository": "libtmux/libtmux-ruby",
-      "sourceRevision": "02a99f8663ef096685c783afce6de6ed8005a8e3",
+      "sourceRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
       "sourceFile": "examples/api/explain_panes.rb",
       "files": [
         {
           "name": "Gemfile",
           "block": 0,
-          "sha256": "6634416a9f2b1f3bafc69333bec5ee1a4cbd67e0ab7443e9c567f35498e20444",
-          "clipboardSha256": "7de2fd8bf0d482c56906705ad67423326c75648f4544f7f49928c339399d6281"
+          "sha256": "a873d76e013e145c526337210ebe0f27f616d1a9b689637bded4ede6de4f38af",
+          "clipboardSha256": "b8cd51de2866b54cc7354b5caac1f6803ab426232499522bfa5534e2d3b2ce2b"
         },
         {
           "name": "explain_panes.rb",
@@ -2727,7 +3421,7 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.2), then bundle exec. Every program passed with its expected output on the tmux releases listed. The two that attach a control client ran on tmux 3.7 and 3.7c only: the library refuses a control client below tmux 3.7, and both stop with UnsupportedFeatureError on 3.3a."
+      "verificationScope": "The displayed Gemfile and complete program run in a new directory: bundle install from RubyGems at the release this revision declares (libtmux, libtmux-async and libtmux-workspace 0.1.3), then bundle exec. Every program passed with its expected output on the tmux releases listed: the lowest release that this revision's manifest and capability table name for it, and tmux 3.7c. That is 3.3a for most programs, 3.6 for capture.rb and run_to_exit.rb, and 3.7 for the control programs (control.rb, async_control.rb) and the owned-program programs (owned_program.rb, owned_program_input.rb). tmux 3.3a, 3.6, 3.7 and 3.7c were built from their release tarballs."
     },
     {
       "port": "lua",

@@ -34,6 +34,20 @@ const at = (slug: string, path: string) => {
 }
 
 describe('the head of each level', () => {
+  it('keeps the Core tree and selects tmux capabilities above the API reference', async () => {
+    const currentPath = '/go/latest/core/capabilities/'
+    const { head } = at('go', currentPath)
+    expect(head.title).toMatchObject({ label: 'Core Library', href: '/go/latest/core/' })
+    const sidebar = await loadAstroTemplate('components/docs/Sidebar.astro', {
+      real: ['components/docs/SidebarLink.astro'],
+    })
+    const { document } = parseHtml(await renderAstroTemplate(sidebar, { props: { port: 'go', version: 'latest', currentPath } }))
+    const links = [...document.querySelectorAll('.sidebar-nav a')]
+    expect(links.at(-2)?.textContent?.trim()).toBe('tmux capabilities')
+    expect(links.at(-2)?.getAttribute('aria-current')).toBe('page')
+    expect(links.at(-1)?.textContent?.trim()).toContain('API reference')
+  })
+
   it('goes from the port home to every language, with the core maturity beside the language', () => {
     const { head } = at('go', '/go/latest/')
     expect(head.level).toBe('port')

@@ -21,7 +21,7 @@ import ApiType from '../../components/api/ApiType.astro'
 import ApiPageContents from '../../components/api/ApiPageContents.astro'
 import ApiSectionBar from './ApiSectionBar.astro'
 import SourcePane from './SourcePane.astro'
-import { apiEntryFields, apiEntrySections, apiMemberGroups, apiMemberSections, fieldsLabel, fieldsRepeated, memberCollectionFacts, memberTable, memberTableColumns, relatedTypeLinks, variantPayloads, type ApiSection } from '../../lib/api-sections'
+import { apiEntryFields, apiEntrySections, apiMemberGroups, apiMemberSections, fieldCellType, fieldsLabel, fieldsRepeated, memberCollectionFacts, memberTable, memberTableColumns, relatedTypeLinks, variantPayloads, type ApiSection } from '../../lib/api-sections'
 import PageToolbar from '../../components/PageToolbar.astro'
 import PagePortSwitcher from '../../components/PagePortSwitcher.astro'
 import DocumentationContext from '../../components/docs/DocumentationContext.astro'
@@ -37,6 +37,11 @@ import { PORT_BY_SLUG, referenceUrl } from '../../lib/ports'
 import { productApiHref } from '../../lib/product-api'
 import { alternateDocs } from '../../lib/perl-pod'
 import { nativeQualifiedName, nativeShortName } from '../../lib/native-name'
+import { clientOf, crateVersion, declaringModule, dimmedBy, extraFeatures, hasComparisonRows, inCrate, memberDiff, menuFeatures, readerName, requiredFeatures, rustPublicPath, twinsOf } from '../../lib/client-modes'
+import { highlightInline } from '../../lib/highlight'
+import ApiBuildMenu from './ApiBuildMenu.astro'
+import ApiClientCompare from './ApiClientCompare.astro'
+import ApiCopyLine from './ApiCopyLine.astro'
 import { nativeKind } from '../../lib/api-labels'
 import { plainMention } from '../../lib/mention-badge'
 import { symbolSource } from '../../lib/markdown-twins'
@@ -338,7 +343,10 @@ for (const symbol of sections.flatMap((section) => [...section.types, ...section
 const indexContext = (symbol: ApiSymbol) => {
   if ((indexNames.get(symbol.name) ?? 0) < 2) return undefined
   if (port === 'scala') return { label: `API: ${symbol.id.includes('.cats.') ? 'Cats Effect' : symbol.id.includes('.ox.') ? 'Ox' : 'Direct API'}`, kind: 'context' }
-  const name = qualifiedNameOf(symbol).slice(0, -symbol.name.length).replace(/(?:::|[./])$/, '')
+  // A client's twins differ in the runtime they are imported through, not in the module that happens to declare them:
+  // `libtmux::blocking` and `libtmux::tokio`, not `libtmux.blocking` beside `libtmux.tokio.server`.
+  const path = readerName(portMeta?.clientModes, symbol)
+  const name = (port === 'rs' ? path.replaceAll('.', '::') : path).slice(0, -symbol.name.length).replace(/(?:::|[./])$/, '')
   // Qualified context can be a receiver type rather than an import package.
   const isGoPackage = port === 'go' && !symbol.parent
   return name ? { label: isGoPackage ? `Package: ${name}` : `In ${name}`, kind: isGoPackage ? 'package' : 'context' } : undefined
@@ -367,12 +375,34 @@ const tableHeading = table?.label ?? fieldsLabel(port)
 const payloads = table?.columns === 'variants' && model ? variantPayloads(model.symbols, table.rows) : undefined
 // A row repeats a type drawn in full elsewhere when a variant has a page of its own, or when the port's fields do: C# properties.
 const rowsRepeat = (columns?: string) => columns === 'variants' || (columns === 'fields' && fieldsRepeated(port))
+// A row draws the type its port keeps in a field's `type`, which for a Swift property is the declaration without its name.
+const cellType = (member: ApiSymbol) => fieldCellType(member, port)
 const membersLabel = aliasedMembers ? `Members of ${aliasedMembers.name}` : tableColumns === 'fields' || tableColumns === 'variants' ? tableHeading : owner?.variant || (language === 'julia' && owner?.kind === 'struct' && shown.every((member) => member.kind === 'property')) ? 'Fields' : 'Members'
 const memberFacts = memberCollectionFacts(shown, membersLabel, (member) => nativeKind(member, language))
 const { countNoun } = memberFacts
 const budgeted = !tableColumns && memberFacts.budgeted
 const mixedKinds = memberFacts.mixed
 const mixedInherited = new Set(otherInherited.map((member) => nativeKind(member, language))).size > 1
+// A port that declares client modes (Rust's blocking and Tokio clients) offers a switch to a symbol's twin, the path a reader
+// imports, the Cargo features it needs and a build menu. Any other port renders none of it.
+const clientModes = port ? PORT_BY_SLUG[port]?.clientModes : undefined
+const ownClient = clientModes && owner ? clientOf(clientModes, owner) : undefined
+const ownKind = ownClient && owner ? nativeKind(owner, language) : undefined
+const twins = clientModes && owner && portModel ? twinsOf(clientModes, portModel, owner) : []
+const twin = twins.find((candidate) => candidate.symbol)
+const twinDiff = twin?.symbol && owner && portModel && members.length ? memberDiff(portModel, owner, twin.symbol) : undefined
+// A page with only `async` differences gets no section: the table would be empty.
+const compareClients = clientModes?.clients.filter((client) => client === ownClient || client === twin?.client) ?? []
+const twinDiffers = Boolean(twinDiff && hasComparisonRows(twinDiff))
+const ownFeatures = clientModes && owner ? requiredFeatures(clientModes, owner) : []
+// A member's mark names what it needs beyond its page's own requirement.
+const memberGates = clientModes ? (member: ApiSymbol) => extraFeatures(clientModes, member).filter((feature) => !ownFeatures.includes(feature)) : undefined
+// A row dims only by features the build menu can turn on.
+const memberDims = clientModes ? (member: ApiSymbol) => dimmedBy(clientModes, member, ownFeatures) : undefined
+const buildFeatures = clientModes && portModel && owner && inCrate(clientModes, owner) ? menuFeatures(clientModes, portModel) : []
+// The `use` line is for a client's own types: a member is reached through its type, and a shared type has no client to name.
+const useLine = clientModes && owner && !owner.parent && ownClient ? `use ${rustPublicPath(owner)};` : undefined
+const useLineHtml = useLine ? await highlightInline(useLine, 'rust') : undefined
 const glossaryContext = apiGlossary(`${refBase}glossary/`)
 const pageSections: ApiSection[] = glossary ? apiGlossaryHeadings(glossaryContext.path).map((heading) => ({
   id: heading.slug, label: heading.text, nested: heading.depth === 3,
@@ -381,6 +411,7 @@ const pageSections: ApiSection[] = glossary ? apiGlossaryHeadings(glossaryContex
   ...apiEntrySections(owner, language, index),
   ...apiMemberSections({ fields: fieldsAndRest ? table.rows.length : 0, members: shown.length, label: membersLabel, fieldsLabel: tableHeading, fieldsId: table?.id, groups: showMemberGroups ? memberGroups : [] }),
   ...(otherInherited.length ? [{ id: 'api-inherited', label: 'Inherited members', count: otherInherited.length }] : []),
+  ...(twinDiffers && ownClient && twin ? [{ id: 'api-client-compare', label: compareClients.map((client) => client.label).join(' vs ') }] : []),
 ] : []
 const relationshipSections = owner && model ? apiRelationshipSections(model, owner) : []
 const paths = (source?.paths ?? []).filter((path) => !owner || path.symbols.some((symbol) => symbol.id === owner.id))
@@ -398,7 +429,8 @@ if (related.length) pageSections.push({ id: 'api-related-types', label: 'Related
 const usage = source?.usage ?? []
 if (owner && usage.length) pageSections.push({ id: 'api-tmux-usage', label: 'In libtmux' })
 const title = glossary ? API_GLOSSARY_TITLE : owner
-  ? qualifiedNameOf(owner)
+  // A client symbol is named by the path a reader imports.
+  ? (ownClient ? rustPublicPath(owner) : qualifiedNameOf(owner))
   : model
     ? source?.title ?? `${label} API reference`
     : 'API reference'
@@ -462,6 +494,7 @@ const bases = owner && 'extends' in owner ? owner.extends ?? [] : []
     {model && sidebarInventory && (
       <ApiTree
         presentation="outline"
+        outlineScope={ownClient ? `outline:${ownClient.id}` : undefined}
         inventory={sidebarInventory}
         selectedSymbol={sidebarSelection(sidebarInventory, treeRowSymbol(model, owner))}
         referenceBase={refBase}
@@ -489,8 +522,19 @@ const bases = owner && 'extends' in owner ? owner.extends ?? [] : []
         {/* The kind, project and release are context, not the page's subject: out of the search index so a type that is only named here never outranks the declaration. The version is stated once, in the context strip. */}
         {owner && <div class="api-reference-eyebrow" data-pagefind-ignore="all">
           <ApiBadge label={owner.command?.kind ?? nativeKind(owner, language)} variant="kind" value={nativeKind(owner, language)} />
-          <span>{source?.model.project ?? portMeta?.projectName}</span>
+          {ownClient && clientModes && <span class="api-client-switch" role="group" aria-label="Client">
+            {clientModes.clients.map((client) => {
+              if (client.id === ownClient.id) return <a href={hrefFor(owner)} aria-current="page">{client.label}</a>
+              const target = twins.find((candidate) => candidate.client.id === client.id)?.symbol
+              return target ? <a href={hrefFor(target)}>{client.label}</a>
+                : <a role="link" aria-disabled="true" tabindex="0" title={`${owner.name} is not in the ${client.label} client`}>{client.label}<span class="sr-only">: {owner.name} is not in this client</span></a>
+            })}
+          </span>}
+          {!ownClient && <span>{source?.model.project ?? portMeta?.projectName}</span>}
           {owner.doc?.since && <span>Since {owner.doc.since}</span>}
+          {clientModes && buildFeatures.length > 0 && <ApiBuildMenu crate={clientModes.crate} version={crateVersion(clientModes, portModel!)}
+            features={buildFeatures} descriptions={clientModes.featureDescriptions}
+            defaults={clientModes.defaultFeatures} implies={clientModes.featureImplies} />}
         </div>}
         <h1 class="scroll-mt-24 api-reference-title" data-pagefind-weight={owner ? '10' : undefined}>
           <SymbolName name={displayName} />
@@ -499,6 +543,19 @@ const bases = owner && 'extends' in owner ? owner.extends ?? [] : []
           {owner.doc?.summary && <p class="api-reference-summary">
             <ApiDoc text={owner.doc.summary} index={index} context={owner} />
           </p>}
+          {clientModes && ownFeatures.map((feature) => {
+            const enabled = clientModes.defaultFeatures.includes(feature)
+            return <p class="api-cargo-requirement" data-pagefind-ignore="all">
+              <span>Needs Cargo feature <code>{feature}</code></span>{' '}
+              <span class="api-cargo-requirement__state" data-api-build-subject={buildFeatures.includes(feature) ? feature : undefined}
+                data-outside={enabled ? undefined : ''}>
+                <span data-state="default">({enabled ? 'on' : 'off'} by default)</span>
+                <span data-state="on">(on in this build)</span>
+                <span data-state="off">(off in this build)</span>
+              </span>
+            </p>
+          })}
+          {useLine && <ApiCopyLine text={useLine} html={useLineHtml} label="Copy the use statement" done="Use statement copied" />}
           {bases.length > 0 && <div class="api-reference-relationships">
             <span>Base types</span>
             {bases.map((base) => <ApiType type={base} index={index} context={owner} chip />)}
@@ -735,10 +792,35 @@ const bases = owner && 'extends' in owner ? owner.extends ?? [] : []
                 window.__initApiSourceDetails?.(document)
               </script>
               <summary>{source ? 'Source' : 'Source and package'}</summary>
-              <dl class="api-definition">
+              <dl class:list={['api-definition', ownClient && 'api-definition--clients']}>
               {/* The module, namespace or package this symbol is in, and its full name with a button to copy it; the page heading above carries neither. */}
-              <dt>Qualified name</dt>
-              <dd><ApiQualifiedName name={nativeQualifiedName(model, owner)} kind={nativeKind(owner, language)} /></dd>
+              {ownClient && clientModes && owner && ownKind ? (
+                <>
+                  {!useLine && (
+                    <>
+                      <dt>Path</dt>
+                      <dd><ApiQualifiedName name={rustPublicPath(owner)} kind={ownKind} /></dd>
+                    </>
+                  )}
+                  {declaringModule(owner) && (
+                    <>
+                      <dt>Defined in</dt>
+                      <dd><code>{declaringModule(owner)}</code></dd>
+                    </>
+                  )}
+                  {twin?.symbol && (
+                    <>
+                      <dt>Twin</dt>
+                      <dd><a href={hrefFor(twin.symbol)}><code>{rustPublicPath(twin.symbol)}</code></a></dd>
+                    </>
+                  )}
+                </>
+              ) : (
+                <>
+                  <dt>Qualified name</dt>
+                  <dd><ApiQualifiedName name={nativeQualifiedName(model, owner)} kind={nativeKind(owner, language)} /></dd>
+                </>
+              )}
               {ownerModule && (
                 <>
                   <dt>{moduleLabel}</dt>
@@ -819,20 +901,23 @@ const bases = owner && 'extends' in owner ? owner.extends ?? [] : []
             {fieldsAndRest && owner && (
               <div class="api-field-table mt-8">
                 <h2 class="api-section-heading text-lg font-semibold" id={table.id}>{tableHeading}<span class="api-section-count">{table.rows.length}</span><HeadingLink href={`#${table.id}`} label={`Link to ${tableHeading}`} /></h2>
-                <ApiScalarMembers owner={owner} members={table.rows} index={index} hrefFor={hrefFor} columns={table.columns} label={tableHeading} payloads={payloads} repeated={rowsRepeat(table.columns)} />
+                <ApiScalarMembers owner={owner} members={table.rows} index={index} hrefFor={hrefFor} columns={table.columns} label={tableHeading} payloads={payloads} repeated={rowsRepeat(table.columns)} cellType={cellType} />
               </div>
             )}
             {shown.length > 0 && (
               <div class="api-members mt-8">
                 <h2 class="api-section-heading text-lg font-semibold" id="api-members">{aliasedMembers ? <>Members of <a class="api-members-target" href={hrefFor(aliasedMembers)}><code>{aliasedMembers.name}</code></a></> : membersLabel}<span class="api-section-count">{shown.length} {countNoun}</span><HeadingLink href="#api-members" label={`Link to ${membersLabel}`} /></h2>
-                {tableColumns ? <ApiScalarMembers owner={owner} members={listed} index={index} hrefFor={hrefFor} columns={tableColumns} label={tableHeading} payloads={payloads} repeated={rowsRepeat(tableColumns)} />
+                {tableColumns ? <ApiScalarMembers owner={owner} members={listed} index={index} hrefFor={hrefFor} columns={tableColumns} label={tableHeading} payloads={payloads} repeated={rowsRepeat(tableColumns)} cellType={cellType} />
                   : budgeted ? <>
-                    <ApiMemberList groups={memberGroups} showGroups={showMemberGroups} index={index} hrefFor={hrefFor} language={language} mixed={mixedKinds}
+                    <ApiMemberList groups={memberGroups} showGroups={showMemberGroups} index={index} hrefFor={hrefFor} language={language} mixed={mixedKinds} gates={memberGates} requires={memberDims}
                       budget={{ region: aliasedMembers ? membersLabel : `${membersLabel} of ${owner.name}`, owner: aliasedMembers?.name ?? owner.name, searchHref: port ? withPortRoot(`/${port}/${version}/search/`) : withRoot('/search/') }} />
                     <p class="api-collection-note">Order: the accessors that walk the hierarchy, the operations the ports share, then the rest.</p>
                   </>
-                  : <ApiMemberList groups={memberGroups} showGroups={showMemberGroups} index={index} hrefFor={hrefFor} language={language} mixed={mixedKinds} />}
+                  : <ApiMemberList groups={memberGroups} showGroups={showMemberGroups} index={index} hrefFor={hrefFor} language={language} mixed={mixedKinds} gates={memberGates} requires={memberDims} />}
               </div>
+            )}
+            {twinDiffers && ownClient && twin?.symbol && twinDiff && (
+              <ApiClientCompare own={ownClient} clients={compareClients} twin={twin.symbol} diff={twinDiff} hrefFor={hrefFor} />
             )}
 
             {otherInherited.length > 0 && (

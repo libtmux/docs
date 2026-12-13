@@ -45,6 +45,10 @@ Disallow: /pr-
 # Component and layout demos: real URLs, no reader-facing content.
 ${perLocale('demo')}
 
+# The front page's per-language blocks: fragments its script fetches, with no
+# head and nothing to rank.
+${perLocale('home-landing/')}
+
 # Pagefind's index shards — binary fragments, not documents. One index per
 # locale, so one rule per locale.
 ${perLocale('pagefind/')}

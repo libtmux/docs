@@ -69,7 +69,7 @@ const links = port ? portHeaderLinks(port) : undefined
     {
       port && links && links.actions.length > 0 && (
         <div class="site-header__destinations" role="group" aria-label="Repository and packages" data-pagefind-ignore="all">
-          <HeaderLinks port={port} links={links} placement="bar" />
+          <HeaderLinks port={port} links={links} placement="bar" pagePath={pagePath} />
         </div>
       )
     }
@@ -133,7 +133,7 @@ const links = port ? portHeaderLinks(port) : undefined
           {port && productAvailable(port, 'mcp') && <a href={portPageUrl(port, version, 'mcp')} class="topnav-chip px-2 py-1 text-sm">MCP</a>}
         </div>
         {port && links && links.actions.length > 0 && <div class="site-header__panel-row site-header__panel-destinations" role="group" aria-label="Repository and packages" data-pagefind-ignore="all">
-          <HeaderLinks port={port} links={links} placement="menu" />
+          <HeaderLinks port={port} links={links} placement="menu" pagePath={pagePath} />
         </div>}
       </div>
     </details>

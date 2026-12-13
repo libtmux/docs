@@ -196,6 +196,14 @@ node scripts/gen-tmux-usage.mjs --check --source
 step 'tmux library usage (negative)'
 node scripts/gen-tmux-usage.negative.mjs
 
+# The tmux releases each port's optional features need are read from the
+# `capabilities.json` each port publishes, at the revision its API model is
+# pinned to. Without the port checkouts this validates every committed entry
+# and resolves its names against the committed models; set LIBTMUX_TMUX_SOURCE
+# to a tmux clone to compare the release columns with tmux's refs as well.
+step 'tmux capabilities'
+node scripts/gen-tmux-capabilities.mjs --check
+
 step 'shell port table'
 node scripts/gen-shell-ports.mjs --check
 

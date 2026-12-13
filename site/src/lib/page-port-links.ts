@@ -1,4 +1,4 @@
-import { qualifiedNameOf, symbolsForProduct, type ApiSymbol } from '@libtmux/api-model/reference'
+import { symbolsForProduct, type ApiSymbol } from '@libtmux/api-model/reference'
 import { headingTitle } from './branding'
 import { API_MODELS, pageSlug, referenceHref } from './api-models'
 import { equivalentsFor } from './api-equivalents'
@@ -8,6 +8,8 @@ import { productApiHref } from './product-api'
 import { MCP_REFERENCE, equivalentMcpObject, mcpObjectAt, type McpSection } from './mcp-reference'
 import { DEFAULT_LOCALE, LOCALES } from '../i18n/locales'
 import { apiGlossary } from './api-glossary'
+import { readerName } from './client-modes'
+import { CAPABILITIES_ROUTE, capabilitiesUrl, capabilityPorts } from './tmux-capabilities'
 
 /**
  * Every symbol by the route it answers on, keyed by port.
@@ -124,6 +126,9 @@ export function pagePortLinks({
         const fragmentIds = apiGlossary(href).groups.flatMap((group) => [group.id, ...group.terms.map((term) => term.id)])
         links = [{ href, preserveFragment: true, fragmentIds }]
       }
+    } else if (path === CAPABILITIES_ROUTE.port || path === CAPABILITIES_ROUTE.root) {
+      // Only a port with a manifest at its documented revision has the page; the others link nowhere.
+      if (capabilityPorts().includes(port.slug)) links = [{ href: capabilitiesUrl(port.slug, targetVersion) }]
     } else if (symbol) {
       const targets = new Map<string, { label: string; api?: string; note?: string; differences: string[] }>()
       for (const alternative of alternatives) {
@@ -134,7 +139,8 @@ export function pagePortLinks({
         const href = targetSymbol ? productApiHref(API_MODELS[port.slug], targetSymbol, targetVersion) : match?.href
         if (href && !targets.has(href)) targets.set(href, {
           label: targetSymbol ? `${targetSymbol.name} (${match?.kind ?? targetSymbol.kind})` : alternative.label,
-          api: targetSymbol ? qualifiedNameOf(targetSymbol) : undefined,
+          // A client's symbol is named by its public path (`libtmux::tokio::Server`), as its own page titles it.
+          api: targetSymbol ? readerName(port.clientModes, targetSymbol) : undefined,
           note: match?.note,
           differences: match?.chips ?? [],
         })

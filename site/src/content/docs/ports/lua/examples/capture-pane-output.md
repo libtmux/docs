@@ -16,8 +16,10 @@ You need tmux 3.3a or newer and a Unix environment; no existing session is
 required.
 
 Save the program as `capture.lua` and run it after the [setup](#setup-and-run).
-The library connects to a running server and does not start one, so the program
-starts its own with the `tmux` command and stops it at the end.
+This program uses the published `libtmux` 0.1.1-1 rock and starts its private
+server with luv. The Lua checkout has a capture example that starts and stops
+the server with the SCM rock.
+[Checkout setup and examples](https://github.com/libtmux/libtmux-lua/blob/d8266f22bb7ddace64b597fc35899ab72c71cf9f/examples/api/README.md).
 
 ## Read what's on screen
 

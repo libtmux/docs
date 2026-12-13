@@ -1,7 +1,5 @@
 ---
-title: tmux workspace manager,
-subtitle: forged in Perl.
-shortTitle: Perl-based tmux workspace manager
+title: tmux workspace manager for Perl
 description: Validate, plan, and load versioned JSON workspaces with LibTmux-Workspace.
 port: perl
 product: workspace

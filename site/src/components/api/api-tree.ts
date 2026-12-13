@@ -12,10 +12,10 @@
 import { waitForAppearance, layoutBeforeAppearance } from '../../lib/page-readiness'
 import { onViewportChange, stableViewportHeight } from '../../lib/stable-viewport'
 import { wordBreak } from '../../lib/word-break'
-import { kindLabel, kindMark, kindPalette, markClass } from '../../lib/api-labels'
+import { kindLabel, kindMark, kindPalette, markClass, splitQualifiedName } from '../../lib/api-labels'
 import { apiTreeHref, searchApi, type ApiTreeBucket as JsonBucket, type ApiTreeJson as TreeJson } from '../../lib/api-search'
 import { apiTreePath, captureApiTree, initializeApiTree, type ApiTreeSelection, type ApiTreeState } from './api-tree-state'
-import { SIDEBAR_PRESENTATIONS, SIDEBAR_PREFERENCE_KEY, sidebarCatalog, sidebarInventory, sidebarName, sidebarNodes, type SidebarNode, type SidebarPresentation } from '../../lib/api-sidebar'
+import { SIDEBAR_PRESENTATIONS, SIDEBAR_PREFERENCE_KEY, SIDEBAR_TOOLS_KEY, sidebarCatalog, sidebarInventory, sidebarName, sidebarNodes, type SidebarNode, type SidebarPresentation } from '../../lib/api-sidebar'
 import { initApiOwnerPicker } from './api-owner-picker'
 
 const ITEM = '[role="treeitem"]'
@@ -145,7 +145,7 @@ function initSearch(nav: HTMLElement, tree: HTMLElement, signal: AbortSignal) {
     try {
       const json = await load(nav.dataset.src ?? '')
       if (signal.aborted || generation !== ownGeneration) return
-      const found = searchApi(json, query, kind)
+      const found = searchApi(json, query, kind, nav.dataset.symbol)
       status.textContent = found.length > 100 ? `Showing 100 of ${found.length} results. Refine your search.`
         : `${found.length} ${found.length === 1 ? 'result' : 'results'}`
       for (const record of found.slice(0, 100)) {
@@ -279,13 +279,33 @@ function focusArrival(nav: HTMLElement, tree: HTMLElement) {
   focusRow(tree, current)
 }
 
-function label(name: string): HTMLSpanElement {
+/**
+ * A row's name, as `SymbolName.astro` draws it. A path cut from a qualified name (`…blocking::Pane`) is two runs, so the
+ * row can hold one line: the qualifier gives way first and the name keeps its characters (`api-tree.css`). `title` is the
+ * full name.
+ */
+function fillName(target: HTMLElement, name: string, title?: string) {
+  const [qualifier, own] = title ? splitQualifiedName(name) : ['', '']
+  if (title) target.title = title
+  if (qualifier) {
+    for (const [className, text] of [['api-nav__qualifier', qualifier], ['api-nav__name', own]] as const) {
+      const run = document.createElement('span')
+      run.className = className
+      run.textContent = text
+      target.append(run)
+    }
+    return
+  }
+  wordBreak(name).forEach((part, i) => {
+    if (i > 0) target.append(document.createElement('wbr'))
+    target.append(part)
+  })
+}
+
+function label(name: string, title?: string): HTMLSpanElement {
   const span = document.createElement('span')
   span.className = 'api-nav__label'
-  wordBreak(name).forEach((part, i) => {
-    if (i > 0) span.append(document.createElement('wbr'))
-    span.append(part)
-  })
+  fillName(span, name, title)
   return span
 }
 
@@ -304,7 +324,7 @@ function kindBadge(kind?: string): HTMLSpanElement | undefined {
   return badge
 }
 
-function leaf(name: string, href: string, level: number, kind?: string, shortcut = false): HTMLLIElement {
+function leaf(name: string, href: string, level: number, kind?: string, shortcut = false, title?: string): HTMLLIElement {
   const li = document.createElement('li')
   li.setAttribute('role', 'none')
   const a = document.createElement('a')
@@ -319,12 +339,12 @@ function leaf(name: string, href: string, level: number, kind?: string, shortcut
   if (!shortcut && new URL(href, location.href).pathname === location.pathname) a.setAttribute('aria-current', 'page')
   const mark = kindBadge(kind)
   if (mark) a.append(mark)
-  a.append(label(name))
+  a.append(label(name, title))
   li.append(a)
   return li
 }
 
-function branch(name: string, href: string | undefined, level: number, lazy: string, count?: number, kind?: string, shortcut = false): HTMLLIElement {
+function branch(name: string, href: string | undefined, level: number, lazy: string, count?: number, kind?: string, shortcut = false, title?: string): HTMLLIElement {
   const id = `api-nav-c${++seq}`
   const li = document.createElement('li')
   li.setAttribute('role', 'treeitem')
@@ -352,13 +372,10 @@ function branch(name: string, href: string | undefined, level: number, lazy: str
     a.tabIndex = -1
     if (shortcut) a.setAttribute('data-api-shortcut', '')
     if (!shortcut && !lazy.startsWith('bucket:') && new URL(href, location.href).pathname === location.pathname) a.setAttribute('aria-current', 'page')
-    wordBreak(name).forEach((part, i) => {
-      if (i > 0) a.append(document.createElement('wbr'))
-      a.append(part)
-    })
+    fillName(a, name, title)
     row.append(a)
   } else {
-    const span = label(name)
+    const span = label(name, title)
     span.id = id
     row.append(span)
   }
@@ -401,7 +418,7 @@ async function build(nav: HTMLElement, item: HTMLElement): Promise<HTMLElement |
     if (!bucket) return undefined
     for (const t of bucket.types) {
       const href = apiTreeHref(base, t, json.hrefs)
-      children.push(t.m ? branch(t.name, href, level, `type:${t.id}`, undefined, t.kind, t.shortcut) : leaf(t.name, href, level, t.kind, t.shortcut))
+      children.push(t.m ? branch(t.name, href, level, `type:${t.id}`, undefined, t.kind, t.shortcut, t.path) : leaf(t.name, href, level, t.kind, t.shortcut, t.path))
     }
     for (const c of bucket.children) {
       children.push(branch(c.label, c.slug ? `${base}${c.slug}/` : undefined, level, `bucket:${c.id}`, c.types.length))
@@ -455,8 +472,8 @@ function presentationRows(nodes: SidebarNode[]): HTMLLIElement[] {
       return heading
     }
     const li = node.expanded !== undefined
-      ? branch(node.label, node.href, node.level, node.lazy ?? '', node.count, node.kind, node.shortcut)
-      : leaf(node.label, node.href ?? '', node.level, node.kind, node.shortcut)
+      ? branch(node.label, node.href, node.level, node.lazy ?? '', node.count, node.kind, node.shortcut, node.title)
+      : leaf(node.label, node.href ?? '', node.level, node.kind, node.shortcut, node.title)
     const row = li.matches(ITEM) ? li : li.querySelector<HTMLElement>(ITEM)!
     row.setAttribute('aria-setsize', String(items.length))
     row.setAttribute('aria-posinset', String(items.indexOf(node) + 1))
@@ -499,7 +516,7 @@ export async function setApiSidebar(nav: HTMLElement, mode: SidebarPresentation,
   const owner = catalog.ownerOf(selected)
   nav.dataset.presentation = mode
   nav.dataset.symbol = selected
-  nav.dataset.stateScope = mode === 'outline' ? mode : `${mode}:${options.allTypes ? 'all-types' : owner?.id ?? ''}`
+  nav.dataset.stateScope = mode === 'outline' ? nav.dataset.outlineScope ?? mode : `${mode}:${options.allTypes ? 'all-types' : owner?.id ?? ''}`
   if (options.allTypes) nav.dataset.ownerOverview = 'true'
   else delete nav.dataset.ownerOverview
   nav.dataset.currentHref = record ? apiTreeHref(nav.dataset.base ?? '/', record, json.hrefs) : location.pathname
@@ -596,6 +613,12 @@ function initPresentation(nav: HTMLElement, tree: HTMLElement, signal: AbortSign
       actions.open = false
       actions.querySelector('summary')?.focus()
     }, { signal })
+    // A press on label text blurs the menu before the click reaches its checkbox.
+    // Leave focus where it is until the label forwards the click.
+    actions.addEventListener('mousedown', (event) => {
+      const target = event.target as Element
+      if (event.button === 0 && target.closest('label') && !target.matches('input')) event.preventDefault()
+    }, { signal })
     actions.addEventListener('focusout', (event) => {
       if (!actions.contains(event.relatedTarget as Node | null)) actions.open = false
     }, { signal })
@@ -604,6 +627,17 @@ function initPresentation(nav: HTMLElement, tree: HTMLElement, signal: AbortSign
     }, { signal })
     document.addEventListener('pointerdown', (event) => {
       if (!actions.contains(event.target as Node)) actions.open = false
+    }, { signal })
+  }
+  // Show: the search filters and the type picker stay hidden until the reader
+  // turns them on. The inline script in ApiTree.astro applies the saved choice
+  // before paint; this keeps the checkboxes and the attributes in step.
+  for (const box of nav.querySelectorAll<HTMLInputElement>('[data-api-tool]')) {
+    const tool = box.dataset.apiTool ?? ''
+    box.checked = Boolean(readSidebarTools()[tool])
+    box.addEventListener('change', () => {
+      try { window.localStorage.setItem(SIDEBAR_TOOLS_KEY, JSON.stringify({ ...readSidebarTools(), [tool]: box.checked })) } catch { /* Preference storage is optional. */ }
+      document.documentElement.toggleAttribute(`data-api-show-${tool}`, box.checked)
     }, { signal })
   }
   const update = (symbol: string) => present(setApiSidebar(nav, nav.dataset.presentation as SidebarPresentation, symbol))
@@ -922,6 +956,11 @@ function initDrawer(nav: HTMLElement, signal: AbortSignal) {
   phone.addEventListener('change', () => setOpen(false), { signal })
 }
 
+/** The sidebar tools the reader turned on (`{ filters?: boolean, picker?: boolean }`), none when storage is unavailable. */
+function readSidebarTools(): Record<string, boolean> {
+  try { return JSON.parse(window.localStorage.getItem(SIDEBAR_TOOLS_KEY) || '{}') as Record<string, boolean> } catch { return {} }
+}
+
 export function initApiTree() {
   controller?.abort()
   controller = new AbortController()
@@ -931,6 +970,9 @@ export function initApiTree() {
   // ClientRouter replaces the html attributes without rerunning the inline
   // pre-paint script. Restore the enhancement before initializing the drawer.
   document.documentElement.toggleAttribute('data-api-nav', navs.length > 0)
+  // The tools a reader turned on are set by the same pre-paint script, so a swap drops them too: restore them from storage.
+  const tools = readSidebarTools()
+  for (const tool of ['filters', 'picker']) document.documentElement.toggleAttribute(`data-api-show-${tool}`, navs.length > 0 && Boolean(tools[tool]))
   navs.forEach((nav) => {
     const tree = nav.querySelector<HTMLElement>('[role="tree"]')
     if (tree) {

@@ -1,5 +1,5 @@
 import type { ApiModel, ApiSymbol, DocBlock, Param, Signature } from '../model.ts'
-import { attachCompleteLuaExamples, type LuaExampleManifest } from './lua-examples.ts'
+import { attachCompleteLuaExamples, type LuaExampleManifest, type LuaExampleOptions } from './lua-examples.ts'
 
 interface LuaNode {
   name?: string
@@ -145,7 +145,7 @@ function originOf(
   return undefined
 }
 
-export function extractLua(input: unknown, expectedRevision?: string): ApiModel {
+export function extractLua(input: unknown, expectedRevision?: string, exampleOptions: LuaExampleOptions = {}): ApiModel {
   const artifact = assertArtifact(input, expectedRevision)
   const symbols: ApiSymbol[] = []
   const byName = new Map(artifact.declarations.map((d) => [d.name, d]))
@@ -198,7 +198,7 @@ export function extractLua(input: unknown, expectedRevision?: string): ApiModel 
       })
     }
   }
-  attachCompleteLuaExamples(symbols, artifact.api_examples, artifact.examples, artifact.source)
+  attachCompleteLuaExamples(symbols, artifact.api_examples, artifact.examples, { ...artifact.source, ...exampleOptions })
   return {
     port: 'lua',
     repo: artifact.source.repository,
@@ -207,7 +207,7 @@ export function extractLua(input: unknown, expectedRevision?: string): ApiModel 
     sources: [{
       product: 'core',
       package: artifact.package.name,
-      version: artifact.package.version,
+      version: exampleOptions.releaseRock ?? artifact.package.version,
       repo: artifact.source.repository,
       revision: artifact.source.revision,
       extractedRevision: artifact.source.revision,

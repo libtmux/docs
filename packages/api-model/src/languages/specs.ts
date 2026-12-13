@@ -133,6 +133,26 @@ export const TYPESCRIPT: LanguageSpec = {
   parameter: typescriptParameter,
 }
 
+const RUST_STRING = String.raw`"((?:[^"\\]|\\.)*)"`
+/**
+ * `#[doc = "…"]` and `#[cfg_attr(feature = "…", doc = "…")]`: the line of
+ * documentation an attribute writes. The feature form counts as on, because
+ * docs.rs builds with every feature and the reference lists the gated items.
+ * Any other predicate, and a value that is not a plain string (`concat!`,
+ * `include_str!`), writes nothing here.
+ */
+const RUST_DOC_ATTRIBUTE = new RegExp(String.raw`^#\[\s*(?:doc\s*=\s*${RUST_STRING}|cfg_attr\(\s*feature\s*=\s*"[^"]*"\s*,\s*doc\s*=\s*${RUST_STRING}\s*,?\s*\))\s*\]$`, 's')
+const RUST_ESCAPE = /\\(?:u\{([0-9a-fA-F_]+)\}|x([0-9a-fA-F]{2})|(.))/gs
+const RUST_SIMPLE_ESCAPES: Record<string, string> = { n: '\n', r: '\r', t: '\t', 0: '\0' }
+
+function rustDocAttribute(node: Node): string | undefined {
+  const match = RUST_DOC_ATTRIBUTE.exec(node.text)
+  return (match?.[1] ?? match?.[2])?.replace(RUST_ESCAPE, (_, unicode?: string, hex?: string, simple?: string) =>
+    unicode ? String.fromCodePoint(parseInt(unicode.replaceAll('_', ''), 16))
+      : hex ? String.fromCharCode(parseInt(hex, 16))
+        : RUST_SIMPLE_ESCAPES[simple!] ?? simple!)
+}
+
 /** Only a bare `hidden` doc argument hides an item; alias strings do not. */
 function rustDocHidden(node: Node): boolean {
   for (let sibling = node.previousNamedSibling; sibling; sibling = sibling.previousNamedSibling) {
@@ -222,6 +242,7 @@ export const RUST: LanguageSpec = {
   ],
   commentTypes: ['line_comment', 'block_comment'],
   attributeTypes: ['attribute_item'],
+  docAttribute: rustDocAttribute,
   // A module compiled only for tests is not API. Rust keeps its unit tests
   // beside the code they exercise, so this is the whole of `mod tests`.
   skipNode: (node) =>

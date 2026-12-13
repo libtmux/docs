@@ -408,7 +408,7 @@ function installStep(port: Port, released: boolean, install: InstallForm, wordin
 }
 
 /**
- * Every topic's section, built once and shared by all ten ports.
+ * Every topic's section, built once and shared by all ports.
  *
  * Takes only the context, which is the proof that a topic body is
  * language-independent: there is no `Port` in scope to leak one in.
@@ -515,9 +515,8 @@ export function portParts(args: {
     ]),
     '',
     'Rules for everything below:',
-    '- Use the reference above rather than guessing names. The ten libtmux',
-    '  ports do not share spellings, and a name from another language will look',
-    '  plausible and not exist.',
+    '- Check API names against the reference above. Another port may use a',
+    '  different name for the same operation.',
     '- If the reference does not have something you expected, say so instead of',
     '  writing a call that does not exist.',
     ...(port.slug === 'rs' ? [

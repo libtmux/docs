@@ -84,8 +84,6 @@ export function initDocumentationNavigation() {
     const settings = context.querySelector<HTMLElement>('[data-context-settings]')!
     if (!toggle || !back || !settings) continue
     const compact = window.matchMedia(below('phone'))
-    // Under 22rem the navigation buttons also fold into the settings view.
-    const narrow = window.matchMedia('(max-width: 21.875rem)')
     toggle.hidden = back.hidden = false
     const closeSettings = () => {
       for (const picker of settings.querySelectorAll<HTMLDetailsElement>('[data-doc-picker][open]')) picker.open = false
@@ -108,20 +106,13 @@ export function initDocumentationNavigation() {
     }, { signal })
     const resized = () => {
       const focused = document.activeElement
-      const navigationOpen = context.querySelector('.documentation-context-navigation > :is(button, [role="button"])[aria-expanded="true"]')
       closeSettings()
-      // A drawer must still have a visible opener to restore focus on close.
-      if (narrow.matches && navigationOpen) {
-        context.dataset.settingsOpen = ''
-        toggle.setAttribute('aria-expanded', 'true')
-      }
       // Keep keyboard focus on a visible control when resizing either way.
       if (focused instanceof HTMLElement && context.contains(focused) && !focused.getClientRects().length) {
         (compact.matches ? toggle : settings.querySelector<HTMLElement>('summary'))?.focus({ preventScroll: true })
       }
     }
     compact.addEventListener('change', resized, { signal })
-    narrow.addEventListener('change', resized, { signal })
   }
   for (const picker of document.querySelectorAll<HTMLDetailsElement>('[data-doc-picker]')) {
     const panel = picker.querySelector<HTMLElement>('[data-picker-panel]')!

@@ -14,6 +14,12 @@ interface RubyExamples {
   tmux_releases?: unknown
 }
 
+export interface RubyExampleOptions {
+  held?: Readonly<Record<string, string>>
+  /** The selected publisher checkout and the tags that point at its exact commit. */
+  checkout?: { repository: string; tags: readonly string[] }
+}
+
 /** The release every page stated before the manifest declared one. */
 const LEGACY_TMUX_RELEASE = '3.3a'
 
@@ -47,10 +53,8 @@ export const HELD_RUBY_PROGRAMS: Readonly<Record<string, string>> = {
 /**
  * Native export metadata selects whole programs; ordinary recipe helpers stay unlisted.
  *
- * Readers install the gem from RubyGems at the version the documented revision
- * declares. The port bumps that version only in its release commits, so it
- * names a published release, and Bundler needs it spelled out while the gems
- * are prereleases.
+ * Cached examples use their verified RubyGems setup. A publisher checkout
+ * uses the released gem at its matching tag and Git at other revisions.
  *
  * Each page states the tmux release the export gives its program in
  * `tmux_releases`. An export without it (a release before manifest version 2)
@@ -63,7 +67,7 @@ export function attachCompleteRubyExamples(
   input: unknown,
   source: { repository: string; revision: string },
   packages: { name: string; version: string }[] = [],
-  held: Readonly<Record<string, string>> = {},
+  { held = {}, checkout }: RubyExampleOptions = {},
 ): void {
   const bundle = input as RubyExamples | undefined
   const programs = bundle?.manifest?.programs
@@ -82,7 +86,9 @@ export function attachCompleteRubyExamples(
   const selected = listed.filter((program) => !Object.hasOwn(holds, program.path))
   if (!selected.length) return
   if (!/^[0-9a-f]{40}$/.test(source.revision)) throw new Error('Ruby examples require a full source revision')
-  if (!/^[\w][\w.-]*\/[\w][\w.-]*$/.test(source.repository)) throw new Error('Invalid Ruby example repository')
+  const repository = checkout?.repository ?? source.repository
+  const validRepository = /^[\w][\w.-]*\/[\w][\w.-]*$/
+  if (!validRepository.test(source.repository) || !validRepository.test(repository)) throw new Error('Invalid Ruby example repository')
   if (!Array.isArray(bundle?.files)) throw new Error('Missing Ruby example files')
   const files = new Map<string, string>()
   for (const file of bundle.files) {
@@ -113,16 +119,27 @@ export function attachCompleteRubyExamples(
       throw new Error(`Invalid Ruby example tmux release: ${program.path}`)
     }
     const filename = basename(program.path)
+    const fromCheckout = checkout && (repository !== source.repository || !checkout.tags.includes(`v${version}`))
+    const dependency = fromCheckout
+      ? [
+          `git "https://github.com/${repository}.git",`,
+          `    ref: "${source.revision}",`,
+          '    glob: "gems/*/*.gemspec" do',
+          `  gem "${program.gem}"`,
+          'end',
+        ].join('\n')
+      : `gem "${program.gem}", "${version}"`
+    const install = fromCheckout ? ' Bundler uses Git to install the revision documented here.' : ''
     const blocks: NonNullable<DocBlock['examples']> = [
       {
         lang: 'ruby',
-        intro: `${api.description.replace(/\n/g, ' ')} Use Ruby 3.3 or newer with Bundler, and tmux ${release} or newer, on Unix with \`/bin/cat\` and \`/bin/sh\` available. In an empty directory, save this \`Gemfile\`:`,
-        code: `source "https://rubygems.org"\n\ngem "${program.gem}", "${version}"\n`,
+        intro: `${api.description.replace(/\n/g, ' ')} Use Ruby 3.3 or newer with Bundler, and tmux ${release} or newer, on Unix with \`/bin/cat\` and \`/bin/sh\` available.${install} In an empty directory, save this \`Gemfile\`:`,
+        code: `source "https://rubygems.org"\n\n${dependency}\n`,
       },
       {
         lang: 'ruby',
         intro: `Save this complete program as \`${filename}\`. Its \`Server.start\` block owns a private tmux server and stops it on exit, including after an error.`,
-        sourceUrl: `https://github.com/${source.repository}/blob/${source.revision}/${program.path}`,
+        sourceUrl: `https://github.com/${repository}/blob/${source.revision}/${program.path}`,
         code,
       },
       {

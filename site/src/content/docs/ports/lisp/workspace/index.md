@@ -1,5 +1,5 @@
 ---
-title: tmux workspace manager, built in Common Lisp, is source-only
+title: tmux workspace manager for Common Lisp
 description: Validate, plan, apply and inspect owned JSON workspaces with the native Common Lisp engine.
 port: lisp
 product: workspace
