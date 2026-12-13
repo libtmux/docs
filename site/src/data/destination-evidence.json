@@ -3741,7 +3741,7 @@
       "repository": "libtmux/libtmux-ruby",
       "versionChecks": [
         {
-          "version": "0.1.2",
+          "version": "0.1.3",
           "source": "libtmux/libtmux-ruby:gems/libtmux/libtmux.gemspec",
           "ports": [
             "ruby"
@@ -3749,7 +3749,7 @@
           "check": "confirmed"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-12",
       "entries": [
         "ruby:libtmux"
       ]
@@ -3768,7 +3768,7 @@
       "repository": "libtmux/libtmux-ruby",
       "versionChecks": [
         {
-          "version": "0.1.2",
+          "version": "0.1.3",
           "source": "libtmux/libtmux-ruby:gems/libtmux-async/libtmux-async.gemspec",
           "ports": [
             "ruby"
@@ -3776,7 +3776,7 @@
           "check": "confirmed"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-12",
       "entries": [
         "ruby:libtmux-async"
       ]
@@ -3795,7 +3795,7 @@
       "repository": "libtmux/libtmux-ruby",
       "versionChecks": [
         {
-          "version": "0.1.2",
+          "version": "0.1.3",
           "source": "libtmux/libtmux-ruby:gems/libtmux-mcp/libtmux-mcp.gemspec",
           "ports": [
             "ruby"
@@ -3803,7 +3803,7 @@
           "check": "confirmed"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-12",
       "entries": [
         "ruby:libtmux-mcp"
       ]
@@ -3822,7 +3822,7 @@
       "repository": "libtmux/libtmux-ruby",
       "versionChecks": [
         {
-          "version": "0.1.2",
+          "version": "0.1.3",
           "source": "libtmux/libtmux-ruby:gems/libtmux-workspace/libtmux-workspace.gemspec",
           "ports": [
             "ruby"
@@ -3830,7 +3830,7 @@
           "check": "confirmed"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-12",
       "entries": [
         "ruby:libtmux-workspace"
       ]
