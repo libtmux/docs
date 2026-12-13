@@ -13,32 +13,37 @@ import type { PageEndData } from '../../lib/page-end'
 
 type Props = PageEndData
 const { prev, next, groups, up } = Astro.props
+const products = groups.length === 1 && groups[0]?.id === 'products'
 ---
 <nav class="page-end" aria-label="Continue" data-page-end data-pagefind-ignore="all">
   {(prev || next) && <div class="page-end__seq">
     {prev && <a class="page-end__step" href={prev.href} rel="prev" data-page-end-prev><small>Previous</small><strong>{prev.code ? <code>{prev.label}</code> : prev.label}</strong></a>}
-    {next && <a class="page-end__step page-end__step--next" href={next.href} rel="next" data-page-end-next><small>Next</small><strong>{next.code ? <code>{next.label}</code> : next.label}</strong></a>}
+    {next && <a class="page-end__step page-end__step--next" href={next.href} rel="next" data-page-end-next>
+      <small>Next</small><strong>{next.code ? <code>{next.label}</code> : next.label}</strong>
+      {!prev && <svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8h12m-5-5 5 5-5 5" /></svg>}
+    </a>}
   </div>}
-  {groups.length > 0 && <div class="page-end__groups">
-    {groups.map((group) => <section class="page-end__group" data-page-end-group={group.id}>
-      <h3>{group.title}{group.count !== undefined && <>{' '}<span class="page-end__count">{group.count}</span></>}</h3>
-      <p class="page-end__why">{group.why}</p>
-      <ul>{group.items.slice(0, 4).map((item) => <li>
-        {item.kind && <ApiBadge label={item.kind} variant="kind" value={item.kind} compact />}
-        <a href={item.href}>{item.code ? <code>{item.label}</code> : item.label}</a>
-        {item.status && <StatusBadge status={item.status} />}
-      </li>)}</ul>
-    </section>)}
-  </div>}
-  <ul class="page-end__up" aria-label="Up" data-page-end-up>
-    {up.map((link) => <li><a href={link.href}>
-      <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" /></svg>
-      <span>{link.code ? <code>{link.label}</code> : link.label}</span>
-    </a></li>)}
-  </ul>
+  <div class:list={['page-end__links', { 'page-end__links--products': products }]}>
+    {groups.length > 0 && <div class="page-end__groups">
+      {groups.map((group) => <section class="page-end__group" data-page-end-group={group.id}>
+        <h3>{group.title}{group.count !== undefined && <>{' '}<span class="page-end__count">{group.count}</span></>}</h3>
+        {group.why && <p class="page-end__why">{group.why}</p>}
+        <ul>{group.items.slice(0, 4).map((item) => <li>
+          {item.kind && <ApiBadge label={item.kind} variant="kind" value={item.kind} compact />}
+          <a href={item.href}>{item.code ? <code>{item.label}</code> : item.label}{item.status && <>{' '}<StatusBadge status={item.status} /></>}</a>
+        </li>)}</ul>
+      </section>)}
+    </div>}
+    <ul class="page-end__up" aria-label="Up" data-page-end-up>
+      {up.map((link) => <li><a href={link.href}>
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" /></svg>
+        <span>{link.code ? <code>{link.label}</code> : link.label}</span>
+      </a></li>)}
+    </ul>
+  </div>
 </nav>
 <style>
-  .page-end { display: grid; gap: 1.25rem; margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--color-edge); font-size: .9375rem; container-type: inline-size; }
+  .page-end { display: grid; grid-auto-columns: minmax(0, 1fr); gap: var(--space-4); margin-top: var(--space-8); padding-top: var(--space-5); border-top: 1px solid var(--color-edge); font-size: .9375rem; container-type: inline-size; }
   .page-end__seq { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
   .page-end__step { display: grid; gap: .125rem; padding: .75rem 1rem; border: 1px solid var(--color-edge); border-radius: var(--radius-lg, .5rem); color: inherit; text-decoration: none; }
   .page-end__step:hover { border-color: var(--color-link); }
@@ -47,6 +52,10 @@ const { prev, next, groups, up } = Astro.props
   .page-end__step strong { color: var(--color-link); font-weight: 600; overflow-wrap: anywhere; }
   .page-end__step code, .page-end__up code { color: inherit; font-size: .875em; font-weight: inherit; }
   .page-end__step--next { grid-column: 2; text-align: right; }
+  .page-end__step:only-child { grid-column: 1 / -1; text-align: start; }
+  .page-end__step--next:only-child { grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-3); }
+  .page-end__step--next svg { grid-area: 1 / 2 / 3 / 3; align-self: center; color: var(--color-link); }
+  .page-end__links { display: grid; gap: var(--space-4); }
   .page-end__groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 1rem 1.5rem; }
   .page-end__group h3 { display: flex; align-items: baseline; gap: .375rem; margin: 0; color: var(--text-color); font: 600 .875rem/1.3 var(--font-sans); }
   .page-end__count { padding: 0 .35rem; border-radius: var(--radius-xs, .25rem); background: var(--color-surface); color: var(--color-foreground-muted); font: 500 0.75rem/1.5 var(--font-sans); font-variant-numeric: tabular-nums; }
@@ -68,6 +77,40 @@ const { prev, next, groups, up } = Astro.props
     .page-end__up { row-gap: 0; }
     .page-end__group ul { gap: 0; }
     :is(.page-end__up a, .page-end__group li a) { display: inline-flex; align-items: center; min-height: var(--touch-target); }
+  }
+  /* Product links carry their status. Leave the corner clear for Back to top. */
+  .page-end__links--products { padding-inline-end: calc(var(--back-to-top-size) + var(--back-to-top-inset)); }
+  .page-end__links--products .page-end__group ul { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
+  .page-end__links--products .page-end__group li a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-1) var(--space-3);
+    min-height: var(--control-sm);
+    border: 1px solid var(--color-edge);
+    border-radius: var(--radius-md);
+    text-decoration: none;
+  }
+  .page-end__links--products .page-end__group li a:is(:hover, :focus-visible) { border-color: var(--color-link); }
+  .page-end__links--products .page-end__up { border: 0; padding: 0; }
+  @container (min-width: 40rem) {
+    .page-end__links--products { display: flex; align-items: end; flex-wrap: wrap; justify-content: space-between; }
+    .page-end__links--products .page-end__up a { min-height: var(--control-sm); }
+  }
+  @media (pointer: coarse), (width < 40rem) {
+    .page-end__links--products :is(.page-end__group li a, .page-end__up a) { min-height: var(--touch-target); }
+  }
+  /* A short landscape display can put Next alongside the other products. */
+  @media (height <= 30rem) {
+    @container (min-width: 32rem) {
+      .page-end__seq:has(+ .page-end__links--products) {
+        grid-area: 1 / 2;
+        align-self: center;
+        margin-inline-end: calc(var(--back-to-top-size) + var(--back-to-top-inset));
+      }
+      .page-end__seq + .page-end__links--products { grid-area: 1 / 1; display: grid; gap: var(--space-2); padding-inline-end: 0; }
+      .page-end__links--products .page-end__group li a { padding-inline: var(--space-2); }
+    }
   }
   /* Below 30rem of the block's own width the sequence stacks. */
   @container (max-width: 30rem) {
