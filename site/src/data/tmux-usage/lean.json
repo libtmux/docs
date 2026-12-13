@@ -94,7 +94,7 @@
   ],
   "port": "lean",
   "repo": "libtmux/libtmux-lean",
-  "revision": "322dff1a2aedd5cbef7d5b0e8f2135af98e7bea2",
+  "revision": "109922c476829d89fd3749e28f9fe515e1e61999",
   "schemaVersion": 1,
   "symbols": {
     "Tmux.Connection.applyLayout": [
@@ -123,7 +123,7 @@
           "Tmux/Plan.lean:137",
           "Tmux/Plan.lean:87",
           "Tmux/Plan.lean:70",
-          "Tmux/Command.lean:93"
+          "Tmux/Command.lean:99"
         ],
         "reviewed": true,
         "scope": null,
@@ -135,9 +135,9 @@
           "Tmux/Plan.lean:137",
           "Tmux/Plan.lean:87",
           "Tmux/Plan.lean:71",
-          "Tmux/Command.lean:255",
+          "Tmux/Command.lean:261",
           "Tmux/Plan.lean:72",
-          "Tmux/Command.lean:260"
+          "Tmux/Command.lean:266"
         ],
         "reviewed": true,
         "scope": null,
@@ -149,7 +149,7 @@
           "Tmux/Plan.lean:137",
           "Tmux/Plan.lean:87",
           "Tmux/Plan.lean:69",
-          "Tmux/Command.lean:234"
+          "Tmux/Command.lean:240"
         ],
         "reviewed": true,
         "scope": null,
@@ -160,8 +160,8 @@
       {
         "command": "break-pane",
         "evidence": [
-          "Tmux/Operations.lean:176",
-          "Tmux/Command.lean:249"
+          "Tmux/Operations.lean:177",
+          "Tmux/Command.lean:255"
         ],
         "reviewed": true,
         "scope": null
@@ -241,7 +241,7 @@
         "command": "new-session",
         "evidence": [
           "Tmux/Connection.lean:79",
-          "Tmux/Command.lean:87"
+          "Tmux/Command.lean:92"
         ],
         "reviewed": true,
         "scope": null
@@ -251,7 +251,7 @@
       {
         "command": "delete-buffer",
         "evidence": [
-          "Tmux/Buffers.lean:35"
+          "Tmux/Buffers.lean:38"
         ],
         "scope": null
       }
@@ -399,7 +399,7 @@
       {
         "command": "list-keys",
         "evidence": [
-          "Tmux/Operations.lean:196"
+          "Tmux/Operations.lean:197"
         ],
         "scope": null
       }
@@ -443,7 +443,7 @@
         "command": "new-pane",
         "evidence": [
           "Tmux/WindowLayout.lean:67",
-          "Tmux/Command.lean:170"
+          "Tmux/Command.lean:176"
         ],
         "reviewed": true,
         "scope": null
@@ -454,7 +454,7 @@
         "command": "new-window",
         "evidence": [
           "Tmux/Operations.lean:112",
-          "Tmux/Command.lean:243"
+          "Tmux/Command.lean:249"
         ],
         "reviewed": true,
         "scope": null
@@ -464,7 +464,7 @@
       {
         "command": "paste-buffer",
         "evidence": [
-          "Tmux/Buffers.lean:51",
+          "Tmux/Buffers.lean:56",
           "Tmux/Buffers.lean:21"
         ],
         "reviewed": true,
@@ -475,10 +475,10 @@
       {
         "command": "delete-buffer",
         "evidence": [
+          "Tmux/Buffers.lean:102",
           "Tmux/Buffers.lean:95",
-          "Tmux/Buffers.lean:89",
-          "Tmux/Buffers.lean:63",
-          "Tmux/Buffers.lean:79"
+          "Tmux/Buffers.lean:68",
+          "Tmux/Buffers.lean:84"
         ],
         "reviewed": true,
         "scope": null,
@@ -487,9 +487,9 @@
       {
         "command": "paste-buffer",
         "evidence": [
+          "Tmux/Buffers.lean:102",
           "Tmux/Buffers.lean:95",
-          "Tmux/Buffers.lean:89",
-          "Tmux/Buffers.lean:62",
+          "Tmux/Buffers.lean:67",
           "Tmux/Buffers.lean:21"
         ],
         "reviewed": true,
@@ -498,9 +498,9 @@
       {
         "command": "set-buffer",
         "evidence": [
+          "Tmux/Buffers.lean:102",
           "Tmux/Buffers.lean:95",
-          "Tmux/Buffers.lean:89",
-          "Tmux/Buffers.lean:61",
+          "Tmux/Buffers.lean:66",
           "Tmux/Buffers.lean:17"
         ],
         "reviewed": true,
@@ -511,9 +511,9 @@
       {
         "command": "delete-buffer",
         "evidence": [
-          "Tmux/Buffers.lean:89",
-          "Tmux/Buffers.lean:63",
-          "Tmux/Buffers.lean:79"
+          "Tmux/Buffers.lean:95",
+          "Tmux/Buffers.lean:68",
+          "Tmux/Buffers.lean:84"
         ],
         "reviewed": true,
         "scope": null,
@@ -522,8 +522,8 @@
       {
         "command": "paste-buffer",
         "evidence": [
-          "Tmux/Buffers.lean:89",
-          "Tmux/Buffers.lean:62",
+          "Tmux/Buffers.lean:95",
+          "Tmux/Buffers.lean:67",
           "Tmux/Buffers.lean:21"
         ],
         "reviewed": true,
@@ -532,8 +532,8 @@
       {
         "command": "set-buffer",
         "evidence": [
-          "Tmux/Buffers.lean:89",
-          "Tmux/Buffers.lean:61",
+          "Tmux/Buffers.lean:95",
+          "Tmux/Buffers.lean:66",
           "Tmux/Buffers.lean:17"
         ],
         "reviewed": true,
@@ -619,7 +619,7 @@
       {
         "command": "set-buffer",
         "evidence": [
-          "Tmux/Buffers.lean:43"
+          "Tmux/Buffers.lean:48"
         ],
         "scope": null
       }
@@ -646,7 +646,7 @@
       {
         "command": "run-shell",
         "evidence": [
-          "Tmux/Operations.lean:210"
+          "Tmux/Operations.lean:211"
         ],
         "scope": null
       }
@@ -673,8 +673,8 @@
       {
         "command": "send-keys",
         "evidence": [
-          "Tmux/Operations.lean:190",
-          "Tmux/Command.lean:260"
+          "Tmux/Operations.lean:191",
+          "Tmux/Command.lean:266"
         ],
         "reviewed": true,
         "scope": null
@@ -684,8 +684,8 @@
       {
         "command": "send-keys",
         "evidence": [
-          "Tmux/Operations.lean:183",
-          "Tmux/Command.lean:255"
+          "Tmux/Operations.lean:184",
+          "Tmux/Command.lean:261"
         ],
         "reviewed": true,
         "scope": null
@@ -695,7 +695,7 @@
       {
         "command": "set-buffer",
         "evidence": [
-          "Tmux/Buffers.lean:28",
+          "Tmux/Buffers.lean:31",
           "Tmux/Buffers.lean:17"
         ],
         "reviewed": true,
@@ -725,7 +725,7 @@
         "command": "select-pane",
         "evidence": [
           "Tmux/Connection.lean:102",
-          "Tmux/Command.lean:93"
+          "Tmux/Command.lean:99"
         ],
         "reviewed": true,
         "scope": null
@@ -783,7 +783,7 @@
         "evidence": [
           "Tmux/Plan.lean:113",
           "Tmux/Plan.lean:71",
-          "Tmux/Command.lean:255"
+          "Tmux/Command.lean:261"
         ],
         "reviewed": true,
         "scope": null,
@@ -794,7 +794,7 @@
         "evidence": [
           "Tmux/Plan.lean:113",
           "Tmux/Plan.lean:69",
-          "Tmux/Command.lean:234"
+          "Tmux/Command.lean:240"
         ],
         "reviewed": true,
         "scope": null
@@ -805,7 +805,7 @@
         "command": "split-window",
         "evidence": [
           "Tmux/Operations.lean:158",
-          "Tmux/Command.lean:234"
+          "Tmux/Command.lean:240"
         ],
         "reviewed": true,
         "scope": null
@@ -1051,7 +1051,7 @@
         "command": "send-keys",
         "evidence": [
           "Tmux/Control.lean:209",
-          "Tmux/Command.lean:260",
+          "Tmux/Command.lean:266",
           "Tmux/Control.lean:191"
         ],
         "reviewed": true,
@@ -1063,7 +1063,7 @@
         "command": "send-keys",
         "evidence": [
           "Tmux/Control.lean:204",
-          "Tmux/Command.lean:255",
+          "Tmux/Command.lean:261",
           "Tmux/Control.lean:191"
         ],
         "reviewed": true,
@@ -1085,7 +1085,7 @@
         "command": "select-pane",
         "evidence": [
           "Tmux/Control.lean:199",
-          "Tmux/Command.lean:93",
+          "Tmux/Command.lean:99",
           "Tmux/Control.lean:191"
         ],
         "reviewed": true,
@@ -1109,7 +1109,7 @@
           "Tmux/Plan.lean:102",
           "Tmux/Plan.lean:87",
           "Tmux/Plan.lean:70",
-          "Tmux/Command.lean:93"
+          "Tmux/Command.lean:99"
         ],
         "reviewed": true,
         "scope": null,
@@ -1121,9 +1121,9 @@
           "Tmux/Plan.lean:102",
           "Tmux/Plan.lean:87",
           "Tmux/Plan.lean:71",
-          "Tmux/Command.lean:255",
+          "Tmux/Command.lean:261",
           "Tmux/Plan.lean:72",
-          "Tmux/Command.lean:260"
+          "Tmux/Command.lean:266"
         ],
         "reviewed": true,
         "scope": null,
@@ -1135,7 +1135,7 @@
           "Tmux/Plan.lean:102",
           "Tmux/Plan.lean:87",
           "Tmux/Plan.lean:69",
-          "Tmux/Command.lean:234"
+          "Tmux/Command.lean:240"
         ],
         "reviewed": true,
         "scope": null,

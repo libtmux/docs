@@ -11987,8 +11987,22 @@
   {
    "port": "lean",
    "symbol": "Tmux.Connection.createSession",
+   "page": "/lean/latest/guides/commands/",
+   "title": "Split a pane and send input",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.createSession",
    "page": "/lean/latest/guides/compatibility/",
    "title": "Choose a supported tmux operation",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.deleteBuffer",
+   "page": "/lean/latest/guides/commands/",
+   "title": "Split a pane and send input",
    "section": "guides"
   },
   {
@@ -12035,9 +12049,30 @@
   },
   {
    "port": "lean",
+   "symbol": "Tmux.Connection.linkWindow",
+   "page": "/lean/latest/guides/commands/",
+   "title": "Split a pane and send input",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
    "symbol": "Tmux.Connection.listKeys",
    "page": "/lean/latest/guides/compatibility/",
    "title": "Choose a supported tmux operation",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.movePane",
+   "page": "/lean/latest/guides/commands/",
+   "title": "Split a pane and send input",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.moveWindow",
+   "page": "/lean/latest/guides/commands/",
+   "title": "Split a pane and send input",
    "section": "guides"
   },
   {
@@ -12183,6 +12218,13 @@
   {
    "port": "lean",
    "symbol": "Tmux.Connection.renameBuffer",
+   "page": "/lean/latest/guides/commands/",
+   "title": "Split a pane and send input",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.renameBuffer",
    "page": "/lean/latest/guides/compatibility/",
    "title": "Choose a supported tmux operation",
    "section": "guides"
@@ -12190,8 +12232,22 @@
   {
    "port": "lean",
    "symbol": "Tmux.Connection.renameSession",
+   "page": "/lean/latest/guides/commands/",
+   "title": "Split a pane and send input",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.renameSession",
    "page": "/lean/latest/guides/compatibility/",
    "title": "Choose a supported tmux operation",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.renameWindow",
+   "page": "/lean/latest/guides/commands/",
+   "title": "Split a pane and send input",
    "section": "guides"
   },
   {
@@ -12213,6 +12269,13 @@
    "symbol": "Tmux.Connection.selectLayout",
    "page": "/lean/latest/guides/compatibility/",
    "title": "Choose a supported tmux operation",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.setBuffer",
+   "page": "/lean/latest/guides/commands/",
+   "title": "Split a pane and send input",
    "section": "guides"
   },
   {
@@ -12498,8 +12561,22 @@
   {
    "port": "lean",
    "symbol": "Tmux.Error.stale",
+   "page": "/lean/latest/guides/commands/",
+   "title": "Split a pane and send input",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Error.stale",
    "page": "/lean/latest/guides/projections/",
    "title": "Read pane sizes from a running server",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Error.unsupported",
+   "page": "/lean/latest/guides/commands/",
+   "title": "Split a pane and send input",
    "section": "guides"
   },
   {

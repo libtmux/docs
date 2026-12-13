@@ -1,7 +1,7 @@
 {
  "port": "lean",
  "repo": "libtmux/libtmux-lean",
- "revision": "322dff1a2aedd5cbef7d5b0e8f2135af98e7bea2",
+ "revision": "109922c476829d89fd3749e28f9fe515e1e61999",
  "symbols": {
   "Tmux.Connection.applyTo": {
    "behavior": {
@@ -39,20 +39,38 @@
     }
    }
   },
+  "Tmux.Connection.pasteText": {
+   "behavior": {
+    "cleanup": {
+     "text": "See `pasteTextReport` for separate body and cleanup results.",
+     "source": {
+      "file": "Tmux/Buffers.lean",
+      "line": 99
+     },
+     "origin": "doc comment"
+    }
+   },
+   "evidence": {
+    "cleanup": {
+     "line": 99,
+     "text": "See `pasteTextReport` for separate body and cleanup results."
+    }
+   }
+  },
   "Tmux.Connection.pasteTextReport": {
    "behavior": {
     "errors": {
-     "text": "Preserve the paste result and any separate cleanup failure.",
+     "text": "Preserve the paste result and any separate cleanup failure. Empty text raises `Error.invalid` before staging.",
      "source": {
       "file": "Tmux/Buffers.lean",
-      "line": 83
+      "line": 88
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "errors": {
-     "line": 83,
+     "line": 88,
      "text": "Paste a temporary text buffer. Preserve the paste result and any separate"
     }
    }
@@ -106,6 +124,24 @@
     "errors": {
      "line": 143,
      "text": "status and separate output. The stop policy returns a prefix ending at the failed item."
+    }
+   }
+  },
+  "Tmux.Connection.setBuffer": {
+   "behavior": {
+    "errors": {
+     "text": "An empty string raises `Error.invalid` before dispatch. On tmux 3.7 and later, a backslash in the name raises `Error.unsupported` because tmux would store a different name.",
+     "source": {
+      "file": "Tmux/Buffers.lean",
+      "line": 24
+     },
+     "origin": "doc comment"
+    }
+   },
+   "evidence": {
+    "errors": {
+     "line": 24,
+     "text": "An empty string raises `Error.invalid` before dispatch. On tmux 3.7 and later,"
     }
    }
   },
@@ -307,7 +343,7 @@
      "text": "If hard linking fails, no commands are sent to an unpinned replacement.",
      "source": {
       "file": "Tmux/Internal/Engine.lean",
-      "line": 391
+      "line": 414
      },
      "origin": "doc comment"
     },
@@ -315,18 +351,18 @@
      "text": "The library removes its temporary socket link when the callback returns and invalidates all issued references.",
      "source": {
       "file": "Tmux/Internal/Engine.lean",
-      "line": 389
+      "line": 412
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "errors": {
-     "line": 391,
+     "line": 414,
      "text": "If hard linking fails, no commands are sent to an unpinned replacement."
     },
     "transport": {
-     "line": 389,
+     "line": 412,
      "text": "Borrow an existing endpoint. The caller owns the daemon. The library removes its"
     }
    }
@@ -337,14 +373,14 @@
      "text": "The socket must be linkable into a private temporary directory on the same filesystem.",
      "source": {
       "file": "Tmux/Internal/Engine.lean",
-      "line": 384
+      "line": 407
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "transport": {
-     "line": 384,
+     "line": 407,
      "text": "The socket must be linkable into a private temporary directory on the same filesystem."
     }
    }
@@ -355,7 +391,7 @@
      "text": "A returned `Snapshot` remains readable, but its references expire at scope exit.",
      "source": {
       "file": "Tmux/Internal/Engine.lean",
-      "line": 405
+      "line": 428
      },
      "origin": "doc comment"
     },
@@ -363,18 +399,18 @@
      "text": "Use `withPrivateServerReport` when both the callback result and cleanup diagnostics matter.",
      "source": {
       "file": "Tmux/Internal/Engine.lean",
-      "line": 408
+      "line": 431
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "boundedBy": {
-     "line": 405,
+     "line": 428,
      "text": "and exceptional returns stop the owned child and remove its directory. A returned"
     },
     "cleanup": {
-     "line": 408,
+     "line": 431,
      "text": "Use `withPrivateServerReport` when both the callback result and cleanup diagnostics"
     }
    }
