@@ -711,6 +711,16 @@
       "heading": "Properties"
     },
     {
+      "label": "`Classical.choice`",
+      "url": "https://lean-lang.org/doc/reference/4.36.0/Axioms/#standard-axioms",
+      "heading": "8.4. Standard Axioms 🔗"
+    },
+    {
+      "label": "`Prod.mk`",
+      "url": "https://lean-lang.org/doc/reference/4.36.0/Basic-Types/Tuples/#Prod___mk",
+      "heading": "Prod"
+    },
+    {
       "label": "Lake",
       "url": "https://lean-lang.org/doc/reference/4.36.0/Build-Tools-and-Distribution/Lake/",
       "heading": "25.1. Lake 🔗"
@@ -724,6 +734,16 @@
       "label": "Inductive types",
       "url": "https://lean-lang.org/doc/reference/4.36.0/The-Type-System/Inductive-Types/",
       "heading": "4.4. Inductive Types 🔗"
+    },
+    {
+      "label": "`propext`",
+      "url": "https://lean-lang.org/doc/reference/4.36.0/The-Type-System/Propositions/#propext",
+      "heading": "#propext"
+    },
+    {
+      "label": "`Quot.sound`",
+      "url": "https://lean-lang.org/doc/reference/4.36.0/The-Type-System/Quotients/#Quot___sound",
+      "heading": "#Quot___sound"
     },
     {
       "label": "Lean type classes",
