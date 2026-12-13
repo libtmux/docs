@@ -16,7 +16,7 @@ import {
 } from '@libtmux/api-model/tmux-capabilities'
 import data from '../data/tmux-capabilities.json'
 import { PORTS, PORT_BY_SLUG, portPageUrl } from './ports'
-import { withRoot } from './site-root'
+import { withPortRoot } from './site-root'
 import { HANDLING_WORDS, WORKAROUND_WORDS, acrossPorts, mapLabel, requirement } from './tmux-capability-cells'
 import type { Cell, Column, MapRow, PortRow } from './tmux-capability-cells'
 
@@ -63,7 +63,7 @@ export const CAPABILITIES_TITLE = 'tmux capabilities'
 export const CAPABILITIES_ROUTE = { port: 'core/capabilities', root: 'tmux/capabilities' } as const
 
 export function capabilitiesUrl(port?: string, version = 'latest'): string {
-  return port ? portPageUrl(PORT_BY_SLUG[port], version, CAPABILITIES_ROUTE.port) : withRoot(`/${CAPABILITIES_ROUTE.root}/`)
+  return port ? portPageUrl(PORT_BY_SLUG[port], version, CAPABILITIES_ROUTE.port) : withPortRoot(`/${CAPABILITIES_ROUTE.root}/`)
 }
 
 /** Ports that publish a manifest at the revision their model is pinned to, in the site's port order. */

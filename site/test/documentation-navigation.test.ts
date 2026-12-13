@@ -90,6 +90,23 @@ describe('documentation surface navigation', () => {
     expect((await getDocumentationSurfaces(undefined, 'latest'))[0].sections.map(({ label }) => label)).toContain('tmux capabilities')
   })
 
+  it('links the Japanese tmux menus to the English comparison inside the preview', async () => {
+    vi.stubEnv('LIBTMUX_DOCS_ROOT', '/pr-42/ja')
+    vi.stubEnv('LIBTMUX_DOCS_PORT_ROOT', '/pr-42/en')
+    vi.resetModules()
+    try {
+      const { getSidebar } = await import('../src/lib/sidebar')
+      const navigation = await import('../src/lib/documentation-navigation')
+      const link = { label: 'tmux capabilities', href: '/pr-42/en/tmux/capabilities/' }
+      expect(await getSidebar(undefined, 'latest', 'ja')).toContainEqual(expect.objectContaining(link))
+      const [tmux] = await navigation.getDocumentationSurfaces(undefined, 'latest', 'ja')
+      expect(tmux.sections).toContainEqual(expect.objectContaining(link))
+    } finally {
+      vi.unstubAllEnvs()
+      vi.resetModules()
+    }
+  })
+
   it('places each port capabilities page in Core, directly above the API reference', async () => {
     const core = (await getDocumentationSurfaces('go', 'latest')).find((surface) => surface.id === 'core')!
     const labels = core.sections.map((section) => section.label)
