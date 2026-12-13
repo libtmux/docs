@@ -2,6 +2,7 @@ import { newCheckContext, newCheckPage, showSidebarTools } from './browser-conte
 import { checkBrowserNetwork } from './check-browser-network.mjs'
 import assert from 'node:assert/strict'
 import { PORTS, productAvailable, productStatus } from '../src/lib/ports.ts'
+import { documentationSectionsFor } from '../src/lib/port-documentation.ts'
 import registry from '../src/data/registry.json' with { type: 'json' }
 import mcpCatalogs from '../src/data/mcp-tools.json' with { type: 'json' }
 import { checkPickerFilters } from './check-picker-filters.mjs'
@@ -92,7 +93,7 @@ export async function checkNavigationBeforeAnalytics(browser, base) {
 
 async function checkNoticeAlignment(page, centered = false) {
   const { noticeLeft, contentLeft, artworkLeft } = await page.evaluate((landing) => {
-    const badge = document.querySelector('.prerelease-notice__badge')
+    const badge = [...document.querySelectorAll('.prerelease-notice__badge')].find((element) => element.checkVisibility())
     const content = document.querySelector(landing ? 'main' : '.site-header__mark')
     const artwork = document.querySelector('[data-documentation-context] [data-surface-picker] > summary .surface-artwork')
     return {
@@ -246,8 +247,9 @@ export async function checkDocumentationNavigation(browser, base, complete = fal
       const sections = await core.locator('.surface-options a').evaluateAll((links) =>
         links.map((link) => ({ label: link.textContent.trim().replace(/\s*✓$/, ''), href: link.getAttribute('href') })))
       for (const label of ['Home', 'Guides', 'Concepts', 'Examples', 'API reference']) {
-        assert.equal(sections.filter((section) => section.label === label).length, 1,
-          `${slug}: ${label} has one real destination`)
+        const expected = label === 'Concepts' && !documentationSectionsFor(slug).includes('concepts') ? 0 : 1
+        assert.equal(sections.filter((section) => section.label === label).length, expected,
+          `${slug}: ${label} matches the port’s sections`)
       }
       assert(sections.every(({ href }) => href.startsWith(`${new URL(base).pathname}/${slug}/latest/`)),
         `${slug}: sections retain the selected port and version`)
