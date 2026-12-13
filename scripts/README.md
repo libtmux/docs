@@ -150,7 +150,9 @@ source digests to locate sends. A changed command string requires review.
 The links for `Selection.one` and `Selection.one?` must still lead to
 different declarations. The [output test](../site/test/lean-pages.test.ts)
 checks every HTML anchor and Markdown source range against the compiler
-model. The [reference verifier](lib/api-identities.mjs) also checks the
+model. It also builds a Pagefind index from those two pages. Searching
+for `Selection.one?` must put the optional result first, even when
+Pagefind gives both names the same words. The [reference verifier](lib/api-identities.mjs) also checks the
 signature at a Lean manual link. A Verso anchor such as `Bool___false`
 can name the block for a type and all its constructors.
 

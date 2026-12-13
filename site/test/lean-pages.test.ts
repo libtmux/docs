@@ -6,6 +6,8 @@ import { describe, expect, it } from 'vitest'
 import reference from '../src/data/api/lean.json'
 import examples from '../src/data/home-examples.json'
 import { LEAN_REVISION } from '../src/lib/lean-revisions'
+import { boostExactMembers } from '../src/lib/search-rank'
+import { buildIndex } from './search-fixture'
 import { ASSEMBLY_ROOT, ASSEMBLY_RUNNING, PREVIEW_PREFIX, SITE_BUILT } from './site-root'
 
 // A port build has its own version and no shell index. A full preview
@@ -130,6 +132,29 @@ describe.runIf(SITE_BUILT || (selected && !ASSEMBLY_RUNNING && process.env.LIBTM
     }
     const projection = read('guides/projections/index.html')
     expect(projection.includes(`href="${manual}Basic-Types/Tuples/#Prod___mk"`)).toBe(true)
+  })
+
+  it('opens the requested singleton operation first in the Lean search results', async () => {
+    const page = (slug: string) => ({
+      url: `${base}reference/${slug}/`,
+      html: read(`reference/${slug}/index.html`),
+    })
+    const required = page('tmux-selection-one')
+    const optional = page('tmux-selection-one-question')
+    const index = await buildIndex([required, optional])
+    try {
+      for (const [query, expected] of [
+        ['Selection.one', required], ['Selection.one?', optional], ['Tmux.Selection.one?', optional],
+      ] as const) {
+        const { results } = await index.api.search(query, { filters: { port: ['Lean'] } })
+        // Both titles contain the same words. Either could lead Pagefind's raw result.
+        expect(results, query).toHaveLength(2)
+        const [first] = await boostExactMembers(query, results)
+        expect((await first!.data()).url, query).toBe(expected.url)
+      }
+    } finally {
+      await index.close()
+    }
   })
 
   it('publishes a distinct target, source range and Markdown page for every public name', () => {

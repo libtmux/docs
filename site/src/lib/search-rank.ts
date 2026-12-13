@@ -45,14 +45,16 @@ export function namesMember(query: readonly string[], owner: string, leaf: strin
 }
 
 /**
- * `results` with exact `owner.member` matches first, each group in the order
- * Pagefind gave. Only the first `window` results are read; the rest follow
- * unchanged. A query of one word names no owner and keeps Pagefind's order
- * without fetching anything.
+ * Prefer the spelling a reader typed, then a match on the words in any
+ * order. Pagefind's order breaks ties. Only read the first `window` results.
+ * A plain word needs no extra reads. A suffix such as the `?` in `one?`
+ * identifies a member even when the reader omits the owner.
  */
 export async function boostExactMembers<T extends RankableResult>(query: string, results: T[], window = RANK_WINDOW): Promise<T[]> {
   const words = nameWords(query)
-  if (words.length < 2) return results
+  const spelling = query.trim().toLowerCase()
+  const markedLeaf = /^[\p{L}_][\p{L}\p{N}_]*[?!]$/u.test(spelling)
+  if (words.length < 2 && !markedLeaf) return results
   const head = results.slice(0, window).map((result) => {
     // One fetch per result: the panel reads the same data again to paint it.
     let data: ReturnType<T['data']> | undefined
@@ -60,12 +62,26 @@ export async function boostExactMembers<T extends RankableResult>(query: string,
   })
   const reads = await Promise.all(head.map((result) => result.data().catch(() => undefined)))
   const exact: T[] = []
+  const byWords: T[] = []
   const rest: T[] = []
   head.forEach((result, i) => {
     const meta = reads[i]?.meta
     const owner = meta?.owner
     const title = meta?.title
-    ;(owner && title && namesMember(words, owner, leafOf(title, owner)) ? exact : rest).push(result)
+    if (!owner || !title) {
+      rest.push(result)
+      return
+    }
+    const leaf = leafOf(title, owner)
+    const member = `${owner}.${leaf}`.toLowerCase()
+    if (spelling === member || (meta.module && spelling === `${meta.module}.${member}`.toLowerCase()) ||
+      (markedLeaf && spelling === leaf.toLowerCase())) {
+      exact.push(result)
+    } else if (namesMember(words, owner, leaf)) {
+      byWords.push(result)
+    } else {
+      rest.push(result)
+    }
   })
-  return [...exact, ...rest, ...results.slice(window)]
+  return [...exact, ...byWords, ...rest, ...results.slice(window)]
 }
