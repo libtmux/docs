@@ -16,7 +16,7 @@ import type { CachedSource } from './example-source.ts'
 import { PORT_BY_SLUG, referenceUrl } from './ports.ts'
 
 /** The language each port's examples are written in. */
-const LANG: Record<string, string> = { rs: 'rust', go: 'go', ruby: 'ruby', ocaml: 'ocaml', haskell: 'haskell' }
+const LANG: Record<string, string> = { rs: 'rust', go: 'go', ruby: 'ruby', ocaml: 'ocaml', haskell: 'haskell', lean: 'lean4' }
 
 /** Entries shown before "+N more". */
 export const MAX_APIS = 10
@@ -87,6 +87,7 @@ const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 /** Languages the examples are written in, and what starts a comment or a string in each. */
 const SYNTAX: Record<string, { line?: string; block?: [string, string]; quotes: string[] }> = {
   ocaml: { block: ['(*', '*)'], quotes: ['"'] },
+  lean4: { line: '--', block: ['/-', '-/'], quotes: ['"'] },
   haskell: { line: '--', block: ['{-', '-}'], quotes: ['"'] },
   rust: { line: '//', block: ['/*', '*/'], quotes: ['"'] },
   go: { line: '//', block: ['/*', '*/'], quotes: ['"', '`', "'"] },
@@ -106,7 +107,7 @@ export function withoutLiterals(code: string, lang: string): string {
       blank(end < 0 ? rest.length : end)
     } else if (syntax.block && rest.startsWith(syntax.block[0])) {
       let end = rest.indexOf(syntax.block[1], syntax.block[0].length)
-      if (lang === 'ocaml' || lang === 'haskell') {
+      if (lang === 'ocaml' || lang === 'haskell' || lang === 'lean4') {
         let depth = 1
         let at = syntax.block[0].length
         while (at < rest.length && depth > 0) {
@@ -167,8 +168,11 @@ export function apisUsed(port: string, ids: readonly ApiUseBinding[], code: stri
       // A call is written `.name(` or `Type::name`; a type or constant is written bare. Comments and strings do not count.
       const spelling = 'alias' in choice ? choice.alias.split('.').at(-1)! : symbol.name
       const name = escape(spelling)
-      const pattern = CALLED.has(symbol.kind) ? `(?:\\.|::|&:)${name}(?![\\w])` : `(?<![\\w])${name}(?![\\w])`
-      const at = new RegExp(pattern).exec(stripped)?.index
+      // Lean permits unqualified calls after `open Tmux` and distinguishes `one` from `one?`.
+      const leanWord = "[\\p{L}\\p{M}\\p{N}_'!?]"
+      const pattern = lang === 'lean4' ? `(?<!${leanWord})${name}(?!${leanWord})`
+        : CALLED.has(symbol.kind) ? `(?:\\.|::|&:)${name}(?![\\w])` : `(?<![\\w])${name}(?![\\w])`
+      const at = new RegExp(pattern, lang === 'lean4' ? 'u' : '').exec(stripped)?.index
       return { id, symbol, spelling, at }
     })
     const hit = checked.find((item) => item.at !== undefined)

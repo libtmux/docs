@@ -97,6 +97,20 @@ const PORT_DOCUMENTATION: Readonly<Record<string, PortDocumentation>> = {
     ],
     redirects: [{ sourcePath: 'docs/api.md', path: 'guides/api', target: 'reference' }],
   },
+  lean: {
+    stagedSections: ['guides'],
+    domains: [libraryDomain('Select captured tmux panes, run typed commands and check the laws behind those operations.')],
+    sections: { guides: 'Install with Lake, automate a private server, then handle a borrowed connection, cancellation and stale targets.' },
+    sourceGuides: [
+      guide('README.md', 'guides/getting-started', 'core', {
+        title: 'Install with Lake and count active panes', aliases: [], sidebar: { group: 'Guides', order: 2 },
+      }),
+      ...['offline', 'architecture', 'queries', 'commands', 'projections', 'cancel', 'control', 'layouts', 'proofs', 'compatibility']
+        .map((name, i) => guide(`docs/${name}.md`, `guides/${name}`, 'core', {
+          aliases: [], sidebar: { group: 'Guides', order: i + 3 },
+        })),
+    ],
+  },
   haskell: {
     domains: [
       libraryDomain('Own tmux daemon scopes, query snapshots, change targets and observe bounded control events.'),

@@ -26,6 +26,8 @@ import { checkoutOverride } from '../../../scripts/lib/port-checkout.mjs'
 /** @type {Record<string, string | undefined>} */
 export const LANG_TO_PORT = {
   ocaml: 'ocaml',
+  lean: 'lean',
+  lean4: 'lean',
   python: 'py',
   py: 'py',
   ruby: 'ruby',

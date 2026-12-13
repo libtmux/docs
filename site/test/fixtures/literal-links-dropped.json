@@ -54,6 +54,7 @@
   {"port":"kotlin","symbol":"io.github.libtmux.kotlin.ControlClient.output","literal":"control.output(32) { control.send(\"send-keys\", ...) }","word":"control","target":"io.github.libtmux.kotlin.Server.control"},
   {"port":"kotlin","symbol":"io.github.libtmux.kotlin.ControlClient.output","literal":"control.output(32) { control.send(\"send-keys\", ...) }","word":"control","target":"io.github.libtmux.kotlin.Server.control"},
   {"port":"kotlin","symbol":"io.github.libtmux.kotlin.Iterable.filter","literal":"panes.filter(Pane_.active().isTrue())","word":"panes","target":"io.github.libtmux.kotlin.Server.panes"},
+  {"port":"lean","symbol":"Tmux.Connection.setOption","literal":"append","word":"append","target":"Tmux.HookUpdate.append"},
   {"port":"lua","symbol":"libtmux.query.count","literal":"schema","word":"schema","target":"libtmux.QueryRelation.schema"},
   {"port":"lua","symbol":"libtmux.query.exists","literal":"schema","word":"schema","target":"libtmux.QueryRelation.schema"},
   {"port":"lua","symbol":"libtmux.query.first","literal":"schema","word":"schema","target":"libtmux.QueryRelation.schema"},

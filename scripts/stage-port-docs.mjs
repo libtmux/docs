@@ -12,6 +12,7 @@ import { sourceGuidesFor, sourceGuideRedirectsFor, stagedSectionsFor, stagedSect
 import { SymbolIndex, parameterId } from '../packages/api-model/src/link.ts'
 import { stripBuildMarkers } from '../site/src/lib/example-excerpt.ts'
 import { BADGE_DIRECTORY, badgesStale, localizeBadges } from './lib/badges.mjs'
+import { leanCompatibility, leanGuideSource, leanReadme } from './lib/lean-reference.mjs'
 import { resolveCheckout } from './lib/port-checkout.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
@@ -239,6 +240,8 @@ export function stagedPortGuides(port, artifact) {
       }
     }
   }
+  const lean = port === 'lean' ? JSON.parse(readFileSync(join(root, 'site/src/data/api/lean.json'), 'utf8')) : undefined
+  if (lean) leanGuideSource(lean, artifact, nativeDeclarations)
   if (port === 'haskell') {
     const model = JSON.parse(readFileSync(join(root, 'site/src/data/api/haskell.json'), 'utf8'))
     if (model.revision !== artifact.source.revision) throw new Error('haskell: guide source differs from the Haskell API model')
@@ -314,7 +317,8 @@ export function stagedPortGuides(port, artifact) {
     const content = guides.get(sourcePath)
     if (typeof content !== 'string') throw new Error(`${port}: native artifact is missing guide ${sourcePath}`)
     const { title: sourceTitle, body: marked } = titleAndBody(content, sourcePath)
-    const body = hideFenceMarkers(marked)
+    const sourceBody = lean && sourcePath === 'README.md' ? leanReadme(marked, lean.revision) : marked
+    const body = hideFenceMarkers(sourceBody)
     const title = guide.title ?? sourceTitle
     const linked = port === 'fsharp' && sourcePath === 'docs/fsharp/supported-query-fields.md'
       ? linkSnapshotDepths(body) : body
@@ -322,6 +326,7 @@ export function stagedPortGuides(port, artifact) {
     const { content: badged, files: badgeFiles } = localizeBadges(nativeLinked, port)
     for (const [name, svg] of badgeFiles) files.set(name, svg)
     const rewritten = rewriteLinks(badged, sourcePath, route, linkRoutes, artifact.source.repository, artifact.source.revision, nativeReferenceFiles, nativeDeclarations, titles)
+      + (lean && sourcePath === 'docs/compatibility.md' ? leanCompatibility(lean) : '')
     const data = {
       title,
       description: guide.description ?? (leadSentence(rewritten) || `${title} guide for ${identity.packageName}.`),
@@ -497,7 +502,7 @@ export function run() {
     && (!wrappersOnly || entry.parentLibrary) && !(cached && entry.slug === publicationPort))
   if (refreshCache && !selectedPort) throw new Error('--refresh-cache requires one --port')
   for (const port of selected) {
-    const checkout = resolveCheckout(port, { order: [integrated ? 'checkout' : 'worktree'] })
+    const checkout = resolveCheckout(port, { order: [integrated || port.slug === 'lean' ? 'checkout' : 'worktree'] })
     const artifactPath = join(checkout, 'docs/_build/api.json')
     const selectedSource = process.env.LIBTMUX_DOCS_PORT === port.slug && process.env.LIBTMUX_DOCS_SOURCE_SHA
     const cachePath = join(cacheRoot, `${port.slug}.json`)

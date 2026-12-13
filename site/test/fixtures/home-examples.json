@@ -2040,6 +2040,110 @@
           "excerptSha256": "96b3190feb053fd623b46ff1314d8e3ea8a53e51d94bc0bd6a45518c9bee465a"
         }
       }
+    },
+    {
+      "port": "lean",
+      "page": "home",
+      "sourceRepository": "libtmux/libtmux-lean",
+      "sourceRevision": "4a6b506ae5097c1ea8dd51bf1d3f0598d22be30c",
+      "sourceTree": "62239c9a02cb6ae48a277bbf08837e9380ce75d8",
+      "libraryRevision": "4a6b506ae5097c1ea8dd51bf1d3f0598d22be30c",
+      "execution": "owned-tmux",
+      "files": [
+        {
+          "name": "Main.lean",
+          "sha256": "10a03d90177e270240bc0f5f3e50ebf171282e8e25cd56b9f4d97267c8c98df2",
+          "clipboardSha256": "9251b877316345f2ce5f3a5bb5c80ef9de5e1fd023500ce6a651ff5b39316c5d"
+        },
+        {
+          "name": "lean-toolchain",
+          "sha256": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
+          "clipboardSha256": "9387b82b68652509fde6b2b4c61210a71fcc4b68b65d02f025414e000d47b567"
+        },
+        {
+          "name": "lakefile.toml",
+          "sha256": "29ec6ecb5fdda2279a39878ce3c627f015fb9e87a371c9309bd3d16a2834a57e",
+          "clipboardSha256": "c179d4b65c6014a1ca887ba127e2e837d55cf601089b1a1bc6a45031830229e2"
+        }
+      ],
+      "shellRecipe": [
+        "lake --quiet --wfail update",
+        "lake --quiet --wfail build",
+        ".lake/build/bin/linked"
+      ],
+      "expectedOutputs": [
+        [],
+        [],
+        [
+          "3 appearances, 2 panes, 1 title change, stale target refused"
+        ]
+      ],
+      "excerptSha256": "9251b877316345f2ce5f3a5bb5c80ef9de5e1fd023500ce6a651ff5b39316c5d",
+      "variants": {
+        "concise": {
+          "files": [
+            {
+              "name": "Main.lean",
+              "sha256": "10a03d90177e270240bc0f5f3e50ebf171282e8e25cd56b9f4d97267c8c98df2",
+              "clipboardSha256": "9251b877316345f2ce5f3a5bb5c80ef9de5e1fd023500ce6a651ff5b39316c5d"
+            },
+            {
+              "name": "lean-toolchain",
+              "sha256": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
+              "clipboardSha256": "9387b82b68652509fde6b2b4c61210a71fcc4b68b65d02f025414e000d47b567"
+            },
+            {
+              "name": "lakefile.toml",
+              "sha256": "29ec6ecb5fdda2279a39878ce3c627f015fb9e87a371c9309bd3d16a2834a57e",
+              "clipboardSha256": "c179d4b65c6014a1ca887ba127e2e837d55cf601089b1a1bc6a45031830229e2"
+            }
+          ],
+          "excerptSha256": "9251b877316345f2ce5f3a5bb5c80ef9de5e1fd023500ce6a651ff5b39316c5d",
+          "execution": "owned-tmux"
+        },
+        "errors": {
+          "files": [
+            {
+              "name": "Main.lean",
+              "sha256": "10a03d90177e270240bc0f5f3e50ebf171282e8e25cd56b9f4d97267c8c98df2",
+              "clipboardSha256": "9251b877316345f2ce5f3a5bb5c80ef9de5e1fd023500ce6a651ff5b39316c5d"
+            },
+            {
+              "name": "lean-toolchain",
+              "sha256": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
+              "clipboardSha256": "9387b82b68652509fde6b2b4c61210a71fcc4b68b65d02f025414e000d47b567"
+            },
+            {
+              "name": "lakefile.toml",
+              "sha256": "29ec6ecb5fdda2279a39878ce3c627f015fb9e87a371c9309bd3d16a2834a57e",
+              "clipboardSha256": "c179d4b65c6014a1ca887ba127e2e837d55cf601089b1a1bc6a45031830229e2"
+            }
+          ],
+          "excerptSha256": "9251b877316345f2ce5f3a5bb5c80ef9de5e1fd023500ce6a651ff5b39316c5d",
+          "execution": "owned-tmux"
+        },
+        "cleanup": {
+          "files": [
+            {
+              "name": "Main.lean",
+              "sha256": "10a03d90177e270240bc0f5f3e50ebf171282e8e25cd56b9f4d97267c8c98df2",
+              "clipboardSha256": "9251b877316345f2ce5f3a5bb5c80ef9de5e1fd023500ce6a651ff5b39316c5d"
+            },
+            {
+              "name": "lean-toolchain",
+              "sha256": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
+              "clipboardSha256": "9387b82b68652509fde6b2b4c61210a71fcc4b68b65d02f025414e000d47b567"
+            },
+            {
+              "name": "lakefile.toml",
+              "sha256": "29ec6ecb5fdda2279a39878ce3c627f015fb9e87a371c9309bd3d16a2834a57e",
+              "clipboardSha256": "c179d4b65c6014a1ca887ba127e2e837d55cf601089b1a1bc6a45031830229e2"
+            }
+          ],
+          "excerptSha256": "9251b877316345f2ce5f3a5bb5c80ef9de5e1fd023500ce6a651ff5b39316c5d",
+          "execution": "owned-tmux"
+        }
+      }
     }
   ]
 }
