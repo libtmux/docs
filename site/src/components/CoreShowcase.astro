@@ -82,7 +82,8 @@ const paintScript = `(function(){try{var r=document.currentScript.parentElement,
     </summary>
     <div class="core-showcase__panel-list">
       <nav aria-label="Capabilities">
-        {shown.map((item, index) => <a class="core-showcase__option" href={`?capability=${item.id}`} data-capability-option={item.id}
+        {shown.map((item, index) => <a class:list={['core-showcase__option', { 'core-showcase__option--versioned': item.tmux }]}
+          href={`?capability=${item.id}`} data-capability-option={item.id}
           aria-current={index === 0 ? 'true' : undefined}>
           <span><span class="core-showcase__label" data-text={item.label}>{item.label}</span>{item.tmux && <small class="core-showcase__tmux">tmux {item.tmux}</small>}</span>
         </a>)}
@@ -269,7 +270,7 @@ const paintScript = `(function(){try{var r=document.currentScript.parentElement,
       border: 1px solid var(--color-edge);
       text-align: center;
     }
-    .core-showcase__option:has(.core-showcase__tmux) { flex-basis: var(--core-option-with-version); }
+    .core-showcase__option--versioned { flex-basis: var(--core-option-with-version); }
     .core-showcase__option[aria-current='true'] { border-color: color-mix(in srgb, var(--color-link) 55%, var(--color-edge)); }
   }
   .core-showcase__apis { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem 1rem; min-width: 0; margin-top: .6rem; }

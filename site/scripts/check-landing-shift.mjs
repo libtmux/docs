@@ -102,6 +102,21 @@ async function checkFontSwap(page) {
   }
 }
 
+/** A link can paint before the rest of the response brings its tmux version. */
+async function checkOptionWidths(page) {
+  await page.setViewportSize({ width: 1024, height: 768 })
+  const resized = await page.locator('.core-showcase__option .core-showcase__tmux').evaluateAll((badges) => badges.flatMap((badge) => {
+    const link = badge.closest('[data-capability-option]')
+    const parent = badge.parentElement
+    const width = link.offsetWidth
+    badge.remove()
+    const pending = link.offsetWidth
+    parent.append(badge)
+    return pending === width ? [] : [{ option: link.dataset.capabilityOption, pending, width }]
+  }))
+  assert.deepEqual(resized, [], `${page.url()}: Core example links keep their width as version badges arrive`)
+}
+
 /** Check the initial Core panel and return its capability ids in tab order. */
 async function checkCorePanel(browser, base, url, homes) {
   const context = await newCheckContext(browser, base, { viewport: { width: 1280, height: 900 } })
@@ -125,6 +140,7 @@ async function checkCorePanel(browser, base, url, homes) {
     if (homes.includes('core/')) {
       await page.goto(`${url}core/`, { waitUntil: 'load' })
       await checkFontSwap(page)
+      await checkOptionWidths(page)
     }
     return capabilities
   } finally {
