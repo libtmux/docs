@@ -261,7 +261,15 @@ const paintScript = `(function(){try{var r=document.currentScript.parentElement,
     .core-showcase__picker::details-content { content-visibility: visible; }
     .core-showcase__picker > summary { display: none !important; }
     .core-showcase__panel-list nav { display: flex; flex-wrap: wrap; gap: .375rem; }
-    .core-showcase__option { border: 1px solid var(--color-edge); }
+    /* A font swap must not move the last example to another row. Leave room for a release badge where one appears. */
+    .core-showcase__option {
+      flex: 1 1 var(--core-option-width);
+      justify-content: center;
+      padding-inline: var(--space-2);
+      border: 1px solid var(--color-edge);
+      text-align: center;
+    }
+    .core-showcase__option:has(.core-showcase__tmux) { flex-basis: var(--core-option-with-version); }
     .core-showcase__option[aria-current='true'] { border-color: color-mix(in srgb, var(--color-link) 55%, var(--color-edge)); }
   }
   .core-showcase__apis { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem 1rem; min-width: 0; margin-top: .6rem; }

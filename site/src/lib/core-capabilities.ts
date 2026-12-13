@@ -18,7 +18,7 @@ import { workflowRuns, type LandingCi } from './port-landing.ts'
 
 /** The showcase's capabilities, in the order a reader sees them. */
 export const CAPABILITIES = [
-  { id: 'typed-graph', label: 'Navigate tmux via a typed object graph' },
+  { id: 'typed-graph', label: 'Navigate a session' },
   { id: 'watch', label: 'Watch for changes' },
   { id: 'send-keys', label: 'Send keys' },
   { id: 'run-applications', label: 'Run applications' },

@@ -199,6 +199,8 @@ html[data-theme-mode="dark"] {
   --context-height: 3rem;
   --sidebar-width: 16rem;
   --core-card-min: 16rem;
+  --core-option-width: 10.5rem;
+  --core-option-with-version: 16rem;
   --port-links-min: 12rem;
   --outline-width: 14rem;
   --content-max: 100rem;
