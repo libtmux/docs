@@ -42,7 +42,7 @@ const FRAME = `.expressive-code { margin: 1rem 0; }
 .expressive-code .frame { display: block; border: 1px solid #d0d7de; border-radius: 7px; overflow: hidden; }
 .expressive-code .frame .header { display: block; border-radius: 7px 7px 0 0; }
 .expressive-code pre { margin: 0; padding: 1rem; border: 0; font: 0.875rem/1.7 monospace; white-space: pre; overflow: auto; background: #fff; }`
-const TOKENS = `:root { --color-edge: #ddd; --color-surface: #f8f9fb; --color-surface-hover: #efeff4; --color-muted: #666; --text-color: #000; --background-color: #fff; --theme-primary: #4f46e5;
+const TOKENS = `:root { --space-2: 8px; --space-3: 12px; --space-4: 16px; --text-lg: 1.125rem; --touch-target: 2.75rem; --color-edge: #ddd; --color-surface: #f8f9fb; --color-surface-hover: #efeff4; --color-muted: #666; --text-color: #000; --background-color: #fff; --theme-primary: #4f46e5;
   --color-link: #4f46e5; --focus-ring-color: #4f46e5; --text-color-inverted: #fff; --lm-shell-prompt: #a855f7; --color-background-secondary: #f8f9fb; --color-foreground-muted: #666; }
 html[data-theme-mode="dark"] { --color-edge: #303335; --color-surface: #1a1c1e; --color-surface-hover: #1e2124; --color-muted: #81868d; --text-color: #cfd0d0; --background-color: #131416; }
 * { box-sizing: border-box; }
@@ -296,6 +296,30 @@ describe('the workspace picker in Chromium', { timeout: 60_000 }, () => {
       expect(shown).not.toBe(page)
       expect(await loaded(shown)).toBeGreaterThan(0)
     })
+  })
+
+  it.concurrent('keeps the preset controls by the heading on a foldable and below it on a phone', async () => {
+    const context = await browser.newContext({ viewport: { width: 672, height: 840 }, hasTouch: true })
+    try {
+      const tab = await open(context)
+      const title = tab.locator('#try-a-preset')
+      const menu = tab.locator('[data-preset-menu] > summary')
+      const die = tab.locator('.ws-picker__bar [data-action="roll"]')
+      const heading = (await title.boundingBox())!
+      const bar = (await menu.boundingBox())!
+      expect(heading.x + heading.width).toBeLessThanOrEqual(bar.x)
+      expect(heading.y + heading.height / 2).toBeCloseTo(bar.y + bar.height / 2, 0)
+      const { config, layout } = await measure(tab)
+      expect(config!.top).toBeCloseTo(layout!.top, 1)
+      expect(config!.width).toBeCloseTo(layout!.width, 0)
+      await tab.setViewportSize({ width: 344, height: 882 })
+      const phone = (await title.boundingBox())!
+      expect((await menu.boundingBox())!.y).toBeGreaterThanOrEqual(phone.y + phone.height)
+      expect((await die.boundingBox())!.width).toBeGreaterThanOrEqual(44)
+      expect((await die.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+    } finally {
+      await context.close()
+    }
   })
 
   for (const width of [1440, 1024, 768]) {
