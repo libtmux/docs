@@ -17,7 +17,9 @@ import { PORTS, PORT_BY_SLUG, portPageUrl } from '../../lib/ports'
 import { withRoot } from '../../lib/site-root'
 import { MAP_LABEL, WORKAROUND_MAP_LABEL } from '../../lib/tmux-capability-cells'
 import { buildTarget, linkedVersionFor } from '../../lib/versions'
-import { referenceHref } from '../../lib/api-models'
+import { API_MODELS, referenceTarget } from '../../lib/api-models'
+import { clientOf, rustPublicPath } from '../../lib/client-modes'
+import { nativeQualifiedName, nativeShortName } from '../../lib/native-name'
 import { tmuxManual, tmuxManualUrl } from '../../lib/tmux-manual-data'
 import {
   CAPABILITIES_ROUTE,
@@ -65,10 +67,22 @@ const headings = [...group(capabilities, 'Capabilities', 'capabilities'), ...gro
 
 const manualCommands = new Set(tmuxManual('latest').commands.map((command) => command.name))
 /** A name's reference page: the port's own, else its API dependency's, in the order the generator resolved it. */
-const apiLink = (id: string): Link => ({
-  label: id,
-  href: port ? [port, ...(PORT_BY_SLUG[port]?.apiDependencies ?? [])].map((owner) => referenceHref(owner, id, owner === port ? version : undefined)).find(Boolean) : undefined,
-})
+const apiLink = (id: string): Link => {
+  if (!port) return { label: id }
+  for (const owner of [port, ...(PORT_BY_SLUG[port]?.apiDependencies ?? [])]) {
+    const target = referenceTarget(owner, id, owner === port ? version : undefined)
+    if (!target) continue
+    const { symbol, href } = target
+    const model = API_MODELS[owner]
+    const modes = PORT_BY_SLUG[owner]?.clientModes
+    if (!modes) return { label: nativeQualifiedName(model, symbol), href }
+    if (clientOf(modes, symbol)) return { label: rustPublicPath(symbol), href }
+    // Both Rust layouts re-export Error at the crate root. Its declaring module changes between releases.
+    const name = nativeShortName(model, symbol)
+    return { label: name.startsWith('Error::') ? `${modes.crate}::${name}` : name, href }
+  }
+  return { label: id }
+}
 /** A tmux command, linked to its page in the manual when the manual has one. */
 const commandLink = (command: PortRow['commands'][number]): Link => ({
   label: [command.command, ...(command.flags ?? [])].join(' '),

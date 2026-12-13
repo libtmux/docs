@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { API_MODELS, referenceTarget } from '../src/lib/api-models'
 import { capabilityPorts, commandRows, mapRows, portColumns, portRows, recordingPorts, releaseGroups, unrecordedPorts, workaroundMapRows } from '../src/lib/tmux-capabilities'
 import { acrossPorts, requirement } from '../src/lib/tmux-capability-cells'
 import { PORT_BY_SLUG } from '../src/lib/ports'
@@ -9,7 +10,7 @@ async function page(port?: string) {
   const template = await loadAstroTemplate('components/tmux/CapabilitiesPage.astro', {
     real: ['components/tmux/CapabilityMatrix.astro', 'components/SectionHeading.astro'],
     modules: {
-      '../../lib/api-models': { referenceHref: (_port: string, id: string) => `/reference/${id}/` },
+      '../../lib/api-models': { API_MODELS, referenceTarget },
       '../../lib/tmux-manual-data': { tmuxManual: () => ({ commands: [] }), tmuxManualUrl: () => '' },
     },
   })
@@ -70,13 +71,37 @@ describe('capability pages', () => {
     }
     expect(document.querySelector('a[href$="/capabilities.json"]')?.getAttribute('href')).toMatch(/^https:\/\/github\.com\/libtmux\/libtmux-go\/blob\/[0-9a-f]{40}\//)
     const { capabilities, workarounds } = portRows('go')
-    const connection = document.querySelector('.capability-facts a[href*="NewSessionConnection"] code')
+    const connection = document.querySelector('.capability-facts a[href$="/tmux-server-newsessionconnection/"] code')
     expect(connection?.textContent).toBe('tmux.Server.NewSessionConnection')
     expect(connection?.querySelectorAll('wbr')).toHaveLength(2)
     for (const row of [...capabilities, ...workarounds]) {
       const details = document.getElementById(row.anchor)?.closest('section')?.textContent
       expect(details).toContain(row.summary)
       if (row.available) expect(details).toContain(`tmux ${row.available}`)
+    }
+  })
+
+  it('links every recorded method and error using the name a caller writes', async () => {
+    for (const port of recordingPorts()) {
+      const document = await page(port)
+      const rows = portRows(port)
+      const expected = [...rows.capabilities, ...rows.workarounds]
+        .reduce((n, row) => n + row.apis.length + Number(Boolean(row.error)), Number(Boolean(rows.defaultError)))
+      const links = [...document.querySelectorAll('.capability-facts dt')]
+        .filter((term) => ['API', 'Error'].includes(term.textContent!))
+        .flatMap((term) => [...term.nextElementSibling!.querySelectorAll('a[href]')])
+      if (rows.defaultError) links.push(...document.querySelectorAll('#capabilities + p a[href]'))
+      expect(links, port).toHaveLength(expected)
+      for (const link of links) expect(link.getAttribute('href'), link.textContent!).toContain('/reference/')
+      const names = links.map((link) => link.textContent)
+      if (port === 'rs') {
+        expect(names).toContain('libtmux::Error::UnsupportedCapability')
+        expect(names.every((name) => !name?.includes('.'))).toBe(true)
+      }
+      if (port === 'ts') {
+        expect(names).toEqual(expect.arrayContaining(['VersionTooLowError', 'Server.watch']))
+        expect(names.join(' ')).not.toMatch(/\b(?:errors|server|pane)\./)
+      }
     }
   })
 
@@ -111,7 +136,7 @@ describe('capability pages', () => {
     expect(floating?.textContent).toContain('tmux 3.7 and later')
     expect(document.getElementById('layout-json')?.closest('section')?.textContent).toContain('tmux 3.8 and later')
     expect(floating?.textContent).toContain('checks the version before sending new-pane')
-    expect(floating?.querySelector('a[href*="RequireVersion"]')?.textContent).toBe('tmux.Server.RequireVersion')
+    expect(floating?.querySelector('a[href$="/tmux-server-requireversion/"]')?.textContent).toBe('tmux.Server.RequireVersion')
   })
 
   it('describes the different fallback actions in each library', () => {
@@ -124,8 +149,8 @@ describe('capability pages', () => {
 
   it('keeps a different error by the feature it applies to and handles an empty manifest', async () => {
     const document = await page('ts')
-    expect(document.body.textContent.match(/errors\.VersionTooLowError/g)).toHaveLength(1)
-    expect(document.querySelector('.capability-section a[href*="TmuxTransportError"]')?.textContent).toBe('errors.TmuxTransportError')
+    expect(document.body.textContent.match(/VersionTooLowError/g)).toHaveLength(1)
+    expect(document.querySelector('.capability-section a[href$="/errors-tmuxtransporterror/"]')?.textContent).toBe('TmuxTransportError')
     expect((await page('haskell')).body.textContent).not.toContain('default error')
   })
 })
