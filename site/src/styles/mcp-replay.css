@@ -61,6 +61,7 @@ html[data-player-expanded] {
 .mcp-replay,
 .home-example-player {
   --mcp-button: 2rem;
+  --mcp-control-gap: 0.5rem;
   --mcp-inset-block: 0.5rem;
   --mcp-inset-inline: 0.75rem;
   --mcp-track: 2.125rem;
@@ -833,7 +834,7 @@ html[data-theme-mode="dark"] .mcp-replay {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--mcp-control-gap);
   padding: var(--mcp-inset-block) var(--mcp-inset-inline);
   border-top: var(--mcp-edge) solid var(--color-edge);
   container-type: inline-size;
@@ -1084,11 +1085,12 @@ html:not([data-js]) .mcp-replay__controls {
   }
 }
 
-/* On touch screens the buttons and the rail keep their drawn size and take a touch-target-tall hit area (record 0071). */
+/* Keep the icons at 2rem and give each control a full touch target (record 0105). */
 @media (pointer: coarse) {
-  /* On separate rows the rail and buttons need a full touch target between their centres. */
   .mcp-replay__controls { row-gap: calc(var(--touch-target) - var(--mcp-button)); }
+  /* Only adjacent icons need extra space. A wider gap throughout wraps the count on narrow phones. */
+  .mcp-replay__button:not(.mcp-replay__button--play):has(+ .mcp-replay__button) { margin-inline-end: calc(var(--touch-target) - var(--mcp-button) - var(--mcp-control-gap)); }
   .mcp-replay__track { height: var(--mcp-button); }
   .mcp-replay__button { position: relative; }
-  :is(.mcp-replay__button, .mcp-replay__track)::after { content: ''; position: absolute; inset: calc((100% - var(--touch-target)) / 2) 0; }
+  :is(.mcp-replay__button, .mcp-replay__track)::after { content: ''; position: absolute; inset: min(0px, calc((100% - var(--touch-target)) / 2)); }
 }

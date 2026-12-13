@@ -518,7 +518,8 @@ describe('pickers, touch targets, focus and labels', () => {
       ['styles/core-player.css', ':is(.home-example-toolbar, .expressive-code) .core-copy::after { ' + square],
       ['styles/mcp-replay.css', '.mcp-replay__track { height: var(--mcp-button); }'],
       ['styles/mcp-replay.css', '.mcp-replay__controls { row-gap: calc(var(--touch-target) - var(--mcp-button)); }'],
-      ['styles/mcp-replay.css', ':is(.mcp-replay__button, .mcp-replay__track)::after { content: \'\'; position: absolute; inset: calc((100% - var(--touch-target)) / 2) 0; }'],
+      ['styles/mcp-replay.css', '.mcp-replay__button:not(.mcp-replay__button--play):has(+ .mcp-replay__button) { margin-inline-end: calc(var(--touch-target) - var(--mcp-button) - var(--mcp-control-gap)); }'],
+      ['styles/mcp-replay.css', ':is(.mcp-replay__button, .mcp-replay__track)::after { ' + square],
     ]
     for (const [file, rule] of rules) {
       const css = source(file)
