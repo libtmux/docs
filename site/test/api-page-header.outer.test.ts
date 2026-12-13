@@ -5,6 +5,33 @@ import { siteCss } from './site-css'
 
 const api = readFileSync(new URL('../src/styles/api.css', import.meta.url), 'utf8')
 
+it('keeps the reference and its example introduction at their Plex widths', { timeout: 60_000 }, async () => {
+  const browser = await chromium.launch({ headless: true })
+  try {
+    const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } })
+    await page.setContent(`<!doctype html>
+      <style>${await siteCss([])}\n${api}</style>
+      <main class="api-reference-layout api-reference-layout--symbol">
+        <div class="api-reference-content">
+          <p class="gp-sphinx-api-example-intro">List windows across the server.</p>
+          <div class="gp-sphinx-api-example">Window.all()</div>
+        </div>
+      </main>`)
+    const measures = await page.locator('.api-reference-content').evaluate((article) => {
+      const width = (selector: string) => article.querySelector(selector)!.getBoundingClientRect().width
+      return ['system-ui', 'serif'].map((family) => {
+        article.style.fontFamily = family
+        return { prose: width('p'), code: width('div') }
+      })
+    })
+    // Plex's zero occupies 0.6em. Prose gets 72 columns and code keeps all 100.
+    for (const { prose, code } of measures) {
+      expect(Math.abs(prose - 72 * 16 * 0.6)).toBeLessThan(1)
+      expect(Math.abs(code - 100 * 16 * 0.6)).toBeLessThan(1)
+    }
+  } finally { await browser.close() }
+})
+
 it('keeps the Rust client row and summary stable while the page font loads', { timeout: 60_000 }, async () => {
   const browser = await chromium.launch({ headless: true })
   try {

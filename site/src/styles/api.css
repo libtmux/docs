@@ -204,7 +204,8 @@ dl.gp-sphinx-api-container > dt.gp-sphinx-api-header:only-child {
    prose table rules of a docs page, which keep a heading on one line and a cell at six rem. In a card, a word breaks
    only when it is wider than the card, and then at a `<wbr>` of its names. */
 .api-scalar-box { container: api-scalar-members / inline-size; }
-.api-scalar-box { overflow-x: auto; }
+/* Size each card to the name and type in the fonts the browser has. */
+.api-scalar-box { overflow-x: auto; font-size-adjust: none; }
 @container api-scalar-members (max-width: 36rem) {
   .api-scalar-members,
   .api-scalar-members tbody { display: block; }
@@ -1721,7 +1722,13 @@ a.api-doc-link.is-cross-lit:not(.api-mention--chip):not(:has(.api-literal--link)
  */
 .api-reference-layout--symbol > .api-reference-content {
   box-sizing: content-box;
+  /* Keep ch measures at their Plex width while the system font is in use. */
+  font-size-adjust: ch-width var(--plex-zero-width);
   max-width: var(--measure-reference, 100ch);
+}
+.api-reference-content .gp-sphinx-api-example-intro {
+  max-width: var(--measure-prose);
+  text-wrap: balance;
 }
 /* Section headings that stand alone. The Members and Fields bars are panels and keep the panel scale. */
 .api-reference-content > h2.api-section-heading,
