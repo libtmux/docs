@@ -1270,6 +1270,13 @@ body[data-documentation-layout='reference'] {
 .prerelease-notice__more summary::-webkit-details-marker { display: none; }
 .prerelease-notice__more-close { display: none; }
 
+/* At full width Dismiss follows the text. A wider fallback moved the button by almost 100px. */
+@media (min-width: 64rem) {
+  .prerelease-notice--collapsible .prerelease-notice__text {
+    font-size-adjust: ch-width var(--plex-zero-width);
+  }
+}
+
 @media (max-width: 63.999rem) {
   .prerelease-notice--collapsible .prerelease-notice__inner {
     display: flex;

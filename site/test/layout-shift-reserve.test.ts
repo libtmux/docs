@@ -43,6 +43,13 @@ function rules(css: string, selector: string) {
   return found.join(';')
 }
 
+it('keeps the result type and Dismiss beside their text while Plex loads', () => {
+  const adjust = 'font-size-adjust: ch-width var(--plex-zero-width)'
+  expect(rules(read('styles/tokens.css'), ':root')).toContain('--plex-zero-width: .6;')
+  expect(rules(playerCss, '.core-result__title')).toContain(adjust)
+  expect(rules(read('styles/global.css'), '.prerelease-notice--collapsible .prerelease-notice__text')).toContain(adjust)
+})
+
 describe('the capability list at a phone width', () => {
   /** True when the server draws the list open, which a phone's script then closes and the page below moves up. */
   const drawsOpen = (html: string) => /<details\b[^>]*\bcore-showcase__picker[^>]*\sopen(=|\s|>)/.test(html)
