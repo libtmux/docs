@@ -139,6 +139,13 @@ describe('capability pages', () => {
     expect(floating?.querySelector('a[href$="/tmux-server-requireversion/"]')?.textContent).toBe('tmux.Server.RequireVersion')
   })
 
+  it('explains the risks of a missing buffer on earlier tmux releases', () => {
+    const { capabilities, workarounds } = portRows('rs')
+    const rows = [...capabilities, ...workarounds]
+    expect(rows.find((row) => row.anchor === 'buffer-delete-named')?.summary).toMatch(/Before (tmux )?3\.4, .*most recent buffer/)
+    expect(rows.map((row) => row.summary).join(' ')).not.toMatch(/\bNested(?:,| below| without)/)
+  })
+
   it('describes the different fallback actions in each library', () => {
     for (const port of ['go', 'rs', 'csharp']) {
       const fallbacks = portRows(port).capabilities.filter((row) => row.cells.some((cell) => cell.state === 'fallback'))

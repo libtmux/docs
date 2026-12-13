@@ -51,6 +51,21 @@ const labelOf = (gate: Gate) => {
   return gate.name
 }
 
+/** Older Rust manifests inserted “Nested” where a sentence described a tmux bug. */
+function summaryOf(port: string, gate: Gate): string {
+  if (port !== 'rs' || !gate.summary.includes('. Nested')) return gate.summary
+  switch (gate.id) {
+    case 'buffer-delete-named': return 'Before tmux 3.4, delete-buffer deletes the most recent buffer if the named buffer does not exist.'
+    case 'buffer-rename': return 'Before tmux 3.4, set-buffer -n renames the most recent buffer if the named buffer does not exist.'
+    case 'layout-without-checksum': return 'On tmux 3.3 and 3.3a, an invalid layout string without a checksum stops the server.'
+    case 'clipboard-query': return 'Before tmux 3.6a, the server exits if a client disconnects or fails to answer a clipboard request from refresh-client -l.'
+    case 'break-pane-misnames-windows': return 'On tmux 3.7, break-pane can misname the new window or stop the server without -n. libtmux refuses break-pane on that release.'
+    case 'split-window-percent-size': return 'On tmux 3.4, split-window -p reports an error without splitting the pane. Use -l N%.'
+    case 'name-separators-rejected': return "tmux 3.7 refuses to create sessions or windows whose names contain ':' or '.'."
+    default: return gate.summary
+  }
+}
+
 export const portName = (slug: string): string => PORT_BY_SLUG[slug]?.name ?? slug
 
 /** The title of the page and of its sidebar entry. */
@@ -150,7 +165,7 @@ export function portRows(port: string): { capabilities: PortRow[]; workarounds: 
     return {
       anchor: anchorOf(gate),
       label: labelOf(gate),
-      summary: gate.summary,
+      summary: summaryOf(port, gate),
       available: isCapability(gate) ? requirement(gate) : undefined,
       cells: columns.map((column) => ({ state: stateOf(gate, column.key) })),
       apis: gate.apis,
