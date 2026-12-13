@@ -76,6 +76,33 @@ describe('moving an exact member to the front', () => {
     expect(order(await boostExactMembers('Unrelated.Report.result', hits))).toEqual(['guide', 'field'])
   })
 
+  it('finds a type after its own members without expanding the read window', async () => {
+    const method = result('method', 'Connection.fetch', 'Connection', 'Tmux')
+    const field = result('field', 'Connection.token', 'Connection', 'Tmux')
+    const type = {
+      id: 'type',
+      matchedMetaFields: ['leanName'],
+      data: vi.fn(async () => ({ meta: { title: 'Connection', module: 'Tmux', leanName: 'tmux.connection' } })),
+    }
+    const hits = [method, field, type]
+    const ranked = await boostExactMembers('Connection', hits, 1)
+    expect(order(ranked)).toEqual(['type', 'method', 'field'])
+    await ranked[0]!.data()
+    expect(type.data).toHaveBeenCalledOnce()
+    expect(method.data).not.toHaveBeenCalled()
+    expect(field.data).not.toHaveBeenCalled()
+    expect(order(await boostExactMembers('Tmux.Connection', hits, 1))).toEqual(['type', 'method', 'field'])
+    expect(order(await boostExactMembers('connection', hits, 1))).toEqual(['type', 'method', 'field'])
+    expect(order(await boostExactMembers('connect', hits, 1))).toEqual(['method', 'field', 'type'])
+  })
+
+  it('distinguishes a Lean structure from its accessor by case', async () => {
+    const type = result('type', 'Control.Options', 'Control', 'Tmux')
+    const field = result('field', 'Control.options', 'Control', 'Tmux')
+    expect(order(await boostExactMembers('Control.options', [type, field]))).toEqual(['field', 'type'])
+    expect(order(await boostExactMembers('Tmux.Control.Options', [field, type]))).toEqual(['type', 'field'])
+  })
+
   it('leaves a plain word alone and reads nothing', async () => {
     const found = list()
     expect(order(await boostExactMembers('capture', found))).toEqual(['a', 'b', 'c', 'd'])

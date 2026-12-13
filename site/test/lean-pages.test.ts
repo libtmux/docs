@@ -202,6 +202,27 @@ describe.runIf(SITE_BUILT || (selected && !ASSEMBLY_RUNNING && process.env.LIBTM
     }
   })
 
+  it('leads with the named type even when many operations mention it', async () => {
+    // The slug carries a disambiguator when only the case differs.
+    const names = [
+      'Connection', 'Connection.fetch', 'Connection.paneRef', 'Pane', 'Pane.id',
+      'Control.Options', 'Control.options', 'Control.Report', 'Control.Report.result',
+    ]
+    const pages = names.map((name) => page(reference.symbols.find((s) => s.id === `Tmux.${name}`)!.slug))
+    const index = await buildIndex(pages)
+    try {
+      for (const [i, name] of names.entries()) {
+        for (const query of [name, `Tmux.${name}`]) {
+          const { results } = await index.api.search(query, { filters: { port: ['Lean'] } })
+          const [first] = await boostExactMembers(query, results)
+          expect.soft((await first?.data())?.url, query).toBe(pages[i]!.url)
+        }
+      }
+    } finally {
+      await index.close()
+    }
+  })
+
   it('opens the requested singleton operation first in the Lean search results', async () => {
     const required = page('tmux-selection-one')
     const optional = page('tmux-selection-one-question')

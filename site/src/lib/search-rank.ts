@@ -1,22 +1,24 @@
 /**
- * Result order for a query that names a member and its owner.
+ * Result order when a query names a declaration or one of its members.
  *
  * Pagefind scores pages by the words they contain, so a type whose name holds
  * the whole query (`CapturePaneRequest` for "capture pane") and every
  * attribute under it outscore the one method a reader meant, `Pane.Capture`.
  * The panel reads the owner and the title from each result's metadata and
- * moves an exact `owner.member` match to the front.
+ * moves an exact name to the front. A type can follow dozens of fields that
+ * name it, so a declared name has priority when choosing which pages to read.
  */
 
 /** The fields of a result this order reads. */
 export interface RankableResult {
+  /** Pagefind can identify a matching metadata field before fetching any result text. */
+  matchedMetaFields?: readonly string[]
   data: () => Promise<{ meta: Record<string, string | undefined> }>
 }
 
 /**
- * How many results, from the top of Pagefind's order, are read to find an exact
- * member. Each costs one fragment fetch, so the window is a few pages of
- * results, not the whole list.
+ * Maximum number of fragments to read when looking for an exact name.
+ * Limit the work to a few pages of results.
  */
 export const RANK_WINDOW = 48
 
@@ -45,48 +47,61 @@ export function namesMember(query: readonly string[], owner: string, leaf: strin
 }
 
 /**
- * Prefer the spelling a reader typed, then a match on the words in any
- * order. Pagefind's order breaks ties. Only read the first `window` results.
- * A plain word needs no extra reads. A suffix such as the `?` in `one?`
- * identifies a member even when the reader omits the owner. An indexed
- * alias covers spellings such as `Control.Report.result` after `open Tmux`.
+ * Prefer the spelling a reader typed, then a case-insensitive match, then
+ * the same words in any order. Pagefind's order breaks ties. A plain word
+ * needs no fragment reads unless Pagefind matched a declaration name.
  */
 export async function boostExactMembers<T extends RankableResult>(query: string, results: T[], window = RANK_WINDOW): Promise<T[]> {
-  const words = nameWords(query)
-  const spelling = query.trim().toLowerCase()
+  const typed = query.trim()
+  const spelling = typed.toLowerCase()
+  const words = nameWords(typed)
   const markedLeaf = /^[\p{L}_][\p{L}\p{N}_]*[?!]$/u.test(spelling)
-  if (words.length < 2 && !markedLeaf) return results
-  const head = results.slice(0, window).map((result) => {
-    // One fetch per result: the panel reads the same data again to paint it.
-    let data: ReturnType<T['data']> | undefined
-    return { ...result, data: () => (data ??= result.data() as ReturnType<T['data']>) }
-  })
-  const reads = await Promise.all(head.map((result) => result.data().catch(() => undefined)))
-  const exact: T[] = []
+  // Connection can rank below every field or method that names it. Give
+  // likely declarations first use of the same bounded number of reads.
+  const names = results.filter((r) => r.matchedMetaFields?.includes('leanName')).slice(0, window)
+  const head = words.length > 1 || markedLeaf ? results.slice(0, window) : []
+  const candidates = [...new Set([...names, ...head])].slice(0, window)
+  if (!candidates.length) return results
+  const reads = new Map(await Promise.all(candidates.map(async (original) => {
+    // Share each fragment with the panel when it paints the result.
+    const data = original.data() as ReturnType<T['data']>
+    const result = { ...original, data: () => data }
+    return [original, { result, meta: (await data.catch(() => undefined))?.meta }] as const
+  })))
+  const literal: T[] = []
+  const folded: T[] = []
   const byWords: T[] = []
   const rest: T[] = []
-  head.forEach((result, i) => {
-    const meta = reads[i]?.meta
-    if (meta?.alias?.toLowerCase() === spelling) {
-      exact.push(result)
-      return
+  for (const original of results) {
+    const read = reads.get(original)
+    if (!read) {
+      rest.push(original)
+      continue
     }
+    const { result, meta } = read
     const owner = meta?.owner
     const title = meta?.title
-    if (!owner || !title) {
-      rest.push(result)
-      return
-    }
-    const leaf = leafOf(title, owner)
-    const member = `${owner}.${leaf}`.toLowerCase()
-    if (spelling === member || (meta.module && spelling === `${meta.module}.${member}`.toLowerCase()) ||
-      (markedLeaf && spelling === leaf.toLowerCase())) {
-      exact.push(result)
-    } else if (namesMember(words, owner, leaf)) {
-      byWords.push(result)
+    const alias = meta?.alias ?? (meta?.leanName ? title : undefined)
+    const name = alias ?? (owner ? title : undefined)
+    // Control.Options names the structure. Control.options reads a field.
+    if (name && (typed === name || (meta?.module && typed === `${meta.module}.${name}`))) {
+      literal.push(result)
+    } else if (alias?.toLowerCase() === spelling || meta?.leanName === spelling) {
+      folded.push(result)
+    } else if (owner && title) {
+      const leaf = leafOf(title, owner)
+      const member = `${owner}.${leaf}`.toLowerCase()
+      if (spelling === member || (meta.module && spelling === `${meta.module}.${member}`.toLowerCase()) ||
+        (markedLeaf && spelling === leaf.toLowerCase())) {
+        folded.push(result)
+      } else if (namesMember(words, owner, leaf)) {
+        byWords.push(result)
+      } else {
+        rest.push(result)
+      }
     } else {
       rest.push(result)
     }
-  })
-  return [...exact, ...byWords, ...rest, ...results.slice(window)]
+  }
+  return [...literal, ...folded, ...byWords, ...rest]
 }
