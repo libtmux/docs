@@ -5,9 +5,10 @@
 # - A pull request builds `latest` from the merge commit GitHub tests, and
 #   publishes nothing by default. A caller with preview hosting may opt in
 #   to publishing same-repository PRs under pr-N; forks remain build-only.
-#   Rust uses its exact PR head so the render joins the native archive proof
-#   of that source. Other ports retain merge-commit selection. This workflow
-#   does not restore or save a cross-run dependency cache.
+#   Rust and Lean use the exact PR head. Rust joins the native archive
+#   proof of that source. Lean readers install that commit with Lake and
+#   follow links to the same files. Other ports retain the merge commit.
+#   This workflow does not restore or save a cross-run dependency cache.
 # - A push to the default branch publishes `latest`. It is the default version
 #   only until the port's first final release: from then on the newest final
 #   release tag is, and a push to trunk must not take the default back. TAGS
@@ -50,9 +51,11 @@ final_versions() {
 case "$EVENT" in
   pull_request)
     source_ref="$SHA"
-    if [[ "${PORT:-}" == rs ]]; then
+    if [[ "${PORT:-}" == rs || "${PORT:-}" == lean ]]; then
       [[ "${PR_HEAD_SHA:-}" =~ ^[a-f0-9]{40}$ ]] || {
-        echo 'Rust pull request requires its exact head SHA' >&2
+        language=Rust
+        if [[ "$PORT" == lean ]]; then language=Lean; fi
+        echo "$language pull request requires its exact head SHA" >&2
         exit 1
       }
       source_ref="$PR_HEAD_SHA"

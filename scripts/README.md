@@ -122,6 +122,12 @@ each declaration's full name, import, signature, binder information and
 source range. The [operation checks](../packages/api-model/src/languages/lean-claims.ts)
 validate the compatibility table against those public names.
 
+On a Lean pull request, the [source selector](port-docs-identity.sh)
+uses the full head commit. Check that `sourceSha` in the artifact
+descriptor matches the PR head, the `rev` copied from the Lake install
+widget and the source links on the declaration pages. A rerun for a
+different commit needs a new artifact.
+
 After changing an integrated pin and running the exporter, regenerate
 the source data in this order. Keep both checkout variables exported.
 
