@@ -2,9 +2,8 @@
 /**
  * The title of a language landing, the tmux overview or a product home: a logo, a title and one sentence.
  *
- * A product home (`variant="product"`, record 0094) has no links beside it. Its title can use the whole column on a
- * wide page. Below 40rem the logo goes so the title starts at the top of the content. The sentence is `tagline`,
- * or the `tagline` slot when it carries links.
+ * On product homes the logo stays beside the title. The introduction and
+ * library credit move below both on narrow screens.
  */
 interface Props { name: string; tagline?: string; logo: string; variant?: 'landing' | 'product' }
 const { name, tagline, logo, variant = 'landing' } = Astro.props
@@ -12,7 +11,7 @@ const sentence = tagline !== undefined || Astro.slots.has('tagline')
 ---
 <section class:list={['port-hero', variant === 'product' ? 'port-hero--product not-prose' : 'max-w-4xl']}>
   <img src={logo} width="88" height="88" alt="" class="port-hero__mark" />
-  <div class="@container min-w-0 wrap-anywhere">
+  <div class:list={['min-w-0 wrap-anywhere', { '@container': variant === 'landing' }]}>
     <h1 id="_top" class="mt-1 text-3xl font-semibold tracking-tight @xs:text-4xl sm:@md:text-5xl">{name}</h1>
     {sentence && <p class="port-hero__tagline mt-2 text-xl"><slot name="tagline">{tagline}</slot></p>}
     <slot />
@@ -30,33 +29,60 @@ const sentence = tagline !== undefined || Astro.slots.has('tagline')
     .port-hero > div:not(.port-hero__links) { max-width: 36rem; }
     .port-hero__links :global(.port-link) { min-width: var(--port-links-min); }
   }
-  /* The product home: the title may run the column; the sentence under it keeps its measure. */
-  .port-hero--product { margin-bottom: 1.5rem; }
+  .port-hero--product {
+    container: product-hero / inline-size;
+    font-size-adjust: ch-width var(--plex-zero-width);
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: "mark text";
+    gap: 0;
+    margin-bottom: var(--space-5);
+  }
   .port-hero--product > div:not(.port-hero__links) { max-width: none; }
-  /* Inside `.prose`, whose `h1` rule in the utilities layer sets the 32/38 page title and hyphenates it: unlayered, this keeps the landing's title. */
-  .port-hero--product h1 { margin: 0; font-size: 2.25rem; line-height: 2.5rem; font-weight: 600; hyphens: manual; }
-  @media (min-width: 40rem) { .port-hero--product h1 { font-size: 3rem; line-height: 3rem; } }
-  .port-hero--product .port-hero__tagline { max-width: 36rem; }
-  /* Keep a Go or Ruby heading on two balanced lines where only Plex would fit it on one.
-     Size the introduction to the column beside the logo, which narrows again when the sidebar appears. */
-  .port-hero--product :is(h1, .port-hero__tagline) { text-wrap: balance; }
-  @container (width < 45rem) {
-    .port-hero--product h1 { max-width: var(--measure-product-title); }
+  .port-hero--product .port-hero__mark {
+    width: var(--product-mark-size);
+    height: var(--product-mark-size);
+    margin-inline-end: var(--product-mark-gap);
+    margin-block: 0;
   }
-  @container (width < 34rem) {
-    .port-hero--product .port-hero__tagline { max-width: calc(var(--measure-prose) / 2); }
+  .port-hero--product h1 {
+    margin: 0;
+    max-width: var(--measure-product-title);
+    font-size: var(--product-title-size);
+    font-weight: 600;
+    line-height: 1.12;
+    hyphens: manual;
+    text-wrap: balance;
   }
-  @container (width < 28rem) {
-    .port-hero--product .port-hero__tagline { max-width: calc(var(--measure-prose) * 3 / 8); }
+  .port-hero--product .port-hero__tagline {
+    max-width: var(--measure-product-lead);
+    margin: var(--space-2) 0 0;
+    font-size: var(--product-lead-size);
+    line-height: 1.45;
+    text-wrap: balance;
   }
-  @container (width < 22rem) {
-    .port-hero--product h1 { font-size: var(--text-3xl); line-height: var(--text-3xl--line-height); }
-    .port-hero--product .port-hero__tagline { max-width: calc(var(--measure-prose) / 3); font-size: var(--text-lg); }
+  .port-hero--product :global(.product-intro) {
+    margin: var(--space-2) 0 0;
+    color: var(--color-foreground-muted);
+    font-size: var(--text-sm);
+    line-height: 1.4;
   }
-  .port-hero--product .port-hero__tagline :global(a) { color: inherit; text-decoration: underline; text-underline-offset: .15em; }
-  @media (max-width: 39.999rem) {
-    .port-hero--product { display: block; }
-    .port-hero--product .port-hero__mark { display: none; }
+  .port-hero--product :global(a) { color: inherit; text-decoration: underline; text-underline-offset: .15em; }
+  @container product-hero (width >= 56rem) {
+    .port-hero--product h1 { max-width: none; }
+  }
+  @container product-hero (width < 32rem) {
+    .port-hero--product > div { display: contents; }
+    /* A short title can change from two lines to one when Plex arrives. */
+    .port-hero--product h1 { grid-area: text; min-height: 2lh; align-content: center; }
+    .port-hero--product .port-hero__mark { align-self: center; }
+    .port-hero--product .port-hero__tagline, .port-hero--product :global(.product-intro) { grid-column: 1 / -1; }
+  }
+  @media (height <= 30rem) {
+    .port-hero--product { margin-bottom: var(--space-3); }
+    .port-hero--product .port-hero__mark { --product-mark-size: var(--touch-target); }
+    .port-hero--product h1 { --product-title-size: var(--product-title-min); max-width: none; }
+    .port-hero--product .port-hero__tagline { max-width: none; font-size: var(--text-base); }
+    .port-hero--product .port-hero__tagline, .port-hero--product :global(.product-intro) { margin-top: var(--space-1); }
   }
   /* One pill per row, as wide as the widest, in the top right cell. */
   .port-hero__links :global(.port-links) { display: grid; grid-template-columns: max-content; gap: .5rem; justify-items: stretch; }
@@ -64,7 +90,7 @@ const sentence = tagline !== undefined || Astro.slots.has('tagline')
   /* On touch the chips' hit areas are touch-target tall (`PortLinks.astro`), so the rows sit far enough apart that they do not meet. */
   @media (pointer: coarse) { .port-hero__links :global(.port-links) { row-gap: 1.125rem; } }
   @media (max-width: 47.99rem) {
-    .port-hero { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "mark text" ". links"; }
+    .port-hero:not(.port-hero--product) { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "mark text" ". links"; }
     .port-hero__links { justify-self: start; padding-top: 0; }
     .port-hero__links :global(.port-links) { display: flex; flex-wrap: wrap; }
   }
@@ -79,7 +105,7 @@ const sentence = tagline !== undefined || Astro.slots.has('tagline')
   .port-hero__mark { width: 88px; height: 88px; flex: none; object-fit: contain; }
   .port-hero__tagline { color: var(--color-foreground-muted); }
   @media (max-width: 479px) {
-    .port-hero { display: block; }
+    .port-hero:not(.port-hero--product) { display: block; }
     .port-hero__links { margin-top: .75rem; }
     .port-hero__mark { margin-bottom: 1rem; }
   }

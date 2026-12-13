@@ -150,7 +150,7 @@ const mcpTools = isMcpOverview && port ? await mcpShowcase(port, version ?? buil
 
 // A product overview opens with what the product is, in the words of its port's
 // own data: the verbs, formats and SDK a port does not have are not named. Its
-// first sentence goes under the hero's title and the rest follows the hero.
+// first sentence goes under the title. Keep the workspace credit with it.
 const coreHome = port && PORT_BY_SLUG[port] ? referenceUrl(PORT_BY_SLUG[port], version ?? buildTarget(process.env).version) : undefined
 const opening = isProductOverview && port && coreHome
   ? (entry.data.product === 'workspace' ? workspaceOpening(port, coreHome) : mcpOpening(port, coreHome, { grouped: mcpTools?.selectsToolsets ?? false }))
@@ -205,6 +205,7 @@ const heroLead = isCoreHome && port && entry.data.showCoreLead !== false ? [core
   editLabel={t(locale, 'i18n.editPage')}
 >
   {!placeholderLocale && heroLead && <Fragment slot="hero-lead"><ProductIntro parts={heroLead} inline /></Fragment>}
+  {!placeholderLocale && productIntro && entry.data.product === 'workspace' && <Fragment slot="hero-credit"><ProductIntro parts={productIntro} /></Fragment>}
   {
     placeholderLocale && (
       /*
@@ -283,7 +284,7 @@ const heroLead = isCoreHome && port && entry.data.showCoreLead !== false ? [core
     overview came to see the thing work first, and the installer follows it
     (record 0059), as it does in a product's panel on the port home.
   */}
-  {!placeholderLocale && productIntro && <ProductIntro parts={productIntro} />}
+  {!placeholderLocale && productIntro && isMcpOverview && <ProductIntro parts={productIntro} />}
   {!placeholderLocale && mcpTools && <McpShowcase showcase={mcpTools} part="example" />}
   {!placeholderLocale && workspaceExamples && <WorkspacePicker showcase={workspaceExamples} />}
   {/* Under the picker: every preset again, in a closed disclosure. A port with one preset has no picker, and its example is drawn open here instead. */}

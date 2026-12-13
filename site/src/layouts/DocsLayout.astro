@@ -308,7 +308,7 @@ const breadcrumbs = withSidebarBreadcrumbs(requestedBreadcrumbs ?? (product && p
     contents floating a long way short of the right edge with nothing beside
     it; the sidebars now sit near the edges and the middle grows.
   */}
-  <div class:list={['docs-shell mx-auto flex max-w-[100rem] gap-5 lg:gap-8 px-4 py-6 lg:px-5', apiNavigation && 'docs-reference-navigation', tocItems.length > 0 && 'docs-has-toc']}>
+  <div class:list={['docs-shell mx-auto flex max-w-[100rem] gap-5 lg:gap-8 px-4 py-6 lg:px-5', heroBrand && 'docs-product-home', apiNavigation && 'docs-reference-navigation', tocItems.length > 0 && 'docs-has-toc']}>
     {apiNavigation ? <ApiTree presentation="outline" inventory={apiNavigation.inventory} selectedSymbol={apiNavigation.selected}
       referenceBase={apiNavigation.base} portName={port ? PORT_BY_SLUG[port].name : 'tmux CLI'} tree={[]} members={[]} withMembers={new Set()}
       currentPath={currentPath} version={apiNavigation.version} indexLabel={port ? 'Reference overview' : 'All commands'}
@@ -331,6 +331,7 @@ const breadcrumbs = withSidebarBreadcrumbs(requestedBreadcrumbs ?? (product && p
         {heroBrand ? (
           <DocumentationHero variant="product" name={title} logo={withRoot(heroBrand.asset('logo.svg'))}>
             {Astro.slots.has('hero-lead') && <Fragment slot="tagline"><slot name="hero-lead" /></Fragment>}
+            <slot name="hero-credit" />
           </DocumentationHero>
         ) : <h1 id={PAGE_TITLE_ID} class="wrap-anywhere">{symbolTitle
           ? <code class="not-prose symbol-title"><SymbolName name={title} /></code>
@@ -458,6 +459,10 @@ const breadcrumbs = withSidebarBreadcrumbs(requestedBreadcrumbs ?? (product && p
 </BaseLayout>
 
 <style>
+  @media (height <= 30rem) {
+    .docs-product-home { padding-block: var(--space-3); }
+    .docs-product-home :global([data-page-toolbar]) { margin-bottom: var(--space-1); }
+  }
   /* A second line under a heading, which the heading still reads whole to a screen reader and to search. */
   .page-subtitle {
     display: block;

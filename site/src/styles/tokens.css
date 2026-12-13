@@ -208,7 +208,14 @@ html[data-theme-mode="dark"] {
   --content-max: 100rem;
   --pane-width: 34rem;
   --measure-prose: 72ch;
-  --measure-product-title: 16ch;
+  /* Product homes lose column width when the navigation opens. */
+  --measure-product-title: 26ch;
+  --measure-product-lead: 52ch;
+  --product-mark-size: clamp(2.5rem, .75rem + 7cqi, 4.5rem);
+  --product-mark-gap: clamp(.75rem, 2.5cqi, 1.25rem);
+  --product-title-min: 1.75rem;
+  --product-title-size: clamp(var(--product-title-min), 1.2rem + 2.2cqi, 2.5rem);
+  --product-lead-size: clamp(1rem, .9rem + .5cqi, 1.1875rem);
   --measure-reference: 100ch;
   --code-columns-example: 80;
   --code-columns-api: 60;

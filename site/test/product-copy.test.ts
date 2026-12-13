@@ -270,17 +270,18 @@ describe('the introduction on the page', () => {
     expect(page.indexOf('<ProductIntro parts={productIntro} />')).toBeLessThan(page.indexOf('<McpInstall port={port} />'))
     expect(page).toContain("mcpOpening(port, coreHome, { grouped: mcpTools?.selectsToolsets ?? false })")
     expect(page).toContain('<Fragment slot="hero-lead"><ProductIntro parts={heroLead} inline /></Fragment>')
+    expect(page).toContain('<Fragment slot="hero-credit"><ProductIntro parts={productIntro} /></Fragment>')
   })
 })
 
 describe('the shared product hero', () => {
   const css = readFileSync(new URL('../src/components/DocumentationHero.astro', import.meta.url), 'utf8')
 
-  it('keeps the title at 48px and 600 on the column\'s width, and drops the logo below 40rem', () => {
-    expect(css).toMatch(/\.port-hero--product h1 \{[^}]*font-size: 2\.25rem;[^}]*font-weight: 600;/)
-    expect(css).toMatch(/min-width: 40rem\) \{ \.port-hero--product h1 \{ font-size: 3rem; line-height: 3rem; \} \}/)
-    expect(css).toMatch(/\.port-hero--product > div:not\(\.port-hero__links\) \{ max-width: none; \}/)
-    expect(css).toMatch(/max-width: 39\.999rem\) \{[\s\S]*?\.port-hero--product \.port-hero__mark \{ display: none; \}/)
+  it('sizes the title and visible mark to the product column', () => {
+    expect(css).toContain('container: product-hero / inline-size;')
+    expect(css).toContain('font-size: var(--product-title-size);')
+    expect(css).toContain('width: var(--product-mark-size);')
+    expect(css).not.toMatch(/\.port-hero--product \.port-hero__mark \{[^}]*display: none;/)
   })
 
   it('draws a logo, a title and one sentence, and the landing variant stays as it was', async () => {

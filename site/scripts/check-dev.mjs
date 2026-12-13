@@ -660,23 +660,26 @@ async function checkReferenceAndHeroes(browser, base) {
         assert.equal(chips[0], `https://github.com/libtmux/libtmux-cxx/tree/master/apps/${product}`)
         assert.equal(chips.length, 1, 'C++ source applications do not advertise a registry package')
       }
-      for (const width of [1440, 700, 600, 390]) {
+      for (const width of [1440, 1024, 768, 600, 390, 344, 320]) {
         await page.setViewportSize({ width, height: 1000 })
-        const logo = hero.locator('img').first()
+        const mark = await hero.locator('img').boundingBox()
         const title = await hero.locator('h1').boundingBox()
-        if (width >= 640) {
-          const mark = await logo.boundingBox()
-          assert(Math.abs(mark.width - 88) < 0.01, `${path}: ${width}px logo width`)
-          assert(Math.abs(mark.height - 88) < 0.01, `${path}: ${width}px logo height`)
-          assert(mark.x + mark.width <= title.x, `${path}: mark beside title`)
-          assert(title.y < mark.y + mark.height, `${path}: title shares the logo row`)
-        } else {
-          assert.equal(await logo.isVisible(), false, `${path}: no logo below 40rem (${width}px)`)
-        }
+        assert(mark && mark.width >= 40 && mark.width <= 72 && mark.width === mark.height, `${path}: ${width}px product mark`)
+        assert(mark.x + mark.width <= title.x && title.y < mark.y + mark.height, `${path}: mark beside title`)
         assert(title.x + title.width <= width, `${path}: heading fits the viewport`)
+        if (slug === 'ts') {
+          const lead = await hero.locator('.port-hero__tagline').boundingBox()
+          const credit = await hero.locator('[data-product-intro]').boundingBox()
+          assert.equal(credit.x, lead.x, `${path}: the workspace credit lines up with the introduction`)
+          assert.equal(lead.x, width < 480 ? mark.x : title.x, `${path}: the introduction uses the full phone width`)
+          if (width >= 600) {
+            const lines = await hero.locator('h1').evaluate((el) => el.offsetHeight / parseFloat(getComputedStyle(el).lineHeight))
+            assert(Math.round(lines) <= 2, `${path}: ${width}px title fits on two lines`)
+          }
+        }
       }
     }
-    console.log('Heroes: product homes share one hero, with no link pills, header chips that follow the product, and an 88px mark beside the title from 40rem and none below')
+    console.log('Heroes: one product mark and heading, workspace credit aligned with the introduction, header links follow the product')
     await page.goto(`${base}/kotlin/latest/reference/io-github-libtmux-kotlin-server-livestate/`)
     for (const width of [1440, 768, 390]) {
       await page.setViewportSize({ width, height: 900 })
