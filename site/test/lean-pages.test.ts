@@ -5,6 +5,8 @@ import { parse } from 'smol-toml'
 import { describe, expect, it } from 'vitest'
 import reference from '../src/data/api/lean.json'
 import examples from '../src/data/home-examples.json'
+import guides from '../src/data/port-guides/lean.json'
+import { sourceGuidesFor } from '../src/lib/port-documentation'
 import { LEAN_REVISION } from '../src/lib/lean-revisions'
 import { boostExactMembers } from '../src/lib/search-rank'
 import { buildIndex } from './search-fixture'
@@ -42,11 +44,44 @@ describe.runIf(SITE_BUILT || (selected && !ASSEMBLY_RUNNING && process.env.LIBTM
     expect(landing).toContain(examples.lean.expectedOutput.trimEnd())
   })
 
+  it('offers every guide program and its own output in copy order and in Markdown', () => {
+    // A syntactically valid output block can still be attached to the wrong program.
+    const seen = new Set<string>()
+    let copies = 0
+    for (const { sourcePath, route } of sourceGuidesFor('lean')) {
+      const source = guides.guides.find(({ path }) => path === sourcePath)!.content
+      const blocks = copied(`${route}/index.html`)
+      const markdown = read(`${route}/index.md`)
+      let nextBlock = 0
+      let nextFence = 0
+      for (const [, name, example] of source.matchAll(/<!-- example (Examples\/\w+\.(?:lean|expected)) -->\n```(?:lean|text)\n([\s\S]*?)\n```/g)) {
+        copies++
+        seen.add(name!)
+        const index = blocks.indexOf(example!, nextBlock)
+        const fence = markdown.indexOf('\n' + example + '\n```', nextFence)
+        expect.soft(index, `${name} in ${route} copy buttons`).toBeGreaterThanOrEqual(nextBlock)
+        expect.soft(fence, `${name} in ${route} Markdown`).toBeGreaterThanOrEqual(nextFence)
+        nextBlock = index + 1
+        nextFence = fence + 1
+      }
+    }
+    // Ten programs have expected output files. Three appear again in the README.
+    expect(seen.size).toBe(20)
+    expect(copies).toBe(26)
+  })
+
   it('links each guide to the declaration it uses, including similarly named report fields', () => {
     const cases = {
       architecture: ['ScopeReport', 'Selection.first?', 'Selection.one', 'Selection.one?', 'Selection.none', 'TooMany.count'],
       cancel: ['Failure.stage', 'Failure.uncertain', 'ScopeReport.body', 'ScopeReport.cleanup', 'ScopeReport.result'],
-      commands: ['Percent.checked', 'Cells.checked'],
+      commands: [
+        'Percent.checked', 'Cells.checked', 'Plan.run', 'Connection.applyTo', 'PlanReport.current',
+        'PlanReport.results', 'PlanReport.failure?', 'OnFailure.continueBatch', 'Connection.splitAndSend',
+      ],
+      'getting-started': [
+        'Selection.filter', 'Query.fetch', 'Plan.run', 'Connection.withControl',
+        'Connection.applyTo', 'Connection.waitForText',
+      ],
       control: [
         'Control.Delivery.events', 'Control.Delivery.bytes', 'Control.Delivery.snapshots', 'Control.Report.result',
         'Control.nextEvent', 'Control.nextOutput', 'Control.nextSnapshot',
@@ -108,6 +143,9 @@ describe.runIf(SITE_BUILT || (selected && !ASSEMBLY_RUNNING && process.env.LIBTM
       expect.soft(architecture.includes(result)).toBe(true)
       expect.soft(architecture.includes('/reference/tmux-control-block-ok/')).toBe(false)
       for (const guide of [architecture, cancel]) expect.soft(guide.includes('/reference/tmux-control-report')).toBe(false)
+      // Main.lean belongs to the reader's Lake project. Tests/Main.lean runs the library suite.
+      expect.soft(install.includes('https://github.com/leanprover/lean4/blob/v4.36.0/src/lake/Lake/CLI/Init.lean#L50-L53')).toBe(true)
+      expect.soft(install.includes('/Tests/Main.lean')).toBe(false)
       const manual = 'https://lean-lang.org/doc/reference/4.36.0/Build-Tools-and-Distribution/'
       for (const [file, definition] of [
         ['lakefile.toml', 'Lake/#--tech-term-package-configuration'],

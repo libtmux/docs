@@ -59,6 +59,15 @@ describe('prose mention index', () => {
     expect(mentionIndex.dangling.some((row) => row.page === input && row.text === 'PaneExited')).toBe(false)
   })
 
+  it('sends readers from each Lean operation back to its runnable example', () => {
+    // Each task heading links to the operation demonstrated by the program below it.
+    const calls = mentionIndex.mentions.filter((row) => row.port === 'lean'
+      && row.page === '/lean/latest/guides/getting-started/').map((row) => row.symbol)
+    expect(calls).toEqual(expect.arrayContaining([
+      'Tmux.Selection.filter', 'Tmux.Query.fetch', 'Tmux.Plan.run', 'Tmux.Connection.withControl',
+    ]))
+  })
+
   it('connects the Lean proof guide to the theorem about command arguments', () => {
     expect(mentionIndex.mentions.some((row) => row.port === 'lean'
       && row.symbol === 'Tmux.Command.argv_roundTrip'

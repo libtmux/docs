@@ -867,9 +867,9 @@
   "lean": {
     "lang": "lean4",
     "sourceRepository": "libtmux/libtmux-lean",
-    "sourceRevision": "0dd905868f209f466d6714fe4b905510e0362d3d",
-    "sourceTree": "1134c9e7e5362786f97061749e72296f244b0b77",
-    "libraryRevision": "0dd905868f209f466d6714fe4b905510e0362d3d",
+    "sourceRevision": "c0a4b1896476a9bf4becb54b03c7b556f8fe6218",
+    "sourceTree": "9a89225ca32a42ddfdb82dfb0fdc66c39ac331bb",
+    "libraryRevision": "c0a4b1896476a9bf4becb54b03c7b556f8fe6218",
     "execution": "owned-tmux",
     "capability": "typed-graph",
     "singleView": "The program checks each observation, stops its private server and verifies that the socket is gone.",
@@ -894,7 +894,7 @@
       {
         "name": "lakefile.toml",
         "lang": "toml",
-        "code": "name = \"demo\"\ndefaultTargets = [\"linked\"]\n\n[[require]]\nname = \"libtmux\"\ngit = \"https://github.com/libtmux/libtmux-lean.git\"\nrev = \"0dd905868f209f466d6714fe4b905510e0362d3d\"\n\n[[lean_exe]]\nname = \"linked\"\nroot = \"Main\"\n"
+        "code": "name = \"demo\"\ndefaultTargets = [\"linked\"]\n\n[[require]]\nname = \"libtmux\"\ngit = \"https://github.com/libtmux/libtmux-lean.git\"\nrev = \"c0a4b1896476a9bf4becb54b03c7b556f8fe6218\"\n\n[[lean_exe]]\nname = \"linked\"\nroot = \"Main\"\n"
       }
     ],
     "prerequisites": "Use Linux, Lean 4.36.0 with Lake, Git and stable tmux 3.3a or later. The first build fetches the pinned source from GitHub.",

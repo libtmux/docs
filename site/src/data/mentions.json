@@ -11931,13 +11931,6 @@
   {
    "port": "lean",
    "symbol": "Tmux.Connection.applyLayout",
-   "page": "/lean/latest/guides/getting-started/",
-   "title": "Install with Lake and count active panes",
-   "section": "guides"
-  },
-  {
-   "port": "lean",
-   "symbol": "Tmux.Connection.applyLayout",
    "page": "/lean/latest/guides/layouts/",
    "title": "Save and restore a window",
    "section": "guides"
@@ -11947,6 +11940,13 @@
    "symbol": "Tmux.Connection.applyTo",
    "page": "/lean/latest/guides/commands/",
    "title": "Split a pane and send input",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.applyTo",
+   "page": "/lean/latest/guides/getting-started/",
+   "title": "Install with Lake and run the examples",
    "section": "guides"
   },
   {
@@ -12261,7 +12261,7 @@
    "port": "lean",
    "symbol": "Tmux.Connection.snapshot",
    "page": "/lean/latest/guides/getting-started/",
-   "title": "Install with Lake and count active panes",
+   "title": "Install with Lake and run the examples",
    "section": "guides"
   },
   {
@@ -12269,13 +12269,6 @@
    "symbol": "Tmux.Connection.splitAndSend",
    "page": "/lean/latest/guides/commands/",
    "title": "Split a pane and send input",
-   "section": "guides"
-  },
-  {
-   "port": "lean",
-   "symbol": "Tmux.Connection.splitAndSend",
-   "page": "/lean/latest/guides/getting-started/",
-   "title": "Install with Lake and count active panes",
    "section": "guides"
   },
   {
@@ -12301,6 +12294,13 @@
   },
   {
    "port": "lean",
+   "symbol": "Tmux.Connection.waitForText",
+   "page": "/lean/latest/guides/getting-started/",
+   "title": "Install with Lake and run the examples",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
    "symbol": "Tmux.Connection.windowLayout",
    "page": "/lean/latest/guides/layouts/",
    "title": "Save and restore a window",
@@ -12322,6 +12322,13 @@
   },
   {
    "port": "lean",
+   "symbol": "Tmux.Connection.withControl",
+   "page": "/lean/latest/guides/getting-started/",
+   "title": "Install with Lake and run the examples",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
    "symbol": "Tmux.Connection.withControlReport",
    "page": "/lean/latest/guides/compatibility/",
    "title": "Choose a supported tmux operation",
@@ -12339,13 +12346,6 @@
    "symbol": "Tmux.Control",
    "page": "/lean/latest/guides/control/",
    "title": "Watch pane output",
-   "section": "guides"
-  },
-  {
-   "port": "lean",
-   "symbol": "Tmux.Control",
-   "page": "/lean/latest/guides/getting-started/",
-   "title": "Install with Lake and count active panes",
    "section": "guides"
   },
   {
@@ -12728,6 +12728,13 @@
   },
   {
    "port": "lean",
+   "symbol": "Tmux.Plan.run",
+   "page": "/lean/latest/guides/getting-started/",
+   "title": "Install with Lake and run the examples",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
    "symbol": "Tmux.PlanReport.current",
    "page": "/lean/latest/guides/commands/",
    "title": "Split a pane and send input",
@@ -12834,15 +12841,15 @@
   {
    "port": "lean",
    "symbol": "Tmux.Query.fetch",
-   "page": "/lean/latest/guides/queries/",
-   "title": "Select panes and save a request",
+   "page": "/lean/latest/guides/getting-started/",
+   "title": "Install with Lake and run the examples",
    "section": "guides"
   },
   {
    "port": "lean",
-   "symbol": "Tmux.Query.panes",
-   "page": "/lean/latest/guides/getting-started/",
-   "title": "Install with Lake and count active panes",
+   "symbol": "Tmux.Query.fetch",
+   "page": "/lean/latest/guides/queries/",
+   "title": "Select panes and save a request",
    "section": "guides"
   },
   {
@@ -12912,7 +12919,7 @@
    "port": "lean",
    "symbol": "Tmux.Selection.filter",
    "page": "/lean/latest/guides/getting-started/",
-   "title": "Install with Lake and count active panes",
+   "title": "Install with Lake and run the examples",
    "section": "guides"
   },
   {
@@ -12947,7 +12954,7 @@
    "port": "lean",
    "symbol": "Tmux.Selection.matching_normalize",
    "page": "/lean/latest/guides/getting-started/",
-   "title": "Install with Lake and count active panes",
+   "title": "Install with Lake and run the examples",
    "section": "guides"
   },
   {
@@ -13064,13 +13071,6 @@
   },
   {
    "port": "lean",
-   "symbol": "Tmux.TmuxIO.run",
-   "page": "/lean/latest/guides/getting-started/",
-   "title": "Install with Lake and count active panes",
-   "section": "guides"
-  },
-  {
-   "port": "lean",
    "symbol": "Tmux.TooMany.count",
    "page": "/lean/latest/guides/architecture/",
    "title": "Update a pane shared by two sessions",
@@ -13129,7 +13129,7 @@
    "port": "lean",
    "symbol": "Tmux.withPrivateServer",
    "page": "/lean/latest/guides/getting-started/",
-   "title": "Install with Lake and count active panes",
+   "title": "Install with Lake and run the examples",
    "section": "guides"
   },
   {
