@@ -97,6 +97,19 @@ describe('a link written by hand to a tmux page', () => {
   })
 })
 
+describe('links to Lean declarations', () => {
+  it('wraps a resolved name at its components and preserves the text a reader copies', async () => {
+    const href = '/lean/latest/reference/tmux-connection-withcontrolreport/'
+    const names = ['Tmux.Connection.withControlReport', 'Connection.withControlReport', 'Connection.withControl', 'report.result']
+    const links = anchors(await render(names.map((name) => '[`' + name + '`](' + href + ')').join(', '), 'lean'))
+    expect(links).toHaveLength(names.length)
+    const labels = links.map((link) => select('code', link)!)
+    const parts = labels.map((code) => code.children.flatMap((node) => node.type === 'text' ? [node.value] : []))
+    expect(parts.map((words) => words.join(''))).toEqual(names)
+    expect(labels.map((code) => selectAll('wbr', code).length)).toEqual([4, 3, 0, 0])
+  })
+})
+
 describe('a link written by hand to a module of the reference', () => {
   const names = (port: string) => new Set(modulesIn(API_MODELS[port]).map((module) => module.name))
   const [pyOnly] = [...names('py')].filter((name) => !names('ts').has(name))

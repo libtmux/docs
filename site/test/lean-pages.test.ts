@@ -63,11 +63,24 @@ describe.runIf(SITE_BUILT || (selected && !ASSEMBLY_RUNNING && process.env.LIBTM
         const { slug } = reference.symbols.find((s) => s.id === `Tmux.${name}`)!
         const route = `reference/${slug}/`
         const link = html.split(`href="../../${route}"`)[1]?.split('</a>')[0]
-        expect.soft(link?.includes(`<code>${name}</code>`), `${guide} → ${name}`).toBe(true)
+        expect.soft(link?.replaceAll('<wbr>', '').includes(`<code>${name}</code>`), `${guide} → ${name}`).toBe(true)
         const destination = `https://libtmux.org${base}${route}`
         expect.soft(md.includes('[`' + name + '`](' + destination + ')'), `${guide}.md → ${name}`).toBe(true)
       }
     }
+  })
+
+  it('lets narrow screens wrap a Lean link between components without splitting an identifier', () => {
+    // At 320px the last letter in each of these names was left on a line by itself.
+    const control = read('guides/control/index.html')
+    const related = control.split('data-page-end-group="apis"')[1]?.split('</section>')[0] ?? ''
+    expect(control.includes('Control<wbr>.Delivery<wbr>.snapshots')).toBe(true)
+    expect(related.includes('Tmux<wbr>.Connection<wbr>.with<wbr>Control<wbr>Report')).toBe(true)
+    const compatibility = read('guides/compatibility/index.html')
+    expect(compatibility.includes('Tmux<wbr>.Connection<wbr>.create<wbr>Session')).toBe(true)
+    const md = read('guides/control/index.md')
+    expect(md.includes('`Control.Delivery.snapshots`')).toBe(true)
+    expect(md.includes('<wbr>')).toBe(false)
   })
 
   it('keeps Except results and downstream project files out of the library reference', () => {
