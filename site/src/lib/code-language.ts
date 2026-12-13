@@ -3,13 +3,14 @@ const EC_LANGS = new Set([
   'perl', 'python', 'ruby', 'lua', 'rust', 'ts', 'tsx', 'js', 'jsx', 'java', 'kotlin', 'scala', 'fsharp', 'swift',
   'csharp', 'cpp', 'c', 'go', 'bash', 'shell', 'console', 'json', 'yaml',
   'toml', 'xml', 'diff', 'text', 'tmux-usage', 'tmux-shell', 'tmux-config', 'powershell', 'julia', 'elixir', 'properties', 'ini',
-  'cmake', 'ocaml', 'lisp', 'haskell', 'clojure', 'erlang',
+  'cmake', 'ocaml', 'lisp', 'haskell', 'lean4', 'clojure', 'erlang',
   'raku', 'groovy', 'make', 'just', 'dockerfile', 'markdown', 'rst',
   // The site's own grammars for file formats Shiki does not bundle (`lib/grammars`).
   'cabal', 'dune', 'gemfile-lock', 'gomod', 'opam',
 ])
 
 const EC_ALIASES: Record<string, string> = {
+  lean: 'lean4',
   typescript: 'ts',
   javascript: 'js',
   'c++': 'cpp',
@@ -52,7 +53,7 @@ const EXTENSIONS: Readonly<Record<string, string>> = {
   cs: 'csharp', fs: 'fsharp', fsi: 'fsharp', fsx: 'fsharp', swift: 'swift',
   c: 'c', h: 'cpp', hpp: 'cpp', hh: 'cpp', cc: 'cpp', cpp: 'cpp', cxx: 'cpp',
   pl: 'perl', pm: 'perl', t: 'perl', raku: 'raku', rakumod: 'raku', rakudoc: 'raku', p6: 'raku', pm6: 'raku',
-  erl: 'erlang', hrl: 'erlang', 'app.src': 'erlang', ex: 'elixir', exs: 'elixir', hs: 'haskell', cabal: 'cabal',
+  erl: 'erlang', hrl: 'erlang', 'app.src': 'erlang', ex: 'elixir', exs: 'elixir', hs: 'haskell', lean: 'lean4', cabal: 'cabal',
   ml: 'ocaml', mli: 'ocaml', opam: 'opam',
   lisp: 'lisp', lsp: 'lisp', cl: 'lisp', asd: 'lisp', clj: 'clojure', cljc: 'clojure', cljs: 'clojure', edn: 'clojure',
   jl: 'julia', ps1: 'powershell', psm1: 'powershell', psd1: 'powershell',

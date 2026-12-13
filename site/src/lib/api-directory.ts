@@ -71,6 +71,7 @@ const BY_PORT: Record<string, RegExp[]> = {
   // Haddock links reach the shell as the reST role the adapter writes: :obj:`name <Module#v:name>`. Pod::Simple's
   // L</name> reaches it the same way: :obj:`"name" <LibTmux::Server::name>`. A Perl code span stays literal.
   haskell: [OBJ_ROLE],
+  lean: [OBJ_ROLE],
   perl: [OBJ_ROLE],
   // cljdoc: [[name]] for a var of the namespace, [[libtmux.data/windows]] for another, and [[target label]]. The target is
   // what the tokenizer reads as a var: no space, and none of the characters outside a Clojure symbol.

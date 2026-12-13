@@ -303,6 +303,14 @@ navigation sends no command. The older private scalar and graph readers are not
 public capture paths. The scalar-only API retains the ordinary reader and has
 no command entries.
 
+### Lean compiler artifact
+
+The [Lean setup](../.github/CONTRIBUTING.md#rebuild-the-lean-reference-and-the-lake-example)
+pins two clean Git checkouts. A compiler query in the exporter reads
+the selected library's public imports. The reader installs just the library.
+The [build instructions](../scripts/README.md#lean-library-builds) cover
+regeneration, declaration links, command evidence and the local preview.
+
 ### Erlang compiler artifact
 
 The Erlang exporter builds a clean source checkout with its selected Rebar3

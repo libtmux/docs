@@ -67,6 +67,7 @@ export const API_HOSTS = new Set([
   'clojure.org', 'clojure.github.io',
   'gofastmcp.com', 'csharp.sdk.modelcontextprotocol.io', 'ts.sdk.modelcontextprotocol.io', 'modelcontextprotocol.io', 'cmake.org',
   'www.haskell.org', 'downloads.haskell.org', 'cabal.readthedocs.io',
+  'lean-lang.org',
 ])
 
 export const apiHostOf = (url) => {
@@ -107,6 +108,11 @@ const UTILITY_ANCHORS = {
  *   is not the symbol's own spelling (`async iterable` for `AsyncIterable`).
  */
 export const PAGE_EXCEPTIONS = [
+  {
+    tier: 'listed', url: 'https://lean-lang.org/doc/reference/4.36.0/The-Type-System/Universes/',
+    names: ['lean:Type', 'lean:Prop'],
+    reason: 'The universe chapter defines Type u and Prop as abbreviations for sorts. Neither has a separate declaration.',
+  },
   ...[
     [`${CPP}chrono`, ['std::chrono'], 'the date and time library page introduces the namespace under a title that does not name it'],
     [`${CPP}chrono/duration`, ['std::chrono::milliseconds', 'std::chrono::nanoseconds', 'std::chrono::seconds'], 'the duration page lists the unit typedefs'],

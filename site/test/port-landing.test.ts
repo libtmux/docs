@@ -31,6 +31,7 @@ const PRODUCTS: Record<string, LandingProduct[]> = {
   julia: ['core', 'mcp', 'workspace'],
   elixir: ['core'],
   haskell: ['core'],
+  lean: ['core'],
   lisp: ['core', 'workspace'],
   erlang: ['core'],
   ts: ['core', 'mcp', 'workspace'],
@@ -103,7 +104,7 @@ describe('the products a port landing page offers', () => {
   })
 
   it('offers neither product for Lua, Elixir, Haskell, Erlang or a wrapper library, and no MCP for PowerShell', () => {
-    for (const slug of ['lua', 'elixir', 'haskell', 'erlang', 'kotlin', 'scala', 'fsharp']) expect(products(slug), slug).toEqual([])
+    for (const slug of ['lua', 'elixir', 'haskell', 'lean', 'erlang', 'kotlin', 'scala', 'fsharp']) expect(products(slug), slug).toEqual([])
     expect(products('powershell')).not.toContain('mcp')
   })
 })

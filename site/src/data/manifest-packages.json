@@ -997,6 +997,20 @@
         }
       ],
       "units": []
+    },
+    "lean": {
+      "repo": "libtmux/libtmux-lean",
+      "revision": "c71deef2c987154cc44d20d14a7abf07942655d1",
+      "distributions": [
+        {
+          "name": "libtmux",
+          "version": "0.0.0",
+          "manifest": "lakefile.toml",
+          "repo": "libtmux/libtmux-lean",
+          "revision": "c71deef2c987154cc44d20d14a7abf07942655d1"
+        }
+      ],
+      "units": []
     }
   }
 }

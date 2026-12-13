@@ -282,6 +282,43 @@ jobs:
           cache: false
           require-lockfile: true
 
+      # A change to the page renderer or compiler driver must not change
+      # the commit that readers install or the source ranges they follow.
+      - name: Resolve the reviewed Lean exporter
+        id: lean-exporter
+        if: matrix.port == 'lean'
+        working-directory: docs
+        run: |
+          set -euo pipefail
+          node --input-type=module -e '
+            import { LEAN_EXPORTER } from "./site/src/lib/lean-revisions.ts"
+            if (!/^[a-f0-9]{40}$/.test(LEAN_EXPORTER)) throw new Error("Expected an immutable exporter revision")
+            console.log("sha=" + LEAN_EXPORTER)
+          ' >> "$GITHUB_OUTPUT"
+
+      - name: Check out the Lean compiler driver
+        if: matrix.port == 'lean'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: libtmux/libtmux-lean
+          ref: ${{ steps.lean-exporter.outputs.sha }}
+          path: docs-generator
+          persist-credentials: false
+
+      - name: Check the selected Lean toolchain and exporter
+        if: matrix.port == 'lean'
+        env:
+          EXPORTER: ${{ steps.lean-exporter.outputs.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git -C docs-generator rev-parse HEAD)" = "$EXPORTER"
+          test "$(cat port/lean-toolchain)" = leanprover/lean4:v4.36.0
+          cmp port/lean-toolchain docs-generator/lean-toolchain
+          {
+            echo "LIBTMUX_DOCS_CHECKOUT_LEAN_EXPORTER=$GITHUB_WORKSPACE/docs-generator"
+            echo "LIBTMUX_DOCS_LEAN_EXPORTER_SHA=$EXPORTER"
+          } >> "$GITHUB_ENV"
+
       - name: Snapshot source inputs before native generation
         working-directory: docs
         env:
@@ -295,6 +332,24 @@ jobs:
           set -euo pipefail
           export "LIBTMUX_DOCS_CHECKOUT_${LIBTMUX_DOCS_PORT^^}=$PORT_CHECKOUT"
           node scripts/publication-provenance.mjs snapshot "$RUNNER_TEMP/build-inputs.json" "$PWD"
+
+      - name: Install the Lean toolchain selected by the library
+        if: matrix.port == 'lean'
+        uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1.7.1
+        with:
+          lake-package-directory: port
+          auto-config: false
+          use-github-cache: false
+          use-mathlib-cache: false
+
+      # The driver compiles the public imports, checks example and capability
+      # receipts, then exports the selected library. The adapter replays it.
+      - name: Extract public Lean declarations and check the guides
+        if: matrix.port == 'lean'
+        working-directory: docs-generator
+        env:
+          LIBTMUX_DOCS_SOURCE_SHA: ${{ steps.source.outputs.sha }}
+        run: lean --run scripts/Reference.lean "$GITHUB_WORKSPACE/port"
 
       - name: Resolve MCP availability from the port catalog
         id: mcp
@@ -915,6 +970,21 @@ jobs:
             test -s "_site/en/py/$LIBTMUX_DOCS_VERSION/api/objects.inv"
             test -s "_site/en/py/$LIBTMUX_DOCS_VERSION/api/api/index.html"
           fi
+
+      - name: Check rendered Lean examples, API anchors and source revisions
+        if: matrix.port == 'lean'
+        working-directory: docs
+        env:
+          LIBTMUX_DOCS_PORT: lean
+          LIBTMUX_DOCS_VERSION: ${{ matrix.version }}
+          LIBTMUX_DOCS_SOURCE_SHA: ${{ steps.source.outputs.sha }}
+          LIBTMUX_DOCS_TEST_SOURCE_ONLY: '0'
+        run: |
+          set -euo pipefail
+          report="$RUNNER_TEMP/lean-pages.json"
+          pnpm --filter @libtmux/site exec vitest run test/lean-pages.test.ts \
+            --reporter=json --outputFile="$report"
+          jq -e '.numTotalTests > 0 and .numPassedTests == .numTotalTests' "$report"
 
       - name: Check the Rust workspace model and complete examples
         if: matrix.port == 'rs'

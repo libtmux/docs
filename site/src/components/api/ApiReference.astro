@@ -438,6 +438,16 @@ const pageTitle = glossary ? API_GLOSSARY_TITLE : owner ? title : source?.title 
 const displayName = owner ? (language === 'haskell' || language === 'erlang' ? nativeShortName(model, owner)
   : language === 'clojure' || language === 'lisp' ? nativeQualifiedName(model, owner)
   : declaringType ? `${declaringType.name}.${owner.name}` : owner.name) : pageTitle
+// After `open Tmux`, readers write Control.Report.result. The heading says
+// Report.result and the signature includes the full Tmux prefix.
+const openedName = language === 'lean' && owner?.id.startsWith('Tmux.') ? owner.id.slice('Tmux.'.length) : undefined
+const searchAlias = openedName !== displayName ? openedName : undefined
+// Index the complete name in lowercase so a lookup for a compound name
+// such as PanePred still matches one field. A member already carries its
+// owner's name. A nested structure or enum can own members of its own.
+const leanName = openedName && owner && (!declaringType || owner.kind === 'struct' || owner.kind === 'enum')
+  ? owner.id.toLowerCase()
+  : undefined
 const breadcrumbs = source?.breadcrumbs ?? await pageBreadcrumbs(displayName, glossary ? 'reference/glossary' : slug ? `reference/${slug}` : 'reference', version, port)
 // A symbol page ends on the previous and next row of its tree and the way up the breadcrumb climbs (record 0021). The index
 // and the glossary are no row of the tree, so they end on the way up alone.
@@ -780,6 +790,8 @@ const bases = owner && 'extends' in owner ? owner.extends ?? [] : []
                 <span hidden data-pagefind-meta={`package:${ownerPackage}`} />
               )}
               {ownerModule && <span hidden data-pagefind-meta={`module:${ownerModule}`} />}
+              {searchAlias && <span hidden data-pagefind-meta={`alias:${searchAlias}`} />}
+              {leanName && <span hidden data-pagefind-meta={`leanName:${leanName}`} />}
               {owner?.source?.file && (
                 <span hidden data-pagefind-meta={`file:${owner.source.file}`} />
               )}

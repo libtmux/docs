@@ -47,6 +47,22 @@ describe('port docs identity', () => {
     expect(result.outputs.should_publish).toBe('false')
   })
 
+  it('pins Lake and source links to the installable Lean PR head', () => {
+    const head = 'c'.repeat(40)
+    const result = identity({ EVENT: 'pull_request', PORT: 'lean', PR_HEAD_SHA: head, SHA: 'b'.repeat(40) })
+    expect(result.status).toBe(0)
+    expect(result.outputs.source_ref).toBe(head)
+    expect(result.outputs.should_publish).toBe('false')
+    expect(identity({ EVENT: 'workflow_dispatch', PORT: 'lean', PR_HEAD_SHA: head, INPUT_SOURCE_REF: 'master',
+      INPUT_VERSION: 'latest', INPUT_KIND: 'trunk' }).outputs.source_ref).toBe('master')
+  })
+
+  it.each(['', 'main', 'c'.repeat(39)])('refuses Lean PRs without an exact dependency commit: %s', (head) => {
+    const result = identity({ EVENT: 'pull_request', PORT: 'lean', PR_HEAD_SHA: head })
+    expect(result.status).not.toBe(0)
+    expect(result.stderr).toContain('Lean pull request requires its exact head SHA')
+  })
+
   it('uses the Rust PR head for its native-archive join and preserves other event identities', () => {
     const head = 'a'.repeat(40)
     const result = identity({ EVENT: 'pull_request', PORT: 'rs', PR_HEAD_SHA: head, SHA: 'b'.repeat(40) })
@@ -225,7 +241,7 @@ describe('port docs workflow', () => {
     expect(workflow).not.toMatch(/ref: [0-9a-f]{40}/)
   })
 
-  it('passes the Rust-only head identity without restoring a cross-run cache', () => {
+  it('passes the head identity for native builds without restoring a cross-run cache', () => {
     expect(workflow).toContain('PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}')
     expect(workflow).toContain('PORT: ${{ inputs.port }}')
     expect(workflow).toContain('SHA: ${{ github.sha }}')

@@ -12,6 +12,7 @@
     {"slug":"erlang","name":"Erlang","shortName":"Erl","logoLanguage":"erlang","versionedDocs":true,"mcp":false},
     {"slug":"elixir","name":"Elixir","shortName":"Ex","logoLanguage":"elixir","versionedDocs":true,"mcp":false},
     {"slug":"haskell","name":"Haskell","shortName":"Hs","logoLanguage":"haskell","versionedDocs":true,"mcp":false},
+    {"slug":"lean","name":"Lean","shortName":"Ln","logoLanguage":"lean","versionedDocs":true,"mcp":false},
     {"slug":"lisp","name":"Common Lisp","shortName":"CL","logoLanguage":"lisp","versionedDocs":true,"mcp":false},
     {"slug":"ts","name":"TypeScript","shortName":"TS","logoLanguage":"typescript","versionedDocs":true,"mcp":true},
     {"slug":"rs","name":"Rust","shortName":"Rs","logoLanguage":"rust","versionedDocs":true,"mcp":true},

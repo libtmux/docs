@@ -196,7 +196,7 @@ describe('prompt composition', () => {
       expect(text, 'names the prerelease').toContain(entry.version!)
     }
     if (entry.status === 'unpublished') {
-      expect(text.replace(/\s+/g, ' '), 'names the ref it installs from').toContain(entry.tag ?? 'default branch')
+      expect(text.replace(/\s+/g, ' '), 'names the ref it installs from').toContain(port.installRevision ?? entry.tag ?? 'default branch')
     }
   })
 

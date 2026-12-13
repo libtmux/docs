@@ -913,6 +913,56 @@ cleanup in separate work.
 Follow [WRITING.md](../WRITING.md#commits) for commit messages and
 [AGENTS.md](../AGENTS.md#repository-boundaries) for push and deployment limits.
 
+### Rebuild the Lean reference and the Lake example
+
+The [two Lean revisions](../site/src/lib/lean-revisions.ts) have different
+jobs. The library supplies the declarations, guides, examples and
+`capabilities.json`. The exporter asks Lean for the declarations visible
+through `Tmux`, `Tmux.Pure`, `Tmux.Control` and `Tmux.Proofs`. A change
+to the exporter alone leaves the reader's Git dependency unchanged.
+
+Start in this repository after [setup](#setup). Use Linux with Git,
+[Elan](https://lean-lang.org/install/) and Lean 4.36.0. Open a fresh
+shell with no selected port. To avoid moving a checkout in use, create
+two disposable checkouts. Review the pins before executing their code.
+
+```sh
+work=$(mktemp -d)
+repo=https://github.com/libtmux/libtmux-lean.git
+export LIBTMUX_DOCS_CHECKOUT_LEAN="$work/library"
+export LIBTMUX_DOCS_CHECKOUT_LEAN_EXPORTER="$work/exporter"
+git clone --quiet --no-checkout "$repo" "$work/library"
+git clone --quiet --no-checkout "$repo" "$work/exporter"
+pins=./site/src/lib/lean-revisions.ts
+library=$(node --input-type=module -e "import { LEAN_REVISION } from '$pins'; console.log(LEAN_REVISION)")
+export LIBTMUX_DOCS_LEAN_EXPORTER_SHA=$(node --input-type=module -e "import { LEAN_EXPORTER } from '$pins'; console.log(LEAN_EXPORTER)")
+git -C "$work/library" checkout --detach "$library"
+git -C "$work/exporter" checkout --detach "$LIBTMUX_DOCS_LEAN_EXPORTER_SHA"
+(
+  cd "$work/exporter" || exit 1
+  LIBTMUX_DOCS_SOURCE_SHA="$library" lean --run scripts/Reference.lean "$work/library"
+)
+node scripts/gen-api-model.mjs --port lean --check
+node scripts/stage-port-docs.mjs --port lean --from-source
+node scripts/stage-port-docs.mjs --port lean --cached --check
+```
+
+The [adapter](../packages/api-model/src/languages/lean.ts) reads
+`.lake/lean-api.json` in the library checkout. The [reference checks](../scripts/lib/lean-reference.mjs)
+repeat extraction and compare bytes. A stale declaration, unresolvable
+capability, changed guide or mismatched Git identity stops the build.
+Inspect the two revisions and `git status` in both directories before
+regenerating anything. The two checkouts are disposable after the audit.
+
+To change the integrated library, update the pin, run the extraction
+above, then regenerate the [model and guides](../scripts/README.md#lean-library-builds).
+When `Examples/Linked.lean`, its expected output or the toolchain
+changes, retest the complete homepage files and their copied bytes
+against both endpoint releases before updating the
+[example](../site/src/data/home-examples.json) and its
+[receipt](../site/test/fixtures/home-examples.json). The site never
+installs the extraction tool as a Lake dependency.
+
 ### Raku source-bound documentation checks
 
 The Raku command-usage scanner parses the library with the compiler that the

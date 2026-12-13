@@ -18,6 +18,7 @@ import erlang from '../data/tmux-usage/erlang.json'
 import fsharp from '../data/tmux-usage/fsharp.json'
 import go from '../data/tmux-usage/go.json'
 import haskell from '../data/tmux-usage/haskell.json'
+import lean from '../data/tmux-usage/lean.json'
 import java from '../data/tmux-usage/java.json'
 import julia from '../data/tmux-usage/julia.json'
 import kotlin from '../data/tmux-usage/kotlin.json'
@@ -74,7 +75,7 @@ export interface TmuxScope {
 }
 
 export const TMUX_USAGE: Record<string, UsageDocument> = {
-  csharp, clojure, cxx, elixir, erlang, fsharp, go, haskell, java, julia, kotlin, lisp, lua, ocaml, powershell, perl, py, raku, rs, ruby, scala, swift, ts,
+  csharp, clojure, cxx, elixir, erlang, fsharp, go, haskell, java, julia, kotlin, lean, lisp, lua, ocaml, powershell, perl, py, raku, rs, ruby, scala, swift, ts,
 } as unknown as Record<string, UsageDocument>
 
 const SCOPES = scopeTable.commands as Record<string, { scopes: TmuxScope[] }>

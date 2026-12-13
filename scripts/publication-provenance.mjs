@@ -6,12 +6,13 @@ import { execFileSync } from 'node:child_process'
 import { homedir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { LEAN_EXPORTER } from '../site/src/lib/lean-revisions.ts'
 import { PORT_BY_SLUG } from '../site/src/lib/ports.ts'
 
 export const RECORD = 'build-provenance.json'
 const SHA = /^[0-9a-f]{40}$/
 const DIGEST = /^[0-9a-f]{64}$/
-const NATIVE_GENERATOR_PORTS = new Set(['ruby', 'lua', 'powershell', 'julia', 'perl'])
+const NATIVE_GENERATOR_PORTS = new Set(['ruby', 'lua', 'powershell', 'julia', 'perl', 'lean'])
 const segment = /^[a-zA-Z0-9][a-zA-Z0-9._-]*$/
 const fail = (message) => { throw new Error(`publication-provenance: ${message}`) }
 const check = (condition, message) => { if (!condition) fail(message) }
@@ -64,8 +65,13 @@ export function snapshot(docsRoot, env = process.env) {
   }
   const docs = checkoutIdentity(docsRoot)
   check(docs.repository === 'libtmux/docs', 'docs checkout must belong to libtmux/docs')
-  const nativeGenerator = NATIVE_GENERATOR_PORTS.has(port.slug)
-    ? checkoutIdentity(env.LIBTMUX_DOCS_GENERATOR_CHECKOUT || env[`LIBTMUX_DOCS_CHECKOUT_${port.slug.toUpperCase()}`]) : undefined
+  const generator = port.slug === 'lean'
+    ? env.LIBTMUX_DOCS_CHECKOUT_LEAN_EXPORTER || join(homedir(), port.worktree.slice(2))
+    : env.LIBTMUX_DOCS_GENERATOR_CHECKOUT || env[`LIBTMUX_DOCS_CHECKOUT_${port.slug.toUpperCase()}`]
+  const nativeGenerator = NATIVE_GENERATOR_PORTS.has(port.slug) ? checkoutIdentity(generator) : undefined
+  if (port.slug === 'lean') check(nativeGenerator.sha === LEAN_EXPORTER &&
+    (!env.LIBTMUX_DOCS_LEAN_EXPORTER_SHA || nativeGenerator.sha === env.LIBTMUX_DOCS_LEAN_EXPORTER_SHA),
+  'unexpected Lean exporter revision')
   if (nativeGenerator) check(nativeGenerator.repository === port.repo, `native generator repository must be ${port.repo}`)
   const current = { schema: 1, port: port.slug, version: env.LIBTMUX_DOCS_VERSION, locale, docs, sources,
     ...(nativeGenerator ? { nativeGenerator } : {}),
@@ -183,6 +189,7 @@ export function verifyBuild(root, expected) {
   if (NATIVE_GENERATOR_PORTS.has(record.port)) {
     check(record.nativeGenerator?.repository === port.repo && SHA.test(record.nativeGenerator?.sha ?? ''), 'missing or invalid native generator repository/SHA')
     check(record.nativeGenerator.dirty === false, 'native generator inputs are dirty')
+    if (record.port === 'lean') check(record.nativeGenerator.sha === LEAN_EXPORTER, 'unexpected Lean exporter revision')
   } else check(record.nativeGenerator === undefined, 'unexpected native generator')
   const products = record.port === 'py' ? ['core', 'workspace', 'mcp'] : ['core']
   check(JSON.stringify(record.sources?.map((source) => source.product)) === JSON.stringify(products), 'missing or unexpected source products')

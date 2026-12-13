@@ -14,6 +14,24 @@ describe('prose mentions', () => {
     expect(mentions.map(({ start, end }) => source.slice(start, end))).toEqual(['``Server``', '`Session.panes`'])
   })
 
+  it('keeps authored links in task headings without inferring links from bare code', () => {
+    const source = [
+      '## Lean',
+      '### [`Query.fetch`](../../reference/tmux-query-fetch/) reloads `Pane` rows',
+      'Use `Selection.filter`.',
+      '### [`Plan.run`][plan] sends input',
+      '',
+      '[plan]: ../../reference/tmux-plan-run/',
+    ].join('\n')
+    const mentions = proseMentions(source, { Lean: 'lean' })
+    expect(mentions.map(({ line, port, text, href }) => ({ line, port, text, href }))).toEqual([
+      { line: 2, port: 'lean', text: 'Query.fetch', href: '../../reference/tmux-query-fetch/' },
+      { line: 3, port: 'lean', text: 'Selection.filter', href: undefined },
+      { line: 4, port: 'lean', text: 'Plan.run', href: '../../reference/tmux-plan-run/' },
+    ])
+    expect(mentions.map(({ start, end }) => source.slice(start, end))).toEqual(['`Query.fetch`', '`Selection.filter`', '`Plan.run`'])
+  })
+
   it('retains port context through nested sections and resets it at sibling sections', () => {
     const source = [
       '## Python',

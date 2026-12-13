@@ -59,7 +59,7 @@ export function installSelection(
 
 /** Resolve package snippets against the selected docs source or registry snapshot. */
 export function installsFor(port: Port, selection: { version?: string; pin?: boolean; revision?: string } = {}): readonly InstallCommand[] {
-  const revision = JSON.stringify(selection.revision ?? port.source?.ref ?? 'HEAD')
+  const revision = JSON.stringify(selection.revision ?? port.installRevision ?? port.source?.ref ?? 'HEAD')
   const versioned = port.installs.some((command) => command.code.includes('{version}') || command.additionalBlocks?.some((block) => block.code.includes('{version}')))
   if (!versioned && port.installs.some((command) => command.code.includes('{revision}'))) {
     return port.installs.map((command) => ({ ...command, code: command.code.replaceAll('{revision}', revision) }))

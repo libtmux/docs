@@ -44,6 +44,25 @@ const generics = (text) => {
 }
 const dotted = (text) => text.split('.').filter(Boolean)
 
+/**
+ * Verso can group a type with its constructors at an anchor like Bool___false.
+ * The first signature names the type. A link in the prose or a later signature
+ * cannot establish the identity of this entry.
+ */
+function verso(url, page, fragment) {
+  const anchor = page.anchors.find((entry) => entry.id === fragment)
+  if (!anchor) return undefined
+  const block = page.html.slice(anchor.at, anchor.at + 4096).split(/(?=<div class="namedocs")/)[0]
+  if (!block.startsWith('<div class="namedocs"')) return undefined
+  const label = block.match(/<span class="label">(structure|inductive type|type class|def)<\/span>/)?.[1]
+  const first = block.split('<pre class="signature hl lean block">')[1]?.split('</pre>')[0]
+  const self = first?.match(/^[\s\S]*?<a href="([^"]+)" title="Documentation for ([^"]+)">([\s\S]*?)<\/a>/)
+  if (!label || !self || !url.endsWith('/' + self[1]) || self[1].split('#')[1] !== fragment) return undefined
+  const name = decode(self[2])
+  if (strip(self[3]).replace(/\s*\.\{[^{}]*\}$/, '') !== name) return undefined
+  return { via: 'verso', declared: label, kind: 'type', path: dotted(name), title: page.title }
+}
+
 function rustdoc(url, page, fragment) {
   const title = page.title.replace(/\s*-\s*Rust$/, '')
   const h1 = page.headings.find((heading) => heading.level === 1)?.text ?? ''
@@ -369,6 +388,9 @@ function pod(_url, page, fragment) {
 export function pageIdentity(url, page, fragment = splitUrl(url).fragment) {
   const { hostname, pathname } = new URL(splitUrl(url).page)
   const decoded = safeDecode(fragment)
+  if (hostname === 'lean-lang.org' && pathname.startsWith('/doc/reference/') && decoded) {
+    return verso(url, page, decoded) ?? { via: 'page', declared: 'page', kind: 'other', path: [], title: page.title }
+  }
   const parser = parserFor(hostname, pathname, page)
   if (!parser) return undefined
   // A page of a host we read that declares no symbol is a page about something else: a manual, a search, a tutorial.

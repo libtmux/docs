@@ -216,7 +216,7 @@ export function symbolMarkdown(ctx: MarkdownContext): string {
   const port = 'port' in model ? model.port : undefined
   const language = 'language' in model ? model.language : port
   const index = ctx.index ?? (port && 'port' in model ? productApiIndex(model, ctx.version ?? defaultVersionFor(port)) : undefined)
-  const prose = (text: string, context = symbol) => index ? proseMarkdown(text, index, context, ['perl', 'powershell', 'raku', 'scala', 'ts', 'ocaml', 'haskell'].includes(language ?? ''), language) : text
+  const prose = (text: string, context = symbol) => index ? proseMarkdown(text, index, context, ['perl', 'powershell', 'raku', 'scala', 'ts', 'ocaml', 'haskell', 'lean'].includes(language ?? ''), language) : text
   const id = qualifiedNameOf(symbol)
   const out: string[] = [`# ${id}`, '']
   const info = port ? PORT_BY_SLUG[port] : undefined
@@ -274,13 +274,16 @@ export function symbolMarkdown(ctx: MarkdownContext): string {
     return layout !== undefined ? `${setLabel(entry)}${layout}` : native && entry.raw
       ? `${setLabel(entry)}${nativeSignatureText(symbol, entry, language)}` : signatureLine(symbol, entry, language)
   }).join('\n\n')
-  if (sig) out.push(fencedCode(sig, language === 'c' || language === 'haskell' ? language : ''), '')
+  if (sig) out.push(fencedCode(sig, language === 'c' || language === 'haskell' || language === 'lean' ? language : ''), '')
   else if (parent?.variant && symbol.type) out.push(fencedCode(`${symbol.name}: ${symbol.type}`, language), '')
   else if (symbol.value !== undefined) out.push(fencedCode(`${qualifiedNameOf(symbol)}${symbol.type ? `: ${symbol.type}` : ''} = ${symbol.value}`, language ?? ''), '')
   else if (language === 'c') out.push(`${anonymousDeclarationLabel(symbol)}.`, '')
   else if (language === 'ocaml' && ['module', 'interface'].includes(symbol.kind)) out.push(fencedCode(`${symbol.kind === 'interface' ? 'module type' : 'module'} ${symbol.name}`, 'ocaml'), '')
 
-  if (language === 'haskell' && index) {
+  if (language === 'lean' && symbol.namespaceImports?.length) {
+    out.push(`Available with ${symbol.namespaceImports.map((name) => inlineCode('import ' + name)).join(' or ')}.`, '')
+  }
+  if ((language === 'haskell' || language === 'lean') && index) {
     const links = new Map<string, { text: string; href: string }>()
     for (const signature of signatures) {
       const layout = ctx.signatureLayouts?.get(signature)

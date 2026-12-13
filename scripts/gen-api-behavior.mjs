@@ -23,12 +23,12 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
-import { BEHAVIOR_ROWS, extractBehavior, orderBehavior, verifyBehavior } from '../packages/api-model/src/behavior.ts'
+import { BEHAVIOR_ROWS, evidenceText, extractBehavior, orderBehavior, verifyBehavior } from '../packages/api-model/src/behavior.ts'
 import { checkoutOverride } from './lib/port-checkout.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 /** Ports whose doc comments state completion, ownership and errors, and the comment grammar each uses. */
-export const PORTS = { go: { style: 'go', checkout: '~/work/libtmux/libtmux-go-docs' }, rs: { style: 'rust', checkout: '~/work/libtmux/libtmux-rs' } }
+export const PORTS = { lean: { style: 'lean', checkout: '~/work/libtmux/libtmux-lean' }, go: { style: 'go', checkout: '~/work/libtmux/libtmux-go-docs' }, rs: { style: 'rust', checkout: '~/work/libtmux/libtmux-rs' } }
 const home = (path) => (path.startsWith('~/') ? join(process.env.HOME ?? '', path.slice(2)) : path)
 const squash = (text) => text.replace(/\s+/g, ' ').trim()
 
@@ -83,7 +83,7 @@ export function buildSidecar(port, { model, curated = {}, linesOf, tolerant = fa
       const fact = ordered[row]
       if (!fact) continue
       const source = row === 'requires' ? fact.source : fact.source
-      evidence[row] = { line: source.line, text: squash((lines[source.line - 1] ?? '').replace(style === 'go' ? /^\s*\/\/ ?/ : /^\s*\/\/\/ ?/, '')) }
+      evidence[row] = { line: source.line, text: squash(evidenceText(lines[source.line - 1] ?? '', style)) }
     }
     symbols[symbol.publicId ?? symbol.id] = { behavior: ordered, evidence }
   }
@@ -96,7 +96,7 @@ export function buildSidecar(port, { model, curated = {}, linesOf, tolerant = fa
  */
 export function verifySidecar(port, sidecar, model) {
   const { style } = PORTS[port]
-  const prefix = style === 'go' ? '// ' : '/// '
+  const prefix = style === 'lean' ? '' : style === 'go' ? '// ' : '/// '
   const problems = []
   if (sidecar.revision !== model.revision) problems.push(`${port}: sidecar is for ${String(sidecar.revision).slice(0, 12)}, the model for ${String(model.revision).slice(0, 12)}`)
   const byId = new Map(model.symbols.map((symbol) => [symbol.publicId ?? symbol.id, symbol]))

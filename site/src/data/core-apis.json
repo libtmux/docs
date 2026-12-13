@@ -452,5 +452,21 @@
       "LibTmux.Snapshot#v:lookupPane",
       "LibTmux.Snapshot#v:labelText"
     ]
+  },
+  "lean": {
+    "typed-graph": [
+      "Tmux.Connection",
+      "Tmux.Connection.snapshot",
+      "Tmux.TmuxIO.ofExcept",
+      "Tmux.Selection.one",
+      "Tmux.Connection.windowRef",
+      "Tmux.Connection.createSession",
+      "Tmux.Connection.linkWindow",
+      "Tmux.Selection.filter",
+      "Tmux.Connection.paneRef",
+      "Tmux.Connection.setPaneTitle",
+      "Tmux.Connection.killPane",
+      "Tmux.withPrivateServer"
+    ]
   }
 }

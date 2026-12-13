@@ -2,6 +2,9 @@ import type { ApiSymbol, SymbolKind } from '@libtmux/api-model'
 
 /** Native declaration words reuse the shared palette without changing source-model kinds. */
 export const NATIVE_KINDS = {
+  'lean-constructor': { label: 'constructor', plural: 'Constructors', mark: 'c', palette: 'function' },
+  'lean-theorem': { label: 'theorem', plural: 'Theorems', mark: '⊢', palette: 'function' },
+  'lean-instance': { label: 'instance', plural: 'Instances', mark: 'i', palette: 'constant' },
   'data-type': { label: 'data type', plural: 'Data types', mark: 'T', palette: 'typealias' },
   'data-constructor': { label: 'data constructor', plural: 'Data constructors', mark: 'c', palette: 'function' },
   'record-field': { label: 'record field', plural: 'Record fields', mark: 'r', palette: 'property' },
@@ -14,6 +17,7 @@ const nativeKindInfo = (kind: string) => Object.hasOwn(NATIVE_KINDS, kind) ? NAT
  * The token stays the glossary's term id, so anchors and links do not move.
  */
 const PORT_WORDS: Record<string, Record<string, string>> = {
+  lean: { struct: 'structure', enum: 'inductive type', typealias: 'abbreviation', property: 'field', function: 'definition', package: 'Lake package' },
   erlang: { struct: 'record', typealias: 'type', abstract: 'callback', package: 'application' },
 }
 const portWord = (kind: string, port?: string) => port && Object.hasOwn(PORT_WORDS, port) && Object.hasOwn(PORT_WORDS[port]!, kind) ? PORT_WORDS[port]![kind] : undefined
@@ -22,6 +26,10 @@ export const kindPalette = (kind: string) => nativeKindInfo(kind)?.palette ?? (k
 
 /** Presentation of the qualified native declaration; identity and ownership remain in the model. */
 export function nativeKind(symbol: Pick<ApiSymbol, 'kind' | 'signatures'>, language?: string): string {
+  if (language === 'lean') {
+    const kind = symbol.signatures[0]?.leanKind
+    if (kind === 'theorem' || kind === 'instance' || kind === 'constructor') return `lean-${kind}`
+  }
   if (language !== 'haskell') return symbol.kind
   if (symbol.kind === 'typealias' && symbol.signatures.some((signature) => /^(?:data|newtype)\b/.test(signature.raw ?? ''))) return 'data-type'
   if (symbol.kind === 'function' && symbol.signatures.some((signature) => signature.methodKind === 'constructor')) return 'data-constructor'

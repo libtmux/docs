@@ -35,5 +35,7 @@ export function sourceUrl(model: ApiModelBase, symbol: ApiSymbol, referenceBase?
   const repo = symbol.source.repo ?? model.repo
   const revision = symbol.source.revision ?? model.revision
   if (!file || !repo || !revision) return undefined
-  return `https://github.com/${repo}/blob/${revision}/${file}${line ? `#L${line}` : ''}`
+  const end = symbol.source.endLine
+  const range = end && line && end > line ? `-L${end}` : ''
+  return `https://github.com/${repo}/blob/${revision}/${file}${line ? `#L${line}${range}` : ''}`
 }

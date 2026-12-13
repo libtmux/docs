@@ -24,6 +24,8 @@ import { extractPowerShell } from '../packages/api-model/src/languages/powershel
 import { extractJulia } from '../packages/api-model/src/languages/julia.ts'
 import { extractOcamlArtifact } from '../packages/api-model/src/languages/ocaml.ts'
 import { extractElixir } from '../packages/api-model/src/languages/elixir.ts'
+import { extractLeanArtifact, leanSlugBasis } from '../packages/api-model/src/languages/lean.ts'
+import { leanExamples, verifyLeanReference } from './lib/lean-reference.mjs'
 import { extractHaskellArtifact } from '../packages/api-model/src/languages/haskell.ts'
 import { extractClojure } from '../packages/api-model/src/languages/clojure.ts'
 import { attachCompleteClojureExamples } from '../packages/api-model/src/languages/clojure-examples.ts'
@@ -272,6 +274,11 @@ const PORTS = {
     checkout: '~/work/libtmux/libtmux-elixir-docs-site',
     root: '.', nativeArtifact: '_build/docs/api.json',
     repo: 'libtmux/libtmux-elixir', options: {},
+  },
+  lean: {
+    checkout: '~/work/libtmux/libtmux-lean',
+    root: '.', nativeArtifact: '.lake/lean-api.json',
+    repo: 'libtmux/libtmux-lean', options: {},
   },
   haskell: {
     checkout: '~/work/libtmux/libtmux-haskell-docs',
@@ -611,7 +618,7 @@ for (const [port, cfg] of Object.entries(PORTS)) {
   // reason is the same here: doc-comment work happens on a port's `docs-site`
   // worktree, and without an override there is no way to see its effect on
   // the reference until the branch lands.
-  const checkout = resolveCheckout(portBySlug[port], { order: ['worktree'] })
+  const checkout = resolveCheckout(portBySlug[port], { order: port === 'lean' ? ['checkout'] : ['worktree'] })
   if (!existsSync(checkout)) {
     // Generating without source is impossible, so that still fails. Checking
     // without source is merely unanswerable, and a fresh clone and a CI runner
@@ -632,6 +639,9 @@ for (const [port, cfg] of Object.entries(PORTS)) {
     ? process.env.LIBTMUX_DOCS_SOURCE_SHA : undefined
   const selectedRef = process.env.LIBTMUX_DOCS_PORT === port
     ? process.env.LIBTMUX_DOCS_SOURCE_REF : undefined
+  if (port === 'lean' && (selectedSource ? !selectedRef : head !== portBySlug.lean.installRevision || selectedRef)) {
+    throw new Error('Lean requires a resolved source ref and SHA or the reviewed library checkout')
+  }
   if (selectedSource) {
     if (!/^[0-9a-f]{40}$/.test(selectedSource) || head !== selectedSource) {
       console.error(`gen-api-model: ${port} checkout HEAD ${head} does not match selected source ${selectedSource}`)
@@ -645,7 +655,7 @@ for (const [port, cfg] of Object.entries(PORTS)) {
   }
   // The commit a reader can actually open, which is not always the one the
   // model is generated from. See `publicRevision`.
-  const revision = selectedSource ?? publicRevision(checkout, head, port, cfg.repo, cfg.publicRef)
+  const revision = selectedSource ?? (port === 'lean' ? head : publicRevision(checkout, head, port, cfg.repo, cfg.publicRef))
 
   if (cfg.generate && (!cfg.generateWhen || existsSync(join(checkout, cfg.generateWhen)))) {
     // Gradle owns dependency tracking; stale generated methods must never be
@@ -700,7 +710,7 @@ for (const [port, cfg] of Object.entries(PORTS)) {
       process.exit(1)
     }
     const artifact = JSON.parse(readFileSync(artifactPath, 'utf8'))
-    const nativeExtractors = { raku: extractRakuArtifact, perl: extractPerlArtifact, ruby: extractRuby, lua: extractLua, powershell: extractPowerShell, julia: extractJulia, elixir: extractElixir, ocaml: extractOcamlArtifact, haskell: extractHaskellArtifact, clojure: extractClojure, lisp: extractCommonLisp, erlang: extractErlang }
+    const nativeExtractors = { lean: extractLeanArtifact, raku: extractRakuArtifact, perl: extractPerlArtifact, ruby: extractRuby, lua: extractLua, powershell: extractPowerShell, julia: extractJulia, elixir: extractElixir, ocaml: extractOcamlArtifact, haskell: extractHaskellArtifact, clojure: extractClojure, lisp: extractCommonLisp, erlang: extractErlang }
     if (port === 'lua' && artifact.api_examples !== undefined) {
       const status = git(checkout, 'status', '--porcelain', '--untracked-files=normal')
       if (status === undefined) throw new Error(`gen-api-model: cannot inspect the Lua checkout at ${checkout}`)
@@ -749,6 +759,10 @@ for (const [port, cfg] of Object.entries(PORTS)) {
     } else {
       model = nativeExtractors[port](artifact, head)
     }
+    const exporterRoot = port === 'lean'
+      ? expand(process.env.LIBTMUX_DOCS_CHECKOUT_LEAN_EXPORTER || portBySlug.lean.worktree)
+      : port === 'ocaml' ? checkout : repoRoot
+    if (port === 'lean') verifyLeanReference({ model, artifact, artifactPath, checkout, exporter: exporterRoot, head })
     if (port === 'raku') {
       // The exporter runs in the library checkout, so its bytes and compiler are part of what the model claims.
       const producer = model.nativeProvenance.exporter
@@ -786,7 +800,7 @@ for (const [port, cfg] of Object.entries(PORTS)) {
         }
       }
       for (const input of model.nativeProvenance.exporter.files ?? []) {
-        const bytes = readFileSync(join(port === 'ocaml' ? checkout : repoRoot, input.path))
+        const bytes = readFileSync(join(exporterRoot, input.path))
         if (createHash('sha256').update(bytes).digest('hex') !== input.sha256) {
           throw new Error(`gen-api-model: ${port} native artifact exporter is stale: ${input.path}`)
         }
@@ -1095,7 +1109,7 @@ for (const [port, cfg] of Object.entries(PORTS)) {
    */
   // `pageSlug` drops `!` and `?`, so Elixir's `submit/3` and `submit!/3` would
   // both be hashed. Spelling them out keeps the URL readable.
-  const slugBasis = (id) => port === 'elixir' ? id.replace(/!(?=\/\d+$)/, '-bang').replace(/\?(?=\/\d+$)/, '-question') : id
+  const slugBasis = (id) => port === 'lean' ? leanSlugBasis(id) : port === 'elixir' ? id.replace(/!(?=\/\d+$)/, '-bang').replace(/\?(?=\/\d+$)/, '-question') : id
   const bySlug = new Map()
   for (const s of model.symbols) {
     const base = pageSlug(slugBasis(s.publicId ?? s.id))
@@ -1119,7 +1133,27 @@ for (const [port, cfg] of Object.entries(PORTS)) {
     }
   }
 
+  if (port === 'lean' && (model.symbols.some((s) => !s.slug) || new Set(model.symbols.map((s) => s.slug)).size !== model.symbols.length)) {
+    throw new Error('Lean page slug collision')
+  }
   model.repo = cfg.repo
+
+  if (port === 'lean') {
+    // A selected version has its own example links and clipboard manifest.
+    // Only the independently checked public checkout can supply their pin.
+    const recipe = join(repoRoot, 'site/src/data/home-examples.json')
+    const index = join(repoRoot, 'site/src/content/docs/ports/lean/examples/index.md')
+    const homes = JSON.parse(readFileSync(recipe, 'utf8'))
+    const markdown = readFileSync(index, 'utf8')
+    const tree = git(checkout, 'rev-parse', `${revision}^{tree}`)
+    const { home, page } = leanExamples(model, tree, homes.lean, markdown)
+    if (page !== markdown || JSON.stringify(home) !== JSON.stringify(homes.lean)) {
+      if (check) throw new Error('Stale Lean example links or Lake install')
+      if (page !== markdown) writeFileSync(index, page)
+      homes.lean = home
+      writeFileSync(recipe, `${JSON.stringify(homes, null, 2)}\n`)
+    }
+  }
 
   const out = join(repoRoot, 'site/src/data/api', `${port}.json`)
   mkdirSync(dirname(out), { recursive: true })
@@ -1129,7 +1163,7 @@ for (const [port, cfg] of Object.entries(PORTS)) {
     // A port moving is not staleness of this file's content: every revision
     // and extracted revision moves with it, on the model and on each symbol.
     // Compare everything else, and the two sidecars built from the same pass.
-    const strip = (t) => port === 'haskell' ? t : t.replace(/"(?:revision|extractedRevision)":"[0-9a-f]*",?/g, '')
+    const strip = (t) => ['haskell', 'lean'].includes(port) ? t : t.replace(/"(?:revision|extractedRevision)":"[0-9a-f]*",?/g, '')
     const read = (file) => {
       const path = join(repoRoot, 'site/src/data/api', file)
       return existsSync(path) ? readFileSync(path, 'utf8') : ''
@@ -1140,7 +1174,7 @@ for (const [port, cfg] of Object.entries(PORTS)) {
     const nav = navSidecar(port, model)
     const stalePaths = [
       strip(read(`${port}.json`)) !== strip(text) && `${port}.json`,
-      tree && (port === 'haskell' ? committedPaths !== expectedPathRecord : JSON.stringify(committedPaths && JSON.parse(committedPaths).paths) !==
+      tree && (['haskell', 'lean'].includes(port) ? committedPaths !== expectedPathRecord : JSON.stringify(committedPaths && JSON.parse(committedPaths).paths) !==
         JSON.stringify(repositoryPaths(tree, cfg))) && `${port}.paths.json`,
       nav && read(`${port}.nav.json`) !== `${JSON.stringify(nav)}\n` && `${port}.nav.json`,
     ].filter(Boolean)

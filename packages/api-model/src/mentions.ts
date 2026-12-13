@@ -228,8 +228,8 @@ export function pageMentions(input: PageMentionsInput): { targets: LinkedOwner[]
 export function proseMentions(markdown: string, portByLabel: Record<string, string>, portAt?: (offset: number) => string | undefined): ProseMention[] {
   const out: ProseMention[] = []
   const lines = markdown.split('\n')
-  const context: { port?: string; before: string }[] = []
-  // Keep offsets stable when frontmatter, headings and examples are masked.
+  const context: { port?: string; before: string; heading?: boolean }[] = []
+  // Keep offsets stable when frontmatter and examples are masked.
   const bodyLines = lines.map((line) => ' '.repeat(line.length))
   const sections: { depth: number; port?: string }[] = []
   let fence: string | undefined
@@ -258,7 +258,12 @@ export function proseMentions(markdown: string, portByLabel: Record<string, stri
     if (heading) {
       const depth = heading[1].length
       while (sections.length && sections.at(-1)!.depth >= depth) sections.pop()
-      sections.push({ depth, port: portByLabel[heading[2]] ?? sections.at(-1)?.port })
+      const port = portByLabel[heading[2]] ?? sections.at(-1)?.port
+      sections.push({ depth, port })
+      // A task heading can link its API explicitly. Keep the Markdown parser
+      // responsible for the link target, including reference definitions.
+      context[i] = { port, before: '', heading: true }
+      bodyLines[i] = line
       fencePort = undefined
       paragraph = ''
       continue
@@ -309,7 +314,7 @@ export function proseMentions(markdown: string, portByLabel: Record<string, stri
     const beforeMatch = body.slice(0, span.start)
     const line = beforeMatch.split('\n').length
     const ctx = context[line - 1]
-    if (!ctx) continue
+    if (!ctx || (ctx.heading && span.href === undefined)) continue
     const before = ctx.before + beforeMatch.slice(beforeMatch.lastIndexOf('\n') + 1)
     out.push({ text, port: portAt?.(span.start) ?? ctx.port, before, line,
       start: span.start, end: span.end,

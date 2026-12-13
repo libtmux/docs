@@ -248,7 +248,7 @@ export function aliasDeclaration(symbol: ApiSymbol, language?: string): { name: 
 /** Keep native declaration syntax consistent in HTML and copied Markdown. */
 export function usesNativeSignatures(symbol: ApiSymbol, port?: string): boolean {
   return (port === 'rs' && Boolean(symbol.variant)) || supportsRustSignatures(symbol, port) || supportsTypeScriptSignatures(symbol, port) || supportsGoSignatures(symbol, port) || supportsJavaSignatures(symbol, port) || supportsCSharpSignatures(symbol, port) || supportsRubySignatures(symbol, port) || supportsLuaSignatures(symbol, port) || supportsElixirSignatures(symbol, port) || supportsErlangSignatures(symbol, port) || ['perl', 'kotlin', 'scala', 'fsharp', 'ocaml', 'c', 'powershell', 'julia', 'clojure', 'lisp', 'raku'].includes(port ?? '') ||
-    (port === 'haskell' && symbol.signatures.length > 0) || (port === 'cxx' && symbol.signatures.length > 0 && symbol.signatures.every((signature) => Boolean(signature.raw)))
+    ((port === 'haskell' || port === 'lean') && symbol.signatures.length > 0) || (port === 'cxx' && symbol.signatures.length > 0 && symbol.signatures.every((signature) => Boolean(signature.raw)))
 }
 
 /** Break only the outer argument list; Julia types and defaults can contain commas. */
@@ -332,7 +332,7 @@ export function nativeSignatureText(symbol: ApiSymbol, signature: Signature, lan
 function signatureLabels(symbol: ApiSymbol, port?: string): string[] {
   const name = port === 'swift' ? swiftBaseName(symbol.name) : symbol.name
   const labels = symbol.signatures.map((signature) =>
-    signature.label ?? (port === 'haskell' ? signature.raw ?? name : `${name}(${signature.params.map((param) => param.name).join(', ')})`))
+    signature.label ?? (port === 'haskell' || port === 'lean' ? signature.raw ?? name : `${name}(${signature.params.map((param) => param.name).join(', ')})`))
   return labels.map((label, i) => labels.filter((entry) => entry === label).length > 1
     ? `${label} [overload ${i + 1}]` : label)
 }
@@ -464,7 +464,7 @@ export function apiMethodHasContent(symbol: ApiSymbol, signature: Signature) {
 
 export function apiMethodDetails(symbol: ApiSymbol, port?: string) {
   // Haskell constructors are exported data declarations, not dispatch methods.
-  if (port === 'haskell') return []
+  if (port === 'haskell' || port === 'lean') return []
   const labels = signatureLabels(symbol)
   return symbol.signatures.flatMap((signature, i) => signature.methodKind ? [{
     signature,

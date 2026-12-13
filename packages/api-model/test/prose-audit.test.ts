@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import type { ApiModel, ApiSymbol } from '../src/model.ts'
 import { Resolver, notASymbol } from '../src/resolver.ts'
-import { decideFilePath, decideMention, portFromSentence } from '../src/prose.ts'
+import { decideFilePath, decideMention, looksLikeApiMention, portFromSentence } from '../src/prose.ts'
 import { pageMentions } from '../src/mentions.ts'
 import { parentInventory } from '../src/parent-inventory.ts'
 import { builtinHref } from '../src/builtins.ts'
@@ -164,6 +164,17 @@ describe('product context in prose', () => {
     const found = r.resolve('java', 'SessionSpec.Builder.environment(Map)')
     expect('symbol' in found && found.symbol.id).toBe('io.example.SessionSpec.SessionSpec.Builder.environment')
     expect(r.resolve('java', 'Builder.environment(Map)').how).toBe('ambiguous')
+  })
+
+  it('distinguishes Lean values in a result table from declaration names', () => {
+    // An unqualified Except result and a control reply can both start with ok.
+    for (const value of ['.ok (some row)', '.error (.many n)', 'Except.ok (some row)']) {
+      expect(looksLikeApiMention(value, 'lean'), value).toBe(false)
+    }
+    for (const name of ['Control.Block.ok', 'ScopeReport.result', 'Selection.one?', 'Foo.«two words»']) {
+      expect(looksLikeApiMention(name, 'lean'), name).toBe(true)
+    }
+    expect(looksLikeApiMention('names(String key)', 'java')).toBe(true)
   })
 
   it('classifies MCP resource URIs and newly authored filenames explicitly', () => {

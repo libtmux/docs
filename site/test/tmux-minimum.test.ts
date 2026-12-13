@@ -46,6 +46,24 @@ export const PORT_FLOORS = [
  */
 export const OTHER_FLOORS = [
   {
+    path: 'packages/api-model/src/languages/lean-concepts.ts',
+    version: '3.7',
+    near: /scoped control attachment/,
+    why: 'Tmux.Support gates the optional control-mode capability on 3.7',
+  },
+  {
+    path: 'packages/api-model/src/languages/lean-concepts.ts',
+    version: '3.4',
+    near: /Deleting a named buffer/,
+    why: 'buffer-delete-named requires delete-buffer -b in 3.4',
+  },
+  {
+    path: 'packages/api-model/src/languages/lean-concepts.ts',
+    version: '3.7',
+    near: /Lists key names/,
+    why: 'list-keys-format requires list-keys -F in 3.7',
+  },
+  {
     path: 'site/src/content/docs/ports/clojure/examples.md',
     version: '3.7',
     near: /stream examples/,

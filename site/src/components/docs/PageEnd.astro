@@ -8,6 +8,7 @@
  * ladder is a list named "Up". Data from `lib/page-end.ts`.
  */
 import ApiBadge from '../api/ApiBadge.astro'
+import SymbolName from '../api/SymbolName.astro'
 import StatusBadge from '../StatusBadge.astro'
 import type { PageEndData } from '../../lib/page-end'
 
@@ -30,7 +31,9 @@ const products = groups.length === 1 && groups[0]?.id === 'products'
         {group.why && <p class="page-end__why">{group.why}</p>}
         <ul>{group.items.slice(0, 4).map((item) => <li>
           {item.kind && <ApiBadge label={item.kind} variant="kind" value={item.kind} compact />}
-          <a href={item.href}>{item.code ? <code>{item.label}</code> : item.label}{item.status && <>{' '}<StatusBadge status={item.status} /></>}</a>
+          <a href={item.href}>{item.code
+            ? <code>{group.id === 'apis' ? <SymbolName name={item.label} /> : item.label}</code>
+            : item.label}{item.status && <>{' '}<StatusBadge status={item.status} /></>}</a>
         </li>)}</ul>
       </section>)}
     </div>}

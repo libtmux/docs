@@ -5,11 +5,13 @@ import { dirname, join } from 'node:path'
 import { expect, it, vi } from 'vitest'
 import { stagedRoutesFor } from '../../scripts/stage-port-docs.mjs'
 import { PORTS } from '../src/lib/ports.ts'
+import { LEAN_REVISION } from '../src/lib/lean-revisions.ts'
 import { SOURCE_GUIDE_PORTS } from '../src/lib/port-documentation.ts'
 
 const root = new URL('../../', import.meta.url).pathname
 const cachedRevision = 'a'.repeat(40)
 const files = ['scripts/stage-port-docs.mjs', 'scripts/lib/badges.mjs', 'scripts/lib/port-checkout.mjs', 'site/src/lib/ports.ts',
+  'site/src/lib/lean-revisions.ts', 'scripts/lib/lean-reference.mjs',
   'site/src/lib/site-root.ts', 'site/src/lib/cooldown.ts', 'site/src/lib/port-documentation.ts',
   'site/src/lib/versions.ts', 'site/src/lib/example-excerpt.ts']
 const stagedPorts = SOURCE_GUIDE_PORTS
@@ -39,6 +41,15 @@ function fixture(slug: 'ruby' | 'lua' | 'kotlin' | 'ocaml' | 'haskell', run: (fi
     symlinkSync(join(root, 'node_modules'), join(directory, 'node_modules'), 'dir')
     write(join(directory, 'package.json'), '{"type":"module"}')
     for (const port of stagedPorts) {
+      // Lean checks every cached guide against the compiler's input hashes
+      // and derives the capability tables from declarations. Keep them paired.
+      if (port === 'lean') {
+        for (const source of ['api', 'port-guides']) {
+          const file = `site/src/data/${source}/lean.json`
+          write(join(directory, file), readFileSync(join(root, file), 'utf8'))
+        }
+        continue
+      }
       write(join(directory, `site/src/data/port-guides/${port}.json`), artifact(port, cachedRevision, 'cached'))
       write(join(directory, `site/src/data/api/${port}.json`), JSON.stringify({
         revision: cachedRevision, symbols: [],
@@ -145,7 +156,8 @@ it.each(['ruby', 'lua', 'kotlin', 'ocaml', 'haskell'] as const)('stages other ca
     expect(readFileSync(cache, 'utf8')).toBe(cachedBytes)
     for (const port of stagedPorts.filter((port) => port !== slug)) {
       const route = Object.values(stagedRoutesFor(port))[0].route
-      expect(readFileSync(join(staged, port, route, 'index.md'), 'utf8')).toContain(`cached-${port}`)
+      const expected = port === 'lean' ? `rev = "${LEAN_REVISION}"` : `cached-${port}`
+      expect(readFileSync(join(staged, port, route, 'index.md'), 'utf8')).toContain(expected)
     }
 
     const explicit = invoke('--cached', '--port', slug)

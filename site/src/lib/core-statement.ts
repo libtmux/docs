@@ -51,6 +51,7 @@ const SYNTAX: Readonly<Record<string, StatementSyntax>> = {
   perl: { comment: '#', quotes: '"\'', literal: '$' },
   raku: { comment: '#', quotes: '"\'' },
   ocaml: { quotes: '"', block: { open: '(*', close: '*)', strings: true }, ticks: true, braces: true },
+  lean: { comment: '--', quotes: '"', block: { open: '/-', close: '-/' }, ticks: true },
   haskell: { comment: '--', quotes: '"', operator: '!#$%&*+./<=>?@\\^|-~:', block: { open: '{-', close: '-}' }, ticks: true },
   clojure: { comment: ';', quotes: '"', literal: '\\' },
 }

@@ -563,7 +563,24 @@ describe('the reviewed link table', () => {
     expect(doccHeading(data, 'missing')).toBe('#missing')
   })
 
+  it('checks a Verso signature even when its anchor names a constructor', () => {
+    const url = 'https://lean-lang.org/doc/reference/4.36.0/Basic-Types/Arrays/#Array___mk'
+    const entry = '<div class="namedocs" id="Array___mk"><span class="label">structure</span>' +
+      '<pre class="signature hl lean block"><a href="Basic-Types/Arrays/#Array___mk" title="Documentation for Array">' +
+      '<span>Array.{u}</span></a></pre></div>'
+    expect(pageIdentity(url, readPage(entry))).toMatchObject({ via: 'verso', kind: 'type', path: ['Array'] })
+    for (const wrong of [
+      entry.replace('Array.{u}', 'List'), entry.replace('for Array', 'for List'),
+      entry.replace('Arrays/#', 'Lists/#'), entry.replace('<pre ', '<p '),
+      '<div class="namedocs" id="Array___mk">Array</div>' + entry.replaceAll('Array___mk', 'List___nil'),
+    ]) expect(pageIdentity(url, readPage(wrong))).toMatchObject({ kind: 'other' })
+  })
+
   it('reads the language of an address from its host and path, and holds a port to the languages it goes to', () => {
+    const lake = 'https://lean-lang.org/doc/reference/4.36.0/Build-Tools-and-Distribution/Lake/'
+    expect(languageOfUrl(lake)).toBe('lean')
+    expect(languageProblem('lean', lake)).toBeUndefined()
+    expect(languageProblem('lean', 'https://go.dev/ref/spec')).toMatchObject({ failure: 'language' })
     expect(languageOfUrl('https://eel.is/c++draft/class.mem')).toBe('cpp')
     expect(languageOfUrl('https://go.dev/ref/spec#Constants')).toBe('go')
     expect(languageOfUrl('https://doc.rust-lang.org/reference/items.html')).toBe('rust')

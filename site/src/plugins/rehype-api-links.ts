@@ -13,6 +13,7 @@ import { mergeMentions, tmuxEntityAt, tmuxMentions, type Mention } from '../lib/
 import { isLibraryPage, workspaceNames } from '../lib/workspace-links'
 import { danglingReportPath } from '../lib/dangling-report-path'
 import { nativeKind } from '../lib/api-labels'
+import { wordBreak } from '../lib/word-break'
 
 /** Link inline API and source references using their prose ownership. */
 
@@ -162,6 +163,23 @@ function namesEntity(anchor: El, name: string, kind: string): boolean {
   return new RegExp(`^${kind === 'command' ? '(?:tmux\\s+)?' : ''}${escaped}(?:\\s+-{1,2}[A-Za-z0-9][\\w-]*)*$`).test(words)
 }
 
+/**
+ * Prefer a break before a dot or a change of case over stranding the last
+ * letter of a Lean name. Match only a single code label on the resolved
+ * declaration. The break points add no text to copied names.
+ */
+function wrapLeanName(anchor: El, id: string): void {
+  const code = anchor.children?.[0]
+  if (anchor.children?.length !== 1 || code?.tagName !== 'code' || code.children?.length !== 1) return
+  const child = code.children[0]
+  if (child?.type !== 'text' || !child.value) return
+  if (child.value !== id && !id.endsWith(`.${child.value}`)) return
+  code.children = wordBreak(child.value).flatMap((value, i) => {
+    const text = { type: 'text', value }
+    return i === 0 ? [text] : [{ type: 'element', tagName: 'wbr', properties: {}, children: [] }, text]
+  })
+}
+
 /** Only mark links whose actual destination names a known declaration. */
 function addKindBadge(anchor: El, port?: string, route?: string, first: First = () => true): void {
   const href = anchor.properties?.href
@@ -184,6 +202,7 @@ function addKindBadge(anchor: El, port?: string, route?: string, first: First = 
     try { slug = decodeURIComponent(match[3]!) } catch { return }
     const symbol = symbolsByPage.get(`${match[1]}/${match[2] ? `${match[2]}/` : ''}${slug}`)
     if (!symbol || (fragment && fragment !== (symbol.publicId ?? symbol.id))) return
+    if (match[1] === 'lean') wrapLeanName(anchor, symbol.id)
     kind = nativeKind(symbol, match[1])
     title = symbol.command?.kind ?? kind
   } else if (protocol && PORT_BY_SLUG[protocol[1]!]) {

@@ -2,6 +2,7 @@ import type { ApiModel, ApiProduct, ApiSymbol } from './model.ts'
 import type { Resolver } from './resolver.ts'
 import { PLATFORM_REACH, builtinHref } from './builtins.ts'
 import { neverLinks } from './never-links.ts'
+import { isLeanName } from './languages/lean.ts'
 
 /**
  * Whether a code span in prose is a reference to the API, and to what.
@@ -37,6 +38,7 @@ export const PORT_NAME: Record<string, string> = {
   julia: 'Julia',
   elixir: 'Elixir',
   haskell: 'Haskell',
+  lean: 'Lean',
   lisp: 'Common Lisp',
 }
 
@@ -135,6 +137,10 @@ export function hrefFor(port: string, _model: ApiModel, symbol: ApiSymbol): stri
 export function looksLikeApiMention(text: string, port?: string): boolean {
   const t = text.trim()
   if (!t || t.length > 80) return false
+  // Lean applies functions with spaces. Stripping the argument from
+  // `.ok (some row)` would turn an Except value into Control.Block.ok.
+  // Escaped components of a declaration can contain literal spaces.
+  if (port === 'lean' && /\s/.test(t)) return isLeanName(t)
   // Common Lisp writes a call as its accessor and the object, `sessions snapshot`, with no parentheses around it.
   if (port === 'lisp' && /^[a-z][a-z0-9-]*\s+[a-z][a-z0-9-]*$/.test(t)) return true
   // Two words with no call is prose, not a symbol — "go generate ./tmux".

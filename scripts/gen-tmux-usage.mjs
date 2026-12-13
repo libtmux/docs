@@ -248,7 +248,12 @@ export async function scanPort({ port, model, commands, checkout, known, dispatc
       || !git(checkout, 'show', `${model.revision}:.tool-versions`).toString('utf8').split('\n').includes(`raku ${rakuScan.compiler}`))) {
       throw new Error('Raku usage compiler differs from the compiler pinned by the library revision')
     }
-    const scanned = await scanSource({ grammar, text, commands: wanted, known, dispatch, builders, guards, labels, trace, native: rakuScan ?? native?.nativeScan.files[path], reviewedDigest: reviewedFiles?.[path] })
+    const lean = grammar === 'lean' ? {
+      digest: model.nativeProvenance.files.find((file) => file.path === path)?.sha256,
+      declarations: model.symbols.filter((symbol) => symbol.source?.file === path),
+    } : undefined
+    const scanned = await scanSource({ grammar, text, commands: wanted, known, dispatch, builders, guards, labels, trace,
+      native: lean ?? rakuScan ?? native?.nativeScan.files[path], reviewedDigest: reviewedFiles?.[path] })
     for (const fn of scanned.functions) functions.push({ ...fn, file: path })
     for (const type of scanned.types) types.push({ ...type, file: path })
     for (const module of scanned.modules ?? []) modules.push({ ...module, file: path })

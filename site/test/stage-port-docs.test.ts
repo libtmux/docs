@@ -280,6 +280,8 @@ describe('staged port guide links', () => {
     ])
     else if (port === 'clojure') expect(cards[1].label).toBe('Captures, effects and streams')
     else if (port === 'perl' || port === 'erlang') expect(cards[1].label).toBe('Installation')
+    else if (port === 'lean') expect(cards.slice(0, 2).map((card: { label: string }) => card.label))
+      .toEqual(['Install with Lake and run the examples', 'Handle zero, one and many matches'])
     else if (port === 'raku') expect(cards.map((card: { label: string }) => card.label)).toEqual(['Getting started'])
     else if (port !== 'ocaml') expect(cards[1].label).toBe('Attaching to tmux')
     if (port === 'perl') {

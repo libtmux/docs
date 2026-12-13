@@ -31,6 +31,7 @@ export const LIBRARY_ROOTS = {
   lua: ['lua/libtmux/'],
   julia: ['src/'],
   haskell: ['src/'],
+  lean: ['Tmux/'],
   ts: ['packages/libtmux/'],
   rs: ['crates/libtmux/'],
   go: ['tmux/'],

@@ -239,6 +239,14 @@ describe('the package installer draws one code surface', () => {
     expect(bar.querySelector('[data-pkg-cooldown]')).toBeNull()
   })
 
+  it('offers only the pinned Lake dependency while Lean is available from Git', async () => {
+    const { document } = await renderPackage({ ports: ['lean'] })
+    expect(text(document.querySelector('.lm-install__facts'))).toBe('libtmux Not on a registry yet')
+    expect(text(document.querySelector('.lm-install__tabs .lm-pkg-install__label'))).toBe('Lake')
+    expect(document.querySelector('[data-pkg-channel]')).toBeNull()
+    expect(document.body.textContent).not.toContain('the registry release is the default')
+  })
+
   it('names one tool in place of tabs, with no cooldown control', async () => {
     const { document } = await renderPackage({ ports: ['rs'] })
     expect(document.querySelector('[role="tablist"]')).toBeNull()

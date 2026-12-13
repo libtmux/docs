@@ -6438,6 +6438,199 @@
           ]
         }
       ]
+    },
+    {
+      "port": "lean",
+      "owner": "Command",
+      "names": [
+        "breakPane",
+        "newSession",
+        "newWindow",
+        "sendKeys"
+      ],
+      "kind": "builds",
+      "why": "These functions return typed command values. Connection operations submit them.",
+      "evidence": [
+        {
+          "at": "Tmux/Command.lean",
+          "has": [
+            "def breakPane"
+          ]
+        },
+        {
+          "at": "Tmux/Command.lean",
+          "has": [
+            "def newSession"
+          ]
+        },
+        {
+          "at": "Tmux/Command.lean",
+          "has": [
+            "def newWindow"
+          ]
+        },
+        {
+          "at": "Tmux/Command.lean",
+          "has": [
+            "def sendKeys"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "owner": "Connection",
+      "names": [
+        "waitForText"
+      ],
+      "kind": "other-command",
+      "why": "Polls joined pane captures for a substring. No named wait channel is involved.",
+      "evidence": [
+        {
+          "at": "Tmux/Capture.lean",
+          "has": [
+            "capture c b pane { joinWrapped := true }"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "owner": "Hook",
+      "names": [
+        "afterCapturePane",
+        "afterDisplayMessage",
+        "afterSelectPane",
+        "afterSplitWindow"
+      ],
+      "kind": "values",
+      "why": "These constructors identify hook events.",
+      "evidence": [
+        {
+          "at": "Tmux/Options.lean",
+          "has": [
+            "inductive Hook where"
+          ]
+        },
+        {
+          "at": "Tmux/Options.lean",
+          "has": [
+            "| .afterCapturePane =>"
+          ]
+        },
+        {
+          "at": "Tmux/Options.lean",
+          "has": [
+            "| .afterDisplayMessage =>"
+          ]
+        },
+        {
+          "at": "Tmux/Options.lean",
+          "has": [
+            "| .afterSelectPane =>"
+          ]
+        },
+        {
+          "at": "Tmux/Options.lean",
+          "has": [
+            "| .afterSplitWindow =>"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "owner": "HookUpdate",
+      "names": [
+        "append"
+      ],
+      "kind": "values",
+      "why": "The constructor selects how an update will treat existing entries.",
+      "evidence": [
+        {
+          "at": "Tmux/Options.lean",
+          "has": [
+            "inductive HookUpdate where"
+          ]
+        },
+        {
+          "at": "Tmux/Options.lean",
+          "has": [
+            "| append"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "owner": "PaneStep",
+      "names": [
+        "split"
+      ],
+      "kind": "builds",
+      "why": "The step is data until a plan runs it.",
+      "evidence": [
+        {
+          "at": "Tmux/Plan.lean",
+          "has": [
+            "| split (opts : SplitOptions)"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "owner": "Snapshot",
+      "names": [
+        "windowLinks",
+        "windowLinksIn",
+        "findPane?"
+      ],
+      "kind": "no-send",
+      "why": "All three read immutable data captured during acquisition.",
+      "evidence": [
+        {
+          "at": "Tmux/Model.lean",
+          "has": [
+            "s.paneTable.index[id]?"
+          ]
+        },
+        {
+          "at": "Tmux/Model.lean",
+          "has": [
+            "⟨s, s.links⟩"
+          ]
+        },
+        {
+          "at": "Tmux/Model.lean",
+          "has": [
+            "s.windowLinks.filter (·.sessionId"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "owner": "WindowOptions",
+      "names": [
+        "select"
+      ],
+      "kind": "values",
+      "why": "The field controls initial selection when creating a window.",
+      "evidence": [
+        {
+          "at": "Tmux/Command.lean",
+          "has": [
+            "structure WindowOptions where"
+          ]
+        },
+        {
+          "at": "Tmux/Command.lean",
+          "has": [
+            "Whether to select the new window."
+          ]
+        }
+      ]
     }
   ]
 }

@@ -135,7 +135,9 @@ describe('the rendered table', () => {
     expect(swift.querySelector('td a')!.getAttribute('href')).toContain('/swift/')
     // A mapped port with nothing recorded says so, in words.
     expect(document.querySelector('tr[data-port="ts"]')!.textContent).toContain('None recorded in the model')
-    expect(document.querySelector('.api-collection__count')!.textContent).toBe('17 other ports mapped')
+    const lean = document.querySelector('tr[data-port="lean"]')!
+    expect(lean.querySelector('td a')!.getAttribute('href')).toContain('/lean/latest/reference/tmux-connection-capturetext/')
+    expect(document.querySelector('.api-collection__count')!.textContent).toBe('18 other ports mapped')
   })
 
   it('names the recorded absence as a block and the generic reasons as one sentence', async () => {

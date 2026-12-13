@@ -2704,6 +2704,13 @@
   },
   {
    "port": "elixir",
+   "symbol": "LibTmux.Action.CompletionError",
+   "page": "/elixir/latest/guides/overview/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "elixir",
    "symbol": "LibTmux.Client.control_mode",
    "page": "/elixir/latest/topics/schema/",
    "title": "Observation and filter schema",
@@ -2862,6 +2869,13 @@
    "page": "/elixir/latest/concepts/mental-model/",
    "title": "Read values, execute explicitly",
    "section": "concepts"
+  },
+  {
+   "port": "elixir",
+   "symbol": "LibTmux.Control.with_connection/2",
+   "page": "/elixir/latest/guides/overview/",
+   "title": "Getting started",
+   "section": "guides"
   },
   {
    "port": "elixir",
@@ -3285,9 +3299,23 @@
   },
   {
    "port": "elixir",
+   "symbol": "LibTmux.Server.new/1",
+   "page": "/elixir/latest/guides/overview/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "elixir",
    "symbol": "LibTmux.Server.snapshot!/2",
    "page": "/elixir/latest/guides/attaching-to-tmux/",
    "title": "Attaching to tmux",
+   "section": "guides"
+  },
+  {
+   "port": "elixir",
+   "symbol": "LibTmux.Server.snapshot!/2",
+   "page": "/elixir/latest/guides/overview/",
+   "title": "Getting started",
    "section": "guides"
   },
   {
@@ -3365,6 +3393,13 @@
    "symbol": "LibTmux.Server.with_owned/2",
    "page": "/elixir/latest/guides/advanced-execution/",
    "title": "Advanced: inspect both transports and own a retained operation",
+   "section": "guides"
+  },
+  {
+   "port": "elixir",
+   "symbol": "LibTmux.Server.with_owned/2",
+   "page": "/elixir/latest/guides/overview/",
+   "title": "Getting started",
    "section": "guides"
   },
   {
@@ -3579,6 +3614,13 @@
   },
   {
    "port": "elixir",
+   "symbol": "LibTmux.Window.rename!/4",
+   "page": "/elixir/latest/guides/overview/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "elixir",
    "symbol": "LibTmux.Window.rename/4",
    "page": "/elixir/latest/concepts/mental-model/",
    "title": "Read values, execute explicitly",
@@ -3768,6 +3810,13 @@
   },
   {
    "port": "erlang",
+   "symbol": "tmux_command:sequence/1",
+   "page": "/erlang/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "erlang",
    "symbol": "tmux_command:source_file/2",
    "page": "/erlang/latest/guides/api-documentation/",
    "title": "Native API documentation",
@@ -3820,6 +3869,13 @@
    "symbol": "tmux_command:wait_for/2",
    "page": "/erlang/latest/guides/configuration/",
    "title": "Apply configuration and await its completion signal",
+   "section": "guides"
+  },
+  {
+   "port": "erlang",
+   "symbol": "tmux_control:attach/3",
+   "page": "/erlang/latest/guides/getting-started/",
+   "title": "Getting started",
    "section": "guides"
   },
   {
@@ -4070,6 +4126,13 @@
   {
    "port": "erlang",
    "symbol": "tmux_operation:await/2",
+   "page": "/erlang/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "erlang",
+   "symbol": "tmux_operation:await/2",
    "page": "/erlang/latest/guides/operations/",
    "title": "Owned operations",
    "section": "guides"
@@ -4181,6 +4244,13 @@
   },
   {
    "port": "erlang",
+   "symbol": "tmux_pane:capture/2",
+   "page": "/erlang/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "erlang",
    "symbol": "tmux_pane:get/2",
    "page": "/erlang/latest/guides/panes/",
    "title": "Isolate and rejoin a running pane",
@@ -4258,6 +4328,13 @@
   },
   {
    "port": "erlang",
+   "symbol": "tmux_pane:send_text/2",
+   "page": "/erlang/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "erlang",
    "symbol": "tmux_pane:split/2",
    "page": "/erlang/latest/guides/operations/",
    "title": "Owned operations",
@@ -4289,6 +4366,13 @@
    "symbol": "tmux_pane:swap/3",
    "page": "/erlang/latest/guides/panes/",
    "title": "Isolate and rejoin a running pane",
+   "section": "guides"
+  },
+  {
+   "port": "erlang",
+   "symbol": "tmux_pane:wait_exit/2",
+   "page": "/erlang/latest/guides/getting-started/",
+   "title": "Getting started",
    "section": "guides"
   },
   {
@@ -4335,6 +4419,13 @@
   },
   {
    "port": "erlang",
+   "symbol": "tmux_query:fetch/1",
+   "page": "/erlang/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "erlang",
    "symbol": "tmux_query:fetch/2",
    "page": "/erlang/latest/concepts/architecture/",
    "title": "Architecture decisions",
@@ -4346,6 +4437,13 @@
    "page": "/erlang/latest/concepts/queries/",
    "title": "Selections and queries",
    "section": "concepts"
+  },
+  {
+   "port": "erlang",
+   "symbol": "tmux_query:pushdown/2",
+   "page": "/erlang/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
   },
   {
    "port": "erlang",
@@ -4416,6 +4514,13 @@
    "page": "/erlang/latest/concepts/queries/",
    "title": "Selections and queries",
    "section": "concepts"
+  },
+  {
+   "port": "erlang",
+   "symbol": "tmux_select:where/2",
+   "page": "/erlang/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
   },
   {
    "port": "erlang",
@@ -4553,6 +4658,13 @@
   {
    "port": "erlang",
    "symbol": "tmux_server:with_server/2",
+   "page": "/erlang/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "erlang",
+   "symbol": "tmux_server:with_server/2",
    "page": "/erlang/latest/topics/ownership/",
    "title": "Ownership and identity",
    "section": "topics"
@@ -4633,6 +4745,13 @@
    "page": "/erlang/latest/concepts/object-graph/",
    "title": "Object graph",
    "section": "concepts"
+  },
+  {
+   "port": "erlang",
+   "symbol": "tmux_snapshot:related/3",
+   "page": "/erlang/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
   },
   {
    "port": "erlang",
@@ -11782,6 +11901,1357 @@
    "section": "topics"
   },
   {
+   "port": "lean",
+   "symbol": "Tmux.CancelToken",
+   "page": "/lean/latest/guides/cancel/",
+   "title": "Cancel a request and inspect the result",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Cells.checked",
+   "page": "/lean/latest/guides/commands/",
+   "title": "Split a pane and send input",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Command.argv_roundTrip",
+   "page": "/lean/latest/guides/proofs/",
+   "title": "Check what a selection proves",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.applyLayout",
+   "page": "/lean/latest/guides/compatibility/",
+   "title": "Choose a supported tmux operation",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.applyLayout",
+   "page": "/lean/latest/guides/layouts/",
+   "title": "Save and restore a window",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.applyTo",
+   "page": "/lean/latest/guides/commands/",
+   "title": "Split a pane and send input",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.applyTo",
+   "page": "/lean/latest/guides/getting-started/",
+   "title": "Install with Lake and run the examples",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.breakPane",
+   "page": "/lean/latest/guides/compatibility/",
+   "title": "Choose a supported tmux operation",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.captureBytes",
+   "page": "/lean/latest/guides/commands/",
+   "title": "Split a pane and send input",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.captureBytes",
+   "page": "/lean/latest/guides/compatibility/",
+   "title": "Choose a supported tmux operation",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.captureText",
+   "page": "/lean/latest/guides/commands/",
+   "title": "Split a pane and send input",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.captureText",
+   "page": "/lean/latest/guides/compatibility/",
+   "title": "Choose a supported tmux operation",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.createSession",
+   "page": "/lean/latest/guides/commands/",
+   "title": "Split a pane and send input",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.createSession",
+   "page": "/lean/latest/guides/compatibility/",
+   "title": "Choose a supported tmux operation",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.deleteBuffer",
+   "page": "/lean/latest/guides/commands/",
+   "title": "Split a pane and send input",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.deleteBuffer",
+   "page": "/lean/latest/guides/compatibility/",
+   "title": "Choose a supported tmux operation",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.getHooks",
+   "page": "/lean/latest/guides/commands/",
+   "title": "Split a pane and send input",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.getOption",
+   "page": "/lean/latest/guides/commands/",
+   "title": "Split a pane and send input",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.isModal",
+   "page": "/lean/latest/guides/layouts/",
+   "title": "Save and restore a window",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.killWindow",
+   "page": "/lean/latest/guides/commands/",
+   "title": "Split a pane and send input",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.linkRef",
+   "page": "/lean/latest/guides/commands/",
+   "title": "Split a pane and send input",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.linkWindow",
+   "page": "/lean/latest/guides/commands/",
+   "title": "Split a pane and send input",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.listKeys",
+   "page": "/lean/latest/guides/compatibility/",
+   "title": "Choose a supported tmux operation",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.movePane",
+   "page": "/lean/latest/guides/commands/",
+   "title": "Split a pane and send input",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.moveWindow",
+   "page": "/lean/latest/guides/commands/",
+   "title": "Split a pane and send input",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.newFloatingPane",
+   "page": "/lean/latest/guides/layouts/",
+   "title": "Save and restore a window",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.newWindow",
+   "page": "/lean/latest/guides/commands/",
+   "title": "Split a pane and send input",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.newWindow",
+   "page": "/lean/latest/guides/compatibility/",
+   "title": "Choose a supported tmux operation",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.paneRef",
+   "page": "/lean/latest/guides/architecture/",
+   "title": "Update a pane shared by two sessions",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.paneRef",
+   "page": "/lean/latest/guides/queries/",
+   "title": "Select panes and save a request",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.pasteBuffer",
+   "page": "/lean/latest/guides/commands/",
+   "title": "Split a pane and send input",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.pasteText",
+   "page": "/lean/latest/guides/commands/",
+   "title": "Split a pane and send input",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.pasteText",
+   "page": "/lean/latest/guides/compatibility/",
+   "title": "Choose a supported tmux operation",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.pasteTextReport",
+   "page": "/lean/latest/guides/cancel/",
+   "title": "Cancel a request and inspect the result",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.pasteTextReport",
+   "page": "/lean/latest/guides/commands/",
+   "title": "Split a pane and send input",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.processField",
+   "page": "/lean/latest/guides/commands/",
+   "title": "Split a pane and send input",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.processField",
+   "page": "/lean/latest/guides/compatibility/",
+   "title": "Choose a supported tmux operation",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.processFields",
+   "page": "/lean/latest/guides/commands/",
+   "title": "Split a pane and send input",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.processFields",
+   "page": "/lean/latest/guides/compatibility/",
+   "title": "Choose a supported tmux operation",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.project",
+   "page": "/lean/latest/guides/layouts/",
+   "title": "Save and restore a window",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.project",
+   "page": "/lean/latest/guides/projections/",
+   "title": "Read pane sizes from a running server",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.project",
+   "page": "/lean/latest/guides/queries/",
+   "title": "Select panes and save a request",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.raw",
+   "page": "/lean/latest/guides/commands/",
+   "title": "Split a pane and send input",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.raw",
+   "page": "/lean/latest/guides/compatibility/",
+   "title": "Choose a supported tmux operation",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.raw",
+   "page": "/lean/latest/guides/layouts/",
+   "title": "Save and restore a window",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.rawBatch",
+   "page": "/lean/latest/guides/commands/",
+   "title": "Split a pane and send input",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.renameBuffer",
+   "page": "/lean/latest/guides/commands/",
+   "title": "Split a pane and send input",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.renameBuffer",
+   "page": "/lean/latest/guides/compatibility/",
+   "title": "Choose a supported tmux operation",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.renameSession",
+   "page": "/lean/latest/guides/commands/",
+   "title": "Split a pane and send input",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.renameSession",
+   "page": "/lean/latest/guides/compatibility/",
+   "title": "Choose a supported tmux operation",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.renameWindow",
+   "page": "/lean/latest/guides/commands/",
+   "title": "Split a pane and send input",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.renameWindow",
+   "page": "/lean/latest/guides/compatibility/",
+   "title": "Choose a supported tmux operation",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.runJob",
+   "page": "/lean/latest/guides/compatibility/",
+   "title": "Choose a supported tmux operation",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.selectLayout",
+   "page": "/lean/latest/guides/compatibility/",
+   "title": "Choose a supported tmux operation",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.setBuffer",
+   "page": "/lean/latest/guides/commands/",
+   "title": "Split a pane and send input",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.setHook",
+   "page": "/lean/latest/guides/commands/",
+   "title": "Split a pane and send input",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.setOption",
+   "page": "/lean/latest/guides/compatibility/",
+   "title": "Choose a supported tmux operation",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.setPaneTitle",
+   "page": "/lean/latest/core/",
+   "title": "tmux client library for Lean",
+   "section": "core"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.setPaneTitle",
+   "page": "/lean/latest/guides/architecture/",
+   "title": "Update a pane shared by two sessions",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.snapshot",
+   "page": "/lean/latest/core/",
+   "title": "tmux client library for Lean",
+   "section": "core"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.snapshot",
+   "page": "/lean/latest/guides/architecture/",
+   "title": "Update a pane shared by two sessions",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.snapshot",
+   "page": "/lean/latest/guides/getting-started/",
+   "title": "Install with Lake and run the examples",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.splitAndSend",
+   "page": "/lean/latest/guides/commands/",
+   "title": "Split a pane and send input",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.unlinkWindow",
+   "page": "/lean/latest/guides/commands/",
+   "title": "Split a pane and send input",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.waitForText",
+   "page": "/lean/latest/guides/commands/",
+   "title": "Split a pane and send input",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.waitForText",
+   "page": "/lean/latest/guides/control/",
+   "title": "Watch pane output",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.waitForText",
+   "page": "/lean/latest/guides/getting-started/",
+   "title": "Install with Lake and run the examples",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.windowLayout",
+   "page": "/lean/latest/guides/layouts/",
+   "title": "Save and restore a window",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.withControl",
+   "page": "/lean/latest/guides/compatibility/",
+   "title": "Choose a supported tmux operation",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.withControl",
+   "page": "/lean/latest/guides/control/",
+   "title": "Watch pane output",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.withControl",
+   "page": "/lean/latest/guides/getting-started/",
+   "title": "Install with Lake and run the examples",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.withControlReport",
+   "page": "/lean/latest/guides/compatibility/",
+   "title": "Choose a supported tmux operation",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.withControlReport",
+   "page": "/lean/latest/guides/control/",
+   "title": "Watch pane output",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.ConnectOptions.executable",
+   "page": "/lean/latest/guides/projections/",
+   "title": "Read pane sizes from a running server",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Control",
+   "page": "/lean/latest/guides/control/",
+   "title": "Watch pane output",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Control.Delivery.bytes",
+   "page": "/lean/latest/guides/control/",
+   "title": "Watch pane output",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Control.Delivery.events",
+   "page": "/lean/latest/guides/control/",
+   "title": "Watch pane output",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Control.Delivery.snapshots",
+   "page": "/lean/latest/guides/control/",
+   "title": "Watch pane output",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Control.encodeLine_roundTrip",
+   "page": "/lean/latest/guides/proofs/",
+   "title": "Check what a selection proves",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Control.listPanes",
+   "page": "/lean/latest/guides/control/",
+   "title": "Watch pane output",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Control.nextEvent",
+   "page": "/lean/latest/guides/control/",
+   "title": "Watch pane output",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Control.nextOutput",
+   "page": "/lean/latest/guides/control/",
+   "title": "Watch pane output",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Control.nextSnapshot",
+   "page": "/lean/latest/guides/control/",
+   "title": "Watch pane output",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Control.Options.delivery",
+   "page": "/lean/latest/guides/control/",
+   "title": "Watch pane output",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Control.Report.result",
+   "page": "/lean/latest/guides/control/",
+   "title": "Watch pane output",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Control.setOutput",
+   "page": "/lean/latest/guides/compatibility/",
+   "title": "Choose a supported tmux operation",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Control.setOutput",
+   "page": "/lean/latest/guides/control/",
+   "title": "Watch pane output",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Control.windowLayout",
+   "page": "/lean/latest/guides/control/",
+   "title": "Watch pane output",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Endpoint.path",
+   "page": "/lean/latest/guides/projections/",
+   "title": "Read pane sizes from a running server",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Error.absent",
+   "page": "/lean/latest/guides/compatibility/",
+   "title": "Choose a supported tmux operation",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Error.absent",
+   "page": "/lean/latest/guides/projections/",
+   "title": "Read pane sizes from a running server",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Error.decode",
+   "page": "/lean/latest/guides/compatibility/",
+   "title": "Choose a supported tmux operation",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Error.invalid",
+   "page": "/lean/latest/guides/control/",
+   "title": "Watch pane output",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Error.observation",
+   "page": "/lean/latest/guides/architecture/",
+   "title": "Update a pane shared by two sessions",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Error.observation",
+   "page": "/lean/latest/guides/projections/",
+   "title": "Read pane sizes from a running server",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Error.stale",
+   "page": "/lean/latest/guides/architecture/",
+   "title": "Update a pane shared by two sessions",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Error.stale",
+   "page": "/lean/latest/guides/commands/",
+   "title": "Split a pane and send input",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Error.stale",
+   "page": "/lean/latest/guides/projections/",
+   "title": "Read pane sizes from a running server",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Error.unsupported",
+   "page": "/lean/latest/guides/commands/",
+   "title": "Split a pane and send input",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Error.unsupported",
+   "page": "/lean/latest/guides/compatibility/",
+   "title": "Choose a supported tmux operation",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Error.unsupported",
+   "page": "/lean/latest/guides/control/",
+   "title": "Watch pane output",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Error.unsupported",
+   "page": "/lean/latest/guides/layouts/",
+   "title": "Save and restore a window",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Error.wrongConnection",
+   "page": "/lean/latest/guides/architecture/",
+   "title": "Update a pane shared by two sessions",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Error.wrongConnection",
+   "page": "/lean/latest/guides/offline/",
+   "title": "Handle zero, one and many matches",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Failure.stage",
+   "page": "/lean/latest/guides/cancel/",
+   "title": "Cancel a request and inspect the result",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Failure.uncertain",
+   "page": "/lean/latest/guides/cancel/",
+   "title": "Cancel a request and inspect the result",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Failure.uncertain",
+   "page": "/lean/latest/guides/control/",
+   "title": "Watch pane output",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Format.decode_panes",
+   "page": "/lean/latest/guides/proofs/",
+   "title": "Check what a selection proves",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Format.paneModal",
+   "page": "/lean/latest/guides/layouts/",
+   "title": "Save and restore a window",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Format.paneModal",
+   "page": "/lean/latest/guides/projections/",
+   "title": "Read pane sizes from a running server",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.HookEntry",
+   "page": "/lean/latest/guides/commands/",
+   "title": "Split a pane and send input",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.HookUpdate.append",
+   "page": "/lean/latest/guides/commands/",
+   "title": "Split a pane and send input",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Layout.floating",
+   "page": "/lean/latest/guides/layouts/",
+   "title": "Save and restore a window",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Layout.panes",
+   "page": "/lean/latest/guides/layouts/",
+   "title": "Save and restore a window",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Layout.parse",
+   "page": "/lean/latest/guides/layouts/",
+   "title": "Save and restore a window",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Layout.tiles",
+   "page": "/lean/latest/guides/layouts/",
+   "title": "Save and restore a window",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.NativeOutput",
+   "page": "/lean/latest/guides/commands/",
+   "title": "Split a pane and send input",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.OnFailure.continueBatch",
+   "page": "/lean/latest/guides/commands/",
+   "title": "Split a pane and send input",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.PanePred.boolIs",
+   "page": "/lean/latest/guides/queries/",
+   "title": "Select panes and save a request",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.PanePred.both",
+   "page": "/lean/latest/guides/queries/",
+   "title": "Select panes and save a request",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.PanePred.clients",
+   "page": "/lean/latest/guides/queries/",
+   "title": "Select panes and save a request",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.PanePred.either",
+   "page": "/lean/latest/guides/queries/",
+   "title": "Select panes and save a request",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.PanePred.eval_normalize",
+   "page": "/lean/latest/guides/queries/",
+   "title": "Select panes and save a request",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.PanePred.links",
+   "page": "/lean/latest/guides/queries/",
+   "title": "Select panes and save a request",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.PanePred.natAtLeast",
+   "page": "/lean/latest/guides/queries/",
+   "title": "Select panes and save a request",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.PanePred.negate",
+   "page": "/lean/latest/guides/queries/",
+   "title": "Select panes and save a request",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.PanePred.sessions",
+   "page": "/lean/latest/guides/queries/",
+   "title": "Select panes and save a request",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.PanePred.textEq",
+   "page": "/lean/latest/guides/queries/",
+   "title": "Select panes and save a request",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.PanePred.textPrefix",
+   "page": "/lean/latest/guides/queries/",
+   "title": "Select panes and save a request",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Percent.checked",
+   "page": "/lean/latest/guides/commands/",
+   "title": "Split a pane and send input",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Plan.run",
+   "page": "/lean/latest/guides/commands/",
+   "title": "Split a pane and send input",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Plan.run",
+   "page": "/lean/latest/guides/getting-started/",
+   "title": "Install with Lake and run the examples",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.PlanReport.current",
+   "page": "/lean/latest/guides/commands/",
+   "title": "Split a pane and send input",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.PlanReport.failure?",
+   "page": "/lean/latest/guides/commands/",
+   "title": "Split a pane and send input",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.PlanReport.results",
+   "page": "/lean/latest/guides/commands/",
+   "title": "Split a pane and send input",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Program.default",
+   "page": "/lean/latest/guides/commands/",
+   "title": "Split a pane and send input",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Program.program",
+   "page": "/lean/latest/guides/commands/",
+   "title": "Split a pane and send input",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Program.shell",
+   "page": "/lean/latest/guides/commands/",
+   "title": "Split a pane and send input",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Protocol.decode_encodeRow",
+   "page": "/lean/latest/guides/proofs/",
+   "title": "Check what a selection proves",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Protocol.feed_chunks",
+   "page": "/lean/latest/guides/proofs/",
+   "title": "Check what a selection proves",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Quantifier.every",
+   "page": "/lean/latest/guides/queries/",
+   "title": "Select panes and save a request",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Quantifier.none",
+   "page": "/lean/latest/guides/queries/",
+   "title": "Select panes and save a request",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Quantifier.some",
+   "page": "/lean/latest/guides/queries/",
+   "title": "Select panes and save a request",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Query.decode",
+   "page": "/lean/latest/guides/queries/",
+   "title": "Select panes and save a request",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Query.encode",
+   "page": "/lean/latest/guides/queries/",
+   "title": "Select panes and save a request",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Query.evaluate",
+   "page": "/lean/latest/guides/queries/",
+   "title": "Select panes and save a request",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Query.explain",
+   "page": "/lean/latest/guides/queries/",
+   "title": "Select panes and save a request",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Query.fetch",
+   "page": "/lean/latest/guides/getting-started/",
+   "title": "Install with Lake and run the examples",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Query.fetch",
+   "page": "/lean/latest/guides/queries/",
+   "title": "Select panes and save a request",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.ScopeReport",
+   "page": "/lean/latest/guides/architecture/",
+   "title": "Update a pane shared by two sessions",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.ScopeReport",
+   "page": "/lean/latest/guides/cancel/",
+   "title": "Cancel a request and inspect the result",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.ScopeReport.body",
+   "page": "/lean/latest/guides/cancel/",
+   "title": "Cancel a request and inspect the result",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.ScopeReport.cleanup",
+   "page": "/lean/latest/guides/cancel/",
+   "title": "Cancel a request and inspect the result",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.ScopeReport.result",
+   "page": "/lean/latest/guides/cancel/",
+   "title": "Cancel a request and inspect the result",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Selection",
+   "page": "/lean/latest/guides/architecture/",
+   "title": "Update a pane shared by two sessions",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Selection.all",
+   "page": "/lean/latest/guides/architecture/",
+   "title": "Update a pane shared by two sessions",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Selection.any",
+   "page": "/lean/latest/guides/architecture/",
+   "title": "Update a pane shared by two sessions",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Selection.filter",
+   "page": "/lean/latest/guides/architecture/",
+   "title": "Update a pane shared by two sessions",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Selection.filter",
+   "page": "/lean/latest/guides/getting-started/",
+   "title": "Install with Lake and run the examples",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Selection.filter",
+   "page": "/lean/latest/guides/queries/",
+   "title": "Select panes and save a request",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Selection.first?",
+   "page": "/lean/latest/guides/architecture/",
+   "title": "Update a pane shared by two sessions",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Selection.first?",
+   "page": "/lean/latest/guides/offline/",
+   "title": "Handle zero, one and many matches",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Selection.matching",
+   "page": "/lean/latest/guides/queries/",
+   "title": "Select panes and save a request",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Selection.matching_normalize",
+   "page": "/lean/latest/guides/getting-started/",
+   "title": "Install with Lake and run the examples",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Selection.matching_normalize",
+   "page": "/lean/latest/guides/queries/",
+   "title": "Select panes and save a request",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Selection.none",
+   "page": "/lean/latest/guides/architecture/",
+   "title": "Update a pane shared by two sessions",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Selection.one",
+   "page": "/lean/latest/guides/architecture/",
+   "title": "Update a pane shared by two sessions",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Selection.one",
+   "page": "/lean/latest/guides/proofs/",
+   "title": "Check what a selection proves",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Selection.one",
+   "page": "/lean/latest/guides/queries/",
+   "title": "Select panes and save a request",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Selection.one?",
+   "page": "/lean/latest/guides/architecture/",
+   "title": "Update a pane shared by two sessions",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Selection.one?",
+   "page": "/lean/latest/guides/proofs/",
+   "title": "Check what a selection proves",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Selection.one?",
+   "page": "/lean/latest/guides/queries/",
+   "title": "Select panes and save a request",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Snapshot.ofListings",
+   "page": "/lean/latest/guides/architecture/",
+   "title": "Update a pane shared by two sessions",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Snapshot.ofListings",
+   "page": "/lean/latest/guides/offline/",
+   "title": "Handle zero, one and many matches",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Snapshot.paneOccurrences",
+   "page": "/lean/latest/guides/architecture/",
+   "title": "Update a pane shared by two sessions",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Snapshot.panes",
+   "page": "/lean/latest/guides/architecture/",
+   "title": "Update a pane shared by two sessions",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Snapshot.panes",
+   "page": "/lean/latest/guides/projections/",
+   "title": "Read pane sizes from a running server",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Snapshot.panes",
+   "page": "/lean/latest/guides/queries/",
+   "title": "Select panes and save a request",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Snapshot.sessionFor?",
+   "page": "/lean/latest/guides/queries/",
+   "title": "Select panes and save a request",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Snapshot.sessionsContaining",
+   "page": "/lean/latest/guides/architecture/",
+   "title": "Update a pane shared by two sessions",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.TooMany.count",
+   "page": "/lean/latest/guides/architecture/",
+   "title": "Update a pane shared by two sessions",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.WindowLink",
+   "page": "/lean/latest/guides/architecture/",
+   "title": "Update a pane shared by two sessions",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.WindowOptions.name",
+   "page": "/lean/latest/guides/commands/",
+   "title": "Split a pane and send input",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.withConnection",
+   "page": "/lean/latest/guides/architecture/",
+   "title": "Update a pane shared by two sessions",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.withConnection",
+   "page": "/lean/latest/guides/compatibility/",
+   "title": "Choose a supported tmux operation",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.withConnection",
+   "page": "/lean/latest/guides/projections/",
+   "title": "Read pane sizes from a running server",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.withConnectionReport",
+   "page": "/lean/latest/guides/architecture/",
+   "title": "Update a pane shared by two sessions",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.withPrivateServer",
+   "page": "/lean/latest/guides/architecture/",
+   "title": "Update a pane shared by two sessions",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.withPrivateServer",
+   "page": "/lean/latest/guides/compatibility/",
+   "title": "Choose a supported tmux operation",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.withPrivateServer",
+   "page": "/lean/latest/guides/getting-started/",
+   "title": "Install with Lake and run the examples",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.withPrivateServerReport",
+   "page": "/lean/latest/guides/architecture/",
+   "title": "Update a pane shared by two sessions",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.withPrivateServerReport",
+   "page": "/lean/latest/guides/cancel/",
+   "title": "Cancel a request and inspect the result",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.withPrivateServerReport",
+   "page": "/lean/latest/guides/commands/",
+   "title": "Split a pane and send input",
+   "section": "guides"
+  },
+  {
    "port": "lisp",
    "symbol": "libtmux",
    "page": "/lisp/latest/guides/getting-started/",
@@ -12175,6 +13645,13 @@
   },
   {
    "port": "lisp",
+   "symbol": "libtmux:fetch-snapshot",
+   "page": "/lisp/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "lisp",
    "symbol": "libtmux:fetch-windows",
    "page": "/lisp/latest/concepts/captures/",
    "title": "Captures and identity",
@@ -12546,6 +14023,13 @@
   },
   {
    "port": "lisp",
+   "symbol": "libtmux:panes",
+   "page": "/lisp/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "lisp",
    "symbol": "libtmux:paste-buffer",
    "page": "/lisp/latest/guides/operations/",
    "title": "Explicit operations",
@@ -12904,6 +14388,13 @@
   {
    "port": "lisp",
    "symbol": "libtmux:split-pane",
+   "page": "/lisp/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "lisp",
+   "symbol": "libtmux:split-pane",
    "page": "/lisp/latest/guides/operations/",
    "title": "Explicit operations",
    "section": "guides"
@@ -13113,6 +14604,13 @@
   },
   {
    "port": "lisp",
+   "symbol": "libtmux:with-daemon",
+   "page": "/lisp/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "lisp",
    "symbol": "libtmux.control:await-request",
    "page": "/lisp/latest/guides/getting-started/",
    "title": "Getting started",
@@ -13233,6 +14731,13 @@
   {
    "port": "lisp",
    "symbol": "libtmux.query:explain",
+   "page": "/lisp/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "lisp",
+   "symbol": "libtmux.query:explain",
    "page": "/lisp/latest/guides/queries/",
    "title": "Native queries",
    "section": "guides"
@@ -13340,6 +14845,13 @@
    "symbol": "libtmux.query:required-relations",
    "page": "/lisp/latest/guides/queries/",
    "title": "Native queries",
+   "section": "guides"
+  },
+  {
+   "port": "lisp",
+   "symbol": "libtmux.query:where",
+   "page": "/lisp/latest/guides/getting-started/",
+   "title": "Getting started",
    "section": "guides"
   },
   {
@@ -13453,6 +14965,13 @@
    "page": "/lisp/latest/workspace/legacy-guide/",
    "title": "Legacy workspace topology guide",
    "section": "workspace"
+  },
+  {
+   "port": "lisp",
+   "symbol": "libtmux.workspace:plan-workspace",
+   "page": "/lisp/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
   },
   {
    "port": "lisp",
@@ -19168,6 +20687,13 @@
   },
   {
    "port": "ruby",
+   "symbol": "LibTmux::Async::Server#capabilities",
+   "page": "/ruby/latest/guides/async/",
+   "title": "Async",
+   "section": "guides"
+  },
+  {
+   "port": "ruby",
    "symbol": "LibTmux::Async::Server#open_control",
    "page": "/ruby/latest/guides/async/",
    "title": "Async",
@@ -19225,6 +20751,13 @@
   {
    "port": "ruby",
    "symbol": "LibTmux::Cancellation",
+   "page": "/ruby/latest/guides/core/",
+   "title": "Server bindings",
+   "section": "guides"
+  },
+  {
+   "port": "ruby",
+   "symbol": "LibTmux::Cancellation.new",
    "page": "/ruby/latest/guides/core/",
    "title": "Server bindings",
    "section": "guides"
@@ -19736,6 +21269,13 @@
   {
    "port": "ruby",
    "symbol": "LibTmux::Pane#send_text",
+   "page": "/ruby/latest/guides/core/",
+   "title": "Server bindings",
+   "section": "guides"
+  },
+  {
+   "port": "ruby",
+   "symbol": "LibTmux::Pane#send_text",
    "page": "/ruby/latest/guides/getting-started/",
    "title": "Getting started",
    "section": "guides"
@@ -19750,6 +21290,20 @@
   {
    "port": "ruby",
    "symbol": "LibTmux::Pane#split",
+   "page": "/ruby/latest/guides/core/",
+   "title": "Server bindings",
+   "section": "guides"
+  },
+  {
+   "port": "ruby",
+   "symbol": "LibTmux::Pane#split",
+   "page": "/ruby/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "ruby",
+   "symbol": "LibTmux::Pane#wait_for_text",
    "page": "/ruby/latest/guides/core/",
    "title": "Server bindings",
    "section": "guides"
@@ -19924,6 +21478,27 @@
   },
   {
    "port": "ruby",
+   "symbol": "LibTmux::Server#capabilities",
+   "page": "/ruby/latest/guides/core/",
+   "title": "Server bindings",
+   "section": "guides"
+  },
+  {
+   "port": "ruby",
+   "symbol": "LibTmux::Server#capabilities",
+   "page": "/ruby/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "ruby",
+   "symbol": "LibTmux::Server#explain_panes",
+   "page": "/ruby/latest/guides/core/",
+   "title": "Server bindings",
+   "section": "guides"
+  },
+  {
+   "port": "ruby",
    "symbol": "LibTmux::Server#explain_panes",
    "page": "/ruby/latest/guides/getting-started/",
    "title": "Getting started",
@@ -19952,6 +21527,13 @@
   },
   {
    "port": "ruby",
+   "symbol": "LibTmux::Server#list_sessions",
+   "page": "/ruby/latest/guides/core/",
+   "title": "Server bindings",
+   "section": "guides"
+  },
+  {
+   "port": "ruby",
    "symbol": "LibTmux::Server#list_windows",
    "page": "/ruby/latest/guides/core/",
    "title": "Server bindings",
@@ -19966,9 +21548,23 @@
   },
   {
    "port": "ruby",
+   "symbol": "LibTmux::Server#new_session",
+   "page": "/ruby/latest/guides/core/",
+   "title": "Server bindings",
+   "section": "guides"
+  },
+  {
+   "port": "ruby",
    "symbol": "LibTmux::Server#open_control",
    "page": "/ruby/latest/guides/core/",
    "title": "Server bindings",
+   "section": "guides"
+  },
+  {
+   "port": "ruby",
+   "symbol": "LibTmux::Server#open_control",
+   "page": "/ruby/latest/guides/getting-started/",
+   "title": "Getting started",
    "section": "guides"
   },
   {
@@ -19980,9 +21576,37 @@
   },
   {
    "port": "ruby",
+   "symbol": "LibTmux::Server#run_group",
+   "page": "/ruby/latest/guides/core/",
+   "title": "Server bindings",
+   "section": "guides"
+  },
+  {
+   "port": "ruby",
+   "symbol": "LibTmux::Server#run_group",
+   "page": "/ruby/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "ruby",
+   "symbol": "LibTmux::Server#search_panes",
+   "page": "/ruby/latest/guides/core/",
+   "title": "Server bindings",
+   "section": "guides"
+  },
+  {
+   "port": "ruby",
    "symbol": "LibTmux::Server#search_panes",
    "page": "/ruby/latest/guides/getting-started/",
    "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "ruby",
+   "symbol": "LibTmux::Server#snapshot",
+   "page": "/ruby/latest/guides/core/",
+   "title": "Server bindings",
    "section": "guides"
   },
   {
@@ -20030,6 +21654,13 @@
   {
    "port": "ruby",
    "symbol": "LibTmux::Session#new_window",
+   "page": "/ruby/latest/guides/core/",
+   "title": "Server bindings",
+   "section": "guides"
+  },
+  {
+   "port": "ruby",
+   "symbol": "LibTmux::Session#options",
    "page": "/ruby/latest/guides/core/",
    "title": "Server bindings",
    "section": "guides"

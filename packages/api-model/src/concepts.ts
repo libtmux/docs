@@ -1,4 +1,5 @@
 import type { ApiSymbol } from './model.ts'
+import { registerLeanConcepts } from './languages/lean-concepts.ts'
 
 /** Source-verified relationships across ports; similar spelling does not prove matching behavior. */
 export interface Concept {
@@ -4246,6 +4247,8 @@ for (const [id, reason] of Object.entries({
   'load-buffer': 'Read file bytes with native Raku I/O and pass them to Buffers.put.',
   'save-buffer': 'Acquire bytes with Buffers.get and write them with native Raku I/O.',
 })) (CONCEPTS[id]!.absent ??= {}).raku = reason
+
+registerLeanConcepts(CONCEPTS)
 
 for (const concept of Object.values(CONCEPTS)) {
   concept.absent ??= {}

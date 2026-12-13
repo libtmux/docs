@@ -596,5 +596,31 @@
       "solid": "#0000b0",
       "onSolid": "#ffffff"
     }
+  },
+  "lean": {
+    "name": "Lean",
+    "color": "#3d6ac9",
+    "light": {
+      "background": "#fafbfc",
+      "surface": "#f3f5f7",
+      "hover": "#e9edf1",
+      "border": "#d6dce3",
+      "text": "#202830",
+      "muted": "#53606d",
+      "link": "#1b305a",
+      "solid": "#1b305a",
+      "onSolid": "#ffffff"
+    },
+    "dark": {
+      "background": "#15191d",
+      "surface": "#1c2229",
+      "hover": "#29323d",
+      "border": "#3e4a57",
+      "text": "#e7edf3",
+      "muted": "#b7c1cd",
+      "link": "#c0cff1",
+      "solid": "#1b305a",
+      "onSolid": "#ffffff"
+    }
   }
 }
