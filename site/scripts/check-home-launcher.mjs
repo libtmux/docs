@@ -368,9 +368,12 @@ export async function checkHomeLauncher(browser, base) {
         assert.equal(await panel.locator('[data-home-view]:visible').count(), 1, `${proof.port}/${view}: exactly one complete program is shown`)
         assert(await selected.isVisible(), `${proof.port}/${view}: the selected program is shown`)
         const binding = view === 'full' ? proof : proof.variants[view]
-        // The player draws one Copy for the program, in the toolbar below the code, whether or not the program has choices.
+        // The player draws one Copy in the toolbar below the code; an example without a player uses Expressive Code's own Copy button.
+        const copyButton = await panel.evaluate((element) => element.hasAttribute('data-player'))
+          ? panel.locator('.home-example-toolbar .core-copy')
+          : selected.locator('[data-code]')
         await page.evaluate(() => { window.__homeCopiedPrompt = null })
-        await panel.locator('.home-example-toolbar .core-copy').click()
+        await copyButton.click()
         await page.waitForFunction(() => window.__homeCopiedPrompt, undefined, { timeout: 3000 }).catch(() => assert.fail(`${proof.port}/${view}: Copy wrote nothing`))
         const codeText = await page.evaluate(() => window.__homeCopiedPrompt)
         assert.equal(hash(codeText), binding.excerptSha256, `${proof.port}/${view}: Copy writes the exact visible program`)
