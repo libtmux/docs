@@ -842,7 +842,9 @@ describe('the player component', () => {
     const open = String.raw`\.core-step-group:is\(:hover,\s*:focus-within,\s*\[data-open\]\):not\(\[data-closed\]\)`
     expect(css, 'hover, focus or a tap expands shared steps into a numbered pill').toMatch(new RegExp(`${open} \\{[^}]*width:\\s*max-content;`))
     expect(css, 'an open pill\'s chips are --core-chip square with 10.5px numbers (record 0051)').toMatch(new RegExp(`${open} > \\.core-step \\{[^}]*width: var\\(--core-chip\\);\\s*height: var\\(--core-chip\\);[^}]*font:\\s*600 0\\.65625rem`))
-    expect(css, 'a marker\'s hit area is --core-hit wide and its line tall, so neighbours never overlap').toMatch(/\.core-step::after \{[^}]*inset-block: 0;\s*inset-inline: calc\(\(var\(--gutter-w\) - var\(--core-hit\)\) \/ 2\);/)
+    expect(css, 'the target can only hang as far out as the page gutter').toContain('--core-hit-start: calc(var(--gutter-w) / 2 - min(var(--core-hit) / 2, var(--code-hang-room, 1rem)));')
+    expect(css, 'a marker and a closed group have the same target, one line tall').toMatch(/\.core-step::after,\s*\.expressive-code \.core-step-group::after \{[^}]*inset-block: 0;\s*inset-inline-start: var\(--core-hit-start\);\s*width: var\(--core-hit\);/)
+    expect(css, 'a tap anywhere in the closed group reaches a step').toMatch(/\.core-step-group > \.core-step \{[^}]*inset-inline-start: var\(--core-hit-start\);\s*width: var\(--core-hit\);/)
     expect(css, '24px on a fine pointer').toMatch(/--core-hit: 1\.5rem;\s*--core-chip: 1\.5rem;/)
     expect(css, '44px on a coarse one').toMatch(/@media \(pointer: coarse\) \{\s*\.home-example-player \{\s*--core-hit: var\(--touch-target\);\s*--core-chip: var\(--touch-target\);/)
     expect(css, 'the lines themselves never pad for the rail').not.toMatch(/\.ec-line > \.code \{[^}]*padding-inline-start/)
