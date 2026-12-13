@@ -71,10 +71,12 @@ export interface ChannelForm extends InstallForm {
  * Pre-release is offered when the newest version the registry carries is one:
  * the form pins that version because the resolvers skip a pre-release
  * otherwise, and beside a final release there is no pre-release to name. From
- * Git is offered where the form can be filled, which is every port with a tag
- * and any port whose form names a fixed ref.
+ * Git is offered when the form names a tag or fixed ref. A source-only
+ * project already installs its tested Git revision through the primary
+ * command. There is no release channel to switch to.
  */
 export function channelForms(port: Port, entry: RegistryEntry): ChannelForm[] {
+  if (port.installRevision && entry.status === 'unpublished') return []
   const channels: ChannelForm[] = []
   const { prerelease, git } = port.installForms
   if (entry.status === 'prerelease' && entry.version) {

@@ -23,6 +23,9 @@ function copied(file: string) {
 
 describe.runIf(SITE_BUILT || (selected && !ASSEMBLY_RUNNING && process.env.LIBTMUX_DOCS_TEST_SOURCE_ONLY !== '1'))('Lean publication', () => {
   it('offers the tested Lake dependency and every file of the linked-pane program', () => {
+    // The release picker otherwise offers a second copy of the same
+    // dependency and describes a registry release that does not exist.
+    expect(read('index.html').match(/<button\b[^>]*\bdata-pkg-channel=/g)).toBeNull()
     const landing = copied('index.html')
     const guide = copied('guides/getting-started/index.html')
     const dependency = { name: 'libtmux', git: 'https://github.com/libtmux/libtmux-lean.git', rev: LEAN_REVISION }
