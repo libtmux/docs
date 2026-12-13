@@ -726,6 +726,21 @@
       "heading": "25.1. Lake 🔗"
     },
     {
+      "label": "`lake-manifest.json`",
+      "url": "https://lean-lang.org/doc/reference/4.36.0/Build-Tools-and-Distribution/Lake/#--tech-term-manifest",
+      "heading": "#--tech-term-manifest"
+    },
+    {
+      "label": "`lakefile.toml`",
+      "url": "https://lean-lang.org/doc/reference/4.36.0/Build-Tools-and-Distribution/Lake/#--tech-term-package-configuration",
+      "heading": "#--tech-term-package-configuration"
+    },
+    {
+      "label": "`lean-toolchain`",
+      "url": "https://lean-lang.org/doc/reference/4.36.0/Build-Tools-and-Distribution/Managing-Toolchains-with-Elan/#--tech-term-toolchain-file",
+      "heading": "#--tech-term-toolchain-file"
+    },
+    {
       "label": "Lean definitions",
       "url": "https://lean-lang.org/doc/reference/4.36.0/Definitions/",
       "heading": "7. Definitions 🔗"

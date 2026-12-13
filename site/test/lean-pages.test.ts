@@ -40,6 +40,57 @@ describe.runIf(SITE_BUILT || (selected && !ASSEMBLY_RUNNING && process.env.LIBTM
     expect(landing).toContain(examples.lean.expectedOutput.trimEnd())
   })
 
+  it('links each guide to the declaration it uses, including similarly named report fields', () => {
+    const cases = {
+      architecture: ['ScopeReport', 'Selection.first?', 'Selection.one', 'Selection.one?', 'Selection.none', 'TooMany.count'],
+      cancel: ['Failure.stage', 'Failure.uncertain', 'ScopeReport.body', 'ScopeReport.cleanup', 'ScopeReport.result'],
+      commands: ['Percent.checked', 'Cells.checked'],
+      control: [
+        'Control.Delivery.events', 'Control.Delivery.bytes', 'Control.Delivery.snapshots', 'Control.Report.result',
+        'Control.nextEvent', 'Control.nextOutput', 'Control.nextSnapshot',
+      ],
+      layouts: ['Connection.windowLayout'],
+      queries: [
+        'Selection.filter', 'Query.fetch', 'Query.evaluate', 'Selection.matching', 'Query.encode', 'Query.decode',
+        'PanePred.sessions', 'PanePred.clients', 'Quantifier.none', 'PanePred.textPrefix', 'PanePred.natAtLeast',
+        'PanePred.eval_normalize', 'Selection.matching_normalize',
+      ],
+    }
+    for (const [guide, names] of Object.entries(cases)) {
+      const html = read(`guides/${guide}/index.html`)
+      const md = read(`guides/${guide}/index.md`)
+      for (const name of names) {
+        const { slug } = reference.symbols.find((s) => s.id === `Tmux.${name}`)!
+        const route = `reference/${slug}/`
+        const link = html.split(`href="../../${route}"`)[1]?.split('</a>')[0]
+        expect.soft(link?.includes(`<code>${name}</code>`), `${guide} → ${name}`).toBe(true)
+        const destination = `https://libtmux.org${base}${route}`
+        expect.soft(md.includes('[`' + name + '`](' + destination + ')'), `${guide}.md → ${name}`).toBe(true)
+      }
+    }
+  })
+
+  it('keeps Except results and downstream project files out of the library reference', () => {
+    for (const ext of ['html', 'md']) {
+      const architecture = read(`guides/architecture/index.${ext}`)
+      const cancel = read(`guides/cancel/index.${ext}`)
+      const install = read(`guides/getting-started/index.${ext}`)
+      const result = ext === 'html' ? '<code>.ok (some row)</code>' : '`.ok (some row)`'
+      expect.soft(architecture.includes(result)).toBe(true)
+      expect.soft(architecture.includes('/reference/tmux-control-block-ok/')).toBe(false)
+      for (const guide of [architecture, cancel]) expect.soft(guide.includes('/reference/tmux-control-report')).toBe(false)
+      const manual = 'https://lean-lang.org/doc/reference/4.36.0/Build-Tools-and-Distribution/'
+      for (const [file, definition] of [
+        ['lakefile.toml', 'Lake/#--tech-term-package-configuration'],
+        ['lean-toolchain', 'Managing-Toolchains-with-Elan/#--tech-term-toolchain-file'],
+        ['lake-manifest.json', 'Lake/#--tech-term-manifest'],
+      ] as const) {
+        expect.soft(install.includes(`/blob/${LEAN_REVISION}/${file}`), file).toBe(false)
+        expect.soft(install.includes(manual + definition), file).toBe(true)
+      }
+    }
+  })
+
   it('connects the proof guide, its assumptions and the command theorem in both directions', () => {
     const guide = read('guides/proofs/index.html')
     const theorem = reference.symbols.find((s) => s.id === 'Tmux.Command.argv_roundTrip')!

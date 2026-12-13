@@ -84,6 +84,11 @@ export function leanNames(text: string) {
   return text.matchAll(/"(?:\\.|[^"\\])*"|(?<![\p{L}\p{M}\p{N}_'.])(?:«[^»]+»|[\p{L}_][\p{L}\p{M}\p{N}_'?!]*)(?:\.(?:«[^»]+»|[\p{L}\p{M}\p{N}_'?!]+))*/gu)
 }
 
+/** A prose span can name one declaration, including any escaped components. */
+export function isLeanName(text: string): boolean {
+  return !text.startsWith('"') && leanNames(text).next().value?.[0] === text
+}
+
 /**
  * Link only exported library names from this declaration's dependencies.
  * Reviewed standard types have separate destinations in the pinned manual.

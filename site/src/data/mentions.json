@@ -11790,6 +11790,13 @@
   },
   {
    "port": "lean",
+   "symbol": "Tmux.Cells.checked",
+   "page": "/lean/latest/guides/commands/",
+   "title": "Split a pane and send input",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
    "symbol": "Tmux.Command.argv_roundTrip",
    "page": "/lean/latest/guides/proofs/",
    "title": "Check what a selection proves",
@@ -12175,6 +12182,13 @@
   },
   {
    "port": "lean",
+   "symbol": "Tmux.Connection.windowLayout",
+   "page": "/lean/latest/guides/layouts/",
+   "title": "Save and restore a window",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
    "symbol": "Tmux.Connection.withControl",
    "page": "/lean/latest/guides/compatibility/",
    "title": "Choose a supported tmux operation",
@@ -12217,9 +12231,9 @@
   },
   {
    "port": "lean",
-   "symbol": "Tmux.Control.Block.ok",
-   "page": "/lean/latest/guides/architecture/",
-   "title": "Update a pane shared by two sessions",
+   "symbol": "Tmux.Control.Delivery.bytes",
+   "page": "/lean/latest/guides/control/",
+   "title": "Watch pane output",
    "section": "guides"
   },
   {
@@ -12276,34 +12290,6 @@
    "symbol": "Tmux.Control.Options.delivery",
    "page": "/lean/latest/guides/control/",
    "title": "Watch pane output",
-   "section": "guides"
-  },
-  {
-   "port": "lean",
-   "symbol": "Tmux.Control.Report",
-   "page": "/lean/latest/guides/architecture/",
-   "title": "Update a pane shared by two sessions",
-   "section": "guides"
-  },
-  {
-   "port": "lean",
-   "symbol": "Tmux.Control.Report.body",
-   "page": "/lean/latest/guides/cancel/",
-   "title": "Cancel a request and inspect the result",
-   "section": "guides"
-  },
-  {
-   "port": "lean",
-   "symbol": "Tmux.Control.Report.cleanup",
-   "page": "/lean/latest/guides/cancel/",
-   "title": "Cancel a request and inspect the result",
-   "section": "guides"
-  },
-  {
-   "port": "lean",
-   "symbol": "Tmux.Control.Report.result",
-   "page": "/lean/latest/guides/cancel/",
-   "title": "Cancel a request and inspect the result",
    "section": "guides"
   },
   {
@@ -12434,6 +12420,13 @@
   },
   {
    "port": "lean",
+   "symbol": "Tmux.Failure.stage",
+   "page": "/lean/latest/guides/cancel/",
+   "title": "Cancel a request and inspect the result",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
    "symbol": "Tmux.Failure.uncertain",
    "page": "/lean/latest/guides/cancel/",
    "title": "Cancel a request and inspect the result",
@@ -12539,7 +12532,21 @@
   },
   {
    "port": "lean",
+   "symbol": "Tmux.PanePred.clients",
+   "page": "/lean/latest/guides/queries/",
+   "title": "Select panes and save a request",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
    "symbol": "Tmux.PanePred.either",
+   "page": "/lean/latest/guides/queries/",
+   "title": "Select panes and save a request",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.PanePred.eval_normalize",
    "page": "/lean/latest/guides/queries/",
    "title": "Select panes and save a request",
    "section": "guides"
@@ -12567,6 +12574,13 @@
   },
   {
    "port": "lean",
+   "symbol": "Tmux.PanePred.sessions",
+   "page": "/lean/latest/guides/queries/",
+   "title": "Select panes and save a request",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
    "symbol": "Tmux.PanePred.textEq",
    "page": "/lean/latest/guides/queries/",
    "title": "Select panes and save a request",
@@ -12577,6 +12591,13 @@
    "symbol": "Tmux.PanePred.textPrefix",
    "page": "/lean/latest/guides/queries/",
    "title": "Select panes and save a request",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Percent.checked",
+   "page": "/lean/latest/guides/commands/",
+   "title": "Split a pane and send input",
    "section": "guides"
   },
   {
@@ -12651,6 +12672,13 @@
   },
   {
    "port": "lean",
+   "symbol": "Tmux.Quantifier.none",
+   "page": "/lean/latest/guides/queries/",
+   "title": "Select panes and save a request",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
    "symbol": "Tmux.Quantifier.some",
    "page": "/lean/latest/guides/queries/",
    "title": "Select panes and save a request",
@@ -12665,7 +12693,28 @@
   },
   {
    "port": "lean",
+   "symbol": "Tmux.Query.encode",
+   "page": "/lean/latest/guides/queries/",
+   "title": "Select panes and save a request",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Query.evaluate",
+   "page": "/lean/latest/guides/queries/",
+   "title": "Select panes and save a request",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
    "symbol": "Tmux.Query.explain",
+   "page": "/lean/latest/guides/queries/",
+   "title": "Select panes and save a request",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Query.fetch",
    "page": "/lean/latest/guides/queries/",
    "title": "Select panes and save a request",
    "section": "guides"
@@ -12675,6 +12724,41 @@
    "symbol": "Tmux.Query.panes",
    "page": "/lean/latest/guides/getting-started/",
    "title": "Install with Lake and count active panes",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.ScopeReport",
+   "page": "/lean/latest/guides/architecture/",
+   "title": "Update a pane shared by two sessions",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.ScopeReport",
+   "page": "/lean/latest/guides/cancel/",
+   "title": "Cancel a request and inspect the result",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.ScopeReport.body",
+   "page": "/lean/latest/guides/cancel/",
+   "title": "Cancel a request and inspect the result",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.ScopeReport.cleanup",
+   "page": "/lean/latest/guides/cancel/",
+   "title": "Cancel a request and inspect the result",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.ScopeReport.result",
+   "page": "/lean/latest/guides/cancel/",
+   "title": "Cancel a request and inspect the result",
    "section": "guides"
   },
   {
@@ -12714,6 +12798,13 @@
   },
   {
    "port": "lean",
+   "symbol": "Tmux.Selection.filter",
+   "page": "/lean/latest/guides/queries/",
+   "title": "Select panes and save a request",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
    "symbol": "Tmux.Selection.first?",
    "page": "/lean/latest/guides/architecture/",
    "title": "Update a pane shared by two sessions",
@@ -12724,6 +12815,34 @@
    "symbol": "Tmux.Selection.first?",
    "page": "/lean/latest/guides/offline/",
    "title": "Handle zero, one and many matches",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Selection.matching",
+   "page": "/lean/latest/guides/queries/",
+   "title": "Select panes and save a request",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Selection.matching_normalize",
+   "page": "/lean/latest/guides/getting-started/",
+   "title": "Install with Lake and count active panes",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Selection.matching_normalize",
+   "page": "/lean/latest/guides/queries/",
+   "title": "Select panes and save a request",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Selection.none",
+   "page": "/lean/latest/guides/architecture/",
+   "title": "Update a pane shared by two sessions",
    "section": "guides"
   },
   {
@@ -12805,6 +12924,13 @@
   },
   {
    "port": "lean",
+   "symbol": "Tmux.Snapshot.panes",
+   "page": "/lean/latest/guides/queries/",
+   "title": "Select panes and save a request",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
    "symbol": "Tmux.Snapshot.sessionFor?",
    "page": "/lean/latest/guides/queries/",
    "title": "Select panes and save a request",
@@ -12822,6 +12948,13 @@
    "symbol": "Tmux.TmuxIO.run",
    "page": "/lean/latest/guides/getting-started/",
    "title": "Install with Lake and count active panes",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.TooMany.count",
+   "page": "/lean/latest/guides/architecture/",
+   "title": "Update a pane shared by two sessions",
    "section": "guides"
   },
   {
@@ -12854,6 +12987,13 @@
   },
   {
    "port": "lean",
+   "symbol": "Tmux.withConnectionReport",
+   "page": "/lean/latest/guides/architecture/",
+   "title": "Update a pane shared by two sessions",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
    "symbol": "Tmux.withPrivateServer",
    "page": "/lean/latest/guides/architecture/",
    "title": "Update a pane shared by two sessions",
@@ -12871,6 +13011,13 @@
    "symbol": "Tmux.withPrivateServer",
    "page": "/lean/latest/guides/getting-started/",
    "title": "Install with Lake and count active panes",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.withPrivateServerReport",
+   "page": "/lean/latest/guides/architecture/",
+   "title": "Update a pane shared by two sessions",
    "section": "guides"
   },
   {

@@ -94,7 +94,7 @@
   ],
   "port": "lean",
   "repo": "libtmux/libtmux-lean",
-  "revision": "0aea2eef9538c004e838ec6c32cae6aea3820200",
+  "revision": "0dd905868f209f466d6714fe4b905510e0362d3d",
   "schemaVersion": 1,
   "symbols": {
     "Tmux.Connection.applyLayout": [

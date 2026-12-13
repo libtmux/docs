@@ -4,7 +4,7 @@ import { symbolEntries, type InventoryEntry } from './inventory.ts'
 import type { ApiProduct, ApiSource, ApiSymbol, Param, Signature, SymbolKind, TypeParameter } from './model.ts'
 import { cargoFeatureHref, documentedFeature } from './cargo-features.ts'
 import { builtinHref, CURATED_BEFORE_INVENTORY, ELIXIR_STDLIB_MODULES, elixirStdlibHref, NOT_THE_JDKS } from './builtins.ts'
-import { leanNames } from './languages/lean.ts'
+import { isLeanName, leanNames } from './languages/lean.ts'
 import { neverLinks } from './never-links.ts'
 import { qualifiedNameOf } from './modules.ts'
 import { findTopLevel, splitTopLevel, typeParametersOf } from './type-params.ts'
@@ -1248,7 +1248,7 @@ export class SymbolIndex {
       if (span.kind !== 'ref') return span
       // A Lean term such as `.ok none` is one literal. Resolving each word separately
       // can send readers to an unrelated field named `ok` and the predicate `Selection.none`.
-      if (this.lang === 'lean' && (/^\./.test(span.target) || /\s/.test(span.target) && !span.target.includes('«'))) {
+      if (this.lang === 'lean' && !isLeanName(span.target)) {
         return { kind: 'code' as const, text: span.label }
       }
       const resolved = this.resolve(span.target, span.role, context)
