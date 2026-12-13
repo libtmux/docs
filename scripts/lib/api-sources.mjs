@@ -133,6 +133,12 @@ export const PRELUDE_MACROS = new Set(['std', 'core', 'alloc'])
 
 /** What each port means by a bare name it imports, as the owner the name's page is under. */
 export const BARE_OWNERS = Object.fromEntries(Object.entries({
+  // These names live at Lean's root. Qualified names such as IO.Ref and
+  // System.FilePath must still agree with the owner shown in the signature.
+  lean: { '': [
+    'Array', 'BaseIO', 'Bool', 'ByteArray', 'Char', 'Decidable', 'EIO', 'Except', 'Functor',
+    'IO', 'Id', 'Int', 'List', 'Nat', 'Option', 'Seq', 'String', 'UInt8', 'UInt16', 'UInt32', 'Unit',
+  ] },
   ocaml: { '': ['Iarray', 'List', 'Seq', 'Unix'] },
   erlang: {
     // OTP's predefined types are available without a module qualifier.

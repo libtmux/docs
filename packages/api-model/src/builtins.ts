@@ -23,6 +23,9 @@
 const dotnet = (page: string) => `https://learn.microsoft.com/dotnet/api/${page}`
 const rust = (page: string) => `https://doc.rust-lang.org/std/${page}`
 const go = (page: string) => `https://pkg.go.dev/${page}`
+// The manual's Verso.Genre.Manual.doc index assigns the same anchor to
+// a type and its constructors. Follow that index for the pinned toolchain.
+const lean = (page: string) => `https://lean-lang.org/doc/reference/4.36.0/${page}`
 const cpp = (page: string) => `https://en.cppreference.com/cpp/${page}`
 const swift = (page: string) => `https://developer.apple.com/documentation/swift/${page}`
 const mdn = (page: string) =>
@@ -156,6 +159,34 @@ const ELIXIR_BUILTIN_TYPES = [
 export const BUILTINS: Record<string, Record<string, string>> = {
   erlang: {
     'erl_error:format_exception/3': 'https://www.erlang.org/doc/apps/stdlib/erl_error.html#format_exception/3',
+  },
+  lean: {
+    Array: lean('Basic-Types/Arrays/#Array___mk'),
+    BaseIO: lean('IO/Logical-Model/#BaseIO'),
+    Bool: lean('Basic-Types/Booleans/#Bool___false'),
+    ByteArray: lean('Basic-Types/Byte-Arrays/#ByteArray___mk'),
+    Char: lean('Basic-Types/Characters/#Char___mk'),
+    Decidable: lean('Type-Classes/Basic-Classes/#Decidable___intro'),
+    EIO: lean('IO/Logical-Model/#EIO'),
+    Except: lean('Functors___-Monads-and--do--Notation/Varieties-of-Monads/#Except___error'),
+    Functor: lean('Functors___-Monads-and--do--Notation/#Functor___mk'),
+    IO: lean('IO/Logical-Model/#IO'),
+    'IO.Ref': lean('IO/Mutable-References/#IO___Ref'),
+    Id: lean('Functors___-Monads-and--do--Notation/Varieties-of-Monads/#Id'),
+    Int: lean('Basic-Types/Integers/#Int___ofNat'),
+    List: lean('Basic-Types/Linked-Lists/#List___nil'),
+    Nat: lean('Basic-Types/Natural-Numbers/#Nat___zero'),
+    Option: lean('Basic-Types/Optional-Values/#Option___none'),
+    Prop: lean('The-Type-System/Universes/'),
+    Seq: lean('Functors___-Monads-and--do--Notation/#Seq___mk'),
+    'Std.Iter': lean('Iterators/Iterator-Definitions/#Std___Iter___mk'),
+    String: lean('Basic-Types/Strings/#String___ofByteArray'),
+    'System.FilePath': lean('IO/Files___-File-Handles___-and-Streams/#System___FilePath___mk'),
+    Type: lean('The-Type-System/Universes/'),
+    UInt16: lean('Basic-Types/Fixed-Precision-Integers/#UInt16___ofBitVec'),
+    UInt32: lean('Basic-Types/Fixed-Precision-Integers/#UInt32___ofBitVec'),
+    UInt8: lean('Basic-Types/Fixed-Precision-Integers/#UInt8___ofBitVec'),
+    Unit: lean('Basic-Types/The-Unit-Type/#Unit'),
   },
   raku: {
     Promise: 'https://docs.raku.org/type/Promise',

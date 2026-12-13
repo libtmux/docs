@@ -711,6 +711,26 @@
       "heading": "Properties"
     },
     {
+      "label": "Lake",
+      "url": "https://lean-lang.org/doc/reference/4.36.0/Build-Tools-and-Distribution/Lake/",
+      "heading": "25.1. Lake 🔗"
+    },
+    {
+      "label": "Lean definitions",
+      "url": "https://lean-lang.org/doc/reference/4.36.0/Definitions/",
+      "heading": "7. Definitions 🔗"
+    },
+    {
+      "label": "Inductive types",
+      "url": "https://lean-lang.org/doc/reference/4.36.0/The-Type-System/Inductive-Types/",
+      "heading": "4.4. Inductive Types 🔗"
+    },
+    {
+      "label": "Lean type classes",
+      "url": "https://lean-lang.org/doc/reference/4.36.0/Type-Classes/",
+      "heading": "10. Type Classes 🔗"
+    },
+    {
       "label": "`$_.Exception`",
       "url": "https://learn.microsoft.com/en-us/dotnet/api/system.management.automation.errorrecord.exception?view=powershellsdk-7.4.0",
       "heading": "System.Management.Automation.ErrorRecord.Exception"
