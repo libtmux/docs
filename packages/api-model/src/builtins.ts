@@ -520,6 +520,10 @@ export const BUILTINS: Record<string, Record<string, string>> = {
     ExceptionInfo: 'https://github.com/clojure/clojure/blob/clojure-1.12.6/src/jvm/clojure/lang/ExceptionInfo.java',
     'core.async': 'https://github.com/clojure/core.async',
   },
+  ruby: Object.fromEntries([
+    'ArgumentError', 'Array', 'Enumerable', 'Enumerator', 'Exception', 'Float', 'Hash',
+    'IO', 'Integer', 'Numeric', 'Range', 'String', 'Symbol',
+  ].map((name) => [name, `https://docs.ruby-lang.org/en/3.4/${name}.html`])),
   // Lua's eight value types share one section of the manual; `integer` is
   // the subtype 5.3 added and LuaLS spells separately. `any` is a LuaLS
   // annotation type, with no counterpart in the language. LuaLS's `unknown`

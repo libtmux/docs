@@ -262,9 +262,25 @@ describe('standard types in product signatures', () => {
     expect(linked).toMatchObject({ href, external: true })
   })
 
+  it('links the core classes and modules in Ruby annotations', () => {
+    const index = new SymbolIndex([], () => '#', 'ruby')
+    for (const name of [
+      'ArgumentError', 'Array', 'Enumerable', 'Enumerator', 'Exception', 'Float', 'Hash',
+      'IO', 'Integer', 'Numeric', 'Range', 'String', 'Symbol',
+    ]) {
+      expect(index.linkType(name)[0]?.link, name).toMatchObject({
+        external: true, href: `https://docs.ruby-lang.org/en/3.4/${name}.html`,
+      })
+    }
+    for (const name of ['string', 'Other::String']) {
+      expect(index.linkType(name).some((span) => span.link), name).toBe(false)
+    }
+  })
+
   it('does not classify placeholders, return labels, or dependency types as builtins', () => {
     for (const port of ['py', 'ruby', 'lua', 'ts', 'rs', 'go', 'java', 'csharp', 'cxx', 'swift']) {
-      for (const name of ['T', 'Self', 'Integer', 'tools', 'err', 'ILogger', 'IServiceCollection', 'McpServer']) {
+      if (port !== 'ruby') expect(builtinHref(port, 'Integer'), port).toBeUndefined()
+      for (const name of ['T', 'Self', 'tools', 'err', 'ILogger', 'IServiceCollection', 'McpServer']) {
         expect(builtinHref(port, name), `${port}:${name}`).toBeUndefined()
       }
     }

@@ -22586,13 +22586,6 @@
   },
   {
    "port": "ruby",
-   "text": "Enumerable",
-   "page": "/ruby/latest/guides/getting-started/",
-   "line": 15,
-   "why": "not defined in the stated port"
-  },
-  {
-   "port": "ruby",
    "text": "Ada",
    "page": "/ruby/latest/guides/getting-started/",
    "line": 37,
