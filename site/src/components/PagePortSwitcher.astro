@@ -125,14 +125,20 @@ const details = entries.some((entry) => {
   .page-port-icon > img { width: 1.5rem; height: 1.5rem; object-fit: contain; }
   /* The Python SVG reserves space below the snakes for a shadow. */
   :is(.page-port-icon > img, .port-artwork)[data-language-icon="py"] { transform: translateY(8.333%); }
-  /* The Rust SVG is one dark shape. A rule inside an image does not reliably follow the page's Light, Dark or System choice, so the page lightens the mark on a dark theme. */
-  :global(html[data-theme-mode='dark']) :is(.page-port-icon > img, .port-artwork)[data-language-icon="rs"] { filter: invert(1); }
+  /* At picker sizes the official Lean wordmark has subpixel strokes.
+     Two coincident shadows thicken them without changing the source art. */
+  :is(.page-port-icon > img, .port-artwork)[data-language-icon="lean"] {
+    --strokes: drop-shadow(0 0 0) drop-shadow(0 0 0);
+    filter: var(--strokes);
+  }
+  /* Both marks use dark ink. Let the page choose contrast for Light, Dark and System. */
+  :global(html[data-theme-mode='dark']) :is(.page-port-icon > img, .port-artwork):is([data-language-icon="rs"], [data-language-icon="lean"]) { filter: invert(1) var(--strokes,); }
   @media (prefers-color-scheme: dark) {
-    :global(html:not([data-theme-mode]):not([data-theme='light'])) :is(.page-port-icon > img, .port-artwork)[data-language-icon="rs"] { filter: invert(1); }
+    :global(html:not([data-theme-mode]):not([data-theme='light'])) :is(.page-port-icon > img, .port-artwork):is([data-language-icon="rs"], [data-language-icon="lean"]) { filter: invert(1) var(--strokes,); }
   }
   /* Forced colors repaint the page from the system palette, which neither the theme nor the device scheme predicts: Firefox can paint a dark theme white. The mark keeps its own light plate there; the filter would invert the plate too, and !important outranks the theme rules above. */
   @media (forced-colors: active) {
-    :is(.page-port-icon > img, .port-artwork)[data-language-icon="rs"] { filter: none !important; background-color: #fff; forced-color-adjust: none; }
+    :is(.page-port-icon > img, .port-artwork):is([data-language-icon="rs"], [data-language-icon="lean"]) { filter: none !important; background-color: #fff; forced-color-adjust: none; }
   }
   .page-port-short-name { display: none; }
   .port-family + .port-family { margin-top: .65rem; }

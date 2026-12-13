@@ -27,6 +27,7 @@ describe('route branding', () => {
       elixir: 'libtmux-elixir: Elixir-based tmux client', lisp: 'libtmux-lisp: Common Lisp-based tmux client',
       rs: 'libtmux-rs: Rust-based tmux client',
       haskell: 'libtmux-haskell: Haskell-based tmux client',
+      lean: 'libtmux-lean: Lean-based tmux client',
       erlang: 'libtmux-erlang: Erlang-based tmux client',
       go: 'libtmux-go: Go-based tmux client', java: 'libtmux-java: Java-based tmux client',
       kotlin: 'libtmux-kotlin: Kotlin-based tmux client', scala: 'libtmux-scala: Scala-based tmux client',
@@ -46,7 +47,7 @@ describe('route branding', () => {
     const names = {
       perl: 'libtmux-perl', py: 'libtmux', ruby: 'libtmux-ruby', lua: 'libtmux-lua', ts: 'libtmux-ts',
       powershell: 'libtmux-powershell', julia: 'LibTmux.jl', elixir: 'libtmux-elixir',
-      haskell: 'libtmux-haskell', lisp: 'libtmux-lisp',
+      haskell: 'libtmux-haskell', lean: 'libtmux-lean', lisp: 'libtmux-lisp',
       erlang: 'libtmux-erlang',
       rs: 'libtmux-rs', go: 'libtmux-go', java: 'libtmux-java', kotlin: 'libtmux-kotlin',
       scala: 'libtmux-scala', csharp: 'libtmux-dotnet', fsharp: 'libtmux-fsharp',
@@ -113,8 +114,12 @@ describe('route branding', () => {
       const provenance = JSON.parse(readFileSync(publicFile(`${dir}/provenance.json`), 'utf8'))
       const icon = readFileSync(publicFile(`${dir}/icon.svg`))
       expect(createHash('sha256').update(icon).digest('hex'), `${slug} icon digest`).toBe(provenance.sha256)
-      const license = provenance.license?.localCopy?.file
-      if (license) expect(existsSync(publicFile(`${dir}/${license}`)), `${slug}/${license}`).toBe(true)
+      const license = provenance.license?.localCopy
+      if (license?.file) {
+        // The publisher's whitespace is part of the recorded license bytes.
+        const copy = readFileSync(publicFile(`${dir}/${license.file}`))
+        if (license.sha256) expect(createHash('sha256').update(copy).digest('hex'), `${slug} license digest`).toBe(license.sha256)
+      }
     }
   })
   it('keeps text and links readable on light and dark surfaces', () => {

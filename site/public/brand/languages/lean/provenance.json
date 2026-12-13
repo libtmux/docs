@@ -1,0 +1,25 @@
+{
+  "name": "Lean",
+  "asset": "icon.svg",
+  "sourceUrl": "https://raw.githubusercontent.com/leanprover/vscode-lean4/99fbdb84384a8c54c3b5e48ab135b7f71395d60c/vscode-lean4/images/lean_logo.svg",
+  "resolvedUrl": "https://raw.githubusercontent.com/leanprover/vscode-lean4/99fbdb84384a8c54c3b5e48ab135b7f71395d60c/vscode-lean4/images/lean_logo.svg",
+  "sourcePage": "https://github.com/leanprover/vscode-lean4/blob/99fbdb84384a8c54c3b5e48ab135b7f71395d60c/vscode-lean4/images/lean_logo.svg",
+  "retrievedAt": "2026-12-13T03:18:06.378Z",
+  "sha256": "05f9331ff5474e54c1a945ab44f8ebad56a36f19bb354a76c1ab9e84f9413fd4",
+  "copyright": "Lean project contributors",
+  "license": {
+    "name": "Apache-2.0",
+    "urls": [
+      "https://raw.githubusercontent.com/leanprover/vscode-lean4/99fbdb84384a8c54c3b5e48ab135b7f71395d60c/vscode-lean4/LICENSE"
+    ],
+    "notes": "Identifies the Lean language in the port picker. No endorsement is implied.",
+    "localCopy": {
+      "file": "LICENSE.txt",
+      "sourceUrl": "https://raw.githubusercontent.com/leanprover/vscode-lean4/99fbdb84384a8c54c3b5e48ab135b7f71395d60c/vscode-lean4/LICENSE",
+      "retrievedAt": "2026-12-13T03:18:06.378Z",
+      "sha256": "69849221bfb90053de2134ef5e6d540287b4b98062326492f1f96f5da685524b"
+    }
+  },
+  "modifications": "None. The downloaded SVG bytes are preserved.",
+  "upstreamRevision": "99fbdb84384a8c54c3b5e48ab135b7f71395d60c"
+}

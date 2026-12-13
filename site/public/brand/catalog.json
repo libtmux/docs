@@ -129,6 +129,11 @@
       "id": "lisp",
       "label": "Common Lisp",
       "githubColor": "#3FB68B"
+    },
+    {
+      "id": "lean",
+      "label": "Lean",
+      "githubColor": "#3d6ac9"
     }
   ],
   "variants": [
@@ -30127,7 +30132,418 @@
           "format": "xml"
         }
       ]
+    },
+    {
+      "language": "lean",
+      "label": "Lean",
+      "variant": "library",
+      "githubColor": "#3d6ac9",
+      "alt": "libtmux for Lean",
+      "files": [
+        {
+          "file": "lean/library/logo.svg",
+          "bytes": 5879,
+          "sha256": "298ff5cf90449b84f51f7c3f4aa2fd8da365894c03e6ce6463be3b98d729780a",
+          "format": "svg",
+          "width": 512,
+          "height": 512,
+          "transparent": true
+        },
+        {
+          "file": "lean/library/logo-16.png",
+          "bytes": 596,
+          "sha256": "daaba5de6e85bab2e15555921da75188cc0f01d3cfb05109350bb29f725eb799",
+          "format": "png",
+          "width": 16,
+          "height": 16,
+          "transparent": true
+        },
+        {
+          "file": "lean/library/logo-24.png",
+          "bytes": 788,
+          "sha256": "9fb73ed78d36daa209834e77aeb5382ae0472f6dbb590319db7e369a441c2621",
+          "format": "png",
+          "width": 24,
+          "height": 24,
+          "transparent": true
+        },
+        {
+          "file": "lean/library/logo-32.png",
+          "bytes": 1036,
+          "sha256": "639a8480fe14ee52e0ef0400aaf6ac7c907877bf0dedae2a358c355f42f96f32",
+          "format": "png",
+          "width": 32,
+          "height": 32,
+          "transparent": true
+        },
+        {
+          "file": "lean/library/logo-48.png",
+          "bytes": 1505,
+          "sha256": "8638df574bb6e98e27777c4ae0ad1efe9322ebc93a5f182cabcbcac1356564b7",
+          "format": "png",
+          "width": 48,
+          "height": 48,
+          "transparent": true
+        },
+        {
+          "file": "lean/library/logo-64.png",
+          "bytes": 1929,
+          "sha256": "9e84dc0686aceeaa5881a3f81fa411d5005b0d868efb8d5ecbfb971507928e8b",
+          "format": "png",
+          "width": 64,
+          "height": 64,
+          "transparent": true
+        },
+        {
+          "file": "lean/library/logo-96.png",
+          "bytes": 2760,
+          "sha256": "894d8817102009c4782705d81c3efd0ef64141ac73afc3d4089ef3aa2e7591d3",
+          "format": "png",
+          "width": 96,
+          "height": 96,
+          "transparent": true
+        },
+        {
+          "file": "lean/library/logo-128.png",
+          "bytes": 3689,
+          "sha256": "cf65053a15605a89621cc895fa505d7de6d5375957c40a62793eee482624ef91",
+          "format": "png",
+          "width": 128,
+          "height": 128,
+          "transparent": true
+        },
+        {
+          "file": "lean/library/logo-144.png",
+          "bytes": 4154,
+          "sha256": "a657aa644be035dce32220e62e2cb69a0018617169aaaafe2eab1dc08e40b759",
+          "format": "png",
+          "width": 144,
+          "height": 144,
+          "transparent": true
+        },
+        {
+          "file": "lean/library/logo-152.png",
+          "bytes": 4294,
+          "sha256": "fe3ac8ff7b82c88f3479dc1402473b66ac605208a32665a2d2632883b4504abb",
+          "format": "png",
+          "width": 152,
+          "height": 152,
+          "transparent": true
+        },
+        {
+          "file": "lean/library/logo-167.png",
+          "bytes": 4777,
+          "sha256": "dd714930169c21f8649b414683a24bc6d40d0f860a188fee385be70e5ba7d8d9",
+          "format": "png",
+          "width": 167,
+          "height": 167,
+          "transparent": true
+        },
+        {
+          "file": "lean/library/logo-180.png",
+          "bytes": 5235,
+          "sha256": "2fe60a10936a0756e9295ab4364992e0430cd25eb279ab9ca2824b0afaebc450",
+          "format": "png",
+          "width": 180,
+          "height": 180,
+          "transparent": true
+        },
+        {
+          "file": "lean/library/logo-192.png",
+          "bytes": 5591,
+          "sha256": "eabf58ca8b203db02e88bf94c0ab6f783b70ee72b70237087031b07f92af9a27",
+          "format": "png",
+          "width": 192,
+          "height": 192,
+          "transparent": true
+        },
+        {
+          "file": "lean/library/logo-256.png",
+          "bytes": 7491,
+          "sha256": "8388a2968759b4e69f7b98174d80d6afb266b4b5880cb22e4b59e3f838f02587",
+          "format": "png",
+          "width": 256,
+          "height": 256,
+          "transparent": true
+        },
+        {
+          "file": "lean/library/logo-384.png",
+          "bytes": 11624,
+          "sha256": "5f0478870d6d836b91eded7c397182f0f720ac0b2aa8fb7e128a962d02d37e18",
+          "format": "png",
+          "width": 384,
+          "height": 384,
+          "transparent": true
+        },
+        {
+          "file": "lean/library/logo-512.png",
+          "bytes": 16118,
+          "sha256": "a29c672068de8f3a062a9fa9e7154e5136a24f9c29104ef8711dfe0f516165ab",
+          "format": "png",
+          "width": 512,
+          "height": 512,
+          "transparent": true
+        },
+        {
+          "file": "lean/library/logo-1024.png",
+          "bytes": 36744,
+          "sha256": "99996c106fdb6658a300582b346d96c853d8daf1599d396d6e3035dbba7c80f0",
+          "format": "png",
+          "width": 1024,
+          "height": 1024,
+          "transparent": true
+        },
+        {
+          "file": "lean/library/favicon.ico",
+          "bytes": 22593,
+          "sha256": "b527734b9f26f5543ba9e06d70c882cbdb9372015ae994cb57d2bebbdabeffcc",
+          "format": "ico",
+          "sizes": [
+            16,
+            32,
+            48,
+            256
+          ]
+        },
+        {
+          "file": "lean/library/safari-pinned-tab.svg",
+          "bytes": 619,
+          "sha256": "ef32a83bdd203987b9d10b4745e9292af8fd6f963fe5def1d7202cf1da39a459",
+          "format": "svg",
+          "width": 512,
+          "height": 512,
+          "monochrome": true
+        },
+        {
+          "file": "lean/library/apple-touch-icon-light.png",
+          "bytes": 3821,
+          "sha256": "93797230162ff99a6ed70ce66a08aa31f26b8621653ed273fb7ed3dc64224fb7",
+          "format": "png",
+          "width": 180,
+          "height": 180,
+          "transparent": false,
+          "purpose": "apple-touch"
+        },
+        {
+          "file": "lean/library/app-icon-1024-light.png",
+          "bytes": 28192,
+          "sha256": "235fd7e5be73a75663848e374210625326406a016fb99af10c04058753581c6d",
+          "format": "png",
+          "width": 1024,
+          "height": 1024,
+          "transparent": false,
+          "purpose": "app-icon"
+        },
+        {
+          "file": "lean/library/maskable-192-light.png",
+          "bytes": 3079,
+          "sha256": "7a0c911f59432dc0052ca4d9fc939c8d0000d1bc6a73eec58f82c1b156fbb493",
+          "format": "png",
+          "width": 192,
+          "height": 192,
+          "transparent": false,
+          "purpose": "maskable",
+          "contentFraction": 0.52
+        },
+        {
+          "file": "lean/library/maskable-512-light.png",
+          "bytes": 9256,
+          "sha256": "797a01445efeea4f3457d8945e888feb3bb8b6e747a375a87a1bbd2e2fc0115f",
+          "format": "png",
+          "width": 512,
+          "height": 512,
+          "transparent": false,
+          "purpose": "maskable",
+          "contentFraction": 0.52
+        },
+        {
+          "file": "lean/library/mstile-150-light.png",
+          "bytes": 2999,
+          "sha256": "93ad140d6eec3cd223c0d1d09cfa13cd0e421ccf58901284adcaf66aade0a872",
+          "format": "png",
+          "width": 150,
+          "height": 150,
+          "transparent": false,
+          "purpose": "windows-tile"
+        },
+        {
+          "file": "lean/library/mstile-310-light.png",
+          "bytes": 6472,
+          "sha256": "45a265fedf578471e960c0050a88c560049afd8eee672f393de3f8d42d84651e",
+          "format": "png",
+          "width": 310,
+          "height": 310,
+          "transparent": false,
+          "purpose": "windows-tile"
+        },
+        {
+          "file": "lean/library/opengraph-light.png",
+          "bytes": 36772,
+          "sha256": "35fe5fb2182fa086f216a4b77628fce022a3de72a37ffea688726fd47a1624b9",
+          "format": "png",
+          "width": 1200,
+          "height": 630,
+          "transparent": false,
+          "purpose": "opengraph"
+        },
+        {
+          "file": "lean/library/opengraph-light.jpg",
+          "bytes": 61381,
+          "sha256": "8c8f2d0ffd7a8af47d2e5fb25996769fae0e1e43bfdeca3f74c091fe34f6d7af",
+          "format": "jpeg",
+          "width": 1200,
+          "height": 630,
+          "transparent": false,
+          "purpose": "opengraph-fallback"
+        },
+        {
+          "file": "lean/library/twitter-light.png",
+          "bytes": 36584,
+          "sha256": "35d825aa5bbf90564758866762d428ec786951f313bfe27a80b98de2e6d0caf2",
+          "format": "png",
+          "width": 1200,
+          "height": 600,
+          "transparent": false,
+          "purpose": "twitter"
+        },
+        {
+          "file": "lean/library/social-square-light.png",
+          "bytes": 42995,
+          "sha256": "7c977c6b9751bce874861a9f932609a635802ebe42d9947444dae498c3ce797f",
+          "format": "png",
+          "width": 1080,
+          "height": 1080,
+          "transparent": false,
+          "purpose": "social-square"
+        },
+        {
+          "file": "lean/library/site.webmanifest",
+          "bytes": 729,
+          "sha256": "47a29cb833ff82f2c59dd1e12663ae619eb64e792ddd39dcd171ea4016e78559",
+          "format": "webmanifest"
+        },
+        {
+          "file": "lean/library/browserconfig.xml",
+          "bytes": 238,
+          "sha256": "6833b04b2bc6a83f6c729c8de7a252563bd941ebbe64e6dfddb51634b03bfcc8",
+          "format": "xml"
+        },
+        {
+          "file": "lean/library/apple-touch-icon-dark.png",
+          "bytes": 3846,
+          "sha256": "6c062e2863e1ae3574e07ae56bf0e82d7ca3dac1f3222c5a04f83dcca8ff24b6",
+          "format": "png",
+          "width": 180,
+          "height": 180,
+          "transparent": false,
+          "purpose": "apple-touch"
+        },
+        {
+          "file": "lean/library/app-icon-1024-dark.png",
+          "bytes": 28509,
+          "sha256": "86f20b8efa810b21c66b1dcf073656be5923771ec4b1240a143ddc925ea1a800",
+          "format": "png",
+          "width": 1024,
+          "height": 1024,
+          "transparent": false,
+          "purpose": "app-icon"
+        },
+        {
+          "file": "lean/library/maskable-192-dark.png",
+          "bytes": 3102,
+          "sha256": "b50c518350fa68d78c714f1b8337b9f15cacf1927f07b5372be16586d075b4cd",
+          "format": "png",
+          "width": 192,
+          "height": 192,
+          "transparent": false,
+          "purpose": "maskable",
+          "contentFraction": 0.52
+        },
+        {
+          "file": "lean/library/maskable-512-dark.png",
+          "bytes": 9333,
+          "sha256": "e087b28d04e95e247cc48e9c2dab8f02a6cc64cfb73ee82404651fb94bb608f3",
+          "format": "png",
+          "width": 512,
+          "height": 512,
+          "transparent": false,
+          "purpose": "maskable",
+          "contentFraction": 0.52
+        },
+        {
+          "file": "lean/library/mstile-150-dark.png",
+          "bytes": 3019,
+          "sha256": "17d491717b5e1c55018a924f848ac03e6df275ad5d3d74e9e7634165a8e65b56",
+          "format": "png",
+          "width": 150,
+          "height": 150,
+          "transparent": false,
+          "purpose": "windows-tile"
+        },
+        {
+          "file": "lean/library/mstile-310-dark.png",
+          "bytes": 6536,
+          "sha256": "06191ddead59ee11165f89971c356eb4c2d68c26a3aeefbd884416b984b75b47",
+          "format": "png",
+          "width": 310,
+          "height": 310,
+          "transparent": false,
+          "purpose": "windows-tile"
+        },
+        {
+          "file": "lean/library/opengraph-dark.png",
+          "bytes": 37138,
+          "sha256": "37a19787dc9894501ef24bfd525efac25cd1aee36b0314b855c40f2ecde4a4b7",
+          "format": "png",
+          "width": 1200,
+          "height": 630,
+          "transparent": false,
+          "purpose": "opengraph"
+        },
+        {
+          "file": "lean/library/opengraph-dark.jpg",
+          "bytes": 57843,
+          "sha256": "c59c5265a6892299e6b8e3f9addade058e8d9afcba6a176f84be99d91575a711",
+          "format": "jpeg",
+          "width": 1200,
+          "height": 630,
+          "transparent": false,
+          "purpose": "opengraph-fallback"
+        },
+        {
+          "file": "lean/library/twitter-dark.png",
+          "bytes": 36950,
+          "sha256": "2debd7ff1108008c3effb413aeec30ea7155b78d9a6d27d77e334d6f2e5aff91",
+          "format": "png",
+          "width": 1200,
+          "height": 600,
+          "transparent": false,
+          "purpose": "twitter"
+        },
+        {
+          "file": "lean/library/social-square-dark.png",
+          "bytes": 43324,
+          "sha256": "3b181c4801d09f835b0ddaf8931de636297c34b46f19a82fd70c0dd6641c865d",
+          "format": "png",
+          "width": 1080,
+          "height": 1080,
+          "transparent": false,
+          "purpose": "social-square"
+        },
+        {
+          "file": "lean/library/site-dark.webmanifest",
+          "bytes": 727,
+          "sha256": "bb1fc3aed5e4963d0204ca49024c02fcadb7a439fb0d7751818ec0ec31fbd95b",
+          "format": "webmanifest"
+        },
+        {
+          "file": "lean/library/browserconfig-dark.xml",
+          "bytes": 236,
+          "sha256": "7649503bcba815e22a6469d4050bfcdad1c7ba537a4c2f71d6f57c6f0ddc985e",
+          "format": "xml"
+        }
+      ]
     }
   ],
-  "fileCount": 3145
+  "fileCount": 3188
 }
