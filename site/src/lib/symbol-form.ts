@@ -53,7 +53,6 @@ export const FORMS: Record<string, Language | 'as-written'> = {
   fsharp: { qualifier: '.', call: false },
   ocaml: { qualifier: '.', call: false },
   julia: { qualifier: '.', call: false },
-  lean: { qualifier: '.', call: false },
   haskell: { qualifier: '.', call: false },
   lean: { qualifier: '.', call: false },
   ruby: { qualifier: '::', call: false },
