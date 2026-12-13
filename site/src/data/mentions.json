@@ -2704,6 +2704,13 @@
   },
   {
    "port": "elixir",
+   "symbol": "LibTmux.Action.CompletionError",
+   "page": "/elixir/latest/guides/overview/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "elixir",
    "symbol": "LibTmux.Client.control_mode",
    "page": "/elixir/latest/topics/schema/",
    "title": "Observation and filter schema",
@@ -2862,6 +2869,13 @@
    "page": "/elixir/latest/concepts/mental-model/",
    "title": "Read values, execute explicitly",
    "section": "concepts"
+  },
+  {
+   "port": "elixir",
+   "symbol": "LibTmux.Control.with_connection/2",
+   "page": "/elixir/latest/guides/overview/",
+   "title": "Getting started",
+   "section": "guides"
   },
   {
    "port": "elixir",
@@ -3285,9 +3299,23 @@
   },
   {
    "port": "elixir",
+   "symbol": "LibTmux.Server.new/1",
+   "page": "/elixir/latest/guides/overview/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "elixir",
    "symbol": "LibTmux.Server.snapshot!/2",
    "page": "/elixir/latest/guides/attaching-to-tmux/",
    "title": "Attaching to tmux",
+   "section": "guides"
+  },
+  {
+   "port": "elixir",
+   "symbol": "LibTmux.Server.snapshot!/2",
+   "page": "/elixir/latest/guides/overview/",
+   "title": "Getting started",
    "section": "guides"
   },
   {
@@ -3365,6 +3393,13 @@
    "symbol": "LibTmux.Server.with_owned/2",
    "page": "/elixir/latest/guides/advanced-execution/",
    "title": "Advanced: inspect both transports and own a retained operation",
+   "section": "guides"
+  },
+  {
+   "port": "elixir",
+   "symbol": "LibTmux.Server.with_owned/2",
+   "page": "/elixir/latest/guides/overview/",
+   "title": "Getting started",
    "section": "guides"
   },
   {
@@ -3579,6 +3614,13 @@
   },
   {
    "port": "elixir",
+   "symbol": "LibTmux.Window.rename!/4",
+   "page": "/elixir/latest/guides/overview/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "elixir",
    "symbol": "LibTmux.Window.rename/4",
    "page": "/elixir/latest/concepts/mental-model/",
    "title": "Read values, execute explicitly",
@@ -3768,6 +3810,13 @@
   },
   {
    "port": "erlang",
+   "symbol": "tmux_command:sequence/1",
+   "page": "/erlang/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "erlang",
    "symbol": "tmux_command:source_file/2",
    "page": "/erlang/latest/guides/api-documentation/",
    "title": "Native API documentation",
@@ -3820,6 +3869,13 @@
    "symbol": "tmux_command:wait_for/2",
    "page": "/erlang/latest/guides/configuration/",
    "title": "Apply configuration and await its completion signal",
+   "section": "guides"
+  },
+  {
+   "port": "erlang",
+   "symbol": "tmux_control:attach/3",
+   "page": "/erlang/latest/guides/getting-started/",
+   "title": "Getting started",
    "section": "guides"
   },
   {
@@ -4070,6 +4126,13 @@
   {
    "port": "erlang",
    "symbol": "tmux_operation:await/2",
+   "page": "/erlang/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "erlang",
+   "symbol": "tmux_operation:await/2",
    "page": "/erlang/latest/guides/operations/",
    "title": "Owned operations",
    "section": "guides"
@@ -4181,6 +4244,13 @@
   },
   {
    "port": "erlang",
+   "symbol": "tmux_pane:capture/2",
+   "page": "/erlang/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "erlang",
    "symbol": "tmux_pane:get/2",
    "page": "/erlang/latest/guides/panes/",
    "title": "Isolate and rejoin a running pane",
@@ -4258,6 +4328,13 @@
   },
   {
    "port": "erlang",
+   "symbol": "tmux_pane:send_text/2",
+   "page": "/erlang/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "erlang",
    "symbol": "tmux_pane:split/2",
    "page": "/erlang/latest/guides/operations/",
    "title": "Owned operations",
@@ -4289,6 +4366,13 @@
    "symbol": "tmux_pane:swap/3",
    "page": "/erlang/latest/guides/panes/",
    "title": "Isolate and rejoin a running pane",
+   "section": "guides"
+  },
+  {
+   "port": "erlang",
+   "symbol": "tmux_pane:wait_exit/2",
+   "page": "/erlang/latest/guides/getting-started/",
+   "title": "Getting started",
    "section": "guides"
   },
   {
@@ -4335,6 +4419,13 @@
   },
   {
    "port": "erlang",
+   "symbol": "tmux_query:fetch/1",
+   "page": "/erlang/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "erlang",
    "symbol": "tmux_query:fetch/2",
    "page": "/erlang/latest/concepts/architecture/",
    "title": "Architecture decisions",
@@ -4346,6 +4437,13 @@
    "page": "/erlang/latest/concepts/queries/",
    "title": "Selections and queries",
    "section": "concepts"
+  },
+  {
+   "port": "erlang",
+   "symbol": "tmux_query:pushdown/2",
+   "page": "/erlang/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
   },
   {
    "port": "erlang",
@@ -4416,6 +4514,13 @@
    "page": "/erlang/latest/concepts/queries/",
    "title": "Selections and queries",
    "section": "concepts"
+  },
+  {
+   "port": "erlang",
+   "symbol": "tmux_select:where/2",
+   "page": "/erlang/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
   },
   {
    "port": "erlang",
@@ -4553,6 +4658,13 @@
   {
    "port": "erlang",
    "symbol": "tmux_server:with_server/2",
+   "page": "/erlang/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "erlang",
+   "symbol": "tmux_server:with_server/2",
    "page": "/erlang/latest/topics/ownership/",
    "title": "Ownership and identity",
    "section": "topics"
@@ -4633,6 +4745,13 @@
    "page": "/erlang/latest/concepts/object-graph/",
    "title": "Object graph",
    "section": "concepts"
+  },
+  {
+   "port": "erlang",
+   "symbol": "tmux_snapshot:related/3",
+   "page": "/erlang/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
   },
   {
    "port": "erlang",
@@ -13428,6 +13547,13 @@
   },
   {
    "port": "lisp",
+   "symbol": "libtmux:fetch-snapshot",
+   "page": "/lisp/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "lisp",
    "symbol": "libtmux:fetch-windows",
    "page": "/lisp/latest/concepts/captures/",
    "title": "Captures and identity",
@@ -13799,6 +13925,13 @@
   },
   {
    "port": "lisp",
+   "symbol": "libtmux:panes",
+   "page": "/lisp/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "lisp",
    "symbol": "libtmux:paste-buffer",
    "page": "/lisp/latest/guides/operations/",
    "title": "Explicit operations",
@@ -14157,6 +14290,13 @@
   {
    "port": "lisp",
    "symbol": "libtmux:split-pane",
+   "page": "/lisp/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "lisp",
+   "symbol": "libtmux:split-pane",
    "page": "/lisp/latest/guides/operations/",
    "title": "Explicit operations",
    "section": "guides"
@@ -14366,6 +14506,13 @@
   },
   {
    "port": "lisp",
+   "symbol": "libtmux:with-daemon",
+   "page": "/lisp/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "lisp",
    "symbol": "libtmux.control:await-request",
    "page": "/lisp/latest/guides/getting-started/",
    "title": "Getting started",
@@ -14486,6 +14633,13 @@
   {
    "port": "lisp",
    "symbol": "libtmux.query:explain",
+   "page": "/lisp/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "lisp",
+   "symbol": "libtmux.query:explain",
    "page": "/lisp/latest/guides/queries/",
    "title": "Native queries",
    "section": "guides"
@@ -14593,6 +14747,13 @@
    "symbol": "libtmux.query:required-relations",
    "page": "/lisp/latest/guides/queries/",
    "title": "Native queries",
+   "section": "guides"
+  },
+  {
+   "port": "lisp",
+   "symbol": "libtmux.query:where",
+   "page": "/lisp/latest/guides/getting-started/",
+   "title": "Getting started",
    "section": "guides"
   },
   {
@@ -14706,6 +14867,13 @@
    "page": "/lisp/latest/workspace/legacy-guide/",
    "title": "Legacy workspace topology guide",
    "section": "workspace"
+  },
+  {
+   "port": "lisp",
+   "symbol": "libtmux.workspace:plan-workspace",
+   "page": "/lisp/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
   },
   {
    "port": "lisp",
@@ -20421,6 +20589,13 @@
   },
   {
    "port": "ruby",
+   "symbol": "LibTmux::Async::Server#capabilities",
+   "page": "/ruby/latest/guides/async/",
+   "title": "Async",
+   "section": "guides"
+  },
+  {
+   "port": "ruby",
    "symbol": "LibTmux::Async::Server#open_control",
    "page": "/ruby/latest/guides/async/",
    "title": "Async",
@@ -20478,6 +20653,13 @@
   {
    "port": "ruby",
    "symbol": "LibTmux::Cancellation",
+   "page": "/ruby/latest/guides/core/",
+   "title": "Server bindings",
+   "section": "guides"
+  },
+  {
+   "port": "ruby",
+   "symbol": "LibTmux::Cancellation.new",
    "page": "/ruby/latest/guides/core/",
    "title": "Server bindings",
    "section": "guides"
@@ -20989,6 +21171,13 @@
   {
    "port": "ruby",
    "symbol": "LibTmux::Pane#send_text",
+   "page": "/ruby/latest/guides/core/",
+   "title": "Server bindings",
+   "section": "guides"
+  },
+  {
+   "port": "ruby",
+   "symbol": "LibTmux::Pane#send_text",
    "page": "/ruby/latest/guides/getting-started/",
    "title": "Getting started",
    "section": "guides"
@@ -21003,6 +21192,20 @@
   {
    "port": "ruby",
    "symbol": "LibTmux::Pane#split",
+   "page": "/ruby/latest/guides/core/",
+   "title": "Server bindings",
+   "section": "guides"
+  },
+  {
+   "port": "ruby",
+   "symbol": "LibTmux::Pane#split",
+   "page": "/ruby/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "ruby",
+   "symbol": "LibTmux::Pane#wait_for_text",
    "page": "/ruby/latest/guides/core/",
    "title": "Server bindings",
    "section": "guides"
@@ -21177,6 +21380,27 @@
   },
   {
    "port": "ruby",
+   "symbol": "LibTmux::Server#capabilities",
+   "page": "/ruby/latest/guides/core/",
+   "title": "Server bindings",
+   "section": "guides"
+  },
+  {
+   "port": "ruby",
+   "symbol": "LibTmux::Server#capabilities",
+   "page": "/ruby/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "ruby",
+   "symbol": "LibTmux::Server#explain_panes",
+   "page": "/ruby/latest/guides/core/",
+   "title": "Server bindings",
+   "section": "guides"
+  },
+  {
+   "port": "ruby",
    "symbol": "LibTmux::Server#explain_panes",
    "page": "/ruby/latest/guides/getting-started/",
    "title": "Getting started",
@@ -21205,6 +21429,13 @@
   },
   {
    "port": "ruby",
+   "symbol": "LibTmux::Server#list_sessions",
+   "page": "/ruby/latest/guides/core/",
+   "title": "Server bindings",
+   "section": "guides"
+  },
+  {
+   "port": "ruby",
    "symbol": "LibTmux::Server#list_windows",
    "page": "/ruby/latest/guides/core/",
    "title": "Server bindings",
@@ -21219,9 +21450,23 @@
   },
   {
    "port": "ruby",
+   "symbol": "LibTmux::Server#new_session",
+   "page": "/ruby/latest/guides/core/",
+   "title": "Server bindings",
+   "section": "guides"
+  },
+  {
+   "port": "ruby",
    "symbol": "LibTmux::Server#open_control",
    "page": "/ruby/latest/guides/core/",
    "title": "Server bindings",
+   "section": "guides"
+  },
+  {
+   "port": "ruby",
+   "symbol": "LibTmux::Server#open_control",
+   "page": "/ruby/latest/guides/getting-started/",
+   "title": "Getting started",
    "section": "guides"
   },
   {
@@ -21233,9 +21478,37 @@
   },
   {
    "port": "ruby",
+   "symbol": "LibTmux::Server#run_group",
+   "page": "/ruby/latest/guides/core/",
+   "title": "Server bindings",
+   "section": "guides"
+  },
+  {
+   "port": "ruby",
+   "symbol": "LibTmux::Server#run_group",
+   "page": "/ruby/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "ruby",
+   "symbol": "LibTmux::Server#search_panes",
+   "page": "/ruby/latest/guides/core/",
+   "title": "Server bindings",
+   "section": "guides"
+  },
+  {
+   "port": "ruby",
    "symbol": "LibTmux::Server#search_panes",
    "page": "/ruby/latest/guides/getting-started/",
    "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "ruby",
+   "symbol": "LibTmux::Server#snapshot",
+   "page": "/ruby/latest/guides/core/",
+   "title": "Server bindings",
    "section": "guides"
   },
   {
@@ -21283,6 +21556,13 @@
   {
    "port": "ruby",
    "symbol": "LibTmux::Session#new_window",
+   "page": "/ruby/latest/guides/core/",
+   "title": "Server bindings",
+   "section": "guides"
+  },
+  {
+   "port": "ruby",
+   "symbol": "LibTmux::Session#options",
    "page": "/ruby/latest/guides/core/",
    "title": "Server bindings",
    "section": "guides"
