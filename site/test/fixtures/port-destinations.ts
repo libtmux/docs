@@ -64,7 +64,7 @@ export const DESTINATIONS: Record<string, ExpectedDestinations> = {
     api: { name: 'HexDocs', url: 'https://libtmux.hexdocs.pm/', label: 'libtmux API reference on HexDocs' },
   },
   lean: {
-    source: github('https://github.com/libtmux/libtmux-lean/tree/d2840568ec24ef714fd7a4e5058d354d8576b5fe/Tmux', 'libtmux-lean/Tmux'),
+    source: github('https://github.com/libtmux/libtmux-lean/tree/c71deef2c987154cc44d20d14a7abf07942655d1/Tmux', 'libtmux-lean/Tmux'),
   },
   haskell: {
     source: github('https://github.com/libtmux/libtmux-haskell/tree/master/src', 'libtmux-haskell/src'),

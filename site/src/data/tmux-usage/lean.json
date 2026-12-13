@@ -94,7 +94,7 @@
   ],
   "port": "lean",
   "repo": "libtmux/libtmux-lean",
-  "revision": "d2840568ec24ef714fd7a4e5058d354d8576b5fe",
+  "revision": "c71deef2c987154cc44d20d14a7abf07942655d1",
   "schemaVersion": 1,
   "symbols": {
     "Tmux.Connection.applyLayout": [
@@ -160,7 +160,7 @@
       {
         "command": "break-pane",
         "evidence": [
-          "Tmux/Operations.lean:177",
+          "Tmux/Operations.lean:181",
           "Tmux/Command.lean:255"
         ],
         "reviewed": true,
@@ -372,7 +372,7 @@
       {
         "command": "kill-session",
         "evidence": [
-          "Tmux/Operations.lean:141"
+          "Tmux/Operations.lean:145"
         ],
         "scope": null
       }
@@ -381,7 +381,7 @@
       {
         "command": "kill-window",
         "evidence": [
-          "Tmux/Operations.lean:146"
+          "Tmux/Operations.lean:150"
         ],
         "scope": null
       }
@@ -399,7 +399,7 @@
       {
         "command": "list-keys",
         "evidence": [
-          "Tmux/Operations.lean:197"
+          "Tmux/Operations.lean:201"
         ],
         "scope": null
       }
@@ -408,8 +408,8 @@
       {
         "command": "move-pane",
         "evidence": [
-          "Tmux/Operations.lean:168",
-          "Tmux/Operations.lean:169"
+          "Tmux/Operations.lean:172",
+          "Tmux/Operations.lean:173"
         ],
         "reviewed": true,
         "scope": null
@@ -419,8 +419,8 @@
       {
         "command": "if-shell",
         "evidence": [
-          "Tmux/Operations.lean:105",
-          "Tmux/Operations.lean:91"
+          "Tmux/Operations.lean:109",
+          "Tmux/Operations.lean:94"
         ],
         "incidental": true,
         "reviewed": true,
@@ -429,9 +429,9 @@
       {
         "command": "move-window",
         "evidence": [
-          "Tmux/Operations.lean:105",
-          "Tmux/Operations.lean:90",
-          "Tmux/Operations.lean:91"
+          "Tmux/Operations.lean:109",
+          "Tmux/Operations.lean:93",
+          "Tmux/Operations.lean:94"
         ],
         "reviewed": true,
         "scope": null,
@@ -453,7 +453,7 @@
       {
         "command": "new-window",
         "evidence": [
-          "Tmux/Operations.lean:112",
+          "Tmux/Operations.lean:116",
           "Tmux/Command.lean:249"
         ],
         "reviewed": true,
@@ -628,7 +628,7 @@
       {
         "command": "rename-session",
         "evidence": [
-          "Tmux/Operations.lean:131"
+          "Tmux/Operations.lean:135"
         ],
         "scope": null
       }
@@ -637,7 +637,7 @@
       {
         "command": "rename-window",
         "evidence": [
-          "Tmux/Operations.lean:136"
+          "Tmux/Operations.lean:140"
         ],
         "scope": null
       }
@@ -646,7 +646,7 @@
       {
         "command": "run-shell",
         "evidence": [
-          "Tmux/Operations.lean:211"
+          "Tmux/Operations.lean:215"
         ],
         "scope": null
       }
@@ -655,7 +655,7 @@
       {
         "command": "select-layout",
         "evidence": [
-          "Tmux/Operations.lean:151"
+          "Tmux/Operations.lean:155"
         ],
         "scope": null
       }
@@ -664,7 +664,7 @@
       {
         "command": "select-pane",
         "evidence": [
-          "Tmux/Operations.lean:126"
+          "Tmux/Operations.lean:130"
         ],
         "scope": null
       }
@@ -673,7 +673,7 @@
       {
         "command": "send-keys",
         "evidence": [
-          "Tmux/Operations.lean:191",
+          "Tmux/Operations.lean:195",
           "Tmux/Command.lean:266"
         ],
         "reviewed": true,
@@ -684,7 +684,7 @@
       {
         "command": "send-keys",
         "evidence": [
-          "Tmux/Operations.lean:184",
+          "Tmux/Operations.lean:188",
           "Tmux/Command.lean:261"
         ],
         "reviewed": true,
@@ -804,7 +804,7 @@
       {
         "command": "split-window",
         "evidence": [
-          "Tmux/Operations.lean:158",
+          "Tmux/Operations.lean:162",
           "Tmux/Command.lean:240"
         ],
         "reviewed": true,
@@ -815,8 +815,8 @@
       {
         "command": "if-shell",
         "evidence": [
-          "Tmux/Operations.lean:100",
-          "Tmux/Operations.lean:91"
+          "Tmux/Operations.lean:103",
+          "Tmux/Operations.lean:94"
         ],
         "incidental": true,
         "reviewed": true,
@@ -825,9 +825,9 @@
       {
         "command": "unlink-window",
         "evidence": [
-          "Tmux/Operations.lean:100",
-          "Tmux/Operations.lean:87",
-          "Tmux/Operations.lean:91"
+          "Tmux/Operations.lean:103",
+          "Tmux/Operations.lean:90",
+          "Tmux/Operations.lean:94"
         ],
         "reviewed": true,
         "scope": null,

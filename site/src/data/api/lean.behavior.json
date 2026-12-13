@@ -1,7 +1,7 @@
 {
  "port": "lean",
  "repo": "libtmux/libtmux-lean",
- "revision": "d2840568ec24ef714fd7a4e5058d354d8576b5fe",
+ "revision": "c71deef2c987154cc44d20d14a7abf07942655d1",
  "symbols": {
   "Tmux.Connection.applyTo": {
    "behavior": {
