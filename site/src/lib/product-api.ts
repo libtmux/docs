@@ -1,6 +1,6 @@
-import { symbolsForProduct, type ApiModel, type ApiSymbol, type SymbolIndex } from '@libtmux/api-model/reference'
-import { API_MODELS, createApiIndex, referenceAlternatives } from './api-models'
-import { PORT_BY_SLUG, portPageUrl, productApiPath, referenceUrl, type DocProduct } from './ports'
+import { CONCEPTS, conceptTarget, symbolsForProduct, type ApiModel, type ApiSymbol, type SymbolIndex } from '@libtmux/api-model/reference'
+import { API_MODELS, createApiIndex, pageSlug, referenceAlternatives } from './api-models'
+import { PORT_BY_SLUG, portPageUrl, productApiPath, referenceSegment, referenceUrl, type DocProduct } from './ports'
 import type { SidebarItem, SidebarGroupItem } from './sidebar'
 import { firstEntry, referenceTreeFor } from './api-tree'
 import type { ApiTreeJson } from './api-search'
@@ -58,22 +58,46 @@ export function productApiRoutes(
     })
 }
 
-/** Retired generated operators lead to their current type, outside the API inventory. */
+/** Other ports can still link to Rust's old module names after the client crates move. */
+export function rustApiRedirects(model: ApiModel, version: string, root: boolean) {
+  const occupied = new Set(model.symbols.map((symbol) => symbol.slug ?? pageSlug(symbol.publicId ?? symbol.id)))
+  const symbols = new Map(model.symbols.map((symbol) => [symbol.publicId ?? symbol.id, symbol]))
+  const redirects = []
+  for (const concept of Object.values(CONCEPTS)) {
+    const id = concept.symbols.rs
+    if (!id || symbols.has(id)) continue
+    const slug = pageSlug(id)
+    if (occupied.has(slug)) continue
+    const target = conceptTarget(concept, 'rs', model.symbols)
+    const symbol = target && symbols.get(target)
+    if (!symbol || !symbol.slug) continue
+    const product = symbol.apiScope === 'internal' ? 'core' : symbol.product ?? 'core'
+    if (root && product === 'core') continue
+    const section = `${root ? `rs/${version}/` : ''}${referenceSegment(product)}`
+    redirects.push({ model, symbol, version, path: `${section}/${slug}`, target: `${section}/${symbol.slug}` })
+    occupied.add(slug)
+  }
+  return redirects
+}
+
+/** Retired addresses lead to their current declaration, outside the API inventory. */
 export function productApiRedirects(
   models: Record<string, ApiModel>,
   buildPort: string | undefined,
   defaults: Record<string, string>,
   buildVersion: string,
 ) {
+  const redirects = models.rs && (!buildPort || buildPort === 'rs')
+    ? rustApiRedirects(models.rs, buildPort ? buildVersion : defaults.rs ?? 'latest', !buildPort) : []
   // WorkspaceBuilderError now carries arbitrary callback errors and is no longer Equatable.
   const model = models.swift
   if (!model || (buildPort && buildPort !== 'swift') ||
-      model.symbols.some((symbol) => symbol.id === 'WorkspaceBuilderError.!=(_:_:)')) return []
+      model.symbols.some((symbol) => symbol.id === 'WorkspaceBuilderError.!=(_:_:)')) return redirects
   const owner = productApiRoutes({ swift: model }, buildPort, defaults, buildVersion)
     .find((route) => route.symbol.id === 'WorkspaceBuilderError')
-  if (!owner) return []
-  return [{ ...owner, target: owner.path,
-    path: owner.path.replace(/workspacebuildererror$/, 'workspacebuildererror-(_-_-)') }]
+  if (owner) redirects.push({ ...owner, target: owner.path,
+    path: owner.path.replace(/workspacebuildererror$/, 'workspacebuildererror-(_-_-)') })
+  return redirects
 }
 
 /** Public declarations listed on a product's reference landing page. */

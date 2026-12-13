@@ -230,6 +230,29 @@ it('gives Kotlin, Scala and F# native references with parent type links', () => 
 })
 
 describe('product reference equivalents', () => {
+  it('keeps incoming Rust links from ports that still have the previous model', () => {
+    const model = API_MODELS.rs
+    const sessions = { ...model.symbols[0], product: 'core' as const, id: 'libtmux.tokio.server.Server.sessions',
+      publicId: 'libtmux.tokio.Server.sessions', slug: 'libtmux-tokio-server-sessions' }
+    const build = { ...model.symbols[0], product: 'workspace' as const, id: 'tmux_workspace.WorkspaceBuilder.build',
+      publicId: 'tmux_workspace.WorkspaceBuilder.build', slug: 'tmux_workspace-workspacebuilder-build' }
+    const rs = { ...model, symbols: [sessions, build] }
+    const redirects = productApiRedirects({ rs }, 'rs', {}, 'latest')
+    expect(redirects).toHaveLength(2)
+    expect(redirects).toContainEqual(expect.objectContaining({
+      path: 'reference/server-server-sessions', target: 'reference/libtmux-tokio-server-sessions', symbol: sessions,
+    }))
+    const workspace = productApiRedirects({ rs }, undefined, { rs: 'v0.2.0' }, 'latest')
+    expect(workspace).toHaveLength(1)
+    expect(workspace[0]).toMatchObject({ path: 'rs/v0.2.0/workspace/reference/src-workspacebuilder-build',
+      target: 'rs/v0.2.0/workspace/reference/tmux_workspace-workspacebuilder-build' })
+    expect(productApiRedirects({ rs }, 'ts', {}, 'latest')).toEqual([])
+    const live = { ...sessions, id: 'server.Server.sessions', publicId: 'server.Server.sessions', slug: 'server-server-sessions' }
+    expect(productApiRedirects({ rs: { ...rs, symbols: [live, sessions] } }, 'rs', {}, 'latest')).toEqual([])
+    const occupied = { ...live, id: 'other', publicId: 'other' }
+    expect(productApiRedirects({ rs: { ...rs, symbols: [occupied, sessions] } }, 'rs', {}, 'latest')).toEqual([])
+  })
+
   it('preserves a removed Swift operator URL without advertising a current operator', () => {
     const model = API_MODELS.swift
     expect(model.symbols.some((symbol) => symbol.id === 'WorkspaceBuilderError.!=(_:_:)')).toBe(false)
@@ -255,7 +278,8 @@ describe('product reference equivalents', () => {
     const group = productApiAlternatives(model, symbol, 'v1.2.3', { ts: 'v0.46.2' })[0]
     expect(group.ports.find((entry) => entry.port === 'go')?.href).toBe('/go/v1.2.3/workspace/reference/workspace-build/')
     expect(group.ports.find((entry) => entry.port === 'ts')?.href).toBe('/ts/v0.46.2/workspace/reference/builder-applyworkspace/')
-    expect(group.ports.find((entry) => entry.port === 'rs')?.href).toBe('/rs/latest/workspace/reference/src-workspacebuilder-build/')
+    const build = API_MODELS.rs.symbols.find((item) => item.id.endsWith('WorkspaceBuilder.build') && item.product === 'workspace')!
+    expect(group.ports.find((entry) => entry.port === 'rs')?.href).toBe(`/rs/latest/workspace/reference/${build.slug}/`)
     expect(referenceAlternatives('go', symbol.id)[0].ports.find((entry) => entry.port === 'ts')?.href).toBe('/ts/latest/workspace/reference/builder-applyworkspace/')
   })
 
