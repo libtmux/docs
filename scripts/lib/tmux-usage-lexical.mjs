@@ -18,6 +18,7 @@ export function receiverOf(calleeText) {
 
 
 const LANGUAGES = {
+  lean: { line: '--', block: ['/-', '-/'], triple: false, verbatim: false },
   julia: { line: '#', block: ['#=', '=#'], triple: true, verbatim: false },
   fsharp: { line: '//', block: ['(*', '*)'], triple: true, verbatim: true },
 }

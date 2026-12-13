@@ -10,6 +10,7 @@ import { scanPerl } from './tmux-usage-perl.mjs'
 import { scanRaku } from './tmux-usage-raku.mjs'
 import { parseTypeScript, parserFor } from '../../packages/api-model/src/parser.ts'
 import { receiverOf, scanElixir, scanFSharp, scanJulia, scanLisp } from './tmux-usage-lexical.mjs'
+import { scanLean } from './tmux-usage-lean.mjs'
 import { scanHaskell } from './tmux-usage-haskell.mjs'
 import { scanClojure } from './tmux-usage-clojure.mjs'
 import { scanErlang } from './tmux-usage-erlang.mjs'
@@ -20,6 +21,7 @@ export const GRAMMARS = {
   perl: 'perl', py: 'python', ts: 'typescript', rs: 'rust', go: 'go', java: 'java', clojure: 'clojure', kotlin: 'kotlin', scala: 'scala',
   csharp: 'csharp', powershell: 'csharp', cxx: 'cpp', swift: 'swift', ruby: 'ruby', lua: 'lua', julia: 'julia', fsharp: 'fsharp', elixir: 'elixir', ocaml: 'ocaml',
   haskell: 'haskell',
+  lean: 'lean',
   lisp: 'commonlisp',
   erlang: 'erlang',
 }
@@ -30,6 +32,7 @@ export const EXTENSIONS = {
   perl: /\.pm$/, python: /\.py$/, typescript: /(?<!\.d)\.ts$/, rust: /\.rs$/, go: /\.go$/, java: /\.java$/, clojure: /\.clj$/, kotlin: /\.kt$/,
   scala: /\.scala$/, csharp: /\.cs$/, cpp: /\.(?:cpp|cc|cxx|hpp|hh|h)$/, swift: /\.swift$/, ruby: /\.rb$/, lua: /\.lua$/, julia: /\.jl$/, fsharp: /\.fs$/, elixir: /\.ex$/, ocaml: /\.ml$/,
   haskell: /\.l?hs$/,
+  lean: /^Tmux\/(?!Proofs[/.]).+\.lean$/,
   commonlisp: /\.(?:lisp|cl)$/,
   erlang: /\.erl$/,
 }
@@ -624,6 +627,7 @@ export async function scanSource({ grammar, text, commands, known, dispatch, bui
     }
     return false
   }
+  if (grammar === 'lean') return scanLean(text, native, commands)
   if (grammar === 'perl') return scanPerl(text, native, { commands, known })
   if (grammar === 'raku') return scanRaku(text, native, { commands, known })
   if (grammar === 'julia') return scanJulia(text, { commands, known, dispatch })
