@@ -221,7 +221,7 @@ describe('port inventory', () => {
       if (port.slug !== 'swift') expect(reference?.url, `${port.slug} ecosystem url`).toBe(port.ecosystemHost?.url)
       if (port.ecosystemHost) expect(reference?.tool ?? API_HOSTS[reference!.host].name, `${port.slug} ecosystem name`).toBe(port.ecosystemHost.name)
       if (port.source) {
-        expect([library!.path, library!.ref], `${port.slug} source`).toEqual([port.source.path, port.source.ref])
+        expect([library!.path, library!.ref], `${port.slug} source`).toEqual([port.source.path, port.installRevision ?? port.source.ref])
       }
       for (const documented of port.packages ?? []) {
         const where = `${port.slug} ${documented.name}`

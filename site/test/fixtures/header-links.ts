@@ -10,7 +10,7 @@
  * `entries` names every inventory entry that stands for it, so an entry that
  * gains or loses a destination changes a row here.
  *
- * Julia, C++ and Haskell publish no package, so each has only a source link.
+ * Julia, C++, Lean and Haskell publish no package, so each has only a source link.
  * Only Rust, Elixir, Java, Kotlin, Perl, Scala and Swift link an API reference
  * of their own; Go's package page is its reference.
  */
@@ -171,6 +171,14 @@ export const LINKS: Record<string, ExpectedLinks> = {
     rows: [
       ['source', 'libtmux-haskell', 'Cabal package · src', 'https://github.com/libtmux/libtmux-haskell/tree/master/src', ['libtmux-haskell']],
       ['source', 'libtmux-haskell', 'libtmux/libtmux-haskell', 'https://github.com/libtmux/libtmux-haskell', ['repository']],
+    ],
+  },
+  lean: {
+    actions: [['source', 'GitHub', 'GitHub: libtmux/libtmux-lean/Tmux', 'https://github.com/libtmux/libtmux-lean/tree/4a6b506ae5097c1ea8dd51bf1d3f0598d22be30c/Tmux']],
+    indexed: true,
+    rows: [
+      ['source', 'libtmux', 'Lake package · Tmux', 'https://github.com/libtmux/libtmux-lean/tree/4a6b506ae5097c1ea8dd51bf1d3f0598d22be30c/Tmux', ['libtmux']],
+      ['source', 'libtmux-lean', 'libtmux/libtmux-lean', 'https://github.com/libtmux/libtmux-lean', ['repository']],
     ],
   },
   lisp: {

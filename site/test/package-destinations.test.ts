@@ -21,6 +21,7 @@ import { REGISTRY, installsFor, registryFor } from '../src/lib/registry'
 const SOURCE_ONLY: Record<string, { registryInstall: RegExp; source?: string }> = {
   julia: { registryInstall: /Pkg\.add\("LibTmux"\)|PackageSpec\(name=/, source: 'libtmux/libtmux-julia.git' },
   ocaml: { registryInstall: /\bopam\s+(?:install|pin\s+add)\s+libtmux/ },
+  lean: { registryInstall: /^\s*(?:scope|version)\s*=|reservoir\.lean-lang\.org/m, source: 'libtmux/libtmux-lean.git' },
   haskell: { registryInstall: /^build-depends:|cabal\s+install\s+libtmux/m, source: 'libtmux/libtmux-haskell' },
   lisp: { registryInstall: /ql:quickload|ros\s+install|qlot\s+add\s+libtmux/ },
 }
@@ -147,7 +148,7 @@ describe('release badge of a port no registry carries', () => {
   const unreleased = PORTS.filter(({ slug }) => core(slug).status !== 'published').map(({ slug }) => slug)
 
   it('covers the ports whose core package is not published', () => {
-    expect(unreleased.sort()).toEqual(['clojure', 'haskell', 'julia', 'lisp', 'ocaml'])
+    expect(unreleased.sort()).toEqual(['clojure', 'haskell', 'julia', 'lean', 'lisp', 'ocaml'])
   })
 
   it.each(unreleased)('reads %s as unreleased, whatever its newest git tag says', (slug) => {

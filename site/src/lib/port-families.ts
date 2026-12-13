@@ -11,7 +11,7 @@ export interface PortFamily {
  */
 export const PORT_FAMILIES: readonly PortFamily[] = [
   { label: 'Scripting & web', ports: ['py', 'ruby', 'lua', 'julia', 'ts', 'perl', 'raku'] },
-  { label: 'Compiled & native', ports: ['rs', 'go', 'cxx', 'lisp', 'swift', 'ocaml', 'haskell'] },
+  { label: 'Compiled & native', ports: ['rs', 'go', 'cxx', 'lisp', 'swift', 'ocaml', 'haskell', 'lean'] },
   { label: 'JVM', ports: ['java', 'kotlin', 'scala', 'clojure'] },
   { label: '.NET', ports: ['csharp', 'fsharp', 'powershell'] },
   { label: 'BEAM', ports: ['erlang', 'elixir'] },

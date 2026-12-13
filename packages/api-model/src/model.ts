@@ -14,7 +14,7 @@
  */
 
 /** Language libraries, by the slug the site uses. */
-export type PortSlug = 'perl' | 'py' | 'ruby' | 'lua' | 'ts' | 'rs' | 'go' | 'java' | 'csharp' | 'cxx' | 'swift' | 'kotlin' | 'scala' | 'fsharp' | 'powershell' | 'julia' | 'elixir' | 'ocaml' | 'haskell' | 'clojure' | 'lisp' | 'erlang'
+export type PortSlug = 'perl' | 'py' | 'ruby' | 'lua' | 'ts' | 'rs' | 'go' | 'java' | 'csharp' | 'cxx' | 'swift' | 'kotlin' | 'scala' | 'fsharp' | 'powershell' | 'julia' | 'elixir' | 'ocaml' | 'haskell' | 'lean' | 'clojure' | 'lisp' | 'erlang'
   | 'raku'
 
 export type ApiProduct = 'core' | 'workspace' | 'mcp'
@@ -93,6 +93,8 @@ export interface TypeReference {
 
 /** One parameter, as written. */
 export interface Param {
+  /** Lean inserts implicit arguments and resolves instances during elaboration. */
+  leanBinding?: 'explicit' | 'implicit' | 'strictImplicit' | 'instance'
   name: string
   /** Type annotation verbatim from the source, unresolved. */
   type?: string
@@ -167,6 +169,8 @@ export interface TypeParameter {
 
 /** One callable signature. A symbol has several only when it is overloaded. */
 export interface Signature {
+  /** Lean declarations with the same display shape can have different proof or reduction rules. */
+  leanKind?: 'structure' | 'inductive' | 'field' | 'constructor' | 'theorem' | 'abbrev' | 'def' | 'opaque' | 'instance'
   /** Native method identity or command parameter-set identity. */
   identity?: string
   /** Native dispatch distinguishes constructors from calls on an instance. */
@@ -380,7 +384,7 @@ export interface ApiSymbol {
    * link names — see `source-lines.ts`. The link then points at the file,
    * which is honest, rather than at a line that has moved.
    */
-  source: { file: string; line?: number; repo?: string; revision?: string; extractedRevision?: string }
+  source: { file: string; line?: number; endLine?: number; column?: number; endColumn?: number; selectionLine?: number; selectionColumn?: number; repo?: string; revision?: string; extractedRevision?: string }
   /**
    * Set when this symbol reached its parent through a base class rather than
    * being written there.

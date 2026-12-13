@@ -41,6 +41,7 @@ const DOMAIN: Record<PortSlug, string> = {
   julia: 'std',
   elixir: 'std',
   haskell: 'std',
+  lean: 'std',
   lisp: 'std',
   erlang: 'std',
   cxx: 'cpp',

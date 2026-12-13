@@ -15,6 +15,7 @@
  */
 import { execFileSync, spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
+import { parse as parseToml } from 'smol-toml'
 import { parseTag } from '../../site/src/lib/versions.ts'
 
 /** A read-only view of one repository at one revision. */
@@ -79,6 +80,17 @@ const READERS = {
           ? { version: /^version:\s*"([^"]+)"/m.exec(repo.read(manifest))[1] } : {}),
       })), units: [],
     }
+  },
+  /** Lake's test driver and the modules it imports belong to one source package. */
+  lean(repo) {
+    const manifest = 'lakefile.toml'
+    const { name, version, lean_lib: libraries, defaultTargets } = parseToml(repo.read(manifest))
+    if (name !== 'libtmux' || typeof version !== 'string' || !parseTag(`v${version}`, 'semver') ||
+      !Array.isArray(libraries) || !libraries.some((lib) => lib.name === 'Tmux') ||
+      !Array.isArray(defaultTargets) || !defaultTargets.includes('Tmux')) {
+      throw new Error(`Invalid public Lake package or default target in ${manifest}`)
+    }
+    return { distributions: [{ name, version, manifest }], units: [] }
   },
   /** Root and workspace Cabal packages; executable examples are independent consumers. */
   haskell(repo) {
@@ -291,6 +303,7 @@ const READER_FOR = {
   perl: 'perl', py: 'py', ruby: 'ruby', lua: 'lua', powershell: 'powershell', julia: 'julia', ts: 'ts', rs: 'rs', go: 'go',
   java: 'java', clojure: 'java', kotlin: 'java', scala: 'java', csharp: 'dotnet', fsharp: 'dotnet', cxx: 'cxx', swift: 'swift', elixir: 'elixir', ocaml: 'ocaml',
   haskell: 'haskell',
+  lean: 'lean',
   lisp: 'lisp', erlang: 'erlang',
   raku: 'raku',
 }

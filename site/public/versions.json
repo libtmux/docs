@@ -145,6 +145,14 @@
         "supported": true
       }
     ],
+    "lean": [
+      {
+        "slug": "latest",
+        "label": "latest",
+        "kind": "trunk",
+        "supported": true
+      }
+    ],
     "perl": [
       {
         "slug": "latest",
@@ -205,6 +213,7 @@
     "elixir": "latest",
     "ocaml": "latest",
     "haskell": "latest",
+    "lean": "latest",
     "perl": "latest",
     "clojure": "latest",
     "lisp": "latest",

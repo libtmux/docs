@@ -86,8 +86,10 @@ for (const [name, mutate] of mutations) {
     for (const path of ['scripts/lib', 'site/src/lib', 'site/src/data']) mkdirSync(join(dir, path), { recursive: true })
     copyFileSync(script, join(dir, 'scripts/gen-registry.mjs'))
     copyFileSync(join(here, 'lib/port-checkout.mjs'), join(dir, 'scripts/lib/port-checkout.mjs'))
-    copyFileSync(join(here, '../site/src/lib/versions.ts'), join(dir, 'site/src/lib/versions.ts'))
-    copyFileSync(join(here, '../site/src/lib/port-inventory.ts'), join(dir, 'site/src/lib/port-inventory.ts'))
+    // The offline catalog resolves the source-only Lake dependency by commit.
+    for (const module of ['versions', 'port-inventory', 'lean-revisions']) {
+      copyFileSync(join(here, `../site/src/lib/${module}.ts`), join(dir, `site/src/lib/${module}.ts`))
+    }
     copyFileSync(real, join(dir, 'site/src/data/registry.json'))
     const ports = PORTS.map(({ slug, repo, packageName, tagGrammar, tagPrefix, registry }) => ({
       slug, repo, packageName, tagGrammar, tagPrefix, registry, checkout: join(dir, 'absent', slug),

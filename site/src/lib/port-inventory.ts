@@ -16,6 +16,7 @@
  * from its package.
  */
 
+import { LEAN_REVISION } from './lean-revisions.ts'
 import type { DocProduct } from './ports.ts'
 
 /**
@@ -280,6 +281,8 @@ const julia = family('libtmux/libtmux-julia')
 const juliaSource = fromGit(julia, 'Installs from Git; the General registry does not carry it.')
 const elixir = family('libtmux/libtmux-elixir', 'main')
 const raku = family('libtmux/libtmux-raku')
+const lean = family('libtmux/libtmux-lean', LEAN_REVISION)
+const leanSource = fromGit(lean, 'Install the Lean package from Git with Lake.')
 const haskell = family('libtmux/libtmux-haskell')
 const haskellSource = fromGit(haskell, 'Installs from source; Hackage does not carry it.')
 const lisp = family('libtmux/libtmux-lisp')
@@ -440,6 +443,11 @@ export const INVENTORY: Readonly<Record<string, readonly InventoryEntry[]>> = {
     elixir({ id: 'libtmux_workspace', kind: 'companion', product: 'workspace', label: 'libtmux_workspace', coordinate: 'libtmux_workspace', path: 'packages/workspace',
       aliases: ['LibTmuxWorkspace'], status: 'planned', note: 'Its mix.exs carries a -dev version and the release workflow publishes only the root project.',
       unavailable: [{ kind: 'package', host: 'hex', url: 'https://hex.pm/packages/libtmux_workspace', reason: 'not published' }] }),
+  ],
+  lean: [
+    leanSource({ id: 'libtmux', kind: 'library', product: 'core', unit: 'Lake package', label: 'libtmux', path: 'Tmux',
+      aliases: ['Tmux', 'Tmux.Pure', 'Tmux.Control', 'Tmux.Proofs'] }),
+    lean({ id: 'repository', kind: 'source', product: 'core', label: 'libtmux-lean', coordinate: 'libtmux/libtmux-lean' }),
   ],
   haskell: [
     haskellSource({ id: 'libtmux-haskell', kind: 'library', product: 'core', unit: 'Cabal package', label: 'libtmux-haskell', path: 'src',

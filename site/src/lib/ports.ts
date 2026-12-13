@@ -2,6 +2,7 @@
 
 // build-site.sh imports this module with bare Node; local imports need `.ts`.
 import { withPortRoot } from './site-root.ts'
+import { LEAN_REVISION } from './lean-revisions.ts'
 import { COOLDOWN_SLOTS } from './cooldown.ts'
 import { parseTag, type TagGrammar } from './versions.ts'
 
@@ -222,6 +223,7 @@ const FORM_TARGETS: Readonly<Record<string, string>> = {
   erlang: 'rebar.config',
   elixir: 'mix.exs',
   cabal: 'cabal.project',
+  toml: 'lakefile.toml',
   kotlin: 'build.gradle.kts',
   clojure: 'deps.edn',
   scala: 'build.sbt',
@@ -303,6 +305,8 @@ export interface Port {
   }
   /** Library directory and default branch for browser links within a repository. */
   source?: PortPackage['source']
+  /** Immutable Git dependency for a source-only project with a tested reference. */
+  installRevision?: string
   /** Working checkout, for the build script. Tilde-relative. */
   checkout: string
   /** Where the docs-branch worktree lives. Tilde-relative. */
@@ -454,6 +458,12 @@ const JULIA_GIT_INSTALL: InstallForm = {
 
 const HASKELL_GIT_INSTALL: InstallForm = {
   code: 'packages: .\n\nsource-repository-package\n  type: git\n  location: https://github.com/libtmux/libtmux-haskell\n  tag: master', lang: 'cabal',
+}
+
+/** Lake accepts a Git SHA as a TOML string. The installer quotes this token once. */
+const LAKE_REQUIRE = '[[require]]\nname = "libtmux"\ngit = "https://github.com/libtmux/libtmux-lean.git"\nrev = {revision}'
+const LEAN_GIT_INSTALL: InstallForm = {
+  code: LAKE_REQUIRE.replace('{revision}', JSON.stringify(LEAN_REVISION)), lang: 'toml',
 }
 
 const CORE_PORTS: readonly Port[] = [
@@ -860,6 +870,37 @@ const CORE_PORTS: readonly Port[] = [
       git: HASKELL_GIT_INSTALL,
     },
     installNote: 'Start a private daemon or borrow an existing one, capture snapshots, query and change targets, transfer buffers and observe bounded control notifications. The agents guide connects the external libtmux-mcp adapter to the application socket.',
+  },
+  {
+    slug: 'lean',
+    projectName: 'libtmux-lean',
+    logoLanguage: 'lean',
+    shortName: 'Ln',
+    name: 'Lean',
+    language: 'Lean',
+    packageName: 'libtmux',
+    repo: 'libtmux/libtmux-lean',
+    source: { path: 'Tmux', ref: 'master' },
+    checkout: '~/work/libtmux/libtmux-lean',
+    worktree: '~/work/libtmux/libtmux-lean-docs',
+    docsDispatch: { workflow: 'docs.yml', ref: 'master' },
+    versionedDocs: true,
+    tagGrammar: 'semver',
+    renderer: 'astro',
+    referenceKind: 'model',
+    generator: 'Lean compiler declarations, docstrings and source ranges',
+    publishesOwnTree: true,
+    productAvailability: { workspace: 'excluded', mcp: 'excluded' },
+    packages: [{ id: 'core', name: 'libtmux', source: { path: 'Tmux', ref: LEAN_REVISION }, require: 'Tmux' }],
+    installRevision: LEAN_REVISION,
+    installs: [{
+      label: 'Lake', target: 'lakefile.toml', lang: 'toml', filename: 'lakefile.toml',
+      code: LAKE_REQUIRE,
+      note: 'Append this dependency to lakefile.toml in a Lean 4.36.0 project. Run lake --wfail update and lake build. Import Tmux.Pure for recordings or Tmux for live calls on Linux with stable tmux 3.3a or later.',
+    }],
+    initProject: { lang: 'console', code: 'lake +leanprover/lean4:v4.36.0 new downstream exe && cd downstream' },
+    installForms: { release: LEAN_GIT_INSTALL, prerelease: LEAN_GIT_INSTALL, git: LEAN_GIT_INSTALL },
+    installNote: 'Install the library from Git with Lake. Commit lean-toolchain and lake-manifest.json so another checkout resolves the same compiler and library.',
   },
   {
     slug: 'lisp',
@@ -1760,7 +1801,7 @@ function releaseTag(port: Port, version: string): string | undefined {
 
 /** Where a library's directory is read: a revision, else its release tag, else its default branch. */
 function portSourceRef(port: Port, version: string, revision?: string): string | undefined {
-  return port.source && (revision ?? releaseTag(port, version) ?? port.source.ref)
+  return port.source && (revision ?? releaseTag(port, version) ?? port.installRevision ?? port.source.ref)
 }
 
 /** Open a library's directory at its documented revision, tag, or default branch. */
@@ -2220,6 +2261,7 @@ export function releaseWording(port: Port, entry: RegistryEntry): string {
     return `${port.packageName} has no final release. ${entry.version} is the newest prerelease on ${port.registry?.name ?? 'its registry'}, and the command below names it because the resolver skips prereleases otherwise.`
   }
   const registry = port.registry?.name ?? 'its registry'
+  if (port.installRevision) return `${port.packageName} is available from Git. This installs the revision used for the reference.`
   if (!entry.tag) {
     return `${port.packageName} is not published to ${registry} yet and the repository has no release tag, so this installs from its default branch.`
   }

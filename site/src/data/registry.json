@@ -120,6 +120,13 @@
       "tag": null,
       "maturity": "unreleased"
     },
+    "lean": {
+      "status": "unpublished",
+      "version": null,
+      "release": null,
+      "tag": null,
+      "maturity": "unreleased"
+    },
     "lisp": {
       "status": "unpublished",
       "version": null,

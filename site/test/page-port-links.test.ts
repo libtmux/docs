@@ -217,7 +217,7 @@ describe('shared product pages and the ports that lack the product', () => {
   })
 
   it('links no overview for a port whose repository ships no MCP server', () => {
-    for (const slug of ['lua', 'elixir', 'haskell', 'powershell']) {
+    for (const slug of ['lua', 'elixir', 'haskell', 'lean', 'powershell']) {
       expect(PORT_BY_SLUG[slug].productAvailability?.mcp, slug).toBe('excluded')
       expect(linkFor('mcp', slug).links, slug).toEqual([])
       expect(linkFor('mcp', slug).home?.href, slug).toBe(`/pr-42/en/${slug}/latest/`)
@@ -228,7 +228,7 @@ describe('shared product pages and the ports that lack the product', () => {
     // The shared workspace overview, which every port renders at its own root.
     const overview = (slug: string) => pagePortLinks({ ...options, docs: [{ id: 'workspace', data: {} }], pagePath: 'workspace', portSlug: 'rs' })
       .find((entry) => entry.port === slug)!
-    for (const slug of ['lua', 'elixir', 'haskell', 'erlang']) {
+    for (const slug of ['lua', 'elixir', 'haskell', 'lean', 'erlang']) {
       expect(PORT_BY_SLUG[slug].productAvailability?.workspace, slug).toBe('excluded')
       expect(overview(slug).links, slug).toEqual([])
     }
