@@ -12,8 +12,8 @@ const sentence = tagline !== undefined || Astro.slots.has('tagline')
 ---
 <section class:list={['port-hero', variant === 'product' ? 'port-hero--product not-prose' : 'max-w-4xl']}>
   <img src={logo} width="88" height="88" alt="" class="port-hero__mark" />
-  <div class="min-w-0 wrap-anywhere">
-    <h1 id="_top" class="mt-1 text-4xl font-semibold tracking-tight sm:text-5xl">{name}</h1>
+  <div class="@container min-w-0 wrap-anywhere">
+    <h1 id="_top" class="mt-1 text-3xl font-semibold tracking-tight @xs:text-4xl sm:@md:text-5xl">{name}</h1>
     {sentence && <p class="port-hero__tagline mt-2 text-xl"><slot name="tagline">{tagline}</slot></p>}
     <slot />
   </div>
@@ -28,6 +28,7 @@ const sentence = tagline !== undefined || Astro.slots.has('tagline')
   /* About 60 to 65 characters a line: the sentence keeps its measure whether or not the pills are beside it. */
   @media (min-width: 48rem) {
     .port-hero > div:not(.port-hero__links) { max-width: 36rem; }
+    .port-hero__links :global(.port-link) { min-width: var(--port-links-min); }
   }
   /* The product home: the title may run the column; the sentence under it keeps its measure. */
   .port-hero--product { margin-bottom: 1.5rem; }
@@ -50,6 +51,14 @@ const sentence = tagline !== undefined || Astro.slots.has('tagline')
     .port-hero { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "mark text" ". links"; }
     .port-hero__links { justify-self: start; padding-top: 0; }
     .port-hero__links :global(.port-links) { display: flex; flex-wrap: wrap; }
+  }
+  /* Leave the links on the same rows when the font changes. Keep the touch height and row gap. */
+  @media (width < 36rem) {
+    .port-hero__links :global(.port-links) { max-width: calc(var(--measure-prose) / 2); }
+    .port-hero__links :global(.port-link) { gap: var(--space-1); padding-inline: var(--space-2); }
+  }
+  @media (width < 22rem) {
+    .port-hero__links :global(.port-links) { max-width: calc(var(--measure-prose) * 3 / 8); }
   }
   .port-hero__mark { width: 88px; height: 88px; flex: none; object-fit: contain; }
   .port-hero__tagline { color: var(--color-foreground-muted); }

@@ -101,6 +101,20 @@ async function checkCorePanel(browser, base, url) {
       assert(await page.locator('[data-landing-panel="workspace"]').isVisible(), 'the workspace panel opens')
       assert(await page.locator('[data-landing-panel="core"]').isHidden(), 'the Core player leaves the workspace layout')
     }
+    // The system font added a line to the introduction on phones and a row of links on foldables.
+    for (const width of [411, 540, 800, 1024]) {
+      await page.setViewportSize({ width, height: 777 })
+      const [plex, fallback] = await page.locator('.port-hero').evaluate(async (hero) => {
+        await document.fonts.ready
+        const heights = () => [...hero.querySelectorAll('h1, [data-port-definition], .port-hero__links')].map((part) => part.offsetHeight)
+        const before = heights()
+        hero.style.fontFamily = getComputedStyle(hero).fontFamily.split(',').slice(1).join(',')
+        const after = heights()
+        hero.style.removeProperty('font-family')
+        return [before, after]
+      })
+      assert.deepEqual(plex, fallback, `${url} at ${width}px: the heading, introduction and links keep their height when the font loads`)
+    }
     return capabilities
   } finally {
     await context.close()

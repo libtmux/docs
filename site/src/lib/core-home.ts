@@ -219,8 +219,8 @@ export const coreTitle = (port: string): string => {
 }
 
 /**
- * The one sentence that says what the library is, in this port's terms: the
- * Core Library page's description and the line under the language page's hero.
+ * The Core Library page's description. The language landing and the
+ * Core Library introduction use coreLead because the heading names the port.
  * A clause appears only where the port's evidence entry backs it, so the
  * sentence cannot promise a capability the reference does not show.
  */
