@@ -351,15 +351,19 @@ export async function checkDocumentationNavigation(browser, base, complete = fal
               const { top, bottom, height, width } = visible.getBoundingClientRect()
               return { top, bottom, height, width }
             }
+            const buttons = ['.site-header__search', '.scheme-switch, .scheme-cycle']
+            const narrow = matchMedia('(width < 48rem)').matches
+            if (narrow) buttons.push('.site-header__menu-button')
             return { bar: bounds('[data-documentation-context]'), surface: bounds('[data-surface-picker] > summary'),
-              context: bounds('.documentation-context-selectors .doc-picker > summary, [data-context-settings-toggle]'), header: ['.site-header__search', '.scheme-switch, .scheme-cycle', '.site-header__menu-button'].map(bounds) }
+              context: bounds('.documentation-context-selectors .doc-picker > summary, [data-context-settings-toggle]'), header: buttons.map(bounds) }
           })
           assert(layout.bar.height <= 58, `${width}: context remains a single compact row`)
           assert(Math.abs((layout.surface.top + layout.surface.bottom) - (layout.context.top + layout.context.bottom)) <= 1,
             `${width}: surface and context controls are vertically centered`)
           assert(layout.surface.width >= 60, `${width}: the surface trigger remains usable`)
+          assert.equal(await reader.locator('.site-header__menu-button').isVisible(), width < 768, `${width}: Menu appears below the tablet breakpoint`)
           assert(layout.header.every((item) => Math.abs(item.height - layout.header[0].height) < .1
-            && Math.abs(item.top - layout.header[0].top) < .1), `${width}: Search, scheme and menu have equal heights`)
+            && Math.abs(item.top - layout.header[0].top) < .1), `${width}: visible header controls have equal heights`)
           assert.equal((await picker.locator('.surface-current .surface-label').innerText()).trim(), 'Workspace Manager')
           assert.equal((await picker.locator('.surface-current small').innerText()).trim(), 'Home')
           assert.equal(await picker.locator('.surface-current .status-badge[data-status="concept"]').count(), 1)
