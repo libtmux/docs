@@ -38,7 +38,7 @@
     "internal/LibTmux/Internal/TmuxText.hs": "5c58645aa089c306cf68f69c4b209eba78f915320547c0d1b8bdfb003b086dd8",
     "internal/LibTmux/Internal/Topology.hs": "9ce18906a4b622710aba09e692f893571e2c153ef8d5b54ba13f4928706ef6a3",
     "internal/LibTmux/Internal/VersionProbe.hs": "8d3861ffd53c5b512cfd88629ebfa2b7e254101d825ad33d6a5c8e5a6cf7e1e2",
-    "libtmux-haskell.cabal": "2e78dcbdb22d1607974f46027953bd2a64d5d0ab5b0368bd911e199ab8c89185",
+    "libtmux-haskell.cabal": "d228ae8d3382b09508864b9807f9b44efb18ed98dacc22a496101e185a66c64d",
     "src/LibTmux.hs": "7523a0032483fa65aab7012e8a17998206cae32ed75a874092b1b770a08a287a",
     "src/LibTmux/Capabilities.hs": "07a42e1505a5d9f30a3fc9480d6f322055e0736b070e5248813aa423b9fadfd2",
     "src/LibTmux/Control.hs": "503bee4982db5116a190ac5c1913e83d852377902288093f684bfc67173b8222",

@@ -5,6 +5,28 @@ const same = (left, right) => JSON.stringify([...left].sort()) === JSON.stringif
 const COMMIT = /^(?:[a-f\d]{40}|[a-f\d]{64})$/
 
 /**
+ * Exclude Cabal packaging file lists (`extra-doc-files`, `extra-source-files`)
+ * from byte qualification so CI/doc-asset edits in `.cabal` do not look like
+ * native code changes, while keeping all compiled stanzas covered.
+ */
+export function qualifiedSourceBytes(path, text) {
+  if (!path.endsWith('.cabal') || typeof text !== 'string') return text
+  const lines = text.split(/\r?\n/)
+  const kept = []
+  for (let i = 0; i < lines.length; i++) {
+    if (/^extra-(?:doc|source)-files\s*:/i.test(lines[i])) {
+      while (i + 1 < lines.length && (/^[ \t]/.test(lines[i + 1])
+        || (lines[i + 1] === '' && i + 2 < lines.length && /^[ \t]/.test(lines[i + 2])))) {
+        i++
+      }
+      continue
+    }
+    kept.push(lines[i])
+  }
+  return kept.join('\n')
+}
+
+/**
  * A reviewed queued transport needs exact source and public-symbol coverage, not guessed call flow.
  *
  * The profile names the commit it was reviewed at. The scan reads the inventory and every file at the model's
@@ -19,7 +41,7 @@ export function qualifyNativeHaskell({ model, symbols, inventory, readSource, pr
   if (!profile.files || !same(Object.keys(profile.files), inputs)) fail('source inventory differs from its reviewed profile')
   for (const [path, expected] of Object.entries(profile.files)) {
     const text = readSource(path)
-    if (typeof text !== 'string' || !/^[a-f\d]{64}$/.test(expected) || digest(text) !== expected) fail(`source bytes changed in ${path}`)
+    if (typeof text !== 'string' || !/^[a-f\d]{64}$/.test(expected) || digest(qualifiedSourceBytes(path, text)) !== expected) fail(`source bytes changed in ${path}`)
   }
   const modelShape = { symbols: model.symbols, sources: model.sources, exportGroups: model.exportGroups,
     build: model.nativeProvenance?.exporter?.build }
