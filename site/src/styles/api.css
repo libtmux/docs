@@ -1255,11 +1255,16 @@ dl.py.gp-sphinx-api-container > dd > .gp-sphinx-api-parameters:last-child > dl.f
   font-size: 1rem;
   line-height: 1.75rem;
 }
-/* Keep short client summaries on two balanced lines across the font swap. */
+/* Leave room for wider fallback text before the section links. */
 @media (width < 34rem) {
-  .api-reference-heading:has(.api-client-switch) .api-reference-summary {
+  .api-reference-summary {
     max-width: calc(var(--measure-prose) / 2);
     text-wrap: balance;
+  }
+}
+@media (28rem <= width < 34rem) {
+  .api-reference-heading:not(:has(.api-client-switch)) .api-reference-summary {
+    max-width: calc(var(--measure-prose) * 2 / 3);
   }
 }
 .api-qualified-name {
