@@ -17,6 +17,14 @@ async function page(port?: string) {
 }
 
 describe('capability pages', () => {
+  it('reserves the GitHub icon on both source links in the initial HTML', async () => {
+    for (const port of [undefined, 'go']) {
+      const document = await page(port)
+      const source = document.querySelector('a[href^="https://github.com/"][href$="capabilities.json"]')
+      expect(source?.getAttribute('data-external-link')).toBe('github.com')
+    }
+  })
+
   it('links each recorded cell to its own port and keeps the manual anchors on the map', async () => {
     const document = await page()
     expect(document.querySelector('.capability-section')).toBeNull()

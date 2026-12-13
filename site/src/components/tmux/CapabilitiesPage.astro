@@ -94,7 +94,7 @@ const empty = emptyPorts().map(portName)
 const libraryCount = PORTS.filter((entry) => !entry.parentLibrary).length
 const wrappers = Map.groupBy(PORTS.filter((entry) => entry.parentLibrary), (entry) => entry.parentLibrary!.slug)
 const list = new Intl.ListFormat('en', { type: 'conjunction' })
-const manifestHref = source ? `https://github.com/${source.repo}/blob/${source.ref}/${source.path}` : undefined
+const manifest = source ? new URL(`https://github.com/${source.repo}/blob/${source.ref}/${source.path}`) : undefined
 ---
 
 <DocsLayout
@@ -120,7 +120,8 @@ const manifestHref = source ? `https://github.com/${source.repo}/blob/${source.r
 >
   {port ? (
     <p>
-      {name} requires tmux {floor} or newer. See the library's <a href={manifestHref}><code>capabilities.json</code></a>.
+      {name} requires tmux {floor} or newer. See the library's{' '}
+      <a href={manifest?.href} data-external-link={manifest?.hostname}><code>capabilities.json</code></a>.
     </p>
   ) : (
     <p>
@@ -128,7 +129,7 @@ const manifestHref = source ? `https://github.com/${source.repo}/blob/${source.r
       Select a linked cell to see the methods and commands for that feature.
       A dash means the library lists no requirement. It may support the feature on every release or leave it out.{' '}
       {unrecorded.length + empty.length > 0 && <><a href="#other-libraries">Other libraries</a> · </>}
-      <a href={manifestHref}>Source data</a>
+      <a href={manifest?.href} data-external-link={manifest?.hostname}>Source data</a>
     </p>
   )}
 
