@@ -135,9 +135,9 @@
     },
     "rs": {
       "status": "release",
-      "version": "0.1.2",
-      "release": "0.1.2",
-      "tag": "libtmux@v0.1.2"
+      "version": "0.2.0",
+      "release": "0.2.0",
+      "tag": "libtmux@v0.2.0"
     },
     "go": {
       "status": "release",

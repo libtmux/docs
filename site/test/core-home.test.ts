@@ -215,7 +215,8 @@ describe('Core Library home page', () => {
     if (slug === 'rs') {
       const registryVersion = REGISTRY.ports.rs!.version
       expect(doc.body.textContent).toContain(`libtmux ${registryVersion} is pre-1.0`)
-      expect([...doc.querySelectorAll('[data-code]')].map((node) => node.textContent)).toContain('libtmux = "0.1"')
+      const series = registryVersion?.split('.').slice(0, 2).join('.')
+      expect([...doc.querySelectorAll('[data-code]')].map((node) => node.textContent)).toContain(`libtmux = "${series}"`)
     }
     if (slug === 'py') expect(doc.body.textContent).not.toContain('is pre-1.0')
     expect(doc.querySelector('[data-card]')).not.toBeNull()
