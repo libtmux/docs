@@ -107,7 +107,7 @@ describe('capability pages', () => {
 
   it('distinguishes missing manifests at the documented revision from empty ones', async () => {
     const document = await page()
-    expect(document.body.textContent).toContain('These tables cover 6 of 19 libraries')
+    expect(document.body.textContent).toContain('Of the 19 libraries, 6 record a tmux version requirement or workaround')
     expect(document.body.textContent).toContain('Select a linked cell')
     expect(document.querySelector('a[href="#other-libraries"]')).not.toBeNull()
     expect(document.getElementById('other-libraries')?.textContent).toContain('Swift')
@@ -158,7 +158,7 @@ describe('capability pages', () => {
     const document = await page('ts')
     expect(document.body.textContent.match(/VersionTooLowError/g)).toHaveLength(1)
     expect(document.querySelector('.capability-section a[href$="/errors-tmuxtransporterror/"]')?.textContent).toBe('TmuxTransportError')
-    expect((await page('haskell')).body.textContent).not.toContain('default error')
+    expect((await page('haskell')).body.textContent).not.toContain('when it refuses a call')
   })
 })
 

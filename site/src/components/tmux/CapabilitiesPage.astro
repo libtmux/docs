@@ -139,7 +139,7 @@ const manifest = source ? new URL(`https://github.com/${source.repo}/blob/${sour
     </p>
   ) : (
     <p>
-      These tables cover {columns.length} of {libraryCount} libraries. Each column names a library.
+      Of the {libraryCount} libraries, {columns.length} {columns.length === 1 ? 'records' : 'record'} a tmux version requirement or workaround.
       Select a linked cell to see the methods and commands for that feature.
       A dash means the library lists no requirement. It may support the feature on every release or leave it out.{' '}
       {unrecorded.length + empty.length > 0 && <><a href="#other-libraries">Other libraries</a> · </>}
@@ -151,8 +151,9 @@ const manifest = source ? new URL(`https://github.com/${source.repo}/blob/${sour
     <>
       <SectionHeading id={kind.id}>{kind.heading}</SectionHeading>
       {kind.id === 'capabilities' && refusal && (
-        <p>On older tmux releases, the default error for a refused call is{' '}
-          {refusal.href ? <a href={refusal.href}><code>{refusal.label}</code></a> : <code>{refusal.label}</code>}.
+        <p>By default, {name} reports{' '}
+          {refusal.href ? <a href={refusal.href}><code>{refusal.label}</code></a> : <code>{refusal.label}</code>}{' '}
+          when it refuses a call on an older tmux release.
         </p>
       )}
       {kind.id === 'capabilities' && degrade && (
