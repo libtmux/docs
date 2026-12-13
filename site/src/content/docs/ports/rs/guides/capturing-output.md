@@ -25,9 +25,11 @@ $ cargo init --name libtmux-capture
 $ cargo add libtmux@0.2.0
 ```
 
-Replace `src/main.rs` with this program. It waits up to five seconds for
-`ready` before it reads the screen. `with_session` removes the session when
-the closure returns, including on error.
+Save this program as `src/main.rs`. The blocking client connects to the
+socket you pass on the command line. It checks the `PaneWait` result and
+captures the screen only if `ready` appears within five seconds.
+`with_session` removes the session when the closure returns, including on
+error.
 
 ```rust title="src/main.rs"
 use std::error::Error;
@@ -94,7 +96,8 @@ pane printed: ready
 
 ## Capture with Tokio
 
-Enable the `tokio` feature and import `libtmux::tokio::Server`. The
+Enable the [`tokio` feature](https://github.com/libtmux/libtmux-rs/blob/c7b3e563a915fef16e2a6f2e0165508dd699c268/crates/libtmux/Cargo.toml#L34-L37)
+and import `Server` from [`libtmux::tokio`](https://github.com/libtmux/libtmux-rs/blob/c7b3e563a915fef16e2a6f2e0165508dd699c268/crates/libtmux/src/lib.rs#L74-L76). The
 [Tokio capture example](../../examples/capture-pane-output/) calls
 `pane.capture().await?` and uses [`tokio::time::timeout`](https://docs.rs/tokio/latest/tokio/time/fn.timeout.html)
 to bound the wait. It matches `libtmux capture ready` as a complete line so

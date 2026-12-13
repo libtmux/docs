@@ -112,5 +112,5 @@ $ cargo +1.97.1 run
 
 ## Where this comes from
 
-The [libtmux crate](https://github.com/libtmux/libtmux-rs/tree/c7b3e563a915fef16e2a6f2e0165508dd699c268/crates/libtmux)
-exports the asynchronous client under `libtmux::tokio`.
+The crate exports the asynchronous client under
+[`libtmux::tokio`](https://github.com/libtmux/libtmux-rs/blob/c7b3e563a915fef16e2a6f2e0165508dd699c268/crates/libtmux/src/lib.rs#L74-L76).
