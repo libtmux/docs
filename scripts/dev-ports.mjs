@@ -223,7 +223,7 @@ async function listening(port, exit, timeoutMs) {
  * browser opens, gets the not-built page.
  */
 function createProxy(upstreams, sockets, listen) {
-  const attempt = (req, res, decision, index) => {
+  const attempt = (req, res, decision, index, fresh = false) => {
     const step = decision.chain[index]
     const last = index >= decision.chain.length - 1
     const miss = () => {
@@ -235,7 +235,11 @@ function createProxy(upstreams, sockets, listen) {
       res.end(`dev:ports: no local server for ${req.url}\n`)
     }
     if (!step) return miss()
-    const upstream = http.request({ host: '127.0.0.1', port: step.port, path: req.url, method: req.method, headers: upstreamHeaders(req.headers, step.port) }, (reply) => {
+    const upstream = http.request({
+      host: '127.0.0.1', port: step.port, path: req.url, method: req.method,
+      headers: upstreamHeaders(req.headers, step.port),
+      agent: fresh ? false : undefined,
+    }, (reply) => {
       if (reply.statusCode === 404 && decision.shell && last) {
         reply.resume()
         return miss()
@@ -256,7 +260,12 @@ function createProxy(upstreams, sockets, listen) {
       reply.once('close', () => { if (!reply.complete) res.destroy() })
     })
     upstream.on('error', (error) => {
+      if (res.destroyed) return
       if (res.headersSent) return res.destroy()
+      // The dev server can close an idle socket as Node reuses it. A fresh socket gets one try.
+      if (upstream.reusedSocket && error.code === 'ECONNRESET' && (req.method === 'GET' || req.method === 'HEAD')) {
+        return attempt(req, res, decision, index, true)
+      }
       if (!last) return attempt(req, res, decision, index + 1)
       if (!res.headersSent) res.writeHead(502, { 'content-type': 'text/plain' })
       res.end(`dev:ports: ${req.url} -> ${step.port}: ${error.message}\n`)

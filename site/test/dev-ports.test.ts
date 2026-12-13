@@ -1,11 +1,13 @@
+import { once } from 'node:events'
+import { createServer } from 'node:net'
 import { describe, expect, it } from 'vitest'
-import { parseArgs, planServers } from '../../scripts/dev-ports.mjs'
+import { parseArgs, planServers, start } from '../../scripts/dev-ports.mjs'
 import { allowedRequest, COOKIE, notBuiltPage, route, upstreamHeaders } from '../../scripts/lib/dev-ports-routing.mjs'
 
 /**
  * `pnpm dev:ports` puts several ports' dev servers behind one origin. These
  * tests cover the decision each request gets and the plan that keeps servers
- * out of each other's checkouts. No socket or server is involved.
+ * out of each other's checkouts.
  */
 type Request = Parameters<typeof route>[0]
 type Upstreams = Parameters<typeof route>[1]
@@ -99,6 +101,41 @@ describe('dev:ports routing', () => {
     expect(page).toContain('<a href="/en/go/latest/">Go</a>')
     expect(notBuiltPage('/en/<img src=x>/', upstreams)).not.toContain('<img')
   })
+})
+
+it('retries a dropped read on a fresh connection and sends a write only once', async () => {
+  const probe = createServer().listen(0, '127.0.0.1')
+  await once(probe, 'listening')
+  const address = probe.address()
+  probe.close()
+  await once(probe, 'close')
+  if (!address || typeof address === 'string') throw new Error('Expected a TCP port')
+
+  // The dev server closes the idle connection just as the next icon request arrives.
+  const preview = await start({
+    listen: address.port,
+    servers: [{ name: 'root', cwd: process.cwd() }],
+    command: (_, port) => ({
+      command: process.execPath,
+      args: ['--input-type=module', '-e', `
+        import { createServer } from 'node:http'
+        let requests = 0
+        createServer((req, res) => {
+          requests++
+          if (req.socket.used) return req.socket.destroy()
+          req.socket.used = true
+          res.end(String(requests))
+        }).listen(${port}, '127.0.0.1')
+      `],
+    }),
+  })
+  try {
+    const icon = new URL('brand/languages/perl/icon.svg', preview.url)
+    expect(await (await fetch(icon)).text()).toBe('1')
+    expect((await fetch(icon, { method: 'POST' })).status).toBe(502)
+    expect(await (await fetch(icon)).text()).toBe('3')
+    expect(await (await fetch(icon)).text()).toBe('5')
+  } finally { await preview.stop() }
 })
 
 describe('dev:ports plan', () => {
