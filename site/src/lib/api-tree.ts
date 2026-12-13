@@ -525,7 +525,9 @@ export function referenceTreeFor(scope: string, model: ApiModelBase, tree: TreeB
     members: Object.fromEntries([...members].map(([id, list]) => [id, list.map((m) => {
       const symbol = symbols.get(m.id)
       const kind = symbol?.kind ?? 'member'
-      return [m.name, m.slug, m.id, symbol ? nativeKind(symbol, naming.port) : kind, category(kind), symbol?.doc?.summary ?? '',
+      // An enum variant can own fields under its public path even when its defining module is private.
+      const rowId = symbol?.publicId && members.has(symbol.publicId) ? symbol.publicId : m.id
+      return [m.name, m.slug, rowId, symbol ? nativeKind(symbol, naming.port) : kind, category(kind), symbol?.doc?.summary ?? '',
         symbol ? qualified(symbol) : m.id, symbol ? nativeShortName(naming, symbol) : m.name]
     })])),
   }

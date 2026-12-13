@@ -6,7 +6,7 @@ import { apiTreeHref, searchApi, type ApiSearchResult, type ApiTreeJson } from '
 import { API_MODELS, pageSlug } from '../src/lib/api-models'
 import { API_MODEL_PORTS } from '../src/lib/ports'
 import { coreApiSymbols } from '../src/lib/product-api'
-import { referenceTree, treeRowSymbol } from '../src/lib/api-tree'
+import { referenceTree, referenceTreeFor, treeRowSymbol } from '../src/lib/api-tree'
 import { tmuxReferenceTree, tmuxReferenceUrl, tmuxSourceModel } from '../src/lib/tmux-reference'
 import { loadAstroTemplate } from './astro-templates'
 
@@ -365,6 +365,20 @@ describe('first paint of a reference page', () => {
     }
     return { wrong, shown, left: hiddenOnPurpose.size }
   }
+
+  it('finds a field under an enum variant exported through a shorter Rust path', () => {
+    const prefix = '/en/rs/latest/reference/'
+    const common = { modifiers: [], signatures: [], source: { file: 'events.rs', line: 1 } }
+    const event = { ...common, id: 'control.events.Event', publicId: 'control.Event', kind: 'enum' as const, name: 'Event', slug: 'event' }
+    const output = { ...common, id: 'control.events.Event.Output', publicId: 'control.Event.Output', kind: 'constant' as const,
+      variant: 'struct' as const, name: 'Output', slug: 'output', parent: event.id }
+    const pane = { ...common, id: 'control.events.Event.Output.pane', publicId: 'control.Event.Output.pane',
+      kind: 'attribute' as const, name: 'pane', slug: 'pane', parent: output.id }
+    const tree = referenceTreeFor('rs', { extractor: 'rust', symbols: [event, output, pane] }, [{
+      id: 'events', label: 'Events', collapsed: false, entries: [{ ...event, id: event.publicId }], children: [],
+    }])
+    expect(misses(tree, prefix, [output, pane].map((symbol) => ({ symbol, href: `${prefix}${symbol.slug}/` }))).shown).toBe(2)
+  })
 
   it.each(API_MODEL_PORTS.map((port) => port.slug))('marks its own row in the first paint of every %s declaration page', (slug) => {
     const json = referenceTree(slug)
