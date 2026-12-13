@@ -113,6 +113,9 @@ describe.runIf(SITE_BUILT || (selected && !ASSEMBLY_RUNNING && process.env.LIBTM
     const related = control.split('data-page-end-group="apis"')[1]?.split('</section>')[0] ?? ''
     expect(control.includes('Control<wbr>.Delivery<wbr>.snapshots')).toBe(true)
     expect(related.includes('Tmux<wbr>.Connection<wbr>.with<wbr>Control<wbr>Report')).toBe(true)
+    // The reader can copy the name without the period at the end of the sentence.
+    const start = read('guides/getting-started/index.html')
+    expect(start.includes('Selection<wbr>.matching<wbr>_normalize</code></span></a>.')).toBe(true)
     const compatibility = read('guides/compatibility/index.html')
     expect(compatibility.includes('Tmux<wbr>.Connection<wbr>.create<wbr>Session')).toBe(true)
     const md = read('guides/control/index.md')

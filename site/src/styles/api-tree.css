@@ -358,6 +358,20 @@ a > .api-link-kind { flex-shrink: 0; }
 a:has(> .api-link-kind) { text-decoration-line: none; }
 .api-link-kind ~ .api-symbol-link__name { text-decoration-line: underline; }
 
+/* A long inline flex box can fill a whole line and leave a period on
+ * the next one. Keep the badge with the first word and let the rest
+ * of the Lean name wrap at the guide's <wbr> boundaries. */
+html[data-theme='lean'] .prose :is(li, p) a:has(> .api-link-kind + .api-symbol-link__name > code) {
+  display: inline;
+  white-space: nowrap;
+}
+html[data-theme='lean'] .prose :is(li, p) a > .api-link-kind:has(+ .api-symbol-link__name > code) {
+  margin-inline-end: .25em;
+}
+html[data-theme='lean'] .prose :is(li, p) a > .api-link-kind + .api-symbol-link__name > code {
+  white-space: normal;
+}
+
 .api-nav__count {
   flex: none;
   min-width: 1rem;
