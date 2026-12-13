@@ -55,6 +55,35 @@ function run(args: string[], env: Record<string, string> = {}) {
 }
 
 describe('gen-tmux-capabilities', () => {
+  it('leaves a port without a committed capability page for the next model refresh', () => {
+    const out = join(scratch, 'without-page.json')
+    const before = JSON.stringify({ schema: 1, tmux: { releases: ['3.4'] }, ports: {} })
+    writeFileSync(out, before)
+    const result = run(['--source-bound', '--out', out], { LIBTMUX_DOCS_SOURCE_SHA: 'f'.repeat(40) })
+    expect(result.status, result.stderr).toBe(0)
+    expect(readFileSync(out, 'utf8')).toBe(before)
+  })
+
+  it('updates an existing port with the source build without a tmux checkout', () => {
+    const { dir, pin } = checkout(manifest([]), manifest(['tmux.Server.Attach']))
+    const revision = git(dir, 'rev-parse', 'HEAD')
+    const out = join(scratch, 'source-bound.json')
+    const env = { LIBTMUX_DOCS_CHECKOUT_GO: dir, LIBTMUX_DOCS_SOURCE_SHA: revision }
+    const initial = run(['--models', models(pin), '--out', out, '--source', tmuxSource], env)
+    expect(initial.status, initial.stderr).toBe(0)
+    const before = JSON.parse(readFileSync(out, 'utf8'))
+    const args = ['--source-bound', '--out', out, '--source', join(scratch, 'missing')]
+    const stale = run([...args, '--models', models(pin)], env)
+    expect(stale.status).toBe(1)
+    expect(stale.stderr).toContain('source revision')
+    expect(JSON.parse(readFileSync(out, 'utf8'))).toEqual(before)
+    const written = run([...args, '--models', models(revision)], env)
+    expect(written.status, written.stderr).toBe(0)
+    const after = JSON.parse(readFileSync(out, 'utf8'))
+    expect(after.tmux).toEqual(before.tmux)
+    expect(after.ports.go).toMatchObject({ revision, capabilities: [{ apis: ['tmux.Server.Attach'] }] })
+  })
+
   it('reads the manifest at the revision the API model pins, not the checkout HEAD', () => {
     const { dir, pin } = checkout(manifest(['tmux.Server.Attach']), manifest(['tmux.Server.NoSuchMethod']))
     const out = join(scratch, 'pinned.json')

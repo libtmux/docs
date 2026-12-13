@@ -20,10 +20,12 @@
  * one is given.
  *
  * Usage:
- *   node scripts/gen-tmux-capabilities.mjs [--port <slug>] [--source <tmux checkout>] [--out <path>] [--models <dir>] [--check]
+ *   node scripts/gen-tmux-capabilities.mjs [--port <slug>] [--source <tmux checkout>] [--out <path>] [--models <dir>] [--check | --source-bound]
  *
  *   --models <dir> Resolve names against the API models there, not site/src/data/api.
  *   --port <slug>  Rewrite that port's entry and keep the others as committed.
+ *   --source-bound  Refresh an existing entry for a port build at LIBTMUX_DOCS_SOURCE_SHA.
+ *                   Use the committed tmux releases. A port build has only the library checkout.
  *   --check        Write nothing; exit 1 if the file is out of date. A port
  *                  whose checkout lacks its pinned revision is named and not
  *                  compared; its committed entry is still validated and every
@@ -63,11 +65,35 @@ for (let i = 0; i < argv.length; i += 1) {
   else if (argv[i] === '--models') opts.models = resolve(argv[++i])
   else if (argv[i] === '--port') opts.port = argv[++i]
   else if (argv[i] === '--source') opts.source = argv[++i]
+  else if (argv[i] === '--source-bound') opts.sourceBound = true
   else if (argv[i] === '--check') opts.check = true
   else if (argv[i] === '-h' || argv[i] === '--help') {
     console.log(readFileSync(fileURLToPath(import.meta.url), 'utf8').split('*/')[0])
     process.exit(0)
   } else throw new Error(`unrecognised argument: ${argv[i]}`)
+}
+let committed
+if (existsSync(opts.out)) {
+  try {
+    committed = JSON.parse(readFileSync(opts.out, 'utf8'))
+  } catch (error) {
+    if (opts.check || opts.sourceBound) {
+      console.error(`${opts.out} is not valid JSON: ${error.message}`)
+      process.exit(1)
+    }
+  }
+}
+const heldBy = (slug) => committed?.ports?.[slug]
+if (opts.sourceBound) {
+  if (!opts.port || opts.check || !process.env.LIBTMUX_DOCS_SOURCE_SHA) {
+    throw new Error('--source-bound needs --port and LIBTMUX_DOCS_SOURCE_SHA and cannot use --check')
+  }
+  if (!PORTS.some((port) => port.slug === opts.port)) throw new Error(`unknown port: ${opts.port}`)
+  if (!Array.isArray(committed?.tmux?.releases) || !committed.ports) throw new Error(`missing committed capability data in ${opts.out}`)
+  if (!heldBy(opts.port)) {
+    console.log(`gen-tmux-capabilities: ${opts.port} has no capability page to refresh`)
+    process.exit(0)
+  }
 }
 const owners = PORTS.filter((port) => !port.parentLibrary)
 if (opts.port && !owners.some((port) => port.slug === opts.port)) {
@@ -89,6 +115,9 @@ const unpublished = []
 const errors = []
 for (const port of owners.filter((entry) => selected(entry.slug))) {
   const { revision } = readModel(port.slug)
+  if (opts.sourceBound && revision !== process.env.LIBTMUX_DOCS_SOURCE_SHA) {
+    throw new Error(`${port.slug}: API model at ${revision} differs from source revision ${process.env.LIBTMUX_DOCS_SOURCE_SHA}`)
+  }
   const checkout = resolveCheckout(port, { order: ['checkout'] })
   const repository = repositoryAt(checkout, revision)
   if (!repository.exists()) {
@@ -122,18 +151,6 @@ if (errors.length) {
   process.exit(1)
 }
 
-let committed
-if (existsSync(opts.out)) {
-  try {
-    committed = JSON.parse(readFileSync(opts.out, 'utf8'))
-  } catch (error) {
-    if (opts.check) {
-      console.error(`${opts.out} is not valid JSON: ${error.message}`)
-      process.exit(1)
-    }
-  }
-}
-const heldBy = (slug) => committed?.ports?.[slug]
 /** The entry the file holds for a port once this run is done. */
 const entryOf = (slug) => read[slug] ?? heldBy(slug)
 const floorsOf = (slugs) => slugs.flatMap((slug) => entryOf(slug)?.floor?.minimum ?? [])
@@ -190,11 +207,11 @@ if (opts.check) {
   }
   const floors = Object.values(ports).map((entry) => entry.floor.minimum)
   const source = sourceCheckout ?? expandHome('~/study/c/tmux')
-  if (floors.length && !existsSync(source)) {
+  if (floors.length && !opts.sourceBound && !existsSync(source)) {
     console.error(`gen-tmux-capabilities: no tmux checkout at ${source}; pass --source <checkout>`)
     process.exit(1)
   }
-  const releases = floors.length ? releasesFrom(tmuxReleases(source), floors) : []
+  const releases = floors.length ? releasesFrom(opts.sourceBound ? committed.tmux.releases : tmuxReleases(source), floors) : []
   writeFileSync(opts.out, `${JSON.stringify({ schema: 1, generated: 'scripts/gen-tmux-capabilities.mjs', tmux: { repo: TMUX_REPOSITORY, releases }, ports }, null, 2)}\n`)
   const gone = Object.keys(committed?.ports ?? {}).filter((slug) => !(slug in ports))
   console.log(`wrote ${opts.out}: ${Object.keys(ports).length} ports, ${releases.length} releases${gone.length ? `; no manifest at the pinned revision, so no entry for ${gone.join(', ')}` : ''}`)
