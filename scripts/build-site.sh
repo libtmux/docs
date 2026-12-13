@@ -311,6 +311,47 @@ if [ -n "${LIBTMUX_DOCS_SOURCE_SHA:-}" ] || [ -n "${LIBTMUX_DOCS_SOURCE_REF:-}" 
   node "$script_dir/publication-provenance.mjs" snapshot "$scratch/build-inputs.json" "$repo_root"
 fi
 
+# Reject a mismatched version before staging the guides, running the native
+# generators or replacing an existing assembly. A failed version check
+# leaves the previous preview available for inspection.
+kind_for_version() {
+  if [ "$1" = "${LIBTMUX_DOCS_VERSION:-}" ] && [ -n "${LIBTMUX_DOCS_VERSION_KIND:-}" ]; then
+    echo "$LIBTMUX_DOCS_VERSION_KIND"
+    return
+  fi
+  case "$1" in
+    latest) echo trunk ;;
+    pr-*) echo pr ;;
+    v*.x) echo branch ;;
+    v*.*.*) echo tag ;;
+    *)
+      warn "unrecognised version slug '$1' — treating as kind 'branch'"
+      echo branch
+      ;;
+  esac
+}
+
+IFS=',' read -r -a versions <<<"$versions_arg"
+
+# Non-trunk slugs are accepted only when a port caller supplies the exact
+# source ref, commit and checkout that build-site.sh verified above. A local
+# multi-port build still refuses them because its worktrees are not historical
+# archives.
+for version in "${versions[@]}"; do
+  case "$(kind_for_version "$version")" in
+    trunk | alias) ;;
+    *)
+      if [ -n "${LIBTMUX_DOCS_PORT:-}" ] && [ -n "${LIBTMUX_DOCS_SOURCE_SHA:-}" ] &&
+         [ "$version" = "${LIBTMUX_DOCS_VERSION:-}" ]; then
+        continue
+      fi
+      die "cannot build '$version': this script renders the checkout at HEAD and
+  never checks anything out, so this slug would publish current content at
+  /<port>/$version/ as though it came from that source. Use latest."
+      ;;
+  esac
+done
+
 # Ordinary builds use committed, revision-bound guides. A selected source
 # replaces only its port's guides after native artifact validation.
 rm -rf "$site_dir/src/content/docs/_staged"

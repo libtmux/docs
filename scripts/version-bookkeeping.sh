@@ -116,23 +116,6 @@ port_defaults_json() {
   '
 }
 
-kind_for_version() {
-  if [ "$1" = "${LIBTMUX_DOCS_VERSION:-}" ] && [ -n "${LIBTMUX_DOCS_VERSION_KIND:-}" ]; then
-    echo "$LIBTMUX_DOCS_VERSION_KIND"
-    return
-  fi
-  case "$1" in
-    latest) echo trunk ;;
-    pr-*) echo pr ;;
-    v*.x) echo branch ;;
-    v*.*.*) echo tag ;;
-    *)
-      warn "unrecognised version slug '$1' — treating as kind 'branch'"
-      echo branch
-      ;;
-  esac
-}
-
 LIBTMUX_DOCS_PORT_DEFAULTS="$(port_defaults_json)"
 export LIBTMUX_DOCS_PORT_DEFAULTS
 
@@ -140,24 +123,3 @@ export LIBTMUX_DOCS_PORT_DEFAULTS
 # across to them rather than expecting a copy beneath itself.
 LIBTMUX_DOCS_PORT_ROOT="${LIBTMUX_DOCS_LOCALES_ROOT:-}/$locale"
 export LIBTMUX_DOCS_PORT_ROOT
-
-IFS=',' read -r -a versions <<<"$versions_arg"
-
-# Non-trunk slugs are accepted only when a port caller supplies the exact
-# source ref, commit and checkout that build-site.sh verified above. A local
-# multi-port build still refuses them because its worktrees are not historical
-# archives.
-for version in "${versions[@]}"; do
-  case "$(kind_for_version "$version")" in
-    trunk | alias) ;;
-    *)
-      if [ -n "${LIBTMUX_DOCS_PORT:-}" ] && [ -n "${LIBTMUX_DOCS_SOURCE_SHA:-}" ] &&
-         [ "$version" = "${LIBTMUX_DOCS_VERSION:-}" ]; then
-        continue
-      fi
-      die "cannot build '$version': this script renders the checkout at HEAD and
-  never checks anything out, so this slug would publish current content at
-  /<port>/$version/ as though it came from that source. Use latest."
-      ;;
-  esac
-done

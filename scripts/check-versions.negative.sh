@@ -36,7 +36,14 @@ fired() {  # slug -> prints 1 if the guard spoke, 0 if not
 
 check() {  # slug, want (1 = must refuse, 0 = must proceed), why
   local slug="$1" want="$2" why="$3" got
+  # Refusing a label must leave the previous assembly available.
+  mkdir -p "$tmp/site" || exit 1
+  printf '%s\n' "saved $slug" > "$tmp/site/previous" || exit 1
   got=$(fired "$slug")
+  if [ "$want" = 1 ] && ! grep -Fqx "saved $slug" "$tmp/site/previous"; then
+    echo "FAIL $slug — replaced the previous build before refusing the version"
+    failures=$((failures + 1))
+  fi
   if [ "$got" != "$want" ]; then
     if [ "$want" = 1 ]; then
       echo "FAIL $slug — built a slug it cannot honestly build ($why)"
