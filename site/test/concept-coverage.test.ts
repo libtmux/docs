@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { CONCEPTS, conceptsFor } from '@libtmux/api-model/reference'
 import { API_MODELS, referenceAlternatives, referenceHref } from '../src/lib/api-models'
+import { pagePortLinks } from '../src/lib/page-port-links'
 import { API_MODEL_PORTS } from '../src/lib/ports'
 
 /**
@@ -108,5 +109,30 @@ describe('the ports that have a page for an operation', () => {
       }
     }
     expect(missing).toEqual([])
+  })
+
+  it('links local selection, filtering and cardinality operations in the port switcher', () => {
+    const filterCoverage = coverage('filter-selection')
+    expect(filterCoverage.pages).toHaveLength(23)
+    expect(filterCoverage.reasons).toEqual(['java'])
+
+    for (const slug of ['tmux-selection-filter', 'tmux-selection-matching']) {
+      const links = pagePortLinks({ pagePath: `reference/${slug}`, portSlug: 'lean', version: 'latest', defaults: {}, docs: [] })
+      const byPort = Object.fromEntries(links.map((entry) => [entry.port, entry.links]))
+      expect(byPort.py?.map((link) => link.api)).toEqual(['libtmux._internal.query_list.QueryList.filter'])
+      expect(byPort.ts?.map((link) => link.api)).toEqual(['selection.Selection.filter'])
+      expect(byPort.rs?.map((link) => link.api)).toEqual(['query.QueryIteratorExt.matching'])
+      expect(byPort.go?.map((link) => link.api)).toEqual(['tmuxq.Where'])
+      expect(byPort.ruby?.map((link) => link.api)).toEqual(['LibTmux::Selection#filter'])
+      expect(byPort.elixir?.map((link) => link.api)).toEqual(['LibTmux.Selection.filter/2'])
+      expect(byPort.erlang?.map((link) => link.api)).toEqual(['tmux_select:filter/2'])
+      expect(byPort.java).toEqual([])
+    }
+
+    const oneLinks = pagePortLinks({ pagePath: 'reference/tmux-selection-one', portSlug: 'lean', version: 'latest', defaults: {}, docs: [] })
+    expect(oneLinks.filter((entry) => entry.links.length)).toHaveLength(21)
+
+    const atMostOneLinks = pagePortLinks({ pagePath: 'reference/tmux-selection-one-question', portSlug: 'lean', version: 'latest', defaults: {}, docs: [] })
+    expect(atMostOneLinks.filter((entry) => entry.links.length)).toHaveLength(17)
   })
 })
