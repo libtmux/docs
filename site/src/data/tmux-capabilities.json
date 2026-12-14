@@ -525,7 +525,7 @@
     },
     "lean": {
       "repo": "libtmux/libtmux-lean",
-      "revision": "c71deef2c987154cc44d20d14a7abf07942655d1",
+      "revision": "db54484e4aace551cafebc2c7baabc75105a164d",
       "floor": {
         "minimum": "3.3a"
       },
