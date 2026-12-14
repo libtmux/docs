@@ -9,14 +9,16 @@
  * the program and holds no standard-library items, because the model holds
  * none.
  */
+import { withoutLiterals } from './example-syntax.ts'
 import DATA from '../data/core-apis.json'
+import CAPABILITIES from '../data/core-capabilities.json'
 import { API_MODELS, publicApiSymbol, referenceHref } from './api-models.ts'
-import { capabilityCacheKey, type ShownCapability } from './core-capabilities.ts'
+import { capabilityApplies, capabilityCacheKey, type CapabilityId, type CapabilityTable, type ShownCapability } from './core-capabilities.ts'
 import type { CachedSource } from './example-source.ts'
 import { PORT_BY_SLUG, referenceUrl } from './ports.ts'
 
 /** The language each port's examples are written in. */
-const LANG: Record<string, string> = { rs: 'rust', go: 'go', ruby: 'ruby', ocaml: 'ocaml', haskell: 'haskell', lean: 'lean4' }
+const LANG: Record<string, string> = { rs: 'rust', go: 'go', ruby: 'ruby', ocaml: 'ocaml', haskell: 'haskell', lean: 'lean4', lua: 'lua' }
 
 /** Entries shown before "+N more". */
 export const MAX_APIS = 10
@@ -29,7 +31,14 @@ export interface ApiAliasChoice { id: string; alias: string }
 /** Ordered page choices, with an explicit spelling for a selected native alias. */
 export type ApiUseBinding = string | readonly (string | ApiAliasChoice)[]
 
-export const CORE_APIS: Readonly<Record<string, Readonly<Record<string, readonly ApiUseBinding[]>>>> = DATA
+const table = CAPABILITIES as CapabilityTable
+export const CORE_APIS: Readonly<Record<string, Readonly<Record<string, readonly ApiUseBinding[]>>>> =
+  Object.fromEntries(Object.entries(DATA).map(([port, mapping]) => [
+    port, Object.fromEntries(Object.entries(mapping).filter(([id]) => {
+      const example = table[port]?.[id as CapabilityId]
+      return !example || capabilityApplies(example, API_MODELS[port]?.revision)
+    })),
+  ]))
 
 /** Keep the setup and expected output bound to the program on screen. */
 export function capabilityInstructions(port: string, item: ShownCapability, sources: Readonly<Record<string, CachedSource>>) {
@@ -84,63 +93,6 @@ export interface ApisUsed {
 
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
-/** Languages the examples are written in, and what starts a comment or a string in each. */
-const SYNTAX: Record<string, { line?: string; block?: [string, string]; quotes: string[] }> = {
-  ocaml: { block: ['(*', '*)'], quotes: ['"'] },
-  lean4: { line: '--', block: ['/-', '-/'], quotes: ['"'] },
-  haskell: { line: '--', block: ['{-', '-}'], quotes: ['"'] },
-  rust: { line: '//', block: ['/*', '*/'], quotes: ['"'] },
-  go: { line: '//', block: ['/*', '*/'], quotes: ['"', '`', "'"] },
-  ruby: { line: '#', quotes: ['"', "'"] },
-}
-
-/** The program with its comments and string literals blanked, so a name in either does not count as a use. */
-export function withoutLiterals(code: string, lang: string): string {
-  const syntax = SYNTAX[lang]
-  if (!syntax) throw new Error(`core-apis: no comment and string rules for ${lang}`)
-  let out = ''
-  for (let i = 0; i < code.length;) {
-    const rest = code.slice(i)
-    const blank = (length: number) => { out += code.slice(i, i + length).replace(/[^\n]/g, ' '); i += length }
-    if (syntax.line && rest.startsWith(syntax.line)) {
-      const end = rest.indexOf('\n')
-      blank(end < 0 ? rest.length : end)
-    } else if (syntax.block && rest.startsWith(syntax.block[0])) {
-      let end = rest.indexOf(syntax.block[1], syntax.block[0].length)
-      if (lang === 'ocaml' || lang === 'haskell' || lang === 'lean4') {
-        let depth = 1
-        let at = syntax.block[0].length
-        while (at < rest.length && depth > 0) {
-          if (rest.startsWith(syntax.block[0], at)) { depth++; at += syntax.block[0].length }
-          else if (rest.startsWith(syntax.block[1], at)) { depth--; at += syntax.block[1].length }
-          else at++
-        }
-        end = depth ? -1 : at - syntax.block[1].length
-      }
-      blank(end < 0 ? rest.length : end + syntax.block[1].length)
-    } else if (syntax.quotes.includes(rest[0]!)) {
-      const quote = rest[0]!
-      let j = 1
-      // Ruby runs the code in `#{...}` inside a double-quoted string, so a call there is a use.
-      let interpolated = ''
-      while (j < rest.length && rest[j] !== quote) {
-        if (lang === 'ruby' && quote === '"' && rest.startsWith('#{', j)) {
-          let depth = 0
-          let k = j + 1
-          for (; k < rest.length; k++) {
-            if (rest[k] === '{') depth++
-            else if (rest[k] === '}' && --depth === 0) break
-          }
-          interpolated += ' '.repeat(j - interpolated.length) + rest.slice(j + 2, k)
-          j = k + 1
-        } else j += rest[j] === '\\' && quote !== '`' ? 2 : 1
-      }
-      const length = Math.min(j + 1, rest.length)
-      if (interpolated) { out += (interpolated + ' ').padEnd(length, ' '); i += length } else blank(length)
-    } else { out += code[i]; i++ }
-  }
-  return out
-}
 
 const CALLED = new Set(['method', 'function', 'property'])
 
@@ -170,8 +122,9 @@ export function apisUsed(port: string, ids: readonly ApiUseBinding[], code: stri
       const name = escape(spelling)
       // Lean permits unqualified calls after `open Tmux` and distinguishes `one` from `one?`.
       const leanWord = "[\\p{L}\\p{M}\\p{N}_'!?]"
+      const call = lang === 'lua' ? '[:.]' : '(?:\\.|::|&:)'
       const pattern = lang === 'lean4' ? `(?<!${leanWord})${name}(?!${leanWord})`
-        : CALLED.has(symbol.kind) ? `(?:\\.|::|&:)${name}(?![\\w])` : `(?<![\\w])${name}(?![\\w])`
+        : CALLED.has(symbol.kind) ? `${call}${name}(?![\\w])` : `(?<![\\w])${name}(?![\\w])`
       const at = new RegExp(pattern, lang === 'lean4' ? 'u' : '').exec(stripped)?.index
       return { id, symbol, spelling, at }
     })

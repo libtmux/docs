@@ -1,23 +1,28 @@
 import { describe, expect, it } from 'vitest'
-import { apisUsed, callHref, CORE_APIS, MAX_APIS, typeText, withoutLiterals } from '../src/lib/core-apis'
+import { apisUsed, callHref, CORE_APIS, MAX_APIS, typeText } from '../src/lib/core-apis'
+import { withoutLiterals } from '../src/lib/example-syntax'
+import { coreShowcase } from '../src/lib/core-showcase'
 import { coreRecordingFor } from '../src/lib/core-player'
 import { portCapabilities, type CapabilityTable } from '../src/lib/core-capabilities'
+import { API_MODELS } from '../src/lib/api-models'
 import { QUICKSTARTS, homeProgram } from '../src/lib/quickstarts'
 import TABLE from '../src/data/core-capabilities.json'
 import SOURCES from '../src/data/example-sources.json'
 import type { CachedSource } from '../src/lib/example-source'
-import { API_MODELS } from '../src/lib/api-models'
 import type { ApiModel } from '@libtmux/api-model/reference'
 import NATIVE_RUST from './fixtures/rust-native-core-apis.json'
 
-const capabilityPorts = Object.keys(TABLE).filter((port) => portCapabilities(port, TABLE as CapabilityTable, SOURCES as Record<string, CachedSource>).length > 0)
+const capabilityPorts = Object.keys(TABLE).filter((port) => portCapabilities(port, TABLE as CapabilityTable, SOURCES as Record<string, CachedSource>, API_MODELS[port]?.revision).length > 0)
 const showcasePorts = [...new Set([...capabilityPorts,
   ...Object.keys(QUICKSTARTS).filter((port) => CORE_APIS[port] !== undefined)])]
 
-const programs = (port: string): Record<string, string> => ({
-  [QUICKSTARTS[port]!.complete!.capability ?? 'typed-graph']: homeProgram(QUICKSTARTS[port]!.complete!, 'full'),
-  ...Object.fromEntries(portCapabilities(port, TABLE as CapabilityTable, SOURCES as Record<string, CachedSource>).map((item) => [item.id, item.code])),
-})
+const programs = (port: string): Record<string, string> => {
+  const selected = coreShowcase(port)
+  return {
+    ...(selected.quickstart ? { [selected.capability.id]: homeProgram(selected.quickstart, 'full') } : {}),
+    ...Object.fromEntries(selected.programs.map((item) => [item.id, item.code])),
+  }
+}
 
 describe('the APIs a showcase example uses', () => {
   it.each(['typed-graph', 'create-windows', 'send-keys'])('resolves the native Rust %s program against extracted declarations', (id) => {
@@ -120,6 +125,23 @@ describe('the APIs a showcase example uses', () => {
     expect(used.moreHref).toBe(`/${port}/latest/reference/`)
   })
 
+  it('selects the pinned navigation program when the quickstart uses an older library', () => {
+    const port = 'ocaml'
+    const graph = (TABLE as CapabilityTable)[port]!['typed-graph']!
+    const revision = API_MODELS[port]!.revision
+    const select = (entry: typeof graph) => coreShowcase(port, { [port]: { 'typed-graph': entry } })
+
+    const unpinned = { ...graph }
+    delete unpinned.revision
+    const fallback = select(unpinned)
+    expect(fallback.quickstart).toBe(QUICKSTARTS[port]!.complete)
+    expect(fallback.programs).toEqual([])
+
+    const selected = select({ ...graph, revision })
+    expect(selected.quickstart).toBeUndefined()
+    expect(selected.programs.map((item) => item.file)).toEqual([graph.file])
+  })
+
   it('lists the Rust quickstart symbols in order of first use', () => {
     const used = apisUsed('rs', CORE_APIS.rs!['typed-graph']!, programs('rs')['typed-graph']!, 'latest')
     expect(used.shown.map((item) => item.label)).toEqual([
@@ -205,7 +227,8 @@ describe('the Core player\'s links', () => {
   const UNLINKED: Record<string, string[]> = {
     fsharp: ['Window.rename', 'Window.activePane', 'Session.newWindow', 'Pane.select', 'Window.select', 'Seq.find'],
     julia: ['wait_for_text'],
-    lua: ['tmux', 'Pane:wait_for_text'],
+    lua: API_MODELS.lua!.symbols.some((symbol) => (symbol.publicId ?? symbol.id) === 'libtmux.Pane:wait_for_text')
+      ? ['tmux'] : ['tmux', 'Pane:wait_for_text'],
     ruby: ['Interactive exchange'],
   }
   const ports = ['csharp', 'cxx', 'elixir', 'fsharp', 'go', 'java', 'julia', 'kotlin', 'lua', 'powershell', 'py', 'rs', 'ruby', 'scala', 'swift', 'ts']
