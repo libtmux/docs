@@ -139,7 +139,6 @@ jobs:
           REF_TYPE: ${{ github.ref_type }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           TAG_PREFIX: ${{ inputs.tag-prefix }}
-          PORT: ${{ inputs.port }}
           SOURCE_REPOSITORY: ${{ inputs.source-repository || github.repository }}
           INPUT_SOURCE_REF: ${{ inputs.source-ref }}
           INPUT_VERSION: ${{ inputs.version }}
