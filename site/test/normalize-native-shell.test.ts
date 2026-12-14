@@ -5,7 +5,7 @@ import { runInNewContext } from 'node:vm'
 import { Window } from 'happy-dom'
 import { describe, expect, it } from 'vitest'
 import { normalizeNativeShell } from '../../scripts/normalize-native-shell.mjs'
-import { nativeArticle, nativeHash } from '../../scripts/native-shell-context.mjs'
+import { nativeArticle, nativeArticleHash, nativeHash } from '../../scripts/native-shell-context.mjs'
 import { recordBuild, verifyBuild } from '../../scripts/publication-provenance.mjs'
 import { installAnchorNavigation } from '../public/_shell/anchors.js'
 import { renderedTargets } from '../src/lib/inventory-targets'
@@ -224,6 +224,41 @@ describe('native shell URL normalization', () => {
       await expect(normalizeNativeShell(directory, '/en', { sphinxPort: 'py', contextFile })).rejects.toThrow('Native widget changed')
       expect(readFileSync(join(directory, '_static', name), 'utf8')).toBe('Changed native widget')
     } finally { rmSync(directory, { recursive: true, force: true }) }
+  })
+
+  it.each(['0.1.0a39', '0.1.0a42'])('strips the pinned gp-furo-theme %s furo.js script while rejecting changed theme scripts', async (release) => {
+    const setup = (script: Buffer | string) => {
+      const directory = mkdtempSync(join(tmpdir(), 'native-furo-'))
+      const native = join(directory, 'native')
+      const shell = join(directory, 'shell')
+      mkdirSync(join(native, '_static/scripts'), { recursive: true })
+      mkdirSync(join(shell, 'api'), { recursive: true })
+      writeFileSync(join(shell, 'api/tree.json'), '{"port":"py","buckets":[],"members":{}}')
+      writeFileSync(join(native, '_static/scripts/furo.js'), script)
+      const article = '<h1>Home</h1><p>Native page text for capture.</p>'
+      const html = `<html><head><title>Home</title></head><body><aside class="sidebar-drawer">Old navigation</aside><article role="main">${article}</article><script src="_static/scripts/furo.js"></script></body></html>`
+      writeFileSync(join(native, 'index.html'), html)
+      writeFileSync(join(shell, 'api/index.html'), '<html data-native-shell-export><head data-native-shell-assets></head><body><template data-native-boundary="header-start"></template><header>H</header><template data-native-boundary="header-end"></template><template data-native-boundary="sidebar-start"></template><nav>S</nav><template data-native-boundary="sidebar-end"></template><template data-native-boundary="footer-start"></template><footer>F</footer><template data-native-boundary="footer-end"></template></body></html>')
+      const contextFile = join(directory, 'context.json')
+      writeFileSync(contextFile, JSON.stringify({
+        schema: 1, port: 'py', version: 'latest', root: '/en/', base: '/en/py/latest/api/',
+        pages: [{ file: 'index.html', path: '', url: '/en/py/latest/api/', htmlSha256: nativeHash(html), articleSha256: nativeArticleHash(article) }],
+      }))
+      return { directory, native, options: { sphinxPort: 'py', version: 'latest', contextFile, shellDirectory: shell } }
+    }
+    const valid = setup(readFileSync(new URL(`./fixtures/native-furo-${release}.js`, import.meta.url)))
+    try {
+      expect(await normalizeNativeShell(valid.native, '/en', valid.options)).toBeGreaterThan(0)
+      expect(readFileSync(join(valid.native, 'index.html'), 'utf8')).not.toContain('furo.js')
+      expect(await normalizeNativeShell(valid.native, '/en', valid.options)).toBe(0)
+    } finally { rmSync(valid.directory, { recursive: true, force: true }) }
+
+    if (release === '0.1.0a42') {
+      const changed = setup('Changed theme script')
+      try {
+        await expect(normalizeNativeShell(changed.native, '/en', changed.options)).rejects.toThrow(/Native theme script changed:/)
+      } finally { rmSync(changed.directory, { recursive: true, force: true }) }
+    }
   })
 
   it.each(['0.7.0', '0.8.0'])('adapts the pinned sphinx-design %s tabs script to appearance layout and blocked storage', async (release) => {

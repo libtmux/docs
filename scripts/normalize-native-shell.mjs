@@ -8,7 +8,11 @@ import { adaptHeadingLinks, nativeArticle, nativeArticleHash, nativeHash } from 
 
 const escapeAttribute = (text) => text.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;')
 const spaNavigationHash = '02509e118ca80bc577ad947e5aa6017aa3358d0e79b5213fbae77ed6a9a0c3c9'
-const furoHash = 'b76a4a02a82fb459f2d11261deaf749309cf5810c8f192a0687439a4c222cade'
+// gp-furo-theme 0.1.0a39 and 0.1.0a42 ship re-minified copies of furo.js; both are stripped.
+const furoHashes = new Set([
+  'b76a4a02a82fb459f2d11261deaf749309cf5810c8f192a0687439a4c222cade',
+  '2d1e838acc76a499dff87cce83ac864013c42bbad16bb7848f5957a2d12aa3be',
+])
 const highlightHash = '096231e9c87df80ec3273da9c5b71bc81503206726a07a4dd4de44c256ff859c'
 
 /** Sphinx's optional search-term storage must not make a native page throw. */
@@ -138,7 +142,7 @@ function adaptNativePage(html, page, context, chrome, file, assetDigests) {
       })
       .replace(/<script\b[^>]*\bsrc=["']((?:[^"']*\/)?_static\/scripts\/furo\.js(?:\?[^"']*)?)["'][^>]*>[\s\S]*?<\/script>/gi, (_tag, src) => {
         const asset = resolve(dirname(file), src.split('?')[0])
-        if (nativeHash(readFileSync(asset)) !== furoHash) throw new Error(`Native theme script changed: ${asset}`)
+        if (!furoHashes.has(nativeHash(readFileSync(asset)))) throw new Error(`Native theme script changed: ${asset}`)
         return ''
       })
     result = stripNativeTheme(result, file)
