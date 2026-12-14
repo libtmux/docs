@@ -61,6 +61,11 @@ const direct: Record<string, Binding> = {
   'break-pane': { symbol: 'Connection.breakPane', note: 'The operation refuses exact tmux 3.7 because it can rename the wrong window.' },
   'move-pane': { symbol: 'Connection.movePane' },
   'press-enter': { symbol: 'Connection.sendKeys', note: 'Supply #[.enter] as the keys argument.' },
+  selection: { symbol: 'Selection', note: 'Pairs an ordered array of observed values with the captured Snapshot they came from.' },
+  'filter-selection': { symbol: 'Selection.filter', variants: ['Selection.matching'],
+    note: 'Selection.filter takes a Boolean predicate. Selection.matching evaluates a typed PanePred against the captured snapshot.' },
+  'select-one': { symbol: 'Selection.one', note: 'Requires exactly one row and returns CardinalityError on zero or multiple matches.' },
+  'select-at-most-one': { symbol: 'Selection.one?', note: 'Returns .ok none on empty input and CardinalityError on multiple matches.' },
 }
 
 const gaps: Record<string, string> = {

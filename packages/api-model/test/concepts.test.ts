@@ -232,4 +232,24 @@ describe('concept map', () => {
     expect(concept?.label).toBe(CONCEPTS['capture-pane'].label)
     expect(conceptsFor('py', 'libtmux.NotAThing')).toEqual([])
   })
+
+  it('links local selection, filtering and cardinality helpers across ports', () => {
+    expect(CONCEPTS.selection.symbols).toMatchObject({
+      py: 'libtmux._internal.query_list.QueryList',
+      ts: 'selection.Selection',
+      lean: 'Tmux.Selection',
+      ruby: 'LibTmux::Selection',
+      elixir: 'LibTmux.Selection',
+    })
+    expect(CONCEPTS['filter-selection'].symbols).toMatchObject({
+      py: 'libtmux._internal.query_list.QueryList.filter',
+      ts: 'selection.Selection.filter',
+      rs: 'query.QueryIteratorExt.matching',
+      go: 'tmuxq.Where',
+      lean: 'Tmux.Selection.filter',
+    })
+    expect(conceptsFor('lean', 'Tmux.Selection.matching')).toContain(CONCEPTS['filter-selection'])
+    expect(conceptsFor('lean', 'Tmux.Selection.one')).toContain(CONCEPTS['select-one'])
+    expect(conceptsFor('lean', 'Tmux.Selection.one?')).toContain(CONCEPTS['select-at-most-one'])
+  })
 })

@@ -2080,6 +2080,247 @@ export const CONCEPTS: Record<string, Concept> = {
       swift: 'no equivalent on `Window`',
     },
   },
+  selection: {
+    label: 'An ordered local selection of captured objects',
+    symbols: {
+      py: 'libtmux._internal.query_list.QueryList',
+      ts: 'selection.Selection',
+      java: 'io.github.libtmux.query.Selections.Selections',
+      fsharp: 'LibTmux.FSharp.Selection',
+      ruby: 'LibTmux::Selection',
+      lua: 'libtmux.Selection',
+      lisp: 'libtmux.query:query-set',
+      elixir: 'LibTmux.Selection',
+      erlang: 'tmux_select',
+      julia: 'LibTmux.Selection',
+      perl: 'LibTmux::Selection',
+      raku: 'LibTmux::Selection::Selection',
+    },
+    variants: {
+      erlang: ['t:tmux_select:t/1', 't:tmux_select:t/0'],
+      perl: [
+        'LibTmux::SessionSelection',
+        'LibTmux::WindowSelection',
+        'LibTmux::WindowLinkSelection',
+        'LibTmux::PaneSelection',
+        'LibTmux::ClientSelection',
+      ],
+      raku: [
+        'LibTmux::Model::SessionSelection',
+        'LibTmux::Model::WindowSelection',
+        'LibTmux::Model::WindowLinkSelection',
+        'LibTmux::Model::PaneSelection',
+        'LibTmux::Model::ClientSelection',
+        'LibTmux::Model::BufferSelection',
+        'LibTmux::Model::SessionGroupSelection',
+      ],
+    },
+    notes: {
+      java: 'Static cardinality helpers over ordinary Java iterables; captured listings return standard collections.',
+      erlang: 'Module and opaque selection type for ordered captured rows without I/O.',
+    },
+    absent: {
+      rs: 'Captured listings return standard Rust vectors and slices paired with `QueryIteratorExt` adapters.',
+      go: 'Captured listings return plain slices operated on locally by `tmuxq` helpers.',
+      csharp: 'Captured queries return `QueryResult` collections without a separate selection wrapper type.',
+      cxx: 'Captured listings return standard ranges combined with range adaptors and cardinality helpers.',
+      swift: 'Captured listings return standard Swift arrays extended with `Sequence` cardinality helpers.',
+      kotlin: 'Captured listings return standard Kotlin lists filtered with `Iterable.filter`.',
+      scala: 'Captured listings return standard Scala vectors with `Vector.matching` and `IterableOnce` cardinality extensions.',
+      clojure: 'Captured listings use persistent Clojure collections with `matching`, `exactly-one`, and `one-or-none`.',
+      haskell: 'Queries return standard Haskell lists alongside `LibTmux.Query` helpers.',
+      ocaml: 'Captured listings return standard OCaml sequences and lists alongside `Libtmux.Query` helpers.',
+      powershell: 'Cmdlets stream native objects directly through PowerShell pipelines.',
+    },
+  },
+  'filter-selection': {
+    label: 'Filter captured objects locally',
+    symbols: {
+      py: 'libtmux._internal.query_list.QueryList.filter',
+      ts: 'selection.Selection.filter',
+      rs: 'query.QueryIteratorExt.matching',
+      go: 'tmuxq.Where',
+      csharp: 'LibTmux.Query.QueryExtensions.Matching',
+      cxx: 'libtmux::tmuxq::matching',
+      swift: 'Sequence.filter(_:)',
+      ruby: 'LibTmux::Selection#filter',
+      lua: 'libtmux.Selection:filter',
+      kotlin: 'io.github.libtmux.kotlin.Iterable.filter',
+      scala: 'io.github.libtmux.scaladsl.Vector.matching',
+      fsharp: 'LibTmux.FSharp.Query.matching',
+      clojure: 'libtmux.data/matching',
+      lisp: 'libtmux.query:matching',
+      elixir: 'LibTmux.Selection.filter/2',
+      erlang: 'tmux_select:filter/2',
+      haskell: 'LibTmux.Query#v:matching',
+      julia: 'LibTmux.Base.filter',
+      ocaml: 'Libtmux.Query.matching',
+      perl: 'LibTmux::Selection::grep',
+      powershell: 'LibTmux\\Select-TmuxSession',
+      raku: 'LibTmux::Selection::Selection.filter',
+    },
+    variants: {
+      ts: ['selection.Selection.where'],
+      rs: ['query.QueryIteratorExt.matching_owned'],
+      go: ['tmuxq.Matching', 'tmuxq.WhereSeq', 'tmuxq.MatchingSeq'],
+      cxx: ['libtmux::matching'],
+      ruby: ['LibTmux::Selection#where', 'LibTmux::Selection#select', 'LibTmux::Selection#find_all'],
+      lua: ['libtmux.Selection:where', 'libtmux.query.filter', 'libtmux.query.where'],
+      fsharp: ['LibTmux.FSharp.Query.where'],
+      lisp: ['libtmux.query:where'],
+      elixir: ['LibTmux.Selection.where/2'],
+      erlang: ['tmux_select:where/2', 'tmux_select:try_where/2', 'tmux_select:matching/2'],
+      perl: [
+        'LibTmux::Selection::where',
+        'LibTmux::SessionSelection::grep',
+        'LibTmux::WindowSelection::grep',
+        'LibTmux::WindowLinkSelection::grep',
+        'LibTmux::PaneSelection::grep',
+        'LibTmux::ClientSelection::grep',
+        'LibTmux::SessionSelection::where',
+        'LibTmux::WindowSelection::where',
+        'LibTmux::WindowLinkSelection::where',
+        'LibTmux::PaneSelection::where',
+        'LibTmux::ClientSelection::where',
+      ],
+      powershell: ['LibTmux\\Select-TmuxWindow', 'LibTmux\\Select-TmuxPane'],
+      raku: [
+        'LibTmux::Selection::Selection.where',
+        'LibTmux::Model::SessionSelection.filter',
+        'LibTmux::Model::WindowSelection.filter',
+        'LibTmux::Model::WindowLinkSelection.filter',
+        'LibTmux::Model::PaneSelection.filter',
+        'LibTmux::Model::ClientSelection.filter',
+        'LibTmux::Model::BufferSelection.filter',
+        'LibTmux::Model::SessionGroupSelection.filter',
+        'LibTmux::Model::SessionSelection.where',
+        'LibTmux::Model::WindowSelection.where',
+        'LibTmux::Model::WindowLinkSelection.where',
+        'LibTmux::Model::PaneSelection.where',
+        'LibTmux::Model::ClientSelection.where',
+        'LibTmux::Model::BufferSelection.where',
+        'LibTmux::Model::SessionGroupSelection.where',
+      ],
+    },
+    notes: {
+      ts: 'Selection.filter runs a JavaScript predicate; Selection.where evaluates declarative criteria locally.',
+      ruby: 'Selection#filter runs a Ruby block; Selection#where evaluates declarative criteria locally.',
+      elixir: 'Selection.filter/2 runs a local predicate function; Selection.where/2 evaluates portable criteria.',
+      erlang: 'tmux_select:filter/2 runs a local Boolean function; where/2 and matching/2 evaluate portable criteria.',
+      powershell: 'Filter captured native objects per entity with Select-TmuxSession, Select-TmuxWindow, or Select-TmuxPane.',
+    },
+    absent: {
+      java: 'No wrapper method; pass a `FilterExpr` predicate to standard Java stream filtering.',
+    },
+  },
+  'select-one': {
+    label: 'Require a single matching object',
+    symbols: {
+      py: 'libtmux._internal.query_list.QueryList.get',
+      ts: 'selection.Selection.one',
+      rs: 'query.QueryIteratorExt.exactly_one',
+      go: 'tmuxq.ExactlyOne',
+      java: 'io.github.libtmux.query.Selections.Selections.exactlyOne',
+      cxx: 'libtmux::exactly_one',
+      swift: 'Sequence.exactlyOne(_:)',
+      ruby: 'LibTmux::Selection#one',
+      lua: 'libtmux.Selection:one',
+      scala: 'io.github.libtmux.scaladsl.query.IterableOnce.exactlyOne',
+      fsharp: 'LibTmux.FSharp.Selection.exactlyOne',
+      clojure: 'libtmux.data/exactly-one',
+      lisp: 'libtmux.query:one',
+      elixir: 'LibTmux.Selection.one/2',
+      erlang: 'tmux_select:one/1',
+      haskell: 'LibTmux.Query#v:exactlyOne',
+      julia: 'LibTmux.onlymatch',
+      ocaml: 'Libtmux.Query.exactly_one',
+      perl: 'LibTmux::Selection::one',
+      raku: 'LibTmux::Selection::Selection.single',
+    },
+    variants: {
+      go: ['tmuxq.ExactlyOneSeq'],
+      cxx: ['libtmux::exactly_one_owned'],
+      lua: ['libtmux.query.one'],
+      fsharp: ['LibTmux.FSharp.Query.exactlyOne'],
+      elixir: ['LibTmux.Selection.one!/2'],
+      erlang: ['tmux_select:one/2', 'tmux_select:one_or_error/1', 'tmux_select:one_or_error/2'],
+      perl: [
+        'LibTmux::SessionSelection::one',
+        'LibTmux::WindowSelection::one',
+        'LibTmux::WindowLinkSelection::one',
+        'LibTmux::PaneSelection::one',
+        'LibTmux::ClientSelection::one',
+      ],
+      raku: [
+        'LibTmux::Model::SessionSelection.single',
+        'LibTmux::Model::WindowSelection.single',
+        'LibTmux::Model::WindowLinkSelection.single',
+        'LibTmux::Model::PaneSelection.single',
+        'LibTmux::Model::ClientSelection.single',
+        'LibTmux::Model::BufferSelection.single',
+        'LibTmux::Model::SessionGroupSelection.single',
+      ],
+    },
+    notes: {
+      raku: 'Use Selection.single for exact cardinality; Selection.one constructs a native Raku junction.',
+    },
+    absent: {
+      csharp: 'Use standard .NET single-item checks on `QueryResult`.',
+      kotlin: 'Use Kotlin `single` or Java `Selections.exactlyOne`.',
+      powershell: 'Pass `-ExactlyOne` to `Select-TmuxSession`, `Select-TmuxWindow`, or `Select-TmuxPane`.',
+    },
+  },
+  'select-at-most-one': {
+    label: 'Allow zero or one matching object',
+    symbols: {
+      ts: 'selection.Selection.oneOrUndefined',
+      rs: 'query.QueryIteratorExt.one_or_none',
+      java: 'io.github.libtmux.query.Selections.Selections.oneOrEmpty',
+      swift: 'Sequence.oneOrNil(_:)',
+      ruby: 'LibTmux::Selection#one_or_nil',
+      lua: 'libtmux.Selection:one_or_nil',
+      scala: 'io.github.libtmux.scaladsl.query.IterableOnce.atMostOne',
+      fsharp: 'LibTmux.FSharp.Query.atMostOne',
+      clojure: 'libtmux.data/one-or-none',
+      lisp: 'libtmux.query:one-or-none',
+      elixir: 'LibTmux.Selection.one_or_nil/2',
+      erlang: 'tmux_select:one_or_none/1',
+      haskell: 'LibTmux.Query#v:atMostOne',
+      ocaml: 'Libtmux.Query.one_or_none',
+      perl: 'LibTmux::Selection::one_or_undef',
+      raku: 'LibTmux::Selection::Selection.single-or-nil',
+    },
+    variants: {
+      lua: ['libtmux.query.one_or_nil'],
+      elixir: ['LibTmux.Selection.one_or_nil!/2'],
+      erlang: ['tmux_select:one_or_none/2'],
+      perl: [
+        'LibTmux::SessionSelection::one_or_undef',
+        'LibTmux::WindowSelection::one_or_undef',
+        'LibTmux::WindowLinkSelection::one_or_undef',
+        'LibTmux::PaneSelection::one_or_undef',
+        'LibTmux::ClientSelection::one_or_undef',
+      ],
+      raku: [
+        'LibTmux::Model::SessionSelection.single-or-nil',
+        'LibTmux::Model::WindowSelection.single-or-nil',
+        'LibTmux::Model::WindowLinkSelection.single-or-nil',
+        'LibTmux::Model::PaneSelection.single-or-nil',
+        'LibTmux::Model::ClientSelection.single-or-nil',
+        'LibTmux::Model::BufferSelection.single-or-nil',
+        'LibTmux::Model::SessionGroupSelection.single-or-nil',
+      ],
+    },
+    absent: {
+      py: '`QueryList.get` accepts a `default` argument for zero matches while still raising on multiple matches.',
+      go: '`tmuxq.ExactlyOne` distinguishes `ErrNoMatch` from `ErrMultipleMatches`.',
+      csharp: 'Use standard .NET single-or-default checks on `QueryResult`.',
+      cxx: '`exactly_one` returns a `CardinalityError` distinguishing empty from multiple matches.',
+      kotlin: 'Use Kotlin `singleOrNull` or Java `Selections.oneOrEmpty`.',
+      julia: '`onlymatch` requires a single match; check emptiness before calling it or handle `NoMatchError`.',
+      powershell: 'Inspect the filtered pipeline count; `-ExactlyOne` requires one match.',
+    },
+  },
   'session-id': {
     label: "A session's stable tmux id",
     symbols: {
@@ -4255,17 +4496,17 @@ for (const concept of Object.values(CONCEPTS)) {
   if (!concept.symbols.raku) concept.absent.raku ??= 'No direct Raku mapping is recorded for this operation; consult the native API reference.'
   if (!concept.symbols.powershell) concept.absent.powershell ??= 'No source-verified PowerShell equivalent is recorded for this operation.'
   if (!concept.symbols.julia) concept.absent.julia ??= 'No source-verified Julia equivalent is recorded for this operation.'
-  if (!concept.symbols.elixir) concept.absent.elixir = 'No source-verified Elixir equivalent is recorded for this operation.'
-  if (!concept.symbols.haskell) concept.absent.haskell = 'No public Haskell equivalent is implemented; the current modules expose scalar values and version parsing.'
-  if (!concept.symbols.erlang) concept.absent.erlang = 'No source-verified Erlang equivalent is recorded for this operation.'
-  if (!concept.symbols.ruby) concept.absent.ruby = 'No source-verified Ruby equivalent is recorded for this operation.'
-  if (!concept.symbols.lua) concept.absent.lua = 'No source-verified Lua equivalent is recorded for this operation.'
-  if (!concept.symbols.kotlin) concept.absent.kotlin = 'No source-verified Kotlin equivalent is recorded for this operation.'
-  if (!concept.symbols.scala) concept.absent.scala = 'No source-verified Scala equivalent is recorded for this operation.'
-  if (!concept.symbols.fsharp) concept.absent.fsharp = 'No source-verified F# equivalent is recorded for this operation.'
+  if (!concept.symbols.elixir) concept.absent.elixir ??= 'No source-verified Elixir equivalent is recorded for this operation.'
+  if (!concept.symbols.haskell) concept.absent.haskell ??= 'No public Haskell equivalent is implemented; the current modules expose scalar values and version parsing.'
+  if (!concept.symbols.erlang) concept.absent.erlang ??= 'No source-verified Erlang equivalent is recorded for this operation.'
+  if (!concept.symbols.ruby) concept.absent.ruby ??= 'No source-verified Ruby equivalent is recorded for this operation.'
+  if (!concept.symbols.lua) concept.absent.lua ??= 'No source-verified Lua equivalent is recorded for this operation.'
+  if (!concept.symbols.kotlin) concept.absent.kotlin ??= 'No source-verified Kotlin equivalent is recorded for this operation.'
+  if (!concept.symbols.scala) concept.absent.scala ??= 'No source-verified Scala equivalent is recorded for this operation.'
+  if (!concept.symbols.fsharp) concept.absent.fsharp ??= 'No source-verified F# equivalent is recorded for this operation.'
   if (!concept.symbols.ocaml) concept.absent.ocaml ??= 'No direct public OCaml equivalent is recorded for this operation.'
-  if (!concept.symbols.clojure) concept.absent.clojure = 'No source-verified Clojure equivalent is recorded for this operation.'
-  if (!concept.symbols.lisp) concept.absent.lisp = 'No source-verified Common Lisp equivalent is recorded for this operation.'
+  if (!concept.symbols.clojure) concept.absent.clojure ??= 'No source-verified Clojure equivalent is recorded for this operation.'
+  if (!concept.symbols.lisp) concept.absent.lisp ??= 'No source-verified Common Lisp equivalent is recorded for this operation.'
 }
 
 for (const [concept, variants] of Object.entries({
