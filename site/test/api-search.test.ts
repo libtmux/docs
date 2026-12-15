@@ -51,6 +51,16 @@ describe('reference symbol search', () => {
     expect(searchApi(inventory, '==').every((symbol) => symbol.name.includes('=='))).toBe(true)
   })
 
+  it('ranks exact-name types ahead of members and name matches ahead of summary matches', () => {
+    const inventory = referenceTree('go')
+    const pane = searchApi(inventory, 'Pane').map((symbol) => symbol.id)
+    expect(pane[0]).toBe('tmux.Pane')
+    const capture = searchApi(inventory, 'Capture').map((symbol) => symbol.id)
+    expect(capture.indexOf('tmux.Pane.CaptureBytes')).toBeGreaterThanOrEqual(0)
+    expect(capture.indexOf('tmux.Pane.CaptureBytes')).toBeLessThan(capture.indexOf('tmux.Server.RunShell'))
+    expect(capture.indexOf('tmux.Pane.CaptureBytes')).toBeLessThan(capture.indexOf('tmux.Pane.OpenObservation'))
+  })
+
   it.each(API_MODEL_PORTS.map((port) => port.slug))('retains %s native kinds and searchable identities', (port) => {
     const inventory = referenceTree(port)
     const symbols = new Map(referenceNavigation(port)!.model.symbols.flatMap((symbol) =>

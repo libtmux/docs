@@ -536,6 +536,17 @@ function tokenizeRun(text: string, lang?: string): DocSpan[] {
     }
   }
 
+  if (syntax.has('docc')) {
+    const literal = markdownCode(text, text)
+    for (const m of text.matchAll(/<doc:([A-Za-z0-9_./#-]+)>/g)) {
+      const end = m.index + m[0].length
+      if (literal.some((code) => code.start < end && code.end > m.index)) continue
+      const page = m[1].split('#')[0].split('/').pop() ?? m[1]
+      const label = page.replace(/([a-z\d])([A-Z])/g, '$1 $2').replace(/[-_]+/g, ' ')
+      hits.push({ start: m.index, end, span: { kind: 'text', text: label } })
+    }
+  }
+
   if (syntax.has('citation')) {
     for (const m of text.matchAll(CITATION_RE)) {
       hits.push({

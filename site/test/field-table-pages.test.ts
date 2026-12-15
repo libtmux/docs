@@ -159,7 +159,7 @@ function stackingViolations(css: string): string[] {
   if (cells['white-space'] !== 'normal') found.push('a heading cell keeps white-space: nowrap from the prose rule')
   if (cells['overflow-wrap'] !== 'break-word') found.push('a cell breaks inside a word before its line is full')
   if (cells.padding !== '0') found.push('a cell keeps the padding of a column')
-  if (!/(^|\s)100%$/.test(declared('.api-scalar-members td:last-child').flex ?? '')) found.push('the description does not take a line of its own')
+  if (!/(^|\s)100%$/.test(declared('.api-scalar-members td:nth-child(3)').flex ?? '')) found.push('the description does not take a line of its own')
   // The chips of the second column clone their padding and border onto each wrapped line: 0.2em and 1px of a 13px chip.
   if (!(Number.parseFloat(declared('.api-scalar-members td:nth-child(2)')['padding-inline-end'] ?? '') >= 0.25)) found.push('a wrapped chip overhangs the cell by its end padding and border')
   // A table whose cells ask for more room stacks in a wider box, with the stacked rules under its own class.
@@ -219,7 +219,7 @@ describe('the narrow layout of a table of fields', () => {
     expect(stackingDrift(css)).toEqual([])
     // The control: a declaration changed in the wider block, or one left out of it, is found.
     expect(stackingDrift(css.replace('.api-scalar-members--long-cells tr {\n    display: flex;', '.api-scalar-members--long-cells tr {\n    display: block;')).join('\n')).toContain('.api-scalar-members tr')
-    expect(stackingDrift(css.replace('  .api-scalar-members--long-cells td:last-child { flex: 1 0 100%; }\n', '')).join('\n')).toContain('.api-scalar-members td:last-child')
+    expect(stackingDrift(css.replace('  .api-scalar-members--long-cells td:nth-child(3) { flex: 1 0 100%; }\n', '')).join('\n')).toContain('.api-scalar-members td:nth-child(3)')
   })
 
   it('answers the rules it overrides: the prose table keeps a heading on one line and a cell at six rem', () => {
@@ -245,7 +245,7 @@ describe('the narrow layout of a table of fields', () => {
     ['a heading keeps nowrap', () => edit('    white-space: normal;\n', ''), 'nowrap'],
     ['a word breaks early', () => edit('overflow-wrap: break-word;', 'overflow-wrap: anywhere;'), 'inside a word'],
     ['the cell loses its room for a wrapped chip', () => edit(' padding-inline-end: 0.25rem;', ''), 'overhangs the cell'],
-    ['the description shares a line', () => edit('.api-scalar-members td:last-child { flex: 1 0 100%; }', '.api-scalar-members td:last-child { flex: 1 1 auto; }'), 'line of its own'],
+    ['the description shares a line', () => edit('.api-scalar-members td:nth-child(3) { flex: 1 0 100%; }', '.api-scalar-members td:nth-child(3) { flex: 1 1 auto; }'), 'line of its own'],
     ['the header row is removed from assistive technology', () => edit('    position: absolute;\n', '    display: none;\n'), 'leaves assistive technology'],
     ['the header row is left on screen', () => edit('    overflow: hidden;\n    clip-path', '    clip-path'), 'stays on screen'],
     ['a layer holds the rules', () => `@layer components {\n${css}\n}`, 'layered rule'],

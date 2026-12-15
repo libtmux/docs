@@ -39,8 +39,7 @@ const unreleased = port && releaseMaturity(registryFor(port), port.tagGrammar) =
       <strong class="prerelease-notice__badge">{unreleased ? 'Unreleased' : 'Early release'}</strong>
       <span class="prerelease-notice__lead" aria-hidden="true">{unreleased ? 'Not released yet.' : 'APIs may still change.'}</span>
       <span class="prerelease-notice__full">
-        {unreleased ? `${port.packageName} has not been released. Its API may change during development.` : 'libtmux is released, and its APIs may still change between releases.'}
-        This site's structure and URLs may change too.
+        {unreleased ? `${port.packageName} has not been released. Its API may change during development.` : 'Published as an early release; APIs may still change between releases.'}
       </span>
     </p>
     {/* Below 30rem the sentence waits behind this disclosure, which opens without a script; the rule that reveals it is `.prerelease-notice:has(details[open])`. */}

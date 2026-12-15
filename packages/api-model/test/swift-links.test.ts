@@ -76,6 +76,15 @@ describe('Swift DocC links resolve to the declaration they name', () => {
       undefined, undefined, undefined, undefined,
     ])
   })
+
+  it('renders DocC article links as readable text in Swift only', () => {
+    expect(index.docSpans('See <doc:Modes>, <doc:LibTmux/PlatformSupport> and <doc:Modes#ControlMode>.', owner('Server'))
+      .filter((span) => span.kind === 'text').map((span) => span.text).join(''))
+      .toBe('See Modes, Platform Support and Modes.')
+    expect(index.docSpans('Literal `<doc:Modes>`.', owner('Server')).some((span) => span.kind === 'ref' && span.label === '<doc:Modes>')).toBe(true)
+    const python = new SymbolIndex([], (entry) => `/${entry.id}/`, 'py')
+    expect(python.docSpans('Keep <doc:Modes>.').map((span) => span.kind === 'text' ? span.text : '').join('')).toBe('Keep <doc:Modes>.')
+  })
 })
 
 const MODEL = new URL('../../../site/src/data/api/swift.json', import.meta.url)

@@ -88,7 +88,7 @@ describe('release notice on phones', () => {
     const doc = await page('/en/go/latest/guides/panes/')
     const notice = doc.querySelector('[data-prerelease-notice]')!
     expect(notice.querySelector('.prerelease-notice__lead')!.textContent).toBe('APIs may still change.')
-    expect(notice.querySelector('.prerelease-notice__full')!.textContent).toContain('This site\'s structure and URLs may change too.')
+    expect(notice.querySelector('.prerelease-notice__full')!.textContent).toContain('Published as an early release; APIs may still change between releases.')
     const more = notice.querySelector('details.prerelease-notice__more')!
     expect(more.querySelector('summary')!.textContent).toContain('More')
     // A <details> is not allowed inside the paragraph, so the parser must not have moved it out of the notice.
