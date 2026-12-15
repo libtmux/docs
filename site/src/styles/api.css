@@ -238,7 +238,7 @@ dl.gp-sphinx-api-container > dt.gp-sphinx-api-header:only-child {
      the cell; the cell keeps that room, so no chip edge overflows its box. A type stays beside the name while it fits
      there, takes the line under it when it does not, and wraps only when it is wider than the card. */
   .api-scalar-members td:nth-child(2) { flex: 1 0 auto; max-width: 100%; padding-inline-end: 0.25rem; }
-  .api-scalar-members td:last-child { flex: 1 0 100%; }
+  .api-scalar-members td:nth-child(3) { flex: 1 0 100%; }
   .api-scalar-members td:is(:empty, .api-payload-none) { display: none; }
 }
 /* A table whose cells need more room than the card width allows beside a readable description stacks in a wider box.
@@ -272,7 +272,7 @@ dl.gp-sphinx-api-container > dt.gp-sphinx-api-header:only-child {
   }
   .api-scalar-members--long-cells :is(th, td) wbr { display: inline; }
   .api-scalar-members--long-cells td:nth-child(2) { flex: 1 0 auto; max-width: 100%; padding-inline-end: 0.25rem; }
-  .api-scalar-members--long-cells td:last-child { flex: 1 0 100%; }
+  .api-scalar-members--long-cells td:nth-child(3) { flex: 1 0 100%; }
   .api-scalar-members--long-cells td:is(:empty, .api-payload-none) { display: none; }
 }
 .api-member-group { margin-block: 1.5rem 2rem; }
@@ -446,6 +446,7 @@ a.api-member-link[data-link-preview]:not(:hover, :focus-visible) { text-decorati
 
   .api-definition dt {
     margin-top: 0.4rem;
+    padding-block: 0;
   }
 }
 
@@ -1857,6 +1858,7 @@ html[data-js] .api-member-tools { display: flex; }
   .api-build__feature { min-height: var(--touch-target); }
   :is(.api-source-details > summary, .api-module__name, .api-index-summary) { padding-block: max(0px, calc((var(--touch-target) - 1lh) / 2)); }
   :is(a.api-member-link, .api-guides-list a, .api-collection__limit a, .api-definition dd a, .tmux-usage__links a) { display: inline-flex; align-items: center; min-height: var(--touch-target); }
+  .api-definition dt:has(+ dd a) { padding-block: max(0px, calc((var(--touch-target) - 1lh) / 2)); }
   .tmux-usage__links { row-gap: 0; }
   .api-index-card__heading { min-height: calc(var(--touch-target) - .75rem); }
 }

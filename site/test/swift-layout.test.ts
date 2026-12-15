@@ -5,12 +5,17 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { experimental_AstroContainer } from 'astro/container'
 import { parameterId, SymbolIndex, type ApiModel, type ApiSymbol, type Param } from '@libtmux/api-model/reference'
 import { fromMarkdown } from 'mdast-util-from-markdown'
+import { Window } from 'happy-dom'
 import { apiSignatureLayouts, CODE_COLUMNS, codeWidthFailures, signatureSpans, typeLayout, type CodeLayout, type SpanLayout } from '../src/lib/code-layout'
-import { nativeSignatureText, usesNativeSignatures } from '../src/lib/api-sections'
+import { fieldCellType, memberTable, nativeSignatureText, usesNativeSignatures } from '../src/lib/api-sections'
 import { formatSwiftHead, swiftTypeLayout } from '../src/lib/swift-code-layout'
 import { symbolMarkdownWithLayout } from '../src/lib/symbol-markdown'
 import { referenceTree } from '../src/lib/api-tree'
 import { symbolPreview } from '../src/lib/link-preview'
+import { apiComponents } from './api-components'
+import { loadAstroTemplate, renderAstroTemplate, withoutScope } from './astro-templates'
+import { options } from './api-page-fixtures'
+import { API_MODELS } from '../src/lib/api-models'
 
 const astroRequire = createRequire(realpathSync(new URL('../node_modules/astro/package.json', import.meta.url)))
 afterEach(() => vi.unstubAllGlobals())
@@ -331,5 +336,62 @@ describe('Swift callable layouts', () => {
     const symbol = python.symbols.find((entry) => entry.id === 'libtmux.server.Server.new_session')!
     expect((await apiSignatureLayouts(symbol, 'py')).size).toBeGreaterThan(0)
     expect(await rendersNatively(symbol, 'py')).toBe(false)
+  })
+})
+
+describe('Swift rendering follow-ups (#461, #471)', () => {
+  it('renders Session.isAttached DocC article reference without raw markup', () => {
+    const isAttached = modelSymbol('Session.isAttached')
+    const spans = index.docSpans(isAttached.doc!.summary!, isAttached)
+    const rendered = spans.map((span) => ('label' in span ? span.label : span.text)).join('')
+    expect(rendered).toContain('Modes')
+    expect(rendered).not.toContain('<doc:')
+  })
+
+  it('does not repeat the Swift struct declaration as its type while keeping C++ enum underlying types', async () => {
+    const entryTemplate = await loadAstroTemplate('components/api/ApiEntry.astro', options)
+    const pane = modelSymbol('Pane')
+    const container = await experimental_AstroContainer.create()
+    const paneHtml = withoutScope(await container.renderToString(entryTemplate, {
+      props: { symbol: pane, index, port: 'swift', language: 'swift', heading: true },
+    }))
+    const win = new Window()
+    try {
+      win.document.body.innerHTML = paneHtml
+      const sig = win.document.querySelector('.gp-sphinx-api-signature')!.textContent!.replace(/\s+/g, ' ').trim()
+      expect(sig).toContain('struct Pane')
+      expect(sig).not.toContain(': struct Pane')
+    } finally { await win.happyDOM.abort() }
+
+    const cxx = API_MODELS.cxx
+    const cxxIndex = new SymbolIndex(cxx.symbols, (entry) => `/${entry.slug}/`, 'cxx')
+    const readyStatus = cxx.symbols.find((entry) => entry.id === 'libtmux::ReadyStatus')!
+    const cxxHtml = withoutScope(await container.renderToString(entryTemplate, {
+      props: { symbol: readyStatus, index: cxxIndex, port: 'cxx', language: 'cxx', heading: true },
+    }))
+    const cxxWin = new Window()
+    try {
+      cxxWin.document.body.innerHTML = cxxHtml
+      expect(cxxWin.document.querySelector('.gp-sphinx-api-signature')!.textContent).toContain('std::uint8_t')
+    } finally { await cxxWin.happyDOM.abort() }
+  })
+
+  it('omits the Description column when every scalar member has no summary', async () => {
+    const { members } = await apiComponents()
+    const renderTable = async (ownerId: string) => {
+      const owner = modelSymbol(ownerId)
+      const table = memberTable(owner, model.symbols.filter((entry) => entry.parent === ownerId), 'swift')!
+      const win = new Window()
+      win.document.body.innerHTML = await renderAstroTemplate(members, { props: {
+        owner, members: table.rows, index, hrefFor: (entry: ApiSymbol) => `/${entry.slug}/`,
+        columns: table.columns, label: table.label, cellType: (member: ApiSymbol) => fieldCellType(member, 'swift'),
+      } })
+      const headers = [...win.document.querySelectorAll('thead th')].map((cell) => cell.textContent!.trim())
+      const firstCells = win.document.querySelectorAll('tbody tr:first-child > *').length
+      await win.happyDOM.abort()
+      return { headers, firstCells }
+    }
+    expect(await renderTable('ServerIncarnation')).toEqual({ headers: ['Name', 'Type'], firstCells: 2 })
+    expect(await renderTable('Pane')).toEqual({ headers: ['Name', 'Type', 'Description'], firstCells: 3 })
   })
 })

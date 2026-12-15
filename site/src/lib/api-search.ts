@@ -95,12 +95,18 @@ export function searchApi(json: ApiTreeJson, query: string, category = 'all', cu
     if (owner && entry.qualifiedName.startsWith(`${owner}::`)) return 0
     return client && entry.qualifiedName.startsWith(client) ? 1 : 2
   }
+  const nameTokens = (entry: ApiSearchResult) => {
+    const tokens = words(`${entry.qualifiedName} ${entry.id} ${entry.name} ${entry.symbolName}`)
+    const identity = words(entry.qualifiedName).join('')
+    return terms.every((term) => tokens.some((token) => token.startsWith(term)) || identity.includes(term))
+  }
   const rank = (entry: ApiSearchResult) => {
     if (entry.symbolName === query.trim() || entry.qualifiedName === query.trim() || entry.id === query.trim()) return -1
     if (entry.symbolName.toLowerCase() === literal || entry.qualifiedName.toLowerCase() === literal || entry.id.toLowerCase() === literal) return 0
     if (phrase && words(entry.symbolName).join(' ') === phrase) return 1
     const identity = words(entry.qualifiedName).join(' ')
     if (terms.length > 1 && (identity === phrase || identity.endsWith(` ${phrase}`))) return 2
+    if (!symbolic && !nameTokens(entry)) return 4
     return 3
   }
   return records.filter((entry) => {
@@ -110,8 +116,14 @@ export function searchApi(json: ApiTreeJson, query: string, category = 'all', cu
     const identity = words(entry.qualifiedName).join('')
     return terms.every((term) => tokens.some((token) => token.startsWith(term)) || identity.includes(term))
   }).sort((left, right) => {
-    const order = rank(left) - rank(right)
-    if (order || !json.clientPaths || !literal || left.symbolName.toLowerCase() !== literal || right.symbolName.toLowerCase() !== literal) return order
+    const leftRank = rank(left)
+    const order = leftRank - rank(right)
+    if (order) return order
+    if (leftRank <= 1) {
+      const kindOrder = (left.category === 'types' ? 0 : 1) - (right.category === 'types' ? 0 : 1)
+      if (kindOrder) return kindOrder
+    }
+    if (!json.clientPaths || !literal || left.symbolName.toLowerCase() !== literal || right.symbolName.toLowerCase() !== literal) return 0
     return proximity(left) - proximity(right) || (left.shortName ?? left.name).localeCompare(right.shortName ?? right.name, 'en')
   })
 }

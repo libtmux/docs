@@ -140,10 +140,10 @@ describe('prerelease notice ownership', () => {
     expect(await render('/en/ts/latest/reference/server/', 'reference/server', 'ts', true)).not.toContain('data-prerelease-notice')
   })
 
-  it('says the libraries are released and no longer calls the site an alpha', async () => {
+  it('says the libraries are published as early releases and no longer calls the site an alpha', async () => {
     const html = await render('/en/ts/latest/reference/server/', 'reference/server', 'ts')
-    expect(html).toContain('libtmux is released, and its APIs may still change between releases.')
-    expect(html).toContain('structure and URLs may change too')
+    expect(html).toContain('Published as an early release; APIs may still change between releases.')
+    expect(html).not.toContain('structure and URLs may change')
     expect(html).not.toMatch(/alpha/i)
   })
 
@@ -151,14 +151,14 @@ describe('prerelease notice ownership', () => {
     const html = await render('/en/haskell/latest/core/', 'core', 'haskell')
     expect(html).toContain('libtmux-haskell has not been released. Its API may change during development.')
     expect(html).toContain('>Unreleased</strong>')
-    expect(html).not.toContain('libtmux is released')
+    expect(html).not.toContain('Published as an early release')
     // A git tag is not a release where no registry carries the package.
     const julia = await render('/en/julia/latest/core/', 'core', 'julia')
     expect(julia).toContain('LibTmux has not been released. Its API may change during development.')
-    expect(julia).not.toContain('libtmux is released')
+    expect(julia).not.toContain('Published as an early release')
     // C++ resolves its releases from tags, so its tag is one.
     const tagged = await render('/en/cxx/latest/core/', 'core', 'cxx')
-    expect(tagged).toContain('libtmux is released')
+    expect(tagged).toContain('Published as an early release')
     expect(tagged).not.toContain('has not been released')
   })
 
@@ -167,7 +167,7 @@ describe('prerelease notice ownership', () => {
       const html = await render(`/en/haskell/latest/${path}/`, path, 'haskell')
       expect(html).toContain('>Unreleased</strong>')
       expect(html).toContain('has not been released')
-      expect(html).not.toContain('libtmux is released')
+      expect(html).not.toContain('Published as an early release')
     }
   })
 
@@ -175,7 +175,7 @@ describe('prerelease notice ownership', () => {
     expect(registryFor('perl')).toMatchObject({ status: 'release' })
     for (const path of ['reference/libtmux-selection', 'workspace']) {
       const html = await render(`/en/perl/latest/${path}/`, path, 'perl')
-      expect(html).toContain('libtmux is released')
+      expect(html).toContain('Published as an early release')
       expect(html).not.toContain('>Unreleased</strong>')
       expect(html).not.toContain('has not been released')
     }
@@ -185,7 +185,7 @@ describe('prerelease notice ownership', () => {
     const html = await render('/en/lisp/latest/', '', 'lisp')
     expect(html).toContain('>Unreleased</strong>')
     expect(html).toContain('has not been released')
-    expect(html).not.toContain('libtmux is released')
+    expect(html).not.toContain('Published as an early release')
   })
 
   it('stores dismissal under a key the alpha notice never wrote', () => {

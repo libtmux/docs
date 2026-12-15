@@ -12,7 +12,7 @@ const sentence = tagline !== undefined || Astro.slots.has('tagline')
 <section class:list={['port-hero', variant === 'product' ? 'port-hero--product not-prose' : 'max-w-4xl']}>
   <img src={logo} width="88" height="88" alt="" class="port-hero__mark" />
   <div class:list={['min-w-0 wrap-anywhere', { '@container': variant === 'landing' }]}>
-    <h1 id="_top" class="mt-1 text-3xl font-semibold tracking-tight @xs:text-4xl sm:@md:text-5xl">{name}</h1>
+    <h1 id="_top" class="mt-1 text-3xl font-semibold tracking-tight @sm:text-4xl sm:@md:text-5xl">{name}</h1>
     {sentence && <p class="port-hero__tagline mt-2 text-xl"><slot name="tagline">{tagline}</slot></p>}
     <slot />
   </div>
@@ -24,6 +24,7 @@ const sentence = tagline !== undefined || Astro.slots.has('tagline')
   .port-hero__links { grid-area: links; justify-self: end; max-width: 100%; padding-top: .5rem; }
   .port-hero__mark { grid-area: mark; }
   .port-hero > div:not(.port-hero__links) { grid-area: text; }
+  .port-hero h1 { font-size-adjust: ch-width var(--plex-zero-width); }
   /* About 60 to 65 characters a line: the sentence keeps its measure whether or not the pills are beside it. */
   @media (min-width: 48rem) {
     .port-hero > div:not(.port-hero__links) { max-width: 36rem; }

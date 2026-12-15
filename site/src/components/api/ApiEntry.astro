@@ -222,6 +222,13 @@ const badges = [
  */
 const value = (symbol as { value?: string }).value
 const alias = aliasDeclaration(symbol, language)
+const TYPE_KINDS = new Set<SymbolKind>(['class', 'exception', 'interface', 'struct', 'union', 'enum', 'trait'])
+const repeatedDeclarationType =
+  TYPE_KINDS.has(kind) &&
+  Boolean(symbol.type) &&
+  (symbol.type === symbol.name ||
+    symbol.type === qualifiedName ||
+    (language === 'swift' && /^(?:struct|class|enum|protocol|actor)\s+/.test(symbol.type!) && symbol.type!.replace(/^(?:struct|class|enum|protocol|actor)\s+/, '') === symbol.name))
 
 const { params, returns, raises, typeParameters } = apiEntryFields(symbol, language)
 const methods = apiMethodDetails(symbol, language)
@@ -321,7 +328,7 @@ const hasBody =
             )
           }
           {
-            !alias && symbol.signatures.length === 0 && symbol.type && (
+            !alias && symbol.signatures.length === 0 && symbol.type && !repeatedDeclarationType && (
               <>
                 <span class="sig-paren">: </span>
                 <ApiType type={symbol.type} index={index} context={symbol} />

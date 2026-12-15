@@ -199,7 +199,7 @@ it.each([{ port: 'go', term: 'struct' }, { port: 'ts', term: 'class' }])('render
   })
   expect(win.document.querySelector('.api-nav-column [role="tree"]')).not.toBeNull()
   expect(win.document.querySelector('.api-nav a[aria-current="page"]')?.textContent?.trim()).toBe('API glossary')
-  expect(win.document.querySelector('.api-nav [data-api-root]')?.getAttribute('href')).toBe(ports.referenceUrl(ports.PORT_BY_SLUG[port], 'v9-proof'))
+  expect(win.document.querySelector('.api-nav [data-api-root]')).toBeNull()
   checkContents(win.document, path)
   expect([...win.document.querySelectorAll('details')].some((details) =>
     details.querySelector('summary')?.textContent === 'On this page' && details.querySelector(`a[href="#${term}"]`))).toBe(true)
@@ -278,7 +278,7 @@ it.each(['outline', 'focus', 'grouped'] as const)('keeps Full manual visible and
   expect(link?.closest('details')).toBeNull()
 })
 
-it('renders Up to the immediate parent before the sidebar script loads', async () => {
+  it('drops the Tools Up and Root links while keeping a visible Layout label', async () => {
   const component = await (await components())('ApiTree')
   const container = await experimental_AstroContainer.create()
   const win = new Window()
@@ -291,36 +291,10 @@ it('renders Up to the immediate parent before the sidebar script loads', async (
     }, referenceBase: '/pr-42/en/kotlin/latest/reference/', portName: 'Kotlin', tree: [], members: [], withMembers: new Set(),
     currentPath: '/pr-42/en/kotlin/latest/reference/create/', version: 'test',
   } })
-  const up = win.document.querySelector('[data-api-owner-back]')!
-  expect(up.getAttribute('href')).toBe('/pr-42/en/kotlin/latest/reference/companion/')
-  expect(up.getAttribute('aria-label')).toBe('Up to Companion')
-  // The client moves Up in place from this identity, so the markup must carry it.
-  expect(up.getAttribute('data-symbol')).toBe('companion')
-  expect(up.hasAttribute('hidden')).toBe(false)
-})
-
-it.each([
-  { page: 'a top-level declaration', selectedSymbol: 'session', path: 'session/', hidden: false },
-  { page: 'the reference root', selectedSymbol: '', path: '', hidden: true },
-])('sends Up from $page to the reference root and hides it only at the root', async ({ selectedSymbol, path, hidden }) => {
-  const component = await (await components())('ApiTree')
-  const container = await experimental_AstroContainer.create()
-  const win = new Window()
-  windows.push(win)
-  const referenceBase = '/pr-42/en/kotlin/latest/reference/'
-  win.document.body.innerHTML = await container.renderToString(component, { props: {
-    presentation: 'outline', selectedSymbol, inventory: { port: 'kotlin',
-      buckets: [{ id: 'objects', label: 'Objects', count: 1, slug: 'session', children: [], types: [
-        { id: 'session', name: 'Session', slug: 'session', kind: 'class', m: 0 },
-      ] }], members: {},
-    }, referenceBase, portName: 'Kotlin', tree: [], members: [], withMembers: new Set(),
-    currentPath: `${referenceBase}${path}`, version: 'test',
-  } })
-  const up = win.document.querySelector('[data-api-owner-back]')!
-  expect(up.getAttribute('href')).toBe(referenceBase)
-  expect(up.getAttribute('aria-label')).toBe('Up to reference root')
-  expect(up.hasAttribute('hidden')).toBe(hidden)
-  expect(up.getAttribute('data-symbol') ?? '').toBe('')
+  expect(win.document.querySelector('[data-api-owner-back]')).toBeNull()
+  expect(win.document.querySelector('[data-api-root]')).toBeNull()
+  expect(win.document.querySelector('.api-nav__destinations')).toBeNull()
+  expect(win.document.querySelector('#api-nav-layout-label')?.textContent?.trim()).toBe('Layout')
 })
 
 it('labels the owner picker before the sidebar script loads with the owner in its own spelling', async () => {
