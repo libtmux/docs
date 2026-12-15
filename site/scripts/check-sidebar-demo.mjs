@@ -314,7 +314,7 @@ export async function checkSidebarDemo(browser, url, options = {}) {
     f = await ready()
     await waitSelection(f, 'io.github.libtmux.kotlin.Session.Companion')
     assert.equal(await f.locator('[data-api-owner]').getAttribute('data-symbol'), 'io.github.libtmux.kotlin.Session.Companion')
-    await action(f, 'owner-back')
+    await f.locator('[data-preview-ancestry] a').last().click()
     await waitSelection(f, 'io.github.libtmux.kotlin.Session')
     await page.waitForFunction(() => new URL(location.href).searchParams.get('symbol') === 'io.github.libtmux.kotlin.Session')
     await page.goBack()
