@@ -108,6 +108,40 @@ function stripNativeTheme(html, file) {
   })
 }
 
+/** Strip pre-rendered outer divs whose balanced markup encloses nested `<div>` elements (Sphinx shell/announcement banners). */
+function stripOuterDivs(html, classNames) {
+  const openTag = /<div\b((?:[^>"']|"[^"]*"|'[^']*')*)>/gi
+  let result = html
+  for (;;) {
+    openTag.lastIndex = 0
+    let removed = false
+    let match
+    while ((match = openTag.exec(result)) !== null) {
+      const attrs = match[1]
+      const classAttr = /\bclass\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(attrs)
+      const classes = (classAttr?.[1] ?? classAttr?.[2] ?? '').split(/\s+/)
+      if (!classNames.some((name) => classes.includes(name))) continue
+      let depth = 1
+      let cursor = match.index + match[0].length
+      const divTag = /<(\/?)div\b(?:[^>"']|"[^"]*"|'[^']*')*>/gi
+      divTag.lastIndex = cursor
+      let tag
+      while ((tag = divTag.exec(result)) !== null) {
+        depth += tag[1] === '/' ? -1 : 1
+        if (depth === 0) {
+          cursor = divTag.lastIndex
+          break
+        }
+      }
+      if (depth !== 0) continue
+      result = result.slice(0, match.index) + result.slice(cursor)
+      removed = true
+      break
+    }
+    if (!removed) return result
+  }
+}
+
 function adaptNativePage(html, page, context, chrome, file, assetDigests) {
   if (!/<\/head>/i.test(html)) throw new Error(`Native page has no closing head: ${file}`)
   if (!/<body\b[^>]*>/i.test(html) || !/<\/body>/i.test(html)) throw new Error(`Native page has no body: ${file}`)
@@ -135,6 +169,7 @@ function adaptNativePage(html, page, context, chrome, file, assetDigests) {
       .replace(/<header\b[^>]*class=["']mobile-header["'][^>]*>[\s\S]*?<\/header>/g, '')
       .replace(/<button\b[^>]*class=["']theme-toggle["'][^>]*>[\s\S]*?<\/button>/g, '')
       .replace(/<div\b[^>]*class=["']page-source["'][^>]*>[\s\S]*?<\/div>/g, '')
+    result = stripOuterDivs(result, ['site-header', 'documentation-context', 'announcement'])
       .replace(/<script\b[^>]*\bsrc=["']((?:[^"']*\/)?_static\/js\/spa-nav\.js(?:\?[^"']*)?)["'][^>]*>[\s\S]*?<\/script>/gi, (_tag, src) => {
         const asset = resolve(dirname(file), src.split('?')[0])
         if (nativeHash(readFileSync(asset)) !== spaNavigationHash) throw new Error(`Native navigation bootstrap changed: ${asset}`)
