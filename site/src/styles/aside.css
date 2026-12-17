@@ -204,24 +204,24 @@ html[data-theme-mode="dark"] .lm-aside--classic {
   --lm-aside-bg: color-mix(in oklab, var(--lm-aside-color), transparent 85%);
 }
 
-/* Refined and hybrid: left border on a background that fades right. They
- * differ only in their default icon. */
+/* Refined and hybrid: left border on a flat token ground. They differ
+ * only in their default icon. */
 .lm-aside--refined,
 .lm-aside--hybrid {
   border-left: 5px solid var(--lm-aside-color);
   padding: 1rem 1.25rem;
   margin: 1.5rem 0;
   border-radius: 0 0.5rem 0.5rem 0;
-  background: linear-gradient(to right, var(--lm-aside-bg), color-mix(in oklab, var(--lm-aside-bg), white 60%) 100%);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  background: var(--lm-aside-bg);
+  box-shadow: none;
 }
 
 html[data-theme-mode="dark"] .lm-aside--refined,
 html[data-theme-mode="dark"] .lm-aside--hybrid {
   --lm-aside-bg: color-mix(in oklab, var(--lm-aside-color), transparent 85%);
-  background: linear-gradient(to right, var(--lm-aside-bg), color-mix(in oklab, var(--lm-aside-bg), transparent 40%) 100%);
+  background: var(--lm-aside-bg);
   border-left-color: color-mix(in oklab, var(--lm-aside-color), white 15%);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+  box-shadow: none;
 }
 
 /* Card: a bordered card with no left accent. */
@@ -244,7 +244,7 @@ html[data-theme-mode="dark"] .lm-aside--card {
     inset 0 1px 0 color-mix(in oklab, var(--lm-aside-color), transparent 80%);
 }
 
-/* Minimal: a top border and an uppercase title. */
+/* Minimal: a top border and a medium-weight title. */
 .lm-aside--minimal {
   border-top: 2px solid var(--lm-aside-color);
   border-radius: 0;
@@ -256,8 +256,7 @@ html[data-theme-mode="dark"] .lm-aside--card {
 
 .lm-aside--minimal .lm-aside__title {
   font-size: 0.8125rem;
-  letter-spacing: 0.025em;
-  text-transform: uppercase;
+  font-weight: 600;
 }
 
 .lm-aside--minimal .lm-aside__icon {
