@@ -816,12 +816,13 @@ dl.gp-sphinx-api-container > dt.gp-sphinx-api-header > .gp-sphinx-api-layout > .
 }
 .api-corner > :focus-visible { outline: 2px solid var(--focus-ring-color); outline-offset: -2px; }
 /*
- * Touch (record 0071): a link chip keeps its drawn 18px size and takes a touch-target-tall hit area centred inside the
+ * Touch (record 0071): a link chip keeps its drawn size and takes a touch-target-tall hit area centred inside the
  * header row gap and top padding so neighbours never overlap and targets never cross into the signature lines below.
+ * Add 2px gap clearance so 20px legend chips at the 12px word floor never graze sigTop.
  */
 @media (pointer: coarse) {
   dl.gp-sphinx-api-container > dt.gp-sphinx-api-header > .gp-sphinx-api-layout.gp-sphinx-api-layout--responsive:has(> .api-corner) {
-    row-gap: calc((var(--touch-target) - var(--tab-height)) / 2);
+    row-gap: calc((var(--touch-target) - var(--tab-height)) / 2 + 2px);
   }
   dl.gp-sphinx-api-container > dt.gp-sphinx-api-header > .gp-sphinx-api-layout > .api-corner {
     padding-block-start: calc((var(--touch-target) - var(--tab-height)) / 2 - 0.5rem);
