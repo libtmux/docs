@@ -190,7 +190,7 @@ describe('the picker as rendered', () => {
     const roll = bar.querySelector('[data-action="roll"]')!
     expect(roll.classList.contains('lm-reroll--lg')).toBe(true)
     expect(roll.getAttribute('aria-label')).toBe('Pick another preset')
-    expect(roll.querySelector('.lm-reroll__die')?.textContent).toBe('🎲')
+    expect(roll.querySelector('svg.lm-reroll__die')).not.toBeNull()
     expect(document.querySelector('[role="status"][data-picker-announce]')).not.toBeNull()
   })
 

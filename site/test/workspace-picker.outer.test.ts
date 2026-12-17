@@ -794,7 +794,7 @@ describe('the workspace picker in Chromium', { timeout: 60_000 }, () => {
   it.concurrent('rolls to a different preset every time, with the front page\'s own button', async () => {
     const context = await browser.newContext()
     const tab = await open(context)
-    expect(await tab.locator('[data-action="roll"]').evaluate((button) => button.classList.contains('lm-reroll') && button.textContent!.includes('🎲'))).toBe(true)
+    expect(await tab.locator('[data-action="roll"]').evaluate((button) => button.classList.contains('lm-reroll') && Boolean(button.querySelector('svg.lm-reroll__die')))).toBe(true)
     await tab.evaluate(() => { let step = 0; Math.random = () => [0, 0.9999999, 0.5, 1, 0.1][step++ % 5]! })
     const seen = new Set<string>()
     for (let roll = 0; roll < 60; roll++) {

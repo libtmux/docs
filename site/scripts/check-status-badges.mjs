@@ -327,7 +327,7 @@ export async function checkStatusBadgesFail(browser, base) {
       css: '.surface-current .surface-current__badge { margin-inline-start: 0 !important }',
     }, /trigger's badge sits .*px from its name/],
     ['a trigger badge repeated beside the sidebar head', picker, {
-      css: '.surface-current .surface-current__badge--head { visibility: visible !important }',
+      css: '.surface-current .surface-current__badge--head { display: inline-flex !important; visibility: visible !important }',
     }, /the trigger's badge is hidden beside the sidebar head's/],
     ['the concept paragraph in the picker', picker, {
       script: () => document.querySelectorAll('.surface-entry .surface-group').forEach((group, index) => {

@@ -85,8 +85,8 @@ const tmuxVersions = !port ? TMUX_VERSIONS.map((entry) => ({
   .documentation-context :global(.surface-current strong) { display: flex; align-items: center; min-width: 0; white-space: nowrap; }
   .documentation-context :global(.surface-current .surface-label) { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .documentation-context :global(.surface-current__badge) { flex: none; }
-  /* From 64rem the sidebar head states a product home's maturity, so the strip says it once there (record 0095). The badge keeps its room, so the divider sits where it does on the product's other pages. */
-  @media (min-width: 64rem) { .documentation-context :global(.surface-current__badge--head) { visibility: hidden; } }
+  /* From 64rem the sidebar head states a product home's maturity, so the strip says it once there (record 0095) without leaving an empty badge gap. */
+  @media (min-width: 64rem) { .documentation-context :global(.surface-current__badge--head) { display: none; } }
   @media (max-width: 40rem) {
     .documentation-context-surface { flex: 1 1 0; min-width: 0; padding: .25rem; }
     .documentation-context-selectors { flex: none; gap: .2rem; padding: .25rem; }
