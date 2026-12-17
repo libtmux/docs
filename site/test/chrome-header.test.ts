@@ -154,4 +154,15 @@ describe('the bar at an enlarged root size (adoption plan step 51)', () => {
     const phone = launcher.slice(launcher.indexOf('@media (max-width: 35rem)'))
     expect(phone.slice(0, phone.indexOf('\n  }')), 'on its own row nothing can wrap, so the label may shrink').toMatch(/page-port-short-name\) \{ min-width: 0; \}/)
   })
+
+  it('scopes the solution trigger overrides above SurfacePicker regardless of production CSS chunk order', () => {
+    expect(launcher).toContain(
+      '.home-launcher :global([data-page-port-switcher] > summary),\n'
+      + '  .home-launcher .home-launcher-solution :global(.surface-picker > summary) { min-height: 2.25rem; padding: .25rem .55rem; }',
+    )
+    expect(launcher).toContain(
+      '.home-launcher :global([data-page-port-switcher] > summary),\n'
+      + '    .home-launcher .home-launcher-solution :global(.surface-picker > summary) { gap: .3rem; padding-inline: .35rem; }',
+    )
+  })
 })
