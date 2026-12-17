@@ -912,13 +912,13 @@ const bases = owner && 'extends' in owner ? owner.extends ?? [] : []
             */}
             {fieldsAndRest && owner && (
               <div class="api-field-table mt-8">
-                <h2 class="api-section-heading text-lg font-semibold" id={table.id}>{tableHeading}<span class="api-section-count">{table.rows.length}</span><HeadingLink href={`#${table.id}`} label={`Link to ${tableHeading}`} /></h2>
+                <h2 class="api-section-heading font-semibold" id={table.id}>{tableHeading}<span class="api-section-count">{table.rows.length}</span><HeadingLink href={`#${table.id}`} label={`Link to ${tableHeading}`} /></h2>
                 <ApiScalarMembers owner={owner} members={table.rows} index={index} hrefFor={hrefFor} columns={table.columns} label={tableHeading} payloads={payloads} repeated={rowsRepeat(table.columns)} cellType={cellType} />
               </div>
             )}
             {shown.length > 0 && (
               <div class="api-members mt-8">
-                <h2 class="api-section-heading text-lg font-semibold" id="api-members">{aliasedMembers ? <>Members of <a class="api-members-target" href={hrefFor(aliasedMembers)}><code>{aliasedMembers.name}</code></a></> : membersLabel}<span class="api-section-count">{shown.length} {countNoun}</span><HeadingLink href="#api-members" label={`Link to ${membersLabel}`} /></h2>
+                <h2 class="api-section-heading font-semibold" id="api-members">{aliasedMembers ? <>Members of <a class="api-members-target" href={hrefFor(aliasedMembers)}><code>{aliasedMembers.name}</code></a></> : membersLabel}<span class="api-section-count">{shown.length} {countNoun}</span><HeadingLink href="#api-members" label={`Link to ${membersLabel}`} /></h2>
                 {tableColumns ? <ApiScalarMembers owner={owner} members={listed} index={index} hrefFor={hrefFor} columns={tableColumns} label={tableHeading} payloads={payloads} repeated={rowsRepeat(tableColumns)} cellType={cellType} />
                   : budgeted ? <>
                     <ApiMemberList groups={memberGroups} showGroups={showMemberGroups} index={index} hrefFor={hrefFor} language={language} mixed={mixedKinds} gates={memberGates} requires={memberDims}
@@ -934,7 +934,7 @@ const bases = owner && 'extends' in owner ? owner.extends ?? [] : []
 
             {otherInherited.length > 0 && (
               <>
-                <h2 class="api-section-heading mt-12 text-lg font-semibold" id="api-inherited">Inherited members<span class="api-section-count">{otherInherited.length} {otherInherited.length === 1 ? 'member' : 'members'}</span><HeadingLink href="#api-inherited" label="Link to Inherited members" /></h2>
+                <h2 class="api-section-heading mt-12 font-semibold" id="api-inherited">Inherited members<span class="api-section-count">{otherInherited.length} {otherInherited.length === 1 ? 'member' : 'members'}</span><HeadingLink href="#api-inherited" label="Link to Inherited members" /></h2>
                 <p class="mt-1 text-sm opacity-70">
                   Reached through {[...new Set(otherInherited.map((m) => m.inheritedFrom))].join(', ')}.
                 </p>
@@ -971,7 +971,7 @@ const bases = owner && 'extends' in owner ? owner.extends ?? [] : []
               </div>
             </RelationshipCollection>}
             {usage.length > 0 && <section class="api-tmux-usage" aria-labelledby="api-tmux-usage">
-              <h2 class="api-section-heading text-lg font-semibold" id="api-tmux-usage">In libtmux<HeadingLink href="#api-tmux-usage" label="Link to In libtmux" /></h2>
+              <h2 class="api-section-heading font-semibold" id="api-tmux-usage">In libtmux<HeadingLink href="#api-tmux-usage" label="Link to In libtmux" /></h2>
               {usage.map((entry) => <>
                 <p>These methods send <a href={entry.manualHref}><code>{entry.command}</code></a>.</p>
                 <TmuxUsage usage={entry} />

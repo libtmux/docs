@@ -58,6 +58,9 @@ const { editHref, editLabel = 'Edit this page on GitHub' } = Astro.props
   [data-copied] .page-actions__copied { visibility: visible; }
   :is(summary, button, a):focus-visible { outline: 2px solid var(--focus-ring-color); outline-offset: 2px; }
   .page-actions__status:not(.sr-only) { margin: 0; padding: .5rem .75rem; font-size: .8rem; }
+  @media (pointer: coarse) {
+    button, a { display: flex; align-items: center; min-height: var(--touch-target); }
+  }
   @media print { .page-actions { display: none; } }
 </style>
 

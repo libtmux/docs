@@ -97,6 +97,7 @@ const taskLabel = (product: 'core' | DocProduct) => product === 'core' ? `Contro
     </p>
     return <div class="landing-panel" id={panelId(panel.product)} data-landing-panel={panel.product}>
     {panel.product === 'core' ? <>
+      <h2 class="sr-only">{panel.label}</h2>
       {task}
       <CoreShowcase port={port.slug} apis={false} />
       <LandingInstall panel={panel} port={port.slug} />

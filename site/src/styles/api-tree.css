@@ -63,7 +63,7 @@ html[data-theme-mode='dark'] .api-nav { --api-nav-guide: color-mix(in srgb, var(
 .api-nav__search-menu > .api-nav__more > summary { height: auto; min-height: 100%; }
 /* Show: the search filters and the type picker are the reader's to turn on. */
 .api-nav__tools { margin-bottom: 0.25rem; padding-bottom: 0.25rem; border-bottom: 1px solid var(--color-edge); }
-.api-nav__tools-label { margin: 0.25rem 0.6rem 0.15rem; color: var(--color-muted); font: 600 0.6875rem/1.4 var(--font-sans); letter-spacing: 0.04em; text-transform: uppercase; }
+.api-nav__tools-label { margin: 0.25rem 0.6rem 0.15rem; color: var(--color-muted); font: 600 0.75rem/1.4 var(--font-sans); }
 .api-nav__tools label { display: flex; align-items: center; gap: 0.5rem; min-height: var(--api-nav-control-size); padding: 0.4rem 0.6rem; border-radius: 0.2rem; color: var(--color-muted); font-size: 0.8125rem; white-space: nowrap; cursor: pointer; }
 .api-nav__tools label:hover { color: var(--text-color); background: var(--color-surface-hover); }
 /* The label row is the touch target; the box keeps its own size under a coarse pointer. */
@@ -83,7 +83,7 @@ html:not([data-api-show-picker]) .api-nav:not([data-presentation='focus']) > .ap
 /* The tree scrolls, so a ring on its last row would be cut at the bottom edge. */
 .api-nav[data-presentation] .api-nav__tree :is(button, a):focus-visible { outline-offset: -2px; }
 .api-nav__section { display: flex; align-items: baseline; justify-content: space-between; gap: 0.5rem; padding: 0.75rem 0.5rem 0.35rem; color: var(--color-muted); font-size: 0.75rem; }
-.api-nav__section > :first-child { font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+.api-nav__section > :first-child { font-weight: 600; }
 .api-nav__section > :last-child { white-space: nowrap; }
 /* A Sphinx toctree caption names the rows below it and has no count. */
 .api-nav__caption { justify-content: flex-start; }

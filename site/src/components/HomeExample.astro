@@ -196,6 +196,7 @@ const headingRow = heading || Astro.slots.has('hint')
   .home-example-run { margin-top: .8rem; font-size: .8125rem; color: var(--color-muted); }
   summary { cursor: pointer; }
   p { margin-top: .75rem; }
+  .home-example-run > p { max-width: var(--measure-prose, 72ch); }
   .home-example-file, h3 { margin-top: 1rem; }
   .home-example-file > summary { margin-bottom: .5rem; font-family: var(--font-ibm-plex-mono); }
   h3 { margin-bottom: .5rem; font-weight: 600; }

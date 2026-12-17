@@ -109,10 +109,8 @@ dl.gp-sphinx-api-container > dt.gp-sphinx-api-header:only-child {
 .api-fields { margin-top: 0.75rem; font-size: 0.9rem; }
 .api-field-title {
   font-weight: 600;
-  font-size: 0.72rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  opacity: 0.6;
+  font-size: 0.75rem;
+  color: var(--color-muted);
   margin-top: 0.75rem;
 }
 .api-field-list { margin: 0.3rem 0 0; padding: 0; list-style: none; }
@@ -382,7 +380,7 @@ a.api-member-link[data-link-preview]:not(:hover, :focus-visible) { text-decorati
 .api-command-facts { row-gap: 0.55rem; margin-bottom: 1rem; }
 .api-command-facts dt { font-weight: 600; opacity: 1; }
 .api-command-related { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem 1rem; margin-block: .75rem; }
-.api-command-related__label { font-size: .8125rem; text-transform: uppercase; }
+.api-command-related__label { font-size: .8125rem; font-weight: 600; }
 .api-command-related ul { display: flex; flex-wrap: wrap; gap: .4rem 1rem; list-style: none; margin: 0; padding: 0; }
 .api-command-related a { display: inline-flex; align-items: baseline; gap: .3rem; }
 .api-command-related code { font-family: var(--font-mono, ui-monospace, monospace); }
@@ -818,12 +816,13 @@ dl.gp-sphinx-api-container > dt.gp-sphinx-api-header > .gp-sphinx-api-layout > .
 }
 .api-corner > :focus-visible { outline: 2px solid var(--focus-ring-color); outline-offset: -2px; }
 /*
- * Touch (record 0071): a link chip keeps its drawn 18px size and takes a touch-target-tall hit area centred inside the
+ * Touch (record 0071): a link chip keeps its drawn size and takes a touch-target-tall hit area centred inside the
  * header row gap and top padding so neighbours never overlap and targets never cross into the signature lines below.
+ * Add 2px gap clearance so 20px legend chips at the 12px word floor never graze sigTop.
  */
 @media (pointer: coarse) {
   dl.gp-sphinx-api-container > dt.gp-sphinx-api-header > .gp-sphinx-api-layout.gp-sphinx-api-layout--responsive:has(> .api-corner) {
-    row-gap: calc((var(--touch-target) - var(--tab-height)) / 2);
+    row-gap: calc((var(--touch-target) - var(--tab-height)) / 2 + 2px);
   }
   dl.gp-sphinx-api-container > dt.gp-sphinx-api-header > .gp-sphinx-api-layout > .api-corner {
     padding-block-start: calc((var(--touch-target) - var(--tab-height)) / 2 - 0.5rem);
@@ -1243,7 +1242,7 @@ dl.py.gp-sphinx-api-container > dd > .gp-sphinx-api-parameters:last-child > dl.f
 .api-related-card { padding: 0.875rem 1rem; border: 1px solid var(--color-edge); border-radius: 0.4rem; }
 .api-related-card:hover { background: var(--color-surface); }
 .api-related-card > a { display: flex; align-items: baseline; gap: 0.6rem; }
-.api-related-card p { margin: 0.375rem 0 0 calc(round(1.35em, 2px) + 0.6rem); color: var(--color-muted); font-size: 0.875rem; line-height: 1.6; }
+.api-related-card p { margin: 0.375rem 0 0 calc(round(1.35em, 2px) + 0.6rem); max-width: var(--measure-prose, 72ch); color: var(--color-muted); font-size: 0.875rem; line-height: 1.6; }
 .api-example-source { white-space: nowrap; font-size: 0.8125rem; margin-left: 0.75rem; }
 .api-reference-summary {
   max-width: 76ch;
@@ -1562,7 +1561,7 @@ span.gp-sphinx-api-param-since, span.gp-sphinx-api-param-deprecated { font-size:
  */
 .api-guides { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: baseline; gap: 0.6rem 1.5rem; margin: 0.85rem 0 0; }
 .api-guides__group { display: contents; }
-.api-guides dt { color: var(--color-muted); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+.api-guides dt { color: var(--color-muted); font-size: 0.75rem; font-weight: 600; }
 .api-guides dd { margin: 0; }
 .api-guides-list { display: grid; gap: 0.3rem; margin: 0; padding: 0; list-style: none; }
 .api-tmux-section > .api-guides-list { margin-top: 0.85rem; }
@@ -1740,9 +1739,10 @@ a.api-doc-link.is-cross-lit:not(.api-mention--chip):not(:has(.api-literal--link)
 .api-reference-content:has(.api-client-switch) .api-overview .gp-sphinx-api-description > p:first-of-type {
   text-wrap: balance;
 }
-/* Section headings that stand alone. The Members and Fields bars are panels and keep the panel scale. */
-.api-reference-content > h2.api-section-heading,
-.api-reference-content > section > h2.api-section-heading {
+/* Section headings stand on the 24/32 H2 scale across standalone sections, panels, and gp-sphinx rubrics. */
+.api-reference-content > section > h2.api-section-heading { font-size: 1.5rem; line-height: 2rem; font-weight: 600; letter-spacing: -0.01em; }
+.api-reference-content h2.api-section-heading,
+.api-reference-content h2.rubric.api-section-heading {
   font-size: 1.5rem;
   line-height: 2rem;
   font-weight: 600;
@@ -1755,6 +1755,9 @@ a.api-doc-link.is-cross-lit:not(.api-mention--chip):not(:has(.api-literal--link)
 .api-reference-content .prose h3 code { font-size: 1rem; }
 /* Prose reads at `measure-prose`; grids, tables and code keep the column. */
 .api-reference-layout--glossary .api-reference-content .prose > :is(p, ul, ol) { max-width: var(--measure-prose, 72ch); }
+.api-reference-layout--symbol .api-reference-content .prose > :is(p, ul, ol),
+.api-reference-content .gp-sphinx-api-description > :is(p, ul, ol),
+.api-reference-content .gp-sphinx-api-summary { max-width: var(--measure-prose, 72ch); }
 
 /*
  * A member collection longer than `list-budget` keeps its place in the page and scrolls inside its own bordered box, so a type
@@ -1876,5 +1879,5 @@ html[data-js] .api-member-tools { display: flex; }
 /* The count beside a collection's heading is muted text ("175 members"), not a box. */
 .api-members > h2 > .api-section-count,
 .api-field-table > h2 > .api-section-count { padding: 0; background: none; font-variant-numeric: tabular-nums; }
-.api-collection-note { margin: 0.5rem 0 0; color: var(--color-muted); font-size: 0.75rem; line-height: 1.5; }
+.api-collection-note { margin: 0.5rem 0 0; max-width: var(--measure-prose, 72ch); color: var(--color-muted); font-size: 0.75rem; line-height: 1.5; }
 @media print { .api-member-budget { max-block-size: none; overflow: visible; } }

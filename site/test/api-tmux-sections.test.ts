@@ -212,7 +212,7 @@ describe('the wording of the sections', () => {
     }
     const wide = await layout(481)
     expect([wide.columns, wide.align, wide.group]).toEqual(['max-content minmax(0, 1fr)', 'baseline', 'contents'])
-    expect([wide.label.textTransform, wide.label.fontSize, wide.label.color]).toEqual(['uppercase', '12px', '#53606d'])
+    expect([wide.label.textTransform, wide.label.fontSize, wide.label.color]).toEqual(['', '12px', '#53606d'])
     expect((await layout(480)).columns).toBe('minmax(0, 1fr)')
   })
 

@@ -66,7 +66,7 @@ a.header-picker__option[data-external-link]:not([data-external-link-icon])::afte
 /* Picker rows and triggers reach the touch target on touch screens at any width, and below the phone breakpoint (record 0071).
    The header's trigger keeps its drawn height so the header does not grow; global.css gives it a hit area instead. */
 @media (width < 30rem), (pointer: coarse) {
-  .doc-picker-option, .doc-picker-search input, .doc-picker:not(.site-header-language *) > summary, .doc-picker-home { min-height: var(--touch-target); }
+  .doc-picker-option, .doc-picker-search input, .doc-picker:not(.site-header-language *, .site-header__destinations *, .home-launcher *) > summary, .doc-picker-home { min-height: var(--touch-target); }
   .doc-picker-home { min-width: var(--touch-target); }
 }
 

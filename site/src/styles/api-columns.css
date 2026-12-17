@@ -39,6 +39,10 @@ html[data-api-view='columns'] .api-columns__config:not([hidden]) { display: flex
 .api-columns__config label { display: inline-flex; align-items: center; gap: 0.375rem; color: var(--color-foreground-muted); }
 .api-columns__config select { padding: 0.125rem 0.25rem; border: 1px solid var(--control-border, #718294); border-radius: var(--radius-md, 0.375rem); background: var(--background-color); color: var(--text-color); font: inherit; }
 .api-columns__config select:disabled { opacity: 0.5; }
+@media (pointer: coarse) {
+  .api-columns__seg button,
+  .api-columns__config select { min-height: var(--touch-target); }
+}
 .api-columns__config code { flex-basis: 100%; color: var(--color-foreground-muted); font: 400 0.75rem/1.4 var(--font-mono); overflow-wrap: anywhere; }
 
 /* The columns replace the tree and the page; the stage fills what is left of the viewport. */

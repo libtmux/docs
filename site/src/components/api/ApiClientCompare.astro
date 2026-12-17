@@ -26,7 +26,7 @@ const columns = clients.map(({ id, label }) => id === own.id
   : { label, side: 'there' as const, count: diff.onlyThere.length, href: hrefFor(twin) })
 ---
 <section class="api-client-compare mt-12" aria-labelledby="api-client-compare">
-  <h2 class="api-section-heading text-lg font-semibold" id="api-client-compare">{heading}<HeadingLink href="#api-client-compare" label={`Link to ${heading}`} /></h2>
+  <h2 class="api-section-heading font-semibold" id="api-client-compare">{heading}<HeadingLink href="#api-client-compare" label={`Link to ${heading}`} /></h2>
   <p class="api-client-compare__totals">
     <span><strong>{diff.shared}</strong> shared</span>
     {columns.map(({ label, count, href }) => (

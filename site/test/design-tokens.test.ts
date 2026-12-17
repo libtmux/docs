@@ -686,8 +686,8 @@ describe('the dark signature header (record 0080)', () => {
 })
 
 describe('badge and tab label floors (records 0051 and 0071)', () => {
-  it('names the floor: 11px for a badge word', () => {
-    expect(read('tokens.css')).toContain('--badge-word-floor: 11px;')
+  it('names the floor: 12px for a badge word', () => {
+    expect(read('tokens.css')).toContain('--badge-word-floor: 12px;')
   })
 
   it('sizes the legend chip and the modifier badge so their .8em word reaches the badge floor', () => {

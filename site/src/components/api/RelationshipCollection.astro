@@ -28,7 +28,7 @@ const Heading = level === 2 ? 'h2' : 'h3'
 const parts = (text: string) => text.split(/`([^`]+)`/)
 ---
 <section class:list={['api-collection', className]} aria-labelledby={id}>
-  <Heading class="api-section-heading text-lg font-semibold" id={id}>{label}<HeadingLink href={`#${id}`} label={`Link to ${label}`} /></Heading>
+  <Heading class:list={['api-section-heading font-semibold', level === 3 && 'text-lg']} id={id}>{label}<HeadingLink href={`#${id}`} label={`Link to ${label}`} /></Heading>
   <span class="api-collection__kind">{kind}</span>
   {count && <span class="api-collection__count">{count}</span>}
   {why && <p class="api-collection__why">{parts(why).map((part, i) => i % 2 ? <code>{part}</code> : part)}</p>}
