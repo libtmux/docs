@@ -695,7 +695,7 @@ describe('badge and tab label floors (records 0051 and 0071)', () => {
 
   it('draws a declaration\'s tab chips as the native 18px chip, so the kind word, Source and the modifier all reach the badge floor', () => {
     const api = read('api.css')
-    const tab = api.slice(api.indexOf('The folder tab (design system'), api.indexOf('Source and the other ecosystem reference'))
+    const tab = api.slice(api.indexOf('Declaration badges and Source sit as a dedicated'), api.indexOf('Source and the other ecosystem reference'))
     expect(read('tokens.css')).toContain('--tab-height: 18px;')
     // The chips take no size of their own, so each keeps the native chip's font and height; only the toolset badge is held to the tab's height.
     expect(tab).not.toMatch(/font-size|--leg-h|--corner/)

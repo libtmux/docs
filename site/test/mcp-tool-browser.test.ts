@@ -252,10 +252,11 @@ describe('the capability a tool\'s metadata states', () => {
 
 describe('one product banner', () => {
   const css = readFileSync(new URL('../src/components/ProductNotice.astro', import.meta.url), 'utf8')
-  const rule = (id: string) => new RegExp(`html:not\\(\\[data-product-notice-dismissed~='${id}'\\]\\) \\.prerelease-notice\\[data-prerelease-notice\\]:has\\(~ \\.product-notice\\[data-product-notice='${id}'\\]\\)`)
+  const rule = (id: string) => new RegExp(`\\.prerelease-notice\\[data-prerelease-notice\\]:has\\(~ \\.product-notice\\[data-product-notice='${id}'\\]\\)`)
 
-  it.each(['mcp-concept', 'workspace-concept', 'mcp-in-development'])('hides the site\'s release bar above a %s note until the note is dismissed', (id) => {
+  it.each(['mcp-concept', 'workspace-concept', 'mcp-in-development'])('keeps the site\'s release bar hidden for a %s notice even after dismissal', (id) => {
     expect(css).toMatch(rule(id))
+    expect(css).not.toContain(`html:not([data-product-notice-dismissed~='${id}'])`)
     // Control: the rule names one status, so a note that says something else keeps the release bar above it.
     expect(css.replaceAll(id, 'mcp-unknown')).not.toMatch(rule(id))
   })

@@ -210,15 +210,15 @@ describe('where a page puts the bar', () => {
 })
 
 /**
- * One banner, not two (PageProductHome, proposal 2): a product's own bar says the work can change, whether the product is a
- * concept example or in development, so the site's release bar, which promises the same, is hidden above it until the
- * product bar is dismissed.
+ * One banner per product view: a product's own bar says the work can change, whether the product is a
+ * concept example or in development, so the site's release bar stays hidden on that page even after
+ * the product bar is dismissed.
  */
 describe('one banner on a product\'s page', () => {
   const rules = parseRules(/<style is:global>([\s\S]*?)<\/style>/.exec(source('components/ProductNotice.astro'))![1]!)
-  /** Whether a rule hides the release bar for a product bar with this id, while that bar has not been dismissed. */
+  /** Whether a rule hides the release bar on a page rendering this product bar id. */
   const hidesRelease = (found: typeof rules, id: string) => found.some((rule) => rule.declarations.display === 'none'
-    && rule.selectors.some((selector) => selector.startsWith(`html:not([data-product-notice-dismissed~='${id}'])`)
+    && rule.selectors.some((selector) => !selector.includes(':not([data-product-notice-dismissed')
       && selector.includes('.prerelease-notice[data-prerelease-notice]') && selector.includes(`.product-notice[data-product-notice='${id}']`)))
   const statuses = [...new Set(PRIMARY.flatMap((port) => PRODUCTS.map((product) => expectedStatus(port.slug, product)?.id)).filter((id): id is string => Boolean(id)))]
 

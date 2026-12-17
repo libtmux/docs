@@ -98,12 +98,13 @@ export async function checkProductNotice(browser, base, options = {}) {
 
       const dismiss = page.locator(`[data-product-notice-dismiss="${id}"]`)
       await dismiss.waitFor({ state: 'visible' })
+      await page.waitForFunction((buttonId) => document.querySelector(`[data-product-notice-dismiss="${buttonId}"]`)?.dataset.bound === 'yes', id)
       assert.match(await dismiss.getAttribute('aria-label'), /^Dismiss the .+ notice$/, `${where}: the control names what it dismisses`)
       await dismiss.click()
       if (sabotage?.showAfterDismiss) await page.addStyleTag({ content: '[data-product-notice] { display: block !important }' })
       state = await page.evaluate(read, id)
       assert.equal(state.barVisible, false, `${where}: the bar is hidden after Dismiss`)
-      assert.equal(state.releaseVisible, true, `${where}: dismissing a product bar leaves the release bar`)
+      assert.equal(state.releaseVisible, false, `${where}: dismissing a product bar does not resurface the release bar`)
       assert.equal(state.stored, 'dismissed', `${where}: Dismiss is remembered under ${KEY}${id}`)
       await forget(page)
     }
@@ -117,7 +118,7 @@ export async function checkProductNotice(browser, base, options = {}) {
     let state = await bundled.evaluate(read, 'workspace-concept')
     assert.equal(state.barVisible, false, 'ocaml workspace/: a dismissed bar is hidden by <head> and the stylesheet alone')
     assert.equal(state.attribute, 'workspace-concept', 'ocaml workspace/: <head> listed the id on the root')
-    assert.equal(state.releaseVisible, true, 'ocaml workspace/: the release bar is unaffected')
+    assert.equal(state.releaseVisible, false, 'ocaml workspace/: the release bar stays hidden after dismissing the product bar')
     await bundled.close()
 
     // The same status on another port is the same dismissal; another product's bar is not.

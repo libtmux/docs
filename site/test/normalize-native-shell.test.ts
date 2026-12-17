@@ -329,7 +329,11 @@ describe('native shell URL normalization', () => {
       const article = '<h2 id="capture">Pane &amp; capture</h2>\n<pre>  $ printf &quot;ok&quot;\n</pre><a href="#capture">Capture</a>'
       const tabs = '<script src="../../_static/tabs.js?v=legacy"></script>'
       const otherScripts = '<script src="../../_static/js/layout.js?v=old"></script><script src="../../_static/design-tabs.js"></script><script src="https://other.example/_static/tabs.js"></script><script src="../../_static/missing.js"></script>'
-      const baseline = `<html class="no-js"><head><title>Native title</title><link rel="canonical" href="https://native.example/pane/"><link href="../../_static/theme.css" rel="stylesheet"><link href="../../_static/libtmux-org.css?v=old" rel="stylesheet"><script src="/_shell/shell.js"></script>${tabs}${otherScripts}</head><body><header class="mobile-header">Old</header><aside class="sidebar-drawer">Old navigation</aside><article role="main">${article}</article><footer><a href="../session/">Next</a><p>Native attribution</p><div class="page-source"><code>docs/pane.md</code></div></footer></body></html>`
+      const prebaked = '<div class="unclosed">no close'
+        + '<div data-info="a > b" class="site-header" role="banner"><div class="site-header__bar" data-html="<div></div>"><div id="nested-header">Old header</div></div></div>'
+        + '<div class="documentation-context documentation-context--contents" data-documentation-context><div id="documentation-settings">Old settings</div><div id="documentation-navigation">Old nav</div></div>'
+        + '<div class="announcement"><aside class="announcement-content"><p>Pin the package.</p></aside></div>'
+      const baseline = `<html class="no-js"><head><title>Native title</title><link rel="canonical" href="https://native.example/pane/"><link href="../../_static/theme.css" rel="stylesheet"><link href="../../_static/libtmux-org.css?v=old" rel="stylesheet"><script src="/_shell/shell.js"></script>${tabs}${otherScripts}</head><body>${prebaked}<header class="mobile-header">Old</header><aside class="sidebar-drawer">Old navigation</aside><article role="main">${article}</article><footer><a href="../session/">Next</a><p>Native attribution</p><div class="page-source"><code>docs/pane.md</code></div></footer></body></html>`
       writeFileSync(page, baseline)
       const context = {
         schema: 1, port: 'py', version: 'v0.62.0', root: '/pr-42/en/', base: '/pr-42/en/py/v0.62.0/api/',
@@ -367,7 +371,8 @@ describe('native shell URL normalization', () => {
       expect(html).toContain('data-theme="python" data-brand="python"')
       expect(html).toContain('src="/pr-42/en/py/v0.62.0/_astro/shell.js"')
       expect(html).not.toContain('src="/pr-42/en/_shell/shell.js"')
-      expect(html).not.toMatch(/libtmux-org|mobile-header|data-native-shell-export|data-native-boundary|docs\/pane.md/)
+      expect(html).not.toMatch(/libtmux-org|mobile-header|data-native-shell-export|data-native-boundary|docs\/pane.md|Old header|documentation-settings|documentation-navigation|announcement-content/)
+      expect(html.split('class="site-header"').length).toBe(2)
       expect(html.indexOf('class="site-header"')).toBeLessThan(html.indexOf('<article'))
       expect(html.indexOf('<!-- libtmux-native-head -->')).toBeLessThan(html.indexOf('_static/theme.css'))
       expect(await normalizeNativeShell(native, '/pr-42/en/', options)).toBe(0)

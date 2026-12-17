@@ -437,7 +437,7 @@ export const SERVERS: Readonly<Record<string, ServerSpec>> = {
         command: 'libtmux-mcp',
         args: [],
         prereq: 'go install github.com/libtmux/libtmux-go/mcp/cmd/libtmux-mcp@latest',
-        note: 'That puts `libtmux-mcp` in $(go env GOPATH)/bin, which has to be on your PATH for the command below to resolve.',
+        note: 'That puts `libtmux-mcp` in $(go env GOPATH)/bin, which has to be on your PATH for that command to resolve.',
       }
     },
   },
