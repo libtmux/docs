@@ -33,7 +33,7 @@ const products = groups.length === 1 && groups[0]?.id === 'products'
           {item.kind && <ApiBadge label={item.kind} variant="kind" value={item.kind} compact />}
           <a href={item.href}>{item.code
             ? <code>{group.id === 'apis' ? <SymbolName name={item.label} /> : item.label}</code>
-            : item.label}{item.status && <>{' '}<StatusBadge status={item.status} /></>}</a>
+            : item.label}{item.status && group.id !== 'products' && <>{' '}<StatusBadge status={item.status} /></>}</a>
         </li>)}</ul>
       </section>)}
     </div>}
@@ -81,7 +81,7 @@ const products = groups.length === 1 && groups[0]?.id === 'products'
     .page-end__group ul { gap: 0; }
     :is(.page-end__up a, .page-end__group li a) { display: inline-flex; align-items: center; min-height: var(--touch-target); }
   }
-  /* Product links carry their status. Leave the corner clear for Back to top. */
+  /* Leave the corner clear for Back to top. */
   .page-end__links--products { padding-inline-end: calc(var(--back-to-top-size) + var(--back-to-top-inset)); }
   .page-end__links--products a { min-height: var(--control-sm); }
   .page-end__links--products .page-end__group ul { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }

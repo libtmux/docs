@@ -87,7 +87,7 @@ describe('release notice on phones', () => {
   it('has a short line, the sentence and a disclosure that opens without a script', async () => {
     const doc = await page('/en/go/latest/guides/panes/')
     const notice = doc.querySelector('[data-prerelease-notice]')!
-    expect(notice.querySelector('.prerelease-notice__lead')!.textContent).toBe('APIs may still change.')
+    expect(notice.querySelector('.prerelease-notice__lead')!.textContent).toBe('APIs may change.')
     expect(notice.querySelector('.prerelease-notice__full')!.textContent).toContain('Published as an early release; APIs may still change between releases.')
     const more = notice.querySelector('details.prerelease-notice__more')!
     expect(more.querySelector('summary')!.textContent).toContain('More')
@@ -98,8 +98,8 @@ describe('release notice on phones', () => {
   })
 
   // The full sentence wraps to two to four rows between 30rem and 48rem, and fits on one line from bp-nav (64rem).
-  it('holds one line under bp-nav and shows the sentence only when More is open', () => {
-    const folded = (selector: string) => ruleIn(below('nav'), selector)
+  it('holds one line under 48rem and shows the sentence only when More is open', () => {
+    const folded = (selector: string) => ruleIn('(max-width: 47.999rem)', selector)
     expect(folded('.prerelease-notice--collapsible .prerelease-notice__lead')).toMatch(/white-space:\s*nowrap/)
     expect(folded('.prerelease-notice--collapsible .prerelease-notice__inner')).toMatch(/flex-wrap:\s*wrap/)
     expect(folded('.prerelease-notice--collapsible .prerelease-notice__more')).toMatch(/display:\s*block/)
@@ -109,8 +109,8 @@ describe('release notice on phones', () => {
     expect(css).toMatch(/\.prerelease-notice__lead,\s*\.prerelease-notice__more\s*\{\s*display:\s*none/)
   })
 
-  it('centers the Dismiss pill in the 2rem folded row between 30rem and bp-nav without altering phone sizing', () => {
-    const tabletDismiss = ruleIn('(min-width: 30.001rem) and (max-width: 63.999rem)', '.prerelease-notice--collapsible .prerelease-notice__dismiss')
+  it('centers the Dismiss pill in the 2rem folded row between 30rem and 48rem without altering phone sizing', () => {
+    const tabletDismiss = ruleIn('(min-width: 30.001rem) and (max-width: 47.999rem)', '.prerelease-notice--collapsible .prerelease-notice__dismiss')
     expect(tabletDismiss).toMatch(/height:\s*1\.5rem/)
     expect(tabletDismiss).toMatch(/padding-block:\s*0/)
     expect(tabletDismiss).toMatch(/margin-top:\s*0\.25rem/)

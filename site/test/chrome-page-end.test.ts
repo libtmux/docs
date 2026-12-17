@@ -85,7 +85,7 @@ describe('the way up', () => {
     expect(fixture('go', '/go/latest/').up).toEqual([{ label: 'All languages', href: '/' }])
   })
 
-  it('offers one next step, status links to the other products and a list named "Up"', async () => {
+  it('offers one next step, links to the other products without repeating maturity badges, and a list named "Up"', async () => {
     const template = await loadAstroTemplate('components/docs/PageEnd.astro', { real: ['components/StatusBadge.astro'] })
     const doc = parseHtml(await renderAstroTemplate(template, { props: { ...fixture('go', '/go/latest/core/') } })).document
     expect(doc.querySelector('ul[aria-label="Up"]')!.querySelectorAll('li a').length).toBe(2)
@@ -93,7 +93,8 @@ describe('the way up', () => {
     expect(doc.querySelector('[data-page-end-next] svg[aria-hidden]')).not.toBeNull()
     const products = doc.querySelector('[data-page-end-group="products"]')!
     expect(products.querySelector('p')).toBeNull()
-    expect(products.querySelectorAll('li a [data-status="concept"]')).toHaveLength(2)
+    expect(products.querySelectorAll('li a')).toHaveLength(2)
+    expect(products.querySelectorAll('li a [data-status]')).toHaveLength(0)
   })
 })
 
