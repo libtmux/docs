@@ -66,11 +66,11 @@ const lead = concept ? 'Pin versions.' : product === 'mcp' ? 'Tools may change.'
 </div>}
 
 <style is:global>
-  /* A product's bar already says the work can change, as a concept example or as in development, so the site's release bar above it hides: one banner, not two (PageProductHome). A reader who dismissed the product bar gets the release bar back. */
-  html:not([data-product-notice-dismissed~='mcp-concept']) .prerelease-notice[data-prerelease-notice]:has(~ .product-notice[data-product-notice='mcp-concept']),
-  html:not([data-product-notice-dismissed~='mcp-in-development']) .prerelease-notice[data-prerelease-notice]:has(~ .product-notice[data-product-notice='mcp-in-development']),
-  html:not([data-product-notice-dismissed~='workspace-concept']) .prerelease-notice[data-prerelease-notice]:has(~ .product-notice[data-product-notice='workspace-concept']),
-  html:not([data-product-notice-dismissed~='workspace-in-development']) .prerelease-notice[data-prerelease-notice]:has(~ .product-notice[data-product-notice='workspace-in-development']) { display: none; }
+  /* A product's bar already says the work can change, as a concept example or as in development, so the site's release bar above it stays hidden on that view even after dismissing the product bar. */
+  .prerelease-notice[data-prerelease-notice]:has(~ .product-notice[data-product-notice='mcp-concept']),
+  .prerelease-notice[data-prerelease-notice]:has(~ .product-notice[data-product-notice='mcp-in-development']),
+  .prerelease-notice[data-prerelease-notice]:has(~ .product-notice[data-product-notice='workspace-concept']),
+  .prerelease-notice[data-prerelease-notice]:has(~ .product-notice[data-product-notice='workspace-in-development']) { display: none; }
 </style>
 
 <script>

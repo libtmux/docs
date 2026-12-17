@@ -39,7 +39,7 @@
   --lm-mcp-install-border: #e2e8f0; /* slate-200 */
   --lm-mcp-install-fg: var(--text-color);
   --lm-mcp-install-fg-secondary: #475569; /* slate-600 */
-  --lm-mcp-install-fg-muted: #64748b; /* slate-500 */
+  --lm-mcp-install-fg-muted: #475569; /* slate-600: >= 4.5:1 against #f1f5f9 */
   --lm-mcp-install-accent: var(--theme-primary);
   --lm-mcp-install-hover: rgb(0 0 0 / 4%);
   --lm-mcp-install-code-fg: var(--text-color);
