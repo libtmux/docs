@@ -549,8 +549,15 @@ export async function checkKindBadgeLinks(browser, base, { sample = false, entri
               for (let fold = badge.closest('details'); fold; fold = fold.parentElement?.closest('details')) fold.open = true
             }
           }, badges)
-          const found = page.locator(badges).filter({ visible: true })
-          const count = Math.min(await found.count(), 6)
+          let found = page.locator(badges).filter({ visible: true })
+          let count = Math.min(await found.count(), 6)
+          // Vite can optimize a module on the first visit and trigger a fast client reload right after load.
+          if (count === 0) {
+            await page.waitForTimeout(300)
+            await page.waitForFunction(() => document.documentElement.dataset.pageReadiness === 'ready')
+            found = page.locator(badges).filter({ visible: true })
+            count = Math.min(await found.count(), 6)
+          }
           assert(count > 0, `${path}: no ${label} badge to measure`)
           for (let index = 0; index < count; index++) {
             const badge = found.nth(index)
