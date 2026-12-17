@@ -168,6 +168,17 @@ const filterLabel = `Filter the ${portName ?? ''} API index`.replace('  ', ' ')
   }
   .symidx__arrow[hidden] { display: none; }
   .symidx__arrow:disabled { opacity: 0.4; cursor: default; }
+  @media (pointer: coarse) {
+    .symidx__field input,
+    .symidx__letters a,
+    .symidx__arrow { min-height: var(--touch-target); }
+    .symidx__letters a,
+    .symidx__arrow { min-width: var(--touch-target); }
+    .symidx__chips { row-gap: 0.5rem; }
+    .symidx__chips button { position: relative; min-height: 2.25rem; }
+    .symidx__chips button::after { content: ''; position: absolute; inset: calc((100% - var(--touch-target)) / 2) 0; }
+    .symidx__row--group summary { display: flex; flex-wrap: wrap; align-items: center; gap: 0.125rem 0.625rem; min-height: var(--touch-target); }
+  }
 
   .symidx__status { margin: 1rem 0 0; font-size: 0.875rem; color: var(--color-foreground-muted); }
   .symidx__rows, .symidx__rows ul { margin: 0.5rem 0 0; padding: 0; list-style: none; }
