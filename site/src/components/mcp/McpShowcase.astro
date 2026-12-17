@@ -40,7 +40,7 @@ const name = PORT_BY_SLUG[showcase.port].name
   <h2 id={grouped ? 'tools-by-tier' : 'tools'}>{grouped ? 'Tools by tier' : 'Tools'}</h2>
   <p>
     {grouped
-      ? <>The {name} server groups its tools by what they request. A tier badge tells you how far a call reaches before you approve it.</>
+      ? <>The {name} server groups its tools by what they request.</>
       : <>The {name} server declares no toolsets, so its tools are listed together. Read each tool's page before enabling it.</>}
     {showcase.selectsToolsets && <> Set <code>LIBTMUX_TOOLSETS</code> to a comma-separated list of tiers, such as <code>inspect,manage</code>, to offer only those tools.</>}
   </p>

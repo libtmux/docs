@@ -34,7 +34,7 @@ const shown = rendered.replace(PAGE_ASSETS, '')
     <h1>Control tmux from your application.</h1>
     <p class="home-lede">Create sessions, arrange panes, send input, and capture output.</p>
     {/* The first language is the page's default without a script; the note says which, so it reads as a choice. */}
-    <noscript><p class="home-noscript">Without JavaScript this page shows {initial!.name}. Choose another language from the picker in the header.</p></noscript>
+    <noscript><p class="home-noscript">Showing {initial!.name}. Pick another language in the header.</p></noscript>
   </div>
   <Fragment set:html={assets} />
   <div class="home-landing" data-home-landing data-home-fragments={withRoot('/home-landing/')}>

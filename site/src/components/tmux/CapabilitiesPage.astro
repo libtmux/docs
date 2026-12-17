@@ -49,8 +49,8 @@ const pagePath = port ? CAPABILITIES_ROUTE.port : CAPABILITIES_ROUTE.root
 const pageUrl = capabilitiesUrl(port, version)
 const title = CAPABILITIES_TITLE
 const description = port
-  ? `The tmux releases ${name}'s optional features need, generated from its capabilities.json.`
-  : 'The tmux release each libtmux port needs for its optional features, generated from each port\'s capabilities.json.'
+  ? `Which tmux versions ${name}'s optional features require, with fallbacks and errors.`
+  : 'Which tmux versions each libtmux port requires for optional features, with fallbacks and errors.'
 
 const floor = port ? capabilityFloor(port) : undefined
 const pageSource = { repo: CONTRIBUTE_REPO, ref: CONTRIBUTE_BRANCH, path: 'site/src/data/tmux-capabilities.json' }
@@ -133,10 +133,7 @@ const manifest = source ? new URL(`https://github.com/${source.repo}/blob/${sour
   ]}
 >
   {port ? (
-    <p>
-      {name} requires tmux {floor} or newer. See the library's{' '}
-      <a href={manifest?.href} data-external-link={manifest?.hostname}><code>capabilities.json</code></a>.
-    </p>
+    <p>{name} requires tmux {floor} or newer.</p>
   ) : (
     <p>
       Of the {libraryCount} libraries, {columns.length} {columns.length === 1 ? 'records' : 'record'} a tmux version requirement or workaround.
@@ -210,6 +207,12 @@ const manifest = source ? new URL(`https://github.com/${source.repo}/blob/${sour
   )}
   {port && capabilities.length + workarounds.length === 0 && (
     <p>{name} lists no optional features or release workarounds.</p>
+  )}
+  {port && manifest && (
+    <p class="mt-6 text-sm text-muted">
+      Feature compatibility data:{' '}
+      <a href={manifest.href} data-external-link={manifest.hostname}><code>capabilities.json</code></a>
+    </p>
   )}
 </DocsLayout>
 

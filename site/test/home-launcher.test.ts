@@ -71,8 +71,8 @@ describe('the front page without JavaScript', () => {
     vi.stubEnv('LIBTMUX_DOCS_LOCALE', 'en')
     const html = await renderAstroTemplate(page, { url: 'https://libtmux.org/en/' })
     const note = [...html.matchAll(/<noscript[^>]*>([\s\S]*?)<\/noscript>/g)].map((match) => match[1]!.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim())
-      .find((text) => text.startsWith('Without JavaScript'))
-    expect(note, 'a noscript note').toBe(`Without JavaScript this page shows ${PORTS[0]!.name}. Choose another language from the picker in the header.`)
+      .find((text) => text.startsWith('Showing '))
+    expect(note, 'a noscript note').toBe(`Showing ${PORTS[0]!.name}. Pick another language in the header.`)
     // The one block the page draws is that language's, and it is not hidden.
     const document = open(html)
     const shown = [...document.querySelectorAll('.home-landing > [data-home-language]')]

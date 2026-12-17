@@ -72,7 +72,7 @@ const breadcrumbs = [
     <div class="lm-source-bar">
       <a class="lm-source-action" href={referenceBase} data-source-back data-source-back-base={referenceBase}>&larr; API reference</a>
       <h1><code>{file}</code></h1>
-      {origin && <code class="lm-provenance" title="Pinned revision">{origin.repo}@{origin.revision.slice(0, 12)}</code>}
+      {origin && <code class="lm-provenance" title="Source revision">{origin.repo}@{origin.revision.slice(0, 12)}</code>}
       <span class="lm-muted">{origin ? 'The revision this reference documents. ' : ''}<span data-source-range></span></span>
       <span class="lm-spacer"></span>
       {github && <a class="lm-source-action" href={github} data-source-github rel="noopener">Open on GitHub</a>}
