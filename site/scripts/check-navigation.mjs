@@ -706,7 +706,7 @@ export async function checkApiAnchorArrival(browser, base) {
               target: element.matches(':target, :has(> .section-anchor-alias:target)'),
               color: getComputedStyle(element).backgroundColor, top: rect.top,
               header: document.querySelector('.site-header').getBoundingClientRect().bottom,
-              // The folder tab stands above the card (record 0082), so arrival clears the sticky section bar for it too.
+              // The declaration's badge strip sits inside its header, so arrival clears the sticky section bar for it too.
               bars: Math.max(document.querySelector('.site-header').getBoundingClientRect().bottom, document.querySelector('.api-section-bar')?.getBoundingClientRect().bottom ?? 0),
               tab: element.querySelector('.api-corner')?.getBoundingClientRect().top ?? null,
               viewport: innerHeight, overflow: document.documentElement.scrollWidth - innerWidth }

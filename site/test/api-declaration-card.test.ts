@@ -33,21 +33,22 @@ describe('the declaration card (Signature, adoption steps 2 and 36)', () => {
     expect(head.querySelector('.gp-sphinx-api-layout-left .api-corner')).toBeNull()
   })
 
-  it('stands the tab on the card\'s top edge and reserves nothing for it in the header (record 0082)', () => {
+  it('keeps the badge strip inside the declaration header above the full-width signature', () => {
     const css = readFileSync(new URL('../src/styles/api.css', import.meta.url), 'utf8')
     const rules = parseRules(css)
-    const tab = rules.find((rule) => rule.selectors.includes('dl.gp-sphinx-api-container > dt.gp-sphinx-api-header > .gp-sphinx-api-layout > .api-corner'))!
-    expect(tab.declarations.position).toBe('absolute')
-    expect(tab.declarations.bottom, 'the chips rest on the card\'s top border, outside the header').toBe('calc(100% + 1px)')
-    expect(tab.declarations.right).toBe('0.75rem')
-    expect(tab.declarations.gap, 'four pixels between chips').toBe('0.25rem')
-    // The card that carries a tab leaves a gap above it that holds the tab, and a larger one on touch for the whole target.
-    const gap = rules.filter((rule) => rule.selectors.some((selector) => selector.includes(':has(> dt.gp-sphinx-api-header > .gp-sphinx-api-layout > .api-corner)') && selector.startsWith('dl.')) && rule.declarations['margin-block-start'])
-    expect(gap.map((rule) => [rule.media.some((media) => media.includes('pointer: coarse')), rule.declarations['margin-block-start']]))
-      .toEqual([[false, 'var(--tab-gap)'], [true, 'var(--tab-gap-touch)']])
-    // A link chip's touch target reaches upward only: its top is a touch target above the floor, and its bottom stops at the floor.
+    const strip = rules.find((rule) => rule.selectors.includes('dl.gp-sphinx-api-container > dt.gp-sphinx-api-header > .gp-sphinx-api-layout > .api-corner'))!
+    expect(strip.declarations.position).toBe('static')
+    expect(strip.declarations.order).toBe('-1')
+    expect(strip.declarations.flex).toBe('1 0 100%')
+    expect(strip.declarations['justify-content']).toBe('flex-end')
+    expect(strip.declarations.gap, 'four pixels between chips').toBe('0.25rem')
+    // No external overhang margin or protruding open-floor border.
+    expect(rules.filter((rule) => rule.selectors.some((selector) => selector.includes(':has(> dt.gp-sphinx-api-header > .gp-sphinx-api-layout > .api-corner)') && selector.startsWith('dl.')) && rule.declarations['margin-block-start'])).toEqual([])
+    const chips = rules.find((rule) => rule.selectors.some((selector) => selector.startsWith('.api-corner > :is(')) && 'margin' in rule.declarations)!
+    expect(chips.declarations['border-bottom-color']).toBeUndefined()
+    // Under coarse pointers, a link chip's touch target fills the header padding and row gap around the strip.
     const target = rules.find((rule) => rule.media.some((media) => media.includes('pointer: coarse')) && rule.selectors.includes('.api-corner > a:is(.api-badge, .mcp-tier)::before'))!
-    expect(target.declarations.inset).toBe('calc(var(--tab-height) - var(--touch-target) - 1px) calc(-0.125rem - 1px) -1px')
+    expect(target.declarations.inset).toBe('calc((var(--tab-height) - var(--touch-target)) / 2 - 1px) calc(-0.125rem - 1px)')
     // Nothing is reserved under the signature, and no band is added below the container breakpoint.
     expect(css).not.toMatch(/gp-sphinx-api-layout-left:not\(:has\(\.api-native-signature--formatted\)\)/)
     expect(rules.filter((rule) => rule.selectors.some((selector) => /gp-sphinx-api-(layout|header)/.test(selector)) && 'padding-block-end' in rule.declarations)).toEqual([])

@@ -58,17 +58,12 @@ export async function checkNativeSignatureGeometry(header) {
   const headerContent = content(geometry.header)
   const rowContent = content(row)
   if (geometry.corner) {
-    // The folder tab stands on the card's top edge, outside the header (record 0082): the row is the header's own content, so the
-    // tab takes no width and no height from it, and it is one row of native 18px chips resting on the border above the header.
-    const box = geometry.header
+    // The badge strip sits in normal flow inside the card header above the full-width signature.
     assert(contained(row, headerContent), 'Native signature row is contained in the padded header')
-    assert(near(code.width, rowContent.right - rowContent.left), 'Native signature uses the whole row: the folder tab takes no width')
-    // The card's 1px border sits between the header and the chips' floor.
-    const lift = box.top - controls.bottom
-    assert(lift >= -tolerance && lift <= 1 + tolerance, `Native signature folder tab stands on the card's top edge, not ${lift.toFixed(2)}px above the header`)
-    assert(Math.abs(controls.height - 18) <= 0.5, `Native signature folder tab is a row of native 18px chips, not ${controls.height.toFixed(2)}px high`)
-    assert(controls.right <= box.right + tolerance && controls.right >= box.right - box.insets.right - 1 - tolerance,
-      'Native signature folder tab ends at the card\'s right padding edge')
+    assert(contained(controls, headerContent), 'Native signature badge strip is contained in the padded header')
+    assert(near(code.width, rowContent.right - rowContent.left), 'Native signature uses the whole row: the badge strip sits on its own row above it')
+    assert(controls.bottom <= code.top + tolerance, `Native signature badge strip sits above the signature, not overlapping by ${(controls.bottom - code.top).toFixed(2)}px`)
+    assert(controls.height >= 18 - 0.5, `Native signature badge strip is at least 18px high, not ${controls.height.toFixed(2)}px`)
     await checkNativeSignatureLines(header)
     return { ...geometry, mode: 'corner', availableCodeWidth: code.width }
   }
@@ -254,10 +249,9 @@ export async function checkDeclarationControlAlignment(browser, base, widths = [
 }
 
 /**
- * A declaration's folder tab (record 0082) stands on the card's top edge and meets nothing of the header: no chip's box
- * intersects a text box of the declaration, every chip's floor is on or above the card's top border, and the gap above the
- * card leaves the chips clear of the block above. Text boxes are the line boxes of the header's own text, so a signature that
- * runs long cannot slip past by ending short of a chip. Returns null for a header with no tab.
+ * A declaration's metadata strip sits inside the card header on its own row above the signature: every chip stays within the
+ * header bounds, meets nothing of the signature's text boxes, and stands above the signature block. Returns null for a header
+ * with no `.api-corner` strip.
  */
 export async function checkFolderTab(header, label) {
   const found = await header.evaluate((element) => {
@@ -265,7 +259,8 @@ export async function checkFolderTab(header, label) {
     const tab = element.querySelector('.api-corner')
     if (!tab?.checkVisibility()) return null
     const chips = [...tab.children].filter((chip) => chip.checkVisibility()).map((chip) => chip.getBoundingClientRect())
-    const card = element.parentElement.getBoundingClientRect()
+    const headerBox = element.getBoundingClientRect()
+    const left = element.querySelector('.gp-sphinx-api-layout-left')?.getBoundingClientRect() ?? null
     let covered = 0
     const walker = document.createTreeWalker(element, document.defaultView.NodeFilter.SHOW_TEXT)
     for (let node; (node = walker.nextNode());) {
@@ -278,29 +273,29 @@ export async function checkFolderTab(header, label) {
           && Math.min(rect.bottom, chip.bottom) - Math.max(rect.top, chip.top) > 0.5)) covered++
       }
     }
-    // The block above, in flow: the nearest visible earlier sibling of the card or of the card's ancestors.
-    let above = null
-    for (let node = element.parentElement; node && above === null; node = node.parentElement) {
-      for (let sibling = node.previousElementSibling; sibling; sibling = sibling.previousElementSibling) {
-        if (sibling.checkVisibility() && sibling.getBoundingClientRect().height > 0) { above = sibling.getBoundingClientRect().bottom; break }
-      }
-    }
     const top = Math.min(...chips.map((chip) => chip.top))
-    return { chips: chips.length, covered, floor: Math.max(...chips.map((chip) => chip.bottom)) - card.top, clearance: above === null ? Infinity : top - above }
+    const bottom = Math.max(...chips.map((chip) => chip.bottom))
+    return {
+      chips: chips.length,
+      covered,
+      outsideTop: headerBox.top - top,
+      outsideBottom: bottom - headerBox.bottom,
+      belowSignature: left ? bottom - left.top : -Infinity,
+    }
   })
   if (found === null) return null
   const problems = []
-  if (found.floor > 1) problems.push(`its floor is ${found.floor.toFixed(1)}px below the card's top border, not above it`)
-  if (found.floor < -1) problems.push(`it floats ${(-found.floor).toFixed(1)}px above the card, not meeting its border`)
+  if (found.outsideTop > 1) problems.push(`it rises ${found.outsideTop.toFixed(1)}px outside the header's top edge`)
+  if (found.outsideBottom > 1) problems.push(`it drops ${found.outsideBottom.toFixed(1)}px outside the header's bottom edge`)
+  if (found.belowSignature > 1) problems.push(`it sits ${found.belowSignature.toFixed(1)}px below the signature top, not above it`)
   if (found.covered > 0) problems.push(`it covers ${found.covered} text box(es) of the declaration`)
-  if (found.clearance < 4) problems.push(`it clears the block above by ${found.clearance.toFixed(1)}px, under 4px`)
-  assert(found.chips > 0 && problems.length === 0, `${label}: the folder tab ${found.chips > 0 ? problems.join('; ') : 'has no visible chip'}`)
+  assert(found.chips > 0 && problems.length === 0, `${label}: the badge strip ${found.chips > 0 ? problems.join('; ') : 'has no visible chip'}`)
   return found
 }
 
 /**
- * Under a coarse pointer each link chip's target is a full touch target that reaches upward into the gap and never down into the
- * header, and the gap holds all of it. The page must be loaded with touch emulation (`hasTouch`), so the media query matches.
+ * Under a coarse pointer each link chip's target spans >= 44px vertically around its chip without reaching onto any
+ * signature text box below. The page must be loaded with touch emulation (`hasTouch`), so the media query matches.
  */
 export async function checkFolderTabTouch(header, label) {
   const found = await header.evaluate((element) => {
@@ -309,39 +304,32 @@ export async function checkFolderTabTouch(header, label) {
     const tab = element.querySelector('.api-corner')
     if (!tab?.checkVisibility()) return null
     const links = [...tab.querySelectorAll(':scope > a')].filter((link) => link.checkVisibility())
-    // A point is only hit-tested inside the viewport, so the header is centred first, and the card measured after.
     element.scrollIntoView({ block: 'center' })
-    const card = element.parentElement.getBoundingClientRect()
+    const left = element.querySelector('.gp-sphinx-api-layout-left')
+    const sigTop = left ? left.getBoundingClientRect().top : Infinity
     return {
       coarse: view.matchMedia('(pointer: coarse)').matches,
       links: links.map((link) => {
         const box = link.getBoundingClientRect()
         const x = box.left + box.width / 2
         const hits = (y) => { const hit = document.elementFromPoint(x, y); return Boolean(hit && link.contains(hit)) }
-        // The target's height: how far above the floor a point still reaches the link, and whether a point below it does.
-        let reach = 0
-        for (let y = box.bottom - 1; y > box.bottom - 64 && hits(y); y--) reach = box.bottom - y
-        return { text: link.textContent.trim(), reach, below: hits(box.bottom + 2), x: Math.round(x) }
+        const mid = (box.top + box.bottom) / 2
+        let top = mid
+        for (let y = Math.floor(mid); y > mid - 48 && hits(y); y--) top = y
+        let bottom = mid
+        for (let y = Math.ceil(mid); y < mid + 48 && hits(y); y++) bottom = y
+        return { text: link.textContent.trim(), span: bottom - top + 1, reachesSignature: sigTop < Infinity && bottom >= sigTop - 0.5 }
       }),
-      above: (() => {
-        for (let node = element.parentElement; node; node = node.parentElement) {
-          for (let sibling = node.previousElementSibling; sibling; sibling = sibling.previousElementSibling) {
-            if (sibling.checkVisibility() && sibling.getBoundingClientRect().height > 0) return card.top - sibling.getBoundingClientRect().bottom
-          }
-        }
-        return Infinity
-      })(),
     }
   })
   if (found === null) return null
   const problems = []
   if (!found.coarse) problems.push('the page does not match (pointer: coarse)')
-  if (found.links.length === 0) problems.push('the folder tab has no link chip')
+  if (found.links.length === 0) problems.push('the badge strip has no link chip')
   for (const link of found.links) {
-    if (link.reach < 43) problems.push(`the "${link.text}" chip's target reaches ${link.reach}px up from its floor, under a 44px target`)
-    if (link.below) problems.push(`the "${link.text}" chip's target reaches down into the header`)
+    if (link.span < 43) problems.push(`the "${link.text}" chip's target spans ${link.span}px, under a 44px target`)
+    if (link.reachesSignature) problems.push(`the "${link.text}" chip's target reaches onto the signature below`)
   }
-  if (found.above < 44) problems.push(`the gap above the card is ${found.above.toFixed(1)}px, which cannot hold a 44px target`)
   assert(problems.length === 0, `${label}: ${problems.join('; ')}`)
   return found
 }
@@ -667,26 +655,27 @@ export async function checkFolderTabPages(browser, base, widths = [375, 1280]) {
           await page.evaluate(() => document.fonts.ready)
           const header = page.locator(HEADER).first()
           const found = await checkFolderTab(header, label)
-          assert(found, `${label}: the declaration has a folder tab`)
-          // Nothing enters the header: with the badges hidden it is as high and breaks its lines in as many rows.
+          assert(found, `${label}: the declaration has a badge strip`)
+          // Signature lines keep the exact width and wrapping when the badge strip is hidden.
           const rows = () => header.evaluate((element) => {
+            const left = element.querySelector('.gp-sphinx-api-layout-left')
             const rects = []
-            const walker = element.ownerDocument.createTreeWalker(element, element.ownerDocument.defaultView.NodeFilter.SHOW_TEXT)
+            const walker = element.ownerDocument.createTreeWalker(left ?? element, element.ownerDocument.defaultView.NodeFilter.SHOW_TEXT)
             for (let node; (node = walker.nextNode());) {
               if (!node.textContent.trim() || node.parentElement.closest('.api-corner') || !node.parentElement.checkVisibility()) continue
               const range = element.ownerDocument.createRange()
               range.selectNodeContents(node)
               for (const rect of range.getClientRects()) if (rect.width && rect.height) rects.push(Math.round(rect.top))
             }
-            return { height: element.getBoundingClientRect().height, rows: new Set(rects).size }
+            return { width: Math.round(left.getBoundingClientRect().width), rows: new Set(rects).size }
           })
           const withTab = await rows()
           const hidden = await page.addStyleTag({ content: '.api-corner { display: none !important; }' })
           const bare = await rows()
           await hidden.evaluate((node) => node.remove())
-          assert.deepEqual(withTab, bare, `${label}: the header is not the height and line count of the same header without badges`)
+          assert.deepEqual(withTab, bare, `${label}: the signature wraps or narrows because of the badge strip`)
           assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${label}: the page scrolls sideways`)
-          measured.push({ label, ...found, height: withTab.height, rows: withTab.rows })
+          measured.push({ label, ...found, width: withTab.width, rows: withTab.rows })
         }
       } finally {
         await context.close()
@@ -704,11 +693,9 @@ export async function checkFolderTabPages(browser, base, widths = [375, 1280]) {
       const header = page.locator(HEADER).first()
       await checkFolderTab(header, `${name} before the faults`)
       const check = () => checkFolderTab(header, `${name} fault`)
-      // The placement record 0082 replaced: flush in the header's bottom-right corner.
-      await foldFault(page, 'the badges back in the header\'s bottom-right corner', '.api-corner { top: auto !important; bottom: 0 !important; right: 0 !important; }', check, /not above it/)
-      await foldFault(page, 'a tab floating above the card', '.api-corner { bottom: calc(100% + 11px) !important; }', check, /floats .* above the card/)
-      await foldFault(page, 'a tab over the signature\'s first line', '.api-corner { top: 0 !important; bottom: auto !important; right: auto !important; left: 1rem !important; }', check, /covers \d+ text box/)
-      await foldFault(page, 'a card with no gap above it', 'dl.gp-sphinx-api-container { margin-block-start: -10px !important; }', check, /clears the block above/)
+      await foldFault(page, 'the badges moved below the signature', '.api-corner { order: 2 !important; }', check, /not above it/)
+      await foldFault(page, 'a strip pushed above the card border', '.api-corner { position: absolute !important; bottom: calc(100% + 1px) !important; }', check, /outside the header's top edge/)
+      await foldFault(page, 'a strip over the signature\'s first line', '.api-corner { position: absolute !important; bottom: 0 !important; left: 1rem !important; }', check, /covers \d+ text box/)
     }
   } finally {
     await context.close()
@@ -724,8 +711,7 @@ export async function checkFolderTabPages(browser, base, widths = [375, 1280]) {
       const header = tapPage.locator(HEADER).first()
       await checkFolderTabTouch(header, `${name} under touch`)
       await foldFault(tapPage, 'a chip with no target of its own', '.api-corner > a::before { content: none !important; }', () => checkFolderTabTouch(header, name), /under a 44px target/)
-      await foldFault(tapPage, 'a target that reaches down into the header', '.api-corner > a::before { inset: -27px -3px -20px !important; }', () => checkFolderTabTouch(header, name), /reaches down into the header/)
-      await foldFault(tapPage, 'a gap too small for the target', 'dl.gp-sphinx-api-container { margin-block-start: 25px !important; }', () => checkFolderTabTouch(header, name), /cannot hold a 44px target/)
+      await foldFault(tapPage, 'a target that reaches onto the signature below', '.api-corner > a::before { inset: -14px -3px -30px !important; }', () => checkFolderTabTouch(header, name), /reaches onto the signature below/)
     }
   } finally {
     await touch.close()

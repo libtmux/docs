@@ -152,7 +152,8 @@ const { sections, related, outline = true } = Astro.props as Props
       let requestedFragment
       const measure = () => {
         const headerHeight = Math.ceil(header?.getBoundingClientRect().height ?? 0)
-        const rowHeight = Math.ceil(bar?.getBoundingClientRect().height ?? 0)
+        const rowHeight = window.matchMedia?.('(max-height: 480px)').matches
+          ? 0 : Math.ceil(bar?.getBoundingClientRect().height ?? 0)
         root.style.setProperty('--api-header-height', `${headerHeight}px`)
         root.style.setProperty('--api-sections-height', `${rowHeight}px`)
         root.setAttribute('data-api-sections-measured', '')

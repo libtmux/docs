@@ -320,7 +320,7 @@ it('does not join a group bar that is leaving upward behind the Members bar', ()
 })
 
 it('does not join bars that are in ordinary flow even where they touch, and clears the marks when the controller leaves', () => {
-  const flow = mountMembers({ height: 400, header: 97, row: 96, fontSize: 32 })
+  const flow = mountMembers({ height: 360, header: 97, row: 96, fontSize: 32 })
   expect(flow.members!.hasAttribute('data-api-sticky-members')).toBe(false)
   flow.stack.top = 100
   flow.stack.collections.top = 140.2
@@ -721,7 +721,7 @@ it('returns a typed sticky group to its source boundary if the browser aligned i
 })
 
 it('leaves the member bars in ordinary flow when a short viewport cannot fit them and the article', () => {
-  const page = mountMembers({ height: 400, header: 97, row: 96, fontSize: 32 })
+  const page = mountMembers({ height: 360, header: 97, row: 96, fontSize: 32 })
   expect(page.members!.hasAttribute('data-api-sticky-members')).toBe(false)
   expect(win.getComputedStyle(page.heading!).position).not.toBe('sticky')
   win.happyDOM.setWindowSize({ width: 1440, height: 900 })

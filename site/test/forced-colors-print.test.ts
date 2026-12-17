@@ -111,13 +111,13 @@ describe('forced colours', () => {
     expect(pressed?.declarations['forced-color-adjust']).toBe('none')
   })
 
-  it('keeps the CanvasText outline on each chip of a declaration\'s folder tab, the toolset badge included, with the floor open for the card\'s own border (record 0082)', () => {
+  it('keeps the CanvasText outline on all four sides of each chip in a declaration\'s badge strip, the toolset badge included', () => {
     const tab = parseRules(read('styles/api.css')).filter((rule) => inMedia(rule, '(forced-colors: active)')
       && rule.selectors.some((selector) => selector.startsWith('.api-corner > :is(')))
     expect(tab.length).toBeGreaterThan(0)
     const chips = tab.find((rule) => rule.selectors.some((selector) => selector.includes('.mcp-tier') && selector.includes('.api-badge')))
     expect(chips?.declarations['border-color']).toBe('CanvasText')
-    expect(chips?.declarations['border-bottom-color']).toBe('transparent')
+    expect(chips?.declarations['border-bottom-color']).toBeUndefined()
     expect(chips?.declarations['forced-color-adjust']).toBe('none')
   })
 
