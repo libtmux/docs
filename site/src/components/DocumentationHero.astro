@@ -56,19 +56,19 @@ const sentence = tagline !== undefined || Astro.slots.has('tagline')
   }
   .port-hero--product .port-hero__tagline {
     max-width: var(--measure-product-lead);
-    margin: var(--space-2) 0 0;
+    margin: var(--space-1) 0 0;
     font-size: var(--product-lead-size);
     line-height: 1.45;
     text-wrap: balance;
   }
   .port-hero--product :global(.product-intro) {
-    margin: var(--space-2) 0 0;
+    margin: var(--space-1) 0 0;
     color: var(--color-foreground-muted);
     font-size: var(--text-sm);
     line-height: 1.4;
   }
   .port-hero--product :global(a) { color: inherit; text-decoration: underline; text-underline-offset: .15em; }
-  @container product-hero (width >= 56rem) {
+  @container product-hero (width >= 36rem) {
     .port-hero--product h1 { max-width: none; }
   }
   @container product-hero (width < 32rem) {

@@ -11,9 +11,8 @@
  * Error handling and Cleanup choices are `HomeExample.astro`'s, so each choice
  * plays the steps its view of the program holds (`lib/core-player.ts`).
  *
- * The page is drawn at rest (record 0104): the tmux and result of the last step whose drawing shows text and whose result
- * is not empty, no line highlighted, that step's bead a hollow ring, which is where the script opens every reader, so
- * binding it changes nothing on screen. Play and Next start at step 1 and the reader's first stepping action leaves rest.
+ * The page opens at rest on step 1: the tmux and result after the first call, no line highlighted and step 1's bead a hollow
+ * ring, so binding it keeps the opening screen aligned at the top of the program. Play and Next start at step 1 and the reader's first stepping action leaves rest.
  * Nothing plays until the reader presses play, unless the instance sets `autoplay` (a stepping player is the default; an
  * autoplay one starts from rest and stops on the reader's first interaction). Clicking or dragging in the code selects
  * text, and a bead on the code frame's border (record 0106) beside each call's first line is the way into a step from the
@@ -28,7 +27,7 @@ import { Code } from 'astro-expressive-code/components'
 import HomeExample from '../HomeExample.astro'
 import ReplayControls from '../replay/ReplayControls.astro'
 import TmuxScreen from '../replay/TmuxScreen.astro'
-import { coreFrames, markersOnALine, payoffStep, replyText, returnedShown, returnedText, stepChanges, stepNote, viewSteps, visibleCommands } from '../../lib/core-player'
+import { coreFrames, markersOnALine, replyText, returnedShown, returnedText, stepChanges, stepNote, viewSteps, visibleCommands } from '../../lib/core-player'
 import type { CoreCapability, CoreRecording } from '../../lib/core-recording'
 import { callHref, typeText } from '../../lib/core-apis'
 import { buildTarget } from '../../lib/versions'
@@ -60,10 +59,9 @@ const total = steps.length
 const frames = coreFrames(capability)
 // Where each call is in each view of the program: the views differ in the lines they add.
 const views = Object.fromEntries(shownViews.map((view) => [view, viewSteps(capability, homeProgram(example, view).replace(/\n$/, ''), port)]))
-// Open at rest on the last step whose drawn window shows text and whose result is not empty, else the last with a result (record 0104), with no line highlighted.
-const opening = payoffStep(capability, views.concise!, frames)
-// Each view rests on its own payoff, since the choices add calls before it.
-const openings = Object.fromEntries(shownViews.map((view) => [view, payoffStep(capability, views[view]!, frames)]))
+// Open at rest on the first step so the program starts at the top and never opens scrolled mid-script.
+const opening = Math.min(1, views.concise!.length)
+const openings = Object.fromEntries(shownViews.map((view) => [view, Math.min(1, views[view]!.length)]))
 const openingFrame = opening > 0 ? views.concise![opening - 1]!.index + 1 : 0
 // The most steps any one line holds in any view: the rail reserves that many markers' width from the first paint (record 0088).
 const hangN = hang ?? markersOnALine(capability, shownViews.map((view) => homeProgram(example, view)), port)
@@ -215,6 +213,15 @@ const tips = steps.map((step, index) => ({ call: step.label, text: noteParts(ind
       pre.scrollTo({ top: offset, behavior: instant || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
     }
 
+    const revealRest = (call: Placed, step: number, instant: boolean) => {
+      if (step <= 1) {
+        const pre = codeLines(viewName())[0]?.closest('pre')
+        if (pre) { scripted = 0; pre.scrollTo({ top: 0, behavior: 'auto' }) }
+        return
+      }
+      reveal(call, instant)
+    }
+
     // Full screen takes the frame that holds the program, the tmux and the controls, not the choices above it or the setup below.
     // The program's size follows the width of its own column and its longest line, which a returned value beside it cannot see; it takes the size the program was given.
     const matchProgramSize = () => {
@@ -227,7 +234,7 @@ const tips = steps.map((step, index) => ({ call: step.label, text: noteParts(ind
     const player = bindReplay(card, {
       body,
       total: () => placed().length,
-      // Open at rest on the payoff step of the view the reader chose; a link that names a step opens on it and is not at rest, so it does not autoplay.
+      // Open at rest on step 1 of the chosen view; a link that names a step opens on it and is not at rest, so it does not autoplay.
       opening: linked ?? (() => openings[viewName()] ?? initialOpening),
       rest: linked === undefined,
       autoplay: side.hasAttribute('data-autoplay'),
@@ -262,7 +269,7 @@ const tips = steps.map((step, index) => ({ call: step.label, text: noteParts(ind
           })
         }
         // Each marker is lit by its own step alone, so two steps on one line never light together (record 0088). Steps before the
-        // current one are visited; at rest the payoff's marker is a hollow ring. The markers are one tab stop, on the step shown.
+        // current one are visited; at rest the opening step's marker is a hollow ring. The markers are one tab stop, on the step shown.
         const focused = root.ownerDocument.activeElement
         let stop: HTMLElement | undefined
         for (const { view, marker, call: own } of hung) {
@@ -281,8 +288,8 @@ const tips = steps.map((step, index) => ({ call: step.label, text: noteParts(ind
         }
         // A call the reader previews from a marker is on screen already, so only the step itself scrolls the program.
         if (!rest && call && call !== revealed && shown === (pinned ?? step) && scroll) reveal(call, !opened)
-        // At rest the program opens scrolled to the payoff's line, and so does a view the reader switches to.
-        if (rest && call && (!opened || viewName() !== openedView)) reveal(call, true)
+        // At rest step 1 opens at the top of the program; any later resting step scrolls into view.
+        if (rest && call && (!opened || viewName() !== openedView)) revealRest(call, step, true)
         revealed = rest ? undefined : call
         openedView = viewName()
         opened = true
@@ -298,10 +305,10 @@ const tips = steps.map((step, index) => ({ call: step.label, text: noteParts(ind
     // A resize, or a font that sets the code at another size, places a resting program again unless the reader has scrolled it.
     const places: (() => void)[] = []
     const settle = () => {
-      const { rest, shown } = player.state()
+      const { rest, step, shown } = player.state()
       const call = placed()[shown - 1]
       const pre = call && codeLines(viewName())[0]?.closest('pre')
-      if (rest && call && pre && (scripted === undefined || Math.abs(pre.scrollTop - scripted) <= 1)) reveal(call, true)
+      if (rest && call && pre && (scripted === undefined || Math.abs(pre.scrollTop - scripted) <= 1)) revealRest(call, step, true)
     }
     const replace = () => { places.forEach((place) => place()); settle() }
     document.fonts?.ready.then(replace)

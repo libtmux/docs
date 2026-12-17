@@ -132,12 +132,11 @@ html:not([data-js]) .mcp-replay .mcp-frame[data-off] {
 }
 
 /*
- * The chat is anchored at its end: a column-reverse scroller starts scrolled to its end, so the payoff call shows from
- * the first paint with no script and no jump. The log's auto start margin keeps a short chat at the top.
+ * The chat starts at the top with the user prompt and step 1, growing downward as steps play.
  */
 .mcp-replay__chat {
   display: flex;
-  flex-direction: column-reverse;
+  flex-direction: column;
   flex: 1;
   min-height: 0;
   padding: 0.75rem 1rem;
@@ -150,7 +149,6 @@ html:not([data-js]) .mcp-replay .mcp-frame[data-off] {
 
 .mcp-replay__log {
   flex: none;
-  margin-block-end: auto;
 }
 
 .mcp-replay--requests .mcp-replay__chat {
@@ -524,7 +522,7 @@ html[data-theme-mode="dark"] .mcp-replay {
   color: var(--color-muted);
 }
 
-/* One row to a line. A line wider than its pane ends in an ellipsis (record 0098); its span carries the whole line as a title. A row tmux itself wrapped is a line of its own in the capture. */
+/* One row to a line. Long pane lines scroll cleanly horizontally rather than truncating mid-word, while each span still carries the whole line as a title. */
 .mcp-pane__text {
   margin: 0;
   padding: 0;
@@ -532,8 +530,10 @@ html[data-theme-mode="dark"] .mcp-replay {
   background: none;
   font: inherit;
   white-space: pre;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  text-overflow: clip;
 }
 
 .mcp-tmux__status {
