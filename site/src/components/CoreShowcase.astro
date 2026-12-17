@@ -231,6 +231,7 @@ const paintScript = `(function(){try{var r=document.currentScript.parentElement,
   .core-showcase__run { margin-top: var(--space-3); color: var(--color-muted); }
   .core-showcase__run summary { cursor: pointer; }
   .core-showcase__run :is(p, h3) { margin-block: var(--space-3) var(--space-2); }
+  .core-showcase__run :global(p) { max-width: var(--measure-prose, 72ch); }
   @media (pointer: coarse) {
     .core-showcase__run summary { padding-block: max(0px, calc((var(--touch-target) - 1lh) / 2)); }
   }

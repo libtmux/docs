@@ -547,23 +547,23 @@ const bar = `<div class="bd-bar">${SETS.map((s) => {
     margin: 1rem 0 0; padding: .5rem 0; border-bottom: 1px solid var(--color-edge); background: var(--background-color, canvas);
   }
   .bd-bar__grp { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .2rem; }
-  .bd-bar__lab { margin-right: .2rem; color: var(--color-muted); font: 600 .625rem/1 var(--font-mono); text-transform: uppercase; letter-spacing: .06em; text-decoration: none; }
+  .bd-bar__lab { margin-right: .2rem; color: var(--color-muted); font: 600 .75rem/1 var(--font-mono); text-decoration: none; }
   .bd-bar__tools { display: inline-flex; gap: .3rem; margin-left: auto; }
   .bd-tool {
     padding: .25rem .5rem; border: 1px solid var(--color-edge); border-radius: .375rem; background: var(--color-surface);
-    font: 500 .6875rem/1 var(--font-sans); cursor: pointer;
+    font: 500 .75rem/1 var(--font-sans); cursor: pointer;
   }
   .bd-tool[aria-pressed='true'] { background: var(--color-surface-hover); font-weight: 700; }
   a.bd-tool { color: inherit; text-decoration: none; }
   .bd-jump {
     display: inline-grid; place-items: center; min-width: 1.5rem; height: 1.5rem; padding: 0 .3rem;
     border: 1px solid var(--color-edge); border-radius: .3rem; background: var(--color-surface);
-    font: 600 .6875rem/1 var(--font-mono); text-decoration: none; color: inherit;
+    font: 600 .75rem/1 var(--font-mono); text-decoration: none; color: inherit;
   }
   .bd-jump:hover { background: var(--color-surface-hover); }
   .bd-set {
     margin: 3rem 0 0; padding-bottom: .5rem; border-bottom: 1px solid var(--color-edge); scroll-margin-top: 7rem;
-    font: 700 .8125rem/1 var(--font-mono); text-transform: uppercase; letter-spacing: .08em;
+    font: 700 .8125rem/1 var(--font-mono);
   }
   .bd-set span { margin-left: .5rem; color: var(--color-muted); font-weight: 400; letter-spacing: 0; text-transform: none; }
   .bd-root[data-fonts='fallback'] { --font-sans: 'DejaVu Sans', Verdana, sans-serif; --font-mono: 'DejaVu Sans Mono', Menlo, Consolas, monospace; }
@@ -589,7 +589,7 @@ const bar = `<div class="bd-bar">${SETS.map((s) => {
   }
   .bd-pane::before {
     content: attr(data-pane); position: absolute; top: .4rem; right: .6rem;
-    color: var(--bd-muted); font: .625rem/1 var(--font-mono); text-transform: uppercase; letter-spacing: .06em;
+    color: var(--bd-muted); font: .75rem/1 var(--font-mono);
   }
   .bd-pane[data-pane='light'] {
     --bd-bg: #fff; --bd-fg: #1a1c1e; --bd-muted: #6b6f76; --bd-edge: #eeebee; --bd-surface: #f8f9fb;
@@ -628,14 +628,14 @@ const bar = `<div class="bd-bar">${SETS.map((s) => {
 
   /* Contexts the specs added: a table cell and a dense signature */
   .bd-table { width: 100%; border-collapse: collapse; font: 400 .8125rem/1.4 var(--font-sans); }
-  .bd-table th { padding: .3rem .5rem; border-bottom: 1px solid var(--bd-edge); color: var(--bd-muted); font: 600 .625rem/1 var(--font-mono); text-align: left; text-transform: uppercase; letter-spacing: .06em; }
+  .bd-table th { padding: .3rem .5rem; border-bottom: 1px solid var(--bd-edge); color: var(--bd-muted); font: 600 .75rem/1 var(--font-mono); text-align: left; }
   .bd-table td { padding: .4rem .5rem; border-bottom: 1px solid var(--bd-edge); }
   .bd-sig { font: 400 .8125rem/2.1 var(--font-mono); overflow-wrap: anywhere; }
   .bd-sig code { padding: 0; border: 0; background: none; font: inherit; }
   .bd-sig .bd-name, .bd-sig .api-symbol-link__name { text-decoration: none; }
   .bd-sig .api-link-kind ~ .api-symbol-link__name { text-decoration-line: none; }
   .bd-legend { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
-  .bd-legend__n { color: var(--bd-muted); font: .6875rem/1.4 var(--font-mono); }
+  .bd-legend__n { color: var(--bd-muted); font: .75rem/1.4 var(--font-mono); }
 
   /* The candidate badge: every look is a few variables, set per candidate below */
   /* Snap the box to an even height and the baseline to a whole pixel, so the ink centres at any sub-pixel position.
@@ -720,7 +720,7 @@ const bar = `<div class="bd-bar">${SETS.map((s) => {
     background: var(--ub); color: var(--uf); font: 600 0.6875rem/1 var(--font-sans);
   }
   .bd-leg__wl { display: block; text-box: trim-both cap alphabetic; }
-  .bd-quiet { margin-right: .6rem; color: var(--bd-muted); font: 600 .625rem/1 var(--font-sans); text-transform: uppercase; letter-spacing: .08em; }
+  .bd-quiet { margin-right: .6rem; color: var(--bd-muted); font: 600 .75rem/1 var(--font-sans); }
   /* R solid as a state: the active mark goes solid, or ringed where white is under 5:1 */
   .bd-c-r .bd-m:hover .bd-b, .bd-c-r .bd-m:focus-visible .bd-b, .bd-c-r .bd-row--on .bd-b, .bd-c-r .bd-hrow:target .bd-b {
     --bgv: var(--us); --fgv: #fff; --bdv: var(--uh);
