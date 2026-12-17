@@ -11,7 +11,8 @@
  * pane output from the calls' results, or the state the results describe when
  * the recording stored none (`lib/mcp-replay.ts`). The script
  * below plays the session, or lets a reader step through it. Without script
- * the whole chat and the final state show. The markup is drawn at rest (record 0104) on the payoff, where the script starts: every call up to the last one whose tmux shows text and whose result is not empty (else the last with a result), that call's result open (closed below 36rem, so its summary stays in view), the tmux after it, no turn highlighted and its mark a hollow ring, so binding it changes nothing on screen. The chat is anchored at its end, so the payoff call is in view from the first paint. Without a recording the page shows
+ * the whole chat and the final state show. The markup opens at rest on step 1,
+ * with the prompt and first call at the top, its result open (closed below 36rem, so its summary stays in view), the tmux after it, no turn highlighted and its mark a hollow ring, so binding it keeps the opening view aligned at the top of the conversation. Without a recording the page shows
  * the requests only, says so, and draws no preview.
  *
  * Selecting text in a turn never changes the step. Hovering a turn previews the
@@ -22,7 +23,7 @@
  * and the chat takes its width at the same height.
  */
 import { Code } from 'astro-expressive-code/components'
-import { hasResult, restStep, type Frame } from '../../lib/mcp-replay'
+import { type Frame } from '../../lib/mcp-replay'
 import { replyParagraphs, tierFor, type WorkedExample } from '../../lib/mcp-showcase'
 import { compactJson } from '../../lib/core-player'
 import ReplayControls from '../replay/ReplayControls.astro'
@@ -44,8 +45,8 @@ const { example, portName, level = 2, autoplay = false, heading = true } = Astro
 const Heading = `h${level}` as 'h2' | 'h3'
 const { recording } = example
 const total = example.steps.length
-// The replay opens at rest on its payoff: the last call after which the drawn window shows text and whose result says something (`restStep`), so neither the preview nor the result is an empty box.
-const opening = recording ? restStep(recording.frames.slice(1), example.steps.map((step) => hasResult(step.result))) : Math.min(1, total)
+// Open at rest on step 1 so the chat begins with the prompt and first tool call rather than scrolling mid-script.
+const opening = Math.min(1, total)
 const args = (value: Record<string, unknown>) => JSON.stringify(value)
 // A result reads as compact JSON: short values on one line, a longer object one member a line.
 const shown = (value: unknown) => (typeof value === 'string' ? value : compactJson(value, 56))
@@ -134,7 +135,7 @@ const note = (frame: Frame) => {
       body,
       content: chat,
       autoplay: root.hasAttribute('data-autoplay'),
-      // Open at rest on the payoff the markup is drawn at. A link that names a step opens on it instead.
+      // Open at rest on the player's opening step. A link that names a step opens on it instead.
       opening: linked ?? (Number(root.dataset.opening) || 1),
       rest: linked === undefined,
       total: () => total,
@@ -148,8 +149,7 @@ const note = (frame: Frame) => {
           else turn.removeAttribute('aria-current')
         })
         frames.forEach((frame) => { frame.toggleAttribute('data-off', Number(frame.dataset.frame) !== shown) })
-        // The chat is anchored at its end (mcp-replay.css), so its end is where its scroll starts.
-        if (scroll) chat.scrollTo({ top: chat.scrollHeight, behavior: reduced ? 'auto' : 'smooth' })
+        if (scroll) chat.scrollTo({ top: step <= 1 ? 0 : chat.scrollHeight, behavior: reduced ? 'auto' : 'smooth' })
       },
     })
     if (!player) return

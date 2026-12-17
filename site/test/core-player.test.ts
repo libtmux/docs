@@ -504,11 +504,11 @@ describe('the player component', () => {
     expect([track.getAttribute('role'), track.getAttribute('tabindex'), track.getAttribute('aria-label'), track.getAttribute('aria-valuemin')]).toEqual(['slider', '0', 'Step', '0'])
   })
 
-  it('draws one frame and one result for the state before the first call and each call, and opens on the last populated tmux state', async () => {
+  it('draws one frame and one result for the state before the first call and each call, and opens on the first step', async () => {
     const { document } = await mount()
     const { capability } = await recorded()
     const view = viewSteps(capability, code('concise'))
-    const opening = String(view[payoffStep(capability, view) - 1]!.index + 1)
+    const opening = String(view[0]!.index + 1)
     const frames = ['0', ...capability.steps.map((_, index) => String(index + 1))]
     expect([...document.querySelectorAll('.core-player__tmux [data-frame]')].map((frame) => frame.getAttribute('data-frame'))).toEqual(frames)
     expect(shown(document, '.core-player__tmux [data-frame]').map((frame) => frame.dataset.frame)).toEqual([opening])
@@ -549,8 +549,8 @@ describe('the player component', () => {
     expect(document.querySelector('[data-frame="1"] .mcp-frame__note')!.textContent).toContain('the call sent no command')
     expect(document.querySelector('[data-result="1"]')!.textContent).not.toContain('sent no tmux command')
     const selected = document.querySelector('[data-result][aria-current="step"]')!
-    expect(selected.textContent).toContain('Pane.Select')
-    expect(selected.querySelector('.core-result__value')!.textContent).toContain('nil')
+    expect(selected.getAttribute('data-result')).toBe('1')
+    expect(selected.textContent).toContain('NewServer')
   })
 
   it('sets a returned value at the size of the program shown beside it, in each view', async () => {
@@ -579,7 +579,7 @@ describe('the player component', () => {
   it('is drawn at the state the script first shows, so binding the script changes nothing on screen', async () => {
     const { document, bind, capability } = await mount({ reduced: false })
     const view = viewSteps(capability, code('concise'))
-    const opening = payoffStep(capability, view)
+    const opening = 1
     const frame = String(view[opening - 1]!.index + 1)
     const onScreen = () => ({
       frames: shown(document, '.core-player__tmux [data-frame]').map((el) => el.dataset.frame),
@@ -653,7 +653,7 @@ describe('the player component', () => {
     const { document, win } = await mount({ run: true })
     const { capability } = await recorded()
     const view = viewSteps(capability, code('concise'))
-    const opening = payoffStep(capability, view)
+    const opening = 1
     const openingFrame = String(view[opening - 1]!.index + 1)
     const split = view.findIndex((step) => capability.steps[step.index]!.id === 'split') + 1
     const marker = markerOf(document, 'concise', split)
@@ -687,7 +687,7 @@ describe('the player component', () => {
     const { capability } = await recorded()
     const view = viewSteps(capability, code('concise'))
     const calls = view.length
-    const opening = payoffStep(capability, view)
+    const opening = 1
     const openingFrame = String(view[opening - 1]!.index + 1)
     const lines = [...document.querySelectorAll('[data-home-view="concise"] .ec-line')]
     const splitStep = view.findIndex((step) => capability.steps[step.index]!.id === 'split') + 1
@@ -837,7 +837,7 @@ describe('the player component', () => {
     expect(css, 'borderless odd-pixel 15px edge strip').toMatch(/--gutter-w:\s*0\.9375rem;/)
     expect(css, 'and the sticky rail takes that exact width').toMatch(/\.core-hang \{[^}]*width:\s*var\(--gutter-w\);/)
     expect(css, 'quiet dot at rest, no number text rendered').toMatch(/\.core-step::before \{[^}]*content:\s*'';/)
-    expect(css, 'a shared line is one pill').toMatch(/\.core-step-group::before \{[^}]*border-radius:\s*999px;/)
+    expect(css, 'a shared line is one circular bead').toMatch(/\.core-step-group::before \{[^}]*border-radius:\s*50%;/)
     expect(css, 'filled in the accent when it holds the current step').toMatch(/\.core-step-group:has\(> \.core-step:is\(\.is-current, \.is-pinned\)\)::before \{[^}]*background:\s*var\(--player-accent\);/)
     const open = String.raw`\.core-step-group:is\(:hover,\s*:focus-within,\s*\[data-open\]\):not\(\[data-closed\]\)`
     expect(css, 'hover, focus or a tap expands shared steps into a numbered pill').toMatch(new RegExp(`${open} \\{[^}]*width:\\s*max-content;`))
@@ -866,15 +866,15 @@ describe('the player component', () => {
     expect(pre.hasAttribute('data-earlier-lines')).toBe(false)
   })
 
-  it('places step beads directly on the card\'s left border with zero gutter inside pre', () => {
+  it('places step beads inside the frame padding without clipping against the card border', () => {
     const css = readFileSync(new URL('../src/styles/core-player.css', import.meta.url), 'utf8')
     expect(css, 'the old outside-margin indent is gone so the card sits flush with headings').not.toMatch(/\.home-example-player \{[^}]*margin-inline-start:\s*max\(/)
     expect(css, 'no vertical hairline divider in the rail').not.toMatch(/\.core-hang \{[^}]*border-inline-end/)
     expect(css, 'lines themselves keep no start padding').not.toMatch(/\.ec-line > \.code \{[^}]*padding-inline-start/)
     expect(css, 'pre keeps zero extra gutter padding').not.toMatch(/pre \{[^}]*padding-inline-start/)
     expect(css, 'no pseudo-element stands in for a gutter inside lines').not.toMatch(/\.ec-line::before/)
-    expect(css, 'the program\'s size keeps standard 0.75rem padding room').toMatch(/calc\(\(100cqi - 1\.5rem\) \/ \(var\(--home-code-columns\) \* 0\.625\)\)/)
-    expect(css, 'the rail centers cleanly over the 1px start border').toMatch(/\.core-hang \{[^}]*inset-inline-start:\s*calc\(-0\.5 \* var\(--gutter-w\) - 0\.5px\);/)
+    expect(css, 'the program\'s size accounts for the inset rail padding').toMatch(/calc\(\(100cqi - 3rem\) \/ \(var\(--home-code-columns\) \* 0\.625\)\)/)
+    expect(css, 'the rail sits cleanly inside the card border').toMatch(/\.core-hang \{[^}]*inset-inline-start:\s*0\.25rem;/)
     expect(css).toMatch(/\.core-hang \{[^}]*width:\s*var\(--gutter-w\);/)
     expect(css, 'transparent rail lets the card border run continuously behind beads').toMatch(/\.core-hang \{[^}]*background:\s*transparent;/)
     expect(css, 'the code rounds its own corner in the card\'s place').toMatch(/\.home-example-player \.home-example-stage[^{]*pre \{[^}]*border-start-start-radius/)
@@ -960,7 +960,7 @@ describe('the player component', () => {
   it('lists each step\'s caption as an item of one list, with no heading in the player, and marks the one shown', async () => {
     const { document, bind, win, capability } = await mount()
     const view = viewSteps(capability, code('concise'))
-    const openingFrame = view[payoffStep(capability, view) - 1]!.index + 1
+    const openingFrame = view[0]!.index + 1
     const list = document.querySelector('.core-player__results')!
     expect([list.tagName, list.getAttribute('role')]).toEqual(['OL', 'list'])
     const items = [...list.children]
@@ -1035,19 +1035,19 @@ describe('the player component', () => {
     expect(count(document)).toBe(`0/${calls - 1}`)
   })
 
-  it('rests until the reader steps: payoff tmux and result show, Next restarts at step 1, and a link that names a step opens on it', async () => {
+  it('rests until the reader steps: step 1 tmux and result show, Next advances to step 2, and a link that names a step opens on it', async () => {
     const { document, win } = await mount({ run: true })
     const { capability } = await recorded()
     const view = viewSteps(capability, code('concise'))
     const calls = view.length
-    const opening = payoffStep(capability, view)
+    const opening = 1
     const openingFrame = String(view[opening - 1]!.index + 1)
     expect(count(document)).toBe(`Result · ${calls} steps`)
     expect(shown(document, '.core-player__tmux [data-frame]').map((frame) => frame.dataset.frame)).toEqual([openingFrame])
     expect(shown(document, '[data-result]').map((result) => result.dataset.result)).toEqual([openingFrame])
     expect(lit(document, 'concise')).toEqual([])
     click(win, document.querySelector('[data-action="forward"]')!)
-    expect(count(document), 'Next from resting at the end restarts at step 1').toBe(`1/${calls}`)
+    expect(count(document), 'Next from resting on step 1 advances to step 2').toBe(`2/${calls}`)
     expect(lit(document, 'concise').length).toBeGreaterThan(0)
     const linked = await mount({ run: true, search: '?step=3' })
     expect(count(linked.document), 'a step link opens on that step').toBe(`3/${calls}`)
@@ -1070,7 +1070,7 @@ describe('the player component', () => {
     expect([card.hasAttribute('data-preview-hidden'), win.localStorage.getItem('libtmux-docs.core-player-preview')]).toEqual([false, null])
     expect([toggle.getAttribute('aria-label'), toggle.getAttribute('aria-expanded')]).toEqual(['Hide preview', 'true'])
     click(win, document.querySelector('[data-action="forward"]')!)
-    expect(count(document), 'stepping still works with the preview hidden').toMatch(/^1\//)
+    expect(count(document), 'stepping still works with the preview hidden').toMatch(/^2\//)
   })
 
   it('draws a hidden preview from the first paint at 36rem and wider, and keeps the stage height: the sheet and ThemeScript agree on the choice', () => {

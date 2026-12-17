@@ -75,8 +75,6 @@
   --tmux-usage-flag: #7e22ce;
   --tmux-usage-param: #8a5400;
   --tmux-usage-bracket: #586579;
-  --lm-reroll-from: #6366f1;
-  --lm-reroll-to: #a855f7;
 
   /* The current row of every navigation list: its text is --theme-primary on this tint, semibold, with no start-edge bar. */
   --current-row-bg: color-mix(in oklab, var(--theme-primary), transparent 90%);
@@ -121,8 +119,6 @@ html[data-theme-mode="dark"] {
   --tmux-usage-flag: #56b6c2;
   --tmux-usage-param: #e5c07b;
   --tmux-usage-bracket: #ccced4;
-  --lm-reroll-from: #818cf8;
-  --lm-reroll-to: #c084fc;
   --current-row-bg: color-mix(in oklab, var(--theme-primary), transparent 85%);
   --signature-ground-share: 3%;
 }
@@ -163,8 +159,6 @@ html[data-theme-mode="dark"] {
     --tmux-usage-flag: #56b6c2;
     --tmux-usage-param: #e5c07b;
     --tmux-usage-bracket: #ccced4;
-    --lm-reroll-from: #818cf8;
-    --lm-reroll-to: #c084fc;
     --current-row-bg: color-mix(in oklab, var(--theme-primary), transparent 85%);
     --signature-ground-share: 3%;
   }
@@ -210,7 +204,7 @@ html[data-theme-mode="dark"] {
   --measure-prose: 72ch;
   /* Product homes lose column width when the navigation opens. */
   --measure-product-title: 26ch;
-  --measure-product-lead: 52ch;
+  --measure-product-lead: 58ch;
   --product-mark-size: clamp(2.5rem, .75rem + 7cqi, 4.5rem);
   --product-mark-gap: clamp(.75rem, 2.5cqi, 1.25rem);
   --product-title-min: 1.75rem;

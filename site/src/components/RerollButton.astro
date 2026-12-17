@@ -38,7 +38,14 @@ const { size = 'md', label, title = 'Reroll', animateOnMount = false, class: cla
   aria-label={label ? undefined : title}
   {...attributes}
 >
-  <span class="lm-reroll__die" aria-hidden="true">🎲</span>
+  <svg class="lm-reroll__die" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <rect x="2" y="2" width="12" height="12" rx="2.5" />
+    <circle cx="5.25" cy="5.25" r=".75" fill="currentColor" stroke="none" />
+    <circle cx="10.75" cy="5.25" r=".75" fill="currentColor" stroke="none" />
+    <circle cx="8" cy="8" r=".75" fill="currentColor" stroke="none" />
+    <circle cx="5.25" cy="10.75" r=".75" fill="currentColor" stroke="none" />
+    <circle cx="10.75" cy="10.75" r=".75" fill="currentColor" stroke="none" />
+  </svg>
   {label}
 </button>
 
@@ -104,32 +111,24 @@ const { size = 'md', label, title = 'Reroll', animateOnMount = false, class: cla
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
-    border: 0;
-    color: white;
+    border: 1px solid var(--control-border);
+    background: var(--color-surface);
+    color: var(--text-color);
     font: inherit;
-    font-weight: 700;
+    font-weight: 500;
     line-height: 1;
     cursor: pointer;
     user-select: none;
-    background-image: linear-gradient(to right, var(--lm-reroll-from), var(--lm-reroll-to));
-    transition: transform 150ms;
+    transition: background-color 150ms, border-color 150ms, transform 150ms;
   }
 
   .lm-reroll:hover {
-    transform: translateY(-1px);
-    background-image: linear-gradient(to right, #4f46e5, #9333ea); /* indigo-600, purple-600 */
-    box-shadow: 0 4px 12px color-mix(in srgb, var(--lm-reroll-from) 32%, transparent);
-  }
-
-  /* The dark stops are lighter already, so hover keeps them and adds elevation + glow. */
-  html[data-theme-mode="dark"] .lm-reroll:hover {
-    background-image: linear-gradient(to right, var(--lm-reroll-from), var(--lm-reroll-to));
-    filter: brightness(1.08);
-    box-shadow: 0 4px 14px color-mix(in srgb, var(--lm-reroll-from) 40%, transparent);
+    background: var(--color-surface-hover);
+    border-color: var(--color-link);
   }
 
   .lm-reroll:active {
-    transform: translateY(0) scale(0.95);
+    transform: scale(0.95);
   }
 
   .lm-reroll:focus-visible {

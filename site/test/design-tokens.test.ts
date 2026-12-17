@@ -91,8 +91,6 @@ const THEMED: Record<string, [string, string]> = {
   'tmux-usage-flag': ['#7e22ce', '#56b6c2'],
   'tmux-usage-param': ['#8a5400', '#e5c07b'],
   'tmux-usage-bracket': ['#586579', '#ccced4'],
-  'lm-reroll-from': ['#6366f1', '#818cf8'],
-  'lm-reroll-to': ['#a855f7', '#c084fc'],
   'current-row-bg': ['color-mix(in oklab, var(--theme-primary), transparent 90%)', 'color-mix(in oklab, var(--theme-primary), transparent 85%)'],
 }
 const HUES: Record<string, string> = {
@@ -642,8 +640,12 @@ describe('shared chrome reads tokens, not greys', () => {
     expect(source('components/SearchModal.astro')).toContain('background: var(--scrim);')
   })
 
-  it('draws the reroll gradient from its tokens', () => {
-    expect(source('components/RerollButton.astro')).toContain('linear-gradient(to right, var(--lm-reroll-from), var(--lm-reroll-to))')
+  it('draws the reroll button from surface and control tokens without gradients', () => {
+    const css = source('components/RerollButton.astro')
+    expect(css).not.toContain('linear-gradient')
+    expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b/)
+    expect(css).toContain('var(--color-surface)')
+    expect(css).toContain('var(--control-border)')
   })
 })
 

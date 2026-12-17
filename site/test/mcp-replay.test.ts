@@ -581,15 +581,15 @@ describe('the replay component', () => {
     expect(frame(0).querySelector('.mcp-tmux__screen--empty')!.textContent, 'nothing is said before the first call').toBe('')
   })
 
-  it('draws a pane\'s text a line to a row, each line titled with the whole line, and ends a line wider than its pane in an ellipsis rather than wrapping it', async () => {
+  it('draws a pane\'s text a line to a row, each line titled with the whole line, and scrolls wide lines cleanly rather than wrapping or clipping', async () => {
     const { document } = await mount('rs', { stateless: true })
     const lines = [...document.querySelector('[data-frame="5"]')!.querySelectorAll('.mcp-pane__text > span')]
     expect(lines.map((line) => line.textContent)).toEqual(['$ pytest -q', '..                               [100%]', '2 passed in 0.01s'])
     for (const line of lines) expect(line.getAttribute('title')).toBe(line.textContent)
     const rule = /\.mcp-pane__text \{[^}]*\}/.exec(readFileSync(new URL('../src/styles/mcp-replay.css', import.meta.url), 'utf8'))![0]
     expect(rule).toMatch(/white-space: pre;/)
-    expect(rule).toMatch(/overflow: hidden;/)
-    expect(rule).toMatch(/text-overflow: ellipsis;/)
+    expect(rule).toMatch(/overflow-x: auto;/)
+    expect(rule).toMatch(/text-overflow: clip;/)
     expect(rule).not.toMatch(/overflow-wrap|pre-wrap/)
   })
 
@@ -699,7 +699,7 @@ describe('the replay component', () => {
     expect(results.querySelector('.mcp-provenance')).toBeNull()
   })
 
-  it('with a reduced-motion preference rests on the payoff, as without it, and does not play', async () => {
+  it('with a reduced-motion preference rests at opening, as without it, and does not play', async () => {
     const { document } = await mount('ts', { run: true, reduced: true, interval: 5 })
     await new Promise((resolve) => setTimeout(resolve, 80))
     const rest = restOf(document)
@@ -712,7 +712,7 @@ describe('the replay component', () => {
     expect((document.querySelector('[data-controls]') as HTMLElement).hidden).toBe(false)
   })
 
-  it('without that preference also rests on the payoff and waits for the reader; Play starts from the first call', async () => {
+  it('without that preference also rests at opening and waits for the reader; Play starts from the first call', async () => {
     const { win, document } = await mount('ts', { run: true, reduced: false, interval: 15 })
     await new Promise((resolve) => setTimeout(resolve, 80))
     expect(turnsShown(document), 'nothing plays by itself').toBe(restOf(document))
@@ -928,13 +928,13 @@ describe('the replay component', () => {
     expect(shown(), 'hidden before the last call').toBe(0)
   })
 
-  it('rests on the payoff: no turn is highlighted, Next starts from the first call, and a link that names a step opens on it', async () => {
+  it('rests on step 1: no turn is highlighted, Next advances to step 2, and a link that names a step opens on it', async () => {
     const { win, document } = await mount('ts', { run: true, reduced: false, interval: 100000 })
     expect(document.querySelectorAll('.mcp-turn[aria-current]'), 'nothing highlighted at rest').toHaveLength(0)
     expect(document.querySelector('[data-chat]')!.getAttribute('data-off')).toBeNull()
     click(win, action(document, 'forward'))
-    expect(turnsShown(document), 'the first call shows').toBe(1)
-    expect(frameShown(document)).toEqual([1])
+    expect(turnsShown(document), 'Next from step 1 advances to the second call').toBe(2)
+    expect(frameShown(document)).toEqual([2])
     expect(document.querySelectorAll('.mcp-turn[aria-current="step"]')).toHaveLength(1)
     const linked = await mount('ts', { run: true, reduced: false, interval: 100000, search: '?step=3' })
     expect(linked.document.querySelector('[data-count]')!.textContent, 'a step link opens on that step').toBe(`3/${CALLS.ts}`)
@@ -952,7 +952,7 @@ describe('the replay component', () => {
     expect([root.hasAttribute('data-preview-hidden'), win.localStorage.getItem('libtmux-docs.replay-preview')]).toEqual([true, 'hidden'])
     expect([toggle.getAttribute('aria-label'), toggle.getAttribute('aria-expanded')]).toEqual(['Show preview', 'false'])
     click(win, action(document, 'forward'))
-    expect(turnsShown(document), 'stepping still works with the preview hidden').toBe(1)
+    expect(turnsShown(document), 'stepping still works with the preview hidden').toBe(2)
     click(win, toggle)
     expect([root.hasAttribute('data-preview-hidden'), win.localStorage.getItem('libtmux-docs.replay-preview')]).toEqual([false, null])
     expect([toggle.getAttribute('aria-label'), toggle.getAttribute('aria-expanded')]).toEqual(['Hide preview', 'true'])

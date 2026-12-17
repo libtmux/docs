@@ -55,7 +55,7 @@
 
 .home-example-player:fullscreen .expressive-code .core-hang,
 .home-example-player[data-expanded] .expressive-code .core-hang {
-  inset-inline-start: 0;
+  inset-inline-start: 0.25rem;
 }
 
 .home-example-stage:focus-visible {
@@ -84,16 +84,16 @@
   border-top: 1px solid var(--color-edge);
 }
 
-/* The program is sized to its column, from 13px (record 0032) to 14px; zero gutter — step beads straddle the card's 1px border while code keeps standard 0.75rem frame padding. */
+/* The program is sized to its column, from 13px (record 0032) to 14px; inset gutter keeps step beads cleanly inside the card border without clipping. */
 .home-example-player .home-example-stage > .home-example-code > .home-example-view .expressive-code {
-  --ec-codePadInl: 0.75rem;
-  --ec-codeFontSize: clamp(0.8125rem, calc((100cqi - 1.5rem) / (var(--home-code-columns) * 0.625)), 0.875rem);
+  --ec-codePadInl: 1.5rem;
+  --ec-codeFontSize: clamp(0.8125rem, calc((100cqi - 3rem) / (var(--home-code-columns) * 0.625)), 0.875rem);
   position: relative;
 }
 
 /*
- * Step dots straddle the card's 1px start border inside a transparent 0.875rem hit rail (.core-hang),
- * leaving zero gutter inside the code pre and 0px shift on hydration.
+ * Step dots sit inside the card border inside a transparent 0.9375rem hit rail (.core-hang),
+ * leaving 0px shift on hydration while giving beads room clear of the code text.
  */
 /* More specific than the landing page's cap on every program in its panels, which holds for the stand-alone example. */
 .home-example-player .home-example-stage > .home-example-code > .home-example-view .expressive-code {
@@ -337,11 +337,11 @@ html[data-theme-mode="dark"] .home-example-view {
   position: absolute;
   z-index: 3;
   inset-block: 0 0;
-  inset-inline-start: calc(-0.5 * var(--gutter-w) - 0.5px);
+  inset-inline-start: 0.25rem;
   width: var(--gutter-w);
   background: transparent;
   overflow: visible;
-  clip-path: inset(0 -14rem 0 -1rem);
+  clip-path: inset(0 -14rem 0 -0.25rem);
   pointer-events: none;
 }
 
@@ -411,10 +411,10 @@ html[data-theme-mode="dark"] .home-example-view {
 .expressive-code .core-step-group::before {
   content: '';
   box-sizing: border-box;
-  width: 13px;
-  height: 7px;
+  width: 9px;
+  height: 9px;
   border: 1.5px solid var(--color-muted);
-  border-radius: 999px;
+  border-radius: 50%;
   background: var(--ec-codeBg, var(--color-surface));
 }
 
@@ -423,14 +423,14 @@ html[data-theme-mode="dark"] .home-example-view {
 }
 
 .expressive-code .core-step-group:has(> .core-step.is-rest)::before {
-  width: 15px;
-  height: 9px;
+  width: 10px;
+  height: 10px;
   border-color: var(--player-accent);
 }
 
 .expressive-code .core-step-group:has(> .core-step:is(.is-current, .is-pinned))::before {
-  width: 15px;
-  height: 9px;
+  width: 10px;
+  height: 10px;
   border-color: var(--player-accent);
   background: var(--player-accent);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--player-accent) 25%, transparent);
@@ -458,7 +458,7 @@ html[data-theme-mode="dark"] .home-example-view {
 
 .expressive-code .core-step-group:is(:hover, :focus-within, [data-open]):not([data-closed]) {
   z-index: 4;
-  left: 0.25rem;
+  left: 0;
   display: inline-flex;
   align-items: center;
   width: max-content;

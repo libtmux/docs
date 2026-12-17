@@ -37,7 +37,7 @@ const unreleased = port && releaseMaturity(registryFor(port), port.tagGrammar) =
   <div class="prerelease-notice__inner">
     <p class="prerelease-notice__text">
       <strong class="prerelease-notice__badge">{unreleased ? 'Unreleased' : 'Early release'}</strong>
-      <span class="prerelease-notice__lead" aria-hidden="true">{unreleased ? 'Not released yet.' : 'APIs may still change.'}</span>
+      <span class="prerelease-notice__lead" aria-hidden="true">{unreleased ? 'Not released yet.' : 'APIs may change.'}</span>
       <span class="prerelease-notice__full">
         {unreleased ? `${port.packageName} has not been released. Its API may change during development.` : 'Published as an early release; APIs may still change between releases.'}
       </span>

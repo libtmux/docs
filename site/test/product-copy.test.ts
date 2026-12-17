@@ -175,7 +175,7 @@ describe('the MCP introduction', () => {
 
   it('says what the maintainer wrote, for a server that groups and enforces', () => {
     expect(text('rs', true)).toBe(
-      'tmux terminal control for AI agents, built on libtmux for Rust and rmcp. This server maps tmux sessions, windows, and panes into MCP tools, grouped by the operation they request. The server enforces the selected groups at the MCP tool boundary.',
+      'Give an assistant tmux tools, built on libtmux for Rust and rmcp. This server maps tmux sessions, windows, and panes into MCP tools, grouped by the operation they request. The server enforces the selected groups at the MCP tool boundary.',
     )
     const parts = mcpIntro('rs', CORE, { grouped: true })!
     expect(parts.filter((part) => typeof part !== 'string')).toEqual([

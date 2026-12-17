@@ -11,12 +11,10 @@
  * `[data-mark]` segment per step, and `[data-count]`. Step `n` means the state
  * after the `n`th call, and step 0 the state before the first.
  *
- * A player opens at rest (record 0104) on its payoff, the last step whose
- * window shows text and whose result, where steps return one, is not empty
- * (else the last with text, then the last with a result): the step is shown,
- * not chosen, the host highlights nothing, and the count reads "Result · N
- * steps". Play and Next from rest start at step 1, and Previous goes to the
- * step before the payoff.
+ * Players open at rest on step 1 (when at least one step exists): the opening
+ * step is shown, not chosen, the host highlights nothing, and the count reads
+ * "Result · N steps". Clicking Play, Next, or step 1's own mark from rest
+ * activates step 1, and Previous wraps to the last step before the end.
  * `bindPreview` adds the Hide preview and Show preview button.
  *
  * Full screen takes the browser's full screen, or fills the viewport
@@ -296,7 +294,7 @@ export function bindReplay(root: HTMLElement, options: ReplayOptions): ReplayPla
     // A click with no press before it (an assistive tool, a script) on a segment goes to that step.
     track.addEventListener('click', (event) => {
       const mark = (event.target as HTMLElement).closest<HTMLElement>('[data-mark]')
-      if (mark && Number(mark.dataset.mark) !== step) go(Number(mark.dataset.mark))
+      if (mark && (rest || Number(mark.dataset.mark) !== step)) go(Number(mark.dataset.mark))
     })
     track.addEventListener('focus', () => showTip(step))
     track.addEventListener('blur', hideTip)

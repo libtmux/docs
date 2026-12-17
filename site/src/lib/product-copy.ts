@@ -86,8 +86,8 @@ export function mcpOpening(port: string, coreHref: string, { grouped }: { groupe
   const library: IntroPart = { text: `libtmux for ${languageOf(port)}`, href: coreHref }
   // A server with no SDK says so in fewer words: "its own implementation of the Model Context Protocol" ran to four lines at 390px.
   const builtOn: IntroPart[] = claims.sdk
-    ? ['tmux terminal control for AI agents, built on ', library, ' and ', { text: claims.sdk.name, href: claims.sdk.href }, '.']
-    : ['tmux terminal control for AI agents, built on ', library, ' with its own ', { text: 'MCP', href: claims.protocol!.href }, ' implementation.']
+    ? ['Give an assistant tmux tools, built on ', library, ' and ', { text: claims.sdk.name, href: claims.sdk.href }, '.']
+    : ['Give an assistant tmux tools, built on ', library, ' with its own ', { text: 'MCP', href: claims.protocol!.href }, ' implementation.']
   const hierarchy = 'This server maps tmux sessions, windows, and panes into MCP tools'
   return {
     lead: builtOn,

@@ -53,4 +53,4 @@ Read `tmux://capabilities` for the effective startup selection. The
 [Workspace Manager](../workspace/) is a separate module; the current MCP
 catalog does not include a workspace-file operation.
 
-[Module contract](https://github.com/libtmux/libtmux-go/blob/6e7420927f4cb717fe089a710328e44e8d551025/mcp/README.md).
+[Module contract](https://github.com/libtmux/libtmux-go/blob/6e7420927f4cb717fe089a710328e44e8d551025/mcp/README.md)

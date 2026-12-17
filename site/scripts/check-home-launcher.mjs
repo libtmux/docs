@@ -467,7 +467,7 @@ export async function checkHomeLauncher(browser, base) {
     await page.goto(`${base}/`)
     const picker = page.locator('[data-home-launcher] [data-page-port-switcher]')
     // Without script the page shows the default language, says so, and a named language changes nothing.
-    const note = `Without JavaScript this page shows ${PORTS[0].name}. Choose another language from the picker in the header.`
+    const note = `Showing ${PORTS[0].name}. Pick another language in the header.`
     for (const path of ['/', '/?port=ts']) {
       await page.goto(`${base}${path}`)
       assert.equal(await page.locator('.home-noscript').innerText(), note, `No-JS ${path}: the note says which language the page shows`)
