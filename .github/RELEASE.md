@@ -184,9 +184,28 @@ than repeat a version.
 Run the source checks in `scripts/test-all.sh` locally before pushing. CI's
 `test` job runs them, then the unit tests, then the full build and the
 post-build checks, and a failure in an early step hides every later one.
-Tests that list reviewed results, such as
-`site/test/fixtures/literal-links-dropped.json`, fail on each new row. Read
-the new rows, then rewrite the list as the test's comment describes.
+The build alone takes more than two hours in CI, so build locally with
+`scripts/build-site.sh` and run the post-build steps of `test-all.sh`
+against that build before the first push that can reach them.
+
+A refresh changes what those checks see:
+
+- Tests that list reviewed results, such as
+  `site/test/fixtures/literal-links-dropped.json`, fail on each new row.
+  Read the new rows, then rewrite the list as the test's comment describes.
+- Output tests that quote a port's guides, such as `lean-pages.test.ts`,
+  name the declarations those guides linked at the old revision. Update the
+  names from the guide at the new revision, keeping what each test checks.
+- `scripts/check-type-links.mjs` holds each port's count of type names that
+  render as plain text under a ceiling in `scripts/type-links-ceiling.json`.
+  A larger API raises the count. Fix resolution for library types first,
+  and add standard types to `packages/api-model/src/builtins.ts` with a
+  checked URL. Then record the remainder with `--update --force`, and say in
+  the commit what the new plain names are and why each kind stays plain.
+
+A release that ships while the refresh is in review belongs in the same
+pull request when its port has not merged yet. Move that port to the new
+release before the local build, so one build measures the final state.
 
 Merge with the subject and body that
 [AGENTS.md](../AGENTS.md#merging-pull-requests) requires, and note the merge
