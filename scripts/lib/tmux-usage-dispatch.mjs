@@ -25,7 +25,7 @@ export const TRANSPORT = {
   lua: { pattern: /pcall\(uv\.spawn|uv\.spawn,|transport:write\(/, files: /(?:process|control_io)\.lua$/ },
   julia: { pattern: /^\s*run\(|write\(connection\.input\.in/, files: /(?:process|control|lifecycle)\.jl$/ },
   ts: { pattern: /\bspawn\(|stdin\.write\(/, files: /(?:node_spawn_transport|control\/child|control\/connection)\.ts$/ },
-  rs: { pattern: /\.spawn\(\)|\.write_all\(/, files: /(?:subprocess|process|protocol)\.rs$/ },
+  rs: { pattern: /\.spawn\(\)|\.write_all\(|self\.stdin\.write\(|pipes\.input\.write\(/, files: /(?:subprocess|process|protocol|supervisor|control\/actor|control\/owner)\.rs$/ },
   go: { pattern: /exec\.Command(?:Context)?\(|io\.WriteString\(c\.stdin/, files: /(?:runner|control_startup|control_request)\.go$/ },
   java: { pattern: /starter\.start\(|output\.write\(request\.line\)/, files: /(?:ControlWriter|ProcessTransport)\.java$/ },
   csharp: { pattern: /\bprocess\.Start\(\)|StandardInput\.WriteLineAsync/, files: /(?:TmuxProcessTransport|SystemControlModeProcess)\.cs$/ },

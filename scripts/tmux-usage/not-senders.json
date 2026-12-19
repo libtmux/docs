@@ -2854,47 +2854,51 @@
       "why": "get reads a field of the projection the handle already holds; it sends nothing.",
       "evidence": [
         {
-          "at": "crates/libtmux/src/client.rs",
+          "at": "crates/libtmux/src/tokio/client.rs",
           "has": [
             "pub fn get<F: ReadField<Self>>"
           ]
         },
         {
-          "at": "crates/libtmux/src/pane.rs",
+          "at": "crates/libtmux/src/tokio/pane.rs",
           "has": [
             "pub fn get<F: ReadField<Self>>"
           ]
         },
         {
-          "at": "crates/libtmux/src/session.rs",
+          "at": "crates/libtmux/src/tokio/session.rs",
           "has": [
             "pub fn get<F: ReadField<Self>>"
           ]
         },
         {
-          "at": "crates/libtmux/src/window.rs",
+          "at": "crates/libtmux/src/tokio/window.rs",
           "has": [
             "pub fn get<F: ReadField<Self>>"
           ]
-        }
-      ]
-    },
-    {
-      "port": "rs",
-      "owner": "CapturePane",
-      "names": [
-        "new"
-      ],
-      "commands": [
-        "new-pane"
-      ],
-      "kind": "builds",
-      "why": "CapturePane::new builds a planned step; a plan sends its steps when it is run, and this sends nothing.",
-      "evidence": [
+        },
         {
-          "at": "crates/libtmux/src/plan/ops/panes.rs:522",
+          "at": "crates/libtmux/src/blocking/client.rs",
           "has": [
-            "pub fn new("
+            "pub fn get<F: ReadField<Self>>"
+          ]
+        },
+        {
+          "at": "crates/libtmux/src/blocking/pane.rs",
+          "has": [
+            "pub fn get<F: ReadField<Self>>"
+          ]
+        },
+        {
+          "at": "crates/libtmux/src/blocking/session.rs",
+          "has": [
+            "pub fn get<F: ReadField<Self>>"
+          ]
+        },
+        {
+          "at": "crates/libtmux/src/blocking/window.rs",
+          "has": [
+            "pub fn get<F: ReadField<Self>>"
           ]
         }
       ]
@@ -2912,137 +2916,15 @@
       "why": "refresh reads the client again from list-clients; it does not send refresh-client.",
       "evidence": [
         {
-          "at": "crates/libtmux/src/client.rs",
+          "at": "crates/libtmux/src/tokio/client.rs",
           "has": [
             "listing::clients(&self.core, None)"
           ]
-        }
-      ]
-    },
-    {
-      "port": "rs",
-      "owner": "KillPane",
-      "names": [
-        "new"
-      ],
-      "commands": [
-        "new-pane"
-      ],
-      "kind": "builds",
-      "why": "KillPane::new builds a planned step; a plan sends its steps when it is run, and this sends nothing.",
-      "evidence": [
-        {
-          "at": "crates/libtmux/src/plan/ops/panes.rs:572",
-          "has": [
-            "pub fn new("
-          ]
-        }
-      ]
-    },
-    {
-      "port": "rs",
-      "owner": "KillWindow",
-      "names": [
-        "new"
-      ],
-      "commands": [
-        "new-window"
-      ],
-      "kind": "builds",
-      "why": "KillWindow::new builds a planned step; a plan sends its steps when it is run, and this sends nothing.",
-      "evidence": [
-        {
-          "at": "crates/libtmux/src/plan/ops/windows.rs:303",
-          "has": [
-            "pub fn new("
-          ]
-        }
-      ]
-    },
-    {
-      "port": "rs",
-      "owner": "NewSession",
-      "names": [
-        "new"
-      ],
-      "commands": [
-        "new-session"
-      ],
-      "kind": "builds",
-      "why": "NewSession::new builds a planned step; a plan sends its steps when it is run, and this sends nothing.",
-      "evidence": [
-        {
-          "at": "crates/libtmux/src/plan/ops/sessions.rs",
-          "has": [
-            "pub fn new("
-          ]
-        }
-      ]
-    },
-    {
-      "port": "rs",
-      "owner": "NewSessionOptions",
-      "names": [
-        "new"
-      ],
-      "commands": [
-        "new-session"
-      ],
-      "kind": "values",
-      "why": "NewSessionOptions::new and NewWindowOptions::new build the options of a creation, and select sets one; they send nothing.",
-      "evidence": [
-        {
-          "at": "crates/libtmux/src/server.rs",
-          "has": [
-            "pub fn new(name: impl Into<TmuxArg>)"
-          ]
-        }
-      ]
-    },
-    {
-      "port": "rs",
-      "owner": "NewWindow",
-      "names": [
-        "new"
-      ],
-      "commands": [
-        "new-window"
-      ],
-      "kind": "builds",
-      "why": "NewWindow::new builds a planned step; a plan sends its steps when it is run, and this sends nothing.",
-      "evidence": [
-        {
-          "at": "crates/libtmux/src/plan/ops/windows.rs",
-          "has": [
-            "pub fn new(target: impl Into<SessionTarget>) -> Self {"
-          ]
-        }
-      ]
-    },
-    {
-      "port": "rs",
-      "owner": "NewWindowOptions",
-      "names": [
-        "new",
-        "select"
-      ],
-      "commands": [
-        "new-window",
-        "select-window"
-      ],
-      "kind": "values",
-      "why": "NewSessionOptions::new and NewWindowOptions::new build the options of a creation, and select sets one; they send nothing.",
-      "evidence": [
-        {
-          "at": "crates/libtmux/src/session.rs",
-          "has": [
-            "pub fn new(name: impl Into<TmuxArg>)"
-          ]
         },
         {
-          "at": "crates/libtmux/src/session.rs",
+          "at": "crates/libtmux/src/blocking/client.rs",
           "has": [
-            "pub const fn select(mut self) -> Self"
+            "listing::clients(&self.core, None)"
           ]
         }
       ]
@@ -3060,7 +2942,13 @@
       "why": "clear_history sends clear-history; clear-prompt-history is a different command.",
       "evidence": [
         {
-          "at": "crates/libtmux/src/pane.rs",
+          "at": "crates/libtmux/src/tokio/pane.rs",
+          "has": [
+            "clear-history\","
+          ]
+        },
+        {
+          "at": "crates/libtmux/src/blocking/pane.rs",
           "has": [
             "clear-history\","
           ]
@@ -3080,10 +2968,18 @@
       "why": "display shows a message with display-message; it sends no display-panes.",
       "evidence": [
         {
-          "at": "crates/libtmux/src/pane.rs:877",
+          "at": "crates/libtmux/src/tokio/pane.rs",
           "has": [
-            "display-message"
-          ]
+            "Command::new(\"display-message\")"
+          ],
+          "within": "display"
+        },
+        {
+          "at": "crates/libtmux/src/blocking/pane.rs",
+          "has": [
+            "Command::new(\"display-message\")"
+          ],
+          "within": "display"
         }
       ]
     },
@@ -3101,7 +2997,14 @@
       "why": "wait_for_text and wait_for_quiet poll the pane's captured text until a condition holds; they do not send tmux's wait-for.",
       "evidence": [
         {
-          "at": "crates/libtmux/src/pane/observe.rs",
+          "at": "crates/libtmux/src/tokio/pane/observe.rs",
+          "has": [
+            "self.look_until(within"
+          ],
+          "within": "wait_for_text"
+        },
+        {
+          "at": "crates/libtmux/src/blocking/pane/observe.rs",
           "has": [
             "self.look_until(within"
           ],
@@ -3111,60 +3014,48 @@
     },
     {
       "port": "rs",
-      "owner": "RenameWindow",
+      "owner": "Pane",
       "names": [
-        "new"
+        "wait_for_exit"
       ],
       "commands": [
-        "new-window"
+        "wait-for"
       ],
-      "kind": "builds",
-      "why": "RenameWindow::new builds a planned step; a plan sends its steps when it is run, and this sends nothing.",
+      "kind": "other-command",
+      "why": "wait_for_exit polls the pane with a run-shell -C probe that reads its dead status; it sends no wait-for.",
       "evidence": [
         {
-          "at": "crates/libtmux/src/plan/ops/windows.rs",
+          "at": "crates/libtmux/src/tokio/pane/observe.rs",
           "has": [
-            "pub fn new(target: impl Into<WindowTarget>, name: impl Into<OsString>) -> Self {"
-          ]
-        }
-      ]
-    },
-    {
-      "port": "rs",
-      "owner": "SelectPane",
-      "names": [
-        "new"
-      ],
-      "commands": [
-        "new-pane"
-      ],
-      "kind": "builds",
-      "why": "SelectPane::new builds a planned step; a plan sends its steps when it is run, and this sends nothing.",
-      "evidence": [
+            ".with_exit();"
+          ],
+          "within": "wait_for_exit"
+        },
         {
-          "at": "crates/libtmux/src/plan/ops/panes.rs:479",
+          "at": "crates/libtmux/src/tokio/pane/observe.rs",
           "has": [
-            "pub fn new("
-          ]
-        }
-      ]
-    },
-    {
-      "port": "rs",
-      "owner": "SelectWindow",
-      "names": [
-        "new"
-      ],
-      "commands": [
-        "new-window"
-      ],
-      "kind": "builds",
-      "why": "SelectWindow::new builds a planned step; a plan sends its steps when it is run, and this sends nothing.",
-      "evidence": [
+            "server.probe_pane_until(probe, limit)"
+          ],
+          "within": "wait_for_exit"
+        },
         {
-          "at": "crates/libtmux/src/plan/ops/windows.rs:215",
+          "at": "crates/libtmux/src/blocking/pane/observe.rs",
           "has": [
-            "pub fn new("
+            ".with_exit();"
+          ],
+          "within": "wait_for_exit"
+        },
+        {
+          "at": "crates/libtmux/src/blocking/pane/observe.rs",
+          "has": [
+            "server.probe_pane_until(probe, limit)"
+          ],
+          "within": "wait_for_exit"
+        },
+        {
+          "at": "crates/libtmux-core/src/ordinary_read.rs:263",
+          "has": [
+            "\"run-shell\","
           ]
         }
       ]
@@ -3182,10 +3073,18 @@
       "why": "clear_prompt_history sends clear-prompt-history, and not clear-history.",
       "evidence": [
         {
-          "at": "crates/libtmux/src/server.rs",
+          "at": "crates/libtmux/src/tokio/server/operations.rs",
           "has": [
-            "clear-prompt-history\","
-          ]
+            "Command::new(\"clear-prompt-history\"),"
+          ],
+          "within": "clear_prompt_history"
+        },
+        {
+          "at": "crates/libtmux/src/blocking/server/operations.rs",
+          "has": [
+            "Command::new(\"clear-prompt-history\"),"
+          ],
+          "within": "clear_prompt_history"
         }
       ]
     },
@@ -3202,10 +3101,18 @@
       "why": "delete_buffer sends delete-buffer, and not kill-server.",
       "evidence": [
         {
-          "at": "crates/libtmux/src/server.rs",
+          "at": "crates/libtmux/src/tokio/server/operations.rs",
           "has": [
-            "delete-buffer\","
-          ]
+            "Command::buffer(\"delete-buffer\", Some(name.as_ref()))"
+          ],
+          "within": "delete_buffer"
+        },
+        {
+          "at": "crates/libtmux/src/blocking/server/operations.rs",
+          "has": [
+            "Command::buffer(\"delete-buffer\", Some(name.as_ref()))"
+          ],
+          "within": "delete_buffer"
         }
       ]
     },
@@ -3222,10 +3129,18 @@
       "why": "find_window sends find-window; it lists no windows.",
       "evidence": [
         {
-          "at": "crates/libtmux/src/server/interactive.rs",
+          "at": "crates/libtmux/src/tokio/server/interactive.rs",
           "has": [
-            "find-window\");"
-          ]
+            "Command::new(\"find-window\")"
+          ],
+          "within": "find_window"
+        },
+        {
+          "at": "crates/libtmux/src/blocking/server/interactive.rs",
+          "has": [
+            "Command::new(\"find-window\")"
+          ],
+          "within": "find_window"
         }
       ]
     },
@@ -3234,85 +3149,42 @@
       "owner": "Server",
       "names": [
         "lock_channel",
-        "with_channel_lock"
+        "with_channel_lock",
+        "try_with_channel_lock"
       ],
       "commands": [
         "lock-server"
       ],
       "kind": "other-command",
-      "why": "lock_channel and with_channel_lock take a channel lock with wait-for -L, and unlock_channel releases it with -U; they send no lock-server.",
+      "why": "lock_channel, with_channel_lock and try_with_channel_lock take a channel lock with wait-for -L, and release it with wait-for -U; they send no lock-server.",
       "evidence": [
         {
-          "at": "crates/libtmux/src/internal/wait_for.rs",
+          "at": "crates/libtmux/src/tokio/internal/wait_for.rs",
           "has": [
             "channel_command(Some(\"-L\"), channel)"
-          ]
+          ],
+          "within": "lock"
         },
         {
-          "at": "crates/libtmux/src/internal/wait_for.rs",
+          "at": "crates/libtmux/src/tokio/internal/wait_for.rs",
           "has": [
             "channel_command(Some(\"-U\"), channel)"
-          ]
-        }
-      ]
-    },
-    {
-      "port": "rs",
-      "owner": "ServerGeneration",
-      "names": [
-        "start_time"
-      ],
-      "commands": [
-        "start-server"
-      ],
-      "kind": "values",
-      "why": "start_time is the start time of the tmux server a generation names; it does not start one.",
-      "evidence": [
+          ],
+          "within": "unlock"
+        },
         {
-          "at": "crates/libtmux/src/target.rs",
+          "at": "crates/libtmux/src/blocking/server/channels.rs",
           "has": [
-            "pub fn start_time(self) -> SystemTime"
-          ]
-        }
-      ]
-    },
-    {
-      "port": "rs",
-      "owner": "SessionName",
-      "names": [
-        "new"
-      ],
-      "commands": [
-        "new-session"
-      ],
-      "kind": "values",
-      "why": "SessionName::new checks and wraps a session name; it sends nothing.",
-      "evidence": [
+            "command(Some(\"-L\"), channel)"
+          ],
+          "within": "acquire_channel"
+        },
         {
-          "at": "crates/libtmux/src/target.rs",
+          "at": "crates/libtmux/src/blocking/server/channels.rs",
           "has": [
-            "pub fn new(name: impl Into<String>)"
-          ]
-        }
-      ]
-    },
-    {
-      "port": "rs",
-      "owner": "SplitWindow",
-      "names": [
-        "new"
-      ],
-      "commands": [
-        "new-window"
-      ],
-      "kind": "builds",
-      "why": "SplitWindow::new builds a planned step; a plan sends its steps when it is run, and this sends nothing.",
-      "evidence": [
-        {
-          "at": "crates/libtmux/src/plan/ops/panes.rs",
-          "has": [
-            "pub fn new(target: impl Into<WindowTarget>) -> Self {"
-          ]
+            "command(Some(\"-U\"), channel),"
+          ],
+          "within": "unlock_channel"
         }
       ]
     },
@@ -3326,19 +3198,47 @@
         "start-server"
       ],
       "kind": "no-send",
-      "why": "TestServerBuilder starts a tmux process with -D for a test, as a process; it sends no start-server command.",
+      "why": "TestServerBuilder::start launches tmux -D on a private socket as a process for a test; it sends no start-server command.",
       "evidence": [
         {
-          "at": "crates/libtmux/src/test.rs",
+          "at": "crates/libtmux/src/tokio/test.rs",
           "has": [
-            "ProcessCommand::new(&self.executable)"
+            "TemporaryServer::start("
           ]
         },
         {
-          "at": "crates/libtmux/src/test.rs",
+          "at": "crates/libtmux/src/blocking/test.rs",
+          "has": [
+            "TemporaryServer::start("
+          ]
+        },
+        {
+          "at": "crates/libtmux/src/tokio/temporary.rs",
+          "has": [
+            "let mut command = ProcessCommand::new(server.tmux_executable());"
+          ],
+          "within": "start"
+        },
+        {
+          "at": "crates/libtmux/src/blocking/temporary.rs",
+          "has": [
+            "let mut command = ProcessCommand::new(server.tmux_executable());"
+          ],
+          "within": "start"
+        },
+        {
+          "at": "crates/libtmux/src/tokio/temporary.rs",
           "has": [
             ".arg(\"-D\")"
-          ]
+          ],
+          "within": "start"
+        },
+        {
+          "at": "crates/libtmux/src/blocking/temporary.rs",
+          "has": [
+            ".arg(\"-D\")"
+          ],
+          "within": "start"
         }
       ]
     },
@@ -3355,7 +3255,13 @@
       "why": "last_activity is the time tmux last saw activity in the window, read from the projection the handle holds.",
       "evidence": [
         {
-          "at": "crates/libtmux/src/window.rs",
+          "at": "crates/libtmux/src/tokio/window.rs",
+          "has": [
+            "pub fn last_activity(&self) -> SystemTime"
+          ]
+        },
+        {
+          "at": "crates/libtmux/src/blocking/window.rs",
           "has": [
             "pub fn last_activity(&self) -> SystemTime"
           ]
@@ -3379,17 +3285,135 @@
       "why": "next_layout and previous_layout send select-layout with -n and -p, which has its own entry; they send neither next-layout, next-window nor previous-window.",
       "evidence": [
         {
-          "at": "crates/libtmux/src/window.rs",
+          "at": "crates/libtmux/src/tokio/window.rs",
           "has": [
             "self.step_layout(\"-n\")"
           ]
         },
         {
-          "at": "crates/libtmux/src/window.rs",
+          "at": "crates/libtmux/src/tokio/window.rs",
           "has": [
             "Command::new(\"select-layout\")"
           ],
           "within": "step_layout"
+        },
+        {
+          "at": "crates/libtmux/src/blocking/window.rs",
+          "has": [
+            "self.step_layout(\"-n\")"
+          ]
+        },
+        {
+          "at": "crates/libtmux/src/blocking/window.rs",
+          "has": [
+            "Command::new(\"select-layout\")"
+          ],
+          "within": "step_layout"
+        }
+      ]
+    },
+    {
+      "port": "rs",
+      "owner": "Server",
+      "names": [
+        "close_ordinary"
+      ],
+      "commands": [
+        "kill-server"
+      ],
+      "kind": "no-send",
+      "why": "close_ordinary stops the handle starting tmux subprocesses and waits for those running; it sends no command.",
+      "evidence": [
+        {
+          "at": "crates/libtmux/src/blocking/mod.rs",
+          "has": [
+            "self.core.children.close_ordinary()"
+          ],
+          "within": "close_ordinary"
+        },
+        {
+          "at": "crates/libtmux/src/blocking/supervisor.rs",
+          "has": [
+            "self.stop(false)"
+          ],
+          "within": "close_ordinary"
+        },
+        {
+          "at": "crates/libtmux/src/blocking/supervisor.rs",
+          "has": [
+            "state.closed = true;"
+          ],
+          "within": "stop"
+        }
+      ]
+    },
+    {
+      "port": "rs",
+      "owner": "Server",
+      "names": [
+        "window_links"
+      ],
+      "commands": [
+        "link-window"
+      ],
+      "kind": "other-command",
+      "why": "window_links lists the window placements with list-windows -a; it links no window.",
+      "evidence": [
+        {
+          "at": "crates/libtmux/src/tokio/server/discovery.rs",
+          "has": [
+            "listing::windows(&server.core, listing::Scope::Server, None)"
+          ],
+          "within": "windows_by_link"
+        },
+        {
+          "at": "crates/libtmux/src/blocking/server/discovery.rs",
+          "has": [
+            "listing::windows(&server.core, listing::Scope::Server, None)"
+          ],
+          "within": "windows_by_link"
+        },
+        {
+          "at": "crates/libtmux/src/tokio/server/discovery.rs",
+          "has": [
+            ".windows_by_link()"
+          ],
+          "within": "window_links"
+        },
+        {
+          "at": "crates/libtmux/src/blocking/server/discovery.rs",
+          "has": [
+            ".windows_by_link()"
+          ],
+          "within": "window_links"
+        }
+      ]
+    },
+    {
+      "port": "rs",
+      "owner": "Window",
+      "names": [
+        "link"
+      ],
+      "commands": [
+        "link-window"
+      ],
+      "kind": "values",
+      "why": "Window::link returns the placement the handle observed as a WindowLink; it sends nothing.",
+      "evidence": [
+        {
+          "at": "crates/libtmux/src/tokio/window.rs",
+          "has": [
+            "self.clone().into_link()"
+          ],
+          "within": "link"
+        },
+        {
+          "at": "crates/libtmux/src/blocking/window.rs",
+          "has": [
+            "self.clone().into_link()"
+          ],
+          "within": "link"
         }
       ]
     },
