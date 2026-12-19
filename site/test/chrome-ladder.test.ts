@@ -101,9 +101,10 @@ describe('the rows of each level', () => {
   })
 
   it('shows an empty section without a count, never "0"', () => {
-    const { surfaces } = at('go', '/go/latest/mcp/')
+    // Rust's MCP server registers no prompts, so its prompts section holds no page.
+    const { surfaces } = at('rs', '/rs/latest/mcp/')
     const mcp = surfaces.find((surface) => surface.id === 'mcp')!
-    for (const row of productRows('go', mcp)) if (row.type === 'link' && row.count !== undefined) expect(row.count).toBeGreaterThan(0)
+    for (const row of productRows('rs', mcp)) if (row.type === 'link' && row.count !== undefined) expect(row.count).toBeGreaterThan(0)
     const prompts = mcp.sections.find((section) => section.id === 'prompts')!
     expect(pageCount(prompts)).toBeUndefined()
   })

@@ -925,38 +925,28 @@
     },
     {
       "port": "go",
-      "owner": "GlobalSessionScope",
+      "owner": "PaneOptionEditor",
       "names": [
-        "SetDestroyUnattached",
-        "SetDetachOnDestroy",
-        "SetDisplayPanesActiveColour",
-        "SetDisplayPanesColour",
-        "SetDisplayPanesTime",
-        "SetLockAfterTime",
-        "SetLockCommand",
-        "SetPromptCommandCursorStyle",
-        "SetUpdateEnvironment"
+        "SetCopyModePositionFormat",
+        "SetScrollOnClear"
       ],
       "commands": [
-        "command-prompt",
-        "display-panes",
-        "kill-session",
-        "lock-session",
-        "set-environment"
+        "clear-history",
+        "copy-mode"
       ],
       "kind": "other-command",
-      "why": "The typed setters of GlobalSessionScope write one option with set-option through setTypedOption and changeOption; they send no command that shares the option's name.",
+      "why": "The typed setters of PaneOptionEditor write one option with set-option through setTypedOption and changeOption; they send no command that shares a word of the option's name.",
       "evidence": [
         {
           "at": "tmux/option_generated.go",
           "has": [
-            "func (s GlobalSessionScope) SetDestroyUnattached(ctx context.Context, value DestroyUnattached) error {"
+            "func (e PaneOptionEditor) SetCopyModePositionFormat(ctx context.Context, value string) error {"
           ]
         },
         {
-          "at": "tmux/option_generated.go:5063",
+          "at": "tmux/option_generated.go",
           "has": [
-            "setTypedOption"
+            "return setTypedOption(ctx, server, scope, generatedOptionScopePane, \"copy-mode-position-format\""
           ]
         },
         {
@@ -976,7 +966,101 @@
     },
     {
       "port": "go",
-      "owner": "GlobalWindowScope",
+      "owner": "ServerOptionEditor",
+      "names": [
+        "SetBufferLimit",
+        "SetGetClipboard",
+        "SetInputBufferSize"
+      ],
+      "commands": [
+        "set-buffer",
+        "show-options"
+      ],
+      "kind": "other-command",
+      "why": "The typed setters of ServerOptionEditor write one option with set-option through setTypedOption and changeOption; they send no command that shares a word of the option's name.",
+      "evidence": [
+        {
+          "at": "tmux/option_generated.go",
+          "has": [
+            "func (e ServerOptionEditor) SetBufferLimit(ctx context.Context, value int64) error {"
+          ]
+        },
+        {
+          "at": "tmux/option_generated.go",
+          "has": [
+            "return setTypedOption(ctx, server, scope, generatedOptionScopeServer, \"buffer-limit\""
+          ]
+        },
+        {
+          "at": "tmux/option_runtime.go",
+          "has": [
+            "return changeOption("
+          ]
+        },
+        {
+          "at": "tmux/option_mutation.go",
+          "has": [
+            "append(arguments, \"set-option\")"
+          ],
+          "within": "changeOption"
+        }
+      ]
+    },
+    {
+      "port": "go",
+      "owner": "SessionOptionEditor",
+      "names": [
+        "SetDestroyUnattached",
+        "SetDetachOnDestroy",
+        "SetDisplayPanesActiveColour",
+        "SetDisplayPanesColour",
+        "SetDisplayPanesTime",
+        "SetLockAfterTime",
+        "SetLockCommand",
+        "SetPromptCommandCursorColour",
+        "SetPromptCommandCursorStyle",
+        "SetUpdateEnvironment"
+      ],
+      "commands": [
+        "command-prompt",
+        "display-panes",
+        "kill-session",
+        "lock-session",
+        "set-environment"
+      ],
+      "kind": "other-command",
+      "why": "The typed setters of SessionOptionEditor write one option with set-option through setTypedOption and changeOption; they send no command that shares a word of the option's name.",
+      "evidence": [
+        {
+          "at": "tmux/option_generated.go",
+          "has": [
+            "func (e SessionOptionEditor) SetDestroyUnattached(ctx context.Context, value DestroyUnattached) error {"
+          ]
+        },
+        {
+          "at": "tmux/option_generated.go",
+          "has": [
+            "return setTypedOption(ctx, server, scope, generatedOptionScopeSession, \"destroy-unattached\""
+          ]
+        },
+        {
+          "at": "tmux/option_runtime.go",
+          "has": [
+            "return changeOption("
+          ]
+        },
+        {
+          "at": "tmux/option_mutation.go",
+          "has": [
+            "append(arguments, \"set-option\")"
+          ],
+          "within": "changeOption"
+        }
+      ]
+    },
+    {
+      "port": "go",
+      "owner": "WindowOptionEditor",
       "names": [
         "SetAggressiveResize",
         "SetAllowRename",
@@ -985,6 +1069,7 @@
         "SetClockModeColour",
         "SetClockModeStyle",
         "SetCopyModeCurrentLineNumberStyle",
+        "SetCopyModeCurrentLineStyle",
         "SetCopyModeCurrentMatchStyle",
         "SetCopyModeLineNumberStyle",
         "SetCopyModeLineNumbers",
@@ -993,30 +1078,36 @@
         "SetCopyModePositionFormat",
         "SetCopyModePositionStyle",
         "SetCopyModeSelectionStyle",
+        "SetDisplayPanesActiveColour",
+        "SetDisplayPanesBorderStyle",
+        "SetDisplayPanesColour",
+        "SetDisplayPanesFormat",
+        "SetDisplayPanesTime",
         "SetWindowStatusLastStyle",
         "SetWrapSearch"
       ],
       "commands": [
         "clock-mode",
         "copy-mode",
+        "display-panes",
         "last-window",
         "list-windows",
         "rename-window",
         "resize-window"
       ],
       "kind": "other-command",
-      "why": "The typed setters of GlobalWindowScope write one option with set-option through setTypedOption and changeOption; they send no command that shares the option's name.",
+      "why": "The typed setters of WindowOptionEditor write one option with set-option through setTypedOption and changeOption; they send no command that shares a word of the option's name.",
       "evidence": [
         {
           "at": "tmux/option_generated.go",
           "has": [
-            "func (s GlobalWindowScope) SetAggressiveResize(ctx context.Context, value bool) error {"
+            "func (e WindowOptionEditor) SetAggressiveResize(ctx context.Context, value bool) error {"
           ]
         },
         {
-          "at": "tmux/option_generated.go:4477",
+          "at": "tmux/option_generated.go",
           "has": [
-            "setTypedOption"
+            "return setTypedOption(ctx, server, scope, generatedOptionScopeWindow, \"aggressive-resize\""
           ]
         },
         {
@@ -1118,80 +1209,6 @@
           "has": [
             "find-window\")"
           ]
-        }
-      ]
-    },
-    {
-      "port": "go",
-      "owner": "Pane",
-      "names": [
-        "Last",
-        "PipePID",
-        "SearchString",
-        "StartCommandList"
-      ],
-      "commands": [
-        "last-pane",
-        "list-commands",
-        "list-panes",
-        "pipe-pane"
-      ],
-      "kind": "values",
-      "why": "These accessors of Pane read a field of the projection the handle holds; they send no command.",
-      "evidence": [
-        {
-          "at": "tmux/format_generated.go",
-          "has": [
-            "func ("
-          ],
-          "within": "Last"
-        },
-        {
-          "at": "tmux/format.go",
-          "has": [
-            "type FormatValues struct"
-          ]
-        }
-      ]
-    },
-    {
-      "port": "go",
-      "owner": "Pane",
-      "names": [
-        "SetCopyModePositionFormat",
-        "SetScrollOnClear"
-      ],
-      "commands": [
-        "clear-history",
-        "copy-mode"
-      ],
-      "kind": "other-command",
-      "why": "The typed setters of Pane write one option with set-option through setTypedOption and changeOption; they send no command that shares the option's name.",
-      "evidence": [
-        {
-          "at": "tmux/option_generated.go",
-          "has": [
-            "func (p Pane) SetCopyModePositionFormat(ctx context.Context, value string) error {"
-          ]
-        },
-        {
-          "at": "tmux/option_generated.go",
-          "has": [
-            "return setTypedOption(ctx, server, scope, generatedOptionScopePane, \"copy-mode-position-format\", value, false)"
-          ]
-        },
-        {
-          "at": "tmux/option_runtime.go",
-          "has": [
-            "return changeOption("
-          ]
-        },
-        {
-          "at": "tmux/option_mutation.go",
-          "has": [
-            "append(arguments, \"set-option\")"
-          ],
-          "within": "changeOption"
         }
       ]
     },
@@ -1313,48 +1330,6 @@
       "port": "go",
       "owner": "Server",
       "names": [
-        "SetBufferLimit",
-        "SetInputBufferSize"
-      ],
-      "commands": [
-        "set-buffer"
-      ],
-      "kind": "other-command",
-      "why": "The typed setters of Server write one option with set-option through setTypedOption and changeOption; they send no command that shares the option's name.",
-      "evidence": [
-        {
-          "at": "tmux/option_generated.go",
-          "has": [
-            "func ("
-          ],
-          "within": "SetBufferLimit"
-        },
-        {
-          "at": "tmux/option_generated.go",
-          "has": [
-            "setTypedOption"
-          ],
-          "within": "SetBufferLimit"
-        },
-        {
-          "at": "tmux/option_runtime.go",
-          "has": [
-            "return changeOption("
-          ]
-        },
-        {
-          "at": "tmux/option_mutation.go",
-          "has": [
-            "append(arguments, \"set-option\")"
-          ],
-          "within": "changeOption"
-        }
-      ]
-    },
-    {
-      "port": "go",
-      "owner": "Server",
-      "names": [
         "ShowMessages"
       ],
       "commands": [
@@ -1367,37 +1342,6 @@
           "at": "tmux/server_keys.go",
           "has": [
             "show-messages\"}"
-          ]
-        }
-      ]
-    },
-    {
-      "port": "go",
-      "owner": "Session",
-      "names": [
-        "AttachedList",
-        "GroupAttachedList",
-        "GroupList",
-        "LastWindowIndex"
-      ],
-      "commands": [
-        "last-window",
-        "list-sessions"
-      ],
-      "kind": "values",
-      "why": "These accessors of Session read a field of the projection the handle holds; they send no command.",
-      "evidence": [
-        {
-          "at": "tmux/format_generated.go",
-          "has": [
-            "func ("
-          ],
-          "within": "AttachedList"
-        },
-        {
-          "at": "tmux/format.go",
-          "has": [
-            "type FormatValues struct"
           ]
         }
       ]
@@ -1446,57 +1390,6 @@
     },
     {
       "port": "go",
-      "owner": "Session",
-      "names": [
-        "SetDestroyUnattached",
-        "SetDetachOnDestroy",
-        "SetDisplayPanesActiveColour",
-        "SetDisplayPanesColour",
-        "SetDisplayPanesTime",
-        "SetLockAfterTime",
-        "SetLockCommand",
-        "SetPromptCommandCursorStyle",
-        "SetUpdateEnvironment"
-      ],
-      "commands": [
-        "command-prompt",
-        "display-panes",
-        "kill-session",
-        "lock-session",
-        "set-environment"
-      ],
-      "kind": "other-command",
-      "why": "The typed setters of Session write one option with set-option through setTypedOption and changeOption; they send no command that shares the option's name.",
-      "evidence": [
-        {
-          "at": "tmux/option_generated.go",
-          "has": [
-            "func (s Session) SetDestroyUnattached(ctx context.Context, value DestroyUnattached) error {"
-          ]
-        },
-        {
-          "at": "tmux/option_generated.go:5055",
-          "has": [
-            "setTypedOption"
-          ]
-        },
-        {
-          "at": "tmux/option_runtime.go",
-          "has": [
-            "return changeOption("
-          ]
-        },
-        {
-          "at": "tmux/option_mutation.go",
-          "has": [
-            "append(arguments, \"set-option\")"
-          ],
-          "within": "changeOption"
-        }
-      ]
-    },
-    {
-      "port": "go",
       "ownerSuffix": "Values",
       "kind": "values",
       "why": "A Values type is the struct one show-options or format reply decodes into; its members are fields, not commands.",
@@ -1518,99 +1411,6 @@
           "has": [
             "type FormatValues struct"
           ]
-        }
-      ]
-    },
-    {
-      "port": "go",
-      "owner": "Window",
-      "names": [
-        "ActiveClientsList",
-        "ActiveSessionsList",
-        "LastFlag",
-        "LinkedSessionsList"
-      ],
-      "commands": [
-        "last-window",
-        "list-clients",
-        "list-sessions",
-        "list-windows"
-      ],
-      "kind": "values",
-      "why": "These accessors of Window read a field of the projection the handle holds; they send no command.",
-      "evidence": [
-        {
-          "at": "tmux/format_generated.go",
-          "has": [
-            "func ("
-          ],
-          "within": "ActiveClientsList"
-        },
-        {
-          "at": "tmux/format.go",
-          "has": [
-            "type FormatValues struct"
-          ]
-        }
-      ]
-    },
-    {
-      "port": "go",
-      "owner": "Window",
-      "names": [
-        "SetAggressiveResize",
-        "SetAllowRename",
-        "SetAutomaticRename",
-        "SetAutomaticRenameFormat",
-        "SetClockModeColour",
-        "SetClockModeStyle",
-        "SetCopyModeCurrentLineNumberStyle",
-        "SetCopyModeCurrentMatchStyle",
-        "SetCopyModeLineNumberStyle",
-        "SetCopyModeLineNumbers",
-        "SetCopyModeMarkStyle",
-        "SetCopyModeMatchStyle",
-        "SetCopyModePositionFormat",
-        "SetCopyModePositionStyle",
-        "SetCopyModeSelectionStyle",
-        "SetWindowStatusLastStyle",
-        "SetWrapSearch"
-      ],
-      "commands": [
-        "clock-mode",
-        "copy-mode",
-        "last-window",
-        "list-windows",
-        "rename-window",
-        "resize-window"
-      ],
-      "kind": "other-command",
-      "why": "The typed setters of Window write one option with set-option through setTypedOption and changeOption; they send no command that shares the option's name.",
-      "evidence": [
-        {
-          "at": "tmux/option_generated.go",
-          "has": [
-            "func (w Window) SetAggressiveResize(ctx context.Context, value bool) error {"
-          ]
-        },
-        {
-          "at": "tmux/option_generated.go:4469",
-          "has": [
-            "setTypedOption"
-          ]
-        },
-        {
-          "at": "tmux/option_runtime.go",
-          "has": [
-            "return changeOption("
-          ]
-        },
-        {
-          "at": "tmux/option_mutation.go",
-          "has": [
-            "append(arguments, \"set-option\")"
-          ],
-          "within": "changeOption"
         }
       ]
     },
