@@ -1,7 +1,7 @@
 {
   "generated": "scripts/gen-mcp-transcript.mjs",
   "repo": "libtmux/libtmux-ts",
-  "revision": "96a085bdb5588222578c056b4d3e464e6bb10046",
+  "revision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
   "sandbox": {
     "tmux": "tmux 3.8",
     "pytest": "pytest 9.2.0",
@@ -20,7 +20,7 @@
   "serverInfo": {
     "name": "libtmux",
     "title": "tmux",
-    "version": "0.1.7"
+    "version": "0.1.8"
   },
   "contracts": {
     "create_session": {
@@ -854,7 +854,7 @@
       "content": [
         {
           "type": "text",
-          "text": "..                               [100%]\n2 passed in 0.00s\n\n[exit 0]"
+          "text": "..                               [100%]\n2 passed in 0.04s\n\n[exit 0]"
         }
       ],
       "structuredContent": {
@@ -865,7 +865,7 @@
         "missedBytes": 0,
         "omittedBytes": 0,
         "outcome": "completed",
-        "output": "..                               [100%]\n2 passed in 0.00s",
+        "output": "..                               [100%]\n2 passed in 0.04s",
         "outputComplete": true,
         "paneId": "%0",
         "returnedBytes": 57,

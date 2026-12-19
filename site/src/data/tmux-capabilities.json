@@ -829,7 +829,7 @@
     },
     "ts": {
       "repo": "libtmux/libtmux-ts",
-      "revision": "96a085bdb5588222578c056b4d3e464e6bb10046",
+      "revision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
       "floor": {
         "minimum": "3.3a"
       },

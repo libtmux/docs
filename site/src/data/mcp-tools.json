@@ -17707,8 +17707,8 @@
           "wireName": "call_read_tools_batch",
           "source": {
             "repo": "libtmux/libtmux-ts",
-            "revision": "96a085bdb5588222578c056b4d3e464e6bb10046",
-            "extractedRevision": "96a085bdb5588222578c056b4d3e464e6bb10046",
+            "revision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
+            "extractedRevision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
             "file": "packages/mcp/src/tools/target.ts",
             "line": 614
           },
@@ -18447,8 +18447,8 @@
           "wireName": "capture_pane",
           "source": {
             "repo": "libtmux/libtmux-ts",
-            "revision": "96a085bdb5588222578c056b4d3e464e6bb10046",
-            "extractedRevision": "96a085bdb5588222578c056b4d3e464e6bb10046",
+            "revision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
+            "extractedRevision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
             "file": "packages/mcp/src/tools/capture.ts",
             "line": 22
           },
@@ -18602,8 +18602,8 @@
           "wireName": "capture_since",
           "source": {
             "repo": "libtmux/libtmux-ts",
-            "revision": "96a085bdb5588222578c056b4d3e464e6bb10046",
-            "extractedRevision": "96a085bdb5588222578c056b4d3e464e6bb10046",
+            "revision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
+            "extractedRevision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
             "file": "packages/mcp/src/tools/capture.ts",
             "line": 128
           },
@@ -18756,8 +18756,8 @@
           "wireName": "clear_pane_scrollback",
           "source": {
             "repo": "libtmux/libtmux-ts",
-            "revision": "96a085bdb5588222578c056b4d3e464e6bb10046",
-            "extractedRevision": "96a085bdb5588222578c056b4d3e464e6bb10046",
+            "revision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
+            "extractedRevision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
             "file": "packages/mcp/src/tools/target.ts",
             "line": 572
           },
@@ -18822,8 +18822,8 @@
           "wireName": "create_session",
           "source": {
             "repo": "libtmux/libtmux-ts",
-            "revision": "96a085bdb5588222578c056b4d3e464e6bb10046",
-            "extractedRevision": "96a085bdb5588222578c056b4d3e464e6bb10046",
+            "revision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
+            "extractedRevision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
             "file": "packages/mcp/src/tools/lifecycle.ts",
             "line": 84
           },
@@ -18970,8 +18970,8 @@
           "wireName": "create_window",
           "source": {
             "repo": "libtmux/libtmux-ts",
-            "revision": "96a085bdb5588222578c056b4d3e464e6bb10046",
-            "extractedRevision": "96a085bdb5588222578c056b4d3e464e6bb10046",
+            "revision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
+            "extractedRevision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
             "file": "packages/mcp/src/tools/lifecycle.ts",
             "line": 163
           },
@@ -19142,8 +19142,8 @@
           "wireName": "find_pane_by_position",
           "source": {
             "repo": "libtmux/libtmux-ts",
-            "revision": "96a085bdb5588222578c056b4d3e464e6bb10046",
-            "extractedRevision": "96a085bdb5588222578c056b4d3e464e6bb10046",
+            "revision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
+            "extractedRevision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
             "file": "packages/mcp/src/tools/target.ts",
             "line": 229
           },
@@ -19358,8 +19358,8 @@
           "wireName": "get_pane_info",
           "source": {
             "repo": "libtmux/libtmux-ts",
-            "revision": "96a085bdb5588222578c056b4d3e464e6bb10046",
-            "extractedRevision": "96a085bdb5588222578c056b4d3e464e6bb10046",
+            "revision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
+            "extractedRevision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
             "file": "packages/mcp/src/tools/discovery.ts",
             "line": 196
           },
@@ -19563,8 +19563,8 @@
           "wireName": "get_server_info",
           "source": {
             "repo": "libtmux/libtmux-ts",
-            "revision": "96a085bdb5588222578c056b4d3e464e6bb10046",
-            "extractedRevision": "96a085bdb5588222578c056b4d3e464e6bb10046",
+            "revision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
+            "extractedRevision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
             "file": "packages/mcp/src/tools/discovery.ts",
             "line": 216
           },
@@ -19738,8 +19738,8 @@
           "wireName": "get_session_info",
           "source": {
             "repo": "libtmux/libtmux-ts",
-            "revision": "96a085bdb5588222578c056b4d3e464e6bb10046",
-            "extractedRevision": "96a085bdb5588222578c056b4d3e464e6bb10046",
+            "revision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
+            "extractedRevision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
             "file": "packages/mcp/src/tools/target.ts",
             "line": 186
           },
@@ -19849,8 +19849,8 @@
           "wireName": "get_tmux_variables",
           "source": {
             "repo": "libtmux/libtmux-ts",
-            "revision": "96a085bdb5588222578c056b4d3e464e6bb10046",
-            "extractedRevision": "96a085bdb5588222578c056b4d3e464e6bb10046",
+            "revision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
+            "extractedRevision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
             "file": "packages/mcp/src/tools/target.ts",
             "line": 260
           },
@@ -19933,8 +19933,8 @@
           "wireName": "get_window_info",
           "source": {
             "repo": "libtmux/libtmux-ts",
-            "revision": "96a085bdb5588222578c056b4d3e464e6bb10046",
-            "extractedRevision": "96a085bdb5588222578c056b4d3e464e6bb10046",
+            "revision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
+            "extractedRevision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
             "file": "packages/mcp/src/tools/target.ts",
             "line": 212
           },
@@ -20086,8 +20086,8 @@
           "wireName": "kill_pane",
           "source": {
             "repo": "libtmux/libtmux-ts",
-            "revision": "96a085bdb5588222578c056b4d3e464e6bb10046",
-            "extractedRevision": "96a085bdb5588222578c056b4d3e464e6bb10046",
+            "revision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
+            "extractedRevision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
             "file": "packages/mcp/src/tools/lifecycle.ts",
             "line": 371
           },
@@ -20157,8 +20157,8 @@
           "wireName": "kill_session",
           "source": {
             "repo": "libtmux/libtmux-ts",
-            "revision": "96a085bdb5588222578c056b4d3e464e6bb10046",
-            "extractedRevision": "96a085bdb5588222578c056b4d3e464e6bb10046",
+            "revision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
+            "extractedRevision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
             "file": "packages/mcp/src/tools/lifecycle.ts",
             "line": 434
           },
@@ -20227,8 +20227,8 @@
           "wireName": "kill_window",
           "source": {
             "repo": "libtmux/libtmux-ts",
-            "revision": "96a085bdb5588222578c056b4d3e464e6bb10046",
-            "extractedRevision": "96a085bdb5588222578c056b4d3e464e6bb10046",
+            "revision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
+            "extractedRevision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
             "file": "packages/mcp/src/tools/lifecycle.ts",
             "line": 400
           },
@@ -20298,8 +20298,8 @@
           "wireName": "list_panes",
           "source": {
             "repo": "libtmux/libtmux-ts",
-            "revision": "96a085bdb5588222578c056b4d3e464e6bb10046",
-            "extractedRevision": "96a085bdb5588222578c056b4d3e464e6bb10046",
+            "revision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
+            "extractedRevision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
             "file": "packages/mcp/src/tools/discovery.ts",
             "line": 150
           },
@@ -20517,8 +20517,8 @@
           "wireName": "list_sessions",
           "source": {
             "repo": "libtmux/libtmux-ts",
-            "revision": "96a085bdb5588222578c056b4d3e464e6bb10046",
-            "extractedRevision": "96a085bdb5588222578c056b4d3e464e6bb10046",
+            "revision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
+            "extractedRevision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
             "file": "packages/mcp/src/tools/discovery.ts",
             "line": 60
           },
@@ -20633,8 +20633,8 @@
           "wireName": "list_windows",
           "source": {
             "repo": "libtmux/libtmux-ts",
-            "revision": "96a085bdb5588222578c056b4d3e464e6bb10046",
-            "extractedRevision": "96a085bdb5588222578c056b4d3e464e6bb10046",
+            "revision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
+            "extractedRevision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
             "file": "packages/mcp/src/tools/discovery.ts",
             "line": 105
           },
@@ -20795,8 +20795,8 @@
           "wireName": "move_window",
           "source": {
             "repo": "libtmux/libtmux-ts",
-            "revision": "96a085bdb5588222578c056b4d3e464e6bb10046",
-            "extractedRevision": "96a085bdb5588222578c056b4d3e464e6bb10046",
+            "revision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
+            "extractedRevision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
             "file": "packages/mcp/src/tools/layout.ts",
             "line": 266
           },
@@ -20969,8 +20969,8 @@
           "wireName": "paste_text",
           "source": {
             "repo": "libtmux/libtmux-ts",
-            "revision": "96a085bdb5588222578c056b4d3e464e6bb10046",
-            "extractedRevision": "96a085bdb5588222578c056b4d3e464e6bb10046",
+            "revision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
+            "extractedRevision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
             "file": "packages/mcp/src/tools/input.ts",
             "line": 433
           },
@@ -21055,8 +21055,8 @@
           "wireName": "read_program",
           "source": {
             "repo": "libtmux/libtmux-ts",
-            "revision": "96a085bdb5588222578c056b4d3e464e6bb10046",
-            "extractedRevision": "96a085bdb5588222578c056b4d3e464e6bb10046",
+            "revision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
+            "extractedRevision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
             "file": "packages/mcp/src/tools/programs.ts",
             "line": 373
           },
@@ -21209,8 +21209,8 @@
           "wireName": "rename_session",
           "source": {
             "repo": "libtmux/libtmux-ts",
-            "revision": "96a085bdb5588222578c056b4d3e464e6bb10046",
-            "extractedRevision": "96a085bdb5588222578c056b4d3e464e6bb10046",
+            "revision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
+            "extractedRevision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
             "file": "packages/mcp/src/tools/lifecycle.ts",
             "line": 257
           },
@@ -21329,8 +21329,8 @@
           "wireName": "rename_window",
           "source": {
             "repo": "libtmux/libtmux-ts",
-            "revision": "96a085bdb5588222578c056b4d3e464e6bb10046",
-            "extractedRevision": "96a085bdb5588222578c056b4d3e464e6bb10046",
+            "revision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
+            "extractedRevision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
             "file": "packages/mcp/src/tools/lifecycle.ts",
             "line": 283
           },
@@ -21491,8 +21491,8 @@
           "wireName": "resize_pane",
           "source": {
             "repo": "libtmux/libtmux-ts",
-            "revision": "96a085bdb5588222578c056b4d3e464e6bb10046",
-            "extractedRevision": "96a085bdb5588222578c056b4d3e464e6bb10046",
+            "revision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
+            "extractedRevision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
             "file": "packages/mcp/src/tools/layout.ts",
             "line": 83
           },
@@ -21729,8 +21729,8 @@
           "wireName": "resize_window",
           "source": {
             "repo": "libtmux/libtmux-ts",
-            "revision": "96a085bdb5588222578c056b4d3e464e6bb10046",
-            "extractedRevision": "96a085bdb5588222578c056b4d3e464e6bb10046",
+            "revision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
+            "extractedRevision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
             "file": "packages/mcp/src/tools/layout.ts",
             "line": 309
           },
@@ -21895,8 +21895,8 @@
           "wireName": "respawn_pane",
           "source": {
             "repo": "libtmux/libtmux-ts",
-            "revision": "96a085bdb5588222578c056b4d3e464e6bb10046",
-            "extractedRevision": "96a085bdb5588222578c056b4d3e464e6bb10046",
+            "revision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
+            "extractedRevision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
             "file": "packages/mcp/src/tools/lifecycle.ts",
             "line": 305
           },
@@ -22117,8 +22117,8 @@
           "wireName": "run_program",
           "source": {
             "repo": "libtmux/libtmux-ts",
-            "revision": "96a085bdb5588222578c056b4d3e464e6bb10046",
-            "extractedRevision": "96a085bdb5588222578c056b4d3e464e6bb10046",
+            "revision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
+            "extractedRevision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
             "file": "packages/mcp/src/tools/input.ts",
             "line": 715
           },
@@ -22340,8 +22340,8 @@
           "wireName": "run_shell_command",
           "source": {
             "repo": "libtmux/libtmux-ts",
-            "revision": "96a085bdb5588222578c056b4d3e464e6bb10046",
-            "extractedRevision": "96a085bdb5588222578c056b4d3e464e6bb10046",
+            "revision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
+            "extractedRevision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
             "file": "packages/mcp/src/tools/input.ts",
             "line": 556
           },
@@ -22509,8 +22509,8 @@
           "wireName": "search_panes",
           "source": {
             "repo": "libtmux/libtmux-ts",
-            "revision": "96a085bdb5588222578c056b4d3e464e6bb10046",
-            "extractedRevision": "96a085bdb5588222578c056b4d3e464e6bb10046",
+            "revision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
+            "extractedRevision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
             "file": "packages/mcp/src/tools/search.ts",
             "line": 76
           },
@@ -22697,8 +22697,8 @@
           "wireName": "select_layout",
           "source": {
             "repo": "libtmux/libtmux-ts",
-            "revision": "96a085bdb5588222578c056b4d3e464e6bb10046",
-            "extractedRevision": "96a085bdb5588222578c056b4d3e464e6bb10046",
+            "revision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
+            "extractedRevision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
             "file": "packages/mcp/src/tools/layout.ts",
             "line": 199
           },
@@ -22856,8 +22856,8 @@
           "wireName": "select_pane",
           "source": {
             "repo": "libtmux/libtmux-ts",
-            "revision": "96a085bdb5588222578c056b4d3e464e6bb10046",
-            "extractedRevision": "96a085bdb5588222578c056b4d3e464e6bb10046",
+            "revision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
+            "extractedRevision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
             "file": "packages/mcp/src/tools/layout.ts",
             "line": 149
           },
@@ -23062,8 +23062,8 @@
           "wireName": "select_window",
           "source": {
             "repo": "libtmux/libtmux-ts",
-            "revision": "96a085bdb5588222578c056b4d3e464e6bb10046",
-            "extractedRevision": "96a085bdb5588222578c056b4d3e464e6bb10046",
+            "revision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
+            "extractedRevision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
             "file": "packages/mcp/src/tools/layout.ts",
             "line": 171
           },
@@ -23226,8 +23226,8 @@
           "wireName": "send_keys",
           "source": {
             "repo": "libtmux/libtmux-ts",
-            "revision": "96a085bdb5588222578c056b4d3e464e6bb10046",
-            "extractedRevision": "96a085bdb5588222578c056b4d3e464e6bb10046",
+            "revision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
+            "extractedRevision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
             "file": "packages/mcp/src/tools/input.ts",
             "line": 345
           },
@@ -23329,8 +23329,8 @@
           "wireName": "send_keys_batch",
           "source": {
             "repo": "libtmux/libtmux-ts",
-            "revision": "96a085bdb5588222578c056b4d3e464e6bb10046",
-            "extractedRevision": "96a085bdb5588222578c056b4d3e464e6bb10046",
+            "revision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
+            "extractedRevision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
             "file": "packages/mcp/src/tools/target.ts",
             "line": 465
           },
@@ -23484,8 +23484,8 @@
           "wireName": "set_history_limit",
           "source": {
             "repo": "libtmux/libtmux-ts",
-            "revision": "96a085bdb5588222578c056b4d3e464e6bb10046",
-            "extractedRevision": "96a085bdb5588222578c056b4d3e464e6bb10046",
+            "revision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
+            "extractedRevision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
             "file": "packages/mcp/src/tools/target.ts",
             "line": 417
           },
@@ -23551,8 +23551,8 @@
           "wireName": "set_mouse_enabled",
           "source": {
             "repo": "libtmux/libtmux-ts",
-            "revision": "96a085bdb5588222578c056b4d3e464e6bb10046",
-            "extractedRevision": "96a085bdb5588222578c056b4d3e464e6bb10046",
+            "revision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
+            "extractedRevision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
             "file": "packages/mcp/src/tools/target.ts",
             "line": 401
           },
@@ -23614,8 +23614,8 @@
           "wireName": "set_pane_title",
           "source": {
             "repo": "libtmux/libtmux-ts",
-            "revision": "96a085bdb5588222578c056b4d3e464e6bb10046",
-            "extractedRevision": "96a085bdb5588222578c056b4d3e464e6bb10046",
+            "revision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
+            "extractedRevision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
             "file": "packages/mcp/src/tools/layout.ts",
             "line": 345
           },
@@ -23828,8 +23828,8 @@
           "wireName": "set_synchronize_panes",
           "source": {
             "repo": "libtmux/libtmux-ts",
-            "revision": "96a085bdb5588222578c056b4d3e464e6bb10046",
-            "extractedRevision": "96a085bdb5588222578c056b4d3e464e6bb10046",
+            "revision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
+            "extractedRevision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
             "file": "packages/mcp/src/tools/target.ts",
             "line": 438
           },
@@ -23903,8 +23903,8 @@
           "wireName": "show_environment",
           "source": {
             "repo": "libtmux/libtmux-ts",
-            "revision": "96a085bdb5588222578c056b4d3e464e6bb10046",
-            "extractedRevision": "96a085bdb5588222578c056b4d3e464e6bb10046",
+            "revision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
+            "extractedRevision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
             "file": "packages/mcp/src/tools/settings.ts",
             "line": 198
           },
@@ -23982,8 +23982,8 @@
           "wireName": "show_hooks",
           "source": {
             "repo": "libtmux/libtmux-ts",
-            "revision": "96a085bdb5588222578c056b4d3e464e6bb10046",
-            "extractedRevision": "96a085bdb5588222578c056b4d3e464e6bb10046",
+            "revision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
+            "extractedRevision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
             "file": "packages/mcp/src/tools/settings.ts",
             "line": 137
           },
@@ -24065,8 +24065,8 @@
           "wireName": "show_option",
           "source": {
             "repo": "libtmux/libtmux-ts",
-            "revision": "96a085bdb5588222578c056b4d3e464e6bb10046",
-            "extractedRevision": "96a085bdb5588222578c056b4d3e464e6bb10046",
+            "revision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
+            "extractedRevision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
             "file": "packages/mcp/src/tools/settings.ts",
             "line": 104
           },
@@ -24156,8 +24156,8 @@
           "wireName": "signal_channel",
           "source": {
             "repo": "libtmux/libtmux-ts",
-            "revision": "96a085bdb5588222578c056b4d3e464e6bb10046",
-            "extractedRevision": "96a085bdb5588222578c056b4d3e464e6bb10046",
+            "revision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
+            "extractedRevision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
             "file": "packages/mcp/src/tools/target.ts",
             "line": 383
           },
@@ -24223,8 +24223,8 @@
           "wireName": "snapshot_pane",
           "source": {
             "repo": "libtmux/libtmux-ts",
-            "revision": "96a085bdb5588222578c056b4d3e464e6bb10046",
-            "extractedRevision": "96a085bdb5588222578c056b4d3e464e6bb10046",
+            "revision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
+            "extractedRevision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
             "file": "packages/mcp/src/tools/target.ts",
             "line": 302
           },
@@ -24469,8 +24469,8 @@
           "wireName": "split_window",
           "source": {
             "repo": "libtmux/libtmux-ts",
-            "revision": "96a085bdb5588222578c056b4d3e464e6bb10046",
-            "extractedRevision": "96a085bdb5588222578c056b4d3e464e6bb10046",
+            "revision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
+            "extractedRevision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
             "file": "packages/mcp/src/tools/lifecycle.ts",
             "line": 210
           },
@@ -24692,8 +24692,8 @@
           "wireName": "start_program",
           "source": {
             "repo": "libtmux/libtmux-ts",
-            "revision": "96a085bdb5588222578c056b4d3e464e6bb10046",
-            "extractedRevision": "96a085bdb5588222578c056b4d3e464e6bb10046",
+            "revision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
+            "extractedRevision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
             "file": "packages/mcp/src/tools/programs.ts",
             "line": 227
           },
@@ -24811,8 +24811,8 @@
           "wireName": "stop_program",
           "source": {
             "repo": "libtmux/libtmux-ts",
-            "revision": "96a085bdb5588222578c056b4d3e464e6bb10046",
-            "extractedRevision": "96a085bdb5588222578c056b4d3e464e6bb10046",
+            "revision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
+            "extractedRevision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
             "file": "packages/mcp/src/tools/programs.ts",
             "line": 552
           },
@@ -24878,8 +24878,8 @@
           "wireName": "swap_pane",
           "source": {
             "repo": "libtmux/libtmux-ts",
-            "revision": "96a085bdb5588222578c056b4d3e464e6bb10046",
-            "extractedRevision": "96a085bdb5588222578c056b4d3e464e6bb10046",
+            "revision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
+            "extractedRevision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
             "file": "packages/mcp/src/tools/layout.ts",
             "line": 228
           },
@@ -25103,8 +25103,8 @@
           "wireName": "wait_for_channel",
           "source": {
             "repo": "libtmux/libtmux-ts",
-            "revision": "96a085bdb5588222578c056b4d3e464e6bb10046",
-            "extractedRevision": "96a085bdb5588222578c056b4d3e464e6bb10046",
+            "revision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
+            "extractedRevision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
             "file": "packages/mcp/src/tools/target.ts",
             "line": 355
           },
@@ -25176,8 +25176,8 @@
           "wireName": "wait_for_exit",
           "source": {
             "repo": "libtmux/libtmux-ts",
-            "revision": "96a085bdb5588222578c056b4d3e464e6bb10046",
-            "extractedRevision": "96a085bdb5588222578c056b4d3e464e6bb10046",
+            "revision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
+            "extractedRevision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
             "file": "packages/mcp/src/tools/wait.ts",
             "line": 590
           },
@@ -25282,8 +25282,8 @@
           "wireName": "wait_for_text",
           "source": {
             "repo": "libtmux/libtmux-ts",
-            "revision": "96a085bdb5588222578c056b4d3e464e6bb10046",
-            "extractedRevision": "96a085bdb5588222578c056b4d3e464e6bb10046",
+            "revision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
+            "extractedRevision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
             "file": "packages/mcp/src/tools/wait.ts",
             "line": 579
           },
@@ -25487,8 +25487,8 @@
       "selectable": true,
       "source": "packages/mcp/src",
       "repo": "libtmux/libtmux-ts",
-      "revision": "96a085bdb5588222578c056b4d3e464e6bb10046",
-      "extractedRevision": "96a085bdb5588222578c056b4d3e464e6bb10046",
+      "revision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
+      "extractedRevision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
       "selection": {
         "LIBTMUX_TOOLSETS": "inspect,manage,execute,teardown"
       },
@@ -25516,7 +25516,7 @@
         "serverInfo": {
           "name": "libtmux",
           "title": "tmux",
-          "version": "0.1.7"
+          "version": "0.1.8"
         }
       }
     },
