@@ -223,6 +223,8 @@ export const BUILTINS: Record<string, Record<string, string>> = {
     ...Object.fromEntries(['Exception.t', 'Enumerable.t', 'Keyword.t', 'MapSet.t', 'Range.t', 'Regex.t', 'String.t', 'Path.t']
       .map((name) => [name, elixirStdlibHref(name.split('.')[0]!, 't', 0, 't')])),
     'Supervisor.child_spec': elixirStdlibHref('Supervisor', 'child_spec', 0, 't'),
+    // Observation and Tracker start, name and address their processes with these.
+    ...Object.fromEntries(['name', 'on_start', 'server'].map((type) => [`GenServer.${type}`, elixirStdlibHref('GenServer', type, 0, 't')])),
     ...Object.fromEntries(ELIXIR_STDLIB_FUNCTIONS.map(([module, name, arity]) =>
       [`${module}.${name}/${arity}`, elixirStdlibHref(module, name, arity)])),
     // A behaviour or protocol named without a function.

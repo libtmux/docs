@@ -70,7 +70,7 @@ export const NAME_KINDS = {
   cxx: { 'std.chrono': 'module', nullopt: 'member' },
   // The prelude binds a variant of `Option` and `Result` to its own name, and rustdoc documents each under its enum.
   rs: { None: 'member', Some: 'member', Ok: 'member', Err: 'member' },
-  elixir: { 'Supervisor.child_spec': 'type' },
+  elixir: { 'Supervisor.child_spec': 'type', 'GenServer.name': 'type', 'GenServer.on_start': 'type', 'GenServer.server': 'type' },
 }
 
 /**
