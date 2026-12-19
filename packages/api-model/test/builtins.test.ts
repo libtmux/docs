@@ -332,6 +332,43 @@ describe('standard types in product signatures', () => {
     expect(builtinHref('cxx', 'std::io::Error')).toBeUndefined()
   })
 
+  it('links a Rust signature\'s names to the items its module imports, and the standard library\'s to std', () => {
+    const model = JSON.parse(readFileSync(new URL('../../../site/src/data/api/rs.json', import.meta.url), 'utf8')) as ApiModel
+    const index = new SymbolIndex(model.symbols, (symbol) => `#${symbol.publicId ?? symbol.id}`, 'rs')
+    const links = (publicId: string) => {
+      const symbol = model.symbols.find((candidate) => candidate.publicId === publicId)!
+      const signature = symbol.signatures[0]!
+      return Object.fromEntries(index.linkType(signature.raw, symbol, signature).filter((span) => span.link).map((span) => [span.text, span.link!.href]))
+    }
+    const std = (page: string) => `https://doc.rust-lang.org/std/${page}`
+    // `use crate::blocking::{ObjectError as Error}`: the model holds two `Error` enums, and the module names one.
+    expect(links('libtmux.blocking.Client.attached_pane')).toMatchObject({ Error: '#libtmux_core.driver.Error' })
+    // `NewWindowOptions` is `libtmux_core::NewWindow` re-exported under a new name; `Window` is the client's own.
+    expect(links('libtmux.blocking.Session.new_window')).toMatchObject({
+      NewWindowOptions: '#libtmux_core.NewWindow', Window: '#libtmux.blocking.Window', Error: '#libtmux_core.driver.Error',
+    })
+    expect(links('libtmux.blocking.Window.panes')).toMatchObject({ Pane: '#libtmux.blocking.Pane' })
+    expect(links('libtmux.tokio.Window.panes')).toMatchObject({ Pane: '#libtmux.tokio.Pane' })
+    // Inside the driver module its own `Error` is meant, and `Box` is std's.
+    expect(links('libtmux_core.driver.Error.OperationCleanupPending')).toMatchObject({ Box: std('boxed/struct.Box.html'), Error: '#libtmux_core.driver.Error' })
+    expect(links('libtmux.tokio.Server.scoped')).toMatchObject({ AsyncFnOnce: std('ops/trait.AsyncFnOnce.html') })
+    expect(links('libtmux.blocking.Server.scoped')).toMatchObject({ FnOnce: std('ops/trait.FnOnce.html') })
+    expect(links('libtmux.blocking.Client.created')).toMatchObject({ SystemTime: std('time/struct.SystemTime.html') })
+    // Where the model holds a client's own item, that client's reference never sends a reader to the other client's.
+    const held = new Set(model.symbols.map((symbol) => symbol.publicId))
+    const crossed = model.symbols.flatMap((symbol) => {
+      const client = /^libtmux\.(blocking|tokio)\./.exec(symbol.publicId ?? '')?.[1]
+      if (!client) return []
+      const other = client === 'blocking' ? 'tokio' : 'blocking'
+      return symbol.signatures.flatMap((signature) => index.linkType(signature.raw, symbol, signature))
+        .filter((span) => span.link?.href.startsWith(`#libtmux.${other}.`) && held.has(span.link.href.slice(1).replace(other, client)))
+        .map((span) => `${symbol.publicId}: ${span.text}`)
+    })
+    expect(crossed).toEqual([])
+    // `crate::` is the symbol's own crate: in `libtmux_core` that is the crate's `Error`, not the driver module's.
+    expect(links('libtmux_core.driver.Error.operation_error')).toMatchObject({ 'crate::Error': '#libtmux_core.Error' })
+  })
+
   it.each([
     ['impl AsRef<str>', ['impl']],
     ['&mut str', ['mut']],

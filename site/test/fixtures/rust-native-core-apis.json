@@ -2,7 +2,7 @@
   "repository": "libtmux/libtmux-rs",
   "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
   "extractor": "scripts/gen-api-model.mjs --port rs",
-  "modelSha256": "1e8f0d59452da8dc083fab0e3259aeff1d5e1e66eaa3f1d7ee72f8acd171bbb9",
+  "modelSha256": "7da9c0fa7b4bc124869f6a1c4819367439a45b8d43e58e5f834c2be736d25ac0",
   "symbols": [
     {
       "id": "libtmux_core.new_session.NewSession",
@@ -1121,7 +1121,7 @@
     "repository": "libtmux/libtmux-rs",
     "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
     "extractor": "scripts/gen-api-model.mjs --port rs",
-    "modelSha256": "1e8f0d59452da8dc083fab0e3259aeff1d5e1e66eaa3f1d7ee72f8acd171bbb9",
+    "modelSha256": "7da9c0fa7b4bc124869f6a1c4819367439a45b8d43e58e5f834c2be736d25ac0",
     "symbols": [
       {
         "id": "libtmux_core.new_session.NewSession",
