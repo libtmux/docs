@@ -576,6 +576,7 @@ const OVERRIDES: Record<string, { unsettled?: Record<string, string> }> = {
       LibTmux: 'package module spanning all task buckets; its exported declarations have their own placements',
       'LibTmux.EntityRef': 'target identity shared by every entity, owned by none; concrete references sit with their entity',
       'LibTmux.TmuxID': 'typed tmux IDs shared by every entity; concrete ID aliases sit with their entity',
+      'LibTmux.EntityID': 'supertype of the typed tmux IDs and client IDs, shared by every entity; concrete IDs sit with their entity',
       'LibTmux.entitykey': 'identity keys shared by references, captured entities, window links and pane occurrences',
       'LibTmux.Base.==': 'one equality extension page for server identities and several entity ID and reference types',
       'LibTmux.Base.hash': 'one hashing extension page for server identities and several entity ID and reference types',
@@ -840,18 +841,21 @@ const LANGUAGE_PLACEMENTS: Record<string, Record<string, string[]>> = {
   julia: {
     queries: ['LibTmux.Selection'],
     // These operations expose captured coverage and provenance, without I/O.
-    snapshots: ['hascoverage', 'snapshotof', 'Base.getproperty', 'Base.propertynames'].map((name) => `LibTmux.${name}`),
+    snapshots: ['hascoverage', 'snapshotof', 'Base.getproperty', 'Base.propertynames', 'Base.get', 'Base.setproperty!']
+      .map((name) => `LibTmux.${name}`),
     // Generic Base methods here belong only to ObservationStream. Keep its
     // pane and format event payloads in their existing domain buckets.
+    // The output waits consume an ObservationStream; wait_for_text also reads a ScreenWatch, which sits with its pane.
     control: ['ObservationCursor', 'ObservationStream', 'observation_cursor', 'observe_output',
-      'Base.IteratorSize', 'Base.eltype', 'Base.iterate', 'Base.take!'].map((name) => `LibTmux.${name}`),
-    pane: ['paneoccurrences', 'occurrencekey', 'paste_bytes', 'paste_text', 'TextDecoder', 'decode!', 'decode_text']
+      'Base.IteratorSize', 'Base.eltype', 'Base.iterate', 'Base.take!', 'wait_for', 'wait_for_text', 'wait_for_quiet']
       .map((name) => `LibTmux.${name}`),
+    pane: ['paneoccurrences', 'occurrencekey', 'paste_bytes', 'paste_text', 'TextDecoder', 'decode!', 'decode_text',
+      'clear_history', 'set_title', 'set_zoom', 'watch_screen', 'ScreenWatch'].map((name) => `LibTmux.${name}`),
     window: ['LibTmux.windowlinks'],
     commands: ['run_batch', 'run_group'].map((name) => `LibTmux.${name}`),
     workspace: ['LibTmuxWorkspace.ConfigLimits'],
     // Native subtyping establishes these exceptions despite their names.
-    errors: ['CrossServerReference', 'StaleReference', 'ObservationLost', 'UnsupportedCriterion', 'Base.showerror']
+    errors: ['CrossServerReference', 'StaleReference', 'ObservationLost', 'OutputWaitEnded', 'ScreenWaitEnded', 'UnsupportedCriterion', 'Base.showerror']
       .map((name) => `LibTmux.${name}`).concat('LibTmuxWorkspace.Base.showerror'),
   },
   erlang: {
