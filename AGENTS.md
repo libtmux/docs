@@ -12,6 +12,9 @@ requested work.
 - Environment, Oxlint, formatting, tests, and pull requests:
   [CONTRIBUTING.md](.github/CONTRIBUTING.md).
 - Documentation, user-facing text, comments, and commits: [WRITING.md](WRITING.md).
+- Bringing port pages up to date after a release (Core data, the release
+  registry, the publisher approval, and port pins):
+  [RELEASE.md](.github/RELEASE.md).
 - Visual tokens, component anatomy, and page-family rules: the libtmux.org
   design system ([libtmux/design](https://github.com/libtmux/design)),
   implemented in `site/src/styles` and `site/src/components`.
