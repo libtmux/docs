@@ -629,6 +629,11 @@ const OVERRIDES: Record<string, { unsettled?: Record<string, string> }> = {
       'LibTmux.Value': 'checked values shared by windows, panes and layout; each type sits with its object',
     },
   },
+  erlang: {
+    unsettled: {
+      tmux_program: 'a terminal program on a private server of its own; its functions and result types are listed on its page, and the module has no bucket of its own',
+    },
+  },
   ruby: {
     unsettled: {
       'LibTmux::Entity': 'base of the tmux entity hierarchy; the concrete entity is the subclass',
@@ -847,11 +852,11 @@ const LANGUAGE_PLACEMENTS: Record<string, Record<string, string[]>> = {
     server: ['tmux_server'],
     session: ['tmux_session'],
     window: ['tmux_window', 'tmux_window_link'],
-    pane: ['tmux_pane'],
+    pane: ['tmux_pane', 'tmux_pane_text'],
     buffers: ['tmux_buffer'],
     capabilities: ['tmux_capability'],
     commands: ['tmux_command', 'tmux_operation', 'tmux_scope'],
-    control: ['tmux_control'],
+    control: ['tmux_control', 'tmux_stream'],
     queries: ['tmux_filter', 'tmux_matcher', 'tmux_schema', 'tmux_select', 'tmux_query', 'tmux_json'],
     snapshots: ['tmux_model', 'tmux_identity', 'tmux_snapshot'],
     hooks: ['tmux_hook'],
