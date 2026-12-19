@@ -20,7 +20,8 @@ object for a later mutation.
 `AnyOf` adds an OR condition; `Not` excludes a match. Names and regular
 expressions are case sensitive unless the regular expression enables another
 mode. A nil field leaves the criterion unset; a pointer to an empty string
-still supplies a criterion. `tmux.Ptr` is useful for these pointer fields.
+still supplies a criterion. Since Go 1.26, the built-in new function takes a
+value and makes these pointers.
 
 ## Setup and run
 
@@ -34,7 +35,7 @@ module example.com/concepts
 
 go 1.26.0
 
-require github.com/libtmux/libtmux-go v0.1.3
+require github.com/libtmux/libtmux-go v0.2.0
 ```
 
 Each program starts its own tmux server on a socket in a new temporary
@@ -45,7 +46,7 @@ including after an error. If tmux does not stop, the error names the directory
 the program kept.
 
 Resolve this module's dependencies. The module file requires `libtmux-go`
-v0.1.3 from the Go module proxy ([source](https://github.com/libtmux/libtmux-go/tree/7ad2bfb0f74c02d395fec1962d5bb9556e2200cd)):
+v0.2.0 from the Go module proxy ([source](https://github.com/libtmux/libtmux-go/tree/0bcfcf8e4bb6b7d387cfc237e01e4dcb48ae0358)):
 
 ```console
 $ go mod tidy
@@ -104,7 +105,7 @@ func demonstrate(ctx context.Context, server tmux.Server) error {
 	}{
 		{"prefix", tmux.SessionFilter{NameRegex: "^work-"}, "work-one, work-two"},
 		{"AND and NOT", tmux.SessionFilter{
-			NameRegex: "^work-", Not: tmux.Ptr(tmux.SessionNameIs("work-two")),
+			NameRegex: "^work-", Not: new(tmux.SessionNameIs("work-two")),
 		}, "work-one"},
 		{"OR", tmux.SessionFilter{AnyOf: []tmux.SessionFilter{
 			tmux.SessionNameIs("work-one"), tmux.SessionNameIs("work-two"),
@@ -325,7 +326,7 @@ is false. An uncaptured relation matches none of those quantifiers. Check
 `Session.Windows()` when missing relations should be an application error.
 
 The program checks all three quantifiers against the captured hierarchy.
-It then sends a `TmuxFilter` to
+It then sends a [`FormatFilter`](../../reference/tmux-formatfilter/) to
 [`Server.SearchSessions`](../../reference/tmux-server-searchsessions/).
 That expression runs inside tmux and returns only session records. It does
 not capture their windows, so treating the result as a session with no
@@ -385,7 +386,7 @@ func demonstrate(ctx context.Context, server tmux.Server) error {
 		fmt.Printf("%s: %s\n", test.label, name)
 	}
 
-	filter := tmux.TmuxFilter("#{==:#{session_name},work-one}")
+	filter := tmux.FormatFilter("#{==:#{session_name},work-one}")
 	live, err := server.SearchSessions(ctx, &filter)
 	if err != nil {
 		return err
@@ -461,7 +462,7 @@ live session listing: window relations not captured
 ## Choose local or tmux-side filtering
 
 Typed `SessionFilter`, `WindowFilter`, `PaneFilter` and `ClientFilter` inspect
-materialized Go records. A `TmuxFilter` is instead a tmux format expression
+materialized Go records. A `FormatFilter` is instead a tmux format expression
 passed to a live listing. It is not a serialized Go predicate. Do not build
 format expressions by interpolating arbitrary input; use a typed local
 filter for application-provided values.

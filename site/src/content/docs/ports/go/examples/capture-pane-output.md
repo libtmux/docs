@@ -214,7 +214,7 @@ func capture() (err error) {
 
 ## Setup and run
 
-Use an empty directory. The module file requires `libtmux-go` v0.1.3 from the
+Use an empty directory. The module file requires `libtmux-go` v0.2.0 from the
 Go module proxy.
 
 Save the program and module file using the displayed names. Use Go 1.26 or newer.
@@ -224,7 +224,7 @@ module example.com/capture
 
 go 1.26.0
 
-require github.com/libtmux/libtmux-go v0.1.3
+require github.com/libtmux/libtmux-go v0.2.0
 ```
 
 ```console
@@ -236,5 +236,5 @@ $ go mod tidy &&
 
 ## Where this comes from
 
-This program uses `libtmux-go` v0.1.3 from the Go module proxy. Its [source](https://github.com/libtmux/libtmux-go/tree/7ad2bfb0f74c02d395fec1962d5bb9556e2200cd)
+This program uses `libtmux-go` v0.2.0 from the Go module proxy. Its [source](https://github.com/libtmux/libtmux-go/tree/0bcfcf8e4bb6b7d387cfc237e01e4dcb48ae0358)
 is on GitHub.
