@@ -236,7 +236,7 @@ describe('the recorded usage', () => {
     expect(tmuxUsageOf('fsharp', 'LibTmux.FSharp.Server.tryFindPane')).toEqual([])
     const kotlin = tmuxUsageOf('kotlin', 'io.github.libtmux.kotlin.Server.panes')
     expect(kotlin.find((entry) => entry.command === 'list-panes')!.scopes[0]).toMatchObject({
-      via: { port: 'java', symbol: 'io.github.libtmux.Server.Server.panes', evidence: ['libtmux/src/main/java/io/github/libtmux/Server.java:998'] },
+      via: { port: 'java', symbol: 'io.github.libtmux.Server.Server.panes', evidence: ['libtmux/src/main/java/io/github/libtmux/Server.java:1228'] },
     })
   })
 
@@ -339,7 +339,7 @@ describe('a release a library refuses to send on', () => {
   const use = (port: string, symbol: string, command: string) => TMUX_USAGE[port].symbols[symbol]?.find((entry) => entry.command === command)
 
   it('says so on a command that exists on a supported release and that the library will not send there', () => {
-    // Pane.paste and Buffers.delete throw before tmux 3.4, where deleting a named buffer can remove another; java supports 3.2a.
+    // Pane.paste and Buffers.delete throw before tmux 3.4, where deleting a named buffer can remove another; java supports 3.3a.
     const refused = [
       ['java', 'io.github.libtmux.Pane.Pane.paste', ['load-buffer', 'paste-buffer']],
       ['java', 'io.github.libtmux.Buffers.Buffers.delete', ['delete-buffer']],
@@ -358,9 +358,9 @@ describe('a release a library refuses to send on', () => {
       expect(use('go', symbol, command), symbol).toBeDefined()
       expect(use('go', symbol, command)?.when, symbol).toBeUndefined()
     }
-    // run-shell's output is lost on every release from 3.3 until 3.5, which is a range and not two releases.
+    // run-shell's output is lost from 3.3 until 3.5; the library's workaround names the two supported releases in that range.
     for (const [port, symbol] of [['java', 'io.github.libtmux.Shell.Shell.capturing'], ['kotlin', 'io.github.libtmux.kotlin.Shell.capturing'], ['scala', 'io.github.libtmux.scaladsl.cats.Shell.capturing']] as const) {
-      expect(use(port, symbol, 'run-shell')?.when, `${port} ${symbol}`).toBe('except from tmux 3.3 until 3.5')
+      expect(use(port, symbol, 'run-shell')?.when, `${port} ${symbol}`).toBe('except on tmux 3.3a and 3.4')
     }
     // The controls: a method that pastes a buffer that already exists refuses nothing, and a command that tmux itself lacks before a release needs no qualifier.
     expect(use('java', 'io.github.libtmux.Pane.Pane.pasteBuffer', 'paste-buffer')?.when).toBeUndefined()
@@ -404,12 +404,12 @@ describe('a release a library refuses to send on', () => {
     expect(use('ts', 'mcp.server.main', 'start-server')).toBeUndefined()
     expect(use('ts', 'mcp.server.main', 'show-options')).toBeUndefined()
     expect(use('ts', 'mcp.server.main', 'display-message')?.when).toBe('the server is already running')
-    // java: the default launch is the dedicated server, which starts it and reads its metadata; an explicit one only reads it.
+    // java: every launch opens the server it selects without starting one, and reads that server's socket path.
     const main = 'io.github.libtmux.mcp.Main.Main.main'
-    expect(use('java', main, 'start-server')).toMatchObject({ when: 'the launch chooses no socket', reviewed: true })
-    expect(use('java', main, 'start-server')?.evidence[0]).toBe('libtmux-mcp/src/main/java/io/github/libtmux/mcp/LaunchConfiguration.java:106')
+    expect(use('java', main, 'start-server')).toBeUndefined()
+    expect(use('java', main, 'display-message')).toMatchObject({ reviewed: true })
     expect(use('java', main, 'display-message')?.when).toBeUndefined()
-    expect(use('java', main, 'display-message')?.evidence[0]).toBe('libtmux-mcp/src/main/java/io/github/libtmux/mcp/LaunchConfiguration.java:111')
+    expect(use('java', main, 'display-message')?.evidence[0]).toBe('libtmux-mcp/src/main/java/io/github/libtmux/mcp/LaunchConfiguration.java:72')
     // go: the helper registers a kill for the end of the test, which is not a send of the call itself.
     expect(use('go', 'tmuxtest.NewSession', 'kill-session')?.when).toBe('the test ends, in t.Cleanup')
     // ts: every launch asks whether the server is there (list-sessions) and, if it is, for its socket path; the lines that say so are cited.

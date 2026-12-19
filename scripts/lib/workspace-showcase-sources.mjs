@@ -247,11 +247,7 @@ export const SOURCES = {
   // TypeScript is filled in below, from the fixtures its tests load.
   ts: { examples: [] },
 
-  // The README's example is newer than the revision the API model records, so Java is read at a pin.
-  // Every other test below exists at the model's revision too.
   java: {
-    revision: 'ac3bad80622b4f67253d437b5cce60303c43c389',
-    modelRevision: 'a0ecbc16da00140e2520462d478a2af470878272',
     examples: [
       {
         topic: 'two-pane', also: [],
