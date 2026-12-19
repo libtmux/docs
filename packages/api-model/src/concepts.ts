@@ -1719,7 +1719,7 @@ export const CONCEPTS: Record<string, Concept> = {
     label: 'Fail unless the server is answering',
     symbols: {
       py: 'libtmux.Server.raise_if_dead',
-      ts: 'server.Server.raiseIfDead',
+      ts: 'server.Server.checkAlive',
       go: 'tmux.Server.CheckAlive',
       java: 'io.github.libtmux.Server.Server.requireAlive',
       csharp: 'LibTmux.Server.ThrowIfDeadAsync',

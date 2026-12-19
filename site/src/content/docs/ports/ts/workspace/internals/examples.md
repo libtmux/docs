@@ -25,15 +25,15 @@ $ mkdir workspace-example && cd workspace-example
 ```
 
 Create the project manifest. It installs `libtmux` and `@libtmux/workspace`
-0.1.8 from npm:
+0.1.9 from npm:
 
 ```json title="package.json"
 {
   "private": true,
   "type": "module",
   "dependencies": {
-    "libtmux": "0.1.8",
-    "@libtmux/workspace": "0.1.8"
+    "libtmux": "0.1.9",
+    "@libtmux/workspace": "0.1.9"
   }
 }
 ```
@@ -131,5 +131,5 @@ work; the example's server cleanup removes it.
 <a id="where-this-comes-from"></a>
 <a id="source-inclusion"></a>
 
-[Example source](https://github.com/libtmux/libtmux-ts/blob/7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4/examples/workspace/workspace.ts);
-[Workspace builder source](https://github.com/libtmux/libtmux-ts/blob/7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4/packages/workspace/src/builder.ts).
+[Example source](https://github.com/libtmux/libtmux-ts/blob/4739ae12ee6538429c0999ade354fe021e5594c8/examples/workspace/workspace.ts);
+[Workspace builder source](https://github.com/libtmux/libtmux-ts/blob/4739ae12ee6538429c0999ade354fe021e5594c8/packages/workspace/src/builder.ts).
