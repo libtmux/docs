@@ -317,6 +317,8 @@ describe('a plain word that names a member of a type the page is about', () => {
     callable('rt.Pick.get', 'method', 'rt.Pick', 'ReadyStatus'), callable('rt.Pick.get_other', 'method', 'rt.Pick', 'ReadyStatus'),
     callable('lib.snapshot', 'function', undefined), field('lib.Snapshot', 'struct'), field('lib.Snapshot.acquired', 'attribute', 'lib.Snapshot'),
     callable('lib.other', 'function', undefined),
+    // A public field named like the internal namespace.
+    field('rt.Refusal', 'struct'), field('rt.Refusal.detail', 'attribute', 'rt.Refusal'),
   ]
   // `wait_param` takes a parameter named `closed`; `row` gives back an internal type; `get` is overloaded, one of its signatures naming `Plain`.
   symbols.find((item) => item.id === 'rt.Runtime.wait_param')!.signatures = [{ params: [{ name: 'closed', type: 'bool' }], returns: 'ReadyStatus' }]
@@ -329,6 +331,11 @@ describe('a plain word that names a member of a type the page is about', () => {
 
   it('links nothing into the library\'s internals, though the page returns the internal type', () => {
     expect(shape('server', 'rt.Server.row')).toBe('server')
+    expect(shape('server', 'rt.Other.poke')).toBe('server')
+  })
+
+  it('treats a member named detail as public; only what a detail namespace holds is internal', () => {
+    expect(shape('detail', 'rt.Refusal')).toBe('[detail]')
     expect(shape('server', 'rt.Other.poke')).toBe('server')
   })
 

@@ -1326,7 +1326,8 @@ export class SymbolIndex {
 
   /** A declaration of the library's internals: `detail::Row`, or one the model scopes as internal. */
   private isInternal(symbol: ApiSymbol): boolean {
-    return symbol.apiScope === 'internal' || /(?:^|[.:])detail(?:[.:]|$)/.test(symbol.publicId ?? symbol.id)
+    // A `detail` namespace holds internals; a member that is itself named `detail` is public.
+    return symbol.apiScope === 'internal' || /(?:^|[.:])detail[.:]/.test(symbol.publicId ?? symbol.id)
   }
 
   /**
