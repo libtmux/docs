@@ -56,7 +56,9 @@ export interface ExitEvidence {
 }
 
 type MatrixCell = Readonly<Record<string, string>>
-type MatrixEvents = Readonly<Partial<Record<'pull_request' | 'push', readonly MatrixCell[]>>>
+/** A cell as the plan wrote it. A list value, such as a group's modules, holds one item per run. */
+type MatrixRow = Readonly<Record<string, string | readonly string[]>>
+type MatrixEvents = Readonly<Partial<Record<'pull_request' | 'push', readonly MatrixRow[]>>>
 
 interface MatrixProof {
   revision: string
@@ -90,12 +92,20 @@ export interface CapabilityEntry {
     where?: string
     /**
      * The output of a job this one needs that gates it, such as `run_cells`
-     * for `needs.plan.outputs.run_cells == 'true'`. It is the only job-level
+     * for `needs.plan.outputs.run_cells == 'true'`, or the matrix output for
+     * `needs.plan.outputs.test-groups != '[]'`. It is the only job-level
      * `if` the check accepts, and the plan job must publish it from a step.
      */
     planOutput?: string
-    /** The required job's planned matrix output and the cell that runs this example. */
-    matrix?: { output: string; cell: MatrixCell }
+    /**
+     * The required job's planned matrix output and the cell that runs this
+     * example. `axis` names the matrix key the output fills, such as `group`
+     * for `group: ${{ fromJSON(needs.plan.outputs.test-groups) }}`; without it
+     * the output is the whole matrix. Within an axis, a cell value matches a
+     * list the plan wrote when the list holds it, and the step must then run
+     * the command in that item's directory, which `where` names.
+     */
+    matrix?: { output: string; cell: MatrixCell; axis?: string }
   }
   /** Why a wrong exit status or missing expected output fails the CI run. At least one. */
   checkedBy: readonly ExitEvidence[]
@@ -131,8 +141,8 @@ export function validateCapability(entry: Partial<CapabilityEntry>): string[] {
   if (entry.revision !== undefined && !/^[a-f0-9]{40}$/.test(entry.revision)) problems.push('names an invalid source revision')
   if (entry.setup !== undefined && !/^[\w.-]+(?:\/[\w.-]+)+\.md$/.test(entry.setup)) problems.push('names no setup guide')
   if (entry.ci?.matrix) {
-    const { output, cell } = entry.ci.matrix
-    if (!entry.revision || !/^[\w-]+$/.test(output) || !Object.keys(cell).length ||
+    const { output, cell, axis } = entry.ci.matrix
+    if (!entry.revision || !/^[\w-]+$/.test(output) || (axis !== undefined && !/^[\w-]+$/.test(axis)) || !Object.keys(cell).length ||
         Object.entries(cell).some(([key, value]) => !/^[\w-]+$/.test(key) || !value.trim())) {
       problems.push('names no revision-bound matrix cell')
     }
@@ -366,18 +376,21 @@ export function workflowStep(workflow: string, ci: CapabilityEntry['ci'], events
   if (!job) return false
   // A job that may not run, or may fail without failing the workflow, proves nothing.
   if (job.some((line) => mayNotRun(line) && !plannedRun(lines, job, line, ci))) return false
-  const cell = ci.matrix && plannedMatrixCell(lines, job, ci.job, ci.matrix, events)
-  if (ci.matrix && !cell) return false
+  const planned = ci.matrix && plannedMatrixCell(lines, job, ci.job, ci.matrix, events)
+  if (ci.matrix && !planned) return false
+  // Each item of a planned list is a directory the step visits, which the caption names.
+  if (planned && planned.each.some(({ value }) => ci.directory !== undefined || ci.where !== value)) return false
   const parsed = jobSteps(job)
   if (!parsed) return false
   const { indent, steps } = parsed
   return steps.some((step) => {
     const stepName = stepKey(indent, step, 'name')
     const directory = stepKey(indent, step, 'working-directory')
-    return !mayNotRunStep(indent, step, cell)
+    return !mayNotRunStep(indent, step, planned ? planned.cell : undefined)
       && (ci.step === undefined || (stepName !== undefined && unquote(stepName) === ci.step))
       && (directory === undefined ? ci.directory === undefined : unquote(directory) === ci.directory)
       && runsCommand(step, ci.command)
+      && (planned ? planned.each : []).every(({ axis, key }) => runsEach(step, axis, key, ci.command))
   })
 }
 
@@ -465,12 +478,21 @@ function alwaysRuns(lines: string[], name: string, path: ReadonlySet<string>): b
  * that can be skipped, or whose flag is not read from a step, can leave the
  * job unrun. So can any other job it needs that has an `if`, is tolerated or
  * needs such a job. Any other condition proves nothing either.
+ *
+ * `needs.<plan>.outputs.<flag> != '[]'` is accepted only when `<flag>` is the
+ * list the job's matrix reads from the same plan and the entry names it as
+ * its matrix output. The matrix proof then shows a planned cell on each
+ * event, so the list is not empty and the job runs.
  */
 function plannedRun(lines: string[], job: string[], condition: string, ci: CapabilityEntry['ci']): boolean {
   const flag = ci.planOutput
   if (!flag || !/^[A-Za-z_][\w-]*$/.test(flag)) return false
-  const match = /^ {4}if:\s*['"]?\$?\{?\{?\s*needs\.([\w-]+)\.outputs\.([\w-]+)\s*==\s*'true'\s*\}?\}?['"]?$/.exec(stripComment(condition).trimEnd())
+  const match = /^ {4}if:\s*['"]?\$?\{?\{?\s*needs\.([\w-]+)\.outputs\.([\w-]+)\s*(==\s*'true'|!=\s*'\[\]')\s*\}?\}?['"]?$/.exec(stripComment(condition).trimEnd())
   if (!match || match[2] !== flag) return false
+  if (match[3]!.startsWith('!=')) {
+    const source = matrixSource(job, ci.matrix?.axis)
+    if (ci.matrix?.output !== flag || !source || source.plan !== match[1] || source.output !== flag) return false
+  }
   return publishesPlanOutput(lines, job, ci.job, match[1]!, flag)
 }
 
@@ -497,31 +519,78 @@ function publishesPlanOutput(lines: string[], job: string[], name: string, plan:
 }
 
 /**
+ * The plan output a job's matrix reads: `matrix: ${{ fromJSON(needs.<plan>.outputs.<output>) }}`,
+ * or with an axis, `<axis>: ${{ fromJSON(...) }}` directly under `matrix:`. An `include` or
+ * `exclude` beside an axis adds or drops cells the plan did not write, so it proves nothing.
+ */
+function matrixSource(job: string[], axis?: string): { plan: string, output: string } | undefined {
+  const strategy = job.findIndex((line) => /^ {4}strategy:\s*$/.test(line))
+  if (strategy < 0) return undefined
+  const strategyBody = job.slice(strategy + 1)
+  const end = strategyBody.findIndex((line) => /^ {0,4}[^\s#]/.test(line))
+  let block = strategyBody.slice(0, end < 0 ? undefined : end).map(stripComment)
+  if (axis !== undefined) {
+    const start = block.findIndex((line) => /^ {6}matrix:\s*$/.test(line))
+    if (start < 0) return undefined
+    const rest = block.slice(start + 1)
+    const stop = rest.findIndex((line) => line.trim() !== '' && !/^ {8}/.test(line))
+    block = rest.slice(0, stop < 0 ? undefined : stop)
+    if (block.some((line) => /^ {8}(?:include|exclude):/.test(line))) return undefined
+  }
+  const key = axis === undefined ? ' {6}matrix' : ` {8}${axis}`
+  const read = new RegExp(`^${key}:\\s*\\$\\{\\{\\s*fromJSON\\(needs\\.([\\w-]+)\\.outputs\\.([\\w-]+)\\)\\s*\\}\\}\\s*$`)
+  const source = block.map((line) => read.exec(line)).find(Boolean)
+  return source ? { plan: source[1]!, output: source[2]! } : undefined
+}
+
+/**
  * A comparison on a matrix value is useful only with a cell the required
- * producer actually plans for both normal CI events.
+ * producer actually plans for both normal CI events. `cell` is what a step
+ * condition may test, absent for an axis, whose values sit under the axis
+ * key; `each` lists the cell values found in a planned list.
  */
 function plannedMatrixCell(
   lines: string[], job: string[], name: string, matrix: NonNullable<CapabilityEntry['ci']['matrix']>, events?: MatrixEvents,
-): MatrixCell | undefined {
+): { cell?: MatrixCell, each: { axis: string, key: string, value: string }[] } | undefined {
   const keys = Object.entries(matrix.cell)
-  const strategy = job.findIndex((line) => /^ {4}strategy:\s*$/.test(line))
-  if (!keys.length || strategy < 0) return undefined
-  const strategyBody = job.slice(strategy + 1)
-  const end = strategyBody.findIndex((line) => /^ {0,4}[^\s#]/.test(line))
-  const source = strategyBody.slice(0, end < 0 ? undefined : end)
-    .map((line) => /^ {6}matrix:\s*\$\{\{\s*fromJSON\(needs\.([\w-]+)\.outputs\.([\w-]+)\)\s*\}\}\s*$/.exec(stripComment(line)))
-    .find(Boolean)
-  if (!source || source[2] !== matrix.output || !publishesPlanOutput(lines, job, name, source[1]!, source[2]!)) return undefined
+  const source = matrixSource(job, matrix.axis)
+  if (!keys.length || !source || source.output !== matrix.output || !publishesPlanOutput(lines, job, name, source.plan, source.output)) return undefined
   const on = lines.findIndex((line) => /^on:\s*$/.test(line))
   if (on < 0) return undefined
   const eventLines = lines.slice(on + 1)
   const eventEnd = eventLines.findIndex((line) => /^[^\s#]/.test(line))
   const triggers = eventLines.slice(0, eventEnd < 0 ? undefined : eventEnd)
+  // Outside an axis a list is not a value a step condition can compare, so only a string matches.
+  const holds = (found: string | readonly string[] | undefined, value: string) =>
+    found === value || (matrix.axis !== undefined && Array.isArray(found) && found.includes(value))
   const covered = (['pull_request', 'push'] as const).every((event) =>
     triggers.some((line) => new RegExp(`^ {2}${event}:`).test(line))
-      && events?.[event]?.some((row) => keys.every(([key, value]) => row[key] === value)),
+      && events?.[event]?.some((row) => keys.every(([key, value]) => holds(row[key], value))),
   )
-  return covered ? matrix.cell : undefined
+  if (!covered) return undefined
+  if (matrix.axis === undefined) return { cell: matrix.cell, each: [] }
+  const axis = matrix.axis
+  const listed = (key: string) => (['pull_request', 'push'] as const).some((event) => events?.[event]?.some((row) => Array.isArray(row[key])))
+  return { each: keys.filter(([key]) => listed(key)).map(([key, value]) => ({ axis, key, value })) }
+}
+
+/**
+ * Whether a step's script runs the command in each item of a planned list:
+ * `for <name> in ${{ join(matrix.<axis>.<key>, ' ') }}; do`, then `cd "$<name>"`
+ * and the command after it, before the loop's `done`.
+ */
+function runsEach(step: string[], axis: string, key: string, command: string): boolean {
+  const flat = (text: string) => text.replace(/\s+/g, ' ').trim()
+  const head = new RegExp(`^(\\s*)for (\\w+) in \\$\\{\\{\\s*join\\(matrix\\.${axis}\\.${key},\\s*' '\\)\\s*\\}\\};\\s*do$`)
+  return step.some((line, index) => {
+    const loop = head.exec(stripComment(line).trimEnd())
+    if (!loop) return false
+    const rest = step.slice(index + 1).map((next) => stripComment(next).trimEnd())
+    const end = rest.findIndex((next) => next === `${loop[1]}done`)
+    const body = rest.slice(0, end < 0 ? 0 : end).map((next) => next.trim())
+    const cd = body.indexOf(`cd "$${loop[2]}"`)
+    return cd >= 0 && body.slice(cd + 1).some((next) => flat(next) === flat(command))
+  })
 }
 
 /** Whether a step's `run` holds the command as whole commands, not as a prefix of another or inside a string. */
