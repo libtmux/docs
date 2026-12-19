@@ -6001,6 +6001,13 @@
   },
   {
    "port": "fsharp",
+   "symbol": "LibTmux.FSharp.PaneRun.|Exited|Ended|NotStarted|TimedOut|",
+   "page": "/fsharp/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
    "symbol": "LibTmux.FSharp.PaneWait",
    "page": "/fsharp/latest/guides/getting-started/",
    "title": "Getting started",
@@ -6015,6 +6022,20 @@
   },
   {
    "port": "fsharp",
+   "symbol": "LibTmux.FSharp.PaneWait.|Found|Printed|Stopped|TimedOut|Ended|",
+   "page": "/fsharp/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
+   "symbol": "LibTmux.FSharp.PaneWait.|Found|Printed|Stopped|TimedOut|Ended|",
+   "page": "/fsharp/latest/guides/quickstart/",
+   "title": "Quick start",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
    "symbol": "LibTmux.FSharp.PaneWatch",
    "page": "/fsharp/latest/guides/quickstart/",
    "title": "Quick start",
@@ -6023,6 +6044,20 @@
   {
    "port": "fsharp",
    "symbol": "LibTmux.FSharp.PaneWatch",
+   "page": "/fsharp/latest/guides/streams/",
+   "title": "Streams and cleanup",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
+   "symbol": "LibTmux.FSharp.PaneWatch.|Output|Paused|Continued|Dropped|Gone|Exited|",
+   "page": "/fsharp/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
+   "symbol": "LibTmux.FSharp.PaneWatch.|Output|Paused|Continued|Dropped|Gone|Exited|",
    "page": "/fsharp/latest/guides/streams/",
    "title": "Streams and cleanup",
    "section": "guides"
@@ -6506,6 +6541,27 @@
   {
    "port": "fsharp",
    "symbol": "LibTmux.FSharp.TmuxFailure.|MayHaveRun|_|",
+   "page": "/fsharp/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
+   "symbol": "LibTmux.FSharp.TmuxFailure.|MayHaveRun|_|",
+   "page": "/fsharp/latest/guides/interop/",
+   "title": ".NET interoperation",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
+   "symbol": "LibTmux.FSharp.TmuxFailure.|MayHaveRun|_|",
+   "page": "/fsharp/latest/guides/quickstart/",
+   "title": "Quick start",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
+   "symbol": "LibTmux.FSharp.TmuxFailure.|MayHaveRun|_|",
    "page": "/fsharp/latest/topics/execution/",
    "title": "Tasks, cancellation, and retry",
    "section": "topics"
@@ -6513,9 +6569,37 @@
   {
    "port": "fsharp",
    "symbol": "LibTmux.FSharp.TmuxFailure.|NotSent|_|",
+   "page": "/fsharp/latest/guides/interop/",
+   "title": ".NET interoperation",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
+   "symbol": "LibTmux.FSharp.TmuxFailure.|NotSent|_|",
+   "page": "/fsharp/latest/guides/quickstart/",
+   "title": "Quick start",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
+   "symbol": "LibTmux.FSharp.TmuxFailure.|NotSent|_|",
    "page": "/fsharp/latest/topics/execution/",
    "title": "Tasks, cancellation, and retry",
    "section": "topics"
+  },
+  {
+   "port": "fsharp",
+   "symbol": "LibTmux.FSharp.TmuxFailure.|Ran|_|",
+   "page": "/fsharp/latest/guides/interop/",
+   "title": ".NET interoperation",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
+   "symbol": "LibTmux.FSharp.TmuxFailure.|Ran|_|",
+   "page": "/fsharp/latest/guides/quickstart/",
+   "title": "Quick start",
+   "section": "guides"
   },
   {
    "port": "fsharp",
@@ -26492,55 +26576,6 @@
   },
   {
    "port": "fsharp",
-   "text": "result.Found",
-   "page": "/fsharp/latest/guides/getting-started/",
-   "line": 170,
-   "why": "not defined in the stated port"
-  },
-  {
-   "port": "fsharp",
-   "text": "PaneWait.Found",
-   "page": "/fsharp/latest/guides/getting-started/",
-   "line": 171,
-   "why": "not defined in the stated port"
-  },
-  {
-   "port": "fsharp",
-   "text": "PaneWait.Found",
-   "page": "/fsharp/latest/guides/getting-started/",
-   "line": 175,
-   "why": "not defined in the stated port"
-  },
-  {
-   "port": "fsharp",
-   "text": "PaneWait.Printed",
-   "page": "/fsharp/latest/guides/getting-started/",
-   "line": 176,
-   "why": "not defined in the stated port"
-  },
-  {
-   "port": "fsharp",
-   "text": "PaneWait.TimedOut",
-   "page": "/fsharp/latest/guides/getting-started/",
-   "line": 178,
-   "why": "not defined in the stated port"
-  },
-  {
-   "port": "fsharp",
-   "text": "TimedOut",
-   "page": "/fsharp/latest/guides/getting-started/",
-   "line": 178,
-   "why": "not defined in the stated port"
-  },
-  {
-   "port": "fsharp",
-   "text": "PaneWait.Ended",
-   "page": "/fsharp/latest/guides/getting-started/",
-   "line": 179,
-   "why": "not defined in the stated port"
-  },
-  {
-   "port": "fsharp",
    "text": "PaneExited",
    "page": "/fsharp/latest/guides/getting-started/",
    "line": 179,
@@ -26555,72 +26590,9 @@
   },
   {
    "port": "fsharp",
-   "text": "TimedOut",
-   "page": "/fsharp/latest/guides/getting-started/",
-   "line": 197,
-   "why": "not defined in the stated port"
-  },
-  {
-   "port": "fsharp",
    "text": "LinesMissed",
    "page": "/fsharp/latest/guides/getting-started/",
    "line": 198,
-   "why": "not defined in the stated port"
-  },
-  {
-   "port": "fsharp",
-   "text": "PaneWait.TimedOut",
-   "page": "/fsharp/latest/guides/getting-started/",
-   "line": 205,
-   "why": "not defined in the stated port"
-  },
-  {
-   "port": "fsharp",
-   "text": "PaneRun.TimedOut",
-   "page": "/fsharp/latest/guides/getting-started/",
-   "line": 205,
-   "why": "not defined in the stated port"
-  },
-  {
-   "port": "fsharp",
-   "text": "TmuxFailure.MayHaveRun",
-   "page": "/fsharp/latest/guides/getting-started/",
-   "line": 206,
-   "why": "not defined in the stated port"
-  },
-  {
-   "port": "fsharp",
-   "text": "PaneWait.Ended",
-   "page": "/fsharp/latest/guides/getting-started/",
-   "line": 207,
-   "why": "not defined in the stated port"
-  },
-  {
-   "port": "fsharp",
-   "text": "PaneRun.Ended",
-   "page": "/fsharp/latest/guides/getting-started/",
-   "line": 207,
-   "why": "not defined in the stated port"
-  },
-  {
-   "port": "fsharp",
-   "text": "TmuxFailure.MayHaveRun",
-   "page": "/fsharp/latest/guides/getting-started/",
-   "line": 212,
-   "why": "not defined in the stated port"
-  },
-  {
-   "port": "fsharp",
-   "text": "Task.Wait",
-   "page": "/fsharp/latest/guides/getting-started/",
-   "line": 214,
-   "why": "not defined in the stated port"
-  },
-  {
-   "port": "fsharp",
-   "text": "AggregateException",
-   "page": "/fsharp/latest/guides/getting-started/",
-   "line": 215,
    "why": "not defined in the stated port"
   },
   {
@@ -26667,72 +26639,9 @@
   },
   {
    "port": "fsharp",
-   "text": "AggregateException",
-   "page": "/fsharp/latest/guides/interop/",
-   "line": 27,
-   "why": "not defined in the stated port"
-  },
-  {
-   "port": "fsharp",
-   "text": "TmuxFailure.MayHaveRun",
-   "page": "/fsharp/latest/guides/interop/",
-   "line": 28,
-   "why": "not defined in the stated port"
-  },
-  {
-   "port": "fsharp",
    "text": "LibTmux.Query.Json",
    "page": "/fsharp/latest/guides/interop/",
    "line": 63,
-   "why": "not defined in the stated port"
-  },
-  {
-   "port": "fsharp",
-   "text": "NotSent",
-   "page": "/fsharp/latest/guides/interop/",
-   "line": 70,
-   "why": "not defined in the stated port"
-  },
-  {
-   "port": "fsharp",
-   "text": "Ran",
-   "page": "/fsharp/latest/guides/interop/",
-   "line": 71,
-   "why": "not defined in the stated port"
-  },
-  {
-   "port": "fsharp",
-   "text": "MayHaveRun",
-   "page": "/fsharp/latest/guides/interop/",
-   "line": 72,
-   "why": "not defined in the stated port"
-  },
-  {
-   "port": "fsharp",
-   "text": "NotSent",
-   "page": "/fsharp/latest/guides/interop/",
-   "line": 74,
-   "why": "not defined in the stated port"
-  },
-  {
-   "port": "fsharp",
-   "text": "NotSent",
-   "page": "/fsharp/latest/guides/interop/",
-   "line": 104,
-   "why": "not defined in the stated port"
-  },
-  {
-   "port": "fsharp",
-   "text": "TimedOut",
-   "page": "/fsharp/latest/guides/interop/",
-   "line": 121,
-   "why": "not defined in the stated port"
-  },
-  {
-   "port": "fsharp",
-   "text": "TmuxFailure.MayHaveRun",
-   "page": "/fsharp/latest/guides/interop/",
-   "line": 137,
    "why": "not defined in the stated port"
   },
   {
@@ -26765,13 +26674,6 @@
   },
   {
    "port": "fsharp",
-   "text": "IAsyncDisposable",
-   "page": "/fsharp/latest/guides/quickstart/",
-   "line": 302,
-   "why": "not defined in the stated port"
-  },
-  {
-   "port": "fsharp",
    "text": "ct (",
    "page": "/fsharp/latest/guides/quickstart/",
    "line": 319,
@@ -26779,58 +26681,9 @@
   },
   {
    "port": "fsharp",
-   "text": "TmuxFailure.NotSent",
-   "page": "/fsharp/latest/guides/quickstart/",
-   "line": 337,
-   "why": "not defined in the stated port"
-  },
-  {
-   "port": "fsharp",
-   "text": "Ran",
-   "page": "/fsharp/latest/guides/quickstart/",
-   "line": 337,
-   "why": "not defined in the stated port"
-  },
-  {
-   "port": "fsharp",
-   "text": "MayHaveRun",
-   "page": "/fsharp/latest/guides/quickstart/",
-   "line": 337,
-   "why": "not defined in the stated port"
-  },
-  {
-   "port": "fsharp",
-   "text": "MayHaveRun",
-   "page": "/fsharp/latest/guides/quickstart/",
-   "line": 339,
-   "why": "not defined in the stated port"
-  },
-  {
-   "port": "fsharp",
    "text": "LibTmux",
    "page": "/fsharp/latest/guides/quickstart/",
    "line": 387,
-   "why": "not defined in the stated port"
-  },
-  {
-   "port": "fsharp",
-   "text": "Dropped",
-   "page": "/fsharp/latest/guides/streams/",
-   "line": 37,
-   "why": "not defined in the stated port"
-  },
-  {
-   "port": "fsharp",
-   "text": "PaneWatch.Gone",
-   "page": "/fsharp/latest/guides/streams/",
-   "line": 81,
-   "why": "not defined in the stated port"
-  },
-  {
-   "port": "fsharp",
-   "text": "AggregateException",
-   "page": "/fsharp/latest/guides/streams/",
-   "line": 330,
    "why": "not defined in the stated port"
   },
   {

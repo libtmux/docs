@@ -95,6 +95,7 @@ const qualifiedScala = Object.fromEntries([
 
 const DOTNET_EXCEPTIONS = [
   'System.Exception',
+  'System.AggregateException',
   'System.ArgumentException',
   'System.ArgumentNullException',
   'System.ArgumentOutOfRangeException',
@@ -308,6 +309,7 @@ export const BUILTINS: Record<string, Record<string, string>> = {
     CancellationToken: dotnet('system.threading.cancellationtoken'),
     IReadOnlyList: dotnet('system.collections.generic.ireadonlylist-1'),
     IAsyncEnumerable: dotnet('system.collections.generic.iasyncenumerable-1'),
+    IAsyncDisposable: dotnet('system.iasyncdisposable'),
     None: fsharp('fsharp-core-option-1'),
     Some: fsharp('fsharp-core-option-1'),
     Seq: fsharp('fsharp-collections-seqmodule'),
@@ -316,6 +318,7 @@ export const BUILTINS: Record<string, Record<string, string>> = {
     'Async.AwaitTask': `${fsharp('fsharp-control-fsharpasync')}#AwaitTask`,
     'Async.StartAsTask': `${fsharp('fsharp-control-fsharpasync')}#StartAsTask`,
     'Task.WhenAll': dotnet('system.threading.tasks.task.whenall'),
+    'Task.Wait': dotnet('system.threading.tasks.task.wait'),
   },
   csharp: {
     ...dotnetExceptions(),
