@@ -77,7 +77,7 @@
   },
   "ts": {
     "repo": "libtmux/libtmux-ts",
-    "revision": "96a085bdb5588222578c056b4d3e464e6bb10046",
+    "revision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
     "tools": {
       "capture_pane": { "call": "pane.Pane.captureBounded", "source": "packages/mcp/src/tools/capture.ts:76" },
       "clear_pane_scrollback": { "call": "pane.Pane.clearHistory", "source": "packages/mcp/src/tools/target.ts:584" },

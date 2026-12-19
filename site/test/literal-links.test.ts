@@ -187,7 +187,6 @@ const KNOWN_LOSSES: Record<string, string> = {
   'ts types.RunOptions.separateStderr input input': 'RunOptions extends SpawnOptions through Omit and the sentence names its input option; the TypeScript model records no extends',
   'ts program.Program keep keep': 'Program is what spawn returns for SpawnOptions, whose keep option the sentence names; the model relates a class to no option type',
   'ts types.ProgramPlacement from from': 'ProgramPlacement is the placement a SpawnOptions carries, and the summary names its from option; the model relates an alias to no option type',
-  'ts server.Server engine engine': 'Server is built with ServerOptions, whose engine option the sentence names; the model relates a class to no option type',
   'ts common.LogicalRef kind kind': 'LogicalRef is a union of types that extend LogicalRefBase, which declares kind, and the TypeScript model records no extends: nothing relates the alias to the base type',
   'julia LibTmux.get_environment hidden=true hidden': 'the function gives back an EnvironmentValue, and the Julia model records no return type for it',
   'cxx libtmux::ExecutorOptions refuses refuses': 'ServerCapabilities::refuses, reached through Server::capabilities(), which the same sentence names in another literal with no argument to say it is called',

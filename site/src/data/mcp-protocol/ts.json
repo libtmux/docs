@@ -1,7 +1,7 @@
 {
   "generated": "scripts/gen-mcp-protocol.mjs",
   "repo": "libtmux/libtmux-ts",
-  "revision": "96a085bdb5588222578c056b4d3e464e6bb10046",
+  "revision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
   "selection": {
     "LIBTMUX_TOOLSETS": "inspect,manage,execute,teardown"
   },
@@ -29,7 +29,7 @@
     "serverInfo": {
       "name": "libtmux",
       "title": "tmux",
-      "version": "0.1.7"
+      "version": "0.1.8"
     },
     "tools": [
       {
