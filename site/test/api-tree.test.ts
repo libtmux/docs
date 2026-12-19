@@ -159,7 +159,7 @@ describe('shared reference index sections', () => {
     const expected = API_MODELS.powershell.symbols.filter((symbol) => symbol.command && symbol.product === 'core').map((symbol) => symbol.id).sort()
     const listed = referenceIndexSections('powershell').flatMap((section) => [...section.types, ...section.free])
       .filter((symbol) => symbol.command).map((symbol) => symbol.id).sort()
-    expect(expected).toHaveLength(55)
+    expect(expected).toHaveLength(58)
     expect(listed).toEqual(expected)
   })
 })
@@ -272,9 +272,9 @@ describe('major tmux object domains', () => {
   })
 
   it.each([
-    ['server', ['New-TmuxServer', 'Get-TmuxServer', 'Connect-TmuxServer']],
-    ['session', ['Get-TmuxSession', 'Select-TmuxSession', 'New-TmuxSession', 'Enter-TmuxSession', 'Remove-TmuxSession']],
-    ['window', ['Get-TmuxWindow', 'Select-TmuxWindow', 'New-TmuxWindow', 'New-TmuxWindowLink', 'Set-TmuxWindowSize', 'Move-TmuxWindow', 'Remove-TmuxWindowLink', 'Remove-TmuxWindow']],
+    ['server', ['New-TmuxServer', 'Get-TmuxServer', 'Connect-TmuxServer', 'Stop-TmuxServer']],
+    ['session', ['Get-TmuxSession', 'Select-TmuxSession', 'New-TmuxSession', 'Enter-TmuxSession', 'Rename-TmuxSession', 'Remove-TmuxSession']],
+    ['window', ['Get-TmuxWindow', 'Select-TmuxWindow', 'New-TmuxWindow', 'New-TmuxWindowLink', 'Set-TmuxWindowSize', 'Move-TmuxWindow', 'Rename-TmuxWindow', 'Remove-TmuxWindowLink', 'Remove-TmuxWindow']],
     ['pane', ['Get-TmuxPane', 'Select-TmuxPane', 'Get-TmuxPaneContent', 'Split-TmuxPane', 'Send-TmuxText', 'Invoke-TmuxPaneCommand', 'Wait-TmuxPaneText', 'Update-TmuxPane', 'Set-TmuxPaneSize', 'Remove-TmuxPane']],
     ['control', ['Connect-TmuxControl', 'Watch-TmuxEvent', 'Wait-TmuxChannel', 'Invoke-TmuxControlCommand', 'Disconnect-TmuxControl']],
   ])('orders PowerShell %s cmdlets around reading, selection, work and teardown', (id, names) => {
