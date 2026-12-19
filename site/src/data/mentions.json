@@ -27002,34 +27002,6 @@
    "why": "not defined in the stated port"
   },
   {
-   "port": "rs",
-   "text": "Marked",
-   "page": "/rs/latest/concepts/transports/",
-   "line": 27,
-   "why": "not defined in the stated port"
-  },
-  {
-   "port": "rs",
-   "text": "run()",
-   "page": "/rs/latest/guides/batching-commands/",
-   "line": 212,
-   "why": "not defined in the stated port"
-  },
-  {
-   "port": "rs",
-   "text": "Marked",
-   "page": "/rs/latest/guides/batching-commands/",
-   "line": 222,
-   "why": "not defined in the stated port"
-  },
-  {
-   "port": "rs",
-   "text": "run_over_control_mode(&sender)",
-   "page": "/rs/latest/guides/batching-commands/",
-   "line": 270,
-   "why": "not defined in the stated port"
-  },
-  {
    "port": "swift",
    "text": "TmuxWorkspace",
    "page": "/swift/latest/concepts/workspaces/",
