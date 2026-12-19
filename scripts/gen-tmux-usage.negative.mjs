@@ -172,7 +172,7 @@ if (existsSync(join(process.env.LIBTMUX_DOCS_CHECKOUT_FSHARP ?? join(homedir(), 
     document.symbols['LibTmux.FSharp.Server.newSession'].find((candidate) => candidate.command === 'new-session').via.evidence[0] = 'src/LibTmux/Server.Lifecycle.cs:374'
   })
   const reviewedRun = runSource(reviewed, 'fsharp')
-  check('a reviewed core line that is not the one its claim cites fails', reviewedRun.code !== 0 && /Server.Lifecycle.cs:374 where its claim cites src\/LibTmux\/Server.Lifecycle.cs:415/.test(reviewedRun.out), reviewedRun.out)
+  check('a reviewed core line that is not the one its claim cites fails', reviewedRun.code !== 0 && /Server.Lifecycle.cs:374 where its claim cites src\/LibTmux\/Server.Lifecycle.cs:434/.test(reviewedRun.out), reviewedRun.out)
   const scanned = fixture()
   edit(scanned, 'fsharp', (document) => {
     document.symbols['LibTmux.FSharp.Pane.capture'].find((candidate) => candidate.command === 'capture-pane').via.evidence[0] = 'src/LibTmux/Pane.Capture.cs:22'
