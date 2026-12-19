@@ -47,7 +47,7 @@ async function page(id: string) {
   return window.document
 }
 
-const OPTION_MEMBERS = ['bufferSize', 'reconnect', 'signal', 'target']
+const OPTION_MEMBERS = ['bufferSize', 'maxBufferedOutputBytes', 'outputBytes', 'reconnect', 'signal', 'target']
 
 describe('TypeScript type alias declarations', () => {
   it('records what an alias names, for every alias in the model', () => {
@@ -87,7 +87,7 @@ describe('TypeScript type alias declarations', () => {
 
   it('declares an object type verbatim without resolving members', async () => {
     const shown = await declaration('engine.DaemonGuard')
-    expect(shown.value).toBe('{\n  readonly pid: string;\n  readonly startTime: string;\n}')
+    expect(shown.value).toBe('{\n  readonly pid: string;\n  readonly startTime: string;\n  readonly generation?: string;\n}')
     expect(pageMembersOf(model, symbolOf('engine.DaemonGuard'))).toEqual([])
   })
 
@@ -129,7 +129,7 @@ describe('TypeScript type alias declarations', () => {
 
   it('keeps navigation, sidebar and search on the members each type declares', () => {
     const tree = referenceTree('ts')
-    // The alias is an owner kind, but it owns nothing: the four rows belong to ConnectionOptions alone.
+    // The alias is an owner kind, but it owns nothing: the six rows belong to ConnectionOptions alone.
     expect(tree.members['types.ConnectOptions']).toBeUndefined()
     expect(tree.members['types.ConnectionOptions']?.map(([name]) => name).sort()).toEqual(OPTION_MEMBERS)
     const owners = new Map<string, string[]>()
