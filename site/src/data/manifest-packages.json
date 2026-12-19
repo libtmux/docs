@@ -951,28 +951,28 @@
     },
     "perl": {
       "repo": "libtmux/libtmux-perl",
-      "revision": "1f8332193ef4e51523860339ecac5b614bb679ad",
+      "revision": "dde712a08ef5cdb86446922131f6743cc04c1aa0",
       "distributions": [
         {
           "name": "LibTmux",
           "version": "0.003",
           "manifest": "packages/core/Makefile.PL",
           "repo": "libtmux/libtmux-perl",
-          "revision": "1f8332193ef4e51523860339ecac5b614bb679ad"
+          "revision": "dde712a08ef5cdb86446922131f6743cc04c1aa0"
         },
         {
           "name": "LibTmux-Async",
           "version": "0.003",
           "manifest": "packages/async/Makefile.PL",
           "repo": "libtmux/libtmux-perl",
-          "revision": "1f8332193ef4e51523860339ecac5b614bb679ad"
+          "revision": "dde712a08ef5cdb86446922131f6743cc04c1aa0"
         },
         {
           "name": "LibTmux-Workspace",
           "version": "0.003",
           "manifest": "packages/workspace/Makefile.PL",
           "repo": "libtmux/libtmux-perl",
-          "revision": "1f8332193ef4e51523860339ecac5b614bb679ad"
+          "revision": "dde712a08ef5cdb86446922131f6743cc04c1aa0"
         }
       ],
       "units": [
