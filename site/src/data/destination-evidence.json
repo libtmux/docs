@@ -353,7 +353,7 @@
       "pageStatus": 200,
       "versionChecks": [
         {
-          "version": "0.1.2",
+          "version": "0.4.7",
           "source": "libtmux/libtmux-rs:crates/libtmux/Cargo.toml",
           "ports": [
             "rs"
@@ -364,6 +364,34 @@
       "checkedAt": "2026-12-19",
       "entries": [
         "rs:libtmux"
+      ]
+    },
+    {
+      "url": "https://crates.io/crates/libtmux-core",
+      "kinds": [
+        "package"
+      ],
+      "host": "crates",
+      "ok": true,
+      "status": 200,
+      "requested": "https://crates.io/api/v1/crates/libtmux-core",
+      "identity": "libtmux-core",
+      "version": "0.4.7",
+      "repository": "libtmux/libtmux-rs",
+      "pageStatus": 200,
+      "versionChecks": [
+        {
+          "version": "0.4.7",
+          "source": "libtmux/libtmux-rs:crates/libtmux-core/Cargo.toml",
+          "ports": [
+            "rs"
+          ],
+          "check": "confirmed"
+        }
+      ],
+      "checkedAt": "2026-12-19",
+      "entries": [
+        "rs:libtmux-core"
       ]
     },
     {
@@ -381,7 +409,7 @@
       "pageStatus": 200,
       "versionChecks": [
         {
-          "version": "0.1.2",
+          "version": "0.4.7",
           "source": "libtmux/libtmux-rs:crates/libtmux-macros/Cargo.toml",
           "ports": [
             "rs"
@@ -409,7 +437,7 @@
       "pageStatus": 200,
       "versionChecks": [
         {
-          "version": "0.1.2",
+          "version": "0.4.7",
           "source": "libtmux/libtmux-rs:crates/tmux-mcp/Cargo.toml",
           "ports": [
             "rs"
@@ -437,7 +465,7 @@
       "pageStatus": 200,
       "versionChecks": [
         {
-          "version": "0.1.2",
+          "version": "0.4.7",
           "source": "libtmux/libtmux-rs:crates/tmux-workspace/Cargo.toml",
           "ports": [
             "rs"
@@ -462,7 +490,7 @@
       "identity": "libtmux",
       "versionChecks": [
         {
-          "version": "0.1.2",
+          "version": "0.4.7",
           "source": "libtmux/libtmux-rs:crates/libtmux/Cargo.toml",
           "ports": [
             "rs"
@@ -473,6 +501,31 @@
       "checkedAt": "2026-12-19",
       "entries": [
         "rs:libtmux"
+      ]
+    },
+    {
+      "url": "https://docs.rs/libtmux-core",
+      "kinds": [
+        "api"
+      ],
+      "host": "docs-rs",
+      "ok": true,
+      "status": 200,
+      "requested": "https://docs.rs/libtmux-core",
+      "identity": "libtmux-core",
+      "versionChecks": [
+        {
+          "version": "0.4.7",
+          "source": "libtmux/libtmux-rs:crates/libtmux-core/Cargo.toml",
+          "ports": [
+            "rs"
+          ],
+          "check": "confirmed"
+        }
+      ],
+      "checkedAt": "2026-12-19",
+      "entries": [
+        "rs:libtmux-core"
       ]
     },
     {
@@ -487,7 +540,7 @@
       "identity": "libtmux-macros",
       "versionChecks": [
         {
-          "version": "0.1.2",
+          "version": "0.4.7",
           "source": "libtmux/libtmux-rs:crates/libtmux-macros/Cargo.toml",
           "ports": [
             "rs"
@@ -512,7 +565,7 @@
       "identity": "tmux-mcp",
       "versionChecks": [
         {
-          "version": "0.1.2",
+          "version": "0.4.7",
           "source": "libtmux/libtmux-rs:crates/tmux-mcp/Cargo.toml",
           "ports": [
             "rs"
@@ -537,7 +590,7 @@
       "identity": "tmux-workspace",
       "versionChecks": [
         {
-          "version": "0.1.2",
+          "version": "0.4.7",
           "source": "libtmux/libtmux-rs:crates/tmux-workspace/Cargo.toml",
           "ports": [
             "rs"
@@ -2182,6 +2235,27 @@
       "checkedAt": "2026-12-19",
       "entries": [
         "rs:libtmux"
+      ]
+    },
+    {
+      "url": "https://github.com/libtmux/libtmux-rs/tree/master/crates/libtmux-core",
+      "kinds": [
+        "source"
+      ],
+      "host": "github",
+      "ok": true,
+      "status": 200,
+      "requested": "https://github.com/libtmux/libtmux-rs/tree/master/crates/libtmux-core",
+      "identity": "libtmux/libtmux-rs/crates/libtmux-core",
+      "versionChecks": [
+        {
+          "check": "unsupported",
+          "note": "a branch link names no release"
+        }
+      ],
+      "checkedAt": "2026-12-19",
+      "entries": [
+        "rs:libtmux-core"
       ]
     },
     {
