@@ -1,4 +1,4 @@
-import { CONCEPTS, type Concept } from './concepts.ts'
+import { CONCEPTS, rustClientId, rustSourceId, type Concept } from './concepts.ts'
 import type { ApiModelBase, ApiSymbol } from './model.ts'
 
 /**
@@ -29,6 +29,11 @@ export interface MemberSignals {
   readonly mentions: ReadonlyMap<string, number>
   /** The suffix that names a method's promise-returning twin on this port, when it has one. */
   readonly twinSuffix?: string
+  /**
+   * The id the concept signals file a symbol under: its public id, or for Rust the declaration id a binding written
+   * before the model named each crate spells, as `conceptsFor` reads it.
+   */
+  readonly conceptKey: (symbol: ApiSymbol) => string
 }
 
 /**
@@ -95,7 +100,8 @@ export function memberSignals(
       inheritedParents.set(owner, members)
     }
     // A member can realise several concepts; the broadest one speaks for it.
-    for (const [variant, target] of [symbol, ...(concept.variants?.[port] ?? [])].entries()) {
+    for (const [variant, written] of [symbol, ...(concept.variants?.[port] ?? [])].entries()) {
+      const target = port === 'rs' ? rustClientId(written) : written
       if (id.startsWith('list-') && !listingConcepts.has(target)) listingConcepts.set(target, id)
       if (concept.parentObject) parentObjects.set(target, {
         level: ['window', 'session', 'server'].indexOf(concept.parentObject), variant,
@@ -107,9 +113,15 @@ export function memberSignals(
       }
     }
   }
+  // Count each symbol's own mentions first: counting through the twin map would start a twin at its original's count.
+  const own = new Map<string, number>()
+  for (const m of mentions) if (m.port === port) own.set(m.symbol, (own.get(m.symbol) ?? 0) + 1)
   const counts = new TwinMap<number>(twinSuffix)
-  for (const m of mentions) if (m.port === port) counts.set(m.symbol, (counts.get(m.symbol) ?? 0) + 1)
-  return { conceptPorts, conceptIds, listingConcepts, conceptOrder, parentObjects, inheritedParents, mentions: counts, twinSuffix }
+  for (const [symbol, count] of own) counts.set(symbol, count)
+  const conceptKey = port === 'rs'
+    ? (s: ApiSymbol) => conceptPorts.has(rustClientId(idOf(s))) ? rustClientId(idOf(s)) : rustSourceId(s.id)
+    : idOf
+  return { conceptPorts, conceptIds, listingConcepts, conceptOrder, parentObjects, inheritedParents, mentions: counts, twinSuffix, conceptKey }
 }
 
 const idOf = (s: ApiSymbol) => s.publicId ?? s.id
@@ -191,7 +203,7 @@ export function pageMembersOf(model: ApiModelBase & { port?: string }, owner: Ap
 const LISTING = /^(list_?|get)?(sessions|windows|panes|clients|buffers)$/
 const LISTING_ORDER = ['sessions', 'windows', 'panes', 'clients', 'buffers']
 const listingRank = (s: ApiSymbol, signals: MemberSignals) => {
-  const concept = signals.listingConcepts.get(idOf(s))
+  const concept = signals.listingConcepts.get(signals.conceptKey(s))
   const name = concept?.startsWith('list-') ? concept.slice(5) : bareName(s).replace(/^(list_?|get)/, '')
   const rank = LISTING_ORDER.indexOf(name)
   return rank < 0 ? LISTING_ORDER.length : rank
@@ -218,9 +230,9 @@ export function memberTier(s: ApiSymbol, signals: MemberSignals): MemberTier {
   if (/^__\w+__$/.test(name)) return 'special'
   if (name.startsWith('_') || s.modifiers?.includes('private') || s.apiScope === 'internal') return 'private'
   if (s.doc?.deprecated !== undefined || s.modifiers?.includes('deprecated')) return 'deprecated'
-  if (signals.parentObjects.has(idOf(s))) return 'parent'
-  const concept = signals.conceptIds.get(idOf(s))
-  if (LISTING.test(bareName(s)) || signals.listingConcepts.has(idOf(s))) return 'listing'
+  if (signals.parentObjects.has(signals.conceptKey(s))) return 'parent'
+  const concept = signals.conceptIds.get(signals.conceptKey(s))
+  if (LISTING.test(bareName(s)) || signals.listingConcepts.has(signals.conceptKey(s))) return 'listing'
   if (concept && QUERY.test(concept)) return 'query'
   if (concept) return 'concept'
   if (signals.mentions.get(idOf(s)) || s.doc?.examples?.length) return 'discussed'
@@ -251,11 +263,11 @@ export function compareMembers(signals: MemberSignals): (a: ApiSymbol, b: ApiSym
   return (a, b) =>
     rank(a) - rank(b) ||
     (memberTier(a, signals) === 'parent'
-      ? signals.parentObjects.get(idOf(a))!.level - signals.parentObjects.get(idOf(b))!.level ||
-        signals.parentObjects.get(idOf(a))!.variant - signals.parentObjects.get(idOf(b))!.variant : 0) ||
+      ? signals.parentObjects.get(signals.conceptKey(a))!.level - signals.parentObjects.get(signals.conceptKey(b))!.level ||
+        signals.parentObjects.get(signals.conceptKey(a))!.variant - signals.parentObjects.get(signals.conceptKey(b))!.variant : 0) ||
     Number(Boolean(a.inheritedFrom)) - Number(Boolean(b.inheritedFrom)) ||
-    (signals.conceptPorts.get(idOf(b)) ?? 0) - (signals.conceptPorts.get(idOf(a)) ?? 0) ||
-    (signals.conceptOrder.get(idOf(a)) ?? Infinity) - (signals.conceptOrder.get(idOf(b)) ?? Infinity) ||
+    (signals.conceptPorts.get(signals.conceptKey(b)) ?? 0) - (signals.conceptPorts.get(signals.conceptKey(a)) ?? 0) ||
+    (signals.conceptOrder.get(signals.conceptKey(a)) ?? Infinity) - (signals.conceptOrder.get(signals.conceptKey(b)) ?? Infinity) ||
     (memberTier(a, signals) === 'listing' ? listingRank(a, signals) - listingRank(b, signals) : 0) ||
     (signals.mentions.get(idOf(b)) ?? 0) - (signals.mentions.get(idOf(a)) ?? 0) ||
     base(a).localeCompare(base(b)) ||

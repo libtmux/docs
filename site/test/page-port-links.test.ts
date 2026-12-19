@@ -7,7 +7,7 @@ vi.stubEnv('LIBTMUX_DOCS_LOCALES_ROOT', '/pr-42')
 const { docsEntryAvailable, docsEntriesAvailable, pagePortLinks } = await import('../src/lib/page-port-links')
 const { PORTS, PORT_BY_SLUG, productAvailable, productExcluded } = await import('../src/lib/ports')
 const { localePageHref, localeSourcePath } = await import('../src/i18n/locales')
-const { API_MODELS } = await import('../src/lib/api-models')
+const { API_MODELS, publicApiSymbol } = await import('../src/lib/api-models')
 const { CONCEPTS } = await import('@libtmux/api-model/reference')
 
 const docs = [
@@ -59,8 +59,8 @@ describe('prose route ownership', () => {
 })
 
 describe('reference page exits for the four tmux objects', () => {
-  const slugOf = (port: string, id: string) =>
-    API_MODELS[port].symbols.find((symbol) => (symbol.publicId ?? symbol.id) === id)!.slug!
+  // A Rust concept names its source path, which the site resolves to the client that defines it.
+  const slugOf = (port: string, id: string) => publicApiSymbol(port, id)!.slug!
   const exits = (port: string, role: string) => pagePortLinks({
     ...options, portSlug: port, pagePath: `reference/${slugOf(port, CONCEPTS[role].symbols[port])}`,
   })
@@ -184,7 +184,8 @@ describe('reference picker exits', () => {
     for (const [pagePath, portSlug] of [['core/capabilities', 'rs'], ['tmux/capabilities', undefined]] as const) {
       const entries = pagePortLinks({ ...options, pagePath, portSlug })
       expect(entries.find((entry) => entry.port === 'go')?.links, pagePath).toEqual([{ href: '/pr-42/en/go/latest/core/capabilities/' }])
-      expect(entries.find((entry) => entry.port === 'lua')?.links, pagePath).toEqual([])
+      expect(entries.find((entry) => entry.port === 'lua')?.links, pagePath).toEqual([{ href: '/pr-42/en/lua/latest/core/capabilities/' }])
+      expect(entries.find((entry) => entry.port === 'perl')?.links, pagePath).toEqual([])
       expect(entries.find((entry) => entry.port === 'scala')?.links, pagePath).toEqual([])
     }
     expect(pagePortLinks({ ...options, pagePath: 'core/capabilities', portSlug: 'rs' }).find((entry) => entry.port === 'rs')?.links)

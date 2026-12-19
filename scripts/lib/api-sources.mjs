@@ -66,11 +66,11 @@ export const NAME_KINDS = {
   kotlin: { Dispatchers: 'object', NonCancellable: 'object', Unit: 'object' },
   // `String` in Scala is the alias `Predef` declares, and its page is Predef's.
   scala: { Using: 'object', String: 'object' },
-  fsharp: { Seq: 'module', option: 'type', list: 'type' },
+  fsharp: { Seq: 'module', option: 'type', list: 'type', unit: 'type', exn: 'type' },
   cxx: { 'std.chrono': 'module', nullopt: 'member' },
   // The prelude binds a variant of `Option` and `Result` to its own name, and rustdoc documents each under its enum.
   rs: { None: 'member', Some: 'member', Ok: 'member', Err: 'member' },
-  elixir: { 'Supervisor.child_spec': 'type' },
+  elixir: { 'Supervisor.child_spec': 'type', 'GenServer.name': 'type', 'GenServer.on_start': 'type', 'GenServer.server': 'type' },
 }
 
 /**
@@ -146,12 +146,12 @@ export const BARE_OWNERS = Object.fromEntries(Object.entries({
   },
   java: {
     'java.util': ['List', 'Set', 'Map', 'Optional', 'OptionalInt', 'OptionalLong', 'Collection', 'Iterator'],
-    'java.util.function': ['Function', 'Supplier', 'Consumer', 'Predicate', 'LongSupplier'],
-    'java.util.concurrent': ['Executor', 'TimeUnit', 'CompletionStage'],
+    'java.util.function': ['Function', 'Supplier', 'Consumer', 'Predicate', 'LongSupplier', 'ToLongFunction', 'BooleanSupplier'],
+    'java.util.concurrent': ['Executor', 'TimeUnit', 'CompletionStage', 'CountDownLatch', 'CompletableFuture', 'Callable'],
     'io.modelcontextprotocol.server': ['McpSyncServer'], 'io.modelcontextprotocol.spec': ['McpServerTransportProvider'],
     'java.util.regex': ['Pattern'],
     'java.nio.file': ['Path'], 'java.nio': ['ByteBuffer'], 'java.time': ['Duration', 'Instant'],
-    'java.io': ['InputStream', 'BufferedWriter', 'IOException', 'UncheckedIOException', 'OutputStream'],
+    'java.io': ['InputStream', 'BufferedWriter', 'IOException', 'UncheckedIOException', 'OutputStream', 'PrintStream'],
     'java.lang.annotation': ['Documented', 'Retention'],
     'org.junit.jupiter.api.extension': ['ExtensionContext'],
   },
@@ -178,14 +178,15 @@ export const BARE_OWNERS = Object.fromEntries(Object.entries({
   // The F# port's files open System, System.Collections.Generic, System.Threading and System.Threading.Tasks (the model's
   // `namespaceImports` lists them, and a test holds this table to it). F# itself opens nothing from System.
   fsharp: {
-    System: ['Exception', 'ArgumentException', 'ArgumentNullException', 'ArgumentOutOfRangeException', 'InvalidOperationException', 'NotSupportedException', 'ObjectDisposedException', 'TimeoutException', 'FormatException', 'OperationCanceledException'],
+    System: ['Exception', 'AggregateException', 'IAsyncDisposable', 'ArgumentException', 'ArgumentNullException', 'ArgumentOutOfRangeException', 'InvalidOperationException', 'NotSupportedException', 'ObjectDisposedException', 'TimeoutException', 'FormatException', 'OperationCanceledException'],
     'System.Threading.Tasks': ['Task', 'TaskCanceledException'], 'System.Threading': ['CancellationToken'],
     'System.Collections.Generic': ['IReadOnlyList', 'IAsyncEnumerable', 'IEnumerable'],
   },
   rs: {
-    'std.result': ['Result'], 'std.option': ['Option'], 'std.option.Option': ['None', 'Some'], 'std.result.Result': ['Ok', 'Err'], 'std.vec': ['Vec'], 'std.string': ['String'], 'std.time': ['Duration', 'Instant'],
-    'std.collections': ['HashMap', 'BTreeMap'], 'std.path': ['PathBuf', 'Path'], 'std.sync': ['Arc'], 'std.borrow': ['Cow'],
-    'std.convert': ['Into', 'From', 'AsRef'], 'std.iter': ['Iterator', 'IntoIterator'], 'std.fmt': ['Display'], 'std.ops': ['Drop'], 'std.ffi': ['OsStr', 'OsString'], 'std.error': ['Error'],
+    'std.result': ['Result'], 'std.option': ['Option'], 'std.option.Option': ['None', 'Some'], 'std.result.Result': ['Ok', 'Err'], 'std.vec': ['Vec'], 'std.string': ['String'], 'std.time': ['Duration', 'Instant', 'SystemTime'],
+    'std.collections': ['HashMap', 'BTreeMap', 'BTreeSet'], 'std.path': ['PathBuf', 'Path'], 'std.sync': ['Arc'], 'std.boxed': ['Box'], 'std.borrow': ['Cow'], 'std.clone': ['Clone'],
+    'std.convert': ['Into', 'From', 'AsRef'], 'std.iter': ['Iterator', 'IntoIterator', 'ExactSizeIterator'], 'std.fmt': ['Display'], 'std.ffi': ['OsStr', 'OsString'], 'std.error': ['Error'],
+    'std.ops': ['Drop', 'RangeInclusive', 'FnOnce', 'FnMut', 'AsyncFnOnce', 'AsyncFnMut'],
     'rmcp.model': ['ListResourcesResult', 'ListResourceTemplatesResult', 'ReadResourceResult', 'ErrorData'],
     'rmcp.handler.server.wrapper': ['Json', 'Parameters'],
   },
@@ -193,7 +194,7 @@ export const BARE_OWNERS = Object.fromEntries(Object.entries({
   // Julia's keywords are documented with the language and under no module: the manual's keyword section lists them at the top level.
   julia: { '': ['as', 'baremodule', 'begin', 'break', 'catch', 'const', 'continue', 'do', 'else', 'elseif', 'end', 'export', 'finally', 'for', 'function', 'global', 'if', 'import', 'let', 'local', 'macro', 'module', 'quote', 'return', 'struct', 'try', 'using', 'where', 'while'] },
   // `typing` keeps only what no other module provides; the abstract bases are `collections.abc`'s, and `typing.Mapping` is a name that says so.
-  py: { typing: ['Unpack', 'TypeGuard', 'TypeAlias'], 'collections.abc': ['Mapping', 'Sequence', 'Callable', 'Iterator'] },
+  py: { typing: ['Unpack', 'TypeGuard', 'TypeAlias', 'Never'], 'collections.abc': ['Mapping', 'Sequence', 'Callable', 'Iterator'] },
   powershell: {
     'System.IO': ['FileInfo'], 'System.Management.Automation': ['ApplicationInfo'],
     // The guides name an exception's property and an error record's category member bare.

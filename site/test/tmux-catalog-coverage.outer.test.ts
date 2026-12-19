@@ -66,12 +66,13 @@ function count(name: string, where: Where, surface: string, context = '') {
 }
 
 /**
- * Go and Ruby doc comments name a hook as a bare word that nothing links. Each entry is a port, a declaration and the hook
+ * Go, Ruby and Rust doc comments name a hook as a bare word that nothing links. Each entry is a port, a declaration and the hook
  * its comment names that way; the test fails when the comment stops naming it.
  */
 const UNLINKED_HOOKS = new Map([
   ['go tmux.Pane.WaitForText', 'after-capture-pane'],
   ['ruby LibTmux::Pane#wait_for_text', 'after-capture-pane'],
+  ['rs libtmux_core.control.qualification.ControlProbe', 'command-error'],
 ])
 const unlinkedHooks = new Set<string>()
 

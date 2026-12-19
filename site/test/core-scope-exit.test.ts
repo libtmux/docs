@@ -1,5 +1,6 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { API_MODELS } from '../src/lib/api-models'
 import { portCapabilities, type CapabilityTable } from '../src/lib/core-capabilities'
 import { capabilityExample, playableCapability, viewSteps } from '../src/lib/core-player'
 import { recordingProblems, type CoreCapability, type CoreRecording } from '../src/lib/core-recording'
@@ -34,7 +35,7 @@ describe('the scope-exit steps of the Core home recordings', () => {
   it('are the ones the recordings name, and a port that adds one extends this list', () => {
     expect(ports.flatMap((port) => Object.entries(recording(port).capabilities).flatMap(([id, capability]) => capability.steps.filter((step) => step.scopeExit).map((step) => `${port}/${id}/${step.id}`))))
       .toEqual([
-        'csharp/typed-graph/kill', 'elixir/typed-graph/retire', 'erlang/typed-graph/retire', 'go/typed-graph/kill', 'go/run-applications/kill', 'go/watch/kill', 'haskell/typed-graph/retire-server',
+        'csharp/typed-graph/kill', 'elixir/typed-graph/retire', 'erlang/typed-graph/retire', 'go/typed-graph/kill', 'go/run-applications/kill', 'go/run-applications/kill-server', 'go/watch/kill', 'go/watch/kill-server', 'haskell/typed-graph/retire-server',
         'lisp/typed-graph/stop-daemon', 'ocaml/typed-graph/close', 'ocaml/typed-graph/retire', 'raku/typed-graph/close', 'swift/typed-graph/kill',
       ])
   })
@@ -82,7 +83,7 @@ interface Player {
 
 const playersOf = (port: string): Player[] => {
   const quickstart = QUICKSTARTS[port]!.complete!
-  const examples = portCapabilities(port, TABLE as CapabilityTable, SOURCES as Record<string, CachedSource>)
+  const examples = portCapabilities(port, TABLE as CapabilityTable, SOURCES as Record<string, CachedSource>, API_MODELS[port]?.revision)
   return Object.entries(recording(port).capabilities).map(([id, capability]) => {
     if (id === (quickstart.capability ?? 'typed-graph')) return { port, id, capability, program: homeProgram(quickstart, 'full'), views: HOME_VIEWS.map((view) => [view, homeProgram(quickstart, view)]) }
     const item = examples.find((example) => example.id === id)!
@@ -98,7 +99,6 @@ const players = () => ports.flatMap(playersOf)
  */
 const OCAML_HELPER = '`capture_graph` is defined above `with_demo`, which calls it after its own first steps'
 const RUST_TYPED_GRAPH = '`work` is defined above `main`, which builds the server first and then calls it'
-const RUST_SEND_KEYS = '`demonstrate` is defined above `main`, which builds the server first and then calls it'
 const HELPER_ORDER: Record<string, string> = {
   'ocaml/typed-graph/create-session': OCAML_HELPER,
   'ocaml/typed-graph/capture-linked': OCAML_HELPER,
@@ -106,6 +106,7 @@ const HELPER_ORDER: Record<string, string> = {
   'ocaml/typed-graph/link-window': OCAML_HELPER,
   'ocaml/typed-graph/capture-graph': OCAML_HELPER,
   'rs/typed-graph/new-session': RUST_TYPED_GRAPH,
+  'rs/typed-graph/inspect-session': RUST_TYPED_GRAPH,
   'rs/typed-graph/active-window': RUST_TYPED_GRAPH,
   'rs/typed-graph/rename': RUST_TYPED_GRAPH,
   'rs/typed-graph/active-pane': RUST_TYPED_GRAPH,
@@ -121,12 +122,6 @@ const HELPER_ORDER: Record<string, string> = {
   'rs/typed-graph/panes-2': RUST_TYPED_GRAPH,
   'rs/typed-graph/pane-window': RUST_TYPED_GRAPH,
   'rs/typed-graph/window-session': RUST_TYPED_GRAPH,
-  'rs/send-keys/new-session': RUST_SEND_KEYS,
-  'rs/send-keys/panes': RUST_SEND_KEYS,
-  'rs/send-keys/wait-for-text': RUST_SEND_KEYS,
-  'rs/send-keys/send-keys': RUST_SEND_KEYS,
-  'rs/send-keys/send-key-names': RUST_SEND_KEYS,
-  'rs/send-keys/capture-1': RUST_SEND_KEYS,
 }
 
 /**
@@ -201,8 +196,8 @@ describe('the order of the markers in every Core player', () => {
       delete kill.marker
     }
     expect(orderProblems(all)).toEqual([
-      expect.stringMatching(/^go\/run-applications\/kill: step 6 \(Session\.Kill\) is marked on line 48, above line 75, where step 5 \(Running\.StreamTo\) is marked, in the concise view$/),
-      expect.stringMatching(/^go\/watch\/kill: step 11 \(Session\.Kill\) is marked on line 48, above line 85, where step 10 \(NotificationStream\.Next\) is marked, in the concise view$/),
+      expect.stringMatching(/^go\/run-applications\/kill: step 17 \(Session\.Kill\) is marked on line 80, above line 157, where step 16 \(Running\.Wait\) is marked, in the concise view$/),
+      expect.stringMatching(/^go\/watch\/kill: step 11 \(Session\.Kill\) is marked on line 75, above line 115, where step 10 \(NotificationStream\.Next\) is marked, in the concise view$/),
     ])
   })
 

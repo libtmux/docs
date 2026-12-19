@@ -3,7 +3,7 @@
  * A version build supplies its own library commit. Updating the extractor
  * alone must leave this source link and the Lake dependency unchanged.
  */
-const integratedRevision = 'db54484e4aace551cafebc2c7baabc75105a164d'
+const integratedRevision = '08aa377c34459f5dd146fde3aa7ebd66b4c51ca1'
 
 /** An independently selected port must never move Lean's installation links. */
 export function leanLibraryRevision(env: Record<string, string | undefined>): string {

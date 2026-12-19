@@ -93,12 +93,12 @@ describe('native PowerShell and Julia navigation', () => {
     const expected = {
       queries: ['Criterion', 'Selection', 'WireObject', 'Filters.OneOf', 'Filters.AllRelated',
         'RowProjection', 'Base.IndexStyle', 'Base.getindex', 'Tables.schema', 'Tables.rows'],
-      control: ['ObservationCursor', 'ObservationStream', 'observe_output', 'Base.iterate', 'Base.take!'],
-      snapshots: ['snapshotof', 'hascoverage', 'Base.propertynames'],
+      control: ['ObservationCursor', 'ObservationStream', 'observe_output', 'Base.iterate', 'Base.take!', 'wait_for', 'wait_for_text', 'wait_for_quiet'],
+      snapshots: ['snapshotof', 'hascoverage', 'Base.propertynames', 'Base.get', 'Base.setproperty!'],
       commands: ['run_batch', 'run_group'],
-      pane: ['paste_text', 'decode!', 'paneoccurrences'],
+      pane: ['paste_text', 'decode!', 'paneoccurrences', 'clear_history', 'set_title', 'set_zoom', 'watch_screen', 'ScreenWatch'],
       window: ['windowlinks'],
-      errors: ['CrossServerReference', 'StaleReference', 'ObservationLost', 'UnsupportedCriterion', 'Base.showerror'],
+      errors: ['CrossServerReference', 'StaleReference', 'ObservationLost', 'OutputWaitEnded', 'ScreenWaitEnded', 'UnsupportedCriterion', 'Base.showerror'],
     }
     for (const [bucket, names] of Object.entries(expected)) {
       for (const name of names) expect(nav.placement[`LibTmux.${name}`], name).toBe(bucket)
@@ -115,7 +115,7 @@ describe('native PowerShell and Julia navigation', () => {
     expect(nav.diagnostics.ambiguous).toEqual([])
     expect(nav.diagnostics.staleUnsettled).toEqual([])
     expect(nav.unplaced.map((entry) => entry.id).sort()).toEqual([
-      'LibTmux', 'LibTmux.EntityRef', 'LibTmux.TmuxID', 'LibTmux.entitykey',
+      'LibTmux', 'LibTmux.EntityID', 'LibTmux.EntityRef', 'LibTmux.TmuxID', 'LibTmux.entitykey',
       ...['==', 'hash', 'isequal', 'string', 'show'].map((name) => `LibTmux.Base.${name}`),
     ].sort())
   })

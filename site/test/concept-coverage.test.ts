@@ -47,8 +47,8 @@ describe('the ports that have a page for an operation', () => {
   })
 
   it('says of Rust\'s hierarchy what its documentation says: three commands, and not an atomic capture', () => {
-    const hierarchy = API_MODELS.rs!.symbols.find((symbol) => symbol.id === 'server.Server.hierarchy')!
-    expect(hierarchy.doc?.summary).toBe('Fetch the whole hierarchy in three commands.')
+    const hierarchy = API_MODELS.rs!.symbols.find((symbol) => symbol.id === 'libtmux.tokio.server.Server.hierarchy')!
+    expect(hierarchy.doc?.summary).toBe('Fetch the whole hierarchy with three listings.')
     expect(hierarchy.doc?.body).toMatch(/not an\s+atomic capture/)
     expect(hierarchy.apiScope).not.toBe('internal')
     expect(CONCEPTS.snapshot!.notes!.rs).toMatch(/not an atomic transaction/)
@@ -87,7 +87,7 @@ describe('the ports that have a page for an operation', () => {
     const fromRuby = referenceAlternatives('ruby', 'LibTmux::Server#snapshot')
     expect(fromRuby).toHaveLength(1)
     const links = Object.fromEntries(fromRuby[0]!.ports.map((entry) => [entry.port, entry]))
-    expect(links.rs).toMatchObject({ publicId: 'server.Server.hierarchy', href: expect.stringMatching(/\/rs\/.*\/reference\/server-server-hierarchy[^/]*\/$/), note: CONCEPTS.snapshot!.notes!.rs })
+    expect(links.rs).toMatchObject({ publicId: 'libtmux.tokio.Server.hierarchy', href: expect.stringMatching(/\/rs\/.*\/reference\/libtmux-tokio-server-hierarchy[^/]*\/$/), note: CONCEPTS.snapshot!.notes!.rs })
     expect(links.swift).toMatchObject({ publicId: 'Server.snapshot()', href: expect.stringContaining('/swift/') })
     expect(links.csharp).toMatchObject({ publicId: 'LibTmux.Server.CaptureSnapshotAsync' })
     expect(links.erlang).toMatchObject({ publicId: 'tmux_server:snapshot/1', href: expect.stringContaining('/erlang/') })
@@ -95,7 +95,7 @@ describe('the ports that have a page for an operation', () => {
     expect(links.py).toMatchObject({ href: undefined, absent: 'no equivalent on `Server`' })
     expect(links.cxx).toMatchObject({ href: undefined, absent: CONCEPTS.snapshot!.absent!.cxx })
     // And back: the Rust page lists the others.
-    const fromRust = referenceAlternatives('rs', 'server.Server.hierarchy')
+    const fromRust = referenceAlternatives('rs', 'libtmux.tokio.Server.hierarchy')
     expect(fromRust.map((group) => group.label)).toEqual(['Capture the tmux hierarchy'])
     expect(fromRust[0]!.ports.find((entry) => entry.port === 'ruby')?.href).toMatch(/\/ruby\/.*\/libtmux-server-snapshot[^/]*\/$/)
   })
@@ -121,7 +121,7 @@ describe('the ports that have a page for an operation', () => {
       const byPort = Object.fromEntries(links.map((entry) => [entry.port, entry.links]))
       expect(byPort.py?.map((link) => link.api)).toEqual(['libtmux._internal.query_list.QueryList.filter'])
       expect(byPort.ts?.map((link) => link.api)).toEqual(['selection.Selection.filter'])
-      expect(byPort.rs?.map((link) => link.api)).toEqual(['query.QueryIteratorExt.matching'])
+      expect(byPort.rs?.map((link) => link.api)).toEqual(['libtmux_core.query.QueryIteratorExt.matching'])
       expect(byPort.go?.map((link) => link.api)).toEqual(['tmuxq.Where'])
       expect(byPort.ruby?.map((link) => link.api)).toEqual(['LibTmux::Selection#filter'])
       expect(byPort.elixir?.map((link) => link.api)).toEqual(['LibTmux.Selection.filter/2'])

@@ -92,26 +92,18 @@ const file = (path) => ({ path })
 /** A document quoted inside a file, between a literal opening and closing marker. */
 const inside = (path, open, close, { after } = {}) => ({ path, extract: { open, close, ...(after ? { after } : {}) } })
 
-/** The scheduled parity run: a CI job on a weekly schedule, not a test that gates pull requests. */
-const PARITY = {
-  path: 'scripts/tmuxp-parity.py',
-  name: 'run_fixture',
-  find: '[str(args.binary), "load", "-d", "-y", "-L", WORKSPACE_SOCKET',
-  needles: ['crates/tmux-workspace/tests/fixtures/tmuxp'],
-  via: 'scheduled',
-  checks: 'Loads each fixture in the directory with tmux-workspace load and with tmuxp, each on its own tmux server, and compares the sessions, windows and panes tmux reports. A scheduled CI job runs it each week; pull requests do not.',
-}
-
 const RS_FIXTURES = 'crates/tmux-workspace/tests/fixtures/tmuxp'
+/** The crate's integration tests; the scheduled parity run against tmuxp was deleted in 2b2d5cd0. */
+const RS_BUILD = 'crates/tmux-workspace/tests/integration/build.rs'
 
 /** The test that parses the command-level settings of the fixture `needle`. */
 const RS_COMMAND_SETTINGS = (needle) => ({
-  path: 'crates/tmux-workspace/tests/build.rs', name: 'a_command_may_carry_its_own_settings', needles: [needle], via: 'library',
+  path: RS_BUILD, name: 'a_command_may_carry_its_own_settings', needles: [needle], via: 'library',
   checks: 'Parses the example and checks the enter and sleep settings of each command.',
 })
 
 const RS_PARSES = {
-  path: 'crates/tmux-workspace/tests/build.rs',
+  path: RS_BUILD,
   name: 'every_tmuxp_example_parses',
   needles: ['tests/fixtures/tmuxp'],
   via: 'library',
@@ -247,11 +239,7 @@ export const SOURCES = {
   // TypeScript is filled in below, from the fixtures its tests load.
   ts: { examples: [] },
 
-  // The README's example is newer than the revision the API model records, so Java is read at a pin.
-  // Every other test below exists at the model's revision too.
   java: {
-    revision: 'ac3bad80622b4f67253d437b5cce60303c43c389',
-    modelRevision: 'a0ecbc16da00140e2520462d478a2af470878272',
     examples: [
       {
         topic: 'two-pane', also: [],
@@ -335,87 +323,82 @@ export const SOURCES = {
 
   rs: {
     examples: [
-      { topic: 'shorthand', also: [], source: file('crates/tmux-workspace/tests/fixtures/tmuxp/shorthands.yaml'), tests: [RS_PARSES, PARITY] },
-      { topic: 'two-pane', also: [], source: file('crates/tmux-workspace/tests/fixtures/tmuxp/2-pane-vertical.yaml'), tests: [RS_PARSES, PARITY] },
+      { topic: 'shorthand', also: [], source: file('crates/tmux-workspace/tests/fixtures/tmuxp/shorthands.yaml'), tests: [RS_PARSES] },
+      { topic: 'two-pane', also: [], source: file('crates/tmux-workspace/tests/fixtures/tmuxp/2-pane-vertical.yaml'), tests: [RS_PARSES] },
       {
         topic: 'three-pane', also: ['shell-command-before'],
-        source: file('crates/tmux-workspace/tests/fixtures/tmuxp/3-pane.yaml'), tests: [RS_PARSES, PARITY],
+        source: file('crates/tmux-workspace/tests/fixtures/tmuxp/3-pane.yaml'), tests: [RS_PARSES],
       },
       {
         topic: 'four-pane', also: ['tiled'],
-        source: file('crates/tmux-workspace/tests/fixtures/tmuxp/4-pane.yaml'), tests: [RS_PARSES, PARITY],
+        source: file('crates/tmux-workspace/tests/fixtures/tmuxp/4-pane.yaml'), tests: [RS_PARSES],
       },
-      { topic: 'main-horizontal', also: ['three-pane'], source: file('crates/tmux-workspace/tests/fixtures/tmuxp/main-pane-height.yaml'), tests: [RS_PARSES, PARITY] },
-      { topic: 'environment', also: [], source: file('crates/tmux-workspace/tests/fixtures/tmuxp/session-environment.yaml'), tests: [RS_PARSES, PARITY] },
-      { topic: '2-pane-synchronized', also: [], source: file(`${RS_FIXTURES}/2-pane-synchronized.yaml`), tests: [RS_PARSES, PARITY] },
+      { topic: 'main-horizontal', also: ['three-pane'], source: file('crates/tmux-workspace/tests/fixtures/tmuxp/main-pane-height.yaml'), tests: [RS_PARSES] },
+      { topic: 'environment', also: [], source: file('crates/tmux-workspace/tests/fixtures/tmuxp/session-environment.yaml'), tests: [RS_PARSES] },
+      { topic: '2-pane-synchronized', also: [], source: file(`${RS_FIXTURES}/2-pane-synchronized.yaml`), tests: [RS_PARSES] },
       {
         topic: 'blank-panes', also: ['start-directory'], source: file(`${RS_FIXTURES}/blank-panes.yaml`),
         tests: [
           {
-            path: 'crates/tmux-workspace/tests/build.rs', name: 'tmuxp_blank_pane_examples_build', needles: ['blank-panes.yaml'], via: 'library',
+            path: RS_BUILD, name: 'tmuxp_blank_pane_examples_build', needles: ['blank-panes.yaml'], via: 'library',
             checks: 'Builds the minimal and blank-pane examples on a real tmux server.',
           },
           RS_PARSES,
-          PARITY,
         ],
       },
-      { topic: 'env-variables', also: ['start-directory'], source: file(`${RS_FIXTURES}/env-variables.yaml`), tests: [RS_PARSES, PARITY] },
+      { topic: 'env-variables', also: ['start-directory'], source: file(`${RS_FIXTURES}/env-variables.yaml`), tests: [RS_PARSES] },
       {
         topic: 'focus-window-and-panes', also: ['shell-command-before'], source: file(`${RS_FIXTURES}/focus-window-and-panes.yaml`),
         tests: [
           {
-            path: 'crates/tmux-workspace/tests/build.rs', name: 'a_blank_pane_is_a_pane_without_a_command', needles: ['focus-window-and-panes.yaml'], via: 'library',
+            path: RS_BUILD, name: 'a_blank_pane_is_a_pane_without_a_command', needles: ['focus-window-and-panes.yaml'], via: 'library',
             checks: 'Parses the example and checks the panes it declares.',
           },
           RS_PARSES,
-          PARITY,
         ],
       },
-      { topic: 'main-pane-height-percentage', also: ['three-pane', 'main-horizontal', 'start-directory'], source: file(`${RS_FIXTURES}/main-pane-height-percentage.yaml`), tests: [RS_PARSES, PARITY] },
+      { topic: 'main-pane-height-percentage', also: ['three-pane', 'main-horizontal', 'start-directory'], source: file(`${RS_FIXTURES}/main-pane-height-percentage.yaml`), tests: [RS_PARSES] },
       {
         topic: 'minimal', also: [], source: file(`${RS_FIXTURES}/minimal.yaml`),
         tests: [
           {
-            path: 'crates/tmux-workspace/tests/build.rs', name: 'tmuxp_blank_pane_examples_build', needles: ['minimal.yaml'], via: 'library',
+            path: RS_BUILD, name: 'tmuxp_blank_pane_examples_build', needles: ['minimal.yaml'], via: 'library',
             checks: 'Builds the minimal and blank-pane examples on a real tmux server.',
           },
           RS_PARSES,
-          PARITY,
         ],
       },
-      { topic: 'options', also: ['main-horizontal', 'three-pane', 'start-directory'], source: file(`${RS_FIXTURES}/options.yaml`), tests: [RS_PARSES, PARITY] },
-      { topic: 'pane-shell', also: [], source: file(`${RS_FIXTURES}/pane-shell.yaml`), tests: [RS_PARSES, PARITY] },
-      { topic: 'skip-send', also: [], source: file(`${RS_FIXTURES}/skip-send.yaml`), tests: [RS_COMMAND_SETTINGS('skip-send.yaml'), RS_PARSES, PARITY] },
-      { topic: 'skip-send-pane-level', also: [], source: file(`${RS_FIXTURES}/skip-send-pane-level.yaml`), tests: [RS_COMMAND_SETTINGS('skip-send-pane-level.yaml'), RS_PARSES, PARITY] },
-      { topic: 'sleep', also: [], source: file(`${RS_FIXTURES}/sleep.yaml`), tests: [RS_COMMAND_SETTINGS('sleep.yaml'), RS_PARSES, PARITY] },
-      { topic: 'sleep-pane-level', also: [], source: file(`${RS_FIXTURES}/sleep-pane-level.yaml`), tests: [RS_COMMAND_SETTINGS('sleep-pane-level.yaml'), RS_PARSES, PARITY] },
+      { topic: 'options', also: ['main-horizontal', 'three-pane', 'start-directory'], source: file(`${RS_FIXTURES}/options.yaml`), tests: [RS_PARSES] },
+      { topic: 'pane-shell', also: [], source: file(`${RS_FIXTURES}/pane-shell.yaml`), tests: [RS_PARSES] },
+      { topic: 'skip-send', also: [], source: file(`${RS_FIXTURES}/skip-send.yaml`), tests: [RS_COMMAND_SETTINGS('skip-send.yaml'), RS_PARSES] },
+      { topic: 'skip-send-pane-level', also: [], source: file(`${RS_FIXTURES}/skip-send-pane-level.yaml`), tests: [RS_COMMAND_SETTINGS('skip-send-pane-level.yaml'), RS_PARSES] },
+      { topic: 'sleep', also: [], source: file(`${RS_FIXTURES}/sleep.yaml`), tests: [RS_COMMAND_SETTINGS('sleep.yaml'), RS_PARSES] },
+      { topic: 'sleep-pane-level', also: [], source: file(`${RS_FIXTURES}/sleep-pane-level.yaml`), tests: [RS_COMMAND_SETTINGS('sleep-pane-level.yaml'), RS_PARSES] },
       {
         topic: 'sleep-virtualenv', also: ['shell-command-before'], source: file(`${RS_FIXTURES}/sleep-virtualenv.yaml`),
-        tests: [RS_COMMAND_SETTINGS('sleep-virtualenv.yaml'), RS_PARSES, PARITY],
+        tests: [RS_COMMAND_SETTINGS('sleep-virtualenv.yaml'), RS_PARSES],
       },
       {
         topic: 'suppress-history', also: [], source: file(`${RS_FIXTURES}/suppress-history.yaml`),
         tests: [
           {
-            path: 'crates/tmux-workspace/tests/build.rs', name: 'commands_stay_out_of_history_unless_the_file_says_otherwise', needles: ['suppress-history.yaml'], via: 'library',
+            path: RS_BUILD, name: 'commands_stay_out_of_history_unless_the_file_says_otherwise', needles: ['suppress-history.yaml'], via: 'library',
             checks: 'Builds the example and checks which commands reach the shell history.',
           },
           RS_PARSES,
-          PARITY,
         ],
       },
-      { topic: 'window-index', also: [], source: file(`${RS_FIXTURES}/window-index.yaml`), tests: [RS_PARSES, PARITY] },
+      { topic: 'window-index', also: [], source: file(`${RS_FIXTURES}/window-index.yaml`), tests: [RS_PARSES] },
       {
         topic: 'start-directory', also: [],
         source: file('crates/tmux-workspace/tests/fixtures/tmuxp/start-directory.yaml'),
         tests: [
           {
-            path: 'crates/tmux-workspace/tests/build.rs', name: 'tmuxp_start_directory_example_builds_where_tmuxp_does',
+            path: RS_BUILD, name: 'tmuxp_start_directory_example_builds_where_tmuxp_does',
             needles: ['start-directory.yaml'], via: 'library',
             checks: 'Builds the file on a real tmux server and checks the directory of each window\'s first pane.',
           },
           RS_PARSES,
-          PARITY,
         ],
       },
     ],
@@ -427,11 +410,6 @@ export const SOURCES = {
         path: 'workspace/workspace_test.go', name: 'TestEveryTmuxpExampleParses', find: 'func TestEveryTmuxpExampleParses',
         needles: ['testdata'], via: 'library', refuses: ['env-variables', 'pane-shell'],
         checks: 'Parses every fixture in the directory with workspace.Parse.',
-      },
-      {
-        path: 'workspace/internal/cli/tmuxp_structure_test.go', name: 'TestEveryTmuxpExampleMatchesTheStructureTmuxpBuilds',
-        find: 'func TestEveryTmuxpExampleMatchesTheStructureTmuxpBuilds', needles: ['testdata'], via: 'loader',
-        checks: 'Reads every fixture in the directory with the loader the load command calls, and compares the plan with the structure tmuxp\'s own loader builds from it.',
       },
     ], {
       // `environment` keeps the curated example below, which runs load on a real tmux server.
@@ -450,8 +428,6 @@ export const SOURCES = {
   },
 
   cxx: {
-    revision: '51d209f5ea9c59c8f77b2089eab9b90c2f59ce3a',
-    modelRevision: '3f93b021cb51e8349bfb9cecc6fd4091f6e79a0f',
     examples: [...tmuxpCatalog('examples/workspace/tests/fixtures/tmuxp', [
       {
         path: 'examples/workspace/tests/tmuxp_test.cpp', name: 'EveryTmuxpExampleParses', find: 'TEST(Tmuxp, EveryTmuxpExampleParses)',
@@ -491,8 +467,6 @@ export const SOURCES = {
   },
 
   csharp: {
-    revision: '4d6bd67188a8b5acba5ac7da1dfd849c4c104770',
-    modelRevision: '8d47af7d89638ad267528ac56897cec67df597f7',
     examples: [...tmuxpCatalog('tests/Fixtures/tmuxp', [
       {
         path: 'tests/LibTmux.IntegrationTests/Workspace/WorkspaceFileTests.cs', name: 'Every_tmuxp_example_parses',
@@ -548,8 +522,6 @@ export const SOURCES = {
   },
 
   julia: {
-    revision: 'dc6096bb0f58a44d17bb52a8c32a02bab71bb96b',
-    modelRevision: 'f3da513be1225d36d5854cd8db5972c01857578e',
     examples: [...tmuxpCatalog('packages/LibTmuxWorkspace/test/fixtures/tmuxp', [{
       path: 'packages/LibTmuxWorkspace/test/config.jl', name: 'tmuxp example catalog', via: 'loader',
       checks: 'Reads and validates the file with read_config and validate.',
@@ -571,8 +543,6 @@ export const SOURCES = {
   },
 
   powershell: {
-    revision: 'aaf857bb1e17840129687ab250fa245f996228c7',
-    modelRevision: '06233d3c99b40a5bce966c9e1d358f346ff4de55',
     examples: [
       // The catalog's files, beside the curated ones below. A topic shows one file, and a curated
       // file wins: its test runs the command against real tmux, where the catalog test only imports.
@@ -699,13 +669,13 @@ export const SUPPORT = {
     caveats: {
       'env-variables': { reason: '`$VAR` in a command is left to the pane shell, so `$PWD` is the pane\'s directory. An expanded session name with `.` or `:` is refused.' },
       options: { reason: 'A window option listed under the session\'s `options` applies to every window.' },
-      'plugin-system': { reason: 'A non-empty `plugins` runs through a tmuxp Python bridge. The parity run skips this example.' },
+      'plugin-system': { reason: 'A non-empty `plugins` runs through a tmuxp Python bridge.' },
     },
     defaultLayout: { layout: 'tiled', cite: cite('crates/tmux-workspace/docs/cli.md', 'A window that names no `layout` is tiled') },
   },
   go: {
     caveats: {
-      'blank-panes': { reason: 'An empty-string pane sends no Enter.', cite: cite('workspace/internal/cli/document.go', 'v != "pane" && v != "blank" && v != ""') },
+      'blank-panes': { reason: 'An empty-string pane sends no Enter.', cite: cite('workspace/internal/cli/document.go', 'pane != "" && pane != "blank" && pane != "pane"') },
       options: { reason: 'A window option listed under the session\'s `options` applies to every window.' },
       'plugin-system': { reason: 'A `plugins` key runs through a tmuxp Python bridge.', cite: cite('workspace/internal/cli/document.go', 'Bridge') },
     },

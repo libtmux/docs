@@ -31,6 +31,22 @@ export function docsMark(step: string, value: unknown): void {
 /** A handle as a recording stores it: tmux's id, and its name where it has one. */
 const handle = (name, extra = '') => `{ id: ${name}.id${extra} }`
 
+/**
+ * The library's guards, read through to the commands they hold. A command naming an id runs inside a guard that fails if
+ * the daemon is not the one checked (`if-shell -F <its pid and start time> '<commands>' 'libtmux-daemon-restarted-<id>'`).
+ * Every invocation begins with a guard that fails if tmux was replaced and holds nothing itself
+ * (`if-shell -F <the version checked> '' libtmux-version-<id>`), and `Window.select` guards its command with a target
+ * of its own (`if-shell -F -t <window> <the window is the one read> '<command>' 'libtmux-placement-moved-<id>'`). The
+ * guards nest, so the result is the words of the commands inside, separated by `;`.
+ */
+const unwrap = (command) => {
+  if (command[0] !== 'if-shell' || command[1] !== '-F') return undefined
+  const rest = command[2] === '-t' ? command.slice(4) : command.slice(2)
+  if (rest.length !== 3) return undefined
+  const inside = splitCommandLine(rest[1]).reduce((commands, word) => { if (word === ';') commands.push([]); else commands.at(-1).push(word); return commands }, [[]]).filter((each) => each.length > 0)
+  return inside.flatMap((each, index) => [...(index > 0 ? [';'] : []), ...(unwrap(each) ?? each)])
+}
+
 /** Insert the marker lines and the import that provides them. */
 export function instrumentTs(source, steps) {
   const marked = instrumentLines(source, steps, (step) => `docsMark(${JSON.stringify(step.id)}, ${step.value}); // docs:mark`)
@@ -68,10 +84,9 @@ export const RECIPES = {
       { id: 'pane-session', label: 'Pane.session', anchor: 'pane.session', type: 'Session | undefined', value: '{ id: owner?.id, name: owner?.name }' },
       { id: 'kill', label: 'Server.kill', anchor: 'server.kill(', type: 'Promise<void>', value: 'null' },
     ],
-    /** The guard carries the command itself: `if-shell -F <the daemon is the one checked> '<command>' '<what to say if it was replaced>'`. */
-    unwrap: (command) => (command[0] === 'if-shell' && command[1] === '-F' && command.length === 5 ? splitCommandLine(command[3]) : undefined),
-    /** What the library asks tmux about itself before its first command: the version, the daemon's pid and start time. */
-    probe: ({ commands }) => commands.length > 0 && commands.every((command) => command[0] === 'display-message' && command.some((word) => word.startsWith('#{version};'))),
+    unwrap,
+    /** What the library asks tmux about itself: the client's version (`tmux -V`), then the daemon's version, pid and start time in a `run-shell -C` that tmux refuses as an unknown command. */
+    probe: ({ flags, commands }) => flags.includes('-V') || (commands.length > 0 && commands.every((command) => command[0] === 'run-shell' && command.some((word) => word.startsWith('libtmux-version-')))),
     instrument: instrumentTs,
     // The program makes its socket directory under `os.tmpdir()`; the recorder reads sockets under the sandbox's `tmp`.
     command: (dir) => ['env', `TMPDIR=${join(dirname(dir), 'tmp')}`, 'bun', 'run', join(dir, 'quickstart.ts')],

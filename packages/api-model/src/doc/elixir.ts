@@ -43,5 +43,5 @@ function alertAdmonitions(lines: MarkdownDocLine[]): MarkdownDocLine[] {
 /** ExDoc Markdown with fenced and indented examples, example sections and admonitions. */
 export function parseElixirDoc(raw: string): ParsedMarkdownDoc {
   const lines = alertAdmonitions(indentedExamples(raw.replaceAll('\r\n', '\n')))
-  return parseMarkdownDocFull(lines, 'elixir')
+  return parseMarkdownDocFull(lines, 'elixir', { markdownSections: true })
 }

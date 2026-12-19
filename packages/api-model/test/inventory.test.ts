@@ -1,5 +1,8 @@
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { inventoryType, readInventory, writeInventoryEntries, type InventoryEntry } from '../src/inventory.ts'
+import { inventoryType, readInventory, writeInventoryEntries, writeTargetCatalog, type InventoryEntry } from '../src/inventory.ts'
 import { compatibilityEntries, targetEntries, targetKey, type InventoryTarget } from '../src/targets.ts'
 import type { ApiSymbol } from '../src/model.ts'
 
@@ -99,5 +102,26 @@ describe('durable portable references', () => {
     const workspace = { ...core, product: 'workspace', href: core.href.replace('reference/', 'workspace/reference/') }
     const names = targetEntries([core, workspace], '/pr-42/en/cxx/v0.1.0/', true).filter((entry) => entry.type === 'cpp:class').map((entry) => entry.name)
     expect(names).toEqual(['cxx:core:Pane', 'cxx:workspace:Pane'])
+  })
+})
+
+describe('target catalogs', () => {
+  it('are written with the bytes JSON.stringify gives them, past the size of one write', () => {
+    const directory = mkdtempSync(join(tmpdir(), 'target-catalog-'))
+    try {
+      const header = { schema: 1, base: '/en/', defaults: { rs: 'latest' }, coverage: { inputs: [{ port: 'rs' }], missing: [] } }
+      // About 6 MB of targets, so the writer flushes more than once.
+      const targets = Array.from({ length: 40_000 }, (_, index) => ({ key: `rs:latest:${index}`, href: `/en/rs/latest/reference/${'x'.repeat(100)}-${index}/`, aliases: ['é', '"quoted"'] }))
+      for (const [name, contents] of [['full', targets], ['empty', []]] as const) {
+        const file = join(directory, `${name}.json`)
+        writeTargetCatalog(file, header, contents)
+        expect(readFileSync(file, 'utf8')).toBe(`${JSON.stringify({ ...header, targets: contents })}\n`)
+      }
+      const bare = join(directory, 'bare.json')
+      writeTargetCatalog(bare, {}, targets.slice(0, 2))
+      expect(readFileSync(bare, 'utf8')).toBe(`${JSON.stringify({ targets: targets.slice(0, 2) })}\n`)
+    } finally {
+      rmSync(directory, { recursive: true, force: true })
+    }
   })
 })

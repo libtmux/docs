@@ -50,7 +50,7 @@ const { model, hrefFor, index, symbol, fieldsOf, markdownRows } = portFixture('r
 const typeText = (row: string) => row.split(' | ')[1].replace(/\[`([^`]*)`\]\([^)]*\)/g, '$1').replaceAll('`', '').replaceAll('\\|', '|')
 
 // A struct, a named-field variant, a tuple variant, and a variant whose field type resolves to a page of its own.
-const owners = ['pane.CapturedLine', 'control.Event.Output', 'control.Subscription.Window']
+const owners = ['libtmux_core.pane_values.CapturedLine', 'libtmux_core.control.events.Event.Output', 'libtmux_core.control.Subscription.Window']
 
 describe('Rust field tables', () => {
   it.each(owners)('%s has a field table of exactly its modelled fields', (id) => {
@@ -69,7 +69,7 @@ describe('Rust field tables', () => {
   })
 
   it('links a field type that resolves to a declaration, in Markdown and HTML', async () => {
-    const owner = symbol('control.Event.Output')
+    const owner = symbol('libtmux_core.control.events.Event.Output')
     const target = index.linkType('PaneId', fieldsOf(owner)[0]).find((span) => span.link)!.link!.href
     expect(markdownRows(owner)[0]).toContain(`[\`PaneId\`](${target})`)
     const { members } = await apiComponents()
@@ -100,7 +100,7 @@ describe('Rust field tables', () => {
   })
 
   it('fails when a field is dropped from the model', () => {
-    const owner = symbol('pane.CapturedLine')
+    const owner = symbol('libtmux_core.pane_values.CapturedLine')
     const dropped = fieldsOf(owner).slice(1)
     const smaller = { ...model, symbols: model.symbols.filter((entry) => entry.id !== fieldsOf(owner)[0].id) }
     const rows = symbolMarkdown({ model: smaller, symbol: owner, index, hrefFor })
@@ -112,9 +112,9 @@ describe('Rust field tables', () => {
 
 // Per port: a type of only fields (the one the sabotage cases remove a field from), types with methods or
 // static values beside their fields, and a type the model keeps no field of.
-const PURE: Record<FieldPort, string> = { rs: 'pane.CapturedLine', go: 'tmux.DisplayMessageRequest', csharp: 'LibTmux.ClientAttachment', swift: 'ToolDefinition' }
+const PURE: Record<FieldPort, string> = { rs: 'libtmux_core.pane_values.CapturedLine', go: 'tmux.DisplayMessageRequest', csharp: 'LibTmux.ClientAttachment', swift: 'ToolDefinition' }
 const MIXED: Record<FieldPort, string[]> = {
-  rs: ['config.Workspace', 'config.ShellCommand', 'mcp.cli.Options'],
+  rs: ['tmux_workspace.config.Workspace', 'tmux_workspace.config.ShellCommand', 'mcp.cli.Options'],
   go: ['tmux.SessionFilter', 'tmux.CommandError', 'tmux.CommandTrace'],
   // ServerConnectionOptions also declares a static property, which belongs to the list.
   csharp: ['LibTmux.TmuxCommand', 'LibTmux.Client', 'LibTmux.ServerConnectionOptions'],
@@ -123,7 +123,7 @@ const MIXED: Record<FieldPort, string[]> = {
   swift: ['Client', 'ServerConfiguration', 'SessionID'],
 }
 // LibTmuxInfo and MCPRequestHandler declare typed properties too, all of them static.
-const FIELDLESS: Record<FieldPort, string> = { rs: 'blocking.Runtime', go: 'tmux.Connection', csharp: 'LibTmux.LibTmuxInfo', swift: 'MCPRequestHandler' }
+const FIELDLESS: Record<FieldPort, string> = { rs: 'libtmux.blocking.Server', go: 'tmux.Connection', csharp: 'LibTmux.LibTmuxInfo', swift: 'MCPRequestHandler' }
 
 describe.each(['rs', 'go', 'csharp', 'swift'] as const)('%s field tables against the committed data', (port) => {
   const f = portFixture(port)
@@ -629,7 +629,7 @@ describe('a port\'s word for its fields', () => {
     for (const port of ['rs', 'go', 'py', undefined]) expect(fieldsLabel(port), String(port)).toBe('Fields')
   })
 
-  it.each([['rs', 'pane.CapturedLine', 'Fields'], ['go', 'tmux.DisplayMessageRequest', 'Fields'], ['csharp', 'LibTmux.ClientAttachment', 'Properties'], ['swift', 'ToolDefinition', 'Properties'], ['swift', 'Client', 'Properties']] as const)(
+  it.each([['rs', 'libtmux_core.pane_values.CapturedLine', 'Fields'], ['go', 'tmux.DisplayMessageRequest', 'Fields'], ['csharp', 'LibTmux.ClientAttachment', 'Properties'], ['swift', 'ToolDefinition', 'Properties'], ['swift', 'Client', 'Properties']] as const)(
     'heads the Markdown table of %s %s with %s, and with no other word', (port, id, word) => {
       const f = portFixture(port)
       const headings = f.markdown(f.symbol(id)).split('\n').filter((line) => line.startsWith('## '))

@@ -185,7 +185,7 @@ describe('destination evidence', () => {
 
   it('takes each version from the manifests, not the registry snapshot that trails the hosts', () => {
     expect(versionsOf('https://crates.io/crates/tmux-mcp')).toEqual([manifests.ports.rs.distributions.find((entry) => entry.name === 'tmux-mcp')!.version])
-    expect(versionsOf('https://central.sonatype.com/artifact/io.github.libtmux/libtmux')).toEqual(['0.0.1-alpha.17'])
+    expect(versionsOf('https://central.sonatype.com/artifact/io.github.libtmux/libtmux')).toEqual([manifests.ports.java.distributions.find((entry) => entry.name === 'io.github.libtmux:libtmux')!.version])
     // Every one is a version the host carries, though not necessarily the newest.
     for (const record of evidence.destinations) {
       if (checksOf(record.url).some(({ check }) => check === 'confirmed')) expect(record.ok, record.url).toBe(true)

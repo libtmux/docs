@@ -66,7 +66,8 @@ describe('contextual tmux command mentions', () => {
     ['LibTmux.kill_window', 0, 'kill-window', 'kill-window', ['libtmux-window']],
     ['LibTmux.link_window', 0, 'link-window', 'link-window', ['libtmux-paneoccurrence-link', 'libtmux-window']],
     ['LibTmux.move_window', 0, 'move-window', 'move-window', ['libtmux-window']],
-    ['LibTmux.snapshot', 1, 'list-clients', 'list-clients', ['libtmux-clients']],
+    // The whole-server Server method; scoped and ControlConnection overloads precede it.
+    ['LibTmux.snapshot', 3, 'list-clients', 'list-clients', ['libtmux-clients']],
     ['LibTmux.capture_bytes', 0, 'save-buffer', 'save-buffer', ['libtmux-controlbuffercleanuperror-buffer']],
     ['LibTmux.capture_bytes', 1, 'capture-pane -N', 'capture-pane', []],
   ] as const)('renders %s overload %i command %s as one native destination', async (id, overload, label, command, partials) => {
@@ -126,7 +127,7 @@ describe('contextual tmux command mentions', () => {
       ['py', 'libtmux.Server.run_shell', 'run-shell'],
       ['py', 'libtmux.Server.set_buffer', 'set-buffer'],
       ['go', 'tmux.Pane.Resize', 'resize-pane'],
-      ['rs', 'control.Event.Message', 'display-message'],
+      ['rs', 'libtmux_core.control.Event.Message', 'display-message'],
     ]
     for (const [port, id, command] of cases) {
       const model = API_MODELS[port]

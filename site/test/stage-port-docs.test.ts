@@ -515,8 +515,8 @@ describe('staged port guide links', () => {
     const root = '/pr-93/en/csharp/v0.0.0-alpha.18/reference/'
     const result = linkSnapshotDepths(original, csharpModel.symbols, root)
     const depths = [...original.matchAll(/^- Required depth: `([^`]+)`$/gm)].map((match) => match[1])
-    expect(depths).toHaveLength(27)
-    expect(depths.filter((value) => value === 'Windows')).toHaveLength(7)
+    expect(depths).toHaveLength(43)
+    expect(depths.filter((value) => value === 'Windows')).toHaveLength(14)
     for (const value of new Set(depths)) {
       const symbol = csharpModel.symbols.find((entry) => entry.id === `LibTmux.SnapshotDepth.${value}`)!
       expect(result.split(`- Required depth: [\`${value}\`](${root}${symbol.slug}/)`).length - 1)
@@ -525,7 +525,7 @@ describe('staged port guide links', () => {
     expect(result.replace(/\[(`[^`]+`)\]\([^\n)]+\)/g, '$1')).toBe(original)
     const staged = stagedPortGuides('fsharp', fsharpGuides).get('fsharp/guides/supported-query-fields/index.md')!
     expect(staged.match(/- Required depth: \[`[^`]+`\]\([^\n)]+\/reference\/libtmux-snapshotdepth-[^/]+\/\)/g))
-      .toHaveLength(27)
+      .toHaveLength(43)
     expect(staged).not.toContain('/libtmux-fsharp-sessionspec-windows/')
   })
 

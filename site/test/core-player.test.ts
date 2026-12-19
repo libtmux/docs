@@ -249,7 +249,7 @@ describe('the other programs of Go\'s landing page', () => {
 
   it('draws a frame for each step, tmux before the first call being frame 0', async () => {
     const { capability } = (await playableCapability('go', 'run-applications', run))!
-    expect(coreFrames(capability).map((frame) => frame.done)).toEqual([0, 1, 2, 3, 4, 5, 6])
+    expect(coreFrames(capability).map((frame) => frame.done)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18])
   })
 
   it('shows a program with no Error handling or Cleanup as one view of itself', () => {
@@ -372,17 +372,18 @@ describe('the frames the player draws', () => {
 
   it('name the window that came and went inside Run', async () => {
     const run = (await coreRecordingFor('go'))!.capabilities['run-applications']!
-    const index = run.steps.findIndex((step) => step.label === 'Session.Run')
-    expect(stepNote(run.steps[index]!, run.steps[index - 1]!.tmux)).toBe('tmux after Session.Run: unchanged. tmux held window @1 while the call ran and removed it before it returned.')
+    const index = run.steps.findIndex((step) => step.label === 'Session.RunProgram')
+    expect(stepNote(run.steps[index]!, run.steps[index - 1]!.tmux)).toBe('tmux after Session.RunProgram: unchanged. tmux held window @1 while the call ran and removed it before it returned.')
   })
 })
 
 describe('what a step shows of what it returned', () => {
   const step = (returned: unknown) => ({ returned }) as Parameters<typeof returnedShown>[0]
 
-  // Rust's send-keys reads a 24-row pane back, 20 of them blank, and its results box reserves the tallest result, so the blank rows are counted, not drawn.
-  it('ends a pane capture at its last line with text and counts the blank strings left out, while Copy keeps the whole value', async () => {
-    const capture = (await coreRecordingFor('rs'))!.capabilities['send-keys']!.steps.find((candidate) => Array.isArray(candidate.returned) && candidate.returned.length === 24)!
+  // A 24-row pane read back, 20 of them blank, as Rust's send-keys captured it before it waited with Pane::wait_until. A results box
+  // reserves the tallest result, so the blank rows are counted, not drawn.
+  it('ends a pane capture at its last line with text and counts the blank strings left out, while Copy keeps the whole value', () => {
+    const capture = step(["api-ready> printf '\\nC-c is text\\n'", '', 'C-c is text', 'api-ready>', ...Array<string>(20).fill('')])
     const { text, more } = returnedShown(capture)
     expect([more, JSON.parse(text)], 'the blank tail is gone and nothing before it').toEqual([20, (capture.returned as string[]).slice(0, 4)])
     expect(JSON.parse(returnedText(capture)), 'what Copy copies').toEqual(capture.returned)
@@ -1175,8 +1176,9 @@ describe('what a call changed in tmux', () => {
     const same = stepNamed(lua, 'Pane:send_keys')
     expect(tmuxChanges(same.before, same.step.tmux)).toEqual({ marks: { windows: [], panes: [], labels: [], sessions: [] }, phrases: [] })
     const go = (await coreRecordingFor('go'))!.capabilities['run-applications']!
-    const streamed = stepNamed(go, 'Running.StreamTo')
-    expect(tmuxChanges(streamed.before, streamed.step.tmux).phrases).toEqual(['closed window 1:sh'])
+    // The first Wait is the one for the program Kill stopped, and it removes that program's window.
+    const streamed = stepNamed(go, 'Running.Wait')
+    expect(tmuxChanges(streamed.before, streamed.step.tmux).phrases).toEqual(['closed window 1:cat'])
     const killed = stepNamed(go, 'Session.Kill')
     expect(tmuxChanges(killed.before, killed.step.tmux).phrases, 'the session takes its windows with it').toEqual(['closed session libtmux-run'])
   })
@@ -1228,8 +1230,8 @@ describe('what a call did to its panes\' contents', () => {
     const sent = stepNamed(fsharp, 'Pane.sendAndWait')
     expect(stepChanges(sent.step, sent.before)).toEqual({ marks: { windows: [], panes: ['%1'], labels: [], sessions: [] }, phrases: ['sent keys to pane %1', 'read pane %1'] })
     const go = (await coreRecordingFor('go'))!.capabilities['run-applications']!
-    const ran = stepNamed(go, 'Session.Run')
-    expect(paneActivity(ran.step).ran, 'Run respawned the pane of the window it held').toEqual(['%1'])
+    const ran = stepNamed(go, 'Session.RunProgram')
+    expect(paneActivity(ran.step).ran, 'RunProgram respawned the pane of the window it held').toEqual(['%1'])
     expect(stepChanges(ran.step, ran.before).phrases, 'that window was gone when Run returned').toEqual([])
     expect(stepNote(ran.step, ran.before)).toMatch(/: unchanged\. tmux held window @1/)
   })

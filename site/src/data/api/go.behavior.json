@@ -1,7 +1,7 @@
 {
  "port": "go",
  "repo": "libtmux/libtmux-go",
- "revision": "3997274373dcc5b30435ecdc8ced2ceba7d2e11f",
+ "revision": "3d8b11604468cec07c029775e6cdc8126161bd6d",
  "symbols": {
   "tmux.Client.ResolveAttachment": {
    "behavior": {
@@ -332,7 +332,7 @@
      "text": "Cancellation after writing returns [ErrOutcomeUnknown] with the context error while the client drains through the boundary before reuse.",
      "source": {
       "file": "tmux/control_request.go",
-      "line": 121
+      "line": 122
      },
      "origin": "doc comment"
     },
@@ -340,19 +340,37 @@
      "text": "A transport failure returns any frames proven before the failure together with [ErrOutcomeUnknown].",
      "source": {
       "file": "tmux/control_request.go",
-      "line": 122
+      "line": 123
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "boundedBy": {
-     "line": 121,
+     "line": 122,
      "text": "frames. Cancellation after writing returns [ErrOutcomeUnknown] with the"
     },
     "errors": {
-     "line": 122,
+     "line": 123,
      "text": "context error while the client drains through the boundary before reuse. A"
+    }
+   }
+  },
+  "tmux.Server.PinDaemon": {
+   "behavior": {
+    "errors": {
+     "text": "Operations that need the daemon fail once it exits.",
+     "source": {
+      "file": "tmux/control_socket.go",
+      "line": 17
+     },
+     "origin": "doc comment"
+    }
+   },
+   "evidence": {
+    "errors": {
+     "line": 17,
+     "text": "Release removes the alias and leaves the daemon running. Operations that"
     }
    }
   },
@@ -421,14 +439,14 @@
      "text": "Malformed or unknown notifications yield their error and iteration continues. Every other error ends the stream after being yielded, including the [ErrControlStreamLost] or [os.ErrClosed] error [ControlClient.NextNotification] reports at a natural end, both of which match [ErrControlClosed].",
      "source": {
       "file": "tmux/control_stream.go",
-      "line": 97
+      "line": 114
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "errors": {
-     "line": 97,
+     "line": 114,
      "text": "Malformed or unknown notifications yield their error and iteration continues."
     }
    }
@@ -549,7 +567,7 @@
   "tmux.Server.ShowEnvironment": {
    "behavior": {
     "errors": {
-     "text": "Completed command failures return an empty map unless strict errors are enabled.",
+     "text": "Completed command failures return a redacted [CommandError].",
      "source": {
       "file": "tmux/environment.go",
       "line": 104
@@ -560,14 +578,14 @@
    "evidence": {
     "errors": {
      "line": 104,
-     "text": "Completed command failures return an empty map unless strict errors are enabled."
+     "text": "Completed command failures return a redacted [CommandError]."
     }
    }
   },
   "tmux.Session.ShowEnvironment": {
    "behavior": {
     "errors": {
-     "text": "Completed command failures return an empty map unless strict errors are enabled.",
+     "text": "Completed command failures return a redacted [CommandError].",
      "source": {
       "file": "tmux/environment.go",
       "line": 157
@@ -578,25 +596,7 @@
    "evidence": {
     "errors": {
      "line": 157,
-     "text": "Completed command failures return an empty map unless strict errors are enabled."
-    }
-   }
-  },
-  "tmux.Ptr": {
-   "behavior": {
-    "ownership": {
-     "text": "Ptr performs no validation or ownership transfer.",
-     "source": {
-      "file": "tmux/filter.go",
-      "line": 29
-     },
-     "origin": "doc comment"
-    }
-   },
-   "evidence": {
-    "ownership": {
-     "line": 29,
-     "text": "alias their referenced data. Ptr performs no validation or ownership transfer."
+     "text": "Completed command failures return a redacted [CommandError]."
     }
    }
   },
@@ -732,14 +732,14 @@
      "text": "Failures, including [ErrNoServer], remain errors rather than empty results.",
      "source": {
       "file": "tmux/hierarchy.go",
-      "line": 15
+      "line": 23
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "errors": {
-     "line": 15,
+     "line": 23,
      "text": "Windows materializes one record per winlink. Failures, including"
     }
    }
@@ -750,14 +750,14 @@
      "text": "Failures, including [ErrNoServer], remain errors rather than empty results.",
      "source": {
       "file": "tmux/hierarchy.go",
-      "line": 25
+      "line": 39
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "errors": {
-     "line": 25,
+     "line": 39,
      "text": "Panes materializes pane records for every winlink. Failures, including"
     }
    }
@@ -768,14 +768,14 @@
      "text": "Failures, including [ErrNoServer], remain errors rather than empty results.",
      "source": {
       "file": "tmux/hierarchy.go",
-      "line": 35
+      "line": 55
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "errors": {
-     "line": 35,
+     "line": 55,
      "text": "Clients materializes attached clients. Failures, including [ErrNoServer],"
     }
    }
@@ -1485,10 +1485,10 @@
   "tmux.Server.Kill": {
    "behavior": {
     "completion": {
-     "text": "tmux leaves the socket file in place, so cleanup that waits for the path to disappear does not finish.",
+     "text": "Kill waits for that gap to close, and reports a daemon still accepting connections ten seconds later.",
      "source": {
       "file": "tmux/lifecycle_kill.go",
-      "line": 48
+      "line": 49
      },
      "origin": "doc comment"
     },
@@ -1496,7 +1496,7 @@
      "text": "Transport or context errors can be delivery-ambiguous; no rollback is attempted.",
      "source": {
       "file": "tmux/lifecycle_kill.go",
-      "line": 45
+      "line": 54
      },
      "origin": "doc comment"
     },
@@ -1504,7 +1504,7 @@
      "text": "After a completed failed kill, a liveness probe makes repeated calls harmless when no daemon answers.",
      "source": {
       "file": "tmux/lifecycle_kill.go",
-      "line": 44
+      "line": 53
      },
      "origin": "doc comment"
     },
@@ -1512,26 +1512,26 @@
      "text": "Use [Server.IsAlive] to observe the daemon, and remove a socket path this process chose itself.",
      "source": {
       "file": "tmux/lifecycle_kill.go",
-      "line": 49
+      "line": 58
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "completion": {
-     "line": 48,
-     "text": "tmux leaves the socket file in place, so cleanup that waits for the path to"
+     "line": 49,
+     "text": "fails with \"server exited unexpectedly\" instead of starting a new one. Kill"
     },
     "boundedBy": {
-     "line": 45,
-     "text": "repeated calls harmless when no daemon answers. Transport or context errors"
+     "line": 54,
+     "text": "when no daemon answers. Transport or context errors can be"
     },
     "errors": {
-     "line": 44,
-     "text": "panes, and clients. After a completed failed kill, a liveness probe makes"
+     "line": 53,
+     "text": "After a completed failed kill, a liveness probe makes repeated calls harmless"
     },
     "transport": {
-     "line": 49,
+     "line": 58,
      "text": "disappear does not finish. Use [Server.IsAlive] to observe the daemon, and"
     }
    }
@@ -1542,14 +1542,14 @@
      "text": "Transport and context errors are delivery-ambiguous.",
      "source": {
       "file": "tmux/lifecycle_kill.go",
-      "line": 94
+      "line": 161
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "boundedBy": {
-     "line": 94,
+     "line": 161,
      "text": "without stderr are ignored. Transport and context errors are delivery-ambiguous."
     }
    }
@@ -1560,14 +1560,14 @@
      "text": "Transport errors are delivery-ambiguous.",
      "source": {
       "file": "tmux/lifecycle_kill.go",
-      "line": 111
+      "line": 178
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "errors": {
-     "line": 111,
+     "line": 178,
      "text": "Transport errors are delivery-ambiguous. Kill is equivalent to"
     }
    }
@@ -1578,7 +1578,7 @@
      "text": "Transport errors are delivery-ambiguous.",
      "source": {
       "file": "tmux/lifecycle_kill.go",
-      "line": 128
+      "line": 195
      },
      "origin": "doc comment"
     },
@@ -1586,17 +1586,17 @@
      "tmux": "3.7",
      "source": {
       "file": "tmux/lifecycle_kill.go",
-      "line": 124
+      "line": 191
      }
     }
    },
    "evidence": {
     "errors": {
-     "line": 128,
+     "line": 195,
      "text": "a [CommandError]; nonzero exits without stderr are ignored. Transport errors"
     },
     "requires": {
-     "line": 124,
+     "line": 191,
      "text": "also destroyed. Group destroys the receiver's group and requires tmux 3.7;"
     }
    }
@@ -1607,14 +1607,14 @@
      "text": "Transport errors are delivery-ambiguous.",
      "source": {
       "file": "tmux/lifecycle_kill.go",
-      "line": 187
+      "line": 254
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "errors": {
-     "line": 187,
+     "line": 254,
      "text": "stderr are ignored. Transport errors are delivery-ambiguous."
     }
    }
@@ -1625,14 +1625,14 @@
      "text": "A [SessionID] does not change, which is why the records this package hands back carry one and [Server.Session] takes one; a name is what a person types and what a workspace file records.",
      "source": {
       "file": "tmux/lookup.go",
-      "line": 29
+      "line": 30
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "mutation": {
-     "line": 29,
+     "line": 30,
      "text": "long as it keeps it. A [SessionID] does not change, which is why the records"
     }
    }
@@ -1739,20 +1739,207 @@
     }
    }
   },
+  "tmux.ServerOptionValues.ClearOnAttach": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 2078
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 2078,
+     "text": "Available as FLAG since tmux 3.8; set it with [ServerOptionEditor.SetClearOnAttach]."
+    }
+   }
+  },
   "tmux.ServerOptionValues.CodepointWidths": {
    "behavior": {
     "requires": {
      "tmux": "3.6",
      "source": {
       "file": "tmux/option_generated.go",
-      "line": 1851
+      "line": 2082
      }
     }
    },
    "evidence": {
     "requires": {
-     "line": 1851,
-     "text": "Available as STRING since tmux 3.6; set it with [Server.SetCodepointWidths]."
+     "line": 2082,
+     "text": "Available as STRING since tmux 3.6; set it with [ServerOptionEditor.SetCodepointWidths]."
+    }
+   }
+  },
+  "tmux.ServerOptionValues.DarkThemeBlack": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 2098
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 2098,
+     "text": "Available as STRING since tmux 3.8; set it with [ServerOptionEditor.SetDarkThemeBlack]."
+    }
+   }
+  },
+  "tmux.ServerOptionValues.DarkThemeBlue": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 2102
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 2102,
+     "text": "Available as STRING since tmux 3.8; set it with [ServerOptionEditor.SetDarkThemeBlue]."
+    }
+   }
+  },
+  "tmux.ServerOptionValues.DarkThemeCyan": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 2106
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 2106,
+     "text": "Available as STRING since tmux 3.8; set it with [ServerOptionEditor.SetDarkThemeCyan]."
+    }
+   }
+  },
+  "tmux.ServerOptionValues.DarkThemeDarkGrey": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 2110
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 2110,
+     "text": "Available as STRING since tmux 3.8; set it with [ServerOptionEditor.SetDarkThemeDarkGrey]."
+    }
+   }
+  },
+  "tmux.ServerOptionValues.DarkThemeGreen": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 2114
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 2114,
+     "text": "Available as STRING since tmux 3.8; set it with [ServerOptionEditor.SetDarkThemeGreen]."
+    }
+   }
+  },
+  "tmux.ServerOptionValues.DarkThemeLightGrey": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 2118
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 2118,
+     "text": "Available as STRING since tmux 3.8; set it with [ServerOptionEditor.SetDarkThemeLightGrey]."
+    }
+   }
+  },
+  "tmux.ServerOptionValues.DarkThemeMagenta": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 2122
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 2122,
+     "text": "Available as STRING since tmux 3.8; set it with [ServerOptionEditor.SetDarkThemeMagenta]."
+    }
+   }
+  },
+  "tmux.ServerOptionValues.DarkThemeRed": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 2126
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 2126,
+     "text": "Available as STRING since tmux 3.8; set it with [ServerOptionEditor.SetDarkThemeRed]."
+    }
+   }
+  },
+  "tmux.ServerOptionValues.DarkThemeWhite": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 2130
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 2130,
+     "text": "Available as STRING since tmux 3.8; set it with [ServerOptionEditor.SetDarkThemeWhite]."
+    }
+   }
+  },
+  "tmux.ServerOptionValues.DarkThemeYellow": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 2134
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 2134,
+     "text": "Available as STRING since tmux 3.8; set it with [ServerOptionEditor.SetDarkThemeYellow]."
     }
    }
   },
@@ -1762,14 +1949,14 @@
      "tmux": "3.6",
      "source": {
       "file": "tmux/option_generated.go",
-      "line": 1867
+      "line": 2138
      }
     }
    },
    "evidence": {
     "requires": {
-     "line": 1867,
-     "text": "Available as COMMAND since tmux 3.6; set it with [Server.SetDefaultClientCommand]."
+     "line": 2138,
+     "text": "Available as COMMAND since tmux 3.6; set it with [ServerOptionEditor.SetDefaultClientCommand]."
     }
    }
   },
@@ -1779,14 +1966,14 @@
      "tmux": "3.5",
      "source": {
       "file": "tmux/option_generated.go",
-      "line": 1895
+      "line": 2166
      }
     }
    },
    "evidence": {
     "requires": {
-     "line": 1895,
-     "text": "Available as CHOICE since tmux 3.5 (choices: \"csi-u\", \"xterm\"); set it with [Server.SetExtendedKeysFormat]."
+     "line": 2166,
+     "text": "Available as CHOICE since tmux 3.5 (choices: \"csi-u\", \"xterm\"); set it with [ServerOptionEditor.SetExtendedKeysFormat]."
     }
    }
   },
@@ -1796,14 +1983,14 @@
      "tmux": "3.7",
      "source": {
       "file": "tmux/option_generated.go",
-      "line": 1905
+      "line": 2176
      }
     }
    },
    "evidence": {
     "requires": {
-     "line": 1905,
-     "text": "Available as CHOICE since tmux 3.7 (choices: \"off\", \"buffer\", \"request\", \"both\"); set it with [Server.SetGetClipboard]."
+     "line": 2176,
+     "text": "Available as CHOICE since tmux 3.7 (choices: \"off\", \"buffer\", \"request\", \"both\"); set it with [ServerOptionEditor.SetGetClipboard]."
     }
    }
   },
@@ -1813,14 +2000,184 @@
      "tmux": "3.6",
      "source": {
       "file": "tmux/option_generated.go",
-      "line": 1913
+      "line": 2184
      }
     }
    },
    "evidence": {
     "requires": {
-     "line": 1913,
-     "text": "Available as NUMBER since tmux 3.6; set it with [Server.SetInputBufferSize]."
+     "line": 2184,
+     "text": "Available as NUMBER since tmux 3.6; set it with [ServerOptionEditor.SetInputBufferSize]."
+    }
+   }
+  },
+  "tmux.ServerOptionValues.LightThemeBlack": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 2188
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 2188,
+     "text": "Available as STRING since tmux 3.8; set it with [ServerOptionEditor.SetLightThemeBlack]."
+    }
+   }
+  },
+  "tmux.ServerOptionValues.LightThemeBlue": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 2192
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 2192,
+     "text": "Available as STRING since tmux 3.8; set it with [ServerOptionEditor.SetLightThemeBlue]."
+    }
+   }
+  },
+  "tmux.ServerOptionValues.LightThemeCyan": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 2196
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 2196,
+     "text": "Available as STRING since tmux 3.8; set it with [ServerOptionEditor.SetLightThemeCyan]."
+    }
+   }
+  },
+  "tmux.ServerOptionValues.LightThemeDarkGrey": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 2200
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 2200,
+     "text": "Available as STRING since tmux 3.8; set it with [ServerOptionEditor.SetLightThemeDarkGrey]."
+    }
+   }
+  },
+  "tmux.ServerOptionValues.LightThemeGreen": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 2204
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 2204,
+     "text": "Available as STRING since tmux 3.8; set it with [ServerOptionEditor.SetLightThemeGreen]."
+    }
+   }
+  },
+  "tmux.ServerOptionValues.LightThemeLightGrey": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 2208
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 2208,
+     "text": "Available as STRING since tmux 3.8; set it with [ServerOptionEditor.SetLightThemeLightGrey]."
+    }
+   }
+  },
+  "tmux.ServerOptionValues.LightThemeMagenta": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 2212
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 2212,
+     "text": "Available as STRING since tmux 3.8; set it with [ServerOptionEditor.SetLightThemeMagenta]."
+    }
+   }
+  },
+  "tmux.ServerOptionValues.LightThemeRed": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 2216
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 2216,
+     "text": "Available as STRING since tmux 3.8; set it with [ServerOptionEditor.SetLightThemeRed]."
+    }
+   }
+  },
+  "tmux.ServerOptionValues.LightThemeWhite": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 2220
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 2220,
+     "text": "Available as STRING since tmux 3.8; set it with [ServerOptionEditor.SetLightThemeWhite]."
+    }
+   }
+  },
+  "tmux.ServerOptionValues.LightThemeYellow": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 2224
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 2224,
+     "text": "Available as STRING since tmux 3.8; set it with [ServerOptionEditor.SetLightThemeYellow]."
     }
    }
   },
@@ -1830,14 +2187,31 @@
      "tmux": "3.5",
      "source": {
       "file": "tmux/option_generated.go",
-      "line": 1921
+      "line": 2232
      }
     }
    },
    "evidence": {
     "requires": {
-     "line": 1921,
-     "text": "Available as NUMBER since tmux 3.5; set it with [Server.SetPrefixTimeout]."
+     "line": 2232,
+     "text": "Available as NUMBER since tmux 3.5; set it with [ServerOptionEditor.SetPrefixTimeout]."
+    }
+   }
+  },
+  "tmux.ServerOptionValues.Theme": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 2258
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 2258,
+     "text": "Available as CHOICE since tmux 3.8 (choices: \"detect\", \"terminal\", \"light\", \"dark\"); set it with [ServerOptionEditor.SetTheme]."
     }
    }
   },
@@ -1847,14 +2221,14 @@
      "tmux": "3.6",
      "source": {
       "file": "tmux/option_generated.go",
-      "line": 1952
+      "line": 2267
      }
     }
    },
    "evidence": {
     "requires": {
-     "line": 1952,
-     "text": "Available as FLAG since tmux 3.6; set it with [Server.SetVariationSelectorAlwaysWide]."
+     "line": 2267,
+     "text": "Available as FLAG since tmux 3.6; set it with [ServerOptionEditor.SetVariationSelectorAlwaysWide]."
     }
    }
   },
@@ -1864,14 +2238,14 @@
      "tmux": "3.4",
      "source": {
       "file": "tmux/option_generated.go",
-      "line": 2105
+      "line": 2465
      }
     }
    },
    "evidence": {
     "requires": {
-     "line": 2105,
-     "text": "Available as FLAG; CHOICE since tmux 3.4 (choices: \"off\", \"on\", \"keep-last\", \"keep-group\"); set it with [Session.SetDestroyUnattached] or [GlobalSessionScope.SetDestroyUnattached]."
+     "line": 2465,
+     "text": "Available as FLAG; CHOICE since tmux 3.4 (choices: \"off\", \"on\", \"keep-last\", \"keep-group\"); set it with [SessionOptionEditor.SetDestroyUnattached]."
     }
    }
   },
@@ -1881,14 +2255,65 @@
      "tmux": "3.4",
      "source": {
       "file": "tmux/option_generated.go",
-      "line": 2111
+      "line": 2471
      }
     }
    },
    "evidence": {
     "requires": {
-     "line": 2111,
-     "text": "Available as CHOICE (choices: \"off\", \"on\", \"no-detached\"); CHOICE since tmux 3.4 (choices: \"off\", \"on\", \"no-detached\", \"previous\", \"next\"); set it with [Session.SetDetachOnDestroy] or [GlobalSessionScope.SetDetachOnDestroy]."
+     "line": 2471,
+     "text": "Available as CHOICE (choices: \"off\", \"on\", \"no-detached\"); CHOICE since tmux 3.4 (choices: \"off\", \"on\", \"no-detached\", \"previous\", \"next\"); set it with [SessionOptionEditor.SetDetachOnDestroy]."
+    }
+   }
+  },
+  "tmux.SessionOptionValues.DisplayPanesActiveColour": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 2475
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 2475,
+     "text": "Available as COLOUR before tmux 3.8; set it with [SessionOptionEditor.SetDisplayPanesActiveColour]."
+    }
+   }
+  },
+  "tmux.SessionOptionValues.DisplayPanesColour": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 2481
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 2481,
+     "text": "Available as COLOUR before tmux 3.8; set it with [SessionOptionEditor.SetDisplayPanesColour]."
+    }
+   }
+  },
+  "tmux.SessionOptionValues.DisplayPanesTime": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 2485
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 2485,
+     "text": "Available as NUMBER before tmux 3.8; set it with [SessionOptionEditor.SetDisplayPanesTime]."
     }
    }
   },
@@ -1898,14 +2323,14 @@
      "tmux": "3.7",
      "source": {
       "file": "tmux/option_generated.go",
-      "line": 2133
+      "line": 2493
      }
     }
    },
    "evidence": {
     "requires": {
-     "line": 2133,
-     "text": "Available as FLAG since tmux 3.7; set it with [Session.SetFocusFollowsMouse] or [GlobalSessionScope.SetFocusFollowsMouse]."
+     "line": 2493,
+     "text": "Available as FLAG since tmux 3.7; set it with [SessionOptionEditor.SetFocusFollowsMouse]."
     }
    }
   },
@@ -1915,14 +2340,14 @@
      "tmux": "3.6",
      "source": {
       "file": "tmux/option_generated.go",
-      "line": 2141
+      "line": 2501
      }
     }
    },
    "evidence": {
     "requires": {
-     "line": 2141,
-     "text": "Available as NUMBER since tmux 3.6; set it with [Session.SetInitialRepeatTime] or [GlobalSessionScope.SetInitialRepeatTime]."
+     "line": 2501,
+     "text": "Available as NUMBER since tmux 3.6; set it with [SessionOptionEditor.SetInitialRepeatTime]."
     }
    }
   },
@@ -1932,14 +2357,14 @@
      "tmux": "3.7",
      "source": {
       "file": "tmux/option_generated.go",
-      "line": 2164
+      "line": 2524
      }
     }
    },
    "evidence": {
     "requires": {
-     "line": 2164,
-     "text": "Available as STRING since tmux 3.7; set it with [Session.SetMessageFormat] or [GlobalSessionScope.SetMessageFormat]."
+     "line": 2524,
+     "text": "Available as STRING since tmux 3.7; set it with [SessionOptionEditor.SetMessageFormat]."
     }
    }
   },
@@ -1949,123 +2374,21 @@
      "tmux": "3.4",
      "source": {
       "file": "tmux/option_generated.go",
-      "line": 2168
+      "line": 2528
      }
     }
    },
    "evidence": {
     "requires": {
-     "line": 2168,
-     "text": "Available as CHOICE since tmux 3.4 (choices: \"0\", \"1\", \"2\", \"3\", \"4\"); set it with [Session.SetMessageLine] or [GlobalSessionScope.SetMessageLine]."
+     "line": 2528,
+     "text": "Available as CHOICE since tmux 3.4 (choices: \"0\", \"1\", \"2\", \"3\", \"4\"); set it with [SessionOptionEditor.SetMessageLine]."
     }
    }
   },
-  "tmux.SessionOptionValues.PromptCommandCursorStyle": {
+  "tmux.SessionOptionValues.PromptCommandCursorColour": {
    "behavior": {
     "requires": {
-     "tmux": "3.7",
-     "source": {
-      "file": "tmux/option_generated.go",
-      "line": 2189
-     }
-    }
-   },
-   "evidence": {
-    "requires": {
-     "line": 2189,
-     "text": "Available as CHOICE since tmux 3.7 (choices: \"default\", \"blinking-block\", \"block\", \"blinking-underline\", \"underline\", \"blinking-bar\", \"bar\"); set it with [Session.SetPromptCommandCursorStyle] or [GlobalSessionScope.SetPromptCommandCursorStyle]."
-    }
-   }
-  },
-  "tmux.SessionOptionValues.PromptCursorColour": {
-   "behavior": {
-    "requires": {
-     "tmux": "3.6",
-     "source": {
-      "file": "tmux/option_generated.go",
-      "line": 2195
-     }
-    }
-   },
-   "evidence": {
-    "requires": {
-     "line": 2195,
-     "text": "Available as COLOUR since tmux 3.6; set it with [Session.SetPromptCursorColour] or [GlobalSessionScope.SetPromptCursorColour]."
-    }
-   }
-  },
-  "tmux.SessionOptionValues.PromptCursorStyle": {
-   "behavior": {
-    "requires": {
-     "tmux": "3.6",
-     "source": {
-      "file": "tmux/option_generated.go",
-      "line": 2199
-     }
-    }
-   },
-   "evidence": {
-    "requires": {
-     "line": 2199,
-     "text": "Available as CHOICE since tmux 3.6 (choices: \"default\", \"blinking-block\", \"block\", \"blinking-underline\", \"underline\", \"blinking-bar\", \"bar\"); set it with [Session.SetPromptCursorStyle] or [GlobalSessionScope.SetPromptCursorStyle]."
-    }
-   }
-  },
-  "tmux.WindowOptionValues.AllowPassthrough": {
-   "behavior": {
-    "requires": {
-     "tmux": "3.4",
-     "source": {
-      "file": "tmux/option_generated.go",
-      "line": 2513
-     }
-    }
-   },
-   "evidence": {
-    "requires": {
-     "line": 2513,
-     "text": "Available as FLAG; CHOICE since tmux 3.4 (choices: \"off\", \"on\", \"all\"); set it with [Window.SetAllowPassthrough] or [GlobalWindowScope.SetAllowPassthrough]."
-    }
-   }
-  },
-  "tmux.WindowOptionValues.AllowSetTitle": {
-   "behavior": {
-    "requires": {
-     "tmux": "3.5",
-     "source": {
-      "file": "tmux/option_generated.go",
-      "line": 2523
-     }
-    }
-   },
-   "evidence": {
-    "requires": {
-     "line": 2523,
-     "text": "Available as FLAG since tmux 3.5; set it with [Window.SetAllowSetTitle] or [GlobalWindowScope.SetAllowSetTitle]."
-    }
-   }
-  },
-  "tmux.WindowOptionValues.ClockModeStyle": {
-   "behavior": {
-    "requires": {
-     "tmux": "3.6",
-     "source": {
-      "file": "tmux/option_generated.go",
-      "line": 2545
-     }
-    }
-   },
-   "evidence": {
-    "requires": {
-     "line": 2545,
-     "text": "Available as CHOICE (choices: \"12\", \"24\"); CHOICE since tmux 3.6 (choices: \"12\", \"24\", \"12-with-seconds\", \"24-with-seconds\"); set it with [Window.SetClockModeStyle] or [GlobalWindowScope.SetClockModeStyle]."
-    }
-   }
-  },
-  "tmux.WindowOptionValues.CopyModeCurrentLineNumberStyle": {
-   "behavior": {
-    "requires": {
-     "tmux": "3.7",
+     "tmux": "3.8",
      "source": {
       "file": "tmux/option_generated.go",
       "line": 2549
@@ -2075,7 +2398,160 @@
    "evidence": {
     "requires": {
      "line": 2549,
-     "text": "Available as STRING since tmux 3.7; set it with [Window.SetCopyModeCurrentLineNumberStyle] or [GlobalWindowScope.SetCopyModeCurrentLineNumberStyle]."
+     "text": "Available as STRING since tmux 3.8; set it with [SessionOptionEditor.SetPromptCommandCursorColour]."
+    }
+   }
+  },
+  "tmux.SessionOptionValues.PromptCommandCursorStyle": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.7",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 2555
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 2555,
+     "text": "Available as CHOICE since tmux 3.7 (choices: \"default\", \"blinking-block\", \"block\", \"blinking-underline\", \"underline\", \"blinking-bar\", \"bar\"); set it with [SessionOptionEditor.SetPromptCommandCursorStyle]."
+    }
+   }
+  },
+  "tmux.SessionOptionValues.PromptCursorColour": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.6",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 2561
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 2561,
+     "text": "Available as COLOUR since tmux 3.6; STRING since tmux 3.8; set it with [SessionOptionEditor.SetPromptCursorColour]."
+    }
+   }
+  },
+  "tmux.SessionOptionValues.PromptCursorStyle": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.6",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 2565
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 2565,
+     "text": "Available as CHOICE since tmux 3.6 (choices: \"default\", \"blinking-block\", \"block\", \"blinking-underline\", \"underline\", \"blinking-bar\", \"bar\"); set it with [SessionOptionEditor.SetPromptCursorStyle]."
+    }
+   }
+  },
+  "tmux.WindowOptionValues.AllowPassthrough": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.4",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 2891
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 2891,
+     "text": "Available as FLAG; CHOICE since tmux 3.4 (choices: \"off\", \"on\", \"all\"); set it with [WindowOptionEditor.SetAllowPassthrough]."
+    }
+   }
+  },
+  "tmux.WindowOptionValues.AllowSetTitle": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.5",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 2901
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 2901,
+     "text": "Available as FLAG since tmux 3.5; set it with [WindowOptionEditor.SetAllowSetTitle]."
+    }
+   }
+  },
+  "tmux.WindowOptionValues.ClockModeColour": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 2919
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 2919,
+     "text": "Available as COLOUR; STRING since tmux 3.8; set it with [WindowOptionEditor.SetClockModeColour]."
+    }
+   }
+  },
+  "tmux.WindowOptionValues.ClockModeStyle": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.6",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 2923
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 2923,
+     "text": "Available as CHOICE (choices: \"12\", \"24\"); CHOICE since tmux 3.6 (choices: \"12\", \"24\", \"12-with-seconds\", \"24-with-seconds\"); set it with [WindowOptionEditor.SetClockModeStyle]."
+    }
+   }
+  },
+  "tmux.WindowOptionValues.CopyModeCurrentLineNumberStyle": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.7",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 2927
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 2927,
+     "text": "Available as STRING since tmux 3.7; set it with [WindowOptionEditor.SetCopyModeCurrentLineNumberStyle]."
+    }
+   }
+  },
+  "tmux.WindowOptionValues.CopyModeCurrentLineStyle": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 2934
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 2934,
+     "text": "Available as STRING since tmux 3.8; set it with [WindowOptionEditor.SetCopyModeCurrentLineStyle]."
     }
    }
   },
@@ -2085,14 +2561,14 @@
      "tmux": "3.7",
      "source": {
       "file": "tmux/option_generated.go",
-      "line": 2563
+      "line": 2948
      }
     }
    },
    "evidence": {
     "requires": {
-     "line": 2563,
-     "text": "Available as STRING since tmux 3.7; set it with [Window.SetCopyModeLineNumberStyle] or [GlobalWindowScope.SetCopyModeLineNumberStyle]."
+     "line": 2948,
+     "text": "Available as STRING since tmux 3.7; set it with [WindowOptionEditor.SetCopyModeLineNumberStyle]."
     }
    }
   },
@@ -2102,14 +2578,14 @@
      "tmux": "3.7",
      "source": {
       "file": "tmux/option_generated.go",
-      "line": 2570
+      "line": 2955
      }
     }
    },
    "evidence": {
     "requires": {
-     "line": 2570,
-     "text": "Available as CHOICE since tmux 3.7 (choices: \"off\", \"default\", \"absolute\", \"relative\", \"hybrid\"); set it with [Window.SetCopyModeLineNumbers] or [GlobalWindowScope.SetCopyModeLineNumbers]."
+     "line": 2955,
+     "text": "Available as CHOICE since tmux 3.7 (choices: \"off\", \"default\", \"absolute\", \"relative\", \"hybrid\"); set it with [WindowOptionEditor.SetCopyModeLineNumbers]."
     }
    }
   },
@@ -2119,14 +2595,14 @@
      "tmux": "3.6",
      "source": {
       "file": "tmux/option_generated.go",
-      "line": 2586
+      "line": 2971
      }
     }
    },
    "evidence": {
     "requires": {
-     "line": 2586,
-     "text": "Available as STRING since tmux 3.6; set it with [Window.SetCopyModePositionFormat] or [GlobalWindowScope.SetCopyModePositionFormat]."
+     "line": 2971,
+     "text": "Available as STRING since tmux 3.6; set it with [WindowOptionEditor.SetCopyModePositionFormat]."
     }
    }
   },
@@ -2136,14 +2612,14 @@
      "tmux": "3.6",
      "source": {
       "file": "tmux/option_generated.go",
-      "line": 2592
+      "line": 2977
      }
     }
    },
    "evidence": {
     "requires": {
-     "line": 2592,
-     "text": "Available as STRING since tmux 3.6; set it with [Window.SetCopyModePositionStyle] or [GlobalWindowScope.SetCopyModePositionStyle]."
+     "line": 2977,
+     "text": "Available as STRING since tmux 3.6; set it with [WindowOptionEditor.SetCopyModePositionStyle]."
     }
    }
   },
@@ -2153,14 +2629,116 @@
      "tmux": "3.6",
      "source": {
       "file": "tmux/option_generated.go",
-      "line": 2599
+      "line": 2984
      }
     }
    },
    "evidence": {
     "requires": {
-     "line": 2599,
-     "text": "Available as STRING since tmux 3.6; set it with [Window.SetCopyModeSelectionStyle] or [GlobalWindowScope.SetCopyModeSelectionStyle]."
+     "line": 2984,
+     "text": "Available as STRING since tmux 3.6; set it with [WindowOptionEditor.SetCopyModeSelectionStyle]."
+    }
+   }
+  },
+  "tmux.WindowOptionValues.CursorColour": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 2991
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 2991,
+     "text": "Available as COLOUR; STRING since tmux 3.8; set it with [WindowOptionEditor.SetCursorColour]."
+    }
+   }
+  },
+  "tmux.WindowOptionValues.DisplayPanesActiveColour": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 2999
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 2999,
+     "text": "Available as STRING since tmux 3.8; set it with [WindowOptionEditor.SetDisplayPanesActiveColour]."
+    }
+   }
+  },
+  "tmux.WindowOptionValues.DisplayPanesBorderStyle": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 3005
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 3005,
+     "text": "Available as STRING since tmux 3.8; set it with [WindowOptionEditor.SetDisplayPanesBorderStyle]."
+    }
+   }
+  },
+  "tmux.WindowOptionValues.DisplayPanesColour": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 3012
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 3012,
+     "text": "Available as STRING since tmux 3.8; set it with [WindowOptionEditor.SetDisplayPanesColour]."
+    }
+   }
+  },
+  "tmux.WindowOptionValues.DisplayPanesFormat": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 3016
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 3016,
+     "text": "Available as STRING since tmux 3.8; set it with [WindowOptionEditor.SetDisplayPanesFormat]."
+    }
+   }
+  },
+  "tmux.WindowOptionValues.DisplayPanesTime": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 3020
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 3020,
+     "text": "Available as NUMBER since tmux 3.8; set it with [WindowOptionEditor.SetDisplayPanesTime]."
     }
    }
   },
@@ -2170,14 +2748,14 @@
      "tmux": "3.4",
      "source": {
       "file": "tmux/option_generated.go",
-      "line": 2626
+      "line": 3036
      }
     }
    },
    "evidence": {
     "requires": {
-     "line": 2626,
-     "text": "Available as CHOICE since tmux 3.4 (choices: \"single\", \"double\", \"heavy\", \"simple\", \"rounded\", \"padded\", \"none\"); set it with [Window.SetMenuBorderLines] or [GlobalWindowScope.SetMenuBorderLines]."
+     "line": 3036,
+     "text": "Available as CHOICE since tmux 3.4 (choices: \"single\", \"double\", \"heavy\", \"simple\", \"rounded\", \"padded\", \"none\"); set it with [WindowOptionEditor.SetMenuBorderLines]."
     }
    }
   },
@@ -2187,14 +2765,14 @@
      "tmux": "3.4",
      "source": {
       "file": "tmux/option_generated.go",
-      "line": 2630
+      "line": 3040
      }
     }
    },
    "evidence": {
     "requires": {
-     "line": 2630,
-     "text": "Available as STRING since tmux 3.4; set it with [Window.SetMenuBorderStyle] or [GlobalWindowScope.SetMenuBorderStyle]."
+     "line": 3040,
+     "text": "Available as STRING since tmux 3.4; set it with [WindowOptionEditor.SetMenuBorderStyle]."
     }
    }
   },
@@ -2204,14 +2782,14 @@
      "tmux": "3.4",
      "source": {
       "file": "tmux/option_generated.go",
-      "line": 2635
+      "line": 3045
      }
     }
    },
    "evidence": {
     "requires": {
-     "line": 2635,
-     "text": "Available as STRING since tmux 3.4; set it with [Window.SetMenuSelectedStyle] or [GlobalWindowScope.SetMenuSelectedStyle]."
+     "line": 3045,
+     "text": "Available as STRING since tmux 3.4; set it with [WindowOptionEditor.SetMenuSelectedStyle]."
     }
    }
   },
@@ -2221,14 +2799,14 @@
      "tmux": "3.4",
      "source": {
       "file": "tmux/option_generated.go",
-      "line": 2640
+      "line": 3050
      }
     }
    },
    "evidence": {
     "requires": {
-     "line": 2640,
-     "text": "Available as STRING since tmux 3.4; set it with [Window.SetMenuStyle] or [GlobalWindowScope.SetMenuStyle]."
+     "line": 3050,
+     "text": "Available as STRING since tmux 3.4; set it with [WindowOptionEditor.SetMenuStyle]."
     }
    }
   },
@@ -2238,14 +2816,14 @@
      "tmux": "3.7",
      "source": {
       "file": "tmux/option_generated.go",
-      "line": 2674
+      "line": 3084
      }
     }
    },
    "evidence": {
     "requires": {
-     "line": 2674,
-     "text": "Available as STRING; STRING since tmux 3.7; set it with [Window.SetPaneActiveBorderStyle] or [GlobalWindowScope.SetPaneActiveBorderStyle]."
+     "line": 3084,
+     "text": "Available as STRING; STRING since tmux 3.7; set it with [WindowOptionEditor.SetPaneActiveBorderStyle]."
     }
    }
   },
@@ -2255,14 +2833,31 @@
      "tmux": "3.6",
      "source": {
       "file": "tmux/option_generated.go",
-      "line": 2695
+      "line": 3105
      }
     }
    },
    "evidence": {
     "requires": {
-     "line": 2695,
-     "text": "Available as CHOICE (choices: \"single\", \"double\", \"heavy\", \"simple\", \"number\"); CHOICE since tmux 3.6 (choices: \"single\", \"double\", \"heavy\", \"simple\", \"number\", \"spaces\"); set it with [Window.SetPaneBorderLines] or [GlobalWindowScope.SetPaneBorderLines]."
+     "line": 3105,
+     "text": "Available as CHOICE (choices: \"single\", \"double\", \"heavy\", \"simple\", \"number\"); CHOICE since tmux 3.6 (choices: \"single\", \"double\", \"heavy\", \"simple\", \"number\", \"spaces\"); CHOICE since tmux 3.8 (choices: \"single\", \"double\", \"heavy\", \"simple\", \"number\", \"spaces\", \"none\"); set it with [WindowOptionEditor.SetPaneBorderLines]."
+    }
+   }
+  },
+  "tmux.WindowOptionValues.PaneBorderStatus": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 3109
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 3109,
+     "text": "Available as CHOICE (choices: \"off\", \"top\", \"bottom\"); CHOICE since tmux 3.8 (choices: \"off\", \"top\", \"bottom\", \"top-floating\", \"bottom-floating\"); set it with [WindowOptionEditor.SetPaneBorderStatus]."
     }
    }
   },
@@ -2272,14 +2867,14 @@
      "tmux": "3.7",
      "source": {
       "file": "tmux/option_generated.go",
-      "line": 2705
+      "line": 3115
      }
     }
    },
    "evidence": {
     "requires": {
-     "line": 2705,
-     "text": "Available as STRING; STRING since tmux 3.7; set it with [Window.SetPaneBorderStyle] or [GlobalWindowScope.SetPaneBorderStyle]."
+     "line": 3115,
+     "text": "Available as STRING; STRING since tmux 3.7; set it with [WindowOptionEditor.SetPaneBorderStyle]."
     }
    }
   },
@@ -2289,14 +2884,14 @@
      "tmux": "3.6",
      "source": {
       "file": "tmux/option_generated.go",
-      "line": 2715
+      "line": 3125
      }
     }
    },
    "evidence": {
     "requires": {
-     "line": 2715,
-     "text": "Available as CHOICE since tmux 3.6 (choices: \"off\", \"modal\", \"on\"); set it with [Window.SetPaneScrollbars] or [GlobalWindowScope.SetPaneScrollbars]."
+     "line": 3125,
+     "text": "Available as CHOICE since tmux 3.6 (choices: \"off\", \"modal\", \"on\"); CHOICE since tmux 3.8 (choices: \"off\", \"modal\", \"on\", \"auto-hide\"); set it with [WindowOptionEditor.SetPaneScrollbars]."
     }
    }
   },
@@ -2306,14 +2901,14 @@
      "tmux": "3.6",
      "source": {
       "file": "tmux/option_generated.go",
-      "line": 2719
+      "line": 3129
      }
     }
    },
    "evidence": {
     "requires": {
-     "line": 2719,
-     "text": "Available as CHOICE since tmux 3.6 (choices: \"right\", \"left\"); set it with [Window.SetPaneScrollbarsPosition] or [GlobalWindowScope.SetPaneScrollbarsPosition]."
+     "line": 3129,
+     "text": "Available as CHOICE since tmux 3.6 (choices: \"right\", \"left\"); set it with [WindowOptionEditor.SetPaneScrollbarsPosition]."
     }
    }
   },
@@ -2323,14 +2918,31 @@
      "tmux": "3.6",
      "source": {
       "file": "tmux/option_generated.go",
-      "line": 2725
+      "line": 3135
      }
     }
    },
    "evidence": {
     "requires": {
-     "line": 2725,
-     "text": "Available as STRING since tmux 3.6; set it with [Window.SetPaneScrollbarsStyle] or [GlobalWindowScope.SetPaneScrollbarsStyle]."
+     "line": 3135,
+     "text": "Available as STRING since tmux 3.6; set it with [WindowOptionEditor.SetPaneScrollbarsStyle]."
+    }
+   }
+  },
+  "tmux.WindowOptionValues.PaneScrollbarsTimeout": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 3140
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 3140,
+     "text": "Available as NUMBER since tmux 3.8; set it with [WindowOptionEditor.SetPaneScrollbarsTimeout]."
     }
    }
   },
@@ -2340,14 +2952,14 @@
      "tmux": "3.6",
      "source": {
       "file": "tmux/option_generated.go",
-      "line": 2730
+      "line": 3146
      }
     }
    },
    "evidence": {
     "requires": {
-     "line": 2730,
-     "text": "Available as STRING since tmux 3.6; set it with [Window.SetPaneStatusCurrentStyle] or [GlobalWindowScope.SetPaneStatusCurrentStyle]."
+     "line": 3146,
+     "text": "Available as STRING since tmux 3.6; set it with [WindowOptionEditor.SetPaneStatusCurrentStyle]."
     }
    }
   },
@@ -2357,24 +2969,24 @@
      "tmux": "3.6",
      "source": {
       "file": "tmux/option_generated.go",
-      "line": 2737
+      "line": 3153
      }
     }
    },
    "evidence": {
     "requires": {
-     "line": 2737,
-     "text": "Available as STRING since tmux 3.6; set it with [Window.SetPaneStatusStyle] or [GlobalWindowScope.SetPaneStatusStyle]."
+     "line": 3153,
+     "text": "Available as STRING since tmux 3.6; set it with [WindowOptionEditor.SetPaneStatusStyle]."
     }
    }
   },
   "tmux.WindowOptionValues.RemainOnExit": {
    "behavior": {
     "errors": {
-     "text": "Available as CHOICE (choices: \"off\", \"on\", \"failed\"); CHOICE since tmux 3.7 (choices: \"off\", \"on\", \"failed\", \"key\"); set it with [Window.SetRemainOnExit] or [GlobalWindowScope.SetRemainOnExit].",
+     "text": "Available as CHOICE (choices: \"off\", \"on\", \"failed\"); CHOICE since tmux 3.7 (choices: \"off\", \"on\", \"failed\", \"key\"); CHOICE since tmux 3.8 (choices: \"off\", \"on\", \"failed\", \"key\", \"failed-key\"); set it with [WindowOptionEditor.SetRemainOnExit].",
      "source": {
       "file": "tmux/option_generated.go",
-      "line": 2758
+      "line": 3174
      },
      "origin": "doc comment"
     },
@@ -2382,18 +2994,18 @@
      "tmux": "3.7",
      "source": {
       "file": "tmux/option_generated.go",
-      "line": 2758
+      "line": 3174
      }
     }
    },
    "evidence": {
     "errors": {
-     "line": 2758,
-     "text": "Available as CHOICE (choices: \"off\", \"on\", \"failed\"); CHOICE since tmux 3.7 (choices: \"off\", \"on\", \"failed\", \"key\"); set it with [Window.SetRemainOnExit] or [GlobalWindowScope.SetRemainOnExit]."
+     "line": 3174,
+     "text": "Available as CHOICE (choices: \"off\", \"on\", \"failed\"); CHOICE since tmux 3.7 (choices: \"off\", \"on\", \"failed\", \"key\"); CHOICE since tmux 3.8 (choices: \"off\", \"on\", \"failed\", \"key\", \"failed-key\"); set it with [WindowOptionEditor.SetRemainOnExit]."
     },
     "requires": {
-     "line": 2758,
-     "text": "Available as CHOICE (choices: \"off\", \"on\", \"failed\"); CHOICE since tmux 3.7 (choices: \"off\", \"on\", \"failed\", \"key\"); set it with [Window.SetRemainOnExit] or [GlobalWindowScope.SetRemainOnExit]."
+     "line": 3174,
+     "text": "Available as CHOICE (choices: \"off\", \"on\", \"failed\"); CHOICE since tmux 3.7 (choices: \"off\", \"on\", \"failed\", \"key\"); CHOICE since tmux 3.8 (choices: \"off\", \"on\", \"failed\", \"key\", \"failed-key\"); set it with [WindowOptionEditor.SetRemainOnExit]."
     }
    }
   },
@@ -2403,14 +3015,14 @@
      "tmux": "3.6",
      "source": {
       "file": "tmux/option_generated.go",
-      "line": 2770
+      "line": 3186
      }
     }
    },
    "evidence": {
     "requires": {
-     "line": 2770,
-     "text": "Available as STRING since tmux 3.6; set it with [Window.SetSessionStatusCurrentStyle] or [GlobalWindowScope.SetSessionStatusCurrentStyle]."
+     "line": 3186,
+     "text": "Available as STRING since tmux 3.6; set it with [WindowOptionEditor.SetSessionStatusCurrentStyle]."
     }
    }
   },
@@ -2420,14 +3032,31 @@
      "tmux": "3.6",
      "source": {
       "file": "tmux/option_generated.go",
-      "line": 2777
+      "line": 3193
      }
     }
    },
    "evidence": {
     "requires": {
-     "line": 2777,
-     "text": "Available as STRING since tmux 3.6; set it with [Window.SetSessionStatusStyle] or [GlobalWindowScope.SetSessionStatusStyle]."
+     "line": 3193,
+     "text": "Available as STRING since tmux 3.6; set it with [WindowOptionEditor.SetSessionStatusStyle]."
+    }
+   }
+  },
+  "tmux.WindowOptionValues.SwitchModeMatchStyle": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 3198
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 3198,
+     "text": "Available as STRING since tmux 3.8; set it with [WindowOptionEditor.SetSwitchModeMatchStyle]."
     }
    }
   },
@@ -2437,14 +3066,31 @@
      "tmux": "3.6",
      "source": {
       "file": "tmux/option_generated.go",
-      "line": 2786
+      "line": 3207
      }
     }
    },
    "evidence": {
     "requires": {
-     "line": 2786,
-     "text": "Available as NUMBER since tmux 3.6; set it with [Window.SetTiledLayoutMaxColumns] or [GlobalWindowScope.SetTiledLayoutMaxColumns]."
+     "line": 3207,
+     "text": "Available as NUMBER since tmux 3.6; set it with [WindowOptionEditor.SetTiledLayoutMaxColumns]."
+    }
+   }
+  },
+  "tmux.WindowOptionValues.TreeModeBorderStyle": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 3213
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 3213,
+     "text": "Available as STRING since tmux 3.8; set it with [WindowOptionEditor.SetTreeModeBorderStyle]."
     }
    }
   },
@@ -2454,14 +3100,14 @@
      "tmux": "3.7",
      "source": {
       "file": "tmux/option_generated.go",
-      "line": 2792
+      "line": 3218
      }
     }
    },
    "evidence": {
     "requires": {
-     "line": 2792,
-     "text": "Available as STRING since tmux 3.7; set it with [Window.SetTreeModePreviewFormat] or [GlobalWindowScope.SetTreeModePreviewFormat]."
+     "line": 3218,
+     "text": "Available as STRING since tmux 3.7; set it with [WindowOptionEditor.SetTreeModePreviewFormat]."
     }
    }
   },
@@ -2471,14 +3117,31 @@
      "tmux": "3.7",
      "source": {
       "file": "tmux/option_generated.go",
-      "line": 2798
+      "line": 3224
      }
     }
    },
    "evidence": {
     "requires": {
-     "line": 2798,
-     "text": "Available as STRING since tmux 3.7; set it with [Window.SetTreeModePreviewStyle] or [GlobalWindowScope.SetTreeModePreviewStyle]."
+     "line": 3224,
+     "text": "Available as STRING since tmux 3.7; set it with [WindowOptionEditor.SetTreeModePreviewStyle]."
+    }
+   }
+  },
+  "tmux.WindowOptionValues.TreeModeSelectionStyle": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 3229
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 3229,
+     "text": "Available as STRING since tmux 3.8; set it with [WindowOptionEditor.SetTreeModeSelectionStyle]."
     }
    }
   },
@@ -2488,14 +3151,14 @@
      "tmux": "3.7",
      "source": {
       "file": "tmux/option_generated.go",
-      "line": 2808
+      "line": 3241
      }
     }
    },
    "evidence": {
     "requires": {
-     "line": 2808,
-     "text": "Available as STRING since tmux 3.7; set it with [Window.SetWindowPaneCurrentStatusFormat] or [GlobalWindowScope.SetWindowPaneCurrentStatusFormat]."
+     "line": 3241,
+     "text": "Available as STRING since tmux 3.7; set it with [WindowOptionEditor.SetWindowPaneCurrentStatusFormat]."
     }
    }
   },
@@ -2505,14 +3168,14 @@
      "tmux": "3.7",
      "source": {
       "file": "tmux/option_generated.go",
-      "line": 2814
+      "line": 3247
      }
     }
    },
    "evidence": {
     "requires": {
-     "line": 2814,
-     "text": "Available as STRING since tmux 3.7; set it with [Window.SetWindowPaneStatusFormat] or [GlobalWindowScope.SetWindowPaneStatusFormat]."
+     "line": 3247,
+     "text": "Available as STRING since tmux 3.7; set it with [WindowOptionEditor.SetWindowPaneStatusFormat]."
     }
    }
   },
@@ -2522,14 +3185,14 @@
      "tmux": "3.4",
      "source": {
       "file": "tmux/option_generated.go",
-      "line": 3068
+      "line": 3524
      }
     }
    },
    "evidence": {
     "requires": {
-     "line": 3068,
-     "text": "Available as FLAG; CHOICE since tmux 3.4 (choices: \"off\", \"on\", \"all\"); set it with [Pane.SetAllowPassthrough]."
+     "line": 3524,
+     "text": "Available as FLAG; CHOICE since tmux 3.4 (choices: \"off\", \"on\", \"all\"); set it with [PaneOptionEditor.SetAllowPassthrough]."
     }
    }
   },
@@ -2539,14 +3202,14 @@
      "tmux": "3.5",
      "source": {
       "file": "tmux/option_generated.go",
-      "line": 3076
+      "line": 3532
      }
     }
    },
    "evidence": {
     "requires": {
-     "line": 3076,
-     "text": "Available as FLAG since tmux 3.5; set it with [Pane.SetAllowSetTitle]."
+     "line": 3532,
+     "text": "Available as FLAG since tmux 3.5; set it with [PaneOptionEditor.SetAllowSetTitle]."
     }
    }
   },
@@ -2556,14 +3219,31 @@
      "tmux": "3.6",
      "source": {
       "file": "tmux/option_generated.go",
-      "line": 3084
+      "line": 3540
      }
     }
    },
    "evidence": {
     "requires": {
-     "line": 3084,
-     "text": "Available as STRING since tmux 3.6; set it with [Pane.SetCopyModePositionFormat]."
+     "line": 3540,
+     "text": "Available as STRING since tmux 3.6; set it with [PaneOptionEditor.SetCopyModePositionFormat]."
+    }
+   }
+  },
+  "tmux.PaneOptionValues.CursorColour": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 3546
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 3546,
+     "text": "Available as COLOUR; STRING since tmux 3.8; set it with [PaneOptionEditor.SetCursorColour]."
     }
    }
   },
@@ -2573,14 +3253,48 @@
      "tmux": "3.7",
      "source": {
       "file": "tmux/option_generated.go",
-      "line": 3098
+      "line": 3554
      }
     }
    },
    "evidence": {
     "requires": {
-     "line": 3098,
-     "text": "Available as STRING since tmux 3.7; set it with [Pane.SetPaneActiveBorderStyle]."
+     "line": 3554,
+     "text": "Available as STRING since tmux 3.7; set it with [PaneOptionEditor.SetPaneActiveBorderStyle]."
+    }
+   }
+  },
+  "tmux.PaneOptionValues.PaneBorderLines": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 3563
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 3563,
+     "text": "Available as CHOICE since tmux 3.8 (choices: \"single\", \"double\", \"heavy\", \"simple\", \"number\", \"spaces\", \"none\"); set it with [PaneOptionEditor.SetPaneBorderLines]."
+    }
+   }
+  },
+  "tmux.PaneOptionValues.PaneBorderStatus": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 3567
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 3567,
+     "text": "Available as CHOICE since tmux 3.8 (choices: \"off\", \"top\", \"bottom\", \"top-floating\", \"bottom-floating\"); set it with [PaneOptionEditor.SetPaneBorderStatus]."
     }
    }
   },
@@ -2590,14 +3304,14 @@
      "tmux": "3.7",
      "source": {
       "file": "tmux/option_generated.go",
-      "line": 3107
+      "line": 3571
      }
     }
    },
    "evidence": {
     "requires": {
-     "line": 3107,
-     "text": "Available as STRING since tmux 3.7; set it with [Pane.SetPaneBorderStyle]."
+     "line": 3571,
+     "text": "Available as STRING since tmux 3.7; set it with [PaneOptionEditor.SetPaneBorderStyle]."
     }
    }
   },
@@ -2607,24 +3321,24 @@
      "tmux": "3.6",
      "source": {
       "file": "tmux/option_generated.go",
-      "line": 3117
+      "line": 3581
      }
     }
    },
    "evidence": {
     "requires": {
-     "line": 3117,
-     "text": "Available as STRING since tmux 3.6; set it with [Pane.SetPaneScrollbarsStyle]."
+     "line": 3581,
+     "text": "Available as STRING since tmux 3.6; set it with [PaneOptionEditor.SetPaneScrollbarsStyle]."
     }
    }
   },
   "tmux.PaneOptionValues.RemainOnExit": {
    "behavior": {
     "errors": {
-     "text": "Available as CHOICE (choices: \"off\", \"on\", \"failed\"); CHOICE since tmux 3.7 (choices: \"off\", \"on\", \"failed\", \"key\"); set it with [Pane.SetRemainOnExit].",
+     "text": "Available as CHOICE (choices: \"off\", \"on\", \"failed\"); CHOICE since tmux 3.7 (choices: \"off\", \"on\", \"failed\", \"key\"); CHOICE since tmux 3.8 (choices: \"off\", \"on\", \"failed\", \"key\", \"failed-key\"); set it with [PaneOptionEditor.SetRemainOnExit].",
      "source": {
       "file": "tmux/option_generated.go",
-      "line": 3122
+      "line": 3586
      },
      "origin": "doc comment"
     },
@@ -2632,18 +3346,35 @@
      "tmux": "3.7",
      "source": {
       "file": "tmux/option_generated.go",
-      "line": 3122
+      "line": 3586
      }
     }
    },
    "evidence": {
     "errors": {
-     "line": 3122,
-     "text": "Available as CHOICE (choices: \"off\", \"on\", \"failed\"); CHOICE since tmux 3.7 (choices: \"off\", \"on\", \"failed\", \"key\"); set it with [Pane.SetRemainOnExit]."
+     "line": 3586,
+     "text": "Available as CHOICE (choices: \"off\", \"on\", \"failed\"); CHOICE since tmux 3.7 (choices: \"off\", \"on\", \"failed\", \"key\"); CHOICE since tmux 3.8 (choices: \"off\", \"on\", \"failed\", \"key\", \"failed-key\"); set it with [PaneOptionEditor.SetRemainOnExit]."
     },
     "requires": {
-     "line": 3122,
-     "text": "Available as CHOICE (choices: \"off\", \"on\", \"failed\"); CHOICE since tmux 3.7 (choices: \"off\", \"on\", \"failed\", \"key\"); set it with [Pane.SetRemainOnExit]."
+     "line": 3586,
+     "text": "Available as CHOICE (choices: \"off\", \"on\", \"failed\"); CHOICE since tmux 3.7 (choices: \"off\", \"on\", \"failed\", \"key\"); CHOICE since tmux 3.8 (choices: \"off\", \"on\", \"failed\", \"key\", \"failed-key\"); set it with [PaneOptionEditor.SetRemainOnExit]."
+    }
+   }
+  },
+  "tmux.PaneOptionValues.SwitchModeMatchStyle": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 3598
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 3598,
+     "text": "Available as STRING since tmux 3.8; set it with [PaneOptionEditor.SetSwitchModeMatchStyle]."
     }
    }
   },
@@ -2653,14 +3384,82 @@
      "tmux": "3.7",
      "source": {
       "file": "tmux/option_generated.go",
-      "line": 3138
+      "line": 3607
      }
     }
    },
    "evidence": {
     "requires": {
-     "line": 3138,
-     "text": "Available as STRING since tmux 3.7; set it with [Pane.SetTreeModePreviewFormat]."
+     "line": 3607,
+     "text": "Available as STRING since tmux 3.7; set it with [PaneOptionEditor.SetTreeModePreviewFormat]."
+    }
+   }
+  },
+  "tmux.ServerHookValues.AfterQueue": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 3855
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 3855,
+     "text": "Available as COMMAND before tmux 3.8."
+    }
+   }
+  },
+  "tmux.ServerHookValues.AfterSwapWindow": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 3978
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 3978,
+     "text": "Available as COMMAND since tmux 3.8."
+    }
+   }
+  },
+  "tmux.ServerHookValues.ClientClosed": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 4015
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 4015,
+     "text": "Available as COMMAND since tmux 3.8."
+    }
+   }
+  },
+  "tmux.ServerHookValues.ClientCreated": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 4020
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 4020,
+     "text": "Available as COMMAND since tmux 3.8."
     }
    }
   },
@@ -2670,13 +3469,13 @@
      "tmux": "3.6",
      "source": {
       "file": "tmux/option_generated.go",
-      "line": 3527
+      "line": 4025
      }
     }
    },
    "evidence": {
     "requires": {
-     "line": 3527,
+     "line": 4025,
      "text": "Available as COMMAND since tmux 3.6."
     }
    }
@@ -2687,13 +3486,13 @@
      "tmux": "3.6",
      "source": {
       "file": "tmux/option_generated.go",
-      "line": 3549
+      "line": 4047
      }
     }
    },
    "evidence": {
     "requires": {
-     "line": 3549,
+     "line": 4047,
      "text": "Available as COMMAND since tmux 3.6."
     }
    }
@@ -2704,14 +3503,133 @@
      "tmux": "3.5",
      "source": {
       "file": "tmux/option_generated.go",
-      "line": 3568
+      "line": 4066
      }
     }
    },
    "evidence": {
     "requires": {
-     "line": 3568,
+     "line": 4066,
      "text": "Available as COMMAND since tmux 3.5."
+    }
+   }
+  },
+  "tmux.ServerHookValues.MarkedPaneChanged": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 4071
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 4071,
+     "text": "Available as COMMAND since tmux 3.8."
+    }
+   }
+  },
+  "tmux.ServerHookValues.SessionAddedToGroup": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 4078
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 4078,
+     "text": "Available as COMMAND since tmux 3.8."
+    }
+   }
+  },
+  "tmux.ServerHookValues.SessionRemovedFromGroup": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 4095
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 4095,
+     "text": "Available as COMMAND since tmux 3.8."
+    }
+   }
+  },
+  "tmux.SessionHookValues.AfterQueue": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 4440
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 4440,
+     "text": "Available as COMMAND before tmux 3.8."
+    }
+   }
+  },
+  "tmux.SessionHookValues.AfterSwapWindow": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 4563
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 4563,
+     "text": "Available as COMMAND since tmux 3.8."
+    }
+   }
+  },
+  "tmux.SessionHookValues.ClientClosed": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 4600
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 4600,
+     "text": "Available as COMMAND since tmux 3.8."
+    }
+   }
+  },
+  "tmux.SessionHookValues.ClientCreated": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 4605
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 4605,
+     "text": "Available as COMMAND since tmux 3.8."
     }
    }
   },
@@ -2721,13 +3639,13 @@
      "tmux": "3.6",
      "source": {
       "file": "tmux/option_generated.go",
-      "line": 4056
+      "line": 4610
      }
     }
    },
    "evidence": {
     "requires": {
-     "line": 4056,
+     "line": 4610,
      "text": "Available as COMMAND since tmux 3.6."
     }
    }
@@ -2738,13 +3656,13 @@
      "tmux": "3.6",
      "source": {
       "file": "tmux/option_generated.go",
-      "line": 4078
+      "line": 4632
      }
     }
    },
    "evidence": {
     "requires": {
-     "line": 4078,
+     "line": 4632,
      "text": "Available as COMMAND since tmux 3.6."
     }
    }
@@ -2755,229 +3673,702 @@
      "tmux": "3.5",
      "source": {
       "file": "tmux/option_generated.go",
-      "line": 4097
+      "line": 4651
      }
     }
    },
    "evidence": {
     "requires": {
-     "line": 4097,
+     "line": 4651,
      "text": "Available as COMMAND since tmux 3.5."
     }
    }
   },
-  "tmux.Server.SetCodepointWidths": {
+  "tmux.SessionHookValues.MarkedPaneChanged": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 4656
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 4656,
+     "text": "Available as COMMAND since tmux 3.8."
+    }
+   }
+  },
+  "tmux.SessionHookValues.SessionAddedToGroup": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 4663
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 4663,
+     "text": "Available as COMMAND since tmux 3.8."
+    }
+   }
+  },
+  "tmux.SessionHookValues.SessionRemovedFromGroup": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 4680
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 4680,
+     "text": "Available as COMMAND since tmux 3.8."
+    }
+   }
+  },
+  "tmux.WindowHookValues.PaneActivity": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 4877
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 4877,
+     "text": "Available as COMMAND since tmux 3.8."
+    }
+   }
+  },
+  "tmux.WindowHookValues.PaneBell": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 4882
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 4882,
+     "text": "Available as COMMAND since tmux 3.8."
+    }
+   }
+  },
+  "tmux.WindowHookValues.PaneCommandFinished": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 4887
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 4887,
+     "text": "Available as COMMAND since tmux 3.8."
+    }
+   }
+  },
+  "tmux.WindowHookValues.PaneCommandStarted": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 4894
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 4894,
+     "text": "Available as COMMAND since tmux 3.8."
+    }
+   }
+  },
+  "tmux.WindowHookValues.PaneCreated": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 4901
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 4901,
+     "text": "Available as COMMAND since tmux 3.8."
+    }
+   }
+  },
+  "tmux.WindowHookValues.PaneModeEntered": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 4933
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 4933,
+     "text": "Available as COMMAND since tmux 3.8."
+    }
+   }
+  },
+  "tmux.WindowHookValues.PaneModeExited": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 4940
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 4940,
+     "text": "Available as COMMAND since tmux 3.8."
+    }
+   }
+  },
+  "tmux.WindowHookValues.PaneMoved": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 4945
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 4945,
+     "text": "Available as COMMAND since tmux 3.8."
+    }
+   }
+  },
+  "tmux.WindowHookValues.PanePromptClosed": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 4950
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 4950,
+     "text": "Available as COMMAND since tmux 3.8."
+    }
+   }
+  },
+  "tmux.WindowHookValues.PanePromptOpened": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 4957
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 4957,
+     "text": "Available as COMMAND since tmux 3.8."
+    }
+   }
+  },
+  "tmux.WindowHookValues.PaneResized": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 4964
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 4964,
+     "text": "Available as COMMAND since tmux 3.8."
+    }
+   }
+  },
+  "tmux.WindowHookValues.PaneShellPrompt": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 4976
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 4976,
+     "text": "Available as COMMAND since tmux 3.8."
+    }
+   }
+  },
+  "tmux.WindowHookValues.WindowClosed": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 4990
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 4990,
+     "text": "Available as COMMAND since tmux 3.8."
+    }
+   }
+  },
+  "tmux.WindowHookValues.WindowCreated": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 4995
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 4995,
+     "text": "Available as COMMAND since tmux 3.8."
+    }
+   }
+  },
+  "tmux.WindowHookValues.WindowUnzoomed": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 5024
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 5024,
+     "text": "Available as COMMAND since tmux 3.8."
+    }
+   }
+  },
+  "tmux.WindowHookValues.WindowZoomed": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 5029
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 5029,
+     "text": "Available as COMMAND since tmux 3.8."
+    }
+   }
+  },
+  "tmux.PaneHookValues.PaneActivity": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 5122
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 5122,
+     "text": "Available as COMMAND since tmux 3.8."
+    }
+   }
+  },
+  "tmux.PaneHookValues.PaneBell": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 5127
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 5127,
+     "text": "Available as COMMAND since tmux 3.8."
+    }
+   }
+  },
+  "tmux.PaneHookValues.PaneCommandFinished": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 5132
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 5132,
+     "text": "Available as COMMAND since tmux 3.8."
+    }
+   }
+  },
+  "tmux.PaneHookValues.PaneCommandStarted": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 5139
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 5139,
+     "text": "Available as COMMAND since tmux 3.8."
+    }
+   }
+  },
+  "tmux.PaneHookValues.PaneCreated": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 5146
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 5146,
+     "text": "Available as COMMAND since tmux 3.8."
+    }
+   }
+  },
+  "tmux.PaneHookValues.PaneModeEntered": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 5176
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 5176,
+     "text": "Available as COMMAND since tmux 3.8."
+    }
+   }
+  },
+  "tmux.PaneHookValues.PaneModeExited": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 5181
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 5181,
+     "text": "Available as COMMAND since tmux 3.8."
+    }
+   }
+  },
+  "tmux.PaneHookValues.PaneMoved": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 5186
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 5186,
+     "text": "Available as COMMAND since tmux 3.8."
+    }
+   }
+  },
+  "tmux.PaneHookValues.PanePromptClosed": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 5191
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 5191,
+     "text": "Available as COMMAND since tmux 3.8."
+    }
+   }
+  },
+  "tmux.PaneHookValues.PanePromptOpened": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 5198
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 5198,
+     "text": "Available as COMMAND since tmux 3.8."
+    }
+   }
+  },
+  "tmux.PaneHookValues.PaneResized": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 5205
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 5205,
+     "text": "Available as COMMAND since tmux 3.8."
+    }
+   }
+  },
+  "tmux.PaneHookValues.PaneShellPrompt": {
+   "behavior": {
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/option_generated.go",
+      "line": 5217
+     }
+    }
+   },
+   "evidence": {
+    "requires": {
+     "line": 5217,
+     "text": "Available as COMMAND since tmux 3.8."
+    }
+   }
+  },
+  "tmux.ServerOptionEditor.SetCodepointWidths": {
    "behavior": {
     "errors": {
      "text": "Replacement is not atomic: the result reports confirmed writes, and failures stop without rollback.",
      "source": {
       "file": "tmux/option_generated.go",
-      "line": 7100
+      "line": 7430
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "errors": {
-     "line": 7100,
+     "line": 7430,
      "text": "Replacement is not atomic: the result reports confirmed writes, and failures stop without rollback. Serialize concurrent replacement of the same target and option."
     }
    }
   },
-  "tmux.Server.SetCommandAlias": {
+  "tmux.ServerOptionEditor.SetCommandAlias": {
    "behavior": {
     "errors": {
      "text": "Replacement is not atomic: the result reports confirmed writes, and failures stop without rollback.",
      "source": {
       "file": "tmux/option_generated.go",
-      "line": 7109
+      "line": 7441
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "errors": {
-     "line": 7109,
+     "line": 7441,
      "text": "Replacement is not atomic: the result reports confirmed writes, and failures stop without rollback. Serialize concurrent replacement of the same target and option."
     }
    }
   },
-  "tmux.Window.SetPaneColours": {
+  "tmux.WindowOptionEditor.SetPaneColours": {
    "behavior": {
     "errors": {
      "text": "Replacement is not atomic: the result reports confirmed writes, and failures stop without rollback.",
      "source": {
       "file": "tmux/option_generated.go",
-      "line": 7118
+      "line": 7452
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "errors": {
-     "line": 7118,
+     "line": 7452,
      "text": "Replacement is not atomic: the result reports confirmed writes, and failures stop without rollback. Serialize concurrent replacement of the same target and option."
     }
    }
   },
-  "tmux.GlobalWindowScope.SetPaneColours": {
+  "tmux.PaneOptionEditor.SetPaneColours": {
    "behavior": {
     "errors": {
      "text": "Replacement is not atomic: the result reports confirmed writes, and failures stop without rollback.",
      "source": {
       "file": "tmux/option_generated.go",
-      "line": 7129
+      "line": 7463
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "errors": {
-     "line": 7129,
+     "line": 7463,
      "text": "Replacement is not atomic: the result reports confirmed writes, and failures stop without rollback. Serialize concurrent replacement of the same target and option."
     }
    }
   },
-  "tmux.Pane.SetPaneColours": {
+  "tmux.SessionOptionEditor.SetStatusFormat": {
    "behavior": {
     "errors": {
      "text": "Replacement is not atomic: the result reports confirmed writes, and failures stop without rollback.",
      "source": {
       "file": "tmux/option_generated.go",
-      "line": 7138
+      "line": 7474
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "errors": {
-     "line": 7138,
+     "line": 7474,
      "text": "Replacement is not atomic: the result reports confirmed writes, and failures stop without rollback. Serialize concurrent replacement of the same target and option."
     }
    }
   },
-  "tmux.Session.SetStatusFormat": {
+  "tmux.ServerOptionEditor.SetTerminalFeatures": {
    "behavior": {
     "errors": {
      "text": "Replacement is not atomic: the result reports confirmed writes, and failures stop without rollback.",
      "source": {
       "file": "tmux/option_generated.go",
-      "line": 7149
+      "line": 7485
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "errors": {
-     "line": 7149,
+     "line": 7485,
      "text": "Replacement is not atomic: the result reports confirmed writes, and failures stop without rollback. Serialize concurrent replacement of the same target and option."
     }
    }
   },
-  "tmux.GlobalSessionScope.SetStatusFormat": {
+  "tmux.ServerOptionEditor.SetTerminalOverrides": {
    "behavior": {
     "errors": {
      "text": "Replacement is not atomic: the result reports confirmed writes, and failures stop without rollback.",
      "source": {
       "file": "tmux/option_generated.go",
-      "line": 7160
+      "line": 7496
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "errors": {
-     "line": 7160,
+     "line": 7496,
      "text": "Replacement is not atomic: the result reports confirmed writes, and failures stop without rollback. Serialize concurrent replacement of the same target and option."
     }
    }
   },
-  "tmux.Server.SetTerminalFeatures": {
+  "tmux.SessionOptionEditor.SetUpdateEnvironment": {
    "behavior": {
     "errors": {
      "text": "Replacement is not atomic: the result reports confirmed writes, and failures stop without rollback.",
      "source": {
       "file": "tmux/option_generated.go",
-      "line": 7169
+      "line": 7507
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "errors": {
-     "line": 7169,
+     "line": 7507,
      "text": "Replacement is not atomic: the result reports confirmed writes, and failures stop without rollback. Serialize concurrent replacement of the same target and option."
     }
    }
   },
-  "tmux.Server.SetTerminalOverrides": {
+  "tmux.ServerOptionEditor.SetUserKeys": {
    "behavior": {
     "errors": {
      "text": "Replacement is not atomic: the result reports confirmed writes, and failures stop without rollback.",
      "source": {
       "file": "tmux/option_generated.go",
-      "line": 7178
+      "line": 7518
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "errors": {
-     "line": 7178,
-     "text": "Replacement is not atomic: the result reports confirmed writes, and failures stop without rollback. Serialize concurrent replacement of the same target and option."
-    }
-   }
-  },
-  "tmux.Session.SetUpdateEnvironment": {
-   "behavior": {
-    "errors": {
-     "text": "Replacement is not atomic: the result reports confirmed writes, and failures stop without rollback.",
-     "source": {
-      "file": "tmux/option_generated.go",
-      "line": 7187
-     },
-     "origin": "doc comment"
-    }
-   },
-   "evidence": {
-    "errors": {
-     "line": 7187,
-     "text": "Replacement is not atomic: the result reports confirmed writes, and failures stop without rollback. Serialize concurrent replacement of the same target and option."
-    }
-   }
-  },
-  "tmux.GlobalSessionScope.SetUpdateEnvironment": {
-   "behavior": {
-    "errors": {
-     "text": "Replacement is not atomic: the result reports confirmed writes, and failures stop without rollback.",
-     "source": {
-      "file": "tmux/option_generated.go",
-      "line": 7198
-     },
-     "origin": "doc comment"
-    }
-   },
-   "evidence": {
-    "errors": {
-     "line": 7198,
-     "text": "Replacement is not atomic: the result reports confirmed writes, and failures stop without rollback. Serialize concurrent replacement of the same target and option."
-    }
-   }
-  },
-  "tmux.Server.SetUserKeys": {
-   "behavior": {
-    "errors": {
-     "text": "Replacement is not atomic: the result reports confirmed writes, and failures stop without rollback.",
-     "source": {
-      "file": "tmux/option_generated.go",
-      "line": 7207
-     },
-     "origin": "doc comment"
-    }
-   },
-   "evidence": {
-    "errors": {
-     "line": 7207,
+     "line": 7518,
      "text": "Replacement is not atomic: the result reports confirmed writes, and failures stop without rollback. Serialize concurrent replacement of the same target and option."
     }
    }
@@ -3330,14 +4721,14 @@
      "text": "A read failure is returned rather than answered with zero values; context errors propagate.",
      "source": {
       "file": "tmux/option_read.go",
-      "line": 30
+      "line": 31
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "boundedBy": {
-     "line": 30,
+     "line": 31,
      "text": "options, including defaults. A read failure is returned rather than answered"
     }
    }
@@ -3348,14 +4739,14 @@
      "text": "A read failure is returned rather than answered with zero values; context errors propagate.",
      "source": {
       "file": "tmux/option_read.go",
-      "line": 50
+      "line": 52
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "boundedBy": {
-     "line": 50,
+     "line": 52,
      "text": "options, including defaults. A read failure is returned rather than answered"
     }
    }
@@ -3366,14 +4757,14 @@
      "text": "A read failure is returned rather than answered with zero values; context errors propagate.",
      "source": {
       "file": "tmux/option_read.go",
-      "line": 71
+      "line": 73
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "boundedBy": {
-     "line": 71,
+     "line": 73,
      "text": "stable session target, including inherited values. A read failure is returned"
     }
    }
@@ -3384,14 +4775,14 @@
      "text": "A read failure is returned rather than answered with zero values.",
      "source": {
       "file": "tmux/option_read.go",
-      "line": 96
+      "line": 99
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "errors": {
-     "line": 96,
+     "line": 99,
      "text": "session context controls tmux format evaluation. A read failure is returned"
     }
    }
@@ -3402,14 +4793,14 @@
      "text": "A read failure is returned rather than answered with zero values.",
      "source": {
       "file": "tmux/option_read.go",
-      "line": 121
+      "line": 125
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "errors": {
-     "line": 121,
+     "line": 125,
      "text": "session context controls tmux format evaluation. A read failure is returned"
     }
    }
@@ -3420,7 +4811,7 @@
      "text": "A successful string is caller-owned; ok reports presence.",
      "source": {
       "file": "tmux/option_read.go",
-      "line": 144
+      "line": 149
      },
      "origin": "doc comment"
     },
@@ -3428,18 +4819,18 @@
      "text": "Targeted reads do not use list leniency, and completed failures return a secret-safe option error.",
      "source": {
       "file": "tmux/option_read.go",
-      "line": 145
+      "line": 150
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "ownership": {
-     "line": 144,
+     "line": 149,
      "text": "RawOption returns one exact server-scope option value. A successful string is"
     },
     "errors": {
-     "line": 145,
+     "line": 150,
      "text": "caller-owned; ok reports presence. Targeted reads do not use list leniency,"
     }
    }
@@ -3450,14 +4841,14 @@
      "text": "A successful string is caller-owned, and ok reports presence.",
      "source": {
       "file": "tmux/option_read.go",
-      "line": 153
+      "line": 158
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "ownership": {
-     "line": 153,
+     "line": 158,
      "text": "RawOption returns one exact global session-option value. A"
     }
    }
@@ -3468,14 +4859,14 @@
      "text": "A successful string is caller-owned, and ok reports presence.",
      "source": {
       "file": "tmux/option_read.go",
-      "line": 164
+      "line": 169
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "ownership": {
-     "line": 164,
+     "line": 169,
      "text": "RawOption returns one exact global window-option value. A"
     }
    }
@@ -3486,14 +4877,14 @@
      "text": "A successful string is caller-owned; ok reports presence, and a completed failure is returned rather than normalized.",
      "source": {
       "file": "tmux/option_read.go",
-      "line": 176
+      "line": 181
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "ownership": {
-     "line": 176,
+     "line": 181,
      "text": "target. A successful string is caller-owned; ok reports presence, and a"
     }
    }
@@ -3504,14 +4895,14 @@
      "text": "A successful string is caller-owned; the receiver's exact linked session context controls tmux format evaluation, and a completed failure is returned.",
      "source": {
       "file": "tmux/option_read.go",
-      "line": 189
+      "line": 194
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "ownership": {
-     "line": 189,
+     "line": 194,
      "text": "A successful string is caller-owned; the receiver's exact linked session"
     }
    }
@@ -3522,14 +4913,14 @@
      "text": "A successful string is caller-owned; the receiver's exact linked session context controls tmux format evaluation, and a completed failure is returned.",
      "source": {
       "file": "tmux/option_read.go",
-      "line": 199
+      "line": 204
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "ownership": {
-     "line": 199,
+     "line": 204,
      "text": "RawOption returns one exact pane option value at this exact pane target. A"
     }
    }
@@ -3774,14 +5165,14 @@
      "text": "If tmux reports a [PaneID] before a transport or refresh failure, the partial result includes the receiver SessionID and WindowID. Other failures return zero; creation is not rolled back.",
      "source": {
       "file": "tmux/pane_create.go",
-      "line": 116
+      "line": 118
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "errors": {
-     "line": 116,
+     "line": 118,
      "text": "If tmux reports a [PaneID] before a transport or refresh failure, the partial"
     }
    }
@@ -3792,14 +5183,14 @@
      "text": "If tmux reports a [PaneID] before a transport or refresh failure, the partial result includes the receiver SessionID and WindowID. Other failures return zero; creation is not rolled back.",
      "source": {
       "file": "tmux/pane_create.go",
-      "line": 133
+      "line": 135
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "errors": {
-     "line": 133,
+     "line": 135,
      "text": "If tmux reports a [PaneID] before a transport or refresh failure, the partial"
     }
    }
@@ -3810,14 +5201,14 @@
      "text": "If tmux reports a [PaneID] before a transport or refresh failure, the partial result also contains the receiver SessionID and WindowID. Other failures return zero; creation is not rolled back.",
      "source": {
       "file": "tmux/pane_create.go",
-      "line": 303
+      "line": 305
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "errors": {
-     "line": 303,
+     "line": 305,
      "text": "If tmux reports a [PaneID] before a transport or refresh failure, the partial"
     }
    }
@@ -3828,14 +5219,14 @@
      "text": "If tmux reports a [PaneID] before a transport or refresh failure, the partial result also contains the receiver SessionID and WindowID. Other failures return zero; creation is not rolled back.",
      "source": {
       "file": "tmux/pane_create.go",
-      "line": 322
+      "line": 324
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "errors": {
-     "line": 322,
+     "line": 324,
      "text": "If tmux reports a [PaneID] before a transport or refresh failure, the partial"
     }
    }
@@ -3959,20 +5350,56 @@
     }
    }
   },
+  "tmux.Pane.Type": {
+   "behavior": {
+    "boundedBy": {
+     "text": "Transport and context errors are delivery-ambiguous.",
+     "source": {
+      "file": "tmux/pane_input.go",
+      "line": 182
+     },
+     "origin": "doc comment"
+    }
+   },
+   "evidence": {
+    "boundedBy": {
+     "line": 182,
+     "text": "Transport and context errors are delivery-ambiguous."
+    }
+   }
+  },
+  "tmux.Pane.SendLine": {
+   "behavior": {
+    "boundedBy": {
+     "text": "Enter runs as a second tmux command, so transport and context errors are delivery-ambiguous between line and Enter.",
+     "source": {
+      "file": "tmux/pane_input.go",
+      "line": 195
+     },
+     "origin": "doc comment"
+    }
+   },
+   "evidence": {
+    "boundedBy": {
+     "line": 195,
+     "text": "Enter runs as a second tmux command, so transport and context errors are"
+    }
+   }
+  },
   "tmux.Pane.Writer": {
    "behavior": {
     "completion": {
      "text": "A write returns once tmux has taken the keys, before the pane's program has read them; the program interprets what arrives.",
      "source": {
       "file": "tmux/pane_input.go",
-      "line": 279
+      "line": 308
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "completion": {
-     "line": 279,
+     "line": 308,
      "text": "A write returns once tmux has taken the keys, before the pane's program has"
     }
    }
@@ -3983,14 +5410,14 @@
      "text": "Transport errors are delivery-ambiguous.",
      "source": {
       "file": "tmux/pane_input.go",
-      "line": 344
+      "line": 376
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "errors": {
-     "line": 344,
+     "line": 376,
      "text": "for every mutation. Transport errors are delivery-ambiguous."
     }
    }
@@ -4001,14 +5428,14 @@
      "text": "Unsupported PrefixKey values fail before execution. A completed command produces a [CommandError] only when tmux writes stderr; the library-created error retains only the exit code.",
      "source": {
       "file": "tmux/pane_input.go",
-      "line": 390
+      "line": 422
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "errors": {
-     "line": 390,
+     "line": 422,
      "text": "Unsupported PrefixKey values fail before execution. A completed command"
     }
    }
@@ -4019,14 +5446,14 @@
      "text": "A transport error may leave the text delivered without Enter.",
      "source": {
       "file": "tmux/pane_input.go",
-      "line": 481
+      "line": 513
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "errors": {
-     "line": 481,
+     "line": 513,
      "text": "A transport error may leave the text delivered without Enter."
     }
    }
@@ -4037,14 +5464,14 @@
      "text": "Transport errors are delivery-ambiguous.",
      "source": {
       "file": "tmux/pane_input.go",
-      "line": 490
+      "line": 522
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "errors": {
-     "line": 490,
+     "line": 522,
      "text": "nonzero exits without stderr are ignored. Transport errors are"
     }
    }
@@ -4450,18 +5877,18 @@
   "tmux.Session.ResolveActiveWindow": {
    "behavior": {
     "errors": {
-     "text": "It returns [SnapshotLookupError] cardinality errors.",
+     "text": "It returns [SnapshotLookupError] cardinality errors, which match [ErrNotFound] or [ErrSnapshotAmbiguous].",
      "source": {
       "file": "tmux/relations.go",
-      "line": 82
+      "line": 85
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "errors": {
-     "line": 82,
-     "text": "exact active winlink. It returns [SnapshotLookupError] cardinality errors."
+     "line": 85,
+     "text": "well. It returns [SnapshotLookupError] cardinality errors, which match"
     }
    }
   },
@@ -4471,14 +5898,14 @@
      "text": "It returns [SnapshotLookupError] cardinality errors, which match [ErrNotFound] when nothing was found.",
      "source": {
       "file": "tmux/relations.go",
-      "line": 93
+      "line": 112
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "errors": {
-     "line": 93,
+     "line": 112,
      "text": "snapshot, because a pane row already carries which window is active. It"
     }
    }
@@ -4486,18 +5913,18 @@
   "tmux.Window.ResolveSession": {
    "behavior": {
     "errors": {
-     "text": "It returns [SnapshotLookupError] cardinality errors.",
+     "text": "It returns [SnapshotLookupError] cardinality errors, which match [ErrNotFound] or [ErrSnapshotAmbiguous].",
      "source": {
       "file": "tmux/relations.go",
-      "line": 138
+      "line": 159
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "errors": {
-     "line": 138,
-     "text": "parent session. It returns [SnapshotLookupError] cardinality errors."
+     "line": 159,
+     "text": "because a window row already carries every session-scope field. It returns"
     }
    }
   },
@@ -4507,14 +5934,14 @@
      "text": "It returns [SnapshotLookupError] cardinality errors, which match [ErrNotFound] when nothing was found.",
      "source": {
       "file": "tmux/relations.go",
-      "line": 154
+      "line": 200
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "errors": {
-     "line": 154,
+     "line": 200,
      "text": "snapshot. It returns [SnapshotLookupError] cardinality errors, which match"
     }
    }
@@ -4522,36 +5949,90 @@
   "tmux.Pane.ResolveWindow": {
    "behavior": {
     "errors": {
-     "text": "It returns [SnapshotLookupError] cardinality errors.",
+     "text": "It returns [SnapshotLookupError] cardinality errors, which match [ErrNotFound] or [ErrSnapshotAmbiguous].",
      "source": {
       "file": "tmux/relations.go",
-      "line": 174
+      "line": 222
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "errors": {
-     "line": 174,
-     "text": "containing this pane view. It returns [SnapshotLookupError] cardinality errors."
+     "line": 222,
+     "text": "because a pane row already carries every session- and window-scope field. It"
     }
    }
   },
   "tmux.Pane.ResolveSession": {
    "behavior": {
     "errors": {
-     "text": "It returns [SnapshotLookupError] cardinality errors.",
+     "text": "It returns [SnapshotLookupError] cardinality errors, which match [ErrNotFound] or [ErrSnapshotAmbiguous].",
      "source": {
       "file": "tmux/relations.go",
-      "line": 184
+      "line": 235
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "errors": {
-     "line": 184,
-     "text": "this pane's exact winlink. It returns [SnapshotLookupError] cardinality errors."
+     "line": 235,
+     "text": "because a pane row already carries every session- and window-scope field. It"
+    }
+   }
+  },
+  "tmux.Running.SendKeys": {
+   "behavior": {
+    "ownership": {
+     "text": "A dispatch error can leave the delivered input uncertain and end the handle's ownership.",
+     "source": {
+      "file": "tmux/running_input.go",
+      "line": 13
+     },
+     "origin": "doc comment"
+    }
+   },
+   "evidence": {
+    "ownership": {
+     "line": 13,
+     "text": "Other request semantics are those of [Pane.SendKeys]. A dispatch error can"
+    }
+   }
+  },
+  "tmux.Running.SendKeySequence": {
+   "behavior": {
+    "ownership": {
+     "text": "A dispatch error can leave the delivered input uncertain and end the handle's ownership.",
+     "source": {
+      "file": "tmux/running_input.go",
+      "line": 49
+     },
+     "origin": "doc comment"
+    }
+   },
+   "evidence": {
+    "ownership": {
+     "line": 49,
+     "text": "request semantics are those of [Pane.SendKeySequence]. A dispatch error can"
+    }
+   }
+  },
+  "tmux.Running.Writer": {
+   "behavior": {
+    "errors": {
+     "text": "An error cannot establish how many bytes of the failing chunk tmux delivered.",
+     "source": {
+      "file": "tmux/running_input.go",
+      "line": 91
+     },
+     "origin": "doc comment"
+    }
+   },
+   "evidence": {
+    "errors": {
+     "line": 91,
+     "text": "the owner's generation admission; a whole write is not atomic. An error"
     }
    }
   },
@@ -4578,14 +6059,14 @@
      "text": "The returned slice is owned by the caller; an invalid server returns nil.",
      "source": {
       "file": "tmux/server.go",
-      "line": 268
+      "line": 269
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "ownership": {
-     "line": 268,
+     "line": 269,
      "text": "snapshot. The returned slice is owned by the caller; an invalid server"
     }
    }
@@ -4596,7 +6077,7 @@
      "text": "Cancellation cannot prove whether a mutation reached tmux.",
      "source": {
       "file": "tmux/server.go",
-      "line": 288
+      "line": 296
      },
      "origin": "doc comment"
     },
@@ -4604,7 +6085,7 @@
      "text": "A completed nonzero exit remains a result; validation and transport failures return errors.",
      "source": {
       "file": "tmux/server.go",
-      "line": 286
+      "line": 294
      },
      "origin": "doc comment"
     },
@@ -4612,22 +6093,22 @@
      "text": "The subprocess path also follows tmux's trailing-semicolon and escaping rules; typed operations keep values literal across bindings.",
      "source": {
       "file": "tmux/server.go",
-      "line": 299
+      "line": 307
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "boundedBy": {
-     "line": 288,
+     "line": 296,
      "text": "return errors. Cancellation cannot prove whether a mutation reached tmux."
     },
     "errors": {
-     "line": 286,
+     "line": 294,
      "text": "Cmd executes raw tmux arguments and returns caller-owned result slices. A"
     },
     "transport": {
-     "line": 299,
+     "line": 307,
      "text": "A standalone \";\" separates commands across bindings. The subprocess path"
     }
    }
@@ -4638,14 +6119,14 @@
      "text": "Only an absent server reports false without an error: a socket that exists but cannot be reached, such as one the process may not read, is a question that could not be answered and is returned as an error. Use [Server.CheckAlive] where an absent server is itself the failure.",
      "source": {
       "file": "tmux/server.go",
-      "line": 380
+      "line": 388
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "errors": {
-     "line": 380,
+     "line": 388,
      "text": "Only an absent server reports false without an error: a socket that exists"
     }
    }
@@ -4656,7 +6137,7 @@
      "text": "Cancellation and transport failures are returned directly.",
      "source": {
       "file": "tmux/server.go",
-      "line": 400
+      "line": 408
      },
      "origin": "doc comment"
     },
@@ -4664,18 +6145,18 @@
      "text": "Use [Server.IsAlive] where an absent server is an answer rather than a failure.",
      "source": {
       "file": "tmux/server.go",
-      "line": 400
+      "line": 408
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "boundedBy": {
-     "line": 400,
+     "line": 408,
      "text": "alive. Cancellation and transport failures are returned directly. Use"
     },
     "errors": {
-     "line": 400,
+     "line": 408,
      "text": "alive. Cancellation and transport failures are returned directly. Use"
     }
    }
@@ -4740,7 +6221,7 @@
      "text": "Cancellation does not prove that tmux did not store data.",
      "source": {
       "file": "tmux/server_buffers.go",
-      "line": 90
+      "line": 88
      },
      "origin": "doc comment"
     },
@@ -4748,18 +6229,18 @@
      "text": "It mutates the selected paste buffer; completed stderr is reported as a redacted command error because Data may be secret.",
      "source": {
       "file": "tmux/server_buffers.go",
-      "line": 88
+      "line": 86
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "boundedBy": {
-     "line": 90,
+     "line": 88,
      "text": "redacted command error because Data may be secret. Cancellation does not"
     },
     "errors": {
-     "line": 88,
+     "line": 86,
      "text": "SetBuffer stores or appends exact string data without refreshing models. It"
     }
    }
@@ -4770,7 +6251,7 @@
      "text": "The returned string is owned by the caller; nil Name selects tmux's most recent buffer.",
      "source": {
       "file": "tmux/server_buffers.go",
-      "line": 118
+      "line": 116
      },
      "origin": "doc comment"
     },
@@ -4778,18 +6259,18 @@
      "text": "Completed stderr is an error.",
      "source": {
       "file": "tmux/server_buffers.go",
-      "line": 119
+      "line": 117
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "ownership": {
-     "line": 118,
+     "line": 116,
      "text": "The returned string is owned by the caller; nil Name selects tmux's most"
     },
     "errors": {
-     "line": 119,
+     "line": 117,
      "text": "recent buffer. Completed stderr is an error."
     }
    }
@@ -4800,14 +6281,14 @@
      "text": "Completed stderr returns a redacted command error and a nil byte slice.",
      "source": {
       "file": "tmux/server_buffers.go",
-      "line": 130
+      "line": 128
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "errors": {
-     "line": 130,
+     "line": 128,
      "text": "trailing newlines. Nil Name selects tmux's most recent buffer. Completed"
     }
    }
@@ -4818,14 +6299,14 @@
      "text": "Cancellation does not prove that tmux did not delete the buffer.",
      "source": {
       "file": "tmux/server_buffers.go",
-      "line": 158
+      "line": 156
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "boundedBy": {
-     "line": 158,
+     "line": 156,
      "text": "Cancellation does not prove that tmux did not delete the buffer."
     }
    }
@@ -4836,14 +6317,14 @@
      "text": "If the save fails, the file this call created is removed, except when ctx ended first, because cancellation does not prove tmux did not write it.",
      "source": {
       "file": "tmux/server_buffers.go",
-      "line": 181
+      "line": 179
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "boundedBy": {
-     "line": 181,
+     "line": 179,
      "text": "built in. If the save fails, the file this call created is removed, except"
     }
    }
@@ -4854,14 +6335,14 @@
      "text": "It mutates tmux's destination buffer.",
      "source": {
       "file": "tmux/server_buffers.go",
-      "line": 248
+      "line": 246
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "mutation": {
-     "line": 248,
+     "line": 246,
      "text": "[Server.SourceFile]'s current-user expansion and lexical normalization. It"
     }
    }
@@ -4872,7 +6353,7 @@
      "text": "A copy failure after tmux exits zero means the buffer holds only the prefix that reached tmux, and cancellation does not prove tmux stored nothing. A source that blocks regardless of cancellation does not hold the call, and is still being read when it returns.",
      "source": {
       "file": "tmux/server_buffers.go",
-      "line": 274
+      "line": 272
      },
      "origin": "doc comment"
     },
@@ -4880,18 +6361,18 @@
      "text": "A [Connection]-bound Server returns [ErrConnectionRequiresProcess]: tmux offers no stdin to a control client, so use [Server.LoadBuffer] and a path over a connection.",
      "source": {
       "file": "tmux/server_buffers.go",
-      "line": 277
+      "line": 275
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "boundedBy": {
-     "line": 274,
+     "line": 272,
      "text": "A copy failure after tmux exits zero means the buffer holds only the prefix"
     },
     "transport": {
-     "line": 277,
+     "line": 275,
      "text": "still being read when it returns. A [Connection]-bound Server returns"
     }
    }
@@ -4902,7 +6383,7 @@
      "text": "Cancellation does not prove destination received a complete buffer, and a copy failure takes precedence over a completed command's exit status because it means destination never saw everything tmux sent. A destination that blocks regardless of cancellation does not hold the call.",
      "source": {
       "file": "tmux/server_buffers.go",
-      "line": 305
+      "line": 303
      },
      "origin": "doc comment"
     },
@@ -4910,18 +6391,18 @@
      "text": "A [Connection]-bound Server returns [ErrConnectionRequiresProcess]: tmux offers no stdout to a control client, so use [Server.SaveBuffer] and a path over a connection.",
      "source": {
       "file": "tmux/server_buffers.go",
-      "line": 308
+      "line": 306
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "boundedBy": {
-     "line": 305,
+     "line": 303,
      "text": "Cancellation does not prove destination received a complete buffer, and a"
     },
     "transport": {
-     "line": 308,
+     "line": 306,
      "text": "blocks regardless of cancellation does not hold the call. A"
     }
    }
@@ -4932,14 +6413,14 @@
      "text": "A command or transport failure is returned rather than answered with no rows; context cancellation still returns its context error.",
      "source": {
       "file": "tmux/server_buffers.go",
-      "line": 332
+      "line": 330
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "boundedBy": {
-     "line": 332,
+     "line": 330,
      "text": "ListBuffers returns an owned snapshot of live tmux buffer rows. A command or"
     }
    }
@@ -5116,10 +6597,10 @@
      "origin": "doc comment"
     },
     "errors": {
-     "text": "A foreground command that tmux ends with success is checked against the server, as in [Server.WaitFor], and returns an error matching [ErrNoServer] when the server exited under it.",
+     "text": "With AsTmuxCommand set on a foreground call, a rejected tmux command returns an error matching [ErrCommand].",
      "source": {
       "file": "tmux/server_exec.go",
-      "line": 169
+      "line": 161
      },
      "origin": "doc comment"
     },
@@ -5137,8 +6618,8 @@
      "text": "Unsupported optional flags follow [UnsupportedPolicy]. A completed stderr"
     },
     "errors": {
-     "line": 169,
-     "text": "A foreground command that tmux ends with success is checked against the"
+     "line": 161,
+     "text": "With AsTmuxCommand set on a foreground call, a rejected tmux command"
     },
     "requires": {
      "line": 152,
@@ -5152,7 +6633,7 @@
      "text": "It changes only that server-side channel state; cancellation can interrupt the client wait but cannot prove a preceding signal or lock did not take effect.",
      "source": {
       "file": "tmux/server_exec.go",
-      "line": 279
+      "line": 284
      },
      "origin": "doc comment"
     },
@@ -5160,7 +6641,7 @@
      "text": "A wait or lock that tmux ends that way is checked against the server and returns an error matching [ErrNoServer] when the server is gone.",
      "source": {
       "file": "tmux/server_exec.go",
-      "line": 291
+      "line": 296
      },
      "origin": "doc comment"
     },
@@ -5168,7 +6649,7 @@
      "text": "On a [Connection]-bound server a wait or lock runs on a control client opened for that call and closed when it ends, so canceling it, or a peer never signaling, leaves every lane free.",
      "source": {
       "file": "tmux/server_exec.go",
-      "line": 285
+      "line": 290
      },
      "origin": "doc comment"
     },
@@ -5176,25 +6657,25 @@
      "tmux": "3.8",
      "source": {
       "file": "tmux/server_exec.go",
-      "line": 282
+      "line": 287
      }
     }
    },
    "evidence": {
     "boundedBy": {
-     "line": 279,
+     "line": 284,
      "text": "WaitFor waits for, signals, locks, or unlocks a named tmux channel. It"
     },
     "errors": {
-     "line": 291,
+     "line": 296,
      "text": "as a signal. A wait or lock that tmux ends that way is checked against the"
     },
     "transport": {
-     "line": 285,
+     "line": 290,
      "text": "On a [Connection]-bound server a wait or lock runs on a control client opened"
     },
     "requires": {
-     "line": 282,
+     "line": 287,
      "text": "effect. See [WaitForModeLock]: before tmux 3.8, abandoning a lock wait costs"
     }
    }
@@ -5205,7 +6686,7 @@
      "text": "A completed stderr result is an error; cancellation can interrupt delivery without proving that tmux did not execute a branch.",
      "source": {
       "file": "tmux/server_exec.go",
-      "line": 388
+      "line": 393
      },
      "origin": "doc comment"
     },
@@ -5213,18 +6694,18 @@
      "text": "On a [Connection]-bound server a foreground request runs on a control client of its own, as [Server.RunShell] does, and a server that exited under it is reported the same way.",
      "source": {
       "file": "tmux/server_exec.go",
-      "line": 391
+      "line": 396
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "boundedBy": {
-     "line": 388,
+     "line": 393,
      "text": "present, when it fails. A completed stderr result is an error; cancellation"
     },
     "transport": {
-     "line": 391,
+     "line": 396,
      "text": "On a [Connection]-bound server a foreground request runs on a control client"
     }
    }
@@ -5235,14 +6716,14 @@
      "text": "It can mutate tmux configuration; completed stderr is an error, and cancellation does not prove that parsing or sourcing did not occur.",
      "source": {
       "file": "tmux/server_exec.go",
-      "line": 453
+      "line": 452
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "boundedBy": {
-     "line": 453,
+     "line": 452,
      "text": "relative path naming a file called \"-\" remains file data. It can mutate"
     }
    }
@@ -5461,7 +6942,7 @@
      "text": "Nil and empty sequences succeed without I/O unless ctx is canceled.",
      "source": {
       "file": "tmux/server_layout.go",
-      "line": 12
+      "line": 10
      },
      "origin": "doc comment"
     },
@@ -5469,7 +6950,7 @@
      "text": "Validation errors match [ErrInvalidServerCommandRequest]; unavailable presets match [ErrVersionTooLow].",
      "source": {
       "file": "tmux/server_layout.go",
-      "line": 21
+      "line": 19
      },
      "origin": "doc comment"
     },
@@ -5477,22 +6958,22 @@
      "text": "Version-sensitive names query the selected daemon through this server's transport; only a cold endpoint without a captured daemon identity or control connection uses the configured binary's version.",
      "source": {
       "file": "tmux/server_layout.go",
-      "line": 17
+      "line": 15
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "boundedBy": {
-     "line": 12,
+     "line": 10,
      "text": "mutation. Nil and empty sequences succeed without I/O unless ctx is canceled."
     },
     "errors": {
-     "line": 21,
+     "line": 19,
      "text": "Validation errors match"
     },
     "transport": {
-     "line": 17,
+     "line": 15,
      "text": "Names accept unique abbreviations. Version-sensitive names query the selected"
     }
    }
@@ -5587,14 +7068,14 @@
      "text": "Exact-name lookup treats [ErrNoServer] as a miss and returns other failures.",
      "source": {
       "file": "tmux/session_lifecycle.go",
-      "line": 125
+      "line": 137
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "errors": {
-     "line": 125,
+     "line": 137,
      "text": "are misses. Exact-name lookup treats [ErrNoServer] as a miss and returns"
     }
    }
@@ -5605,7 +7086,7 @@
      "text": "KillExisting is not rolled back; transport and context failures may be delivery-ambiguous.",
      "source": {
       "file": "tmux/session_lifecycle.go",
-      "line": 178
+      "line": 190
      },
      "origin": "doc comment"
     },
@@ -5613,18 +7094,18 @@
      "text": "If tmux reports an ID before a transport or refresh failure, the returned partial Session contains its [Server] and [SessionID]. Other failures return zero.",
      "source": {
       "file": "tmux/session_lifecycle.go",
-      "line": 184
+      "line": 196
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "boundedBy": {
-     "line": 178,
+     "line": 190,
      "text": "[Session]. It never changes client focus. KillExisting is not rolled back;"
     },
     "errors": {
-     "line": 184,
+     "line": 196,
      "text": "If tmux reports an ID before a transport or refresh failure, the returned"
     }
    }
@@ -5635,7 +7116,7 @@
      "text": "A transport or context error can be delivery-ambiguous; no rollback is attempted.",
      "source": {
       "file": "tmux/session_lifecycle.go",
-      "line": 260
+      "line": 272
      },
      "origin": "doc comment"
     },
@@ -5643,18 +7124,18 @@
      "text": "If the command succeeds but refresh fails, it returns the receiver with that error.",
      "source": {
       "file": "tmux/session_lifecycle.go",
-      "line": 259
+      "line": 271
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "boundedBy": {
-     "line": 260,
+     "line": 272,
      "text": "returns the receiver with that error. A transport or context error can be"
     },
     "errors": {
-     "line": 259,
+     "line": 271,
      "text": "materialized [Session]. If the command succeeds but refresh fails, it"
     }
    }
@@ -5773,7 +7254,7 @@
      "text": "A command that never exits holds Run until ctx ends.",
      "source": {
       "file": "tmux/session_run.go",
-      "line": 117
+      "line": 128
      },
      "origin": "doc comment"
     },
@@ -5781,7 +7262,7 @@
      "text": "tmux runs command as default-shell -c command, so it is written in the language of the session's default-shell option, which tmux takes from $SHELL when it starts the server: under fish, echo $((1+2)) is an error.",
      "source": {
       "file": "tmux/session_run.go",
-      "line": 108
+      "line": 119
      },
      "origin": "doc comment"
     },
@@ -5789,23 +7270,130 @@
      "text": "On a session bound to a [Connection], Run works as it does elsewhere: the wait uses a control client of its own rather than a lane, so one lane is enough, and the final screen is read through a scratch tmux buffer and a temporary file that tmux writes and this process reads.",
      "source": {
       "file": "tmux/session_run.go",
-      "line": 124
+      "line": 136
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "boundedBy": {
-     "line": 117,
-     "text": "binary on the command's PATH and returns as the process exits. A command that never"
+     "line": 128,
+     "text": "binary on the command's PATH and returns as the process exits. A command"
     },
     "errors": {
-     "line": 108,
+     "line": 119,
      "text": "tmux runs command as default-shell -c command, so it is written in the"
     },
     "transport": {
-     "line": 124,
+     "line": 136,
      "text": "On a session bound to a [Connection], Run works as it does elsewhere: the"
+    }
+   }
+  },
+  "tmux.Session.RunProgram": {
+   "behavior": {
+    "errors": {
+     "text": "Failed startup and an interrupted wait before completion attempt bounded pane cleanup. Once completion starts, [RunOptions.Keep] retains the pane even if capture fails.",
+     "source": {
+      "file": "tmux/session_run.go",
+      "line": 180
+     },
+     "origin": "doc comment"
+    },
+    "cleanup": {
+     "text": "An application that ignores terminal hangup may survive cleanup.",
+     "source": {
+      "file": "tmux/session_run.go",
+      "line": 182
+     },
+     "origin": "doc comment"
+    }
+   },
+   "evidence": {
+    "errors": {
+     "line": 180,
+     "text": "Failed startup and an interrupted wait before completion attempt bounded"
+    },
+    "cleanup": {
+     "line": 182,
+     "text": "even if capture fails. An application that ignores terminal hangup may"
+    }
+   }
+  },
+  "tmux.Session.StartProgram": {
+   "behavior": {
+    "boundedBy": {
+     "text": "A canceled Wait leaves the program available for another wait.",
+     "source": {
+      "file": "tmux/session_run.go",
+      "line": 203
+     },
+     "origin": "doc comment"
+    },
+    "ownership": {
+     "text": "One control client stays open until Wait finishes or ownership is lost; Kill alone does not release that observation.",
+     "source": {
+      "file": "tmux/session_run.go",
+      "line": 201
+     },
+     "origin": "doc comment"
+    },
+    "errors": {
+     "text": "Arguments are copied before I/O; NUL and an empty executable fail before creation.",
+     "source": {
+      "file": "tmux/session_run.go",
+      "line": 194
+     },
+     "origin": "doc comment"
+    },
+    "transport": {
+     "text": "The program-lifetime capability requires tmux 3.8, a filesystem that can hard-link the tmux socket, and capture files readable by this process and writable by the daemon.",
+     "source": {
+      "file": "tmux/session_run.go",
+      "line": 199
+     },
+     "origin": "doc comment"
+    },
+    "cleanup": {
+     "text": "Keep retains the completed pane; cleanup preserves other panes added to its window.",
+     "source": {
+      "file": "tmux/session_run.go",
+      "line": 203
+     },
+     "origin": "doc comment"
+    },
+    "requires": {
+     "tmux": "3.8",
+     "source": {
+      "file": "tmux/session_run.go",
+      "line": 199
+     }
+    }
+   },
+   "evidence": {
+    "boundedBy": {
+     "line": 203,
+     "text": "A canceled Wait leaves the program available for another wait. Keep retains"
+    },
+    "ownership": {
+     "line": 201,
+     "text": "writable by the daemon. One control client stays open until Wait"
+    },
+    "errors": {
+     "line": 194,
+     "text": "Arguments are copied before I/O; NUL and an empty executable fail before"
+    },
+    "transport": {
+     "line": 199,
+     "text": "The program-lifetime capability requires tmux 3.8, a filesystem that can"
+    },
+    "cleanup": {
+     "line": 203,
+     "text": "A canceled Wait leaves the program available for another wait. Keep retains"
+    },
+    "requires": {
+     "line": 199,
+     "text": "The program-lifetime capability requires tmux 3.8, a filesystem that can"
     }
    }
   },
@@ -5815,7 +7403,7 @@
      "text": "The returned [Running] reports the pane it runs in and blocks on demand: [Running.Wait] waits for the exit status and screen [Session.Run] would have returned, and [Running.Kill] stops the command.",
      "source": {
       "file": "tmux/session_run.go",
-      "line": 143
+      "line": 260
      },
      "origin": "doc comment"
     },
@@ -5823,7 +7411,7 @@
      "text": "[Running.Wait] stops a pipe Start installed once the outcome is read, whether or not Keep leaves the window itself in place.",
      "source": {
       "file": "tmux/session_run.go",
-      "line": 150
+      "line": 267
      },
      "origin": "doc comment"
     },
@@ -5831,7 +7419,7 @@
      "text": "Before tmux 3.7, Start attempts to install an output pipe running cat unless the pane already has a pipe; a failed attempt only forfeits that compatibility help.",
      "source": {
       "file": "tmux/session_run.go",
-      "line": 148
+      "line": 265
      },
      "origin": "doc comment"
     },
@@ -5839,7 +7427,7 @@
      "text": "A session bound to a [Connection] can Start: [Running.Wait] holds a control client of its own, not a lane, so [Running.Kill] and every other command stay available while it waits.",
      "source": {
       "file": "tmux/session_run.go",
-      "line": 155
+      "line": 275
      },
      "origin": "doc comment"
     },
@@ -5847,30 +7435,48 @@
      "tmux": "3.7",
      "source": {
       "file": "tmux/session_run.go",
-      "line": 148
+      "line": 265
      }
     }
    },
    "evidence": {
     "completion": {
-     "line": 143,
+     "line": 260,
      "text": "under way, without waiting for it to finish. The returned [Running] reports"
     },
     "mutation": {
-     "line": 150,
+     "line": 267,
      "text": "compatibility help. [Running.Wait] stops a pipe Start installed once the"
     },
     "errors": {
-     "line": 148,
+     "line": 265,
      "text": "Before tmux 3.7, Start attempts to install an output pipe running cat"
     },
     "transport": {
-     "line": 155,
+     "line": 275,
      "text": "A session bound to a [Connection] can Start: [Running.Wait] holds a control"
     },
     "requires": {
-     "line": 148,
+     "line": 265,
      "text": "Before tmux 3.7, Start attempts to install an output pipe running cat"
+    }
+   }
+  },
+  "tmux.Running.Pane": {
+   "behavior": {
+    "ownership": {
+     "text": "Use Running's input methods to preserve managed ownership.",
+     "source": {
+      "file": "tmux/session_run.go",
+      "line": 398
+     },
+     "origin": "doc comment"
+    }
+   },
+   "evidence": {
+    "ownership": {
+     "line": 398,
+     "text": "admission. Use Running's input methods to preserve managed ownership."
     }
    }
   },
@@ -5880,15 +7486,15 @@
      "text": "The outcome is read once, as soon as any call sees the command end, on a context no caller's cancellation reaches, because from then on it belongs to every caller. A call whose context ends first reports that context and leaves the window alone; a later call gets the outcome.",
      "source": {
       "file": "tmux/session_run.go",
-      "line": 278
+      "line": 413
      },
      "origin": "doc comment"
     },
     "errors": {
-     "text": "A command whose process tmux never reaps has no outcome to report, and Wait ends with [ErrOutcomeUnrecorded] rather than the zero status that would make a failed command look successful.",
+     "text": "A command whose process tmux never reaps has no outcome to report, and Wait ends with [ErrOutcomeUnrecorded] rather than the zero status that would make a failed command look successful. A removal failure names the window or owned pane ID and is joined to any error from reading the outcome.",
      "source": {
       "file": "tmux/session_run.go",
-      "line": 273
+      "line": 407
      },
      "origin": "doc comment"
     },
@@ -5896,40 +7502,52 @@
      "text": "On a [Connection]-bound session the wait holds a control client of its own rather than a lane, and ending it closes that client.",
      "source": {
       "file": "tmux/session_run.go",
-      "line": 283
+      "line": 418
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "boundedBy": {
-     "line": 278,
+     "line": 413,
      "text": "same completion. The outcome is read once, as soon as any call sees the"
     },
     "errors": {
-     "line": 273,
-     "text": "set. A command whose process tmux never reaps has no outcome to report, and"
+     "line": 407,
+     "text": "A command whose process tmux never reaps has no outcome to report, and"
     },
     "transport": {
-     "line": 283,
+     "line": 418,
      "text": "On a [Connection]-bound session the wait holds a control client of its own"
     }
    }
   },
   "tmux.Running.StreamTo": {
    "behavior": {
+    "boundedBy": {
+     "text": "Normal writers such as [bytes.Buffer] need no caller synchronization: once ctx cancels, StreamTo gates destination and allows an in-flight non-stalled Write to finish before returning. If a destination blocks inside Write past ctx cancellation, StreamTo stops issuing new writes and returns without waiting for the stalled Write to unblock.",
+     "source": {
+      "file": "tmux/session_run.go",
+      "line": 801
+     },
+     "origin": "doc comment"
+    },
     "transport": {
      "text": "Streaming needs a control client, which a [Connection]-bound value does not have, so it returns [ErrConnectionRequiresProcess] there before waiting and leaves the command running; Wait alone does not.",
      "source": {
       "file": "tmux/session_run.go",
-      "line": 613
+      "line": 813
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
+    "boundedBy": {
+     "line": 801,
+     "text": "[RunOptions.Keep] was set. Normal writers such as [bytes.Buffer] need no"
+    },
     "transport": {
-     "line": 613,
+     "line": 813,
      "text": "showed. Streaming needs a control client, which a [Connection]-bound value"
     }
    }
@@ -5940,14 +7558,14 @@
      "text": "It does not wait for the process to stop; call Wait to observe the resulting status or signal.",
      "source": {
       "file": "tmux/session_run.go",
-      "line": 659
+      "line": 916
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "completion": {
-     "line": 659,
+     "line": 916,
      "text": "command. It does not wait for the process to stop; call Wait to observe the"
     }
    }
@@ -6054,20 +7672,98 @@
     }
    }
   },
+  "tmux.Server.Capabilities": {
+   "behavior": {
+    "errors": {
+     "text": "It starts no server and returns an error when the endpoint is absent.",
+     "source": {
+      "file": "tmux/support_capabilities.go",
+      "line": 55
+     },
+     "origin": "doc comment"
+    },
+    "transport": {
+     "text": "A control connection retains the daemon identity qualified at attachment, for its entire lifetime.",
+     "source": {
+      "file": "tmux/support_capabilities.go",
+      "line": 56
+     },
+     "origin": "doc comment"
+    }
+   },
+   "evidence": {
+    "errors": {
+     "line": 55,
+     "text": "It starts no server and returns an error when the endpoint is absent."
+    },
+    "transport": {
+     "line": 56,
+     "text": "A materialized handle refuses a replacement daemon. A control connection"
+    }
+   }
+  },
+  "tmux.TempServer.Close": {
+   "behavior": {
+    "errors": {
+     "text": "If killing the daemon fails with any other error, Close preserves the directory so the caller can inspect or stop the daemon at SocketPath and wraps the failure with the socket path.",
+     "source": {
+      "file": "tmux/temp_server.go",
+      "line": 116
+     },
+     "origin": "doc comment"
+    },
+    "cleanup": {
+     "text": "Close is nil-safe and idempotent once cleanup succeeds.",
+     "source": {
+      "file": "tmux/temp_server.go",
+      "line": 119
+     },
+     "origin": "doc comment"
+    }
+   },
+   "evidence": {
+    "errors": {
+     "line": 116,
+     "text": "directory. It treats [ErrNoServer] from [Server.Kill] as already stopped. If"
+    },
+    "cleanup": {
+     "line": 119,
+     "text": "failure with the socket path. Close is nil-safe and idempotent once cleanup"
+    }
+   }
+  },
+  "tmux.SelectLayoutRequest.ValidateForPanes": {
+   "behavior": {
+    "errors": {
+     "text": "Errors match [ErrInvalidServerCommandRequest].",
+     "source": {
+      "file": "tmux/window_layout.go",
+      "line": 76
+     },
+     "origin": "doc comment"
+    }
+   },
+   "evidence": {
+    "errors": {
+     "line": 76,
+     "text": "Errors match [ErrInvalidServerCommandRequest]."
+    }
+   }
+  },
   "tmux.Window.SelectLayout": {
    "behavior": {
     "boundedBy": {
      "text": "A transport or context error can be delivery-ambiguous; the void result cannot carry partial state and no rollback is attempted.",
      "source": {
       "file": "tmux/window_layout.go",
-      "line": 78
+      "line": 94
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "boundedBy": {
-     "line": 78,
+     "line": 94,
      "text": "A transport or context error can be delivery-ambiguous; the void result"
     }
    }
@@ -6078,14 +7774,14 @@
      "text": "A transport or context error can be delivery-ambiguous; the void result cannot carry partial state and no rollback is attempted.",
      "source": {
       "file": "tmux/window_layout.go",
-      "line": 322
+      "line": 338
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "boundedBy": {
-     "line": 322,
+     "line": 338,
      "text": "It changes pane geometry without selecting or refreshing the window. A"
     }
    }
@@ -6096,33 +7792,45 @@
      "text": "A transport or context error can be delivery-ambiguous; the void result cannot carry partial state and no rollback is attempted.",
      "source": {
       "file": "tmux/window_layout.go",
-      "line": 340
+      "line": 356
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "boundedBy": {
-     "line": 340,
+     "line": 356,
      "text": "window. A transport or context error can be delivery-ambiguous; the void"
     }
    }
   },
   "tmux.Session.NewWindow": {
    "behavior": {
-    "errors": {
-     "text": "If tmux reports a WindowID before a transport or refresh failure, the partial result contains that ID and the receiver SessionID with Index -1. Other failures return zero; creation is not rolled back.",
+    "mutation": {
+     "text": "NewWindow leaves any created window in place.",
      "source": {
       "file": "tmux/window_lifecycle.go",
-      "line": 81
+      "line": 90
+     },
+     "origin": "doc comment"
+    },
+    "errors": {
+     "text": "If tmux reports a [WindowID] before a transport or refresh failure, the partial result contains that ID and the receiver [SessionID] with Index -1.",
+     "source": {
+      "file": "tmux/window_lifecycle.go",
+      "line": 87
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
+    "mutation": {
+     "line": 90,
+     "text": "Other failures return a zero Window with an empty ID. NewWindow leaves any"
+    },
     "errors": {
-     "line": 81,
-     "text": "recovery. If tmux reports a WindowID before a transport or refresh failure,"
+     "line": 87,
+     "text": "If tmux reports a [WindowID] before a transport or refresh failure, the"
     }
    }
   },
@@ -6132,14 +7840,14 @@
      "text": "With the zero Direction, tmux targets the receiver's occupied index and normally returns a command error; KillExisting can destroy and replace that target.",
      "source": {
       "file": "tmux/window_lifecycle.go",
-      "line": 95
+      "line": 103
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "errors": {
-     "line": 95,
+     "line": 103,
      "text": "non-destructive relative creation. With the zero Direction, tmux targets the"
     }
    }
@@ -6150,7 +7858,7 @@
      "text": "A transport or context error can be delivery-ambiguous; no rollback is attempted.",
      "source": {
       "file": "tmux/window_lifecycle.go",
-      "line": 347
+      "line": 355
      },
      "origin": "doc comment"
     },
@@ -6158,18 +7866,18 @@
      "text": "If the command succeeds but refresh fails, Rename returns the receiver with that error.",
      "source": {
       "file": "tmux/window_lifecycle.go",
-      "line": 346
+      "line": 354
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "boundedBy": {
-     "line": 347,
+     "line": 355,
      "text": "succeeds but refresh fails, Rename returns the receiver with that error. A"
     },
     "errors": {
-     "line": 346,
+     "line": 354,
      "text": "therefore use another session when the WindowID is linked. If the command"
     }
    }
@@ -6180,7 +7888,7 @@
      "text": "A transport or context error can be delivery-ambiguous; no rollback is attempted.",
      "source": {
       "file": "tmux/window_lifecycle.go",
-      "line": 377
+      "line": 385
      },
      "origin": "doc comment"
     },
@@ -6188,18 +7896,18 @@
      "text": "If the command succeeds but refresh fails, it returns the receiver with that error.",
      "source": {
       "file": "tmux/window_lifecycle.go",
-      "line": 376
+      "line": 384
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "boundedBy": {
-     "line": 377,
+     "line": 385,
      "text": "returns the receiver with that error. A transport or context error can be"
     },
     "errors": {
-     "line": 376,
+     "line": 384,
      "text": "session for the same WindowID. If the command succeeds but refresh fails, it"
     }
    }
@@ -6498,14 +8206,14 @@
      "text": "Other version-check failures fail the test.",
      "source": {
       "file": "tmux/tmuxtest/harness.go",
-      "line": 124
+      "line": 130
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "errors": {
-     "line": 124,
+     "line": 130,
      "text": "the executable that would start it, is older than minimum. Other version-check"
     }
    }
@@ -6516,14 +8224,14 @@
      "text": "Such a server is a test's leak: Main reports how many it found, without naming a path, and returns 1 even when every test passed.",
      "source": {
       "file": "tmux/tmuxtest/harness.go",
-      "line": 280
+      "line": 310
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "cleanup": {
-     "line": 280,
+     "line": 310,
      "text": "server still answering on one with kill-server. Such a server is a test's"
     }
    }
@@ -6534,7 +8242,7 @@
      "text": "Startup uses ctx and the harness timeout, whichever ends first.",
      "source": {
       "file": "tmux/tmuxtest/harness.go",
-      "line": 365
+      "line": 410
      },
      "origin": "doc comment"
     },
@@ -6542,7 +8250,7 @@
      "text": "It registers bounded cleanup with t; setup failures call [testing.TB.Fatal].",
      "source": {
       "file": "tmux/tmuxtest/harness.go",
-      "line": 365
+      "line": 410
      },
      "origin": "doc comment"
     },
@@ -6550,22 +8258,22 @@
      "text": "The context does not govern later server cleanup or daemon lifetime.",
      "source": {
       "file": "tmux/tmuxtest/harness.go",
-      "line": 366
+      "line": 411
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "boundedBy": {
-     "line": 365,
+     "line": 410,
      "text": "Startup uses ctx and the harness timeout, whichever ends first. It registers"
     },
     "errors": {
-     "line": 365,
+     "line": 410,
      "text": "Startup uses ctx and the harness timeout, whichever ends first. It registers"
     },
     "cleanup": {
-     "line": 366,
+     "line": 411,
      "text": "bounded cleanup with t; setup failures call [testing.TB.Fatal]. The context"
     }
    }
@@ -6576,7 +8284,7 @@
      "text": "Initial startup uses ctx and the harness timeout, whichever ends first.",
      "source": {
       "file": "tmux/tmuxtest/harness.go",
-      "line": 376
+      "line": 421
      },
      "origin": "doc comment"
     },
@@ -6584,7 +8292,7 @@
      "text": "It registers bounded cleanup with t; setup failures call [testing.TB.Fatal].",
      "source": {
       "file": "tmux/tmuxtest/harness.go",
-      "line": 378
+      "line": 423
      },
      "origin": "doc comment"
     },
@@ -6592,22 +8300,22 @@
      "text": "The context does not govern later cleanup or daemon lifetime.",
      "source": {
       "file": "tmux/tmuxtest/harness.go",
-      "line": 379
+      "line": 424
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "boundedBy": {
-     "line": 376,
+     "line": 421,
      "text": "options. Initial startup uses ctx and the harness timeout, whichever ends"
     },
     "errors": {
-     "line": 378,
+     "line": 423,
      "text": "or a later tmux command starts it. It registers bounded cleanup with t; setup"
     },
     "cleanup": {
-     "line": 379,
+     "line": 424,
      "text": "failures call [testing.TB.Fatal]. The context does not govern later cleanup"
     }
    }
@@ -6618,14 +8326,14 @@
      "text": "Setup failures also call [testing.TB.Fatal].",
      "source": {
       "file": "tmux/tmuxtest/pty_process.go",
-      "line": 56
+      "line": 58
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "errors": {
-     "line": 56,
+     "line": 58,
      "text": "[testing.TB.Fatal]. Setup failures also call [testing.TB.Fatal]."
     }
    }
@@ -6636,14 +8344,14 @@
      "text": "A waiting caller may cancel before acquiring the writer, and an active write observes ctx cancellation.",
      "source": {
       "file": "tmux/tmuxtest/pty_process.go",
-      "line": 112
+      "line": 114
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "boundedBy": {
-     "line": 112,
+     "line": 114,
      "text": "serialized and can be partial. A waiting caller may cancel before acquiring"
     }
    }
@@ -6654,14 +8362,14 @@
      "text": "If ctx ends after shutdown starts, shutdown continues and a later call may wait for completion; an already-ended ctx does not start shutdown.",
      "source": {
       "file": "tmux/tmuxtest/pty_process.go",
-      "line": 186
+      "line": 188
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "boundedBy": {
-     "line": 186,
+     "line": 188,
      "text": "calls join the same shutdown. If ctx ends after shutdown starts, shutdown"
     }
    }
@@ -6732,14 +8440,14 @@
      "text": "Read failures call [testing.TB.Fatal].",
      "source": {
       "file": "tmux/tmuxtest/screen.go",
-      "line": 28
+      "line": 29
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "errors": {
-     "line": 28,
+     "line": 29,
      "text": "Read failures call [testing.TB.Fatal]."
     }
    }
@@ -6750,27 +8458,27 @@
      "text": "Wait for text the command prints and the typed line does not contain, or the wait holds before the command has run: after typing \"sleep 2; echo READY\", wait for a line that is exactly READY with [WaitForLine], not for text containing READY.",
      "source": {
       "file": "tmux/tmuxtest/screen.go",
-      "line": 41
+      "line": 42
      },
      "origin": "doc comment"
     },
     "errors": {
-     "text": "A pane that never shows text fails the test with the screen it last read.",
+     "text": "A pane that never shows text fails the test with its last available screen. If the wait ends before the first successful capture, the failure diagnostic spends up to two seconds reading the screen.",
      "source": {
       "file": "tmux/tmuxtest/screen.go",
-      "line": 46
+      "line": 47
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "completion": {
-     "line": 41,
+     "line": 42,
      "text": "terminal echoed it. Wait for text the command prints and the typed line"
     },
     "errors": {
-     "line": 46,
-     "text": "A pane that never shows text fails the test with the screen it last read."
+     "line": 47,
+     "text": "A pane that never shows text fails the test with its last available screen."
     }
    }
   },
@@ -6780,14 +8488,14 @@
      "text": "A pane that never shows line fails the test with the screen it last read.",
      "source": {
       "file": "tmux/tmuxtest/screen.go",
-      "line": 63
+      "line": 66
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "errors": {
-     "line": 63,
+     "line": 66,
      "text": "A pane that never shows line fails the test with the screen it last read."
     }
    }
@@ -6798,14 +8506,14 @@
      "text": "want is the noun phrase used in the failure message.",
      "source": {
       "file": "tmux/tmuxtest/screen.go",
-      "line": 74
+      "line": 77
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "errors": {
-     "line": 74,
+     "line": 77,
      "text": "want is the noun phrase used in the failure message."
     }
    }
@@ -6816,33 +8524,33 @@
      "text": "Type returns when tmux accepts the keys, before the shell finishes; follow it with a wait when completion matters.",
      "source": {
       "file": "tmux/tmuxtest/screen.go",
-      "line": 120
+      "line": 135
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "completion": {
-     "line": 120,
+     "line": 135,
      "text": "command is sent literally. Type returns when tmux accepts the keys, before the"
     }
    }
   },
   "tmuxtest.TypeAndWait": {
    "behavior": {
-    "completion": {
-     "text": "It appends and waits for a unique marker whether the command succeeds or fails.",
+    "errors": {
+     "text": "Both successful and failed commands complete the wait when control returns to the shell.",
      "source": {
       "file": "tmux/tmuxtest/screen.go",
-      "line": 134
+      "line": 148
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
-    "completion": {
-     "line": 134,
-     "text": "It appends and waits for a unique marker whether the command succeeds or"
+    "errors": {
+     "line": 148,
+     "text": "to print a completion marker. Both successful and failed commands complete"
     }
    }
   },
@@ -6852,7 +8560,7 @@
      "text": "It does not wait for command to start or finish.",
      "source": {
       "file": "tmux/tmuxtest/screen.go",
-      "line": 159
+      "line": 175
      },
      "origin": "doc comment"
     },
@@ -6860,18 +8568,18 @@
      "text": "Resources belong to t; setup failures call [testing.TB.Fatal].",
      "source": {
       "file": "tmux/tmuxtest/screen.go",
-      "line": 160
+      "line": 176
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "completion": {
-     "line": 159,
+     "line": 175,
      "text": "shell, and submits command with [Type]. It does not wait for command to start"
     },
     "errors": {
-     "line": 160,
+     "line": 176,
      "text": "or finish. Resources belong to t; setup failures call [testing.TB.Fatal]. Use"
     }
    }
@@ -6882,14 +8590,14 @@
      "text": "It answers commands only: opening a control connection or a notification stream speaks tmux's control protocol, which a script cannot, so code that opens one needs [NewServer] and a real tmux.",
      "source": {
       "file": "tmux/tmuxtest/scripted.go",
-      "line": 45
+      "line": 48
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "transport": {
-     "line": 45,
+     "line": 48,
      "text": "The executable is removed with the test. It answers commands only: opening a"
     }
    }
@@ -6918,14 +8626,14 @@
      "text": "The filter is compiled before iteration begins, so an invalid filter is an error here rather than a sequence that yields nothing.",
      "source": {
       "file": "tmuxq/filter.go",
-      "line": 29
+      "line": 30
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "errors": {
-     "line": 29,
+     "line": 30,
      "text": "accepts, retaining source order. The filter is compiled before iteration"
     }
    }
@@ -6936,14 +8644,14 @@
      "text": "It returns the zero value of T with [ErrNoMatch] for no matches or [ErrMultipleMatches] for multiple matches; callers can classify either error with [errors.Is].",
      "source": {
       "file": "tmuxq/query.go",
-      "line": 50
+      "line": 72
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "errors": {
-     "line": 50,
+     "line": 72,
      "text": "sole match, or stops at the second match. It returns the zero value of T"
     }
    }
@@ -6954,14 +8662,14 @@
      "text": "Callers can classify either error with [errors.Is].",
      "source": {
       "file": "tmuxq/query.go",
-      "line": 109
+      "line": 156
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "errors": {
-     "line": 109,
+     "line": 156,
      "text": "[ErrMultipleMatches]. Callers can classify either error with [errors.Is]."
     }
    }
@@ -7050,14 +8758,14 @@
      "text": "Unknown fields are rejected so a misspelled key fails loudly instead of being dropped.",
      "source": {
       "file": "workspace/workspace.go",
-      "line": 276
+      "line": 295
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "errors": {
-     "line": 276,
+     "line": 295,
      "text": "Parse decodes one workspace document. Unknown fields are rejected so a"
     }
    }
@@ -7068,14 +8776,14 @@
      "text": "It is separate from [Workspace.Validate] because a prior command may create them. tmux otherwise falls back to the user's home directory without an error.",
      "source": {
       "file": "workspace/workspace.go",
-      "line": 405
+      "line": 449
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "errors": {
-     "line": 405,
+     "line": 449,
      "text": "MissingDirectories returns absent start directories in document order. It is"
     }
    }

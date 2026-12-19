@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { compatibilityEntries, targetEntries, targetKey, writeInventoryEntries } from '@libtmux/api-model/reference'
+import { compatibilityEntries, targetEntries, targetKey, writeInventoryEntries, writeTargetCatalog } from '@libtmux/api-model/reference'
 import { installFragmentAlias, mergeTargets, renderedTargets, type InventoryAlias, type RenderedTarget } from './inventory-targets.ts'
 import type { VersionManifest } from './versions.ts'
 
@@ -64,7 +64,9 @@ const write = (out: string, path: string, bytes: string | Buffer) => {
 }
 
 function catalog(out: string, path: string, targets: RenderedTarget[], coverage: Record<string, unknown>) {
-  write(out, path, `${JSON.stringify({ schema: 1, ...coverage, targets: targets.map((target) => ({ key: targetKey(target), ...target })) })}\n`)
+  const file = join(out, path)
+  mkdirSync(dirname(file), { recursive: true })
+  writeTargetCatalog(file, { schema: 1, ...coverage }, targets.map((target) => ({ key: targetKey(target), ...target })))
 }
 
 /** A port export names only the version just rendered, with auto-discovery at its root. */

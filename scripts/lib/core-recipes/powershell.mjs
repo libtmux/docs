@@ -71,10 +71,10 @@ const pwsh = {
 const toolEnv = { ...process.env, DOTNET_CLI_TELEMETRY_OPTOUT: '1', DOTNET_NOLOGO: '1', MSBUILDDISABLENODEREUSE: '1' }
 
 /**
- * Build the module from the checkout, offline (the package it needs, LibTmux
- * 0.1.0, is restored from the user's package cache), and stage it the way
- * `eng/Build.ps1` does, under `modules/LibTmux/0.1.0` beside the program: the
- * displayed program imports it from there.
+ * Build the module from the checkout, offline (the LibTmux package its
+ * Directory.Packages.props pins is restored from the user's package cache), and
+ * stage it the way `eng/Build.ps1` does, under the `modules/LibTmux/<version>`
+ * the displayed program imports beside it.
  */
 function stageModule(checkout, destination) {
   const project = join(checkout, 'src/LibTmux.PowerShell/LibTmux.PowerShell.csproj')
@@ -148,10 +148,12 @@ export const RECIPES = {
     command: (dir) => ['env', 'DOTNET_CLI_TELEMETRY_OPTOUT=1', 'DOTNET_NOLOGO=1', 'POWERSHELL_TELEMETRY_OPTOUT=1', 'POWERSHELL_UPDATECHECK=Off', pwsh.path, '-NoProfile', '-NonInteractive', '-File', join(dir, 'quickstart.ps1')],
     toolchain: () => ({ powershell: execFileSync(pwsh.path, ['-NoProfile', '-NonInteractive', '-Command', '$PSVersionTable.PSVersion.ToString()'], { encoding: 'utf8', cwd: homedir() }).trim() }),
     build({ sandbox, checkout, code, marked, helpers }) {
+      const staged = code.match(/modules\/LibTmux\/[^/]+(?=\/LibTmux\.psd1)/)?.[0]
+      if (!staged) throw new Error('powershell: the program imports LibTmux from no modules/LibTmux/<version>/LibTmux.psd1')
       for (const [dir, source] of [['exact', code], ['marked', marked]]) {
         mkdirSync(join(sandbox, dir), { recursive: true })
         writeFileSync(join(sandbox, dir, this.file), source)
-        stageModule(checkout, join(sandbox, dir, 'modules/LibTmux/0.1.0'))
+        stageModule(checkout, join(sandbox, dir, staged))
       }
       for (const helper of helpers) writeFileSync(join(sandbox, 'marked', helper.file), helper.source)
     },

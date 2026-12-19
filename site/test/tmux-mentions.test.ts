@@ -73,7 +73,8 @@ describe('tmux mentions render like API mentions', () => {
   })
 
   it('lets a library symbol keep a name it documents, in HTML and Markdown alike', async () => {
-    const source = 'Read `session_name` and `session_attached`.'
+    // `start_time` is a tmux format and the field of one Rust type; `session_name` is the field of three.
+    const source = 'Read `start_time` and `session_attached`.'
     const hrefs = selectAll('a', await render(source)).map((anchor) => String(anchor.properties.href))
     const exported: string[] = []
     visit(fromMarkdown(linkProseMarkdown(source, 'rs')), 'link', (node) => { exported.push(node.url) })

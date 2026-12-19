@@ -23,6 +23,31 @@ import { findTopLevel, splitTopLevel, typeParametersOf } from './type-params.ts'
  */
 
 /** Which symbol kinds a role is allowed to match. */
+/**
+ * Ports whose doc comments are read beside their source, in an editor's hover or on GitHub, so a relative link in one
+ * names a file in the repository: `../docs/server.md` from `packages/libtmux/src/server.ts`. Other documentation tools
+ * resolve a relative link against the pages they generate, and the site maps those to its own.
+ */
+const SOURCE_RELATIVE_LINK_PORTS: ReadonlySet<string> = new Set(['ts'])
+
+/** The repository file a relative doc link names, at the revision `context` was read from. */
+function repositoryHref(href: string, context: ApiSymbol | undefined): string | undefined {
+  const source = context?.source
+  if (!href || /^(?:[a-z][a-z0-9+.-]*:|\/|#|\?)/i.test(href) || !source?.repo || !source.revision) return undefined
+  const cut = href.search(/[?#]/)
+  const parts = source.file.split('/').slice(0, -1)
+  for (const segment of (cut < 0 ? href : href.slice(0, cut)).split('/')) {
+    if (segment === '..') {
+      if (!parts.length) return undefined
+      parts.pop()
+    } else if (segment && segment !== '.') parts.push(segment)
+  }
+  return `https://github.com/${source.repo}/blob/${source.revision}/${parts.join('/')}${cut < 0 ? '' : href.slice(cut)}`
+}
+
+/** The enum variants Rust's prelude puts in scope by their bare names. */
+const RUST_PRELUDE_VARIANTS: ReadonlySet<string> = new Set(['None', 'Some', 'Ok', 'Err'])
+
 const ROLE_KINDS: Record<string, SymbolKind[]> = {
   class: ['class', 'exception', 'enum', 'struct', 'union', 'interface', 'typealias', 'trait'],
   exc: ['exception', 'class'],
@@ -345,6 +370,8 @@ export class SymbolIndex {
   private readonly swiftCallables = new Map<string, ApiSymbol[]>()
   /** The outermost namespaces a Ruby id starts with, for a name written without one. */
   private readonly rubyRoots = new Set<string>()
+  /** The crates a Rust id starts with, which a type names as rustdoc prints it: `libtmux_core::query::IntegerField`. */
+  private readonly rustCrates = new Set<string>()
   /** An Elixir module's members, by the module's id. */
   private readonly elixirMembers = new Map<string, ApiSymbol[]>()
   /** The declarations each declaration owns, by its id. */
@@ -400,6 +427,7 @@ export class SymbolIndex {
     this.docHref = docHref
     for (const s of symbols) {
       if (!this.byDeclared.has(s.id) || !s.inheritedFrom) this.byDeclared.set(s.id, s)
+      if (this.lang === 'rs') this.rustCrates.add(s.id.split('.')[0]!)
       const pub = s.publicId ?? s.id
       // Declared members win over inherited copies: a link should land on the
       // page where the thing is written, not on one of its 30 subclasses.
@@ -1001,6 +1029,13 @@ export class SymbolIndex {
       if (relative && !clean.includes('.')) return undefined
     }
 
+    // Rust's prelude brings `None`, `Some`, `Ok` and `Err` into every module. A crate's variant of the same name is
+    // reached through its enum, `RequiredContext::None`, and inside that enum the walk above has already found it.
+    if (this.lang === 'rs' && RUST_PRELUDE_VARIANTS.has(clean)) {
+      const prelude = builtinHref('rs', clean)
+      if (prelude) return { href: prelude, external: true }
+    }
+
     const exact = this.byPublic.get(clean)
     if (exact && (!goType || ROLE_KINDS.class.includes(exact.kind))) return { href: this.hrefFor(exact), external: false, symbol: exact }
 
@@ -1150,7 +1185,11 @@ export class SymbolIndex {
    * rest stays plain, because a guess would send a reader somewhere else.
    */
   private resolveElixir(target: string, context?: ApiSymbol): LinkTarget | undefined {
-    const parts = /^(?:([tc]):)?([^\s/]+?)(?:\/(\d+))?$/.exec(target.trim().replace(/\(\)$/, ''))
+    // A call with operands, `System.find_executable("tmux")`, names the function of that arity.
+    const call = /^([^\s/()]+)(\(\S+\))$/.exec(target.trim())
+    const spelled = call && closingBracket(call[2], 0) === call[2].length - 1
+      ? `${call[1]}/${SymbolIndex.elixirArity(call[2])}` : target.trim().replace(/\(\)$/, '')
+    const parts = /^(?:([tc]):)?([^\s/]+?)(?:\/(\d+))?$/.exec(spelled)
     if (!parts) return undefined
     const [, kind, body, arity] = parts as unknown as [string, 't' | 'c' | undefined, string, string | undefined]
     const link = (symbol: ApiSymbol): LinkTarget => ({ href: this.hrefFor(symbol), external: false, symbol })
@@ -1244,14 +1283,20 @@ export class SymbolIndex {
 
   linkDoc(spans: DocSpan[], context?: ApiSymbol): (DocSpan & { link?: LinkTarget })[] {
     return spans.map((span) => {
-      if (span.kind === 'link' && this.docHref) return { ...span, href: this.docHref(span.href) }
+      if (span.kind === 'link') {
+        const href = this.docHref ? this.docHref(span.href) : span.href
+        const inRepository = href === span.href && SOURCE_RELATIVE_LINK_PORTS.has(this.lang ?? '') ? repositoryHref(href, context) : undefined
+        return inRepository ? { ...span, href: inRepository } : href === span.href ? span : { ...span, href }
+      }
       if (span.kind !== 'ref') return span
       // A Lean term such as `.ok none` is one literal. Resolving each word separately
       // can send readers to an unrelated field named `ok` and the predicate `Selection.none`.
       if (this.lang === 'lean' && !isLeanName(span.target)) {
         return { kind: 'code' as const, text: span.label }
       }
-      const resolved = this.resolve(span.target, span.role, context)
+      const found = this.resolve(span.target, span.role, context)
+      // As in a signature, a Rust path written from a module reaches a type's member only through the type.
+      const resolved = this.lang === 'rs' && RUST_CRATE_PREFIX.test(span.label) && found?.symbol && this.isUnnamedMember(found.symbol, span.target) ? undefined : found
       const lone = /^([A-Za-z_$][\w$]*)(\(.*\))?$/s.exec(span.target)
       const link = lone && this.isAnotherOwnersMember(lone[1]!, resolved, context, this.isCall(lone[2] ?? '')) ? undefined : resolved
       // A `typeparam` reference that names nothing in scope is a literal, not a lookup of a global. So is a Raku span that names
@@ -1278,6 +1323,12 @@ export class SymbolIndex {
   linkLiteral(text: string, context?: ApiSymbol): TypeSpan[] {
     if (keywordArgument.test(text) || controlMarker.test(text) || kebabName.test(text) || this.isPathLiteral(text)) return [{ text }]
     return this.plainShortNames(this.plainArguments(this.linkPaths(this.linkType(text, context), context)), context)
+  }
+
+  /** Whether `member`, found for the Rust module path `path` (`since`, `server.Server.kill`), belongs to a type the path does not name. */
+  private isUnnamedMember(member: ApiSymbol, path: string): boolean {
+    const owner = member.parent ? this.byDeclared.get(member.parent) : undefined
+    return owner !== undefined && TYPE_KINDS.has(owner.kind) && path.split('.').at(-2) !== owner.name
   }
 
   /** Whether the literal is a file path, whose directory and file names are no members. */
@@ -1322,7 +1373,8 @@ export class SymbolIndex {
 
   /** A declaration of the library's internals: `detail::Row`, or one the model scopes as internal. */
   private isInternal(symbol: ApiSymbol): boolean {
-    return symbol.apiScope === 'internal' || /(?:^|[.:])detail(?:[.:]|$)/.test(symbol.publicId ?? symbol.id)
+    // A `detail` namespace holds internals; a member that is itself named `detail` is public.
+    return symbol.apiScope === 'internal' || /(?:^|[.:])detail[.:]/.test(symbol.publicId ?? symbol.id)
   }
 
   /**
@@ -1795,16 +1847,26 @@ export class SymbolIndex {
         continue
       }
       // A crate-relative path is looked up as the model spells it, without the prefix and with `.` between segments.
-      const path = this.lang === 'rs' && RUST_CRATE_PREFIX.test(ident) ? ident.replace(RUST_CRATE_PREFIX, '').replaceAll('::', '.') : ident
+      // So is a path from one of the model's own crates, the public path rustdoc prints for a re-exported type.
+      const crateRelative = this.lang === 'rs' && RUST_CRATE_PREFIX.test(ident)
+      const fromCrate = this.lang === 'rs' && !crateRelative && ident.includes('::') && this.rustCrates.has(ident.split('::')[0]!)
+      const path = crateRelative ? ident.replace(RUST_CRATE_PREFIX, '').replaceAll('::', '.') : fromCrate ? ident.replaceAll('::', '.') : ident
+      // `crate::` starts at the root of the symbol's own crate: in `libtmux_core`, `crate::Error` is `libtmux_core::Error`
+      // whatever the module itself calls `Error`. The crate's public path comes before the path as the model spells it.
+      const rooted = crateRelative && context?.namespace && /^crate::(?!(?:crate|self|super)::)/.test(ident)
+        ? this.byPublic.get(`${context.namespace}.${path}`) : undefined
       // The model first, then the language's own documentation. Most of what
       // renders unlinked in a signature is a builtin — `bool`, `Task`,
       // `Result`, `string` — which nothing here defines and no intersphinx
       // inventory covers for five of the eight ports.
-      let link = this.lang === 'ocaml'
+      let link = rooted ? { href: this.hrefFor(rooted), external: false, symbol: rooted } : this.lang === 'ocaml'
         ? /^[A-Z]/.test(path.split('.').at(-1)!)
           ? this.resolveOdoc(path, 'module', context) ?? this.resolveOdoc(path, 'module-type', context)
           : this.resolveOdoc(path, 'type', context)
         : this.resolveSymbol(path, 'class', context)
+      // A path from a module reaches a type's member only through the type: `crate::since` is a module the model
+      // does not hold, not the `since` method of whichever type has one.
+      if ((crateRelative || fromCrate) && link?.symbol && this.isUnnamedMember(link.symbol, path)) link = undefined
       if (!link && this.lang === 'ocaml') {
         const href = builtinHref('ocaml', path)
         if (href) link = { href, external: true }

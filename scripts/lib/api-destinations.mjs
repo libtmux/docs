@@ -118,7 +118,7 @@ export const PAGE_EXCEPTIONS = [
     [`${CPP}chrono/duration`, ['std::chrono::milliseconds', 'std::chrono::nanoseconds', 'std::chrono::seconds'], 'the duration page lists the unit typedefs'],
     [`${CPP}chrono/system_clock`, ['std::chrono::sys_seconds'], 'the system_clock page lists sys_seconds among its typedefs'],
     [`${CPP}chrono/steady_clock`, ['std::chrono::steady_clock::time_point'], 'the steady_clock page lists time_point among its member types'],
-    [`${CPP}types/integer`, ['std::int64_t', 'std::uint8_t', 'std::uint32_t', 'std::uint64_t'], 'the fixed width integer types page lists every width in one table'],
+    [`${CPP}types/integer`, ['std::int64_t', 'std::uint8_t', 'std::uint16_t', 'std::uint32_t', 'std::uint64_t'], 'the fixed width integer types page lists every width in one table'],
     [`${CPP}types/is_lvalue_reference`, ['std::is_lvalue_reference_v'], 'the is_lvalue_reference page lists the _v helper variable template'],
     [`${CPP}types/remove_cv`, ['std::remove_cv_t'], 'the remove_cv page lists the _t helper alias'],
     [`${CPP}types/remove_cvref`, ['std::remove_cvref_t'], 'the remove_cvref page lists the _t helper alias'],
@@ -148,6 +148,7 @@ export const PAGE_EXCEPTIONS = [
     ['https://kotlinlang.org/docs/coroutines-basics.html#suspending-functions', 'kotlin', ['suspend'], 'the section on suspending functions is where the keyword is documented, under a gerund heading'],
     ['https://kotlinlang.org/docs/exceptions.html#the-finally-block', 'kotlin', ['finally'], 'the section titled for the finally block documents the keyword'],
     ['https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols#the_iterable_protocol', 'ts', ['Iterable'], 'MDN documents the iterable protocol in the section titled for it, and has no page for the interface'],
+    ['https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols#the_iterator_protocol', 'ts', ['IteratorResult'], 'MDN describes the IteratorResult interface in the iterator protocol section, and has no page for it'],
     ...Object.entries(UTILITY_ANCHORS).map(([name, anchor]) => [`https://www.typescriptlang.org/docs/handbook/utility-types.html#${anchor}`, 'ts', [name], 'the handbook spells a utility type\'s anchor as its name run into its parameters']),
   ].map(([url, port, names, reason]) => ({ tier: 'section', url, names: names.map((name) => `${port}:${name}`), reason })),
   {
@@ -431,10 +432,12 @@ function codeSpans(tree) {
 
 /**
  * The name a code span claims when it links. A call written with a value (`Optional.of(false)`) names the method and uses it: the
- * value is not a parameter type, so the method is what the link says, and the page it lands on is held to that.
+ * value is not a parameter type, so the method is what the link says, and the page it lands on is held to that. A block after the
+ * arguments (Scala's `Using.resource(Server.start()) { server => ... }`) is the call's last argument, not part of its name.
  */
 export function claimedName(text) {
-  return /\(\s*(?:true|false|null|nil|None|undefined|-?\d[\w.]*|"[^"]*"|'[^']*')\s*[,)]/.test(text) ? text.replace(/\(.*$/s, '') : text
+  const call = text.replace(/\)\s*\{[\s\S]*\}$/, ')')
+  return /\(\s*(?:true|false|null|nil|None|undefined|-?\d[\w.]*|"[^"]*"|'[^']*')\s*[,)]/.test(call) ? call.replace(/\(.*$/s, '') : call
 }
 
 /**

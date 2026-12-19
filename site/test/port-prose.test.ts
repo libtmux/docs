@@ -299,8 +299,9 @@ describe('port prose ownership', () => {
       expect(html).toContain(`href="${repository}/tree/${split}/crates/${crate}/src"`)
       expect(html).not.toContain(`href="${repository}/tree/${native}/crates/${crate}/src"`)
     }
+    // The asynchronous handles the excerpts call are the Tokio client's.
     for (const object of ['server', 'session', 'window', 'pane']) {
-      expect(html).toContain(`href="/rs/${version}/reference/${object}-${object}/"`)
+      expect(html).toContain(`href="/rs/${version}/reference/libtmux-tokio-${object}/"`)
     }
     expect(html).toContain('pane.kill().await?;')
     expect(html).toContain('id="a-generated-data-table-under-a-hand-written-surface"')

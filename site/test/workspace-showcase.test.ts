@@ -293,7 +293,8 @@ describe('what each port supports of tmuxp\'s examples', () => {
     expect(identical('ts')).toEqual(names.filter((name) => name !== 'plugin-system'))
     // Go, C# and C++ keep a curated example for the topic where a test runs the command or builds on real tmux,
     // so the catalog file for that topic stays out; C++ also leaves out `env-variables`, which its parser refuses.
-    expect(identical('go')).toEqual(names.filter((name) => !['plugin-system', 'session-environment'].includes(name)))
+    // Go's catalog test reads the files with the library's parser, which refuses `env-variables` and `pane-shell`.
+    expect(identical('go')).toEqual(names.filter((name) => !['plugin-system', 'session-environment', 'env-variables', 'pane-shell'].includes(name)))
     expect(identical('csharp')).toEqual(names.filter((name) => !['plugin-system', '2-pane-vertical'].includes(name)))
     expect(identical('cxx')).toEqual(names.filter((name) => !['plugin-system', 'env-variables', '2-pane-vertical', 'main-pane-height'].includes(name)))
     // Ruby shows the nine its loader reads the way tmuxp does; `start-directory` expands `~` from the HOME the caller passes, which its row says.
@@ -595,14 +596,15 @@ describe('the showcase section', () => {
       expect(line).toContain('loaded by the library in a test; the command is not run')
       expect(line).not.toContain('a test runs the command')
     }
-    // Go's catalog is read by the library's parser and by the loader the load command calls.
+    // Go's catalog is read by the library's parser; no test loads it through the loader the load command calls.
     const go = lines(await section('go'))
     expect(go.find((line) => line.includes('TestEveryTmuxpExampleParses'))).toContain('parsed by the library in a test')
-    expect(go.find((line) => line.includes('TestEveryTmuxpExampleMatchesTheStructureTmuxpBuilds'))).toContain('loaded by the library in a test')
-    // The Rust parity script is a scheduled run, not a test that gates a pull request.
+    expect(go.filter((line) => line.includes('loaded by the library in a test'))).toEqual([])
+    // Rust's integration tests read the catalog through the library; none of them runs the command.
     const rs = lines(await section('rs'))
-    expect(rs.filter((line) => line.includes('a scheduled parity run loads it')).length).toBeGreaterThan(0)
-    expect(rs.filter((line) => line.includes('run_fixture')).every((line) => line.includes('a scheduled parity run loads it'))).toBe(true)
+    expect(rs.filter((line) => line.includes('every_tmuxp_example_parses')).length).toBeGreaterThan(0)
+    expect(rs.filter((line) => line.includes('every_tmuxp_example_parses')).every((line) => line.includes('parsed by the library in a test'))).toBe(true)
+    expect(rs.some((line) => line.includes('a test runs the command'))).toBe(false)
     // Every way the data reaches a file has words of its own, on the line of the test that does.
     const phrase = { cli: 'a test runs the command', loader: 'loaded by the library in a test', builder: 'built by the library in a test', library: 'parsed by the library in a test', scheduled: 'a scheduled parity run loads it' }
     for (const port of Object.keys(data.ports).filter((name) => workspaceShowcase(name))) {

@@ -94,22 +94,23 @@
   ],
   "port": "fsharp",
   "repo": "libtmux/libtmux-dotnet",
-  "revision": "4f1b997b2e4aeb604c4184707e49dcd4dea44fef",
+  "revision": "8b206e164716ce484188c5a001695dd2a356fb6d",
   "schemaVersion": 1,
   "symbols": {
     "LibTmux.FSharp.Control.enter": [
       {
         "command": "refresh-client",
         "evidence": [
-          "src/LibTmux.FSharp/Control.fs:54"
+          "src/LibTmux.FSharp/Control.fs:59"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "src/LibTmux/Server.ControlMode.cs:69"
+            "src/LibTmux/Server.ControlMode.cs:108",
+            "src/LibTmux/Server.ControlMode.cs:36"
           ],
           "port": "csharp",
-          "revision": "4f1b997b2e4aeb604c4184707e49dcd4dea44fef",
+          "revision": "8b206e164716ce484188c5a001695dd2a356fb6d",
           "symbol": "LibTmux.Server.EnterControlModeAsync"
         }
       }
@@ -118,52 +119,17 @@
       {
         "command": "refresh-client",
         "evidence": [
-          "src/LibTmux.FSharp/Control.fs:57"
+          "src/LibTmux.FSharp/Control.fs:62"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "src/LibTmux/Server.ControlMode.cs:69"
+            "src/LibTmux/Server.ControlMode.cs:108",
+            "src/LibTmux/Server.ControlMode.cs:36"
           ],
           "port": "csharp",
-          "revision": "4f1b997b2e4aeb604c4184707e49dcd4dea44fef",
+          "revision": "8b206e164716ce484188c5a001695dd2a356fb6d",
           "symbol": "LibTmux.Server.EnterControlModeAsync"
-        }
-      }
-    ],
-    "LibTmux.FSharp.Mirror.start": [
-      {
-        "command": "refresh-client",
-        "evidence": [
-          "src/LibTmux.FSharp/Control.fs:142"
-        ],
-        "scope": null,
-        "via": {
-          "evidence": [
-            "src/LibTmux/Snapshots/ServerMirror.cs:278",
-            "src/LibTmux/Snapshots/ServerMirror.cs:145"
-          ],
-          "port": "csharp",
-          "revision": "4f1b997b2e4aeb604c4184707e49dcd4dea44fef",
-          "symbol": "LibTmux.ServerMirror.OpenAsync"
-        }
-      }
-    ],
-    "LibTmux.FSharp.Mirror.startRefreshing": [
-      {
-        "command": "refresh-client",
-        "evidence": [
-          "src/LibTmux.FSharp/Control.fs:145"
-        ],
-        "scope": null,
-        "via": {
-          "evidence": [
-            "src/LibTmux/Snapshots/ServerMirror.cs:278",
-            "src/LibTmux/Snapshots/ServerMirror.cs:145"
-          ],
-          "port": "csharp",
-          "revision": "4f1b997b2e4aeb604c4184707e49dcd4dea44fef",
-          "symbol": "LibTmux.ServerMirror.OpenAsync"
         }
       }
     ],
@@ -171,18 +137,18 @@
       {
         "command": "show-options",
         "evidence": [
-          "src/LibTmux.FSharp/Hierarchy.fs:215"
+          "src/LibTmux.FSharp/Hierarchy.fs:375"
         ],
         "reviewed": true,
         "scope": null,
         "via": {
           "evidence": [
-            "src/LibTmux/Options/TmuxOptions.cs:83",
-            "src/LibTmux/Options/TmuxOptions.cs:82",
-            "src/LibTmux/Options/TmuxOptions.cs:55"
+            "src/LibTmux/Options/TmuxOptions.cs:90",
+            "src/LibTmux/Options/TmuxOptions.cs:89",
+            "src/LibTmux/Options/TmuxOptions.cs:62"
           ],
           "port": "csharp",
-          "revision": "4f1b997b2e4aeb604c4184707e49dcd4dea44fef",
+          "revision": "8b206e164716ce484188c5a001695dd2a356fb6d",
           "symbol": "LibTmux.TmuxOptions.GetAsync"
         }
       }
@@ -191,19 +157,79 @@
       {
         "command": "set-option",
         "evidence": [
-          "src/LibTmux.FSharp/Hierarchy.fs:218"
+          "src/LibTmux.FSharp/Hierarchy.fs:378"
         ],
         "reviewed": true,
         "scope": null,
         "via": {
           "evidence": [
-            "src/LibTmux/Options/TmuxOptions.cs:201",
-            "src/LibTmux/Options/TmuxOptions.cs:197",
-            "src/LibTmux/Options/TmuxOptions.cs:167"
+            "src/LibTmux/Options/TmuxOptions.cs:264",
+            "src/LibTmux/Options/TmuxOptions.cs:260",
+            "src/LibTmux/Options/TmuxOptions.cs:230"
           ],
           "port": "csharp",
-          "revision": "4f1b997b2e4aeb604c4184707e49dcd4dea44fef",
+          "revision": "8b206e164716ce484188c5a001695dd2a356fb6d",
           "symbol": "LibTmux.TmuxOptions.SetAsync"
+        }
+      }
+    ],
+    "LibTmux.FSharp.Options.setRaw": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "src/LibTmux.FSharp/Hierarchy.fs:387"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "via": {
+          "evidence": [
+            "src/LibTmux/Options/TmuxOptions.cs:264",
+            "src/LibTmux/Options/TmuxOptions.cs:260",
+            "src/LibTmux/Options/TmuxOptions.cs:230"
+          ],
+          "port": "csharp",
+          "revision": "8b206e164716ce484188c5a001695dd2a356fb6d",
+          "symbol": "LibTmux.TmuxOptions.SetAsync"
+        }
+      }
+    ],
+    "LibTmux.FSharp.Options.tryGetRaw": [
+      {
+        "command": "show-options",
+        "evidence": [
+          "src/LibTmux.FSharp/Hierarchy.fs:382"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "via": {
+          "evidence": [
+            "src/LibTmux/Options/TmuxOptions.cs:90",
+            "src/LibTmux/Options/TmuxOptions.cs:89",
+            "src/LibTmux/Options/TmuxOptions.cs:62"
+          ],
+          "port": "csharp",
+          "revision": "8b206e164716ce484188c5a001695dd2a356fb6d",
+          "symbol": "LibTmux.TmuxOptions.GetAsync"
+        }
+      }
+    ],
+    "LibTmux.FSharp.Options.unset": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "src/LibTmux.FSharp/Hierarchy.fs:390"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "via": {
+          "evidence": [
+            "src/LibTmux/Options/TmuxOptions.cs:313",
+            "src/LibTmux/Options/TmuxOptions.cs:310",
+            "src/LibTmux/Options/TmuxOptions.cs:286"
+          ],
+          "port": "csharp",
+          "revision": "8b206e164716ce484188c5a001695dd2a356fb6d",
+          "symbol": "LibTmux.TmuxOptions.UnsetAsync"
         }
       }
     ],
@@ -211,71 +237,60 @@
       {
         "command": "capture-pane",
         "evidence": [
-          "src/LibTmux.FSharp/Hierarchy.fs:164"
+          "src/LibTmux.FSharp/Hierarchy.fs:273"
         ],
         "scope": null,
         "via": {
           "evidence": [
             "src/LibTmux/Pane.Capture.cs:20",
             "src/LibTmux/Pane.Capture.cs:18",
-            "src/LibTmux/Pane.Capture.cs:87"
+            "src/LibTmux/Pane.Capture.cs:144"
           ],
           "port": "csharp",
-          "revision": "4f1b997b2e4aeb604c4184707e49dcd4dea44fef",
+          "revision": "8b206e164716ce484188c5a001695dd2a356fb6d",
           "symbol": "LibTmux.Pane.CaptureAsync"
         }
       }
     ],
-    "LibTmux.FSharp.Pane.sendAndWait": [
+    "LibTmux.FSharp.Pane.clearHistory": [
       {
-        "command": "send-keys",
+        "command": "clear-history",
         "evidence": [
-          "src/LibTmux.FSharp/Hierarchy.fs:185"
+          "src/LibTmux.FSharp/Hierarchy.fs:370"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "src/LibTmux/Pane.Input.cs:24",
-            "src/LibTmux/Pane.Input.cs:71",
-            "src/LibTmux/Pane.Input.cs:94",
-            "src/LibTmux/Pane.Input.cs:100",
-            "src/LibTmux/Pane.Waiting.cs:196",
-            "src/LibTmux/Pane.Waiting.cs:130"
+            "src/LibTmux/Pane.Input.cs:198"
           ],
           "port": "csharp",
-          "reviewed": true,
-          "revision": "4f1b997b2e4aeb604c4184707e49dcd4dea44fef",
-          "symbol": "LibTmux.Pane.SendTextAndWaitAsync"
+          "revision": "8b206e164716ce484188c5a001695dd2a356fb6d",
+          "symbol": "LibTmux.Pane.ClearHistoryAsync"
         }
       }
     ],
-    "LibTmux.FSharp.Pane.sendAndWaitFor": [
+    "LibTmux.FSharp.Pane.kill": [
       {
-        "command": "send-keys",
+        "command": "kill-pane",
         "evidence": [
-          "src/LibTmux.FSharp/Hierarchy.fs:193"
+          "src/LibTmux.FSharp/Hierarchy.fs:344"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "src/LibTmux/Pane.Input.cs:24",
-            "src/LibTmux/Pane.Input.cs:71",
-            "src/LibTmux/Pane.Input.cs:94",
-            "src/LibTmux/Pane.Input.cs:100",
-            "src/LibTmux/Pane.Waiting.cs:196"
+            "src/LibTmux/Pane.Topology.cs:314"
           ],
           "port": "csharp",
-          "reviewed": true,
-          "revision": "4f1b997b2e4aeb604c4184707e49dcd4dea44fef",
-          "symbol": "LibTmux.Pane.SendKeysAndWaitAsync"
+          "revision": "8b206e164716ce484188c5a001695dd2a356fb6d",
+          "symbol": "LibTmux.Pane.KillAsync"
         }
       }
     ],
-    "LibTmux.FSharp.Pane.sendKeys": [
+    "LibTmux.FSharp.Pane.pressKey": [
       {
         "command": "send-keys",
         "evidence": [
-          "src/LibTmux.FSharp/Hierarchy.fs:207"
+          "src/LibTmux.FSharp/Hierarchy.fs:328"
         ],
         "scope": null,
         "via": {
@@ -287,8 +302,228 @@
           ],
           "port": "csharp",
           "reviewed": true,
-          "revision": "4f1b997b2e4aeb604c4184707e49dcd4dea44fef",
+          "revision": "8b206e164716ce484188c5a001695dd2a356fb6d",
           "symbol": "LibTmux.Pane.SendKeysAsync"
+        }
+      }
+    ],
+    "LibTmux.FSharp.Pane.resize": [
+      {
+        "command": "resize-pane",
+        "evidence": [
+          "src/LibTmux.FSharp/Hierarchy.fs:350"
+        ],
+        "scope": null,
+        "via": {
+          "evidence": [
+            "src/LibTmux/Pane.Topology.cs:351",
+            "src/LibTmux/Pane.Topology.cs:348",
+            "src/LibTmux/Pane.Topology.cs:440"
+          ],
+          "port": "csharp",
+          "revision": "8b206e164716ce484188c5a001695dd2a356fb6d",
+          "symbol": "LibTmux.Pane.ResizeAsync"
+        }
+      }
+    ],
+    "LibTmux.FSharp.Pane.resizeTo": [
+      {
+        "command": "resize-pane",
+        "evidence": [
+          "src/LibTmux.FSharp/Hierarchy.fs:358"
+        ],
+        "scope": null,
+        "via": {
+          "evidence": [
+            "src/LibTmux/Pane.Topology.cs:351",
+            "src/LibTmux/Pane.Topology.cs:348",
+            "src/LibTmux/Pane.Topology.cs:440"
+          ],
+          "port": "csharp",
+          "revision": "8b206e164716ce484188c5a001695dd2a356fb6d",
+          "symbol": "LibTmux.Pane.ResizeAsync"
+        }
+      }
+    ],
+    "LibTmux.FSharp.Pane.respawn": [
+      {
+        "command": "respawn-pane",
+        "evidence": [
+          "src/LibTmux.FSharp/Hierarchy.fs:367"
+        ],
+        "scope": null,
+        "via": {
+          "evidence": [
+            "src/LibTmux/Pane.Topology.cs:331",
+            "src/LibTmux/Pane.Topology.cs:330",
+            "src/LibTmux/Pane.Topology.cs:11"
+          ],
+          "port": "csharp",
+          "revision": "8b206e164716ce484188c5a001695dd2a356fb6d",
+          "symbol": "LibTmux.Pane.RespawnAsync"
+        }
+      }
+    ],
+    "LibTmux.FSharp.Pane.select": [
+      {
+        "command": "select-pane",
+        "evidence": [
+          "src/LibTmux.FSharp/Hierarchy.fs:341"
+        ],
+        "scope": null,
+        "via": {
+          "evidence": [
+            "src/LibTmux/Pane.Topology.cs:409",
+            "src/LibTmux/Pane.Topology.cs:406",
+            "src/LibTmux/Pane.Topology.cs:475"
+          ],
+          "port": "csharp",
+          "revision": "8b206e164716ce484188c5a001695dd2a356fb6d",
+          "symbol": "LibTmux.Pane.SelectAsync"
+        }
+      }
+    ],
+    "LibTmux.FSharp.Pane.sendAndWait": [
+      {
+        "command": "send-keys",
+        "evidence": [
+          "src/LibTmux.FSharp/Hierarchy.fs:297"
+        ],
+        "scope": null,
+        "via": {
+          "evidence": [
+            "src/LibTmux/Pane.Input.cs:24",
+            "src/LibTmux/Pane.Input.cs:71",
+            "src/LibTmux/Pane.Input.cs:94",
+            "src/LibTmux/Pane.Input.cs:100",
+            "src/LibTmux/Pane.Waiting.cs:180",
+            "src/LibTmux/Pane.Waiting.cs:114"
+          ],
+          "port": "csharp",
+          "reviewed": true,
+          "revision": "8b206e164716ce484188c5a001695dd2a356fb6d",
+          "symbol": "LibTmux.Pane.SendTextAndWaitAsync"
+        }
+      }
+    ],
+    "LibTmux.FSharp.Pane.sendAndWaitFor": [
+      {
+        "command": "send-keys",
+        "evidence": [
+          "src/LibTmux.FSharp/Hierarchy.fs:305"
+        ],
+        "scope": null,
+        "via": {
+          "evidence": [
+            "src/LibTmux/Pane.Input.cs:24",
+            "src/LibTmux/Pane.Input.cs:71",
+            "src/LibTmux/Pane.Input.cs:94",
+            "src/LibTmux/Pane.Input.cs:100",
+            "src/LibTmux/Pane.Waiting.cs:180"
+          ],
+          "port": "csharp",
+          "reviewed": true,
+          "revision": "8b206e164716ce484188c5a001695dd2a356fb6d",
+          "symbol": "LibTmux.Pane.SendKeysAndWaitAsync"
+        }
+      }
+    ],
+    "LibTmux.FSharp.Pane.sendEnter": [
+      {
+        "command": "send-keys",
+        "evidence": [
+          "src/LibTmux.FSharp/Hierarchy.fs:324"
+        ],
+        "scope": null,
+        "via": {
+          "evidence": [
+            "src/LibTmux/Pane.Input.cs:145"
+          ],
+          "port": "csharp",
+          "revision": "8b206e164716ce484188c5a001695dd2a356fb6d",
+          "symbol": "LibTmux.Pane.SendEnterAsync"
+        }
+      }
+    ],
+    "LibTmux.FSharp.Pane.sendKeys": [
+      {
+        "command": "send-keys",
+        "evidence": [
+          "src/LibTmux.FSharp/Hierarchy.fs:331"
+        ],
+        "scope": null,
+        "via": {
+          "evidence": [
+            "src/LibTmux/Pane.Input.cs:24",
+            "src/LibTmux/Pane.Input.cs:71",
+            "src/LibTmux/Pane.Input.cs:94",
+            "src/LibTmux/Pane.Input.cs:100"
+          ],
+          "port": "csharp",
+          "reviewed": true,
+          "revision": "8b206e164716ce484188c5a001695dd2a356fb6d",
+          "symbol": "LibTmux.Pane.SendKeysAsync"
+        }
+      }
+    ],
+    "LibTmux.FSharp.Pane.sendLine": [
+      {
+        "command": "send-keys",
+        "evidence": [
+          "src/LibTmux.FSharp/Hierarchy.fs:319"
+        ],
+        "scope": null,
+        "via": {
+          "evidence": [
+            "src/LibTmux/Pane.Input.cs:24",
+            "src/LibTmux/Pane.Input.cs:71",
+            "src/LibTmux/Pane.Input.cs:94",
+            "src/LibTmux/Pane.Input.cs:100",
+            "src/LibTmux/Pane.Input.cs:119"
+          ],
+          "port": "csharp",
+          "reviewed": true,
+          "revision": "8b206e164716ce484188c5a001695dd2a356fb6d",
+          "symbol": "LibTmux.Pane.SendTextAsync"
+        }
+      }
+    ],
+    "LibTmux.FSharp.Pane.sendText": [
+      {
+        "command": "send-keys",
+        "evidence": [
+          "src/LibTmux.FSharp/Hierarchy.fs:322"
+        ],
+        "scope": null,
+        "via": {
+          "evidence": [
+            "src/LibTmux/Pane.Input.cs:24",
+            "src/LibTmux/Pane.Input.cs:71",
+            "src/LibTmux/Pane.Input.cs:94",
+            "src/LibTmux/Pane.Input.cs:100",
+            "src/LibTmux/Pane.Input.cs:119"
+          ],
+          "port": "csharp",
+          "reviewed": true,
+          "revision": "8b206e164716ce484188c5a001695dd2a356fb6d",
+          "symbol": "LibTmux.Pane.SendTextAsync"
+        }
+      }
+    ],
+    "LibTmux.FSharp.Pane.setTitle": [
+      {
+        "command": "select-pane",
+        "evidence": [
+          "src/LibTmux.FSharp/Hierarchy.fs:347"
+        ],
+        "scope": null,
+        "via": {
+          "evidence": [
+            "src/LibTmux/Pane.Topology.cs:391"
+          ],
+          "port": "csharp",
+          "revision": "8b206e164716ce484188c5a001695dd2a356fb6d",
+          "symbol": "LibTmux.Pane.SetTitleAsync"
         }
       }
     ],
@@ -296,18 +531,76 @@
       {
         "command": "split-window",
         "evidence": [
-          "src/LibTmux.FSharp/Hierarchy.fs:210"
+          "src/LibTmux.FSharp/Hierarchy.fs:334"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "src/LibTmux/Pane.Topology.cs:231",
-            "src/LibTmux/Pane.Topology.cs:229",
-            "src/LibTmux/Pane.Topology.cs:105"
+            "src/LibTmux/Pane.Topology.cs:590",
+            "src/LibTmux/Pane.Topology.cs:107",
+            "src/LibTmux/Pane.Topology.cs:246"
           ],
           "port": "csharp",
-          "revision": "4f1b997b2e4aeb604c4184707e49dcd4dea44fef",
+          "reviewed": true,
+          "revision": "8b206e164716ce484188c5a001695dd2a356fb6d",
           "symbol": "LibTmux.Pane.SplitAsync"
+        }
+      }
+    ],
+    "LibTmux.FSharp.Pane.splitWith": [
+      {
+        "command": "split-window",
+        "evidence": [
+          "src/LibTmux.FSharp/Hierarchy.fs:338"
+        ],
+        "scope": null,
+        "via": {
+          "evidence": [
+            "src/LibTmux/Pane.Topology.cs:590",
+            "src/LibTmux/Pane.Topology.cs:107",
+            "src/LibTmux/Pane.Topology.cs:246"
+          ],
+          "port": "csharp",
+          "reviewed": true,
+          "revision": "8b206e164716ce484188c5a001695dd2a356fb6d",
+          "symbol": "LibTmux.Pane.SplitAsync"
+        }
+      }
+    ],
+    "LibTmux.FSharp.Pane.swap": [
+      {
+        "command": "swap-pane",
+        "evidence": [
+          "src/LibTmux.FSharp/Hierarchy.fs:364"
+        ],
+        "scope": null,
+        "via": {
+          "evidence": [
+            "src/LibTmux/Pane.Topology.cs:297",
+            "src/LibTmux/Pane.Topology.cs:296",
+            "src/LibTmux/Pane.Topology.cs:417"
+          ],
+          "port": "csharp",
+          "revision": "8b206e164716ce484188c5a001695dd2a356fb6d",
+          "symbol": "LibTmux.Pane.SwapAsync"
+        }
+      }
+    ],
+    "LibTmux.FSharp.Server.createOwned": [
+      {
+        "command": "list-sessions",
+        "evidence": [
+          "src/LibTmux.FSharp/Hierarchy.fs:46"
+        ],
+        "scope": null,
+        "via": {
+          "evidence": [
+            "src/LibTmux/Server.Lifecycle.cs:356",
+            "src/LibTmux/Server.Lifecycle.cs:321"
+          ],
+          "port": "csharp",
+          "revision": "8b206e164716ce484188c5a001695dd2a356fb6d",
+          "symbol": "LibTmux.Server.CreateOwnedAsync"
         }
       }
     ],
@@ -315,7 +608,7 @@
       {
         "command": "list-panes",
         "evidence": [
-          "src/LibTmux.FSharp/Hierarchy.fs:87"
+          "src/LibTmux.FSharp/Hierarchy.fs:109"
         ],
         "scope": "session",
         "via": {
@@ -323,7 +616,7 @@
             "src/LibTmux/Session.Relations.cs:167"
           ],
           "port": "csharp",
-          "revision": "4f1b997b2e4aeb604c4184707e49dcd4dea44fef",
+          "revision": "8b206e164716ce484188c5a001695dd2a356fb6d",
           "symbol": "LibTmux.Session.GetPanesAsync"
         },
         "when": "the spec names a first window"
@@ -331,16 +624,16 @@
       {
         "command": "list-panes",
         "evidence": [
-          "src/LibTmux.FSharp/Hierarchy.fs:109"
+          "src/LibTmux.FSharp/Hierarchy.fs:131"
         ],
         "reviewed": true,
         "scope": "window",
         "via": {
           "evidence": [
-            "src/LibTmux/Window.Relations.cs:121"
+            "src/LibTmux/Window.Relations.cs:129"
           ],
           "port": "csharp",
-          "revision": "4f1b997b2e4aeb604c4184707e49dcd4dea44fef",
+          "revision": "8b206e164716ce484188c5a001695dd2a356fb6d",
           "symbol": "LibTmux.Window.GetPanesAsync"
         },
         "when": "the spec has more than one window"
@@ -348,35 +641,37 @@
       {
         "command": "new-session",
         "evidence": [
-          "src/LibTmux.FSharp/Hierarchy.fs:74"
+          "src/LibTmux.FSharp/Hierarchy.fs:96"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "src/LibTmux/Server.Lifecycle.cs:269",
-            "src/LibTmux/Server.Lifecycle.cs:147"
+            "src/LibTmux/Server.Lifecycle.cs:434",
+            "src/LibTmux/Server.Lifecycle.cs:238",
+            "src/LibTmux/Server.Lifecycle.cs:181"
           ],
           "port": "csharp",
           "reviewed": true,
-          "revision": "4f1b997b2e4aeb604c4184707e49dcd4dea44fef",
+          "revision": "8b206e164716ce484188c5a001695dd2a356fb6d",
           "symbol": "LibTmux.Server.CreateSessionAsync"
         }
       },
       {
         "command": "new-window",
         "evidence": [
-          "src/LibTmux.FSharp/Hierarchy.fs:99"
+          "src/LibTmux.FSharp/Hierarchy.fs:121"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "src/LibTmux/Session.Lifecycle.cs:396",
-            "src/LibTmux/Session.Lifecycle.cs:289",
-            "src/LibTmux/Session.Lifecycle.cs:288"
+            "src/LibTmux/Session.Lifecycle.cs:542",
+            "src/LibTmux/Session.Lifecycle.cs:415",
+            "src/LibTmux/Session.Lifecycle.cs:414",
+            "src/LibTmux/Session.Lifecycle.cs:353"
           ],
           "port": "csharp",
           "reviewed": true,
-          "revision": "4f1b997b2e4aeb604c4184707e49dcd4dea44fef",
+          "revision": "8b206e164716ce484188c5a001695dd2a356fb6d",
           "symbol": "LibTmux.Session.CreateWindowAsync"
         },
         "when": "the spec has more than one window"
@@ -386,17 +681,420 @@
       {
         "command": "list-clients",
         "evidence": [
-          "src/LibTmux.FSharp/Hierarchy.fs:139"
+          "src/LibTmux.FSharp/Hierarchy.fs:167"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "src/LibTmux/Server.Clients.cs:36",
-            "src/LibTmux/Server.Clients.cs:22"
+            "src/LibTmux/Server.Clients.cs:41",
+            "src/LibTmux/Server.Clients.cs:27"
           ],
           "port": "csharp",
-          "revision": "4f1b997b2e4aeb604c4184707e49dcd4dea44fef",
+          "revision": "8b206e164716ce484188c5a001695dd2a356fb6d",
           "symbol": "LibTmux.Server.GetClientsAsync"
+        }
+      }
+    ],
+    "LibTmux.FSharp.Server.tryFindPane": [
+      {
+        "command": "display-message",
+        "evidence": [
+          "src/LibTmux.FSharp/Hierarchy.fs:160"
+        ],
+        "scope": null,
+        "via": {
+          "evidence": [
+            "src/LibTmux/Materialization/TmuxMaterializationQuery.cs:141",
+            "src/LibTmux/Materialization/TmuxMaterializationQuery.cs:107",
+            "src/LibTmux/Materialization/RelationReader.cs:53",
+            "src/LibTmux/Server.Identity.cs:359"
+          ],
+          "port": "csharp",
+          "reviewed": true,
+          "revision": "8b206e164716ce484188c5a001695dd2a356fb6d",
+          "symbol": "LibTmux.Server.FindPaneAsync"
+        }
+      }
+    ],
+    "LibTmux.FSharp.Server.tryFindSession": [
+      {
+        "command": "display-message",
+        "evidence": [
+          "src/LibTmux.FSharp/Hierarchy.fs:142"
+        ],
+        "scope": null,
+        "via": {
+          "evidence": [
+            "src/LibTmux/Materialization/TmuxMaterializationQuery.cs:141",
+            "src/LibTmux/Materialization/TmuxMaterializationQuery.cs:107",
+            "src/LibTmux/Materialization/RelationReader.cs:53",
+            "src/LibTmux/Server.Identity.cs:229"
+          ],
+          "port": "csharp",
+          "reviewed": true,
+          "revision": "8b206e164716ce484188c5a001695dd2a356fb6d",
+          "symbol": "LibTmux.Server.FindSessionAsync"
+        }
+      }
+    ],
+    "LibTmux.FSharp.Server.tryFindSessionByName": [
+      {
+        "command": "display-message",
+        "evidence": [
+          "src/LibTmux.FSharp/Hierarchy.fs:148"
+        ],
+        "scope": null,
+        "via": {
+          "evidence": [
+            "src/LibTmux/Materialization/TmuxMaterializationQuery.cs:141",
+            "src/LibTmux/Materialization/TmuxMaterializationQuery.cs:107",
+            "src/LibTmux/Materialization/RelationReader.cs:53",
+            "src/LibTmux/Server.Identity.cs:229"
+          ],
+          "port": "csharp",
+          "reviewed": true,
+          "revision": "8b206e164716ce484188c5a001695dd2a356fb6d",
+          "symbol": "LibTmux.Server.FindSessionAsync"
+        }
+      },
+      {
+        "command": "list-sessions",
+        "evidence": [
+          "src/LibTmux/Server.Identity.cs:278",
+          "src/LibTmux/Server.Identity.cs:273",
+          "src/LibTmux.FSharp/Hierarchy.fs:148"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "the name starts with $"
+      }
+    ],
+    "LibTmux.FSharp.Server.tryFindWindow": [
+      {
+        "command": "display-message",
+        "evidence": [
+          "src/LibTmux.FSharp/Hierarchy.fs:154"
+        ],
+        "scope": null,
+        "via": {
+          "evidence": [
+            "src/LibTmux/Materialization/TmuxMaterializationQuery.cs:141",
+            "src/LibTmux/Materialization/TmuxMaterializationQuery.cs:107",
+            "src/LibTmux/Materialization/RelationReader.cs:53",
+            "src/LibTmux/Server.Identity.cs:322"
+          ],
+          "port": "csharp",
+          "reviewed": true,
+          "revision": "8b206e164716ce484188c5a001695dd2a356fb6d",
+          "symbol": "LibTmux.Server.FindWindowAsync"
+        }
+      }
+    ],
+    "LibTmux.FSharp.Session.activePane": [
+      {
+        "command": "list-panes",
+        "evidence": [
+          "src/LibTmux.FSharp/Hierarchy.fs:180"
+        ],
+        "scope": "session",
+        "via": {
+          "evidence": [
+            "src/LibTmux/Session.Relations.cs:182"
+          ],
+          "port": "csharp",
+          "revision": "8b206e164716ce484188c5a001695dd2a356fb6d",
+          "symbol": "LibTmux.Session.GetActivePaneAsync"
+        }
+      }
+    ],
+    "LibTmux.FSharp.Session.createWindowNamed": [
+      {
+        "command": "new-window",
+        "evidence": [
+          "src/LibTmux.FSharp/Hierarchy.fs:195"
+        ],
+        "scope": null,
+        "via": {
+          "evidence": [
+            "src/LibTmux/Session.Lifecycle.cs:542",
+            "src/LibTmux/Session.Lifecycle.cs:415",
+            "src/LibTmux/Session.Lifecycle.cs:414",
+            "src/LibTmux/Session.Lifecycle.cs:353"
+          ],
+          "port": "csharp",
+          "reviewed": true,
+          "revision": "8b206e164716ce484188c5a001695dd2a356fb6d",
+          "symbol": "LibTmux.Session.CreateWindowAsync"
+        }
+      }
+    ],
+    "LibTmux.FSharp.Session.kill": [
+      {
+        "command": "kill-session",
+        "evidence": [
+          "src/LibTmux.FSharp/Hierarchy.fs:189"
+        ],
+        "scope": null,
+        "via": {
+          "evidence": [
+            "src/LibTmux/Session.Lifecycle.cs:119"
+          ],
+          "port": "csharp",
+          "revision": "8b206e164716ce484188c5a001695dd2a356fb6d",
+          "symbol": "LibTmux.Session.KillAsync"
+        }
+      }
+    ],
+    "LibTmux.FSharp.Session.newWindow": [
+      {
+        "command": "new-window",
+        "evidence": [
+          "src/LibTmux.FSharp/Hierarchy.fs:192"
+        ],
+        "scope": null,
+        "via": {
+          "evidence": [
+            "src/LibTmux/Session.Lifecycle.cs:542",
+            "src/LibTmux/Session.Lifecycle.cs:415",
+            "src/LibTmux/Session.Lifecycle.cs:414",
+            "src/LibTmux/Session.Lifecycle.cs:353"
+          ],
+          "port": "csharp",
+          "reviewed": true,
+          "revision": "8b206e164716ce484188c5a001695dd2a356fb6d",
+          "symbol": "LibTmux.Session.CreateWindowAsync"
+        }
+      }
+    ],
+    "LibTmux.FSharp.Session.newWindowFromSpec": [
+      {
+        "command": "list-panes",
+        "evidence": [
+          "src/LibTmux.FSharp/Hierarchy.fs:216",
+          "src/LibTmux.FSharp/Hierarchy.fs:213"
+        ],
+        "reviewed": true,
+        "scope": "window",
+        "via": {
+          "evidence": [
+            "src/LibTmux/Window.Relations.cs:129"
+          ],
+          "port": "csharp",
+          "revision": "8b206e164716ce484188c5a001695dd2a356fb6d",
+          "symbol": "LibTmux.Window.GetPanesAsync"
+        },
+        "when": "the spec has splits"
+      },
+      {
+        "command": "new-window",
+        "evidence": [
+          "src/LibTmux.FSharp/Hierarchy.fs:203"
+        ],
+        "scope": null,
+        "via": {
+          "evidence": [
+            "src/LibTmux/Session.Lifecycle.cs:542",
+            "src/LibTmux/Session.Lifecycle.cs:415",
+            "src/LibTmux/Session.Lifecycle.cs:414",
+            "src/LibTmux/Session.Lifecycle.cs:353"
+          ],
+          "port": "csharp",
+          "reviewed": true,
+          "revision": "8b206e164716ce484188c5a001695dd2a356fb6d",
+          "symbol": "LibTmux.Session.CreateWindowAsync"
+        }
+      }
+    ],
+    "LibTmux.FSharp.Session.rename": [
+      {
+        "command": "rename-session",
+        "evidence": [
+          "src/LibTmux.FSharp/Hierarchy.fs:186"
+        ],
+        "scope": null,
+        "via": {
+          "evidence": [
+            "src/LibTmux/Session.Lifecycle.cs:79"
+          ],
+          "port": "csharp",
+          "revision": "8b206e164716ce484188c5a001695dd2a356fb6d",
+          "symbol": "LibTmux.Session.RenameAsync"
+        }
+      }
+    ],
+    "LibTmux.FSharp.Window.activePane": [
+      {
+        "command": "list-panes",
+        "evidence": [
+          "src/LibTmux.FSharp/Hierarchy.fs:236"
+        ],
+        "scope": "window",
+        "via": {
+          "evidence": [
+            "src/LibTmux/Window.Relations.cs:149"
+          ],
+          "port": "csharp",
+          "revision": "8b206e164716ce484188c5a001695dd2a356fb6d",
+          "symbol": "LibTmux.Window.GetActivePaneAsync"
+        }
+      }
+    ],
+    "LibTmux.FSharp.Window.kill": [
+      {
+        "command": "kill-window",
+        "evidence": [
+          "src/LibTmux.FSharp/Hierarchy.fs:244"
+        ],
+        "scope": null,
+        "via": {
+          "evidence": [
+            "src/LibTmux/Window.Lifecycle.cs:64"
+          ],
+          "port": "csharp",
+          "revision": "8b206e164716ce484188c5a001695dd2a356fb6d",
+          "symbol": "LibTmux.Window.KillAsync"
+        }
+      }
+    ],
+    "LibTmux.FSharp.Window.move": [
+      {
+        "command": "display-message",
+        "evidence": [
+          "src/LibTmux.FSharp/Hierarchy.fs:265"
+        ],
+        "scope": null,
+        "via": {
+          "evidence": [
+            "src/LibTmux/Window.Move.cs:142",
+            "src/LibTmux/Window.Move.cs:53"
+          ],
+          "port": "csharp",
+          "revision": "8b206e164716ce484188c5a001695dd2a356fb6d",
+          "symbol": "LibTmux.Window.MoveAsync"
+        }
+      },
+      {
+        "command": "list-windows",
+        "evidence": [
+          "src/LibTmux.FSharp/Hierarchy.fs:265"
+        ],
+        "scope": "session",
+        "via": {
+          "evidence": [
+            "src/LibTmux/Window.Move.cs:103",
+            "src/LibTmux/Window.Move.cs:31"
+          ],
+          "port": "csharp",
+          "revision": "8b206e164716ce484188c5a001695dd2a356fb6d",
+          "symbol": "LibTmux.Window.MoveAsync"
+        }
+      },
+      {
+        "command": "move-window",
+        "evidence": [
+          "src/LibTmux.FSharp/Hierarchy.fs:265"
+        ],
+        "scope": null,
+        "via": {
+          "evidence": [
+            "src/LibTmux/Window.Move.cs:55",
+            "src/LibTmux/Window.Move.cs:29",
+            "src/LibTmux/Window.Links.cs:122"
+          ],
+          "port": "csharp",
+          "revision": "8b206e164716ce484188c5a001695dd2a356fb6d",
+          "symbol": "LibTmux.Window.MoveAsync"
+        }
+      }
+    ],
+    "LibTmux.FSharp.Window.rename": [
+      {
+        "command": "rename-window",
+        "evidence": [
+          "src/LibTmux.FSharp/Hierarchy.fs:239"
+        ],
+        "scope": null,
+        "via": {
+          "evidence": [
+            "src/LibTmux/Window.Lifecycle.cs:33"
+          ],
+          "port": "csharp",
+          "revision": "8b206e164716ce484188c5a001695dd2a356fb6d",
+          "symbol": "LibTmux.Window.RenameAsync"
+        }
+      }
+    ],
+    "LibTmux.FSharp.Window.resize": [
+      {
+        "command": "resize-window",
+        "evidence": [
+          "src/LibTmux.FSharp/Hierarchy.fs:251"
+        ],
+        "scope": null,
+        "via": {
+          "evidence": [
+            "src/LibTmux/Window.Layout.cs:27",
+            "src/LibTmux/Window.Layout.cs:24",
+            "src/LibTmux/Window.Layout.cs:34"
+          ],
+          "port": "csharp",
+          "revision": "8b206e164716ce484188c5a001695dd2a356fb6d",
+          "symbol": "LibTmux.Window.ResizeAsync"
+        }
+      }
+    ],
+    "LibTmux.FSharp.Window.resizeTo": [
+      {
+        "command": "resize-window",
+        "evidence": [
+          "src/LibTmux.FSharp/Hierarchy.fs:259"
+        ],
+        "scope": null,
+        "via": {
+          "evidence": [
+            "src/LibTmux/Window.Layout.cs:27",
+            "src/LibTmux/Window.Layout.cs:24",
+            "src/LibTmux/Window.Layout.cs:34"
+          ],
+          "port": "csharp",
+          "revision": "8b206e164716ce484188c5a001695dd2a356fb6d",
+          "symbol": "LibTmux.Window.ResizeAsync"
+        }
+      }
+    ],
+    "LibTmux.FSharp.Window.select": [
+      {
+        "command": "select-window",
+        "evidence": [
+          "src/LibTmux.FSharp/Hierarchy.fs:241"
+        ],
+        "scope": null,
+        "via": {
+          "evidence": [
+            "src/LibTmux/Window.Lifecycle.cs:45"
+          ],
+          "port": "csharp",
+          "revision": "8b206e164716ce484188c5a001695dd2a356fb6d",
+          "symbol": "LibTmux.Window.SelectAsync"
+        }
+      }
+    ],
+    "LibTmux.FSharp.Window.selectLayout": [
+      {
+        "command": "select-layout",
+        "evidence": [
+          "src/LibTmux.FSharp/Hierarchy.fs:248"
+        ],
+        "scope": null,
+        "via": {
+          "evidence": [
+            "src/LibTmux/Window.Layout.cs:113",
+            "src/LibTmux/Window.Layout.cs:106",
+            "src/LibTmux/Window.Layout.cs:60"
+          ],
+          "port": "csharp",
+          "revision": "8b206e164716ce484188c5a001695dd2a356fb6d",
+          "symbol": "LibTmux.Window.SelectLayoutAsync"
         }
       }
     ]

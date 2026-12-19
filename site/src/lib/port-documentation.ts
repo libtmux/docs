@@ -364,6 +364,8 @@ const PORT_DOCUMENTATION: Readonly<Record<string, PortDocumentation>> = {
     sourceGuides: [
       guide('README.md', 'guides/getting-started', 'core', { title: 'Getting started', aliases: [], sidebar: { group: 'Guides', order: 1 } }),
       guide('docs/installation.md', 'guides/installation', 'core', { title: 'Installation', aliases: [], sidebar: { group: 'Guides', order: 2 } }),
+      guide('docs/first-task.md', 'guides/first-task', 'core', { title: 'Start a private server', aliases: [], optional: true }),
+      guide('docs/programs.md', 'guides/programs', 'core', { title: 'Run a program in a private terminal', aliases: [], optional: true }),
       guide('docs/graph.md', 'concepts/object-graph', 'core', { title: 'Object graph', aliases: [] }),
       guide('docs/querying.md', 'concepts/queries', 'core', { title: 'Selections and queries', aliases: [] }),
       guide('docs/ownership.md', 'topics/ownership', 'core', { title: 'Ownership and identity', aliases: [] }),
@@ -585,7 +587,8 @@ export function apiDocLinksFor(portSlug: string, baseHref: string): ReadonlyMap<
 export function apiDocLinkRewriter(portSlug: string | undefined, baseHref?: string, sourceVersion?: string): (href: string) => string {
   if (!portSlug || !PORT_BY_SLUG[portSlug]) return (href) => href
   const guideLinks = baseHref ? apiDocLinksFor(portSlug, baseHref) : new Map<string, string>()
-  // ExDoc places its extras alongside modules. Unstaged extras stay on the pinned HexDocs release.
+  // ExDoc places its extras alongside modules. Unstaged extras, and a module page's
+  // sections (`LibTmux.Server.html#module-...`), stay on the pinned HexDocs release.
   const hexDocs = portSlug === 'elixir' ? PORT_BY_SLUG.elixir?.ecosystemHost?.url : undefined
   return (href) => {
     const cut = href.indexOf('#')
@@ -593,7 +596,7 @@ export function apiDocLinkRewriter(portSlug: string | undefined, baseHref?: stri
     const fragment = cut < 0 ? '' : href.slice(cut)
     const target = guideLinks.get(page) ?? (hexDocs ? guideLinks.get(page.replace(/\.html$/, '.md')) : undefined)
     if (target) return target + fragment
-    if (hexDocs && /^[a-z][a-z0-9_-]*\.html$/.test(page)) {
+    if (hexDocs && /^(?:[a-z][a-z0-9_-]*|[A-Z]\w*(?:\.[A-Z]\w*)*)\.html$/.test(page)) {
       return new URL((sourceVersion ? `${sourceVersion}/` : '') + page + fragment, hexDocs).href
     }
     return href

@@ -1,7 +1,7 @@
 {
   "generated": "scripts/gen-mcp-transcript.mjs",
   "repo": "libtmux/libtmux-rs",
-  "revision": "4bddfff6e50d6331d9ded917165050efd5a6f79f",
+  "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
   "sandbox": {
     "tmux": "tmux 3.7c",
     "pytest": "pytest 9.2.0",
@@ -18,8 +18,8 @@
     }
   },
   "serverInfo": {
-    "name": "rmcp",
-    "version": "3.9.0"
+    "name": "tmux-mcp",
+    "version": "0.4.8"
   },
   "contracts": {
     "create_session": {
@@ -380,6 +380,11 @@
                 "type": "string"
               },
               {
+                "const": "stream_lost",
+                "description": "The output stream lost continuity while the command may still run.",
+                "type": "string"
+              },
+              {
                 "const": "cancelled",
                 "description": "The client withdrew the request while the run was still going.",
                 "type": "string"
@@ -395,7 +400,7 @@
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
           "bytes": {
-            "description": "How many bytes that was, before any truncation.",
+            "description": "The number of command output bytes before trimming and text conversion.\n\nBefore the shell acknowledges the run, this counts all observed bytes.",
             "minimum": 0,
             "type": "integer"
           },
@@ -420,7 +425,7 @@
             "type": "string"
           },
           "truncated": {
-            "description": "Whether the output was truncated from the front.",
+            "description": "Whether the retained tail lost any earlier output.",
             "type": "boolean"
           }
         },
@@ -712,14 +717,14 @@
       "content": [
         {
           "type": "text",
-          "text": "{\"bytes\":320,\"exit_status\":0,\"outcome\":\"completed\",\"output\":\"..                               [100%]\\n2 passed in 0.01s\\n\",\"pane\":\"%0\",\"truncated\":false}"
+          "text": "{\"bytes\":118,\"exit_status\":0,\"outcome\":\"completed\",\"output\":\"..                               [100%]\\n2 passed in 0.03s\\n\",\"pane\":\"%0\",\"truncated\":false}"
         }
       ],
       "structuredContent": {
-        "bytes": 320,
+        "bytes": 118,
         "exit_status": 0,
         "outcome": "completed",
-        "output": "..                               [100%]\n2 passed in 0.01s\n",
+        "output": "..                               [100%]\n2 passed in 0.03s\n",
         "pane": "%0",
         "truncated": false
       },
@@ -775,11 +780,11 @@
       "content": [
         {
           "type": "text",
-          "text": "{\"bytes\":257,\"exit_status\":0,\"outcome\":\"completed\",\"output\":\"2026-01-01 checks started\\n2026-01-01 checks finished\\n\",\"pane\":\"%1\",\"truncated\":false}"
+          "text": "{\"bytes\":55,\"exit_status\":0,\"outcome\":\"completed\",\"output\":\"2026-01-01 checks started\\n2026-01-01 checks finished\\n\",\"pane\":\"%1\",\"truncated\":false}"
         }
       ],
       "structuredContent": {
-        "bytes": 257,
+        "bytes": 55,
         "exit_status": 0,
         "outcome": "completed",
         "output": "2026-01-01 checks started\n2026-01-01 checks finished\n",

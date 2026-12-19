@@ -345,7 +345,7 @@ const { symbol, member, nameHref } = Astro.props
 
     // A struct and a class with methods beside their fields, and a class of only properties, each in its port's word.
     it.each([
-      ['rs', 'config.Workspace', 'Fields'], ['go', 'workspace.Workspace', 'Fields'],
+      ['rs', 'tmux_workspace.config.Workspace', 'Fields'], ['go', 'workspace.Workspace', 'Fields'],
       ['csharp', 'LibTmux.Workspace.WorkspaceAction', 'Properties'], ['csharp', 'LibTmux.Workspace.WorkspaceActionOutcome', 'Properties'],
       ['swift', 'ServerConfiguration', 'Properties'], ['swift', 'ToolDefinition', 'Properties'],
     ])('%s %s lists its typed fields as %s in a counted table ahead of the other members', async (port, id, word) => {
@@ -408,13 +408,13 @@ const { symbol, member, nameHref } = Astro.props
     }, 60_000)
 
     it('lists each member that is not a field once, in order, linked to its own page', async () => {
-      const { model, members, document } = await render('rs', 'config.Workspace')
+      const { model, members, document } = await render('rs', 'tmux_workspace.config.Workspace')
       const rest = members.filter((member) => !isField(member))
       expect(rest.length).toBeGreaterThan(0)
       const links = [...document.querySelectorAll('.api-members .api-member-list a.api-member-link')]
       expect(links.map((link) => link.getAttribute('href')).toSorted()).toEqual(rest.map((member) => productApiHref(model, member, 'latest')).toSorted())
       // The page's own declaration stays above both blocks.
-      expect(document.querySelector('.api-reference-content > dl[data-entry="config.Workspace"]')).not.toBeNull()
+      expect(document.querySelector('.api-reference-content > dl[data-entry="tmux_workspace.config.Workspace"]')).not.toBeNull()
     }, 60_000)
 
     // Ports with no table, whose structs hold typed properties or attributes, and a Swift enum, whose properties are computed from its cases.

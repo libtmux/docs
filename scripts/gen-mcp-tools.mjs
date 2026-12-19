@@ -50,8 +50,9 @@ const PORTS = [
     serverDir: '~/work/python/libtmux-mcp/src/libtmux_mcp',
     glob: '**/*.py',
     // FastMCP: mcp.tool(<annotations>)(function) — the function name is the
-    // wire name. The decorator form is not used here.
-    pattern: /mcp\.tool\((?:[^()]|\([^()]*\))*\)\(\s*(\w+)\s*\)/gs,
+    // wire name. The decorator form is not used here. An argument can nest
+    // two calls deep: meta=app_config_to_meta_dict(AppConfig(...)).
+    pattern: /mcp\.tool\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)\(\s*(\w+)\s*\)/gs,
   },
   {
     slug: 'ruby',

@@ -158,7 +158,7 @@ describe('header links in the ordinary shell', () => {
     }
     const { document } = await portPage('rs')
     const picker = disclosures(document, 'bar')[0]!
-    expect(picker.querySelector('.doc-picker-title')!.textContent.replace(/\s+/g, ' ')).toBe('Packages and source 13')
+    expect(picker.querySelector('.doc-picker-title')!.textContent.replace(/\s+/g, ' ')).toBe('Packages and source 16')
     expect(picker.querySelector('[data-picker-empty]')!.textContent).toBe('No matching destinations.')
     expect(picker.querySelector('.header-picker__footer')!.textContent.replace(/\s+/g, ' ')).toBe('Rust · libtmux/libtmux-rs')
   })

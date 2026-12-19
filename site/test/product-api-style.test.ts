@@ -65,7 +65,7 @@ describe('a product API page with members', () => {
   }
 
   it('lists a table type once: the table, then the rest as linked rows, never as entries under a bar', async () => {
-    const { document, symbol } = await render('rs', 'config.Workspace')
+    const { document, symbol } = await render('rs', 'tmux_workspace.config.Workspace')
     const all = members('rs', symbol.id)
     const table = memberTable(symbol, all, 'rs')!
     expect(table.rest.length).toBeGreaterThan(0)
@@ -76,7 +76,7 @@ describe('a product API page with members', () => {
   }, 60_000)
 
   it('keeps an anchor for every member whose entry the list replaced', async () => {
-    const { document, symbol } = await render('rs', 'config.Workspace')
+    const { document, symbol } = await render('rs', 'tmux_workspace.config.Workspace')
     for (const member of members('rs', symbol.id)) {
       expect(document.getElementById(member.publicId ?? member.id), member.id).not.toBeNull()
     }

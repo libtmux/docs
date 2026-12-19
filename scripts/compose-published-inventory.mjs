@@ -10,7 +10,7 @@ import { gunzipSync } from 'node:zlib'
 export async function compose({ directory, runtime, catalogs, bucket, locale }) {
   const out = resolve(directory)
   const { targetEntries, compatibilityEntries, targetKey } = await import(pathToFileURL(resolve(runtime, 'targets.ts')).href)
-  const { writeInventoryEntries } = await import(pathToFileURL(resolve(runtime, 'inventory.ts')).href)
+  const { writeInventoryEntries, writeTargetCatalog } = await import(pathToFileURL(resolve(runtime, 'inventory.ts')).href)
   const read = (file) => JSON.parse(readFileSync(file, 'utf8'))
   const manifest = read(resolve(out, 'versions.json'))
   const shared = read(resolve(out, 'targets.json'))
@@ -96,7 +96,7 @@ export async function compose({ directory, runtime, catalogs, bucket, locale }) 
   }
   writeFileSync(resolve(out, 'objects-full.inv'), full)
   writeFileSync(resolve(out, 'objects.inv'), legacy)
-  writeFileSync(resolve(out, 'targets.json'), `${JSON.stringify({ schema: 1, base, defaults: manifest.defaultVersion, coverage: { inputs, fallback, missing }, targets })}\n`)
+  writeTargetCatalog(resolve(out, 'targets.json'), { schema: 1, base, defaults: manifest.defaultVersion, coverage: { inputs, fallback, missing } }, targets)
   for (const { port, default: from, used, catalog } of fallback) console.log(`Composed ${port}/${used} because ${port}/${from} has not published its catalog: ${catalog}`)
   for (const { port, version, catalog } of missing) console.log(`Left out of the full inventory: ${port}/${version} has not published ${catalog}`)
   return { targets: targets.length, inputs, fallback, missing }

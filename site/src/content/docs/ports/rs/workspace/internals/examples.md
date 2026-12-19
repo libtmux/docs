@@ -28,7 +28,7 @@ $ mkdir rust-workspace-example && cd rust-workspace-example && \
 ```
 
 Create the project manifest. The program starts a private
-[`Server`](../../../reference/server-server/) on a socket in a temporary
+[`Server`](../../../reference/libtmux-tokio-server/) on a socket in a temporary
 directory; in an application, connect to the tmux server you manage instead.
 
 ```toml title="Cargo.toml"

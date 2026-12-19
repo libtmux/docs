@@ -77,7 +77,7 @@ export const STRUCTURAL_FIELDS: string[] = [
   '.signatures[].params[].binding.declaration.source.*',
   // Parts of the doc comment that are not prose: the kind of an admonition, a reference's name, example code.
   '.doc.admonitions[].kind', '.doc.references[].name', '.doc.since',
-  '.doc.examples[].code', '.doc.examples[].lang', '.doc.examples[].sourceUrl',
+  '.doc.examples[].code', '.doc.examples[].lang', '.doc.examples[].sourceUrl', '.doc.examples[].sourcePath',
   // Behaviour facts: the sentence is written into prose by `behaviorTexts`; the rest names where it stands.
   '.behavior.*.text', '.behavior.*.origin', '.behavior.*.via', '.behavior.*.source.file', '.behavior.requires.tmux', '.behavior.requires.feature',
   // Extracted, and rendered by no component.
@@ -142,6 +142,7 @@ export const RENDERED_TEXTS: Record<string, string> = {
   'item.text': 'ApiProse blocks',
   cell: 'ApiProse blocks',
   'row.guidance': 'ApiProse blocks',
+  'group.text': 'ApiProse blocks',
   ref: 'ApiProse blocks',
 }
 

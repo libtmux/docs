@@ -63,7 +63,8 @@ function paramsOf(node: Node): Param[] {
   const out: Param[] = []
   let keywordOnly = false
   for (const p of node.namedChildren) {
-    if (!p) continue
+    // A comment between parameters (`# noqa: A002`) is a named child too.
+    if (!p || p.type === 'comment') continue
     // A bare `*` opens the keyword-only section; `*args` both opens it and is
     // itself a parameter.
     if (p.type === 'list_splat_pattern' && !p.namedChild(0)) {

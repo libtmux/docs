@@ -236,6 +236,13 @@ const NOT_API: { why: string; test: RegExp }[] = [
   // A tmux release, its candidates and development builds: `3.3a`,
   // `3.8-rc2`, `next-3.9`. A version names tmux, not a port's symbol.
   { why: 'tmux release name', test: /^(?:next-)?\d+\.\d+[a-z]?(?:-rc\d*)?$/ },
+  // The same shapes written as a pattern: `X.Y-rc`, `X.Ya-rcN`, `next-X.Y`.
+  { why: 'tmux release pattern', test: /^(?:next-X\.Y|X\.Y[a-z]?(?:-rcN?)?)$/ },
+  // A terminfo capability: `Ms` sets the clipboard. Two letters, so the environment-variable pattern misses it.
+  { why: 'terminfo capability', test: /^Ms$/ },
+  { why: 'operating system', test: /^(?:Linux|FreeBSD|OpenBSD|NetBSD)$/ },
+  // Big-O notation: `O(1)` ID indexes.
+  { why: 'complexity notation', test: /^O\([^)]*\)$/ },
   // A shell or PowerShell variable and what it reaches: `$captured.Windows[0]`.
   { why: 'variable expression', test: /^\$[A-Za-z_]/ },
   // An expression, not a name: it carries arguments, a string, or a glob.
@@ -244,11 +251,19 @@ const NOT_API: { why: string; test: RegExp }[] = [
   // A call whose arguments are spelled out — `snapshot.windows(of: session)`,
   // `fields.pane_active.eq(true)` — is an example, not a name.
   { why: 'call with arguments', test: /\([^)]*[\s:][^)]*\)/ },
+  // A keyword argument with its value: `mode=:rendered`, `encoding=:tmux`.
+  { why: 'keyword argument with a value', test: /^[a-z_]\w*=[^=]/ },
+  // Two members of one module written as a brace group: `LibTmux.Option.{get!,set!}`.
+  { why: 'group of names', test: /\.\{[^}]+\}$/ },
+  // A file in the port's repository: `scripts/Live.lean`.
+  { why: 'file path', test: /^(?:[\w-]+\/)+[\w.-]+\.[a-z]+$/ },
   // A YAML key or a doc marker: `environment:`, `docs:watching`.
   { why: 'configuration key', test: /:$|^[a-z]+:[a-z]/ },
   { why: 'Cabal project file', test: /^cabal\.project$/ },
   // Bundler's manifest, named in prose as the file a Ruby page saves beside its program.
   { why: 'Bundler manifest file', test: /^Gemfile$/ },
+  // The Clojure CLI and sbt build files a JVM guide saves beside its program.
+  { why: 'build manifest file', test: /^(?:deps\.edn|build\.sbt)$/ },
   // A CPAN distribution's changelog, named in prose as a file.
   { why: 'CPAN changelog file', test: /^Changes$/ },
   // A versioned wire format: `libtmux.where/v1`.
@@ -267,14 +282,25 @@ const NOT_API: { why: string; test: RegExp }[] = [
 /** Why this span is not an API reference, or undefined if it might be. */
 export function notApiReason(text: string, port?: string): string | undefined {
   const t = text.trim()
-  if (port === 'haskell' && /^(?:next-X\.Y|X\.Y(?:[a-z]|-rcN?)?)$/.test(t)) return 'tmux release pattern'
   if (port === 'haskell' && t === 'With') return 'deadline variant suffix'
   if (port === 'elixir') {
     // The overview names these planned features before they have reference pages.
     if (['Query', 'Batch', 'Plan', 'Observation', 'Tracker'].includes(t)) return 'planned Elixir feature'
-    if (t === 'ApplicationConnection') return 'example module'
+    // Modules a guide asks the reader to write: `lib/embedded_escript_pane.ex`.
+    if (['ApplicationConnection', 'EmbeddedEscriptPane'].includes(t)) return 'example module'
     if (t === 'r1:N') return 'capture row prefix'
   }
+  // A cmdlet's FullyQualifiedErrorId, which a guide names so a script can catch it.
+  if (port === 'powershell' && /^Tmux\.[A-Z][A-Za-z]*Failed$/.test(t)) return 'PowerShell error ID'
+  // The module that installs from the PowerShell Gallery, named beside Install-Module.
+  if (port === 'powershell' && t === 'PSResourceGet') return 'PowerShell module name'
+  // A `-Criteria` key: `Name = 'editor'` matches the queried window's name, a property the model gives no page.
+  if (port === 'powershell' && t === 'Name') return 'query criterion key'
+  // A Lean core namespace the package builds on; the Lean manual documents it by function, not namespace.
+  if (port === 'lean' && t === 'IO.Process') return 'Lean core namespace'
+  // `Tmux.Format`, named for its schemas, and the optional `Tmux.Proofs` library: the model gives neither
+  // a page, only `Tmux.Format.Schema` and the theorems in their own namespaces.
+  if (port === 'lean' && (t === 'Format' || t === 'Tmux.Proofs')) return 'Lean namespace without a page'
   for (const { why, test } of NOT_API) {
     if (port === 'lisp' && why === 'configuration key' && /^libtmux(?:\.[\w-]+)*:[\w-]+$/.test(t)) continue
     if (test.test(t)) return why

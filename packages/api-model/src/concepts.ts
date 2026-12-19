@@ -1719,7 +1719,7 @@ export const CONCEPTS: Record<string, Concept> = {
     label: 'Fail unless the server is answering',
     symbols: {
       py: 'libtmux.Server.raise_if_dead',
-      ts: 'server.Server.raiseIfDead',
+      ts: 'server.Server.checkAlive',
       go: 'tmux.Server.CheckAlive',
       java: 'io.github.libtmux.Server.Server.requireAlive',
       csharp: 'LibTmux.Server.ThrowIfDeadAsync',
@@ -2686,7 +2686,7 @@ export const CONCEPTS: Record<string, Concept> = {
     symbols: {
       py: 'libtmux.Pane.at_top',
       rs: 'pane.Pane.is_at_top',
-      go: 'tmux.Pane.AtTop',
+      go: 'tmux.FormatValues.PaneAtTop',
       csharp: 'LibTmux.Pane.AtTop',
       cxx: 'libtmux::Pane::at_top',
       swift: 'Pane.isAtTop',
@@ -2701,7 +2701,7 @@ export const CONCEPTS: Record<string, Concept> = {
     symbols: {
       py: 'libtmux.Pane.at_bottom',
       rs: 'pane.Pane.is_at_bottom',
-      go: 'tmux.Pane.AtBottom',
+      go: 'tmux.FormatValues.PaneAtBottom',
       csharp: 'LibTmux.Pane.AtBottom',
       cxx: 'libtmux::Pane::at_bottom',
       swift: 'Pane.isAtBottom',
@@ -2716,7 +2716,7 @@ export const CONCEPTS: Record<string, Concept> = {
     symbols: {
       py: 'libtmux.Pane.at_left',
       rs: 'pane.Pane.is_at_left',
-      go: 'tmux.Pane.AtLeft',
+      go: 'tmux.FormatValues.PaneAtLeft',
       csharp: 'LibTmux.Pane.AtLeft',
       cxx: 'libtmux::Pane::at_left',
       swift: 'Pane.isAtLeft',
@@ -2731,7 +2731,7 @@ export const CONCEPTS: Record<string, Concept> = {
     symbols: {
       py: 'libtmux.Pane.at_right',
       rs: 'pane.Pane.is_at_right',
-      go: 'tmux.Pane.AtRight',
+      go: 'tmux.FormatValues.PaneAtRight',
       csharp: 'LibTmux.Pane.AtRight',
       cxx: 'libtmux::Pane::at_right',
       swift: 'Pane.isAtRight',
@@ -3646,7 +3646,7 @@ export const CONCEPTS: Record<string, Concept> = {
     label: 'The path a pane was started in',
     symbols: {
       py: 'libtmux.Pane.pane_path',
-      go: 'tmux.Pane.Path',
+      go: 'tmux.FormatValues.PanePath',
       cxx: 'libtmux::Pane::path',
     },
     absent: {
@@ -3661,7 +3661,7 @@ export const CONCEPTS: Record<string, Concept> = {
     label: 'The group a session belongs to',
     symbols: {
       py: 'libtmux.Session.session_group',
-      go: 'tmux.Session.Group',
+      go: 'tmux.FormatValues.SessionGroup',
       cxx: 'libtmux::Session::group',
     },
     absent: {
@@ -3676,7 +3676,7 @@ export const CONCEPTS: Record<string, Concept> = {
     label: 'Whether a session shares its windows with a group',
     symbols: {
       py: 'libtmux.Session.session_grouped',
-      go: 'tmux.Session.Grouped',
+      go: 'tmux.FormatValues.SessionGrouped',
       cxx: 'libtmux::Session::grouped',
     },
     absent: {
@@ -3692,7 +3692,7 @@ export const CONCEPTS: Record<string, Concept> = {
     symbols: {
       py: 'libtmux.Session.session_last_attached',
       rs: 'session.Session.last_attached',
-      go: 'tmux.Session.LastAttached',
+      go: 'tmux.FormatValues.SessionLastAttached',
     },
     absent: {
       ts: 'no equivalent on `Session`',
@@ -3707,7 +3707,7 @@ export const CONCEPTS: Record<string, Concept> = {
     symbols: {
       py: 'libtmux.Window.window_activity',
       rs: 'window.Window.last_activity',
-      go: 'tmux.Window.Activity',
+      go: 'tmux.FormatValues.WindowActivity',
       cxx: 'libtmux::Window::activity',
     },
     absent: {
@@ -4519,8 +4519,10 @@ for (const [concept, variants] of Object.entries({
   'swap-window': ['libtmux_tokio.WindowLink.swap_with'],
 })) (CONCEPTS[concept]!.variants ??= {}).rs = variants
 
-const rustClientId = (id: string) => id.replace(/^libtmux_(blocking|tokio)\./, 'libtmux.$1.')
-const rustSourceId = (id: string) => rustClientId(id).replace(/^(?:libtmux_core|libtmux\.tokio|tmux_workspace)\./, '')
+/** A Rust client id as the model spells it now: `libtmux_tokio.Server` is `libtmux.tokio.Server`. */
+export const rustClientId = (id: string) => id.replace(/^libtmux_(blocking|tokio)\./, 'libtmux.$1.')
+/** A Rust declaration id without the crate the model now names, as the bindings written before it spell it: `pane.Pane.window`. */
+export const rustSourceId = (id: string) => rustClientId(id).replace(/^(?:libtmux_core|libtmux\.tokio|tmux_workspace)\./, '')
 
 /** Resolve the binding that exists in this source, retaining pre-split release identities. */
 export function conceptTarget(concept: Concept, port: string, symbols: readonly ApiSymbol[]): string | undefined {

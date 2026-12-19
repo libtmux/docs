@@ -496,6 +496,8 @@ export const INVENTORY: Readonly<Record<string, readonly InventoryEntry[]>> = {
     rs({ id: 'libtmux', kind: 'library', product: 'core', label: 'libtmux', ...crate('libtmux'), path: 'crates/libtmux',
       aliases: ['libtmux'] }),
     rs({ id: 'repository', kind: 'source', product: 'core', label: 'libtmux-rs', coordinate: 'libtmux/libtmux-rs' }),
+    rs({ id: 'libtmux-core', kind: 'companion', product: 'core', label: 'libtmux-core', ...crate('libtmux-core'),
+      path: 'crates/libtmux-core', aliases: ['libtmux_core'] }),
     rs({ id: 'libtmux-macros', kind: 'companion', product: 'core', label: 'libtmux-macros', ...crate('libtmux-macros'),
       path: 'crates/libtmux-macros', aliases: ['libtmux_macros'] }),
     rs({ id: 'tmux-mcp', kind: 'mcp-server', product: 'mcp', label: 'tmux-mcp', ...crate('tmux-mcp'), path: 'crates/tmux-mcp',
@@ -540,6 +542,14 @@ export const INVENTORY: Readonly<Record<string, readonly InventoryEntry[]>> = {
     jvm({ id: 'libtmux-scala-cats', kind: 'companion', product: 'core', label: 'libtmux-scala-cats_3',
       ...central('libtmux-scala-cats_3'), ...javadoc('libtmux-scala-cats_3', 'Scaladoc'), path: 'libtmux-scala-cats',
       aliases: ['libtmux-scala-cats', 'io.github.libtmux.scaladsl.cats', 'Cats Effect'] }),
+    // The release configuration names the Clojure library and its core.async adapter, but Maven Central
+    // carries neither at the declared version; the Clojure port lists their source install.
+    jvm({ id: 'libtmux-clojure', kind: 'companion', product: 'core', label: 'libtmux-clojure',
+      coordinate: 'io.github.libtmux:libtmux-clojure', path: 'libtmux-clojure', status: 'planned',
+      note: 'Declared by the release configuration; Maven Central has no release at the declared version.' }),
+    jvm({ id: 'libtmux-clojure-core-async', kind: 'companion', product: 'core', label: 'libtmux-clojure-core-async',
+      coordinate: 'io.github.libtmux:libtmux-clojure-core-async', path: 'libtmux-clojure-core-async', status: 'planned',
+      note: 'Declared by the release configuration; Maven Central has no release at the declared version.' }),
     jvm({ id: 'libtmux-scala-ox', kind: 'companion', product: 'core', label: 'libtmux-scala-ox_3',
       ...central('libtmux-scala-ox_3'), ...javadoc('libtmux-scala-ox_3', 'Scaladoc'), path: 'libtmux-scala-ox',
       aliases: ['libtmux-scala-ox', 'io.github.libtmux.scaladsl.ox', 'Ox'] }),

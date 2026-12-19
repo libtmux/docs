@@ -11,9 +11,9 @@ tableOfContents: true
 ---
 
 Read sessions, windows, or panes once, then filter their captured values in Rust.
-[`matching()`](../../reference/query-queryiteratorext-matching/) evaluates a typed
+[`matching()`](../../reference/libtmux_core-query-queryiteratorext-matching/) evaluates a typed
 predicate locally; it does not ask tmux for another listing. Use
-[`exactly_one()`](../../reference/query-queryiteratorext-exactly_one/) when the
+[`exactly_one()`](../../reference/libtmux_core-query-queryiteratorext-exactly_one/) when the
 next operation needs one unambiguous target.
 
 ## Setup and run
@@ -67,9 +67,9 @@ hiding the error or removing the address of a possibly running server.
 
 ## Match names and combine conditions
 
-Import [`Filterable`](../../reference/query-filterable/) to call
+Import [`Filterable`](../../reference/libtmux_core-query-filterable/) to call
 `Session::filter_fields()` or `Pane::filter_fields()`. The returned fields
-construct [`FilterExpr`](../../reference/query-filterexpr/) values. Text fields
+construct [`FilterExpr`](../../reference/libtmux_core-query-filterexpr/) values. Text fields
 support text operations; boolean fields support boolean equality and membership.
 A boolean field has no string-prefix or numeric-comparison operation.
 
@@ -229,7 +229,7 @@ invalid bytes do not match a text predicate, although an outer `not` can invert
 that result. Use `TmuxText::as_bytes()` when your own predicate must inspect raw
 bytes without a lossy conversion.
 
-Calling [`matching()`](../../reference/query-queryiteratorext-matching/)
+Calling [`matching()`](../../reference/libtmux_core-query-queryiteratorext-matching/)
 on a slice iterator borrows the source collection and yields references in
 its original order. It is lazy: consume it with a count, collection, or result
 helper. It neither changes the captured objects nor eagerly creates another
@@ -248,7 +248,7 @@ Choose the result contract before sending input or deleting an object. Taking
 | --- | --- | --- |
 | <a id="handle-zero-one-and-several-results-none"></a>None | `Err(ExactlyOneError::NoItems)` | [`Ok(None)`](https://doc.rust-lang.org/std/result/enum.Result.html#variant.Ok) |
 | <a id="handle-zero-one-and-several-results-one"></a>One | [`Ok(item)`](https://doc.rust-lang.org/std/result/enum.Result.html#variant.Ok) | [`Ok(Some(item))`](https://doc.rust-lang.org/std/result/enum.Result.html#variant.Ok) |
-| <a id="handle-zero-one-and-several-results-several"></a>Several | `Err(ExactlyOneError::MultipleItems)` | [`Err(MultipleItemsError)`](../../reference/query-multipleitemserror/) |
+| <a id="handle-zero-one-and-several-results-several"></a>Several | `Err(ExactlyOneError::MultipleItems)` | [`Err(MultipleItemsError)`](../../reference/libtmux_core-query-multipleitemserror/) |
 
 Both helpers preserve the iterator's item type and pull at most two items.
 With the iterator from [`slice::iter`](https://doc.rust-lang.org/std/primitive.slice.html#method.iter),
@@ -380,7 +380,7 @@ cardinality: none, one, multiple
 ```
 
 Propagate the error with `?` when absence or ambiguity should stop your task.
-Match [`ExactlyOneError`](../../reference/query-exactlyoneerror/) when the two
+Match [`ExactlyOneError`](../../reference/libtmux_core-query-exactlyoneerror/) when the two
 failure cases need different application behavior. An optional lookup only
 relaxes the absent-result case; it does not choose between several candidates.
 
@@ -390,9 +390,9 @@ A listing captures values at the time it runs. Renaming a session refreshes the
 handle used for the rename, but another handle obtained earlier keeps its old
 snapshot. A local filter over that earlier collection still sees the old name.
 
-[`refreshed()`](../../reference/session-session-refreshed/) returns a new handle
+[`refreshed()`](../../reference/libtmux-tokio-session-refreshed/) returns a new handle
 with current values and preserves the original. Use
-[`refresh()`](../../reference/session-session-refresh/) with a mutable handle to
+[`refresh()`](../../reference/libtmux-tokio-session-refresh/) with a mutable handle to
 replace its values in place. Both can fail if the session disappeared or its
 listing could not be read.
 

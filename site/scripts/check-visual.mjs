@@ -37,7 +37,7 @@ const PAGES = [
   ['py-class', '/py/latest/reference/libtmux-server/'],
   // Rust carries the other prose path: fenced examples and `# Errors`
   // rubrics, which no Python docstring in this estate uses.
-  ['rs-class', '/rs/latest/reference/server-server/'],
+  ['rs-class', '/rs/latest/reference/libtmux-tokio-server/'],
   ['cxx-class', '/cxx/latest/reference/libtmux-pane/'],
   ['swift-class', '/swift/latest/reference/server/'],
   ['port-index', '/go/latest/reference/'],

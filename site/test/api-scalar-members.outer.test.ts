@@ -32,7 +32,7 @@ type Pick = readonly [port: 'go' | 'csharp' | 'rs' | 'swift', id: string]
  * width is for. The Swift `Client` table is a named one: a row draws the type its port's `cellType` returns.
  */
 function picks(): Pick[] {
-  const named: Pick[] = [['go', 'tmux.ServerOptions'], ['csharp', 'LibTmux.Workspace.WorkspacePlan'], ['csharp', 'LibTmux.Workspace.WorkspaceResult'], ['rs', 'control.Event'], ['swift', 'Client']]
+  const named: Pick[] = [['go', 'tmux.ServerOptions'], ['csharp', 'LibTmux.Workspace.WorkspacePlan'], ['csharp', 'LibTmux.Workspace.WorkspaceResult'], ['rs', 'libtmux_core.control.events.Event'], ['swift', 'Client']]
   const sized: { pick: Pick; characters: number }[] = []
   for (const port of ['go', 'csharp', 'rs'] as const) {
     const model = API_MODELS[port]

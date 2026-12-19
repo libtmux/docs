@@ -4,8 +4,8 @@
       "port": "py",
       "page": "home",
       "sourceRepository": "tmux-python/libtmux",
-      "sourceRevision": "38e368c11117fb4aeb2f082d552cd4f210eae06a",
-      "sourceTree": "eee900223a11c00a4b9b0cc6944e7d5a4d503bc8",
+      "sourceRevision": "458a4ef757b900b9891674a456e3184456540ee8",
+      "sourceTree": "4a26635698034cff4c1c9c602b4ee7a698bf35d1",
       "files": [
         {
           "name": "quickstart.py",
@@ -14,7 +14,7 @@
         }
       ],
       "shellRecipe": [
-        "uv venv .venv\nuv pip install --python .venv/bin/python libtmux==0.62.0",
+        "uv venv .venv\nuv pip install --python .venv/bin/python libtmux==0.70.0",
         "unset TMUX TMUX_PANE\nexport ENV=/dev/null BASH_ENV=/dev/null SHELL=/bin/sh\n.venv/bin/python quickstart.py"
       ],
       "expectedOutputs": [
@@ -239,8 +239,8 @@
       "port": "ts",
       "page": "home",
       "sourceRepository": "libtmux/libtmux-ts",
-      "sourceRevision": "9a6b695471fbb77ac1e494b879ee9bc59adc201d",
-      "sourceTree": "c82d9110c4f7062c1000dc8ed1dd8839af3d297b",
+      "sourceRevision": "4739ae12ee6538429c0999ade354fe021e5594c8",
+      "sourceTree": "60c67261311fb9f7f8623745a085fff94181a7a1",
       "files": [
         {
           "name": "quickstart.ts",
@@ -249,8 +249,8 @@
         },
         {
           "name": "package.json",
-          "sha256": "26d88a6feea572fe35fd80ae3bab9f99290f491c6398ce9b761218a7442cbf5f",
-          "clipboardSha256": "800e18978783b06bd8b0a4e687b81a8566d1be82a0033dae7037784a46f57b3e"
+          "sha256": "2bdb915e0c80ef6e23a28a0bfda212f1d4411bb5b7637f657527df432ecc1ea7",
+          "clipboardSha256": "7a26e2b21cdd6dbd0428d66a753e2de9cf1b8ac5411203712a39df91b5969cc8"
         }
       ],
       "shellRecipe": [
@@ -282,8 +282,8 @@
             },
             {
               "name": "package.json",
-              "sha256": "26d88a6feea572fe35fd80ae3bab9f99290f491c6398ce9b761218a7442cbf5f",
-              "clipboardSha256": "800e18978783b06bd8b0a4e687b81a8566d1be82a0033dae7037784a46f57b3e"
+              "sha256": "2bdb915e0c80ef6e23a28a0bfda212f1d4411bb5b7637f657527df432ecc1ea7",
+              "clipboardSha256": "7a26e2b21cdd6dbd0428d66a753e2de9cf1b8ac5411203712a39df91b5969cc8"
             }
           ],
           "excerptSha256": "aea52c3780c0fbff04945e9aa87117929e4ab3c3fbe41cd02141cd43d2e0f8ac"
@@ -297,8 +297,8 @@
             },
             {
               "name": "package.json",
-              "sha256": "26d88a6feea572fe35fd80ae3bab9f99290f491c6398ce9b761218a7442cbf5f",
-              "clipboardSha256": "800e18978783b06bd8b0a4e687b81a8566d1be82a0033dae7037784a46f57b3e"
+              "sha256": "2bdb915e0c80ef6e23a28a0bfda212f1d4411bb5b7637f657527df432ecc1ea7",
+              "clipboardSha256": "7a26e2b21cdd6dbd0428d66a753e2de9cf1b8ac5411203712a39df91b5969cc8"
             }
           ],
           "excerptSha256": "50e44c249c9d137e0a837982461aa56939808aa66ddd36880225f820bd60236b"
@@ -312,8 +312,8 @@
             },
             {
               "name": "package.json",
-              "sha256": "26d88a6feea572fe35fd80ae3bab9f99290f491c6398ce9b761218a7442cbf5f",
-              "clipboardSha256": "800e18978783b06bd8b0a4e687b81a8566d1be82a0033dae7037784a46f57b3e"
+              "sha256": "2bdb915e0c80ef6e23a28a0bfda212f1d4411bb5b7637f657527df432ecc1ea7",
+              "clipboardSha256": "7a26e2b21cdd6dbd0428d66a753e2de9cf1b8ac5411203712a39df91b5969cc8"
             }
           ],
           "excerptSha256": "5e711b900fdb882a865e99ab380738fb046ce2766181ee69ef52897965c86461"
@@ -324,23 +324,23 @@
       "port": "rs",
       "page": "home",
       "sourceRepository": "libtmux/libtmux-rs",
-      "sourceRevision": "15cfa2b1845d9894c93d8025d8b83e75d756f073",
-      "sourceTree": "2165cbd6a434a62ba7e0ab8b1db4365b61724715",
+      "sourceRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+      "sourceTree": "bb9c1c9c654223ba14ed40aaf71c5490ca39c784",
       "files": [
         {
           "name": "src/main.rs",
-          "sha256": "b57e0033edc8b7926bbcf17e2991b9e951fc48794f5942bcda80389a916976d6",
-          "clipboardSha256": "7a9a05bff86bbc5a3b7f269b65558ad1e1967e3f36165c9fb05e85e88b44a800"
+          "sha256": "e5553636335e78209b3cf4ab6b671349fda734a1de96859c8e6cd0441194fd38",
+          "clipboardSha256": "da8cb73dd5571e51ef63426080ae8d5880ede4c2f3250548876d2f4bc28033c6"
         },
         {
           "name": "Cargo.toml",
-          "sha256": "3ea775a7b5a3d01e5a3982cb57cd8ee9596d63d753ab82b9bd63849dd718b993",
-          "clipboardSha256": "a23d365edcbfd42c3072c6a60709c74f1c7024b144850ce675fdda2561e8e6a0"
+          "sha256": "e754aec560012a1cbaf7262f86b5db27576a69cd342ebb5c68243b324bbaf127",
+          "clipboardSha256": "046815f1056b7e5aefa38b8a77a4b0ad7eef90abb810d9e14ff176eda51c2f50"
         },
         {
           "name": "Cargo.lock",
-          "sha256": "8999771c367c9fcc2d945033f1c208e0ed6d432b89f79b0ff5f4daa66c5e89e1",
-          "clipboardSha256": "cfe2545ce0013e7deb7744fa8e55b7696bb68e896b6d13649fe609e9b3e9348f"
+          "sha256": "48d162645944d335fe7d8e4bb7014f9c19fb69b408465437e371f754312fd1cc",
+          "clipboardSha256": "f959e39dc828c377ed95d22109ecfc6ba0ebaa643e0144ca69b20e2c7bd90feb"
         },
         {
           "name": "rust-toolchain.toml",
@@ -361,29 +361,30 @@
           "%1 is in window editor of session demo"
         ]
       ],
-      "excerptSha256": "7a9a05bff86bbc5a3b7f269b65558ad1e1967e3f36165c9fb05e85e88b44a800",
+      "excerptSha256": "da8cb73dd5571e51ef63426080ae8d5880ede4c2f3250548876d2f4bc28033c6",
       "tmuxVersions": [
-        "3.3a",
+        "3.4",
         "3.7c",
-        "3.8"
+        "3.8",
+        "3.8a"
       ],
       "variants": {
         "concise": {
           "files": [
             {
               "name": "src/main.rs",
-              "sha256": "591a0df1c8508b87da2b0441cf47ce174eb00b7ba133100b9f0cc0e053d93cb5",
-              "clipboardSha256": "8f577dbed23e3c102dac0b93c56e09d2bc64389b6bffb587c2a3df997750d9be"
+              "sha256": "c1154eab00b9d838b09b50f3b3b91aaa2e6acdef4bff49ba8c6502c1dbda090b",
+              "clipboardSha256": "19d48435297c46daed2aa79b21b7feaf5f6b18bf2d7e1cef714d6322bd03400e"
             },
             {
               "name": "Cargo.toml",
-              "sha256": "3ea775a7b5a3d01e5a3982cb57cd8ee9596d63d753ab82b9bd63849dd718b993",
-              "clipboardSha256": "a23d365edcbfd42c3072c6a60709c74f1c7024b144850ce675fdda2561e8e6a0"
+              "sha256": "e754aec560012a1cbaf7262f86b5db27576a69cd342ebb5c68243b324bbaf127",
+              "clipboardSha256": "046815f1056b7e5aefa38b8a77a4b0ad7eef90abb810d9e14ff176eda51c2f50"
             },
             {
               "name": "Cargo.lock",
-              "sha256": "8999771c367c9fcc2d945033f1c208e0ed6d432b89f79b0ff5f4daa66c5e89e1",
-              "clipboardSha256": "cfe2545ce0013e7deb7744fa8e55b7696bb68e896b6d13649fe609e9b3e9348f"
+              "sha256": "48d162645944d335fe7d8e4bb7014f9c19fb69b408465437e371f754312fd1cc",
+              "clipboardSha256": "f959e39dc828c377ed95d22109ecfc6ba0ebaa643e0144ca69b20e2c7bd90feb"
             },
             {
               "name": "rust-toolchain.toml",
@@ -391,24 +392,24 @@
               "clipboardSha256": "7ba2c0357ad9c7c21b584d4cd0a002740a350a64362323ed61feb8268435d9c6"
             }
           ],
-          "excerptSha256": "8f577dbed23e3c102dac0b93c56e09d2bc64389b6bffb587c2a3df997750d9be"
+          "excerptSha256": "19d48435297c46daed2aa79b21b7feaf5f6b18bf2d7e1cef714d6322bd03400e"
         },
         "errors": {
           "files": [
             {
               "name": "src/main.rs",
-              "sha256": "57c16dd6044a7e24d0163e2ef378f0d17414f74778af53d9e8264377411e1fd5",
-              "clipboardSha256": "57d09ac6e792f93c95124ee5f493c0bfb17cc9cb976f05ad6807f161a411100d"
+              "sha256": "50efc3125da401deb1efc97608a1994df5f8b084e4da53a7b0474b6dc2537116",
+              "clipboardSha256": "1f46470061a25473c07a4883c1e8a625db57af41996a925d4cf527ea12eb1e9f"
             },
             {
               "name": "Cargo.toml",
-              "sha256": "3ea775a7b5a3d01e5a3982cb57cd8ee9596d63d753ab82b9bd63849dd718b993",
-              "clipboardSha256": "a23d365edcbfd42c3072c6a60709c74f1c7024b144850ce675fdda2561e8e6a0"
+              "sha256": "e754aec560012a1cbaf7262f86b5db27576a69cd342ebb5c68243b324bbaf127",
+              "clipboardSha256": "046815f1056b7e5aefa38b8a77a4b0ad7eef90abb810d9e14ff176eda51c2f50"
             },
             {
               "name": "Cargo.lock",
-              "sha256": "8999771c367c9fcc2d945033f1c208e0ed6d432b89f79b0ff5f4daa66c5e89e1",
-              "clipboardSha256": "cfe2545ce0013e7deb7744fa8e55b7696bb68e896b6d13649fe609e9b3e9348f"
+              "sha256": "48d162645944d335fe7d8e4bb7014f9c19fb69b408465437e371f754312fd1cc",
+              "clipboardSha256": "f959e39dc828c377ed95d22109ecfc6ba0ebaa643e0144ca69b20e2c7bd90feb"
             },
             {
               "name": "rust-toolchain.toml",
@@ -416,24 +417,24 @@
               "clipboardSha256": "7ba2c0357ad9c7c21b584d4cd0a002740a350a64362323ed61feb8268435d9c6"
             }
           ],
-          "excerptSha256": "57d09ac6e792f93c95124ee5f493c0bfb17cc9cb976f05ad6807f161a411100d"
+          "excerptSha256": "1f46470061a25473c07a4883c1e8a625db57af41996a925d4cf527ea12eb1e9f"
         },
         "cleanup": {
           "files": [
             {
               "name": "src/main.rs",
-              "sha256": "90df50a1c51505178ee0e5209b5ca02d982006d8150d9a40659d871cadbed8d4",
-              "clipboardSha256": "b00193c9b434e1e8309cf91b5fdff1307938b6e90cbbd535e43bacd7e30937b7"
+              "sha256": "62a600ecb3c1a1f6cd7e3572b9509d172c2d825e23d80425727dd1c6747de149",
+              "clipboardSha256": "a5033a82425682648b25396298abae691bdbe13f4653a23325e876ccf38dc1f4"
             },
             {
               "name": "Cargo.toml",
-              "sha256": "3ea775a7b5a3d01e5a3982cb57cd8ee9596d63d753ab82b9bd63849dd718b993",
-              "clipboardSha256": "a23d365edcbfd42c3072c6a60709c74f1c7024b144850ce675fdda2561e8e6a0"
+              "sha256": "e754aec560012a1cbaf7262f86b5db27576a69cd342ebb5c68243b324bbaf127",
+              "clipboardSha256": "046815f1056b7e5aefa38b8a77a4b0ad7eef90abb810d9e14ff176eda51c2f50"
             },
             {
               "name": "Cargo.lock",
-              "sha256": "8999771c367c9fcc2d945033f1c208e0ed6d432b89f79b0ff5f4daa66c5e89e1",
-              "clipboardSha256": "cfe2545ce0013e7deb7744fa8e55b7696bb68e896b6d13649fe609e9b3e9348f"
+              "sha256": "48d162645944d335fe7d8e4bb7014f9c19fb69b408465437e371f754312fd1cc",
+              "clipboardSha256": "f959e39dc828c377ed95d22109ecfc6ba0ebaa643e0144ca69b20e2c7bd90feb"
             },
             {
               "name": "rust-toolchain.toml",
@@ -441,7 +442,7 @@
               "clipboardSha256": "7ba2c0357ad9c7c21b584d4cd0a002740a350a64362323ed61feb8268435d9c6"
             }
           ],
-          "excerptSha256": "b00193c9b434e1e8309cf91b5fdff1307938b6e90cbbd535e43bacd7e30937b7"
+          "excerptSha256": "a5033a82425682648b25396298abae691bdbe13f4653a23325e876ccf38dc1f4"
         }
       }
     },
@@ -449,8 +450,8 @@
       "port": "go",
       "page": "home",
       "sourceRepository": "libtmux/libtmux-go",
-      "sourceRevision": "449267f7cd1d4f7a495768665c47b7b1972ab00a",
-      "sourceTree": "3823cbc0160de3efdf1c70090d01027ae974b896",
+      "sourceRevision": "0bcfcf8e4bb6b7d387cfc237e01e4dcb48ae0358",
+      "sourceTree": "c5fa46ba50a4abc00a2c2f45baad6cb4bbc62f34",
       "files": [
         {
           "name": "quickstart.go",
@@ -459,8 +460,8 @@
         },
         {
           "name": "go.mod",
-          "sha256": "b3905231bcb252e52f44ae0b24190fd0cb4c407355bc16615dffa00de4cf7012",
-          "clipboardSha256": "c9018acea89cae6b2464371eb1aff1ea7329a0cb60185ff08b6517980d4998c5"
+          "sha256": "826b465dba6c8e7ac4fc22ace7e0002c55b521cbfe9d47f2d57b1a17b696b08d",
+          "clipboardSha256": "a5d10483c8ffa499e5103823249364ac9763596b0149225ff6334f6530d8f837"
         }
       ],
       "shellRecipe": [
@@ -492,8 +493,8 @@
             },
             {
               "name": "go.mod",
-              "sha256": "b3905231bcb252e52f44ae0b24190fd0cb4c407355bc16615dffa00de4cf7012",
-              "clipboardSha256": "c9018acea89cae6b2464371eb1aff1ea7329a0cb60185ff08b6517980d4998c5"
+              "sha256": "826b465dba6c8e7ac4fc22ace7e0002c55b521cbfe9d47f2d57b1a17b696b08d",
+              "clipboardSha256": "a5d10483c8ffa499e5103823249364ac9763596b0149225ff6334f6530d8f837"
             }
           ],
           "excerptSha256": "e0656873d3f55d7bb27ea235a75c4033e9926c3a03f286d9b1dfb28d5fb84f2e"
@@ -507,8 +508,8 @@
             },
             {
               "name": "go.mod",
-              "sha256": "b3905231bcb252e52f44ae0b24190fd0cb4c407355bc16615dffa00de4cf7012",
-              "clipboardSha256": "c9018acea89cae6b2464371eb1aff1ea7329a0cb60185ff08b6517980d4998c5"
+              "sha256": "826b465dba6c8e7ac4fc22ace7e0002c55b521cbfe9d47f2d57b1a17b696b08d",
+              "clipboardSha256": "a5d10483c8ffa499e5103823249364ac9763596b0149225ff6334f6530d8f837"
             }
           ],
           "excerptSha256": "46b5eb0195de44434d909878e81c354e8402ea19691e4bc507cfbec3a904b041"
@@ -522,8 +523,8 @@
             },
             {
               "name": "go.mod",
-              "sha256": "b3905231bcb252e52f44ae0b24190fd0cb4c407355bc16615dffa00de4cf7012",
-              "clipboardSha256": "c9018acea89cae6b2464371eb1aff1ea7329a0cb60185ff08b6517980d4998c5"
+              "sha256": "826b465dba6c8e7ac4fc22ace7e0002c55b521cbfe9d47f2d57b1a17b696b08d",
+              "clipboardSha256": "a5d10483c8ffa499e5103823249364ac9763596b0149225ff6334f6530d8f837"
             }
           ],
           "excerptSha256": "5389e01680819fa6e7789ef308c0c5c431fb212cd636ebd33fae45072da7081f"
@@ -903,8 +904,8 @@
       "port": "csharp",
       "page": "home",
       "sourceRepository": "libtmux/libtmux-dotnet",
-      "sourceRevision": "8d47af7d89638ad267528ac56897cec67df597f7",
-      "sourceTree": "2ed474899421282b339d0d790d725b88839cfeea",
+      "sourceRevision": "43a15f53c12fcde92760f196a5c3c96829a60954",
+      "sourceTree": "dcd51a058644ab17c40473ddac39ac45b8195f42",
       "files": [
         {
           "name": "app/Program.cs",
@@ -913,8 +914,8 @@
         },
         {
           "name": "app/Example.csproj",
-          "sha256": "c7e58c54dbf0dbabf0c0f18a9d6a045e914ae7779419c6fe54562d9d94f6465f",
-          "clipboardSha256": "13e98dd17edaa0b1a9165417ed22d0cde8f4b8175103cb7a032c056e30ebebb4"
+          "sha256": "4edd51cd22b18f832c4e6fba8a78b137186fe11a4ddb04235060bbc7656c8ae1",
+          "clipboardSha256": "e07a28aab7bf1e816bd639414f4a555b35641842032d5d089f2ae2c04380f9b5"
         },
         {
           "name": "app/global.json",
@@ -949,8 +950,8 @@
             },
             {
               "name": "app/Example.csproj",
-              "sha256": "c7e58c54dbf0dbabf0c0f18a9d6a045e914ae7779419c6fe54562d9d94f6465f",
-              "clipboardSha256": "13e98dd17edaa0b1a9165417ed22d0cde8f4b8175103cb7a032c056e30ebebb4"
+              "sha256": "4edd51cd22b18f832c4e6fba8a78b137186fe11a4ddb04235060bbc7656c8ae1",
+              "clipboardSha256": "e07a28aab7bf1e816bd639414f4a555b35641842032d5d089f2ae2c04380f9b5"
             },
             {
               "name": "app/global.json",
@@ -969,8 +970,8 @@
             },
             {
               "name": "app/Example.csproj",
-              "sha256": "c7e58c54dbf0dbabf0c0f18a9d6a045e914ae7779419c6fe54562d9d94f6465f",
-              "clipboardSha256": "13e98dd17edaa0b1a9165417ed22d0cde8f4b8175103cb7a032c056e30ebebb4"
+              "sha256": "4edd51cd22b18f832c4e6fba8a78b137186fe11a4ddb04235060bbc7656c8ae1",
+              "clipboardSha256": "e07a28aab7bf1e816bd639414f4a555b35641842032d5d089f2ae2c04380f9b5"
             },
             {
               "name": "app/global.json",
@@ -989,8 +990,8 @@
             },
             {
               "name": "app/Example.csproj",
-              "sha256": "c7e58c54dbf0dbabf0c0f18a9d6a045e914ae7779419c6fe54562d9d94f6465f",
-              "clipboardSha256": "13e98dd17edaa0b1a9165417ed22d0cde8f4b8175103cb7a032c056e30ebebb4"
+              "sha256": "4edd51cd22b18f832c4e6fba8a78b137186fe11a4ddb04235060bbc7656c8ae1",
+              "clipboardSha256": "e07a28aab7bf1e816bd639414f4a555b35641842032d5d089f2ae2c04380f9b5"
             },
             {
               "name": "app/global.json",
@@ -1006,8 +1007,8 @@
       "port": "fsharp",
       "page": "home",
       "sourceRepository": "libtmux/libtmux-dotnet",
-      "sourceRevision": "8d47af7d89638ad267528ac56897cec67df597f7",
-      "sourceTree": "2ed474899421282b339d0d790d725b88839cfeea",
+      "sourceRevision": "8b206e164716ce484188c5a001695dd2a356fb6d",
+      "sourceTree": "bc77e780293a26b8d6f2bac583e2fffa63c38649",
       "files": [
         {
           "name": "app/Program.fs",
@@ -1016,8 +1017,8 @@
         },
         {
           "name": "app/Example.fsproj",
-          "sha256": "737717c93fb938297e3486ee106918a15e5b328e6a59d65eb297346aa7ce0573",
-          "clipboardSha256": "ca743da9cb894fd192c39b8078eb2ae7a7e9e3a8142a475fd86c2980c2c0d0db"
+          "sha256": "711d836e80894c1e8618100d232d6a857d576eeee4b17fccfa5b207abb9587f9",
+          "clipboardSha256": "41af1543e696eb2bfcbd56b651a8b3278c009fa67ae23391cf98b0dc0fcd2289"
         },
         {
           "name": "app/global.json",
@@ -1052,8 +1053,8 @@
             },
             {
               "name": "app/Example.fsproj",
-              "sha256": "737717c93fb938297e3486ee106918a15e5b328e6a59d65eb297346aa7ce0573",
-              "clipboardSha256": "ca743da9cb894fd192c39b8078eb2ae7a7e9e3a8142a475fd86c2980c2c0d0db"
+              "sha256": "711d836e80894c1e8618100d232d6a857d576eeee4b17fccfa5b207abb9587f9",
+              "clipboardSha256": "41af1543e696eb2bfcbd56b651a8b3278c009fa67ae23391cf98b0dc0fcd2289"
             },
             {
               "name": "app/global.json",
@@ -1072,8 +1073,8 @@
             },
             {
               "name": "app/Example.fsproj",
-              "sha256": "737717c93fb938297e3486ee106918a15e5b328e6a59d65eb297346aa7ce0573",
-              "clipboardSha256": "ca743da9cb894fd192c39b8078eb2ae7a7e9e3a8142a475fd86c2980c2c0d0db"
+              "sha256": "711d836e80894c1e8618100d232d6a857d576eeee4b17fccfa5b207abb9587f9",
+              "clipboardSha256": "41af1543e696eb2bfcbd56b651a8b3278c009fa67ae23391cf98b0dc0fcd2289"
             },
             {
               "name": "app/global.json",
@@ -1092,8 +1093,8 @@
             },
             {
               "name": "app/Example.fsproj",
-              "sha256": "737717c93fb938297e3486ee106918a15e5b328e6a59d65eb297346aa7ce0573",
-              "clipboardSha256": "ca743da9cb894fd192c39b8078eb2ae7a7e9e3a8142a475fd86c2980c2c0d0db"
+              "sha256": "711d836e80894c1e8618100d232d6a857d576eeee4b17fccfa5b207abb9587f9",
+              "clipboardSha256": "41af1543e696eb2bfcbd56b651a8b3278c009fa67ae23391cf98b0dc0fcd2289"
             },
             {
               "name": "app/global.json",
@@ -1109,8 +1110,8 @@
       "port": "cxx",
       "page": "home",
       "sourceRepository": "libtmux/libtmux-cxx",
-      "sourceRevision": "888167d2d908e7f1c0e6969f96c5582edd4ac8f2",
-      "sourceTree": "366f2111c064051a79948de88ab5e2c2fc23a080",
+      "sourceRevision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
+      "sourceTree": "3c44b0a314acfcb679ac645743422415c3f9e0cc",
       "files": [
         {
           "name": "main.cpp",
@@ -1124,7 +1125,7 @@
         }
       ],
       "shellRecipe": [
-        "# Save the files above at their displayed relative paths.\ngit clone https://github.com/libtmux/libtmux-cxx.git libtmux-source\ngit -C libtmux-source checkout --detach 888167d2d908e7f1c0e6969f96c5582edd4ac8f2\ncmake -S libtmux-source -B library \\\n  -DCMAKE_TOOLCHAIN_FILE=\"$PWD/libtmux-source/cmake/toolchains/clang-libcxx.cmake\" \\\n  -DCMAKE_BUILD_TYPE=Release -DLIBTMUX_BUILD_TESTS=OFF -DLIBTMUX_BUILD_EXAMPLES=OFF \\\n  -DLIBTMUX_BUILD_TESTING_LIBRARY=OFF -DLIBTMUX_CXX_STANDARD=23 \\\n  -DCMAKE_CXX_COMPILER=clang++\ncmake --build library -j 2\ncmake --install library --prefix \"$PWD/prefix\"\ncmake -S . -B build -DCMAKE_PREFIX_PATH=\"$PWD/prefix\" -DCMAKE_CXX_COMPILER=clang++ \\\n  -DCMAKE_CXX_FLAGS=-stdlib=libc++ -DCMAKE_CXX_STANDARD=23\ncmake --build build -j 2\nbuild/api_example"
+        "# Save the files above at their displayed relative paths.\ngit clone https://github.com/libtmux/libtmux-cxx.git libtmux-source\ngit -C libtmux-source checkout --detach aa77ab9ec99ec67347932a3a2de425001b4144c9\ncmake -S libtmux-source -B library \\\n  -DCMAKE_TOOLCHAIN_FILE=\"$PWD/libtmux-source/cmake/toolchains/clang-libcxx.cmake\" \\\n  -DCMAKE_BUILD_TYPE=Release -DLIBTMUX_BUILD_TESTS=OFF -DLIBTMUX_BUILD_EXAMPLES=OFF \\\n  -DLIBTMUX_BUILD_TESTING_LIBRARY=OFF -DLIBTMUX_CXX_STANDARD=23 \\\n  -DCMAKE_CXX_COMPILER=clang++\ncmake --build library -j 2\ncmake --install library --prefix \"$PWD/prefix\"\ncmake -S . -B build -DCMAKE_PREFIX_PATH=\"$PWD/prefix\" -DCMAKE_CXX_COMPILER=clang++ \\\n  -DCMAKE_CXX_FLAGS=-stdlib=libc++ -DCMAKE_CXX_STANDARD=23\ncmake --build build -j 2\nbuild/api_example"
       ],
       "expectedOutputs": [
         [
@@ -1277,17 +1278,17 @@
       "port": "powershell",
       "page": "home",
       "sourceRepository": "libtmux/libtmux-powershell",
-      "sourceRevision": "2c30121b7733bf772d17140231a49332e5a470ab",
-      "sourceTree": "3752a58d6d5ff6852c5446cee4f4d95ad826ef8c",
+      "sourceRevision": "df70884197943fc54cdbf74dd8e28d006f91f4ab",
+      "sourceTree": "6febd4efdf71b8a9a7e1795172141d2ac766db11",
       "files": [
         {
           "name": "quickstart.ps1",
-          "sha256": "bfc279e9634ec061d83de0fe01c1dd6a35d701405893298c776ef367dfaa3614",
-          "clipboardSha256": "0a8790fa1b1a0a6b5b7e849d3e4f772b4ad6568ee0301dc921116f19ae9c03ef"
+          "sha256": "1de69e9902a74736770615845ec8a9bf58f0d6c92114edeaddb602d700d5e8a6",
+          "clipboardSha256": "35e73e38a1a164853ff0f0641c9d6c29f3e1babff4c7ae1247883573d8d54625"
         }
       ],
       "shellRecipe": [
-        "pwsh -NoLogo -NoProfile -Command '\n  $ErrorActionPreference = \"Stop\"\n  $null = New-Item -ItemType Directory -Path ./modules -Force\n  Save-PSResource -Name LibTmux -Version 0.1.0 `\n    -Path ./modules -TrustRepository\n'",
+        "pwsh -NoLogo -NoProfile -Command '\n  $ErrorActionPreference = \"Stop\"\n  $null = New-Item -ItemType Directory -Path ./modules -Force\n  Save-PSResource -Name LibTmux -Version 0.1.1 `\n    -Path ./modules -TrustRepository\n'",
         "unset TMUX TMUX_PANE\nexport ENV=/dev/null BASH_ENV=/dev/null SHELL=/bin/sh\npwsh -NoLogo -NoProfile -File quickstart.ps1"
       ],
       "expectedOutputs": [
@@ -1299,7 +1300,7 @@
           "%1 is in window editor of session demo"
         ]
       ],
-      "excerptSha256": "0a8790fa1b1a0a6b5b7e849d3e4f772b4ad6568ee0301dc921116f19ae9c03ef",
+      "excerptSha256": "35e73e38a1a164853ff0f0641c9d6c29f3e1babff4c7ae1247883573d8d54625",
       "tmuxVersions": [
         "3.3a",
         "3.7c",
@@ -1310,31 +1311,31 @@
           "files": [
             {
               "name": "quickstart.ps1",
-              "sha256": "419b830fb9044c94b8000ba7e6f09dfbb9223a32d365014aa5525a5ff117ba18",
-              "clipboardSha256": "d60ce96078fe437905c2b66347d3e4b9e8ee3d6abc7e086fddd38069efb1faa2"
+              "sha256": "d67688beac339671fb0d1ee8da0264a3f5a3488125b43bc088980bf505b01573",
+              "clipboardSha256": "72269da81e2d667098c671140237c975aebafcd14c443ce67b827c212b77d717"
             }
           ],
-          "excerptSha256": "d60ce96078fe437905c2b66347d3e4b9e8ee3d6abc7e086fddd38069efb1faa2"
+          "excerptSha256": "72269da81e2d667098c671140237c975aebafcd14c443ce67b827c212b77d717"
         },
         "errors": {
           "files": [
             {
               "name": "quickstart.ps1",
-              "sha256": "41ddebfb856f13cef2ea3fc903f694850fa2f5fa301d838f8e6e19ce869e21b3",
-              "clipboardSha256": "3d7b8bd33a40fd9365f10c3867d7f322334dfeb8f0f46c65fa684c26d0924884"
+              "sha256": "18f467b158ccc547e08c54c8b73251cc22b0c463ed42d15b470d50b9aca96886",
+              "clipboardSha256": "8ad8ffbe1cec4d1c9cfbbf1b4a8e0205754697cd22095a7d41c18261a076f5f3"
             }
           ],
-          "excerptSha256": "3d7b8bd33a40fd9365f10c3867d7f322334dfeb8f0f46c65fa684c26d0924884"
+          "excerptSha256": "8ad8ffbe1cec4d1c9cfbbf1b4a8e0205754697cd22095a7d41c18261a076f5f3"
         },
         "cleanup": {
           "files": [
             {
               "name": "quickstart.ps1",
-              "sha256": "94fb5849209ac3ab993d18d9a98dca2cd79cf37cdbc65dd6a2df82bcb5d50d65",
-              "clipboardSha256": "2d9fe59a797d2a5b8f0c4c4db6107ee2a4d0e9620b4a98f30ef4858840af601e"
+              "sha256": "5cdaf2f04c8c3dcfbe9fe1c3275a32f6a588f75ca601eba65c7476ff75d52d54",
+              "clipboardSha256": "ead10c7a8c2a8c1d6a8bc159d9eb842b47daa14f7cf187a85ff653e40360f4f0"
             }
           ],
-          "excerptSha256": "2d9fe59a797d2a5b8f0c4c4db6107ee2a4d0e9620b4a98f30ef4858840af601e"
+          "excerptSha256": "ead10c7a8c2a8c1d6a8bc159d9eb842b47daa14f7cf187a85ff653e40360f4f0"
         }
       }
     },
@@ -1407,13 +1408,13 @@
       "port": "elixir",
       "page": "home",
       "sourceRepository": "libtmux/libtmux-elixir",
-      "sourceRevision": "86ad4ca80f157adb0c11f6bf7c371b04ca5aa688",
-      "sourceTree": "1aec29dd3488235ec74fd14d4df0785afe21e222",
+      "sourceRevision": "25c22e6cacf86930fd13aedfd6d9f840efd027ad",
+      "sourceTree": "c579710fa7abad7e04fd2931ceff5247c6eb4718",
       "files": [
         {
           "name": "quickstart.exs",
-          "sha256": "a6c015c4d70737d9c739fde16b3f217d010553713372637d7b52049ae13db804",
-          "clipboardSha256": "43266aaec3525a530c935c9599648360afecf9ca7cdff2db5562edac2f4a38ec"
+          "sha256": "a47127d5254e4c545f08821e891158031f3f8dd1dec838e5d879413c5c614497",
+          "clipboardSha256": "6605e2c8b2c173efcc5dc944a618ebe2546eecc28a1c14394ef29bece7d8c55b"
         }
       ],
       "shellRecipe": [
@@ -1424,7 +1425,7 @@
           "demo: 2 windows, 3 panes"
         ]
       ],
-      "excerptSha256": "43266aaec3525a530c935c9599648360afecf9ca7cdff2db5562edac2f4a38ec",
+      "excerptSha256": "6605e2c8b2c173efcc5dc944a618ebe2546eecc28a1c14394ef29bece7d8c55b",
       "tmuxVersions": [
         "3.3",
         "3.8"
@@ -1434,31 +1435,31 @@
           "files": [
             {
               "name": "quickstart.exs",
-              "sha256": "a6c015c4d70737d9c739fde16b3f217d010553713372637d7b52049ae13db804",
-              "clipboardSha256": "43266aaec3525a530c935c9599648360afecf9ca7cdff2db5562edac2f4a38ec"
+              "sha256": "a47127d5254e4c545f08821e891158031f3f8dd1dec838e5d879413c5c614497",
+              "clipboardSha256": "6605e2c8b2c173efcc5dc944a618ebe2546eecc28a1c14394ef29bece7d8c55b"
             }
           ],
-          "excerptSha256": "43266aaec3525a530c935c9599648360afecf9ca7cdff2db5562edac2f4a38ec"
+          "excerptSha256": "6605e2c8b2c173efcc5dc944a618ebe2546eecc28a1c14394ef29bece7d8c55b"
         },
         "errors": {
           "files": [
             {
               "name": "quickstart.exs",
-              "sha256": "a6c015c4d70737d9c739fde16b3f217d010553713372637d7b52049ae13db804",
-              "clipboardSha256": "43266aaec3525a530c935c9599648360afecf9ca7cdff2db5562edac2f4a38ec"
+              "sha256": "a47127d5254e4c545f08821e891158031f3f8dd1dec838e5d879413c5c614497",
+              "clipboardSha256": "6605e2c8b2c173efcc5dc944a618ebe2546eecc28a1c14394ef29bece7d8c55b"
             }
           ],
-          "excerptSha256": "43266aaec3525a530c935c9599648360afecf9ca7cdff2db5562edac2f4a38ec"
+          "excerptSha256": "6605e2c8b2c173efcc5dc944a618ebe2546eecc28a1c14394ef29bece7d8c55b"
         },
         "cleanup": {
           "files": [
             {
               "name": "quickstart.exs",
-              "sha256": "a6c015c4d70737d9c739fde16b3f217d010553713372637d7b52049ae13db804",
-              "clipboardSha256": "43266aaec3525a530c935c9599648360afecf9ca7cdff2db5562edac2f4a38ec"
+              "sha256": "a47127d5254e4c545f08821e891158031f3f8dd1dec838e5d879413c5c614497",
+              "clipboardSha256": "6605e2c8b2c173efcc5dc944a618ebe2546eecc28a1c14394ef29bece7d8c55b"
             }
           ],
-          "excerptSha256": "43266aaec3525a530c935c9599648360afecf9ca7cdff2db5562edac2f4a38ec"
+          "excerptSha256": "6605e2c8b2c173efcc5dc944a618ebe2546eecc28a1c14394ef29bece7d8c55b"
         }
       }
     },
@@ -1732,8 +1733,8 @@
     },
     {
       "sourceRepository": "libtmux/libtmux-java",
-      "sourceRevision": "941f2162062b6d118c68b7d1c23417e0d2cea124",
-      "sourceTree": "7d2f3dc40377daae080643b19333d173036331fb",
+      "sourceRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+      "sourceTree": "b48616cc996635595807ce10eb1ecb2c397265bb",
       "port": "clojure",
       "page": "home",
       "files": [
@@ -1749,7 +1750,7 @@
         }
       ],
       "shellRecipe": [
-        "git clone \\\n  --branch master \\\n  --single-branch \\\n  https://github.com/libtmux/libtmux-java libtmux-source && \\\n  git -C libtmux-source checkout --detach 941f2162062b6d118c68b7d1c23417e0d2cea124 && \\\n  (cd libtmux-source && ./gradlew \\\n    :libtmux:publishToMavenLocal \\\n    :libtmux-clojure:publishToMavenLocal \\\n    --max-workers=1 \\\n    --console=plain \\\n    \"-Dmaven.repo.local=$PWD/../m2\")",
+        "git clone \\\n  --branch master \\\n  --single-branch \\\n  https://github.com/libtmux/libtmux-java libtmux-source && \\\n  git -C libtmux-source checkout --detach 3e49ab7c45af49f3e4af20b44160807cee83445f && \\\n  (cd libtmux-source && ./gradlew \\\n    :libtmux:publishToMavenLocal \\\n    :libtmux-clojure:publishToMavenLocal \\\n    --max-workers=1 \\\n    --console=plain \\\n    \"-Dmaven.repo.local=$PWD/../m2\")",
         "clojure -J-Dclojure.main.report=stderr -M quickstart.clj"
       ],
       "expectedOutputs": [
@@ -1883,8 +1884,8 @@
       "port": "erlang",
       "page": "home",
       "sourceRepository": "libtmux/libtmux-erlang",
-      "sourceRevision": "539c7297ceae65a1cf683e0836eae0a1ccd34d64",
-      "sourceTree": "418f84b74d1be2f7e961d7392a5d66e8e0c47e6d",
+      "sourceRevision": "d22f3cf2730470648cbd98bbc5132b8022410a4d",
+      "sourceTree": "fea387c43fb9b4f5ff09af235df83f992cc50616",
       "files": [
         {
           "name": "src/readme_demo.erl",
@@ -1987,7 +1988,7 @@
       "sourceRevision": "9a9838047f1585c2c790b011cb708670999b7bdd",
       "sourceTree": "8e2aec2ca4319d834066c1ef7fbea50eaa60e998",
       "shellRecipe": [
-        "zef install 'LibTmux:ver<0.0.1+>:auth<zef:libtmux>'",
+        "zef install 'LibTmux:ver<0.0.1>:auth<zef:libtmux>'",
         "raku quickstart.raku"
       ],
       "expectedOutputs": [
@@ -2045,15 +2046,15 @@
       "port": "lean",
       "page": "home",
       "sourceRepository": "libtmux/libtmux-lean",
-      "sourceRevision": "db54484e4aace551cafebc2c7baabc75105a164d",
-      "sourceTree": "9b80ffcb8b1a029057ec3ce4016cf24c7494703d",
-      "libraryRevision": "db54484e4aace551cafebc2c7baabc75105a164d",
+      "sourceRevision": "08aa377c34459f5dd146fde3aa7ebd66b4c51ca1",
+      "sourceTree": "014c10d0ff4e6938021b09a701227980b5e40f37",
+      "libraryRevision": "08aa377c34459f5dd146fde3aa7ebd66b4c51ca1",
       "execution": "owned-tmux",
       "files": [
         {
           "name": "Main.lean",
-          "sha256": "10a03d90177e270240bc0f5f3e50ebf171282e8e25cd56b9f4d97267c8c98df2",
-          "clipboardSha256": "9251b877316345f2ce5f3a5bb5c80ef9de5e1fd023500ce6a651ff5b39316c5d"
+          "sha256": "45954abcb66f591dcfee8f4ccade1d86aa1c079457225ce5c0d22b8752162898",
+          "clipboardSha256": "eefb5c8bc77e0149c357c807b21d8b84089f9107df1419a8801f9d68c7c600d0"
         },
         {
           "name": "lean-toolchain",
@@ -2062,8 +2063,8 @@
         },
         {
           "name": "lakefile.toml",
-          "sha256": "73866ed0ad773c05707b4fd13766c689bce408d9b21110b432d75619099aee13",
-          "clipboardSha256": "ce6b6ccf6f84bd105b433f7e0194f645517827b5df808ed24661f15eab51de91"
+          "sha256": "fa0abf70ade764d47c656ce52d5b8f2a738c5a87fa911e3bb8d2392e35867dce",
+          "clipboardSha256": "14aac0a732c9dc4f8fce4145588f71a2dbdf824b3770bef105f9e85b06d3555d"
         }
       ],
       "shellRecipe": [
@@ -2078,14 +2079,14 @@
           "3 appearances, 2 panes, 1 title change, stale target refused"
         ]
       ],
-      "excerptSha256": "9251b877316345f2ce5f3a5bb5c80ef9de5e1fd023500ce6a651ff5b39316c5d",
+      "excerptSha256": "eefb5c8bc77e0149c357c807b21d8b84089f9107df1419a8801f9d68c7c600d0",
       "variants": {
         "concise": {
           "files": [
             {
               "name": "Main.lean",
-              "sha256": "10a03d90177e270240bc0f5f3e50ebf171282e8e25cd56b9f4d97267c8c98df2",
-              "clipboardSha256": "9251b877316345f2ce5f3a5bb5c80ef9de5e1fd023500ce6a651ff5b39316c5d"
+              "sha256": "45954abcb66f591dcfee8f4ccade1d86aa1c079457225ce5c0d22b8752162898",
+              "clipboardSha256": "eefb5c8bc77e0149c357c807b21d8b84089f9107df1419a8801f9d68c7c600d0"
             },
             {
               "name": "lean-toolchain",
@@ -2094,19 +2095,19 @@
             },
             {
               "name": "lakefile.toml",
-              "sha256": "73866ed0ad773c05707b4fd13766c689bce408d9b21110b432d75619099aee13",
-              "clipboardSha256": "ce6b6ccf6f84bd105b433f7e0194f645517827b5df808ed24661f15eab51de91"
+              "sha256": "fa0abf70ade764d47c656ce52d5b8f2a738c5a87fa911e3bb8d2392e35867dce",
+              "clipboardSha256": "14aac0a732c9dc4f8fce4145588f71a2dbdf824b3770bef105f9e85b06d3555d"
             }
           ],
-          "excerptSha256": "9251b877316345f2ce5f3a5bb5c80ef9de5e1fd023500ce6a651ff5b39316c5d",
+          "excerptSha256": "eefb5c8bc77e0149c357c807b21d8b84089f9107df1419a8801f9d68c7c600d0",
           "execution": "owned-tmux"
         },
         "errors": {
           "files": [
             {
               "name": "Main.lean",
-              "sha256": "10a03d90177e270240bc0f5f3e50ebf171282e8e25cd56b9f4d97267c8c98df2",
-              "clipboardSha256": "9251b877316345f2ce5f3a5bb5c80ef9de5e1fd023500ce6a651ff5b39316c5d"
+              "sha256": "45954abcb66f591dcfee8f4ccade1d86aa1c079457225ce5c0d22b8752162898",
+              "clipboardSha256": "eefb5c8bc77e0149c357c807b21d8b84089f9107df1419a8801f9d68c7c600d0"
             },
             {
               "name": "lean-toolchain",
@@ -2115,19 +2116,19 @@
             },
             {
               "name": "lakefile.toml",
-              "sha256": "73866ed0ad773c05707b4fd13766c689bce408d9b21110b432d75619099aee13",
-              "clipboardSha256": "ce6b6ccf6f84bd105b433f7e0194f645517827b5df808ed24661f15eab51de91"
+              "sha256": "fa0abf70ade764d47c656ce52d5b8f2a738c5a87fa911e3bb8d2392e35867dce",
+              "clipboardSha256": "14aac0a732c9dc4f8fce4145588f71a2dbdf824b3770bef105f9e85b06d3555d"
             }
           ],
-          "excerptSha256": "9251b877316345f2ce5f3a5bb5c80ef9de5e1fd023500ce6a651ff5b39316c5d",
+          "excerptSha256": "eefb5c8bc77e0149c357c807b21d8b84089f9107df1419a8801f9d68c7c600d0",
           "execution": "owned-tmux"
         },
         "cleanup": {
           "files": [
             {
               "name": "Main.lean",
-              "sha256": "10a03d90177e270240bc0f5f3e50ebf171282e8e25cd56b9f4d97267c8c98df2",
-              "clipboardSha256": "9251b877316345f2ce5f3a5bb5c80ef9de5e1fd023500ce6a651ff5b39316c5d"
+              "sha256": "45954abcb66f591dcfee8f4ccade1d86aa1c079457225ce5c0d22b8752162898",
+              "clipboardSha256": "eefb5c8bc77e0149c357c807b21d8b84089f9107df1419a8801f9d68c7c600d0"
             },
             {
               "name": "lean-toolchain",
@@ -2136,11 +2137,11 @@
             },
             {
               "name": "lakefile.toml",
-              "sha256": "73866ed0ad773c05707b4fd13766c689bce408d9b21110b432d75619099aee13",
-              "clipboardSha256": "ce6b6ccf6f84bd105b433f7e0194f645517827b5df808ed24661f15eab51de91"
+              "sha256": "fa0abf70ade764d47c656ce52d5b8f2a738c5a87fa911e3bb8d2392e35867dce",
+              "clipboardSha256": "14aac0a732c9dc4f8fce4145588f71a2dbdf824b3770bef105f9e85b06d3555d"
             }
           ],
-          "excerptSha256": "9251b877316345f2ce5f3a5bb5c80ef9de5e1fd023500ce6a651ff5b39316c5d",
+          "excerptSha256": "eefb5c8bc77e0149c357c807b21d8b84089f9107df1419a8801f9d68c7c600d0",
           "execution": "owned-tmux"
         }
       }

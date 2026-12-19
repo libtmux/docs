@@ -71,9 +71,11 @@ const idsOf = (page) => {
     let text
     try {
       text = readFileSync(join(root, page), 'utf8')
-    } catch {
-      ids.set(page, undefined)
-      return undefined
+    } catch (error) {
+      // A file longer than one string can hold, such as the site-wide targets.json, is there all the same. It is no
+      // page, so it has no ids to link to.
+      ids.set(page, error?.code === 'ERR_STRING_TOO_LONG' ? new Set() : undefined)
+      return ids.get(page)
     }
     ids.set(page, new Set([...text.matchAll(/\sid="([^"]+)"/g)].map((m) => copyText(decodeHTMLAttribute(m[1])))))
   }

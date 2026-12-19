@@ -27,8 +27,11 @@ const MARKER = /^%[\w-]+$/
 const KEBAB = /^[a-z0-9]+(?:-[a-z0-9]+)+$/
 /** The kebab-case literals no tmux name claims whole, each of which linked a word of it to an unrelated member. */
 const UNCLAIMED_KEBAB = [
-  'julia libtmux-workspace', 'rs control-mode', 'rs copy-mode-vi', 'rs even-horizontal', 'rs global-session', 'rs global-window', 'rs main-horizontal', 'rs tree-mode',
-  'ts pane-command-finished',
+  'elixir after-list-commands', 'julia libtmux-workspace', 'lua libtmux-lua', 'rs after-swap-window', 'rs client-closed',
+  'rs control-mode', 'rs copy-mode-current-line-style', 'rs copy-mode-vi', 'rs display-panes-format', 'rs even-horizontal',
+  'rs global-session', 'rs global-window', 'rs main-horizontal', 'rs pane-command-started', 'rs pane-mode-entered', 'rs pane-mode-exited',
+  'rs pane-prompt-closed', 'rs pane-scrollbars-timeout', 'rs pane-shell-prompt', 'rs pause-after', 'rs switch-mode-match-style',
+  'rs tree-mode', 'rs tree-mode-border-style', 'rs tree-mode-selection-style', 'rs window-closed',
 ]
 
 interface Link { text: string; href: string; offset: number; kind?: string; symbol?: ApiSymbol }
@@ -182,20 +185,38 @@ function compareProse() {
 
 /** The links that are real and that the guard still loses, and why. Each key is `port symbol literal word`. */
 const KNOWN_LOSSES: Record<string, string> = {
-  'ts server.Server.run input input': 'run takes RunOptions, which extends SpawnOptions through Omit, and the TypeScript model records no extends',
   'ts server.Server.run keep keep': 'run takes RunOptions, which extends SpawnOptions through Omit, and the TypeScript model records no extends',
-  'ts types.RunOptions.separateStderr input input': 'RunOptions extends SpawnOptions through Omit and the sentence names its input option; the TypeScript model records no extends',
   'ts program.Program keep keep': 'Program is what spawn returns for SpawnOptions, whose keep option the sentence names; the model relates a class to no option type',
   'ts types.ProgramPlacement from from': 'ProgramPlacement is the placement a SpawnOptions carries, and the summary names its from option; the model relates an alias to no option type',
-  'ts server.Server engine engine': 'Server is built with ServerOptions, whose engine option the sentence names; the model relates a class to no option type',
   'ts common.LogicalRef kind kind': 'LogicalRef is a union of types that extend LogicalRefBase, which declares kind, and the TypeScript model records no extends: nothing relates the alias to the base type',
+  'rs libtmux.blocking.window.Window select select': 'the Window docs list WindowLink\'s select beside link_to as a rustdoc link to WindowLink::select, and the Rust model keeps no intra-doc link target: nothing relates Window to WindowLink',
+  'rs libtmux.blocking.window.Window unlink unlink': 'the Window docs list WindowLink\'s unlink beside link_to as a rustdoc link to WindowLink::unlink, and the Rust model keeps no intra-doc link target: nothing relates Window to WindowLink',
+  'rs libtmux.tokio.window.Window select select': 'the Window docs list WindowLink\'s select beside link_to as a rustdoc link to WindowLink::select, and the Rust model keeps no intra-doc link target: nothing relates Window to WindowLink',
+  'rs libtmux.tokio.window.Window unlink unlink': 'the Window docs list WindowLink\'s unlink beside link_to as a rustdoc link to WindowLink::unlink, and the Rust model keeps no intra-doc link target: nothing relates Window to WindowLink',
   'julia LibTmux.get_environment hidden=true hidden': 'the function gives back an EnvironmentValue, and the Julia model records no return type for it',
+  'julia LibTmux.list_options encoding encoding': 'the function gives back OptionEntry rows, which declare encoding, and the Julia model records no return type for it',
+  'julia LibTmux.wait_for_quiet evidence == :quiet evidence': 'the function gives back an OutputWaitResult, which declares evidence, and the Julia model records no return type for it',
+  'elixir LibTmux.Pane.wait_for_text/4 details details': 'the {:error, _} result is a LibTmux.Error, which declares details, or a LibTmux.Action.CompletionError; a page is related to the types its result holds only when they are enumerations',
   'cxx libtmux::ExecutorOptions refuses refuses': 'ServerCapabilities::refuses, reached through Server::capabilities(), which the same sentence names in another literal with no argument to say it is called',
   'cxx libtmux::ExecutorOptions supports supports': 'ServerCapabilities::supports, reached through Server::capabilities(), which the same sentence names in another literal with no argument to say it is called',
-  'ts client.ClientRow format format': 'ClientRow is built from the fields of the Client handle and its docs send the reader to Client.format; the model does not relate an alias to the handle it is built for',
-  'ts pane.PaneRow format format': 'PaneRow is built from the fields of the Pane handle and its docs send the reader to Pane.format; the model does not relate an alias to the handle it is built for',
-  'ts session.SessionRow format format': 'SessionRow is built from the fields of the Session handle and its docs send the reader to Session.format; the model does not relate an alias to the handle it is built for',
-  'ts window.WindowRow format format': 'WindowRow is built from the fields of the Window handle and its docs send the reader to Window.format; the model does not relate an alias to the handle it is built for',
+  'ts capabilities.tmuxCatalogue since since': 'tmuxCatalogue gives back a TmuxCatalogue whose entries are TmuxCatalogueEntry values, which declare since; a page is related to the types its result holds only when they are enumerations',
+  'ts shell_command.runFramedShellCommand settled settled': 'runFramedShellCommand resolves to FramedResult, an intersection with FramedSettlement, which declares settled; the model relates the page to the alias and not to the types it joins',
+  'cxx libtmux::Pane missing missing': "FailureKind::missing, the kind of the CommandFailure that expand() returns, which the same sentence names in another literal; the model relates no member's result to the class that declares it",
+  'cxx libtmux::Session missing missing': "FailureKind::missing, the kind of the CommandFailure that expand() returns, which the same sentence names in another literal; the model relates no member's result to the class that declares it",
+  'cxx libtmux::Window missing missing': "FailureKind::missing, the kind of the CommandFailure that expand() returns, which the same sentence names in another literal; the model relates no member's result to the class that declares it",
+  'lua libtmux.Window next next': 'Window:layout takes LayoutOptions, whose next option the sentence names; the model relates a class to no option type its methods take',
+  'lua libtmux.Window previous previous': 'Window:layout takes LayoutOptions, whose previous option the sentence names; the model relates a class to no option type its methods take',
+  'lua libtmux.Window restore restore': 'Window:layout takes LayoutOptions, whose restore option the sentence names; the model relates a class to no option type its methods take',
+  'lua libtmux.Window largest largest': 'Window:resize takes ResizeWindowOptions, whose largest option the sentence names; the model relates a class to no option type its methods take',
+  'lua libtmux.Window smallest smallest': 'Window:resize takes ResizeWindowOptions, whose smallest option the sentence names; the model relates a class to no option type its methods take',
+  'lua libtmux.Window context context': 'Window:respawn takes RespawnWindowOptions, whose context option the sentence names; the model relates a class to no option type its methods take',
+  'lua libtmux.Creation.window next next': 'the field holds the new Window and shows its docs, where Window:layout takes LayoutOptions, whose next option the sentence names; the model relates a field to no option type its type\'s methods take',
+  'lua libtmux.Creation.window previous previous': 'the field holds the new Window and shows its docs, where Window:layout takes LayoutOptions, whose previous option the sentence names; the model relates a field to no option type its type\'s methods take',
+  'lua libtmux.Creation.window restore restore': 'the field holds the new Window and shows its docs, where Window:layout takes LayoutOptions, whose restore option the sentence names; the model relates a field to no option type its type\'s methods take',
+  'lua libtmux.Creation.window largest largest': 'the field holds the new Window and shows its docs, where Window:resize takes ResizeWindowOptions, whose largest option the sentence names; the model relates a field to no option type its type\'s methods take',
+  'lua libtmux.Creation.window smallest smallest': 'the field holds the new Window and shows its docs, where Window:resize takes ResizeWindowOptions, whose smallest option the sentence names; the model relates a field to no option type its type\'s methods take',
+  'lua libtmux.Creation.window context context': 'the field holds the new Window and shows its docs, where Window:respawn takes RespawnWindowOptions, whose context option the sentence names; the model relates a field to no option type its type\'s methods take',
+  'lua libtmux.OwnedServer.server connect connect': 'the field holds the started Server and shows its docs, where connect names Runtime:connect, which gives back a Server; the model relates that return to the Server page and not to a field of its type',
 }
 
 const FIXTURE = new URL('./fixtures/literal-links-dropped.json', import.meta.url)
@@ -253,7 +274,7 @@ describe('the links a reference page draws in doc prose', () => {
   it('drop the links on the pages that showed them', () => {
     const pages = reviewed.map(named)
     expect(pages).toContain('java io.github.libtmux.Session.Session.windows: main -> io.github.libtmux.mcp.Main.Main.main')
-    expect(pages).toContain('rs mcp.model.OptionArgs.scope: server -> test.TestServer.server')
+    expect(pages).toContain('rs libtmux.tokio.test.DaemonState: server -> libtmux.tokio.test.TestServer.server')
     expect(pages).toContain('rs mcp.model.OptionArgs.scope: pane -> mcp.tail.Cursor.pane')
   })
 
@@ -263,7 +284,7 @@ describe('the links a reference page draws in doc prose', () => {
     expect(pages).toContain('cxx libtmux::Server::from_env: server -> libtmux::detail::Row::server')
     expect(pages.filter((page) => /^lua libtmux\.query\.\w+: schema -> libtmux\.QueryRelation\.schema$/.test(page))).toHaveLength(8)
     // `client` in `struct client`, `control` and `panes` of a Kotlin sample are the words of a phrase and a variable.
-    expect(pages).toContain('rs client.Client.attached_window: client -> server.Server.client')
+    expect(pages).toContain('rs libtmux.tokio.client.Client.attached_window: client -> libtmux.tokio.server.Server.client')
     expect(pages).toContain('kotlin io.github.libtmux.kotlin.ControlClient.output: control -> io.github.libtmux.kotlin.Server.control')
     expect(pages).toContain('kotlin io.github.libtmux.kotlin.Iterable.filter: panes -> io.github.libtmux.kotlin.Server.panes')
     // And no kept link reaches into the library's internals.
@@ -294,7 +315,7 @@ describe('the links a reference page draws in doc prose', () => {
     expect(links.has('cxx libtmux::ExecutorOptions: capabilities().supports(...) capabilities')).toBe(true)
     // A bare `iter()` or `close()` is as likely the method of another type.
     const pages = reviewed.map(named)
-    expect(pages).toContain('rs query.QueryIteratorExt.matching_owned: iter() -> hooks.SparseValues.iter')
+    expect(pages).toContain('rs libtmux_core.query.QueryIteratorExt.matching_owned: iter() -> libtmux_core.hooks.SparseValues.iter')
   })
 
   it('still link a type by its name', () => {

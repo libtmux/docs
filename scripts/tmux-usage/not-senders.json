@@ -695,19 +695,19 @@
         {
           "at": "src/entities.cpp",
           "has": [
-            "next-window"
+            "run({\"next-window\", \"-t\", session_target(*this)})"
           ]
         },
         {
           "at": "src/entities.cpp",
           "has": [
-            "previous-window"
+            "run({\"previous-window\", \"-t\", session_target(*this)})"
           ]
         },
         {
           "at": "src/entities.cpp",
           "has": [
-            "last-window"
+            "run({\"last-window\", \"-t\", session_target(*this)})"
           ]
         }
       ]
@@ -748,7 +748,7 @@
         {
           "at": "src/entities.cpp",
           "has": [
-            "select-pane"
+            "run({\"select-pane\", \"-l\""
           ],
           "within": "select_last_pane"
         }
@@ -767,7 +767,7 @@
       "why": "show_message shows its text with display-message, which has its own entry; it does not send show-messages.",
       "evidence": [
         {
-          "at": "src/entities.cpp:669",
+          "at": "src/entities.cpp:702",
           "has": [
             "display-message"
           ]
@@ -865,6 +865,32 @@
     },
     {
       "port": "fsharp",
+      "owner": "Pane",
+      "names": [
+        "clearHistory"
+      ],
+      "commands": [
+        "clear-prompt-history"
+      ],
+      "kind": "other-command",
+      "why": "clearHistory sends clear-history through Pane.ClearHistoryAsync; clear-prompt-history is a different command.",
+      "evidence": [
+        {
+          "at": "src/LibTmux.FSharp/Hierarchy.fs",
+          "has": [
+            "pane.ClearHistoryAsync("
+          ]
+        },
+        {
+          "at": "src/LibTmux/Pane.Input.cs",
+          "has": [
+            "List<string> arguments = [\"clear-history\""
+          ]
+        }
+      ]
+    },
+    {
+      "port": "fsharp",
       "owner": "Server",
       "names": [
         "tryFindWindow"
@@ -873,12 +899,18 @@
         "find-window"
       ],
       "kind": "other-command",
-      "why": "tryFindWindow reads one window with Server.FindWindowAsync, which lists windows; it does not send find-window.",
+      "why": "tryFindWindow reads one window with Server.FindWindowAsync, which sends display-message -p -t; it does not send find-window.",
       "evidence": [
         {
           "at": "src/LibTmux.FSharp/Hierarchy.fs",
           "has": [
             "server.FindWindowAsync("
+          ]
+        },
+        {
+          "at": "src/LibTmux/Materialization/TmuxMaterializationQuery.cs",
+          "has": [
+            "\"display-message\""
           ]
         }
       ]
@@ -925,38 +957,28 @@
     },
     {
       "port": "go",
-      "owner": "GlobalSessionScope",
+      "owner": "PaneOptionEditor",
       "names": [
-        "SetDestroyUnattached",
-        "SetDetachOnDestroy",
-        "SetDisplayPanesActiveColour",
-        "SetDisplayPanesColour",
-        "SetDisplayPanesTime",
-        "SetLockAfterTime",
-        "SetLockCommand",
-        "SetPromptCommandCursorStyle",
-        "SetUpdateEnvironment"
+        "SetCopyModePositionFormat",
+        "SetScrollOnClear"
       ],
       "commands": [
-        "command-prompt",
-        "display-panes",
-        "kill-session",
-        "lock-session",
-        "set-environment"
+        "clear-history",
+        "copy-mode"
       ],
       "kind": "other-command",
-      "why": "The typed setters of GlobalSessionScope write one option with set-option through setTypedOption and changeOption; they send no command that shares the option's name.",
+      "why": "The typed setters of PaneOptionEditor write one option with set-option through setTypedOption and changeOption; they send no command that shares a word of the option's name.",
       "evidence": [
         {
           "at": "tmux/option_generated.go",
           "has": [
-            "func (s GlobalSessionScope) SetDestroyUnattached(ctx context.Context, value DestroyUnattached) error {"
+            "func (e PaneOptionEditor) SetCopyModePositionFormat(ctx context.Context, value string) error {"
           ]
         },
         {
-          "at": "tmux/option_generated.go:5063",
+          "at": "tmux/option_generated.go",
           "has": [
-            "setTypedOption"
+            "return setTypedOption(ctx, server, scope, generatedOptionScopePane, \"copy-mode-position-format\""
           ]
         },
         {
@@ -976,7 +998,101 @@
     },
     {
       "port": "go",
-      "owner": "GlobalWindowScope",
+      "owner": "ServerOptionEditor",
+      "names": [
+        "SetBufferLimit",
+        "SetGetClipboard",
+        "SetInputBufferSize"
+      ],
+      "commands": [
+        "set-buffer",
+        "show-options"
+      ],
+      "kind": "other-command",
+      "why": "The typed setters of ServerOptionEditor write one option with set-option through setTypedOption and changeOption; they send no command that shares a word of the option's name.",
+      "evidence": [
+        {
+          "at": "tmux/option_generated.go",
+          "has": [
+            "func (e ServerOptionEditor) SetBufferLimit(ctx context.Context, value int64) error {"
+          ]
+        },
+        {
+          "at": "tmux/option_generated.go",
+          "has": [
+            "return setTypedOption(ctx, server, scope, generatedOptionScopeServer, \"buffer-limit\""
+          ]
+        },
+        {
+          "at": "tmux/option_runtime.go",
+          "has": [
+            "return changeOption("
+          ]
+        },
+        {
+          "at": "tmux/option_mutation.go",
+          "has": [
+            "append(arguments, \"set-option\")"
+          ],
+          "within": "changeOption"
+        }
+      ]
+    },
+    {
+      "port": "go",
+      "owner": "SessionOptionEditor",
+      "names": [
+        "SetDestroyUnattached",
+        "SetDetachOnDestroy",
+        "SetDisplayPanesActiveColour",
+        "SetDisplayPanesColour",
+        "SetDisplayPanesTime",
+        "SetLockAfterTime",
+        "SetLockCommand",
+        "SetPromptCommandCursorColour",
+        "SetPromptCommandCursorStyle",
+        "SetUpdateEnvironment"
+      ],
+      "commands": [
+        "command-prompt",
+        "display-panes",
+        "kill-session",
+        "lock-session",
+        "set-environment"
+      ],
+      "kind": "other-command",
+      "why": "The typed setters of SessionOptionEditor write one option with set-option through setTypedOption and changeOption; they send no command that shares a word of the option's name.",
+      "evidence": [
+        {
+          "at": "tmux/option_generated.go",
+          "has": [
+            "func (e SessionOptionEditor) SetDestroyUnattached(ctx context.Context, value DestroyUnattached) error {"
+          ]
+        },
+        {
+          "at": "tmux/option_generated.go",
+          "has": [
+            "return setTypedOption(ctx, server, scope, generatedOptionScopeSession, \"destroy-unattached\""
+          ]
+        },
+        {
+          "at": "tmux/option_runtime.go",
+          "has": [
+            "return changeOption("
+          ]
+        },
+        {
+          "at": "tmux/option_mutation.go",
+          "has": [
+            "append(arguments, \"set-option\")"
+          ],
+          "within": "changeOption"
+        }
+      ]
+    },
+    {
+      "port": "go",
+      "owner": "WindowOptionEditor",
       "names": [
         "SetAggressiveResize",
         "SetAllowRename",
@@ -985,6 +1101,7 @@
         "SetClockModeColour",
         "SetClockModeStyle",
         "SetCopyModeCurrentLineNumberStyle",
+        "SetCopyModeCurrentLineStyle",
         "SetCopyModeCurrentMatchStyle",
         "SetCopyModeLineNumberStyle",
         "SetCopyModeLineNumbers",
@@ -993,30 +1110,36 @@
         "SetCopyModePositionFormat",
         "SetCopyModePositionStyle",
         "SetCopyModeSelectionStyle",
+        "SetDisplayPanesActiveColour",
+        "SetDisplayPanesBorderStyle",
+        "SetDisplayPanesColour",
+        "SetDisplayPanesFormat",
+        "SetDisplayPanesTime",
         "SetWindowStatusLastStyle",
         "SetWrapSearch"
       ],
       "commands": [
         "clock-mode",
         "copy-mode",
+        "display-panes",
         "last-window",
         "list-windows",
         "rename-window",
         "resize-window"
       ],
       "kind": "other-command",
-      "why": "The typed setters of GlobalWindowScope write one option with set-option through setTypedOption and changeOption; they send no command that shares the option's name.",
+      "why": "The typed setters of WindowOptionEditor write one option with set-option through setTypedOption and changeOption; they send no command that shares a word of the option's name.",
       "evidence": [
         {
           "at": "tmux/option_generated.go",
           "has": [
-            "func (s GlobalWindowScope) SetAggressiveResize(ctx context.Context, value bool) error {"
+            "func (e WindowOptionEditor) SetAggressiveResize(ctx context.Context, value bool) error {"
           ]
         },
         {
-          "at": "tmux/option_generated.go:4477",
+          "at": "tmux/option_generated.go",
           "has": [
-            "setTypedOption"
+            "return setTypedOption(ctx, server, scope, generatedOptionScopeWindow, \"aggressive-resize\""
           ]
         },
         {
@@ -1118,80 +1241,6 @@
           "has": [
             "find-window\")"
           ]
-        }
-      ]
-    },
-    {
-      "port": "go",
-      "owner": "Pane",
-      "names": [
-        "Last",
-        "PipePID",
-        "SearchString",
-        "StartCommandList"
-      ],
-      "commands": [
-        "last-pane",
-        "list-commands",
-        "list-panes",
-        "pipe-pane"
-      ],
-      "kind": "values",
-      "why": "These accessors of Pane read a field of the projection the handle holds; they send no command.",
-      "evidence": [
-        {
-          "at": "tmux/format_generated.go",
-          "has": [
-            "func ("
-          ],
-          "within": "Last"
-        },
-        {
-          "at": "tmux/format.go",
-          "has": [
-            "type FormatValues struct"
-          ]
-        }
-      ]
-    },
-    {
-      "port": "go",
-      "owner": "Pane",
-      "names": [
-        "SetCopyModePositionFormat",
-        "SetScrollOnClear"
-      ],
-      "commands": [
-        "clear-history",
-        "copy-mode"
-      ],
-      "kind": "other-command",
-      "why": "The typed setters of Pane write one option with set-option through setTypedOption and changeOption; they send no command that shares the option's name.",
-      "evidence": [
-        {
-          "at": "tmux/option_generated.go",
-          "has": [
-            "func (p Pane) SetCopyModePositionFormat(ctx context.Context, value string) error {"
-          ]
-        },
-        {
-          "at": "tmux/option_generated.go",
-          "has": [
-            "return setTypedOption(ctx, server, scope, generatedOptionScopePane, \"copy-mode-position-format\", value, false)"
-          ]
-        },
-        {
-          "at": "tmux/option_runtime.go",
-          "has": [
-            "return changeOption("
-          ]
-        },
-        {
-          "at": "tmux/option_mutation.go",
-          "has": [
-            "append(arguments, \"set-option\")"
-          ],
-          "within": "changeOption"
         }
       ]
     },
@@ -1313,48 +1362,6 @@
       "port": "go",
       "owner": "Server",
       "names": [
-        "SetBufferLimit",
-        "SetInputBufferSize"
-      ],
-      "commands": [
-        "set-buffer"
-      ],
-      "kind": "other-command",
-      "why": "The typed setters of Server write one option with set-option through setTypedOption and changeOption; they send no command that shares the option's name.",
-      "evidence": [
-        {
-          "at": "tmux/option_generated.go",
-          "has": [
-            "func ("
-          ],
-          "within": "SetBufferLimit"
-        },
-        {
-          "at": "tmux/option_generated.go",
-          "has": [
-            "setTypedOption"
-          ],
-          "within": "SetBufferLimit"
-        },
-        {
-          "at": "tmux/option_runtime.go",
-          "has": [
-            "return changeOption("
-          ]
-        },
-        {
-          "at": "tmux/option_mutation.go",
-          "has": [
-            "append(arguments, \"set-option\")"
-          ],
-          "within": "changeOption"
-        }
-      ]
-    },
-    {
-      "port": "go",
-      "owner": "Server",
-      "names": [
         "ShowMessages"
       ],
       "commands": [
@@ -1367,37 +1374,6 @@
           "at": "tmux/server_keys.go",
           "has": [
             "show-messages\"}"
-          ]
-        }
-      ]
-    },
-    {
-      "port": "go",
-      "owner": "Session",
-      "names": [
-        "AttachedList",
-        "GroupAttachedList",
-        "GroupList",
-        "LastWindowIndex"
-      ],
-      "commands": [
-        "last-window",
-        "list-sessions"
-      ],
-      "kind": "values",
-      "why": "These accessors of Session read a field of the projection the handle holds; they send no command.",
-      "evidence": [
-        {
-          "at": "tmux/format_generated.go",
-          "has": [
-            "func ("
-          ],
-          "within": "AttachedList"
-        },
-        {
-          "at": "tmux/format.go",
-          "has": [
-            "type FormatValues struct"
           ]
         }
       ]
@@ -1446,57 +1422,6 @@
     },
     {
       "port": "go",
-      "owner": "Session",
-      "names": [
-        "SetDestroyUnattached",
-        "SetDetachOnDestroy",
-        "SetDisplayPanesActiveColour",
-        "SetDisplayPanesColour",
-        "SetDisplayPanesTime",
-        "SetLockAfterTime",
-        "SetLockCommand",
-        "SetPromptCommandCursorStyle",
-        "SetUpdateEnvironment"
-      ],
-      "commands": [
-        "command-prompt",
-        "display-panes",
-        "kill-session",
-        "lock-session",
-        "set-environment"
-      ],
-      "kind": "other-command",
-      "why": "The typed setters of Session write one option with set-option through setTypedOption and changeOption; they send no command that shares the option's name.",
-      "evidence": [
-        {
-          "at": "tmux/option_generated.go",
-          "has": [
-            "func (s Session) SetDestroyUnattached(ctx context.Context, value DestroyUnattached) error {"
-          ]
-        },
-        {
-          "at": "tmux/option_generated.go:5055",
-          "has": [
-            "setTypedOption"
-          ]
-        },
-        {
-          "at": "tmux/option_runtime.go",
-          "has": [
-            "return changeOption("
-          ]
-        },
-        {
-          "at": "tmux/option_mutation.go",
-          "has": [
-            "append(arguments, \"set-option\")"
-          ],
-          "within": "changeOption"
-        }
-      ]
-    },
-    {
-      "port": "go",
       "ownerSuffix": "Values",
       "kind": "values",
       "why": "A Values type is the struct one show-options or format reply decodes into; its members are fields, not commands.",
@@ -1518,99 +1443,6 @@
           "has": [
             "type FormatValues struct"
           ]
-        }
-      ]
-    },
-    {
-      "port": "go",
-      "owner": "Window",
-      "names": [
-        "ActiveClientsList",
-        "ActiveSessionsList",
-        "LastFlag",
-        "LinkedSessionsList"
-      ],
-      "commands": [
-        "last-window",
-        "list-clients",
-        "list-sessions",
-        "list-windows"
-      ],
-      "kind": "values",
-      "why": "These accessors of Window read a field of the projection the handle holds; they send no command.",
-      "evidence": [
-        {
-          "at": "tmux/format_generated.go",
-          "has": [
-            "func ("
-          ],
-          "within": "ActiveClientsList"
-        },
-        {
-          "at": "tmux/format.go",
-          "has": [
-            "type FormatValues struct"
-          ]
-        }
-      ]
-    },
-    {
-      "port": "go",
-      "owner": "Window",
-      "names": [
-        "SetAggressiveResize",
-        "SetAllowRename",
-        "SetAutomaticRename",
-        "SetAutomaticRenameFormat",
-        "SetClockModeColour",
-        "SetClockModeStyle",
-        "SetCopyModeCurrentLineNumberStyle",
-        "SetCopyModeCurrentMatchStyle",
-        "SetCopyModeLineNumberStyle",
-        "SetCopyModeLineNumbers",
-        "SetCopyModeMarkStyle",
-        "SetCopyModeMatchStyle",
-        "SetCopyModePositionFormat",
-        "SetCopyModePositionStyle",
-        "SetCopyModeSelectionStyle",
-        "SetWindowStatusLastStyle",
-        "SetWrapSearch"
-      ],
-      "commands": [
-        "clock-mode",
-        "copy-mode",
-        "last-window",
-        "list-windows",
-        "rename-window",
-        "resize-window"
-      ],
-      "kind": "other-command",
-      "why": "The typed setters of Window write one option with set-option through setTypedOption and changeOption; they send no command that shares the option's name.",
-      "evidence": [
-        {
-          "at": "tmux/option_generated.go",
-          "has": [
-            "func (w Window) SetAggressiveResize(ctx context.Context, value bool) error {"
-          ]
-        },
-        {
-          "at": "tmux/option_generated.go:4469",
-          "has": [
-            "setTypedOption"
-          ]
-        },
-        {
-          "at": "tmux/option_runtime.go",
-          "has": [
-            "return changeOption("
-          ]
-        },
-        {
-          "at": "tmux/option_mutation.go",
-          "has": [
-            "append(arguments, \"set-option\")"
-          ],
-          "within": "changeOption"
         }
       ]
     },
@@ -1754,7 +1586,8 @@
           "at": "src/configuration.jl",
           "has": [
             "[\"show-options\", \"-A\", \"-H\""
-          ]
+          ],
+          "within": "_configuration_rows"
         },
         {
           "at": "src/configuration.jl",
@@ -1762,6 +1595,62 @@
             "_configuration_hook_rows("
           ],
           "within": "get_hook"
+        }
+      ]
+    },
+    {
+      "port": "julia",
+      "names": [
+        "clear_history"
+      ],
+      "commands": [
+        "clear-prompt-history"
+      ],
+      "kind": "other-command",
+      "why": "clear_history sends clear-history; clear-prompt-history is a different command.",
+      "evidence": [
+        {
+          "at": "src/topology.jl",
+          "has": [
+            "_maintenance_command(context, [\"clear-history\","
+          ],
+          "within": "clear_history"
+        }
+      ]
+    },
+    {
+      "port": "julia",
+      "names": [
+        "wait_for",
+        "wait_for_quiet",
+        "wait_for_text"
+      ],
+      "commands": [
+        "wait-for"
+      ],
+      "kind": "no-send",
+      "why": "These wait for pane output read from an ObservationStream or for text on a polled screen; none sends tmux's wait-for.",
+      "evidence": [
+        {
+          "at": "src/waits.jl",
+          "has": [
+            "_wait_for_output(predicate, stream, :predicate; kwargs...)"
+          ],
+          "within": "wait_for"
+        },
+        {
+          "at": "src/waits.jl",
+          "has": [
+            "decoder = _output_wait_decoder(stream, invalid)"
+          ],
+          "within": "wait_for_quiet"
+        },
+        {
+          "at": "src/screen_wait.jl",
+          "has": [
+            "read = _screen_read(screen)"
+          ],
+          "within": "wait_for_text"
         }
       ]
     },
@@ -2011,18 +1900,24 @@
         "kill-server"
       ],
       "kind": "no-send",
-      "why": "close releases the connections the server handle owns; the tmux daemon keeps running and no kill-server is sent.",
+      "why": "close stops the programs the handle started and releases its connections; the tmux daemon keeps running and no kill-server is sent.",
       "evidence": [
         {
           "at": "lua/libtmux/_internal/server.lua",
           "has": [
-            "function Server:close()"
+            "return program.close_server(state)"
           ]
         },
         {
-          "at": "lua/libtmux/_internal/server.lua",
+          "at": "lua/libtmux/_internal/program.lua",
           "has": [
-            "state.bound:close()"
+            "return state.bound:close()"
+          ]
+        },
+        {
+          "at": "lua/libtmux/_internal/program.lua",
+          "has": [
+            "local closed, err = state.bound:close():await()"
           ]
         }
       ]
@@ -2257,6 +2152,52 @@
           "at": "lua/libtmux/_internal/settings.lua",
           "has": [
             "commands[1] = argv(\"show-options\", resolved, name,"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lua",
+      "owner": "Pane",
+      "names": [
+        "wait_for_text"
+      ],
+      "commands": [
+        "wait-for"
+      ],
+      "kind": "no-send",
+      "why": "wait_for_text polls the pane with capture-pane and a run-shell marker until the text appears; it never sends tmux's wait-for.",
+      "evidence": [
+        {
+          "at": "lua/libtmux/_internal/pane.lua",
+          "has": [
+            "function M.wait_for_text(state, owned, text, options)"
+          ]
+        },
+        {
+          "at": "lua/libtmux/_internal/pane.lua",
+          "has": [
+            "local call = execution.group(rt, state.bound, {"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lua",
+      "owner": "Server",
+      "names": [
+        "start_program"
+      ],
+      "commands": [
+        "start-server"
+      ],
+      "kind": "other-command",
+      "why": "start_program creates the program session with new-session on the connected server, which has its own entry; it does not send start-server.",
+      "evidence": [
+        {
+          "at": "lua/libtmux/_internal/program.lua",
+          "has": [
+            "local prepared = domain.prepare(runtime, \"session\", nil, options, format)"
           ]
         }
       ]
@@ -2635,10 +2576,11 @@
       "why": "remove_environment unsets a variable with set-environment -r, and sends no kill-server.",
       "evidence": [
         {
-          "at": "src/libtmux/common.py:159",
+          "at": "src/libtmux/common.py",
           "has": [
-            "set-environment"
-          ]
+            "args = [\"set-environment\"]"
+          ],
+          "within": "remove_environment"
         }
       ]
     },
@@ -2748,10 +2690,11 @@
       "why": "remove_environment unsets a variable with set-environment -r, and sends no kill-session.",
       "evidence": [
         {
-          "at": "src/libtmux/common.py:159",
+          "at": "src/libtmux/common.py",
           "has": [
-            "set-environment"
-          ]
+            "args = [\"set-environment\"]"
+          ],
+          "within": "remove_environment"
         }
       ]
     },
@@ -2854,47 +2797,51 @@
       "why": "get reads a field of the projection the handle already holds; it sends nothing.",
       "evidence": [
         {
-          "at": "crates/libtmux/src/client.rs",
+          "at": "crates/libtmux/src/tokio/client.rs",
           "has": [
             "pub fn get<F: ReadField<Self>>"
           ]
         },
         {
-          "at": "crates/libtmux/src/pane.rs",
+          "at": "crates/libtmux/src/tokio/pane.rs",
           "has": [
             "pub fn get<F: ReadField<Self>>"
           ]
         },
         {
-          "at": "crates/libtmux/src/session.rs",
+          "at": "crates/libtmux/src/tokio/session.rs",
           "has": [
             "pub fn get<F: ReadField<Self>>"
           ]
         },
         {
-          "at": "crates/libtmux/src/window.rs",
+          "at": "crates/libtmux/src/tokio/window.rs",
           "has": [
             "pub fn get<F: ReadField<Self>>"
           ]
-        }
-      ]
-    },
-    {
-      "port": "rs",
-      "owner": "CapturePane",
-      "names": [
-        "new"
-      ],
-      "commands": [
-        "new-pane"
-      ],
-      "kind": "builds",
-      "why": "CapturePane::new builds a planned step; a plan sends its steps when it is run, and this sends nothing.",
-      "evidence": [
+        },
         {
-          "at": "crates/libtmux/src/plan/ops/panes.rs:522",
+          "at": "crates/libtmux/src/blocking/client.rs",
           "has": [
-            "pub fn new("
+            "pub fn get<F: ReadField<Self>>"
+          ]
+        },
+        {
+          "at": "crates/libtmux/src/blocking/pane.rs",
+          "has": [
+            "pub fn get<F: ReadField<Self>>"
+          ]
+        },
+        {
+          "at": "crates/libtmux/src/blocking/session.rs",
+          "has": [
+            "pub fn get<F: ReadField<Self>>"
+          ]
+        },
+        {
+          "at": "crates/libtmux/src/blocking/window.rs",
+          "has": [
+            "pub fn get<F: ReadField<Self>>"
           ]
         }
       ]
@@ -2912,137 +2859,15 @@
       "why": "refresh reads the client again from list-clients; it does not send refresh-client.",
       "evidence": [
         {
-          "at": "crates/libtmux/src/client.rs",
+          "at": "crates/libtmux/src/tokio/client.rs",
           "has": [
             "listing::clients(&self.core, None)"
           ]
-        }
-      ]
-    },
-    {
-      "port": "rs",
-      "owner": "KillPane",
-      "names": [
-        "new"
-      ],
-      "commands": [
-        "new-pane"
-      ],
-      "kind": "builds",
-      "why": "KillPane::new builds a planned step; a plan sends its steps when it is run, and this sends nothing.",
-      "evidence": [
-        {
-          "at": "crates/libtmux/src/plan/ops/panes.rs:572",
-          "has": [
-            "pub fn new("
-          ]
-        }
-      ]
-    },
-    {
-      "port": "rs",
-      "owner": "KillWindow",
-      "names": [
-        "new"
-      ],
-      "commands": [
-        "new-window"
-      ],
-      "kind": "builds",
-      "why": "KillWindow::new builds a planned step; a plan sends its steps when it is run, and this sends nothing.",
-      "evidence": [
-        {
-          "at": "crates/libtmux/src/plan/ops/windows.rs:303",
-          "has": [
-            "pub fn new("
-          ]
-        }
-      ]
-    },
-    {
-      "port": "rs",
-      "owner": "NewSession",
-      "names": [
-        "new"
-      ],
-      "commands": [
-        "new-session"
-      ],
-      "kind": "builds",
-      "why": "NewSession::new builds a planned step; a plan sends its steps when it is run, and this sends nothing.",
-      "evidence": [
-        {
-          "at": "crates/libtmux/src/plan/ops/sessions.rs",
-          "has": [
-            "pub fn new("
-          ]
-        }
-      ]
-    },
-    {
-      "port": "rs",
-      "owner": "NewSessionOptions",
-      "names": [
-        "new"
-      ],
-      "commands": [
-        "new-session"
-      ],
-      "kind": "values",
-      "why": "NewSessionOptions::new and NewWindowOptions::new build the options of a creation, and select sets one; they send nothing.",
-      "evidence": [
-        {
-          "at": "crates/libtmux/src/server.rs",
-          "has": [
-            "pub fn new(name: impl Into<TmuxArg>)"
-          ]
-        }
-      ]
-    },
-    {
-      "port": "rs",
-      "owner": "NewWindow",
-      "names": [
-        "new"
-      ],
-      "commands": [
-        "new-window"
-      ],
-      "kind": "builds",
-      "why": "NewWindow::new builds a planned step; a plan sends its steps when it is run, and this sends nothing.",
-      "evidence": [
-        {
-          "at": "crates/libtmux/src/plan/ops/windows.rs",
-          "has": [
-            "pub fn new(target: impl Into<SessionTarget>) -> Self {"
-          ]
-        }
-      ]
-    },
-    {
-      "port": "rs",
-      "owner": "NewWindowOptions",
-      "names": [
-        "new",
-        "select"
-      ],
-      "commands": [
-        "new-window",
-        "select-window"
-      ],
-      "kind": "values",
-      "why": "NewSessionOptions::new and NewWindowOptions::new build the options of a creation, and select sets one; they send nothing.",
-      "evidence": [
-        {
-          "at": "crates/libtmux/src/session.rs",
-          "has": [
-            "pub fn new(name: impl Into<TmuxArg>)"
-          ]
         },
         {
-          "at": "crates/libtmux/src/session.rs",
+          "at": "crates/libtmux/src/blocking/client.rs",
           "has": [
-            "pub const fn select(mut self) -> Self"
+            "listing::clients(&self.core, None)"
           ]
         }
       ]
@@ -3060,7 +2885,13 @@
       "why": "clear_history sends clear-history; clear-prompt-history is a different command.",
       "evidence": [
         {
-          "at": "crates/libtmux/src/pane.rs",
+          "at": "crates/libtmux/src/tokio/pane.rs",
+          "has": [
+            "clear-history\","
+          ]
+        },
+        {
+          "at": "crates/libtmux/src/blocking/pane.rs",
           "has": [
             "clear-history\","
           ]
@@ -3080,10 +2911,18 @@
       "why": "display shows a message with display-message; it sends no display-panes.",
       "evidence": [
         {
-          "at": "crates/libtmux/src/pane.rs:877",
+          "at": "crates/libtmux/src/tokio/pane.rs",
           "has": [
-            "display-message"
-          ]
+            "Command::new(\"display-message\")"
+          ],
+          "within": "display"
+        },
+        {
+          "at": "crates/libtmux/src/blocking/pane.rs",
+          "has": [
+            "Command::new(\"display-message\")"
+          ],
+          "within": "display"
         }
       ]
     },
@@ -3101,7 +2940,14 @@
       "why": "wait_for_text and wait_for_quiet poll the pane's captured text until a condition holds; they do not send tmux's wait-for.",
       "evidence": [
         {
-          "at": "crates/libtmux/src/pane/observe.rs",
+          "at": "crates/libtmux/src/tokio/pane/observe.rs",
+          "has": [
+            "self.look_until(within"
+          ],
+          "within": "wait_for_text"
+        },
+        {
+          "at": "crates/libtmux/src/blocking/pane/observe.rs",
           "has": [
             "self.look_until(within"
           ],
@@ -3111,60 +2957,48 @@
     },
     {
       "port": "rs",
-      "owner": "RenameWindow",
+      "owner": "Pane",
       "names": [
-        "new"
+        "wait_for_exit"
       ],
       "commands": [
-        "new-window"
+        "wait-for"
       ],
-      "kind": "builds",
-      "why": "RenameWindow::new builds a planned step; a plan sends its steps when it is run, and this sends nothing.",
+      "kind": "other-command",
+      "why": "wait_for_exit polls the pane with a run-shell -C probe that reads its dead status; it sends no wait-for.",
       "evidence": [
         {
-          "at": "crates/libtmux/src/plan/ops/windows.rs",
+          "at": "crates/libtmux/src/tokio/pane/observe.rs",
           "has": [
-            "pub fn new(target: impl Into<WindowTarget>, name: impl Into<OsString>) -> Self {"
-          ]
-        }
-      ]
-    },
-    {
-      "port": "rs",
-      "owner": "SelectPane",
-      "names": [
-        "new"
-      ],
-      "commands": [
-        "new-pane"
-      ],
-      "kind": "builds",
-      "why": "SelectPane::new builds a planned step; a plan sends its steps when it is run, and this sends nothing.",
-      "evidence": [
+            ".with_exit();"
+          ],
+          "within": "wait_for_exit"
+        },
         {
-          "at": "crates/libtmux/src/plan/ops/panes.rs:479",
+          "at": "crates/libtmux/src/tokio/pane/observe.rs",
           "has": [
-            "pub fn new("
-          ]
-        }
-      ]
-    },
-    {
-      "port": "rs",
-      "owner": "SelectWindow",
-      "names": [
-        "new"
-      ],
-      "commands": [
-        "new-window"
-      ],
-      "kind": "builds",
-      "why": "SelectWindow::new builds a planned step; a plan sends its steps when it is run, and this sends nothing.",
-      "evidence": [
+            "server.probe_pane_until(probe, limit)"
+          ],
+          "within": "wait_for_exit"
+        },
         {
-          "at": "crates/libtmux/src/plan/ops/windows.rs:215",
+          "at": "crates/libtmux/src/blocking/pane/observe.rs",
           "has": [
-            "pub fn new("
+            ".with_exit();"
+          ],
+          "within": "wait_for_exit"
+        },
+        {
+          "at": "crates/libtmux/src/blocking/pane/observe.rs",
+          "has": [
+            "server.probe_pane_until(probe, limit)"
+          ],
+          "within": "wait_for_exit"
+        },
+        {
+          "at": "crates/libtmux-core/src/ordinary_read.rs:263",
+          "has": [
+            "\"run-shell\","
           ]
         }
       ]
@@ -3182,10 +3016,18 @@
       "why": "clear_prompt_history sends clear-prompt-history, and not clear-history.",
       "evidence": [
         {
-          "at": "crates/libtmux/src/server.rs",
+          "at": "crates/libtmux/src/tokio/server/operations.rs",
           "has": [
-            "clear-prompt-history\","
-          ]
+            "Command::new(\"clear-prompt-history\"),"
+          ],
+          "within": "clear_prompt_history"
+        },
+        {
+          "at": "crates/libtmux/src/blocking/server/operations.rs",
+          "has": [
+            "Command::new(\"clear-prompt-history\"),"
+          ],
+          "within": "clear_prompt_history"
         }
       ]
     },
@@ -3202,10 +3044,18 @@
       "why": "delete_buffer sends delete-buffer, and not kill-server.",
       "evidence": [
         {
-          "at": "crates/libtmux/src/server.rs",
+          "at": "crates/libtmux/src/tokio/server/operations.rs",
           "has": [
-            "delete-buffer\","
-          ]
+            "Command::buffer(\"delete-buffer\", Some(name.as_ref()))"
+          ],
+          "within": "delete_buffer"
+        },
+        {
+          "at": "crates/libtmux/src/blocking/server/operations.rs",
+          "has": [
+            "Command::buffer(\"delete-buffer\", Some(name.as_ref()))"
+          ],
+          "within": "delete_buffer"
         }
       ]
     },
@@ -3222,10 +3072,18 @@
       "why": "find_window sends find-window; it lists no windows.",
       "evidence": [
         {
-          "at": "crates/libtmux/src/server/interactive.rs",
+          "at": "crates/libtmux/src/tokio/server/interactive.rs",
           "has": [
-            "find-window\");"
-          ]
+            "Command::new(\"find-window\")"
+          ],
+          "within": "find_window"
+        },
+        {
+          "at": "crates/libtmux/src/blocking/server/interactive.rs",
+          "has": [
+            "Command::new(\"find-window\")"
+          ],
+          "within": "find_window"
         }
       ]
     },
@@ -3234,85 +3092,42 @@
       "owner": "Server",
       "names": [
         "lock_channel",
-        "with_channel_lock"
+        "with_channel_lock",
+        "try_with_channel_lock"
       ],
       "commands": [
         "lock-server"
       ],
       "kind": "other-command",
-      "why": "lock_channel and with_channel_lock take a channel lock with wait-for -L, and unlock_channel releases it with -U; they send no lock-server.",
+      "why": "lock_channel, with_channel_lock and try_with_channel_lock take a channel lock with wait-for -L, and release it with wait-for -U; they send no lock-server.",
       "evidence": [
         {
-          "at": "crates/libtmux/src/internal/wait_for.rs",
+          "at": "crates/libtmux/src/tokio/internal/wait_for.rs",
           "has": [
             "channel_command(Some(\"-L\"), channel)"
-          ]
+          ],
+          "within": "lock"
         },
         {
-          "at": "crates/libtmux/src/internal/wait_for.rs",
+          "at": "crates/libtmux/src/tokio/internal/wait_for.rs",
           "has": [
             "channel_command(Some(\"-U\"), channel)"
-          ]
-        }
-      ]
-    },
-    {
-      "port": "rs",
-      "owner": "ServerGeneration",
-      "names": [
-        "start_time"
-      ],
-      "commands": [
-        "start-server"
-      ],
-      "kind": "values",
-      "why": "start_time is the start time of the tmux server a generation names; it does not start one.",
-      "evidence": [
+          ],
+          "within": "unlock"
+        },
         {
-          "at": "crates/libtmux/src/target.rs",
+          "at": "crates/libtmux/src/blocking/server/channels.rs",
           "has": [
-            "pub fn start_time(self) -> SystemTime"
-          ]
-        }
-      ]
-    },
-    {
-      "port": "rs",
-      "owner": "SessionName",
-      "names": [
-        "new"
-      ],
-      "commands": [
-        "new-session"
-      ],
-      "kind": "values",
-      "why": "SessionName::new checks and wraps a session name; it sends nothing.",
-      "evidence": [
+            "command(Some(\"-L\"), channel)"
+          ],
+          "within": "acquire_channel"
+        },
         {
-          "at": "crates/libtmux/src/target.rs",
+          "at": "crates/libtmux/src/blocking/server/channels.rs",
           "has": [
-            "pub fn new(name: impl Into<String>)"
-          ]
-        }
-      ]
-    },
-    {
-      "port": "rs",
-      "owner": "SplitWindow",
-      "names": [
-        "new"
-      ],
-      "commands": [
-        "new-window"
-      ],
-      "kind": "builds",
-      "why": "SplitWindow::new builds a planned step; a plan sends its steps when it is run, and this sends nothing.",
-      "evidence": [
-        {
-          "at": "crates/libtmux/src/plan/ops/panes.rs",
-          "has": [
-            "pub fn new(target: impl Into<WindowTarget>) -> Self {"
-          ]
+            "command(Some(\"-U\"), channel),"
+          ],
+          "within": "unlock_channel"
         }
       ]
     },
@@ -3326,19 +3141,47 @@
         "start-server"
       ],
       "kind": "no-send",
-      "why": "TestServerBuilder starts a tmux process with -D for a test, as a process; it sends no start-server command.",
+      "why": "TestServerBuilder::start launches tmux -D on a private socket as a process for a test; it sends no start-server command.",
       "evidence": [
         {
-          "at": "crates/libtmux/src/test.rs",
+          "at": "crates/libtmux/src/tokio/test.rs",
           "has": [
-            "ProcessCommand::new(&self.executable)"
+            "TemporaryServer::start("
           ]
         },
         {
-          "at": "crates/libtmux/src/test.rs",
+          "at": "crates/libtmux/src/blocking/test.rs",
+          "has": [
+            "TemporaryServer::start("
+          ]
+        },
+        {
+          "at": "crates/libtmux/src/tokio/temporary.rs",
+          "has": [
+            "let mut command = ProcessCommand::new(server.tmux_executable());"
+          ],
+          "within": "start"
+        },
+        {
+          "at": "crates/libtmux/src/blocking/temporary.rs",
+          "has": [
+            "let mut command = ProcessCommand::new(server.tmux_executable());"
+          ],
+          "within": "start"
+        },
+        {
+          "at": "crates/libtmux/src/tokio/temporary.rs",
           "has": [
             ".arg(\"-D\")"
-          ]
+          ],
+          "within": "start"
+        },
+        {
+          "at": "crates/libtmux/src/blocking/temporary.rs",
+          "has": [
+            ".arg(\"-D\")"
+          ],
+          "within": "start"
         }
       ]
     },
@@ -3355,7 +3198,13 @@
       "why": "last_activity is the time tmux last saw activity in the window, read from the projection the handle holds.",
       "evidence": [
         {
-          "at": "crates/libtmux/src/window.rs",
+          "at": "crates/libtmux/src/tokio/window.rs",
+          "has": [
+            "pub fn last_activity(&self) -> SystemTime"
+          ]
+        },
+        {
+          "at": "crates/libtmux/src/blocking/window.rs",
           "has": [
             "pub fn last_activity(&self) -> SystemTime"
           ]
@@ -3379,17 +3228,135 @@
       "why": "next_layout and previous_layout send select-layout with -n and -p, which has its own entry; they send neither next-layout, next-window nor previous-window.",
       "evidence": [
         {
-          "at": "crates/libtmux/src/window.rs",
+          "at": "crates/libtmux/src/tokio/window.rs",
           "has": [
             "self.step_layout(\"-n\")"
           ]
         },
         {
-          "at": "crates/libtmux/src/window.rs",
+          "at": "crates/libtmux/src/tokio/window.rs",
           "has": [
             "Command::new(\"select-layout\")"
           ],
           "within": "step_layout"
+        },
+        {
+          "at": "crates/libtmux/src/blocking/window.rs",
+          "has": [
+            "self.step_layout(\"-n\")"
+          ]
+        },
+        {
+          "at": "crates/libtmux/src/blocking/window.rs",
+          "has": [
+            "Command::new(\"select-layout\")"
+          ],
+          "within": "step_layout"
+        }
+      ]
+    },
+    {
+      "port": "rs",
+      "owner": "Server",
+      "names": [
+        "close_ordinary"
+      ],
+      "commands": [
+        "kill-server"
+      ],
+      "kind": "no-send",
+      "why": "close_ordinary stops the handle starting tmux subprocesses and waits for those running; it sends no command.",
+      "evidence": [
+        {
+          "at": "crates/libtmux/src/blocking/mod.rs",
+          "has": [
+            "self.core.children.close_ordinary()"
+          ],
+          "within": "close_ordinary"
+        },
+        {
+          "at": "crates/libtmux/src/blocking/supervisor.rs",
+          "has": [
+            "self.stop(false)"
+          ],
+          "within": "close_ordinary"
+        },
+        {
+          "at": "crates/libtmux/src/blocking/supervisor.rs",
+          "has": [
+            "state.closed = true;"
+          ],
+          "within": "stop"
+        }
+      ]
+    },
+    {
+      "port": "rs",
+      "owner": "Server",
+      "names": [
+        "window_links"
+      ],
+      "commands": [
+        "link-window"
+      ],
+      "kind": "other-command",
+      "why": "window_links lists the window placements with list-windows -a; it links no window.",
+      "evidence": [
+        {
+          "at": "crates/libtmux/src/tokio/server/discovery.rs",
+          "has": [
+            "listing::windows(&server.core, listing::Scope::Server, None)"
+          ],
+          "within": "windows_by_link"
+        },
+        {
+          "at": "crates/libtmux/src/blocking/server/discovery.rs",
+          "has": [
+            "listing::windows(&server.core, listing::Scope::Server, None)"
+          ],
+          "within": "windows_by_link"
+        },
+        {
+          "at": "crates/libtmux/src/tokio/server/discovery.rs",
+          "has": [
+            ".windows_by_link()"
+          ],
+          "within": "window_links"
+        },
+        {
+          "at": "crates/libtmux/src/blocking/server/discovery.rs",
+          "has": [
+            ".windows_by_link()"
+          ],
+          "within": "window_links"
+        }
+      ]
+    },
+    {
+      "port": "rs",
+      "owner": "Window",
+      "names": [
+        "link"
+      ],
+      "commands": [
+        "link-window"
+      ],
+      "kind": "values",
+      "why": "Window::link returns the placement the handle observed as a WindowLink; it sends nothing.",
+      "evidence": [
+        {
+          "at": "crates/libtmux/src/tokio/window.rs",
+          "has": [
+            "self.clone().into_link()"
+          ],
+          "within": "link"
+        },
+        {
+          "at": "crates/libtmux/src/blocking/window.rs",
+          "has": [
+            "self.clone().into_link()"
+          ],
+          "within": "link"
         }
       ]
     },
@@ -3816,6 +3783,44 @@
       ]
     },
     {
+      "port": "scala",
+      "owner": "Server",
+      "names": [
+        "start"
+      ],
+      "commands": [
+        "start-server"
+      ],
+      "kind": "other-command",
+      "why": "Server.start calls Java's Server.start, which runs the tmux server process itself with -D and never sends tmux's start-server command.",
+      "evidence": [
+        {
+          "at": "libtmux-scala/src/main/scala/io/github/libtmux/scaladsl/Server.scala",
+          "has": [
+            "JavaServer.start(launch)"
+          ]
+        },
+        {
+          "at": "libtmux-scala-cats/src/main/scala/io/github/libtmux/scaladsl/cats/Server.scala",
+          "has": [
+            "direct.Server.start(launch)"
+          ]
+        },
+        {
+          "at": "libtmux/src/main/java/io/github/libtmux/PrivateDaemon.java",
+          "has": [
+            "command.add(2, \"-D\");"
+          ]
+        },
+        {
+          "at": "libtmux/src/main/java/io/github/libtmux/PrivateDaemon.java",
+          "has": [
+            "new ProcessBuilder(daemonCommand(config))"
+          ]
+        }
+      ]
+    },
+    {
       "port": "swift",
       "owner": "Server",
       "names": [
@@ -4071,13 +4076,13 @@
           ]
         },
         {
-          "at": "packages/libtmux/src/types.ts:1226",
+          "at": "packages/libtmux/src/types.ts:1959",
           "has": [
             "close(): Promise<void>"
           ]
         },
         {
-          "at": "packages/libtmux/src/types.ts:1275",
+          "at": "packages/libtmux/src/types.ts:2008",
           "has": [
             "waitFor("
           ]
@@ -4160,7 +4165,7 @@
         {
           "at": "packages/libtmux/src/_internal/operations/hooks.ts",
           "has": [
-            "show-hooks"
+            "[\"show-hooks\", ...hookScopeArguments(scope, target)]"
           ]
         }
       ]
@@ -4188,7 +4193,7 @@
         {
           "at": "packages/libtmux/src/_internal/operations/options.ts",
           "has": [
-            "\"show-options\""
+            "[\"show-options\", \"-A\""
           ],
           "within": "showResolvedOptions"
         }
@@ -4250,7 +4255,7 @@
           ]
         },
         {
-          "at": "packages/libtmux/src/types.ts:411",
+          "at": "packages/libtmux/src/types.ts:745",
           "has": [
             "readonly append?: boolean"
           ]
@@ -4383,7 +4388,7 @@
           ]
         },
         {
-          "at": "packages/libtmux/src/types.ts:423",
+          "at": "packages/libtmux/src/types.ts:754",
           "has": [
             "readonly append?: boolean"
           ]
@@ -4406,7 +4411,7 @@
           ]
         },
         {
-          "at": "packages/libtmux/src/types.ts:368",
+          "at": "packages/libtmux/src/types.ts:504",
           "has": [
             "readonly append?: boolean"
           ]
@@ -4423,18 +4428,18 @@
         "kill-window"
       ],
       "kind": "other-command",
-      "why": "removePlacement removes one link of a window with unlink-window -k, and does not kill the window.",
+      "why": "removePlacement removes one placement of a window with unlink-window -k, which destroys the window only when it has no other placement, and sends no kill-window.",
       "evidence": [
         {
           "at": "packages/libtmux/src/_internal/operations/plans.ts",
           "has": [
-            "[\"unlink-window\", \"-k\", \"-t\", target]"
+            "[\"unlink-window\", \"-k\", \"-t\", placement.target]"
           ]
         },
         {
           "at": "packages/libtmux/src/_internal/operations/topology.ts",
           "has": [
-            "planRemoveWindowPlacement("
+            "planRemoveWindowPlacement(placement).argv"
           ]
         }
       ]
@@ -4480,6 +4485,257 @@
       ]
     },
     {
+      "port": "ts",
+      "owner": "PaneCaptureObservation",
+      "names": [
+        "capture"
+      ],
+      "kind": "values",
+      "why": "capture is the capture policy an observation was read with, a value and not a command.",
+      "evidence": [
+        {
+          "at": "packages/libtmux/src/types.ts",
+          "has": [
+            "export interface PaneCaptureObservation"
+          ]
+        },
+        {
+          "at": "packages/libtmux/src/types.ts",
+          "has": [
+            "readonly capture: Readonly<PaneCapturePolicy>;"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "ts",
+      "owner": "PaneCaptureWaitOptions",
+      "names": [
+        "capture"
+      ],
+      "kind": "values",
+      "why": "capture is an options field naming the capture policy, a value and not a command.",
+      "evidence": [
+        {
+          "at": "packages/libtmux/src/types.ts",
+          "has": [
+            "export interface PaneCaptureWaitOptions"
+          ]
+        },
+        {
+          "at": "packages/libtmux/src/types.ts",
+          "has": [
+            "readonly capture?: PaneCapturePolicy;"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "ts",
+      "owner": "PaneScreenStream",
+      "names": [
+        "close"
+      ],
+      "commands": [
+        "kill-pane"
+      ],
+      "kind": "no-send",
+      "why": "PaneScreenStream.close interrupts the pending read and stops sampling; the pane stays.",
+      "evidence": [
+        {
+          "at": "packages/libtmux/src/types.ts",
+          "has": [
+            "export interface PaneScreenStream"
+          ]
+        },
+        {
+          "at": "packages/libtmux/src/types.ts:1141",
+          "has": [
+            "close(): Promise<void>;"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "ts",
+      "owner": "PaneTail",
+      "names": [
+        "close"
+      ],
+      "commands": [
+        "kill-pane"
+      ],
+      "kind": "no-send",
+      "why": "PaneTail.close ends the tail and its event stream; it kills no pane.",
+      "evidence": [
+        {
+          "at": "packages/libtmux/src/pane_tail.ts",
+          "has": [
+            "close(reason: PaneTailEndReason = \"closed\"): void {"
+          ]
+        },
+        {
+          "at": "packages/libtmux/src/pane_tail.ts",
+          "has": [
+            "void this.#events?.close()"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "ts",
+      "owner": "Pane",
+      "names": [
+        "waitForCapture"
+      ],
+      "commands": [
+        "wait-for"
+      ],
+      "kind": "other-command",
+      "why": "waitForCapture polls the pane with capture-pane until the predicate holds; it sends no wait-for.",
+      "evidence": [
+        {
+          "at": "packages/libtmux/src/_internal/operations/pane_wait.ts",
+          "has": [
+            "await capturePane(runtime, paneId, { ...capture, ...pinned })"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "ts",
+      "owner": "Pane",
+      "names": [
+        "waitForStable"
+      ],
+      "commands": [
+        "wait-for"
+      ],
+      "kind": "other-command",
+      "why": "waitForStable samples the screen with display-message and capture-pane, woken by control-mode output; it sends no wait-for.",
+      "evidence": [
+        {
+          "at": "packages/libtmux/src/_internal/operations/pane_wait.ts",
+          "has": [
+            "await samplePaneScreen(runtime, target.id, { daemon, signal: stop.signal })"
+          ]
+        },
+        {
+          "at": "packages/libtmux/src/_internal/operations/pane_io.ts",
+          "has": [
+            "captureArguments(paneId),"
+          ],
+          "within": "samplePaneScreen"
+        }
+      ]
+    },
+    {
+      "port": "ts",
+      "names": [
+        "waitForAllPaneText",
+        "waitForAnyPaneText"
+      ],
+      "commands": [
+        "wait-for"
+      ],
+      "in": "packages/libtmux/src/pane.ts",
+      "kind": "other-command",
+      "why": "The group waits sample each pane with display-message and capture-pane until it matches; they send no wait-for.",
+      "evidence": [
+        {
+          "at": "packages/libtmux/src/_internal/operations/pane_group_wait.ts",
+          "has": [
+            "await samplePaneText(runtime, pane.id, {"
+          ]
+        },
+        {
+          "at": "packages/libtmux/src/_internal/operations/pane_wait.ts",
+          "has": [
+            "[\"capture-pane\", \"-p\", \"-J\", \"-t\", paneId]"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "ts",
+      "names": [
+        "runFramedShellCommand"
+      ],
+      "commands": [
+        "run-shell"
+      ],
+      "in": "packages/libtmux/src/shell_command.ts",
+      "kind": "other-command",
+      "why": "runFramedShellCommand types a framed shell command into a pane through its driver, and sends no run-shell.",
+      "evidence": [
+        {
+          "at": "packages/libtmux/src/shell_command.ts",
+          "has": [
+            "await driver.dispatch(target, line, request());"
+          ]
+        },
+        {
+          "at": "packages/libtmux/src/shell_command.ts",
+          "has": [
+            "readonly dispatch: (pane: Pane, line: string, options: CommandOptions) => Promise<void>;"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "ts",
+      "names": [
+        "findOrCreateWindow"
+      ],
+      "commands": [
+        "find-window"
+      ],
+      "in": "packages/libtmux/src/lifecycle.ts",
+      "kind": "other-command",
+      "why": "findOrCreateWindow matches the name in a fresh listing of windows, and sends no find-window.",
+      "evidence": [
+        {
+          "at": "packages/libtmux/src/lifecycle.ts",
+          "has": [
+            "refreshedHandle(session, runtime, options.signal)"
+          ]
+        },
+        {
+          "at": "packages/libtmux/src/lifecycle.ts",
+          "has": [
+            "current.windows.filter((window) => window.name === name)"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "ts",
+      "names": [
+        "findOrCreatePane"
+      ],
+      "commands": [
+        "new-pane"
+      ],
+      "in": "packages/libtmux/src/lifecycle.ts",
+      "kind": "other-command",
+      "why": "findOrCreatePane creates a missing pane with split-window, not new-pane.",
+      "evidence": [
+        {
+          "at": "packages/libtmux/src/lifecycle.ts",
+          "has": [
+            "planSplitWindow(window, options)"
+          ]
+        },
+        {
+          "at": "packages/libtmux/src/_internal/operations/plans.ts",
+          "has": [
+            "\"split-window\""
+          ],
+          "within": "splitWindowArgs"
+        }
+      ]
+    },
+    {
       "port": "fsharp",
       "owner": "Server",
       "names": [
@@ -4492,13 +4748,13 @@
         "list-windows",
         "list-panes"
       ],
-      "kind": "version-gated",
-      "why": "The lookups call FindSessionAsync, FindWindowAsync and FindPaneAsync, which list with -a below tmux 3.3 and send display-message from 3.3. This revision supports 3.2a, so neither command holds on every supported release.",
+      "kind": "other-command",
+      "why": "The lookups call FindSessionAsync, FindWindowAsync and FindPaneAsync, which pass the name of a list command only to pick the format of the row they read and send display-message -p -t; the fallback that listed with -a below tmux 3.3 is gone with the 3.3a floor.",
       "evidence": [
         {
           "at": "src/LibTmux.FSharp/Hierarchy.fs",
           "has": [
-            "server.FindSessionAsync("
+            "server.FindSessionAsync(id,"
           ]
         },
         {
@@ -4514,27 +4770,21 @@
           ]
         },
         {
-          "at": "src/LibTmux/Materialization/TmuxMaterializationQuery.cs",
+          "at": "src/LibTmux/Server.Identity.cs:231",
           "has": [
-            "!TmuxCapabilities.IsSupported("
+            "\"list-sessions\""
           ]
         },
         {
-          "at": "src/LibTmux/Materialization/TmuxMaterializationQuery.cs",
+          "at": "src/LibTmux/Materialization/TmuxMaterializationQuery.cs:140",
           "has": [
-            "await ReadFromListingAsync("
+            "CreateProjection(listCommand)"
           ]
         },
         {
           "at": "src/LibTmux/Materialization/TmuxMaterializationQuery.cs",
           "has": [
             "\"display-message\""
-          ]
-        },
-        {
-          "at": "src/LibTmux/Constants/TmuxConstants.cs",
-          "has": [
-            "Parse(\"3.2a\")"
           ]
         }
       ]
@@ -5391,6 +5641,52 @@
           "at": "apps/libtmux_erlang/src/tmux_server.erl",
           "has": [
             "`close/1` only closes the endpoint and preserves the daemon."
+          ]
+        }
+      ]
+    },
+    {
+      "port": "erlang",
+      "owner": "tmux_window",
+      "names": [
+        "resize_command/2"
+      ],
+      "commands": [
+        "resize-window"
+      ],
+      "kind": "builds",
+      "why": "Returns a validated command value; execution requires an explicit endpoint operation.",
+      "evidence": [
+        {
+          "at": "apps/libtmux_erlang/src/tmux_window.erl",
+          "has": [
+            "tmux_command:generated(window_resize,"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "erlang",
+      "owner": "tmux_pane",
+      "names": [
+        "wait_for_text/3"
+      ],
+      "commands": [
+        "wait-for"
+      ],
+      "kind": "other-command",
+      "why": "Samples the pane screen with guarded capture-pane commands; it uses no tmux wait-for channel.",
+      "evidence": [
+        {
+          "at": "apps/libtmux_erlang/src/tmux_pane.erl",
+          "has": [
+            "wait_for_text(Pane, Needle, Options) -> tmux_pane_text:wait(Pane, Needle, Options)."
+          ]
+        },
+        {
+          "at": "apps/libtmux_erlang/src/tmux_pane_text.erl",
+          "has": [
+            "{ok, Capture} = tmux_command:raw(<<\"capture-pane\">>, [<<\"-p\">>, <<\"-t\">>, Pane]),"
           ]
         }
       ]
@@ -6446,7 +6742,19 @@
         "breakPane",
         "newSession",
         "newWindow",
-        "sendKeys"
+        "sendKeys",
+        "clearHistory",
+        "killPane",
+        "killSession",
+        "killWindow",
+        "pipePane",
+        "renameSession",
+        "renameWindow",
+        "resizePane",
+        "respawnPane",
+        "selectPane",
+        "selectWindow",
+        "swapPane"
       ],
       "kind": "builds",
       "why": "These functions return typed command values. Connection operations submit them.",
@@ -6473,6 +6781,78 @@
           "at": "Tmux/Command.lean",
           "has": [
             "def sendKeys"
+          ]
+        },
+        {
+          "at": "Tmux/Command.lean",
+          "has": [
+            "def clearHistory ("
+          ]
+        },
+        {
+          "at": "Tmux/Command.lean",
+          "has": [
+            "def killPane ("
+          ]
+        },
+        {
+          "at": "Tmux/Command.lean",
+          "has": [
+            "def killSession ("
+          ]
+        },
+        {
+          "at": "Tmux/Command.lean",
+          "has": [
+            "def killWindow ("
+          ]
+        },
+        {
+          "at": "Tmux/Command.lean",
+          "has": [
+            "def pipePane ("
+          ]
+        },
+        {
+          "at": "Tmux/Command.lean",
+          "has": [
+            "def renameSession ("
+          ]
+        },
+        {
+          "at": "Tmux/Command.lean",
+          "has": [
+            "def renameWindow ("
+          ]
+        },
+        {
+          "at": "Tmux/Command.lean",
+          "has": [
+            "def resizePane ("
+          ]
+        },
+        {
+          "at": "Tmux/Command.lean",
+          "has": [
+            "def respawnPane ("
+          ]
+        },
+        {
+          "at": "Tmux/Command.lean",
+          "has": [
+            "def selectPane ("
+          ]
+        },
+        {
+          "at": "Tmux/Command.lean",
+          "has": [
+            "def selectWindow ("
+          ]
+        },
+        {
+          "at": "Tmux/Command.lean",
+          "has": [
+            "def swapPane ("
           ]
         }
       ]
@@ -6565,15 +6945,43 @@
       "port": "lean",
       "owner": "PaneStep",
       "names": [
-        "split"
+        "split",
+        "resize",
+        "respawn",
+        "clearHistory",
+        "pipe"
       ],
       "kind": "builds",
-      "why": "The step is data until a plan runs it.",
+      "why": "The steps are data until a plan runs them.",
       "evidence": [
         {
           "at": "Tmux/Plan.lean",
           "has": [
             "| split (opts : SplitOptions)"
+          ]
+        },
+        {
+          "at": "Tmux/Plan.lean",
+          "has": [
+            "| resize (direction : ResizeDirection)"
+          ]
+        },
+        {
+          "at": "Tmux/Plan.lean",
+          "has": [
+            "| respawn (opts : RespawnOptions"
+          ]
+        },
+        {
+          "at": "Tmux/Plan.lean",
+          "has": [
+            "| clearHistory"
+          ]
+        },
+        {
+          "at": "Tmux/Plan.lean",
+          "has": [
+            "| pipe (shellCommand : Option String)"
           ]
         }
       ]
@@ -6584,17 +6992,14 @@
       "names": [
         "windowLinks",
         "windowLinksIn",
-        "findPane?"
+        "windowLinksFor",
+        "findPane?",
+        "findSession?",
+        "findWindow?"
       ],
       "kind": "no-send",
-      "why": "All three read immutable data captured during acquisition.",
+      "why": "These read immutable data captured during acquisition.",
       "evidence": [
-        {
-          "at": "Tmux/Model.lean",
-          "has": [
-            "s.paneTable.index[id]?"
-          ]
-        },
         {
           "at": "Tmux/Model.lean",
           "has": [
@@ -6604,7 +7009,31 @@
         {
           "at": "Tmux/Model.lean",
           "has": [
-            "s.windowLinks.filter (·.sessionId"
+            "⟨s, s.linksBySession.getD id #[]⟩"
+          ]
+        },
+        {
+          "at": "Tmux/Model.lean",
+          "has": [
+            "⟨s, s.linksByWindow.getD id #[]⟩"
+          ]
+        },
+        {
+          "at": "Tmux/Model.lean",
+          "has": [
+            "s.paneTable.index[id]?"
+          ]
+        },
+        {
+          "at": "Tmux/Model.lean",
+          "has": [
+            "s.sessionTable.index[id]?"
+          ]
+        },
+        {
+          "at": "Tmux/Model.lean",
+          "has": [
+            "s.windowTable.index[id]?"
           ]
         }
       ]
@@ -6628,6 +7057,76 @@
           "at": "Tmux/Command.lean",
           "has": [
             "Whether to select the new window."
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "owner": "Connection",
+      "names": [
+        "waitFor"
+      ],
+      "kind": "other-command",
+      "why": "Polls the caller's probe until it returns a value. No named wait channel is involved.",
+      "evidence": [
+        {
+          "at": "Tmux/Capture.lean",
+          "has": [
+            "if let some found ← probe c then"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "names": [
+        "clearHistory"
+      ],
+      "commands": [
+        "clear-prompt-history"
+      ],
+      "kind": "other-command",
+      "why": "Clears pane scrollback with clear-history. Prompt history is left alone.",
+      "evidence": [
+        {
+          "at": "Tmux/Command.lean",
+          "has": [
+            "⟨#[\"clear-history\", \"-t\", pane.render]"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "owner": "WellFormed",
+      "names": [
+        "linksByWindow_spec"
+      ],
+      "kind": "no-send",
+      "why": "A proof field about the snapshot index. It has no runtime effect.",
+      "evidence": [
+        {
+          "at": "Tmux/Proofs/Snapshot.lean",
+          "has": [
+            "linksByWindow_spec : ∀ wid l, l ∈ (s.windowLinksFor wid).toArray ↔"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "owner": "WindowPred",
+      "names": [
+        "links"
+      ],
+      "kind": "values",
+      "why": "The constructor counts placements in a window predicate.",
+      "evidence": [
+        {
+          "at": "Tmux/Query/Predicate.lean:244",
+          "has": [
+            "| links (quantifier : Quantifier) (active : Bool)"
           ]
         }
       ]
