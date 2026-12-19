@@ -60,11 +60,11 @@ describe('prose mention index', () => {
   })
 
   it('sends readers from each Lean operation back to its runnable example', () => {
-    // Each task heading links to the operation demonstrated by the program below it.
+    // Each recipe names the operations its program demonstrates: a snapshot, a plan, a query and a control stream.
     const calls = mentionIndex.mentions.filter((row) => row.port === 'lean'
       && row.page === '/lean/latest/guides/getting-started/').map((row) => row.symbol)
     expect(calls).toEqual(expect.arrayContaining([
-      'Tmux.Selection.filter', 'Tmux.Query.fetch', 'Tmux.Plan.run', 'Tmux.Connection.withControl',
+      'Tmux.withPrivateServer', 'Tmux.Snapshot', 'Tmux.Plan', 'Tmux.Query.panes', 'Tmux.Connection.supports', 'Tmux.Control.Delivery.bytes',
     ]))
   })
 

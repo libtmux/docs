@@ -50,6 +50,14 @@ describe('Lean installation from Git', () => {
     const independent = 'a'.repeat(40)
     expect(installsFor(port, request(independent))[0]!.code).not.toContain(LEAN_EXPORTER)
     expect(() => leanReadme('## Install from Git\nrev = "master"', LEAN_REVISION)).toThrow('Git install')
+    // A README that leads with its recipes keeps them: the install section names "the four programs above".
+    const pin = `rev = "${'c'.repeat(40)}"`
+    const lake = `git = "https://github.com/libtmux/libtmux-lean.git"\n${pin}`
+    const leading = leanReadme(`# libtmux\n\nIntro.\n\n## Quick recipes\n\n### Count panes\n\n## Install from Git\n\n${lake}\n`, LEAN_REVISION)
+    expect(leading.startsWith('## Quick recipes')).toBe(true)
+    expect(leading).not.toContain('Intro.')
+    expect(leanReadme(`# libtmux\n\n## Install from Git\n\n${lake}\n\n## Quick recipes\n`, LEAN_REVISION).startsWith('## Install from Git')).toBe(true)
+    expect(() => leanReadme(`## Quick recipes\n\n${lake}\n`, LEAN_REVISION)).toThrow('Git install')
   })
 
   it('keeps the header, prompts, program and example links on the selected commit', () => {
