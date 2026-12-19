@@ -101,28 +101,28 @@
     },
     "julia": {
       "repo": "libtmux/libtmux-julia",
-      "revision": "f3da513be1225d36d5854cd8db5972c01857578e",
+      "revision": "24090035e9586e6664e2179429dffb35240a42a8",
       "distributions": [
         {
           "name": "LibTmux",
-          "version": "0.1.0-alpha.1",
+          "version": "0.1.2-alpha.1",
           "manifest": "Project.toml",
           "repo": "libtmux/libtmux-julia",
-          "revision": "f3da513be1225d36d5854cd8db5972c01857578e"
+          "revision": "24090035e9586e6664e2179429dffb35240a42a8"
         },
         {
           "name": "LibTmuxMCP",
-          "version": "0.1.0-alpha.1",
+          "version": "0.1.2-alpha.1",
           "manifest": "packages/LibTmuxMCP/Project.toml",
           "repo": "libtmux/libtmux-julia",
-          "revision": "f3da513be1225d36d5854cd8db5972c01857578e"
+          "revision": "24090035e9586e6664e2179429dffb35240a42a8"
         },
         {
           "name": "LibTmuxWorkspace",
-          "version": "0.1.0-alpha.1",
+          "version": "0.1.2-alpha.1",
           "manifest": "packages/LibTmuxWorkspace/Project.toml",
           "repo": "libtmux/libtmux-julia",
-          "revision": "f3da513be1225d36d5854cd8db5972c01857578e"
+          "revision": "24090035e9586e6664e2179429dffb35240a42a8"
         }
       ],
       "units": [
