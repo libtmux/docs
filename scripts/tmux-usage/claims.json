@@ -33630,6 +33630,64 @@
       ]
     },
     {
+      "port": "elixir",
+      "symbol": "LibTmux.Observation.start_link/1",
+      "command": "attach-session",
+      "scope": null,
+      "evidence": [
+        {
+          "at": "lib/libtmux/observation.ex",
+          "has": [
+            "\"attach-session\""
+          ],
+          "within": "connect"
+        },
+        {
+          "at": "lib/libtmux/observation.ex",
+          "has": [
+            "case connect(state, connect_timeout) do"
+          ],
+          "within": "init"
+        },
+        {
+          "at": "lib/libtmux/observation.ex",
+          "has": [
+            "GenServer.start(__MODULE__, {self(), opts}, gen_opts)"
+          ],
+          "in": "LibTmux.Observation.start_link/1"
+        }
+      ]
+    },
+    {
+      "port": "elixir",
+      "symbol": "LibTmux.Observation.reconnect/2",
+      "command": "attach-session",
+      "scope": null,
+      "evidence": [
+        {
+          "at": "lib/libtmux/observation.ex",
+          "has": [
+            "\"attach-session\""
+          ],
+          "within": "connect"
+        },
+        {
+          "at": "lib/libtmux/observation.ex",
+          "has": [
+            "case connect(disconnected, timeout) do"
+          ],
+          "within": "handle_call"
+        },
+        {
+          "at": "lib/libtmux/observation.ex",
+          "has": [
+            "GenServer.call(obs, {:reconnect, timeout}, timeout + @stop_timeout_ms + 3_000)"
+          ],
+          "in": "LibTmux.Observation.reconnect/2"
+        }
+      ]
+    },
+    {
       "port": "ts",
       "symbol": "pane.Pane.waitForExit",
       "command": "wait-for",

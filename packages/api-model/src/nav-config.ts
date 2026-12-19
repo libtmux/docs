@@ -975,8 +975,10 @@ const LANGUAGE_PLACEMENTS: Record<string, Record<string, string[]>> = {
     queries: ['Selection', 'Schema', 'Wire'].map((name) => `LibTmux.${name}`),
     formats: ['LibTmux.Codec'],
     commands: ['Operation', 'Deadline'].map((name) => `LibTmux.${name}`),
-    control: ['LibTmux.Protocol'],
-    snapshots: ['LibTmux.Ref'],
+    // Observation is a read-only control client that streams notifications
+    // and pane output; Tracker keeps the latest Snapshot.
+    control: ['LibTmux.Protocol', 'LibTmux.Observation'],
+    snapshots: ['LibTmux.Ref', 'LibTmux.Tracker'],
   },
   lisp: {
     server: ['libtmux:client', 'libtmux:daemon'],
