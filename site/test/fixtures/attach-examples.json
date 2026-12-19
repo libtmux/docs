@@ -455,11 +455,11 @@
     {
       "port": "elixir",
       "language": "elixir",
-      "sourceRevision": "86ad4ca80f157adb0c11f6bf7c371b04ca5aa688",
+      "sourceRevision": "25c22e6cacf86930fd13aedfd6d9f840efd027ad",
       "sourceRepository": "libtmux/libtmux-elixir",
       "toolchain": [
-        "Elixir 1.20.4",
-        "Erlang/OTP 29.1.2"
+        "Elixir 1.20.5",
+        "Erlang/OTP 29.1.3"
       ],
       "page": "ports/elixir/guides/attaching-to-tmux",
       "shellRecipe": [
@@ -473,7 +473,7 @@
       "files": [
         {
           "name": "connect.exs",
-          "sha256": "bd795bb2ea619edf356135a8dafd65382f81344f8def3937eee08f763e43e144"
+          "sha256": "1e60e18ed773d962def66c22d9066b8f01f765e0850c15cbf95a6bfe760fd505"
         }
       ]
     },

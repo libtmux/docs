@@ -120,7 +120,7 @@ export const RECIPES = {
     toolchain: () => ({ elixir: /Elixir (\S+)/.exec(execFileSync('elixir', ['--version'], { encoding: 'utf8' }))?.[1] ?? 'unknown', otp: execFileSync('erl', ['-noshell', '-eval', 'io:format("~s", [erlang:system_info(otp_release)]), halt().'], { encoding: 'utf8' }) }),
     /** Write the displayed and the marked copy, each installing the checkout itself where the program names the registry, and build it once. */
     build({ sandbox, checkout, code, marked, helpers }) {
-      const dependency = '{:libtmux, "~> 0.2.0"}'
+      const dependency = '{:libtmux, "~> 0.2.2"}'
       const installDir = join(sandbox, 'install')
       const realTmux = execFileSync('sh', ['-c', 'command -v tmux'], { encoding: 'utf8' }).trim()
       mkdirSync(join(sandbox, 'tmp'), { recursive: true })
