@@ -80,49 +80,49 @@
     },
     "powershell": {
       "repo": "libtmux/libtmux-powershell",
-      "revision": "fa5e60c48b312eb0d957d02aad9edcfc50cff359",
+      "revision": "fc4bd755a54036d3ab342b87428a098a06504bbe",
       "distributions": [
         {
           "name": "LibTmux",
-          "version": "0.1.0",
+          "version": "0.1.1",
           "manifest": "module/LibTmux/LibTmux.psd1",
           "repo": "libtmux/libtmux-powershell",
-          "revision": "fa5e60c48b312eb0d957d02aad9edcfc50cff359"
+          "revision": "fc4bd755a54036d3ab342b87428a098a06504bbe"
         },
         {
           "name": "LibTmux.Workspace",
-          "version": "0.1.0",
+          "version": "0.1.1",
           "manifest": "module/LibTmux.Workspace/LibTmux.Workspace.psd1",
           "repo": "libtmux/libtmux-powershell",
-          "revision": "fa5e60c48b312eb0d957d02aad9edcfc50cff359"
+          "revision": "fc4bd755a54036d3ab342b87428a098a06504bbe"
         }
       ],
       "units": []
     },
     "julia": {
       "repo": "libtmux/libtmux-julia",
-      "revision": "f3da513be1225d36d5854cd8db5972c01857578e",
+      "revision": "24090035e9586e6664e2179429dffb35240a42a8",
       "distributions": [
         {
           "name": "LibTmux",
-          "version": "0.1.0-alpha.1",
+          "version": "0.1.2-alpha.1",
           "manifest": "Project.toml",
           "repo": "libtmux/libtmux-julia",
-          "revision": "f3da513be1225d36d5854cd8db5972c01857578e"
+          "revision": "24090035e9586e6664e2179429dffb35240a42a8"
         },
         {
           "name": "LibTmuxMCP",
-          "version": "0.1.0-alpha.1",
+          "version": "0.1.2-alpha.1",
           "manifest": "packages/LibTmuxMCP/Project.toml",
           "repo": "libtmux/libtmux-julia",
-          "revision": "f3da513be1225d36d5854cd8db5972c01857578e"
+          "revision": "24090035e9586e6664e2179429dffb35240a42a8"
         },
         {
           "name": "LibTmuxWorkspace",
-          "version": "0.1.0-alpha.1",
+          "version": "0.1.2-alpha.1",
           "manifest": "packages/LibTmuxWorkspace/Project.toml",
           "repo": "libtmux/libtmux-julia",
-          "revision": "f3da513be1225d36d5854cd8db5972c01857578e"
+          "revision": "24090035e9586e6664e2179429dffb35240a42a8"
         }
       ],
       "units": [
@@ -993,28 +993,28 @@
     },
     "perl": {
       "repo": "libtmux/libtmux-perl",
-      "revision": "1f8332193ef4e51523860339ecac5b614bb679ad",
+      "revision": "dde712a08ef5cdb86446922131f6743cc04c1aa0",
       "distributions": [
         {
           "name": "LibTmux",
           "version": "0.003",
           "manifest": "packages/core/Makefile.PL",
           "repo": "libtmux/libtmux-perl",
-          "revision": "1f8332193ef4e51523860339ecac5b614bb679ad"
+          "revision": "dde712a08ef5cdb86446922131f6743cc04c1aa0"
         },
         {
           "name": "LibTmux-Async",
           "version": "0.003",
           "manifest": "packages/async/Makefile.PL",
           "repo": "libtmux/libtmux-perl",
-          "revision": "1f8332193ef4e51523860339ecac5b614bb679ad"
+          "revision": "dde712a08ef5cdb86446922131f6743cc04c1aa0"
         },
         {
           "name": "LibTmux-Workspace",
           "version": "0.003",
           "manifest": "packages/workspace/Makefile.PL",
           "repo": "libtmux/libtmux-perl",
-          "revision": "1f8332193ef4e51523860339ecac5b614bb679ad"
+          "revision": "dde712a08ef5cdb86446922131f6743cc04c1aa0"
         }
       ],
       "units": [
@@ -1028,14 +1028,14 @@
     },
     "raku": {
       "repo": "libtmux/libtmux-raku",
-      "revision": "d26f34d4220941578a83022cc4dcb2288cae2ec8",
+      "revision": "b9f0e966ed2dac742932da75c2275bbb8e55f2b0",
       "distributions": [
         {
           "name": "LibTmux",
           "version": "0.0.1",
           "manifest": "META6.json",
           "repo": "libtmux/libtmux-raku",
-          "revision": "d26f34d4220941578a83022cc4dcb2288cae2ec8"
+          "revision": "b9f0e966ed2dac742932da75c2275bbb8e55f2b0"
         }
       ],
       "units": []

@@ -191,7 +191,7 @@
       "to": "->{skipped}->@* == 1;",
       "ci": {
         "workflow": ".github/workflows/scaffold.yml",
-        "command": "perl scripts/run-examples.pl --installed \"$prefix\""
+        "command": "perl scripts/compatibility/compatibility.pl --installed \"$prefix\""
       }
     }
   },

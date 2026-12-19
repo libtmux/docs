@@ -1277,17 +1277,17 @@
       "port": "powershell",
       "page": "home",
       "sourceRepository": "libtmux/libtmux-powershell",
-      "sourceRevision": "2c30121b7733bf772d17140231a49332e5a470ab",
-      "sourceTree": "3752a58d6d5ff6852c5446cee4f4d95ad826ef8c",
+      "sourceRevision": "df70884197943fc54cdbf74dd8e28d006f91f4ab",
+      "sourceTree": "6febd4efdf71b8a9a7e1795172141d2ac766db11",
       "files": [
         {
           "name": "quickstart.ps1",
-          "sha256": "bfc279e9634ec061d83de0fe01c1dd6a35d701405893298c776ef367dfaa3614",
-          "clipboardSha256": "0a8790fa1b1a0a6b5b7e849d3e4f772b4ad6568ee0301dc921116f19ae9c03ef"
+          "sha256": "1de69e9902a74736770615845ec8a9bf58f0d6c92114edeaddb602d700d5e8a6",
+          "clipboardSha256": "35e73e38a1a164853ff0f0641c9d6c29f3e1babff4c7ae1247883573d8d54625"
         }
       ],
       "shellRecipe": [
-        "pwsh -NoLogo -NoProfile -Command '\n  $ErrorActionPreference = \"Stop\"\n  $null = New-Item -ItemType Directory -Path ./modules -Force\n  Save-PSResource -Name LibTmux -Version 0.1.0 `\n    -Path ./modules -TrustRepository\n'",
+        "pwsh -NoLogo -NoProfile -Command '\n  $ErrorActionPreference = \"Stop\"\n  $null = New-Item -ItemType Directory -Path ./modules -Force\n  Save-PSResource -Name LibTmux -Version 0.1.1 `\n    -Path ./modules -TrustRepository\n'",
         "unset TMUX TMUX_PANE\nexport ENV=/dev/null BASH_ENV=/dev/null SHELL=/bin/sh\npwsh -NoLogo -NoProfile -File quickstart.ps1"
       ],
       "expectedOutputs": [
@@ -1299,7 +1299,7 @@
           "%1 is in window editor of session demo"
         ]
       ],
-      "excerptSha256": "0a8790fa1b1a0a6b5b7e849d3e4f772b4ad6568ee0301dc921116f19ae9c03ef",
+      "excerptSha256": "35e73e38a1a164853ff0f0641c9d6c29f3e1babff4c7ae1247883573d8d54625",
       "tmuxVersions": [
         "3.3a",
         "3.7c",
@@ -1310,31 +1310,31 @@
           "files": [
             {
               "name": "quickstart.ps1",
-              "sha256": "419b830fb9044c94b8000ba7e6f09dfbb9223a32d365014aa5525a5ff117ba18",
-              "clipboardSha256": "d60ce96078fe437905c2b66347d3e4b9e8ee3d6abc7e086fddd38069efb1faa2"
+              "sha256": "d67688beac339671fb0d1ee8da0264a3f5a3488125b43bc088980bf505b01573",
+              "clipboardSha256": "72269da81e2d667098c671140237c975aebafcd14c443ce67b827c212b77d717"
             }
           ],
-          "excerptSha256": "d60ce96078fe437905c2b66347d3e4b9e8ee3d6abc7e086fddd38069efb1faa2"
+          "excerptSha256": "72269da81e2d667098c671140237c975aebafcd14c443ce67b827c212b77d717"
         },
         "errors": {
           "files": [
             {
               "name": "quickstart.ps1",
-              "sha256": "41ddebfb856f13cef2ea3fc903f694850fa2f5fa301d838f8e6e19ce869e21b3",
-              "clipboardSha256": "3d7b8bd33a40fd9365f10c3867d7f322334dfeb8f0f46c65fa684c26d0924884"
+              "sha256": "18f467b158ccc547e08c54c8b73251cc22b0c463ed42d15b470d50b9aca96886",
+              "clipboardSha256": "8ad8ffbe1cec4d1c9cfbbf1b4a8e0205754697cd22095a7d41c18261a076f5f3"
             }
           ],
-          "excerptSha256": "3d7b8bd33a40fd9365f10c3867d7f322334dfeb8f0f46c65fa684c26d0924884"
+          "excerptSha256": "8ad8ffbe1cec4d1c9cfbbf1b4a8e0205754697cd22095a7d41c18261a076f5f3"
         },
         "cleanup": {
           "files": [
             {
               "name": "quickstart.ps1",
-              "sha256": "94fb5849209ac3ab993d18d9a98dca2cd79cf37cdbc65dd6a2df82bcb5d50d65",
-              "clipboardSha256": "2d9fe59a797d2a5b8f0c4c4db6107ee2a4d0e9620b4a98f30ef4858840af601e"
+              "sha256": "5cdaf2f04c8c3dcfbe9fe1c3275a32f6a588f75ca601eba65c7476ff75d52d54",
+              "clipboardSha256": "ead10c7a8c2a8c1d6a8bc159d9eb842b47daa14f7cf187a85ff653e40360f4f0"
             }
           ],
-          "excerptSha256": "2d9fe59a797d2a5b8f0c4c4db6107ee2a4d0e9620b4a98f30ef4858840af601e"
+          "excerptSha256": "ead10c7a8c2a8c1d6a8bc159d9eb842b47daa14f7cf187a85ff653e40360f4f0"
         }
       }
     },
@@ -1987,7 +1987,7 @@
       "sourceRevision": "9a9838047f1585c2c790b011cb708670999b7bdd",
       "sourceTree": "8e2aec2ca4319d834066c1ef7fbea50eaa60e998",
       "shellRecipe": [
-        "zef install 'LibTmux:ver<0.0.1+>:auth<zef:libtmux>'",
+        "zef install 'LibTmux:ver<0.0.1>:auth<zef:libtmux>'",
         "raku quickstart.raku"
       ],
       "expectedOutputs": [

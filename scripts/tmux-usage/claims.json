@@ -18631,16 +18631,17 @@
           "at": "src/acquisition.jl",
           "has": [
             "\"list-windows\""
-          ]
+          ],
+          "within": "_capture_graph_rows"
         },
         {
-          "at": "src/acquisition.jl:114",
+          "at": "src/acquisition.jl:157",
           "has": [
             "args=(\"-a\",)"
           ]
         },
         {
-          "at": "src/acquisition.jl:106",
+          "at": "src/acquisition.jl:148",
           "has": [
             "isempty(ss)"
           ]
@@ -18684,16 +18685,17 @@
           "at": "src/acquisition.jl",
           "has": [
             "\"list-panes\""
-          ]
+          ],
+          "within": "_capture_graph_rows"
         },
         {
-          "at": "src/acquisition.jl:125",
+          "at": "src/acquisition.jl:169",
           "has": [
             "args=(\"-a\",)"
           ]
         },
         {
-          "at": "src/acquisition.jl:117",
+          "at": "src/acquisition.jl:160",
           "has": [
             "isempty(ss)"
           ]
@@ -22729,7 +22731,7 @@
           "within": "paste_bytes"
         },
         {
-          "at": "src/pane_io.jl",
+          "at": "src/pane_io.jl:341",
           "has": [
             "_operation_command(",
             "args..."
@@ -23208,7 +23210,7 @@
       "when": "on a Server",
       "evidence": [
         {
-          "at": "src/configuration.jl",
+          "at": "src/configuration.jl:206",
           "has": [
             "\"show-options\""
           ],
@@ -23217,8 +23219,9 @@
         {
           "at": "src/configuration.jl",
           "has": [
-            "_operation_command(context, args...)"
-          ]
+            "_operation_command(context, args...;"
+          ],
+          "within": "_configuration_rows"
         },
         {
           "at": "src/configuration.jl",
@@ -23244,7 +23247,7 @@
       "when": "on a Server",
       "evidence": [
         {
-          "at": "src/configuration.jl",
+          "at": "src/configuration.jl:206",
           "has": [
             "\"show-options\""
           ],
@@ -23253,8 +23256,9 @@
         {
           "at": "src/configuration.jl",
           "has": [
-            "_operation_command(context, args...)"
-          ]
+            "_operation_command(context, args...;"
+          ],
+          "within": "_configuration_rows"
         },
         {
           "at": "src/configuration.jl",
@@ -23280,7 +23284,7 @@
       "when": "on a Server",
       "evidence": [
         {
-          "at": "src/configuration.jl",
+          "at": "src/configuration.jl:206",
           "has": [
             "\"show-options\""
           ],
@@ -23289,8 +23293,9 @@
         {
           "at": "src/configuration.jl",
           "has": [
-            "_operation_command(context, args...)"
-          ]
+            "_operation_command(context, args...;"
+          ],
+          "within": "_configuration_rows"
         },
         {
           "at": "src/configuration.jl",
@@ -23323,7 +23328,7 @@
       "when": "on a Server",
       "evidence": [
         {
-          "at": "src/configuration.jl",
+          "at": "src/configuration.jl:206",
           "has": [
             "\"show-options\""
           ],
@@ -23332,8 +23337,9 @@
         {
           "at": "src/configuration.jl",
           "has": [
-            "_operation_command(context, args...)"
-          ]
+            "_operation_command(context, args...;"
+          ],
+          "within": "_configuration_rows"
         },
         {
           "at": "src/configuration.jl",
@@ -23387,7 +23393,7 @@
       "scope": null,
       "evidence": [
         {
-          "at": "src/configuration.jl",
+          "at": "src/configuration.jl:206",
           "has": [
             "\"show-options\""
           ],
@@ -23396,8 +23402,9 @@
         {
           "at": "src/configuration.jl",
           "has": [
-            "_operation_command(context, args...)"
-          ]
+            "_operation_command(context, args...;"
+          ],
+          "within": "_configuration_rows"
         },
         {
           "at": "src/configuration.jl",
@@ -23418,6 +23425,128 @@
             "_configuration_hook_rows(context, scope, args.name)"
           ],
           "in": "LibTmux.get_hook"
+        }
+      ]
+    },
+    {
+      "port": "julia",
+      "symbol": "LibTmux.list_options",
+      "command": "show-options",
+      "scope": null,
+      "evidence": [
+        {
+          "at": "src/configuration.jl",
+          "has": [
+            "reply = _operation_command(context, args...; max_output_bytes=max_bytes)"
+          ],
+          "within": "capture"
+        },
+        {
+          "at": "src/configuration.jl",
+          "has": [
+            "args = [\"show-options\", \"-A\"]"
+          ],
+          "within": "capture"
+        },
+        {
+          "at": "src/configuration.jl",
+          "has": [
+            "rows = capture(true)"
+          ],
+          "within": "_configuration_inventory"
+        },
+        {
+          "at": "src/configuration.jl",
+          "has": [
+            "rows = first(_configuration_inventory(context, scope, max_bytes))"
+          ],
+          "within": "_configuration_inventory_options"
+        },
+        {
+          "at": "src/configuration.jl",
+          "has": [
+            "rows = _configuration_inventory_options(context, scope, inherit, max_bytes)"
+          ],
+          "in": "LibTmux.list_options"
+        }
+      ]
+    },
+    {
+      "port": "julia",
+      "symbol": "LibTmux.list_hooks",
+      "command": "show-options",
+      "scope": null,
+      "evidence": [
+        {
+          "at": "src/configuration.jl",
+          "has": [
+            "reply = _operation_command(context, args...; max_output_bytes=max_bytes)"
+          ],
+          "within": "capture"
+        },
+        {
+          "at": "src/configuration.jl",
+          "has": [
+            "args = [\"show-options\", \"-A\"]"
+          ],
+          "within": "capture"
+        },
+        {
+          "at": "src/configuration.jl",
+          "has": [
+            "rows = capture(true)"
+          ],
+          "within": "_configuration_inventory"
+        },
+        {
+          "at": "src/configuration.jl",
+          "has": [
+            "rows = last(_configuration_inventory(context, scope, max_bytes))"
+          ],
+          "within": "_configuration_inventory_hooks"
+        },
+        {
+          "at": "src/configuration.jl",
+          "has": [
+            "rows = _configuration_inventory_hooks(context, scope, inherit, max_bytes)"
+          ],
+          "in": "LibTmux.list_hooks"
+        }
+      ]
+    },
+    {
+      "port": "julia",
+      "symbol": "LibTmux.cycle_layout",
+      "command": "next-layout",
+      "scope": null,
+      "when": "direction is :next",
+      "evidence": [
+        {
+          "at": "src/topology.jl",
+          "has": [
+            "_maintenance_command(",
+            "\"next-layout\""
+          ],
+          "span": 3,
+          "in": "LibTmux.cycle_layout"
+        }
+      ]
+    },
+    {
+      "port": "julia",
+      "symbol": "LibTmux.cycle_layout",
+      "command": "previous-layout",
+      "scope": null,
+      "when": "direction is :previous",
+      "evidence": [
+        {
+          "at": "src/topology.jl",
+          "has": [
+            "_maintenance_command(",
+            "\"previous-layout\""
+          ],
+          "span": 3,
+          "in": "LibTmux.cycle_layout"
         }
       ]
     },
@@ -59929,7 +60058,7 @@
           "in": "LibTmux::Server.new-session"
         },
         {
-          "at": "lib/LibTmux/Server.rakumod:453",
+          "at": "lib/LibTmux/Server.rakumod:454",
           "has": [
             "my $command = creation($name, $shell-command, $width, $height);"
           ]
@@ -59962,7 +60091,7 @@
           "in": "LibTmux::Server.start"
         },
         {
-          "at": "lib/LibTmux/Server.rakumod:626",
+          "at": "lib/LibTmux/Server.rakumod:627",
           "has": [
             "my $command = creation($name, $shell-command, $width, $height);"
           ]
@@ -59995,7 +60124,7 @@
           "in": "LibTmux::Server.run-shell"
         },
         {
-          "at": "lib/LibTmux/Server.rakumod:487",
+          "at": "lib/LibTmux/Server.rakumod:488",
           "has": [
             "self!request({"
           ]
@@ -60028,7 +60157,7 @@
           "in": "LibTmux::Server.wait-for"
         },
         {
-          "at": "lib/LibTmux/Server.rakumod:528",
+          "at": "lib/LibTmux/Server.rakumod:529",
           "has": [
             "self!request({"
           ]

@@ -169,7 +169,7 @@
         {
           "at": "src/observation.jl",
           "has": [
-            "if !hub.output_enabled"
+            "hub.output_enabled && return false"
           ]
         },
         {
@@ -205,8 +205,8 @@
           "at": "src/control_io.jl:150"
         },
         {
-          "at": "src/pane_io.jl:64",
-          "through": 86,
+          "at": "src/pane_io.jl:99",
+          "through": 121,
           "has": [
             "function capture_bytes("
           ]
@@ -222,8 +222,8 @@
       "receiver": "Server",
       "evidence": [
         {
-          "at": "src/pane_io.jl:182",
-          "through": 189,
+          "at": "src/pane_io.jl:219",
+          "through": 239,
           "has": [
             "function load_buffer("
           ]
@@ -236,7 +236,7 @@
           "within": "_verify_row_codec"
         },
         {
-          "at": "src/pane_io.jl:185"
+          "at": "src/pane_io.jl:223"
         },
         {
           "at": "src/control_buffers.jl:68",
@@ -256,8 +256,8 @@
       "receiver": "Server",
       "evidence": [
         {
-          "at": "src/acquisition.jl:218",
-          "through": 247,
+          "at": "src/acquisition.jl:415",
+          "through": 445,
           "has": [
             "function snapshot("
           ]
@@ -270,7 +270,7 @@
           "within": "_verify_row_codec"
         },
         {
-          "at": "src/acquisition.jl:227"
+          "at": "src/acquisition.jl:425"
         },
         {
           "at": "src/control_io.jl:238",
@@ -306,8 +306,8 @@
           "at": "src/control_io.jl:112"
         },
         {
-          "at": "src/pane_io.jl:64",
-          "through": 86,
+          "at": "src/pane_io.jl:99",
+          "through": 121,
           "has": [
             "function capture_bytes("
           ]
@@ -339,8 +339,8 @@
           "at": "src/control_buffers.jl:96"
         },
         {
-          "at": "src/pane_io.jl:192",
-          "through": 208,
+          "at": "src/pane_io.jl:242",
+          "through": 258,
           "has": [
             "function save_buffer("
           ]
@@ -369,8 +369,8 @@
           ]
         },
         {
-          "at": "src/pane_io.jl:64",
-          "through": 86,
+          "at": "src/pane_io.jl:99",
+          "through": 121,
           "has": [
             "function capture_bytes("
           ]
@@ -386,8 +386,8 @@
       "receiver": "Server",
       "evidence": [
         {
-          "at": "src/configuration.jl:343",
-          "through": 359,
+          "at": "src/configuration.jl:828",
+          "through": 844,
           "has": [
             "function get_environment("
           ]
@@ -399,11 +399,11 @@
           ]
         },
         {
-          "at": "src/configuration.jl:353"
+          "at": "src/configuration.jl:838"
         },
         {
-          "at": "src/control_options.jl:413",
-          "through": 429,
+          "at": "src/control_options.jl:405",
+          "through": 421,
           "has": [
             "function get_environment("
           ]
@@ -418,7 +418,7 @@
       "when": "a session exists",
       "evidence": [
         {
-          "at": "src/acquisition.jl:128",
+          "at": "src/acquisition.jl:172",
           "has": [
             "isempty(ss)"
           ]
@@ -435,6 +435,36 @@
             "isempty(ss)",
             "\"list-clients\""
           ]
+        }
+      ]
+    },
+    {
+      "port": "julia",
+      "symbol": "LibTmux.wait_for_text",
+      "command": "run-shell",
+      "scope": null,
+      "when": "on a Server or ScreenWatch, not a stream",
+      "evidence": [
+        {
+          "at": "src/screen_wait.jl",
+          "has": [
+            "\"run-shell\","
+          ],
+          "within": "_screen_read"
+        },
+        {
+          "at": "src/screen_wait.jl",
+          "has": [
+            "read = _screen_read(screen)"
+          ],
+          "within": "wait_for_text"
+        },
+        {
+          "at": "src/waits.jl",
+          "has": [
+            "_wait_for_output("
+          ],
+          "within": "wait_for_text"
         }
       ]
     },

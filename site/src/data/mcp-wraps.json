@@ -113,16 +113,16 @@
   },
   "julia": {
     "repo": "libtmux/libtmux-julia",
-    "revision": "f3da513be1225d36d5854cd8db5972c01857578e",
+    "revision": "24090035e9586e6664e2179429dffb35240a42a8",
     "tools": {
-      "capture_pane": { "call": "LibTmux.capture_bytes", "source": "packages/LibTmuxMCP/src/tools.jl:723" },
-      "create_session": { "call": "LibTmux.new_session", "source": "packages/LibTmuxMCP/src/tools.jl:898" },
-      "kill_pane": { "call": "LibTmux.kill_pane", "source": "packages/LibTmuxMCP/src/tools.jl:880" },
-      "list_panes": { "call": "LibTmux.snapshot", "source": "packages/LibTmuxMCP/src/tools.jl:659" },
-      "paste_text": { "call": "LibTmux.paste_text", "source": "packages/LibTmuxMCP/src/tools.jl:870" },
-      "resize_pane": { "call": "LibTmux.resize_pane", "source": "packages/LibTmuxMCP/src/tools.jl:872" },
-      "send_keys": { "call": "LibTmux.send_keys", "source": "packages/LibTmuxMCP/src/tools.jl:862" },
-      "teardown_session": { "call": "LibTmux.kill_session", "source": "packages/LibTmuxMCP/src/tools.jl:972" }
+      "capture_pane": { "call": "LibTmux.capture_bytes", "source": "packages/LibTmuxMCP/src/tools.jl:844" },
+      "create_session": { "call": "LibTmux.new_session", "source": "packages/LibTmuxMCP/src/tools.jl:1101" },
+      "kill_pane": { "call": "LibTmux.kill_pane", "source": "packages/LibTmuxMCP/src/tools.jl:1083" },
+      "list_panes": { "call": "LibTmux.snapshot", "source": "packages/LibTmuxMCP/src/discovery.jl:172" },
+      "paste_text": { "call": "LibTmux.paste_text", "source": "packages/LibTmuxMCP/src/tools.jl:1073" },
+      "resize_pane": { "call": "LibTmux.resize_pane", "source": "packages/LibTmuxMCP/src/tools.jl:1075" },
+      "send_keys": { "call": "LibTmux.send_keys", "source": "packages/LibTmuxMCP/src/tools.jl:1065" },
+      "teardown_session": { "call": "LibTmux.kill_session", "source": "packages/LibTmuxMCP/src/tools.jl:1175" }
     }
   },
   "java": {

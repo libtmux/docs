@@ -226,7 +226,6 @@ describe('the Core player\'s links', () => {
   // port's own build regenerates its model at the port's head (build-site.sh), where those calls resolve.
   const UNLINKED: Record<string, string[]> = {
     fsharp: ['Window.rename', 'Window.activePane', 'Session.newWindow', 'Pane.select', 'Window.select', 'Seq.find'],
-    julia: ['wait_for_text'],
     lua: API_MODELS.lua!.symbols.some((symbol) => (symbol.publicId ?? symbol.id) === 'libtmux.Pane:wait_for_text')
       ? ['tmux'] : ['tmux', 'Pane:wait_for_text'],
     ruby: ['Interactive exchange'],
