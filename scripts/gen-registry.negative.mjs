@@ -149,12 +149,14 @@ for (const [name, mutate] of mutations) {
         retirements: { '0.0.1-alpha.2': { reason: 'invalid', message: 'does not compile' } },
       }) },
     }
-    const invoke = (responses, offline = false) => {
+    // test.yml names port checkouts, whose tags would answer in place of the replies.
+    const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith('LIBTMUX_DOCS_CHECKOUT_')))
+    const invoke = (responses, ...options) => {
       writeFileSync(join(dir, 'responses.json'), JSON.stringify(responses))
       const out = join(dir, 'resolved.json')
       rmSync(out, { force: true })
       const { status, stdout, stderr } = spawnSync(process.execPath, ['--import', join(dir, 'fetch.mjs'), join(dir, 'scripts/gen-registry.mjs'),
-        '--baseline', join(dir, 'published.json'), '--out', out, ...(offline ? ['--offline'] : [])], { encoding: 'utf8' })
+        '--baseline', join(dir, 'published.json'), '--out', out, ...options], { encoding: 'utf8', env })
       return status === 0 ? { ports: JSON.parse(readFileSync(out, 'utf8')).ports, error: '', notes: stderr } : { ports: {}, error: stdout + stderr }
     }
     const same = (a, b) => JSON.stringify(a) === JSON.stringify(b)
@@ -390,6 +392,29 @@ for (const [name, mutate] of mutations) {
     result = invoke({ ...answering, [tagsUrl('rs', '&page=2')]: { body: '{"message":"Bad credentials"}' } })
     check('a tag page that is not a list keeps the last known entry and warns', same(result.ports.rs, baseline.ports.rs)
       && /^::warning::rs: could not read release tags/m.test(result.notes), `${JSON.stringify(result.ports.rs)} ${result.error}${result.notes}`)
+    // A port's own build renders the guides this revision commits for every port, so the other entries, and the names of
+    // its own packages, are the committed ones whatever a newer revision has published.
+    const others = (slug) => PORTS.every((port) => port.slug === slug || same(result.ports[port.slug], seed.ports[port.slug]))
+    result = invoke(answering, '--port', 'rs')
+    check('one port resolves alone and the rest keep their committed entries', result.ports.rs?.release === '9.9.9' && others('rs'), result.error)
+    result = invoke({}, '--port', 'csharp')
+    check('one port keeps its published entry through a failed probe', same(result.ports.csharp, baseline.ports.csharp) && others('csharp'), result.error)
+    const { 'libtmux-async': renamed, ...kept } = seed.ports.ruby.packages
+    writeFileSync(join(dir, 'published.json'), JSON.stringify({ ...baseline, ports: { ...baseline.ports,
+      ruby: { ...published, packages: { ...kept, 'libtmux-renamed': renamed } }, rs: { ...published, packages: { libtmux: published } } } }))
+    result = invoke({}, '--port', 'ruby')
+    check('a package the published entry no longer has keeps its committed entry', result.ports.ruby?.version === '1.0.0'
+      && same(result.ports.ruby.packages, seed.ports.ruby.packages), `${JSON.stringify(result.ports.ruby)} ${result.error}`)
+    result = invoke({}, '--port', 'rs')
+    check('packages the committed entry does not have are not taken from the published one', same(result.ports.rs, published), `${JSON.stringify(result.ports.rs)} ${result.error}`)
+    writeFileSync(join(dir, 'published.json'), JSON.stringify(baseline))
+    result = invoke(answering, '--port', 'ruby')
+    check('a package its registry no longer has keeps its committed entry and warns', result.ports.ruby?.version === '9.9.9'
+      && same(result.ports.ruby.packages['libtmux-async'], renamed) && /^::warning::ruby: .*libtmux-async/m.test(result.notes), `${JSON.stringify(result.ports.ruby)} ${result.error}`)
+    result = invoke({ ...answering, 'https://registry.npmjs.org/libtmux': absent }, '--port', 'ts')
+    check('a library its registry no longer has keeps its committed entry and warns', same(result.ports.ts, seed.ports.ts)
+      && /^::warning::ts: .*the library/m.test(result.notes), `${JSON.stringify(result.ports.ts)} ${result.error}`)
+    check('an unknown port is refused', /unknown port rust/.test(invoke(answering, '--port', 'rust').error), 'accepted')
     for (const [why, response] of [
       ...[403, 429, 500].map((status) => [`HTTP ${status}`, { status, body: 'unavailable' }]),
       ['an HTML page', { body: '<!doctype html><title>Back soon</title>' }],
@@ -433,7 +458,7 @@ for (const [name, mutate] of mutations) {
     writeFileSync(join(dir, 'published.json'), JSON.stringify(baseline))
     result = invoke({ ...ocaml, [opam]: absent })
     check('a failed probe of a port without a release is no warning', /^note: ocaml: probe failed/m.test(result.notes), `${result.notes} ${result.error}`)
-    result = invoke({}, true)
+    result = invoke({}, '--offline')
     check('offline refresh fills missing ports and preserves published entries',
       Object.keys(result.ports).length === PORTS.length && same(result.ports.powershell, seed.ports.powershell)
       && same(result.ports.julia, seed.ports.julia) && same(result.ports.csharp, baseline.ports.csharp), result.error)

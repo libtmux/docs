@@ -45,7 +45,7 @@
  * probe.
  *
  * Usage:
- *   node scripts/gen-registry.mjs [--out <path>] [--baseline <path>] [--check] [--offline]
+ *   node scripts/gen-registry.mjs [--out <path>] [--baseline <path>] [--port <slug>] [--check] [--offline]
  *
  *   --out <path>       Write there (default: site/src/data/registry.json).
  *   --baseline <path>  The last known-good answer to fall back on, overlaid on
@@ -53,6 +53,10 @@
  *                      deploy passes its last published copy, so an outage
  *                      keeps what the site already says rather than reverting
  *                      to whatever was last committed.
+ *   --port <slug>      Resolve this port for its own build. Every other port
+ *                      keeps its committed entry, which this revision's cached
+ *                      guides and badges match; --baseline serves this port
+ *                      alone.
  *   --check            Write nothing; exit 1 if the committed file is out of date.
  *   --offline          Skip every probe and re-emit the baseline. For CI jobs
  *                      that must not depend on eight third-party services.
@@ -74,11 +78,12 @@ const { comparePackageVersions, isPackageVersion, newestPublishedTag, packageVer
 )
 
 function parseArgs(argv) {
-  const opts = { out: DEFAULT_OUT, baseline: null, check: false, offline: false }
+  const opts = { out: DEFAULT_OUT, baseline: null, port: null, check: false, offline: false }
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i]
     if (arg === '--out') opts.out = argv[++i]
     else if (arg === '--baseline') opts.baseline = argv[++i]
+    else if (arg === '--port') opts.port = argv[++i]
     else if (arg === '--check') opts.check = true
     else if (arg === '--offline') opts.offline = true
     else if (arg === '-h' || arg === '--help') opts.help = true
@@ -496,13 +501,17 @@ const seed = existsSync(DEFAULT_OUT) ? read(DEFAULT_OUT) : existsSync(opts.out) 
 const baseline = opts.baseline ? read(opts.baseline) : seed
 const committed = { ports: { ...seed.ports, ...baseline.ports } }
 
+if (opts.port && !PORTS.some((port) => port.slug === opts.port)) throw new Error(`--port: unknown port ${opts.port}`)
+
 const ports = {}
 const notes = []
 /** Say that a port keeps an old entry. One with a release is frozen at it, so a workflow run shows that as a warning. */
 const kept = (previous, text) => notes.push(`${previous.status === 'unpublished' ? 'note: ' : '::warning::'}${text}`)
 for (const port of PORTS) {
-  const previous = committed.ports?.[port.slug]
-  if (!opts.offline && typeof PROBES[port.slug] !== 'function') {
+  const own = !opts.port || port.slug === opts.port
+  const previous = (own ? committed : seed).ports[port.slug]
+  const offline = opts.offline || !own
+  if (!offline && typeof PROBES[port.slug] !== 'function') {
     // A source-only port declares no registry to query. Preserve its explicit
     // unpublished state; any published package still requires a real adapter.
     const sourceOnly = !port.registry && previous?.status === 'unpublished'
@@ -512,7 +521,7 @@ for (const port of PORTS) {
     notes.push(`note: ${port.slug}: no registry configured; kept source-only metadata`)
     continue
   }
-  if (opts.offline) {
+  if (offline) {
     if (!previous) throw new Error(`--offline needs a committed entry for ${port.slug}`)
     ports[port.slug] = previous
     continue
@@ -576,6 +585,27 @@ for (const port of PORTS) {
     )
   }
   ports[port.slug] = entry
+}
+
+/*
+ * The guides committed at this revision name packages in their badges, and a
+ * badge without a version stops the build. The published entry can come from a
+ * newer revision that renamed one, and a registry can withdraw one, so the
+ * committed entry decides which packages there are and stands in for a version
+ * that is gone.
+ */
+const known = opts.port && seed.ports[opts.port]
+if (known) {
+  const keepVersion = (now, was, name) => {
+    if (now?.version || !was.version) return now ?? was
+    kept(was, `${opts.port}: the resolved state has no version of ${name}, kept the committed one`)
+    return was
+  }
+  const { packages, ...core } = ports[opts.port]
+  ports[opts.port] = {
+    ...keepVersion(core, known, 'the library'),
+    ...(known.packages && { packages: Object.fromEntries(Object.entries(known.packages).map(([name, was]) => [name, keepVersion(packages?.[name], was, name)])) }),
+  }
 }
 
 /*

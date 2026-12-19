@@ -291,6 +291,23 @@ jobs:
           cache: false
           require-lockfile: true
 
+      # Install commands and version badges in `latest` and `next` follow the
+      # port's package registry, as deploy-shell.yml's pages do. A tag tree must
+      # rebuild to the same bytes, and a pull request must not depend on another
+      # repository, so both keep the committed file.
+      - name: Resolve the port's package registry
+        if: github.event_name != 'pull_request' && (matrix.kind == 'trunk' || matrix.kind == 'alias')
+        working-directory: docs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PORT: ${{ matrix.port }}
+        run: |
+          if bash scripts/resolve-registry.sh "$RUNNER_TEMP/published.json" "$RUNNER_TEMP/registry.json" --port "$PORT"; then
+            echo "LIBTMUX_DOCS_REGISTRY=$RUNNER_TEMP/registry.json" >> "$GITHUB_ENV"
+          else
+            echo "::warning::Could not resolve the package registry for $PORT; its pages name the releases committed at this docs revision"
+          fi
+
       # A change to the page renderer or compiler driver must not change
       # the commit that readers install or the source ranges they follow.
       - name: Resolve the reviewed Lean exporter

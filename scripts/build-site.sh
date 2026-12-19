@@ -352,6 +352,15 @@ for version in "${versions[@]}"; do
   esac
 done
 
+# A port publish names the registry state it resolved. Pages, integrations and
+# scripts all read the committed path, so the state goes there: a reader that
+# kept the committed file would put two releases on one page. The snapshot
+# above has already recorded whether the checkout was clean.
+if [ -n "${LIBTMUX_DOCS_REGISTRY:-}" ]; then
+  [ "$(kind_for_version "$versions_arg")" != tag ] || die "an immutable tag builds from the committed registry"
+  cp "$LIBTMUX_DOCS_REGISTRY" "$site_dir/src/data/registry.json"
+fi
+
 # Ordinary builds use committed, revision-bound guides. A selected source
 # replaces only its port's guides after native artifact validation.
 rm -rf "$site_dir/src/content/docs/_staged"
@@ -1403,6 +1412,9 @@ fi
 # Run identity lives in a separate artifact; these bytes remain identical on
 # a rerun of the same clean inputs. Full local assemblies have no source claim.
 if [ -f "$scratch/build-inputs.json" ]; then
+  # Resolved state is in no commit, so the tree carries the copy it was built from.
+  [ -z "${LIBTMUX_DOCS_REGISTRY:-}" ] ||
+    cp "$LIBTMUX_DOCS_REGISTRY" "$site_out/$LIBTMUX_DOCS_PORT/$LIBTMUX_DOCS_VERSION/registry.json"
   node "$script_dir/publication-provenance.mjs" record \
     "$site_out/$LIBTMUX_DOCS_PORT/$LIBTMUX_DOCS_VERSION" "$scratch/build-inputs.json"
 fi

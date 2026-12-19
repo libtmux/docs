@@ -85,13 +85,8 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          if ! curl -fsS --retry 3 --max-time 30 \
-              https://libtmux.org/registry.json -o published.json; then
-            echo "::notice::No published registry; falling back to the committed file"
-            cp site/src/data/registry.json published.json
-          fi
           mkdir resolved
-          node scripts/gen-registry.mjs --baseline published.json --out resolved/registry.json
+          bash scripts/resolve-registry.sh published.json resolved/registry.json
           if cmp -s published.json resolved/registry.json; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
             summary='Unchanged since the last publish.'

@@ -663,21 +663,25 @@ range for a plain requirement, `go get` without a version resolves the highest
 release and a prerelease is not one, and SwiftPM's `from:` excludes prereleases
 from its range.
 
-The published site does not read the committed file. `deploy-shell.yml`
-resolves the registry against the live registries on every deploy, including
-a scheduled one four times an hour, and publishes the result as `/registry.json`; a
-release therefore reaches the site without a commit here. The committed file
-is what pull requests, local builds and tests use, so their results never
-depend on another repository publishing, and nothing requires refreshing it.
+The published site's root pages do not read the committed file.
+`deploy-shell.yml` resolves the registry against the live registries on every
+deploy, including the scheduled ones, and publishes the result as
+`/registry.json`. A port publish resolves its own entry the same way for
+`latest` and `next` (see
+[Port build provenance](../docs/ci.md#port-build-provenance)). Tag trees, pull
+requests, local builds and tests use the committed file, so their results never
+depend on another repository publishing.
 
 Pass `--check` to fail instead of writing when a file differs from what the
 script would write. Pass `--offline` to re-emit the baseline without contacting
 any registry, for a job that must not depend on ten third-party services; the
 test gate runs `--check --offline`. Pass `--baseline <file>` to fall back on a
 file other than the committed one, as the deploy does with the copy it last
-published. A probe that fails for one port keeps that port's baseline entry
-rather than reporting it unpublished, the same way `gen-versions.mjs` falls
-back to its seed.
+published. Pass `--port <slug>` to resolve one port for its own build and keep
+the committed entry of the others. A probe that fails for one port keeps that
+port's baseline entry rather than reporting it unpublished, the same way
+`gen-versions.mjs` falls back to its seed. When that entry is a release, a
+workflow run shows a warning.
 
 Hex lists a release and, apart from it, the retirements of the package. A
 retired release is not offered, and its tag is not recorded.
