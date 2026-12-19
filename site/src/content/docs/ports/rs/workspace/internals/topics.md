@@ -31,11 +31,14 @@ the workspace's directory. The parser and builder own the supported configuratio
 commands and references to objects that later operations will create. This is
 a construction plan, not a reconciliation of an existing session.
 
-`build` checks the requested session name and returns
-`BuildError::SessionExists`
-when it is already present. A later tmux error can leave objects already
-created. The builder does not roll back the session, so inspect the dedicated
-server and decide whether to keep or remove that partial result.
+`build` validates the window layouts and then runs the plan. It does not look
+for an existing session first: tmux refuses a session name that is already in
+use, and `build` returns that refusal as an error. A creation that tmux does
+not acknowledge returns `BuildError::CreationUnconfirmed`, and no session is
+adopted by name. A failure after the session exists leaves a partial
+workspace, so inspect the dedicated server and decide whether to keep or
+remove it. `build_or_cleanup` kills that session when the build fails, and
+returns `BuildError::Cleanup` with both errors if the kill fails too.
 
 ## Freeze a running session
 
@@ -47,4 +50,4 @@ recover the original command line from the current foreground program alone.
 Review exported commands before using the file as a launcher. Freezing does
 not preserve application memory, terminal history, or files on disk.
 
-[Builder implementation](https://github.com/libtmux/libtmux-rs/blob/9331cdf556ea7a1f2589e9c3e6cece6ccdc7765c/crates/tmux-workspace/src/lib.rs); [Freeze implementation](https://github.com/libtmux/libtmux-rs/blob/9331cdf556ea7a1f2589e9c3e6cece6ccdc7765c/crates/tmux-workspace/src/freeze.rs).
+[Builder implementation](https://github.com/libtmux/libtmux-rs/blob/00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60/crates/tmux-workspace/src/lib.rs); [Freeze implementation](https://github.com/libtmux/libtmux-rs/blob/00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60/crates/tmux-workspace/src/freeze.rs).
