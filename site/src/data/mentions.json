@@ -2711,6 +2711,13 @@
   },
   {
    "port": "elixir",
+   "symbol": "LibTmux.Capabilities.pane_exit_reporting/0",
+   "page": "/elixir/latest/concepts/observations/",
+   "title": "Captured tmux state",
+   "section": "concepts"
+  },
+  {
+   "port": "elixir",
    "symbol": "LibTmux.Client.control_mode",
    "page": "/elixir/latest/topics/schema/",
    "title": "Observation and filter schema",
@@ -2985,6 +2992,13 @@
   {
    "port": "elixir",
    "symbol": "LibTmux.Observation",
+   "page": "/elixir/latest/concepts/observations/",
+   "title": "Captured tmux state",
+   "section": "concepts"
+  },
+  {
+   "port": "elixir",
+   "symbol": "LibTmux.Observation",
    "page": "/elixir/latest/guides/overview/",
    "title": "Getting started",
    "section": "guides"
@@ -3191,6 +3205,13 @@
    "page": "/elixir/latest/guides/advanced-execution/",
    "title": "Advanced: inspect both transports and own a retained operation",
    "section": "guides"
+  },
+  {
+   "port": "elixir",
+   "symbol": "LibTmux.Selection.count/2",
+   "page": "/elixir/latest/concepts/observations/",
+   "title": "Captured tmux state",
+   "section": "concepts"
   },
   {
    "port": "elixir",
@@ -3611,6 +3632,13 @@
    "page": "/elixir/latest/guides/overview/",
    "title": "Getting started",
    "section": "guides"
+  },
+  {
+   "port": "elixir",
+   "symbol": "LibTmux.Tracker",
+   "page": "/elixir/latest/concepts/observations/",
+   "title": "Captured tmux state",
+   "section": "concepts"
   },
   {
    "port": "elixir",
