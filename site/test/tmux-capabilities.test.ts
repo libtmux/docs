@@ -111,7 +111,7 @@ describe('capability pages', () => {
 
   it('distinguishes missing manifests at the documented revision from empty ones', async () => {
     const document = await page()
-    expect(document.body.textContent).toContain('Of the 20 libraries, 12 record a tmux version requirement or workaround')
+    expect(document.body.textContent).toContain('Of the 20 libraries, 13 record a tmux version requirement or workaround')
     expect(document.body.textContent).toContain('Select a linked cell')
     expect(document.querySelector('a[href="#other-libraries"]')).not.toBeNull()
     expect(document.getElementById('other-libraries')?.textContent).toContain('Perl')

@@ -3425,40 +3425,439 @@
     },
     {
       "port": "lua",
-      "page": "ports/lua/reference/libtmux-runtime-connect",
-      "symbol": "libtmux.Runtime:connect",
+      "page": "ports/lua/reference/libtmux-capabilityreport-features",
+      "symbol": "libtmux.CapabilityReport.features",
       "sourceRepository": "libtmux/libtmux-lua",
-      "sourceRevision": "0395620d362ef75c74cd488f9577afda68922586",
+      "sourceRevision": "998db0e90adb221c5d987a0b07d31255f2e48cee",
+      "sourceFile": "examples/api/capabilities.lua",
+      "sourceProgramId": "capabilities",
+      "files": [
+        {
+          "name": "capabilities.lua",
+          "block": 1,
+          "sourceFile": "examples/api/capabilities.lua",
+          "sha256": "29a03bdfef4c42b1786182ed1a5ea8f4f11a94fe7f6c493c3b68cc192840e159",
+          "clipboardSha256": "a41f59e4fa5023b6e3ae54620f4cc4d7cbf6cce9889ac8eb2e9075c292149cb9"
+        }
+      ],
+      "consoleBlocks": [
+        0,
+        2
+      ],
+      "shellRecipe": [
+        "luarocks --tree ./rocks install luv 1.52.1-0 &&\n  rocks=\"$PWD/rocks\" &&\n  (cd ../libtmux-lua && luarocks --tree \"$rocks\" make rockspecs/libtmux-scm-1.rockspec)",
+        "eval \"$(luarocks --tree ./rocks path)\" &&\n  lua capabilities.lua"
+      ],
+      "expectedOutputs": [
+        [],
+        [
+          "named deletion requires: 3.4",
+          "daemon decision checked"
+        ]
+      ],
+      "runtime": "Lua 5.5.1; LuaRocks 3.13.0",
+      "tmuxVersions": [
+        "3.3a",
+        "3.7c"
+      ],
+      "copyConvention": "Source files contain LF line endings and one final newline. HTML clipboard payloads omit that final newline; both hashes are recorded. Console clipboard payloads remove the displayed dollar prompt and final newline.",
+      "verificationScope": "The displayed setup runs in a new directory beside an exact copy of libtmux-lua at this revision named libtmux-lua: luarocks installs luv 1.52.1-0 from LuaRocks into the local tree and builds libtmux from rockspecs/libtmux-scm-1.rockspec, then the displayed command runs the complete program, which starts and stops its own private tmux server. Every program passed with its expected output on the lowest tmux release its manifest entry names and on tmux 3.7c: 3.3a for most programs, and 3.7 for read_pane_line.lua, watch_pane.lua and vote_counter.lua. Lua 5.5.1 and LuaRocks 3.13.0 on Linux aarch64; tmux 3.3a, 3.7 and 3.7c were built from source at the commits the bundle records.",
+      "nativeReceiptSha256": "5c7e789f380ee57eaf648de6d9df92bbcee38908cb9bd1bd550742d815f35a37"
+    },
+    {
+      "port": "lua",
+      "page": "ports/lua/reference/libtmux-capabilitystatus-supported",
+      "symbol": "libtmux.CapabilityStatus.supported",
+      "sourceRepository": "libtmux/libtmux-lua",
+      "sourceRevision": "998db0e90adb221c5d987a0b07d31255f2e48cee",
+      "sourceFile": "examples/api/capabilities.lua",
+      "sourceProgramId": "capabilities",
+      "files": [
+        {
+          "name": "capabilities.lua",
+          "block": 1,
+          "sourceFile": "examples/api/capabilities.lua",
+          "sha256": "29a03bdfef4c42b1786182ed1a5ea8f4f11a94fe7f6c493c3b68cc192840e159",
+          "clipboardSha256": "a41f59e4fa5023b6e3ae54620f4cc4d7cbf6cce9889ac8eb2e9075c292149cb9"
+        }
+      ],
+      "consoleBlocks": [
+        0,
+        2
+      ],
+      "shellRecipe": [
+        "luarocks --tree ./rocks install luv 1.52.1-0 &&\n  rocks=\"$PWD/rocks\" &&\n  (cd ../libtmux-lua && luarocks --tree \"$rocks\" make rockspecs/libtmux-scm-1.rockspec)",
+        "eval \"$(luarocks --tree ./rocks path)\" &&\n  lua capabilities.lua"
+      ],
+      "expectedOutputs": [
+        [],
+        [
+          "named deletion requires: 3.4",
+          "daemon decision checked"
+        ]
+      ],
+      "runtime": "Lua 5.5.1; LuaRocks 3.13.0",
+      "tmuxVersions": [
+        "3.3a",
+        "3.7c"
+      ],
+      "copyConvention": "Source files contain LF line endings and one final newline. HTML clipboard payloads omit that final newline; both hashes are recorded. Console clipboard payloads remove the displayed dollar prompt and final newline.",
+      "verificationScope": "The displayed setup runs in a new directory beside an exact copy of libtmux-lua at this revision named libtmux-lua: luarocks installs luv 1.52.1-0 from LuaRocks into the local tree and builds libtmux from rockspecs/libtmux-scm-1.rockspec, then the displayed command runs the complete program, which starts and stops its own private tmux server. Every program passed with its expected output on the lowest tmux release its manifest entry names and on tmux 3.7c: 3.3a for most programs, and 3.7 for read_pane_line.lua, watch_pane.lua and vote_counter.lua. Lua 5.5.1 and LuaRocks 3.13.0 on Linux aarch64; tmux 3.3a, 3.7 and 3.7c were built from source at the commits the bundle records.",
+      "nativeReceiptSha256": "5c7e789f380ee57eaf648de6d9df92bbcee38908cb9bd1bd550742d815f35a37"
+    },
+    {
+      "port": "lua",
+      "page": "ports/lua/reference/libtmux-entity-snapshot",
+      "symbol": "libtmux.Entity:snapshot",
+      "sourceRepository": "libtmux/libtmux-lua",
+      "sourceRevision": "998db0e90adb221c5d987a0b07d31255f2e48cee",
+      "sourceFile": "examples/api/refresh.lua",
+      "sourceProgramId": "refresh",
+      "files": [
+        {
+          "name": "refresh.lua",
+          "block": 1,
+          "sourceFile": "examples/api/refresh.lua",
+          "sha256": "f3505552b129e0ffb61822bf6eac3342e72846dd9ae9b2df9d3dcc3f43ebfe1e",
+          "clipboardSha256": "26e3b701e1a2646ee5d898ad83c4103c2bff32c868ea4173dda617ee4ebbd2ce"
+        }
+      ],
+      "consoleBlocks": [
+        0,
+        2
+      ],
+      "shellRecipe": [
+        "luarocks --tree ./rocks install luv 1.52.1-0 &&\n  rocks=\"$PWD/rocks\" &&\n  (cd ../libtmux-lua && luarocks --tree \"$rocks\" make rockspecs/libtmux-scm-1.rockspec)",
+        "eval \"$(luarocks --tree ./rocks path)\" &&\n  lua refresh.lua"
+      ],
+      "expectedOutputs": [
+        [],
+        [
+          "editor build"
+        ]
+      ],
+      "runtime": "Lua 5.5.1; LuaRocks 3.13.0",
+      "tmuxVersions": [
+        "3.3a",
+        "3.7c"
+      ],
+      "copyConvention": "Source files contain LF line endings and one final newline. HTML clipboard payloads omit that final newline; both hashes are recorded. Console clipboard payloads remove the displayed dollar prompt and final newline.",
+      "verificationScope": "The displayed setup runs in a new directory beside an exact copy of libtmux-lua at this revision named libtmux-lua: luarocks installs luv 1.52.1-0 from LuaRocks into the local tree and builds libtmux from rockspecs/libtmux-scm-1.rockspec, then the displayed command runs the complete program, which starts and stops its own private tmux server. Every program passed with its expected output on the lowest tmux release its manifest entry names and on tmux 3.7c: 3.3a for most programs, and 3.7 for read_pane_line.lua, watch_pane.lua and vote_counter.lua. Lua 5.5.1 and LuaRocks 3.13.0 on Linux aarch64; tmux 3.3a, 3.7 and 3.7c were built from source at the commits the bundle records.",
+      "nativeReceiptSha256": "5c7e789f380ee57eaf648de6d9df92bbcee38908cb9bd1bd550742d815f35a37"
+    },
+    {
+      "port": "lua",
+      "page": "ports/lua/reference/libtmux-error-code",
+      "symbol": "libtmux.Error.code",
+      "sourceRepository": "libtmux/libtmux-lua",
+      "sourceRevision": "998db0e90adb221c5d987a0b07d31255f2e48cee",
+      "sourceFile": "examples/api/unsupported_version.lua",
+      "sourceProgramId": "unsupported_version",
+      "files": [
+        {
+          "name": "unsupported_version.lua",
+          "block": 1,
+          "sourceFile": "examples/api/unsupported_version.lua",
+          "sha256": "a841e8cdfd772c62ad55d483d432366b84913887c32fd6f19031f7111d43444c",
+          "clipboardSha256": "d68ea5f6e3df06e586330ed30b8fad3dc1560237621b9b0d23bc98246bf0d12c"
+        }
+      ],
+      "consoleBlocks": [
+        0,
+        2
+      ],
+      "shellRecipe": [
+        "luarocks --tree ./rocks install luv 1.52.1-0 &&\n  rocks=\"$PWD/rocks\" &&\n  (cd ../libtmux-lua && luarocks --tree \"$rocks\" make rockspecs/libtmux-scm-1.rockspec)",
+        "eval \"$(luarocks --tree ./rocks path)\" &&\n  lua unsupported_version.lua"
+      ],
+      "expectedOutputs": [
+        [],
+        [
+          "unsupported_version",
+          "the tmux server is older than 3.2 and cannot be version-checked; upgrade tmux to 3.3a or newer and restart the server, or install the previous libtmux release"
+        ]
+      ],
+      "runtime": "Lua 5.5.1; LuaRocks 3.13.0",
+      "tmuxVersions": [
+        "3.3a",
+        "3.7c"
+      ],
+      "copyConvention": "Source files contain LF line endings and one final newline. HTML clipboard payloads omit that final newline; both hashes are recorded. Console clipboard payloads remove the displayed dollar prompt and final newline.",
+      "verificationScope": "The displayed setup runs in a new directory beside an exact copy of libtmux-lua at this revision named libtmux-lua: luarocks installs luv 1.52.1-0 from LuaRocks into the local tree and builds libtmux from rockspecs/libtmux-scm-1.rockspec, then the displayed command runs the complete program, which starts and stops its own private tmux server. Every program passed with its expected output on the lowest tmux release its manifest entry names and on tmux 3.7c: 3.3a for most programs, and 3.7 for read_pane_line.lua, watch_pane.lua and vote_counter.lua. Lua 5.5.1 and LuaRocks 3.13.0 on Linux aarch64; tmux 3.3a, 3.7 and 3.7c were built from source at the commits the bundle records.",
+      "nativeReceiptSha256": "5c7e789f380ee57eaf648de6d9df92bbcee38908cb9bd1bd550742d815f35a37"
+    },
+    {
+      "port": "lua",
+      "page": "ports/lua/reference/libtmux-error-message",
+      "symbol": "libtmux.Error.message",
+      "sourceRepository": "libtmux/libtmux-lua",
+      "sourceRevision": "998db0e90adb221c5d987a0b07d31255f2e48cee",
+      "sourceFile": "examples/api/unsupported_version.lua",
+      "sourceProgramId": "unsupported_version",
+      "files": [
+        {
+          "name": "unsupported_version.lua",
+          "block": 1,
+          "sourceFile": "examples/api/unsupported_version.lua",
+          "sha256": "a841e8cdfd772c62ad55d483d432366b84913887c32fd6f19031f7111d43444c",
+          "clipboardSha256": "d68ea5f6e3df06e586330ed30b8fad3dc1560237621b9b0d23bc98246bf0d12c"
+        }
+      ],
+      "consoleBlocks": [
+        0,
+        2
+      ],
+      "shellRecipe": [
+        "luarocks --tree ./rocks install luv 1.52.1-0 &&\n  rocks=\"$PWD/rocks\" &&\n  (cd ../libtmux-lua && luarocks --tree \"$rocks\" make rockspecs/libtmux-scm-1.rockspec)",
+        "eval \"$(luarocks --tree ./rocks path)\" &&\n  lua unsupported_version.lua"
+      ],
+      "expectedOutputs": [
+        [],
+        [
+          "unsupported_version",
+          "the tmux server is older than 3.2 and cannot be version-checked; upgrade tmux to 3.3a or newer and restart the server, or install the previous libtmux release"
+        ]
+      ],
+      "runtime": "Lua 5.5.1; LuaRocks 3.13.0",
+      "tmuxVersions": [
+        "3.3a",
+        "3.7c"
+      ],
+      "copyConvention": "Source files contain LF line endings and one final newline. HTML clipboard payloads omit that final newline; both hashes are recorded. Console clipboard payloads remove the displayed dollar prompt and final newline.",
+      "verificationScope": "The displayed setup runs in a new directory beside an exact copy of libtmux-lua at this revision named libtmux-lua: luarocks installs luv 1.52.1-0 from LuaRocks into the local tree and builds libtmux from rockspecs/libtmux-scm-1.rockspec, then the displayed command runs the complete program, which starts and stops its own private tmux server. Every program passed with its expected output on the lowest tmux release its manifest entry names and on tmux 3.7c: 3.3a for most programs, and 3.7 for read_pane_line.lua, watch_pane.lua and vote_counter.lua. Lua 5.5.1 and LuaRocks 3.13.0 on Linux aarch64; tmux 3.3a, 3.7 and 3.7c were built from source at the commits the bundle records.",
+      "nativeReceiptSha256": "5c7e789f380ee57eaf648de6d9df92bbcee38908cb9bd1bd550742d815f35a37"
+    },
+    {
+      "port": "lua",
+      "page": "ports/lua/reference/libtmux-linewatch-next",
+      "symbol": "libtmux.LineWatch:next",
+      "sourceRepository": "libtmux/libtmux-lua",
+      "sourceRevision": "998db0e90adb221c5d987a0b07d31255f2e48cee",
+      "sourceFile": "examples/api/read_pane_line.lua",
+      "sourceProgramId": "read_pane_line",
+      "files": [
+        {
+          "name": "read_pane_line.lua",
+          "block": 1,
+          "sourceFile": "examples/api/read_pane_line.lua",
+          "sha256": "deb7c072a5606562d9c84e82df3940091980d18e04476591376daba90836c705",
+          "clipboardSha256": "f169c948c9e630d6cbc465df87836bbc575571fa9f8d43737f890af0cbc9dfe2"
+        }
+      ],
+      "consoleBlocks": [
+        0,
+        2
+      ],
+      "shellRecipe": [
+        "luarocks --tree ./rocks install luv 1.52.1-0 &&\n  rocks=\"$PWD/rocks\" &&\n  (cd ../libtmux-lua && luarocks --tree \"$rocks\" make rockspecs/libtmux-scm-1.rockspec)",
+        "eval \"$(luarocks --tree ./rocks path)\" &&\n  lua read_pane_line.lua"
+      ],
+      "expectedOutputs": [
+        [],
+        [
+          "result=42"
+        ]
+      ],
+      "runtime": "Lua 5.5.1; LuaRocks 3.13.0",
+      "tmuxVersions": [
+        "3.7",
+        "3.7c"
+      ],
+      "copyConvention": "Source files contain LF line endings and one final newline. HTML clipboard payloads omit that final newline; both hashes are recorded. Console clipboard payloads remove the displayed dollar prompt and final newline.",
+      "verificationScope": "The displayed setup runs in a new directory beside an exact copy of libtmux-lua at this revision named libtmux-lua: luarocks installs luv 1.52.1-0 from LuaRocks into the local tree and builds libtmux from rockspecs/libtmux-scm-1.rockspec, then the displayed command runs the complete program, which starts and stops its own private tmux server. Every program passed with its expected output on the lowest tmux release its manifest entry names and on tmux 3.7c: 3.3a for most programs, and 3.7 for read_pane_line.lua, watch_pane.lua and vote_counter.lua. Lua 5.5.1 and LuaRocks 3.13.0 on Linux aarch64; tmux 3.3a, 3.7 and 3.7c were built from source at the commits the bundle records.",
+      "nativeReceiptSha256": "5c7e789f380ee57eaf648de6d9df92bbcee38908cb9bd1bd550742d815f35a37"
+    },
+    {
+      "port": "lua",
+      "page": "ports/lua/reference/libtmux-observation-close",
+      "symbol": "libtmux.Observation:close",
+      "sourceRepository": "libtmux/libtmux-lua",
+      "sourceRevision": "998db0e90adb221c5d987a0b07d31255f2e48cee",
+      "sourceFile": "examples/api/vote_counter.lua",
+      "sourceProgramId": "vote_counter",
+      "files": [
+        {
+          "name": "vote_counter.lua",
+          "block": 1,
+          "sourceFile": "examples/api/vote_counter.lua",
+          "sha256": "4cad3f1e7696e33d32498bd7d4afa65820fa94645f754b9044e9c9e89f2f6722",
+          "clipboardSha256": "0a685819a771f56b29cacb63322617c1bd7b49af269f5a01022c0c602f64ee24"
+        }
+      ],
+      "consoleBlocks": [
+        0,
+        2
+      ],
+      "shellRecipe": [
+        "luarocks --tree ./rocks install luv 1.52.1-0 &&\n  rocks=\"$PWD/rocks\" &&\n  (cd ../libtmux-lua && luarocks --tree \"$rocks\" make rockspecs/libtmux-scm-1.rockspec)",
+        "eval \"$(luarocks --tree ./rocks path)\" &&\n  lua vote_counter.lua"
+      ],
+      "expectedOutputs": [
+        [],
+        [
+          "yes -> yes=1 no=0",
+          "no -> yes=1 no=1",
+          "yes -> yes=2 no=1"
+        ]
+      ],
+      "runtime": "Lua 5.5.1; LuaRocks 3.13.0",
+      "tmuxVersions": [
+        "3.7",
+        "3.7c"
+      ],
+      "copyConvention": "Source files contain LF line endings and one final newline. HTML clipboard payloads omit that final newline; both hashes are recorded. Console clipboard payloads remove the displayed dollar prompt and final newline.",
+      "verificationScope": "The displayed setup runs in a new directory beside an exact copy of libtmux-lua at this revision named libtmux-lua: luarocks installs luv 1.52.1-0 from LuaRocks into the local tree and builds libtmux from rockspecs/libtmux-scm-1.rockspec, then the displayed command runs the complete program, which starts and stops its own private tmux server. Every program passed with its expected output on the lowest tmux release its manifest entry names and on tmux 3.7c: 3.3a for most programs, and 3.7 for read_pane_line.lua, watch_pane.lua and vote_counter.lua. Lua 5.5.1 and LuaRocks 3.13.0 on Linux aarch64; tmux 3.3a, 3.7 and 3.7c were built from source at the commits the bundle records.",
+      "nativeReceiptSha256": "5c7e789f380ee57eaf648de6d9df92bbcee38908cb9bd1bd550742d815f35a37"
+    },
+    {
+      "port": "lua",
+      "page": "ports/lua/reference/libtmux-observation-watch_pane",
+      "symbol": "libtmux.Observation:watch_pane",
+      "sourceRepository": "libtmux/libtmux-lua",
+      "sourceRevision": "998db0e90adb221c5d987a0b07d31255f2e48cee",
+      "sourceFile": "examples/api/watch_pane.lua",
+      "sourceProgramId": "watch_pane",
+      "files": [
+        {
+          "name": "watch_pane.lua",
+          "block": 1,
+          "sourceFile": "examples/api/watch_pane.lua",
+          "sha256": "b2b6118444edc0211d45d572ded196ea0108c27ef99f91f4896cec110e9e8129",
+          "clipboardSha256": "f0c8a6c3165646c310d616871f11c2d403ac2bfe880167cf2f763c967cecbcde"
+        }
+      ],
+      "consoleBlocks": [
+        0,
+        2
+      ],
+      "shellRecipe": [
+        "luarocks --tree ./rocks install luv 1.52.1-0 &&\n  rocks=\"$PWD/rocks\" &&\n  (cd ../libtmux-lua && luarocks --tree \"$rocks\" make rockspecs/libtmux-scm-1.rockspec)",
+        "eval \"$(luarocks --tree ./rocks path)\" &&\n  lua watch_pane.lua"
+      ],
+      "expectedOutputs": [
+        [],
+        [
+          "19 + 23 = 42"
+        ]
+      ],
+      "runtime": "Lua 5.5.1; LuaRocks 3.13.0",
+      "tmuxVersions": [
+        "3.7",
+        "3.7c"
+      ],
+      "copyConvention": "Source files contain LF line endings and one final newline. HTML clipboard payloads omit that final newline; both hashes are recorded. Console clipboard payloads remove the displayed dollar prompt and final newline.",
+      "verificationScope": "The displayed setup runs in a new directory beside an exact copy of libtmux-lua at this revision named libtmux-lua: luarocks installs luv 1.52.1-0 from LuaRocks into the local tree and builds libtmux from rockspecs/libtmux-scm-1.rockspec, then the displayed command runs the complete program, which starts and stops its own private tmux server. Every program passed with its expected output on the lowest tmux release its manifest entry names and on tmux 3.7c: 3.3a for most programs, and 3.7 for read_pane_line.lua, watch_pane.lua and vote_counter.lua. Lua 5.5.1 and LuaRocks 3.13.0 on Linux aarch64; tmux 3.3a, 3.7 and 3.7c were built from source at the commits the bundle records.",
+      "nativeReceiptSha256": "5c7e789f380ee57eaf648de6d9df92bbcee38908cb9bd1bd550742d815f35a37"
+    },
+    {
+      "port": "lua",
+      "page": "ports/lua/reference/libtmux-observation-watch_pane_lines",
+      "symbol": "libtmux.Observation:watch_pane_lines",
+      "sourceRepository": "libtmux/libtmux-lua",
+      "sourceRevision": "998db0e90adb221c5d987a0b07d31255f2e48cee",
+      "sourceFile": "examples/api/read_pane_line.lua",
+      "sourceProgramId": "read_pane_line",
+      "files": [
+        {
+          "name": "read_pane_line.lua",
+          "block": 1,
+          "sourceFile": "examples/api/read_pane_line.lua",
+          "sha256": "deb7c072a5606562d9c84e82df3940091980d18e04476591376daba90836c705",
+          "clipboardSha256": "f169c948c9e630d6cbc465df87836bbc575571fa9f8d43737f890af0cbc9dfe2"
+        }
+      ],
+      "consoleBlocks": [
+        0,
+        2
+      ],
+      "shellRecipe": [
+        "luarocks --tree ./rocks install luv 1.52.1-0 &&\n  rocks=\"$PWD/rocks\" &&\n  (cd ../libtmux-lua && luarocks --tree \"$rocks\" make rockspecs/libtmux-scm-1.rockspec)",
+        "eval \"$(luarocks --tree ./rocks path)\" &&\n  lua read_pane_line.lua"
+      ],
+      "expectedOutputs": [
+        [],
+        [
+          "result=42"
+        ]
+      ],
+      "runtime": "Lua 5.5.1; LuaRocks 3.13.0",
+      "tmuxVersions": [
+        "3.7",
+        "3.7c"
+      ],
+      "copyConvention": "Source files contain LF line endings and one final newline. HTML clipboard payloads omit that final newline; both hashes are recorded. Console clipboard payloads remove the displayed dollar prompt and final newline.",
+      "verificationScope": "The displayed setup runs in a new directory beside an exact copy of libtmux-lua at this revision named libtmux-lua: luarocks installs luv 1.52.1-0 from LuaRocks into the local tree and builds libtmux from rockspecs/libtmux-scm-1.rockspec, then the displayed command runs the complete program, which starts and stops its own private tmux server. Every program passed with its expected output on the lowest tmux release its manifest entry names and on tmux 3.7c: 3.3a for most programs, and 3.7 for read_pane_line.lua, watch_pane.lua and vote_counter.lua. Lua 5.5.1 and LuaRocks 3.13.0 on Linux aarch64; tmux 3.3a, 3.7 and 3.7c were built from source at the commits the bundle records.",
+      "nativeReceiptSha256": "5c7e789f380ee57eaf648de6d9df92bbcee38908cb9bd1bd550742d815f35a37"
+    },
+    {
+      "port": "lua",
+      "page": "ports/lua/reference/libtmux-ownedserver-server",
+      "symbol": "libtmux.OwnedServer.server",
+      "sourceRepository": "libtmux/libtmux-lua",
+      "sourceRevision": "998db0e90adb221c5d987a0b07d31255f2e48cee",
+      "sourceFile": "examples/api/start_server.lua",
+      "sourceProgramId": "start_server",
+      "files": [
+        {
+          "name": "start_server.lua",
+          "block": 1,
+          "sourceFile": "examples/api/start_server.lua",
+          "sha256": "d86ddc6261d5c18677a1db49aeb793279f99caa7b67bf323470a037e75eb881d",
+          "clipboardSha256": "a2d7cdd5375515eafa45d58bf281d41b0d46df09b649b47b1ceb981c9ee03073"
+        }
+      ],
+      "consoleBlocks": [
+        0,
+        2
+      ],
+      "shellRecipe": [
+        "luarocks --tree ./rocks install luv 1.52.1-0 &&\n  rocks=\"$PWD/rocks\" &&\n  (cd ../libtmux-lua && luarocks --tree \"$rocks\" make rockspecs/libtmux-scm-1.rockspec)",
+        "eval \"$(luarocks --tree ./rocks path)\" &&\n  lua start_server.lua"
+      ],
+      "expectedOutputs": [
+        [],
+        [
+          "sessions: 0, then 1"
+        ]
+      ],
+      "runtime": "Lua 5.5.1; LuaRocks 3.13.0",
+      "tmuxVersions": [
+        "3.3a",
+        "3.7c"
+      ],
+      "copyConvention": "Source files contain LF line endings and one final newline. HTML clipboard payloads omit that final newline; both hashes are recorded. Console clipboard payloads remove the displayed dollar prompt and final newline.",
+      "verificationScope": "The displayed setup runs in a new directory beside an exact copy of libtmux-lua at this revision named libtmux-lua: luarocks installs luv 1.52.1-0 from LuaRocks into the local tree and builds libtmux from rockspecs/libtmux-scm-1.rockspec, then the displayed command runs the complete program, which starts and stops its own private tmux server. Every program passed with its expected output on the lowest tmux release its manifest entry names and on tmux 3.7c: 3.3a for most programs, and 3.7 for read_pane_line.lua, watch_pane.lua and vote_counter.lua. Lua 5.5.1 and LuaRocks 3.13.0 on Linux aarch64; tmux 3.3a, 3.7 and 3.7c were built from source at the commits the bundle records.",
+      "nativeReceiptSha256": "5c7e789f380ee57eaf648de6d9df92bbcee38908cb9bd1bd550742d815f35a37"
+    },
+    {
+      "port": "lua",
+      "page": "ports/lua/reference/libtmux-ownedserver-socket_path",
+      "symbol": "libtmux.OwnedServer.socket_path",
+      "sourceRepository": "libtmux/libtmux-lua",
+      "sourceRevision": "998db0e90adb221c5d987a0b07d31255f2e48cee",
       "sourceFile": "examples/api/connect.lua",
       "sourceProgramId": "connect",
       "files": [
         {
-          "name": "run.sh",
-          "block": 1,
-          "sourceFile": "examples/api/run.sh",
-          "sha256": "d11e8fe41d66e134b1a4e4c533d1757b572f6352eac14ed04d177cd5c035513c",
-          "clipboardSha256": "b6dbf9c892c337b97b91a7e8dcbb12b770e452701ec52896dff883b609c5fb78"
-        },
-        {
           "name": "connect.lua",
-          "block": 2,
+          "block": 1,
           "sourceFile": "examples/api/connect.lua",
-          "sha256": "572b7ed3414351471c47ab506b89c108f3f7dfc30d77c34f748e22ec4db2de67",
-          "clipboardSha256": "26c40ebab5a82f6558e97dc5b378e8d8f15aa553aaa2e9360adbdcaa5d64bf18"
+          "sha256": "e0187af17935d5a6b983b54efaca66d436d1cfa17db26137228a686627d6939f",
+          "clipboardSha256": "b1cd36667e638385228fdc46da23b739ebb30801347cb090b3bb1407825df18c"
         }
       ],
       "consoleBlocks": [
         0,
-        3
+        2
       ],
       "shellRecipe": [
-        "luarocks --tree ./rocks install luv &&\n  luarocks --tree ./rocks install libtmux &&\n  eval \"$(luarocks --tree ./rocks path)\"",
-        "eval \"$(luarocks --tree ./rocks path)\" &&\n  sh run.sh connect.lua"
+        "luarocks --tree ./rocks install luv 1.52.1-0 &&\n  rocks=\"$PWD/rocks\" &&\n  (cd ../libtmux-lua && luarocks --tree \"$rocks\" make rockspecs/libtmux-scm-1.rockspec)",
+        "eval \"$(luarocks --tree ./rocks path)\" &&\n  lua connect.lua"
       ],
       "expectedOutputs": [
         [],
         [
-          "connected"
+          "work"
         ]
       ],
       "runtime": "Lua 5.5.1; LuaRocks 3.13.0",
@@ -3467,47 +3866,38 @@
         "3.7c"
       ],
       "copyConvention": "Source files contain LF line endings and one final newline. HTML clipboard payloads omit that final newline; both hashes are recorded. Console clipboard payloads remove the displayed dollar prompt and final newline.",
-      "verificationScope": "luarocks installs luv and libtmux from LuaRocks into the local tree (luv 1.53.0-0 and libtmux 0.1.0alpha4-1 on 2026-10-25), and the displayed launcher runs the complete program on a private daemon. All 7 programs passed on tmux 3.3a and 3.7c.",
-      "nativeReceiptSha256": "d918c604660888ae5a4d6abe1b40ba13e90140bed884a1e5dc3d2651a840f3b9"
+      "verificationScope": "The displayed setup runs in a new directory beside an exact copy of libtmux-lua at this revision named libtmux-lua: luarocks installs luv 1.52.1-0 from LuaRocks into the local tree and builds libtmux from rockspecs/libtmux-scm-1.rockspec, then the displayed command runs the complete program, which starts and stops its own private tmux server. Every program passed with its expected output on the lowest tmux release its manifest entry names and on tmux 3.7c: 3.3a for most programs, and 3.7 for read_pane_line.lua, watch_pane.lua and vote_counter.lua. Lua 5.5.1 and LuaRocks 3.13.0 on Linux aarch64; tmux 3.3a, 3.7 and 3.7c were built from source at the commits the bundle records.",
+      "nativeReceiptSha256": "5c7e789f380ee57eaf648de6d9df92bbcee38908cb9bd1bd550742d815f35a37"
     },
     {
       "port": "lua",
-      "page": "ports/lua/reference/libtmux-server-snapshot",
-      "symbol": "libtmux.Server:snapshot",
+      "page": "ports/lua/reference/libtmux-ownedserver-stop",
+      "symbol": "libtmux.OwnedServer:stop",
       "sourceRepository": "libtmux/libtmux-lua",
-      "sourceRevision": "0395620d362ef75c74cd488f9577afda68922586",
-      "sourceFile": "examples/api/snapshot.lua",
-      "sourceProgramId": "snapshot",
+      "sourceRevision": "998db0e90adb221c5d987a0b07d31255f2e48cee",
+      "sourceFile": "examples/api/start_server.lua",
+      "sourceProgramId": "start_server",
       "files": [
         {
-          "name": "run.sh",
+          "name": "start_server.lua",
           "block": 1,
-          "sourceFile": "examples/api/run.sh",
-          "sha256": "d11e8fe41d66e134b1a4e4c533d1757b572f6352eac14ed04d177cd5c035513c",
-          "clipboardSha256": "b6dbf9c892c337b97b91a7e8dcbb12b770e452701ec52896dff883b609c5fb78"
-        },
-        {
-          "name": "snapshot.lua",
-          "block": 2,
-          "sourceFile": "examples/api/snapshot.lua",
-          "sha256": "b93cd81190209c09f72b756c486bf13ad5f44056c60e13a1ae1c0f34f1e50de9",
-          "clipboardSha256": "6bfd1f9072ec29f591bbcfae8e83bf4369dc8066fcbd2d802499ad91daa7f781"
+          "sourceFile": "examples/api/start_server.lua",
+          "sha256": "d86ddc6261d5c18677a1db49aeb793279f99caa7b67bf323470a037e75eb881d",
+          "clipboardSha256": "a2d7cdd5375515eafa45d58bf281d41b0d46df09b649b47b1ceb981c9ee03073"
         }
       ],
       "consoleBlocks": [
         0,
-        3
+        2
       ],
       "shellRecipe": [
-        "luarocks --tree ./rocks install luv &&\n  luarocks --tree ./rocks install libtmux &&\n  eval \"$(luarocks --tree ./rocks path)\"",
-        "eval \"$(luarocks --tree ./rocks path)\" &&\n  sh run.sh snapshot.lua"
+        "luarocks --tree ./rocks install luv 1.52.1-0 &&\n  rocks=\"$PWD/rocks\" &&\n  (cd ../libtmux-lua && luarocks --tree \"$rocks\" make rockspecs/libtmux-scm-1.rockspec)",
+        "eval \"$(luarocks --tree ./rocks path)\" &&\n  lua start_server.lua"
       ],
       "expectedOutputs": [
         [],
         [
-          "sessions: bootstrap, demo",
-          "windows: bootstrap, main",
-          "panes: 2"
+          "sessions: 0, then 1"
         ]
       ],
       "runtime": "Lua 5.5.1; LuaRocks 3.13.0",
@@ -3516,422 +3906,33 @@
         "3.7c"
       ],
       "copyConvention": "Source files contain LF line endings and one final newline. HTML clipboard payloads omit that final newline; both hashes are recorded. Console clipboard payloads remove the displayed dollar prompt and final newline.",
-      "verificationScope": "luarocks installs luv and libtmux from LuaRocks into the local tree (luv 1.53.0-0 and libtmux 0.1.0alpha4-1 on 2026-10-25), and the displayed launcher runs the complete program on a private daemon. All 7 programs passed on tmux 3.3a and 3.7c.",
-      "nativeReceiptSha256": "d918c604660888ae5a4d6abe1b40ba13e90140bed884a1e5dc3d2651a840f3b9"
-    },
-    {
-      "port": "lua",
-      "page": "ports/lua/reference/libtmux-snapshot-sessions",
-      "symbol": "libtmux.Snapshot.sessions",
-      "sourceRepository": "libtmux/libtmux-lua",
-      "sourceRevision": "0395620d362ef75c74cd488f9577afda68922586",
-      "sourceFile": "examples/api/snapshot.lua",
-      "sourceProgramId": "snapshot",
-      "files": [
-        {
-          "name": "run.sh",
-          "block": 1,
-          "sourceFile": "examples/api/run.sh",
-          "sha256": "d11e8fe41d66e134b1a4e4c533d1757b572f6352eac14ed04d177cd5c035513c",
-          "clipboardSha256": "b6dbf9c892c337b97b91a7e8dcbb12b770e452701ec52896dff883b609c5fb78"
-        },
-        {
-          "name": "snapshot.lua",
-          "block": 2,
-          "sourceFile": "examples/api/snapshot.lua",
-          "sha256": "b93cd81190209c09f72b756c486bf13ad5f44056c60e13a1ae1c0f34f1e50de9",
-          "clipboardSha256": "6bfd1f9072ec29f591bbcfae8e83bf4369dc8066fcbd2d802499ad91daa7f781"
-        }
-      ],
-      "consoleBlocks": [
-        0,
-        3
-      ],
-      "shellRecipe": [
-        "luarocks --tree ./rocks install luv &&\n  luarocks --tree ./rocks install libtmux &&\n  eval \"$(luarocks --tree ./rocks path)\"",
-        "eval \"$(luarocks --tree ./rocks path)\" &&\n  sh run.sh snapshot.lua"
-      ],
-      "expectedOutputs": [
-        [],
-        [
-          "sessions: bootstrap, demo",
-          "windows: bootstrap, main",
-          "panes: 2"
-        ]
-      ],
-      "runtime": "Lua 5.5.1; LuaRocks 3.13.0",
-      "tmuxVersions": [
-        "3.3a",
-        "3.7c"
-      ],
-      "copyConvention": "Source files contain LF line endings and one final newline. HTML clipboard payloads omit that final newline; both hashes are recorded. Console clipboard payloads remove the displayed dollar prompt and final newline.",
-      "verificationScope": "luarocks installs luv and libtmux from LuaRocks into the local tree (luv 1.53.0-0 and libtmux 0.1.0alpha4-1 on 2026-10-25), and the displayed launcher runs the complete program on a private daemon. All 7 programs passed on tmux 3.3a and 3.7c.",
-      "nativeReceiptSha256": "d918c604660888ae5a4d6abe1b40ba13e90140bed884a1e5dc3d2651a840f3b9"
-    },
-    {
-      "port": "lua",
-      "page": "ports/lua/reference/libtmux-snapshot-windows",
-      "symbol": "libtmux.Snapshot.windows",
-      "sourceRepository": "libtmux/libtmux-lua",
-      "sourceRevision": "0395620d362ef75c74cd488f9577afda68922586",
-      "sourceFile": "examples/api/snapshot.lua",
-      "sourceProgramId": "snapshot",
-      "files": [
-        {
-          "name": "run.sh",
-          "block": 1,
-          "sourceFile": "examples/api/run.sh",
-          "sha256": "d11e8fe41d66e134b1a4e4c533d1757b572f6352eac14ed04d177cd5c035513c",
-          "clipboardSha256": "b6dbf9c892c337b97b91a7e8dcbb12b770e452701ec52896dff883b609c5fb78"
-        },
-        {
-          "name": "snapshot.lua",
-          "block": 2,
-          "sourceFile": "examples/api/snapshot.lua",
-          "sha256": "b93cd81190209c09f72b756c486bf13ad5f44056c60e13a1ae1c0f34f1e50de9",
-          "clipboardSha256": "6bfd1f9072ec29f591bbcfae8e83bf4369dc8066fcbd2d802499ad91daa7f781"
-        }
-      ],
-      "consoleBlocks": [
-        0,
-        3
-      ],
-      "shellRecipe": [
-        "luarocks --tree ./rocks install luv &&\n  luarocks --tree ./rocks install libtmux &&\n  eval \"$(luarocks --tree ./rocks path)\"",
-        "eval \"$(luarocks --tree ./rocks path)\" &&\n  sh run.sh snapshot.lua"
-      ],
-      "expectedOutputs": [
-        [],
-        [
-          "sessions: bootstrap, demo",
-          "windows: bootstrap, main",
-          "panes: 2"
-        ]
-      ],
-      "runtime": "Lua 5.5.1; LuaRocks 3.13.0",
-      "tmuxVersions": [
-        "3.3a",
-        "3.7c"
-      ],
-      "copyConvention": "Source files contain LF line endings and one final newline. HTML clipboard payloads omit that final newline; both hashes are recorded. Console clipboard payloads remove the displayed dollar prompt and final newline.",
-      "verificationScope": "luarocks installs luv and libtmux from LuaRocks into the local tree (luv 1.53.0-0 and libtmux 0.1.0alpha4-1 on 2026-10-25), and the displayed launcher runs the complete program on a private daemon. All 7 programs passed on tmux 3.3a and 3.7c.",
-      "nativeReceiptSha256": "d918c604660888ae5a4d6abe1b40ba13e90140bed884a1e5dc3d2651a840f3b9"
-    },
-    {
-      "port": "lua",
-      "page": "ports/lua/reference/libtmux-snapshot-panes",
-      "symbol": "libtmux.Snapshot.panes",
-      "sourceRepository": "libtmux/libtmux-lua",
-      "sourceRevision": "0395620d362ef75c74cd488f9577afda68922586",
-      "sourceFile": "examples/api/snapshot.lua",
-      "sourceProgramId": "snapshot",
-      "files": [
-        {
-          "name": "run.sh",
-          "block": 1,
-          "sourceFile": "examples/api/run.sh",
-          "sha256": "d11e8fe41d66e134b1a4e4c533d1757b572f6352eac14ed04d177cd5c035513c",
-          "clipboardSha256": "b6dbf9c892c337b97b91a7e8dcbb12b770e452701ec52896dff883b609c5fb78"
-        },
-        {
-          "name": "snapshot.lua",
-          "block": 2,
-          "sourceFile": "examples/api/snapshot.lua",
-          "sha256": "b93cd81190209c09f72b756c486bf13ad5f44056c60e13a1ae1c0f34f1e50de9",
-          "clipboardSha256": "6bfd1f9072ec29f591bbcfae8e83bf4369dc8066fcbd2d802499ad91daa7f781"
-        }
-      ],
-      "consoleBlocks": [
-        0,
-        3
-      ],
-      "shellRecipe": [
-        "luarocks --tree ./rocks install luv &&\n  luarocks --tree ./rocks install libtmux &&\n  eval \"$(luarocks --tree ./rocks path)\"",
-        "eval \"$(luarocks --tree ./rocks path)\" &&\n  sh run.sh snapshot.lua"
-      ],
-      "expectedOutputs": [
-        [],
-        [
-          "sessions: bootstrap, demo",
-          "windows: bootstrap, main",
-          "panes: 2"
-        ]
-      ],
-      "runtime": "Lua 5.5.1; LuaRocks 3.13.0",
-      "tmuxVersions": [
-        "3.3a",
-        "3.7c"
-      ],
-      "copyConvention": "Source files contain LF line endings and one final newline. HTML clipboard payloads omit that final newline; both hashes are recorded. Console clipboard payloads remove the displayed dollar prompt and final newline.",
-      "verificationScope": "luarocks installs luv and libtmux from LuaRocks into the local tree (luv 1.53.0-0 and libtmux 0.1.0alpha4-1 on 2026-10-25), and the displayed launcher runs the complete program on a private daemon. All 7 programs passed on tmux 3.3a and 3.7c.",
-      "nativeReceiptSha256": "d918c604660888ae5a4d6abe1b40ba13e90140bed884a1e5dc3d2651a840f3b9"
-    },
-    {
-      "port": "lua",
-      "page": "ports/lua/reference/libtmux-server-new_session",
-      "symbol": "libtmux.Server:new_session",
-      "sourceRepository": "libtmux/libtmux-lua",
-      "sourceRevision": "0395620d362ef75c74cd488f9577afda68922586",
-      "sourceFile": "examples/api/new_session.lua",
-      "sourceProgramId": "new_session",
-      "files": [
-        {
-          "name": "run.sh",
-          "block": 1,
-          "sourceFile": "examples/api/run.sh",
-          "sha256": "d11e8fe41d66e134b1a4e4c533d1757b572f6352eac14ed04d177cd5c035513c",
-          "clipboardSha256": "b6dbf9c892c337b97b91a7e8dcbb12b770e452701ec52896dff883b609c5fb78"
-        },
-        {
-          "name": "new_session.lua",
-          "block": 2,
-          "sourceFile": "examples/api/new_session.lua",
-          "sha256": "6c3661bf00ae2f607cac6b5c1b66cd7dbb4db975a65ac06072ebbd93d580e116",
-          "clipboardSha256": "8271d0a613dbf7b76d3433645538f2398e9796ab09e4c394a72c65fbdc0175e5"
-        }
-      ],
-      "consoleBlocks": [
-        0,
-        3
-      ],
-      "shellRecipe": [
-        "luarocks --tree ./rocks install luv &&\n  luarocks --tree ./rocks install libtmux &&\n  eval \"$(luarocks --tree ./rocks path)\"",
-        "eval \"$(luarocks --tree ./rocks path)\" &&\n  sh run.sh new_session.lua"
-      ],
-      "expectedOutputs": [
-        [],
-        [
-          "session: demo"
-        ]
-      ],
-      "runtime": "Lua 5.5.1; LuaRocks 3.13.0",
-      "tmuxVersions": [
-        "3.3a",
-        "3.7c"
-      ],
-      "copyConvention": "Source files contain LF line endings and one final newline. HTML clipboard payloads omit that final newline; both hashes are recorded. Console clipboard payloads remove the displayed dollar prompt and final newline.",
-      "verificationScope": "luarocks installs luv and libtmux from LuaRocks into the local tree (luv 1.53.0-0 and libtmux 0.1.0alpha4-1 on 2026-10-25), and the displayed launcher runs the complete program on a private daemon. All 7 programs passed on tmux 3.3a and 3.7c.",
-      "nativeReceiptSha256": "d918c604660888ae5a4d6abe1b40ba13e90140bed884a1e5dc3d2651a840f3b9"
-    },
-    {
-      "port": "lua",
-      "page": "ports/lua/reference/libtmux-session-new_window",
-      "symbol": "libtmux.Session:new_window",
-      "sourceRepository": "libtmux/libtmux-lua",
-      "sourceRevision": "0395620d362ef75c74cd488f9577afda68922586",
-      "sourceFile": "examples/api/new_window.lua",
-      "sourceProgramId": "new_window",
-      "files": [
-        {
-          "name": "run.sh",
-          "block": 1,
-          "sourceFile": "examples/api/run.sh",
-          "sha256": "d11e8fe41d66e134b1a4e4c533d1757b572f6352eac14ed04d177cd5c035513c",
-          "clipboardSha256": "b6dbf9c892c337b97b91a7e8dcbb12b770e452701ec52896dff883b609c5fb78"
-        },
-        {
-          "name": "new_window.lua",
-          "block": 2,
-          "sourceFile": "examples/api/new_window.lua",
-          "sha256": "5ea71a825363a2f3d1bc4a7841a3598e6b1aba0899f95e1b754177d3d91eb032",
-          "clipboardSha256": "6559caa5b10a6a935d506236f34d5e0d8371a8a2331a1066be36b16f6777f158"
-        }
-      ],
-      "consoleBlocks": [
-        0,
-        3
-      ],
-      "shellRecipe": [
-        "luarocks --tree ./rocks install luv &&\n  luarocks --tree ./rocks install libtmux &&\n  eval \"$(luarocks --tree ./rocks path)\"",
-        "eval \"$(luarocks --tree ./rocks path)\" &&\n  sh run.sh new_window.lua"
-      ],
-      "expectedOutputs": [
-        [],
-        [
-          "window: logs"
-        ]
-      ],
-      "runtime": "Lua 5.5.1; LuaRocks 3.13.0",
-      "tmuxVersions": [
-        "3.3a",
-        "3.7c"
-      ],
-      "copyConvention": "Source files contain LF line endings and one final newline. HTML clipboard payloads omit that final newline; both hashes are recorded. Console clipboard payloads remove the displayed dollar prompt and final newline.",
-      "verificationScope": "luarocks installs luv and libtmux from LuaRocks into the local tree (luv 1.53.0-0 and libtmux 0.1.0alpha4-1 on 2026-10-25), and the displayed launcher runs the complete program on a private daemon. All 7 programs passed on tmux 3.3a and 3.7c.",
-      "nativeReceiptSha256": "d918c604660888ae5a4d6abe1b40ba13e90140bed884a1e5dc3d2651a840f3b9"
-    },
-    {
-      "port": "lua",
-      "page": "ports/lua/reference/libtmux-server-query",
-      "symbol": "libtmux.Server:query",
-      "sourceRepository": "libtmux/libtmux-lua",
-      "sourceRevision": "0395620d362ef75c74cd488f9577afda68922586",
-      "sourceFile": "examples/api/query.lua",
-      "sourceProgramId": "query",
-      "files": [
-        {
-          "name": "run.sh",
-          "block": 1,
-          "sourceFile": "examples/api/run.sh",
-          "sha256": "d11e8fe41d66e134b1a4e4c533d1757b572f6352eac14ed04d177cd5c035513c",
-          "clipboardSha256": "b6dbf9c892c337b97b91a7e8dcbb12b770e452701ec52896dff883b609c5fb78"
-        },
-        {
-          "name": "query.lua",
-          "block": 2,
-          "sourceFile": "examples/api/query.lua",
-          "sha256": "876a7ba5fa17692ae70dd5f51aeccb981becd73b97efe01a0bb9f14a41daf236",
-          "clipboardSha256": "aba218809f1aed9e3fe560eff671f13fc8947139a9a5c17e73edf95dcc242875"
-        }
-      ],
-      "consoleBlocks": [
-        0,
-        3
-      ],
-      "shellRecipe": [
-        "luarocks --tree ./rocks install luv &&\n  luarocks --tree ./rocks install libtmux &&\n  eval \"$(luarocks --tree ./rocks path)\"",
-        "eval \"$(luarocks --tree ./rocks path)\" &&\n  sh run.sh query.lua"
-      ],
-      "expectedOutputs": [
-        [],
-        [
-          "matched: demo"
-        ]
-      ],
-      "runtime": "Lua 5.5.1; LuaRocks 3.13.0",
-      "tmuxVersions": [
-        "3.3a",
-        "3.7c"
-      ],
-      "copyConvention": "Source files contain LF line endings and one final newline. HTML clipboard payloads omit that final newline; both hashes are recorded. Console clipboard payloads remove the displayed dollar prompt and final newline.",
-      "verificationScope": "luarocks installs luv and libtmux from LuaRocks into the local tree (luv 1.53.0-0 and libtmux 0.1.0alpha4-1 on 2026-10-25), and the displayed launcher runs the complete program on a private daemon. All 7 programs passed on tmux 3.3a and 3.7c.",
-      "nativeReceiptSha256": "d918c604660888ae5a4d6abe1b40ba13e90140bed884a1e5dc3d2651a840f3b9"
-    },
-    {
-      "port": "lua",
-      "page": "ports/lua/reference/libtmux-pane-send_text",
-      "symbol": "libtmux.Pane:send_text",
-      "sourceRepository": "libtmux/libtmux-lua",
-      "sourceRevision": "0395620d362ef75c74cd488f9577afda68922586",
-      "sourceFile": "examples/api/send_keys.lua",
-      "sourceProgramId": "send_keys",
-      "files": [
-        {
-          "name": "run.sh",
-          "block": 1,
-          "sourceFile": "examples/api/run.sh",
-          "sha256": "d11e8fe41d66e134b1a4e4c533d1757b572f6352eac14ed04d177cd5c035513c",
-          "clipboardSha256": "b6dbf9c892c337b97b91a7e8dcbb12b770e452701ec52896dff883b609c5fb78"
-        },
-        {
-          "name": "send_keys.lua",
-          "block": 2,
-          "sourceFile": "examples/api/send_keys.lua",
-          "sha256": "e2d0e485febc632ad56973a1fa4cdb5cf5c69158162790a9f0c389f6a14b527a",
-          "clipboardSha256": "2250b572b3e822dc338aaf81c4f2129af4153a32b7502374e7901ffe69e67532"
-        }
-      ],
-      "consoleBlocks": [
-        0,
-        3
-      ],
-      "shellRecipe": [
-        "luarocks --tree ./rocks install luv &&\n  luarocks --tree ./rocks install libtmux &&\n  eval \"$(luarocks --tree ./rocks path)\"",
-        "eval \"$(luarocks --tree ./rocks path)\" &&\n  sh run.sh send_keys.lua"
-      ],
-      "expectedOutputs": [
-        [],
-        [
-          "lua input ready"
-        ]
-      ],
-      "runtime": "Lua 5.5.1; LuaRocks 3.13.0",
-      "tmuxVersions": [
-        "3.3a",
-        "3.7c"
-      ],
-      "copyConvention": "Source files contain LF line endings and one final newline. HTML clipboard payloads omit that final newline; both hashes are recorded. Console clipboard payloads remove the displayed dollar prompt and final newline.",
-      "verificationScope": "luarocks installs luv and libtmux from LuaRocks into the local tree (luv 1.53.0-0 and libtmux 0.1.0alpha4-1 on 2026-10-25), and the displayed launcher runs the complete program on a private daemon. All 7 programs passed on tmux 3.3a and 3.7c.",
-      "nativeReceiptSha256": "d918c604660888ae5a4d6abe1b40ba13e90140bed884a1e5dc3d2651a840f3b9"
-    },
-    {
-      "port": "lua",
-      "page": "ports/lua/reference/libtmux-pane-send_keys",
-      "symbol": "libtmux.Pane:send_keys",
-      "sourceRepository": "libtmux/libtmux-lua",
-      "sourceRevision": "0395620d362ef75c74cd488f9577afda68922586",
-      "sourceFile": "examples/api/send_keys.lua",
-      "sourceProgramId": "send_keys",
-      "files": [
-        {
-          "name": "run.sh",
-          "block": 1,
-          "sourceFile": "examples/api/run.sh",
-          "sha256": "d11e8fe41d66e134b1a4e4c533d1757b572f6352eac14ed04d177cd5c035513c",
-          "clipboardSha256": "b6dbf9c892c337b97b91a7e8dcbb12b770e452701ec52896dff883b609c5fb78"
-        },
-        {
-          "name": "send_keys.lua",
-          "block": 2,
-          "sourceFile": "examples/api/send_keys.lua",
-          "sha256": "e2d0e485febc632ad56973a1fa4cdb5cf5c69158162790a9f0c389f6a14b527a",
-          "clipboardSha256": "2250b572b3e822dc338aaf81c4f2129af4153a32b7502374e7901ffe69e67532"
-        }
-      ],
-      "consoleBlocks": [
-        0,
-        3
-      ],
-      "shellRecipe": [
-        "luarocks --tree ./rocks install luv &&\n  luarocks --tree ./rocks install libtmux &&\n  eval \"$(luarocks --tree ./rocks path)\"",
-        "eval \"$(luarocks --tree ./rocks path)\" &&\n  sh run.sh send_keys.lua"
-      ],
-      "expectedOutputs": [
-        [],
-        [
-          "lua input ready"
-        ]
-      ],
-      "runtime": "Lua 5.5.1; LuaRocks 3.13.0",
-      "tmuxVersions": [
-        "3.3a",
-        "3.7c"
-      ],
-      "copyConvention": "Source files contain LF line endings and one final newline. HTML clipboard payloads omit that final newline; both hashes are recorded. Console clipboard payloads remove the displayed dollar prompt and final newline.",
-      "verificationScope": "luarocks installs luv and libtmux from LuaRocks into the local tree (luv 1.53.0-0 and libtmux 0.1.0alpha4-1 on 2026-10-25), and the displayed launcher runs the complete program on a private daemon. All 7 programs passed on tmux 3.3a and 3.7c.",
-      "nativeReceiptSha256": "d918c604660888ae5a4d6abe1b40ba13e90140bed884a1e5dc3d2651a840f3b9"
+      "verificationScope": "The displayed setup runs in a new directory beside an exact copy of libtmux-lua at this revision named libtmux-lua: luarocks installs luv 1.52.1-0 from LuaRocks into the local tree and builds libtmux from rockspecs/libtmux-scm-1.rockspec, then the displayed command runs the complete program, which starts and stops its own private tmux server. Every program passed with its expected output on the lowest tmux release its manifest entry names and on tmux 3.7c: 3.3a for most programs, and 3.7 for read_pane_line.lua, watch_pane.lua and vote_counter.lua. Lua 5.5.1 and LuaRocks 3.13.0 on Linux aarch64; tmux 3.3a, 3.7 and 3.7c were built from source at the commits the bundle records.",
+      "nativeReceiptSha256": "5c7e789f380ee57eaf648de6d9df92bbcee38908cb9bd1bd550742d815f35a37"
     },
     {
       "port": "lua",
       "page": "ports/lua/reference/libtmux-pane-capture",
       "symbol": "libtmux.Pane:capture",
       "sourceRepository": "libtmux/libtmux-lua",
-      "sourceRevision": "0395620d362ef75c74cd488f9577afda68922586",
+      "sourceRevision": "998db0e90adb221c5d987a0b07d31255f2e48cee",
       "sourceFile": "examples/api/capture.lua",
       "sourceProgramId": "capture",
       "files": [
         {
-          "name": "run.sh",
-          "block": 1,
-          "sourceFile": "examples/api/run.sh",
-          "sha256": "d11e8fe41d66e134b1a4e4c533d1757b572f6352eac14ed04d177cd5c035513c",
-          "clipboardSha256": "b6dbf9c892c337b97b91a7e8dcbb12b770e452701ec52896dff883b609c5fb78"
-        },
-        {
           "name": "capture.lua",
-          "block": 2,
+          "block": 1,
           "sourceFile": "examples/api/capture.lua",
-          "sha256": "7a2ad97835f9bdade5796ea62a043f7fc0f9fd3dec20dc8571b6423f1b58ae04",
-          "clipboardSha256": "df961582aee2ee7e677c22bd893c8201da40da4b1052efacb9d58a26483e0bad"
+          "sha256": "e2b8942fb0b79b53350aebd067444327ca09ff4320224c77cc1f21512e96c2ec",
+          "clipboardSha256": "51610a1dc28522a8ce04f69f582b1b2810aeca944401e73d9d3c6ca6783d2d60"
         }
       ],
       "consoleBlocks": [
         0,
-        3
+        2
       ],
       "shellRecipe": [
-        "luarocks --tree ./rocks install luv &&\n  luarocks --tree ./rocks install libtmux &&\n  eval \"$(luarocks --tree ./rocks path)\"",
-        "eval \"$(luarocks --tree ./rocks path)\" &&\n  sh run.sh capture.lua"
+        "luarocks --tree ./rocks install luv 1.52.1-0 &&\n  rocks=\"$PWD/rocks\" &&\n  (cd ../libtmux-lua && luarocks --tree \"$rocks\" make rockspecs/libtmux-scm-1.rockspec)",
+        "eval \"$(luarocks --tree ./rocks path)\" &&\n  lua capture.lua"
       ],
       "expectedOutputs": [
         [],
@@ -3945,8 +3946,1398 @@
         "3.7c"
       ],
       "copyConvention": "Source files contain LF line endings and one final newline. HTML clipboard payloads omit that final newline; both hashes are recorded. Console clipboard payloads remove the displayed dollar prompt and final newline.",
-      "verificationScope": "luarocks installs luv and libtmux from LuaRocks into the local tree (luv 1.53.0-0 and libtmux 0.1.0alpha4-1 on 2026-10-25), and the displayed launcher runs the complete program on a private daemon. All 7 programs passed on tmux 3.3a and 3.7c.",
-      "nativeReceiptSha256": "d918c604660888ae5a4d6abe1b40ba13e90140bed884a1e5dc3d2651a840f3b9"
+      "verificationScope": "The displayed setup runs in a new directory beside an exact copy of libtmux-lua at this revision named libtmux-lua: luarocks installs luv 1.52.1-0 from LuaRocks into the local tree and builds libtmux from rockspecs/libtmux-scm-1.rockspec, then the displayed command runs the complete program, which starts and stops its own private tmux server. Every program passed with its expected output on the lowest tmux release its manifest entry names and on tmux 3.7c: 3.3a for most programs, and 3.7 for read_pane_line.lua, watch_pane.lua and vote_counter.lua. Lua 5.5.1 and LuaRocks 3.13.0 on Linux aarch64; tmux 3.3a, 3.7 and 3.7c were built from source at the commits the bundle records.",
+      "nativeReceiptSha256": "5c7e789f380ee57eaf648de6d9df92bbcee38908cb9bd1bd550742d815f35a37"
+    },
+    {
+      "port": "lua",
+      "page": "ports/lua/reference/libtmux-pane-resize",
+      "symbol": "libtmux.Pane:resize",
+      "sourceRepository": "libtmux/libtmux-lua",
+      "sourceRevision": "998db0e90adb221c5d987a0b07d31255f2e48cee",
+      "sourceFile": "examples/api/resize.lua",
+      "sourceProgramId": "resize",
+      "files": [
+        {
+          "name": "resize.lua",
+          "block": 1,
+          "sourceFile": "examples/api/resize.lua",
+          "sha256": "12f07bb1293732c82b7015985a898d27d0632caced33d973a2bc911cd2b06569",
+          "clipboardSha256": "bbe3f456bfdfd4948d4033821ba4dfc0052c28230d15325c526ab43c3cd3e2e7"
+        }
+      ],
+      "consoleBlocks": [
+        0,
+        2
+      ],
+      "shellRecipe": [
+        "luarocks --tree ./rocks install luv 1.52.1-0 &&\n  rocks=\"$PWD/rocks\" &&\n  (cd ../libtmux-lua && luarocks --tree \"$rocks\" make rockspecs/libtmux-scm-1.rockspec)",
+        "eval \"$(luarocks --tree ./rocks path)\" &&\n  lua resize.lua"
+      ],
+      "expectedOutputs": [
+        [],
+        [
+          "window 100x30, pane 30 wide"
+        ]
+      ],
+      "runtime": "Lua 5.5.1; LuaRocks 3.13.0",
+      "tmuxVersions": [
+        "3.3a",
+        "3.7c"
+      ],
+      "copyConvention": "Source files contain LF line endings and one final newline. HTML clipboard payloads omit that final newline; both hashes are recorded. Console clipboard payloads remove the displayed dollar prompt and final newline.",
+      "verificationScope": "The displayed setup runs in a new directory beside an exact copy of libtmux-lua at this revision named libtmux-lua: luarocks installs luv 1.52.1-0 from LuaRocks into the local tree and builds libtmux from rockspecs/libtmux-scm-1.rockspec, then the displayed command runs the complete program, which starts and stops its own private tmux server. Every program passed with its expected output on the lowest tmux release its manifest entry names and on tmux 3.7c: 3.3a for most programs, and 3.7 for read_pane_line.lua, watch_pane.lua and vote_counter.lua. Lua 5.5.1 and LuaRocks 3.13.0 on Linux aarch64; tmux 3.3a, 3.7 and 3.7c were built from source at the commits the bundle records.",
+      "nativeReceiptSha256": "5c7e789f380ee57eaf648de6d9df92bbcee38908cb9bd1bd550742d815f35a37"
+    },
+    {
+      "port": "lua",
+      "page": "ports/lua/reference/libtmux-pane-send_keys",
+      "symbol": "libtmux.Pane:send_keys",
+      "sourceRepository": "libtmux/libtmux-lua",
+      "sourceRevision": "998db0e90adb221c5d987a0b07d31255f2e48cee",
+      "sourceFile": "examples/api/send_keys.lua",
+      "sourceProgramId": "send_keys",
+      "files": [
+        {
+          "name": "send_keys.lua",
+          "block": 1,
+          "sourceFile": "examples/api/send_keys.lua",
+          "sha256": "2bbf2723c8452287fee1b29ea8469b523c83d496686b428e96fa357a41896ac2",
+          "clipboardSha256": "931ee4ae1c8f08f67847b8ccebf175cedc4e6f11250e466924777ca91bfce9a1"
+        }
+      ],
+      "consoleBlocks": [
+        0,
+        2
+      ],
+      "shellRecipe": [
+        "luarocks --tree ./rocks install luv 1.52.1-0 &&\n  rocks=\"$PWD/rocks\" &&\n  (cd ../libtmux-lua && luarocks --tree \"$rocks\" make rockspecs/libtmux-scm-1.rockspec)",
+        "eval \"$(luarocks --tree ./rocks path)\" &&\n  lua send_keys.lua"
+      ],
+      "expectedOutputs": [
+        [],
+        [
+          "lua input ready"
+        ]
+      ],
+      "runtime": "Lua 5.5.1; LuaRocks 3.13.0",
+      "tmuxVersions": [
+        "3.3a",
+        "3.7c"
+      ],
+      "copyConvention": "Source files contain LF line endings and one final newline. HTML clipboard payloads omit that final newline; both hashes are recorded. Console clipboard payloads remove the displayed dollar prompt and final newline.",
+      "verificationScope": "The displayed setup runs in a new directory beside an exact copy of libtmux-lua at this revision named libtmux-lua: luarocks installs luv 1.52.1-0 from LuaRocks into the local tree and builds libtmux from rockspecs/libtmux-scm-1.rockspec, then the displayed command runs the complete program, which starts and stops its own private tmux server. Every program passed with its expected output on the lowest tmux release its manifest entry names and on tmux 3.7c: 3.3a for most programs, and 3.7 for read_pane_line.lua, watch_pane.lua and vote_counter.lua. Lua 5.5.1 and LuaRocks 3.13.0 on Linux aarch64; tmux 3.3a, 3.7 and 3.7c were built from source at the commits the bundle records.",
+      "nativeReceiptSha256": "5c7e789f380ee57eaf648de6d9df92bbcee38908cb9bd1bd550742d815f35a37"
+    },
+    {
+      "port": "lua",
+      "page": "ports/lua/reference/libtmux-pane-send_text",
+      "symbol": "libtmux.Pane:send_text",
+      "sourceRepository": "libtmux/libtmux-lua",
+      "sourceRevision": "998db0e90adb221c5d987a0b07d31255f2e48cee",
+      "sourceFile": "examples/api/send_keys.lua",
+      "sourceProgramId": "send_keys",
+      "files": [
+        {
+          "name": "send_keys.lua",
+          "block": 1,
+          "sourceFile": "examples/api/send_keys.lua",
+          "sha256": "2bbf2723c8452287fee1b29ea8469b523c83d496686b428e96fa357a41896ac2",
+          "clipboardSha256": "931ee4ae1c8f08f67847b8ccebf175cedc4e6f11250e466924777ca91bfce9a1"
+        }
+      ],
+      "consoleBlocks": [
+        0,
+        2
+      ],
+      "shellRecipe": [
+        "luarocks --tree ./rocks install luv 1.52.1-0 &&\n  rocks=\"$PWD/rocks\" &&\n  (cd ../libtmux-lua && luarocks --tree \"$rocks\" make rockspecs/libtmux-scm-1.rockspec)",
+        "eval \"$(luarocks --tree ./rocks path)\" &&\n  lua send_keys.lua"
+      ],
+      "expectedOutputs": [
+        [],
+        [
+          "lua input ready"
+        ]
+      ],
+      "runtime": "Lua 5.5.1; LuaRocks 3.13.0",
+      "tmuxVersions": [
+        "3.3a",
+        "3.7c"
+      ],
+      "copyConvention": "Source files contain LF line endings and one final newline. HTML clipboard payloads omit that final newline; both hashes are recorded. Console clipboard payloads remove the displayed dollar prompt and final newline.",
+      "verificationScope": "The displayed setup runs in a new directory beside an exact copy of libtmux-lua at this revision named libtmux-lua: luarocks installs luv 1.52.1-0 from LuaRocks into the local tree and builds libtmux from rockspecs/libtmux-scm-1.rockspec, then the displayed command runs the complete program, which starts and stops its own private tmux server. Every program passed with its expected output on the lowest tmux release its manifest entry names and on tmux 3.7c: 3.3a for most programs, and 3.7 for read_pane_line.lua, watch_pane.lua and vote_counter.lua. Lua 5.5.1 and LuaRocks 3.13.0 on Linux aarch64; tmux 3.3a, 3.7 and 3.7c were built from source at the commits the bundle records.",
+      "nativeReceiptSha256": "5c7e789f380ee57eaf648de6d9df92bbcee38908cb9bd1bd550742d815f35a37"
+    },
+    {
+      "port": "lua",
+      "page": "ports/lua/reference/libtmux-pane-wait_for_text",
+      "symbol": "libtmux.Pane:wait_for_text",
+      "sourceRepository": "libtmux/libtmux-lua",
+      "sourceRevision": "998db0e90adb221c5d987a0b07d31255f2e48cee",
+      "sourceFile": "examples/api/wait_for_text.lua",
+      "sourceProgramId": "wait_for_text",
+      "files": [
+        {
+          "name": "wait_for_text.lua",
+          "block": 1,
+          "sourceFile": "examples/api/wait_for_text.lua",
+          "sha256": "4f05db1b6e2192c4db5d5249036121e2e70c87333b62269e7e92588e24089d2e",
+          "clipboardSha256": "caf4bb24681ef6eacd31d1de2f30c3454aeb100fea5d67313855213e07656b31"
+        }
+      ],
+      "consoleBlocks": [
+        0,
+        2
+      ],
+      "shellRecipe": [
+        "luarocks --tree ./rocks install luv 1.52.1-0 &&\n  rocks=\"$PWD/rocks\" &&\n  (cd ../libtmux-lua && luarocks --tree \"$rocks\" make rockspecs/libtmux-scm-1.rockspec)",
+        "eval \"$(luarocks --tree ./rocks path)\" &&\n  lua wait_for_text.lua"
+      ],
+      "expectedOutputs": [
+        [],
+        [
+          "lua wait ready"
+        ]
+      ],
+      "runtime": "Lua 5.5.1; LuaRocks 3.13.0",
+      "tmuxVersions": [
+        "3.3a",
+        "3.7c"
+      ],
+      "copyConvention": "Source files contain LF line endings and one final newline. HTML clipboard payloads omit that final newline; both hashes are recorded. Console clipboard payloads remove the displayed dollar prompt and final newline.",
+      "verificationScope": "The displayed setup runs in a new directory beside an exact copy of libtmux-lua at this revision named libtmux-lua: luarocks installs luv 1.52.1-0 from LuaRocks into the local tree and builds libtmux from rockspecs/libtmux-scm-1.rockspec, then the displayed command runs the complete program, which starts and stops its own private tmux server. Every program passed with its expected output on the lowest tmux release its manifest entry names and on tmux 3.7c: 3.3a for most programs, and 3.7 for read_pane_line.lua, watch_pane.lua and vote_counter.lua. Lua 5.5.1 and LuaRocks 3.13.0 on Linux aarch64; tmux 3.3a, 3.7 and 3.7c were built from source at the commits the bundle records.",
+      "nativeReceiptSha256": "5c7e789f380ee57eaf648de6d9df92bbcee38908cb9bd1bd550742d815f35a37"
+    },
+    {
+      "port": "lua",
+      "page": "ports/lua/reference/libtmux-program-reference",
+      "symbol": "libtmux.Program:reference",
+      "sourceRepository": "libtmux/libtmux-lua",
+      "sourceRevision": "998db0e90adb221c5d987a0b07d31255f2e48cee",
+      "sourceFile": "examples/api/owned_program.lua",
+      "sourceProgramId": "owned_program",
+      "files": [
+        {
+          "name": "owned_program.lua",
+          "block": 1,
+          "sourceFile": "examples/api/owned_program.lua",
+          "sha256": "2932c9966c4816d11d7c03246ac50922748a5252329158b01da41614d87b476e",
+          "clipboardSha256": "77855d87f0799d1f66750eb9567d2ce3c5c2b129015387af3a08010e67ed2d3e"
+        }
+      ],
+      "consoleBlocks": [
+        0,
+        2
+      ],
+      "shellRecipe": [
+        "luarocks --tree ./rocks install luv 1.52.1-0 &&\n  rocks=\"$PWD/rocks\" &&\n  (cd ../libtmux-lua && luarocks --tree \"$rocks\" make rockspecs/libtmux-scm-1.rockspec)",
+        "eval \"$(luarocks --tree ./rocks path)\" &&\n  lua owned_program.lua"
+      ],
+      "expectedOutputs": [
+        [],
+        [
+          "answer=42 (exit 7)",
+          "received: [draft] (signal 15, pane closed)",
+          "deadline_exceeded, pane closed"
+        ]
+      ],
+      "runtime": "Lua 5.5.1; LuaRocks 3.13.0",
+      "tmuxVersions": [
+        "3.3a",
+        "3.7c"
+      ],
+      "copyConvention": "Source files contain LF line endings and one final newline. HTML clipboard payloads omit that final newline; both hashes are recorded. Console clipboard payloads remove the displayed dollar prompt and final newline.",
+      "verificationScope": "The displayed setup runs in a new directory beside an exact copy of libtmux-lua at this revision named libtmux-lua: luarocks installs luv 1.52.1-0 from LuaRocks into the local tree and builds libtmux from rockspecs/libtmux-scm-1.rockspec, then the displayed command runs the complete program, which starts and stops its own private tmux server. Every program passed with its expected output on the lowest tmux release its manifest entry names and on tmux 3.7c: 3.3a for most programs, and 3.7 for read_pane_line.lua, watch_pane.lua and vote_counter.lua. Lua 5.5.1 and LuaRocks 3.13.0 on Linux aarch64; tmux 3.3a, 3.7 and 3.7c were built from source at the commits the bundle records.",
+      "nativeReceiptSha256": "5c7e789f380ee57eaf648de6d9df92bbcee38908cb9bd1bd550742d815f35a37"
+    },
+    {
+      "port": "lua",
+      "page": "ports/lua/reference/libtmux-program-screen",
+      "symbol": "libtmux.Program:screen",
+      "sourceRepository": "libtmux/libtmux-lua",
+      "sourceRevision": "998db0e90adb221c5d987a0b07d31255f2e48cee",
+      "sourceFile": "examples/api/owned_program.lua",
+      "sourceProgramId": "owned_program",
+      "files": [
+        {
+          "name": "owned_program.lua",
+          "block": 1,
+          "sourceFile": "examples/api/owned_program.lua",
+          "sha256": "2932c9966c4816d11d7c03246ac50922748a5252329158b01da41614d87b476e",
+          "clipboardSha256": "77855d87f0799d1f66750eb9567d2ce3c5c2b129015387af3a08010e67ed2d3e"
+        }
+      ],
+      "consoleBlocks": [
+        0,
+        2
+      ],
+      "shellRecipe": [
+        "luarocks --tree ./rocks install luv 1.52.1-0 &&\n  rocks=\"$PWD/rocks\" &&\n  (cd ../libtmux-lua && luarocks --tree \"$rocks\" make rockspecs/libtmux-scm-1.rockspec)",
+        "eval \"$(luarocks --tree ./rocks path)\" &&\n  lua owned_program.lua"
+      ],
+      "expectedOutputs": [
+        [],
+        [
+          "answer=42 (exit 7)",
+          "received: [draft] (signal 15, pane closed)",
+          "deadline_exceeded, pane closed"
+        ]
+      ],
+      "runtime": "Lua 5.5.1; LuaRocks 3.13.0",
+      "tmuxVersions": [
+        "3.3a",
+        "3.7c"
+      ],
+      "copyConvention": "Source files contain LF line endings and one final newline. HTML clipboard payloads omit that final newline; both hashes are recorded. Console clipboard payloads remove the displayed dollar prompt and final newline.",
+      "verificationScope": "The displayed setup runs in a new directory beside an exact copy of libtmux-lua at this revision named libtmux-lua: luarocks installs luv 1.52.1-0 from LuaRocks into the local tree and builds libtmux from rockspecs/libtmux-scm-1.rockspec, then the displayed command runs the complete program, which starts and stops its own private tmux server. Every program passed with its expected output on the lowest tmux release its manifest entry names and on tmux 3.7c: 3.3a for most programs, and 3.7 for read_pane_line.lua, watch_pane.lua and vote_counter.lua. Lua 5.5.1 and LuaRocks 3.13.0 on Linux aarch64; tmux 3.3a, 3.7 and 3.7c were built from source at the commits the bundle records.",
+      "nativeReceiptSha256": "5c7e789f380ee57eaf648de6d9df92bbcee38908cb9bd1bd550742d815f35a37"
+    },
+    {
+      "port": "lua",
+      "page": "ports/lua/reference/libtmux-program-send_keys",
+      "symbol": "libtmux.Program:send_keys",
+      "sourceRepository": "libtmux/libtmux-lua",
+      "sourceRevision": "998db0e90adb221c5d987a0b07d31255f2e48cee",
+      "sourceFile": "examples/api/owned_program.lua",
+      "sourceProgramId": "owned_program",
+      "files": [
+        {
+          "name": "owned_program.lua",
+          "block": 1,
+          "sourceFile": "examples/api/owned_program.lua",
+          "sha256": "2932c9966c4816d11d7c03246ac50922748a5252329158b01da41614d87b476e",
+          "clipboardSha256": "77855d87f0799d1f66750eb9567d2ce3c5c2b129015387af3a08010e67ed2d3e"
+        }
+      ],
+      "consoleBlocks": [
+        0,
+        2
+      ],
+      "shellRecipe": [
+        "luarocks --tree ./rocks install luv 1.52.1-0 &&\n  rocks=\"$PWD/rocks\" &&\n  (cd ../libtmux-lua && luarocks --tree \"$rocks\" make rockspecs/libtmux-scm-1.rockspec)",
+        "eval \"$(luarocks --tree ./rocks path)\" &&\n  lua owned_program.lua"
+      ],
+      "expectedOutputs": [
+        [],
+        [
+          "answer=42 (exit 7)",
+          "received: [draft] (signal 15, pane closed)",
+          "deadline_exceeded, pane closed"
+        ]
+      ],
+      "runtime": "Lua 5.5.1; LuaRocks 3.13.0",
+      "tmuxVersions": [
+        "3.3a",
+        "3.7c"
+      ],
+      "copyConvention": "Source files contain LF line endings and one final newline. HTML clipboard payloads omit that final newline; both hashes are recorded. Console clipboard payloads remove the displayed dollar prompt and final newline.",
+      "verificationScope": "The displayed setup runs in a new directory beside an exact copy of libtmux-lua at this revision named libtmux-lua: luarocks installs luv 1.52.1-0 from LuaRocks into the local tree and builds libtmux from rockspecs/libtmux-scm-1.rockspec, then the displayed command runs the complete program, which starts and stops its own private tmux server. Every program passed with its expected output on the lowest tmux release its manifest entry names and on tmux 3.7c: 3.3a for most programs, and 3.7 for read_pane_line.lua, watch_pane.lua and vote_counter.lua. Lua 5.5.1 and LuaRocks 3.13.0 on Linux aarch64; tmux 3.3a, 3.7 and 3.7c were built from source at the commits the bundle records.",
+      "nativeReceiptSha256": "5c7e789f380ee57eaf648de6d9df92bbcee38908cb9bd1bd550742d815f35a37"
+    },
+    {
+      "port": "lua",
+      "page": "ports/lua/reference/libtmux-program-send_text",
+      "symbol": "libtmux.Program:send_text",
+      "sourceRepository": "libtmux/libtmux-lua",
+      "sourceRevision": "998db0e90adb221c5d987a0b07d31255f2e48cee",
+      "sourceFile": "examples/api/owned_program.lua",
+      "sourceProgramId": "owned_program",
+      "files": [
+        {
+          "name": "owned_program.lua",
+          "block": 1,
+          "sourceFile": "examples/api/owned_program.lua",
+          "sha256": "2932c9966c4816d11d7c03246ac50922748a5252329158b01da41614d87b476e",
+          "clipboardSha256": "77855d87f0799d1f66750eb9567d2ce3c5c2b129015387af3a08010e67ed2d3e"
+        }
+      ],
+      "consoleBlocks": [
+        0,
+        2
+      ],
+      "shellRecipe": [
+        "luarocks --tree ./rocks install luv 1.52.1-0 &&\n  rocks=\"$PWD/rocks\" &&\n  (cd ../libtmux-lua && luarocks --tree \"$rocks\" make rockspecs/libtmux-scm-1.rockspec)",
+        "eval \"$(luarocks --tree ./rocks path)\" &&\n  lua owned_program.lua"
+      ],
+      "expectedOutputs": [
+        [],
+        [
+          "answer=42 (exit 7)",
+          "received: [draft] (signal 15, pane closed)",
+          "deadline_exceeded, pane closed"
+        ]
+      ],
+      "runtime": "Lua 5.5.1; LuaRocks 3.13.0",
+      "tmuxVersions": [
+        "3.3a",
+        "3.7c"
+      ],
+      "copyConvention": "Source files contain LF line endings and one final newline. HTML clipboard payloads omit that final newline; both hashes are recorded. Console clipboard payloads remove the displayed dollar prompt and final newline.",
+      "verificationScope": "The displayed setup runs in a new directory beside an exact copy of libtmux-lua at this revision named libtmux-lua: luarocks installs luv 1.52.1-0 from LuaRocks into the local tree and builds libtmux from rockspecs/libtmux-scm-1.rockspec, then the displayed command runs the complete program, which starts and stops its own private tmux server. Every program passed with its expected output on the lowest tmux release its manifest entry names and on tmux 3.7c: 3.3a for most programs, and 3.7 for read_pane_line.lua, watch_pane.lua and vote_counter.lua. Lua 5.5.1 and LuaRocks 3.13.0 on Linux aarch64; tmux 3.3a, 3.7 and 3.7c were built from source at the commits the bundle records.",
+      "nativeReceiptSha256": "5c7e789f380ee57eaf648de6d9df92bbcee38908cb9bd1bd550742d815f35a37"
+    },
+    {
+      "port": "lua",
+      "page": "ports/lua/reference/libtmux-program-stop",
+      "symbol": "libtmux.Program:stop",
+      "sourceRepository": "libtmux/libtmux-lua",
+      "sourceRevision": "998db0e90adb221c5d987a0b07d31255f2e48cee",
+      "sourceFile": "examples/api/owned_program.lua",
+      "sourceProgramId": "owned_program",
+      "files": [
+        {
+          "name": "owned_program.lua",
+          "block": 1,
+          "sourceFile": "examples/api/owned_program.lua",
+          "sha256": "2932c9966c4816d11d7c03246ac50922748a5252329158b01da41614d87b476e",
+          "clipboardSha256": "77855d87f0799d1f66750eb9567d2ce3c5c2b129015387af3a08010e67ed2d3e"
+        }
+      ],
+      "consoleBlocks": [
+        0,
+        2
+      ],
+      "shellRecipe": [
+        "luarocks --tree ./rocks install luv 1.52.1-0 &&\n  rocks=\"$PWD/rocks\" &&\n  (cd ../libtmux-lua && luarocks --tree \"$rocks\" make rockspecs/libtmux-scm-1.rockspec)",
+        "eval \"$(luarocks --tree ./rocks path)\" &&\n  lua owned_program.lua"
+      ],
+      "expectedOutputs": [
+        [],
+        [
+          "answer=42 (exit 7)",
+          "received: [draft] (signal 15, pane closed)",
+          "deadline_exceeded, pane closed"
+        ]
+      ],
+      "runtime": "Lua 5.5.1; LuaRocks 3.13.0",
+      "tmuxVersions": [
+        "3.3a",
+        "3.7c"
+      ],
+      "copyConvention": "Source files contain LF line endings and one final newline. HTML clipboard payloads omit that final newline; both hashes are recorded. Console clipboard payloads remove the displayed dollar prompt and final newline.",
+      "verificationScope": "The displayed setup runs in a new directory beside an exact copy of libtmux-lua at this revision named libtmux-lua: luarocks installs luv 1.52.1-0 from LuaRocks into the local tree and builds libtmux from rockspecs/libtmux-scm-1.rockspec, then the displayed command runs the complete program, which starts and stops its own private tmux server. Every program passed with its expected output on the lowest tmux release its manifest entry names and on tmux 3.7c: 3.3a for most programs, and 3.7 for read_pane_line.lua, watch_pane.lua and vote_counter.lua. Lua 5.5.1 and LuaRocks 3.13.0 on Linux aarch64; tmux 3.3a, 3.7 and 3.7c were built from source at the commits the bundle records.",
+      "nativeReceiptSha256": "5c7e789f380ee57eaf648de6d9df92bbcee38908cb9bd1bd550742d815f35a37"
+    },
+    {
+      "port": "lua",
+      "page": "ports/lua/reference/libtmux-program-wait",
+      "symbol": "libtmux.Program:wait",
+      "sourceRepository": "libtmux/libtmux-lua",
+      "sourceRevision": "998db0e90adb221c5d987a0b07d31255f2e48cee",
+      "sourceFile": "examples/api/owned_program.lua",
+      "sourceProgramId": "owned_program",
+      "files": [
+        {
+          "name": "owned_program.lua",
+          "block": 1,
+          "sourceFile": "examples/api/owned_program.lua",
+          "sha256": "2932c9966c4816d11d7c03246ac50922748a5252329158b01da41614d87b476e",
+          "clipboardSha256": "77855d87f0799d1f66750eb9567d2ce3c5c2b129015387af3a08010e67ed2d3e"
+        }
+      ],
+      "consoleBlocks": [
+        0,
+        2
+      ],
+      "shellRecipe": [
+        "luarocks --tree ./rocks install luv 1.52.1-0 &&\n  rocks=\"$PWD/rocks\" &&\n  (cd ../libtmux-lua && luarocks --tree \"$rocks\" make rockspecs/libtmux-scm-1.rockspec)",
+        "eval \"$(luarocks --tree ./rocks path)\" &&\n  lua owned_program.lua"
+      ],
+      "expectedOutputs": [
+        [],
+        [
+          "answer=42 (exit 7)",
+          "received: [draft] (signal 15, pane closed)",
+          "deadline_exceeded, pane closed"
+        ]
+      ],
+      "runtime": "Lua 5.5.1; LuaRocks 3.13.0",
+      "tmuxVersions": [
+        "3.3a",
+        "3.7c"
+      ],
+      "copyConvention": "Source files contain LF line endings and one final newline. HTML clipboard payloads omit that final newline; both hashes are recorded. Console clipboard payloads remove the displayed dollar prompt and final newline.",
+      "verificationScope": "The displayed setup runs in a new directory beside an exact copy of libtmux-lua at this revision named libtmux-lua: luarocks installs luv 1.52.1-0 from LuaRocks into the local tree and builds libtmux from rockspecs/libtmux-scm-1.rockspec, then the displayed command runs the complete program, which starts and stops its own private tmux server. Every program passed with its expected output on the lowest tmux release its manifest entry names and on tmux 3.7c: 3.3a for most programs, and 3.7 for read_pane_line.lua, watch_pane.lua and vote_counter.lua. Lua 5.5.1 and LuaRocks 3.13.0 on Linux aarch64; tmux 3.3a, 3.7 and 3.7c were built from source at the commits the bundle records.",
+      "nativeReceiptSha256": "5c7e789f380ee57eaf648de6d9df92bbcee38908cb9bd1bd550742d815f35a37"
+    },
+    {
+      "port": "lua",
+      "page": "ports/lua/reference/libtmux-runtime-connect",
+      "symbol": "libtmux.Runtime:connect",
+      "sourceRepository": "libtmux/libtmux-lua",
+      "sourceRevision": "998db0e90adb221c5d987a0b07d31255f2e48cee",
+      "sourceFile": "examples/api/connect.lua",
+      "sourceProgramId": "connect",
+      "files": [
+        {
+          "name": "connect.lua",
+          "block": 1,
+          "sourceFile": "examples/api/connect.lua",
+          "sha256": "e0187af17935d5a6b983b54efaca66d436d1cfa17db26137228a686627d6939f",
+          "clipboardSha256": "b1cd36667e638385228fdc46da23b739ebb30801347cb090b3bb1407825df18c"
+        }
+      ],
+      "consoleBlocks": [
+        0,
+        2
+      ],
+      "shellRecipe": [
+        "luarocks --tree ./rocks install luv 1.52.1-0 &&\n  rocks=\"$PWD/rocks\" &&\n  (cd ../libtmux-lua && luarocks --tree \"$rocks\" make rockspecs/libtmux-scm-1.rockspec)",
+        "eval \"$(luarocks --tree ./rocks path)\" &&\n  lua connect.lua"
+      ],
+      "expectedOutputs": [
+        [],
+        [
+          "work"
+        ]
+      ],
+      "runtime": "Lua 5.5.1; LuaRocks 3.13.0",
+      "tmuxVersions": [
+        "3.3a",
+        "3.7c"
+      ],
+      "copyConvention": "Source files contain LF line endings and one final newline. HTML clipboard payloads omit that final newline; both hashes are recorded. Console clipboard payloads remove the displayed dollar prompt and final newline.",
+      "verificationScope": "The displayed setup runs in a new directory beside an exact copy of libtmux-lua at this revision named libtmux-lua: luarocks installs luv 1.52.1-0 from LuaRocks into the local tree and builds libtmux from rockspecs/libtmux-scm-1.rockspec, then the displayed command runs the complete program, which starts and stops its own private tmux server. Every program passed with its expected output on the lowest tmux release its manifest entry names and on tmux 3.7c: 3.3a for most programs, and 3.7 for read_pane_line.lua, watch_pane.lua and vote_counter.lua. Lua 5.5.1 and LuaRocks 3.13.0 on Linux aarch64; tmux 3.3a, 3.7 and 3.7c were built from source at the commits the bundle records.",
+      "nativeReceiptSha256": "5c7e789f380ee57eaf648de6d9df92bbcee38908cb9bd1bd550742d815f35a37"
+    },
+    {
+      "port": "lua",
+      "page": "ports/lua/reference/libtmux-runtime-start_server",
+      "symbol": "libtmux.Runtime:start_server",
+      "sourceRepository": "libtmux/libtmux-lua",
+      "sourceRevision": "998db0e90adb221c5d987a0b07d31255f2e48cee",
+      "sourceFile": "examples/api/start_server.lua",
+      "sourceProgramId": "start_server",
+      "files": [
+        {
+          "name": "start_server.lua",
+          "block": 1,
+          "sourceFile": "examples/api/start_server.lua",
+          "sha256": "d86ddc6261d5c18677a1db49aeb793279f99caa7b67bf323470a037e75eb881d",
+          "clipboardSha256": "a2d7cdd5375515eafa45d58bf281d41b0d46df09b649b47b1ceb981c9ee03073"
+        }
+      ],
+      "consoleBlocks": [
+        0,
+        2
+      ],
+      "shellRecipe": [
+        "luarocks --tree ./rocks install luv 1.52.1-0 &&\n  rocks=\"$PWD/rocks\" &&\n  (cd ../libtmux-lua && luarocks --tree \"$rocks\" make rockspecs/libtmux-scm-1.rockspec)",
+        "eval \"$(luarocks --tree ./rocks path)\" &&\n  lua start_server.lua"
+      ],
+      "expectedOutputs": [
+        [],
+        [
+          "sessions: 0, then 1"
+        ]
+      ],
+      "runtime": "Lua 5.5.1; LuaRocks 3.13.0",
+      "tmuxVersions": [
+        "3.3a",
+        "3.7c"
+      ],
+      "copyConvention": "Source files contain LF line endings and one final newline. HTML clipboard payloads omit that final newline; both hashes are recorded. Console clipboard payloads remove the displayed dollar prompt and final newline.",
+      "verificationScope": "The displayed setup runs in a new directory beside an exact copy of libtmux-lua at this revision named libtmux-lua: luarocks installs luv 1.52.1-0 from LuaRocks into the local tree and builds libtmux from rockspecs/libtmux-scm-1.rockspec, then the displayed command runs the complete program, which starts and stops its own private tmux server. Every program passed with its expected output on the lowest tmux release its manifest entry names and on tmux 3.7c: 3.3a for most programs, and 3.7 for read_pane_line.lua, watch_pane.lua and vote_counter.lua. Lua 5.5.1 and LuaRocks 3.13.0 on Linux aarch64; tmux 3.3a, 3.7 and 3.7c were built from source at the commits the bundle records.",
+      "nativeReceiptSha256": "5c7e789f380ee57eaf648de6d9df92bbcee38908cb9bd1bd550742d815f35a37"
+    },
+    {
+      "port": "lua",
+      "page": "ports/lua/reference/libtmux-runtime-with_server",
+      "symbol": "libtmux.Runtime:with_server",
+      "sourceRepository": "libtmux/libtmux-lua",
+      "sourceRevision": "998db0e90adb221c5d987a0b07d31255f2e48cee",
+      "sourceFile": "examples/api/with_server.lua",
+      "sourceProgramId": "with_server",
+      "files": [
+        {
+          "name": "with_server.lua",
+          "block": 1,
+          "sourceFile": "examples/api/with_server.lua",
+          "sha256": "ffb2891d9b48053afca183081749defc2381978d26c00ac5f72c2a8110e968b0",
+          "clipboardSha256": "98205c49092f169a081612ce4800833ce965268931c48c3dadf155deef4a5898"
+        }
+      ],
+      "consoleBlocks": [
+        0,
+        2
+      ],
+      "shellRecipe": [
+        "luarocks --tree ./rocks install luv 1.52.1-0 &&\n  rocks=\"$PWD/rocks\" &&\n  (cd ../libtmux-lua && luarocks --tree \"$rocks\" make rockspecs/libtmux-scm-1.rockspec)",
+        "eval \"$(luarocks --tree ./rocks path)\" &&\n  lua with_server.lua"
+      ],
+      "expectedOutputs": [
+        [],
+        [
+          "sessions: 1"
+        ]
+      ],
+      "runtime": "Lua 5.5.1; LuaRocks 3.13.0",
+      "tmuxVersions": [
+        "3.3a",
+        "3.7c"
+      ],
+      "copyConvention": "Source files contain LF line endings and one final newline. HTML clipboard payloads omit that final newline; both hashes are recorded. Console clipboard payloads remove the displayed dollar prompt and final newline.",
+      "verificationScope": "The displayed setup runs in a new directory beside an exact copy of libtmux-lua at this revision named libtmux-lua: luarocks installs luv 1.52.1-0 from LuaRocks into the local tree and builds libtmux from rockspecs/libtmux-scm-1.rockspec, then the displayed command runs the complete program, which starts and stops its own private tmux server. Every program passed with its expected output on the lowest tmux release its manifest entry names and on tmux 3.7c: 3.3a for most programs, and 3.7 for read_pane_line.lua, watch_pane.lua and vote_counter.lua. Lua 5.5.1 and LuaRocks 3.13.0 on Linux aarch64; tmux 3.3a, 3.7 and 3.7c were built from source at the commits the bundle records.",
+      "nativeReceiptSha256": "5c7e789f380ee57eaf648de6d9df92bbcee38908cb9bd1bd550742d815f35a37"
+    },
+    {
+      "port": "lua",
+      "page": "ports/lua/reference/libtmux-server-capabilities",
+      "symbol": "libtmux.Server:capabilities",
+      "sourceRepository": "libtmux/libtmux-lua",
+      "sourceRevision": "998db0e90adb221c5d987a0b07d31255f2e48cee",
+      "sourceFile": "examples/api/capabilities.lua",
+      "sourceProgramId": "capabilities",
+      "files": [
+        {
+          "name": "capabilities.lua",
+          "block": 1,
+          "sourceFile": "examples/api/capabilities.lua",
+          "sha256": "29a03bdfef4c42b1786182ed1a5ea8f4f11a94fe7f6c493c3b68cc192840e159",
+          "clipboardSha256": "a41f59e4fa5023b6e3ae54620f4cc4d7cbf6cce9889ac8eb2e9075c292149cb9"
+        }
+      ],
+      "consoleBlocks": [
+        0,
+        2
+      ],
+      "shellRecipe": [
+        "luarocks --tree ./rocks install luv 1.52.1-0 &&\n  rocks=\"$PWD/rocks\" &&\n  (cd ../libtmux-lua && luarocks --tree \"$rocks\" make rockspecs/libtmux-scm-1.rockspec)",
+        "eval \"$(luarocks --tree ./rocks path)\" &&\n  lua capabilities.lua"
+      ],
+      "expectedOutputs": [
+        [],
+        [
+          "named deletion requires: 3.4",
+          "daemon decision checked"
+        ]
+      ],
+      "runtime": "Lua 5.5.1; LuaRocks 3.13.0",
+      "tmuxVersions": [
+        "3.3a",
+        "3.7c"
+      ],
+      "copyConvention": "Source files contain LF line endings and one final newline. HTML clipboard payloads omit that final newline; both hashes are recorded. Console clipboard payloads remove the displayed dollar prompt and final newline.",
+      "verificationScope": "The displayed setup runs in a new directory beside an exact copy of libtmux-lua at this revision named libtmux-lua: luarocks installs luv 1.52.1-0 from LuaRocks into the local tree and builds libtmux from rockspecs/libtmux-scm-1.rockspec, then the displayed command runs the complete program, which starts and stops its own private tmux server. Every program passed with its expected output on the lowest tmux release its manifest entry names and on tmux 3.7c: 3.3a for most programs, and 3.7 for read_pane_line.lua, watch_pane.lua and vote_counter.lua. Lua 5.5.1 and LuaRocks 3.13.0 on Linux aarch64; tmux 3.3a, 3.7 and 3.7c were built from source at the commits the bundle records.",
+      "nativeReceiptSha256": "5c7e789f380ee57eaf648de6d9df92bbcee38908cb9bd1bd550742d815f35a37"
+    },
+    {
+      "port": "lua",
+      "page": "ports/lua/reference/libtmux-server-explain_panes",
+      "symbol": "libtmux.Server:explain_panes",
+      "sourceRepository": "libtmux/libtmux-lua",
+      "sourceRevision": "998db0e90adb221c5d987a0b07d31255f2e48cee",
+      "sourceFile": "examples/api/explain.lua",
+      "sourceProgramId": "explain",
+      "files": [
+        {
+          "name": "explain.lua",
+          "block": 1,
+          "sourceFile": "examples/api/explain.lua",
+          "sha256": "99aa3a5c2f050df55531d3df9a4019af923ab1a7bc27f1c4be399dd628c9d80e",
+          "clipboardSha256": "59abcea7fc1b6611df0197457f988722a4c6713308095d5e4cadc26e853ee6d6"
+        }
+      ],
+      "consoleBlocks": [
+        0,
+        2
+      ],
+      "shellRecipe": [
+        "luarocks --tree ./rocks install luv 1.52.1-0 &&\n  rocks=\"$PWD/rocks\" &&\n  (cd ../libtmux-lua && luarocks --tree \"$rocks\" make rockspecs/libtmux-scm-1.rockspec)",
+        "eval \"$(luarocks --tree ./rocks path)\" &&\n  lua explain.lua"
+      ],
+      "expectedOutputs": [
+        [],
+        [
+          "never: 6 tmux commands, filter none",
+          "  local: $ (pushdown_disabled)",
+          "auto: 7 tmux commands, filter #{==:#{pane_active},1}",
+          "  local: $.current_command.eq (nullable_field_remains_local)"
+        ]
+      ],
+      "runtime": "Lua 5.5.1; LuaRocks 3.13.0",
+      "tmuxVersions": [
+        "3.3a",
+        "3.7c"
+      ],
+      "copyConvention": "Source files contain LF line endings and one final newline. HTML clipboard payloads omit that final newline; both hashes are recorded. Console clipboard payloads remove the displayed dollar prompt and final newline.",
+      "verificationScope": "The displayed setup runs in a new directory beside an exact copy of libtmux-lua at this revision named libtmux-lua: luarocks installs luv 1.52.1-0 from LuaRocks into the local tree and builds libtmux from rockspecs/libtmux-scm-1.rockspec, then the displayed command runs the complete program, which starts and stops its own private tmux server. Every program passed with its expected output on the lowest tmux release its manifest entry names and on tmux 3.7c: 3.3a for most programs, and 3.7 for read_pane_line.lua, watch_pane.lua and vote_counter.lua. Lua 5.5.1 and LuaRocks 3.13.0 on Linux aarch64; tmux 3.3a, 3.7 and 3.7c were built from source at the commits the bundle records.",
+      "nativeReceiptSha256": "5c7e789f380ee57eaf648de6d9df92bbcee38908cb9bd1bd550742d815f35a37"
+    },
+    {
+      "port": "lua",
+      "page": "ports/lua/reference/libtmux-server-group",
+      "symbol": "libtmux.Server:group",
+      "sourceRepository": "libtmux/libtmux-lua",
+      "sourceRevision": "998db0e90adb221c5d987a0b07d31255f2e48cee",
+      "sourceFile": "examples/api/group.lua",
+      "sourceProgramId": "group",
+      "files": [
+        {
+          "name": "group.lua",
+          "block": 1,
+          "sourceFile": "examples/api/group.lua",
+          "sha256": "119449e05eb730dbeccfe257277aff8b65f1d882f397b3eba9a0e8361744cd10",
+          "clipboardSha256": "96ce5950a07da4eaf0fac493a860e4f56249dbd6285d6b3ad41ea5d43e19f034"
+        }
+      ],
+      "consoleBlocks": [
+        0,
+        2
+      ],
+      "shellRecipe": [
+        "luarocks --tree ./rocks install luv 1.52.1-0 &&\n  rocks=\"$PWD/rocks\" &&\n  (cd ../libtmux-lua && luarocks --tree \"$rocks\" make rockspecs/libtmux-scm-1.rockspec)",
+        "eval \"$(luarocks --tree ./rocks path)\" &&\n  lua group.lua"
+      ],
+      "expectedOutputs": [
+        [],
+        [
+          "windows: main, build, test"
+        ]
+      ],
+      "runtime": "Lua 5.5.1; LuaRocks 3.13.0",
+      "tmuxVersions": [
+        "3.3a",
+        "3.7c"
+      ],
+      "copyConvention": "Source files contain LF line endings and one final newline. HTML clipboard payloads omit that final newline; both hashes are recorded. Console clipboard payloads remove the displayed dollar prompt and final newline.",
+      "verificationScope": "The displayed setup runs in a new directory beside an exact copy of libtmux-lua at this revision named libtmux-lua: luarocks installs luv 1.52.1-0 from LuaRocks into the local tree and builds libtmux from rockspecs/libtmux-scm-1.rockspec, then the displayed command runs the complete program, which starts and stops its own private tmux server. Every program passed with its expected output on the lowest tmux release its manifest entry names and on tmux 3.7c: 3.3a for most programs, and 3.7 for read_pane_line.lua, watch_pane.lua and vote_counter.lua. Lua 5.5.1 and LuaRocks 3.13.0 on Linux aarch64; tmux 3.3a, 3.7 and 3.7c were built from source at the commits the bundle records.",
+      "nativeReceiptSha256": "5c7e789f380ee57eaf648de6d9df92bbcee38908cb9bd1bd550742d815f35a37"
+    },
+    {
+      "port": "lua",
+      "page": "ports/lua/reference/libtmux-server-new_session",
+      "symbol": "libtmux.Server:new_session",
+      "sourceRepository": "libtmux/libtmux-lua",
+      "sourceRevision": "998db0e90adb221c5d987a0b07d31255f2e48cee",
+      "sourceFile": "examples/api/new_session.lua",
+      "sourceProgramId": "new_session",
+      "files": [
+        {
+          "name": "new_session.lua",
+          "block": 1,
+          "sourceFile": "examples/api/new_session.lua",
+          "sha256": "3f31c3719969b7096c92457abfd91a8ff9be72c368204eb271aa4821901fe757",
+          "clipboardSha256": "5d69262e92007a205232cd0acdba8e8023504a54acde2ba7a417ab98dfd7701f"
+        }
+      ],
+      "consoleBlocks": [
+        0,
+        2
+      ],
+      "shellRecipe": [
+        "luarocks --tree ./rocks install luv 1.52.1-0 &&\n  rocks=\"$PWD/rocks\" &&\n  (cd ../libtmux-lua && luarocks --tree \"$rocks\" make rockspecs/libtmux-scm-1.rockspec)",
+        "eval \"$(luarocks --tree ./rocks path)\" &&\n  lua new_session.lua"
+      ],
+      "expectedOutputs": [
+        [],
+        [
+          "session: demo"
+        ]
+      ],
+      "runtime": "Lua 5.5.1; LuaRocks 3.13.0",
+      "tmuxVersions": [
+        "3.3a",
+        "3.7c"
+      ],
+      "copyConvention": "Source files contain LF line endings and one final newline. HTML clipboard payloads omit that final newline; both hashes are recorded. Console clipboard payloads remove the displayed dollar prompt and final newline.",
+      "verificationScope": "The displayed setup runs in a new directory beside an exact copy of libtmux-lua at this revision named libtmux-lua: luarocks installs luv 1.52.1-0 from LuaRocks into the local tree and builds libtmux from rockspecs/libtmux-scm-1.rockspec, then the displayed command runs the complete program, which starts and stops its own private tmux server. Every program passed with its expected output on the lowest tmux release its manifest entry names and on tmux 3.7c: 3.3a for most programs, and 3.7 for read_pane_line.lua, watch_pane.lua and vote_counter.lua. Lua 5.5.1 and LuaRocks 3.13.0 on Linux aarch64; tmux 3.3a, 3.7 and 3.7c were built from source at the commits the bundle records.",
+      "nativeReceiptSha256": "5c7e789f380ee57eaf648de6d9df92bbcee38908cb9bd1bd550742d815f35a37"
+    },
+    {
+      "port": "lua",
+      "page": "ports/lua/reference/libtmux-server-observe",
+      "symbol": "libtmux.Server:observe",
+      "sourceRepository": "libtmux/libtmux-lua",
+      "sourceRevision": "998db0e90adb221c5d987a0b07d31255f2e48cee",
+      "sourceFile": "examples/api/watch_pane.lua",
+      "sourceProgramId": "watch_pane",
+      "files": [
+        {
+          "name": "watch_pane.lua",
+          "block": 1,
+          "sourceFile": "examples/api/watch_pane.lua",
+          "sha256": "b2b6118444edc0211d45d572ded196ea0108c27ef99f91f4896cec110e9e8129",
+          "clipboardSha256": "f0c8a6c3165646c310d616871f11c2d403ac2bfe880167cf2f763c967cecbcde"
+        }
+      ],
+      "consoleBlocks": [
+        0,
+        2
+      ],
+      "shellRecipe": [
+        "luarocks --tree ./rocks install luv 1.52.1-0 &&\n  rocks=\"$PWD/rocks\" &&\n  (cd ../libtmux-lua && luarocks --tree \"$rocks\" make rockspecs/libtmux-scm-1.rockspec)",
+        "eval \"$(luarocks --tree ./rocks path)\" &&\n  lua watch_pane.lua"
+      ],
+      "expectedOutputs": [
+        [],
+        [
+          "19 + 23 = 42"
+        ]
+      ],
+      "runtime": "Lua 5.5.1; LuaRocks 3.13.0",
+      "tmuxVersions": [
+        "3.7",
+        "3.7c"
+      ],
+      "copyConvention": "Source files contain LF line endings and one final newline. HTML clipboard payloads omit that final newline; both hashes are recorded. Console clipboard payloads remove the displayed dollar prompt and final newline.",
+      "verificationScope": "The displayed setup runs in a new directory beside an exact copy of libtmux-lua at this revision named libtmux-lua: luarocks installs luv 1.52.1-0 from LuaRocks into the local tree and builds libtmux from rockspecs/libtmux-scm-1.rockspec, then the displayed command runs the complete program, which starts and stops its own private tmux server. Every program passed with its expected output on the lowest tmux release its manifest entry names and on tmux 3.7c: 3.3a for most programs, and 3.7 for read_pane_line.lua, watch_pane.lua and vote_counter.lua. Lua 5.5.1 and LuaRocks 3.13.0 on Linux aarch64; tmux 3.3a, 3.7 and 3.7c were built from source at the commits the bundle records.",
+      "nativeReceiptSha256": "5c7e789f380ee57eaf648de6d9df92bbcee38908cb9bd1bd550742d815f35a37"
+    },
+    {
+      "port": "lua",
+      "page": "ports/lua/reference/libtmux-server-query",
+      "symbol": "libtmux.Server:query",
+      "sourceRepository": "libtmux/libtmux-lua",
+      "sourceRevision": "998db0e90adb221c5d987a0b07d31255f2e48cee",
+      "sourceFile": "examples/api/query.lua",
+      "sourceProgramId": "query",
+      "files": [
+        {
+          "name": "query.lua",
+          "block": 1,
+          "sourceFile": "examples/api/query.lua",
+          "sha256": "332ae302c2dc88e3d3fb77defdd71305da205263d4f2f793835f7ecf02abef9d",
+          "clipboardSha256": "0f447a9a6c301936a549b459b39b9586333cb99f9ef8f0800c152ce44e7d0150"
+        }
+      ],
+      "consoleBlocks": [
+        0,
+        2
+      ],
+      "shellRecipe": [
+        "luarocks --tree ./rocks install luv 1.52.1-0 &&\n  rocks=\"$PWD/rocks\" &&\n  (cd ../libtmux-lua && luarocks --tree \"$rocks\" make rockspecs/libtmux-scm-1.rockspec)",
+        "eval \"$(luarocks --tree ./rocks path)\" &&\n  lua query.lua"
+      ],
+      "expectedOutputs": [
+        [],
+        [
+          "matched: demo"
+        ]
+      ],
+      "runtime": "Lua 5.5.1; LuaRocks 3.13.0",
+      "tmuxVersions": [
+        "3.3a",
+        "3.7c"
+      ],
+      "copyConvention": "Source files contain LF line endings and one final newline. HTML clipboard payloads omit that final newline; both hashes are recorded. Console clipboard payloads remove the displayed dollar prompt and final newline.",
+      "verificationScope": "The displayed setup runs in a new directory beside an exact copy of libtmux-lua at this revision named libtmux-lua: luarocks installs luv 1.52.1-0 from LuaRocks into the local tree and builds libtmux from rockspecs/libtmux-scm-1.rockspec, then the displayed command runs the complete program, which starts and stops its own private tmux server. Every program passed with its expected output on the lowest tmux release its manifest entry names and on tmux 3.7c: 3.3a for most programs, and 3.7 for read_pane_line.lua, watch_pane.lua and vote_counter.lua. Lua 5.5.1 and LuaRocks 3.13.0 on Linux aarch64; tmux 3.3a, 3.7 and 3.7c were built from source at the commits the bundle records.",
+      "nativeReceiptSha256": "5c7e789f380ee57eaf648de6d9df92bbcee38908cb9bd1bd550742d815f35a37"
+    },
+    {
+      "port": "lua",
+      "page": "ports/lua/reference/libtmux-server-run_program",
+      "symbol": "libtmux.Server:run_program",
+      "sourceRepository": "libtmux/libtmux-lua",
+      "sourceRevision": "998db0e90adb221c5d987a0b07d31255f2e48cee",
+      "sourceFile": "examples/api/owned_program.lua",
+      "sourceProgramId": "owned_program",
+      "files": [
+        {
+          "name": "owned_program.lua",
+          "block": 1,
+          "sourceFile": "examples/api/owned_program.lua",
+          "sha256": "2932c9966c4816d11d7c03246ac50922748a5252329158b01da41614d87b476e",
+          "clipboardSha256": "77855d87f0799d1f66750eb9567d2ce3c5c2b129015387af3a08010e67ed2d3e"
+        }
+      ],
+      "consoleBlocks": [
+        0,
+        2
+      ],
+      "shellRecipe": [
+        "luarocks --tree ./rocks install luv 1.52.1-0 &&\n  rocks=\"$PWD/rocks\" &&\n  (cd ../libtmux-lua && luarocks --tree \"$rocks\" make rockspecs/libtmux-scm-1.rockspec)",
+        "eval \"$(luarocks --tree ./rocks path)\" &&\n  lua owned_program.lua"
+      ],
+      "expectedOutputs": [
+        [],
+        [
+          "answer=42 (exit 7)",
+          "received: [draft] (signal 15, pane closed)",
+          "deadline_exceeded, pane closed"
+        ]
+      ],
+      "runtime": "Lua 5.5.1; LuaRocks 3.13.0",
+      "tmuxVersions": [
+        "3.3a",
+        "3.7c"
+      ],
+      "copyConvention": "Source files contain LF line endings and one final newline. HTML clipboard payloads omit that final newline; both hashes are recorded. Console clipboard payloads remove the displayed dollar prompt and final newline.",
+      "verificationScope": "The displayed setup runs in a new directory beside an exact copy of libtmux-lua at this revision named libtmux-lua: luarocks installs luv 1.52.1-0 from LuaRocks into the local tree and builds libtmux from rockspecs/libtmux-scm-1.rockspec, then the displayed command runs the complete program, which starts and stops its own private tmux server. Every program passed with its expected output on the lowest tmux release its manifest entry names and on tmux 3.7c: 3.3a for most programs, and 3.7 for read_pane_line.lua, watch_pane.lua and vote_counter.lua. Lua 5.5.1 and LuaRocks 3.13.0 on Linux aarch64; tmux 3.3a, 3.7 and 3.7c were built from source at the commits the bundle records.",
+      "nativeReceiptSha256": "5c7e789f380ee57eaf648de6d9df92bbcee38908cb9bd1bd550742d815f35a37"
+    },
+    {
+      "port": "lua",
+      "page": "ports/lua/reference/libtmux-server-snapshot",
+      "symbol": "libtmux.Server:snapshot",
+      "sourceRepository": "libtmux/libtmux-lua",
+      "sourceRevision": "998db0e90adb221c5d987a0b07d31255f2e48cee",
+      "sourceFile": "examples/api/snapshot.lua",
+      "sourceProgramId": "snapshot",
+      "files": [
+        {
+          "name": "snapshot.lua",
+          "block": 1,
+          "sourceFile": "examples/api/snapshot.lua",
+          "sha256": "2179a7214b8e9c9aa3b13960694c65d660f7f4d62d2ea938f4d034ff9be866e2",
+          "clipboardSha256": "d207d58b7839ae1cddaecebc3130e56ac5bbe7729a93488f2fa03f1d2fe29646"
+        }
+      ],
+      "consoleBlocks": [
+        0,
+        2
+      ],
+      "shellRecipe": [
+        "luarocks --tree ./rocks install luv 1.52.1-0 &&\n  rocks=\"$PWD/rocks\" &&\n  (cd ../libtmux-lua && luarocks --tree \"$rocks\" make rockspecs/libtmux-scm-1.rockspec)",
+        "eval \"$(luarocks --tree ./rocks path)\" &&\n  lua snapshot.lua"
+      ],
+      "expectedOutputs": [
+        [],
+        [
+          "sessions: demo, worker",
+          "windows: jobs, main",
+          "panes: 2"
+        ]
+      ],
+      "runtime": "Lua 5.5.1; LuaRocks 3.13.0",
+      "tmuxVersions": [
+        "3.3a",
+        "3.7c"
+      ],
+      "copyConvention": "Source files contain LF line endings and one final newline. HTML clipboard payloads omit that final newline; both hashes are recorded. Console clipboard payloads remove the displayed dollar prompt and final newline.",
+      "verificationScope": "The displayed setup runs in a new directory beside an exact copy of libtmux-lua at this revision named libtmux-lua: luarocks installs luv 1.52.1-0 from LuaRocks into the local tree and builds libtmux from rockspecs/libtmux-scm-1.rockspec, then the displayed command runs the complete program, which starts and stops its own private tmux server. Every program passed with its expected output on the lowest tmux release its manifest entry names and on tmux 3.7c: 3.3a for most programs, and 3.7 for read_pane_line.lua, watch_pane.lua and vote_counter.lua. Lua 5.5.1 and LuaRocks 3.13.0 on Linux aarch64; tmux 3.3a, 3.7 and 3.7c were built from source at the commits the bundle records.",
+      "nativeReceiptSha256": "5c7e789f380ee57eaf648de6d9df92bbcee38908cb9bd1bd550742d815f35a37"
+    },
+    {
+      "port": "lua",
+      "page": "ports/lua/reference/libtmux-server-start_program",
+      "symbol": "libtmux.Server:start_program",
+      "sourceRepository": "libtmux/libtmux-lua",
+      "sourceRevision": "998db0e90adb221c5d987a0b07d31255f2e48cee",
+      "sourceFile": "examples/api/owned_program.lua",
+      "sourceProgramId": "owned_program",
+      "files": [
+        {
+          "name": "owned_program.lua",
+          "block": 1,
+          "sourceFile": "examples/api/owned_program.lua",
+          "sha256": "2932c9966c4816d11d7c03246ac50922748a5252329158b01da41614d87b476e",
+          "clipboardSha256": "77855d87f0799d1f66750eb9567d2ce3c5c2b129015387af3a08010e67ed2d3e"
+        }
+      ],
+      "consoleBlocks": [
+        0,
+        2
+      ],
+      "shellRecipe": [
+        "luarocks --tree ./rocks install luv 1.52.1-0 &&\n  rocks=\"$PWD/rocks\" &&\n  (cd ../libtmux-lua && luarocks --tree \"$rocks\" make rockspecs/libtmux-scm-1.rockspec)",
+        "eval \"$(luarocks --tree ./rocks path)\" &&\n  lua owned_program.lua"
+      ],
+      "expectedOutputs": [
+        [],
+        [
+          "answer=42 (exit 7)",
+          "received: [draft] (signal 15, pane closed)",
+          "deadline_exceeded, pane closed"
+        ]
+      ],
+      "runtime": "Lua 5.5.1; LuaRocks 3.13.0",
+      "tmuxVersions": [
+        "3.3a",
+        "3.7c"
+      ],
+      "copyConvention": "Source files contain LF line endings and one final newline. HTML clipboard payloads omit that final newline; both hashes are recorded. Console clipboard payloads remove the displayed dollar prompt and final newline.",
+      "verificationScope": "The displayed setup runs in a new directory beside an exact copy of libtmux-lua at this revision named libtmux-lua: luarocks installs luv 1.52.1-0 from LuaRocks into the local tree and builds libtmux from rockspecs/libtmux-scm-1.rockspec, then the displayed command runs the complete program, which starts and stops its own private tmux server. Every program passed with its expected output on the lowest tmux release its manifest entry names and on tmux 3.7c: 3.3a for most programs, and 3.7 for read_pane_line.lua, watch_pane.lua and vote_counter.lua. Lua 5.5.1 and LuaRocks 3.13.0 on Linux aarch64; tmux 3.3a, 3.7 and 3.7c were built from source at the commits the bundle records.",
+      "nativeReceiptSha256": "5c7e789f380ee57eaf648de6d9df92bbcee38908cb9bd1bd550742d815f35a37"
+    },
+    {
+      "port": "lua",
+      "page": "ports/lua/reference/libtmux-session-new_window",
+      "symbol": "libtmux.Session:new_window",
+      "sourceRepository": "libtmux/libtmux-lua",
+      "sourceRevision": "998db0e90adb221c5d987a0b07d31255f2e48cee",
+      "sourceFile": "examples/api/new_window.lua",
+      "sourceProgramId": "new_window",
+      "files": [
+        {
+          "name": "new_window.lua",
+          "block": 1,
+          "sourceFile": "examples/api/new_window.lua",
+          "sha256": "57ea14c11647df5757e814ff3d08734e3d61c54de23b1247026b6e783924c1ff",
+          "clipboardSha256": "21d19d0a69aea77d8f5951a85672af75df5c647a2fc744a33578b35f7ef41ba5"
+        }
+      ],
+      "consoleBlocks": [
+        0,
+        2
+      ],
+      "shellRecipe": [
+        "luarocks --tree ./rocks install luv 1.52.1-0 &&\n  rocks=\"$PWD/rocks\" &&\n  (cd ../libtmux-lua && luarocks --tree \"$rocks\" make rockspecs/libtmux-scm-1.rockspec)",
+        "eval \"$(luarocks --tree ./rocks path)\" &&\n  lua new_window.lua"
+      ],
+      "expectedOutputs": [
+        [],
+        [
+          "window: logs"
+        ]
+      ],
+      "runtime": "Lua 5.5.1; LuaRocks 3.13.0",
+      "tmuxVersions": [
+        "3.3a",
+        "3.7c"
+      ],
+      "copyConvention": "Source files contain LF line endings and one final newline. HTML clipboard payloads omit that final newline; both hashes are recorded. Console clipboard payloads remove the displayed dollar prompt and final newline.",
+      "verificationScope": "The displayed setup runs in a new directory beside an exact copy of libtmux-lua at this revision named libtmux-lua: luarocks installs luv 1.52.1-0 from LuaRocks into the local tree and builds libtmux from rockspecs/libtmux-scm-1.rockspec, then the displayed command runs the complete program, which starts and stops its own private tmux server. Every program passed with its expected output on the lowest tmux release its manifest entry names and on tmux 3.7c: 3.3a for most programs, and 3.7 for read_pane_line.lua, watch_pane.lua and vote_counter.lua. Lua 5.5.1 and LuaRocks 3.13.0 on Linux aarch64; tmux 3.3a, 3.7 and 3.7c were built from source at the commits the bundle records.",
+      "nativeReceiptSha256": "5c7e789f380ee57eaf648de6d9df92bbcee38908cb9bd1bd550742d815f35a37"
+    },
+    {
+      "port": "lua",
+      "page": "ports/lua/reference/libtmux-snapshot-panes",
+      "symbol": "libtmux.Snapshot.panes",
+      "sourceRepository": "libtmux/libtmux-lua",
+      "sourceRevision": "998db0e90adb221c5d987a0b07d31255f2e48cee",
+      "sourceFile": "examples/api/snapshot.lua",
+      "sourceProgramId": "snapshot",
+      "files": [
+        {
+          "name": "snapshot.lua",
+          "block": 1,
+          "sourceFile": "examples/api/snapshot.lua",
+          "sha256": "2179a7214b8e9c9aa3b13960694c65d660f7f4d62d2ea938f4d034ff9be866e2",
+          "clipboardSha256": "d207d58b7839ae1cddaecebc3130e56ac5bbe7729a93488f2fa03f1d2fe29646"
+        }
+      ],
+      "consoleBlocks": [
+        0,
+        2
+      ],
+      "shellRecipe": [
+        "luarocks --tree ./rocks install luv 1.52.1-0 &&\n  rocks=\"$PWD/rocks\" &&\n  (cd ../libtmux-lua && luarocks --tree \"$rocks\" make rockspecs/libtmux-scm-1.rockspec)",
+        "eval \"$(luarocks --tree ./rocks path)\" &&\n  lua snapshot.lua"
+      ],
+      "expectedOutputs": [
+        [],
+        [
+          "sessions: demo, worker",
+          "windows: jobs, main",
+          "panes: 2"
+        ]
+      ],
+      "runtime": "Lua 5.5.1; LuaRocks 3.13.0",
+      "tmuxVersions": [
+        "3.3a",
+        "3.7c"
+      ],
+      "copyConvention": "Source files contain LF line endings and one final newline. HTML clipboard payloads omit that final newline; both hashes are recorded. Console clipboard payloads remove the displayed dollar prompt and final newline.",
+      "verificationScope": "The displayed setup runs in a new directory beside an exact copy of libtmux-lua at this revision named libtmux-lua: luarocks installs luv 1.52.1-0 from LuaRocks into the local tree and builds libtmux from rockspecs/libtmux-scm-1.rockspec, then the displayed command runs the complete program, which starts and stops its own private tmux server. Every program passed with its expected output on the lowest tmux release its manifest entry names and on tmux 3.7c: 3.3a for most programs, and 3.7 for read_pane_line.lua, watch_pane.lua and vote_counter.lua. Lua 5.5.1 and LuaRocks 3.13.0 on Linux aarch64; tmux 3.3a, 3.7 and 3.7c were built from source at the commits the bundle records.",
+      "nativeReceiptSha256": "5c7e789f380ee57eaf648de6d9df92bbcee38908cb9bd1bd550742d815f35a37"
+    },
+    {
+      "port": "lua",
+      "page": "ports/lua/reference/libtmux-snapshot-sessions",
+      "symbol": "libtmux.Snapshot.sessions",
+      "sourceRepository": "libtmux/libtmux-lua",
+      "sourceRevision": "998db0e90adb221c5d987a0b07d31255f2e48cee",
+      "sourceFile": "examples/api/snapshot.lua",
+      "sourceProgramId": "snapshot",
+      "files": [
+        {
+          "name": "snapshot.lua",
+          "block": 1,
+          "sourceFile": "examples/api/snapshot.lua",
+          "sha256": "2179a7214b8e9c9aa3b13960694c65d660f7f4d62d2ea938f4d034ff9be866e2",
+          "clipboardSha256": "d207d58b7839ae1cddaecebc3130e56ac5bbe7729a93488f2fa03f1d2fe29646"
+        }
+      ],
+      "consoleBlocks": [
+        0,
+        2
+      ],
+      "shellRecipe": [
+        "luarocks --tree ./rocks install luv 1.52.1-0 &&\n  rocks=\"$PWD/rocks\" &&\n  (cd ../libtmux-lua && luarocks --tree \"$rocks\" make rockspecs/libtmux-scm-1.rockspec)",
+        "eval \"$(luarocks --tree ./rocks path)\" &&\n  lua snapshot.lua"
+      ],
+      "expectedOutputs": [
+        [],
+        [
+          "sessions: demo, worker",
+          "windows: jobs, main",
+          "panes: 2"
+        ]
+      ],
+      "runtime": "Lua 5.5.1; LuaRocks 3.13.0",
+      "tmuxVersions": [
+        "3.3a",
+        "3.7c"
+      ],
+      "copyConvention": "Source files contain LF line endings and one final newline. HTML clipboard payloads omit that final newline; both hashes are recorded. Console clipboard payloads remove the displayed dollar prompt and final newline.",
+      "verificationScope": "The displayed setup runs in a new directory beside an exact copy of libtmux-lua at this revision named libtmux-lua: luarocks installs luv 1.52.1-0 from LuaRocks into the local tree and builds libtmux from rockspecs/libtmux-scm-1.rockspec, then the displayed command runs the complete program, which starts and stops its own private tmux server. Every program passed with its expected output on the lowest tmux release its manifest entry names and on tmux 3.7c: 3.3a for most programs, and 3.7 for read_pane_line.lua, watch_pane.lua and vote_counter.lua. Lua 5.5.1 and LuaRocks 3.13.0 on Linux aarch64; tmux 3.3a, 3.7 and 3.7c were built from source at the commits the bundle records.",
+      "nativeReceiptSha256": "5c7e789f380ee57eaf648de6d9df92bbcee38908cb9bd1bd550742d815f35a37"
+    },
+    {
+      "port": "lua",
+      "page": "ports/lua/reference/libtmux-snapshot-windows",
+      "symbol": "libtmux.Snapshot.windows",
+      "sourceRepository": "libtmux/libtmux-lua",
+      "sourceRevision": "998db0e90adb221c5d987a0b07d31255f2e48cee",
+      "sourceFile": "examples/api/snapshot.lua",
+      "sourceProgramId": "snapshot",
+      "files": [
+        {
+          "name": "snapshot.lua",
+          "block": 1,
+          "sourceFile": "examples/api/snapshot.lua",
+          "sha256": "2179a7214b8e9c9aa3b13960694c65d660f7f4d62d2ea938f4d034ff9be866e2",
+          "clipboardSha256": "d207d58b7839ae1cddaecebc3130e56ac5bbe7729a93488f2fa03f1d2fe29646"
+        }
+      ],
+      "consoleBlocks": [
+        0,
+        2
+      ],
+      "shellRecipe": [
+        "luarocks --tree ./rocks install luv 1.52.1-0 &&\n  rocks=\"$PWD/rocks\" &&\n  (cd ../libtmux-lua && luarocks --tree \"$rocks\" make rockspecs/libtmux-scm-1.rockspec)",
+        "eval \"$(luarocks --tree ./rocks path)\" &&\n  lua snapshot.lua"
+      ],
+      "expectedOutputs": [
+        [],
+        [
+          "sessions: demo, worker",
+          "windows: jobs, main",
+          "panes: 2"
+        ]
+      ],
+      "runtime": "Lua 5.5.1; LuaRocks 3.13.0",
+      "tmuxVersions": [
+        "3.3a",
+        "3.7c"
+      ],
+      "copyConvention": "Source files contain LF line endings and one final newline. HTML clipboard payloads omit that final newline; both hashes are recorded. Console clipboard payloads remove the displayed dollar prompt and final newline.",
+      "verificationScope": "The displayed setup runs in a new directory beside an exact copy of libtmux-lua at this revision named libtmux-lua: luarocks installs luv 1.52.1-0 from LuaRocks into the local tree and builds libtmux from rockspecs/libtmux-scm-1.rockspec, then the displayed command runs the complete program, which starts and stops its own private tmux server. Every program passed with its expected output on the lowest tmux release its manifest entry names and on tmux 3.7c: 3.3a for most programs, and 3.7 for read_pane_line.lua, watch_pane.lua and vote_counter.lua. Lua 5.5.1 and LuaRocks 3.13.0 on Linux aarch64; tmux 3.3a, 3.7 and 3.7c were built from source at the commits the bundle records.",
+      "nativeReceiptSha256": "5c7e789f380ee57eaf648de6d9df92bbcee38908cb9bd1bd550742d815f35a37"
+    },
+    {
+      "port": "lua",
+      "page": "ports/lua/reference/libtmux-snapshotsession-window_links",
+      "symbol": "libtmux.SnapshotSession.window_links",
+      "sourceRepository": "libtmux/libtmux-lua",
+      "sourceRevision": "998db0e90adb221c5d987a0b07d31255f2e48cee",
+      "sourceFile": "examples/api/navigate.lua",
+      "sourceProgramId": "navigate",
+      "files": [
+        {
+          "name": "navigate.lua",
+          "block": 1,
+          "sourceFile": "examples/api/navigate.lua",
+          "sha256": "89588ba3c18966e4743eb4fdafbc38bc9ac375162e31dbbbc7e6532cdd0bee90",
+          "clipboardSha256": "bbbb60966fbdd9eed17a62d048b13c1170c89ed1496b0375a7ba3eb565d4a301"
+        }
+      ],
+      "consoleBlocks": [
+        0,
+        2
+      ],
+      "shellRecipe": [
+        "luarocks --tree ./rocks install luv 1.52.1-0 &&\n  rocks=\"$PWD/rocks\" &&\n  (cd ../libtmux-lua && luarocks --tree \"$rocks\" make rockspecs/libtmux-scm-1.rockspec)",
+        "eval \"$(luarocks --tree ./rocks path)\" &&\n  lua navigate.lua"
+      ],
+      "expectedOutputs": [
+        [],
+        [
+          "work / editor / pane 0"
+        ]
+      ],
+      "runtime": "Lua 5.5.1; LuaRocks 3.13.0",
+      "tmuxVersions": [
+        "3.3a",
+        "3.7c"
+      ],
+      "copyConvention": "Source files contain LF line endings and one final newline. HTML clipboard payloads omit that final newline; both hashes are recorded. Console clipboard payloads remove the displayed dollar prompt and final newline.",
+      "verificationScope": "The displayed setup runs in a new directory beside an exact copy of libtmux-lua at this revision named libtmux-lua: luarocks installs luv 1.52.1-0 from LuaRocks into the local tree and builds libtmux from rockspecs/libtmux-scm-1.rockspec, then the displayed command runs the complete program, which starts and stops its own private tmux server. Every program passed with its expected output on the lowest tmux release its manifest entry names and on tmux 3.7c: 3.3a for most programs, and 3.7 for read_pane_line.lua, watch_pane.lua and vote_counter.lua. Lua 5.5.1 and LuaRocks 3.13.0 on Linux aarch64; tmux 3.3a, 3.7 and 3.7c were built from source at the commits the bundle records.",
+      "nativeReceiptSha256": "5c7e789f380ee57eaf648de6d9df92bbcee38908cb9bd1bd550742d815f35a37"
+    },
+    {
+      "port": "lua",
+      "page": "ports/lua/reference/libtmux-snapshotwindow-panes",
+      "symbol": "libtmux.SnapshotWindow.panes",
+      "sourceRepository": "libtmux/libtmux-lua",
+      "sourceRevision": "998db0e90adb221c5d987a0b07d31255f2e48cee",
+      "sourceFile": "examples/api/navigate.lua",
+      "sourceProgramId": "navigate",
+      "files": [
+        {
+          "name": "navigate.lua",
+          "block": 1,
+          "sourceFile": "examples/api/navigate.lua",
+          "sha256": "89588ba3c18966e4743eb4fdafbc38bc9ac375162e31dbbbc7e6532cdd0bee90",
+          "clipboardSha256": "bbbb60966fbdd9eed17a62d048b13c1170c89ed1496b0375a7ba3eb565d4a301"
+        }
+      ],
+      "consoleBlocks": [
+        0,
+        2
+      ],
+      "shellRecipe": [
+        "luarocks --tree ./rocks install luv 1.52.1-0 &&\n  rocks=\"$PWD/rocks\" &&\n  (cd ../libtmux-lua && luarocks --tree \"$rocks\" make rockspecs/libtmux-scm-1.rockspec)",
+        "eval \"$(luarocks --tree ./rocks path)\" &&\n  lua navigate.lua"
+      ],
+      "expectedOutputs": [
+        [],
+        [
+          "work / editor / pane 0"
+        ]
+      ],
+      "runtime": "Lua 5.5.1; LuaRocks 3.13.0",
+      "tmuxVersions": [
+        "3.3a",
+        "3.7c"
+      ],
+      "copyConvention": "Source files contain LF line endings and one final newline. HTML clipboard payloads omit that final newline; both hashes are recorded. Console clipboard payloads remove the displayed dollar prompt and final newline.",
+      "verificationScope": "The displayed setup runs in a new directory beside an exact copy of libtmux-lua at this revision named libtmux-lua: luarocks installs luv 1.52.1-0 from LuaRocks into the local tree and builds libtmux from rockspecs/libtmux-scm-1.rockspec, then the displayed command runs the complete program, which starts and stops its own private tmux server. Every program passed with its expected output on the lowest tmux release its manifest entry names and on tmux 3.7c: 3.3a for most programs, and 3.7 for read_pane_line.lua, watch_pane.lua and vote_counter.lua. Lua 5.5.1 and LuaRocks 3.13.0 on Linux aarch64; tmux 3.3a, 3.7 and 3.7c were built from source at the commits the bundle records.",
+      "nativeReceiptSha256": "5c7e789f380ee57eaf648de6d9df92bbcee38908cb9bd1bd550742d815f35a37"
+    },
+    {
+      "port": "lua",
+      "page": "ports/lua/reference/libtmux-snapshotwindowlink-window",
+      "symbol": "libtmux.SnapshotWindowLink.window",
+      "sourceRepository": "libtmux/libtmux-lua",
+      "sourceRevision": "998db0e90adb221c5d987a0b07d31255f2e48cee",
+      "sourceFile": "examples/api/navigate.lua",
+      "sourceProgramId": "navigate",
+      "files": [
+        {
+          "name": "navigate.lua",
+          "block": 1,
+          "sourceFile": "examples/api/navigate.lua",
+          "sha256": "89588ba3c18966e4743eb4fdafbc38bc9ac375162e31dbbbc7e6532cdd0bee90",
+          "clipboardSha256": "bbbb60966fbdd9eed17a62d048b13c1170c89ed1496b0375a7ba3eb565d4a301"
+        }
+      ],
+      "consoleBlocks": [
+        0,
+        2
+      ],
+      "shellRecipe": [
+        "luarocks --tree ./rocks install luv 1.52.1-0 &&\n  rocks=\"$PWD/rocks\" &&\n  (cd ../libtmux-lua && luarocks --tree \"$rocks\" make rockspecs/libtmux-scm-1.rockspec)",
+        "eval \"$(luarocks --tree ./rocks path)\" &&\n  lua navigate.lua"
+      ],
+      "expectedOutputs": [
+        [],
+        [
+          "work / editor / pane 0"
+        ]
+      ],
+      "runtime": "Lua 5.5.1; LuaRocks 3.13.0",
+      "tmuxVersions": [
+        "3.3a",
+        "3.7c"
+      ],
+      "copyConvention": "Source files contain LF line endings and one final newline. HTML clipboard payloads omit that final newline; both hashes are recorded. Console clipboard payloads remove the displayed dollar prompt and final newline.",
+      "verificationScope": "The displayed setup runs in a new directory beside an exact copy of libtmux-lua at this revision named libtmux-lua: luarocks installs luv 1.52.1-0 from LuaRocks into the local tree and builds libtmux from rockspecs/libtmux-scm-1.rockspec, then the displayed command runs the complete program, which starts and stops its own private tmux server. Every program passed with its expected output on the lowest tmux release its manifest entry names and on tmux 3.7c: 3.3a for most programs, and 3.7 for read_pane_line.lua, watch_pane.lua and vote_counter.lua. Lua 5.5.1 and LuaRocks 3.13.0 on Linux aarch64; tmux 3.3a, 3.7 and 3.7c were built from source at the commits the bundle records.",
+      "nativeReceiptSha256": "5c7e789f380ee57eaf648de6d9df92bbcee38908cb9bd1bd550742d815f35a37"
+    },
+    {
+      "port": "lua",
+      "page": "ports/lua/reference/libtmux-watch-next",
+      "symbol": "libtmux.Watch:next",
+      "sourceRepository": "libtmux/libtmux-lua",
+      "sourceRevision": "998db0e90adb221c5d987a0b07d31255f2e48cee",
+      "sourceFile": "examples/api/vote_counter.lua",
+      "sourceProgramId": "vote_counter",
+      "files": [
+        {
+          "name": "vote_counter.lua",
+          "block": 1,
+          "sourceFile": "examples/api/vote_counter.lua",
+          "sha256": "4cad3f1e7696e33d32498bd7d4afa65820fa94645f754b9044e9c9e89f2f6722",
+          "clipboardSha256": "0a685819a771f56b29cacb63322617c1bd7b49af269f5a01022c0c602f64ee24"
+        }
+      ],
+      "consoleBlocks": [
+        0,
+        2
+      ],
+      "shellRecipe": [
+        "luarocks --tree ./rocks install luv 1.52.1-0 &&\n  rocks=\"$PWD/rocks\" &&\n  (cd ../libtmux-lua && luarocks --tree \"$rocks\" make rockspecs/libtmux-scm-1.rockspec)",
+        "eval \"$(luarocks --tree ./rocks path)\" &&\n  lua vote_counter.lua"
+      ],
+      "expectedOutputs": [
+        [],
+        [
+          "yes -> yes=1 no=0",
+          "no -> yes=1 no=1",
+          "yes -> yes=2 no=1"
+        ]
+      ],
+      "runtime": "Lua 5.5.1; LuaRocks 3.13.0",
+      "tmuxVersions": [
+        "3.7",
+        "3.7c"
+      ],
+      "copyConvention": "Source files contain LF line endings and one final newline. HTML clipboard payloads omit that final newline; both hashes are recorded. Console clipboard payloads remove the displayed dollar prompt and final newline.",
+      "verificationScope": "The displayed setup runs in a new directory beside an exact copy of libtmux-lua at this revision named libtmux-lua: luarocks installs luv 1.52.1-0 from LuaRocks into the local tree and builds libtmux from rockspecs/libtmux-scm-1.rockspec, then the displayed command runs the complete program, which starts and stops its own private tmux server. Every program passed with its expected output on the lowest tmux release its manifest entry names and on tmux 3.7c: 3.3a for most programs, and 3.7 for read_pane_line.lua, watch_pane.lua and vote_counter.lua. Lua 5.5.1 and LuaRocks 3.13.0 on Linux aarch64; tmux 3.3a, 3.7 and 3.7c were built from source at the commits the bundle records.",
+      "nativeReceiptSha256": "5c7e789f380ee57eaf648de6d9df92bbcee38908cb9bd1bd550742d815f35a37"
+    },
+    {
+      "port": "lua",
+      "page": "ports/lua/reference/libtmux-window-layout",
+      "symbol": "libtmux.Window:layout",
+      "sourceRepository": "libtmux/libtmux-lua",
+      "sourceRevision": "998db0e90adb221c5d987a0b07d31255f2e48cee",
+      "sourceFile": "examples/api/set_layout.lua",
+      "sourceProgramId": "set_layout",
+      "files": [
+        {
+          "name": "set_layout.lua",
+          "block": 1,
+          "sourceFile": "examples/api/set_layout.lua",
+          "sha256": "a05ded99e38625b188b41348423ebcd86f61f333186a6c501f6090a0805ab7c5",
+          "clipboardSha256": "439c379c5cb81db88ecbe78ee22813441420ed1e67ffb985a1b4c0278f599f45"
+        }
+      ],
+      "consoleBlocks": [
+        0,
+        2
+      ],
+      "shellRecipe": [
+        "luarocks --tree ./rocks install luv 1.52.1-0 &&\n  rocks=\"$PWD/rocks\" &&\n  (cd ../libtmux-lua && luarocks --tree \"$rocks\" make rockspecs/libtmux-scm-1.rockspec)",
+        "eval \"$(luarocks --tree ./rocks path)\" &&\n  lua set_layout.lua"
+      ],
+      "expectedOutputs": [
+        [],
+        [
+          "panes stacked vertically"
+        ]
+      ],
+      "runtime": "Lua 5.5.1; LuaRocks 3.13.0",
+      "tmuxVersions": [
+        "3.3a",
+        "3.7c"
+      ],
+      "copyConvention": "Source files contain LF line endings and one final newline. HTML clipboard payloads omit that final newline; both hashes are recorded. Console clipboard payloads remove the displayed dollar prompt and final newline.",
+      "verificationScope": "The displayed setup runs in a new directory beside an exact copy of libtmux-lua at this revision named libtmux-lua: luarocks installs luv 1.52.1-0 from LuaRocks into the local tree and builds libtmux from rockspecs/libtmux-scm-1.rockspec, then the displayed command runs the complete program, which starts and stops its own private tmux server. Every program passed with its expected output on the lowest tmux release its manifest entry names and on tmux 3.7c: 3.3a for most programs, and 3.7 for read_pane_line.lua, watch_pane.lua and vote_counter.lua. Lua 5.5.1 and LuaRocks 3.13.0 on Linux aarch64; tmux 3.3a, 3.7 and 3.7c were built from source at the commits the bundle records.",
+      "nativeReceiptSha256": "5c7e789f380ee57eaf648de6d9df92bbcee38908cb9bd1bd550742d815f35a37"
+    },
+    {
+      "port": "lua",
+      "page": "ports/lua/reference/libtmux-window-rename",
+      "symbol": "libtmux.Window:rename",
+      "sourceRepository": "libtmux/libtmux-lua",
+      "sourceRevision": "998db0e90adb221c5d987a0b07d31255f2e48cee",
+      "sourceFile": "examples/api/refresh.lua",
+      "sourceProgramId": "refresh",
+      "files": [
+        {
+          "name": "refresh.lua",
+          "block": 1,
+          "sourceFile": "examples/api/refresh.lua",
+          "sha256": "f3505552b129e0ffb61822bf6eac3342e72846dd9ae9b2df9d3dcc3f43ebfe1e",
+          "clipboardSha256": "26e3b701e1a2646ee5d898ad83c4103c2bff32c868ea4173dda617ee4ebbd2ce"
+        }
+      ],
+      "consoleBlocks": [
+        0,
+        2
+      ],
+      "shellRecipe": [
+        "luarocks --tree ./rocks install luv 1.52.1-0 &&\n  rocks=\"$PWD/rocks\" &&\n  (cd ../libtmux-lua && luarocks --tree \"$rocks\" make rockspecs/libtmux-scm-1.rockspec)",
+        "eval \"$(luarocks --tree ./rocks path)\" &&\n  lua refresh.lua"
+      ],
+      "expectedOutputs": [
+        [],
+        [
+          "editor build"
+        ]
+      ],
+      "runtime": "Lua 5.5.1; LuaRocks 3.13.0",
+      "tmuxVersions": [
+        "3.3a",
+        "3.7c"
+      ],
+      "copyConvention": "Source files contain LF line endings and one final newline. HTML clipboard payloads omit that final newline; both hashes are recorded. Console clipboard payloads remove the displayed dollar prompt and final newline.",
+      "verificationScope": "The displayed setup runs in a new directory beside an exact copy of libtmux-lua at this revision named libtmux-lua: luarocks installs luv 1.52.1-0 from LuaRocks into the local tree and builds libtmux from rockspecs/libtmux-scm-1.rockspec, then the displayed command runs the complete program, which starts and stops its own private tmux server. Every program passed with its expected output on the lowest tmux release its manifest entry names and on tmux 3.7c: 3.3a for most programs, and 3.7 for read_pane_line.lua, watch_pane.lua and vote_counter.lua. Lua 5.5.1 and LuaRocks 3.13.0 on Linux aarch64; tmux 3.3a, 3.7 and 3.7c were built from source at the commits the bundle records.",
+      "nativeReceiptSha256": "5c7e789f380ee57eaf648de6d9df92bbcee38908cb9bd1bd550742d815f35a37"
+    },
+    {
+      "port": "lua",
+      "page": "ports/lua/reference/libtmux-window-resize",
+      "symbol": "libtmux.Window:resize",
+      "sourceRepository": "libtmux/libtmux-lua",
+      "sourceRevision": "998db0e90adb221c5d987a0b07d31255f2e48cee",
+      "sourceFile": "examples/api/resize.lua",
+      "sourceProgramId": "resize",
+      "files": [
+        {
+          "name": "resize.lua",
+          "block": 1,
+          "sourceFile": "examples/api/resize.lua",
+          "sha256": "12f07bb1293732c82b7015985a898d27d0632caced33d973a2bc911cd2b06569",
+          "clipboardSha256": "bbe3f456bfdfd4948d4033821ba4dfc0052c28230d15325c526ab43c3cd3e2e7"
+        }
+      ],
+      "consoleBlocks": [
+        0,
+        2
+      ],
+      "shellRecipe": [
+        "luarocks --tree ./rocks install luv 1.52.1-0 &&\n  rocks=\"$PWD/rocks\" &&\n  (cd ../libtmux-lua && luarocks --tree \"$rocks\" make rockspecs/libtmux-scm-1.rockspec)",
+        "eval \"$(luarocks --tree ./rocks path)\" &&\n  lua resize.lua"
+      ],
+      "expectedOutputs": [
+        [],
+        [
+          "window 100x30, pane 30 wide"
+        ]
+      ],
+      "runtime": "Lua 5.5.1; LuaRocks 3.13.0",
+      "tmuxVersions": [
+        "3.3a",
+        "3.7c"
+      ],
+      "copyConvention": "Source files contain LF line endings and one final newline. HTML clipboard payloads omit that final newline; both hashes are recorded. Console clipboard payloads remove the displayed dollar prompt and final newline.",
+      "verificationScope": "The displayed setup runs in a new directory beside an exact copy of libtmux-lua at this revision named libtmux-lua: luarocks installs luv 1.52.1-0 from LuaRocks into the local tree and builds libtmux from rockspecs/libtmux-scm-1.rockspec, then the displayed command runs the complete program, which starts and stops its own private tmux server. Every program passed with its expected output on the lowest tmux release its manifest entry names and on tmux 3.7c: 3.3a for most programs, and 3.7 for read_pane_line.lua, watch_pane.lua and vote_counter.lua. Lua 5.5.1 and LuaRocks 3.13.0 on Linux aarch64; tmux 3.3a, 3.7 and 3.7c were built from source at the commits the bundle records.",
+      "nativeReceiptSha256": "5c7e789f380ee57eaf648de6d9df92bbcee38908cb9bd1bd550742d815f35a37"
+    },
+    {
+      "port": "lua",
+      "page": "ports/lua/reference/libtmux-windowlink-move",
+      "symbol": "libtmux.WindowLink:move",
+      "sourceRepository": "libtmux/libtmux-lua",
+      "sourceRevision": "998db0e90adb221c5d987a0b07d31255f2e48cee",
+      "sourceFile": "examples/api/move_window.lua",
+      "sourceProgramId": "move_window",
+      "files": [
+        {
+          "name": "move_window.lua",
+          "block": 1,
+          "sourceFile": "examples/api/move_window.lua",
+          "sha256": "0a9545dbb968d18340c3810b146d78cbb402f051dab1ba1c97373ec66c13ab05",
+          "clipboardSha256": "a9049d03ec1ccf473ba3f0c68c9359db4f0773e7aa00029ebdf960aa52789f3a"
+        }
+      ],
+      "consoleBlocks": [
+        0,
+        2
+      ],
+      "shellRecipe": [
+        "luarocks --tree ./rocks install luv 1.52.1-0 &&\n  rocks=\"$PWD/rocks\" &&\n  (cd ../libtmux-lua && luarocks --tree \"$rocks\" make rockspecs/libtmux-scm-1.rockspec)",
+        "eval \"$(luarocks --tree ./rocks path)\" &&\n  lua move_window.lua"
+      ],
+      "expectedOutputs": [
+        [],
+        [
+          "logs moved to ops:5"
+        ]
+      ],
+      "runtime": "Lua 5.5.1; LuaRocks 3.13.0",
+      "tmuxVersions": [
+        "3.3a",
+        "3.7c"
+      ],
+      "copyConvention": "Source files contain LF line endings and one final newline. HTML clipboard payloads omit that final newline; both hashes are recorded. Console clipboard payloads remove the displayed dollar prompt and final newline.",
+      "verificationScope": "The displayed setup runs in a new directory beside an exact copy of libtmux-lua at this revision named libtmux-lua: luarocks installs luv 1.52.1-0 from LuaRocks into the local tree and builds libtmux from rockspecs/libtmux-scm-1.rockspec, then the displayed command runs the complete program, which starts and stops its own private tmux server. Every program passed with its expected output on the lowest tmux release its manifest entry names and on tmux 3.7c: 3.3a for most programs, and 3.7 for read_pane_line.lua, watch_pane.lua and vote_counter.lua. Lua 5.5.1 and LuaRocks 3.13.0 on Linux aarch64; tmux 3.3a, 3.7 and 3.7c were built from source at the commits the bundle records.",
+      "nativeReceiptSha256": "5c7e789f380ee57eaf648de6d9df92bbcee38908cb9bd1bd550742d815f35a37"
     },
     {
       "port": "java",
