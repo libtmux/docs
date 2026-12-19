@@ -52,7 +52,7 @@
       "to": "@assert result.status == :complete",
       "ci": {
         "workflow": ".github/workflows/julia.yml",
-        "command": "dev/check-matrix.py run"
+        "command": "scripts/check-matrix/check-matrix.jl run"
       }
     }
   },
