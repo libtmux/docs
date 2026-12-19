@@ -183,9 +183,10 @@ export const BARE_OWNERS = Object.fromEntries(Object.entries({
     'System.Collections.Generic': ['IReadOnlyList', 'IAsyncEnumerable', 'IEnumerable'],
   },
   rs: {
-    'std.result': ['Result'], 'std.option': ['Option'], 'std.option.Option': ['None', 'Some'], 'std.result.Result': ['Ok', 'Err'], 'std.vec': ['Vec'], 'std.string': ['String'], 'std.time': ['Duration', 'Instant'],
-    'std.collections': ['HashMap', 'BTreeMap'], 'std.path': ['PathBuf', 'Path'], 'std.sync': ['Arc'], 'std.borrow': ['Cow'],
-    'std.convert': ['Into', 'From', 'AsRef'], 'std.iter': ['Iterator', 'IntoIterator'], 'std.fmt': ['Display'], 'std.ops': ['Drop'], 'std.ffi': ['OsStr', 'OsString'], 'std.error': ['Error'],
+    'std.result': ['Result'], 'std.option': ['Option'], 'std.option.Option': ['None', 'Some'], 'std.result.Result': ['Ok', 'Err'], 'std.vec': ['Vec'], 'std.string': ['String'], 'std.time': ['Duration', 'Instant', 'SystemTime'],
+    'std.collections': ['HashMap', 'BTreeMap', 'BTreeSet'], 'std.path': ['PathBuf', 'Path'], 'std.sync': ['Arc'], 'std.boxed': ['Box'], 'std.borrow': ['Cow'], 'std.clone': ['Clone'],
+    'std.convert': ['Into', 'From', 'AsRef'], 'std.iter': ['Iterator', 'IntoIterator', 'ExactSizeIterator'], 'std.fmt': ['Display'], 'std.ffi': ['OsStr', 'OsString'], 'std.error': ['Error'],
+    'std.ops': ['Drop', 'RangeInclusive', 'FnOnce', 'FnMut', 'AsyncFnOnce', 'AsyncFnMut'],
     'rmcp.model': ['ListResourcesResult', 'ListResourceTemplatesResult', 'ReadResourceResult', 'ErrorData'],
     'rmcp.handler.server.wrapper': ['Json', 'Parameters'],
   },

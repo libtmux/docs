@@ -1851,11 +1851,15 @@ export class SymbolIndex {
       const crateRelative = this.lang === 'rs' && RUST_CRATE_PREFIX.test(ident)
       const fromCrate = this.lang === 'rs' && !crateRelative && ident.includes('::') && this.rustCrates.has(ident.split('::')[0]!)
       const path = crateRelative ? ident.replace(RUST_CRATE_PREFIX, '').replaceAll('::', '.') : fromCrate ? ident.replaceAll('::', '.') : ident
+      // `crate::` starts at the root of the symbol's own crate: in `libtmux_core`, `crate::Error` is `libtmux_core::Error`
+      // whatever the module itself calls `Error`. The crate's public path comes before the path as the model spells it.
+      const rooted = crateRelative && context?.namespace && /^crate::(?!(?:crate|self|super)::)/.test(ident)
+        ? this.byPublic.get(`${context.namespace}.${path}`) : undefined
       // The model first, then the language's own documentation. Most of what
       // renders unlinked in a signature is a builtin — `bool`, `Task`,
       // `Result`, `string` — which nothing here defines and no intersphinx
       // inventory covers for five of the eight ports.
-      let link = this.lang === 'ocaml'
+      let link = rooted ? { href: this.hrefFor(rooted), external: false, symbol: rooted } : this.lang === 'ocaml'
         ? /^[A-Z]/.test(path.split('.').at(-1)!)
           ? this.resolveOdoc(path, 'module', context) ?? this.resolveOdoc(path, 'module-type', context)
           : this.resolveOdoc(path, 'type', context)

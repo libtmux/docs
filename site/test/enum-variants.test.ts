@@ -490,12 +490,18 @@ describe('the Markdown export of an enum', () => {
     const tuple = variant('libtmux_core.control.Subscription.Window')
     const row = rows.find((entry) => entry.includes(`](${hrefFor(tuple)})`))!
     expect(payloadText(row)).toBe('(WindowId)')
-    const unlinked = variant('libtmux_core.options.OptionValueRefusal.OutOfRange')
+    const ranged = variant('libtmux_core.options.OptionValueRefusal.OutOfRange')
     const refusal = model.symbols.find((entry) => entry.id === 'libtmux_core.options.OptionValueRefusal')!
-    const line = sectionRows(symbolMarkdown({ model, symbol: refusal, index, hrefFor }), '## Variants').find((entry) => entry.includes(`](${hrefFor(unlinked)})`))!
+    const line = sectionRows(symbolMarkdown({ model, symbol: refusal, index, hrefFor }), '## Variants').find((entry) => entry.includes(`](${hrefFor(ranged)})`))!
     expect(payloadText(line)).toBe('{ range: RangeInclusive<i64> }')
-    // Text with no link between its parts is one code span: two side by side would fuse into one.
-    expect(line.split(' | ')[1]).toMatch(/^`\{ range: RangeInclusive<`\[`i64`\]\([^)]*\)`> \}`$/)
+    // A standard-library type in a payload links to its std page, as the primitive beside it does.
+    expect(line.split(' | ')[1]).toMatch(/^`\{ range: `\[`RangeInclusive`\]\(https:\/\/doc\.rust-lang\.org\/std\/ops\/struct\.RangeInclusive\.html\)`<`\[`i64`\]\([^)]*\)`> \}`$/)
+    // The lifetime in `&'static str` links nowhere. Text with no link between its parts is one code span: two side by side would fuse into one.
+    const unlinked = variant('libtmux_core.driver.Error.InvalidLayout')
+    const failure = model.symbols.find((entry) => entry.id === 'libtmux_core.driver.Error')!
+    const reason = sectionRows(symbolMarkdown({ model, symbol: failure, index, hrefFor }), '## Variants').find((entry) => entry.includes(`](${hrefFor(unlinked)})`))!
+    expect(payloadText(reason)).toBe('{ reason: &\'static str }')
+    expect(reason.split(' | ')[1]).toMatch(/^`\{ reason: &'static `\[`str`\]\([^)]*\)` \}`$/)
   })
 
   it('keeps the methods of the enum in the member list and no variant in it', () => {
@@ -578,9 +584,9 @@ describe('the type names a Variants table repeats', () => {
     } finally { rmSync(dir, { recursive: true, force: true }) }
   }
 
-  // RangeInclusive is a std type the model cannot resolve, so it renders as a plain name wherever a page draws it.
-  const owner = model.symbols.find((entry) => entry.id === 'libtmux_core.options.OptionValueRefusal')!
-  const variant = model.symbols.find((entry) => entry.id === 'libtmux_core.options.OptionValueRefusal.OutOfRange')!
+  // The lifetime of `&'static str` resolves to nothing, so it renders as a plain name wherever a page draws it.
+  const owner = model.symbols.find((entry) => entry.id === 'libtmux_core.driver.Error')!
+  const variant = model.symbols.find((entry) => entry.id === 'libtmux_core.driver.Error.InvalidLayout')!
   const fields = model.symbols.filter((entry) => entry.parent === variant.id && entry.kind === 'attribute')
 
   async function draw(repeated: boolean) {
@@ -595,7 +601,7 @@ describe('the type names a Variants table repeats', () => {
   }
 
   it('counts a name that fails to resolve once, where the variant page draws it', async () => {
-    expect(fields.map((field) => field.type)).toEqual(['RangeInclusive<i64>'])
+    expect(fields.map((field) => field.type)).toEqual(['&\'static str'])
     const { own, row: quiet } = await draw(true)
     const { row: loud } = await draw(false)
     expect(plainNames({ [variant.slug!]: own }), 'the variant page alone').toBe(1)
@@ -637,8 +643,8 @@ describe('the type names a Variants table repeats', () => {
       return { text: cell.textContent, links: [...cell.querySelectorAll('a')].map((link) => link.getAttribute('href')) }
     }
     expect(read(quiet)).toEqual(read(loud))
-    expect(read(quiet).text).toBe('{ range: RangeInclusive<i64> }')
+    expect(read(quiet).text).toBe('{ reason: &\'static str }')
     win.document.body.innerHTML = quiet
-    expect(win.document.querySelector('tbody td:nth-child(2) .api-punct.api-type-repeat')?.textContent).toBe('RangeInclusive')
+    expect([...win.document.querySelectorAll('tbody td:nth-child(2) .api-punct.api-type-repeat')].map((span) => span.textContent)).toContain('static')
   }, 60_000)
 })
