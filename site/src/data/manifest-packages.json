@@ -831,14 +831,14 @@
     },
     "cxx": {
       "repo": "libtmux/libtmux-cxx",
-      "revision": "3f93b021cb51e8349bfb9cecc6fd4091f6e79a0f",
+      "revision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
       "distributions": [
         {
           "name": "libtmux",
-          "version": "0.1.0-alpha.11",
+          "version": "0.1.1",
           "manifest": "ports/libtmux/vcpkg.json",
           "repo": "libtmux/libtmux-cxx",
-          "revision": "3f93b021cb51e8349bfb9cecc6fd4091f6e79a0f"
+          "revision": "aa77ab9ec99ec67347932a3a2de425001b4144c9"
         }
       ],
       "units": []

@@ -695,19 +695,19 @@
         {
           "at": "src/entities.cpp",
           "has": [
-            "next-window"
+            "run({\"next-window\", \"-t\", session_target(*this)})"
           ]
         },
         {
           "at": "src/entities.cpp",
           "has": [
-            "previous-window"
+            "run({\"previous-window\", \"-t\", session_target(*this)})"
           ]
         },
         {
           "at": "src/entities.cpp",
           "has": [
-            "last-window"
+            "run({\"last-window\", \"-t\", session_target(*this)})"
           ]
         }
       ]
@@ -748,7 +748,7 @@
         {
           "at": "src/entities.cpp",
           "has": [
-            "select-pane"
+            "run({\"select-pane\", \"-l\""
           ],
           "within": "select_last_pane"
         }
@@ -767,7 +767,7 @@
       "why": "show_message shows its text with display-message, which has its own entry; it does not send show-messages.",
       "evidence": [
         {
-          "at": "src/entities.cpp:669",
+          "at": "src/entities.cpp:702",
           "has": [
             "display-message"
           ]

@@ -63233,10 +63233,10 @@
           "wireName": "call_read_tools_batch",
           "source": {
             "repo": "libtmux/libtmux-cxx",
-            "revision": "3f93b021cb51e8349bfb9cecc6fd4091f6e79a0f",
-            "extractedRevision": "166ce2c741d85a037b54990bf7bcaf89dc4efe84",
+            "revision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
+            "extractedRevision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
             "file": "apps/mcp/src/tool_catalog.cpp",
-            "line": 2162
+            "line": 2230
           },
           "description": "Run up to sixteen declared inspect operations serially under this one call; inner operations receive no separate approval. Read pane output; accepts no client-supplied executable input. Returned content may be sensitive or untrusted.",
           "schemaStatus": "runtime",
@@ -63770,10 +63770,10 @@
           "wireName": "capture_pane",
           "source": {
             "repo": "libtmux/libtmux-cxx",
-            "revision": "3f93b021cb51e8349bfb9cecc6fd4091f6e79a0f",
-            "extractedRevision": "166ce2c741d85a037b54990bf7bcaf89dc4efe84",
+            "revision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
+            "extractedRevision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
             "file": "apps/mcp/src/tool_catalog.cpp",
-            "line": 1836
+            "line": 1904
           },
           "description": "Return visible text, or retained history when requested. Read pane output; accepts no client-supplied executable input. Returned content may be sensitive or untrusted.",
           "schemaStatus": "runtime",
@@ -63843,10 +63843,10 @@
           "wireName": "capture_since",
           "source": {
             "repo": "libtmux/libtmux-cxx",
-            "revision": "3f93b021cb51e8349bfb9cecc6fd4091f6e79a0f",
-            "extractedRevision": "166ce2c741d85a037b54990bf7bcaf89dc4efe84",
+            "revision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
+            "extractedRevision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
             "file": "apps/mcp/src/tool_catalog.cpp",
-            "line": 1858
+            "line": 1926
           },
           "description": "Return bytes after a bounded client cursor and a replacement cursor. Read pane output; accepts no client-supplied executable input. Returned content may be sensitive or untrusted.",
           "schemaStatus": "runtime",
@@ -63904,10 +63904,10 @@
           "wireName": "clear_pane_scrollback",
           "source": {
             "repo": "libtmux/libtmux-cxx",
-            "revision": "3f93b021cb51e8349bfb9cecc6fd4091f6e79a0f",
-            "extractedRevision": "166ce2c741d85a037b54990bf7bcaf89dc4efe84",
+            "revision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
+            "extractedRevision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
             "file": "apps/mcp/src/tool_catalog.cpp",
-            "line": 3145
+            "line": 3242
           },
           "description": "Irreversibly discard retained scrollback for one pane. Delete tmux state; accepts no command payload.",
           "schemaStatus": "runtime",
@@ -63959,10 +63959,10 @@
           "wireName": "create_session",
           "source": {
             "repo": "libtmux/libtmux-cxx",
-            "revision": "3f93b021cb51e8349bfb9cecc6fd4091f6e79a0f",
-            "extractedRevision": "166ce2c741d85a037b54990bf7bcaf89dc4efe84",
+            "revision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
+            "extractedRevision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
             "file": "apps/mcp/src/tool_catalog.cpp",
-            "line": 2543
+            "line": 2619
           },
           "description": "Create a detached session; names and path data are literalized before tmux expansion. Start a pane's configured process; accepts no command payload.",
           "schemaStatus": "runtime",
@@ -64052,10 +64052,10 @@
           "wireName": "create_window",
           "source": {
             "repo": "libtmux/libtmux-cxx",
-            "revision": "3f93b021cb51e8349bfb9cecc6fd4091f6e79a0f",
-            "extractedRevision": "166ce2c741d85a037b54990bf7bcaf89dc4efe84",
+            "revision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
+            "extractedRevision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
             "file": "apps/mcp/src/tool_catalog.cpp",
-            "line": 2587
+            "line": 2663
           },
           "description": "Create a detached window; name and path data are literalized before tmux expansion. Start a pane's configured process; accepts no command payload.",
           "schemaStatus": "runtime",
@@ -64135,10 +64135,10 @@
           "wireName": "find_pane_by_position",
           "source": {
             "repo": "libtmux/libtmux-cxx",
-            "revision": "3f93b021cb51e8349bfb9cecc6fd4091f6e79a0f",
-            "extractedRevision": "166ce2c741d85a037b54990bf7bcaf89dc4efe84",
+            "revision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
+            "extractedRevision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
             "file": "apps/mcp/src/tool_catalog.cpp",
-            "line": 1951
+            "line": 2019
           },
           "description": "Resolve coordinates using fixed tmux layout fields. Inspect tmux metadata; accepts no client-supplied executable input.",
           "schemaStatus": "runtime",
@@ -64201,10 +64201,10 @@
           "wireName": "get_pane_info",
           "source": {
             "repo": "libtmux/libtmux-cxx",
-            "revision": "3f93b021cb51e8349bfb9cecc6fd4091f6e79a0f",
-            "extractedRevision": "166ce2c741d85a037b54990bf7bcaf89dc4efe84",
+            "revision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
+            "extractedRevision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
             "file": "apps/mcp/src/tool_catalog.cpp",
-            "line": 1823
+            "line": 1891
           },
           "description": "Return one pane by stable ID. Inspect tmux metadata; accepts no client-supplied executable input.",
           "schemaStatus": "runtime",
@@ -64256,10 +64256,10 @@
           "wireName": "get_server_info",
           "source": {
             "repo": "libtmux/libtmux-cxx",
-            "revision": "3f93b021cb51e8349bfb9cecc6fd4091f6e79a0f",
-            "extractedRevision": "166ce2c741d85a037b54990bf7bcaf89dc4efe84",
+            "revision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
+            "extractedRevision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
             "file": "apps/mcp/src/tool_catalog.cpp",
-            "line": 1761
+            "line": 1822
           },
           "description": "Report liveness, tmux version, and the resolved socket when running. A daemon older than 3.3a is refused: upgrade tmux and restart the server, or stay on the previous libtmux release. Inspect tmux metadata; accepts no client-supplied executable input.",
           "schemaStatus": "runtime",
@@ -64303,12 +64303,12 @@
           "wireName": "get_session_info",
           "source": {
             "repo": "libtmux/libtmux-cxx",
-            "revision": "3f93b021cb51e8349bfb9cecc6fd4091f6e79a0f",
-            "extractedRevision": "166ce2c741d85a037b54990bf7bcaf89dc4efe84",
+            "revision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
+            "extractedRevision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
             "file": "apps/mcp/src/tool_catalog.cpp",
-            "line": 1794
+            "line": 1861
           },
-          "description": "Return one session by stable ID or name. Inspect tmux metadata; accepts no client-supplied executable input.",
+          "description": "Return one session by stable ID or name, with the same client_count and attached fields as list_sessions. Inspect tmux metadata; accepts no client-supplied executable input.",
           "schemaStatus": "runtime",
           "inputSchema": {
             "additionalProperties": false,
@@ -64358,10 +64358,10 @@
           "wireName": "get_tmux_variables",
           "source": {
             "repo": "libtmux/libtmux-cxx",
-            "revision": "3f93b021cb51e8349bfb9cecc6fd4091f6e79a0f",
-            "extractedRevision": "166ce2c741d85a037b54990bf7bcaf89dc4efe84",
+            "revision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
+            "extractedRevision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
             "file": "apps/mcp/src/tool_catalog.cpp",
-            "line": 2023
+            "line": 2091
           },
           "description": "Expand only validated variable identifiers, never a caller format. Read configured tmux commands; accepts no client-supplied executable input. Returned values may contain executable configuration.",
           "schemaStatus": "runtime",
@@ -64426,10 +64426,10 @@
           "wireName": "get_window_info",
           "source": {
             "repo": "libtmux/libtmux-cxx",
-            "revision": "3f93b021cb51e8349bfb9cecc6fd4091f6e79a0f",
-            "extractedRevision": "166ce2c741d85a037b54990bf7bcaf89dc4efe84",
+            "revision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
+            "extractedRevision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
             "file": "apps/mcp/src/tool_catalog.cpp",
-            "line": 1809
+            "line": 1877
           },
           "description": "Return one window by stable ID. Inspect tmux metadata; accepts no client-supplied executable input.",
           "schemaStatus": "runtime",
@@ -64481,10 +64481,10 @@
           "wireName": "kill_pane",
           "source": {
             "repo": "libtmux/libtmux-cxx",
-            "revision": "3f93b021cb51e8349bfb9cecc6fd4091f6e79a0f",
-            "extractedRevision": "166ce2c741d85a037b54990bf7bcaf89dc4efe84",
+            "revision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
+            "extractedRevision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
             "file": "apps/mcp/src/tool_catalog.cpp",
-            "line": 3161
+            "line": 3258
           },
           "description": "Delete one pane and its running process. Delete tmux state; accepts no command payload.",
           "schemaStatus": "runtime",
@@ -64537,10 +64537,10 @@
           "wireName": "kill_session",
           "source": {
             "repo": "libtmux/libtmux-cxx",
-            "revision": "3f93b021cb51e8349bfb9cecc6fd4091f6e79a0f",
-            "extractedRevision": "166ce2c741d85a037b54990bf7bcaf89dc4efe84",
+            "revision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
+            "extractedRevision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
             "file": "apps/mcp/src/tool_catalog.cpp",
-            "line": 3196
+            "line": 3293
           },
           "description": "Delete one session and every window it owns. Delete tmux state; accepts no command payload.",
           "schemaStatus": "runtime",
@@ -64593,10 +64593,10 @@
           "wireName": "kill_window",
           "source": {
             "repo": "libtmux/libtmux-cxx",
-            "revision": "3f93b021cb51e8349bfb9cecc6fd4091f6e79a0f",
-            "extractedRevision": "166ce2c741d85a037b54990bf7bcaf89dc4efe84",
+            "revision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
+            "extractedRevision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
             "file": "apps/mcp/src/tool_catalog.cpp",
-            "line": 3178
+            "line": 3275
           },
           "description": "Delete one window and every pane it owns. Delete tmux state; accepts no command payload.",
           "schemaStatus": "runtime",
@@ -64649,10 +64649,10 @@
           "wireName": "list_panes",
           "source": {
             "repo": "libtmux/libtmux-cxx",
-            "revision": "3f93b021cb51e8349bfb9cecc6fd4091f6e79a0f",
-            "extractedRevision": "166ce2c741d85a037b54990bf7bcaf89dc4efe84",
+            "revision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
+            "extractedRevision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
             "file": "apps/mcp/src/tool_catalog.cpp",
-            "line": 1733
+            "line": 1787
           },
           "description": "List every pane with stable pane, window, and session IDs. Inspect tmux metadata; accepts no client-supplied executable input.",
           "schemaStatus": "runtime",
@@ -64767,12 +64767,12 @@
           "wireName": "list_sessions",
           "source": {
             "repo": "libtmux/libtmux-cxx",
-            "revision": "3f93b021cb51e8349bfb9cecc6fd4091f6e79a0f",
-            "extractedRevision": "166ce2c741d85a037b54990bf7bcaf89dc4efe84",
+            "revision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
+            "extractedRevision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
             "file": "apps/mcp/src/tool_catalog.cpp",
-            "line": 1699
+            "line": 1752
           },
-          "description": "List stable session IDs, names, paths, and client counts. Inspect tmux metadata; accepts no client-supplied executable input.",
+          "description": "List session IDs, names, paths, window counts, and client counts. attached is true when client_count is positive. Inspect tmux metadata; accepts no client-supplied executable input.",
           "schemaStatus": "runtime",
           "inputSchema": {
             "additionalProperties": false,
@@ -64857,10 +64857,10 @@
           "wireName": "list_windows",
           "source": {
             "repo": "libtmux/libtmux-cxx",
-            "revision": "3f93b021cb51e8349bfb9cecc6fd4091f6e79a0f",
-            "extractedRevision": "166ce2c741d85a037b54990bf7bcaf89dc4efe84",
+            "revision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
+            "extractedRevision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
             "file": "apps/mcp/src/tool_catalog.cpp",
-            "line": 1708
+            "line": 1762
           },
           "description": "List windows through an exact owning session. Inspect tmux metadata; accepts no client-supplied executable input.",
           "schemaStatus": "runtime",
@@ -64969,10 +64969,10 @@
           "wireName": "move_window",
           "source": {
             "repo": "libtmux/libtmux-cxx",
-            "revision": "3f93b021cb51e8349bfb9cecc6fd4091f6e79a0f",
-            "extractedRevision": "166ce2c741d85a037b54990bf7bcaf89dc4efe84",
+            "revision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
+            "extractedRevision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
             "file": "apps/mcp/src/tool_catalog.cpp",
-            "line": 2417
+            "line": 2493
           },
           "description": "Move a window to an exact index in its owning session. Change tmux state; no client-supplied executable input.",
           "schemaStatus": "runtime",
@@ -65032,10 +65032,10 @@
           "wireName": "paste_text",
           "source": {
             "repo": "libtmux/libtmux-cxx",
-            "revision": "3f93b021cb51e8349bfb9cecc6fd4091f6e79a0f",
-            "extractedRevision": "166ce2c741d85a037b54990bf7bcaf89dc4efe84",
+            "revision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
+            "extractedRevision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
             "file": "apps/mcp/src/tool_catalog.cpp",
-            "line": 3008
+            "line": 3091
           },
           "description": "Require the target pane to be live and outside human-owned mode, then stage a private target-only buffer, optionally append Enter, paste it once, and verify cleanup. Empty text without Enter is a guarded buffer-free no-op. Send input to a pane's program; a shell that receives it runs it with your user's permissions.",
           "schemaStatus": "runtime",
@@ -65110,10 +65110,10 @@
           "wireName": "rename_session",
           "source": {
             "repo": "libtmux/libtmux-cxx",
-            "revision": "3f93b021cb51e8349bfb9cecc6fd4091f6e79a0f",
-            "extractedRevision": "166ce2c741d85a037b54990bf7bcaf89dc4efe84",
+            "revision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
+            "extractedRevision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
             "file": "apps/mcp/src/tool_catalog.cpp",
-            "line": 2269
+            "line": 2337
           },
           "description": "Replace one session name. Change tmux state; no client-supplied executable input.",
           "schemaStatus": "runtime",
@@ -65174,10 +65174,10 @@
           "wireName": "rename_window",
           "source": {
             "repo": "libtmux/libtmux-cxx",
-            "revision": "3f93b021cb51e8349bfb9cecc6fd4091f6e79a0f",
-            "extractedRevision": "166ce2c741d85a037b54990bf7bcaf89dc4efe84",
+            "revision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
+            "extractedRevision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
             "file": "apps/mcp/src/tool_catalog.cpp",
-            "line": 2288
+            "line": 2356
           },
           "description": "Replace one window name. Change tmux state; no client-supplied executable input.",
           "schemaStatus": "runtime",
@@ -65238,10 +65238,10 @@
           "wireName": "resize_pane",
           "source": {
             "repo": "libtmux/libtmux-cxx",
-            "revision": "3f93b021cb51e8349bfb9cecc6fd4091f6e79a0f",
-            "extractedRevision": "166ce2c741d85a037b54990bf7bcaf89dc4efe84",
+            "revision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
+            "extractedRevision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
             "file": "apps/mcp/src/tool_catalog.cpp",
-            "line": 2383
+            "line": 2459
           },
           "description": "Replace one or both pane dimensions. Change tmux state; no client-supplied executable input.",
           "schemaStatus": "runtime",
@@ -65306,10 +65306,10 @@
           "wireName": "resize_window",
           "source": {
             "repo": "libtmux/libtmux-cxx",
-            "revision": "3f93b021cb51e8349bfb9cecc6fd4091f6e79a0f",
-            "extractedRevision": "166ce2c741d85a037b54990bf7bcaf89dc4efe84",
+            "revision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
+            "extractedRevision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
             "file": "apps/mcp/src/tool_catalog.cpp",
-            "line": 2362
+            "line": 2438
           },
           "description": "Replace one window's dimensions. Change tmux state; no client-supplied executable input.",
           "schemaStatus": "runtime",
@@ -65376,10 +65376,10 @@
           "wireName": "respawn_pane",
           "source": {
             "repo": "libtmux/libtmux-cxx",
-            "revision": "3f93b021cb51e8349bfb9cecc6fd4091f6e79a0f",
-            "extractedRevision": "166ce2c741d85a037b54990bf7bcaf89dc4efe84",
+            "revision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
+            "extractedRevision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
             "file": "apps/mcp/src/tool_catalog.cpp",
-            "line": 2658
+            "line": 2734
           },
           "description": "Restart only the pane's configured process; no caller command is accepted. Start a pane's configured process; accepts no command payload.",
           "schemaStatus": "runtime",
@@ -65460,12 +65460,12 @@
           "wireName": "run_shell_command",
           "source": {
             "repo": "libtmux/libtmux-cxx",
-            "revision": "3f93b021cb51e8349bfb9cecc6fd4091f6e79a0f",
-            "extractedRevision": "166ce2c741d85a037b54990bf7bcaf89dc4efe84",
+            "revision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
+            "extractedRevision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
             "file": "apps/mcp/src/tool_catalog.cpp",
-            "line": 2689
+            "line": 2765
           },
-          "description": "Require one live configured pane, outside human-owned mode and running a supported POSIX foreground shell, then send one command and return output after its private completion boundary. The library's literal-command checks do not read a command nested in a string tmux parses itself, such as an if-shell body. Run a shell command in a pane with your user's permissions.",
+          "description": "Require one live configured pane, outside human-owned mode and running a supported POSIX foreground shell. A blank pane still reporting tmux gets up to 500 ms to start its shell, capped by timeoutMs, before any input. Then send one command and return output after its private completion boundary. The library's literal-command checks do not read a command nested in a string tmux parses itself, such as an if-shell body. Run a shell command in a pane with your user's permissions.",
           "schemaStatus": "runtime",
           "inputSchema": {
             "additionalProperties": false,
@@ -65529,10 +65529,10 @@
           "wireName": "search_panes",
           "source": {
             "repo": "libtmux/libtmux-cxx",
-            "revision": "3f93b021cb51e8349bfb9cecc6fd4091f6e79a0f",
-            "extractedRevision": "166ce2c741d85a037b54990bf7bcaf89dc4efe84",
+            "revision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
+            "extractedRevision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
             "file": "apps/mcp/src/tool_catalog.cpp",
-            "line": 1906
+            "line": 1974
           },
           "description": "Search captured lines using a length-limited expression. Read pane output; accepts no client-supplied executable input. Returned content may be sensitive or untrusted.",
           "schemaStatus": "runtime",
@@ -65610,10 +65610,10 @@
           "wireName": "select_layout",
           "source": {
             "repo": "libtmux/libtmux-cxx",
-            "revision": "3f93b021cb51e8349bfb9cecc6fd4091f6e79a0f",
-            "extractedRevision": "166ce2c741d85a037b54990bf7bcaf89dc4efe84",
+            "revision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
+            "extractedRevision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
             "file": "apps/mcp/src/tool_catalog.cpp",
-            "line": 2339
+            "line": 2417
           },
           "description": "Replace the pane layout of one window. Names and mirrored layouts follow the selected daemon version. Saved layouts accept v1 checksums and v2 JSON; v2 requires tmux 3.8 or newer. Change tmux state; no client-supplied executable input.",
           "schemaStatus": "runtime",
@@ -65672,10 +65672,10 @@
           "wireName": "select_pane",
           "source": {
             "repo": "libtmux/libtmux-cxx",
-            "revision": "3f93b021cb51e8349bfb9cecc6fd4091f6e79a0f",
-            "extractedRevision": "166ce2c741d85a037b54990bf7bcaf89dc4efe84",
+            "revision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
+            "extractedRevision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
             "file": "apps/mcp/src/tool_catalog.cpp",
-            "line": 2323
+            "line": 2391
           },
           "description": "Make one pane active. Change tmux state; no client-supplied executable input.",
           "schemaStatus": "runtime",
@@ -65728,10 +65728,10 @@
           "wireName": "select_window",
           "source": {
             "repo": "libtmux/libtmux-cxx",
-            "revision": "3f93b021cb51e8349bfb9cecc6fd4091f6e79a0f",
-            "extractedRevision": "166ce2c741d85a037b54990bf7bcaf89dc4efe84",
+            "revision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
+            "extractedRevision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
             "file": "apps/mcp/src/tool_catalog.cpp",
-            "line": 2307
+            "line": 2375
           },
           "description": "Make one window active. Change tmux state; no client-supplied executable input.",
           "schemaStatus": "runtime",
@@ -65784,10 +65784,10 @@
           "wireName": "send_keys",
           "source": {
             "repo": "libtmux/libtmux-cxx",
-            "revision": "3f93b021cb51e8349bfb9cecc6fd4091f6e79a0f",
-            "extractedRevision": "166ce2c741d85a037b54990bf7bcaf89dc4efe84",
+            "revision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
+            "extractedRevision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
             "file": "apps/mcp/src/tool_catalog.cpp",
-            "line": 2803
+            "line": 2884
           },
           "description": "Require every configured synchronized pane to be live and outside human-owned mode, then send one validated tmux key name. The library's literal-command checks do not read a command nested in a string tmux parses itself, such as an if-shell body. Send input to a pane's program; a shell that receives it runs it with your user's permissions.",
           "schemaStatus": "runtime",
@@ -65863,10 +65863,10 @@
           "wireName": "send_keys_batch",
           "source": {
             "repo": "libtmux/libtmux-cxx",
-            "revision": "3f93b021cb51e8349bfb9cecc6fd4091f6e79a0f",
-            "extractedRevision": "166ce2c741d85a037b54990bf7bcaf89dc4efe84",
+            "revision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
+            "extractedRevision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
             "file": "apps/mcp/src/tool_catalog.cpp",
-            "line": 2876
+            "line": 2959
           },
           "description": "Preflight each row's configured synchronized pane cohort independently, requiring every pane to be live and outside human-owned mode before its text or key and optional Enter. Send input to a pane's program; a shell that receives it runs it with your user's permissions.",
           "schemaStatus": "runtime",
@@ -65952,10 +65952,10 @@
           "wireName": "set_history_limit",
           "source": {
             "repo": "libtmux/libtmux-cxx",
-            "revision": "3f93b021cb51e8349bfb9cecc6fd4091f6e79a0f",
-            "extractedRevision": "166ce2c741d85a037b54990bf7bcaf89dc4efe84",
+            "revision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
+            "extractedRevision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
             "file": "apps/mcp/src/tool_catalog.cpp",
-            "line": 2523
+            "line": 2599
           },
           "description": "Replace retained-history bounds with a non-negative integer. Change tmux state; no client-supplied executable input.",
           "schemaStatus": "runtime",
@@ -66014,10 +66014,10 @@
           "wireName": "set_mouse_enabled",
           "source": {
             "repo": "libtmux/libtmux-cxx",
-            "revision": "3f93b021cb51e8349bfb9cecc6fd4091f6e79a0f",
-            "extractedRevision": "166ce2c741d85a037b54990bf7bcaf89dc4efe84",
+            "revision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
+            "extractedRevision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
             "file": "apps/mcp/src/tool_catalog.cpp",
-            "line": 2510
+            "line": 2586
           },
           "description": "Replace the global mouse option with a typed boolean. Change tmux state; no client-supplied executable input.",
           "schemaStatus": "runtime",
@@ -66068,10 +66068,10 @@
           "wireName": "set_pane_title",
           "source": {
             "repo": "libtmux/libtmux-cxx",
-            "revision": "3f93b021cb51e8349bfb9cecc6fd4091f6e79a0f",
-            "extractedRevision": "166ce2c741d85a037b54990bf7bcaf89dc4efe84",
+            "revision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
+            "extractedRevision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
             "file": "apps/mcp/src/tool_catalog.cpp",
-            "line": 2457
+            "line": 2533
           },
           "description": "Replace one pane title. Change tmux state; no client-supplied executable input.",
           "schemaStatus": "runtime",
@@ -66132,10 +66132,10 @@
           "wireName": "set_synchronize_panes",
           "source": {
             "repo": "libtmux/libtmux-cxx",
-            "revision": "3f93b021cb51e8349bfb9cecc6fd4091f6e79a0f",
-            "extractedRevision": "166ce2c741d85a037b54990bf7bcaf89dc4efe84",
+            "revision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
+            "extractedRevision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
             "file": "apps/mcp/src/tool_catalog.cpp",
-            "line": 3106
+            "line": 3203
           },
           "description": "Set the inherited window synchronize-panes default; pane-level overrides determine effective synchronized input membership. Change tmux state; no client-supplied executable input.",
           "schemaStatus": "runtime",
@@ -66192,10 +66192,10 @@
           "wireName": "show_environment",
           "source": {
             "repo": "libtmux/libtmux-cxx",
-            "revision": "3f93b021cb51e8349bfb9cecc6fd4091f6e79a0f",
-            "extractedRevision": "166ce2c741d85a037b54990bf7bcaf89dc4efe84",
+            "revision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
+            "extractedRevision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
             "file": "apps/mcp/src/tool_catalog.cpp",
-            "line": 2097
+            "line": 2165
           },
           "description": "Read global or session environment values. Read the tmux environment; accepts no client-supplied executable input. Returned values may contain secrets.",
           "schemaStatus": "runtime",
@@ -66250,10 +66250,10 @@
           "wireName": "show_hooks",
           "source": {
             "repo": "libtmux/libtmux-cxx",
-            "revision": "3f93b021cb51e8349bfb9cecc6fd4091f6e79a0f",
-            "extractedRevision": "166ce2c741d85a037b54990bf7bcaf89dc4efe84",
+            "revision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
+            "extractedRevision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
             "file": "apps/mcp/src/tool_catalog.cpp",
-            "line": 2136
+            "line": 2204
           },
           "description": "Read configured hooks, optionally filtered by exact name. Read configured tmux commands; accepts no client-supplied executable input. Returned values may contain executable configuration.",
           "schemaStatus": "runtime",
@@ -66308,10 +66308,10 @@
           "wireName": "show_option",
           "source": {
             "repo": "libtmux/libtmux-cxx",
-            "revision": "3f93b021cb51e8349bfb9cecc6fd4091f6e79a0f",
-            "extractedRevision": "166ce2c741d85a037b54990bf7bcaf89dc4efe84",
+            "revision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
+            "extractedRevision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
             "file": "apps/mcp/src/tool_catalog.cpp",
-            "line": 2072
+            "line": 2140
           },
           "description": "Read one exact option without accepting an option value. Read configured tmux commands; accepts no client-supplied executable input. Returned values may contain executable configuration.",
           "schemaStatus": "runtime",
@@ -66369,10 +66369,10 @@
           "wireName": "signal_channel",
           "source": {
             "repo": "libtmux/libtmux-cxx",
-            "revision": "3f93b021cb51e8349bfb9cecc6fd4091f6e79a0f",
-            "extractedRevision": "166ce2c741d85a037b54990bf7bcaf89dc4efe84",
+            "revision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
+            "extractedRevision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
             "file": "apps/mcp/src/tool_catalog.cpp",
-            "line": 2496
+            "line": 2572
           },
           "description": "Release or latch one named server-side channel. Change tmux state; no client-supplied executable input.",
           "schemaStatus": "runtime",
@@ -66424,10 +66424,10 @@
           "wireName": "snapshot_pane",
           "source": {
             "repo": "libtmux/libtmux-cxx",
-            "revision": "3f93b021cb51e8349bfb9cecc6fd4091f6e79a0f",
-            "extractedRevision": "166ce2c741d85a037b54990bf7bcaf89dc4efe84",
+            "revision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
+            "extractedRevision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
             "file": "apps/mcp/src/tool_catalog.cpp",
-            "line": 1887
+            "line": 1955
           },
           "description": "Return pane metadata and visible terminal content from one call. Read pane output; accepts no client-supplied executable input. Returned content may be sensitive or untrusted.",
           "schemaStatus": "runtime",
@@ -66480,10 +66480,10 @@
           "wireName": "split_window",
           "source": {
             "repo": "libtmux/libtmux-cxx",
-            "revision": "3f93b021cb51e8349bfb9cecc6fd4091f6e79a0f",
-            "extractedRevision": "166ce2c741d85a037b54990bf7bcaf89dc4efe84",
+            "revision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
+            "extractedRevision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
             "file": "apps/mcp/src/tool_catalog.cpp",
-            "line": 2622
+            "line": 2698
           },
           "description": "Create a configured-process pane; path data is literalized before tmux expansion. Start a pane's configured process; accepts no command payload.",
           "schemaStatus": "runtime",
@@ -66560,10 +66560,10 @@
           "wireName": "swap_pane",
           "source": {
             "repo": "libtmux/libtmux-cxx",
-            "revision": "3f93b021cb51e8349bfb9cecc6fd4091f6e79a0f",
-            "extractedRevision": "166ce2c741d85a037b54990bf7bcaf89dc4efe84",
+            "revision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
+            "extractedRevision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
             "file": "apps/mcp/src/tool_catalog.cpp",
-            "line": 2435
+            "line": 2511
           },
           "description": "Exchange two pane positions without changing their IDs. Change tmux state; no client-supplied executable input.",
           "schemaStatus": "runtime",
@@ -66622,10 +66622,10 @@
           "wireName": "wait_for_channel",
           "source": {
             "repo": "libtmux/libtmux-cxx",
-            "revision": "3f93b021cb51e8349bfb9cecc6fd4091f6e79a0f",
-            "extractedRevision": "166ce2c741d85a037b54990bf7bcaf89dc4efe84",
+            "revision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
+            "extractedRevision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
             "file": "apps/mcp/src/tool_catalog.cpp",
-            "line": 2476
+            "line": 2552
           },
           "description": "Wait for a named server-side channel with an optional deadline. Change tmux state; no client-supplied executable input.",
           "schemaStatus": "runtime",
@@ -66683,10 +66683,10 @@
           "wireName": "wait_for_text",
           "source": {
             "repo": "libtmux/libtmux-cxx",
-            "revision": "3f93b021cb51e8349bfb9cecc6fd4091f6e79a0f",
-            "extractedRevision": "166ce2c741d85a037b54990bf7bcaf89dc4efe84",
+            "revision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
+            "extractedRevision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
             "file": "apps/mcp/src/tool_catalog.cpp",
-            "line": 2006
+            "line": 2074
           },
           "description": "Discount this server's pending input and recent submitted echoes; unmodelled keys stop tracking the current line. Wait for a new shell's prompt before typing. `matched_at_entry` reports visible text at entry; a mode ending in -unconfirmed identifies input that was still unconfirmed at the deadline. Read pane output; accepts no client-supplied executable input. Returned content may be sensitive or untrusted.",
           "schemaStatus": "runtime",
@@ -66784,8 +66784,8 @@
       "selectable": true,
       "source": "apps/mcp/src",
       "repo": "libtmux/libtmux-cxx",
-      "revision": "3f93b021cb51e8349bfb9cecc6fd4091f6e79a0f",
-      "extractedRevision": "166ce2c741d85a037b54990bf7bcaf89dc4efe84",
+      "revision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
+      "extractedRevision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
       "selection": {
         "LIBTMUX_TOOLSETS": "inspect,manage,execute,teardown"
       },
@@ -66812,7 +66812,7 @@
         "serverInfo": {
           "name": "libtmux-cxx",
           "title": "libtmux C++ tmux server",
-          "version": "0.1.0"
+          "version": "0.1.2"
         },
         "unsupportedMethods": [
           "resources/templates/list"

@@ -93,37 +93,6 @@
     },
     {
       "port": "cxx",
-      "owner": "Window",
-      "names": [
-        "select_layout"
-      ],
-      "commands": [
-        "display-message"
-      ],
-      "why": "select_layout probes the running version with display-message only when the layout string needs it (layout_needs_version); a named layout does not.",
-      "evidence": [
-        {
-          "at": "src/layout.cpp",
-          "has": [
-            "if (!sensitive)"
-          ]
-        },
-        {
-          "at": "src/layout.cpp",
-          "has": [
-            "\"display-message\""
-          ]
-        },
-        {
-          "at": "src/entities.cpp",
-          "has": [
-            "detail::validate_layouts("
-          ]
-        }
-      ]
-    },
-    {
-      "port": "cxx",
       "owner": "Pane",
       "names": [
         "wait_for_text"

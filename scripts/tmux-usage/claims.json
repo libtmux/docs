@@ -11563,14 +11563,27 @@
     {
       "port": "cxx",
       "symbol": "libtmux::Server::validate_layouts",
-      "command": "display-message",
+      "command": "run-shell",
       "scope": null,
       "when": "layouts that depend on the tmux version",
       "evidence": [
         {
+          "at": "src/support_versions.cpp",
+          "has": [
+            "probe.arguments.push_back(Argument{\"run-shell\"});"
+          ]
+        },
+        {
+          "at": "src/backend.cpp",
+          "has": [
+            "auto endpoint = query_endpoint(policy().tmux_binary, connection(),"
+          ],
+          "within": "version"
+        },
+        {
           "at": "src/layout.cpp",
           "has": [
-            "backend.run({\"display-message\""
+            "const auto running = backend.version();"
           ]
         },
         {
