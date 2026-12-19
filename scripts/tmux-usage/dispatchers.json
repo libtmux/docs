@@ -10660,6 +10660,14 @@
             {
               "at": "Sources/LibTmux/Server.swift",
               "has": [
+                "return try await send(rawArguments, perStreamOutputLimit: perStreamOutputLimit)"
+              ],
+              "calls": "send",
+              "within": "run"
+            },
+            {
+              "at": "Sources/LibTmux/Server.swift",
+              "has": [
                 "transport.run("
               ],
               "leads": "run",
@@ -10674,7 +10682,7 @@
           ]
         },
         {
-          "at": "Sources/LibTmux/Mutations.swift:135",
+          "at": "Sources/LibTmux/Mutations.swift:136",
           "has": [
             "expectSuccess"
           ],
@@ -10700,6 +10708,14 @@
               ],
               "calls": "run",
               "on": "ServerRuntime",
+              "within": "run"
+            },
+            {
+              "at": "Sources/LibTmux/Server.swift",
+              "has": [
+                "return try await send(rawArguments, perStreamOutputLimit: perStreamOutputLimit)"
+              ],
+              "calls": "send",
               "within": "run"
             },
             {
@@ -10750,6 +10766,14 @@
             {
               "at": "Sources/LibTmux/Server.swift",
               "has": [
+                "return try await send(rawArguments, perStreamOutputLimit: perStreamOutputLimit)"
+              ],
+              "calls": "send",
+              "within": "run"
+            },
+            {
+              "at": "Sources/LibTmux/Server.swift",
+              "has": [
                 "transport.run("
               ],
               "leads": "run",
@@ -10766,7 +10790,7 @@
         {
           "at": "Sources/LibTmux/Server.swift",
           "has": [
-            "run(_"
+            "func run(_ command: TmuxCommand)"
           ],
           "reaches": [
             {
@@ -10784,6 +10808,14 @@
               ],
               "calls": "run",
               "on": "ServerRuntime",
+              "within": "run"
+            },
+            {
+              "at": "Sources/LibTmux/Server.swift",
+              "has": [
+                "return try await send(rawArguments, perStreamOutputLimit: perStreamOutputLimit)"
+              ],
+              "calls": "send",
               "within": "run"
             },
             {
@@ -10815,6 +10847,14 @@
               ],
               "calls": "run",
               "on": "ServerRuntime",
+              "within": "run"
+            },
+            {
+              "at": "Sources/LibTmux/Server.swift",
+              "has": [
+                "return try await send(rawArguments, perStreamOutputLimit: perStreamOutputLimit)"
+              ],
+              "calls": "send",
               "within": "run"
             },
             {
@@ -10873,6 +10913,14 @@
             {
               "at": "Sources/LibTmux/Server.swift",
               "has": [
+                "return try await send(rawArguments, perStreamOutputLimit: perStreamOutputLimit)"
+              ],
+              "calls": "send",
+              "within": "run"
+            },
+            {
+              "at": "Sources/LibTmux/Server.swift",
+              "has": [
                 "transport.run("
               ],
               "leads": "run",
@@ -10920,6 +10968,14 @@
             {
               "at": "Sources/LibTmux/Server.swift",
               "has": [
+                "return try await send(rawArguments, perStreamOutputLimit: perStreamOutputLimit)"
+              ],
+              "calls": "send",
+              "within": "run"
+            },
+            {
+              "at": "Sources/LibTmux/Server.swift",
+              "has": [
                 "transport.run("
               ],
               "leads": "run",
@@ -10944,7 +11000,7 @@
         {
           "at": "Sources/LibTmux/Server.swift",
           "has": [
-            "runInOwnProcess"
+            "func runInOwnProcess("
           ],
           "reaches": [
             {
@@ -10955,6 +11011,14 @@
               "calls": "run",
               "on": "ServerRuntime",
               "within": "runInOwnProcess"
+            },
+            {
+              "at": "Sources/LibTmux/Server.swift",
+              "has": [
+                "return try await send(rawArguments, perStreamOutputLimit: perStreamOutputLimit)"
+              ],
+              "calls": "send",
+              "within": "run"
             },
             {
               "at": "Sources/LibTmux/Server.swift",
@@ -11004,6 +11068,14 @@
             {
               "at": "Sources/LibTmux/Server.swift",
               "has": [
+                "return try await send(rawArguments, perStreamOutputLimit: perStreamOutputLimit)"
+              ],
+              "calls": "send",
+              "within": "run"
+            },
+            {
+              "at": "Sources/LibTmux/Server.swift",
+              "has": [
                 "transport.run("
               ],
               "leads": "run",
@@ -11027,7 +11099,7 @@
         {
           "at": "Sources/LibTmux/ControlSession.swift",
           "has": [
-            "send(_"
+            "public func send(_ command: TmuxCommand)"
           ],
           "reaches": [
             {
@@ -11095,6 +11167,14 @@
             {
               "at": "Sources/LibTmux/Server.swift",
               "has": [
+                "return try await send(rawArguments, perStreamOutputLimit: perStreamOutputLimit)"
+              ],
+              "calls": "send",
+              "within": "run"
+            },
+            {
+              "at": "Sources/LibTmux/Server.swift",
+              "has": [
                 "transport.run("
               ],
               "leads": "run",
@@ -11116,18 +11196,26 @@
       "why": "Sends the TmuxCommand it is given to the server.",
       "evidence": [
         {
-          "at": "Sources/LibTmux/Server.swift:171",
+          "at": "Sources/LibTmux/Server.swift:462",
           "has": [
             "runIsolated"
           ],
           "reaches": [
             {
-              "at": "Sources/LibTmux/Server.swift:175",
+              "at": "Sources/LibTmux/Server.swift:466",
               "has": [
                 "runtime.run("
               ],
               "calls": "run",
               "on": "ServerRuntime"
+            },
+            {
+              "at": "Sources/LibTmux/Server.swift",
+              "has": [
+                "return try await send(rawArguments, perStreamOutputLimit: perStreamOutputLimit)"
+              ],
+              "calls": "send",
+              "within": "run"
             },
             {
               "at": "Sources/LibTmux/Server.swift",
@@ -11180,6 +11268,14 @@
               ],
               "calls": "run",
               "on": "ServerRuntime",
+              "within": "run"
+            },
+            {
+              "at": "Sources/LibTmux/Server.swift",
+              "has": [
+                "return try await send(rawArguments, perStreamOutputLimit: perStreamOutputLimit)"
+              ],
+              "calls": "send",
               "within": "run"
             },
             {
@@ -11239,6 +11335,14 @@
             {
               "at": "Sources/LibTmux/Server.swift",
               "has": [
+                "return try await send(rawArguments, perStreamOutputLimit: perStreamOutputLimit)"
+              ],
+              "calls": "send",
+              "within": "run"
+            },
+            {
+              "at": "Sources/LibTmux/Server.swift",
+              "has": [
                 "transport.run("
               ],
               "leads": "run",
@@ -11287,6 +11391,14 @@
               ],
               "calls": "run",
               "on": "ServerRuntime",
+              "within": "run"
+            },
+            {
+              "at": "Sources/LibTmux/Server.swift",
+              "has": [
+                "return try await send(rawArguments, perStreamOutputLimit: perStreamOutputLimit)"
+              ],
+              "calls": "send",
               "within": "run"
             },
             {

@@ -845,14 +845,14 @@
     },
     "swift": {
       "repo": "libtmux/libtmux-swift",
-      "revision": "7993e7044347629b08020e9b02ae8bcffa0e5898",
+      "revision": "40445ac187aa014ad6ad2308687475dd34806910",
       "distributions": [
         {
           "name": "libtmux-swift",
-          "version": "0.1.0-alpha.6",
+          "version": "0.1.2-alpha.2",
           "manifest": "Package.swift",
           "repo": "libtmux/libtmux-swift",
-          "revision": "7993e7044347629b08020e9b02ae8bcffa0e5898"
+          "revision": "40445ac187aa014ad6ad2308687475dd34806910"
         }
       ],
       "units": [
