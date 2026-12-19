@@ -19970,7 +19970,7 @@
         {
           "at": "lua/libtmux/_internal/settings.lua",
           "has": [
-            "item = argv(verb, resolved, selected,"
+            "argv(verb, resolved, indexed_name(name, index), options.append and \"-a\" or nil)"
           ]
         },
         {
@@ -20066,7 +20066,7 @@
         {
           "at": "lua/libtmux/_internal/settings.lua",
           "has": [
-            "item = argv(verb, resolved, selected,"
+            "argv(verb, resolved, indexed_name(name, index), options.append and \"-a\" or nil)"
           ]
         },
         {
@@ -20183,7 +20183,7 @@
         {
           "at": "lua/libtmux/_internal/settings.lua",
           "has": [
-            "item = argv(verb, resolved, selected,"
+            "argv(verb, resolved, indexed_name(name, index), options.append and \"-a\" or nil)"
           ]
         },
         {
@@ -20279,7 +20279,7 @@
         {
           "at": "lua/libtmux/_internal/settings.lua",
           "has": [
-            "item = argv(verb, resolved, selected,"
+            "argv(verb, resolved, indexed_name(name, index), options.append and \"-a\" or nil)"
           ]
         },
         {
@@ -20396,7 +20396,7 @@
         {
           "at": "lua/libtmux/_internal/settings.lua",
           "has": [
-            "item = argv(verb, resolved, selected,"
+            "argv(verb, resolved, indexed_name(name, index), options.append and \"-a\" or nil)"
           ]
         },
         {
@@ -20492,7 +20492,7 @@
         {
           "at": "lua/libtmux/_internal/settings.lua",
           "has": [
-            "item = argv(verb, resolved, selected,"
+            "argv(verb, resolved, indexed_name(name, index), options.append and \"-a\" or nil)"
           ]
         },
         {
@@ -20609,7 +20609,7 @@
         {
           "at": "lua/libtmux/_internal/settings.lua",
           "has": [
-            "item = argv(verb, resolved, selected,"
+            "argv(verb, resolved, indexed_name(name, index), options.append and \"-a\" or nil)"
           ]
         },
         {
@@ -20705,7 +20705,7 @@
         {
           "at": "lua/libtmux/_internal/settings.lua",
           "has": [
-            "item = argv(verb, resolved, selected,"
+            "argv(verb, resolved, indexed_name(name, index), options.append and \"-a\" or nil)"
           ]
         },
         {
@@ -21131,8 +21131,19 @@
         {
           "at": "lua/libtmux/_internal/buffer.lua",
           "has": [
-            "kind == \"delete\" and version < 4"
-          ]
+            "kind == \"delete\"",
+            "registry.since(\"buffer-delete-named\")"
+          ],
+          "span": 2,
+          "within": "prepare"
+        },
+        {
+          "at": "lua/libtmux/_internal/support/capabilities.lua",
+          "has": [
+            "id = \"buffer-delete-named\",",
+            "since = \"3.4\","
+          ],
+          "span": 4
         }
       ]
     },
@@ -21261,10 +21272,11 @@
           ]
         },
         {
-          "at": "lua/libtmux/_internal/server.lua:96",
+          "at": "lua/libtmux/_internal/server.lua",
           "has": [
             "ipairs(specs)"
-          ]
+          ],
+          "within": "acquire"
         },
         {
           "at": "lua/libtmux/_internal/server.lua",
@@ -21295,10 +21307,11 @@
           ]
         },
         {
-          "at": "lua/libtmux/_internal/server.lua:96",
+          "at": "lua/libtmux/_internal/server.lua",
           "has": [
             "ipairs(specs)"
-          ]
+          ],
+          "within": "acquire"
         },
         {
           "at": "lua/libtmux/_internal/server.lua",
@@ -21328,10 +21341,11 @@
           ]
         },
         {
-          "at": "lua/libtmux/_internal/server.lua:96",
+          "at": "lua/libtmux/_internal/server.lua",
           "has": [
             "ipairs(specs)"
-          ]
+          ],
+          "within": "acquire"
         },
         {
           "at": "lua/libtmux/_internal/server.lua",
@@ -21361,10 +21375,11 @@
           ]
         },
         {
-          "at": "lua/libtmux/_internal/server.lua:96",
+          "at": "lua/libtmux/_internal/server.lua",
           "has": [
             "ipairs(specs)"
-          ]
+          ],
+          "within": "acquire"
         },
         {
           "at": "lua/libtmux/_internal/server.lua",
@@ -21413,6 +21428,796 @@
             "capture("
           ],
           "in": "libtmux.Server:snapshot"
+        }
+      ]
+    },
+    {
+      "port": "lua",
+      "symbol": "libtmux.Pane:wait_for_text",
+      "command": "capture-pane",
+      "scope": null,
+      "evidence": [
+        {
+          "at": "lua/libtmux/_internal/pane.lua",
+          "has": [
+            "{ \"capture-pane\", \"-p\", \"-J\", \"-t\", ref.id },"
+          ]
+        },
+        {
+          "at": "lua/libtmux/_internal/pane.lua",
+          "has": [
+            "local call = execution.group(rt, state.bound, {"
+          ]
+        },
+        {
+          "at": "lua/libtmux/_internal/pane.lua",
+          "has": [
+            "function M.wait_for_text(state, owned, text, options)"
+          ]
+        },
+        {
+          "at": "lua/libtmux/_internal/entity.lua",
+          "has": [
+            "return pane.wait_for_text(stored.server, stored.identity, text, options)"
+          ],
+          "in": "libtmux.Pane:wait_for_text"
+        }
+      ]
+    },
+    {
+      "port": "lua",
+      "symbol": "libtmux.Pane:wait_for_text",
+      "command": "run-shell",
+      "scope": null,
+      "evidence": [
+        {
+          "at": "lua/libtmux/_internal/pane.lua",
+          "has": [
+            "\"run-shell\","
+          ]
+        },
+        {
+          "at": "lua/libtmux/_internal/pane.lua",
+          "has": [
+            "local call = execution.group(rt, state.bound, {"
+          ]
+        },
+        {
+          "at": "lua/libtmux/_internal/pane.lua",
+          "has": [
+            "function M.wait_for_text(state, owned, text, options)"
+          ]
+        },
+        {
+          "at": "lua/libtmux/_internal/entity.lua",
+          "has": [
+            "return pane.wait_for_text(stored.server, stored.identity, text, options)"
+          ],
+          "in": "libtmux.Pane:wait_for_text"
+        }
+      ]
+    },
+    {
+      "port": "lua",
+      "symbol": "libtmux.Runtime:start_server",
+      "command": "start-server",
+      "scope": null,
+      "evidence": [
+        {
+          "at": "lua/libtmux/_internal/server.lua",
+          "has": [
+            "{ \"start-server\" },"
+          ]
+        },
+        {
+          "at": "lua/libtmux/_internal/server.lua",
+          "has": [
+            ".group(rt, { binary = state.binary, socket = state.socket, config = state.config }, {"
+          ]
+        },
+        {
+          "at": "lua/libtmux/_internal/server.lua",
+          "has": [
+            "start(rt, operation, copied, validation_error, \"start_server\")"
+          ]
+        },
+        {
+          "at": "lua/libtmux/_internal/runtime.lua",
+          "has": [
+            "return require(\"libtmux._internal.server\").start(self, options)"
+          ],
+          "in": "libtmux.Runtime:start_server"
+        }
+      ]
+    },
+    {
+      "port": "lua",
+      "symbol": "libtmux.Runtime:start_server",
+      "command": "set-option",
+      "scope": null,
+      "evidence": [
+        {
+          "at": "lua/libtmux/_internal/server.lua",
+          "has": [
+            "{ \"set-option\", \"-s\", \"exit-empty\", \"off\" },"
+          ]
+        },
+        {
+          "at": "lua/libtmux/_internal/server.lua",
+          "has": [
+            ".group(rt, { binary = state.binary, socket = state.socket, config = state.config }, {"
+          ]
+        },
+        {
+          "at": "lua/libtmux/_internal/server.lua",
+          "has": [
+            "start(rt, operation, copied, validation_error, \"start_server\")"
+          ]
+        },
+        {
+          "at": "lua/libtmux/_internal/runtime.lua",
+          "has": [
+            "return require(\"libtmux._internal.server\").start(self, options)"
+          ],
+          "in": "libtmux.Runtime:start_server"
+        }
+      ]
+    },
+    {
+      "port": "lua",
+      "symbol": "libtmux.Runtime:with_server",
+      "command": "start-server",
+      "scope": null,
+      "evidence": [
+        {
+          "at": "lua/libtmux/_internal/server.lua",
+          "has": [
+            "{ \"start-server\" },"
+          ]
+        },
+        {
+          "at": "lua/libtmux/_internal/server.lua",
+          "has": [
+            ".group(rt, { binary = state.binary, socket = state.socket, config = state.config }, {"
+          ]
+        },
+        {
+          "at": "lua/libtmux/_internal/server.lua",
+          "has": [
+            "start(rt, operation, copied, validation_error, \"with_server\")"
+          ]
+        },
+        {
+          "at": "lua/libtmux/_internal/runtime.lua",
+          "has": [
+            "return require(\"libtmux._internal.server\").scoped(self, options, body)"
+          ],
+          "in": "libtmux.Runtime:with_server"
+        }
+      ]
+    },
+    {
+      "port": "lua",
+      "symbol": "libtmux.Runtime:with_server",
+      "command": "set-option",
+      "scope": null,
+      "evidence": [
+        {
+          "at": "lua/libtmux/_internal/server.lua",
+          "has": [
+            "{ \"set-option\", \"-s\", \"exit-empty\", \"off\" },"
+          ]
+        },
+        {
+          "at": "lua/libtmux/_internal/server.lua",
+          "has": [
+            ".group(rt, { binary = state.binary, socket = state.socket, config = state.config }, {"
+          ]
+        },
+        {
+          "at": "lua/libtmux/_internal/server.lua",
+          "has": [
+            "start(rt, operation, copied, validation_error, \"with_server\")"
+          ]
+        },
+        {
+          "at": "lua/libtmux/_internal/runtime.lua",
+          "has": [
+            "return require(\"libtmux._internal.server\").scoped(self, options, body)"
+          ],
+          "in": "libtmux.Runtime:with_server"
+        }
+      ]
+    },
+    {
+      "port": "lua",
+      "symbol": "libtmux.Server:start_program",
+      "command": "new-session",
+      "scope": null,
+      "evidence": [
+        {
+          "at": "lua/libtmux/_internal/domain.lua",
+          "has": [
+            "session = \"new-session\""
+          ]
+        },
+        {
+          "at": "lua/libtmux/_internal/domain.lua",
+          "has": [
+            "commands[kind] }"
+          ]
+        },
+        {
+          "at": "lua/libtmux/_internal/program.lua",
+          "has": [
+            "local prepared = domain.prepare(runtime, \"session\", nil, options, format)"
+          ]
+        },
+        {
+          "at": "lua/libtmux/_internal/program.lua",
+          "has": [
+            "launch, err = state.bound:execute(prepared.argv, prepared.options):await()"
+          ]
+        },
+        {
+          "at": "lua/libtmux/_internal/program.lua",
+          "has": [
+            "local object, cause = start(state, request, plan, launch, startup_limit)"
+          ]
+        },
+        {
+          "at": "lua/libtmux/_internal/program.lua",
+          "has": [
+            "return submit(state, argv, options, \"start\")"
+          ]
+        },
+        {
+          "at": "lua/libtmux/_internal/server.lua",
+          "has": [
+            "return program.start(servers[self], argv, options)"
+          ],
+          "in": "libtmux.Server:start_program"
+        }
+      ]
+    },
+    {
+      "port": "lua",
+      "symbol": "libtmux.Server:start_program",
+      "command": "set-option",
+      "scope": null,
+      "evidence": [
+        {
+          "at": "lua/libtmux/_internal/program.lua",
+          "has": [
+            "{ \"set-option\", \"-p\", \"-t\", owner.pane_id, \"remain-on-exit\", \"off\" },"
+          ]
+        },
+        {
+          "at": "lua/libtmux/_internal/program.lua",
+          "has": [
+            "prepared_program, err = guarded(owner, {"
+          ]
+        },
+        {
+          "at": "lua/libtmux/_internal/program.lua",
+          "has": [
+            "result, err = owner.server.bound"
+          ],
+          "within": "guarded"
+        },
+        {
+          "at": "lua/libtmux/_internal/program.lua",
+          "has": [
+            "local object, cause = start(state, request, plan, launch, startup_limit)"
+          ]
+        },
+        {
+          "at": "lua/libtmux/_internal/program.lua",
+          "has": [
+            "return submit(state, argv, options, \"start\")"
+          ]
+        },
+        {
+          "at": "lua/libtmux/_internal/server.lua",
+          "has": [
+            "return program.start(servers[self], argv, options)"
+          ],
+          "in": "libtmux.Server:start_program"
+        }
+      ]
+    },
+    {
+      "port": "lua",
+      "symbol": "libtmux.Server:start_program",
+      "command": "pipe-pane",
+      "scope": null,
+      "evidence": [
+        {
+          "at": "lua/libtmux/_internal/program.lua",
+          "has": [
+            "{ \"pipe-pane\", \"-O\", \"-t\", owner.pane_id, output_command(owner) },"
+          ]
+        },
+        {
+          "at": "lua/libtmux/_internal/program.lua",
+          "has": [
+            "prepared_program, err = guarded(owner, {"
+          ]
+        },
+        {
+          "at": "lua/libtmux/_internal/program.lua",
+          "has": [
+            "result, err = owner.server.bound"
+          ],
+          "within": "guarded"
+        },
+        {
+          "at": "lua/libtmux/_internal/program.lua",
+          "has": [
+            "local object, cause = start(state, request, plan, launch, startup_limit)"
+          ]
+        },
+        {
+          "at": "lua/libtmux/_internal/program.lua",
+          "has": [
+            "return submit(state, argv, options, \"start\")"
+          ]
+        },
+        {
+          "at": "lua/libtmux/_internal/server.lua",
+          "has": [
+            "return program.start(servers[self], argv, options)"
+          ],
+          "in": "libtmux.Server:start_program"
+        }
+      ]
+    },
+    {
+      "port": "lua",
+      "symbol": "libtmux.Server:start_program",
+      "command": "set-environment",
+      "scope": null,
+      "evidence": [
+        {
+          "at": "lua/libtmux/_internal/program.lua",
+          "has": [
+            "{ \"set-environment\", \"-u\", \"-t\", owner.session_id, TOKEN },"
+          ]
+        },
+        {
+          "at": "lua/libtmux/_internal/program.lua",
+          "has": [
+            "prepared_program, err = guarded(owner, {"
+          ]
+        },
+        {
+          "at": "lua/libtmux/_internal/program.lua",
+          "has": [
+            "result, err = owner.server.bound"
+          ],
+          "within": "guarded"
+        },
+        {
+          "at": "lua/libtmux/_internal/program.lua",
+          "has": [
+            "local object, cause = start(state, request, plan, launch, startup_limit)"
+          ]
+        },
+        {
+          "at": "lua/libtmux/_internal/program.lua",
+          "has": [
+            "return submit(state, argv, options, \"start\")"
+          ]
+        },
+        {
+          "at": "lua/libtmux/_internal/server.lua",
+          "has": [
+            "return program.start(servers[self], argv, options)"
+          ],
+          "in": "libtmux.Server:start_program"
+        }
+      ]
+    },
+    {
+      "port": "lua",
+      "symbol": "libtmux.Server:run_program",
+      "command": "new-session",
+      "scope": null,
+      "evidence": [
+        {
+          "at": "lua/libtmux/_internal/domain.lua",
+          "has": [
+            "session = \"new-session\""
+          ]
+        },
+        {
+          "at": "lua/libtmux/_internal/domain.lua",
+          "has": [
+            "commands[kind] }"
+          ]
+        },
+        {
+          "at": "lua/libtmux/_internal/program.lua",
+          "has": [
+            "local prepared = domain.prepare(runtime, \"session\", nil, options, format)"
+          ]
+        },
+        {
+          "at": "lua/libtmux/_internal/program.lua",
+          "has": [
+            "launch, err = state.bound:execute(prepared.argv, prepared.options):await()"
+          ]
+        },
+        {
+          "at": "lua/libtmux/_internal/program.lua",
+          "has": [
+            "local object, cause = start(state, request, plan, launch, startup_limit)"
+          ]
+        },
+        {
+          "at": "lua/libtmux/_internal/program.lua",
+          "has": [
+            "return submit(state, argv, options, \"run\")"
+          ]
+        },
+        {
+          "at": "lua/libtmux/_internal/server.lua",
+          "has": [
+            "return program.run(servers[self], argv, options)"
+          ],
+          "in": "libtmux.Server:run_program"
+        }
+      ]
+    },
+    {
+      "port": "lua",
+      "symbol": "libtmux.Server:run_program",
+      "command": "set-option",
+      "scope": null,
+      "evidence": [
+        {
+          "at": "lua/libtmux/_internal/program.lua",
+          "has": [
+            "{ \"set-option\", \"-p\", \"-t\", owner.pane_id, \"remain-on-exit\", \"off\" },"
+          ]
+        },
+        {
+          "at": "lua/libtmux/_internal/program.lua",
+          "has": [
+            "prepared_program, err = guarded(owner, {"
+          ]
+        },
+        {
+          "at": "lua/libtmux/_internal/program.lua",
+          "has": [
+            "result, err = owner.server.bound"
+          ],
+          "within": "guarded"
+        },
+        {
+          "at": "lua/libtmux/_internal/program.lua",
+          "has": [
+            "local object, cause = start(state, request, plan, launch, startup_limit)"
+          ]
+        },
+        {
+          "at": "lua/libtmux/_internal/program.lua",
+          "has": [
+            "return submit(state, argv, options, \"run\")"
+          ]
+        },
+        {
+          "at": "lua/libtmux/_internal/server.lua",
+          "has": [
+            "return program.run(servers[self], argv, options)"
+          ],
+          "in": "libtmux.Server:run_program"
+        }
+      ]
+    },
+    {
+      "port": "lua",
+      "symbol": "libtmux.Server:run_program",
+      "command": "pipe-pane",
+      "scope": null,
+      "evidence": [
+        {
+          "at": "lua/libtmux/_internal/program.lua",
+          "has": [
+            "{ \"pipe-pane\", \"-O\", \"-t\", owner.pane_id, output_command(owner) },"
+          ]
+        },
+        {
+          "at": "lua/libtmux/_internal/program.lua",
+          "has": [
+            "prepared_program, err = guarded(owner, {"
+          ]
+        },
+        {
+          "at": "lua/libtmux/_internal/program.lua",
+          "has": [
+            "result, err = owner.server.bound"
+          ],
+          "within": "guarded"
+        },
+        {
+          "at": "lua/libtmux/_internal/program.lua",
+          "has": [
+            "local object, cause = start(state, request, plan, launch, startup_limit)"
+          ]
+        },
+        {
+          "at": "lua/libtmux/_internal/program.lua",
+          "has": [
+            "return submit(state, argv, options, \"run\")"
+          ]
+        },
+        {
+          "at": "lua/libtmux/_internal/server.lua",
+          "has": [
+            "return program.run(servers[self], argv, options)"
+          ],
+          "in": "libtmux.Server:run_program"
+        }
+      ]
+    },
+    {
+      "port": "lua",
+      "symbol": "libtmux.Server:run_program",
+      "command": "set-environment",
+      "scope": null,
+      "evidence": [
+        {
+          "at": "lua/libtmux/_internal/program.lua",
+          "has": [
+            "{ \"set-environment\", \"-u\", \"-t\", owner.session_id, TOKEN },"
+          ]
+        },
+        {
+          "at": "lua/libtmux/_internal/program.lua",
+          "has": [
+            "prepared_program, err = guarded(owner, {"
+          ]
+        },
+        {
+          "at": "lua/libtmux/_internal/program.lua",
+          "has": [
+            "result, err = owner.server.bound"
+          ],
+          "within": "guarded"
+        },
+        {
+          "at": "lua/libtmux/_internal/program.lua",
+          "has": [
+            "local object, cause = start(state, request, plan, launch, startup_limit)"
+          ]
+        },
+        {
+          "at": "lua/libtmux/_internal/program.lua",
+          "has": [
+            "return submit(state, argv, options, \"run\")"
+          ]
+        },
+        {
+          "at": "lua/libtmux/_internal/server.lua",
+          "has": [
+            "return program.run(servers[self], argv, options)"
+          ],
+          "in": "libtmux.Server:run_program"
+        }
+      ]
+    },
+    {
+      "port": "lua",
+      "symbol": "libtmux.Program:send_keys",
+      "command": "send-keys",
+      "scope": null,
+      "evidence": [
+        {
+          "at": "lua/libtmux/_internal/pane.lua",
+          "has": [
+            "send_keys = \"send-keys\""
+          ]
+        },
+        {
+          "at": "lua/libtmux/_internal/pane.lua",
+          "has": [
+            "commands[kind]"
+          ]
+        },
+        {
+          "at": "lua/libtmux/_internal/program.lua",
+          "has": [
+            "local valid, prepared = pcall(pane.prepare, state, { id = owner.pane_id }, kind, data, {})"
+          ]
+        },
+        {
+          "at": "lua/libtmux/_internal/program.lua",
+          "has": [
+            "local result, cause = guarded(owner, { prepared.argv }, limit, kind)"
+          ]
+        },
+        {
+          "at": "lua/libtmux/_internal/program.lua",
+          "has": [
+            "result, err = owner.server.bound"
+          ],
+          "within": "guarded"
+        },
+        {
+          "at": "lua/libtmux/_internal/program.lua",
+          "has": [
+            "return send(assert(programs[self], \"invalid program\"), \"send_keys\", keys, options)"
+          ],
+          "in": "libtmux.Program:send_keys"
+        }
+      ]
+    },
+    {
+      "port": "lua",
+      "symbol": "libtmux.Program:send_text",
+      "command": "send-keys",
+      "scope": null,
+      "evidence": [
+        {
+          "at": "lua/libtmux/_internal/pane.lua",
+          "has": [
+            "send_text = \"send-keys\""
+          ]
+        },
+        {
+          "at": "lua/libtmux/_internal/pane.lua",
+          "has": [
+            "commands[kind]"
+          ]
+        },
+        {
+          "at": "lua/libtmux/_internal/program.lua",
+          "has": [
+            "local valid, prepared = pcall(pane.prepare, state, { id = owner.pane_id }, kind, data, {})"
+          ]
+        },
+        {
+          "at": "lua/libtmux/_internal/program.lua",
+          "has": [
+            "local result, cause = guarded(owner, { prepared.argv }, limit, kind)"
+          ]
+        },
+        {
+          "at": "lua/libtmux/_internal/program.lua",
+          "has": [
+            "result, err = owner.server.bound"
+          ],
+          "within": "guarded"
+        },
+        {
+          "at": "lua/libtmux/_internal/program.lua",
+          "has": [
+            "return send(assert(programs[self], \"invalid program\"), \"send_text\", text, options)"
+          ],
+          "in": "libtmux.Program:send_text"
+        }
+      ]
+    },
+    {
+      "port": "lua",
+      "symbol": "libtmux.Program:screen",
+      "command": "display-message",
+      "scope": null,
+      "evidence": [
+        {
+          "at": "lua/libtmux/_internal/program.lua",
+          "has": [
+            "{ \"display-message\", \"-pt\", pane_id, \"#{pane_height}:#{pane_width}\" },"
+          ]
+        },
+        {
+          "at": "lua/libtmux/_internal/program.lua",
+          "has": [
+            "local result, err = guarded(owner, {"
+          ],
+          "within": "screen"
+        },
+        {
+          "at": "lua/libtmux/_internal/program.lua",
+          "has": [
+            "result, err = owner.server.bound"
+          ],
+          "within": "guarded"
+        },
+        {
+          "at": "lua/libtmux/_internal/program.lua",
+          "has": [
+            "value, cause = screen(owner, limit)"
+          ],
+          "in": "libtmux.Program:screen"
+        }
+      ]
+    },
+    {
+      "port": "lua",
+      "symbol": "libtmux.Program:screen",
+      "command": "capture-pane",
+      "scope": null,
+      "evidence": [
+        {
+          "at": "lua/libtmux/_internal/program.lua",
+          "has": [
+            "{ \"capture-pane\", \"-pt\", pane_id },"
+          ]
+        },
+        {
+          "at": "lua/libtmux/_internal/program.lua",
+          "has": [
+            "local result, err = guarded(owner, {"
+          ],
+          "within": "screen"
+        },
+        {
+          "at": "lua/libtmux/_internal/program.lua",
+          "has": [
+            "result, err = owner.server.bound"
+          ],
+          "within": "guarded"
+        },
+        {
+          "at": "lua/libtmux/_internal/program.lua",
+          "has": [
+            "value, cause = screen(owner, limit)"
+          ],
+          "in": "libtmux.Program:screen"
+        }
+      ]
+    },
+    {
+      "port": "lua",
+      "symbol": "libtmux.Runtime:with_server",
+      "command": "kill-server",
+      "scope": null,
+      "evidence": [
+        {
+          "at": "lua/libtmux/_internal/server.lua",
+          "has": [
+            "args = { \"-S\", path, \"kill-server\" },"
+          ]
+        },
+        {
+          "at": "lua/libtmux/_internal/server.lua",
+          "has": [
+            "run_kill_server(state, path, function(err)"
+          ]
+        },
+        {
+          "at": "lua/libtmux/_internal/server.lua",
+          "has": [
+            "terminate(state, state.socket, after_daemon)"
+          ]
+        },
+        {
+          "at": "lua/libtmux/_internal/server.lua",
+          "has": [
+            "stop(state, function(err)"
+          ],
+          "within": "stop_request"
+        },
+        {
+          "at": "lua/libtmux/_internal/server.lua",
+          "has": [
+            "return stop_request(assert(owned_servers[self], \"invalid owned server\"))"
+          ]
+        },
+        {
+          "at": "lua/libtmux/_internal/server.lua",
+          "has": [
+            "local _, stop_error = owned:stop():await()"
+          ]
+        },
+        {
+          "at": "lua/libtmux/_internal/runtime.lua",
+          "has": [
+            "return require(\"libtmux._internal.server\").scoped(self, options, body)"
+          ],
+          "in": "libtmux.Runtime:with_server"
         }
       ]
     },
