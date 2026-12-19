@@ -94,7 +94,7 @@
   ],
   "port": "raku",
   "repo": "libtmux/libtmux-raku",
-  "revision": "d26f34d4220941578a83022cc4dcb2288cae2ec8",
+  "revision": "b9f0e966ed2dac742932da75c2275bbb8e55f2b0",
   "schemaVersion": 1,
   "symbols": {
     "LibTmux::Attachment.inspect-client": [
@@ -2145,8 +2145,8 @@
       {
         "command": "attach-session",
         "evidence": [
-          "lib/LibTmux/Server.rakumod:592",
-          "lib/LibTmux/Server.rakumod:602",
+          "lib/LibTmux/Server.rakumod:593",
+          "lib/LibTmux/Server.rakumod:603",
           "lib/LibTmux/Attachment.rakumod:86",
           "lib/LibTmux/Attachment.rakumod:74",
           "lib/LibTmux/Attachment.rakumod:112"
@@ -2159,7 +2159,7 @@
       {
         "command": "attach-session",
         "evidence": [
-          "lib/LibTmux/Server.rakumod:602",
+          "lib/LibTmux/Server.rakumod:603",
           "lib/LibTmux/Attachment.rakumod:86",
           "lib/LibTmux/Attachment.rakumod:74",
           "lib/LibTmux/Attachment.rakumod:112"
@@ -2172,12 +2172,12 @@
       {
         "command": "run-shell",
         "evidence": [
-          "lib/LibTmux/Server.rakumod:562",
-          "lib/LibTmux/Server.rakumod:544",
-          "lib/LibTmux/Server.rakumod:368",
-          "lib/LibTmux/Engine.rakumod:283",
-          "lib/LibTmux/Engine.rakumod:247",
-          "lib/LibTmux/Engine.rakumod:245"
+          "lib/LibTmux/Server.rakumod:563",
+          "lib/LibTmux/Server.rakumod:545",
+          "lib/LibTmux/Server.rakumod:369",
+          "lib/LibTmux/Engine.rakumod:301",
+          "lib/LibTmux/Engine.rakumod:265",
+          "lib/LibTmux/Engine.rakumod:263"
         ],
         "incidental": true,
         "reviewed": true,
@@ -2188,11 +2188,11 @@
       {
         "command": "run-shell",
         "evidence": [
-          "lib/LibTmux/Server.rakumod:384",
-          "lib/LibTmux/Server.rakumod:368",
-          "lib/LibTmux/Engine.rakumod:283",
-          "lib/LibTmux/Engine.rakumod:247",
-          "lib/LibTmux/Engine.rakumod:245"
+          "lib/LibTmux/Server.rakumod:385",
+          "lib/LibTmux/Server.rakumod:369",
+          "lib/LibTmux/Engine.rakumod:301",
+          "lib/LibTmux/Engine.rakumod:265",
+          "lib/LibTmux/Engine.rakumod:263"
         ],
         "incidental": true,
         "reviewed": true,
@@ -2203,11 +2203,11 @@
       {
         "command": "run-shell",
         "evidence": [
-          "lib/LibTmux/Server.rakumod:388",
-          "lib/LibTmux/Server.rakumod:368",
-          "lib/LibTmux/Engine.rakumod:283",
-          "lib/LibTmux/Engine.rakumod:247",
-          "lib/LibTmux/Engine.rakumod:245"
+          "lib/LibTmux/Server.rakumod:389",
+          "lib/LibTmux/Server.rakumod:369",
+          "lib/LibTmux/Engine.rakumod:301",
+          "lib/LibTmux/Engine.rakumod:265",
+          "lib/LibTmux/Engine.rakumod:263"
         ],
         "incidental": true,
         "reviewed": true,
@@ -2218,12 +2218,12 @@
       {
         "command": "run-shell",
         "evidence": [
-          "lib/LibTmux/Server.rakumod:558",
-          "lib/LibTmux/Server.rakumod:544",
-          "lib/LibTmux/Server.rakumod:368",
-          "lib/LibTmux/Engine.rakumod:283",
-          "lib/LibTmux/Engine.rakumod:247",
-          "lib/LibTmux/Engine.rakumod:245"
+          "lib/LibTmux/Server.rakumod:559",
+          "lib/LibTmux/Server.rakumod:545",
+          "lib/LibTmux/Server.rakumod:369",
+          "lib/LibTmux/Engine.rakumod:301",
+          "lib/LibTmux/Engine.rakumod:265",
+          "lib/LibTmux/Engine.rakumod:263"
         ],
         "incidental": true,
         "reviewed": true,
@@ -2234,11 +2234,11 @@
       {
         "command": "run-shell",
         "evidence": [
-          "lib/LibTmux/Server.rakumod:398",
-          "lib/LibTmux/Server.rakumod:368",
-          "lib/LibTmux/Engine.rakumod:283",
-          "lib/LibTmux/Engine.rakumod:247",
-          "lib/LibTmux/Engine.rakumod:245"
+          "lib/LibTmux/Server.rakumod:399",
+          "lib/LibTmux/Server.rakumod:369",
+          "lib/LibTmux/Engine.rakumod:301",
+          "lib/LibTmux/Engine.rakumod:265",
+          "lib/LibTmux/Engine.rakumod:263"
         ],
         "incidental": true,
         "reviewed": true,
@@ -2249,12 +2249,12 @@
       {
         "command": "run-shell",
         "evidence": [
-          "lib/LibTmux/Server.rakumod:432",
-          "lib/LibTmux/Server.rakumod:398",
-          "lib/LibTmux/Server.rakumod:368",
-          "lib/LibTmux/Engine.rakumod:283",
-          "lib/LibTmux/Engine.rakumod:247",
-          "lib/LibTmux/Engine.rakumod:245"
+          "lib/LibTmux/Server.rakumod:433",
+          "lib/LibTmux/Server.rakumod:399",
+          "lib/LibTmux/Server.rakumod:369",
+          "lib/LibTmux/Engine.rakumod:301",
+          "lib/LibTmux/Engine.rakumod:265",
+          "lib/LibTmux/Engine.rakumod:263"
         ],
         "incidental": true,
         "reviewed": true,
@@ -2265,11 +2265,11 @@
       {
         "command": "run-shell",
         "evidence": [
-          "lib/LibTmux/Server.rakumod:324",
-          "lib/LibTmux/Server.rakumod:368",
-          "lib/LibTmux/Engine.rakumod:283",
-          "lib/LibTmux/Engine.rakumod:247",
-          "lib/LibTmux/Engine.rakumod:245"
+          "lib/LibTmux/Server.rakumod:325",
+          "lib/LibTmux/Server.rakumod:369",
+          "lib/LibTmux/Engine.rakumod:301",
+          "lib/LibTmux/Engine.rakumod:265",
+          "lib/LibTmux/Engine.rakumod:263"
         ],
         "incidental": true,
         "reviewed": true,
@@ -2280,10 +2280,10 @@
       {
         "command": "list-sessions",
         "evidence": [
-          "lib/LibTmux/Server.rakumod:449",
-          "lib/LibTmux/Server.rakumod:434",
-          "lib/LibTmux/Server.rakumod:405",
-          "lib/LibTmux/Server.rakumod:426",
+          "lib/LibTmux/Server.rakumod:450",
+          "lib/LibTmux/Server.rakumod:435",
+          "lib/LibTmux/Server.rakumod:406",
+          "lib/LibTmux/Server.rakumod:427",
           "lib/LibTmux/Query/Execution.rakumod:39",
           "lib/LibTmux/Query/Plan.rakumod:216"
         ],
@@ -2295,12 +2295,12 @@
       {
         "command": "run-shell",
         "evidence": [
-          "lib/LibTmux/Server.rakumod:567",
-          "lib/LibTmux/Server.rakumod:544",
-          "lib/LibTmux/Server.rakumod:368",
-          "lib/LibTmux/Engine.rakumod:283",
-          "lib/LibTmux/Engine.rakumod:247",
-          "lib/LibTmux/Engine.rakumod:245"
+          "lib/LibTmux/Server.rakumod:568",
+          "lib/LibTmux/Server.rakumod:545",
+          "lib/LibTmux/Server.rakumod:369",
+          "lib/LibTmux/Engine.rakumod:301",
+          "lib/LibTmux/Engine.rakumod:265",
+          "lib/LibTmux/Engine.rakumod:263"
         ],
         "incidental": true,
         "reviewed": true,
@@ -2311,8 +2311,8 @@
       {
         "command": "if-shell",
         "evidence": [
-          "lib/LibTmux/Server.rakumod:498",
-          "lib/LibTmux/Server.rakumod:504"
+          "lib/LibTmux/Server.rakumod:499",
+          "lib/LibTmux/Server.rakumod:505"
         ],
         "reviewed": true,
         "scope": null
@@ -2322,12 +2322,12 @@
       {
         "command": "run-shell",
         "evidence": [
-          "lib/LibTmux/Server.rakumod:571",
-          "lib/LibTmux/Server.rakumod:544",
-          "lib/LibTmux/Server.rakumod:368",
-          "lib/LibTmux/Engine.rakumod:283",
-          "lib/LibTmux/Engine.rakumod:247",
-          "lib/LibTmux/Engine.rakumod:245"
+          "lib/LibTmux/Server.rakumod:572",
+          "lib/LibTmux/Server.rakumod:545",
+          "lib/LibTmux/Server.rakumod:369",
+          "lib/LibTmux/Engine.rakumod:301",
+          "lib/LibTmux/Engine.rakumod:265",
+          "lib/LibTmux/Engine.rakumod:263"
         ],
         "incidental": true,
         "reviewed": true,
@@ -2338,7 +2338,7 @@
       {
         "command": "kill-server",
         "evidence": [
-          "lib/LibTmux/Server.rakumod:539"
+          "lib/LibTmux/Server.rakumod:540"
         ],
         "reviewed": true,
         "scope": null
@@ -2348,8 +2348,8 @@
       {
         "command": "new-session",
         "evidence": [
-          "lib/LibTmux/Server.rakumod:455",
-          "lib/LibTmux/Server.rakumod:453",
+          "lib/LibTmux/Server.rakumod:456",
+          "lib/LibTmux/Server.rakumod:454",
           "lib/LibTmux/Server.rakumod:65",
           "lib/LibTmux/Server.rakumod:72"
         ],
@@ -2361,8 +2361,8 @@
       {
         "command": "attach-session",
         "evidence": [
-          "lib/LibTmux/Server.rakumod:576",
-          "lib/LibTmux/Server.rakumod:583",
+          "lib/LibTmux/Server.rakumod:577",
+          "lib/LibTmux/Server.rakumod:584",
           "lib/LibTmux/Control/Connection.rakumod:200",
           "lib/LibTmux/Control/Connection.rakumod:229",
           "lib/LibTmux/Control/Connection.rakumod:230"
@@ -2373,8 +2373,8 @@
       {
         "command": "refresh-client",
         "evidence": [
-          "lib/LibTmux/Server.rakumod:576",
-          "lib/LibTmux/Server.rakumod:583",
+          "lib/LibTmux/Server.rakumod:577",
+          "lib/LibTmux/Server.rakumod:584",
           "lib/LibTmux/Control/Connection.rakumod:200",
           "lib/LibTmux/Control/Connection.rakumod:202",
           "lib/LibTmux/Control/Connection.rakumod:203"
@@ -2388,7 +2388,7 @@
       {
         "command": "attach-session",
         "evidence": [
-          "lib/LibTmux/Server.rakumod:583",
+          "lib/LibTmux/Server.rakumod:584",
           "lib/LibTmux/Control/Connection.rakumod:200",
           "lib/LibTmux/Control/Connection.rakumod:229",
           "lib/LibTmux/Control/Connection.rakumod:230"
@@ -2399,7 +2399,7 @@
       {
         "command": "refresh-client",
         "evidence": [
-          "lib/LibTmux/Server.rakumod:583",
+          "lib/LibTmux/Server.rakumod:584",
           "lib/LibTmux/Control/Connection.rakumod:200",
           "lib/LibTmux/Control/Connection.rakumod:202",
           "lib/LibTmux/Control/Connection.rakumod:203"
@@ -2413,12 +2413,12 @@
       {
         "command": "run-shell",
         "evidence": [
-          "lib/LibTmux/Server.rakumod:554",
-          "lib/LibTmux/Server.rakumod:544",
-          "lib/LibTmux/Server.rakumod:368",
-          "lib/LibTmux/Engine.rakumod:283",
-          "lib/LibTmux/Engine.rakumod:247",
-          "lib/LibTmux/Engine.rakumod:245"
+          "lib/LibTmux/Server.rakumod:555",
+          "lib/LibTmux/Server.rakumod:545",
+          "lib/LibTmux/Server.rakumod:369",
+          "lib/LibTmux/Engine.rakumod:301",
+          "lib/LibTmux/Engine.rakumod:265",
+          "lib/LibTmux/Engine.rakumod:263"
         ],
         "incidental": true,
         "reviewed": true,
@@ -2429,8 +2429,8 @@
       {
         "command": "list-buffers",
         "evidence": [
-          "lib/LibTmux/Server.rakumod:405",
-          "lib/LibTmux/Server.rakumod:426",
+          "lib/LibTmux/Server.rakumod:406",
+          "lib/LibTmux/Server.rakumod:427",
           "lib/LibTmux/Query/Execution.rakumod:36",
           "lib/LibTmux/Query/Execution.rakumod:37",
           "lib/LibTmux/Query/Execution.rakumod:39",
@@ -2445,8 +2445,8 @@
       {
         "command": "list-clients",
         "evidence": [
-          "lib/LibTmux/Server.rakumod:405",
-          "lib/LibTmux/Server.rakumod:426",
+          "lib/LibTmux/Server.rakumod:406",
+          "lib/LibTmux/Server.rakumod:427",
           "lib/LibTmux/Query/Execution.rakumod:36",
           "lib/LibTmux/Query/Execution.rakumod:37",
           "lib/LibTmux/Query/Execution.rakumod:39",
@@ -2461,8 +2461,8 @@
       {
         "command": "list-panes",
         "evidence": [
-          "lib/LibTmux/Server.rakumod:405",
-          "lib/LibTmux/Server.rakumod:426",
+          "lib/LibTmux/Server.rakumod:406",
+          "lib/LibTmux/Server.rakumod:427",
           "lib/LibTmux/Query/Execution.rakumod:36",
           "lib/LibTmux/Query/Execution.rakumod:37",
           "lib/LibTmux/Query/Execution.rakumod:39",
@@ -2477,8 +2477,8 @@
       {
         "command": "list-sessions",
         "evidence": [
-          "lib/LibTmux/Server.rakumod:405",
-          "lib/LibTmux/Server.rakumod:426",
+          "lib/LibTmux/Server.rakumod:406",
+          "lib/LibTmux/Server.rakumod:427",
           "lib/LibTmux/Query/Execution.rakumod:36",
           "lib/LibTmux/Query/Execution.rakumod:37",
           "lib/LibTmux/Query/Execution.rakumod:39",
@@ -2493,8 +2493,8 @@
       {
         "command": "list-windows",
         "evidence": [
-          "lib/LibTmux/Server.rakumod:405",
-          "lib/LibTmux/Server.rakumod:426",
+          "lib/LibTmux/Server.rakumod:406",
+          "lib/LibTmux/Server.rakumod:427",
           "lib/LibTmux/Query/Execution.rakumod:36",
           "lib/LibTmux/Query/Execution.rakumod:37",
           "lib/LibTmux/Query/Execution.rakumod:39",
@@ -2511,7 +2511,7 @@
       {
         "command": "list-buffers",
         "evidence": [
-          "lib/LibTmux/Server.rakumod:426",
+          "lib/LibTmux/Server.rakumod:427",
           "lib/LibTmux/Query/Execution.rakumod:36",
           "lib/LibTmux/Query/Execution.rakumod:37",
           "lib/LibTmux/Query/Execution.rakumod:39",
@@ -2526,7 +2526,7 @@
       {
         "command": "list-clients",
         "evidence": [
-          "lib/LibTmux/Server.rakumod:426",
+          "lib/LibTmux/Server.rakumod:427",
           "lib/LibTmux/Query/Execution.rakumod:36",
           "lib/LibTmux/Query/Execution.rakumod:37",
           "lib/LibTmux/Query/Execution.rakumod:39",
@@ -2541,7 +2541,7 @@
       {
         "command": "list-panes",
         "evidence": [
-          "lib/LibTmux/Server.rakumod:426",
+          "lib/LibTmux/Server.rakumod:427",
           "lib/LibTmux/Query/Execution.rakumod:36",
           "lib/LibTmux/Query/Execution.rakumod:37",
           "lib/LibTmux/Query/Execution.rakumod:39",
@@ -2556,7 +2556,7 @@
       {
         "command": "list-sessions",
         "evidence": [
-          "lib/LibTmux/Server.rakumod:426",
+          "lib/LibTmux/Server.rakumod:427",
           "lib/LibTmux/Query/Execution.rakumod:36",
           "lib/LibTmux/Query/Execution.rakumod:37",
           "lib/LibTmux/Query/Execution.rakumod:39",
@@ -2571,7 +2571,7 @@
       {
         "command": "list-windows",
         "evidence": [
-          "lib/LibTmux/Server.rakumod:426",
+          "lib/LibTmux/Server.rakumod:427",
           "lib/LibTmux/Query/Execution.rakumod:36",
           "lib/LibTmux/Query/Execution.rakumod:37",
           "lib/LibTmux/Query/Execution.rakumod:39",
@@ -2588,9 +2588,9 @@
       {
         "command": "list-buffers",
         "evidence": [
-          "lib/LibTmux/Server.rakumod:430",
-          "lib/LibTmux/Server.rakumod:405",
-          "lib/LibTmux/Server.rakumod:426",
+          "lib/LibTmux/Server.rakumod:431",
+          "lib/LibTmux/Server.rakumod:406",
+          "lib/LibTmux/Server.rakumod:427",
           "lib/LibTmux/Query/Execution.rakumod:36",
           "lib/LibTmux/Query/Execution.rakumod:37",
           "lib/LibTmux/Query/Execution.rakumod:39",
@@ -2605,9 +2605,9 @@
       {
         "command": "list-clients",
         "evidence": [
-          "lib/LibTmux/Server.rakumod:430",
-          "lib/LibTmux/Server.rakumod:405",
-          "lib/LibTmux/Server.rakumod:426",
+          "lib/LibTmux/Server.rakumod:431",
+          "lib/LibTmux/Server.rakumod:406",
+          "lib/LibTmux/Server.rakumod:427",
           "lib/LibTmux/Query/Execution.rakumod:36",
           "lib/LibTmux/Query/Execution.rakumod:37",
           "lib/LibTmux/Query/Execution.rakumod:39",
@@ -2622,9 +2622,9 @@
       {
         "command": "list-panes",
         "evidence": [
-          "lib/LibTmux/Server.rakumod:430",
-          "lib/LibTmux/Server.rakumod:405",
-          "lib/LibTmux/Server.rakumod:426",
+          "lib/LibTmux/Server.rakumod:431",
+          "lib/LibTmux/Server.rakumod:406",
+          "lib/LibTmux/Server.rakumod:427",
           "lib/LibTmux/Query/Execution.rakumod:36",
           "lib/LibTmux/Query/Execution.rakumod:37",
           "lib/LibTmux/Query/Execution.rakumod:39",
@@ -2638,9 +2638,9 @@
       {
         "command": "list-sessions",
         "evidence": [
-          "lib/LibTmux/Server.rakumod:430",
-          "lib/LibTmux/Server.rakumod:405",
-          "lib/LibTmux/Server.rakumod:426",
+          "lib/LibTmux/Server.rakumod:431",
+          "lib/LibTmux/Server.rakumod:406",
+          "lib/LibTmux/Server.rakumod:427",
           "lib/LibTmux/Query/Execution.rakumod:36",
           "lib/LibTmux/Query/Execution.rakumod:37",
           "lib/LibTmux/Query/Execution.rakumod:39",
@@ -2655,9 +2655,9 @@
       {
         "command": "list-windows",
         "evidence": [
-          "lib/LibTmux/Server.rakumod:430",
-          "lib/LibTmux/Server.rakumod:405",
-          "lib/LibTmux/Server.rakumod:426",
+          "lib/LibTmux/Server.rakumod:431",
+          "lib/LibTmux/Server.rakumod:406",
+          "lib/LibTmux/Server.rakumod:427",
           "lib/LibTmux/Query/Execution.rakumod:36",
           "lib/LibTmux/Query/Execution.rakumod:37",
           "lib/LibTmux/Query/Execution.rakumod:39",
@@ -2674,9 +2674,9 @@
       {
         "command": "list-buffers",
         "evidence": [
-          "lib/LibTmux/Server.rakumod:434",
-          "lib/LibTmux/Server.rakumod:405",
-          "lib/LibTmux/Server.rakumod:426",
+          "lib/LibTmux/Server.rakumod:435",
+          "lib/LibTmux/Server.rakumod:406",
+          "lib/LibTmux/Server.rakumod:427",
           "lib/LibTmux/Query/Execution.rakumod:36",
           "lib/LibTmux/Query/Execution.rakumod:37",
           "lib/LibTmux/Query/Execution.rakumod:39",
@@ -2691,9 +2691,9 @@
       {
         "command": "list-clients",
         "evidence": [
-          "lib/LibTmux/Server.rakumod:434",
-          "lib/LibTmux/Server.rakumod:405",
-          "lib/LibTmux/Server.rakumod:426",
+          "lib/LibTmux/Server.rakumod:435",
+          "lib/LibTmux/Server.rakumod:406",
+          "lib/LibTmux/Server.rakumod:427",
           "lib/LibTmux/Query/Execution.rakumod:36",
           "lib/LibTmux/Query/Execution.rakumod:37",
           "lib/LibTmux/Query/Execution.rakumod:39",
@@ -2708,9 +2708,9 @@
       {
         "command": "list-panes",
         "evidence": [
-          "lib/LibTmux/Server.rakumod:434",
-          "lib/LibTmux/Server.rakumod:405",
-          "lib/LibTmux/Server.rakumod:426",
+          "lib/LibTmux/Server.rakumod:435",
+          "lib/LibTmux/Server.rakumod:406",
+          "lib/LibTmux/Server.rakumod:427",
           "lib/LibTmux/Query/Execution.rakumod:36",
           "lib/LibTmux/Query/Execution.rakumod:37",
           "lib/LibTmux/Query/Execution.rakumod:39",
@@ -2725,9 +2725,9 @@
       {
         "command": "list-sessions",
         "evidence": [
-          "lib/LibTmux/Server.rakumod:434",
-          "lib/LibTmux/Server.rakumod:405",
-          "lib/LibTmux/Server.rakumod:426",
+          "lib/LibTmux/Server.rakumod:435",
+          "lib/LibTmux/Server.rakumod:406",
+          "lib/LibTmux/Server.rakumod:427",
           "lib/LibTmux/Query/Execution.rakumod:36",
           "lib/LibTmux/Query/Execution.rakumod:37",
           "lib/LibTmux/Query/Execution.rakumod:39",
@@ -2741,9 +2741,9 @@
       {
         "command": "list-windows",
         "evidence": [
-          "lib/LibTmux/Server.rakumod:434",
-          "lib/LibTmux/Server.rakumod:405",
-          "lib/LibTmux/Server.rakumod:426",
+          "lib/LibTmux/Server.rakumod:435",
+          "lib/LibTmux/Server.rakumod:406",
+          "lib/LibTmux/Server.rakumod:427",
           "lib/LibTmux/Query/Execution.rakumod:36",
           "lib/LibTmux/Query/Execution.rakumod:37",
           "lib/LibTmux/Query/Execution.rakumod:39",
@@ -2760,9 +2760,9 @@
       {
         "command": "list-buffers",
         "evidence": [
-          "lib/LibTmux/Server.rakumod:438",
-          "lib/LibTmux/Server.rakumod:405",
-          "lib/LibTmux/Server.rakumod:426",
+          "lib/LibTmux/Server.rakumod:439",
+          "lib/LibTmux/Server.rakumod:406",
+          "lib/LibTmux/Server.rakumod:427",
           "lib/LibTmux/Query/Execution.rakumod:36",
           "lib/LibTmux/Query/Execution.rakumod:37",
           "lib/LibTmux/Query/Execution.rakumod:39",
@@ -2777,9 +2777,9 @@
       {
         "command": "list-clients",
         "evidence": [
-          "lib/LibTmux/Server.rakumod:438",
-          "lib/LibTmux/Server.rakumod:405",
-          "lib/LibTmux/Server.rakumod:426",
+          "lib/LibTmux/Server.rakumod:439",
+          "lib/LibTmux/Server.rakumod:406",
+          "lib/LibTmux/Server.rakumod:427",
           "lib/LibTmux/Query/Execution.rakumod:36",
           "lib/LibTmux/Query/Execution.rakumod:37",
           "lib/LibTmux/Query/Execution.rakumod:39",
@@ -2794,9 +2794,9 @@
       {
         "command": "list-panes",
         "evidence": [
-          "lib/LibTmux/Server.rakumod:438",
-          "lib/LibTmux/Server.rakumod:405",
-          "lib/LibTmux/Server.rakumod:426",
+          "lib/LibTmux/Server.rakumod:439",
+          "lib/LibTmux/Server.rakumod:406",
+          "lib/LibTmux/Server.rakumod:427",
           "lib/LibTmux/Query/Execution.rakumod:36",
           "lib/LibTmux/Query/Execution.rakumod:37",
           "lib/LibTmux/Query/Execution.rakumod:39",
@@ -2811,9 +2811,9 @@
       {
         "command": "list-sessions",
         "evidence": [
-          "lib/LibTmux/Server.rakumod:438",
-          "lib/LibTmux/Server.rakumod:405",
-          "lib/LibTmux/Server.rakumod:426",
+          "lib/LibTmux/Server.rakumod:439",
+          "lib/LibTmux/Server.rakumod:406",
+          "lib/LibTmux/Server.rakumod:427",
           "lib/LibTmux/Query/Execution.rakumod:36",
           "lib/LibTmux/Query/Execution.rakumod:37",
           "lib/LibTmux/Query/Execution.rakumod:39",
@@ -2828,9 +2828,9 @@
       {
         "command": "list-windows",
         "evidence": [
-          "lib/LibTmux/Server.rakumod:438",
-          "lib/LibTmux/Server.rakumod:405",
-          "lib/LibTmux/Server.rakumod:426",
+          "lib/LibTmux/Server.rakumod:439",
+          "lib/LibTmux/Server.rakumod:406",
+          "lib/LibTmux/Server.rakumod:427",
           "lib/LibTmux/Query/Execution.rakumod:36",
           "lib/LibTmux/Query/Execution.rakumod:37",
           "lib/LibTmux/Query/Execution.rakumod:39",
@@ -2846,9 +2846,9 @@
       {
         "command": "list-buffers",
         "evidence": [
-          "lib/LibTmux/Server.rakumod:436",
-          "lib/LibTmux/Server.rakumod:405",
-          "lib/LibTmux/Server.rakumod:426",
+          "lib/LibTmux/Server.rakumod:437",
+          "lib/LibTmux/Server.rakumod:406",
+          "lib/LibTmux/Server.rakumod:427",
           "lib/LibTmux/Query/Execution.rakumod:36",
           "lib/LibTmux/Query/Execution.rakumod:37",
           "lib/LibTmux/Query/Execution.rakumod:39",
@@ -2863,9 +2863,9 @@
       {
         "command": "list-clients",
         "evidence": [
-          "lib/LibTmux/Server.rakumod:436",
-          "lib/LibTmux/Server.rakumod:405",
-          "lib/LibTmux/Server.rakumod:426",
+          "lib/LibTmux/Server.rakumod:437",
+          "lib/LibTmux/Server.rakumod:406",
+          "lib/LibTmux/Server.rakumod:427",
           "lib/LibTmux/Query/Execution.rakumod:36",
           "lib/LibTmux/Query/Execution.rakumod:37",
           "lib/LibTmux/Query/Execution.rakumod:39",
@@ -2880,9 +2880,9 @@
       {
         "command": "list-panes",
         "evidence": [
-          "lib/LibTmux/Server.rakumod:436",
-          "lib/LibTmux/Server.rakumod:405",
-          "lib/LibTmux/Server.rakumod:426",
+          "lib/LibTmux/Server.rakumod:437",
+          "lib/LibTmux/Server.rakumod:406",
+          "lib/LibTmux/Server.rakumod:427",
           "lib/LibTmux/Query/Execution.rakumod:36",
           "lib/LibTmux/Query/Execution.rakumod:37",
           "lib/LibTmux/Query/Execution.rakumod:39",
@@ -2897,9 +2897,9 @@
       {
         "command": "list-sessions",
         "evidence": [
-          "lib/LibTmux/Server.rakumod:436",
-          "lib/LibTmux/Server.rakumod:405",
-          "lib/LibTmux/Server.rakumod:426",
+          "lib/LibTmux/Server.rakumod:437",
+          "lib/LibTmux/Server.rakumod:406",
+          "lib/LibTmux/Server.rakumod:427",
           "lib/LibTmux/Query/Execution.rakumod:36",
           "lib/LibTmux/Query/Execution.rakumod:37",
           "lib/LibTmux/Query/Execution.rakumod:39",
@@ -2914,9 +2914,9 @@
       {
         "command": "list-windows",
         "evidence": [
-          "lib/LibTmux/Server.rakumod:436",
-          "lib/LibTmux/Server.rakumod:405",
-          "lib/LibTmux/Server.rakumod:426",
+          "lib/LibTmux/Server.rakumod:437",
+          "lib/LibTmux/Server.rakumod:406",
+          "lib/LibTmux/Server.rakumod:427",
           "lib/LibTmux/Query/Execution.rakumod:36",
           "lib/LibTmux/Query/Execution.rakumod:37",
           "lib/LibTmux/Query/Execution.rakumod:39",
@@ -2932,10 +2932,10 @@
       {
         "command": "run-shell",
         "evidence": [
-          "lib/LibTmux/Server.rakumod:483",
-          "lib/LibTmux/Server.rakumod:487",
-          "lib/LibTmux/Server.rakumod:489",
-          "lib/LibTmux/Server.rakumod:478"
+          "lib/LibTmux/Server.rakumod:484",
+          "lib/LibTmux/Server.rakumod:488",
+          "lib/LibTmux/Server.rakumod:490",
+          "lib/LibTmux/Server.rakumod:479"
         ],
         "reviewed": true,
         "scope": null
@@ -2945,8 +2945,8 @@
       {
         "command": "run-shell",
         "evidence": [
-          "lib/LibTmux/Server.rakumod:487",
-          "lib/LibTmux/Server.rakumod:489"
+          "lib/LibTmux/Server.rakumod:488",
+          "lib/LibTmux/Server.rakumod:490"
         ],
         "reviewed": true,
         "scope": null
@@ -2956,8 +2956,8 @@
       {
         "command": "list-buffers",
         "evidence": [
-          "lib/LibTmux/Server.rakumod:375",
-          "lib/LibTmux/Server.rakumod:379",
+          "lib/LibTmux/Server.rakumod:376",
+          "lib/LibTmux/Server.rakumod:380",
           "lib/LibTmux/Model.rakumod:1234",
           "lib/LibTmux/Model.rakumod:1223"
         ],
@@ -2967,8 +2967,8 @@
       {
         "command": "list-clients",
         "evidence": [
-          "lib/LibTmux/Server.rakumod:375",
-          "lib/LibTmux/Server.rakumod:379",
+          "lib/LibTmux/Server.rakumod:376",
+          "lib/LibTmux/Server.rakumod:380",
           "lib/LibTmux/Model.rakumod:1234",
           "lib/LibTmux/Model.rakumod:1223"
         ],
@@ -2978,8 +2978,8 @@
       {
         "command": "list-panes",
         "evidence": [
-          "lib/LibTmux/Server.rakumod:375",
-          "lib/LibTmux/Server.rakumod:379",
+          "lib/LibTmux/Server.rakumod:376",
+          "lib/LibTmux/Server.rakumod:380",
           "lib/LibTmux/Model.rakumod:1234",
           "lib/LibTmux/Model.rakumod:1222"
         ],
@@ -2989,8 +2989,8 @@
       {
         "command": "list-sessions",
         "evidence": [
-          "lib/LibTmux/Server.rakumod:375",
-          "lib/LibTmux/Server.rakumod:379",
+          "lib/LibTmux/Server.rakumod:376",
+          "lib/LibTmux/Server.rakumod:380",
           "lib/LibTmux/Model.rakumod:1234",
           "lib/LibTmux/Model.rakumod:1221"
         ],
@@ -3000,8 +3000,8 @@
       {
         "command": "list-windows",
         "evidence": [
-          "lib/LibTmux/Server.rakumod:375",
-          "lib/LibTmux/Server.rakumod:379",
+          "lib/LibTmux/Server.rakumod:376",
+          "lib/LibTmux/Server.rakumod:380",
           "lib/LibTmux/Model.rakumod:1234",
           "lib/LibTmux/Model.rakumod:1222"
         ],
@@ -3013,7 +3013,7 @@
       {
         "command": "list-buffers",
         "evidence": [
-          "lib/LibTmux/Server.rakumod:379",
+          "lib/LibTmux/Server.rakumod:380",
           "lib/LibTmux/Model.rakumod:1234",
           "lib/LibTmux/Model.rakumod:1223"
         ],
@@ -3023,7 +3023,7 @@
       {
         "command": "list-clients",
         "evidence": [
-          "lib/LibTmux/Server.rakumod:379",
+          "lib/LibTmux/Server.rakumod:380",
           "lib/LibTmux/Model.rakumod:1234",
           "lib/LibTmux/Model.rakumod:1223"
         ],
@@ -3033,7 +3033,7 @@
       {
         "command": "list-panes",
         "evidence": [
-          "lib/LibTmux/Server.rakumod:379",
+          "lib/LibTmux/Server.rakumod:380",
           "lib/LibTmux/Model.rakumod:1234",
           "lib/LibTmux/Model.rakumod:1222"
         ],
@@ -3043,7 +3043,7 @@
       {
         "command": "list-sessions",
         "evidence": [
-          "lib/LibTmux/Server.rakumod:379",
+          "lib/LibTmux/Server.rakumod:380",
           "lib/LibTmux/Model.rakumod:1234",
           "lib/LibTmux/Model.rakumod:1221"
         ],
@@ -3053,7 +3053,7 @@
       {
         "command": "list-windows",
         "evidence": [
-          "lib/LibTmux/Server.rakumod:379",
+          "lib/LibTmux/Server.rakumod:380",
           "lib/LibTmux/Model.rakumod:1234",
           "lib/LibTmux/Model.rakumod:1222"
         ],
@@ -3065,8 +3065,8 @@
       {
         "command": "source-file",
         "evidence": [
-          "lib/LibTmux/Server.rakumod:514",
-          "lib/LibTmux/Server.rakumod:519"
+          "lib/LibTmux/Server.rakumod:515",
+          "lib/LibTmux/Server.rakumod:520"
         ],
         "reviewed": true,
         "scope": null
@@ -3076,8 +3076,8 @@
       {
         "command": "new-session",
         "evidence": [
-          "lib/LibTmux/Server.rakumod:665",
-          "lib/LibTmux/Server.rakumod:626",
+          "lib/LibTmux/Server.rakumod:666",
+          "lib/LibTmux/Server.rakumod:627",
           "lib/LibTmux/Server.rakumod:65",
           "lib/LibTmux/Server.rakumod:72"
         ],
@@ -3089,10 +3089,10 @@
       {
         "command": "wait-for",
         "evidence": [
-          "lib/LibTmux/Server.rakumod:524",
-          "lib/LibTmux/Server.rakumod:528",
-          "lib/LibTmux/Server.rakumod:533",
-          "lib/LibTmux/Server.rakumod:478"
+          "lib/LibTmux/Server.rakumod:525",
+          "lib/LibTmux/Server.rakumod:529",
+          "lib/LibTmux/Server.rakumod:534",
+          "lib/LibTmux/Server.rakumod:479"
         ],
         "reviewed": true,
         "scope": null
@@ -3102,8 +3102,8 @@
       {
         "command": "wait-for",
         "evidence": [
-          "lib/LibTmux/Server.rakumod:528",
-          "lib/LibTmux/Server.rakumod:533"
+          "lib/LibTmux/Server.rakumod:529",
+          "lib/LibTmux/Server.rakumod:534"
         ],
         "reviewed": true,
         "scope": null
