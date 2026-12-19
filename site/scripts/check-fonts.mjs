@@ -69,7 +69,7 @@ const ARCHETYPES = [
   // the port actually exports if it is to keep being built.
   ['ref py', '/py/latest/reference/libtmux-server/', true],
   ['ref ts', '/ts/latest/reference/builder-applywindowcontext/', true],
-  ['ref rs', '/rs/latest/reference/blocking-runtime/', true],
+  ['ref rs', '/rs/latest/reference/libtmux-blocking-server/', true],
   ['ref go', '/go/latest/reference/tmux-activityaction/', true],
   ['ref java', '/java/latest/reference/io-github-libtmux-batch-batch-batch/', true],
   ['ref dotnet', '/csharp/latest/reference/libtmux-attachsessionrequest/', true],
