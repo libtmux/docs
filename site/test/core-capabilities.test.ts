@@ -434,6 +434,9 @@ jobs:
     expect(workflowStep(workflow, ci)).toBe(false)
     expect(workflowStep(workflow, ci, { ...plan, pull_request: [{ name: 'Examples', gate: 'unit' }] })).toBe(false)
     expect(workflowStep(workflow, ci, { push: [selected] })).toBe(false)
+    // A step condition compares a string; a list holding the value is not equal to it.
+    const listed = { name: 'Examples', gate: ['outer'] }
+    expect(workflowStep(workflow, ci, { push: [listed], pull_request: [listed] })).toBe(false)
   })
 
   it.each([
@@ -449,6 +452,109 @@ jobs:
     ['steps.plan.outputs.matrix', 'steps.plan.outputs.missing'],
   ])('refuses a workflow with %s changed', (before, after) => {
     expect(workflowStep(workflow.replace(before, after), ci, plan)).toBe(false)
+  })
+})
+
+describe('a step that runs each module of a group the CI plan produces', () => {
+  // The shape of libtmux-go's tests workflow: the plan writes module groups, an
+  // empty list skips the job, and the step visits every module of its group.
+  const workflow = `name: tests
+on:
+  push:
+    branches: [master]
+  pull_request:
+jobs:
+  plan:
+    outputs:
+      test-groups: \${{ steps.plan.outputs.test-groups }}
+      go-versions: \${{ steps.plan.outputs.go-versions }}
+    steps:
+      - name: Plan the lanes
+        id: plan
+        run: python3 scripts/ci-plan/ci_plan.py
+  test:
+    name: test (\${{ matrix.group.name }}, \${{ matrix.go-version }})
+    needs: plan
+    if: \${{ needs.plan.outputs.test-groups != '[]' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        group: \${{ fromJSON(needs.plan.outputs.test-groups) }}
+        go-version: \${{ fromJSON(needs.plan.outputs.go-versions) }}
+    steps:
+      - name: Vet and test \${{ matrix.group.name }}
+        run: |
+          set -euo pipefail
+          for mod in \${{ join(matrix.group.modules, ' ') }}; do
+            (
+              cd "$mod"
+              go test ./...
+            )
+          done
+`
+  const ci = {
+    workflow: '.github/workflows/tests.yml', job: 'test', step: 'Vet and test ${{ matrix.group.name }}',
+    command: 'go test ./...', where: 'examples', planOutput: 'test-groups',
+    matrix: { output: 'test-groups', axis: 'group', cell: { modules: 'examples' } },
+  }
+  // What libtmux-go's planner at 3d8b116 writes as test-groups for each case.
+  const master = [
+    { name: 'core', modules: ['.'] },
+    { name: 'mcp', modules: ['mcp'] },
+    { name: 'consumers', modules: ['examples', 'workspace', 'benchmarks', 'internal/tools'] },
+  ]
+  const examplesChanged = [{ name: 'examples', modules: ['examples'] }]
+  const plan = { push: master, pull_request: examplesChanged }
+
+  it('accepts a module that a planned group holds on both usual events', () => {
+    expect(workflowStep(workflow, ci, plan)).toBe(true)
+    expect(workflowStep(workflow, ci, { push: master, pull_request: master })).toBe(true)
+  })
+
+  it('refuses an event whose plan has no group with the module', () => {
+    expect(workflowStep(workflow, ci)).toBe(false)
+    expect(workflowStep(workflow, ci, { push: master })).toBe(false)
+    // A pull request that changes only Markdown, or only the mcp module, at 3d8b116.
+    expect(workflowStep(workflow, ci, { push: master, pull_request: [] })).toBe(false)
+    expect(workflowStep(workflow, ci, { push: master, pull_request: [{ name: 'mcp', modules: ['mcp'] }] })).toBe(false)
+  })
+
+  it.each([
+    ["test-groups != '[]'", "test-groups == '[]'"],
+    ["test-groups != '[]'", "go-versions != '[]'"],
+    ["test-groups != '[]'", "test-groups != '[]' || github.ref == 'x'"],
+    ["test-groups != '[]'", "test-groups != ''"],
+    ['        group: ${{', '        include: ${{'],
+    ['        go-version:', "        exclude:\n          - go-version: '1.26'\n        go-version:"],
+    ['fromJSON(needs.plan.outputs.test-groups)', 'fromJSON(needs.plan.outputs.go-versions)'],
+    ["join(matrix.group.modules, ' ')", "join(matrix.group.name, ' ')"],
+    ["for mod in ${{ join(matrix.group.modules, ' ') }}; do", 'for mod in .; do'],
+    ['cd "$mod"', 'cd .'],
+    ['              go test ./...\n            )\n          done\n', '            )\n          done\n          go test ./...\n'],
+    ['      - name: Vet and test', "      - if: matrix.group.name == 'consumers'\n        name: Vet and test"],
+    ['test-groups: ${{ steps.plan.outputs.test-groups }}', "test-groups: '[]'"],
+    ['    needs: plan', '    needs: other'],
+  ])('refuses a workflow with %s changed', (before, after) => {
+    const changed = workflow.replace(before, after)
+    expect(changed).not.toBe(workflow)
+    expect(workflowStep(changed, ci, plan)).toBe(false)
+  })
+
+  it.each([
+    ['no plan output', { ...ci, planOutput: undefined }],
+    ['another plan output', { ...ci, planOutput: 'go-versions' }],
+    ['the whole matrix', { ...ci, matrix: { ...ci.matrix, axis: undefined } }],
+    ['another directory in the caption', { ...ci, where: 'workspace' }],
+    ['a working directory', { ...ci, directory: 'examples' }],
+  ])('refuses an entry with %s', (_name, changed) => {
+    expect(workflowStep(workflow, changed, plan)).toBe(false)
+  })
+
+  it('refuses an axis that is not a matrix key', () => {
+    const ok = table.lua!['watch']!
+    expect(ok.ci.matrix).toBeDefined()
+    expect(validateCapability({ ...ok, ci: { ...ok.ci, matrix: { ...ok.ci.matrix!, axis: 'group' } } })).toEqual([])
+    expect(validateCapability({ ...ok, ci: { ...ok.ci, matrix: { ...ok.ci.matrix!, axis: 'group.name' } } })).toEqual(['names no revision-bound matrix cell'])
   })
 })
 
