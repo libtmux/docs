@@ -4250,7 +4250,7 @@
         {
           "at": "packages/libtmux/src/_internal/operations/snapshot.ts",
           "has": [
-            "acquireServerGraph(runtime, signal)"
+            "acquireServerGraph(runtime, signal, timeoutMs)"
           ],
           "within": "buildServerSnapshot"
         },
@@ -5341,7 +5341,7 @@
         {
           "at": "packages/libtmux/src/_internal/operations/snapshot.ts",
           "has": [
-            "acquireServerGraph(runtime, signal)"
+            "acquireServerGraph(runtime, signal, timeoutMs)"
           ],
           "within": "buildServerSnapshot"
         },
