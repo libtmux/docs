@@ -33,7 +33,7 @@ describe('the APIs a showcase example uses', () => {
       const bindings = CORE_APIS.rs![id]!
       const used = apisUsed('rs', bindings, code, 'latest', `rs/${id}`)
       expect(used.shown.length + used.more).toBe(bindings.length)
-      expect(used.shown.every((item) => /^libtmux_(?:core|tokio)\./.test(item.id))).toBe(true)
+      expect(used.shown.every((item) => /^libtmux(?:_core|\.tokio)\./.test(item.id))).toBe(true)
       expect(used.shown.every((item) => item.href.includes(`/rs/latest/reference/${item.id.replaceAll('.', '-').toLowerCase()}/`))).toBe(true)
     } finally {
       API_MODELS.rs = release
@@ -45,7 +45,7 @@ describe('the APIs a showcase example uses', () => {
     try {
       API_MODELS.rs = {
         port: 'rs', revision: NATIVE_RUST.revision,
-        symbols: NATIVE_RUST.symbols.filter((symbol) => symbol.publicId !== 'libtmux_tokio.Server'),
+        symbols: NATIVE_RUST.symbols.filter((symbol) => symbol.publicId !== 'libtmux.tokio.Server'),
       } as unknown as ApiModel
       expect(() => apisUsed('rs', CORE_APIS.rs!['send-keys']!, NATIVE_RUST.programs['send-keys'].code, 'latest'))
         .toThrow(/not in the rs API model/)
@@ -61,10 +61,11 @@ describe('the APIs a showcase example uses', () => {
       API_MODELS.rs = { port: 'rs', revision: model.revision, symbols: model.symbols } as unknown as ApiModel
       expect(QUICKSTARTS.rs!.complete!.sourceRevision).toBe(model.revision)
       const code = model.programs[id as keyof typeof model.programs]?.code ?? programs('rs')[id]!
-      const used = apisUsed('rs', CORE_APIS.rs![id]!, code, '0.1.2', `rs/${id}`)
+      const used = apisUsed('rs', CORE_APIS.rs![id]!, code, '0.4.7', `rs/${id}`)
       expect(used.shown.length + used.more).toBe(CORE_APIS.rs![id]!.length)
-      expect(used.shown.every((item) => item.href.startsWith('/rs/0.1.2/reference/'))).toBe(true)
-      expect(used.shown.every((item) => !item.id.startsWith('libtmux_core.'))).toBe(true)
+      expect(used.shown.every((item) => item.href.startsWith('/rs/0.4.7/reference/'))).toBe(true)
+      // The release shares the native layout: shared types under libtmux_core, the client under libtmux::tokio.
+      expect(used.shown.every((item) => /^libtmux(?:_core|\.tokio)\./.test(item.id))).toBe(true)
     } finally { API_MODELS.rs = previous }
   })
 
@@ -79,15 +80,15 @@ describe('the APIs a showcase example uses', () => {
 
   it('checks the spelling of the selected model choice without borrowing another choice', () => {
     const previous = API_MODELS.rs!
-    const choices = [[{ id: 'libtmux_core.SplitPane', alias: 'libtmux_tokio.SplitOptions' }, 'window.SplitOptions']] as const
+    const choices = [[{ id: 'libtmux_core.SplitPane', alias: 'libtmux.tokio.SplitOptions' }, 'window.SplitOptions']] as const
     try {
       API_MODELS.rs = { port: 'rs', revision: NATIVE_RUST.revision, symbols: NATIVE_RUST.symbols } as unknown as ApiModel
-      expect(apisUsed('rs', choices, 'use libtmux_tokio::SplitOptions;', 'latest').shown[0])
+      expect(apisUsed('rs', choices, 'use libtmux::tokio::SplitOptions;', 'latest').shown[0])
         .toMatchObject({ id: 'libtmux_core.SplitPane', label: 'SplitOptions' })
       expect(() => apisUsed('rs', choices, 'use libtmux_core::SplitPane;', 'latest')).toThrow(/never uses SplitOptions/)
       API_MODELS.rs = { port: 'rs', revision: NATIVE_RUST.release.revision, symbols: NATIVE_RUST.release.symbols } as unknown as ApiModel
-      expect(apisUsed('rs', choices, 'use libtmux::SplitOptions;', '0.1.2').shown[0]?.id).toBe('window.SplitOptions')
-      expect(() => apisUsed('rs', choices, 'use libtmux_core::SplitPane;', '0.1.2')).toThrow(/never uses SplitOptions/)
+      expect(apisUsed('rs', choices, 'use libtmux::tokio::SplitOptions;', '0.4.7').shown[0]?.id).toBe('libtmux_core.SplitPane')
+      expect(() => apisUsed('rs', choices, 'use libtmux_core::SplitPane;', '0.4.7')).toThrow(/never uses SplitOptions/)
     } finally { API_MODELS.rs = previous }
   })
 
@@ -96,10 +97,10 @@ describe('the APIs a showcase example uses', () => {
     try {
       API_MODELS.rs = {
         port: 'rs', revision: NATIVE_RUST.revision,
-        symbols: [...NATIVE_RUST.symbols, NATIVE_RUST.release.symbols.find((symbol) => symbol.id === 'server.Server')!],
+        symbols: [...NATIVE_RUST.symbols, NATIVE_RUST.retired.symbols.find((symbol) => symbol.id === 'server.Server')!],
       } as unknown as ApiModel
-      expect(apisUsed('rs', [['libtmux_tokio.Server', 'server.Server']], 'use libtmux_tokio::Server;', 'latest').shown[0]?.id)
-        .toBe('libtmux_tokio.Server')
+      expect(apisUsed('rs', [['libtmux.tokio.Server', 'server.Server']], 'use libtmux::tokio::Server;', 'latest').shown[0]?.id)
+        .toBe('libtmux.tokio.Server')
       expect(() => apisUsed('rs', ['window.Window.select'], 'logs.select().await?;', 'latest'))
         .toThrow(/not in the rs API model/)
     } finally {
@@ -145,9 +146,9 @@ describe('the APIs a showcase example uses', () => {
   it('lists the Rust quickstart symbols in order of first use', () => {
     const used = apisUsed('rs', CORE_APIS.rs!['typed-graph']!, programs('rs')['typed-graph']!, 'latest')
     expect(used.shown.map((item) => item.label)).toEqual([
-      'PaneWait', 'Server', 'SplitDirection', 'SplitOptions', 'Server::new_session', 'Session::active_window', 'Window::rename', 'Window::active_pane', 'Pane::split', 'Session::new_window',
+      'PaneWait', 'Server', 'SplitDirection', 'SplitOptions', 'Server::new_session', 'Server::inspect_session', 'Session::active_window', 'Window::rename', 'Window::active_pane', 'Pane::split',
     ])
-    expect(used.more).toBe(16)
+    expect(used.more).toBe(19)
   })
 
   it.each([
@@ -243,9 +244,8 @@ describe('the Core player\'s links', () => {
         else expect(href, `${port} ${step.label}`).toMatch(/^\/[a-z]+\/latest\/reference\/.+\/$/)
       }
     }
-    const hasWindowSelect = API_MODELS.rs!.symbols.some((symbol) => symbol.id === 'window.Window.select')
-    const expected = port === 'rs' && !hasWindowSelect ? ['Window.select'] : UNLINKED[port] ?? []
-    expect([...unlinked]).toEqual(expected)
+    // Rust's quickstart selects its window through WindowLink.select, which the model holds, not the retired Window.select.
+    expect([...unlinked]).toEqual(UNLINKED[port] ?? [])
   })
 
   it('takes the API a program writes the namespace of, else the one with none, and links nothing it cannot tell apart', () => {
@@ -271,7 +271,7 @@ describe('the Core player\'s links', () => {
     const current = API_MODELS.rs!
     try {
       API_MODELS.rs = { port: 'rs', revision: NATIVE_RUST.release.revision, symbols: NATIVE_RUST.release.symbols } as unknown as ApiModel
-      expect(callHref('rs', 'Server.new_session', { version: '0.1.2' }), 'the version of the build').toMatch(/^\/rs\/0\.1\.2\//)
+      expect(callHref('rs', 'Server.new_session', { version: '0.4.7' }), 'the version of the build').toMatch(/^\/rs\/0\.4\.7\//)
     } finally {
       API_MODELS.rs = current
     }

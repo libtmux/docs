@@ -200,13 +200,29 @@ export async function qualifyRustPublicIds(symbols: ApiSymbol[], read: (file: st
   const byId = new Map(symbols.map((symbol) => [symbol.id, symbol]))
   const publicId = (symbol: ApiSymbol): string => paths.get(symbol) ?? (symbol.parent && byId.has(symbol.parent)
     ? `${publicId(byId.get(symbol.parent)!)}.${symbol.name}` : symbol.id)
+  // A symbol keeps the aliases of its crate that its own text, or a member's, names: a link is resolved in the
+  // context of the symbol whose text holds it. The whole table on every symbol of a crate made the model many
+  // times the size of its symbols.
+  const members = Map.groupBy(symbols.filter((symbol) => symbol.parent), (symbol) => symbol.parent!)
+  const words = new Map<ApiSymbol, Set<string>>()
+  const wordsOf = (symbol: ApiSymbol): Set<string> => {
+    let found = words.get(symbol)
+    if (!found) {
+      const { imports: _imports, ...rest } = symbol
+      found = new Set(JSON.stringify(rest).match(/[A-Za-z_]\w*/g))
+      words.set(symbol, found)
+    }
+    return found
+  }
   for (const symbol of symbols) {
     if (!symbol.namespace) continue
     symbol.qualifiedName ??= symbol.id
     symbol.publicId = publicId(symbol)
-    const imports = Object.fromEntries(Object.entries(aliases.get(symbol.namespace) ?? {})
+    const named = (name: string) => wordsOf(symbol).has(name) || (members.get(symbol.id) ?? []).some((member) => wordsOf(member).has(name))
+    const imports = Object.fromEntries(Object.entries(aliases.get(symbol.namespace) ?? {}).filter(([name]) => named(name))
       .map(([name, id]) => [name, byId.has(id) ? publicId(byId.get(id)!) : id]))
-    symbol.imports = { ...imports, ...symbol.imports }
+    const merged = { ...imports, ...symbol.imports }
+    if (Object.keys(merged).length) symbol.imports = merged
   }
   // Hidden modules remain available to syntax extraction so visible aliases and
   // signature types can be documented. The native ledger defines which of those

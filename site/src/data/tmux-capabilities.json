@@ -1990,24 +1990,28 @@
     },
     "rs": {
       "repo": "libtmux/libtmux-rs",
-      "revision": "6942c1e602e537eab1d545e4b0589020162ce953",
+      "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
       "floor": {
         "minimum": "3.3a"
       },
       "capabilities": [
         {
           "apis": [
-            "control.ControlMode.attach",
-            "control.ControlMode.attach_with_limits",
-            "server.Server.over_control_mode",
-            "plan.Plan.run_over_control_mode"
+            "libtmux.blocking.control.ControlMode.attach",
+            "libtmux.tokio.control.ControlMode.attach",
+            "libtmux.blocking.control.ControlMode.attach_with_limits",
+            "libtmux.tokio.control.ControlMode.attach_with_limits",
+            "libtmux.blocking.Server.over_control_mode",
+            "libtmux.tokio.Server.over_control_mode",
+            "libtmux.blocking.control.ControlSender.run_plan",
+            "libtmux.tokio.control.ControlSender.run_plan"
           ],
           "commands": [
             {
               "command": "attach-session"
             }
           ],
-          "error": "error.Error.UnsupportedCapability",
+          "error": "libtmux_core.driver.Error.UnsupportedCapability",
           "handling": "refuse",
           "id": "control-mode",
           "name": "Control mode",
@@ -2016,7 +2020,8 @@
         },
         {
           "apis": [
-            "control.ControlSender.mute_pane"
+            "libtmux.blocking.control.ControlSender.mute_pane",
+            "libtmux.tokio.control.ControlSender.mute_pane"
           ],
           "commands": [
             {
@@ -2026,7 +2031,7 @@
               ]
             }
           ],
-          "error": "error.Error.UnsupportedCapability",
+          "error": "libtmux_core.driver.Error.UnsupportedCapability",
           "handling": "fallback",
           "id": "control-pane-off",
           "name": "Silence a pane in a control client",
@@ -2035,7 +2040,8 @@
         },
         {
           "apis": [
-            "server.Server.delete_buffer"
+            "libtmux.blocking.Server.delete_buffer",
+            "libtmux.tokio.Server.delete_buffer"
           ],
           "commands": [
             {
@@ -2045,16 +2051,17 @@
               ]
             }
           ],
-          "error": "error.Error.UnsupportedCapability",
+          "error": "libtmux_core.driver.Error.UnsupportedCapability",
           "handling": "refuse",
           "id": "buffer-delete-named",
           "name": "Named buffer deletion",
           "since": "3.4",
-          "summary": "Delete one paste buffer by name. Nested below 3.4, a missing name deletes the most recent buffer."
+          "summary": "Delete one paste buffer by name. Before 3.4, a missing name deletes the most recent buffer."
         },
         {
           "apis": [
-            "server.Server.set_buffer"
+            "libtmux.blocking.Server.set_buffer",
+            "libtmux.tokio.Server.set_buffer"
           ],
           "commands": [
             {
@@ -2065,41 +2072,43 @@
               ]
             }
           ],
-          "error": "error.Error.UnsupportedCapability",
+          "error": "libtmux_core.driver.Error.UnsupportedCapability",
           "handling": "refuse",
           "id": "buffer-rename",
           "name": "Buffer rename",
           "since": "3.4",
-          "summary": "Rename a paste buffer. Nested below 3.4, a missing name renames the most recent buffer."
+          "summary": "Rename a paste buffer. Before 3.4, a missing name renames the most recent buffer."
         },
         {
           "apis": [
-            "window.Window.select_layout"
+            "libtmux.blocking.Window.select_layout",
+            "libtmux.tokio.Window.select_layout"
           ],
           "commands": [
             {
               "command": "select-layout"
             }
           ],
-          "error": "error.Error.InvalidLayout",
+          "error": "libtmux_core.driver.Error.InvalidLayout",
           "handling": "refuse",
           "id": "layout-without-checksum",
           "name": "Layouts without a checksum",
           "since": "3.4",
-          "summary": "Apply a layout string or a named layout that tmux validates before use. Nested, an invalid string without a checksum ends the server on 3.3 and 3.3a."
+          "summary": "Apply a layout string or a named layout that tmux validates before use. An invalid string without a checksum ends the server on tmux 3.3 and 3.3a."
         },
         {
           "apis": [
-            "window.Window.select_layout",
-            "window.Layout.MainHorizontalMirrored",
-            "window.Layout.MainVerticalMirrored"
+            "libtmux.blocking.Window.select_layout",
+            "libtmux.tokio.Window.select_layout",
+            "libtmux_core.Layout.MainHorizontalMirrored",
+            "libtmux_core.Layout.MainVerticalMirrored"
           ],
           "commands": [
             {
               "command": "select-layout"
             }
           ],
-          "error": "error.Error.UnsupportedCapability",
+          "error": "libtmux_core.driver.Error.UnsupportedCapability",
           "handling": "refuse",
           "id": "layout-mirrored-main",
           "name": "Mirrored main layouts",
@@ -2108,15 +2117,16 @@
         },
         {
           "apis": [
-            "window.Window.select_layout",
-            "window.LayoutSpec.Saved"
+            "libtmux.blocking.Window.select_layout",
+            "libtmux.tokio.Window.select_layout",
+            "libtmux_core.LayoutSpec.Saved"
           ],
           "commands": [
             {
               "command": "select-layout"
             }
           ],
-          "error": "error.Error.UnsupportedCapability",
+          "error": "libtmux_core.driver.Error.UnsupportedCapability",
           "handling": "refuse",
           "id": "layout-json",
           "name": "JSON layout strings",
@@ -2125,8 +2135,9 @@
         },
         {
           "apis": [
-            "pane.CaptureOptions.trim_blank_cells",
-            "pane.Pane.capture_with"
+            "libtmux_core.CaptureOptions.trim_blank_cells",
+            "libtmux.blocking.Pane.capture_with",
+            "libtmux.tokio.Pane.capture_with"
           ],
           "commands": [
             {
@@ -2136,7 +2147,7 @@
               ]
             }
           ],
-          "error": "error.Error.UnsupportedCapability",
+          "error": "libtmux_core.driver.Error.UnsupportedCapability",
           "handling": "refuse",
           "id": "capture-trim-blank-cells",
           "name": "Capture without trailing blank cells",
@@ -2145,7 +2156,8 @@
         },
         {
           "apis": [
-            "pane.Pane.capture_lines"
+            "libtmux.blocking.Pane.capture_lines",
+            "libtmux.tokio.Pane.capture_lines"
           ],
           "commands": [
             {
@@ -2155,7 +2167,7 @@
               ]
             }
           ],
-          "error": "error.Error.UnsupportedCapability",
+          "error": "libtmux_core.driver.Error.UnsupportedCapability",
           "handling": "refuse",
           "id": "capture-line-flags",
           "name": "Capture with line flags",
@@ -2164,7 +2176,8 @@
         },
         {
           "apis": [
-            "server.Server.typed_key_bindings"
+            "libtmux.blocking.Server.typed_key_bindings",
+            "libtmux.tokio.Server.typed_key_bindings"
           ],
           "commands": [
             {
@@ -2174,7 +2187,7 @@
               ]
             }
           ],
-          "error": "error.Error.UnsupportedCapability",
+          "error": "libtmux_core.driver.Error.UnsupportedCapability",
           "handling": "refuse",
           "id": "list-keys-format",
           "name": "Typed key bindings",
@@ -2183,7 +2196,7 @@
         },
         {
           "apis": [
-            "options.OptionSchema.accepts"
+            "libtmux_core.options.OptionSchema.required_version"
           ],
           "commands": [
             {
@@ -2193,7 +2206,7 @@
               ]
             }
           ],
-          "error": "error.Error.UnsupportedCapability",
+          "error": "libtmux_core.driver.Error.UnsupportedCapability",
           "handling": "refuse",
           "id": "pane-border-style-per-pane",
           "name": "Per-pane border styles",
@@ -2202,8 +2215,9 @@
         },
         {
           "apis": [
-            "command.Command",
-            "plan.Plan.run"
+            "libtmux_core.Command",
+            "libtmux.blocking.Server.run_plan",
+            "libtmux.tokio.Server.run_plan"
           ],
           "commands": [
             {
@@ -2213,18 +2227,19 @@
               ]
             }
           ],
-          "error": "error.Error.UnsupportedCapability",
+          "error": "libtmux_core.driver.Error.UnsupportedCapability",
           "handling": "refuse",
           "id": "clipboard-query",
           "name": "Clipboard query",
           "since": "3.6a",
-          "summary": "Ask an attached client's terminal for its clipboard with refresh-client -l. Nested below 3.6a, the server exits when the client leaves or does not answer."
+          "summary": "Ask an attached client's terminal for its clipboard with refresh-client -l. Before 3.6a, the server exits when the client leaves or does not answer."
         }
       ],
       "workarounds": [
         {
           "apis": [
-            "server.Server.run_shell"
+            "libtmux.blocking.Server.run_shell",
+            "libtmux.tokio.Server.run_shell"
           ],
           "commands": [
             {
@@ -2242,7 +2257,8 @@
         },
         {
           "apis": [
-            "pane.Pane.break_out"
+            "libtmux.blocking.Pane.break_out",
+            "libtmux.tokio.Pane.break_out"
           ],
           "commands": [
             {
@@ -2255,12 +2271,13 @@
           "releases": [
             "3.7"
           ],
-          "summary": "break-pane gets the new window wrong on exactly tmux 3.7; libtmux refuses it. Nested without -n, it ends the server there; name it with -n or use 3.7a."
+          "summary": "On tmux 3.7, break-pane can misname the new window or end the server without -n. libtmux refuses break-pane on that release."
         },
         {
           "apis": [
-            "command.Command",
-            "plan.Plan.run"
+            "libtmux_core.Command",
+            "libtmux.blocking.Server.run_plan",
+            "libtmux.tokio.Server.run_plan"
           ],
           "commands": [
             {
@@ -2276,14 +2293,18 @@
           "releases": [
             "3.4"
           ],
-          "summary": "split-window -p is broken on tmux 3.4; use -l N%. Nested, tmux reports an error and nothing changes."
+          "summary": "On tmux 3.4, split-window -p reports an error without splitting the pane. Use -l N%."
         },
         {
           "apis": [
-            "server.Server.new_session",
-            "session.Session.new_window",
-            "session.Session.rename",
-            "window.Window.rename"
+            "libtmux.blocking.Server.new_session",
+            "libtmux.tokio.Server.new_session",
+            "libtmux.blocking.Session.new_window",
+            "libtmux.tokio.Session.new_window",
+            "libtmux.blocking.Session.rename",
+            "libtmux.tokio.Session.rename",
+            "libtmux.blocking.Window.rename",
+            "libtmux.tokio.Window.rename"
           ],
           "commands": [
             {
@@ -2311,7 +2332,7 @@
           "releases": [
             "3.7"
           ],
-          "summary": "tmux 3.7 rejects ':' and '.' in session and window names and creates nothing. Nested, tmux reports an error and nothing changes."
+          "summary": "Names containing ':' or '.' cause tmux 3.7 to refuse session or window creation."
         }
       ]
     },

@@ -201,9 +201,11 @@ describe('related types on the committed models', () => {
   it('leaves every label of a port with no nested type as its name, or its name and module', () => {
     for (const [port, model] of Object.entries(API_MODELS)) {
       if (model.symbols.some((symbol) => TYPES.includes(symbol.kind) && symbol.parent)) continue
-      for (const { owner, links } of all.filter((entry) => entry.port === port)) {
-        for (const link of links) {
-          expect([link.symbol.name, `${link.symbol.name} (${moduleOf(link.symbol)})`], `${port} ${qualifiedNameOf(owner)}`).toContain(link.name)
+      for (const { owner, links, before } of all.filter((entry) => entry.port === port)) {
+        for (const [i, link] of links.entries()) {
+          // Entries that would still read alike with their module, as Rust's two `Server`s in `libtmux` do, take their full name.
+          const alike = before.filter((label) => label === before[i]).length > 1
+          expect([link.symbol.name, `${link.symbol.name} (${moduleOf(link.symbol)})`, ...(alike ? [qualifiedNameOf(link.symbol)] : [])], `${port} ${qualifiedNameOf(owner)}`).toContain(link.name)
         }
       }
     }

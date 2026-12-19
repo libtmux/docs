@@ -52,7 +52,7 @@ describe('complete Rust API programs', () => {
   it('shows the capture call for each client and preserves the two programs at the selected revision', () => {
     const f = fixture()
     const file = 'crates/libtmux/examples/first_script.rs'
-    f.files[file] = 'fn main() { let lines = pane.capture()?; }\n'
+    f.files[file] = 'fn main() {\n    let socket = std::env::args_os().nth(1);\n    let lines = pane.capture()?;\n}\n'
     const program = f.manifest.examples[0]
     program.targets = ['libtmux::tokio::Pane::capture']
     f.files[program.sourceFile] = '#[tokio::main]\nasync fn main() {\n    let lines = pane.capture().await?;\n}\n'
@@ -73,6 +73,36 @@ describe('complete Rust API programs', () => {
     const tokio = f.symbols.at(-1)!.doc!.examples!
     expect(tokio[1].intro).toContain('`let lines = pane.capture().await?;`')
     expect(tokio[2].code).toBe(f.files[program.sourceFile])
+  })
+
+  it('runs a blocking capture that owns its temporary server without a caller socket', () => {
+    const f = fixture()
+    const file = 'crates/libtmux/examples/first_script.rs'
+    f.files[file] = 'fn main() {\n    let lines = Server::with_temporary(|server| {\n        pane.capture()\n    })?;\n}\n'
+    const name = 'libtmux::blocking::Pane'
+    const id = name.replaceAll('::', '.')
+    f.files[f.manifest.nativeInventory] += `struct ${name}\nfunction ${name}::capture: fn(&self)\n`
+    f.symbols.push({ ...symbol(id, 'struct'), publicId: id },
+      { ...symbol(`${id}.capture`, 'method', id), publicId: `${id}.capture` })
+    attachCompleteRustExamples(f.symbols, f.read, source)
+    const blocking = f.symbols.at(-1)!.doc!.examples!
+    expect(blocking[1].intro).toContain('`pane.capture()`')
+    expect(blocking[2].code).toBe(f.files[file])
+    expect(blocking[3].code).toBe('$ cargo run --quiet\n')
+    expect(blocking[4].code).toBe('pane printed: ready\n')
+  })
+
+  it('rejects a blocking capture that names neither a caller socket nor a temporary server', () => {
+    const f = fixture()
+    f.files['crates/libtmux/examples/first_script.rs'] = 'fn main() { let lines = pane.capture()?; }\n'
+    const name = 'libtmux::blocking::Pane'
+    const id = name.replaceAll('::', '.')
+    f.files[f.manifest.nativeInventory] += `struct ${name}\nfunction ${name}::capture: fn(&self)\n`
+    f.symbols.push({ ...symbol(id, 'struct'), publicId: id },
+      { ...symbol(`${id}.capture`, 'method', id), publicId: `${id}.capture` })
+    const before = structuredClone(f.symbols)
+    expect(() => attachCompleteRustExamples(f.symbols, f.read, source)).toThrow(/names no tmux server/)
+    expect(f.symbols).toEqual(before)
   })
 
   it('preserves old docs and exact source bytes, and binds native kinds and trait owners', () => {

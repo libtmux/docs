@@ -58,7 +58,8 @@ operations in each object's subdirectory.
 snapshots, [option schemas][native-options], and [hook values][native-hooks].
 The [`libtmux::blocking`][blocking] and [`libtmux::tokio`][tokio] clients
 own their handles, I/O and [options and hooks](../options-and-hooks/).
-Enable `tokio` for the asynchronous calls above. The [application crate][native-app]
+Enable `tokio` for the asynchronous calls above. That client's handles are
+`tokio::Server`, `tokio::Session`, `tokio::Window`, and `tokio::Pane`. The [application crate][native-app]
 contains both clients in the unified layout. In the 0.2.0 split-crate release,
 the [blocking package][native-blocking] and [Tokio package][native-tokio]
 contain the implementations.

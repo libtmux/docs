@@ -427,11 +427,13 @@ pub trait Poller<T: Clone = String> { fn required(&self, value: T); }`)
 })
 
 describe('Rust crate-relative paths in a signature', () => {
-  const source = `pub struct ControlLimits; pub struct PaneOutput; pub struct Pane;
+  const source = `pub struct ControlLimits; pub struct PaneOutput; pub struct Pane; pub struct Definition;
+    impl Definition { pub fn since(&self) -> u32 { 0 } }
     impl Pane {
       pub fn stream(&self, limits: crate::ControlLimits) -> crate::query::PaneOutput {}
       pub fn nested(&self, limits: self::ControlLimits) -> super::query::PaneOutput {}
       pub fn external(&self, output: std::io::Result<()>, other: crate::missing::Gone) {}
+      pub fn gated(&self, rules: crate::since, owned: crate::query::Definition::since) {}
     }`
 
   async function linked(name: string) {
@@ -454,6 +456,21 @@ describe('Rust crate-relative paths in a signature', () => {
     const { id } = await linked('external')
     expect(id('std::io::Result')).toBeUndefined()
     expect(id('crate::missing::Gone')).toBeUndefined()
+  })
+
+  it('links a type\'s member only through a path that names the type', async () => {
+    // `crate::since` is a module the model does not hold, as libtmux-core's is, not Definition's `since`.
+    const { id } = await linked('gated')
+    expect(id('crate::since')).toBeUndefined()
+    expect(id('crate::query::Definition::since')).toBe('query.Definition.since')
+  })
+
+  // Without a page to judge the member against, the path alone keeps the link off.
+  it('links a type\'s member from doc prose only through a path that names the type', async () => {
+    const index = new SymbolIndex(await extract(source), (symbol) => `/reference/${pageSlug(symbol.id)}/`, 'rs')
+    const target = (text: string) => index.linkText(text).find((span) => span.kind === 'ref')?.link?.symbol?.id
+    expect(target('[`crate::since`]')).toBeUndefined()
+    expect(target('[`crate::query::Definition::since`]')).toBe('query.Definition.since')
   })
 })
 

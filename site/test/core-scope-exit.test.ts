@@ -99,7 +99,6 @@ const players = () => ports.flatMap(playersOf)
  */
 const OCAML_HELPER = '`capture_graph` is defined above `with_demo`, which calls it after its own first steps'
 const RUST_TYPED_GRAPH = '`work` is defined above `main`, which builds the server first and then calls it'
-const RUST_SEND_KEYS = '`demonstrate` is defined above `main`, which builds the server first and then calls it'
 const HELPER_ORDER: Record<string, string> = {
   'ocaml/typed-graph/create-session': OCAML_HELPER,
   'ocaml/typed-graph/capture-linked': OCAML_HELPER,
@@ -107,6 +106,7 @@ const HELPER_ORDER: Record<string, string> = {
   'ocaml/typed-graph/link-window': OCAML_HELPER,
   'ocaml/typed-graph/capture-graph': OCAML_HELPER,
   'rs/typed-graph/new-session': RUST_TYPED_GRAPH,
+  'rs/typed-graph/inspect-session': RUST_TYPED_GRAPH,
   'rs/typed-graph/active-window': RUST_TYPED_GRAPH,
   'rs/typed-graph/rename': RUST_TYPED_GRAPH,
   'rs/typed-graph/active-pane': RUST_TYPED_GRAPH,
@@ -122,12 +122,6 @@ const HELPER_ORDER: Record<string, string> = {
   'rs/typed-graph/panes-2': RUST_TYPED_GRAPH,
   'rs/typed-graph/pane-window': RUST_TYPED_GRAPH,
   'rs/typed-graph/window-session': RUST_TYPED_GRAPH,
-  'rs/send-keys/new-session': RUST_SEND_KEYS,
-  'rs/send-keys/panes': RUST_SEND_KEYS,
-  'rs/send-keys/wait-for-text': RUST_SEND_KEYS,
-  'rs/send-keys/send-keys': RUST_SEND_KEYS,
-  'rs/send-keys/send-key-names': RUST_SEND_KEYS,
-  'rs/send-keys/capture-1': RUST_SEND_KEYS,
 }
 
 /**

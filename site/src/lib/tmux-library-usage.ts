@@ -8,6 +8,7 @@
  */
 import { qualifiedNameOf, type ApiSymbol } from '@libtmux/api-model/reference'
 import { API_MODELS, PORT_NAME, referenceHref } from './api-models'
+import { clientOf } from './client-modes'
 import { PORTS } from './ports'
 import scopeTable from '../data/tmux-usage/scopes.json'
 import csharp from '../data/tmux-usage/csharp.json'
@@ -177,13 +178,19 @@ export function usageLabel(port: string, symbol: ApiSymbol): string {
 
 /**
  * Two methods of one language that share a label, such as Scala's plain and cats `Server.panes`, are told
- * apart by the namespace that holds their type: `scaladsl.Server.panes` and `cats.Server.panes`.
+ * apart by the namespace that holds their type: `scaladsl.Server.panes` and `cats.Server.panes`. Rust's blocking
+ * and Tokio clients are told apart by the client: `blocking.Server.panes` and `tokio.Server.panes`.
  */
 function apart(links: UsageLink[]): UsageLink[] {
   const counts = Map.groupBy(links, (link) => link.label)
   return links.map((link) => {
     if (counts.get(link.label)!.length < 2 || !link.owner) return link
     const symbol = symbolOf(link.port, link.symbolId)
+    // The same type in two clients of one library is told apart by its client, `tokio.Session.panes` and
+    // `blocking.Session.panes`, and not by the module both declare it in.
+    const clients = PORTS.find((port) => port.slug === link.port)?.clientModes
+    const client = symbol && clients ? clientOf(clients, symbol) : undefined
+    if (client) return { ...link, label: `${client.id}.${link.label}` }
     const qualified = symbol ? qualifiedNameOf(symbol) : ''
     const at = ownerSegment(qualified, link.owner)
     // The namespace segment before the owner, with the separator that joins it: `cats.Server.panes`, `Async::Server#new_session`.

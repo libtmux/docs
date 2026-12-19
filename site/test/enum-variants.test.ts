@@ -165,11 +165,11 @@ describe('the Variants table of every Rust enum', () => {
     expect(new Set(variants.map(kind))).toEqual(new Set(['struct with a payload', 'tuple with a payload', 'unit', 'unclassified']))
   })
 
-  const struct = 'control.Event.SessionRenamed'
-  const tuple = 'control.Subscription.Window'
-  const unit = 'control.Event.SessionsChanged'
+  const struct = 'libtmux_core.control.events.Event.SessionRenamed'
+  const tuple = 'libtmux_core.control.Subscription.Window'
+  const unit = 'libtmux_core.control.events.Event.SessionsChanged'
   // A variant the file gives no shape: its source declares fields, which the model does not keep.
-  const unshaped = 'error.Error.Spawn'
+  const unshaped = 'libtmux_core.driver.Error.Spawn'
   const enumOf = (id: string) => [id.split('.').slice(0, -1).join('.')]
   // Each corrupts the data one page and export are drawn from, and must be named by the sweep and by nothing else.
   it.each([
@@ -188,15 +188,15 @@ describe('the Variants table of every Rust enum', () => {
   }, 120_000)
 
   it('fails when a variant is dropped from the data the page is drawn from', async () => {
-    const owner = 'window.SplitDirection'
+    const owner = 'libtmux_core.window_values.PaneDirection'
     const variants = rawVariants(owner).length
     const problems = await sweep(without(`${owner}.Above`), model.symbols, [owner])
     expect(problems).toContainEqual(`${owner}: ${variants - 1} rows for ${variants} variants`)
   }, 120_000)
 
   it('fails the Markdown parity when the export lacks a field the page draws', async () => {
-    const struct = 'control.Event.SessionRenamed'
-    const problems = await sweep(model.symbols, without(`${struct}.name`), ['control.Event'])
+    const struct = 'libtmux_core.control.events.Event.SessionRenamed'
+    const problems = await sweep(model.symbols, without(`${struct}.name`), ['libtmux_core.control.events.Event'])
     expect(problems.filter((problem) => problem.startsWith(struct))).toEqual([
       `${struct}: Markdown payload "{ session: SessionId }", want "{ session: SessionId, name: TmuxText }"`,
     ])
@@ -207,7 +207,7 @@ describe('which owners get the table', () => {
   const enumNamed = (id: string) => model.symbols.find((entry) => entry.id === id)!
 
   it('leaves the methods of an enum in the member list and takes only the variants', () => {
-    const owner = enumNamed('control.Event')
+    const owner = enumNamed('libtmux_core.control.events.Event')
     const members = membersOf(model, owner)
     const { variants, rest } = splitVariantMembers(owner, members, 'rs')
     expect(variants.map((entry) => entry.id).toSorted()).toEqual(rawVariants(owner.id).map((entry) => entry.id).toSorted())
@@ -216,27 +216,27 @@ describe('which owners get the table', () => {
     expect(memberTable(owner, members, 'rs')).toMatchObject({ columns: 'variants', label: 'Variants', id: 'api-variants' })
     // Methods beside the variants keep the list; an enum of only variants is one table.
     expect(memberTableColumns(owner, members, 'rs')).toBeUndefined()
-    const only = enumNamed('window.SplitDirection')
+    const only = enumNamed('libtmux_core.window_values.PaneDirection')
     expect(memberTableColumns(only, membersOf(model, only), 'rs')).toBe('variants')
   })
 
   it('does not take a typed constant of an enum for a variant', () => {
-    const owner = enumNamed('window.SplitDirection')
-    const constant: ApiSymbol = { ...membersOf(model, owner)[0]!, id: 'window.SplitDirection.MAX', name: 'MAX', variant: undefined, type: 'u8', value: '4' }
+    const owner = enumNamed('libtmux_core.window_values.PaneDirection')
+    const constant: ApiSymbol = { ...membersOf(model, owner)[0]!, id: 'libtmux_core.window_values.PaneDirection.MAX', name: 'MAX', variant: undefined, type: 'u8', value: '4' }
     const { variants, rest } = splitVariantMembers(owner, [...membersOf(model, owner), constant], 'rs')
     expect(variants).not.toContain(constant)
     expect(rest).toEqual([constant])
   })
 
   it('leaves an enum of every other port, and a Rust struct, without a variants table', () => {
-    const owner = enumNamed('control.Event')
+    const owner = enumNamed('libtmux_core.control.events.Event')
     expect(memberTable(owner, membersOf(model, owner), 'csharp')).toBeUndefined()
     expect(memberTable(owner, membersOf(model, owner), undefined)).toBeUndefined()
     const others = Object.entries(API_MODELS).filter(([port]) => port !== 'rs')
       .flatMap(([port, other]) => other.symbols.filter((entry) => entry.kind === 'enum').map((entry) => [port, other, entry] as const))
     expect(others.length).toBeGreaterThan(0)
     for (const [port, other, entry] of others) expect(memberTable(entry, membersOf(other, entry), port), `${port} ${entry.id}`).toBeUndefined()
-    const struct = enumNamed('control.Event.Output')
+    const struct = enumNamed('libtmux_core.control.events.Event.Output')
     expect(memberTable(struct, membersOf(model, struct), 'rs')).toMatchObject({ columns: 'fields', label: 'Fields', id: 'api-fields' })
   })
 
@@ -252,9 +252,9 @@ describe('which owners get the table', () => {
 
 describe('an enum page', () => {
   it('opens an enum with methods on a counted Variants table, then lists the methods under Members', async () => {
-    const document = await page('control.Event')
-    const variants = rawVariants('control.Event')
-    const methods = rawChildren('control.Event').filter((entry) => entry.kind === 'method')
+    const document = await page('libtmux_core.control.events.Event')
+    const variants = rawVariants('libtmux_core.control.events.Event')
+    const methods = rawChildren('libtmux_core.control.events.Event').filter((entry) => entry.kind === 'method')
     expect(methods.length).toBeGreaterThan(0)
 
     const heading = document.querySelector('h2#api-variants')!
@@ -285,8 +285,8 @@ describe('an enum page', () => {
   }, 60_000)
 
   it('keeps an anchor and a link to its own page on every variant, and gives each id once', async () => {
-    const document = await page('control.Event')
-    for (const variant of rawVariants('control.Event')) {
+    const document = await page('libtmux_core.control.events.Event')
+    for (const variant of rawVariants('libtmux_core.control.events.Event')) {
       const row = document.getElementById(`member-${variant.publicId ?? variant.id}`)!
       expect(row?.tagName, variant.id).toBe('TR')
       const link = row.querySelector('th[scope="row"] > a.api-member-link')!
@@ -300,27 +300,27 @@ describe('an enum page', () => {
   }, 60_000)
 
   it('draws each payload type as a repeat of the variant page, and the table is the only place the page draws it', async () => {
-    const document = await page('control.Event')
+    const document = await page('libtmux_core.control.events.Event')
     const drawn = [...document.querySelectorAll('.api-field-table [data-type]')]
-    expect(drawn).toHaveLength(rawVariants('control.Event').reduce((sum, variant) => sum + rawPayload(variant.id).length, 0))
+    expect(drawn).toHaveLength(rawVariants('libtmux_core.control.events.Event').reduce((sum, variant) => sum + rawPayload(variant.id).length, 0))
     expect(drawn.every((cell) => cell.getAttribute('data-repeated') === 'true')).toBe(true)
     expect(document.querySelectorAll('.api-members [data-type]')).toHaveLength(0)
   }, 60_000)
 
   it('makes an enum of only variants one table under the sticky bar, headed Variants', async () => {
-    const document = await page('window.SplitDirection')
+    const document = await page('libtmux_core.window_values.PaneDirection')
     expect(document.querySelector('#api-variants')).toBeNull()
     const heading = document.querySelector('.api-members > h2#api-members')!
     expect(heading.firstChild?.textContent).toBe('Variants')
-    expect(heading.querySelector('.api-section-count')?.textContent).toBe(`${rawVariants('window.SplitDirection').length} variants`)
+    expect(heading.querySelector('.api-section-count')?.textContent).toBe(`${rawVariants('libtmux_core.window_values.PaneDirection').length} variants`)
     expect(heading.querySelector('a.heading-link')?.getAttribute('aria-label')).toBe('Link to Variants')
     expect(contents(document)).toContainEqual(['#api-members', 'Variants'])
-    expect(document.querySelector('.api-members caption')?.textContent).toBe('SplitDirection variants')
-    expect(document.querySelectorAll('.api-members tbody tr')).toHaveLength(rawVariants('window.SplitDirection').length)
+    expect(document.querySelector('.api-members caption')?.textContent).toBe('PaneDirection variants')
+    expect(document.querySelectorAll('.api-members tbody tr')).toHaveLength(rawVariants('libtmux_core.window_values.PaneDirection').length)
     expect(document.querySelector('.api-members .api-member-list')).toBeNull()
     // A unit variant carries nothing: the cell shows nothing, as an empty Description cell does, and reads No payload.
     const cells = [...document.querySelectorAll('.api-members tbody td:nth-child(2)')]
-    expect(cells).toHaveLength(rawVariants('window.SplitDirection').length)
+    expect(cells).toHaveLength(rawVariants('libtmux_core.window_values.PaneDirection').length)
     for (const cell of cells) {
       expect(cell.classList.contains('api-payload-none')).toBe(true)
       expect([...cell.children].map((child) => `${child.tagName} ${child.className} ${child.textContent}`)).toEqual(['SPAN sr-only No payload'])
@@ -328,39 +328,41 @@ describe('an enum page', () => {
   }, 60_000)
 
   it('says a variant has no shape when the model holds none, and keeps No payload for a unit variant', async () => {
-    const document = await page('error.Error')
-    const cell = (name: string) => document.getElementById(`member-error.Error.${name}`)!.querySelector('td:nth-child(2)')!
+    const document = await page('libtmux_core.driver.Error')
+    const cell = (name: string) => document.getElementById(`member-libtmux_core.driver.Error.${name}`)!.querySelector('td:nth-child(2)')!
     // Spawn declares fields in its source and the model keeps none, so an empty cell would read as "no payload".
     expect(cell('Spawn').textContent).toBe('Not extracted')
     expect(cell('Spawn').children[0]?.className).toBe('api-payload-unknown')
     expect(cell('Spawn').classList.length).toBe(0)
     expect(cell('UnrecognizedLayout').textContent).toBe('No payload')
     expect(cell('UnrecognizedLayout').classList.contains('api-payload-none')).toBe(true)
-    // A hidden owner leaves its real unit variants without a shape too, so the page cannot tell them from a variant with fields.
-    const hidden = await page('query.schema.FilterValueSchema')
-    for (const name of ['Text', 'Bool', 'Many']) {
-      expect(hidden.getElementById(`member-query.schema.FilterValueSchema.${name}`)!.querySelector('td:nth-child(2)')?.textContent, name).toBe('Not extracted')
+    // The model keeps no hidden owner now. On another owner's page a variant whose field carries attributes is unshaped too,
+    // so the page cannot tell it from a variant without fields, while its shaped sibling keeps its payload.
+    for (const name of ['PaneTarget', 'WindowTarget', 'SessionTarget']) {
+      const other = await page(`libtmux_core.plan.${name}`)
+      expect(other.getElementById(`member-libtmux_core.plan.${name}.Id`)!.querySelector('td:nth-child(2)')?.textContent, name).toBe('Not extracted')
+      expect(other.getElementById(`member-libtmux_core.plan.${name}.Slot`)!.querySelector('td:nth-child(2)')?.textContent, name).not.toBe('Not extracted')
     }
   }, 60_000)
 
   it('writes Variants in the heading, the contents rail and the Markdown export alike', async () => {
-    const document = await page('control.Event')
-    const owner = model.symbols.find((entry) => entry.id === 'control.Event')!
+    const document = await page('libtmux_core.control.events.Event')
+    const owner = model.symbols.find((entry) => entry.id === 'libtmux_core.control.events.Event')!
     const markdown = symbolMarkdown({ model, symbol: owner, index, hrefFor })
     expect(markdown).toContain('\n## Variants\n\n| Case | Payload | Description |\n| --- | --- | --- |\n')
     expect(markdown).toContain('\n## Members\n')
     expect(markdown).not.toContain('| Name | Type | Description |')
     expect(document.querySelector('h2#api-variants')?.firstChild?.textContent).toBe('Variants')
     expect(contents(document)).toContainEqual(['#api-variants', 'Variants'])
-    const alone = model.symbols.find((entry) => entry.id === 'window.SplitDirection')!
+    const alone = model.symbols.find((entry) => entry.id === 'libtmux_core.window_values.PaneDirection')!
     const aloneMarkdown = symbolMarkdown({ model, symbol: alone, index, hrefFor })
     expect(aloneMarkdown).toContain('\n## Variants\n')
     expect(aloneMarkdown).not.toContain('\n## Members\n')
-    expect((await page('window.SplitDirection')).querySelector('.api-members > h2#api-members')?.firstChild?.textContent).toBe('Variants')
+    expect((await page('libtmux_core.window_values.PaneDirection')).querySelector('.api-members > h2#api-members')?.firstChild?.textContent).toBe('Variants')
   }, 60_000)
 
   it('leaves the Fields block of a variant page as it was', async () => {
-    const document = await page('control.Event.Output')
+    const document = await page('libtmux_core.control.events.Event.Output')
     expect(document.querySelector('h2#api-members')?.firstChild?.textContent).toBe('Fields')
     expect([...document.querySelectorAll('thead th')].map((cell) => cell.textContent)).toEqual(['Name', 'Type', 'Description'])
     expect(document.querySelector('#api-variants')).toBeNull()
@@ -406,8 +408,8 @@ describe('the payload types an enum page repeats', () => {
   }, 300_000)
 
   it('is found unpaired when the variant\'s page stops drawing the type, or draws it flagged (control)', async () => {
-    const owner = model.symbols.find((entry) => entry.id === 'control.Event')!
-    const variant = model.symbols.find((entry) => entry.id === 'control.Event.Output')!
+    const owner = model.symbols.find((entry) => entry.id === 'libtmux_core.control.events.Event')!
+    const variant = model.symbols.find((entry) => entry.id === 'libtmux_core.control.events.Event.Output')!
     const { repeats, originals } = await drawings(owner, variant)
     expect(unpaired(texts(repeats), texts(originals))).toEqual([])
     expect(unpaired(texts(repeats), [])).toEqual(texts(repeats))
@@ -429,16 +431,16 @@ describe('the order of the Variants rows', () => {
 
   it('pins today\'s order, tier then name, which is not declaration order; the fields of a payload keep declaration order', async () => {
     // Alphabetical, where the file declares the variants in the order tmux sends them.
-    const event = names(await page('control.Event'))
-    expect(event).toEqual(declared('control.Event').toSorted((a, b) => a.localeCompare(b)))
-    expect(event).not.toEqual(declared('control.Event'))
+    const event = names(await page('libtmux_core.control.events.Event'))
+    expect(event).toEqual(declared('libtmux_core.control.events.Event').toSorted((a, b) => a.localeCompare(b)))
+    expect(event).not.toEqual(declared('libtmux_core.control.events.Event'))
     // A variant the guides discuss comes first, and the rest follow by name.
-    const error = names(await page('error.Error'))
+    const error = names(await page('libtmux_core.driver.Error'))
     expect(error[0]).toBe('OptionScopeMismatch')
-    expect(error.slice(1)).toEqual(declared('error.Error').filter((name) => name !== 'OptionScopeMismatch').toSorted((a, b) => a.localeCompare(b)))
-    const fields = [...(await page('control.Event')).getElementById('member-control.Event.SessionRenamed')!.querySelectorAll('[data-type]')].map((node) => node.textContent)
-    expect(fields).toEqual(rawPayload('control.Event.SessionRenamed').map((field) => field.type))
-    expect(rawPayload('control.Event.SessionRenamed').map((field) => field.name)).toEqual(['session', 'name'])
+    expect(error.slice(1)).toEqual(declared('libtmux_core.driver.Error').filter((name) => name !== 'OptionScopeMismatch').toSorted((a, b) => a.localeCompare(b)))
+    const fields = [...(await page('libtmux_core.control.events.Event')).getElementById('member-libtmux_core.control.Event.SessionRenamed')!.querySelectorAll('[data-type]')].map((node) => node.textContent)
+    expect(fields).toEqual(rawPayload('libtmux_core.control.events.Event.SessionRenamed').map((field) => field.type))
+    expect(rawPayload('libtmux_core.control.events.Event.SessionRenamed').map((field) => field.name)).toEqual(['session', 'name'])
   }, 120_000)
 })
 
@@ -457,13 +459,13 @@ describe('the narrow layout of a Payload cell', () => {
 })
 
 describe('the Markdown export of an enum', () => {
-  const owner = model.symbols.find((entry) => entry.id === 'control.Event')!
+  const owner = model.symbols.find((entry) => entry.id === 'libtmux_core.control.events.Event')!
   const markdown = symbolMarkdown({ model, symbol: owner, index, hrefFor })
   const variant = (id: string) => model.symbols.find((entry) => entry.id === id)!
 
   it('links each Case to its page and each payload type that resolves, as the page does', () => {
     const rows = sectionRows(markdown, '## Variants')
-    const output = variant('control.Event.Output')
+    const output = variant('libtmux_core.control.events.Event.Output')
     const pane = index.linkType('PaneId', rawPayload(output.id)[0]!).find((span) => span.link)!.link!.href
     const bytes = index.linkType('Vec<u8>', rawPayload(output.id)[1]!).filter((span) => span.link).map((span) => span.link!.href)
     expect(rows.find((row) => row.startsWith(`| [\`Output\`](${hrefFor(output)}) |`))).toBe(
@@ -471,19 +473,19 @@ describe('the Markdown export of an enum', () => {
   })
 
   it('leaves a unit variant a Case and a Description around an empty Payload', () => {
-    const unit = variant('control.Event.SessionsChanged')
+    const unit = variant('libtmux_core.control.events.Event.SessionsChanged')
     expect(unit.variant).toBe('unit')
     expect(sectionRows(markdown, '## Variants')).toContainEqual(`| [\`SessionsChanged\`](${hrefFor(unit)}) |  | ${unit.doc!.summary} |`)
   })
 
   it('writes a tuple payload without names, and a payload with no resolvable type as one code span', () => {
-    const subscription = model.symbols.find((entry) => entry.id === 'control.Subscription')!
+    const subscription = model.symbols.find((entry) => entry.id === 'libtmux_core.control.Subscription')!
     const rows = sectionRows(symbolMarkdown({ model, symbol: subscription, index, hrefFor }), '## Variants')
-    const tuple = variant('control.Subscription.Window')
+    const tuple = variant('libtmux_core.control.Subscription.Window')
     const row = rows.find((entry) => entry.includes(`](${hrefFor(tuple)})`))!
     expect(payloadText(row)).toBe('(WindowId)')
-    const unlinked = variant('options.OptionValueRefusal.OutOfRange')
-    const refusal = model.symbols.find((entry) => entry.id === 'options.OptionValueRefusal')!
+    const unlinked = variant('libtmux_core.options.OptionValueRefusal.OutOfRange')
+    const refusal = model.symbols.find((entry) => entry.id === 'libtmux_core.options.OptionValueRefusal')!
     const line = sectionRows(symbolMarkdown({ model, symbol: refusal, index, hrefFor }), '## Variants').find((entry) => entry.includes(`](${hrefFor(unlinked)})`))!
     expect(payloadText(line)).toBe('{ range: RangeInclusive<i64> }')
     // Text with no link between its parts is one code span: two side by side would fuse into one.
@@ -492,8 +494,8 @@ describe('the Markdown export of an enum', () => {
 
   it('keeps the methods of the enum in the member list and no variant in it', () => {
     const list = markdown.slice(markdown.indexOf('\n## Members\n'))
-    for (const entry of rawVariants('control.Event')) expect(list, entry.id).not.toContain(`[\`${entry.name}\`](${hrefFor(entry)})`)
-    for (const entry of rawChildren('control.Event').filter((child) => child.kind === 'method')) expect(list).toContain(`[\`${entry.name}\`](${hrefFor(entry)})`)
+    for (const entry of rawVariants('libtmux_core.control.events.Event')) expect(list, entry.id).not.toContain(`[\`${entry.name}\`](${hrefFor(entry)})`)
+    for (const entry of rawChildren('libtmux_core.control.events.Event').filter((child) => child.kind === 'method')) expect(list).toContain(`[\`${entry.name}\`](${hrefFor(entry)})`)
   })
 
   it('exports no variants table for another port\'s enum', () => {
@@ -528,7 +530,7 @@ const { symbol, member } = Astro.props
     return { symbol, document: win.document, members: symbolsForProduct(model, symbol.product as 'mcp').filter((entry) => entry.parent === id) }
   }
 
-  it.each(['mcp.cli.Stop', 'mcp.policy.Toolset', 'src.BuildError'])('%s opens on a Variants table, with the variants listed once', async (id) => {
+  it.each(['mcp.cli.Stop', 'mcp.policy.Toolset', 'tmux_workspace.BuildError'])('%s opens on a Variants table, with the variants listed once', async (id) => {
     const { document, members } = await render(id)
     const variants = members.filter((entry) => entry.kind === 'constant')
     const heading = document.querySelector('h2#api-variants')!
@@ -571,8 +573,8 @@ describe('the type names a Variants table repeats', () => {
   }
 
   // RangeInclusive is a std type the model cannot resolve, so it renders as a plain name wherever a page draws it.
-  const owner = model.symbols.find((entry) => entry.id === 'options.OptionValueRefusal')!
-  const variant = model.symbols.find((entry) => entry.id === 'options.OptionValueRefusal.OutOfRange')!
+  const owner = model.symbols.find((entry) => entry.id === 'libtmux_core.options.OptionValueRefusal')!
+  const variant = model.symbols.find((entry) => entry.id === 'libtmux_core.options.OptionValueRefusal.OutOfRange')!
   const fields = model.symbols.filter((entry) => entry.parent === variant.id && entry.kind === 'attribute')
 
   async function draw(repeated: boolean) {

@@ -23,13 +23,13 @@ describe('Core Library home data', () => {
   it.each(['native', 'release'] as const)('resolves every Rust home and LLM link against the extracted %s model', (source) => {
     const previous = API_MODELS.rs!
     const model = RUST_MODELS[source]
-    const version = source === 'release' ? '0.1.2' : 'latest'
+    const version = source === 'release' ? '0.4.7' : 'latest'
     try {
       API_MODELS.rs = { port: 'rs', revision: model.revision, symbols: model.symbols } as unknown as ApiModel
       const home = resolveCoreHome('rs', version)
-      expect(home.objects.map((object) => object.id)).toEqual(source === 'native'
-        ? ['libtmux_tokio.Server', 'libtmux_tokio.Session', 'libtmux_tokio.Window', 'libtmux_tokio.Pane']
-        : ['server.Server', 'session.Session', 'window.Window', 'pane.Pane'])
+      // The release shares the native layout, so both link the default (blocking) client's objects.
+      expect(home.objects.map((object) => object.id))
+        .toEqual(['libtmux.blocking.Server', 'libtmux.blocking.Session', 'libtmux.blocking.Window', 'libtmux.blocking.Pane'])
       const rows = [...home.objects, ...Object.values(home.capabilities).flat()]
       expect(rows).toHaveLength(CORE_ROLES.length + Object.keys(graph('rs').capabilities).length)
       const markdown = coreHomeMarkdown('rs', version, 'https://libtmux.org')
@@ -40,12 +40,12 @@ describe('Core Library home data', () => {
     } finally { API_MODELS.rs = previous }
   })
 
-  it('refuses a missing native Rust home owner while its blocking namesake exists', () => {
+  it('refuses a missing native Rust home owner while its Tokio namesake exists', () => {
     const previous = API_MODELS.rs!
     try {
       API_MODELS.rs = {
         port: 'rs', revision: RUST_MODELS.native.revision,
-        symbols: RUST_MODELS.native.symbols.filter((symbol) => symbol.publicId !== 'libtmux_tokio.Server'),
+        symbols: RUST_MODELS.native.symbols.filter((symbol) => symbol.publicId !== 'libtmux.blocking.Server'),
       } as unknown as ApiModel
       expect(() => resolveCoreHome('rs', 'latest')).toThrow(/server.*not in its API model/)
     } finally { API_MODELS.rs = previous }
@@ -124,7 +124,7 @@ describe('Core Library home page', () => {
     const corePlayer = await import('../src/lib/core-player')
     const previous = API_MODELS.rs!
     const model = RUST_MODELS[source]
-    const version = source === 'release' ? '0.1.2' : 'latest'
+    const version = source === 'release' ? '0.4.7' : 'latest'
     const cache = Object.fromEntries(Object.values(model.programs).map((program) => [
       `rs:${program.file}`, { repository: model.repository, revision: model.revision, sha256: program.sha256, content: program.code },
     ]))
@@ -148,9 +148,9 @@ describe('Core Library home page', () => {
         expect(window.document.querySelector(`a[href="${row.href}"]`), row.id).not.toBeNull()
       }
       expect(window.document.querySelector('[data-apis-for="create-windows"]')?.textContent)
-        .toContain(source === 'native' ? 'NewWindow' : 'NewWindowOptions')
+        .toContain('NewWindow')
       expect(window.document.querySelector('[data-apis-for="create-windows"]')?.textContent)
-        .toContain(source === 'native' ? 'SplitPane' : 'SplitOptions')
+        .toContain('SplitPane')
     } finally { API_MODELS.rs = previous; await window.happyDOM.abort() }
   })
 

@@ -27,7 +27,7 @@ const layoutFor = async (symbol: ApiSymbol) => {
 describe('Rust callable layouts', () => {
   it('breaks the pinned must-use attribute without changing its literal or member links', async () => {
     const model = JSON.parse(readFileSync(new URL('../src/data/api/rs.json', import.meta.url), 'utf8')) as ApiModel
-    const symbol = model.symbols.find((entry) => entry.id === 'command.Command.new')!
+    const symbol = model.symbols.find((entry) => entry.id === 'libtmux_core.command.Command.new')!
     const signature = symbol.signatures[0]!
     const raw = signature.raw
     const source = { ...signature.source }
@@ -41,7 +41,7 @@ describe('Rust callable layouts', () => {
     expect(spans.map((span) => span.text).join('')).toBe(layout.text)
     expect(spans.filter((span) => span.declarationName).map((span) => span.text)).toEqual(['new'])
     expect(spans.filter((span) => span.link?.href.startsWith('#')).map((span) => span.link!.href))
-      .toEqual(['#command.Command.new.parameter.subcommand'])
+      .toEqual(['#libtmux_core.Command.new.parameter.subcommand'])
     // The attribute is its punctuation, its path and its string, none of them a reference.
     expect(spans.filter((span) => span.role).map((span) => [span.text, span.role, span.nonReference])).toEqual([
       ['#[', 'delimiter', true], ['must_use', 'attribute', true], ['=', 'delimiter', true],
@@ -82,19 +82,19 @@ describe('Rust callable layouts', () => {
 
   it('prepares both pinned specialized Slot contexts without displayed bodies or invented punctuation', async () => {
     const model = JSON.parse(readFileSync(new URL('../src/data/api/rs.json', import.meta.url), 'utf8')) as ApiModel
-    const symbol = model.symbols.find((entry) => entry.id === 'plan.Slot.pane')!
+    const symbol = model.symbols.find((entry) => entry.id === 'libtmux_core.plan.Slot.pane')!
     const layouts = await apiSignatureLayouts(symbol, 'rs')
     const expected = ['SessionSlot', 'WindowSlot'].map((owner) =>
       `impl Slot<${owner}>\n#[must_use]\npub const fn pane(self) -> Slot<PaneSlot>`)
     expect([...layouts.values()].map((layout) => layout.text)).toEqual(expected)
-    expect(symbol.signatures.map((signature) => signature.source?.line)).toEqual([414, 422])
+    expect(symbol.signatures.map((signature) => signature.source?.line)).toEqual([520, 528])
     const index = new SymbolIndex(model.symbols, (entry) => `/${entry.id}/`, 'rs')
     for (const signature of symbol.signatures) {
       const layout = layouts.get(signature)!
       const spans = signatureSpans(layout, index, symbol, signature)
       expect(spans.filter((span) => span.enclosingContext).map((span) => span.text).join(''))
         .toBe(`${signature.enclosingDeclaration}\n`)
-      expect(spans.some((span) => span.enclosingContext && span.link?.href === '/plan.Slot/')).toBe(true)
+      expect(spans.some((span) => span.enclosingContext && span.link?.href === '/libtmux_core.plan.Slot/')).toBe(true)
       expect(layout.failures).toEqual([])
     }
     const markdown = await symbolMarkdownWithLayout({ model, symbol })
@@ -299,10 +299,11 @@ describe('a Cargo feature named in a Rust attribute', () => {
   describe('in the port\'s index', () => {
     afterEach(() => { vi.unstubAllEnvs() })
     const model = API_MODELS.rs
-    const source = (product: 'core' | 'workspace') => model.sources!.find((entry) => entry.product === product)!
-    const [core, workspace] = [source('core'), source('workspace')]
-    const stream = model.symbols.find((entry) => entry.id === 'pane.Pane.stream_output_with_limits')!
+    const stream = model.symbols.find((entry) => entry.id === 'libtmux.tokio.pane.Pane.stream_output_with_limits')!
     const inWorkspace = model.symbols.find((entry) => entry.product === 'workspace')!
+    // A product can ship several crates; a feature belongs to the crate whose directory holds the declaration.
+    const source = (symbol: ApiSymbol) => model.sources!.find((entry) => symbol.source.file.startsWith(`crates/${entry.package}/src/`))!
+    const [core, workspace] = [source(stream), source(inWorkspace)]
     // A feature each crate declares, whichever its manifest holds first.
     const [coreFeature, workspaceFeature] = [core.features![0]!, workspace.features![0]!]
     const page = (crate: string, version: string, name: string) => `https://docs.rs/crate/${crate}/${version}/features#${name}`
@@ -350,11 +351,13 @@ describe('a Cargo feature named in a Rust attribute', () => {
     })
 
     it('finds every feature the Rust signatures name among its crate\'s own, so a name never stays plain for want of a list', () => {
-      const declared = new Map(model.sources!.map((source) => [source.product, new Set(source.features)]))
+      // Each crate declares its own features, and a product can ship several crates.
+      const declared = new Map(model.sources!.map((source) => [source.package, new Set(source.features)]))
+      const crateOf = (entry: ApiSymbol) => /(?:^|\/)crates\/([^/]+)\/src\//.exec(entry.source.file)?.[1]
       const named = model.symbols.flatMap((entry) => entry.signatures.flatMap((signature) => [signature.raw, signature.enclosingDeclaration])
-        .flatMap((text) => [...(text ?? '').matchAll(/#\[cfg(?:_attr)?\([^\n]*?feature\s*=\s*"([^"\\]+)"/g)].map((match) => [entry.product, match[1]!, entry.id])))
+        .flatMap((text) => [...(text ?? '').matchAll(/#\[cfg(?:_attr)?\([^\n]*?feature\s*=\s*"([^"\\]+)"/g)].map((match) => [crateOf(entry), match[1]!, entry.id])))
       expect(named.length).toBeGreaterThan(10)
-      expect(named.filter(([product, name]) => !declared.get(product as never)?.has(name!)).map(([, name, id]) => `${id}: ${name}`)).toEqual([])
+      expect(named.filter(([crate, name]) => !declared.get(crate as never)?.has(name!)).map(([, name, id]) => `${id}: ${name}`)).toEqual([])
     })
   })
 })

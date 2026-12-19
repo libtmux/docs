@@ -1255,7 +1255,9 @@ export class SymbolIndex {
       if (this.lang === 'lean' && !isLeanName(span.target)) {
         return { kind: 'code' as const, text: span.label }
       }
-      const resolved = this.resolve(span.target, span.role, context)
+      const found = this.resolve(span.target, span.role, context)
+      // As in a signature, a Rust path written from a module reaches a type's member only through the type.
+      const resolved = this.lang === 'rs' && RUST_CRATE_PREFIX.test(span.label) && found?.symbol && this.isUnnamedMember(found.symbol, span.target) ? undefined : found
       const lone = /^([A-Za-z_$][\w$]*)(\(.*\))?$/s.exec(span.target)
       const link = lone && this.isAnotherOwnersMember(lone[1]!, resolved, context, this.isCall(lone[2] ?? '')) ? undefined : resolved
       // A `typeparam` reference that names nothing in scope is a literal, not a lookup of a global. So is a Raku span that names
@@ -1282,6 +1284,12 @@ export class SymbolIndex {
   linkLiteral(text: string, context?: ApiSymbol): TypeSpan[] {
     if (keywordArgument.test(text) || controlMarker.test(text) || kebabName.test(text) || this.isPathLiteral(text)) return [{ text }]
     return this.plainShortNames(this.plainArguments(this.linkPaths(this.linkType(text, context), context)), context)
+  }
+
+  /** Whether `member`, found for the Rust module path `path` (`since`, `server.Server.kill`), belongs to a type the path does not name. */
+  private isUnnamedMember(member: ApiSymbol, path: string): boolean {
+    const owner = member.parent ? this.byDeclared.get(member.parent) : undefined
+    return owner !== undefined && TYPE_KINDS.has(owner.kind) && path.split('.').at(-2) !== owner.name
   }
 
   /** Whether the literal is a file path, whose directory and file names are no members. */
@@ -1800,7 +1808,8 @@ export class SymbolIndex {
         continue
       }
       // A crate-relative path is looked up as the model spells it, without the prefix and with `.` between segments.
-      const path = this.lang === 'rs' && RUST_CRATE_PREFIX.test(ident) ? ident.replace(RUST_CRATE_PREFIX, '').replaceAll('::', '.') : ident
+      const crateRelative = this.lang === 'rs' && RUST_CRATE_PREFIX.test(ident)
+      const path = crateRelative ? ident.replace(RUST_CRATE_PREFIX, '').replaceAll('::', '.') : ident
       // The model first, then the language's own documentation. Most of what
       // renders unlinked in a signature is a builtin — `bool`, `Task`,
       // `Result`, `string` — which nothing here defines and no intersphinx
@@ -1810,6 +1819,9 @@ export class SymbolIndex {
           ? this.resolveOdoc(path, 'module', context) ?? this.resolveOdoc(path, 'module-type', context)
           : this.resolveOdoc(path, 'type', context)
         : this.resolveSymbol(path, 'class', context)
+      // A path from a module reaches a type's member only through the type: `crate::since` is a module the model
+      // does not hold, not the `since` method of whichever type has one.
+      if (crateRelative && link?.symbol && this.isUnnamedMember(link.symbol, path)) link = undefined
       if (!link && this.lang === 'ocaml') {
         const href = builtinHref('ocaml', path)
         if (href) link = { href, external: true }

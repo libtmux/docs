@@ -266,19 +266,26 @@ export function attachCompleteRustExamples(
   const script = 'crates/libtmux/examples/first_script.rs'
   if (!targets.has(capture) && read(script) !== undefined && nativeDeclarations(capture).length) {
     const code = codeFor(script)
-    require(/^fn main\(\)/m.test(code) && code.includes('pane.capture()?'), 'missing blocking pane capture')
+    const call = code.match(/\bpane\.capture\(\)\??/)?.[0]
+    require(/^fn main\(\)/m.test(code) && call, 'missing blocking pane capture')
+    // Earlier scripts read a caller's socket; later ones start and stop their own server.
+    const borrowed = code.includes('std::env::args_os()')
+    require(borrowed || /\bServer::(?:with_)?temporary\(/.test(code), 'blocking pane capture names no tmux server')
     pending.push({ symbol: resolve(capture), blocks: [{
       lang: 'console',
-      intro: `Read the visible lines with \`pane.capture()?\` after the pane prints \`ready\`. Use Rust ${rustFloor} or newer with Cargo and tmux 3.3a or newer on Unix. Start in an empty directory.`,
+      intro: `Read the visible lines with \`${call}\` after the pane prints \`ready\`. Use Rust ${rustFloor} or newer with Cargo and tmux 3.3a or newer on Unix. Start in an empty directory.`,
       code: `$ cargo init --name libtmux-capture &&\n  cargo add --git https://github.com/${source.repo} --rev ${source.revision} libtmux\n`,
     }, {
       lang: 'rust', sourceUrl: urlFor(script), code,
       intro: 'Replace `src/main.rs` with this program. The blocking client needs no async runtime.',
-    }, {
+    }, borrowed ? {
       lang: 'console', code: `$ ${publicSocketCommand}\n`,
       intro: 'Run on a private tmux server. The script checks that the original session survives, then stops the server.',
+    } : {
+      lang: 'console', code: '$ cargo run --quiet\n',
+      intro: 'Run the program. It starts a temporary private tmux server and stops it before it returns.',
     }, {
-      lang: 'text', intro: 'Expected output', code: 'existing: fixture\npane printed: ready\n',
+      lang: 'text', intro: 'Expected output', code: `${borrowed ? 'existing: fixture\n' : ''}pane printed: ready\n`,
     }] })
   }
   for (const { symbol, blocks } of pending) {
