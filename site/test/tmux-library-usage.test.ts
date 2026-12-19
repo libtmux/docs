@@ -201,8 +201,8 @@ describe('the recorded usage', () => {
     expect(cell('server', 'ruby')).toEqual(expect.arrayContaining(['Async::Server#list_panes', 'LibTmux::Server#list_panes']))
     expect(cell('session', 'ruby')).toEqual(['Session#list_panes'])
     expect(cell('window', 'go')).toEqual(expect.arrayContaining(['Window.SearchPanes', 'Server.Pane']))
-    // A snapshot-based port sends the command in its snapshot call.
-    expect(cell('server', 'ts')).toEqual(['Server.snapshot'])
+    // A snapshot-based port sends the command in its snapshot call, and where a find-or-create reads the server afresh.
+    expect(cell('server', 'ts')).toEqual(['Server.snapshot', 'findOrCreatePane'])
     expect(cell('server', 'lua')).toEqual(['Server:snapshot'])
     // A wrapper stands on the library it calls.
     expect(cell('server', 'powershell')).toEqual(['Get-TmuxPane'])
@@ -412,10 +412,12 @@ describe('a release a library refuses to send on', () => {
     expect(use('java', main, 'display-message')?.evidence[0]).toBe('libtmux-mcp/src/main/java/io/github/libtmux/mcp/LaunchConfiguration.java:72')
     // go: the helper registers a kill for the end of the test, which is not a send of the call itself.
     expect(use('go', 'tmuxtest.NewSession', 'kill-session')?.when).toBe('the test ends, in t.Cleanup')
-    // ts: every launch asks whether the server is there (list-sessions) and, if it is, for its socket path; the lines that say so are cited.
-    expect(use('ts', 'mcp.server.main', 'list-sessions')).toMatchObject({ reviewed: true })
-    expect(use('ts', 'mcp.server.main', 'list-sessions')?.when).toBeUndefined()
-    expect(use('ts', 'mcp.server.main', 'display-message')?.evidence).toEqual(expect.arrayContaining(['packages/mcp/src/startup.ts:102', 'packages/mcp/src/startup.ts:99', 'packages/mcp/src/startup.ts:121']))
+    // ts: every launch asks whether the server is there (the daemon probe, a run-shell -C on the way to the launch) and, if it is, for its
+    // socket path; the lines that say so are cited.
+    expect(use('ts', 'mcp.server.main', 'list-sessions')).toBeUndefined()
+    expect(use('ts', 'mcp.server.main', 'run-shell')).toMatchObject({ reviewed: true, incidental: true })
+    expect(use('ts', 'mcp.server.main', 'run-shell')?.when).toBeUndefined()
+    expect(use('ts', 'mcp.server.main', 'display-message')?.evidence).toEqual(expect.arrayContaining(['packages/mcp/src/startup.ts:117', 'packages/mcp/src/startup.ts:114', 'packages/mcp/src/startup.ts:102']))
   })
 
   it('credits a wrapper with every send of a method it calls, and reads a hook the way it reads an option', () => {

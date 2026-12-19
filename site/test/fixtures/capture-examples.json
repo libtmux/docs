@@ -27,7 +27,7 @@
     {
       "port": "ts",
       "language": "typescript",
-      "sourceRevision": "9a6b695471fbb77ac1e494b879ee9bc59adc201d",
+      "sourceRevision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
       "sourceRepository": "libtmux/libtmux-ts",
       "files": [
         {
@@ -36,12 +36,12 @@
         },
         {
           "name": "package.json",
-          "sha256": "26d88a6feea572fe35fd80ae3bab9f99290f491c6398ce9b761218a7442cbf5f"
+          "sha256": "f574db7e2657bd25b1adfe62cf9795376c6f86711ce3a037104541fe2579ee3c"
         }
       ],
       "toolchain": [
-        "Bun 1.4.2",
-        "libtmux 0.1.2"
+        "Bun 1.4.5",
+        "libtmux 0.1.8"
       ],
       "tmux": [
         "3.3a",

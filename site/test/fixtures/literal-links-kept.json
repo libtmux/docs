@@ -8,8 +8,11 @@
   {"port":"cxx","symbol":"libtmux::Session::expand","literal":"missing","word":"missing","target":"libtmux::FailureKind::missing"},
   {"port":"cxx","symbol":"libtmux::Window::expand","literal":"missing","word":"missing","target":"libtmux::FailureKind::missing"},
   {"port":"julia","symbol":"LibTmux.snapshot","literal":"acquired","word":"acquired","target":"LibTmux.Snapshot.acquired"},
+  {"port":"ts","symbol":"activity_journal.ActivityJournal.consume","literal":"ready()","word":"ready()","target":"types.TmuxEventStream.ready"},
   {"port":"ts","symbol":"pane.Pane.waitForCommand","literal":"send","word":"send","target":"types.CommandWaitOptions.send"},
   {"port":"ts","symbol":"selection.StringFilterFields","literal":"where({ active: \"1\" })","word":"where","target":"selection.Selection.where"},
   {"port":"ts","symbol":"selection.StringFilterFields","literal":"where({ active: true })","word":"where","target":"selection.Selection.where"},
+  {"port":"ts","symbol":"server.Server.batch","literal":"applied","word":"applied","target":"errors.TmuxBatchError.applied"},
+  {"port":"ts","symbol":"server.Server.batch","literal":"phase","word":"phase","target":"errors.TmuxBatchError.phase"},
   {"port":"ts","symbol":"server.Server.spawn","literal":"stream","word":"stream","target":"program.Program.stream"}
 ]

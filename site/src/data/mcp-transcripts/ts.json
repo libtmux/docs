@@ -1,9 +1,9 @@
 {
   "generated": "scripts/gen-mcp-transcript.mjs",
   "repo": "libtmux/libtmux-ts",
-  "revision": "5187397647b0b192fa85318453efd8fde363265e",
+  "revision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
   "sandbox": {
-    "tmux": "tmux 3.4",
+    "tmux": "tmux 3.8",
     "pytest": "pytest 9.2.0",
     "project": [
       "test_example.py",
@@ -20,7 +20,7 @@
   "serverInfo": {
     "name": "libtmux",
     "title": "tmux",
-    "version": "0.1.4"
+    "version": "0.1.8"
   },
   "contracts": {
     "create_session": {
@@ -662,7 +662,7 @@
             "index": 0,
             "name": "sh",
             "active": true,
-            "layout": "b25d,80x24,0,0,0"
+            "layout": "{\"V\":2,\"L\":{\"t\":\"p\",\"w\":80,\"h\":24,\"x\":0,\"y\":0,\"a\":true,\"i\":0,\"I\":\"%0\"}}"
           }
         ],
         "panes": [
@@ -737,7 +737,7 @@
             "index": 0,
             "name": "sh",
             "active": true,
-            "layout": "8205,80x24,0,0{40x24,0,0,0,39x24,41,0,1}"
+            "layout": "{\"V\":2,\"L\":{\"t\":\"h\",\"w\":80,\"h\":24,\"x\":0,\"y\":0,\"c\":[{\"t\":\"p\",\"w\":40,\"h\":24,\"x\":0,\"y\":0,\"a\":true,\"i\":0,\"I\":\"%0\"},{\"t\":\"p\",\"w\":39,\"h\":24,\"x\":41,\"y\":0,\"i\":1,\"I\":\"%1\"}]}}"
           }
         ],
         "panes": [
@@ -783,7 +783,7 @@
         "windows": [
           {
             "id": "@0",
-            "layout": "8205,80x24,0,0{40x24,0,0,0,39x24,41,0,1}",
+            "layout": "{\"V\":2,\"L\":{\"t\":\"h\",\"w\":80,\"h\":24,\"x\":0,\"y\":0,\"c\":[{\"t\":\"p\",\"w\":40,\"h\":24,\"x\":0,\"y\":0,\"a\":true,\"i\":0,\"I\":\"%0\"},{\"t\":\"p\",\"w\":39,\"h\":24,\"x\":41,\"y\":0,\"i\":1,\"I\":\"%1\"}]}}",
             "metadataComplete": true,
             "name": "sh",
             "omittedMetadataBytes": 0,
@@ -816,7 +816,7 @@
             "index": 0,
             "name": "sh",
             "active": true,
-            "layout": "8205,80x24,0,0{40x24,0,0,0,39x24,41,0,1}"
+            "layout": "{\"V\":2,\"L\":{\"t\":\"h\",\"w\":80,\"h\":24,\"x\":0,\"y\":0,\"c\":[{\"t\":\"p\",\"w\":40,\"h\":24,\"x\":0,\"y\":0,\"a\":true,\"i\":0,\"I\":\"%0\"},{\"t\":\"p\",\"w\":39,\"h\":24,\"x\":41,\"y\":0,\"i\":1,\"I\":\"%1\"}]}}"
           }
         ],
         "panes": [
@@ -854,7 +854,7 @@
       "content": [
         {
           "type": "text",
-          "text": "..                               [100%]\n2 passed in 0.01s\n\n[exit 0]\n[some command output was omitted by capture or result limits]"
+          "text": "..                               [100%]\n2 passed in 0.04s\n\n[exit 0]"
         }
       ],
       "structuredContent": {
@@ -865,8 +865,8 @@
         "missedBytes": 0,
         "omittedBytes": 0,
         "outcome": "completed",
-        "output": "..                               [100%]\n2 passed in 0.01s",
-        "outputComplete": false,
+        "output": "..                               [100%]\n2 passed in 0.04s",
+        "outputComplete": true,
         "paneId": "%0",
         "returnedBytes": 57,
         "stillRunning": false
@@ -885,7 +885,7 @@
             "index": 0,
             "name": "sh",
             "active": true,
-            "layout": "8205,80x24,0,0{40x24,0,0,0,39x24,41,0,1}"
+            "layout": "{\"V\":2,\"L\":{\"t\":\"h\",\"w\":80,\"h\":24,\"x\":0,\"y\":0,\"c\":[{\"t\":\"p\",\"w\":40,\"h\":24,\"x\":0,\"y\":0,\"a\":true,\"i\":0,\"I\":\"%0\"},{\"t\":\"p\",\"w\":39,\"h\":24,\"x\":41,\"y\":0,\"i\":1,\"I\":\"%1\"}]}}"
           }
         ],
         "panes": [
@@ -923,7 +923,7 @@
       "content": [
         {
           "type": "text",
-          "text": "2026-01-01 checks started\n2026-01-01 checks finished\n\n[exit 0]\n[some command output was omitted by capture or result limits]"
+          "text": "2026-01-01 checks started\n2026-01-01 checks finished\n\n[exit 0]"
         }
       ],
       "structuredContent": {
@@ -935,7 +935,7 @@
         "omittedBytes": 0,
         "outcome": "completed",
         "output": "2026-01-01 checks started\n2026-01-01 checks finished",
-        "outputComplete": false,
+        "outputComplete": true,
         "paneId": "%1",
         "returnedBytes": 52,
         "stillRunning": false
@@ -954,7 +954,7 @@
             "index": 0,
             "name": "sh",
             "active": true,
-            "layout": "8205,80x24,0,0{40x24,0,0,0,39x24,41,0,1}"
+            "layout": "{\"V\":2,\"L\":{\"t\":\"h\",\"w\":80,\"h\":24,\"x\":0,\"y\":0,\"c\":[{\"t\":\"p\",\"w\":40,\"h\":24,\"x\":0,\"y\":0,\"a\":true,\"i\":0,\"I\":\"%0\"},{\"t\":\"p\",\"w\":39,\"h\":24,\"x\":41,\"y\":0,\"i\":1,\"I\":\"%1\"}]}}"
           }
         ],
         "panes": [

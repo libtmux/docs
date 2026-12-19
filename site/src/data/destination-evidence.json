@@ -3974,13 +3974,13 @@
       "status": 200,
       "requested": "https://registry.npmjs.org/@libtmux%2fmcp",
       "identity": "@libtmux/mcp",
-      "version": "0.1.4",
+      "version": "0.1.8",
       "repository": "libtmux/libtmux-ts",
       "directory": "packages/mcp",
       "pageStatus": 403,
       "versionChecks": [
         {
-          "version": "0.1.2",
+          "version": "0.1.8",
           "source": "libtmux/libtmux-ts:packages/mcp/package.json",
           "ports": [
             "ts"
@@ -3988,7 +3988,7 @@
           "check": "confirmed"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "ts:mcp"
       ]
@@ -4003,13 +4003,13 @@
       "status": 200,
       "requested": "https://registry.npmjs.org/@libtmux%2fworkspace",
       "identity": "@libtmux/workspace",
-      "version": "0.1.4",
+      "version": "0.1.8",
       "repository": "libtmux/libtmux-ts",
       "directory": "packages/workspace",
       "pageStatus": 403,
       "versionChecks": [
         {
-          "version": "0.1.2",
+          "version": "0.1.8",
           "source": "libtmux/libtmux-ts:packages/workspace/package.json",
           "ports": [
             "ts"
@@ -4017,7 +4017,7 @@
           "check": "confirmed"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "ts:workspace"
       ]
@@ -4032,13 +4032,13 @@
       "status": 200,
       "requested": "https://registry.npmjs.org/@libtmux%2fworkspace-cli",
       "identity": "@libtmux/workspace-cli",
-      "version": "0.1.4",
+      "version": "0.1.8",
       "repository": "libtmux/libtmux-ts",
       "directory": "packages/workspace-cli",
       "pageStatus": 403,
       "versionChecks": [
         {
-          "version": "0.1.2",
+          "version": "0.1.8",
           "source": "libtmux/libtmux-ts:packages/workspace-cli/package.json",
           "ports": [
             "ts"
@@ -4046,7 +4046,7 @@
           "check": "confirmed"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "ts:workspace-cli"
       ]
@@ -4061,13 +4061,13 @@
       "status": 200,
       "requested": "https://registry.npmjs.org/libtmux",
       "identity": "libtmux",
-      "version": "0.1.4",
+      "version": "0.1.8",
       "repository": "libtmux/libtmux-ts",
       "directory": "packages/libtmux",
       "pageStatus": 403,
       "versionChecks": [
         {
-          "version": "0.1.2",
+          "version": "0.1.8",
           "source": "libtmux/libtmux-ts:packages/libtmux/package.json",
           "ports": [
             "ts"
@@ -4075,7 +4075,7 @@
           "check": "confirmed"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "ts:libtmux",
         "ts:libtmux-testing"

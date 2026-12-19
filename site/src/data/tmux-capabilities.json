@@ -1090,7 +1090,7 @@
     },
     "ts": {
       "repo": "libtmux/libtmux-ts",
-      "revision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
+      "revision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
       "floor": {
         "minimum": "3.3a"
       },
@@ -1247,6 +1247,64 @@
           ]
         },
         {
+          "id": "format-monitor",
+          "name": "Format monitors",
+          "summary": "Sample a tmux format once a second and observe changes from an owned hook monitor.",
+          "since": "3.8",
+          "handling": "refuse",
+          "error": "errors.VersionTooLowError",
+          "apis": [
+            "server.Server.createFormatMonitor",
+            "server.Server.showFormatMonitors"
+          ],
+          "commands": [
+            {
+              "command": "set-hook",
+              "flags": [
+                "-B",
+                "-T",
+                "-u"
+              ]
+            },
+            {
+              "command": "show-hooks",
+              "flags": [
+                "-B",
+                "-F"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "native-events",
+          "name": "Native event waits",
+          "summary": "Arm a waiter for a tmux event and fire user events with target attribution.",
+          "since": "3.8",
+          "handling": "refuse",
+          "error": "errors.VersionTooLowError",
+          "apis": [
+            "server.Server.armEvent",
+            "server.Server.fireEvent"
+          ],
+          "commands": [
+            {
+              "command": "wait-for",
+              "flags": [
+                "-E",
+                "-F",
+                "-v",
+                "-l"
+              ]
+            },
+            {
+              "command": "set-hook",
+              "flags": [
+                "-E"
+              ]
+            }
+          ]
+        },
+        {
           "id": "pane-wait",
           "name": "Pane waits",
           "summary": "Wait for any pane's program to exit, or its shell's command to finish, through tmux's own events.",
@@ -1264,6 +1322,25 @@
                 "-E",
                 "-F",
                 "-v"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "capture-history-time",
+          "name": "Capture history-entry times",
+          "summary": "Read each physical pane row with the time it entered tmux scrollback.",
+          "since": "3.8",
+          "handling": "refuse",
+          "error": "errors.VersionTooLowError",
+          "apis": [
+            "pane.Pane.captureRows"
+          ],
+          "commands": [
+            {
+              "command": "capture-pane",
+              "flags": [
+                "-I"
               ]
             }
           ]
