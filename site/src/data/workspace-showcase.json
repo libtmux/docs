@@ -1281,7 +1281,7 @@
     },
     "rs": {
       "repo": "libtmux/libtmux-rs",
-      "revision": "6942c1e602e537eab1d545e4b0589020162ce953",
+      "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
       "support": {
         "presets": {
           "2-pane-synchronized": {
@@ -1336,7 +1336,7 @@
           },
           "plugin-system": {
             "supported": "caveat",
-            "reason": "A non-empty `plugins` runs through a tmuxp Python bridge. The parity run skips this example.",
+            "reason": "A non-empty `plugins` runs through a tmuxp Python bridge.",
             "tested": "missing"
           },
           "session-environment": {
@@ -1385,7 +1385,7 @@
           "cite": {
             "path": "crates/tmux-workspace/docs/cli.md",
             "find": "A window that names no `layout` is tiled",
-            "line": 115
+            "line": 131
           }
         }
       },
@@ -1402,18 +1402,11 @@
           "json": "{\n  \"session_name\": \"shorthands\",\n  \"windows\": [\n    {\n      \"window_name\": \"long form\",\n      \"panes\": [\n        {\n          \"shell_command\": [\n            \"echo 'did you know'\",\n            \"echo 'you can inline'\"\n          ]\n        },\n        {\n          \"shell_command\": \"echo 'single commands'\"\n        },\n        \"echo 'for panes'\"\n      ]\n    }\n  ]\n}",
           "tests": [
             {
-              "path": "crates/tmux-workspace/tests/build.rs",
+              "path": "crates/tmux-workspace/tests/integration/build.rs",
               "name": "every_tmuxp_example_parses",
-              "line": 1286,
+              "line": 1392,
               "via": "library",
               "checks": "Parses every fixture in the directory."
-            },
-            {
-              "path": "scripts/tmuxp-parity.py",
-              "name": "run_fixture",
-              "line": 771,
-              "via": "scheduled",
-              "checks": "Loads each fixture in the directory with tmux-workspace load and with tmuxp, each on its own tmux server, and compares the sessions, windows and panes tmux reports. A scheduled CI job runs it each week; pull requests do not."
             }
           ]
         },
@@ -1429,18 +1422,11 @@
           "json": "{\n  \"session_name\": \"2-pane-vertical\",\n  \"windows\": [\n    {\n      \"window_name\": \"my test window\",\n      \"panes\": [\n        \"echo hello\",\n        \"echo hello\"\n      ]\n    }\n  ]\n}",
           "tests": [
             {
-              "path": "crates/tmux-workspace/tests/build.rs",
+              "path": "crates/tmux-workspace/tests/integration/build.rs",
               "name": "every_tmuxp_example_parses",
-              "line": 1286,
+              "line": 1392,
               "via": "library",
               "checks": "Parses every fixture in the directory."
-            },
-            {
-              "path": "scripts/tmuxp-parity.py",
-              "name": "run_fixture",
-              "line": 771,
-              "via": "scheduled",
-              "checks": "Loads each fixture in the directory with tmux-workspace load and with tmuxp, each on its own tmux server, and compares the sessions, windows and panes tmux reports. A scheduled CI job runs it each week; pull requests do not."
             }
           ]
         },
@@ -1458,18 +1444,11 @@
           "json": "{\n  \"session_name\": \"3-panes\",\n  \"windows\": [\n    {\n      \"window_name\": \"dev window\",\n      \"layout\": \"main-vertical\",\n      \"shell_command_before\": [\n        \"cd ~/\"\n      ],\n      \"panes\": [\n        {\n          \"shell_command\": [\n            \"cd /var/log\",\n            \"ls -al | grep \\\\.log\"\n          ]\n        },\n        \"echo hello\",\n        \"echo hello\"\n      ]\n    }\n  ]\n}",
           "tests": [
             {
-              "path": "crates/tmux-workspace/tests/build.rs",
+              "path": "crates/tmux-workspace/tests/integration/build.rs",
               "name": "every_tmuxp_example_parses",
-              "line": 1286,
+              "line": 1392,
               "via": "library",
               "checks": "Parses every fixture in the directory."
-            },
-            {
-              "path": "scripts/tmuxp-parity.py",
-              "name": "run_fixture",
-              "line": 771,
-              "via": "scheduled",
-              "checks": "Loads each fixture in the directory with tmux-workspace load and with tmuxp, each on its own tmux server, and compares the sessions, windows and panes tmux reports. A scheduled CI job runs it each week; pull requests do not."
             }
           ]
         },
@@ -1487,18 +1466,11 @@
           "json": "{\n  \"session_name\": \"4-pane-split\",\n  \"windows\": [\n    {\n      \"window_name\": \"dev window\",\n      \"layout\": \"tiled\",\n      \"shell_command_before\": [\n        \"cd ~/\"\n      ],\n      \"panes\": [\n        {\n          \"shell_command\": [\n            \"cd /var/log\",\n            \"ls -al | grep \\\\.log\"\n          ]\n        },\n        \"echo hello\",\n        \"echo hello\",\n        \"echo hello\"\n      ]\n    }\n  ]\n}",
           "tests": [
             {
-              "path": "crates/tmux-workspace/tests/build.rs",
+              "path": "crates/tmux-workspace/tests/integration/build.rs",
               "name": "every_tmuxp_example_parses",
-              "line": 1286,
+              "line": 1392,
               "via": "library",
               "checks": "Parses every fixture in the directory."
-            },
-            {
-              "path": "scripts/tmuxp-parity.py",
-              "name": "run_fixture",
-              "line": 771,
-              "via": "scheduled",
-              "checks": "Loads each fixture in the directory with tmux-workspace load and with tmuxp, each on its own tmux server, and compares the sessions, windows and panes tmux reports. A scheduled CI job runs it each week; pull requests do not."
             }
           ]
         },
@@ -1516,18 +1488,11 @@
           "json": "{\n  \"session_name\": \"main-pane-height\",\n  \"start_directory\": \"~\",\n  \"windows\": [\n    {\n      \"layout\": \"main-horizontal\",\n      \"options\": {\n        \"main-pane-height\": 30\n      },\n      \"panes\": [\n        {\n          \"shell_command\": [\n            \"top\"\n          ],\n          \"start_directory\": \"~\"\n        },\n        {\n          \"shell_command\": [\n            \"echo \\\"hey\\\"\"\n          ]\n        },\n        {\n          \"shell_command\": [\n            \"echo \\\"moo\\\"\"\n          ]\n        }\n      ],\n      \"window_name\": \"my window name\"\n    }\n  ]\n}",
           "tests": [
             {
-              "path": "crates/tmux-workspace/tests/build.rs",
+              "path": "crates/tmux-workspace/tests/integration/build.rs",
               "name": "every_tmuxp_example_parses",
-              "line": 1286,
+              "line": 1392,
               "via": "library",
               "checks": "Parses every fixture in the directory."
-            },
-            {
-              "path": "scripts/tmuxp-parity.py",
-              "name": "run_fixture",
-              "line": 771,
-              "via": "scheduled",
-              "checks": "Loads each fixture in the directory with tmux-workspace load and with tmuxp, each on its own tmux server, and compares the sessions, windows and panes tmux reports. A scheduled CI job runs it each week; pull requests do not."
             }
           ]
         },
@@ -1543,18 +1508,11 @@
           "json": "{\n  \"session_name\": \"Environment variables test\",\n  \"environment\": {\n    \"EDITOR\": \"/usr/bin/vim\",\n    \"DJANGO_SETTINGS_MODULE\": \"my_app.settings.local\",\n    \"SERVER_PORT\": \"8009\"\n  },\n  \"windows\": [\n    {\n      \"window_name\": \"Django project\",\n      \"panes\": [\n        \"./manage.py runserver 0.0.0.0:${SERVER_PORT}\"\n      ]\n    },\n    {\n      \"window_name\": \"Another Django project\",\n      \"environment\": {\n        \"DJANGO_SETTINGS_MODULE\": \"my_app.settings.local\",\n        \"SERVER_PORT\": \"8010\"\n      },\n      \"panes\": [\n        \"./manage.py runserver 0.0.0.0:${SERVER_PORT}\",\n        {\n          \"environment\": {\n            \"DJANGO_SETTINGS_MODULE\": \"my_app.settings.local-testing\",\n            \"SERVER_PORT\": \"8011\"\n          },\n          \"shell_command\": \"./manage.py runserver 0.0.0.0:${SERVER_PORT}\"\n        }\n      ]\n    }\n  ]\n}",
           "tests": [
             {
-              "path": "crates/tmux-workspace/tests/build.rs",
+              "path": "crates/tmux-workspace/tests/integration/build.rs",
               "name": "every_tmuxp_example_parses",
-              "line": 1286,
+              "line": 1392,
               "via": "library",
               "checks": "Parses every fixture in the directory."
-            },
-            {
-              "path": "scripts/tmuxp-parity.py",
-              "name": "run_fixture",
-              "line": 771,
-              "via": "scheduled",
-              "checks": "Loads each fixture in the directory with tmux-workspace load and with tmuxp, each on its own tmux server, and compares the sessions, windows and panes tmux reports. A scheduled CI job runs it each week; pull requests do not."
             }
           ]
         },
@@ -1570,25 +1528,18 @@
           "json": "{\n  \"session_name\": \"start directory\",\n  \"start_directory\": \"/var/\",\n  \"windows\": [\n    {\n      \"window_name\": \"should be /var/\",\n      \"panes\": [\n        {\n          \"shell_command\": [\n            \"echo \\\"\\\\033c\",\n            \"it trickles down from session-level\\\"\"\n          ]\n        },\n        \"echo hello\"\n      ]\n    },\n    {\n      \"window_name\": \"should be /var/log\",\n      \"start_directory\": \"log\",\n      \"panes\": [\n        {\n          \"shell_command\": [\n            \"echo '\\\\033c\",\n            \"window start_directory concatenates to session start_directory\",\n            \"if it is not absolute'\"\n          ]\n        },\n        \"echo hello\"\n      ]\n    },\n    {\n      \"window_name\": \"should be ~\",\n      \"start_directory\": \"~\",\n      \"panes\": [\n        {\n          \"shell_command\": [\n            \"echo \\\\\\\\033c ~ has precedence. note: remember to quote ~ in YAML\"\n          ]\n        },\n        \"echo hello\"\n      ]\n    },\n    {\n      \"window_name\": \"should be /bin\",\n      \"start_directory\": \"/bin\",\n      \"panes\": [\n        \"echo '\\\\033c absolute paths also have precedence.'\",\n        \"echo hello\"\n      ]\n    },\n    {\n      \"window_name\": \"should be workspace file's dir\",\n      \"start_directory\": \"./\",\n      \"panes\": [\n        {\n          \"shell_command\": [\n            \"echo '\\\\033c\",\n            \"./ is relative to workspace file location\",\n            \"../ will be parent of workspace file\",\n            \"./test will be \\\\\\\"test\\\\\\\" dir inside dir of workspace file'\"\n          ]\n        },\n        {\n          \"shell_command\": [\n            \"echo '\\\\033c\",\n            \"This way you can load up workspaces from projects and maintain\",\n            \"relative paths.'\"\n          ]\n        }\n      ]\n    }\n  ]\n}",
           "tests": [
             {
-              "path": "crates/tmux-workspace/tests/build.rs",
+              "path": "crates/tmux-workspace/tests/integration/build.rs",
               "name": "tmuxp_start_directory_example_builds_where_tmuxp_does",
-              "line": 1674,
+              "line": 1783,
               "via": "library",
               "checks": "Builds the file on a real tmux server and checks the directory of each window's first pane."
             },
             {
-              "path": "crates/tmux-workspace/tests/build.rs",
+              "path": "crates/tmux-workspace/tests/integration/build.rs",
               "name": "every_tmuxp_example_parses",
-              "line": 1286,
+              "line": 1392,
               "via": "library",
               "checks": "Parses every fixture in the directory."
-            },
-            {
-              "path": "scripts/tmuxp-parity.py",
-              "name": "run_fixture",
-              "line": 771,
-              "via": "scheduled",
-              "checks": "Loads each fixture in the directory with tmux-workspace load and with tmuxp, each on its own tmux server, and compares the sessions, windows and panes tmux reports. A scheduled CI job runs it each week; pull requests do not."
             }
           ]
         },
@@ -1604,18 +1555,11 @@
           "json": "{\n  \"session_name\": \"2-pane-synchronized\",\n  \"windows\": [\n    {\n      \"window_name\": \"Two synchronized panes\",\n      \"panes\": [\n        \"ssh server1\",\n        \"ssh server2\"\n      ],\n      \"options_after\": {\n        \"synchronize-panes\": \"on\"\n      }\n    }\n  ]\n}",
           "tests": [
             {
-              "path": "crates/tmux-workspace/tests/build.rs",
+              "path": "crates/tmux-workspace/tests/integration/build.rs",
               "name": "every_tmuxp_example_parses",
-              "line": 1286,
+              "line": 1392,
               "via": "library",
               "checks": "Parses every fixture in the directory."
-            },
-            {
-              "path": "scripts/tmuxp-parity.py",
-              "name": "run_fixture",
-              "line": 771,
-              "via": "scheduled",
-              "checks": "Loads each fixture in the directory with tmux-workspace load and with tmuxp, each on its own tmux server, and compares the sessions, windows and panes tmux reports. A scheduled CI job runs it each week; pull requests do not."
             }
           ]
         },
@@ -1633,25 +1577,18 @@
           "json": "{\n  \"session_name\": \"Blank pane test\",\n  \"windows\": [\n    {\n      \"window_name\": \"Blank pane test\",\n      \"panes\": [\n        null,\n        \"pane\",\n        \"blank\"\n      ]\n    },\n    {\n      \"window_name\": \"More blank panes\",\n      \"panes\": [\n        null,\n        {\n          \"shell_command\": null\n        },\n        {\n          \"shell_command\": [\n            null\n          ]\n        }\n      ]\n    },\n    {\n      \"window_name\": \"Empty string (return)\",\n      \"panes\": [\n        \"\",\n        {\n          \"shell_command\": \"\"\n        },\n        {\n          \"shell_command\": [\n            \"\"\n          ]\n        }\n      ]\n    },\n    {\n      \"window_name\": \"Blank with options\",\n      \"panes\": [\n        {\n          \"focus\": true\n        },\n        {\n          \"start_directory\": \"/tmp\"\n        }\n      ]\n    }\n  ]\n}",
           "tests": [
             {
-              "path": "crates/tmux-workspace/tests/build.rs",
+              "path": "crates/tmux-workspace/tests/integration/build.rs",
               "name": "tmuxp_blank_pane_examples_build",
-              "line": 1359,
+              "line": 1467,
               "via": "library",
               "checks": "Builds the minimal and blank-pane examples on a real tmux server."
             },
             {
-              "path": "crates/tmux-workspace/tests/build.rs",
+              "path": "crates/tmux-workspace/tests/integration/build.rs",
               "name": "every_tmuxp_example_parses",
-              "line": 1286,
+              "line": 1392,
               "via": "library",
               "checks": "Parses every fixture in the directory."
-            },
-            {
-              "path": "scripts/tmuxp-parity.py",
-              "name": "run_fixture",
-              "line": 771,
-              "via": "scheduled",
-              "checks": "Loads each fixture in the directory with tmux-workspace load and with tmuxp, each on its own tmux server, and compares the sessions, windows and panes tmux reports. A scheduled CI job runs it each week; pull requests do not."
             }
           ]
         },
@@ -1669,18 +1606,11 @@
           "json": "{\n  \"start_directory\": \"${PWD}/test\",\n  \"shell_command_before\": \"echo ${PWD}\",\n  \"before_script\": \"${MY_ENV_VAR}/test3.sh\",\n  \"session_name\": \"session - ${USER} (${MY_ENV_VAR})\",\n  \"windows\": [\n    {\n      \"window_name\": \"editor\",\n      \"panes\": [\n        {\n          \"shell_command\": [\n            \"tail -F /var/log/syslog\"\n          ]\n        }\n      ],\n      \"start_directory\": \"/var/log\"\n    },\n    {\n      \"window_name\": \"logging for ${USER}\",\n      \"options\": {\n        \"automatic-rename\": true\n      },\n      \"panes\": [\n        {\n          \"shell_command\": [\n            \"htop\",\n            \"ls $PWD\"\n          ]\n        }\n      ]\n    }\n  ]\n}",
           "tests": [
             {
-              "path": "crates/tmux-workspace/tests/build.rs",
+              "path": "crates/tmux-workspace/tests/integration/build.rs",
               "name": "every_tmuxp_example_parses",
-              "line": 1286,
+              "line": 1392,
               "via": "library",
               "checks": "Parses every fixture in the directory."
-            },
-            {
-              "path": "scripts/tmuxp-parity.py",
-              "name": "run_fixture",
-              "line": 771,
-              "via": "scheduled",
-              "checks": "Loads each fixture in the directory with tmux-workspace load and with tmuxp, each on its own tmux server, and compares the sessions, windows and panes tmux reports. A scheduled CI job runs it each week; pull requests do not."
             }
           ]
         },
@@ -1698,25 +1628,18 @@
           "json": "{\n  \"session_name\": \"focus\",\n  \"windows\": [\n    {\n      \"window_name\": \"attached window\",\n      \"focus\": true,\n      \"panes\": [\n        {\n          \"shell_command\": [\n            \"echo hello\",\n            \"echo 'this pane should be selected on load'\"\n          ],\n          \"focus\": true\n        },\n        {\n          \"shell_command\": [\n            \"cd /var/log\",\n            \"echo hello\"\n          ]\n        }\n      ]\n    },\n    {\n      \"window_name\": \"second window\",\n      \"shell_command_before\": \"cd /var/log\",\n      \"panes\": [\n        \"pane\",\n        {\n          \"shell_command\": [\n            \"echo 'this pane should be focused, when window switched to first time'\"\n          ],\n          \"focus\": true\n        },\n        \"pane\"\n      ]\n    }\n  ]\n}",
           "tests": [
             {
-              "path": "crates/tmux-workspace/tests/build.rs",
+              "path": "crates/tmux-workspace/tests/integration/build.rs",
               "name": "a_blank_pane_is_a_pane_without_a_command",
-              "line": 1305,
+              "line": 1411,
               "via": "library",
               "checks": "Parses the example and checks the panes it declares."
             },
             {
-              "path": "crates/tmux-workspace/tests/build.rs",
+              "path": "crates/tmux-workspace/tests/integration/build.rs",
               "name": "every_tmuxp_example_parses",
-              "line": 1286,
+              "line": 1392,
               "via": "library",
               "checks": "Parses every fixture in the directory."
-            },
-            {
-              "path": "scripts/tmuxp-parity.py",
-              "name": "run_fixture",
-              "line": 771,
-              "via": "scheduled",
-              "checks": "Loads each fixture in the directory with tmux-workspace load and with tmuxp, each on its own tmux server, and compares the sessions, windows and panes tmux reports. A scheduled CI job runs it each week; pull requests do not."
             }
           ]
         },
@@ -1736,18 +1659,11 @@
           "json": "{\n  \"session_name\": \"main-pane-height\",\n  \"start_directory\": \"~\",\n  \"windows\": [\n    {\n      \"layout\": \"main-horizontal\",\n      \"options\": {\n        \"main-pane-height\": \"67%\"\n      },\n      \"panes\": [\n        {\n          \"shell_command\": [\n            \"top\"\n          ],\n          \"start_directory\": \"~\"\n        },\n        {\n          \"shell_command\": [\n            \"echo \\\"hey\\\"\"\n          ]\n        },\n        {\n          \"shell_command\": [\n            \"echo \\\"moo\\\"\"\n          ]\n        }\n      ],\n      \"window_name\": \"my window name\"\n    }\n  ]\n}",
           "tests": [
             {
-              "path": "crates/tmux-workspace/tests/build.rs",
+              "path": "crates/tmux-workspace/tests/integration/build.rs",
               "name": "every_tmuxp_example_parses",
-              "line": 1286,
+              "line": 1392,
               "via": "library",
               "checks": "Parses every fixture in the directory."
-            },
-            {
-              "path": "scripts/tmuxp-parity.py",
-              "name": "run_fixture",
-              "line": 771,
-              "via": "scheduled",
-              "checks": "Loads each fixture in the directory with tmux-workspace load and with tmuxp, each on its own tmux server, and compares the sessions, windows and panes tmux reports. A scheduled CI job runs it each week; pull requests do not."
             }
           ]
         },
@@ -1763,25 +1679,18 @@
           "json": "{\n  \"session_name\": \"My tmux session\",\n  \"windows\": [\n    {\n      \"panes\": [\n        null\n      ]\n    }\n  ]\n}",
           "tests": [
             {
-              "path": "crates/tmux-workspace/tests/build.rs",
+              "path": "crates/tmux-workspace/tests/integration/build.rs",
               "name": "tmuxp_blank_pane_examples_build",
-              "line": 1359,
+              "line": 1467,
               "via": "library",
               "checks": "Builds the minimal and blank-pane examples on a real tmux server."
             },
             {
-              "path": "crates/tmux-workspace/tests/build.rs",
+              "path": "crates/tmux-workspace/tests/integration/build.rs",
               "name": "every_tmuxp_example_parses",
-              "line": 1286,
+              "line": 1392,
               "via": "library",
               "checks": "Parses every fixture in the directory."
-            },
-            {
-              "path": "scripts/tmuxp-parity.py",
-              "name": "run_fixture",
-              "line": 771,
-              "via": "scheduled",
-              "checks": "Loads each fixture in the directory with tmux-workspace load and with tmuxp, each on its own tmux server, and compares the sessions, windows and panes tmux reports. A scheduled CI job runs it each week; pull requests do not."
             }
           ]
         },
@@ -1801,18 +1710,11 @@
           "json": "{\n  \"session_name\": \"test window options\",\n  \"start_directory\": \"~\",\n  \"global_options\": {\n    \"default-shell\": \"/bin/sh\",\n    \"default-command\": \"/bin/sh\"\n  },\n  \"options\": {\n    \"main-pane-height\": \"${MAIN_PANE_HEIGHT}\"\n  },\n  \"windows\": [\n    {\n      \"layout\": \"main-horizontal\",\n      \"options\": {\n        \"automatic-rename\": \"on\"\n      },\n      \"panes\": [\n        {\n          \"shell_command\": [\n            \"man echo\"\n          ],\n          \"start_directory\": \"~\"\n        },\n        {\n          \"shell_command\": [\n            \"echo \\\"hey\\\"\"\n          ]\n        },\n        {\n          \"shell_command\": [\n            \"echo \\\"moo\\\"\"\n          ]\n        }\n      ]\n    }\n  ]\n}",
           "tests": [
             {
-              "path": "crates/tmux-workspace/tests/build.rs",
+              "path": "crates/tmux-workspace/tests/integration/build.rs",
               "name": "every_tmuxp_example_parses",
-              "line": 1286,
+              "line": 1392,
               "via": "library",
               "checks": "Parses every fixture in the directory."
-            },
-            {
-              "path": "scripts/tmuxp-parity.py",
-              "name": "run_fixture",
-              "line": 771,
-              "via": "scheduled",
-              "checks": "Loads each fixture in the directory with tmux-workspace load and with tmuxp, each on its own tmux server, and compares the sessions, windows and panes tmux reports. A scheduled CI job runs it each week; pull requests do not."
             }
           ]
         },
@@ -1828,18 +1730,11 @@
           "json": "{\n  \"session_name\": \"Pane shell example\",\n  \"windows\": [\n    {\n      \"window_name\": \"first\",\n      \"window_shell\": \"/usr/bin/python2\",\n      \"layout\": \"even-vertical\",\n      \"suppress_history\": false,\n      \"options\": {\n        \"remain-on-exit\": true\n      },\n      \"panes\": [\n        {\n          \"shell\": \"/usr/bin/python3\",\n          \"shell_command\": [\n            \"print('This is python 3')\"\n          ]\n        },\n        {\n          \"shell\": \"/usr/bin/vim -u none\",\n          \"shell_command\": [\n            \"iAll panes have the `remain-on-exit` setting on.\",\n            \"When you exit out of the shell or application, the panes will remain.\",\n            \"Use tmux command `:kill-pane` to remove the pane.\",\n            \"Use tmux command `:respawn-pane` to restart the shell in the pane.\",\n            \"Use <Escape> and then `:q!` to get out of this vim window. :-)\"\n          ]\n        },\n        {\n          \"shell_command\": [\n            \"print('Hello World 2')\"\n          ]\n        },\n        {\n          \"shell\": \"/usr/bin/top\"\n        }\n      ]\n    }\n  ]\n}",
           "tests": [
             {
-              "path": "crates/tmux-workspace/tests/build.rs",
+              "path": "crates/tmux-workspace/tests/integration/build.rs",
               "name": "every_tmuxp_example_parses",
-              "line": 1286,
+              "line": 1392,
               "via": "library",
               "checks": "Parses every fixture in the directory."
-            },
-            {
-              "path": "scripts/tmuxp-parity.py",
-              "name": "run_fixture",
-              "line": 771,
-              "via": "scheduled",
-              "checks": "Loads each fixture in the directory with tmux-workspace load and with tmuxp, each on its own tmux server, and compares the sessions, windows and panes tmux reports. A scheduled CI job runs it each week; pull requests do not."
             }
           ]
         },
@@ -1855,25 +1750,18 @@
           "json": "{\n  \"session_name\": \"Skip command execution (command-level)\",\n  \"windows\": [\n    {\n      \"panes\": [\n        {\n          \"shell_command\": [\n            \"echo \\\"___$((11 + 1))___\\\"\",\n            {\n              \"cmd\": \"echo \\\"___$((1 + 3))___\\\"\",\n              \"enter\": false\n            }\n          ]\n        }\n      ]\n    }\n  ]\n}",
           "tests": [
             {
-              "path": "crates/tmux-workspace/tests/build.rs",
+              "path": "crates/tmux-workspace/tests/integration/build.rs",
               "name": "a_command_may_carry_its_own_settings",
-              "line": 1384,
+              "line": 1492,
               "via": "library",
               "checks": "Parses the example and checks the enter and sleep settings of each command."
             },
             {
-              "path": "crates/tmux-workspace/tests/build.rs",
+              "path": "crates/tmux-workspace/tests/integration/build.rs",
               "name": "every_tmuxp_example_parses",
-              "line": 1286,
+              "line": 1392,
               "via": "library",
               "checks": "Parses every fixture in the directory."
-            },
-            {
-              "path": "scripts/tmuxp-parity.py",
-              "name": "run_fixture",
-              "line": 771,
-              "via": "scheduled",
-              "checks": "Loads each fixture in the directory with tmux-workspace load and with tmuxp, each on its own tmux server, and compares the sessions, windows and panes tmux reports. A scheduled CI job runs it each week; pull requests do not."
             }
           ]
         },
@@ -1889,25 +1777,18 @@
           "json": "{\n  \"session_name\": \"Skip command execution (pane-level)\",\n  \"windows\": [\n    {\n      \"panes\": [\n        {\n          \"shell_command\": \"echo \\\"___$((1 + 3))___\\\"\",\n          \"enter\": false\n        },\n        {\n          \"shell_command\": [\n            \"echo \\\"___$((1 + 3))___\\\"\\\\;\",\n            \"echo \\\"___$((1 + 3))___\\\"\"\n          ],\n          \"enter\": false\n        }\n      ]\n    }\n  ]\n}",
           "tests": [
             {
-              "path": "crates/tmux-workspace/tests/build.rs",
+              "path": "crates/tmux-workspace/tests/integration/build.rs",
               "name": "a_command_may_carry_its_own_settings",
-              "line": 1384,
+              "line": 1492,
               "via": "library",
               "checks": "Parses the example and checks the enter and sleep settings of each command."
             },
             {
-              "path": "crates/tmux-workspace/tests/build.rs",
+              "path": "crates/tmux-workspace/tests/integration/build.rs",
               "name": "every_tmuxp_example_parses",
-              "line": 1286,
+              "line": 1392,
               "via": "library",
               "checks": "Parses every fixture in the directory."
-            },
-            {
-              "path": "scripts/tmuxp-parity.py",
-              "name": "run_fixture",
-              "line": 771,
-              "via": "scheduled",
-              "checks": "Loads each fixture in the directory with tmux-workspace load and with tmuxp, each on its own tmux server, and compares the sessions, windows and panes tmux reports. A scheduled CI job runs it each week; pull requests do not."
             }
           ]
         },
@@ -1923,25 +1804,18 @@
           "json": "{\n  \"session_name\": \"Pause / skip command execution (command-level)\",\n  \"windows\": [\n    {\n      \"panes\": [\n        {\n          \"shell_command\": [\n            \"echo \\\"___$((11 + 1))___\\\"\",\n            {\n              \"cmd\": \"echo \\\"___$((1 + 3))___\\\"\",\n              \"sleep_before\": 2\n            },\n            {\n              \"cmd\": \"echo \\\"___$((1 + 3))___\\\"\"\n            },\n            {\n              \"cmd\": \"echo \\\"Stuff rendering here!\\\"\",\n              \"sleep_after\": 2\n            },\n            {\n              \"cmd\": \"echo \\\"2 seconds later\\\"\"\n            }\n          ]\n        }\n      ]\n    }\n  ]\n}",
           "tests": [
             {
-              "path": "crates/tmux-workspace/tests/build.rs",
+              "path": "crates/tmux-workspace/tests/integration/build.rs",
               "name": "a_command_may_carry_its_own_settings",
-              "line": 1384,
+              "line": 1492,
               "via": "library",
               "checks": "Parses the example and checks the enter and sleep settings of each command."
             },
             {
-              "path": "crates/tmux-workspace/tests/build.rs",
+              "path": "crates/tmux-workspace/tests/integration/build.rs",
               "name": "every_tmuxp_example_parses",
-              "line": 1286,
+              "line": 1392,
               "via": "library",
               "checks": "Parses every fixture in the directory."
-            },
-            {
-              "path": "scripts/tmuxp-parity.py",
-              "name": "run_fixture",
-              "line": 771,
-              "via": "scheduled",
-              "checks": "Loads each fixture in the directory with tmux-workspace load and with tmuxp, each on its own tmux server, and compares the sessions, windows and panes tmux reports. A scheduled CI job runs it each week; pull requests do not."
             }
           ]
         },
@@ -1957,25 +1831,18 @@
           "json": "{\n  \"session_name\": \"Pause / skip command execution (pane-level)\",\n  \"windows\": [\n    {\n      \"panes\": [\n        {\n          \"sleep_before\": 2,\n          \"shell_command\": [\n            \"echo \\\"___$((11 + 1))___\\\"\",\n            {\n              \"cmd\": \"echo \\\"___$((1 + 3))___\\\"\"\n            },\n            {\n              \"cmd\": \"echo \\\"___$((1 + 3))___\\\"\"\n            },\n            {\n              \"cmd\": \"echo \\\"Stuff rendering here!\\\"\"\n            },\n            {\n              \"cmd\": \"echo \\\"2 seconds later\\\"\"\n            }\n          ]\n        }\n      ]\n    }\n  ]\n}",
           "tests": [
             {
-              "path": "crates/tmux-workspace/tests/build.rs",
+              "path": "crates/tmux-workspace/tests/integration/build.rs",
               "name": "a_command_may_carry_its_own_settings",
-              "line": 1384,
+              "line": 1492,
               "via": "library",
               "checks": "Parses the example and checks the enter and sleep settings of each command."
             },
             {
-              "path": "crates/tmux-workspace/tests/build.rs",
+              "path": "crates/tmux-workspace/tests/integration/build.rs",
               "name": "every_tmuxp_example_parses",
-              "line": 1286,
+              "line": 1392,
               "via": "library",
               "checks": "Parses every fixture in the directory."
-            },
-            {
-              "path": "scripts/tmuxp-parity.py",
-              "name": "run_fixture",
-              "line": 771,
-              "via": "scheduled",
-              "checks": "Loads each fixture in the directory with tmux-workspace load and with tmuxp, each on its own tmux server, and compares the sessions, windows and panes tmux reports. A scheduled CI job runs it each week; pull requests do not."
             }
           ]
         },
@@ -1993,25 +1860,18 @@
           "json": "{\n  \"session_name\": \"virtualenv\",\n  \"shell_command_before\": [\n    {\n      \"cmd\": \"source .venv/bin/activate\",\n      \"sleep_before\": 1,\n      \"sleep_after\": 1\n    }\n  ],\n  \"windows\": [\n    {\n      \"panes\": [\n        {\n          \"shell_command\": [\n            \"./manage.py runserver\"\n          ]\n        }\n      ]\n    }\n  ]\n}",
           "tests": [
             {
-              "path": "crates/tmux-workspace/tests/build.rs",
+              "path": "crates/tmux-workspace/tests/integration/build.rs",
               "name": "a_command_may_carry_its_own_settings",
-              "line": 1384,
+              "line": 1492,
               "via": "library",
               "checks": "Parses the example and checks the enter and sleep settings of each command."
             },
             {
-              "path": "crates/tmux-workspace/tests/build.rs",
+              "path": "crates/tmux-workspace/tests/integration/build.rs",
               "name": "every_tmuxp_example_parses",
-              "line": 1286,
+              "line": 1392,
               "via": "library",
               "checks": "Parses every fixture in the directory."
-            },
-            {
-              "path": "scripts/tmuxp-parity.py",
-              "name": "run_fixture",
-              "line": 771,
-              "via": "scheduled",
-              "checks": "Loads each fixture in the directory with tmux-workspace load and with tmuxp, each on its own tmux server, and compares the sessions, windows and panes tmux reports. A scheduled CI job runs it each week; pull requests do not."
             }
           ]
         },
@@ -2027,25 +1887,18 @@
           "json": "{\n  \"session_name\": \"suppress\",\n  \"suppress_history\": false,\n  \"windows\": [\n    {\n      \"window_name\": \"appended\",\n      \"focus\": true,\n      \"suppress_history\": false,\n      \"panes\": [\n        \"echo \\\"window in the history!\\\"\"\n      ]\n    },\n    {\n      \"window_name\": \"suppressed\",\n      \"suppress_history\": true,\n      \"panes\": [\n        \"echo \\\"window not in the history!\\\"\"\n      ]\n    },\n    {\n      \"window_name\": \"default\",\n      \"panes\": [\n        \"echo \\\"session in the history!\\\"\"\n      ]\n    },\n    {\n      \"window_name\": \"mixed\",\n      \"suppress_history\": false,\n      \"panes\": [\n        {\n          \"shell_command\": [\n            \"echo \\\"command in the history!\\\"\"\n          ],\n          \"suppress_history\": false\n        },\n        {\n          \"shell_command\": [\n            \"echo \\\"command not in the history!\\\"\"\n          ],\n          \"suppress_history\": true\n        },\n        {\n          \"shell_command\": [\n            \"echo \\\"window in the history!\\\"\"\n          ]\n        }\n      ]\n    }\n  ]\n}",
           "tests": [
             {
-              "path": "crates/tmux-workspace/tests/build.rs",
+              "path": "crates/tmux-workspace/tests/integration/build.rs",
               "name": "commands_stay_out_of_history_unless_the_file_says_otherwise",
-              "line": 1202,
+              "line": 1308,
               "via": "library",
               "checks": "Builds the example and checks which commands reach the shell history."
             },
             {
-              "path": "crates/tmux-workspace/tests/build.rs",
+              "path": "crates/tmux-workspace/tests/integration/build.rs",
               "name": "every_tmuxp_example_parses",
-              "line": 1286,
+              "line": 1392,
               "via": "library",
               "checks": "Parses every fixture in the directory."
-            },
-            {
-              "path": "scripts/tmuxp-parity.py",
-              "name": "run_fixture",
-              "line": 771,
-              "via": "scheduled",
-              "checks": "Loads each fixture in the directory with tmux-workspace load and with tmuxp, each on its own tmux server, and compares the sessions, windows and panes tmux reports. A scheduled CI job runs it each week; pull requests do not."
             }
           ]
         },
@@ -2061,18 +1914,11 @@
           "json": "{\n  \"session_name\": \"Window index example\",\n  \"windows\": [\n    {\n      \"window_name\": \"zero\",\n      \"panes\": [\n        \"echo \\\"this window's index will be zero\\\"\"\n      ]\n    },\n    {\n      \"window_name\": \"five\",\n      \"panes\": [\n        \"echo \\\"this window's index will be five\\\"\"\n      ],\n      \"window_index\": 5\n    },\n    {\n      \"window_name\": \"one\",\n      \"panes\": [\n        \"echo \\\"this window's index will be one\\\"\"\n      ]\n    }\n  ]\n}",
           "tests": [
             {
-              "path": "crates/tmux-workspace/tests/build.rs",
+              "path": "crates/tmux-workspace/tests/integration/build.rs",
               "name": "every_tmuxp_example_parses",
-              "line": 1286,
+              "line": 1392,
               "via": "library",
               "checks": "Parses every fixture in the directory."
-            },
-            {
-              "path": "scripts/tmuxp-parity.py",
-              "name": "run_fixture",
-              "line": 771,
-              "via": "scheduled",
-              "checks": "Loads each fixture in the directory with tmux-workspace load and with tmuxp, each on its own tmux server, and compares the sessions, windows and panes tmux reports. A scheduled CI job runs it each week; pull requests do not."
             }
           ]
         }
