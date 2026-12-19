@@ -47,9 +47,13 @@ describe('prose mention index', () => {
       && row.symbol === 'LibTmux.Workspace.WorkspaceActionKind.CaptureResult'
       && row.page === '/powershell/latest/workspace/source-guide/')).toBe(true)
     // Perl's guides name a CPAN changelog file, a wire-format identifier and a filter criterion path in code spans; none is API.
-    const notApi = new Set(['Changes', 'libtmux.where/v1', 'pane.where.width.-gte'])
+    // Elixir's README lists `ProcessIdentity` among the Linux-only runtime; the module is `@moduledoc false`, so it has no page.
+    const notApi: Record<string, Set<string>> = {
+      perl: new Set(['Changes', 'libtmux.where/v1', 'pane.where.width.-gte']),
+      elixir: new Set(['ProcessIdentity']),
+    }
     expect(mentionIndex.dangling.filter((row) => ['powershell', 'julia', 'elixir', 'perl', 'lean'].includes(row.port)
-      && !(row.port === 'perl' && notApi.has(row.text)))).toEqual([])
+      && !notApi[row.port]?.has(row.text))).toEqual([])
     expect(mentionIndex.mentions.some((row) => row.port === 'perl'
       && row.symbol === 'LibTmux::Filter'
       && row.page === '/perl/latest/guides/filtering/')).toBe(true)
