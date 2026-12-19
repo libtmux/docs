@@ -94,14 +94,14 @@
   ],
   "port": "lean",
   "repo": "libtmux/libtmux-lean",
-  "revision": "db54484e4aace551cafebc2c7baabc75105a164d",
+  "revision": "08aa377c34459f5dd146fde3aa7ebd66b4c51ca1",
   "schemaVersion": 1,
   "symbols": {
     "Tmux.Connection.applyLayout": [
       {
         "command": "list-panes",
         "evidence": [
-          "Tmux/WindowLayout.lean:52",
+          "Tmux/WindowLayout.lean:76",
           "Tmux/WindowLayout.lean:16"
         ],
         "incidental": true,
@@ -111,19 +111,88 @@
       {
         "command": "select-layout",
         "evidence": [
-          "Tmux/WindowLayout.lean:59"
+          "Tmux/WindowLayout.lean:78"
         ],
+        "scope": null
+      }
+    ],
+    "Tmux.Connection.applyLayoutSource": [
+      {
+        "command": "list-panes",
+        "evidence": [
+          "Tmux/WindowLayout.lean:85",
+          "Tmux/WindowLayout.lean:76",
+          "Tmux/WindowLayout.lean:16"
+        ],
+        "reviewed": true,
+        "scope": "window"
+      },
+      {
+        "command": "select-layout",
+        "evidence": [
+          "Tmux/WindowLayout.lean:85",
+          "Tmux/WindowLayout.lean:78"
+        ],
+        "reviewed": true,
         "scope": null
       }
     ],
     "Tmux.Connection.applyTo": [
       {
+        "command": "clear-history",
+        "evidence": [
+          "Tmux/Plan.lean:149",
+          "Tmux/Plan.lean:99",
+          "Tmux/Plan.lean:82",
+          "Tmux/Command.lean:452"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "when the plan reaches a clear step"
+      },
+      {
+        "command": "pipe-pane",
+        "evidence": [
+          "Tmux/Plan.lean:149",
+          "Tmux/Plan.lean:99",
+          "Tmux/Plan.lean:84",
+          "Tmux/Command.lean:496"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "when the plan reaches a pipe step"
+      },
+      {
+        "command": "resize-pane",
+        "evidence": [
+          "Tmux/Plan.lean:149",
+          "Tmux/Plan.lean:99",
+          "Tmux/Plan.lean:80",
+          "Tmux/Command.lean:431"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "when the plan reaches a resize step"
+      },
+      {
+        "command": "respawn-pane",
+        "evidence": [
+          "Tmux/Plan.lean:149",
+          "Tmux/Plan.lean:99",
+          "Tmux/Plan.lean:81",
+          "Tmux/Command.lean:448"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "when the plan reaches a respawn step"
+      },
+      {
         "command": "select-pane",
         "evidence": [
-          "Tmux/Plan.lean:137",
-          "Tmux/Plan.lean:87",
-          "Tmux/Plan.lean:70",
-          "Tmux/Command.lean:99"
+          "Tmux/Plan.lean:149",
+          "Tmux/Plan.lean:99",
+          "Tmux/Plan.lean:77",
+          "Tmux/Command.lean:118"
         ],
         "reviewed": true,
         "scope": null,
@@ -132,12 +201,12 @@
       {
         "command": "send-keys",
         "evidence": [
-          "Tmux/Plan.lean:137",
-          "Tmux/Plan.lean:87",
-          "Tmux/Plan.lean:71",
-          "Tmux/Command.lean:261",
-          "Tmux/Plan.lean:72",
-          "Tmux/Command.lean:266"
+          "Tmux/Plan.lean:149",
+          "Tmux/Plan.lean:99",
+          "Tmux/Plan.lean:78",
+          "Tmux/Command.lean:422",
+          "Tmux/Plan.lean:79",
+          "Tmux/Command.lean:427"
         ],
         "reviewed": true,
         "scope": null,
@@ -146,22 +215,33 @@
       {
         "command": "split-window",
         "evidence": [
-          "Tmux/Plan.lean:137",
-          "Tmux/Plan.lean:87",
-          "Tmux/Plan.lean:69",
-          "Tmux/Command.lean:240"
+          "Tmux/Plan.lean:149",
+          "Tmux/Plan.lean:99",
+          "Tmux/Plan.lean:76",
+          "Tmux/Command.lean:400"
         ],
         "reviewed": true,
         "scope": null,
         "when": "when the plan reaches a split step"
       }
     ],
+    "Tmux.Connection.bindKey": [
+      {
+        "command": "bind-key",
+        "evidence": [
+          "Tmux/Operations.lean:420",
+          "Tmux/Operations.lean:425"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
     "Tmux.Connection.breakPane": [
       {
         "command": "break-pane",
         "evidence": [
-          "Tmux/Operations.lean:181",
-          "Tmux/Command.lean:255"
+          "Tmux/Operations.lean:204",
+          "Tmux/Command.lean:416"
         ],
         "reviewed": true,
         "scope": null
@@ -236,12 +316,32 @@
         "scope": null
       }
     ],
+    "Tmux.Connection.clearHistory": [
+      {
+        "command": "clear-history",
+        "evidence": [
+          "Tmux/Operations.lean:337",
+          "Tmux/Command.lean:452"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "Tmux.Connection.copyMode": [
+      {
+        "command": "copy-mode",
+        "evidence": [
+          "Tmux/Operations.lean:342"
+        ],
+        "scope": null
+      }
+    ],
     "Tmux.Connection.createSession": [
       {
         "command": "new-session",
         "evidence": [
-          "Tmux/Connection.lean:79",
-          "Tmux/Command.lean:92"
+          "Tmux/Connection.lean:141",
+          "Tmux/Command.lean:111"
         ],
         "reviewed": true,
         "scope": null
@@ -256,14 +356,25 @@
         "scope": null
       }
     ],
+    "Tmux.Connection.detachClient": [
+      {
+        "command": "detach-client",
+        "evidence": [
+          "Tmux/Operations.lean:464",
+          "Tmux/Operations.lean:473"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
     "Tmux.Connection.fetch": [
       {
         "command": "list-clients",
         "evidence": [
-          "Tmux/Connection.lean:71",
-          "Tmux/Connection.lean:38",
+          "Tmux/Connection.lean:133",
+          "Tmux/Connection.lean:44",
           "Tmux/Connection.lean:18",
-          "Tmux/Format.lean:82"
+          "Tmux/Format.lean:128"
         ],
         "reviewed": true,
         "scope": null
@@ -271,10 +382,10 @@
       {
         "command": "list-panes",
         "evidence": [
-          "Tmux/Connection.lean:71",
-          "Tmux/Connection.lean:37",
+          "Tmux/Connection.lean:133",
+          "Tmux/Connection.lean:43",
           "Tmux/Connection.lean:18",
-          "Tmux/Format.lean:81"
+          "Tmux/Format.lean:127"
         ],
         "reviewed": true,
         "scope": "server"
@@ -282,10 +393,10 @@
       {
         "command": "list-sessions",
         "evidence": [
-          "Tmux/Connection.lean:71",
-          "Tmux/Connection.lean:35",
+          "Tmux/Connection.lean:133",
+          "Tmux/Connection.lean:41",
           "Tmux/Connection.lean:18",
-          "Tmux/Format.lean:79"
+          "Tmux/Format.lean:125"
         ],
         "reviewed": true,
         "scope": null
@@ -293,10 +404,10 @@
       {
         "command": "list-windows",
         "evidence": [
-          "Tmux/Connection.lean:71",
-          "Tmux/Connection.lean:36",
+          "Tmux/Connection.lean:133",
+          "Tmux/Connection.lean:42",
           "Tmux/Connection.lean:18",
-          "Tmux/Format.lean:80"
+          "Tmux/Format.lean:126"
         ],
         "reviewed": true,
         "scope": "server"
@@ -306,7 +417,7 @@
       {
         "command": "show-hooks",
         "evidence": [
-          "Tmux/Options.lean:194"
+          "Tmux/Options.lean:345"
         ],
         "scope": null
       }
@@ -315,7 +426,7 @@
       {
         "command": "display-message",
         "evidence": [
-          "Tmux/Options.lean:163"
+          "Tmux/Options.lean:299"
         ],
         "incidental": true,
         "reviewed": true,
@@ -324,7 +435,7 @@
       {
         "command": "show-hooks",
         "evidence": [
-          "Tmux/Options.lean:161"
+          "Tmux/Options.lean:297"
         ],
         "incidental": true,
         "reviewed": true,
@@ -333,10 +444,49 @@
       {
         "command": "show-options",
         "evidence": [
-          "Tmux/Options.lean:164",
-          "Tmux/Options.lean:165"
+          "Tmux/Options.lean:300",
+          "Tmux/Options.lean:301"
         ],
         "reviewed": true,
+        "scope": null
+      }
+    ],
+    "Tmux.Connection.getTypedOption": [
+      {
+        "command": "display-message",
+        "evidence": [
+          "Tmux/Options.lean:320",
+          "Tmux/Options.lean:299"
+        ],
+        "reviewed": true,
+        "scope": null
+      },
+      {
+        "command": "show-hooks",
+        "evidence": [
+          "Tmux/Options.lean:320",
+          "Tmux/Options.lean:297"
+        ],
+        "reviewed": true,
+        "scope": null
+      },
+      {
+        "command": "show-options",
+        "evidence": [
+          "Tmux/Options.lean:320",
+          "Tmux/Options.lean:300",
+          "Tmux/Options.lean:301"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "Tmux.Connection.hasSession": [
+      {
+        "command": "has-session",
+        "evidence": [
+          "Tmux/Operations.lean:349"
+        ],
         "scope": null
       }
     ],
@@ -344,7 +494,7 @@
       {
         "command": "set-hook",
         "evidence": [
-          "Tmux/Options.lean:203"
+          "Tmux/Options.lean:354"
         ],
         "scope": null
       }
@@ -353,7 +503,7 @@
       {
         "command": "list-panes",
         "evidence": [
-          "Tmux/WindowLayout.lean:78"
+          "Tmux/WindowLayout.lean:103"
         ],
         "reviewed": true,
         "scope": "window"
@@ -363,7 +513,7 @@
       {
         "command": "kill-pane",
         "evidence": [
-          "Tmux/Connection.lean:108"
+          "Tmux/Connection.lean:170"
         ],
         "scope": null
       }
@@ -372,7 +522,7 @@
       {
         "command": "kill-session",
         "evidence": [
-          "Tmux/Operations.lean:145"
+          "Tmux/Operations.lean:168"
         ],
         "scope": null
       }
@@ -381,7 +531,7 @@
       {
         "command": "kill-window",
         "evidence": [
-          "Tmux/Operations.lean:150"
+          "Tmux/Operations.lean:173"
         ],
         "scope": null
       }
@@ -390,7 +540,7 @@
       {
         "command": "link-window",
         "evidence": [
-          "Tmux/Connection.lean:88"
+          "Tmux/Connection.lean:150"
         ],
         "scope": null
       }
@@ -399,8 +549,18 @@
       {
         "command": "list-keys",
         "evidence": [
-          "Tmux/Operations.lean:201"
+          "Tmux/Operations.lean:224"
         ],
+        "scope": null
+      }
+    ],
+    "Tmux.Connection.loadBuffer": [
+      {
+        "command": "load-buffer",
+        "evidence": [
+          "Tmux/Buffers.lean:111"
+        ],
+        "reviewed": true,
         "scope": null
       }
     ],
@@ -408,8 +568,8 @@
       {
         "command": "move-pane",
         "evidence": [
-          "Tmux/Operations.lean:172",
-          "Tmux/Operations.lean:173"
+          "Tmux/Operations.lean:195",
+          "Tmux/Operations.lean:196"
         ],
         "reviewed": true,
         "scope": null
@@ -419,8 +579,8 @@
       {
         "command": "if-shell",
         "evidence": [
-          "Tmux/Operations.lean:109",
-          "Tmux/Operations.lean:94"
+          "Tmux/Operations.lean:132",
+          "Tmux/Operations.lean:116"
         ],
         "incidental": true,
         "reviewed": true,
@@ -429,9 +589,9 @@
       {
         "command": "move-window",
         "evidence": [
-          "Tmux/Operations.lean:109",
-          "Tmux/Operations.lean:93",
-          "Tmux/Operations.lean:94"
+          "Tmux/Operations.lean:132",
+          "Tmux/Operations.lean:115",
+          "Tmux/Operations.lean:116"
         ],
         "reviewed": true,
         "scope": null,
@@ -442,8 +602,8 @@
       {
         "command": "new-pane",
         "evidence": [
-          "Tmux/WindowLayout.lean:67",
-          "Tmux/Command.lean:176"
+          "Tmux/WindowLayout.lean:92",
+          "Tmux/Command.lean:231"
         ],
         "reviewed": true,
         "scope": null
@@ -453,8 +613,8 @@
       {
         "command": "new-window",
         "evidence": [
-          "Tmux/Operations.lean:116",
-          "Tmux/Command.lean:249"
+          "Tmux/Operations.lean:139",
+          "Tmux/Command.lean:410"
         ],
         "reviewed": true,
         "scope": null
@@ -540,11 +700,22 @@
         "scope": null
       }
     ],
+    "Tmux.Connection.pipePane": [
+      {
+        "command": "pipe-pane",
+        "evidence": [
+          "Tmux/Operations.lean:330",
+          "Tmux/Command.lean:496"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
     "Tmux.Connection.processField": [
       {
         "command": "display-message",
         "evidence": [
-          "Tmux/Capture.lean:162"
+          "Tmux/Capture.lean:176"
         ],
         "reviewed": true,
         "scope": null
@@ -552,7 +723,7 @@
       {
         "command": "show-hooks",
         "evidence": [
-          "Tmux/Capture.lean:161",
+          "Tmux/Capture.lean:175",
           "Tmux/Capture.lean:47"
         ],
         "incidental": true,
@@ -564,7 +735,7 @@
       {
         "command": "list-panes",
         "evidence": [
-          "Tmux/Capture.lean:176"
+          "Tmux/Capture.lean:190"
         ],
         "scope": "server"
       }
@@ -575,7 +746,7 @@
         "evidence": [
           "Tmux/Connection.lean:30",
           "Tmux/Connection.lean:18",
-          "Tmux/Format.lean:82"
+          "Tmux/Format.lean:128"
         ],
         "reviewed": true,
         "scope": null,
@@ -586,7 +757,7 @@
         "evidence": [
           "Tmux/Connection.lean:30",
           "Tmux/Connection.lean:18",
-          "Tmux/Format.lean:81"
+          "Tmux/Format.lean:127"
         ],
         "reviewed": true,
         "scope": "server",
@@ -597,7 +768,7 @@
         "evidence": [
           "Tmux/Connection.lean:30",
           "Tmux/Connection.lean:18",
-          "Tmux/Format.lean:79"
+          "Tmux/Format.lean:125"
         ],
         "reviewed": true,
         "scope": null,
@@ -608,7 +779,7 @@
         "evidence": [
           "Tmux/Connection.lean:30",
           "Tmux/Connection.lean:18",
-          "Tmux/Format.lean:80"
+          "Tmux/Format.lean:126"
         ],
         "reviewed": true,
         "scope": "server",
@@ -628,7 +799,7 @@
       {
         "command": "rename-session",
         "evidence": [
-          "Tmux/Operations.lean:135"
+          "Tmux/Operations.lean:158"
         ],
         "scope": null
       }
@@ -637,7 +808,68 @@
       {
         "command": "rename-window",
         "evidence": [
-          "Tmux/Operations.lean:140"
+          "Tmux/Operations.lean:163"
+        ],
+        "scope": null
+      }
+    ],
+    "Tmux.Connection.resizePane": [
+      {
+        "command": "resize-pane",
+        "evidence": [
+          "Tmux/Operations.lean:259",
+          "Tmux/Command.lean:431"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "Tmux.Connection.resizePaneTo": [
+      {
+        "command": "resize-pane",
+        "evidence": [
+          "Tmux/Operations.lean:267"
+        ],
+        "scope": null
+      }
+    ],
+    "Tmux.Connection.resizeWindow": [
+      {
+        "command": "resize-window",
+        "evidence": [
+          "Tmux/Operations.lean:275"
+        ],
+        "scope": null
+      }
+    ],
+    "Tmux.Connection.respawnPane": [
+      {
+        "command": "respawn-pane",
+        "evidence": [
+          "Tmux/Operations.lean:304",
+          "Tmux/Command.lean:448",
+          "Tmux/Command.lean:436"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "Tmux.Connection.respawnWindow": [
+      {
+        "command": "respawn-window",
+        "evidence": [
+          "Tmux/Operations.lean:312",
+          "Tmux/Command.lean:436"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "Tmux.Connection.rotateWindow": [
+      {
+        "command": "rotate-window",
+        "evidence": [
+          "Tmux/Operations.lean:323"
         ],
         "scope": null
       }
@@ -646,8 +878,18 @@
       {
         "command": "run-shell",
         "evidence": [
-          "Tmux/Operations.lean:215"
+          "Tmux/Operations.lean:238"
         ],
+        "scope": null
+      }
+    ],
+    "Tmux.Connection.saveBuffer": [
+      {
+        "command": "save-buffer",
+        "evidence": [
+          "Tmux/Buffers.lean:123"
+        ],
+        "reviewed": true,
         "scope": null
       }
     ],
@@ -655,7 +897,7 @@
       {
         "command": "select-layout",
         "evidence": [
-          "Tmux/Operations.lean:155"
+          "Tmux/Operations.lean:178"
         ],
         "scope": null
       }
@@ -664,7 +906,16 @@
       {
         "command": "select-pane",
         "evidence": [
-          "Tmux/Operations.lean:130"
+          "Tmux/Operations.lean:153"
+        ],
+        "scope": null
+      }
+    ],
+    "Tmux.Connection.selectWindow": [
+      {
+        "command": "select-window",
+        "evidence": [
+          "Tmux/Operations.lean:318"
         ],
         "scope": null
       }
@@ -673,8 +924,8 @@
       {
         "command": "send-keys",
         "evidence": [
-          "Tmux/Operations.lean:195",
-          "Tmux/Command.lean:266"
+          "Tmux/Operations.lean:218",
+          "Tmux/Command.lean:427"
         ],
         "reviewed": true,
         "scope": null
@@ -684,8 +935,8 @@
       {
         "command": "send-keys",
         "evidence": [
-          "Tmux/Operations.lean:188",
-          "Tmux/Command.lean:261"
+          "Tmux/Operations.lean:211",
+          "Tmux/Command.lean:422"
         ],
         "reviewed": true,
         "scope": null
@@ -702,11 +953,20 @@
         "scope": null
       }
     ],
+    "Tmux.Connection.setEnvironment": [
+      {
+        "command": "set-environment",
+        "evidence": [
+          "Tmux/Operations.lean:378"
+        ],
+        "scope": null
+      }
+    ],
     "Tmux.Connection.setHook": [
       {
         "command": "set-hook",
         "evidence": [
-          "Tmux/Options.lean:179"
+          "Tmux/Options.lean:330"
         ],
         "scope": null
       }
@@ -715,7 +975,7 @@
       {
         "command": "set-option",
         "evidence": [
-          "Tmux/Options.lean:136"
+          "Tmux/Options.lean:272"
         ],
         "scope": null
       }
@@ -724,10 +984,39 @@
       {
         "command": "select-pane",
         "evidence": [
-          "Tmux/Connection.lean:102",
-          "Tmux/Command.lean:99"
+          "Tmux/Connection.lean:164",
+          "Tmux/Command.lean:118"
         ],
         "reviewed": true,
+        "scope": null
+      }
+    ],
+    "Tmux.Connection.setTypedOption": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "Tmux/Options.lean:310",
+          "Tmux/Options.lean:272"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "Tmux.Connection.showEnvironment": [
+      {
+        "command": "show-environment",
+        "evidence": [
+          "Tmux/Operations.lean:394"
+        ],
+        "scope": null
+      }
+    ],
+    "Tmux.Connection.signalChannel": [
+      {
+        "command": "wait-for",
+        "evidence": [
+          "Tmux/Operations.lean:446"
+        ],
         "scope": null
       }
     ],
@@ -735,10 +1024,10 @@
       {
         "command": "list-clients",
         "evidence": [
-          "Tmux/Connection.lean:60",
-          "Tmux/Connection.lean:38",
+          "Tmux/Connection.lean:122",
+          "Tmux/Connection.lean:44",
           "Tmux/Connection.lean:18",
-          "Tmux/Format.lean:82"
+          "Tmux/Format.lean:128"
         ],
         "reviewed": true,
         "scope": null
@@ -746,10 +1035,10 @@
       {
         "command": "list-panes",
         "evidence": [
-          "Tmux/Connection.lean:60",
-          "Tmux/Connection.lean:37",
+          "Tmux/Connection.lean:122",
+          "Tmux/Connection.lean:43",
           "Tmux/Connection.lean:18",
-          "Tmux/Format.lean:81"
+          "Tmux/Format.lean:127"
         ],
         "reviewed": true,
         "scope": "server"
@@ -757,10 +1046,10 @@
       {
         "command": "list-sessions",
         "evidence": [
-          "Tmux/Connection.lean:60",
-          "Tmux/Connection.lean:35",
+          "Tmux/Connection.lean:122",
+          "Tmux/Connection.lean:41",
           "Tmux/Connection.lean:18",
-          "Tmux/Format.lean:79"
+          "Tmux/Format.lean:125"
         ],
         "reviewed": true,
         "scope": null
@@ -768,10 +1057,10 @@
       {
         "command": "list-windows",
         "evidence": [
-          "Tmux/Connection.lean:60",
-          "Tmux/Connection.lean:36",
+          "Tmux/Connection.lean:122",
+          "Tmux/Connection.lean:42",
           "Tmux/Connection.lean:18",
-          "Tmux/Format.lean:80"
+          "Tmux/Format.lean:126"
         ],
         "reviewed": true,
         "scope": "server"
@@ -781,9 +1070,9 @@
       {
         "command": "send-keys",
         "evidence": [
-          "Tmux/Plan.lean:113",
-          "Tmux/Plan.lean:71",
-          "Tmux/Command.lean:261"
+          "Tmux/Plan.lean:125",
+          "Tmux/Plan.lean:78",
+          "Tmux/Command.lean:422"
         ],
         "reviewed": true,
         "scope": null,
@@ -792,9 +1081,9 @@
       {
         "command": "split-window",
         "evidence": [
-          "Tmux/Plan.lean:113",
-          "Tmux/Plan.lean:69",
-          "Tmux/Command.lean:240"
+          "Tmux/Plan.lean:125",
+          "Tmux/Plan.lean:76",
+          "Tmux/Command.lean:400"
         ],
         "reviewed": true,
         "scope": null
@@ -804,10 +1093,48 @@
       {
         "command": "split-window",
         "evidence": [
-          "Tmux/Operations.lean:162",
-          "Tmux/Command.lean:240"
+          "Tmux/Operations.lean:185",
+          "Tmux/Command.lean:400"
         ],
         "reviewed": true,
+        "scope": null
+      }
+    ],
+    "Tmux.Connection.swapPane": [
+      {
+        "command": "swap-pane",
+        "evidence": [
+          "Tmux/Operations.lean:285"
+        ],
+        "scope": null
+      }
+    ],
+    "Tmux.Connection.swapWindow": [
+      {
+        "command": "swap-window",
+        "evidence": [
+          "Tmux/Operations.lean:296"
+        ],
+        "scope": null
+      }
+    ],
+    "Tmux.Connection.switchClient": [
+      {
+        "command": "switch-client",
+        "evidence": [
+          "Tmux/Operations.lean:454",
+          "Tmux/Operations.lean:458"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "Tmux.Connection.unbindKey": [
+      {
+        "command": "unbind-key",
+        "evidence": [
+          "Tmux/Operations.lean:432"
+        ],
         "scope": null
       }
     ],
@@ -815,8 +1142,8 @@
       {
         "command": "if-shell",
         "evidence": [
-          "Tmux/Operations.lean:103",
-          "Tmux/Operations.lean:94"
+          "Tmux/Operations.lean:126",
+          "Tmux/Operations.lean:116"
         ],
         "incidental": true,
         "reviewed": true,
@@ -825,20 +1152,29 @@
       {
         "command": "unlink-window",
         "evidence": [
-          "Tmux/Operations.lean:103",
-          "Tmux/Operations.lean:90",
-          "Tmux/Operations.lean:94"
+          "Tmux/Operations.lean:126",
+          "Tmux/Operations.lean:112",
+          "Tmux/Operations.lean:116"
         ],
         "reviewed": true,
         "scope": null,
         "when": "while the original slot still matches"
       }
     ],
+    "Tmux.Connection.unsetEnvironment": [
+      {
+        "command": "set-environment",
+        "evidence": [
+          "Tmux/Operations.lean:386"
+        ],
+        "scope": null
+      }
+    ],
     "Tmux.Connection.unsetHook": [
       {
         "command": "set-hook",
         "evidence": [
-          "Tmux/Options.lean:187"
+          "Tmux/Options.lean:338"
         ],
         "scope": null
       }
@@ -847,7 +1183,27 @@
       {
         "command": "set-option",
         "evidence": [
-          "Tmux/Options.lean:144"
+          "Tmux/Options.lean:280"
+        ],
+        "scope": null
+      }
+    ],
+    "Tmux.Connection.unsetTypedOption": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "Tmux/Options.lean:315",
+          "Tmux/Options.lean:280"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "Tmux.Connection.waitForChannel": [
+      {
+        "command": "wait-for",
+        "evidence": [
+          "Tmux/Operations.lean:439"
         ],
         "scope": null
       }
@@ -900,9 +1256,9 @@
       {
         "command": "attach-session",
         "evidence": [
-          "Tmux/Control.lean:277",
-          "Tmux/Control.lean:261",
-          "Tmux/Control.lean:84"
+          "Tmux/Control.lean:458",
+          "Tmux/Control.lean:441",
+          "Tmux/Control.lean:90"
         ],
         "reviewed": true,
         "scope": null
@@ -910,10 +1266,10 @@
       {
         "command": "display-message",
         "evidence": [
-          "Tmux/Control.lean:277",
-          "Tmux/Control.lean:261",
-          "Tmux/Control.lean:266",
-          "Tmux/Control.lean:67"
+          "Tmux/Control.lean:458",
+          "Tmux/Control.lean:441",
+          "Tmux/Control.lean:447",
+          "Tmux/Control.lean:73"
         ],
         "incidental": true,
         "reviewed": true,
@@ -922,10 +1278,10 @@
       {
         "command": "refresh-client",
         "evidence": [
-          "Tmux/Control.lean:277",
-          "Tmux/Control.lean:261",
-          "Tmux/Control.lean:266",
-          "Tmux/Control.lean:64"
+          "Tmux/Control.lean:458",
+          "Tmux/Control.lean:441",
+          "Tmux/Control.lean:447",
+          "Tmux/Control.lean:70"
         ],
         "incidental": true,
         "reviewed": true,
@@ -936,8 +1292,8 @@
       {
         "command": "attach-session",
         "evidence": [
-          "Tmux/Control.lean:261",
-          "Tmux/Control.lean:84"
+          "Tmux/Control.lean:441",
+          "Tmux/Control.lean:90"
         ],
         "reviewed": true,
         "scope": null
@@ -945,9 +1301,9 @@
       {
         "command": "display-message",
         "evidence": [
-          "Tmux/Control.lean:261",
-          "Tmux/Control.lean:266",
-          "Tmux/Control.lean:67"
+          "Tmux/Control.lean:441",
+          "Tmux/Control.lean:447",
+          "Tmux/Control.lean:73"
         ],
         "incidental": true,
         "reviewed": true,
@@ -956,11 +1312,95 @@
       {
         "command": "refresh-client",
         "evidence": [
-          "Tmux/Control.lean:261",
-          "Tmux/Control.lean:266",
-          "Tmux/Control.lean:64"
+          "Tmux/Control.lean:441",
+          "Tmux/Control.lean:447",
+          "Tmux/Control.lean:70"
         ],
         "incidental": true,
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "Tmux.Control.applyLayout": [
+      {
+        "command": "display-message",
+        "evidence": [
+          "Tmux/Control.lean:373",
+          "Tmux/Control.lean:230"
+        ],
+        "reviewed": true,
+        "scope": null
+      },
+      {
+        "command": "select-layout",
+        "evidence": [
+          "Tmux/Control.lean:375",
+          "Tmux/Command.lean:456",
+          "Tmux/Control.lean:252"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "Tmux.Control.clearHistory": [
+      {
+        "command": "clear-history",
+        "evidence": [
+          "Tmux/Control.lean:357",
+          "Tmux/Command.lean:452",
+          "Tmux/Control.lean:252"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "Tmux.Control.createSession": [
+      {
+        "command": "new-session",
+        "evidence": [
+          "Tmux/Control.lean:286",
+          "Tmux/Command.lean:111",
+          "Tmux/Control.lean:259"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "Tmux.Control.killPane": [
+      {
+        "command": "kill-pane",
+        "evidence": [
+          "Tmux/Control.lean:333",
+          "Tmux/Command.lean:480",
+          "Tmux/Command.lean:456",
+          "Tmux/Control.lean:252"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "Tmux.Control.killSession": [
+      {
+        "command": "kill-session",
+        "evidence": [
+          "Tmux/Control.lean:292",
+          "Tmux/Command.lean:460",
+          "Tmux/Command.lean:456",
+          "Tmux/Control.lean:252"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "Tmux.Control.killWindow": [
+      {
+        "command": "kill-window",
+        "evidence": [
+          "Tmux/Control.lean:310",
+          "Tmux/Command.lean:468",
+          "Tmux/Command.lean:456",
+          "Tmux/Control.lean:252"
+        ],
         "reviewed": true,
         "scope": null
       }
@@ -969,7 +1409,7 @@
       {
         "command": "list-panes",
         "evidence": [
-          "Tmux/Control.lean:166"
+          "Tmux/Control.lean:224"
         ],
         "scope": "server"
       }
@@ -978,7 +1418,7 @@
       {
         "command": "list-sessions",
         "evidence": [
-          "Tmux/Control.lean:153"
+          "Tmux/Control.lean:211"
         ],
         "scope": null
       }
@@ -987,20 +1427,31 @@
       {
         "command": "list-windows",
         "evidence": [
-          "Tmux/Control.lean:158"
+          "Tmux/Control.lean:216"
         ],
         "scope": "server"
+      }
+    ],
+    "Tmux.Control.newWindow": [
+      {
+        "command": "new-window",
+        "evidence": [
+          "Tmux/Control.lean:304",
+          "Tmux/Command.lean:410",
+          "Tmux/Control.lean:259"
+        ],
+        "reviewed": true,
+        "scope": null
       }
     ],
     "Tmux.Control.nextSnapshot": [
       {
         "command": "list-clients",
         "evidence": [
-          "Tmux/Control.lean:131",
-          "Tmux/Connection.lean:60",
-          "Tmux/Connection.lean:38",
-          "Tmux/Connection.lean:18",
-          "Tmux/Format.lean:82"
+          "Tmux/Control.lean:188",
+          "Tmux/Control.lean:134",
+          "Tmux/Control.lean:123",
+          "Tmux/Format.lean:128"
         ],
         "reviewed": true,
         "scope": null,
@@ -1009,11 +1460,10 @@
       {
         "command": "list-panes",
         "evidence": [
-          "Tmux/Control.lean:131",
-          "Tmux/Connection.lean:60",
-          "Tmux/Connection.lean:37",
-          "Tmux/Connection.lean:18",
-          "Tmux/Format.lean:81"
+          "Tmux/Control.lean:188",
+          "Tmux/Control.lean:133",
+          "Tmux/Control.lean:123",
+          "Tmux/Format.lean:127"
         ],
         "reviewed": true,
         "scope": "server",
@@ -1022,11 +1472,10 @@
       {
         "command": "list-sessions",
         "evidence": [
+          "Tmux/Control.lean:188",
           "Tmux/Control.lean:131",
-          "Tmux/Connection.lean:60",
-          "Tmux/Connection.lean:35",
-          "Tmux/Connection.lean:18",
-          "Tmux/Format.lean:79"
+          "Tmux/Control.lean:123",
+          "Tmux/Format.lean:125"
         ],
         "reviewed": true,
         "scope": null,
@@ -1035,24 +1484,99 @@
       {
         "command": "list-windows",
         "evidence": [
-          "Tmux/Control.lean:131",
-          "Tmux/Connection.lean:60",
-          "Tmux/Connection.lean:36",
-          "Tmux/Connection.lean:18",
-          "Tmux/Format.lean:80"
+          "Tmux/Control.lean:188",
+          "Tmux/Control.lean:132",
+          "Tmux/Control.lean:123",
+          "Tmux/Format.lean:126"
         ],
         "reviewed": true,
         "scope": "server",
         "when": "after a change on a snapshot attachment"
       }
     ],
+    "Tmux.Control.renameSession": [
+      {
+        "command": "rename-session",
+        "evidence": [
+          "Tmux/Control.lean:297",
+          "Tmux/Command.lean:464",
+          "Tmux/Command.lean:456",
+          "Tmux/Control.lean:252"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "Tmux.Control.renameWindow": [
+      {
+        "command": "rename-window",
+        "evidence": [
+          "Tmux/Control.lean:315",
+          "Tmux/Command.lean:472",
+          "Tmux/Command.lean:456",
+          "Tmux/Control.lean:252"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "Tmux.Control.resizePane": [
+      {
+        "command": "resize-pane",
+        "evidence": [
+          "Tmux/Control.lean:343",
+          "Tmux/Command.lean:431",
+          "Tmux/Control.lean:252"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "Tmux.Control.selectLayout": [
+      {
+        "command": "select-layout",
+        "evidence": [
+          "Tmux/Control.lean:362",
+          "Tmux/Command.lean:456",
+          "Tmux/Control.lean:252"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "Tmux.Control.selectPane": [
+      {
+        "command": "select-pane",
+        "evidence": [
+          "Tmux/Control.lean:338",
+          "Tmux/Command.lean:484",
+          "Tmux/Command.lean:456",
+          "Tmux/Control.lean:252"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "Tmux.Control.selectWindow": [
+      {
+        "command": "select-window",
+        "evidence": [
+          "Tmux/Control.lean:320",
+          "Tmux/Command.lean:476",
+          "Tmux/Command.lean:456",
+          "Tmux/Control.lean:252"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
     "Tmux.Control.sendKeys": [
       {
         "command": "send-keys",
         "evidence": [
-          "Tmux/Control.lean:209",
-          "Tmux/Command.lean:266",
-          "Tmux/Control.lean:191"
+          "Tmux/Control.lean:391",
+          "Tmux/Command.lean:427",
+          "Tmux/Control.lean:252"
         ],
         "reviewed": true,
         "scope": null
@@ -1062,9 +1586,9 @@
       {
         "command": "send-keys",
         "evidence": [
-          "Tmux/Control.lean:204",
-          "Tmux/Command.lean:261",
-          "Tmux/Control.lean:191"
+          "Tmux/Control.lean:386",
+          "Tmux/Command.lean:422",
+          "Tmux/Control.lean:252"
         ],
         "reviewed": true,
         "scope": null
@@ -1074,7 +1598,7 @@
       {
         "command": "refresh-client",
         "evidence": [
-          "Tmux/Control.lean:243"
+          "Tmux/Control.lean:423"
         ],
         "reviewed": true,
         "scope": null
@@ -1084,9 +1608,79 @@
       {
         "command": "select-pane",
         "evidence": [
-          "Tmux/Control.lean:199",
-          "Tmux/Command.lean:99",
-          "Tmux/Control.lean:191"
+          "Tmux/Control.lean:381",
+          "Tmux/Command.lean:118",
+          "Tmux/Control.lean:252"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "Tmux.Control.snapshot": [
+      {
+        "command": "list-clients",
+        "evidence": [
+          "Tmux/Control.lean:163",
+          "Tmux/Control.lean:134",
+          "Tmux/Control.lean:123",
+          "Tmux/Format.lean:128"
+        ],
+        "reviewed": true,
+        "scope": null
+      },
+      {
+        "command": "list-panes",
+        "evidence": [
+          "Tmux/Control.lean:163",
+          "Tmux/Control.lean:133",
+          "Tmux/Control.lean:123",
+          "Tmux/Format.lean:127"
+        ],
+        "reviewed": true,
+        "scope": "server"
+      },
+      {
+        "command": "list-sessions",
+        "evidence": [
+          "Tmux/Control.lean:163",
+          "Tmux/Control.lean:131",
+          "Tmux/Control.lean:123",
+          "Tmux/Format.lean:125"
+        ],
+        "reviewed": true,
+        "scope": null
+      },
+      {
+        "command": "list-windows",
+        "evidence": [
+          "Tmux/Control.lean:163",
+          "Tmux/Control.lean:132",
+          "Tmux/Control.lean:123",
+          "Tmux/Format.lean:126"
+        ],
+        "reviewed": true,
+        "scope": "server"
+      }
+    ],
+    "Tmux.Control.splitPane": [
+      {
+        "command": "split-window",
+        "evidence": [
+          "Tmux/Control.lean:327",
+          "Tmux/Command.lean:400",
+          "Tmux/Control.lean:259"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "Tmux.Control.swapPane": [
+      {
+        "command": "swap-pane",
+        "evidence": [
+          "Tmux/Control.lean:351",
+          "Tmux/Command.lean:490",
+          "Tmux/Control.lean:252"
         ],
         "reviewed": true,
         "scope": null
@@ -1096,7 +1690,8 @@
       {
         "command": "display-message",
         "evidence": [
-          "Tmux/Control.lean:173"
+          "Tmux/Control.lean:245",
+          "Tmux/Control.lean:230"
         ],
         "reviewed": true,
         "scope": null
@@ -1104,12 +1699,60 @@
     ],
     "Tmux.Plan.run": [
       {
+        "command": "clear-history",
+        "evidence": [
+          "Tmux/Plan.lean:114",
+          "Tmux/Plan.lean:99",
+          "Tmux/Plan.lean:82",
+          "Tmux/Command.lean:452"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "when the plan reaches a clear step"
+      },
+      {
+        "command": "pipe-pane",
+        "evidence": [
+          "Tmux/Plan.lean:114",
+          "Tmux/Plan.lean:99",
+          "Tmux/Plan.lean:84",
+          "Tmux/Command.lean:496"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "when the plan reaches a pipe step"
+      },
+      {
+        "command": "resize-pane",
+        "evidence": [
+          "Tmux/Plan.lean:114",
+          "Tmux/Plan.lean:99",
+          "Tmux/Plan.lean:80",
+          "Tmux/Command.lean:431"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "when the plan reaches a resize step"
+      },
+      {
+        "command": "respawn-pane",
+        "evidence": [
+          "Tmux/Plan.lean:114",
+          "Tmux/Plan.lean:99",
+          "Tmux/Plan.lean:81",
+          "Tmux/Command.lean:448"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "when the plan reaches a respawn step"
+      },
+      {
         "command": "select-pane",
         "evidence": [
-          "Tmux/Plan.lean:102",
-          "Tmux/Plan.lean:87",
-          "Tmux/Plan.lean:70",
-          "Tmux/Command.lean:99"
+          "Tmux/Plan.lean:114",
+          "Tmux/Plan.lean:99",
+          "Tmux/Plan.lean:77",
+          "Tmux/Command.lean:118"
         ],
         "reviewed": true,
         "scope": null,
@@ -1118,12 +1761,12 @@
       {
         "command": "send-keys",
         "evidence": [
-          "Tmux/Plan.lean:102",
-          "Tmux/Plan.lean:87",
-          "Tmux/Plan.lean:71",
-          "Tmux/Command.lean:261",
-          "Tmux/Plan.lean:72",
-          "Tmux/Command.lean:266"
+          "Tmux/Plan.lean:114",
+          "Tmux/Plan.lean:99",
+          "Tmux/Plan.lean:78",
+          "Tmux/Command.lean:422",
+          "Tmux/Plan.lean:79",
+          "Tmux/Command.lean:427"
         ],
         "reviewed": true,
         "scope": null,
@@ -1132,10 +1775,10 @@
       {
         "command": "split-window",
         "evidence": [
-          "Tmux/Plan.lean:102",
-          "Tmux/Plan.lean:87",
-          "Tmux/Plan.lean:69",
-          "Tmux/Command.lean:240"
+          "Tmux/Plan.lean:114",
+          "Tmux/Plan.lean:99",
+          "Tmux/Plan.lean:76",
+          "Tmux/Command.lean:400"
         ],
         "reviewed": true,
         "scope": null,
@@ -1146,11 +1789,11 @@
       {
         "command": "list-clients",
         "evidence": [
-          "Tmux/Connection.lean:116",
-          "Tmux/Connection.lean:71",
-          "Tmux/Connection.lean:38",
+          "Tmux/Connection.lean:178",
+          "Tmux/Connection.lean:133",
+          "Tmux/Connection.lean:44",
           "Tmux/Connection.lean:18",
-          "Tmux/Format.lean:82"
+          "Tmux/Format.lean:128"
         ],
         "reviewed": true,
         "scope": null
@@ -1158,11 +1801,11 @@
       {
         "command": "list-panes",
         "evidence": [
-          "Tmux/Connection.lean:116",
-          "Tmux/Connection.lean:71",
-          "Tmux/Connection.lean:37",
+          "Tmux/Connection.lean:178",
+          "Tmux/Connection.lean:133",
+          "Tmux/Connection.lean:43",
           "Tmux/Connection.lean:18",
-          "Tmux/Format.lean:81"
+          "Tmux/Format.lean:127"
         ],
         "reviewed": true,
         "scope": "server"
@@ -1170,11 +1813,11 @@
       {
         "command": "list-sessions",
         "evidence": [
-          "Tmux/Connection.lean:116",
-          "Tmux/Connection.lean:71",
-          "Tmux/Connection.lean:35",
+          "Tmux/Connection.lean:178",
+          "Tmux/Connection.lean:133",
+          "Tmux/Connection.lean:41",
           "Tmux/Connection.lean:18",
-          "Tmux/Format.lean:79"
+          "Tmux/Format.lean:125"
         ],
         "reviewed": true,
         "scope": null
@@ -1182,11 +1825,11 @@
       {
         "command": "list-windows",
         "evidence": [
-          "Tmux/Connection.lean:116",
-          "Tmux/Connection.lean:71",
-          "Tmux/Connection.lean:36",
+          "Tmux/Connection.lean:178",
+          "Tmux/Connection.lean:133",
+          "Tmux/Connection.lean:42",
           "Tmux/Connection.lean:18",
-          "Tmux/Format.lean:80"
+          "Tmux/Format.lean:126"
         ],
         "reviewed": true,
         "scope": "server"

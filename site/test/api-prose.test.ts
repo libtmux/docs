@@ -43,13 +43,14 @@ describe('shared API prose blocks', () => {
       { ...model, sources: model.sources!.map((source) => ({ ...source, version })) },
       (symbol) => `/elixir/latest/reference/${symbol.slug}/`,
     )
-    const links = index.docSpans('[Supervisor](supervised-control.html#store-the-handle) [Transport](advanced-execution.html) [Filter](filtering.html) [Recovery](recovery.html)')
+    const links = index.docSpans('[Supervisor](supervised-control.html#store-the-handle) [Transport](advanced-execution.html) [Filter](filtering.html) [Recovery](recovery.html) [Hooks](LibTmux.Server.html#module-one-shot-read-hooks)')
       .filter((span) => span.kind === 'link').map((span) => span.href)
     expect(links).toEqual([
       '/elixir/latest/guides/supervised-control/#store-the-handle',
       '/elixir/latest/guides/advanced-execution/',
       '/elixir/latest/guides/filtering/',
       'https://libtmux.hexdocs.pm/0.1.3/recovery.html',
+      'https://libtmux.hexdocs.pm/0.1.3/LibTmux.Server.html#module-one-shot-read-hooks',
     ])
   })
 
@@ -488,7 +489,7 @@ describe('the capability directory of Erlang, OCaml, Common Lisp, Raku, Perl and
   const OWNERS: { port: string; id: string; rows: number; refs?: number }[] = [
     { port: 'erlang', id: 'tmux_server', rows: 8 },
     { port: 'erlang', id: 'tmux_session', rows: 3, refs: 12 },
-    { port: 'erlang', id: 'tmux_window', rows: 3, refs: 12 },
+    { port: 'erlang', id: 'tmux_window', rows: 3, refs: 15 },
     { port: 'erlang', id: 'tmux_pane', rows: 7, refs: 35 },
     { port: 'ocaml', id: 'Libtmux_unix.Client', rows: 8 },
     { port: 'ocaml', id: 'Libtmux.Session', rows: 5, refs: 13 },

@@ -1636,14 +1636,14 @@
       ]
     },
     {
-      "url": "https://github.com/libtmux/libtmux-lean/tree/db54484e4aace551cafebc2c7baabc75105a164d/Tmux",
+      "url": "https://github.com/libtmux/libtmux-lean/tree/08aa377c34459f5dd146fde3aa7ebd66b4c51ca1/Tmux",
       "kinds": [
         "source"
       ],
       "host": "github",
       "ok": true,
       "status": 200,
-      "requested": "https://github.com/libtmux/libtmux-lean/tree/db54484e4aace551cafebc2c7baabc75105a164d/Tmux",
+      "requested": "https://github.com/libtmux/libtmux-lean/tree/08aa377c34459f5dd146fde3aa7ebd66b4c51ca1/Tmux",
       "identity": "libtmux/libtmux-lean/Tmux",
       "versionChecks": [
         {
@@ -1651,7 +1651,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "lean:libtmux"
       ]
@@ -2784,11 +2784,11 @@
       "status": 200,
       "requested": "https://hex.pm/packages/libtmux",
       "identity": "libtmux",
-      "version": "0.1.5-alpha.3",
+      "version": "0.1.8",
       "repository": "libtmux/libtmux-elixir",
       "versionChecks": [
         {
-          "version": "0.1.3",
+          "version": "0.1.8",
           "source": "libtmux/libtmux-elixir:mix.exs",
           "ports": [
             "elixir"
@@ -2796,7 +2796,7 @@
           "check": "confirmed"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "elixir:libtmux"
       ]
@@ -2815,7 +2815,7 @@
       "repository": "libtmux/libtmux-erlang",
       "versionChecks": [
         {
-          "version": "0.0.1",
+          "version": "0.0.3",
           "source": "libtmux/libtmux-erlang:apps/libtmux_erlang/src/libtmux_erlang.app.src",
           "ports": [
             "erlang"
@@ -2823,7 +2823,7 @@
           "check": "confirmed"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "erlang:libtmux_erlang"
       ]
@@ -3168,10 +3168,10 @@
       "status": 200,
       "requested": "https://libtmux.hexdocs.pm/",
       "identity": "libtmux",
-      "version": "0.1.4",
+      "version": "0.1.8",
       "versionChecks": [
         {
-          "version": "0.1.3",
+          "version": "0.1.8",
           "source": "libtmux/libtmux-elixir:mix.exs",
           "ports": [
             "elixir"
@@ -3179,7 +3179,7 @@
           "check": "confirmed"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "elixir:libtmux"
       ]

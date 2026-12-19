@@ -14,7 +14,7 @@ const page = (path: string) => readFileSync(new URL(`../src/content/docs/ports/$
 // the revision of the API model, so a moved pin fails here until the links follow.
 const INDEXES = [
   { path: 'lean/examples/index.md', repo: 'libtmux-lean', revision: leanModel.revision, programs: 10 },
-  { path: 'erlang/examples/index.md', repo: 'libtmux-erlang', revision: erlangModel.revision, programs: 18 },
+  { path: 'erlang/examples/index.md', repo: 'libtmux-erlang', revision: erlangModel.revision, programs: 22 },
   { path: 'lisp/examples/index.md', repo: 'libtmux-lisp', revision: lispModel.revision, programs: 7 + 4 },
   { path: 'clojure/examples.md', repo: 'libtmux-java', revision: clojureModel.revision, programs: 13 },
   { path: 'ocaml/examples/index.md', repo: 'libtmux-ocaml', revision: ocamlModel.revision, programs: 26 },

@@ -64,7 +64,7 @@
       "to": "(ws:apply-workspace client workspace",
       "ci": {
         "workflow": ".github/workflows/tests.yml",
-        "command": "mise run package-examples"
+        "command": "mise run archive-examples"
       }
     }
   },
