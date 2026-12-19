@@ -3124,6 +3124,13 @@
   },
   {
    "port": "elixir",
+   "symbol": "LibTmux.Program",
+   "page": "/elixir/latest/guides/overview/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "elixir",
    "symbol": "LibTmux.Program.screen/2",
    "page": "/elixir/latest/guides/overview/",
    "title": "Getting started",
@@ -3643,6 +3650,13 @@
   {
    "port": "elixir",
    "symbol": "LibTmux.Tracker",
+   "page": "/elixir/latest/guides/overview/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "elixir",
+   "symbol": "LibTmux.Transport.OneShot",
    "page": "/elixir/latest/guides/overview/",
    "title": "Getting started",
    "section": "guides"
@@ -21905,20 +21919,6 @@
   },
   {
    "port": "rs",
-   "symbol": "libtmux_core.query.fields.TextField.contains",
-   "page": "/rs/latest/concepts/queries/",
-   "title": "Filtering and queries",
-   "section": "concepts"
-  },
-  {
-   "port": "rs",
-   "symbol": "libtmux_core.query.fields.TextField.ends_with",
-   "page": "/rs/latest/concepts/queries/",
-   "title": "Filtering and queries",
-   "section": "concepts"
-  },
-  {
-   "port": "rs",
    "symbol": "libtmux_core.query.fields.TextField.eq_ignore_case",
    "page": "/rs/latest/concepts/queries/",
    "title": "Filtering and queries",
@@ -21927,13 +21927,6 @@
   {
    "port": "rs",
    "symbol": "libtmux_core.query.fields.TextField.regex",
-   "page": "/rs/latest/concepts/queries/",
-   "title": "Filtering and queries",
-   "section": "concepts"
-  },
-  {
-   "port": "rs",
-   "symbol": "libtmux_core.query.fields.TextField.starts_with",
    "page": "/rs/latest/concepts/queries/",
    "title": "Filtering and queries",
    "section": "concepts"
@@ -26616,6 +26609,13 @@
   }
  ],
  "dangling": [
+  {
+   "port": "elixir",
+   "text": "ProcessIdentity",
+   "page": "/elixir/latest/guides/overview/",
+   "line": 368,
+   "why": "not defined in the stated port"
+  },
   {
    "port": "erlang",
    "text": "history.collected",
