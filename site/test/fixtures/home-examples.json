@@ -4,8 +4,8 @@
       "port": "py",
       "page": "home",
       "sourceRepository": "tmux-python/libtmux",
-      "sourceRevision": "38e368c11117fb4aeb2f082d552cd4f210eae06a",
-      "sourceTree": "eee900223a11c00a4b9b0cc6944e7d5a4d503bc8",
+      "sourceRevision": "458a4ef757b900b9891674a456e3184456540ee8",
+      "sourceTree": "4a26635698034cff4c1c9c602b4ee7a698bf35d1",
       "files": [
         {
           "name": "quickstart.py",
@@ -14,7 +14,7 @@
         }
       ],
       "shellRecipe": [
-        "uv venv .venv\nuv pip install --python .venv/bin/python libtmux==0.62.0",
+        "uv venv .venv\nuv pip install --python .venv/bin/python libtmux==0.70.0",
         "unset TMUX TMUX_PANE\nexport ENV=/dev/null BASH_ENV=/dev/null SHELL=/bin/sh\n.venv/bin/python quickstart.py"
       ],
       "expectedOutputs": [

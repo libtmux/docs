@@ -83,12 +83,6 @@ export const OTHER_FLOORS = [
   },
   {
     path: 'site/src/data/home-examples.json',
-    version: '3.2a',
-    near: /Python \d/,
-    why: 'the Python quickstart prerequisites',
-  },
-  {
-    path: 'site/src/data/home-examples.json',
     version: '3.3',
     near: /Elixir \d/,
     why: 'the Elixir quickstart prerequisites; priv/tmux/support.json declares tmux_minimum 3.3',
