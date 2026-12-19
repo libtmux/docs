@@ -2,6 +2,36 @@
   "schemaVersion": 1,
   "conditions": [
     {
+      "port": "py",
+      "symbol": "libtmux.Session.new_window",
+      "command": "select-window",
+      "scope": null,
+      "when": "select_existing finds a window and attach is set",
+      "evidence": [
+        {
+          "at": "src/libtmux/session.py",
+          "has": [
+            "if select_existing:"
+          ],
+          "within": "new_window"
+        },
+        {
+          "at": "src/libtmux/session.py",
+          "has": [
+            "if existing is not None:"
+          ],
+          "within": "new_window"
+        },
+        {
+          "at": "src/libtmux/session.py",
+          "has": [
+            "if attach:"
+          ],
+          "within": "new_window"
+        }
+      ]
+    },
+    {
       "port": "java",
       "symbol": "io.github.libtmux.Pane.Pane.sendKeys",
       "command": "list-panes",
@@ -74,7 +104,7 @@
       "when": "the spec names a first window",
       "evidence": [
         {
-          "at": "src/LibTmux.FSharp/Hierarchy.fs:85",
+          "at": "src/LibTmux.FSharp/Hierarchy.fs:107",
           "has": [
             "match first with"
           ]
@@ -95,7 +125,7 @@
       "when": "the spec has more than one window",
       "evidence": [
         {
-          "at": "src/LibTmux.FSharp/Hierarchy.fs",
+          "at": "src/LibTmux.FSharp/Hierarchy.fs:113",
           "has": [
             "for window in"
           ]
@@ -104,7 +134,8 @@
           "at": "src/LibTmux.FSharp/Hierarchy.fs",
           "has": [
             "created.GetPanesAsync("
-          ]
+          ],
+          "within": "newSession"
         }
       ]
     },
@@ -116,7 +147,7 @@
       "when": "the spec has more than one window",
       "evidence": [
         {
-          "at": "src/LibTmux.FSharp/Hierarchy.fs",
+          "at": "src/LibTmux.FSharp/Hierarchy.fs:113",
           "has": [
             "for window in"
           ]
@@ -125,7 +156,8 @@
           "at": "src/LibTmux.FSharp/Hierarchy.fs",
           "has": [
             "session.CreateWindowAsync("
-          ]
+          ],
+          "within": "newSession"
         }
       ]
     },
@@ -139,7 +171,7 @@
         {
           "at": "src/observation.jl",
           "has": [
-            "if !hub.output_enabled"
+            "hub.output_enabled && return false"
           ]
         },
         {
@@ -175,8 +207,8 @@
           "at": "src/control_io.jl:150"
         },
         {
-          "at": "src/pane_io.jl:64",
-          "through": 86,
+          "at": "src/pane_io.jl:99",
+          "through": 121,
           "has": [
             "function capture_bytes("
           ]
@@ -192,8 +224,8 @@
       "receiver": "Server",
       "evidence": [
         {
-          "at": "src/pane_io.jl:182",
-          "through": 189,
+          "at": "src/pane_io.jl:219",
+          "through": 239,
           "has": [
             "function load_buffer("
           ]
@@ -206,7 +238,7 @@
           "within": "_verify_row_codec"
         },
         {
-          "at": "src/pane_io.jl:185"
+          "at": "src/pane_io.jl:223"
         },
         {
           "at": "src/control_buffers.jl:68",
@@ -226,8 +258,8 @@
       "receiver": "Server",
       "evidence": [
         {
-          "at": "src/acquisition.jl:218",
-          "through": 247,
+          "at": "src/acquisition.jl:415",
+          "through": 445,
           "has": [
             "function snapshot("
           ]
@@ -240,7 +272,7 @@
           "within": "_verify_row_codec"
         },
         {
-          "at": "src/acquisition.jl:227"
+          "at": "src/acquisition.jl:425"
         },
         {
           "at": "src/control_io.jl:238",
@@ -276,8 +308,8 @@
           "at": "src/control_io.jl:112"
         },
         {
-          "at": "src/pane_io.jl:64",
-          "through": 86,
+          "at": "src/pane_io.jl:99",
+          "through": 121,
           "has": [
             "function capture_bytes("
           ]
@@ -309,8 +341,8 @@
           "at": "src/control_buffers.jl:96"
         },
         {
-          "at": "src/pane_io.jl:192",
-          "through": 208,
+          "at": "src/pane_io.jl:242",
+          "through": 258,
           "has": [
             "function save_buffer("
           ]
@@ -339,8 +371,8 @@
           ]
         },
         {
-          "at": "src/pane_io.jl:64",
-          "through": 86,
+          "at": "src/pane_io.jl:99",
+          "through": 121,
           "has": [
             "function capture_bytes("
           ]
@@ -356,8 +388,8 @@
       "receiver": "Server",
       "evidence": [
         {
-          "at": "src/configuration.jl:343",
-          "through": 359,
+          "at": "src/configuration.jl:828",
+          "through": 844,
           "has": [
             "function get_environment("
           ]
@@ -369,11 +401,11 @@
           ]
         },
         {
-          "at": "src/configuration.jl:353"
+          "at": "src/configuration.jl:838"
         },
         {
-          "at": "src/control_options.jl:413",
-          "through": 429,
+          "at": "src/control_options.jl:405",
+          "through": 421,
           "has": [
             "function get_environment("
           ]
@@ -388,7 +420,7 @@
       "when": "a session exists",
       "evidence": [
         {
-          "at": "src/acquisition.jl:128",
+          "at": "src/acquisition.jl:172",
           "has": [
             "isempty(ss)"
           ]
@@ -409,6 +441,36 @@
       ]
     },
     {
+      "port": "julia",
+      "symbol": "LibTmux.wait_for_text",
+      "command": "run-shell",
+      "scope": null,
+      "when": "on a Server or ScreenWatch, not a stream",
+      "evidence": [
+        {
+          "at": "src/screen_wait.jl",
+          "has": [
+            "\"run-shell\","
+          ],
+          "within": "_screen_read"
+        },
+        {
+          "at": "src/screen_wait.jl",
+          "has": [
+            "read = _screen_read(screen)"
+          ],
+          "within": "wait_for_text"
+        },
+        {
+          "at": "src/waits.jl",
+          "has": [
+            "_wait_for_output("
+          ],
+          "within": "wait_for_text"
+        }
+      ]
+    },
+    {
       "port": "swift",
       "symbol": "Server.resize(_:width:height:)",
       "command": "resize-pane",
@@ -422,9 +484,30 @@
           ]
         },
         {
-          "at": "Sources/LibTmux/Mutations.swift:71",
+          "at": "Sources/LibTmux/Mutations.swift:72",
           "has": [
             "expectSuccess("
+          ]
+        }
+      ]
+    },
+    {
+      "port": "swift",
+      "symbol": "Server.breakPane(_:from:named:)",
+      "command": "list-windows",
+      "scope": "server",
+      "when": "break-pane prints no window ID",
+      "evidence": [
+        {
+          "at": "Sources/LibTmux/Creation.swift",
+          "has": [
+            "if reply.standardOutput.isEmpty, let reread { return try await reread() }"
+          ]
+        },
+        {
+          "at": "Sources/LibTmux/Navigation.swift",
+          "has": [
+            "let rows = try await self.windowListingRows()"
           ]
         }
       ]
@@ -884,6 +967,150 @@
           "at": "unix/streaming.ml",
           "has": [
             "if fresh && raw \"refresh-client\""
+          ]
+        }
+      ]
+    },
+    {
+      "port": "rs",
+      "symbol": "libtmux.tokio.Server.delete_buffer",
+      "command": "delete-buffer",
+      "scope": null,
+      "when": "except before tmux 3.4",
+      "evidence": [
+        {
+          "at": "crates/libtmux/src/tokio/server/operations.rs",
+          "has": [
+            "Command::buffer(\"delete-buffer\", Some(name.as_ref()))"
+          ],
+          "within": "delete_buffer"
+        },
+        {
+          "at": "crates/libtmux-core/src/command.rs",
+          "has": [
+            "Some(bytes) => command.arg(\"-b\")"
+          ],
+          "within": "buffer"
+        },
+        {
+          "at": "crates/libtmux-core/src/driver/feature_policy.rs",
+          "has": [
+            "if native(name, b\"delete-buffer\", b\"deleteb\", 3) {"
+          ],
+          "within": "require"
+        },
+        {
+          "at": "crates/libtmux-core/src/driver/feature_policy.rs",
+          "has": [
+            "version.require(\"exact named-buffer deletion\", BUFFER_DELETE_NAMED.since)?;"
+          ],
+          "within": "require"
+        },
+        {
+          "at": "crates/libtmux-core/src/driver/capabilities.rs",
+          "has": [
+            "pub(crate) const BUFFER_DELETE_NAMED: Capability = Capability {",
+            "since: since::NAMED_BUFFER_IDENTITY,"
+          ],
+          "span": 5
+        },
+        {
+          "at": "crates/libtmux-core/src/version.rs",
+          "has": [
+            "pub const NAMED_BUFFER_IDENTITY: ReleaseVersion =",
+            "ReleaseVersion::new(3, 4, ReleaseSuffix::FINAL)"
+          ],
+          "span": 2
+        },
+        {
+          "at": "crates/libtmux/src/tokio/command.rs",
+          "has": [
+            "crate::tokio::internal::feature_policy::require(command, version)?;"
+          ],
+          "within": "require_features"
+        },
+        {
+          "at": "crates/libtmux/src/tokio/internal/support/versions.rs",
+          "has": [
+            "request.require_features(&version)?;"
+          ]
+        },
+        {
+          "at": "crates/libtmux-core/src/version.rs",
+          "has": [
+            "pub const MIN_SUPPORTED: ReleaseVersion = ReleaseVersion::new(3, 3, ReleaseSuffix::PATCH_A);"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "rs",
+      "symbol": "libtmux.blocking.Server.delete_buffer",
+      "command": "delete-buffer",
+      "scope": null,
+      "when": "except before tmux 3.4",
+      "evidence": [
+        {
+          "at": "crates/libtmux/src/blocking/server/operations.rs",
+          "has": [
+            "Command::buffer(\"delete-buffer\", Some(name.as_ref()))"
+          ],
+          "within": "delete_buffer"
+        },
+        {
+          "at": "crates/libtmux-core/src/command.rs",
+          "has": [
+            "Some(bytes) => command.arg(\"-b\")"
+          ],
+          "within": "buffer"
+        },
+        {
+          "at": "crates/libtmux-core/src/driver/feature_policy.rs",
+          "has": [
+            "if native(name, b\"delete-buffer\", b\"deleteb\", 3) {"
+          ],
+          "within": "require"
+        },
+        {
+          "at": "crates/libtmux-core/src/driver/feature_policy.rs",
+          "has": [
+            "version.require(\"exact named-buffer deletion\", BUFFER_DELETE_NAMED.since)?;"
+          ],
+          "within": "require"
+        },
+        {
+          "at": "crates/libtmux-core/src/driver/capabilities.rs",
+          "has": [
+            "pub(crate) const BUFFER_DELETE_NAMED: Capability = Capability {",
+            "since: since::NAMED_BUFFER_IDENTITY,"
+          ],
+          "span": 5
+        },
+        {
+          "at": "crates/libtmux-core/src/version.rs",
+          "has": [
+            "pub const NAMED_BUFFER_IDENTITY: ReleaseVersion =",
+            "ReleaseVersion::new(3, 4, ReleaseSuffix::FINAL)"
+          ],
+          "span": 2
+        },
+        {
+          "at": "crates/libtmux/src/blocking/internal/core.rs",
+          "has": [
+            "feature_policy::require_command(member, &version)?;"
+          ]
+        },
+        {
+          "at": "crates/libtmux-core/src/driver/feature_policy.rs",
+          "has": [
+            "require(&command.logical_words().collect::<Vec<_>>(), version)"
+          ],
+          "within": "require_command"
+        },
+        {
+          "at": "crates/libtmux-core/src/version.rs",
+          "has": [
+            "pub const MIN_SUPPORTED: ReleaseVersion = ReleaseVersion::new(3, 3, ReleaseSuffix::PATCH_A);"
           ]
         }
       ]

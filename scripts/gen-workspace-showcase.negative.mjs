@@ -207,11 +207,12 @@ try {
     assert.equal(result.ok, false, `${port}: the edit was accepted`)
     assert.match(result.output, new RegExp(`${port}: no verified cache for `), result.output)
   }
-  refused('go', (data) => { first(data, 'go', (test) => test.via === 'loader').test.via = 'builder' })
-  refused('rs', (data) => { first(data, 'rs', (test) => test.via === 'scheduled').test.via = 'cli' })
+  // Each edit claims a stronger route than the test takes: the loader for a parse, the command for a library call.
+  refused('go', (data) => { first(data, 'go', (test) => test.via === 'library').test.via = 'loader' })
+  refused('rs', (data) => { first(data, 'rs', (test) => test.via === 'library').test.via = 'cli' })
   console.log('ok   a hand-edited via is refused')
   refused('py', (data) => { data.ports.py.examples[0].tests[0].checks += ' Hand edited.' })
-  refused('rs', (data) => { first(data, 'rs', (test) => test.via === 'scheduled').test.checks = 'Runs on every pull request.' })
+  refused('rs', (data) => { first(data, 'rs', (test) => test.via === 'library').test.checks = 'Runs the command on every pull request.' })
   console.log('ok   hand-edited checks text is refused')
   // The JSON tab is converted from the YAML, so a JSON that is not what the YAML converts to is refused.
   refused('go', (data) => { data.ports.go.examples[0].json = data.ports.go.examples[0].json.replace(/"(\w+)":/, '"$1_edited":') })

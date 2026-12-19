@@ -1,7 +1,7 @@
 {
   "generated": "scripts/gen-mcp-protocol.mjs",
   "repo": "libtmux/libtmux-java",
-  "revision": "fe25ff5ede445f0423d490dc6657c4d50dfac68d",
+  "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
   "selection": {
     "LIBTMUX_TOOLSETS": "inspect,manage,execute,teardown"
   },

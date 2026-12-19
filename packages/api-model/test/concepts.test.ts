@@ -27,9 +27,11 @@ for (const port of PORTS) {
 describe('concept map', () => {
   it.runIf(models.size)('workspace concepts stay within the workspace product', () => {
     for (const id of ['workspace-description', 'build-workspace', 'freeze-workspace']) {
-      for (const [port, publicId] of Object.entries(CONCEPTS[id].symbols)) {
+      for (const [port, binding] of Object.entries(CONCEPTS[id].symbols)) {
         const model = models.get(port)
         if (!model) continue
+        // A Rust binding written before the model named each crate resolves as the reference resolves it.
+        const publicId = conceptTarget(CONCEPTS[id], port, model.symbols) ?? binding
         const symbol = model.symbols.find((entry) => (entry.publicId ?? entry.id) === publicId)
         expect(symbol?.product, `${id} ${port}: ${publicId}`).toBe('workspace')
       }
@@ -71,9 +73,10 @@ describe('concept map', () => {
   })
 
   it.runIf(models.size)('live workspace export takes a session rather than a description', () => {
-    for (const [port, publicId] of Object.entries(CONCEPTS['freeze-workspace'].symbols)) {
+    for (const [port, binding] of Object.entries(CONCEPTS['freeze-workspace'].symbols)) {
       const model = models.get(port)
       if (!model) continue
+      const publicId = conceptTarget(CONCEPTS['freeze-workspace'], port, model.symbols) ?? binding
       const symbol = model.symbols.find((entry) => (entry.publicId ?? entry.id) === publicId)
       expect(symbol?.signatures.some((signature) =>
         signature.params.some((parameter) => /\bSession\b/.test(parameter.type ?? '')),

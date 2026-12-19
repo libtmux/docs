@@ -20,16 +20,16 @@ requires exactly one target.
 
 These are independent programs with imports, assertions, and cleanup. Each
 creates a private tmux server, runs `cat` in its panes to keep them alive, and
-stops its server before exiting. They require Bun 1.4.2 or newer, tmux 3.3a
+stops its server before exiting. They require Bun 1.4.5 or newer, tmux 3.3a
 or newer, and a Unix environment. You do not need an existing tmux session.
 
 In an empty directory, save this file as `package.json`:
 
 ```json title="package.json"
-{"type":"module","private":true,"dependencies":{"libtmux":"0.1.2"}}
+{"type":"module","private":true,"dependencies":{"libtmux":"0.1.9"}}
 ```
 
-Install `libtmux` 0.1.2 from npm ([source](https://github.com/libtmux/libtmux-ts/tree/9a6b695471fbb77ac1e494b879ee9bc59adc201d)):
+Install `libtmux` 0.1.9 from npm ([source](https://github.com/libtmux/libtmux-ts/tree/4739ae12ee6538429c0999ade354fe021e5594c8)):
 
 ```console
 $ bun install

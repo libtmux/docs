@@ -130,7 +130,8 @@ describe('Lean capability tables', () => {
     const cells = (id: string) => rules.find((rule) => rule.id === id)!.cells
     expect(rules).toHaveLength(15)
     const v = leanReleases.indexOf('3.7')
-    expect(cells('control-mode').slice(v - 1, v + 2)).toEqual(['refused', 'allowed', 'allowed'])
+    expect(cells('control-pane-off').slice(v - 1, v + 2)).toEqual(['refused', 'allowed', 'allowed'])
+    expect(cells('control-mode').every((cell) => cell === 'allowed')).toBe(true)
     expect(cells('break-pane-misnames-windows').slice(v - 1, v + 2)).toEqual(['unaffected', 'refused', 'unaffected'])
     expect(cells('layout-json').slice(-3)).toEqual(['refused', 'allowed', 'allowed'])
   })

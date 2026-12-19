@@ -566,7 +566,7 @@ export function measureMemberBodies(page) {
 const MEMBER_BODY_PAGES = [
   ['py/v0.46.2/workspace/reference/tmuxp-workspace-builder-classicworkspacebuilder/', 'div.gp-sphinx-api-examples'],
   ['java/latest/workspace/reference/io-github-libtmux-workspace-workspacebuilder-workspacebuilder/', 'div.gp-sphinx-api-description'],
-  ['go/latest/reference/tmux-window-setotherpanewidth/', 'div.gp-sphinx-api-parameters'],
+  ['go/latest/reference/tmux-windowoptioneditor-setotherpanewidth/', 'div.gp-sphinx-api-parameters'],
   ['julia/latest/reference/libtmux-snapshot-1gv6/', 'div.gp-sphinx-api-methods'],
   ['julia/latest/reference/libtmux-kill_window/', 'div.gp-sphinx-api-description'],
   ['ruby/latest/reference/libtmux-closederror-entity/', 'div.gp-sphinx-api-description'],

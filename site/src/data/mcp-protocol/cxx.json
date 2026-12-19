@@ -1,7 +1,7 @@
 {
   "generated": "scripts/gen-mcp-protocol.mjs",
   "repo": "libtmux/libtmux-cxx",
-  "revision": "166ce2c741d85a037b54990bf7bcaf89dc4efe84",
+  "revision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
   "selection": {
     "LIBTMUX_TOOLSETS": "inspect,manage,execute,teardown"
   },
@@ -28,7 +28,7 @@
     "serverInfo": {
       "name": "libtmux-cxx",
       "title": "libtmux C++ tmux server",
-      "version": "0.1.0"
+      "version": "0.1.2"
     },
     "tools": [
       {
@@ -1054,7 +1054,7 @@
           "readOnlyHint": false,
           "title": "Get tmux session information"
         },
-        "description": "Return one session by stable ID or name. Inspect tmux metadata; accepts no client-supplied executable input.",
+        "description": "Return one session by stable ID or name, with the same client_count and attached fields as list_sessions. Inspect tmux metadata; accepts no client-supplied executable input.",
         "inputSchema": {
           "additionalProperties": false,
           "properties": {
@@ -1462,7 +1462,7 @@
           "readOnlyHint": false,
           "title": "List tmux sessions"
         },
-        "description": "List stable session IDs, names, paths, and client counts. Inspect tmux metadata; accepts no client-supplied executable input.",
+        "description": "List session IDs, names, paths, window counts, and client counts. attached is true when client_count is positive. Inspect tmux metadata; accepts no client-supplied executable input.",
         "inputSchema": {
           "additionalProperties": false,
           "properties": {},
@@ -2085,7 +2085,7 @@
           "readOnlyHint": false,
           "title": "Run a shell command in a tmux pane"
         },
-        "description": "Require one live configured pane, outside human-owned mode and running a supported POSIX foreground shell, then send one command and return output after its private completion boundary. The library's literal-command checks do not read a command nested in a string tmux parses itself, such as an if-shell body. Run a shell command in a pane with your user's permissions.",
+        "description": "Require one live configured pane, outside human-owned mode and running a supported POSIX foreground shell. A blank pane still reporting tmux gets up to 500 ms to start its shell, capped by timeoutMs, before any input. Then send one command and return output after its private completion boundary. The library's literal-command checks do not read a command nested in a string tmux parses itself, such as an if-shell body. Run a shell command in a pane with your user's permissions.",
         "inputSchema": {
           "additionalProperties": false,
           "properties": {

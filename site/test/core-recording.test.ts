@@ -56,7 +56,12 @@ describe('the Go recording of the landing page program', () => {
     expect(changes('select-window')).toEqual(['select-window'])
     expect(step('snapshot').returned).toEqual({ sessions: 1, windows: 2, panes: 3 })
     expect(changes('snapshot'), 'a snapshot only reads').toEqual([])
-    expect(step('kill').commands.at(-1)).toMatchObject({ tmux: 'kill-server', mutates: true, exit: 0 })
+    const kill = step('kill').commands.filter((command) => command.role === 'command')
+    expect(kill[0]).toMatchObject({ tmux: 'kill-server', mutates: true, exit: 0 })
+    // Kill returns once nothing answers at the socket, so a read follows kill-server and finds no server.
+    expect(kill.length, 'Kill waits until the socket refuses a connection').toBeGreaterThan(1)
+    for (const probe of kill.slice(1)) expect(probe).toMatchObject({ tmux: 'list-sessions', mutates: false })
+    expect(kill.at(-1)).toMatchObject({ exit: 1, stderr: expect.stringContaining('no server running') })
     expect(step('kill').returned).toBeNull()
   })
 
@@ -171,6 +176,12 @@ describe('the markers the recorder puts in a copy of the program', () => {
     }
   })
 
+  it('come after the block of an if whose condition goes on past the call', () => {
+    const code = 'func stop() {\n\tif err := server.Kill(\n\t\tctx,\n\t); err != nil &&\n\t\t!quiet(err) {\n\t\treturn\n\t}\n\tdone()\n}'
+    const step = { ...GO_RECIPES['typed-graph'].steps[0]!, id: 'kill', anchor: 'server.Kill(', value: 'nil' }
+    expect(instrumentGo(code, [step]).split('\n').slice(6, 9)).toEqual(['\t}', '\tdocsMark("kill", nil) // docs:mark', '\tdone()'])
+  })
+
   it('refuse a step whose anchor is not on exactly one line', () => {
     expect(() => instrumentGo(program, [{ ...GO_RECIPES['typed-graph'].steps[0]!, anchor: 'err != nil' }])).toThrow(/not on exactly one line/)
     expect(() => instrumentGo(program, [{ ...GO_RECIPES['typed-graph'].steps[0]!, anchor: 'nothing.Here(' }])).toThrow(/not on exactly one line/)
@@ -179,8 +190,8 @@ describe('the markers the recorder puts in a copy of the program', () => {
 
 const source = (key: string) => json('example-sources.json')[key]
 const CAPABILITIES = [
-  ['watch', 'go:examples/control-mode-subscribe/main.go', ['new-server', 'new-session', 'open', 'rename', 'next-1', 'next-2', 'subscribe', 'new-window', 'next-change-1', 'next-change-2', 'kill']],
-  ['run-applications', 'go:examples/run-to-completion/main.go', ['new-server', 'new-session', 'run', 'start', 'stream', 'kill']],
+  ['watch', 'go:examples/control-mode-subscribe/main.go', ['new-server', 'new-session', 'open', 'rename', 'next-1', 'next-2', 'subscribe', 'new-window', 'next-change-1', 'next-change-2', 'kill', 'kill-server']],
+  ['run-applications', 'go:examples/run-to-completion/main.go', ['new-server', 'new-session', 'capability', 'run', 'start', 'observe', 'send-live', 'read', 'close-observation', 'stop', 'wait-stopped', 'start-reader', 'wait-canceled', 'send-input', 'send-eof', 'wait-input', 'kill', 'kill-server']],
 ] as const
 
 describe.each(CAPABILITIES)('the Go recording of %s', (id, key, ids) => {

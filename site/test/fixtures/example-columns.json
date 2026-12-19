@@ -25,7 +25,7 @@
   "ports/go/concepts/queries.md": 15,
   "ports/go/concepts/server-session-window-pane.md": 7,
   "ports/go/concepts/transports.md": 1,
-  "ports/go/concepts/workspaces.md": 5,
+  "ports/go/concepts/workspaces.md": 4,
   "ports/go/examples/capture-pane-output.md": 1,
   "ports/go/mcp/examples/inspect-sessions.md": 7,
   "ports/go/mcp/examples/run-command.md": 9,

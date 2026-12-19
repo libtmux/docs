@@ -55,8 +55,14 @@ export interface ExitEvidence {
   contains: Alternatives
 }
 
+/** The events the showcase can claim a step runs on. */
+const CLAIMABLE = ['pull_request', 'push'] as const
+type ClaimedEvent = (typeof CLAIMABLE)[number]
+
 type MatrixCell = Readonly<Record<string, string>>
-type MatrixEvents = Readonly<Partial<Record<'pull_request' | 'push', readonly MatrixCell[]>>>
+/** A cell as the plan wrote it. A list value, such as a group's modules, holds one item per run. */
+type MatrixRow = Readonly<Record<string, string | readonly string[]>>
+type MatrixEvents = Readonly<Partial<Record<ClaimedEvent, readonly MatrixRow[]>>>
 
 interface MatrixProof {
   revision: string
@@ -90,12 +96,29 @@ export interface CapabilityEntry {
     where?: string
     /**
      * The output of a job this one needs that gates it, such as `run_cells`
-     * for `needs.plan.outputs.run_cells == 'true'`. It is the only job-level
+     * for `needs.plan.outputs.run_cells == 'true'`, or the matrix output for
+     * `needs.plan.outputs.test-groups != '[]'`. It is the only job-level
      * `if` the check accepts, and the plan job must publish it from a step.
      */
     planOutput?: string
-    /** The required job's planned matrix output and the cell that runs this example. */
-    matrix?: { output: string; cell: MatrixCell }
+    /**
+     * The required job's planned matrix output and the cell that runs this
+     * example. `axis` names the matrix key the output fills, such as `group`
+     * for `group: ${{ fromJSON(needs.plan.outputs.test-groups) }}`; without it
+     * the output is the whole matrix. Within an axis, a cell value matches a
+     * list the plan wrote when the list holds it, and the step must then run
+     * the command in that item's directory, which `where` names.
+     */
+    matrix?: { output: string; cell: MatrixCell; axis?: string }
+    /**
+     * The events the check proves the step runs on, when the job is gated on
+     * what changed: `["push"]` for a job that a path filter or a plan can skip
+     * on a pull request. The workflow must trigger on each with no path or
+     * type filter, and the job's `if` must be true on each, read by
+     * `gateHolds`. Without it, the job's only `if` may be a plan flag, and a
+     * planned matrix must hold the cell on push and pull_request both.
+     */
+    events?: readonly ClaimedEvent[]
   }
   /** Why a wrong exit status or missing expected output fails the CI run. At least one. */
   checkedBy: readonly ExitEvidence[]
@@ -131,8 +154,8 @@ export function validateCapability(entry: Partial<CapabilityEntry>): string[] {
   if (entry.revision !== undefined && !/^[a-f0-9]{40}$/.test(entry.revision)) problems.push('names an invalid source revision')
   if (entry.setup !== undefined && !/^[\w.-]+(?:\/[\w.-]+)+\.md$/.test(entry.setup)) problems.push('names no setup guide')
   if (entry.ci?.matrix) {
-    const { output, cell } = entry.ci.matrix
-    if (!entry.revision || !/^[\w-]+$/.test(output) || !Object.keys(cell).length ||
+    const { output, cell, axis } = entry.ci.matrix
+    if (!entry.revision || !/^[\w-]+$/.test(output) || (axis !== undefined && !/^[\w-]+$/.test(axis)) || !Object.keys(cell).length ||
         Object.entries(cell).some(([key, value]) => !/^[\w-]+$/.test(key) || !value.trim())) {
       problems.push('names no revision-bound matrix cell')
     }
@@ -145,6 +168,10 @@ export function validateCapability(entry: Partial<CapabilityEntry>): string[] {
   for (const item of entry.checkedBy ?? []) if (blank(item.file) || blank(item.contains)) problems.push('records evidence with no file or text')
   if (entry.tmux !== undefined && !/^\d+\.\d+[a-z]?\+?$/.test(entry.tmux)) problems.push('expected an exact tmux release such as 3.8 or a minimum such as 3.8+')
   if (entry.ci?.planOutput !== undefined && !/^[A-Za-z_][\w-]*$/.test(entry.ci.planOutput)) problems.push('names a plan output that is not a workflow output name')
+  const events = entry.ci?.events
+  if (events !== undefined && (!events.includes('push') || new Set(events).size !== events.length || events.some((event) => !CLAIMABLE.includes(event)))) {
+    problems.push('claims CI events other than push, or push and pull_request')
+  }
   return problems
 }
 
@@ -364,20 +391,24 @@ export function workflowStep(workflow: string, ci: CapabilityEntry['ci'], events
   const lines = workflow.replaceAll('\r', '').split('\n')
   const job = jobLines(lines, ci.job)
   if (!job) return false
+  if (ci.events && !ci.events.every((event) => triggered(lines, event))) return false
   // A job that may not run, or may fail without failing the workflow, proves nothing.
-  if (job.some((line) => mayNotRun(line) && !plannedRun(lines, job, line, ci))) return false
-  const cell = ci.matrix && plannedMatrixCell(lines, job, ci.job, ci.matrix, events)
-  if (ci.matrix && !cell) return false
+  if (job.some((line) => mayNotRun(line) && !plannedRun(lines, job, line, ci) && !gateHolds(lines, job, line, ci))) return false
+  const planned = ci.matrix && plannedMatrixCell(lines, job, ci.job, ci.matrix, ci.events ?? CLAIMABLE, events)
+  if (ci.matrix && !planned) return false
+  // Each item of a planned list is a directory the step visits, which the caption names.
+  if (planned && planned.each.some(({ value }) => ci.directory !== undefined || ci.where !== value)) return false
   const parsed = jobSteps(job)
   if (!parsed) return false
   const { indent, steps } = parsed
   return steps.some((step) => {
     const stepName = stepKey(indent, step, 'name')
     const directory = stepKey(indent, step, 'working-directory')
-    return !mayNotRunStep(indent, step, cell)
+    return !mayNotRunStep(indent, step, planned ? planned.cell : undefined)
       && (ci.step === undefined || (stepName !== undefined && unquote(stepName) === ci.step))
       && (directory === undefined ? ci.directory === undefined : unquote(directory) === ci.directory)
       && runsCommand(step, ci.command)
+      && (planned ? planned.each : []).every(({ axis, key }) => runsEach(step, axis, key, ci.command))
   })
 }
 
@@ -465,12 +496,21 @@ function alwaysRuns(lines: string[], name: string, path: ReadonlySet<string>): b
  * that can be skipped, or whose flag is not read from a step, can leave the
  * job unrun. So can any other job it needs that has an `if`, is tolerated or
  * needs such a job. Any other condition proves nothing either.
+ *
+ * `needs.<plan>.outputs.<flag> != '[]'` is accepted only when `<flag>` is the
+ * list the job's matrix reads from the same plan and the entry names it as
+ * its matrix output. The matrix proof then shows a planned cell on each
+ * event, so the list is not empty and the job runs.
  */
 function plannedRun(lines: string[], job: string[], condition: string, ci: CapabilityEntry['ci']): boolean {
   const flag = ci.planOutput
   if (!flag || !/^[A-Za-z_][\w-]*$/.test(flag)) return false
-  const match = /^ {4}if:\s*['"]?\$?\{?\{?\s*needs\.([\w-]+)\.outputs\.([\w-]+)\s*==\s*'true'\s*\}?\}?['"]?$/.exec(stripComment(condition).trimEnd())
+  const match = /^ {4}if:\s*['"]?\$?\{?\{?\s*needs\.([\w-]+)\.outputs\.([\w-]+)\s*(==\s*'true'|!=\s*'\[\]')\s*\}?\}?['"]?$/.exec(stripComment(condition).trimEnd())
   if (!match || match[2] !== flag) return false
+  if (match[3]!.startsWith('!=')) {
+    const source = matrixSource(job, ci.matrix?.axis)
+    if (ci.matrix?.output !== flag || !source || source.plan !== match[1] || source.output !== flag) return false
+  }
   return publishesPlanOutput(lines, job, ci.job, match[1]!, flag)
 }
 
@@ -497,31 +537,169 @@ function publishesPlanOutput(lines: string[], job: string[], name: string, plan:
 }
 
 /**
- * A comparison on a matrix value is useful only with a cell the required
- * producer actually plans for both normal CI events.
+ * The plan output a job's matrix reads: `matrix: ${{ fromJSON(needs.<plan>.outputs.<output>) }}`,
+ * or with an axis, `<axis>: ${{ fromJSON(...) }}` directly under `matrix:`. An `include` or
+ * `exclude` beside an axis adds or drops cells the plan did not write, so it proves nothing.
  */
-function plannedMatrixCell(
-  lines: string[], job: string[], name: string, matrix: NonNullable<CapabilityEntry['ci']['matrix']>, events?: MatrixEvents,
-): MatrixCell | undefined {
-  const keys = Object.entries(matrix.cell)
+function matrixSource(job: string[], axis?: string): { plan: string, output: string } | undefined {
   const strategy = job.findIndex((line) => /^ {4}strategy:\s*$/.test(line))
-  if (!keys.length || strategy < 0) return undefined
+  if (strategy < 0) return undefined
   const strategyBody = job.slice(strategy + 1)
   const end = strategyBody.findIndex((line) => /^ {0,4}[^\s#]/.test(line))
-  const source = strategyBody.slice(0, end < 0 ? undefined : end)
-    .map((line) => /^ {6}matrix:\s*\$\{\{\s*fromJSON\(needs\.([\w-]+)\.outputs\.([\w-]+)\)\s*\}\}\s*$/.exec(stripComment(line)))
-    .find(Boolean)
-  if (!source || source[2] !== matrix.output || !publishesPlanOutput(lines, job, name, source[1]!, source[2]!)) return undefined
+  let block = strategyBody.slice(0, end < 0 ? undefined : end).map(stripComment)
+  if (axis !== undefined) {
+    const start = block.findIndex((line) => /^ {6}matrix:\s*$/.test(line))
+    if (start < 0) return undefined
+    const rest = block.slice(start + 1)
+    const stop = rest.findIndex((line) => line.trim() !== '' && !/^ {8}/.test(line))
+    block = rest.slice(0, stop < 0 ? undefined : stop)
+    if (block.some((line) => /^ {8}(?:include|exclude):/.test(line))) return undefined
+  }
+  const key = axis === undefined ? ' {6}matrix' : ` {8}${axis}`
+  const read = new RegExp(`^${key}:\\s*\\$\\{\\{\\s*fromJSON\\(needs\\.([\\w-]+)\\.outputs\\.([\\w-]+)\\)\\s*\\}\\}\\s*$`)
+  const source = block.map((line) => read.exec(line)).find(Boolean)
+  return source ? { plan: source[1]!, output: source[2]! } : undefined
+}
+
+/**
+ * A comparison on a matrix value is useful only with a cell the required
+ * producer actually plans for every event the entry claims, push and
+ * pull_request unless it names its own. `cell` is what a step condition may
+ * test, absent for an axis, whose values sit under the axis key; `each` lists
+ * the cell values found in a planned list.
+ */
+function plannedMatrixCell(
+  lines: string[], job: string[], name: string, matrix: NonNullable<CapabilityEntry['ci']['matrix']>,
+  claimed: readonly ClaimedEvent[], events?: MatrixEvents,
+): { cell?: MatrixCell, each: { axis: string, key: string, value: string }[] } | undefined {
+  const keys = Object.entries(matrix.cell)
+  const source = matrixSource(job, matrix.axis)
+  if (!keys.length || !source || source.output !== matrix.output || !publishesPlanOutput(lines, job, name, source.plan, source.output)) return undefined
+  // Outside an axis a list is not a value a step condition can compare, so only a string matches.
+  const holds = (found: string | readonly string[] | undefined, value: string) =>
+    found === value || (matrix.axis !== undefined && Array.isArray(found) && found.includes(value))
+  const covered = claimed.every((event) =>
+    triggered(lines, event) && events?.[event]?.some((row) => keys.every(([key, value]) => holds(row[key], value))),
+  )
+  if (!covered) return undefined
+  if (matrix.axis === undefined) return { cell: matrix.cell, each: [] }
+  const axis = matrix.axis
+  const listed = (key: string) => claimed.some((event) => events?.[event]?.some((row) => Array.isArray(row[key])))
+  return { each: keys.filter(([key]) => listed(key)).map(([key, value]) => ({ axis, key, value })) }
+}
+
+/**
+ * Whether the workflow runs on every `event` its trigger allows: the event is a key under `on:`, with no `paths`,
+ * `paths-ignore`, `branches-ignore` or `types` filter that could skip one. `branches` and `tags` only say which pushes.
+ */
+function triggered(lines: string[], event: ClaimedEvent): boolean {
   const on = lines.findIndex((line) => /^on:\s*$/.test(line))
-  if (on < 0) return undefined
+  if (on < 0) return false
   const eventLines = lines.slice(on + 1)
   const eventEnd = eventLines.findIndex((line) => /^[^\s#]/.test(line))
   const triggers = eventLines.slice(0, eventEnd < 0 ? undefined : eventEnd)
-  const covered = (['pull_request', 'push'] as const).every((event) =>
-    triggers.some((line) => new RegExp(`^ {2}${event}:`).test(line))
-      && events?.[event]?.some((row) => keys.every(([key, value]) => row[key] === value)),
-  )
-  return covered ? matrix.cell : undefined
+  const start = triggers.findIndex((line) => new RegExp(`^ {2}${event}:`).test(line))
+  if (start < 0) return false
+  const rest = triggers.slice(start + 1)
+  const end = rest.findIndex((line) => /^ {0,2}[^\s#]/.test(line))
+  return !rest.slice(0, end < 0 ? undefined : end).some((line) => /^\s+(?:paths|paths-ignore|branches-ignore|types):/.test(line))
+}
+
+type Truth = boolean | undefined
+
+/**
+ * Whether a job-level `if` is true on every event the entry claims, as GitHub
+ * reads it. It may compare `github.event_name` with a string, and test
+ * `needs.<job>.result == 'success'` of a job it needs, since every job it
+ * needs must always run and a failure there fails the run. `&&`, `||`,
+ * parentheses and `!` before a parenthesis combine them. Any other term is
+ * unknown, so `needs.changes.outputs.ocaml == 'true'` proves nothing on a
+ * pull request, and a condition unknown on a claimed event fails the check.
+ */
+function gateHolds(lines: string[], job: string[], condition: string, ci: CapabilityEntry['ci']): boolean {
+  const written = /^ {4}if:\s*(.+)$/.exec(stripComment(condition).trimEnd())?.[1]
+  if (!ci.events || written === undefined || /^[|>]/.test(written)) return false
+  const needed = neededJobs(job)
+  if (!needed.every((name) => name !== ci.job && alwaysRuns(lines, name, new Set([ci.job])))) return false
+  const expression = written.trim().replace(/^\$\{\{\s*([\s\S]*?)\s*\}\}$/, '$1')
+  return ci.events.every((event) => evaluate(expression, event, needed) === true)
+}
+
+/** A GitHub expression's truth on one event, undefined when a term is unknown or the text is not one the reader parses. */
+function evaluate(expression: string, event: ClaimedEvent, needed: readonly string[]): Truth {
+  const tokens = expression.match(/'(?:[^']|'')*'|&&|\|\||==|!=|[!()]|[A-Za-z_][\w.-]*|\S/g) ?? []
+  let at = 0
+  const fail = (): never => { throw new SyntaxError(expression) }
+  const value = (token: string): string | undefined => {
+    if (token.startsWith("'")) return token.slice(1, -1).replaceAll("''", "'")
+    if (token === 'github.event_name') return event
+    const result = /^needs\.([\w-]+)\.result$/.exec(token)
+    return result && needed.includes(result[1]!) ? 'success' : undefined
+  }
+  const operand = (): string => {
+    const token = tokens[at++]
+    return token !== undefined && /^(?:'|[A-Za-z_])/.test(token) ? token : fail()
+  }
+  const primary = (): Truth => {
+    if (tokens[at] === '(' || (tokens[at] === '!' && tokens[at + 1] === '(')) {
+      const negated = tokens[at] === '!'
+      at += negated ? 2 : 1
+      const inner = or()
+      if (tokens[at++] !== ')') fail()
+      return negated && inner !== undefined ? !inner : inner
+    }
+    const left = operand()
+    // A function call such as always() is no term the reader knows.
+    if (tokens[at] === '(') fail()
+    if (tokens[at] !== '==' && tokens[at] !== '!=') return left === 'true' ? true : left === 'false' ? false : undefined
+    const equal = tokens[at++] === '=='
+    const [a, b] = [value(left), value(operand())]
+    // GitHub compares strings without regard to case.
+    return a === undefined || b === undefined ? undefined : (a.toLowerCase() === b.toLowerCase()) === equal
+  }
+  const and = (): Truth => {
+    let truth = primary()
+    while (tokens[at] === '&&') {
+      at++
+      const next = primary()
+      truth = truth === false || next === false ? false : truth === true && next === true ? true : undefined
+    }
+    return truth
+  }
+  const or = (): Truth => {
+    let truth = and()
+    while (tokens[at] === '||') {
+      at++
+      const next = and()
+      truth = truth === true || next === true ? true : truth === false && next === false ? false : undefined
+    }
+    return truth
+  }
+  try {
+    const truth = or()
+    return at === tokens.length ? truth : undefined
+  } catch {
+    return undefined
+  }
+}
+
+/**
+ * Whether a step's script runs the command in each item of a planned list:
+ * `for <name> in ${{ join(matrix.<axis>.<key>, ' ') }}; do`, then `cd "$<name>"`
+ * and the command after it, before the loop's `done`.
+ */
+function runsEach(step: string[], axis: string, key: string, command: string): boolean {
+  const flat = (text: string) => text.replace(/\s+/g, ' ').trim()
+  const head = new RegExp(`^(\\s*)for (\\w+) in \\$\\{\\{\\s*join\\(matrix\\.${axis}\\.${key},\\s*' '\\)\\s*\\}\\};\\s*do$`)
+  return step.some((line, index) => {
+    const loop = head.exec(stripComment(line).trimEnd())
+    if (!loop) return false
+    const rest = step.slice(index + 1).map((next) => stripComment(next).trimEnd())
+    const end = rest.findIndex((next) => next === `${loop[1]}done`)
+    const body = rest.slice(0, end < 0 ? 0 : end).map((next) => next.trim())
+    const cd = body.indexOf(`cd "$${loop[2]}"`)
+    return cd >= 0 && body.slice(cd + 1).some((next) => flat(next) === flat(command))
+  })
 }
 
 /** Whether a step's `run` holds the command as whole commands, not as a prefix of another or inside a string. */

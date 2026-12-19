@@ -12,7 +12,7 @@ tableOfContents: true
 
 The `test-support` feature exposes `TestServer` and asynchronous wait helpers
 for test suites. The complete examples on this site use the regular
-[`Server`](../../reference/server-server/) object instead: `Server::builder`
+[`Server`](../../reference/libtmux-tokio-server/) object instead: `Server::builder`
 with an explicit private socket, and their own shutdown.
 
 ## Run a complete example

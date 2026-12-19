@@ -32,14 +32,14 @@ launches the stdio server does not need embedding code.
 
 ### Prepare the project
 
-Use Bun 1.4.2 or newer and tmux 3.3a or newer on Unix. Create an empty
+Use Bun 1.4.5 or newer and tmux 3.3a or newer on Unix. Create an empty
 consumer directory:
 
 ```console
 $ mkdir mcp-example && cd mcp-example
 ```
 
-Create the project manifest. It installs `libtmux` and `@libtmux/mcp` 0.1.2 from
+Create the project manifest. It installs `libtmux` and `@libtmux/mcp` 0.1.9 from
 npm. The SDK version matches the MCP package's dependency:
 
 ```json title="package.json"
@@ -47,9 +47,9 @@ npm. The SDK version matches the MCP package's dependency:
   "private": true,
   "type": "module",
   "dependencies": {
-    "libtmux": "0.1.2",
-    "@libtmux/mcp": "0.1.2",
-    "@modelcontextprotocol/sdk": "1.32.1"
+    "libtmux": "0.1.9",
+    "@libtmux/mcp": "0.1.9",
+    "@modelcontextprotocol/sdk": "1.32.2"
   }
 }
 ```
@@ -162,9 +162,9 @@ Use the result's structured session IDs for later tool requests. Check
 `isError` before reading successful output; the
 [tool reference](../tools/list_sessions/) describes its schema.
 
-[Embedded server source](https://github.com/libtmux/libtmux-ts/blob/9a6b695471fbb77ac1e494b879ee9bc59adc201d/packages/mcp/src/server.ts);
-[upstream agent example](https://github.com/libtmux/libtmux-ts/blob/9a6b695471fbb77ac1e494b879ee9bc59adc201d/examples/mcp-agent/mcp-agent.ts);
-[upstream example tests](https://github.com/libtmux/libtmux-ts/blob/9a6b695471fbb77ac1e494b879ee9bc59adc201d/examples/mcp-agent/mcp-agent.test.ts).
+[Embedded server source](https://github.com/libtmux/libtmux-ts/blob/4739ae12ee6538429c0999ade354fe021e5594c8/packages/mcp/src/server.ts);
+[upstream agent example](https://github.com/libtmux/libtmux-ts/blob/4739ae12ee6538429c0999ade354fe021e5594c8/examples/mcp-agent/mcp-agent.ts);
+[upstream example tests](https://github.com/libtmux/libtmux-ts/blob/4739ae12ee6538429c0999ade354fe021e5594c8/examples/mcp-agent/mcp-agent.test.ts).
 
 For declarative application code, see
 [Workspace builder examples](../../workspace/internals/examples/).

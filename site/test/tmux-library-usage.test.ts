@@ -62,7 +62,7 @@ describe('the recorded usage', () => {
   })
 
   it('reads the core lines of a wrapper where the wrapper is pinned when both live in one repository', () => {
-    // F# is pinned at a revision older than the C# model, and cites the C# lines as they read there.
+    // F# is pinned at another revision than the C# model, and cites the C# lines as they read there.
     expect(API_MODELS.fsharp.revision).not.toBe(API_MODELS.csharp.revision)
     expect(viaRevision('fsharp')).toBe(API_MODELS.fsharp.revision)
     // PowerShell lives in its own repository and depends on the C# release, so it cites that release's lines.
@@ -201,8 +201,8 @@ describe('the recorded usage', () => {
     expect(cell('server', 'ruby')).toEqual(expect.arrayContaining(['Async::Server#list_panes', 'LibTmux::Server#list_panes']))
     expect(cell('session', 'ruby')).toEqual(['Session#list_panes'])
     expect(cell('window', 'go')).toEqual(expect.arrayContaining(['Window.SearchPanes', 'Server.Pane']))
-    // A snapshot-based port sends the command in its snapshot call.
-    expect(cell('server', 'ts')).toEqual(['Server.snapshot'])
+    // A snapshot-based port sends the command in its snapshot call, and where a find-or-create reads the server afresh.
+    expect(cell('server', 'ts')).toEqual(['Server.snapshot', 'findOrCreatePane'])
     expect(cell('server', 'lua')).toEqual(['Server:snapshot'])
     // A wrapper stands on the library it calls.
     expect(cell('server', 'powershell')).toEqual(['Get-TmuxPane'])
@@ -228,15 +228,16 @@ describe('the recorded usage', () => {
     expect(cell('server', 'kotlin')).toEqual(['Server.paneFields', 'Server.panes', 'Server.snapshot'])
     // Scala has two handles to one server, and the cell tells them apart.
     expect(cell('server', 'scala')).toEqual(expect.arrayContaining(['cats.Server.panes', 'scaladsl.Server.panes']))
-    // F# builds a session and then lists the panes of the session it made, and not of the server.
-    expect(cell('session', 'fsharp')).toEqual(['newSession'])
-    // tryFindPane reads one pane by id through Server.FindPaneAsync, which lists below tmux 3.3 and asks display-message
-    // from there, and the F# revision supports 3.2a: neither command holds on every release, so none is recorded.
+    // F# builds a session and then lists the panes of the session it made, and not of the server. activePane lists
+    // the panes of its own session through Session.GetActivePaneAsync.
+    expect(cell('session', 'fsharp')).toEqual(['activePane', 'newSession'])
+    // tryFindPane reads one pane by id through Server.FindPaneAsync. The 3.3a floor of the F# revision drops the fallback
+    // that listed with -a, so it asks display-message on every supported release and lists nothing.
     expect(cell('server', 'fsharp')).toBeUndefined()
-    expect(tmuxUsageOf('fsharp', 'LibTmux.FSharp.Server.tryFindPane')).toEqual([])
+    expect(tmuxUsageOf('fsharp', 'LibTmux.FSharp.Server.tryFindPane').map((entry) => entry.command)).toEqual(['display-message'])
     const kotlin = tmuxUsageOf('kotlin', 'io.github.libtmux.kotlin.Server.panes')
     expect(kotlin.find((entry) => entry.command === 'list-panes')!.scopes[0]).toMatchObject({
-      via: { port: 'java', symbol: 'io.github.libtmux.Server.Server.panes', evidence: ['libtmux/src/main/java/io/github/libtmux/Server.java:998'] },
+      via: { port: 'java', symbol: 'io.github.libtmux.Server.Server.panes', evidence: ['libtmux/src/main/java/io/github/libtmux/Server.java:1228'] },
     })
   })
 
@@ -251,7 +252,8 @@ describe('the recorded usage', () => {
 
   it('lists the object that owns the scope before a method that sends the command for its own purpose', () => {
     expect(cell('window', 'py')).toEqual(['Window.panes', 'Window.search_panes', 'Pane.from_pane_id'])
-    expect(cell('session', 'rs')).toEqual(['Session.panes', 'ControlSender.watch_only'])
+    // Rust's blocking and Tokio clients each have the method, and the label names the client.
+    expect(cell('session', 'rs')).toEqual(['blocking.Session.panes', 'tokio.Session.panes', 'blocking.ControlSender.watch_only', 'tokio.ControlSender.watch_only'])
   })
 
   it('lists the ports in the order the site lists them', () => {
@@ -265,7 +267,7 @@ describe('the recorded usage', () => {
   it('keeps a call through a helper with the method and off the command pages', () => {
     const go = tmuxUsageOf('go', 'tmux.Pane.Select').filter((entry) => entry.command === 'list-panes')
     expect(go).toHaveLength(1)
-    expect(go[0].scopes[0]).toMatchObject({ hops: 1, evidence: ['tmux/lookup.go:369', 'tmux/window_pane_topology.go:199'] })
+    expect(go[0].scopes[0]).toMatchObject({ hops: 1, evidence: ['tmux/lookup.go:370', 'tmux/window_pane_topology.go:199'] })
     expect(usage.groups.flatMap((group) => group.ports).flatMap((entry) => entry.links).map((link) => link.symbolId)).not.toContain('tmux.Pane.Select')
   })
 
@@ -339,7 +341,7 @@ describe('a release a library refuses to send on', () => {
   const use = (port: string, symbol: string, command: string) => TMUX_USAGE[port].symbols[symbol]?.find((entry) => entry.command === command)
 
   it('says so on a command that exists on a supported release and that the library will not send there', () => {
-    // Pane.paste and Buffers.delete throw before tmux 3.4, where deleting a named buffer can remove another; java supports 3.2a.
+    // Pane.paste and Buffers.delete throw before tmux 3.4, where deleting a named buffer can remove another; java supports 3.3a.
     const refused = [
       ['java', 'io.github.libtmux.Pane.Pane.paste', ['load-buffer', 'paste-buffer']],
       ['java', 'io.github.libtmux.Buffers.Buffers.delete', ['delete-buffer']],
@@ -358,9 +360,9 @@ describe('a release a library refuses to send on', () => {
       expect(use('go', symbol, command), symbol).toBeDefined()
       expect(use('go', symbol, command)?.when, symbol).toBeUndefined()
     }
-    // run-shell's output is lost on every release from 3.3 until 3.5, which is a range and not two releases.
+    // run-shell's output is lost from 3.3 until 3.5; the library's workaround names the two supported releases in that range.
     for (const [port, symbol] of [['java', 'io.github.libtmux.Shell.Shell.capturing'], ['kotlin', 'io.github.libtmux.kotlin.Shell.capturing'], ['scala', 'io.github.libtmux.scaladsl.cats.Shell.capturing']] as const) {
-      expect(use(port, symbol, 'run-shell')?.when, `${port} ${symbol}`).toBe('except from tmux 3.3 until 3.5')
+      expect(use(port, symbol, 'run-shell')?.when, `${port} ${symbol}`).toBe('except on tmux 3.3a and 3.4')
     }
     // The controls: a method that pastes a buffer that already exists refuses nothing, and a command that tmux itself lacks before a release needs no qualifier.
     expect(use('java', 'io.github.libtmux.Pane.Pane.pasteBuffer', 'paste-buffer')?.when).toBeUndefined()
@@ -404,18 +406,20 @@ describe('a release a library refuses to send on', () => {
     expect(use('ts', 'mcp.server.main', 'start-server')).toBeUndefined()
     expect(use('ts', 'mcp.server.main', 'show-options')).toBeUndefined()
     expect(use('ts', 'mcp.server.main', 'display-message')?.when).toBe('the server is already running')
-    // java: the default launch is the dedicated server, which starts it and reads its metadata; an explicit one only reads it.
+    // java: every launch opens the server it selects without starting one, and reads that server's socket path.
     const main = 'io.github.libtmux.mcp.Main.Main.main'
-    expect(use('java', main, 'start-server')).toMatchObject({ when: 'the launch chooses no socket', reviewed: true })
-    expect(use('java', main, 'start-server')?.evidence[0]).toBe('libtmux-mcp/src/main/java/io/github/libtmux/mcp/LaunchConfiguration.java:106')
+    expect(use('java', main, 'start-server')).toBeUndefined()
+    expect(use('java', main, 'display-message')).toMatchObject({ reviewed: true })
     expect(use('java', main, 'display-message')?.when).toBeUndefined()
-    expect(use('java', main, 'display-message')?.evidence[0]).toBe('libtmux-mcp/src/main/java/io/github/libtmux/mcp/LaunchConfiguration.java:111')
+    expect(use('java', main, 'display-message')?.evidence[0]).toBe('libtmux-mcp/src/main/java/io/github/libtmux/mcp/LaunchConfiguration.java:72')
     // go: the helper registers a kill for the end of the test, which is not a send of the call itself.
     expect(use('go', 'tmuxtest.NewSession', 'kill-session')?.when).toBe('the test ends, in t.Cleanup')
-    // ts: every launch asks whether the server is there (list-sessions) and, if it is, for its socket path; the lines that say so are cited.
-    expect(use('ts', 'mcp.server.main', 'list-sessions')).toMatchObject({ reviewed: true })
-    expect(use('ts', 'mcp.server.main', 'list-sessions')?.when).toBeUndefined()
-    expect(use('ts', 'mcp.server.main', 'display-message')?.evidence).toEqual(expect.arrayContaining(['packages/mcp/src/startup.ts:102', 'packages/mcp/src/startup.ts:99', 'packages/mcp/src/startup.ts:121']))
+    // ts: every launch asks whether the server is there (the daemon probe, a run-shell -C on the way to the launch) and, if it is, for its
+    // socket path; the lines that say so are cited.
+    expect(use('ts', 'mcp.server.main', 'list-sessions')).toBeUndefined()
+    expect(use('ts', 'mcp.server.main', 'run-shell')).toMatchObject({ reviewed: true, incidental: true })
+    expect(use('ts', 'mcp.server.main', 'run-shell')?.when).toBeUndefined()
+    expect(use('ts', 'mcp.server.main', 'display-message')?.evidence).toEqual(expect.arrayContaining(['packages/mcp/src/startup.ts:117', 'packages/mcp/src/startup.ts:114', 'packages/mcp/src/startup.ts:102']))
   })
 
   it('credits a wrapper with every send of a method it calls, and reads a hook the way it reads an option', () => {

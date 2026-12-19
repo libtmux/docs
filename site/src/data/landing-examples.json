@@ -52,7 +52,7 @@
       "to": "@assert result.status == :complete",
       "ci": {
         "workflow": ".github/workflows/julia.yml",
-        "command": "dev/check-matrix.py run"
+        "command": "scripts/check-matrix/check-matrix.jl run"
       }
     }
   },
@@ -64,7 +64,7 @@
       "to": "(ws:apply-workspace client workspace",
       "ci": {
         "workflow": ".github/workflows/tests.yml",
-        "command": "mise run package-examples"
+        "command": "mise run archive-examples"
       }
     }
   },
@@ -76,7 +76,7 @@
       "to": "=}",
       "ci": {
         "workflow": ".github/workflows/typescript.yml",
-        "command": "bun run typecheck && bun run test"
+        "command": "bun ../scripts/tmux_isolation/check-tmux-isolation.ts bun run test"
       }
     },
     "workspace": {
@@ -86,7 +86,7 @@
       "to": "=}",
       "ci": {
         "workflow": ".github/workflows/typescript.yml",
-        "command": "bun run typecheck && bun run test"
+        "command": "bun ../scripts/tmux_isolation/check-tmux-isolation.ts bun run test"
       }
     }
   },
@@ -97,8 +97,8 @@
       "from": "::Server;",
       "to": "=}",
       "ci": {
-        "workflow": ".github/workflows/ci.yml",
-        "command": "just check"
+        "workflow": ".github/workflows/verify.yml",
+        "command": "just examples"
       }
     },
     "workspace": {
@@ -113,7 +113,7 @@
       "to": "=}",
       "ci": {
         "workflow": ".github/workflows/tests.yml",
-        "command": "scripts/test-module.sh"
+        "command": "scripts/test-module/run_tests.py"
       }
     },
     "workspace": {
@@ -124,12 +124,24 @@
       "more": [
         {
           "from": "Parse refuses a field it does not know",
-          "to": "workspace.Build(ctx, server, parsed)"
+          "to": "=\t}"
+        },
+        {
+          "from": "directory, err := os.MkdirTemp(",
+          "to": "=\t}"
+        },
+        {
+          "from": "server, err := tmux.NewServer(",
+          "to": "=\t}"
+        },
+        {
+          "from": "session, err := workspace.Build(ctx, server, parsed)",
+          "to": "=\t}"
         }
       ],
       "ci": {
         "workflow": ".github/workflows/tests.yml",
-        "command": "scripts/test-module.sh"
+        "command": "scripts/test-module/run_tests.py"
       }
     }
   },
@@ -179,7 +191,7 @@
       "to": "->{skipped}->@* == 1;",
       "ci": {
         "workflow": ".github/workflows/scaffold.yml",
-        "command": "perl scripts/run-examples.pl --installed \"$prefix\""
+        "command": "perl scripts/compatibility/compatibility.pl --installed \"$prefix\""
       }
     }
   },
@@ -191,7 +203,7 @@
       "to": "=}",
       "ci": {
         "workflow": ".github/workflows/ci.yml",
-        "command": "swift test --package-path Examples"
+        "command": "scripts/swift_test/swift_test.py --package-path Examples"
       }
     },
     "workspace": {
@@ -201,7 +213,7 @@
       "to": "=}",
       "ci": {
         "workflow": ".github/workflows/ci.yml",
-        "command": "swift test --package-path Examples"
+        "command": "scripts/swift_test/swift_test.py --package-path Examples"
       }
     }
   },
@@ -213,7 +225,7 @@
       "to": "| Error error -> failwith (Format.asprintf \"%a\" Config.pp_error error)",
       "ci": {
         "workflow": ".github/workflows/ocaml.yml",
-        "command": "opam exec -- python3 test/showcase_test.py \"$TMUX_BINARY\""
+        "command": "opam exec -- python3 test/showcase_test.py"
       },
       "more": [
         {

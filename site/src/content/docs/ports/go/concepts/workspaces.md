@@ -22,14 +22,14 @@ Create a window, split it into panes, apply a layout, and send each pane its
 command:
 
 ```go
-window, err := session.NewWindow(ctx, tmux.NewWindowRequest{Name: tmux.Ptr("dev")})
+window, err := session.NewWindow(ctx, tmux.NewWindowRequest{Name: new("dev")})
 if err != nil {
 	return err
 }
 // Attach: true makes the split active, so the next split divides it rather
 // than the pane that was already there.
 terminal, err := window.SplitPane(ctx, tmux.SplitPaneRequest{
-	Attach: true, Percentage: tmux.Ptr(30),
+	Attach: true, Percentage: new(30),
 })
 if err != nil {
 	return err

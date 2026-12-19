@@ -97,7 +97,7 @@ export function languageOfUrl(url) {
     'www.lua.org': 'lua', 'luals.github.io': 'lua',
     'docs.julialang.org': 'julia',
     'ocaml.org': 'ocaml',
-    'www.erlang.org': 'erlang',
+    'www.erlang.org': 'erlang', 'libtmux-erlang.hexdocs.pm': 'erlang',
     'www.haskell.org': 'haskell', 'downloads.haskell.org': 'haskell', 'cabal.readthedocs.io': 'haskell',
     'perldoc.perl.org': 'perl', 'metacpan.org': 'perl',
     'www.lispworks.com': 'lisp', 'asdf.common-lisp.dev': 'lisp',

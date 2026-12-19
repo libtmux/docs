@@ -74,15 +74,19 @@ func docsNotification(notification tmux.ControlNotification) any {
 /**
  * Insert a mark after each step's statement. A statement that opens a block
  * (`if _, err := ...; err != nil {`) is marked after the block closes, where
- * the mark runs only when the call succeeded.
+ * the mark runs only when the call succeeded. An `if` whose condition goes on
+ * past the call's closing parenthesis opens its block on a later line.
  */
 export function instrumentGo(source, steps) {
   const lines = source.split('\n')
   const closed = steps.map((step) => {
     const range = statementLines(source, step.anchor, '//', step.occurrence)
-    if (!range || !lines[range[1] - 1].trimEnd().endsWith('{')) return step
+    if (!range) return step
+    let header = range[1]
+    if (/^\s*if\s/.test(lines[range[0] - 1])) while (header < lines.length && !lines[header - 1].trimEnd().endsWith('{')) header += 1
+    if (!lines[header - 1].trimEnd().endsWith('{')) return step
     const indent = /^\s*/.exec(lines[range[0] - 1])[0]
-    const close = lines.findIndex((line, index) => index >= range[1] && line === `${indent}}`)
+    const close = lines.findIndex((line, index) => index >= header && line === `${indent}}`)
     if (close < 0) throw new Error(`${step.id}: the block the call opens is not closed at its own indentation`)
     return { ...step, after: close + 1 }
   })
@@ -124,6 +128,18 @@ const SESSION = 'func() any { name, _ := session.Name(); return map[string]any{"
 const WINDOW = (name) => `func() any { windowName, _ := ${name}.Name(); return map[string]any{"id": ${name}.ID(), "index": ${name}.Index(), "name": windowName} }()`
 const PANE = (name) => `map[string]any{"id": ${name}.ID()}`
 
+/**
+ * The recipe of a program that makes its socket's directory with os.MkdirTemp: the program runs with TMPDIR in the
+ * sandbox, where the recorder looks for a socket a program made, and the random name is given a fixed one. A run
+ * stopped before its cleanup leaves the directory, and a second socket would make the sandbox ambiguous, so each run
+ * starts without one. `windowNames` are the window names the settle check takes as they are
+ * (`LIBTMUX_DOCS_WINDOW_NAMES`).
+ */
+const temporarySocket = (prefix, windowNames = []) => ({
+  command: (dir) => ['sh', '-c', 'rm -rf "$1"/' + prefix + '* && mkdir -p "$1" && TMPDIR="$1" LIBTMUX_DOCS_WINDOW_NAMES="$3" exec "$2"', 'sh', join(dir, '..', 'tmp'), join(dir, 'program'), windowNames.join(',')],
+  socket: { pattern: `${prefix}[0-9]+`, fixed: `${prefix}1234567890` },
+})
+
 /** One recipe per capability of the landing page that Go plays. */
 export const RECIPES = {
   'typed-graph': {
@@ -155,29 +171,55 @@ export const RECIPES = {
   },
   'run-applications': {
     ...GO,
+    // tmux renames a window for its pane's program only once the pane writes again, so a pane whose program the
+    // library replaced leaves the window named for the one before: the shell or the `tmux wait-for` that holds the
+    // pane until the library listens, once a program starts, and `cat` once the streaming program is stopped.
+    ...temporarySocket('lt-run-', ['sh', 'tmux', 'cat']),
     capability: 'run-applications',
     file: 'main.go',
     source: (root) => capabilitySource(root, 'go', 'examples/run-to-completion/main.go'),
     // The streamed lines are the terminal's bytes and end "\r\n"; the port's own test compares them as the page shows them.
     normalizeOutput: (text) => text.replaceAll('\r\n', '\n'),
+    // A wait for a program blocks on a `wait-for` channel and asks with `list-panes`, at a backoff, whether the pane
+    // died unheard; how many rounds it takes depends on when the program ends.
+    polls: ['list-panes', 'wait-for'],
+    // The streaming program is `cat` itself, started without a shell.
+    paneCommands: ['sh', 'cat'],
     helpers: [{ file: 'docs_mark.go', source: GO_HELPER }],
-    // In the order the calls run. The deferred Kill runs when `run` returns, so the page marks it on the `return nil` that ends `run`.
+    // In the order the calls run. `start` makes the server and `run` the rest. When `run` returns, its deferred
+    // Session.Kill runs and then the Server.Kill `start` deferred, so the page marks both on the `return nil` that ends `run`.
+    // A call that opens a block is marked after the block, where its error is out of scope; the mark runs only when
+    // the call did what the block checks for, so those steps record that outcome.
     steps: [
       { id: 'new-server', label: 'tmux.NewServer', anchor: 'tmux.NewServer(', type: 'tmux.Server', value: SERVER },
       { id: 'new-session', label: 'Server.NewSession', anchor: 'server.NewSession(', type: 'tmux.Session', value: SESSION },
-      { id: 'run', label: 'Session.Run', anchor: 'session.Run(', type: 'tmux.RunResult', value: 'result' },
-      { id: 'start', label: 'Session.Start', anchor: 'session.Start(', type: '*tmux.Running', value: 'map[string]any{"pane": running.Pane().ID()}' },
-      { id: 'stream', label: 'Running.StreamTo', anchor: 'running.StreamTo(', type: 'tmux.RunResult', value: 'streamed' },
+      { id: 'capability', label: 'Server.Capability', anchor: 'server.Capability(', type: 'tmux.CapabilityStatus', value: 'map[string]any{"id": capability.ID, "since": capability.Since.String(), "current": capability.Current.String(), "supported": capability.Supported}' },
+      { id: 'run', label: 'Session.RunProgram', anchor: 'session.RunProgram(', type: 'tmux.RunResult', value: 'result' },
+      { id: 'start', label: 'Session.StartProgram', anchor: 'session.StartProgram(', occurrence: 1, type: '*tmux.Running', value: 'map[string]any{"pane": running.Pane().ID()}' },
+      { id: 'observe', label: 'Pane.OpenObservation', anchor: 'running.Pane().OpenObservation(', type: '*tmux.PaneObservation', value: 'map[string]any{"pane": observation.PaneID()}' },
+      { id: 'send-live', label: 'Running.SendKeys', anchor: 'running.SendKeys(', type: 'error', value: 'nil' },
+      { id: 'read', label: 'PaneObservation.Reader', anchor: 'observation.Reader(ctx)', type: 'string', value: 'line' },
+      { id: 'close-observation', label: 'PaneObservation.Close', anchor: 'observation.Close()', occurrence: 2, type: 'error', value: 'nil' },
+      { id: 'stop', label: 'Running.Kill', anchor: 'running.Kill(', type: 'error', value: 'nil' },
+      { id: 'wait-stopped', label: 'Running.Wait', anchor: 'running.Wait(', type: 'tmux.RunResult', value: 'streamed' },
+      { id: 'start-reader', label: 'Session.StartProgram', anchor: 'session.StartProgram(', occurrence: 2, type: '*tmux.Running', value: 'map[string]any{"pane": terminal.Pane().ID()}' },
+      { id: 'wait-canceled', label: 'Running.Wait', anchor: 'terminal.Wait(canceled)', type: 'error', value: 'docsError(context.Canceled)' },
+      { id: 'send-input', label: 'Running.SendKeys', anchor: 'terminal.SendKeys(', type: 'error', value: 'nil' },
+      { id: 'send-eof', label: 'Running.SendKeySequence', anchor: 'terminal.SendKeySequence(', type: 'error', value: 'nil' },
+      { id: 'wait-input', label: 'Running.Wait', anchor: 'terminal.Wait(ctx)', type: 'tmux.RunResult', value: 'echoed' },
       { id: 'kill', label: 'Session.Kill', anchor: 'session.Kill(', scopeExit: true, marker: 'return nil', type: 'error', value: 'docsError(err)' },
+      { id: 'kill-server', label: 'Server.Kill', anchor: 'server.Kill(', scopeExit: true, marker: 'return nil', type: 'error', value: 'nil' },
     ],
   },
   watch: {
     ...GO,
+    ...temporarySocket('lt-watch-'),
     capability: 'watch',
     file: 'main.go',
     source: (root) => capabilitySource(root, 'go', 'examples/control-mode-subscribe/main.go'),
     helpers: [{ file: 'docs_mark.go', source: GO_HELPER }, { file: 'docs_notification.go', source: GO_NOTIFICATION_HELPER }],
-    // In the order the calls run. The deferred Kill runs when `run` returns, so the page marks it on the `return nil` that ends `run`.
+    // In the order the calls run. `start` makes the server and `run` the rest. When `run` returns, its deferred
+    // Session.Kill runs and then the Server.Kill `start` deferred, so the page marks both on the `return nil` that ends `run`.
     steps: [
       { id: 'new-server', label: 'tmux.NewServer', anchor: 'tmux.NewServer(', type: 'tmux.Server', value: SERVER },
       { id: 'new-session', label: 'Server.NewSession', anchor: 'server.NewSession(', type: 'tmux.Session', value: SESSION },
@@ -188,6 +230,7 @@ export const RECIPES = {
       { id: 'new-window', label: 'Session.NewWindow', anchor: 'session.NewWindow(', type: 'error', value: 'nil' },
       { id: 'next-change', label: 'NotificationStream.Next', anchor: 'stream.Next(ctx)', occurrence: 2, type: 'tmux.ControlNotification', value: 'docsNotification(notification)', repeat: true },
       { id: 'kill', label: 'Session.Kill', anchor: 'session.Kill(', scopeExit: true, marker: 'return nil', type: 'error', value: 'docsError(err)' },
+      { id: 'kill-server', label: 'Server.Kill', anchor: 'server.Kill(', scopeExit: true, marker: 'return nil', type: 'error', value: 'docsError(stopErr)' },
     ],
   },
 }

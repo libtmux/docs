@@ -1,7 +1,7 @@
 {
   "generated": "scripts/gen-mcp-transcript.mjs",
   "repo": "libtmux/libtmux-julia",
-  "revision": "0e761d353bc0606f69ad87994958d09a92c7f7d1",
+  "revision": "24090035e9586e6664e2179429dffb35240a42a8",
   "sandbox": {
     "tmux": "tmux 3.7c",
     "pytest": "pytest 9.2.0",
@@ -21,7 +21,7 @@
     }
   },
   "serverInfo": {
-    "version": "0.1.1",
+    "version": "0.1.2-alpha.1",
     "name": "libtmux"
   },
   "contracts": {

@@ -16,14 +16,14 @@ for actual tmux operations.
 
 ## Configuration
 
-[`Workspace`](./config-workspace/) holds the session description.
+[`Workspace`](./tmux_workspace-config-workspace/) holds the session description.
 `Workspace::from_yaml` parses it, and `to_yaml` emits its YAML representation.
 `WindowConfig` and `PaneConfig` describe the nested objects; `ConfigError`
 identifies invalid configuration.
 
 ## Builder
 
-[`WorkspaceBuilder`](./src-workspacebuilder/) borrows a `Server`.
+[`WorkspaceBuilder`](./tmux_workspace-workspacebuilder/) borrows a `Server`.
 `new` selects that server, `plan` returns the inert construction plan, and
 `build` asynchronously creates the requested session. Keep the server alive
 for the builder's lifetime.
@@ -39,4 +39,4 @@ session. Serialize that result with `to_yaml`. The exported structure is
 suitable for review and editing; it cannot restore process memory or recover
 an original shell command from a running program.
 
-[Public exports and builder](https://github.com/libtmux/libtmux-rs/blob/9331cdf556ea7a1f2589e9c3e6cece6ccdc7765c/crates/tmux-workspace/src/lib.rs); [Freeze API](https://github.com/libtmux/libtmux-rs/blob/9331cdf556ea7a1f2589e9c3e6cece6ccdc7765c/crates/tmux-workspace/src/freeze.rs).
+[Public exports and builder](https://github.com/libtmux/libtmux-rs/blob/7927ba91d7566a7613fa2910993ac7a46c9f73db/crates/tmux-workspace/src/lib.rs); [Freeze API](https://github.com/libtmux/libtmux-rs/blob/7927ba91d7566a7613fa2910993ac7a46c9f73db/crates/tmux-workspace/src/freeze.rs).

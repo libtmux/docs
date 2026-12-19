@@ -10,9 +10,9 @@ sidebar:
 tableOfContents: true
 ---
 
-Use [`ControlMode::attach`](../../reference/control-controlmode-attach/) to open
+Use [`ControlMode::attach`](../../reference/libtmux-tokio-control-controlmode-attach/) to open
 a persistent connection to an existing session. Use
-[`Server::over_control_mode`](../../reference/server-server-over_control_mode/)
+[`Server::over_control_mode`](../../reference/libtmux-tokio-server-over_control_mode/)
 to obtain a handle whose typed commands use that connection. The original
 server handle keeps its subprocess route.
 
@@ -222,7 +222,7 @@ to the same endpoint and can probe the tmux version during setup.
 ## Drain events while awaiting replies
 
 `split()` separates a command sender from an event receiver. The program uses
-[`tokio::select!`](https://docs.rs/tokio/1.53.1/tokio/macro.select.html) to keep polling [`next_event()`](../../reference/control-controlevents-next_event/)
+[`tokio::select!`](https://docs.rs/tokio/1.53.1/tokio/macro.select.html) to keep polling [`next_event()`](../../reference/libtmux-tokio-control-controlevents-next_event/)
 while the command future runs. It discards ordinary notifications because its
 task only needs command results, but it reports a terminal event error or
 unexpected closure.
@@ -243,7 +243,7 @@ local filter over received events.
 ## What a successful reply proves
 
 Typed object methods interpret the command result for their documented task.
-The lower-level [`ControlSender::send`](../../reference/control-controlsender-send/)
+The lower-level [`ControlSender::send`](../../reference/libtmux-tokio-control-controlsender-send/)
 returns a `BlockResult`. A tmux `%error` block is a received result, not a
 transport [`Err`](https://doc.rust-lang.org/std/result/enum.Result.html#variant.Err); inspect `succeeded()` before using its output.
 
@@ -262,7 +262,7 @@ its routed operation ten seconds and its overall demonstration twenty seconds.
 A timeout may follow a committed command; inspect state before retrying a
 mutation.
 
-[`ControlEvents::shutdown`](../../reference/control-controlevents-shutdown/)
+[`ControlEvents::shutdown`](../../reference/libtmux-tokio-control-controlevents-shutdown/)
 stops the connection, drains unread notifications for cleanup, and reports an
 undelivered terminal error. It succeeds while other sender handles still
 exist. The program records both an operation error and any shutdown error,

@@ -4,8 +4,8 @@
     {
       "port": "ts",
       "page": "ports/ts/concepts/queries",
-      "sourceRevision": "9a6b695471fbb77ac1e494b879ee9bc59adc201d",
-      "runtime": "Bun 1.4.2",
+      "sourceRevision": "4739ae12ee6538429c0999ade354fe021e5594c8",
+      "runtime": "Bun 1.4.5",
       "tmuxVersions": [
         "3.3a",
         "3.7c"
@@ -13,7 +13,7 @@
       "files": [
         {
           "name": "package.json",
-          "sha256": "26d88a6feea572fe35fd80ae3bab9f99290f491c6398ce9b761218a7442cbf5f"
+          "sha256": "2bdb915e0c80ef6e23a28a0bfda212f1d4411bb5b7637f657527df432ecc1ea7"
         },
         {
           "name": "matching.ts",

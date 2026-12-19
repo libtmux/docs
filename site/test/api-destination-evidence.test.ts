@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { API_HOSTS, PAGE_EXCEPTIONS, addressSegments, apiHostOf, arityOf, linksIn, qualified, terminalSymbol, urlsIn } from '../../scripts/lib/api-destinations.mjs'
+import { API_HOSTS, PAGE_EXCEPTIONS, addressSegments, apiHostOf, arityOf, claimedName, linksIn, qualified, terminalSymbol, urlsIn } from '../../scripts/lib/api-destinations.mjs'
 import { addressOf, mismatch } from '../../scripts/lib/api-addresses.mjs'
 import { judge, judgeLabel, pageIdentity, sourceIdentity } from '../../scripts/lib/api-identities.mjs'
 import { PORT_LANGUAGES, languageOfUrl, languageProblem, loadReviewedLinks, doccHeading } from '../../scripts/lib/api-links.mjs'
@@ -294,6 +294,15 @@ describe('what a name says it is', () => {
     expect(identity('fsharp', 'Seq').kind).toBe('module')
     expect(identity('scala', 'Using').kind).toBe('object')
     expect(identity('ts', 'string')).toMatchObject({ symbol: 'String', aliased: true })
+  })
+
+  it('names the call a code span makes, without the values or the block it passes', () => {
+    expect(claimedName('Optional.of(false)')).toBe('Optional.of')
+    expect(claimedName('Process.waitFor(long, TimeUnit)')).toBe('Process.waitFor(long, TimeUnit)')
+    // A block after the arguments is the call's last argument, as Scala and Kotlin write it.
+    const resource = claimedName('Using.resource(Server.start()) { server => ... }')
+    expect(resource).toBe('Using.resource(Server.start())')
+    expect(identity('scala', resource)).toMatchObject({ segments: ['Using', 'resource'], symbol: 'resource' })
   })
 
   it('ties a Go qualifier to the import path it stands for', () => {
@@ -597,6 +606,9 @@ describe('the reviewed link table', () => {
     expect(languageProblem('fsharp', 'https://learn.microsoft.com/dotnet/api/system.string')).toBeUndefined()
     expect(languageProblem('erlang', 'https://www.erlang.org/doc/apps/erts/erlang.html#t:map/0')).toBeUndefined()
     expect(languageProblem('erlang', 'https://go.dev/ref/spec#Constants')).toMatchObject({ failure: 'language' })
+    // The Erlang port's own HexDocs documents Erlang; another package's HexDocs is Elixir.
+    expect(languageProblem('erlang', 'https://libtmux-erlang.hexdocs.pm/tmux_program.html#run/3')).toBeUndefined()
+    expect(languageProblem('erlang', 'https://libtmux.hexdocs.pm/LibTmux.Server.html')).toMatchObject({ failure: 'language' })
     expect(languageProblem('py', 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html')).toMatchObject({ failure: 'language' })
     expect(languageProblem('fsharp', 'https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/static')).toMatchObject({ failure: 'language' })
     expect(Object.keys(PORT_LANGUAGES).sort()).toEqual(API_MODEL_PORTS.map((port) => port.slug).sort())

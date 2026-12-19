@@ -17,7 +17,7 @@ without depending on an application or log file.
 
 ## Prepare the project
 
-Use Bun 1.4.2 or newer and tmux 3.3a or newer on Unix. Create an empty
+Use Bun 1.4.5 or newer and tmux 3.3a or newer on Unix. Create an empty
 consumer directory:
 
 ```console
@@ -25,15 +25,15 @@ $ mkdir workspace-example && cd workspace-example
 ```
 
 Create the project manifest. It installs `libtmux` and `@libtmux/workspace`
-0.1.2 from npm:
+0.1.9 from npm:
 
 ```json title="package.json"
 {
   "private": true,
   "type": "module",
   "dependencies": {
-    "libtmux": "0.1.2",
-    "@libtmux/workspace": "0.1.2"
+    "libtmux": "0.1.9",
+    "@libtmux/workspace": "0.1.9"
   }
 }
 ```
@@ -131,5 +131,5 @@ work; the example's server cleanup removes it.
 <a id="where-this-comes-from"></a>
 <a id="source-inclusion"></a>
 
-[Example source](https://github.com/libtmux/libtmux-ts/blob/9a6b695471fbb77ac1e494b879ee9bc59adc201d/examples/workspace/workspace.ts);
-[Workspace builder source](https://github.com/libtmux/libtmux-ts/blob/9a6b695471fbb77ac1e494b879ee9bc59adc201d/packages/workspace/src/builder.ts).
+[Example source](https://github.com/libtmux/libtmux-ts/blob/4739ae12ee6538429c0999ade354fe021e5594c8/examples/workspace/workspace.ts);
+[Workspace builder source](https://github.com/libtmux/libtmux-ts/blob/4739ae12ee6538429c0999ade354fe021e5594c8/packages/workspace/src/builder.ts).

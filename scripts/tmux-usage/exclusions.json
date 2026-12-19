@@ -3,41 +3,81 @@
   "exclusions": [
     {
       "port": "csharp",
-      "revision": "4f1b997b2e4aeb604c4184707e49dcd4dea44fef",
-      "owner": "Session",
+      "revision": "8b206e164716ce484188c5a001695dd2a356fb6d",
+      "owner": "Server",
       "names": [
-        "CreateWindowAsync"
+        "FindSessionAsync"
       ],
       "commands": [
-        "display-message"
+        "list-sessions"
       ],
-      "why": "CreateWindowAsync asks display-message to expand a window name only when the request sets SelectExisting. The F# wrapper builds its NewWindowRequest without it, so no F# call sends display-message.",
+      "why": "Only the name overload of FindSessionAsync lists sessions, for a name that starts with $. The F# Server.tryFindSession passes a SessionId, whose overload reads one row with display-message; tryFindSessionByName's own claim records the listing.",
       "evidence": [
         {
-          "at": "src/LibTmux/Session.Lifecycle.cs",
+          "at": "src/LibTmux/Server.Identity.cs",
           "has": [
-            "options.SelectExisting"
-          ],
-          "within": "CreateWindowAsync"
+            "if (name.StartsWith('$'))"
+          ]
         },
         {
-          "at": "src/LibTmux/Session.Lifecycle.cs",
+          "at": "src/LibTmux/Server.Identity.cs",
           "has": [
-            "ExpandWindowNameAsync("
-          ],
-          "within": "CreateWindowAsync"
-        },
-        {
-          "at": "src/LibTmux.FSharp/Hierarchy.fs",
-          "has": [
-            "NewWindowRequest("
+            "await RelationReader.ListAsync(owner, \"list-sessions\", [], cancellationToken)"
           ]
         },
         {
           "at": "src/LibTmux.FSharp/Hierarchy.fs",
           "has": [
-            "Environment = environment window.Environment"
+            "(id: SessionId)"
           ]
+        },
+        {
+          "at": "src/LibTmux.FSharp/Hierarchy.fs",
+          "has": [
+            "server.FindSessionAsync(id,"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "py",
+      "owner": "Pane",
+      "names": [
+        "send_keys"
+      ],
+      "commands": [
+        "list-commands",
+        "run-shell"
+      ],
+      "why": "send_keys asks the daemon for its version with run-shell -C only for client dispatch, a Format repeat count or a search term that starts with a dash; a default call does not send it. list-commands is the command run-shell -C runs.",
+      "evidence": [
+        {
+          "at": "src/libtmux/pane.py",
+          "has": [
+            "if use_client or isinstance(repeat, Format):"
+          ],
+          "within": "send_keys"
+        },
+        {
+          "at": "src/libtmux/pane.py",
+          "has": [
+            "daemon = self.server._get_daemon()"
+          ],
+          "within": "send_keys"
+        },
+        {
+          "at": "src/libtmux/pane.py",
+          "has": [
+            "daemon = daemon or self.server._get_daemon()"
+          ],
+          "within": "send_keys"
+        },
+        {
+          "at": "src/libtmux/server.py",
+          "has": [
+            "\"list-commands -F '#{pid}-#{client_pid}-#{version}' send-keys\","
+          ],
+          "within": "_get_daemon"
         }
       ]
     },
@@ -87,37 +127,6 @@
           "at": "gems/libtmux/lib/libtmux/operations.rb",
           "has": [
             "server.__send__(:require_command_flag, \"copy-mode\", flag, budget: budget)"
-          ]
-        }
-      ]
-    },
-    {
-      "port": "cxx",
-      "owner": "Window",
-      "names": [
-        "select_layout"
-      ],
-      "commands": [
-        "display-message"
-      ],
-      "why": "select_layout probes the running version with display-message only when the layout string needs it (layout_needs_version); a named layout does not.",
-      "evidence": [
-        {
-          "at": "src/layout.cpp",
-          "has": [
-            "if (!sensitive)"
-          ]
-        },
-        {
-          "at": "src/layout.cpp",
-          "has": [
-            "\"display-message\""
-          ]
-        },
-        {
-          "at": "src/entities.cpp",
-          "has": [
-            "detail::validate_layouts("
           ]
         }
       ]
@@ -216,33 +225,9 @@
           ]
         },
         {
-          "at": "src/control.jl:966",
+          "at": "src/control.jl:1027",
           "has": [
             "\"wait-for\""
-          ]
-        }
-      ]
-    },
-    {
-      "port": "julia",
-      "names": [
-        "select_layout"
-      ],
-      "commands": [
-        "display-message"
-      ],
-      "why": "select_layout asks display-message for the version only for a mirrored layout.",
-      "evidence": [
-        {
-          "at": "src/control_topology.jl",
-          "has": [
-            "endswith(text, \"-mirrored\")"
-          ]
-        },
-        {
-          "at": "src/control_topology.jl",
-          "has": [
-            "\"display-message\""
           ]
         }
       ]
@@ -367,32 +352,55 @@
       ]
     },
     {
-      "port": "ts",
+      "port": "rs",
       "owner": "Pane",
       "names": [
-        "breakOut"
+        "send_key_names"
       ],
       "commands": [
-        "rename-window"
+        "if-shell"
       ],
-      "why": "breakOut renames the window afterwards only when a name is given and the server is exactly tmux 3.7, the release that ignores the name.",
+      "why": "send_key_names checks a key in the daemon locale with if-shell only for a Unicode key name on tmux 3.3a, the one supported release before 3.4; a default call sends only send-keys.",
       "evidence": [
         {
-          "at": "packages/libtmux/src/_internal/operations/shell.ts",
+          "at": "crates/libtmux/src/tokio/pane.rs",
           "has": [
-            "\"break-pane-misnames-windows\""
-          ]
+            "let locale_version = if unicode.peek().is_some() {"
+          ],
+          "within": "send_key_names"
         },
         {
-          "at": "packages/libtmux/src/_internal/operations/shell.ts",
+          "at": "crates/libtmux/src/blocking/pane.rs",
           "has": [
-            "if (!renames || windowName === undefined) return;"
-          ]
+            "let locale_version = if unicode.peek().is_some() {"
+          ],
+          "within": "send_key_names"
         },
         {
-          "at": "packages/libtmux/src/_internal/operations/shell.ts",
+          "at": "crates/libtmux/src/tokio/internal/core.rs",
           "has": [
-            "\"rename-window\""
+            "Ok(version.needs_key_locale_probe().then_some(version))"
+          ],
+          "within": "key_locale_version"
+        },
+        {
+          "at": "crates/libtmux/src/blocking/internal/core.rs",
+          "has": [
+            "Ok(version.needs_key_locale_probe().then_some(version))"
+          ],
+          "within": "key_locale_version"
+        },
+        {
+          "at": "crates/libtmux-core/src/version.rs",
+          "has": [
+            "const UNICODE_FALLBACK: ReleaseVersion = ReleaseVersion::new(3, 4, ReleaseSuffix::FINAL);"
+          ],
+          "within": "needs_key_locale_probe"
+        },
+        {
+          "at": "crates/libtmux-core/src/version.rs",
+          "has": [
+            "pub const MIN_SUPPORTED: ReleaseVersion = ReleaseVersion::new(3, 3, ReleaseSuffix::PATCH_A);"
           ]
         }
       ]

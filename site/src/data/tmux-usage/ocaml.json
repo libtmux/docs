@@ -94,7 +94,7 @@
   ],
   "port": "ocaml",
   "repo": "libtmux/libtmux-ocaml",
-  "revision": "1611f141a1f69bbfd396b15ff12715ff260543dd",
+  "revision": "bd058a4fb00dc1661b361778cfcb1dc6fb3326b3",
   "schemaVersion": 1,
   "symbols": {
     "Libtmux_eio.Client.break_pane": [

@@ -219,7 +219,7 @@ describe('the library call a tool wraps', () => {
     expect(mark.getAttribute('data-api-kind')).toBe('method')
     expect(mark.nextElementSibling!.className).toBe('api-symbol-link__name')
     expect(call!.querySelector('.api-literal--link, .api-mention--chip')).toBeNull()
-    expect(source!.getAttribute('href')).toBe('https://github.com/libtmux/libtmux-go/blob/3997274373dcc5b30435ecdc8ced2ceba7d2e11f/mcp/capture_tools.go#L67')
+    expect(source!.getAttribute('href')).toBe('https://github.com/libtmux/libtmux-go/blob/3d8b11604468cec07c029775e6cdc8126161bd6d/mcp/capture_tools.go#L67')
   })
 
   it('records only calls that are in the port\'s API model, for tools the port registers', () => {

@@ -12,9 +12,9 @@ const hash = (code: string) => createHash('sha256').update(code).digest('hex')
 
 describe('verified complete F# API programs', () => {
   it('covers all native targets while retaining separate programs on shared lookup pages', () => {
-    expect(examples).toHaveLength(52)
-    expect(new Set(examples.map((example) => 'sourceProgramId' in example && example.sourceProgramId)).size).toBe(13)
-    expect(new Set(examples.map((example) => example.page)).size).toBe(46)
+    expect(examples).toHaveLength(63)
+    expect(new Set(examples.map((example) => 'sourceProgramId' in example && example.sourceProgramId)).size).toBe(14)
+    expect(new Set(examples.map((example) => example.page)).size).toBe(57)
     const covered = model.symbols.filter((symbol) => symbol.doc?.examples?.some(
       (block) => block.sourceUrl?.includes('/examples/LibTmux.FSharp.Examples/Programs/'))).map((symbol) => symbol.id)
     expect([...new Set(examples.map((example) => example.symbol))].sort()).toEqual(covered.sort())
@@ -65,8 +65,8 @@ describe('verified complete F# API programs', () => {
     }
     const program = blocks[example.files[1].block]
     expect(program.lang).toBe('fsharp')
-    expect(program.code).toContain('Server.CreateOwnedAsync')
-    expect(program.code).toContain('use!')
+    // Each program owns a private server, through the F# module since 0.1.4.
+    expect(program.code).toMatch(/use! owned = .*Server\.createOwned token/)
     expect(program.code).toContain('runAsync().GetAwaiter().GetResult()')
   })
 })
