@@ -231,6 +231,8 @@ export const BUILTINS: Record<string, Record<string, string>> = {
     // Documenter's inventory exposes String through this constructor entry.
     String: 'https://docs.julialang.org/en/v1/base/strings/#Core.String-Tuple%7BAbstractString%7D',
     'Core.String': 'https://docs.julialang.org/en/v1/base/strings/#Core.String-Tuple%7BAbstractString%7D',
+    // Base exports KeyError; the inventory names it only qualified.
+    KeyError: 'https://docs.julialang.org/en/v1/base/base/#Base.KeyError',
   },
   powershell: {
     ...Object.fromEntries(Object.entries({
