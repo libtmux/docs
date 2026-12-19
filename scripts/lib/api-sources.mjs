@@ -66,7 +66,7 @@ export const NAME_KINDS = {
   kotlin: { Dispatchers: 'object', NonCancellable: 'object', Unit: 'object' },
   // `String` in Scala is the alias `Predef` declares, and its page is Predef's.
   scala: { Using: 'object', String: 'object' },
-  fsharp: { Seq: 'module', option: 'type', list: 'type' },
+  fsharp: { Seq: 'module', option: 'type', list: 'type', unit: 'type', exn: 'type' },
   cxx: { 'std.chrono': 'module', nullopt: 'member' },
   // The prelude binds a variant of `Option` and `Result` to its own name, and rustdoc documents each under its enum.
   rs: { None: 'member', Some: 'member', Ok: 'member', Err: 'member' },
@@ -194,7 +194,7 @@ export const BARE_OWNERS = Object.fromEntries(Object.entries({
   // Julia's keywords are documented with the language and under no module: the manual's keyword section lists them at the top level.
   julia: { '': ['as', 'baremodule', 'begin', 'break', 'catch', 'const', 'continue', 'do', 'else', 'elseif', 'end', 'export', 'finally', 'for', 'function', 'global', 'if', 'import', 'let', 'local', 'macro', 'module', 'quote', 'return', 'struct', 'try', 'using', 'where', 'while'] },
   // `typing` keeps only what no other module provides; the abstract bases are `collections.abc`'s, and `typing.Mapping` is a name that says so.
-  py: { typing: ['Unpack', 'TypeGuard', 'TypeAlias'], 'collections.abc': ['Mapping', 'Sequence', 'Callable', 'Iterator'] },
+  py: { typing: ['Unpack', 'TypeGuard', 'TypeAlias', 'Never'], 'collections.abc': ['Mapping', 'Sequence', 'Callable', 'Iterator'] },
   powershell: {
     'System.IO': ['FileInfo'], 'System.Management.Automation': ['ApplicationInfo'],
     // The guides name an exception's property and an error record's category member bare.
