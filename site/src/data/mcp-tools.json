@@ -64,10 +64,10 @@
           "wireName": "call_read_tools_batch",
           "source": {
             "repo": "tmux-python/libtmux-mcp",
-            "revision": "4daddc0dfca96c43bf521d818bf91564e1434760",
-            "extractedRevision": "800aebd268ded9b308fae1a0728e794702e86499",
+            "revision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
+            "extractedRevision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
             "file": "src/libtmux_mcp/tools/batch_tools.py",
-            "line": 277
+            "line": 285
           },
           "description": "Call several `inspect` tools serially and return per-tool results.\n\nUse when one agent turn needs several observations. Each nested call\nstill goes through FastMCP validation and this server's middleware.\nOnly `inspect` tools are accepted; anything that changes tmux state\nis refused, whatever this server has enabled.\n\nThis wrapper aggregates authority under its own name: a client rule\nkeyed on a nested tool's name does not fire for a call made through\nit. Read it as authority to invoke any `inspect` tool.",
           "schemaStatus": "runtime",
@@ -247,10 +247,10 @@
           "wireName": "capture_pane",
           "source": {
             "repo": "tmux-python/libtmux-mcp",
-            "revision": "4daddc0dfca96c43bf521d818bf91564e1434760",
-            "extractedRevision": "800aebd268ded9b308fae1a0728e794702e86499",
+            "revision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
+            "extractedRevision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
             "file": "src/libtmux_mcp/tools/pane_tools/__init__.py",
-            "line": 101
+            "line": 104
           },
           "description": "Capture the visible contents of a tmux pane (terminal scrollback).\n\nUse for tmux pane output — 'capture the build log', 'what did the\nserver print' — not editor file contents. The tool for reading what\nis displayed in a terminal; use search_panes to search across\nmultiple panes at once.\n\nOutput is tail-preserved: when the capture exceeds ``max_lines``\nthe oldest lines are dropped and the returned string is prefixed\nwith a single ``[... truncated K lines ...]`` header line so the\nagent can tell truncation occurred and re-request with a narrower\n``start``/``end`` window or a larger ``max_lines`` if needed. Pass\n``max_lines=None`` to disable truncation entirely.",
           "schemaStatus": "runtime",
@@ -375,10 +375,10 @@
           "wireName": "capture_since",
           "source": {
             "repo": "tmux-python/libtmux-mcp",
-            "revision": "4daddc0dfca96c43bf521d818bf91564e1434760",
-            "extractedRevision": "800aebd268ded9b308fae1a0728e794702e86499",
+            "revision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
+            "extractedRevision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
             "file": "src/libtmux_mcp/tools/pane_tools/__init__.py",
-            "line": 106
+            "line": 109
           },
           "description": "Capture new tmux terminal scrollback since the previous cursor.\n\nUse for observation-first workflows: tailing a shell, watching a\nlong-running command, or repeatedly checking a tmux workspace pane\nwithout re-sending the same visible screen every turn. The first\ncall with ``cursor=None`` returns the current visible pane and an\nopaque cursor. Later calls pass that cursor back and receive only\nrows written or rewritten after the cursor, as long as tmux still\nretains the required scrollback history.\n\nIf tmux history was cleared or trimmed before the cursor anchor,\nthe tool returns the current visible pane with ``lines_missed=True``\nand a fresh cursor. Malformed cursors, cursors for a different\npane, pane death, and pane respawn fail with ``ExpectedToolError`` so\nagents do not accidentally observe the wrong process.",
           "schemaStatus": "runtime",
@@ -503,10 +503,10 @@
           "wireName": "clear_pane",
           "source": {
             "repo": "tmux-python/libtmux-mcp",
-            "revision": "4daddc0dfca96c43bf521d818bf91564e1434760",
-            "extractedRevision": "800aebd268ded9b308fae1a0728e794702e86499",
+            "revision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
+            "extractedRevision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
             "file": "src/libtmux_mcp/tools/pane_tools/__init__.py",
-            "line": 141
+            "line": 144
           },
           "description": "Clear the contents of a tmux pane.\n\nUse before a fresh run_command call or raw-input observation workflow\nwhen prior scrollback would make the result harder to inspect.",
           "schemaStatus": "runtime",
@@ -607,10 +607,10 @@
           "wireName": "create_session",
           "source": {
             "repo": "tmux-python/libtmux-mcp",
-            "revision": "4daddc0dfca96c43bf521d818bf91564e1434760",
-            "extractedRevision": "800aebd268ded9b308fae1a0728e794702e86499",
+            "revision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
+            "extractedRevision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
             "file": "src/libtmux_mcp/tools/server_tools.py",
-            "line": 372
+            "line": 391
           },
           "description": "Create a new tmux session.\n\nCheck list_sessions first to avoid name conflicts. A new session\nstarts with one window and one pane. Values in ``environment`` are stored\nin the tmux session environment, so future panes inherit them too.",
           "schemaStatus": "runtime",
@@ -800,10 +800,10 @@
           "wireName": "create_window",
           "source": {
             "repo": "tmux-python/libtmux-mcp",
-            "revision": "4daddc0dfca96c43bf521d818bf91564e1434760",
-            "extractedRevision": "800aebd268ded9b308fae1a0728e794702e86499",
+            "revision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
+            "extractedRevision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
             "file": "src/libtmux_mcp/tools/session_tools.py",
-            "line": 364
+            "line": 378
           },
           "description": "Create a new window in a tmux session.\n\nCreates a window with one pane. Use split_window to add more panes afterward.",
           "schemaStatus": "runtime",
@@ -1062,8 +1062,8 @@
           "wireName": "delete_buffer",
           "source": {
             "repo": "tmux-python/libtmux-mcp",
-            "revision": "4daddc0dfca96c43bf521d818bf91564e1434760",
-            "extractedRevision": "800aebd268ded9b308fae1a0728e794702e86499",
+            "revision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
+            "extractedRevision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
             "file": "src/libtmux_mcp/tools/buffer_tools.py",
             "line": 401
           },
@@ -1125,10 +1125,10 @@
           "wireName": "display_message",
           "source": {
             "repo": "tmux-python/libtmux-mcp",
-            "revision": "4daddc0dfca96c43bf521d818bf91564e1434760",
-            "extractedRevision": "800aebd268ded9b308fae1a0728e794702e86499",
+            "revision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
+            "extractedRevision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
             "file": "src/libtmux_mcp/tools/pane_tools/__init__.py",
-            "line": 179
+            "line": 187
           },
           "description": "Read tmux variables against a target and return the substituted text.\n\nUse this when no dedicated tool covers the field you want, e.g.\n'#{window_zoomed_flag}', '#{pane_dead}', '#{client_activity}'.\n\nAccepts literal text and '#{variable}' references. Format modifiers,\nconditionals, and jobs are refused: tmux expands '#{E:x}' by running\nx's *value* through the expander again, and a value can arrive from a\npane rather than from the caller. For raw format syntax, run\n'tmux display-message -p' through run_command, where the caller\nsupplies it on a surface labelled execution.\n\nReturned values can carry text a pane chose, such as a working\ndirectory or a running command.",
           "schemaStatus": "runtime",
@@ -1236,10 +1236,10 @@
           "wireName": "enter_copy_mode",
           "source": {
             "repo": "tmux-python/libtmux-mcp",
-            "revision": "4daddc0dfca96c43bf521d818bf91564e1434760",
-            "extractedRevision": "800aebd268ded9b308fae1a0728e794702e86499",
+            "revision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
+            "extractedRevision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
             "file": "src/libtmux_mcp/tools/pane_tools/__init__.py",
-            "line": 184
+            "line": 192
           },
           "description": "Enter copy mode in a tmux pane, optionally scrolling up.\n\nUse to navigate scrollback history. After entering copy mode, use\nsnapshot_pane to read the scroll_position and content.",
           "schemaStatus": "runtime",
@@ -1593,10 +1593,10 @@
           "wireName": "exit_copy_mode",
           "source": {
             "repo": "tmux-python/libtmux-mcp",
-            "revision": "4daddc0dfca96c43bf521d818bf91564e1434760",
-            "extractedRevision": "800aebd268ded9b308fae1a0728e794702e86499",
+            "revision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
+            "extractedRevision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
             "file": "src/libtmux_mcp/tools/pane_tools/__init__.py",
-            "line": 189
+            "line": 197
           },
           "description": "Exit copy mode in a tmux pane.\n\nReturns the pane to normal mode. Use after scrolling through\nscrollback history.",
           "schemaStatus": "runtime",
@@ -1938,10 +1938,10 @@
           "wireName": "find_pane_by_position",
           "source": {
             "repo": "tmux-python/libtmux-mcp",
-            "revision": "4daddc0dfca96c43bf521d818bf91564e1434760",
-            "extractedRevision": "800aebd268ded9b308fae1a0728e794702e86499",
+            "revision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
+            "extractedRevision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
             "file": "src/libtmux_mcp/tools/pane_tools/__init__.py",
-            "line": 136
+            "line": 139
           },
           "description": "Find the pane occupying a corner of a tmux window.\n\nComposes the four ``pane_at_*`` predicates so callers can target a\nlayout-relative position (e.g. \"the bottom-right pane\") in one\nround-trip instead of listing every pane and computing the\ngeometry. Resolves the window the same way as the other\nwindow-scoped tools.",
           "schemaStatus": "runtime",
@@ -2296,10 +2296,10 @@
           "wireName": "get_pane_info",
           "source": {
             "repo": "tmux-python/libtmux-mcp",
-            "revision": "4daddc0dfca96c43bf521d818bf91564e1434760",
-            "extractedRevision": "800aebd268ded9b308fae1a0728e794702e86499",
+            "revision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
+            "extractedRevision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
             "file": "src/libtmux_mcp/tools/pane_tools/__init__.py",
-            "line": 131
+            "line": 134
           },
           "description": "Get detailed information about a tmux pane.\n\nUse this for metadata (PID, path, dimensions) without reading terminal content.\nTo read what is displayed in the pane, use capture_pane instead.",
           "schemaStatus": "runtime",
@@ -2641,10 +2641,10 @@
           "wireName": "get_server_info",
           "source": {
             "repo": "tmux-python/libtmux-mcp",
-            "revision": "4daddc0dfca96c43bf521d818bf91564e1434760",
-            "extractedRevision": "800aebd268ded9b308fae1a0728e794702e86499",
+            "revision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
+            "extractedRevision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
             "file": "src/libtmux_mcp/tools/server_tools.py",
-            "line": 382
+            "line": 401
           },
           "description": "Get information about the tmux server.\n\nUse to verify the tmux server is running before other operations.\nFor session-level details, use list_sessions instead.",
           "schemaStatus": "runtime",
@@ -2739,10 +2739,10 @@
           "wireName": "get_session_info",
           "source": {
             "repo": "tmux-python/libtmux-mcp",
-            "revision": "4daddc0dfca96c43bf521d818bf91564e1434760",
-            "extractedRevision": "800aebd268ded9b308fae1a0728e794702e86499",
+            "revision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
+            "extractedRevision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
             "file": "src/libtmux_mcp/tools/session_tools.py",
-            "line": 359
+            "line": 373
           },
           "description": "Return metadata for a single tmux session (ID, name, window count, activity).\n\nUse this instead of list_sessions + filter when you only need one\nsession's info. Resolves by session_id first; falls back to\nsession_name.",
           "schemaStatus": "runtime",
@@ -2873,10 +2873,10 @@
           "wireName": "get_window_info",
           "source": {
             "repo": "tmux-python/libtmux-mcp",
-            "revision": "4daddc0dfca96c43bf521d818bf91564e1434760",
-            "extractedRevision": "800aebd268ded9b308fae1a0728e794702e86499",
+            "revision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
+            "extractedRevision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
             "file": "src/libtmux_mcp/tools/window_tools.py",
-            "line": 507
+            "line": 522
           },
           "description": "Return metadata for a single tmux window (ID, name, layout, dimensions).\n\nUse this instead of list_windows + filter when you only need one\nwindow's info. Resolves the window by window_id first; falls back\nto window_index within a session if window_id is not given.",
           "schemaStatus": "runtime",
@@ -3091,10 +3091,10 @@
           "wireName": "kill_pane",
           "source": {
             "repo": "tmux-python/libtmux-mcp",
-            "revision": "4daddc0dfca96c43bf521d818bf91564e1434760",
-            "extractedRevision": "800aebd268ded9b308fae1a0728e794702e86499",
+            "revision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
+            "extractedRevision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
             "file": "src/libtmux_mcp/tools/pane_tools/__init__.py",
-            "line": 116
+            "line": 119
           },
           "description": "Kill (close) a tmux pane. Requires exact pane_id (e.g. '%5').\n\nUse to clean up panes no longer needed. To remove an entire window\nand all its panes, use kill_window instead.",
           "schemaStatus": "runtime",
@@ -3154,10 +3154,10 @@
           "wireName": "kill_server",
           "source": {
             "repo": "tmux-python/libtmux-mcp",
-            "revision": "4daddc0dfca96c43bf521d818bf91564e1434760",
-            "extractedRevision": "800aebd268ded9b308fae1a0728e794702e86499",
+            "revision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
+            "extractedRevision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
             "file": "src/libtmux_mcp/tools/server_tools.py",
-            "line": 377
+            "line": 396
           },
           "description": "Kill the tmux server and all its sessions.\n\nDestroys ALL sessions, windows, and panes on this server. Use kill_session\nto remove a single session instead. Self-kill protection prevents killing\nthe server running this MCP process.",
           "schemaStatus": "runtime",
@@ -3210,10 +3210,10 @@
           "wireName": "kill_session",
           "source": {
             "repo": "tmux-python/libtmux-mcp",
-            "revision": "4daddc0dfca96c43bf521d818bf91564e1434760",
-            "extractedRevision": "800aebd268ded9b308fae1a0728e794702e86499",
+            "revision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
+            "extractedRevision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
             "file": "src/libtmux_mcp/tools/session_tools.py",
-            "line": 374
+            "line": 388
           },
           "description": "Kill a tmux session.\n\nDestroys the session and all its windows and panes. Use kill_window\nto remove a single window instead. Self-kill protection prevents\nkilling the session containing this MCP process.",
           "schemaStatus": "runtime",
@@ -3290,10 +3290,10 @@
           "wireName": "kill_window",
           "source": {
             "repo": "tmux-python/libtmux-mcp",
-            "revision": "4daddc0dfca96c43bf521d818bf91564e1434760",
-            "extractedRevision": "800aebd268ded9b308fae1a0728e794702e86499",
+            "revision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
+            "extractedRevision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
             "file": "src/libtmux_mcp/tools/window_tools.py",
-            "line": 522
+            "line": 537
           },
           "description": "Kill (close) a tmux window. Requires exact window_id (e.g. '@3').\n\nDestroys the window and all its panes. Use kill_pane to remove a single\npane instead. Self-kill protection prevents killing the window containing\nthis MCP process.",
           "schemaStatus": "runtime",
@@ -3353,10 +3353,10 @@
           "wireName": "list_panes",
           "source": {
             "repo": "tmux-python/libtmux-mcp",
-            "revision": "4daddc0dfca96c43bf521d818bf91564e1434760",
-            "extractedRevision": "800aebd268ded9b308fae1a0728e794702e86499",
+            "revision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
+            "extractedRevision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
             "file": "src/libtmux_mcp/tools/window_tools.py",
-            "line": 501
+            "line": 516
           },
           "description": "List tmux panes (terminal multiplexer splits) in a window, session, or server.\n\nUse for terminal panes — including 'this pane', 'current pane',\n'split pane', 'the bottom shell' — not editor splits or browser panes.\nOnly searches pane metadata (current command, title, working directory);\nto search the actual visible terminal text, use search_panes.",
           "schemaStatus": "runtime",
@@ -3729,10 +3729,10 @@
           "wireName": "list_servers",
           "source": {
             "repo": "tmux-python/libtmux-mcp",
-            "revision": "4daddc0dfca96c43bf521d818bf91564e1434760",
-            "extractedRevision": "800aebd268ded9b308fae1a0728e794702e86499",
+            "revision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
+            "extractedRevision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
             "file": "src/libtmux_mcp/tools/server_tools.py",
-            "line": 367
+            "line": 386
           },
           "description": "Discover live tmux servers under the current user's ``$TMUX_TMPDIR``.\n\nScans ``${TMUX_TMPDIR:-/tmp}/tmux-<uid>/`` for socket files — the\ncanonical location where tmux creates per-server sockets (see\ntmux.c's ``expand_paths`` + ``TMUX_SOCK`` template). Only sockets\nwith a live listener are reported; stale inodes (a common case on\nlong-running systems where ``$TMUX_TMPDIR`` can carry thousands of\norphans) are silently filtered.\n\n**Scope caveat**: custom ``tmux -S /some/path/...`` servers that\nlive OUTSIDE ``$TMUX_TMPDIR`` are not returned by the scan alone —\nthere is no canonical registry for arbitrary socket paths. Supply\nknown paths via ``extra_socket_paths`` to include them in the\nresult, or pass the path to other tools via their ``socket_name``\n/ ``socket_path`` parameters once known.",
           "schemaStatus": "runtime",
@@ -3842,10 +3842,10 @@
           "wireName": "list_sessions",
           "source": {
             "repo": "tmux-python/libtmux-mcp",
-            "revision": "4daddc0dfca96c43bf521d818bf91564e1434760",
-            "extractedRevision": "800aebd268ded9b308fae1a0728e794702e86499",
+            "revision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
+            "extractedRevision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
             "file": "src/libtmux_mcp/tools/server_tools.py",
-            "line": 362
+            "line": 381
           },
           "description": "List tmux sessions (terminal workspaces) on a tmux server.\n\nUse for tmux multiplexer sessions — 'this session', 'my workspace',\n'the dev session' — not login sessions or HTTP sessions. The starting\npoint for discovery — call this before targeting specific sessions,\nwindows, or panes.",
           "schemaStatus": "runtime",
@@ -3982,10 +3982,10 @@
           "wireName": "list_windows",
           "source": {
             "repo": "tmux-python/libtmux-mcp",
-            "revision": "4daddc0dfca96c43bf521d818bf91564e1434760",
-            "extractedRevision": "800aebd268ded9b308fae1a0728e794702e86499",
+            "revision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
+            "extractedRevision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
             "file": "src/libtmux_mcp/tools/session_tools.py",
-            "line": 353
+            "line": 367
           },
           "description": "List tmux windows (terminal tabs) in a session, or across the server.\n\nUse for tmux windows — 'current window', 'this tab' (when terminal-\ncontextual) — not browser tabs or desktop windows. Only searches\nwindow metadata (name, index, layout); to search the actual visible\nterminal text, use search_panes.",
           "schemaStatus": "runtime",
@@ -4207,8 +4207,8 @@
           "wireName": "load_buffer",
           "source": {
             "repo": "tmux-python/libtmux-mcp",
-            "revision": "4daddc0dfca96c43bf521d818bf91564e1434760",
-            "extractedRevision": "800aebd268ded9b308fae1a0728e794702e86499",
+            "revision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
+            "extractedRevision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
             "file": "src/libtmux_mcp/tools/buffer_tools.py",
             "line": 386
           },
@@ -4295,10 +4295,10 @@
           "wireName": "move_window",
           "source": {
             "repo": "tmux-python/libtmux-mcp",
-            "revision": "4daddc0dfca96c43bf521d818bf91564e1434760",
-            "extractedRevision": "800aebd268ded9b308fae1a0728e794702e86499",
+            "revision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
+            "extractedRevision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
             "file": "src/libtmux_mcp/tools/window_tools.py",
-            "line": 537
+            "line": 552
           },
           "description": "Move a window to a different index or session.\n\nReorder windows within a session or move a window to another session.",
           "schemaStatus": "runtime",
@@ -4530,8 +4530,8 @@
           "wireName": "paste_buffer",
           "source": {
             "repo": "tmux-python/libtmux-mcp",
-            "revision": "4daddc0dfca96c43bf521d818bf91564e1434760",
-            "extractedRevision": "800aebd268ded9b308fae1a0728e794702e86499",
+            "revision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
+            "extractedRevision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
             "file": "src/libtmux_mcp/tools/buffer_tools.py",
             "line": 391
           },
@@ -4646,10 +4646,10 @@
           "wireName": "paste_text",
           "source": {
             "repo": "tmux-python/libtmux-mcp",
-            "revision": "4daddc0dfca96c43bf521d818bf91564e1434760",
-            "extractedRevision": "800aebd268ded9b308fae1a0728e794702e86499",
+            "revision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
+            "extractedRevision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
             "file": "src/libtmux_mcp/tools/pane_tools/__init__.py",
-            "line": 194
+            "line": 202
           },
           "description": "Paste multi-line text into a pane using tmux paste buffers.\n\nUses tmux's load-buffer and paste-buffer for clean multi-line input,\navoiding the issues of sending text line-by-line via send_keys.\nSupports bracketed paste mode for terminals that handle it.\n\n**When to use this vs. load_buffer + paste_buffer:** ``paste_text``\nis the fire-and-forget path — the buffer is created, pasted, and\ndeleted in one call. Use ``load_buffer`` + ``paste_buffer`` when\nyou need to stage content first, paste it into multiple panes, or\ninspect it with ``show_buffer`` before pasting.",
           "schemaStatus": "runtime",
@@ -4762,10 +4762,10 @@
           "wireName": "pipe_pane",
           "source": {
             "repo": "tmux-python/libtmux-mcp",
-            "revision": "4daddc0dfca96c43bf521d818bf91564e1434760",
-            "extractedRevision": "800aebd268ded9b308fae1a0728e794702e86499",
+            "revision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
+            "extractedRevision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
             "file": "src/libtmux_mcp/tools/pane_tools/__init__.py",
-            "line": 174
+            "line": 182
           },
           "description": "Log a pane's live output to a file (or stop an active log).\n\nStreams everything written to the pane (stdout plus terminal\ncontrol sequences) into a file on disk — the common use is\n``output_path=\"/tmp/pane.log\"`` to capture scrollback continuously\nwhile the agent watches for errors. When ``output_path`` is given,\nstarts logging; when ``output_path`` is None, stops any active pipe\nfor the pane.\n\n.. warning::\n   This tool writes to arbitrary filesystem paths chosen by the MCP\n   client. There is no allow-list; the server will create files\n   anywhere the server process has write access. Treat this as\n   elevated-risk: it is the broadest-reach tool in ``execute``. If\n   you run libtmux-mcp on untrusted input, consider\n   ``LIBTMUX_TOOLSETS=inspect`` or run the server under a user with\n   a scoped home directory. See :doc:`/topics/trust` for the full\n   footgun list.",
           "schemaStatus": "runtime",
@@ -4883,10 +4883,10 @@
           "wireName": "rename_session",
           "source": {
             "repo": "tmux-python/libtmux-mcp",
-            "revision": "4daddc0dfca96c43bf521d818bf91564e1434760",
-            "extractedRevision": "800aebd268ded9b308fae1a0728e794702e86499",
+            "revision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
+            "extractedRevision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
             "file": "src/libtmux_mcp/tools/session_tools.py",
-            "line": 369
+            "line": 383
           },
           "description": "Rename a tmux session.\n\nUse when a session's purpose has changed. Existing pane_id references\nremain valid after renaming.",
           "schemaStatus": "runtime",
@@ -5024,10 +5024,10 @@
           "wireName": "rename_window",
           "source": {
             "repo": "tmux-python/libtmux-mcp",
-            "revision": "4daddc0dfca96c43bf521d818bf91564e1434760",
-            "extractedRevision": "800aebd268ded9b308fae1a0728e794702e86499",
+            "revision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
+            "extractedRevision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
             "file": "src/libtmux_mcp/tools/window_tools.py",
-            "line": 517
+            "line": 532
           },
           "description": "Rename a tmux window.\n\nUse when a window's purpose has changed. Existing window_id references\nremain valid after renaming.",
           "schemaStatus": "runtime",
@@ -5249,10 +5249,10 @@
           "wireName": "resize_pane",
           "source": {
             "repo": "tmux-python/libtmux-mcp",
-            "revision": "4daddc0dfca96c43bf521d818bf91564e1434760",
-            "extractedRevision": "800aebd268ded9b308fae1a0728e794702e86499",
+            "revision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
+            "extractedRevision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
             "file": "src/libtmux_mcp/tools/pane_tools/__init__.py",
-            "line": 111
+            "line": 114
           },
           "description": "Resize a tmux pane.\n\nUse when adjusting layout for better readability or to fit content.",
           "schemaStatus": "runtime",
@@ -5630,10 +5630,10 @@
           "wireName": "resize_window",
           "source": {
             "repo": "tmux-python/libtmux-mcp",
-            "revision": "4daddc0dfca96c43bf521d818bf91564e1434760",
-            "extractedRevision": "800aebd268ded9b308fae1a0728e794702e86499",
+            "revision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
+            "extractedRevision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
             "file": "src/libtmux_mcp/tools/window_tools.py",
-            "line": 532
+            "line": 547
           },
           "description": "Resize a tmux window.\n\nUse to adjust the window dimensions. This affects all panes within the window.",
           "schemaStatus": "runtime",
@@ -5872,10 +5872,10 @@
           "wireName": "respawn_pane",
           "source": {
             "repo": "tmux-python/libtmux-mcp",
-            "revision": "4daddc0dfca96c43bf521d818bf91564e1434760",
-            "extractedRevision": "800aebd268ded9b308fae1a0728e794702e86499",
+            "revision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
+            "extractedRevision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
             "file": "src/libtmux_mcp/tools/pane_tools/__init__.py",
-            "line": 121
+            "line": 124
           },
           "description": "Restart a pane's process in place, preserving pane_id and layout.\n\nUse when a shell wedges (hung REPL, runaway process, bad terminal\nmode). The alternative — kill_pane + split_window — destroys\npane_id references the agent may still be holding, and rearranges\nthe layout. respawn-pane preserves both.\n\nWith ``kill=True`` (the default), tmux kills the existing process\nbefore respawning. Optional ``shell`` replaces the command tmux\nrelaunches; ``start_directory`` sets the working directory for\nthe new process; ``environment`` sets per-process environment\nvariables for the relaunched command (one ``-e KEY=VALUE`` flag\nper entry).\n\n``pane_id`` is required — sibling pane tools accept a hierarchical\nfallback (``session_name`` / ``window_id`` / ``pane_index``) that\nresolves to \"first pane in session/window\", but combined with\ndefault ``kill=True`` that fallback could silently kill an\nunrelated process. The signature deliberately omits the resolver\nfields so the FastMCP schema rejects them at the framework\nboundary. Resolve via ``list_panes`` first.\n\nTip: call ``get_pane_info`` first if you need to capture\n``pane_current_command`` before respawn — the new process loses its\nargv. Omitting ``shell`` makes tmux replay the original argv (good\ndefault for shells; may differ for processes spawned via custom\nshell at split time).",
           "schemaStatus": "runtime",
@@ -6228,10 +6228,10 @@
           "wireName": "run_command",
           "source": {
             "repo": "tmux-python/libtmux-mcp",
-            "revision": "4daddc0dfca96c43bf521d818bf91564e1434760",
-            "extractedRevision": "800aebd268ded9b308fae1a0728e794702e86499",
+            "revision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
+            "extractedRevision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
             "file": "src/libtmux_mcp/tools/pane_tools/__init__.py",
-            "line": 96
+            "line": 99
           },
           "description": "Run a shell command in a pane, wait for completion, and capture output.\n\nUse for the common terminal workflow: run this command, wait until it\ncompletes, then report whether it succeeded. The command is sent to\nthe pane's interactive shell, followed by a private ``tmux wait-for``\nsignal and a private pane option carrying the shell exit status. This\nis the AUTHORED-output path — the command you pass is what the wait\nsynchronizes on. Reserve ``wait_for_text`` for output you did not\nauthor: another process, a human, or a background job.\n\nThe command runs in a subshell, so ``cd``, ``export`` and other shell\nstate changes do not persist to later calls.",
           "schemaStatus": "runtime",
@@ -6407,10 +6407,10 @@
           "wireName": "search_panes",
           "source": {
             "repo": "tmux-python/libtmux-mcp",
-            "revision": "4daddc0dfca96c43bf521d818bf91564e1434760",
-            "extractedRevision": "800aebd268ded9b308fae1a0728e794702e86499",
+            "revision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
+            "extractedRevision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
             "file": "src/libtmux_mcp/tools/pane_tools/__init__.py",
-            "line": 146
+            "line": 149
           },
           "description": "Search visible terminal text across all tmux panes.\n\nUse when the user asks what panes 'contain', 'mention', or 'show' —\ne.g. 'find the pane with the pytest failure'. Searches each pane's\nvisible terminal scrollback content (not editor or browser text)\nand returns panes where the pattern is found, with matching lines.",
           "schemaStatus": "runtime",
@@ -6538,10 +6538,10 @@
           "wireName": "select_layout",
           "source": {
             "repo": "tmux-python/libtmux-mcp",
-            "revision": "4daddc0dfca96c43bf521d818bf91564e1434760",
-            "extractedRevision": "800aebd268ded9b308fae1a0728e794702e86499",
+            "revision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
+            "extractedRevision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
             "file": "src/libtmux_mcp/tools/window_tools.py",
-            "line": 527
+            "line": 542
           },
           "description": "Set the layout of a tmux window.\n\nChoose from: even-horizontal, even-vertical, main-horizontal,\nmain-vertical, or tiled. Rearranges all panes in the window.",
           "schemaStatus": "runtime",
@@ -6763,10 +6763,10 @@
           "wireName": "select_pane",
           "source": {
             "repo": "tmux-python/libtmux-mcp",
-            "revision": "4daddc0dfca96c43bf521d818bf91564e1434760",
-            "extractedRevision": "800aebd268ded9b308fae1a0728e794702e86499",
+            "revision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
+            "extractedRevision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
             "file": "src/libtmux_mcp/tools/pane_tools/__init__.py",
-            "line": 164
+            "line": 172
           },
           "description": "Select (focus) a tmux pane by ID or direction.\n\nUse this to navigate between panes. Provide either pane_id for direct\nselection, or direction for relative navigation within a window.",
           "schemaStatus": "runtime",
@@ -7141,10 +7141,10 @@
           "wireName": "select_window",
           "source": {
             "repo": "tmux-python/libtmux-mcp",
-            "revision": "4daddc0dfca96c43bf521d818bf91564e1434760",
-            "extractedRevision": "800aebd268ded9b308fae1a0728e794702e86499",
+            "revision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
+            "extractedRevision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
             "file": "src/libtmux_mcp/tools/session_tools.py",
-            "line": 379
+            "line": 393
           },
           "description": "Select (focus) a tmux window by ID, index, or direction.\n\nUse to navigate between windows. Provide window_id or window_index\nfor direct selection, or direction for relative navigation.",
           "schemaStatus": "runtime",
@@ -7376,10 +7376,10 @@
           "wireName": "send_keys",
           "source": {
             "repo": "tmux-python/libtmux-mcp",
-            "revision": "4daddc0dfca96c43bf521d818bf91564e1434760",
-            "extractedRevision": "800aebd268ded9b308fae1a0728e794702e86499",
+            "revision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
+            "extractedRevision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
             "file": "src/libtmux_mcp/tools/pane_tools/__init__.py",
-            "line": 82
+            "line": 85
           },
           "description": "Send keys (commands or text) to a tmux pane.\n\nUse this for raw interactive input: TUI keys, control sequences,\npartial shell input, or persistent shell state. Use ``send_keys_batch``\nwhen you need several ordered raw-input operations.\n\nFor authored shell commands that need completion, exit status, or\ncaptured output, use ``run_command`` instead. For custom completion\noutside that shape, compose ``tmux wait-for -S <channel>`` into the\nshell command and call ``wait_for_channel``. For repeated observation\nafter input, prefer ``capture_since``; reserve ``wait_for_text``\nfor output the agent does not author.\n\nDo NOT call ``capture_pane`` immediately — both the read and the\npattern-match paths race the pane's PTY draw.",
           "schemaStatus": "runtime",
@@ -7502,10 +7502,10 @@
           "wireName": "send_keys_batch",
           "source": {
             "repo": "tmux-python/libtmux-mcp",
-            "revision": "4daddc0dfca96c43bf521d818bf91564e1434760",
-            "extractedRevision": "800aebd268ded9b308fae1a0728e794702e86499",
+            "revision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
+            "extractedRevision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
             "file": "src/libtmux_mcp/tools/pane_tools/__init__.py",
-            "line": 87
+            "line": 90
           },
           "description": "Send an ordered batch of raw key/text operations to tmux panes.\n\nUse this for bulk TUI or persistent-shell input where each item is the\nsame kind of low-level terminal interaction as\n:func:`~libtmux_mcp.tools.pane_tools.send_keys`. For authored shell\ncommands that need exit status and captured output, use\n:func:`~libtmux_mcp.tools.pane_tools.run_command` instead. For\nrepeated observation after sending input, use\n:func:`~libtmux_mcp.tools.pane_tools.capture_since` with its returned\ncursor.\n\nThis tool intentionally does not compose heterogeneous operations such\nas send → wait → capture. Keeping the batch homogeneous preserves clear\nper-operation error attribution and avoids embedding a workflow DSL in\nthe MCP tool surface.",
           "schemaStatus": "runtime",
@@ -7732,8 +7732,8 @@
           "wireName": "set_environment",
           "source": {
             "repo": "tmux-python/libtmux-mcp",
-            "revision": "4daddc0dfca96c43bf521d818bf91564e1434760",
-            "extractedRevision": "800aebd268ded9b308fae1a0728e794702e86499",
+            "revision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
+            "extractedRevision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
             "file": "src/libtmux_mcp/tools/env_tools.py",
             "line": 130
           },
@@ -7835,8 +7835,8 @@
           "wireName": "set_option",
           "source": {
             "repo": "tmux-python/libtmux-mcp",
-            "revision": "4daddc0dfca96c43bf521d818bf91564e1434760",
-            "extractedRevision": "800aebd268ded9b308fae1a0728e794702e86499",
+            "revision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
+            "extractedRevision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
             "file": "src/libtmux_mcp/tools/option_tools.py",
             "line": 158
           },
@@ -7949,10 +7949,10 @@
           "wireName": "set_pane_title",
           "source": {
             "repo": "tmux-python/libtmux-mcp",
-            "revision": "4daddc0dfca96c43bf521d818bf91564e1434760",
-            "extractedRevision": "800aebd268ded9b308fae1a0728e794702e86499",
+            "revision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
+            "extractedRevision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
             "file": "src/libtmux_mcp/tools/pane_tools/__init__.py",
-            "line": 126
+            "line": 129
           },
           "description": "Set the title of a tmux pane.\n\nUse titles to label panes for later identification via list_panes or get_pane_info.",
           "schemaStatus": "runtime",
@@ -8301,8 +8301,8 @@
           "wireName": "show_buffer",
           "source": {
             "repo": "tmux-python/libtmux-mcp",
-            "revision": "4daddc0dfca96c43bf521d818bf91564e1434760",
-            "extractedRevision": "800aebd268ded9b308fae1a0728e794702e86499",
+            "revision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
+            "extractedRevision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
             "file": "src/libtmux_mcp/tools/buffer_tools.py",
             "line": 396
           },
@@ -8364,8 +8364,8 @@
           "wireName": "show_environment",
           "source": {
             "repo": "tmux-python/libtmux-mcp",
-            "revision": "4daddc0dfca96c43bf521d818bf91564e1434760",
-            "extractedRevision": "800aebd268ded9b308fae1a0728e794702e86499",
+            "revision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
+            "extractedRevision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
             "file": "src/libtmux_mcp/tools/env_tools.py",
             "line": 125
           },
@@ -8455,8 +8455,8 @@
           "wireName": "show_hook",
           "source": {
             "repo": "tmux-python/libtmux-mcp",
-            "revision": "4daddc0dfca96c43bf521d818bf91564e1434760",
-            "extractedRevision": "800aebd268ded9b308fae1a0728e794702e86499",
+            "revision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
+            "extractedRevision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
             "file": "src/libtmux_mcp/tools/hook_tools.py",
             "line": 248
           },
@@ -8580,8 +8580,8 @@
           "wireName": "show_hooks",
           "source": {
             "repo": "tmux-python/libtmux-mcp",
-            "revision": "4daddc0dfca96c43bf521d818bf91564e1434760",
-            "extractedRevision": "800aebd268ded9b308fae1a0728e794702e86499",
+            "revision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
+            "extractedRevision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
             "file": "src/libtmux_mcp/tools/hook_tools.py",
             "line": 243
           },
@@ -8698,8 +8698,8 @@
           "wireName": "show_option",
           "source": {
             "repo": "tmux-python/libtmux-mcp",
-            "revision": "4daddc0dfca96c43bf521d818bf91564e1434760",
-            "extractedRevision": "800aebd268ded9b308fae1a0728e794702e86499",
+            "revision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
+            "extractedRevision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
             "file": "src/libtmux_mcp/tools/option_tools.py",
             "line": 153
           },
@@ -8801,8 +8801,8 @@
           "wireName": "signal_channel",
           "source": {
             "repo": "tmux-python/libtmux-mcp",
-            "revision": "4daddc0dfca96c43bf521d818bf91564e1434760",
-            "extractedRevision": "800aebd268ded9b308fae1a0728e794702e86499",
+            "revision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
+            "extractedRevision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
             "file": "src/libtmux_mcp/tools/wait_for_tools.py",
             "line": 327
           },
@@ -8864,10 +8864,10 @@
           "wireName": "snapshot_pane",
           "source": {
             "repo": "tmux-python/libtmux-mcp",
-            "revision": "4daddc0dfca96c43bf521d818bf91564e1434760",
-            "extractedRevision": "800aebd268ded9b308fae1a0728e794702e86499",
+            "revision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
+            "extractedRevision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
             "file": "src/libtmux_mcp/tools/pane_tools/__init__.py",
-            "line": 158
+            "line": 161
           },
           "description": "Snapshot a tmux pane: visible terminal output, cursor, mode, scroll.\n\nUse for terminal-contents inspection — 'what's in my pane', 'the\ncurrent shell output' — not editor panes or browser viewports.\nReturns everything :func:`~libtmux_mcp.tools.pane_tools.capture_pane`\nand :func:`~libtmux_mcp.tools.pane_tools.get_pane_info` return, plus\ncursor position, copy-mode state, and scroll position — in a single\ncall. Prefer this over separate capture_pane + get_pane_info calls\nwhen you need to reason about cursor location or pane mode.\n\nThe ``content`` field is tail-preserved: when the captured pane\nexceeds ``max_lines``, the oldest lines are dropped and the result\nis reported via ``content_truncated`` / ``content_truncated_lines``\nfields on the returned :class:`~libtmux_mcp.models.PaneSnapshot`.\nPass ``max_lines=None`` to opt out of truncation entirely.",
           "schemaStatus": "runtime",
@@ -8961,6 +8961,9 @@
               "tags": [
                 "inspect"
               ]
+            },
+            "ui": {
+              "resourceUri": "ui://libtmux-mcp/pane-viewer.html"
             }
           }
         },
@@ -8969,10 +8972,10 @@
           "wireName": "split_window",
           "source": {
             "repo": "tmux-python/libtmux-mcp",
-            "revision": "4daddc0dfca96c43bf521d818bf91564e1434760",
-            "extractedRevision": "800aebd268ded9b308fae1a0728e794702e86499",
+            "revision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
+            "extractedRevision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
             "file": "src/libtmux_mcp/tools/window_tools.py",
-            "line": 512
+            "line": 527
           },
           "description": "Split a tmux window to create a new pane.\n\nCreates a new pane by splitting an existing one. Use direction to choose\nabove/below/left/right. Returns the new pane's info including its pane_id.",
           "schemaStatus": "runtime",
@@ -9406,10 +9409,10 @@
           "wireName": "swap_pane",
           "source": {
             "repo": "tmux-python/libtmux-mcp",
-            "revision": "4daddc0dfca96c43bf521d818bf91564e1434760",
-            "extractedRevision": "800aebd268ded9b308fae1a0728e794702e86499",
+            "revision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
+            "extractedRevision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
             "file": "src/libtmux_mcp/tools/pane_tools/__init__.py",
-            "line": 169
+            "line": 177
           },
           "description": "Swap the positions of two panes.\n\nExchanges the visual positions of two panes. Both panes must exist.\nUse this to rearrange pane layout without changing content.",
           "schemaStatus": "runtime",
@@ -9715,8 +9718,8 @@
           "wireName": "wait_for_channel",
           "source": {
             "repo": "tmux-python/libtmux-mcp",
-            "revision": "4daddc0dfca96c43bf521d818bf91564e1434760",
-            "extractedRevision": "800aebd268ded9b308fae1a0728e794702e86499",
+            "revision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
+            "extractedRevision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
             "file": "src/libtmux_mcp/tools/wait_for_tools.py",
             "line": 322
           },
@@ -9784,10 +9787,10 @@
           "wireName": "wait_for_text",
           "source": {
             "repo": "tmux-python/libtmux-mcp",
-            "revision": "4daddc0dfca96c43bf521d818bf91564e1434760",
-            "extractedRevision": "800aebd268ded9b308fae1a0728e794702e86499",
+            "revision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
+            "extractedRevision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
             "file": "src/libtmux_mcp/tools/pane_tools/__init__.py",
-            "line": 153
+            "line": 156
           },
           "description": "Wait for NEW output in a tmux pane, then return.\n\nPolls until one of ``patterns`` appears on a line written *after*\nthis call starts, one of ``stop`` appears (immediate failure exit),\nor the timeout expires. Pass ``patterns=null`` to wait for any new\noutput at all. Use this instead of polling ``capture_pane`` in a\nloop.\n\nPre-existing scrollback is never matched, and neither is paint left\nbelow the cursor at entry — only rows written after the call began\ncount. If a pattern was already on screen the result says so via\n``matched_at_entry``.\n\n**Last resort: reserve for output you did not author.** Commands\nyou send are AUTHORED — use ``run_command`` (returns exit status)\nor compose ``; tmux wait-for -S <channel>`` with ``wait_for_channel``\ninstead, both cheaper and exact. For unattributable recurring\nprompts or background log lines, bracket your own command with a\nunique sentinel (``cmd; echo __WAIT_$RANDOM__``) and wait for that.\n\n``stop`` is the cheap way to avoid burning the whole budget: pass\nthe failure markers you already know (``\"error:\"``, ``\"FAILED\"``,\n``\"Traceback\"``) and a failed run returns in milliseconds instead\nof at the ceiling.\n\nThe server caps ``timeout``. An over-large value is not an error —\nthe wait returns at the ceiling and reports ``effective_timeout``.",
           "schemaStatus": "runtime",
@@ -10008,8 +10011,8 @@
       "selectable": true,
       "source": "src/libtmux_mcp/tools",
       "repo": "tmux-python/libtmux-mcp",
-      "revision": "4daddc0dfca96c43bf521d818bf91564e1434760",
-      "extractedRevision": "800aebd268ded9b308fae1a0728e794702e86499",
+      "revision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
+      "extractedRevision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
       "selection": {
         "LIBTMUX_TOOLSETS": "inspect,manage,execute,teardown"
       },
@@ -10037,12 +10040,12 @@
             },
             "arguments": [
               {
-                "description": "Name for the new session.\n\nProvide a value matching the following JSON schema: {\"type\":\"string\"}. Encode non-string values as JSON.",
+                "description": "Name for the new session.",
                 "name": "session_name",
                 "required": true
               },
               {
-                "description": "Command to run in the logs pane. Defaults to an OS-neutral\n``watch -n 1 date`` so the recipe does not assume Linux log\npaths. Pass e.g. ``\"tail -f /var/log/syslog\"`` on Linux or\n``\"log stream --level info\"`` on macOS.\n\nProvide a value matching the following JSON schema: {\"type\":\"string\"}. Encode non-string values as JSON.",
+                "description": "Command to run in the logs pane. Defaults to an OS-neutral\n``watch -n 1 date`` so the recipe does not assume Linux log\npaths. Pass e.g. ``\"tail -f /var/log/syslog\"`` on Linux or\n``\"log stream --level info\"`` on macOS.",
                 "name": "log_command",
                 "required": false
               }
@@ -10058,7 +10061,7 @@
             },
             "arguments": [
               {
-                "description": "The pane to diagnose.\n\nProvide a value matching the following JSON schema: {\"type\":\"string\"}. Encode non-string values as JSON.",
+                "description": "The pane to diagnose.",
                 "name": "pane_id",
                 "required": true
               }
@@ -10074,7 +10077,7 @@
             },
             "arguments": [
               {
-                "description": "Target pane.\n\nProvide a value matching the following JSON schema: {\"type\":\"string\"}. Encode non-string values as JSON.",
+                "description": "Target pane.",
                 "name": "pane_id",
                 "required": true
               }
@@ -10090,12 +10093,12 @@
             },
             "arguments": [
               {
-                "description": "The shell command to run.\n\nProvide a value matching the following JSON schema: {\"type\":\"string\"}. Encode non-string values as JSON.",
+                "description": "The shell command to run.",
                 "name": "command",
                 "required": true
               },
               {
-                "description": "Target pane (e.g. ``%1``).\n\nProvide a value matching the following JSON schema: {\"type\":\"string\"}. Encode non-string values as JSON.",
+                "description": "Target pane (e.g. ``%1``).",
                 "name": "pane_id",
                 "required": true
               },
@@ -10110,7 +10113,27 @@
           }
         ],
         "protocolVersion": "2025-11-25",
-        "resources": [],
+        "resources": [
+          {
+            "_meta": {
+              "fastmcp": {
+                "tags": []
+              },
+              "ui": {
+                "csp": {
+                  "resourceDomains": [
+                    "https://unpkg.com"
+                  ]
+                }
+              }
+            },
+            "description": "MCP Apps page that renders and refreshes snapshot_pane.",
+            "mimeType": "text/html;profile=mcp-app",
+            "name": "pane_viewer",
+            "title": "Pane Viewer",
+            "uri": "ui://libtmux-mcp/pane-viewer.html"
+          }
+        ],
         "resourceTemplates": [
           {
             "_meta": {
@@ -10186,6 +10209,22 @@
           }
         ],
         "serverInfo": {
+          "icons": [
+            {
+              "mimeType": "image/svg+xml",
+              "sizes": [
+                "any"
+              ],
+              "src": "https://libtmux-mcp.git-pull.com/_static/img/libtmux.svg"
+            },
+            {
+              "mimeType": "image/png",
+              "sizes": [
+                "192x192"
+              ],
+              "src": "https://libtmux-mcp.git-pull.com/_static/img/icons/icon-192x192.png"
+            }
+          ],
           "name": "tmux",
           "version": "0.1.0a22",
           "websiteUrl": "https://libtmux-mcp.git-pull.com/"

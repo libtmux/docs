@@ -298,6 +298,6 @@ ${source.slice(start, end)}
   it('keeps a short declaration on one line with no layout markup', async () => {
     const rendered = await render('libtmux.pane.Pane.get', false)
     expect(rendered.body.querySelector('.api-signature-parameters--multiline')).toBeNull()
-    expect(rendered.text).toBe('get(self, key: str, default: t.Any | None = None) -> t.Any')
+    expect(rendered.text).toBe('get(self, key: str, default: object = None) -> Never')
   })
 })

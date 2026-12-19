@@ -175,16 +175,25 @@
             {
               "at": "src/libtmux/pane.py",
               "has": [
-                "cmd(cmd,"
+                "_dispatch_scoped_cmd("
               ],
-              "calls": "cmd"
+              "calls": "_dispatch_scoped_cmd"
             },
             {
               "at": "src/libtmux/server.py",
               "has": [
-                "tmux_cmd(*svr_args,"
+                "server.cmd(cmd, *args, target=target)"
               ],
-              "calls": "tmux_cmd"
+              "calls": "cmd",
+              "within": "_dispatch_scoped_cmd"
+            },
+            {
+              "at": "src/libtmux/server.py",
+              "has": [
+                "tmux_cmd("
+              ],
+              "calls": "tmux_cmd",
+              "within": "cmd"
             },
             {
               "at": "src/libtmux/common.py",
@@ -203,9 +212,10 @@
             {
               "at": "src/libtmux/server.py",
               "has": [
-                "tmux_cmd(*svr_args,"
+                "tmux_cmd("
               ],
-              "calls": "tmux_cmd"
+              "calls": "tmux_cmd",
+              "within": "cmd"
             },
             {
               "at": "src/libtmux/common.py",
@@ -224,16 +234,25 @@
             {
               "at": "src/libtmux/session.py",
               "has": [
-                "cmd(cmd,"
+                "_dispatch_scoped_cmd("
               ],
-              "calls": "cmd"
+              "calls": "_dispatch_scoped_cmd"
             },
             {
               "at": "src/libtmux/server.py",
               "has": [
-                "tmux_cmd(*svr_args,"
+                "server.cmd(cmd, *args, target=target)"
               ],
-              "calls": "tmux_cmd"
+              "calls": "cmd",
+              "within": "_dispatch_scoped_cmd"
+            },
+            {
+              "at": "src/libtmux/server.py",
+              "has": [
+                "tmux_cmd("
+              ],
+              "calls": "tmux_cmd",
+              "within": "cmd"
             },
             {
               "at": "src/libtmux/common.py",
@@ -323,9 +342,10 @@
             {
               "at": "src/libtmux/server.py",
               "has": [
-                "fetch_objs(server=server,"
+                "return fetch_objs("
               ],
-              "calls": "fetch_objs"
+              "calls": "fetch_objs",
+              "within": "_fetch_or_empty"
             },
             {
               "at": "src/libtmux/neo.py",

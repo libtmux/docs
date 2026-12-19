@@ -209,6 +209,13 @@ async function extract(source: string) {
   }
 }
 
+describe('Python parameter lists', () => {
+  it('reads no parameter from a comment between parameters', async () => {
+    const [symbol] = await extract('def search(\n    self,\n    *,\n    # Match the public keyword name\n    filter: str | None = None,  # noqa: A002\n    # Optional flags\n    limit: int = 1,\n) -> None:\n    pass\n')
+    expect(symbol.signatures[0]!.params.map((param) => [param.name, param.keywordOnly])).toEqual([['self', undefined], ['filter', true], ['limit', true]])
+  })
+})
+
 describe('source-scoped Python typing bindings', () => {
   it('resolves the real imported Generic while preserving the written type and type parameter', async () => {
     const [symbol] = await extract('import typing as t\nclass QueryList(list[T], t.Generic[T]):\n    pass\n')

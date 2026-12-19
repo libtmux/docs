@@ -1,7 +1,7 @@
 {
   "generated": "scripts/gen-mcp-transcript.mjs",
   "repo": "tmux-python/libtmux-mcp",
-  "revision": "800aebd268ded9b308fae1a0728e794702e86499",
+  "revision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
   "sandbox": {
     "tmux": "tmux 3.7c",
     "pytest": "pytest 9.2.0",
@@ -20,7 +20,23 @@
   "serverInfo": {
     "name": "tmux",
     "version": "0.1.0a22",
-    "websiteUrl": "https://libtmux-mcp.git-pull.com/"
+    "websiteUrl": "https://libtmux-mcp.git-pull.com/",
+    "icons": [
+      {
+        "src": "https://libtmux-mcp.git-pull.com/_static/img/libtmux.svg",
+        "mimeType": "image/svg+xml",
+        "sizes": [
+          "any"
+        ]
+      },
+      {
+        "src": "https://libtmux-mcp.git-pull.com/_static/img/icons/icon-192x192.png",
+        "mimeType": "image/png",
+        "sizes": [
+          "192x192"
+        ]
+      }
+    ]
   },
   "contracts": {
     "create_session": {
@@ -1032,7 +1048,7 @@
       "isError": false,
       "content": [
         {
-          "text": "{\"session_id\":\"$0\",\"session_name\":\"checks\",\"window_count\":1,\"session_attached\":\"0\",\"session_created\":\"1795059312\",\"active_pane_id\":\"%0\"}",
+          "text": "{\"session_id\":\"$0\",\"session_name\":\"checks\",\"window_count\":1,\"session_attached\":\"0\",\"session_created\":\"1797652932\",\"active_pane_id\":\"%0\"}",
           "type": "text"
         }
       ],
@@ -1041,7 +1057,7 @@
         "session_name": "checks",
         "window_count": 1,
         "session_attached": "0",
-        "session_created": "1795059312",
+        "session_created": "1797652932",
         "active_pane_id": "%0"
       },
       "tmux": {
@@ -1085,7 +1101,7 @@
       "isError": false,
       "content": [
         {
-          "text": "{\"pane_id\":\"%1\",\"pane_index\":\"1\",\"pane_width\":\"39\",\"pane_height\":\"24\",\"pane_left\":41,\"pane_top\":0,\"pane_right\":79,\"pane_bottom\":23,\"pane_at_left\":false,\"pane_at_right\":true,\"pane_at_top\":true,\"pane_at_bottom\":true,\"pane_tty\":\"/dev/pts/18\",\"pane_current_command\":\"sh\",\"pane_current_path\":\"/home/user/project\",\"pane_pid\":\"3155106\",\"pane_title\":\"host\",\"pane_active\":\"0\",\"window_id\":\"@0\",\"session_id\":\"$0\",\"is_caller\":null}",
+          "text": "{\"pane_id\":\"%1\",\"pane_index\":\"1\",\"pane_width\":\"39\",\"pane_height\":\"24\",\"pane_left\":41,\"pane_top\":0,\"pane_right\":79,\"pane_bottom\":23,\"pane_at_left\":false,\"pane_at_right\":true,\"pane_at_top\":true,\"pane_at_bottom\":true,\"pane_tty\":\"/dev/pts/653\",\"pane_current_command\":\"sh\",\"pane_current_path\":\"/home/user/project\",\"pane_pid\":\"3400994\",\"pane_title\":\"host\",\"pane_active\":\"0\",\"window_id\":\"@0\",\"session_id\":\"$0\",\"is_caller\":null}",
           "type": "text"
         }
       ],
@@ -1102,10 +1118,10 @@
         "pane_at_right": true,
         "pane_at_top": true,
         "pane_at_bottom": true,
-        "pane_tty": "/dev/pts/18",
+        "pane_tty": "/dev/pts/653",
         "pane_current_command": "sh",
         "pane_current_path": "/home/user/project",
-        "pane_pid": "3155106",
+        "pane_pid": "3400994",
         "pane_title": "host",
         "pane_active": "0",
         "window_id": "@0",
@@ -1234,7 +1250,7 @@
       "isError": false,
       "content": [
         {
-          "text": "{\"pane_id\":\"%0\",\"exit_status\":0,\"timed_out\":false,\"elapsed_seconds\":0.8076037850041757,\"output\":[\"$  (\",\"pytest -q\",\"..                               [100%]\",\"2 passed in 0.01s\",\"$ \"],\"output_truncated\":false,\"output_truncated_lines\":0,\"effective_timeout\":30.0}",
+          "text": "{\"pane_id\":\"%0\",\"exit_status\":0,\"timed_out\":false,\"elapsed_seconds\":3.2234409969532862,\"output\":[\"$  (\",\"pytest -q\",\"..                               [100%]\",\"2 passed in 0.07s\",\"$ \"],\"output_truncated\":false,\"output_truncated_lines\":0,\"effective_timeout\":30.0}",
           "type": "text"
         }
       ],
@@ -1242,12 +1258,12 @@
         "pane_id": "%0",
         "exit_status": 0,
         "timed_out": false,
-        "elapsed_seconds": 0.8076037850041757,
+        "elapsed_seconds": 3.2234409969532862,
         "output": [
           "$  (",
           "pytest -q",
           "..                               [100%]",
-          "2 passed in 0.01s",
+          "2 passed in 0.07s",
           "$ "
         ],
         "output_truncated": false,
@@ -1305,7 +1321,7 @@
       "isError": false,
       "content": [
         {
-          "text": "{\"pane_id\":\"%1\",\"exit_status\":0,\"timed_out\":false,\"elapsed_seconds\":0.029483657999662682,\"output\":[\"$  (\",\"cat checks.log\",\"2026-01-01 checks started\",\"2026-01-01 checks finished\",\"$ \"],\"output_truncated\":false,\"output_truncated_lines\":0,\"effective_timeout\":30.0}",
+          "text": "{\"pane_id\":\"%1\",\"exit_status\":0,\"timed_out\":false,\"elapsed_seconds\":0.09582795901224017,\"output\":[\"$  (\",\"cat checks.log\",\"2026-01-01 checks started\",\"2026-01-01 checks finished\",\"$ \"],\"output_truncated\":false,\"output_truncated_lines\":0,\"effective_timeout\":30.0}",
           "type": "text"
         }
       ],
@@ -1313,7 +1329,7 @@
         "pane_id": "%1",
         "exit_status": 0,
         "timed_out": false,
-        "elapsed_seconds": 0.029483657999662682,
+        "elapsed_seconds": 0.09582795901224017,
         "output": [
           "$  (",
           "cat checks.log",
