@@ -192,10 +192,8 @@ const KNOWN_LOSSES: Record<string, string> = {
   'julia LibTmux.get_environment hidden=true hidden': 'the function gives back an EnvironmentValue, and the Julia model records no return type for it',
   'cxx libtmux::ExecutorOptions refuses refuses': 'ServerCapabilities::refuses, reached through Server::capabilities(), which the same sentence names in another literal with no argument to say it is called',
   'cxx libtmux::ExecutorOptions supports supports': 'ServerCapabilities::supports, reached through Server::capabilities(), which the same sentence names in another literal with no argument to say it is called',
-  'ts client.ClientRow format format': 'ClientRow is built from the fields of the Client handle and its docs send the reader to Client.format; the model does not relate an alias to the handle it is built for',
-  'ts pane.PaneRow format format': 'PaneRow is built from the fields of the Pane handle and its docs send the reader to Pane.format; the model does not relate an alias to the handle it is built for',
-  'ts session.SessionRow format format': 'SessionRow is built from the fields of the Session handle and its docs send the reader to Session.format; the model does not relate an alias to the handle it is built for',
-  'ts window.WindowRow format format': 'WindowRow is built from the fields of the Window handle and its docs send the reader to Window.format; the model does not relate an alias to the handle it is built for',
+  'ts capabilities.tmuxCatalogue since since': 'tmuxCatalogue gives back a TmuxCatalogue whose entries are TmuxCatalogueEntry values, which declare since; a page is related to the types its result holds only when they are enumerations',
+  'ts shell-command.runFramedShellCommand settled settled': 'runFramedShellCommand resolves to FramedResult, an intersection with FramedSettlement, which declares settled; the model relates the page to the alias and not to the types it joins',
 }
 
 const FIXTURE = new URL('./fixtures/literal-links-dropped.json', import.meta.url)

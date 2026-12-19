@@ -90,14 +90,14 @@ explains why sending and waiting are separate operations.
 
 ## Setup and run
 
-Use an empty directory. The `package.json` below installs `libtmux` 0.1.2
+Use an empty directory. The `package.json` below installs `libtmux` 0.1.8
 from npm.
 
 Save the program as `capture.ts` and this file as `package.json`.
-Use Bun 1.4.2 or newer.
+Use Bun 1.4.5 or newer.
 
 ```json title="package.json"
-{"type":"module","private":true,"dependencies":{"libtmux":"0.1.2"}}
+{"type":"module","private":true,"dependencies":{"libtmux":"0.1.8"}}
 ```
 
 ```console
@@ -109,5 +109,5 @@ $ bun install &&
 
 ## Where this comes from
 
-This program uses `libtmux` 0.1.2 from npm. Its [source](https://github.com/libtmux/libtmux-ts/tree/9a6b695471fbb77ac1e494b879ee9bc59adc201d)
+This program uses `libtmux` 0.1.8 from npm. Its [source](https://github.com/libtmux/libtmux-ts/tree/7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4)
 is on GitHub.

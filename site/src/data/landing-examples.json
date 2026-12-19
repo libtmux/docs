@@ -76,7 +76,7 @@
       "to": "=}",
       "ci": {
         "workflow": ".github/workflows/typescript.yml",
-        "command": "bun run typecheck && bun run test"
+        "command": "bun ../scripts/tmux_isolation/check-tmux-isolation.ts bun run test"
       }
     },
     "workspace": {
@@ -86,7 +86,7 @@
       "to": "=}",
       "ci": {
         "workflow": ".github/workflows/typescript.yml",
-        "command": "bun run typecheck && bun run test"
+        "command": "bun ../scripts/tmux_isolation/check-tmux-isolation.ts bun run test"
       }
     }
   },

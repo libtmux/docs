@@ -365,37 +365,6 @@
           ]
         }
       ]
-    },
-    {
-      "port": "ts",
-      "owner": "Pane",
-      "names": [
-        "breakOut"
-      ],
-      "commands": [
-        "rename-window"
-      ],
-      "why": "breakOut renames the window afterwards only when a name is given and the server is exactly tmux 3.7, the release that ignores the name.",
-      "evidence": [
-        {
-          "at": "packages/libtmux/src/_internal/operations/shell.ts",
-          "has": [
-            "\"break-pane-misnames-windows\""
-          ]
-        },
-        {
-          "at": "packages/libtmux/src/_internal/operations/shell.ts",
-          "has": [
-            "if (!renames || windowName === undefined) return;"
-          ]
-        },
-        {
-          "at": "packages/libtmux/src/_internal/operations/shell.ts",
-          "has": [
-            "\"rename-window\""
-          ]
-        }
-      ]
     }
   ]
 }
