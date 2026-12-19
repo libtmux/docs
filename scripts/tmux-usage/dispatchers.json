@@ -1772,9 +1772,18 @@
             {
               "at": "lib/libtmux/capture.ex",
               "has": [
+                "read_command(state, Command.new(command, arguments), source)"
+              ],
+              "calls": "read_command",
+              "within": "read"
+            },
+            {
+              "at": "lib/libtmux/capture.ex",
+              "has": [
                 "Server.run("
               ],
-              "calls": "run"
+              "calls": "run",
+              "within": "read_command"
             },
             {
               "at": "lib/libtmux/server.ex",
@@ -1840,9 +1849,18 @@
             {
               "at": "lib/libtmux/capture.ex",
               "has": [
+                "read_command(state, Command.new(command, arguments), source)"
+              ],
+              "calls": "read_command",
+              "within": "read"
+            },
+            {
+              "at": "lib/libtmux/capture.ex",
+              "has": [
                 "Server.run("
               ],
-              "calls": "run"
+              "calls": "run",
+              "within": "read_command"
             },
             {
               "at": "lib/libtmux/server.ex",
@@ -1916,9 +1934,18 @@
             {
               "at": "lib/libtmux/capture.ex",
               "has": [
+                "read_command(state, Command.new(command, arguments), source)"
+              ],
+              "calls": "read_command",
+              "within": "read"
+            },
+            {
+              "at": "lib/libtmux/capture.ex",
+              "has": [
                 "Server.run("
               ],
-              "calls": "run"
+              "calls": "run",
+              "within": "read_command"
             },
             {
               "at": "lib/libtmux/server.ex",
@@ -11826,9 +11853,16 @@
             {
               "at": "apps/libtmux_erlang/src/tmux_operation.erl",
               "has": [
-                "case tmux_server:submit(Server, Command, Options) of"
+                "handle(tmux_server:submit(Server, Command, Options))."
               ],
               "calls": "submit/3"
+            },
+            {
+              "at": "apps/libtmux_erlang/src/tmux_server.erl",
+              "has": [
+                "submit(Server, Command, Options) -> submit(Server, Command, Options, now_ms())."
+              ],
+              "calls": "submit/4"
             },
             {
               "at": "apps/libtmux_erlang/src/tmux_server.erl",
@@ -11848,9 +11882,16 @@
             {
               "at": "apps/libtmux_erlang/src/tmux_transport.erl",
               "has": [
-                "start(Executable, Arguments, Options, oneshot)."
+                "start(Executable, Arguments, Options, make_ref())."
               ],
               "calls": "start/4"
+            },
+            {
+              "at": "apps/libtmux_erlang/src/tmux_transport.erl",
+              "has": [
+                "start(Executable, Arguments, Options, oneshot, ChildId)."
+              ],
+              "calls": "start/5"
             },
             {
               "at": "apps/libtmux_erlang/src/tmux_transport.erl",
@@ -11898,9 +11939,16 @@
             {
               "at": "apps/libtmux_erlang/src/tmux_operation.erl",
               "has": [
-                "case tmux_server:submit(Server, Command, Options) of"
+                "handle(tmux_server:submit(Server, Command, Options))."
               ],
               "calls": "submit/3"
+            },
+            {
+              "at": "apps/libtmux_erlang/src/tmux_server.erl",
+              "has": [
+                "submit(Server, Command, Options) -> submit(Server, Command, Options, now_ms())."
+              ],
+              "calls": "submit/4"
             },
             {
               "at": "apps/libtmux_erlang/src/tmux_server.erl",
@@ -11920,9 +11968,16 @@
             {
               "at": "apps/libtmux_erlang/src/tmux_transport.erl",
               "has": [
-                "start(Executable, Arguments, Options, oneshot)."
+                "start(Executable, Arguments, Options, make_ref())."
               ],
               "calls": "start/4"
+            },
+            {
+              "at": "apps/libtmux_erlang/src/tmux_transport.erl",
+              "has": [
+                "start(Executable, Arguments, Options, oneshot, ChildId)."
+              ],
+              "calls": "start/5"
             },
             {
               "at": "apps/libtmux_erlang/src/tmux_transport.erl",
@@ -11984,9 +12039,16 @@
             {
               "at": "apps/libtmux_erlang/src/tmux_operation.erl",
               "has": [
-                "case tmux_server:submit(Server, Command, Options) of"
+                "handle(tmux_server:submit(Server, Command, Options))."
               ],
               "calls": "submit/3"
+            },
+            {
+              "at": "apps/libtmux_erlang/src/tmux_server.erl",
+              "has": [
+                "submit(Server, Command, Options) -> submit(Server, Command, Options, now_ms())."
+              ],
+              "calls": "submit/4"
             },
             {
               "at": "apps/libtmux_erlang/src/tmux_server.erl",
@@ -12006,9 +12068,16 @@
             {
               "at": "apps/libtmux_erlang/src/tmux_transport.erl",
               "has": [
-                "start(Executable, Arguments, Options, oneshot)."
+                "start(Executable, Arguments, Options, make_ref())."
               ],
               "calls": "start/4"
+            },
+            {
+              "at": "apps/libtmux_erlang/src/tmux_transport.erl",
+              "has": [
+                "start(Executable, Arguments, Options, oneshot, ChildId)."
+              ],
+              "calls": "start/5"
             },
             {
               "at": "apps/libtmux_erlang/src/tmux_transport.erl",
@@ -12049,9 +12118,16 @@
             {
               "at": "apps/libtmux_erlang/src/tmux_operation.erl",
               "has": [
-                "case tmux_server:submit(Server, Command, Options) of"
+                "handle(tmux_server:submit(Server, Command, Options))."
               ],
               "calls": "submit/3"
+            },
+            {
+              "at": "apps/libtmux_erlang/src/tmux_server.erl",
+              "has": [
+                "submit(Server, Command, Options) -> submit(Server, Command, Options, now_ms())."
+              ],
+              "calls": "submit/4"
             },
             {
               "at": "apps/libtmux_erlang/src/tmux_server.erl",
@@ -12071,9 +12147,16 @@
             {
               "at": "apps/libtmux_erlang/src/tmux_transport.erl",
               "has": [
-                "start(Executable, Arguments, Options, oneshot)."
+                "start(Executable, Arguments, Options, make_ref())."
               ],
               "calls": "start/4"
+            },
+            {
+              "at": "apps/libtmux_erlang/src/tmux_transport.erl",
+              "has": [
+                "start(Executable, Arguments, Options, oneshot, ChildId)."
+              ],
+              "calls": "start/5"
             },
             {
               "at": "apps/libtmux_erlang/src/tmux_transport.erl",
@@ -12128,9 +12211,16 @@
             {
               "at": "apps/libtmux_erlang/src/tmux_operation.erl",
               "has": [
-                "case tmux_server:submit(Server, Command, Options) of"
+                "handle(tmux_server:submit(Server, Command, Options))."
               ],
               "calls": "submit/3"
+            },
+            {
+              "at": "apps/libtmux_erlang/src/tmux_server.erl",
+              "has": [
+                "submit(Server, Command, Options) -> submit(Server, Command, Options, now_ms())."
+              ],
+              "calls": "submit/4"
             },
             {
               "at": "apps/libtmux_erlang/src/tmux_server.erl",
@@ -12150,9 +12240,16 @@
             {
               "at": "apps/libtmux_erlang/src/tmux_transport.erl",
               "has": [
-                "start(Executable, Arguments, Options, oneshot)."
+                "start(Executable, Arguments, Options, make_ref())."
               ],
               "calls": "start/4"
+            },
+            {
+              "at": "apps/libtmux_erlang/src/tmux_transport.erl",
+              "has": [
+                "start(Executable, Arguments, Options, oneshot, ChildId)."
+              ],
+              "calls": "start/5"
             },
             {
               "at": "apps/libtmux_erlang/src/tmux_transport.erl",
@@ -12221,9 +12318,16 @@
             {
               "at": "apps/libtmux_erlang/src/tmux_operation.erl",
               "has": [
-                "case tmux_server:submit(Server, Command, Options) of"
+                "handle(tmux_server:submit(Server, Command, Options))."
               ],
               "calls": "submit/3"
+            },
+            {
+              "at": "apps/libtmux_erlang/src/tmux_server.erl",
+              "has": [
+                "submit(Server, Command, Options) -> submit(Server, Command, Options, now_ms())."
+              ],
+              "calls": "submit/4"
             },
             {
               "at": "apps/libtmux_erlang/src/tmux_server.erl",
@@ -12243,9 +12347,16 @@
             {
               "at": "apps/libtmux_erlang/src/tmux_transport.erl",
               "has": [
-                "start(Executable, Arguments, Options, oneshot)."
+                "start(Executable, Arguments, Options, make_ref())."
               ],
               "calls": "start/4"
+            },
+            {
+              "at": "apps/libtmux_erlang/src/tmux_transport.erl",
+              "has": [
+                "start(Executable, Arguments, Options, oneshot, ChildId)."
+              ],
+              "calls": "start/5"
             },
             {
               "at": "apps/libtmux_erlang/src/tmux_transport.erl",

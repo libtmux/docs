@@ -992,14 +992,14 @@
     },
     "lean": {
       "repo": "libtmux/libtmux-lean",
-      "revision": "db54484e4aace551cafebc2c7baabc75105a164d",
+      "revision": "08aa377c34459f5dd146fde3aa7ebd66b4c51ca1",
       "floor": {
         "minimum": "3.3a"
       },
       "capabilities": [
         {
           "summary": "Attach a managed control client to one session.",
-          "since": "3.7",
+          "since": "3.3a",
           "name": "Control mode",
           "id": "control-mode",
           "handling": "refuse",

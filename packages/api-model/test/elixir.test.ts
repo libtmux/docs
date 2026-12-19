@@ -270,6 +270,8 @@ describe('Elixir references', () => {
   it('sends the standard library to its own documentation and invents nothing else', () => {
     expect(index.resolve('Enum.to_list/1', 'any', snapshot)).toMatchObject({ external: true, href: 'https://elixir.hexdocs.pm/Enum.html#to_list/1' })
     expect(index.resolve('t:Enumerable.t/0', 'any', snapshot)).toMatchObject({ external: true, href: 'https://elixir.hexdocs.pm/Enumerable.html#t:t/0' })
+    // A call names the function of its operand count, not the module's page.
+    expect(index.resolve('System.find_executable("tmux")', 'any', snapshot)).toMatchObject({ external: true, href: 'https://elixir.hexdocs.pm/System.html#find_executable/1' })
     expect(index.resolve('Nonexistent.thing/1', 'any', snapshot)).toBeUndefined()
     expect(index.resolve('missing/9', 'any', snapshot)).toBeUndefined()
   })
