@@ -142,14 +142,14 @@
     },
     "erlang": {
       "repo": "libtmux/libtmux-erlang",
-      "revision": "48aacd01add3256181ac57cfb29ae3047b93a39e",
+      "revision": "f58010bff2a31de71d0f2f433bf9bdad9b4d65ad",
       "distributions": [
         {
           "name": "libtmux_erlang",
-          "version": "0.0.1",
+          "version": "0.0.3",
           "manifest": "apps/libtmux_erlang/src/libtmux_erlang.app.src",
           "repo": "libtmux/libtmux-erlang",
-          "revision": "48aacd01add3256181ac57cfb29ae3047b93a39e"
+          "revision": "f58010bff2a31de71d0f2f433bf9bdad9b4d65ad"
         }
       ],
       "units": []

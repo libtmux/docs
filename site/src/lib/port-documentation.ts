@@ -364,6 +364,8 @@ const PORT_DOCUMENTATION: Readonly<Record<string, PortDocumentation>> = {
     sourceGuides: [
       guide('README.md', 'guides/getting-started', 'core', { title: 'Getting started', aliases: [], sidebar: { group: 'Guides', order: 1 } }),
       guide('docs/installation.md', 'guides/installation', 'core', { title: 'Installation', aliases: [], sidebar: { group: 'Guides', order: 2 } }),
+      guide('docs/first-task.md', 'guides/first-task', 'core', { title: 'Start a private server', aliases: [], optional: true }),
+      guide('docs/programs.md', 'guides/programs', 'core', { title: 'Run a program in a private terminal', aliases: [], optional: true }),
       guide('docs/graph.md', 'concepts/object-graph', 'core', { title: 'Object graph', aliases: [] }),
       guide('docs/querying.md', 'concepts/queries', 'core', { title: 'Selections and queries', aliases: [] }),
       guide('docs/ownership.md', 'topics/ownership', 'core', { title: 'Ownership and identity', aliases: [] }),
