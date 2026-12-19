@@ -2635,10 +2635,11 @@
       "why": "remove_environment unsets a variable with set-environment -r, and sends no kill-server.",
       "evidence": [
         {
-          "at": "src/libtmux/common.py:159",
+          "at": "src/libtmux/common.py",
           "has": [
-            "set-environment"
-          ]
+            "args = [\"set-environment\"]"
+          ],
+          "within": "remove_environment"
         }
       ]
     },
@@ -2748,10 +2749,11 @@
       "why": "remove_environment unsets a variable with set-environment -r, and sends no kill-session.",
       "evidence": [
         {
-          "at": "src/libtmux/common.py:159",
+          "at": "src/libtmux/common.py",
           "has": [
-            "set-environment"
-          ]
+            "args = [\"set-environment\"]"
+          ],
+          "within": "remove_environment"
         }
       ]
     },

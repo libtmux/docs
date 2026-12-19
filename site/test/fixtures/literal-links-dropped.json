@@ -63,6 +63,7 @@
   {"port":"lua","symbol":"libtmux.query.one","literal":"schema","word":"schema","target":"libtmux.QueryRelation.schema"},
   {"port":"lua","symbol":"libtmux.query.select","literal":"schema","word":"schema","target":"libtmux.QueryRelation.schema"},
   {"port":"lua","symbol":"libtmux.query.to_table","literal":"schema","word":"schema","target":"libtmux.QueryRelation.schema"},
+  {"port":"py","symbol":"libtmux.exc.TmuxCommandTimeout.__reduce__","literal":"timeout","word":"timeout","target":"libtmux.server.Server.timeout"},
   {"port":"py","symbol":"libtmux.server.Server.cmd","literal":"tmux -L ... new-window -P -F#{window_id}","word":"window","target":"libtmux.pane.Pane.window"},
   {"port":"py","symbol":"libtmux.server.Server.cmd","literal":"tmux -L ... split-window -P -F#{pane_id}","word":"window","target":"libtmux.pane.Pane.window"},
   {"port":"rs","symbol":"client.Client.attached_window","literal":"struct client","word":"client","target":"server.Server.client"},

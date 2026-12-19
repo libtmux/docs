@@ -10066,10 +10066,11 @@
       "scope": null,
       "evidence": [
         {
-          "at": "src/libtmux/options.py:705",
+          "at": "src/libtmux/options.py",
           "has": [
-            "set-option"
-          ]
+            "\"set-option\","
+          ],
+          "within": "set_option"
         },
         {
           "at": "src/libtmux/window.py",
@@ -10671,6 +10672,165 @@
             "active_pane.new_pane("
           ],
           "in": "libtmux.Window.new_pane"
+        }
+      ]
+    },
+    {
+      "port": "py",
+      "symbol": "libtmux.Server.raise_if_dead",
+      "command": "list-sessions",
+      "scope": null,
+      "evidence": [
+        {
+          "at": "src/libtmux/server.py",
+          "has": [
+            "subprocess.check_call("
+          ],
+          "in": "libtmux.Server.raise_if_dead"
+        },
+        {
+          "at": "src/libtmux/server.py",
+          "has": [
+            "list_cmd = [resolved, *cmd_args]"
+          ],
+          "within": "raise_if_dead"
+        },
+        {
+          "at": "src/libtmux/server.py",
+          "has": [
+            "cmd_args: list[str] = [*self._socket_args(), \"list-sessions\"]"
+          ],
+          "within": "raise_if_dead"
+        }
+      ]
+    },
+    {
+      "port": "py",
+      "symbol": "libtmux.Pane.send_keys",
+      "command": "list-sessions",
+      "scope": null,
+      "incidental": true,
+      "when": "a target_client is named",
+      "evidence": [
+        {
+          "at": "src/libtmux/server.py",
+          "has": [
+            "self.cmd(\"-N\", \"list-sessions\""
+          ],
+          "within": "_require_client"
+        },
+        {
+          "at": "src/libtmux/server.py",
+          "has": [
+            "if target is not None:"
+          ],
+          "within": "_require_client"
+        },
+        {
+          "at": "src/libtmux/pane.py",
+          "has": [
+            "client = self.server._require_client(",
+            "target_client,"
+          ],
+          "span": 2,
+          "in": "libtmux.Pane.send_keys"
+        }
+      ]
+    },
+    {
+      "port": "py",
+      "symbol": "libtmux.Pane.send_keys",
+      "command": "display-message",
+      "scope": null,
+      "incidental": true,
+      "when": "a target_client is named",
+      "evidence": [
+        {
+          "at": "src/libtmux/server.py",
+          "has": [
+            "selected = self.cmd(",
+            "\"display-message\","
+          ],
+          "span": 3,
+          "within": "_require_client"
+        },
+        {
+          "at": "src/libtmux/server.py",
+          "has": [
+            "if target is not None:"
+          ],
+          "within": "_require_client"
+        },
+        {
+          "at": "src/libtmux/pane.py",
+          "has": [
+            "client = self.server._require_client(",
+            "target_client,"
+          ],
+          "span": 2,
+          "in": "libtmux.Pane.send_keys"
+        }
+      ]
+    },
+    {
+      "port": "py",
+      "symbol": "libtmux.Pane.send_keys",
+      "command": "list-clients",
+      "scope": null,
+      "incidental": true,
+      "when": "key_name is set without a target_client",
+      "evidence": [
+        {
+          "at": "src/libtmux/server.py",
+          "has": [
+            "clients = self.cmd(",
+            "\"list-clients\","
+          ],
+          "span": 3,
+          "within": "_require_client"
+        },
+        {
+          "at": "src/libtmux/pane.py",
+          "has": [
+            "client = self.server._require_client("
+          ],
+          "in": "libtmux.Pane.send_keys"
+        },
+        {
+          "at": "src/libtmux/pane.py",
+          "has": [
+            "pid=daemon.current_client_pid if target_client is None else None,"
+          ],
+          "within": "send_keys"
+        }
+      ]
+    },
+    {
+      "port": "py",
+      "symbol": "libtmux.Client.request_clipboard",
+      "command": "refresh-client",
+      "scope": null,
+      "when": "the server runs tmux 3.6a or later",
+      "evidence": [
+        {
+          "at": "src/libtmux/client.py",
+          "has": [
+            "proc = self.server.cmd("
+          ],
+          "in": "libtmux.Client.request_clipboard"
+        },
+        {
+          "at": "src/libtmux/client.py",
+          "has": [
+            "shlex.join([\"refresh-client\", \"-t\", self.client_name, \"-l\"])"
+          ],
+          "within": "request_clipboard"
+        },
+        {
+          "at": "src/libtmux/client.py",
+          "has": [
+            "_CLIPBOARD_RELEASE = "
+          ]
         }
       ]
     },
@@ -11396,7 +11556,7 @@
           "at": "src/libtmux/server.py",
           "has": [
             "self.cmd(\"kill-session\"",
-            "target=session_name"
+            "target=f\"={session_name}\""
           ],
           "in": "libtmux.Server.new_session"
         },
