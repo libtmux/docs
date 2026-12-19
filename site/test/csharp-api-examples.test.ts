@@ -10,33 +10,44 @@ const model = data as unknown as ApiModel
 const examples = receipt.examples.filter((example) => example.port === 'csharp')
 const hash = (code: string) => createHash('sha256').update(code).digest('hex')
 /**
- * The released InputCapture program carries one comment line past the 100-column example limit. The limit
- * is waived for that line, at that length, in that program at that source revision, so a second wide
- * comment or a new pin is checked again.
+ * Two comment lines of the released v0.1.2 programs run past the 100-column example limit. They are in the
+ * released InputCapture and ServerQueries programs and cannot change here, so the limit is waived for each
+ * line, at that length, in that program at that source revision. Any other wide comment, a change to a
+ * waived line's text or length, or a new pin is checked again.
  */
-const WAIVED = {
-  programId: 'csharp-InputCapture',
-  revision: '8d47af7d89638ad267528ac56897cec67df597f7',
-  line: '// PS1 rides on the command because a non-interactive bash default-shell drops it from the environment.',
-  length: 103,
-}
+const WAIVED = [
+  {
+    programId: 'csharp-InputCapture',
+    sourceFile: 'examples/LibTmux.Examples/Programs/InputCapture.cs',
+    revision: '43a15f53c12fcde92760f196a5c3c96829a60954',
+    line: '// PS1 rides on the command because a non-interactive bash default-shell drops it from the environment.',
+    length: 103,
+  },
+  {
+    programId: 'csharp-ServerQueries',
+    sourceFile: 'examples/LibTmux.Examples/Programs/ServerQueries.cs',
+    revision: '43a15f53c12fcde92760f196a5c3c96829a60954',
+    line: '// tmux reports the shell that starts a pane until the shell has become cat. Echo goes off before the',
+    length: 101,
+  },
+]
 const commentLines = (code: string) => code.split('\n').filter((line) => /^\s*\/\//.test(line))
 /** The comment lines of a displayed program that are wider than an example comment may be. */
 const tooWide = (code: string, programId: string, revision: string) => commentLines(code).filter((line) =>
-  line.length > 100 && !(programId === WAIVED.programId && revision === WAIVED.revision
-    && line === WAIVED.line && line.length === WAIVED.length))
+  line.length > 100 && !WAIVED.some((waived) => programId === waived.programId && revision === waived.revision
+    && line === waived.line && line.length === waived.length))
 
 describe('verified complete C# API programs', () => {
   it('covers all native targets while grouping native overloads onto their existing pages', () => {
-    expect(examples).toHaveLength(30)
+    expect(examples).toHaveLength(29)
     expect(new Set(examples.map((example) => 'sourceProgramId' in example && example.sourceProgramId)).size).toBe(7)
-    expect(new Set(examples.map((example) => example.page)).size).toBe(30)
+    expect(new Set(examples.map((example) => example.page)).size).toBe(29)
     const covered = model.symbols.filter((symbol) => symbol.doc?.examples?.some(
       (block) => block.sourceUrl?.includes('/examples/LibTmux.Examples/Programs/'))).map((symbol) => symbol.id)
     expect([...new Set(examples.map((example) => example.symbol))].sort()).toEqual(covered.sort())
     const targets = examples.flatMap((example) => 'sourceCompilerIds' in example ? example.sourceCompilerIds : [])
-    expect(targets).toHaveLength(33)
-    expect(new Set(targets).size).toBe(33)
+    expect(targets).toHaveLength(32)
+    expect(new Set(targets).size).toBe(32)
   })
 
   it.each(examples)('keeps complete $sourceProgramId bytes on $symbol in Markdown and copy payloads', (example) => {
@@ -90,29 +101,36 @@ describe('verified complete C# API programs', () => {
     expect(program.code).toContain('CancellationTokenSource')
   })
 
-  it('waives one released comment line and nothing else', () => {
+  it('waives the two released comment lines and nothing else', () => {
     const displayed = examples.flatMap((example) => example.files.map((file) => ({
       programId: 'sourceProgramId' in example ? example.sourceProgramId : '',
+      sourceFile: 'sourceFile' in file ? file.sourceFile : '',
       revision: example.sourceRevision,
       code: (model.symbols.find((symbol) => symbol.id === example.symbol)?.doc?.examples ?? [])[file.block]?.code ?? '',
     })))
-    // The waiver is still needed: that line is displayed, and it is the only one over the limit.
-    const wide = displayed.flatMap((entry) => commentLines(entry.code).filter((line) => line.length > 100))
+    // Each waiver is still needed: its line is displayed, in its program's file, and they are the only lines over the limit.
+    const wide = displayed.flatMap((entry) => commentLines(entry.code).filter((line) => line.length > 100)
+      .map((line) => ({ programId: entry.programId, sourceFile: entry.sourceFile, revision: entry.revision, line, length: line.length })))
     expect(wide.length).toBeGreaterThan(0)
-    expect(new Set(wide)).toEqual(new Set([WAIVED.line]))
-    expect(WAIVED.line).toHaveLength(WAIVED.length)
+    expect(new Set(wide.map((entry) => JSON.stringify(entry)))).toEqual(new Set(WAIVED.map((entry) => JSON.stringify(entry))))
+    for (const waived of WAIVED) {
+      expect(waived.line).toHaveLength(waived.length)
 
-    // A second wide comment in the same program at the same revision fails, as does the waived line
-    // anywhere else or at another length.
-    const second = `// ${'x'.repeat(98)}`
-    expect(second).toHaveLength(101)
-    const code = `${WAIVED.line}\n${second}\n`
-    expect(tooWide(code, WAIVED.programId, WAIVED.revision)).toEqual([second])
-    expect(tooWide(code, 'csharp-ServerQueries', WAIVED.revision)).toEqual([WAIVED.line, second])
-    expect(tooWide(code, WAIVED.programId, '1'.repeat(40))).toEqual([WAIVED.line, second])
-    expect(tooWide(`${WAIVED.line}.\n`, WAIVED.programId, WAIVED.revision)).toEqual([`${WAIVED.line}.`])
-    expect(tooWide(`  ${WAIVED.line}\n`, WAIVED.programId, WAIVED.revision)).toEqual([`  ${WAIVED.line}`])
+      // A second wide comment in the same program at the same revision fails, as does the waived line
+      // anywhere else, at another revision, or at another length.
+      const second = `// ${'x'.repeat(98)}`
+      expect(second).toHaveLength(101)
+      const code = `${waived.line}\n${second}\n`
+      expect(tooWide(code, waived.programId, waived.revision)).toEqual([second])
+      expect(tooWide(code, 'csharp-ServerListings', waived.revision)).toEqual([waived.line, second])
+      expect(tooWide(code, waived.programId, '1'.repeat(40))).toEqual([waived.line, second])
+      expect(tooWide(`${waived.line}.\n`, waived.programId, waived.revision)).toEqual([`${waived.line}.`])
+      expect(tooWide(`  ${waived.line}\n`, waived.programId, waived.revision)).toEqual([`  ${waived.line}`])
+    }
+    // One program's waiver does not cover the other program's line.
+    expect(tooWide(`${WAIVED[1]!.line}\n`, WAIVED[0]!.programId, WAIVED[0]!.revision)).toEqual([WAIVED[1]!.line])
+    expect(tooWide(`${WAIVED[0]!.line}\n`, WAIVED[1]!.programId, WAIVED[1]!.revision)).toEqual([WAIVED[0]!.line])
     // Control: a comment within the limit is not reported.
-    expect(tooWide(`// ${'x'.repeat(97)}\n`, 'csharp-ServerQueries', WAIVED.revision)).toEqual([])
+    expect(tooWide(`// ${'x'.repeat(97)}\n`, 'csharp-ServerQueries', WAIVED[0]!.revision)).toEqual([])
   })
 })

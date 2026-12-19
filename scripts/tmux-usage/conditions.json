@@ -104,7 +104,7 @@
       "when": "the spec names a first window",
       "evidence": [
         {
-          "at": "src/LibTmux.FSharp/Hierarchy.fs:85",
+          "at": "src/LibTmux.FSharp/Hierarchy.fs:109",
           "has": [
             "match first with"
           ]
@@ -125,7 +125,7 @@
       "when": "the spec has more than one window",
       "evidence": [
         {
-          "at": "src/LibTmux.FSharp/Hierarchy.fs",
+          "at": "src/LibTmux.FSharp/Hierarchy.fs:115",
           "has": [
             "for window in"
           ]
@@ -146,7 +146,7 @@
       "when": "the spec has more than one window",
       "evidence": [
         {
-          "at": "src/LibTmux.FSharp/Hierarchy.fs",
+          "at": "src/LibTmux.FSharp/Hierarchy.fs:115",
           "has": [
             "for window in"
           ]
@@ -155,7 +155,8 @@
           "at": "src/LibTmux.FSharp/Hierarchy.fs",
           "has": [
             "session.CreateWindowAsync("
-          ]
+          ],
+          "within": "newSession"
         }
       ]
     },
@@ -482,9 +483,30 @@
           ]
         },
         {
-          "at": "Sources/LibTmux/Mutations.swift:71",
+          "at": "Sources/LibTmux/Mutations.swift:72",
           "has": [
             "expectSuccess("
+          ]
+        }
+      ]
+    },
+    {
+      "port": "swift",
+      "symbol": "Server.breakPane(_:from:named:)",
+      "command": "list-windows",
+      "scope": "server",
+      "when": "break-pane prints no window ID",
+      "evidence": [
+        {
+          "at": "Sources/LibTmux/Creation.swift",
+          "has": [
+            "if reply.standardOutput.isEmpty, let reread { return try await reread() }"
+          ]
+        },
+        {
+          "at": "Sources/LibTmux/Navigation.swift",
+          "has": [
+            "let rows = try await self.windowListingRows()"
           ]
         }
       ]

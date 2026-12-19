@@ -193,6 +193,9 @@ const KNOWN_LOSSES: Record<string, string> = {
   'cxx libtmux::ExecutorOptions supports supports': 'ServerCapabilities::supports, reached through Server::capabilities(), which the same sentence names in another literal with no argument to say it is called',
   'ts capabilities.tmuxCatalogue since since': 'tmuxCatalogue gives back a TmuxCatalogue whose entries are TmuxCatalogueEntry values, which declare since; a page is related to the types its result holds only when they are enumerations',
   'ts shell-command.runFramedShellCommand settled settled': 'runFramedShellCommand resolves to FramedResult, an intersection with FramedSettlement, which declares settled; the model relates the page to the alias and not to the types it joins',
+  'cxx libtmux::Pane missing missing': "FailureKind::missing, the kind of the CommandFailure that expand() returns, which the same sentence names in another literal; the model relates no member's result to the class that declares it",
+  'cxx libtmux::Session missing missing': "FailureKind::missing, the kind of the CommandFailure that expand() returns, which the same sentence names in another literal; the model relates no member's result to the class that declares it",
+  'cxx libtmux::Window missing missing': "FailureKind::missing, the kind of the CommandFailure that expand() returns, which the same sentence names in another literal; the model relates no member's result to the class that declares it",
 }
 
 const FIXTURE = new URL('./fixtures/literal-links-dropped.json', import.meta.url)

@@ -695,19 +695,19 @@
         {
           "at": "src/entities.cpp",
           "has": [
-            "next-window"
+            "run({\"next-window\", \"-t\", session_target(*this)})"
           ]
         },
         {
           "at": "src/entities.cpp",
           "has": [
-            "previous-window"
+            "run({\"previous-window\", \"-t\", session_target(*this)})"
           ]
         },
         {
           "at": "src/entities.cpp",
           "has": [
-            "last-window"
+            "run({\"last-window\", \"-t\", session_target(*this)})"
           ]
         }
       ]
@@ -748,7 +748,7 @@
         {
           "at": "src/entities.cpp",
           "has": [
-            "select-pane"
+            "run({\"select-pane\", \"-l\""
           ],
           "within": "select_last_pane"
         }
@@ -767,7 +767,7 @@
       "why": "show_message shows its text with display-message, which has its own entry; it does not send show-messages.",
       "evidence": [
         {
-          "at": "src/entities.cpp:669",
+          "at": "src/entities.cpp:702",
           "has": [
             "display-message"
           ]
@@ -865,6 +865,32 @@
     },
     {
       "port": "fsharp",
+      "owner": "Pane",
+      "names": [
+        "clearHistory"
+      ],
+      "commands": [
+        "clear-prompt-history"
+      ],
+      "kind": "other-command",
+      "why": "clearHistory sends clear-history through Pane.ClearHistoryAsync; clear-prompt-history is a different command.",
+      "evidence": [
+        {
+          "at": "src/LibTmux.FSharp/Hierarchy.fs",
+          "has": [
+            "pane.ClearHistoryAsync("
+          ]
+        },
+        {
+          "at": "src/LibTmux/Pane.Input.cs",
+          "has": [
+            "List<string> arguments = [\"clear-history\""
+          ]
+        }
+      ]
+    },
+    {
+      "port": "fsharp",
       "owner": "Server",
       "names": [
         "tryFindWindow"
@@ -873,12 +899,18 @@
         "find-window"
       ],
       "kind": "other-command",
-      "why": "tryFindWindow reads one window with Server.FindWindowAsync, which lists windows; it does not send find-window.",
+      "why": "tryFindWindow reads one window with Server.FindWindowAsync, which sends display-message -p -t; it does not send find-window.",
       "evidence": [
         {
           "at": "src/LibTmux.FSharp/Hierarchy.fs",
           "has": [
             "server.FindWindowAsync("
+          ]
+        },
+        {
+          "at": "src/LibTmux/Materialization/TmuxMaterializationQuery.cs",
+          "has": [
+            "\"display-message\""
           ]
         }
       ]
@@ -4640,8 +4672,8 @@
         "list-windows",
         "list-panes"
       ],
-      "kind": "version-gated",
-      "why": "The lookups call FindSessionAsync, FindWindowAsync and FindPaneAsync, which list with -a below tmux 3.3 and send display-message from 3.3. This revision supports 3.2a, so neither command holds on every supported release.",
+      "kind": "other-command",
+      "why": "The lookups call FindSessionAsync, FindWindowAsync and FindPaneAsync, which pass the name of a list command only to pick the format of the row they read and send display-message -p -t; the fallback that listed with -a below tmux 3.3 is gone with the 3.3a floor.",
       "evidence": [
         {
           "at": "src/LibTmux.FSharp/Hierarchy.fs",
@@ -4662,27 +4694,21 @@
           ]
         },
         {
-          "at": "src/LibTmux/Materialization/TmuxMaterializationQuery.cs",
+          "at": "src/LibTmux/Server.Identity.cs",
           "has": [
-            "!TmuxCapabilities.IsSupported("
+            "\"list-sessions\""
           ]
         },
         {
-          "at": "src/LibTmux/Materialization/TmuxMaterializationQuery.cs",
+          "at": "src/LibTmux/Materialization/TmuxMaterializationQuery.cs:124",
           "has": [
-            "await ReadFromListingAsync("
+            "CreateProjection(listCommand)"
           ]
         },
         {
           "at": "src/LibTmux/Materialization/TmuxMaterializationQuery.cs",
           "has": [
             "\"display-message\""
-          ]
-        },
-        {
-          "at": "src/LibTmux/Constants/TmuxConstants.cs",
-          "has": [
-            "Parse(\"3.2a\")"
           ]
         }
       ]

@@ -441,8 +441,6 @@ export const SOURCES = {
   },
 
   cxx: {
-    revision: '51d209f5ea9c59c8f77b2089eab9b90c2f59ce3a',
-    modelRevision: '3f93b021cb51e8349bfb9cecc6fd4091f6e79a0f',
     examples: [...tmuxpCatalog('examples/workspace/tests/fixtures/tmuxp', [
       {
         path: 'examples/workspace/tests/tmuxp_test.cpp', name: 'EveryTmuxpExampleParses', find: 'TEST(Tmuxp, EveryTmuxpExampleParses)',
@@ -482,8 +480,6 @@ export const SOURCES = {
   },
 
   csharp: {
-    revision: '4d6bd67188a8b5acba5ac7da1dfd849c4c104770',
-    modelRevision: '8d47af7d89638ad267528ac56897cec67df597f7',
     examples: [...tmuxpCatalog('tests/Fixtures/tmuxp', [
       {
         path: 'tests/LibTmux.IntegrationTests/Workspace/WorkspaceFileTests.cs', name: 'Every_tmuxp_example_parses',

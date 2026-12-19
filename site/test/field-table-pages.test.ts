@@ -380,7 +380,7 @@ describe('every repeated type name on a product page', () => {
   it('has each repeat of a C# properties table drawn in full on the property\'s own page', () => repeatsOnOwnPages('csharp', ['LibTmux.Workspace.WorkspaceAction']), 300_000)
 
   // The table stacks in a wider box by the text its rows draw. The declaration of a Swift property holds `let name:` that no row draws.
-  it.each([['ServerConfiguration', true], ['ServerProvenance', false], ['ToolAuthority', false]] as const)(
+  it.each([['ToolDefinition', true], ['ServerConfiguration', false], ['ServerProvenance', false], ['ToolAuthority', false]] as const)(
     'marks the Swift table of %s long-celled: %s', async (id, long) => {
       const table = (await product('swift', id)).querySelector('table.api-scalar-members')!
       expect(table.classList.contains('api-scalar-members--long-cells')).toBe(long)
@@ -486,7 +486,7 @@ describe('the room the cells of a table ask for', () => {
     const swift = API_MODELS.swift.symbols
     const rows = (name: string) => memberTable(swift.find((entry) => entry.id === name)!, swift.filter((entry) => entry.parent === name), 'swift')!.rows
     const drawn = (member: ApiSymbol) => fieldCellType(member, 'swift')
-    for (const name of ['ServerProvenance', 'ToolAuthority']) {
+    for (const name of ['ServerProvenance', 'ServerConfiguration']) {
       expect(scalarCellsAreLong(rows(name), 'fields'), `${name} by its declarations`).toBe(true)
       expect(scalarCellsAreLong(rows(name), 'fields', undefined, drawn), `${name} by what its rows draw`).toBe(false)
     }
