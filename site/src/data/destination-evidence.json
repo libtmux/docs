@@ -2858,11 +2858,11 @@
       "status": 200,
       "requested": "https://hex.pm/packages/libtmux",
       "identity": "libtmux",
-      "version": "0.2.0",
+      "version": "0.2.2",
       "repository": "libtmux/libtmux-elixir",
       "versionChecks": [
         {
-          "version": "0.2.0",
+          "version": "0.2.2",
           "source": "libtmux/libtmux-elixir:mix.exs",
           "ports": [
             "elixir"
@@ -3242,10 +3242,10 @@
       "status": 200,
       "requested": "https://libtmux.hexdocs.pm/",
       "identity": "libtmux",
-      "version": "0.2.0",
+      "version": "0.2.2",
       "versionChecks": [
         {
-          "version": "0.2.0",
+          "version": "0.2.2",
           "source": "libtmux/libtmux-elixir:mix.exs",
           "ports": [
             "elixir"
