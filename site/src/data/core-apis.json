@@ -457,9 +457,8 @@
     "typed-graph": [
       "Tmux.Connection",
       "Tmux.Connection.snapshot",
-      "Tmux.TmuxIO.ofExcept",
+      "Tmux.Connection.oneWindowRef",
       "Tmux.Selection.one",
-      "Tmux.Connection.windowRef",
       "Tmux.Connection.createSession",
       "Tmux.Connection.linkWindow",
       "Tmux.Selection.filter",
