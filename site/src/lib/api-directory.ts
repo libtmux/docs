@@ -1,7 +1,11 @@
 import type { ProseBlock } from '@libtmux/api-model/reference'
 
-/** The names one row lists, under an optional label such as `Buffers`. */
-export interface DirectoryGroup { label?: string; refs: string[] }
+/**
+ * The names one row lists, under an optional label such as `Buffers`. `text` is the item as written when it joins
+ * its names with words, as `[Server.EditOptions] returning [ServerOptionEditor], for example: [A], [B]` does; the
+ * page keeps those words between the chips.
+ */
+export interface DirectoryGroup { label?: string; refs: string[]; text?: string }
 
 /** A bold-led paragraph that says what a group of members is for, then the members. */
 export interface DirectoryRow { title: string; guidance: string; groups: DirectoryGroup[] }
@@ -122,6 +126,26 @@ function referencesOnly(text: string, lang?: string): string[] | undefined {
   return text.replace(reference, '').replace(/\band\b/g, '').replace(/[\s,;.·]/g, '') ? undefined : refs
 }
 
+/**
+ * What a labelled item may write between two of its names besides a comma or `and`: `returning`, which names the type
+ * a call returns, and `, for example:`, which says the names after it are a sample. Any other word, such as the
+ * `then` of an instruction, makes the item prose.
+ */
+const JOINER = /^(?:,|,? ?and|returning|,? ?for example:)?$/
+
+/**
+ * The references of a labelled item that joins them with those words, or undefined when it reads as prose. The item
+ * starts with a name, ends with one or a stop, and holds nothing between two names but a {@link JOINER}.
+ */
+function referencesJoined(text: string, lang?: string): string[] | undefined {
+  const found = [...text.matchAll(referenceFor(lang))]
+  if (found.length < 2 || found[0].index !== 0) return undefined
+  const ends = found.map((match) => match.index + match[0].length)
+  if (!/^\s*\.?$/.test(text.slice(ends.at(-1)))) return undefined
+  const joined = found.slice(1).every((match, n) => JOINER.test(text.slice(ends[n], match.index).replace(/\s+/g, ' ').trim()))
+  return joined ? found.map((match) => match[0]) : undefined
+}
+
 function groupsOf(block: ProseBlock | undefined, lang?: string): DirectoryGroup[] | undefined {
   if (block?.kind === 'p') {
     const refs = referencesOnly(block.text, lang)
@@ -131,9 +155,13 @@ function groupsOf(block: ProseBlock | undefined, lang?: string): DirectoryGroup[
   const groups: DirectoryGroup[] = []
   for (const item of block.items) {
     const label = LABEL.exec(item.text)
-    const refs = label && !item.children.length ? referencesOnly(label[2], lang) : undefined
-    if (!label || !refs) return undefined
-    groups.push({ label: label[1].replace(/^[*_]{1,2}(.*?)[*_]{1,2}$/, '$1').trim(), refs })
+    if (!label || item.children.length) return undefined
+    const name = label[1].replace(/^[*_]{1,2}(.*?)[*_]{1,2}$/, '$1').trim()
+    const refs = referencesOnly(label[2], lang)
+    const joined = refs ? undefined : referencesJoined(label[2], lang)
+    if (refs) groups.push({ label: name, refs })
+    else if (joined) groups.push({ label: name, refs: joined, text: label[2] })
+    else return undefined
   }
   return groups
 }

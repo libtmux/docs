@@ -481,6 +481,46 @@ describe('a Go type\'s capability directory', () => {
     expect(refs.length).toBeGreaterThan(30)
     for (const ref of refs) expect(ids.has(`tmux.${ref.slice(1, -1)}`), ref).toBe(true)
   })
+
+  describe('a labelled item that joins its names with returning and for example', () => {
+    // tmux.Server's Options and hooks group at 3d8b116, between two rows that list names only.
+    const joined = '[Server.EditOptions] returning [ServerOptionEditor], for\n  example: [ServerOptionEditor.SetEscapeTime], [ServerOptionEditor.SetExitEmpty]'
+    const doc = (item: string) => [
+      '# Reading', 'What these are for.', '- Read: [Server.Options], [Server.RawOption]',
+      '# Options and hooks', 'What these are for.', `- Write by name: [Server.SetOption]\n${item}`,
+      '# Scopes', 'What these are for.', '- Scopes: [Server.GlobalSessionScope], [Server.GlobalWindowScope]',
+    ].join('\n\n')
+    const directoryOf = (item: string) => groupDirectory(parseApiProse(doc(item)), 'go').find((block) => block.kind === 'directory')
+
+    it('keeps the item\'s words and lists every name it joins', () => {
+      const directory = directoryOf(`- Typed editor: ${joined}`)
+      if (directory?.kind !== 'directory') throw new Error('no directory')
+      expect(directory.rows.map((row) => row.title)).toEqual(['Reading', 'Options and hooks', 'Scopes'])
+      expect(directory.rows[1]!.groups).toEqual([
+        { label: 'Write by name', refs: ['[Server.SetOption]'] },
+        {
+          label: 'Typed editor',
+          refs: ['[Server.EditOptions]', '[ServerOptionEditor]', '[ServerOptionEditor.SetEscapeTime]', '[ServerOptionEditor.SetExitEmpty]'],
+          text: joined.replace(/\n {2}/, ' '),
+        },
+      ])
+      expect(directory.rows[0]!.groups[0]!.text).toBeUndefined()
+    })
+
+    it.each([
+      ['that starts with words', '- Typed editor: Call [Server.EditOptions], then [ServerOptionEditor.SetEscapeTime]'],
+      ['that ends with words', '- Typed editor: [Server.EditOptions] returning [ServerOptionEditor] for each option'],
+      ['with a stop between its names', '- Typed editor: [Server.EditOptions]. Then [ServerOptionEditor.SetEscapeTime]'],
+      ['with a capital between its names', '- Typed editor: [Server.EditOptions] Returning [ServerOptionEditor]'],
+      ['with another word between its names', '- Typed editor: [Server.EditOptions], then [ServerOptionEditor.SetEscapeTime]'],
+      ['with a sentence between its names', '- Typed editor: [Server.EditOptions] returns an editor whose setters include [ServerOptionEditor.SetEscapeTime]'],
+      ['with one name and words', '- Typed editor: [Server.EditOptions] returning an editor'],
+      ['with no label', `- ${joined}`],
+      ['with a nested list', `- Typed editor: ${joined}\n  - Array: [ServerOptionEditor.SetCommandAlias]`],
+    ])('refuses an item %s, so the run is too short to fold', (_name, item) => {
+      expect(directoryOf(item)).toBeUndefined()
+    })
+  })
 })
 
 describe('the capability directory of Erlang, OCaml, Common Lisp, Raku, Perl and Clojure', () => {

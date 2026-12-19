@@ -74,7 +74,7 @@ func findWork(socket string) error {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), limit)
 	defer cancel()
-	filter := tmux.TmuxFilter("#{==:#{session_name},work}")
+	filter := tmux.FormatFilter("#{==:#{session_name},work}")
 	sessions, err := server.SearchSessions(ctx, &filter)
 	if err != nil {
 		return err
@@ -126,14 +126,14 @@ Use an empty directory on Linux with Go 1.26 or newer and tmux 3.3a or newer
 installed.
 
 Save this file beside the program using the displayed filename. It requires
-`libtmux-go` v0.1.3 ([source](https://github.com/libtmux/libtmux-go/tree/7ad2bfb0f74c02d395fec1962d5bb9556e2200cd)).
+`libtmux-go` v0.2.0 ([source](https://github.com/libtmux/libtmux-go/tree/0bcfcf8e4bb6b7d387cfc237e01e4dcb48ae0358)).
 
 ```gomod title="go.mod"
 module example.com/connect
 
 go 1.26.0
 
-require github.com/libtmux/libtmux-go v0.1.3
+require github.com/libtmux/libtmux-go v0.2.0
 ```
 
 Resolve the module, build, and run:

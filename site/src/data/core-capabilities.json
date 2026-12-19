@@ -367,13 +367,25 @@
     "watch": {
       "file": "examples/control-mode-subscribe/main.go",
       "lang": "go",
+      "revision": "3d8b11604468cec07c029775e6cdc8126161bd6d",
       "requires": "control-mode",
       "ci": {
         "workflow": ".github/workflows/tests.yml",
         "job": "test",
         "step": "Vet and test ${{ matrix.group.name }}",
         "command": "python3 \"$GITHUB_WORKSPACE/scripts/test-module/run_tests.py\" \"$mod\" -race -count=1 -coverpkg=./... -coverprofile=\"$GITHUB_WORKSPACE/coverage/coverage-$slug.out\"",
-        "where": "examples"
+        "where": "examples",
+        "planOutput": "test-groups",
+        "events": [
+          "push"
+        ],
+        "matrix": {
+          "output": "test-groups",
+          "axis": "group",
+          "cell": {
+            "modules": "examples"
+          }
+        }
       },
       "checkedBy": [
         {
@@ -401,13 +413,25 @@
     "run-applications": {
       "file": "examples/run-to-completion/main.go",
       "lang": "go",
+      "revision": "3d8b11604468cec07c029775e6cdc8126161bd6d",
       "requires": "program-lifetime",
       "ci": {
         "workflow": ".github/workflows/tests.yml",
         "job": "test",
         "step": "Vet and test ${{ matrix.group.name }}",
         "command": "python3 \"$GITHUB_WORKSPACE/scripts/test-module/run_tests.py\" \"$mod\" -race -count=1 -coverpkg=./... -coverprofile=\"$GITHUB_WORKSPACE/coverage/coverage-$slug.out\"",
-        "where": "examples"
+        "where": "examples",
+        "planOutput": "test-groups",
+        "events": [
+          "push"
+        ],
+        "matrix": {
+          "output": "test-groups",
+          "axis": "group",
+          "cell": {
+            "modules": "examples"
+          }
+        }
       },
       "checkedBy": [
         {
@@ -438,7 +462,10 @@
         "workflow": ".github/workflows/ocaml.yml",
         "job": "native",
         "step": "Execute the standalone showcase programs",
-        "command": "opam exec -- python3 test/showcase_test.py \"$TMUX_BINARY\""
+        "command": "opam exec -- python3 test/showcase_test.py",
+        "events": [
+          "push"
+        ]
       },
       "checkedBy": [
         {
@@ -463,7 +490,10 @@
         "workflow": ".github/workflows/ocaml.yml",
         "job": "native",
         "step": "Execute the standalone showcase programs",
-        "command": "opam exec -- python3 test/showcase_test.py \"$TMUX_BINARY\""
+        "command": "opam exec -- python3 test/showcase_test.py",
+        "events": [
+          "push"
+        ]
       },
       "checkedBy": [
         {
@@ -488,7 +518,10 @@
         "workflow": ".github/workflows/ocaml.yml",
         "job": "native",
         "step": "Execute the standalone showcase programs",
-        "command": "opam exec -- python3 test/showcase_test.py \"$TMUX_BINARY\""
+        "command": "opam exec -- python3 test/showcase_test.py",
+        "events": [
+          "push"
+        ]
       },
       "checkedBy": [
         {
@@ -513,7 +546,10 @@
         "workflow": ".github/workflows/ocaml.yml",
         "job": "native",
         "step": "Execute the standalone showcase programs",
-        "command": "opam exec -- python3 test/showcase_test.py \"$TMUX_BINARY\""
+        "command": "opam exec -- python3 test/showcase_test.py",
+        "events": [
+          "push"
+        ]
       },
       "checkedBy": [
         {
@@ -538,7 +574,10 @@
         "workflow": ".github/workflows/ocaml.yml",
         "job": "native",
         "step": "Execute the standalone showcase programs",
-        "command": "opam exec -- python3 test/showcase_test.py \"$TMUX_BINARY\""
+        "command": "opam exec -- python3 test/showcase_test.py",
+        "events": [
+          "push"
+        ]
       },
       "checkedBy": [
         {
@@ -563,7 +602,10 @@
         "workflow": ".github/workflows/ocaml.yml",
         "job": "native",
         "step": "Execute the standalone showcase programs",
-        "command": "opam exec -- python3 test/showcase_test.py \"$TMUX_BINARY\""
+        "command": "opam exec -- python3 test/showcase_test.py",
+        "events": [
+          "push"
+        ]
       },
       "checkedBy": [
         {
@@ -588,7 +630,10 @@
         "workflow": ".github/workflows/ocaml.yml",
         "job": "native",
         "step": "Execute the standalone showcase programs",
-        "command": "opam exec -- python3 test/showcase_test.py \"$TMUX_BINARY\""
+        "command": "opam exec -- python3 test/showcase_test.py",
+        "events": [
+          "push"
+        ]
       },
       "checkedBy": [
         {
