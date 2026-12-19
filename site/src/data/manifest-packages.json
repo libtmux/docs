@@ -80,21 +80,21 @@
     },
     "powershell": {
       "repo": "libtmux/libtmux-powershell",
-      "revision": "fa5e60c48b312eb0d957d02aad9edcfc50cff359",
+      "revision": "fc4bd755a54036d3ab342b87428a098a06504bbe",
       "distributions": [
         {
           "name": "LibTmux",
-          "version": "0.1.0",
+          "version": "0.1.1",
           "manifest": "module/LibTmux/LibTmux.psd1",
           "repo": "libtmux/libtmux-powershell",
-          "revision": "fa5e60c48b312eb0d957d02aad9edcfc50cff359"
+          "revision": "fc4bd755a54036d3ab342b87428a098a06504bbe"
         },
         {
           "name": "LibTmux.Workspace",
-          "version": "0.1.0",
+          "version": "0.1.1",
           "manifest": "module/LibTmux.Workspace/LibTmux.Workspace.psd1",
           "repo": "libtmux/libtmux-powershell",
-          "revision": "fa5e60c48b312eb0d957d02aad9edcfc50cff359"
+          "revision": "fc4bd755a54036d3ab342b87428a098a06504bbe"
         }
       ],
       "units": []
