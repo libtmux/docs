@@ -1857,24 +1857,33 @@
         {
           "at": "packages/libtmux/src/_internal/operations/command.ts",
           "has": [
-            "runCommand"
+            "function runCommand("
           ],
           "reaches": [
             {
               "at": "packages/libtmux/src/_internal/operations/command.ts",
               "has": [
-                "executeCommand"
+                "runCommandResult(runtime, args, options)"
               ],
-              "calls": "executeCommand",
+              "calls": "runCommandResult",
               "within": "runCommand"
             },
             {
-              "at": "packages/libtmux/src/_internal/operations/command.ts:70",
+              "at": "packages/libtmux/src/_internal/operations/command.ts",
               "has": [
-                "execute"
+                "executeCommand(runtime, args, options)"
+              ],
+              "calls": "executeCommand",
+              "within": "runCommandResult"
+            },
+            {
+              "at": "packages/libtmux/src/_internal/operations/command.ts",
+              "has": [
+                "runtime.transport.execute("
               ],
               "calls": "execute",
-              "on": "NodeSpawnTransport"
+              "on": "NodeSpawnTransport",
+              "within": "executeCommand"
             },
             {
               "at": "packages/libtmux/src/_internal/transport/node_spawn_transport.ts",
@@ -1882,8 +1891,7 @@
                 "spawn("
               ]
             }
-          ],
-          "within": "runCommand"
+          ]
         }
       ]
     },
@@ -1895,17 +1903,25 @@
         {
           "at": "packages/libtmux/src/_internal/operations/command.ts",
           "has": [
-            "runCommands"
+            "function runCommands("
           ],
           "reaches": [
             {
               "at": "packages/libtmux/src/_internal/operations/command.ts",
               "has": [
-                "execute"
+                "runCommandsResult(runtime, commands, options"
+              ],
+              "calls": "runCommandsResult",
+              "within": "runCommands"
+            },
+            {
+              "at": "packages/libtmux/src/_internal/operations/command.ts",
+              "has": [
+                "runtime.transport.execute("
               ],
               "calls": "execute",
               "on": "NodeSpawnTransport",
-              "within": "runCommands"
+              "within": "runCommandsResult"
             },
             {
               "at": "packages/libtmux/src/_internal/transport/node_spawn_transport.ts",
@@ -1925,24 +1941,25 @@
         {
           "at": "packages/libtmux/src/_internal/operations/command.ts",
           "has": [
-            "runCommandBytes"
+            "function runCommandBytes("
           ],
           "reaches": [
             {
               "at": "packages/libtmux/src/_internal/operations/command.ts",
               "has": [
-                "executeCommand"
+                "executeCommand(runtime, args, options, true)"
               ],
               "calls": "executeCommand",
               "within": "runCommandBytes"
             },
             {
-              "at": "packages/libtmux/src/_internal/operations/command.ts:70",
+              "at": "packages/libtmux/src/_internal/operations/command.ts",
               "has": [
-                "execute"
+                "runtime.transport.execute("
               ],
               "calls": "execute",
-              "on": "NodeSpawnTransport"
+              "on": "NodeSpawnTransport",
+              "within": "executeCommand"
             },
             {
               "at": "packages/libtmux/src/_internal/transport/node_spawn_transport.ts",
@@ -1962,13 +1979,13 @@
         {
           "at": "packages/libtmux/src/_internal/control/observer_transport.ts",
           "has": [
-            "execute(request):"
+            "async execute("
           ],
           "reaches": [
             {
               "at": "packages/libtmux/src/_internal/control/observer_transport.ts",
               "has": [
-                "execute(guarded),"
+                "options.commands.execute(guarded, scheduling)"
               ],
               "calls": "execute",
               "on": "NodeSpawnTransport"
@@ -2051,18 +2068,27 @@
             {
               "at": "packages/libtmux/src/_internal/operations/command.ts",
               "has": [
-                "executeCommand"
+                "runCommandResult(runtime, args, options)"
               ],
-              "calls": "executeCommand",
+              "calls": "runCommandResult",
               "within": "runCommand"
             },
             {
-              "at": "packages/libtmux/src/_internal/operations/command.ts:70",
+              "at": "packages/libtmux/src/_internal/operations/command.ts",
               "has": [
-                "execute"
+                "executeCommand(runtime, args, options)"
+              ],
+              "calls": "executeCommand",
+              "within": "runCommandResult"
+            },
+            {
+              "at": "packages/libtmux/src/_internal/operations/command.ts",
+              "has": [
+                "runtime.transport.execute("
               ],
               "calls": "execute",
-              "on": "NodeSpawnTransport"
+              "on": "NodeSpawnTransport",
+              "within": "executeCommand"
             },
             {
               "at": "packages/libtmux/src/_internal/transport/node_spawn_transport.ts",
@@ -2096,18 +2122,27 @@
             {
               "at": "packages/libtmux/src/_internal/operations/command.ts",
               "has": [
-                "executeCommand"
+                "runCommandResult(runtime, args, options)"
               ],
-              "calls": "executeCommand",
+              "calls": "runCommandResult",
               "within": "runCommand"
             },
             {
-              "at": "packages/libtmux/src/_internal/operations/command.ts:70",
+              "at": "packages/libtmux/src/_internal/operations/command.ts",
               "has": [
-                "execute"
+                "executeCommand(runtime, args, options)"
+              ],
+              "calls": "executeCommand",
+              "within": "runCommandResult"
+            },
+            {
+              "at": "packages/libtmux/src/_internal/operations/command.ts",
+              "has": [
+                "runtime.transport.execute("
               ],
               "calls": "execute",
-              "on": "NodeSpawnTransport"
+              "on": "NodeSpawnTransport",
+              "within": "executeCommand"
             },
             {
               "at": "packages/libtmux/src/_internal/transport/node_spawn_transport.ts",
@@ -2157,13 +2192,14 @@
         {
           "at": "packages/libtmux/src/pane.ts",
           "has": [
-            "cmd"
+            "cmd("
           ],
+          "within": "cmd",
           "reaches": [
             {
               "at": "packages/libtmux/src/pane.ts",
               "has": [
-                "runRawCommand"
+                "runRawCommand("
               ],
               "calls": "runRawCommand",
               "within": "cmd"
@@ -2171,7 +2207,7 @@
             {
               "at": "packages/libtmux/src/_internal/operations/raw.ts",
               "has": [
-                "runCommand"
+                "runCommand("
               ],
               "calls": "runCommand",
               "within": "runRawCommand"
@@ -2179,18 +2215,27 @@
             {
               "at": "packages/libtmux/src/_internal/operations/command.ts",
               "has": [
-                "executeCommand"
+                "runCommandResult(runtime, args, options)"
               ],
-              "calls": "executeCommand",
+              "calls": "runCommandResult",
               "within": "runCommand"
             },
             {
-              "at": "packages/libtmux/src/_internal/operations/command.ts:70",
+              "at": "packages/libtmux/src/_internal/operations/command.ts",
               "has": [
-                "execute"
+                "executeCommand(runtime, args, options)"
+              ],
+              "calls": "executeCommand",
+              "within": "runCommandResult"
+            },
+            {
+              "at": "packages/libtmux/src/_internal/operations/command.ts",
+              "has": [
+                "runtime.transport.execute("
               ],
               "calls": "execute",
-              "on": "NodeSpawnTransport"
+              "on": "NodeSpawnTransport",
+              "within": "executeCommand"
             },
             {
               "at": "packages/libtmux/src/_internal/transport/node_spawn_transport.ts",
@@ -2198,19 +2243,19 @@
                 "spawn("
               ]
             }
-          ],
-          "within": "cmd"
+          ]
         },
         {
           "at": "packages/libtmux/src/server.ts",
           "has": [
-            "cmd"
+            "cmd("
           ],
+          "within": "cmd",
           "reaches": [
             {
               "at": "packages/libtmux/src/server.ts",
               "has": [
-                "runRawCommand"
+                "runRawCommand("
               ],
               "calls": "runRawCommand",
               "within": "cmd"
@@ -2218,7 +2263,7 @@
             {
               "at": "packages/libtmux/src/_internal/operations/raw.ts",
               "has": [
-                "runCommand"
+                "runCommand("
               ],
               "calls": "runCommand",
               "within": "runRawCommand"
@@ -2226,18 +2271,27 @@
             {
               "at": "packages/libtmux/src/_internal/operations/command.ts",
               "has": [
-                "executeCommand"
+                "runCommandResult(runtime, args, options)"
               ],
-              "calls": "executeCommand",
+              "calls": "runCommandResult",
               "within": "runCommand"
             },
             {
-              "at": "packages/libtmux/src/_internal/operations/command.ts:70",
+              "at": "packages/libtmux/src/_internal/operations/command.ts",
               "has": [
-                "execute"
+                "executeCommand(runtime, args, options)"
+              ],
+              "calls": "executeCommand",
+              "within": "runCommandResult"
+            },
+            {
+              "at": "packages/libtmux/src/_internal/operations/command.ts",
+              "has": [
+                "runtime.transport.execute("
               ],
               "calls": "execute",
-              "on": "NodeSpawnTransport"
+              "on": "NodeSpawnTransport",
+              "within": "executeCommand"
             },
             {
               "at": "packages/libtmux/src/_internal/transport/node_spawn_transport.ts",
@@ -2245,19 +2299,19 @@
                 "spawn("
               ]
             }
-          ],
-          "within": "cmd"
+          ]
         },
         {
           "at": "packages/libtmux/src/session.ts",
           "has": [
-            "cmd"
+            "cmd("
           ],
+          "within": "cmd",
           "reaches": [
             {
               "at": "packages/libtmux/src/session.ts",
               "has": [
-                "runRawCommand"
+                "runRawCommand("
               ],
               "calls": "runRawCommand",
               "within": "cmd"
@@ -2265,7 +2319,7 @@
             {
               "at": "packages/libtmux/src/_internal/operations/raw.ts",
               "has": [
-                "runCommand"
+                "runCommand("
               ],
               "calls": "runCommand",
               "within": "runRawCommand"
@@ -2273,18 +2327,27 @@
             {
               "at": "packages/libtmux/src/_internal/operations/command.ts",
               "has": [
-                "executeCommand"
+                "runCommandResult(runtime, args, options)"
               ],
-              "calls": "executeCommand",
+              "calls": "runCommandResult",
               "within": "runCommand"
             },
             {
-              "at": "packages/libtmux/src/_internal/operations/command.ts:70",
+              "at": "packages/libtmux/src/_internal/operations/command.ts",
               "has": [
-                "execute"
+                "executeCommand(runtime, args, options)"
+              ],
+              "calls": "executeCommand",
+              "within": "runCommandResult"
+            },
+            {
+              "at": "packages/libtmux/src/_internal/operations/command.ts",
+              "has": [
+                "runtime.transport.execute("
               ],
               "calls": "execute",
-              "on": "NodeSpawnTransport"
+              "on": "NodeSpawnTransport",
+              "within": "executeCommand"
             },
             {
               "at": "packages/libtmux/src/_internal/transport/node_spawn_transport.ts",
@@ -2292,8 +2355,63 @@
                 "spawn("
               ]
             }
+          ]
+        },
+        {
+          "at": "packages/libtmux/src/window.ts",
+          "has": [
+            "cmd("
           ],
-          "within": "cmd"
+          "within": "cmd",
+          "reaches": [
+            {
+              "at": "packages/libtmux/src/window.ts",
+              "has": [
+                "runRawCommand("
+              ],
+              "calls": "runRawCommand",
+              "within": "cmd"
+            },
+            {
+              "at": "packages/libtmux/src/_internal/operations/raw.ts",
+              "has": [
+                "runCommand("
+              ],
+              "calls": "runCommand",
+              "within": "runRawCommand"
+            },
+            {
+              "at": "packages/libtmux/src/_internal/operations/command.ts",
+              "has": [
+                "runCommandResult(runtime, args, options)"
+              ],
+              "calls": "runCommandResult",
+              "within": "runCommand"
+            },
+            {
+              "at": "packages/libtmux/src/_internal/operations/command.ts",
+              "has": [
+                "executeCommand(runtime, args, options)"
+              ],
+              "calls": "executeCommand",
+              "within": "runCommandResult"
+            },
+            {
+              "at": "packages/libtmux/src/_internal/operations/command.ts",
+              "has": [
+                "runtime.transport.execute("
+              ],
+              "calls": "execute",
+              "on": "NodeSpawnTransport",
+              "within": "executeCommand"
+            },
+            {
+              "at": "packages/libtmux/src/_internal/transport/node_spawn_transport.ts",
+              "has": [
+                "spawn("
+              ]
+            }
+          ]
         }
       ]
     },
@@ -2336,6 +2454,74 @@
           "at": "packages/libtmux/src/_internal/transport/types.ts",
           "has": [
             "snapshotInvocationRequest"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "ts",
+      "name": "runCommandResult",
+      "why": "Sends the tmux command in its argument list through the runtime's transport.",
+      "evidence": [
+        {
+          "at": "packages/libtmux/src/_internal/operations/command.ts",
+          "has": [
+            "function runCommandResult("
+          ],
+          "reaches": [
+            {
+              "at": "packages/libtmux/src/_internal/operations/command.ts",
+              "has": [
+                "executeCommand(runtime, args, options)"
+              ],
+              "calls": "executeCommand",
+              "within": "runCommandResult"
+            },
+            {
+              "at": "packages/libtmux/src/_internal/operations/command.ts",
+              "has": [
+                "runtime.transport.execute("
+              ],
+              "calls": "execute",
+              "on": "NodeSpawnTransport",
+              "within": "executeCommand"
+            },
+            {
+              "at": "packages/libtmux/src/_internal/transport/node_spawn_transport.ts",
+              "has": [
+                "spawn("
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "port": "ts",
+      "name": "runCommandsResult",
+      "why": "Sends the tmux command in its argument list through the runtime's transport.",
+      "evidence": [
+        {
+          "at": "packages/libtmux/src/_internal/operations/command.ts",
+          "has": [
+            "function runCommandsResult("
+          ],
+          "reaches": [
+            {
+              "at": "packages/libtmux/src/_internal/operations/command.ts",
+              "has": [
+                "runtime.transport.execute("
+              ],
+              "calls": "execute",
+              "on": "NodeSpawnTransport",
+              "within": "runCommandsResult"
+            },
+            {
+              "at": "packages/libtmux/src/_internal/transport/node_spawn_transport.ts",
+              "has": [
+                "spawn("
+              ]
+            }
           ]
         }
       ]

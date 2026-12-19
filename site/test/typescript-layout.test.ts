@@ -10,7 +10,7 @@ import { symbolMarkdownWithLayout } from '../src/lib/symbol-markdown'
 const model = JSON.parse(readFileSync(new URL('../src/data/api/ts.json', import.meta.url), 'utf8')) as ApiModel
 const setHook = model.symbols.find((symbol) => symbol.id === 'server.Server.setHook')!
 const setHookText = `setHook(
-  name: string,
+  name: HookBindingName<"server">,
   command: string,
   options?: SetHookOptions,
 ): Promise<void>`

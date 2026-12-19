@@ -79,14 +79,14 @@ else await demonstrate();
 
 ## Setup and run
 
-Use an empty directory on Linux with Bun 1.4.2 or newer and tmux 3.3a or
+Use an empty directory on Linux with Bun 1.4.5 or newer and tmux 3.3a or
 newer installed.
 
 Save this file beside the program using the displayed filename. It installs
-`libtmux` 0.1.2 from npm ([source](https://github.com/libtmux/libtmux-ts/tree/9a6b695471fbb77ac1e494b879ee9bc59adc201d)).
+`libtmux` 0.1.8 from npm ([source](https://github.com/libtmux/libtmux-ts/tree/7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4)).
 
 ```json title="package.json"
-{"type":"module","private":true,"dependencies":{"libtmux":"0.1.2"}}
+{"type":"module","private":true,"dependencies":{"libtmux":"0.1.8"}}
 ```
 
 Install the library and run the program:

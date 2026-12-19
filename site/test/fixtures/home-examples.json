@@ -239,8 +239,8 @@
       "port": "ts",
       "page": "home",
       "sourceRepository": "libtmux/libtmux-ts",
-      "sourceRevision": "9a6b695471fbb77ac1e494b879ee9bc59adc201d",
-      "sourceTree": "c82d9110c4f7062c1000dc8ed1dd8839af3d297b",
+      "sourceRevision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
+      "sourceTree": "91f82c92a5b7e934137503f55f7701817b58f0fc",
       "files": [
         {
           "name": "quickstart.ts",
@@ -249,8 +249,8 @@
         },
         {
           "name": "package.json",
-          "sha256": "26d88a6feea572fe35fd80ae3bab9f99290f491c6398ce9b761218a7442cbf5f",
-          "clipboardSha256": "800e18978783b06bd8b0a4e687b81a8566d1be82a0033dae7037784a46f57b3e"
+          "sha256": "f574db7e2657bd25b1adfe62cf9795376c6f86711ce3a037104541fe2579ee3c",
+          "clipboardSha256": "a9811501e6004c0e7f0cbdb12dc93f898991a8a609aa5570eccf5f51536b9974"
         }
       ],
       "shellRecipe": [
@@ -282,8 +282,8 @@
             },
             {
               "name": "package.json",
-              "sha256": "26d88a6feea572fe35fd80ae3bab9f99290f491c6398ce9b761218a7442cbf5f",
-              "clipboardSha256": "800e18978783b06bd8b0a4e687b81a8566d1be82a0033dae7037784a46f57b3e"
+              "sha256": "f574db7e2657bd25b1adfe62cf9795376c6f86711ce3a037104541fe2579ee3c",
+              "clipboardSha256": "a9811501e6004c0e7f0cbdb12dc93f898991a8a609aa5570eccf5f51536b9974"
             }
           ],
           "excerptSha256": "aea52c3780c0fbff04945e9aa87117929e4ab3c3fbe41cd02141cd43d2e0f8ac"
@@ -297,8 +297,8 @@
             },
             {
               "name": "package.json",
-              "sha256": "26d88a6feea572fe35fd80ae3bab9f99290f491c6398ce9b761218a7442cbf5f",
-              "clipboardSha256": "800e18978783b06bd8b0a4e687b81a8566d1be82a0033dae7037784a46f57b3e"
+              "sha256": "f574db7e2657bd25b1adfe62cf9795376c6f86711ce3a037104541fe2579ee3c",
+              "clipboardSha256": "a9811501e6004c0e7f0cbdb12dc93f898991a8a609aa5570eccf5f51536b9974"
             }
           ],
           "excerptSha256": "50e44c249c9d137e0a837982461aa56939808aa66ddd36880225f820bd60236b"
@@ -312,8 +312,8 @@
             },
             {
               "name": "package.json",
-              "sha256": "26d88a6feea572fe35fd80ae3bab9f99290f491c6398ce9b761218a7442cbf5f",
-              "clipboardSha256": "800e18978783b06bd8b0a4e687b81a8566d1be82a0033dae7037784a46f57b3e"
+              "sha256": "f574db7e2657bd25b1adfe62cf9795376c6f86711ce3a037104541fe2579ee3c",
+              "clipboardSha256": "a9811501e6004c0e7f0cbdb12dc93f898991a8a609aa5570eccf5f51536b9974"
             }
           ],
           "excerptSha256": "5e711b900fdb882a865e99ab380738fb046ce2766181ee69ef52897965c86461"
