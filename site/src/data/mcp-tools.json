@@ -49753,8 +49753,8 @@
           "wireName": "call_read_tools_batch",
           "source": {
             "repo": "libtmux/libtmux-java",
-            "revision": "a0ecbc16da00140e2520462d478a2af470878272",
-            "extractedRevision": "fe25ff5ede445f0423d490dc6657c4d50dfac68d",
+            "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+            "extractedRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
             "file": "libtmux-mcp/src/main/java/io/github/libtmux/mcp/InspectTools.java",
             "line": 391
           },
@@ -51055,8 +51055,8 @@
           "wireName": "capture_pane",
           "source": {
             "repo": "libtmux/libtmux-java",
-            "revision": "a0ecbc16da00140e2520462d478a2af470878272",
-            "extractedRevision": "fe25ff5ede445f0423d490dc6657c4d50dfac68d",
+            "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+            "extractedRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
             "file": "libtmux-mcp/src/main/java/io/github/libtmux/mcp/InspectTools.java",
             "line": 134
           },
@@ -51224,8 +51224,8 @@
           "wireName": "capture_since",
           "source": {
             "repo": "libtmux/libtmux-java",
-            "revision": "a0ecbc16da00140e2520462d478a2af470878272",
-            "extractedRevision": "fe25ff5ede445f0423d490dc6657c4d50dfac68d",
+            "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+            "extractedRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
             "file": "libtmux-mcp/src/main/java/io/github/libtmux/mcp/InspectTools.java",
             "line": 153
           },
@@ -51399,8 +51399,8 @@
           "wireName": "clear_pane_scrollback",
           "source": {
             "repo": "libtmux/libtmux-java",
-            "revision": "a0ecbc16da00140e2520462d478a2af470878272",
-            "extractedRevision": "fe25ff5ede445f0423d490dc6657c4d50dfac68d",
+            "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+            "extractedRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
             "file": "libtmux-mcp/src/main/java/io/github/libtmux/mcp/TeardownTools.java",
             "line": 25
           },
@@ -51503,8 +51503,8 @@
           "wireName": "create_session",
           "source": {
             "repo": "libtmux/libtmux-java",
-            "revision": "a0ecbc16da00140e2520462d478a2af470878272",
-            "extractedRevision": "fe25ff5ede445f0423d490dc6657c4d50dfac68d",
+            "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+            "extractedRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
             "file": "libtmux-mcp/src/main/java/io/github/libtmux/mcp/ExecuteTools.java",
             "line": 39
           },
@@ -51660,8 +51660,8 @@
           "wireName": "create_window",
           "source": {
             "repo": "libtmux/libtmux-java",
-            "revision": "a0ecbc16da00140e2520462d478a2af470878272",
-            "extractedRevision": "fe25ff5ede445f0423d490dc6657c4d50dfac68d",
+            "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+            "extractedRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
             "file": "libtmux-mcp/src/main/java/io/github/libtmux/mcp/ExecuteTools.java",
             "line": 67
           },
@@ -51842,8 +51842,8 @@
           "wireName": "find_pane_by_position",
           "source": {
             "repo": "libtmux/libtmux-java",
-            "revision": "a0ecbc16da00140e2520462d478a2af470878272",
-            "extractedRevision": "fe25ff5ede445f0423d490dc6657c4d50dfac68d",
+            "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+            "extractedRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
             "file": "libtmux-mcp/src/main/java/io/github/libtmux/mcp/InspectTools.java",
             "line": 219
           },
@@ -52012,8 +52012,8 @@
           "wireName": "get_pane_info",
           "source": {
             "repo": "libtmux/libtmux-java",
-            "revision": "a0ecbc16da00140e2520462d478a2af470878272",
-            "extractedRevision": "fe25ff5ede445f0423d490dc6657c4d50dfac68d",
+            "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+            "extractedRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
             "file": "libtmux-mcp/src/main/java/io/github/libtmux/mcp/InspectTools.java",
             "line": 117
           },
@@ -52172,8 +52172,8 @@
           "wireName": "get_server_info",
           "source": {
             "repo": "libtmux/libtmux-java",
-            "revision": "a0ecbc16da00140e2520462d478a2af470878272",
-            "extractedRevision": "fe25ff5ede445f0423d490dc6657c4d50dfac68d",
+            "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+            "extractedRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
             "file": "libtmux-mcp/src/main/java/io/github/libtmux/mcp/InspectTools.java",
             "line": 89
           },
@@ -52278,8 +52278,8 @@
           "wireName": "get_session_info",
           "source": {
             "repo": "libtmux/libtmux-java",
-            "revision": "a0ecbc16da00140e2520462d478a2af470878272",
-            "extractedRevision": "fe25ff5ede445f0423d490dc6657c4d50dfac68d",
+            "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+            "extractedRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
             "file": "libtmux-mcp/src/main/java/io/github/libtmux/mcp/InspectTools.java",
             "line": 101
           },
@@ -52398,8 +52398,8 @@
           "wireName": "get_tmux_variables",
           "source": {
             "repo": "libtmux/libtmux-java",
-            "revision": "a0ecbc16da00140e2520462d478a2af470878272",
-            "extractedRevision": "fe25ff5ede445f0423d490dc6657c4d50dfac68d",
+            "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+            "extractedRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
             "file": "libtmux-mcp/src/main/java/io/github/libtmux/mcp/InspectTools.java",
             "line": 272
           },
@@ -52521,8 +52521,8 @@
           "wireName": "get_window_info",
           "source": {
             "repo": "libtmux/libtmux-java",
-            "revision": "a0ecbc16da00140e2520462d478a2af470878272",
-            "extractedRevision": "fe25ff5ede445f0423d490dc6657c4d50dfac68d",
+            "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+            "extractedRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
             "file": "libtmux-mcp/src/main/java/io/github/libtmux/mcp/InspectTools.java",
             "line": 109
           },
@@ -52665,8 +52665,8 @@
           "wireName": "kill_pane",
           "source": {
             "repo": "libtmux/libtmux-java",
-            "revision": "a0ecbc16da00140e2520462d478a2af470878272",
-            "extractedRevision": "fe25ff5ede445f0423d490dc6657c4d50dfac68d",
+            "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+            "extractedRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
             "file": "libtmux-mcp/src/main/java/io/github/libtmux/mcp/TeardownTools.java",
             "line": 33
           },
@@ -52786,8 +52786,8 @@
           "wireName": "kill_session",
           "source": {
             "repo": "libtmux/libtmux-java",
-            "revision": "a0ecbc16da00140e2520462d478a2af470878272",
-            "extractedRevision": "fe25ff5ede445f0423d490dc6657c4d50dfac68d",
+            "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+            "extractedRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
             "file": "libtmux-mcp/src/main/java/io/github/libtmux/mcp/TeardownTools.java",
             "line": 52
           },
@@ -52907,8 +52907,8 @@
           "wireName": "kill_window",
           "source": {
             "repo": "libtmux/libtmux-java",
-            "revision": "a0ecbc16da00140e2520462d478a2af470878272",
-            "extractedRevision": "fe25ff5ede445f0423d490dc6657c4d50dfac68d",
+            "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+            "extractedRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
             "file": "libtmux-mcp/src/main/java/io/github/libtmux/mcp/TeardownTools.java",
             "line": 42
           },
@@ -53028,8 +53028,8 @@
           "wireName": "list_panes",
           "source": {
             "repo": "libtmux/libtmux-java",
-            "revision": "a0ecbc16da00140e2520462d478a2af470878272",
-            "extractedRevision": "fe25ff5ede445f0423d490dc6657c4d50dfac68d",
+            "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+            "extractedRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
             "file": "libtmux-mcp/src/main/java/io/github/libtmux/mcp/InspectTools.java",
             "line": 69
           },
@@ -53210,8 +53210,8 @@
           "wireName": "list_sessions",
           "source": {
             "repo": "libtmux/libtmux-java",
-            "revision": "a0ecbc16da00140e2520462d478a2af470878272",
-            "extractedRevision": "fe25ff5ede445f0423d490dc6657c4d50dfac68d",
+            "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+            "extractedRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
             "file": "libtmux-mcp/src/main/java/io/github/libtmux/mcp/InspectTools.java",
             "line": 39
           },
@@ -53368,8 +53368,8 @@
           "wireName": "list_windows",
           "source": {
             "repo": "libtmux/libtmux-java",
-            "revision": "a0ecbc16da00140e2520462d478a2af470878272",
-            "extractedRevision": "fe25ff5ede445f0423d490dc6657c4d50dfac68d",
+            "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+            "extractedRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
             "file": "libtmux-mcp/src/main/java/io/github/libtmux/mcp/InspectTools.java",
             "line": 53
           },
@@ -53546,10 +53546,10 @@
           "wireName": "move_window",
           "source": {
             "repo": "libtmux/libtmux-java",
-            "revision": "a0ecbc16da00140e2520462d478a2af470878272",
-            "extractedRevision": "fe25ff5ede445f0423d490dc6657c4d50dfac68d",
+            "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+            "extractedRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
             "file": "libtmux-mcp/src/main/java/io/github/libtmux/mcp/ManageTools.java",
-            "line": 121
+            "line": 123
           },
           "description": "Moves a window to another session, optionally at an index. Change tmux state; no client-supplied executable input.",
           "schemaStatus": "runtime",
@@ -53679,8 +53679,8 @@
           "wireName": "paste_text",
           "source": {
             "repo": "libtmux/libtmux-java",
-            "revision": "a0ecbc16da00140e2520462d478a2af470878272",
-            "extractedRevision": "fe25ff5ede445f0423d490dc6657c4d50dfac68d",
+            "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+            "extractedRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
             "file": "libtmux-mcp/src/main/java/io/github/libtmux/mcp/ExecuteTools.java",
             "line": 218
           },
@@ -53818,8 +53818,8 @@
           "wireName": "rename_session",
           "source": {
             "repo": "libtmux/libtmux-java",
-            "revision": "a0ecbc16da00140e2520462d478a2af470878272",
-            "extractedRevision": "fe25ff5ede445f0423d490dc6657c4d50dfac68d",
+            "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+            "extractedRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
             "file": "libtmux-mcp/src/main/java/io/github/libtmux/mcp/ManageTools.java",
             "line": 31
           },
@@ -53951,8 +53951,8 @@
           "wireName": "rename_window",
           "source": {
             "repo": "libtmux/libtmux-java",
-            "revision": "a0ecbc16da00140e2520462d478a2af470878272",
-            "extractedRevision": "fe25ff5ede445f0423d490dc6657c4d50dfac68d",
+            "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+            "extractedRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
             "file": "libtmux-mcp/src/main/java/io/github/libtmux/mcp/ManageTools.java",
             "line": 44
           },
@@ -54108,10 +54108,10 @@
           "wireName": "resize_pane",
           "source": {
             "repo": "libtmux/libtmux-java",
-            "revision": "a0ecbc16da00140e2520462d478a2af470878272",
-            "extractedRevision": "fe25ff5ede445f0423d490dc6657c4d50dfac68d",
+            "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+            "extractedRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
             "file": "libtmux-mcp/src/main/java/io/github/libtmux/mcp/ManageTools.java",
-            "line": 106
+            "line": 108
           },
           "description": "Sets a pane's width, height or both. Change tmux state; no client-supplied executable input.",
           "schemaStatus": "runtime",
@@ -54247,10 +54247,10 @@
           "wireName": "resize_window",
           "source": {
             "repo": "libtmux/libtmux-java",
-            "revision": "a0ecbc16da00140e2520462d478a2af470878272",
-            "extractedRevision": "fe25ff5ede445f0423d490dc6657c4d50dfac68d",
+            "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+            "extractedRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
             "file": "libtmux-mcp/src/main/java/io/github/libtmux/mcp/ManageTools.java",
-            "line": 91
+            "line": 93
           },
           "description": "Sets a window's width, height or both. Change tmux state; no client-supplied executable input.",
           "schemaStatus": "runtime",
@@ -54412,8 +54412,8 @@
           "wireName": "respawn_pane",
           "source": {
             "repo": "libtmux/libtmux-java",
-            "revision": "a0ecbc16da00140e2520462d478a2af470878272",
-            "extractedRevision": "fe25ff5ede445f0423d490dc6657c4d50dfac68d",
+            "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+            "extractedRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
             "file": "libtmux-mcp/src/main/java/io/github/libtmux/mcp/ExecuteTools.java",
             "line": 118
           },
@@ -54528,8 +54528,8 @@
           "wireName": "run_shell_command",
           "source": {
             "repo": "libtmux/libtmux-java",
-            "revision": "a0ecbc16da00140e2520462d478a2af470878272",
-            "extractedRevision": "fe25ff5ede445f0423d490dc6657c4d50dfac68d",
+            "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+            "extractedRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
             "file": "libtmux-mcp/src/main/java/io/github/libtmux/mcp/ExecuteTools.java",
             "line": 142
           },
@@ -54740,8 +54740,8 @@
           "wireName": "search_panes",
           "source": {
             "repo": "libtmux/libtmux-java",
-            "revision": "a0ecbc16da00140e2520462d478a2af470878272",
-            "extractedRevision": "fe25ff5ede445f0423d490dc6657c4d50dfac68d",
+            "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+            "extractedRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
             "file": "libtmux-mcp/src/main/java/io/github/libtmux/mcp/InspectTools.java",
             "line": 201
           },
@@ -54971,8 +54971,8 @@
           "wireName": "select_layout",
           "source": {
             "repo": "libtmux/libtmux-java",
-            "revision": "a0ecbc16da00140e2520462d478a2af470878272",
-            "extractedRevision": "fe25ff5ede445f0423d490dc6657c4d50dfac68d",
+            "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+            "extractedRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
             "file": "libtmux-mcp/src/main/java/io/github/libtmux/mcp/ManageTools.java",
             "line": 75
           },
@@ -55100,8 +55100,8 @@
           "wireName": "select_pane",
           "source": {
             "repo": "libtmux/libtmux-java",
-            "revision": "a0ecbc16da00140e2520462d478a2af470878272",
-            "extractedRevision": "fe25ff5ede445f0423d490dc6657c4d50dfac68d",
+            "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+            "extractedRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
             "file": "libtmux-mcp/src/main/java/io/github/libtmux/mcp/ManageTools.java",
             "line": 66
           },
@@ -55261,8 +55261,8 @@
           "wireName": "select_window",
           "source": {
             "repo": "libtmux/libtmux-java",
-            "revision": "a0ecbc16da00140e2520462d478a2af470878272",
-            "extractedRevision": "fe25ff5ede445f0423d490dc6657c4d50dfac68d",
+            "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+            "extractedRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
             "file": "libtmux-mcp/src/main/java/io/github/libtmux/mcp/ManageTools.java",
             "line": 57
           },
@@ -55406,8 +55406,8 @@
           "wireName": "send_keys",
           "source": {
             "repo": "libtmux/libtmux-java",
-            "revision": "a0ecbc16da00140e2520462d478a2af470878272",
-            "extractedRevision": "fe25ff5ede445f0423d490dc6657c4d50dfac68d",
+            "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+            "extractedRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
             "file": "libtmux-mcp/src/main/java/io/github/libtmux/mcp/ExecuteTools.java",
             "line": 176
           },
@@ -55579,8 +55579,8 @@
           "wireName": "send_keys_batch",
           "source": {
             "repo": "libtmux/libtmux-java",
-            "revision": "a0ecbc16da00140e2520462d478a2af470878272",
-            "extractedRevision": "fe25ff5ede445f0423d490dc6657c4d50dfac68d",
+            "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+            "extractedRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
             "file": "libtmux-mcp/src/main/java/io/github/libtmux/mcp/ExecuteTools.java",
             "line": 197
           },
@@ -55772,10 +55772,10 @@
           "wireName": "set_history_limit",
           "source": {
             "repo": "libtmux/libtmux-java",
-            "revision": "a0ecbc16da00140e2520462d478a2af470878272",
-            "extractedRevision": "fe25ff5ede445f0423d490dc6657c4d50dfac68d",
+            "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+            "extractedRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
             "file": "libtmux-mcp/src/main/java/io/github/libtmux/mcp/ManageTools.java",
-            "line": 198
+            "line": 200
           },
           "description": "Sets a bounded integer scrollback limit for future panes in a session. Change tmux state; no client-supplied executable input.",
           "schemaStatus": "runtime",
@@ -55886,10 +55886,10 @@
           "wireName": "set_mouse_enabled",
           "source": {
             "repo": "libtmux/libtmux-java",
-            "revision": "a0ecbc16da00140e2520462d478a2af470878272",
-            "extractedRevision": "fe25ff5ede445f0423d490dc6657c4d50dfac68d",
+            "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+            "extractedRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
             "file": "libtmux-mcp/src/main/java/io/github/libtmux/mcp/ManageTools.java",
-            "line": 189
+            "line": 191
           },
           "description": "Enables or disables tmux mouse handling. Change tmux state; no client-supplied executable input.",
           "schemaStatus": "runtime",
@@ -55980,10 +55980,10 @@
           "wireName": "set_pane_title",
           "source": {
             "repo": "libtmux/libtmux-java",
-            "revision": "a0ecbc16da00140e2520462d478a2af470878272",
-            "extractedRevision": "fe25ff5ede445f0423d490dc6657c4d50dfac68d",
+            "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+            "extractedRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
             "file": "libtmux-mcp/src/main/java/io/github/libtmux/mcp/ManageTools.java",
-            "line": 148
+            "line": 150
           },
           "description": "Replaces a pane's literal title. Change tmux state; no client-supplied executable input.",
           "schemaStatus": "runtime",
@@ -56153,8 +56153,8 @@
           "wireName": "set_synchronize_panes",
           "source": {
             "repo": "libtmux/libtmux-java",
-            "revision": "a0ecbc16da00140e2520462d478a2af470878272",
-            "extractedRevision": "fe25ff5ede445f0423d490dc6657c4d50dfac68d",
+            "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+            "extractedRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
             "file": "libtmux-mcp/src/main/java/io/github/libtmux/mcp/ExecuteTools.java",
             "line": 239
           },
@@ -56267,8 +56267,8 @@
           "wireName": "show_environment",
           "source": {
             "repo": "libtmux/libtmux-java",
-            "revision": "a0ecbc16da00140e2520462d478a2af470878272",
-            "extractedRevision": "fe25ff5ede445f0423d490dc6657c4d50dfac68d",
+            "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+            "extractedRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
             "file": "libtmux-mcp/src/main/java/io/github/libtmux/mcp/InspectTools.java",
             "line": 328
           },
@@ -56403,8 +56403,8 @@
           "wireName": "show_hooks",
           "source": {
             "repo": "libtmux/libtmux-java",
-            "revision": "a0ecbc16da00140e2520462d478a2af470878272",
-            "extractedRevision": "fe25ff5ede445f0423d490dc6657c4d50dfac68d",
+            "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+            "extractedRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
             "file": "libtmux-mcp/src/main/java/io/github/libtmux/mcp/InspectTools.java",
             "line": 352
           },
@@ -56535,8 +56535,8 @@
           "wireName": "show_option",
           "source": {
             "repo": "libtmux/libtmux-java",
-            "revision": "a0ecbc16da00140e2520462d478a2af470878272",
-            "extractedRevision": "fe25ff5ede445f0423d490dc6657c4d50dfac68d",
+            "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+            "extractedRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
             "file": "libtmux-mcp/src/main/java/io/github/libtmux/mcp/InspectTools.java",
             "line": 306
           },
@@ -56682,10 +56682,10 @@
           "wireName": "signal_channel",
           "source": {
             "repo": "libtmux/libtmux-java",
-            "revision": "a0ecbc16da00140e2520462d478a2af470878272",
-            "extractedRevision": "fe25ff5ede445f0423d490dc6657c4d50dfac68d",
+            "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+            "extractedRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
             "file": "libtmux-mcp/src/main/java/io/github/libtmux/mcp/ManageTools.java",
-            "line": 180
+            "line": 182
           },
           "description": "Signals one server-wide tmux channel. Change tmux state; no client-supplied executable input.",
           "schemaStatus": "runtime",
@@ -56786,8 +56786,8 @@
           "wireName": "snapshot_pane",
           "source": {
             "repo": "libtmux/libtmux-java",
-            "revision": "a0ecbc16da00140e2520462d478a2af470878272",
-            "extractedRevision": "fe25ff5ede445f0423d490dc6657c4d50dfac68d",
+            "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+            "extractedRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
             "file": "libtmux-mcp/src/main/java/io/github/libtmux/mcp/InspectTools.java",
             "line": 171
           },
@@ -56941,8 +56941,8 @@
           "wireName": "split_window",
           "source": {
             "repo": "libtmux/libtmux-java",
-            "revision": "a0ecbc16da00140e2520462d478a2af470878272",
-            "extractedRevision": "fe25ff5ede445f0423d490dc6657c4d50dfac68d",
+            "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+            "extractedRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
             "file": "libtmux-mcp/src/main/java/io/github/libtmux/mcp/ExecuteTools.java",
             "line": 94
           },
@@ -57130,10 +57130,10 @@
           "wireName": "swap_pane",
           "source": {
             "repo": "libtmux/libtmux-java",
-            "revision": "a0ecbc16da00140e2520462d478a2af470878272",
-            "extractedRevision": "fe25ff5ede445f0423d490dc6657c4d50dfac68d",
+            "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+            "extractedRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
             "file": "libtmux-mcp/src/main/java/io/github/libtmux/mcp/ManageTools.java",
-            "line": 139
+            "line": 141
           },
           "description": "Swaps the positions of two panes. Change tmux state; no client-supplied executable input.",
           "schemaStatus": "runtime",
@@ -57245,10 +57245,10 @@
           "wireName": "wait_for_channel",
           "source": {
             "repo": "libtmux/libtmux-java",
-            "revision": "a0ecbc16da00140e2520462d478a2af470878272",
-            "extractedRevision": "fe25ff5ede445f0423d490dc6657c4d50dfac68d",
+            "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+            "extractedRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
             "file": "libtmux-mcp/src/main/java/io/github/libtmux/mcp/ManageTools.java",
-            "line": 163
+            "line": 165
           },
           "description": "Waits on tmux's channel state with a bounded timeout. Change tmux state; no client-supplied executable input.",
           "schemaStatus": "runtime",
@@ -57391,8 +57391,8 @@
           "wireName": "wait_for_text",
           "source": {
             "repo": "libtmux/libtmux-java",
-            "revision": "a0ecbc16da00140e2520462d478a2af470878272",
-            "extractedRevision": "fe25ff5ede445f0423d490dc6657c4d50dfac68d",
+            "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+            "extractedRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
             "file": "libtmux-mcp/src/main/java/io/github/libtmux/mcp/InspectTools.java",
             "line": 246
           },
@@ -57654,8 +57654,8 @@
       "selectable": true,
       "source": "libtmux-mcp/src/main/java/io/github/libtmux/mcp",
       "repo": "libtmux/libtmux-java",
-      "revision": "a0ecbc16da00140e2520462d478a2af470878272",
-      "extractedRevision": "fe25ff5ede445f0423d490dc6657c4d50dfac68d",
+      "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+      "extractedRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
       "selection": {
         "LIBTMUX_TOOLSETS": "inspect,manage,execute,teardown"
       },

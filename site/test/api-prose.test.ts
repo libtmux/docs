@@ -507,7 +507,7 @@ describe('the capability directory of Erlang, OCaml, Common Lisp, Raku, Perl and
     { port: 'perl', id: 'LibTmux::Session', rows: 3, refs: 6 },
     { port: 'perl', id: 'LibTmux::Window', rows: 3, refs: 8 },
     { port: 'perl', id: 'LibTmux::Pane', rows: 4, refs: 13 },
-    { port: 'clojure', id: 'libtmux.core/open!', rows: 9, refs: 62 },
+    { port: 'clojure', id: 'libtmux.core/open!', rows: 9, refs: 63 },
   ]
 
   it.each(OWNERS)('is on the pinned $port model, in $rows rows on $id', ({ port, id, rows, refs }) => {

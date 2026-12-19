@@ -71,13 +71,13 @@ export const PREAMBLE = {
   fence: (command) => command[0] === 'if-shell' && command.some((word) => word.startsWith('libtmux-stale-version-')),
   /**
    * What differs on every run: the program's socket `libtmux-home-<uuid>`, which the `-V` probe shows among its flags,
-   * the random channel in the version probe (`libtmux-version-<16 hex>-`), and the three random markers around the
-   * pid, version and start time the daemon probe prints.
+   * the random channel in the version probe (`libtmux-version-<hex>-`, a random long written without leading zeros, so
+   * up to 16 hex digits), and the three random markers around the pid, version and start time the daemon probe prints.
    */
   redact: (text) =>
     text
       .replace(/libtmux-home-[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/g, 'libtmux-home-0000')
-      .replace(/libtmux-version-[0-9a-f]{16}-/g, 'libtmux-version-0000-')
+      .replace(/libtmux-version-[0-9a-f]{1,16}-/g, 'libtmux-version-0000-')
       .replace(/(#\{pid\}|#\{version\}|#\{start_time\})[0-9a-f]{32}/g, (_, token) => `${token}0000`),
   unwrap: (command) => {
     if (command[0] !== 'if-shell' || command[1] !== '-F') return undefined
