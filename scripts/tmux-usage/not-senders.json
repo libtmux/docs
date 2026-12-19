@@ -2068,18 +2068,24 @@
         "kill-server"
       ],
       "kind": "no-send",
-      "why": "close releases the connections the server handle owns; the tmux daemon keeps running and no kill-server is sent.",
+      "why": "close stops the programs the handle started and releases its connections; the tmux daemon keeps running and no kill-server is sent.",
       "evidence": [
         {
           "at": "lua/libtmux/_internal/server.lua",
           "has": [
-            "function Server:close()"
+            "return program.close_server(state)"
           ]
         },
         {
-          "at": "lua/libtmux/_internal/server.lua",
+          "at": "lua/libtmux/_internal/program.lua",
           "has": [
-            "state.bound:close()"
+            "return state.bound:close()"
+          ]
+        },
+        {
+          "at": "lua/libtmux/_internal/program.lua",
+          "has": [
+            "local closed, err = state.bound:close():await()"
           ]
         }
       ]
@@ -2314,6 +2320,52 @@
           "at": "lua/libtmux/_internal/settings.lua",
           "has": [
             "commands[1] = argv(\"show-options\", resolved, name,"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lua",
+      "owner": "Pane",
+      "names": [
+        "wait_for_text"
+      ],
+      "commands": [
+        "wait-for"
+      ],
+      "kind": "no-send",
+      "why": "wait_for_text polls the pane with capture-pane and a run-shell marker until the text appears; it never sends tmux's wait-for.",
+      "evidence": [
+        {
+          "at": "lua/libtmux/_internal/pane.lua",
+          "has": [
+            "function M.wait_for_text(state, owned, text, options)"
+          ]
+        },
+        {
+          "at": "lua/libtmux/_internal/pane.lua",
+          "has": [
+            "local call = execution.group(rt, state.bound, {"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lua",
+      "owner": "Server",
+      "names": [
+        "start_program"
+      ],
+      "commands": [
+        "start-server"
+      ],
+      "kind": "other-command",
+      "why": "start_program creates the program session with new-session on the connected server, which has its own entry; it does not send start-server.",
+      "evidence": [
+        {
+          "at": "lua/libtmux/_internal/program.lua",
+          "has": [
+            "local prepared = domain.prepare(runtime, \"session\", nil, options, format)"
           ]
         }
       ]

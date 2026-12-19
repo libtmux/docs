@@ -114,7 +114,9 @@ describe('documentation surface navigation', () => {
     expect(core.sections[0].items.map((item) => item.label).slice(-2)).toEqual(['tmux capabilities', 'API reference'])
     expect(currentDocumentation([core], '/go/latest/core/capabilities/').section.label).toBe('tmux capabilities')
     const lua = (await getDocumentationSurfaces('lua', 'latest')).find((surface) => surface.id === 'core')!
-    expect(lua.sections.map((section) => section.label)).not.toContain('tmux capabilities')
+    expect(lua.sections.map((section) => section.label)).toContain('tmux capabilities')
+    const swift = (await getDocumentationSurfaces('swift', 'latest')).find((surface) => surface.id === 'core')!
+    expect(swift.sections.map((section) => section.label)).not.toContain('tmux capabilities')
   })
 
   it('selects shared sections inside the tmux hub', () => {

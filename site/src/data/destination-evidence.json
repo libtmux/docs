@@ -1801,7 +1801,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "lua:libtmux"
       ]
@@ -3198,7 +3198,7 @@
       "repository": "libtmux/libtmux-lua",
       "versionChecks": [
         {
-          "version": "0.1.0alpha2-1",
+          "version": "0.2.0alpha2-1",
           "source": "libtmux/libtmux-lua:release.json",
           "ports": [
             "lua"
@@ -3206,7 +3206,7 @@
           "check": "confirmed"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "lua:libtmux"
       ]
@@ -3222,7 +3222,7 @@
       "detail": "https://luarocks.org/modules/tony/libtmux-mcp answered 404",
       "status": 404,
       "requested": "https://luarocks.org/modules/tony/libtmux-mcp",
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "lua:libtmux-mcp"
       ]
@@ -3238,7 +3238,7 @@
       "detail": "https://luarocks.org/modules/tony/libtmux-workspace answered 404",
       "status": 404,
       "requested": "https://luarocks.org/modules/tony/libtmux-workspace",
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "lua:libtmux-workspace"
       ]
