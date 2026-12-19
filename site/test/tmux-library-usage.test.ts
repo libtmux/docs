@@ -62,7 +62,7 @@ describe('the recorded usage', () => {
   })
 
   it('reads the core lines of a wrapper where the wrapper is pinned when both live in one repository', () => {
-    // F# is pinned at a revision older than the C# model, and cites the C# lines as they read there.
+    // F# is pinned at another revision than the C# model, and cites the C# lines as they read there.
     expect(API_MODELS.fsharp.revision).not.toBe(API_MODELS.csharp.revision)
     expect(viaRevision('fsharp')).toBe(API_MODELS.fsharp.revision)
     // PowerShell lives in its own repository and depends on the C# release, so it cites that release's lines.
@@ -228,12 +228,13 @@ describe('the recorded usage', () => {
     expect(cell('server', 'kotlin')).toEqual(['Server.paneFields', 'Server.panes', 'Server.snapshot'])
     // Scala has two handles to one server, and the cell tells them apart.
     expect(cell('server', 'scala')).toEqual(expect.arrayContaining(['cats.Server.panes', 'scaladsl.Server.panes']))
-    // F# builds a session and then lists the panes of the session it made, and not of the server.
-    expect(cell('session', 'fsharp')).toEqual(['newSession'])
-    // tryFindPane reads one pane by id through Server.FindPaneAsync, which lists below tmux 3.3 and asks display-message
-    // from there, and the F# revision supports 3.2a: neither command holds on every release, so none is recorded.
+    // F# builds a session and then lists the panes of the session it made, and not of the server. activePane lists
+    // the panes of its own session through Session.GetActivePaneAsync.
+    expect(cell('session', 'fsharp')).toEqual(['activePane', 'newSession'])
+    // tryFindPane reads one pane by id through Server.FindPaneAsync. The 3.3a floor of the F# revision drops the fallback
+    // that listed with -a, so it asks display-message on every supported release and lists nothing.
     expect(cell('server', 'fsharp')).toBeUndefined()
-    expect(tmuxUsageOf('fsharp', 'LibTmux.FSharp.Server.tryFindPane')).toEqual([])
+    expect(tmuxUsageOf('fsharp', 'LibTmux.FSharp.Server.tryFindPane').map((entry) => entry.command)).toEqual(['display-message'])
     const kotlin = tmuxUsageOf('kotlin', 'io.github.libtmux.kotlin.Server.panes')
     expect(kotlin.find((entry) => entry.command === 'list-panes')!.scopes[0]).toMatchObject({
       via: { port: 'java', symbol: 'io.github.libtmux.Server.Server.panes', evidence: ['libtmux/src/main/java/io/github/libtmux/Server.java:998'] },

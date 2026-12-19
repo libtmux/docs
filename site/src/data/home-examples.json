@@ -359,8 +359,8 @@
   "csharp": {
     "lang": "csharp",
     "sourceRepository": "libtmux/libtmux-dotnet",
-    "sourceRevision": "8d47af7d89638ad267528ac56897cec67df597f7",
-    "sourceTree": "2ed474899421282b339d0d790d725b88839cfeea",
+    "sourceRevision": "43a15f53c12fcde92760f196a5c3c96829a60954",
+    "sourceTree": "dcd51a058644ab17c40473ddac39ac45b8195f42",
     "program": "app/Program.cs",
     "excerpt": {
       "startLine": 1,
@@ -377,7 +377,7 @@
       {
         "name": "app/Example.csproj",
         "lang": "xml",
-        "code": "<Project Sdk=\"Microsoft.NET.Sdk\">\n  <PropertyGroup>\n    <OutputType>Exe</OutputType>\n    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>\n    <LangVersion>12.0</LangVersion>\n    <Nullable>enable</Nullable>\n    <ImplicitUsings>disable</ImplicitUsings>\n    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>\n    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>\n    <AnalysisLevel>10-recommended</AnalysisLevel>\n  </PropertyGroup>\n  <ItemGroup>\n    <Compile Include=\"Program.cs\" />\n    <PackageReference Include=\"LibTmux\" Version=\"[0.1.1]\" />\n  </ItemGroup>\n</Project>\n"
+        "code": "<Project Sdk=\"Microsoft.NET.Sdk\">\n  <PropertyGroup>\n    <OutputType>Exe</OutputType>\n    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>\n    <LangVersion>12.0</LangVersion>\n    <Nullable>enable</Nullable>\n    <ImplicitUsings>disable</ImplicitUsings>\n    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>\n    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>\n    <AnalysisLevel>10-recommended</AnalysisLevel>\n  </PropertyGroup>\n  <ItemGroup>\n    <Compile Include=\"Program.cs\" />\n    <PackageReference Include=\"LibTmux\" Version=\"[0.1.2]\" />\n  </ItemGroup>\n</Project>\n"
       },
       {
         "name": "app/global.json",
@@ -399,8 +399,8 @@
   "fsharp": {
     "lang": "fsharp",
     "sourceRepository": "libtmux/libtmux-dotnet",
-    "sourceRevision": "8d47af7d89638ad267528ac56897cec67df597f7",
-    "sourceTree": "2ed474899421282b339d0d790d725b88839cfeea",
+    "sourceRevision": "3703b5729c42b90bd8bb0679e8466c2b72110ad5",
+    "sourceTree": "9382080c0cbe24315a0d0b5a1ec5b02f1cc43a51",
     "program": "app/Program.fs",
     "excerpt": {
       "startLine": 1,
@@ -417,7 +417,7 @@
       {
         "name": "app/Example.fsproj",
         "lang": "xml",
-        "code": "<Project Sdk=\"Microsoft.NET.Sdk\">\n  <PropertyGroup>\n    <OutputType>Exe</OutputType>\n    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>\n    <LangVersion>10.0</LangVersion>\n    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>\n    <DisableImplicitFSharpCoreReference>true</DisableImplicitFSharpCoreReference>\n    <DisableImplicitLibraryPacksFolder>true</DisableImplicitLibraryPacksFolder>\n  </PropertyGroup>\n  <ItemGroup>\n    <Compile Include=\"Program.fs\" />\n    <PackageReference Include=\"FSharp.Core\" Version=\"[10.1.303]\" />\n    <PackageReference Include=\"LibTmux.FSharp\" Version=\"[0.1.1]\" />\n  </ItemGroup>\n</Project>\n"
+        "code": "<Project Sdk=\"Microsoft.NET.Sdk\">\n  <PropertyGroup>\n    <OutputType>Exe</OutputType>\n    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>\n    <LangVersion>10.0</LangVersion>\n    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>\n    <DisableImplicitFSharpCoreReference>true</DisableImplicitFSharpCoreReference>\n    <DisableImplicitLibraryPacksFolder>true</DisableImplicitLibraryPacksFolder>\n  </PropertyGroup>\n  <ItemGroup>\n    <Compile Include=\"Program.fs\" />\n    <PackageReference Include=\"FSharp.Core\" Version=\"[10.1.303]\" />\n    <PackageReference Include=\"LibTmux.FSharp\" Version=\"[0.1.4]\" />\n  </ItemGroup>\n</Project>\n"
       },
       {
         "name": "app/global.json",

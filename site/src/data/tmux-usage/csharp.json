@@ -94,7 +94,7 @@
   ],
   "port": "csharp",
   "repo": "libtmux/libtmux-dotnet",
-  "revision": "8d47af7d89638ad267528ac56897cec67df597f7",
+  "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
   "schemaVersion": 1,
   "symbols": {
     "LibTmux.Client.GetAsync": [
