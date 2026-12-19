@@ -144,6 +144,14 @@ jobs:
           ruby-version: '4.0.7'
           working-directory: port
           bundler-cache: false
+      # The port carries no apt helper; tmux comes from this repository's, as
+      # port-docs.yml installs it.
+      - name: Install tmux for native MCP discovery
+        if: matrix.port == 'ruby'
+        run: |
+          set -euo pipefail
+          "$GITHUB_WORKSPACE/docs/scripts/apt-get.sh" update -qq
+          "$GITHUB_WORKSPACE/docs/scripts/apt-get.sh" install --no-install-recommends -y -qq tmux
       - name: Export the Ruby source
         if: matrix.port == 'ruby'
         working-directory: port
@@ -152,9 +160,13 @@ jobs:
         run: |
           set -euo pipefail
           bundle install
-          "$GITHUB_WORKSPACE/docs-generator/scripts/apt-get.sh" update -qq
-          "$GITHUB_WORKSPACE/docs-generator/scripts/apt-get.sh" install --no-install-recommends -y -qq tmux
-          bundle exec ruby "$GITHUB_WORKSPACE/docs-generator/scripts/export-docs" \
+          # The exporter moved to scripts/export-docs/; a head from before that
+          # still has it at scripts/export-docs.
+          exporter="$GITHUB_WORKSPACE/docs-generator/scripts/export-docs"
+          if [[ -f "$exporter/export-docs" ]]; then
+            exporter="$exporter/export-docs"
+          fi
+          bundle exec ruby "$exporter" \
             --source "$GITHUB_WORKSPACE/port" \
             --output "$GITHUB_WORKSPACE/port/docs/_build"
 

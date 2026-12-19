@@ -584,6 +584,12 @@ The `badges` job runs `scripts/check-port-badges.mjs` over each family's staged
 guides at the same head. It lists every unmapped badge with port, file and URL,
 where the build stops at the first.
 
+The `native` job builds Ruby and Lua, whose repositories run their own docs
+workflows, with the steps those workflows run. It installs tmux with this
+repository's `scripts/apt-get.sh`, because a port head carries no such helper,
+and finds Ruby's exporter at `scripts/export-docs/export-docs` or, for a head
+from before that move, at `scripts/export-docs`.
+
 ## Core data freshness check (`core-freshness.yml`)
 
 Runs weekly and on demand, never on a pull request. A port's Core page reads
