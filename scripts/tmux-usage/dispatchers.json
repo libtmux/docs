@@ -1659,9 +1659,18 @@
             {
               "at": "lib/libtmux/capture.ex",
               "has": [
+                "read_command(state, Command.new(command, arguments), source)"
+              ],
+              "calls": "read_command",
+              "within": "read"
+            },
+            {
+              "at": "lib/libtmux/capture.ex",
+              "has": [
                 "Server.run("
               ],
-              "calls": "run"
+              "calls": "run",
+              "within": "read_command"
             },
             {
               "at": "lib/libtmux/server.ex",
@@ -1727,9 +1736,18 @@
             {
               "at": "lib/libtmux/capture.ex",
               "has": [
+                "read_command(state, Command.new(command, arguments), source)"
+              ],
+              "calls": "read_command",
+              "within": "read"
+            },
+            {
+              "at": "lib/libtmux/capture.ex",
+              "has": [
                 "Server.run("
               ],
-              "calls": "run"
+              "calls": "run",
+              "within": "read_command"
             },
             {
               "at": "lib/libtmux/server.ex",
@@ -1803,9 +1821,18 @@
             {
               "at": "lib/libtmux/capture.ex",
               "has": [
+                "read_command(state, Command.new(command, arguments), source)"
+              ],
+              "calls": "read_command",
+              "within": "read"
+            },
+            {
+              "at": "lib/libtmux/capture.ex",
+              "has": [
                 "Server.run("
               ],
-              "calls": "run"
+              "calls": "run",
+              "within": "read_command"
             },
             {
               "at": "lib/libtmux/server.ex",

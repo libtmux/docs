@@ -15316,15 +15316,21 @@
     {
       "port": "elixir",
       "symbol": "LibTmux.Capture.fetch/2",
-      "command": "display-message",
+      "command": "list-commands",
       "scope": null,
       "evidence": [
         {
           "at": "lib/libtmux/capture.ex",
           "has": [
-            "read(state, \"display-message\""
+            "{output, state} = read_command(state, Probe.command(~S\"#{pid}\"), :other)"
           ],
           "within": "identity"
+        },
+        {
+          "at": "lib/libtmux/server/probe.ex",
+          "has": [
+            "def command(format), do: Command.new(\"list-commands\", [\"-F\", format, \"list-commands\"])"
+          ]
         },
         {
           "at": "lib/libtmux/capture.ex",
@@ -15476,15 +15482,21 @@
     {
       "port": "elixir",
       "symbol": "LibTmux.Server.snapshot/2",
-      "command": "display-message",
+      "command": "list-commands",
       "scope": null,
       "evidence": [
         {
           "at": "lib/libtmux/capture.ex",
           "has": [
-            "read(state, \"display-message\""
+            "{output, state} = read_command(state, Probe.command(~S\"#{pid}\"), :other)"
           ],
           "within": "identity"
+        },
+        {
+          "at": "lib/libtmux/server/probe.ex",
+          "has": [
+            "def command(format), do: Command.new(\"list-commands\", [\"-F\", format, \"list-commands\"])"
+          ]
         },
         {
           "at": "lib/libtmux/capture.ex",
@@ -15666,15 +15678,21 @@
     {
       "port": "elixir",
       "symbol": "LibTmux.Server.snapshot!/2",
-      "command": "display-message",
+      "command": "list-commands",
       "scope": null,
       "evidence": [
         {
           "at": "lib/libtmux/capture.ex",
           "has": [
-            "read(state, \"display-message\""
+            "{output, state} = read_command(state, Probe.command(~S\"#{pid}\"), :other)"
           ],
           "within": "identity"
+        },
+        {
+          "at": "lib/libtmux/server/probe.ex",
+          "has": [
+            "def command(format), do: Command.new(\"list-commands\", [\"-F\", format, \"list-commands\"])"
+          ]
         },
         {
           "at": "lib/libtmux/capture.ex",
@@ -15785,13 +15803,20 @@
         {
           "at": "lib/libtmux/control/request.ex",
           "has": [
-            "encode(request, instance)"
+            "with {:ok, line} <- encode(request, instance, helper),"
           ]
         },
         {
           "at": "lib/libtmux/control.ex",
           "has": [
-            "Request.prepare(request, endpoint.instance)"
+            "Request.prepare(request, endpoint.instance, endpoint[:native_helper]),"
+          ],
+          "within": "admit"
+        },
+        {
+          "at": "lib/libtmux/control.ex",
+          "has": [
+            "admit(control, request, deadline, :retained)"
           ],
           "in": "LibTmux.Control.submit/3"
         }
@@ -15813,13 +15838,20 @@
         {
           "at": "lib/libtmux/control/request.ex",
           "has": [
-            "encode(request, instance)"
+            "with {:ok, line} <- encode(request, instance, helper),"
           ]
         },
         {
           "at": "lib/libtmux/control.ex",
           "has": [
-            "Request.prepare(request, endpoint.instance)"
+            "Request.prepare(request, endpoint.instance, endpoint[:native_helper]),"
+          ],
+          "within": "admit"
+        },
+        {
+          "at": "lib/libtmux/control.ex",
+          "has": [
+            "admit(control, request, deadline, :retained)"
           ]
         },
         {
@@ -15847,13 +15879,20 @@
         {
           "at": "lib/libtmux/control/request.ex",
           "has": [
-            "encode(request, instance)"
+            "with {:ok, line} <- encode(request, instance, helper),"
           ]
         },
         {
           "at": "lib/libtmux/control.ex",
           "has": [
-            "Request.prepare(request, endpoint.instance)"
+            "Request.prepare(request, endpoint.instance, endpoint[:native_helper]),"
+          ],
+          "within": "admit"
+        },
+        {
+          "at": "lib/libtmux/control.ex",
+          "has": [
+            "admit(control, request, deadline, :retained)"
           ],
           "in": "LibTmux.Control.submit/3"
         }
@@ -15875,13 +15914,20 @@
         {
           "at": "lib/libtmux/control/request.ex",
           "has": [
-            "encode(request, instance)"
+            "with {:ok, line} <- encode(request, instance, helper),"
           ]
         },
         {
           "at": "lib/libtmux/control.ex",
           "has": [
-            "Request.prepare(request, endpoint.instance)"
+            "Request.prepare(request, endpoint.instance, endpoint[:native_helper]),"
+          ],
+          "within": "admit"
+        },
+        {
+          "at": "lib/libtmux/control.ex",
+          "has": [
+            "admit(control, request, deadline, :retained)"
           ]
         },
         {
