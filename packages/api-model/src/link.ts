@@ -1150,7 +1150,11 @@ export class SymbolIndex {
    * rest stays plain, because a guess would send a reader somewhere else.
    */
   private resolveElixir(target: string, context?: ApiSymbol): LinkTarget | undefined {
-    const parts = /^(?:([tc]):)?([^\s/]+?)(?:\/(\d+))?$/.exec(target.trim().replace(/\(\)$/, ''))
+    // A call with operands, `System.find_executable("tmux")`, names the function of that arity.
+    const call = /^([^\s/()]+)(\(\S+\))$/.exec(target.trim())
+    const spelled = call && closingBracket(call[2], 0) === call[2].length - 1
+      ? `${call[1]}/${SymbolIndex.elixirArity(call[2])}` : target.trim().replace(/\(\)$/, '')
+    const parts = /^(?:([tc]):)?([^\s/]+?)(?:\/(\d+))?$/.exec(spelled)
     if (!parts) return undefined
     const [, kind, body, arity] = parts as unknown as [string, 't' | 'c' | undefined, string, string | undefined]
     const link = (symbol: ApiSymbol): LinkTarget => ({ href: this.hrefFor(symbol), external: false, symbol })

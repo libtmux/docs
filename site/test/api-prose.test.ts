@@ -43,13 +43,14 @@ describe('shared API prose blocks', () => {
       { ...model, sources: model.sources!.map((source) => ({ ...source, version })) },
       (symbol) => `/elixir/latest/reference/${symbol.slug}/`,
     )
-    const links = index.docSpans('[Supervisor](supervised-control.html#store-the-handle) [Transport](advanced-execution.html) [Filter](filtering.html) [Recovery](recovery.html)')
+    const links = index.docSpans('[Supervisor](supervised-control.html#store-the-handle) [Transport](advanced-execution.html) [Filter](filtering.html) [Recovery](recovery.html) [Hooks](LibTmux.Server.html#module-one-shot-read-hooks)')
       .filter((span) => span.kind === 'link').map((span) => span.href)
     expect(links).toEqual([
       '/elixir/latest/guides/supervised-control/#store-the-handle',
       '/elixir/latest/guides/advanced-execution/',
       '/elixir/latest/guides/filtering/',
       'https://libtmux.hexdocs.pm/0.1.3/recovery.html',
+      'https://libtmux.hexdocs.pm/0.1.3/LibTmux.Server.html#module-one-shot-read-hooks',
     ])
   })
 

@@ -572,8 +572,8 @@
   "elixir": {
     "lang": "elixir",
     "sourceRepository": "libtmux/libtmux-elixir",
-    "sourceRevision": "86ad4ca80f157adb0c11f6bf7c371b04ca5aa688",
-    "sourceTree": "1aec29dd3488235ec74fd14d4df0785afe21e222",
+    "sourceRevision": "80a9ba91b5dc7951035441727f1e535ddae9490d",
+    "sourceTree": "63185fd02d189014a07500c800e6e8f139610fa6",
     "program": "quickstart.exs",
     "excerpt": {
       "startLine": 1,
