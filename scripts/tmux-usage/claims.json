@@ -6861,7 +6861,7 @@
     },
     {
       "port": "csharp",
-      "revision": "4f1b997b2e4aeb604c4184707e49dcd4dea44fef",
+      "revision": "3703b5729c42b90bd8bb0679e8466c2b72110ad5",
       "symbol": "LibTmux.Pane.SendTextAndWaitAsync",
       "command": "send-keys",
       "scope": null,
@@ -6909,7 +6909,7 @@
     },
     {
       "port": "csharp",
-      "revision": "4f1b997b2e4aeb604c4184707e49dcd4dea44fef",
+      "revision": "3703b5729c42b90bd8bb0679e8466c2b72110ad5",
       "symbol": "LibTmux.Pane.SendKeysAndWaitAsync",
       "command": "send-keys",
       "scope": null,
@@ -6951,7 +6951,7 @@
     },
     {
       "port": "csharp",
-      "revision": "4f1b997b2e4aeb604c4184707e49dcd4dea44fef",
+      "revision": "3703b5729c42b90bd8bb0679e8466c2b72110ad5",
       "symbol": "LibTmux.Server.CreateSessionAsync",
       "command": "new-session",
       "scope": null,
@@ -6966,15 +6966,23 @@
         {
           "at": "src/LibTmux/Server.Lifecycle.cs",
           "has": [
-            "BuildNewSessionArguments(options)"
+            "BuildNewSessionArguments(options, TmuxCreationReceipt.Format)"
           ],
-          "in": "LibTmux.Server.CreateSessionAsync"
+          "within": "CreateSessionWithReceiptAsync"
+        },
+        {
+          "at": "src/LibTmux/Server.Lifecycle.cs",
+          "has": [
+            "CreateSessionWithReceiptAsync("
+          ],
+          "in": "LibTmux.Server.CreateSessionAsync",
+          "within": "CreateSessionAsync"
         }
       ]
     },
     {
       "port": "csharp",
-      "revision": "4f1b997b2e4aeb604c4184707e49dcd4dea44fef",
+      "revision": "3703b5729c42b90bd8bb0679e8466c2b72110ad5",
       "symbol": "LibTmux.Session.CreateWindowAsync",
       "command": "new-window",
       "scope": null,
@@ -6990,14 +6998,23 @@
           "at": "src/LibTmux/Session.Lifecycle.cs",
           "has": [
             "BuildNewWindowArguments(options"
-          ]
+          ],
+          "within": "CreateWindowCoreAsync"
         },
         {
           "at": "src/LibTmux/Session.Lifecycle.cs",
           "has": [
             "_commandDispatcher.ExecuteAsync("
           ],
-          "in": "LibTmux.Session.CreateWindowAsync"
+          "within": "CreateWindowCoreAsync"
+        },
+        {
+          "at": "src/LibTmux/Session.Lifecycle.cs",
+          "has": [
+            "CreateWindowCoreAsync("
+          ],
+          "in": "LibTmux.Session.CreateWindowAsync",
+          "within": "CreateWindowAsync"
         }
       ]
     },
@@ -7038,7 +7055,7 @@
     },
     {
       "port": "csharp",
-      "revision": "4f1b997b2e4aeb604c4184707e49dcd4dea44fef",
+      "revision": "3703b5729c42b90bd8bb0679e8466c2b72110ad5",
       "symbol": "LibTmux.Pane.SendKeysAsync",
       "command": "send-keys",
       "scope": null,
@@ -7069,6 +7086,188 @@
           ],
           "in": "LibTmux.Pane.SendKeysAsync",
           "within": "SendKeysAsync"
+        }
+      ]
+    },
+    {
+      "port": "csharp",
+      "revision": "3703b5729c42b90bd8bb0679e8466c2b72110ad5",
+      "symbol": "LibTmux.Pane.SendTextAsync",
+      "command": "send-keys",
+      "scope": null,
+      "forwardable": true,
+      "evidence": [
+        {
+          "at": "src/LibTmux/Pane.Input.cs",
+          "has": [
+            "\"send-keys\""
+          ],
+          "within": "BuildSendKeysArguments"
+        },
+        {
+          "at": "src/LibTmux/Pane.Input.cs",
+          "has": [
+            "BuildSendKeysArguments(request)"
+          ]
+        },
+        {
+          "at": "src/LibTmux/Pane.Input.cs",
+          "has": [
+            "BuildSendKeysCommands(request)"
+          ]
+        },
+        {
+          "at": "src/LibTmux/Pane.Input.cs",
+          "has": [
+            "RunAsync(arguments"
+          ],
+          "within": "SendKeysAsync"
+        },
+        {
+          "at": "src/LibTmux/Pane.Input.cs",
+          "has": [
+            "SendKeysAsync(new SendKeysRequest"
+          ],
+          "in": "LibTmux.Pane.SendTextAsync"
+        }
+      ]
+    },
+    {
+      "port": "csharp",
+      "revision": "3703b5729c42b90bd8bb0679e8466c2b72110ad5",
+      "symbol": "LibTmux.Pane.SplitAsync",
+      "command": "split-window",
+      "scope": null,
+      "forwardable": true,
+      "evidence": [
+        {
+          "at": "src/LibTmux/Pane.Topology.cs",
+          "has": [
+            "_commandDispatcher.ExecuteAsync(arguments"
+          ],
+          "within": "CreatePaneFromAsync"
+        },
+        {
+          "at": "src/LibTmux/Pane.Topology.cs",
+          "has": [
+            "\"split-window\""
+          ],
+          "within": "BuildSplitArguments"
+        },
+        {
+          "at": "src/LibTmux/Pane.Topology.cs",
+          "has": [
+            "CreatePaneFromAsync(arguments, \"split-window\""
+          ],
+          "in": "LibTmux.Pane.SplitAsync"
+        }
+      ]
+    },
+    {
+      "port": "csharp",
+      "revision": "3703b5729c42b90bd8bb0679e8466c2b72110ad5",
+      "symbol": "LibTmux.Server.FindSessionAsync",
+      "command": "display-message",
+      "scope": null,
+      "forwardable": true,
+      "evidence": [
+        {
+          "at": "src/LibTmux/Materialization/TmuxMaterializationQuery.cs",
+          "has": [
+            "\"display-message\""
+          ]
+        },
+        {
+          "at": "src/LibTmux/Materialization/TmuxMaterializationQuery.cs",
+          "has": [
+            "return await ReadAsync("
+          ]
+        },
+        {
+          "at": "src/LibTmux/Materialization/RelationReader.cs",
+          "has": [
+            ".FetchOneAsync("
+          ]
+        },
+        {
+          "at": "src/LibTmux/Server.Identity.cs",
+          "has": [
+            "RelationReader.FindAsync("
+          ],
+          "in": "LibTmux.Server.FindSessionAsync",
+          "within": "FindSessionAsync"
+        }
+      ]
+    },
+    {
+      "port": "csharp",
+      "revision": "3703b5729c42b90bd8bb0679e8466c2b72110ad5",
+      "symbol": "LibTmux.Server.FindWindowAsync",
+      "command": "display-message",
+      "scope": null,
+      "forwardable": true,
+      "evidence": [
+        {
+          "at": "src/LibTmux/Materialization/TmuxMaterializationQuery.cs",
+          "has": [
+            "\"display-message\""
+          ]
+        },
+        {
+          "at": "src/LibTmux/Materialization/TmuxMaterializationQuery.cs",
+          "has": [
+            "return await ReadAsync("
+          ]
+        },
+        {
+          "at": "src/LibTmux/Materialization/RelationReader.cs",
+          "has": [
+            ".FetchOneAsync("
+          ]
+        },
+        {
+          "at": "src/LibTmux/Server.Identity.cs",
+          "has": [
+            "RelationReader.FindAsync("
+          ],
+          "in": "LibTmux.Server.FindWindowAsync",
+          "within": "FindWindowAsync"
+        }
+      ]
+    },
+    {
+      "port": "csharp",
+      "revision": "3703b5729c42b90bd8bb0679e8466c2b72110ad5",
+      "symbol": "LibTmux.Server.FindPaneAsync",
+      "command": "display-message",
+      "scope": null,
+      "forwardable": true,
+      "evidence": [
+        {
+          "at": "src/LibTmux/Materialization/TmuxMaterializationQuery.cs",
+          "has": [
+            "\"display-message\""
+          ]
+        },
+        {
+          "at": "src/LibTmux/Materialization/TmuxMaterializationQuery.cs",
+          "has": [
+            "return await ReadAsync("
+          ]
+        },
+        {
+          "at": "src/LibTmux/Materialization/RelationReader.cs",
+          "has": [
+            ".FetchOneAsync("
+          ]
+        },
+        {
+          "at": "src/LibTmux/Server.Identity.cs",
+          "has": [
+            "RelationReader.FindAsync("
+          ],
+          "in": "LibTmux.Server.FindPaneAsync",
+          "within": "FindPaneAsync"
         }
       ]
     },

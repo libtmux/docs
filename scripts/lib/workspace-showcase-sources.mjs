@@ -489,8 +489,6 @@ export const SOURCES = {
   },
 
   csharp: {
-    revision: '4d6bd67188a8b5acba5ac7da1dfd849c4c104770',
-    modelRevision: '8d47af7d89638ad267528ac56897cec67df597f7',
     examples: [...tmuxpCatalog('tests/Fixtures/tmuxp', [
       {
         path: 'tests/LibTmux.IntegrationTests/Workspace/WorkspaceFileTests.cs', name: 'Every_tmuxp_example_parses',

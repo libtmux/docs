@@ -2,46 +2,6 @@
   "schemaVersion": 1,
   "exclusions": [
     {
-      "port": "csharp",
-      "revision": "4f1b997b2e4aeb604c4184707e49dcd4dea44fef",
-      "owner": "Session",
-      "names": [
-        "CreateWindowAsync"
-      ],
-      "commands": [
-        "display-message"
-      ],
-      "why": "CreateWindowAsync asks display-message to expand a window name only when the request sets SelectExisting. The F# wrapper builds its NewWindowRequest without it, so no F# call sends display-message.",
-      "evidence": [
-        {
-          "at": "src/LibTmux/Session.Lifecycle.cs",
-          "has": [
-            "options.SelectExisting"
-          ],
-          "within": "CreateWindowAsync"
-        },
-        {
-          "at": "src/LibTmux/Session.Lifecycle.cs",
-          "has": [
-            "ExpandWindowNameAsync("
-          ],
-          "within": "CreateWindowAsync"
-        },
-        {
-          "at": "src/LibTmux.FSharp/Hierarchy.fs",
-          "has": [
-            "NewWindowRequest("
-          ]
-        },
-        {
-          "at": "src/LibTmux.FSharp/Hierarchy.fs",
-          "has": [
-            "Environment = environment window.Environment"
-          ]
-        }
-      ]
-    },
-    {
       "port": "ruby",
       "owner": "Pane",
       "names": [
