@@ -80,8 +80,8 @@ describe.runIf(SITE_BUILT || (selected && !ASSEMBLY_RUNNING && process.env.LIBTM
         'Connection.newWindow',
       ],
       'getting-started': [
-        'Selection.filter', 'Query.fetch', 'Plan.run', 'Connection.withControl',
-        'Connection.applyTo', 'Connection.waitForText',
+        'Snapshot', 'Connection.onePaneRef', 'Plan', 'Connection.applyTo', 'Query.panes',
+        'Connection.supports', 'Control.Delivery.bytes',
       ],
       control: [
         'Control.Delivery.events', 'Control.Delivery.bytes', 'Control.Delivery.snapshots', 'Control.Report.result',
@@ -123,7 +123,7 @@ describe.runIf(SITE_BUILT || (selected && !ASSEMBLY_RUNNING && process.env.LIBTM
     expect(related.includes('Tmux<wbr>.Connection<wbr>.with<wbr>Control<wbr>Report')).toBe(true)
     // The reader can copy the name without the period at the end of the sentence.
     const start = read('guides/getting-started/index.html')
-    expect(start.includes('Selection<wbr>.matching<wbr>_normalize</code></span></a>.')).toBe(true)
+    expect(start.includes('Pin<wbr>Policy<wbr>.fallback<wbr>Direct</code></span></a>.')).toBe(true)
     const compatibility = read('guides/compatibility/index.html')
     expect(compatibility.includes('Tmux<wbr>.Connection<wbr>.create<wbr>Session')).toBe(true)
     const md = read('guides/control/index.md')

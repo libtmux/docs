@@ -356,6 +356,19 @@ function referenceTrail(document: Window['document'], href: string) {
   return trail
 }
 
+/**
+ * The sidebar trail as the breadcrumb names it. The reference tree draws a Julia function
+ * that extends another module's, such as `Base.iterate`, as one row of its section. The
+ * documentation navigation groups that row under the module, which has no page here, so
+ * the breadcrumb keeps the module as an unlinked crumb before the function's own name.
+ */
+function breadcrumbTrail(port: string, trail: { name: string; url: string | null }[]) {
+  const leaf = trail.at(-1)
+  const separator = port === 'julia' && leaf ? leaf.name.lastIndexOf('.') : -1
+  if (!leaf || separator <= 0) return trail
+  return [...trail.slice(0, -1), { name: leaf.name.slice(0, separator), url: null }, { ...leaf, name: leaf.name.slice(separator + 1) }]
+}
+
 /** The first paint of the real reference sidebar, so the reader below follows the component's markup. */
 async function referenceSidebar(inventory: ApiTreeJson, selectedSymbol: string) {
   const template = await loadAstroTemplate('components/api/ApiTree.astro', {
@@ -797,7 +810,7 @@ describe.skipIf(!SITE_BUILT)('assembled MCP and Workspace Manager docs', () => {
       await inspect(samplePath, (document) => {
         expect(document.querySelector('article h1')?.textContent).toBe(sample.title)
         expect(graph(document).some((entry) => entry['@type'] === 'APIReference')).toBe(true)
-        const trail = referenceTrail(document, new URL(sample.href, urlFor(page.path)).pathname)
+        const trail = breadcrumbTrail(page.port, referenceTrail(document, new URL(sample.href, urlFor(page.path)).pathname))
         if (page.product === 'workspace') {
           const reference = urlFor(page.path).pathname
           const expected = [
