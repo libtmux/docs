@@ -295,10 +295,11 @@ describe('the worked example', () => {
     expect(unexplainedIds([create, { ...kill, caption: 'Remove the session by its id.' }], go)).toHaveLength(1)
     expect(unexplainedIds([kill], go)).toEqual(['kill_session: no earlier result carries $0'])
     const run = { tool: 'run_shell_command', arguments: { pane_id: '%0', command: 'pytest -q' }, caption: 'Run the command in the pane the create result returned (%0).' }
-    expect(unexplainedIds([create, run], go)).toEqual(['run_shell_command: no earlier result carries %0'])
-    expect(unexplainedIds([create, { tool: 'list_panes', arguments: {}, caption: 'List the panes.' }, run], go)).toEqual([])
+    // Go's create_session returns the new pane's id; Swift's returns none, so there a later listing has to carry it.
+    expect(unexplainedIds([create, run], go)).toEqual([])
     expect(unexplainedIds([create, run], resultOf('ts'))).toEqual([])
     expect(unexplainedIds([create, run], resultOf('swift'))).toEqual(['run_shell_command: no earlier result carries %0'])
+    expect(unexplainedIds([create, { tool: 'list_panes', arguments: {}, caption: 'List the panes.' }, run], resultOf('swift'))).toEqual([])
   })
 
   it('reads a pane id from a result that nests it, and a session id from one that does not name it', () => {

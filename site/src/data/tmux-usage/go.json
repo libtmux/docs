@@ -94,29 +94,29 @@
   ],
   "port": "go",
   "repo": "libtmux/libtmux-go",
-  "revision": "3997274373dcc5b30435ecdc8ced2ceba7d2e11f",
+  "revision": "3d8b11604468cec07c029775e6cdc8126161bd6d",
   "schemaVersion": 1,
   "symbols": {
     "tmux.Client.Refresh": [
       {
         "command": "list-clients",
         "evidence": [
-          "tmux/lookup.go:128"
+          "tmux/lookup.go:129"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "tmux/lookup.go:94"
+            "tmux/lookup.go:95"
           ],
           "port": "go",
-          "revision": "3997274373dcc5b30435ecdc8ced2ceba7d2e11f",
+          "revision": "3d8b11604468cec07c029775e6cdc8126161bd6d",
           "symbol": "tmux.Server.Client"
         }
       },
       {
         "command": "run-shell",
         "evidence": [
-          "tmux/lookup.go:128"
+          "tmux/lookup.go:129"
         ],
         "scope": null,
         "via": {
@@ -126,14 +126,14 @@
             "tmux/identity.go:339",
             "tmux/identity.go:220",
             "tmux/identity.go:216",
-            "tmux/lookup.go:179",
-            "tmux/lookup.go:139",
-            "tmux/lookup.go:94"
+            "tmux/lookup.go:180",
+            "tmux/lookup.go:140",
+            "tmux/lookup.go:95"
           ],
           "incidental": true,
           "port": "go",
           "reviewed": true,
-          "revision": "3997274373dcc5b30435ecdc8ced2ceba7d2e11f",
+          "revision": "3d8b11604468cec07c029775e6cdc8126161bd6d",
           "symbol": "tmux.Server.Client"
         },
         "when": "the Server has no daemon identity"
@@ -153,7 +153,7 @@
           ],
           "port": "go",
           "reviewed": true,
-          "revision": "3997274373dcc5b30435ecdc8ced2ceba7d2e11f",
+          "revision": "3d8b11604468cec07c029775e6cdc8126161bd6d",
           "symbol": "tmux.Server.Snapshot"
         }
       },
@@ -170,7 +170,7 @@
           ],
           "port": "go",
           "reviewed": true,
-          "revision": "3997274373dcc5b30435ecdc8ced2ceba7d2e11f",
+          "revision": "3d8b11604468cec07c029775e6cdc8126161bd6d",
           "symbol": "tmux.Server.Snapshot"
         }
       },
@@ -187,7 +187,7 @@
           ],
           "port": "go",
           "reviewed": true,
-          "revision": "3997274373dcc5b30435ecdc8ced2ceba7d2e11f",
+          "revision": "3d8b11604468cec07c029775e6cdc8126161bd6d",
           "symbol": "tmux.Server.Snapshot"
         }
       },
@@ -204,7 +204,7 @@
           ],
           "port": "go",
           "reviewed": true,
-          "revision": "3997274373dcc5b30435ecdc8ced2ceba7d2e11f",
+          "revision": "3d8b11604468cec07c029775e6cdc8126161bd6d",
           "symbol": "tmux.Server.Snapshot"
         }
       },
@@ -226,7 +226,7 @@
           "incidental": true,
           "port": "go",
           "reviewed": true,
-          "revision": "3997274373dcc5b30435ecdc8ced2ceba7d2e11f",
+          "revision": "3d8b11604468cec07c029775e6cdc8126161bd6d",
           "symbol": "tmux.Server.Snapshot"
         },
         "when": "the Server has no daemon identity"
@@ -592,10 +592,10 @@
       {
         "command": "clear-history",
         "evidence": [
-          "tmux/pane_input.go:460",
-          "tmux/pane_input.go:210",
-          "tmux/pane_input.go:442",
-          "tmux/pane_input.go:450"
+          "tmux/pane_input.go:492",
+          "tmux/pane_input.go:239",
+          "tmux/pane_input.go:474",
+          "tmux/pane_input.go:482"
         ],
         "forwardable": true,
         "reviewed": true,
@@ -661,7 +661,7 @@
       {
         "command": "send-keys",
         "evidence": [
-          "tmux/pane_input.go:346"
+          "tmux/pane_input.go:378"
         ],
         "scope": null
       }
@@ -688,7 +688,7 @@
       {
         "command": "kill-pane",
         "evidence": [
-          "tmux/lifecycle_kill.go:257"
+          "tmux/lifecycle_kill.go:335"
         ],
         "scope": null
       }
@@ -697,7 +697,7 @@
       {
         "command": "kill-pane",
         "evidence": [
-          "tmux/lifecycle_kill.go:267"
+          "tmux/lifecycle_kill.go:345"
         ],
         "scope": null
       }
@@ -715,8 +715,8 @@
       {
         "command": "new-pane",
         "evidence": [
-          "tmux/pane_create.go:217",
-          "tmux/pane_create.go:142"
+          "tmux/pane_create.go:219",
+          "tmux/pane_create.go:144"
         ],
         "scope": null
       }
@@ -789,26 +789,26 @@
       {
         "command": "list-panes",
         "evidence": [
-          "tmux/lookup.go:123"
+          "tmux/lookup.go:124"
         ],
         "scope": "window",
         "via": {
           "evidence": [
-            "tmux/lookup.go:198",
-            "tmux/lookup.go:196",
-            "tmux/lookup.go:139",
-            "tmux/lookup.go:79"
+            "tmux/lookup.go:199",
+            "tmux/lookup.go:197",
+            "tmux/lookup.go:140",
+            "tmux/lookup.go:80"
           ],
           "port": "go",
           "reviewed": true,
-          "revision": "3997274373dcc5b30435ecdc8ced2ceba7d2e11f",
+          "revision": "3d8b11604468cec07c029775e6cdc8126161bd6d",
           "symbol": "tmux.Server.Pane"
         }
       },
       {
         "command": "run-shell",
         "evidence": [
-          "tmux/lookup.go:123"
+          "tmux/lookup.go:124"
         ],
         "scope": null,
         "via": {
@@ -818,14 +818,14 @@
             "tmux/identity.go:339",
             "tmux/identity.go:220",
             "tmux/identity.go:216",
-            "tmux/lookup.go:179",
-            "tmux/lookup.go:139",
-            "tmux/lookup.go:79"
+            "tmux/lookup.go:180",
+            "tmux/lookup.go:140",
+            "tmux/lookup.go:80"
           ],
           "incidental": true,
           "port": "go",
           "reviewed": true,
-          "revision": "3997274373dcc5b30435ecdc8ced2ceba7d2e11f",
+          "revision": "3d8b11604468cec07c029775e6cdc8126161bd6d",
           "symbol": "tmux.Server.Pane"
         },
         "when": "the Server has no daemon identity"
@@ -835,14 +835,14 @@
       {
         "command": "clear-history",
         "evidence": [
-          "tmux/pane_input.go:497"
+          "tmux/pane_input.go:529"
         ],
         "scope": null
       },
       {
         "command": "send-keys",
         "evidence": [
-          "tmux/pane_input.go:497"
+          "tmux/pane_input.go:529"
         ],
         "scope": null
       }
@@ -871,7 +871,7 @@
       {
         "command": "list-panes",
         "evidence": [
-          "tmux/lookup.go:369",
+          "tmux/lookup.go:370",
           "tmux/window_pane_topology.go:199"
         ],
         "scope": "window"
@@ -890,8 +890,8 @@
       {
         "command": "send-keys",
         "evidence": [
-          "tmux/pane_input.go:226",
-          "tmux/pane_input.go:200",
+          "tmux/pane_input.go:255",
+          "tmux/pane_input.go:229",
           "tmux/pane_input.go:158",
           "tmux/pane_input.go:166"
         ],
@@ -911,13 +911,27 @@
         "scope": null
       }
     ],
+    "tmux.Pane.SendLine": [
+      {
+        "command": "send-keys",
+        "evidence": [
+          "tmux/pane_input.go:255",
+          "tmux/pane_input.go:229",
+          "tmux/pane_input.go:158",
+          "tmux/pane_input.go:166",
+          "tmux/pane_input.go:199"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
     "tmux.Pane.SendPrefix": [
       {
         "command": "send-prefix",
         "evidence": [
-          "tmux/pane_input.go:408",
-          "tmux/pane_input.go:404",
-          "tmux/pane_input.go:362"
+          "tmux/pane_input.go:440",
+          "tmux/pane_input.go:436",
+          "tmux/pane_input.go:394"
         ],
         "scope": null
       }
@@ -976,9 +990,9 @@
       {
         "command": "split-window",
         "evidence": [
-          "tmux/pane_create.go:437",
-          "tmux/pane_create.go:359",
-          "tmux/pane_create.go:331"
+          "tmux/pane_create.go:439",
+          "tmux/pane_create.go:361",
+          "tmux/pane_create.go:333"
         ],
         "reviewed": true,
         "scope": null
@@ -990,6 +1004,20 @@
         "evidence": [
           "tmux/window_pane_swap.go:174"
         ],
+        "scope": null
+      }
+    ],
+    "tmux.Pane.Type": [
+      {
+        "command": "send-keys",
+        "evidence": [
+          "tmux/pane_input.go:255",
+          "tmux/pane_input.go:229",
+          "tmux/pane_input.go:158",
+          "tmux/pane_input.go:166",
+          "tmux/pane_input.go:184"
+        ],
+        "reviewed": true,
         "scope": null
       }
     ],
@@ -1038,28 +1066,407 @@
         "scope": null
       }
     ],
+    "tmux.PaneOptionEditor.SetAllowPassthrough": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:5431"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.PaneOptionEditor.SetAllowRename": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:5451"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.PaneOptionEditor.SetAllowSetTitle": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:5471",
+          "tmux/option_mutation.go:533",
+          "tmux/option_generated.go:1052"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except before tmux 3.5"
+      }
+    ],
+    "tmux.PaneOptionEditor.SetAlternateScreen": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:5491"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.PaneOptionEditor.SetCopyModePositionFormat": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:5695",
+          "tmux/option_mutation.go:533",
+          "tmux/option_generated.go:1120"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except before tmux 3.6"
+      }
+    ],
+    "tmux.PaneOptionEditor.SetCursorColour": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:5735"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.PaneOptionEditor.SetCursorStyle": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:5755"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.PaneOptionEditor.SetPaneActiveBorderStyle": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6519",
+          "tmux/option_mutation.go:533",
+          "tmux/option_generated.go:1348"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except before tmux 3.7"
+      }
+    ],
+    "tmux.PaneOptionEditor.SetPaneBorderFormat": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6549"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.PaneOptionEditor.SetPaneBorderLines": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6579",
+          "tmux/option_mutation.go:533",
+          "tmux/option_generated.go:1361"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except before tmux 3.8"
+      }
+    ],
+    "tmux.PaneOptionEditor.SetPaneBorderStatus": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6599",
+          "tmux/option_mutation.go:533",
+          "tmux/option_generated.go:1366"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except before tmux 3.8"
+      }
+    ],
+    "tmux.PaneOptionEditor.SetPaneBorderStyle": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6619",
+          "tmux/option_mutation.go:533",
+          "tmux/option_generated.go:1370"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except before tmux 3.7"
+      }
+    ],
+    "tmux.PaneOptionEditor.SetPaneColours": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_runtime.go:141",
+          "tmux/option_runtime.go:144",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:119",
+          "tmux/option_generated.go:7469"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.PaneOptionEditor.SetPaneScrollbarsStyle": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6659",
+          "tmux/option_mutation.go:533",
+          "tmux/option_generated.go:1384"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except before tmux 3.6"
+      }
+    ],
+    "tmux.PaneOptionEditor.SetRemainOnExit": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6827"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.PaneOptionEditor.SetRemainOnExitFormat": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6847"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.PaneOptionEditor.SetScrollOnClear": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6891"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.PaneOptionEditor.SetSwitchModeMatchStyle": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:7115",
+          "tmux/option_mutation.go:533",
+          "tmux/option_generated.go:1510"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except before tmux 3.8"
+      }
+    ],
+    "tmux.PaneOptionEditor.SetSynchronizePanes": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:7135"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.PaneOptionEditor.SetTreeModePreviewFormat": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:7185",
+          "tmux/option_mutation.go:533",
+          "tmux/option_generated.go:1531"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except before tmux 3.7"
+      }
+    ],
+    "tmux.PaneOptionEditor.SetWindowActiveStyle": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:7265"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.PaneOptionEditor.SetWindowStyle": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:7395"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.Running.Enter": [
+      {
+        "command": "send-keys",
+        "evidence": [
+          "tmux/pane_input.go:378",
+          "tmux/running_input.go:75",
+          "tmux/running_input.go:74"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "it was started by Session.Start"
+      }
+    ],
     "tmux.Running.Kill": [
       {
         "command": "run-shell",
         "evidence": [
-          "tmux/session_run.go:669"
+          "tmux/session_run.go:939"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "tmux/server_exec.go:263"
+            "tmux/server_exec.go:270"
           ],
           "port": "go",
-          "revision": "3997274373dcc5b30435ecdc8ced2ceba7d2e11f",
+          "revision": "3d8b11604468cec07c029775e6cdc8126161bd6d",
           "symbol": "tmux.Server.RunShell"
         }
+      }
+    ],
+    "tmux.Running.SendKeys": [
+      {
+        "command": "send-keys",
+        "evidence": [
+          "tmux/pane_input.go:255",
+          "tmux/pane_input.go:229",
+          "tmux/pane_input.go:158",
+          "tmux/pane_input.go:166",
+          "tmux/running_input.go:17",
+          "tmux/running_input.go:16"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "it was started by Session.Start"
+      }
+    ],
+    "tmux.Running.SendKeySequence": [
+      {
+        "command": "send-keys",
+        "evidence": [
+          "tmux/pane_input.go:81",
+          "tmux/pane_input.go:77",
+          "tmux/pane_input.go:94",
+          "tmux/running_input.go:53",
+          "tmux/running_input.go:52"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "it was started by Session.Start"
       }
     ],
     "tmux.Running.StreamTo": [
       {
         "command": "capture-pane",
         "evidence": [
-          "tmux/session_run.go:625"
+          "tmux/session_run.go:825"
         ],
         "scope": null,
         "via": {
@@ -1068,14 +1475,14 @@
             "tmux/control_observation.go:305"
           ],
           "port": "go",
-          "revision": "3997274373dcc5b30435ecdc8ced2ceba7d2e11f",
+          "revision": "3d8b11604468cec07c029775e6cdc8126161bd6d",
           "symbol": "tmux.Pane.OpenObservation"
         }
       },
       {
         "command": "delete-buffer",
         "evidence": [
-          "tmux/session_run.go:625"
+          "tmux/session_run.go:825"
         ],
         "scope": null,
         "via": {
@@ -1084,14 +1491,14 @@
             "tmux/control_observation.go:305"
           ],
           "port": "go",
-          "revision": "3997274373dcc5b30435ecdc8ced2ceba7d2e11f",
+          "revision": "3d8b11604468cec07c029775e6cdc8126161bd6d",
           "symbol": "tmux.Pane.OpenObservation"
         }
       },
       {
         "command": "list-windows",
         "evidence": [
-          "tmux/session_run.go:625"
+          "tmux/session_run.go:825"
         ],
         "scope": "session",
         "via": {
@@ -1101,14 +1508,14 @@
           ],
           "port": "go",
           "reviewed": true,
-          "revision": "3997274373dcc5b30435ecdc8ced2ceba7d2e11f",
+          "revision": "3d8b11604468cec07c029775e6cdc8126161bd6d",
           "symbol": "tmux.Pane.OpenObservation"
         }
       },
       {
         "command": "refresh-client",
         "evidence": [
-          "tmux/session_run.go:625"
+          "tmux/session_run.go:825"
         ],
         "scope": null,
         "via": {
@@ -1117,14 +1524,14 @@
             "tmux/control_observation.go:305"
           ],
           "port": "go",
-          "revision": "3997274373dcc5b30435ecdc8ced2ceba7d2e11f",
+          "revision": "3d8b11604468cec07c029775e6cdc8126161bd6d",
           "symbol": "tmux.Pane.OpenObservation"
         }
       },
       {
         "command": "save-buffer",
         "evidence": [
-          "tmux/session_run.go:625"
+          "tmux/session_run.go:825"
         ],
         "scope": null,
         "via": {
@@ -1133,7 +1540,7 @@
             "tmux/control_observation.go:305"
           ],
           "port": "go",
-          "revision": "3997274373dcc5b30435ecdc8ced2ceba7d2e11f",
+          "revision": "3d8b11604468cec07c029775e6cdc8126161bd6d",
           "symbol": "tmux.Pane.OpenObservation"
         }
       }
@@ -1174,7 +1581,7 @@
       {
         "command": "list-sessions",
         "evidence": [
-          "tmux/server.go:404"
+          "tmux/server.go:412"
         ],
         "scope": null
       }
@@ -1192,7 +1599,7 @@
       {
         "command": "list-clients",
         "evidence": [
-          "tmux/lookup.go:94"
+          "tmux/lookup.go:95"
         ],
         "scope": null
       },
@@ -1204,9 +1611,9 @@
           "tmux/identity.go:339",
           "tmux/identity.go:220",
           "tmux/identity.go:216",
-          "tmux/lookup.go:179",
-          "tmux/lookup.go:139",
-          "tmux/lookup.go:94"
+          "tmux/lookup.go:180",
+          "tmux/lookup.go:140",
+          "tmux/lookup.go:95"
         ],
         "forwardable": true,
         "incidental": true,
@@ -1237,7 +1644,7 @@
       {
         "command": "delete-buffer",
         "evidence": [
-          "tmux/server_buffers.go:167"
+          "tmux/server_buffers.go:165"
         ],
         "scope": null
       }
@@ -1293,8 +1700,8 @@
       {
         "command": "has-session",
         "evidence": [
-          "tmux/session_lifecycle.go:143",
-          "tmux/session_lifecycle.go:139"
+          "tmux/session_lifecycle.go:155",
+          "tmux/session_lifecycle.go:151"
         ],
         "reviewed": true,
         "scope": null,
@@ -1303,8 +1710,8 @@
       {
         "command": "list-sessions",
         "evidence": [
-          "tmux/session_lifecycle.go:157",
-          "tmux/session_lifecycle.go:140"
+          "tmux/session_lifecycle.go:169",
+          "tmux/session_lifecycle.go:152"
         ],
         "scope": null,
         "when": "the request does not set Pattern"
@@ -1314,7 +1721,7 @@
       {
         "command": "if-shell",
         "evidence": [
-          "tmux/server_exec.go:423"
+          "tmux/server_exec.go:428"
         ],
         "scope": null
       }
@@ -1323,7 +1730,7 @@
       {
         "command": "list-sessions",
         "evidence": [
-          "tmux/server.go:385"
+          "tmux/server.go:393"
         ],
         "scope": null
       }
@@ -1332,7 +1739,7 @@
       {
         "command": "kill-server",
         "evidence": [
-          "tmux/lifecycle_kill.go:52"
+          "tmux/lifecycle_kill.go:61"
         ],
         "scope": null
       }
@@ -1341,7 +1748,7 @@
       {
         "command": "kill-session",
         "evidence": [
-          "tmux/lifecycle_kill.go:101"
+          "tmux/lifecycle_kill.go:168"
         ],
         "scope": null
       }
@@ -1350,7 +1757,7 @@
       {
         "command": "list-buffers",
         "evidence": [
-          "tmux/server_buffers.go:361"
+          "tmux/server_buffers.go:359"
         ],
         "scope": null
       }
@@ -1386,7 +1793,7 @@
       {
         "command": "load-buffer",
         "evidence": [
-          "tmux/server_buffers.go:265"
+          "tmux/server_buffers.go:263"
         ],
         "scope": null
       }
@@ -1395,7 +1802,7 @@
       {
         "command": "load-buffer",
         "evidence": [
-          "tmux/server_buffers.go:296"
+          "tmux/server_buffers.go:294"
         ],
         "scope": null
       }
@@ -1422,8 +1829,8 @@
       {
         "command": "kill-session",
         "evidence": [
-          "tmux/session_lifecycle.go:225",
-          "tmux/session_lifecycle.go:221"
+          "tmux/session_lifecycle.go:237",
+          "tmux/session_lifecycle.go:233"
         ],
         "reviewed": true,
         "scope": null,
@@ -1432,9 +1839,9 @@
       {
         "command": "list-sessions",
         "evidence": [
-          "tmux/session_lifecycle.go:157",
-          "tmux/session_lifecycle.go:210",
-          "tmux/session_lifecycle.go:217"
+          "tmux/session_lifecycle.go:169",
+          "tmux/session_lifecycle.go:222",
+          "tmux/session_lifecycle.go:229"
         ],
         "incidental": true,
         "reviewed": true,
@@ -1444,10 +1851,10 @@
       {
         "command": "new-session",
         "evidence": [
-          "tmux/session_lifecycle.go:93",
-          "tmux/session_lifecycle.go:64",
-          "tmux/session_lifecycle.go:232",
-          "tmux/session_lifecycle.go:236"
+          "tmux/session_lifecycle.go:105",
+          "tmux/session_lifecycle.go:76",
+          "tmux/session_lifecycle.go:244",
+          "tmux/session_lifecycle.go:248"
         ],
         "forwardable": true,
         "reviewed": true,
@@ -1458,7 +1865,7 @@
       {
         "command": "list-sessions",
         "evidence": [
-          "tmux/session_lifecycle.go:157",
+          "tmux/session_lifecycle.go:169",
           "tmux/connection.go:193",
           "tmux/connection.go:194"
         ],
@@ -1470,7 +1877,7 @@
       {
         "command": "new-session",
         "evidence": [
-          "tmux/session_lifecycle.go:93",
+          "tmux/session_lifecycle.go:105",
           "tmux/connection.go:202",
           "tmux/connection.go:316",
           "tmux/connection.go:186"
@@ -1512,10 +1919,10 @@
       {
         "command": "list-panes",
         "evidence": [
-          "tmux/lookup.go:198",
-          "tmux/lookup.go:196",
-          "tmux/lookup.go:139",
-          "tmux/lookup.go:79"
+          "tmux/lookup.go:199",
+          "tmux/lookup.go:197",
+          "tmux/lookup.go:140",
+          "tmux/lookup.go:80"
         ],
         "forwardable": true,
         "reviewed": true,
@@ -1529,9 +1936,9 @@
           "tmux/identity.go:339",
           "tmux/identity.go:220",
           "tmux/identity.go:216",
-          "tmux/lookup.go:179",
-          "tmux/lookup.go:139",
-          "tmux/lookup.go:79"
+          "tmux/lookup.go:180",
+          "tmux/lookup.go:140",
+          "tmux/lookup.go:80"
         ],
         "forwardable": true,
         "incidental": true,
@@ -1563,7 +1970,7 @@
       {
         "command": "run-shell",
         "evidence": [
-          "tmux/server_exec.go:263"
+          "tmux/server_exec.go:270"
         ],
         "scope": null
       }
@@ -1572,7 +1979,7 @@
       {
         "command": "save-buffer",
         "evidence": [
-          "tmux/server_buffers.go:201"
+          "tmux/server_buffers.go:199"
         ],
         "scope": null
       }
@@ -1581,7 +1988,7 @@
       {
         "command": "save-buffer",
         "evidence": [
-          "tmux/server_buffers.go:328"
+          "tmux/server_buffers.go:326"
         ],
         "scope": null
       }
@@ -1719,8 +2126,8 @@
           "tmux/identity.go:339",
           "tmux/identity.go:220",
           "tmux/identity.go:216",
-          "tmux/lookup.go:179",
-          "tmux/lookup.go:139",
+          "tmux/lookup.go:180",
+          "tmux/lookup.go:140",
           "tmux/lookup.go:11"
         ],
         "forwardable": true,
@@ -1734,7 +2141,7 @@
       {
         "command": "list-sessions",
         "evidence": [
-          "tmux/lookup.go:36"
+          "tmux/lookup.go:37"
         ],
         "scope": null
       },
@@ -1748,7 +2155,7 @@
           "tmux/identity.go:216",
           "tmux/search.go:195",
           "tmux/search.go:175",
-          "tmux/lookup.go:36"
+          "tmux/lookup.go:37"
         ],
         "forwardable": true,
         "incidental": true,
@@ -1761,7 +2168,7 @@
       {
         "command": "set-buffer",
         "evidence": [
-          "tmux/server_buffers.go:107"
+          "tmux/server_buffers.go:105"
         ],
         "scope": null
       }
@@ -1793,8 +2200,8 @@
       {
         "command": "show-buffer",
         "evidence": [
-          "tmux/server_buffers.go:150",
-          "tmux/server_buffers.go:121"
+          "tmux/server_buffers.go:148",
+          "tmux/server_buffers.go:119"
         ],
         "scope": null
       }
@@ -1803,8 +2210,8 @@
       {
         "command": "show-buffer",
         "evidence": [
-          "tmux/server_buffers.go:150",
-          "tmux/server_buffers.go:133"
+          "tmux/server_buffers.go:148",
+          "tmux/server_buffers.go:131"
         ],
         "scope": null
       }
@@ -1899,9 +2306,9 @@
       {
         "command": "source-file",
         "evidence": [
-          "tmux/server_exec.go:461",
-          "tmux/server_exec.go:457",
-          "tmux/server_exec.go:485"
+          "tmux/server_exec.go:460",
+          "tmux/server_exec.go:456",
+          "tmux/server_exec.go:484"
         ],
         "scope": null
       }
@@ -1969,7 +2376,7 @@
       {
         "command": "wait-for",
         "evidence": [
-          "tmux/server_exec.go:328"
+          "tmux/server_exec.go:333"
         ],
         "scope": null
       }
@@ -1978,10 +2385,10 @@
       {
         "command": "list-windows",
         "evidence": [
-          "tmux/lookup.go:198",
-          "tmux/lookup.go:196",
-          "tmux/lookup.go:139",
-          "tmux/lookup.go:62"
+          "tmux/lookup.go:199",
+          "tmux/lookup.go:197",
+          "tmux/lookup.go:140",
+          "tmux/lookup.go:63"
         ],
         "forwardable": true,
         "reviewed": true,
@@ -1995,15 +2402,760 @@
           "tmux/identity.go:339",
           "tmux/identity.go:220",
           "tmux/identity.go:216",
-          "tmux/lookup.go:179",
-          "tmux/lookup.go:139",
-          "tmux/lookup.go:62"
+          "tmux/lookup.go:180",
+          "tmux/lookup.go:140",
+          "tmux/lookup.go:63"
         ],
         "forwardable": true,
         "incidental": true,
         "reviewed": true,
         "scope": null,
         "when": "the Server has no daemon identity"
+      }
+    ],
+    "tmux.ServerOptionEditor.SetBackspace": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:5535"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.ServerOptionEditor.SetBufferLimit": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:5565"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.ServerOptionEditor.SetClearOnAttach": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:5575",
+          "tmux/option_mutation.go:533",
+          "tmux/option_generated.go:1079"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except before tmux 3.8"
+      }
+    ],
+    "tmux.ServerOptionEditor.SetClipboard": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6921"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.ServerOptionEditor.SetCodepointWidths": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_runtime.go:141",
+          "tmux/option_runtime.go:144",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:119",
+          "tmux/option_generated.go:7436",
+          "tmux/option_mutation.go:533",
+          "tmux/option_generated.go:1090"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except before tmux 3.6"
+      }
+    ],
+    "tmux.ServerOptionEditor.SetCommandAlias": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_runtime.go:141",
+          "tmux/option_runtime.go:144",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:119",
+          "tmux/option_generated.go:7447"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.ServerOptionEditor.SetCopyCommand": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:5605"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.ServerOptionEditor.SetDarkThemeBlack": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:5765",
+          "tmux/option_mutation.go:533",
+          "tmux/option_generated.go:1136"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except before tmux 3.8"
+      }
+    ],
+    "tmux.ServerOptionEditor.SetDarkThemeBlue": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:5775",
+          "tmux/option_mutation.go:533",
+          "tmux/option_generated.go:1139"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except before tmux 3.8"
+      }
+    ],
+    "tmux.ServerOptionEditor.SetDarkThemeCyan": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:5785",
+          "tmux/option_mutation.go:533",
+          "tmux/option_generated.go:1142"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except before tmux 3.8"
+      }
+    ],
+    "tmux.ServerOptionEditor.SetDarkThemeDarkGrey": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:5795",
+          "tmux/option_mutation.go:533",
+          "tmux/option_generated.go:1145"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except before tmux 3.8"
+      }
+    ],
+    "tmux.ServerOptionEditor.SetDarkThemeGreen": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:5805",
+          "tmux/option_mutation.go:533",
+          "tmux/option_generated.go:1148"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except before tmux 3.8"
+      }
+    ],
+    "tmux.ServerOptionEditor.SetDarkThemeLightGrey": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:5815",
+          "tmux/option_mutation.go:533",
+          "tmux/option_generated.go:1151"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except before tmux 3.8"
+      }
+    ],
+    "tmux.ServerOptionEditor.SetDarkThemeMagenta": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:5825",
+          "tmux/option_mutation.go:533",
+          "tmux/option_generated.go:1154"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except before tmux 3.8"
+      }
+    ],
+    "tmux.ServerOptionEditor.SetDarkThemeRed": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:5835",
+          "tmux/option_mutation.go:533",
+          "tmux/option_generated.go:1157"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except before tmux 3.8"
+      }
+    ],
+    "tmux.ServerOptionEditor.SetDarkThemeWhite": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:5845",
+          "tmux/option_mutation.go:533",
+          "tmux/option_generated.go:1160"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except before tmux 3.8"
+      }
+    ],
+    "tmux.ServerOptionEditor.SetDarkThemeYellow": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:5855",
+          "tmux/option_mutation.go:533",
+          "tmux/option_generated.go:1163"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except before tmux 3.8"
+      }
+    ],
+    "tmux.ServerOptionEditor.SetDefaultClientCommand": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:5865",
+          "tmux/option_mutation.go:533",
+          "tmux/option_generated.go:1166"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except before tmux 3.6"
+      }
+    ],
+    "tmux.ServerOptionEditor.SetDefaultTerminal": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:5905"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.ServerOptionEditor.SetEditor": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6037"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.ServerOptionEditor.SetEscapeTime": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6051"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.ServerOptionEditor.SetExitEmpty": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6061"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.ServerOptionEditor.SetExitUnattached": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6071"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.ServerOptionEditor.SetExtendedKeys": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6081"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.ServerOptionEditor.SetExtendedKeysFormat": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6091",
+          "tmux/option_mutation.go:533",
+          "tmux/option_generated.go:1225"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except before tmux 3.5"
+      }
+    ],
+    "tmux.ServerOptionEditor.SetFocusEvents": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6111"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.ServerOptionEditor.SetGetClipboard": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6131",
+          "tmux/option_mutation.go:533",
+          "tmux/option_generated.go:1237"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except before tmux 3.7"
+      }
+    ],
+    "tmux.ServerOptionEditor.SetHistoryFile": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6141"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.ServerOptionEditor.SetInputBufferSize": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6175",
+          "tmux/option_mutation.go:533",
+          "tmux/option_generated.go:1249"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except before tmux 3.6"
+      }
+    ],
+    "tmux.ServerOptionEditor.SetLightThemeBlack": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6195",
+          "tmux/option_mutation.go:533",
+          "tmux/option_generated.go:1255"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except before tmux 3.8"
+      }
+    ],
+    "tmux.ServerOptionEditor.SetLightThemeBlue": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6205",
+          "tmux/option_mutation.go:533",
+          "tmux/option_generated.go:1258"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except before tmux 3.8"
+      }
+    ],
+    "tmux.ServerOptionEditor.SetLightThemeCyan": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6215",
+          "tmux/option_mutation.go:533",
+          "tmux/option_generated.go:1261"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except before tmux 3.8"
+      }
+    ],
+    "tmux.ServerOptionEditor.SetLightThemeDarkGrey": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6225",
+          "tmux/option_mutation.go:533",
+          "tmux/option_generated.go:1264"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except before tmux 3.8"
+      }
+    ],
+    "tmux.ServerOptionEditor.SetLightThemeGreen": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6235",
+          "tmux/option_mutation.go:533",
+          "tmux/option_generated.go:1267"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except before tmux 3.8"
+      }
+    ],
+    "tmux.ServerOptionEditor.SetLightThemeLightGrey": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6245",
+          "tmux/option_mutation.go:533",
+          "tmux/option_generated.go:1270"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except before tmux 3.8"
+      }
+    ],
+    "tmux.ServerOptionEditor.SetLightThemeMagenta": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6255",
+          "tmux/option_mutation.go:533",
+          "tmux/option_generated.go:1273"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except before tmux 3.8"
+      }
+    ],
+    "tmux.ServerOptionEditor.SetLightThemeRed": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6265",
+          "tmux/option_mutation.go:533",
+          "tmux/option_generated.go:1276"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except before tmux 3.8"
+      }
+    ],
+    "tmux.ServerOptionEditor.SetLightThemeWhite": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6275",
+          "tmux/option_mutation.go:533",
+          "tmux/option_generated.go:1279"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except before tmux 3.8"
+      }
+    ],
+    "tmux.ServerOptionEditor.SetLightThemeYellow": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6285",
+          "tmux/option_mutation.go:533",
+          "tmux/option_generated.go:1282"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except before tmux 3.8"
+      }
+    ],
+    "tmux.ServerOptionEditor.SetMessageLimit": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6399"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.ServerOptionEditor.SetPrefixTimeout": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6747",
+          "tmux/option_mutation.go:533",
+          "tmux/option_generated.go:1408"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except before tmux 3.5"
+      }
+    ],
+    "tmux.ServerOptionEditor.SetPromptHistoryLimit": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6807"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.ServerOptionEditor.SetTerminalFeatures": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_runtime.go:141",
+          "tmux/option_runtime.go:144",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:119",
+          "tmux/option_generated.go:7491"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.ServerOptionEditor.SetTerminalOverrides": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_runtime.go:141",
+          "tmux/option_runtime.go:144",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:119",
+          "tmux/option_generated.go:7502"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.ServerOptionEditor.SetTheme": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:7145",
+          "tmux/option_mutation.go:533",
+          "tmux/option_generated.go:1522"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except before tmux 3.8"
+      }
+    ],
+    "tmux.ServerOptionEditor.SetUserKeys": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_runtime.go:141",
+          "tmux/option_runtime.go:144",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:119",
+          "tmux/option_generated.go:7524"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.ServerOptionEditor.SetVariationSelectorAlwaysWide": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:7215",
+          "tmux/option_mutation.go:533",
+          "tmux/option_generated.go:1546"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except before tmux 3.6"
       }
     ],
     "tmux.Session.AppendHook": [
@@ -2066,9 +3218,9 @@
       {
         "command": "kill-session",
         "evidence": [
-          "tmux/lifecycle_kill.go:151",
-          "tmux/lifecycle_kill.go:172",
-          "tmux/lifecycle_kill.go:114"
+          "tmux/lifecycle_kill.go:218",
+          "tmux/lifecycle_kill.go:239",
+          "tmux/lifecycle_kill.go:181"
         ],
         "reviewed": true,
         "scope": null
@@ -2078,7 +3230,7 @@
       {
         "command": "kill-window",
         "evidence": [
-          "tmux/lifecycle_kill.go:213"
+          "tmux/lifecycle_kill.go:280"
         ],
         "scope": null
       }
@@ -2087,7 +3239,7 @@
       {
         "command": "kill-session",
         "evidence": [
-          "tmux/lifecycle_kill.go:172"
+          "tmux/lifecycle_kill.go:239"
         ],
         "scope": null
       }
@@ -2114,10 +3266,10 @@
       {
         "command": "new-window",
         "evidence": [
-          "tmux/window_lifecycle.go:159",
-          "tmux/window_lifecycle.go:215",
-          "tmux/window_lifecycle.go:226",
-          "tmux/window_lifecycle.go:90"
+          "tmux/window_lifecycle.go:167",
+          "tmux/window_lifecycle.go:223",
+          "tmux/window_lifecycle.go:234",
+          "tmux/window_lifecycle.go:98"
         ],
         "reviewed": true,
         "scope": null
@@ -2145,7 +3297,7 @@
       {
         "command": "list-sessions",
         "evidence": [
-          "tmux/lookup.go:109"
+          "tmux/lookup.go:110"
         ],
         "scope": null,
         "via": {
@@ -2153,14 +3305,14 @@
             "tmux/lookup.go:11"
           ],
           "port": "go",
-          "revision": "3997274373dcc5b30435ecdc8ced2ceba7d2e11f",
+          "revision": "3d8b11604468cec07c029775e6cdc8126161bd6d",
           "symbol": "tmux.Server.Session"
         }
       },
       {
         "command": "run-shell",
         "evidence": [
-          "tmux/lookup.go:109"
+          "tmux/lookup.go:110"
         ],
         "scope": null,
         "via": {
@@ -2170,14 +3322,14 @@
             "tmux/identity.go:339",
             "tmux/identity.go:220",
             "tmux/identity.go:216",
-            "tmux/lookup.go:179",
-            "tmux/lookup.go:139",
+            "tmux/lookup.go:180",
+            "tmux/lookup.go:140",
             "tmux/lookup.go:11"
           ],
           "incidental": true,
           "port": "go",
           "reviewed": true,
-          "revision": "3997274373dcc5b30435ecdc8ced2ceba7d2e11f",
+          "revision": "3d8b11604468cec07c029775e6cdc8126161bd6d",
           "symbol": "tmux.Server.Session"
         },
         "when": "the Server has no daemon identity"
@@ -2197,7 +3349,7 @@
       {
         "command": "rename-session",
         "evidence": [
-          "tmux/session_lifecycle.go:274"
+          "tmux/session_lifecycle.go:286"
         ],
         "scope": null
       }
@@ -2330,17 +3482,13 @@
       {
         "command": "respawn-pane",
         "evidence": [
-          "tmux/session_run.go:219"
+          "tmux/pane_process.go:68",
+          "tmux/pane_process.go:64",
+          "tmux/session_run.go:349",
+          "tmux/session_run.go:286"
         ],
-        "scope": null,
-        "via": {
-          "evidence": [
-            "tmux/pane_process.go:68"
-          ],
-          "port": "go",
-          "revision": "3997274373dcc5b30435ecdc8ced2ceba7d2e11f",
-          "symbol": "tmux.Pane.Respawn"
-        }
+        "reviewed": true,
+        "scope": null
       }
     ],
     "tmux.Session.SwitchClient": [
@@ -2389,6 +3537,826 @@
         "scope": null
       }
     ],
+    "tmux.SessionOptionEditor.SetActivityAction": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:5401"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.SessionOptionEditor.SetAssumePasteTime": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:5505"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.SessionOptionEditor.SetBaseIndex": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:5545"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.SessionOptionEditor.SetBellAction": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:5555"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.SessionOptionEditor.SetDefaultCommand": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:5875"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.SessionOptionEditor.SetDefaultShell": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:5885"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.SessionOptionEditor.SetDefaultSize": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:5895"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.SessionOptionEditor.SetDestroyUnattached": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:5915"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.SessionOptionEditor.SetDetachOnDestroy": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:5925"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.SessionOptionEditor.SetDisplayPanesActiveColour": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:5935",
+          "tmux/option_mutation.go:533",
+          "tmux/option_generated.go:1189"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except from tmux 3.8"
+      }
+    ],
+    "tmux.SessionOptionEditor.SetDisplayPanesColour": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:5965",
+          "tmux/option_mutation.go:533",
+          "tmux/option_generated.go:1196"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except from tmux 3.8"
+      }
+    ],
+    "tmux.SessionOptionEditor.SetDisplayPanesTime": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:5999",
+          "tmux/option_mutation.go:533",
+          "tmux/option_generated.go:1203"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except from tmux 3.8"
+      }
+    ],
+    "tmux.SessionOptionEditor.SetDisplayTime": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6027"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.SessionOptionEditor.SetFocusFollowsMouse": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6121",
+          "tmux/option_mutation.go:533",
+          "tmux/option_generated.go:1234"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except before tmux 3.7"
+      }
+    ],
+    "tmux.SessionOptionEditor.SetHistoryLimit": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6151"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.SessionOptionEditor.SetInitialRepeatTime": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6165",
+          "tmux/option_mutation.go:533",
+          "tmux/option_generated.go:1246"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except before tmux 3.6"
+      }
+    ],
+    "tmux.SessionOptionEditor.SetKeyTable": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6185"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.SessionOptionEditor.SetLockAfterTime": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6299"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.SessionOptionEditor.SetLockCommand": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6309"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.SessionOptionEditor.SetMessageCommandStyle": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6379"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.SessionOptionEditor.SetMessageFormat": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6389",
+          "tmux/option_mutation.go:533",
+          "tmux/option_generated.go:1312"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except before tmux 3.7"
+      }
+    ],
+    "tmux.SessionOptionEditor.SetMessageLine": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6409",
+          "tmux/option_mutation.go:533",
+          "tmux/option_generated.go:1318"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except before tmux 3.4"
+      }
+    ],
+    "tmux.SessionOptionEditor.SetMessageStyle": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6419"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.SessionOptionEditor.SetMouse": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6479"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.SessionOptionEditor.SetPrefix": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6733"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.SessionOptionEditor.SetPrefix2": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6757"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.SessionOptionEditor.SetPromptCommandCursorColour": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6767",
+          "tmux/option_mutation.go:533",
+          "tmux/option_generated.go:1414"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except before tmux 3.8"
+      }
+    ],
+    "tmux.SessionOptionEditor.SetPromptCommandCursorStyle": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6777",
+          "tmux/option_mutation.go:533",
+          "tmux/option_generated.go:1417"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except before tmux 3.7"
+      }
+    ],
+    "tmux.SessionOptionEditor.SetPromptCursorColour": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6787",
+          "tmux/option_mutation.go:533",
+          "tmux/option_generated.go:1420"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except before tmux 3.6"
+      }
+    ],
+    "tmux.SessionOptionEditor.SetPromptCursorStyle": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6797",
+          "tmux/option_mutation.go:533",
+          "tmux/option_generated.go:1424"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except before tmux 3.6"
+      }
+    ],
+    "tmux.SessionOptionEditor.SetRenumberWindows": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6857"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.SessionOptionEditor.SetRepeatTime": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6871"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.SessionOptionEditor.SetSilenceAction": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6951"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.SessionOptionEditor.SetStatus": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6961"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.SessionOptionEditor.SetStatusBG": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6971"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.SessionOptionEditor.SetStatusFG": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6981"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.SessionOptionEditor.SetStatusFormat": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_runtime.go:141",
+          "tmux/option_runtime.go:144",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:119",
+          "tmux/option_generated.go:7480"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.SessionOptionEditor.SetStatusInterval": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6995"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.SessionOptionEditor.SetStatusJustify": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:7005"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.SessionOptionEditor.SetStatusKeys": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:7015"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.SessionOptionEditor.SetStatusLeft": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:7025"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.SessionOptionEditor.SetStatusLeftLength": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:7035"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.SessionOptionEditor.SetStatusLeftStyle": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:7045"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.SessionOptionEditor.SetStatusPosition": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:7055"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.SessionOptionEditor.SetStatusRight": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:7065"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.SessionOptionEditor.SetStatusRightLength": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:7075"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.SessionOptionEditor.SetStatusRightStyle": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:7085"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.SessionOptionEditor.SetStatusStyle": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:7095"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.SessionOptionEditor.SetTitles": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6931"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.SessionOptionEditor.SetTitlesString": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6941"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.SessionOptionEditor.SetUpdateEnvironment": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_runtime.go:141",
+          "tmux/option_runtime.go:144",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:119",
+          "tmux/option_generated.go:7513"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.SessionOptionEditor.SetVisualActivity": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:7225"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.SessionOptionEditor.SetVisualBell": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:7235"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.SessionOptionEditor.SetVisualSilence": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:7245"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.SessionOptionEditor.SetWordSeparators": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:7405"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.TempServer.Close": [
+      {
+        "command": "kill-server",
+        "evidence": [
+          "tmux/temp_server.go:133"
+        ],
+        "scope": null,
+        "via": {
+          "evidence": [
+            "tmux/lifecycle_kill.go:61"
+          ],
+          "port": "go",
+          "revision": "3d8b11604468cec07c029775e6cdc8126161bd6d",
+          "symbol": "tmux.Server.Kill"
+        }
+      }
+    ],
     "tmux.Window.AppendHook": [
       {
         "command": "set-hook",
@@ -2430,7 +4398,7 @@
       {
         "command": "kill-window",
         "evidence": [
-          "tmux/lifecycle_kill.go:225"
+          "tmux/lifecycle_kill.go:292"
         ],
         "scope": null
       }
@@ -2439,7 +4407,7 @@
       {
         "command": "kill-window",
         "evidence": [
-          "tmux/lifecycle_kill.go:244"
+          "tmux/lifecycle_kill.go:322"
         ],
         "scope": null
       }
@@ -2479,8 +4447,8 @@
       {
         "command": "new-pane",
         "evidence": [
-          "tmux/pane_create.go:217",
-          "tmux/pane_create.go:125"
+          "tmux/pane_create.go:219",
+          "tmux/pane_create.go:127"
         ],
         "scope": null
       }
@@ -2489,10 +4457,10 @@
       {
         "command": "new-window",
         "evidence": [
-          "tmux/window_lifecycle.go:159",
-          "tmux/window_lifecycle.go:215",
-          "tmux/window_lifecycle.go:226",
-          "tmux/window_lifecycle.go:119"
+          "tmux/window_lifecycle.go:167",
+          "tmux/window_lifecycle.go:223",
+          "tmux/window_lifecycle.go:234",
+          "tmux/window_lifecycle.go:127"
         ],
         "reviewed": true,
         "scope": null
@@ -2502,7 +4470,7 @@
       {
         "command": "next-layout",
         "evidence": [
-          "tmux/window_layout.go:330"
+          "tmux/window_layout.go:346"
         ],
         "scope": null
       }
@@ -2511,7 +4479,7 @@
       {
         "command": "previous-layout",
         "evidence": [
-          "tmux/window_layout.go:347"
+          "tmux/window_layout.go:363"
         ],
         "scope": null
       }
@@ -2520,26 +4488,26 @@
       {
         "command": "list-windows",
         "evidence": [
-          "tmux/lookup.go:116"
+          "tmux/lookup.go:117"
         ],
         "scope": "session",
         "via": {
           "evidence": [
-            "tmux/lookup.go:198",
-            "tmux/lookup.go:196",
-            "tmux/lookup.go:139",
-            "tmux/lookup.go:62"
+            "tmux/lookup.go:199",
+            "tmux/lookup.go:197",
+            "tmux/lookup.go:140",
+            "tmux/lookup.go:63"
           ],
           "port": "go",
           "reviewed": true,
-          "revision": "3997274373dcc5b30435ecdc8ced2ceba7d2e11f",
+          "revision": "3d8b11604468cec07c029775e6cdc8126161bd6d",
           "symbol": "tmux.Server.Window"
         }
       },
       {
         "command": "run-shell",
         "evidence": [
-          "tmux/lookup.go:116"
+          "tmux/lookup.go:117"
         ],
         "scope": null,
         "via": {
@@ -2549,14 +4517,14 @@
             "tmux/identity.go:339",
             "tmux/identity.go:220",
             "tmux/identity.go:216",
-            "tmux/lookup.go:179",
-            "tmux/lookup.go:139",
-            "tmux/lookup.go:62"
+            "tmux/lookup.go:180",
+            "tmux/lookup.go:140",
+            "tmux/lookup.go:63"
           ],
           "incidental": true,
           "port": "go",
           "reviewed": true,
-          "revision": "3997274373dcc5b30435ecdc8ced2ceba7d2e11f",
+          "revision": "3d8b11604468cec07c029775e6cdc8126161bd6d",
           "symbol": "tmux.Server.Window"
         },
         "when": "the Server has no daemon identity"
@@ -2566,7 +4534,7 @@
       {
         "command": "rename-window",
         "evidence": [
-          "tmux/window_lifecycle.go:362"
+          "tmux/window_lifecycle.go:370"
         ],
         "scope": null
       }
@@ -2633,7 +4601,7 @@
       {
         "command": "select-window",
         "evidence": [
-          "tmux/window_lifecycle.go:384"
+          "tmux/window_lifecycle.go:392"
         ],
         "scope": null
       }
@@ -2642,9 +4610,9 @@
       {
         "command": "select-layout",
         "evidence": [
-          "tmux/window_layout.go:98",
-          "tmux/window_layout.go:94",
-          "tmux/window_layout.go:307"
+          "tmux/window_layout.go:114",
+          "tmux/window_layout.go:110",
+          "tmux/window_layout.go:323"
         ],
         "scope": null
       }
@@ -2703,9 +4671,9 @@
       {
         "command": "split-window",
         "evidence": [
-          "tmux/pane_create.go:437",
-          "tmux/pane_create.go:359",
-          "tmux/pane_create.go:312"
+          "tmux/pane_create.go:439",
+          "tmux/pane_create.go:361",
+          "tmux/pane_create.go:314"
         ],
         "reviewed": true,
         "scope": null
@@ -2756,6 +4724,1281 @@
         "scope": null
       }
     ],
+    "tmux.WindowOptionEditor.SetAggressiveResize": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:5411"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.WindowOptionEditor.SetAllowPassthrough": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:5421"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.WindowOptionEditor.SetAllowRename": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:5441"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.WindowOptionEditor.SetAllowSetTitle": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:5461",
+          "tmux/option_mutation.go:533",
+          "tmux/option_generated.go:1052"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except before tmux 3.5"
+      }
+    ],
+    "tmux.WindowOptionEditor.SetAlternateScreen": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:5481"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.WindowOptionEditor.SetAutomaticRename": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:5515"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.WindowOptionEditor.SetAutomaticRenameFormat": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:5525"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.WindowOptionEditor.SetClockModeColour": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:5585"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.WindowOptionEditor.SetClockModeStyle": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:5595"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.WindowOptionEditor.SetCopyModeCurrentLineNumberStyle": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:5615",
+          "tmux/option_mutation.go:533",
+          "tmux/option_generated.go:1099"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except before tmux 3.7"
+      }
+    ],
+    "tmux.WindowOptionEditor.SetCopyModeCurrentLineStyle": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:5625",
+          "tmux/option_mutation.go:533",
+          "tmux/option_generated.go:1102"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except before tmux 3.8"
+      }
+    ],
+    "tmux.WindowOptionEditor.SetCopyModeCurrentMatchStyle": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:5635"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.WindowOptionEditor.SetCopyModeLineNumbers": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:5655",
+          "tmux/option_mutation.go:533",
+          "tmux/option_generated.go:1111"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except before tmux 3.7"
+      }
+    ],
+    "tmux.WindowOptionEditor.SetCopyModeLineNumberStyle": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:5645",
+          "tmux/option_mutation.go:533",
+          "tmux/option_generated.go:1108"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except before tmux 3.7"
+      }
+    ],
+    "tmux.WindowOptionEditor.SetCopyModeMarkStyle": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:5665"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.WindowOptionEditor.SetCopyModeMatchStyle": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:5675"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.WindowOptionEditor.SetCopyModePositionFormat": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:5685",
+          "tmux/option_mutation.go:533",
+          "tmux/option_generated.go:1120"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except before tmux 3.6"
+      }
+    ],
+    "tmux.WindowOptionEditor.SetCopyModePositionStyle": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:5705",
+          "tmux/option_mutation.go:533",
+          "tmux/option_generated.go:1123"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except before tmux 3.6"
+      }
+    ],
+    "tmux.WindowOptionEditor.SetCopyModeSelectionStyle": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:5715",
+          "tmux/option_mutation.go:533",
+          "tmux/option_generated.go:1126"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except before tmux 3.6"
+      }
+    ],
+    "tmux.WindowOptionEditor.SetCursorColour": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:5725"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.WindowOptionEditor.SetCursorStyle": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:5745"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.WindowOptionEditor.SetDisplayPanesActiveColour": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:5945",
+          "tmux/option_mutation.go:533",
+          "tmux/option_generated.go:1189"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except before tmux 3.8"
+      }
+    ],
+    "tmux.WindowOptionEditor.SetDisplayPanesBorderStyle": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:5955",
+          "tmux/option_mutation.go:533",
+          "tmux/option_generated.go:1193"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except before tmux 3.8"
+      }
+    ],
+    "tmux.WindowOptionEditor.SetDisplayPanesColour": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:5975",
+          "tmux/option_mutation.go:533",
+          "tmux/option_generated.go:1196"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except before tmux 3.8"
+      }
+    ],
+    "tmux.WindowOptionEditor.SetDisplayPanesFormat": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:5985",
+          "tmux/option_mutation.go:533",
+          "tmux/option_generated.go:1200"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except before tmux 3.8"
+      }
+    ],
+    "tmux.WindowOptionEditor.SetDisplayPanesTime": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6013",
+          "tmux/option_mutation.go:533",
+          "tmux/option_generated.go:1203"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except before tmux 3.8"
+      }
+    ],
+    "tmux.WindowOptionEditor.SetFillCharacter": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6101"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.WindowOptionEditor.SetMainPaneHeight": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6319"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.WindowOptionEditor.SetMainPaneWidth": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6329"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.WindowOptionEditor.SetMenuBorderLines": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6339",
+          "tmux/option_mutation.go:533",
+          "tmux/option_generated.go:1297"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except before tmux 3.4"
+      }
+    ],
+    "tmux.WindowOptionEditor.SetMenuBorderStyle": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6349",
+          "tmux/option_mutation.go:533",
+          "tmux/option_generated.go:1300"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except before tmux 3.4"
+      }
+    ],
+    "tmux.WindowOptionEditor.SetMenuSelectedStyle": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6359",
+          "tmux/option_mutation.go:533",
+          "tmux/option_generated.go:1303"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except before tmux 3.4"
+      }
+    ],
+    "tmux.WindowOptionEditor.SetMenuStyle": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6369",
+          "tmux/option_mutation.go:533",
+          "tmux/option_generated.go:1306"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except before tmux 3.4"
+      }
+    ],
+    "tmux.WindowOptionEditor.SetModeKeys": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6429"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.WindowOptionEditor.SetModeStyle": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6439"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.WindowOptionEditor.SetMonitorActivity": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6449"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.WindowOptionEditor.SetMonitorBell": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6459"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.WindowOptionEditor.SetMonitorSilence": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6469"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.WindowOptionEditor.SetOtherPaneHeight": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6489"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.WindowOptionEditor.SetOtherPaneWidth": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6499"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.WindowOptionEditor.SetPaneActiveBorderStyle": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6509"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.WindowOptionEditor.SetPaneBaseIndex": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6529"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.WindowOptionEditor.SetPaneBorderFormat": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6539"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.WindowOptionEditor.SetPaneBorderIndicators": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6559"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.WindowOptionEditor.SetPaneBorderLines": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6569"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.WindowOptionEditor.SetPaneBorderStatus": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6589"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.WindowOptionEditor.SetPaneBorderStyle": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6609"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.WindowOptionEditor.SetPaneColours": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_runtime.go:141",
+          "tmux/option_runtime.go:144",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:119",
+          "tmux/option_generated.go:7458"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.WindowOptionEditor.SetPaneScrollbars": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6629",
+          "tmux/option_mutation.go:533",
+          "tmux/option_generated.go:1377"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except before tmux 3.6"
+      }
+    ],
+    "tmux.WindowOptionEditor.SetPaneScrollbarsPosition": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6639",
+          "tmux/option_mutation.go:533",
+          "tmux/option_generated.go:1381"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except before tmux 3.6"
+      }
+    ],
+    "tmux.WindowOptionEditor.SetPaneScrollbarsStyle": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6649",
+          "tmux/option_mutation.go:533",
+          "tmux/option_generated.go:1384"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except before tmux 3.6"
+      }
+    ],
+    "tmux.WindowOptionEditor.SetPaneScrollbarsTimeout": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6673",
+          "tmux/option_mutation.go:533",
+          "tmux/option_generated.go:1387"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except before tmux 3.8"
+      }
+    ],
+    "tmux.WindowOptionEditor.SetPaneStatusCurrentStyle": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6683",
+          "tmux/option_mutation.go:533",
+          "tmux/option_generated.go:1390"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except before tmux 3.6"
+      }
+    ],
+    "tmux.WindowOptionEditor.SetPaneStatusStyle": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6693",
+          "tmux/option_mutation.go:533",
+          "tmux/option_generated.go:1393"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except before tmux 3.6"
+      }
+    ],
+    "tmux.WindowOptionEditor.SetPopupBorderLines": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6703"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.WindowOptionEditor.SetPopupBorderStyle": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6713"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.WindowOptionEditor.SetPopupStyle": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6723"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.WindowOptionEditor.SetRemainOnExit": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6817"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.WindowOptionEditor.SetRemainOnExitFormat": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6837"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.WindowOptionEditor.SetScrollOnClear": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6881"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.WindowOptionEditor.SetSessionStatusCurrentStyle": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6901",
+          "tmux/option_mutation.go:533",
+          "tmux/option_generated.go:1447"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except before tmux 3.6"
+      }
+    ],
+    "tmux.WindowOptionEditor.SetSessionStatusStyle": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:6911",
+          "tmux/option_mutation.go:533",
+          "tmux/option_generated.go:1450"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except before tmux 3.6"
+      }
+    ],
+    "tmux.WindowOptionEditor.SetSwitchModeMatchStyle": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:7105",
+          "tmux/option_mutation.go:533",
+          "tmux/option_generated.go:1510"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except before tmux 3.8"
+      }
+    ],
+    "tmux.WindowOptionEditor.SetSynchronizePanes": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:7125"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.WindowOptionEditor.SetTiledLayoutMaxColumns": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:7155",
+          "tmux/option_mutation.go:533",
+          "tmux/option_generated.go:1525"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except before tmux 3.6"
+      }
+    ],
+    "tmux.WindowOptionEditor.SetTreeModeBorderStyle": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:7165",
+          "tmux/option_mutation.go:533",
+          "tmux/option_generated.go:1528"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except before tmux 3.8"
+      }
+    ],
+    "tmux.WindowOptionEditor.SetTreeModePreviewFormat": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:7175",
+          "tmux/option_mutation.go:533",
+          "tmux/option_generated.go:1531"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except before tmux 3.7"
+      }
+    ],
+    "tmux.WindowOptionEditor.SetTreeModePreviewStyle": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:7195",
+          "tmux/option_mutation.go:533",
+          "tmux/option_generated.go:1534"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except before tmux 3.7"
+      }
+    ],
+    "tmux.WindowOptionEditor.SetTreeModeSelectionStyle": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:7205",
+          "tmux/option_mutation.go:533",
+          "tmux/option_generated.go:1537"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except before tmux 3.8"
+      }
+    ],
+    "tmux.WindowOptionEditor.SetWindowActiveStyle": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:7255"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.WindowOptionEditor.SetWindowPaneCurrentStatusFormat": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:7275",
+          "tmux/option_mutation.go:533",
+          "tmux/option_generated.go:1561"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except before tmux 3.7"
+      }
+    ],
+    "tmux.WindowOptionEditor.SetWindowPaneStatusFormat": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:7285",
+          "tmux/option_mutation.go:533",
+          "tmux/option_generated.go:1564"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except before tmux 3.7"
+      }
+    ],
+    "tmux.WindowOptionEditor.SetWindowSize": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:7295"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.WindowOptionEditor.SetWindowStatusActivityStyle": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:7305"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.WindowOptionEditor.SetWindowStatusBellStyle": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:7315"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.WindowOptionEditor.SetWindowStatusCurrentFormat": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:7325"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.WindowOptionEditor.SetWindowStatusCurrentStyle": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:7335"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.WindowOptionEditor.SetWindowStatusFormat": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:7345"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.WindowOptionEditor.SetWindowStatusLastStyle": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:7355"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.WindowOptionEditor.SetWindowStatusSeparator": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:7365"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.WindowOptionEditor.SetWindowStatusStyle": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:7375"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.WindowOptionEditor.SetWindowStyle": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:7385"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.WindowOptionEditor.SetWrapSearch": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:7415"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "tmux.WindowOptionEditor.SetXTermKeys": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "tmux/option_mutation.go:406",
+          "tmux/option_mutation.go:421",
+          "tmux/option_mutation.go:472",
+          "tmux/option_runtime.go:65",
+          "tmux/option_generated.go:7425"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
     "tmuxtest.NewControlMode": [
       {
         "command": "attach-session",
@@ -2773,8 +6016,8 @@
       {
         "command": "display-message",
         "evidence": [
-          "tmux/tmuxtest/harness.go:502",
-          "tmux/tmuxtest/harness.go:387"
+          "tmux/tmuxtest/harness.go:543",
+          "tmux/tmuxtest/harness.go:432"
         ],
         "scope": null
       }
@@ -2784,8 +6027,8 @@
         "command": "kill-session",
         "evidence": [
           "tmux/tmuxtest/resources.go:135",
-          "tmux/tmuxtest/harness.go:607",
-          "tmux/tmuxtest/harness.go:597",
+          "tmux/tmuxtest/harness.go:671",
+          "tmux/tmuxtest/harness.go:661",
           "tmux/tmuxtest/resources.go:56"
         ],
         "reviewed": true,
@@ -2795,8 +6038,8 @@
       {
         "command": "new-session",
         "evidence": [
-          "tmux/session_lifecycle.go:236",
-          "tmux/session_lifecycle.go:232",
+          "tmux/session_lifecycle.go:248",
+          "tmux/session_lifecycle.go:244",
           "tmux/tmuxtest/resources.go:49"
         ],
         "reviewed": true,
@@ -2807,19 +6050,19 @@
       {
         "command": "send-keys",
         "evidence": [
-          "tmux/tmuxtest/screen.go:124"
+          "tmux/tmuxtest/screen.go:139"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "tmux/pane_input.go:226",
-            "tmux/pane_input.go:200",
+            "tmux/pane_input.go:255",
+            "tmux/pane_input.go:229",
             "tmux/pane_input.go:158",
             "tmux/pane_input.go:166"
           ],
           "port": "go",
           "reviewed": true,
-          "revision": "3997274373dcc5b30435ecdc8ced2ceba7d2e11f",
+          "revision": "3d8b11604468cec07c029775e6cdc8126161bd6d",
           "symbol": "tmux.Pane.SendKeys"
         }
       }
@@ -2828,7 +6071,7 @@
       {
         "command": "send-keys",
         "evidence": [
-          "tmux/pane_input.go:346"
+          "tmux/pane_input.go:378"
         ],
         "scope": null
       }

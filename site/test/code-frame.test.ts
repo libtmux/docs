@@ -493,7 +493,7 @@ describe('the long frames of the pages the design review named', () => {
   })
 
   it.each([
-    ['ports/go/examples/attach-and-send-keys.md', 98],
+    ['ports/go/examples/attach-and-send-keys.md', 117],
     ['ports/go/examples/capture-pane-output.md', 80],
   ])('keeps the cap on the long program of %s, which the removed default capped', (path, total) => {
     const program = frames(path).filter((frame) => frame.total === total)

@@ -1793,11 +1793,54 @@
     },
     "go": {
       "repo": "libtmux/libtmux-go",
-      "revision": "3997274373dcc5b30435ecdc8ced2ceba7d2e11f",
+      "revision": "3d8b11604468cec07c029775e6cdc8126161bd6d",
       "floor": {
         "minimum": "3.3a"
       },
       "capabilities": [
+        {
+          "apis": [
+            "tmux.Session.RunProgram",
+            "tmux.Session.StartProgram"
+          ],
+          "commands": [
+            {
+              "command": "new-window"
+            },
+            {
+              "command": "respawn-pane"
+            }
+          ],
+          "error": "tmux.VersionTooLowError",
+          "handling": "refuse",
+          "id": "program-argv",
+          "name": "Literal program arguments",
+          "since": "3.3a",
+          "summary": "Pass an executable and literal arguments to a terminal process."
+        },
+        {
+          "apis": [
+            "tmux.Session.RunProgram",
+            "tmux.Session.StartProgram"
+          ],
+          "commands": [
+            {
+              "command": "wait-for",
+              "flags": [
+                "-E",
+                "-F",
+                "-l",
+                "-w"
+              ]
+            }
+          ],
+          "error": "tmux.VersionTooLowError",
+          "handling": "refuse",
+          "id": "program-lifetime",
+          "name": "Owned program lifetime",
+          "since": "3.8",
+          "summary": "Run a literal program and refuse owned input or destruction after its pane is respawned."
+        },
         {
           "apis": [
             "tmux.Server.OpenControl",

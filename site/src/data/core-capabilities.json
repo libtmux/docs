@@ -371,9 +371,8 @@
       "ci": {
         "workflow": ".github/workflows/tests.yml",
         "job": "test",
-        "step": "Test ${{ matrix.module }}",
-        "directory": "${{ matrix.module }}",
-        "command": "\"$GITHUB_WORKSPACE/scripts/test-module.sh\" \"${{ matrix.module }}\" -race -count=1",
+        "step": "Vet and test ${{ matrix.group.name }}",
+        "command": "python3 \"$GITHUB_WORKSPACE/scripts/test-module/run_tests.py\" \"$mod\" -race -count=1 -coverpkg=./... -coverprofile=\"$GITHUB_WORKSPACE/coverage/coverage-$slug.out\"",
         "where": "examples"
       },
       "checkedBy": [
@@ -383,11 +382,11 @@
         },
         {
           "file": "examples/control-mode-subscribe/example_test.go",
-          "contains": "exampletest.Server(t, func(ctx context.Context, server tmux.Server) error {"
+          "contains": "exampletest.Server(t, runChecked)"
         },
         {
-          "file": ".github/workflows/tests.yml",
-          "contains": "module: [\".\", \"examples\", \"workspace\""
+          "file": "scripts/ci-plan/ci_plan.py",
+          "contains": "ALL_MODULES = (\".\", \"examples\", \"workspace\", \"mcp\", \"benchmarks\", \"internal/tools\")"
         },
         {
           "file": "examples/internal/exampletest/exampletest.go",
@@ -402,13 +401,12 @@
     "run-applications": {
       "file": "examples/run-to-completion/main.go",
       "lang": "go",
-      "requires": "control-mode",
+      "requires": "program-lifetime",
       "ci": {
         "workflow": ".github/workflows/tests.yml",
         "job": "test",
-        "step": "Test ${{ matrix.module }}",
-        "directory": "${{ matrix.module }}",
-        "command": "\"$GITHUB_WORKSPACE/scripts/test-module.sh\" \"${{ matrix.module }}\" -race -count=1",
+        "step": "Vet and test ${{ matrix.group.name }}",
+        "command": "python3 \"$GITHUB_WORKSPACE/scripts/test-module/run_tests.py\" \"$mod\" -race -count=1 -coverpkg=./... -coverprofile=\"$GITHUB_WORKSPACE/coverage/coverage-$slug.out\"",
         "where": "examples"
       },
       "checkedBy": [
@@ -421,16 +419,12 @@
           "contains": "printed != want"
         },
         {
-          "file": ".github/workflows/tests.yml",
-          "contains": "module: [\".\", \"examples\", \"workspace\""
+          "file": "scripts/ci-plan/ci_plan.py",
+          "contains": "ALL_MODULES = (\".\", \"examples\", \"workspace\", \"mcp\", \"benchmarks\", \"internal/tools\")"
         },
         {
           "file": "examples/internal/exampletest/exampletest.go",
           "contains": "t.Fatalf(\"run() error = %v; printed so far:\\n%s\", err, printed)"
-        },
-        {
-          "file": "examples/internal/exampletest/exampletest.go",
-          "contains": "MatchesFile(t, printed, \"output.txt\")"
         }
       ]
     }

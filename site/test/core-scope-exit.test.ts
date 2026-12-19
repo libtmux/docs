@@ -34,7 +34,7 @@ describe('the scope-exit steps of the Core home recordings', () => {
   it('are the ones the recordings name, and a port that adds one extends this list', () => {
     expect(ports.flatMap((port) => Object.entries(recording(port).capabilities).flatMap(([id, capability]) => capability.steps.filter((step) => step.scopeExit).map((step) => `${port}/${id}/${step.id}`))))
       .toEqual([
-        'csharp/typed-graph/kill', 'elixir/typed-graph/retire', 'erlang/typed-graph/retire', 'go/typed-graph/kill', 'go/run-applications/kill', 'go/watch/kill', 'haskell/typed-graph/retire-server',
+        'csharp/typed-graph/kill', 'elixir/typed-graph/retire', 'erlang/typed-graph/retire', 'go/typed-graph/kill', 'go/run-applications/kill', 'go/run-applications/kill-server', 'go/watch/kill', 'go/watch/kill-server', 'haskell/typed-graph/retire-server',
         'lisp/typed-graph/stop-daemon', 'ocaml/typed-graph/close', 'ocaml/typed-graph/retire', 'raku/typed-graph/close', 'swift/typed-graph/kill',
       ])
   })
@@ -201,8 +201,8 @@ describe('the order of the markers in every Core player', () => {
       delete kill.marker
     }
     expect(orderProblems(all)).toEqual([
-      expect.stringMatching(/^go\/run-applications\/kill: step 6 \(Session\.Kill\) is marked on line 48, above line 75, where step 5 \(Running\.StreamTo\) is marked, in the concise view$/),
-      expect.stringMatching(/^go\/watch\/kill: step 11 \(Session\.Kill\) is marked on line 48, above line 85, where step 10 \(NotificationStream\.Next\) is marked, in the concise view$/),
+      expect.stringMatching(/^go\/run-applications\/kill: step 17 \(Session\.Kill\) is marked on line 80, above line 157, where step 16 \(Running\.Wait\) is marked, in the concise view$/),
+      expect.stringMatching(/^go\/watch\/kill: step 11 \(Session\.Kill\) is marked on line 75, above line 115, where step 10 \(NotificationStream\.Next\) is marked, in the concise view$/),
     ])
   })
 

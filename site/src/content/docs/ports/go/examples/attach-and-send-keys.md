@@ -31,15 +31,15 @@ validates a `tmux.ServerOptions` and does not start tmux.
 `ServerOptions.SocketName` selects a named socket, like `-L`, and
 `ServerOptions.SocketPath` selects a socket by its path, like `-S`; the path
 wins when both are set. `ServerOptions.ConfigFile` set to `os.DevNull` keeps
-your tmux configuration file out, like `-f /dev/null`. Choose a socket that no
-other tmux uses, because [cleanup](#8-clean-up) ends the server on that socket.
-On an unused socket, the program neither touches nor is changed by the tmux you
-already use.
+your tmux configuration file out, like `-f /dev/null`. The program puts its
+socket in a directory that `os.MkdirTemp` makes for this run, so no other tmux
+uses it: the program neither touches nor is changed by the tmux you already
+use, and [cleanup](#8-clean-up) can end the server on that socket.
 The native step is
 [Choose a private socket](/tmux/examples/attach-and-send-keys/#1-choose-a-private-socket).
 The server goes to `run`, so a test can pass in an isolated one.
 
-```go file="examples/pane-io/main.go" from="server, err := tmux.NewServer" to="return run(ctx, server)"
+```go file="examples/pane-io/main.go" from="directory, err := os.MkdirTemp" to="return run(ctx, server)"
 ```
 
 <span id="2-find-or-create-the-session" data-inventory-category="heading" data-inventory-display="2. Find or create the session"></span>
@@ -137,10 +137,13 @@ command, which ends in a quote, cannot match.
 `Session.Kill` destroys the session and its windows, like `kill-session`. The
 deferred calls run in reverse order on every return: the observation closes,
 then the session is killed. The kill uses a context of its own that the run's
-cancellation cannot end, with one second to finish, so a deadline that has
+cancellation cannot end, with 30 seconds to finish, so a deadline that has
 passed does not skip the cleanup, and `errors.Join` reports a cleanup failure
 beside the original error. With the default `exit-empty` setting, the private
-server exits when its last session is gone.
+server exits when its last session is gone. When `run` returns, the deferred
+call in `start` (step 1) runs `Server.Kill`, which stops a server that still
+answers on the socket and returns once none does, and then removes the socket's
+directory.
 
 ```go file="examples/pane-io/main.go" from="cleanupCtx, cleanupCancel := context.WithTimeout" to="err = errors.Join(err, session.Kill(cleanupCtx))"
 ```
