@@ -283,7 +283,7 @@
     },
     "powershell": {
       "repo": "libtmux/libtmux-powershell",
-      "revision": "fa5e60c48b312eb0d957d02aad9edcfc50cff359",
+      "revision": "fc4bd755a54036d3ab342b87428a098a06504bbe",
       "floor": {
         "minimum": "3.3a"
       },
@@ -373,7 +373,11 @@
           "handling": "refuse",
           "error": "LibTmux.TmuxUnsupportedOnReleaseException",
           "apis": [
-            "LibTmux\\Set-TmuxLayout"
+            "LibTmux\\Set-TmuxLayout",
+            "LibTmux.Workspace\\Get-TmuxWorkspacePlan",
+            "LibTmux\\Invoke-TmuxCommand",
+            "LibTmux\\Invoke-TmuxChain",
+            "LibTmux\\Invoke-TmuxControlCommand"
           ],
           "commands": [
             {
@@ -390,7 +394,10 @@
           "error": "LibTmux.TmuxUnsupportedOnReleaseException",
           "apis": [
             "LibTmux\\Set-TmuxLayout",
-            "LibTmux.Workspace\\Get-TmuxWorkspacePlan"
+            "LibTmux.Workspace\\Get-TmuxWorkspacePlan",
+            "LibTmux\\Invoke-TmuxCommand",
+            "LibTmux\\Invoke-TmuxChain",
+            "LibTmux\\Invoke-TmuxControlCommand"
           ],
           "commands": [
             {

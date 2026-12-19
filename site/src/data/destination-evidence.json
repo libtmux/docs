@@ -4329,7 +4329,7 @@
       "repository": "libtmux/libtmux-powershell",
       "versionChecks": [
         {
-          "version": "0.1.0",
+          "version": "0.1.1",
           "source": "libtmux/libtmux-powershell:module/LibTmux/LibTmux.psd1",
           "ports": [
             "powershell"
@@ -4337,7 +4337,7 @@
           "check": "confirmed"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "powershell:LibTmux"
       ]
@@ -4356,7 +4356,7 @@
       "repository": "libtmux/libtmux-powershell",
       "versionChecks": [
         {
-          "version": "0.1.0",
+          "version": "0.1.1",
           "source": "libtmux/libtmux-powershell:module/LibTmux.Workspace/LibTmux.Workspace.psd1",
           "ports": [
             "powershell"
@@ -4364,7 +4364,7 @@
           "check": "confirmed"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "powershell:LibTmux.Workspace"
       ]
