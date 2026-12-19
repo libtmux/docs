@@ -7,9 +7,9 @@
       ],
       "lang": "rust",
       "ci": {
-        "workflow": ".github/workflows/ci.yml",
-        "job": "check",
-        "command": "just check"
+        "workflow": ".github/workflows/verify.yml",
+        "job": "test",
+        "command": "just examples"
       },
       "checkedBy": [
         {
@@ -25,6 +25,7 @@
             "scripts/run-examples.sh"
           ],
           "contains": [
+            "libtmux | api_creation | tokio,query | | | creation: 2 windows, 4 panes",
             "libtmux-tokio | api_creation | query | | | creation: 2 windows, 4 panes",
             "libtmux  | api_creation | query | | | creation: 2 windows, 4 panes"
           ]
@@ -49,6 +50,7 @@
             "scripts/run-examples.sh"
           ],
           "contains": [
+            "expected and expected not in out.read_text(errors=\"replace\")",
             "row.expect not in out.read_text(errors=\"replace\")",
             "! grep -qF \"$expect\" \"$out\""
           ]
@@ -59,6 +61,7 @@
             "scripts/run-examples.sh"
           ],
           "contains": [
+            "return code == 0",
             "return child.returncode == 0",
             "set -euo pipefail"
           ]
@@ -72,9 +75,9 @@
       ],
       "lang": "rust",
       "ci": {
-        "workflow": ".github/workflows/ci.yml",
-        "job": "check",
-        "command": "just check"
+        "workflow": ".github/workflows/verify.yml",
+        "job": "test",
+        "command": "just examples"
       },
       "checkedBy": [
         {
@@ -90,6 +93,7 @@
             "scripts/run-examples.sh"
           ],
           "contains": [
+            "libtmux | api_input | tokio,query | | | input: C-c is text",
             "libtmux-tokio | api_input | query | | | input: C-c is text",
             "libtmux  | api_input | query | | | input: C-c is text"
           ]
@@ -114,6 +118,7 @@
             "scripts/run-examples.sh"
           ],
           "contains": [
+            "expected and expected not in out.read_text(errors=\"replace\")",
             "row.expect not in out.read_text(errors=\"replace\")",
             "! grep -qF \"$expect\" \"$out\""
           ]
@@ -124,6 +129,7 @@
             "scripts/run-examples.sh"
           ],
           "contains": [
+            "return code == 0",
             "return child.returncode == 0",
             "set -euo pipefail"
           ]

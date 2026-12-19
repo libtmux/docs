@@ -97,8 +97,8 @@
       "from": "::Server;",
       "to": "=}",
       "ci": {
-        "workflow": ".github/workflows/ci.yml",
-        "command": "just check"
+        "workflow": ".github/workflows/verify.yml",
+        "command": "just examples"
       }
     },
     "workspace": {
