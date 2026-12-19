@@ -380,9 +380,10 @@ describe('the frames the player draws', () => {
 describe('what a step shows of what it returned', () => {
   const step = (returned: unknown) => ({ returned }) as Parameters<typeof returnedShown>[0]
 
-  // Rust's send-keys reads a 24-row pane back, 20 of them blank, and its results box reserves the tallest result, so the blank rows are counted, not drawn.
-  it('ends a pane capture at its last line with text and counts the blank strings left out, while Copy keeps the whole value', async () => {
-    const capture = (await coreRecordingFor('rs'))!.capabilities['send-keys']!.steps.find((candidate) => Array.isArray(candidate.returned) && candidate.returned.length === 24)!
+  // A 24-row pane read back, 20 of them blank, as Rust's send-keys captured it before it waited with Pane::wait_until. A results box
+  // reserves the tallest result, so the blank rows are counted, not drawn.
+  it('ends a pane capture at its last line with text and counts the blank strings left out, while Copy keeps the whole value', () => {
+    const capture = step(["api-ready> printf '\\nC-c is text\\n'", '', 'C-c is text', 'api-ready>', ...Array<string>(20).fill('')])
     const { text, more } = returnedShown(capture)
     expect([more, JSON.parse(text)], 'the blank tail is gone and nothing before it').toEqual([20, (capture.returned as string[]).slice(0, 4)])
     expect(JSON.parse(returnedText(capture)), 'what Copy copies').toEqual(capture.returned)

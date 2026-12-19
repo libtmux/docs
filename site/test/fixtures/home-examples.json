@@ -324,23 +324,23 @@
       "port": "rs",
       "page": "home",
       "sourceRepository": "libtmux/libtmux-rs",
-      "sourceRevision": "15cfa2b1845d9894c93d8025d8b83e75d756f073",
-      "sourceTree": "2165cbd6a434a62ba7e0ab8b1db4365b61724715",
+      "sourceRevision": "07cd2e5d68f8da675f491ebe736d175ea521f62f",
+      "sourceTree": "a45b9f989347c6db91e75665dc7af2fa2af65a75",
       "files": [
         {
           "name": "src/main.rs",
-          "sha256": "b57e0033edc8b7926bbcf17e2991b9e951fc48794f5942bcda80389a916976d6",
-          "clipboardSha256": "7a9a05bff86bbc5a3b7f269b65558ad1e1967e3f36165c9fb05e85e88b44a800"
+          "sha256": "e5553636335e78209b3cf4ab6b671349fda734a1de96859c8e6cd0441194fd38",
+          "clipboardSha256": "da8cb73dd5571e51ef63426080ae8d5880ede4c2f3250548876d2f4bc28033c6"
         },
         {
           "name": "Cargo.toml",
-          "sha256": "3ea775a7b5a3d01e5a3982cb57cd8ee9596d63d753ab82b9bd63849dd718b993",
-          "clipboardSha256": "a23d365edcbfd42c3072c6a60709c74f1c7024b144850ce675fdda2561e8e6a0"
+          "sha256": "cbd1eb95b412f4e9aab998e7f2b6dbc6746bb1b4fee70e85e44b38b3cfcdae9e",
+          "clipboardSha256": "54d1c4f3b9f1b8ae3900ade7cc80b5c5dcf7ccaa19c2b23e9100a2e25d2418e2"
         },
         {
           "name": "Cargo.lock",
-          "sha256": "8999771c367c9fcc2d945033f1c208e0ed6d432b89f79b0ff5f4daa66c5e89e1",
-          "clipboardSha256": "cfe2545ce0013e7deb7744fa8e55b7696bb68e896b6d13649fe609e9b3e9348f"
+          "sha256": "b58da08cd843fc031baff5a60ff7a4405ebfc90faa271a3453f812c2d3e951e2",
+          "clipboardSha256": "9d69cec97375ccef4fff5cc814d128530eb2c310708f426e08a1a81eab4a89fe"
         },
         {
           "name": "rust-toolchain.toml",
@@ -361,29 +361,30 @@
           "%1 is in window editor of session demo"
         ]
       ],
-      "excerptSha256": "7a9a05bff86bbc5a3b7f269b65558ad1e1967e3f36165c9fb05e85e88b44a800",
+      "excerptSha256": "da8cb73dd5571e51ef63426080ae8d5880ede4c2f3250548876d2f4bc28033c6",
       "tmuxVersions": [
-        "3.3a",
+        "3.4",
         "3.7c",
-        "3.8"
+        "3.8",
+        "3.8a"
       ],
       "variants": {
         "concise": {
           "files": [
             {
               "name": "src/main.rs",
-              "sha256": "591a0df1c8508b87da2b0441cf47ce174eb00b7ba133100b9f0cc0e053d93cb5",
-              "clipboardSha256": "8f577dbed23e3c102dac0b93c56e09d2bc64389b6bffb587c2a3df997750d9be"
+              "sha256": "c1154eab00b9d838b09b50f3b3b91aaa2e6acdef4bff49ba8c6502c1dbda090b",
+              "clipboardSha256": "19d48435297c46daed2aa79b21b7feaf5f6b18bf2d7e1cef714d6322bd03400e"
             },
             {
               "name": "Cargo.toml",
-              "sha256": "3ea775a7b5a3d01e5a3982cb57cd8ee9596d63d753ab82b9bd63849dd718b993",
-              "clipboardSha256": "a23d365edcbfd42c3072c6a60709c74f1c7024b144850ce675fdda2561e8e6a0"
+              "sha256": "cbd1eb95b412f4e9aab998e7f2b6dbc6746bb1b4fee70e85e44b38b3cfcdae9e",
+              "clipboardSha256": "54d1c4f3b9f1b8ae3900ade7cc80b5c5dcf7ccaa19c2b23e9100a2e25d2418e2"
             },
             {
               "name": "Cargo.lock",
-              "sha256": "8999771c367c9fcc2d945033f1c208e0ed6d432b89f79b0ff5f4daa66c5e89e1",
-              "clipboardSha256": "cfe2545ce0013e7deb7744fa8e55b7696bb68e896b6d13649fe609e9b3e9348f"
+              "sha256": "b58da08cd843fc031baff5a60ff7a4405ebfc90faa271a3453f812c2d3e951e2",
+              "clipboardSha256": "9d69cec97375ccef4fff5cc814d128530eb2c310708f426e08a1a81eab4a89fe"
             },
             {
               "name": "rust-toolchain.toml",
@@ -391,24 +392,24 @@
               "clipboardSha256": "7ba2c0357ad9c7c21b584d4cd0a002740a350a64362323ed61feb8268435d9c6"
             }
           ],
-          "excerptSha256": "8f577dbed23e3c102dac0b93c56e09d2bc64389b6bffb587c2a3df997750d9be"
+          "excerptSha256": "19d48435297c46daed2aa79b21b7feaf5f6b18bf2d7e1cef714d6322bd03400e"
         },
         "errors": {
           "files": [
             {
               "name": "src/main.rs",
-              "sha256": "57c16dd6044a7e24d0163e2ef378f0d17414f74778af53d9e8264377411e1fd5",
-              "clipboardSha256": "57d09ac6e792f93c95124ee5f493c0bfb17cc9cb976f05ad6807f161a411100d"
+              "sha256": "50efc3125da401deb1efc97608a1994df5f8b084e4da53a7b0474b6dc2537116",
+              "clipboardSha256": "1f46470061a25473c07a4883c1e8a625db57af41996a925d4cf527ea12eb1e9f"
             },
             {
               "name": "Cargo.toml",
-              "sha256": "3ea775a7b5a3d01e5a3982cb57cd8ee9596d63d753ab82b9bd63849dd718b993",
-              "clipboardSha256": "a23d365edcbfd42c3072c6a60709c74f1c7024b144850ce675fdda2561e8e6a0"
+              "sha256": "cbd1eb95b412f4e9aab998e7f2b6dbc6746bb1b4fee70e85e44b38b3cfcdae9e",
+              "clipboardSha256": "54d1c4f3b9f1b8ae3900ade7cc80b5c5dcf7ccaa19c2b23e9100a2e25d2418e2"
             },
             {
               "name": "Cargo.lock",
-              "sha256": "8999771c367c9fcc2d945033f1c208e0ed6d432b89f79b0ff5f4daa66c5e89e1",
-              "clipboardSha256": "cfe2545ce0013e7deb7744fa8e55b7696bb68e896b6d13649fe609e9b3e9348f"
+              "sha256": "b58da08cd843fc031baff5a60ff7a4405ebfc90faa271a3453f812c2d3e951e2",
+              "clipboardSha256": "9d69cec97375ccef4fff5cc814d128530eb2c310708f426e08a1a81eab4a89fe"
             },
             {
               "name": "rust-toolchain.toml",
@@ -416,24 +417,24 @@
               "clipboardSha256": "7ba2c0357ad9c7c21b584d4cd0a002740a350a64362323ed61feb8268435d9c6"
             }
           ],
-          "excerptSha256": "57d09ac6e792f93c95124ee5f493c0bfb17cc9cb976f05ad6807f161a411100d"
+          "excerptSha256": "1f46470061a25473c07a4883c1e8a625db57af41996a925d4cf527ea12eb1e9f"
         },
         "cleanup": {
           "files": [
             {
               "name": "src/main.rs",
-              "sha256": "90df50a1c51505178ee0e5209b5ca02d982006d8150d9a40659d871cadbed8d4",
-              "clipboardSha256": "b00193c9b434e1e8309cf91b5fdff1307938b6e90cbbd535e43bacd7e30937b7"
+              "sha256": "62a600ecb3c1a1f6cd7e3572b9509d172c2d825e23d80425727dd1c6747de149",
+              "clipboardSha256": "a5033a82425682648b25396298abae691bdbe13f4653a23325e876ccf38dc1f4"
             },
             {
               "name": "Cargo.toml",
-              "sha256": "3ea775a7b5a3d01e5a3982cb57cd8ee9596d63d753ab82b9bd63849dd718b993",
-              "clipboardSha256": "a23d365edcbfd42c3072c6a60709c74f1c7024b144850ce675fdda2561e8e6a0"
+              "sha256": "cbd1eb95b412f4e9aab998e7f2b6dbc6746bb1b4fee70e85e44b38b3cfcdae9e",
+              "clipboardSha256": "54d1c4f3b9f1b8ae3900ade7cc80b5c5dcf7ccaa19c2b23e9100a2e25d2418e2"
             },
             {
               "name": "Cargo.lock",
-              "sha256": "8999771c367c9fcc2d945033f1c208e0ed6d432b89f79b0ff5f4daa66c5e89e1",
-              "clipboardSha256": "cfe2545ce0013e7deb7744fa8e55b7696bb68e896b6d13649fe609e9b3e9348f"
+              "sha256": "b58da08cd843fc031baff5a60ff7a4405ebfc90faa271a3453f812c2d3e951e2",
+              "clipboardSha256": "9d69cec97375ccef4fff5cc814d128530eb2c310708f426e08a1a81eab4a89fe"
             },
             {
               "name": "rust-toolchain.toml",
@@ -441,7 +442,7 @@
               "clipboardSha256": "7ba2c0357ad9c7c21b584d4cd0a002740a350a64362323ed61feb8268435d9c6"
             }
           ],
-          "excerptSha256": "b00193c9b434e1e8309cf91b5fdff1307938b6e90cbbd535e43bacd7e30937b7"
+          "excerptSha256": "a5033a82425682648b25396298abae691bdbe13f4653a23325e876ccf38dc1f4"
         }
       }
     },
