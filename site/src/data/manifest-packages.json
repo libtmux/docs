@@ -156,14 +156,14 @@
     },
     "elixir": {
       "repo": "libtmux/libtmux-elixir",
-      "revision": "80a9ba91b5dc7951035441727f1e535ddae9490d",
+      "revision": "11514b3eb2883d786f2c6f6d994acd76ffef6e5f",
       "distributions": [
         {
           "name": "libtmux",
-          "version": "0.1.8",
+          "version": "0.2.0",
           "manifest": "mix.exs",
           "repo": "libtmux/libtmux-elixir",
-          "revision": "80a9ba91b5dc7951035441727f1e535ddae9490d"
+          "revision": "11514b3eb2883d786f2c6f6d994acd76ffef6e5f"
         }
       ],
       "units": []

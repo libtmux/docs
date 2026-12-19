@@ -94,7 +94,7 @@
   ],
   "port": "elixir",
   "repo": "libtmux/libtmux-elixir",
-  "revision": "80a9ba91b5dc7951035441727f1e535ddae9490d",
+  "revision": "11514b3eb2883d786f2c6f6d994acd76ffef6e5f",
   "schemaVersion": 1,
   "symbols": {
     "LibTmux.Capture.fetch/2": [
@@ -296,6 +296,30 @@
         "reviewed": true,
         "scope": null,
         "when": "the request sets a user option"
+      }
+    ],
+    "LibTmux.Observation.reconnect/2": [
+      {
+        "command": "attach-session",
+        "evidence": [
+          "lib/libtmux/observation.ex:707",
+          "lib/libtmux/observation.ex:566",
+          "lib/libtmux/observation.ex:254"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "LibTmux.Observation.start_link/1": [
+      {
+        "command": "attach-session",
+        "evidence": [
+          "lib/libtmux/observation.ex:707",
+          "lib/libtmux/observation.ex:462",
+          "lib/libtmux/observation.ex:163"
+        ],
+        "reviewed": true,
+        "scope": null
       }
     ],
     "LibTmux.Server.snapshot!/2": [

@@ -1408,13 +1408,13 @@
       "port": "elixir",
       "page": "home",
       "sourceRepository": "libtmux/libtmux-elixir",
-      "sourceRevision": "80a9ba91b5dc7951035441727f1e535ddae9490d",
-      "sourceTree": "63185fd02d189014a07500c800e6e8f139610fa6",
+      "sourceRevision": "11514b3eb2883d786f2c6f6d994acd76ffef6e5f",
+      "sourceTree": "d0de134f5ea056a95bc5aacf67133ba0a9e851ef",
       "files": [
         {
           "name": "quickstart.exs",
-          "sha256": "a6c015c4d70737d9c739fde16b3f217d010553713372637d7b52049ae13db804",
-          "clipboardSha256": "43266aaec3525a530c935c9599648360afecf9ca7cdff2db5562edac2f4a38ec"
+          "sha256": "2b13536595284c7757c74a7354d974b8d85ff57f2a436c11462730a1b8de5e28",
+          "clipboardSha256": "33c08e4dc07d5b0e052a705cd30b16056079fd947fc9b668bd75948b83969151"
         }
       ],
       "shellRecipe": [
@@ -1425,7 +1425,7 @@
           "demo: 2 windows, 3 panes"
         ]
       ],
-      "excerptSha256": "43266aaec3525a530c935c9599648360afecf9ca7cdff2db5562edac2f4a38ec",
+      "excerptSha256": "33c08e4dc07d5b0e052a705cd30b16056079fd947fc9b668bd75948b83969151",
       "tmuxVersions": [
         "3.3",
         "3.8"
@@ -1435,31 +1435,31 @@
           "files": [
             {
               "name": "quickstart.exs",
-              "sha256": "a6c015c4d70737d9c739fde16b3f217d010553713372637d7b52049ae13db804",
-              "clipboardSha256": "43266aaec3525a530c935c9599648360afecf9ca7cdff2db5562edac2f4a38ec"
+              "sha256": "2b13536595284c7757c74a7354d974b8d85ff57f2a436c11462730a1b8de5e28",
+              "clipboardSha256": "33c08e4dc07d5b0e052a705cd30b16056079fd947fc9b668bd75948b83969151"
             }
           ],
-          "excerptSha256": "43266aaec3525a530c935c9599648360afecf9ca7cdff2db5562edac2f4a38ec"
+          "excerptSha256": "33c08e4dc07d5b0e052a705cd30b16056079fd947fc9b668bd75948b83969151"
         },
         "errors": {
           "files": [
             {
               "name": "quickstart.exs",
-              "sha256": "a6c015c4d70737d9c739fde16b3f217d010553713372637d7b52049ae13db804",
-              "clipboardSha256": "43266aaec3525a530c935c9599648360afecf9ca7cdff2db5562edac2f4a38ec"
+              "sha256": "2b13536595284c7757c74a7354d974b8d85ff57f2a436c11462730a1b8de5e28",
+              "clipboardSha256": "33c08e4dc07d5b0e052a705cd30b16056079fd947fc9b668bd75948b83969151"
             }
           ],
-          "excerptSha256": "43266aaec3525a530c935c9599648360afecf9ca7cdff2db5562edac2f4a38ec"
+          "excerptSha256": "33c08e4dc07d5b0e052a705cd30b16056079fd947fc9b668bd75948b83969151"
         },
         "cleanup": {
           "files": [
             {
               "name": "quickstart.exs",
-              "sha256": "a6c015c4d70737d9c739fde16b3f217d010553713372637d7b52049ae13db804",
-              "clipboardSha256": "43266aaec3525a530c935c9599648360afecf9ca7cdff2db5562edac2f4a38ec"
+              "sha256": "2b13536595284c7757c74a7354d974b8d85ff57f2a436c11462730a1b8de5e28",
+              "clipboardSha256": "33c08e4dc07d5b0e052a705cd30b16056079fd947fc9b668bd75948b83969151"
             }
           ],
-          "excerptSha256": "43266aaec3525a530c935c9599648360afecf9ca7cdff2db5562edac2f4a38ec"
+          "excerptSha256": "33c08e4dc07d5b0e052a705cd30b16056079fd947fc9b668bd75948b83969151"
         }
       }
     },
