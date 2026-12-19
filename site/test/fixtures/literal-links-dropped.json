@@ -31,6 +31,7 @@
   {"port":"elixir","symbol":"LibTmux.Action","literal":"details","word":"details","target":"LibTmux.Error.details"},
   {"port":"elixir","symbol":"LibTmux.Action","literal":"path","word":"path","target":"LibTmux.Error.path"},
   {"port":"elixir","symbol":"LibTmux.Control.status/1","literal":"phase","word":"phase","target":"LibTmux.Error.phase"},
+  {"port":"elixir","symbol":"LibTmux.Observation.reconnect/2","literal":"epoch","word":"epoch","target":"LibTmux.Capabilities.epoch"},
   {"port":"elixir","symbol":"LibTmux.Operation","literal":"certainty","word":"certainty","target":"LibTmux.Error.certainty"},
   {"port":"elixir","symbol":"LibTmux.Pane.split/3","literal":"cwd","word":"cwd","target":"LibTmux.Server.cwd"},
   {"port":"elixir","symbol":"LibTmux.Pane.wait_for_text/4","literal":"details","word":"details","target":"LibTmux.Error.details","reason":"the {:error, _} result is a LibTmux.Error, which declares details, or a LibTmux.Action.CompletionError; a page is related to the types its result holds only when they are enumerations"},
