@@ -104,7 +104,7 @@
       "when": "the spec names a first window",
       "evidence": [
         {
-          "at": "src/LibTmux.FSharp/Hierarchy.fs:109",
+          "at": "src/LibTmux.FSharp/Hierarchy.fs:107",
           "has": [
             "match first with"
           ]
@@ -125,7 +125,7 @@
       "when": "the spec has more than one window",
       "evidence": [
         {
-          "at": "src/LibTmux.FSharp/Hierarchy.fs:115",
+          "at": "src/LibTmux.FSharp/Hierarchy.fs:113",
           "has": [
             "for window in"
           ]
@@ -134,7 +134,8 @@
           "at": "src/LibTmux.FSharp/Hierarchy.fs",
           "has": [
             "created.GetPanesAsync("
-          ]
+          ],
+          "within": "newSession"
         }
       ]
     },
@@ -146,7 +147,7 @@
       "when": "the spec has more than one window",
       "evidence": [
         {
-          "at": "src/LibTmux.FSharp/Hierarchy.fs:115",
+          "at": "src/LibTmux.FSharp/Hierarchy.fs:113",
           "has": [
             "for window in"
           ]

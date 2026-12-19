@@ -4165,7 +4165,7 @@
       "status": 200,
       "requested": "https://www.nuget.org/packages/LibTmux",
       "identity": "LibTmux",
-      "version": "0.1.4",
+      "version": "0.3.2",
       "repository": "libtmux/libtmux-dotnet",
       "versionChecks": [
         {
@@ -4177,7 +4177,7 @@
           "check": "confirmed"
         },
         {
-          "version": "0.1.4",
+          "version": "0.3.2",
           "source": "libtmux/libtmux-dotnet:src/LibTmux/LibTmux.csproj",
           "ports": [
             "fsharp"
@@ -4228,7 +4228,7 @@
       "status": 200,
       "requested": "https://www.nuget.org/packages/LibTmux.FSharp",
       "identity": "LibTmux.FSharp",
-      "version": "0.1.4",
+      "version": "0.3.2",
       "repository": "libtmux/libtmux-dotnet",
       "versionChecks": [
         {
@@ -4240,7 +4240,7 @@
           "check": "confirmed"
         },
         {
-          "version": "0.1.4",
+          "version": "0.3.2",
           "source": "libtmux/libtmux-dotnet:src/LibTmux.FSharp/LibTmux.FSharp.fsproj",
           "ports": [
             "fsharp"
