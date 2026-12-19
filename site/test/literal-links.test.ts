@@ -27,7 +27,7 @@ const MARKER = /^%[\w-]+$/
 const KEBAB = /^[a-z0-9]+(?:-[a-z0-9]+)+$/
 /** The kebab-case literals no tmux name claims whole, each of which linked a word of it to an unrelated member. */
 const UNCLAIMED_KEBAB = [
-  'julia libtmux-workspace', 'rs control-mode', 'rs copy-mode-vi', 'rs even-horizontal', 'rs global-session', 'rs global-window', 'rs main-horizontal', 'rs tree-mode',
+  'julia libtmux-workspace', 'lua libtmux-lua', 'rs control-mode', 'rs copy-mode-vi', 'rs even-horizontal', 'rs global-session', 'rs global-window', 'rs main-horizontal', 'rs tree-mode',
   'ts pane-command-finished',
 ]
 
@@ -196,6 +196,19 @@ const KNOWN_LOSSES: Record<string, string> = {
   'ts pane.PaneRow format format': 'PaneRow is built from the fields of the Pane handle and its docs send the reader to Pane.format; the model does not relate an alias to the handle it is built for',
   'ts session.SessionRow format format': 'SessionRow is built from the fields of the Session handle and its docs send the reader to Session.format; the model does not relate an alias to the handle it is built for',
   'ts window.WindowRow format format': 'WindowRow is built from the fields of the Window handle and its docs send the reader to Window.format; the model does not relate an alias to the handle it is built for',
+  'lua libtmux.Window next next': 'Window:layout takes LayoutOptions, whose next option the sentence names; the model relates a class to no option type its methods take',
+  'lua libtmux.Window previous previous': 'Window:layout takes LayoutOptions, whose previous option the sentence names; the model relates a class to no option type its methods take',
+  'lua libtmux.Window restore restore': 'Window:layout takes LayoutOptions, whose restore option the sentence names; the model relates a class to no option type its methods take',
+  'lua libtmux.Window largest largest': 'Window:resize takes ResizeWindowOptions, whose largest option the sentence names; the model relates a class to no option type its methods take',
+  'lua libtmux.Window smallest smallest': 'Window:resize takes ResizeWindowOptions, whose smallest option the sentence names; the model relates a class to no option type its methods take',
+  'lua libtmux.Window context context': 'Window:respawn takes RespawnWindowOptions, whose context option the sentence names; the model relates a class to no option type its methods take',
+  'lua libtmux.Creation.window next next': 'the field holds the new Window and shows its docs, where Window:layout takes LayoutOptions, whose next option the sentence names; the model relates a field to no option type its type\'s methods take',
+  'lua libtmux.Creation.window previous previous': 'the field holds the new Window and shows its docs, where Window:layout takes LayoutOptions, whose previous option the sentence names; the model relates a field to no option type its type\'s methods take',
+  'lua libtmux.Creation.window restore restore': 'the field holds the new Window and shows its docs, where Window:layout takes LayoutOptions, whose restore option the sentence names; the model relates a field to no option type its type\'s methods take',
+  'lua libtmux.Creation.window largest largest': 'the field holds the new Window and shows its docs, where Window:resize takes ResizeWindowOptions, whose largest option the sentence names; the model relates a field to no option type its type\'s methods take',
+  'lua libtmux.Creation.window smallest smallest': 'the field holds the new Window and shows its docs, where Window:resize takes ResizeWindowOptions, whose smallest option the sentence names; the model relates a field to no option type its type\'s methods take',
+  'lua libtmux.Creation.window context context': 'the field holds the new Window and shows its docs, where Window:respawn takes RespawnWindowOptions, whose context option the sentence names; the model relates a field to no option type its type\'s methods take',
+  'lua libtmux.OwnedServer.server connect connect': 'the field holds the started Server and shows its docs, where connect names Runtime:connect, which gives back a Server; the model relates that return to the Server page and not to a field of its type',
 }
 
 const FIXTURE = new URL('./fixtures/literal-links-dropped.json', import.meta.url)

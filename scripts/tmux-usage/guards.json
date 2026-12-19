@@ -41,7 +41,7 @@
           ]
         },
         {
-          "at": "lua/libtmux/_internal/topology.lua:171",
+          "at": "lua/libtmux/_internal/topology.lua:175",
           "has": [
             "\"if-shell\""
           ]

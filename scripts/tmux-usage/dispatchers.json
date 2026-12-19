@@ -1122,7 +1122,7 @@
         {
           "at": "lua/libtmux/_internal/endpoint.lua",
           "has": [
-            "execute(state,"
+            "local function execute(state,"
           ],
           "reaches": [
             {
@@ -1170,6 +1170,52 @@
         }
       ],
       "kind": "builder"
+    },
+    {
+      "port": "lua",
+      "name": "group",
+      "why": "Sends the command group it is given to the server in one tmux invocation.",
+      "evidence": [
+        {
+          "at": "lua/libtmux/_internal/execution.lua",
+          "has": [
+            "function M.group(runtime, bound, commands, options)"
+          ],
+          "reaches": [
+            {
+              "at": "lua/libtmux/_internal/execution.lua",
+              "has": [
+                "return bound:group(copied, opts)"
+              ],
+              "calls": "group",
+              "on": "Bound",
+              "within": "group"
+            },
+            {
+              "at": "lua/libtmux/_internal/endpoint.lua",
+              "has": [
+                "return execute(assert(bindings[self], \"invalid endpoint\"), commands, options, \"group\")"
+              ],
+              "calls": "execute",
+              "within": "group"
+            },
+            {
+              "at": "lua/libtmux/_internal/endpoint.lua",
+              "has": [
+                "process.execute("
+              ],
+              "calls": "execute",
+              "on": "M"
+            },
+            {
+              "at": "lua/libtmux/_internal/process.lua",
+              "has": [
+                "pcall(uv.spawn"
+              ]
+            }
+          ]
+        }
+      ]
     },
     {
       "port": "julia",

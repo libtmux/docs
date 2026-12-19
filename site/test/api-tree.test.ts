@@ -73,7 +73,8 @@ describe('Lua API sidebar', () => {
     const tree = navTree('lua')
     const ids = (id: string) => tree.find((bucket) => bucket.id === id)?.entries.map((entry) => entry.id) ?? []
 
-    expect(ids('server')).toEqual(['libtmux.Server'])
+    // The handle `start_server` returns for a server the caller owns sits beside Server.
+    expect(ids('server')).toEqual(['libtmux.Server', 'libtmux.OwnedServer'])
     expect(ids('formats')).toEqual(expect.arrayContaining(['libtmux.Fields.Server', 'libtmux.Fields.Pane']))
     expect(ids('commands')).toContain('libtmux.CommandOutcome')
   })
