@@ -185,7 +185,7 @@ describe('reference picker exits', () => {
       const entries = pagePortLinks({ ...options, pagePath, portSlug })
       expect(entries.find((entry) => entry.port === 'go')?.links, pagePath).toEqual([{ href: '/pr-42/en/go/latest/core/capabilities/' }])
       expect(entries.find((entry) => entry.port === 'lua')?.links, pagePath).toEqual([{ href: '/pr-42/en/lua/latest/core/capabilities/' }])
-      expect(entries.find((entry) => entry.port === 'swift')?.links, pagePath).toEqual([])
+      expect(entries.find((entry) => entry.port === 'perl')?.links, pagePath).toEqual([])
       expect(entries.find((entry) => entry.port === 'scala')?.links, pagePath).toEqual([])
     }
     expect(pagePortLinks({ ...options, pagePath: 'core/capabilities', portSlug: 'rs' }).find((entry) => entry.port === 'rs')?.links)
