@@ -1,7 +1,7 @@
 {
   "generated": "scripts/gen-mcp-protocol.mjs",
   "repo": "tmux-python/libtmux-mcp",
-  "revision": "800aebd268ded9b308fae1a0728e794702e86499",
+  "revision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
   "selection": {
     "LIBTMUX_TOOLSETS": "inspect,manage,execute,teardown"
   },
@@ -29,12 +29,12 @@
         },
         "arguments": [
           {
-            "description": "Name for the new session.\n\nProvide a value matching the following JSON schema: {\"type\":\"string\"}. Encode non-string values as JSON.",
+            "description": "Name for the new session.",
             "name": "session_name",
             "required": true
           },
           {
-            "description": "Command to run in the logs pane. Defaults to an OS-neutral\n``watch -n 1 date`` so the recipe does not assume Linux log\npaths. Pass e.g. ``\"tail -f /var/log/syslog\"`` on Linux or\n``\"log stream --level info\"`` on macOS.\n\nProvide a value matching the following JSON schema: {\"type\":\"string\"}. Encode non-string values as JSON.",
+            "description": "Command to run in the logs pane. Defaults to an OS-neutral\n``watch -n 1 date`` so the recipe does not assume Linux log\npaths. Pass e.g. ``\"tail -f /var/log/syslog\"`` on Linux or\n``\"log stream --level info\"`` on macOS.",
             "name": "log_command",
             "required": false
           }
@@ -50,7 +50,7 @@
         },
         "arguments": [
           {
-            "description": "The pane to diagnose.\n\nProvide a value matching the following JSON schema: {\"type\":\"string\"}. Encode non-string values as JSON.",
+            "description": "The pane to diagnose.",
             "name": "pane_id",
             "required": true
           }
@@ -66,7 +66,7 @@
         },
         "arguments": [
           {
-            "description": "Target pane.\n\nProvide a value matching the following JSON schema: {\"type\":\"string\"}. Encode non-string values as JSON.",
+            "description": "Target pane.",
             "name": "pane_id",
             "required": true
           }
@@ -82,12 +82,12 @@
         },
         "arguments": [
           {
-            "description": "The shell command to run.\n\nProvide a value matching the following JSON schema: {\"type\":\"string\"}. Encode non-string values as JSON.",
+            "description": "The shell command to run.",
             "name": "command",
             "required": true
           },
           {
-            "description": "Target pane (e.g. ``%1``).\n\nProvide a value matching the following JSON schema: {\"type\":\"string\"}. Encode non-string values as JSON.",
+            "description": "Target pane (e.g. ``%1``).",
             "name": "pane_id",
             "required": true
           },
@@ -102,7 +102,27 @@
       }
     ],
     "protocolVersion": "2025-11-25",
-    "resources": [],
+    "resources": [
+      {
+        "_meta": {
+          "fastmcp": {
+            "tags": []
+          },
+          "ui": {
+            "csp": {
+              "resourceDomains": [
+                "https://unpkg.com"
+              ]
+            }
+          }
+        },
+        "description": "MCP Apps page that renders and refreshes snapshot_pane.",
+        "mimeType": "text/html;profile=mcp-app",
+        "name": "pane_viewer",
+        "title": "Pane Viewer",
+        "uri": "ui://libtmux-mcp/pane-viewer.html"
+      }
+    ],
     "resourceTemplates": [
       {
         "_meta": {
@@ -178,6 +198,22 @@
       }
     ],
     "serverInfo": {
+      "icons": [
+        {
+          "mimeType": "image/svg+xml",
+          "sizes": [
+            "any"
+          ],
+          "src": "https://libtmux-mcp.git-pull.com/_static/img/libtmux.svg"
+        },
+        {
+          "mimeType": "image/png",
+          "sizes": [
+            "192x192"
+          ],
+          "src": "https://libtmux-mcp.git-pull.com/_static/img/icons/icon-192x192.png"
+        }
+      ],
       "name": "tmux",
       "version": "0.1.0a22",
       "websiteUrl": "https://libtmux-mcp.git-pull.com/"
@@ -8598,6 +8634,9 @@
             "tags": [
               "inspect"
             ]
+          },
+          "ui": {
+            "resourceUri": "ui://libtmux-mcp/pane-viewer.html"
           }
         },
         "annotations": {

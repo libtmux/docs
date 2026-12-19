@@ -2,6 +2,36 @@
   "schemaVersion": 1,
   "conditions": [
     {
+      "port": "py",
+      "symbol": "libtmux.Session.new_window",
+      "command": "select-window",
+      "scope": null,
+      "when": "select_existing finds a window and attach is set",
+      "evidence": [
+        {
+          "at": "src/libtmux/session.py",
+          "has": [
+            "if select_existing:"
+          ],
+          "within": "new_window"
+        },
+        {
+          "at": "src/libtmux/session.py",
+          "has": [
+            "if existing is not None:"
+          ],
+          "within": "new_window"
+        },
+        {
+          "at": "src/libtmux/session.py",
+          "has": [
+            "if attach:"
+          ],
+          "within": "new_window"
+        }
+      ]
+    },
+    {
       "port": "java",
       "symbol": "io.github.libtmux.Pane.Pane.sendKeys",
       "command": "list-panes",
