@@ -785,7 +785,7 @@ const LANGUAGE_PLACEMENTS: Record<string, Record<string, string[]>> = {
   // describe ownership of a daemon even when the code runs offline.
   lean: {
     server: ['Tmux.Daemon', 'Tmux.Endpoint', 'Tmux.Connection', 'Tmux.ScopeReport', 'Tmux.withConnection',
-      'Tmux.withConnectionReport', 'Tmux.ConnectOptions', 'Tmux.PrivateOptions'],
+      'Tmux.withConnectionReport', 'Tmux.ConnectOptions', 'Tmux.PinPolicy', 'Tmux.PrivateOptions'],
     snapshots: ['Tmux.Acquisition', 'Tmux.Listings', 'Tmux.Id', 'Tmux.Kind', 'Tmux.instToStringId', 'Tmux.Ref'],
     session: ['Tmux.SessionOptions'],
     window: ['Tmux.LinkRef', 'Tmux.WindowOptions'],
@@ -796,8 +796,9 @@ const LANGUAGE_PLACEMENTS: Record<string, Record<string, string[]>> = {
     queries: ['Tmux.Selection'],
     formats: [
       'Tmux.decimal_bytes', 'Tmux.decimal?', 'Tmux.decimal?_toString',
-      ...['Bounds', 'Cell', 'Cursor', 'Reader', 'advance', 'argument', 'decode', 'decode_encodeRow', 'encodeField', 'encodeRow',
-        'expectedCell', 'expectedCells', 'feed', 'feed_append', 'feed_chunks', 'finish', 'octal?', 'problem']
+      ...['Bounds', 'Cell', 'Cursor', 'Reader', 'advance', 'argument', 'decode', 'decodeUntil', 'decodeUntil_encodeRows',
+        'decode_encodeRow', 'encodeField', 'encodeRow', 'expectedCell', 'expectedCells', 'expectedRows', 'feed', 'feed_append',
+        'feed_chunks', 'finish', 'octal?', 'problem', 'stepSection', 'stripPrefix']
         .map((name) => `Tmux.Protocol.${name}`),
     ],
   },

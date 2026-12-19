@@ -6492,7 +6492,19 @@
         "breakPane",
         "newSession",
         "newWindow",
-        "sendKeys"
+        "sendKeys",
+        "clearHistory",
+        "killPane",
+        "killSession",
+        "killWindow",
+        "pipePane",
+        "renameSession",
+        "renameWindow",
+        "resizePane",
+        "respawnPane",
+        "selectPane",
+        "selectWindow",
+        "swapPane"
       ],
       "kind": "builds",
       "why": "These functions return typed command values. Connection operations submit them.",
@@ -6519,6 +6531,78 @@
           "at": "Tmux/Command.lean",
           "has": [
             "def sendKeys"
+          ]
+        },
+        {
+          "at": "Tmux/Command.lean",
+          "has": [
+            "def clearHistory ("
+          ]
+        },
+        {
+          "at": "Tmux/Command.lean",
+          "has": [
+            "def killPane ("
+          ]
+        },
+        {
+          "at": "Tmux/Command.lean",
+          "has": [
+            "def killSession ("
+          ]
+        },
+        {
+          "at": "Tmux/Command.lean",
+          "has": [
+            "def killWindow ("
+          ]
+        },
+        {
+          "at": "Tmux/Command.lean",
+          "has": [
+            "def pipePane ("
+          ]
+        },
+        {
+          "at": "Tmux/Command.lean",
+          "has": [
+            "def renameSession ("
+          ]
+        },
+        {
+          "at": "Tmux/Command.lean",
+          "has": [
+            "def renameWindow ("
+          ]
+        },
+        {
+          "at": "Tmux/Command.lean",
+          "has": [
+            "def resizePane ("
+          ]
+        },
+        {
+          "at": "Tmux/Command.lean",
+          "has": [
+            "def respawnPane ("
+          ]
+        },
+        {
+          "at": "Tmux/Command.lean",
+          "has": [
+            "def selectPane ("
+          ]
+        },
+        {
+          "at": "Tmux/Command.lean",
+          "has": [
+            "def selectWindow ("
+          ]
+        },
+        {
+          "at": "Tmux/Command.lean",
+          "has": [
+            "def swapPane ("
           ]
         }
       ]
@@ -6611,15 +6695,43 @@
       "port": "lean",
       "owner": "PaneStep",
       "names": [
-        "split"
+        "split",
+        "resize",
+        "respawn",
+        "clearHistory",
+        "pipe"
       ],
       "kind": "builds",
-      "why": "The step is data until a plan runs it.",
+      "why": "The steps are data until a plan runs them.",
       "evidence": [
         {
           "at": "Tmux/Plan.lean",
           "has": [
             "| split (opts : SplitOptions)"
+          ]
+        },
+        {
+          "at": "Tmux/Plan.lean",
+          "has": [
+            "| resize (direction : ResizeDirection)"
+          ]
+        },
+        {
+          "at": "Tmux/Plan.lean",
+          "has": [
+            "| respawn (opts : RespawnOptions"
+          ]
+        },
+        {
+          "at": "Tmux/Plan.lean",
+          "has": [
+            "| clearHistory"
+          ]
+        },
+        {
+          "at": "Tmux/Plan.lean",
+          "has": [
+            "| pipe (shellCommand : Option String)"
           ]
         }
       ]
@@ -6630,17 +6742,14 @@
       "names": [
         "windowLinks",
         "windowLinksIn",
-        "findPane?"
+        "windowLinksFor",
+        "findPane?",
+        "findSession?",
+        "findWindow?"
       ],
       "kind": "no-send",
-      "why": "All three read immutable data captured during acquisition.",
+      "why": "These read immutable data captured during acquisition.",
       "evidence": [
-        {
-          "at": "Tmux/Model.lean",
-          "has": [
-            "s.paneTable.index[id]?"
-          ]
-        },
         {
           "at": "Tmux/Model.lean",
           "has": [
@@ -6650,7 +6759,31 @@
         {
           "at": "Tmux/Model.lean",
           "has": [
-            "s.windowLinks.filter (·.sessionId"
+            "⟨s, s.linksBySession.getD id #[]⟩"
+          ]
+        },
+        {
+          "at": "Tmux/Model.lean",
+          "has": [
+            "⟨s, s.linksByWindow.getD id #[]⟩"
+          ]
+        },
+        {
+          "at": "Tmux/Model.lean",
+          "has": [
+            "s.paneTable.index[id]?"
+          ]
+        },
+        {
+          "at": "Tmux/Model.lean",
+          "has": [
+            "s.sessionTable.index[id]?"
+          ]
+        },
+        {
+          "at": "Tmux/Model.lean",
+          "has": [
+            "s.windowTable.index[id]?"
           ]
         }
       ]
@@ -6674,6 +6807,76 @@
           "at": "Tmux/Command.lean",
           "has": [
             "Whether to select the new window."
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "owner": "Connection",
+      "names": [
+        "waitFor"
+      ],
+      "kind": "other-command",
+      "why": "Polls the caller's probe until it returns a value. No named wait channel is involved.",
+      "evidence": [
+        {
+          "at": "Tmux/Capture.lean",
+          "has": [
+            "if let some found ← probe c then"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "names": [
+        "clearHistory"
+      ],
+      "commands": [
+        "clear-prompt-history"
+      ],
+      "kind": "other-command",
+      "why": "Clears pane scrollback with clear-history. Prompt history is left alone.",
+      "evidence": [
+        {
+          "at": "Tmux/Command.lean",
+          "has": [
+            "⟨#[\"clear-history\", \"-t\", pane.render]"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "owner": "WellFormed",
+      "names": [
+        "linksByWindow_spec"
+      ],
+      "kind": "no-send",
+      "why": "A proof field about the snapshot index. It has no runtime effect.",
+      "evidence": [
+        {
+          "at": "Tmux/Proofs/Snapshot.lean",
+          "has": [
+            "linksByWindow_spec : ∀ wid l, l ∈ (s.windowLinksFor wid).toArray ↔"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "owner": "WindowPred",
+      "names": [
+        "links"
+      ],
+      "kind": "values",
+      "why": "The constructor counts placements in a window predicate.",
+      "evidence": [
+        {
+          "at": "Tmux/Query/Predicate.lean:244",
+          "has": [
+            "| links (quantifier : Quantifier) (active : Bool)"
           ]
         }
       ]

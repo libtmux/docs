@@ -174,10 +174,10 @@ export const LINKS: Record<string, ExpectedLinks> = {
     ],
   },
   lean: {
-    actions: [['source', 'GitHub', 'GitHub: libtmux/libtmux-lean/Tmux', 'https://github.com/libtmux/libtmux-lean/tree/db54484e4aace551cafebc2c7baabc75105a164d/Tmux']],
+    actions: [['source', 'GitHub', 'GitHub: libtmux/libtmux-lean/Tmux', 'https://github.com/libtmux/libtmux-lean/tree/08aa377c34459f5dd146fde3aa7ebd66b4c51ca1/Tmux']],
     indexed: true,
     rows: [
-      ['source', 'libtmux', 'Lake package · Tmux', 'https://github.com/libtmux/libtmux-lean/tree/db54484e4aace551cafebc2c7baabc75105a164d/Tmux', ['libtmux']],
+      ['source', 'libtmux', 'Lake package · Tmux', 'https://github.com/libtmux/libtmux-lean/tree/08aa377c34459f5dd146fde3aa7ebd66b4c51ca1/Tmux', ['libtmux']],
       ['source', 'libtmux-lean', 'libtmux/libtmux-lean', 'https://github.com/libtmux/libtmux-lean', ['repository']],
     ],
   },

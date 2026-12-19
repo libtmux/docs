@@ -9,7 +9,7 @@ export const leanReleases = [
 
 /** Each ID has one meaning even when a command has several independent checks. */
 const capabilities = {
-  'control-mode': ['3.7', 'attach-session'],
+  'control-mode': ['3.3a', 'attach-session'],
   'control-pane-off': ['3.7', 'refresh-client -A'],
   'buffer-delete-named': ['3.4', 'delete-buffer -b'],
   'buffer-rename': ['3.4', 'set-buffer -b -n'],
