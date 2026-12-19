@@ -395,3 +395,29 @@ describe('a plain word that names a member of a type the page is about', () => {
     expect(shape('acquired', 'lib.other')).toBe('acquired')
   })
 })
+
+describe('relative links in doc comments', () => {
+  const server: ApiSymbol = {
+    ...symbol('server.Server'),
+    source: { file: 'packages/libtmux/src/server.ts', repo: 'libtmux/libtmux-ts', revision: '4739ae12ee6538429c0999ade354fe021e5594c8' },
+  }
+  const links = (lang: string, text: string, context: ApiSymbol = server) =>
+    new SymbolIndex([context], (s) => `#${s.id}`, lang).docSpans(text, context).filter((span) => span.kind === 'link').map((span) => span.href)
+
+  it('send a TypeScript one to the file beside the source, at the revision the model was read from', () => {
+    expect(links('ts', '[The server guide](../docs/server.md) groups the members.'))
+      .toEqual(['https://github.com/libtmux/libtmux-ts/blob/4739ae12ee6538429c0999ade354fe021e5594c8/packages/libtmux/docs/server.md'])
+    expect(links('ts', '[Waiting](./wait.md#timeouts)'))
+      .toEqual(['https://github.com/libtmux/libtmux-ts/blob/4739ae12ee6538429c0999ade354fe021e5594c8/packages/libtmux/src/wait.md#timeouts'])
+  })
+
+  it('leave a URL, a site path, a fragment and a path above the repository as written', () => {
+    expect(links('ts', '[tmux](https://github.com/tmux/tmux) [home](/en/) [below](#notes) [up](../../../../x.md)'))
+      .toEqual(['https://github.com/tmux/tmux', '/en/', '#notes', '../../../../x.md'])
+    expect(links('ts', '[guide](../docs/server.md)', { ...server, source: { file: 'packages/libtmux/src/server.ts' } })).toEqual(['../docs/server.md'])
+  })
+
+  it('leave another port\'s relative link to the site, whose documentation tool resolves it against its own pages', () => {
+    expect(links('elixir', '[design](../docs/design.md)')).toEqual(['../docs/design.md'])
+  })
+})

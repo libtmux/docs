@@ -23,6 +23,28 @@ import { findTopLevel, splitTopLevel, typeParametersOf } from './type-params.ts'
  */
 
 /** Which symbol kinds a role is allowed to match. */
+/**
+ * Ports whose doc comments are read beside their source, in an editor's hover or on GitHub, so a relative link in one
+ * names a file in the repository: `../docs/server.md` from `packages/libtmux/src/server.ts`. Other documentation tools
+ * resolve a relative link against the pages they generate, and the site maps those to its own.
+ */
+const SOURCE_RELATIVE_LINK_PORTS: ReadonlySet<string> = new Set(['ts'])
+
+/** The repository file a relative doc link names, at the revision `context` was read from. */
+function repositoryHref(href: string, context: ApiSymbol | undefined): string | undefined {
+  const source = context?.source
+  if (!href || /^(?:[a-z][a-z0-9+.-]*:|\/|#|\?)/i.test(href) || !source?.repo || !source.revision) return undefined
+  const cut = href.search(/[?#]/)
+  const parts = source.file.split('/').slice(0, -1)
+  for (const segment of (cut < 0 ? href : href.slice(0, cut)).split('/')) {
+    if (segment === '..') {
+      if (!parts.length) return undefined
+      parts.pop()
+    } else if (segment && segment !== '.') parts.push(segment)
+  }
+  return `https://github.com/${source.repo}/blob/${source.revision}/${parts.join('/')}${cut < 0 ? '' : href.slice(cut)}`
+}
+
 /** The enum variants Rust's prelude puts in scope by their bare names. */
 const RUST_PRELUDE_VARIANTS: ReadonlySet<string> = new Set(['None', 'Some', 'Ok', 'Err'])
 
@@ -1261,7 +1283,11 @@ export class SymbolIndex {
 
   linkDoc(spans: DocSpan[], context?: ApiSymbol): (DocSpan & { link?: LinkTarget })[] {
     return spans.map((span) => {
-      if (span.kind === 'link' && this.docHref) return { ...span, href: this.docHref(span.href) }
+      if (span.kind === 'link') {
+        const href = this.docHref ? this.docHref(span.href) : span.href
+        const inRepository = href === span.href && SOURCE_RELATIVE_LINK_PORTS.has(this.lang ?? '') ? repositoryHref(href, context) : undefined
+        return inRepository ? { ...span, href: inRepository } : href === span.href ? span : { ...span, href }
+      }
       if (span.kind !== 'ref') return span
       // A Lean term such as `.ok none` is one literal. Resolving each word separately
       // can send readers to an unrelated field named `ok` and the predicate `Selection.none`.
