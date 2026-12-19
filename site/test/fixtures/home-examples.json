@@ -449,8 +449,8 @@
       "port": "go",
       "page": "home",
       "sourceRepository": "libtmux/libtmux-go",
-      "sourceRevision": "449267f7cd1d4f7a495768665c47b7b1972ab00a",
-      "sourceTree": "3823cbc0160de3efdf1c70090d01027ae974b896",
+      "sourceRevision": "0bcfcf8e4bb6b7d387cfc237e01e4dcb48ae0358",
+      "sourceTree": "c5fa46ba50a4abc00a2c2f45baad6cb4bbc62f34",
       "files": [
         {
           "name": "quickstart.go",
@@ -459,8 +459,8 @@
         },
         {
           "name": "go.mod",
-          "sha256": "b3905231bcb252e52f44ae0b24190fd0cb4c407355bc16615dffa00de4cf7012",
-          "clipboardSha256": "c9018acea89cae6b2464371eb1aff1ea7329a0cb60185ff08b6517980d4998c5"
+          "sha256": "826b465dba6c8e7ac4fc22ace7e0002c55b521cbfe9d47f2d57b1a17b696b08d",
+          "clipboardSha256": "a5d10483c8ffa499e5103823249364ac9763596b0149225ff6334f6530d8f837"
         }
       ],
       "shellRecipe": [
@@ -492,8 +492,8 @@
             },
             {
               "name": "go.mod",
-              "sha256": "b3905231bcb252e52f44ae0b24190fd0cb4c407355bc16615dffa00de4cf7012",
-              "clipboardSha256": "c9018acea89cae6b2464371eb1aff1ea7329a0cb60185ff08b6517980d4998c5"
+              "sha256": "826b465dba6c8e7ac4fc22ace7e0002c55b521cbfe9d47f2d57b1a17b696b08d",
+              "clipboardSha256": "a5d10483c8ffa499e5103823249364ac9763596b0149225ff6334f6530d8f837"
             }
           ],
           "excerptSha256": "e0656873d3f55d7bb27ea235a75c4033e9926c3a03f286d9b1dfb28d5fb84f2e"
@@ -507,8 +507,8 @@
             },
             {
               "name": "go.mod",
-              "sha256": "b3905231bcb252e52f44ae0b24190fd0cb4c407355bc16615dffa00de4cf7012",
-              "clipboardSha256": "c9018acea89cae6b2464371eb1aff1ea7329a0cb60185ff08b6517980d4998c5"
+              "sha256": "826b465dba6c8e7ac4fc22ace7e0002c55b521cbfe9d47f2d57b1a17b696b08d",
+              "clipboardSha256": "a5d10483c8ffa499e5103823249364ac9763596b0149225ff6334f6530d8f837"
             }
           ],
           "excerptSha256": "46b5eb0195de44434d909878e81c354e8402ea19691e4bc507cfbec3a904b041"
@@ -522,8 +522,8 @@
             },
             {
               "name": "go.mod",
-              "sha256": "b3905231bcb252e52f44ae0b24190fd0cb4c407355bc16615dffa00de4cf7012",
-              "clipboardSha256": "c9018acea89cae6b2464371eb1aff1ea7329a0cb60185ff08b6517980d4998c5"
+              "sha256": "826b465dba6c8e7ac4fc22ace7e0002c55b521cbfe9d47f2d57b1a17b696b08d",
+              "clipboardSha256": "a5d10483c8ffa499e5103823249364ac9763596b0149225ff6334f6530d8f837"
             }
           ],
           "excerptSha256": "5389e01680819fa6e7789ef308c0c5c431fb212cd636ebd33fae45072da7081f"
