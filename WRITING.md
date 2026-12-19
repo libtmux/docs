@@ -534,3 +534,10 @@ deployed site or the relevant published port release ever encountered it.
 If they did not, describe the final state and leave intermediate history in
 the commit message. Keep real migration guidance, public deprecations, and
 constraints that still explain required behavior.
+
+A final release entry explains the complete net user-facing delta since the
+previous final release, excluding prereleases (`alpha`, `beta`, `rc`). Fold
+intervening prerelease changes under the final release heading, remove
+superseded prerelease headings, drop prerelease-only churn, and never write a
+promotion stub. See
+[`libtmux/.github` `WRITING.md`](https://github.com/libtmux/.github/blob/main/WRITING.md#changelog-and-release-notes).
