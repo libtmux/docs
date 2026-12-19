@@ -253,6 +253,11 @@ export class Resolver {
         const names = [symbol.name, symbol.name.replace(/\(.*$/, '')]
         // An Elixir function is `run/2`; prose says `run`.
         if (model.port === 'elixir') names.push(symbol.name.replace(/\/\d+$/, ''))
+        // An F# active pattern is named by its cases, `|Found|Printed|TimedOut|`; prose names the case it
+        // matches, `PaneWait.Found`. The partial pattern's `_` is not a case.
+        if (model.port === 'fsharp' && /^\|.+\|$/.test(symbol.name)) {
+          names.push(...symbol.name.split('|').filter((name) => name && name !== '_'))
+        }
         for (const key of new Set(names)) {
           if (!key) continue
           const list = this.byMember.get(key) ?? []
