@@ -6,7 +6,7 @@ export { SymbolIndex, keywordArgument, parameterId, typeParameterId, type LinkTa
 export { boundLabel, parseTypeParameter, parseTypeParameters, typeParameterList, typeParametersOf, withTypeParameterDocs } from './type-params.ts'
 export { tokenizeDoc, docSummaryText, referencesIn, type DocSpan } from './doc/roles.ts'
 export { parsePythonDoc } from './doc/python.ts'
-export { writeInventory, writeInventoryEntries, readInventory, inventoryType, isSymbolEntry, symbolEntries, NON_SYMBOL_ROLES, type InventoryEntry } from './inventory.ts'
+export { writeInventory, writeInventoryEntries, writeTargetCatalog, readInventory, inventoryType, isSymbolEntry, symbolEntries, NON_SYMBOL_ROLES, type InventoryEntry } from './inventory.ts'
 export { targetKey, targetEntries, compatibilityEntries, type InventoryTarget } from './targets.ts'
 export { Resolver, notASymbol, toPath, DEFAULT_TEMPLATES, DEFAULT_PRIMARY_MODULES } from './resolver.ts'
 export type { Resolution, UrlTemplate } from './resolver.ts'

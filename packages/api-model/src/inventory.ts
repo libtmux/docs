@@ -1,3 +1,4 @@
+import { closeSync, openSync, writeSync } from 'node:fs'
 import { gunzipSync, inflateSync, deflateSync } from 'node:zlib'
 import type { ApiModelBase, ApiSymbol, PortSlug, SymbolKind } from './model.ts'
 import { qualifiedNameOf } from './modules.ts'
@@ -150,6 +151,31 @@ const BUILTIN_TYPES = new Set([
   ...['module', 'class', 'function', 'method', 'attribute', 'data'].map((type) => `js:${type}`),
   ...['struct', 'union', 'enum', 'enumerator', 'function', 'member', 'var', 'type', 'macro'].map((type) => `c:${type}`),
 ])
+
+/**
+ * Write `{ ...header, targets }` to `file` with the bytes `JSON.stringify` gives it, and a newline, one target at a time.
+ * The site-wide catalog of every port's targets is longer than the longest string V8 can hold, so it cannot be
+ * stringified whole.
+ */
+export function writeTargetCatalog(file: string, header: Record<string, unknown>, targets: Iterable<object>): void {
+  const head = JSON.stringify(header)
+  const descriptor = openSync(file, 'w')
+  try {
+    let chunk = `${head.slice(0, -1)}${head === '{}' ? '' : ','}"targets":[`
+    let first = true
+    for (const target of targets) {
+      chunk += `${first ? '' : ','}${JSON.stringify(target)}`
+      first = false
+      if (chunk.length >= 1 << 22) {
+        writeSync(descriptor, chunk)
+        chunk = ''
+      }
+    }
+    writeSync(descriptor, `${chunk}]}\n`)
+  } finally {
+    closeSync(descriptor)
+  }
+}
 
 /** Serialize records understood by an unextended Sphinx installation. */
 export function writeInventoryEntries(entries: readonly InventoryEntry[], options: Pick<InventoryOptions, 'project' | 'version'> & { legacyCaseSensitiveLabels?: boolean }): Buffer {
