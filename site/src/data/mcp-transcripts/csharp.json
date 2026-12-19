@@ -1,7 +1,7 @@
 {
   "generated": "scripts/gen-mcp-transcript.mjs",
   "repo": "libtmux/libtmux-dotnet",
-  "revision": "486830df176be8b1881a15c8a3ca65524dcb9fb9",
+  "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
   "sandbox": {
     "tmux": "tmux 3.7c",
     "pytest": "pytest 9.2.0",
@@ -19,7 +19,7 @@
   },
   "serverInfo": {
     "name": "tmux",
-    "version": "0.1.1"
+    "version": "0.1.2"
   },
   "contracts": {
     "create_session": {
@@ -616,7 +616,7 @@
       "content": [
         {
           "type": "text",
-          "text": "{\"paneId\":\"%0\",\"exitStatus\":0,\"timedOut\":false,\"output\":{\"lines\":[\"..                               [100%]\",\"2 passed in 0.01s\"],\"truncated\":false,\"droppedLines\":0,\"droppedBytes\":0},\"elapsedSeconds\":0.48,\"effectiveTimeoutSeconds\":30,\"linesMissed\":false,\"anchorLost\":false,\"started\":true,\"paneExited\":false}"
+          "text": "{\"paneId\":\"%0\",\"exitStatus\":0,\"timedOut\":false,\"output\":{\"lines\":[\"..                               [100%]\",\"2 passed in 0.01s\"],\"truncated\":false,\"droppedLines\":0,\"droppedBytes\":0},\"elapsedSeconds\":0.768,\"effectiveTimeoutSeconds\":30,\"linesMissed\":false,\"anchorLost\":false,\"started\":true,\"paneExited\":false}"
         }
       ],
       "structuredContent": {
@@ -632,7 +632,7 @@
           "droppedLines": 0,
           "droppedBytes": 0
         },
-        "elapsedSeconds": 0.48,
+        "elapsedSeconds": 0.768,
         "effectiveTimeoutSeconds": 30,
         "linesMissed": false,
         "anchorLost": false,
@@ -691,7 +691,7 @@
       "content": [
         {
           "type": "text",
-          "text": "{\"paneId\":\"%1\",\"exitStatus\":0,\"timedOut\":false,\"output\":{\"lines\":[\"2026-01-01 checks started\",\"2026-01-01 checks finished\"],\"truncated\":false,\"droppedLines\":0,\"droppedBytes\":0},\"elapsedSeconds\":0.025,\"effectiveTimeoutSeconds\":30,\"linesMissed\":false,\"anchorLost\":false,\"started\":true,\"paneExited\":false}"
+          "text": "{\"paneId\":\"%1\",\"exitStatus\":0,\"timedOut\":false,\"output\":{\"lines\":[\"2026-01-01 checks started\",\"2026-01-01 checks finished\"],\"truncated\":false,\"droppedLines\":0,\"droppedBytes\":0},\"elapsedSeconds\":0.074,\"effectiveTimeoutSeconds\":30,\"linesMissed\":false,\"anchorLost\":false,\"started\":true,\"paneExited\":false}"
         }
       ],
       "structuredContent": {
@@ -707,7 +707,7 @@
           "droppedLines": 0,
           "droppedBytes": 0
         },
-        "elapsedSeconds": 0.025,
+        "elapsedSeconds": 0.074,
         "effectiveTimeoutSeconds": 30,
         "linesMissed": false,
         "anchorLost": false,

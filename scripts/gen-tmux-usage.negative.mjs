@@ -166,13 +166,13 @@ check('a via that names no revision fails', viaUnnamedRun.code !== 0 && /powersh
 if (existsSync(join(process.env.LIBTMUX_DOCS_CHECKOUT_FSHARP ?? join(homedir(), 'work/libtmux/libtmux-dotnet'), '.git'))) {
   const control = runSource(fixture(), 'fsharp')
   check('the committed F# entries read as cited at the F# revision', control.code === 0, control.out)
-  // The first line the F# new-session entry cited before the C# core was read where F# is pinned.
+  // The first line the F# new-session entry would cite if the C# core were read at the C# model's revision, not where F# is pinned.
   const reviewed = fixture()
   edit(reviewed, 'fsharp', (document) => {
-    document.symbols['LibTmux.FSharp.Server.newSession'].find((candidate) => candidate.command === 'new-session').via.evidence[0] = 'src/LibTmux/Server.Lifecycle.cs:368'
+    document.symbols['LibTmux.FSharp.Server.newSession'].find((candidate) => candidate.command === 'new-session').via.evidence[0] = 'src/LibTmux/Server.Lifecycle.cs:374'
   })
   const reviewedRun = runSource(reviewed, 'fsharp')
-  check('a reviewed core line that is not the one its claim cites fails', reviewedRun.code !== 0 && /Server.Lifecycle.cs:368 where its claim cites src\/LibTmux\/Server.Lifecycle.cs:269/.test(reviewedRun.out), reviewedRun.out)
+  check('a reviewed core line that is not the one its claim cites fails', reviewedRun.code !== 0 && /Server.Lifecycle.cs:374 where its claim cites src\/LibTmux\/Server.Lifecycle.cs:415/.test(reviewedRun.out), reviewedRun.out)
   const scanned = fixture()
   edit(scanned, 'fsharp', (document) => {
     document.symbols['LibTmux.FSharp.Pane.capture'].find((candidate) => candidate.command === 'capture-pane').via.evidence[0] = 'src/LibTmux/Pane.Capture.cs:22'

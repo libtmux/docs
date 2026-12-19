@@ -44,46 +44,6 @@
       ]
     },
     {
-      "port": "csharp",
-      "revision": "4f1b997b2e4aeb604c4184707e49dcd4dea44fef",
-      "owner": "Session",
-      "names": [
-        "CreateWindowAsync"
-      ],
-      "commands": [
-        "display-message"
-      ],
-      "why": "CreateWindowAsync asks display-message to expand a window name only when the request sets SelectExisting. The F# wrapper builds its NewWindowRequest without it, so no F# call sends display-message.",
-      "evidence": [
-        {
-          "at": "src/LibTmux/Session.Lifecycle.cs",
-          "has": [
-            "options.SelectExisting"
-          ],
-          "within": "CreateWindowAsync"
-        },
-        {
-          "at": "src/LibTmux/Session.Lifecycle.cs",
-          "has": [
-            "ExpandWindowNameAsync("
-          ],
-          "within": "CreateWindowAsync"
-        },
-        {
-          "at": "src/LibTmux.FSharp/Hierarchy.fs",
-          "has": [
-            "NewWindowRequest("
-          ]
-        },
-        {
-          "at": "src/LibTmux.FSharp/Hierarchy.fs",
-          "has": [
-            "Environment = environment window.Environment"
-          ]
-        }
-      ]
-    },
-    {
       "port": "ruby",
       "owner": "Pane",
       "names": [
@@ -129,37 +89,6 @@
           "at": "gems/libtmux/lib/libtmux/operations.rb",
           "has": [
             "server.__send__(:require_command_flag, \"copy-mode\", flag, budget: budget)"
-          ]
-        }
-      ]
-    },
-    {
-      "port": "cxx",
-      "owner": "Window",
-      "names": [
-        "select_layout"
-      ],
-      "commands": [
-        "display-message"
-      ],
-      "why": "select_layout probes the running version with display-message only when the layout string needs it (layout_needs_version); a named layout does not.",
-      "evidence": [
-        {
-          "at": "src/layout.cpp",
-          "has": [
-            "if (!sensitive)"
-          ]
-        },
-        {
-          "at": "src/layout.cpp",
-          "has": [
-            "\"display-message\""
-          ]
-        },
-        {
-          "at": "src/entities.cpp",
-          "has": [
-            "detail::validate_layouts("
           ]
         }
       ]

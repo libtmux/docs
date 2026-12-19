@@ -359,8 +359,8 @@
   "csharp": {
     "lang": "csharp",
     "sourceRepository": "libtmux/libtmux-dotnet",
-    "sourceRevision": "8d47af7d89638ad267528ac56897cec67df597f7",
-    "sourceTree": "2ed474899421282b339d0d790d725b88839cfeea",
+    "sourceRevision": "43a15f53c12fcde92760f196a5c3c96829a60954",
+    "sourceTree": "dcd51a058644ab17c40473ddac39ac45b8195f42",
     "program": "app/Program.cs",
     "excerpt": {
       "startLine": 1,
@@ -377,7 +377,7 @@
       {
         "name": "app/Example.csproj",
         "lang": "xml",
-        "code": "<Project Sdk=\"Microsoft.NET.Sdk\">\n  <PropertyGroup>\n    <OutputType>Exe</OutputType>\n    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>\n    <LangVersion>12.0</LangVersion>\n    <Nullable>enable</Nullable>\n    <ImplicitUsings>disable</ImplicitUsings>\n    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>\n    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>\n    <AnalysisLevel>10-recommended</AnalysisLevel>\n  </PropertyGroup>\n  <ItemGroup>\n    <Compile Include=\"Program.cs\" />\n    <PackageReference Include=\"LibTmux\" Version=\"[0.1.1]\" />\n  </ItemGroup>\n</Project>\n"
+        "code": "<Project Sdk=\"Microsoft.NET.Sdk\">\n  <PropertyGroup>\n    <OutputType>Exe</OutputType>\n    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>\n    <LangVersion>12.0</LangVersion>\n    <Nullable>enable</Nullable>\n    <ImplicitUsings>disable</ImplicitUsings>\n    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>\n    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>\n    <AnalysisLevel>10-recommended</AnalysisLevel>\n  </PropertyGroup>\n  <ItemGroup>\n    <Compile Include=\"Program.cs\" />\n    <PackageReference Include=\"LibTmux\" Version=\"[0.1.2]\" />\n  </ItemGroup>\n</Project>\n"
       },
       {
         "name": "app/global.json",
@@ -399,8 +399,8 @@
   "fsharp": {
     "lang": "fsharp",
     "sourceRepository": "libtmux/libtmux-dotnet",
-    "sourceRevision": "8d47af7d89638ad267528ac56897cec67df597f7",
-    "sourceTree": "2ed474899421282b339d0d790d725b88839cfeea",
+    "sourceRevision": "3703b5729c42b90bd8bb0679e8466c2b72110ad5",
+    "sourceTree": "9382080c0cbe24315a0d0b5a1ec5b02f1cc43a51",
     "program": "app/Program.fs",
     "excerpt": {
       "startLine": 1,
@@ -417,7 +417,7 @@
       {
         "name": "app/Example.fsproj",
         "lang": "xml",
-        "code": "<Project Sdk=\"Microsoft.NET.Sdk\">\n  <PropertyGroup>\n    <OutputType>Exe</OutputType>\n    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>\n    <LangVersion>10.0</LangVersion>\n    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>\n    <DisableImplicitFSharpCoreReference>true</DisableImplicitFSharpCoreReference>\n    <DisableImplicitLibraryPacksFolder>true</DisableImplicitLibraryPacksFolder>\n  </PropertyGroup>\n  <ItemGroup>\n    <Compile Include=\"Program.fs\" />\n    <PackageReference Include=\"FSharp.Core\" Version=\"[10.1.303]\" />\n    <PackageReference Include=\"LibTmux.FSharp\" Version=\"[0.1.1]\" />\n  </ItemGroup>\n</Project>\n"
+        "code": "<Project Sdk=\"Microsoft.NET.Sdk\">\n  <PropertyGroup>\n    <OutputType>Exe</OutputType>\n    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>\n    <LangVersion>10.0</LangVersion>\n    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>\n    <DisableImplicitFSharpCoreReference>true</DisableImplicitFSharpCoreReference>\n    <DisableImplicitLibraryPacksFolder>true</DisableImplicitLibraryPacksFolder>\n  </PropertyGroup>\n  <ItemGroup>\n    <Compile Include=\"Program.fs\" />\n    <PackageReference Include=\"FSharp.Core\" Version=\"[10.1.303]\" />\n    <PackageReference Include=\"LibTmux.FSharp\" Version=\"[0.1.4]\" />\n  </ItemGroup>\n</Project>\n"
       },
       {
         "name": "app/global.json",
@@ -439,8 +439,8 @@
   "cxx": {
     "lang": "cpp",
     "sourceRepository": "libtmux/libtmux-cxx",
-    "sourceRevision": "888167d2d908e7f1c0e6969f96c5582edd4ac8f2",
-    "sourceTree": "366f2111c064051a79948de88ab5e2c2fc23a080",
+    "sourceRevision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
+    "sourceTree": "3c44b0a314acfcb679ac645743422415c3f9e0cc",
     "program": "main.cpp",
     "excerpt": {
       "startLine": 1,
@@ -462,7 +462,7 @@
     ],
     "prerequisites": "CMake 3.25+, Clang 18 with matching libc++ development files, C++23, tmux on Linux/macOS",
     "commands": [
-      "# Save the files above at their displayed relative paths.\ngit clone https://github.com/libtmux/libtmux-cxx.git libtmux-source\ngit -C libtmux-source checkout --detach 888167d2d908e7f1c0e6969f96c5582edd4ac8f2\ncmake -S libtmux-source -B library \\\n  -DCMAKE_TOOLCHAIN_FILE=\"$PWD/libtmux-source/cmake/toolchains/clang-libcxx.cmake\" \\\n  -DCMAKE_BUILD_TYPE=Release -DLIBTMUX_BUILD_TESTS=OFF -DLIBTMUX_BUILD_EXAMPLES=OFF \\\n  -DLIBTMUX_BUILD_TESTING_LIBRARY=OFF -DLIBTMUX_CXX_STANDARD=23 \\\n  -DCMAKE_CXX_COMPILER=clang++\ncmake --build library -j 2\ncmake --install library --prefix \"$PWD/prefix\"\ncmake -S . -B build -DCMAKE_PREFIX_PATH=\"$PWD/prefix\" -DCMAKE_CXX_COMPILER=clang++ \\\n  -DCMAKE_CXX_FLAGS=-stdlib=libc++ -DCMAKE_CXX_STANDARD=23\ncmake --build build -j 2\nbuild/api_example"
+      "# Save the files above at their displayed relative paths.\ngit clone https://github.com/libtmux/libtmux-cxx.git libtmux-source\ngit -C libtmux-source checkout --detach aa77ab9ec99ec67347932a3a2de425001b4144c9\ncmake -S libtmux-source -B library \\\n  -DCMAKE_TOOLCHAIN_FILE=\"$PWD/libtmux-source/cmake/toolchains/clang-libcxx.cmake\" \\\n  -DCMAKE_BUILD_TYPE=Release -DLIBTMUX_BUILD_TESTS=OFF -DLIBTMUX_BUILD_EXAMPLES=OFF \\\n  -DLIBTMUX_BUILD_TESTING_LIBRARY=OFF -DLIBTMUX_CXX_STANDARD=23 \\\n  -DCMAKE_CXX_COMPILER=clang++\ncmake --build library -j 2\ncmake --install library --prefix \"$PWD/prefix\"\ncmake -S . -B build -DCMAKE_PREFIX_PATH=\"$PWD/prefix\" -DCMAKE_CXX_COMPILER=clang++ \\\n  -DCMAKE_CXX_FLAGS=-stdlib=libc++ -DCMAKE_CXX_STANDARD=23\ncmake --build build -j 2\nbuild/api_example"
     ],
     "expectedOutput": "session demo\n  window 0:editor: %0 %1\n  window 1:logs: %2\n%1 is in window editor of session demo\n",
     "variants": {

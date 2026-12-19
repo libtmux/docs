@@ -225,7 +225,7 @@ describe('the Core player\'s links', () => {
   // program's helper (lua's tmux), and calls newer than the API model committed in site/src/data/api. A
   // port's own build regenerates its model at the port's head (build-site.sh), where those calls resolve.
   const UNLINKED: Record<string, string[]> = {
-    fsharp: ['Window.rename', 'Window.activePane', 'Session.newWindow', 'Pane.select', 'Window.select', 'Seq.find'],
+    fsharp: ['Seq.find'],
     lua: API_MODELS.lua!.symbols.some((symbol) => (symbol.publicId ?? symbol.id) === 'libtmux.Pane:wait_for_text')
       ? ['tmux'] : ['tmux', 'Pane:wait_for_text'],
     ruby: ['Interactive exchange'],

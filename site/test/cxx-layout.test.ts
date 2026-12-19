@@ -88,12 +88,15 @@ describe('C++ callable layouts', () => {
           spans.filter((span) => (span.link && !span.declaration) || span.keyword).map((span) => `${span.text}|${span.link?.href ?? ''}|${span.keyword ? 'keyword' : ''}|${span.help ? 'help' : ''}`)
         // The unformatted pass links a destructor's class name and the qualified declared name, and a
         // template parameter to any type of the same name; the layout marks those as declarations.
+        // A nested class left in the declared name (`Delivery::get_env` after `Operation<Receiver>::`)
+        // is still a reference, which the layout links on its own.
         let offset = 0
-        const before = references(index.linkType(signature.raw!, symbol, signature).filter((span) => {
+        const before = references(index.linkType(signature.raw!, symbol, signature).flatMap((span) => {
           const start = offset
           offset += span.text.length
           const declared = span.text.endsWith(`::${symbol.name}`) && signature.raw!.startsWith('(', offset)
-          return !(bound.has(span.text) || (symbol.name.startsWith('~') && signature.raw![start - 1] === '~' && span.text === symbol.name.slice(1)) || declared)
+          if (declared) return index.linkType(span.text.slice(0, -`::${symbol.name}`.length), symbol, signature)
+          return bound.has(span.text) || (symbol.name.startsWith('~') && signature.raw![start - 1] === '~' && span.text === symbol.name.slice(1)) ? [] : [span]
         }))
         const after = references(signatureSpans(layouts.get(signature)!, index, symbol, signature))
         expect(after, symbol.id).toEqual(before)
@@ -112,9 +115,10 @@ describe('C++ callable layouts', () => {
         const spans = signatureSpans(layout, index, symbol, signature)
         expect(spans.map((span) => span.text).join(''), symbol.id).toBe(layout.text)
         expect(spans.filter((span) => span.declarationName).map((span) => span.text), symbol.id).toEqual([symbol.name])
-        // Unnamed parameters keep the model's spelling of their type, which is never an identifier.
+        // Unnamed parameters keep the model's spelling of their type and no type of their own; a
+        // by-value one (`CommandRequest`) is an identifier all the same.
         expect(spans.filter((span) => span.link?.href.startsWith('#')).map((span) => span.text), symbol.id)
-          .toEqual(signature.params.map((param) => param.name).filter((name) => /^\w+$/.test(name)))
+          .toEqual(signature.params.filter((param) => param.type !== undefined).map((param) => param.name).filter((name) => /^\w+$/.test(name)))
       }
     }
   })
@@ -129,10 +133,13 @@ describe('C++ callable layouts', () => {
       '[[nodiscard]] static expected<Server, CommandFailure>\nat_socket_path(Path&& path, CommandObserver observer = {},\n               ExecutionPolicy policy = {});')
     expect(layout.failures).toEqual([])
     expect(layout.text.split('\n').map((line) => line.length).every((length) => length <= 60)).toBe(true)
-    const spans = signatureSpans(layout, index, symbol, signature)
+    // An unrelated type called Path, which a template parameter must not reach. The model held one
+    // (libtmux::test::SocketMode::Path) until 0.1.2 renamed it, so the index is given its own.
+    const unrelated = { id: 'libtmux::Path', name: 'Path', kind: 'class', modifiers: [], signatures: [], source: { file: 'probe.hpp' }, slug: 'libtmux-path' } as ApiSymbol
+    const withPath = new SymbolIndex([...model.symbols, unrelated], (entry) => `/${entry.slug}/`, 'cxx')
+    expect(withPath.linkType('Path', modelSymbol('libtmux::Server')).find((span) => span.text === 'Path')?.link?.href).toBe('/libtmux-path/')
+    const spans = signatureSpans(layout, withPath, symbol, signature)
     expect(spans.filter((span) => span.link?.href.startsWith('#')).map((span) => span.text)).toEqual(['path', 'observer', 'policy'])
-    // The model also holds an unrelated type called Path; a template parameter must not reach it.
-    expect(model.symbols.some((entry) => entry.name === 'Path')).toBe(true)
     const bound = spans.filter((span) => span.text === 'Path')
     expect(bound).toHaveLength(3)
     // They link to the template's own declaration, not to that type, and are not runtime parameters.
