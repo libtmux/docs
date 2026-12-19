@@ -55,10 +55,14 @@ export interface ExitEvidence {
   contains: Alternatives
 }
 
+/** The events the showcase can claim a step runs on. */
+const CLAIMABLE = ['pull_request', 'push'] as const
+type ClaimedEvent = (typeof CLAIMABLE)[number]
+
 type MatrixCell = Readonly<Record<string, string>>
 /** A cell as the plan wrote it. A list value, such as a group's modules, holds one item per run. */
 type MatrixRow = Readonly<Record<string, string | readonly string[]>>
-type MatrixEvents = Readonly<Partial<Record<'pull_request' | 'push', readonly MatrixRow[]>>>
+type MatrixEvents = Readonly<Partial<Record<ClaimedEvent, readonly MatrixRow[]>>>
 
 interface MatrixProof {
   revision: string
@@ -106,6 +110,15 @@ export interface CapabilityEntry {
      * the command in that item's directory, which `where` names.
      */
     matrix?: { output: string; cell: MatrixCell; axis?: string }
+    /**
+     * The events the check proves the step runs on, when the job is gated on
+     * what changed: `["push"]` for a job that a path filter or a plan can skip
+     * on a pull request. The workflow must trigger on each with no path or
+     * type filter, and the job's `if` must be true on each, read by
+     * `gateHolds`. Without it, the job's only `if` may be a plan flag, and a
+     * planned matrix must hold the cell on push and pull_request both.
+     */
+    events?: readonly ClaimedEvent[]
   }
   /** Why a wrong exit status or missing expected output fails the CI run. At least one. */
   checkedBy: readonly ExitEvidence[]
@@ -155,6 +168,10 @@ export function validateCapability(entry: Partial<CapabilityEntry>): string[] {
   for (const item of entry.checkedBy ?? []) if (blank(item.file) || blank(item.contains)) problems.push('records evidence with no file or text')
   if (entry.tmux !== undefined && !/^\d+\.\d+[a-z]?\+?$/.test(entry.tmux)) problems.push('expected an exact tmux release such as 3.8 or a minimum such as 3.8+')
   if (entry.ci?.planOutput !== undefined && !/^[A-Za-z_][\w-]*$/.test(entry.ci.planOutput)) problems.push('names a plan output that is not a workflow output name')
+  const events = entry.ci?.events
+  if (events !== undefined && (!events.includes('push') || new Set(events).size !== events.length || events.some((event) => !CLAIMABLE.includes(event)))) {
+    problems.push('claims CI events other than push, or push and pull_request')
+  }
   return problems
 }
 
@@ -374,9 +391,10 @@ export function workflowStep(workflow: string, ci: CapabilityEntry['ci'], events
   const lines = workflow.replaceAll('\r', '').split('\n')
   const job = jobLines(lines, ci.job)
   if (!job) return false
+  if (ci.events && !ci.events.every((event) => triggered(lines, event))) return false
   // A job that may not run, or may fail without failing the workflow, proves nothing.
-  if (job.some((line) => mayNotRun(line) && !plannedRun(lines, job, line, ci))) return false
-  const planned = ci.matrix && plannedMatrixCell(lines, job, ci.job, ci.matrix, events)
+  if (job.some((line) => mayNotRun(line) && !plannedRun(lines, job, line, ci) && !gateHolds(lines, job, line, ci))) return false
+  const planned = ci.matrix && plannedMatrixCell(lines, job, ci.job, ci.matrix, ci.events ?? CLAIMABLE, events)
   if (ci.matrix && !planned) return false
   // Each item of a planned list is a directory the step visits, which the caption names.
   if (planned && planned.each.some(({ value }) => ci.directory !== undefined || ci.where !== value)) return false
@@ -545,33 +563,124 @@ function matrixSource(job: string[], axis?: string): { plan: string, output: str
 
 /**
  * A comparison on a matrix value is useful only with a cell the required
- * producer actually plans for both normal CI events. `cell` is what a step
- * condition may test, absent for an axis, whose values sit under the axis
- * key; `each` lists the cell values found in a planned list.
+ * producer actually plans for every event the entry claims, push and
+ * pull_request unless it names its own. `cell` is what a step condition may
+ * test, absent for an axis, whose values sit under the axis key; `each` lists
+ * the cell values found in a planned list.
  */
 function plannedMatrixCell(
-  lines: string[], job: string[], name: string, matrix: NonNullable<CapabilityEntry['ci']['matrix']>, events?: MatrixEvents,
+  lines: string[], job: string[], name: string, matrix: NonNullable<CapabilityEntry['ci']['matrix']>,
+  claimed: readonly ClaimedEvent[], events?: MatrixEvents,
 ): { cell?: MatrixCell, each: { axis: string, key: string, value: string }[] } | undefined {
   const keys = Object.entries(matrix.cell)
   const source = matrixSource(job, matrix.axis)
   if (!keys.length || !source || source.output !== matrix.output || !publishesPlanOutput(lines, job, name, source.plan, source.output)) return undefined
-  const on = lines.findIndex((line) => /^on:\s*$/.test(line))
-  if (on < 0) return undefined
-  const eventLines = lines.slice(on + 1)
-  const eventEnd = eventLines.findIndex((line) => /^[^\s#]/.test(line))
-  const triggers = eventLines.slice(0, eventEnd < 0 ? undefined : eventEnd)
   // Outside an axis a list is not a value a step condition can compare, so only a string matches.
   const holds = (found: string | readonly string[] | undefined, value: string) =>
     found === value || (matrix.axis !== undefined && Array.isArray(found) && found.includes(value))
-  const covered = (['pull_request', 'push'] as const).every((event) =>
-    triggers.some((line) => new RegExp(`^ {2}${event}:`).test(line))
-      && events?.[event]?.some((row) => keys.every(([key, value]) => holds(row[key], value))),
+  const covered = claimed.every((event) =>
+    triggered(lines, event) && events?.[event]?.some((row) => keys.every(([key, value]) => holds(row[key], value))),
   )
   if (!covered) return undefined
   if (matrix.axis === undefined) return { cell: matrix.cell, each: [] }
   const axis = matrix.axis
-  const listed = (key: string) => (['pull_request', 'push'] as const).some((event) => events?.[event]?.some((row) => Array.isArray(row[key])))
+  const listed = (key: string) => claimed.some((event) => events?.[event]?.some((row) => Array.isArray(row[key])))
   return { each: keys.filter(([key]) => listed(key)).map(([key, value]) => ({ axis, key, value })) }
+}
+
+/**
+ * Whether the workflow runs on every `event` its trigger allows: the event is a key under `on:`, with no `paths`,
+ * `paths-ignore`, `branches-ignore` or `types` filter that could skip one. `branches` and `tags` only say which pushes.
+ */
+function triggered(lines: string[], event: ClaimedEvent): boolean {
+  const on = lines.findIndex((line) => /^on:\s*$/.test(line))
+  if (on < 0) return false
+  const eventLines = lines.slice(on + 1)
+  const eventEnd = eventLines.findIndex((line) => /^[^\s#]/.test(line))
+  const triggers = eventLines.slice(0, eventEnd < 0 ? undefined : eventEnd)
+  const start = triggers.findIndex((line) => new RegExp(`^ {2}${event}:`).test(line))
+  if (start < 0) return false
+  const rest = triggers.slice(start + 1)
+  const end = rest.findIndex((line) => /^ {0,2}[^\s#]/.test(line))
+  return !rest.slice(0, end < 0 ? undefined : end).some((line) => /^\s+(?:paths|paths-ignore|branches-ignore|types):/.test(line))
+}
+
+type Truth = boolean | undefined
+
+/**
+ * Whether a job-level `if` is true on every event the entry claims, as GitHub
+ * reads it. It may compare `github.event_name` with a string, and test
+ * `needs.<job>.result == 'success'` of a job it needs, since every job it
+ * needs must always run and a failure there fails the run. `&&`, `||`,
+ * parentheses and `!` before a parenthesis combine them. Any other term is
+ * unknown, so `needs.changes.outputs.ocaml == 'true'` proves nothing on a
+ * pull request, and a condition unknown on a claimed event fails the check.
+ */
+function gateHolds(lines: string[], job: string[], condition: string, ci: CapabilityEntry['ci']): boolean {
+  const written = /^ {4}if:\s*(.+)$/.exec(stripComment(condition).trimEnd())?.[1]
+  if (!ci.events || written === undefined || /^[|>]/.test(written)) return false
+  const needed = neededJobs(job)
+  if (!needed.every((name) => name !== ci.job && alwaysRuns(lines, name, new Set([ci.job])))) return false
+  const expression = written.trim().replace(/^\$\{\{\s*([\s\S]*?)\s*\}\}$/, '$1')
+  return ci.events.every((event) => evaluate(expression, event, needed) === true)
+}
+
+/** A GitHub expression's truth on one event, undefined when a term is unknown or the text is not one the reader parses. */
+function evaluate(expression: string, event: ClaimedEvent, needed: readonly string[]): Truth {
+  const tokens = expression.match(/'(?:[^']|'')*'|&&|\|\||==|!=|[!()]|[A-Za-z_][\w.-]*|\S/g) ?? []
+  let at = 0
+  const fail = (): never => { throw new SyntaxError(expression) }
+  const value = (token: string): string | undefined => {
+    if (token.startsWith("'")) return token.slice(1, -1).replaceAll("''", "'")
+    if (token === 'github.event_name') return event
+    const result = /^needs\.([\w-]+)\.result$/.exec(token)
+    return result && needed.includes(result[1]!) ? 'success' : undefined
+  }
+  const operand = (): string => {
+    const token = tokens[at++]
+    return token !== undefined && /^(?:'|[A-Za-z_])/.test(token) ? token : fail()
+  }
+  const primary = (): Truth => {
+    if (tokens[at] === '(' || (tokens[at] === '!' && tokens[at + 1] === '(')) {
+      const negated = tokens[at] === '!'
+      at += negated ? 2 : 1
+      const inner = or()
+      if (tokens[at++] !== ')') fail()
+      return negated && inner !== undefined ? !inner : inner
+    }
+    const left = operand()
+    // A function call such as always() is no term the reader knows.
+    if (tokens[at] === '(') fail()
+    if (tokens[at] !== '==' && tokens[at] !== '!=') return left === 'true' ? true : left === 'false' ? false : undefined
+    const equal = tokens[at++] === '=='
+    const [a, b] = [value(left), value(operand())]
+    // GitHub compares strings without regard to case.
+    return a === undefined || b === undefined ? undefined : (a.toLowerCase() === b.toLowerCase()) === equal
+  }
+  const and = (): Truth => {
+    let truth = primary()
+    while (tokens[at] === '&&') {
+      at++
+      const next = primary()
+      truth = truth === false || next === false ? false : truth === true && next === true ? true : undefined
+    }
+    return truth
+  }
+  const or = (): Truth => {
+    let truth = and()
+    while (tokens[at] === '||') {
+      at++
+      const next = and()
+      truth = truth === true || next === true ? true : truth === false && next === false ? false : undefined
+    }
+    return truth
+  }
+  try {
+    const truth = or()
+    return at === tokens.length ? truth : undefined
+  } catch {
+    return undefined
+  }
 }
 
 /**
