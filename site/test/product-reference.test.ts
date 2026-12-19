@@ -87,9 +87,10 @@ describe('product declaration trees', () => {
   })
 
   it('groups Julia extension functions by their declaring module without inventing module pages', () => {
-    // The namespaces sit inside the section that holds them.
+    // The namespaces sit inside the section that holds them. A method on a private type is listed
+    // with the function it extends, as the transports' ModelContextProtocol methods are.
     const tree = productApiNavigation(API_MODELS.julia, 'mcp', 'latest').flatMap((section) => section.type === 'group' ? section.items : [])
-    for (const [name, functions] of [['Base', ['close', 'isopen', 'show', 'showerror']],
+    for (const [name, functions] of [['Base', ['close', 'getindex', 'IndexStyle', 'isopen', 'show', 'showerror', 'size']],
       ['ModelContextProtocol', ['close', 'is_connected', 'read_message', 'write_message']]] as const) {
       const group = tree.find((item) => item.label === name)
       expect(group?.type).toBe('group')
