@@ -629,6 +629,12 @@ const OVERRIDES: Record<string, { unsettled?: Record<string, string> }> = {
       'LibTmux.Value': 'checked values shared by windows, panes and layout; each type sits with its object',
     },
   },
+  elixir: {
+    unsettled: {
+      LibTmux: 'facade module spanning the task buckets; the functions it delegates to have their own placements',
+      'LibTmux.Program': 'a terminal program on a private server of its own; its functions and result types are listed on its page, and the struct has no bucket of its own',
+    },
+  },
   erlang: {
     unsettled: {
       tmux_program: 'a terminal program on a private server of its own; its functions and result types are listed on its page, and the module has no bucket of its own',
@@ -927,6 +933,8 @@ const LANGUAGE_PLACEMENTS: Record<string, Record<string, string[]>> = {
   },
   // Elixir's modules are named for what they do rather than for a tmux object.
   elixir: {
+    // Settings lists the option and hook tables of each tmux release.
+    options: ['LibTmux.Settings'],
     queries: ['Selection', 'Schema', 'Wire'].map((name) => `LibTmux.${name}`),
     formats: ['LibTmux.Codec'],
     commands: ['Operation', 'Deadline'].map((name) => `LibTmux.${name}`),
