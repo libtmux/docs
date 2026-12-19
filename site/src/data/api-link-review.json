@@ -671,6 +671,16 @@
       "heading": "io.github.libtmux:libtmux"
     },
     {
+      "label": "javadoc.io",
+      "url": "https://javadoc.io/doc/io.github.libtmux/libtmux-kotlin",
+      "heading": "io.github.libtmux:libtmux-kotlin"
+    },
+    {
+      "label": "javadoc.io",
+      "url": "https://javadoc.io/doc/io.github.libtmux/libtmux-scala_3",
+      "heading": "io.github.libtmux:libtmux-scala_3"
+    },
+    {
       "label": "Kotlin classes",
       "url": "https://kotlinlang.org/docs/classes.html",
       "heading": "Classes"

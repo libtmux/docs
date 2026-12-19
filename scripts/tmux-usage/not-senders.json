@@ -3818,6 +3818,44 @@
       ]
     },
     {
+      "port": "scala",
+      "owner": "Server",
+      "names": [
+        "start"
+      ],
+      "commands": [
+        "start-server"
+      ],
+      "kind": "other-command",
+      "why": "Server.start calls Java's Server.start, which runs the tmux server process itself with -D and never sends tmux's start-server command.",
+      "evidence": [
+        {
+          "at": "libtmux-scala/src/main/scala/io/github/libtmux/scaladsl/Server.scala",
+          "has": [
+            "JavaServer.start(launch)"
+          ]
+        },
+        {
+          "at": "libtmux-scala-cats/src/main/scala/io/github/libtmux/scaladsl/cats/Server.scala",
+          "has": [
+            "direct.Server.start(launch)"
+          ]
+        },
+        {
+          "at": "libtmux/src/main/java/io/github/libtmux/PrivateDaemon.java",
+          "has": [
+            "command.add(2, \"-D\");"
+          ]
+        },
+        {
+          "at": "libtmux/src/main/java/io/github/libtmux/PrivateDaemon.java",
+          "has": [
+            "new ProcessBuilder(daemonCommand(config))"
+          ]
+        }
+      ]
+    },
+    {
       "port": "swift",
       "owner": "Server",
       "names": [
