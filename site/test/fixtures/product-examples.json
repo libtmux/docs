@@ -4,7 +4,7 @@
     {
       "port": "ts",
       "language": "typescript",
-      "sourceRevision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
+      "sourceRevision": "4739ae12ee6538429c0999ade354fe021e5594c8",
       "sourceRepository": "libtmux/libtmux-ts",
       "files": [
         {
@@ -13,13 +13,13 @@
         },
         {
           "name": "package.json",
-          "sha256": "ef665aaab2bd82b30e0446300febcb0ba3a53a9b7877245caedd5618c96702db"
+          "sha256": "311ccd6260f0b48b7a5fdfebdd29c9249466862bc3e50a3942626d915a7c812a"
         }
       ],
       "toolchain": [
         "Bun 1.4.5",
-        "libtmux 0.1.8",
-        "@libtmux/workspace 0.1.8"
+        "libtmux 0.1.9",
+        "@libtmux/workspace 0.1.9"
       ],
       "tmux": [
         "3.3a",
@@ -35,7 +35,7 @@
     {
       "port": "ts",
       "language": "typescript",
-      "sourceRevision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
+      "sourceRevision": "4739ae12ee6538429c0999ade354fe021e5594c8",
       "sourceRepository": "libtmux/libtmux-ts",
       "files": [
         {
@@ -44,13 +44,13 @@
         },
         {
           "name": "package.json",
-          "sha256": "95018ce58c9ffeec70cc3743da9fe7f992081a9205f48719fcf36c06f4690884"
+          "sha256": "132fb87db41a79cf9f41ea98f1d4a437602e6ef9083085e04eea80be3ebfa3ae"
         }
       ],
       "toolchain": [
         "Bun 1.4.5",
-        "libtmux 0.1.8",
-        "@libtmux/mcp 0.1.8"
+        "libtmux 0.1.9",
+        "@libtmux/mcp 0.1.9"
       ],
       "tmux": [
         "3.3a",

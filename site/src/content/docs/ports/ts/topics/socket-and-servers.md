@@ -34,7 +34,7 @@ A server handle does not prove that the target server is running. Use a liveness
 check when your program needs to distinguish a live server from an unavailable
 socket:
 
-`Server.isAlive` returns a promise of a boolean. `Server.raiseIfDead`
+`Server.isAlive` returns a promise of a boolean. `Server.checkAlive`
 throws when the server is unavailable and retains the reason reported by tmux.
 
 ```typescript
@@ -43,7 +43,7 @@ if (await server.isAlive()) {
 }
 ```
 
-`isAlive()` returns a boolean. Use `raiseIfDead()` when you need failure details.
+`isAlive()` returns a boolean. Use `checkAlive()` when you need failure details.
 
 ## Killing a server, and telling two apart
 

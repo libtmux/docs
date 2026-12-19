@@ -705,6 +705,8 @@ const OVERRIDES: Record<string, { unsettled?: Record<string, string> }> = {
       'types.NonZeroDigit': 'numeric literal types for tmux indices',
       'types.ZeroToNinetyNine': 'numeric literal types for tmux indices',
       'types.isTmuxName': 'tmux name validation; used by every entity, owned by none',
+      'types.TmuxName': 'tmux name validation; used by every entity, owned by none',
+      'lifecycle.DistributiveOmit': 'unexported type helper in the findOrCreateWindow signature; no tmux object of its own',
     },
   },
   rs: {
@@ -1046,8 +1048,8 @@ const LANGUAGE_PLACEMENTS: Record<string, Record<string, string[]>> = {
   ts: {
     // A journal records what a Server's observer or an event subscription reports.
     server: ['activity_journal.ActivityJournal', 'activity_journal.Activity', 'activity_journal.JournalEntry'],
-    pane: ['pane_tail.ParsedCursor', 'shell-command.ShellDialect', 'shell-command.FramedSettlement',
-      'shell-command.TranscriptRead', 'shell-command.ShellStop', 'types.TextLocation', 'types.TextLocatorObservation',
+    pane: ['pane_tail.ParsedCursor', 'shell_command.ShellDialect', 'shell_command.FramedSettlement',
+      'shell_command.TranscriptRead', 'shell_command.ShellStop', 'types.TextLocation', 'types.TextLocatorObservation',
       'types.TextLocatorResultBase'],
     capabilities: ['types.WorkaroundId', 'types.WorkaroundRecord', 'types.WorkaroundAvailability'],
     hooks: ['types.UserEventName', 'types.ArmedEventWait'],

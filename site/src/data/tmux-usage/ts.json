@@ -94,15 +94,15 @@
   ],
   "port": "ts",
   "repo": "libtmux/libtmux-ts",
-  "revision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
+  "revision": "4739ae12ee6538429c0999ade354fe021e5594c8",
   "schemaVersion": 1,
   "symbols": {
     "client.Client.detach": [
       {
         "command": "detach-client",
         "evidence": [
-          "packages/libtmux/src/_internal/operations/shell.ts:259",
-          "packages/libtmux/src/client.ts:97"
+          "packages/libtmux/src/_internal/operations/shell.ts:245",
+          "packages/libtmux/src/client.ts:95"
         ],
         "scope": null
       }
@@ -111,8 +111,8 @@
       {
         "command": "switch-client",
         "evidence": [
-          "packages/libtmux/src/_internal/operations/shell.ts:268",
-          "packages/libtmux/src/client.ts:109"
+          "packages/libtmux/src/_internal/operations/shell.ts:254",
+          "packages/libtmux/src/client.ts:107"
         ],
         "scope": null
       }
@@ -188,10 +188,10 @@
         "command": "list-panes",
         "evidence": [
           "packages/libtmux/src/_internal/operations/acquire.ts:34",
-          "packages/libtmux/src/_internal/operations/acquire.ts:86",
-          "packages/libtmux/src/_internal/operations/acquire.ts:165",
+          "packages/libtmux/src/_internal/operations/acquire.ts:153",
+          "packages/libtmux/src/_internal/operations/acquire.ts:247",
           "packages/libtmux/src/_internal/operations/refreshed.ts:96",
-          "packages/libtmux/src/lifecycle.ts:817"
+          "packages/libtmux/src/lifecycle.ts:816"
         ],
         "reviewed": true,
         "scope": "server"
@@ -199,7 +199,7 @@
       {
         "command": "set-option",
         "evidence": [
-          "packages/libtmux/src/lifecycle.ts:840"
+          "packages/libtmux/src/lifecycle.ts:839"
         ],
         "scope": null
       },
@@ -208,10 +208,10 @@
         "evidence": [
           "packages/libtmux/src/lifecycle.ts:392",
           "packages/libtmux/src/lifecycle.ts:385",
-          "packages/libtmux/src/_internal/operations/plans.ts:156",
-          "packages/libtmux/src/_internal/operations/plans.ts:233",
-          "packages/libtmux/src/lifecycle.ts:814",
-          "packages/libtmux/src/lifecycle.ts:833"
+          "packages/libtmux/src/_internal/operations/plans.ts:151",
+          "packages/libtmux/src/_internal/operations/plans.ts:224",
+          "packages/libtmux/src/lifecycle.ts:813",
+          "packages/libtmux/src/lifecycle.ts:832"
         ],
         "reviewed": true,
         "scope": null,
@@ -223,11 +223,11 @@
         "command": "list-sessions",
         "evidence": [
           "packages/libtmux/src/_internal/operations/acquire.ts:32",
-          "packages/libtmux/src/_internal/operations/acquire.ts:86",
-          "packages/libtmux/src/_internal/operations/acquire.ts:165",
-          "packages/libtmux/src/_internal/operations/snapshot.ts:53",
-          "packages/libtmux/src/server.ts:715",
-          "packages/libtmux/src/lifecycle.ts:719"
+          "packages/libtmux/src/_internal/operations/acquire.ts:153",
+          "packages/libtmux/src/_internal/operations/acquire.ts:247",
+          "packages/libtmux/src/_internal/operations/snapshot.ts:54",
+          "packages/libtmux/src/server.ts:664",
+          "packages/libtmux/src/lifecycle.ts:716"
         ],
         "reviewed": true,
         "scope": null
@@ -238,9 +238,9 @@
           "packages/libtmux/src/lifecycle.ts:392",
           "packages/libtmux/src/lifecycle.ts:385",
           "packages/libtmux/src/_internal/operations/plans.ts:82",
-          "packages/libtmux/src/_internal/operations/plans.ts:183",
-          "packages/libtmux/src/lifecycle.ts:715",
-          "packages/libtmux/src/lifecycle.ts:731"
+          "packages/libtmux/src/_internal/operations/plans.ts:174",
+          "packages/libtmux/src/lifecycle.ts:712",
+          "packages/libtmux/src/lifecycle.ts:728"
         ],
         "reviewed": true,
         "scope": null,
@@ -252,10 +252,10 @@
         "command": "list-windows",
         "evidence": [
           "packages/libtmux/src/_internal/operations/acquire.ts:33",
-          "packages/libtmux/src/_internal/operations/acquire.ts:86",
-          "packages/libtmux/src/_internal/operations/acquire.ts:165",
+          "packages/libtmux/src/_internal/operations/acquire.ts:153",
+          "packages/libtmux/src/_internal/operations/acquire.ts:247",
           "packages/libtmux/src/_internal/operations/refreshed.ts:96",
-          "packages/libtmux/src/lifecycle.ts:759"
+          "packages/libtmux/src/lifecycle.ts:758"
         ],
         "reviewed": true,
         "scope": "server"
@@ -265,10 +265,10 @@
         "evidence": [
           "packages/libtmux/src/lifecycle.ts:392",
           "packages/libtmux/src/lifecycle.ts:385",
-          "packages/libtmux/src/_internal/operations/plans.ts:125",
-          "packages/libtmux/src/_internal/operations/plans.ts:209",
-          "packages/libtmux/src/lifecycle.ts:756",
-          "packages/libtmux/src/lifecycle.ts:769"
+          "packages/libtmux/src/_internal/operations/plans.ts:123",
+          "packages/libtmux/src/_internal/operations/plans.ts:200",
+          "packages/libtmux/src/lifecycle.ts:755",
+          "packages/libtmux/src/lifecycle.ts:768"
         ],
         "reviewed": true,
         "scope": null,
@@ -296,7 +296,7 @@
           "packages/libtmux/src/_internal/support/versions.ts:250",
           "packages/libtmux/src/_internal/support/versions.ts:262",
           "packages/libtmux/src/_internal/operations/command.ts:201",
-          "packages/libtmux/src/server.ts:1296",
+          "packages/libtmux/src/server.ts:1245",
           "packages/mcp/src/startup.ts:102",
           "packages/mcp/src/server.ts:235"
         ],
@@ -309,9 +309,9 @@
       {
         "command": "capture-pane",
         "evidence": [
-          "packages/libtmux/src/_internal/operations/pane_io.ts:113",
-          "packages/libtmux/src/_internal/operations/pane_io.ts:113",
-          "packages/libtmux/src/_internal/operations/pane_io.ts:81",
+          "packages/libtmux/src/_internal/operations/pane_io.ts:111",
+          "packages/libtmux/src/_internal/operations/pane_io.ts:111",
+          "packages/libtmux/src/_internal/operations/pane_io.ts:79",
           "packages/libtmux/src/pane_set.ts:144"
         ],
         "scope": null
@@ -321,7 +321,7 @@
       {
         "command": "send-keys",
         "evidence": [
-          "packages/libtmux/src/_internal/operations/pane_io.ts:70",
+          "packages/libtmux/src/_internal/operations/pane_io.ts:68",
           "packages/libtmux/src/pane_set.ts:172"
         ],
         "scope": null
@@ -331,8 +331,8 @@
       {
         "command": "break-pane",
         "evidence": [
-          "packages/libtmux/src/_internal/operations/shell.ts:167",
-          "packages/libtmux/src/pane.ts:977"
+          "packages/libtmux/src/_internal/operations/shell.ts:159",
+          "packages/libtmux/src/pane.ts:944"
         ],
         "scope": null
       }
@@ -341,10 +341,10 @@
       {
         "command": "capture-pane",
         "evidence": [
-          "packages/libtmux/src/_internal/operations/pane_io.ts:113",
-          "packages/libtmux/src/_internal/operations/pane_io.ts:81",
-          "packages/libtmux/src/_internal/operations/pane_io.ts:104",
-          "packages/libtmux/src/pane.ts:433"
+          "packages/libtmux/src/_internal/operations/pane_io.ts:111",
+          "packages/libtmux/src/_internal/operations/pane_io.ts:79",
+          "packages/libtmux/src/_internal/operations/pane_io.ts:102",
+          "packages/libtmux/src/pane.ts:428"
         ],
         "reviewed": true,
         "scope": null
@@ -354,10 +354,10 @@
       {
         "command": "capture-pane",
         "evidence": [
-          "packages/libtmux/src/_internal/operations/pane_io.ts:452",
-          "packages/libtmux/src/_internal/operations/pane_io.ts:431",
-          "packages/libtmux/src/_internal/operations/pane_io.ts:81",
-          "packages/libtmux/src/pane.ts:454"
+          "packages/libtmux/src/_internal/operations/pane_io.ts:450",
+          "packages/libtmux/src/_internal/operations/pane_io.ts:429",
+          "packages/libtmux/src/_internal/operations/pane_io.ts:79",
+          "packages/libtmux/src/pane.ts:449"
         ],
         "reviewed": true,
         "scope": null,
@@ -366,16 +366,16 @@
       {
         "command": "if-shell",
         "evidence": [
-          "packages/libtmux/src/_internal/operations/pane_io.ts:452",
-          "packages/libtmux/src/pane.ts:454"
+          "packages/libtmux/src/_internal/operations/pane_io.ts:450",
+          "packages/libtmux/src/pane.ts:449"
         ],
         "scope": null
       },
       {
         "command": "run-shell",
         "evidence": [
-          "packages/libtmux/src/_internal/operations/pane_io.ts:452",
-          "packages/libtmux/src/pane.ts:454"
+          "packages/libtmux/src/_internal/operations/pane_io.ts:450",
+          "packages/libtmux/src/pane.ts:449"
         ],
         "scope": null
       }
@@ -386,7 +386,7 @@
         "evidence": [
           "packages/libtmux/src/_internal/operations/pane_cells.ts:230",
           "packages/libtmux/src/_internal/operations/pane_cells.ts:238",
-          "packages/libtmux/src/pane.ts:635"
+          "packages/libtmux/src/pane.ts:630"
         ],
         "reviewed": true,
         "scope": null,
@@ -396,7 +396,7 @@
         "command": "if-shell",
         "evidence": [
           "packages/libtmux/src/_internal/operations/pane_cells.ts:230",
-          "packages/libtmux/src/pane.ts:635"
+          "packages/libtmux/src/pane.ts:630"
         ],
         "scope": null
       }
@@ -405,10 +405,10 @@
       {
         "command": "capture-pane",
         "evidence": [
-          "packages/libtmux/src/_internal/operations/pane_io.ts:250",
-          "packages/libtmux/src/_internal/operations/pane_io.ts:250",
-          "packages/libtmux/src/_internal/operations/pane_io.ts:81",
-          "packages/libtmux/src/pane.ts:609"
+          "packages/libtmux/src/_internal/operations/pane_io.ts:248",
+          "packages/libtmux/src/_internal/operations/pane_io.ts:248",
+          "packages/libtmux/src/_internal/operations/pane_io.ts:79",
+          "packages/libtmux/src/pane.ts:604"
         ],
         "scope": null
       }
@@ -417,8 +417,8 @@
       {
         "command": "choose-buffer",
         "evidence": [
-          "packages/libtmux/src/_internal/operations/interactive.ts:83",
-          "packages/libtmux/src/pane.ts:1080"
+          "packages/libtmux/src/_internal/operations/interactive.ts:81",
+          "packages/libtmux/src/pane.ts:1047"
         ],
         "scope": null
       }
@@ -427,8 +427,8 @@
       {
         "command": "choose-tree",
         "evidence": [
-          "packages/libtmux/src/_internal/operations/interactive.ts:69",
-          "packages/libtmux/src/pane.ts:1062"
+          "packages/libtmux/src/_internal/operations/interactive.ts:67",
+          "packages/libtmux/src/pane.ts:1029"
         ],
         "scope": null
       }
@@ -437,8 +437,8 @@
       {
         "command": "clear-history",
         "evidence": [
-          "packages/libtmux/src/_internal/operations/pane_io.ts:274",
-          "packages/libtmux/src/pane.ts:778"
+          "packages/libtmux/src/_internal/operations/pane_io.ts:272",
+          "packages/libtmux/src/pane.ts:745"
         ],
         "scope": null
       }
@@ -447,8 +447,8 @@
       {
         "command": "customize-mode",
         "evidence": [
-          "packages/libtmux/src/_internal/operations/interactive.ts:104",
-          "packages/libtmux/src/pane.ts:1130"
+          "packages/libtmux/src/_internal/operations/interactive.ts:102",
+          "packages/libtmux/src/pane.ts:1097"
         ],
         "scope": null
       }
@@ -458,7 +458,7 @@
         "command": "display-menu",
         "evidence": [
           "packages/libtmux/src/_internal/operations/interactive.ts:50",
-          "packages/libtmux/src/pane.ts:1042"
+          "packages/libtmux/src/pane.ts:1009"
         ],
         "scope": null
       }
@@ -468,7 +468,7 @@
         "command": "display-message",
         "evidence": [
           "packages/libtmux/src/_internal/operations/shell.ts:71",
-          "packages/libtmux/src/pane.ts:923"
+          "packages/libtmux/src/pane.ts:890"
         ],
         "scope": null
       }
@@ -478,7 +478,7 @@
         "command": "display-popup",
         "evidence": [
           "packages/libtmux/src/_internal/operations/interactive.ts:19",
-          "packages/libtmux/src/pane.ts:1029"
+          "packages/libtmux/src/pane.ts:996"
         ],
         "scope": null
       }
@@ -487,8 +487,8 @@
       {
         "command": "copy-mode",
         "evidence": [
-          "packages/libtmux/src/_internal/operations/shell.ts:229",
-          "packages/libtmux/src/pane.ts:1005"
+          "packages/libtmux/src/_internal/operations/shell.ts:217",
+          "packages/libtmux/src/pane.ts:972"
         ],
         "scope": null
       }
@@ -497,8 +497,8 @@
       {
         "command": "send-keys",
         "evidence": [
-          "packages/libtmux/src/_internal/operations/shell.ts:233",
-          "packages/libtmux/src/pane.ts:1016"
+          "packages/libtmux/src/_internal/operations/shell.ts:221",
+          "packages/libtmux/src/pane.ts:983"
         ],
         "scope": null
       }
@@ -507,8 +507,8 @@
       {
         "command": "find-window",
         "evidence": [
-          "packages/libtmux/src/_internal/operations/interactive.ts:94",
-          "packages/libtmux/src/pane.ts:1098"
+          "packages/libtmux/src/_internal/operations/interactive.ts:92",
+          "packages/libtmux/src/pane.ts:1065"
         ],
         "scope": null
       }
@@ -517,8 +517,8 @@
       {
         "command": "join-pane",
         "evidence": [
-          "packages/libtmux/src/_internal/operations/shell.ts:202",
-          "packages/libtmux/src/pane.ts:994"
+          "packages/libtmux/src/_internal/operations/shell.ts:190",
+          "packages/libtmux/src/pane.ts:961"
         ],
         "scope": null
       }
@@ -527,7 +527,7 @@
       {
         "command": "kill-pane",
         "evidence": [
-          "packages/libtmux/src/pane.ts:354"
+          "packages/libtmux/src/pane.ts:349"
         ],
         "scope": null
       }
@@ -536,10 +536,10 @@
       {
         "command": "if-shell",
         "evidence": [
-          "packages/libtmux/src/_internal/operations/plans.ts:271",
-          "packages/libtmux/src/_internal/operations/plans.ts:284",
-          "packages/libtmux/src/_internal/operations/mutations.ts:142",
-          "packages/libtmux/src/pane.ts:365"
+          "packages/libtmux/src/_internal/operations/plans.ts:262",
+          "packages/libtmux/src/_internal/operations/plans.ts:275",
+          "packages/libtmux/src/_internal/operations/mutations.ts:161",
+          "packages/libtmux/src/pane.ts:360"
         ],
         "reviewed": true,
         "scope": null
@@ -547,10 +547,10 @@
       {
         "command": "kill-pane",
         "evidence": [
-          "packages/libtmux/src/_internal/operations/mutations.ts:142",
-          "packages/libtmux/src/_internal/operations/plans.ts:287",
-          "packages/libtmux/src/_internal/operations/plans.ts:284",
-          "packages/libtmux/src/pane.ts:365"
+          "packages/libtmux/src/_internal/operations/mutations.ts:161",
+          "packages/libtmux/src/_internal/operations/plans.ts:278",
+          "packages/libtmux/src/_internal/operations/plans.ts:275",
+          "packages/libtmux/src/pane.ts:360"
         ],
         "reviewed": true,
         "scope": null,
@@ -561,8 +561,8 @@
       {
         "command": "paste-buffer",
         "evidence": [
-          "packages/libtmux/src/_internal/operations/topology.ts:492",
-          "packages/libtmux/src/pane.ts:899"
+          "packages/libtmux/src/_internal/operations/topology.ts:487",
+          "packages/libtmux/src/pane.ts:866"
         ],
         "scope": null
       }
@@ -571,8 +571,8 @@
       {
         "command": "pipe-pane",
         "evidence": [
-          "packages/libtmux/src/_internal/operations/pane_io.ts:301",
-          "packages/libtmux/src/pane.ts:958"
+          "packages/libtmux/src/_internal/operations/pane_io.ts:299",
+          "packages/libtmux/src/pane.ts:925"
         ],
         "scope": null
       }
@@ -582,7 +582,7 @@
         "command": "resize-pane",
         "evidence": [
           "packages/libtmux/src/_internal/operations/topology.ts:368",
-          "packages/libtmux/src/pane.ts:794"
+          "packages/libtmux/src/pane.ts:761"
         ],
         "scope": null
       }
@@ -592,7 +592,7 @@
         "command": "respawn-pane",
         "evidence": [
           "packages/libtmux/src/_internal/operations/shell.ts:89",
-          "packages/libtmux/src/pane.ts:938"
+          "packages/libtmux/src/pane.ts:905"
         ],
         "scope": null
       }
@@ -602,7 +602,7 @@
         "command": "send-keys",
         "evidence": [
           "packages/libtmux/src/_internal/operations/pane_shell.ts:168",
-          "packages/libtmux/src/pane.ts:697"
+          "packages/libtmux/src/pane.ts:678"
         ],
         "scope": null
       }
@@ -611,7 +611,7 @@
       {
         "command": "select-pane",
         "evidence": [
-          "packages/libtmux/src/pane.ts:855"
+          "packages/libtmux/src/pane.ts:822"
         ],
         "scope": null
       }
@@ -620,10 +620,10 @@
       {
         "command": "send-keys",
         "evidence": [
-          "packages/libtmux/src/_internal/operations/pane_io.ts:72",
-          "packages/libtmux/src/_internal/operations/pane_io.ts:68",
+          "packages/libtmux/src/_internal/operations/pane_io.ts:70",
+          "packages/libtmux/src/_internal/operations/pane_io.ts:66",
           "packages/libtmux/src/_internal/operations/pane_io.ts:54",
-          "packages/libtmux/src/pane.ts:404"
+          "packages/libtmux/src/pane.ts:399"
         ],
         "reviewed": true,
         "scope": null
@@ -633,8 +633,8 @@
       {
         "command": "send-prefix",
         "evidence": [
-          "packages/libtmux/src/_internal/operations/interactive.ts:99",
-          "packages/libtmux/src/pane.ts:1112"
+          "packages/libtmux/src/_internal/operations/interactive.ts:97",
+          "packages/libtmux/src/pane.ts:1079"
         ],
         "scope": null
       }
@@ -644,7 +644,7 @@
         "command": "set-hook",
         "evidence": [
           "packages/libtmux/src/_internal/operations/hooks.ts:93",
-          "packages/libtmux/src/pane.ts:247"
+          "packages/libtmux/src/pane.ts:244"
         ],
         "scope": null
       }
@@ -654,7 +654,7 @@
         "command": "set-option",
         "evidence": [
           "packages/libtmux/src/_internal/operations/options.ts:247",
-          "packages/libtmux/src/pane.ts:313"
+          "packages/libtmux/src/pane.ts:310"
         ],
         "reviewed": true,
         "scope": null
@@ -664,8 +664,8 @@
       {
         "command": "select-pane",
         "evidence": [
-          "packages/libtmux/src/_internal/operations/topology.ts:456",
-          "packages/libtmux/src/pane.ts:872"
+          "packages/libtmux/src/_internal/operations/topology.ts:451",
+          "packages/libtmux/src/pane.ts:839"
         ],
         "scope": null
       }
@@ -675,7 +675,7 @@
         "command": "show-hooks",
         "evidence": [
           "packages/libtmux/src/_internal/operations/hooks.ts:34",
-          "packages/libtmux/src/pane.ts:233"
+          "packages/libtmux/src/pane.ts:230"
         ],
         "scope": null
       }
@@ -685,7 +685,7 @@
         "command": "show-options",
         "evidence": [
           "packages/libtmux/src/_internal/operations/options.ts:114",
-          "packages/libtmux/src/pane.ts:276"
+          "packages/libtmux/src/pane.ts:273"
         ],
         "reviewed": true,
         "scope": null
@@ -696,7 +696,7 @@
         "command": "show-options",
         "evidence": [
           "packages/libtmux/src/_internal/operations/options.ts:216",
-          "packages/libtmux/src/pane.ts:293"
+          "packages/libtmux/src/pane.ts:290"
         ],
         "scope": null
       }
@@ -705,11 +705,11 @@
       {
         "command": "split-window",
         "evidence": [
-          "packages/libtmux/src/_internal/operations/plans.ts:156",
-          "packages/libtmux/src/_internal/operations/plans.ts:233",
-          "packages/libtmux/src/_internal/operations/mutations.ts:76",
-          "packages/libtmux/src/_internal/operations/mutations.ts:126",
-          "packages/libtmux/src/pane.ts:343"
+          "packages/libtmux/src/_internal/operations/plans.ts:151",
+          "packages/libtmux/src/_internal/operations/plans.ts:224",
+          "packages/libtmux/src/_internal/operations/mutations.ts:78",
+          "packages/libtmux/src/_internal/operations/mutations.ts:145",
+          "packages/libtmux/src/pane.ts:338"
         ],
         "reviewed": true,
         "scope": null
@@ -719,8 +719,8 @@
       {
         "command": "swap-pane",
         "evidence": [
-          "packages/libtmux/src/_internal/operations/topology.ts:431",
-          "packages/libtmux/src/pane.ts:840"
+          "packages/libtmux/src/_internal/operations/topology.ts:426",
+          "packages/libtmux/src/pane.ts:807"
         ],
         "scope": null
       }
@@ -730,7 +730,7 @@
         "command": "set-hook",
         "evidence": [
           "packages/libtmux/src/_internal/operations/hooks.ts:118",
-          "packages/libtmux/src/pane.ts:258"
+          "packages/libtmux/src/pane.ts:255"
         ],
         "scope": null
       }
@@ -740,7 +740,7 @@
         "command": "set-option",
         "evidence": [
           "packages/libtmux/src/_internal/operations/options.ts:273",
-          "packages/libtmux/src/pane.ts:326"
+          "packages/libtmux/src/pane.ts:323"
         ],
         "reviewed": true,
         "scope": null
@@ -751,7 +751,7 @@
         "command": "if-shell",
         "evidence": [
           "packages/libtmux/src/_internal/operations/topology.ts:349",
-          "packages/libtmux/src/pane.ts:828"
+          "packages/libtmux/src/pane.ts:795"
         ],
         "scope": null
       },
@@ -760,7 +760,7 @@
         "evidence": [
           "packages/libtmux/src/_internal/operations/topology.ts:349",
           "packages/libtmux/src/_internal/operations/topology.ts:351",
-          "packages/libtmux/src/pane.ts:828"
+          "packages/libtmux/src/pane.ts:795"
         ],
         "reviewed": true,
         "scope": null,
@@ -771,11 +771,11 @@
       {
         "command": "capture-pane",
         "evidence": [
-          "packages/libtmux/src/_internal/operations/pane_io.ts:113",
-          "packages/libtmux/src/_internal/operations/pane_io.ts:81",
-          "packages/libtmux/src/_internal/operations/pane_io.ts:104",
-          "packages/libtmux/src/_internal/operations/pane_wait.ts:620",
-          "packages/libtmux/src/pane.ts:545"
+          "packages/libtmux/src/_internal/operations/pane_io.ts:111",
+          "packages/libtmux/src/_internal/operations/pane_io.ts:79",
+          "packages/libtmux/src/_internal/operations/pane_io.ts:102",
+          "packages/libtmux/src/_internal/operations/pane_wait.ts:619",
+          "packages/libtmux/src/pane.ts:540"
         ],
         "reviewed": true,
         "scope": null
@@ -785,11 +785,11 @@
       {
         "command": "wait-for",
         "evidence": [
-          "packages/libtmux/src/_internal/operations/events.ts:183",
+          "packages/libtmux/src/_internal/operations/events.ts:181",
           "packages/libtmux/src/_internal/operations/pane_wait.ts:75",
           "packages/libtmux/src/_internal/operations/pane_wait.ts:146",
           "packages/libtmux/src/_internal/operations/pane_wait.ts:221",
-          "packages/libtmux/src/pane.ts:728"
+          "packages/libtmux/src/pane.ts:702"
         ],
         "reviewed": true,
         "scope": null
@@ -799,11 +799,11 @@
       {
         "command": "wait-for",
         "evidence": [
-          "packages/libtmux/src/_internal/operations/events.ts:183",
+          "packages/libtmux/src/_internal/operations/events.ts:181",
           "packages/libtmux/src/_internal/operations/pane_wait.ts:75",
           "packages/libtmux/src/_internal/operations/pane_wait.ts:146",
           "packages/libtmux/src/_internal/operations/pane_wait.ts:207",
-          "packages/libtmux/src/pane.ts:664"
+          "packages/libtmux/src/pane.ts:652"
         ],
         "reviewed": true,
         "scope": null
@@ -816,7 +816,7 @@
           "packages/libtmux/src/_internal/operations/pane_wait.ts:254",
           "packages/libtmux/src/_internal/operations/pane_wait.ts:250",
           "packages/libtmux/src/_internal/operations/pane_wait.ts:335",
-          "packages/libtmux/src/pane.ts:764"
+          "packages/libtmux/src/pane.ts:731"
         ],
         "reviewed": true,
         "scope": null
@@ -827,7 +827,7 @@
           "packages/libtmux/src/_internal/operations/pane_wait.ts:253",
           "packages/libtmux/src/_internal/operations/pane_wait.ts:250",
           "packages/libtmux/src/_internal/operations/pane_wait.ts:335",
-          "packages/libtmux/src/pane.ts:764"
+          "packages/libtmux/src/pane.ts:731"
         ],
         "reviewed": true,
         "scope": null
@@ -835,11 +835,11 @@
       {
         "command": "wait-for",
         "evidence": [
-          "packages/libtmux/src/_internal/operations/events.ts:183",
+          "packages/libtmux/src/_internal/operations/events.ts:181",
           "packages/libtmux/src/_internal/operations/pane_wait.ts:75",
           "packages/libtmux/src/_internal/operations/pane_wait.ts:321",
           "packages/libtmux/src/_internal/operations/pane_wait.ts:315",
-          "packages/libtmux/src/pane.ts:764"
+          "packages/libtmux/src/pane.ts:731"
         ],
         "reviewed": true,
         "scope": null,
@@ -851,7 +851,7 @@
         "command": "if-shell",
         "evidence": [
           "packages/libtmux/src/_internal/operations/topology.ts:321",
-          "packages/libtmux/src/pane.ts:812"
+          "packages/libtmux/src/pane.ts:779"
         ],
         "scope": null
       },
@@ -860,7 +860,7 @@
         "evidence": [
           "packages/libtmux/src/_internal/operations/topology.ts:321",
           "packages/libtmux/src/_internal/operations/topology.ts:330",
-          "packages/libtmux/src/pane.ts:812"
+          "packages/libtmux/src/pane.ts:779"
         ],
         "reviewed": true,
         "scope": null,
@@ -870,7 +870,7 @@
         "command": "select-pane",
         "evidence": [
           "packages/libtmux/src/_internal/operations/topology.ts:321",
-          "packages/libtmux/src/pane.ts:812"
+          "packages/libtmux/src/pane.ts:779"
         ],
         "scope": null
       }
@@ -882,7 +882,7 @@
           "packages/libtmux/src/_internal/operations/program.ts:371",
           "packages/libtmux/src/_internal/operations/program.ts:361",
           "packages/libtmux/src/_internal/operations/program.ts:331",
-          "packages/libtmux/src/program.ts:116"
+          "packages/libtmux/src/program.ts:109"
         ],
         "reviewed": true,
         "scope": null
@@ -893,7 +893,7 @@
           "packages/libtmux/src/_internal/operations/program.ts:372",
           "packages/libtmux/src/_internal/operations/program.ts:361",
           "packages/libtmux/src/_internal/operations/program.ts:331",
-          "packages/libtmux/src/program.ts:116"
+          "packages/libtmux/src/program.ts:109"
         ],
         "reviewed": true,
         "scope": null
@@ -903,8 +903,8 @@
       {
         "command": "wait-for",
         "evidence": [
-          "packages/libtmux/src/_internal/operations/events.ts:210",
-          "packages/libtmux/src/server.ts:1086"
+          "packages/libtmux/src/_internal/operations/events.ts:208",
+          "packages/libtmux/src/server.ts:1035"
         ],
         "scope": null
       }
@@ -913,8 +913,8 @@
       {
         "command": "list-sessions",
         "evidence": [
-          "packages/libtmux/src/_internal/operations/server_utils.ts:221",
-          "packages/libtmux/src/server.ts:1807"
+          "packages/libtmux/src/_internal/operations/server_utils.ts:217",
+          "packages/libtmux/src/server.ts:1730"
         ],
         "scope": null
       }
@@ -923,8 +923,8 @@
       {
         "command": "delete-buffer",
         "evidence": [
-          "packages/libtmux/src/_internal/operations/server_utils.ts:177",
-          "packages/libtmux/src/server.ts:1643"
+          "packages/libtmux/src/_internal/operations/server_utils.ts:173",
+          "packages/libtmux/src/server.ts:1592"
         ],
         "scope": null
       }
@@ -933,16 +933,16 @@
       {
         "command": "if-shell",
         "evidence": [
-          "packages/libtmux/src/_internal/operations/events.ts:268",
-          "packages/libtmux/src/server.ts:1107"
+          "packages/libtmux/src/_internal/operations/events.ts:266",
+          "packages/libtmux/src/server.ts:1056"
         ],
         "scope": null
       },
       {
         "command": "set-hook",
         "evidence": [
-          "packages/libtmux/src/_internal/operations/events.ts:261",
-          "packages/libtmux/src/server.ts:1107"
+          "packages/libtmux/src/_internal/operations/events.ts:259",
+          "packages/libtmux/src/server.ts:1056"
         ],
         "scope": null
       }
@@ -952,7 +952,7 @@
         "command": "show-environment",
         "evidence": [
           "packages/libtmux/src/_internal/operations/environment.ts:70",
-          "packages/libtmux/src/server.ts:1379"
+          "packages/libtmux/src/server.ts:1328"
         ],
         "scope": null
       }
@@ -962,7 +962,7 @@
         "command": "list-sessions",
         "evidence": [
           "packages/libtmux/src/_internal/operations/server_utils.ts:30",
-          "packages/libtmux/src/server.ts:1511"
+          "packages/libtmux/src/server.ts:1460"
         ],
         "scope": null
       }
@@ -972,7 +972,7 @@
         "command": "if-shell",
         "evidence": [
           "packages/libtmux/src/_internal/operations/shell.ts:48",
-          "packages/libtmux/src/server.ts:1774"
+          "packages/libtmux/src/server.ts:1697"
         ],
         "scope": null
       }
@@ -981,8 +981,8 @@
       {
         "command": "list-sessions",
         "evidence": [
-          "packages/libtmux/src/_internal/operations/server_utils.ts:190",
-          "packages/libtmux/src/server.ts:1791"
+          "packages/libtmux/src/_internal/operations/server_utils.ts:186",
+          "packages/libtmux/src/server.ts:1714"
         ],
         "scope": null
       }
@@ -991,8 +991,8 @@
       {
         "command": "kill-server",
         "evidence": [
-          "packages/libtmux/src/_internal/operations/mutations.ts:188",
-          "packages/libtmux/src/server.ts:1487"
+          "packages/libtmux/src/_internal/operations/mutations.ts:207",
+          "packages/libtmux/src/server.ts:1436"
         ],
         "scope": null
       }
@@ -1001,8 +1001,8 @@
       {
         "command": "list-buffers",
         "evidence": [
-          "packages/libtmux/src/_internal/operations/server_utils.ts:93",
-          "packages/libtmux/src/server.ts:1624"
+          "packages/libtmux/src/_internal/operations/server_utils.ts:91",
+          "packages/libtmux/src/server.ts:1573"
         ],
         "scope": null
       }
@@ -1012,7 +1012,7 @@
         "command": "list-commands",
         "evidence": [
           "packages/libtmux/src/_internal/operations/server_utils.ts:47",
-          "packages/libtmux/src/server.ts:1540"
+          "packages/libtmux/src/server.ts:1489"
         ],
         "scope": null
       }
@@ -1021,8 +1021,8 @@
       {
         "command": "load-buffer",
         "evidence": [
-          "packages/libtmux/src/_internal/operations/server_utils.ts:75",
-          "packages/libtmux/src/server.ts:1565"
+          "packages/libtmux/src/_internal/operations/server_utils.ts:73",
+          "packages/libtmux/src/server.ts:1514"
         ],
         "scope": null
       }
@@ -1032,10 +1032,10 @@
         "command": "new-session",
         "evidence": [
           "packages/libtmux/src/_internal/operations/plans.ts:82",
-          "packages/libtmux/src/_internal/operations/plans.ts:183",
-          "packages/libtmux/src/_internal/operations/mutations.ts:76",
-          "packages/libtmux/src/_internal/operations/mutations.ts:108",
-          "packages/libtmux/src/server.ts:1468"
+          "packages/libtmux/src/_internal/operations/plans.ts:174",
+          "packages/libtmux/src/_internal/operations/mutations.ts:78",
+          "packages/libtmux/src/_internal/operations/mutations.ts:127",
+          "packages/libtmux/src/server.ts:1417"
         ],
         "reviewed": true,
         "scope": null
@@ -1050,7 +1050,7 @@
           "packages/libtmux/src/_internal/support/versions.ts:250",
           "packages/libtmux/src/_internal/support/versions.ts:262",
           "packages/libtmux/src/_internal/operations/command.ts:201",
-          "packages/libtmux/src/server.ts:1296"
+          "packages/libtmux/src/server.ts:1245"
         ],
         "reviewed": true,
         "scope": null
@@ -1061,7 +1061,7 @@
         "command": "set-environment",
         "evidence": [
           "packages/libtmux/src/_internal/operations/environment.ts:146",
-          "packages/libtmux/src/server.ts:1423"
+          "packages/libtmux/src/server.ts:1372"
         ],
         "scope": null
       }
@@ -1071,7 +1071,7 @@
         "command": "run-shell",
         "evidence": [
           "packages/libtmux/src/_internal/operations/shell.ts:27",
-          "packages/libtmux/src/server.ts:1668"
+          "packages/libtmux/src/server.ts:1617"
         ],
         "scope": null
       }
@@ -1080,8 +1080,8 @@
       {
         "command": "save-buffer",
         "evidence": [
-          "packages/libtmux/src/_internal/operations/server_utils.ts:146",
-          "packages/libtmux/src/server.ts:970"
+          "packages/libtmux/src/_internal/operations/server_utils.ts:144",
+          "packages/libtmux/src/server.ts:919"
         ],
         "scope": null
       }
@@ -1090,8 +1090,8 @@
       {
         "command": "set-buffer",
         "evidence": [
-          "packages/libtmux/src/_internal/operations/server_utils.ts:59",
-          "packages/libtmux/src/server.ts:1585"
+          "packages/libtmux/src/_internal/operations/server_utils.ts:57",
+          "packages/libtmux/src/server.ts:1534"
         ],
         "scope": null
       }
@@ -1101,7 +1101,7 @@
         "command": "set-environment",
         "evidence": [
           "packages/libtmux/src/_internal/operations/environment.ts:98",
-          "packages/libtmux/src/server.ts:1395"
+          "packages/libtmux/src/server.ts:1344"
         ],
         "scope": null
       }
@@ -1111,7 +1111,7 @@
         "command": "set-option",
         "evidence": [
           "packages/libtmux/src/_internal/operations/options.ts:247",
-          "packages/libtmux/src/server.ts:1028"
+          "packages/libtmux/src/server.ts:977"
         ],
         "reviewed": true,
         "scope": null
@@ -1122,7 +1122,7 @@
         "command": "set-hook",
         "evidence": [
           "packages/libtmux/src/_internal/operations/hooks.ts:93",
-          "packages/libtmux/src/server.ts:1196"
+          "packages/libtmux/src/server.ts:1145"
         ],
         "scope": null
       }
@@ -1132,7 +1132,7 @@
         "command": "set-option",
         "evidence": [
           "packages/libtmux/src/_internal/operations/options.ts:247",
-          "packages/libtmux/src/server.ts:936"
+          "packages/libtmux/src/server.ts:885"
         ],
         "reviewed": true,
         "scope": null
@@ -1142,8 +1142,8 @@
       {
         "command": "show-buffer",
         "evidence": [
-          "packages/libtmux/src/_internal/operations/server_utils.ts:83",
-          "packages/libtmux/src/server.ts:1597"
+          "packages/libtmux/src/_internal/operations/server_utils.ts:81",
+          "packages/libtmux/src/server.ts:1546"
         ],
         "scope": null
       }
@@ -1152,8 +1152,8 @@
       {
         "command": "show-buffer",
         "evidence": [
-          "packages/libtmux/src/_internal/operations/server_utils.ts:88",
-          "packages/libtmux/src/server.ts:1612"
+          "packages/libtmux/src/_internal/operations/server_utils.ts:86",
+          "packages/libtmux/src/server.ts:1561"
         ],
         "scope": null
       }
@@ -1163,7 +1163,7 @@
         "command": "show-environment",
         "evidence": [
           "packages/libtmux/src/_internal/operations/environment.ts:43",
-          "packages/libtmux/src/server.ts:1368"
+          "packages/libtmux/src/server.ts:1317"
         ],
         "scope": null
       }
@@ -1173,7 +1173,7 @@
         "command": "show-hooks",
         "evidence": [
           "packages/libtmux/src/_internal/operations/format_monitors.ts:296",
-          "packages/libtmux/src/server.ts:1157"
+          "packages/libtmux/src/server.ts:1106"
         ],
         "scope": null
       }
@@ -1183,7 +1183,7 @@
         "command": "show-options",
         "evidence": [
           "packages/libtmux/src/_internal/operations/options.ts:114",
-          "packages/libtmux/src/server.ts:1001"
+          "packages/libtmux/src/server.ts:950"
         ],
         "reviewed": true,
         "scope": null
@@ -1194,7 +1194,7 @@
         "command": "show-hooks",
         "evidence": [
           "packages/libtmux/src/_internal/operations/hooks.ts:34",
-          "packages/libtmux/src/server.ts:1173"
+          "packages/libtmux/src/server.ts:1122"
         ],
         "scope": null
       }
@@ -1204,7 +1204,7 @@
         "command": "show-options",
         "evidence": [
           "packages/libtmux/src/_internal/operations/options.ts:114",
-          "packages/libtmux/src/server.ts:899"
+          "packages/libtmux/src/server.ts:848"
         ],
         "reviewed": true,
         "scope": null
@@ -1215,7 +1215,7 @@
         "command": "show-options",
         "evidence": [
           "packages/libtmux/src/_internal/operations/options.ts:216",
-          "packages/libtmux/src/server.ts:916"
+          "packages/libtmux/src/server.ts:865"
         ],
         "scope": null
       }
@@ -1225,10 +1225,10 @@
         "command": "list-panes",
         "evidence": [
           "packages/libtmux/src/_internal/operations/acquire.ts:34",
-          "packages/libtmux/src/_internal/operations/acquire.ts:86",
-          "packages/libtmux/src/_internal/operations/acquire.ts:165",
-          "packages/libtmux/src/_internal/operations/snapshot.ts:53",
-          "packages/libtmux/src/server.ts:715"
+          "packages/libtmux/src/_internal/operations/acquire.ts:153",
+          "packages/libtmux/src/_internal/operations/acquire.ts:247",
+          "packages/libtmux/src/_internal/operations/snapshot.ts:54",
+          "packages/libtmux/src/server.ts:664"
         ],
         "reviewed": true,
         "scope": "server"
@@ -1239,7 +1239,7 @@
         "command": "source-file",
         "evidence": [
           "packages/libtmux/src/_internal/operations/server_utils.ts:42",
-          "packages/libtmux/src/server.ts:1528"
+          "packages/libtmux/src/server.ts:1477"
         ],
         "scope": null
       }
@@ -1248,12 +1248,12 @@
       {
         "command": "pipe-pane",
         "evidence": [
-          "packages/libtmux/src/_internal/operations/program_start.ts:540",
-          "packages/libtmux/src/_internal/operations/program_start.ts:536",
-          "packages/libtmux/src/_internal/operations/program_start.ts:745",
-          "packages/libtmux/src/_internal/operations/program_start.ts:743",
-          "packages/libtmux/src/_internal/operations/program_start.ts:802",
-          "packages/libtmux/src/server.ts:1720"
+          "packages/libtmux/src/_internal/operations/program_start.ts:538",
+          "packages/libtmux/src/_internal/operations/program_start.ts:534",
+          "packages/libtmux/src/_internal/operations/program_start.ts:741",
+          "packages/libtmux/src/_internal/operations/program_start.ts:739",
+          "packages/libtmux/src/_internal/operations/program_start.ts:798",
+          "packages/libtmux/src/server.ts:1654"
         ],
         "reviewed": true,
         "scope": null,
@@ -1262,11 +1262,11 @@
       {
         "command": "respawn-pane",
         "evidence": [
-          "packages/libtmux/src/_internal/operations/program_start.ts:524",
-          "packages/libtmux/src/_internal/operations/program_start.ts:745",
-          "packages/libtmux/src/_internal/operations/program_start.ts:743",
-          "packages/libtmux/src/_internal/operations/program_start.ts:802",
-          "packages/libtmux/src/server.ts:1720"
+          "packages/libtmux/src/_internal/operations/program_start.ts:522",
+          "packages/libtmux/src/_internal/operations/program_start.ts:741",
+          "packages/libtmux/src/_internal/operations/program_start.ts:739",
+          "packages/libtmux/src/_internal/operations/program_start.ts:798",
+          "packages/libtmux/src/server.ts:1654"
         ],
         "reviewed": true,
         "scope": null
@@ -1274,11 +1274,11 @@
       {
         "command": "wait-for",
         "evidence": [
-          "packages/libtmux/src/_internal/operations/program_start.ts:547",
-          "packages/libtmux/src/_internal/operations/program_start.ts:745",
-          "packages/libtmux/src/_internal/operations/program_start.ts:743",
-          "packages/libtmux/src/_internal/operations/program_start.ts:802",
-          "packages/libtmux/src/server.ts:1720"
+          "packages/libtmux/src/_internal/operations/program_start.ts:545",
+          "packages/libtmux/src/_internal/operations/program_start.ts:741",
+          "packages/libtmux/src/_internal/operations/program_start.ts:739",
+          "packages/libtmux/src/_internal/operations/program_start.ts:798",
+          "packages/libtmux/src/server.ts:1654"
         ],
         "reviewed": true,
         "scope": null
@@ -1289,7 +1289,7 @@
         "command": "set-environment",
         "evidence": [
           "packages/libtmux/src/_internal/operations/environment.ts:123",
-          "packages/libtmux/src/server.ts:1408"
+          "packages/libtmux/src/server.ts:1357"
         ],
         "scope": null
       }
@@ -1299,7 +1299,7 @@
         "command": "set-option",
         "evidence": [
           "packages/libtmux/src/_internal/operations/options.ts:273",
-          "packages/libtmux/src/server.ts:1055"
+          "packages/libtmux/src/server.ts:1004"
         ],
         "reviewed": true,
         "scope": null
@@ -1310,7 +1310,7 @@
         "command": "set-hook",
         "evidence": [
           "packages/libtmux/src/_internal/operations/hooks.ts:118",
-          "packages/libtmux/src/server.ts:1207"
+          "packages/libtmux/src/server.ts:1156"
         ],
         "scope": null
       }
@@ -1320,7 +1320,7 @@
         "command": "set-option",
         "evidence": [
           "packages/libtmux/src/_internal/operations/options.ts:273",
-          "packages/libtmux/src/server.ts:949"
+          "packages/libtmux/src/server.ts:898"
         ],
         "reviewed": true,
         "scope": null
@@ -1337,7 +1337,7 @@
           "packages/libtmux/src/_internal/operations/command.ts:201",
           "packages/libtmux/src/_internal/operations/layout.ts:56",
           "packages/libtmux/src/_internal/operations/layout.ts:52",
-          "packages/libtmux/src/server.ts:1236"
+          "packages/libtmux/src/server.ts:1185"
         ],
         "reviewed": true,
         "scope": null,
@@ -1348,8 +1348,8 @@
       {
         "command": "detach-client",
         "evidence": [
-          "packages/libtmux/src/_internal/operations/shell.ts:259",
-          "packages/libtmux/src/session.ts:500"
+          "packages/libtmux/src/_internal/operations/shell.ts:245",
+          "packages/libtmux/src/session.ts:498"
         ],
         "scope": null
       }
@@ -1359,7 +1359,7 @@
         "command": "show-environment",
         "evidence": [
           "packages/libtmux/src/_internal/operations/environment.ts:70",
-          "packages/libtmux/src/session.ts:272"
+          "packages/libtmux/src/session.ts:270"
         ],
         "scope": null
       }
@@ -1368,7 +1368,7 @@
       {
         "command": "kill-session",
         "evidence": [
-          "packages/libtmux/src/session.ts:404"
+          "packages/libtmux/src/session.ts:402"
         ],
         "scope": null
       }
@@ -1377,11 +1377,11 @@
       {
         "command": "new-window",
         "evidence": [
-          "packages/libtmux/src/_internal/operations/plans.ts:125",
-          "packages/libtmux/src/_internal/operations/plans.ts:209",
-          "packages/libtmux/src/_internal/operations/mutations.ts:76",
-          "packages/libtmux/src/_internal/operations/mutations.ts:117",
-          "packages/libtmux/src/session.ts:368"
+          "packages/libtmux/src/_internal/operations/plans.ts:123",
+          "packages/libtmux/src/_internal/operations/plans.ts:200",
+          "packages/libtmux/src/_internal/operations/mutations.ts:78",
+          "packages/libtmux/src/_internal/operations/mutations.ts:136",
+          "packages/libtmux/src/session.ts:366"
         ],
         "reviewed": true,
         "scope": null
@@ -1392,7 +1392,7 @@
         "command": "set-environment",
         "evidence": [
           "packages/libtmux/src/_internal/operations/environment.ts:146",
-          "packages/libtmux/src/session.ts:316"
+          "packages/libtmux/src/session.ts:314"
         ],
         "scope": null
       }
@@ -1402,7 +1402,7 @@
         "command": "rename-session",
         "evidence": [
           "packages/libtmux/src/_internal/operations/session_nav.ts:11",
-          "packages/libtmux/src/session.ts:436"
+          "packages/libtmux/src/session.ts:434"
         ],
         "scope": null
       }
@@ -1413,7 +1413,7 @@
         "evidence": [
           "packages/libtmux/src/_internal/operations/session_nav.ts:37",
           "packages/libtmux/src/_internal/operations/session_nav.ts:36",
-          "packages/libtmux/src/session.ts:452"
+          "packages/libtmux/src/session.ts:450"
         ],
         "reviewed": true,
         "scope": null,
@@ -1424,7 +1424,7 @@
         "evidence": [
           "packages/libtmux/src/_internal/operations/session_nav.ts:37",
           "packages/libtmux/src/_internal/operations/session_nav.ts:36",
-          "packages/libtmux/src/session.ts:452"
+          "packages/libtmux/src/session.ts:450"
         ],
         "reviewed": true,
         "scope": null,
@@ -1435,7 +1435,7 @@
         "evidence": [
           "packages/libtmux/src/_internal/operations/session_nav.ts:37",
           "packages/libtmux/src/_internal/operations/session_nav.ts:36",
-          "packages/libtmux/src/session.ts:452"
+          "packages/libtmux/src/session.ts:450"
         ],
         "reviewed": true,
         "scope": null,
@@ -1445,7 +1445,7 @@
         "command": "select-window",
         "evidence": [
           "packages/libtmux/src/_internal/operations/session_nav.ts:43",
-          "packages/libtmux/src/session.ts:452"
+          "packages/libtmux/src/session.ts:450"
         ],
         "scope": null,
         "when": "the target is not last, next or previous"
@@ -1456,7 +1456,7 @@
         "command": "set-environment",
         "evidence": [
           "packages/libtmux/src/_internal/operations/environment.ts:98",
-          "packages/libtmux/src/session.ts:288"
+          "packages/libtmux/src/session.ts:286"
         ],
         "scope": null
       }
@@ -1466,7 +1466,7 @@
         "command": "set-hook",
         "evidence": [
           "packages/libtmux/src/_internal/operations/hooks.ts:93",
-          "packages/libtmux/src/session.ts:235"
+          "packages/libtmux/src/session.ts:233"
         ],
         "scope": null
       }
@@ -1476,7 +1476,7 @@
         "command": "set-option",
         "evidence": [
           "packages/libtmux/src/_internal/operations/options.ts:247",
-          "packages/libtmux/src/session.ts:183"
+          "packages/libtmux/src/session.ts:181"
         ],
         "reviewed": true,
         "scope": null
@@ -1487,7 +1487,7 @@
         "command": "show-environment",
         "evidence": [
           "packages/libtmux/src/_internal/operations/environment.ts:43",
-          "packages/libtmux/src/session.ts:261"
+          "packages/libtmux/src/session.ts:259"
         ],
         "scope": null
       }
@@ -1497,7 +1497,7 @@
         "command": "show-hooks",
         "evidence": [
           "packages/libtmux/src/_internal/operations/hooks.ts:34",
-          "packages/libtmux/src/session.ts:212"
+          "packages/libtmux/src/session.ts:210"
         ],
         "scope": null
       }
@@ -1507,7 +1507,7 @@
         "command": "show-options",
         "evidence": [
           "packages/libtmux/src/_internal/operations/options.ts:114",
-          "packages/libtmux/src/session.ts:146"
+          "packages/libtmux/src/session.ts:144"
         ],
         "reviewed": true,
         "scope": null
@@ -1518,7 +1518,7 @@
         "command": "show-options",
         "evidence": [
           "packages/libtmux/src/_internal/operations/options.ts:216",
-          "packages/libtmux/src/session.ts:163"
+          "packages/libtmux/src/session.ts:161"
         ],
         "scope": null
       }
@@ -1528,7 +1528,7 @@
         "command": "set-environment",
         "evidence": [
           "packages/libtmux/src/_internal/operations/environment.ts:123",
-          "packages/libtmux/src/session.ts:301"
+          "packages/libtmux/src/session.ts:299"
         ],
         "scope": null
       }
@@ -1538,7 +1538,7 @@
         "command": "set-hook",
         "evidence": [
           "packages/libtmux/src/_internal/operations/hooks.ts:118",
-          "packages/libtmux/src/session.ts:246"
+          "packages/libtmux/src/session.ts:244"
         ],
         "scope": null
       }
@@ -1548,7 +1548,7 @@
         "command": "set-option",
         "evidence": [
           "packages/libtmux/src/_internal/operations/options.ts:273",
-          "packages/libtmux/src/session.ts:196"
+          "packages/libtmux/src/session.ts:194"
         ],
         "reviewed": true,
         "scope": null
@@ -1558,7 +1558,7 @@
       {
         "command": "kill-window",
         "evidence": [
-          "packages/libtmux/src/window.ts:463"
+          "packages/libtmux/src/window.ts:458"
         ],
         "scope": null
       }
@@ -1568,7 +1568,7 @@
         "command": "link-window",
         "evidence": [
           "packages/libtmux/src/_internal/operations/topology.ts:87",
-          "packages/libtmux/src/window.ts:513"
+          "packages/libtmux/src/window.ts:508"
         ],
         "scope": null
       }
@@ -1579,7 +1579,7 @@
         "evidence": [
           "packages/libtmux/src/_internal/operations/topology.ts:76",
           "packages/libtmux/src/_internal/operations/topology.ts:33",
-          "packages/libtmux/src/window.ts:499"
+          "packages/libtmux/src/window.ts:494"
         ],
         "reviewed": true,
         "scope": null
@@ -1589,8 +1589,8 @@
       {
         "command": "next-layout",
         "evidence": [
-          "packages/libtmux/src/_internal/operations/topology.ts:465",
-          "packages/libtmux/src/window.ts:378"
+          "packages/libtmux/src/_internal/operations/topology.ts:460",
+          "packages/libtmux/src/window.ts:373"
         ],
         "reviewed": true,
         "scope": null
@@ -1600,8 +1600,8 @@
       {
         "command": "previous-layout",
         "evidence": [
-          "packages/libtmux/src/_internal/operations/topology.ts:465",
-          "packages/libtmux/src/window.ts:389"
+          "packages/libtmux/src/_internal/operations/topology.ts:460",
+          "packages/libtmux/src/window.ts:384"
         ],
         "reviewed": true,
         "scope": null
@@ -1612,9 +1612,9 @@
         "command": "unlink-window",
         "evidence": [
           "packages/libtmux/src/_internal/operations/topology.ts:108",
-          "packages/libtmux/src/_internal/operations/plans.ts:362",
-          "packages/libtmux/src/_internal/operations/plans.ts:361",
-          "packages/libtmux/src/window.ts:546"
+          "packages/libtmux/src/_internal/operations/plans.ts:353",
+          "packages/libtmux/src/_internal/operations/plans.ts:352",
+          "packages/libtmux/src/window.ts:541"
         ],
         "reviewed": true,
         "scope": null,
@@ -1626,7 +1626,7 @@
         "command": "rename-window",
         "evidence": [
           "packages/libtmux/src/_internal/operations/topology.ts:54",
-          "packages/libtmux/src/window.ts:481"
+          "packages/libtmux/src/window.ts:476"
         ],
         "scope": null
       }
@@ -1635,8 +1635,8 @@
       {
         "command": "resize-window",
         "evidence": [
-          "packages/libtmux/src/_internal/operations/topology.ts:402",
-          "packages/libtmux/src/window.ts:419"
+          "packages/libtmux/src/_internal/operations/topology.ts:397",
+          "packages/libtmux/src/window.ts:414"
         ],
         "scope": null
       }
@@ -1646,7 +1646,7 @@
         "command": "respawn-window",
         "evidence": [
           "packages/libtmux/src/_internal/operations/shell.ts:123",
-          "packages/libtmux/src/window.ts:435"
+          "packages/libtmux/src/window.ts:430"
         ],
         "scope": null
       }
@@ -1655,8 +1655,8 @@
       {
         "command": "rotate-window",
         "evidence": [
-          "packages/libtmux/src/_internal/operations/topology.ts:479",
-          "packages/libtmux/src/window.ts:403"
+          "packages/libtmux/src/_internal/operations/topology.ts:474",
+          "packages/libtmux/src/window.ts:398"
         ],
         "scope": null
       }
@@ -1667,7 +1667,7 @@
         "evidence": [
           "packages/libtmux/src/_internal/operations/topology.ts:143",
           "packages/libtmux/src/_internal/operations/topology.ts:33",
-          "packages/libtmux/src/window.ts:616"
+          "packages/libtmux/src/window.ts:611"
         ],
         "reviewed": true,
         "scope": null
@@ -1678,7 +1678,7 @@
         "command": "select-layout",
         "evidence": [
           "packages/libtmux/src/_internal/operations/topology.ts:296",
-          "packages/libtmux/src/window.ts:601"
+          "packages/libtmux/src/window.ts:596"
         ],
         "scope": null
       }
@@ -1688,7 +1688,7 @@
         "command": "set-hook",
         "evidence": [
           "packages/libtmux/src/_internal/operations/hooks.ts:93",
-          "packages/libtmux/src/window.ts:245"
+          "packages/libtmux/src/window.ts:242"
         ],
         "scope": null
       }
@@ -1698,7 +1698,7 @@
         "command": "set-option",
         "evidence": [
           "packages/libtmux/src/_internal/operations/options.ts:247",
-          "packages/libtmux/src/window.ts:311"
+          "packages/libtmux/src/window.ts:308"
         ],
         "reviewed": true,
         "scope": null
@@ -1709,7 +1709,7 @@
         "command": "show-hooks",
         "evidence": [
           "packages/libtmux/src/_internal/operations/hooks.ts:34",
-          "packages/libtmux/src/window.ts:228"
+          "packages/libtmux/src/window.ts:225"
         ],
         "scope": null
       }
@@ -1719,7 +1719,7 @@
         "command": "show-options",
         "evidence": [
           "packages/libtmux/src/_internal/operations/options.ts:114",
-          "packages/libtmux/src/window.ts:274"
+          "packages/libtmux/src/window.ts:271"
         ],
         "reviewed": true,
         "scope": null
@@ -1730,7 +1730,7 @@
         "command": "show-options",
         "evidence": [
           "packages/libtmux/src/_internal/operations/options.ts:216",
-          "packages/libtmux/src/window.ts:291"
+          "packages/libtmux/src/window.ts:288"
         ],
         "scope": null
       }
@@ -1739,11 +1739,11 @@
       {
         "command": "split-window",
         "evidence": [
-          "packages/libtmux/src/_internal/operations/plans.ts:156",
-          "packages/libtmux/src/_internal/operations/plans.ts:233",
-          "packages/libtmux/src/_internal/operations/mutations.ts:76",
-          "packages/libtmux/src/_internal/operations/mutations.ts:126",
-          "packages/libtmux/src/window.ts:341"
+          "packages/libtmux/src/_internal/operations/plans.ts:151",
+          "packages/libtmux/src/_internal/operations/plans.ts:224",
+          "packages/libtmux/src/_internal/operations/mutations.ts:78",
+          "packages/libtmux/src/_internal/operations/mutations.ts:145",
+          "packages/libtmux/src/window.ts:336"
         ],
         "reviewed": true,
         "scope": null
@@ -1755,7 +1755,7 @@
         "evidence": [
           "packages/libtmux/src/_internal/operations/topology.ts:129",
           "packages/libtmux/src/_internal/operations/topology.ts:33",
-          "packages/libtmux/src/window.ts:558"
+          "packages/libtmux/src/window.ts:553"
         ],
         "reviewed": true,
         "scope": null
@@ -1767,7 +1767,7 @@
         "evidence": [
           "packages/libtmux/src/_internal/operations/topology.ts:99",
           "packages/libtmux/src/_internal/operations/topology.ts:33",
-          "packages/libtmux/src/window.ts:535"
+          "packages/libtmux/src/window.ts:530"
         ],
         "reviewed": true,
         "scope": null
@@ -1778,7 +1778,7 @@
         "command": "set-hook",
         "evidence": [
           "packages/libtmux/src/_internal/operations/hooks.ts:118",
-          "packages/libtmux/src/window.ts:256"
+          "packages/libtmux/src/window.ts:253"
         ],
         "scope": null
       }
@@ -1788,7 +1788,7 @@
         "command": "set-option",
         "evidence": [
           "packages/libtmux/src/_internal/operations/options.ts:273",
-          "packages/libtmux/src/window.ts:324"
+          "packages/libtmux/src/window.ts:321"
         ],
         "reviewed": true,
         "scope": null
@@ -1799,7 +1799,7 @@
         "command": "if-shell",
         "evidence": [
           "packages/libtmux/src/_internal/operations/topology.ts:349",
-          "packages/libtmux/src/window.ts:452"
+          "packages/libtmux/src/window.ts:447"
         ],
         "scope": null
       },
@@ -1808,7 +1808,7 @@
         "evidence": [
           "packages/libtmux/src/_internal/operations/topology.ts:349",
           "packages/libtmux/src/_internal/operations/topology.ts:351",
-          "packages/libtmux/src/window.ts:452"
+          "packages/libtmux/src/window.ts:447"
         ],
         "reviewed": true,
         "scope": null,
