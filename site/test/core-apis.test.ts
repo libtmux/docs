@@ -61,9 +61,9 @@ describe('the APIs a showcase example uses', () => {
       API_MODELS.rs = { port: 'rs', revision: model.revision, symbols: model.symbols } as unknown as ApiModel
       expect(QUICKSTARTS.rs!.complete!.sourceRevision).toBe(model.revision)
       const code = model.programs[id as keyof typeof model.programs]?.code ?? programs('rs')[id]!
-      const used = apisUsed('rs', CORE_APIS.rs![id]!, code, '0.4.7', `rs/${id}`)
+      const used = apisUsed('rs', CORE_APIS.rs![id]!, code, '0.4.8', `rs/${id}`)
       expect(used.shown.length + used.more).toBe(CORE_APIS.rs![id]!.length)
-      expect(used.shown.every((item) => item.href.startsWith('/rs/0.4.7/reference/'))).toBe(true)
+      expect(used.shown.every((item) => item.href.startsWith('/rs/0.4.8/reference/'))).toBe(true)
       // The release shares the native layout: shared types under libtmux_core, the client under libtmux::tokio.
       expect(used.shown.every((item) => /^libtmux(?:_core|\.tokio)\./.test(item.id))).toBe(true)
     } finally { API_MODELS.rs = previous }
@@ -87,8 +87,8 @@ describe('the APIs a showcase example uses', () => {
         .toMatchObject({ id: 'libtmux_core.SplitPane', label: 'SplitOptions' })
       expect(() => apisUsed('rs', choices, 'use libtmux_core::SplitPane;', 'latest')).toThrow(/never uses SplitOptions/)
       API_MODELS.rs = { port: 'rs', revision: NATIVE_RUST.release.revision, symbols: NATIVE_RUST.release.symbols } as unknown as ApiModel
-      expect(apisUsed('rs', choices, 'use libtmux::tokio::SplitOptions;', '0.4.7').shown[0]?.id).toBe('libtmux_core.SplitPane')
-      expect(() => apisUsed('rs', choices, 'use libtmux_core::SplitPane;', '0.4.7')).toThrow(/never uses SplitOptions/)
+      expect(apisUsed('rs', choices, 'use libtmux::tokio::SplitOptions;', '0.4.8').shown[0]?.id).toBe('libtmux_core.SplitPane')
+      expect(() => apisUsed('rs', choices, 'use libtmux_core::SplitPane;', '0.4.8')).toThrow(/never uses SplitOptions/)
     } finally { API_MODELS.rs = previous }
   })
 
@@ -271,7 +271,7 @@ describe('the Core player\'s links', () => {
     const current = API_MODELS.rs!
     try {
       API_MODELS.rs = { port: 'rs', revision: NATIVE_RUST.release.revision, symbols: NATIVE_RUST.release.symbols } as unknown as ApiModel
-      expect(callHref('rs', 'Server.new_session', { version: '0.4.7' }), 'the version of the build').toMatch(/^\/rs\/0\.4\.7\//)
+      expect(callHref('rs', 'Server.new_session', { version: '0.4.8' }), 'the version of the build').toMatch(/^\/rs\/0\.4\.8\//)
     } finally {
       API_MODELS.rs = current
     }

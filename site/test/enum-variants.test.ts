@@ -169,7 +169,7 @@ describe('the Variants table of every Rust enum', () => {
   const tuple = 'libtmux_core.control.Subscription.Window'
   const unit = 'libtmux_core.control.events.Event.SessionsChanged'
   // A variant the file gives no shape: its source declares fields, which the model does not keep.
-  const unshaped = 'libtmux_core.driver.Error.Spawn'
+  const unshaped = 'tmux_workspace.BuildError.Cleanup'
   const enumOf = (id: string) => [id.split('.').slice(0, -1).join('.')]
   // Each corrupts the data one page and export are drawn from, and must be named by the sweep and by nothing else.
   it.each([
@@ -328,14 +328,20 @@ describe('an enum page', () => {
   }, 60_000)
 
   it('says a variant has no shape when the model holds none, and keeps No payload for a unit variant', async () => {
-    const document = await page('libtmux_core.driver.Error')
-    const cell = (name: string) => document.getElementById(`member-libtmux_core.driver.Error.${name}`)!.querySelector('td:nth-child(2)')!
-    // Spawn declares fields in its source and the model keeps none, so an empty cell would read as "no payload".
-    expect(cell('Spawn').textContent).toBe('Not extracted')
-    expect(cell('Spawn').children[0]?.className).toBe('api-payload-unknown')
-    expect(cell('Spawn').classList.length).toBe(0)
-    expect(cell('UnrecognizedLayout').textContent).toBe('No payload')
-    expect(cell('UnrecognizedLayout').classList.contains('api-payload-none')).toBe(true)
+    const cellOf = async (owner: string) => {
+      const document = await page(owner)
+      return (name: string) => document.getElementById(`member-${owner}.${name}`)!.querySelector('td:nth-child(2)')!
+    }
+    // Cleanup declares fields in its source, and the model keeps none of them, so an empty cell would read as "no payload".
+    const build = await cellOf('tmux_workspace.BuildError')
+    expect(build('Cleanup').textContent).toBe('Not extracted')
+    expect(build('Cleanup').children[0]?.className).toBe('api-payload-unknown')
+    expect(build('Cleanup').classList.length).toBe(0)
+    const driver = await cellOf('libtmux_core.driver.Error')
+    // Spawn spells out its fields without derive attributes, so the model keeps them and the cell draws them.
+    expect(driver('Spawn').textContent).toBe('{ request_id: u64, command: CommandSummary, source: io::Error }')
+    expect(driver('UnrecognizedLayout').textContent).toBe('No payload')
+    expect(driver('UnrecognizedLayout').classList.contains('api-payload-none')).toBe(true)
     // The model keeps no hidden owner now. On another owner's page a variant whose field carries attributes is unshaped too,
     // so the page cannot tell it from a variant without fields, while its shaped sibling keeps its payload.
     for (const name of ['PaneTarget', 'WindowTarget', 'SessionTarget']) {

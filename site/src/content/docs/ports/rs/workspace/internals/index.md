@@ -48,4 +48,4 @@ and patch releases stay compatible within their minor series.
 The parser records unknown keys in `unsupported_keys`. Review those lists
 before building: an unrecognized field does not configure the created session.
 
-[Crate documentation](https://github.com/libtmux/libtmux-rs/blob/00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60/crates/tmux-workspace/README.md)
+[Crate documentation](https://github.com/libtmux/libtmux-rs/blob/7927ba91d7566a7613fa2910993ac7a46c9f73db/crates/tmux-workspace/README.md)

@@ -94,7 +94,7 @@
   ],
   "port": "rs",
   "repo": "libtmux/libtmux-rs",
-  "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+  "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
   "schemaVersion": 1,
   "symbols": {
     "libtmux.blocking.Client.detach": [
@@ -156,7 +156,7 @@
       {
         "command": "refresh-client",
         "evidence": [
-          "crates/libtmux/src/blocking/control/operations.rs:188"
+          "crates/libtmux/src/blocking/control/operations.rs:194"
         ],
         "scope": null
       }
@@ -358,7 +358,7 @@
       {
         "command": "refresh-client",
         "evidence": [
-          "crates/libtmux/src/blocking/control/operations.rs:155"
+          "crates/libtmux/src/blocking/control/operations.rs:161"
         ],
         "scope": null
       }
@@ -367,7 +367,7 @@
       {
         "command": "refresh-client",
         "evidence": [
-          "crates/libtmux/src/blocking/control/operations.rs:175"
+          "crates/libtmux/src/blocking/control/operations.rs:181"
         ],
         "scope": null
       }
@@ -376,11 +376,11 @@
       {
         "command": "list-panes",
         "evidence": [
-          "crates/libtmux/src/blocking/control/operations.rs:200",
-          "crates/libtmux/src/blocking/control/operations.rs:201",
-          "crates/libtmux/src/blocking/control/operations.rs:202",
-          "crates/libtmux/src/blocking/control/operations.rs:229",
-          "crates/libtmux/src/blocking/control/operations.rs:257"
+          "crates/libtmux/src/blocking/control/operations.rs:206",
+          "crates/libtmux/src/blocking/control/operations.rs:207",
+          "crates/libtmux/src/blocking/control/operations.rs:208",
+          "crates/libtmux/src/blocking/control/operations.rs:235",
+          "crates/libtmux/src/blocking/control/operations.rs:263"
         ],
         "reviewed": true,
         "scope": "session"
@@ -401,7 +401,7 @@
       {
         "command": "break-pane",
         "evidence": [
-          "crates/libtmux/src/blocking/pane.rs:1325"
+          "crates/libtmux/src/blocking/pane.rs:1335"
         ],
         "scope": null
       }
@@ -482,7 +482,7 @@
       {
         "command": "clear-history",
         "evidence": [
-          "crates/libtmux/src/blocking/pane.rs:1141"
+          "crates/libtmux/src/blocking/pane.rs:1138"
         ],
         "scope": null
       }
@@ -491,7 +491,7 @@
       {
         "command": "clock-mode",
         "evidence": [
-          "crates/libtmux/src/blocking/pane.rs:1443"
+          "crates/libtmux/src/blocking/pane.rs:1453"
         ],
         "scope": null
       }
@@ -500,7 +500,7 @@
       {
         "command": "copy-mode",
         "evidence": [
-          "crates/libtmux/src/blocking/pane.rs:1403"
+          "crates/libtmux/src/blocking/pane.rs:1413"
         ],
         "scope": null
       }
@@ -509,7 +509,7 @@
       {
         "command": "display-message",
         "evidence": [
-          "crates/libtmux/src/blocking/pane.rs:1098"
+          "crates/libtmux/src/blocking/pane.rs:1095"
         ],
         "scope": null
       }
@@ -518,7 +518,7 @@
       {
         "command": "copy-mode",
         "evidence": [
-          "crates/libtmux/src/blocking/pane.rs:1427"
+          "crates/libtmux/src/blocking/pane.rs:1437"
         ],
         "scope": null
       }
@@ -527,7 +527,7 @@
       {
         "command": "display-message",
         "evidence": [
-          "crates/libtmux/src/blocking/pane.rs:1064"
+          "crates/libtmux/src/blocking/pane.rs:1061"
         ],
         "scope": null
       }
@@ -536,7 +536,7 @@
       {
         "command": "join-pane",
         "evidence": [
-          "crates/libtmux/src/blocking/pane.rs:1391"
+          "crates/libtmux/src/blocking/pane.rs:1401"
         ],
         "scope": null
       }
@@ -545,7 +545,7 @@
       {
         "command": "kill-pane",
         "evidence": [
-          "crates/libtmux/src/blocking/pane.rs:985"
+          "crates/libtmux/src/blocking/pane.rs:982"
         ],
         "scope": null
       }
@@ -554,7 +554,7 @@
       {
         "command": "paste-buffer",
         "evidence": [
-          "crates/libtmux/src/blocking/pane.rs:1163"
+          "crates/libtmux/src/blocking/pane.rs:1160"
         ],
         "scope": null
       }
@@ -563,7 +563,7 @@
       {
         "command": "pipe-pane",
         "evidence": [
-          "crates/libtmux/src/blocking/pane.rs:1188"
+          "crates/libtmux/src/blocking/pane.rs:1186"
         ],
         "scope": null
       }
@@ -572,7 +572,7 @@
       {
         "command": "resize-pane",
         "evidence": [
-          "crates/libtmux/src/blocking/pane.rs:959"
+          "crates/libtmux/src/blocking/pane.rs:956"
         ],
         "scope": null
       }
@@ -581,7 +581,7 @@
       {
         "command": "resize-pane",
         "evidence": [
-          "crates/libtmux/src/blocking/pane.rs:794"
+          "crates/libtmux/src/blocking/pane.rs:791"
         ],
         "scope": null
       }
@@ -590,10 +590,10 @@
       {
         "command": "respawn-pane",
         "evidence": [
-          "crates/libtmux/src/blocking/pane.rs:1249",
-          "crates/libtmux/src/blocking/pane.rs:1248",
-          "crates/libtmux/src/blocking/pane.rs:1242",
-          "crates/libtmux/src/blocking/pane.rs:1204"
+          "crates/libtmux/src/blocking/pane.rs:1259",
+          "crates/libtmux/src/blocking/pane.rs:1258",
+          "crates/libtmux/src/blocking/pane.rs:1252",
+          "crates/libtmux/src/blocking/pane.rs:1214"
         ],
         "reviewed": true,
         "scope": null
@@ -603,10 +603,10 @@
       {
         "command": "respawn-pane",
         "evidence": [
-          "crates/libtmux/src/blocking/pane.rs:1249",
-          "crates/libtmux/src/blocking/pane.rs:1248",
-          "crates/libtmux/src/blocking/pane.rs:1242",
-          "crates/libtmux/src/blocking/pane.rs:1234"
+          "crates/libtmux/src/blocking/pane.rs:1259",
+          "crates/libtmux/src/blocking/pane.rs:1258",
+          "crates/libtmux/src/blocking/pane.rs:1252",
+          "crates/libtmux/src/blocking/pane.rs:1244"
         ],
         "reviewed": true,
         "scope": null
@@ -616,7 +616,7 @@
       {
         "command": "select-pane",
         "evidence": [
-          "crates/libtmux/src/blocking/pane.rs:940"
+          "crates/libtmux/src/blocking/pane.rs:937"
         ],
         "scope": null
       }
@@ -625,8 +625,8 @@
       {
         "command": "send-keys",
         "evidence": [
-          "crates/libtmux/src/blocking/pane.rs:931",
-          "crates/libtmux/src/blocking/pane.rs:913",
+          "crates/libtmux/src/blocking/pane.rs:928",
+          "crates/libtmux/src/blocking/pane.rs:910",
           "crates/libtmux-core/src/command.rs:146"
         ],
         "scope": null
@@ -636,7 +636,7 @@
       {
         "command": "send-keys",
         "evidence": [
-          "crates/libtmux/src/blocking/pane.rs:870"
+          "crates/libtmux/src/blocking/pane.rs:867"
         ],
         "scope": null
       }
@@ -645,8 +645,8 @@
       {
         "command": "send-keys",
         "evidence": [
+          "crates/libtmux/src/blocking/pane.rs:888",
           "crates/libtmux/src/blocking/pane.rs:891",
-          "crates/libtmux/src/blocking/pane.rs:894",
           "crates/libtmux/src/blocking/pane.rs:286"
         ],
         "scope": null
@@ -656,7 +656,7 @@
       {
         "command": "send-prefix",
         "evidence": [
-          "crates/libtmux/src/blocking/pane.rs:1458"
+          "crates/libtmux/src/blocking/pane.rs:1468"
         ],
         "scope": null
       }
@@ -687,7 +687,7 @@
       {
         "command": "select-pane",
         "evidence": [
-          "crates/libtmux/src/blocking/pane.rs:1120"
+          "crates/libtmux/src/blocking/pane.rs:1117"
         ],
         "scope": null
       }
@@ -717,7 +717,19 @@
           "crates/libtmux/src/blocking/creation.rs:141",
           "crates/libtmux/src/blocking/creation.rs:145",
           "crates/libtmux/src/blocking/creation.rs:116",
-          "crates/libtmux/src/blocking/pane.rs:751"
+          "crates/libtmux/src/blocking/pane.rs:748"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "libtmux.blocking.Pane.stop_pipe": [
+      {
+        "command": "pipe-pane",
+        "evidence": [
+          "crates/libtmux/src/blocking/pane.rs:1186",
+          "crates/libtmux/src/blocking/pane.rs:1179",
+          "crates/libtmux/src/blocking/pane.rs:1198"
         ],
         "reviewed": true,
         "scope": null
@@ -727,7 +739,7 @@
       {
         "command": "swap-pane",
         "evidence": [
-          "crates/libtmux/src/blocking/pane.rs:1263"
+          "crates/libtmux/src/blocking/pane.rs:1273"
         ],
         "scope": null
       }
@@ -736,7 +748,7 @@
       {
         "command": "resize-pane",
         "evidence": [
-          "crates/libtmux/src/blocking/pane.rs:843"
+          "crates/libtmux/src/blocking/pane.rs:840"
         ],
         "scope": null
       }
@@ -781,7 +793,7 @@
       {
         "command": "server-access",
         "evidence": [
-          "crates/libtmux/src/blocking/server/operations.rs:498"
+          "crates/libtmux/src/blocking/server/operations.rs:506"
         ],
         "scope": null
       }
@@ -801,7 +813,7 @@
       {
         "command": "bind-key",
         "evidence": [
-          "crates/libtmux/src/blocking/server/operations.rs:259"
+          "crates/libtmux/src/blocking/server/operations.rs:267"
         ],
         "scope": null
       }
@@ -810,7 +822,7 @@
       {
         "command": "show-buffer",
         "evidence": [
-          "crates/libtmux/src/blocking/server/operations.rs:191"
+          "crates/libtmux/src/blocking/server/operations.rs:199"
         ],
         "scope": null
       }
@@ -819,7 +831,7 @@
       {
         "command": "list-buffers",
         "evidence": [
-          "crates/libtmux/src/blocking/server/operations.rs:210"
+          "crates/libtmux/src/blocking/server/operations.rs:218"
         ],
         "scope": null
       }
@@ -828,7 +840,7 @@
       {
         "command": "clear-prompt-history",
         "evidence": [
-          "crates/libtmux/src/blocking/server/operations.rs:455"
+          "crates/libtmux/src/blocking/server/operations.rs:463"
         ],
         "scope": null
       }
@@ -846,7 +858,7 @@
       {
         "command": "delete-buffer",
         "evidence": [
-          "crates/libtmux/src/blocking/server/operations.rs:241"
+          "crates/libtmux/src/blocking/server/operations.rs:249"
         ],
         "scope": null,
         "when": "except before tmux 3.4"
@@ -1022,7 +1034,7 @@
       {
         "command": "display-message",
         "evidence": [
-          "crates/libtmux/src/blocking/server/operations.rs:363"
+          "crates/libtmux/src/blocking/server/operations.rs:371"
         ],
         "scope": null
       }
@@ -1031,7 +1043,7 @@
       {
         "command": "server-access",
         "evidence": [
-          "crates/libtmux/src/blocking/server/operations.rs:517"
+          "crates/libtmux/src/blocking/server/operations.rs:525"
         ],
         "scope": null
       }
@@ -1040,7 +1052,7 @@
       {
         "command": "list-keys",
         "evidence": [
-          "crates/libtmux/src/blocking/server/operations.rs:308"
+          "crates/libtmux/src/blocking/server/operations.rs:316"
         ],
         "scope": null
       }
@@ -1052,7 +1064,7 @@
           "crates/libtmux/src/blocking/internal/operation.rs:113",
           "crates/libtmux/src/blocking/internal/operation.rs:92",
           "crates/libtmux/src/blocking/internal/operation.rs:111",
-          "crates/libtmux/src/blocking/server/operations.rs:87"
+          "crates/libtmux/src/blocking/server/operations.rs:95"
         ],
         "reviewed": true,
         "scope": null
@@ -1062,9 +1074,7 @@
       {
         "command": "kill-pane",
         "evidence": [
-          "crates/libtmux/src/blocking/mutations.rs:32",
-          "crates/libtmux/src/blocking/mutations.rs:34",
-          "crates/libtmux-core/src/receipt.rs:326"
+          "crates/libtmux/src/blocking/mutations.rs:37"
         ],
         "scope": null
       }
@@ -1073,9 +1083,7 @@
       {
         "command": "kill-session",
         "evidence": [
-          "crates/libtmux/src/blocking/server/operations.rs:40",
-          "crates/libtmux/src/blocking/server/operations.rs:40",
-          "crates/libtmux-core/src/receipt.rs:190"
+          "crates/libtmux/src/blocking/server/operations.rs:44"
         ],
         "scope": null
       }
@@ -1084,9 +1092,7 @@
       {
         "command": "kill-window",
         "evidence": [
-          "crates/libtmux/src/blocking/mutations.rs:18",
-          "crates/libtmux/src/blocking/mutations.rs:20",
-          "crates/libtmux-core/src/receipt.rs:315"
+          "crates/libtmux/src/blocking/mutations.rs:20"
         ],
         "scope": null
       }
@@ -1095,7 +1101,7 @@
       {
         "command": "load-buffer",
         "evidence": [
-          "crates/libtmux/src/blocking/server/operations.rs:124"
+          "crates/libtmux/src/blocking/server/operations.rs:132"
         ],
         "scope": null
       }
@@ -1104,7 +1110,7 @@
       {
         "command": "lock-server",
         "evidence": [
-          "crates/libtmux/src/blocking/server/operations.rs:77"
+          "crates/libtmux/src/blocking/server/operations.rs:85"
         ],
         "scope": null
       }
@@ -1134,6 +1140,21 @@
           "crates/libtmux/src/blocking/mod.rs:570",
           "crates/libtmux/src/blocking/mod.rs:547",
           "crates/libtmux/src/blocking/mod.rs:456"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "libtmux.blocking.Server.new_session_handle": [
+      {
+        "command": "new-session",
+        "evidence": [
+          "crates/libtmux/src/blocking/mod.rs:589",
+          "crates/libtmux-core/src/ordinary_creation.rs:162",
+          "crates/libtmux/src/blocking/mod.rs:570",
+          "crates/libtmux/src/blocking/mod.rs:547",
+          "crates/libtmux/src/blocking/mod.rs:456",
+          "crates/libtmux/src/blocking/server/operations.rs:729"
         ],
         "reviewed": true,
         "scope": null
@@ -1206,7 +1227,7 @@
       {
         "command": "show-prompt-history",
         "evidence": [
-          "crates/libtmux/src/blocking/server/operations.rs:422"
+          "crates/libtmux/src/blocking/server/operations.rs:430"
         ],
         "scope": null
       }
@@ -1215,7 +1236,7 @@
       {
         "command": "server-access",
         "evidence": [
-          "crates/libtmux/src/blocking/server/operations.rs:538"
+          "crates/libtmux/src/blocking/server/operations.rs:546"
         ],
         "scope": null
       }
@@ -1278,7 +1299,6 @@
           "crates/libtmux/src/blocking/mod.rs:567",
           "crates/libtmux/src/blocking/mod.rs:547",
           "crates/libtmux/src/blocking/mod.rs:456",
-          "crates/libtmux/src/blocking/server.rs:94",
           "crates/libtmux/src/blocking/plan/run.rs:369",
           "crates/libtmux/src/blocking/plan/run.rs:367",
           "crates/libtmux/src/blocking/plan/run.rs:319"
@@ -1452,7 +1472,7 @@
       {
         "command": "run-shell",
         "evidence": [
-          "crates/libtmux/src/blocking/server/operations.rs:717"
+          "crates/libtmux/src/blocking/server/operations.rs:842"
         ],
         "scope": null
       }
@@ -1461,7 +1481,7 @@
       {
         "command": "save-buffer",
         "evidence": [
-          "crates/libtmux/src/blocking/server/operations.rs:163"
+          "crates/libtmux/src/blocking/server/operations.rs:171"
         ],
         "scope": null
       }
@@ -1481,7 +1501,7 @@
       {
         "command": "set-buffer",
         "evidence": [
-          "crates/libtmux/src/blocking/server/operations.rs:106"
+          "crates/libtmux/src/blocking/server/operations.rs:114"
         ],
         "scope": null
       }
@@ -1603,7 +1623,7 @@
       {
         "command": "source-file",
         "evidence": [
-          "crates/libtmux/src/blocking/server/operations.rs:555"
+          "crates/libtmux/src/blocking/server/operations.rs:563"
         ],
         "scope": null
       }
@@ -1612,7 +1632,7 @@
       {
         "command": "run-shell",
         "evidence": [
-          "crates/libtmux/src/blocking/server/operations.rs:752"
+          "crates/libtmux/src/blocking/server/operations.rs:877"
         ],
         "scope": null
       }
@@ -1693,7 +1713,7 @@
       {
         "command": "start-server",
         "evidence": [
-          "crates/libtmux/src/blocking/server/operations.rs:768"
+          "crates/libtmux/src/blocking/server/operations.rs:893"
         ],
         "scope": null
       }
@@ -1727,7 +1747,7 @@
       {
         "command": "unbind-key",
         "evidence": [
-          "crates/libtmux/src/blocking/server/operations.rs:277"
+          "crates/libtmux/src/blocking/server/operations.rs:285"
         ],
         "scope": null
       }
@@ -1736,8 +1756,8 @@
       {
         "command": "unlink-window",
         "evidence": [
-          "crates/libtmux/src/blocking/mutations.rs:48",
-          "crates/libtmux/src/blocking/mutations.rs:50",
+          "crates/libtmux/src/blocking/mutations.rs:79",
+          "crates/libtmux/src/blocking/mutations.rs:81",
           "crates/libtmux-core/src/window_link.rs:87"
         ],
         "scope": null
@@ -1834,7 +1854,7 @@
         "command": "set-option",
         "evidence": [
           "crates/libtmux/src/blocking/internal/options.rs:218",
-          "crates/libtmux/src/blocking/session/settings.rs:162"
+          "crates/libtmux/src/blocking/session/settings.rs:165"
         ],
         "reviewed": true,
         "scope": null
@@ -1844,7 +1864,7 @@
       {
         "command": "detach-client",
         "evidence": [
-          "crates/libtmux/src/blocking/session.rs:849"
+          "crates/libtmux/src/blocking/session.rs:872"
         ],
         "scope": null
       }
@@ -1853,7 +1873,7 @@
       {
         "command": "display-message",
         "evidence": [
-          "crates/libtmux/src/blocking/session.rs:763"
+          "crates/libtmux/src/blocking/session.rs:786"
         ],
         "scope": null
       }
@@ -1862,7 +1882,7 @@
       {
         "command": "display-message",
         "evidence": [
-          "crates/libtmux/src/blocking/session.rs:729"
+          "crates/libtmux/src/blocking/session.rs:752"
         ],
         "scope": null
       }
@@ -1871,7 +1891,7 @@
       {
         "command": "kill-session",
         "evidence": [
-          "crates/libtmux/src/blocking/session.rs:655"
+          "crates/libtmux/src/blocking/session.rs:678"
         ],
         "scope": null
       }
@@ -1880,7 +1900,7 @@
       {
         "command": "last-window",
         "evidence": [
-          "crates/libtmux/src/blocking/session.rs:493"
+          "crates/libtmux/src/blocking/session.rs:516"
         ],
         "scope": null
       }
@@ -1889,7 +1909,7 @@
       {
         "command": "lock-session",
         "evidence": [
-          "crates/libtmux/src/blocking/session.rs:806"
+          "crates/libtmux/src/blocking/session.rs:829"
         ],
         "scope": null
       }
@@ -1907,7 +1927,7 @@
           "crates/libtmux/src/blocking/creation.rs:45",
           "crates/libtmux/src/blocking/creation.rs:49",
           "crates/libtmux/src/blocking/creation.rs:20",
-          "crates/libtmux/src/blocking/session.rs:615"
+          "crates/libtmux/src/blocking/session.rs:638"
         ],
         "reviewed": true,
         "scope": null
@@ -1917,7 +1937,7 @@
       {
         "command": "next-window",
         "evidence": [
-          "crates/libtmux/src/blocking/session.rs:470"
+          "crates/libtmux/src/blocking/session.rs:493"
         ],
         "scope": null
       }
@@ -1929,7 +1949,7 @@
           "crates/libtmux/src/blocking/internal/listing.rs:310",
           "crates/libtmux/src/blocking/internal/listing.rs:303",
           "crates/libtmux/src/blocking/internal/listing.rs:63",
-          "crates/libtmux/src/blocking/session.rs:545"
+          "crates/libtmux/src/blocking/session.rs:568"
         ],
         "reviewed": true,
         "scope": "session"
@@ -1939,7 +1959,7 @@
       {
         "command": "previous-window",
         "evidence": [
-          "crates/libtmux/src/blocking/session.rs:481"
+          "crates/libtmux/src/blocking/session.rs:504"
         ],
         "scope": null
       }
@@ -1948,7 +1968,7 @@
       {
         "command": "rename-session",
         "evidence": [
-          "crates/libtmux/src/blocking/session.rs:631"
+          "crates/libtmux/src/blocking/session.rs:654"
         ],
         "scope": null
       }
@@ -1960,8 +1980,8 @@
           "crates/libtmux/src/blocking/internal/listing.rs:228",
           "crates/libtmux/src/blocking/internal/listing.rs:221",
           "crates/libtmux/src/blocking/internal/listing.rs:62",
-          "crates/libtmux/src/blocking/session.rs:391",
-          "crates/libtmux/src/blocking/session.rs:434"
+          "crates/libtmux/src/blocking/session.rs:414",
+          "crates/libtmux/src/blocking/session.rs:457"
         ],
         "reviewed": true,
         "scope": "session"
@@ -1972,7 +1992,7 @@
         "command": "set-environment",
         "evidence": [
           "crates/libtmux/src/blocking/internal/environment.rs:47",
-          "crates/libtmux/src/blocking/session/settings.rs:347"
+          "crates/libtmux/src/blocking/session/settings.rs:350"
         ],
         "reviewed": true,
         "scope": null
@@ -1983,7 +2003,7 @@
         "command": "set-hook",
         "evidence": [
           "crates/libtmux/src/blocking/internal/options.rs:304",
-          "crates/libtmux/src/blocking/session/settings.rs:198"
+          "crates/libtmux/src/blocking/session/settings.rs:201"
         ],
         "reviewed": true,
         "scope": null
@@ -1994,7 +2014,7 @@
         "command": "set-hook",
         "evidence": [
           "crates/libtmux/src/blocking/internal/options.rs:616",
-          "crates/libtmux/src/blocking/session/settings.rs:265"
+          "crates/libtmux/src/blocking/session/settings.rs:268"
         ],
         "reviewed": true,
         "scope": null
@@ -2017,7 +2037,7 @@
         "evidence": [
           "crates/libtmux/src/blocking/internal/options.rs:218",
           "crates/libtmux/src/blocking/internal/options.rs:251",
-          "crates/libtmux/src/blocking/session/settings.rs:144"
+          "crates/libtmux/src/blocking/session/settings.rs:147"
         ],
         "reviewed": true,
         "scope": null
@@ -2028,7 +2048,7 @@
         "command": "set-environment",
         "evidence": [
           "crates/libtmux/src/blocking/internal/environment.rs:74",
-          "crates/libtmux/src/blocking/session/settings.rs:506"
+          "crates/libtmux/src/blocking/session/settings.rs:509"
         ],
         "reviewed": true,
         "scope": null
@@ -2039,7 +2059,7 @@
         "command": "set-hook",
         "evidence": [
           "crates/libtmux/src/blocking/internal/options.rs:324",
-          "crates/libtmux/src/blocking/session/settings.rs:211"
+          "crates/libtmux/src/blocking/session/settings.rs:214"
         ],
         "reviewed": true,
         "scope": null
@@ -2050,7 +2070,7 @@
         "command": "set-option",
         "evidence": [
           "crates/libtmux/src/blocking/internal/options.rs:264",
-          "crates/libtmux/src/blocking/session/settings.rs:181"
+          "crates/libtmux/src/blocking/session/settings.rs:184"
         ],
         "reviewed": true,
         "scope": null
@@ -2063,7 +2083,7 @@
           "crates/libtmux/src/blocking/internal/listing.rs:228",
           "crates/libtmux/src/blocking/internal/listing.rs:221",
           "crates/libtmux/src/blocking/internal/listing.rs:62",
-          "crates/libtmux/src/blocking/session.rs:391"
+          "crates/libtmux/src/blocking/session.rs:414"
         ],
         "reviewed": true,
         "scope": "session"
@@ -2467,7 +2487,7 @@
       {
         "command": "refresh-client",
         "evidence": [
-          "crates/libtmux/src/tokio/control.rs:951",
+          "crates/libtmux/src/tokio/control.rs:954",
           "crates/libtmux/src/tokio/control.rs:643"
         ],
         "scope": null
@@ -2477,7 +2497,7 @@
       {
         "command": "refresh-client",
         "evidence": [
-          "crates/libtmux/src/tokio/control.rs:829"
+          "crates/libtmux/src/tokio/control.rs:832"
         ],
         "scope": null
       }
@@ -2688,7 +2708,7 @@
       {
         "command": "refresh-client",
         "evidence": [
-          "crates/libtmux/src/tokio/control.rs:787"
+          "crates/libtmux/src/tokio/control.rs:790"
         ],
         "scope": null
       }
@@ -2707,7 +2727,7 @@
       {
         "command": "refresh-client",
         "evidence": [
-          "crates/libtmux/src/tokio/control.rs:810"
+          "crates/libtmux/src/tokio/control.rs:813"
         ],
         "scope": null
       }
@@ -2716,10 +2736,10 @@
       {
         "command": "list-panes",
         "evidence": [
-          "crates/libtmux/src/tokio/control.rs:868",
-          "crates/libtmux/src/tokio/control.rs:869",
-          "crates/libtmux/src/tokio/control.rs:870",
-          "crates/libtmux/src/tokio/control.rs:863"
+          "crates/libtmux/src/tokio/control.rs:871",
+          "crates/libtmux/src/tokio/control.rs:872",
+          "crates/libtmux/src/tokio/control.rs:873",
+          "crates/libtmux/src/tokio/control.rs:866"
         ],
         "reviewed": true,
         "scope": "session"
@@ -2740,7 +2760,7 @@
       {
         "command": "break-pane",
         "evidence": [
-          "crates/libtmux/src/tokio/pane.rs:1396"
+          "crates/libtmux/src/tokio/pane.rs:1406"
         ],
         "scope": null
       }
@@ -2821,7 +2841,7 @@
       {
         "command": "clear-history",
         "evidence": [
-          "crates/libtmux/src/tokio/pane.rs:1202"
+          "crates/libtmux/src/tokio/pane.rs:1199"
         ],
         "scope": null
       }
@@ -2830,7 +2850,7 @@
       {
         "command": "clock-mode",
         "evidence": [
-          "crates/libtmux/src/tokio/pane.rs:1523"
+          "crates/libtmux/src/tokio/pane.rs:1533"
         ],
         "scope": null
       }
@@ -2839,7 +2859,7 @@
       {
         "command": "copy-mode",
         "evidence": [
-          "crates/libtmux/src/tokio/pane.rs:1481"
+          "crates/libtmux/src/tokio/pane.rs:1491"
         ],
         "scope": null
       }
@@ -2848,7 +2868,7 @@
       {
         "command": "display-message",
         "evidence": [
-          "crates/libtmux/src/tokio/pane.rs:1156"
+          "crates/libtmux/src/tokio/pane.rs:1153"
         ],
         "scope": null
       }
@@ -2857,7 +2877,7 @@
       {
         "command": "copy-mode",
         "evidence": [
-          "crates/libtmux/src/tokio/pane.rs:1506"
+          "crates/libtmux/src/tokio/pane.rs:1516"
         ],
         "scope": null
       }
@@ -2866,7 +2886,7 @@
       {
         "command": "display-message",
         "evidence": [
-          "crates/libtmux/src/tokio/pane.rs:1120"
+          "crates/libtmux/src/tokio/pane.rs:1117"
         ],
         "scope": null
       }
@@ -2875,7 +2895,7 @@
       {
         "command": "join-pane",
         "evidence": [
-          "crates/libtmux/src/tokio/pane.rs:1468"
+          "crates/libtmux/src/tokio/pane.rs:1478"
         ],
         "scope": null
       }
@@ -2884,7 +2904,7 @@
       {
         "command": "kill-pane",
         "evidence": [
-          "crates/libtmux/src/tokio/pane.rs:1029"
+          "crates/libtmux/src/tokio/pane.rs:1026"
         ],
         "scope": null
       }
@@ -2893,7 +2913,7 @@
       {
         "command": "paste-buffer",
         "evidence": [
-          "crates/libtmux/src/tokio/pane.rs:1225"
+          "crates/libtmux/src/tokio/pane.rs:1222"
         ],
         "scope": null
       }
@@ -2902,7 +2922,7 @@
       {
         "command": "pipe-pane",
         "evidence": [
-          "crates/libtmux/src/tokio/pane.rs:1250"
+          "crates/libtmux/src/tokio/pane.rs:1248"
         ],
         "scope": null
       }
@@ -2911,7 +2931,7 @@
       {
         "command": "resize-pane",
         "evidence": [
-          "crates/libtmux/src/tokio/pane.rs:1001"
+          "crates/libtmux/src/tokio/pane.rs:998"
         ],
         "scope": null
       }
@@ -2920,7 +2940,7 @@
       {
         "command": "resize-pane",
         "evidence": [
-          "crates/libtmux/src/tokio/pane.rs:819"
+          "crates/libtmux/src/tokio/pane.rs:816"
         ],
         "scope": null
       }
@@ -2929,10 +2949,10 @@
       {
         "command": "respawn-pane",
         "evidence": [
-          "crates/libtmux/src/tokio/pane.rs:1313",
-          "crates/libtmux/src/tokio/pane.rs:1312",
-          "crates/libtmux/src/tokio/pane.rs:1306",
-          "crates/libtmux/src/tokio/pane.rs:1266"
+          "crates/libtmux/src/tokio/pane.rs:1323",
+          "crates/libtmux/src/tokio/pane.rs:1322",
+          "crates/libtmux/src/tokio/pane.rs:1316",
+          "crates/libtmux/src/tokio/pane.rs:1276"
         ],
         "reviewed": true,
         "scope": null
@@ -2942,10 +2962,10 @@
       {
         "command": "respawn-pane",
         "evidence": [
-          "crates/libtmux/src/tokio/pane.rs:1313",
-          "crates/libtmux/src/tokio/pane.rs:1312",
-          "crates/libtmux/src/tokio/pane.rs:1306",
-          "crates/libtmux/src/tokio/pane.rs:1297"
+          "crates/libtmux/src/tokio/pane.rs:1323",
+          "crates/libtmux/src/tokio/pane.rs:1322",
+          "crates/libtmux/src/tokio/pane.rs:1316",
+          "crates/libtmux/src/tokio/pane.rs:1307"
         ],
         "reviewed": true,
         "scope": null
@@ -2955,7 +2975,7 @@
       {
         "command": "select-pane",
         "evidence": [
-          "crates/libtmux/src/tokio/pane.rs:980"
+          "crates/libtmux/src/tokio/pane.rs:977"
         ],
         "scope": null
       }
@@ -2964,8 +2984,8 @@
       {
         "command": "send-keys",
         "evidence": [
-          "crates/libtmux/src/tokio/pane.rs:971",
-          "crates/libtmux/src/tokio/pane.rs:953",
+          "crates/libtmux/src/tokio/pane.rs:968",
+          "crates/libtmux/src/tokio/pane.rs:950",
           "crates/libtmux-core/src/command.rs:146"
         ],
         "scope": null
@@ -2975,7 +2995,7 @@
       {
         "command": "send-keys",
         "evidence": [
-          "crates/libtmux/src/tokio/pane.rs:903"
+          "crates/libtmux/src/tokio/pane.rs:900"
         ],
         "scope": null
       }
@@ -2984,8 +3004,8 @@
       {
         "command": "send-keys",
         "evidence": [
+          "crates/libtmux/src/tokio/pane.rs:927",
           "crates/libtmux/src/tokio/pane.rs:930",
-          "crates/libtmux/src/tokio/pane.rs:933",
           "crates/libtmux/src/tokio/pane.rs:286"
         ],
         "scope": null
@@ -2995,7 +3015,7 @@
       {
         "command": "send-prefix",
         "evidence": [
-          "crates/libtmux/src/tokio/pane.rs:1539"
+          "crates/libtmux/src/tokio/pane.rs:1549"
         ],
         "scope": null
       }
@@ -3026,7 +3046,7 @@
       {
         "command": "select-pane",
         "evidence": [
-          "crates/libtmux/src/tokio/pane.rs:1179"
+          "crates/libtmux/src/tokio/pane.rs:1176"
         ],
         "scope": null
       }
@@ -3052,7 +3072,19 @@
           "crates/libtmux-core/src/split_pane.rs:195",
           "crates/libtmux-core/src/split_pane.rs:173",
           "crates/libtmux/src/tokio/server/creation.rs:100",
-          "crates/libtmux/src/tokio/pane.rs:772"
+          "crates/libtmux/src/tokio/pane.rs:769"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "libtmux.tokio.Pane.stop_pipe": [
+      {
+        "command": "pipe-pane",
+        "evidence": [
+          "crates/libtmux/src/tokio/pane.rs:1248",
+          "crates/libtmux/src/tokio/pane.rs:1241",
+          "crates/libtmux/src/tokio/pane.rs:1260"
         ],
         "reviewed": true,
         "scope": null
@@ -3062,7 +3094,7 @@
       {
         "command": "swap-pane",
         "evidence": [
-          "crates/libtmux/src/tokio/pane.rs:1328"
+          "crates/libtmux/src/tokio/pane.rs:1338"
         ],
         "scope": null
       }
@@ -3071,7 +3103,7 @@
       {
         "command": "resize-pane",
         "evidence": [
-          "crates/libtmux/src/tokio/pane.rs:874"
+          "crates/libtmux/src/tokio/pane.rs:871"
         ],
         "scope": null
       }
@@ -3116,7 +3148,7 @@
       {
         "command": "server-access",
         "evidence": [
-          "crates/libtmux/src/tokio/server/operations.rs:530"
+          "crates/libtmux/src/tokio/server/operations.rs:538"
         ],
         "scope": null
       }
@@ -3136,7 +3168,7 @@
       {
         "command": "bind-key",
         "evidence": [
-          "crates/libtmux/src/tokio/server/operations.rs:275"
+          "crates/libtmux/src/tokio/server/operations.rs:283"
         ],
         "scope": null
       }
@@ -3145,7 +3177,7 @@
       {
         "command": "show-buffer",
         "evidence": [
-          "crates/libtmux/src/tokio/server/operations.rs:203"
+          "crates/libtmux/src/tokio/server/operations.rs:211"
         ],
         "scope": null
       }
@@ -3154,7 +3186,7 @@
       {
         "command": "list-buffers",
         "evidence": [
-          "crates/libtmux/src/tokio/server/operations.rs:224"
+          "crates/libtmux/src/tokio/server/operations.rs:232"
         ],
         "scope": null
       }
@@ -3172,7 +3204,7 @@
       {
         "command": "clear-prompt-history",
         "evidence": [
-          "crates/libtmux/src/tokio/server/operations.rs:482"
+          "crates/libtmux/src/tokio/server/operations.rs:490"
         ],
         "scope": null
       }
@@ -3190,7 +3222,7 @@
       {
         "command": "delete-buffer",
         "evidence": [
-          "crates/libtmux/src/tokio/server/operations.rs:256"
+          "crates/libtmux/src/tokio/server/operations.rs:264"
         ],
         "scope": null,
         "when": "except before tmux 3.4"
@@ -3227,11 +3259,11 @@
       {
         "command": "if-shell",
         "evidence": [
-          "crates/libtmux/src/tokio/server.rs:922",
+          "crates/libtmux/src/tokio/server.rs:926",
           "crates/libtmux-core/src/ordinary_creation.rs:132",
           "crates/libtmux-core/src/ordinary_creation.rs:139",
-          "crates/libtmux/src/tokio/server.rs:888",
-          "crates/libtmux/src/tokio/server.rs:889"
+          "crates/libtmux/src/tokio/server.rs:892",
+          "crates/libtmux/src/tokio/server.rs:893"
         ],
         "reviewed": true,
         "scope": null
@@ -3239,13 +3271,13 @@
       {
         "command": "list-sessions",
         "evidence": [
-          "crates/libtmux/src/tokio/server.rs:922",
+          "crates/libtmux/src/tokio/server.rs:926",
           "crates/libtmux-core/src/ordinary_creation.rs:123",
           "crates/libtmux-core/src/ordinary_creation.rs:135",
           "crates/libtmux-core/src/ordinary_creation.rs:132",
           "crates/libtmux-core/src/ordinary_creation.rs:139",
-          "crates/libtmux/src/tokio/server.rs:888",
-          "crates/libtmux/src/tokio/server.rs:889"
+          "crates/libtmux/src/tokio/server.rs:892",
+          "crates/libtmux/src/tokio/server.rs:893"
         ],
         "reviewed": true,
         "scope": null,
@@ -3254,14 +3286,14 @@
       {
         "command": "new-session",
         "evidence": [
-          "crates/libtmux/src/tokio/server.rs:922",
+          "crates/libtmux/src/tokio/server.rs:926",
           "crates/libtmux-core/src/ordinary_creation.rs:131",
           "crates/libtmux-core/src/command.rs:249",
           "crates/libtmux-core/src/ordinary_creation.rs:136",
           "crates/libtmux-core/src/ordinary_creation.rs:132",
           "crates/libtmux-core/src/ordinary_creation.rs:139",
-          "crates/libtmux/src/tokio/server.rs:888",
-          "crates/libtmux/src/tokio/server.rs:889"
+          "crates/libtmux/src/tokio/server.rs:892",
+          "crates/libtmux/src/tokio/server.rs:893"
         ],
         "reviewed": true,
         "scope": null,
@@ -3270,10 +3302,10 @@
       {
         "command": "start-server",
         "evidence": [
-          "crates/libtmux/src/tokio/server.rs:922",
+          "crates/libtmux/src/tokio/server.rs:926",
           "crates/libtmux-core/src/ordinary_creation.rs:138",
-          "crates/libtmux/src/tokio/server.rs:888",
-          "crates/libtmux/src/tokio/server.rs:889"
+          "crates/libtmux/src/tokio/server.rs:892",
+          "crates/libtmux/src/tokio/server.rs:893"
         ],
         "incidental": true,
         "reviewed": true,
@@ -3297,7 +3329,7 @@
       {
         "command": "display-message",
         "evidence": [
-          "crates/libtmux/src/tokio/server/operations.rs:382"
+          "crates/libtmux/src/tokio/server/operations.rs:390"
         ],
         "scope": null
       }
@@ -3306,7 +3338,7 @@
       {
         "command": "server-access",
         "evidence": [
-          "crates/libtmux/src/tokio/server/operations.rs:549"
+          "crates/libtmux/src/tokio/server/operations.rs:557"
         ],
         "scope": null
       }
@@ -3315,7 +3347,7 @@
       {
         "command": "list-keys",
         "evidence": [
-          "crates/libtmux/src/tokio/server/operations.rs:326"
+          "crates/libtmux/src/tokio/server/operations.rs:334"
         ],
         "scope": null
       }
@@ -3324,9 +3356,9 @@
       {
         "command": "kill-server",
         "evidence": [
-          "crates/libtmux/src/tokio/internal/core.rs:578",
-          "crates/libtmux/src/tokio/internal/core.rs:561",
-          "crates/libtmux/src/tokio/server/operations.rs:85"
+          "crates/libtmux/src/tokio/internal/core.rs:587",
+          "crates/libtmux/src/tokio/internal/core.rs:570",
+          "crates/libtmux/src/tokio/server/operations.rs:93"
         ],
         "reviewed": true,
         "scope": null
@@ -3336,9 +3368,7 @@
       {
         "command": "kill-pane",
         "evidence": [
-          "crates/libtmux/src/tokio/server/creation.rs:185",
-          "crates/libtmux/src/tokio/server/creation.rs:185",
-          "crates/libtmux-core/src/receipt.rs:326"
+          "crates/libtmux/src/tokio/server/creation.rs:189"
         ],
         "scope": null
       }
@@ -3347,9 +3377,7 @@
       {
         "command": "kill-session",
         "evidence": [
-          "crates/libtmux/src/tokio/server/operations.rs:37",
-          "crates/libtmux/src/tokio/server/operations.rs:37",
-          "crates/libtmux-core/src/receipt.rs:190"
+          "crates/libtmux/src/tokio/server/operations.rs:41"
         ],
         "scope": null
       }
@@ -3358,9 +3386,7 @@
       {
         "command": "kill-window",
         "evidence": [
-          "crates/libtmux/src/tokio/server/creation.rs:161",
-          "crates/libtmux/src/tokio/server/creation.rs:161",
-          "crates/libtmux-core/src/receipt.rs:315"
+          "crates/libtmux/src/tokio/server/creation.rs:161"
         ],
         "scope": null
       }
@@ -3369,7 +3395,7 @@
       {
         "command": "load-buffer",
         "evidence": [
-          "crates/libtmux/src/tokio/server/operations.rs:130"
+          "crates/libtmux/src/tokio/server/operations.rs:138"
         ],
         "scope": null
       }
@@ -3378,7 +3404,7 @@
       {
         "command": "lock-server",
         "evidence": [
-          "crates/libtmux/src/tokio/server/operations.rs:75"
+          "crates/libtmux/src/tokio/server/operations.rs:83"
         ],
         "scope": null
       }
@@ -3401,10 +3427,24 @@
       {
         "command": "new-session",
         "evidence": [
-          "crates/libtmux/src/tokio/server.rs:922",
+          "crates/libtmux/src/tokio/server.rs:926",
           "crates/libtmux-core/src/ordinary_creation.rs:162",
-          "crates/libtmux/src/tokio/server.rs:902",
-          "crates/libtmux/src/tokio/server.rs:845"
+          "crates/libtmux/src/tokio/server.rs:906",
+          "crates/libtmux/src/tokio/server.rs:849"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "libtmux.tokio.Server.new_session_handle": [
+      {
+        "command": "new-session",
+        "evidence": [
+          "crates/libtmux/src/tokio/server.rs:926",
+          "crates/libtmux-core/src/ordinary_creation.rs:162",
+          "crates/libtmux/src/tokio/server.rs:906",
+          "crates/libtmux/src/tokio/server.rs:849",
+          "crates/libtmux/src/tokio/server/operations.rs:815"
         ],
         "reviewed": true,
         "scope": null
@@ -3442,7 +3482,7 @@
       {
         "command": "show-prompt-history",
         "evidence": [
-          "crates/libtmux/src/tokio/server/operations.rs:448"
+          "crates/libtmux/src/tokio/server/operations.rs:456"
         ],
         "scope": null
       }
@@ -3451,7 +3491,7 @@
       {
         "command": "server-access",
         "evidence": [
-          "crates/libtmux/src/tokio/server/operations.rs:571"
+          "crates/libtmux/src/tokio/server/operations.rs:579"
         ],
         "scope": null
       }
@@ -3508,11 +3548,10 @@
       {
         "command": "new-session",
         "evidence": [
-          "crates/libtmux/src/tokio/server.rs:922",
+          "crates/libtmux/src/tokio/server.rs:926",
           "crates/libtmux-core/src/ordinary_creation.rs:162",
-          "crates/libtmux/src/tokio/server.rs:902",
-          "crates/libtmux/src/tokio/server.rs:845",
-          "crates/libtmux/src/tokio/server.rs:1052",
+          "crates/libtmux/src/tokio/server.rs:906",
+          "crates/libtmux/src/tokio/server.rs:849",
           "crates/libtmux/src/tokio/plan/run.rs:381",
           "crates/libtmux/src/tokio/plan/run.rs:379",
           "crates/libtmux/src/tokio/plan/run.rs:321"
@@ -3684,7 +3723,7 @@
       {
         "command": "run-shell",
         "evidence": [
-          "crates/libtmux/src/tokio/server/operations.rs:784"
+          "crates/libtmux/src/tokio/server/operations.rs:945"
         ],
         "scope": null
       }
@@ -3693,7 +3732,7 @@
       {
         "command": "save-buffer",
         "evidence": [
-          "crates/libtmux/src/tokio/server/operations.rs:174"
+          "crates/libtmux/src/tokio/server/operations.rs:182"
         ],
         "scope": null
       }
@@ -3713,7 +3752,7 @@
       {
         "command": "set-buffer",
         "evidence": [
-          "crates/libtmux/src/tokio/server/operations.rs:108"
+          "crates/libtmux/src/tokio/server/operations.rs:116"
         ],
         "scope": null
       }
@@ -3824,7 +3863,7 @@
       {
         "command": "source-file",
         "evidence": [
-          "crates/libtmux/src/tokio/server/operations.rs:589"
+          "crates/libtmux/src/tokio/server/operations.rs:597"
         ],
         "scope": null
       }
@@ -3833,7 +3872,7 @@
       {
         "command": "run-shell",
         "evidence": [
-          "crates/libtmux/src/tokio/server/operations.rs:820"
+          "crates/libtmux/src/tokio/server/operations.rs:981"
         ],
         "scope": null
       }
@@ -3872,7 +3911,7 @@
       {
         "command": "start-server",
         "evidence": [
-          "crates/libtmux/src/tokio/server/operations.rs:837"
+          "crates/libtmux/src/tokio/server/operations.rs:998"
         ],
         "scope": null
       }
@@ -3904,7 +3943,7 @@
       {
         "command": "unbind-key",
         "evidence": [
-          "crates/libtmux/src/tokio/server/operations.rs:294"
+          "crates/libtmux/src/tokio/server/operations.rs:302"
         ],
         "scope": null
       }
@@ -3998,7 +4037,7 @@
         "command": "set-option",
         "evidence": [
           "crates/libtmux/src/tokio/internal/options.rs:222",
-          "crates/libtmux/src/tokio/session/settings.rs:174"
+          "crates/libtmux/src/tokio/session/settings.rs:177"
         ],
         "reviewed": true,
         "scope": null
@@ -4008,7 +4047,7 @@
       {
         "command": "detach-client",
         "evidence": [
-          "crates/libtmux/src/tokio/session.rs:899"
+          "crates/libtmux/src/tokio/session.rs:919"
         ],
         "scope": null
       }
@@ -4017,7 +4056,7 @@
       {
         "command": "display-message",
         "evidence": [
-          "crates/libtmux/src/tokio/session.rs:803"
+          "crates/libtmux/src/tokio/session.rs:823"
         ],
         "scope": null
       }
@@ -4026,7 +4065,7 @@
       {
         "command": "display-message",
         "evidence": [
-          "crates/libtmux/src/tokio/session.rs:767"
+          "crates/libtmux/src/tokio/session.rs:787"
         ],
         "scope": null
       }
@@ -4035,7 +4074,7 @@
       {
         "command": "kill-session",
         "evidence": [
-          "crates/libtmux/src/tokio/session.rs:681"
+          "crates/libtmux/src/tokio/session.rs:701"
         ],
         "scope": null
       }
@@ -4044,7 +4083,7 @@
       {
         "command": "last-window",
         "evidence": [
-          "crates/libtmux/src/tokio/session.rs:513"
+          "crates/libtmux/src/tokio/session.rs:533"
         ],
         "scope": null
       }
@@ -4053,7 +4092,7 @@
       {
         "command": "lock-session",
         "evidence": [
-          "crates/libtmux/src/tokio/session.rs:851"
+          "crates/libtmux/src/tokio/session.rs:871"
         ],
         "scope": null
       }
@@ -4067,7 +4106,7 @@
           "crates/libtmux-core/src/new_window.rs:179",
           "crates/libtmux-core/src/new_window.rs:181",
           "crates/libtmux/src/tokio/server/creation.rs:34",
-          "crates/libtmux/src/tokio/session.rs:639"
+          "crates/libtmux/src/tokio/session.rs:659"
         ],
         "reviewed": true,
         "scope": null
@@ -4077,7 +4116,7 @@
       {
         "command": "next-window",
         "evidence": [
-          "crates/libtmux/src/tokio/session.rs:490"
+          "crates/libtmux/src/tokio/session.rs:510"
         ],
         "scope": null
       }
@@ -4089,7 +4128,7 @@
           "crates/libtmux/src/tokio/internal/listing.rs:312",
           "crates/libtmux/src/tokio/internal/listing.rs:305",
           "crates/libtmux/src/tokio/internal/listing.rs:61",
-          "crates/libtmux/src/tokio/session.rs:568"
+          "crates/libtmux/src/tokio/session.rs:588"
         ],
         "reviewed": true,
         "scope": "session"
@@ -4099,7 +4138,7 @@
       {
         "command": "previous-window",
         "evidence": [
-          "crates/libtmux/src/tokio/session.rs:501"
+          "crates/libtmux/src/tokio/session.rs:521"
         ],
         "scope": null
       }
@@ -4108,7 +4147,7 @@
       {
         "command": "rename-session",
         "evidence": [
-          "crates/libtmux/src/tokio/session.rs:655"
+          "crates/libtmux/src/tokio/session.rs:675"
         ],
         "scope": null
       }
@@ -4120,8 +4159,8 @@
           "crates/libtmux/src/tokio/internal/listing.rs:227",
           "crates/libtmux/src/tokio/internal/listing.rs:220",
           "crates/libtmux/src/tokio/internal/listing.rs:60",
-          "crates/libtmux/src/tokio/session.rs:403",
-          "crates/libtmux/src/tokio/session.rs:450"
+          "crates/libtmux/src/tokio/session.rs:423",
+          "crates/libtmux/src/tokio/session.rs:470"
         ],
         "reviewed": true,
         "scope": "session"
@@ -4132,7 +4171,7 @@
         "command": "set-environment",
         "evidence": [
           "crates/libtmux/src/tokio/internal/environment.rs:45",
-          "crates/libtmux/src/tokio/session/settings.rs:386"
+          "crates/libtmux/src/tokio/session/settings.rs:389"
         ],
         "reviewed": true,
         "scope": null
@@ -4143,7 +4182,7 @@
         "command": "set-hook",
         "evidence": [
           "crates/libtmux/src/tokio/internal/options.rs:315",
-          "crates/libtmux/src/tokio/session/settings.rs:211"
+          "crates/libtmux/src/tokio/session/settings.rs:214"
         ],
         "reviewed": true,
         "scope": null
@@ -4154,7 +4193,7 @@
         "command": "set-hook",
         "evidence": [
           "crates/libtmux/src/tokio/internal/options.rs:636",
-          "crates/libtmux/src/tokio/session/settings.rs:291"
+          "crates/libtmux/src/tokio/session/settings.rs:294"
         ],
         "reviewed": true,
         "scope": null
@@ -4177,7 +4216,7 @@
         "evidence": [
           "crates/libtmux/src/tokio/internal/options.rs:222",
           "crates/libtmux/src/tokio/internal/options.rs:256",
-          "crates/libtmux/src/tokio/session/settings.rs:155"
+          "crates/libtmux/src/tokio/session/settings.rs:158"
         ],
         "reviewed": true,
         "scope": null
@@ -4188,7 +4227,7 @@
         "command": "set-environment",
         "evidence": [
           "crates/libtmux/src/tokio/internal/environment.rs:78",
-          "crates/libtmux/src/tokio/session/settings.rs:560"
+          "crates/libtmux/src/tokio/session/settings.rs:563"
         ],
         "reviewed": true,
         "scope": null
@@ -4199,7 +4238,7 @@
         "command": "set-hook",
         "evidence": [
           "crates/libtmux/src/tokio/internal/options.rs:336",
-          "crates/libtmux/src/tokio/session/settings.rs:224"
+          "crates/libtmux/src/tokio/session/settings.rs:227"
         ],
         "reviewed": true,
         "scope": null
@@ -4210,7 +4249,7 @@
         "command": "set-option",
         "evidence": [
           "crates/libtmux/src/tokio/internal/options.rs:274",
-          "crates/libtmux/src/tokio/session/settings.rs:194"
+          "crates/libtmux/src/tokio/session/settings.rs:197"
         ],
         "reviewed": true,
         "scope": null
@@ -4223,7 +4262,7 @@
           "crates/libtmux/src/tokio/internal/listing.rs:227",
           "crates/libtmux/src/tokio/internal/listing.rs:220",
           "crates/libtmux/src/tokio/internal/listing.rs:60",
-          "crates/libtmux/src/tokio/session.rs:403"
+          "crates/libtmux/src/tokio/session.rs:423"
         ],
         "reviewed": true,
         "scope": "session"

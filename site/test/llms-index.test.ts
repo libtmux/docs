@@ -20,7 +20,7 @@ const origin = 'https://libtmux.org'
 it.each(['native', 'release'] as const)('exports every Rust core home link from the %s source model', (source) => {
   const previous = API_MODELS.rs!
   const model = RUST_MODELS[source]
-  const version = source === 'release' ? '0.4.7' : 'latest'
+  const version = source === 'release' ? '0.4.8' : 'latest'
   vi.stubEnv('LIBTMUX_DOCS_PORT', 'rs')
   vi.stubEnv('LIBTMUX_DOCS_VERSION', version)
   try {

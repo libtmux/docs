@@ -1,7 +1,7 @@
 {
   "generated": "scripts/gen-mcp-transcript.mjs",
   "repo": "libtmux/libtmux-rs",
-  "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+  "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
   "sandbox": {
     "tmux": "tmux 3.7c",
     "pytest": "pytest 9.2.0",
@@ -19,7 +19,7 @@
   },
   "serverInfo": {
     "name": "tmux-mcp",
-    "version": "0.4.7"
+    "version": "0.4.8"
   },
   "contracts": {
     "create_session": {

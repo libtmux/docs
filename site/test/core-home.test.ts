@@ -23,7 +23,7 @@ describe('Core Library home data', () => {
   it.each(['native', 'release'] as const)('resolves every Rust home and LLM link against the extracted %s model', (source) => {
     const previous = API_MODELS.rs!
     const model = RUST_MODELS[source]
-    const version = source === 'release' ? '0.4.7' : 'latest'
+    const version = source === 'release' ? '0.4.8' : 'latest'
     try {
       API_MODELS.rs = { port: 'rs', revision: model.revision, symbols: model.symbols } as unknown as ApiModel
       const home = resolveCoreHome('rs', version)
@@ -124,7 +124,7 @@ describe('Core Library home page', () => {
     const corePlayer = await import('../src/lib/core-player')
     const previous = API_MODELS.rs!
     const model = RUST_MODELS[source]
-    const version = source === 'release' ? '0.4.7' : 'latest'
+    const version = source === 'release' ? '0.4.8' : 'latest'
     const cache = Object.fromEntries(Object.values(model.programs).map((program) => [
       `rs:${program.file}`, { repository: model.repository, revision: model.revision, sha256: program.sha256, content: program.code },
     ]))

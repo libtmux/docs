@@ -2949,6 +2949,257 @@
     },
     {
       "port": "rs",
+      "name": "mutate_guarded",
+      "why": "Sends the Command it is given to the server behind the generation guard of the handle it runs on; the name it takes is for the failure message.",
+      "evidence": [
+        {
+          "at": "crates/libtmux/src/tokio/internal/listing.rs",
+          "has": [
+            "pub(in crate::tokio) async fn mutate_guarded("
+          ],
+          "reaches": [
+            {
+              "at": "crates/libtmux/src/tokio/internal/listing.rs",
+              "has": [
+                "core.execute_guarded(command)"
+              ],
+              "calls": "execute_guarded",
+              "within": "mutate_guarded"
+            },
+            {
+              "at": "crates/libtmux/src/tokio/internal/core.rs",
+              "has": [
+                "self.dispatch_checked(request, false)"
+              ],
+              "calls": "dispatch_checked",
+              "within": "execute_guarded"
+            },
+            {
+              "at": "crates/libtmux/src/tokio/internal/core.rs",
+              "has": [
+                "support::versions::dispatch("
+              ],
+              "calls": "dispatch",
+              "on": "versions.rs",
+              "within": "dispatch_checked"
+            },
+            {
+              "at": "crates/libtmux/src/tokio/internal/support/versions.rs",
+              "has": [
+                "dispatch_command("
+              ],
+              "calls": "dispatch_command",
+              "within": "dispatch"
+            },
+            {
+              "at": "crates/libtmux/src/tokio/internal/support/versions.rs",
+              "has": [
+                "return executor.execute_until(request, deadline, budget)"
+              ],
+              "leads": "execute_until",
+              "why": "dynamic dispatch through the Executor trait; the process transport implements it as SubprocessExecutor::execute_until",
+              "within": "dispatch_command"
+            },
+            {
+              "at": "crates/libtmux/src/tokio/internal/subprocess.rs",
+              "has": [
+                "self.clone().run_operation(request, deadline, None)"
+              ],
+              "calls": "run_operation",
+              "on": "SubprocessExecutor",
+              "within": "execute_until"
+            },
+            {
+              "at": "crates/libtmux/src/tokio/internal/subprocess.rs",
+              "has": [
+                "self.supervise_request("
+              ],
+              "calls": "supervise_request",
+              "within": "run_operation"
+            },
+            {
+              "at": "crates/libtmux/src/tokio/internal/subprocess.rs",
+              "has": [
+                "spawn_and_supervise("
+              ],
+              "calls": "spawn_and_supervise",
+              "within": "supervise_request"
+            },
+            {
+              "at": "crates/libtmux/src/tokio/internal/subprocess.rs",
+              "has": [
+                "start_native_child("
+              ],
+              "calls": "start_native_child",
+              "within": "spawn_and_supervise"
+            },
+            {
+              "at": "crates/libtmux/src/tokio/internal/subprocess.rs",
+              "has": [
+                "process.spawn()"
+              ],
+              "within": "start_native_child"
+            }
+          ],
+          "within": "mutate_guarded"
+        },
+        {
+          "at": "crates/libtmux/src/blocking/internal/listing.rs",
+          "has": [
+            "pub(in crate::blocking) fn mutate_guarded("
+          ],
+          "reaches": [
+            {
+              "at": "crates/libtmux/src/blocking/internal/listing.rs",
+              "has": [
+                "core.execute_guarded(command)"
+              ],
+              "calls": "execute_guarded",
+              "within": "mutate_guarded"
+            },
+            {
+              "at": "crates/libtmux/src/blocking/internal/core.rs",
+              "has": [
+                "self.run_chain(CommandChain::new(command), self.generation)"
+              ],
+              "calls": "run_chain",
+              "within": "execute_guarded"
+            },
+            {
+              "at": "crates/libtmux/src/blocking/internal/core.rs",
+              "has": [
+                "self.collect_command(id, summary, guarded, options)"
+              ],
+              "calls": "collect_command",
+              "within": "run_chain"
+            },
+            {
+              "at": "crates/libtmux/src/blocking/internal/core.rs",
+              "has": [
+                ".output(args, options, None)"
+              ],
+              "calls": "output",
+              "within": "collect_command"
+            },
+            {
+              "at": "crates/libtmux/src/blocking/mod.rs",
+              "has": [
+                "self.children.dispatch_ordinary("
+              ],
+              "calls": "dispatch_ordinary",
+              "on": "Children",
+              "within": "output"
+            },
+            {
+              "at": "crates/libtmux/src/blocking/supervisor.rs",
+              "has": [
+                "self.dispatch_inner("
+              ],
+              "calls": "dispatch_inner",
+              "within": "dispatch_ordinary"
+            },
+            {
+              "at": "crates/libtmux/src/blocking/supervisor.rs",
+              "has": [
+                "supervise("
+              ],
+              "calls": "supervise",
+              "within": "dispatch_inner"
+            },
+            {
+              "at": "crates/libtmux/src/blocking/supervisor.rs",
+              "has": [
+                ".spawn();"
+              ],
+              "within": "supervise"
+            }
+          ],
+          "within": "mutate_guarded"
+        },
+        {
+          "at": "crates/libtmux/src/blocking/mutations.rs",
+          "has": [
+            "fn mutate_guarded("
+          ],
+          "reaches": [
+            {
+              "at": "crates/libtmux/src/blocking/mutations.rs",
+              "has": [
+                "server.core.execute_guarded(command)"
+              ],
+              "calls": "execute_guarded",
+              "on": "Core",
+              "within": "mutate_guarded"
+            },
+            {
+              "at": "crates/libtmux/src/blocking/internal/core.rs",
+              "has": [
+                "self.run_chain(CommandChain::new(command), self.generation)"
+              ],
+              "calls": "run_chain",
+              "within": "execute_guarded"
+            },
+            {
+              "at": "crates/libtmux/src/blocking/internal/core.rs",
+              "has": [
+                "self.collect_command(id, summary, guarded, options)"
+              ],
+              "calls": "collect_command",
+              "within": "run_chain"
+            },
+            {
+              "at": "crates/libtmux/src/blocking/internal/core.rs",
+              "has": [
+                ".output(args, options, None)"
+              ],
+              "calls": "output",
+              "within": "collect_command"
+            },
+            {
+              "at": "crates/libtmux/src/blocking/mod.rs",
+              "has": [
+                "self.children.dispatch_ordinary("
+              ],
+              "calls": "dispatch_ordinary",
+              "on": "Children",
+              "within": "output"
+            },
+            {
+              "at": "crates/libtmux/src/blocking/supervisor.rs",
+              "has": [
+                "self.dispatch_inner("
+              ],
+              "calls": "dispatch_inner",
+              "within": "dispatch_ordinary"
+            },
+            {
+              "at": "crates/libtmux/src/blocking/supervisor.rs",
+              "has": [
+                "supervise("
+              ],
+              "calls": "supervise",
+              "within": "dispatch_inner"
+            },
+            {
+              "at": "crates/libtmux/src/blocking/supervisor.rs",
+              "has": [
+                ".spawn();"
+              ],
+              "within": "supervise"
+            }
+          ],
+          "within": "mutate_guarded"
+        }
+      ],
+      "labels": [
+        {
+          "at": 1,
+          "name": "command_name"
+        }
+      ]
+    },
+    {
+      "port": "rs",
       "name": "run",
       "why": "Sends the Command it is given, or the command it is named for, to the server.",
       "evidence": [
@@ -3981,6 +4232,159 @@
               "at": "crates/libtmux/src/blocking/internal/core.rs",
               "has": [
                 "self.collect_command(id, summary, version.fence_ordinary_argv(args), options)"
+              ],
+              "calls": "collect_command",
+              "within": "run_chain"
+            },
+            {
+              "at": "crates/libtmux/src/blocking/internal/core.rs",
+              "has": [
+                ".output(args, options, None)"
+              ],
+              "calls": "output",
+              "within": "collect_command"
+            },
+            {
+              "at": "crates/libtmux/src/blocking/mod.rs",
+              "has": [
+                "self.children.dispatch_ordinary("
+              ],
+              "calls": "dispatch_ordinary",
+              "on": "Children",
+              "within": "output"
+            },
+            {
+              "at": "crates/libtmux/src/blocking/supervisor.rs",
+              "has": [
+                "self.dispatch_inner("
+              ],
+              "calls": "dispatch_inner",
+              "within": "dispatch_ordinary"
+            },
+            {
+              "at": "crates/libtmux/src/blocking/supervisor.rs",
+              "has": [
+                "supervise("
+              ],
+              "calls": "supervise",
+              "within": "dispatch_inner"
+            },
+            {
+              "at": "crates/libtmux/src/blocking/supervisor.rs",
+              "has": [
+                ".spawn();"
+              ],
+              "within": "supervise"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "port": "rs",
+      "name": "execute_guarded",
+      "why": "Sends the Command it is given to the server behind the generation guard of the handle it runs on.",
+      "evidence": [
+        {
+          "at": "crates/libtmux/src/tokio/internal/core.rs",
+          "has": [
+            "pub(in crate::tokio) async fn execute_guarded("
+          ],
+          "reaches": [
+            {
+              "at": "crates/libtmux/src/tokio/internal/core.rs",
+              "has": [
+                "self.dispatch_checked(request, false)"
+              ],
+              "calls": "dispatch_checked",
+              "within": "execute_guarded"
+            },
+            {
+              "at": "crates/libtmux/src/tokio/internal/core.rs",
+              "has": [
+                "support::versions::dispatch("
+              ],
+              "calls": "dispatch",
+              "on": "versions.rs",
+              "within": "dispatch_checked"
+            },
+            {
+              "at": "crates/libtmux/src/tokio/internal/support/versions.rs",
+              "has": [
+                "dispatch_command("
+              ],
+              "calls": "dispatch_command",
+              "within": "dispatch"
+            },
+            {
+              "at": "crates/libtmux/src/tokio/internal/support/versions.rs",
+              "has": [
+                "return executor.execute_until(request, deadline, budget)"
+              ],
+              "leads": "execute_until",
+              "why": "dynamic dispatch through the Executor trait; the process transport implements it as SubprocessExecutor::execute_until",
+              "within": "dispatch_command"
+            },
+            {
+              "at": "crates/libtmux/src/tokio/internal/subprocess.rs",
+              "has": [
+                "self.clone().run_operation(request, deadline, None)"
+              ],
+              "calls": "run_operation",
+              "on": "SubprocessExecutor",
+              "within": "execute_until"
+            },
+            {
+              "at": "crates/libtmux/src/tokio/internal/subprocess.rs",
+              "has": [
+                "self.supervise_request("
+              ],
+              "calls": "supervise_request",
+              "within": "run_operation"
+            },
+            {
+              "at": "crates/libtmux/src/tokio/internal/subprocess.rs",
+              "has": [
+                "spawn_and_supervise("
+              ],
+              "calls": "spawn_and_supervise",
+              "within": "supervise_request"
+            },
+            {
+              "at": "crates/libtmux/src/tokio/internal/subprocess.rs",
+              "has": [
+                "start_native_child("
+              ],
+              "calls": "start_native_child",
+              "within": "spawn_and_supervise"
+            },
+            {
+              "at": "crates/libtmux/src/tokio/internal/subprocess.rs",
+              "has": [
+                "process.spawn()"
+              ],
+              "within": "start_native_child"
+            }
+          ]
+        },
+        {
+          "at": "crates/libtmux/src/blocking/internal/core.rs",
+          "has": [
+            "pub(in crate::blocking) fn execute_guarded("
+          ],
+          "reaches": [
+            {
+              "at": "crates/libtmux/src/blocking/internal/core.rs",
+              "has": [
+                "self.run_chain(CommandChain::new(command), self.generation)"
+              ],
+              "calls": "run_chain",
+              "within": "execute_guarded"
+            },
+            {
+              "at": "crates/libtmux/src/blocking/internal/core.rs",
+              "has": [
+                "self.collect_command(id, summary, guarded, options)"
               ],
               "calls": "collect_command",
               "within": "run_chain"

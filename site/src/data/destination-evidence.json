@@ -348,12 +348,12 @@
       "status": 200,
       "requested": "https://crates.io/api/v1/crates/libtmux",
       "identity": "libtmux",
-      "version": "0.4.7",
+      "version": "0.4.8",
       "repository": "libtmux/libtmux-rs",
       "pageStatus": 200,
       "versionChecks": [
         {
-          "version": "0.4.7",
+          "version": "0.4.8",
           "source": "libtmux/libtmux-rs:crates/libtmux/Cargo.toml",
           "ports": [
             "rs"
@@ -376,12 +376,12 @@
       "status": 200,
       "requested": "https://crates.io/api/v1/crates/libtmux-core",
       "identity": "libtmux-core",
-      "version": "0.4.7",
+      "version": "0.4.8",
       "repository": "libtmux/libtmux-rs",
       "pageStatus": 200,
       "versionChecks": [
         {
-          "version": "0.4.7",
+          "version": "0.4.8",
           "source": "libtmux/libtmux-rs:crates/libtmux-core/Cargo.toml",
           "ports": [
             "rs"
@@ -404,12 +404,12 @@
       "status": 200,
       "requested": "https://crates.io/api/v1/crates/libtmux-macros",
       "identity": "libtmux-macros",
-      "version": "0.4.7",
+      "version": "0.4.8",
       "repository": "libtmux/libtmux-rs",
       "pageStatus": 200,
       "versionChecks": [
         {
-          "version": "0.4.7",
+          "version": "0.4.8",
           "source": "libtmux/libtmux-rs:crates/libtmux-macros/Cargo.toml",
           "ports": [
             "rs"
@@ -432,12 +432,12 @@
       "status": 200,
       "requested": "https://crates.io/api/v1/crates/tmux-mcp",
       "identity": "tmux-mcp",
-      "version": "0.4.7",
+      "version": "0.4.8",
       "repository": "libtmux/libtmux-rs",
       "pageStatus": 200,
       "versionChecks": [
         {
-          "version": "0.4.7",
+          "version": "0.4.8",
           "source": "libtmux/libtmux-rs:crates/tmux-mcp/Cargo.toml",
           "ports": [
             "rs"
@@ -460,12 +460,12 @@
       "status": 200,
       "requested": "https://crates.io/api/v1/crates/tmux-workspace",
       "identity": "tmux-workspace",
-      "version": "0.4.7",
+      "version": "0.4.8",
       "repository": "libtmux/libtmux-rs",
       "pageStatus": 200,
       "versionChecks": [
         {
-          "version": "0.4.7",
+          "version": "0.4.8",
           "source": "libtmux/libtmux-rs:crates/tmux-workspace/Cargo.toml",
           "ports": [
             "rs"
@@ -490,7 +490,7 @@
       "identity": "libtmux",
       "versionChecks": [
         {
-          "version": "0.4.7",
+          "version": "0.4.8",
           "source": "libtmux/libtmux-rs:crates/libtmux/Cargo.toml",
           "ports": [
             "rs"
@@ -515,7 +515,7 @@
       "identity": "libtmux-core",
       "versionChecks": [
         {
-          "version": "0.4.7",
+          "version": "0.4.8",
           "source": "libtmux/libtmux-rs:crates/libtmux-core/Cargo.toml",
           "ports": [
             "rs"
@@ -540,7 +540,7 @@
       "identity": "libtmux-macros",
       "versionChecks": [
         {
-          "version": "0.4.7",
+          "version": "0.4.8",
           "source": "libtmux/libtmux-rs:crates/libtmux-macros/Cargo.toml",
           "ports": [
             "rs"
@@ -565,7 +565,7 @@
       "identity": "tmux-mcp",
       "versionChecks": [
         {
-          "version": "0.4.7",
+          "version": "0.4.8",
           "source": "libtmux/libtmux-rs:crates/tmux-mcp/Cargo.toml",
           "ports": [
             "rs"
@@ -590,7 +590,7 @@
       "identity": "tmux-workspace",
       "versionChecks": [
         {
-          "version": "0.4.7",
+          "version": "0.4.8",
           "source": "libtmux/libtmux-rs:crates/tmux-workspace/Cargo.toml",
           "ports": [
             "rs"

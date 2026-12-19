@@ -105,5 +105,5 @@ guide](../../../mcp/guides/) documents its pinned source, including `--safety`
 and `tmux://server`. This development workflow uses `LIBTMUX_TOOLSETS` and
 `tmux://capabilities`; use the tool schema from the executable you launch.
 
-[workspace-source]: https://github.com/libtmux/libtmux-rs/blob/00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60/crates/tmux-workspace/README.md
-[mcp-source]: https://github.com/libtmux/libtmux-rs/blob/00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60/crates/tmux-mcp/README.md
+[workspace-source]: https://github.com/libtmux/libtmux-rs/blob/7927ba91d7566a7613fa2910993ac7a46c9f73db/crates/tmux-workspace/README.md
+[mcp-source]: https://github.com/libtmux/libtmux-rs/blob/7927ba91d7566a7613fa2910993ac7a46c9f73db/crates/tmux-mcp/README.md
