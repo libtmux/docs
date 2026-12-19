@@ -1817,28 +1817,27 @@
         {
           "at": "packages/libtmux/src/_internal/operations/acquire.ts",
           "has": [
-            "\"list-panes\"",
-            "[\"-a\"]"
+            "Object.freeze({ listCommand: \"list-panes\""
           ]
         },
         {
           "at": "packages/libtmux/src/_internal/operations/acquire.ts",
           "has": [
-            "ACQUISITION_LISTINGS"
+            "executeGuardedListGroup({"
           ],
-          "within": "acquireServerGraphAttempt"
+          "within": "acquireServerObservation"
         },
         {
           "at": "packages/libtmux/src/_internal/operations/acquire.ts",
           "has": [
-            "acquireServerGraphAttempt"
+            "ACQUISITION_LISTINGS,"
           ],
           "within": "acquireServerGraph"
         },
         {
           "at": "packages/libtmux/src/_internal/operations/snapshot.ts",
           "has": [
-            "acquireServerGraph"
+            "acquireServerGraph(runtime, signal)"
           ],
           "within": "buildServerSnapshot"
         },
@@ -1873,7 +1872,7 @@
         {
           "at": "packages/libtmux/src/_internal/operations/mutations.ts",
           "has": [
-            "runCommand(runtime, plan.argv, options)"
+            "runCommand(runtime, argv, options)"
           ]
         },
         {
@@ -2237,13 +2236,13 @@
         {
           "at": "packages/libtmux/src/_internal/operations/plans.ts",
           "has": [
-            "splitWindowArgs(target, options)"
+            "splitWindowArgs(id, options)"
           ]
         },
         {
           "at": "packages/libtmux/src/_internal/operations/mutations.ts",
           "has": [
-            "runCommand(runtime, plan.argv, options)"
+            "runCommand(runtime, argv, options)"
           ]
         },
         {
@@ -2277,13 +2276,13 @@
         {
           "at": "packages/libtmux/src/_internal/operations/plans.ts",
           "has": [
-            "splitWindowArgs(target, options)"
+            "splitWindowArgs(id, options)"
           ]
         },
         {
           "at": "packages/libtmux/src/_internal/operations/mutations.ts",
           "has": [
-            "runCommand(runtime, plan.argv, options)"
+            "runCommand(runtime, argv, options)"
           ]
         },
         {
@@ -2323,7 +2322,7 @@
         {
           "at": "packages/libtmux/src/_internal/operations/mutations.ts",
           "has": [
-            "runCommand(runtime, plan.argv, options)"
+            "runCommand(runtime, argv, options)"
           ]
         },
         {
@@ -2433,19 +2432,13 @@
         {
           "at": "packages/mcp/src/startup.ts",
           "has": [
-            "server.isAlive()"
+            "if (state === \"existing\")"
           ]
         },
         {
           "at": "packages/mcp/src/startup.ts",
           "has": [
-            "server.cmd(\"display-message\""
-          ]
-        },
-        {
-          "at": "packages/mcp/src/startup.ts:121",
-          "has": [
-            "return Object.freeze("
+            "server.probeVersion()).source === \"daemon\""
           ]
         },
         {
@@ -2459,28 +2452,107 @@
     },
     {
       "port": "ts",
-      "symbol": "mcp.server.main",
-      "command": "list-sessions",
+      "symbol": "server.Server.probeVersion",
+      "command": "run-shell",
       "scope": null,
       "evidence": [
         {
-          "at": "packages/libtmux/src/_internal/operations/server_utils.ts",
+          "at": "packages/libtmux/src/_internal/support/versions.ts",
           "has": [
-            "runtime.transport.execute(",
-            "[\"list-sessions\"]"
+            "[\"run-shell\", \"-C\""
           ],
-          "span": 6
+          "within": "daemonProbe"
+        },
+        {
+          "at": "packages/libtmux/src/_internal/support/versions.ts",
+          "has": [
+            "transport.execute(probe)"
+          ],
+          "within": "executeProbe"
+        },
+        {
+          "at": "packages/libtmux/src/_internal/support/versions.ts",
+          "has": [
+            "executeProbe(transport, request, command)"
+          ],
+          "within": "readDaemonProbe"
+        },
+        {
+          "at": "packages/libtmux/src/_internal/support/versions.ts",
+          "has": [
+            "readDaemonProbe(transport, endpoint, command)"
+          ],
+          "within": "probeDaemon"
+        },
+        {
+          "at": "packages/libtmux/src/_internal/operations/command.ts",
+          "has": [
+            "probeDaemon(runtime.transport, endpoint)"
+          ],
+          "within": "probeVersion"
         },
         {
           "at": "packages/libtmux/src/server.ts",
           "has": [
-            "isAlive(runtimeForServer(this))"
-          ]
+            "probeVersion(runtimeForServer(this), options)"
+          ],
+          "in": "server.Server.probeVersion"
+        }
+      ]
+    },
+    {
+      "port": "ts",
+      "symbol": "mcp.server.main",
+      "command": "run-shell",
+      "scope": null,
+      "incidental": true,
+      "evidence": [
+        {
+          "at": "packages/libtmux/src/_internal/support/versions.ts",
+          "has": [
+            "[\"run-shell\", \"-C\""
+          ],
+          "within": "daemonProbe"
+        },
+        {
+          "at": "packages/libtmux/src/_internal/support/versions.ts",
+          "has": [
+            "transport.execute(probe)"
+          ],
+          "within": "executeProbe"
+        },
+        {
+          "at": "packages/libtmux/src/_internal/support/versions.ts",
+          "has": [
+            "executeProbe(transport, request, command)"
+          ],
+          "within": "readDaemonProbe"
+        },
+        {
+          "at": "packages/libtmux/src/_internal/support/versions.ts",
+          "has": [
+            "readDaemonProbe(transport, endpoint, command)"
+          ],
+          "within": "probeDaemon"
+        },
+        {
+          "at": "packages/libtmux/src/_internal/operations/command.ts",
+          "has": [
+            "probeDaemon(runtime.transport, endpoint)"
+          ],
+          "within": "probeVersion"
+        },
+        {
+          "at": "packages/libtmux/src/server.ts",
+          "has": [
+            "probeVersion(runtimeForServer(this), options)"
+          ],
+          "within": "probeVersion"
         },
         {
           "at": "packages/mcp/src/startup.ts",
           "has": [
-            "server.isAlive()"
+            "server.probeVersion()).source === \"daemon\""
           ]
         },
         {
@@ -2489,6 +2561,905 @@
             "inspectServerStartup("
           ],
           "in": "mcp.server.main"
+        }
+      ]
+    },
+    {
+      "port": "ts",
+      "symbol": "pane.Pane.sendKeys",
+      "command": "send-keys",
+      "scope": null,
+      "evidence": [
+        {
+          "at": "packages/libtmux/src/_internal/operations/pane_io.ts",
+          "has": [
+            "runCommandsResult(runtime, [text, [\"send-keys\", ...at, \"Enter\"]], options)"
+          ],
+          "within": "sendKeysWithResult"
+        },
+        {
+          "at": "packages/libtmux/src/_internal/operations/pane_io.ts",
+          "has": [
+            "const text = [\"send-keys\""
+          ],
+          "within": "sendKeysWithResult"
+        },
+        {
+          "at": "packages/libtmux/src/_internal/operations/pane_io.ts",
+          "has": [
+            "sendKeysWithResult(runtime, paneId, keys, options)"
+          ],
+          "within": "sendKeys"
+        },
+        {
+          "at": "packages/libtmux/src/pane.ts",
+          "has": [
+            "sendKeys(runtimeForHandle(this), this.id, keys, options)"
+          ],
+          "in": "pane.Pane.sendKeys"
+        }
+      ]
+    },
+    {
+      "port": "ts",
+      "symbol": "pane.Pane.capture",
+      "command": "capture-pane",
+      "scope": null,
+      "evidence": [
+        {
+          "at": "packages/libtmux/src/_internal/operations/pane_io.ts",
+          "has": [
+            "runCommandResult(runtime, captureArguments(paneId, options), options)"
+          ],
+          "within": "capturePaneWithResult"
+        },
+        {
+          "at": "packages/libtmux/src/_internal/operations/pane_io.ts",
+          "has": [
+            "\"capture-pane\","
+          ],
+          "within": "captureArguments"
+        },
+        {
+          "at": "packages/libtmux/src/_internal/operations/pane_io.ts",
+          "has": [
+            "capturePaneWithResult(runtime, paneId, options)"
+          ],
+          "within": "capturePane"
+        },
+        {
+          "at": "packages/libtmux/src/pane.ts",
+          "has": [
+            "capturePane(runtimeForHandle(this), this.id, options)"
+          ],
+          "in": "pane.Pane.capture"
+        }
+      ]
+    },
+    {
+      "port": "ts",
+      "symbol": "pane.Pane.waitForCapture",
+      "command": "capture-pane",
+      "scope": null,
+      "evidence": [
+        {
+          "at": "packages/libtmux/src/_internal/operations/pane_io.ts",
+          "has": [
+            "runCommandResult(runtime, captureArguments(paneId, options), options)"
+          ],
+          "within": "capturePaneWithResult"
+        },
+        {
+          "at": "packages/libtmux/src/_internal/operations/pane_io.ts",
+          "has": [
+            "\"capture-pane\","
+          ],
+          "within": "captureArguments"
+        },
+        {
+          "at": "packages/libtmux/src/_internal/operations/pane_io.ts",
+          "has": [
+            "capturePaneWithResult(runtime, paneId, options)"
+          ],
+          "within": "capturePane"
+        },
+        {
+          "at": "packages/libtmux/src/_internal/operations/pane_wait.ts",
+          "has": [
+            "await capturePane(runtime, paneId, { ...capture, ...pinned })"
+          ],
+          "within": "waitForPaneCapture"
+        },
+        {
+          "at": "packages/libtmux/src/pane.ts",
+          "has": [
+            "waitForPaneCapture(runtimeForHandle(this), this.id, predicate"
+          ],
+          "in": "pane.Pane.waitForCapture"
+        }
+      ]
+    },
+    {
+      "port": "ts",
+      "symbol": "pane.Pane.captureBounded",
+      "command": "capture-pane",
+      "scope": null,
+      "when": "the pane has not been resized",
+      "evidence": [
+        {
+          "at": "packages/libtmux/src/_internal/operations/pane_io.ts",
+          "has": [
+            "await runCommand(runtime, argv, {"
+          ],
+          "within": "captureGridBounded"
+        },
+        {
+          "at": "packages/libtmux/src/_internal/operations/pane_io.ts",
+          "has": [
+            "captureArguments(pane.id, {"
+          ],
+          "within": "captureGridBounded"
+        },
+        {
+          "at": "packages/libtmux/src/_internal/operations/pane_io.ts",
+          "has": [
+            "\"capture-pane\","
+          ],
+          "within": "captureArguments"
+        },
+        {
+          "at": "packages/libtmux/src/pane.ts",
+          "has": [
+            "captureGridBounded("
+          ],
+          "in": "pane.Pane.captureBounded"
+        }
+      ]
+    },
+    {
+      "port": "ts",
+      "symbol": "pane.Pane.captureCells",
+      "command": "capture-pane",
+      "scope": null,
+      "when": "the grid fits maxCells",
+      "evidence": [
+        {
+          "at": "packages/libtmux/src/_internal/operations/pane_cells.ts",
+          "has": [
+            "await runCommandBytes("
+          ],
+          "within": "capturePaneCells"
+        },
+        {
+          "at": "packages/libtmux/src/_internal/operations/pane_cells.ts",
+          "has": [
+            "capture-pane -p -R -t ${id}"
+          ],
+          "within": "capturePaneCells"
+        },
+        {
+          "at": "packages/libtmux/src/pane.ts",
+          "has": [
+            "capturePaneCells(this, options)"
+          ],
+          "in": "pane.Pane.captureCells"
+        }
+      ]
+    },
+    {
+      "port": "ts",
+      "symbol": "window.Window.move",
+      "command": "move-window",
+      "scope": null,
+      "evidence": [
+        {
+          "at": "packages/libtmux/src/_internal/operations/topology.ts",
+          "has": [
+            "[\"move-window\""
+          ],
+          "within": "moveWindow"
+        },
+        {
+          "at": "packages/libtmux/src/_internal/operations/topology.ts",
+          "has": [
+            "await runCommand(runtime, command, { ...options, daemon: placement.daemon })"
+          ],
+          "within": "runPlaced"
+        },
+        {
+          "at": "packages/libtmux/src/window.ts",
+          "has": [
+            "moveWindow(runtimeForHandle(this)"
+          ],
+          "in": "window.Window.move"
+        }
+      ]
+    },
+    {
+      "port": "ts",
+      "symbol": "window.Window.unlink",
+      "command": "unlink-window",
+      "scope": null,
+      "evidence": [
+        {
+          "at": "packages/libtmux/src/_internal/operations/topology.ts",
+          "has": [
+            "[\"unlink-window\""
+          ],
+          "within": "unlinkWindow"
+        },
+        {
+          "at": "packages/libtmux/src/_internal/operations/topology.ts",
+          "has": [
+            "await runCommand(runtime, command, { ...options, daemon: placement.daemon })"
+          ],
+          "within": "runPlaced"
+        },
+        {
+          "at": "packages/libtmux/src/window.ts",
+          "has": [
+            "unlinkWindow(runtimeForHandle(this)"
+          ],
+          "in": "window.Window.unlink"
+        }
+      ]
+    },
+    {
+      "port": "ts",
+      "symbol": "window.Window.swapWith",
+      "command": "swap-window",
+      "scope": null,
+      "evidence": [
+        {
+          "at": "packages/libtmux/src/_internal/operations/topology.ts",
+          "has": [
+            "[\"swap-window\""
+          ],
+          "within": "swapWindows"
+        },
+        {
+          "at": "packages/libtmux/src/_internal/operations/topology.ts",
+          "has": [
+            "await runCommand(runtime, command, { ...options, daemon: placement.daemon })"
+          ],
+          "within": "runPlaced"
+        },
+        {
+          "at": "packages/libtmux/src/window.ts",
+          "has": [
+            "swapWindows(runtimeForHandle(this)"
+          ],
+          "in": "window.Window.swapWith"
+        }
+      ]
+    },
+    {
+      "port": "ts",
+      "symbol": "window.Window.select",
+      "command": "select-window",
+      "scope": null,
+      "evidence": [
+        {
+          "at": "packages/libtmux/src/_internal/operations/topology.ts",
+          "has": [
+            "[\"select-window\""
+          ],
+          "within": "selectPlacement"
+        },
+        {
+          "at": "packages/libtmux/src/_internal/operations/topology.ts",
+          "has": [
+            "await runCommand(runtime, command, { ...options, daemon: placement.daemon })"
+          ],
+          "within": "runPlaced"
+        },
+        {
+          "at": "packages/libtmux/src/window.ts",
+          "has": [
+            "selectPlacement(runtimeForHandle(this)"
+          ],
+          "in": "window.Window.select"
+        }
+      ]
+    },
+    {
+      "port": "ts",
+      "symbol": "window.Window.removePlacement",
+      "command": "unlink-window",
+      "scope": null,
+      "when": "the session is not grouped",
+      "evidence": [
+        {
+          "at": "packages/libtmux/src/_internal/operations/topology.ts",
+          "has": [
+            "planRemoveWindowPlacement(placement).argv"
+          ],
+          "within": "removeWindowPlacement"
+        },
+        {
+          "at": "packages/libtmux/src/_internal/operations/plans.ts",
+          "has": [
+            "[\"unlink-window\", \"-k\", \"-t\", placement.target]"
+          ],
+          "within": "planRemoveWindowPlacement"
+        },
+        {
+          "at": "packages/libtmux/src/_internal/operations/plans.ts",
+          "has": [
+            "\"#{==:#{session_grouped},0}\""
+          ],
+          "within": "planRemoveWindowPlacement"
+        },
+        {
+          "at": "packages/libtmux/src/window.ts",
+          "has": [
+            "removeWindowPlacement(runtimeForHandle(this)"
+          ],
+          "in": "window.Window.removePlacement"
+        }
+      ]
+    },
+    {
+      "port": "ts",
+      "symbol": "lifecycle.findOrCreateSession",
+      "command": "list-sessions",
+      "scope": null,
+      "evidence": [
+        {
+          "at": "packages/libtmux/src/_internal/operations/acquire.ts",
+          "has": [
+            "Object.freeze({ listCommand: \"list-sessions\""
+          ]
+        },
+        {
+          "at": "packages/libtmux/src/_internal/operations/acquire.ts",
+          "has": [
+            "executeGuardedListGroup({"
+          ],
+          "within": "acquireServerObservation"
+        },
+        {
+          "at": "packages/libtmux/src/_internal/operations/acquire.ts",
+          "has": [
+            "ACQUISITION_LISTINGS,"
+          ],
+          "within": "acquireServerGraph"
+        },
+        {
+          "at": "packages/libtmux/src/_internal/operations/snapshot.ts",
+          "has": [
+            "acquireServerGraph(runtime, signal)"
+          ],
+          "within": "buildServerSnapshot"
+        },
+        {
+          "at": "packages/libtmux/src/server.ts",
+          "has": [
+            "buildServerSnapshot"
+          ],
+          "within": "snapshot"
+        },
+        {
+          "at": "packages/libtmux/src/lifecycle.ts",
+          "has": [
+            "server.snapshot(snapshotOptions(options.signal))"
+          ],
+          "in": "lifecycle.findOrCreateSession"
+        }
+      ]
+    },
+    {
+      "port": "ts",
+      "symbol": "lifecycle.findOrCreateWindow",
+      "command": "list-windows",
+      "scope": "server",
+      "evidence": [
+        {
+          "at": "packages/libtmux/src/_internal/operations/acquire.ts",
+          "has": [
+            "Object.freeze({ listCommand: \"list-windows\""
+          ]
+        },
+        {
+          "at": "packages/libtmux/src/_internal/operations/acquire.ts",
+          "has": [
+            "executeGuardedListGroup({"
+          ],
+          "within": "acquireServerObservation"
+        },
+        {
+          "at": "packages/libtmux/src/_internal/operations/acquire.ts",
+          "has": [
+            "ACQUISITION_LISTINGS,"
+          ],
+          "within": "acquireServerGraph"
+        },
+        {
+          "at": "packages/libtmux/src/_internal/operations/refreshed.ts",
+          "has": [
+            "acquireServerGraph(runtime, signal)"
+          ],
+          "within": "refreshedHandle"
+        },
+        {
+          "at": "packages/libtmux/src/lifecycle.ts",
+          "has": [
+            "refreshedHandle(session, runtime, options.signal)"
+          ],
+          "in": "lifecycle.findOrCreateWindow"
+        }
+      ]
+    },
+    {
+      "port": "ts",
+      "symbol": "lifecycle.findOrCreatePane",
+      "command": "list-panes",
+      "scope": "server",
+      "evidence": [
+        {
+          "at": "packages/libtmux/src/_internal/operations/acquire.ts",
+          "has": [
+            "Object.freeze({ listCommand: \"list-panes\""
+          ]
+        },
+        {
+          "at": "packages/libtmux/src/_internal/operations/acquire.ts",
+          "has": [
+            "executeGuardedListGroup({"
+          ],
+          "within": "acquireServerObservation"
+        },
+        {
+          "at": "packages/libtmux/src/_internal/operations/acquire.ts",
+          "has": [
+            "ACQUISITION_LISTINGS,"
+          ],
+          "within": "acquireServerGraph"
+        },
+        {
+          "at": "packages/libtmux/src/_internal/operations/refreshed.ts",
+          "has": [
+            "acquireServerGraph(runtime, signal)"
+          ],
+          "within": "refreshedHandle"
+        },
+        {
+          "at": "packages/libtmux/src/lifecycle.ts",
+          "has": [
+            "refreshedHandle(window, runtime, options.signal)"
+          ],
+          "in": "lifecycle.findOrCreatePane"
+        }
+      ]
+    },
+    {
+      "port": "ts",
+      "symbol": "lifecycle.findOrCreateSession",
+      "command": "new-session",
+      "scope": null,
+      "when": "no session has the name",
+      "evidence": [
+        {
+          "at": "packages/libtmux/src/lifecycle.ts",
+          "has": [
+            "await runCommands("
+          ],
+          "within": "createOwned"
+        },
+        {
+          "at": "packages/libtmux/src/lifecycle.ts",
+          "has": [
+            "checkedGeneration([argv])"
+          ],
+          "within": "createOwned"
+        },
+        {
+          "at": "packages/libtmux/src/_internal/operations/plans.ts",
+          "has": [
+            "\"new-session\""
+          ],
+          "within": "newSessionArgs"
+        },
+        {
+          "at": "packages/libtmux/src/_internal/operations/plans.ts",
+          "has": [
+            "argv: newSessionArgs(options)"
+          ]
+        },
+        {
+          "at": "packages/libtmux/src/lifecycle.ts",
+          "has": [
+            "planNewSession({ ...options, name })"
+          ],
+          "in": "lifecycle.findOrCreateSession"
+        },
+        {
+          "at": "packages/libtmux/src/lifecycle.ts",
+          "has": [
+            "createOwned(server, runtimeForServer(server), \"session\", plan, options)"
+          ],
+          "in": "lifecycle.findOrCreateSession"
+        }
+      ]
+    },
+    {
+      "port": "ts",
+      "symbol": "lifecycle.findOrCreateWindow",
+      "command": "new-window",
+      "scope": null,
+      "when": "no window in the session has the name",
+      "evidence": [
+        {
+          "at": "packages/libtmux/src/lifecycle.ts",
+          "has": [
+            "await runCommands("
+          ],
+          "within": "createOwned"
+        },
+        {
+          "at": "packages/libtmux/src/lifecycle.ts",
+          "has": [
+            "checkedGeneration([argv])"
+          ],
+          "within": "createOwned"
+        },
+        {
+          "at": "packages/libtmux/src/_internal/operations/plans.ts",
+          "has": [
+            "\"new-window\""
+          ],
+          "within": "newWindowArgs"
+        },
+        {
+          "at": "packages/libtmux/src/_internal/operations/plans.ts",
+          "has": [
+            "newWindowArgs(sessionId, options)"
+          ]
+        },
+        {
+          "at": "packages/libtmux/src/lifecycle.ts",
+          "has": [
+            "planNewWindow(session.id, { ...options, name })"
+          ],
+          "in": "lifecycle.findOrCreateWindow"
+        },
+        {
+          "at": "packages/libtmux/src/lifecycle.ts",
+          "has": [
+            "createOwned(session.server, runtime, \"window\", plan, options)"
+          ],
+          "in": "lifecycle.findOrCreateWindow"
+        }
+      ]
+    },
+    {
+      "port": "ts",
+      "symbol": "lifecycle.findOrCreatePane",
+      "command": "split-window",
+      "scope": null,
+      "when": "no pane in the window has the identity",
+      "evidence": [
+        {
+          "at": "packages/libtmux/src/lifecycle.ts",
+          "has": [
+            "await runCommands("
+          ],
+          "within": "createOwned"
+        },
+        {
+          "at": "packages/libtmux/src/lifecycle.ts",
+          "has": [
+            "checkedGeneration([argv])"
+          ],
+          "within": "createOwned"
+        },
+        {
+          "at": "packages/libtmux/src/_internal/operations/plans.ts",
+          "has": [
+            "\"split-window\""
+          ],
+          "within": "splitWindowArgs"
+        },
+        {
+          "at": "packages/libtmux/src/_internal/operations/plans.ts",
+          "has": [
+            "splitWindowArgs(id, options)"
+          ]
+        },
+        {
+          "at": "packages/libtmux/src/lifecycle.ts",
+          "has": [
+            "planSplitWindow(window, options)"
+          ],
+          "in": "lifecycle.findOrCreatePane"
+        },
+        {
+          "at": "packages/libtmux/src/lifecycle.ts",
+          "has": [
+            "const owner = await createOwned("
+          ],
+          "in": "lifecycle.findOrCreatePane"
+        }
+      ]
+    },
+    {
+      "port": "ts",
+      "symbol": "pane.Pane.waitForText",
+      "command": "capture-pane",
+      "scope": null,
+      "evidence": [
+        {
+          "at": "packages/libtmux/src/_internal/operations/pane_wait.ts",
+          "has": [
+            "[\"capture-pane\", \"-p\", \"-J\", \"-t\", paneId]"
+          ],
+          "within": "samplePaneText"
+        },
+        {
+          "at": "packages/libtmux/src/_internal/operations/pane_wait.ts",
+          "has": [
+            "const [dead = \"\", ...screen] = await runCommands("
+          ],
+          "within": "samplePaneText"
+        },
+        {
+          "at": "packages/libtmux/src/_internal/operations/pane_wait.ts",
+          "has": [
+            "await samplePaneText(runtime, paneId, invocation)"
+          ],
+          "within": "waitForPaneText"
+        },
+        {
+          "at": "packages/libtmux/src/pane.ts",
+          "has": [
+            "waitForPaneText(runtimeForHandle(this)"
+          ],
+          "in": "pane.Pane.waitForText"
+        }
+      ]
+    },
+    {
+      "port": "ts",
+      "symbol": "pane.Pane.waitForText",
+      "command": "display-message",
+      "scope": null,
+      "evidence": [
+        {
+          "at": "packages/libtmux/src/_internal/operations/pane_wait.ts",
+          "has": [
+            "[\"display-message\", \"-p\", \"-t\", paneId, \"#{pane_dead}\"]"
+          ],
+          "within": "samplePaneText"
+        },
+        {
+          "at": "packages/libtmux/src/_internal/operations/pane_wait.ts",
+          "has": [
+            "const [dead = \"\", ...screen] = await runCommands("
+          ],
+          "within": "samplePaneText"
+        },
+        {
+          "at": "packages/libtmux/src/_internal/operations/pane_wait.ts",
+          "has": [
+            "await samplePaneText(runtime, paneId, invocation)"
+          ],
+          "within": "waitForPaneText"
+        },
+        {
+          "at": "packages/libtmux/src/pane.ts",
+          "has": [
+            "waitForPaneText(runtimeForHandle(this)"
+          ],
+          "in": "pane.Pane.waitForText"
+        }
+      ]
+    },
+    {
+      "port": "ts",
+      "symbol": "program.Program.output",
+      "command": "capture-pane",
+      "scope": null,
+      "evidence": [
+        {
+          "at": "packages/libtmux/src/_internal/operations/program.ts",
+          "has": [
+            "[\"capture-pane\", \"-p\", \"-J\", \"-S\", \"-\", \"-E\", \"-\", \"-t\", paneId]"
+          ],
+          "within": "readScreen"
+        },
+        {
+          "at": "packages/libtmux/src/_internal/operations/program.ts",
+          "has": [
+            "const [read = \"\", ...lines] = await runCommands("
+          ],
+          "within": "readScreen"
+        },
+        {
+          "at": "packages/libtmux/src/_internal/operations/program.ts",
+          "has": [
+            "await readScreen(state, timeoutMs)"
+          ],
+          "within": "programOutput"
+        },
+        {
+          "at": "packages/libtmux/src/program.ts",
+          "has": [
+            "programOutput(stateOf(this))"
+          ],
+          "in": "program.Program.output"
+        }
+      ]
+    },
+    {
+      "port": "ts",
+      "symbol": "program.Program.output",
+      "command": "display-message",
+      "scope": null,
+      "evidence": [
+        {
+          "at": "packages/libtmux/src/_internal/operations/program.ts",
+          "has": [
+            "[\"display-message\", \"-p\", \"-t\", paneId, boundary]"
+          ],
+          "within": "readScreen"
+        },
+        {
+          "at": "packages/libtmux/src/_internal/operations/program.ts",
+          "has": [
+            "const [read = \"\", ...lines] = await runCommands("
+          ],
+          "within": "readScreen"
+        },
+        {
+          "at": "packages/libtmux/src/_internal/operations/program.ts",
+          "has": [
+            "await readScreen(state, timeoutMs)"
+          ],
+          "within": "programOutput"
+        },
+        {
+          "at": "packages/libtmux/src/program.ts",
+          "has": [
+            "programOutput(stateOf(this))"
+          ],
+          "in": "program.Program.output"
+        }
+      ]
+    },
+    {
+      "port": "ts",
+      "symbol": "server.Server.spawn",
+      "command": "respawn-pane",
+      "scope": null,
+      "evidence": [
+        {
+          "at": "packages/libtmux/src/_internal/operations/program_start.ts",
+          "has": [
+            "\"respawn-pane\","
+          ],
+          "within": "startList"
+        },
+        {
+          "at": "packages/libtmux/src/_internal/operations/program_start.ts",
+          "has": [
+            "startList(paneId, argv, spawn, files, mark, armed, started)"
+          ],
+          "within": "startProgram"
+        },
+        {
+          "at": "packages/libtmux/src/_internal/operations/program_start.ts",
+          "has": [
+            "const exited = runCommands("
+          ],
+          "within": "startProgram"
+        },
+        {
+          "at": "packages/libtmux/src/_internal/operations/program_start.ts",
+          "has": [
+            "await startProgram(server, runtime, argv, options)"
+          ],
+          "within": "spawnProgram"
+        },
+        {
+          "at": "packages/libtmux/src/server.ts",
+          "has": [
+            "spawnProgram(this, runtimeForServer(this), argv, options)"
+          ],
+          "in": "server.Server.spawn"
+        }
+      ]
+    },
+    {
+      "port": "ts",
+      "symbol": "server.Server.spawn",
+      "command": "pipe-pane",
+      "scope": null,
+      "when": "stream is set",
+      "evidence": [
+        {
+          "at": "packages/libtmux/src/_internal/operations/program_start.ts",
+          "has": [
+            "\"pipe-pane\","
+          ],
+          "within": "startList"
+        },
+        {
+          "at": "packages/libtmux/src/_internal/operations/program_start.ts",
+          "has": [
+            "stream === undefined"
+          ],
+          "within": "startList"
+        },
+        {
+          "at": "packages/libtmux/src/_internal/operations/program_start.ts",
+          "has": [
+            "startList(paneId, argv, spawn, files, mark, armed, started)"
+          ],
+          "within": "startProgram"
+        },
+        {
+          "at": "packages/libtmux/src/_internal/operations/program_start.ts",
+          "has": [
+            "const exited = runCommands("
+          ],
+          "within": "startProgram"
+        },
+        {
+          "at": "packages/libtmux/src/_internal/operations/program_start.ts",
+          "has": [
+            "await startProgram(server, runtime, argv, options)"
+          ],
+          "within": "spawnProgram"
+        },
+        {
+          "at": "packages/libtmux/src/server.ts",
+          "has": [
+            "spawnProgram(this, runtimeForServer(this), argv, options)"
+          ],
+          "in": "server.Server.spawn"
+        }
+      ]
+    },
+    {
+      "port": "ts",
+      "symbol": "server.Server.spawn",
+      "command": "wait-for",
+      "scope": null,
+      "evidence": [
+        {
+          "at": "packages/libtmux/src/_internal/operations/program_start.ts",
+          "has": [
+            "[\"wait-for\", \"-S\", started]"
+          ],
+          "within": "startList"
+        },
+        {
+          "at": "packages/libtmux/src/_internal/operations/program_start.ts",
+          "has": [
+            "startList(paneId, argv, spawn, files, mark, armed, started)"
+          ],
+          "within": "startProgram"
+        },
+        {
+          "at": "packages/libtmux/src/_internal/operations/program_start.ts",
+          "has": [
+            "const exited = runCommands("
+          ],
+          "within": "startProgram"
+        },
+        {
+          "at": "packages/libtmux/src/_internal/operations/program_start.ts",
+          "has": [
+            "await startProgram(server, runtime, argv, options)"
+          ],
+          "within": "spawnProgram"
+        },
+        {
+          "at": "packages/libtmux/src/server.ts",
+          "has": [
+            "spawnProgram(this, runtimeForServer(this), argv, options)"
+          ],
+          "in": "server.Server.spawn"
         }
       ]
     },
@@ -11622,7 +12593,12 @@
         {
           "at": "packages/libtmux/src/_internal/operations/session_nav.ts",
           "has": [
-            "\"last-window\"",
+            "await runCommand(runtime, [`${target}-window`, ...scope])"
+          ]
+        },
+        {
+          "at": "packages/libtmux/src/_internal/operations/session_nav.ts",
+          "has": [
             "target === \"last\""
           ]
         },
@@ -11645,7 +12621,12 @@
         {
           "at": "packages/libtmux/src/_internal/operations/session_nav.ts",
           "has": [
-            "\"next-window\"",
+            "await runCommand(runtime, [`${target}-window`, ...scope])"
+          ]
+        },
+        {
+          "at": "packages/libtmux/src/_internal/operations/session_nav.ts",
+          "has": [
             "target === \"next\""
           ]
         },
@@ -11668,7 +12649,7 @@
         {
           "at": "packages/libtmux/src/_internal/operations/session_nav.ts",
           "has": [
-            "\"previous-window\""
+            "await runCommand(runtime, [`${target}-window`, ...scope])"
           ]
         },
         {
@@ -11691,19 +12672,49 @@
       "symbol": "server.Server.validateLayouts",
       "command": "run-shell",
       "scope": null,
-      "when": "layouts that depend on the tmux version",
+      "when": "a layout needs a version not yet read",
       "evidence": [
         {
           "at": "packages/libtmux/src/_internal/support/versions.ts",
           "has": [
             "[\"run-shell\", \"-C\""
-          ]
+          ],
+          "within": "daemonProbe"
+        },
+        {
+          "at": "packages/libtmux/src/_internal/support/versions.ts",
+          "has": [
+            "transport.execute(probe)"
+          ],
+          "within": "executeProbe"
+        },
+        {
+          "at": "packages/libtmux/src/_internal/support/versions.ts",
+          "has": [
+            "executeProbe(transport, request, command)"
+          ],
+          "within": "readDaemonProbe"
+        },
+        {
+          "at": "packages/libtmux/src/_internal/support/versions.ts",
+          "has": [
+            "readDaemonProbe(transport, endpoint, command)"
+          ],
+          "within": "probeDaemon"
+        },
+        {
+          "at": "packages/libtmux/src/_internal/operations/command.ts",
+          "has": [
+            "probeDaemon(runtime.transport, endpoint)"
+          ],
+          "within": "probeVersion"
         },
         {
           "at": "packages/libtmux/src/_internal/operations/layout.ts",
           "has": [
-            "checkDaemonVersion("
-          ]
+            "await probeVersion(runtime, options)"
+          ],
+          "within": "validateLayouts"
         },
         {
           "at": "packages/libtmux/src/_internal/operations/layout.ts",
@@ -16316,16 +17327,25 @@
       "scope": null,
       "evidence": [
         {
-          "at": "packages/libtmux/src/_internal/operations/pane_wait.ts",
+          "at": "packages/libtmux/src/_internal/operations/events.ts",
           "has": [
-            "[\"wait-for\", \"-S\", armed]"
-          ]
+            "await runCommand(runtime, [\"wait-for\", channel], {"
+          ],
+          "within": "armNativeEvent"
         },
         {
           "at": "packages/libtmux/src/_internal/operations/pane_wait.ts",
           "has": [
-            "arm(runtime, paneId, event, stop.signal)"
-          ]
+            "armNativeEvent(runtime, daemon, event, {"
+          ],
+          "within": "arm"
+        },
+        {
+          "at": "packages/libtmux/src/_internal/operations/pane_wait.ts",
+          "has": [
+            "arm(runtime, daemon, paneId, event, stop.signal)"
+          ],
+          "within": "waitOnPane"
         },
         {
           "at": "packages/libtmux/src/_internal/operations/pane_wait.ts",
@@ -16350,16 +17370,25 @@
       "scope": null,
       "evidence": [
         {
-          "at": "packages/libtmux/src/_internal/operations/pane_wait.ts",
+          "at": "packages/libtmux/src/_internal/operations/events.ts",
           "has": [
-            "[\"wait-for\", \"-S\", armed]"
-          ]
+            "await runCommand(runtime, [\"wait-for\", channel], {"
+          ],
+          "within": "armNativeEvent"
         },
         {
           "at": "packages/libtmux/src/_internal/operations/pane_wait.ts",
           "has": [
-            "arm(runtime, paneId, event, stop.signal)"
-          ]
+            "armNativeEvent(runtime, daemon, event, {"
+          ],
+          "within": "arm"
+        },
+        {
+          "at": "packages/libtmux/src/_internal/operations/pane_wait.ts",
+          "has": [
+            "arm(runtime, daemon, paneId, event, stop.signal)"
+          ],
+          "within": "waitOnPane"
         },
         {
           "at": "packages/libtmux/src/_internal/operations/pane_wait.ts",
@@ -16382,18 +17411,35 @@
       "symbol": "pane.Pane.waitForText",
       "command": "wait-for",
       "scope": null,
+      "when": "except before tmux 3.8",
       "evidence": [
         {
-          "at": "packages/libtmux/src/_internal/operations/pane_wait.ts",
+          "at": "packages/libtmux/src/_internal/operations/events.ts",
           "has": [
-            "[\"wait-for\", \"-S\", armed]"
-          ]
+            "await runCommand(runtime, [\"wait-for\", channel], {"
+          ],
+          "within": "armNativeEvent"
         },
         {
           "at": "packages/libtmux/src/_internal/operations/pane_wait.ts",
           "has": [
-            "arm(runtime, paneId, \"pane-activity\", round.signal)"
-          ]
+            "armNativeEvent(runtime, daemon, event, {"
+          ],
+          "within": "arm"
+        },
+        {
+          "at": "packages/libtmux/src/_internal/operations/pane_wait.ts",
+          "has": [
+            "({ fired } = await arm("
+          ],
+          "within": "waitForPaneText"
+        },
+        {
+          "at": "packages/libtmux/src/_internal/operations/pane_wait.ts",
+          "has": [
+            "hasCapability(\"pane-wait\", bound.tmuxVersion)"
+          ],
+          "within": "waitForPaneText"
         },
         {
           "at": "packages/libtmux/src/pane.ts",
