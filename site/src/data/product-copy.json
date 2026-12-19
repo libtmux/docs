@@ -89,7 +89,7 @@
     },
     "rs": {
       "repo": "libtmux/libtmux-rs",
-      "revision": "6942c1e602e537eab1d545e4b0589020162ce953",
+      "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
       "verbs": [
         "load",
         "freeze",
@@ -519,7 +519,7 @@
     },
     "rs": {
       "repo": "libtmux/libtmux-rs",
-      "revision": "6942c1e602e537eab1d545e4b0589020162ce953",
+      "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
       "sdk": {
         "name": "rmcp",
         "href": "https://github.com/modelcontextprotocol/rust-sdk"
@@ -530,7 +530,7 @@
           "find": [
             {
               "text": "rmcp = {",
-              "line": 38
+              "line": 36
             }
           ],
           "absent": []
