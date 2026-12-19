@@ -105,8 +105,9 @@ export function badgeSpec(url, { port, registry }) {
 }
 
 let cachedRegistry
+/** The registry state a build renders: a port publish names the state it resolved in LIBTMUX_DOCS_REGISTRY. */
 export function readRegistry() {
-  cachedRegistry ??= JSON.parse(readFileSync(join(root, 'site/src/data/registry.json'), 'utf8'))
+  cachedRegistry ??= JSON.parse(readFileSync(process.env.LIBTMUX_DOCS_REGISTRY || join(root, 'site/src/data/registry.json'), 'utf8'))
   return cachedRegistry
 }
 

@@ -1,0 +1,15 @@
+{
+  "$comment": "Ports whose committed Core data deliberately does not follow the newest stable registry release. scripts/check-core-freshness.mjs reads this file. An entry's release is either null, which keeps the port out of the check and prints the reason, or names the file in another port's recorded Core revision that pins the release this port must contain. A prerelease never counts, so a port held at its stable release while a newer prerelease is tagged needs no entry.",
+  "csharp": {
+    "reason": "libtmux-powershell reads its .NET types from the C# model, so C# Core data stays at the LibTmux release PowerShell pins.",
+    "release": {
+      "pinnedBy": "powershell",
+      "path": "Directory.Packages.props",
+      "pattern": "<PackageVersion Include=\"LibTmux\" Version=\"\\[([^\\]]+)\\]\" />"
+    }
+  },
+  "haskell": {
+    "reason": "The Haskell Core data is recorded with its native exporter, which needs an x86_64 machine.",
+    "release": null
+  }
+}

@@ -656,10 +656,16 @@ from its range.
 
 The published site does not read the committed file. `deploy-shell.yml`
 resolves the registry against the live registries on every deploy, including
-a scheduled one four times an hour, and publishes the result as `/registry.json`; a
-release therefore reaches the site without a commit here. The committed file
-is what pull requests, local builds and tests use, so their results never
-depend on another repository publishing, and nothing requires refreshing it.
+a scheduled one four times an hour, and publishes the result as `/registry.json`.
+A port publish resolves it the same way, with `scripts/resolve-registry.sh`,
+for the mutable trees (`latest`, `next` and maintenance branches). The result
+stays outside the docs checkout, the build reads it through
+`LIBTMUX_DOCS_REGISTRY`, and `build-provenance.json` records its digest. An
+immutable tag tree builds from the committed file at its docs pin, so the same
+pin reproduces its bytes. A release therefore reaches the site without a commit
+here. The committed file is what pull requests, local builds and tests use, so
+their results never depend on another repository publishing, and nothing
+requires refreshing it.
 
 Pass `--check` to fail instead of writing when a file differs from what the
 script would write. Pass `--offline` to re-emit the baseline without contacting

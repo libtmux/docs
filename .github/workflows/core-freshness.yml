@@ -1,0 +1,41 @@
+name: core-freshness
+
+# A port's Core page is data committed here at one source revision: the home
+# example in site/src/data/home-examples.json and the recording made with it.
+# A port release does not move it, and a port publish copies it from its docs
+# pin as it stands. This fails when a port's newest stable release, resolved
+# from the live registries as a deploy resolves it, is not in that revision,
+# and lists each port with the recorded revision and the release it trails
+# (scripts/check-core-freshness.mjs). Deliberate exceptions are data in
+# scripts/core-freshness-exceptions.json.
+#
+# Off the pull-request path: a release in another repository is not a defect
+# in a commit here. Read-only: no secrets, no write access.
+
+on:
+  schedule:
+    - cron: '17 8 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-slim
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: '26'
+      - name: Resolve the live package registry
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: bash scripts/resolve-registry.sh "$RUNNER_TEMP/registry.published.json" "$RUNNER_TEMP/registry.json"
+      - name: Compare each port's Core data with its newest stable release
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/check-core-freshness.mjs --registry "$RUNNER_TEMP/registry.json"

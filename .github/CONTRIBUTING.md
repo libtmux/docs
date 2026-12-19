@@ -549,6 +549,24 @@ The page draws the recording only while its program hash is the displayed
 program's; otherwise the tab shows the program alone. Add `--check` to compare
 a new run with the stored recording without writing it.
 
+A port release does not move this Core data. The weekly
+[`core-freshness.yml`](workflows/core-freshness.yml) fails when the revision a
+port's home example or recording names lacks the tag of the port's newest
+stable release in the live registries, and lists each such file with its
+revision and the release. A prerelease never counts, and a port with no stable
+release is not checked. Run it locally against the committed registry, or pass
+`--registry` with a resolved one:
+
+```console
+$ GITHUB_TOKEN=$(gh auth token) node scripts/check-core-freshness.mjs
+```
+
+A port whose Core data deliberately follows something else is an entry in
+[`core-freshness-exceptions.json`](../scripts/core-freshness-exceptions.json)
+with its reason: either the file in another port's recorded revision that pins
+the release it must contain, as PowerShell's `Directory.Packages.props` pins
+LibTmux for C#, or `null` to keep the port out of the check.
+
 The publication audit checks index freshness, rendered links, navigation targets,
 and table layout at desktop, tablet, and phone widths.
 

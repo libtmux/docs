@@ -73,8 +73,13 @@ export function snapshot(docsRoot, env = process.env) {
     (!env.LIBTMUX_DOCS_LEAN_EXPORTER_SHA || nativeGenerator.sha === env.LIBTMUX_DOCS_LEAN_EXPORTER_SHA),
   'unexpected Lean exporter revision')
   if (nativeGenerator) check(nativeGenerator.repository === port.repo, `native generator repository must be ${port.repo}`)
+  // Package registry state resolved outside the docs checkout. A tag tree is
+  // immutable, so it builds from the committed file its docs SHA names.
+  const registry = env.LIBTMUX_DOCS_REGISTRY ? { sha256: digest(readFileSync(env.LIBTMUX_DOCS_REGISTRY)) } : undefined
+  check(!registry || env.LIBTMUX_DOCS_VERSION_KIND !== 'tag', 'an immutable tag builds from the committed registry')
   const current = { schema: 1, port: port.slug, version: env.LIBTMUX_DOCS_VERSION, locale, docs, sources,
     ...(nativeGenerator ? { nativeGenerator } : {}),
+    ...(registry ? { registry } : {}),
   }
   if (!env.LIBTMUX_DOCS_INPUT_SNAPSHOT) return current
   const captured = json(env.LIBTMUX_DOCS_INPUT_SNAPSHOT)
@@ -186,6 +191,8 @@ export function verifyBuild(root, expected) {
   check(record.docs?.repository === expected.publisherRepository && record.docs?.sha === expected.publisherSha,
     'builder docs SHA differs from publisher workflow SHA')
   check(record.docs.dirty === false, 'docs inputs are dirty')
+  check(record.registry === undefined || (Object.keys(record.registry ?? {}).join() === 'sha256' && DIGEST.test(record.registry.sha256)),
+    'invalid package registry digest')
   if (NATIVE_GENERATOR_PORTS.has(record.port)) {
     check(record.nativeGenerator?.repository === port.repo && SHA.test(record.nativeGenerator?.sha ?? ''), 'missing or invalid native generator repository/SHA')
     check(record.nativeGenerator.dirty === false, 'native generator inputs are dirty')
