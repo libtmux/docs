@@ -1652,6 +1652,13 @@ a.api-doc-link[data-api-kind]:not(.api-mention--chip):hover { text-decoration-st
 .api-directory .api-directory__group > .api-directory__chips { display: flex; flex-wrap: wrap; gap: .35rem; margin: 0; padding: 0; list-style: none; }
 .api-directory .api-directory__group > .api-directory__chips > li { display: flex; margin: 0; padding: 0; line-height: 1; }
 .api-directory .api-directory__group > .api-directory__chips > li::before, .api-directory .api-directory__group > .api-directory__chips > li::marker { content: none; }
+/* An item that joins its names with a few words keeps them between the chips, in the guidance's ink. */
+.api-directory .api-directory__group > .api-directory__joined {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 2;
+  color: var(--color-foreground-secondary);
+}
 .api-directory a.api-mention--chip { display: inline-flex; text-decoration: none; }
 /* Chips stay neutral: the column is a list of names, and colour there would be the badges again. */
 .api-directory a.api-mention--chip .api-literal--link {
@@ -1678,7 +1685,9 @@ a.api-doc-link[data-api-kind]:not(.api-mention--chip):hover { text-decoration-st
 }
 /* The frame is the chip's affordance; the preview underline would run through it. */
 .api-directory .api-directory__chips a.api-mention--chip,
-.api-directory .api-directory__chips a.api-mention--chip[data-link-preview] { text-decoration-line: none; }
+.api-directory .api-directory__chips a.api-mention--chip[data-link-preview],
+.api-directory .api-directory__joined a.api-mention--chip,
+.api-directory .api-directory__joined a.api-mention--chip[data-link-preview] { text-decoration-line: none; }
 
 /* A pipe table in a doc comment. `display: table` undoes the global block display, so rows span the width. The region
    scrolls when a wide table overflows, so a keyboard reaches it. */

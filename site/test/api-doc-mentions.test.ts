@@ -436,6 +436,16 @@ describe('a capability directory in a doc comment', () => {
     expect(chips(await renderProse(hashed, undefined, java))).toEqual(['Pane#kill()', '#id', 'Pane#id', 'open()'])
   })
 
+  it('keeps the words of an item that joins its names between the chips', async () => {
+    const joined = rows(['Control', '- Kill: {@link Pane.kill} returning {@link Pane.id}, for example: {@link open}'], ['Read', '{@link Pane.id}'], ['Open', '{@link open}'])
+    const root = await renderProse(joined, pane, local)
+    const item = root.querySelector('dl.api-directory .api-directory__joined')!
+    expect(item.textContent!.replace(/\s+/g, ' ').trim()).toBe('kill() returning id, for example: open()')
+    expect([...item.querySelectorAll<DomAnchor>('a.api-mention--chip')].map((link) => link.textContent)).toEqual(['kill()', 'id', 'open()'])
+    expect(root.querySelector('.api-directory__group')!.querySelector('.api-directory__label')!.textContent).toBe('Kill')
+    expect(chips(root)).toEqual(['kill()', 'id', 'open()', 'id', 'open()'])
+  })
+
   it('leaves a run of fewer than three rows as paragraphs', async () => {
     const root = await renderProse(rows(['Control', '{@link Pane.kill}'], ['Read', '{@link Pane.id}']), undefined, local)
     expect(root.querySelector('.api-directory')).toBeNull()

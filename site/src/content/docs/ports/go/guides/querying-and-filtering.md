@@ -10,7 +10,7 @@ sidebar:
 tableOfContents: true
 ---
 
-`Server.SearchSessions` accepts a `tmux.TmuxFilter`. The complete program uses
+`Server.SearchSessions` accepts a `tmux.FormatFilter`. The complete program uses
 `#{==:#{session_name},work}` and checks the result count before accepting it.
 For local collections, `tmuxq.ExactlyOne` distinguishes `ErrNoMatch` from
 `ErrMultipleMatches`; preserve those errors when adding context.

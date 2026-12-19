@@ -59,11 +59,14 @@ describe('the capability showcase data', () => {
 
   // Watching needs the control client of tmux 3.7; running a program to its end needs tmux 3.8's owned program lifetime.
   it.each([['watch', '3.7+'], ['run-applications', '3.8+']])('shows the tmux requirement on Go %s', (id, minimum) => {
-    const item = portCapabilities('go', table, cache).find((shown) => shown.id === id)!
+    const item = portCapabilities('go', table, cache, model('go').revision).find((shown) => shown.id === id)!
     expect(item.tmux).toBe(minimum)
     const key = capabilityCacheKey('go', item.file)
     const newer = { ...cache, [key]: { ...cache[key]!, revision: 'another-revision' } }
-    expect(portCapabilities('go', table, newer).find((shown) => shown.id === id)?.tmux).toBeUndefined()
+    // The entry is bound to the model's revision; unbound, it reads the program at another one.
+    const entry = table.go![id as CapabilityId]!
+    const unbound = { ...entry, revision: undefined, ci: { ...entry.ci, matrix: undefined } }
+    expect(portCapabilities('go', { go: { [id]: unbound } }, newer).find((shown) => shown.id === id)?.tmux).toBeUndefined()
   })
 
   it.each(allEntries.map((item) => [`${item.owner}/${item.id}`, item] as const))('%s records the evidence that its result is checked', (_name, { entry }) => {
@@ -181,7 +184,7 @@ describe('the capability showcase data', () => {
     for (const item of entry.checkedBy) expect(evidenceProblems(owner, item, cache), `${alternatives(item.file).join(' or ')} holds the check`).toEqual([])
     // The page shows the file in full: imports, entry point and server setup, nothing defined elsewhere.
     expect(entry.from ?? entry.to ?? entry.more).toBeUndefined()
-    const shown = portCapabilities(owner, { [owner]: { [id]: entry } }, cache)[0]!
+    const shown = portCapabilities(owner, { [owner]: { [id]: entry } }, cache, model(owner).revision)[0]!
     expect(programProblems(entry.lang, shown.code)).toEqual([])
   })
 
@@ -249,7 +252,7 @@ describe('the capability showcase data', () => {
   })
 
   it.each(['go', 'ruby', 'ocaml'])('shows no marker line of the %s programs', (owner) => {
-    for (const item of portCapabilities(owner, table, cache)) {
+    for (const item of portCapabilities(owner, table, cache, model(owner).revision)) {
       expect(item.code.split('\n').filter(isBuildMarker), item.file).toEqual([])
       expect(item.code).toBe(stripBuildMarkers(cache[capabilityCacheKey(owner, item.file)]!.content).replace(/\n$/, ''))
     }
@@ -257,7 +260,7 @@ describe('the capability showcase data', () => {
 
   // The recorder hashed each file as the port holds it, markers included, so the player is asked about that text.
   it.each([['go', 'watch'], ['go', 'run-applications'], ['ruby', 'send-keys']] as const)('keeps the recording of %s/%s playable, its steps found in the program shown', async (owner, id) => {
-    const item = portCapabilities(owner, table, cache).find((shown) => shown.id === id)!
+    const item = portCapabilities(owner, table, cache, model(owner).revision).find((shown) => shown.id === id)!
     const played = await playableCapability(owner, id, item.source)
     expect(played, 'plays for the program the recorder hashed').toBeDefined()
     const planned = viewSteps(played!.capability, item.code, owner).map((step) => step.index)
@@ -434,6 +437,9 @@ jobs:
     expect(workflowStep(workflow, ci)).toBe(false)
     expect(workflowStep(workflow, ci, { ...plan, pull_request: [{ name: 'Examples', gate: 'unit' }] })).toBe(false)
     expect(workflowStep(workflow, ci, { push: [selected] })).toBe(false)
+    // A step condition compares a string; a list holding the value is not equal to it.
+    const listed = { name: 'Examples', gate: ['outer'] }
+    expect(workflowStep(workflow, ci, { push: [listed], pull_request: [listed] })).toBe(false)
   })
 
   it.each([
@@ -449,6 +455,219 @@ jobs:
     ['steps.plan.outputs.matrix', 'steps.plan.outputs.missing'],
   ])('refuses a workflow with %s changed', (before, after) => {
     expect(workflowStep(workflow.replace(before, after), ci, plan)).toBe(false)
+  })
+})
+
+describe('a step that runs each module of a group the CI plan produces', () => {
+  // The shape of libtmux-go's tests workflow: the plan writes module groups, an
+  // empty list skips the job, and the step visits every module of its group.
+  const workflow = `name: tests
+on:
+  push:
+    branches: [master]
+  pull_request:
+jobs:
+  plan:
+    outputs:
+      test-groups: \${{ steps.plan.outputs.test-groups }}
+      go-versions: \${{ steps.plan.outputs.go-versions }}
+    steps:
+      - name: Plan the lanes
+        id: plan
+        run: python3 scripts/ci-plan/ci_plan.py
+  test:
+    name: test (\${{ matrix.group.name }}, \${{ matrix.go-version }})
+    needs: plan
+    if: \${{ needs.plan.outputs.test-groups != '[]' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        group: \${{ fromJSON(needs.plan.outputs.test-groups) }}
+        go-version: \${{ fromJSON(needs.plan.outputs.go-versions) }}
+    steps:
+      - name: Vet and test \${{ matrix.group.name }}
+        run: |
+          set -euo pipefail
+          for mod in \${{ join(matrix.group.modules, ' ') }}; do
+            (
+              cd "$mod"
+              go test ./...
+            )
+          done
+`
+  const ci = {
+    workflow: '.github/workflows/tests.yml', job: 'test', step: 'Vet and test ${{ matrix.group.name }}',
+    command: 'go test ./...', where: 'examples', planOutput: 'test-groups',
+    matrix: { output: 'test-groups', axis: 'group', cell: { modules: 'examples' } },
+  }
+  // What libtmux-go's planner at 3d8b116 writes as test-groups for each case.
+  const master = [
+    { name: 'core', modules: ['.'] },
+    { name: 'mcp', modules: ['mcp'] },
+    { name: 'consumers', modules: ['examples', 'workspace', 'benchmarks', 'internal/tools'] },
+  ]
+  const examplesChanged = [{ name: 'examples', modules: ['examples'] }]
+  const plan = { push: master, pull_request: examplesChanged }
+
+  it('accepts a module that a planned group holds on both usual events', () => {
+    expect(workflowStep(workflow, ci, plan)).toBe(true)
+    expect(workflowStep(workflow, ci, { push: master, pull_request: master })).toBe(true)
+  })
+
+  it('refuses an event whose plan has no group with the module', () => {
+    expect(workflowStep(workflow, ci)).toBe(false)
+    expect(workflowStep(workflow, ci, { push: master })).toBe(false)
+    // A pull request that changes only Markdown, or only the mcp module, at 3d8b116.
+    expect(workflowStep(workflow, ci, { push: master, pull_request: [] })).toBe(false)
+    expect(workflowStep(workflow, ci, { push: master, pull_request: [{ name: 'mcp', modules: ['mcp'] }] })).toBe(false)
+  })
+
+  it('proves only push for an entry that claims only push', () => {
+    const pushed = { ...ci, events: ['push'] as const }
+    expect(workflowStep(workflow, pushed, { push: master })).toBe(true)
+    expect(workflowStep(workflow, pushed, { push: master, pull_request: [] })).toBe(true)
+    expect(workflowStep(workflow, pushed, { push: [{ name: 'mcp', modules: ['mcp'] }], pull_request: examplesChanged })).toBe(false)
+    expect(workflowStep(workflow, pushed)).toBe(false)
+    expect(workflowStep(workflow.replace('    branches: [master]\n', "    branches: [master]\n    paths: ['examples/**']\n"), pushed, { push: master })).toBe(false)
+    expect(workflowStep(workflow.replace('  push:\n    branches: [master]\n', ''), pushed, { push: master })).toBe(false)
+  })
+
+  it.each([
+    ["test-groups != '[]'", "test-groups == '[]'"],
+    ["test-groups != '[]'", "go-versions != '[]'"],
+    ["test-groups != '[]'", "test-groups != '[]' || github.ref == 'x'"],
+    ["test-groups != '[]'", "test-groups != ''"],
+    ['        group: ${{', '        include: ${{'],
+    ['        go-version:', "        exclude:\n          - go-version: '1.26'\n        go-version:"],
+    ['fromJSON(needs.plan.outputs.test-groups)', 'fromJSON(needs.plan.outputs.go-versions)'],
+    ["join(matrix.group.modules, ' ')", "join(matrix.group.name, ' ')"],
+    ["for mod in ${{ join(matrix.group.modules, ' ') }}; do", 'for mod in .; do'],
+    ['cd "$mod"', 'cd .'],
+    ['              go test ./...\n            )\n          done\n', '            )\n          done\n          go test ./...\n'],
+    ['      - name: Vet and test', "      - if: matrix.group.name == 'consumers'\n        name: Vet and test"],
+    ['test-groups: ${{ steps.plan.outputs.test-groups }}', "test-groups: '[]'"],
+    ['    needs: plan', '    needs: other'],
+  ])('refuses a workflow with %s changed', (before, after) => {
+    const changed = workflow.replace(before, after)
+    expect(changed).not.toBe(workflow)
+    expect(workflowStep(changed, ci, plan)).toBe(false)
+  })
+
+  it.each([
+    ['no plan output', { ...ci, planOutput: undefined }],
+    ['another plan output', { ...ci, planOutput: 'go-versions' }],
+    ['the whole matrix', { ...ci, matrix: { ...ci.matrix, axis: undefined } }],
+    ['another directory in the caption', { ...ci, where: 'workspace' }],
+    ['a working directory', { ...ci, directory: 'examples' }],
+  ])('refuses an entry with %s', (_name, changed) => {
+    expect(workflowStep(workflow, changed, plan)).toBe(false)
+  })
+
+  it('refuses claimed events without push', () => {
+    const ok = { ...table.lua!['watch']!, ci: { ...table.lua!['watch']!.ci, events: ['push'] as const } }
+    expect(validateCapability(ok)).toEqual([])
+    expect(validateCapability({ ...ok, ci: { ...ok.ci, events: ['push', 'pull_request'] } })).toEqual([])
+    for (const events of [[], ['pull_request'], ['push', 'push'], ['push', 'schedule']]) {
+      expect(validateCapability({ ...ok, ci: { ...ok.ci, events: events as never } }), events.join()).toEqual(['claims CI events other than push, or push and pull_request'])
+    }
+  })
+
+  it('refuses an axis that is not a matrix key', () => {
+    const ok = table.lua!['watch']!
+    expect(ok.ci.matrix).toBeDefined()
+    expect(validateCapability({ ...ok, ci: { ...ok.ci, matrix: { ...ok.ci.matrix!, axis: 'group' } } })).toEqual([])
+    expect(validateCapability({ ...ok, ci: { ...ok.ci, matrix: { ...ok.ci.matrix!, axis: 'group.name' } } })).toEqual(['names no revision-bound matrix cell'])
+  })
+})
+
+describe('a job a path filter can skip on a pull request', () => {
+  // The shape of libtmux-ocaml's workflow at bd058a4fb: a changes job reads the paths on a pull request and says
+  // 'true' on every other event, and the native job runs unless a pull request changed nothing it covers.
+  const workflow = `name: OCaml
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+jobs:
+  changes:
+    runs-on: ubuntu-slim
+    outputs:
+      ocaml: \${{ github.event_name == 'pull_request' && steps.filter.outputs.ocaml || 'true' }}
+    steps:
+      - uses: dorny/paths-filter@v4
+        if: github.event_name == 'pull_request'
+        id: filter
+  lint:
+    runs-on: ubuntu-slim
+    steps:
+      - run: true
+  gate:
+    if: github.ref == 'x'
+    steps:
+      - run: true
+  native:
+    runs-on: ubuntu-latest
+    needs: [changes]
+    if: needs.changes.result == 'success' && (github.event_name != 'pull_request' || needs.changes.outputs.ocaml == 'true')
+    strategy:
+      matrix:
+        tmux: ['3.3a', '3.8']
+    steps:
+      - name: Execute the standalone showcase programs
+        run: opam exec -- python3 test/showcase_test.py
+`
+  const ci = {
+    workflow: '.github/workflows/ocaml.yml', job: 'native', step: 'Execute the standalone showcase programs',
+    command: 'opam exec -- python3 test/showcase_test.py', events: ['push'] as const,
+  }
+  const gate = "needs.changes.result == 'success' && (github.event_name != 'pull_request' || needs.changes.outputs.ocaml == 'true')"
+
+  it('proves the job runs on push, where the filter cannot skip it', () => {
+    expect(workflowStep(workflow, ci)).toBe(true)
+    for (const condition of [
+      `\${{ ${gate} }}`, "github.event_name != 'pull_request'", "!(github.event_name == 'pull_request')",
+      "github.event_name == 'PUSH'", "(github.event_name == 'push') && needs.changes.result == 'success'",
+      "github.event_name == 'push' || github.event_name == 'merge_group'",
+    ]) {
+      expect(workflowStep(workflow.replace(gate, condition), ci), condition).toBe(true)
+    }
+    expect(workflowStep(workflow.replace('needs: [changes]', 'needs: [changes, lint]'), ci)).toBe(true)
+  })
+
+  it('refuses the same job for an entry that claims pull requests or names no events', () => {
+    expect(workflowStep(workflow, { ...ci, events: ['push', 'pull_request'] })).toBe(false)
+    expect(workflowStep(workflow, { ...ci, events: undefined })).toBe(false)
+  })
+
+  it.each([
+    ['a test of the paths output alone', "needs.changes.outputs.ocaml == 'true'"],
+    ['the paths output required beside the event', "github.event_name != 'pull_request' && needs.changes.outputs.ocaml == 'true'"],
+    ['an event test that skips push', "github.event_name == 'pull_request' || needs.changes.outputs.ocaml == 'true'"],
+    ['a push test negated', "!(github.event_name != 'pull_request')"],
+    ['a negation without parentheses', "!github.event_name == 'pull_request'"],
+    ['a function', "always() && github.event_name != 'pull_request'"],
+    ['the result of a job it does not need', "needs.lint.result == 'success' && github.event_name != 'pull_request'"],
+    ['a result other than success', "needs.changes.result == 'failure' || github.event_name == 'pull_request'"],
+    ['the ref', "github.ref == 'refs/heads/master'"],
+    ['an unclosed parenthesis', "(github.event_name != 'pull_request'"],
+    ['a trailing operator', "github.event_name != 'pull_request' &&"],
+    ['a block scalar', ">-\n      github.event_name != 'pull_request'"],
+  ])('refuses %s', (_name, condition) => {
+    expect(workflowStep(workflow.replace(gate, condition), ci)).toBe(false)
+  })
+
+  it.each([
+    ['a needed job that is itself conditional', workflow.replace('needs: [changes]', 'needs: [changes, gate]')],
+    ['a needed job that may fail', workflow.replace('  changes:\n', '  changes:\n    continue-on-error: true\n')],
+    ['a job that may fail', workflow.replace('    runs-on: ubuntu-latest\n', '    runs-on: ubuntu-latest\n    continue-on-error: true\n')],
+    ['a path filter on push', workflow.replace('    branches: [master]\n', "    branches: [master]\n    paths: ['lib/**']\n")],
+    ['an ignored branch on push', workflow.replace('    branches: [master]\n', '    branches-ignore: [master]\n')],
+    ['no push trigger', workflow.replace('  push:\n    branches: [master]\n', '')],
+    ['a step condition', workflow.replace('      - name: Execute', "      - if: matrix.tmux == '3.8'\n        name: Execute")],
+  ])('refuses %s', (_name, changed) => {
+    expect(changed).not.toBe(workflow)
+    expect(workflowStep(changed, ci)).toBe(false)
   })
 })
 
