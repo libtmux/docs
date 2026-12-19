@@ -604,6 +604,13 @@ const OVERRIDES: Record<string, { unsettled?: Record<string, string> }> = {
       'libtmux.Reference': 'target reference shared by every tmux entity',
       'libtmux.Runtime': 'runtime protocol shared by host integrations',
       'libtmux.Watch': 'watch handle shared by several tmux objects',
+      'libtmux.LineWatch': 'line watch handle shared by several tmux objects',
+      'libtmux.Program': 'a program started by Server:start_program; its pane sits with Pane, and the handle has no bucket of its own',
+      'libtmux.ProgramCleanup': 'owned by the Program that reports it',
+      'libtmux.ProgramOutput': 'owned by the Program that reports it',
+      'libtmux.ProgramReference': 'owned by the Program that reports it',
+      'libtmux.ProgramScreen': 'owned by the Program that reports it',
+      'libtmux.ProgramTiming': 'owned by the Program that reports it',
     },
   },
   raku: {
@@ -675,6 +682,11 @@ const OVERRIDES: Record<string, { unsettled?: Record<string, string> }> = {
       'program.Program': 'a program started by Server.spawn; its pane sits with Pane, and the handle has no bucket of its own',
       'types.ProgramPlacement': 'where Server.spawn puts a program; an option of that one method',
       'types.ProgramExit': 'how a spawned program ended; owned by the Program that reports it',
+      'types.ProgramOutput': 'what a spawned program showed; owned by the Program that reports it',
+      'lifecycle.Owned': 'ownership of a remote tmux resource; used by every entity, owned by none',
+      'lifecycle.ResourceOwner': 'ownership of a remote tmux resource; used by every entity, owned by none',
+      'lifecycle.CleanupState': 'ownership of a remote tmux resource; used by every entity, owned by none',
+      'lifecycle.withOwned': 'ownership of a remote tmux resource; used by every entity, owned by none',
       'types.MenuEntry': 'display-menu entry; see the Menus note below',
       'types.MenuItem': 'display-menu entry; see the Menus note below',
       'common.TmuxId': 'tmux object ids; used by every entity, owned by none',
@@ -779,6 +791,8 @@ const OVERRIDES: Record<string, { unsettled?: Record<string, string> }> = {
       'libtmux::DeliveryStatus': 'notification delivery status; plumbing',
       'libtmux::NodeCollector': 'query lowering helper; below Queries rather than inside it',
       'libtmux::detail::Row': 'extractor leak: a detail:: implementation type',
+      'libtmux::detail::CommandSender::Operation': 'extractor leak: a detail:: implementation type',
+      'libtmux::detail::CommandSender::Operation::Delivery': 'extractor leak: a detail:: implementation type',
       'libtmux::path_component': 'target addressing; used by every entity, owned by none',
       'libtmux::EntityId': 'tmux object ids; used by every entity, owned by none',
     },
@@ -986,7 +1000,10 @@ const LANGUAGE_PLACEMENTS: Record<string, Record<string, string[]>> = {
   },
   java: {
     commands: ['MessageLog', 'PrintedText', 'Prompt', 'Shell'].map((name) => `io.github.libtmux.${name}.${name}`),
-    server: ['io.github.libtmux.IncarnationFence.IncarnationFence'],
+    server: ['io.github.libtmux.IncarnationFence.IncarnationFence', 'io.github.libtmux.PrivateDaemon.PrivateDaemon'],
+    pane: ['io.github.libtmux.TextWait.TextWait'],
+    // What each tmux release does with a session or window name.
+    version: ['io.github.libtmux.Names.Names'],
   },
   clojure: {
     server: ['libtmux.core'],
@@ -1011,6 +1028,29 @@ const LANGUAGE_PLACEMENTS: Record<string, Record<string, string[]>> = {
   },
   cxx: {
     workspace: ['BuildEvent', 'BuildPhase', 'BuildStop'].map((name) => `libtmux::workspace::${name}`),
+    server: ['libtmux::SocketSource'],
+  },
+  // Private helpers of `common.py` that the model still lists.
+  py: {
+    internal: ['_UNUSABLE_TMUX_ERRNOS', '_COMMUNICATE_SLICE_SECONDS', '_literal', '_validate_timeout', '_resolve_timeout']
+      .map((name) => `libtmux.common.${name}`),
+    commands: ['libtmux.common.escape_trailing_separator'],
+    keys: ['libtmux.constants.Forward'],
+  },
+  // The package table documents the built-in settings catalog its functions read.
+  lua: {
+    options: ['libtmux', 'libtmux.SettingIndex'],
+  },
+  ts: {
+    // A journal records what a Server's observer or an event subscription reports.
+    server: ['activity_journal.ActivityJournal', 'activity_journal.Activity', 'activity_journal.JournalEntry'],
+    pane: ['pane_tail.ParsedCursor', 'shell-command.ShellDialect', 'shell-command.FramedSettlement',
+      'shell-command.TranscriptRead', 'shell-command.ShellStop', 'types.TextLocation', 'types.TextLocatorObservation',
+      'types.TextLocatorResultBase'],
+    capabilities: ['types.WorkaroundId', 'types.WorkaroundRecord', 'types.WorkaroundAvailability'],
+    hooks: ['types.UserEventName', 'types.ArmedEventWait'],
+    formats: ['types.ArmedMonitorWait'],
+    commands: ['types.BatchResults'],
   },
   raku: {
     client: ['LibTmux::Attachment'],
