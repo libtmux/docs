@@ -1,0 +1,35 @@
+name: core-freshness
+
+# A port's Core page is data committed here at one source revision, so a port
+# release does not move it. This fails when a release whose commit is two weeks
+# old is newer than that data (scripts/check-core-freshness.mjs).
+#
+# Off the pull-request path: a release in another repository is not a defect in
+# a commit here. Read-only: no secrets, no write access.
+
+on:
+  schedule:
+    - cron: '17 8 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: core-freshness
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-slim
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '26'
+      - run: node scripts/check-core-freshness.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

@@ -8,6 +8,7 @@
         "site/test/api-example-verification.test.ts",
         "site/test/api-fidelity.test.ts",
         "site/test/cargo-features.test.ts",
+        "site/test/check-core-freshness.test.ts",
         "site/test/cooldown.test.ts",
         "site/test/core-capabilities.test.ts",
         "site/test/deploy-workflow.test.ts",

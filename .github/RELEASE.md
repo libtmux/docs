@@ -28,7 +28,10 @@ pinned commit as it was committed:
   Julia, Haskell, Lean and Erlang Git commands name its revision.
 
 As a result, a port can publish every day while its Core page describes a
-revision from months ago.
+revision from months ago. The weekly
+[`core-freshness.yml`](workflows/core-freshness.yml) fails once a final
+release's tagged commit is 14 days old and a port's home example or its
+recording is older.
 
 Bringing a port up to date takes five steps, in order: refresh its Core
 data, regenerate the cross-port data and the registry, merge, approve the

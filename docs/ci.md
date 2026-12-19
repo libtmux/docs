@@ -601,6 +601,20 @@ The `badges` job runs `scripts/check-port-badges.mjs` over each family's staged
 guides at the same head. It lists every unmapped badge with port, file and URL,
 where the build stops at the first.
 
+## Core data freshness check (`core-freshness.yml`)
+
+Runs weekly and on demand. A port's Core page is committed here at one source
+revision, so a release does not move it. `scripts/check-core-freshness.mjs`
+takes the newest final release of each port whose tagged commit is 14 days old
+and fails when the home example, or a recording of it, is from an older commit.
+It names the port, the data, the revision and the release. The 14 days leave
+time for the refresh in [RELEASE.md](../.github/RELEASE.md); a newer release
+does not restart them. A port with no final release tag has nothing to compare.
+A port that cannot be read also fails the run, after the others are checked.
+
+The capability examples in `example-sources.json`, the tmux evidence and the MCP
+data are not checked.
+
 ## Secrets this scheme expects
 
 | Secret | Used by | Scope | Storage level |
