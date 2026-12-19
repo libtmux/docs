@@ -1029,9 +1029,9 @@ const LANGUAGE_ORDER: Record<string, Record<string, string[]>> = {
     commands: ['TmuxCommand', 'run_command', 'CancellationToken', 'cancel!', 'iscancelled', 'on_cancel', 'Base.close', 'CancellationSubscription', 'RequestCancelled', 'DeadlineExceeded', 'OutputLimitExceeded', 'TmuxNotFound'],
   }).map(([bucket, names]) => [bucket, names.map((name) => `LibTmux.${name}`)])),
   powershell: Object.fromEntries(Object.entries({
-    server: ['New-TmuxServer', 'Get-TmuxServer', 'Connect-TmuxServer'],
-    session: ['Get-TmuxSession', 'Select-TmuxSession', 'New-TmuxSession', 'Enter-TmuxSession', 'Remove-TmuxSession'],
-    window: ['Get-TmuxWindow', 'Select-TmuxWindow', 'New-TmuxWindow', 'New-TmuxWindowLink', 'Set-TmuxWindowSize', 'Move-TmuxWindow', 'Remove-TmuxWindowLink', 'Remove-TmuxWindow'],
+    server: ['New-TmuxServer', 'Get-TmuxServer', 'Connect-TmuxServer', 'Stop-TmuxServer'],
+    session: ['Get-TmuxSession', 'Select-TmuxSession', 'New-TmuxSession', 'Enter-TmuxSession', 'Rename-TmuxSession', 'Remove-TmuxSession'],
+    window: ['Get-TmuxWindow', 'Select-TmuxWindow', 'New-TmuxWindow', 'New-TmuxWindowLink', 'Set-TmuxWindowSize', 'Move-TmuxWindow', 'Rename-TmuxWindow', 'Remove-TmuxWindowLink', 'Remove-TmuxWindow'],
     pane: ['Get-TmuxPane', 'Select-TmuxPane', 'Get-TmuxPaneContent', 'Split-TmuxPane', 'Send-TmuxText', 'Invoke-TmuxPaneCommand', 'Wait-TmuxPaneText', 'Update-TmuxPane', 'Set-TmuxPaneSize', 'Remove-TmuxPane'],
     client: ['Get-TmuxClient', 'Get-TmuxClientAttachment', 'Update-TmuxClient'],
     hooks: ['Get-TmuxHook', 'Set-TmuxHook', 'Invoke-TmuxHook', 'Remove-TmuxHook'],
