@@ -1487,7 +1487,8 @@
               "has": [
                 "_control_rows"
               ],
-              "calls": "_control_rows"
+              "calls": "_control_rows",
+              "within": "_capture_graph_rows"
             },
             {
               "at": "src/control.jl",
@@ -1662,6 +1663,98 @@
             }
           ],
           "within": "_run_process"
+        }
+      ]
+    },
+    {
+      "port": "julia",
+      "name": "_maintenance_command",
+      "why": "Sends the argument list it is given over the control connection, or runs it as a tmux command on a Server.",
+      "evidence": [
+        {
+          "at": "src/topology.jl",
+          "has": [
+            "function _maintenance_command("
+          ],
+          "reaches": [
+            {
+              "at": "src/topology.jl",
+              "has": [
+                "_control_topology_effect(context, args)"
+              ],
+              "calls": "_control_topology_effect",
+              "within": "_maintenance_command"
+            },
+            {
+              "at": "src/control_topology.jl",
+              "has": [
+                "_control_effect"
+              ],
+              "calls": "_control_effect",
+              "within": "_control_topology_effect"
+            },
+            {
+              "at": "src/control_io.jl",
+              "has": [
+                "_control_request"
+              ],
+              "calls": "_control_request",
+              "within": "_control_effect"
+            },
+            {
+              "at": "src/control.jl",
+              "has": [
+                "push!(connection.pending, request)"
+              ],
+              "leads": "_control_writer",
+              "why": "the request is put on the connection's queue, and its writer task takes it from there and writes it to the control client"
+            },
+            {
+              "at": "src/control.jl",
+              "has": [
+                "write(connection.input.in"
+              ]
+            }
+          ]
+        },
+        {
+          "at": "src/topology.jl",
+          "has": [
+            "function _maintenance_command("
+          ],
+          "reaches": [
+            {
+              "at": "src/topology.jl",
+              "has": [
+                "_operation_command(context, args...)"
+              ],
+              "calls": "_operation_command",
+              "within": "_maintenance_command"
+            },
+            {
+              "at": "src/operations.jl",
+              "has": [
+                "run_command"
+              ],
+              "calls": "run_command",
+              "on": "Server",
+              "within": "_operation_command"
+            },
+            {
+              "at": "src/process.jl",
+              "has": [
+                "_run_process("
+              ],
+              "calls": "_run_process",
+              "within": "run_command"
+            },
+            {
+              "at": "src/process.jl",
+              "has": [
+                "                run("
+              ]
+            }
+          ]
         }
       ]
     },

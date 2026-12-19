@@ -1,7 +1,7 @@
 {
   "generated": "scripts/gen-mcp-protocol.mjs",
   "repo": "libtmux/libtmux-julia",
-  "revision": "0e761d353bc0606f69ad87994958d09a92c7f7d1",
+  "revision": "24090035e9586e6664e2179429dffb35240a42a8",
   "selection": {
     "mode": "explicit CLI options",
     "tools": "all registered tools via repeated --tool",
@@ -19,7 +19,7 @@
     "resourceTemplates": [],
     "serverInfo": {
       "name": "libtmux",
-      "version": "0.1.1"
+      "version": "0.1.2-alpha.1"
     },
     "tools": [
       {

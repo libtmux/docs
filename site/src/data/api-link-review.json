@@ -1026,6 +1026,11 @@
       "heading": "Writing a Windows PowerShell Module"
     },
     {
+      "label": "PowerShell 7.4",
+      "url": "https://learn.microsoft.com/en-us/powershell/scripting/install/powershell-support-lifecycle",
+      "heading": "PowerShell Support Lifecycle"
+    },
+    {
       "label": "HexDocs",
       "url": "https://libtmux.hexdocs.pm/",
       "heading": "libtmux"

@@ -33,7 +33,7 @@ describe('PowerShell returned objects in the reference tree', () => {
     expect(results.map((entry) => entry.id).sort()).toEqual([
       ...expectedNative.map((symbol) => symbol.id), ...expectedTypes, ...expectedMembers.map((symbol) => symbol.id),
     ].sort())
-    expect(results.filter((entry) => entry.id.startsWith('LibTmux\\'))).toHaveLength(55)
+    expect(results.filter((entry) => entry.id.startsWith('LibTmux\\'))).toHaveLength(58)
     expect(results.some((entry) => entry.id.includes('QuerySet'))).toBe(false)
     expect(results.some((entry) => entry.id.startsWith('LibTmux.Testing.'))).toBe(false)
     expect(API_MODELS.powershell).toEqual(original)

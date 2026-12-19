@@ -258,33 +258,9 @@
           ]
         },
         {
-          "at": "src/control.jl:966",
+          "at": "src/control.jl:1027",
           "has": [
             "\"wait-for\""
-          ]
-        }
-      ]
-    },
-    {
-      "port": "julia",
-      "names": [
-        "select_layout"
-      ],
-      "commands": [
-        "display-message"
-      ],
-      "why": "select_layout asks display-message for the version only for a mirrored layout.",
-      "evidence": [
-        {
-          "at": "src/control_topology.jl",
-          "has": [
-            "endswith(text, \"-mirrored\")"
-          ]
-        },
-        {
-          "at": "src/control_topology.jl",
-          "has": [
-            "\"display-message\""
           ]
         }
       ]
