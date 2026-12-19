@@ -428,11 +428,6 @@ export const SOURCES = {
         needles: ['testdata'], via: 'library', refuses: ['env-variables', 'pane-shell'],
         checks: 'Parses every fixture in the directory with workspace.Parse.',
       },
-      {
-        path: 'workspace/internal/cli/tmuxp_structure_test.go', name: 'TestEveryTmuxpExampleMatchesTheStructureTmuxpBuilds',
-        find: 'func TestEveryTmuxpExampleMatchesTheStructureTmuxpBuilds', needles: ['testdata'], via: 'loader',
-        checks: 'Reads every fixture in the directory with the loader the load command calls, and compares the plan with the structure tmuxp\'s own loader builds from it.',
-      },
     ], {
       // `environment` keeps the curated example below, which runs load on a real tmux server.
       skip: ['session-environment'],
@@ -705,7 +700,7 @@ export const SUPPORT = {
   },
   go: {
     caveats: {
-      'blank-panes': { reason: 'An empty-string pane sends no Enter.', cite: cite('workspace/internal/cli/document.go', 'v != "pane" && v != "blank" && v != ""') },
+      'blank-panes': { reason: 'An empty-string pane sends no Enter.', cite: cite('workspace/internal/cli/document.go', 'pane != "" && pane != "blank" && pane != "pane"') },
       options: { reason: 'A window option listed under the session\'s `options` applies to every window.' },
       'plugin-system': { reason: 'A `plugins` key runs through a tmuxp Python bridge.', cite: cite('workspace/internal/cli/document.go', 'Bridge') },
     },

@@ -57,9 +57,10 @@ describe('the capability showcase data', () => {
     expect(program?.api?.minimum_tmux).toBe('3.6')
   })
 
-  it.each(['watch', 'run-applications'])('shows the control client requirement on Go %s', (id) => {
+  // Watching needs the control client of tmux 3.7; running a program to its end needs tmux 3.8's owned program lifetime.
+  it.each([['watch', '3.7+'], ['run-applications', '3.8+']])('shows the tmux requirement on Go %s', (id, minimum) => {
     const item = portCapabilities('go', table, cache).find((shown) => shown.id === id)!
-    expect(item.tmux).toBe('3.7+')
+    expect(item.tmux).toBe(minimum)
     const key = capabilityCacheKey('go', item.file)
     const newer = { ...cache, [key]: { ...cache[key]!, revision: 'another-revision' } }
     expect(portCapabilities('go', table, newer).find((shown) => shown.id === id)?.tmux).toBeUndefined()
@@ -746,7 +747,7 @@ describe('the showcase component', () => {
       expect(panel.querySelector('[data-core-player]')!.getAttribute('data-options'), 'no toggles for a program with one view').toBe('false')
       expect(panel.querySelector(':scope > [data-code]'), `${id} is not also drawn as a plain block`).toBeNull()
       const run = panel.querySelector('.core-showcase__run')!
-      expect(run.textContent).toContain('tmux 3.7 or newer')
+      expect(run.textContent).toContain(id === 'watch' ? 'tmux 3.7 or newer' : 'tmux 3.8 or newer')
       expect(run.textContent).toContain(`go get github.com/libtmux/libtmux-go/tmux@${model('go').revision}`)
       expect(run.textContent).toContain('TMUX_TMPDIR="$dir" go run .')
       expect(run.textContent).toContain(id === 'watch' ? 'heard the rename' : 'stdout is a terminal')
