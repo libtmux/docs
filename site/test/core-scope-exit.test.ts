@@ -1,5 +1,6 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { API_MODELS } from '../src/lib/api-models'
 import { portCapabilities, type CapabilityTable } from '../src/lib/core-capabilities'
 import { capabilityExample, playableCapability, viewSteps } from '../src/lib/core-player'
 import { recordingProblems, type CoreCapability, type CoreRecording } from '../src/lib/core-recording'
@@ -82,7 +83,7 @@ interface Player {
 
 const playersOf = (port: string): Player[] => {
   const quickstart = QUICKSTARTS[port]!.complete!
-  const examples = portCapabilities(port, TABLE as CapabilityTable, SOURCES as Record<string, CachedSource>)
+  const examples = portCapabilities(port, TABLE as CapabilityTable, SOURCES as Record<string, CachedSource>, API_MODELS[port]?.revision)
   return Object.entries(recording(port).capabilities).map(([id, capability]) => {
     if (id === (quickstart.capability ?? 'typed-graph')) return { port, id, capability, program: homeProgram(quickstart, 'full'), views: HOME_VIEWS.map((view) => [view, homeProgram(quickstart, view)]) }
     const item = examples.find((example) => example.id === id)!
