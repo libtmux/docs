@@ -105,6 +105,27 @@ describe('standard types in product signatures', () => {
     expect(builtinHref('ts', 'Natural')).toBeUndefined()
   })
 
+  it('links the standard types the refreshed TypeScript, Python and F# signatures name', () => {
+    const cases = [
+      ['py', 'Never', 'https://docs.python.org/3/library/typing.html#typing.Never'],
+      ['ts', 'AsyncGenerator', 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/AsyncGenerator'],
+      ['ts', 'AggregateError', 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/AggregateError'],
+      ['ts', 'IteratorResult', 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols#the_iterator_protocol'],
+      ['ts', 'Buffer', 'https://nodejs.org/api/buffer.html'],
+      ['fsharp', 'unit', 'https://fsharp.github.io/fsharp-core-docs/reference/fsharp-core-unit-0.html'],
+      ['fsharp', 'exn', 'https://fsharp.github.io/fsharp-core-docs/reference/fsharp-core-exn.html'],
+      ['fsharp', 'Map', 'https://fsharp.github.io/fsharp-core-docs/reference/fsharp-collections-fsharpmap-2.html'],
+      ['fsharp', 'TimeSpan', 'https://learn.microsoft.com/dotnet/api/system.timespan'],
+    ] as const
+    for (const [lang, name, href] of cases) {
+      expect(builtinHref(lang, name), `${lang} ${name}`).toBe(href)
+      expect(new SymbolIndex([], () => '#', lang).resolve(name), `${lang} ${name}`).toMatchObject({ href, external: true })
+    }
+    // Each name is the language's own: TypeScript's `Buffer` is not a Python builtin.
+    expect(builtinHref('py', 'Buffer')).toBeUndefined()
+    expect(builtinHref('ts', 'TimeSpan')).toBeUndefined()
+  })
+
   it('links the OCaml modules and sequence function used in native guides', () => {
     const index = new SymbolIndex([], () => '#', 'ocaml')
     for (const [name, page] of [['List', 'List.html'], ['Unix', 'Unix.html'], ['Seq.filter', 'Seq.html#VALfilter']]) {
@@ -290,7 +311,7 @@ describe('standard types in product signatures', () => {
 
   it('links fully qualified Rust I/O errors without claiming local Error', () => {
     const model = JSON.parse(readFileSync(new URL('../../../site/src/data/api/rs.json', import.meta.url), 'utf8')) as ApiModel
-    const field = model.symbols.find((symbol) => symbol.id === 'config.ConfigError.Read.source')!
+    const field = model.symbols.find((symbol) => symbol.id === 'tmux_workspace.config.ConfigError.Read.source')!
     expect(field.type).toBe('std::io::Error')
     const index = new SymbolIndex(model.symbols, (symbol) => `#${symbol.id}`, 'rs')
     const spans = index.linkType(field.type!, field)
@@ -309,6 +330,43 @@ describe('standard types in product signatures', () => {
       expect(builtinHref('rs', name)).toBeUndefined()
     }
     expect(builtinHref('cxx', 'std::io::Error')).toBeUndefined()
+  })
+
+  it('links a Rust signature\'s names to the items its module imports, and the standard library\'s to std', () => {
+    const model = JSON.parse(readFileSync(new URL('../../../site/src/data/api/rs.json', import.meta.url), 'utf8')) as ApiModel
+    const index = new SymbolIndex(model.symbols, (symbol) => `#${symbol.publicId ?? symbol.id}`, 'rs')
+    const links = (publicId: string) => {
+      const symbol = model.symbols.find((candidate) => candidate.publicId === publicId)!
+      const signature = symbol.signatures[0]!
+      return Object.fromEntries(index.linkType(signature.raw, symbol, signature).filter((span) => span.link).map((span) => [span.text, span.link!.href]))
+    }
+    const std = (page: string) => `https://doc.rust-lang.org/std/${page}`
+    // `use crate::blocking::{ObjectError as Error}`: the model holds two `Error` enums, and the module names one.
+    expect(links('libtmux.blocking.Client.attached_pane')).toMatchObject({ Error: '#libtmux_core.driver.Error' })
+    // `NewWindowOptions` is `libtmux_core::NewWindow` re-exported under a new name; `Window` is the client's own.
+    expect(links('libtmux.blocking.Session.new_window')).toMatchObject({
+      NewWindowOptions: '#libtmux_core.NewWindow', Window: '#libtmux.blocking.Window', Error: '#libtmux_core.driver.Error',
+    })
+    expect(links('libtmux.blocking.Window.panes')).toMatchObject({ Pane: '#libtmux.blocking.Pane' })
+    expect(links('libtmux.tokio.Window.panes')).toMatchObject({ Pane: '#libtmux.tokio.Pane' })
+    // Inside the driver module its own `Error` is meant, and `Box` is std's.
+    expect(links('libtmux_core.driver.Error.OperationCleanupPending')).toMatchObject({ Box: std('boxed/struct.Box.html'), Error: '#libtmux_core.driver.Error' })
+    expect(links('libtmux.tokio.Server.scoped')).toMatchObject({ AsyncFnOnce: std('ops/trait.AsyncFnOnce.html') })
+    expect(links('libtmux.blocking.Server.scoped')).toMatchObject({ FnOnce: std('ops/trait.FnOnce.html') })
+    expect(links('libtmux.blocking.Client.created')).toMatchObject({ SystemTime: std('time/struct.SystemTime.html') })
+    // Where the model holds a client's own item, that client's reference never sends a reader to the other client's.
+    const held = new Set(model.symbols.map((symbol) => symbol.publicId))
+    const crossed = model.symbols.flatMap((symbol) => {
+      const client = /^libtmux\.(blocking|tokio)\./.exec(symbol.publicId ?? '')?.[1]
+      if (!client) return []
+      const other = client === 'blocking' ? 'tokio' : 'blocking'
+      return symbol.signatures.flatMap((signature) => index.linkType(signature.raw, symbol, signature))
+        .filter((span) => span.link?.href.startsWith(`#libtmux.${other}.`) && held.has(span.link.href.slice(1).replace(other, client)))
+        .map((span) => `${symbol.publicId}: ${span.text}`)
+    })
+    expect(crossed).toEqual([])
+    // `crate::` is the symbol's own crate: in `libtmux_core` that is the crate's `Error`, not the driver module's.
+    expect(links('libtmux_core.driver.Error.operation_error')).toMatchObject({ 'crate::Error': '#libtmux_core.Error' })
   })
 
   it.each([
@@ -349,6 +407,21 @@ describe('standard types in product signatures', () => {
     for (const port of ['py', 'go', 'ts']) {
       expect(new SymbolIndex([], () => '#', port).linkType('impl')[0]).toEqual({ text: 'impl', link: undefined })
     }
+  })
+
+  it('links a Rust type written from one of the model\'s crates, as rustdoc prints a re-export', () => {
+    const symbol = (id: string, name: string, kind: ApiSymbol['kind'], extra: Partial<ApiSymbol> = {}): ApiSymbol =>
+      ({ id, name, kind, modifiers: [], signatures: [], source: { file: 'crates/app-core/src/query.rs' }, ...extra })
+    const field = symbol('app_core.query.fields.IntegerField', 'IntegerField', 'struct', { publicId: 'app_core.query.IntegerField' })
+    const owner = symbol('app_core.Snapshot', 'Snapshot', 'struct')
+    const since = symbol('app_core.Capability.since', 'since', 'method', { parent: 'app_core.Capability' })
+    const index = new SymbolIndex([field, owner, since, symbol('app_core.Capability', 'Capability', 'struct')], (s) => `#${s.id}`, 'rs')
+    const spans = index.linkType('app_core::query::IntegerField<u32>', owner)
+    expect(spans.map((span) => span.text).join('')).toBe('app_core::query::IntegerField<u32>')
+    expect(spans[0]).toEqual({ text: 'app_core::query::IntegerField', link: { href: '#app_core.query.fields.IntegerField', external: false, symbol: field } })
+    // A crate the model does not hold stays plain, and so does a module path that names a member only by its name.
+    expect(index.linkType('other_crate::query::IntegerField', owner)[0]).toEqual({ text: 'other_crate::query::IntegerField', link: undefined })
+    expect(index.linkType('app_core::since', owner)[0]).toEqual({ text: 'app_core::since', link: undefined })
   })
 
   it('keeps Swift existential any as syntax while resolving the error protocol', () => {
@@ -430,15 +503,29 @@ describe('Rust prelude variants', () => {
     }
   })
 
-  it('yields to a variant the crate declares itself', () => {
-    const local: ApiSymbol = { id: 'plan.Mode.None', name: 'None', kind: 'constant', parent: 'plan.Mode', modifiers: [], signatures: [], source: { file: 'plan.rs' } }
-    expect(new SymbolIndex([local], (symbol) => `#${symbol.id}`, 'rs').resolve('None')).toMatchObject({ href: '#plan.Mode.None', external: false })
+  it('yields to a variant the crate declares itself only inside that enum', () => {
+    const symbol = (id: string, name: string, kind: ApiSymbol['kind'], parent?: string): ApiSymbol =>
+      ({ id, name, kind, parent, modifiers: [], signatures: [], source: { file: 'plan.rs' } })
+    const mode = symbol('plan.Mode', 'Mode', 'enum')
+    const describe = symbol('plan.Mode.describe', 'describe', 'method', 'plan.Mode')
+    const elsewhere = symbol('plan.Plan.find', 'find', 'method', 'plan.Plan')
+    const local = new SymbolIndex([mode, symbol('plan.Mode.None', 'None', 'constant', 'plan.Mode'), describe, elsewhere],
+      (s) => `#${s.id}`, 'rs')
+    for (const context of [mode, describe]) {
+      expect(local.resolve('None', undefined, context), context.id).toMatchObject({ href: '#plan.Mode.None', external: false })
+    }
+    // Anywhere else a bare `None` is the prelude's: the crate's variant is `Mode::None` there.
+    for (const context of [elsewhere, undefined]) {
+      expect(local.resolve('None', undefined, context)).toMatchObject({ href: std('option/enum.Option.html#variant.None'), external: true })
+    }
+    expect(local.resolve('Mode.None', undefined, elsewhere)).toMatchObject({ href: '#plan.Mode.None', external: false })
   })
 })
 
 describe('.NET exception references in F# and C#', () => {
   const exceptions = [
     ['System.Exception', 'system.exception'],
+    ['System.AggregateException', 'system.aggregateexception'],
     ['System.ArgumentException', 'system.argumentexception'],
     ['System.ArgumentNullException', 'system.argumentnullexception'],
     ['System.ArgumentOutOfRangeException', 'system.argumentoutofrangeexception'],

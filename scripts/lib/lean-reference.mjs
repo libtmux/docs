@@ -85,11 +85,17 @@ export function leanGuideSource(model, artifact, declarations) {
  * The repository README can only pin an earlier revision. The site already
  * knows the revision that contains this very guide, so bind the Lake block
  * to it. Keep the entire Lean program and its expected output unchanged.
+ *
+ * The page starts at the recipes when the README leads with them, because its
+ * install section names "the four programs above"; an older README starts at
+ * the install section and puts its programs after it.
  */
 export function leanReadme(source, revision) {
-  const body = source.slice(source.indexOf('## Install from Git'))
+  const recipes = source.indexOf('## Quick recipes')
+  const install = source.indexOf('## Install from Git')
+  const body = source.slice(recipes >= 0 && recipes < install ? recipes : install)
   const pins = body.match(/^rev = "[0-9a-f]{40}"$/gm)
-  if (!body.startsWith('## Install from Git') || pins?.length !== 1 ||
+  if (install < 0 || pins?.length !== 1 ||
     !body.includes('git = "https://github.com/libtmux/libtmux-lean.git"')) {
     throw new Error('Missing Lean Git install block')
   }

@@ -93,11 +93,16 @@ export function fenceLanguages(): CodeUse[] {
     fencesIn(readFileSync(path, 'utf8'), relative(site, path)))
 }
 
+/** A Julia guide without its Documenter `@raw html` blocks, which staging renders as the HTML they hold (`linkDocumenter` in scripts/stage-port-docs.mjs). */
+const withoutRawHtml = (markdown: string) => markdown.replace(/^```@raw html\n[\s\S]*?^```$/gm, '')
+
 /** `lang` fields and embedded fences in the data files the pages are built from, but not the source files the reference shows. */
 export function dataLanguages(): CodeUse[] {
   const dir = join(site, 'src/data')
   return [...files(dir, (name) => name.endsWith('.json'))].filter((path) => !relative(dir, path).startsWith('api-sources')).flatMap((path) => {
-    const uses = languagesIn(JSON.parse(readFileSync(path, 'utf8')), relative(site, path))
+    const data = JSON.parse(readFileSync(path, 'utf8'))
+    if (relative(dir, path) === join('port-guides', 'julia.json')) for (const guide of data.guides) guide.content = withoutRawHtml(guide.content)
+    const uses = languagesIn(data, relative(site, path))
     // Staged guides cache whole Markdown pages, which Expressive Code reads as it reads their `.md` twins.
     return relative(dir, path).startsWith('port-guides') ? uses.map((use) => ({ ...use, markdown: true })) : uses
   })

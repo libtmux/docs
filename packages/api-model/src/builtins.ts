@@ -95,6 +95,7 @@ const qualifiedScala = Object.fromEntries([
 
 const DOTNET_EXCEPTIONS = [
   'System.Exception',
+  'System.AggregateException',
   'System.ArgumentException',
   'System.ArgumentNullException',
   'System.ArgumentOutOfRangeException',
@@ -222,6 +223,8 @@ export const BUILTINS: Record<string, Record<string, string>> = {
     ...Object.fromEntries(['Exception.t', 'Enumerable.t', 'Keyword.t', 'MapSet.t', 'Range.t', 'Regex.t', 'String.t', 'Path.t']
       .map((name) => [name, elixirStdlibHref(name.split('.')[0]!, 't', 0, 't')])),
     'Supervisor.child_spec': elixirStdlibHref('Supervisor', 'child_spec', 0, 't'),
+    // Observation and Tracker start, name and address their processes with these.
+    ...Object.fromEntries(['name', 'on_start', 'server'].map((type) => [`GenServer.${type}`, elixirStdlibHref('GenServer', type, 0, 't')])),
     ...Object.fromEntries(ELIXIR_STDLIB_FUNCTIONS.map(([module, name, arity]) =>
       [`${module}.${name}/${arity}`, elixirStdlibHref(module, name, arity)])),
     // A behaviour or protocol named without a function.
@@ -231,6 +234,8 @@ export const BUILTINS: Record<string, Record<string, string>> = {
     // Documenter's inventory exposes String through this constructor entry.
     String: 'https://docs.julialang.org/en/v1/base/strings/#Core.String-Tuple%7BAbstractString%7D',
     'Core.String': 'https://docs.julialang.org/en/v1/base/strings/#Core.String-Tuple%7BAbstractString%7D',
+    // Base exports KeyError; the inventory names it only qualified.
+    KeyError: 'https://docs.julialang.org/en/v1/base/base/#Base.KeyError',
   },
   powershell: {
     ...Object.fromEntries(Object.entries({
@@ -302,10 +307,15 @@ export const BUILTINS: Record<string, Record<string, string>> = {
     seq: dotnet('system.collections.generic.ienumerable-1'),
     string: dotnet('system.string'), bool: dotnet('system.boolean'),
     int: dotnet('system.int32'), int64: dotnet('system.int64'),
+    unit: fsharp('fsharp-core-unit-0'),
+    exn: fsharp('fsharp-core-exn'),
+    Map: fsharp('fsharp-collections-fsharpmap-2'),
+    TimeSpan: dotnet('system.timespan'),
     Task: dotnet('system.threading.tasks.task'),
     CancellationToken: dotnet('system.threading.cancellationtoken'),
     IReadOnlyList: dotnet('system.collections.generic.ireadonlylist-1'),
     IAsyncEnumerable: dotnet('system.collections.generic.iasyncenumerable-1'),
+    IAsyncDisposable: dotnet('system.iasyncdisposable'),
     None: fsharp('fsharp-core-option-1'),
     Some: fsharp('fsharp-core-option-1'),
     Seq: fsharp('fsharp-collections-seqmodule'),
@@ -314,6 +324,7 @@ export const BUILTINS: Record<string, Record<string, string>> = {
     'Async.AwaitTask': `${fsharp('fsharp-control-fsharpasync')}#AwaitTask`,
     'Async.StartAsTask': `${fsharp('fsharp-control-fsharpasync')}#StartAsTask`,
     'Task.WhenAll': dotnet('system.threading.tasks.task.whenall'),
+    'Task.Wait': dotnet('system.threading.tasks.task.wait'),
   },
   csharp: {
     ...dotnetExceptions(),
@@ -384,7 +395,17 @@ export const BUILTINS: Record<string, Record<string, string>> = {
     PathBuf: rust('path/struct.PathBuf.html'),
     Path: rust('path/struct.Path.html'),
     Arc: rust('sync/struct.Arc.html'),
+    Box: rust('boxed/struct.Box.html'),
     Cow: rust('borrow/enum.Cow.html'),
+    SystemTime: rust('time/struct.SystemTime.html'),
+    BTreeSet: rust('collections/struct.BTreeSet.html'),
+    RangeInclusive: rust('ops/struct.RangeInclusive.html'),
+    Clone: rust('clone/trait.Clone.html'),
+    FnOnce: rust('ops/trait.FnOnce.html'),
+    FnMut: rust('ops/trait.FnMut.html'),
+    AsyncFnOnce: rust('ops/trait.AsyncFnOnce.html'),
+    AsyncFnMut: rust('ops/trait.AsyncFnMut.html'),
+    ExactSizeIterator: rust('iter/trait.ExactSizeIterator.html'),
     Into: rust('convert/trait.Into.html'),
     From: rust('convert/trait.From.html'),
     AsRef: rust('convert/trait.AsRef.html'),
@@ -425,6 +446,7 @@ export const BUILTINS: Record<string, Record<string, string>> = {
     'std::byte': cpp('types/byte'),
     'std::int64_t': cpp('types/integer'),
     'std::uint8_t': cpp('types/integer'),
+    'std::uint16_t': cpp('types/integer'),
     'std::uint32_t': cpp('types/integer'),
     'std::uint64_t': cpp('types/integer'),
     'std::array': cpp('container/array'),
@@ -434,6 +456,7 @@ export const BUILTINS: Record<string, Record<string, string>> = {
     'std::reference_wrapper': cpp('utility/functional/reference_wrapper'),
     'std::initializer_list': cpp('utility/initializer_list'),
     'std::expected': cpp('utility/expected'),
+    'std::exception_ptr': cpp('error/exception_ptr'),
     'std::unexpected': cpp('utility/expected/unexpected'),
     'std::bad_expected_access': cpp('utility/expected/bad_expected_access'),
     'std::nullopt': cpp('utility/optional/nullopt'),
@@ -525,7 +548,11 @@ export const BUILTINS: Record<string, Record<string, string>> = {
     Set: mdn('Set'),
     Date: mdn('Date'),
     Error: mdn('Error'),
+    AggregateError: mdn('AggregateError'),
     RegExp: mdn('RegExp'),
+    AsyncGenerator: mdn('AsyncGenerator'),
+    IteratorResult: `${iteration}#the_iterator_protocol`,
+    Buffer: 'https://nodejs.org/api/buffer.html',
     AsyncIterable: `${iteration}#the_async_iterator_and_async_iterable_protocols`,
     Iterable: `${iteration}#the_iterable_protocol`,
     IterableIterator: mdn('Iterator'),
@@ -567,6 +594,7 @@ export const BUILTINS: Record<string, Record<string, string>> = {
     ['any', 'https://luals.github.io/wiki/annotations/#documenting-types'],
   ]),
   py: {
+    Never: 'https://docs.python.org/3/library/typing.html#typing.Never',
     Unpack: 'https://docs.python.org/3/library/typing.html#typing.Unpack',
     TypeGuard: 'https://docs.python.org/3/library/typing.html#typing.TypeGuard',
     TypeAlias: 'https://docs.python.org/3/library/typing.html#typing.TypeAlias',

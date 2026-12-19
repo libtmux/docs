@@ -47,11 +47,10 @@ export function capabilityInstructions(port: string, item: ShownCapability, sour
     const output = sources[capabilityCacheKey(port, item.file.replace(/[^/]+$/, 'output.txt'))]
     if (!source || source.content.trimEnd() !== item.source || !output || output.revision !== source.revision || !item.tmux) return
     const minimum = item.tmux.replace(/\+$/, '')
-    const seq = item.id === 'run-applications' ? ' The command also uses `seq`.' : ''
     return {
       setup: {
         lang: 'console',
-        intro: `Use Go 1.26 or newer and tmux ${minimum} or newer on Unix.${seq} Start in an empty directory.`,
+        intro: `Use Go 1.26 or newer and tmux ${minimum} or newer on Unix. Start in an empty directory.`,
         code: `$ go mod init example.com/libtmux-demo &&\n  go get github.com/${source.repository}/tmux@${source.revision}`,
       },
       program: { intro: 'Save the program above as `main.go`. Run it with a private socket directory so it cannot reuse an existing server.' },

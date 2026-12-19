@@ -46,10 +46,10 @@ describe('behaviour facts on the model', () => {
   })
 
   it('state, for a Rust async method, its # Errors section and that it returns a future', () => {
-    const { behavior } = symbolOf('rs', 'pane.Pane.capture')
+    const { behavior } = symbolOf('rs', 'libtmux.tokio.Pane.capture')
     expect(behavior!.errors).toMatchObject({ text: 'Returns an error when tmux refuses the command.', origin: 'doc comment' })
     expect(behavior!.completion).toMatchObject({ text: 'Returns a future that runs when awaited.', origin: 'signature' })
-    expect(behavior!.completion!.source.line).toBe(symbolOf('rs', 'pane.Pane.capture').source.line)
+    expect(behavior!.completion!.source.line).toBe(symbolOf('rs', 'libtmux.tokio.Pane.capture').source.line)
   })
 
   it('leave a declaration whose comment states nothing without behaviour, rather than a row that says unknown', () => {
@@ -91,7 +91,7 @@ describe('the rendered facts', () => {
   it('draw nothing for a declaration with no behaviour, and no row for what is not stated', async () => {
     const quiet = API_MODELS.go.symbols.find((symbol) => symbol.kind === 'method' && !symbol.behavior)!
     expect((await render(quiet, 'go')).querySelector('.api-behavior')).toBeNull()
-    const rust = await render(symbolOf('rs', 'pane.Pane.capture'), 'rs')
+    const rust = await render(symbolOf('rs', 'libtmux.tokio.Pane.capture'), 'rs')
     expect([...rust.querySelectorAll('[data-row]')].map((row) => row.getAttribute('data-row'))).toEqual(['completion', 'errors'])
     expect(rust.querySelector('[data-row=completion] .api-behavior__src')!.textContent).toMatch(/^signature · observe\.rs:\d+$/)
   })

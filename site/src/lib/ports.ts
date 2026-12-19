@@ -658,9 +658,9 @@ const CORE_PORTS: readonly Port[] = [
     docsDispatch: { workflow: 'docs.yml' },
     apiDependencies: ['csharp'],
     apiDependencyNavigation: [{
-      port: 'csharp', label: '.NET', package: 'LibTmux', version: '0.1.1',
-      revision: '8d47af7d89638ad267528ac56897cec67df597f7',
-      declaration: { path: 'Directory.Packages.props', sha256: '27cbc11937e1fcabd58f3af8636dda16c11ded4bd4a109895ca3be19f99a825f' },
+      port: 'csharp', label: '.NET', package: 'LibTmux', version: '0.1.2',
+      revision: '43a15f53c12fcde92760f196a5c3c96829a60954',
+      declaration: { path: 'Directory.Packages.props', sha256: 'ceb4b355d05f532c052d87329eda2fe44e5b63330d13614f6d3eb012bdcd5ffe' },
       sections: {
         server: ['LibTmux.Server'],
         session: ['LibTmux.Session'],

@@ -499,7 +499,7 @@ A claim, an exclusion or a review without a `revision` is read against the
 revision its port's model was extracted from. One with a `revision` is read
 against that revision instead, which is how a wrapper that shares a repository
 with its core library is given the core as it stood where the wrapper is
-pinned: F# is pinned at an older revision than the C# model, so its entries stand
+pinned: F# is pinned at another revision than the C# model, so its entries stand
 on the C# library read there, with the claims and exclusions that carry that
 revision. A wrapper in another repository, such as the PowerShell cmdlets,
 stands on the release it depends on. Every `via` names the revision of the core

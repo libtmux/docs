@@ -63,4 +63,4 @@ Use `freeze(&session).await` to produce a new `Workspace`, then write its
 loading the file later. [Topics](../topics/) explains what the export can
 recover.
 
-[Crate usage and dependencies](https://github.com/libtmux/libtmux-rs/blob/9331cdf556ea7a1f2589e9c3e6cece6ccdc7765c/crates/tmux-workspace/README.md)
+[Crate usage and dependencies](https://github.com/libtmux/libtmux-rs/blob/7927ba91d7566a7613fa2910993ac7a46c9f73db/crates/tmux-workspace/README.md)

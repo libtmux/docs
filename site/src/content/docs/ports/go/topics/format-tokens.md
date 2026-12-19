@@ -42,8 +42,9 @@ signal, ok := pane.DeadSignal() // ok is false when the token isn't populated
 Field accessors retain the scope and version requirements of tmux tokens.
 
 `tmux/internal/generate/formats/` generates `tmux/format_generated.go`.
-Some accessors also parse the returned text: `Pane.DeadTime` returns
-`(time.Time, bool)`, so the caller does not need to parse the timestamp.
+Some accessors also parse the returned text: `FormatValues.PaneDeadTime`,
+read through `Pane.Formats`, returns `(time.Time, bool)`, so the caller does
+not need to parse the timestamp.
 
 Version gates describe tmux behavior: `pane_dead_signal`
 and `pane_dead_time` arrived in tmux 3.3, and a cluster of pane-geometry and

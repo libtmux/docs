@@ -39,7 +39,11 @@ describe('capability pages', () => {
     const rename = document.getElementById('buffer-rename')!
     expect(rename.querySelector('th .capability-text')?.textContent).toBe('Needs 3.4+')
     expect(rename.querySelectorAll('.capability-text')).toHaveLength(1)
-    expect(rename.querySelectorAll('td a')).toHaveLength(recordingPorts().length)
+    // Python's manifest records no buffer rename, and C++ files its set-buffer -n use under named
+    // buffer deletion, so both rename cells are dashes; every other recording port links one.
+    expect(rename.querySelectorAll('td a')).toHaveLength(recordingPorts().filter((slug) => slug !== 'py' && slug !== 'cxx').length)
+    expect(rename.querySelector('td a[href*="/cxx/"]')).toBeNull()
+    expect(rename.querySelector('td a[href*="/py/"]')).toBeNull()
     expect(document.body.textContent).toContain('A dash means the library lists no requirement')
     expect(cells).toContain('Not recorded')
     for (const row of [...mapRows(), ...workaroundMapRows()]) {
@@ -107,11 +111,12 @@ describe('capability pages', () => {
 
   it('distinguishes missing manifests at the documented revision from empty ones', async () => {
     const document = await page()
-    expect(document.body.textContent).toContain('Of the 20 libraries, 7 record a tmux version requirement or workaround')
+    expect(document.body.textContent).toContain('Of the 20 libraries, 13 record a tmux version requirement or workaround')
     expect(document.body.textContent).toContain('Select a linked cell')
     expect(document.querySelector('a[href="#other-libraries"]')).not.toBeNull()
-    expect(document.getElementById('other-libraries')?.textContent).toContain('Swift')
-    expect(document.body.textContent).toMatch(/omit [^.]+Swift[^.]+documented revisions lack/)
+    expect(document.getElementById('other-libraries')?.textContent).toContain('Perl')
+    expect(document.body.textContent).toMatch(/omit [^.]*Perl[^.]+documented revisions lack/)
+    expect(document.body.textContent).not.toMatch(/omit [^.]*(Python|Swift|C\+\+)[^.]+documented revisions lack/)
     expect(document.body.textContent).toContain('Haskell lists no optional features')
     for (const port of ['Clojure', 'Scala', 'Kotlin', 'F#']) expect(document.body.textContent).toContain(port)
   })

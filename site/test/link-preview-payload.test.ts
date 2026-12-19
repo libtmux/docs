@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { docSummaryText } from '@libtmux/api-model/reference'
+import { docSummaryText, type ApiSymbol } from '@libtmux/api-model/reference'
 import { API_GLOSSARY_PATH } from '../src/lib/api-glossary'
 import { API_MODELS } from '../src/lib/api-models'
 import { nativeQualifiedName } from '../src/lib/native-name'
@@ -29,16 +29,19 @@ describe('the payloads that feed the card', () => {
     const model = API_MODELS.rs
     const member = model.symbols.find((symbol) => symbol.parent && model.symbols.some((owner) => owner.id === symbol.parent))!
     const owner = model.symbols.find((symbol) => symbol.id === member.parent)!
-    expect(symbolPreview(model, member, 'latest').footer).toEqual([member.package ?? 'libtmux', owner.name])
+    // The workspace holds several crates; a Rust symbol's package is the crate whose directory declares it.
+    const crateOf = (symbol: ApiSymbol) => /(?:^|\/)crates\/([^/]+)\/src\//.exec(symbol.source.file)![1]!.replaceAll('-', '_')
+    expect(symbolPreview(model, member, 'latest').footer).toEqual([member.package ?? crateOf(member), owner.name])
     const type = model.symbols.find((symbol) => !symbol.parent)!
-    expect(symbolPreview(model, type, 'latest').footer).toEqual([type.package ?? 'libtmux'])
+    expect(symbolPreview(model, type, 'latest').footer).toEqual([type.package ?? crateOf(type)])
   })
 
   it('names the declaring crate of a Rust symbol and the package of any other, never the same place twice', { timeout: 30_000 }, () => {
     const rs = API_MODELS.rs
     const footerOf = (id: string) => symbolPreview(rs, rs.symbols.find((symbol) => (symbol.publicId ?? symbol.id) === id)!, 'latest').footer
-    expect(footerOf('server.Server.new_session')).toEqual(['libtmux', 'Server'])
-    expect(footerOf('config.ConfigError')).toEqual(['tmux_workspace'])
+    expect(footerOf('libtmux.tokio.Server.new_session')).toEqual(['libtmux', 'Server'])
+    expect(footerOf('tmux_workspace.config.ConfigError')).toEqual(['tmux_workspace'])
+    expect(footerOf('libtmux_core.CapabilityHandling')).toEqual(['libtmux_core'])
     expect(footerOf('mcp.src.TmuxTools.new')).toEqual(['tmux_mcp', 'TmuxTools'])
     // The crate in the footer is the crate that the page's Qualified name row begins with.
     for (const symbol of rs.symbols) expect(nativeQualifiedName(rs, symbol).startsWith(`${symbolPreview(rs, symbol, 'latest').footer![0]}::`), symbol.id).toBe(true)

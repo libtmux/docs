@@ -107,10 +107,12 @@ describe('Lua port metadata', () => {
       registry: { name: 'LuaRocks', icon: 'luarocks' },
       productAvailability: { mcp: 'excluded', workspace: 'excluded' },
     })
-    // LuaRocks names a release `<version>-<revision>`; the tag names the version alone.
-    const { version } = registry.ports.lua
+    // LuaRocks names a release `<version>-<revision>`; a tag names the version alone. The tag is the newest one
+    // LuaRocks carries, which may be a prerelease newer than the release.
+    const { version, tag } = registry.ports.lua
     expect(version).toMatch(/^\d+\.\d+\.\d+-\d+$/)
-    expect(registry.ports.lua).toMatchObject({ status: 'release', release: version, tag: `v${version!.replace(/-\d+$/, '')}` })
+    expect(registry.ports.lua).toMatchObject({ status: 'release', release: version })
+    expect(tag).toMatch(/^v\d+\.\d+\.\d+(?:[a-z]+\d+)?$/)
   })
 })
 

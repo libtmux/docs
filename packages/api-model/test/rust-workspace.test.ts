@@ -202,4 +202,54 @@ function libtmux::tokio::Server::capture: fn(&self)
     expect(model.symbols.filter((symbol) => symbol.name === 'capture').map((symbol) => symbol.publicId).sort())
       .toEqual(['libtmux.blocking.Server.capture', 'libtmux.tokio.Server.capture'])
   })
+
+  it('binds a name in a signature to what its own module imports, through renames and re-exports', async () => {
+    const f = fixture()
+    for (const file of Object.keys(f.files)) if (/^crates\/libtmux-(blocking|tokio)\//.test(file)) delete f.files[file]
+    // Two crate errors, the crate root's and the driver's, as `libtmux_core` has.
+    f.files['crates/libtmux-core/src/lib.rs'] = 'pub mod driver; mod error; pub use error::Error;\nmod new_window; pub use new_window::NewWindow;\n'
+    f.files['crates/libtmux-core/src/error.rs'] = 'pub enum Error { Spawn }\n'
+    f.files['crates/libtmux-core/src/driver.rs'] = 'pub enum Error { Timeout }\n'
+    f.files['crates/libtmux-core/src/new_window.rs'] = 'pub struct NewWindow;\n'
+    f.files['crates/libtmux-core/docs/public-api.txt'] = 'enum libtmux_core::Error\nenum libtmux_core::driver::Error\nstruct libtmux_core::NewWindow\n'
+    f.files['crates/libtmux/src/lib.rs'] = 'pub mod blocking; pub mod tokio;'
+    f.files['crates/libtmux/src/blocking/mod.rs'] = `pub use libtmux_core::driver::{Error, Error as ObjectError};
+mod pane; mod session; pub use pane::Pane; pub use session::{NewWindowOptions, Session};
+#[path = "server/builder.rs"] mod builder;
+pub struct Server;
+`
+    f.files['crates/libtmux/src/blocking/pane.rs'] = 'pub struct Pane;\n'
+    f.files['crates/libtmux/src/blocking/session.rs'] = `use crate::blocking::{ObjectError as Error, pane::Pane};
+pub struct Session;
+impl Session { pub fn new_window(&self, options: NewWindowOptions) -> Result<Pane, Error> { todo!() } }
+pub use libtmux_core::NewWindow as NewWindowOptions;
+`
+    // A #[path] module is its declaring module's child, so its `super` is the client, not the directory it sits in.
+    f.files['crates/libtmux/src/blocking/server/builder.rs'] = 'use super::{ObjectError as Failure, Server};\nimpl Server { pub fn check(&self) -> Result<(), Failure> { todo!() } }\n'
+    f.files['crates/libtmux/src/tokio/mod.rs'] = 'mod pane; pub use pane::Pane; pub struct Server;'
+    f.files['crates/libtmux/src/tokio/pane.rs'] = 'pub struct Pane;\n'
+    f.files['crates/libtmux/docs/public-api.txt'] = `enum libtmux::blocking::Error = libtmux_core::driver::Error
+enum libtmux::blocking::ObjectError = libtmux_core::driver::Error
+struct libtmux::blocking::Pane
+struct libtmux::blocking::Session
+struct libtmux::blocking::NewWindowOptions = libtmux_core::new_window::NewWindow
+function libtmux::blocking::Session::new_window: fn(&self, options: libtmux::blocking::NewWindowOptions) -> Result<libtmux::blocking::Pane, libtmux_core::driver::Error>
+struct libtmux::blocking::Server
+function libtmux::blocking::Server::check: fn(&self) -> Result<(), libtmux_core::driver::Error>
+struct libtmux::tokio::Pane
+struct libtmux::tokio::Server
+`
+    const model = await extract(f.files)
+    const index = new SymbolIndex(model.symbols, (symbol) => `#${symbol.publicId}`, 'rs')
+    const linked = (publicId: string) => {
+      const symbol = model.symbols.find((candidate) => candidate.publicId === publicId)!
+      const signature = symbol.signatures[0]!
+      return Object.fromEntries(index.linkType(signature.raw, symbol, signature).filter((span) => span.link?.symbol)
+        .map((span) => [span.text, span.link!.href]))
+    }
+    expect(linked('libtmux.blocking.Session.new_window')).toMatchObject({
+      Error: '#libtmux_core.driver.Error', Pane: '#libtmux.blocking.Pane', NewWindowOptions: '#libtmux_core.NewWindow',
+    })
+    expect(linked('libtmux.blocking.Server.check')).toMatchObject({ Failure: '#libtmux_core.driver.Error' })
+  })
 })

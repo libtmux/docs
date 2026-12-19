@@ -317,6 +317,8 @@ describe('a plain word that names a member of a type the page is about', () => {
     callable('rt.Pick.get', 'method', 'rt.Pick', 'ReadyStatus'), callable('rt.Pick.get_other', 'method', 'rt.Pick', 'ReadyStatus'),
     callable('lib.snapshot', 'function', undefined), field('lib.Snapshot', 'struct'), field('lib.Snapshot.acquired', 'attribute', 'lib.Snapshot'),
     callable('lib.other', 'function', undefined),
+    // A public field named like the internal namespace.
+    field('rt.Refusal', 'struct'), field('rt.Refusal.detail', 'attribute', 'rt.Refusal'),
   ]
   // `wait_param` takes a parameter named `closed`; `row` gives back an internal type; `get` is overloaded, one of its signatures naming `Plain`.
   symbols.find((item) => item.id === 'rt.Runtime.wait_param')!.signatures = [{ params: [{ name: 'closed', type: 'bool' }], returns: 'ReadyStatus' }]
@@ -329,6 +331,11 @@ describe('a plain word that names a member of a type the page is about', () => {
 
   it('links nothing into the library\'s internals, though the page returns the internal type', () => {
     expect(shape('server', 'rt.Server.row')).toBe('server')
+    expect(shape('server', 'rt.Other.poke')).toBe('server')
+  })
+
+  it('treats a member named detail as public; only what a detail namespace holds is internal', () => {
+    expect(shape('detail', 'rt.Refusal')).toBe('[detail]')
     expect(shape('server', 'rt.Other.poke')).toBe('server')
   })
 
@@ -386,5 +393,31 @@ describe('a plain word that names a member of a type the page is about', () => {
   it('keeps the field of the type a function is named for: `snapshot` builds a `Snapshot`', () => {
     expect(shape('acquired', 'lib.snapshot')).toBe('[acquired]')
     expect(shape('acquired', 'lib.other')).toBe('acquired')
+  })
+})
+
+describe('relative links in doc comments', () => {
+  const server: ApiSymbol = {
+    ...symbol('server.Server'),
+    source: { file: 'packages/libtmux/src/server.ts', repo: 'libtmux/libtmux-ts', revision: '4739ae12ee6538429c0999ade354fe021e5594c8' },
+  }
+  const links = (lang: string, text: string, context: ApiSymbol = server) =>
+    new SymbolIndex([context], (s) => `#${s.id}`, lang).docSpans(text, context).filter((span) => span.kind === 'link').map((span) => span.href)
+
+  it('send a TypeScript one to the file beside the source, at the revision the model was read from', () => {
+    expect(links('ts', '[The server guide](../docs/server.md) groups the members.'))
+      .toEqual(['https://github.com/libtmux/libtmux-ts/blob/4739ae12ee6538429c0999ade354fe021e5594c8/packages/libtmux/docs/server.md'])
+    expect(links('ts', '[Waiting](./wait.md#timeouts)'))
+      .toEqual(['https://github.com/libtmux/libtmux-ts/blob/4739ae12ee6538429c0999ade354fe021e5594c8/packages/libtmux/src/wait.md#timeouts'])
+  })
+
+  it('leave a URL, a site path, a fragment and a path above the repository as written', () => {
+    expect(links('ts', '[tmux](https://github.com/tmux/tmux) [home](/en/) [below](#notes) [up](../../../../x.md)'))
+      .toEqual(['https://github.com/tmux/tmux', '/en/', '#notes', '../../../../x.md'])
+    expect(links('ts', '[guide](../docs/server.md)', { ...server, source: { file: 'packages/libtmux/src/server.ts' } })).toEqual(['../docs/server.md'])
+  })
+
+  it('leave another port\'s relative link to the site, whose documentation tool resolves it against its own pages', () => {
+    expect(links('elixir', '[design](../docs/design.md)')).toEqual(['../docs/design.md'])
   })
 })

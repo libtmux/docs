@@ -34,20 +34,21 @@ function rustProblems(symbol: ApiSymbol, shown: string): string[] {
 
 describe('Rust names', () => {
   it('spell the path from the crate with `::`, as `use` writes it', () => {
-    expect(name('rs', 'control.ControlSender.unmute_pane')).toBe('libtmux::control::ControlSender::unmute_pane')
-    expect(name('rs', 'blocking.Runtime.new')).toBe('libtmux::blocking::Runtime::new')
-    expect(name('rs', 'client.Client')).toBe('libtmux::client::Client')
-    expect(name('rs', 'error.scoped.ScopeError.Creation')).toBe('libtmux::error::scoped::ScopeError::Creation')
+    expect(name('rs', 'libtmux.tokio.control.ControlSender.unmute_pane')).toBe('libtmux::tokio::control::ControlSender::unmute_pane')
+    expect(name('rs', 'libtmux.blocking.Server.new')).toBe('libtmux::blocking::Server::new')
+    expect(name('rs', 'libtmux.tokio.Client')).toBe('libtmux::tokio::client::Client')
+    expect(name('rs', 'libtmux_core.driver.ScopeError.Creation')).toBe('libtmux_core::driver::scoped::ScopeError::Creation')
   })
 
   it('take the crate each product is built in, with the underscores its path uses', () => {
-    expect(name('rs', 'config.ConfigError')).toBe('tmux_workspace::config::ConfigError')
+    expect(name('rs', 'tmux_workspace.config.ConfigError')).toBe('tmux_workspace::config::ConfigError')
     expect(name('rs', 'mcp.caller.Relation')).toBe('tmux_mcp::caller::Relation')
   })
 
   it('leave out the marker for the crate root and the marker for the product', () => {
-    const root = API_MODELS.rs.symbols.find((symbol) => (symbol.publicId ?? symbol.id).startsWith('src.') && symbol.source.file.endsWith('/lib.rs') && !symbol.parent)!
-    expect(nativeQualifiedName(API_MODELS.rs, root)).toBe(`libtmux::${root.name}`)
+    // The libtmux crate root declares nothing of its own; tmux-mcp's root keeps the extractor's marker in its id.
+    const root = API_MODELS.rs.symbols.find((symbol) => (symbol.publicId ?? symbol.id).split('.').includes('src') && symbol.source.file.endsWith('/lib.rs') && !symbol.parent)!
+    expect(nativeQualifiedName(API_MODELS.rs, root)).toBe(`tmux_mcp::${root.name}`)
     expect(name('rs', 'mcp.cli.Options')).toBe('tmux_mcp::cli::Options')
     expect(name('rs', 'mcp.src.TmuxTools.new')).toBe('tmux_mcp::TmuxTools::new')
   })
@@ -60,7 +61,7 @@ describe('Rust names', () => {
   })
 
   it('has a control: the public id is not a Rust path, and the check says why', () => {
-    const symbol = symbolNamed('rs', 'control.ControlSender.unmute_pane')
+    const symbol = symbolNamed('rs', 'libtmux.tokio.control.ControlSender.unmute_pane')
     expect(rustProblems(symbol, nativeQualifiedName(API_MODELS.rs, symbol))).toEqual([])
     expect(rustProblems(symbol, qualifiedNameOf(symbol))).toEqual(['has a dot where a path has `::`', 'does not begin at its crate', 'does not end with its own name'])
   })
@@ -71,8 +72,8 @@ describe('Rust tuple fields', () => {
 
   it('are named as rustdoc names them, after a dot, in the full name and in the short one', () => {
     expect(tuples.length).toBeGreaterThan(0)
-    const field = symbolNamed('rs', 'error.scoped.ScopeError.Creation.0')
-    expect(nativeQualifiedName(API_MODELS.rs, field)).toBe('libtmux::error::scoped::ScopeError::Creation.0')
+    const field = symbolNamed('rs', 'libtmux_core.driver.ScopeError.Creation.0')
+    expect(nativeQualifiedName(API_MODELS.rs, field)).toBe('libtmux_core::driver::scoped::ScopeError::Creation.0')
     expect(nativeShortName(API_MODELS.rs, field)).toBe('Creation.0')
     for (const symbol of tuples) {
       expect(nativeShortName(API_MODELS.rs, symbol), symbol.id).toMatch(/^\w+\.\d+$/)
@@ -81,16 +82,16 @@ describe('Rust tuple fields', () => {
   })
 
   it('has a control: written as a path, a tuple field fails the check', () => {
-    const field = symbolNamed('rs', 'error.scoped.ScopeError.Creation.0')
+    const field = symbolNamed('rs', 'libtmux_core.driver.ScopeError.Creation.0')
     expect(rustProblems(field, nativeQualifiedName(API_MODELS.rs, field))).toEqual([])
-    expect(rustProblems(field, 'libtmux::error::scoped::ScopeError::Creation::0')).toEqual(['does not end with its own name', 'writes a tuple field as a path'])
+    expect(rustProblems(field, 'libtmux_core::driver::scoped::ScopeError::Creation::0')).toEqual(['does not end with its own name', 'writes a tuple field as a path'])
   })
 })
 
 describe('the package a symbol is declared in', () => {
   it('is the crate for a Rust symbol, which the Qualified name row names first', () => {
-    expect(nativePackageName(API_MODELS.rs, symbolNamed('rs', 'server.Server.new_session'))).toBe('libtmux')
-    expect(nativePackageName(API_MODELS.rs, symbolNamed('rs', 'config.ConfigError'))).toBe('tmux_workspace')
+    expect(nativePackageName(API_MODELS.rs, symbolNamed('rs', 'libtmux.tokio.Server.new_session'))).toBe('libtmux')
+    expect(nativePackageName(API_MODELS.rs, symbolNamed('rs', 'tmux_workspace.config.ConfigError'))).toBe('tmux_workspace')
     expect(nativePackageName(API_MODELS.rs, symbolNamed('rs', 'mcp.src.TmuxTools.new'))).toBe('tmux_mcp')
     for (const symbol of API_MODELS.rs.symbols) {
       expect(nativeQualifiedName(API_MODELS.rs, symbol).startsWith(`${nativePackageName(API_MODELS.rs, symbol)}::`), symbol.id).toBe(true)
@@ -156,11 +157,11 @@ const shortName = (port: string, id: string) => nativeShortName(API_MODELS[port]
 
 describe('short names', () => {
   it('name a Rust member by its owner with `::`, and a declaration with no owner by itself', () => {
-    expect(shortName('rs', 'server.Server.new_session')).toBe('Server::new_session')
-    expect(shortName('rs', 'control.ControlSender.unmute_pane')).toBe('ControlSender::unmute_pane')
-    expect(shortName('rs', 'config.ConfigError')).toBe('ConfigError')
+    expect(shortName('rs', 'libtmux.tokio.Server.new_session')).toBe('Server::new_session')
+    expect(shortName('rs', 'libtmux.tokio.control.ControlSender.unmute_pane')).toBe('ControlSender::unmute_pane')
+    expect(shortName('rs', 'tmux_workspace.config.ConfigError')).toBe('ConfigError')
     expect(shortName('rs', 'mcp.src.TmuxTools.new')).toBe('TmuxTools::new')
-    expect(shortName('rs', 'error.scoped.ScopeError.Creation')).toBe('ScopeError::Creation')
+    expect(shortName('rs', 'libtmux_core.driver.ScopeError.Creation')).toBe('ScopeError::Creation')
   })
 
   it('name a TypeScript member by its owner', () => {
@@ -247,8 +248,8 @@ describe('short names', () => {
   })
 
   it('has a control: a full name is longer than its short form wherever the declaration has a path', () => {
-    const symbol = symbolNamed('rs', 'control.ControlSender.unmute_pane')
-    expect(nativeQualifiedName(API_MODELS.rs, symbol)).toBe('libtmux::control::ControlSender::unmute_pane')
+    const symbol = symbolNamed('rs', 'libtmux.tokio.control.ControlSender.unmute_pane')
+    expect(nativeQualifiedName(API_MODELS.rs, symbol)).toBe('libtmux::tokio::control::ControlSender::unmute_pane')
     expect(nativeShortName(API_MODELS.rs, symbol)).toBe('ControlSender::unmute_pane')
     expect(nativeShortName(API_MODELS.rs, symbol).length).toBeLessThan(nativeQualifiedName(API_MODELS.rs, symbol).length)
   })
@@ -256,8 +257,8 @@ describe('short names', () => {
 
 describe('where the name is used', () => {
   it('heads the card in short and leaves the full name to the page row', () => {
-    expect(symbolPreview(API_MODELS.rs, symbolNamed('rs', 'server.Server.new_session'), 'latest').title).toBe('Server::new_session')
-    expect(symbolPreview(API_MODELS.rs, symbolNamed('rs', 'control.ControlSender.unmute_pane'), 'latest').title).toBe('ControlSender::unmute_pane')
+    expect(symbolPreview(API_MODELS.rs, symbolNamed('rs', 'libtmux.tokio.Server.new_session'), 'latest').title).toBe('Server::new_session')
+    expect(symbolPreview(API_MODELS.rs, symbolNamed('rs', 'libtmux.tokio.control.ControlSender.unmute_pane'), 'latest').title).toBe('ControlSender::unmute_pane')
     expect(symbolPreview(API_MODELS.ts, symbolNamed('ts', 'client.Client.session'), 'latest').title).toBe('Client.session')
     for (const [port, model] of Object.entries(API_MODELS)) {
       const symbol = model.symbols.find((entry) => entry.parent) ?? model.symbols[0]
@@ -267,7 +268,7 @@ describe('where the name is used', () => {
 
   it('leaves the public id, the page address and the anchor as they were', () => {
     for (const [port, id, href] of [
-      ['rs', 'control.ControlSender.unmute_pane', '/rs/latest/reference/control-controlsender-unmute_pane/'],
+      ['rs', 'libtmux.tokio.control.ControlSender.unmute_pane', '/rs/latest/reference/libtmux-tokio-control-controlsender-unmute_pane/'],
       ['ts', 'client.Client.session', '/ts/latest/reference/client-client-session/'],
     ] as const) {
       const symbol = symbolNamed(port, id)

@@ -151,10 +151,10 @@ const cases = [
 ] as const
 let componentPromise: ReturnType<typeof signatureComponent> | undefined
 
-it.each(['server.Server.new_session'])('audits standalone Rust parameter types in %s', async (id) => {
+it.each(['libtmux.tokio.server.Server.new_session'])('audits standalone Rust parameter types in %s', async (id) => {
   const model = JSON.parse(readFileSync(new URL('../src/data/api/rs.json', import.meta.url), 'utf8')) as ApiModel
   const symbol = model.symbols.find((entry) => entry.id === id)!
-  const annotation = symbol.signatures[0]!.params.find((parameter) => parameter.type === 'impl Into<NewSessionOptions>')!.type!
+  const annotation = symbol.signatures[0]!.params.find((parameter) => parameter.type === 'impl Into<NewSession>')!.type!
   const index = new SymbolIndex(model.symbols, (entry) => `/${entry.id}/`, 'rs')
   const component = await signatureComponent(true)
   const container = await experimental_AstroContainer.create()
@@ -164,7 +164,7 @@ it.each(['server.Server.new_session'])('audits standalone Rust parameter types i
     win.document.body.innerHTML = html
     expect(win.document.body.textContent).toBe(annotation)
     expect(auditSignature(html).code).toBe(0)
-    const option = win.document.querySelector('a[href$="NewSessionOptions/"]')!
+    const option = win.document.querySelector('a[href$=".NewSession/"]')!
     expect(option).not.toBeNull()
     const target = model.symbols.find((entry) => `/${entry.id}/` === option.getAttribute('href'))!
     expect(target.product).toBe(symbol.product)
@@ -414,13 +414,13 @@ it('renders Rust structural payload names and field links without callable param
 })
 
 it.each([
-  ['control.Event.Output', 'PaneId'],
-  ['control.Subscription.Pane', 'PaneId'],
-  ['control.Subscription.Window', 'WindowId'],
+  ['libtmux_core.control.events.Event.Output', 'PaneId'],
+  ['libtmux_core.control.Subscription.Pane', 'PaneId'],
+  ['libtmux_core.control.Subscription.Window', 'WindowId'],
 ])('links the real %s payload to its native %s owner', async (id, name) => {
   const model = JSON.parse(readFileSync(new URL('../src/data/api/rs.json', import.meta.url), 'utf8')) as ApiModel
   const symbol = model.symbols.find((entry) => entry.id === id)!
-  const owner = model.symbols.find((entry) => entry.id === `target.${name}`)!
+  const owner = model.symbols.find((entry) => entry.id === `libtmux_core.target.${name}`)!
   expect(owner.kind).toBe('struct')
   const hrefFor = (entry: ApiSymbol) => `/en/rs/latest/reference/${entry.slug}/`
   const container = await experimental_AstroContainer.create()

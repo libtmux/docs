@@ -18,9 +18,9 @@
     "typed-graph": {
       "program": {
         "file": "quickstart.exs",
-        "sha256": "a6c015c4d70737d9c739fde16b3f217d010553713372637d7b52049ae13db804"
+        "sha256": "a47127d5254e4c545f08821e891158031f3f8dd1dec838e5d879413c5c614497"
       },
-      "revision": "86ad4ca80f157adb0c11f6bf7c371b04ca5aa688",
+      "revision": "25c22e6cacf86930fd13aedfd6d9f840efd027ad",
       "stepMap": "hand-written",
       "printed": [
         "demo: 2 windows, 3 panes"
@@ -42,10 +42,10 @@
           "commands": [
             {
               "role": "command",
-              "tmux": "new-session -d -P -F #{session_id} -s demo -- /tmp/install/ex-1.20.5-erl-17.1.2/WG-c-6zwFGRn8rQm74yG4w/_build/prod/lib/libtmux/priv/native/aarch64-unknown-linux-gnu/libtmux_io --exec-one /bin/cat",
+              "tmux": "new-session -d -P -F '#{session_id}\t#{pid}\t#{start_time}' -s demo -- /tmp/install/ex-1.20.5-erl-17.1.2/rZOQHzeLlDABpPkevh3mOw/_build/prod/lib/libtmux/ebin/libtmux_io --exec-one /bin/cat",
               "mutates": true,
               "exit": 0,
-              "stdout": "$0",
+              "stdout": "$0\t2109753\t1797694072",
               "stderr": ""
             }
           ],
@@ -95,7 +95,7 @@
           "commands": [
             {
               "role": "probe",
-              "tmux": "display-message -p #{pid}",
+              "tmux": "list-commands -F #{pid} list-commands",
               "mutates": false,
               "exit": 0,
               "stdout": "",
@@ -122,7 +122,7 @@
               "tmux": "list-panes -a -F '#{pane_id}\t#{window_id}\t#{pane_index}\t#{pane_active}\t#{pane_dead}\t#{pane_width}\t#{pane_height}\t#{pane_pid}\t#{pane_dead_status}'",
               "mutates": false,
               "exit": 0,
-              "stdout": "%0\t@0\t0\t1\t0\t80\t24\t533549\t",
+              "stdout": "%0\t@0\t0\t1\t0\t80\t24\t2109767\t",
               "stderr": ""
             },
             {
@@ -182,7 +182,7 @@
               "tmux": "list-panes -a -F '#{pane_id}\t#{window_id}\t#{pane_index}\t#{pane_active}\t#{pane_dead}\t#{pane_width}\t#{pane_height}\t#{pane_pid}\t#{pane_dead_status}'",
               "mutates": false,
               "exit": 0,
-              "stdout": "%0\t@0\t0\t1\t0\t80\t24\t533549\t",
+              "stdout": "%0\t@0\t0\t1\t0\t80\t24\t2109767\t",
               "stderr": ""
             },
             {
@@ -196,7 +196,7 @@
             },
             {
               "role": "probe",
-              "tmux": "display-message -p #{pid}",
+              "tmux": "list-commands -F #{pid} list-commands",
               "mutates": false,
               "exit": 0,
               "stdout": "",
@@ -411,7 +411,7 @@
           "commands": [
             {
               "role": "probe",
-              "tmux": "display-message -p #{pid}",
+              "tmux": "list-commands -F #{version}:#{pid} list-commands",
               "mutates": false,
               "exit": 0,
               "stdout": "",
@@ -419,10 +419,10 @@
             },
             {
               "role": "command",
-              "tmux": "split-window -t %0 -P -F #{pane_id} -v -d -- /tmp/install/ex-1.20.5-erl-17.1.2/WG-c-6zwFGRn8rQm74yG4w/_build/prod/lib/libtmux/priv/native/aarch64-unknown-linux-gnu/libtmux_io --exec-one /bin/cat",
+              "tmux": "split-window -t %0 -P -F '#{pane_id}\t#{pid}\t#{start_time}' -v -d -- /tmp/install/ex-1.20.5-erl-17.1.2/rZOQHzeLlDABpPkevh3mOw/_build/prod/lib/libtmux/ebin/libtmux_io --exec-one /bin/cat",
               "mutates": true,
               "exit": 0,
-              "stdout": "%1",
+              "stdout": "%1\t2109753\t1797694072",
               "stderr": ""
             }
           ],
@@ -479,7 +479,7 @@
           "commands": [
             {
               "role": "probe",
-              "tmux": "display-message -p #{pid}",
+              "tmux": "list-commands -F #{version}:#{pid} list-commands",
               "mutates": false,
               "exit": 0,
               "stdout": "",
@@ -487,10 +487,10 @@
             },
             {
               "role": "command",
-              "tmux": "new-window -d -P -F #{window_id} -t $0: -n logs -- /tmp/install/ex-1.20.5-erl-17.1.2/WG-c-6zwFGRn8rQm74yG4w/_build/prod/lib/libtmux/priv/native/aarch64-unknown-linux-gnu/libtmux_io --exec-one /bin/cat",
+              "tmux": "new-window -d -P -F '#{window_id}\t#{pid}\t#{start_time}' -t $0: -n logs -- /tmp/install/ex-1.20.5-erl-17.1.2/rZOQHzeLlDABpPkevh3mOw/_build/prod/lib/libtmux/ebin/libtmux_io --exec-one /bin/cat",
               "mutates": true,
               "exit": 0,
-              "stdout": "@1",
+              "stdout": "@1\t2109753\t1797694072",
               "stderr": ""
             }
           ],
@@ -568,7 +568,7 @@
           "commands": [
             {
               "role": "probe",
-              "tmux": "display-message -p #{pid}",
+              "tmux": "list-commands -F #{pid} list-commands",
               "mutates": false,
               "exit": 0,
               "stdout": "",
@@ -595,7 +595,7 @@
               "tmux": "list-panes -a -F '#{pane_id}\t#{window_id}\t#{pane_index}\t#{pane_active}\t#{pane_dead}\t#{pane_width}\t#{pane_height}\t#{pane_pid}\t#{pane_dead_status}'",
               "mutates": false,
               "exit": 0,
-              "stdout": "%0\t@0\t0\t1\t0\t80\t12\t533549\t\n%1\t@0\t1\t0\t0\t80\t11\t533912\t\n%2\t@1\t0\t1\t0\t80\t24\t533956\t",
+              "stdout": "%0\t@0\t0\t1\t0\t80\t12\t2109767\t\n%1\t@0\t1\t0\t0\t80\t11\t2110162\t\n%2\t@1\t0\t1\t0\t80\t24\t2110226\t",
               "stderr": ""
             },
             {
@@ -655,7 +655,7 @@
               "tmux": "list-panes -a -F '#{pane_id}\t#{window_id}\t#{pane_index}\t#{pane_active}\t#{pane_dead}\t#{pane_width}\t#{pane_height}\t#{pane_pid}\t#{pane_dead_status}'",
               "mutates": false,
               "exit": 0,
-              "stdout": "%0\t@0\t0\t1\t0\t80\t12\t533549\t\n%1\t@0\t1\t0\t0\t80\t11\t533912\t\n%2\t@1\t0\t1\t0\t80\t24\t533956\t",
+              "stdout": "%0\t@0\t0\t1\t0\t80\t12\t2109767\t\n%1\t@0\t1\t0\t0\t80\t11\t2110162\t\n%2\t@1\t0\t1\t0\t80\t24\t2110226\t",
               "stderr": ""
             },
             {
@@ -669,7 +669,7 @@
             },
             {
               "role": "probe",
-              "tmux": "display-message -p #{pid}",
+              "tmux": "list-commands -F #{pid} list-commands",
               "mutates": false,
               "exit": 0,
               "stdout": "",

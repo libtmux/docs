@@ -550,20 +550,20 @@
     {
       "port": "go",
       "page": "ports/go/concepts/server-session-window-pane",
-      "sourceRevision": "7ad2bfb0f74c02d395fec1962d5bb9556e2200cd",
+      "sourceRevision": "0bcfcf8e4bb6b7d387cfc237e01e4dcb48ae0358",
       "runtime": "Go 1.26.5",
       "tmuxVersions": [
         "3.3a",
-        "3.7c"
+        "3.8a"
       ],
       "files": [
         {
           "name": "go.mod",
-          "sha256": "8c0c29089909ffe9131e52fbfb49b9fba63c201f4ce7789e3a64d67eee860a31"
+          "sha256": "90ca59421882c54a284b5e1e55506157dea6aec92ad8f117d6ea47419ee80f26"
         },
         {
           "name": "Create.go",
-          "sha256": "8c92498c5cda96524054c1c322a4dea746d8627482e16127c5f0d51a916e440a"
+          "sha256": "e75d0a9470614e6d86fa97b859d70c8ae7f30dad53489eec35dfbbdb552fefbf"
         },
         {
           "name": "Snapshot.go",
@@ -592,20 +592,20 @@
     {
       "port": "go",
       "page": "ports/go/concepts/queries",
-      "sourceRevision": "7ad2bfb0f74c02d395fec1962d5bb9556e2200cd",
+      "sourceRevision": "0bcfcf8e4bb6b7d387cfc237e01e4dcb48ae0358",
       "runtime": "Go 1.26.5",
       "tmuxVersions": [
         "3.3a",
-        "3.7c"
+        "3.8a"
       ],
       "files": [
         {
           "name": "go.mod",
-          "sha256": "8c0c29089909ffe9131e52fbfb49b9fba63c201f4ce7789e3a64d67eee860a31"
+          "sha256": "90ca59421882c54a284b5e1e55506157dea6aec92ad8f117d6ea47419ee80f26"
         },
         {
           "name": "Local.go",
-          "sha256": "3a40f6d018d8f7fcd54ebbb3e8c713125ca079ded0362f2ed8f0735773ce13dd"
+          "sha256": "d00c7537b9be453e920af11f0089befd3da548f1fbbf4cd3e2887a3046d3035d"
         },
         {
           "name": "Cardinality.go",
@@ -613,7 +613,7 @@
         },
         {
           "name": "Relations.go",
-          "sha256": "4293b7ba5eddf56513a9001a8d135af1b13e5dc5a54ec8d986e3b9d15fa9a7bb"
+          "sha256": "8e4a248a2fadb94687714062d98cadb71c47686912f1e7fac3659d961aac1143"
         }
       ],
       "shellRecipe": [

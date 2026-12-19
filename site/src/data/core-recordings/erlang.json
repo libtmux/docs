@@ -21,6 +21,7 @@
         "file": "src/readme_demo.erl",
         "sha256": "1ff24e66b6ac576c63eb2fc481aeeb17ab641608ec4ac56c09f9266e34fcf850"
       },
+      "revision": "d22f3cf2730470648cbd98bbc5132b8022410a4d",
       "stepMap": "hand-written",
       "printed": [
         "1 session, 2 windows, 3 panes; 2 matches"
@@ -78,7 +79,7 @@
               "tmux": "display-message -p -t $0: -F '#{session_id}\n#{session_attached}\t#{session_created}'",
               "mutates": false,
               "exit": 0,
-              "stdout": "$0\n0\t1794633957",
+              "stdout": "$0\n0\t1797655857",
               "stderr": ""
             },
             {
@@ -293,7 +294,7 @@
               "tmux": "display-message -p -t %2 -F '#{pane_id}\n#{pane_active}\t#{pane_dead}\t#{pane_dead_status}\t#{pane_height}\t#{pane_index}\t#{pane_pid}\t#{pane_width}\t#{window_id}'",
               "mutates": false,
               "exit": 0,
-              "stdout": "%2\n0\t0\t\t30\t1\t1955728\t59\t@1",
+              "stdout": "%2\n0\t0\t\t30\t1\t599254\t59\t@1",
               "stderr": ""
             },
             {
@@ -597,7 +598,7 @@
               "tmux": "list-sessions -F '#{session_id}\t#{session_attached}\t#{session_created}'",
               "mutates": false,
               "exit": 0,
-              "stdout": "$0\t0\t1794633957",
+              "stdout": "$0\t0\t1797655857",
               "stderr": ""
             },
             {
@@ -629,7 +630,7 @@
               "tmux": "list-panes -a -F '#{session_id}\t#{window_id}\t#{window_index}\t#{pane_id}\t#{pane_index}\t#{pane_active}\t#{pane_dead}\t#{pane_dead_status}\t#{pane_height}\t#{pane_pid}\t#{pane_width}'",
               "mutates": false,
               "exit": 0,
-              "stdout": "$0\t@0\t0\t%0\t0\t1\t0\t\t30\t1955557\t120\n$0\t@1\t1\t%1\t0\t1\t0\t\t30\t1955635\t79\n$0\t@1\t1\t%2\t1\t0\t0\t\t30\t1955728\t40",
+              "stdout": "$0\t@0\t0\t%0\t0\t1\t0\t\t30\t598407\t120\n$0\t@1\t1\t%1\t0\t1\t0\t\t30\t598732\t79\n$0\t@1\t1\t%2\t1\t0\t0\t\t30\t599254\t40",
               "stderr": ""
             },
             {
@@ -693,7 +694,7 @@
               "tmux": "list-sessions -F '#{session_id}\t#{session_attached}\t#{session_created}'",
               "mutates": false,
               "exit": 0,
-              "stdout": "$0\t0\t1794633957",
+              "stdout": "$0\t0\t1797655857",
               "stderr": ""
             },
             {
@@ -725,7 +726,7 @@
               "tmux": "list-panes -a -F '#{session_id}\t#{window_id}\t#{window_index}\t#{pane_id}\t#{pane_index}\t#{pane_active}\t#{pane_dead}\t#{pane_dead_status}\t#{pane_height}\t#{pane_pid}\t#{pane_width}'",
               "mutates": false,
               "exit": 0,
-              "stdout": "$0\t@0\t0\t%0\t0\t1\t0\t\t30\t1955557\t120\n$0\t@1\t1\t%1\t0\t1\t0\t\t30\t1955635\t79\n$0\t@1\t1\t%2\t1\t0\t0\t\t30\t1955728\t40",
+              "stdout": "$0\t@0\t0\t%0\t0\t1\t0\t\t30\t598407\t120\n$0\t@1\t1\t%1\t0\t1\t0\t\t30\t598732\t79\n$0\t@1\t1\t%2\t1\t0\t0\t\t30\t599254\t40",
               "stderr": ""
             }
           ],
@@ -1020,7 +1021,7 @@
               "tmux": "list-sessions -F '#{session_id}\t#{session_attached}\t#{session_created}'",
               "mutates": false,
               "exit": 0,
-              "stdout": "$0\t0\t1794633957",
+              "stdout": "$0\t0\t1797655857",
               "stderr": ""
             },
             {
@@ -1052,7 +1053,7 @@
               "tmux": "list-panes -a -F '#{session_id}\t#{window_id}\t#{window_index}\t#{pane_id}\t#{pane_index}\t#{pane_active}\t#{pane_dead}\t#{pane_dead_status}\t#{pane_height}\t#{pane_pid}\t#{pane_width}'",
               "mutates": false,
               "exit": 0,
-              "stdout": "$0\t@0\t0\t%0\t0\t1\t0\t\t30\t1955557\t120\n$0\t@1\t1\t%1\t0\t1\t0\t\t30\t1955635\t79\n$0\t@1\t1\t%2\t1\t0\t0\t\t30\t1955728\t40",
+              "stdout": "$0\t@0\t0\t%0\t0\t1\t0\t\t30\t598407\t120\n$0\t@1\t1\t%1\t0\t1\t0\t\t30\t598732\t79\n$0\t@1\t1\t%2\t1\t0\t0\t\t30\t599254\t40",
               "stderr": ""
             },
             {
@@ -1116,7 +1117,7 @@
               "tmux": "list-sessions -F '#{session_id}\t#{session_attached}\t#{session_created}'",
               "mutates": false,
               "exit": 0,
-              "stdout": "$0\t0\t1794633957",
+              "stdout": "$0\t0\t1797655857",
               "stderr": ""
             },
             {
@@ -1148,7 +1149,7 @@
               "tmux": "list-panes -a -F '#{session_id}\t#{window_id}\t#{window_index}\t#{pane_id}\t#{pane_index}\t#{pane_active}\t#{pane_dead}\t#{pane_dead_status}\t#{pane_height}\t#{pane_pid}\t#{pane_width}'",
               "mutates": false,
               "exit": 0,
-              "stdout": "$0\t@0\t0\t%0\t0\t1\t0\t\t30\t1955557\t120\n$0\t@1\t1\t%1\t0\t1\t0\t\t30\t1955635\t79\n$0\t@1\t1\t%2\t1\t0\t0\t\t30\t1955728\t40",
+              "stdout": "$0\t@0\t0\t%0\t0\t1\t0\t\t30\t598407\t120\n$0\t@1\t1\t%1\t0\t1\t0\t\t30\t598732\t79\n$0\t@1\t1\t%2\t1\t0\t0\t\t30\t599254\t40",
               "stderr": ""
             }
           ],
@@ -1318,7 +1319,7 @@
               "tmux": "list-sessions -F '#{session_id}\t#{session_attached}\t#{session_created}'",
               "mutates": false,
               "exit": 0,
-              "stdout": "$0\t0\t1794633957",
+              "stdout": "$0\t0\t1797655857",
               "stderr": ""
             },
             {
@@ -1350,7 +1351,7 @@
               "tmux": "list-panes -a -F '#{session_id}\t#{window_id}\t#{window_index}\t#{pane_id}\t#{pane_index}\t#{pane_active}\t#{pane_dead}\t#{pane_dead_status}\t#{pane_height}\t#{pane_pid}\t#{pane_width}'",
               "mutates": false,
               "exit": 0,
-              "stdout": "$0\t@0\t0\t%0\t0\t1\t0\t\t30\t1955557\t120\n$0\t@1\t1\t%1\t0\t1\t0\t\t30\t1955635\t79\n$0\t@1\t1\t%2\t1\t0\t0\t\t30\t1955728\t40",
+              "stdout": "$0\t@0\t0\t%0\t0\t1\t0\t\t30\t598407\t120\n$0\t@1\t1\t%1\t0\t1\t0\t\t30\t598732\t79\n$0\t@1\t1\t%2\t1\t0\t0\t\t30\t599254\t40",
               "stderr": ""
             },
             {
@@ -1414,7 +1415,7 @@
               "tmux": "list-sessions -F '#{session_id}\t#{session_attached}\t#{session_created}'",
               "mutates": false,
               "exit": 0,
-              "stdout": "$0\t0\t1794633957",
+              "stdout": "$0\t0\t1797655857",
               "stderr": ""
             },
             {
@@ -1446,7 +1447,7 @@
               "tmux": "list-panes -a -F '#{session_id}\t#{window_id}\t#{window_index}\t#{pane_id}\t#{pane_index}\t#{pane_active}\t#{pane_dead}\t#{pane_dead_status}\t#{pane_height}\t#{pane_pid}\t#{pane_width}'",
               "mutates": false,
               "exit": 0,
-              "stdout": "$0\t@0\t0\t%0\t0\t1\t0\t\t30\t1955557\t120\n$0\t@1\t1\t%1\t0\t1\t0\t\t30\t1955635\t79\n$0\t@1\t1\t%2\t1\t0\t0\t\t30\t1955728\t40",
+              "stdout": "$0\t@0\t0\t%0\t0\t1\t0\t\t30\t598407\t120\n$0\t@1\t1\t%1\t0\t1\t0\t\t30\t598732\t79\n$0\t@1\t1\t%2\t1\t0\t0\t\t30\t599254\t40",
               "stderr": ""
             }
           ],

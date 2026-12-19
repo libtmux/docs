@@ -195,7 +195,7 @@ describe('prose Markdown links', () => {
   it.each([
     ['ports/cxx/workspace/internals/examples', 'cxx', 'workspace', '[`Server`](../../../reference/libtmux-server/)', 'class'],
     ['ports/go/mcp/examples/run-command', 'go', 'mcp', '[`Session.ResolveActivePane`](../../../reference/tmux-session-resolveactivepane/)', 'method'],
-    ['ports/rs/workspace/internals/examples', 'rs', 'workspace', '[`Server`](../../../reference/server-server/)', 'struct'],
+    ['ports/rs/workspace/internals/examples', 'rs', 'workspace', '[`Server`](../../../reference/libtmux-tokio-server/)', 'struct'],
   ])('resolves badge destinations using the actual source route of %s', async (id, port, product, content, kind) => {
     const renderer = await createMarkdownProcessor({ rehypePlugins: [rehypeApiLinks], syntaxHighlight: false })
     const rendered = await renderer.render(content, {
@@ -367,12 +367,12 @@ describe('prose Markdown links', () => {
       '[`Window`]: https://example.com/window',
       '[`Pane`]: https://example.com/pane',
     ].join('\n\n')
-    const source = `${preserved}\n\nUse **\`Server\`** and \`crates/libtmux/src/server.rs\`.`
+    const source = `${preserved}\n\nUse **\`Server\`** and \`crates/libtmux/src/tokio/server.rs\`.`
     const result = linkProseMarkdown(source, 'rs')
     expect(result.slice(0, preserved.length)).toBe(preserved)
     expect(exampleBytes(result)).toEqual(exampleBytes(source))
-    expect(urls(result).filter((href) => href === '/rs/latest/reference/server-server/')).toHaveLength(1)
-    expect(urls(result).some((href) => href.endsWith('/crates/libtmux/src/server.rs'))).toBe(true)
+    expect(urls(result).filter((href) => href === '/rs/latest/reference/libtmux-tokio-server/')).toHaveLength(1)
+    expect(urls(result).some((href) => href.endsWith('/crates/libtmux/src/tokio/server.rs'))).toBe(true)
   })
 
   it('preserves explicit ownership in shared prose and avoids ambiguous file links', () => {

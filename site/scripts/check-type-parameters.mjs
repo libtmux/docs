@@ -8,7 +8,7 @@ import assert from 'node:assert/strict'
 export const TYPE_PARAMETER_PAGES = [
   { port: 'ts', page: 'selection-selection-where', owner: 'selection-selection', name: 'Model', uses: 2 },
   { port: 'py', page: 'libtmux-_internal-query_list-querylist-filter', owner: 'libtmux-_internal-query_list-querylist', name: 'T', uses: 1 },
-  { port: 'rs', page: 'query-filterexpr-matches', owner: 'query-filterexpr', name: 'T', uses: 1 },
+  { port: 'rs', page: 'libtmux_core-query-filterexpr-matches', owner: 'libtmux_core-query-filterexpr', name: 'T', uses: 1 },
   { port: 'go', page: 'tmux-sparsearray-get', owner: 'tmux-sparsearray', name: 'T', uses: 1 },
   { port: 'java', page: 'io-github-libtmux-control-eventsubscription-eventsubscription-offer',
     owner: 'io-github-libtmux-control-eventsubscription-eventsubscription', name: 'T', uses: 1 },

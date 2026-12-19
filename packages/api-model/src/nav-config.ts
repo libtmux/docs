@@ -576,6 +576,7 @@ const OVERRIDES: Record<string, { unsettled?: Record<string, string> }> = {
       LibTmux: 'package module spanning all task buckets; its exported declarations have their own placements',
       'LibTmux.EntityRef': 'target identity shared by every entity, owned by none; concrete references sit with their entity',
       'LibTmux.TmuxID': 'typed tmux IDs shared by every entity; concrete ID aliases sit with their entity',
+      'LibTmux.EntityID': 'supertype of the typed tmux IDs and client IDs, shared by every entity; concrete IDs sit with their entity',
       'LibTmux.entitykey': 'identity keys shared by references, captured entities, window links and pane occurrences',
       'LibTmux.Base.==': 'one equality extension page for server identities and several entity ID and reference types',
       'LibTmux.Base.hash': 'one hashing extension page for server identities and several entity ID and reference types',
@@ -603,6 +604,13 @@ const OVERRIDES: Record<string, { unsettled?: Record<string, string> }> = {
       'libtmux.Reference': 'target reference shared by every tmux entity',
       'libtmux.Runtime': 'runtime protocol shared by host integrations',
       'libtmux.Watch': 'watch handle shared by several tmux objects',
+      'libtmux.LineWatch': 'line watch handle shared by several tmux objects',
+      'libtmux.Program': 'a program started by Server:start_program; its pane sits with Pane, and the handle has no bucket of its own',
+      'libtmux.ProgramCleanup': 'owned by the Program that reports it',
+      'libtmux.ProgramOutput': 'owned by the Program that reports it',
+      'libtmux.ProgramReference': 'owned by the Program that reports it',
+      'libtmux.ProgramScreen': 'owned by the Program that reports it',
+      'libtmux.ProgramTiming': 'owned by the Program that reports it',
     },
   },
   raku: {
@@ -627,6 +635,17 @@ const OVERRIDES: Record<string, { unsettled?: Record<string, string> }> = {
       LibTmux: 'umbrella module that re-exports every other module; its exported declarations have their own placements',
       'LibTmux.Id': 'identity module shared by sessions, windows and panes; each ID type sits with its object',
       'LibTmux.Value': 'checked values shared by windows, panes and layout; each type sits with its object',
+    },
+  },
+  elixir: {
+    unsettled: {
+      LibTmux: 'facade module spanning the task buckets; the functions it delegates to have their own placements',
+      'LibTmux.Program': 'a terminal program on a private server of its own; its functions and result types are listed on its page, and the struct has no bucket of its own',
+    },
+  },
+  erlang: {
+    unsettled: {
+      tmux_program: 'a terminal program on a private server of its own; its functions and result types are listed on its page, and the module has no bucket of its own',
     },
   },
   ruby: {
@@ -663,6 +682,11 @@ const OVERRIDES: Record<string, { unsettled?: Record<string, string> }> = {
       'program.Program': 'a program started by Server.spawn; its pane sits with Pane, and the handle has no bucket of its own',
       'types.ProgramPlacement': 'where Server.spawn puts a program; an option of that one method',
       'types.ProgramExit': 'how a spawned program ended; owned by the Program that reports it',
+      'types.ProgramOutput': 'what a spawned program showed; owned by the Program that reports it',
+      'lifecycle.Owned': 'ownership of a remote tmux resource; used by every entity, owned by none',
+      'lifecycle.ResourceOwner': 'ownership of a remote tmux resource; used by every entity, owned by none',
+      'lifecycle.CleanupState': 'ownership of a remote tmux resource; used by every entity, owned by none',
+      'lifecycle.withOwned': 'ownership of a remote tmux resource; used by every entity, owned by none',
       'types.MenuEntry': 'display-menu entry; see the Menus note below',
       'types.MenuItem': 'display-menu entry; see the Menus note below',
       'common.TmuxId': 'tmux object ids; used by every entity, owned by none',
@@ -681,6 +705,8 @@ const OVERRIDES: Record<string, { unsettled?: Record<string, string> }> = {
       'types.NonZeroDigit': 'numeric literal types for tmux indices',
       'types.ZeroToNinetyNine': 'numeric literal types for tmux indices',
       'types.isTmuxName': 'tmux name validation; used by every entity, owned by none',
+      'types.TmuxName': 'tmux name validation; used by every entity, owned by none',
+      'lifecycle.DistributiveOmit': 'unexported type helper in the findOrCreateWindow signature; no tmux object of its own',
     },
   },
   rs: {
@@ -699,6 +725,25 @@ const OVERRIDES: Record<string, { unsettled?: Record<string, string> }> = {
       'src.MacrosReadme': 'extractor leak: a doc-only module surfaced as a struct',
       'src.MigrationGuide': 'extractor leak: a doc-only module surfaced as a struct',
       'src.Readme': 'extractor leak: a doc-only module surfaced as a struct',
+      // The ids the model gives each crate's items at 0.4.7 and after.
+      'libtmux_core.OutputLimits': 'output byte and line caps; plumbing',
+      'libtmux_core.Operand': 'one argument as the library passes it to tmux; command plumbing',
+      'libtmux_core.argv_operand': 'one argument as the library passes it to tmux; command plumbing',
+      'libtmux_core.TmuxText': 'the bytes tmux stores for a value; read by every entity, owned by none',
+      'libtmux_core.DisplayLossy': 'a display wrapper of TmuxText; read by every entity, owned by none',
+      'libtmux_core.DebugUnredacted': 'a debug wrapper of TmuxText; read by every entity, owned by none',
+      'libtmux_core.CreationNonce': 'the marker that confirms a creation; command plumbing',
+      'libtmux_core.OrdinaryGenerationProbe': 'the probe that identifies a running daemon; sits below Server rather than inside it',
+      'libtmux_core.server_types.Principal': 'server access list; no port has enough of it to earn a bucket',
+      'libtmux_core.server_types.AccessRule': 'server access list; no port has enough of it to earn a bucket',
+      'libtmux_core.server_types.parse_access_rule': 'server access list; no port has enough of it to earn a bucket',
+      'libtmux_core.server_types.Chooser': 'choose-tree and the other interactive choosers; no port has enough of them to earn a bucket',
+      'libtmux_core.ChannelWait': 'wait-for channel plumbing',
+      'libtmux_core.supervision.CleanupErrors': 'what a cleanup that failed left behind; supervision plumbing',
+      'libtmux_core.Respawn': 'respawn-pane and respawn-window share it; owned by neither',
+      'libtmux.blocking.CancellationToken': 'the blocking client’s request cancellation; runtime plumbing',
+      'libtmux.blocking.RequestTimeout': 'the blocking client’s request deadline; runtime plumbing',
+      'tmux_workspace.Readme': 'extractor leak: a doc-only module surfaced as a struct',
     },
   },
   go: {
@@ -748,6 +793,8 @@ const OVERRIDES: Record<string, { unsettled?: Record<string, string> }> = {
       'libtmux::DeliveryStatus': 'notification delivery status; plumbing',
       'libtmux::NodeCollector': 'query lowering helper; below Queries rather than inside it',
       'libtmux::detail::Row': 'extractor leak: a detail:: implementation type',
+      'libtmux::detail::CommandSender::Operation': 'extractor leak: a detail:: implementation type',
+      'libtmux::detail::CommandSender::Operation::Delivery': 'extractor leak: a detail:: implementation type',
       'libtmux::path_component': 'target addressing; used by every entity, owned by none',
       'libtmux::EntityId': 'tmux object ids; used by every entity, owned by none',
     },
@@ -785,7 +832,7 @@ const LANGUAGE_PLACEMENTS: Record<string, Record<string, string[]>> = {
   // describe ownership of a daemon even when the code runs offline.
   lean: {
     server: ['Tmux.Daemon', 'Tmux.Endpoint', 'Tmux.Connection', 'Tmux.ScopeReport', 'Tmux.withConnection',
-      'Tmux.withConnectionReport', 'Tmux.ConnectOptions', 'Tmux.PrivateOptions'],
+      'Tmux.withConnectionReport', 'Tmux.ConnectOptions', 'Tmux.PinPolicy', 'Tmux.PrivateOptions'],
     snapshots: ['Tmux.Acquisition', 'Tmux.Listings', 'Tmux.Id', 'Tmux.Kind', 'Tmux.instToStringId', 'Tmux.Ref'],
     session: ['Tmux.SessionOptions'],
     window: ['Tmux.LinkRef', 'Tmux.WindowOptions'],
@@ -796,8 +843,9 @@ const LANGUAGE_PLACEMENTS: Record<string, Record<string, string[]>> = {
     queries: ['Tmux.Selection'],
     formats: [
       'Tmux.decimal_bytes', 'Tmux.decimal?', 'Tmux.decimal?_toString',
-      ...['Bounds', 'Cell', 'Cursor', 'Reader', 'advance', 'argument', 'decode', 'decode_encodeRow', 'encodeField', 'encodeRow',
-        'expectedCell', 'expectedCells', 'feed', 'feed_append', 'feed_chunks', 'finish', 'octal?', 'problem']
+      ...['Bounds', 'Cell', 'Cursor', 'Reader', 'advance', 'argument', 'decode', 'decodeUntil', 'decodeUntil_encodeRows',
+        'decode_encodeRow', 'encodeField', 'encodeRow', 'expectedCell', 'expectedCells', 'expectedRows', 'feed', 'feed_append',
+        'feed_chunks', 'finish', 'octal?', 'problem', 'stepSection', 'stripPrefix']
         .map((name) => `Tmux.Protocol.${name}`),
     ],
   },
@@ -828,29 +876,32 @@ const LANGUAGE_PLACEMENTS: Record<string, Record<string, string[]>> = {
   julia: {
     queries: ['LibTmux.Selection'],
     // These operations expose captured coverage and provenance, without I/O.
-    snapshots: ['hascoverage', 'snapshotof', 'Base.getproperty', 'Base.propertynames'].map((name) => `LibTmux.${name}`),
+    snapshots: ['hascoverage', 'snapshotof', 'Base.getproperty', 'Base.propertynames', 'Base.get', 'Base.setproperty!']
+      .map((name) => `LibTmux.${name}`),
     // Generic Base methods here belong only to ObservationStream. Keep its
     // pane and format event payloads in their existing domain buckets.
+    // The output waits consume an ObservationStream; wait_for_text also reads a ScreenWatch, which sits with its pane.
     control: ['ObservationCursor', 'ObservationStream', 'observation_cursor', 'observe_output',
-      'Base.IteratorSize', 'Base.eltype', 'Base.iterate', 'Base.take!'].map((name) => `LibTmux.${name}`),
-    pane: ['paneoccurrences', 'occurrencekey', 'paste_bytes', 'paste_text', 'TextDecoder', 'decode!', 'decode_text']
+      'Base.IteratorSize', 'Base.eltype', 'Base.iterate', 'Base.take!', 'wait_for', 'wait_for_text', 'wait_for_quiet']
       .map((name) => `LibTmux.${name}`),
+    pane: ['paneoccurrences', 'occurrencekey', 'paste_bytes', 'paste_text', 'TextDecoder', 'decode!', 'decode_text',
+      'clear_history', 'set_title', 'set_zoom', 'watch_screen', 'ScreenWatch'].map((name) => `LibTmux.${name}`),
     window: ['LibTmux.windowlinks'],
     commands: ['run_batch', 'run_group'].map((name) => `LibTmux.${name}`),
     workspace: ['LibTmuxWorkspace.ConfigLimits'],
     // Native subtyping establishes these exceptions despite their names.
-    errors: ['CrossServerReference', 'StaleReference', 'ObservationLost', 'UnsupportedCriterion', 'Base.showerror']
+    errors: ['CrossServerReference', 'StaleReference', 'ObservationLost', 'OutputWaitEnded', 'ScreenWaitEnded', 'UnsupportedCriterion', 'Base.showerror']
       .map((name) => `LibTmux.${name}`).concat('LibTmuxWorkspace.Base.showerror'),
   },
   erlang: {
     server: ['tmux_server'],
     session: ['tmux_session'],
     window: ['tmux_window', 'tmux_window_link'],
-    pane: ['tmux_pane'],
+    pane: ['tmux_pane', 'tmux_pane_text'],
     buffers: ['tmux_buffer'],
     capabilities: ['tmux_capability'],
     commands: ['tmux_command', 'tmux_operation', 'tmux_scope'],
-    control: ['tmux_control'],
+    control: ['tmux_control', 'tmux_stream'],
     queries: ['tmux_filter', 'tmux_matcher', 'tmux_schema', 'tmux_select', 'tmux_query', 'tmux_json'],
     snapshots: ['tmux_model', 'tmux_identity', 'tmux_snapshot'],
     hooks: ['tmux_hook'],
@@ -921,11 +972,15 @@ const LANGUAGE_PLACEMENTS: Record<string, Record<string, string[]>> = {
   },
   // Elixir's modules are named for what they do rather than for a tmux object.
   elixir: {
+    // Settings lists the option and hook tables of each tmux release.
+    options: ['LibTmux.Settings'],
     queries: ['Selection', 'Schema', 'Wire'].map((name) => `LibTmux.${name}`),
     formats: ['LibTmux.Codec'],
     commands: ['Operation', 'Deadline'].map((name) => `LibTmux.${name}`),
-    control: ['LibTmux.Protocol'],
-    snapshots: ['LibTmux.Ref'],
+    // Observation is a read-only control client that streams notifications
+    // and pane output; Tracker keeps the latest Snapshot.
+    control: ['LibTmux.Protocol', 'LibTmux.Observation'],
+    snapshots: ['LibTmux.Ref', 'LibTmux.Tracker'],
   },
   lisp: {
     server: ['libtmux:client', 'libtmux:daemon'],
@@ -949,7 +1004,10 @@ const LANGUAGE_PLACEMENTS: Record<string, Record<string, string[]>> = {
   },
   java: {
     commands: ['MessageLog', 'PrintedText', 'Prompt', 'Shell'].map((name) => `io.github.libtmux.${name}.${name}`),
-    server: ['io.github.libtmux.IncarnationFence.IncarnationFence'],
+    server: ['io.github.libtmux.IncarnationFence.IncarnationFence', 'io.github.libtmux.PrivateDaemon.PrivateDaemon'],
+    pane: ['io.github.libtmux.TextWait.TextWait'],
+    // What each tmux release does with a session or window name.
+    version: ['io.github.libtmux.Names.Names'],
   },
   clojure: {
     server: ['libtmux.core'],
@@ -974,6 +1032,29 @@ const LANGUAGE_PLACEMENTS: Record<string, Record<string, string[]>> = {
   },
   cxx: {
     workspace: ['BuildEvent', 'BuildPhase', 'BuildStop'].map((name) => `libtmux::workspace::${name}`),
+    server: ['libtmux::SocketSource'],
+  },
+  // Private helpers of `common.py` that the model still lists.
+  py: {
+    internal: ['_UNUSABLE_TMUX_ERRNOS', '_COMMUNICATE_SLICE_SECONDS', '_literal', '_validate_timeout', '_resolve_timeout']
+      .map((name) => `libtmux.common.${name}`),
+    commands: ['libtmux.common.escape_trailing_separator'],
+    keys: ['libtmux.constants.Forward'],
+  },
+  // The package table documents the built-in settings catalog its functions read.
+  lua: {
+    options: ['libtmux', 'libtmux.SettingIndex'],
+  },
+  ts: {
+    // A journal records what a Server's observer or an event subscription reports.
+    server: ['activity_journal.ActivityJournal', 'activity_journal.Activity', 'activity_journal.JournalEntry'],
+    pane: ['pane_tail.ParsedCursor', 'shell_command.ShellDialect', 'shell_command.FramedSettlement',
+      'shell_command.TranscriptRead', 'shell_command.ShellStop', 'types.TextLocation', 'types.TextLocatorObservation',
+      'types.TextLocatorResultBase'],
+    capabilities: ['types.WorkaroundId', 'types.WorkaroundRecord', 'types.WorkaroundAvailability'],
+    hooks: ['types.UserEventName', 'types.ArmedEventWait'],
+    formats: ['types.ArmedMonitorWait'],
+    commands: ['types.BatchResults'],
   },
   raku: {
     client: ['LibTmux::Attachment'],
@@ -1015,9 +1096,9 @@ const LANGUAGE_ORDER: Record<string, Record<string, string[]>> = {
     commands: ['TmuxCommand', 'run_command', 'CancellationToken', 'cancel!', 'iscancelled', 'on_cancel', 'Base.close', 'CancellationSubscription', 'RequestCancelled', 'DeadlineExceeded', 'OutputLimitExceeded', 'TmuxNotFound'],
   }).map(([bucket, names]) => [bucket, names.map((name) => `LibTmux.${name}`)])),
   powershell: Object.fromEntries(Object.entries({
-    server: ['New-TmuxServer', 'Get-TmuxServer', 'Connect-TmuxServer'],
-    session: ['Get-TmuxSession', 'Select-TmuxSession', 'New-TmuxSession', 'Enter-TmuxSession', 'Remove-TmuxSession'],
-    window: ['Get-TmuxWindow', 'Select-TmuxWindow', 'New-TmuxWindow', 'New-TmuxWindowLink', 'Set-TmuxWindowSize', 'Move-TmuxWindow', 'Remove-TmuxWindowLink', 'Remove-TmuxWindow'],
+    server: ['New-TmuxServer', 'Get-TmuxServer', 'Connect-TmuxServer', 'Stop-TmuxServer'],
+    session: ['Get-TmuxSession', 'Select-TmuxSession', 'New-TmuxSession', 'Enter-TmuxSession', 'Rename-TmuxSession', 'Remove-TmuxSession'],
+    window: ['Get-TmuxWindow', 'Select-TmuxWindow', 'New-TmuxWindow', 'New-TmuxWindowLink', 'Set-TmuxWindowSize', 'Move-TmuxWindow', 'Rename-TmuxWindow', 'Remove-TmuxWindowLink', 'Remove-TmuxWindow'],
     pane: ['Get-TmuxPane', 'Select-TmuxPane', 'Get-TmuxPaneContent', 'Split-TmuxPane', 'Send-TmuxText', 'Invoke-TmuxPaneCommand', 'Wait-TmuxPaneText', 'Update-TmuxPane', 'Set-TmuxPaneSize', 'Remove-TmuxPane'],
     client: ['Get-TmuxClient', 'Get-TmuxClientAttachment', 'Update-TmuxClient'],
     hooks: ['Get-TmuxHook', 'Set-TmuxHook', 'Invoke-TmuxHook', 'Remove-TmuxHook'],

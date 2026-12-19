@@ -73,7 +73,8 @@ describe('Lua API sidebar', () => {
     const tree = navTree('lua')
     const ids = (id: string) => tree.find((bucket) => bucket.id === id)?.entries.map((entry) => entry.id) ?? []
 
-    expect(ids('server')).toEqual(['libtmux.Server'])
+    // The handle `start_server` returns for a server the caller owns sits beside Server.
+    expect(ids('server')).toEqual(['libtmux.Server', 'libtmux.OwnedServer'])
     expect(ids('formats')).toEqual(expect.arrayContaining(['libtmux.Fields.Server', 'libtmux.Fields.Pane']))
     expect(ids('commands')).toContain('libtmux.CommandOutcome')
   })
@@ -158,7 +159,7 @@ describe('shared reference index sections', () => {
     const expected = API_MODELS.powershell.symbols.filter((symbol) => symbol.command && symbol.product === 'core').map((symbol) => symbol.id).sort()
     const listed = referenceIndexSections('powershell').flatMap((section) => [...section.types, ...section.free])
       .filter((symbol) => symbol.command).map((symbol) => symbol.id).sort()
-    expect(expected).toHaveLength(55)
+    expect(expected).toHaveLength(58)
     expect(listed).toEqual(expected)
   })
 })
@@ -201,9 +202,13 @@ describe('core reference inventory', () => {
     expect([...new Set([...reachable].map((id) => identities.get(id) ?? id))].sort()).toEqual(expected)
     for (const [owner, rows] of Object.entries(tree.members)) {
       expect(reachable.has(owner), `${port}: orphan owner ${owner}`).toBe(true)
+      // A member that owns members of its own is listed by the public id its lazy branch is keyed by.
       expect(rows.map((row) => row.slice(0, 3))).toEqual(allMembers.get(owner)!
         .filter((member) => coreIds.has(member.id))
-        .map((member) => [member.name, member.slug, member.id]))
+        .map((member) => {
+          const publicId = model.symbols.find((symbol) => symbol.id === member.id)?.publicId
+          return [member.name, member.slug, publicId && tree.members[publicId] ? publicId : member.id]
+        }))
     }
     expect([...membersByType(port)]).toEqual(before)
   })
@@ -271,9 +276,9 @@ describe('major tmux object domains', () => {
   })
 
   it.each([
-    ['server', ['New-TmuxServer', 'Get-TmuxServer', 'Connect-TmuxServer']],
-    ['session', ['Get-TmuxSession', 'Select-TmuxSession', 'New-TmuxSession', 'Enter-TmuxSession', 'Remove-TmuxSession']],
-    ['window', ['Get-TmuxWindow', 'Select-TmuxWindow', 'New-TmuxWindow', 'New-TmuxWindowLink', 'Set-TmuxWindowSize', 'Move-TmuxWindow', 'Remove-TmuxWindowLink', 'Remove-TmuxWindow']],
+    ['server', ['New-TmuxServer', 'Get-TmuxServer', 'Connect-TmuxServer', 'Stop-TmuxServer']],
+    ['session', ['Get-TmuxSession', 'Select-TmuxSession', 'New-TmuxSession', 'Enter-TmuxSession', 'Rename-TmuxSession', 'Remove-TmuxSession']],
+    ['window', ['Get-TmuxWindow', 'Select-TmuxWindow', 'New-TmuxWindow', 'New-TmuxWindowLink', 'Set-TmuxWindowSize', 'Move-TmuxWindow', 'Rename-TmuxWindow', 'Remove-TmuxWindowLink', 'Remove-TmuxWindow']],
     ['pane', ['Get-TmuxPane', 'Select-TmuxPane', 'Get-TmuxPaneContent', 'Split-TmuxPane', 'Send-TmuxText', 'Invoke-TmuxPaneCommand', 'Wait-TmuxPaneText', 'Update-TmuxPane', 'Set-TmuxPaneSize', 'Remove-TmuxPane']],
     ['control', ['Connect-TmuxControl', 'Watch-TmuxEvent', 'Wait-TmuxChannel', 'Invoke-TmuxControlCommand', 'Disconnect-TmuxControl']],
   ])('orders PowerShell %s cmdlets around reading, selection, work and teardown', (id, names) => {
@@ -283,11 +288,16 @@ describe('major tmux object domains', () => {
   })
 
   it('puts Kotlin handles before builders and Rust Server before helpers', () => {
-    for (const [port, bucket, name] of [['rs', 'server', 'Server'], ['kotlin', 'session', 'Session'], ['kotlin', 'window', 'Window']]) {
+    // Rust has a Server in each client, labelled by its module, and both lead the bucket.
+    for (const [port, bucket, name] of [['rs', 'server', '…blocking::Server'], ['kotlin', 'session', 'Session'], ['kotlin', 'window', 'Window']]) {
       expect(navTree(port).find((entry) => entry.id === bucket)?.entries[0].name).toBe(name)
     }
+    expect(navTree('rs').find((entry) => entry.id === 'server')?.entries.slice(0, 2).map((entry) => entry.id))
+      .toEqual(['libtmux.blocking.Server', 'libtmux.tokio.Server'])
     expect(navTree('rs').find((entry) => entry.id === 'server')?.entries.some((entry) => entry.name.startsWith('__fuzz_'))).toBe(false)
-    expect(navTree('rs').find((entry) => entry.id === 'internal')?.entries.some((entry) => entry.name.startsWith('__fuzz_'))).toBe(true)
+    // The fuzz hooks are #[doc(hidden)] and outside the crates' public inventory, so no bucket lists one.
+    expect(API_MODELS.rs.symbols.some((entry) => entry.name.startsWith('__fuzz_'))).toBe(false)
+    expect(navTree('rs').flatMap((entry) => entry.entries).some((entry) => entry.name.startsWith('__fuzz_'))).toBe(false)
   })
   it('distinguishes Scala variants without long package labels', () => {
     const names = navTree('scala').find((entry) => entry.id === 'window')!.entries.map((entry) => entry.name)

@@ -66,12 +66,15 @@ describe('the Markdown copy of a symbol', () => {
   it('does not send the TypeScript toString methods\' printed [object Object] to MDN', () => {
     const model = API_MODELS.ts
     const version = defaultVersionFor('ts')
+    const printed: string[] = []
     for (const id of ['client.Client.toString', 'pane.Pane.toString', 'server.Server.toString', 'session.Session.toString', 'window.Window.toString']) {
       const symbol = model.symbols.find((entry) => entry.id === id)!
       const markdown = symbolMarkdown({ model, symbol, version, hrefFor: (entry) => productApiHref(model, entry, version) })
-      expect(markdown, id).toContain('[object Object]')
+      if (markdown.includes('[object Object]')) printed.push(id)
       expect(markdownAddresses(markdown).filter((href) => /Global_Objects\/Object$/.test(href)), id).toEqual([])
     }
+    // Server's still names the default rendering, so the check reads a page that prints it.
+    expect(printed).toContain('server.Server.toString')
   })
 })
 

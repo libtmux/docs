@@ -138,7 +138,7 @@ describe('header disclosure behavior', () => {
     const disclosure = picker()
     open(disclosure)
     const input = search(disclosure)
-    expect(visibleRows(disclosure)).toHaveLength(13)
+    expect(visibleRows(disclosure)).toHaveLength(16)
     type(input, 'macros')
     expect(visibleRows(disclosure)).toEqual(['source:libtmux-macros', 'package:libtmux-macros', 'api:libtmux-macros'])
     // The import spelling, which differs from the crate name.
@@ -172,13 +172,13 @@ describe('header disclosure behavior', () => {
     expect(disclosure.querySelector('[data-picker-status]')!.textContent).toBe('0 matching entries')
     type(input, '')
     expect(empty.hidden).toBe(true)
-    expect(visibleRows(disclosure)).toHaveLength(13)
+    expect(visibleRows(disclosure)).toHaveLength(16)
     type(input, 'docs.rs')
-    expect(visibleRows(disclosure)).toHaveLength(4)
+    expect(visibleRows(disclosure)).toHaveLength(5)
     disclosure.open = false
     disclosure.dispatchEvent(new win.Event('toggle'))
     expect(input.value).toBe('')
-    expect(visibleRows(disclosure)).toHaveLength(13)
+    expect(visibleRows(disclosure)).toHaveLength(16)
   })
 
   it('moves between rows with the arrow keys and follows the first match with Enter', () => {

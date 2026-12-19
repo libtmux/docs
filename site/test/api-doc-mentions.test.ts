@@ -300,7 +300,8 @@ describe('a symbol written as its language writes it', () => {
   it.each([
     ['py', '`Session.new_window`', undefined, 'Session.new_window()'],
     ['ts', '`Server.clients`', undefined, 'Server.clients()'],
-    ['rs', '`Client::name`', undefined, 'Client::name()'],
+    // Each Rust client has a Client, so the name resolves from the page of the Tokio one.
+    ['rs', '`Client::name`', 'libtmux.tokio.client.Client', 'Client::name()'],
     ['java', '{@link #capture()}', 'io.github.libtmux.Pane.Pane', '#capture()'],
     ['csharp', '`LibTmux.Server.RunShellAsync`', undefined, 'LibTmux.Server.RunShellAsync()'],
     ['cxx', '`Window::zoomed()`', 'libtmux::Window', 'Window::zoomed()'],
@@ -348,7 +349,7 @@ describe('a name that is not a call', () => {
     // Python: "shell-expanded (``~`` and ``$VARS``)"; Rust: "expands `~` and `$NAME` or `${NAME}`"; Swift: "leaves `$VAR` unexpanded".
     for (const [port, id, shown] of [
       ['py', 'tmuxp.workspace.builder.resolve_builder_paths', ['~', '$VARS']],
-      ['rs', 'config.Workspace.from_yaml', ['$NAME', '${NAME}']],
+      ['rs', 'tmux_workspace.config.Workspace.from_yaml', ['$NAME', '${NAME}']],
       ['swift', 'Workspace', ['$VAR']],
     ] as const) {
       const symbol = API_MODELS[port].symbols.find((entry) => (entry.publicId ?? entry.id) === id)!
@@ -368,7 +369,8 @@ describe('a name that is not a call', () => {
 
   it('names a Rust MCP tool as a tool is named, not as a call', async () => {
     expect(await read('rs', 'Call `TmuxTools::snapshot_pane`.')).toEqual([['TmuxTools::snapshot_pane', 'method', 'method: TmuxTools::snapshot_pane']])
-    expect(await read('rs', 'Call `Pane::send_keys`.')).toEqual([['Pane::send_keys()', 'method', 'method: Pane::send_keys()']])
+    // Read from the Tokio Pane's page: each Rust client has a Pane::send_keys.
+    expect(await read('rs', 'Call `Pane::send_keys`.', 'libtmux.tokio.pane.Pane')).toEqual([['Pane::send_keys()', 'method', 'method: Pane::send_keys()']])
   })
 
   it('marks every tool a port registers and no other callable', () => {
@@ -434,6 +436,16 @@ describe('a capability directory in a doc comment', () => {
     const hashed = rows(['Control', '{@link Pane#kill}, {@link #id}'], ['Read', '{@link Pane#id}'], ['Open', '{@link open}'])
     expect(chips(await renderProse(hashed, pane, java))).toEqual(['kill()', 'id', 'id', 'open()'])
     expect(chips(await renderProse(hashed, undefined, java))).toEqual(['Pane#kill()', '#id', 'Pane#id', 'open()'])
+  })
+
+  it('keeps the words of an item that joins its names between the chips', async () => {
+    const joined = rows(['Control', '- Kill: {@link Pane.kill} returning {@link Pane.id}, for example: {@link open}'], ['Read', '{@link Pane.id}'], ['Open', '{@link open}'])
+    const root = await renderProse(joined, pane, local)
+    const item = root.querySelector('dl.api-directory .api-directory__joined')!
+    expect(item.textContent!.replace(/\s+/g, ' ').trim()).toBe('kill() returning id, for example: open()')
+    expect([...item.querySelectorAll<DomAnchor>('a.api-mention--chip')].map((link) => link.textContent)).toEqual(['kill()', 'id', 'open()'])
+    expect(root.querySelector('.api-directory__group')!.querySelector('.api-directory__label')!.textContent).toBe('Kill')
+    expect(chips(root)).toEqual(['kill()', 'id', 'open()', 'id', 'open()'])
   })
 
   it('leaves a run of fewer than three rows as paragraphs', async () => {

@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { chmodSync, mkdirSync, writeFileSync } from 'node:fs'
+import { chmodSync, mkdirSync, realpathSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { checkoutOf, instrumentLines, quickstartSource, withoutMarks } from './common.mjs'
 
@@ -104,7 +104,7 @@ export const RECIPES = {
       { id: 'panes', label: 'Selection.size', anchor: 'Snapshot.panes() |> Selection.size()', type: 'integer', value: 'panes' },
       { id: 'retire', label: 'Server.with_owned', anchor: 'Server.with_owned(', marker: 'end)', scopeExit: true, stopsServer: true, type: 'socket removed', value: 'not File.exists?(Process.get(:docs_socket))' },
     ],
-    probe: ({ commands }) => commands.length > 0 && commands.every((command) => command[0] === 'display-message' && command.some((word) => word.includes('#{pid}'))),
+    probe: ({ commands }) => commands.length > 0 && commands.every((command) => command[0] === 'list-commands' && command.some((word) => word.includes('#{pid}'))),
     instrument(source, steps) {
       const lines = source.split('\n')
       const position = (anchor) => lines.findIndex((line) => line.includes(anchor)) + 1
@@ -120,16 +120,21 @@ export const RECIPES = {
     toolchain: () => ({ elixir: /Elixir (\S+)/.exec(execFileSync('elixir', ['--version'], { encoding: 'utf8' }))?.[1] ?? 'unknown', otp: execFileSync('erl', ['-noshell', '-eval', 'io:format("~s", [erlang:system_info(otp_release)]), halt().'], { encoding: 'utf8' }) }),
     /** Write the displayed and the marked copy, each installing the checkout itself where the program names the registry, and build it once. */
     build({ sandbox, checkout, code, marked, helpers }) {
-      const dependency = '{:libtmux, "~> 0.1.2"}'
+      const dependency = '{:libtmux, "~> 0.2.2"}'
       const installDir = join(sandbox, 'install')
+      const realTmux = execFileSync('sh', ['-c', 'command -v tmux'], { encoding: 'utf8' }).trim()
       mkdirSync(join(sandbox, 'tmp'), { recursive: true })
       mkdirSync(installDir, { recursive: true })
       for (const [dir, source] of [['exact', code], ['marked', marked]]) {
-        mkdirSync(join(sandbox, dir), { recursive: true })
+        mkdirSync(join(sandbox, dir, 'bin'), { recursive: true })
         if (!source.includes(dependency)) throw new Error(`the program no longer installs ${dependency}`)
         writeFileSync(join(sandbox, dir, this.file), source.replace(dependency, `{:libtmux, path: ${elixirString(checkout)}}`))
+        // An owned server and its commands get a minimal environment, so the shim's settings are written into the tmux
+        // the program finds, and the foreground daemon keeps the process the native helper started.
+        writeFileSync(join(sandbox, dir, 'bin/tmux'), `#!/bin/sh\nif [ "$1" = -D ]; then exec ${shellArg(realTmux)} "$@"; fi\nexport LIBTMUX_DOCS_TRACE=${shellArg(join(sandbox, `${dir}.trace`))} LIBTMUX_DOCS_REAL_TMUX=${shellArg(realTmux)} LIBTMUX_DOCS_SANDBOX=${shellArg(realpathSync(sandbox))} LIBTMUX_DOCS_PANE_COMMANDS=${shellArg(this.paneCommands.join(','))} LIBTMUX_DOCS_PORT=elixir LIBTMUX_DOCS_WINDOW_NAMES=libtmux_io,tmux NODE_COMPILE_CACHE=${shellArg(join(sandbox, 'node-cache'))}\nexec /bin/sh ${shellArg(join(sandbox, 'bin/tmux'))} "$@"\n`)
+        chmodSync(join(sandbox, dir, 'bin/tmux'), 0o755)
         const preload = dir === 'marked' ? ` -r ${shellArg(join(sandbox, dir, 'docs_mark.exs'))}` : ''
-        writeFileSync(join(sandbox, dir, 'program'), `#!/bin/sh\nTMPDIR=${shellArg(join(sandbox, 'tmp'))}\nMIX_INSTALL_DIR=${shellArg(installDir)}\nMIX_ENV=prod\nHEX_OFFLINE=1\nMIX_HOME=${shellArg(join(installDir, 'home'))}\nLIBTMUX_DOCS_WINDOW_NAMES=libtmux_io,tmux\nexport TMPDIR MIX_INSTALL_DIR MIX_ENV HEX_OFFLINE MIX_HOME LIBTMUX_DOCS_WINDOW_NAMES\nexec elixir${preload} ${shellArg(join(sandbox, dir, this.file))}\n`)
+        writeFileSync(join(sandbox, dir, 'program'), `#!/bin/sh\nPATH=${shellArg(join(sandbox, dir, 'bin'))}:$PATH\nTMPDIR=${shellArg(join(sandbox, 'tmp'))}\nMIX_INSTALL_DIR=${shellArg(installDir)}\nMIX_ENV=prod\nHEX_OFFLINE=1\nMIX_HOME=${shellArg(join(installDir, 'home'))}\nLIBTMUX_DOCS_WINDOW_NAMES=libtmux_io,tmux\nexport PATH TMPDIR MIX_INSTALL_DIR MIX_ENV HEX_OFFLINE MIX_HOME LIBTMUX_DOCS_WINDOW_NAMES\nexec elixir${preload} ${shellArg(join(sandbox, dir, this.file))}\n`)
         chmodSync(join(sandbox, dir, 'program'), 0o755)
       }
       for (const helper of helpers) writeFileSync(join(sandbox, 'marked', helper.file), helper.source)

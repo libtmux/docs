@@ -71,8 +71,12 @@ describe('MCP protocol links in site prose', () => {
       ['py', 'mcp:tool:run_and_wait'],
     ]) expect(link(text, { pagePort: port }).kind, `${port}/${text}`).toBe('unresolved')
     expect(link('mcp:tool:list_sessions', {}).kind).toBe('unresolved')
-    expect(link('mcp:prompt:run_and_wait', {})).toMatchObject({ kind: 'link', port: 'py' })
+    // Python and Go both register run_and_wait, so with no port of its own the prompt is the port the text names.
+    expect(link('mcp:prompt:run_and_wait', {}).kind).toBe('unresolved')
     expect(link('mcp:prompt:run_and_wait', { pagePort: 'ts', before: 'Python offers ' })).toMatchObject({ kind: 'link', port: 'py' })
+    expect(link('mcp:prompt:run_and_wait', { pagePort: 'ts', before: 'Go offers ' })).toMatchObject({ kind: 'link', port: 'go' })
+    // A capability only one port registers needs no port at all.
+    expect(link('mcp:resource-template:tmux://sessions{?socket_name}', {})).toMatchObject({ kind: 'link', port: 'py' })
   })
 
   it('resolves encoded URI templates in both renderers while retaining authored text and code', async () => {

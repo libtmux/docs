@@ -33,7 +33,7 @@ module example.com/concepts
 
 go 1.26.0
 
-require github.com/libtmux/libtmux-go v0.1.3
+require github.com/libtmux/libtmux-go v0.2.0
 ```
 
 Each program starts its own tmux server on a socket in a new temporary
@@ -44,7 +44,7 @@ including after an error. If tmux does not stop, the error names the directory
 the program kept.
 
 Resolve this module's dependencies. The module file requires `libtmux-go`
-v0.1.3 from the Go module proxy ([source](https://github.com/libtmux/libtmux-go/tree/7ad2bfb0f74c02d395fec1962d5bb9556e2200cd)):
+v0.2.0 from the Go module proxy ([source](https://github.com/libtmux/libtmux-go/tree/0bcfcf8e4bb6b7d387cfc237e01e4dcb48ae0358)):
 
 ```console
 $ go mod tidy
@@ -109,7 +109,7 @@ func demonstrate(ctx context.Context, server tmux.Server) error {
 		return errors.New("a newly created session unexpectedly includes window relations")
 	}
 	window, err := session.NewWindow(ctx, tmux.NewWindowRequest{
-		Name: tmux.Ptr("logs"), Command: "/bin/cat",
+		Name: new("logs"), Command: "/bin/cat",
 	})
 	if err != nil {
 		return fmt.Errorf("create logs window: %w", err)

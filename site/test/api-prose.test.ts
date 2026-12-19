@@ -43,13 +43,14 @@ describe('shared API prose blocks', () => {
       { ...model, sources: model.sources!.map((source) => ({ ...source, version })) },
       (symbol) => `/elixir/latest/reference/${symbol.slug}/`,
     )
-    const links = index.docSpans('[Supervisor](supervised-control.html#store-the-handle) [Transport](advanced-execution.html) [Filter](filtering.html) [Recovery](recovery.html)')
+    const links = index.docSpans('[Supervisor](supervised-control.html#store-the-handle) [Transport](advanced-execution.html) [Filter](filtering.html) [Recovery](recovery.html) [Hooks](LibTmux.Server.html#module-one-shot-read-hooks)')
       .filter((span) => span.kind === 'link').map((span) => span.href)
     expect(links).toEqual([
       '/elixir/latest/guides/supervised-control/#store-the-handle',
       '/elixir/latest/guides/advanced-execution/',
       '/elixir/latest/guides/filtering/',
       'https://libtmux.hexdocs.pm/0.1.3/recovery.html',
+      'https://libtmux.hexdocs.pm/0.1.3/LibTmux.Server.html#module-one-shot-read-hooks',
     ])
   })
 
@@ -480,6 +481,46 @@ describe('a Go type\'s capability directory', () => {
     expect(refs.length).toBeGreaterThan(30)
     for (const ref of refs) expect(ids.has(`tmux.${ref.slice(1, -1)}`), ref).toBe(true)
   })
+
+  describe('a labelled item that joins its names with returning and for example', () => {
+    // tmux.Server's Options and hooks group at 3d8b116, between two rows that list names only.
+    const joined = '[Server.EditOptions] returning [ServerOptionEditor], for\n  example: [ServerOptionEditor.SetEscapeTime], [ServerOptionEditor.SetExitEmpty]'
+    const doc = (item: string) => [
+      '# Reading', 'What these are for.', '- Read: [Server.Options], [Server.RawOption]',
+      '# Options and hooks', 'What these are for.', `- Write by name: [Server.SetOption]\n${item}`,
+      '# Scopes', 'What these are for.', '- Scopes: [Server.GlobalSessionScope], [Server.GlobalWindowScope]',
+    ].join('\n\n')
+    const directoryOf = (item: string) => groupDirectory(parseApiProse(doc(item)), 'go').find((block) => block.kind === 'directory')
+
+    it('keeps the item\'s words and lists every name it joins', () => {
+      const directory = directoryOf(`- Typed editor: ${joined}`)
+      if (directory?.kind !== 'directory') throw new Error('no directory')
+      expect(directory.rows.map((row) => row.title)).toEqual(['Reading', 'Options and hooks', 'Scopes'])
+      expect(directory.rows[1]!.groups).toEqual([
+        { label: 'Write by name', refs: ['[Server.SetOption]'] },
+        {
+          label: 'Typed editor',
+          refs: ['[Server.EditOptions]', '[ServerOptionEditor]', '[ServerOptionEditor.SetEscapeTime]', '[ServerOptionEditor.SetExitEmpty]'],
+          text: joined.replace(/\n {2}/, ' '),
+        },
+      ])
+      expect(directory.rows[0]!.groups[0]!.text).toBeUndefined()
+    })
+
+    it.each([
+      ['that starts with words', '- Typed editor: Call [Server.EditOptions], then [ServerOptionEditor.SetEscapeTime]'],
+      ['that ends with words', '- Typed editor: [Server.EditOptions] returning [ServerOptionEditor] for each option'],
+      ['with a stop between its names', '- Typed editor: [Server.EditOptions]. Then [ServerOptionEditor.SetEscapeTime]'],
+      ['with a capital between its names', '- Typed editor: [Server.EditOptions] Returning [ServerOptionEditor]'],
+      ['with another word between its names', '- Typed editor: [Server.EditOptions], then [ServerOptionEditor.SetEscapeTime]'],
+      ['with a sentence between its names', '- Typed editor: [Server.EditOptions] returns an editor whose setters include [ServerOptionEditor.SetEscapeTime]'],
+      ['with one name and words', '- Typed editor: [Server.EditOptions] returning an editor'],
+      ['with no label', `- ${joined}`],
+      ['with a nested list', `- Typed editor: ${joined}\n  - Array: [ServerOptionEditor.SetCommandAlias]`],
+    ])('refuses an item %s, so the run is too short to fold', (_name, item) => {
+      expect(directoryOf(item)).toBeUndefined()
+    })
+  })
 })
 
 describe('the capability directory of Erlang, OCaml, Common Lisp, Raku, Perl and Clojure', () => {
@@ -488,7 +529,7 @@ describe('the capability directory of Erlang, OCaml, Common Lisp, Raku, Perl and
   const OWNERS: { port: string; id: string; rows: number; refs?: number }[] = [
     { port: 'erlang', id: 'tmux_server', rows: 8 },
     { port: 'erlang', id: 'tmux_session', rows: 3, refs: 12 },
-    { port: 'erlang', id: 'tmux_window', rows: 3, refs: 12 },
+    { port: 'erlang', id: 'tmux_window', rows: 3, refs: 15 },
     { port: 'erlang', id: 'tmux_pane', rows: 7, refs: 35 },
     { port: 'ocaml', id: 'Libtmux_unix.Client', rows: 8 },
     { port: 'ocaml', id: 'Libtmux.Session', rows: 5, refs: 13 },
@@ -507,7 +548,7 @@ describe('the capability directory of Erlang, OCaml, Common Lisp, Raku, Perl and
     { port: 'perl', id: 'LibTmux::Session', rows: 3, refs: 6 },
     { port: 'perl', id: 'LibTmux::Window', rows: 3, refs: 8 },
     { port: 'perl', id: 'LibTmux::Pane', rows: 4, refs: 13 },
-    { port: 'clojure', id: 'libtmux.core/open!', rows: 9, refs: 62 },
+    { port: 'clojure', id: 'libtmux.core/open!', rows: 9, refs: 63 },
   ]
 
   it.each(OWNERS)('is on the pinned $port model, in $rows rows on $id', ({ port, id, rows, refs }) => {

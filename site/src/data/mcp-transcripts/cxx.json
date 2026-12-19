@@ -1,7 +1,7 @@
 {
   "generated": "scripts/gen-mcp-transcript.mjs",
   "repo": "libtmux/libtmux-cxx",
-  "revision": "166ce2c741d85a037b54990bf7bcaf89dc4efe84",
+  "revision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
   "sandbox": {
     "tmux": "tmux 3.7c",
     "pytest": "pytest 9.2.0",
@@ -20,7 +20,7 @@
   "serverInfo": {
     "name": "libtmux-cxx",
     "title": "libtmux C++ tmux server",
-    "version": "0.1.0"
+    "version": "0.1.2"
   },
   "contracts": {
     "create_session": {
@@ -393,7 +393,7 @@
       "isError": false,
       "content": [
         {
-          "text": "{\"panes\":[{\"active\":true,\"command\":\"sh\",\"dead\":false,\"height\":24,\"id\":\"%0\",\"index\":0,\"path\":\"/home/user/project\",\"pid\":3564863,\"session_id\":\"$0\",\"title\":\"host\",\"width\":80,\"window_id\":\"@0\"}]}",
+          "text": "{\"panes\":[{\"active\":true,\"command\":\"sh\",\"dead\":false,\"height\":24,\"id\":\"%0\",\"index\":0,\"path\":\"/home/user/project\",\"pid\":4103683,\"session_id\":\"$0\",\"title\":\"host\",\"width\":80,\"window_id\":\"@0\"}]}",
           "type": "text"
         }
       ],
@@ -407,7 +407,7 @@
             "id": "%0",
             "index": 0,
             "path": "/home/user/project",
-            "pid": 3564863,
+            "pid": 4103683,
             "session_id": "$0",
             "title": "host",
             "width": 80,
