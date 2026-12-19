@@ -31800,8 +31800,8 @@
           "wireName": "capture_pane",
           "source": {
             "repo": "libtmux/libtmux-julia",
-            "revision": "f3da513be1225d36d5854cd8db5972c01857578e",
-            "extractedRevision": "0e761d353bc0606f69ad87994958d09a92c7f7d1",
+            "revision": "24090035e9586e6664e2179429dffb35240a42a8",
+            "extractedRevision": "24090035e9586e6664e2179429dffb35240a42a8",
             "file": "packages/LibTmuxMCP/src/tools.jl",
             "line": 3
           },
@@ -31970,8 +31970,8 @@
           "wireName": "create_session",
           "source": {
             "repo": "libtmux/libtmux-julia",
-            "revision": "f3da513be1225d36d5854cd8db5972c01857578e",
-            "extractedRevision": "0e761d353bc0606f69ad87994958d09a92c7f7d1",
+            "revision": "24090035e9586e6664e2179429dffb35240a42a8",
+            "extractedRevision": "24090035e9586e6664e2179429dffb35240a42a8",
             "file": "packages/LibTmuxMCP/src/tools.jl",
             "line": 9
           },
@@ -32121,8 +32121,8 @@
           "wireName": "kill_pane",
           "source": {
             "repo": "libtmux/libtmux-julia",
-            "revision": "f3da513be1225d36d5854cd8db5972c01857578e",
-            "extractedRevision": "0e761d353bc0606f69ad87994958d09a92c7f7d1",
+            "revision": "24090035e9586e6664e2179429dffb35240a42a8",
+            "extractedRevision": "24090035e9586e6664e2179429dffb35240a42a8",
             "file": "packages/LibTmuxMCP/src/tools.jl",
             "line": 7
           },
@@ -32264,8 +32264,8 @@
           "wireName": "list_panes",
           "source": {
             "repo": "libtmux/libtmux-julia",
-            "revision": "f3da513be1225d36d5854cd8db5972c01857578e",
-            "extractedRevision": "0e761d353bc0606f69ad87994958d09a92c7f7d1",
+            "revision": "24090035e9586e6664e2179429dffb35240a42a8",
+            "extractedRevision": "24090035e9586e6664e2179429dffb35240a42a8",
             "file": "packages/LibTmuxMCP/src/tools.jl",
             "line": 2
           },
@@ -32999,8 +32999,8 @@
           "wireName": "paste_text",
           "source": {
             "repo": "libtmux/libtmux-julia",
-            "revision": "f3da513be1225d36d5854cd8db5972c01857578e",
-            "extractedRevision": "0e761d353bc0606f69ad87994958d09a92c7f7d1",
+            "revision": "24090035e9586e6664e2179429dffb35240a42a8",
+            "extractedRevision": "24090035e9586e6664e2179429dffb35240a42a8",
             "file": "packages/LibTmuxMCP/src/tools.jl",
             "line": 5
           },
@@ -33148,8 +33148,8 @@
           "wireName": "resize_pane",
           "source": {
             "repo": "libtmux/libtmux-julia",
-            "revision": "f3da513be1225d36d5854cd8db5972c01857578e",
-            "extractedRevision": "0e761d353bc0606f69ad87994958d09a92c7f7d1",
+            "revision": "24090035e9586e6664e2179429dffb35240a42a8",
+            "extractedRevision": "24090035e9586e6664e2179429dffb35240a42a8",
             "file": "packages/LibTmuxMCP/src/tools.jl",
             "line": 6
           },
@@ -33313,8 +33313,8 @@
           "wireName": "run_operations",
           "source": {
             "repo": "libtmux/libtmux-julia",
-            "revision": "f3da513be1225d36d5854cd8db5972c01857578e",
-            "extractedRevision": "0e761d353bc0606f69ad87994958d09a92c7f7d1",
+            "revision": "24090035e9586e6664e2179429dffb35240a42a8",
+            "extractedRevision": "24090035e9586e6664e2179429dffb35240a42a8",
             "file": "packages/LibTmuxMCP/src/tools.jl",
             "line": 8
           },
@@ -34736,8 +34736,8 @@
           "wireName": "send_keys",
           "source": {
             "repo": "libtmux/libtmux-julia",
-            "revision": "f3da513be1225d36d5854cd8db5972c01857578e",
-            "extractedRevision": "0e761d353bc0606f69ad87994958d09a92c7f7d1",
+            "revision": "24090035e9586e6664e2179429dffb35240a42a8",
+            "extractedRevision": "24090035e9586e6664e2179429dffb35240a42a8",
             "file": "packages/LibTmuxMCP/src/tools.jl",
             "line": 4
           },
@@ -34894,8 +34894,8 @@
           "wireName": "send_keys_and_wait",
           "source": {
             "repo": "libtmux/libtmux-julia",
-            "revision": "f3da513be1225d36d5854cd8db5972c01857578e",
-            "extractedRevision": "0e761d353bc0606f69ad87994958d09a92c7f7d1",
+            "revision": "24090035e9586e6664e2179429dffb35240a42a8",
+            "extractedRevision": "24090035e9586e6664e2179429dffb35240a42a8",
             "file": "packages/LibTmuxMCP/src/tools.jl",
             "line": 12
           },
@@ -35097,8 +35097,8 @@
           "wireName": "teardown_session",
           "source": {
             "repo": "libtmux/libtmux-julia",
-            "revision": "f3da513be1225d36d5854cd8db5972c01857578e",
-            "extractedRevision": "0e761d353bc0606f69ad87994958d09a92c7f7d1",
+            "revision": "24090035e9586e6664e2179429dffb35240a42a8",
+            "extractedRevision": "24090035e9586e6664e2179429dffb35240a42a8",
             "file": "packages/LibTmuxMCP/src/tools.jl",
             "line": 10
           },
@@ -35211,8 +35211,8 @@
           "wireName": "wait_for_text",
           "source": {
             "repo": "libtmux/libtmux-julia",
-            "revision": "f3da513be1225d36d5854cd8db5972c01857578e",
-            "extractedRevision": "0e761d353bc0606f69ad87994958d09a92c7f7d1",
+            "revision": "24090035e9586e6664e2179429dffb35240a42a8",
+            "extractedRevision": "24090035e9586e6664e2179429dffb35240a42a8",
             "file": "packages/LibTmuxMCP/src/tools.jl",
             "line": 11
           },
@@ -35398,8 +35398,8 @@
       "selectable": false,
       "source": "packages/LibTmuxMCP/src",
       "repo": "libtmux/libtmux-julia",
-      "revision": "f3da513be1225d36d5854cd8db5972c01857578e",
-      "extractedRevision": "0e761d353bc0606f69ad87994958d09a92c7f7d1",
+      "revision": "24090035e9586e6664e2179429dffb35240a42a8",
+      "extractedRevision": "24090035e9586e6664e2179429dffb35240a42a8",
       "selection": {
         "mode": "explicit CLI options",
         "tools": "all registered tools via repeated --tool",
@@ -35417,7 +35417,7 @@
         "resourceTemplates": [],
         "serverInfo": {
           "name": "libtmux",
-          "version": "0.1.1"
+          "version": "0.1.2-alpha.1"
         }
       }
     },

@@ -250,7 +250,7 @@ const BAD_RULES = [
     run.reaches = [run.reaches[0], { ...guarded, at: run.reaches[0].at.replace(/:\d+$/, ''), has: ['fence.guarded(snapshot'], within: 'cmd' }]
   }, /java: dispatcher run at .*Server\.java:1221: hop .*Server\.java:1222 is a call of cmd\(1\), which resolves to Server\.cmd at .*Server\.java:765 and Server\.cmd at .*Server\.java:771, and not to Server\.cmd at .*Server\.java:1229/],
   ['a julia send some methods make, with no condition that says so', 'julia', 'conditions.json', (document) => { document.conditions = document.conditions.filter((item) => !(item.symbol === 'LibTmux.capture_bytes' && item.command === 'list-buffers')) },
-    /julia: LibTmux\.capture_bytes list-buffers null: only the ControlConnection methods send it, and 1 other method such as src\/pane_io\.jl:64 do not, so it needs a condition that says when/],
+    /julia: LibTmux\.capture_bytes list-buffers null: only the ControlConnection methods send it, and 1 other method such as src\/pane_io\.jl:99 do not, so it needs a condition that says when/],
   ['a julia receiver condition that cites a signature in place of the bodies', 'julia', 'conditions.json', (document) => {
     for (const item of document.conditions) if (item.symbol === 'LibTmux.get_environment') for (const line of item.evidence) delete line.through
   }, /julia: LibTmux\.get_environment show-environment null: condition cites the body of no method that sends it/],
