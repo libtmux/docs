@@ -3848,7 +3848,7 @@
       "repository": "libtmux/libtmux-swift",
       "versionChecks": [
         {
-          "version": "0.1.0-alpha.6",
+          "version": "0.1.2-alpha.2",
           "source": "libtmux/libtmux-swift:Package.swift",
           "ports": [
             "swift"
@@ -3856,7 +3856,7 @@
           "check": "confirmed"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "swift:libtmux-swift",
         "swift:product:LibTmux",
@@ -3881,7 +3881,7 @@
       "repository": "libtmux/libtmux-swift",
       "versionChecks": [
         {
-          "version": "0.1.0-alpha.6",
+          "version": "0.1.2-alpha.2",
           "source": "libtmux/libtmux-swift:Package.swift",
           "ports": [
             "swift"
@@ -3889,7 +3889,7 @@
           "check": "confirmed"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "swift:target:LibTmux"
       ]
@@ -3908,7 +3908,7 @@
       "repository": "libtmux/libtmux-swift",
       "versionChecks": [
         {
-          "version": "0.1.0-alpha.6",
+          "version": "0.1.2-alpha.2",
           "source": "libtmux/libtmux-swift:Package.swift",
           "ports": [
             "swift"
@@ -3916,7 +3916,7 @@
           "check": "confirmed"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "swift:target:LibTmuxMCP"
       ]
@@ -3935,7 +3935,7 @@
       "repository": "libtmux/libtmux-swift",
       "versionChecks": [
         {
-          "version": "0.1.0-alpha.6",
+          "version": "0.1.2-alpha.2",
           "source": "libtmux/libtmux-swift:Package.swift",
           "ports": [
             "swift"
@@ -3943,7 +3943,7 @@
           "check": "confirmed"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "swift:target:TmuxWorkspace"
       ]

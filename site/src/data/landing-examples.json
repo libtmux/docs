@@ -191,7 +191,7 @@
       "to": "=}",
       "ci": {
         "workflow": ".github/workflows/ci.yml",
-        "command": "swift test --package-path Examples"
+        "command": "scripts/swift_test/swift_test.py --package-path Examples"
       }
     },
     "workspace": {
@@ -201,7 +201,7 @@
       "to": "=}",
       "ci": {
         "workflow": ".github/workflows/ci.yml",
-        "command": "swift test --package-path Examples"
+        "command": "scripts/swift_test/swift_test.py --package-path Examples"
       }
     }
   },

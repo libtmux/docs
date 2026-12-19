@@ -109,12 +109,12 @@ describe('capability pages', () => {
 
   it('distinguishes missing manifests at the documented revision from empty ones', async () => {
     const document = await page()
-    expect(document.body.textContent).toContain('Of the 20 libraries, 8 record a tmux version requirement or workaround')
+    expect(document.body.textContent).toContain('Of the 20 libraries, 9 record a tmux version requirement or workaround')
     expect(document.body.textContent).toContain('Select a linked cell')
     expect(document.querySelector('a[href="#other-libraries"]')).not.toBeNull()
-    expect(document.getElementById('other-libraries')?.textContent).toContain('Swift')
-    expect(document.body.textContent).toMatch(/omit [^.]+Swift[^.]+documented revisions lack/)
-    expect(document.body.textContent).not.toMatch(/omit [^.]*C\+\+[^.]+documented revisions lack/)
+    expect(document.getElementById('other-libraries')?.textContent).toContain('Python')
+    expect(document.body.textContent).toMatch(/omit [^.]*Python[^.]+documented revisions lack/)
+    expect(document.body.textContent).not.toMatch(/omit [^.]*(Swift|C\+\+)[^.]+documented revisions lack/)
     expect(document.body.textContent).toContain('Haskell lists no optional features')
     for (const port of ['Clojure', 'Scala', 'Kotlin', 'F#']) expect(document.body.textContent).toContain(port)
   })

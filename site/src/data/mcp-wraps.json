@@ -267,7 +267,7 @@
   },
   "swift": {
     "repo": "libtmux/libtmux-swift",
-    "revision": "7993e7044347629b08020e9b02ae8bcffa0e5898",
+    "revision": "40445ac187aa014ad6ad2308687475dd34806910",
     "tools": {
       "capture_pane": { "call": "Server.captureRange(_:startingAt:endingAt:joiningWrappedLines:maximumLines:)", "source": "Sources/LibTmuxMCP/CapabilityHandlers.swift:344" },
       "clear_pane_scrollback": { "call": "Server.clearHistory(_:)", "source": "Sources/LibTmuxMCP/CapabilityHandlers.swift:793" },
@@ -280,7 +280,7 @@
       "list_sessions": { "call": "Server.sessions()", "source": "Sources/LibTmuxMCP/CapabilityHandlers.swift:224" },
       "list_windows": { "call": "Server.snapshot()", "source": "Sources/LibTmuxMCP/CapabilityHandlers.swift:230" },
       "move_window": { "call": "Server.move(_:to:at:)", "source": "Sources/LibTmuxMCP/CapabilityHandlers.swift:532" },
-      "paste_text": { "call": "Server.paste(buffer:into:)", "source": "Sources/LibTmuxMCP/ToolsDriving.swift:49" },
+      "paste_text": { "call": "Server.paste(buffer:into:)", "source": "Sources/LibTmuxMCP/ToolsDriving.swift:51" },
       "rename_session": { "call": "Server.rename(_:to:)", "source": "Sources/LibTmuxMCP/CapabilityHandlers.swift:472" },
       "rename_window": { "call": "Server.rename(_:to:)", "source": "Sources/LibTmuxMCP/CapabilityHandlers.swift:480" },
       "respawn_pane": { "call": "Server.respawn(_:running:killingExisting:startDirectory:)", "source": "Sources/LibTmuxMCP/CapabilityHandlers.swift:764" },

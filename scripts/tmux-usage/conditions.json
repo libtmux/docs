@@ -422,9 +422,30 @@
           ]
         },
         {
-          "at": "Sources/LibTmux/Mutations.swift:71",
+          "at": "Sources/LibTmux/Mutations.swift:72",
           "has": [
             "expectSuccess("
+          ]
+        }
+      ]
+    },
+    {
+      "port": "swift",
+      "symbol": "Server.breakPane(_:from:named:)",
+      "command": "list-windows",
+      "scope": "server",
+      "when": "break-pane prints no window ID",
+      "evidence": [
+        {
+          "at": "Sources/LibTmux/Creation.swift",
+          "has": [
+            "if reply.standardOutput.isEmpty, let reread { return try await reread() }"
+          ]
+        },
+        {
+          "at": "Sources/LibTmux/Navigation.swift",
+          "has": [
+            "let rows = try await self.windowListingRows()"
           ]
         }
       ]

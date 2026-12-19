@@ -149,6 +149,7 @@
   {"port":"swift","symbol":"ProgressReporter","literal":"notifications/progress","word":"notifications","target":"ControlSession.notifications"},
   {"port":"swift","symbol":"Server.clients(where:)","literal":"expression","word":"expression","target":"RelationQuery.expression"},
   {"port":"swift","symbol":"Server.format(_:for:)","literal":"target","word":"target","target":"WindowLink.target"},
+  {"port":"swift","symbol":"Server.killServer()","literal":"server exited unexpectedly","word":"server","target":"OptionScope.server"},
   {"port":"swift","symbol":"Server.newSession(named:startDirectory:windowName:width:height:environment:shell:)","literal":"shell","word":"shell","target":"PanePlan.shell"},
   {"port":"swift","symbol":"Server.newWindow(in:named:startDirectory:at:environment:shell:)","literal":"shell","word":"shell","target":"PanePlan.shell"},
   {"port":"swift","symbol":"Server.panes(where:)","literal":"expression","word":"expression","target":"RelationQuery.expression"},
