@@ -1732,8 +1732,8 @@
     },
     {
       "sourceRepository": "libtmux/libtmux-java",
-      "sourceRevision": "941f2162062b6d118c68b7d1c23417e0d2cea124",
-      "sourceTree": "7d2f3dc40377daae080643b19333d173036331fb",
+      "sourceRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+      "sourceTree": "b48616cc996635595807ce10eb1ecb2c397265bb",
       "port": "clojure",
       "page": "home",
       "files": [
@@ -1749,7 +1749,7 @@
         }
       ],
       "shellRecipe": [
-        "git clone \\\n  --branch master \\\n  --single-branch \\\n  https://github.com/libtmux/libtmux-java libtmux-source && \\\n  git -C libtmux-source checkout --detach 941f2162062b6d118c68b7d1c23417e0d2cea124 && \\\n  (cd libtmux-source && ./gradlew \\\n    :libtmux:publishToMavenLocal \\\n    :libtmux-clojure:publishToMavenLocal \\\n    --max-workers=1 \\\n    --console=plain \\\n    \"-Dmaven.repo.local=$PWD/../m2\")",
+        "git clone \\\n  --branch master \\\n  --single-branch \\\n  https://github.com/libtmux/libtmux-java libtmux-source && \\\n  git -C libtmux-source checkout --detach 3e49ab7c45af49f3e4af20b44160807cee83445f && \\\n  (cd libtmux-source && ./gradlew \\\n    :libtmux:publishToMavenLocal \\\n    :libtmux-clojure:publishToMavenLocal \\\n    --max-workers=1 \\\n    --console=plain \\\n    \"-Dmaven.repo.local=$PWD/../m2\")",
         "clojure -J-Dclojure.main.report=stderr -M quickstart.clj"
       ],
       "expectedOutputs": [
