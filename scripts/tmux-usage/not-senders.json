@@ -4076,13 +4076,13 @@
           ]
         },
         {
-          "at": "packages/libtmux/src/types.ts:1954",
+          "at": "packages/libtmux/src/types.ts:1959",
           "has": [
             "close(): Promise<void>"
           ]
         },
         {
-          "at": "packages/libtmux/src/types.ts:2003",
+          "at": "packages/libtmux/src/types.ts:2008",
           "has": [
             "waitFor("
           ]
@@ -4255,7 +4255,7 @@
           ]
         },
         {
-          "at": "packages/libtmux/src/types.ts:739",
+          "at": "packages/libtmux/src/types.ts:745",
           "has": [
             "readonly append?: boolean"
           ]
@@ -4388,7 +4388,7 @@
           ]
         },
         {
-          "at": "packages/libtmux/src/types.ts:748",
+          "at": "packages/libtmux/src/types.ts:754",
           "has": [
             "readonly append?: boolean"
           ]
@@ -4411,7 +4411,7 @@
           ]
         },
         {
-          "at": "packages/libtmux/src/types.ts:501",
+          "at": "packages/libtmux/src/types.ts:504",
           "has": [
             "readonly append?: boolean"
           ]
@@ -4549,7 +4549,7 @@
           ]
         },
         {
-          "at": "packages/libtmux/src/types.ts:1132",
+          "at": "packages/libtmux/src/types.ts:1141",
           "has": [
             "close(): Promise<void>;"
           ]
@@ -4664,18 +4664,18 @@
       "commands": [
         "run-shell"
       ],
-      "in": "packages/libtmux/src/shell-command.ts",
+      "in": "packages/libtmux/src/shell_command.ts",
       "kind": "other-command",
       "why": "runFramedShellCommand types a framed shell command into a pane through its driver, and sends no run-shell.",
       "evidence": [
         {
-          "at": "packages/libtmux/src/shell-command.ts",
+          "at": "packages/libtmux/src/shell_command.ts",
           "has": [
             "await driver.dispatch(target, line, request());"
           ]
         },
         {
-          "at": "packages/libtmux/src/shell-command.ts",
+          "at": "packages/libtmux/src/shell_command.ts",
           "has": [
             "readonly dispatch: (pane: Pane, line: string, options: CommandOptions) => Promise<void>;"
           ]

@@ -32,7 +32,6 @@ const UNCLAIMED_KEBAB = [
   'rs global-session', 'rs global-window', 'rs main-horizontal', 'rs pane-command-started', 'rs pane-mode-entered', 'rs pane-mode-exited',
   'rs pane-prompt-closed', 'rs pane-scrollbars-timeout', 'rs pane-shell-prompt', 'rs pause-after', 'rs switch-mode-match-style',
   'rs tree-mode', 'rs tree-mode-border-style', 'rs tree-mode-selection-style', 'rs window-closed',
-  'ts pane-command-finished',
 ]
 
 interface Link { text: string; href: string; offset: number; kind?: string; symbol?: ApiSymbol }
@@ -186,9 +185,7 @@ function compareProse() {
 
 /** The links that are real and that the guard still loses, and why. Each key is `port symbol literal word`. */
 const KNOWN_LOSSES: Record<string, string> = {
-  'ts server.Server.run input input': 'run takes RunOptions, which extends SpawnOptions through Omit, and the TypeScript model records no extends',
   'ts server.Server.run keep keep': 'run takes RunOptions, which extends SpawnOptions through Omit, and the TypeScript model records no extends',
-  'ts types.RunOptions.separateStderr input input': 'RunOptions extends SpawnOptions through Omit and the sentence names its input option; the TypeScript model records no extends',
   'ts program.Program keep keep': 'Program is what spawn returns for SpawnOptions, whose keep option the sentence names; the model relates a class to no option type',
   'ts types.ProgramPlacement from from': 'ProgramPlacement is the placement a SpawnOptions carries, and the summary names its from option; the model relates an alias to no option type',
   'ts common.LogicalRef kind kind': 'LogicalRef is a union of types that extend LogicalRefBase, which declares kind, and the TypeScript model records no extends: nothing relates the alias to the base type',
@@ -203,7 +200,7 @@ const KNOWN_LOSSES: Record<string, string> = {
   'cxx libtmux::ExecutorOptions refuses refuses': 'ServerCapabilities::refuses, reached through Server::capabilities(), which the same sentence names in another literal with no argument to say it is called',
   'cxx libtmux::ExecutorOptions supports supports': 'ServerCapabilities::supports, reached through Server::capabilities(), which the same sentence names in another literal with no argument to say it is called',
   'ts capabilities.tmuxCatalogue since since': 'tmuxCatalogue gives back a TmuxCatalogue whose entries are TmuxCatalogueEntry values, which declare since; a page is related to the types its result holds only when they are enumerations',
-  'ts shell-command.runFramedShellCommand settled settled': 'runFramedShellCommand resolves to FramedResult, an intersection with FramedSettlement, which declares settled; the model relates the page to the alias and not to the types it joins',
+  'ts shell_command.runFramedShellCommand settled settled': 'runFramedShellCommand resolves to FramedResult, an intersection with FramedSettlement, which declares settled; the model relates the page to the alias and not to the types it joins',
   'cxx libtmux::Pane missing missing': "FailureKind::missing, the kind of the CommandFailure that expand() returns, which the same sentence names in another literal; the model relates no member's result to the class that declares it",
   'cxx libtmux::Session missing missing': "FailureKind::missing, the kind of the CommandFailure that expand() returns, which the same sentence names in another literal; the model relates no member's result to the class that declares it",
   'cxx libtmux::Window missing missing': "FailureKind::missing, the kind of the CommandFailure that expand() returns, which the same sentence names in another literal; the model relates no member's result to the class that declares it",

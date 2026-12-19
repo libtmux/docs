@@ -227,35 +227,35 @@
     },
     "ts": {
       "repo": "libtmux/libtmux-ts",
-      "revision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
+      "revision": "4739ae12ee6538429c0999ade354fe021e5594c8",
       "distributions": [
         {
           "name": "@libtmux/mcp",
-          "version": "0.1.8",
+          "version": "0.1.9",
           "manifest": "packages/mcp/package.json",
           "repo": "libtmux/libtmux-ts",
-          "revision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4"
+          "revision": "4739ae12ee6538429c0999ade354fe021e5594c8"
         },
         {
           "name": "@libtmux/workspace",
-          "version": "0.1.8",
+          "version": "0.1.9",
           "manifest": "packages/workspace/package.json",
           "repo": "libtmux/libtmux-ts",
-          "revision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4"
+          "revision": "4739ae12ee6538429c0999ade354fe021e5594c8"
         },
         {
           "name": "@libtmux/workspace-cli",
-          "version": "0.1.8",
+          "version": "0.1.9",
           "manifest": "packages/workspace-cli/package.json",
           "repo": "libtmux/libtmux-ts",
-          "revision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4"
+          "revision": "4739ae12ee6538429c0999ade354fe021e5594c8"
         },
         {
           "name": "libtmux",
-          "version": "0.1.8",
+          "version": "0.1.9",
           "manifest": "packages/libtmux/package.json",
           "repo": "libtmux/libtmux-ts",
-          "revision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4"
+          "revision": "4739ae12ee6538429c0999ade354fe021e5594c8"
         }
       ],
       "units": []

@@ -1614,7 +1614,7 @@
     },
     "ts": {
       "repo": "libtmux/libtmux-ts",
-      "revision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
+      "revision": "4739ae12ee6538429c0999ade354fe021e5594c8",
       "floor": {
         "minimum": "3.3a"
       },
