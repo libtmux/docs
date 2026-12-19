@@ -325,7 +325,7 @@ is false. An uncaptured relation matches none of those quantifiers. Check
 `Session.Windows()` when missing relations should be an application error.
 
 The program checks all three quantifiers against the captured hierarchy.
-It then sends a [`TmuxFilter`](../../reference/tmux-tmuxfilter/) to
+It then sends a `TmuxFilter` to
 [`Server.SearchSessions`](../../reference/tmux-server-searchsessions/).
 That expression runs inside tmux and returns only session records. It does
 not capture their windows, so treating the result as a session with no

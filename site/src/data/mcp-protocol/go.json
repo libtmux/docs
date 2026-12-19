@@ -1,23 +1,183 @@
 {
   "generated": "scripts/gen-mcp-protocol.mjs",
   "repo": "libtmux/libtmux-go",
-  "revision": "f59af95c257c8c1ebaed14d79be61e4a24777f01",
+  "revision": "3d8b11604468cec07c029775e6cdc8126161bd6d",
   "selection": {
     "LIBTMUX_TOOLSETS": "inspect,manage,execute,teardown"
   },
   "protocol": {
     "capabilities": {
       "logging": {},
-      "resources": {
+      "prompts": {
         "listChanged": true
+      },
+      "resources": {
+        "listChanged": true,
+        "subscribe": true
       },
       "tools": {
         "listChanged": true
       }
     },
-    "prompts": [],
+    "prompts": [
+      {
+        "_meta": {
+          "com.git-pull.libtmux-mcp/prompt": {
+            "arguments": [
+              {
+                "description": "name for the new session",
+                "name": "session_name",
+                "required": true
+              },
+              {
+                "description": "command for the logs pane; defaults to watch -n 1 date",
+                "name": "log_command",
+                "required": false
+              }
+            ],
+            "description": "Create a three-pane session: editor on top, shell bottom-left, logs bottom-right.",
+            "name": "build_dev_workspace",
+            "requiresTools": [
+              "create_session",
+              "split_window",
+              "send_keys"
+            ],
+            "title": "Build a development workspace"
+          }
+        },
+        "arguments": [
+          {
+            "description": "name for the new session",
+            "name": "session_name",
+            "required": true
+          },
+          {
+            "description": "command for the logs pane; defaults to watch -n 1 date",
+            "name": "log_command"
+          }
+        ],
+        "description": "Create a three-pane session: editor on top, shell bottom-left, logs bottom-right.",
+        "name": "build_dev_workspace",
+        "title": "Build a development workspace"
+      },
+      {
+        "_meta": {
+          "com.git-pull.libtmux-mcp/prompt": {
+            "arguments": [
+              {
+                "description": "the pane to diagnose, such as %1",
+                "name": "pane_id",
+                "required": true
+              }
+            ],
+            "description": "Gather pane context and propose a root-cause hypothesis without running anything.",
+            "name": "diagnose_failing_pane",
+            "requiresTools": [
+              "snapshot_pane",
+              "capture_since"
+            ],
+            "title": "Diagnose a failing pane"
+          }
+        },
+        "arguments": [
+          {
+            "description": "the pane to diagnose, such as %1",
+            "name": "pane_id",
+            "required": true
+          }
+        ],
+        "description": "Gather pane context and propose a root-cause hypothesis without running anything.",
+        "name": "diagnose_failing_pane",
+        "title": "Diagnose a failing pane"
+      },
+      {
+        "_meta": {
+          "com.git-pull.libtmux-mcp/prompt": {
+            "arguments": [
+              {
+                "description": "the target pane, such as %1",
+                "name": "pane_id",
+                "required": true
+              }
+            ],
+            "description": "Send C-c to a pane and verify the shell prompt came back.",
+            "name": "interrupt_gracefully",
+            "requiresTools": [
+              "get_pane_info",
+              "send_keys",
+              "wait_for_text"
+            ],
+            "title": "Interrupt a command gracefully"
+          }
+        },
+        "arguments": [
+          {
+            "description": "the target pane, such as %1",
+            "name": "pane_id",
+            "required": true
+          }
+        ],
+        "description": "Send C-c to a pane and verify the shell prompt came back.",
+        "name": "interrupt_gracefully",
+        "title": "Interrupt a command gracefully"
+      },
+      {
+        "_meta": {
+          "com.git-pull.libtmux-mcp/prompt": {
+            "arguments": [
+              {
+                "description": "the shell command to run",
+                "name": "command",
+                "required": true
+              },
+              {
+                "description": "the target pane, such as %1",
+                "name": "pane_id",
+                "required": true
+              },
+              {
+                "description": "seconds to wait for completion; defaults to 60",
+                "name": "timeout",
+                "required": false
+              }
+            ],
+            "description": "Run one shell command in a pane, wait for it to finish, and read its exit status.",
+            "name": "run_and_wait",
+            "requiresTools": [
+              "run_shell_command"
+            ],
+            "title": "Run a command and wait"
+          }
+        },
+        "arguments": [
+          {
+            "description": "the shell command to run",
+            "name": "command",
+            "required": true
+          },
+          {
+            "description": "the target pane, such as %1",
+            "name": "pane_id",
+            "required": true
+          },
+          {
+            "description": "seconds to wait for completion; defaults to 60",
+            "name": "timeout"
+          }
+        ],
+        "description": "Run one shell command in a pane, wait for it to finish, and read its exit status.",
+        "name": "run_and_wait",
+        "title": "Run a command and wait"
+      }
+    ],
     "protocolVersion": "2025-11-25",
     "resources": [
+      {
+        "description": "Every session on the pinned server, as list_sessions returns it.",
+        "mimeType": "application/json",
+        "name": "sessions",
+        "uri": "tmux://sessions"
+      },
       {
         "description": "The selected socket, effective tools, schemas, input literalization, and aggregate authority.",
         "mimeType": "application/json",
@@ -26,529 +186,113 @@
         "uri": "tmux://capabilities"
       }
     ],
-    "resourceTemplates": [],
+    "resourceTemplates": [
+      {
+        "description": "One pane, as get_pane_info returns it. The id is the pane id, percent-encoded: %1 is %251.",
+        "mimeType": "application/json",
+        "name": "pane",
+        "uriTemplate": "tmux://panes/{pane_id}"
+      },
+      {
+        "description": "The visible screen of one pane, as capture_pane returns it. Subscribable on tmux 3.7 and newer; terminal output, so it may hold secrets and untrusted text.",
+        "mimeType": "text/plain",
+        "name": "pane content",
+        "uriTemplate": "tmux://panes/{pane_id}/content"
+      },
+      {
+        "description": "One session, as get_session_info returns it. The id is the session id, percent-encoded: $1 is %241.",
+        "mimeType": "application/json",
+        "name": "session",
+        "uriTemplate": "tmux://sessions/{session_id}"
+      },
+      {
+        "description": "One window, as get_window_info returns it. The id is the window id, percent-encoded: @1 is %401.",
+        "mimeType": "application/json",
+        "name": "window",
+        "uriTemplate": "tmux://windows/{window_id}"
+      }
+    ],
     "serverInfo": {
       "name": "libtmux",
-      "version": "v0.1.3-0.20261103072713-f59af95c257c"
+      "version": "v0.2.1-0.20261217091237-3d8b11604468"
     },
     "tools": [
       {
         "_meta": {
           "com.git-pull.libtmux-mcp/capability": {
             "amplifiesFutureInput": false,
-            "annotations": {
-              "destructiveHint": true,
-              "idempotentHint": false,
-              "openWorldHint": true,
-              "readOnlyHint": false
+            "inputLiteralization": {
+              "name": "double-hash-once"
             },
-            "description": "Read pane output; accepts no client-supplied executable input. Returned content may be sensitive or untrusted. Calls up to sixteen eligible inspect tools serially; inner tools receive no separate approval. Retained rows contain full nested envelopes, oversized results are marked resultTruncated, and the complete JSON-RPC response is at most 1,000,000 bytes.",
+            "mayExposeSecrets": false,
+            "mayReturnUntrustedContent": true,
+            "nestedAuthority": null,
+            "outputClasses": [
+              "tmux-metadata"
+            ],
+            "processReach": "none",
+            "tmuxEffects": [
+              "observe",
+              "change"
+            ],
+            "toolset": "manage"
+          }
+        },
+        "annotations": {
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": false,
+          "readOnlyHint": false,
+          "title": "Break a pane out"
+        },
+        "description": "Change tmux state; no client-supplied executable input. Moves a pane into a new window of its own session, keeping its process; tmux 3.7 needs a name.",
+        "inputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "attach": {
+              "description": "make the new window current",
+              "type": "boolean"
+            },
+            "name": {
+              "description": "the new window's literal name; required on tmux 3.7",
+              "type": "string"
+            },
+            "pane_id": {
+              "description": "the pane id to move into a new window, such as %1",
+              "type": "string"
+            }
+          },
+          "required": [
+            "pane_id"
+          ],
+          "type": "object"
+        },
+        "name": "break_pane",
+        "outputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "sessionId": {
+              "type": "string"
+            },
+            "windowId": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "windowId",
+            "sessionId"
+          ],
+          "type": "object"
+        },
+        "title": "Break a pane out"
+      },
+      {
+        "_meta": {
+          "com.git-pull.libtmux-mcp/capability": {
+            "amplifiesFutureInput": false,
             "inputLiteralization": {},
-            "inputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "on_error": {
-                  "description": "stop or continue; defaults to stop",
-                  "enum": [
-                    "stop",
-                    "continue"
-                  ],
-                  "type": "string"
-                },
-                "operations": {
-                  "description": "up to sixteen inspect operations",
-                  "items": {
-                    "oneOf": [
-                      {
-                        "additionalProperties": false,
-                        "properties": {
-                          "arguments": {
-                            "additionalProperties": false,
-                            "type": "object"
-                          },
-                          "tool": {
-                            "const": "list_sessions",
-                            "type": "string"
-                          }
-                        },
-                        "required": [
-                          "tool"
-                        ],
-                        "type": "object"
-                      },
-                      {
-                        "additionalProperties": false,
-                        "properties": {
-                          "arguments": {
-                            "additionalProperties": false,
-                            "properties": {
-                              "session": {
-                                "description": "only windows in this session name",
-                                "type": "string"
-                              }
-                            },
-                            "type": "object"
-                          },
-                          "tool": {
-                            "const": "list_windows",
-                            "type": "string"
-                          }
-                        },
-                        "required": [
-                          "tool"
-                        ],
-                        "type": "object"
-                      },
-                      {
-                        "additionalProperties": false,
-                        "properties": {
-                          "arguments": {
-                            "additionalProperties": false,
-                            "type": "object"
-                          },
-                          "tool": {
-                            "const": "list_panes",
-                            "type": "string"
-                          }
-                        },
-                        "required": [
-                          "tool"
-                        ],
-                        "type": "object"
-                      },
-                      {
-                        "additionalProperties": false,
-                        "properties": {
-                          "arguments": {
-                            "additionalProperties": false,
-                            "type": "object"
-                          },
-                          "tool": {
-                            "const": "get_server_info",
-                            "type": "string"
-                          }
-                        },
-                        "required": [
-                          "tool"
-                        ],
-                        "type": "object"
-                      },
-                      {
-                        "additionalProperties": false,
-                        "properties": {
-                          "arguments": {
-                            "additionalProperties": false,
-                            "properties": {
-                              "session_id": {
-                                "description": "the session id, such as $1",
-                                "type": "string"
-                              }
-                            },
-                            "required": [
-                              "session_id"
-                            ],
-                            "type": "object"
-                          },
-                          "tool": {
-                            "const": "get_session_info",
-                            "type": "string"
-                          }
-                        },
-                        "required": [
-                          "tool"
-                        ],
-                        "type": "object"
-                      },
-                      {
-                        "additionalProperties": false,
-                        "properties": {
-                          "arguments": {
-                            "additionalProperties": false,
-                            "properties": {
-                              "window_id": {
-                                "description": "the window id, such as @1",
-                                "type": "string"
-                              }
-                            },
-                            "required": [
-                              "window_id"
-                            ],
-                            "type": "object"
-                          },
-                          "tool": {
-                            "const": "get_window_info",
-                            "type": "string"
-                          }
-                        },
-                        "required": [
-                          "tool"
-                        ],
-                        "type": "object"
-                      },
-                      {
-                        "additionalProperties": false,
-                        "properties": {
-                          "arguments": {
-                            "additionalProperties": false,
-                            "properties": {
-                              "pane_id": {
-                                "description": "the pane id, such as %1",
-                                "type": "string"
-                              }
-                            },
-                            "required": [
-                              "pane_id"
-                            ],
-                            "type": "object"
-                          },
-                          "tool": {
-                            "const": "get_pane_info",
-                            "type": "string"
-                          }
-                        },
-                        "required": [
-                          "tool"
-                        ],
-                        "type": "object"
-                      },
-                      {
-                        "additionalProperties": false,
-                        "properties": {
-                          "arguments": {
-                            "additionalProperties": false,
-                            "properties": {
-                              "history": {
-                                "description": "include scrollback as well as the visible screen",
-                                "type": "boolean"
-                              },
-                              "max_lines": {
-                                "description": "maximum lines, keeping the newest",
-                                "type": "integer"
-                              },
-                              "pane_id": {
-                                "description": "the pane id, such as %1",
-                                "type": "string"
-                              }
-                            },
-                            "required": [
-                              "pane_id"
-                            ],
-                            "type": "object"
-                          },
-                          "tool": {
-                            "const": "capture_pane",
-                            "type": "string"
-                          }
-                        },
-                        "required": [
-                          "tool"
-                        ],
-                        "type": "object"
-                      },
-                      {
-                        "additionalProperties": false,
-                        "properties": {
-                          "arguments": {
-                            "additionalProperties": false,
-                            "properties": {
-                              "cursor": {
-                                "description": "a cursor returned by an earlier capture",
-                                "type": "string"
-                              },
-                              "max_lines": {
-                                "description": "maximum new lines, keeping the newest",
-                                "type": "integer"
-                              },
-                              "pane_id": {
-                                "description": "the pane id, such as %1",
-                                "type": "string"
-                              }
-                            },
-                            "required": [
-                              "pane_id"
-                            ],
-                            "type": "object"
-                          },
-                          "tool": {
-                            "const": "capture_since",
-                            "type": "string"
-                          }
-                        },
-                        "required": [
-                          "tool"
-                        ],
-                        "type": "object"
-                      },
-                      {
-                        "additionalProperties": false,
-                        "properties": {
-                          "arguments": {
-                            "additionalProperties": false,
-                            "properties": {
-                              "history": {
-                                "description": "include scrollback as well as the visible screen",
-                                "type": "boolean"
-                              },
-                              "max_lines": {
-                                "description": "maximum lines, keeping the newest",
-                                "type": "integer"
-                              },
-                              "pane_id": {
-                                "description": "the pane id, such as %1",
-                                "type": "string"
-                              }
-                            },
-                            "required": [
-                              "pane_id"
-                            ],
-                            "type": "object"
-                          },
-                          "tool": {
-                            "const": "snapshot_pane",
-                            "type": "string"
-                          }
-                        },
-                        "required": [
-                          "tool"
-                        ],
-                        "type": "object"
-                      },
-                      {
-                        "additionalProperties": false,
-                        "properties": {
-                          "arguments": {
-                            "additionalProperties": false,
-                            "properties": {
-                              "max_lines": {
-                                "description": "maximum matching panes to return",
-                                "maximum": 200,
-                                "type": "integer"
-                              },
-                              "max_matches_per_pane": {
-                                "description": "maximum matching lines per pane",
-                                "maximum": 200,
-                                "type": "integer"
-                              },
-                              "pattern": {
-                                "description": "bounded text or regular expression to search for",
-                                "maxLength": 4096,
-                                "type": "string"
-                              },
-                              "regex": {
-                                "description": "treat pattern as a regular expression",
-                                "type": "boolean"
-                              }
-                            },
-                            "required": [
-                              "pattern"
-                            ],
-                            "type": "object"
-                          },
-                          "tool": {
-                            "const": "search_panes",
-                            "type": "string"
-                          }
-                        },
-                        "required": [
-                          "tool"
-                        ],
-                        "type": "object"
-                      },
-                      {
-                        "additionalProperties": false,
-                        "properties": {
-                          "arguments": {
-                            "additionalProperties": false,
-                            "properties": {
-                              "position": {
-                                "description": "top-left, top-right, bottom-left, or bottom-right",
-                                "enum": [
-                                  "top-left",
-                                  "top-right",
-                                  "bottom-left",
-                                  "bottom-right"
-                                ],
-                                "type": "string"
-                              },
-                              "window_id": {
-                                "description": "the window id, such as @1",
-                                "type": "string"
-                              }
-                            },
-                            "required": [
-                              "window_id",
-                              "position"
-                            ],
-                            "type": "object"
-                          },
-                          "tool": {
-                            "const": "find_pane_by_position",
-                            "type": "string"
-                          }
-                        },
-                        "required": [
-                          "tool"
-                        ],
-                        "type": "object"
-                      },
-                      {
-                        "additionalProperties": false,
-                        "properties": {
-                          "arguments": {
-                            "additionalProperties": false,
-                            "properties": {
-                              "names": {
-                                "description": "variable names matching [A-Za-z][A-Za-z0-9_]*",
-                                "items": {
-                                  "type": "string"
-                                },
-                                "type": [
-                                  "null",
-                                  "array"
-                                ]
-                              }
-                            },
-                            "required": [
-                              "names"
-                            ],
-                            "type": "object"
-                          },
-                          "tool": {
-                            "const": "get_tmux_variables",
-                            "type": "string"
-                          }
-                        },
-                        "required": [
-                          "tool"
-                        ],
-                        "type": "object"
-                      },
-                      {
-                        "additionalProperties": false,
-                        "properties": {
-                          "arguments": {
-                            "additionalProperties": false,
-                            "properties": {
-                              "effective": {
-                                "description": "include an inherited value",
-                                "type": "boolean"
-                              },
-                              "name": {
-                                "description": "the exact option name",
-                                "type": "string"
-                              },
-                              "scope": {
-                                "description": "global, server, session, window, or pane",
-                                "enum": [
-                                  "",
-                                  "global",
-                                  "server",
-                                  "session",
-                                  "window",
-                                  "pane"
-                                ],
-                                "type": "string"
-                              },
-                              "target": {
-                                "description": "the target required by session, window, and pane scopes",
-                                "type": "string"
-                              }
-                            },
-                            "required": [
-                              "name"
-                            ],
-                            "type": "object"
-                          },
-                          "tool": {
-                            "const": "show_option",
-                            "type": "string"
-                          }
-                        },
-                        "required": [
-                          "tool"
-                        ],
-                        "type": "object"
-                      },
-                      {
-                        "additionalProperties": false,
-                        "properties": {
-                          "arguments": {
-                            "additionalProperties": false,
-                            "properties": {
-                              "session": {
-                                "description": "a session name; omit for the only session",
-                                "type": "string"
-                              }
-                            },
-                            "type": "object"
-                          },
-                          "tool": {
-                            "const": "show_environment",
-                            "type": "string"
-                          }
-                        },
-                        "required": [
-                          "tool"
-                        ],
-                        "type": "object"
-                      },
-                      {
-                        "additionalProperties": false,
-                        "properties": {
-                          "arguments": {
-                            "additionalProperties": false,
-                            "properties": {
-                              "name": {
-                                "description": "one hook name; omit to read all hooks in the scope",
-                                "type": "string"
-                              },
-                              "scope": {
-                                "description": "global, server, session, window, or pane",
-                                "enum": [
-                                  "",
-                                  "global",
-                                  "server",
-                                  "session",
-                                  "window",
-                                  "pane"
-                                ],
-                                "type": "string"
-                              },
-                              "target": {
-                                "description": "the target required by session, window, and pane scopes",
-                                "type": "string"
-                              }
-                            },
-                            "type": "object"
-                          },
-                          "tool": {
-                            "const": "show_hooks",
-                            "type": "string"
-                          }
-                        },
-                        "required": [
-                          "tool"
-                        ],
-                        "type": "object"
-                      }
-                    ]
-                  },
-                  "maxItems": 16,
-                  "minItems": 1,
-                  "type": [
-                    "null",
-                    "array"
-                  ]
-                }
-              },
-              "required": [
-                "operations"
-              ],
-              "type": "object"
-            },
             "mayExposeSecrets": true,
             "mayReturnUntrustedContent": true,
-            "name": "call_read_tools_batch",
             "nestedAuthority": [
               "list_sessions",
               "list_windows",
@@ -573,82 +317,7 @@
               "process-environment",
               "configured-command"
             ],
-            "outputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "failed": {
-                  "type": "integer"
-                },
-                "onError": {
-                  "type": "string"
-                },
-                "results": {
-                  "items": {
-                    "additionalProperties": false,
-                    "properties": {
-                      "error": {
-                        "type": [
-                          "null",
-                          "string"
-                        ]
-                      },
-                      "index": {
-                        "type": "integer"
-                      },
-                      "result": true,
-                      "resultTruncated": {
-                        "type": "boolean"
-                      },
-                      "success": {
-                        "type": "boolean"
-                      },
-                      "tool": {
-                        "type": "string"
-                      }
-                    },
-                    "required": [
-                      "index",
-                      "tool",
-                      "success",
-                      "error",
-                      "result",
-                      "resultTruncated"
-                    ],
-                    "type": "object"
-                  },
-                  "type": [
-                    "array"
-                  ]
-                },
-                "stoppedAt": {
-                  "type": [
-                    "null",
-                    "integer"
-                  ]
-                },
-                "succeeded": {
-                  "type": "integer"
-                },
-                "truncated": {
-                  "type": "boolean"
-                },
-                "truncatedBytes": {
-                  "type": "integer"
-                }
-              },
-              "required": [
-                "results",
-                "onError",
-                "succeeded",
-                "failed",
-                "stoppedAt",
-                "truncated",
-                "truncatedBytes"
-              ],
-              "type": "object"
-            },
             "processReach": "none",
-            "title": "Call read tools in a batch",
             "tmuxEffects": [
               "observe"
             ],
@@ -656,8 +325,10 @@
           }
         },
         "annotations": {
-          "destructiveHint": true,
-          "openWorldHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false,
+          "readOnlyHint": true,
           "title": "Call read tools in a batch"
         },
         "description": "Read pane output; accepts no client-supplied executable input. Returned content may be sensitive or untrusted. Calls up to sixteen eligible inspect tools serially; inner tools receive no separate approval. Retained rows contain full nested envelopes, oversized results are marked resultTruncated, and the complete JSON-RPC response is at most 1,000,000 bytes.",
@@ -681,6 +352,12 @@
                     "properties": {
                       "arguments": {
                         "additionalProperties": false,
+                        "properties": {
+                          "name": {
+                            "description": "only sessions with this exact name",
+                            "type": "string"
+                          }
+                        },
                         "type": "object"
                       },
                       "tool": {
@@ -702,6 +379,10 @@
                           "session": {
                             "description": "only windows in this session name",
                             "type": "string"
+                          },
+                          "session_id": {
+                            "description": "only windows in this session id, such as $1",
+                            "type": "string"
                           }
                         },
                         "type": "object"
@@ -721,6 +402,16 @@
                     "properties": {
                       "arguments": {
                         "additionalProperties": false,
+                        "properties": {
+                          "session_id": {
+                            "description": "only panes in this session id, such as $1",
+                            "type": "string"
+                          },
+                          "window_id": {
+                            "description": "only panes in this window id, such as @1",
+                            "type": "string"
+                          }
+                        },
                         "type": "object"
                       },
                       "tool": {
@@ -845,6 +536,10 @@
                           "pane_id": {
                             "description": "the pane id, such as %1",
                             "type": "string"
+                          },
+                          "styles": {
+                            "description": "return terminal colour and attribute escape sequences raw in the lines; off by default",
+                            "type": "boolean"
                           }
                         },
                         "required": [
@@ -913,6 +608,10 @@
                           "pane_id": {
                             "description": "the pane id, such as %1",
                             "type": "string"
+                          },
+                          "styles": {
+                            "description": "return terminal colour and attribute escape sequences raw in the lines; off by default",
+                            "type": "boolean"
                           }
                         },
                         "required": [
@@ -1095,6 +794,10 @@
                           "session": {
                             "description": "a session name; omit for the only session",
                             "type": "string"
+                          },
+                          "session_id": {
+                            "description": "a session id, such as $1; omit for the only session",
+                            "type": "string"
                           }
                         },
                         "type": "object"
@@ -1244,75 +947,15 @@
         "_meta": {
           "com.git-pull.libtmux-mcp/capability": {
             "amplifiesFutureInput": false,
-            "annotations": {
-              "destructiveHint": true,
-              "idempotentHint": false,
-              "openWorldHint": true,
-              "readOnlyHint": false
-            },
-            "description": "Read pane output; accepts no client-supplied executable input. Returned content may be sensitive or untrusted. Returns bounded pane content and a cursor.",
             "inputLiteralization": {},
-            "inputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "history": {
-                  "description": "include scrollback as well as the visible screen",
-                  "type": "boolean"
-                },
-                "max_lines": {
-                  "description": "maximum lines, keeping the newest",
-                  "type": "integer"
-                },
-                "pane_id": {
-                  "description": "the pane id, such as %1",
-                  "type": "string"
-                }
-              },
-              "required": [
-                "pane_id"
-              ],
-              "type": "object"
-            },
             "mayExposeSecrets": true,
             "mayReturnUntrustedContent": true,
-            "name": "capture_pane",
             "nestedAuthority": null,
             "outputClasses": [
               "terminal-content",
               "tmux-metadata"
             ],
-            "outputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "lines": {
-                  "items": {
-                    "type": "string"
-                  },
-                  "type": [
-                    "array"
-                  ]
-                },
-                "paneId": {
-                  "type": "string"
-                },
-                "truncated": {
-                  "type": "boolean"
-                },
-                "truncatedBytes": {
-                  "type": "integer"
-                },
-                "truncatedLines": {
-                  "type": "integer"
-                }
-              },
-              "required": [
-                "paneId",
-                "truncated"
-              ],
-              "type": "object"
-            },
             "processReach": "none",
-            "title": "Capture a pane",
             "tmuxEffects": [
               "observe"
             ],
@@ -1320,8 +963,10 @@
           }
         },
         "annotations": {
-          "destructiveHint": true,
-          "openWorldHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false,
+          "readOnlyHint": true,
           "title": "Capture a pane"
         },
         "description": "Read pane output; accepts no client-supplied executable input. Returned content may be sensitive or untrusted. Returns bounded pane content and a cursor.",
@@ -1339,6 +984,10 @@
             "pane_id": {
               "description": "the pane id, such as %1",
               "type": "string"
+            },
+            "styles": {
+              "description": "return terminal colour and attribute escape sequences raw in the lines; off by default",
+              "type": "boolean"
             }
           },
           "required": [
@@ -1383,84 +1032,15 @@
         "_meta": {
           "com.git-pull.libtmux-mcp/capability": {
             "amplifiesFutureInput": false,
-            "annotations": {
-              "destructiveHint": true,
-              "idempotentHint": false,
-              "openWorldHint": true,
-              "readOnlyHint": false
-            },
-            "description": "Read pane output; accepts no client-supplied executable input. Returned content may be sensitive or untrusted. Returns pane output produced after a cursor.",
             "inputLiteralization": {},
-            "inputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "cursor": {
-                  "description": "a cursor returned by an earlier capture",
-                  "type": "string"
-                },
-                "max_lines": {
-                  "description": "maximum new lines, keeping the newest",
-                  "type": "integer"
-                },
-                "pane_id": {
-                  "description": "the pane id, such as %1",
-                  "type": "string"
-                }
-              },
-              "required": [
-                "pane_id"
-              ],
-              "type": "object"
-            },
             "mayExposeSecrets": true,
             "mayReturnUntrustedContent": true,
-            "name": "capture_since",
             "nestedAuthority": null,
             "outputClasses": [
               "terminal-content",
               "tmux-metadata"
             ],
-            "outputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "cursor": {
-                  "type": "string"
-                },
-                "lines": {
-                  "items": {
-                    "type": "string"
-                  },
-                  "type": [
-                    "array"
-                  ]
-                },
-                "linesMissed": {
-                  "type": "boolean"
-                },
-                "paneId": {
-                  "type": "string"
-                },
-                "truncated": {
-                  "type": "boolean"
-                },
-                "truncatedBytes": {
-                  "type": "integer"
-                },
-                "truncatedLines": {
-                  "type": "integer"
-                }
-              },
-              "required": [
-                "paneId",
-                "cursor",
-                "lines",
-                "linesMissed",
-                "truncated"
-              ],
-              "type": "object"
-            },
             "processReach": "none",
-            "title": "Capture new pane output",
             "tmuxEffects": [
               "observe"
             ],
@@ -1468,8 +1048,10 @@
           }
         },
         "annotations": {
-          "destructiveHint": true,
-          "openWorldHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false,
+          "readOnlyHint": true,
           "title": "Capture new pane output"
         },
         "description": "Read pane output; accepts no client-supplied executable input. Returned content may be sensitive or untrusted. Returns pane output produced after a cursor.",
@@ -1540,48 +1122,14 @@
         "_meta": {
           "com.git-pull.libtmux-mcp/capability": {
             "amplifiesFutureInput": false,
-            "annotations": {
-              "destructiveHint": true,
-              "idempotentHint": false,
-              "openWorldHint": true,
-              "readOnlyHint": false
-            },
-            "description": "Delete tmux state; accepts no command payload. Deletes retained scrollback from one pane.",
             "inputLiteralization": {},
-            "inputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "pane_id": {
-                  "description": "the pane id, such as %1",
-                  "type": "string"
-                }
-              },
-              "required": [
-                "pane_id"
-              ],
-              "type": "object"
-            },
             "mayExposeSecrets": false,
             "mayReturnUntrustedContent": false,
-            "name": "clear_pane_scrollback",
             "nestedAuthority": null,
             "outputClasses": [
               "tmux-metadata"
             ],
-            "outputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "pane_id": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "pane_id"
-              ],
-              "type": "object"
-            },
             "processReach": "none",
-            "title": "Clear pane scrollback",
             "tmuxEffects": [
               "delete"
             ],
@@ -1590,7 +1138,9 @@
         },
         "annotations": {
           "destructiveHint": true,
-          "openWorldHint": true,
+          "idempotentHint": false,
+          "openWorldHint": false,
+          "readOnlyHint": false,
           "title": "Clear pane scrollback"
         },
         "description": "Delete tmux state; accepts no command payload. Deletes retained scrollback from one pane.",
@@ -1611,12 +1161,12 @@
         "outputSchema": {
           "additionalProperties": false,
           "properties": {
-            "pane_id": {
+            "paneId": {
               "type": "string"
             }
           },
           "required": [
-            "pane_id"
+            "paneId"
           ],
           "type": "object"
         },
@@ -1626,69 +1176,18 @@
         "_meta": {
           "com.git-pull.libtmux-mcp/capability": {
             "amplifiesFutureInput": false,
-            "annotations": {
-              "destructiveHint": true,
-              "idempotentHint": false,
-              "openWorldHint": true,
-              "readOnlyHint": false
-            },
-            "description": "Start a pane's configured process; accepts no command payload. Creates a detached session whose first pane runs the configured process.",
             "inputLiteralization": {
               "session_name": "double-hash-once",
               "start_directory": "double-hash-once",
               "window_name": "double-hash-once"
             },
-            "inputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "height": {
-                  "description": "initial height; supply with width",
-                  "type": "integer"
-                },
-                "session_name": {
-                  "description": "a literal session name",
-                  "type": "string"
-                },
-                "start_directory": {
-                  "description": "an absolute literal start directory",
-                  "type": "string"
-                },
-                "width": {
-                  "description": "initial width; supply with height",
-                  "type": "integer"
-                },
-                "window_name": {
-                  "description": "a literal first-window name",
-                  "type": "string"
-                }
-              },
-              "type": "object"
-            },
             "mayExposeSecrets": false,
             "mayReturnUntrustedContent": true,
-            "name": "create_session",
             "nestedAuthority": null,
             "outputClasses": [
               "tmux-metadata"
             ],
-            "outputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "sessionId": {
-                  "type": "string"
-                },
-                "sessionName": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "sessionId",
-                "sessionName"
-              ],
-              "type": "object"
-            },
             "processReach": "configured-process",
-            "title": "Create a session",
             "tmuxEffects": [
               "observe",
               "change"
@@ -1698,7 +1197,9 @@
         },
         "annotations": {
           "destructiveHint": true,
+          "idempotentHint": false,
           "openWorldHint": true,
+          "readOnlyHint": false,
           "title": "Create a session"
         },
         "description": "Start a pane's configured process; accepts no command payload. Creates a detached session whose first pane runs the configured process.",
@@ -1732,10 +1233,16 @@
         "outputSchema": {
           "additionalProperties": false,
           "properties": {
+            "paneId": {
+              "type": "string"
+            },
             "sessionId": {
               "type": "string"
             },
             "sessionName": {
+              "type": "string"
+            },
+            "windowId": {
               "type": "string"
             }
           },
@@ -1751,75 +1258,17 @@
         "_meta": {
           "com.git-pull.libtmux-mcp/capability": {
             "amplifiesFutureInput": false,
-            "annotations": {
-              "destructiveHint": true,
-              "idempotentHint": false,
-              "openWorldHint": true,
-              "readOnlyHint": false
-            },
-            "description": "Start a pane's configured process; accepts no command payload. Creates a window whose first pane runs the configured process.",
             "inputLiteralization": {
               "start_directory": "double-hash-once",
               "window_name": "double-hash-once"
             },
-            "inputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "attach": {
-                  "description": "make the new window active",
-                  "type": "boolean"
-                },
-                "direction": {
-                  "description": "before or after",
-                  "enum": [
-                    "before",
-                    "after"
-                  ],
-                  "type": "string"
-                },
-                "session_id": {
-                  "description": "the session id, such as $1",
-                  "type": "string"
-                },
-                "start_directory": {
-                  "description": "an absolute literal start directory",
-                  "type": "string"
-                },
-                "window_name": {
-                  "description": "a literal window name",
-                  "type": "string"
-                }
-              },
-              "required": [
-                "session_id"
-              ],
-              "type": "object"
-            },
             "mayExposeSecrets": false,
             "mayReturnUntrustedContent": true,
-            "name": "create_window",
             "nestedAuthority": null,
             "outputClasses": [
               "tmux-metadata"
             ],
-            "outputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "paneId": {
-                  "type": "string"
-                },
-                "windowId": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "windowId",
-                "paneId"
-              ],
-              "type": "object"
-            },
             "processReach": "configured-process",
-            "title": "Create a window",
             "tmuxEffects": [
               "observe",
               "change"
@@ -1829,7 +1278,9 @@
         },
         "annotations": {
           "destructiveHint": true,
+          "idempotentHint": false,
           "openWorldHint": true,
+          "readOnlyHint": false,
           "title": "Create a window"
         },
         "description": "Start a pane's configured process; accepts no command payload. Creates a window whose first pane runs the configured process.",
@@ -1889,88 +1340,14 @@
         "_meta": {
           "com.git-pull.libtmux-mcp/capability": {
             "amplifiesFutureInput": false,
-            "annotations": {
-              "destructiveHint": true,
-              "idempotentHint": false,
-              "openWorldHint": true,
-              "readOnlyHint": false
-            },
-            "description": "Inspect tmux metadata; accepts no client-supplied executable input. Finds a pane at one of a window's four corners.",
             "inputLiteralization": {},
-            "inputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "position": {
-                  "description": "top-left, top-right, bottom-left, or bottom-right",
-                  "enum": [
-                    "top-left",
-                    "top-right",
-                    "bottom-left",
-                    "bottom-right"
-                  ],
-                  "type": "string"
-                },
-                "window_id": {
-                  "description": "the window id, such as @1",
-                  "type": "string"
-                }
-              },
-              "required": [
-                "window_id",
-                "position"
-              ],
-              "type": "object"
-            },
             "mayExposeSecrets": true,
             "mayReturnUntrustedContent": false,
-            "name": "find_pane_by_position",
             "nestedAuthority": null,
             "outputClasses": [
               "tmux-metadata"
             ],
-            "outputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "found": {
-                  "type": "boolean"
-                },
-                "geometry": {
-                  "additionalProperties": false,
-                  "properties": {
-                    "height": {
-                      "type": "integer"
-                    },
-                    "left": {
-                      "type": "integer"
-                    },
-                    "top": {
-                      "type": "integer"
-                    },
-                    "width": {
-                      "type": "integer"
-                    }
-                  },
-                  "required": [
-                    "left",
-                    "top",
-                    "width",
-                    "height"
-                  ],
-                  "type": "object"
-                },
-                "paneId": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "paneId",
-                "found",
-                "geometry"
-              ],
-              "type": "object"
-            },
             "processReach": "none",
-            "title": "Find pane by position",
             "tmuxEffects": [
               "observe"
             ],
@@ -1978,8 +1355,10 @@
           }
         },
         "annotations": {
-          "destructiveHint": true,
-          "openWorldHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false,
+          "readOnlyHint": true,
           "title": "Find pane by position"
         },
         "description": "Inspect tmux metadata; accepts no client-supplied executable input. Finds a pane at one of a window's four corners.",
@@ -2055,151 +1434,14 @@
         "_meta": {
           "com.git-pull.libtmux-mcp/capability": {
             "amplifiesFutureInput": false,
-            "annotations": {
-              "destructiveHint": true,
-              "idempotentHint": false,
-              "openWorldHint": true,
-              "readOnlyHint": false
-            },
-            "description": "Inspect tmux metadata; accepts no client-supplied executable input. Returns metadata for one pane.",
             "inputLiteralization": {},
-            "inputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "pane_id": {
-                  "description": "the pane id, such as %1",
-                  "type": "string"
-                }
-              },
-              "required": [
-                "pane_id"
-              ],
-              "type": "object"
-            },
             "mayExposeSecrets": true,
             "mayReturnUntrustedContent": false,
-            "name": "get_pane_info",
             "nestedAuthority": null,
             "outputClasses": [
               "tmux-metadata"
             ],
-            "outputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "dead": {
-                  "type": "boolean"
-                },
-                "exitStatus": {
-                  "type": [
-                    "null",
-                    "integer"
-                  ]
-                },
-                "historyLimit": {
-                  "type": "integer"
-                },
-                "historyLines": {
-                  "type": "integer"
-                },
-                "inMode": {
-                  "type": "boolean"
-                },
-                "pane": {
-                  "additionalProperties": false,
-                  "properties": {
-                    "active": {
-                      "type": "boolean"
-                    },
-                    "currentCommand": {
-                      "type": "string"
-                    },
-                    "geometry": {
-                      "additionalProperties": false,
-                      "properties": {
-                        "height": {
-                          "type": "integer"
-                        },
-                        "left": {
-                          "type": "integer"
-                        },
-                        "top": {
-                          "type": "integer"
-                        },
-                        "width": {
-                          "type": "integer"
-                        }
-                      },
-                      "required": [
-                        "left",
-                        "top",
-                        "width",
-                        "height"
-                      ],
-                      "type": "object"
-                    },
-                    "id": {
-                      "type": "string"
-                    },
-                    "index": {
-                      "type": "integer"
-                    },
-                    "isCaller": {
-                      "type": [
-                        "null",
-                        "boolean"
-                      ]
-                    },
-                    "session": {
-                      "type": "string"
-                    },
-                    "window": {
-                      "type": "string"
-                    },
-                    "windowId": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "id",
-                    "session",
-                    "window",
-                    "windowId",
-                    "index",
-                    "currentCommand",
-                    "active",
-                    "geometry",
-                    "isCaller"
-                  ],
-                  "type": "object"
-                },
-                "path": {
-                  "type": "string"
-                },
-                "pid": {
-                  "type": "integer"
-                },
-                "title": {
-                  "type": "string"
-                },
-                "zoomed": {
-                  "type": "boolean"
-                }
-              },
-              "required": [
-                "pane",
-                "title",
-                "path",
-                "pid",
-                "dead",
-                "zoomed",
-                "inMode",
-                "historyLines",
-                "historyLimit"
-              ],
-              "type": "object"
-            },
             "processReach": "none",
-            "title": "Get pane info",
             "tmuxEffects": [
               "observe"
             ],
@@ -2207,8 +1449,10 @@
           }
         },
         "annotations": {
-          "destructiveHint": true,
-          "openWorldHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false,
+          "readOnlyHint": true,
           "title": "Get pane info"
         },
         "description": "Inspect tmux metadata; accepts no client-supplied executable input. Returns metadata for one pane.",
@@ -2347,127 +1591,14 @@
         "_meta": {
           "com.git-pull.libtmux-mcp/capability": {
             "amplifiesFutureInput": false,
-            "annotations": {
-              "destructiveHint": true,
-              "idempotentHint": false,
-              "openWorldHint": true,
-              "readOnlyHint": false
-            },
-            "description": "Inspect tmux metadata; accepts no client-supplied executable input. Reports whether the pinned server exists and its version.",
             "inputLiteralization": {},
-            "inputSchema": {
-              "additionalProperties": false,
-              "type": "object"
-            },
             "mayExposeSecrets": true,
             "mayReturnUntrustedContent": false,
-            "name": "get_server_info",
             "nestedAuthority": null,
             "outputClasses": [
               "tmux-metadata"
             ],
-            "outputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "alive": {
-                  "type": "boolean"
-                },
-                "attachedClients": {
-                  "items": {
-                    "additionalProperties": false,
-                    "properties": {
-                      "controlMode": {
-                        "type": "boolean"
-                      },
-                      "name": {
-                        "type": "string"
-                      },
-                      "session": {
-                        "type": "string"
-                      },
-                      "tty": {
-                        "type": "string"
-                      }
-                    },
-                    "required": [
-                      "name",
-                      "controlMode"
-                    ],
-                    "type": "object"
-                  },
-                  "type": [
-                    "array"
-                  ]
-                },
-                "callerPaneId": {
-                  "type": "string"
-                },
-                "clients": {
-                  "type": "integer"
-                },
-                "insideThisServer": {
-                  "type": "boolean"
-                },
-                "messages": {
-                  "items": {
-                    "type": "string"
-                  },
-                  "type": [
-                    "array"
-                  ]
-                },
-                "messagesUnavailable": {
-                  "type": "string"
-                },
-                "minimumVersion": {
-                  "type": "string"
-                },
-                "panes": {
-                  "type": "integer"
-                },
-                "sessions": {
-                  "type": "integer"
-                },
-                "socketPath": {
-                  "type": "string"
-                },
-                "truncated": {
-                  "type": "boolean"
-                },
-                "truncatedBytes": {
-                  "type": "integer"
-                },
-                "truncatedLines": {
-                  "type": "integer"
-                },
-                "version": {
-                  "type": "string"
-                },
-                "versionRefusal": {
-                  "description": "why this tmux is refused and how to fix it; set when the selected tmux is older than minimumVersion, and the counts are then unavailable",
-                  "type": "string"
-                },
-                "windows": {
-                  "type": "integer"
-                }
-              },
-              "required": [
-                "socketPath",
-                "version",
-                "minimumVersion",
-                "alive",
-                "sessions",
-                "windows",
-                "panes",
-                "clients",
-                "attachedClients",
-                "insideThisServer",
-                "truncated"
-              ],
-              "type": "object"
-            },
             "processReach": "none",
-            "title": "Get server info",
             "tmuxEffects": [
               "observe"
             ],
@@ -2475,8 +1606,10 @@
           }
         },
         "annotations": {
-          "destructiveHint": true,
-          "openWorldHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false,
+          "readOnlyHint": true,
           "title": "Get server info"
         },
         "description": "Inspect tmux metadata; accepts no client-supplied executable input. Reports whether the pinned server exists and its version.",
@@ -2591,119 +1724,14 @@
         "_meta": {
           "com.git-pull.libtmux-mcp/capability": {
             "amplifiesFutureInput": false,
-            "annotations": {
-              "destructiveHint": true,
-              "idempotentHint": false,
-              "openWorldHint": true,
-              "readOnlyHint": false
-            },
-            "description": "Inspect tmux metadata; accepts no client-supplied executable input. Returns metadata for one session.",
             "inputLiteralization": {},
-            "inputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "session_id": {
-                  "description": "the session id, such as $1",
-                  "type": "string"
-                }
-              },
-              "required": [
-                "session_id"
-              ],
-              "type": "object"
-            },
             "mayExposeSecrets": true,
             "mayReturnUntrustedContent": false,
-            "name": "get_session_info",
             "nestedAuthority": null,
             "outputClasses": [
               "tmux-metadata"
             ],
-            "outputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "activeWindowId": {
-                  "type": "string"
-                },
-                "created": {
-                  "type": "string"
-                },
-                "path": {
-                  "type": "string"
-                },
-                "session": {
-                  "additionalProperties": false,
-                  "properties": {
-                    "attached": {
-                      "type": "integer"
-                    },
-                    "id": {
-                      "type": "string"
-                    },
-                    "name": {
-                      "type": "string"
-                    },
-                    "windows": {
-                      "type": "integer"
-                    }
-                  },
-                  "required": [
-                    "id",
-                    "name",
-                    "windows",
-                    "attached"
-                  ],
-                  "type": "object"
-                },
-                "windows": {
-                  "items": {
-                    "additionalProperties": false,
-                    "properties": {
-                      "active": {
-                        "type": "boolean"
-                      },
-                      "id": {
-                        "type": "string"
-                      },
-                      "index": {
-                        "type": "integer"
-                      },
-                      "name": {
-                        "type": "string"
-                      },
-                      "panes": {
-                        "type": "integer"
-                      },
-                      "session": {
-                        "type": "string"
-                      }
-                    },
-                    "required": [
-                      "id",
-                      "session",
-                      "name",
-                      "index",
-                      "panes",
-                      "active"
-                    ],
-                    "type": "object"
-                  },
-                  "type": [
-                    "array"
-                  ]
-                }
-              },
-              "required": [
-                "session",
-                "path",
-                "created",
-                "activeWindowId",
-                "windows"
-              ],
-              "type": "object"
-            },
             "processReach": "none",
-            "title": "Get session info",
             "tmuxEffects": [
               "observe"
             ],
@@ -2711,8 +1739,10 @@
           }
         },
         "annotations": {
-          "destructiveHint": true,
-          "openWorldHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false,
+          "readOnlyHint": true,
           "title": "Get session info"
         },
         "description": "Inspect tmux metadata; accepts no client-supplied executable input. Returns metadata for one session.",
@@ -2819,60 +1849,17 @@
         "_meta": {
           "com.git-pull.libtmux-mcp/capability": {
             "amplifiesFutureInput": false,
-            "annotations": {
-              "destructiveHint": true,
-              "idempotentHint": false,
-              "openWorldHint": true,
-              "readOnlyHint": false
-            },
-            "description": "Read configured tmux commands; accepts no client-supplied executable input. Returned values may contain executable configuration. Reads a capped list of validated tmux variable names, not free-form formats.",
             "inputLiteralization": {
               "names": "validated-variable-name"
             },
-            "inputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "names": {
-                  "description": "variable names matching [A-Za-z][A-Za-z0-9_]*",
-                  "items": {
-                    "type": "string"
-                  },
-                  "type": [
-                    "null",
-                    "array"
-                  ]
-                }
-              },
-              "required": [
-                "names"
-              ],
-              "type": "object"
-            },
             "mayExposeSecrets": true,
             "mayReturnUntrustedContent": false,
-            "name": "get_tmux_variables",
             "nestedAuthority": null,
             "outputClasses": [
               "tmux-metadata",
               "configured-command"
             ],
-            "outputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "values": {
-                  "additionalProperties": {
-                    "type": "string"
-                  },
-                  "type": "object"
-                }
-              },
-              "required": [
-                "values"
-              ],
-              "type": "object"
-            },
             "processReach": "none",
-            "title": "Get tmux variables",
             "tmuxEffects": [
               "observe"
             ],
@@ -2880,8 +1867,10 @@
           }
         },
         "annotations": {
-          "destructiveHint": true,
-          "openWorldHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false,
+          "readOnlyHint": true,
           "title": "Get tmux variables"
         },
         "description": "Read configured tmux commands; accepts no client-supplied executable input. Returned values may contain executable configuration. Reads a capped list of validated tmux variable names, not free-form formats.",
@@ -2926,167 +1915,14 @@
         "_meta": {
           "com.git-pull.libtmux-mcp/capability": {
             "amplifiesFutureInput": false,
-            "annotations": {
-              "destructiveHint": true,
-              "idempotentHint": false,
-              "openWorldHint": true,
-              "readOnlyHint": false
-            },
-            "description": "Inspect tmux metadata; accepts no client-supplied executable input. Returns metadata for one window.",
             "inputLiteralization": {},
-            "inputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "window_id": {
-                  "description": "the window id, such as @1",
-                  "type": "string"
-                }
-              },
-              "required": [
-                "window_id"
-              ],
-              "type": "object"
-            },
             "mayExposeSecrets": true,
             "mayReturnUntrustedContent": false,
-            "name": "get_window_info",
             "nestedAuthority": null,
             "outputClasses": [
               "tmux-metadata"
             ],
-            "outputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "height": {
-                  "type": "integer"
-                },
-                "layout": {
-                  "type": "string"
-                },
-                "panes": {
-                  "items": {
-                    "additionalProperties": false,
-                    "properties": {
-                      "active": {
-                        "type": "boolean"
-                      },
-                      "currentCommand": {
-                        "type": "string"
-                      },
-                      "geometry": {
-                        "additionalProperties": false,
-                        "properties": {
-                          "height": {
-                            "type": "integer"
-                          },
-                          "left": {
-                            "type": "integer"
-                          },
-                          "top": {
-                            "type": "integer"
-                          },
-                          "width": {
-                            "type": "integer"
-                          }
-                        },
-                        "required": [
-                          "left",
-                          "top",
-                          "width",
-                          "height"
-                        ],
-                        "type": "object"
-                      },
-                      "id": {
-                        "type": "string"
-                      },
-                      "index": {
-                        "type": "integer"
-                      },
-                      "isCaller": {
-                        "type": [
-                          "null",
-                          "boolean"
-                        ]
-                      },
-                      "session": {
-                        "type": "string"
-                      },
-                      "window": {
-                        "type": "string"
-                      },
-                      "windowId": {
-                        "type": "string"
-                      }
-                    },
-                    "required": [
-                      "id",
-                      "session",
-                      "window",
-                      "windowId",
-                      "index",
-                      "currentCommand",
-                      "active",
-                      "geometry",
-                      "isCaller"
-                    ],
-                    "type": "object"
-                  },
-                  "type": [
-                    "array"
-                  ]
-                },
-                "width": {
-                  "type": "integer"
-                },
-                "window": {
-                  "additionalProperties": false,
-                  "properties": {
-                    "active": {
-                      "type": "boolean"
-                    },
-                    "id": {
-                      "type": "string"
-                    },
-                    "index": {
-                      "type": "integer"
-                    },
-                    "name": {
-                      "type": "string"
-                    },
-                    "panes": {
-                      "type": "integer"
-                    },
-                    "session": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "id",
-                    "session",
-                    "name",
-                    "index",
-                    "panes",
-                    "active"
-                  ],
-                  "type": "object"
-                },
-                "zoomed": {
-                  "type": "boolean"
-                }
-              },
-              "required": [
-                "window",
-                "layout",
-                "width",
-                "height",
-                "zoomed",
-                "panes"
-              ],
-              "type": "object"
-            },
             "processReach": "none",
-            "title": "Get window info",
             "tmuxEffects": [
               "observe"
             ],
@@ -3094,8 +1930,10 @@
           }
         },
         "annotations": {
-          "destructiveHint": true,
-          "openWorldHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false,
+          "readOnlyHint": true,
           "title": "Get window info"
         },
         "description": "Inspect tmux metadata; accepts no client-supplied executable input. Returns metadata for one window.",
@@ -3250,56 +2088,14 @@
         "_meta": {
           "com.git-pull.libtmux-mcp/capability": {
             "amplifiesFutureInput": false,
-            "annotations": {
-              "destructiveHint": true,
-              "idempotentHint": false,
-              "openWorldHint": true,
-              "readOnlyHint": false
-            },
-            "description": "Delete tmux state; accepts no command payload. Deletes one pane and ends its process.",
             "inputLiteralization": {},
-            "inputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "confirm_self": {
-                  "description": "permit ending the pane this MCP process runs in",
-                  "type": "boolean"
-                },
-                "pane_id": {
-                  "description": "the pane id, such as %1",
-                  "type": "string"
-                }
-              },
-              "required": [
-                "pane_id"
-              ],
-              "type": "object"
-            },
             "mayExposeSecrets": false,
             "mayReturnUntrustedContent": false,
-            "name": "kill_pane",
             "nestedAuthority": null,
             "outputClasses": [
               "tmux-metadata"
             ],
-            "outputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "killed": {
-                  "type": "string"
-                },
-                "windowEnded": {
-                  "type": "boolean"
-                }
-              },
-              "required": [
-                "killed",
-                "windowEnded"
-              ],
-              "type": "object"
-            },
             "processReach": "none",
-            "title": "Kill a pane",
             "tmuxEffects": [
               "observe",
               "delete"
@@ -3309,7 +2105,9 @@
         },
         "annotations": {
           "destructiveHint": true,
-          "openWorldHint": true,
+          "idempotentHint": false,
+          "openWorldHint": false,
+          "readOnlyHint": false,
           "title": "Kill a pane"
         },
         "description": "Delete tmux state; accepts no command payload. Deletes one pane and ends its process.",
@@ -3353,52 +2151,14 @@
         "_meta": {
           "com.git-pull.libtmux-mcp/capability": {
             "amplifiesFutureInput": false,
-            "annotations": {
-              "destructiveHint": true,
-              "idempotentHint": false,
-              "openWorldHint": true,
-              "readOnlyHint": false
-            },
-            "description": "Delete tmux state; accepts no command payload. Deletes one session and every window and pane in it.",
             "inputLiteralization": {},
-            "inputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "confirm_self": {
-                  "description": "permit ending the pane this MCP process runs in",
-                  "type": "boolean"
-                },
-                "session_id": {
-                  "description": "the session id, such as $1",
-                  "type": "string"
-                }
-              },
-              "required": [
-                "session_id"
-              ],
-              "type": "object"
-            },
             "mayExposeSecrets": false,
             "mayReturnUntrustedContent": false,
-            "name": "kill_session",
             "nestedAuthority": null,
             "outputClasses": [
               "tmux-metadata"
             ],
-            "outputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "killed": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "killed"
-              ],
-              "type": "object"
-            },
             "processReach": "none",
-            "title": "Kill a session",
             "tmuxEffects": [
               "observe",
               "delete"
@@ -3408,7 +2168,9 @@
         },
         "annotations": {
           "destructiveHint": true,
-          "openWorldHint": true,
+          "idempotentHint": false,
+          "openWorldHint": false,
+          "readOnlyHint": false,
           "title": "Kill a session"
         },
         "description": "Delete tmux state; accepts no command payload. Deletes one session and every window and pane in it.",
@@ -3448,56 +2210,14 @@
         "_meta": {
           "com.git-pull.libtmux-mcp/capability": {
             "amplifiesFutureInput": false,
-            "annotations": {
-              "destructiveHint": true,
-              "idempotentHint": false,
-              "openWorldHint": true,
-              "readOnlyHint": false
-            },
-            "description": "Delete tmux state; accepts no command payload. Deletes one window and every pane in it.",
             "inputLiteralization": {},
-            "inputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "confirm_self": {
-                  "description": "permit ending the pane this MCP process runs in",
-                  "type": "boolean"
-                },
-                "window_id": {
-                  "description": "the window id, such as @1",
-                  "type": "string"
-                }
-              },
-              "required": [
-                "window_id"
-              ],
-              "type": "object"
-            },
             "mayExposeSecrets": false,
             "mayReturnUntrustedContent": false,
-            "name": "kill_window",
             "nestedAuthority": null,
             "outputClasses": [
               "tmux-metadata"
             ],
-            "outputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "killed": {
-                  "type": "string"
-                },
-                "sessionEnded": {
-                  "type": "boolean"
-                }
-              },
-              "required": [
-                "killed",
-                "sessionEnded"
-              ],
-              "type": "object"
-            },
             "processReach": "none",
-            "title": "Kill a window",
             "tmuxEffects": [
               "observe",
               "delete"
@@ -3507,7 +2227,9 @@
         },
         "annotations": {
           "destructiveHint": true,
-          "openWorldHint": true,
+          "idempotentHint": false,
+          "openWorldHint": false,
+          "readOnlyHint": false,
           "title": "Kill a window"
         },
         "description": "Delete tmux state; accepts no command payload. Deletes one window and every pane in it.",
@@ -3551,154 +2273,14 @@
         "_meta": {
           "com.git-pull.libtmux-mcp/capability": {
             "amplifiesFutureInput": false,
-            "annotations": {
-              "destructiveHint": true,
-              "idempotentHint": false,
-              "openWorldHint": true,
-              "readOnlyHint": false
-            },
-            "description": "Inspect tmux metadata; accepts no client-supplied executable input. Lists pane metadata and stable pane IDs.",
             "inputLiteralization": {},
-            "inputSchema": {
-              "additionalProperties": false,
-              "type": "object"
-            },
             "mayExposeSecrets": true,
             "mayReturnUntrustedContent": true,
-            "name": "list_panes",
             "nestedAuthority": null,
             "outputClasses": [
               "tmux-metadata"
             ],
-            "outputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "panes": {
-                  "items": {
-                    "additionalProperties": false,
-                    "properties": {
-                      "active": {
-                        "type": "boolean"
-                      },
-                      "currentCommand": {
-                        "type": "string"
-                      },
-                      "geometry": {
-                        "additionalProperties": false,
-                        "properties": {
-                          "height": {
-                            "type": "integer"
-                          },
-                          "left": {
-                            "type": "integer"
-                          },
-                          "top": {
-                            "type": "integer"
-                          },
-                          "width": {
-                            "type": "integer"
-                          }
-                        },
-                        "required": [
-                          "left",
-                          "top",
-                          "width",
-                          "height"
-                        ],
-                        "type": "object"
-                      },
-                      "id": {
-                        "type": "string"
-                      },
-                      "index": {
-                        "type": "integer"
-                      },
-                      "isCaller": {
-                        "type": [
-                          "null",
-                          "boolean"
-                        ]
-                      },
-                      "session": {
-                        "type": "string"
-                      },
-                      "status": {
-                        "additionalProperties": false,
-                        "properties": {
-                          "dead": {
-                            "type": "boolean"
-                          },
-                          "exitStatus": {
-                            "type": [
-                              "null",
-                              "integer"
-                            ]
-                          },
-                          "historyLines": {
-                            "type": "integer"
-                          },
-                          "inMode": {
-                            "type": "boolean"
-                          },
-                          "path": {
-                            "type": "string"
-                          },
-                          "title": {
-                            "type": "string"
-                          }
-                        },
-                        "required": [
-                          "dead",
-                          "historyLines",
-                          "inMode"
-                        ],
-                        "type": [
-                          "null",
-                          "object"
-                        ]
-                      },
-                      "window": {
-                        "type": "string"
-                      },
-                      "windowId": {
-                        "type": "string"
-                      }
-                    },
-                    "required": [
-                      "id",
-                      "session",
-                      "window",
-                      "windowId",
-                      "index",
-                      "currentCommand",
-                      "active",
-                      "geometry",
-                      "isCaller"
-                    ],
-                    "type": "object"
-                  },
-                  "type": [
-                    "array"
-                  ]
-                },
-                "serverNote": {
-                  "type": "string"
-                },
-                "skipped": {
-                  "type": "integer"
-                },
-                "total": {
-                  "type": "integer"
-                }
-              },
-              "required": [
-                "panes",
-                "total"
-              ],
-              "type": "object"
-            },
             "processReach": "none",
-            "title": "List panes",
             "tmuxEffects": [
               "observe"
             ],
@@ -3706,13 +2288,25 @@
           }
         },
         "annotations": {
-          "destructiveHint": true,
-          "openWorldHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false,
+          "readOnlyHint": true,
           "title": "List panes"
         },
-        "description": "Inspect tmux metadata; accepts no client-supplied executable input. Lists pane metadata and stable pane IDs.",
+        "description": "Inspect tmux metadata; accepts no client-supplied executable input. Lists pane metadata and stable pane IDs, optionally filtered by one session id or window id.",
         "inputSchema": {
           "additionalProperties": false,
+          "properties": {
+            "session_id": {
+              "description": "only panes in this session id, such as $1",
+              "type": "string"
+            },
+            "window_id": {
+              "description": "only panes in this window id, such as @1",
+              "type": "string"
+            }
+          },
           "type": "object"
         },
         "name": "list_panes",
@@ -3849,75 +2443,14 @@
         "_meta": {
           "com.git-pull.libtmux-mcp/capability": {
             "amplifiesFutureInput": false,
-            "annotations": {
-              "destructiveHint": true,
-              "idempotentHint": false,
-              "openWorldHint": true,
-              "readOnlyHint": false
-            },
-            "description": "Inspect tmux metadata; accepts no client-supplied executable input. Lists sessions on the pinned tmux server.",
             "inputLiteralization": {},
-            "inputSchema": {
-              "additionalProperties": false,
-              "type": "object"
-            },
             "mayExposeSecrets": true,
             "mayReturnUntrustedContent": true,
-            "name": "list_sessions",
             "nestedAuthority": null,
             "outputClasses": [
               "tmux-metadata"
             ],
-            "outputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "serverNote": {
-                  "type": "string"
-                },
-                "sessions": {
-                  "items": {
-                    "additionalProperties": false,
-                    "properties": {
-                      "attached": {
-                        "type": "integer"
-                      },
-                      "id": {
-                        "type": "string"
-                      },
-                      "name": {
-                        "type": "string"
-                      },
-                      "windows": {
-                        "type": "integer"
-                      }
-                    },
-                    "required": [
-                      "id",
-                      "name",
-                      "windows",
-                      "attached"
-                    ],
-                    "type": "object"
-                  },
-                  "type": [
-                    "array"
-                  ]
-                },
-                "skipped": {
-                  "type": "integer"
-                },
-                "total": {
-                  "type": "integer"
-                }
-              },
-              "required": [
-                "sessions",
-                "total"
-              ],
-              "type": "object"
-            },
             "processReach": "none",
-            "title": "List sessions",
             "tmuxEffects": [
               "observe"
             ],
@@ -3925,13 +2458,21 @@
           }
         },
         "annotations": {
-          "destructiveHint": true,
-          "openWorldHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false,
+          "readOnlyHint": true,
           "title": "List sessions"
         },
-        "description": "Inspect tmux metadata; accepts no client-supplied executable input. Lists sessions on the pinned tmux server.",
+        "description": "Inspect tmux metadata; accepts no client-supplied executable input. Lists sessions on the pinned tmux server, optionally matching one exact name.",
         "inputSchema": {
           "additionalProperties": false,
+          "properties": {
+            "name": {
+              "description": "only sessions with this exact name",
+              "type": "string"
+            }
+          },
           "type": "object"
         },
         "name": "list_sessions",
@@ -3989,89 +2530,14 @@
         "_meta": {
           "com.git-pull.libtmux-mcp/capability": {
             "amplifiesFutureInput": false,
-            "annotations": {
-              "destructiveHint": true,
-              "idempotentHint": false,
-              "openWorldHint": true,
-              "readOnlyHint": false
-            },
-            "description": "Inspect tmux metadata; accepts no client-supplied executable input. Lists windows, optionally only those in one named session.",
             "inputLiteralization": {},
-            "inputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "session": {
-                  "description": "only windows in this session name",
-                  "type": "string"
-                }
-              },
-              "type": "object"
-            },
             "mayExposeSecrets": true,
             "mayReturnUntrustedContent": true,
-            "name": "list_windows",
             "nestedAuthority": null,
             "outputClasses": [
               "tmux-metadata"
             ],
-            "outputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "serverNote": {
-                  "type": "string"
-                },
-                "skipped": {
-                  "type": "integer"
-                },
-                "total": {
-                  "type": "integer"
-                },
-                "windows": {
-                  "items": {
-                    "additionalProperties": false,
-                    "properties": {
-                      "active": {
-                        "type": "boolean"
-                      },
-                      "id": {
-                        "type": "string"
-                      },
-                      "index": {
-                        "type": "integer"
-                      },
-                      "name": {
-                        "type": "string"
-                      },
-                      "panes": {
-                        "type": "integer"
-                      },
-                      "session": {
-                        "type": "string"
-                      }
-                    },
-                    "required": [
-                      "id",
-                      "session",
-                      "name",
-                      "index",
-                      "panes",
-                      "active"
-                    ],
-                    "type": "object"
-                  },
-                  "type": [
-                    "array"
-                  ]
-                }
-              },
-              "required": [
-                "windows",
-                "total"
-              ],
-              "type": "object"
-            },
             "processReach": "none",
-            "title": "List windows",
             "tmuxEffects": [
               "observe"
             ],
@@ -4079,16 +2545,22 @@
           }
         },
         "annotations": {
-          "destructiveHint": true,
-          "openWorldHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false,
+          "readOnlyHint": true,
           "title": "List windows"
         },
-        "description": "Inspect tmux metadata; accepts no client-supplied executable input. Lists windows, optionally only those in one named session.",
+        "description": "Inspect tmux metadata; accepts no client-supplied executable input. Lists windows, optionally filtered by one session name or session id.",
         "inputSchema": {
           "additionalProperties": false,
           "properties": {
             "session": {
               "description": "only windows in this session name",
+              "type": "string"
+            },
+            "session_id": {
+              "description": "only windows in this session id, such as $1",
               "type": "string"
             }
           },
@@ -4157,68 +2629,14 @@
         "_meta": {
           "com.git-pull.libtmux-mcp/capability": {
             "amplifiesFutureInput": false,
-            "annotations": {
-              "destructiveHint": true,
-              "idempotentHint": false,
-              "openWorldHint": true,
-              "readOnlyHint": false
-            },
-            "description": "Change tmux state; no client-supplied executable input. Moves a window to another session, optionally at an index.",
             "inputLiteralization": {},
-            "inputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "index": {
-                  "description": "a destination window index; omit for tmux's choice",
-                  "type": [
-                    "null",
-                    "integer"
-                  ]
-                },
-                "session_id": {
-                  "description": "the destination session id, such as $1",
-                  "type": "string"
-                },
-                "window_id": {
-                  "description": "the window id, such as @1",
-                  "type": "string"
-                }
-              },
-              "required": [
-                "window_id",
-                "session_id"
-              ],
-              "type": "object"
-            },
             "mayExposeSecrets": false,
             "mayReturnUntrustedContent": true,
-            "name": "move_window",
             "nestedAuthority": null,
             "outputClasses": [
               "tmux-metadata"
             ],
-            "outputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "index": {
-                  "type": "integer"
-                },
-                "session": {
-                  "type": "string"
-                },
-                "windowId": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "windowId",
-                "session",
-                "index"
-              ],
-              "type": "object"
-            },
             "processReach": "none",
-            "title": "Move a window",
             "tmuxEffects": [
               "observe",
               "change"
@@ -4227,8 +2645,96 @@
           }
         },
         "annotations": {
-          "destructiveHint": true,
-          "openWorldHint": true,
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": false,
+          "readOnlyHint": false,
+          "title": "Move a pane"
+        },
+        "description": "Change tmux state; no client-supplied executable input. Moves a pane beside another pane or into another window, keeping its process and id, even for the caller's pane; refuses a window's only pane.",
+        "inputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "attach": {
+              "description": "make the moved pane active in its new window",
+              "type": "boolean"
+            },
+            "direction": {
+              "description": "below, above, left, or right of the target",
+              "enum": [
+                "",
+                "below",
+                "above",
+                "right",
+                "left"
+              ],
+              "type": "string"
+            },
+            "pane_id": {
+              "description": "the pane id to move, such as %1",
+              "type": "string"
+            },
+            "target_pane_id": {
+              "description": "the pane id to place it beside; give this or target_window_id",
+              "type": "string"
+            },
+            "target_window_id": {
+              "description": "the window id to move it into; give this or target_pane_id",
+              "type": "string"
+            }
+          },
+          "required": [
+            "pane_id"
+          ],
+          "type": "object"
+        },
+        "name": "move_pane",
+        "outputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "paneId": {
+              "type": "string"
+            },
+            "sessionId": {
+              "type": "string"
+            },
+            "windowId": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "paneId",
+            "windowId",
+            "sessionId"
+          ],
+          "type": "object"
+        },
+        "title": "Move a pane"
+      },
+      {
+        "_meta": {
+          "com.git-pull.libtmux-mcp/capability": {
+            "amplifiesFutureInput": false,
+            "inputLiteralization": {},
+            "mayExposeSecrets": false,
+            "mayReturnUntrustedContent": true,
+            "nestedAuthority": null,
+            "outputClasses": [
+              "tmux-metadata"
+            ],
+            "processReach": "none",
+            "tmuxEffects": [
+              "observe",
+              "change"
+            ],
+            "toolset": "manage"
+          }
+        },
+        "annotations": {
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": false,
+          "readOnlyHint": false,
           "title": "Move a window"
         },
         "description": "Change tmux state; no client-supplied executable input. Moves a window to another session, optionally at an index.",
@@ -4284,61 +2790,14 @@
         "_meta": {
           "com.git-pull.libtmux-mcp/capability": {
             "amplifiesFutureInput": false,
-            "annotations": {
-              "destructiveHint": true,
-              "idempotentHint": false,
-              "openWorldHint": true,
-              "readOnlyHint": false
-            },
-            "description": "Send input to a pane's program; a shell that receives it runs it with your user's permissions. Pastes literal text only to its target; optional Enter appends one newline to the same private buffer. Non-empty text requires tmux 3.4 for safe named-buffer cleanup.",
             "inputLiteralization": {},
-            "inputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "enter": {
-                  "description": "append a newline that submits the text",
-                  "type": "boolean"
-                },
-                "pane_id": {
-                  "description": "the pane id, such as %1",
-                  "type": "string"
-                },
-                "text": {
-                  "description": "the literal text to paste",
-                  "type": "string"
-                }
-              },
-              "required": [
-                "pane_id",
-                "text"
-              ],
-              "type": "object"
-            },
             "mayExposeSecrets": false,
             "mayReturnUntrustedContent": true,
-            "name": "paste_text",
             "nestedAuthority": null,
             "outputClasses": [
               "tmux-metadata"
             ],
-            "outputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "bytes": {
-                  "type": "integer"
-                },
-                "pane_id": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "pane_id",
-                "bytes"
-              ],
-              "type": "object"
-            },
             "processReach": "pane-input",
-            "title": "Paste text",
             "tmuxEffects": [
               "observe",
               "change"
@@ -4348,7 +2807,9 @@
         },
         "annotations": {
           "destructiveHint": true,
+          "idempotentHint": false,
           "openWorldHint": true,
+          "readOnlyHint": false,
           "title": "Paste text"
         },
         "description": "Send input to a pane's program; a shell that receives it runs it with your user's permissions. Pastes literal text only to its target; optional Enter appends one newline to the same private buffer. Non-empty text requires tmux 3.4 for safe named-buffer cleanup.",
@@ -4381,12 +2842,12 @@
             "bytes": {
               "type": "integer"
             },
-            "pane_id": {
+            "paneId": {
               "type": "string"
             }
           },
           "required": [
-            "pane_id",
+            "paneId",
             "bytes"
           ],
           "type": "object"
@@ -4397,59 +2858,16 @@
         "_meta": {
           "com.git-pull.libtmux-mcp/capability": {
             "amplifiesFutureInput": false,
-            "annotations": {
-              "destructiveHint": true,
-              "idempotentHint": false,
-              "openWorldHint": true,
-              "readOnlyHint": false
-            },
-            "description": "Change tmux state; no client-supplied executable input. Replaces a session's name.",
             "inputLiteralization": {
               "new_name": "double-hash-once"
             },
-            "inputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "new_name": {
-                  "description": "the literal new session name",
-                  "type": "string"
-                },
-                "session_id": {
-                  "description": "the session id, such as $1",
-                  "type": "string"
-                }
-              },
-              "required": [
-                "session_id",
-                "new_name"
-              ],
-              "type": "object"
-            },
             "mayExposeSecrets": false,
             "mayReturnUntrustedContent": true,
-            "name": "rename_session",
             "nestedAuthority": null,
             "outputClasses": [
               "tmux-metadata"
             ],
-            "outputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "name": {
-                  "type": "string"
-                },
-                "sessionId": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "sessionId",
-                "name"
-              ],
-              "type": "object"
-            },
             "processReach": "none",
-            "title": "Rename a session",
             "tmuxEffects": [
               "observe",
               "change"
@@ -4458,8 +2876,10 @@
           }
         },
         "annotations": {
-          "destructiveHint": true,
-          "openWorldHint": true,
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": false,
+          "readOnlyHint": false,
           "title": "Rename a session"
         },
         "description": "Change tmux state; no client-supplied executable input. Replaces a session's name.",
@@ -4504,59 +2924,16 @@
         "_meta": {
           "com.git-pull.libtmux-mcp/capability": {
             "amplifiesFutureInput": false,
-            "annotations": {
-              "destructiveHint": true,
-              "idempotentHint": false,
-              "openWorldHint": true,
-              "readOnlyHint": false
-            },
-            "description": "Change tmux state; no client-supplied executable input. Replaces a window's name.",
             "inputLiteralization": {
               "new_name": "double-hash-once"
             },
-            "inputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "new_name": {
-                  "description": "the literal new window name",
-                  "type": "string"
-                },
-                "window_id": {
-                  "description": "the window id, such as @1",
-                  "type": "string"
-                }
-              },
-              "required": [
-                "window_id",
-                "new_name"
-              ],
-              "type": "object"
-            },
             "mayExposeSecrets": false,
             "mayReturnUntrustedContent": true,
-            "name": "rename_window",
             "nestedAuthority": null,
             "outputClasses": [
               "tmux-metadata"
             ],
-            "outputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "name": {
-                  "type": "string"
-                },
-                "windowId": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "windowId",
-                "name"
-              ],
-              "type": "object"
-            },
             "processReach": "none",
-            "title": "Rename a window",
             "tmuxEffects": [
               "observe",
               "change"
@@ -4565,8 +2942,10 @@
           }
         },
         "annotations": {
-          "destructiveHint": true,
-          "openWorldHint": true,
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": false,
+          "readOnlyHint": false,
           "title": "Rename a window"
         },
         "description": "Change tmux state; no client-supplied executable input. Replaces a window's name.",
@@ -4611,64 +2990,14 @@
         "_meta": {
           "com.git-pull.libtmux-mcp/capability": {
             "amplifiesFutureInput": false,
-            "annotations": {
-              "destructiveHint": true,
-              "idempotentHint": false,
-              "openWorldHint": true,
-              "readOnlyHint": false
-            },
-            "description": "Change tmux state; no client-supplied executable input. Sets a pane's width, height, or both.",
             "inputLiteralization": {},
-            "inputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "height": {
-                  "description": "height in terminal cells; omit to retain it",
-                  "type": "integer"
-                },
-                "pane_id": {
-                  "description": "the pane id, such as %1",
-                  "type": "string"
-                },
-                "width": {
-                  "description": "width in terminal cells; omit to retain it",
-                  "type": "integer"
-                }
-              },
-              "required": [
-                "pane_id"
-              ],
-              "type": "object"
-            },
             "mayExposeSecrets": false,
             "mayReturnUntrustedContent": true,
-            "name": "resize_pane",
             "nestedAuthority": null,
             "outputClasses": [
               "tmux-metadata"
             ],
-            "outputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "height": {
-                  "type": "integer"
-                },
-                "paneId": {
-                  "type": "string"
-                },
-                "width": {
-                  "type": "integer"
-                }
-              },
-              "required": [
-                "paneId",
-                "width",
-                "height"
-              ],
-              "type": "object"
-            },
             "processReach": "none",
-            "title": "Resize a pane",
             "tmuxEffects": [
               "observe",
               "change"
@@ -4677,8 +3006,10 @@
           }
         },
         "annotations": {
-          "destructiveHint": true,
-          "openWorldHint": true,
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": false,
+          "readOnlyHint": false,
           "title": "Resize a pane"
         },
         "description": "Change tmux state; no client-supplied executable input. Sets a pane's width, height, or both.",
@@ -4730,64 +3061,14 @@
         "_meta": {
           "com.git-pull.libtmux-mcp/capability": {
             "amplifiesFutureInput": false,
-            "annotations": {
-              "destructiveHint": true,
-              "idempotentHint": false,
-              "openWorldHint": true,
-              "readOnlyHint": false
-            },
-            "description": "Change tmux state; no client-supplied executable input. Sets a window's width, height, or both.",
             "inputLiteralization": {},
-            "inputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "height": {
-                  "description": "height in terminal cells; omit to retain it",
-                  "type": "integer"
-                },
-                "width": {
-                  "description": "width in terminal cells; omit to retain it",
-                  "type": "integer"
-                },
-                "window_id": {
-                  "description": "the window id, such as @1",
-                  "type": "string"
-                }
-              },
-              "required": [
-                "window_id"
-              ],
-              "type": "object"
-            },
             "mayExposeSecrets": false,
             "mayReturnUntrustedContent": true,
-            "name": "resize_window",
             "nestedAuthority": null,
             "outputClasses": [
               "tmux-metadata"
             ],
-            "outputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "height": {
-                  "type": "integer"
-                },
-                "width": {
-                  "type": "integer"
-                },
-                "windowId": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "windowId",
-                "width",
-                "height"
-              ],
-              "type": "object"
-            },
             "processReach": "none",
-            "title": "Resize a window",
             "tmuxEffects": [
               "observe",
               "change"
@@ -4796,8 +3077,10 @@
           }
         },
         "annotations": {
-          "destructiveHint": true,
-          "openWorldHint": true,
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": false,
+          "readOnlyHint": false,
           "title": "Resize a window"
         },
         "description": "Change tmux state; no client-supplied executable input. Sets a window's width, height, or both.",
@@ -4849,57 +3132,16 @@
         "_meta": {
           "com.git-pull.libtmux-mcp/capability": {
             "amplifiesFutureInput": false,
-            "annotations": {
-              "destructiveHint": true,
-              "idempotentHint": false,
-              "openWorldHint": true,
-              "readOnlyHint": false
-            },
-            "description": "Start a pane's configured process; accepts no command payload. Kills the pane's current process and starts its configured process again.",
             "inputLiteralization": {
               "start_directory": "double-hash-once"
             },
-            "inputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "pane_id": {
-                  "description": "the pane id, such as %1",
-                  "type": "string"
-                },
-                "start_directory": {
-                  "description": "an absolute literal start directory",
-                  "type": "string"
-                }
-              },
-              "required": [
-                "pane_id"
-              ],
-              "type": "object"
-            },
             "mayExposeSecrets": false,
             "mayReturnUntrustedContent": true,
-            "name": "respawn_pane",
             "nestedAuthority": null,
             "outputClasses": [
               "tmux-metadata"
             ],
-            "outputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "gone": {
-                  "type": "boolean"
-                },
-                "paneId": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "paneId"
-              ],
-              "type": "object"
-            },
             "processReach": "configured-process",
-            "title": "Respawn a pane",
             "tmuxEffects": [
               "observe",
               "change",
@@ -4910,7 +3152,9 @@
         },
         "annotations": {
           "destructiveHint": true,
+          "idempotentHint": false,
           "openWorldHint": true,
+          "readOnlyHint": false,
           "title": "Respawn a pane"
         },
         "description": "Start a pane's configured process; accepts no command payload. Kills the pane's current process and starts its configured process again.",
@@ -4953,120 +3197,15 @@
         "_meta": {
           "com.git-pull.libtmux-mcp/capability": {
             "amplifiesFutureInput": false,
-            "annotations": {
-              "destructiveHint": true,
-              "idempotentHint": false,
-              "openWorldHint": true,
-              "readOnlyHint": false
-            },
-            "description": "Run a shell command in a pane with your user's permissions. Runs one command you author in a pane that is not synchronized with others, rechecks the pane just before sending, and waits for it to finish, reporting its exit status. A tmux command run here acts on the session's current window unless you target it, so pass `-t \"$TMUX_PANE\"` to mean this pane.",
             "inputLiteralization": {},
-            "inputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "command": {
-                  "description": "the shell command run in the pane's interactive shell",
-                  "type": "string"
-                },
-                "max_lines": {
-                  "description": "maximum output lines, keeping the newest",
-                  "minimum": 0,
-                  "type": "integer"
-                },
-                "pane_id": {
-                  "description": "the pane id, such as %1",
-                  "type": "string"
-                },
-                "suppress_history": {
-                  "description": "best-effort persistent history suppression",
-                  "type": "boolean"
-                },
-                "timeout": {
-                  "description": "seconds to wait before giving up",
-                  "minimum": 0,
-                  "type": "number"
-                }
-              },
-              "required": [
-                "pane_id",
-                "command"
-              ],
-              "type": "object"
-            },
             "mayExposeSecrets": true,
             "mayReturnUntrustedContent": true,
-            "name": "run_shell_command",
             "nestedAuthority": null,
             "outputClasses": [
               "terminal-content",
               "tmux-metadata"
             ],
-            "outputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "effective_timeout_seconds": {
-                  "type": "integer"
-                },
-                "exit_status": {
-                  "type": [
-                    "null",
-                    "integer"
-                  ]
-                },
-                "lines_missed": {
-                  "type": "boolean"
-                },
-                "output": {
-                  "items": {
-                    "type": "string"
-                  },
-                  "type": [
-                    "array"
-                  ]
-                },
-                "output_unavailable": {
-                  "type": "string"
-                },
-                "pane_id": {
-                  "type": "string"
-                },
-                "resolved_pane_ids": {
-                  "items": {
-                    "type": "string"
-                  },
-                  "type": [
-                    "array"
-                  ]
-                },
-                "running": {
-                  "type": "string"
-                },
-                "timed_out": {
-                  "type": "boolean"
-                },
-                "timeout_clamped": {
-                  "type": "boolean"
-                },
-                "truncated": {
-                  "type": "boolean"
-                },
-                "truncated_bytes": {
-                  "type": "integer"
-                },
-                "truncated_lines": {
-                  "type": "integer"
-                }
-              },
-              "required": [
-                "pane_id",
-                "resolved_pane_ids",
-                "timed_out",
-                "output"
-              ],
-              "type": "object"
-            },
             "processReach": "pane-command",
-            "title": "Run a shell command",
             "tmuxEffects": [
               "observe",
               "change"
@@ -5076,7 +3215,9 @@
         },
         "annotations": {
           "destructiveHint": true,
+          "idempotentHint": false,
           "openWorldHint": true,
+          "readOnlyHint": false,
           "title": "Run a shell command"
         },
         "description": "Run a shell command in a pane with your user's permissions. Runs one command you author in a pane that is not synchronized with others, rechecks the pane just before sending, and waits for it to finish, reporting its exit status. A tmux command run here acts on the session's current window unless you target it, so pass `-t \"$TMUX_PANE\"` to mean this pane.",
@@ -5116,16 +3257,16 @@
         "outputSchema": {
           "additionalProperties": false,
           "properties": {
-            "effective_timeout_seconds": {
+            "effectiveTimeoutSeconds": {
               "type": "integer"
             },
-            "exit_status": {
+            "exitStatus": {
               "type": [
                 "null",
                 "integer"
               ]
             },
-            "lines_missed": {
+            "linesMissed": {
               "type": "boolean"
             },
             "output": {
@@ -5136,13 +3277,13 @@
                 "array"
               ]
             },
-            "output_unavailable": {
+            "outputUnavailable": {
               "type": "string"
             },
-            "pane_id": {
+            "paneId": {
               "type": "string"
             },
-            "resolved_pane_ids": {
+            "resolvedPaneIds": {
               "items": {
                 "type": "string"
               },
@@ -5153,26 +3294,26 @@
             "running": {
               "type": "string"
             },
-            "timed_out": {
+            "timedOut": {
               "type": "boolean"
             },
-            "timeout_clamped": {
+            "timeoutClamped": {
               "type": "boolean"
             },
             "truncated": {
               "type": "boolean"
             },
-            "truncated_bytes": {
+            "truncatedBytes": {
               "type": "integer"
             },
-            "truncated_lines": {
+            "truncatedLines": {
               "type": "integer"
             }
           },
           "required": [
-            "pane_id",
-            "resolved_pane_ids",
-            "timed_out",
+            "paneId",
+            "resolvedPaneIds",
+            "timedOut",
             "output"
           ],
           "type": "object"
@@ -5183,191 +3324,15 @@
         "_meta": {
           "com.git-pull.libtmux-mcp/capability": {
             "amplifiesFutureInput": false,
-            "annotations": {
-              "destructiveHint": true,
-              "idempotentHint": false,
-              "openWorldHint": true,
-              "readOnlyHint": false
-            },
-            "description": "Read pane output; accepts no client-supplied executable input. Returned content may be sensitive or untrusted. Searches the visible output of every pane.",
             "inputLiteralization": {},
-            "inputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "max_lines": {
-                  "description": "maximum matching panes to return",
-                  "maximum": 200,
-                  "type": "integer"
-                },
-                "max_matches_per_pane": {
-                  "description": "maximum matching lines per pane",
-                  "maximum": 200,
-                  "type": "integer"
-                },
-                "pattern": {
-                  "description": "bounded text or regular expression to search for",
-                  "maxLength": 4096,
-                  "type": "string"
-                },
-                "regex": {
-                  "description": "treat pattern as a regular expression",
-                  "type": "boolean"
-                }
-              },
-              "required": [
-                "pattern"
-              ],
-              "type": "object"
-            },
             "mayExposeSecrets": true,
             "mayReturnUntrustedContent": true,
-            "name": "search_panes",
             "nestedAuthority": null,
             "outputClasses": [
               "terminal-content",
               "tmux-metadata"
             ],
-            "outputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "bytesInspected": {
-                  "type": "integer"
-                },
-                "linesInspected": {
-                  "type": "integer"
-                },
-                "morePanes": {
-                  "type": "integer"
-                },
-                "panes": {
-                  "items": {
-                    "additionalProperties": false,
-                    "properties": {
-                      "matches": {
-                        "items": {
-                          "additionalProperties": false,
-                          "properties": {
-                            "row": {
-                              "type": "integer"
-                            },
-                            "text": {
-                              "type": "string"
-                            }
-                          },
-                          "required": [
-                            "row",
-                            "text"
-                          ],
-                          "type": "object"
-                        },
-                        "type": [
-                          "array"
-                        ]
-                      },
-                      "moreMatches": {
-                        "type": "integer"
-                      },
-                      "pane": {
-                        "additionalProperties": false,
-                        "properties": {
-                          "active": {
-                            "type": "boolean"
-                          },
-                          "currentCommand": {
-                            "type": "string"
-                          },
-                          "geometry": {
-                            "additionalProperties": false,
-                            "properties": {
-                              "height": {
-                                "type": "integer"
-                              },
-                              "left": {
-                                "type": "integer"
-                              },
-                              "top": {
-                                "type": "integer"
-                              },
-                              "width": {
-                                "type": "integer"
-                              }
-                            },
-                            "required": [
-                              "left",
-                              "top",
-                              "width",
-                              "height"
-                            ],
-                            "type": "object"
-                          },
-                          "id": {
-                            "type": "string"
-                          },
-                          "index": {
-                            "type": "integer"
-                          },
-                          "isCaller": {
-                            "type": [
-                              "null",
-                              "boolean"
-                            ]
-                          },
-                          "session": {
-                            "type": "string"
-                          },
-                          "window": {
-                            "type": "string"
-                          },
-                          "windowId": {
-                            "type": "string"
-                          }
-                        },
-                        "required": [
-                          "id",
-                          "session",
-                          "window",
-                          "windowId",
-                          "index",
-                          "currentCommand",
-                          "active",
-                          "geometry",
-                          "isCaller"
-                        ],
-                        "type": "object"
-                      }
-                    },
-                    "required": [
-                      "pane",
-                      "matches"
-                    ],
-                    "type": "object"
-                  },
-                  "type": [
-                    "array"
-                  ]
-                },
-                "panesInspected": {
-                  "type": "integer"
-                },
-                "workLimited": {
-                  "type": "boolean"
-                },
-                "workTimeLimitSeconds": {
-                  "type": "number"
-                }
-              },
-              "required": [
-                "panes",
-                "panesInspected",
-                "linesInspected",
-                "bytesInspected",
-                "workLimited",
-                "workTimeLimitSeconds"
-              ],
-              "type": "object"
-            },
             "processReach": "none",
-            "title": "Search panes",
             "tmuxEffects": [
               "observe"
             ],
@@ -5375,8 +3340,10 @@
           }
         },
         "annotations": {
-          "destructiveHint": true,
-          "openWorldHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false,
+          "readOnlyHint": true,
           "title": "Search panes"
         },
         "description": "Read pane output; accepts no client-supplied executable input. Returned content may be sensitive or untrusted. Searches the visible output of every pane.",
@@ -5554,57 +3521,14 @@
         "_meta": {
           "com.git-pull.libtmux-mcp/capability": {
             "amplifiesFutureInput": false,
-            "annotations": {
-              "destructiveHint": true,
-              "idempotentHint": false,
-              "openWorldHint": true,
-              "readOnlyHint": false
-            },
-            "description": "Change tmux state; no client-supplied executable input. Applies a named layout, a unique abbreviation for the running tmux version, or a saved layout from get_window_info. Invalid syntax is rejected before window lookup; tmux validates geometry when applying the layout.",
             "inputLiteralization": {},
-            "inputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "layout": {
-                  "description": "a named layout, a unique abbreviation for the running tmux version, or a saved layout from get_window_info",
-                  "type": "string"
-                },
-                "window_id": {
-                  "description": "the window id, such as @1",
-                  "type": "string"
-                }
-              },
-              "required": [
-                "window_id",
-                "layout"
-              ],
-              "type": "object"
-            },
             "mayExposeSecrets": false,
             "mayReturnUntrustedContent": true,
-            "name": "select_layout",
             "nestedAuthority": null,
             "outputClasses": [
               "tmux-metadata"
             ],
-            "outputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "layout": {
-                  "type": "string"
-                },
-                "windowId": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "windowId",
-                "layout"
-              ],
-              "type": "object"
-            },
             "processReach": "none",
-            "title": "Select a layout",
             "tmuxEffects": [
               "observe",
               "change"
@@ -5613,8 +3537,10 @@
           }
         },
         "annotations": {
-          "destructiveHint": true,
-          "openWorldHint": true,
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": false,
+          "readOnlyHint": false,
           "title": "Select a layout"
         },
         "description": "Change tmux state; no client-supplied executable input. Applies a named layout, a unique abbreviation for the running tmux version, or a saved layout from get_window_info. Invalid syntax is rejected before window lookup; tmux validates geometry when applying the layout.",
@@ -5659,48 +3585,14 @@
         "_meta": {
           "com.git-pull.libtmux-mcp/capability": {
             "amplifiesFutureInput": false,
-            "annotations": {
-              "destructiveHint": true,
-              "idempotentHint": false,
-              "openWorldHint": true,
-              "readOnlyHint": false
-            },
-            "description": "Change tmux state; no client-supplied executable input. Makes one pane active.",
             "inputLiteralization": {},
-            "inputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "pane_id": {
-                  "description": "the pane id, such as %1",
-                  "type": "string"
-                }
-              },
-              "required": [
-                "pane_id"
-              ],
-              "type": "object"
-            },
             "mayExposeSecrets": false,
             "mayReturnUntrustedContent": true,
-            "name": "select_pane",
             "nestedAuthority": null,
             "outputClasses": [
               "tmux-metadata"
             ],
-            "outputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "paneId": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "paneId"
-              ],
-              "type": "object"
-            },
             "processReach": "none",
-            "title": "Select a pane",
             "tmuxEffects": [
               "observe",
               "change"
@@ -5709,8 +3601,10 @@
           }
         },
         "annotations": {
-          "destructiveHint": true,
-          "openWorldHint": true,
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": false,
+          "readOnlyHint": false,
           "title": "Select a pane"
         },
         "description": "Change tmux state; no client-supplied executable input. Makes one pane active.",
@@ -5746,48 +3640,14 @@
         "_meta": {
           "com.git-pull.libtmux-mcp/capability": {
             "amplifiesFutureInput": false,
-            "annotations": {
-              "destructiveHint": true,
-              "idempotentHint": false,
-              "openWorldHint": true,
-              "readOnlyHint": false
-            },
-            "description": "Change tmux state; no client-supplied executable input. Makes one window active.",
             "inputLiteralization": {},
-            "inputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "window_id": {
-                  "description": "the window id, such as @1",
-                  "type": "string"
-                }
-              },
-              "required": [
-                "window_id"
-              ],
-              "type": "object"
-            },
             "mayExposeSecrets": false,
             "mayReturnUntrustedContent": true,
-            "name": "select_window",
             "nestedAuthority": null,
             "outputClasses": [
               "tmux-metadata"
             ],
-            "outputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "windowId": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "windowId"
-              ],
-              "type": "object"
-            },
             "processReach": "none",
-            "title": "Select a window",
             "tmuxEffects": [
               "observe",
               "change"
@@ -5796,8 +3656,10 @@
           }
         },
         "annotations": {
-          "destructiveHint": true,
-          "openWorldHint": true,
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": false,
+          "readOnlyHint": false,
           "title": "Select a window"
         },
         "description": "Change tmux state; no client-supplied executable input. Makes one window active.",
@@ -5833,80 +3695,14 @@
         "_meta": {
           "com.git-pull.libtmux-mcp/capability": {
             "amplifiesFutureInput": false,
-            "annotations": {
-              "destructiveHint": true,
-              "idempotentHint": false,
-              "openWorldHint": true,
-              "readOnlyHint": false
-            },
-            "description": "Send input to a pane's program; a shell that receives it runs it with your user's permissions. Sends keys to a pane and to every pane synchronize-panes links it with; the ids reported are the panes checked before sending, not proof that each one received the keys.",
             "inputLiteralization": {},
-            "inputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "enter": {
-                  "description": "press Enter after keys, as a real key press, to submit them",
-                  "type": "boolean"
-                },
-                "keys": {
-                  "description": "key names or literal strings to send; do not put \"Enter\" here when literal is true, it types the five letters - set enter instead",
-                  "items": {
-                    "type": "string"
-                  },
-                  "type": [
-                    "null",
-                    "array"
-                  ]
-                },
-                "literal": {
-                  "description": "send strings literally instead of as key names",
-                  "type": "boolean"
-                },
-                "pane_id": {
-                  "description": "the pane id, such as %1",
-                  "type": "string"
-                }
-              },
-              "required": [
-                "pane_id",
-                "keys"
-              ],
-              "type": "object"
-            },
             "mayExposeSecrets": false,
             "mayReturnUntrustedContent": true,
-            "name": "send_keys",
             "nestedAuthority": null,
             "outputClasses": [
               "tmux-metadata"
             ],
-            "outputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "pane_id": {
-                  "type": "string"
-                },
-                "resolved_pane_ids": {
-                  "items": {
-                    "type": "string"
-                  },
-                  "type": [
-                    "array"
-                  ]
-                },
-                "sent": {
-                  "type": "integer"
-                }
-              },
-              "required": [
-                "pane_id",
-                "resolved_pane_ids",
-                "sent"
-              ],
-              "type": "object"
-            },
             "processReach": "pane-input",
-            "title": "Send keys",
             "tmuxEffects": [
               "observe",
               "change"
@@ -5916,7 +3712,9 @@
         },
         "annotations": {
           "destructiveHint": true,
+          "idempotentHint": false,
           "openWorldHint": true,
+          "readOnlyHint": false,
           "title": "Send keys"
         },
         "description": "Send input to a pane's program; a shell that receives it runs it with your user's permissions. Sends keys to a pane and to every pane synchronize-panes links it with; the ids reported are the panes checked before sending, not proof that each one received the keys.",
@@ -5956,10 +3754,10 @@
         "outputSchema": {
           "additionalProperties": false,
           "properties": {
-            "pane_id": {
+            "paneId": {
               "type": "string"
             },
-            "resolved_pane_ids": {
+            "resolvedPaneIds": {
               "items": {
                 "type": "string"
               },
@@ -5972,8 +3770,8 @@
             }
           },
           "required": [
-            "pane_id",
-            "resolved_pane_ids",
+            "paneId",
+            "resolvedPaneIds",
             "sent"
           ],
           "type": "object"
@@ -5984,124 +3782,14 @@
         "_meta": {
           "com.git-pull.libtmux-mcp/capability": {
             "amplifiesFutureInput": false,
-            "annotations": {
-              "destructiveHint": true,
-              "idempotentHint": false,
-              "openWorldHint": true,
-              "readOnlyHint": false
-            },
-            "description": "Send input to a pane's program; a shell that receives it runs it with your user's permissions. Sends up to sixty-four key sequences in order, rechecking before each one which panes synchronize-panes links to its target.",
             "inputLiteralization": {},
-            "inputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "on_error": {
-                  "description": "stop or continue; defaults to stop",
-                  "enum": [
-                    "stop",
-                    "continue"
-                  ],
-                  "type": "string"
-                },
-                "operations": {
-                  "description": "up to sixty-four ordered pane-input operations",
-                  "items": {
-                    "additionalProperties": false,
-                    "properties": {
-                      "enter": {
-                        "type": "boolean"
-                      },
-                      "keys": {
-                        "items": {
-                          "type": "string"
-                        },
-                        "type": [
-                          "null",
-                          "array"
-                        ]
-                      },
-                      "literal": {
-                        "type": "boolean"
-                      },
-                      "pane_id": {
-                        "type": "string"
-                      }
-                    },
-                    "required": [
-                      "pane_id",
-                      "keys"
-                    ],
-                    "type": "object"
-                  },
-                  "type": [
-                    "null",
-                    "array"
-                  ]
-                }
-              },
-              "required": [
-                "operations"
-              ],
-              "type": "object"
-            },
             "mayExposeSecrets": false,
             "mayReturnUntrustedContent": true,
-            "name": "send_keys_batch",
             "nestedAuthority": null,
             "outputClasses": [
               "tmux-metadata"
             ],
-            "outputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "completed": {
-                  "type": "integer"
-                },
-                "failed": {
-                  "type": "integer"
-                },
-                "results": {
-                  "items": {
-                    "additionalProperties": false,
-                    "properties": {
-                      "error": {
-                        "type": "string"
-                      },
-                      "pane_id": {
-                        "type": "string"
-                      },
-                      "resolved_pane_ids": {
-                        "items": {
-                          "type": "string"
-                        },
-                        "type": [
-                          "array"
-                        ]
-                      },
-                      "sent": {
-                        "type": "integer"
-                      }
-                    },
-                    "required": [
-                      "pane_id",
-                      "resolved_pane_ids",
-                      "sent"
-                    ],
-                    "type": "object"
-                  },
-                  "type": [
-                    "array"
-                  ]
-                }
-              },
-              "required": [
-                "results",
-                "completed"
-              ],
-              "type": "object"
-            },
             "processReach": "pane-input",
-            "title": "Send keys in a batch",
             "tmuxEffects": [
               "observe",
               "change"
@@ -6111,7 +3799,9 @@
         },
         "annotations": {
           "destructiveHint": true,
+          "idempotentHint": false,
           "openWorldHint": true,
+          "readOnlyHint": false,
           "title": "Send keys in a batch"
         },
         "description": "Send input to a pane's program; a shell that receives it runs it with your user's permissions. Sends up to sixty-four key sequences in order, rechecking before each one which panes synchronize-panes links to its target.",
@@ -6184,10 +3874,10 @@
                   "error": {
                     "type": "string"
                   },
-                  "pane_id": {
+                  "paneId": {
                     "type": "string"
                   },
-                  "resolved_pane_ids": {
+                  "resolvedPaneIds": {
                     "items": {
                       "type": "string"
                     },
@@ -6200,8 +3890,8 @@
                   }
                 },
                 "required": [
-                  "pane_id",
-                  "resolved_pane_ids",
+                  "paneId",
+                  "resolvedPaneIds",
                   "sent"
                 ],
                 "type": "object"
@@ -6223,65 +3913,14 @@
         "_meta": {
           "com.git-pull.libtmux-mcp/capability": {
             "amplifiesFutureInput": false,
-            "annotations": {
-              "destructiveHint": true,
-              "idempotentHint": false,
-              "openWorldHint": true,
-              "readOnlyHint": false
-            },
-            "description": "Change tmux state; no client-supplied executable input. Sets a bounded integer scrollback limit for future panes in a session.",
             "inputLiteralization": {},
-            "inputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "lines": {
-                  "description": "the nonnegative retained line count",
-                  "type": "integer"
-                },
-                "session_id": {
-                  "description": "the session id, such as $1",
-                  "type": "string"
-                }
-              },
-              "required": [
-                "session_id",
-                "lines"
-              ],
-              "type": "object"
-            },
             "mayExposeSecrets": false,
             "mayReturnUntrustedContent": true,
-            "name": "set_history_limit",
             "nestedAuthority": null,
             "outputClasses": [
               "tmux-metadata"
             ],
-            "outputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "enabled": {
-                  "type": [
-                    "null",
-                    "boolean"
-                  ]
-                },
-                "name": {
-                  "type": "string"
-                },
-                "target": {
-                  "type": "string"
-                },
-                "value": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "name"
-              ],
-              "type": "object"
-            },
             "processReach": "none",
-            "title": "Set history limit",
             "tmuxEffects": [
               "change"
             ],
@@ -6289,8 +3928,10 @@
           }
         },
         "annotations": {
-          "destructiveHint": true,
-          "openWorldHint": true,
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": false,
+          "readOnlyHint": false,
           "title": "Set history limit"
         },
         "description": "Change tmux state; no client-supplied executable input. Sets a bounded integer scrollback limit for future panes in a session.",
@@ -6343,57 +3984,14 @@
         "_meta": {
           "com.git-pull.libtmux-mcp/capability": {
             "amplifiesFutureInput": false,
-            "annotations": {
-              "destructiveHint": true,
-              "idempotentHint": false,
-              "openWorldHint": true,
-              "readOnlyHint": false
-            },
-            "description": "Change tmux state; no client-supplied executable input. Enables or disables tmux mouse handling.",
             "inputLiteralization": {},
-            "inputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "enabled": {
-                  "description": "whether the setting is enabled",
-                  "type": "boolean"
-                }
-              },
-              "type": "object"
-            },
             "mayExposeSecrets": false,
             "mayReturnUntrustedContent": true,
-            "name": "set_mouse_enabled",
             "nestedAuthority": null,
             "outputClasses": [
               "tmux-metadata"
             ],
-            "outputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "enabled": {
-                  "type": [
-                    "null",
-                    "boolean"
-                  ]
-                },
-                "name": {
-                  "type": "string"
-                },
-                "target": {
-                  "type": "string"
-                },
-                "value": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "name"
-              ],
-              "type": "object"
-            },
             "processReach": "none",
-            "title": "Set mouse handling",
             "tmuxEffects": [
               "change"
             ],
@@ -6401,8 +3999,10 @@
           }
         },
         "annotations": {
-          "destructiveHint": true,
-          "openWorldHint": true,
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": false,
+          "readOnlyHint": false,
           "title": "Set mouse handling"
         },
         "description": "Change tmux state; no client-supplied executable input. Enables or disables tmux mouse handling.",
@@ -6447,59 +4047,16 @@
         "_meta": {
           "com.git-pull.libtmux-mcp/capability": {
             "amplifiesFutureInput": false,
-            "annotations": {
-              "destructiveHint": true,
-              "idempotentHint": false,
-              "openWorldHint": true,
-              "readOnlyHint": false
-            },
-            "description": "Change tmux state; no client-supplied executable input. Replaces a pane's literal title.",
             "inputLiteralization": {
               "title": "double-hash-once"
             },
-            "inputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "pane_id": {
-                  "description": "the pane id, such as %1",
-                  "type": "string"
-                },
-                "title": {
-                  "description": "the literal title",
-                  "type": "string"
-                }
-              },
-              "required": [
-                "pane_id",
-                "title"
-              ],
-              "type": "object"
-            },
             "mayExposeSecrets": false,
             "mayReturnUntrustedContent": true,
-            "name": "set_pane_title",
             "nestedAuthority": null,
             "outputClasses": [
               "tmux-metadata"
             ],
-            "outputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "paneId": {
-                  "type": "string"
-                },
-                "title": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "paneId",
-                "title"
-              ],
-              "type": "object"
-            },
             "processReach": "none",
-            "title": "Set pane title",
             "tmuxEffects": [
               "observe",
               "change"
@@ -6508,8 +4065,10 @@
           }
         },
         "annotations": {
-          "destructiveHint": true,
-          "openWorldHint": true,
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": false,
+          "readOnlyHint": false,
           "title": "Set pane title"
         },
         "description": "Change tmux state; no client-supplied executable input. Replaces a pane's literal title.",
@@ -6554,64 +4113,14 @@
         "_meta": {
           "com.git-pull.libtmux-mcp/capability": {
             "amplifiesFutureInput": true,
-            "annotations": {
-              "destructiveHint": true,
-              "idempotentHint": false,
-              "openWorldHint": true,
-              "readOnlyHint": false
-            },
-            "description": "Change tmux state; no client-supplied executable input. Sets the window synchronization default (synchronize-panes); pane-level overrides still decide which panes receive later input.",
             "inputLiteralization": {},
-            "inputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "enabled": {
-                  "description": "whether pane input is synchronized",
-                  "type": "boolean"
-                },
-                "window_id": {
-                  "description": "the window id, such as @1",
-                  "type": "string"
-                }
-              },
-              "required": [
-                "window_id"
-              ],
-              "type": "object"
-            },
             "mayExposeSecrets": false,
             "mayReturnUntrustedContent": true,
-            "name": "set_synchronize_panes",
             "nestedAuthority": null,
             "outputClasses": [
               "tmux-metadata"
             ],
-            "outputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "enabled": {
-                  "type": [
-                    "null",
-                    "boolean"
-                  ]
-                },
-                "name": {
-                  "type": "string"
-                },
-                "target": {
-                  "type": "string"
-                },
-                "value": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "name"
-              ],
-              "type": "object"
-            },
             "processReach": "none",
-            "title": "Set synchronized panes",
             "tmuxEffects": [
               "change"
             ],
@@ -6619,8 +4128,10 @@
           }
         },
         "annotations": {
-          "destructiveHint": true,
-          "openWorldHint": true,
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": false,
+          "readOnlyHint": false,
           "title": "Set synchronized panes"
         },
         "description": "Change tmux state; no client-supplied executable input. Sets the window synchronization default (synchronize-panes); pane-level overrides still decide which panes receive later input.",
@@ -6672,86 +4183,14 @@
         "_meta": {
           "com.git-pull.libtmux-mcp/capability": {
             "amplifiesFutureInput": false,
-            "annotations": {
-              "destructiveHint": true,
-              "idempotentHint": false,
-              "openWorldHint": true,
-              "readOnlyHint": false
-            },
-            "description": "Read the tmux environment; accepts no client-supplied executable input. Returned values may contain secrets. Reads the environment tmux passes to processes.",
             "inputLiteralization": {},
-            "inputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "session": {
-                  "description": "a session name; omit for the only session",
-                  "type": "string"
-                }
-              },
-              "type": "object"
-            },
             "mayExposeSecrets": true,
             "mayReturnUntrustedContent": false,
-            "name": "show_environment",
             "nestedAuthority": null,
             "outputClasses": [
               "process-environment"
             ],
-            "outputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "sessionName": {
-                  "type": "string"
-                },
-                "truncated": {
-                  "type": "boolean"
-                },
-                "truncatedBytes": {
-                  "type": "integer"
-                },
-                "truncatedLines": {
-                  "type": "integer"
-                },
-                "valuesWithheld": {
-                  "type": "boolean"
-                },
-                "variables": {
-                  "items": {
-                    "additionalProperties": false,
-                    "properties": {
-                      "name": {
-                        "type": "string"
-                      },
-                      "removed": {
-                        "type": "boolean"
-                      },
-                      "scope": {
-                        "type": "string"
-                      },
-                      "value": {
-                        "type": "string"
-                      }
-                    },
-                    "required": [
-                      "name",
-                      "scope"
-                    ],
-                    "type": "object"
-                  },
-                  "type": [
-                    "array"
-                  ]
-                }
-              },
-              "required": [
-                "sessionName",
-                "variables",
-                "truncated"
-              ],
-              "type": "object"
-            },
             "processReach": "none",
-            "title": "Show tmux environment",
             "tmuxEffects": [
               "observe"
             ],
@@ -6759,8 +4198,10 @@
           }
         },
         "annotations": {
-          "destructiveHint": true,
-          "openWorldHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false,
+          "readOnlyHint": true,
           "title": "Show tmux environment"
         },
         "description": "Read the tmux environment; accepts no client-supplied executable input. Returned values may contain secrets. Reads the environment tmux passes to processes.",
@@ -6769,6 +4210,10 @@
           "properties": {
             "session": {
               "description": "a session name; omit for the only session",
+              "type": "string"
+            },
+            "session_id": {
+              "description": "a session id, such as $1; omit for the only session",
               "type": "string"
             }
           },
@@ -6834,83 +4279,14 @@
         "_meta": {
           "com.git-pull.libtmux-mcp/capability": {
             "amplifiesFutureInput": false,
-            "annotations": {
-              "destructiveHint": true,
-              "idempotentHint": false,
-              "openWorldHint": true,
-              "readOnlyHint": false
-            },
-            "description": "Read configured tmux commands; accepts no client-supplied executable input. Returned values may contain executable configuration. Reads configured tmux hooks.",
             "inputLiteralization": {},
-            "inputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "name": {
-                  "description": "one hook name; omit to read all hooks in the scope",
-                  "type": "string"
-                },
-                "scope": {
-                  "description": "global, server, session, window, or pane",
-                  "enum": [
-                    "",
-                    "global",
-                    "server",
-                    "session",
-                    "window",
-                    "pane"
-                  ],
-                  "type": "string"
-                },
-                "target": {
-                  "description": "the target required by session, window, and pane scopes",
-                  "type": "string"
-                }
-              },
-              "type": "object"
-            },
             "mayExposeSecrets": true,
             "mayReturnUntrustedContent": false,
-            "name": "show_hooks",
             "nestedAuthority": null,
             "outputClasses": [
               "configured-command"
             ],
-            "outputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "hooks": {
-                  "items": {
-                    "additionalProperties": false,
-                    "properties": {
-                      "command": {
-                        "type": "string"
-                      },
-                      "name": {
-                        "type": "string"
-                      }
-                    },
-                    "required": [
-                      "name",
-                      "command"
-                    ],
-                    "type": "object"
-                  },
-                  "type": [
-                    "array"
-                  ]
-                },
-                "scope": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "scope",
-                "hooks"
-              ],
-              "type": "object"
-            },
             "processReach": "none",
-            "title": "Show hooks",
             "tmuxEffects": [
               "observe"
             ],
@@ -6918,8 +4294,10 @@
           }
         },
         "annotations": {
-          "destructiveHint": true,
-          "openWorldHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false,
+          "readOnlyHint": true,
           "title": "Show hooks"
         },
         "description": "Read configured tmux commands; accepts no client-supplied executable input. Returned values may contain executable configuration. Reads configured tmux hooks.",
@@ -6990,84 +4368,15 @@
         "_meta": {
           "com.git-pull.libtmux-mcp/capability": {
             "amplifiesFutureInput": false,
-            "annotations": {
-              "destructiveHint": true,
-              "idempotentHint": false,
-              "openWorldHint": true,
-              "readOnlyHint": false
-            },
-            "description": "Read configured tmux commands; accepts no client-supplied executable input. Returned values may contain executable configuration. Reads one named tmux option.",
             "inputLiteralization": {},
-            "inputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "effective": {
-                  "description": "include an inherited value",
-                  "type": "boolean"
-                },
-                "name": {
-                  "description": "the exact option name",
-                  "type": "string"
-                },
-                "scope": {
-                  "description": "global, server, session, window, or pane",
-                  "enum": [
-                    "",
-                    "global",
-                    "server",
-                    "session",
-                    "window",
-                    "pane"
-                  ],
-                  "type": "string"
-                },
-                "target": {
-                  "description": "the target required by session, window, and pane scopes",
-                  "type": "string"
-                }
-              },
-              "required": [
-                "name"
-              ],
-              "type": "object"
-            },
             "mayExposeSecrets": true,
             "mayReturnUntrustedContent": false,
-            "name": "show_option",
             "nestedAuthority": null,
             "outputClasses": [
               "tmux-metadata",
               "configured-command"
             ],
-            "outputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "inherited": {
-                  "type": "boolean"
-                },
-                "name": {
-                  "type": "string"
-                },
-                "scope": {
-                  "type": "string"
-                },
-                "set": {
-                  "type": "boolean"
-                },
-                "value": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "name",
-                "scope",
-                "value",
-                "set"
-              ],
-              "type": "object"
-            },
             "processReach": "none",
-            "title": "Show one option",
             "tmuxEffects": [
               "observe"
             ],
@@ -7075,8 +4384,10 @@
           }
         },
         "annotations": {
-          "destructiveHint": true,
-          "openWorldHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false,
+          "readOnlyHint": true,
           "title": "Show one option"
         },
         "description": "Read configured tmux commands; accepts no client-supplied executable input. Returned values may contain executable configuration. Reads one named tmux option.",
@@ -7147,48 +4458,14 @@
         "_meta": {
           "com.git-pull.libtmux-mcp/capability": {
             "amplifiesFutureInput": false,
-            "annotations": {
-              "destructiveHint": true,
-              "idempotentHint": false,
-              "openWorldHint": true,
-              "readOnlyHint": false
-            },
-            "description": "Change tmux state; no client-supplied executable input. Signals one server-wide tmux channel.",
             "inputLiteralization": {},
-            "inputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "channel": {
-                  "description": "the tmux wait-for channel to signal",
-                  "type": "string"
-                }
-              },
-              "required": [
-                "channel"
-              ],
-              "type": "object"
-            },
             "mayExposeSecrets": false,
             "mayReturnUntrustedContent": true,
-            "name": "signal_channel",
             "nestedAuthority": null,
             "outputClasses": [
               "tmux-metadata"
             ],
-            "outputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "channel": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "channel"
-              ],
-              "type": "object"
-            },
             "processReach": "none",
-            "title": "Signal a channel",
             "tmuxEffects": [
               "change"
             ],
@@ -7196,8 +4473,10 @@
           }
         },
         "annotations": {
-          "destructiveHint": true,
-          "openWorldHint": true,
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": false,
+          "readOnlyHint": false,
           "title": "Signal a channel"
         },
         "description": "Change tmux state; no client-supplied executable input. Signals one server-wide tmux channel.",
@@ -7233,151 +4512,15 @@
         "_meta": {
           "com.git-pull.libtmux-mcp/capability": {
             "amplifiesFutureInput": false,
-            "annotations": {
-              "destructiveHint": true,
-              "idempotentHint": false,
-              "openWorldHint": true,
-              "readOnlyHint": false
-            },
-            "description": "Read pane output; accepts no client-supplied executable input. Returned content may be sensitive or untrusted. Returns pane metadata and bounded terminal content together.",
             "inputLiteralization": {},
-            "inputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "history": {
-                  "description": "include scrollback as well as the visible screen",
-                  "type": "boolean"
-                },
-                "max_lines": {
-                  "description": "maximum lines, keeping the newest",
-                  "type": "integer"
-                },
-                "pane_id": {
-                  "description": "the pane id, such as %1",
-                  "type": "string"
-                }
-              },
-              "required": [
-                "pane_id"
-              ],
-              "type": "object"
-            },
             "mayExposeSecrets": true,
             "mayReturnUntrustedContent": true,
-            "name": "snapshot_pane",
             "nestedAuthority": null,
             "outputClasses": [
               "terminal-content",
               "tmux-metadata"
             ],
-            "outputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "dead": {
-                  "type": "boolean"
-                },
-                "exitStatus": {
-                  "type": [
-                    "null",
-                    "integer"
-                  ]
-                },
-                "lines": {
-                  "items": {
-                    "type": "string"
-                  },
-                  "type": [
-                    "array"
-                  ]
-                },
-                "pane": {
-                  "additionalProperties": false,
-                  "properties": {
-                    "active": {
-                      "type": "boolean"
-                    },
-                    "currentCommand": {
-                      "type": "string"
-                    },
-                    "geometry": {
-                      "additionalProperties": false,
-                      "properties": {
-                        "height": {
-                          "type": "integer"
-                        },
-                        "left": {
-                          "type": "integer"
-                        },
-                        "top": {
-                          "type": "integer"
-                        },
-                        "width": {
-                          "type": "integer"
-                        }
-                      },
-                      "required": [
-                        "left",
-                        "top",
-                        "width",
-                        "height"
-                      ],
-                      "type": "object"
-                    },
-                    "id": {
-                      "type": "string"
-                    },
-                    "index": {
-                      "type": "integer"
-                    },
-                    "isCaller": {
-                      "type": [
-                        "null",
-                        "boolean"
-                      ]
-                    },
-                    "session": {
-                      "type": "string"
-                    },
-                    "window": {
-                      "type": "string"
-                    },
-                    "windowId": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "id",
-                    "session",
-                    "window",
-                    "windowId",
-                    "index",
-                    "currentCommand",
-                    "active",
-                    "geometry",
-                    "isCaller"
-                  ],
-                  "type": "object"
-                },
-                "truncated": {
-                  "type": "boolean"
-                },
-                "truncatedBytes": {
-                  "type": "integer"
-                },
-                "truncatedLines": {
-                  "type": "integer"
-                }
-              },
-              "required": [
-                "lines",
-                "pane",
-                "dead",
-                "truncated"
-              ],
-              "type": "object"
-            },
             "processReach": "none",
-            "title": "Snapshot a pane",
             "tmuxEffects": [
               "observe"
             ],
@@ -7385,8 +4528,10 @@
           }
         },
         "annotations": {
-          "destructiveHint": true,
-          "openWorldHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false,
+          "readOnlyHint": true,
           "title": "Snapshot a pane"
         },
         "description": "Read pane output; accepts no client-supplied executable input. Returned content may be sensitive or untrusted. Returns pane metadata and bounded terminal content together.",
@@ -7404,6 +4549,10 @@
             "pane_id": {
               "description": "the pane id, such as %1",
               "type": "string"
+            },
+            "styles": {
+              "description": "return terminal colour and attribute escape sequences raw in the lines; off by default",
+              "type": "boolean"
             }
           },
           "required": [
@@ -7524,69 +4673,16 @@
         "_meta": {
           "com.git-pull.libtmux-mcp/capability": {
             "amplifiesFutureInput": false,
-            "annotations": {
-              "destructiveHint": true,
-              "idempotentHint": false,
-              "openWorldHint": true,
-              "readOnlyHint": false
-            },
-            "description": "Start a pane's configured process; accepts no command payload. Creates a pane whose configured process starts after the split.",
             "inputLiteralization": {
               "start_directory": "double-hash-once"
             },
-            "inputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "direction": {
-                  "description": "below, above, left, or right",
-                  "enum": [
-                    "",
-                    "below",
-                    "above",
-                    "right",
-                    "left"
-                  ],
-                  "type": "string"
-                },
-                "pane_id": {
-                  "description": "the pane id, such as %1",
-                  "type": "string"
-                },
-                "percent": {
-                  "description": "share of the split occupied by the new pane",
-                  "type": "integer"
-                },
-                "start_directory": {
-                  "description": "an absolute literal start directory",
-                  "type": "string"
-                }
-              },
-              "required": [
-                "pane_id"
-              ],
-              "type": "object"
-            },
             "mayExposeSecrets": false,
             "mayReturnUntrustedContent": true,
-            "name": "split_window",
             "nestedAuthority": null,
             "outputClasses": [
               "tmux-metadata"
             ],
-            "outputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "paneId": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "paneId"
-              ],
-              "type": "object"
-            },
             "processReach": "configured-process",
-            "title": "Split a window",
             "tmuxEffects": [
               "observe",
               "change"
@@ -7596,7 +4692,9 @@
         },
         "annotations": {
           "destructiveHint": true,
+          "idempotentHint": false,
           "openWorldHint": true,
+          "readOnlyHint": false,
           "title": "Split a window"
         },
         "description": "Start a pane's configured process; accepts no command payload. Creates a pane whose configured process starts after the split.",
@@ -7651,57 +4749,14 @@
         "_meta": {
           "com.git-pull.libtmux-mcp/capability": {
             "amplifiesFutureInput": false,
-            "annotations": {
-              "destructiveHint": true,
-              "idempotentHint": false,
-              "openWorldHint": true,
-              "readOnlyHint": false
-            },
-            "description": "Change tmux state; no client-supplied executable input. Swaps the positions of two panes.",
             "inputLiteralization": {},
-            "inputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "other_pane_id": {
-                  "description": "the other pane id, such as %2",
-                  "type": "string"
-                },
-                "pane_id": {
-                  "description": "one pane id, such as %1",
-                  "type": "string"
-                }
-              },
-              "required": [
-                "pane_id",
-                "other_pane_id"
-              ],
-              "type": "object"
-            },
             "mayExposeSecrets": false,
             "mayReturnUntrustedContent": true,
-            "name": "swap_pane",
             "nestedAuthority": null,
             "outputClasses": [
               "tmux-metadata"
             ],
-            "outputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "paneId": {
-                  "type": "string"
-                },
-                "withPaneId": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "paneId",
-                "withPaneId"
-              ],
-              "type": "object"
-            },
             "processReach": "none",
-            "title": "Swap panes",
             "tmuxEffects": [
               "observe",
               "change"
@@ -7710,8 +4765,10 @@
           }
         },
         "annotations": {
-          "destructiveHint": true,
-          "openWorldHint": true,
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": false,
+          "readOnlyHint": false,
           "title": "Swap panes"
         },
         "description": "Change tmux state; no client-supplied executable input. Swaps the positions of two panes.",
@@ -7756,64 +4813,14 @@
         "_meta": {
           "com.git-pull.libtmux-mcp/capability": {
             "amplifiesFutureInput": false,
-            "annotations": {
-              "destructiveHint": true,
-              "idempotentHint": false,
-              "openWorldHint": true,
-              "readOnlyHint": false
-            },
-            "description": "Change tmux state; no client-supplied executable input. Waits on tmux's channel state with a bounded timeout.",
             "inputLiteralization": {},
-            "inputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "channel": {
-                  "description": "a server-wide tmux channel name",
-                  "type": "string"
-                },
-                "drain_first": {
-                  "description": "consume a pending signal before waiting",
-                  "type": "boolean"
-                },
-                "timeout": {
-                  "description": "seconds to wait before giving up",
-                  "minimum": 0,
-                  "type": "number"
-                }
-              },
-              "required": [
-                "channel"
-              ],
-              "type": "object"
-            },
             "mayExposeSecrets": false,
             "mayReturnUntrustedContent": true,
-            "name": "wait_for_channel",
             "nestedAuthority": null,
             "outputClasses": [
               "tmux-metadata"
             ],
-            "outputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "effectiveTimeoutSeconds": {
-                  "type": "integer"
-                },
-                "signalled": {
-                  "type": "boolean"
-                },
-                "timeoutClamped": {
-                  "type": "boolean"
-                }
-              },
-              "required": [
-                "signalled",
-                "effectiveTimeoutSeconds"
-              ],
-              "type": "object"
-            },
             "processReach": "none",
-            "title": "Wait for a channel",
             "tmuxEffects": [
               "change"
             ],
@@ -7821,8 +4828,10 @@
           }
         },
         "annotations": {
-          "destructiveHint": true,
-          "openWorldHint": true,
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": false,
+          "readOnlyHint": false,
           "title": "Wait for a channel"
         },
         "description": "Change tmux state; no client-supplied executable input. Waits on tmux's channel state with a bounded timeout.",
@@ -7832,10 +4841,6 @@
             "channel": {
               "description": "a server-wide tmux channel name",
               "type": "string"
-            },
-            "drain_first": {
-              "description": "consume a pending signal before waiting",
-              "type": "boolean"
             },
             "timeout": {
               "description": "seconds to wait before giving up",
@@ -7874,144 +4879,15 @@
         "_meta": {
           "com.git-pull.libtmux-mcp/capability": {
             "amplifiesFutureInput": false,
-            "annotations": {
-              "destructiveHint": true,
-              "idempotentHint": false,
-              "openWorldHint": true,
-              "readOnlyHint": false
-            },
-            "description": "Read pane output; accepts no client-supplied executable input. Returned content may be sensitive or untrusted. Waits for new pane output without accepting executable input. Follows control output from tmux 3.7 and polls capture-pane below it, joining wrapped lines on both. Below 3.7, rows that scroll past between two reads can be missed without a flag; capture_since reports linesMissed. outcome says why it ended: matched, alreadyOnScreen, stopped, output, idle, timeout, paneDied or streamLost. paneDied means the pane was killed, its program exited under remain-on-exit, its window or session went, or the server stopped; lines holds the output it wrote first. The wait asks tmux once a second whether the pane is dead, and tmux's answer decides. streamLost means the pane is still alive but its output stream ended, so lines may be incomplete: read it again with capture_since.",
             "inputLiteralization": {},
-            "inputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "cursor": {
-                  "description": "a cursor returned by an earlier capture",
-                  "type": "string"
-                },
-                "max_lines": {
-                  "description": "maximum observed lines to return",
-                  "type": "integer"
-                },
-                "pane_id": {
-                  "description": "the pane id, such as %1",
-                  "type": "string"
-                },
-                "patterns": {
-                  "description": "text to wait for; any one ends the wait",
-                  "items": {
-                    "maxLength": 4096,
-                    "type": "string"
-                  },
-                  "maxItems": 32,
-                  "type": [
-                    "null",
-                    "array"
-                  ]
-                },
-                "regex": {
-                  "description": "treat patterns and stops as regular expressions",
-                  "type": "boolean"
-                },
-                "stop": {
-                  "description": "failure text; any one ends the wait",
-                  "items": {
-                    "maxLength": 4096,
-                    "type": "string"
-                  },
-                  "maxItems": 32,
-                  "type": [
-                    "null",
-                    "array"
-                  ]
-                },
-                "timeout": {
-                  "description": "seconds to wait before giving up",
-                  "minimum": 0,
-                  "type": "number"
-                }
-              },
-              "required": [
-                "pane_id"
-              ],
-              "type": "object"
-            },
             "mayExposeSecrets": true,
             "mayReturnUntrustedContent": true,
-            "name": "wait_for_text",
             "nestedAuthority": null,
             "outputClasses": [
               "terminal-content",
               "tmux-metadata"
             ],
-            "outputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "effectiveTimeoutSeconds": {
-                  "type": "integer"
-                },
-                "elapsedSeconds": {
-                  "type": "number"
-                },
-                "endNote": {
-                  "type": "string"
-                },
-                "entryNote": {
-                  "type": "string"
-                },
-                "found": {
-                  "type": "boolean"
-                },
-                "lines": {
-                  "items": {
-                    "type": "string"
-                  },
-                  "type": [
-                    "array"
-                  ]
-                },
-                "matched": {
-                  "type": "string"
-                },
-                "matchedAtEntry": {
-                  "type": "boolean"
-                },
-                "outcome": {
-                  "type": "string"
-                },
-                "paneId": {
-                  "type": "string"
-                },
-                "pendingInputOnly": {
-                  "type": "boolean"
-                },
-                "timeoutClamped": {
-                  "type": "boolean"
-                },
-                "truncated": {
-                  "type": "boolean"
-                },
-                "truncatedBytes": {
-                  "type": "integer"
-                },
-                "truncatedLines": {
-                  "type": "integer"
-                }
-              },
-              "required": [
-                "paneId",
-                "outcome",
-                "found",
-                "matchedAtEntry",
-                "pendingInputOnly",
-                "elapsedSeconds",
-                "effectiveTimeoutSeconds",
-                "truncated"
-              ],
-              "type": "object"
-            },
             "processReach": "none",
-            "title": "Wait for pane text",
             "tmuxEffects": [
               "observe"
             ],
@@ -8019,8 +4895,10 @@
           }
         },
         "annotations": {
-          "destructiveHint": true,
-          "openWorldHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false,
+          "readOnlyHint": true,
           "title": "Wait for pane text"
         },
         "description": "Read pane output; accepts no client-supplied executable input. Returned content may be sensitive or untrusted. Waits for new pane output without accepting executable input. Follows control output from tmux 3.7 and polls capture-pane below it, joining wrapped lines on both. Below 3.7, rows that scroll past between two reads can be missed without a flag; capture_since reports linesMissed. outcome says why it ended: matched, alreadyOnScreen, stopped, output, idle, timeout, paneDied or streamLost. paneDied means the pane was killed, its program exited under remain-on-exit, its window or session went, or the server stopped; lines holds the output it wrote first. The wait asks tmux once a second whether the pane is dead, and tmux's answer decides. streamLost means the pane is still alive but its output stream ended, so lines may be incomplete: read it again with capture_since.",

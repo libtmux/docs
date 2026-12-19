@@ -265,7 +265,7 @@ describe('the recorded usage', () => {
   it('keeps a call through a helper with the method and off the command pages', () => {
     const go = tmuxUsageOf('go', 'tmux.Pane.Select').filter((entry) => entry.command === 'list-panes')
     expect(go).toHaveLength(1)
-    expect(go[0].scopes[0]).toMatchObject({ hops: 1, evidence: ['tmux/lookup.go:369', 'tmux/window_pane_topology.go:199'] })
+    expect(go[0].scopes[0]).toMatchObject({ hops: 1, evidence: ['tmux/lookup.go:370', 'tmux/window_pane_topology.go:199'] })
     expect(usage.groups.flatMap((group) => group.ports).flatMap((entry) => entry.links).map((link) => link.symbolId)).not.toContain('tmux.Pane.Select')
   })
 

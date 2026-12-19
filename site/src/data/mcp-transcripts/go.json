@@ -1,7 +1,7 @@
 {
   "generated": "scripts/gen-mcp-transcript.mjs",
   "repo": "libtmux/libtmux-go",
-  "revision": "f59af95c257c8c1ebaed14d79be61e4a24777f01",
+  "revision": "3d8b11604468cec07c029775e6cdc8126161bd6d",
   "sandbox": {
     "tmux": "tmux 3.7c",
     "pytest": "pytest 9.2.0",
@@ -19,7 +19,7 @@
   },
   "serverInfo": {
     "name": "libtmux",
-    "version": "v0.1.3-0.20261103072713-f59af95c257c"
+    "version": "v0.2.1-0.20261217091237-3d8b11604468"
   },
   "contracts": {
     "create_session": {
@@ -52,10 +52,16 @@
       "outputSchema": {
         "additionalProperties": false,
         "properties": {
+          "paneId": {
+            "type": "string"
+          },
           "sessionId": {
             "type": "string"
           },
           "sessionName": {
+            "type": "string"
+          },
+          "windowId": {
             "type": "string"
           }
         },
@@ -69,6 +75,16 @@
     "list_panes": {
       "inputSchema": {
         "additionalProperties": false,
+        "properties": {
+          "session_id": {
+            "description": "only panes in this session id, such as $1",
+            "type": "string"
+          },
+          "window_id": {
+            "description": "only panes in this window id, such as @1",
+            "type": "string"
+          }
+        },
         "type": "object"
       },
       "outputSchema": {
@@ -281,16 +297,16 @@
       "outputSchema": {
         "additionalProperties": false,
         "properties": {
-          "effective_timeout_seconds": {
+          "effectiveTimeoutSeconds": {
             "type": "integer"
           },
-          "exit_status": {
+          "exitStatus": {
             "type": [
               "null",
               "integer"
             ]
           },
-          "lines_missed": {
+          "linesMissed": {
             "type": "boolean"
           },
           "output": {
@@ -301,13 +317,13 @@
               "array"
             ]
           },
-          "output_unavailable": {
+          "outputUnavailable": {
             "type": "string"
           },
-          "pane_id": {
+          "paneId": {
             "type": "string"
           },
-          "resolved_pane_ids": {
+          "resolvedPaneIds": {
             "items": {
               "type": "string"
             },
@@ -318,26 +334,26 @@
           "running": {
             "type": "string"
           },
-          "timed_out": {
+          "timedOut": {
             "type": "boolean"
           },
-          "timeout_clamped": {
+          "timeoutClamped": {
             "type": "boolean"
           },
           "truncated": {
             "type": "boolean"
           },
-          "truncated_bytes": {
+          "truncatedBytes": {
             "type": "integer"
           },
-          "truncated_lines": {
+          "truncatedLines": {
             "type": "integer"
           }
         },
         "required": [
-          "pane_id",
-          "resolved_pane_ids",
-          "timed_out",
+          "paneId",
+          "resolvedPaneIds",
+          "timedOut",
           "output"
         ],
         "type": "object"
@@ -392,12 +408,14 @@
       "content": [
         {
           "type": "text",
-          "text": "{\"sessionId\":\"$0\",\"sessionName\":\"checks\"}"
+          "text": "{\"paneId\":\"%0\",\"sessionId\":\"$0\",\"sessionName\":\"checks\",\"windowId\":\"@0\"}"
         }
       ],
       "structuredContent": {
+        "paneId": "%0",
         "sessionId": "$0",
-        "sessionName": "checks"
+        "sessionName": "checks",
+        "windowId": "@0"
       },
       "tmux": {
         "sessions": [
@@ -651,21 +669,21 @@
       "content": [
         {
           "type": "text",
-          "text": "{\"effective_timeout_seconds\":120,\"exit_status\":0,\"output\":[\"..                               [100%]\",\"2 passed in 0.01s\"],\"pane_id\":\"%0\",\"resolved_pane_ids\":[\"%0\"],\"timed_out\":false}"
+          "text": "{\"effectiveTimeoutSeconds\":120,\"exitStatus\":0,\"output\":[\"..                               [100%]\",\"2 passed in 0.00s\"],\"paneId\":\"%0\",\"resolvedPaneIds\":[\"%0\"],\"timedOut\":false}"
         }
       ],
       "structuredContent": {
-        "effective_timeout_seconds": 120,
-        "exit_status": 0,
+        "effectiveTimeoutSeconds": 120,
+        "exitStatus": 0,
         "output": [
           "..                               [100%]",
-          "2 passed in 0.01s"
+          "2 passed in 0.00s"
         ],
-        "pane_id": "%0",
-        "resolved_pane_ids": [
+        "paneId": "%0",
+        "resolvedPaneIds": [
           "%0"
         ],
-        "timed_out": false
+        "timedOut": false
       },
       "tmux": {
         "sessions": [
@@ -719,21 +737,21 @@
       "content": [
         {
           "type": "text",
-          "text": "{\"effective_timeout_seconds\":120,\"exit_status\":0,\"output\":[\"2026-01-01 checks started\",\"2026-01-01 checks finished\"],\"pane_id\":\"%1\",\"resolved_pane_ids\":[\"%1\"],\"timed_out\":false}"
+          "text": "{\"effectiveTimeoutSeconds\":120,\"exitStatus\":0,\"output\":[\"2026-01-01 checks started\",\"2026-01-01 checks finished\"],\"paneId\":\"%1\",\"resolvedPaneIds\":[\"%1\"],\"timedOut\":false}"
         }
       ],
       "structuredContent": {
-        "effective_timeout_seconds": 120,
-        "exit_status": 0,
+        "effectiveTimeoutSeconds": 120,
+        "exitStatus": 0,
         "output": [
           "2026-01-01 checks started",
           "2026-01-01 checks finished"
         ],
-        "pane_id": "%1",
-        "resolved_pane_ids": [
+        "paneId": "%1",
+        "resolvedPaneIds": [
           "%1"
         ],
-        "timed_out": false
+        "timedOut": false
       },
       "tmux": {
         "sessions": [

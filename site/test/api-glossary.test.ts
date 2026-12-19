@@ -198,7 +198,7 @@ describe('API glossary coverage', () => {
 
   it('explains named Go string and function types represented by the struct badge', () => {
     const model = JSON.parse(readFileSync(new URL('../src/data/api/go.json', import.meta.url), 'utf8'))
-    for (const id of ['tmux.TmuxFilter', 'tmux.CommandObserver']) expect(model.symbols.find((symbol: { id: string }) => symbol.id === id).kind).toBe('struct')
+    for (const id of ['tmux.FormatFilter', 'tmux.CommandObserver']) expect(model.symbols.find((symbol: { id: string }) => symbol.id === id).kind).toBe('struct')
     const term = NATIVE_API_GLOSSARIES.go.struct
     expect(term.definition).toContain('named Go type')
     expect(term.detail).toContain('string')
