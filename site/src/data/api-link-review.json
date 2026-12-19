@@ -1017,6 +1017,16 @@
     },
     {
       "label": "HexDocs",
+      "url": "https://libtmux-erlang.hexdocs.pm/readme.html",
+      "heading": "README"
+    },
+    {
+      "label": "`tmux_program:run/3`",
+      "url": "https://libtmux-erlang.hexdocs.pm/tmux_program.html#run/3",
+      "heading": "run(Executable, Argv, Options)"
+    },
+    {
+      "label": "HexDocs",
       "url": "https://libtmux.hexdocs.pm/",
       "heading": "libtmux"
     },
@@ -1264,6 +1274,11 @@
       "label": "OTP application boundaries and dependencies",
       "url": "https://www.erlang.org/doc/system/applications.html",
       "heading": "Applications"
+    },
+    {
+      "label": "Erlang/OTP",
+      "url": "https://www.erlang.org/downloads",
+      "heading": "Downloads - Erlang/OTP"
     },
     {
       "label": "Haskell datatype declarations",
