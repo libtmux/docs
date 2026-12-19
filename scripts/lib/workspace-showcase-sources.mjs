@@ -535,8 +535,6 @@ export const SOURCES = {
   },
 
   julia: {
-    revision: 'dc6096bb0f58a44d17bb52a8c32a02bab71bb96b',
-    modelRevision: 'f3da513be1225d36d5854cd8db5972c01857578e',
     examples: [...tmuxpCatalog('packages/LibTmuxWorkspace/test/fixtures/tmuxp', [{
       path: 'packages/LibTmuxWorkspace/test/config.jl', name: 'tmuxp example catalog', via: 'loader',
       checks: 'Reads and validates the file with read_config and validate.',
@@ -558,8 +556,6 @@ export const SOURCES = {
   },
 
   powershell: {
-    revision: 'aaf857bb1e17840129687ab250fa245f996228c7',
-    modelRevision: '06233d3c99b40a5bce966c9e1d358f346ff4de55',
     examples: [
       // The catalog's files, beside the curated ones below. A topic shows one file, and a curated
       // file wins: its test runs the command against real tmux, where the catalog test only imports.
