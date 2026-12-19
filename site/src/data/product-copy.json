@@ -3,7 +3,7 @@
   "workspace": {
     "py": {
       "repo": "tmux-python/tmuxp",
-      "revision": "153acdf6ff1268b14d3d03ed488f545a7123c8f1",
+      "revision": "6223dc8580892c27c19729e2b3e0b06d6f53f81c",
       "verbs": [
         "load",
         "freeze",
@@ -46,7 +46,7 @@
     },
     "ts": {
       "repo": "libtmux/libtmux-ts",
-      "revision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
+      "revision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
       "verbs": [
         "load",
         "freeze",
@@ -175,7 +175,7 @@
     },
     "java": {
       "repo": "libtmux/libtmux-java",
-      "revision": "a0ecbc16da00140e2520462d478a2af470878272",
+      "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
       "verbs": [
         "load",
         "freeze",
@@ -218,7 +218,7 @@
     },
     "csharp": {
       "repo": "libtmux/libtmux-dotnet",
-      "revision": "8d47af7d89638ad267528ac56897cec67df597f7",
+      "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
       "verbs": [
         "load",
         "freeze",
@@ -261,7 +261,7 @@
     },
     "cxx": {
       "repo": "libtmux/libtmux-cxx",
-      "revision": "3f93b021cb51e8349bfb9cecc6fd4091f6e79a0f",
+      "revision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
       "verbs": [
         "load",
         "freeze",
@@ -277,15 +277,15 @@
           "find": [
             {
               "text": "add_subcommand(\"load\"",
-              "line": 192
+              "line": 193
             },
             {
               "text": "add_subcommand(\"freeze\"",
-              "line": 222
+              "line": 223
             },
             {
               "text": "add_subcommand(\"convert\"",
-              "line": 231
+              "line": 232
             }
           ],
           "absent": []
@@ -295,7 +295,7 @@
           "find": [
             {
               "text": "for (const auto* extension : {\".yaml\", \".yml\", \".json\"})",
-              "line": 303
+              "line": 304
             }
           ],
           "absent": []
@@ -304,7 +304,7 @@
     },
     "swift": {
       "repo": "libtmux/libtmux-swift",
-      "revision": "7993e7044347629b08020e9b02ae8bcffa0e5898",
+      "revision": "40445ac187aa014ad6ad2308687475dd34806910",
       "verbs": [
         "load",
         "freeze",
@@ -321,15 +321,15 @@
           "find": [
             {
               "text": "struct Load: WorkspaceAction",
-              "line": 67
+              "line": 73
             },
             {
               "text": "struct Freeze: WorkspaceAction",
-              "line": 103
+              "line": 109
             },
             {
               "text": "struct Convert: WorkspaceAction",
-              "line": 151
+              "line": 157
             }
           ],
           "absent": []
@@ -392,7 +392,7 @@
     },
     "julia": {
       "repo": "libtmux/libtmux-julia",
-      "revision": "f3da513be1225d36d5854cd8db5972c01857578e",
+      "revision": "24090035e9586e6664e2179429dffb35240a42a8",
       "verbs": [
         "load",
         "freeze"
@@ -432,7 +432,7 @@
     },
     "powershell": {
       "repo": "libtmux/libtmux-powershell",
-      "revision": "06233d3c99b40a5bce966c9e1d358f346ff4de55",
+      "revision": "fc4bd755a54036d3ab342b87428a098a06504bbe",
       "verbs": [
         "load",
         "convert"
@@ -479,7 +479,7 @@
   "mcp": {
     "py": {
       "repo": "tmux-python/libtmux-mcp",
-      "revision": "4daddc0dfca96c43bf521d818bf91564e1434760",
+      "revision": "8089a059d1b20e24bd4603cd236f35fe3c3f654a",
       "sdk": {
         "name": "FastMCP",
         "href": "https://gofastmcp.com/"
@@ -490,7 +490,7 @@
           "find": [
             {
               "text": "\"fastmcp>=4.0.2,<5.0.0\"",
-              "line": 44
+              "line": 32
             }
           ],
           "absent": []
@@ -499,7 +499,7 @@
     },
     "ts": {
       "repo": "libtmux/libtmux-ts",
-      "revision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
+      "revision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
       "sdk": {
         "name": "MCP TypeScript SDK",
         "href": "https://github.com/modelcontextprotocol/typescript-sdk"
@@ -510,7 +510,7 @@
           "find": [
             {
               "text": "\"@modelcontextprotocol/sdk\"",
-              "line": 53
+              "line": 54
             }
           ],
           "absent": []
@@ -559,7 +559,7 @@
     },
     "java": {
       "repo": "libtmux/libtmux-java",
-      "revision": "a0ecbc16da00140e2520462d478a2af470878272",
+      "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
       "sdk": {
         "name": "MCP Java SDK",
         "href": "https://github.com/modelcontextprotocol/java-sdk"
@@ -570,7 +570,7 @@
           "find": [
             {
               "text": "mcp-core",
-              "line": 44
+              "line": 48
             }
           ],
           "absent": []
@@ -579,7 +579,7 @@
     },
     "csharp": {
       "repo": "libtmux/libtmux-dotnet",
-      "revision": "8d47af7d89638ad267528ac56897cec67df597f7",
+      "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
       "sdk": {
         "name": "MCP C# SDK",
         "href": "https://github.com/modelcontextprotocol/csharp-sdk"
@@ -619,7 +619,7 @@
     },
     "julia": {
       "repo": "libtmux/libtmux-julia",
-      "revision": "f3da513be1225d36d5854cd8db5972c01857578e",
+      "revision": "24090035e9586e6664e2179429dffb35240a42a8",
       "sdk": {
         "name": "ModelContextProtocol.jl",
         "href": "https://github.com/JuliaSMLM/ModelContextProtocol.jl"
@@ -630,7 +630,7 @@
           "find": [
             {
               "text": "ModelContextProtocol =",
-              "line": 10
+              "line": 11
             }
           ],
           "absent": []
@@ -639,7 +639,7 @@
     },
     "cxx": {
       "repo": "libtmux/libtmux-cxx",
-      "revision": "3f93b021cb51e8349bfb9cecc6fd4091f6e79a0f",
+      "revision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
       "protocol": {
         "name": "Model Context Protocol",
         "href": "https://modelcontextprotocol.io/"
@@ -650,7 +650,7 @@
           "find": [
             {
               "text": "speaks newline-delimited JSON-RPC over stdio",
-              "line": 16
+              "line": 18
             }
           ],
           "absent": []
@@ -666,7 +666,7 @@
     },
     "swift": {
       "repo": "libtmux/libtmux-swift",
-      "revision": "7993e7044347629b08020e9b02ae8bcffa0e5898",
+      "revision": "40445ac187aa014ad6ad2308687475dd34806910",
       "protocol": {
         "name": "Model Context Protocol",
         "href": "https://modelcontextprotocol.io/"

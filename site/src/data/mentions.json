@@ -219,6 +219,13 @@
   },
   {
    "port": "clojure",
+   "symbol": "libtmux.core/start!",
+   "page": "/clojure/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "clojure",
    "symbol": "libtmux.core/windows!",
    "page": "/clojure/latest/guides/captures-and-effects/",
    "title": "Captures, effects and streams",
@@ -1752,13 +1759,6 @@
   },
   {
    "port": "cxx",
-   "symbol": "libtmux::Connection::connect",
-   "page": "/cxx/latest/examples/attach-and-send-keys/",
-   "title": "Attach and send keys",
-   "section": "examples"
-  },
-  {
-   "port": "cxx",
    "symbol": "libtmux::DeliveryStatus",
    "page": "/cxx/latest/topics/errors-and-exceptions/",
    "title": "Errors and exceptions",
@@ -1791,13 +1791,6 @@
    "page": "/cxx/latest/topics/errors-and-exceptions/",
    "title": "Errors and exceptions",
    "section": "topics"
-  },
-  {
-   "port": "cxx",
-   "symbol": "libtmux::detail::Row::server",
-   "page": "/cxx/latest/workspace/cli/shell/",
-   "title": "Evaluate in a workspace",
-   "section": "ports"
   },
   {
    "port": "cxx",
@@ -2711,6 +2704,13 @@
   },
   {
    "port": "elixir",
+   "symbol": "LibTmux.Buffer.name/0",
+   "page": "/elixir/latest/topics/schema/",
+   "title": "Observation and filter schema",
+   "section": "topics"
+  },
+  {
+   "port": "elixir",
    "symbol": "LibTmux.Client.control_mode",
    "page": "/elixir/latest/topics/schema/",
    "title": "Observation and filter schema",
@@ -2865,10 +2865,24 @@
   },
   {
    "port": "elixir",
+   "symbol": "LibTmux.Control.with_connection!/2",
+   "page": "/elixir/latest/concepts/mental-model/",
+   "title": "Read values, execute explicitly",
+   "section": "concepts"
+  },
+  {
+   "port": "elixir",
    "symbol": "LibTmux.Control.with_connection/2",
    "page": "/elixir/latest/concepts/mental-model/",
    "title": "Read values, execute explicitly",
    "section": "concepts"
+  },
+  {
+   "port": "elixir",
+   "symbol": "LibTmux.Control.with_connection/2",
+   "page": "/elixir/latest/guides/advanced-execution/",
+   "title": "Advanced: inspect both transports and own a retained operation",
+   "section": "guides"
   },
   {
    "port": "elixir",
@@ -2890,6 +2904,13 @@
    "page": "/elixir/latest/topics/ownership/",
    "title": "Execution ownership",
    "section": "topics"
+  },
+  {
+   "port": "elixir",
+   "symbol": "LibTmux.Error",
+   "page": "/elixir/latest/concepts/mental-model/",
+   "title": "Read values, execute explicitly",
+   "section": "concepts"
   },
   {
    "port": "elixir",
@@ -3040,13 +3061,6 @@
   },
   {
    "port": "elixir",
-   "symbol": "LibTmux.Pane.kill/3",
-   "page": "/elixir/latest/guides/overview/",
-   "title": "Getting started",
-   "section": "guides"
-  },
-  {
-   "port": "elixir",
    "symbol": "LibTmux.Pane.pid",
    "page": "/elixir/latest/concepts/observations/",
    "title": "Captured tmux state",
@@ -3082,10 +3096,38 @@
   },
   {
    "port": "elixir",
+   "symbol": "LibTmux.Pane.wait_for_text/4",
+   "page": "/elixir/latest/guides/overview/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "elixir",
+   "symbol": "LibTmux.Program.screen/2",
+   "page": "/elixir/latest/guides/overview/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "elixir",
    "symbol": "LibTmux.Protocol",
    "page": "/elixir/latest/topics/encoding/",
    "title": "Command and field encoding",
    "section": "topics"
+  },
+  {
+   "port": "elixir",
+   "symbol": "LibTmux.Query",
+   "page": "/elixir/latest/concepts/observations/",
+   "title": "Captured tmux state",
+   "section": "concepts"
+  },
+  {
+   "port": "elixir",
+   "symbol": "LibTmux.Query",
+   "page": "/elixir/latest/guides/overview/",
+   "title": "Getting started",
+   "section": "guides"
   },
   {
    "port": "elixir",
@@ -3121,13 +3163,6 @@
    "page": "/elixir/latest/topics/schema/",
    "title": "Observation and filter schema",
    "section": "topics"
-  },
-  {
-   "port": "elixir",
-   "symbol": "LibTmux.Schema.fields/1",
-   "page": "/elixir/latest/concepts/observations/",
-   "title": "Captured tmux state",
-   "section": "concepts"
   },
   {
    "port": "elixir",
@@ -3180,7 +3215,21 @@
   },
   {
    "port": "elixir",
+   "symbol": "LibTmux.Selection.one_or_nil!/2",
+   "page": "/elixir/latest/concepts/mental-model/",
+   "title": "Read values, execute explicitly",
+   "section": "concepts"
+  },
+  {
+   "port": "elixir",
    "symbol": "LibTmux.Selection.one_or_nil/2",
+   "page": "/elixir/latest/concepts/mental-model/",
+   "title": "Read values, execute explicitly",
+   "section": "concepts"
+  },
+  {
+   "port": "elixir",
+   "symbol": "LibTmux.Selection.one!/2",
    "page": "/elixir/latest/concepts/mental-model/",
    "title": "Read values, execute explicitly",
    "section": "concepts"
@@ -3215,24 +3264,10 @@
   },
   {
    "port": "elixir",
-   "symbol": "LibTmux.Selection.one/2",
-   "page": "/elixir/latest/topics/schema/",
-   "title": "Observation and filter schema",
-   "section": "topics"
-  },
-  {
-   "port": "elixir",
    "symbol": "LibTmux.Selection.where/2",
    "page": "/elixir/latest/examples/capture-and-read/",
    "title": "Capture a pane and read it",
    "section": "examples"
-  },
-  {
-   "port": "elixir",
-   "symbol": "LibTmux.Selection.where/2",
-   "page": "/elixir/latest/guides/advanced-execution/",
-   "title": "Advanced: inspect both transports and own a retained operation",
-   "section": "guides"
   },
   {
    "port": "elixir",
@@ -3264,17 +3299,10 @@
   },
   {
    "port": "elixir",
-   "symbol": "LibTmux.Server.kill/2",
-   "page": "/elixir/latest/guides/overview/",
-   "title": "Getting started",
-   "section": "guides"
-  },
-  {
-   "port": "elixir",
-   "symbol": "LibTmux.Server.new_session!/3",
-   "page": "/elixir/latest/guides/overview/",
-   "title": "Getting started",
-   "section": "guides"
+   "symbol": "LibTmux.Server.capabilities!/2",
+   "page": "/elixir/latest/concepts/mental-model/",
+   "title": "Read values, execute explicitly",
+   "section": "concepts"
   },
   {
    "port": "elixir",
@@ -3303,6 +3331,20 @@
    "page": "/elixir/latest/guides/overview/",
    "title": "Getting started",
    "section": "guides"
+  },
+  {
+   "port": "elixir",
+   "symbol": "LibTmux.Server.new/1",
+   "page": "/elixir/latest/topics/ownership/",
+   "title": "Execution ownership",
+   "section": "topics"
+  },
+  {
+   "port": "elixir",
+   "symbol": "LibTmux.Server.snapshot_with_diagnostics/2",
+   "page": "/elixir/latest/concepts/observations/",
+   "title": "Captured tmux state",
+   "section": "concepts"
   },
   {
    "port": "elixir",
@@ -3384,22 +3426,22 @@
   {
    "port": "elixir",
    "symbol": "LibTmux.Server.with_owned/2",
-   "page": "/elixir/latest/examples/capture-and-read/",
-   "title": "Capture a pane and read it",
-   "section": "examples"
-  },
-  {
-   "port": "elixir",
-   "symbol": "LibTmux.Server.with_owned/2",
-   "page": "/elixir/latest/guides/advanced-execution/",
-   "title": "Advanced: inspect both transports and own a retained operation",
+   "page": "/elixir/latest/guides/overview/",
+   "title": "Getting started",
    "section": "guides"
   },
   {
    "port": "elixir",
-   "symbol": "LibTmux.Server.with_owned/2",
+   "symbol": "LibTmux.server/1",
    "page": "/elixir/latest/guides/overview/",
    "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "elixir",
+   "symbol": "LibTmux.server/1",
+   "page": "/elixir/latest/guides/supervised-control/",
+   "title": "Keep a control connection in an application",
    "section": "guides"
   },
   {
@@ -3457,20 +3499,6 @@
    "page": "/elixir/latest/topics/schema/",
    "title": "Observation and filter schema",
    "section": "topics"
-  },
-  {
-   "port": "elixir",
-   "symbol": "LibTmux.Session.kill/3",
-   "page": "/elixir/latest/guides/overview/",
-   "title": "Getting started",
-   "section": "guides"
-  },
-  {
-   "port": "elixir",
-   "symbol": "LibTmux.Session.new_window!/4",
-   "page": "/elixir/latest/guides/overview/",
-   "title": "Getting started",
-   "section": "guides"
   },
   {
    "port": "elixir",
@@ -3586,14 +3614,7 @@
   },
   {
    "port": "elixir",
-   "symbol": "LibTmux.Window.kill!/3",
-   "page": "/elixir/latest/guides/overview/",
-   "title": "Getting started",
-   "section": "guides"
-  },
-  {
-   "port": "elixir",
-   "symbol": "LibTmux.Window.layout",
+   "symbol": "LibTmux.Window.layout/0",
    "page": "/elixir/latest/topics/schema/",
    "title": "Observation and filter schema",
    "section": "topics"
@@ -3643,6 +3664,13 @@
   {
    "port": "elixir",
    "symbol": "LibTmux.WindowLink",
+   "page": "/elixir/latest/concepts/observations/",
+   "title": "Captured tmux state",
+   "section": "concepts"
+  },
+  {
+   "port": "elixir",
+   "symbol": "LibTmux.WindowLink.id",
    "page": "/elixir/latest/concepts/observations/",
    "title": "Captured tmux state",
    "section": "concepts"
@@ -3775,6 +3803,20 @@
   },
   {
    "port": "erlang",
+   "symbol": "tmux_capability:decision/2",
+   "page": "/erlang/latest/guides/programs/",
+   "title": "Run a program in a private terminal",
+   "section": "guides"
+  },
+  {
+   "port": "erlang",
+   "symbol": "tmux_capability:describe/1",
+   "page": "/erlang/latest/guides/programs/",
+   "title": "Run a program in a private terminal",
+   "section": "guides"
+  },
+  {
+   "port": "erlang",
    "symbol": "tmux_command",
    "page": "/erlang/latest/guides/api-documentation/",
    "title": "Native API documentation",
@@ -3814,6 +3856,13 @@
    "page": "/erlang/latest/guides/getting-started/",
    "title": "Getting started",
    "section": "guides"
+  },
+  {
+   "port": "erlang",
+   "symbol": "tmux_command:sequence/1",
+   "page": "/erlang/latest/topics/control/",
+   "title": "Control connections",
+   "section": "topics"
   },
   {
    "port": "erlang",
@@ -3880,7 +3929,21 @@
   },
   {
    "port": "erlang",
+   "symbol": "tmux_control:await/2",
+   "page": "/erlang/latest/topics/control/",
+   "title": "Control connections",
+   "section": "topics"
+  },
+  {
+   "port": "erlang",
    "symbol": "tmux_control:close/1",
+   "page": "/erlang/latest/topics/control/",
+   "title": "Control connections",
+   "section": "topics"
+  },
+  {
+   "port": "erlang",
+   "symbol": "tmux_control:submit/3",
    "page": "/erlang/latest/topics/control/",
    "title": "Control connections",
    "section": "topics"
@@ -4118,13 +4181,6 @@
   },
   {
    "port": "erlang",
-   "symbol": "tmux_operation:await_started/2",
-   "page": "/erlang/latest/guides/operations/",
-   "title": "Owned operations",
-   "section": "guides"
-  },
-  {
-   "port": "erlang",
    "symbol": "tmux_operation:await/2",
    "page": "/erlang/latest/guides/getting-started/",
    "title": "Getting started",
@@ -4230,6 +4286,27 @@
   },
   {
    "port": "erlang",
+   "symbol": "tmux_pane_text:await/2",
+   "page": "/erlang/latest/guides/operations/",
+   "title": "Owned operations",
+   "section": "guides"
+  },
+  {
+   "port": "erlang",
+   "symbol": "tmux_pane_text:cancel/1",
+   "page": "/erlang/latest/guides/operations/",
+   "title": "Owned operations",
+   "section": "guides"
+  },
+  {
+   "port": "erlang",
+   "symbol": "tmux_pane_text:start/3",
+   "page": "/erlang/latest/guides/operations/",
+   "title": "Owned operations",
+   "section": "guides"
+  },
+  {
+   "port": "erlang",
    "symbol": "tmux_pane:break/4",
    "page": "/erlang/latest/guides/api-documentation/",
    "title": "Native API documentation",
@@ -4248,6 +4325,20 @@
    "page": "/erlang/latest/guides/getting-started/",
    "title": "Getting started",
    "section": "guides"
+  },
+  {
+   "port": "erlang",
+   "symbol": "tmux_pane:capture/2",
+   "page": "/erlang/latest/guides/operations/",
+   "title": "Owned operations",
+   "section": "guides"
+  },
+  {
+   "port": "erlang",
+   "symbol": "tmux_pane:capture/2",
+   "page": "/erlang/latest/topics/control/",
+   "title": "Control connections",
+   "section": "topics"
   },
   {
    "port": "erlang",
@@ -4307,16 +4398,16 @@
   },
   {
    "port": "erlang",
-   "symbol": "tmux_pane:resize/2",
-   "page": "/erlang/latest/guides/commands/",
-   "title": "Build commands before running them",
-   "section": "guides"
+   "symbol": "tmux_pane:resize_command/2",
+   "page": "/erlang/latest/topics/control/",
+   "title": "Control connections",
+   "section": "topics"
   },
   {
    "port": "erlang",
-   "symbol": "tmux_pane:respawn/2",
-   "page": "/erlang/latest/guides/operations/",
-   "title": "Owned operations",
+   "symbol": "tmux_pane:resize/2",
+   "page": "/erlang/latest/guides/commands/",
+   "title": "Build commands before running them",
    "section": "guides"
   },
   {
@@ -4371,6 +4462,13 @@
   {
    "port": "erlang",
    "symbol": "tmux_pane:wait_exit/2",
+   "page": "/erlang/latest/guides/compatibility/",
+   "title": "Support and remaining gaps",
+   "section": "guides"
+  },
+  {
+   "port": "erlang",
+   "symbol": "tmux_pane:wait_exit/2",
    "page": "/erlang/latest/guides/getting-started/",
    "title": "Getting started",
    "section": "guides"
@@ -4384,16 +4482,44 @@
   },
   {
    "port": "erlang",
-   "symbol": "tmux_query",
-   "page": "/erlang/latest/guides/api-documentation/",
-   "title": "Native API documentation",
+   "symbol": "tmux_pane:wait_for_text/3",
+   "page": "/erlang/latest/guides/operations/",
+   "title": "Owned operations",
+   "section": "guides"
+  },
+  {
+   "port": "erlang",
+   "symbol": "tmux_program",
+   "page": "/erlang/latest/guides/programs/",
+   "title": "Run a program in a private terminal",
+   "section": "guides"
+  },
+  {
+   "port": "erlang",
+   "symbol": "tmux_program:release/1",
+   "page": "/erlang/latest/guides/programs/",
+   "title": "Run a program in a private terminal",
+   "section": "guides"
+  },
+  {
+   "port": "erlang",
+   "symbol": "tmux_program:start/3",
+   "page": "/erlang/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "erlang",
+   "symbol": "tmux_program:start/3",
+   "page": "/erlang/latest/guides/programs/",
+   "title": "Run a program in a private terminal",
    "section": "guides"
   },
   {
    "port": "erlang",
    "symbol": "tmux_query",
-   "page": "/erlang/latest/guides/getting-started/",
-   "title": "Getting started",
+   "page": "/erlang/latest/guides/api-documentation/",
+   "title": "Native API documentation",
    "section": "guides"
   },
   {
@@ -4416,6 +4542,13 @@
    "page": "/erlang/latest/guides/getting-started/",
    "title": "Getting started",
    "section": "guides"
+  },
+  {
+   "port": "erlang",
+   "symbol": "tmux_query:fetch/1",
+   "page": "/erlang/latest/concepts/queries/",
+   "title": "Selections and queries",
+   "section": "concepts"
   },
   {
    "port": "erlang",
@@ -4531,13 +4664,6 @@
   },
   {
    "port": "erlang",
-   "symbol": "tmux_server",
-   "page": "/erlang/latest/guides/getting-started/",
-   "title": "Getting started",
-   "section": "guides"
-  },
-  {
-   "port": "erlang",
    "symbol": "tmux_server:bind/2",
    "page": "/erlang/latest/concepts/architecture/",
    "title": "Architecture decisions",
@@ -4587,10 +4713,31 @@
   },
   {
    "port": "erlang",
+   "symbol": "tmux_server:kill/1",
+   "page": "/erlang/latest/guides/compatibility/",
+   "title": "Support and remaining gaps",
+   "section": "guides"
+  },
+  {
+   "port": "erlang",
+   "symbol": "tmux_server:kill/1",
+   "page": "/erlang/latest/topics/ownership/",
+   "title": "Ownership and identity",
+   "section": "topics"
+  },
+  {
+   "port": "erlang",
    "symbol": "tmux_server:open/1",
    "page": "/erlang/latest/guides/installation/",
    "title": "Installation",
    "section": "guides"
+  },
+  {
+   "port": "erlang",
+   "symbol": "tmux_server:open/1",
+   "page": "/erlang/latest/topics/diagnostics/",
+   "title": "Diagnostics",
+   "section": "topics"
   },
   {
    "port": "erlang",
@@ -4623,9 +4770,23 @@
   {
    "port": "erlang",
    "symbol": "tmux_server:stop_owned/1",
+   "page": "/erlang/latest/guides/programs/",
+   "title": "Run a program in a private terminal",
+   "section": "guides"
+  },
+  {
+   "port": "erlang",
+   "symbol": "tmux_server:stop_owned/1",
    "page": "/erlang/latest/topics/ownership/",
    "title": "Ownership and identity",
    "section": "topics"
+  },
+  {
+   "port": "erlang",
+   "symbol": "tmux_server:version/1",
+   "page": "/erlang/latest/guides/compatibility/",
+   "title": "Support and remaining gaps",
+   "section": "guides"
   },
   {
    "port": "erlang",
@@ -4637,9 +4798,23 @@
   {
    "port": "erlang",
    "symbol": "tmux_server:with_owned/2",
+   "page": "/erlang/latest/guides/first-task/",
+   "title": "Start a private server",
+   "section": "guides"
+  },
+  {
+   "port": "erlang",
+   "symbol": "tmux_server:with_owned/2",
    "page": "/erlang/latest/guides/getting-started/",
    "title": "Getting started",
    "section": "guides"
+  },
+  {
+   "port": "erlang",
+   "symbol": "tmux_server:with_owned/2",
+   "page": "/erlang/latest/topics/control/",
+   "title": "Control connections",
+   "section": "topics"
   },
   {
    "port": "erlang",
@@ -4727,13 +4902,6 @@
   },
   {
    "port": "erlang",
-   "symbol": "tmux_snapshot",
-   "page": "/erlang/latest/guides/getting-started/",
-   "title": "Getting started",
-   "section": "guides"
-  },
-  {
-   "port": "erlang",
    "symbol": "tmux_snapshot:metadata/1",
    "page": "/erlang/latest/concepts/object-graph/",
    "title": "Object graph",
@@ -4752,6 +4920,48 @@
    "page": "/erlang/latest/guides/getting-started/",
    "title": "Getting started",
    "section": "guides"
+  },
+  {
+   "port": "erlang",
+   "symbol": "tmux_stream",
+   "page": "/erlang/latest/guides/api-documentation/",
+   "title": "Native API documentation",
+   "section": "guides"
+  },
+  {
+   "port": "erlang",
+   "symbol": "tmux_stream:ack/3",
+   "page": "/erlang/latest/topics/control/",
+   "title": "Control connections",
+   "section": "topics"
+  },
+  {
+   "port": "erlang",
+   "symbol": "tmux_stream:demand/2",
+   "page": "/erlang/latest/topics/control/",
+   "title": "Control connections",
+   "section": "topics"
+  },
+  {
+   "port": "erlang",
+   "symbol": "tmux_stream:join/2",
+   "page": "/erlang/latest/topics/control/",
+   "title": "Control connections",
+   "section": "topics"
+  },
+  {
+   "port": "erlang",
+   "symbol": "tmux_stream:subscribe/3",
+   "page": "/erlang/latest/concepts/architecture/",
+   "title": "Architecture decisions",
+   "section": "concepts"
+  },
+  {
+   "port": "erlang",
+   "symbol": "tmux_stream:subscribe/3",
+   "page": "/erlang/latest/topics/control/",
+   "title": "Control connections",
+   "section": "topics"
   },
   {
    "port": "erlang",
@@ -4881,6 +5091,13 @@
   },
   {
    "port": "fsharp",
+   "symbol": "LibTmux.FSharp.Chain.run",
+   "page": "/fsharp/latest/guides/quickstart/",
+   "title": "Quick start",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
    "symbol": "LibTmux.FSharp.Chain.sendLine",
    "page": "/fsharp/latest/guides/modes/",
    "title": "Execution modes",
@@ -4898,6 +5115,13 @@
    "symbol": "LibTmux.FSharp.Chain.splitTopBottom",
    "page": "/fsharp/latest/guides/modes/",
    "title": "Execution modes",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
+   "symbol": "LibTmux.FSharp.Chain.start",
+   "page": "/fsharp/latest/guides/quickstart/",
+   "title": "Quick start",
    "section": "guides"
   },
   {
@@ -5295,6 +5519,13 @@
   {
    "port": "fsharp",
    "symbol": "LibTmux.FSharp.Filter.matches",
+   "page": "/fsharp/latest/guides/interop/",
+   "title": ".NET interoperation",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
+   "symbol": "LibTmux.FSharp.Filter.matches",
    "page": "/fsharp/latest/guides/supported-query-fields/",
    "title": "Query fields",
    "section": "guides"
@@ -5365,6 +5596,13 @@
   {
    "port": "fsharp",
    "symbol": "LibTmux.FSharp.Mirror.start",
+   "page": "/fsharp/latest/guides/quickstart/",
+   "title": "Quick start",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
+   "symbol": "LibTmux.FSharp.Mirror.start",
    "page": "/fsharp/latest/guides/streams/",
    "title": "Streams and cleanup",
    "section": "guides"
@@ -5392,9 +5630,30 @@
   },
   {
    "port": "fsharp",
+   "symbol": "LibTmux.FSharp.Mirror.tryWaitUntil",
+   "page": "/fsharp/latest/guides/quickstart/",
+   "title": "Quick start",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
+   "symbol": "LibTmux.FSharp.Mirror.views",
+   "page": "/fsharp/latest/guides/interop/",
+   "title": ".NET interoperation",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
    "symbol": "LibTmux.FSharp.Mirror.views",
    "page": "/fsharp/latest/guides/streams/",
    "title": "Streams and cleanup",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
+   "symbol": "LibTmux.FSharp.Mirror.waitUntil",
+   "page": "/fsharp/latest/guides/interop/",
+   "title": ".NET interoperation",
    "section": "guides"
   },
   {
@@ -5420,16 +5679,16 @@
   },
   {
    "port": "fsharp",
-   "symbol": "LibTmux.FSharp.Options.set",
-   "page": "/fsharp/latest/guides/interop/",
-   "title": ".NET interoperation",
+   "symbol": "LibTmux.FSharp.Options.get",
+   "page": "/fsharp/latest/guides/quickstart/",
+   "title": "Quick start",
    "section": "guides"
   },
   {
    "port": "fsharp",
    "symbol": "LibTmux.FSharp.Options.set",
-   "page": "/fsharp/latest/guides/quickstart/",
-   "title": "Quick start",
+   "page": "/fsharp/latest/guides/interop/",
+   "title": ".NET interoperation",
    "section": "guides"
   },
   {
@@ -5441,6 +5700,13 @@
   },
   {
    "port": "fsharp",
+   "symbol": "LibTmux.FSharp.Pane",
+   "page": "/fsharp/latest/guides/quickstart/",
+   "title": "Quick start",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
    "symbol": "LibTmux.FSharp.Pane.capture",
    "page": "/fsharp/latest/examples/capture-pane-output/",
    "title": "Capture pane output",
@@ -5449,8 +5715,29 @@
   {
    "port": "fsharp",
    "symbol": "LibTmux.FSharp.Pane.capture",
+   "page": "/fsharp/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
+   "symbol": "LibTmux.FSharp.Pane.capture",
    "page": "/fsharp/latest/guides/queries/",
    "title": "Querying and filtering",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
+   "symbol": "LibTmux.FSharp.Pane.capture",
+   "page": "/fsharp/latest/guides/quickstart/",
+   "title": "Quick start",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
+   "symbol": "LibTmux.FSharp.Pane.clearHistory",
+   "page": "/fsharp/latest/guides/quickstart/",
+   "title": "Quick start",
    "section": "guides"
   },
   {
@@ -5462,9 +5749,65 @@
   },
   {
    "port": "fsharp",
+   "symbol": "LibTmux.FSharp.Pane.findOnScreen",
+   "page": "/fsharp/latest/guides/quickstart/",
+   "title": "Quick start",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
+   "symbol": "LibTmux.FSharp.Pane.kill",
+   "page": "/fsharp/latest/guides/quickstart/",
+   "title": "Quick start",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
+   "symbol": "LibTmux.FSharp.Pane.pressKey",
+   "page": "/fsharp/latest/guides/quickstart/",
+   "title": "Quick start",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
+   "symbol": "LibTmux.FSharp.Pane.readSince",
+   "page": "/fsharp/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
+   "symbol": "LibTmux.FSharp.Pane.readSince",
+   "page": "/fsharp/latest/guides/quickstart/",
+   "title": "Quick start",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
+   "symbol": "LibTmux.FSharp.Pane.resize",
+   "page": "/fsharp/latest/guides/quickstart/",
+   "title": "Quick start",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
+   "symbol": "LibTmux.FSharp.Pane.respawn",
+   "page": "/fsharp/latest/guides/quickstart/",
+   "title": "Quick start",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
    "symbol": "LibTmux.FSharp.Pane.run",
    "page": "/fsharp/latest/guides/getting-started/",
    "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
+   "symbol": "LibTmux.FSharp.Pane.run",
+   "page": "/fsharp/latest/guides/interop/",
+   "title": ".NET interoperation",
    "section": "guides"
   },
   {
@@ -5487,6 +5830,13 @@
    "page": "/fsharp/latest/topics/observations/",
    "title": "Streams and live state",
    "section": "topics"
+  },
+  {
+   "port": "fsharp",
+   "symbol": "LibTmux.FSharp.Pane.select",
+   "page": "/fsharp/latest/guides/quickstart/",
+   "title": "Quick start",
+   "section": "guides"
   },
   {
    "port": "fsharp",
@@ -5539,9 +5889,37 @@
   },
   {
    "port": "fsharp",
-   "symbol": "LibTmux.FSharp.Pane.sendKeys",
+   "symbol": "LibTmux.FSharp.Pane.sendLine",
    "page": "/fsharp/latest/guides/getting-started/",
    "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
+   "symbol": "LibTmux.FSharp.Pane.sendLine",
+   "page": "/fsharp/latest/guides/quickstart/",
+   "title": "Quick start",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
+   "symbol": "LibTmux.FSharp.Pane.setTitle",
+   "page": "/fsharp/latest/guides/quickstart/",
+   "title": "Quick start",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
+   "symbol": "LibTmux.FSharp.Pane.split",
+   "page": "/fsharp/latest/guides/quickstart/",
+   "title": "Quick start",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
+   "symbol": "LibTmux.FSharp.Pane.swap",
+   "page": "/fsharp/latest/guides/quickstart/",
+   "title": "Quick start",
    "section": "guides"
   },
   {
@@ -5553,9 +5931,23 @@
   },
   {
    "port": "fsharp",
+   "symbol": "LibTmux.FSharp.Pane.waitFor",
+   "page": "/fsharp/latest/guides/quickstart/",
+   "title": "Quick start",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
    "symbol": "LibTmux.FSharp.Pane.waitForText",
    "page": "/fsharp/latest/guides/getting-started/",
    "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
+   "symbol": "LibTmux.FSharp.Pane.waitForText",
+   "page": "/fsharp/latest/guides/quickstart/",
+   "title": "Quick start",
    "section": "guides"
   },
   {
@@ -5582,6 +5974,13 @@
   {
    "port": "fsharp",
    "symbol": "LibTmux.FSharp.Pane.waitUntil",
+   "page": "/fsharp/latest/guides/quickstart/",
+   "title": "Quick start",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
+   "symbol": "LibTmux.FSharp.Pane.waitUntil",
    "page": "/fsharp/latest/guides/streams/",
    "title": "Streams and cleanup",
    "section": "guides"
@@ -5592,6 +5991,48 @@
    "page": "/fsharp/latest/topics/observations/",
    "title": "Streams and live state",
    "section": "topics"
+  },
+  {
+   "port": "fsharp",
+   "symbol": "LibTmux.FSharp.PaneRun",
+   "page": "/fsharp/latest/guides/quickstart/",
+   "title": "Quick start",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
+   "symbol": "LibTmux.FSharp.PaneWait",
+   "page": "/fsharp/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
+   "symbol": "LibTmux.FSharp.PaneWait",
+   "page": "/fsharp/latest/guides/quickstart/",
+   "title": "Quick start",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
+   "symbol": "LibTmux.FSharp.PaneWatch",
+   "page": "/fsharp/latest/guides/quickstart/",
+   "title": "Quick start",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
+   "symbol": "LibTmux.FSharp.PaneWatch",
+   "page": "/fsharp/latest/guides/streams/",
+   "title": "Streams and cleanup",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
+   "symbol": "LibTmux.FSharp.Query.atMostOne",
+   "page": "/fsharp/latest/guides/interop/",
+   "title": ".NET interoperation",
+   "section": "guides"
   },
   {
    "port": "fsharp",
@@ -5658,6 +6099,13 @@
   },
   {
    "port": "fsharp",
+   "symbol": "LibTmux.FSharp.Query.showing",
+   "page": "/fsharp/latest/guides/quickstart/",
+   "title": "Quick start",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
    "symbol": "LibTmux.FSharp.Query.tryExactlyOne",
    "page": "/fsharp/latest/guides/queries/",
    "title": "Querying and filtering",
@@ -5679,9 +6127,23 @@
   },
   {
    "port": "fsharp",
+   "symbol": "LibTmux.FSharp.Query.where",
+   "page": "/fsharp/latest/guides/quickstart/",
+   "title": "Quick start",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
    "symbol": "LibTmux.FSharp.Query.whereUnsafe",
    "page": "/fsharp/latest/guides/queries/",
    "title": "Querying and filtering",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
+   "symbol": "LibTmux.FSharp.Query.whereUnsafe",
+   "page": "/fsharp/latest/guides/supported-query-fields/",
+   "title": "Query fields",
    "section": "guides"
   },
   {
@@ -5694,9 +6156,30 @@
   {
    "port": "fsharp",
    "symbol": "LibTmux.FSharp.Retry.ifNotSent",
+   "page": "/fsharp/latest/guides/quickstart/",
+   "title": "Quick start",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
+   "symbol": "LibTmux.FSharp.Retry.ifNotSent",
    "page": "/fsharp/latest/topics/execution/",
    "title": "Tasks, cancellation, and retry",
    "section": "topics"
+  },
+  {
+   "port": "fsharp",
+   "symbol": "LibTmux.FSharp.Retry.ifNotSentAfter",
+   "page": "/fsharp/latest/guides/interop/",
+   "title": ".NET interoperation",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
+   "symbol": "LibTmux.FSharp.Retry.ifNotSentAfter",
+   "page": "/fsharp/latest/guides/quickstart/",
+   "title": "Quick start",
+   "section": "guides"
   },
   {
    "port": "fsharp",
@@ -5749,6 +6232,13 @@
   },
   {
    "port": "fsharp",
+   "symbol": "LibTmux.FSharp.Server",
+   "page": "/fsharp/latest/guides/quickstart/",
+   "title": "Quick start",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
    "symbol": "LibTmux.FSharp.Server.capture",
    "page": "/fsharp/latest/concepts/transports/",
    "title": "Commands and control mode",
@@ -5763,9 +6253,37 @@
   },
   {
    "port": "fsharp",
+   "symbol": "LibTmux.FSharp.Server.capture",
+   "page": "/fsharp/latest/guides/quickstart/",
+   "title": "Quick start",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
    "symbol": "LibTmux.FSharp.Server.clients",
    "page": "/fsharp/latest/guides/queries/",
    "title": "Querying and filtering",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
+   "symbol": "LibTmux.FSharp.Server.connect",
+   "page": "/fsharp/latest/guides/quickstart/",
+   "title": "Quick start",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
+   "symbol": "LibTmux.FSharp.Server.createOwned",
+   "page": "/fsharp/latest/guides/interop/",
+   "title": ".NET interoperation",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
+   "symbol": "LibTmux.FSharp.Server.createOwned",
+   "page": "/fsharp/latest/guides/quickstart/",
+   "title": "Quick start",
    "section": "guides"
   },
   {
@@ -5777,9 +6295,30 @@
   },
   {
    "port": "fsharp",
+   "symbol": "LibTmux.FSharp.Server.newSession",
+   "page": "/fsharp/latest/guides/interop/",
+   "title": ".NET interoperation",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
+   "symbol": "LibTmux.FSharp.Server.newSession",
+   "page": "/fsharp/latest/guides/quickstart/",
+   "title": "Quick start",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
    "symbol": "LibTmux.FSharp.Server.panes",
    "page": "/fsharp/latest/guides/queries/",
    "title": "Querying and filtering",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
+   "symbol": "LibTmux.FSharp.Server.panes",
+   "page": "/fsharp/latest/guides/quickstart/",
+   "title": "Quick start",
    "section": "guides"
   },
   {
@@ -5798,6 +6337,13 @@
   },
   {
    "port": "fsharp",
+   "symbol": "LibTmux.FSharp.Server.tryFindPane",
+   "page": "/fsharp/latest/guides/quickstart/",
+   "title": "Quick start",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
    "symbol": "LibTmux.FSharp.Server.windows",
    "page": "/fsharp/latest/guides/queries/",
    "title": "Querying and filtering",
@@ -5808,6 +6354,13 @@
    "symbol": "LibTmux.FSharp.Server.within",
    "page": "/fsharp/latest/guides/getting-started/",
    "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
+   "symbol": "LibTmux.FSharp.Server.within",
+   "page": "/fsharp/latest/guides/quickstart/",
+   "title": "Quick start",
    "section": "guides"
   },
   {
@@ -5826,9 +6379,37 @@
   },
   {
    "port": "fsharp",
+   "symbol": "LibTmux.FSharp.Session.activePane",
+   "page": "/fsharp/latest/guides/quickstart/",
+   "title": "Quick start",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
+   "symbol": "LibTmux.FSharp.Session.holdWaitClient",
+   "page": "/fsharp/latest/guides/quickstart/",
+   "title": "Quick start",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
+   "symbol": "LibTmux.FSharp.Session.newWindow",
+   "page": "/fsharp/latest/guides/quickstart/",
+   "title": "Quick start",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
    "symbol": "LibTmux.FSharp.Session.panes",
    "page": "/fsharp/latest/guides/queries/",
    "title": "Querying and filtering",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
+   "symbol": "LibTmux.FSharp.Session.panes",
+   "page": "/fsharp/latest/guides/quickstart/",
+   "title": "Quick start",
    "section": "guides"
   },
   {
@@ -5840,14 +6421,21 @@
   },
   {
    "port": "fsharp",
-   "symbol": "LibTmux.FSharp.SessionSpec",
-   "page": "/fsharp/latest/guides/quickstart/",
-   "title": "Quick start",
+   "symbol": "LibTmux.FSharp.SessionFields.windowCount",
+   "page": "/fsharp/latest/guides/supported-query-fields/",
+   "title": "Query fields",
    "section": "guides"
   },
   {
    "port": "fsharp",
-   "symbol": "LibTmux.FSharp.SplitSpec",
+   "symbol": "LibTmux.FSharp.SessionFields.windows",
+   "page": "/fsharp/latest/guides/supported-query-fields/",
+   "title": "Query fields",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
+   "symbol": "LibTmux.FSharp.SessionSpec.running",
    "page": "/fsharp/latest/guides/quickstart/",
    "title": "Quick start",
    "section": "guides"
@@ -5857,6 +6445,55 @@
    "symbol": "LibTmux.FSharp.StreamStep.Stop",
    "page": "/fsharp/latest/guides/modes/",
    "title": "Execution modes",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
+   "symbol": "LibTmux.FSharp.TmuxAsync",
+   "page": "/fsharp/latest/guides/interop/",
+   "title": ".NET interoperation",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
+   "symbol": "LibTmux.FSharp.TmuxAsync.awaitTask",
+   "page": "/fsharp/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
+   "symbol": "LibTmux.FSharp.TmuxAsync.awaitTask",
+   "page": "/fsharp/latest/guides/interop/",
+   "title": ".NET interoperation",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
+   "symbol": "LibTmux.FSharp.TmuxAsync.awaitTask",
+   "page": "/fsharp/latest/guides/quickstart/",
+   "title": "Quick start",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
+   "symbol": "LibTmux.FSharp.TmuxAsync.awaitUnitTask",
+   "page": "/fsharp/latest/guides/interop/",
+   "title": ".NET interoperation",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
+   "symbol": "LibTmux.FSharp.TmuxAsync.awaitUnitTask",
+   "page": "/fsharp/latest/guides/quickstart/",
+   "title": "Quick start",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
+   "symbol": "LibTmux.FSharp.TmuxFailure",
+   "page": "/fsharp/latest/guides/getting-started/",
+   "title": "Getting started",
    "section": "guides"
   },
   {
@@ -5896,6 +6533,27 @@
   },
   {
    "port": "fsharp",
+   "symbol": "LibTmux.FSharp.Window",
+   "page": "/fsharp/latest/guides/quickstart/",
+   "title": "Quick start",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
+   "symbol": "LibTmux.FSharp.Window.activePane",
+   "page": "/fsharp/latest/guides/quickstart/",
+   "title": "Quick start",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
+   "symbol": "LibTmux.FSharp.Window.move",
+   "page": "/fsharp/latest/guides/quickstart/",
+   "title": "Quick start",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
    "symbol": "LibTmux.FSharp.Window.panes",
    "page": "/fsharp/latest/guides/queries/",
    "title": "Querying and filtering",
@@ -5903,9 +6561,51 @@
   },
   {
    "port": "fsharp",
-   "symbol": "LibTmux.FSharp.WindowSpec",
+   "symbol": "LibTmux.FSharp.Window.panes",
    "page": "/fsharp/latest/guides/quickstart/",
    "title": "Quick start",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
+   "symbol": "LibTmux.FSharp.Window.rename",
+   "page": "/fsharp/latest/guides/quickstart/",
+   "title": "Quick start",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
+   "symbol": "LibTmux.FSharp.Window.resize",
+   "page": "/fsharp/latest/guides/quickstart/",
+   "title": "Quick start",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
+   "symbol": "LibTmux.FSharp.Window.select",
+   "page": "/fsharp/latest/guides/quickstart/",
+   "title": "Quick start",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
+   "symbol": "LibTmux.FSharp.Window.selectLayout",
+   "page": "/fsharp/latest/guides/quickstart/",
+   "title": "Quick start",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
+   "symbol": "LibTmux.FSharp.WindowFields.paneCount",
+   "page": "/fsharp/latest/guides/supported-query-fields/",
+   "title": "Query fields",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
+   "symbol": "LibTmux.FSharp.WindowFields.panes",
+   "page": "/fsharp/latest/guides/supported-query-fields/",
+   "title": "Query fields",
    "section": "guides"
   },
   {
@@ -6078,6 +6778,27 @@
   },
   {
    "port": "go",
+   "symbol": "tmux.FormatFilter",
+   "page": "/go/latest/concepts/queries/",
+   "title": "Filtering and queries",
+   "section": "concepts"
+  },
+  {
+   "port": "go",
+   "symbol": "tmux.FormatFilter",
+   "page": "/go/latest/guides/querying-and-filtering/",
+   "title": "Querying and filtering",
+   "section": "guides"
+  },
+  {
+   "port": "go",
+   "symbol": "tmux.FormatValues.PaneDeadTime",
+   "page": "/go/latest/topics/format-tokens/",
+   "title": "Format-token fields",
+   "section": "topics"
+  },
+  {
+   "port": "go",
    "symbol": "tmux.FromEnvError",
    "page": "/go/latest/topics/environment/",
    "title": "Environment",
@@ -6239,13 +6960,6 @@
   },
   {
    "port": "go",
-   "symbol": "tmux.Pane.DeadTime",
-   "page": "/go/latest/topics/format-tokens/",
-   "title": "Format-token fields",
-   "section": "topics"
-  },
-  {
-   "port": "go",
    "symbol": "tmux.Pane.Enter",
    "page": "/go/latest/guides/sending-keys/",
    "title": "Sending keys",
@@ -6253,9 +6967,9 @@
   },
   {
    "port": "go",
-   "symbol": "tmux.Pane.Enter",
-   "page": "/go/latest/topics/pane-interaction/",
-   "title": "Pane interaction",
+   "symbol": "tmux.Pane.Formats",
+   "page": "/go/latest/topics/format-tokens/",
+   "title": "Format-token fields",
    "section": "topics"
   },
   {
@@ -6386,13 +7100,6 @@
   },
   {
    "port": "go",
-   "symbol": "tmux.Ptr",
-   "page": "/go/latest/concepts/queries/",
-   "title": "Filtering and queries",
-   "section": "concepts"
-  },
-  {
-   "port": "go",
    "symbol": "tmux.SendKeysRequest",
    "page": "/go/latest/examples/capture-pane-output/",
    "title": "Capture pane output",
@@ -6481,6 +7188,13 @@
    "page": "/go/latest/topics/socket-and-servers/",
    "title": "Socket and servers",
    "section": "topics"
+  },
+  {
+   "port": "go",
+   "symbol": "tmux.Server.Kill",
+   "page": "/go/latest/examples/attach-and-send-keys/",
+   "title": "Attach and send keys",
+   "section": "examples"
   },
   {
    "port": "go",
@@ -6880,20 +7594,6 @@
    "page": "/go/latest/concepts/server-session-window-pane/",
    "title": "Server, session, window, pane",
    "section": "concepts"
-  },
-  {
-   "port": "go",
-   "symbol": "tmux.TmuxFilter",
-   "page": "/go/latest/concepts/queries/",
-   "title": "Filtering and queries",
-   "section": "concepts"
-  },
-  {
-   "port": "go",
-   "symbol": "tmux.TmuxFilter",
-   "page": "/go/latest/guides/querying-and-filtering/",
-   "title": "Querying and filtering",
-   "section": "guides"
   },
   {
    "port": "go",
@@ -9788,6 +10488,20 @@
   },
   {
    "port": "java",
+   "symbol": "io.github.libtmux.Channel.Channel",
+   "page": "/kotlin/latest/guides/coroutines/",
+   "title": "Coroutines and flows",
+   "section": "guides"
+  },
+  {
+   "port": "java",
+   "symbol": "io.github.libtmux.Channel.Channel",
+   "page": "/kotlin/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "java",
    "symbol": "io.github.libtmux.Channel.Channel.drain",
    "page": "/java/latest/topics/waiting-and-retry/",
    "title": "Waiting and retrying",
@@ -9795,10 +10509,24 @@
   },
   {
    "port": "java",
+   "symbol": "io.github.libtmux.Channel.Channel.drain",
+   "page": "/kotlin/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "java",
    "symbol": "io.github.libtmux.Channel.Channel.signal",
    "page": "/java/latest/topics/waiting-and-retry/",
    "title": "Waiting and retrying",
    "section": "topics"
+  },
+  {
+   "port": "java",
+   "symbol": "io.github.libtmux.Channel.Channel.signal",
+   "page": "/kotlin/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
   },
   {
    "port": "java",
@@ -9830,6 +10558,20 @@
   },
   {
    "port": "java",
+   "symbol": "io.github.libtmux.control.Delivery.Delivery",
+   "page": "/kotlin/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "java",
+   "symbol": "io.github.libtmux.control.EventSubscription.EventSubscription",
+   "page": "/kotlin/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "java",
    "symbol": "io.github.libtmux.control.EventSubscription.EventSubscription.next",
    "page": "/scala/latest/guides/streaming/",
    "title": "Streaming",
@@ -9837,23 +10579,16 @@
   },
   {
    "port": "java",
-   "symbol": "io.github.libtmux.control.EventSubscription.EventSubscription.onReady",
-   "page": "/kotlin/latest/guides/getting-started/",
-   "title": "Getting started",
-   "section": "guides"
-  },
-  {
-   "port": "java",
-   "symbol": "io.github.libtmux.control.EventSubscription.EventSubscription.poll",
-   "page": "/kotlin/latest/guides/getting-started/",
-   "title": "Getting started",
-   "section": "guides"
-  },
-  {
-   "port": "java",
    "symbol": "io.github.libtmux.control.PaneOutput.PaneOutput",
    "page": "/scala/latest/guides/streaming/",
    "title": "Streaming",
+   "section": "guides"
+  },
+  {
+   "port": "java",
+   "symbol": "io.github.libtmux.exception.CardinalityException.CardinalityException",
+   "page": "/kotlin/latest/guides/getting-started/",
+   "title": "Getting started",
    "section": "guides"
   },
   {
@@ -9879,10 +10614,24 @@
   },
   {
    "port": "java",
+   "symbol": "io.github.libtmux.exception.DispatchException.DispatchException",
+   "page": "/kotlin/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "java",
    "symbol": "io.github.libtmux.exception.LibTmuxException.LibTmuxException",
    "page": "/java/latest/topics/errors-and-exceptions/",
    "title": "Errors and exceptions",
    "section": "topics"
+  },
+  {
+   "port": "java",
+   "symbol": "io.github.libtmux.exception.LibTmuxException.LibTmuxException",
+   "page": "/kotlin/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
   },
   {
    "port": "java",
@@ -9903,6 +10652,13 @@
    "symbol": "io.github.libtmux.Hooks.Hooks",
    "page": "/java/latest/topics/architecture/",
    "title": "Architecture",
+   "section": "topics"
+  },
+  {
+   "port": "java",
+   "symbol": "io.github.libtmux.internal.support.Capabilities.Capabilities.Workaround.until",
+   "page": "/java/latest/topics/waiting-and-retry/",
+   "title": "Waiting and retrying",
    "section": "topics"
   },
   {
@@ -9987,6 +10743,13 @@
    "symbol": "io.github.libtmux.Pane_.Pane_",
    "page": "/scala/latest/guides/query/",
    "title": "Queries",
+   "section": "guides"
+  },
+  {
+   "port": "java",
+   "symbol": "io.github.libtmux.Pane_.Pane_.command",
+   "page": "/kotlin/latest/guides/getting-started/",
+   "title": "Getting started",
    "section": "guides"
   },
   {
@@ -10698,6 +11461,20 @@
   },
   {
    "port": "julia",
+   "symbol": "LibTmux.break_pane",
+   "page": "/julia/latest/guides/compatibility/",
+   "title": "Compatibility",
+   "section": "guides"
+  },
+  {
+   "port": "julia",
+   "symbol": "LibTmux.break_pane",
+   "page": "/julia/latest/topics/ownership/",
+   "title": "Ownership and I/O",
+   "section": "topics"
+  },
+  {
+   "port": "julia",
    "symbol": "LibTmux.BufferRef",
    "page": "/julia/latest/topics/ownership/",
    "title": "Ownership and I/O",
@@ -10761,10 +11538,24 @@
   },
   {
    "port": "julia",
+   "symbol": "LibTmux.clear_history",
+   "page": "/julia/latest/topics/ownership/",
+   "title": "Ownership and I/O",
+   "section": "topics"
+  },
+  {
+   "port": "julia",
    "symbol": "LibTmux.ClientWhere",
    "page": "/julia/latest/concepts/queries/",
    "title": "Captured queries",
    "section": "concepts"
+  },
+  {
+   "port": "julia",
+   "symbol": "LibTmux.CommandError",
+   "page": "/julia/latest/guides/compatibility/",
+   "title": "Compatibility",
+   "section": "guides"
   },
   {
    "port": "julia",
@@ -10789,6 +11580,13 @@
   },
   {
    "port": "julia",
+   "symbol": "LibTmux.ControlConnection.output",
+   "page": "/julia/latest/mcp/source-guide/",
+   "title": "MCP server guide",
+   "section": "mcp"
+  },
+  {
+   "port": "julia",
    "symbol": "LibTmux.ControlResult",
    "page": "/julia/latest/topics/ownership/",
    "title": "Ownership and I/O",
@@ -10796,16 +11594,23 @@
   },
   {
    "port": "julia",
-   "symbol": "LibTmux.DeadlineExceeded.timeout",
+   "symbol": "LibTmux.CrossServerReference",
    "page": "/julia/latest/topics/observations/",
    "title": "Observing output",
    "section": "topics"
   },
   {
    "port": "julia",
-   "symbol": "LibTmux.DeadlineExceeded.timeout",
+   "symbol": "LibTmux.cycle_layout",
    "page": "/julia/latest/topics/ownership/",
    "title": "Ownership and I/O",
+   "section": "topics"
+  },
+  {
+   "port": "julia",
+   "symbol": "LibTmux.DeadlineExceeded",
+   "page": "/julia/latest/topics/observations/",
+   "title": "Observing output",
    "section": "topics"
   },
   {
@@ -10814,6 +11619,13 @@
    "page": "/julia/latest/concepts/queries/",
    "title": "Captured queries",
    "section": "concepts"
+  },
+  {
+   "port": "julia",
+   "symbol": "LibTmux.delete_buffer",
+   "page": "/julia/latest/guides/compatibility/",
+   "title": "Compatibility",
+   "section": "guides"
   },
   {
    "port": "julia",
@@ -10863,6 +11675,69 @@
    "page": "/julia/latest/topics/ownership/",
    "title": "Ownership and I/O",
    "section": "topics"
+  },
+  {
+   "port": "julia",
+   "symbol": "LibTmux.get_hook",
+   "page": "/julia/latest/topics/ownership/",
+   "title": "Ownership and I/O",
+   "section": "topics"
+  },
+  {
+   "port": "julia",
+   "symbol": "LibTmux.get_option",
+   "page": "/julia/latest/topics/ownership/",
+   "title": "Ownership and I/O",
+   "section": "topics"
+  },
+  {
+   "port": "julia",
+   "symbol": "LibTmux.InvalidUTF8Error.offset",
+   "page": "/julia/latest/mcp/source-guide/",
+   "title": "MCP server guide",
+   "section": "mcp"
+  },
+  {
+   "port": "julia",
+   "symbol": "LibTmux.kill_server",
+   "page": "/julia/latest/topics/ownership/",
+   "title": "Ownership and I/O",
+   "section": "topics"
+  },
+  {
+   "port": "julia",
+   "symbol": "LibTmux.list_buffers",
+   "page": "/julia/latest/topics/ownership/",
+   "title": "Ownership and I/O",
+   "section": "topics"
+  },
+  {
+   "port": "julia",
+   "symbol": "LibTmux.list_environment",
+   "page": "/julia/latest/topics/ownership/",
+   "title": "Ownership and I/O",
+   "section": "topics"
+  },
+  {
+   "port": "julia",
+   "symbol": "LibTmux.list_hooks",
+   "page": "/julia/latest/topics/ownership/",
+   "title": "Ownership and I/O",
+   "section": "topics"
+  },
+  {
+   "port": "julia",
+   "symbol": "LibTmux.list_options",
+   "page": "/julia/latest/topics/ownership/",
+   "title": "Ownership and I/O",
+   "section": "topics"
+  },
+  {
+   "port": "julia",
+   "symbol": "LibTmux.load_buffer",
+   "page": "/julia/latest/guides/compatibility/",
+   "title": "Compatibility",
+   "section": "guides"
   },
   {
    "port": "julia",
@@ -10951,6 +11826,13 @@
   {
    "port": "julia",
    "symbol": "LibTmux.open_control",
+   "page": "/julia/latest/guides/compatibility/",
+   "title": "Compatibility",
+   "section": "guides"
+  },
+  {
+   "port": "julia",
+   "symbol": "LibTmux.open_control",
    "page": "/julia/latest/topics/ownership/",
    "title": "Ownership and I/O",
    "section": "topics"
@@ -10961,6 +11843,27 @@
    "page": "/julia/latest/guides/troubleshooting/",
    "title": "Troubleshooting",
    "section": "guides"
+  },
+  {
+   "port": "julia",
+   "symbol": "LibTmux.OutputLimitExceeded",
+   "page": "/julia/latest/topics/observations/",
+   "title": "Observing output",
+   "section": "topics"
+  },
+  {
+   "port": "julia",
+   "symbol": "LibTmux.OutputWaitEnded",
+   "page": "/julia/latest/topics/observations/",
+   "title": "Observing output",
+   "section": "topics"
+  },
+  {
+   "port": "julia",
+   "symbol": "LibTmux.OutputWaitResult",
+   "page": "/julia/latest/topics/observations/",
+   "title": "Observing output",
+   "section": "topics"
   },
   {
    "port": "julia",
@@ -11000,6 +11903,27 @@
   {
    "port": "julia",
    "symbol": "LibTmux.paste_bytes",
+   "page": "/julia/latest/guides/compatibility/",
+   "title": "Compatibility",
+   "section": "guides"
+  },
+  {
+   "port": "julia",
+   "symbol": "LibTmux.paste_bytes",
+   "page": "/julia/latest/topics/ownership/",
+   "title": "Ownership and I/O",
+   "section": "topics"
+  },
+  {
+   "port": "julia",
+   "symbol": "LibTmux.paste_text",
+   "page": "/julia/latest/guides/compatibility/",
+   "title": "Compatibility",
+   "section": "guides"
+  },
+  {
+   "port": "julia",
+   "symbol": "LibTmux.pipe_pane",
    "page": "/julia/latest/topics/ownership/",
    "title": "Ownership and I/O",
    "section": "topics"
@@ -11020,6 +11944,27 @@
   },
   {
    "port": "julia",
+   "symbol": "LibTmux.RequestCancelled",
+   "page": "/julia/latest/topics/observations/",
+   "title": "Observing output",
+   "section": "topics"
+  },
+  {
+   "port": "julia",
+   "symbol": "LibTmux.rotate_panes",
+   "page": "/julia/latest/topics/ownership/",
+   "title": "Ownership and I/O",
+   "section": "topics"
+  },
+  {
+   "port": "julia",
+   "symbol": "LibTmux.run_batch",
+   "page": "/julia/latest/guides/compatibility/",
+   "title": "Compatibility",
+   "section": "guides"
+  },
+  {
+   "port": "julia",
    "symbol": "LibTmux.run_batch",
    "page": "/julia/latest/topics/execution/",
    "title": "Execution and cancellation",
@@ -11034,6 +11979,20 @@
   },
   {
    "port": "julia",
+   "symbol": "LibTmux.run_command",
+   "page": "/julia/latest/guides/compatibility/",
+   "title": "Compatibility",
+   "section": "guides"
+  },
+  {
+   "port": "julia",
+   "symbol": "LibTmux.run_group",
+   "page": "/julia/latest/guides/compatibility/",
+   "title": "Compatibility",
+   "section": "guides"
+  },
+  {
+   "port": "julia",
    "symbol": "LibTmux.run_group",
    "page": "/julia/latest/topics/execution/",
    "title": "Execution and cancellation",
@@ -11042,6 +12001,41 @@
   {
    "port": "julia",
    "symbol": "LibTmux.run_group",
+   "page": "/julia/latest/topics/ownership/",
+   "title": "Ownership and I/O",
+   "section": "topics"
+  },
+  {
+   "port": "julia",
+   "symbol": "LibTmux.ScreenWaitEnded",
+   "page": "/julia/latest/topics/observations/",
+   "title": "Observing output",
+   "section": "topics"
+  },
+  {
+   "port": "julia",
+   "symbol": "LibTmux.ScreenWaitResult",
+   "page": "/julia/latest/topics/observations/",
+   "title": "Observing output",
+   "section": "topics"
+  },
+  {
+   "port": "julia",
+   "symbol": "LibTmux.ScreenWaitResult.matched_at_entry",
+   "page": "/julia/latest/topics/observations/",
+   "title": "Observing output",
+   "section": "topics"
+  },
+  {
+   "port": "julia",
+   "symbol": "LibTmux.ScreenWatch.cancel",
+   "page": "/julia/latest/topics/observations/",
+   "title": "Observing output",
+   "section": "topics"
+  },
+  {
+   "port": "julia",
+   "symbol": "LibTmux.ScreenWatch.cancel",
    "page": "/julia/latest/topics/ownership/",
    "title": "Ownership and I/O",
    "section": "topics"
@@ -11146,6 +12140,20 @@
   },
   {
    "port": "julia",
+   "symbol": "LibTmux.set_title",
+   "page": "/julia/latest/topics/ownership/",
+   "title": "Ownership and I/O",
+   "section": "topics"
+  },
+  {
+   "port": "julia",
+   "symbol": "LibTmux.set_zoom",
+   "page": "/julia/latest/topics/ownership/",
+   "title": "Ownership and I/O",
+   "section": "topics"
+  },
+  {
+   "port": "julia",
    "symbol": "LibTmux.snapshot",
    "page": "/julia/latest/concepts/queries/",
    "title": "Captured queries",
@@ -11174,6 +12182,20 @@
   },
   {
    "port": "julia",
+   "symbol": "LibTmux.snapshotof",
+   "page": "/julia/latest/concepts/queries/",
+   "title": "Captured queries",
+   "section": "concepts"
+  },
+  {
+   "port": "julia",
+   "symbol": "LibTmux.StaleReference",
+   "page": "/julia/latest/topics/observations/",
+   "title": "Observing output",
+   "section": "topics"
+  },
+  {
+   "port": "julia",
    "symbol": "LibTmux.subscribe_format",
    "page": "/julia/latest/topics/observations/",
    "title": "Observing output",
@@ -11182,8 +12204,57 @@
   {
    "port": "julia",
    "symbol": "LibTmux.UnsupportedCapability",
+   "page": "/julia/latest/guides/compatibility/",
+   "title": "Compatibility",
+   "section": "guides"
+  },
+  {
+   "port": "julia",
+   "symbol": "LibTmux.UnsupportedCapability",
    "page": "/julia/latest/topics/ownership/",
    "title": "Ownership and I/O",
+   "section": "topics"
+  },
+  {
+   "port": "julia",
+   "symbol": "LibTmux.UnsupportedTmuxVersion",
+   "page": "/julia/latest/guides/compatibility/",
+   "title": "Compatibility",
+   "section": "guides"
+  },
+  {
+   "port": "julia",
+   "symbol": "LibTmux.UnsupportedTmuxVersion",
+   "page": "/julia/latest/guides/troubleshooting/",
+   "title": "Troubleshooting",
+   "section": "guides"
+  },
+  {
+   "port": "julia",
+   "symbol": "LibTmux.wait_for",
+   "page": "/julia/latest/topics/observations/",
+   "title": "Observing output",
+   "section": "topics"
+  },
+  {
+   "port": "julia",
+   "symbol": "LibTmux.wait_for_quiet",
+   "page": "/julia/latest/topics/observations/",
+   "title": "Observing output",
+   "section": "topics"
+  },
+  {
+   "port": "julia",
+   "symbol": "LibTmux.wait_for_text",
+   "page": "/julia/latest/topics/observations/",
+   "title": "Observing output",
+   "section": "topics"
+  },
+  {
+   "port": "julia",
+   "symbol": "LibTmux.watch_screen",
+   "page": "/julia/latest/topics/observations/",
+   "title": "Observing output",
    "section": "topics"
   },
   {
@@ -11269,6 +12340,48 @@
    "page": "/julia/latest/workspace/reference/",
    "title": "LibTmuxWorkspace API reference",
    "section": "ports"
+  },
+  {
+   "port": "julia",
+   "symbol": "LibTmuxWorkspace.CommandConfig",
+   "page": "/julia/latest/workspace/source-guide/",
+   "title": "Workspace guide",
+   "section": "workspace"
+  },
+  {
+   "port": "julia",
+   "symbol": "LibTmuxWorkspace.expand",
+   "page": "/julia/latest/workspace/source-guide/",
+   "title": "Workspace guide",
+   "section": "workspace"
+  },
+  {
+   "port": "julia",
+   "symbol": "LibTmuxWorkspace.plan",
+   "page": "/julia/latest/workspace/source-guide/",
+   "title": "Workspace guide",
+   "section": "workspace"
+  },
+  {
+   "port": "julia",
+   "symbol": "LibTmuxWorkspace.PlanStep",
+   "page": "/julia/latest/workspace/source-guide/",
+   "title": "Workspace guide",
+   "section": "workspace"
+  },
+  {
+   "port": "julia",
+   "symbol": "LibTmuxWorkspace.validate",
+   "page": "/julia/latest/workspace/source-guide/",
+   "title": "Workspace guide",
+   "section": "workspace"
+  },
+  {
+   "port": "kotlin",
+   "symbol": "io.github.libtmux.Channel.awaitReservingCapacity",
+   "page": "/kotlin/latest/guides/coroutines/",
+   "title": "Coroutines and flows",
+   "section": "guides"
   },
   {
    "port": "kotlin",
@@ -11357,6 +12470,13 @@
   {
    "port": "kotlin",
    "symbol": "io.github.libtmux.kotlin.ExecutionPolicy",
+   "page": "/kotlin/latest/guides/coroutines/",
+   "title": "Coroutines and flows",
+   "section": "guides"
+  },
+  {
+   "port": "kotlin",
+   "symbol": "io.github.libtmux.kotlin.ExecutionPolicy",
    "page": "/kotlin/latest/guides/getting-started/",
    "title": "Getting started",
    "section": "guides"
@@ -11395,6 +12515,27 @@
    "page": "/kotlin/latest/topics/execution/",
    "title": "Coroutines and command execution",
    "section": "topics"
+  },
+  {
+   "port": "kotlin",
+   "symbol": "io.github.libtmux.kotlin.Hooks",
+   "page": "/kotlin/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "kotlin",
+   "symbol": "io.github.libtmux.kotlin.Keys",
+   "page": "/kotlin/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "kotlin",
+   "symbol": "io.github.libtmux.kotlin.Options",
+   "page": "/kotlin/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
   },
   {
    "port": "kotlin",
@@ -11461,7 +12602,7 @@
   },
   {
    "port": "kotlin",
-   "symbol": "io.github.libtmux.kotlin.Pane.options",
+   "symbol": "io.github.libtmux.kotlin.query.FlagField.isTrue",
    "page": "/kotlin/latest/guides/getting-started/",
    "title": "Getting started",
    "section": "guides"
@@ -11472,6 +12613,13 @@
    "page": "/kotlin/latest/concepts/queries/",
    "title": "Filtering and queries",
    "section": "concepts"
+  },
+  {
+   "port": "kotlin",
+   "symbol": "io.github.libtmux.kotlin.query.TextField",
+   "page": "/kotlin/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
   },
   {
    "port": "kotlin",
@@ -11587,6 +12735,13 @@
   },
   {
    "port": "kotlin",
+   "symbol": "io.github.libtmux.kotlin.Server.channel",
+   "page": "/kotlin/latest/guides/coroutines/",
+   "title": "Coroutines and flows",
+   "section": "guides"
+  },
+  {
+   "port": "kotlin",
    "symbol": "io.github.libtmux.kotlin.Server.commands",
    "page": "/kotlin/latest/guides/coroutines/",
    "title": "Coroutines and flows",
@@ -11629,13 +12784,6 @@
   },
   {
    "port": "kotlin",
-   "symbol": "io.github.libtmux.kotlin.Server.hooks",
-   "page": "/kotlin/latest/guides/getting-started/",
-   "title": "Getting started",
-   "section": "guides"
-  },
-  {
-   "port": "kotlin",
    "symbol": "io.github.libtmux.kotlin.Server.keys",
    "page": "/kotlin/latest/guides/coroutines/",
    "title": "Coroutines and flows",
@@ -11643,7 +12791,7 @@
   },
   {
    "port": "kotlin",
-   "symbol": "io.github.libtmux.kotlin.Server.keys",
+   "symbol": "io.github.libtmux.kotlin.Server.killServer",
    "page": "/kotlin/latest/guides/getting-started/",
    "title": "Getting started",
    "section": "guides"
@@ -11681,6 +12829,13 @@
    "symbol": "io.github.libtmux.kotlin.Server.newSession",
    "page": "/kotlin/latest/guides/coroutines/",
    "title": "Coroutines and flows",
+   "section": "guides"
+  },
+  {
+   "port": "kotlin",
+   "symbol": "io.github.libtmux.kotlin.Server.newSession",
+   "page": "/kotlin/latest/guides/getting-started/",
+   "title": "Getting started",
    "section": "guides"
   },
   {
@@ -11762,9 +12917,23 @@
   },
   {
    "port": "kotlin",
+   "symbol": "io.github.libtmux.kotlin.SessionBuilder",
+   "page": "/kotlin/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "kotlin",
    "symbol": "io.github.libtmux.kotlin.SplitBuilder",
    "page": "/kotlin/latest/guides/coroutines/",
    "title": "Coroutines and flows",
+   "section": "guides"
+  },
+  {
+   "port": "kotlin",
+   "symbol": "io.github.libtmux.kotlin.SplitBuilder",
+   "page": "/kotlin/latest/guides/getting-started/",
+   "title": "Getting started",
    "section": "guides"
   },
   {
@@ -11846,6 +13015,13 @@
   },
   {
    "port": "kotlin",
+   "symbol": "io.github.libtmux.kotlin.WindowBuilder",
+   "page": "/kotlin/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "kotlin",
    "symbol": "io.github.libtmux.kotlin.withControl",
    "page": "/kotlin/latest/concepts/transports/",
    "title": "Commands and control mode",
@@ -11901,6 +13077,13 @@
    "section": "topics"
   },
   {
+   "port": "kotlin",
+   "symbol": "java.util.OptionalInt.orNull",
+   "page": "/kotlin/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
    "port": "lean",
    "symbol": "Tmux.CancelToken",
    "page": "/lean/latest/guides/cancel/",
@@ -11909,9 +13092,23 @@
   },
   {
    "port": "lean",
+   "symbol": "Tmux.CancelToken",
+   "page": "/lean/latest/guides/getting-started/",
+   "title": "Install with Lake and run the examples",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
    "symbol": "Tmux.Cells.checked",
    "page": "/lean/latest/guides/commands/",
    "title": "Split a pane and send input",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.ClientPred",
+   "page": "/lean/latest/guides/queries/",
+   "title": "Select panes and save a request",
    "section": "guides"
   },
   {
@@ -11931,6 +13128,13 @@
   {
    "port": "lean",
    "symbol": "Tmux.Connection.applyLayout",
+   "page": "/lean/latest/guides/layouts/",
+   "title": "Save and restore a window",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.applyLayoutSource",
    "page": "/lean/latest/guides/layouts/",
    "title": "Save and restore a window",
    "section": "guides"
@@ -11987,13 +13191,6 @@
   {
    "port": "lean",
    "symbol": "Tmux.Connection.createSession",
-   "page": "/lean/latest/guides/commands/",
-   "title": "Split a pane and send input",
-   "section": "guides"
-  },
-  {
-   "port": "lean",
-   "symbol": "Tmux.Connection.createSession",
    "page": "/lean/latest/guides/compatibility/",
    "title": "Choose a supported tmux operation",
    "section": "guides"
@@ -12031,13 +13228,6 @@
    "symbol": "Tmux.Connection.isModal",
    "page": "/lean/latest/guides/layouts/",
    "title": "Save and restore a window",
-   "section": "guides"
-  },
-  {
-   "port": "lean",
-   "symbol": "Tmux.Connection.killWindow",
-   "page": "/lean/latest/guides/commands/",
-   "title": "Split a pane and send input",
    "section": "guides"
   },
   {
@@ -12098,16 +13288,65 @@
   },
   {
    "port": "lean",
-   "symbol": "Tmux.Connection.paneRef",
+   "symbol": "Tmux.Connection.oneLinkRef",
+   "page": "/lean/latest/guides/getting-started/",
+   "title": "Install with Lake and run the examples",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.onePaneRef",
    "page": "/lean/latest/guides/architecture/",
    "title": "Update a pane shared by two sessions",
    "section": "guides"
   },
   {
    "port": "lean",
-   "symbol": "Tmux.Connection.paneRef",
+   "symbol": "Tmux.Connection.onePaneRef",
+   "page": "/lean/latest/guides/getting-started/",
+   "title": "Install with Lake and run the examples",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.onePaneRef",
    "page": "/lean/latest/guides/queries/",
    "title": "Select panes and save a request",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.oneSessionRef",
+   "page": "/lean/latest/guides/architecture/",
+   "title": "Update a pane shared by two sessions",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.oneSessionRef",
+   "page": "/lean/latest/guides/getting-started/",
+   "title": "Install with Lake and run the examples",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.oneWindowRef",
+   "page": "/lean/latest/guides/architecture/",
+   "title": "Update a pane shared by two sessions",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.oneWindowRef",
+   "page": "/lean/latest/guides/getting-started/",
+   "title": "Install with Lake and run the examples",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.paneRef",
+   "page": "/lean/latest/guides/architecture/",
+   "title": "Update a pane shared by two sessions",
    "section": "guides"
   },
   {
@@ -12224,6 +13463,20 @@
   },
   {
    "port": "lean",
+   "symbol": "Tmux.Connection.rawUnchecked",
+   "page": "/lean/latest/guides/commands/",
+   "title": "Split a pane and send input",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.rawUnchecked",
+   "page": "/lean/latest/guides/getting-started/",
+   "title": "Install with Lake and run the examples",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
    "symbol": "Tmux.Connection.renameBuffer",
    "page": "/lean/latest/guides/commands/",
    "title": "Split a pane and send input",
@@ -12239,22 +13492,8 @@
   {
    "port": "lean",
    "symbol": "Tmux.Connection.renameSession",
-   "page": "/lean/latest/guides/commands/",
-   "title": "Split a pane and send input",
-   "section": "guides"
-  },
-  {
-   "port": "lean",
-   "symbol": "Tmux.Connection.renameSession",
    "page": "/lean/latest/guides/compatibility/",
    "title": "Choose a supported tmux operation",
-   "section": "guides"
-  },
-  {
-   "port": "lean",
-   "symbol": "Tmux.Connection.renameWindow",
-   "page": "/lean/latest/guides/commands/",
-   "title": "Split a pane and send input",
    "section": "guides"
   },
   {
@@ -12315,6 +13554,13 @@
   },
   {
    "port": "lean",
+   "symbol": "Tmux.Connection.signalChannel",
+   "page": "/lean/latest/guides/commands/",
+   "title": "Split a pane and send input",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
    "symbol": "Tmux.Connection.snapshot",
    "page": "/lean/latest/core/",
    "title": "tmux client library for Lean",
@@ -12329,13 +13575,6 @@
   },
   {
    "port": "lean",
-   "symbol": "Tmux.Connection.snapshot",
-   "page": "/lean/latest/guides/getting-started/",
-   "title": "Install with Lake and run the examples",
-   "section": "guides"
-  },
-  {
-   "port": "lean",
    "symbol": "Tmux.Connection.splitAndSend",
    "page": "/lean/latest/guides/commands/",
    "title": "Split a pane and send input",
@@ -12343,7 +13582,28 @@
   },
   {
    "port": "lean",
+   "symbol": "Tmux.Connection.supports",
+   "page": "/lean/latest/guides/getting-started/",
+   "title": "Install with Lake and run the examples",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
    "symbol": "Tmux.Connection.unlinkWindow",
+   "page": "/lean/latest/guides/commands/",
+   "title": "Split a pane and send input",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.waitFor",
+   "page": "/lean/latest/guides/getting-started/",
+   "title": "Install with Lake and run the examples",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.waitForChannel",
    "page": "/lean/latest/guides/commands/",
    "title": "Split a pane and send input",
    "section": "guides"
@@ -12360,13 +13620,6 @@
    "symbol": "Tmux.Connection.waitForText",
    "page": "/lean/latest/guides/control/",
    "title": "Watch pane output",
-   "section": "guides"
-  },
-  {
-   "port": "lean",
-   "symbol": "Tmux.Connection.waitForText",
-   "page": "/lean/latest/guides/getting-started/",
-   "title": "Install with Lake and run the examples",
    "section": "guides"
   },
   {
@@ -12388,13 +13641,6 @@
    "symbol": "Tmux.Connection.withControl",
    "page": "/lean/latest/guides/control/",
    "title": "Watch pane output",
-   "section": "guides"
-  },
-  {
-   "port": "lean",
-   "symbol": "Tmux.Connection.withControl",
-   "page": "/lean/latest/guides/getting-started/",
-   "title": "Install with Lake and run the examples",
    "section": "guides"
   },
   {
@@ -12427,9 +13673,23 @@
   },
   {
    "port": "lean",
+   "symbol": "Tmux.Control.Delivery",
+   "page": "/lean/latest/guides/getting-started/",
+   "title": "Install with Lake and run the examples",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
    "symbol": "Tmux.Control.Delivery.bytes",
    "page": "/lean/latest/guides/control/",
    "title": "Watch pane output",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Control.Delivery.bytes",
+   "page": "/lean/latest/guides/getting-started/",
+   "title": "Install with Lake and run the examples",
    "section": "guides"
   },
   {
@@ -12441,9 +13701,23 @@
   },
   {
    "port": "lean",
+   "symbol": "Tmux.Control.Delivery.events",
+   "page": "/lean/latest/guides/getting-started/",
+   "title": "Install with Lake and run the examples",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
    "symbol": "Tmux.Control.Delivery.snapshots",
    "page": "/lean/latest/guides/control/",
    "title": "Watch pane output",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Control.Delivery.snapshots",
+   "page": "/lean/latest/guides/getting-started/",
+   "title": "Install with Lake and run the examples",
    "section": "guides"
   },
   {
@@ -12511,6 +13785,20 @@
   },
   {
    "port": "lean",
+   "symbol": "Tmux.Control.snapshot",
+   "page": "/lean/latest/guides/control/",
+   "title": "Watch pane output",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Control.snapshot",
+   "page": "/lean/latest/guides/getting-started/",
+   "title": "Install with Lake and run the examples",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
    "symbol": "Tmux.Control.windowLayout",
    "page": "/lean/latest/guides/control/",
    "title": "Watch pane output",
@@ -12547,8 +13835,8 @@
   {
    "port": "lean",
    "symbol": "Tmux.Error.invalid",
-   "page": "/lean/latest/guides/control/",
-   "title": "Watch pane output",
+   "page": "/lean/latest/guides/compatibility/",
+   "title": "Choose a supported tmux operation",
    "section": "guides"
   },
   {
@@ -12658,6 +13946,13 @@
   },
   {
    "port": "lean",
+   "symbol": "Tmux.Format.FieldName",
+   "page": "/lean/latest/guides/getting-started/",
+   "title": "Install with Lake and run the examples",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
    "symbol": "Tmux.Format.paneModal",
    "page": "/lean/latest/guides/layouts/",
    "title": "Save and restore a window",
@@ -12672,6 +13967,27 @@
   },
   {
    "port": "lean",
+   "symbol": "Tmux.Format.Schema",
+   "page": "/lean/latest/guides/getting-started/",
+   "title": "Install with Lake and run the examples",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Hook",
+   "page": "/lean/latest/guides/commands/",
+   "title": "Split a pane and send input",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Hook",
+   "page": "/lean/latest/guides/getting-started/",
+   "title": "Install with Lake and run the examples",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
    "symbol": "Tmux.HookEntry",
    "page": "/lean/latest/guides/commands/",
    "title": "Split a pane and send input",
@@ -12682,6 +13998,27 @@
    "symbol": "Tmux.HookUpdate.append",
    "page": "/lean/latest/guides/commands/",
    "title": "Split a pane and send input",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Key",
+   "page": "/lean/latest/guides/commands/",
+   "title": "Split a pane and send input",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Key",
+   "page": "/lean/latest/guides/getting-started/",
+   "title": "Install with Lake and run the examples",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Layout",
+   "page": "/lean/latest/guides/layouts/",
+   "title": "Save and restore a window",
    "section": "guides"
   },
   {
@@ -12724,6 +14061,27 @@
    "symbol": "Tmux.OnFailure.continueBatch",
    "page": "/lean/latest/guides/commands/",
    "title": "Split a pane and send input",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.OptionKey",
+   "page": "/lean/latest/guides/commands/",
+   "title": "Split a pane and send input",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.OptionKey",
+   "page": "/lean/latest/guides/getting-started/",
+   "title": "Install with Lake and run the examples",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.PanePred",
+   "page": "/lean/latest/guides/queries/",
+   "title": "Select panes and save a request",
    "section": "guides"
   },
   {
@@ -12812,16 +14170,44 @@
   },
   {
    "port": "lean",
-   "symbol": "Tmux.Plan.run",
-   "page": "/lean/latest/guides/commands/",
-   "title": "Split a pane and send input",
+   "symbol": "Tmux.Percent.ofNat",
+   "page": "/lean/latest/guides/getting-started/",
+   "title": "Install with Lake and run the examples",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.PinPolicy",
+   "page": "/lean/latest/guides/getting-started/",
+   "title": "Install with Lake and run the examples",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.PinPolicy.fallbackDirect",
+   "page": "/lean/latest/guides/compatibility/",
+   "title": "Choose a supported tmux operation",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.PinPolicy.fallbackDirect",
+   "page": "/lean/latest/guides/getting-started/",
+   "title": "Install with Lake and run the examples",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Plan",
+   "page": "/lean/latest/guides/getting-started/",
+   "title": "Install with Lake and run the examples",
    "section": "guides"
   },
   {
    "port": "lean",
    "symbol": "Tmux.Plan.run",
-   "page": "/lean/latest/guides/getting-started/",
-   "title": "Install with Lake and run the examples",
+   "page": "/lean/latest/guides/commands/",
+   "title": "Split a pane and send input",
    "section": "guides"
   },
   {
@@ -12903,7 +14289,49 @@
   },
   {
    "port": "lean",
+   "symbol": "Tmux.Query",
+   "page": "/lean/latest/guides/getting-started/",
+   "title": "Install with Lake and run the examples",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Query",
+   "page": "/lean/latest/guides/queries/",
+   "title": "Select panes and save a request",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Query.clients",
+   "page": "/lean/latest/guides/queries/",
+   "title": "Select panes and save a request",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
    "symbol": "Tmux.Query.decode",
+   "page": "/lean/latest/guides/queries/",
+   "title": "Select panes and save a request",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Query.decodeClients",
+   "page": "/lean/latest/guides/queries/",
+   "title": "Select panes and save a request",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Query.decodeSessions",
+   "page": "/lean/latest/guides/queries/",
+   "title": "Select panes and save a request",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Query.decodeWindows",
    "page": "/lean/latest/guides/queries/",
    "title": "Select panes and save a request",
    "section": "guides"
@@ -12932,13 +14360,34 @@
   {
    "port": "lean",
    "symbol": "Tmux.Query.fetch",
+   "page": "/lean/latest/guides/queries/",
+   "title": "Select panes and save a request",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Query.panes",
    "page": "/lean/latest/guides/getting-started/",
    "title": "Install with Lake and run the examples",
    "section": "guides"
   },
   {
    "port": "lean",
-   "symbol": "Tmux.Query.fetch",
+   "symbol": "Tmux.Query.panes",
+   "page": "/lean/latest/guides/queries/",
+   "title": "Select panes and save a request",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Query.sessions",
+   "page": "/lean/latest/guides/queries/",
+   "title": "Select panes and save a request",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Query.windows",
    "page": "/lean/latest/guides/queries/",
    "title": "Select panes and save a request",
    "section": "guides"
@@ -12955,6 +14404,13 @@
    "symbol": "Tmux.ScopeReport",
    "page": "/lean/latest/guides/cancel/",
    "title": "Cancel a request and inspect the result",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.ScopeReport",
+   "page": "/lean/latest/guides/getting-started/",
+   "title": "Install with Lake and run the examples",
    "section": "guides"
   },
   {
@@ -13009,13 +14465,6 @@
   {
    "port": "lean",
    "symbol": "Tmux.Selection.filter",
-   "page": "/lean/latest/guides/getting-started/",
-   "title": "Install with Lake and run the examples",
-   "section": "guides"
-  },
-  {
-   "port": "lean",
-   "symbol": "Tmux.Selection.filter",
    "page": "/lean/latest/guides/queries/",
    "title": "Select panes and save a request",
    "section": "guides"
@@ -13039,13 +14488,6 @@
    "symbol": "Tmux.Selection.matching",
    "page": "/lean/latest/guides/queries/",
    "title": "Select panes and save a request",
-   "section": "guides"
-  },
-  {
-   "port": "lean",
-   "symbol": "Tmux.Selection.matching_normalize",
-   "page": "/lean/latest/guides/getting-started/",
-   "title": "Install with Lake and run the examples",
    "section": "guides"
   },
   {
@@ -13102,6 +14544,41 @@
    "symbol": "Tmux.Selection.one?",
    "page": "/lean/latest/guides/queries/",
    "title": "Select panes and save a request",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Selection.oneIO",
+   "page": "/lean/latest/guides/architecture/",
+   "title": "Update a pane shared by two sessions",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Selection.oneIO",
+   "page": "/lean/latest/guides/getting-started/",
+   "title": "Install with Lake and run the examples",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Selection.oneIO",
+   "page": "/lean/latest/guides/queries/",
+   "title": "Select panes and save a request",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.SessionPred",
+   "page": "/lean/latest/guides/queries/",
+   "title": "Select panes and save a request",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Snapshot",
+   "page": "/lean/latest/guides/getting-started/",
+   "title": "Install with Lake and run the examples",
    "section": "guides"
   },
   {
@@ -13179,6 +14656,13 @@
    "symbol": "Tmux.WindowOptions.name",
    "page": "/lean/latest/guides/commands/",
    "title": "Split a pane and send input",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.WindowPred",
+   "page": "/lean/latest/guides/queries/",
+   "title": "Select panes and save a request",
    "section": "guides"
   },
   {
@@ -14016,6 +15500,13 @@
   },
   {
    "port": "lisp",
+   "symbol": "libtmux:pane",
+   "page": "/lisp/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "lisp",
    "symbol": "libtmux:panes",
    "page": "/lisp/latest/concepts/captures/",
    "title": "Captures and identity",
@@ -14279,6 +15770,13 @@
    "page": "/lisp/latest/concepts/captures/",
    "title": "Captures and identity",
    "section": "concepts"
+  },
+  {
+   "port": "lisp",
+   "symbol": "libtmux:session/type",
+   "page": "/lisp/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
   },
   {
    "port": "lisp",
@@ -14555,6 +16053,13 @@
   },
   {
    "port": "lisp",
+   "symbol": "libtmux:window-link",
+   "page": "/lisp/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "lisp",
    "symbol": "libtmux:window-links",
    "page": "/lisp/latest/concepts/captures/",
    "title": "Captures and identity",
@@ -14566,6 +16071,13 @@
    "page": "/lisp/latest/concepts/captures/",
    "title": "Captures and identity",
    "section": "concepts"
+  },
+  {
+   "port": "lisp",
+   "symbol": "libtmux:window/type",
+   "page": "/lisp/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
   },
   {
    "port": "lisp",
@@ -15108,6 +16620,27 @@
   },
   {
    "port": "lua",
+   "symbol": "libtmux",
+   "page": "/lua/latest/examples/capture-pane-output/",
+   "title": "Capture pane output",
+   "section": "examples"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux",
+   "page": "/lua/latest/guides/attaching-to-tmux/",
+   "title": "Attaching to tmux",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.Capture:text",
+   "page": "/lua/latest/guides/overview/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
    "symbol": "libtmux.CaptureOptions.alternate_screen",
    "page": "/lua/latest/guides/panes/",
    "title": "Pane operations",
@@ -15213,9 +16746,23 @@
   },
   {
    "port": "lua",
+   "symbol": "libtmux.CommandBatchOptions.concurrency",
+   "page": "/lua/latest/guides/commands/",
+   "title": "Execute tmux commands",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
    "symbol": "libtmux.CommandOptions.env",
    "page": "/lua/latest/guides/commands/",
    "title": "Execute tmux commands",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.CommandOptions.env",
+   "page": "/lua/latest/guides/creation/",
+   "title": "Create sessions, windows and panes",
    "section": "guides"
   },
   {
@@ -15227,16 +16774,16 @@
   },
   {
    "port": "lua",
-   "symbol": "libtmux.CommandOutcome.error",
+   "symbol": "libtmux.CommandResult.stderr",
    "page": "/lua/latest/guides/commands/",
    "title": "Execute tmux commands",
    "section": "guides"
   },
   {
    "port": "lua",
-   "symbol": "libtmux.ConnectOptions.binary",
-   "page": "/lua/latest/guides/snapshots/",
-   "title": "Capture server state",
+   "symbol": "libtmux.CommandResult.stderr",
+   "page": "/lua/latest/guides/panes/",
+   "title": "Pane operations",
    "section": "guides"
   },
   {
@@ -15248,16 +16795,16 @@
   },
   {
    "port": "lua",
-   "symbol": "libtmux.Creation.window_link",
-   "page": "/lua/latest/guides/creation/",
-   "title": "Create sessions, windows and panes",
+   "symbol": "libtmux.Creation",
+   "page": "/lua/latest/guides/overview/",
+   "title": "Getting started",
    "section": "guides"
   },
   {
    "port": "lua",
    "symbol": "libtmux.Creation.window_link",
-   "page": "/lua/latest/guides/overview/",
-   "title": "Getting started",
+   "page": "/lua/latest/guides/creation/",
+   "title": "Create sessions, windows and panes",
    "section": "guides"
   },
   {
@@ -15409,6 +16956,13 @@
   },
   {
    "port": "lua",
+   "symbol": "libtmux.hook_names",
+   "page": "/lua/latest/topics/options-and-hooks/",
+   "title": "Options and hooks",
+   "section": "topics"
+  },
+  {
+   "port": "lua",
    "symbol": "libtmux.KeyOptions.repeat_count",
    "page": "/lua/latest/guides/panes/",
    "title": "Pane operations",
@@ -15430,14 +16984,28 @@
   },
   {
    "port": "lua",
-   "symbol": "libtmux.LiveQueryResult.plan",
-   "page": "/lua/latest/guides/query/",
-   "title": "Query captured data",
+   "symbol": "libtmux.LineReadOptions.prefix",
+   "page": "/lua/latest/guides/control/",
+   "title": "Observing a session",
    "section": "guides"
   },
   {
    "port": "lua",
-   "symbol": "libtmux.LiveQueryResult.rows",
+   "symbol": "libtmux.LineWatchOptions.max_line_bytes",
+   "page": "/lua/latest/guides/control/",
+   "title": "Observing a session",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.LineWatchOptions.max_lines",
+   "page": "/lua/latest/guides/control/",
+   "title": "Observing a session",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.LiveQueryResult.plan",
    "page": "/lua/latest/guides/query/",
    "title": "Query captured data",
    "section": "guides"
@@ -15472,9 +17040,37 @@
   },
   {
    "port": "lua",
+   "symbol": "libtmux.Observation:watch_notifications",
+   "page": "/lua/latest/guides/overview/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
    "symbol": "libtmux.Observation:watch_pane",
    "page": "/lua/latest/guides/control/",
    "title": "Observing a session",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.Observation:watch_pane",
+   "page": "/lua/latest/guides/overview/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.Observation:watch_pane_lines",
+   "page": "/lua/latest/guides/control/",
+   "title": "Observing a session",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.Observation:watch_pane_lines",
+   "page": "/lua/latest/guides/overview/",
+   "title": "Getting started",
    "section": "guides"
   },
   {
@@ -15514,6 +17110,55 @@
   },
   {
    "port": "lua",
+   "symbol": "libtmux.option_names",
+   "page": "/lua/latest/topics/options-and-hooks/",
+   "title": "Options and hooks",
+   "section": "topics"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.OwnedServer",
+   "page": "/lua/latest/guides/overview/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.OwnedServer",
+   "page": "/lua/latest/guides/runtime/",
+   "title": "Runtime ownership",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.OwnedServer.server",
+   "page": "/lua/latest/guides/clients/",
+   "title": "Switch and detach clients",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.OwnedServer.server",
+   "page": "/lua/latest/guides/overview/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.OwnedServer.server",
+   "page": "/lua/latest/guides/runtime/",
+   "title": "Runtime ownership",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.Pane",
+   "page": "/lua/latest/guides/overview/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
    "symbol": "libtmux.Pane",
    "page": "/lua/latest/guides/snapshots/",
    "title": "Capture server state",
@@ -15522,8 +17167,29 @@
   {
    "port": "lua",
    "symbol": "libtmux.Pane:break_out",
+   "page": "/lua/latest/guides/commands/",
+   "title": "Execute tmux commands",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.Pane:break_out",
+   "page": "/lua/latest/guides/compatibility/",
+   "title": "Compatibility targets",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.Pane:break_out",
    "page": "/lua/latest/guides/topology/",
    "title": "Topology operations",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.Pane:capture",
+   "page": "/lua/latest/guides/overview/",
+   "title": "Getting started",
    "section": "guides"
   },
   {
@@ -15556,6 +17222,13 @@
   },
   {
    "port": "lua",
+   "symbol": "libtmux.Pane:kill",
+   "page": "/lua/latest/guides/overview/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
    "symbol": "libtmux.Pane:move_to",
    "page": "/lua/latest/guides/topology/",
    "title": "Topology operations",
@@ -15570,16 +17243,23 @@
   },
   {
    "port": "lua",
+   "symbol": "libtmux.Pane:resize",
+   "page": "/lua/latest/guides/overview/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
    "symbol": "libtmux.Pane:send_keys",
-   "page": "/lua/latest/guides/panes/",
-   "title": "Pane operations",
+   "page": "/lua/latest/guides/overview/",
+   "title": "Getting started",
    "section": "guides"
   },
   {
    "port": "lua",
    "symbol": "libtmux.Pane:send_text",
-   "page": "/lua/latest/guides/panes/",
-   "title": "Pane operations",
+   "page": "/lua/latest/guides/overview/",
+   "title": "Getting started",
    "section": "guides"
   },
   {
@@ -15591,9 +17271,51 @@
   },
   {
    "port": "lua",
+   "symbol": "libtmux.Pane:snapshot",
+   "page": "/lua/latest/guides/overview/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.Pane:split",
+   "page": "/lua/latest/guides/commands/",
+   "title": "Execute tmux commands",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
    "symbol": "libtmux.Pane:split",
    "page": "/lua/latest/guides/creation/",
    "title": "Create sessions, windows and panes",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.Pane:split",
+   "page": "/lua/latest/guides/overview/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.Pane:wait_for_text",
+   "page": "/lua/latest/guides/compatibility/",
+   "title": "Compatibility targets",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.Pane:wait_for_text",
+   "page": "/lua/latest/guides/overview/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.Pane:wait_for_text",
+   "page": "/lua/latest/guides/panes/",
+   "title": "Pane operations",
    "section": "guides"
   },
   {
@@ -15605,9 +17327,121 @@
   },
   {
    "port": "lua",
+   "symbol": "libtmux.PasteBufferOptions.delete_after",
+   "page": "/lua/latest/guides/compatibility/",
+   "title": "Compatibility targets",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
    "symbol": "libtmux.PasteBufferOptions.linefeed_separator",
    "page": "/lua/latest/guides/buffers/",
    "title": "Read and paste named buffers",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.Program:reference",
+   "page": "/lua/latest/guides/programs/",
+   "title": "Run a terminal program",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.Program:screen",
+   "page": "/lua/latest/guides/programs/",
+   "title": "Run a terminal program",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.Program:send_keys",
+   "page": "/lua/latest/guides/programs/",
+   "title": "Run a terminal program",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.Program:send_text",
+   "page": "/lua/latest/guides/programs/",
+   "title": "Run a terminal program",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.Program:stop",
+   "page": "/lua/latest/guides/programs/",
+   "title": "Run a terminal program",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.Program:wait",
+   "page": "/lua/latest/guides/programs/",
+   "title": "Run a terminal program",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.ProgramCleanup.pane_closed",
+   "page": "/lua/latest/guides/programs/",
+   "title": "Run a terminal program",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.ProgramOptions.lua",
+   "page": "/lua/latest/guides/programs/",
+   "title": "Run a terminal program",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.ProgramOptions.startup_timeout",
+   "page": "/lua/latest/guides/programs/",
+   "title": "Run a terminal program",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.ProgramOutput.dropped_bytes",
+   "page": "/lua/latest/guides/programs/",
+   "title": "Run a terminal program",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.ProgramReference.cleanup_scope",
+   "page": "/lua/latest/guides/programs/",
+   "title": "Run a terminal program",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.ProgramResult.cleanup_error",
+   "page": "/lua/latest/guides/programs/",
+   "title": "Run a terminal program",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.ProgramResult.screen_error",
+   "page": "/lua/latest/guides/programs/",
+   "title": "Run a terminal program",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.ProgramScreen.columns",
+   "page": "/lua/latest/guides/programs/",
+   "title": "Run a terminal program",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.ProgramScreen.final",
+   "page": "/lua/latest/guides/programs/",
+   "title": "Run a terminal program",
    "section": "guides"
   },
   {
@@ -15641,6 +17475,20 @@
   {
    "port": "lua",
    "symbol": "libtmux.query.NULL",
+   "page": "/lua/latest/guides/compatibility/",
+   "title": "Compatibility targets",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.query.NULL",
+   "page": "/lua/latest/guides/panes/",
+   "title": "Pane operations",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.query.NULL",
    "page": "/lua/latest/guides/query/",
    "title": "Query captured data",
    "section": "guides"
@@ -15651,6 +17499,13 @@
    "page": "/lua/latest/topics/format-token-fields/",
    "title": "tmux field catalog",
    "section": "topics"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.query.select",
+   "page": "/lua/latest/guides/overview/",
+   "title": "Getting started",
+   "section": "guides"
   },
   {
    "port": "lua",
@@ -15760,6 +17615,13 @@
   {
    "port": "lua",
    "symbol": "libtmux.Request:result",
+   "page": "/lua/latest/guides/programs/",
+   "title": "Run a terminal program",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.Request:result",
    "page": "/lua/latest/guides/runtime/",
    "title": "Runtime ownership",
    "section": "guides"
@@ -15788,6 +17650,20 @@
   {
    "port": "lua",
    "symbol": "libtmux.Runtime:connect",
+   "page": "/lua/latest/guides/overview/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.Runtime:connect",
+   "page": "/lua/latest/guides/runtime/",
+   "title": "Runtime ownership",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.Runtime:connect",
    "page": "/lua/latest/guides/snapshots/",
    "title": "Capture server state",
    "section": "guides"
@@ -15801,7 +17677,28 @@
   },
   {
    "port": "lua",
+   "symbol": "libtmux.Runtime:find_tmux",
+   "page": "/lua/latest/guides/runtime/",
+   "title": "Runtime ownership",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
    "symbol": "libtmux.Runtime:spawn",
+   "page": "/lua/latest/guides/runtime/",
+   "title": "Runtime ownership",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.Runtime:start_server",
+   "page": "/lua/latest/guides/overview/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.Runtime:start_server",
    "page": "/lua/latest/guides/runtime/",
    "title": "Runtime ownership",
    "section": "guides"
@@ -15811,6 +17708,34 @@
    "symbol": "libtmux.Runtime:stats",
    "page": "/lua/latest/guides/runtime/",
    "title": "Runtime ownership",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.Runtime:with_server",
+   "page": "/lua/latest/guides/overview/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.Runtime:with_server",
+   "page": "/lua/latest/guides/runtime/",
+   "title": "Runtime ownership",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.runtime.luv",
+   "page": "/lua/latest/guides/overview/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.runtime.luv",
+   "page": "/lua/latest/guides/programs/",
+   "title": "Run a terminal program",
    "section": "guides"
   },
   {
@@ -15829,9 +17754,9 @@
   },
   {
    "port": "lua",
-   "symbol": "libtmux.runtime.luv.run",
-   "page": "/lua/latest/guides/snapshots/",
-   "title": "Capture server state",
+   "symbol": "libtmux.runtime.nvim",
+   "page": "/lua/latest/guides/overview/",
+   "title": "Getting started",
    "section": "guides"
   },
   {
@@ -15899,6 +17824,55 @@
   },
   {
    "port": "lua",
+   "symbol": "libtmux.Selection:filter",
+   "page": "/lua/latest/guides/overview/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.Selection:where",
+   "page": "/lua/latest/guides/overview/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.Server:batch",
+   "page": "/lua/latest/guides/commands/",
+   "title": "Execute tmux commands",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.Server:batch",
+   "page": "/lua/latest/guides/overview/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.Server:batch",
+   "page": "/lua/latest/guides/runtime/",
+   "title": "Runtime ownership",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.Server:capabilities",
+   "page": "/lua/latest/guides/compatibility/",
+   "title": "Compatibility targets",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.Server:close",
+   "page": "/lua/latest/guides/runtime/",
+   "title": "Runtime ownership",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
    "symbol": "libtmux.Server:close",
    "page": "/lua/latest/guides/snapshots/",
    "title": "Capture server state",
@@ -15914,8 +17888,29 @@
   {
    "port": "lua",
    "symbol": "libtmux.Server:command",
+   "page": "/lua/latest/guides/buffers/",
+   "title": "Read and paste named buffers",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.Server:command",
    "page": "/lua/latest/guides/commands/",
    "title": "Execute tmux commands",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.Server:command",
+   "page": "/lua/latest/guides/overview/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.Server:command",
+   "page": "/lua/latest/guides/topology/",
+   "title": "Topology operations",
    "section": "guides"
   },
   {
@@ -15935,8 +17930,22 @@
   {
    "port": "lua",
    "symbol": "libtmux.Server:explain",
+   "page": "/lua/latest/guides/overview/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.Server:explain",
    "page": "/lua/latest/guides/query/",
    "title": "Query captured data",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.Server:explain_panes",
+   "page": "/lua/latest/guides/overview/",
+   "title": "Getting started",
    "section": "guides"
   },
   {
@@ -15951,6 +17960,13 @@
    "symbol": "libtmux.Server:group",
    "page": "/lua/latest/guides/commands/",
    "title": "Execute tmux commands",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.Server:group",
+   "page": "/lua/latest/guides/overview/",
+   "title": "Getting started",
    "section": "guides"
   },
   {
@@ -15983,9 +17999,37 @@
   },
   {
    "port": "lua",
+   "symbol": "libtmux.Server:new_session",
+   "page": "/lua/latest/guides/overview/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.Server:observe",
+   "page": "/lua/latest/guides/compatibility/",
+   "title": "Compatibility targets",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
    "symbol": "libtmux.Server:observe",
    "page": "/lua/latest/guides/control/",
    "title": "Observing a session",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.Server:observe",
+   "page": "/lua/latest/guides/overview/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.Server:query",
+   "page": "/lua/latest/guides/overview/",
+   "title": "Getting started",
    "section": "guides"
   },
   {
@@ -16000,6 +18044,13 @@
    "symbol": "libtmux.Server:query_panes",
    "page": "/lua/latest/guides/query/",
    "title": "Query captured data",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.Server:run_program",
+   "page": "/lua/latest/guides/programs/",
+   "title": "Run a terminal program",
    "section": "guides"
   },
   {
@@ -16019,8 +18070,22 @@
   {
    "port": "lua",
    "symbol": "libtmux.Server:snapshot",
+   "page": "/lua/latest/guides/overview/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.Server:snapshot",
    "page": "/lua/latest/guides/snapshots/",
    "title": "Capture server state",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.Server:start_program",
+   "page": "/lua/latest/guides/programs/",
+   "title": "Run a terminal program",
    "section": "guides"
   },
   {
@@ -16028,6 +18093,13 @@
    "symbol": "libtmux.Server:switch_client",
    "page": "/lua/latest/guides/clients/",
    "title": "Switch and detach clients",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.Session",
+   "page": "/lua/latest/guides/overview/",
+   "title": "Getting started",
    "section": "guides"
   },
   {
@@ -16042,6 +18114,20 @@
    "symbol": "libtmux.Session:attach",
    "page": "/lua/latest/guides/clients/",
    "title": "Switch and detach clients",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.Session:attach",
+   "page": "/lua/latest/guides/overview/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.Session:kill",
+   "page": "/lua/latest/guides/overview/",
+   "title": "Getting started",
    "section": "guides"
   },
   {
@@ -16067,6 +18153,13 @@
   },
   {
    "port": "lua",
+   "symbol": "libtmux.Session:new_window",
+   "page": "/lua/latest/guides/overview/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
    "symbol": "libtmux.Session:rename",
    "page": "/lua/latest/guides/topology/",
    "title": "Topology operations",
@@ -16081,6 +18174,20 @@
   },
   {
    "port": "lua",
+   "symbol": "libtmux.Session:snapshot",
+   "page": "/lua/latest/guides/overview/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.setting_descriptor",
+   "page": "/lua/latest/topics/options-and-hooks/",
+   "title": "Options and hooks",
+   "section": "topics"
+  },
+  {
+   "port": "lua",
    "symbol": "libtmux.Snapshot.buffers",
    "page": "/lua/latest/guides/snapshots/",
    "title": "Capture server state",
@@ -16091,6 +18198,13 @@
    "symbol": "libtmux.Snapshot.clients",
    "page": "/lua/latest/guides/snapshots/",
    "title": "Capture server state",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.Snapshot.panes",
+   "page": "/lua/latest/guides/overview/",
+   "title": "Getting started",
    "section": "guides"
   },
   {
@@ -16110,13 +18224,13 @@
   {
    "port": "lua",
    "symbol": "libtmux.Snapshot.sessions",
-   "page": "/lua/latest/guides/snapshots/",
-   "title": "Capture server state",
+   "page": "/lua/latest/guides/overview/",
+   "title": "Getting started",
    "section": "guides"
   },
   {
    "port": "lua",
-   "symbol": "libtmux.Snapshot.verification",
+   "symbol": "libtmux.Snapshot.sessions",
    "page": "/lua/latest/guides/snapshots/",
    "title": "Capture server state",
    "section": "guides"
@@ -16126,6 +18240,13 @@
    "symbol": "libtmux.Snapshot.window_links",
    "page": "/lua/latest/guides/topology/",
    "title": "Topology operations",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.Snapshot.windows",
+   "page": "/lua/latest/guides/overview/",
+   "title": "Getting started",
    "section": "guides"
   },
   {
@@ -16165,9 +18286,51 @@
   },
   {
    "port": "lua",
+   "symbol": "libtmux.StartServerOptions.config",
+   "page": "/lua/latest/guides/runtime/",
+   "title": "Runtime ownership",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.StartServerOptions.root",
+   "page": "/lua/latest/guides/runtime/",
+   "title": "Runtime ownership",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.TextWait.matched_at_entry",
+   "page": "/lua/latest/guides/overview/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.WaitTextOptions.interval",
+   "page": "/lua/latest/guides/panes/",
+   "title": "Pane operations",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
    "symbol": "libtmux.Watch:close",
    "page": "/lua/latest/guides/control/",
    "title": "Observing a session",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.Watch:close",
+   "page": "/lua/latest/guides/runtime/",
+   "title": "Runtime ownership",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.Watch:next",
+   "page": "/lua/latest/guides/overview/",
+   "title": "Getting started",
    "section": "guides"
   },
   {
@@ -16193,9 +18356,37 @@
   },
   {
    "port": "lua",
+   "symbol": "libtmux.Window",
+   "page": "/lua/latest/guides/overview/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.Window:get_option",
+   "page": "/lua/latest/guides/overview/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.Window:kill",
+   "page": "/lua/latest/guides/overview/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
    "symbol": "libtmux.Window:kill",
    "page": "/lua/latest/guides/topology/",
    "title": "Topology operations",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.Window:rename",
+   "page": "/lua/latest/guides/overview/",
+   "title": "Getting started",
    "section": "guides"
   },
   {
@@ -16208,8 +18399,43 @@
   {
    "port": "lua",
    "symbol": "libtmux.Window:resize",
+   "page": "/lua/latest/guides/overview/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.Window:resize",
    "page": "/lua/latest/guides/topology/",
    "title": "Topology operations",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.Window:set_hook",
+   "page": "/lua/latest/guides/overview/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.Window:set_option",
+   "page": "/lua/latest/guides/overview/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.Window:snapshot",
+   "page": "/lua/latest/guides/overview/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "lua",
+   "symbol": "libtmux.WindowLink",
+   "page": "/lua/latest/guides/overview/",
+   "title": "Getting started",
    "section": "guides"
   },
   {
@@ -16459,6 +18685,13 @@
   },
   {
    "port": "ocaml",
+   "symbol": "Libtmux.Endpoint.from_env",
+   "page": "/ocaml/latest/guides/getting-started/",
+   "title": "Install and run your first capture",
+   "section": "guides"
+  },
+  {
+   "port": "ocaml",
    "symbol": "Libtmux.Endpoint.named_socket",
    "page": "/ocaml/latest/guides/getting-started/",
    "title": "Install and run your first capture",
@@ -16631,6 +18864,20 @@
    "page": "/ocaml/latest/guides/control/",
    "title": "Submit actions and retain their outcomes",
    "section": "guides"
+  },
+  {
+   "port": "ocaml",
+   "symbol": "Libtmux.Spawn.default",
+   "page": "/ocaml/latest/guides/getting-started/",
+   "title": "Install and run your first capture",
+   "section": "guides"
+  },
+  {
+   "port": "ocaml",
+   "symbol": "Libtmux.Spawn.default",
+   "page": "/ocaml/latest/workspace/source-guide/",
+   "title": "Workspace guide",
+   "section": "workspace"
   },
   {
    "port": "ocaml",
@@ -17195,6 +19442,13 @@
   {
    "port": "powershell",
    "symbol": "LibTmux",
+   "page": "/powershell/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "powershell",
+   "symbol": "LibTmux",
    "page": "/powershell/latest/guides/query/",
    "title": "Filter and query tmux objects",
    "section": "guides"
@@ -17432,10 +19686,24 @@
   },
   {
    "port": "powershell",
+   "symbol": "LibTmux\\Get-TmuxHook",
+   "page": "/powershell/latest/guides/hooks/",
+   "title": "Configure and run hooks",
+   "section": "guides"
+  },
+  {
+   "port": "powershell",
    "symbol": "LibTmux\\Get-TmuxPane",
    "page": "/powershell/latest/concepts/captured-state/",
    "title": "Captured state and I/O",
    "section": "concepts"
+  },
+  {
+   "port": "powershell",
+   "symbol": "LibTmux\\Get-TmuxPane",
+   "page": "/powershell/latest/guides/compatibility/",
+   "title": "Compatibility",
+   "section": "guides"
   },
   {
    "port": "powershell",
@@ -17502,6 +19770,13 @@
   },
   {
    "port": "powershell",
+   "symbol": "LibTmux\\Get-TmuxQueryPlan",
+   "page": "/powershell/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "powershell",
    "symbol": "LibTmux\\Get-TmuxSession",
    "page": "/powershell/latest/concepts/captured-state/",
    "title": "Captured state and I/O",
@@ -17512,6 +19787,20 @@
    "symbol": "LibTmux\\Get-TmuxSession",
    "page": "/powershell/latest/guides/attaching-to-tmux/",
    "title": "Attaching to tmux",
+   "section": "guides"
+  },
+  {
+   "port": "powershell",
+   "symbol": "LibTmux\\Get-TmuxSession",
+   "page": "/powershell/latest/guides/create/",
+   "title": "Create sessions, windows and panes",
+   "section": "guides"
+  },
+  {
+   "port": "powershell",
+   "symbol": "LibTmux\\Get-TmuxSession",
+   "page": "/powershell/latest/guides/getting-started/",
+   "title": "Getting started",
    "section": "guides"
   },
   {
@@ -17555,6 +19844,20 @@
    "page": "/powershell/latest/concepts/captured-state/",
    "title": "Captured state and I/O",
    "section": "concepts"
+  },
+  {
+   "port": "powershell",
+   "symbol": "LibTmux\\Get-TmuxWindow",
+   "page": "/powershell/latest/guides/create/",
+   "title": "Create sessions, windows and panes",
+   "section": "guides"
+  },
+  {
+   "port": "powershell",
+   "symbol": "LibTmux\\Get-TmuxWindow",
+   "page": "/powershell/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
   },
   {
    "port": "powershell",
@@ -17698,6 +20001,13 @@
   },
   {
    "port": "powershell",
+   "symbol": "LibTmux\\Invoke-TmuxQuery",
+   "page": "/powershell/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "powershell",
    "symbol": "LibTmux\\New-TmuxCommand",
    "page": "/powershell/latest/guides/commands/",
    "title": "Commands and control clients",
@@ -17726,6 +20036,13 @@
   },
   {
    "port": "powershell",
+   "symbol": "LibTmux\\New-TmuxQuery",
+   "page": "/powershell/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "powershell",
    "symbol": "LibTmux\\New-TmuxServer",
    "page": "/powershell/latest/concepts/captured-state/",
    "title": "Captured state and I/O",
@@ -17750,6 +20067,13 @@
    "symbol": "LibTmux\\New-TmuxServer",
    "page": "/powershell/latest/guides/getting-started/",
    "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "powershell",
+   "symbol": "LibTmux\\New-TmuxServer",
+   "page": "/powershell/latest/guides/remove/",
+   "title": "Remove sessions, windows and panes",
    "section": "guides"
   },
   {
@@ -17866,6 +20190,20 @@
   },
   {
    "port": "powershell",
+   "symbol": "LibTmux\\Rename-TmuxSession",
+   "page": "/powershell/latest/guides/create/",
+   "title": "Create sessions, windows and panes",
+   "section": "guides"
+  },
+  {
+   "port": "powershell",
+   "symbol": "LibTmux\\Rename-TmuxWindow",
+   "page": "/powershell/latest/guides/create/",
+   "title": "Create sessions, windows and panes",
+   "section": "guides"
+  },
+  {
+   "port": "powershell",
    "symbol": "LibTmux\\Select-TmuxPane",
    "page": "/powershell/latest/concepts/captured-state/",
    "title": "Captured state and I/O",
@@ -17950,6 +20288,20 @@
   },
   {
    "port": "powershell",
+   "symbol": "LibTmux\\Set-TmuxPaneSize",
+   "page": "/powershell/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "powershell",
+   "symbol": "LibTmux\\Set-TmuxWindowSize",
+   "page": "/powershell/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "powershell",
    "symbol": "LibTmux\\Split-TmuxPane",
    "page": "/powershell/latest/examples/create-layout/",
    "title": "Create windows and panes",
@@ -17971,9 +20323,30 @@
   },
   {
    "port": "powershell",
+   "symbol": "LibTmux\\Stop-TmuxServer",
+   "page": "/powershell/latest/guides/compatibility/",
+   "title": "Compatibility",
+   "section": "guides"
+  },
+  {
+   "port": "powershell",
+   "symbol": "LibTmux\\Stop-TmuxServer",
+   "page": "/powershell/latest/guides/remove/",
+   "title": "Remove sessions, windows and panes",
+   "section": "guides"
+  },
+  {
+   "port": "powershell",
    "symbol": "LibTmux\\Update-TmuxPane",
    "page": "/powershell/latest/guides/capture/",
    "title": "Capture, refresh and raw commands",
+   "section": "guides"
+  },
+  {
+   "port": "powershell",
+   "symbol": "LibTmux\\Update-TmuxPane",
+   "page": "/powershell/latest/guides/getting-started/",
+   "title": "Getting started",
    "section": "guides"
   },
   {
@@ -18191,6 +20564,13 @@
    "symbol": "libtmux._internal.env.TMUX_PANE",
    "page": "/py/latest/topics/environment/",
    "title": "Environment",
+   "section": "topics"
+  },
+  {
+   "port": "py",
+   "symbol": "libtmux._internal.env.TMUX_TMPDIR",
+   "page": "/py/latest/topics/socket-and-servers/",
+   "title": "Socket and servers",
    "section": "topics"
   },
   {
@@ -18930,6 +21310,20 @@
   },
   {
    "port": "raku",
+   "symbol": "LibTmux::Batch::Batch",
+   "page": "/raku/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "raku",
+   "symbol": "LibTmux::Batch::Operation",
+   "page": "/raku/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "raku",
    "symbol": "LibTmux::Capabilities.require",
    "page": "/raku/latest/guides/getting-started/",
    "title": "Getting started",
@@ -18951,7 +21345,196 @@
   },
   {
    "port": "raku",
+   "symbol": "LibTmux::Capabilities.supports",
+   "page": "/raku/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "raku",
+   "symbol": "LibTmux::Configuration::Options.describe",
+   "page": "/raku/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "raku",
+   "symbol": "LibTmux::Control::Connection.events",
+   "page": "/raku/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "raku",
+   "symbol": "LibTmux::Model::PaneRef.capture",
+   "page": "/raku/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "raku",
+   "symbol": "LibTmux::Model::PaneRef.kill",
+   "page": "/raku/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "raku",
+   "symbol": "LibTmux::Model::PaneRef.resize",
+   "page": "/raku/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "raku",
+   "symbol": "LibTmux::Model::PaneRef.send-keys",
+   "page": "/raku/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "raku",
    "symbol": "LibTmux::Model::PaneRef.send-text",
+   "page": "/raku/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "raku",
+   "symbol": "LibTmux::Model::PaneRef.split",
+   "page": "/raku/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "raku",
+   "symbol": "LibTmux::Model::PaneSelection.filter",
+   "page": "/raku/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "raku",
+   "symbol": "LibTmux::Model::PaneSelection.where",
+   "page": "/raku/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "raku",
+   "symbol": "LibTmux::Model::SessionRef.kill",
+   "page": "/raku/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "raku",
+   "symbol": "LibTmux::Model::SessionRef.new-window",
+   "page": "/raku/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "raku",
+   "symbol": "LibTmux::Model::Snapshot.capabilities",
+   "page": "/raku/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "raku",
+   "symbol": "LibTmux::Model::WindowRef.kill",
+   "page": "/raku/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "raku",
+   "symbol": "LibTmux::Model::WindowRef.resize",
+   "page": "/raku/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "raku",
+   "symbol": "LibTmux::Server.close",
+   "page": "/raku/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "raku",
+   "symbol": "LibTmux::Server.explain-panes",
+   "page": "/raku/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "raku",
+   "symbol": "LibTmux::Server.hooks",
+   "page": "/raku/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "raku",
+   "symbol": "LibTmux::Server.kill-server",
+   "page": "/raku/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "raku",
+   "symbol": "LibTmux::Server.new",
+   "page": "/raku/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "raku",
+   "symbol": "LibTmux::Server.new-session",
+   "page": "/raku/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "raku",
+   "symbol": "LibTmux::Server.open-control",
+   "page": "/raku/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "raku",
+   "symbol": "LibTmux::Server.open-control-async",
+   "page": "/raku/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "raku",
+   "symbol": "LibTmux::Server.options",
+   "page": "/raku/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "raku",
+   "symbol": "LibTmux::Server.query-panes",
+   "page": "/raku/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "raku",
+   "symbol": "LibTmux::Server.run-batch",
+   "page": "/raku/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "raku",
+   "symbol": "LibTmux::Server.start",
    "page": "/raku/latest/guides/getting-started/",
    "title": "Getting started",
    "section": "guides"
@@ -22059,17 +24642,24 @@
   },
   {
    "port": "scala",
-   "symbol": "io.github.libtmux.scaladsl.cats.Server.panes",
-   "page": "/scala/latest/guides/overview/",
-   "title": "Installation and requirements",
-   "section": "guides"
-  },
-  {
-   "port": "scala",
    "symbol": "io.github.libtmux.scaladsl.cats.Server.resource",
    "page": "/scala/latest/topics/ownership/",
    "title": "Client and effect lifetimes",
    "section": "topics"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.cats.Server.start",
+   "page": "/scala/latest/guides/ownership/",
+   "title": "Ownership",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.cats.Window.refresh",
+   "page": "/scala/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
   },
   {
    "port": "scala",
@@ -22084,6 +24674,13 @@
    "page": "/scala/latest/concepts/server-session-window-pane/",
    "title": "Server, session, window, pane",
    "section": "concepts"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.Pane",
+   "page": "/scala/latest/guides/overview/",
+   "title": "Installation and requirements",
+   "section": "guides"
   },
   {
    "port": "scala",
@@ -22270,6 +24867,13 @@
   {
    "port": "scala",
    "symbol": "io.github.libtmux.scaladsl.Server",
+   "page": "/scala/latest/guides/overview/",
+   "title": "Installation and requirements",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.Server",
    "page": "/scala/latest/guides/ownership/",
    "title": "Ownership",
    "section": "guides"
@@ -22332,6 +24936,13 @@
   },
   {
    "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.Server.start",
+   "page": "/scala/latest/guides/ownership/",
+   "title": "Ownership",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
    "symbol": "io.github.libtmux.scaladsl.Server.within",
    "page": "/scala/latest/guides/compatibility/",
    "title": "Compatibility",
@@ -22343,6 +24954,13 @@
    "page": "/scala/latest/concepts/server-session-window-pane/",
    "title": "Server, session, window, pane",
    "section": "concepts"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.Session",
+   "page": "/scala/latest/guides/overview/",
+   "title": "Installation and requirements",
+   "section": "guides"
   },
   {
    "port": "scala",
@@ -22378,6 +24996,13 @@
    "page": "/scala/latest/concepts/server-session-window-pane/",
    "title": "Server, session, window, pane",
    "section": "concepts"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.Window",
+   "page": "/scala/latest/guides/overview/",
+   "title": "Installation and requirements",
+   "section": "guides"
   },
   {
    "port": "swift",
@@ -23270,6 +25895,20 @@
   },
   {
    "port": "ts",
+   "symbol": "capabilities.TmuxCatalogue.options",
+   "page": "/ts/latest/workspace/configuration/session/",
+   "title": "Session configuration",
+   "section": "ports"
+  },
+  {
+   "port": "ts",
+   "symbol": "capabilities.TmuxCatalogue.options",
+   "page": "/ts/latest/workspace/configuration/windows/",
+   "title": "Window configuration",
+   "section": "ports"
+  },
+  {
+   "port": "ts",
    "symbol": "client.Client",
    "page": "/ts/latest/concepts/server-session-window-pane/",
    "title": "Server, session, window, pane",
@@ -23369,20 +26008,6 @@
   {
    "port": "ts",
    "symbol": "errors.VersionTooLowError.criteriaName",
-   "page": "/ts/latest/concepts/queries/",
-   "title": "Filtering and queries",
-   "section": "concepts"
-  },
-  {
-   "port": "ts",
-   "symbol": "errors.VersionTooLowError.serverVersion",
-   "page": "/ts/latest/concepts/queries/",
-   "title": "Filtering and queries",
-   "section": "concepts"
-  },
-  {
-   "port": "ts",
-   "symbol": "errors.VersionTooLowError.since",
    "page": "/ts/latest/concepts/queries/",
    "title": "Filtering and queries",
    "section": "concepts"
@@ -23522,17 +26147,17 @@
   },
   {
    "port": "ts",
+   "symbol": "pane.Pane.zoomedFlag",
+   "page": "/ts/latest/topics/format-tokens/",
+   "title": "Format-token fields",
+   "section": "topics"
+  },
+  {
+   "port": "ts",
    "symbol": "planning.WorkspacePlan",
    "page": "/ts/latest/workspace/reference/",
    "title": "TypeScript workspace builder API",
    "section": "ports"
-  },
-  {
-   "port": "ts",
-   "symbol": "selection.ClientWhere.written",
-   "page": "/ts/latest/topics/errors-and-exceptions/",
-   "title": "Errors and exceptions",
-   "section": "topics"
   },
   {
    "port": "ts",
@@ -23565,13 +26190,6 @@
   {
    "port": "ts",
    "symbol": "selection.Selection.exists",
-   "page": "/ts/latest/concepts/queries/",
-   "title": "Filtering and queries",
-   "section": "concepts"
-  },
-  {
-   "port": "ts",
-   "symbol": "selection.Selection.filter",
    "page": "/ts/latest/concepts/queries/",
    "title": "Filtering and queries",
    "section": "concepts"
@@ -23964,50 +26582,204 @@
  ],
  "dangling": [
   {
+   "port": "erlang",
+   "text": "history.collected",
+   "page": "/erlang/latest/guides/programs/",
+   "line": 89,
+   "why": "not defined in the stated port"
+  },
+  {
+   "port": "erlang",
+   "text": "resources.ownership",
+   "page": "/erlang/latest/guides/programs/",
+   "line": 113,
+   "why": "not defined in the stated port"
+  },
+  {
    "port": "fsharp",
-   "text": "LibTmux.FSharp",
+   "text": "result.Found",
    "page": "/fsharp/latest/guides/getting-started/",
-   "line": 16,
+   "line": 170,
+   "why": "not defined in the stated port"
+  },
+  {
+   "port": "fsharp",
+   "text": "PaneWait.Found",
+   "page": "/fsharp/latest/guides/getting-started/",
+   "line": 171,
+   "why": "not defined in the stated port"
+  },
+  {
+   "port": "fsharp",
+   "text": "PaneWait.Found",
+   "page": "/fsharp/latest/guides/getting-started/",
+   "line": 175,
+   "why": "not defined in the stated port"
+  },
+  {
+   "port": "fsharp",
+   "text": "PaneWait.Printed",
+   "page": "/fsharp/latest/guides/getting-started/",
+   "line": 176,
+   "why": "not defined in the stated port"
+  },
+  {
+   "port": "fsharp",
+   "text": "PaneWait.TimedOut",
+   "page": "/fsharp/latest/guides/getting-started/",
+   "line": 178,
    "why": "not defined in the stated port"
   },
   {
    "port": "fsharp",
    "text": "TimedOut",
    "page": "/fsharp/latest/guides/getting-started/",
-   "line": 172,
+   "line": 178,
+   "why": "not defined in the stated port"
+  },
+  {
+   "port": "fsharp",
+   "text": "PaneWait.Ended",
+   "page": "/fsharp/latest/guides/getting-started/",
+   "line": 179,
+   "why": "not defined in the stated port"
+  },
+  {
+   "port": "fsharp",
+   "text": "PaneExited",
+   "page": "/fsharp/latest/guides/getting-started/",
+   "line": 179,
+   "why": "not defined in the stated port"
+  },
+  {
+   "port": "fsharp",
+   "text": "AlternateScreen",
+   "page": "/fsharp/latest/guides/getting-started/",
+   "line": 179,
+   "why": "not defined in the stated port"
+  },
+  {
+   "port": "fsharp",
+   "text": "TimedOut",
+   "page": "/fsharp/latest/guides/getting-started/",
+   "line": 197,
+   "why": "not defined in the stated port"
+  },
+  {
+   "port": "fsharp",
+   "text": "LinesMissed",
+   "page": "/fsharp/latest/guides/getting-started/",
+   "line": 198,
+   "why": "not defined in the stated port"
+  },
+  {
+   "port": "fsharp",
+   "text": "PaneWait.TimedOut",
+   "page": "/fsharp/latest/guides/getting-started/",
+   "line": 205,
+   "why": "not defined in the stated port"
+  },
+  {
+   "port": "fsharp",
+   "text": "PaneRun.TimedOut",
+   "page": "/fsharp/latest/guides/getting-started/",
+   "line": 205,
+   "why": "not defined in the stated port"
+  },
+  {
+   "port": "fsharp",
+   "text": "TmuxFailure.MayHaveRun",
+   "page": "/fsharp/latest/guides/getting-started/",
+   "line": 206,
+   "why": "not defined in the stated port"
+  },
+  {
+   "port": "fsharp",
+   "text": "PaneWait.Ended",
+   "page": "/fsharp/latest/guides/getting-started/",
+   "line": 207,
+   "why": "not defined in the stated port"
+  },
+  {
+   "port": "fsharp",
+   "text": "PaneRun.Ended",
+   "page": "/fsharp/latest/guides/getting-started/",
+   "line": 207,
+   "why": "not defined in the stated port"
+  },
+  {
+   "port": "fsharp",
+   "text": "TmuxFailure.MayHaveRun",
+   "page": "/fsharp/latest/guides/getting-started/",
+   "line": 212,
+   "why": "not defined in the stated port"
+  },
+  {
+   "port": "fsharp",
+   "text": "Task.Wait",
+   "page": "/fsharp/latest/guides/getting-started/",
+   "line": 214,
+   "why": "not defined in the stated port"
+  },
+  {
+   "port": "fsharp",
+   "text": "AggregateException",
+   "page": "/fsharp/latest/guides/getting-started/",
+   "line": 215,
    "why": "not defined in the stated port"
   },
   {
    "port": "fsharp",
    "text": "LibTmux.Workspace",
    "page": "/fsharp/latest/guides/getting-started/",
-   "line": 268,
+   "line": 351,
    "why": "not defined in the stated port"
   },
   {
    "port": "fsharp",
-   "text": "PaneReadiness.Never",
+   "text": "PlanAsync",
    "page": "/fsharp/latest/guides/getting-started/",
-   "line": 306,
+   "line": 391,
+   "why": "not defined in the stated port"
+  },
+  {
+   "port": "fsharp",
+   "text": "ApplyAsync",
+   "page": "/fsharp/latest/guides/getting-started/",
+   "line": 391,
    "why": "not defined in the stated port"
   },
   {
    "port": "fsharp",
    "text": "BuildAsync",
    "page": "/fsharp/latest/guides/getting-started/",
-   "line": 307,
+   "line": 391,
    "why": "not defined in the stated port"
   },
   {
    "port": "fsharp",
    "text": "WorkspaceFile.Parse",
    "page": "/fsharp/latest/guides/getting-started/",
-   "line": 308,
+   "line": 393,
    "why": "not defined in the stated port"
   },
   {
    "port": "fsharp",
    "text": "ClientProcessId",
+   "page": "/fsharp/latest/guides/interop/",
+   "line": 27,
+   "why": "not defined in the stated port"
+  },
+  {
+   "port": "fsharp",
+   "text": "AggregateException",
+   "page": "/fsharp/latest/guides/interop/",
+   "line": 27,
+   "why": "not defined in the stated port"
+  },
+  {
+   "port": "fsharp",
+   "text": "TmuxFailure.MayHaveRun",
    "page": "/fsharp/latest/guides/interop/",
    "line": 28,
    "why": "not defined in the stated port"
@@ -24016,140 +26788,154 @@
    "port": "fsharp",
    "text": "LibTmux.Query.Json",
    "page": "/fsharp/latest/guides/interop/",
-   "line": 32,
+   "line": 63,
    "why": "not defined in the stated port"
   },
   {
    "port": "fsharp",
    "text": "NotSent",
    "page": "/fsharp/latest/guides/interop/",
-   "line": 39,
+   "line": 70,
    "why": "not defined in the stated port"
   },
   {
    "port": "fsharp",
    "text": "Ran",
    "page": "/fsharp/latest/guides/interop/",
-   "line": 40,
+   "line": 71,
    "why": "not defined in the stated port"
   },
   {
    "port": "fsharp",
    "text": "MayHaveRun",
    "page": "/fsharp/latest/guides/interop/",
-   "line": 41,
+   "line": 72,
    "why": "not defined in the stated port"
   },
   {
    "port": "fsharp",
    "text": "NotSent",
    "page": "/fsharp/latest/guides/interop/",
-   "line": 43,
+   "line": 74,
    "why": "not defined in the stated port"
   },
   {
    "port": "fsharp",
    "text": "NotSent",
    "page": "/fsharp/latest/guides/interop/",
-   "line": 67,
+   "line": 104,
+   "why": "not defined in the stated port"
+  },
+  {
+   "port": "fsharp",
+   "text": "TimedOut",
+   "page": "/fsharp/latest/guides/interop/",
+   "line": 121,
    "why": "not defined in the stated port"
   },
   {
    "port": "fsharp",
    "text": "TmuxFailure.MayHaveRun",
    "page": "/fsharp/latest/guides/interop/",
-   "line": 79,
+   "line": 137,
    "why": "not defined in the stated port"
   },
   {
    "port": "fsharp",
    "text": "MoveAsync",
    "page": "/fsharp/latest/guides/interop/",
-   "line": 204,
+   "line": 262,
    "why": "not defined in the stated port"
   },
   {
    "port": "fsharp",
    "text": "ExecuteAsync",
    "page": "/fsharp/latest/guides/modes/",
-   "line": 77,
+   "line": 81,
    "why": "not defined in the stated port"
   },
   {
    "port": "fsharp",
    "text": "ToCommand",
    "page": "/fsharp/latest/guides/modes/",
-   "line": 101,
+   "line": 105,
    "why": "not defined in the stated port"
   },
   {
    "port": "fsharp",
    "text": "LibTmux.FSharp",
    "page": "/fsharp/latest/guides/queries/",
-   "line": 32,
+   "line": 31,
    "why": "not defined in the stated port"
   },
   {
    "port": "fsharp",
-   "text": "LibTmux.Mcp",
+   "text": "IAsyncDisposable",
    "page": "/fsharp/latest/guides/quickstart/",
-   "line": 93,
+   "line": 302,
    "why": "not defined in the stated port"
   },
   {
    "port": "fsharp",
-   "text": "LibTmux",
+   "text": "ct (",
    "page": "/fsharp/latest/guides/quickstart/",
-   "line": 117,
+   "line": 319,
    "why": "not defined in the stated port"
   },
   {
    "port": "fsharp",
-   "text": "ConnectAsync",
+   "text": "TmuxFailure.NotSent",
    "page": "/fsharp/latest/guides/quickstart/",
-   "line": 214,
+   "line": 337,
    "why": "not defined in the stated port"
   },
   {
    "port": "fsharp",
-   "text": "LibTmux.FSharp",
+   "text": "Ran",
    "page": "/fsharp/latest/guides/quickstart/",
-   "line": 222,
+   "line": 337,
    "why": "not defined in the stated port"
   },
   {
    "port": "fsharp",
-   "text": "ConnectAsync",
+   "text": "MayHaveRun",
    "page": "/fsharp/latest/guides/quickstart/",
-   "line": 230,
+   "line": 337,
    "why": "not defined in the stated port"
   },
   {
    "port": "fsharp",
-   "text": "ConnectAsync()",
+   "text": "MayHaveRun",
    "page": "/fsharp/latest/guides/quickstart/",
-   "line": 230,
-   "why": "not defined in the stated port"
-  },
-  {
-   "port": "fsharp",
-   "text": "LibTmux.Mcp",
-   "page": "/fsharp/latest/guides/quickstart/",
-   "line": 242,
+   "line": 339,
    "why": "not defined in the stated port"
   },
   {
    "port": "fsharp",
    "text": "LibTmux",
    "page": "/fsharp/latest/guides/quickstart/",
-   "line": 249,
+   "line": 387,
+   "why": "not defined in the stated port"
+  },
+  {
+   "port": "fsharp",
+   "text": "Dropped",
+   "page": "/fsharp/latest/guides/streams/",
+   "line": 37,
+   "why": "not defined in the stated port"
+  },
+  {
+   "port": "fsharp",
+   "text": "PaneWatch.Gone",
+   "page": "/fsharp/latest/guides/streams/",
+   "line": 81,
    "why": "not defined in the stated port"
   },
   {
    "port": "fsharp",
    "text": "AggregateException",
    "page": "/fsharp/latest/guides/streams/",
-   "line": 308,
+   "line": 330,
    "why": "not defined in the stated port"
   },
   {
@@ -24163,35 +26949,63 @@
    "port": "kotlin",
    "text": "@kotlin.Metadata",
    "page": "/kotlin/latest/guides/coroutines/",
-   "line": 130,
+   "line": 138,
    "why": "not defined in the stated port"
   },
   {
    "port": "kotlin",
    "text": "failure.safeToRetry()",
    "page": "/kotlin/latest/guides/getting-started/",
-   "line": 234,
+   "line": 298,
    "why": "not defined in the stated port"
   },
   {
-   "port": "kotlin",
+   "port": "java",
    "text": "@kotlin.Metadata",
    "page": "/kotlin/latest/guides/getting-started/",
-   "line": 241,
+   "line": 375,
    "why": "not defined in the stated port"
   },
   {
    "port": "lua",
    "text": "err.partial.outcomes",
    "page": "/lua/latest/guides/commands/",
-   "line": 47,
+   "line": 102,
+   "why": "not defined in the stated port"
+  },
+  {
+   "port": "lua",
+   "text": "ed.hup",
+   "page": "/lua/latest/guides/creation/",
+   "line": 48,
+   "why": "not defined in the stated port"
+  },
+  {
+   "port": "lua",
+   "text": "err.reason",
+   "page": "/lua/latest/guides/panes/",
+   "line": 144,
+   "why": "not defined in the stated port"
+  },
+  {
+   "port": "lua",
+   "text": "err.directory",
+   "page": "/lua/latest/guides/runtime/",
+   "line": 93,
+   "why": "not defined in the stated port"
+  },
+  {
+   "port": "lua",
+   "text": "err.sockets",
+   "page": "/lua/latest/guides/runtime/",
+   "line": 95,
    "why": "not defined in the stated port"
   },
   {
    "port": "lua",
    "text": "acquisition.started",
    "page": "/lua/latest/guides/snapshots/",
-   "line": 76,
+   "line": 102,
    "why": "not defined in the stated port"
   },
   {
@@ -24205,7 +27019,7 @@
    "port": "raku",
    "text": "quickstart.raku",
    "page": "/raku/latest/guides/getting-started/",
-   "line": 68,
+   "line": 69,
    "why": "not defined in the stated port"
   },
   {
