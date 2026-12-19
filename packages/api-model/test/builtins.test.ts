@@ -105,6 +105,27 @@ describe('standard types in product signatures', () => {
     expect(builtinHref('ts', 'Natural')).toBeUndefined()
   })
 
+  it('links the standard types the refreshed TypeScript, Python and F# signatures name', () => {
+    const cases = [
+      ['py', 'Never', 'https://docs.python.org/3/library/typing.html#typing.Never'],
+      ['ts', 'AsyncGenerator', 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/AsyncGenerator'],
+      ['ts', 'AggregateError', 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/AggregateError'],
+      ['ts', 'IteratorResult', 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols#the_iterator_protocol'],
+      ['ts', 'Buffer', 'https://nodejs.org/api/buffer.html'],
+      ['fsharp', 'unit', 'https://fsharp.github.io/fsharp-core-docs/reference/fsharp-core-unit-0.html'],
+      ['fsharp', 'exn', 'https://fsharp.github.io/fsharp-core-docs/reference/fsharp-core-exn.html'],
+      ['fsharp', 'Map', 'https://fsharp.github.io/fsharp-core-docs/reference/fsharp-collections-fsharpmap-2.html'],
+      ['fsharp', 'TimeSpan', 'https://learn.microsoft.com/dotnet/api/system.timespan'],
+    ] as const
+    for (const [lang, name, href] of cases) {
+      expect(builtinHref(lang, name), `${lang} ${name}`).toBe(href)
+      expect(new SymbolIndex([], () => '#', lang).resolve(name), `${lang} ${name}`).toMatchObject({ href, external: true })
+    }
+    // Each name is the language's own: TypeScript's `Buffer` is not a Python builtin.
+    expect(builtinHref('py', 'Buffer')).toBeUndefined()
+    expect(builtinHref('ts', 'TimeSpan')).toBeUndefined()
+  })
+
   it('links the OCaml modules and sequence function used in native guides', () => {
     const index = new SymbolIndex([], () => '#', 'ocaml')
     for (const [name, page] of [['List', 'List.html'], ['Unix', 'Unix.html'], ['Seq.filter', 'Seq.html#VALfilter']]) {
