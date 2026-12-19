@@ -348,6 +348,8 @@ export class SymbolIndex {
   private readonly swiftCallables = new Map<string, ApiSymbol[]>()
   /** The outermost namespaces a Ruby id starts with, for a name written without one. */
   private readonly rubyRoots = new Set<string>()
+  /** The crates a Rust id starts with, which a type names as rustdoc prints it: `libtmux_core::query::IntegerField`. */
+  private readonly rustCrates = new Set<string>()
   /** An Elixir module's members, by the module's id. */
   private readonly elixirMembers = new Map<string, ApiSymbol[]>()
   /** The declarations each declaration owns, by its id. */
@@ -403,6 +405,7 @@ export class SymbolIndex {
     this.docHref = docHref
     for (const s of symbols) {
       if (!this.byDeclared.has(s.id) || !s.inheritedFrom) this.byDeclared.set(s.id, s)
+      if (this.lang === 'rs') this.rustCrates.add(s.id.split('.')[0]!)
       const pub = s.publicId ?? s.id
       // Declared members win over inherited copies: a link should land on the
       // page where the thing is written, not on one of its 30 subclasses.
@@ -1818,8 +1821,10 @@ export class SymbolIndex {
         continue
       }
       // A crate-relative path is looked up as the model spells it, without the prefix and with `.` between segments.
+      // So is a path from one of the model's own crates, the public path rustdoc prints for a re-exported type.
       const crateRelative = this.lang === 'rs' && RUST_CRATE_PREFIX.test(ident)
-      const path = crateRelative ? ident.replace(RUST_CRATE_PREFIX, '').replaceAll('::', '.') : ident
+      const fromCrate = this.lang === 'rs' && !crateRelative && ident.includes('::') && this.rustCrates.has(ident.split('::')[0]!)
+      const path = crateRelative ? ident.replace(RUST_CRATE_PREFIX, '').replaceAll('::', '.') : fromCrate ? ident.replaceAll('::', '.') : ident
       // The model first, then the language's own documentation. Most of what
       // renders unlinked in a signature is a builtin — `bool`, `Task`,
       // `Result`, `string` — which nothing here defines and no intersphinx
@@ -1831,7 +1836,7 @@ export class SymbolIndex {
         : this.resolveSymbol(path, 'class', context)
       // A path from a module reaches a type's member only through the type: `crate::since` is a module the model
       // does not hold, not the `since` method of whichever type has one.
-      if (crateRelative && link?.symbol && this.isUnnamedMember(link.symbol, path)) link = undefined
+      if ((crateRelative || fromCrate) && link?.symbol && this.isUnnamedMember(link.symbol, path)) link = undefined
       if (!link && this.lang === 'ocaml') {
         const href = builtinHref('ocaml', path)
         if (href) link = { href, external: true }

@@ -351,6 +351,21 @@ describe('standard types in product signatures', () => {
     }
   })
 
+  it('links a Rust type written from one of the model\'s crates, as rustdoc prints a re-export', () => {
+    const symbol = (id: string, name: string, kind: ApiSymbol['kind'], extra: Partial<ApiSymbol> = {}): ApiSymbol =>
+      ({ id, name, kind, modifiers: [], signatures: [], source: { file: 'crates/app-core/src/query.rs' }, ...extra })
+    const field = symbol('app_core.query.fields.IntegerField', 'IntegerField', 'struct', { publicId: 'app_core.query.IntegerField' })
+    const owner = symbol('app_core.Snapshot', 'Snapshot', 'struct')
+    const since = symbol('app_core.Capability.since', 'since', 'method', { parent: 'app_core.Capability' })
+    const index = new SymbolIndex([field, owner, since, symbol('app_core.Capability', 'Capability', 'struct')], (s) => `#${s.id}`, 'rs')
+    const spans = index.linkType('app_core::query::IntegerField<u32>', owner)
+    expect(spans.map((span) => span.text).join('')).toBe('app_core::query::IntegerField<u32>')
+    expect(spans[0]).toEqual({ text: 'app_core::query::IntegerField', link: { href: '#app_core.query.fields.IntegerField', external: false, symbol: field } })
+    // A crate the model does not hold stays plain, and so does a module path that names a member only by its name.
+    expect(index.linkType('other_crate::query::IntegerField', owner)[0]).toEqual({ text: 'other_crate::query::IntegerField', link: undefined })
+    expect(index.linkType('app_core::since', owner)[0]).toEqual({ text: 'app_core::since', link: undefined })
+  })
+
   it('keeps Swift existential any as syntax while resolving the error protocol', () => {
     const swift = new SymbolIndex([], () => '#', 'swift')
     const spans = swift.linkType('any Error')
