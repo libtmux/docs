@@ -1990,7 +1990,7 @@
     },
     "rs": {
       "repo": "libtmux/libtmux-rs",
-      "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+      "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
       "floor": {
         "minimum": "3.3a"
       },

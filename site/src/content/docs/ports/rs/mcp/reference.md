@@ -39,4 +39,4 @@ workflow prompts or dynamic resource templates.
 [Workspace builder API](../../workspace/reference/) describes the separate
 workspace parser, builder, and live-session export.
 
-[Crate source and examples](https://github.com/libtmux/libtmux-rs/tree/00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60/crates/tmux-mcp).
+[Crate source and examples](https://github.com/libtmux/libtmux-rs/tree/7927ba91d7566a7613fa2910993ac7a46c9f73db/crates/tmux-mcp).

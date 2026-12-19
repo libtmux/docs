@@ -38,4 +38,4 @@ Toolsets select inspection, management, execution, and teardown. Read
 The Rust [Workspace Manager](../workspace/) is a separate crate. The current MCP catalog does not
 include a workspace-file operation.
 
-[Crate documentation and prerequisites](https://github.com/libtmux/libtmux-rs/blob/00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60/crates/tmux-mcp/README.md).
+[Crate documentation and prerequisites](https://github.com/libtmux/libtmux-rs/blob/7927ba91d7566a7613fa2910993ac7a46c9f73db/crates/tmux-mcp/README.md).

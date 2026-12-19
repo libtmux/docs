@@ -324,8 +324,8 @@
       "port": "rs",
       "page": "home",
       "sourceRepository": "libtmux/libtmux-rs",
-      "sourceRevision": "07cd2e5d68f8da675f491ebe736d175ea521f62f",
-      "sourceTree": "a45b9f989347c6db91e75665dc7af2fa2af65a75",
+      "sourceRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+      "sourceTree": "bb9c1c9c654223ba14ed40aaf71c5490ca39c784",
       "files": [
         {
           "name": "src/main.rs",
@@ -334,13 +334,13 @@
         },
         {
           "name": "Cargo.toml",
-          "sha256": "cbd1eb95b412f4e9aab998e7f2b6dbc6746bb1b4fee70e85e44b38b3cfcdae9e",
-          "clipboardSha256": "54d1c4f3b9f1b8ae3900ade7cc80b5c5dcf7ccaa19c2b23e9100a2e25d2418e2"
+          "sha256": "e754aec560012a1cbaf7262f86b5db27576a69cd342ebb5c68243b324bbaf127",
+          "clipboardSha256": "046815f1056b7e5aefa38b8a77a4b0ad7eef90abb810d9e14ff176eda51c2f50"
         },
         {
           "name": "Cargo.lock",
-          "sha256": "b58da08cd843fc031baff5a60ff7a4405ebfc90faa271a3453f812c2d3e951e2",
-          "clipboardSha256": "9d69cec97375ccef4fff5cc814d128530eb2c310708f426e08a1a81eab4a89fe"
+          "sha256": "48d162645944d335fe7d8e4bb7014f9c19fb69b408465437e371f754312fd1cc",
+          "clipboardSha256": "f959e39dc828c377ed95d22109ecfc6ba0ebaa643e0144ca69b20e2c7bd90feb"
         },
         {
           "name": "rust-toolchain.toml",
@@ -378,13 +378,13 @@
             },
             {
               "name": "Cargo.toml",
-              "sha256": "cbd1eb95b412f4e9aab998e7f2b6dbc6746bb1b4fee70e85e44b38b3cfcdae9e",
-              "clipboardSha256": "54d1c4f3b9f1b8ae3900ade7cc80b5c5dcf7ccaa19c2b23e9100a2e25d2418e2"
+              "sha256": "e754aec560012a1cbaf7262f86b5db27576a69cd342ebb5c68243b324bbaf127",
+              "clipboardSha256": "046815f1056b7e5aefa38b8a77a4b0ad7eef90abb810d9e14ff176eda51c2f50"
             },
             {
               "name": "Cargo.lock",
-              "sha256": "b58da08cd843fc031baff5a60ff7a4405ebfc90faa271a3453f812c2d3e951e2",
-              "clipboardSha256": "9d69cec97375ccef4fff5cc814d128530eb2c310708f426e08a1a81eab4a89fe"
+              "sha256": "48d162645944d335fe7d8e4bb7014f9c19fb69b408465437e371f754312fd1cc",
+              "clipboardSha256": "f959e39dc828c377ed95d22109ecfc6ba0ebaa643e0144ca69b20e2c7bd90feb"
             },
             {
               "name": "rust-toolchain.toml",
@@ -403,13 +403,13 @@
             },
             {
               "name": "Cargo.toml",
-              "sha256": "cbd1eb95b412f4e9aab998e7f2b6dbc6746bb1b4fee70e85e44b38b3cfcdae9e",
-              "clipboardSha256": "54d1c4f3b9f1b8ae3900ade7cc80b5c5dcf7ccaa19c2b23e9100a2e25d2418e2"
+              "sha256": "e754aec560012a1cbaf7262f86b5db27576a69cd342ebb5c68243b324bbaf127",
+              "clipboardSha256": "046815f1056b7e5aefa38b8a77a4b0ad7eef90abb810d9e14ff176eda51c2f50"
             },
             {
               "name": "Cargo.lock",
-              "sha256": "b58da08cd843fc031baff5a60ff7a4405ebfc90faa271a3453f812c2d3e951e2",
-              "clipboardSha256": "9d69cec97375ccef4fff5cc814d128530eb2c310708f426e08a1a81eab4a89fe"
+              "sha256": "48d162645944d335fe7d8e4bb7014f9c19fb69b408465437e371f754312fd1cc",
+              "clipboardSha256": "f959e39dc828c377ed95d22109ecfc6ba0ebaa643e0144ca69b20e2c7bd90feb"
             },
             {
               "name": "rust-toolchain.toml",
@@ -428,13 +428,13 @@
             },
             {
               "name": "Cargo.toml",
-              "sha256": "cbd1eb95b412f4e9aab998e7f2b6dbc6746bb1b4fee70e85e44b38b3cfcdae9e",
-              "clipboardSha256": "54d1c4f3b9f1b8ae3900ade7cc80b5c5dcf7ccaa19c2b23e9100a2e25d2418e2"
+              "sha256": "e754aec560012a1cbaf7262f86b5db27576a69cd342ebb5c68243b324bbaf127",
+              "clipboardSha256": "046815f1056b7e5aefa38b8a77a4b0ad7eef90abb810d9e14ff176eda51c2f50"
             },
             {
               "name": "Cargo.lock",
-              "sha256": "b58da08cd843fc031baff5a60ff7a4405ebfc90faa271a3453f812c2d3e951e2",
-              "clipboardSha256": "9d69cec97375ccef4fff5cc814d128530eb2c310708f426e08a1a81eab4a89fe"
+              "sha256": "48d162645944d335fe7d8e4bb7014f9c19fb69b408465437e371f754312fd1cc",
+              "clipboardSha256": "f959e39dc828c377ed95d22109ecfc6ba0ebaa643e0144ca69b20e2c7bd90feb"
             },
             {
               "name": "rust-toolchain.toml",

@@ -3506,6 +3506,49 @@
     },
     {
       "port": "rs",
+      "symbol": "libtmux.tokio.Server.new_session_handle",
+      "command": "new-session",
+      "scope": null,
+      "evidence": [
+        {
+          "at": "crates/libtmux/src/tokio/server.rs",
+          "has": [
+            ".execute_operation(arguments, Command::new(\"new-session\").summary(), operation)"
+          ],
+          "within": "session_reply"
+        },
+        {
+          "at": "crates/libtmux-core/src/ordinary_creation.rs",
+          "has": [
+            "let mut arguments = vec![OsString::from(\"new-session\")];"
+          ],
+          "within": "ordinary_arguments"
+        },
+        {
+          "at": "crates/libtmux/src/tokio/server.rs",
+          "has": [
+            ".session_reply(deadline, nonce, options.ordinary_arguments(nonce))"
+          ],
+          "within": "new_session_until"
+        },
+        {
+          "at": "crates/libtmux/src/tokio/server.rs",
+          "has": [
+            "self.new_session_until(options.into(), deadline)"
+          ],
+          "within": "new_session"
+        },
+        {
+          "at": "crates/libtmux/src/tokio/server/operations.rs",
+          "has": [
+            "let receipt = self.new_session(request).await?;"
+          ],
+          "in": "libtmux.tokio.Server.new_session_handle"
+        }
+      ]
+    },
+    {
+      "port": "rs",
       "symbol": "libtmux.blocking.Server.new_session",
       "command": "new-session",
       "scope": null,
@@ -3544,6 +3587,56 @@
             "self.new_session_request(request.into(), RequestOptions::default())"
           ],
           "in": "libtmux.blocking.Server.new_session"
+        }
+      ]
+    },
+    {
+      "port": "rs",
+      "symbol": "libtmux.blocking.Server.new_session_handle",
+      "command": "new-session",
+      "scope": null,
+      "evidence": [
+        {
+          "at": "crates/libtmux/src/blocking/mod.rs",
+          "has": [
+            "self.core.output(arguments, options, Some(nonce))"
+          ],
+          "within": "session_reply"
+        },
+        {
+          "at": "crates/libtmux-core/src/ordinary_creation.rs",
+          "has": [
+            "let mut arguments = vec![OsString::from(\"new-session\")];"
+          ],
+          "within": "ordinary_arguments"
+        },
+        {
+          "at": "crates/libtmux/src/blocking/mod.rs",
+          "has": [
+            "request.ordinary_arguments(nonce),"
+          ],
+          "within": "create_qualified"
+        },
+        {
+          "at": "crates/libtmux/src/blocking/mod.rs",
+          "has": [
+            "self.create_qualified(request, options, &version, allow_start)"
+          ],
+          "within": "new_session_request"
+        },
+        {
+          "at": "crates/libtmux/src/blocking/mod.rs",
+          "has": [
+            "self.new_session_request(request.into(), RequestOptions::default())"
+          ],
+          "within": "new_session"
+        },
+        {
+          "at": "crates/libtmux/src/blocking/server/operations.rs",
+          "has": [
+            "let receipt = self.new_session(request)?;"
+          ],
+          "in": "libtmux.blocking.Server.new_session_handle"
         }
       ]
     },
@@ -29014,16 +29107,9 @@
           "within": "new_session"
         },
         {
-          "at": "crates/libtmux/src/tokio/server.rs",
-          "has": [
-            "self.new_session(request).await"
-          ],
-          "within": "create_session_receipt"
-        },
-        {
           "at": "crates/libtmux/src/tokio/plan/run.rs",
           "has": [
-            ".create_session_receipt(request.clone())"
+            ".new_session(request.clone())"
           ],
           "within": "run"
         },
@@ -29093,16 +29179,9 @@
           "within": "new_session"
         },
         {
-          "at": "crates/libtmux/src/blocking/server.rs",
-          "has": [
-            "self.new_session(request)"
-          ],
-          "within": "create_session_receipt"
-        },
-        {
           "at": "crates/libtmux/src/blocking/plan/run.rs",
           "has": [
-            ".create_session_receipt(request.clone())"
+            ".new_session(request.clone())"
           ],
           "within": "run"
         },
@@ -35750,6 +35829,35 @@
     },
     {
       "port": "rs",
+      "symbol": "libtmux.tokio.Pane.stop_pipe",
+      "command": "pipe-pane",
+      "scope": null,
+      "evidence": [
+        {
+          "at": "crates/libtmux/src/tokio/pane.rs",
+          "has": [
+            "listing::mutate(&self.core, \"pipe-pane\", pipe).await"
+          ],
+          "within": "pipe"
+        },
+        {
+          "at": "crates/libtmux/src/tokio/pane.rs",
+          "has": [
+            "let mut pipe = Command::new(\"pipe-pane\")"
+          ],
+          "within": "pipe"
+        },
+        {
+          "at": "crates/libtmux/src/tokio/pane.rs",
+          "has": [
+            "self.pipe(None::<&OsStr>).await"
+          ],
+          "in": "libtmux.tokio.Pane.stop_pipe"
+        }
+      ]
+    },
+    {
+      "port": "rs",
       "symbol": "libtmux.blocking.Pane.respawn_program",
       "command": "respawn-pane",
       "scope": null,
@@ -35781,6 +35889,35 @@
             "self.respawn_with(respawn_mode, |respawn| respawn.pane_program(program))"
           ],
           "in": "libtmux.blocking.Pane.respawn_program"
+        }
+      ]
+    },
+    {
+      "port": "rs",
+      "symbol": "libtmux.blocking.Pane.stop_pipe",
+      "command": "pipe-pane",
+      "scope": null,
+      "evidence": [
+        {
+          "at": "crates/libtmux/src/blocking/pane.rs",
+          "has": [
+            "listing::mutate(&self.core, \"pipe-pane\", pipe)"
+          ],
+          "within": "pipe"
+        },
+        {
+          "at": "crates/libtmux/src/blocking/pane.rs",
+          "has": [
+            "let mut pipe = Command::new(\"pipe-pane\")"
+          ],
+          "within": "pipe"
+        },
+        {
+          "at": "crates/libtmux/src/blocking/pane.rs",
+          "has": [
+            "self.pipe(None::<&OsStr>)"
+          ],
+          "in": "libtmux.blocking.Pane.stop_pipe"
         }
       ]
     },

@@ -1,8 +1,8 @@
 {
   "repository": "libtmux/libtmux-rs",
-  "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+  "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
   "extractor": "scripts/gen-api-model.mjs --port rs",
-  "modelSha256": "0b556c35b1bf8cdd919a8795b4a74291a534a4d3cbfd7307eca94346e7526090",
+  "modelSha256": "1e8f0d59452da8dc083fab0e3259aeff1d5e1e66eaa3f1d7ee72f8acd171bbb9",
   "symbols": [
     {
       "id": "libtmux_core.new_session.NewSession",
@@ -14,8 +14,8 @@
         "file": "crates/libtmux-core/src/new_session.rs",
         "line": 28,
         "repo": "libtmux/libtmux-rs",
-        "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-        "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60"
+        "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+        "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
       },
       "signatures": [],
       "slug": "libtmux_core-newsession"
@@ -28,10 +28,10 @@
       "namespace": "libtmux_core",
       "source": {
         "file": "crates/libtmux-core/src/driver.rs",
-        "line": 352,
+        "line": 366,
         "repo": "libtmux/libtmux-rs",
-        "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-        "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60"
+        "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+        "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
       },
       "signatures": [],
       "slug": "libtmux_core-driver-error"
@@ -45,10 +45,10 @@
       "namespace": "libtmux_core",
       "source": {
         "file": "crates/libtmux-core/src/driver.rs",
-        "line": 683,
+        "line": 655,
         "repo": "libtmux/libtmux-rs",
-        "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-        "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60"
+        "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+        "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
       },
       "signatures": [
         {
@@ -67,8 +67,8 @@
         "file": "crates/libtmux-core/src/new_window.rs",
         "line": 21,
         "repo": "libtmux/libtmux-rs",
-        "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-        "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60"
+        "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+        "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
       },
       "signatures": [],
       "slug": "libtmux_core-newwindow"
@@ -83,8 +83,8 @@
         "file": "crates/libtmux-core/src/pane_values.rs",
         "line": 21,
         "repo": "libtmux/libtmux-rs",
-        "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-        "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60"
+        "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+        "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
       },
       "signatures": [],
       "slug": "libtmux_core-panewait"
@@ -99,8 +99,8 @@
         "file": "crates/libtmux-core/src/placement.rs",
         "line": 33,
         "repo": "libtmux/libtmux-rs",
-        "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-        "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60"
+        "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+        "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
       },
       "signatures": [],
       "slug": "libtmux_core-splitdirection"
@@ -115,8 +115,8 @@
         "file": "crates/libtmux-core/src/query.rs",
         "line": 1080,
         "repo": "libtmux/libtmux-rs",
-        "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-        "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60"
+        "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+        "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
       },
       "signatures": [],
       "slug": "libtmux_core-query-filterexpr"
@@ -131,8 +131,8 @@
         "file": "crates/libtmux-core/src/split_pane.rs",
         "line": 18,
         "repo": "libtmux/libtmux-rs",
-        "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-        "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60"
+        "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+        "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
       },
       "signatures": [],
       "slug": "libtmux_core-splitpane"
@@ -147,8 +147,8 @@
         "file": "crates/libtmux/src/blocking/mod.rs",
         "line": 396,
         "repo": "libtmux/libtmux-rs",
-        "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-        "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60"
+        "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+        "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
       },
       "signatures": [],
       "slug": "libtmux-blocking-server"
@@ -163,8 +163,8 @@
         "file": "crates/libtmux/src/blocking/control.rs",
         "line": 60,
         "repo": "libtmux/libtmux-rs",
-        "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-        "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60"
+        "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+        "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
       },
       "signatures": [],
       "slug": "libtmux-blocking-control-controlmode"
@@ -179,8 +179,8 @@
         "file": "crates/libtmux/src/blocking/pane.rs",
         "line": 277,
         "repo": "libtmux/libtmux-rs",
-        "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-        "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60"
+        "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+        "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
       },
       "signatures": [],
       "slug": "libtmux-blocking-pane"
@@ -196,8 +196,8 @@
         "file": "crates/libtmux/src/blocking/pane.rs",
         "line": 369,
         "repo": "libtmux/libtmux-rs",
-        "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-        "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60"
+        "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+        "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
       },
       "signatures": [
         {
@@ -215,10 +215,10 @@
       "namespace": "libtmux",
       "source": {
         "file": "crates/libtmux/src/blocking/pane.rs",
-        "line": 869,
+        "line": 866,
         "repo": "libtmux/libtmux-rs",
-        "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-        "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60"
+        "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+        "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
       },
       "signatures": [
         {
@@ -238,8 +238,8 @@
         "file": "crates/libtmux/src/blocking/pane/observe.rs",
         "line": 128,
         "repo": "libtmux/libtmux-rs",
-        "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-        "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60"
+        "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+        "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
       },
       "signatures": [
         {
@@ -259,8 +259,8 @@
         "file": "crates/libtmux/src/blocking/server/discovery.rs",
         "line": 91,
         "repo": "libtmux/libtmux-rs",
-        "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-        "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60"
+        "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+        "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
       },
       "signatures": [
         {
@@ -279,8 +279,8 @@
         "file": "crates/libtmux/src/blocking/session.rs",
         "line": 210,
         "repo": "libtmux/libtmux-rs",
-        "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-        "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60"
+        "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+        "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
       },
       "signatures": [],
       "slug": "libtmux-blocking-session"
@@ -293,10 +293,10 @@
       "namespace": "libtmux",
       "source": {
         "file": "crates/libtmux/src/blocking/test.rs",
-        "line": 459,
+        "line": 470,
         "repo": "libtmux/libtmux-rs",
-        "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-        "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60"
+        "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+        "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
       },
       "signatures": [],
       "slug": "libtmux-blocking-test-testserver"
@@ -311,8 +311,8 @@
         "file": "crates/libtmux/src/blocking/window.rs",
         "line": 245,
         "repo": "libtmux/libtmux-rs",
-        "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-        "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60"
+        "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+        "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
       },
       "signatures": [],
       "slug": "libtmux-blocking-window"
@@ -327,8 +327,8 @@
         "file": "crates/libtmux/src/tokio/pane.rs",
         "line": 277,
         "repo": "libtmux/libtmux-rs",
-        "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-        "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60"
+        "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+        "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
       },
       "signatures": [],
       "slug": "libtmux-tokio-pane"
@@ -344,8 +344,8 @@
         "file": "crates/libtmux/src/tokio/pane.rs",
         "line": 392,
         "repo": "libtmux/libtmux-rs",
-        "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-        "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60"
+        "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+        "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
       },
       "signatures": [
         {
@@ -363,10 +363,10 @@
       "namespace": "libtmux",
       "source": {
         "file": "crates/libtmux/src/tokio/pane.rs",
-        "line": 682,
+        "line": 679,
         "repo": "libtmux/libtmux-rs",
-        "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-        "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60"
+        "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+        "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
       },
       "signatures": [
         {
@@ -384,10 +384,10 @@
       "namespace": "libtmux",
       "source": {
         "file": "crates/libtmux/src/tokio/pane.rs",
-        "line": 767,
+        "line": 764,
         "repo": "libtmux/libtmux-rs",
-        "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-        "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60"
+        "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+        "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
       },
       "signatures": [
         {
@@ -405,10 +405,10 @@
       "namespace": "libtmux",
       "source": {
         "file": "crates/libtmux/src/tokio/pane.rs",
-        "line": 902,
+        "line": 899,
         "repo": "libtmux/libtmux-rs",
-        "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-        "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60"
+        "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+        "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
       },
       "signatures": [
         {
@@ -426,10 +426,10 @@
       "namespace": "libtmux",
       "source": {
         "file": "crates/libtmux/src/tokio/pane.rs",
-        "line": 929,
+        "line": 926,
         "repo": "libtmux/libtmux-rs",
-        "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-        "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60"
+        "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+        "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
       },
       "signatures": [
         {
@@ -447,10 +447,10 @@
       "namespace": "libtmux",
       "source": {
         "file": "crates/libtmux/src/tokio/pane.rs",
-        "line": 948,
+        "line": 945,
         "repo": "libtmux/libtmux-rs",
-        "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-        "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60"
+        "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+        "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
       },
       "signatures": [
         {
@@ -468,10 +468,10 @@
       "namespace": "libtmux",
       "source": {
         "file": "crates/libtmux/src/tokio/pane.rs",
-        "line": 979,
+        "line": 976,
         "repo": "libtmux/libtmux-rs",
-        "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-        "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60"
+        "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+        "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
       },
       "signatures": [
         {
@@ -491,8 +491,8 @@
         "file": "crates/libtmux/src/tokio/pane/observe.rs",
         "line": 424,
         "repo": "libtmux/libtmux-rs",
-        "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-        "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60"
+        "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+        "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
       },
       "signatures": [
         {
@@ -512,8 +512,8 @@
         "file": "crates/libtmux/src/tokio/pane/observe.rs",
         "line": 639,
         "repo": "libtmux/libtmux-rs",
-        "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-        "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60"
+        "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+        "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
       },
       "signatures": [
         {
@@ -530,10 +530,10 @@
       "namespace": "libtmux",
       "source": {
         "file": "crates/libtmux/src/tokio/server.rs",
-        "line": 354,
+        "line": 355,
         "repo": "libtmux/libtmux-rs",
-        "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-        "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60"
+        "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+        "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
       },
       "signatures": [],
       "slug": "libtmux-tokio-server"
@@ -547,10 +547,10 @@
       "namespace": "libtmux",
       "source": {
         "file": "crates/libtmux/src/tokio/server.rs",
-        "line": 819,
+        "line": 820,
         "repo": "libtmux/libtmux-rs",
-        "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-        "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60"
+        "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+        "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
       },
       "signatures": [
         {
@@ -568,10 +568,10 @@
       "namespace": "libtmux",
       "source": {
         "file": "crates/libtmux/src/tokio/server.rs",
-        "line": 840,
+        "line": 844,
         "repo": "libtmux/libtmux-rs",
-        "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-        "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60"
+        "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+        "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
       },
       "signatures": [
         {
@@ -589,10 +589,10 @@
       "namespace": "libtmux",
       "source": {
         "file": "crates/libtmux/src/tokio/server.rs",
-        "line": 1071,
+        "line": 1070,
         "repo": "libtmux/libtmux-rs",
-        "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-        "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60"
+        "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+        "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
       },
       "signatures": [
         {
@@ -611,8 +611,8 @@
         "file": "crates/libtmux/src/tokio/server/builder.rs",
         "line": 38,
         "repo": "libtmux/libtmux-rs",
-        "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-        "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60"
+        "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+        "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
       },
       "signatures": [],
       "slug": "libtmux-tokio-serverbuilder"
@@ -628,8 +628,8 @@
         "file": "crates/libtmux/src/tokio/server/builder.rs",
         "line": 306,
         "repo": "libtmux/libtmux-rs",
-        "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-        "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60"
+        "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+        "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
       },
       "signatures": [
         {
@@ -649,8 +649,8 @@
         "file": "crates/libtmux/src/tokio/server/builder.rs",
         "line": 401,
         "repo": "libtmux/libtmux-rs",
-        "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-        "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60"
+        "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+        "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
       },
       "signatures": [
         {
@@ -670,8 +670,8 @@
         "file": "crates/libtmux/src/tokio/server/discovery.rs",
         "line": 90,
         "repo": "libtmux/libtmux-rs",
-        "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-        "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60"
+        "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+        "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
       },
       "signatures": [
         {
@@ -691,8 +691,8 @@
         "file": "crates/libtmux/src/tokio/server/discovery.rs",
         "line": 414,
         "repo": "libtmux/libtmux-rs",
-        "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-        "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60"
+        "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+        "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
       },
       "signatures": [
         {
@@ -710,10 +710,10 @@
       "namespace": "libtmux",
       "source": {
         "file": "crates/libtmux/src/tokio/server/operations.rs",
-        "line": 84,
+        "line": 92,
         "repo": "libtmux/libtmux-rs",
-        "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-        "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60"
+        "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+        "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
       },
       "signatures": [
         {
@@ -732,8 +732,8 @@
         "file": "crates/libtmux/src/tokio/session.rs",
         "line": 212,
         "repo": "libtmux/libtmux-rs",
-        "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-        "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60"
+        "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+        "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
       },
       "signatures": [],
       "slug": "libtmux-tokio-session"
@@ -747,10 +747,10 @@
       "namespace": "libtmux",
       "source": {
         "file": "crates/libtmux/src/tokio/session.rs",
-        "line": 335,
+        "line": 355,
         "repo": "libtmux/libtmux-rs",
-        "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-        "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60"
+        "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+        "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
       },
       "signatures": [
         {
@@ -768,10 +768,10 @@
       "namespace": "libtmux",
       "source": {
         "file": "crates/libtmux/src/tokio/session.rs",
-        "line": 400,
+        "line": 420,
         "repo": "libtmux/libtmux-rs",
-        "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-        "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60"
+        "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+        "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
       },
       "signatures": [
         {
@@ -789,10 +789,10 @@
       "namespace": "libtmux",
       "source": {
         "file": "crates/libtmux/src/tokio/session.rs",
-        "line": 552,
+        "line": 572,
         "repo": "libtmux/libtmux-rs",
-        "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-        "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60"
+        "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+        "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
       },
       "signatures": [
         {
@@ -810,10 +810,10 @@
       "namespace": "libtmux",
       "source": {
         "file": "crates/libtmux/src/tokio/session.rs",
-        "line": 565,
+        "line": 585,
         "repo": "libtmux/libtmux-rs",
-        "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-        "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60"
+        "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+        "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
       },
       "signatures": [
         {
@@ -831,10 +831,10 @@
       "namespace": "libtmux",
       "source": {
         "file": "crates/libtmux/src/tokio/session.rs",
-        "line": 637,
+        "line": 657,
         "repo": "libtmux/libtmux-rs",
-        "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-        "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60"
+        "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+        "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
       },
       "signatures": [
         {
@@ -854,8 +854,8 @@
         "file": "crates/libtmux/src/tokio/temporary.rs",
         "line": 204,
         "repo": "libtmux/libtmux-rs",
-        "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-        "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60"
+        "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+        "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
       },
       "signatures": [
         {
@@ -874,8 +874,8 @@
         "file": "crates/libtmux/src/tokio/window.rs",
         "line": 245,
         "repo": "libtmux/libtmux-rs",
-        "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-        "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60"
+        "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+        "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
       },
       "signatures": [],
       "slug": "libtmux-tokio-window"
@@ -891,8 +891,8 @@
         "file": "crates/libtmux/src/tokio/window.rs",
         "line": 292,
         "repo": "libtmux/libtmux-rs",
-        "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-        "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60"
+        "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+        "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
       },
       "signatures": [
         {
@@ -912,8 +912,8 @@
         "file": "crates/libtmux/src/tokio/window.rs",
         "line": 390,
         "repo": "libtmux/libtmux-rs",
-        "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-        "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60"
+        "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+        "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
       },
       "signatures": [
         {
@@ -933,8 +933,8 @@
         "file": "crates/libtmux/src/tokio/window.rs",
         "line": 396,
         "repo": "libtmux/libtmux-rs",
-        "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-        "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60"
+        "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+        "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
       },
       "signatures": [
         {
@@ -954,8 +954,8 @@
         "file": "crates/libtmux/src/tokio/window.rs",
         "line": 537,
         "repo": "libtmux/libtmux-rs",
-        "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-        "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60"
+        "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+        "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
       },
       "signatures": [
         {
@@ -975,8 +975,8 @@
         "file": "crates/libtmux/src/tokio/window.rs",
         "line": 556,
         "repo": "libtmux/libtmux-rs",
-        "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-        "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60"
+        "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+        "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
       },
       "signatures": [
         {
@@ -995,8 +995,8 @@
         "file": "crates/libtmux/src/tokio/window.rs",
         "line": 1357,
         "repo": "libtmux/libtmux-rs",
-        "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-        "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60"
+        "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+        "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
       },
       "signatures": [],
       "slug": "libtmux-tokio-windowlink"
@@ -1012,8 +1012,8 @@
         "file": "crates/libtmux/src/tokio/window/link.rs",
         "line": 35,
         "repo": "libtmux/libtmux-rs",
-        "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-        "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60"
+        "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+        "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
       },
       "signatures": [
         {
@@ -1033,8 +1033,8 @@
         "file": "crates/libtmux/src/tokio/window/navigation.rs",
         "line": 21,
         "repo": "libtmux/libtmux-rs",
-        "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-        "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60"
+        "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+        "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
       },
       "signatures": [
         {
@@ -1054,8 +1054,8 @@
         "file": "crates/libtmux/src/tokio/window/navigation.rs",
         "line": 81,
         "repo": "libtmux/libtmux-rs",
-        "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-        "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60"
+        "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+        "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
       },
       "signatures": [
         {
@@ -1075,8 +1075,8 @@
         "file": "crates/libtmux/src/tokio/window/navigation.rs",
         "line": 264,
         "repo": "libtmux/libtmux-rs",
-        "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-        "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60"
+        "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+        "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
       },
       "signatures": [
         {
@@ -1095,8 +1095,8 @@
         "file": "crates/libtmux-core/src/target.rs",
         "line": 242,
         "repo": "libtmux/libtmux-rs",
-        "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-        "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60"
+        "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+        "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
       },
       "signatures": [],
       "slug": "libtmux_core-paneid"
@@ -1110,8 +1110,8 @@
     },
     "send-keys": {
       "file": "crates/libtmux/examples/api_input.rs",
-      "sha256": "270eb801ec1be749b3f27e39b5e523a6f5ba01ceab640f5b650fd31c2cdaf0c6",
-      "code": "//! Send literal text and a named Enter key to a ready shell.\n\nuse std::error::Error;\nuse std::time::Duration;\n\nuse libtmux::tokio::{NewSession, PaneWait, Server};\n\ntype ExampleError = Box<dyn Error>;\n\nasync fn demonstrate(server: &Server) -> Result<(), ExampleError> {\n    let receipt = server\n        .new_session(NewSession::new(\"input\").command(\"env ENV=/dev/null PS1='api-ready> ' sh\"))\n        .await?;\n    let session = server.inspect_session(&receipt).await?;\n    let panes = session.panes().await?;\n    let pane = panes.first().ok_or(\"session has no pane\")?;\n    if pane\n        .wait_for_text(\"api-ready>\", Duration::from_secs(5))\n        .await?\n        != PaneWait::Arrived\n    {\n        return Err(\"shell prompt did not become ready\".into());\n    }\n    pane.send_keys(\"printf '\\\\nC-c is text\\\\n'\").await?;\n    pane.send_key_names([\"Enter\"]).await?;\n    if pane\n        .wait_until(Duration::from_secs(5), |lines| {\n            lines.iter().any(|line| line.as_bytes() == b\"C-c is text\")\n        })\n        .await?\n        != PaneWait::Arrived\n    {\n        return Err(\"submitted line did not appear\".into());\n    }\n    println!(\"input: C-c is text\");\n    Ok(())\n}\n\n#[tokio::main(flavor = \"current_thread\")]\nasync fn main() -> Result<(), ExampleError> {\n    Server::try_with_temporary(async |server| -> Result<(), ExampleError> {\n        tokio::time::timeout(Duration::from_secs(10), demonstrate(server))\n            .await\n            .map_err(|error| format!(\"example deadline: {error}\"))??;\n        Ok(())\n    })\n    .await?;\n    Ok(())\n}\n"
+      "sha256": "1f8c733f751395b26c71c5537fc89b06312e9a7195ecf7887bad340c321b36e6",
+      "code": "//! Send literal text and a named Enter key to a ready shell.\n\nuse std::error::Error;\nuse std::time::Duration;\n\nuse libtmux::tokio::{NewSession, PaneWait, Server};\n\ntype ExampleError = Box<dyn Error>;\n\nasync fn demonstrate(server: &Server) -> Result<(), ExampleError> {\n    let receipt = server\n        .new_session(NewSession::new(\"input\").command(\"env ENV=/dev/null PS1='api-ready> ' sh\"))\n        .await?;\n    let session = server.inspect_session(&receipt).await?;\n    let panes = session.panes().await?;\n    let pane = panes.first().ok_or(\"session has no pane\")?;\n    if pane\n        .wait_for_text(\"api-ready>\", Duration::from_secs(5))\n        .await?\n        != PaneWait::Arrived\n    {\n        return Err(\"shell prompt did not become ready\".into());\n    }\n    pane.send_keys(\"printf '\\\\nC-c is text\\\\n'\").await?;\n    pane.send_key_names([\"Enter\"]).await?;\n    if pane\n        .wait_until(Duration::from_secs(5), |lines| {\n            lines.iter().any(|line| line == \"C-c is text\")\n        })\n        .await?\n        != PaneWait::Arrived\n    {\n        return Err(\"submitted line did not appear\".into());\n    }\n    println!(\"input: C-c is text\");\n    Ok(())\n}\n\n#[tokio::main(flavor = \"current_thread\")]\nasync fn main() -> Result<(), ExampleError> {\n    Server::try_with_temporary(async |server| -> Result<(), ExampleError> {\n        tokio::time::timeout(Duration::from_secs(10), demonstrate(server))\n            .await\n            .map_err(|error| format!(\"example deadline: {error}\"))??;\n        Ok(())\n    })\n    .await?;\n    Ok(())\n}\n"
     }
   },
   "aliases": {
@@ -1119,9 +1119,9 @@
   },
   "release": {
     "repository": "libtmux/libtmux-rs",
-    "revision": "07cd2e5d68f8da675f491ebe736d175ea521f62f",
+    "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
     "extractor": "scripts/gen-api-model.mjs --port rs",
-    "modelSha256": "b5f3e256e888e93fa8f1574b31c94ea2372a090fc6423936ca8ad47486069fd4",
+    "modelSha256": "1e8f0d59452da8dc083fab0e3259aeff1d5e1e66eaa3f1d7ee72f8acd171bbb9",
     "symbols": [
       {
         "id": "libtmux_core.new_session.NewSession",
@@ -1133,8 +1133,8 @@
           "file": "crates/libtmux-core/src/new_session.rs",
           "line": 28,
           "repo": "libtmux/libtmux-rs",
-          "revision": "07cd2e5d68f8da675f491ebe736d175ea521f62f",
-          "extractedRevision": "07cd2e5d68f8da675f491ebe736d175ea521f62f"
+          "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+          "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
         },
         "signatures": [],
         "slug": "libtmux_core-newsession"
@@ -1147,10 +1147,10 @@
         "namespace": "libtmux_core",
         "source": {
           "file": "crates/libtmux-core/src/driver.rs",
-          "line": 352,
+          "line": 366,
           "repo": "libtmux/libtmux-rs",
-          "revision": "07cd2e5d68f8da675f491ebe736d175ea521f62f",
-          "extractedRevision": "07cd2e5d68f8da675f491ebe736d175ea521f62f"
+          "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+          "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
         },
         "signatures": [],
         "slug": "libtmux_core-driver-error"
@@ -1164,10 +1164,10 @@
         "namespace": "libtmux_core",
         "source": {
           "file": "crates/libtmux-core/src/driver.rs",
-          "line": 683,
+          "line": 655,
           "repo": "libtmux/libtmux-rs",
-          "revision": "07cd2e5d68f8da675f491ebe736d175ea521f62f",
-          "extractedRevision": "07cd2e5d68f8da675f491ebe736d175ea521f62f"
+          "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+          "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
         },
         "signatures": [
           {
@@ -1186,8 +1186,8 @@
           "file": "crates/libtmux-core/src/new_window.rs",
           "line": 21,
           "repo": "libtmux/libtmux-rs",
-          "revision": "07cd2e5d68f8da675f491ebe736d175ea521f62f",
-          "extractedRevision": "07cd2e5d68f8da675f491ebe736d175ea521f62f"
+          "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+          "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
         },
         "signatures": [],
         "slug": "libtmux_core-newwindow"
@@ -1202,8 +1202,8 @@
           "file": "crates/libtmux-core/src/pane_values.rs",
           "line": 21,
           "repo": "libtmux/libtmux-rs",
-          "revision": "07cd2e5d68f8da675f491ebe736d175ea521f62f",
-          "extractedRevision": "07cd2e5d68f8da675f491ebe736d175ea521f62f"
+          "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+          "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
         },
         "signatures": [],
         "slug": "libtmux_core-panewait"
@@ -1218,8 +1218,8 @@
           "file": "crates/libtmux-core/src/placement.rs",
           "line": 33,
           "repo": "libtmux/libtmux-rs",
-          "revision": "07cd2e5d68f8da675f491ebe736d175ea521f62f",
-          "extractedRevision": "07cd2e5d68f8da675f491ebe736d175ea521f62f"
+          "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+          "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
         },
         "signatures": [],
         "slug": "libtmux_core-splitdirection"
@@ -1234,8 +1234,8 @@
           "file": "crates/libtmux-core/src/query.rs",
           "line": 1080,
           "repo": "libtmux/libtmux-rs",
-          "revision": "07cd2e5d68f8da675f491ebe736d175ea521f62f",
-          "extractedRevision": "07cd2e5d68f8da675f491ebe736d175ea521f62f"
+          "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+          "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
         },
         "signatures": [],
         "slug": "libtmux_core-query-filterexpr"
@@ -1250,8 +1250,8 @@
           "file": "crates/libtmux-core/src/split_pane.rs",
           "line": 18,
           "repo": "libtmux/libtmux-rs",
-          "revision": "07cd2e5d68f8da675f491ebe736d175ea521f62f",
-          "extractedRevision": "07cd2e5d68f8da675f491ebe736d175ea521f62f"
+          "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+          "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
         },
         "signatures": [],
         "slug": "libtmux_core-splitpane"
@@ -1266,8 +1266,8 @@
           "file": "crates/libtmux/src/blocking/mod.rs",
           "line": 396,
           "repo": "libtmux/libtmux-rs",
-          "revision": "07cd2e5d68f8da675f491ebe736d175ea521f62f",
-          "extractedRevision": "07cd2e5d68f8da675f491ebe736d175ea521f62f"
+          "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+          "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
         },
         "signatures": [],
         "slug": "libtmux-blocking-server"
@@ -1282,8 +1282,8 @@
           "file": "crates/libtmux/src/blocking/control.rs",
           "line": 60,
           "repo": "libtmux/libtmux-rs",
-          "revision": "07cd2e5d68f8da675f491ebe736d175ea521f62f",
-          "extractedRevision": "07cd2e5d68f8da675f491ebe736d175ea521f62f"
+          "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+          "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
         },
         "signatures": [],
         "slug": "libtmux-blocking-control-controlmode"
@@ -1298,8 +1298,8 @@
           "file": "crates/libtmux/src/blocking/pane.rs",
           "line": 277,
           "repo": "libtmux/libtmux-rs",
-          "revision": "07cd2e5d68f8da675f491ebe736d175ea521f62f",
-          "extractedRevision": "07cd2e5d68f8da675f491ebe736d175ea521f62f"
+          "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+          "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
         },
         "signatures": [],
         "slug": "libtmux-blocking-pane"
@@ -1315,8 +1315,8 @@
           "file": "crates/libtmux/src/blocking/pane.rs",
           "line": 369,
           "repo": "libtmux/libtmux-rs",
-          "revision": "07cd2e5d68f8da675f491ebe736d175ea521f62f",
-          "extractedRevision": "07cd2e5d68f8da675f491ebe736d175ea521f62f"
+          "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+          "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
         },
         "signatures": [
           {
@@ -1334,10 +1334,10 @@
         "namespace": "libtmux",
         "source": {
           "file": "crates/libtmux/src/blocking/pane.rs",
-          "line": 869,
+          "line": 866,
           "repo": "libtmux/libtmux-rs",
-          "revision": "07cd2e5d68f8da675f491ebe736d175ea521f62f",
-          "extractedRevision": "07cd2e5d68f8da675f491ebe736d175ea521f62f"
+          "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+          "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
         },
         "signatures": [
           {
@@ -1357,8 +1357,8 @@
           "file": "crates/libtmux/src/blocking/pane/observe.rs",
           "line": 128,
           "repo": "libtmux/libtmux-rs",
-          "revision": "07cd2e5d68f8da675f491ebe736d175ea521f62f",
-          "extractedRevision": "07cd2e5d68f8da675f491ebe736d175ea521f62f"
+          "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+          "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
         },
         "signatures": [
           {
@@ -1378,8 +1378,8 @@
           "file": "crates/libtmux/src/blocking/server/discovery.rs",
           "line": 91,
           "repo": "libtmux/libtmux-rs",
-          "revision": "07cd2e5d68f8da675f491ebe736d175ea521f62f",
-          "extractedRevision": "07cd2e5d68f8da675f491ebe736d175ea521f62f"
+          "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+          "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
         },
         "signatures": [
           {
@@ -1398,8 +1398,8 @@
           "file": "crates/libtmux/src/blocking/session.rs",
           "line": 210,
           "repo": "libtmux/libtmux-rs",
-          "revision": "07cd2e5d68f8da675f491ebe736d175ea521f62f",
-          "extractedRevision": "07cd2e5d68f8da675f491ebe736d175ea521f62f"
+          "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+          "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
         },
         "signatures": [],
         "slug": "libtmux-blocking-session"
@@ -1412,10 +1412,10 @@
         "namespace": "libtmux",
         "source": {
           "file": "crates/libtmux/src/blocking/test.rs",
-          "line": 459,
+          "line": 470,
           "repo": "libtmux/libtmux-rs",
-          "revision": "07cd2e5d68f8da675f491ebe736d175ea521f62f",
-          "extractedRevision": "07cd2e5d68f8da675f491ebe736d175ea521f62f"
+          "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+          "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
         },
         "signatures": [],
         "slug": "libtmux-blocking-test-testserver"
@@ -1430,8 +1430,8 @@
           "file": "crates/libtmux/src/blocking/window.rs",
           "line": 245,
           "repo": "libtmux/libtmux-rs",
-          "revision": "07cd2e5d68f8da675f491ebe736d175ea521f62f",
-          "extractedRevision": "07cd2e5d68f8da675f491ebe736d175ea521f62f"
+          "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+          "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
         },
         "signatures": [],
         "slug": "libtmux-blocking-window"
@@ -1446,8 +1446,8 @@
           "file": "crates/libtmux/src/tokio/pane.rs",
           "line": 277,
           "repo": "libtmux/libtmux-rs",
-          "revision": "07cd2e5d68f8da675f491ebe736d175ea521f62f",
-          "extractedRevision": "07cd2e5d68f8da675f491ebe736d175ea521f62f"
+          "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+          "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
         },
         "signatures": [],
         "slug": "libtmux-tokio-pane"
@@ -1463,8 +1463,8 @@
           "file": "crates/libtmux/src/tokio/pane.rs",
           "line": 392,
           "repo": "libtmux/libtmux-rs",
-          "revision": "07cd2e5d68f8da675f491ebe736d175ea521f62f",
-          "extractedRevision": "07cd2e5d68f8da675f491ebe736d175ea521f62f"
+          "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+          "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
         },
         "signatures": [
           {
@@ -1482,10 +1482,10 @@
         "namespace": "libtmux",
         "source": {
           "file": "crates/libtmux/src/tokio/pane.rs",
-          "line": 682,
+          "line": 679,
           "repo": "libtmux/libtmux-rs",
-          "revision": "07cd2e5d68f8da675f491ebe736d175ea521f62f",
-          "extractedRevision": "07cd2e5d68f8da675f491ebe736d175ea521f62f"
+          "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+          "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
         },
         "signatures": [
           {
@@ -1503,10 +1503,10 @@
         "namespace": "libtmux",
         "source": {
           "file": "crates/libtmux/src/tokio/pane.rs",
-          "line": 767,
+          "line": 764,
           "repo": "libtmux/libtmux-rs",
-          "revision": "07cd2e5d68f8da675f491ebe736d175ea521f62f",
-          "extractedRevision": "07cd2e5d68f8da675f491ebe736d175ea521f62f"
+          "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+          "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
         },
         "signatures": [
           {
@@ -1524,10 +1524,10 @@
         "namespace": "libtmux",
         "source": {
           "file": "crates/libtmux/src/tokio/pane.rs",
-          "line": 902,
+          "line": 899,
           "repo": "libtmux/libtmux-rs",
-          "revision": "07cd2e5d68f8da675f491ebe736d175ea521f62f",
-          "extractedRevision": "07cd2e5d68f8da675f491ebe736d175ea521f62f"
+          "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+          "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
         },
         "signatures": [
           {
@@ -1545,10 +1545,10 @@
         "namespace": "libtmux",
         "source": {
           "file": "crates/libtmux/src/tokio/pane.rs",
-          "line": 929,
+          "line": 926,
           "repo": "libtmux/libtmux-rs",
-          "revision": "07cd2e5d68f8da675f491ebe736d175ea521f62f",
-          "extractedRevision": "07cd2e5d68f8da675f491ebe736d175ea521f62f"
+          "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+          "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
         },
         "signatures": [
           {
@@ -1566,10 +1566,10 @@
         "namespace": "libtmux",
         "source": {
           "file": "crates/libtmux/src/tokio/pane.rs",
-          "line": 948,
+          "line": 945,
           "repo": "libtmux/libtmux-rs",
-          "revision": "07cd2e5d68f8da675f491ebe736d175ea521f62f",
-          "extractedRevision": "07cd2e5d68f8da675f491ebe736d175ea521f62f"
+          "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+          "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
         },
         "signatures": [
           {
@@ -1587,10 +1587,10 @@
         "namespace": "libtmux",
         "source": {
           "file": "crates/libtmux/src/tokio/pane.rs",
-          "line": 979,
+          "line": 976,
           "repo": "libtmux/libtmux-rs",
-          "revision": "07cd2e5d68f8da675f491ebe736d175ea521f62f",
-          "extractedRevision": "07cd2e5d68f8da675f491ebe736d175ea521f62f"
+          "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+          "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
         },
         "signatures": [
           {
@@ -1610,8 +1610,8 @@
           "file": "crates/libtmux/src/tokio/pane/observe.rs",
           "line": 424,
           "repo": "libtmux/libtmux-rs",
-          "revision": "07cd2e5d68f8da675f491ebe736d175ea521f62f",
-          "extractedRevision": "07cd2e5d68f8da675f491ebe736d175ea521f62f"
+          "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+          "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
         },
         "signatures": [
           {
@@ -1631,8 +1631,8 @@
           "file": "crates/libtmux/src/tokio/pane/observe.rs",
           "line": 639,
           "repo": "libtmux/libtmux-rs",
-          "revision": "07cd2e5d68f8da675f491ebe736d175ea521f62f",
-          "extractedRevision": "07cd2e5d68f8da675f491ebe736d175ea521f62f"
+          "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+          "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
         },
         "signatures": [
           {
@@ -1649,10 +1649,10 @@
         "namespace": "libtmux",
         "source": {
           "file": "crates/libtmux/src/tokio/server.rs",
-          "line": 354,
+          "line": 355,
           "repo": "libtmux/libtmux-rs",
-          "revision": "07cd2e5d68f8da675f491ebe736d175ea521f62f",
-          "extractedRevision": "07cd2e5d68f8da675f491ebe736d175ea521f62f"
+          "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+          "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
         },
         "signatures": [],
         "slug": "libtmux-tokio-server"
@@ -1666,10 +1666,10 @@
         "namespace": "libtmux",
         "source": {
           "file": "crates/libtmux/src/tokio/server.rs",
-          "line": 819,
+          "line": 820,
           "repo": "libtmux/libtmux-rs",
-          "revision": "07cd2e5d68f8da675f491ebe736d175ea521f62f",
-          "extractedRevision": "07cd2e5d68f8da675f491ebe736d175ea521f62f"
+          "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+          "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
         },
         "signatures": [
           {
@@ -1687,10 +1687,10 @@
         "namespace": "libtmux",
         "source": {
           "file": "crates/libtmux/src/tokio/server.rs",
-          "line": 840,
+          "line": 844,
           "repo": "libtmux/libtmux-rs",
-          "revision": "07cd2e5d68f8da675f491ebe736d175ea521f62f",
-          "extractedRevision": "07cd2e5d68f8da675f491ebe736d175ea521f62f"
+          "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+          "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
         },
         "signatures": [
           {
@@ -1708,10 +1708,10 @@
         "namespace": "libtmux",
         "source": {
           "file": "crates/libtmux/src/tokio/server.rs",
-          "line": 1071,
+          "line": 1070,
           "repo": "libtmux/libtmux-rs",
-          "revision": "07cd2e5d68f8da675f491ebe736d175ea521f62f",
-          "extractedRevision": "07cd2e5d68f8da675f491ebe736d175ea521f62f"
+          "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+          "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
         },
         "signatures": [
           {
@@ -1730,8 +1730,8 @@
           "file": "crates/libtmux/src/tokio/server/builder.rs",
           "line": 38,
           "repo": "libtmux/libtmux-rs",
-          "revision": "07cd2e5d68f8da675f491ebe736d175ea521f62f",
-          "extractedRevision": "07cd2e5d68f8da675f491ebe736d175ea521f62f"
+          "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+          "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
         },
         "signatures": [],
         "slug": "libtmux-tokio-serverbuilder"
@@ -1747,8 +1747,8 @@
           "file": "crates/libtmux/src/tokio/server/builder.rs",
           "line": 306,
           "repo": "libtmux/libtmux-rs",
-          "revision": "07cd2e5d68f8da675f491ebe736d175ea521f62f",
-          "extractedRevision": "07cd2e5d68f8da675f491ebe736d175ea521f62f"
+          "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+          "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
         },
         "signatures": [
           {
@@ -1768,8 +1768,8 @@
           "file": "crates/libtmux/src/tokio/server/builder.rs",
           "line": 401,
           "repo": "libtmux/libtmux-rs",
-          "revision": "07cd2e5d68f8da675f491ebe736d175ea521f62f",
-          "extractedRevision": "07cd2e5d68f8da675f491ebe736d175ea521f62f"
+          "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+          "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
         },
         "signatures": [
           {
@@ -1789,8 +1789,8 @@
           "file": "crates/libtmux/src/tokio/server/discovery.rs",
           "line": 90,
           "repo": "libtmux/libtmux-rs",
-          "revision": "07cd2e5d68f8da675f491ebe736d175ea521f62f",
-          "extractedRevision": "07cd2e5d68f8da675f491ebe736d175ea521f62f"
+          "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+          "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
         },
         "signatures": [
           {
@@ -1810,8 +1810,8 @@
           "file": "crates/libtmux/src/tokio/server/discovery.rs",
           "line": 414,
           "repo": "libtmux/libtmux-rs",
-          "revision": "07cd2e5d68f8da675f491ebe736d175ea521f62f",
-          "extractedRevision": "07cd2e5d68f8da675f491ebe736d175ea521f62f"
+          "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+          "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
         },
         "signatures": [
           {
@@ -1829,10 +1829,10 @@
         "namespace": "libtmux",
         "source": {
           "file": "crates/libtmux/src/tokio/server/operations.rs",
-          "line": 84,
+          "line": 92,
           "repo": "libtmux/libtmux-rs",
-          "revision": "07cd2e5d68f8da675f491ebe736d175ea521f62f",
-          "extractedRevision": "07cd2e5d68f8da675f491ebe736d175ea521f62f"
+          "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+          "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
         },
         "signatures": [
           {
@@ -1851,8 +1851,8 @@
           "file": "crates/libtmux/src/tokio/session.rs",
           "line": 212,
           "repo": "libtmux/libtmux-rs",
-          "revision": "07cd2e5d68f8da675f491ebe736d175ea521f62f",
-          "extractedRevision": "07cd2e5d68f8da675f491ebe736d175ea521f62f"
+          "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+          "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
         },
         "signatures": [],
         "slug": "libtmux-tokio-session"
@@ -1866,10 +1866,10 @@
         "namespace": "libtmux",
         "source": {
           "file": "crates/libtmux/src/tokio/session.rs",
-          "line": 335,
+          "line": 355,
           "repo": "libtmux/libtmux-rs",
-          "revision": "07cd2e5d68f8da675f491ebe736d175ea521f62f",
-          "extractedRevision": "07cd2e5d68f8da675f491ebe736d175ea521f62f"
+          "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+          "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
         },
         "signatures": [
           {
@@ -1887,10 +1887,10 @@
         "namespace": "libtmux",
         "source": {
           "file": "crates/libtmux/src/tokio/session.rs",
-          "line": 400,
+          "line": 420,
           "repo": "libtmux/libtmux-rs",
-          "revision": "07cd2e5d68f8da675f491ebe736d175ea521f62f",
-          "extractedRevision": "07cd2e5d68f8da675f491ebe736d175ea521f62f"
+          "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+          "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
         },
         "signatures": [
           {
@@ -1908,10 +1908,10 @@
         "namespace": "libtmux",
         "source": {
           "file": "crates/libtmux/src/tokio/session.rs",
-          "line": 552,
+          "line": 572,
           "repo": "libtmux/libtmux-rs",
-          "revision": "07cd2e5d68f8da675f491ebe736d175ea521f62f",
-          "extractedRevision": "07cd2e5d68f8da675f491ebe736d175ea521f62f"
+          "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+          "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
         },
         "signatures": [
           {
@@ -1929,10 +1929,10 @@
         "namespace": "libtmux",
         "source": {
           "file": "crates/libtmux/src/tokio/session.rs",
-          "line": 565,
+          "line": 585,
           "repo": "libtmux/libtmux-rs",
-          "revision": "07cd2e5d68f8da675f491ebe736d175ea521f62f",
-          "extractedRevision": "07cd2e5d68f8da675f491ebe736d175ea521f62f"
+          "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+          "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
         },
         "signatures": [
           {
@@ -1950,10 +1950,10 @@
         "namespace": "libtmux",
         "source": {
           "file": "crates/libtmux/src/tokio/session.rs",
-          "line": 637,
+          "line": 657,
           "repo": "libtmux/libtmux-rs",
-          "revision": "07cd2e5d68f8da675f491ebe736d175ea521f62f",
-          "extractedRevision": "07cd2e5d68f8da675f491ebe736d175ea521f62f"
+          "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+          "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
         },
         "signatures": [
           {
@@ -1973,8 +1973,8 @@
           "file": "crates/libtmux/src/tokio/temporary.rs",
           "line": 204,
           "repo": "libtmux/libtmux-rs",
-          "revision": "07cd2e5d68f8da675f491ebe736d175ea521f62f",
-          "extractedRevision": "07cd2e5d68f8da675f491ebe736d175ea521f62f"
+          "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+          "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
         },
         "signatures": [
           {
@@ -1993,8 +1993,8 @@
           "file": "crates/libtmux/src/tokio/window.rs",
           "line": 245,
           "repo": "libtmux/libtmux-rs",
-          "revision": "07cd2e5d68f8da675f491ebe736d175ea521f62f",
-          "extractedRevision": "07cd2e5d68f8da675f491ebe736d175ea521f62f"
+          "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+          "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
         },
         "signatures": [],
         "slug": "libtmux-tokio-window"
@@ -2010,8 +2010,8 @@
           "file": "crates/libtmux/src/tokio/window.rs",
           "line": 292,
           "repo": "libtmux/libtmux-rs",
-          "revision": "07cd2e5d68f8da675f491ebe736d175ea521f62f",
-          "extractedRevision": "07cd2e5d68f8da675f491ebe736d175ea521f62f"
+          "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+          "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
         },
         "signatures": [
           {
@@ -2031,8 +2031,8 @@
           "file": "crates/libtmux/src/tokio/window.rs",
           "line": 390,
           "repo": "libtmux/libtmux-rs",
-          "revision": "07cd2e5d68f8da675f491ebe736d175ea521f62f",
-          "extractedRevision": "07cd2e5d68f8da675f491ebe736d175ea521f62f"
+          "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+          "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
         },
         "signatures": [
           {
@@ -2052,8 +2052,8 @@
           "file": "crates/libtmux/src/tokio/window.rs",
           "line": 396,
           "repo": "libtmux/libtmux-rs",
-          "revision": "07cd2e5d68f8da675f491ebe736d175ea521f62f",
-          "extractedRevision": "07cd2e5d68f8da675f491ebe736d175ea521f62f"
+          "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+          "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
         },
         "signatures": [
           {
@@ -2073,8 +2073,8 @@
           "file": "crates/libtmux/src/tokio/window.rs",
           "line": 537,
           "repo": "libtmux/libtmux-rs",
-          "revision": "07cd2e5d68f8da675f491ebe736d175ea521f62f",
-          "extractedRevision": "07cd2e5d68f8da675f491ebe736d175ea521f62f"
+          "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+          "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
         },
         "signatures": [
           {
@@ -2094,8 +2094,8 @@
           "file": "crates/libtmux/src/tokio/window.rs",
           "line": 556,
           "repo": "libtmux/libtmux-rs",
-          "revision": "07cd2e5d68f8da675f491ebe736d175ea521f62f",
-          "extractedRevision": "07cd2e5d68f8da675f491ebe736d175ea521f62f"
+          "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+          "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
         },
         "signatures": [
           {
@@ -2114,8 +2114,8 @@
           "file": "crates/libtmux/src/tokio/window.rs",
           "line": 1357,
           "repo": "libtmux/libtmux-rs",
-          "revision": "07cd2e5d68f8da675f491ebe736d175ea521f62f",
-          "extractedRevision": "07cd2e5d68f8da675f491ebe736d175ea521f62f"
+          "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+          "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
         },
         "signatures": [],
         "slug": "libtmux-tokio-windowlink"
@@ -2131,8 +2131,8 @@
           "file": "crates/libtmux/src/tokio/window/link.rs",
           "line": 35,
           "repo": "libtmux/libtmux-rs",
-          "revision": "07cd2e5d68f8da675f491ebe736d175ea521f62f",
-          "extractedRevision": "07cd2e5d68f8da675f491ebe736d175ea521f62f"
+          "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+          "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
         },
         "signatures": [
           {
@@ -2152,8 +2152,8 @@
           "file": "crates/libtmux/src/tokio/window/navigation.rs",
           "line": 21,
           "repo": "libtmux/libtmux-rs",
-          "revision": "07cd2e5d68f8da675f491ebe736d175ea521f62f",
-          "extractedRevision": "07cd2e5d68f8da675f491ebe736d175ea521f62f"
+          "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+          "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
         },
         "signatures": [
           {
@@ -2173,8 +2173,8 @@
           "file": "crates/libtmux/src/tokio/window/navigation.rs",
           "line": 81,
           "repo": "libtmux/libtmux-rs",
-          "revision": "07cd2e5d68f8da675f491ebe736d175ea521f62f",
-          "extractedRevision": "07cd2e5d68f8da675f491ebe736d175ea521f62f"
+          "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+          "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
         },
         "signatures": [
           {
@@ -2194,8 +2194,8 @@
           "file": "crates/libtmux/src/tokio/window/navigation.rs",
           "line": 264,
           "repo": "libtmux/libtmux-rs",
-          "revision": "07cd2e5d68f8da675f491ebe736d175ea521f62f",
-          "extractedRevision": "07cd2e5d68f8da675f491ebe736d175ea521f62f"
+          "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+          "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
         },
         "signatures": [
           {
@@ -2214,8 +2214,8 @@
           "file": "crates/libtmux-core/src/target.rs",
           "line": 242,
           "repo": "libtmux/libtmux-rs",
-          "revision": "07cd2e5d68f8da675f491ebe736d175ea521f62f",
-          "extractedRevision": "07cd2e5d68f8da675f491ebe736d175ea521f62f"
+          "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+          "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db"
         },
         "signatures": [],
         "slug": "libtmux_core-paneid"
@@ -2229,8 +2229,8 @@
       },
       "send-keys": {
         "file": "crates/libtmux/examples/api_input.rs",
-        "sha256": "270eb801ec1be749b3f27e39b5e523a6f5ba01ceab640f5b650fd31c2cdaf0c6",
-        "code": "//! Send literal text and a named Enter key to a ready shell.\n\nuse std::error::Error;\nuse std::time::Duration;\n\nuse libtmux::tokio::{NewSession, PaneWait, Server};\n\ntype ExampleError = Box<dyn Error>;\n\nasync fn demonstrate(server: &Server) -> Result<(), ExampleError> {\n    let receipt = server\n        .new_session(NewSession::new(\"input\").command(\"env ENV=/dev/null PS1='api-ready> ' sh\"))\n        .await?;\n    let session = server.inspect_session(&receipt).await?;\n    let panes = session.panes().await?;\n    let pane = panes.first().ok_or(\"session has no pane\")?;\n    if pane\n        .wait_for_text(\"api-ready>\", Duration::from_secs(5))\n        .await?\n        != PaneWait::Arrived\n    {\n        return Err(\"shell prompt did not become ready\".into());\n    }\n    pane.send_keys(\"printf '\\\\nC-c is text\\\\n'\").await?;\n    pane.send_key_names([\"Enter\"]).await?;\n    if pane\n        .wait_until(Duration::from_secs(5), |lines| {\n            lines.iter().any(|line| line.as_bytes() == b\"C-c is text\")\n        })\n        .await?\n        != PaneWait::Arrived\n    {\n        return Err(\"submitted line did not appear\".into());\n    }\n    println!(\"input: C-c is text\");\n    Ok(())\n}\n\n#[tokio::main(flavor = \"current_thread\")]\nasync fn main() -> Result<(), ExampleError> {\n    Server::try_with_temporary(async |server| -> Result<(), ExampleError> {\n        tokio::time::timeout(Duration::from_secs(10), demonstrate(server))\n            .await\n            .map_err(|error| format!(\"example deadline: {error}\"))??;\n        Ok(())\n    })\n    .await?;\n    Ok(())\n}\n"
+        "sha256": "1f8c733f751395b26c71c5537fc89b06312e9a7195ecf7887bad340c321b36e6",
+        "code": "//! Send literal text and a named Enter key to a ready shell.\n\nuse std::error::Error;\nuse std::time::Duration;\n\nuse libtmux::tokio::{NewSession, PaneWait, Server};\n\ntype ExampleError = Box<dyn Error>;\n\nasync fn demonstrate(server: &Server) -> Result<(), ExampleError> {\n    let receipt = server\n        .new_session(NewSession::new(\"input\").command(\"env ENV=/dev/null PS1='api-ready> ' sh\"))\n        .await?;\n    let session = server.inspect_session(&receipt).await?;\n    let panes = session.panes().await?;\n    let pane = panes.first().ok_or(\"session has no pane\")?;\n    if pane\n        .wait_for_text(\"api-ready>\", Duration::from_secs(5))\n        .await?\n        != PaneWait::Arrived\n    {\n        return Err(\"shell prompt did not become ready\".into());\n    }\n    pane.send_keys(\"printf '\\\\nC-c is text\\\\n'\").await?;\n    pane.send_key_names([\"Enter\"]).await?;\n    if pane\n        .wait_until(Duration::from_secs(5), |lines| {\n            lines.iter().any(|line| line == \"C-c is text\")\n        })\n        .await?\n        != PaneWait::Arrived\n    {\n        return Err(\"submitted line did not appear\".into());\n    }\n    println!(\"input: C-c is text\");\n    Ok(())\n}\n\n#[tokio::main(flavor = \"current_thread\")]\nasync fn main() -> Result<(), ExampleError> {\n    Server::try_with_temporary(async |server| -> Result<(), ExampleError> {\n        tokio::time::timeout(Duration::from_secs(10), demonstrate(server))\n            .await\n            .map_err(|error| format!(\"example deadline: {error}\"))??;\n        Ok(())\n    })\n    .await?;\n    Ok(())\n}\n"
       }
     }
   },

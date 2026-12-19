@@ -29255,8 +29255,8 @@
           "wireName": "call_read_tools_batch",
           "source": {
             "repo": "libtmux/libtmux-rs",
-            "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-            "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+            "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+            "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
             "file": "crates/tmux-mcp/src/tools/contract.rs",
             "line": 1146
           },
@@ -30016,8 +30016,8 @@
           "wireName": "capture_pane",
           "source": {
             "repo": "libtmux/libtmux-rs",
-            "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-            "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+            "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+            "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
             "file": "crates/tmux-mcp/src/tools/inspect.rs",
             "line": 234
           },
@@ -30150,8 +30150,8 @@
           "wireName": "capture_since",
           "source": {
             "repo": "libtmux/libtmux-rs",
-            "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-            "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+            "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+            "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
             "file": "crates/tmux-mcp/src/tools/observe.rs",
             "line": 441
           },
@@ -30247,10 +30247,10 @@
           "wireName": "clear_pane_scrollback",
           "source": {
             "repo": "libtmux/libtmux-rs",
-            "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-            "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+            "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+            "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
             "file": "crates/tmux-mcp/src/tools/control.rs",
-            "line": 600
+            "line": 595
           },
           "description": "Discard a pane's retained scrollback. The visible screen stays intact. Delete tmux state; accepts no command payload.",
           "schemaStatus": "runtime",
@@ -30311,8 +30311,8 @@
           "wireName": "create_session",
           "source": {
             "repo": "libtmux/libtmux-rs",
-            "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-            "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+            "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+            "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
             "file": "crates/tmux-mcp/src/tools/control.rs",
             "line": 256
           },
@@ -30401,8 +30401,8 @@
           "wireName": "create_window",
           "source": {
             "repo": "libtmux/libtmux-rs",
-            "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-            "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+            "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+            "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
             "file": "crates/tmux-mcp/src/tools/contract.rs",
             "line": 928
           },
@@ -30574,8 +30574,8 @@
           "wireName": "find_pane_by_position",
           "source": {
             "repo": "libtmux/libtmux-rs",
-            "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-            "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+            "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+            "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
             "file": "crates/tmux-mcp/src/tools/contract.rs",
             "line": 609
           },
@@ -30696,8 +30696,8 @@
           "wireName": "get_pane_info",
           "source": {
             "repo": "libtmux/libtmux-rs",
-            "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-            "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+            "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+            "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
             "file": "crates/tmux-mcp/src/tools/contract.rs",
             "line": 593
           },
@@ -30813,8 +30813,8 @@
           "wireName": "get_server_info",
           "source": {
             "repo": "libtmux/libtmux-rs",
-            "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-            "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+            "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+            "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
             "file": "crates/tmux-mcp/src/tools/inspect.rs",
             "line": 188
           },
@@ -30973,8 +30973,8 @@
           "wireName": "get_session_info",
           "source": {
             "repo": "libtmux/libtmux-rs",
-            "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-            "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+            "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+            "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
             "file": "crates/tmux-mcp/src/tools/contract.rs",
             "line": 555
           },
@@ -31053,8 +31053,8 @@
           "wireName": "get_tmux_capabilities",
           "source": {
             "repo": "libtmux/libtmux-rs",
-            "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-            "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+            "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+            "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
             "file": "crates/tmux-mcp/src/tools/inspect.rs",
             "line": 110
           },
@@ -31241,8 +31241,8 @@
           "wireName": "get_tmux_variables",
           "source": {
             "repo": "libtmux/libtmux-rs",
-            "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-            "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+            "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+            "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
             "file": "crates/tmux-mcp/src/tools/contract.rs",
             "line": 652
           },
@@ -31323,8 +31323,8 @@
           "wireName": "get_window_info",
           "source": {
             "repo": "libtmux/libtmux-rs",
-            "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-            "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+            "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+            "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
             "file": "crates/tmux-mcp/src/tools/contract.rs",
             "line": 579
           },
@@ -31479,8 +31479,8 @@
           "wireName": "kill_pane",
           "source": {
             "repo": "libtmux/libtmux-rs",
-            "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-            "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+            "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+            "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
             "file": "crates/tmux-mcp/src/tools/control.rs",
             "line": 234
           },
@@ -31543,10 +31543,10 @@
           "wireName": "kill_session",
           "source": {
             "repo": "libtmux/libtmux-rs",
-            "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-            "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+            "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+            "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
             "file": "crates/tmux-mcp/src/tools/control.rs",
-            "line": 311
+            "line": 306
           },
           "description": "Kill a tmux session and everything in it. Delete tmux state; accepts no command payload.",
           "schemaStatus": "runtime",
@@ -31607,8 +31607,8 @@
           "wireName": "kill_window",
           "source": {
             "repo": "libtmux/libtmux-rs",
-            "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-            "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+            "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+            "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
             "file": "crates/tmux-mcp/src/tools/control.rs",
             "line": 214
           },
@@ -31671,8 +31671,8 @@
           "wireName": "list_panes",
           "source": {
             "repo": "libtmux/libtmux-rs",
-            "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-            "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+            "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+            "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
             "file": "crates/tmux-mcp/src/tools/inspect.rs",
             "line": 172
           },
@@ -31796,8 +31796,8 @@
           "wireName": "list_sessions",
           "source": {
             "repo": "libtmux/libtmux-rs",
-            "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-            "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+            "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+            "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
             "file": "crates/tmux-mcp/src/tools/inspect.rs",
             "line": 137
           },
@@ -31885,8 +31885,8 @@
           "wireName": "list_windows",
           "source": {
             "repo": "libtmux/libtmux-rs",
-            "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-            "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+            "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+            "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
             "file": "crates/tmux-mcp/src/tools/inspect.rs",
             "line": 152
           },
@@ -32048,8 +32048,8 @@
           "wireName": "move_window",
           "source": {
             "repo": "libtmux/libtmux-rs",
-            "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-            "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+            "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+            "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
             "file": "crates/tmux-mcp/src/tools/contract.rs",
             "line": 791
           },
@@ -32270,10 +32270,10 @@
           "wireName": "paste_text",
           "source": {
             "repo": "libtmux/libtmux-rs",
-            "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-            "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+            "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+            "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
             "file": "crates/tmux-mcp/src/tools/control.rs",
-            "line": 621
+            "line": 616
           },
           "description": "Put text into a pane through a tmux paste buffer. A program that supports bracketed paste can treat the text as one block. Optional Enter is appended to that same block. Empty text without Enter is a guarded buffer-free no-op. Paste targets only the named pane, even when synchronized input is enabled. A dead, input-disabled, mode-owned, terminal-attended, or inherited-caller target is refused before setup and again immediately before paste. The private buffer is deleted after setup, refusal, and paste outcomes; observations can still race with tmux. Text waits briefly ignore the echo of a submitted paste. Send input to a pane's program; a shell that receives it runs it with your user's permissions.",
           "schemaStatus": "runtime",
@@ -32350,8 +32350,8 @@
           "wireName": "rename_session",
           "source": {
             "repo": "libtmux/libtmux-rs",
-            "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-            "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+            "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+            "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
             "file": "crates/tmux-mcp/src/tools/contract.rs",
             "line": 713
           },
@@ -32437,8 +32437,8 @@
           "wireName": "rename_window",
           "source": {
             "repo": "libtmux/libtmux-rs",
-            "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-            "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+            "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+            "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
             "file": "crates/tmux-mcp/src/tools/contract.rs",
             "line": 745
           },
@@ -32600,10 +32600,10 @@
           "wireName": "resize_pane",
           "source": {
             "repo": "libtmux/libtmux-rs",
-            "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-            "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+            "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+            "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
             "file": "crates/tmux-mcp/src/tools/control.rs",
-            "line": 331
+            "line": 326
           },
           "description": "Move one edge of a pane by a number of rows or columns. Change tmux state; no client-supplied executable input.",
           "schemaStatus": "runtime",
@@ -32698,8 +32698,8 @@
           "wireName": "resize_window",
           "source": {
             "repo": "libtmux/libtmux-rs",
-            "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-            "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+            "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+            "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
             "file": "crates/tmux-mcp/src/tools/contract.rs",
             "line": 768
           },
@@ -32866,8 +32866,8 @@
           "wireName": "respawn_pane",
           "source": {
             "repo": "libtmux/libtmux-rs",
-            "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-            "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+            "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+            "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
             "file": "crates/tmux-mcp/src/tools/contract.rs",
             "line": 1021
           },
@@ -32989,8 +32989,8 @@
           "wireName": "run_shell_command",
           "source": {
             "repo": "libtmux/libtmux-rs",
-            "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-            "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+            "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+            "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
             "file": "crates/tmux-mcp/src/tools/observe.rs",
             "line": 215
           },
@@ -33139,8 +33139,8 @@
           "wireName": "search_panes",
           "source": {
             "repo": "libtmux/libtmux-rs",
-            "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-            "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+            "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+            "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
             "file": "crates/tmux-mcp/src/tools/inspect.rs",
             "line": 379
           },
@@ -33279,10 +33279,10 @@
           "wireName": "select_layout",
           "source": {
             "repo": "libtmux/libtmux-rs",
-            "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-            "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+            "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+            "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
             "file": "crates/tmux-mcp/src/tools/control.rs",
-            "line": 567
+            "line": 562
           },
           "description": "Rearrange a window's panes using a saved tmux layout or a named layout and its unique abbreviation. Names follow the running daemon's version; mirrored main layouts require tmux 3.5. Invalid syntax is refused before window lookup. Return the saved layout tmux actually applied. Change tmux state; no client-supplied executable input.",
           "schemaStatus": "runtime",
@@ -33353,10 +33353,10 @@
           "wireName": "select_pane",
           "source": {
             "repo": "libtmux/libtmux-rs",
-            "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-            "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+            "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+            "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
             "file": "crates/tmux-mcp/src/tools/control.rs",
-            "line": 398
+            "line": 393
           },
           "description": "Select a pane, making it its window's active pane. Give a direction to move relative to it instead: up, down, left, and right follow the layout, last returns to the previously active pane, and next and previous step through the window in order. Change tmux state; no client-supplied executable input.",
           "schemaStatus": "runtime",
@@ -33495,10 +33495,10 @@
           "wireName": "select_window",
           "source": {
             "repo": "libtmux/libtmux-rs",
-            "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-            "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+            "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+            "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
             "file": "crates/tmux-mcp/src/tools/control.rs",
-            "line": 485
+            "line": 480
           },
           "description": "Select the exact window link returned by list_windows, making it its session's active window. Withdrawn or reindexed links are refused. Give a direction to move relative to it instead: next and previous step through the session in index order, and last returns to the previously active window. Change tmux state; no client-supplied executable input.",
           "schemaStatus": "runtime",
@@ -33741,10 +33741,10 @@
           "wireName": "send_keys",
           "source": {
             "repo": "libtmux/libtmux-rs",
-            "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-            "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+            "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+            "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
             "file": "crates/tmux-mcp/src/tools/control.rs",
-            "line": 368
+            "line": 363
           },
           "description": "Type text into a pane, press named keys in it, or both. `text` is sent literally, so C-c in it types those three characters. Use `keys` for anything without a character of its own -- C-c to interrupt a running command, Escape, Up, C-d -- which are tmux key names and are interpreted. Text, keys, and optional Enter keep that order in one tmux dispatch. Before input, the configured synchronized-pane cohort is observed; a dead, input-disabled, mode-owned, terminal-attended, or inherited-caller member refuses the whole call. While this server has a command running in the pane, only C-c or C-\\ sent alone can pass its reservation. Returned pane IDs describe configured membership. Delivery can race with changes to the pane. Text waits briefly ignore the echo of a submitted line unless an unrecognized key made the line uncertain. Send input to a pane's program; a shell that receives it runs it with your user's permissions.",
           "schemaStatus": "runtime",
@@ -33835,8 +33835,8 @@
           "wireName": "send_keys_batch",
           "source": {
             "repo": "libtmux/libtmux-rs",
-            "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-            "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+            "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+            "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
             "file": "crates/tmux-mcp/src/tools/contract.rs",
             "line": 1079
           },
@@ -34056,8 +34056,8 @@
           "wireName": "set_history_limit",
           "source": {
             "repo": "libtmux/libtmux-rs",
-            "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-            "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+            "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+            "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
             "file": "crates/tmux-mcp/src/tools/contract.rs",
             "line": 896
           },
@@ -34139,8 +34139,8 @@
           "wireName": "set_mouse_enabled",
           "source": {
             "repo": "libtmux/libtmux-rs",
-            "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-            "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+            "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+            "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
             "file": "crates/tmux-mcp/src/tools/contract.rs",
             "line": 865
           },
@@ -34220,8 +34220,8 @@
           "wireName": "set_pane_title",
           "source": {
             "repo": "libtmux/libtmux-rs",
-            "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-            "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+            "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+            "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
             "file": "crates/tmux-mcp/src/tools/contract.rs",
             "line": 842
           },
@@ -34344,8 +34344,8 @@
           "wireName": "set_synchronize_panes",
           "source": {
             "repo": "libtmux/libtmux-rs",
-            "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-            "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+            "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+            "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
             "file": "crates/tmux-mcp/src/tools/contract.rs",
             "line": 1046
           },
@@ -34423,8 +34423,8 @@
           "wireName": "show_environment",
           "source": {
             "repo": "libtmux/libtmux-rs",
-            "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-            "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+            "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+            "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
             "file": "crates/tmux-mcp/src/tools/inspect.rs",
             "line": 545
           },
@@ -34546,8 +34546,8 @@
           "wireName": "show_hooks",
           "source": {
             "repo": "libtmux/libtmux-rs",
-            "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-            "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+            "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+            "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
             "file": "crates/tmux-mcp/src/tools/inspect.rs",
             "line": 595
           },
@@ -34642,8 +34642,8 @@
           "wireName": "show_option",
           "source": {
             "repo": "libtmux/libtmux-rs",
-            "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-            "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+            "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+            "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
             "file": "crates/tmux-mcp/src/tools/inspect.rs",
             "line": 492
           },
@@ -34748,10 +34748,10 @@
           "wireName": "signal_channel",
           "source": {
             "repo": "libtmux/libtmux-rs",
-            "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-            "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+            "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+            "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
             "file": "crates/tmux-mcp/src/tools/control.rs",
-            "line": 751
+            "line": 746
           },
           "description": "Signal a tmux wait-for channel, releasing every current waiter. With no waiter, one signal is latched; signalling the same channel again clears that latch. Change tmux state; no client-supplied executable input.",
           "schemaStatus": "runtime",
@@ -34812,8 +34812,8 @@
           "wireName": "snapshot_pane",
           "source": {
             "repo": "libtmux/libtmux-rs",
-            "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-            "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+            "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+            "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
             "file": "crates/tmux-mcp/src/tools/inspect.rs",
             "line": 295
           },
@@ -35031,8 +35031,8 @@
           "wireName": "split_window",
           "source": {
             "repo": "libtmux/libtmux-rs",
-            "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-            "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+            "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+            "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
             "file": "crates/tmux-mcp/src/tools/contract.rs",
             "line": 965
           },
@@ -35187,8 +35187,8 @@
           "wireName": "swap_pane",
           "source": {
             "repo": "libtmux/libtmux-rs",
-            "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-            "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+            "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+            "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
             "file": "crates/tmux-mcp/src/tools/contract.rs",
             "line": 818
           },
@@ -35309,8 +35309,8 @@
           "wireName": "wait_for_channel",
           "source": {
             "repo": "libtmux/libtmux-rs",
-            "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-            "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+            "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+            "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
             "file": "crates/tmux-mcp/src/tools/observe.rs",
             "line": 496
           },
@@ -35395,8 +35395,8 @@
           "wireName": "wait_for_text",
           "source": {
             "repo": "libtmux/libtmux-rs",
-            "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-            "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+            "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+            "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
             "file": "crates/tmux-mcp/src/tools/observe.rs",
             "line": 350
           },
@@ -35580,8 +35580,8 @@
       "selectable": true,
       "source": "crates/tmux-mcp/src/tools",
       "repo": "libtmux/libtmux-rs",
-      "revision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
-      "extractedRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+      "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+      "extractedRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
       "selection": {
         "LIBTMUX_TOOLSETS": "inspect,manage,execute,teardown"
       },
@@ -35603,7 +35603,7 @@
         "resourceTemplates": [],
         "serverInfo": {
           "name": "tmux-mcp",
-          "version": "0.4.7"
+          "version": "0.4.8"
         }
       }
     },

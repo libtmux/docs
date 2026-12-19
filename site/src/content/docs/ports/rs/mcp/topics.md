@@ -53,4 +53,4 @@ The server exposes the static `tmux://capabilities` resource. Read live
 hierarchy and terminal state through tools. The current surface has no
 workflow prompts or dynamic resource templates.
 
-[Configuration and lifecycle contract](https://github.com/libtmux/libtmux-rs/blob/00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60/crates/tmux-mcp/README.md).
+[Configuration and lifecycle contract](https://github.com/libtmux/libtmux-rs/blob/7927ba91d7566a7613fa2910993ac7a46c9f73db/crates/tmux-mcp/README.md).

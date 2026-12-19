@@ -15862,7 +15862,7 @@
         "libtmux::tokio::Server"
       ],
       "sourceRepository": "libtmux/libtmux-rs",
-      "sourceRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+      "sourceRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
       "sourceFile": "crates/libtmux/examples/api_construction.rs",
       "files": [
         {
@@ -15870,8 +15870,8 @@
           "path": "src/main.rs",
           "sourceFile": "crates/libtmux/examples/api_construction.rs",
           "block": 2,
-          "sha256": "06f57fff0fa2782b4f1a2ddc1c849954f87362c3b3c820a2640a6676b4964b03",
-          "clipboardSha256": "80b5652b087eaf5aa38cc23c0212c495a1efb1cc5fcb528eef698bf514bd40aa"
+          "sha256": "9d95c551352b2fa9eb27d6136bc68a6020146969627888ac75d8ec8b461fe42c",
+          "clipboardSha256": "cd04bceda9de2063f2b3eb746dd1860a1ec960ad71d125ff7d7b0cee49fc364c"
         }
       ],
       "consoleBlocks": [
@@ -15879,7 +15879,7 @@
         3
       ],
       "shellRecipe": [
-        "cargo init --name libtmux-tokio-api-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 libtmux --no-default-features --features tokio,query &&\n  cargo add tempfile@3.20 &&\n  cargo add tokio@1.40 --features macros,rt,time",
+        "cargo init --name libtmux-tokio-api-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 7927ba91d7566a7613fa2910993ac7a46c9f73db libtmux --no-default-features --features tokio,query &&\n  cargo add tempfile@3.20 &&\n  cargo add tokio@1.40 --features macros,rt,time",
         "cargo run --quiet"
       ],
       "expectedOutputs": [
@@ -15893,7 +15893,7 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 from its Git repository on 2026-12-18. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
+      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 7927ba91d7566a7613fa2910993ac7a46c9f73db from its Git repository on 2026-12-19. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
     },
     {
       "port": "rs",
@@ -15905,7 +15905,7 @@
         "libtmux::tokio::Server::builder"
       ],
       "sourceRepository": "libtmux/libtmux-rs",
-      "sourceRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+      "sourceRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
       "sourceFile": "crates/libtmux/examples/api_construction.rs",
       "files": [
         {
@@ -15913,8 +15913,8 @@
           "path": "src/main.rs",
           "sourceFile": "crates/libtmux/examples/api_construction.rs",
           "block": 2,
-          "sha256": "06f57fff0fa2782b4f1a2ddc1c849954f87362c3b3c820a2640a6676b4964b03",
-          "clipboardSha256": "80b5652b087eaf5aa38cc23c0212c495a1efb1cc5fcb528eef698bf514bd40aa"
+          "sha256": "9d95c551352b2fa9eb27d6136bc68a6020146969627888ac75d8ec8b461fe42c",
+          "clipboardSha256": "cd04bceda9de2063f2b3eb746dd1860a1ec960ad71d125ff7d7b0cee49fc364c"
         }
       ],
       "consoleBlocks": [
@@ -15922,7 +15922,7 @@
         3
       ],
       "shellRecipe": [
-        "cargo init --name libtmux-tokio-api-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 libtmux --no-default-features --features tokio,query &&\n  cargo add tempfile@3.20 &&\n  cargo add tokio@1.40 --features macros,rt,time",
+        "cargo init --name libtmux-tokio-api-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 7927ba91d7566a7613fa2910993ac7a46c9f73db libtmux --no-default-features --features tokio,query &&\n  cargo add tempfile@3.20 &&\n  cargo add tokio@1.40 --features macros,rt,time",
         "cargo run --quiet"
       ],
       "expectedOutputs": [
@@ -15936,7 +15936,7 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 from its Git repository on 2026-12-18. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
+      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 7927ba91d7566a7613fa2910993ac7a46c9f73db from its Git repository on 2026-12-19. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
     },
     {
       "port": "rs",
@@ -15948,7 +15948,7 @@
         "libtmux::tokio::ServerBuilder::socket_path"
       ],
       "sourceRepository": "libtmux/libtmux-rs",
-      "sourceRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+      "sourceRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
       "sourceFile": "crates/libtmux/examples/api_construction.rs",
       "files": [
         {
@@ -15956,8 +15956,8 @@
           "path": "src/main.rs",
           "sourceFile": "crates/libtmux/examples/api_construction.rs",
           "block": 2,
-          "sha256": "06f57fff0fa2782b4f1a2ddc1c849954f87362c3b3c820a2640a6676b4964b03",
-          "clipboardSha256": "80b5652b087eaf5aa38cc23c0212c495a1efb1cc5fcb528eef698bf514bd40aa"
+          "sha256": "9d95c551352b2fa9eb27d6136bc68a6020146969627888ac75d8ec8b461fe42c",
+          "clipboardSha256": "cd04bceda9de2063f2b3eb746dd1860a1ec960ad71d125ff7d7b0cee49fc364c"
         }
       ],
       "consoleBlocks": [
@@ -15965,7 +15965,7 @@
         3
       ],
       "shellRecipe": [
-        "cargo init --name libtmux-tokio-api-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 libtmux --no-default-features --features tokio,query &&\n  cargo add tempfile@3.20 &&\n  cargo add tokio@1.40 --features macros,rt,time",
+        "cargo init --name libtmux-tokio-api-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 7927ba91d7566a7613fa2910993ac7a46c9f73db libtmux --no-default-features --features tokio,query &&\n  cargo add tempfile@3.20 &&\n  cargo add tokio@1.40 --features macros,rt,time",
         "cargo run --quiet"
       ],
       "expectedOutputs": [
@@ -15979,7 +15979,7 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 from its Git repository on 2026-12-18. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
+      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 7927ba91d7566a7613fa2910993ac7a46c9f73db from its Git repository on 2026-12-19. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
     },
     {
       "port": "rs",
@@ -15991,7 +15991,7 @@
         "libtmux::tokio::ServerBuilder::config_file"
       ],
       "sourceRepository": "libtmux/libtmux-rs",
-      "sourceRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+      "sourceRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
       "sourceFile": "crates/libtmux/examples/api_construction.rs",
       "files": [
         {
@@ -15999,8 +15999,8 @@
           "path": "src/main.rs",
           "sourceFile": "crates/libtmux/examples/api_construction.rs",
           "block": 2,
-          "sha256": "06f57fff0fa2782b4f1a2ddc1c849954f87362c3b3c820a2640a6676b4964b03",
-          "clipboardSha256": "80b5652b087eaf5aa38cc23c0212c495a1efb1cc5fcb528eef698bf514bd40aa"
+          "sha256": "9d95c551352b2fa9eb27d6136bc68a6020146969627888ac75d8ec8b461fe42c",
+          "clipboardSha256": "cd04bceda9de2063f2b3eb746dd1860a1ec960ad71d125ff7d7b0cee49fc364c"
         }
       ],
       "consoleBlocks": [
@@ -16008,7 +16008,7 @@
         3
       ],
       "shellRecipe": [
-        "cargo init --name libtmux-tokio-api-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 libtmux --no-default-features --features tokio,query &&\n  cargo add tempfile@3.20 &&\n  cargo add tokio@1.40 --features macros,rt,time",
+        "cargo init --name libtmux-tokio-api-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 7927ba91d7566a7613fa2910993ac7a46c9f73db libtmux --no-default-features --features tokio,query &&\n  cargo add tempfile@3.20 &&\n  cargo add tokio@1.40 --features macros,rt,time",
         "cargo run --quiet"
       ],
       "expectedOutputs": [
@@ -16022,7 +16022,7 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 from its Git repository on 2026-12-18. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
+      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 7927ba91d7566a7613fa2910993ac7a46c9f73db from its Git repository on 2026-12-19. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
     },
     {
       "port": "rs",
@@ -16034,7 +16034,7 @@
         "libtmux::tokio::ServerBuilder::default_timeout"
       ],
       "sourceRepository": "libtmux/libtmux-rs",
-      "sourceRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+      "sourceRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
       "sourceFile": "crates/libtmux/examples/api_construction.rs",
       "files": [
         {
@@ -16042,8 +16042,8 @@
           "path": "src/main.rs",
           "sourceFile": "crates/libtmux/examples/api_construction.rs",
           "block": 2,
-          "sha256": "06f57fff0fa2782b4f1a2ddc1c849954f87362c3b3c820a2640a6676b4964b03",
-          "clipboardSha256": "80b5652b087eaf5aa38cc23c0212c495a1efb1cc5fcb528eef698bf514bd40aa"
+          "sha256": "9d95c551352b2fa9eb27d6136bc68a6020146969627888ac75d8ec8b461fe42c",
+          "clipboardSha256": "cd04bceda9de2063f2b3eb746dd1860a1ec960ad71d125ff7d7b0cee49fc364c"
         }
       ],
       "consoleBlocks": [
@@ -16051,7 +16051,7 @@
         3
       ],
       "shellRecipe": [
-        "cargo init --name libtmux-tokio-api-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 libtmux --no-default-features --features tokio,query &&\n  cargo add tempfile@3.20 &&\n  cargo add tokio@1.40 --features macros,rt,time",
+        "cargo init --name libtmux-tokio-api-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 7927ba91d7566a7613fa2910993ac7a46c9f73db libtmux --no-default-features --features tokio,query &&\n  cargo add tempfile@3.20 &&\n  cargo add tokio@1.40 --features macros,rt,time",
         "cargo run --quiet"
       ],
       "expectedOutputs": [
@@ -16065,7 +16065,7 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 from its Git repository on 2026-12-18. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
+      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 7927ba91d7566a7613fa2910993ac7a46c9f73db from its Git repository on 2026-12-19. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
     },
     {
       "port": "rs",
@@ -16077,7 +16077,7 @@
         "libtmux::tokio::ServerBuilder::build"
       ],
       "sourceRepository": "libtmux/libtmux-rs",
-      "sourceRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+      "sourceRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
       "sourceFile": "crates/libtmux/examples/api_construction.rs",
       "files": [
         {
@@ -16085,8 +16085,8 @@
           "path": "src/main.rs",
           "sourceFile": "crates/libtmux/examples/api_construction.rs",
           "block": 2,
-          "sha256": "06f57fff0fa2782b4f1a2ddc1c849954f87362c3b3c820a2640a6676b4964b03",
-          "clipboardSha256": "80b5652b087eaf5aa38cc23c0212c495a1efb1cc5fcb528eef698bf514bd40aa"
+          "sha256": "9d95c551352b2fa9eb27d6136bc68a6020146969627888ac75d8ec8b461fe42c",
+          "clipboardSha256": "cd04bceda9de2063f2b3eb746dd1860a1ec960ad71d125ff7d7b0cee49fc364c"
         }
       ],
       "consoleBlocks": [
@@ -16094,7 +16094,7 @@
         3
       ],
       "shellRecipe": [
-        "cargo init --name libtmux-tokio-api-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 libtmux --no-default-features --features tokio,query &&\n  cargo add tempfile@3.20 &&\n  cargo add tokio@1.40 --features macros,rt,time",
+        "cargo init --name libtmux-tokio-api-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 7927ba91d7566a7613fa2910993ac7a46c9f73db libtmux --no-default-features --features tokio,query &&\n  cargo add tempfile@3.20 &&\n  cargo add tokio@1.40 --features macros,rt,time",
         "cargo run --quiet"
       ],
       "expectedOutputs": [
@@ -16108,7 +16108,7 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 from its Git repository on 2026-12-18. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
+      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 7927ba91d7566a7613fa2910993ac7a46c9f73db from its Git repository on 2026-12-19. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
     },
     {
       "port": "rs",
@@ -16120,7 +16120,7 @@
         "libtmux::tokio::Server::daemon_capabilities"
       ],
       "sourceRepository": "libtmux/libtmux-rs",
-      "sourceRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+      "sourceRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
       "sourceFile": "crates/libtmux/examples/api_construction.rs",
       "files": [
         {
@@ -16128,8 +16128,8 @@
           "path": "src/main.rs",
           "sourceFile": "crates/libtmux/examples/api_construction.rs",
           "block": 2,
-          "sha256": "06f57fff0fa2782b4f1a2ddc1c849954f87362c3b3c820a2640a6676b4964b03",
-          "clipboardSha256": "80b5652b087eaf5aa38cc23c0212c495a1efb1cc5fcb528eef698bf514bd40aa"
+          "sha256": "9d95c551352b2fa9eb27d6136bc68a6020146969627888ac75d8ec8b461fe42c",
+          "clipboardSha256": "cd04bceda9de2063f2b3eb746dd1860a1ec960ad71d125ff7d7b0cee49fc364c"
         }
       ],
       "consoleBlocks": [
@@ -16137,7 +16137,7 @@
         3
       ],
       "shellRecipe": [
-        "cargo init --name libtmux-tokio-api-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 libtmux --no-default-features --features tokio,query &&\n  cargo add tempfile@3.20 &&\n  cargo add tokio@1.40 --features macros,rt,time",
+        "cargo init --name libtmux-tokio-api-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 7927ba91d7566a7613fa2910993ac7a46c9f73db libtmux --no-default-features --features tokio,query &&\n  cargo add tempfile@3.20 &&\n  cargo add tokio@1.40 --features macros,rt,time",
         "cargo run --quiet"
       ],
       "expectedOutputs": [
@@ -16151,7 +16151,7 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 from its Git repository on 2026-12-18. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
+      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 7927ba91d7566a7613fa2910993ac7a46c9f73db from its Git repository on 2026-12-19. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
     },
     {
       "port": "rs",
@@ -16163,7 +16163,7 @@
         "libtmux_core::DaemonCapabilities"
       ],
       "sourceRepository": "libtmux/libtmux-rs",
-      "sourceRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+      "sourceRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
       "sourceFile": "crates/libtmux/examples/api_construction.rs",
       "files": [
         {
@@ -16171,8 +16171,8 @@
           "path": "src/main.rs",
           "sourceFile": "crates/libtmux/examples/api_construction.rs",
           "block": 2,
-          "sha256": "06f57fff0fa2782b4f1a2ddc1c849954f87362c3b3c820a2640a6676b4964b03",
-          "clipboardSha256": "80b5652b087eaf5aa38cc23c0212c495a1efb1cc5fcb528eef698bf514bd40aa"
+          "sha256": "9d95c551352b2fa9eb27d6136bc68a6020146969627888ac75d8ec8b461fe42c",
+          "clipboardSha256": "cd04bceda9de2063f2b3eb746dd1860a1ec960ad71d125ff7d7b0cee49fc364c"
         }
       ],
       "consoleBlocks": [
@@ -16180,7 +16180,7 @@
         3
       ],
       "shellRecipe": [
-        "cargo init --name libtmux-tokio-api-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 libtmux --no-default-features --features tokio,query &&\n  cargo add tempfile@3.20 &&\n  cargo add tokio@1.40 --features macros,rt,time",
+        "cargo init --name libtmux-tokio-api-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 7927ba91d7566a7613fa2910993ac7a46c9f73db libtmux --no-default-features --features tokio,query &&\n  cargo add tempfile@3.20 &&\n  cargo add tokio@1.40 --features macros,rt,time",
         "cargo run --quiet"
       ],
       "expectedOutputs": [
@@ -16194,7 +16194,7 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 from its Git repository on 2026-12-18. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
+      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 7927ba91d7566a7613fa2910993ac7a46c9f73db from its Git repository on 2026-12-19. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
     },
     {
       "port": "rs",
@@ -16206,7 +16206,7 @@
         "libtmux_core::DaemonCapabilities::feature"
       ],
       "sourceRepository": "libtmux/libtmux-rs",
-      "sourceRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+      "sourceRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
       "sourceFile": "crates/libtmux/examples/api_construction.rs",
       "files": [
         {
@@ -16214,8 +16214,8 @@
           "path": "src/main.rs",
           "sourceFile": "crates/libtmux/examples/api_construction.rs",
           "block": 1,
-          "sha256": "06f57fff0fa2782b4f1a2ddc1c849954f87362c3b3c820a2640a6676b4964b03",
-          "clipboardSha256": "80b5652b087eaf5aa38cc23c0212c495a1efb1cc5fcb528eef698bf514bd40aa"
+          "sha256": "9d95c551352b2fa9eb27d6136bc68a6020146969627888ac75d8ec8b461fe42c",
+          "clipboardSha256": "cd04bceda9de2063f2b3eb746dd1860a1ec960ad71d125ff7d7b0cee49fc364c"
         }
       ],
       "consoleBlocks": [
@@ -16223,7 +16223,7 @@
         2
       ],
       "shellRecipe": [
-        "cargo init --name libtmux-tokio-api-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 libtmux --no-default-features --features tokio,query &&\n  cargo add tempfile@3.20 &&\n  cargo add tokio@1.40 --features macros,rt,time",
+        "cargo init --name libtmux-tokio-api-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 7927ba91d7566a7613fa2910993ac7a46c9f73db libtmux --no-default-features --features tokio,query &&\n  cargo add tempfile@3.20 &&\n  cargo add tokio@1.40 --features macros,rt,time",
         "cargo run --quiet"
       ],
       "expectedOutputs": [
@@ -16237,7 +16237,7 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 from its Git repository on 2026-12-18. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
+      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 7927ba91d7566a7613fa2910993ac7a46c9f73db from its Git repository on 2026-12-19. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
     },
     {
       "port": "rs",
@@ -16249,7 +16249,7 @@
         "libtmux_core::CapabilitySupport"
       ],
       "sourceRepository": "libtmux/libtmux-rs",
-      "sourceRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+      "sourceRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
       "sourceFile": "crates/libtmux/examples/api_construction.rs",
       "files": [
         {
@@ -16257,8 +16257,8 @@
           "path": "src/main.rs",
           "sourceFile": "crates/libtmux/examples/api_construction.rs",
           "block": 2,
-          "sha256": "06f57fff0fa2782b4f1a2ddc1c849954f87362c3b3c820a2640a6676b4964b03",
-          "clipboardSha256": "80b5652b087eaf5aa38cc23c0212c495a1efb1cc5fcb528eef698bf514bd40aa"
+          "sha256": "9d95c551352b2fa9eb27d6136bc68a6020146969627888ac75d8ec8b461fe42c",
+          "clipboardSha256": "cd04bceda9de2063f2b3eb746dd1860a1ec960ad71d125ff7d7b0cee49fc364c"
         }
       ],
       "consoleBlocks": [
@@ -16266,7 +16266,7 @@
         3
       ],
       "shellRecipe": [
-        "cargo init --name libtmux-tokio-api-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 libtmux --no-default-features --features tokio,query &&\n  cargo add tempfile@3.20 &&\n  cargo add tokio@1.40 --features macros,rt,time",
+        "cargo init --name libtmux-tokio-api-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 7927ba91d7566a7613fa2910993ac7a46c9f73db libtmux --no-default-features --features tokio,query &&\n  cargo add tempfile@3.20 &&\n  cargo add tokio@1.40 --features macros,rt,time",
         "cargo run --quiet"
       ],
       "expectedOutputs": [
@@ -16280,7 +16280,7 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 from its Git repository on 2026-12-18. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
+      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 7927ba91d7566a7613fa2910993ac7a46c9f73db from its Git repository on 2026-12-19. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
     },
     {
       "port": "rs",
@@ -16292,7 +16292,7 @@
         "libtmux::tokio::Server::sessions"
       ],
       "sourceRepository": "libtmux/libtmux-rs",
-      "sourceRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+      "sourceRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
       "sourceFile": "crates/libtmux/examples/api_listings.rs",
       "files": [
         {
@@ -16309,7 +16309,7 @@
         3
       ],
       "shellRecipe": [
-        "cargo init --name libtmux-tokio-api-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 libtmux --no-default-features --features tokio,query &&\n  cargo add tempfile@3.20 &&\n  cargo add tokio@1.40 --features macros,rt,time",
+        "cargo init --name libtmux-tokio-api-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 7927ba91d7566a7613fa2910993ac7a46c9f73db libtmux --no-default-features --features tokio,query &&\n  cargo add tempfile@3.20 &&\n  cargo add tokio@1.40 --features macros,rt,time",
         "cargo run --quiet"
       ],
       "expectedOutputs": [
@@ -16323,7 +16323,7 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 from its Git repository on 2026-12-18. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
+      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 7927ba91d7566a7613fa2910993ac7a46c9f73db from its Git repository on 2026-12-19. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
     },
     {
       "port": "rs",
@@ -16335,7 +16335,7 @@
         "libtmux::tokio::Server::windows"
       ],
       "sourceRepository": "libtmux/libtmux-rs",
-      "sourceRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+      "sourceRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
       "sourceFile": "crates/libtmux/examples/api_listings.rs",
       "files": [
         {
@@ -16352,7 +16352,7 @@
         2
       ],
       "shellRecipe": [
-        "cargo init --name libtmux-tokio-api-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 libtmux --no-default-features --features tokio,query &&\n  cargo add tempfile@3.20 &&\n  cargo add tokio@1.40 --features macros,rt,time",
+        "cargo init --name libtmux-tokio-api-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 7927ba91d7566a7613fa2910993ac7a46c9f73db libtmux --no-default-features --features tokio,query &&\n  cargo add tempfile@3.20 &&\n  cargo add tokio@1.40 --features macros,rt,time",
         "cargo run --quiet"
       ],
       "expectedOutputs": [
@@ -16366,7 +16366,7 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 from its Git repository on 2026-12-18. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
+      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 7927ba91d7566a7613fa2910993ac7a46c9f73db from its Git repository on 2026-12-19. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
     },
     {
       "port": "rs",
@@ -16378,7 +16378,7 @@
         "libtmux::tokio::Server::panes"
       ],
       "sourceRepository": "libtmux/libtmux-rs",
-      "sourceRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+      "sourceRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
       "sourceFile": "crates/libtmux/examples/api_listings.rs",
       "files": [
         {
@@ -16395,7 +16395,7 @@
         2
       ],
       "shellRecipe": [
-        "cargo init --name libtmux-tokio-api-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 libtmux --no-default-features --features tokio,query &&\n  cargo add tempfile@3.20 &&\n  cargo add tokio@1.40 --features macros,rt,time",
+        "cargo init --name libtmux-tokio-api-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 7927ba91d7566a7613fa2910993ac7a46c9f73db libtmux --no-default-features --features tokio,query &&\n  cargo add tempfile@3.20 &&\n  cargo add tokio@1.40 --features macros,rt,time",
         "cargo run --quiet"
       ],
       "expectedOutputs": [
@@ -16409,7 +16409,7 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 from its Git repository on 2026-12-18. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
+      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 7927ba91d7566a7613fa2910993ac7a46c9f73db from its Git repository on 2026-12-19. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
     },
     {
       "port": "rs",
@@ -16421,7 +16421,7 @@
         "libtmux::tokio::Server::hierarchy"
       ],
       "sourceRepository": "libtmux/libtmux-rs",
-      "sourceRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+      "sourceRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
       "sourceFile": "crates/libtmux/examples/api_listings.rs",
       "files": [
         {
@@ -16438,7 +16438,7 @@
         2
       ],
       "shellRecipe": [
-        "cargo init --name libtmux-tokio-api-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 libtmux --no-default-features --features tokio,query &&\n  cargo add tempfile@3.20 &&\n  cargo add tokio@1.40 --features macros,rt,time",
+        "cargo init --name libtmux-tokio-api-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 7927ba91d7566a7613fa2910993ac7a46c9f73db libtmux --no-default-features --features tokio,query &&\n  cargo add tempfile@3.20 &&\n  cargo add tokio@1.40 --features macros,rt,time",
         "cargo run --quiet"
       ],
       "expectedOutputs": [
@@ -16452,7 +16452,7 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 from its Git repository on 2026-12-18. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
+      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 7927ba91d7566a7613fa2910993ac7a46c9f73db from its Git repository on 2026-12-19. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
     },
     {
       "port": "rs",
@@ -16464,7 +16464,7 @@
         "libtmux::tokio::Session::windows"
       ],
       "sourceRepository": "libtmux/libtmux-rs",
-      "sourceRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+      "sourceRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
       "sourceFile": "crates/libtmux/examples/api_listings.rs",
       "files": [
         {
@@ -16481,7 +16481,7 @@
         2
       ],
       "shellRecipe": [
-        "cargo init --name libtmux-tokio-api-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 libtmux --no-default-features --features tokio,query &&\n  cargo add tempfile@3.20 &&\n  cargo add tokio@1.40 --features macros,rt,time",
+        "cargo init --name libtmux-tokio-api-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 7927ba91d7566a7613fa2910993ac7a46c9f73db libtmux --no-default-features --features tokio,query &&\n  cargo add tempfile@3.20 &&\n  cargo add tokio@1.40 --features macros,rt,time",
         "cargo run --quiet"
       ],
       "expectedOutputs": [
@@ -16495,7 +16495,7 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 from its Git repository on 2026-12-18. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
+      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 7927ba91d7566a7613fa2910993ac7a46c9f73db from its Git repository on 2026-12-19. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
     },
     {
       "port": "rs",
@@ -16507,7 +16507,7 @@
         "libtmux::tokio::Session::panes"
       ],
       "sourceRepository": "libtmux/libtmux-rs",
-      "sourceRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+      "sourceRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
       "sourceFile": "crates/libtmux/examples/api_listings.rs",
       "files": [
         {
@@ -16524,7 +16524,7 @@
         2
       ],
       "shellRecipe": [
-        "cargo init --name libtmux-tokio-api-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 libtmux --no-default-features --features tokio,query &&\n  cargo add tempfile@3.20 &&\n  cargo add tokio@1.40 --features macros,rt,time",
+        "cargo init --name libtmux-tokio-api-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 7927ba91d7566a7613fa2910993ac7a46c9f73db libtmux --no-default-features --features tokio,query &&\n  cargo add tempfile@3.20 &&\n  cargo add tokio@1.40 --features macros,rt,time",
         "cargo run --quiet"
       ],
       "expectedOutputs": [
@@ -16538,7 +16538,7 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 from its Git repository on 2026-12-18. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
+      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 7927ba91d7566a7613fa2910993ac7a46c9f73db from its Git repository on 2026-12-19. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
     },
     {
       "port": "rs",
@@ -16550,7 +16550,7 @@
         "libtmux::tokio::Window::panes"
       ],
       "sourceRepository": "libtmux/libtmux-rs",
-      "sourceRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+      "sourceRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
       "sourceFile": "crates/libtmux/examples/api_listings.rs",
       "files": [
         {
@@ -16567,7 +16567,7 @@
         2
       ],
       "shellRecipe": [
-        "cargo init --name libtmux-tokio-api-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 libtmux --no-default-features --features tokio,query &&\n  cargo add tempfile@3.20 &&\n  cargo add tokio@1.40 --features macros,rt,time",
+        "cargo init --name libtmux-tokio-api-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 7927ba91d7566a7613fa2910993ac7a46c9f73db libtmux --no-default-features --features tokio,query &&\n  cargo add tempfile@3.20 &&\n  cargo add tokio@1.40 --features macros,rt,time",
         "cargo run --quiet"
       ],
       "expectedOutputs": [
@@ -16581,7 +16581,7 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 from its Git repository on 2026-12-18. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
+      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 7927ba91d7566a7613fa2910993ac7a46c9f73db from its Git repository on 2026-12-19. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
     },
     {
       "port": "rs",
@@ -16593,7 +16593,7 @@
         "libtmux::tokio::Server::new_session"
       ],
       "sourceRepository": "libtmux/libtmux-rs",
-      "sourceRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+      "sourceRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
       "sourceFile": "crates/libtmux/examples/api_creation.rs",
       "files": [
         {
@@ -16610,7 +16610,7 @@
         2
       ],
       "shellRecipe": [
-        "cargo init --name libtmux-tokio-api-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 libtmux --no-default-features --features tokio,query &&\n  cargo add tempfile@3.20 &&\n  cargo add tokio@1.40 --features macros,rt,time",
+        "cargo init --name libtmux-tokio-api-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 7927ba91d7566a7613fa2910993ac7a46c9f73db libtmux --no-default-features --features tokio,query &&\n  cargo add tempfile@3.20 &&\n  cargo add tokio@1.40 --features macros,rt,time",
         "cargo run --quiet"
       ],
       "expectedOutputs": [
@@ -16624,7 +16624,7 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 from its Git repository on 2026-12-18. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
+      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 7927ba91d7566a7613fa2910993ac7a46c9f73db from its Git repository on 2026-12-19. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
     },
     {
       "port": "rs",
@@ -16636,7 +16636,7 @@
         "libtmux::tokio::Server::inspect_session"
       ],
       "sourceRepository": "libtmux/libtmux-rs",
-      "sourceRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+      "sourceRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
       "sourceFile": "crates/libtmux/examples/api_creation.rs",
       "files": [
         {
@@ -16653,7 +16653,7 @@
         2
       ],
       "shellRecipe": [
-        "cargo init --name libtmux-tokio-api-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 libtmux --no-default-features --features tokio,query &&\n  cargo add tempfile@3.20 &&\n  cargo add tokio@1.40 --features macros,rt,time",
+        "cargo init --name libtmux-tokio-api-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 7927ba91d7566a7613fa2910993ac7a46c9f73db libtmux --no-default-features --features tokio,query &&\n  cargo add tempfile@3.20 &&\n  cargo add tokio@1.40 --features macros,rt,time",
         "cargo run --quiet"
       ],
       "expectedOutputs": [
@@ -16667,7 +16667,7 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 from its Git repository on 2026-12-18. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
+      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 7927ba91d7566a7613fa2910993ac7a46c9f73db from its Git repository on 2026-12-19. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
     },
     {
       "port": "rs",
@@ -16679,7 +16679,7 @@
         "libtmux_core::NewSession"
       ],
       "sourceRepository": "libtmux/libtmux-rs",
-      "sourceRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+      "sourceRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
       "sourceFile": "crates/libtmux/examples/api_creation.rs",
       "files": [
         {
@@ -16696,7 +16696,7 @@
         3
       ],
       "shellRecipe": [
-        "cargo init --name libtmux-tokio-api-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 libtmux --no-default-features --features tokio,query &&\n  cargo add tempfile@3.20 &&\n  cargo add tokio@1.40 --features macros,rt,time",
+        "cargo init --name libtmux-tokio-api-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 7927ba91d7566a7613fa2910993ac7a46c9f73db libtmux --no-default-features --features tokio,query &&\n  cargo add tempfile@3.20 &&\n  cargo add tokio@1.40 --features macros,rt,time",
         "cargo run --quiet"
       ],
       "expectedOutputs": [
@@ -16710,7 +16710,7 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 from its Git repository on 2026-12-18. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
+      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 7927ba91d7566a7613fa2910993ac7a46c9f73db from its Git repository on 2026-12-19. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
     },
     {
       "port": "rs",
@@ -16722,7 +16722,7 @@
         "libtmux::tokio::Session::new_window"
       ],
       "sourceRepository": "libtmux/libtmux-rs",
-      "sourceRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+      "sourceRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
       "sourceFile": "crates/libtmux/examples/api_creation.rs",
       "files": [
         {
@@ -16739,7 +16739,7 @@
         2
       ],
       "shellRecipe": [
-        "cargo init --name libtmux-tokio-api-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 libtmux --no-default-features --features tokio,query &&\n  cargo add tempfile@3.20 &&\n  cargo add tokio@1.40 --features macros,rt,time",
+        "cargo init --name libtmux-tokio-api-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 7927ba91d7566a7613fa2910993ac7a46c9f73db libtmux --no-default-features --features tokio,query &&\n  cargo add tempfile@3.20 &&\n  cargo add tokio@1.40 --features macros,rt,time",
         "cargo run --quiet"
       ],
       "expectedOutputs": [
@@ -16753,7 +16753,7 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 from its Git repository on 2026-12-18. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
+      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 7927ba91d7566a7613fa2910993ac7a46c9f73db from its Git repository on 2026-12-19. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
     },
     {
       "port": "rs",
@@ -16765,7 +16765,7 @@
         "libtmux_core::NewWindow"
       ],
       "sourceRepository": "libtmux/libtmux-rs",
-      "sourceRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+      "sourceRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
       "sourceFile": "crates/libtmux/examples/api_creation.rs",
       "files": [
         {
@@ -16782,7 +16782,7 @@
         3
       ],
       "shellRecipe": [
-        "cargo init --name libtmux-tokio-api-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 libtmux --no-default-features --features tokio,query &&\n  cargo add tempfile@3.20 &&\n  cargo add tokio@1.40 --features macros,rt,time",
+        "cargo init --name libtmux-tokio-api-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 7927ba91d7566a7613fa2910993ac7a46c9f73db libtmux --no-default-features --features tokio,query &&\n  cargo add tempfile@3.20 &&\n  cargo add tokio@1.40 --features macros,rt,time",
         "cargo run --quiet"
       ],
       "expectedOutputs": [
@@ -16796,7 +16796,7 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 from its Git repository on 2026-12-18. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
+      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 7927ba91d7566a7613fa2910993ac7a46c9f73db from its Git repository on 2026-12-19. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
     },
     {
       "port": "rs",
@@ -16808,7 +16808,7 @@
         "libtmux::tokio::Window::split"
       ],
       "sourceRepository": "libtmux/libtmux-rs",
-      "sourceRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+      "sourceRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
       "sourceFile": "crates/libtmux/examples/api_creation.rs",
       "files": [
         {
@@ -16825,7 +16825,7 @@
         2
       ],
       "shellRecipe": [
-        "cargo init --name libtmux-tokio-api-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 libtmux --no-default-features --features tokio,query &&\n  cargo add tempfile@3.20 &&\n  cargo add tokio@1.40 --features macros,rt,time",
+        "cargo init --name libtmux-tokio-api-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 7927ba91d7566a7613fa2910993ac7a46c9f73db libtmux --no-default-features --features tokio,query &&\n  cargo add tempfile@3.20 &&\n  cargo add tokio@1.40 --features macros,rt,time",
         "cargo run --quiet"
       ],
       "expectedOutputs": [
@@ -16839,7 +16839,7 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 from its Git repository on 2026-12-18. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
+      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 7927ba91d7566a7613fa2910993ac7a46c9f73db from its Git repository on 2026-12-19. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
     },
     {
       "port": "rs",
@@ -16851,7 +16851,7 @@
         "libtmux::tokio::Pane::split"
       ],
       "sourceRepository": "libtmux/libtmux-rs",
-      "sourceRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+      "sourceRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
       "sourceFile": "crates/libtmux/examples/api_creation.rs",
       "files": [
         {
@@ -16868,7 +16868,7 @@
         3
       ],
       "shellRecipe": [
-        "cargo init --name libtmux-tokio-api-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 libtmux --no-default-features --features tokio,query &&\n  cargo add tempfile@3.20 &&\n  cargo add tokio@1.40 --features macros,rt,time",
+        "cargo init --name libtmux-tokio-api-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 7927ba91d7566a7613fa2910993ac7a46c9f73db libtmux --no-default-features --features tokio,query &&\n  cargo add tempfile@3.20 &&\n  cargo add tokio@1.40 --features macros,rt,time",
         "cargo run --quiet"
       ],
       "expectedOutputs": [
@@ -16882,7 +16882,7 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 from its Git repository on 2026-12-18. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
+      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 7927ba91d7566a7613fa2910993ac7a46c9f73db from its Git repository on 2026-12-19. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
     },
     {
       "port": "rs",
@@ -16894,7 +16894,7 @@
         "libtmux_core::SplitPane"
       ],
       "sourceRepository": "libtmux/libtmux-rs",
-      "sourceRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+      "sourceRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
       "sourceFile": "crates/libtmux/examples/api_creation.rs",
       "files": [
         {
@@ -16911,7 +16911,7 @@
         3
       ],
       "shellRecipe": [
-        "cargo init --name libtmux-tokio-api-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 libtmux --no-default-features --features tokio,query &&\n  cargo add tempfile@3.20 &&\n  cargo add tokio@1.40 --features macros,rt,time",
+        "cargo init --name libtmux-tokio-api-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 7927ba91d7566a7613fa2910993ac7a46c9f73db libtmux --no-default-features --features tokio,query &&\n  cargo add tempfile@3.20 &&\n  cargo add tokio@1.40 --features macros,rt,time",
         "cargo run --quiet"
       ],
       "expectedOutputs": [
@@ -16925,7 +16925,7 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 from its Git repository on 2026-12-18. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
+      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 7927ba91d7566a7613fa2910993ac7a46c9f73db from its Git repository on 2026-12-19. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
     },
     {
       "port": "rs",
@@ -16937,7 +16937,7 @@
         "libtmux_core::query::Filterable"
       ],
       "sourceRepository": "libtmux/libtmux-rs",
-      "sourceRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+      "sourceRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
       "sourceFile": "crates/libtmux/examples/api_query.rs",
       "files": [
         {
@@ -16945,8 +16945,8 @@
           "path": "src/main.rs",
           "sourceFile": "crates/libtmux/examples/api_query.rs",
           "block": 3,
-          "sha256": "49d37bed6cf8d3266b5dcbeaa9bb24b45b3672b9cdfd8fc7a38ae7cfae1e4759",
-          "clipboardSha256": "fdc2f9b9c98e13722251fca008bbd706099bda65379b0f852236adbe14473b47"
+          "sha256": "354127ce09bce0f3eb12af1aca43f8ae35b85668b1bf52c4851248b0184c1195",
+          "clipboardSha256": "955ed71bae6c7d1890223dafebde7f1c357104569bc2f7062246bcf2b6e95b9c"
         }
       ],
       "consoleBlocks": [
@@ -16954,7 +16954,7 @@
         4
       ],
       "shellRecipe": [
-        "cargo init --name libtmux-tokio-api-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 libtmux --no-default-features --features tokio,query &&\n  cargo add tempfile@3.20 &&\n  cargo add tokio@1.40 --features macros,rt,time",
+        "cargo init --name libtmux-tokio-api-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 7927ba91d7566a7613fa2910993ac7a46c9f73db libtmux --no-default-features --features tokio,query &&\n  cargo add tempfile@3.20 &&\n  cargo add tokio@1.40 --features macros,rt,time",
         "cargo run --quiet"
       ],
       "expectedOutputs": [
@@ -16968,7 +16968,7 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 from its Git repository on 2026-12-18. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
+      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 7927ba91d7566a7613fa2910993ac7a46c9f73db from its Git repository on 2026-12-19. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
     },
     {
       "port": "rs",
@@ -16980,7 +16980,7 @@
         "libtmux_core::query::QueryIteratorExt::matching"
       ],
       "sourceRepository": "libtmux/libtmux-rs",
-      "sourceRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+      "sourceRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
       "sourceFile": "crates/libtmux/examples/api_query.rs",
       "files": [
         {
@@ -16988,8 +16988,8 @@
           "path": "src/main.rs",
           "sourceFile": "crates/libtmux/examples/api_query.rs",
           "block": 2,
-          "sha256": "49d37bed6cf8d3266b5dcbeaa9bb24b45b3672b9cdfd8fc7a38ae7cfae1e4759",
-          "clipboardSha256": "fdc2f9b9c98e13722251fca008bbd706099bda65379b0f852236adbe14473b47"
+          "sha256": "354127ce09bce0f3eb12af1aca43f8ae35b85668b1bf52c4851248b0184c1195",
+          "clipboardSha256": "955ed71bae6c7d1890223dafebde7f1c357104569bc2f7062246bcf2b6e95b9c"
         }
       ],
       "consoleBlocks": [
@@ -16997,7 +16997,7 @@
         3
       ],
       "shellRecipe": [
-        "cargo init --name libtmux-tokio-api-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 libtmux --no-default-features --features tokio,query &&\n  cargo add tempfile@3.20 &&\n  cargo add tokio@1.40 --features macros,rt,time",
+        "cargo init --name libtmux-tokio-api-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 7927ba91d7566a7613fa2910993ac7a46c9f73db libtmux --no-default-features --features tokio,query &&\n  cargo add tempfile@3.20 &&\n  cargo add tokio@1.40 --features macros,rt,time",
         "cargo run --quiet"
       ],
       "expectedOutputs": [
@@ -17011,7 +17011,7 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 from its Git repository on 2026-12-18. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
+      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 7927ba91d7566a7613fa2910993ac7a46c9f73db from its Git repository on 2026-12-19. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
     },
     {
       "port": "rs",
@@ -17023,7 +17023,7 @@
         "libtmux_core::query::QueryIteratorExt::exactly_one"
       ],
       "sourceRepository": "libtmux/libtmux-rs",
-      "sourceRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+      "sourceRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
       "sourceFile": "crates/libtmux/examples/api_cardinality.rs",
       "files": [
         {
@@ -17040,7 +17040,7 @@
         3
       ],
       "shellRecipe": [
-        "cargo init --name libtmux-tokio-api-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 libtmux --no-default-features --features tokio,query &&\n  cargo add tempfile@3.20 &&\n  cargo add tokio@1.40 --features macros,rt,time",
+        "cargo init --name libtmux-tokio-api-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 7927ba91d7566a7613fa2910993ac7a46c9f73db libtmux --no-default-features --features tokio,query &&\n  cargo add tempfile@3.20 &&\n  cargo add tokio@1.40 --features macros,rt,time",
         "cargo run --quiet"
       ],
       "expectedOutputs": [
@@ -17054,7 +17054,7 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 from its Git repository on 2026-12-18. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
+      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 7927ba91d7566a7613fa2910993ac7a46c9f73db from its Git repository on 2026-12-19. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
     },
     {
       "port": "rs",
@@ -17066,7 +17066,7 @@
         "libtmux_core::query::QueryIteratorExt::one_or_none"
       ],
       "sourceRepository": "libtmux/libtmux-rs",
-      "sourceRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+      "sourceRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
       "sourceFile": "crates/libtmux/examples/api_cardinality.rs",
       "files": [
         {
@@ -17083,7 +17083,7 @@
         3
       ],
       "shellRecipe": [
-        "cargo init --name libtmux-tokio-api-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 libtmux --no-default-features --features tokio,query &&\n  cargo add tempfile@3.20 &&\n  cargo add tokio@1.40 --features macros,rt,time",
+        "cargo init --name libtmux-tokio-api-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 7927ba91d7566a7613fa2910993ac7a46c9f73db libtmux --no-default-features --features tokio,query &&\n  cargo add tempfile@3.20 &&\n  cargo add tokio@1.40 --features macros,rt,time",
         "cargo run --quiet"
       ],
       "expectedOutputs": [
@@ -17097,7 +17097,7 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 from its Git repository on 2026-12-18. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
+      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 7927ba91d7566a7613fa2910993ac7a46c9f73db from its Git repository on 2026-12-19. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
     },
     {
       "port": "rs",
@@ -17109,7 +17109,7 @@
         "libtmux_core::query::ExactlyOneError"
       ],
       "sourceRepository": "libtmux/libtmux-rs",
-      "sourceRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+      "sourceRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
       "sourceFile": "crates/libtmux/examples/api_cardinality.rs",
       "files": [
         {
@@ -17126,7 +17126,7 @@
         3
       ],
       "shellRecipe": [
-        "cargo init --name libtmux-tokio-api-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 libtmux --no-default-features --features tokio,query &&\n  cargo add tempfile@3.20 &&\n  cargo add tokio@1.40 --features macros,rt,time",
+        "cargo init --name libtmux-tokio-api-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 7927ba91d7566a7613fa2910993ac7a46c9f73db libtmux --no-default-features --features tokio,query &&\n  cargo add tempfile@3.20 &&\n  cargo add tokio@1.40 --features macros,rt,time",
         "cargo run --quiet"
       ],
       "expectedOutputs": [
@@ -17140,7 +17140,7 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 from its Git repository on 2026-12-18. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
+      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 7927ba91d7566a7613fa2910993ac7a46c9f73db from its Git repository on 2026-12-19. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
     },
     {
       "port": "rs",
@@ -17152,7 +17152,7 @@
         "libtmux_core::query::MultipleItemsError"
       ],
       "sourceRepository": "libtmux/libtmux-rs",
-      "sourceRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+      "sourceRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
       "sourceFile": "crates/libtmux/examples/api_cardinality.rs",
       "files": [
         {
@@ -17169,7 +17169,7 @@
         3
       ],
       "shellRecipe": [
-        "cargo init --name libtmux-tokio-api-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 libtmux --no-default-features --features tokio,query &&\n  cargo add tempfile@3.20 &&\n  cargo add tokio@1.40 --features macros,rt,time",
+        "cargo init --name libtmux-tokio-api-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 7927ba91d7566a7613fa2910993ac7a46c9f73db libtmux --no-default-features --features tokio,query &&\n  cargo add tempfile@3.20 &&\n  cargo add tokio@1.40 --features macros,rt,time",
         "cargo run --quiet"
       ],
       "expectedOutputs": [
@@ -17183,7 +17183,7 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 from its Git repository on 2026-12-18. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
+      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 7927ba91d7566a7613fa2910993ac7a46c9f73db from its Git repository on 2026-12-19. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
     },
     {
       "port": "rs",
@@ -17195,7 +17195,7 @@
         "libtmux::tokio::Pane::send_keys"
       ],
       "sourceRepository": "libtmux/libtmux-rs",
-      "sourceRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+      "sourceRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
       "sourceFile": "crates/libtmux/examples/api_input.rs",
       "files": [
         {
@@ -17203,8 +17203,8 @@
           "path": "src/main.rs",
           "sourceFile": "crates/libtmux/examples/api_input.rs",
           "block": 1,
-          "sha256": "270eb801ec1be749b3f27e39b5e523a6f5ba01ceab640f5b650fd31c2cdaf0c6",
-          "clipboardSha256": "6e4da5c1f4008047ca222e08b488fda442ec5992177ba89cf00f56387956b639"
+          "sha256": "1f8c733f751395b26c71c5537fc89b06312e9a7195ecf7887bad340c321b36e6",
+          "clipboardSha256": "cbb15ef6c2faaf6ce2fec204f3331a0f4cb129c351165a31b9a39e09204ae105"
         }
       ],
       "consoleBlocks": [
@@ -17212,7 +17212,7 @@
         2
       ],
       "shellRecipe": [
-        "cargo init --name libtmux-tokio-api-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 libtmux --no-default-features --features tokio,query &&\n  cargo add tempfile@3.20 &&\n  cargo add tokio@1.40 --features macros,rt,time",
+        "cargo init --name libtmux-tokio-api-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 7927ba91d7566a7613fa2910993ac7a46c9f73db libtmux --no-default-features --features tokio,query &&\n  cargo add tempfile@3.20 &&\n  cargo add tokio@1.40 --features macros,rt,time",
         "cargo run --quiet"
       ],
       "expectedOutputs": [
@@ -17226,7 +17226,7 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 from its Git repository on 2026-12-18. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
+      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 7927ba91d7566a7613fa2910993ac7a46c9f73db from its Git repository on 2026-12-19. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
     },
     {
       "port": "rs",
@@ -17238,7 +17238,7 @@
         "libtmux::tokio::Pane::send_key_names"
       ],
       "sourceRepository": "libtmux/libtmux-rs",
-      "sourceRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+      "sourceRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
       "sourceFile": "crates/libtmux/examples/api_input.rs",
       "files": [
         {
@@ -17246,8 +17246,8 @@
           "path": "src/main.rs",
           "sourceFile": "crates/libtmux/examples/api_input.rs",
           "block": 1,
-          "sha256": "270eb801ec1be749b3f27e39b5e523a6f5ba01ceab640f5b650fd31c2cdaf0c6",
-          "clipboardSha256": "6e4da5c1f4008047ca222e08b488fda442ec5992177ba89cf00f56387956b639"
+          "sha256": "1f8c733f751395b26c71c5537fc89b06312e9a7195ecf7887bad340c321b36e6",
+          "clipboardSha256": "cbb15ef6c2faaf6ce2fec204f3331a0f4cb129c351165a31b9a39e09204ae105"
         }
       ],
       "consoleBlocks": [
@@ -17255,7 +17255,7 @@
         2
       ],
       "shellRecipe": [
-        "cargo init --name libtmux-tokio-api-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 libtmux --no-default-features --features tokio,query &&\n  cargo add tempfile@3.20 &&\n  cargo add tokio@1.40 --features macros,rt,time",
+        "cargo init --name libtmux-tokio-api-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 7927ba91d7566a7613fa2910993ac7a46c9f73db libtmux --no-default-features --features tokio,query &&\n  cargo add tempfile@3.20 &&\n  cargo add tokio@1.40 --features macros,rt,time",
         "cargo run --quiet"
       ],
       "expectedOutputs": [
@@ -17269,7 +17269,7 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 from its Git repository on 2026-12-18. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
+      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 7927ba91d7566a7613fa2910993ac7a46c9f73db from its Git repository on 2026-12-19. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
     },
     {
       "port": "rs",
@@ -17281,7 +17281,7 @@
         "libtmux::tokio::Pane::send_line"
       ],
       "sourceRepository": "libtmux/libtmux-rs",
-      "sourceRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+      "sourceRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
       "sourceFile": "crates/libtmux/examples/api_capture.rs",
       "files": [
         {
@@ -17289,8 +17289,8 @@
           "path": "src/main.rs",
           "sourceFile": "crates/libtmux/examples/api_capture.rs",
           "block": 1,
-          "sha256": "9d50a357f290d3a45c35d062aa05460892f1e495b74cfd471f21e7810d989f24",
-          "clipboardSha256": "c2d4d295b40e3335bd72cdbbc7f371997fdf88e1c651ac87b648c40cf6af1ac4"
+          "sha256": "26a3a3721cade6588d26cabb511858639b3173acea1147ee833636739ee9bee9",
+          "clipboardSha256": "ae0b8640e2853ca8f8dd5c2a0dab48aae195253dceb87439cbba3f5aaf03b892"
         }
       ],
       "consoleBlocks": [
@@ -17298,7 +17298,7 @@
         2
       ],
       "shellRecipe": [
-        "cargo init --name libtmux-tokio-api-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 libtmux --no-default-features --features tokio,query &&\n  cargo add tempfile@3.20 &&\n  cargo add tokio@1.40 --features macros,rt,time",
+        "cargo init --name libtmux-tokio-api-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 7927ba91d7566a7613fa2910993ac7a46c9f73db libtmux --no-default-features --features tokio,query &&\n  cargo add tempfile@3.20 &&\n  cargo add tokio@1.40 --features macros,rt,time",
         "cargo run --quiet"
       ],
       "expectedOutputs": [
@@ -17312,7 +17312,7 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 from its Git repository on 2026-12-18. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
+      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 7927ba91d7566a7613fa2910993ac7a46c9f73db from its Git repository on 2026-12-19. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
     },
     {
       "port": "rs",
@@ -17324,7 +17324,7 @@
         "libtmux::tokio::Pane::capture"
       ],
       "sourceRepository": "libtmux/libtmux-rs",
-      "sourceRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+      "sourceRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
       "sourceFile": "crates/libtmux/examples/api_capture.rs",
       "files": [
         {
@@ -17332,8 +17332,8 @@
           "path": "src/main.rs",
           "sourceFile": "crates/libtmux/examples/api_capture.rs",
           "block": 1,
-          "sha256": "9d50a357f290d3a45c35d062aa05460892f1e495b74cfd471f21e7810d989f24",
-          "clipboardSha256": "c2d4d295b40e3335bd72cdbbc7f371997fdf88e1c651ac87b648c40cf6af1ac4"
+          "sha256": "26a3a3721cade6588d26cabb511858639b3173acea1147ee833636739ee9bee9",
+          "clipboardSha256": "ae0b8640e2853ca8f8dd5c2a0dab48aae195253dceb87439cbba3f5aaf03b892"
         }
       ],
       "consoleBlocks": [
@@ -17341,7 +17341,7 @@
         2
       ],
       "shellRecipe": [
-        "cargo init --name libtmux-tokio-api-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 libtmux --no-default-features --features tokio,query &&\n  cargo add tempfile@3.20 &&\n  cargo add tokio@1.40 --features macros,rt,time",
+        "cargo init --name libtmux-tokio-api-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 7927ba91d7566a7613fa2910993ac7a46c9f73db libtmux --no-default-features --features tokio,query &&\n  cargo add tempfile@3.20 &&\n  cargo add tokio@1.40 --features macros,rt,time",
         "cargo run --quiet"
       ],
       "expectedOutputs": [
@@ -17355,7 +17355,7 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 from its Git repository on 2026-12-18. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
+      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 7927ba91d7566a7613fa2910993ac7a46c9f73db from its Git repository on 2026-12-19. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
     },
     {
       "port": "rs",
@@ -17367,7 +17367,7 @@
         "libtmux::tokio::Pane::wait_for_text"
       ],
       "sourceRepository": "libtmux/libtmux-rs",
-      "sourceRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+      "sourceRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
       "sourceFile": "crates/libtmux/examples/api_capture.rs",
       "files": [
         {
@@ -17375,8 +17375,8 @@
           "path": "src/main.rs",
           "sourceFile": "crates/libtmux/examples/api_capture.rs",
           "block": 2,
-          "sha256": "9d50a357f290d3a45c35d062aa05460892f1e495b74cfd471f21e7810d989f24",
-          "clipboardSha256": "c2d4d295b40e3335bd72cdbbc7f371997fdf88e1c651ac87b648c40cf6af1ac4"
+          "sha256": "26a3a3721cade6588d26cabb511858639b3173acea1147ee833636739ee9bee9",
+          "clipboardSha256": "ae0b8640e2853ca8f8dd5c2a0dab48aae195253dceb87439cbba3f5aaf03b892"
         }
       ],
       "consoleBlocks": [
@@ -17384,7 +17384,7 @@
         3
       ],
       "shellRecipe": [
-        "cargo init --name libtmux-tokio-api-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 libtmux --no-default-features --features tokio,query &&\n  cargo add tempfile@3.20 &&\n  cargo add tokio@1.40 --features macros,rt,time",
+        "cargo init --name libtmux-tokio-api-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 7927ba91d7566a7613fa2910993ac7a46c9f73db libtmux --no-default-features --features tokio,query &&\n  cargo add tempfile@3.20 &&\n  cargo add tokio@1.40 --features macros,rt,time",
         "cargo run --quiet"
       ],
       "expectedOutputs": [
@@ -17398,7 +17398,7 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 from its Git repository on 2026-12-18. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
+      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 7927ba91d7566a7613fa2910993ac7a46c9f73db from its Git repository on 2026-12-19. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
     },
     {
       "port": "rs",
@@ -17410,7 +17410,7 @@
         "libtmux::ServerConfig::at"
       ],
       "sourceRepository": "libtmux/libtmux-rs",
-      "sourceRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+      "sourceRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
       "sourceFile": "crates/libtmux/examples/api_mixed.rs",
       "files": [
         {
@@ -17427,7 +17427,7 @@
         2
       ],
       "shellRecipe": [
-        "cargo init --name libtmux-mixed-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 libtmux --no-default-features --features blocking,tokio &&\n  cargo add tokio@1.40 --features rt,time",
+        "cargo init --name libtmux-mixed-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 7927ba91d7566a7613fa2910993ac7a46c9f73db libtmux --no-default-features --features blocking,tokio &&\n  cargo add tokio@1.40 --features rt,time",
         "cargo run --quiet"
       ],
       "expectedOutputs": [
@@ -17441,7 +17441,7 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 from its Git repository on 2026-12-18. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
+      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 7927ba91d7566a7613fa2910993ac7a46c9f73db from its Git repository on 2026-12-19. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
     },
     {
       "port": "rs",
@@ -17453,7 +17453,7 @@
         "libtmux::ServerConfig::blocking"
       ],
       "sourceRepository": "libtmux/libtmux-rs",
-      "sourceRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+      "sourceRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
       "sourceFile": "crates/libtmux/examples/api_mixed.rs",
       "files": [
         {
@@ -17470,7 +17470,7 @@
         2
       ],
       "shellRecipe": [
-        "cargo init --name libtmux-mixed-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 libtmux --no-default-features --features blocking,tokio &&\n  cargo add tokio@1.40 --features rt,time",
+        "cargo init --name libtmux-mixed-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 7927ba91d7566a7613fa2910993ac7a46c9f73db libtmux --no-default-features --features blocking,tokio &&\n  cargo add tokio@1.40 --features rt,time",
         "cargo run --quiet"
       ],
       "expectedOutputs": [
@@ -17484,7 +17484,7 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 from its Git repository on 2026-12-18. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
+      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 7927ba91d7566a7613fa2910993ac7a46c9f73db from its Git repository on 2026-12-19. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
     },
     {
       "port": "rs",
@@ -17496,7 +17496,7 @@
         "libtmux::ServerConfig::tokio"
       ],
       "sourceRepository": "libtmux/libtmux-rs",
-      "sourceRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+      "sourceRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
       "sourceFile": "crates/libtmux/examples/api_mixed.rs",
       "files": [
         {
@@ -17513,7 +17513,7 @@
         2
       ],
       "shellRecipe": [
-        "cargo init --name libtmux-mixed-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 libtmux --no-default-features --features blocking,tokio &&\n  cargo add tokio@1.40 --features rt,time",
+        "cargo init --name libtmux-mixed-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 7927ba91d7566a7613fa2910993ac7a46c9f73db libtmux --no-default-features --features blocking,tokio &&\n  cargo add tokio@1.40 --features rt,time",
         "cargo run --quiet"
       ],
       "expectedOutputs": [
@@ -17527,7 +17527,7 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 from its Git repository on 2026-12-18. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
+      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 7927ba91d7566a7613fa2910993ac7a46c9f73db from its Git repository on 2026-12-19. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
     },
     {
       "port": "rs",
@@ -17539,7 +17539,7 @@
         "libtmux::blocking::Server::new_session"
       ],
       "sourceRepository": "libtmux/libtmux-rs",
-      "sourceRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+      "sourceRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
       "sourceFile": "crates/libtmux/examples/api_mixed.rs",
       "files": [
         {
@@ -17556,7 +17556,7 @@
         2
       ],
       "shellRecipe": [
-        "cargo init --name libtmux-mixed-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 libtmux --no-default-features --features blocking,tokio &&\n  cargo add tokio@1.40 --features rt,time",
+        "cargo init --name libtmux-mixed-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 7927ba91d7566a7613fa2910993ac7a46c9f73db libtmux --no-default-features --features blocking,tokio &&\n  cargo add tokio@1.40 --features rt,time",
         "cargo run --quiet"
       ],
       "expectedOutputs": [
@@ -17570,7 +17570,7 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 from its Git repository on 2026-12-18. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
+      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 7927ba91d7566a7613fa2910993ac7a46c9f73db from its Git repository on 2026-12-19. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
     },
     {
       "port": "rs",
@@ -17582,7 +17582,7 @@
         "libtmux_core::CreatedSession::pane"
       ],
       "sourceRepository": "libtmux/libtmux-rs",
-      "sourceRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+      "sourceRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
       "sourceFile": "crates/libtmux/examples/api_mixed.rs",
       "files": [
         {
@@ -17599,7 +17599,7 @@
         2
       ],
       "shellRecipe": [
-        "cargo init --name libtmux-mixed-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 libtmux --no-default-features --features blocking,tokio &&\n  cargo add tokio@1.40 --features rt,time",
+        "cargo init --name libtmux-mixed-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 7927ba91d7566a7613fa2910993ac7a46c9f73db libtmux --no-default-features --features blocking,tokio &&\n  cargo add tokio@1.40 --features rt,time",
         "cargo run --quiet"
       ],
       "expectedOutputs": [
@@ -17613,7 +17613,7 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 from its Git repository on 2026-12-18. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
+      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 7927ba91d7566a7613fa2910993ac7a46c9f73db from its Git repository on 2026-12-19. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
     },
     {
       "port": "rs",
@@ -17625,7 +17625,7 @@
         "libtmux::tokio::Server::capture"
       ],
       "sourceRepository": "libtmux/libtmux-rs",
-      "sourceRevision": "00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60",
+      "sourceRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
       "sourceFile": "crates/libtmux/examples/api_mixed.rs",
       "files": [
         {
@@ -17642,7 +17642,7 @@
         2
       ],
       "shellRecipe": [
-        "cargo init --name libtmux-mixed-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 libtmux --no-default-features --features blocking,tokio &&\n  cargo add tokio@1.40 --features rt,time",
+        "cargo init --name libtmux-mixed-example &&\n  cargo add --git https://github.com/libtmux/libtmux-rs --rev 7927ba91d7566a7613fa2910993ac7a46c9f73db libtmux --no-default-features --features blocking,tokio &&\n  cargo add tokio@1.40 --features rt,time",
         "cargo run --quiet"
       ],
       "expectedOutputs": [
@@ -17656,7 +17656,7 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60 from its Git repository on 2026-12-18. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
+      "verificationScope": "cargo init and cargo add in a new directory holding the displayed src/main.rs; the libtmux crates resolved to libtmux/libtmux-rs at 7927ba91d7566a7613fa2910993ac7a46c9f73db from its Git repository on 2026-12-19. All 8 programs exited 0 with their expected output on tmux 3.3a and 3.7c."
     }
   ]
 }

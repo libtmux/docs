@@ -198,7 +198,7 @@ const SENDS_NOTHING = [
   ['a helper that never dispatches', 'java', 'io.github.libtmux.batch.Batch.Batch.length', 'display-message', ['libtmux/src/main/java/io/github/libtmux/batch/Batch.java:94', 'libtmux/src/main/java/io/github/libtmux/batch/Batch.java:72'], /java: io.github.libtmux.batch.Batch.Batch.length display-message: libtmux\/src\/main\/java\/io\/github\/libtmux\/batch\/Batch.java:94 is not a call that sends display-message/],
   ['a generic runner that an allowlist admits', 'julia', 'LibTmux.run_command', 'kill-pane', ['src/control_protocol.jl:427', 'src/control.jl:580'], /julia: LibTmux.run_command kill-pane: src\/control_protocol.jl:427 is not a call that sends kill-pane/],
   ['the line that builds the command, where the call that sends is further down', 'rs', 'libtmux.tokio.Server.command_prompt', 'command-prompt', ['crates/libtmux/src/tokio/server/interactive.rs:117'], /rs: libtmux.tokio.Server.command_prompt command-prompt: crates\/libtmux\/src\/tokio\/server\/interactive.rs:117 is not a call that sends command-prompt/],
-  ['the literal of a builder, with the hop to the function of the other client that shares its name', 'rs', 'libtmux.blocking.Pane.send_line', 'send-keys', ['crates/libtmux/src/tokio/pane.rs:286', 'crates/libtmux/src/blocking/pane.rs:894'], /rs: libtmux.blocking.Pane.send_line send-keys: crates\/libtmux\/src\/tokio\/pane.rs:286 is not a call that sends send-keys \(it builds a value for the caller\)/],
+  ['the literal of a builder, with the hop to the function of the other client that shares its name', 'rs', 'libtmux.blocking.Pane.send_line', 'send-keys', ['crates/libtmux/src/tokio/pane.rs:286', 'crates/libtmux/src/blocking/pane.rs:891'], /rs: libtmux.blocking.Pane.send_line send-keys: crates\/libtmux\/src\/tokio\/pane.rs:286 is not a call that sends send-keys \(it builds a value for the caller\)/],
   ['a command spelled in a request that is only built, where the call that sends is in the control lane', 'elixir', 'LibTmux.Control.Request.field/2', 'display-message', ['lib/libtmux/control/request.ex:80'], /elixir: LibTmux.Control.Request.field\/2 display-message: lib\/libtmux\/control\/request.ex:80 is not a call that sends display-message \(it reaches no call that sends\)/],
 ]
 const sourced = new Map()
@@ -232,7 +232,7 @@ function editRules(dir, name, change) {
 const dispatcher = (document, port, name) => document.dispatchers.find((rule) => rule.port === port && rule.name === name)
 const BAD_RULES = [
   ['a dispatcher whose chain was removed', 'rs', 'dispatchers.json', (document) => { delete dispatcher(document, 'rs', 'chain').evidence[0].reaches },
-    /rs: dispatcher chain at crates\/libtmux\/src\/tokio\/server.rs:777: reaches no transport, and cites no chain to one/],
+    /rs: dispatcher chain at crates\/libtmux\/src\/tokio\/server.rs:778: reaches no transport, and cites no chain to one/],
   ['a dispatcher that shares its name with a function that sends nothing', 'rs', 'dispatchers.json', (document) => { dispatcher(document, 'rs', 'step').evidence.push({ at: 'crates/libtmux/src/tokio/plan/run.rs:97', has: ['pub const fn step(&self)'] }) },
     /rs: dispatcher step at crates\/libtmux\/src\/tokio\/plan\/run.rs:97: reaches no transport, and cites no chain to one/],
   ['a chain hop whose line does not hold its text', 'rs', 'dispatchers.json', (document) => { dispatcher(document, 'rs', 'send').evidence[0].reaches[0].has = ['.sendx('] },
