@@ -72,7 +72,7 @@ describe('a type page with a table of fields', () => {
     expect(document.querySelector('.api-members caption')?.textContent).toContain(' properties')
   }, 60_000)
 
-  it.each([['csharp', 'LibTmux.ClientAttachment', true], ['swift', 'FilterSchema.Field', true], ['rs', 'pane.CapturedLine', false]] as const)(
+  it.each([['csharp', 'LibTmux.ClientAttachment', true], ['swift', 'FilterSchema.Field', true], ['rs', 'libtmux_core.pane_values.CapturedLine', false]] as const)(
     'sets the repeat flag of the one table of %s %s to %s', async (port, id, repeated) => {
       const cells = [...(await page(port, id)).querySelectorAll('.api-members [data-type]')]
       expect(cells.length).toBeGreaterThan(0)

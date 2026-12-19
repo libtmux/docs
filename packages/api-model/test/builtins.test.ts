@@ -290,7 +290,7 @@ describe('standard types in product signatures', () => {
 
   it('links fully qualified Rust I/O errors without claiming local Error', () => {
     const model = JSON.parse(readFileSync(new URL('../../../site/src/data/api/rs.json', import.meta.url), 'utf8')) as ApiModel
-    const field = model.symbols.find((symbol) => symbol.id === 'config.ConfigError.Read.source')!
+    const field = model.symbols.find((symbol) => symbol.id === 'tmux_workspace.config.ConfigError.Read.source')!
     expect(field.type).toBe('std::io::Error')
     const index = new SymbolIndex(model.symbols, (symbol) => `#${symbol.id}`, 'rs')
     const spans = index.linkType(field.type!, field)

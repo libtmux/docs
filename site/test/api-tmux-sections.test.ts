@@ -165,7 +165,7 @@ describe('the wording of the sections', () => {
 
   // Pages of rs `Server` carry commas in their titles, so a comma-joined list would run two pages into one sentence.
   it('puts each guide on a line of its own under the label of its kind of page', async () => {
-    const symbol = symbolOf('rs', 'server.Server')
+    const symbol = symbolOf('rs', 'libtmux.tokio.Server')
     const list = sections('rs', symbol).find((section) => section.type === 'guides')
     if (list?.type !== 'guides') throw new Error('no guides')
     const group = list.groups.find((entry) => entry.items.filter((item) => item.title.includes(',')).length > 1)!

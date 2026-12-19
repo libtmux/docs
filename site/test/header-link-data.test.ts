@@ -111,7 +111,7 @@ describe('header links', () => {
     expect(found('rs', 'libtmux-rs')).toHaveLength(links('rs').rows.length)
     expect(found('py', 'tmux-python/libtmux-mcp')).toEqual(['source:libtmux-mcp', 'source:libtmux-mcp', 'package:libtmux-mcp'])
     // A host, a kind of destination and a product narrow the list; every word must match.
-    expect(found('rs', 'docs.rs')).toEqual(['api:libtmux', 'api:libtmux-macros', 'api:tmux-mcp', 'api:tmux-workspace'])
+    expect(found('rs', 'docs.rs')).toEqual(['api:libtmux', 'api:libtmux-core', 'api:libtmux-macros', 'api:tmux-mcp', 'api:tmux-workspace'])
     expect(found('rs', 'crates mcp')).toEqual(['source:tmux-mcp', 'package:tmux-mcp'])
     expect(found('rs', 'mcp server github')).toEqual(['source:tmux-mcp'])
     expect(found('go', 'workspace cmd')).toEqual(['source:tmux-workspace', 'package:tmux-workspace'])

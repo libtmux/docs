@@ -14,9 +14,9 @@ describe('product API sections', () => {
   it('sorts the Rust MCP symbols into reader sections', () => {
     const rs = placed('rs', 'mcp')
     const expected: Record<string, string[]> = {
-      tools: ['CaptureSinceArgs', 'ChannelArgs', 'TmuxTools'],
+      tools: ['CaptureSinceArgs', 'WaitForChannelArgs', 'SignalChannelArgs', 'TmuxTools'],
       resources: ['CAPABILITIES_URI', 'capabilities', 'CapabilityReport'],
-      views: ['Branch', 'BranchPane', 'BranchWindow', 'Capture', 'Cursor', 'RunView', 'WaitOutcome', 'VariablesValue'],
+      views: ['Branch', 'BranchPane', 'BranchWindow', 'Capture', 'Cursor', 'RunView', 'WaitOutcome', 'VariablesValue', 'TmuxCapability', 'WindowLinkRef'],
       server: ['Builder', 'CallerIdentity', 'HELP', 'Options'],
       configuration: ['ENVIRONMENT_VALUES_ENV', 'EXCLUDE_TOOLS_ENV', 'environment_values_from_env', 'Toolset', 'Selection'],
       errors: ['SurfaceError', 'ToolError'],
@@ -84,7 +84,7 @@ describe('product API sections', () => {
     const model = API_MODELS.rs
     const tree = productReferenceTree(model, 'mcp', 'v1.2.3')
     expect(tree.buckets.map((bucket) => `${bucket.label} ${bucket.count}`)).toEqual([
-      'Tools 22', 'Resources and URIs 5', 'Views and results 36', 'Server and setup 6', 'Configuration and environment 12', 'Errors 2', 'Utilities 0',
+      'Tools 23', 'Resources and URIs 5', 'Views and results 40', 'Server and setup 6', 'Configuration and environment 12', 'Errors 2', 'Utilities 1',
     ].filter((label) => !label.endsWith(' 0')))
     expect(tree.buckets.reduce((sum, bucket) => sum + bucket.count, 0)).toBe(productApiRoots(model, 'mcp').length)
     const groups = productApiNavigation(model, 'mcp', 'v1.2.3')

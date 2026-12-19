@@ -34,8 +34,8 @@ describe('Rust payload documentation surfaces', () => {
     try {
       const paths = await getStaticPaths()
       for (const name of ['SessionId', 'WindowId', 'PaneId']) {
-        const owner = nativeModel.symbols.find((entry) => entry.id === `target.${name}`)!
-        expect(searchApi(tree, name).map((entry) => entry.id)).toContain(owner.id)
+        const owner = nativeModel.symbols.find((entry) => entry.id === `libtmux_core.target.${name}`)!
+        expect(searchApi(tree, name).map((entry) => entry.id)).toContain(owner.publicId ?? owner.id)
         expect(paths).toContainEqual({ params: { slug: owner.slug }, props: { port: 'rs', id: owner.id } })
         // The endpoint only consumes props/site; no request runtime is needed.
         const response = await referenceMarkdown({
@@ -46,7 +46,7 @@ describe('Rust payload documentation surfaces', () => {
         expect(markdown).toContain(owner.doc!.summary)
         expect(markdown).toContain(owner.doc!.body)
         expect(markdown).toContain(owner.doc!.examples![0].code)
-        expect(markdown).toContain(`https://github.com/libtmux/libtmux-rs/blob/${nativeModel.revision}/crates/libtmux/src/target.rs#L${owner.source.line}`)
+        expect(markdown).toContain(`https://github.com/libtmux/libtmux-rs/blob/${nativeModel.revision}/crates/libtmux-core/src/target.rs#L${owner.source.line}`)
         expect(markdown).not.toContain('number: u32')
         expect(markdown).not.toContain('later_method')
       }

@@ -80,7 +80,8 @@ describe('the resolver keeps its rate', () => {
     { port: 'ts', text: 'selection.Selection' },
     { port: 'rs', text: 'Server::new_session' },
     { port: 'rs', text: 'pane.capture()' },
-    { port: 'rs', text: 'blocking.Runtime' },
+    // The blocking client's module, now that `blocking::Runtime` is gone.
+    { port: 'rs', text: 'blocking.Server' },
     { port: 'go', text: 'tmux.Server.Sessions' },
     { port: 'go', text: 'server.NewSession(ctx)' },
     { port: 'go', text: 'window.Panes(ctx)' },

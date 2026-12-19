@@ -126,7 +126,7 @@ describe('contextual tmux command mentions', () => {
       ['py', 'libtmux.Server.run_shell', 'run-shell'],
       ['py', 'libtmux.Server.set_buffer', 'set-buffer'],
       ['go', 'tmux.Pane.Resize', 'resize-pane'],
-      ['rs', 'control.Event.Message', 'display-message'],
+      ['rs', 'libtmux_core.control.Event.Message', 'display-message'],
     ]
     for (const [port, id, command] of cases) {
       const model = API_MODELS[port]
