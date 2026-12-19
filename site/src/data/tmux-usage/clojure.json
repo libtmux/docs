@@ -94,7 +94,7 @@
   ],
   "port": "clojure",
   "repo": "libtmux/libtmux-java",
-  "revision": "9cbaef3e0949fb4a76e5f259f3cb04bf5ebba46e",
+  "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
   "schemaVersion": 1,
   "symbols": {
     "libtmux.core/append-hook!": [
@@ -103,7 +103,7 @@
         "evidence": [
           "libtmux/src/main/java/io/github/libtmux/Hooks.java:97",
           "libtmux/src/main/java/io/github/libtmux/Hooks.java:84",
-          "libtmux-clojure/src/main/clojure/libtmux/core.clj:581"
+          "libtmux-clojure/src/main/clojure/libtmux/core.clj:814"
         ],
         "reviewed": true,
         "scope": null
@@ -113,16 +113,36 @@
       {
         "command": "select-layout",
         "evidence": [
-          "libtmux-clojure/src/main/clojure/libtmux/core.clj:445"
+          "libtmux-clojure/src/main/clojure/libtmux/core.clj:678"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Window.java:374"
+            "libtmux/src/main/java/io/github/libtmux/Window.java:437"
           ],
           "port": "java",
-          "revision": "9cbaef3e0949fb4a76e5f259f3cb04bf5ebba46e",
+          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
           "symbol": "io.github.libtmux.Window.Window.applyLayout"
+        }
+      }
+    ],
+    "libtmux.core/capture!": [
+      {
+        "command": "capture-pane",
+        "evidence": [
+          "libtmux-clojure/src/main/clojure/libtmux/core.clj:704"
+        ],
+        "scope": null,
+        "via": {
+          "evidence": [
+            "libtmux/src/main/java/io/github/libtmux/CaptureSpec.java:87",
+            "libtmux/src/main/java/io/github/libtmux/CaptureSpec.java:80",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:657"
+          ],
+          "port": "java",
+          "reviewed": true,
+          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "symbol": "io.github.libtmux.Pane.Pane.capture"
         }
       }
     ],
@@ -131,7 +151,7 @@
         "command": "delete-buffer",
         "evidence": [
           "libtmux/src/main/java/io/github/libtmux/Buffers.java:96",
-          "libtmux-clojure/src/main/clojure/libtmux/core.clj:602"
+          "libtmux-clojure/src/main/clojure/libtmux/core.clj:835"
         ],
         "reviewed": true,
         "scope": null
@@ -141,7 +161,7 @@
       {
         "command": "detach-client",
         "evidence": [
-          "libtmux-clojure/src/main/clojure/libtmux/core.clj:506"
+          "libtmux-clojure/src/main/clojure/libtmux/core.clj:739"
         ],
         "scope": null,
         "via": {
@@ -149,7 +169,7 @@
             "libtmux/src/main/java/io/github/libtmux/Client.java:48"
           ],
           "port": "java",
-          "revision": "9cbaef3e0949fb4a76e5f259f3cb04bf5ebba46e",
+          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
           "symbol": "io.github.libtmux.Client.Client.detach"
         }
       }
@@ -158,7 +178,7 @@
       {
         "command": "show-environment",
         "evidence": [
-          "libtmux-clojure/src/main/clojure/libtmux/core.clj:549"
+          "libtmux-clojure/src/main/clojure/libtmux/core.clj:782"
         ],
         "scope": null,
         "via": {
@@ -169,7 +189,7 @@
             "libtmux/src/main/java/io/github/libtmux/Environment.java:104"
           ],
           "port": "java",
-          "revision": "9cbaef3e0949fb4a76e5f259f3cb04bf5ebba46e",
+          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
           "symbol": "io.github.libtmux.Environment.Environment.all"
         }
       }
@@ -180,8 +200,8 @@
         "evidence": [
           "libtmux/src/main/java/io/github/libtmux/SnapshotCapture.java:161",
           "libtmux/src/main/java/io/github/libtmux/SnapshotCapture.java:165",
-          "libtmux/src/main/java/io/github/libtmux/Server.java:1087",
-          "libtmux-clojure/src/main/clojure/libtmux/core.clj:277"
+          "libtmux/src/main/java/io/github/libtmux/Server.java:1139",
+          "libtmux-clojure/src/main/clojure/libtmux/core.clj:509"
         ],
         "reviewed": true,
         "scope": null
@@ -191,15 +211,15 @@
       {
         "command": "join-pane",
         "evidence": [
-          "libtmux-clojure/src/main/clojure/libtmux/core.clj:435"
+          "libtmux-clojure/src/main/clojure/libtmux/core.clj:668"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:1099"
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:1194"
           ],
           "port": "java",
-          "revision": "9cbaef3e0949fb4a76e5f259f3cb04bf5ebba46e",
+          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
           "symbol": "io.github.libtmux.Pane.Pane.joinTo"
         }
       }
@@ -208,30 +228,30 @@
       {
         "command": "display-message",
         "evidence": [
-          "libtmux-clojure/src/main/clojure/libtmux/core.clj:407"
+          "libtmux-clojure/src/main/clojure/libtmux/core.clj:639"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Server.java:418"
+            "libtmux/src/main/java/io/github/libtmux/Server.java:430"
           ],
           "port": "java",
-          "revision": "9cbaef3e0949fb4a76e5f259f3cb04bf5ebba46e",
+          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
           "symbol": "io.github.libtmux.Server.Server.killServer"
         }
       },
       {
         "command": "kill-server",
         "evidence": [
-          "libtmux-clojure/src/main/clojure/libtmux/core.clj:407"
+          "libtmux-clojure/src/main/clojure/libtmux/core.clj:639"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Server.java:418"
+            "libtmux/src/main/java/io/github/libtmux/Server.java:430"
           ],
           "port": "java",
-          "revision": "9cbaef3e0949fb4a76e5f259f3cb04bf5ebba46e",
+          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
           "symbol": "io.github.libtmux.Server.Server.killServer"
         }
       }
@@ -240,15 +260,15 @@
       {
         "command": "link-window",
         "evidence": [
-          "libtmux-clojure/src/main/clojure/libtmux/core.clj:421"
+          "libtmux-clojure/src/main/clojure/libtmux/core.clj:654"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Window.java:234"
+            "libtmux/src/main/java/io/github/libtmux/Window.java:297"
           ],
           "port": "java",
-          "revision": "9cbaef3e0949fb4a76e5f259f3cb04bf5ebba46e",
+          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
           "symbol": "io.github.libtmux.Window.Window.linkTo"
         }
       }
@@ -257,15 +277,15 @@
       {
         "command": "move-window",
         "evidence": [
-          "libtmux-clojure/src/main/clojure/libtmux/core.clj:431"
+          "libtmux-clojure/src/main/clojure/libtmux/core.clj:664"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Window.java:254"
+            "libtmux/src/main/java/io/github/libtmux/Window.java:317"
           ],
           "port": "java",
-          "revision": "9cbaef3e0949fb4a76e5f259f3cb04bf5ebba46e",
+          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
           "symbol": "io.github.libtmux.Window.Window.moveTo"
         }
       }
@@ -274,9 +294,9 @@
       {
         "command": "new-session",
         "evidence": [
-          "libtmux/src/main/java/io/github/libtmux/SessionSpec.java:119",
-          "libtmux/src/main/java/io/github/libtmux/Server.java:255",
-          "libtmux-clojure/src/main/clojure/libtmux/core.clj:360"
+          "libtmux/src/main/java/io/github/libtmux/SessionSpec.java:120",
+          "libtmux/src/main/java/io/github/libtmux/Server.java:267",
+          "libtmux-clojure/src/main/clojure/libtmux/core.clj:592"
         ],
         "reviewed": true,
         "scope": null
@@ -286,9 +306,9 @@
       {
         "command": "new-window",
         "evidence": [
-          "libtmux/src/main/java/io/github/libtmux/WindowSpec.java:117",
-          "libtmux/src/main/java/io/github/libtmux/Session.java:260",
-          "libtmux-clojure/src/main/clojure/libtmux/core.clj:371"
+          "libtmux/src/main/java/io/github/libtmux/WindowSpec.java:118",
+          "libtmux/src/main/java/io/github/libtmux/Session.java:261",
+          "libtmux-clojure/src/main/clojure/libtmux/core.clj:603"
         ],
         "reviewed": true,
         "scope": null
@@ -296,9 +316,28 @@
     ],
     "libtmux.core/options!": [
       {
+        "command": "display-message",
+        "evidence": [
+          "libtmux-clojure/src/main/clojure/libtmux/core.clj:761"
+        ],
+        "scope": null,
+        "via": {
+          "evidence": [
+            "libtmux/src/main/java/io/github/libtmux/Options.java:196",
+            "libtmux/src/main/java/io/github/libtmux/Options.java:198",
+            "libtmux/src/main/java/io/github/libtmux/Options.java:153",
+            "libtmux/src/main/java/io/github/libtmux/Options.java:140"
+          ],
+          "port": "java",
+          "reviewed": true,
+          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "symbol": "io.github.libtmux.Options.Options.all"
+        }
+      },
+      {
         "command": "show-options",
         "evidence": [
-          "libtmux-clojure/src/main/clojure/libtmux/core.clj:528"
+          "libtmux-clojure/src/main/clojure/libtmux/core.clj:761"
         ],
         "scope": null,
         "via": {
@@ -307,7 +346,7 @@
             "libtmux/src/main/java/io/github/libtmux/Options.java:140"
           ],
           "port": "java",
-          "revision": "9cbaef3e0949fb4a76e5f259f3cb04bf5ebba46e",
+          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
           "symbol": "io.github.libtmux.Options.Options.all"
         }
       }
@@ -316,15 +355,15 @@
       {
         "command": "paste-buffer",
         "evidence": [
-          "libtmux-clojure/src/main/clojure/libtmux/core.clj:607"
+          "libtmux-clojure/src/main/clojure/libtmux/core.clj:840"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:962"
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:1057"
           ],
           "port": "java",
-          "revision": "9cbaef3e0949fb4a76e5f259f3cb04bf5ebba46e",
+          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
           "symbol": "io.github.libtmux.Pane.Pane.pasteBuffer"
         }
       }
@@ -334,7 +373,7 @@
         "command": "run-shell",
         "evidence": [
           "libtmux/src/main/java/io/github/libtmux/Shell.java:29",
-          "libtmux-clojure/src/main/clojure/libtmux/core.clj:490"
+          "libtmux-clojure/src/main/clojure/libtmux/core.clj:723"
         ],
         "reviewed": true,
         "scope": null
@@ -342,70 +381,112 @@
     ],
     "libtmux.core/send-keys!": [
       {
-        "command": "list-panes",
+        "command": "display-message",
         "evidence": [
-          "libtmux-clojure/src/main/clojure/libtmux/core.clj:456"
-        ],
-        "scope": "window",
-        "via": {
-          "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:699",
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:609"
-          ],
-          "port": "java",
-          "revision": "9cbaef3e0949fb4a76e5f259f3cb04bf5ebba46e",
-          "symbol": "io.github.libtmux.Pane.Pane.sendKeys"
-        }
-      },
-      {
-        "command": "send-keys",
-        "evidence": [
-          "libtmux-clojure/src/main/clojure/libtmux/core.clj:456"
+          "libtmux-clojure/src/main/clojure/libtmux/core.clj:689"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:615",
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:608",
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:671"
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:850",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:852",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:780",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:701"
+          ],
+          "incidental": true,
+          "port": "java",
+          "reviewed": true,
+          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "symbol": "io.github.libtmux.Pane.Pane.sendKeys"
+        }
+      },
+      {
+        "command": "list-panes",
+        "evidence": [
+          "libtmux-clojure/src/main/clojure/libtmux/core.clj:689"
+        ],
+        "scope": "window",
+        "via": {
+          "evidence": [
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:791",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:701"
           ],
           "port": "java",
-          "revision": "9cbaef3e0949fb4a76e5f259f3cb04bf5ebba46e",
+          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "symbol": "io.github.libtmux.Pane.Pane.sendKeys"
+        },
+        "when": "the pane is synchronized"
+      },
+      {
+        "command": "send-keys",
+        "evidence": [
+          "libtmux-clojure/src/main/clojure/libtmux/core.clj:689"
+        ],
+        "scope": null,
+        "via": {
+          "evidence": [
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:707",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:700",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:763"
+          ],
+          "port": "java",
+          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
           "symbol": "io.github.libtmux.Pane.Pane.sendKeys"
         }
       }
     ],
     "libtmux.core/send-literal!": [
       {
-        "command": "list-panes",
+        "command": "display-message",
         "evidence": [
-          "libtmux-clojure/src/main/clojure/libtmux/core.clj:451"
-        ],
-        "scope": "window",
-        "via": {
-          "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:699",
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:651"
-          ],
-          "port": "java",
-          "revision": "9cbaef3e0949fb4a76e5f259f3cb04bf5ebba46e",
-          "symbol": "io.github.libtmux.Pane.Pane.sendLiteral"
-        }
-      },
-      {
-        "command": "send-keys",
-        "evidence": [
-          "libtmux-clojure/src/main/clojure/libtmux/core.clj:451"
+          "libtmux-clojure/src/main/clojure/libtmux/core.clj:684"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:657",
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:649",
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:671"
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:850",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:852",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:780",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:743"
+          ],
+          "incidental": true,
+          "port": "java",
+          "reviewed": true,
+          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "symbol": "io.github.libtmux.Pane.Pane.sendLiteral"
+        }
+      },
+      {
+        "command": "list-panes",
+        "evidence": [
+          "libtmux-clojure/src/main/clojure/libtmux/core.clj:684"
+        ],
+        "scope": "window",
+        "via": {
+          "evidence": [
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:791",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:743"
           ],
           "port": "java",
-          "revision": "9cbaef3e0949fb4a76e5f259f3cb04bf5ebba46e",
+          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "symbol": "io.github.libtmux.Pane.Pane.sendLiteral"
+        },
+        "when": "the pane is synchronized"
+      },
+      {
+        "command": "send-keys",
+        "evidence": [
+          "libtmux-clojure/src/main/clojure/libtmux/core.clj:684"
+        ],
+        "scope": null,
+        "via": {
+          "evidence": [
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:749",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:741",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:763"
+          ],
+          "port": "java",
+          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
           "symbol": "io.github.libtmux.Pane.Pane.sendLiteral"
         }
       }
@@ -415,7 +496,7 @@
         "command": "set-buffer",
         "evidence": [
           "libtmux/src/main/java/io/github/libtmux/Buffers.java:60",
-          "libtmux-clojure/src/main/clojure/libtmux/core.clj:592"
+          "libtmux-clojure/src/main/clojure/libtmux/core.clj:825"
         ],
         "reviewed": true,
         "scope": null
@@ -427,7 +508,7 @@
         "evidence": [
           "libtmux/src/main/java/io/github/libtmux/Environment.java:353",
           "libtmux/src/main/java/io/github/libtmux/Environment.java:156",
-          "libtmux-clojure/src/main/clojure/libtmux/core.clj:555"
+          "libtmux-clojure/src/main/clojure/libtmux/core.clj:788"
         ],
         "reviewed": true,
         "scope": null
@@ -439,7 +520,7 @@
         "evidence": [
           "libtmux/src/main/java/io/github/libtmux/Hooks.java:66",
           "libtmux/src/main/java/io/github/libtmux/Hooks.java:78",
-          "libtmux-clojure/src/main/clojure/libtmux/core.clj:576"
+          "libtmux-clojure/src/main/clojure/libtmux/core.clj:809"
         ],
         "reviewed": true,
         "scope": null
@@ -450,7 +531,7 @@
         "command": "set-option",
         "evidence": [
           "libtmux/src/main/java/io/github/libtmux/Options.java:325",
-          "libtmux-clojure/src/main/clojure/libtmux/core.clj:533"
+          "libtmux-clojure/src/main/clojure/libtmux/core.clj:766"
         ],
         "reviewed": true,
         "scope": null
@@ -461,7 +542,7 @@
         "command": "show-buffer",
         "evidence": [
           "libtmux/src/main/java/io/github/libtmux/Buffers.java:76",
-          "libtmux-clojure/src/main/clojure/libtmux/core.clj:597"
+          "libtmux-clojure/src/main/clojure/libtmux/core.clj:830"
         ],
         "reviewed": true,
         "scope": null
@@ -472,8 +553,8 @@
         "command": "list-clients",
         "evidence": [
           "libtmux/src/main/java/io/github/libtmux/SnapshotCapture.java:164",
-          "libtmux/src/main/java/io/github/libtmux/Server.java:1087",
-          "libtmux-clojure/src/main/clojure/libtmux/core.clj:259"
+          "libtmux/src/main/java/io/github/libtmux/Server.java:1139",
+          "libtmux-clojure/src/main/clojure/libtmux/core.clj:491"
         ],
         "reviewed": true,
         "scope": null
@@ -482,8 +563,8 @@
         "command": "list-panes",
         "evidence": [
           "libtmux/src/main/java/io/github/libtmux/SnapshotCapture.java:163",
-          "libtmux/src/main/java/io/github/libtmux/Server.java:1087",
-          "libtmux-clojure/src/main/clojure/libtmux/core.clj:259"
+          "libtmux/src/main/java/io/github/libtmux/Server.java:1139",
+          "libtmux-clojure/src/main/clojure/libtmux/core.clj:491"
         ],
         "reviewed": true,
         "scope": "server"
@@ -492,8 +573,8 @@
         "command": "list-sessions",
         "evidence": [
           "libtmux/src/main/java/io/github/libtmux/SnapshotCapture.java:161",
-          "libtmux/src/main/java/io/github/libtmux/Server.java:1087",
-          "libtmux-clojure/src/main/clojure/libtmux/core.clj:259"
+          "libtmux/src/main/java/io/github/libtmux/Server.java:1139",
+          "libtmux-clojure/src/main/clojure/libtmux/core.clj:491"
         ],
         "reviewed": true,
         "scope": null
@@ -502,18 +583,39 @@
         "command": "list-windows",
         "evidence": [
           "libtmux/src/main/java/io/github/libtmux/SnapshotCapture.java:162",
-          "libtmux/src/main/java/io/github/libtmux/Server.java:1087",
-          "libtmux-clojure/src/main/clojure/libtmux/core.clj:259"
+          "libtmux/src/main/java/io/github/libtmux/Server.java:1139",
+          "libtmux-clojure/src/main/clojure/libtmux/core.clj:491"
         ],
         "reviewed": true,
         "scope": "server"
+      }
+    ],
+    "libtmux.core/split-pane!": [
+      {
+        "command": "split-window",
+        "evidence": [
+          "libtmux-clojure/src/main/clojure/libtmux/core.clj:620"
+        ],
+        "scope": null,
+        "via": {
+          "evidence": [
+            "libtmux/src/main/java/io/github/libtmux/SplitSpec.java:167",
+            "libtmux/src/main/java/io/github/libtmux/SplitSpec.java:164",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:1033",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:1022"
+          ],
+          "port": "java",
+          "reviewed": true,
+          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "symbol": "io.github.libtmux.Pane.Pane.split"
+        }
       }
     ],
     "libtmux.core/switch-client!": [
       {
         "command": "switch-client",
         "evidence": [
-          "libtmux-clojure/src/main/clojure/libtmux/core.clj:510"
+          "libtmux-clojure/src/main/clojure/libtmux/core.clj:743"
         ],
         "scope": null,
         "via": {
@@ -521,7 +623,7 @@
             "libtmux/src/main/java/io/github/libtmux/Client.java:67"
           ],
           "port": "java",
-          "revision": "9cbaef3e0949fb4a76e5f259f3cb04bf5ebba46e",
+          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
           "symbol": "io.github.libtmux.Client.Client.switchTo"
         }
       }
@@ -530,15 +632,15 @@
       {
         "command": "unlink-window",
         "evidence": [
-          "libtmux-clojure/src/main/clojure/libtmux/core.clj:425"
+          "libtmux-clojure/src/main/clojure/libtmux/core.clj:658"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Window.java:246"
+            "libtmux/src/main/java/io/github/libtmux/Window.java:309"
           ],
           "port": "java",
-          "revision": "9cbaef3e0949fb4a76e5f259f3cb04bf5ebba46e",
+          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
           "symbol": "io.github.libtmux.Window.Window.unlink"
         }
       }
@@ -549,7 +651,7 @@
         "evidence": [
           "libtmux/src/main/java/io/github/libtmux/Environment.java:353",
           "libtmux/src/main/java/io/github/libtmux/Environment.java:168",
-          "libtmux-clojure/src/main/clojure/libtmux/core.clj:560"
+          "libtmux-clojure/src/main/clojure/libtmux/core.clj:793"
         ],
         "reviewed": true,
         "scope": null
@@ -560,7 +662,7 @@
         "command": "set-hook",
         "evidence": [
           "libtmux/src/main/java/io/github/libtmux/Hooks.java:103",
-          "libtmux-clojure/src/main/clojure/libtmux/core.clj:586"
+          "libtmux-clojure/src/main/clojure/libtmux/core.clj:819"
         ],
         "reviewed": true,
         "scope": null
@@ -571,7 +673,7 @@
         "command": "set-option",
         "evidence": [
           "libtmux/src/main/java/io/github/libtmux/Options.java:370",
-          "libtmux-clojure/src/main/clojure/libtmux/core.clj:538"
+          "libtmux-clojure/src/main/clojure/libtmux/core.clj:771"
         ],
         "reviewed": true,
         "scope": null
