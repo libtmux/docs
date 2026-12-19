@@ -162,7 +162,7 @@ d('member order', () => {
   it.each([
     ['py', 'libtmux.pane.Pane', ['window', 'session', 'server']],
     ['ts', 'pane.Pane', ['window', 'session', 'server']],
-    ['rs', 'pane.Pane', ['window', 'session']],
+    ['rs', 'libtmux.tokio.pane.Pane', ['window', 'session']],
     ['go', 'tmux.Pane', ['Window', 'ResolveWindow', 'Session', 'ResolveSession', 'Server']],
     ['java', 'io.github.libtmux.Pane.Pane', ['window', 'server']],
     ['kotlin', 'io.github.libtmux.kotlin.Pane', ['window', 'server']],
@@ -277,7 +277,7 @@ d('member order', () => {
   it('does not promote scalar names, query fields, downward lookups, private or deprecated parents', () => {
     for (const [port, id] of [
       ['go', 'tmux.Client.Session'], ['go', 'tmux.Pane.SessionID'],
-      ['java', 'io.github.libtmux.Server.Server.session'], ['rs', 'session.Session.window'],
+      ['java', 'io.github.libtmux.Server.Server.session'], ['rs', 'libtmux.tokio.Session.window'],
       ['kotlin', 'io.github.libtmux.kotlin.Window.Companion.session'],
       ['scala', 'io.github.libtmux.scaladsl.generated.WindowFields.session'],
       ['ts', 'selection.PaneWhere.window'], ['swift', 'Pane.windowID'],

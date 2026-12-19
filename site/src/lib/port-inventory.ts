@@ -496,6 +496,8 @@ export const INVENTORY: Readonly<Record<string, readonly InventoryEntry[]>> = {
     rs({ id: 'libtmux', kind: 'library', product: 'core', label: 'libtmux', ...crate('libtmux'), path: 'crates/libtmux',
       aliases: ['libtmux'] }),
     rs({ id: 'repository', kind: 'source', product: 'core', label: 'libtmux-rs', coordinate: 'libtmux/libtmux-rs' }),
+    rs({ id: 'libtmux-core', kind: 'companion', product: 'core', label: 'libtmux-core', ...crate('libtmux-core'),
+      path: 'crates/libtmux-core', aliases: ['libtmux_core'] }),
     rs({ id: 'libtmux-macros', kind: 'companion', product: 'core', label: 'libtmux-macros', ...crate('libtmux-macros'),
       path: 'crates/libtmux-macros', aliases: ['libtmux_macros'] }),
     rs({ id: 'tmux-mcp', kind: 'mcp-server', product: 'mcp', label: 'tmux-mcp', ...crate('tmux-mcp'), path: 'crates/tmux-mcp',

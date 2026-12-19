@@ -584,7 +584,7 @@ describe('the replay component', () => {
   it('draws a pane\'s text a line to a row, each line titled with the whole line, and scrolls wide lines cleanly rather than wrapping or clipping', async () => {
     const { document } = await mount('rs', { stateless: true })
     const lines = [...document.querySelector('[data-frame="5"]')!.querySelectorAll('.mcp-pane__text > span')]
-    expect(lines.map((line) => line.textContent)).toEqual(['$ pytest -q', '..                               [100%]', '2 passed in 0.01s'])
+    expect(lines.map((line) => line.textContent)).toEqual(['$ pytest -q', '..                               [100%]', '2 passed in 0.03s'])
     for (const line of lines) expect(line.getAttribute('title')).toBe(line.textContent)
     const rule = /\.mcp-pane__text \{[^}]*\}/.exec(readFileSync(new URL('../src/styles/mcp-replay.css', import.meta.url), 'utf8'))![0]
     expect(rule).toMatch(/white-space: pre;/)

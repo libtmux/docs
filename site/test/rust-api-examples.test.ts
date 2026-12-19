@@ -11,20 +11,21 @@ const examples = receipt.examples.filter((example) => example.port === 'rs')
 const hash = (code: string) => createHash('sha256').update(code).digest('hex')
 
 describe('complete Rust API examples', () => {
-  it('covers all 31 native targets across seven complete task programs', () => {
-    expect(examples).toHaveLength(31)
-    expect(new Set(examples.map((example) => example.sourceFile)).size).toBe(7)
-    expect(new Set(examples.map((example) => example.page)).size).toBe(31)
+  it('covers all 42 native targets across eight complete task programs', () => {
+    expect(examples).toHaveLength(42)
+    expect(new Set(examples.map((example) => example.sourceFile)).size).toBe(8)
+    expect(new Set(examples.map((example) => example.page)).size).toBe(42)
     const attached = model.symbols.filter((symbol) => symbol.doc?.examples?.some(
       (block) => block.sourceUrl?.includes('/crates/libtmux/examples/api_'))).map((symbol) => symbol.id)
     expect(examples.map((example) => example.symbol).sort()).toEqual(attached.sort())
-    for (const id of ['server.Server', 'server.Server.sessions', 'server.Server.windows',
-      'server.Server.panes', 'server.Server.new_session', 'session.Session.new_window',
-      'pane.Pane.split', 'query.QueryIteratorExt.matching', 'query.QueryIteratorExt.exactly_one',
-      'query.QueryIteratorExt.one_or_none', 'pane.Pane.send_keys', 'pane.Pane.capture']) {
+    for (const id of ['libtmux.tokio.server.Server', 'libtmux.tokio.server.Server.sessions', 'libtmux.tokio.server.Server.windows',
+      'libtmux.tokio.server.Server.panes', 'libtmux.tokio.server.Server.new_session', 'libtmux.tokio.session.Session.new_window',
+      'libtmux.tokio.pane.Pane.split', 'libtmux_core.query.QueryIteratorExt.matching', 'libtmux_core.query.QueryIteratorExt.exactly_one',
+      'libtmux_core.query.QueryIteratorExt.one_or_none', 'libtmux.tokio.pane.Pane.send_keys', 'libtmux.tokio.pane.Pane.capture',
+      'libtmux.blocking.Server.new_session', 'libtmux.tokio.server.Server.capture']) {
       expect(attached).toContain(id)
     }
-    expect(attached).not.toContain('options.OptionScope.Server')
+    expect(attached).not.toContain('libtmux_core.placement.OptionScope.Server')
     expect(model.sources?.every((source) => source.revision === model.revision &&
       source.extractedRevision === model.revision)).toBe(true)
   })
@@ -61,14 +62,27 @@ describe('complete Rust API examples', () => {
     for (const command of example.shellRecipe) {
       expect(exported.some((entry) => entry.value.replace(/^\$ /gm, '').trim() === command)).toBe(true)
     }
-    expect(example.shellRecipe[0]).toMatch(/^cargo init --name libtmux-api-example &&\n  cargo add libtmux@\d\S* /)
+    // The split workspace installs its crates from the exact source revision the model describes.
+    expect(example.shellRecipe[0].startsWith(`cargo init --name libtmux-${example.sourceProgramId === 'rust-mixed' ? 'mixed' : 'tokio-api'}-example &&\n` +
+      `  cargo add --git https://github.com/${model.repo} --rev ${model.revision} libtmux --no-default-features --features `)).toBe(true)
     expect(example.shellRecipe[1]).toBe('cargo run --quiet')
     expect(blocks.at(-1)?.code).toBe(`${example.expectedOutputs[1].join('\n')}\n`)
     const program = blocks[example.files[0].block]
-    expect(program.code).toContain('async fn main()')
-    expect(program.code).toContain('#[tokio::main')
-    expect(program.code).toContain('server.kill().await')
-    expect(program.code).toContain('server.shutdown().await')
+    if (example.sourceProgramId === 'rust-mixed') {
+      // The blocking client runs from a plain main; the Tokio client gets a runtime of its own, and both are stopped.
+      expect(program.code).toMatch(/^fn main\(\)/m)
+      expect(program.code).toContain('BlockingServer::temporary()?')
+      expect(program.code).toContain('runtime.block_on(service.shutdown())')
+      expect(program.code).toContain('guard.shutdown()')
+    } else {
+      expect(program.code).toContain('async fn main()')
+      expect(program.code).toContain('#[tokio::main')
+      // Construction stops the daemon it built; every other task holds a temporary server that is stopped when the task ends.
+      if (example.sourceProgramId === 'rust-construction') {
+        expect(program.code).toContain('server.kill().await')
+        expect(program.code).toContain('server.shutdown().await')
+      } else expect(program.code).toContain('Server::try_with_temporary(')
+    }
     expect(program.code).not.toMatch(/^\s*mod\s+\w+\s*;/m)
   })
 })
