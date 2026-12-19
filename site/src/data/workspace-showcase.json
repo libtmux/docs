@@ -1,6 +1,6 @@
 {
   "tmuxp": {
-    "revision": "153acdf6ff1268b14d3d03ed488f545a7123c8f1",
+    "revision": "6223dc8580892c27c19729e2b3e0b06d6f53f81c",
     "examples": {
       "2-pane-synchronized": "e93c75770e86caf5e6d9ad70091734097e373a3d11ff0e155cb8eafcad946ce4",
       "2-pane-vertical": "6662b24e292831a8ceb423d095a93c3b6362f9055822f23f7b261056e6812a88",
@@ -30,7 +30,7 @@
   "ports": {
     "py": {
       "repo": "tmux-python/tmuxp",
-      "revision": "153acdf6ff1268b14d3d03ed488f545a7123c8f1",
+      "revision": "6223dc8580892c27c19729e2b3e0b06d6f53f81c",
       "support": {
         "presets": {
           "2-pane-synchronized": {
@@ -161,14 +161,14 @@
             {
               "path": "tests/workspace/test_builder.py",
               "name": "test_split_windows",
-              "line": 43,
+              "line": 44,
               "via": "builder",
               "checks": "Creates each window and its panes in a tmux session and checks the window count."
             },
             {
               "path": "tests/cli/test_load.py",
               "name": "test_load_workspace",
-              "line": 30,
+              "line": 33,
               "via": "loader",
               "checks": "Calls load_workspace, the function the tmuxp load command is built on, detached on a real tmux server and checks the session name. The command itself does not run."
             }
@@ -189,7 +189,7 @@
             {
               "path": "tests/workspace/test_builder.py",
               "name": "test_layout_main_horizontal",
-              "line": 1390,
+              "line": 1391,
               "via": "builder",
               "checks": "Builds the session and checks the pane count, the height of the top pane and the pane widths."
             }
@@ -227,7 +227,7 @@
             {
               "path": "tests/workspace/test_builder.py",
               "name": "test_environment_variables",
-              "line": 385,
+              "line": 386,
               "via": "builder",
               "checks": "Builds the session and checks the session environment and the value each pane sees."
             }
@@ -248,7 +248,7 @@
             {
               "path": "tests/workspace/test_builder.py",
               "name": "test_first_pane_start_directory",
-              "line": 1360,
+              "line": 1361,
               "via": "builder",
               "checks": "Builds the session and checks each pane's working directory."
             }
@@ -268,7 +268,7 @@
             {
               "path": "tests/workspace/test_builder.py",
               "name": "test_blank_pane_spawn",
-              "line": 476,
+              "line": 477,
               "via": "builder",
               "checks": "Builds the session and checks the pane count of each window."
             },
@@ -285,7 +285,7 @@
     },
     "ts": {
       "repo": "libtmux/libtmux-ts",
-      "revision": "073b9d7dedad900bff6f5ec0ea47794e40225870",
+      "revision": "7eaf49969e848a367cfa7f0cc9ecd1ed54b8ebd4",
       "support": {
         "presets": {
           "2-pane-synchronized": {
@@ -408,7 +408,7 @@
             {
               "path": "packages/workspace-cli/tests/tmuxp-examples.test.ts",
               "name": "every tmuxp example workspace loads through the CLI",
-              "line": 304,
+              "line": 306,
               "via": "cli",
               "checks": "Runs the CLI's load -d on each of tmuxp's example files, each on its own tmux server, and checks the session, the windows and the panes tmux reports."
             }
@@ -428,7 +428,7 @@
             {
               "path": "packages/workspace-cli/tests/tmuxp-examples.test.ts",
               "name": "every tmuxp example workspace loads through the CLI",
-              "line": 304,
+              "line": 306,
               "via": "cli",
               "checks": "Runs the CLI's load -d on each of tmuxp's example files, each on its own tmux server, and checks the session, the windows and the panes tmux reports."
             }
@@ -450,7 +450,7 @@
             {
               "path": "packages/workspace-cli/tests/tmuxp-examples.test.ts",
               "name": "every tmuxp example workspace loads through the CLI",
-              "line": 304,
+              "line": 306,
               "via": "cli",
               "checks": "Runs the CLI's load -d on each of tmuxp's example files, each on its own tmux server, and checks the session, the windows and the panes tmux reports."
             }
@@ -472,7 +472,7 @@
             {
               "path": "packages/workspace-cli/tests/tmuxp-examples.test.ts",
               "name": "every tmuxp example workspace loads through the CLI",
-              "line": 304,
+              "line": 306,
               "via": "cli",
               "checks": "Runs the CLI's load -d on each of tmuxp's example files, each on its own tmux server, and checks the session, the windows and the panes tmux reports."
             }
@@ -494,7 +494,7 @@
             {
               "path": "packages/workspace-cli/tests/tmuxp-examples.test.ts",
               "name": "every tmuxp example workspace loads through the CLI",
-              "line": 304,
+              "line": 306,
               "via": "cli",
               "checks": "Runs the CLI's load -d on each of tmuxp's example files, each on its own tmux server, and checks the session, the windows and the panes tmux reports."
             }
@@ -514,7 +514,7 @@
             {
               "path": "packages/workspace-cli/tests/tmuxp-examples.test.ts",
               "name": "every tmuxp example workspace loads through the CLI",
-              "line": 304,
+              "line": 306,
               "via": "cli",
               "checks": "Runs the CLI's load -d on each of tmuxp's example files, each on its own tmux server, and checks the session, the windows and the panes tmux reports."
             }
@@ -534,7 +534,7 @@
             {
               "path": "packages/workspace-cli/tests/tmuxp-examples.test.ts",
               "name": "every tmuxp example workspace loads through the CLI",
-              "line": 304,
+              "line": 306,
               "via": "cli",
               "checks": "Runs the CLI's load -d on each of tmuxp's example files, each on its own tmux server, and checks the session, the windows and the panes tmux reports."
             }
@@ -554,7 +554,7 @@
             {
               "path": "packages/workspace-cli/tests/tmuxp-examples.test.ts",
               "name": "every tmuxp example workspace loads through the CLI",
-              "line": 304,
+              "line": 306,
               "via": "cli",
               "checks": "Runs the CLI's load -d on each of tmuxp's example files, each on its own tmux server, and checks the session, the windows and the panes tmux reports."
             }
@@ -576,7 +576,7 @@
             {
               "path": "packages/workspace-cli/tests/tmuxp-examples.test.ts",
               "name": "every tmuxp example workspace loads through the CLI",
-              "line": 304,
+              "line": 306,
               "via": "cli",
               "checks": "Runs the CLI's load -d on each of tmuxp's example files, each on its own tmux server, and checks the session, the windows and the panes tmux reports."
             }
@@ -599,7 +599,7 @@
             {
               "path": "packages/workspace-cli/tests/tmuxp-examples.test.ts",
               "name": "every tmuxp example workspace loads through the CLI",
-              "line": 304,
+              "line": 306,
               "via": "cli",
               "checks": "Runs the CLI's load -d on each of tmuxp's example files, each on its own tmux server, and checks the session, the windows and the panes tmux reports."
             }
@@ -621,7 +621,7 @@
             {
               "path": "packages/workspace-cli/tests/tmuxp-examples.test.ts",
               "name": "every tmuxp example workspace loads through the CLI",
-              "line": 304,
+              "line": 306,
               "via": "cli",
               "checks": "Runs the CLI's load -d on each of tmuxp's example files, each on its own tmux server, and checks the session, the windows and the panes tmux reports."
             }
@@ -645,7 +645,7 @@
             {
               "path": "packages/workspace-cli/tests/tmuxp-examples.test.ts",
               "name": "every tmuxp example workspace loads through the CLI",
-              "line": 304,
+              "line": 306,
               "via": "cli",
               "checks": "Runs the CLI's load -d on each of tmuxp's example files, each on its own tmux server, and checks the session, the windows and the panes tmux reports."
             }
@@ -665,7 +665,7 @@
             {
               "path": "packages/workspace-cli/tests/tmuxp-examples.test.ts",
               "name": "every tmuxp example workspace loads through the CLI",
-              "line": 304,
+              "line": 306,
               "via": "cli",
               "checks": "Runs the CLI's load -d on each of tmuxp's example files, each on its own tmux server, and checks the session, the windows and the panes tmux reports."
             }
@@ -690,7 +690,7 @@
             {
               "path": "packages/workspace-cli/tests/tmuxp-examples.test.ts",
               "name": "every tmuxp example workspace loads through the CLI",
-              "line": 304,
+              "line": 306,
               "via": "cli",
               "checks": "Runs the CLI's load -d on each of tmuxp's example files, each on its own tmux server, and checks the session, the windows and the panes tmux reports."
             }
@@ -710,7 +710,7 @@
             {
               "path": "packages/workspace-cli/tests/tmuxp-examples.test.ts",
               "name": "every tmuxp example workspace loads through the CLI",
-              "line": 304,
+              "line": 306,
               "via": "cli",
               "checks": "Runs the CLI's load -d on each of tmuxp's example files, each on its own tmux server, and checks the session, the windows and the panes tmux reports."
             }
@@ -730,7 +730,7 @@
             {
               "path": "packages/workspace-cli/tests/tmuxp-examples.test.ts",
               "name": "every tmuxp example workspace loads through the CLI",
-              "line": 304,
+              "line": 306,
               "via": "cli",
               "checks": "Runs the CLI's load -d on each of tmuxp's example files, each on its own tmux server, and checks the session, the windows and the panes tmux reports."
             }
@@ -750,7 +750,7 @@
             {
               "path": "packages/workspace-cli/tests/tmuxp-examples.test.ts",
               "name": "every tmuxp example workspace loads through the CLI",
-              "line": 304,
+              "line": 306,
               "via": "cli",
               "checks": "Runs the CLI's load -d on each of tmuxp's example files, each on its own tmux server, and checks the session, the windows and the panes tmux reports."
             }
@@ -770,7 +770,7 @@
             {
               "path": "packages/workspace-cli/tests/tmuxp-examples.test.ts",
               "name": "every tmuxp example workspace loads through the CLI",
-              "line": 304,
+              "line": 306,
               "via": "cli",
               "checks": "Runs the CLI's load -d on each of tmuxp's example files, each on its own tmux server, and checks the session, the windows and the panes tmux reports."
             }
@@ -790,7 +790,7 @@
             {
               "path": "packages/workspace-cli/tests/tmuxp-examples.test.ts",
               "name": "every tmuxp example workspace loads through the CLI",
-              "line": 304,
+              "line": 306,
               "via": "cli",
               "checks": "Runs the CLI's load -d on each of tmuxp's example files, each on its own tmux server, and checks the session, the windows and the panes tmux reports."
             }
@@ -812,7 +812,7 @@
             {
               "path": "packages/workspace-cli/tests/tmuxp-examples.test.ts",
               "name": "every tmuxp example workspace loads through the CLI",
-              "line": 304,
+              "line": 306,
               "via": "cli",
               "checks": "Runs the CLI's load -d on each of tmuxp's example files, each on its own tmux server, and checks the session, the windows and the panes tmux reports."
             }
@@ -832,7 +832,7 @@
             {
               "path": "packages/workspace-cli/tests/tmuxp-examples.test.ts",
               "name": "every tmuxp example workspace loads through the CLI",
-              "line": 304,
+              "line": 306,
               "via": "cli",
               "checks": "Runs the CLI's load -d on each of tmuxp's example files, each on its own tmux server, and checks the session, the windows and the panes tmux reports."
             }
@@ -852,7 +852,7 @@
             {
               "path": "packages/workspace-cli/tests/tmuxp-examples.test.ts",
               "name": "every tmuxp example workspace loads through the CLI",
-              "line": 304,
+              "line": 306,
               "via": "cli",
               "checks": "Runs the CLI's load -d on each of tmuxp's example files, each on its own tmux server, and checks the session, the windows and the panes tmux reports."
             }
@@ -862,7 +862,7 @@
     },
     "java": {
       "repo": "libtmux/libtmux-java",
-      "revision": "ac3bad80622b4f67253d437b5cce60303c43c389",
+      "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
       "support": {
         "presets": {
           "2-pane-synchronized": {
@@ -991,8 +991,8 @@
           "source": {
             "path": "libtmux-workspace-cli/src/test/java/io/github/libtmux/workspace/cli/ExecutionTest.java",
             "lines": [
-              1623,
-              1634
+              1603,
+              1614
             ]
           },
           "note": "YAML booleans: tmux options take them as `on` and `off`, while `environment` keeps the text `true`.",
@@ -1003,7 +1003,7 @@
             {
               "path": "libtmux-workspace-cli/src/test/java/io/github/libtmux/workspace/cli/ExecutionTest.java",
               "name": "booleanOptionsUseTmuxValuesWhileEnvironmentRemainsText",
-              "line": 1619,
+              "line": 1599,
               "via": "cli",
               "checks": "Runs load on a real tmux server and checks the session, global and window options tmux reports, and that the session environment holds FLAG=true."
             }
@@ -1017,8 +1017,8 @@
           "source": {
             "path": "libtmux-workspace-cli/src/test/java/io/github/libtmux/workspace/cli/ExecutionTest.java",
             "lines": [
-              2315,
-              2324
+              2295,
+              2304
             ]
           },
           "yaml": "session_name: focus\nwindows:\n  - window_name: implicit\n    panes: [null, null, null]\n  - window_name: declared\n    panes:\n      - shell_command: null\n        focus: true\n      - null\n      - null",
@@ -1028,7 +1028,7 @@
             {
               "path": "libtmux-workspace-cli/src/test/java/io/github/libtmux/workspace/cli/ExecutionTest.java",
               "name": "aWindowWithNoDeclaredFocusIsLeftOnItsLastPane",
-              "line": 2311,
+              "line": 2291,
               "via": "cli",
               "checks": "Runs load on a real tmux server and checks the active pane of each window: the last pane where no focus is declared, the first where focus: true is."
             }
@@ -1042,8 +1042,8 @@
           "source": {
             "path": "libtmux-workspace-cli/src/test/java/io/github/libtmux/workspace/cli/ExecutionTest.java",
             "lines": [
-              2158,
-              2166
+              2138,
+              2146
             ]
           },
           "yaml": "session_name: pbi\noptions:\n  pane-base-index: 1\n  default-shell: /bin/sh\nwindows:\n  - window_name: one\n    panes: [null, null]\n  - window_name: two\n    panes: [null, null]",
@@ -1053,7 +1053,7 @@
             {
               "path": "libtmux-workspace-cli/src/test/java/io/github/libtmux/workspace/cli/ExecutionTest.java",
               "name": "aWindowOptionUnderSessionOptionsReachesEveryWindow",
-              "line": 2154,
+              "line": 2134,
               "via": "cli",
               "checks": "Runs load on a real tmux server and checks that pane-base-index, listed under the session's options, numbers the panes of both windows from 1, and that default-shell is set on the session."
             }
@@ -1065,8 +1065,8 @@
           "source": {
             "path": "libtmux-workspace-cli/src/test/java/io/github/libtmux/workspace/cli/ExecutionTest.java",
             "lines": [
-              843,
-              849
+              823,
+              829
             ]
           },
           "yaml": "session_name: launched\nworkspace_builder_options:\n  pane_readiness: always\nwindows:\n  - panes:\n      - shell: /bin/cat\n        shell_command: printed",
@@ -1076,7 +1076,7 @@
             {
               "path": "libtmux-workspace-cli/src/test/java/io/github/libtmux/workspace/cli/ExecutionTest.java",
               "name": "blankPanesAndExplicitLaunchersSkipReadinessQueries",
-              "line": 791,
+              "line": 771,
               "via": "cli",
               "checks": "Runs load on a real tmux server and checks that no readiness query reaches tmux for a pane that names its shell, and that the pane runs cat."
             }
@@ -1088,8 +1088,8 @@
           "source": {
             "path": "libtmux-workspace-cli/src/test/java/io/github/libtmux/workspace/cli/MainTest.java",
             "lines": [
-              1060,
-              1073
+              1095,
+              1108
             ]
           },
           "yaml": "session_name: defaults\nwindows:\n  - panes:\n      - enter: false\n        sleep_before: 0.02\n        sleep_after: 0.03\n        shell_command:\n          - first\n          - cmd: second\n            sleep_before: null\n          - cmd: third\n            enter: true\n            sleep_after: 0\n          - fourth",
@@ -1099,7 +1099,7 @@
             {
               "path": "libtmux-workspace-cli/src/test/java/io/github/libtmux/workspace/cli/MainTest.java",
               "name": "paneCommandDefaultsCarryUntilAnExplicitOverride",
-              "line": 1057,
+              "line": 1092,
               "via": "loader",
               "checks": "Reads the file with WorkspacePlan.read, which the load command calls, and checks each command's enter flag and its sleep_before and sleep_after delays: the pane's values apply until a command sets its own."
             }
@@ -1114,8 +1114,8 @@
           "source": {
             "path": "libtmux-workspace-cli/src/test/java/io/github/libtmux/workspace/cli/ExecutionTest.java",
             "lines": [
-              2646,
-              2660
+              2626,
+              2640
             ]
           },
           "note": "The second window merges the first with a YAML anchor, then sets its own name, index and panes.",
@@ -1126,7 +1126,7 @@
             {
               "path": "libtmux-workspace-cli/src/test/java/io/github/libtmux/workspace/cli/ExecutionTest.java",
               "name": "coldLoadCaptureAndReusePreserveIndexedTopology",
-              "line": 2642,
+              "line": 2622,
               "via": "cli",
               "checks": "Runs load, freeze and load again on a real tmux server and checks the window indexes (0 and 4), the window and pane counts, that freeze keeps index 4 and that loading the frozen file restores the same indexes and pane counts."
             }
@@ -1136,7 +1136,7 @@
     },
     "swift": {
       "repo": "libtmux/libtmux-swift",
-      "revision": "7993e7044347629b08020e9b02ae8bcffa0e5898",
+      "revision": "40445ac187aa014ad6ad2308687475dd34806910",
       "support": {
         "presets": {
           "2-pane-synchronized": {
@@ -1193,7 +1193,7 @@
             "cite": {
               "path": "Sources/TmuxWorkspaceCLI/WorkspaceCommands.swift",
               "find": "\"workspace_builder_options\"",
-              "line": 1021
+              "line": 1046
             },
             "tested": "missing"
           },
@@ -1224,7 +1224,7 @@
             "cite": {
               "path": "Sources/TmuxWorkspaceCLI/WorkspaceCommands.swift",
               "find": "[\"cmd\", \"enter\"]",
-              "line": 1144
+              "line": 1169
             },
             "tested": "missing"
           },
@@ -1234,7 +1234,7 @@
             "cite": {
               "path": "Sources/TmuxWorkspaceCLI/WorkspaceCommands.swift",
               "find": "[\"cmd\", \"enter\"]",
-              "line": 1144
+              "line": 1169
             },
             "tested": "library-only"
           },
@@ -1259,8 +1259,8 @@
           "source": {
             "path": "Tests/TmuxWorkspaceCLITests/WorkspaceCLITests.swift",
             "lines": [
-              2099,
-              2103
+              2101,
+              2105
             ]
           },
           "note": "The directory does not exist: the load still succeeds, and warns that tmux will fall back to `$HOME`.",
@@ -1271,7 +1271,7 @@
             {
               "path": "Tests/TmuxWorkspaceCLITests/WorkspaceCLITests.swift",
               "name": "startDirectorySemantics",
-              "line": 2064,
+              "line": 2066,
               "via": "cli",
               "checks": "Runs load on a real tmux server and checks that it exits 0 and warns, naming the missing directory, that tmux will fall back to $HOME."
             }
@@ -2629,7 +2629,7 @@
     },
     "cxx": {
       "repo": "libtmux/libtmux-cxx",
-      "revision": "51d209f5ea9c59c8f77b2089eab9b90c2f59ce3a",
+      "revision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
       "support": {
         "presets": {
           "2-pane-synchronized": {
@@ -3201,7 +3201,7 @@
     },
     "csharp": {
       "repo": "libtmux/libtmux-dotnet",
-      "revision": "4d6bd67188a8b5acba5ac7da1dfd849c4c104770",
+      "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
       "support": {
         "presets": {
           "2-pane-synchronized": {
@@ -3376,8 +3376,8 @@
           "source": {
             "path": "src/LibTmux.Workspace.Cli/README.md",
             "lines": [
-              45,
-              55
+              41,
+              51
             ]
           },
           "yaml": "session_name: myproject\nstart_directory: ~/code/myproject\nwindows:\n  - window_name: editor\n    layout: main-vertical\n    panes:\n      - vim\n      - git status\n  - window_name: server\n    panes:\n      - npm run dev",
@@ -4396,7 +4396,7 @@
     },
     "julia": {
       "repo": "libtmux/libtmux-julia",
-      "revision": "dc6096bb0f58a44d17bb52a8c32a02bab71bb96b",
+      "revision": "24090035e9586e6664e2179429dffb35240a42a8",
       "support": {
         "presets": {
           "2-pane-synchronized": {
@@ -4892,7 +4892,7 @@
     },
     "powershell": {
       "repo": "libtmux/libtmux-powershell",
-      "revision": "aaf857bb1e17840129687ab250fa245f996228c7",
+      "revision": "fc4bd755a54036d3ab342b87428a098a06504bbe",
       "support": {
         "presets": {
           "2-pane-synchronized": {
@@ -5067,7 +5067,7 @@
             {
               "path": "tests/WorkspaceFiles.Tests.ps1",
               "name": "tmuxp example catalog",
-              "line": 140,
+              "line": 141,
               "via": "loader",
               "checks": "Imports the file with Import-TmuxWorkspace. Starts no tmux."
             }
@@ -5087,7 +5087,7 @@
             {
               "path": "tests/WorkspaceFiles.Tests.ps1",
               "name": "tmuxp example catalog",
-              "line": 140,
+              "line": 141,
               "via": "loader",
               "checks": "Imports the file with Import-TmuxWorkspace. Starts no tmux."
             }
@@ -5109,7 +5109,7 @@
             {
               "path": "tests/WorkspaceFiles.Tests.ps1",
               "name": "tmuxp example catalog",
-              "line": 140,
+              "line": 141,
               "via": "loader",
               "checks": "Imports the file with Import-TmuxWorkspace. Starts no tmux."
             }
@@ -5131,7 +5131,7 @@
             {
               "path": "tests/WorkspaceFiles.Tests.ps1",
               "name": "tmuxp example catalog",
-              "line": 140,
+              "line": 141,
               "via": "loader",
               "checks": "Imports the file with Import-TmuxWorkspace. Starts no tmux."
             }
@@ -5152,7 +5152,7 @@
             {
               "path": "tests/WorkspaceCorpus.Tests.ps1",
               "name": "window options fixture",
-              "line": 301,
+              "line": 302,
               "via": "cli",
               "checks": "Runs the workspace cmdlets Import-TmuxWorkspace, Resolve-TmuxWorkspace, Get-TmuxWorkspacePlan and Invoke-TmuxWorkspace on the file against real tmux and checks the layout, the main-pane-height option and each pane's directory."
             }
@@ -5176,7 +5176,7 @@
             {
               "path": "tests/WorkspaceCorpus.Tests.ps1",
               "name": "corpus fixture",
-              "line": 137,
+              "line": 138,
               "via": "cli",
               "checks": "Runs the workspace cmdlets Import-TmuxWorkspace, Resolve-TmuxWorkspace, Get-TmuxWorkspacePlan and Invoke-TmuxWorkspace on the file against real tmux and checks the order of the commands, the environment each pane sees and each pane's directory."
             }
@@ -5195,7 +5195,7 @@
             {
               "path": "tests/WorkspaceCorpus.Tests.ps1",
               "name": "environment variables fixture",
-              "line": 251,
+              "line": 252,
               "via": "cli",
               "checks": "Runs the workspace cmdlets Import-TmuxWorkspace, Resolve-TmuxWorkspace, Get-TmuxWorkspacePlan and Invoke-TmuxWorkspace on the file against real tmux and checks the session environment and the value each pane prints."
             }
@@ -5216,7 +5216,7 @@
             {
               "path": "tests/WorkspaceCorpus.Tests.ps1",
               "name": "first pane start directory fixture",
-              "line": 232,
+              "line": 233,
               "via": "cli",
               "checks": "Runs the workspace cmdlets Import-TmuxWorkspace, Get-TmuxWorkspacePlan and Invoke-TmuxWorkspace on the file against real tmux, resolving it with the document's Resolve method, and checks the directory of each pane."
             }
@@ -5236,7 +5236,7 @@
             {
               "path": "tests/WorkspaceFiles.Tests.ps1",
               "name": "tmuxp example catalog",
-              "line": 140,
+              "line": 141,
               "via": "loader",
               "checks": "Imports the file with Import-TmuxWorkspace. Starts no tmux."
             }
@@ -5260,7 +5260,7 @@
             {
               "path": "tests/WorkspaceFiles.Tests.ps1",
               "name": "tmuxp example catalog",
-              "line": 140,
+              "line": 141,
               "via": "loader",
               "checks": "Imports the file with Import-TmuxWorkspace. Starts no tmux."
             }
@@ -5280,7 +5280,7 @@
             {
               "path": "tests/WorkspaceFiles.Tests.ps1",
               "name": "tmuxp example catalog",
-              "line": 140,
+              "line": 141,
               "via": "loader",
               "checks": "Imports the file with Import-TmuxWorkspace. Starts no tmux."
             }
@@ -5304,7 +5304,7 @@
             {
               "path": "tests/WorkspaceFiles.Tests.ps1",
               "name": "tmuxp example catalog",
-              "line": 140,
+              "line": 141,
               "via": "loader",
               "checks": "Imports the file with Import-TmuxWorkspace. Starts no tmux."
             }
@@ -5324,7 +5324,7 @@
             {
               "path": "tests/WorkspaceCorpus.Tests.ps1",
               "name": "skip-send fixture",
-              "line": 78,
+              "line": 79,
               "via": "builder",
               "checks": "Plans the file and its JSON twin with Get-TmuxWorkspacePlan and checks which commands are sent without Enter. Applies nothing."
             }
@@ -5344,7 +5344,7 @@
             {
               "path": "tests/WorkspaceCorpus.Tests.ps1",
               "name": "skip-send pane-level fixture",
-              "line": 92,
+              "line": 93,
               "via": "builder",
               "checks": "Plans the file and its JSON twin with Get-TmuxWorkspacePlan and checks which commands are sent without Enter. Applies nothing."
             }
@@ -5364,7 +5364,7 @@
             {
               "path": "tests/WorkspaceFiles.Tests.ps1",
               "name": "tmuxp example catalog",
-              "line": 140,
+              "line": 141,
               "via": "loader",
               "checks": "Imports the file with Import-TmuxWorkspace. Starts no tmux."
             }
