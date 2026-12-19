@@ -431,10 +431,12 @@ function codeSpans(tree) {
 
 /**
  * The name a code span claims when it links. A call written with a value (`Optional.of(false)`) names the method and uses it: the
- * value is not a parameter type, so the method is what the link says, and the page it lands on is held to that.
+ * value is not a parameter type, so the method is what the link says, and the page it lands on is held to that. A block after the
+ * arguments (Scala's `Using.resource(Server.start()) { server => ... }`) is the call's last argument, not part of its name.
  */
 export function claimedName(text) {
-  return /\(\s*(?:true|false|null|nil|None|undefined|-?\d[\w.]*|"[^"]*"|'[^']*')\s*[,)]/.test(text) ? text.replace(/\(.*$/s, '') : text
+  const call = text.replace(/\)\s*\{[\s\S]*\}$/, ')')
+  return /\(\s*(?:true|false|null|nil|None|undefined|-?\d[\w.]*|"[^"]*"|'[^']*')\s*[,)]/.test(call) ? call.replace(/\(.*$/s, '') : call
 }
 
 /**
