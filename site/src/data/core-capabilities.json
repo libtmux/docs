@@ -85,7 +85,10 @@
             "crates/libtmux-tokio/examples/api_input.rs",
             "crates/libtmux/examples/api_input.rs"
           ],
-          "contains": "lines.iter().any(|line| line.as_bytes() == b\"C-c is text\")"
+          "contains": [
+            "lines.iter().any(|line| line == \"C-c is text\")",
+            "lines.iter().any(|line| line.as_bytes() == b\"C-c is text\")"
+          ]
         },
         {
           "file": [
