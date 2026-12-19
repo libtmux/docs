@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "checkedAt": "2026-12-13",
+  "checkedAt": "2026-12-19",
   "destinations": [
     {
       "url": "https://central.sonatype.com/artifact/io.github.libtmux/libtmux",
@@ -17,7 +17,7 @@
       "pageStatus": 200,
       "versionChecks": [
         {
-          "version": "0.0.1-alpha.17",
+          "version": "0.1.2",
           "source": "libtmux/libtmux-java:libtmux/build.gradle.kts",
           "ports": [
             "java",
@@ -27,7 +27,7 @@
           "check": "confirmed"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "java:libtmux",
         "kotlin:libtmux",
@@ -49,7 +49,7 @@
       "pageStatus": 200,
       "versionChecks": [
         {
-          "version": "0.0.1-alpha.17",
+          "version": "0.1.2",
           "source": "libtmux/libtmux-java:libtmux-bom/build.gradle.kts",
           "ports": [
             "java"
@@ -57,7 +57,7 @@
           "check": "confirmed"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "java:libtmux-bom"
       ]
@@ -77,7 +77,7 @@
       "pageStatus": 200,
       "versionChecks": [
         {
-          "version": "0.0.1-alpha.17",
+          "version": "0.1.2",
           "source": "libtmux/libtmux-java:libtmux-jackson/build.gradle.kts",
           "ports": [
             "java"
@@ -85,7 +85,7 @@
           "check": "confirmed"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "java:libtmux-jackson"
       ]
@@ -105,7 +105,7 @@
       "pageStatus": 200,
       "versionChecks": [
         {
-          "version": "0.0.1-alpha.17",
+          "version": "0.1.2",
           "source": "libtmux/libtmux-java:libtmux-junit5/build.gradle.kts",
           "ports": [
             "java"
@@ -113,7 +113,7 @@
           "check": "confirmed"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "java:libtmux-junit5"
       ]
@@ -133,7 +133,7 @@
       "pageStatus": 200,
       "versionChecks": [
         {
-          "version": "0.0.1-alpha.17",
+          "version": "0.1.2",
           "source": "libtmux/libtmux-java:libtmux-kotlin/build.gradle.kts",
           "ports": [
             "java",
@@ -142,7 +142,7 @@
           "check": "confirmed"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "java:libtmux-kotlin",
         "kotlin:libtmux-kotlin"
@@ -163,7 +163,7 @@
       "pageStatus": 200,
       "versionChecks": [
         {
-          "version": "0.0.1-alpha.17",
+          "version": "0.1.2",
           "source": "libtmux/libtmux-java:libtmux-mcp/build.gradle.kts",
           "ports": [
             "java"
@@ -171,7 +171,7 @@
           "check": "confirmed"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "java:libtmux-mcp"
       ]
@@ -191,7 +191,7 @@
       "pageStatus": 200,
       "versionChecks": [
         {
-          "version": "0.0.1-alpha.17",
+          "version": "0.1.2",
           "source": "libtmux/libtmux-java:libtmux-scala/build.gradle.kts",
           "ports": [
             "java",
@@ -200,7 +200,7 @@
           "check": "confirmed"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "java:libtmux-scala",
         "scala:libtmux-scala"
@@ -221,7 +221,7 @@
       "pageStatus": 200,
       "versionChecks": [
         {
-          "version": "0.0.1-alpha.17",
+          "version": "0.1.2",
           "source": "libtmux/libtmux-java:libtmux-scala-cats/build.gradle.kts",
           "ports": [
             "java",
@@ -230,7 +230,7 @@
           "check": "confirmed"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "java:libtmux-scala-cats",
         "scala:libtmux-scala-cats"
@@ -251,7 +251,7 @@
       "pageStatus": 200,
       "versionChecks": [
         {
-          "version": "0.0.1-alpha.17",
+          "version": "0.1.2",
           "source": "libtmux/libtmux-java:libtmux-scala-ox/build.gradle.kts",
           "ports": [
             "java",
@@ -260,7 +260,7 @@
           "check": "confirmed"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "java:libtmux-scala-ox",
         "scala:libtmux-scala-ox"
@@ -281,7 +281,7 @@
       "pageStatus": 200,
       "versionChecks": [
         {
-          "version": "0.0.1-alpha.17",
+          "version": "0.1.2",
           "source": "libtmux/libtmux-java:libtmux-workspace/build.gradle.kts",
           "ports": [
             "java"
@@ -289,7 +289,7 @@
           "check": "confirmed"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "java:libtmux-workspace"
       ]
@@ -309,7 +309,7 @@
       "pageStatus": 200,
       "versionChecks": [
         {
-          "version": "0.0.1-alpha.17",
+          "version": "0.1.2",
           "source": "libtmux/libtmux-java:libtmux-workspace-cli/build.gradle.kts",
           "ports": [
             "java"
@@ -317,7 +317,7 @@
           "check": "confirmed"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "java:libtmux-workspace-cli"
       ]
@@ -333,7 +333,7 @@
       "detail": "https://conan.io/center/recipes/libtmux answered 404",
       "status": 404,
       "requested": "https://conan.io/center/recipes/libtmux",
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "cxx:libtmux"
       ]
@@ -348,7 +348,7 @@
       "status": 200,
       "requested": "https://crates.io/api/v1/crates/libtmux",
       "identity": "libtmux",
-      "version": "0.2.0",
+      "version": "0.4.7",
       "repository": "libtmux/libtmux-rs",
       "pageStatus": 200,
       "versionChecks": [
@@ -361,7 +361,7 @@
           "check": "confirmed"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "rs:libtmux"
       ]
@@ -376,7 +376,7 @@
       "status": 200,
       "requested": "https://crates.io/api/v1/crates/libtmux-macros",
       "identity": "libtmux-macros",
-      "version": "0.2.0",
+      "version": "0.4.7",
       "repository": "libtmux/libtmux-rs",
       "pageStatus": 200,
       "versionChecks": [
@@ -389,7 +389,7 @@
           "check": "confirmed"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "rs:libtmux-macros"
       ]
@@ -404,7 +404,7 @@
       "status": 200,
       "requested": "https://crates.io/api/v1/crates/tmux-mcp",
       "identity": "tmux-mcp",
-      "version": "0.2.0",
+      "version": "0.4.7",
       "repository": "libtmux/libtmux-rs",
       "pageStatus": 200,
       "versionChecks": [
@@ -417,7 +417,7 @@
           "check": "confirmed"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "rs:tmux-mcp"
       ]
@@ -432,7 +432,7 @@
       "status": 200,
       "requested": "https://crates.io/api/v1/crates/tmux-workspace",
       "identity": "tmux-workspace",
-      "version": "0.2.0",
+      "version": "0.4.7",
       "repository": "libtmux/libtmux-rs",
       "pageStatus": 200,
       "versionChecks": [
@@ -445,7 +445,7 @@
           "check": "confirmed"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "rs:tmux-workspace"
       ]
@@ -470,7 +470,7 @@
           "check": "confirmed"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "rs:libtmux"
       ]
@@ -495,7 +495,7 @@
           "check": "confirmed"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "rs:libtmux-macros"
       ]
@@ -520,7 +520,7 @@
           "check": "confirmed"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "rs:tmux-mcp"
       ]
@@ -545,7 +545,7 @@
           "check": "confirmed"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "rs:tmux-workspace"
       ]
@@ -566,7 +566,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "cxx:libtmux",
         "cxx:repository"
@@ -588,7 +588,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "cxx:libtmux-mcp-server"
       ]
@@ -609,7 +609,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "cxx:tmux-workspace"
       ]
@@ -630,7 +630,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "cxx:vcpkg-registry"
       ]
@@ -651,7 +651,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "cxx:libtmux-target"
       ]
@@ -672,7 +672,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "cxx:libtmux-testing"
       ]
@@ -693,7 +693,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "csharp:repository",
         "fsharp:repository"
@@ -715,7 +715,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "csharp:LibTmux",
         "fsharp:LibTmux"
@@ -737,7 +737,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "csharp:LibTmux.Extensions.DependencyInjection"
       ]
@@ -758,7 +758,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "csharp:LibTmux.FSharp",
         "fsharp:LibTmux.FSharp"
@@ -780,7 +780,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "csharp:LibTmux.Mcp"
       ]
@@ -801,7 +801,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "csharp:LibTmux.Query.Json"
       ]
@@ -822,7 +822,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "csharp:LibTmux.Testing"
       ]
@@ -843,7 +843,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "csharp:LibTmux.Workspace"
       ]
@@ -864,7 +864,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "csharp:LibTmux.Workspace.Cli"
       ]
@@ -885,7 +885,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "elixir:repository"
       ]
@@ -906,7 +906,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "elixir:libtmux"
       ]
@@ -927,7 +927,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "erlang:repository"
       ]
@@ -948,7 +948,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "erlang:libtmux_erlang"
       ]
@@ -969,7 +969,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "go:repository",
         "go:module"
@@ -991,7 +991,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "go:mcp"
       ]
@@ -1012,7 +1012,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "go:libtmux-mcp"
       ]
@@ -1033,7 +1033,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "go:tmux"
       ]
@@ -1054,7 +1054,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "go:tmuxtest"
       ]
@@ -1075,7 +1075,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "go:tmuxq"
       ]
@@ -1096,7 +1096,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "go:workspace"
       ]
@@ -1117,7 +1117,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "go:tmux-workspace"
       ]
@@ -1138,7 +1138,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "haskell:repository"
       ]
@@ -1159,7 +1159,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "haskell:libtmux-haskell"
       ]
@@ -1180,7 +1180,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "java:repository",
         "clojure:repository",
@@ -1204,7 +1204,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "java:libtmux",
         "kotlin:libtmux",
@@ -1227,7 +1227,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "java:libtmux-bom"
       ]
@@ -1248,7 +1248,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "clojure:core-source"
       ]
@@ -1269,7 +1269,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "clojure:adapter-source"
       ]
@@ -1290,7 +1290,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "java:libtmux-jackson"
       ]
@@ -1311,7 +1311,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "java:libtmux-junit5"
       ]
@@ -1332,7 +1332,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "java:libtmux-kotlin",
         "kotlin:libtmux-kotlin"
@@ -1354,7 +1354,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "java:libtmux-mcp"
       ]
@@ -1375,7 +1375,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "java:libtmux-scala",
         "scala:libtmux-scala"
@@ -1397,7 +1397,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "java:libtmux-scala-cats",
         "scala:libtmux-scala-cats"
@@ -1419,7 +1419,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "java:libtmux-scala-ox",
         "scala:libtmux-scala-ox"
@@ -1441,7 +1441,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "java:libtmux-workspace"
       ]
@@ -1462,7 +1462,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "java:libtmux-workspace-cli"
       ]
@@ -1483,7 +1483,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "julia:repository"
       ]
@@ -1504,7 +1504,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "julia:LibTmuxJSONExt"
       ]
@@ -1525,7 +1525,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "julia:LibTmuxTablesExt"
       ]
@@ -1546,7 +1546,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "julia:LibTmux.Filters"
       ]
@@ -1567,7 +1567,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "julia:LibTmuxMCP"
       ]
@@ -1588,7 +1588,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "julia:LibTmuxWorkspace"
       ]
@@ -1609,7 +1609,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "julia:LibTmux"
       ]
@@ -1630,7 +1630,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "lean:repository"
       ]
@@ -1672,7 +1672,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "lisp:repository"
       ]
@@ -1693,7 +1693,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "lisp:libtmux/query",
         "lisp:libtmux/regex",
@@ -1717,7 +1717,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "lisp:libtmux/workspace/cli"
       ]
@@ -1738,7 +1738,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "lisp:libtmux/workspace"
       ]
@@ -1759,7 +1759,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "lisp:workspace-command"
       ]
@@ -1780,7 +1780,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "lisp:libtmux"
       ]
@@ -1822,7 +1822,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "ocaml:libtmux-workspace-cli"
       ]
@@ -1843,7 +1843,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "ocaml:libtmux-eio"
       ]
@@ -1864,7 +1864,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "ocaml:libtmux-json"
       ]
@@ -1885,7 +1885,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "ocaml:libtmux"
       ]
@@ -1906,7 +1906,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "ocaml:libtmux-unix"
       ]
@@ -1927,7 +1927,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "ocaml:libtmux-workspace"
       ]
@@ -1948,7 +1948,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "perl:repository"
       ]
@@ -1969,7 +1969,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "perl:libtmux-workspace"
       ]
@@ -1990,7 +1990,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "perl:LibTmux-Async"
       ]
@@ -2011,7 +2011,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "perl:LibTmux"
       ]
@@ -2032,7 +2032,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "perl:LibTmux-Workspace"
       ]
@@ -2053,7 +2053,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "powershell:repository"
       ]
@@ -2074,7 +2074,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "powershell:LibTmux"
       ]
@@ -2095,7 +2095,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "powershell:LibTmux.Workspace"
       ]
@@ -2116,7 +2116,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "raku:repository"
       ]
@@ -2137,7 +2137,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "raku:LibTmux"
       ]
@@ -2158,7 +2158,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "rs:repository"
       ]
@@ -2179,7 +2179,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "rs:libtmux"
       ]
@@ -2200,7 +2200,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "rs:libtmux-macros"
       ]
@@ -2221,7 +2221,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "rs:tmux-mcp"
       ]
@@ -2242,7 +2242,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "rs:tmux-workspace"
       ]
@@ -2263,7 +2263,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "ruby:repository"
       ]
@@ -2284,7 +2284,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "ruby:libtmux"
       ]
@@ -2305,7 +2305,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "ruby:libtmux-async"
       ]
@@ -2326,7 +2326,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "ruby:libtmux-mcp"
       ]
@@ -2347,7 +2347,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "ruby:libtmux-workspace"
       ]
@@ -2368,7 +2368,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "swift:libtmux-swift"
       ]
@@ -2389,7 +2389,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "swift:target:LibTmux",
         "swift:product:LibTmux"
@@ -2411,7 +2411,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "swift:target:libtmux-mcp",
         "swift:product:libtmux-mcp"
@@ -2433,7 +2433,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "swift:target:LibTmuxMCP",
         "swift:product:LibTmuxMCP"
@@ -2455,7 +2455,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "swift:target:TmuxWorkspace",
         "swift:product:TmuxWorkspace"
@@ -2477,7 +2477,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "swift:target:TmuxWorkspaceCLI",
         "swift:product:tmux-workspace"
@@ -2499,7 +2499,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "swift:target:TmuxFixture",
         "swift:product:TmuxFixture"
@@ -2521,7 +2521,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "ts:repository"
       ]
@@ -2542,7 +2542,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "ts:libtmux",
         "ts:libtmux-testing"
@@ -2564,7 +2564,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "ts:mcp"
       ]
@@ -2585,7 +2585,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "ts:workspace"
       ]
@@ -2606,7 +2606,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "ts:workspace-cli"
       ]
@@ -2627,7 +2627,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "py:libtmux"
       ]
@@ -2648,7 +2648,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "py:libtmux-mcp-repository"
       ]
@@ -2669,7 +2669,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "py:libtmux-mcp"
       ]
@@ -2690,7 +2690,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "py:pytest-plugin"
       ]
@@ -2711,7 +2711,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "py:test-module"
       ]
@@ -2732,7 +2732,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "py:tmuxp-repository"
       ]
@@ -2753,7 +2753,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "py:tmuxp"
       ]
@@ -2769,7 +2769,7 @@
       "detail": "https://hackage.haskell.org/package/libtmux-haskell answered 404",
       "status": 404,
       "requested": "https://hackage.haskell.org/package/libtmux-haskell",
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "haskell:libtmux-haskell"
       ]
@@ -2839,7 +2839,7 @@
       "detail": "https://hex.pm/packages/libtmux_mcp answered 404",
       "status": 404,
       "requested": "https://hex.pm/packages/libtmux_mcp",
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "elixir:libtmux_mcp"
       ]
@@ -2855,7 +2855,7 @@
       "detail": "https://hex.pm/packages/libtmux_workspace answered 404",
       "status": 404,
       "requested": "https://hex.pm/packages/libtmux_workspace",
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "elixir:libtmux_workspace"
       ]
@@ -2874,7 +2874,7 @@
       "repository": "libtmux/libtmux-java",
       "versionChecks": [
         {
-          "version": "0.0.1-alpha.17",
+          "version": "0.1.2",
           "source": "libtmux/libtmux-java:libtmux/build.gradle.kts",
           "ports": [
             "java",
@@ -2885,7 +2885,7 @@
         }
       ],
       "samples": 3,
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "java:libtmux",
         "kotlin:libtmux",
@@ -2904,7 +2904,7 @@
       "status": 200,
       "requested": "https://javadoc.io/doc/io.github.libtmux/libtmux-bom",
       "samples": 3,
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "java:libtmux-bom"
       ]
@@ -2923,7 +2923,7 @@
       "repository": "libtmux/libtmux-java",
       "versionChecks": [
         {
-          "version": "0.0.1-alpha.17",
+          "version": "0.1.2",
           "source": "libtmux/libtmux-java:libtmux-jackson/build.gradle.kts",
           "ports": [
             "java"
@@ -2932,7 +2932,7 @@
         }
       ],
       "samples": 3,
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "java:libtmux-jackson"
       ]
@@ -2951,7 +2951,7 @@
       "repository": "libtmux/libtmux-java",
       "versionChecks": [
         {
-          "version": "0.0.1-alpha.17",
+          "version": "0.1.2",
           "source": "libtmux/libtmux-java:libtmux-junit5/build.gradle.kts",
           "ports": [
             "java"
@@ -2960,7 +2960,7 @@
         }
       ],
       "samples": 3,
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "java:libtmux-junit5"
       ]
@@ -2979,7 +2979,7 @@
       "repository": "libtmux/libtmux-java",
       "versionChecks": [
         {
-          "version": "0.0.1-alpha.17",
+          "version": "0.1.2",
           "source": "libtmux/libtmux-java:libtmux-kotlin/build.gradle.kts",
           "ports": [
             "java",
@@ -2989,7 +2989,7 @@
         }
       ],
       "samples": 3,
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "java:libtmux-kotlin",
         "kotlin:libtmux-kotlin"
@@ -3009,7 +3009,7 @@
       "repository": "libtmux/libtmux-java",
       "versionChecks": [
         {
-          "version": "0.0.1-alpha.17",
+          "version": "0.1.2",
           "source": "libtmux/libtmux-java:libtmux-mcp/build.gradle.kts",
           "ports": [
             "java"
@@ -3018,7 +3018,7 @@
         }
       ],
       "samples": 3,
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "java:libtmux-mcp"
       ]
@@ -3037,7 +3037,7 @@
       "repository": "libtmux/libtmux-java",
       "versionChecks": [
         {
-          "version": "0.0.1-alpha.17",
+          "version": "0.1.2",
           "source": "libtmux/libtmux-java:libtmux-scala/build.gradle.kts",
           "ports": [
             "java",
@@ -3047,7 +3047,7 @@
         }
       ],
       "samples": 3,
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "java:libtmux-scala",
         "scala:libtmux-scala"
@@ -3067,7 +3067,7 @@
       "repository": "libtmux/libtmux-java",
       "versionChecks": [
         {
-          "version": "0.0.1-alpha.17",
+          "version": "0.1.2",
           "source": "libtmux/libtmux-java:libtmux-scala-cats/build.gradle.kts",
           "ports": [
             "java",
@@ -3077,7 +3077,7 @@
         }
       ],
       "samples": 3,
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "java:libtmux-scala-cats",
         "scala:libtmux-scala-cats"
@@ -3097,7 +3097,7 @@
       "repository": "libtmux/libtmux-java",
       "versionChecks": [
         {
-          "version": "0.0.1-alpha.17",
+          "version": "0.1.2",
           "source": "libtmux/libtmux-java:libtmux-scala-ox/build.gradle.kts",
           "ports": [
             "java",
@@ -3107,7 +3107,7 @@
         }
       ],
       "samples": 3,
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "java:libtmux-scala-ox",
         "scala:libtmux-scala-ox"
@@ -3127,7 +3127,7 @@
       "repository": "libtmux/libtmux-java",
       "versionChecks": [
         {
-          "version": "0.0.1-alpha.17",
+          "version": "0.1.2",
           "source": "libtmux/libtmux-java:libtmux-workspace/build.gradle.kts",
           "ports": [
             "java"
@@ -3136,7 +3136,7 @@
         }
       ],
       "samples": 3,
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "java:libtmux-workspace"
       ]
@@ -3153,7 +3153,7 @@
       "status": 200,
       "requested": "https://javadoc.io/doc/io.github.libtmux/libtmux-workspace-cli",
       "samples": 3,
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "java:libtmux-workspace-cli"
       ]
@@ -3265,7 +3265,7 @@
           "check": "confirmed"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "perl:LibTmux"
       ]
@@ -3292,7 +3292,7 @@
           "check": "confirmed"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "perl:LibTmux-Async"
       ]
@@ -3319,7 +3319,7 @@
           "check": "confirmed"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "perl:LibTmux-Workspace",
         "perl:libtmux-workspace"
@@ -3347,7 +3347,7 @@
           "check": "confirmed"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "perl:LibTmux"
       ]
@@ -3374,7 +3374,7 @@
           "check": "confirmed"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "perl:LibTmux-Async"
       ]
@@ -3401,7 +3401,7 @@
           "check": "confirmed"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "perl:LibTmux-Workspace"
       ]
@@ -3637,7 +3637,7 @@
           "check": "confirmed"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "py:libtmux-mcp"
       ]
@@ -3722,7 +3722,7 @@
           "check": "confirmed"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "raku:LibTmux"
       ]
@@ -3749,7 +3749,7 @@
           "check": "confirmed"
         }
       ],
-      "checkedAt": "2026-12-12",
+      "checkedAt": "2026-12-19",
       "entries": [
         "ruby:libtmux"
       ]
@@ -3776,7 +3776,7 @@
           "check": "confirmed"
         }
       ],
-      "checkedAt": "2026-12-12",
+      "checkedAt": "2026-12-19",
       "entries": [
         "ruby:libtmux-async"
       ]
@@ -3803,7 +3803,7 @@
           "check": "confirmed"
         }
       ],
-      "checkedAt": "2026-12-12",
+      "checkedAt": "2026-12-19",
       "entries": [
         "ruby:libtmux-mcp"
       ]
@@ -3830,7 +3830,7 @@
           "check": "confirmed"
         }
       ],
-      "checkedAt": "2026-12-12",
+      "checkedAt": "2026-12-19",
       "entries": [
         "ruby:libtmux-workspace"
       ]
@@ -3959,7 +3959,7 @@
       "detail": "https://vcpkg.io/en/package/libtmux answered 404",
       "status": 404,
       "requested": "https://vcpkg.io/en/package/libtmux",
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "cxx:libtmux"
       ]
@@ -3974,7 +3974,7 @@
       "status": 200,
       "requested": "https://registry.npmjs.org/@libtmux%2fmcp",
       "identity": "@libtmux/mcp",
-      "version": "0.1.8",
+      "version": "0.1.9",
       "repository": "libtmux/libtmux-ts",
       "directory": "packages/mcp",
       "pageStatus": 403,
@@ -4003,7 +4003,7 @@
       "status": 200,
       "requested": "https://registry.npmjs.org/@libtmux%2fworkspace",
       "identity": "@libtmux/workspace",
-      "version": "0.1.8",
+      "version": "0.1.9",
       "repository": "libtmux/libtmux-ts",
       "directory": "packages/workspace",
       "pageStatus": 403,
@@ -4032,7 +4032,7 @@
       "status": 200,
       "requested": "https://registry.npmjs.org/@libtmux%2fworkspace-cli",
       "identity": "@libtmux/workspace-cli",
-      "version": "0.1.8",
+      "version": "0.1.9",
       "repository": "libtmux/libtmux-ts",
       "directory": "packages/workspace-cli",
       "pageStatus": 403,
@@ -4061,7 +4061,7 @@
       "status": 200,
       "requested": "https://registry.npmjs.org/libtmux",
       "identity": "libtmux",
-      "version": "0.1.8",
+      "version": "0.1.9",
       "repository": "libtmux/libtmux-ts",
       "directory": "packages/libtmux",
       "pageStatus": 403,
