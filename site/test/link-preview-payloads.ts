@@ -10,7 +10,9 @@ import { tmuxReferencePreview, tmuxReferenceRoutes } from '../src/lib/tmux-refer
 /** Real payloads of every kind the site writes: the producers, not fixtures, so that a change to one is seen here. */
 export async function cardPayloads(): Promise<[string, LinkPreview][]> {
   const rs = API_MODELS.rs
-  const referenced = (model: typeof rs, kind?: string) => model.symbols.find((symbol) => (!kind || symbol.kind === kind) && symbolPreview(model, symbol, 'latest').descriptionParts)!
+  // A method whose summary first names another method: the card's mark and its first mention then share a tint.
+  const referenced = (model: typeof rs, kind: string) => model.symbols.find((symbol) => symbol.kind === kind &&
+    symbolPreview(model, symbol, 'latest').descriptionParts?.find((part) => typeof part !== 'string')?.kind === kind)!
   // A header is the owner and the member, so a name is long only where the member carries its labels, as Swift's do.
   const long = API_MODELS.swift.symbols.find((symbol) => symbol.parent && symbol.name.length > 60)!
   const glossary = glossaryPreview(API_GLOSSARY_PATH)
