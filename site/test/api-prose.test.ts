@@ -488,7 +488,7 @@ describe('the capability directory of Erlang, OCaml, Common Lisp, Raku, Perl and
   const OWNERS: { port: string; id: string; rows: number; refs?: number }[] = [
     { port: 'erlang', id: 'tmux_server', rows: 8 },
     { port: 'erlang', id: 'tmux_session', rows: 3, refs: 12 },
-    { port: 'erlang', id: 'tmux_window', rows: 3, refs: 12 },
+    { port: 'erlang', id: 'tmux_window', rows: 3, refs: 15 },
     { port: 'erlang', id: 'tmux_pane', rows: 7, refs: 35 },
     { port: 'ocaml', id: 'Libtmux_unix.Client', rows: 8 },
     { port: 'ocaml', id: 'Libtmux.Session', rows: 5, refs: 13 },

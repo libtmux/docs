@@ -29797,6 +29797,218 @@
       ]
     },
     {
+      "port": "erlang",
+      "symbol": "tmux_window:resize/2",
+      "command": "resize-window",
+      "scope": null,
+      "evidence": [
+        {
+          "at": "apps/libtmux_erlang/src/tmux_window.erl",
+          "has": [
+            "tmux_target:execute(Command)"
+          ]
+        },
+        {
+          "at": "apps/libtmux_erlang/src/tmux_window.erl",
+          "has": [
+            "tmux_command:generated(window_resize,"
+          ]
+        },
+        {
+          "at": "apps/libtmux_erlang/src/tmux_command.erl",
+          "has": [
+            "window_resize ->"
+          ]
+        },
+        {
+          "at": "apps/libtmux_erlang/src/tmux_target.erl",
+          "has": [
+            "classify(tmux_server:command(Server, Validated, #{}))"
+          ]
+        },
+        {
+          "at": "apps/libtmux_erlang/src/tmux_window.erl",
+          "has": [
+            "resize(Window, Options) ->"
+          ],
+          "in": "tmux_window:resize/2"
+        }
+      ]
+    },
+    {
+      "port": "erlang",
+      "symbol": "tmux_server:kill/1",
+      "command": "kill-server",
+      "scope": null,
+      "why": "The endpoint owner builds `kill-server` inside an `if-shell -F` guard that refuses a daemon whose PID differs from the captured one; `kill/1` sends that command through `command/3`.",
+      "evidence": [
+        {
+          "at": "apps/libtmux_erlang/src/tmux_server.erl",
+          "has": [
+            "case command(Server, Command, #{max_stdout => 128, max_stderr => 4096}) of"
+          ]
+        },
+        {
+          "at": "apps/libtmux_erlang/src/tmux_server.erl",
+          "has": [
+            "{ok, Command, Rejected} ?= server_request(Server, kill_command, 900),"
+          ]
+        },
+        {
+          "at": "apps/libtmux_erlang/src/tmux_server.erl",
+          "has": [
+            "false -> kill_command(Config)"
+          ]
+        },
+        {
+          "at": "apps/libtmux_erlang/src/tmux_server.erl",
+          "has": [
+            "{ok, Kill} = tmux_command:raw(<<\"kill-server\">>, []),"
+          ]
+        },
+        {
+          "at": "apps/libtmux_erlang/src/tmux_server.erl",
+          "has": [
+            "{ok, Command} = tmux_command:raw(<<\"if-shell\">>,"
+          ],
+          "within": "kill_command/1"
+        },
+        {
+          "at": "apps/libtmux_erlang/src/tmux_server.erl",
+          "has": [
+            "kill(Server) ->"
+          ],
+          "in": "tmux_server:kill/1"
+        }
+      ]
+    },
+    {
+      "port": "erlang",
+      "symbol": "tmux_pane:wait_exit/2",
+      "command": "display-message",
+      "scope": null,
+      "evidence": [
+        {
+          "at": "apps/libtmux_erlang/src/tmux_pane.erl",
+          "has": [
+            "{ok, #{stdout := Output}} ?= tmux_target:run(Server, <<\"display-message\">>,"
+          ],
+          "within": "exit_state/2"
+        },
+        {
+          "at": "apps/libtmux_erlang/src/tmux_pane.erl",
+          "has": [
+            "{ok, State, Generation} ?= exit_state(Server, Target),"
+          ],
+          "within": "wait_exit/3"
+        },
+        {
+          "at": "apps/libtmux_erlang/src/tmux_pane.erl",
+          "has": [
+            "wait_exit(Pane, Options) -> wait_exit(Pane, Options, none)."
+          ],
+          "in": "tmux_pane:wait_exit/2"
+        }
+      ]
+    },
+    {
+      "port": "erlang",
+      "symbol": "tmux_pane:wait_exit/2",
+      "command": "set-hook",
+      "scope": null,
+      "conditional": true,
+      "when": "the pane is still running",
+      "why": "On a daemon without native exit events, the exit owner installs a pane-died hook that signals its wait-for channel.",
+      "evidence": [
+        {
+          "at": "apps/libtmux_erlang/src/tmux_pane_exit_owner.erl",
+          "has": [
+            "{ok, _} ?= tmux_target:submit(Server, Sequence, #{deadline_ms => 900}),"
+          ]
+        },
+        {
+          "at": "apps/libtmux_erlang/src/tmux_pane_exit_owner.erl",
+          "has": [
+            "{ok, Sequence} ?= tmux_command:sequence([Set, Check]),"
+          ]
+        },
+        {
+          "at": "apps/libtmux_erlang/src/tmux_pane_exit_owner.erl",
+          "has": [
+            "{ok, Set} ?= tmux_command:raw(<<\"set-hook\">>,"
+          ]
+        },
+        {
+          "at": "apps/libtmux_erlang/src/tmux_pane.erl",
+          "has": [
+            "{ok, Owner, Operation} ?= tmux_pane_exit_owner:start(Server, Target, Deadline, Tty),"
+          ]
+        },
+        {
+          "at": "apps/libtmux_erlang/src/tmux_pane.erl",
+          "has": [
+            "awaiting_exit -> await_exit(Server, Target, Deadline, Start, Generation)"
+          ]
+        },
+        {
+          "at": "apps/libtmux_erlang/src/tmux_pane.erl",
+          "has": [
+            "wait_exit(Pane, Options) -> wait_exit(Pane, Options, none)."
+          ],
+          "in": "tmux_pane:wait_exit/2"
+        }
+      ]
+    },
+    {
+      "port": "erlang",
+      "symbol": "tmux_pane:wait_exit/2",
+      "command": "wait-for",
+      "scope": null,
+      "conditional": true,
+      "when": "the pane is still running",
+      "why": "The exit owner waits on a native pane-died event where tmux has one, and on its own wait-for channel otherwise.",
+      "evidence": [
+        {
+          "at": "apps/libtmux_erlang/src/tmux_pane_exit_owner.erl",
+          "has": [
+            "case tmux_operation:start(Server, Wait, #{deadline_ms => Deadline}) of"
+          ]
+        },
+        {
+          "at": "apps/libtmux_erlang/src/tmux_pane_exit_owner.erl",
+          "has": [
+            "false -> tmux_command:wait_for(Channel, wait)"
+          ]
+        },
+        {
+          "at": "apps/libtmux_erlang/src/tmux_pane_exit_owner.erl",
+          "has": [
+            "tmux_command:raw(<<\"wait-for\">>,"
+          ],
+          "within": "wait_command/1"
+        },
+        {
+          "at": "apps/libtmux_erlang/src/tmux_pane.erl",
+          "has": [
+            "{ok, Owner, Operation} ?= tmux_pane_exit_owner:start(Server, Target, Deadline, Tty),"
+          ]
+        },
+        {
+          "at": "apps/libtmux_erlang/src/tmux_pane.erl",
+          "has": [
+            "awaiting_exit -> await_exit(Server, Target, Deadline, Start, Generation)"
+          ]
+        },
+        {
+          "at": "apps/libtmux_erlang/src/tmux_pane.erl",
+          "has": [
+            "wait_exit(Pane, Options) -> wait_exit(Pane, Options, none)."
+          ],
+          "in": "tmux_pane:wait_exit/2"
+        }
+      ]
+    },
+    {
       "port": "haskell",
       "symbol": "LibTmux.Server#v:capture",
       "command": "display-message",

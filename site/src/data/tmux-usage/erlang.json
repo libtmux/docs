@@ -94,7 +94,7 @@
   ],
   "port": "erlang",
   "repo": "libtmux/libtmux-erlang",
-  "revision": "48aacd01add3256181ac57cfb29ae3047b93a39e",
+  "revision": "f58010bff2a31de71d0f2f433bf9bdad9b4d65ad",
   "schemaVersion": 1,
   "symbols": {
     "tmux_buffer:delete/2": [
@@ -331,7 +331,7 @@
       {
         "command": "break-pane",
         "evidence": [
-          "apps/libtmux_erlang/src/tmux_pane.erl:424"
+          "apps/libtmux_erlang/src/tmux_pane.erl:557"
         ],
         "scope": null
       },
@@ -339,7 +339,7 @@
         "command": "display-message",
         "evidence": [
           "apps/libtmux_erlang/src/tmux_target.erl:112",
-          "apps/libtmux_erlang/src/tmux_pane.erl:421"
+          "apps/libtmux_erlang/src/tmux_pane.erl:554"
         ],
         "scope": null
       }
@@ -348,7 +348,7 @@
       {
         "command": "capture-pane",
         "evidence": [
-          "apps/libtmux_erlang/src/tmux_pane.erl:627"
+          "apps/libtmux_erlang/src/tmux_pane.erl:773"
         ],
         "scope": null
       }
@@ -357,8 +357,8 @@
       {
         "command": "join-pane",
         "evidence": [
-          "apps/libtmux_erlang/src/tmux_pane.erl:479",
-          "apps/libtmux_erlang/src/tmux_pane.erl:441"
+          "apps/libtmux_erlang/src/tmux_pane.erl:612",
+          "apps/libtmux_erlang/src/tmux_pane.erl:574"
         ],
         "reviewed": true,
         "scope": null
@@ -368,7 +368,7 @@
       {
         "command": "kill-pane",
         "evidence": [
-          "apps/libtmux_erlang/src/tmux_pane.erl:208"
+          "apps/libtmux_erlang/src/tmux_pane.erl:207"
         ],
         "scope": null
       }
@@ -377,8 +377,8 @@
       {
         "command": "move-pane",
         "evidence": [
-          "apps/libtmux_erlang/src/tmux_pane.erl:479",
-          "apps/libtmux_erlang/src/tmux_pane.erl:450"
+          "apps/libtmux_erlang/src/tmux_pane.erl:612",
+          "apps/libtmux_erlang/src/tmux_pane.erl:583"
         ],
         "reviewed": true,
         "scope": null
@@ -388,7 +388,7 @@
       {
         "command": "pipe-pane",
         "evidence": [
-          "apps/libtmux_erlang/src/tmux_pane.erl:247"
+          "apps/libtmux_erlang/src/tmux_pane.erl:246"
         ],
         "scope": null
       }
@@ -397,11 +397,11 @@
       {
         "command": "resize-pane",
         "evidence": [
-          "apps/libtmux_erlang/src/tmux_pane.erl:525",
-          "apps/libtmux_erlang/src/tmux_pane.erl:546",
-          "apps/libtmux_erlang/src/tmux_command.erl:270",
+          "apps/libtmux_erlang/src/tmux_pane.erl:658",
+          "apps/libtmux_erlang/src/tmux_pane.erl:680",
+          "apps/libtmux_erlang/src/tmux_command.erl:272",
           "apps/libtmux_erlang/src/tmux_target.erl:59",
-          "apps/libtmux_erlang/src/tmux_pane.erl:522"
+          "apps/libtmux_erlang/src/tmux_pane.erl:655"
         ],
         "reviewed": true,
         "scope": null
@@ -411,7 +411,7 @@
       {
         "command": "respawn-pane",
         "evidence": [
-          "apps/libtmux_erlang/src/tmux_pane.erl:582"
+          "apps/libtmux_erlang/src/tmux_pane.erl:716"
         ],
         "scope": null
       }
@@ -420,8 +420,8 @@
       {
         "command": "send-keys",
         "evidence": [
-          "apps/libtmux_erlang/src/tmux_pane.erl:635",
-          "apps/libtmux_erlang/src/tmux_pane.erl:609"
+          "apps/libtmux_erlang/src/tmux_pane.erl:786",
+          "apps/libtmux_erlang/src/tmux_pane.erl:750"
         ],
         "scope": null
       }
@@ -430,8 +430,8 @@
       {
         "command": "send-keys",
         "evidence": [
-          "apps/libtmux_erlang/src/tmux_pane.erl:635",
-          "apps/libtmux_erlang/src/tmux_pane.erl:595"
+          "apps/libtmux_erlang/src/tmux_pane.erl:786",
+          "apps/libtmux_erlang/src/tmux_pane.erl:730"
         ],
         "scope": null
       }
@@ -440,7 +440,7 @@
       {
         "command": "split-window",
         "evidence": [
-          "apps/libtmux_erlang/src/tmux_pane.erl:189"
+          "apps/libtmux_erlang/src/tmux_pane.erl:188"
         ],
         "scope": null
       }
@@ -449,7 +449,7 @@
       {
         "command": "pipe-pane",
         "evidence": [
-          "apps/libtmux_erlang/src/tmux_pane.erl:262"
+          "apps/libtmux_erlang/src/tmux_pane.erl:261"
         ],
         "scope": null
       }
@@ -458,7 +458,7 @@
       {
         "command": "swap-pane",
         "evidence": [
-          "apps/libtmux_erlang/src/tmux_pane.erl:468"
+          "apps/libtmux_erlang/src/tmux_pane.erl:601"
         ],
         "scope": null
       }
@@ -467,18 +467,40 @@
       {
         "command": "display-message",
         "evidence": [
-          "apps/libtmux_erlang/src/tmux_pane.erl:323",
-          "apps/libtmux_erlang/src/tmux_pane.erl:299"
+          "apps/libtmux_erlang/src/tmux_pane.erl:340",
+          "apps/libtmux_erlang/src/tmux_pane.erl:317",
+          "apps/libtmux_erlang/src/tmux_pane.erl:308"
         ],
+        "reviewed": true,
         "scope": null
       },
       {
         "command": "set-hook",
         "evidence": [
-          "apps/libtmux_erlang/src/tmux_pane.erl:376",
-          "apps/libtmux_erlang/src/tmux_pane.erl:302"
+          "apps/libtmux_erlang/src/tmux_pane_exit_owner.erl:143",
+          "apps/libtmux_erlang/src/tmux_pane_exit_owner.erl:142",
+          "apps/libtmux_erlang/src/tmux_pane_exit_owner.erl:138",
+          "apps/libtmux_erlang/src/tmux_pane.erl:398",
+          "apps/libtmux_erlang/src/tmux_pane.erl:321",
+          "apps/libtmux_erlang/src/tmux_pane.erl:308"
         ],
-        "scope": null
+        "reviewed": true,
+        "scope": null,
+        "when": "the pane is still running"
+      },
+      {
+        "command": "wait-for",
+        "evidence": [
+          "apps/libtmux_erlang/src/tmux_pane_exit_owner.erl:84",
+          "apps/libtmux_erlang/src/tmux_pane_exit_owner.erl:78",
+          "apps/libtmux_erlang/src/tmux_pane_exit_owner.erl:76",
+          "apps/libtmux_erlang/src/tmux_pane.erl:398",
+          "apps/libtmux_erlang/src/tmux_pane.erl:321",
+          "apps/libtmux_erlang/src/tmux_pane.erl:308"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "the pane is still running"
       }
     ],
     "tmux_query:fetch/1": [
@@ -571,6 +593,21 @@
         "when": "the server has a session"
       }
     ],
+    "tmux_server:kill/1": [
+      {
+        "command": "kill-server",
+        "evidence": [
+          "apps/libtmux_erlang/src/tmux_server.erl:417",
+          "apps/libtmux_erlang/src/tmux_server.erl:416",
+          "apps/libtmux_erlang/src/tmux_server.erl:653",
+          "apps/libtmux_erlang/src/tmux_server.erl:429",
+          "apps/libtmux_erlang/src/tmux_server.erl:434",
+          "apps/libtmux_erlang/src/tmux_server.erl:414"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
     "tmux_server:snapshot/1": [
       {
         "command": "list-panes",
@@ -581,7 +618,7 @@
           "apps/libtmux_erlang/src/tmux_observe.erl:21",
           "apps/libtmux_erlang/src/tmux_observe.erl:120",
           "apps/libtmux_erlang/src/tmux_observe.erl:121",
-          "apps/libtmux_erlang/src/tmux_server.erl:413"
+          "apps/libtmux_erlang/src/tmux_server.erl:466"
         ],
         "reviewed": true,
         "scope": "server",
@@ -595,7 +632,7 @@
           "apps/libtmux_erlang/src/tmux_observe.erl:43",
           "apps/libtmux_erlang/src/tmux_observe.erl:21",
           "apps/libtmux_erlang/src/tmux_observe.erl:112",
-          "apps/libtmux_erlang/src/tmux_server.erl:413"
+          "apps/libtmux_erlang/src/tmux_server.erl:466"
         ],
         "reviewed": true,
         "scope": null
@@ -609,7 +646,7 @@
           "apps/libtmux_erlang/src/tmux_observe.erl:21",
           "apps/libtmux_erlang/src/tmux_observe.erl:115",
           "apps/libtmux_erlang/src/tmux_observe.erl:116",
-          "apps/libtmux_erlang/src/tmux_server.erl:413"
+          "apps/libtmux_erlang/src/tmux_server.erl:466"
         ],
         "reviewed": true,
         "scope": "server",
@@ -626,7 +663,7 @@
           "apps/libtmux_erlang/src/tmux_observe.erl:21",
           "apps/libtmux_erlang/src/tmux_observe.erl:120",
           "apps/libtmux_erlang/src/tmux_observe.erl:121",
-          "apps/libtmux_erlang/src/tmux_server.erl:441"
+          "apps/libtmux_erlang/src/tmux_server.erl:494"
         ],
         "reviewed": true,
         "scope": "server",
@@ -640,7 +677,7 @@
           "apps/libtmux_erlang/src/tmux_observe.erl:43",
           "apps/libtmux_erlang/src/tmux_observe.erl:21",
           "apps/libtmux_erlang/src/tmux_observe.erl:112",
-          "apps/libtmux_erlang/src/tmux_server.erl:441"
+          "apps/libtmux_erlang/src/tmux_server.erl:494"
         ],
         "reviewed": true,
         "scope": null
@@ -654,7 +691,7 @@
           "apps/libtmux_erlang/src/tmux_observe.erl:21",
           "apps/libtmux_erlang/src/tmux_observe.erl:115",
           "apps/libtmux_erlang/src/tmux_observe.erl:116",
-          "apps/libtmux_erlang/src/tmux_server.erl:441"
+          "apps/libtmux_erlang/src/tmux_server.erl:494"
         ],
         "reviewed": true,
         "scope": "server",
@@ -665,9 +702,9 @@
       {
         "command": "start-server",
         "evidence": [
-          "apps/libtmux_erlang/src/tmux_owned_server.erl:200",
-          "apps/libtmux_erlang/src/tmux_owned_server.erl:197",
-          "apps/libtmux_erlang/src/tmux_server.erl:258"
+          "apps/libtmux_erlang/src/tmux_owned_server.erl:223",
+          "apps/libtmux_erlang/src/tmux_owned_server.erl:220",
+          "apps/libtmux_erlang/src/tmux_server.erl:269"
         ],
         "reviewed": true,
         "scope": null
@@ -686,7 +723,7 @@
       {
         "command": "kill-session",
         "evidence": [
-          "apps/libtmux_erlang/src/tmux_session.erl:196"
+          "apps/libtmux_erlang/src/tmux_session.erl:197"
         ],
         "scope": null
       }
@@ -696,8 +733,8 @@
         "command": "rename-session",
         "evidence": [
           "apps/libtmux_erlang/src/tmux_session.erl:101",
-          "apps/libtmux_erlang/src/tmux_session.erl:123",
-          "apps/libtmux_erlang/src/tmux_command.erl:269",
+          "apps/libtmux_erlang/src/tmux_session.erl:124",
+          "apps/libtmux_erlang/src/tmux_command.erl:271",
           "apps/libtmux_erlang/src/tmux_target.erl:59",
           "apps/libtmux_erlang/src/tmux_session.erl:98"
         ],
@@ -709,7 +746,7 @@
       {
         "command": "switch-client",
         "evidence": [
-          "apps/libtmux_erlang/src/tmux_session.erl:173"
+          "apps/libtmux_erlang/src/tmux_session.erl:174"
         ],
         "scope": null
       }
@@ -776,7 +813,7 @@
       {
         "command": "new-window",
         "evidence": [
-          "apps/libtmux_erlang/src/tmux_window.erl:70"
+          "apps/libtmux_erlang/src/tmux_window.erl:76"
         ],
         "scope": null
       }
@@ -785,7 +822,7 @@
       {
         "command": "kill-window",
         "evidence": [
-          "apps/libtmux_erlang/src/tmux_window.erl:99"
+          "apps/libtmux_erlang/src/tmux_window.erl:105"
         ],
         "scope": null
       }
@@ -794,8 +831,22 @@
       {
         "command": "rename-window",
         "evidence": [
-          "apps/libtmux_erlang/src/tmux_window.erl:91"
+          "apps/libtmux_erlang/src/tmux_window.erl:97"
         ],
+        "scope": null
+      }
+    ],
+    "tmux_window:resize/2": [
+      {
+        "command": "resize-window",
+        "evidence": [
+          "apps/libtmux_erlang/src/tmux_window.erl:157",
+          "apps/libtmux_erlang/src/tmux_window.erl:175",
+          "apps/libtmux_erlang/src/tmux_command.erl:273",
+          "apps/libtmux_erlang/src/tmux_target.erl:59",
+          "apps/libtmux_erlang/src/tmux_window.erl:154"
+        ],
+        "reviewed": true,
         "scope": null
       }
     ],
@@ -803,7 +854,7 @@
       {
         "command": "respawn-window",
         "evidence": [
-          "apps/libtmux_erlang/src/tmux_window.erl:125"
+          "apps/libtmux_erlang/src/tmux_window.erl:131"
         ],
         "scope": null
       }
@@ -812,7 +863,7 @@
       {
         "command": "select-layout",
         "evidence": [
-          "apps/libtmux_erlang/src/tmux_window.erl:161"
+          "apps/libtmux_erlang/src/tmux_window.erl:210"
         ],
         "scope": null
       }

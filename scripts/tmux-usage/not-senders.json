@@ -5396,6 +5396,52 @@
       ]
     },
     {
+      "port": "erlang",
+      "owner": "tmux_window",
+      "names": [
+        "resize_command/2"
+      ],
+      "commands": [
+        "resize-window"
+      ],
+      "kind": "builds",
+      "why": "Returns a validated command value; execution requires an explicit endpoint operation.",
+      "evidence": [
+        {
+          "at": "apps/libtmux_erlang/src/tmux_window.erl",
+          "has": [
+            "tmux_command:generated(window_resize,"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "erlang",
+      "owner": "tmux_pane",
+      "names": [
+        "wait_for_text/3"
+      ],
+      "commands": [
+        "wait-for"
+      ],
+      "kind": "other-command",
+      "why": "Samples the pane screen with guarded capture-pane commands; it uses no tmux wait-for channel.",
+      "evidence": [
+        {
+          "at": "apps/libtmux_erlang/src/tmux_pane.erl",
+          "has": [
+            "wait_for_text(Pane, Needle, Options) -> tmux_pane_text:wait(Pane, Needle, Options)."
+          ]
+        },
+        {
+          "at": "apps/libtmux_erlang/src/tmux_pane_text.erl",
+          "has": [
+            "{ok, Capture} = tmux_command:raw(<<\"capture-pane\">>, [<<\"-p\">>, <<\"-t\">>, Pane]),"
+          ]
+        }
+      ]
+    },
+    {
       "port": "go",
       "except": [
         "2de249b600d65218ee8b8fdc07c6b2b919242151"
