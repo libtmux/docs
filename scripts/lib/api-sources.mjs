@@ -178,7 +178,7 @@ export const BARE_OWNERS = Object.fromEntries(Object.entries({
   // The F# port's files open System, System.Collections.Generic, System.Threading and System.Threading.Tasks (the model's
   // `namespaceImports` lists them, and a test holds this table to it). F# itself opens nothing from System.
   fsharp: {
-    System: ['Exception', 'ArgumentException', 'ArgumentNullException', 'ArgumentOutOfRangeException', 'InvalidOperationException', 'NotSupportedException', 'ObjectDisposedException', 'TimeoutException', 'FormatException', 'OperationCanceledException'],
+    System: ['Exception', 'AggregateException', 'IAsyncDisposable', 'ArgumentException', 'ArgumentNullException', 'ArgumentOutOfRangeException', 'InvalidOperationException', 'NotSupportedException', 'ObjectDisposedException', 'TimeoutException', 'FormatException', 'OperationCanceledException'],
     'System.Threading.Tasks': ['Task', 'TaskCanceledException'], 'System.Threading': ['CancellationToken'],
     'System.Collections.Generic': ['IReadOnlyList', 'IAsyncEnumerable', 'IEnumerable'],
   },

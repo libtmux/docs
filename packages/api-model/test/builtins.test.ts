@@ -439,6 +439,7 @@ describe('Rust prelude variants', () => {
 describe('.NET exception references in F# and C#', () => {
   const exceptions = [
     ['System.Exception', 'system.exception'],
+    ['System.AggregateException', 'system.aggregateexception'],
     ['System.ArgumentException', 'system.argumentexception'],
     ['System.ArgumentNullException', 'system.argumentnullexception'],
     ['System.ArgumentOutOfRangeException', 'system.argumentoutofrangeexception'],
