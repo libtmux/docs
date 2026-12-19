@@ -107,8 +107,11 @@ export function memberSignals(
       }
     }
   }
+  // Count each symbol's own mentions first: counting through the twin map would start a twin at its original's count.
+  const own = new Map<string, number>()
+  for (const m of mentions) if (m.port === port) own.set(m.symbol, (own.get(m.symbol) ?? 0) + 1)
   const counts = new TwinMap<number>(twinSuffix)
-  for (const m of mentions) if (m.port === port) counts.set(m.symbol, (counts.get(m.symbol) ?? 0) + 1)
+  for (const [symbol, count] of own) counts.set(symbol, count)
   return { conceptPorts, conceptIds, listingConcepts, conceptOrder, parentObjects, inheritedParents, mentions: counts, twinSuffix }
 }
 
