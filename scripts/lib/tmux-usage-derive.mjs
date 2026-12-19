@@ -70,6 +70,24 @@ export function shapeFits(call, fn) {
  * @param {{ name: string, receiver?: string, shape?: object, bindingId?: string | null }} [call]
  */
 export function callTargets(caller, callee, named, call) {
+  if (!targets(caller, callee, named, call)) return false
+  // Two types of one name in sibling module trees (a blocking and a Tokio `Window`) each resolve a call on `self`: the
+  // call is the one of the caller's own tree, the candidate whose file shares the longest directory with the caller's.
+  const near = (fn) => sharedDirectories(fn.file, caller.file)
+  return !named.some((other) => other !== callee && other.owner !== undefined && other.owner === callee.owner
+    && near(other) > near(callee) && targets(caller, other, named, call))
+}
+
+/** How many leading directories two files share. */
+function sharedDirectories(a, b) {
+  const left = a.split('/').slice(0, -1)
+  const right = b.split('/').slice(0, -1)
+  let shared = 0
+  while (shared < left.length && left[shared] === right[shared]) shared++
+  return shared
+}
+
+function targets(caller, callee, named, call) {
   if (!caller.calls.has(callee.name)) return false
   if (caller.moduleCalls !== undefined) return (call?.targets ?? caller.moduleCalls.get(callee.name))?.has(`${callee.file}:${callee.start}:${callee.name}`) ?? false
   if (call && call.name !== callee.name) return false

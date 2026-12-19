@@ -27,7 +27,11 @@ const MARKER = /^%[\w-]+$/
 const KEBAB = /^[a-z0-9]+(?:-[a-z0-9]+)+$/
 /** The kebab-case literals no tmux name claims whole, each of which linked a word of it to an unrelated member. */
 const UNCLAIMED_KEBAB = [
-  'elixir after-list-commands', 'julia libtmux-workspace', 'lua libtmux-lua', 'rs control-mode', 'rs copy-mode-vi', 'rs even-horizontal', 'rs global-session', 'rs global-window', 'rs main-horizontal', 'rs tree-mode',
+  'elixir after-list-commands', 'julia libtmux-workspace', 'lua libtmux-lua', 'rs after-swap-window', 'rs client-closed',
+  'rs control-mode', 'rs copy-mode-current-line-style', 'rs copy-mode-vi', 'rs display-panes-format', 'rs even-horizontal',
+  'rs global-session', 'rs global-window', 'rs main-horizontal', 'rs pane-command-started', 'rs pane-mode-entered', 'rs pane-mode-exited',
+  'rs pane-prompt-closed', 'rs pane-scrollbars-timeout', 'rs pane-shell-prompt', 'rs pause-after', 'rs switch-mode-match-style',
+  'rs tree-mode', 'rs tree-mode-border-style', 'rs tree-mode-selection-style', 'rs window-closed',
   'ts pane-command-finished',
 ]
 
@@ -188,6 +192,10 @@ const KNOWN_LOSSES: Record<string, string> = {
   'ts program.Program keep keep': 'Program is what spawn returns for SpawnOptions, whose keep option the sentence names; the model relates a class to no option type',
   'ts types.ProgramPlacement from from': 'ProgramPlacement is the placement a SpawnOptions carries, and the summary names its from option; the model relates an alias to no option type',
   'ts common.LogicalRef kind kind': 'LogicalRef is a union of types that extend LogicalRefBase, which declares kind, and the TypeScript model records no extends: nothing relates the alias to the base type',
+  'rs libtmux.blocking.window.Window select select': 'the Window docs list WindowLink\'s select beside link_to as a rustdoc link to WindowLink::select, and the Rust model keeps no intra-doc link target: nothing relates Window to WindowLink',
+  'rs libtmux.blocking.window.Window unlink unlink': 'the Window docs list WindowLink\'s unlink beside link_to as a rustdoc link to WindowLink::unlink, and the Rust model keeps no intra-doc link target: nothing relates Window to WindowLink',
+  'rs libtmux.tokio.window.Window select select': 'the Window docs list WindowLink\'s select beside link_to as a rustdoc link to WindowLink::select, and the Rust model keeps no intra-doc link target: nothing relates Window to WindowLink',
+  'rs libtmux.tokio.window.Window unlink unlink': 'the Window docs list WindowLink\'s unlink beside link_to as a rustdoc link to WindowLink::unlink, and the Rust model keeps no intra-doc link target: nothing relates Window to WindowLink',
   'julia LibTmux.get_environment hidden=true hidden': 'the function gives back an EnvironmentValue, and the Julia model records no return type for it',
   'julia LibTmux.list_options encoding encoding': 'the function gives back OptionEntry rows, which declare encoding, and the Julia model records no return type for it',
   'julia LibTmux.wait_for_quiet evidence == :quiet evidence': 'the function gives back an OutputWaitResult, which declares evidence, and the Julia model records no return type for it',
@@ -269,7 +277,7 @@ describe('the links a reference page draws in doc prose', () => {
   it('drop the links on the pages that showed them', () => {
     const pages = reviewed.map(named)
     expect(pages).toContain('java io.github.libtmux.Session.Session.windows: main -> io.github.libtmux.mcp.Main.Main.main')
-    expect(pages).toContain('rs mcp.model.OptionArgs.scope: server -> test.TestServer.server')
+    expect(pages).toContain('rs libtmux.tokio.test.DaemonState: server -> libtmux.tokio.test.TestServer.server')
     expect(pages).toContain('rs mcp.model.OptionArgs.scope: pane -> mcp.tail.Cursor.pane')
   })
 
@@ -279,7 +287,7 @@ describe('the links a reference page draws in doc prose', () => {
     expect(pages).toContain('cxx libtmux::Server::from_env: server -> libtmux::detail::Row::server')
     expect(pages.filter((page) => /^lua libtmux\.query\.\w+: schema -> libtmux\.QueryRelation\.schema$/.test(page))).toHaveLength(8)
     // `client` in `struct client`, `control` and `panes` of a Kotlin sample are the words of a phrase and a variable.
-    expect(pages).toContain('rs client.Client.attached_window: client -> server.Server.client')
+    expect(pages).toContain('rs libtmux.tokio.client.Client.attached_window: client -> libtmux.tokio.server.Server.client')
     expect(pages).toContain('kotlin io.github.libtmux.kotlin.ControlClient.output: control -> io.github.libtmux.kotlin.Server.control')
     expect(pages).toContain('kotlin io.github.libtmux.kotlin.Iterable.filter: panes -> io.github.libtmux.kotlin.Server.panes')
     // And no kept link reaches into the library's internals.
@@ -310,7 +318,7 @@ describe('the links a reference page draws in doc prose', () => {
     expect(links.has('cxx libtmux::ExecutorOptions: capabilities().supports(...) capabilities')).toBe(true)
     // A bare `iter()` or `close()` is as likely the method of another type.
     const pages = reviewed.map(named)
-    expect(pages).toContain('rs query.QueryIteratorExt.matching_owned: iter() -> hooks.SparseValues.iter')
+    expect(pages).toContain('rs libtmux_core.query.QueryIteratorExt.matching_owned: iter() -> libtmux_core.hooks.SparseValues.iter')
   })
 
   it('still link a type by its name', () => {

@@ -197,8 +197,8 @@ const SENDS_NOTHING = [
   ['the class of a receiver choosing the command', 'ruby', 'LibTmux::Hooks#unset', 'set-option', ['gems/libtmux/lib/libtmux/options.rb:133'], /ruby: LibTmux::Hooks#unset set-option: gems\/libtmux\/lib\/libtmux\/options.rb:133 is not a call that sends set-option \(a condition chooses it/],
   ['a helper that never dispatches', 'java', 'io.github.libtmux.batch.Batch.Batch.length', 'display-message', ['libtmux/src/main/java/io/github/libtmux/batch/Batch.java:94', 'libtmux/src/main/java/io/github/libtmux/batch/Batch.java:72'], /java: io.github.libtmux.batch.Batch.Batch.length display-message: libtmux\/src\/main\/java\/io\/github\/libtmux\/batch\/Batch.java:94 is not a call that sends display-message/],
   ['a generic runner that an allowlist admits', 'julia', 'LibTmux.run_command', 'kill-pane', ['src/control_protocol.jl:427', 'src/control.jl:580'], /julia: LibTmux.run_command kill-pane: src\/control_protocol.jl:427 is not a call that sends kill-pane/],
-  ['the line that builds the command, where the call that sends is further down', 'rs', 'server.Server.command_prompt', 'command-prompt', ['crates/libtmux/src/server/interactive.rs:105'], /rs: server.Server.command_prompt command-prompt: crates\/libtmux\/src\/server\/interactive.rs:105 is not a call that sends command-prompt/],
-  ['the literal of a builder, with the hop to a method of another type that shares its name', 'rs', 'pane.Pane.split', 'capture-pane', ['crates/libtmux/src/pane.rs:1618', 'crates/libtmux/src/pane.rs:515'], /rs: pane.Pane.split capture-pane: crates\/libtmux\/src\/pane.rs:1618 is not a call that sends capture-pane \(it builds a value for the caller\)/],
+  ['the line that builds the command, where the call that sends is further down', 'rs', 'libtmux.tokio.Server.command_prompt', 'command-prompt', ['crates/libtmux/src/tokio/server/interactive.rs:117'], /rs: libtmux.tokio.Server.command_prompt command-prompt: crates\/libtmux\/src\/tokio\/server\/interactive.rs:117 is not a call that sends command-prompt/],
+  ['the literal of a builder, with the hop to the function of the other client that shares its name', 'rs', 'libtmux.blocking.Pane.send_line', 'send-keys', ['crates/libtmux/src/tokio/pane.rs:286', 'crates/libtmux/src/blocking/pane.rs:894'], /rs: libtmux.blocking.Pane.send_line send-keys: crates\/libtmux\/src\/tokio\/pane.rs:286 is not a call that sends send-keys \(it builds a value for the caller\)/],
   ['a command spelled in a request that is only built, where the call that sends is in the control lane', 'elixir', 'LibTmux.Control.Request.field/2', 'display-message', ['lib/libtmux/control/request.ex:51'], /elixir: LibTmux.Control.Request.field\/2 display-message: lib\/libtmux\/control\/request.ex:51 is not a call that sends display-message \(it reaches no call that sends\)/],
 ]
 const sourced = new Map()
@@ -232,17 +232,17 @@ function editRules(dir, name, change) {
 const dispatcher = (document, port, name) => document.dispatchers.find((rule) => rule.port === port && rule.name === name)
 const BAD_RULES = [
   ['a dispatcher whose chain was removed', 'rs', 'dispatchers.json', (document) => { delete dispatcher(document, 'rs', 'chain').evidence[0].reaches },
-    /rs: dispatcher chain at crates\/libtmux\/src\/server.rs:957: reaches no transport, and cites no chain to one/],
-  ['a dispatcher that shares its name with a function that sends nothing', 'rs', 'dispatchers.json', (document) => { dispatcher(document, 'rs', 'list').evidence.push({ at: 'crates/libtmux/src/plan/wire.rs:149', has: ['list'] }) },
-    /rs: dispatcher list at crates\/libtmux\/src\/plan\/wire.rs:149: reaches no transport, and cites no chain to one/],
+    /rs: dispatcher chain at crates\/libtmux\/src\/tokio\/server.rs:777: reaches no transport, and cites no chain to one/],
+  ['a dispatcher that shares its name with a function that sends nothing', 'rs', 'dispatchers.json', (document) => { dispatcher(document, 'rs', 'step').evidence.push({ at: 'crates/libtmux/src/tokio/plan/run.rs:97', has: ['pub const fn step(&self)'] }) },
+    /rs: dispatcher step at crates\/libtmux\/src\/tokio\/plan\/run.rs:97: reaches no transport, and cites no chain to one/],
   ['a chain hop whose line does not hold its text', 'rs', 'dispatchers.json', (document) => { dispatcher(document, 'rs', 'send').evidence[0].reaches[0].has = ['.sendx('] },
-    /rs: dispatcher send: crates\/libtmux\/src\/control.rs(?::\d+)? does not contain "\.sendx\("/],
+    /rs: dispatcher send: crates\/libtmux\/src\/tokio\/control.rs(?::\d+)? does not contain "\.sendx\("/],
   ['a chain that skips the function between two hops', 'rs', 'dispatchers.json', (document) => { dispatcher(document, 'rs', 'dispatch').evidence[0].reaches.splice(1, 1) },
-    /rs: dispatcher dispatch at crates\/libtmux\/src\/plan\/run.rs:446: hop crates\/libtmux\/src\/plan\/run.rs:464 leads to cmd, but crates\/libtmux\/src\/internal\/core.rs:535 is not a line of it/],
-  ['a chain hop on a field whose type it does not say', 'rs', 'dispatchers.json', (document) => { delete dispatcher(document, 'rs', 'send').evidence[0].reaches[0].on },
-    /rs: dispatcher send at crates\/libtmux\/src\/control.rs:583: hop crates\/libtmux\/src\/control.rs:584 is a call of sender\.send\(\), which resolves to no function the scan has read, and not to ControlSender\.send/],
+    /rs: dispatcher dispatch at crates\/libtmux\/src\/tokio\/plan\/run.rs:506: hop crates\/libtmux\/src\/tokio\/plan\/run.rs:545 leads to cmd, but crates\/libtmux\/src\/tokio\/internal\/core.rs:263 is not a line of it/],
+  ['a chain hop on a field whose type it does not say', 'rs', 'dispatchers.json', (document) => { delete dispatcher(document, 'rs', 'execute').evidence[0].reaches[0].on },
+    /rs: dispatcher execute at crates\/libtmux\/src\/tokio\/internal\/control_executor.rs:48: hop crates\/libtmux\/src\/tokio\/internal\/control_executor.rs:73 is a call of sender\.send_line\(\), which resolves to no function the scan has read, and not to ControlSender\.send_line/],
   ['a chain hop that leads somewhere and does not say why', 'rs', 'dispatchers.json', (document) => { delete dispatcher(document, 'rs', 'send').evidence[0].reaches.find((hop) => hop.leads).why },
-    /rs: dispatcher send at crates\/libtmux\/src\/control.rs:583: hop crates\/libtmux\/src\/control.rs:818 leads to serve and says nothing about why the scan cannot follow it/],
+    /rs: dispatcher send at crates\/libtmux\/src\/tokio\/control.rs:446: hop crates\/libtmux\/src\/tokio\/control.rs:578 leads to serve and says nothing about why the scan cannot follow it/],
   ['a chain that goes to the overload the arguments of the call do not fit', 'java', 'dispatchers.json', (document) => {
     const items = dispatcher(document, 'java', 'run').evidence
     const run = items.find((item) => item.has[0].startsWith('run(List<String>'))
@@ -260,12 +260,12 @@ const BAD_RULES = [
   ['a label that names a parameter nothing takes', 'rs', 'dispatchers.json', (document) => { dispatcher(document, 'rs', 'mutate').labels[0].name = 'nope' },
     /rs: dispatcher mutate: no cited definition takes a parameter named nope/],
   ['a label dropped, so a literal that only reports a failure is read as the command', 'rs', 'dispatchers.json', (document) => { delete dispatcher(document, 'rs', 'mutate').labels },
-    /rs: pane.Pane.send_line send-keys: .* is not a call of Pane.send_line/],
+    /rs: libtmux\.(?:blocking|tokio)\.Pane\.send_line send-keys: .* is not a call of Pane\.send_line/],
   ['a claim marked conditional that does not say when', 'rs', 'claims.json', (document) => {
     const claim = document.claims.find((candidate) => candidate.port === 'rs' && candidate.when)
     delete claim.when
     claim.conditional = true
-  }, /rs: plan.Plan.run set-option null: is marked conditional, so it must say when/],
+  }, /rs: libtmux\.tokio\.Pane\.capture_lines capture-pane null: is marked conditional, so it must say when/],
   ['a condition that qualifies no entry', 'fsharp', 'conditions.json', (document) => { document.conditions.find((item) => item.port === 'fsharp').command = 'no-such-command' },
     /fsharp: LibTmux.FSharp.Server.newSession no-such-command session: condition qualifies no entry/],
   ['an exclusion that removes the entry of a claim for the same send', 'go', 'exclusions.json', (document) => {

@@ -59,12 +59,15 @@ export interface UrlTemplate {
  *
  * Every port ships several: Rust has `libtmux` plus `tmux-workspace`, Go
  * `tmux` plus `tmuxq` and `workspace`. The core one is where an unqualified
- * `Window` comes from.
+ * `Window` comes from. Rust's `libtmux` holds a blocking and a Tokio client
+ * with the same types, and its guides await theirs, so they mean the Tokio
+ * client's; a name the Tokio client lacks, or `blocking::Server`, is read
+ * from `libtmux`. A list is tried in order.
  */
-export const DEFAULT_PRIMARY_MODULES: Record<string, string> = {
+export const DEFAULT_PRIMARY_MODULES: Record<string, string | readonly string[]> = {
   py: 'libtmux',
   ts: 'libtmux',
-  rs: 'libtmux',
+  rs: ['libtmux.tokio', 'libtmux'],
   go: 'tmux',
   java: 'io.github.libtmux',
   kotlin: 'io.github.libtmux.kotlin',
@@ -222,15 +225,16 @@ export class Resolver {
    * type, and saying which module is primary is a fact about the project
    * rather than a guess about the sentence.
    */
-  private readonly primary: Record<string, string>
+  private readonly primary: Record<string, readonly string[]>
 
   constructor(
     models: ApiModel[],
     templates: UrlTemplate[] = DEFAULT_TEMPLATES,
-    primaryModules: Record<string, string> = DEFAULT_PRIMARY_MODULES,
+    primaryModules: Record<string, string | readonly string[]> = DEFAULT_PRIMARY_MODULES,
   ) {
     this.templates = templates
-    this.primary = primaryModules
+    this.primary = Object.fromEntries(Object.entries(primaryModules)
+      .map(([port, modules]) => [port, typeof modules === 'string' ? [modules] : modules]))
     for (const model of models) {
       // Exactly the modules the port index renders a section for. Deriving
       // both from one function is what keeps a resolvable module and an
@@ -367,10 +371,10 @@ export class Resolver {
 
     // Unqualified core prose uses the port's primary namespace. A nested
     // effect facade stays addressable through its explicit namespace.
-    const primary = this.primary[port]
-    const primaryMember = primary && (!product || product === 'core')
-      ? this.byQualified.get(`${port} ${primary}.${parts.join('.')}`) : undefined
-    if (primaryMember && primaryMember.symbol.apiScope !== 'internal') {
+    const primaryMember = !product || product === 'core'
+      ? (this.primary[port] ?? []).map((primary) => this.byQualified.get(`${port} ${primary}.${parts.join('.')}`))
+        .find((row) => row && row.symbol.apiScope !== 'internal') : undefined
+    if (primaryMember) {
       return { how: 'scoped', symbol: primaryMember.symbol, port }
     }
 
@@ -401,9 +405,8 @@ export class Resolver {
         const scoped = Resolver.preferProduct(candidates.filter((r) => owners.some((o) =>
           r.symbol.parent === o.symbol.id || (port === 'kotlin' && r.symbol.parent === `${o.symbol.id}.Companion`))), product)
         if (scoped.length === 1) return { how: candidates.length === 1 ? 'unique' : 'scoped', symbol: scoped[0].symbol, port }
-        if (scoped.length > 1) {
-          const prefix = this.primary[port]
-          const preferred = prefix ? scoped.filter((r) => r.qualified.startsWith(prefix + '.')) : []
+        for (const prefix of scoped.length > 1 ? this.primary[port] ?? [] : []) {
+          const preferred = scoped.filter((r) => r.qualified.startsWith(prefix + '.'))
           if (preferred.length === 1) return { how: 'scoped', symbol: preferred[0].symbol, port }
         }
       }

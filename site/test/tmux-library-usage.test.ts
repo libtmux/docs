@@ -252,7 +252,8 @@ describe('the recorded usage', () => {
 
   it('lists the object that owns the scope before a method that sends the command for its own purpose', () => {
     expect(cell('window', 'py')).toEqual(['Window.panes', 'Window.search_panes', 'Pane.from_pane_id'])
-    expect(cell('session', 'rs')).toEqual(['Session.panes', 'ControlSender.watch_only'])
+    // Rust's blocking and Tokio clients each have the method, and the label names the client.
+    expect(cell('session', 'rs')).toEqual(['blocking.Session.panes', 'tokio.Session.panes', 'blocking.ControlSender.watch_only', 'tokio.ControlSender.watch_only'])
   })
 
   it('lists the ports in the order the site lists them', () => {

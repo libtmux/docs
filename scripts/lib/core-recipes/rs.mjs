@@ -1,8 +1,10 @@
 import { exampleSourceKey } from '../../../site/src/lib/example-source.ts'
 import { execFileSync } from 'node:child_process'
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { statementLines } from '../../../site/src/lib/core-statement.ts'
+import { splitCommandLine } from '../core-trace.mjs'
 import { checkoutOf, instrumentLines, quickstartSource, withoutMarks } from './common.mjs'
 
 export { withoutMarks }
@@ -10,7 +12,7 @@ export { withoutMarks }
 /**
  * How Rust's programs are recorded, one recipe per program: the calls to mark,
  * what to build, and how libtmux-rs's own tmux preamble is recognised.
- * These recipes cover the recorded single-crate async API. Native driver
+ * These recipes cover the Tokio client, `libtmux::tokio`. Native driver
  * programs use verify-rust-examples.mjs and have no recordings here.
  *
  * HAND-WRITTEN: `steps` is a person's map from the calls of one program to
@@ -105,29 +107,68 @@ export function instrumentRust(source, steps, extra) {
 
 const ENV = { ...process.env, RUSTUP_TOOLCHAIN: '1.97.1' }
 /** Cargo's target directory, on disk (`/tmp` is memory), one per copy: cargo gives two packages of one name the same artifact when their paths differ only in the sandbox. */
-const TARGET = '/home/d/tmp-wave/rs-core-player-target'
+const TARGET = join(homedir(), '.cache/libtmux-docs/rs-core-player-target')
 
 const ID = (value) => `docs_json(&${value}.id().to_string())`
 const NAME = (value) => `docs_json(&${value}.name().to_string_lossy())`
 const BUILD_VALUE = 'docs_object(&[("socket", docs_json(&server.socket_path().file_name().unwrap().to_string_lossy())), ("configFile", docs_json(&server.config_file().unwrap().to_string_lossy()))])'
 const SESSION = `docs_object(&[("id", ${ID('session')}), ("name", ${NAME('session')})])`
+/** A creation receipt: the session and the window tmux reported creating. */
+const CREATED = (name) => `docs_object(&[("session", docs_json(&${name}.session().to_string())), ("window", docs_json(&${name}.window().to_string()))])`
 const WINDOW = (name) => `docs_object(&[("id", ${ID(name)}), ("name", ${NAME(name)})])`
 const PANE = (name) => `docs_object(&[("id", ${ID(name)})])`
 /** The ids of the objects a read returned, in the order it returned them. */
 const LIST = (name, item) => `docs_array(${name}.iter().map(|${item}| ${ID(item)}).collect())`
 const RESULT = (name) => `docs_error(&${name})`
 
+/**
+ * libtmux-rs sends each command behind guards: `if-shell -F <check> '' '}'`
+ * stops the queue unless the daemon is the one it read and runs the version it
+ * read (`}` is a branch tmux cannot parse), and a read is sent inside its guard,
+ * `if-shell -F [-t <target>] <check> '<commands>' '<refusal>'`, whose refusal
+ * reports the daemon's identity with a `libtmux-generation:` marker. A pane's
+ * read is also behind `if-shell -F -t <pane> '#{pane_dead}' …`, which runs
+ * nothing either way and fails only if the pane is gone.
+ */
+const CHECK = /#\{(?:pid|start_time|version|pane_id|pane_dead|session_id|window_id|window_index)\}/
+const REFUSAL = /^(?:\}|(?:run-shell -C|list-commands -F) '?libtmux-generation:)/
+/** The branches of a guard, after its check; nothing when the command is not one. */
+const branchesOf = (command) => {
+  if (command[0] !== 'if-shell' || command[1] !== '-F') return undefined
+  const at = command[2] === '-t' ? 4 : 2
+  return CHECK.test(command[at] ?? '') ? command.slice(at + 1) : undefined
+}
+/** A branch that runs nothing: empty, or `if-shell -F 1 '' ''`. */
+const idle = (branch) => {
+  const words = splitCommandLine(branch ?? '')
+  return words.length === 0 || (words.length === 5 && words[0] === 'if-shell' && words[1] === '-F' && words[2] === '1' && words[3] === '' && words[4] === '')
+}
+const commandsOf = (words) => words.reduce((commands, word) => { if (word === ';') commands.push([]); else commands.at(-1).push(word); return commands }, [[]]).filter((each) => each.length > 0)
+/** The commands inside a guard that runs them, each guard inside it opened too, as one list separated by `;`. */
+const unwrap = (command) => {
+  const branches = branchesOf(command)
+  if (!branches || idle(branches[0]) || branches.length > 2 || (branches.length === 2 && !REFUSAL.test(branches[1]))) return undefined
+  return commandsOf(splitCommandLine(branches[0])).flatMap((each, index) => [...(index > 0 ? [';'] : []), ...(unwrap(each) ?? each)])
+}
+/** The run's own tokens: each creation and identity marker, and the version probe, carry a fresh random id. */
+const scrub = (text) => text.replace(/libtmux-(create|generation):[0-9a-f]{32}/g, 'libtmux-$1:<id>').replace(/libtmux-version-[0-9a-f]{16}-/g, 'libtmux-version-<id>-')
+
 /** What every Rust recipe shares: the toolchain, the build against the checkout, and libtmux-rs's tmux preamble. */
 const RUST = {
   stepMap: 'hand-written',
   /** What a pane runs once it has settled: the sandbox pins SHELL to /bin/sh. */
   paneCommands: ['sh'],
-  /** A wait polls with `display-message ; capture-pane` until its text shows. */
-  polls: ['display-message'],
-  /** Every libtmux-rs command begins with a guard that fails if the daemon's version changed since it was read. */
-  fence: (command) => command[0] === 'if-shell' && command.some((word) => word === 'libtmux-core-version-changed'),
-  /** What the library asks tmux about itself: `tmux -V`, and a `run-shell -C` that expands the daemon's version. */
-  probe: ({ flags, commands }) => (commands.length === 0 && flags.includes('-V')) || (commands.length > 0 && commands.every((command) => command[0] === 'run-shell' && command.some((word) => word.startsWith('libtmux-version-')))),
+  /** A temporary server's daemon runs in the foreground (`tmux -D`) and is owned by its process id, so the shim runs it as tmux itself. */
+  inPlaceFirst: ['-D'],
+  /** A wait polls with `capture-pane` until its text shows. */
+  polls: ['capture-pane', 'display-message'],
+  /** A guard that runs nothing: the daemon, version or target check in front of a command. A guard's commands, opened, are fenced only if each is. */
+  fence: (words) => commandsOf(words).every((command) => { const branches = branchesOf(command); return branches !== undefined && idle(branches[0]) }),
+  unwrap,
+  /** What the library asks tmux about itself: `tmux -V`, and a `run-shell -C` that expands the daemon's version or identity. */
+  probe: ({ flags, commands }) => (commands.length === 0 && flags.includes('-V')) || (commands.length > 0 && commands.every((command) => command[0] === 'run-shell' && command.some((word) => word.startsWith('libtmux-version-') || word.startsWith('libtmux-generation:')))),
+  redact: scrub,
+  reply: scrub,
   checkout: (port, env, expand) => checkoutOf(port, env, expand),
   /**
    * The programs keep their socket in a fixed `/tmp/libtmux-rs-dev`, outside
@@ -158,9 +199,9 @@ const RUST = {
   },
 }
 
-const MANIFEST = (checkout, extra) => `[package]\nname = "docs-program"\nversion = "0.0.0"\nedition = "2024"\npublish = false\n\n[dependencies]\nlibtmux = { path = ${JSON.stringify(join(checkout, 'crates/libtmux'))} }\ntempfile = "3.20"\ntokio = { version = "1.40", features = ["macros", "rt", "time"] }\n${extra ?? ''}`
+const MANIFEST = (checkout, extra) => `[package]\nname = "docs-program"\nversion = "0.0.0"\nedition = "2024"\npublish = false\n\n[dependencies]\nlibtmux = { path = ${JSON.stringify(join(checkout, 'crates/libtmux'))}, features = ["tokio"] }\ntempfile = "3.20"\ntokio = { version = "1.40", features = ["macros", "rt", "time"] }\n${extra ?? ''}`
 
-/** A capability's program from the example cache; the cache holds no output.txt for Rust, so the output is what `scripts/run-examples.sh` requires of it. */
+/** A capability's program from the example cache; the cache holds no output.txt for Rust, so the output is what `scripts/run-examples/run_examples.py` requires of it. */
 function capabilityProgram(root, file, output) {
   const cache = JSON.parse(readFileSync(join(root, 'site/src/data/example-sources.json'), 'utf8'))
   const program = cache[exampleSourceKey('rs', file)]
@@ -168,7 +209,16 @@ function capabilityProgram(root, file, output) {
   return { code: program.content.replace(/\n$/, ''), file: file.split('/').at(-1), revision: program.revision, repository: program.repository, expectedOutput: output }
 }
 
-const CAPABILITY = { ...RUST, manifest: (checkout) => MANIFEST(checkout) }
+const CAPABILITY = {
+  ...RUST,
+  manifest: (checkout) => MANIFEST(checkout),
+  /**
+   * A capability's program runs on a temporary server, which makes its own
+   * directory under `TMUX_TMPDIR`. That is the bound directory, so its socket
+   * is in the sandbox's `tmp`, where the recorder reads tmux from.
+   */
+  command: (dir) => ['unshare', '--user', '--map-current-user', '--keep-caps', '--mount', 'sh', '-c', 'mkdir -p /tmp/libtmux-rs-dev && mount --bind "$1" /tmp/libtmux-rs-dev && TMUX_TMPDIR=/tmp/libtmux-rs-dev exec "$2"', 'sh', join(dirname(dir), 'tmp'), join(dir, 'program')],
+}
 
 /** One recipe per program of the landing page that Rust plays. */
 export const RECIPES = {
@@ -185,7 +235,8 @@ export const RECIPES = {
     // the last two reads, `window()` and `session()`, go up from the right pane.
     steps: [
       { id: 'build', label: 'ServerBuilder.build', anchor: 'Server::builder()', type: 'Server', value: BUILD_VALUE },
-      { id: 'new-session', label: 'Server.new_session', anchor: '.new_session(', type: 'Session', value: SESSION },
+      { id: 'new-session', label: 'Server.new_session', anchor: '.new_session(', type: 'CreatedSession', value: CREATED('created') },
+      { id: 'inspect-session', label: 'Server.inspect_session', anchor: '.inspect_session(', type: 'Session', value: SESSION },
       { id: 'active-window', label: 'Session.active_window', anchor: '.active_window(', type: 'Option<Window>', value: WINDOW('editor') },
       { id: 'rename', label: 'Window.rename', anchor: 'editor.rename(', type: '&mut Window', value: WINDOW('editor') },
       { id: 'active-pane', label: 'Window.active_pane', anchor: '.active_pane(', type: 'Option<Pane>', value: PANE('left') },
@@ -194,7 +245,7 @@ export const RECIPES = {
       { id: 'send-line', label: 'Pane.send_line', anchor: 'right.send_line(', type: '()', value: 'String::from("null")' },
       { id: 'wait-for-text', label: 'Pane.wait_for_text', anchor: '.wait_for_text(', type: 'PaneWait', value: 'docs_json(&format!("{seen:?}"))' },
       { id: 'select-pane', label: 'Pane.select', anchor: 'right.select()', type: '&mut Pane', value: PANE('right') },
-      { id: 'select-window', label: 'Window.select', anchor: 'logs.select()', type: '&mut Window', value: WINDOW('logs') },
+      { id: 'select-window', label: 'WindowLink.select', anchor: 'logs.link().select()', type: '&mut WindowLink', value: WINDOW('logs') },
       { id: 'sessions', label: 'Server.sessions', anchor: 'server.sessions()', type: 'Vec<Session>', value: LIST('sessions', 'session') },
       { id: 'windows', label: 'Session.windows', anchor: 'each.windows()', type: 'Vec<Window>', value: LIST('windows', 'window'), repeat: true },
       { id: 'panes', label: 'Window.panes', anchor: 'window.panes()', type: 'Vec<Pane>', value: LIST('panes', 'pane'), repeat: true },
@@ -211,16 +262,17 @@ export const RECIPES = {
     source: (root) => capabilityProgram(root, 'crates/libtmux/examples/api_input.rs', 'input: C-c is text\n'),
     instrument: (source, steps) => instrumentRust(source, steps),
     steps: [
-      { id: 'build', label: 'ServerBuilder.build', anchor: 'Server::builder()', type: 'Server', value: BUILD_VALUE },
-      { id: 'new-session', label: 'Server.new_session', anchor: '.new_session(', type: 'Session', value: SESSION },
+      { id: 'new-session', label: 'Server.new_session', anchor: '.new_session(', type: 'CreatedSession', value: CREATED('receipt') },
+      { id: 'inspect-session', label: 'Server.inspect_session', anchor: '.inspect_session(', type: 'Session', value: SESSION },
       { id: 'panes', label: 'Session.panes', anchor: 'session.panes()', type: 'Vec<Pane>', value: `docs_array(panes.iter().map(|pane| ${ID('pane')}).collect())` },
       // The program returns an error unless the wait arrived, so the mark after the `if` runs only for `PaneWait::Arrived`.
       { id: 'wait-for-text', label: 'Pane.wait_for_text', anchor: '.wait_for_text(', type: 'PaneWait', value: 'docs_json("Arrived")' },
       { id: 'send-keys', label: 'Pane.send_keys', anchor: 'pane.send_keys(', type: '()', value: 'String::from("null")' },
       { id: 'send-key-names', label: 'Pane.send_key_names', anchor: 'pane.send_key_names(', type: '()', value: 'String::from("null")' },
-      { id: 'capture', label: 'Pane.capture', anchor: 'pane.capture()', type: 'Vec<TmuxText>', value: 'docs_array(lines.iter().map(|line| docs_json(&line.to_string_lossy())).collect())', repeat: true },
-      { id: 'kill', label: 'Server.kill', anchor: 'server.kill()', type: 'Result<(), Error>', value: RESULT('killed') },
-      { id: 'shutdown', label: 'Server.shutdown', anchor: 'server.shutdown()', type: 'Result<(), Error>', value: RESULT('closed') },
+      // Like the first wait, the mark after the `if` runs only for `PaneWait::Arrived`.
+      { id: 'wait-until', label: 'Pane.wait_until', anchor: '.wait_until(', type: 'PaneWait', value: 'docs_json("Arrived")' },
+      // The scope returns after the operation, once the private server it started is gone.
+      { id: 'retire', label: 'Server.try_with_temporary', anchor: 'Server::try_with_temporary(', type: '()', value: 'String::from("null")', stopsServer: true },
     ],
   },
 }

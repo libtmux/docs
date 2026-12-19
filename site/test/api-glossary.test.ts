@@ -207,7 +207,7 @@ describe('API glossary coverage', () => {
 
   it('explains Rust constructors represented by the method badge without inventing a self receiver', () => {
     const model = JSON.parse(readFileSync(new URL('../src/data/api/rs.json', import.meta.url), 'utf8'))
-    for (const id of ['server.Server.new', 'plan.Plan.new']) {
+    for (const id of ['libtmux.tokio.server.Server.new', 'libtmux_core.plan.Plan.new']) {
       const symbol = model.symbols.find((symbol: { id: string }) => symbol.id === id)
       expect(symbol.kind).toBe('method')
       expect(symbol.signatures[0].params).toEqual([])
@@ -380,13 +380,13 @@ describe('rendered API badges', () => {
 
   it('renders the extracted Rust async contract with its native glossary link', async () => {
     const model = JSON.parse(readFileSync(new URL('../src/data/api/rs.json', import.meta.url), 'utf8'))
-    const method = model.symbols.find((symbol: { id: string }) => symbol.id === 'server.Server.set_hook')
+    const method = model.symbols.find((symbol: { id: string }) => symbol.id === 'libtmux.tokio.server.Server.set_hook')
     expect(method.modifiers).toContain('async')
     const container = await experimental_AstroContainer.create()
     const win = new Window()
     windows.push(win)
     win.document.body.innerHTML = await container.renderToString(await badgeComponent(), {
-      request: new Request('http://localhost:53971/en/rs/latest/reference/server-server-set_hook/'),
+      request: new Request('http://localhost:53971/en/rs/latest/reference/libtmux-tokio-server-set_hook/'),
       props: { label: 'async', variant: 'mod', value: 'async' },
     })
     const badge = win.document.querySelector('a.api-badge--mod-async')!

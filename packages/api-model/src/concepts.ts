@@ -4519,8 +4519,10 @@ for (const [concept, variants] of Object.entries({
   'swap-window': ['libtmux_tokio.WindowLink.swap_with'],
 })) (CONCEPTS[concept]!.variants ??= {}).rs = variants
 
-const rustClientId = (id: string) => id.replace(/^libtmux_(blocking|tokio)\./, 'libtmux.$1.')
-const rustSourceId = (id: string) => rustClientId(id).replace(/^(?:libtmux_core|libtmux\.tokio|tmux_workspace)\./, '')
+/** A Rust client id as the model spells it now: `libtmux_tokio.Server` is `libtmux.tokio.Server`. */
+export const rustClientId = (id: string) => id.replace(/^libtmux_(blocking|tokio)\./, 'libtmux.$1.')
+/** A Rust declaration id without the crate the model now names, as the bindings written before it spell it: `pane.Pane.window`. */
+export const rustSourceId = (id: string) => rustClientId(id).replace(/^(?:libtmux_core|libtmux\.tokio|tmux_workspace)\./, '')
 
 /** Resolve the binding that exists in this source, retaining pre-split release identities. */
 export function conceptTarget(concept: Concept, port: string, symbols: readonly ApiSymbol[]): string | undefined {

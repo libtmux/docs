@@ -200,17 +200,18 @@ describe('API declaration names on the page and in the source disclosure', () =>
     [...document.querySelectorAll('.api-source-details dt')].find((term) => term.textContent === label)?.nextElementSibling
 
   it('names the declaring type as a code link in the type\'s own ink, like a link in prose', async () => {
-    const link = row(await page('pane.Pane.send_keys'), 'Declared in')!.querySelector('a')!
+    const link = row(await page('libtmux.tokio.pane.Pane.send_keys'), 'Declared in')!.querySelector('a')!
     expect(link.textContent).toBe('Pane')
     expect(link.matches('.api-xref.api-mention.api-doc-link')).toBe(true)
     expect([link.getAttribute('data-api-kind'), link.getAttribute('title'), link.getAttribute('aria-label')]).toEqual(['struct', 'struct', 'struct: Pane'])
-    expect(link.getAttribute('href')).toMatch(/\/reference\/pane-pane\/$/)
+    expect(link.getAttribute('href')).toMatch(/\/reference\/libtmux-tokio-pane\/$/)
     expect(link.querySelector(':scope > code.api-literal.api-literal--link')?.textContent).toBe('Pane')
   })
 
   it('draws the qualified name with its path quiet and the method in the method ink', async () => {
-    const name = row(await page('pane.Pane.send_keys'), 'Qualified name')!
-    expect(name.querySelector('.api-qualified-name__path')?.textContent).toBe('libtmux::pane::Pane::')
+    // The Tokio Pane is re-exported above the module that defines it, so its page names the public path as Path.
+    const name = row(await page('libtmux.tokio.pane.Pane.send_keys'), 'Path')!
+    expect(name.querySelector('.api-qualified-name__path')?.textContent).toBe('libtmux::tokio::Pane::')
     expect([name.querySelector('.api-qualified-name__leaf')?.textContent, name.querySelector('.api-qualified-name__leaf')?.getAttribute('data-api-kind')]).toEqual(['send_keys', 'method'])
   })
 

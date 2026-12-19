@@ -14,11 +14,11 @@ vi.setConfig({ testTimeout: 60_000 })
  */
 describe('the page header (PageApiDetail, adoption steps 2 and 3)', () => {
   it('shows the Rust import and feature once and keeps member counts in the comparison', async () => {
-    const server = symbolOf(API_MODELS.rs, 'server.Server')
+    const server = symbolOf(API_MODELS.rs, 'libtmux.tokio.server.Server')
     const client = (id: string) => ({ ...server, id, publicId: id, slug: id.replaceAll('.', '-') })
     const tokio = client('libtmux.tokio.Server')
     const blocking = client('libtmux.blocking.Server')
-    const method = { ...symbolOf(API_MODELS.rs, 'server.Server.new'), parent: tokio.id, id: `${tokio.id}.new` }
+    const method = { ...symbolOf(API_MODELS.rs, 'libtmux.tokio.server.Server.new'), parent: tokio.id, id: `${tokio.id}.new` }
     const sources = API_MODELS.rs.sources!.map((source) => source.features?.includes('blocking')
       ? { ...source, features: ['blocking', 'tokio'] } : source)
     const model = { ...API_MODELS.rs, sources, symbols: [tokio, blocking, method] }

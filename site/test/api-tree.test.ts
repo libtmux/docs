@@ -202,9 +202,13 @@ describe('core reference inventory', () => {
     expect([...new Set([...reachable].map((id) => identities.get(id) ?? id))].sort()).toEqual(expected)
     for (const [owner, rows] of Object.entries(tree.members)) {
       expect(reachable.has(owner), `${port}: orphan owner ${owner}`).toBe(true)
+      // A member that owns members of its own is listed by the public id its lazy branch is keyed by.
       expect(rows.map((row) => row.slice(0, 3))).toEqual(allMembers.get(owner)!
         .filter((member) => coreIds.has(member.id))
-        .map((member) => [member.name, member.slug, member.id]))
+        .map((member) => {
+          const publicId = model.symbols.find((symbol) => symbol.id === member.id)?.publicId
+          return [member.name, member.slug, publicId && tree.members[publicId] ? publicId : member.id]
+        }))
     }
     expect([...membersByType(port)]).toEqual(before)
   })
@@ -284,11 +288,16 @@ describe('major tmux object domains', () => {
   })
 
   it('puts Kotlin handles before builders and Rust Server before helpers', () => {
-    for (const [port, bucket, name] of [['rs', 'server', 'Server'], ['kotlin', 'session', 'Session'], ['kotlin', 'window', 'Window']]) {
+    // Rust has a Server in each client, labelled by its module, and both lead the bucket.
+    for (const [port, bucket, name] of [['rs', 'server', '…blocking::Server'], ['kotlin', 'session', 'Session'], ['kotlin', 'window', 'Window']]) {
       expect(navTree(port).find((entry) => entry.id === bucket)?.entries[0].name).toBe(name)
     }
+    expect(navTree('rs').find((entry) => entry.id === 'server')?.entries.slice(0, 2).map((entry) => entry.id))
+      .toEqual(['libtmux.blocking.Server', 'libtmux.tokio.Server'])
     expect(navTree('rs').find((entry) => entry.id === 'server')?.entries.some((entry) => entry.name.startsWith('__fuzz_'))).toBe(false)
-    expect(navTree('rs').find((entry) => entry.id === 'internal')?.entries.some((entry) => entry.name.startsWith('__fuzz_'))).toBe(true)
+    // The fuzz hooks are #[doc(hidden)] and outside the crates' public inventory, so no bucket lists one.
+    expect(API_MODELS.rs.symbols.some((entry) => entry.name.startsWith('__fuzz_'))).toBe(false)
+    expect(navTree('rs').flatMap((entry) => entry.entries).some((entry) => entry.name.startsWith('__fuzz_'))).toBe(false)
   })
   it('distinguishes Scala variants without long package labels', () => {
     const names = navTree('scala').find((entry) => entry.id === 'window')!.entries.map((entry) => entry.name)
