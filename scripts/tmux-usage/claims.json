@@ -48554,7 +48554,7 @@
           "in": "LibTmux::Server.new-session"
         },
         {
-          "at": "lib/LibTmux/Server.rakumod:453",
+          "at": "lib/LibTmux/Server.rakumod:454",
           "has": [
             "my $command = creation($name, $shell-command, $width, $height);"
           ]
@@ -48587,7 +48587,7 @@
           "in": "LibTmux::Server.start"
         },
         {
-          "at": "lib/LibTmux/Server.rakumod:626",
+          "at": "lib/LibTmux/Server.rakumod:627",
           "has": [
             "my $command = creation($name, $shell-command, $width, $height);"
           ]
@@ -48620,7 +48620,7 @@
           "in": "LibTmux::Server.run-shell"
         },
         {
-          "at": "lib/LibTmux/Server.rakumod:487",
+          "at": "lib/LibTmux/Server.rakumod:488",
           "has": [
             "self!request({"
           ]
@@ -48653,7 +48653,7 @@
           "in": "LibTmux::Server.wait-for"
         },
         {
-          "at": "lib/LibTmux/Server.rakumod:528",
+          "at": "lib/LibTmux/Server.rakumod:529",
           "has": [
             "self!request({"
           ]
