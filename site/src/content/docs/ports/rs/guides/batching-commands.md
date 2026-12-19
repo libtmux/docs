@@ -10,7 +10,7 @@ sidebar:
 tableOfContents: true
 ---
 
-Use a [`Plan`](../../reference/plan-plan/) when you know the operations before
+Use a [`Plan`](../../reference/libtmux_core-plan-plan/) when you know the operations before
 you run them. Recording a plan does not contact tmux. You can inspect its steps,
 validate its dependencies, then select a planner for execution.
 
@@ -202,13 +202,13 @@ refused plan: failed, skipped
 ## References to newly created objects
 
 `Plan::add(NewWindow::new(...))` returns a window slot, not a live `Window`.
-Its [`Slot::pane`](../../reference/plan-slot-pane/) points to the first pane
+Its [`Slot::pane`](../../reference/libtmux_core-plan-slot-pane/) points to the first pane
 that operation will create. The later
 `SendKeys` operations use that typed reference, so the program does not guess
 an ID or query tmux between recording steps.
 
 Slots belong to their creating plan and must refer to an earlier compatible
-operation. [`validate()`](../../reference/plan-plan-validate/) checks those
+operation. [`validate()`](../../reference/libtmux_core-plan-plan-validate/) checks those
 relationships before execution. `run()` validates them again; a rejected
 recording dispatches no recorded operation. Some version-sensitive preflight
 checks may still query metadata.
@@ -224,7 +224,7 @@ checks may still query metadata.
 The example focuses the new window deliberately: the marked planner can then
 address the pane created by that step without another process. The three,
 two, and one counts describe this specific three-operation plan.
-[`dispatches()`](../../reference/plan-run-planresult/) excludes metadata and
+[`dispatches()`](../../reference/libtmux-tokio-plan-planresult-dispatches/) excludes metadata and
 preflight probes; it is not a count of every tmux process the application
 starts. Setup, verification, and cleanup also issue commands.
 
@@ -236,9 +236,9 @@ expected captured lines.
 
 ## Handle refusal and partial effects
 
-[`PlanResult::is_complete()`](../../reference/plan-run-planresult-is_complete/)
+[`PlanResult::is_complete()`](../../reference/libtmux-tokio-plan-planresult-is_complete/)
 is true only when every operation is known to have completed. A tmux refusal
-is returned inside [`Ok(PlanResult)`](../../reference/plan-run-planresult/), so checking only the outer `Result` is
+is returned inside [`Ok(PlanResult)`](../../reference/libtmux-tokio-plan-planresult/), so checking only the outer `Result` is
 insufficient. `operations()` retains recording order.
 
 | Outcome | What it establishes |

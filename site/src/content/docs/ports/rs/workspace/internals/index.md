@@ -42,10 +42,10 @@ the requested name, so repeated builds require a new name or explicit cleanup.
 
 Add `tmux-workspace` separately from the core crate. Workspace creation and
 freezing are asynchronous and require a running Tokio runtime and tmux on the
-host. Releases are numbered 0.1.N and any release may change the API, so pin
-an exact version.
+host. Before 1.0.0, breaking changes land only in minor releases (`0.x.0`),
+and patch releases stay compatible within their minor series.
 
 The parser records unknown keys in `unsupported_keys`. Review those lists
 before building: an unrecognized field does not configure the created session.
 
-[Crate documentation](https://github.com/libtmux/libtmux-rs/blob/9331cdf556ea7a1f2589e9c3e6cece6ccdc7765c/crates/tmux-workspace/README.md)
+[Crate documentation](https://github.com/libtmux/libtmux-rs/blob/00ab9b1b5c289012e6ad8c5b2c23df0708d7ff60/crates/tmux-workspace/README.md)

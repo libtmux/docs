@@ -10,7 +10,7 @@ sidebar:
 tableOfContents: true
 ---
 
-Ordinary [`Server`](../../reference/server-server/) calls use tmux subprocesses.
+Ordinary [`Server`](../../reference/libtmux-tokio-server/) calls use tmux subprocesses.
 No optional Cargo feature is required for that route. Add [plan][plan-feature] to record and
 group commands, or `control-mode` to use a persistent connection for commands
 and notifications.
@@ -43,8 +43,8 @@ one command, for example to read the state of an object it just created.
 Do not equate one Rust method call with exactly one subprocess.
 
 Typed operations report their documented failures through `Result`. The lower
-level [`Server::cmd`](../../reference/server-server-cmd/) instead returns a
-[`CommandResult`](../../reference/command-commandresult/): reaching tmux and
+level [`Server::cmd`](../../reference/libtmux-tokio-server-cmd/) instead returns a
+[`CommandResult`](../../reference/libtmux_core-driver-commandresult/): reaching tmux and
 tmux accepting the command are separate outcomes. Check `success()` or the
 exit status before treating its output as a successful operation.
 
@@ -175,15 +175,15 @@ missing session: tmux refused the command
 
 ## Group a known sequence
 
-[`Server::chain`](../../reference/server-server-chain/) sends a `CommandChain`
+[`Server::chain`](../../reference/libtmux-tokio-server-chain/) sends a `CommandChain`
 as one invocation. It gives the group one exit status and merged output. tmux
 stops at the first refused command; it does not undo earlier commands.
 
-A [`Plan`](../../reference/plan-plan/) adds recorded operations, typed references
+A [`Plan`](../../reference/libtmux_core-plan-plan/) adds recorded operations, typed references
 to objects created earlier in the plan, validation, and per-operation reports.
 The planner can retain separate invocations or combine compatible neighbors.
 A failed combined invocation may leave individual outcomes `Unknown`.
-[`Ok(PlanResult)`](../../reference/plan-run-planresult/) therefore does not mean every operation succeeded.
+[`Ok(PlanResult)`](../../reference/libtmux-tokio-plan-planresult/) therefore does not mean every operation succeeded.
 
 [Batch commands with a plan](../../guides/batching-commands/) runs one workload
 with each planner, checks the resulting pane output, and handles a refused
@@ -193,12 +193,12 @@ operation. It explains which counts and failure details the result can prove.
 
 ## Notifications and commands are separable
 
-Attaching [`ControlMode`](../../reference/control-controlmode/) opens another
+Attaching [`ControlMode`](../../reference/libtmux-tokio-control-controlmode/) opens another
 real tmux client. It appears in `list-clients` and affects attachment counts,
 client hooks, and options such as `destroy-unattached`.
 
 The original `Server` continues to use subprocesses. Calling
-[`over_control_mode()`](../../reference/server-server-over_control_mode/) returns
+[`over_control_mode()`](../../reference/libtmux-tokio-server-over_control_mode/) returns
 another handle; typed objects obtained through that handle inherit its route.
 The sender must address the same endpoint. Setup may probe the tmux version
 through the process route; later routed calls use the connection.
@@ -211,7 +211,7 @@ closes the connection while keeping the daemon alive until final cleanup.
 
 `ServerBuilder::default_timeout` bounds ordinary subprocess commands and the
 opening control handshake. A connected sender has its own
-[`reply_timeout`](../../reference/control-controlsender-reply_timeout/), initially
+[`reply_timeout`](../../reference/libtmux-tokio-control-controlsender-reply_timeout/), initially
 copied from that server limit. The control guide sets it explicitly.
 
 A timeout or cancelled future does not roll back an accepted mutation. Inspect
@@ -219,9 +219,9 @@ the server before repeating a creation or another operation that is unsafe to
 run twice. A plan can be partly applied, and dropping its future also loses the
 returned report of which steps completed.
 
-[`Server::shutdown`](../../reference/server-server-shutdown/) closes the client
+[`Server::shutdown`](../../reference/libtmux-tokio-server-shutdown/) closes the client
 executor and its connections; it does not kill the daemon. Use
-[`Server::kill`](../../reference/server-server-kill/) only when your application
+[`Server::kill`](../../reference/libtmux-tokio-server-kill/) only when your application
 owns that daemon. The example bounds each command to five seconds and its work
 to ten seconds, then stops the tmux server and releases the client. A cleanup
 failure reports the private directory and leaves it in place.
