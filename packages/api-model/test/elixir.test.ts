@@ -179,6 +179,27 @@ describe('ExDoc Markdown', () => {
     expect(doc.body ?? '').not.toContain('iex>')
   })
 
+  it('ends the examples at the next section heading and keeps that section in the body', () => {
+    const { doc } = parseElixirDoc([
+      'Shared results for actions.',
+      '',
+      '## Examples',
+      '',
+      '### Owned server',
+      '',
+      '```elixir',
+      'Server.with_owned(fn server -> :ok end)',
+      '```',
+      '',
+      '## Guarantees and limits',
+      '',
+      '- No action replays a mutation.',
+    ].join('\n'))
+    // A deeper heading stays inside the examples; one at their level ends them.
+    expect(doc.examples?.map(({ code }) => code)).toEqual(['Server.with_owned(fn server -> :ok end)'])
+    expect(doc.body).toBe('## Guarantees and limits\n\n- No action replays a mutation.')
+  })
+
   it('keeps a plain indented example together with its blank line and callback indentation', () => {
     const code = [
       'alias LibTmux.Server',
