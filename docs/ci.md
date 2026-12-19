@@ -584,6 +584,28 @@ The `badges` job runs `scripts/check-port-badges.mjs` over each family's staged
 guides at the same head. It lists every unmapped badge with port, file and URL,
 where the build stops at the first.
 
+## Core data freshness check (`core-freshness.yml`)
+
+Runs weekly and on demand, never on a pull request. A port's Core page reads
+data committed here at one source revision: the home example in
+`site/src/data/home-examples.json` and its recording in
+`site/src/data/core-recordings/<port>.json`. A port publish copies that data
+from its docs pin, so a release elsewhere leaves the page as it was.
+
+The job resolves the live registry state with `scripts/resolve-registry.sh`
+and runs `scripts/check-core-freshness.mjs` against it. A revision is current
+when it contains the tag of the port's newest stable release, as GitHub's
+compare API reports it. The job fails on any file that trails, and its summary
+names the file, the recorded revision, the release tag and the number of
+commits between them. Prereleases never count; a port with no stable release
+is listed and not checked.
+
+`scripts/core-freshness-exceptions.json` holds the deliberate exceptions, each
+with its reason. C# follows the LibTmux release that PowerShell's
+`Directory.Packages.props` pins at PowerShell's recorded revision, because
+PowerShell reads its .NET types from the C# model. Haskell is kept out of the
+check, because its Core data needs an x86_64 machine to record.
+
 ## Secrets this scheme expects
 
 | Secret | Used by | Scope | Storage level |
