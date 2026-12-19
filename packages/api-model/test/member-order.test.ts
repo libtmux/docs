@@ -334,6 +334,11 @@ d('member order', () => {
     // `close-all` is another method: it follows the pair, and `menu-async` has no `menu`, so it stays public.
     expect(ordered.map((entry) => entry.name)).toEqual(['close', 'close-async', 'close-all', 'zeta', 'menu-async'])
     expect(ordered.map((entry) => memberTier(entry, signals))).toEqual(['discussed', 'discussed', 'discussed', 'discussed', 'public'])
+    // A twin the guides mention as often as its original counts its own mentions, not the original's as well.
+    const both = memberSignals('raku', [...mentions, { port: 'raku', symbol: 'Owner.close-async' }], {})
+    expect([both.mentions.get('Owner.close'), both.mentions.get('Owner.close-async')]).toEqual([1, 1])
+    expect(membersOf({ port: 'raku', symbols: [owner, ...symbols] } as unknown as ApiModel, owner, both).map((entry) => entry.name).slice(0, 2))
+      .toEqual(['close', 'close-async'])
     // The convention is Raku's: another port's `close-async` is an unrelated name.
     expect(membersOf({ port: 'ts', symbols: [owner, ...symbols] } as unknown as ApiModel, owner, memberSignals('ts', mentions.map((m) => ({ ...m, port: 'ts' })), {}))
       .map((entry) => entry.name)).toEqual(['close', 'close-all', 'zeta', 'close-async', 'menu-async'])
