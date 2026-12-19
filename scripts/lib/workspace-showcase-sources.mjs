@@ -450,8 +450,6 @@ export const SOURCES = {
   },
 
   cxx: {
-    revision: '51d209f5ea9c59c8f77b2089eab9b90c2f59ce3a',
-    modelRevision: '3f93b021cb51e8349bfb9cecc6fd4091f6e79a0f',
     examples: [...tmuxpCatalog('examples/workspace/tests/fixtures/tmuxp', [
       {
         path: 'examples/workspace/tests/tmuxp_test.cpp', name: 'EveryTmuxpExampleParses', find: 'TEST(Tmuxp, EveryTmuxpExampleParses)',
