@@ -816,64 +816,71 @@
     },
     "fsharp": {
       "repo": "libtmux/libtmux-dotnet",
-      "revision": "3703b5729c42b90bd8bb0679e8466c2b72110ad5",
+      "revision": "8b206e164716ce484188c5a001695dd2a356fb6d",
       "wrapper": "csharp",
       "distributions": [
         {
           "name": "LibTmux",
-          "version": "0.1.4",
+          "version": "0.3.2",
           "manifest": "src/LibTmux/LibTmux.csproj",
           "repo": "libtmux/libtmux-dotnet",
-          "revision": "3703b5729c42b90bd8bb0679e8466c2b72110ad5"
+          "revision": "8b206e164716ce484188c5a001695dd2a356fb6d"
         },
         {
           "name": "LibTmux.Extensions.DependencyInjection",
-          "version": "0.1.4",
+          "version": "0.3.2",
           "manifest": "src/LibTmux.Extensions.DependencyInjection/LibTmux.Extensions.DependencyInjection.csproj",
           "repo": "libtmux/libtmux-dotnet",
-          "revision": "3703b5729c42b90bd8bb0679e8466c2b72110ad5"
+          "revision": "8b206e164716ce484188c5a001695dd2a356fb6d"
         },
         {
           "name": "LibTmux.FSharp",
-          "version": "0.1.4",
+          "version": "0.3.2",
           "manifest": "src/LibTmux.FSharp/LibTmux.FSharp.fsproj",
           "repo": "libtmux/libtmux-dotnet",
-          "revision": "3703b5729c42b90bd8bb0679e8466c2b72110ad5"
+          "revision": "8b206e164716ce484188c5a001695dd2a356fb6d"
         },
         {
           "name": "LibTmux.Mcp",
-          "version": "0.1.4",
+          "version": "0.3.2",
           "manifest": "src/LibTmux.Mcp/LibTmux.Mcp.csproj",
           "repo": "libtmux/libtmux-dotnet",
-          "revision": "3703b5729c42b90bd8bb0679e8466c2b72110ad5"
+          "revision": "8b206e164716ce484188c5a001695dd2a356fb6d"
+        },
+        {
+          "name": "LibTmux.Psmux",
+          "version": "0.3.2",
+          "manifest": "src/LibTmux.Psmux/LibTmux.Psmux.csproj",
+          "repo": "libtmux/libtmux-dotnet",
+          "revision": "8b206e164716ce484188c5a001695dd2a356fb6d"
         },
         {
           "name": "LibTmux.Query.Json",
-          "version": "0.1.4",
+          "version": "0.3.2",
           "manifest": "src/LibTmux.Query.Json/LibTmux.Query.Json.csproj",
           "repo": "libtmux/libtmux-dotnet",
-          "revision": "3703b5729c42b90bd8bb0679e8466c2b72110ad5"
+          "revision": "8b206e164716ce484188c5a001695dd2a356fb6d"
         },
         {
           "name": "LibTmux.Testing",
-          "version": "0.1.4",
+          "version": "0.3.2",
           "manifest": "src/LibTmux.Testing/LibTmux.Testing.csproj",
           "repo": "libtmux/libtmux-dotnet",
-          "revision": "3703b5729c42b90bd8bb0679e8466c2b72110ad5"
+          "revision": "8b206e164716ce484188c5a001695dd2a356fb6d"
         },
         {
           "name": "LibTmux.Workspace",
-          "version": "0.1.4",
+          "version": "0.3.2",
           "manifest": "src/LibTmux.Workspace/LibTmux.Workspace.csproj",
           "repo": "libtmux/libtmux-dotnet",
-          "revision": "3703b5729c42b90bd8bb0679e8466c2b72110ad5"
+          "revision": "8b206e164716ce484188c5a001695dd2a356fb6d"
         },
         {
           "name": "LibTmux.Workspace.Cli",
-          "version": "0.1.4",
+          "version": "0.3.2",
           "manifest": "src/LibTmux.Workspace.Cli/LibTmux.Workspace.Cli.csproj",
           "repo": "libtmux/libtmux-dotnet",
-          "revision": "3703b5729c42b90bd8bb0679e8466c2b72110ad5"
+          "revision": "8b206e164716ce484188c5a001695dd2a356fb6d"
         }
       ],
       "units": []
