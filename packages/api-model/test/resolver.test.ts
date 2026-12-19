@@ -176,7 +176,21 @@ describe('mention paths by port', () => {
   const resolver = new Resolver([
     { port: 'elixir', extractor: 'test', symbols: [symbol('App.Server', 'Server', 'struct'), symbol('App.Server.run/2', 'run/2', 'function', 'App.Server')] },
     { port: 'ts', extractor: 'test', symbols: [symbol('HTTP', 'HTTP', 'class')] },
+    { port: 'fsharp', extractor: 'test', symbols: [
+      symbol('App.PaneWait', 'PaneWait', 'module'), symbol('App.PaneWait.|Found|TimedOut|', '|Found|TimedOut|', 'function', 'App.PaneWait'),
+      symbol('App.PaneRun', 'PaneRun', 'module'), symbol('App.PaneRun.|Ended|TimedOut|', '|Ended|TimedOut|', 'function', 'App.PaneRun'),
+      symbol('App.TmuxFailure', 'TmuxFailure', 'module'), symbol('App.TmuxFailure.|NotSent|_|', '|NotSent|_|', 'function', 'App.TmuxFailure'),
+    ] },
   ] as ApiModel[], [], { elixir: 'App' })
+
+  it('resolves an F# active pattern case to its pattern', () => {
+    expect(resolver.resolve('fsharp', 'PaneWait.Found')).toMatchObject({ symbol: { id: 'App.PaneWait.|Found|TimedOut|' } })
+    expect(resolver.resolve('fsharp', 'PaneRun.TimedOut')).toMatchObject({ symbol: { id: 'App.PaneRun.|Ended|TimedOut|' } })
+    expect(resolver.resolve('fsharp', 'NotSent')).toMatchObject({ symbol: { id: 'App.TmuxFailure.|NotSent|_|' } })
+    // A case two patterns share names neither on its own, and the partial pattern's `_` is not a case.
+    expect(resolver.resolve('fsharp', 'TimedOut')).toMatchObject({ how: 'ambiguous' })
+    expect(resolver.resolve('fsharp', '_')).not.toHaveProperty('symbol')
+  })
 
   it('drops an Elixir type prefix and arity from a path', () => {
     expect(toPath('t:Server.t/0', 'elixir')).toEqual(['Server', 't'])
