@@ -74,6 +74,17 @@ function rustdocVisible(lines: string[]): string[] {
 const HEADING = /^\s*#{1,3}\s+(Examples?|Panics|Errors|Safety|Notes?|Returns?|Arguments)\s*$/i
 
 /**
+ * Any ATX heading, for a format whose sections are Markdown headings.
+ *
+ * ExDoc writes `## Examples` and then `## Guarantees and limits`, and its page
+ * ends the examples at the second heading. Five libtmux-elixir moduledocs are
+ * written that way. While only `HEADING` ended the examples, their guarantees
+ * were held as the introduction of an example that never came, and the
+ * reference dropped them.
+ */
+const SECTION_HEADING = /^ {0,3}(#{1,6})[ \t]+\S/
+
+/**
  * @param defaultLang what a bare fence means in this language. A ```` ``` ````
  * with no language in a Rust doc comment is Rust, and rendering it as plain
  * text throws away the highlighting for the 104 blocks that are written that
@@ -171,7 +182,12 @@ export function parseMarkdownDoc(raw: string, defaultLang = 'text'): DocBlock {
 
 export type MarkdownDocLine = string | { code: string }
 
-export function parseMarkdownDocFull(raw: string | MarkdownDocLine[], defaultLang = 'text'): ParsedMarkdownDoc {
+/**
+ * @param options.markdownSections whether any heading at the Examples
+ * heading's level or above ends the examples (`SECTION_HEADING`), and not only
+ * the conventional headings `HEADING` names.
+ */
+export function parseMarkdownDocFull(raw: string | MarkdownDocLine[], defaultLang = 'text', options: { markdownSections?: boolean } = {}): ParsedMarkdownDoc {
   const lines = typeof raw === 'string' ? raw.split('\n') : raw
   const prose: string[] = []
   const examples: { lang: string; code: string; intro?: string }[] = []
@@ -180,6 +196,8 @@ export function parseMarkdownDocFull(raw: string | MarkdownDocLine[], defaultLan
   /** Prose since the last block, which introduces the next one. */
   let pending: string[] = []
   let inExamples = false
+  /** How many `#` the Examples heading has. */
+  let examplesLevel = 0
 
   const params = new Map<string, string>()
   const typeParams = new Map<string, string>()
@@ -287,8 +305,17 @@ export function parseMarkdownDocFull(raw: string | MarkdownDocLine[], defaultLan
       // A heading ends whatever prose was accumulating and, for Examples,
       // marks that what follows belongs to the block rather than the body.
       inExamples = /^examples?$/i.test(heading[1])
+      examplesLevel = inExamples ? /#+/.exec(line)![0].length : 0
       pending = []
       if (!inExamples) prose.push(line)
+      continue
+    }
+    const section = inExamples && options.markdownSections ? SECTION_HEADING.exec(line) : null
+    if (section && section[1]!.length <= examplesLevel) {
+      inExamples = false
+      examplesLevel = 0
+      pending = []
+      prose.push(line)
       continue
     }
     if (inExamples) {
