@@ -3419,7 +3419,7 @@
       "identity": "github.com/libtmux/libtmux-go",
       "versionChecks": [
         {
-          "version": "0.1.3",
+          "version": "0.2.0",
           "source": "libtmux/libtmux-go:go.mod",
           "ports": [
             "go"
@@ -3427,7 +3427,7 @@
           "check": "confirmed"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "go:module"
       ]
@@ -3445,7 +3445,7 @@
       "identity": "github.com/libtmux/libtmux-go/mcp",
       "versionChecks": [
         {
-          "version": "0.1.3",
+          "version": "0.2.0",
           "source": "libtmux/libtmux-go:mcp/go.mod",
           "ports": [
             "go"
@@ -3453,7 +3453,7 @@
           "check": "confirmed"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "go:mcp"
       ]
@@ -3471,7 +3471,7 @@
       "identity": "github.com/libtmux/libtmux-go/mcp/cmd/libtmux-mcp",
       "versionChecks": [
         {
-          "version": "0.1.3",
+          "version": "0.2.0",
           "source": "libtmux/libtmux-go:mcp/go.mod",
           "ports": [
             "go"
@@ -3479,7 +3479,7 @@
           "check": "confirmed"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "go:libtmux-mcp"
       ]
@@ -3497,7 +3497,7 @@
       "identity": "github.com/libtmux/libtmux-go/tmux",
       "versionChecks": [
         {
-          "version": "0.1.3",
+          "version": "0.2.0",
           "source": "libtmux/libtmux-go:go.mod",
           "ports": [
             "go"
@@ -3505,7 +3505,7 @@
           "check": "confirmed"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "go:tmux"
       ]
@@ -3523,7 +3523,7 @@
       "identity": "github.com/libtmux/libtmux-go/tmux/tmuxtest",
       "versionChecks": [
         {
-          "version": "0.1.3",
+          "version": "0.2.0",
           "source": "libtmux/libtmux-go:go.mod",
           "ports": [
             "go"
@@ -3531,7 +3531,7 @@
           "check": "confirmed"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "go:tmuxtest"
       ]
@@ -3549,7 +3549,7 @@
       "identity": "github.com/libtmux/libtmux-go/tmuxq",
       "versionChecks": [
         {
-          "version": "0.1.3",
+          "version": "0.2.0",
           "source": "libtmux/libtmux-go:go.mod",
           "ports": [
             "go"
@@ -3557,7 +3557,7 @@
           "check": "confirmed"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "go:tmuxq"
       ]
@@ -3575,7 +3575,7 @@
       "identity": "github.com/libtmux/libtmux-go/workspace",
       "versionChecks": [
         {
-          "version": "0.1.3",
+          "version": "0.2.0",
           "source": "libtmux/libtmux-go:workspace/go.mod",
           "ports": [
             "go"
@@ -3583,7 +3583,7 @@
           "check": "confirmed"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "go:workspace"
       ]
@@ -3601,7 +3601,7 @@
       "identity": "github.com/libtmux/libtmux-go/workspace/cmd/tmux-workspace",
       "versionChecks": [
         {
-          "version": "0.1.3",
+          "version": "0.2.0",
           "source": "libtmux/libtmux-go:workspace/go.mod",
           "ports": [
             "go"
@@ -3609,7 +3609,7 @@
           "check": "confirmed"
         }
       ],
-      "checkedAt": "2026-12-13",
+      "checkedAt": "2026-12-19",
       "entries": [
         "go:tmux-workspace"
       ]
