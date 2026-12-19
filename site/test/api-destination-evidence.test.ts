@@ -597,6 +597,9 @@ describe('the reviewed link table', () => {
     expect(languageProblem('fsharp', 'https://learn.microsoft.com/dotnet/api/system.string')).toBeUndefined()
     expect(languageProblem('erlang', 'https://www.erlang.org/doc/apps/erts/erlang.html#t:map/0')).toBeUndefined()
     expect(languageProblem('erlang', 'https://go.dev/ref/spec#Constants')).toMatchObject({ failure: 'language' })
+    // The Erlang port's own HexDocs documents Erlang; another package's HexDocs is Elixir.
+    expect(languageProblem('erlang', 'https://libtmux-erlang.hexdocs.pm/tmux_program.html#run/3')).toBeUndefined()
+    expect(languageProblem('erlang', 'https://libtmux.hexdocs.pm/LibTmux.Server.html')).toMatchObject({ failure: 'language' })
     expect(languageProblem('py', 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html')).toMatchObject({ failure: 'language' })
     expect(languageProblem('fsharp', 'https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/static')).toMatchObject({ failure: 'language' })
     expect(Object.keys(PORT_LANGUAGES).sort()).toEqual(API_MODEL_PORTS.map((port) => port.slug).sort())
