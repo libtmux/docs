@@ -32,9 +32,13 @@ const { self: ApiProse } = Astro
               {row.groups.map((group) => (
                 <div class="api-directory__group">
                   {group.label && <span class="api-directory__label">{group.label}</span>}
-                  <ul class="api-directory__chips">
-                    {group.refs.map((ref) => <li><ApiDoc text={ref} index={index} context={context} chip /></li>)}
-                  </ul>
+                  {group.text ? (
+                    <p class="api-directory__joined"><ApiDoc text={group.text} index={index} context={context} chip /></p>
+                  ) : (
+                    <ul class="api-directory__chips">
+                      {group.refs.map((ref) => <li><ApiDoc text={ref} index={index} context={context} chip /></li>)}
+                    </ul>
+                  )}
                 </div>
               ))}
             </dd>

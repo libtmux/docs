@@ -142,6 +142,7 @@ export const RENDERED_TEXTS: Record<string, string> = {
   'item.text': 'ApiProse blocks',
   cell: 'ApiProse blocks',
   'row.guidance': 'ApiProse blocks',
+  'group.text': 'ApiProse blocks',
   ref: 'ApiProse blocks',
 }
 
