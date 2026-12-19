@@ -23,6 +23,9 @@ import { findTopLevel, splitTopLevel, typeParametersOf } from './type-params.ts'
  */
 
 /** Which symbol kinds a role is allowed to match. */
+/** The enum variants Rust's prelude puts in scope by their bare names. */
+const RUST_PRELUDE_VARIANTS: ReadonlySet<string> = new Set(['None', 'Some', 'Ok', 'Err'])
+
 const ROLE_KINDS: Record<string, SymbolKind[]> = {
   class: ['class', 'exception', 'enum', 'struct', 'union', 'interface', 'typealias', 'trait'],
   exc: ['exception', 'class'],
@@ -999,6 +1002,13 @@ export class SymbolIndex {
       // A relative reference must not fall through to a global bare-name
       // match: `.panes` written in Session means Session's, or nothing.
       if (relative && !clean.includes('.')) return undefined
+    }
+
+    // Rust's prelude brings `None`, `Some`, `Ok` and `Err` into every module. A crate's variant of the same name is
+    // reached through its enum, `RequiredContext::None`, and inside that enum the walk above has already found it.
+    if (this.lang === 'rs' && RUST_PRELUDE_VARIANTS.has(clean)) {
+      const prelude = builtinHref('rs', clean)
+      if (prelude) return { href: prelude, external: true }
     }
 
     const exact = this.byPublic.get(clean)

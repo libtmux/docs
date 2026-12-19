@@ -430,9 +430,22 @@ describe('Rust prelude variants', () => {
     }
   })
 
-  it('yields to a variant the crate declares itself', () => {
-    const local: ApiSymbol = { id: 'plan.Mode.None', name: 'None', kind: 'constant', parent: 'plan.Mode', modifiers: [], signatures: [], source: { file: 'plan.rs' } }
-    expect(new SymbolIndex([local], (symbol) => `#${symbol.id}`, 'rs').resolve('None')).toMatchObject({ href: '#plan.Mode.None', external: false })
+  it('yields to a variant the crate declares itself only inside that enum', () => {
+    const symbol = (id: string, name: string, kind: ApiSymbol['kind'], parent?: string): ApiSymbol =>
+      ({ id, name, kind, parent, modifiers: [], signatures: [], source: { file: 'plan.rs' } })
+    const mode = symbol('plan.Mode', 'Mode', 'enum')
+    const describe = symbol('plan.Mode.describe', 'describe', 'method', 'plan.Mode')
+    const elsewhere = symbol('plan.Plan.find', 'find', 'method', 'plan.Plan')
+    const local = new SymbolIndex([mode, symbol('plan.Mode.None', 'None', 'constant', 'plan.Mode'), describe, elsewhere],
+      (s) => `#${s.id}`, 'rs')
+    for (const context of [mode, describe]) {
+      expect(local.resolve('None', undefined, context), context.id).toMatchObject({ href: '#plan.Mode.None', external: false })
+    }
+    // Anywhere else a bare `None` is the prelude's: the crate's variant is `Mode::None` there.
+    for (const context of [elsewhere, undefined]) {
+      expect(local.resolve('None', undefined, context)).toMatchObject({ href: std('option/enum.Option.html#variant.None'), external: true })
+    }
+    expect(local.resolve('Mode.None', undefined, elsewhere)).toMatchObject({ href: '#plan.Mode.None', external: false })
   })
 })
 
