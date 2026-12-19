@@ -300,6 +300,44 @@ describe('deterministic build provenance', () => {
     expect(() => snapshot(docs.directory, { ...env, LIBTMUX_DOCS_INPUT_SNAPSHOT: file })).toThrow('no longer matches checkout revisions')
   })
 
+  it('records registry state resolved outside the clean docs checkout and holds assembly to it', () => {
+    const docs = repository('libtmux/docs')
+    const source = repository('libtmux/libtmux-go')
+    const registry = join(temporary(), 'registry.json')
+    writeFileSync(registry, '{"schema":2,"ports":{"go":{"status":"release","version":"v0.2.0"}}}\n')
+    const env = { LIBTMUX_DOCS_PORT: 'go', LIBTMUX_DOCS_VERSION: 'latest', LIBTMUX_DOCS_VERSION_KIND: 'trunk', LIBTMUX_DOCS_SOURCE_SHA: source.sha,
+      LIBTMUX_DOCS_CHECKOUT_GO: source.directory, LIBTMUX_DOCS_REGISTRY: registry }
+    const captured = snapshot(docs.directory, env)
+    expect(captured.docs.dirty).toBe(false)
+    expect(captured.registry).toEqual({ sha256: digest(readFileSync(registry)) })
+    expect(snapshot(docs.directory, { ...env, LIBTMUX_DOCS_REGISTRY: '' })).not.toHaveProperty('registry')
+    const file = join(temporary(), 'before-generators.json')
+    writeFileSync(file, JSON.stringify(captured))
+    expect(snapshot(docs.directory, { ...env, LIBTMUX_DOCS_INPUT_SNAPSHOT: file }).registry).toEqual(captured.registry)
+    // Assembly must render the state the snapshot recorded, not the committed file or another resolution.
+    expect(() => snapshot(docs.directory, { ...env, LIBTMUX_DOCS_REGISTRY: '', LIBTMUX_DOCS_INPUT_SNAPSHOT: file })).toThrow('no longer matches')
+    writeFileSync(registry, '{"schema":2,"ports":{"go":{"status":"release","version":"v0.3.0"}}}\n')
+    expect(() => snapshot(docs.directory, { ...env, LIBTMUX_DOCS_INPUT_SNAPSHOT: file })).toThrow('no longer matches')
+  })
+
+  it('builds an immutable tag from the committed registry only', () => {
+    const docs = repository('libtmux/docs')
+    const source = repository('libtmux/libtmux-go')
+    const registry = join(temporary(), 'registry.json')
+    writeFileSync(registry, '{"schema":2,"ports":{}}\n')
+    const env = { LIBTMUX_DOCS_PORT: 'go', LIBTMUX_DOCS_VERSION: 'v1', LIBTMUX_DOCS_SOURCE_SHA: source.sha, LIBTMUX_DOCS_CHECKOUT_GO: source.directory }
+    expect(() => snapshot(docs.directory, { ...env, LIBTMUX_DOCS_VERSION_KIND: 'tag', LIBTMUX_DOCS_REGISTRY: registry })).toThrow('immutable tag')
+    expect(snapshot(docs.directory, { ...env, LIBTMUX_DOCS_VERSION_KIND: 'tag' })).not.toHaveProperty('registry')
+  })
+
+  it.each([[{ sha256: 'c'.repeat(64) }, true], [{ sha256: 'short' }, false], [{ sha256: 'c'.repeat(64), path: '/tmp/r.json' }, false], [null, false]])(
+    'publishes a recorded registry digest only in its exact shape %j', (registry, valid) => {
+      const root = tree()
+      rewrite(root, (value) => Object.assign(value, { registry }))
+      if (valid) expect(verifyBuild(root, expected()).registry).toEqual(registry)
+      else expect(() => verifyBuild(root, expected())).toThrow('invalid package registry digest')
+    })
+
   it('fails clearly when reusable workflow identity contexts are unavailable', () => {
     expect(() => workflowIdentity('', '')).toThrow('GitHub Cloud')
     expect(() => workflowIdentity('libtmux/docs', 'main')).toThrow('full commit SHA')

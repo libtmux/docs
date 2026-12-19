@@ -33,6 +33,7 @@
         "site/test/publish-plan.test.ts",
         "site/test/publish-prefixes.test.ts",
         "site/test/published-inventory.test.ts",
+        "site/test/release-state.test.ts",
         "site/test/source-links.test.ts",
         "site/test/stage-port-docs.test.ts",
         "site/test/translation-state.test.ts",

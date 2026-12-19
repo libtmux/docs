@@ -14,6 +14,7 @@ import expressiveCode from 'astro-expressive-code'
 import rehypeAutolinkHeadings from 'rehype-autolink-headings'
 import { apiDb } from './src/integrations/api-db'
 import { pagefind } from './src/integrations/pagefind'
+import { releaseState } from './src/integrations/release-state'
 import { markdownTwins } from './src/integrations/markdown-twins'
 import { codeStylesheet } from './src/integrations/code-stylesheet'
 import { externalLinks } from './src/integrations/external-links'
@@ -178,6 +179,7 @@ export default defineConfig({
   },
 
   integrations: [
+    releaseState(),
     inventory(),
     danglingReport(),
     // Before everything: pages query the projection from `getStaticPaths`,

@@ -291,6 +291,26 @@ jobs:
           cache: false
           require-lockfile: true
 
+      # Install commands and version badges follow the live package registries,
+      # resolved as deploy-shell.yml resolves them, on the mutable trees a
+      # reader opens. The result stays outside the docs checkout, which the
+      # publisher requires to be clean, and build-provenance.json records its
+      # digest. An immutable tag and a pull request build from the committed
+      # file, so the same pin reproduces the same bytes.
+      - name: Resolve the live package registry
+        if: github.event_name != 'pull_request' && (matrix.kind == 'trunk' || matrix.kind == 'branch' || matrix.kind == 'alias')
+        working-directory: docs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PORT: ${{ matrix.port }}
+        run: |
+          set -euo pipefail
+          bash scripts/resolve-registry.sh "$RUNNER_TEMP/registry.published.json" "$RUNNER_TEMP/registry.json"
+          echo "LIBTMUX_DOCS_REGISTRY=$RUNNER_TEMP/registry.json" >> "$GITHUB_ENV"
+          entry() { jq -c --arg port "$PORT" '.ports[$port] | {status, version, tag}' "$1"; }
+          printf '### Package registry for %s\n\n- committed: `%s`\n- resolved: `%s`\n' \
+            "$PORT" "$(entry site/src/data/registry.json)" "$(entry "$RUNNER_TEMP/registry.json")" >> "$GITHUB_STEP_SUMMARY"
+
       # A change to the page renderer or compiler driver must not change
       # the commit that readers install or the source ranges they follow.
       - name: Resolve the reviewed Lean exporter
@@ -333,6 +353,7 @@ jobs:
         env:
           LIBTMUX_DOCS_PORT: ${{ matrix.port }}
           LIBTMUX_DOCS_VERSION: ${{ matrix.version }}
+          LIBTMUX_DOCS_VERSION_KIND: ${{ matrix.kind }}
           LIBTMUX_DOCS_SOURCE_SHA: ${{ steps.source.outputs.sha }}
           PORT_CHECKOUT: ${{ github.workspace }}/port
           LIBTMUX_DOCS_WORKSPACE_PY: ${{ github.workspace }}/python-workspace

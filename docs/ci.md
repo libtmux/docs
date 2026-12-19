@@ -153,6 +153,18 @@ Fork pull requests can set `LIBTMUX_DOCS_SOURCE_REPOSITORY` to the selected
 fork's origin for build-only previews. The record retains that origin; the
 publisher still rejects source inputs from outside the catalogued owner.
 
+Install commands and version badges come from the package registry state. For
+`latest`, `next` and a maintenance branch, outside a pull request, the shared
+builder resolves that state against the live registries with
+`scripts/resolve-registry.sh`, as `deploy-shell.yml` does, and writes it to
+`$RUNNER_TEMP` rather than over `site/src/data/registry.json`, so the docs
+checkout stays clean. `LIBTMUX_DOCS_REGISTRY` names the file to the build, and
+the record's `registry.sha256` is its digest; assembly fails when the file it
+reads differs from the one the snapshot recorded. An immutable tag tree and a
+pull request build from the committed file at the docs pin, and the snapshot
+refuses a resolved file for a tag. Ruby's and Lua's own builders still read
+the committed file until their callers resolve it the same way.
+
 The shared builder snapshots inputs before native generators run and rechecks
 their Git HEADs when assembly starts. Source-bound local builds capture dirty
 state **before** generators update API models. They can be previewed, but the publisher rejects dirty inputs. Full
@@ -420,11 +432,11 @@ Triggers and jobs:
 | `schedule` (four times an hour), `workflow_dispatch` | `registry`, then `build` → `publish-root` when the registry moved (dispatch always rebuilds) | bucket root |
 
 `registry` resolves `site/src/data/registry.json` against the live package
-registries, falling back to the `/registry.json` the last deploy published,
-and hands the result to every locale's build; `publish-root` then publishes
-it. Install commands therefore follow a port's release within the hour with
-no commit here. A pull request builds from the committed file, so its result
-depends only on the commit.
+registries with `scripts/resolve-registry.sh`, falling back to the
+`/registry.json` the last deploy published, and hands the result to every
+locale's build; `publish-root` then publishes it. Install commands therefore
+follow a port's release within the hour with no commit here. A pull request
+builds from the committed file, so its result depends only on the commit.
 
 `publish-root` cannot simply call `reusable-deploy.yml`: production output
 spans several top-level directories (the `docs` content collection's own
