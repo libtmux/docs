@@ -88,11 +88,15 @@ describe('Erlang, released on Hex as libtmux_erlang', () => {
   const erlang = PORT_BY_SLUG.erlang!
   const hex = 'https://hex.pm/packages/libtmux_erlang'
   const library = INVENTORY.erlang!.find(({ kind }) => kind === 'library')!
+  // The release Hex carries today, as the generated registry state records it.
+  const { release: hexRelease } = registryFor(erlang)!
 
   it('names Hex as the registry', () => {
     expect(erlang.registry).toEqual({ name: 'Hex', url: hex, icon: 'hex' })
     expect(portDestinations({ port: erlang }).registry?.url).toBe(hex)
-    expect(registryFor(erlang)).toMatchObject({ status: 'release', release: '0.0.1', tag: 'v0.0.1' })
+    expect(hexRelease).toMatch(/^\d+\.\d+\.\d+$/)
+    expect(registryFor(erlang)).toMatchObject({ status: 'release', release: hexRelease })
+    expect(registryFor(erlang)?.tag).toMatch(/^v\d+\.\d+\.\d+/)
   })
 
   it('links no HexDocs reference, because Hex carries no documentation for the package', () => {
@@ -108,7 +112,7 @@ describe('Erlang, released on Hex as libtmux_erlang', () => {
   })
 
   it('installs the Hex release first and keeps Git as the explicit alternative', () => {
-    const release = '{deps, [{libtmux_erlang, "0.0.1"}]}.'
+    const release = `{deps, [{libtmux_erlang, "${hexRelease}"}]}.`
     expect(installCommand(erlang, registryFor(erlang)).code).toBe(release)
     const [hexTab, gitTab, ...rest] = installsFor(erlang)
     expect(rest).toEqual([])
@@ -131,7 +135,7 @@ describe('Erlang, released on Hex as libtmux_erlang', () => {
     try {
       window.document.body.innerHTML = await renderAstroTemplate(template, { props: { port: 'erlang', version: 'latest', cards: [] } })
       const text = window.document.body.textContent
-      expect(text).toContain('{deps, [{libtmux_erlang, "0.0.1"}]}.')
+      expect(text).toContain(`{deps, [{libtmux_erlang, "${hexRelease}"}]}.`)
       expect(text).not.toContain('{:libtmux_erlang')
       expect(text).not.toContain('Pin to a range')
     } finally { await window.happyDOM.abort() }
