@@ -27,7 +27,7 @@ const MARKER = /^%[\w-]+$/
 const KEBAB = /^[a-z0-9]+(?:-[a-z0-9]+)+$/
 /** The kebab-case literals no tmux name claims whole, each of which linked a word of it to an unrelated member. */
 const UNCLAIMED_KEBAB = [
-  'julia libtmux-workspace', 'rs control-mode', 'rs copy-mode-vi', 'rs even-horizontal', 'rs global-session', 'rs global-window', 'rs main-horizontal', 'rs tree-mode',
+  'elixir after-list-commands', 'julia libtmux-workspace', 'rs control-mode', 'rs copy-mode-vi', 'rs even-horizontal', 'rs global-session', 'rs global-window', 'rs main-horizontal', 'rs tree-mode',
   'ts pane-command-finished',
 ]
 
@@ -189,6 +189,9 @@ const KNOWN_LOSSES: Record<string, string> = {
   'ts types.ProgramPlacement from from': 'ProgramPlacement is the placement a SpawnOptions carries, and the summary names its from option; the model relates an alias to no option type',
   'ts common.LogicalRef kind kind': 'LogicalRef is a union of types that extend LogicalRefBase, which declares kind, and the TypeScript model records no extends: nothing relates the alias to the base type',
   'julia LibTmux.get_environment hidden=true hidden': 'the function gives back an EnvironmentValue, and the Julia model records no return type for it',
+  'julia LibTmux.list_options encoding encoding': 'the function gives back OptionEntry rows, which declare encoding, and the Julia model records no return type for it',
+  'julia LibTmux.wait_for_quiet evidence == :quiet evidence': 'the function gives back an OutputWaitResult, which declares evidence, and the Julia model records no return type for it',
+  'elixir LibTmux.Pane.wait_for_text/4 details details': 'the {:error, _} result is a LibTmux.Error, which declares details, or a LibTmux.Action.CompletionError; a page is related to the types its result holds only when they are enumerations',
   'cxx libtmux::ExecutorOptions refuses refuses': 'ServerCapabilities::refuses, reached through Server::capabilities(), which the same sentence names in another literal with no argument to say it is called',
   'cxx libtmux::ExecutorOptions supports supports': 'ServerCapabilities::supports, reached through Server::capabilities(), which the same sentence names in another literal with no argument to say it is called',
   'ts capabilities.tmuxCatalogue since since': 'tmuxCatalogue gives back a TmuxCatalogue whose entries are TmuxCatalogueEntry values, which declare since; a page is related to the types its result holds only when they are enumerations',
