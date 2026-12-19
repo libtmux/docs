@@ -190,8 +190,8 @@ const CHECKOUTS = {
 }
 const checkoutOf = (port) => (process.env[`LIBTMUX_DOCS_CHECKOUT_${port.toUpperCase()}`] ?? CHECKOUTS[port]).replace(/^~/, homedir())
 const SENDS_NOTHING = [
-  ['a format selector', 'py', 'libtmux.Server.new_session', 'list-sessions', ['src/libtmux/server.py:2341'], /py: libtmux.Server.new_session list-sessions: src\/libtmux\/server.py:2341 is not a call that sends list-sessions \(it is an argument of get_output_format/],
-  ['a comparison', 'java', 'io.github.libtmux.Prompt.Prompt.clear', 'show-prompt-history', ['libtmux/src/main/java/io/github/libtmux/Prompt.java:49', 'libtmux/src/main/java/io/github/libtmux/Prompt.java:44'], /java: io.github.libtmux.Prompt.Prompt.clear show-prompt-history: libtmux\/src\/main\/java\/io\/github\/libtmux\/Prompt.java:49 is not a call that sends show-prompt-history/],
+  ['a format selector', 'py', 'libtmux.Server.new_session', 'list-sessions', ['src/libtmux/server.py:3452'], /py: libtmux.Server.new_session list-sessions: src\/libtmux\/server.py:3452 is not a call that sends list-sessions \(it is an argument of get_output_format/],
+  ['a comparison', 'java', 'io.github.libtmux.internal.support.Versions.Versions.execute', 'kill-server', ['libtmux/src/main/java/io/github/libtmux/internal/support/Versions.java:269', 'libtmux/src/main/java/io/github/libtmux/internal/support/Versions.java:65'], /java: io.github.libtmux.internal.support.Versions.Versions.execute kill-server: libtmux\/src\/main\/java\/io\/github\/libtmux\/internal\/support\/Versions.java:269 is not a call that sends kill-server/],
   ['a label in a thrown error', 'ts', 'server.Server.validateLayouts', 'display-message', ['packages/libtmux/src/_internal/operations/layout.ts:42', 'packages/libtmux/src/server.ts:955'], /ts: server.Server.validateLayouts display-message: packages\/libtmux\/src\/_internal\/operations\/layout.ts:42 is not a call that sends display-message/],
   ['a ternary between two commands', 'swift', 'Server.link(_:into:)', 'move-window', ['Sources/LibTmux/WindowTransfers.swift:75', 'Sources/LibTmux/WindowTransfers.swift:20'], /swift: Server.link\(_:into:\) move-window: Sources\/LibTmux\/WindowTransfers.swift:75 is not a call that sends move-window \(a condition chooses it/],
   ['the class of a receiver choosing the command', 'ruby', 'LibTmux::Hooks#unset', 'set-option', ['gems/libtmux/lib/libtmux/options.rb:133'], /ruby: LibTmux::Hooks#unset set-option: gems\/libtmux\/lib\/libtmux\/options.rb:133 is not a call that sends set-option \(a condition chooses it/],
@@ -199,7 +199,7 @@ const SENDS_NOTHING = [
   ['a generic runner that an allowlist admits', 'julia', 'LibTmux.run_command', 'kill-pane', ['src/control_protocol.jl:427', 'src/control.jl:580'], /julia: LibTmux.run_command kill-pane: src\/control_protocol.jl:427 is not a call that sends kill-pane/],
   ['the line that builds the command, where the call that sends is further down', 'rs', 'libtmux.tokio.Server.command_prompt', 'command-prompt', ['crates/libtmux/src/tokio/server/interactive.rs:117'], /rs: libtmux.tokio.Server.command_prompt command-prompt: crates\/libtmux\/src\/tokio\/server\/interactive.rs:117 is not a call that sends command-prompt/],
   ['the literal of a builder, with the hop to the function of the other client that shares its name', 'rs', 'libtmux.blocking.Pane.send_line', 'send-keys', ['crates/libtmux/src/tokio/pane.rs:286', 'crates/libtmux/src/blocking/pane.rs:894'], /rs: libtmux.blocking.Pane.send_line send-keys: crates\/libtmux\/src\/tokio\/pane.rs:286 is not a call that sends send-keys \(it builds a value for the caller\)/],
-  ['a command spelled in a request that is only built, where the call that sends is in the control lane', 'elixir', 'LibTmux.Control.Request.field/2', 'display-message', ['lib/libtmux/control/request.ex:51'], /elixir: LibTmux.Control.Request.field\/2 display-message: lib\/libtmux\/control\/request.ex:51 is not a call that sends display-message \(it reaches no call that sends\)/],
+  ['a command spelled in a request that is only built, where the call that sends is in the control lane', 'elixir', 'LibTmux.Control.Request.field/2', 'display-message', ['lib/libtmux/control/request.ex:80'], /elixir: LibTmux.Control.Request.field\/2 display-message: lib\/libtmux\/control\/request.ex:80 is not a call that sends display-message \(it reaches no call that sends\)/],
 ]
 const sourced = new Map()
 for (const [name, port, symbol, command, lines, message] of SENDS_NOTHING) {
@@ -244,11 +244,12 @@ const BAD_RULES = [
   ['a chain hop that leads somewhere and does not say why', 'rs', 'dispatchers.json', (document) => { delete dispatcher(document, 'rs', 'send').evidence[0].reaches.find((hop) => hop.leads).why },
     /rs: dispatcher send at crates\/libtmux\/src\/tokio\/control.rs:446: hop crates\/libtmux\/src\/tokio\/control.rs:578 leads to serve and says nothing about why the scan cannot follow it/],
   ['a chain that goes to the overload the arguments of the call do not fit', 'java', 'dispatchers.json', (document) => {
-    const items = dispatcher(document, 'java', 'run').evidence
+    // The run that holds at the pinned revision; the one kept for a0ecbc16 is not checked there.
+    const items = document.dispatchers.find((rule) => rule.port === 'java' && rule.name === 'run' && !rule.revision).evidence
     const run = items.find((item) => item.has[0].startsWith('run(List<String>'))
     const guarded = items.find((item) => item.has[0].startsWith('CommandResult run(ServerSnapshot snapshot, List<String> argv)')).reaches.find((hop) => hop.has[0].startsWith('fence.guarded(snapshot'))
     run.reaches = [run.reaches[0], { ...guarded, at: run.reaches[0].at.replace(/:\d+$/, ''), has: ['fence.guarded(snapshot'], within: 'cmd' }]
-  }, /java: dispatcher run at .*Server\.java:1221: hop .*Server\.java:1222 is a call of cmd\(1\), which resolves to Server\.cmd at .*Server\.java:765 and Server\.cmd at .*Server\.java:771, and not to Server\.cmd at .*Server\.java:1229/],
+  }, /java: dispatcher run at .*Server\.java:1451: hop .*Server\.java:1452 is a call of cmd\(1\), which resolves to Server\.cmd at .*Server\.java:970 and Server\.cmd at .*Server\.java:981, and not to Server\.cmd at .*Server\.java:1459/],
   ['a julia send some methods make, with no condition that says so', 'julia', 'conditions.json', (document) => { document.conditions = document.conditions.filter((item) => !(item.symbol === 'LibTmux.capture_bytes' && item.command === 'list-buffers')) },
     /julia: LibTmux\.capture_bytes list-buffers null: only the ControlConnection methods send it, and 1 other method such as src\/pane_io\.jl:99 do not, so it needs a condition that says when/],
   ['a julia receiver condition that cites a signature in place of the bodies', 'julia', 'conditions.json', (document) => {
@@ -270,12 +271,12 @@ const BAD_RULES = [
     /fsharp: LibTmux.FSharp.Server.newSession no-such-command session: condition qualifies no entry/],
   ['an exclusion that removes the entry of a claim for the same send', 'go', 'exclusions.json', (document) => {
     document.exclusions.push({ port: 'go', owner: 'Server', names: ['NewSession'], commands: ['list-sessions'], why: 'NewSession lists sessions to look up a name only when the request carries one.',
-      evidence: [{ at: 'tmux/session_lifecycle.go:210', has: ['request.Name != ""'] }, { at: 'tmux/session_lifecycle.go:217', has: ['sessionNamed('] }] })
+      evidence: [{ at: 'tmux/session_lifecycle.go:222', has: ['request.Name != ""'] }, { at: 'tmux/session_lifecycle.go:229', has: ['sessionNamed('] }] })
   }, /go: exclusion of Server\.NewSession for list-sessions: removes the reviewed claim of tmux\.Server\.NewSession list-sessions null, which says it sends it/],
   ['an elixir dispatcher whose chain skips the function between two hops', 'elixir', 'dispatchers.json', (document) => { dispatcher(document, 'elixir', 'read').evidence[0].reaches.splice(3, 1) },
-    /elixir: dispatcher read at lib\/libtmux\/capture.ex:307: hop lib\/libtmux\/transport\/oneshot.ex:86 leads to run_worker, but lib\/libtmux\/transport\/oneshot.ex:172 is not a line of it/],
+    /elixir: dispatcher read at lib\/libtmux\/capture.ex:500: hop lib\/libtmux\/server.ex:683 leads to run, but lib\/libtmux\/transport\/oneshot.ex:160 is not a line of it/],
   ['an elixir dispatcher whose chain stops before the port is written to', 'elixir', 'dispatchers.json', (document) => { dispatcher(document, 'elixir', 'rows').evidence[0].reaches.pop() },
-    /elixir: dispatcher rows at lib\/libtmux\/capture.ex:193: hop lib\/libtmux\/transport\/oneshot.ex:172 is not a transport/],
+    /elixir: dispatcher rows at lib\/libtmux\/capture.ex:250: hop lib\/libtmux\/transport\/oneshot.ex:190 is not a transport/],
   ['an elixir claim whose line does not hold its text', 'elixir', 'claims.json', (document) => {
     document.claims.find((claim) => claim.port === 'elixir' && claim.symbol === 'LibTmux.Capture.fetch/2' && claim.command === 'list-sessions').evidence[0].has = ['list(state, "list-nothing"']
   }, /elixir: LibTmux.Capture.fetch\/2 list-sessions null: lib\/libtmux\/capture.ex(?::\d+)? does not contain "list\(state, \\"list-nothing\\""/],
