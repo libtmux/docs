@@ -24,7 +24,7 @@ and notifications.
 | --- | --- | --- |
 | List objects, create a session, send keys, or capture a pane | Ordinary `Server`, `Session`, `Window`, and `Pane` methods | None |
 | Send a known command sequence in one invocation | `Server::chain(CommandChain)` | None |
-| Describe operations, validate dependencies, and choose how to group them | `Plan` with `Planner::Sequential`, `Folding`, or `Marked` | [plan][plan-feature] |
+| Describe operations, validate dependencies, and choose how to group them | `Plan` with `Planner::Sequential`, `Folding`, or [`Marked`](https://docs.rs/libtmux/0.1.2/libtmux/plan/enum.Planner.html#variant.Marked) | [plan][plan-feature] |
 | Attach a persistent command and event connection | `ControlMode::attach` | `control-mode` |
 | Route typed object methods through that connection | `Server::over_control_mode` | `control-mode` |
 

@@ -209,7 +209,7 @@ an ID or query tmux between recording steps.
 
 Slots belong to their creating plan and must refer to an earlier compatible
 operation. [`validate()`](../../reference/libtmux_core-plan-plan-validate/) checks those
-relationships before execution. `run()` validates them again; a rejected
+relationships before execution. [`run()`](https://docs.rs/libtmux/0.1.2/libtmux/plan/struct.Plan.html#method.run) validates them again; a rejected
 recording dispatches no recorded operation. Some version-sensitive preflight
 checks may still query metadata.
 
@@ -219,7 +219,7 @@ checks may still query metadata.
 | --- | --- | --- |
 | `Sequential` | One invocation per operation | Separate status for each dispatched operation |
 | `Folding` | Compatible neighboring operations share an invocation | One status for a combined group |
-| `Marked` | Also combines suitable focused creation with operations using its new pane | A returned created ID proves that creation; other failed group members may remain unknown |
+| [`Marked`](https://docs.rs/libtmux/0.1.2/libtmux/plan/enum.Planner.html#variant.Marked) | Also combines suitable focused creation with operations using its new pane | A returned created ID proves that creation; other failed group members may remain unknown |
 
 The example focuses the new window deliberately: the marked planner can then
 address the pane created by that step without another process. The three,
@@ -267,7 +267,7 @@ even if a plan or assertion fails. A cleanup failure keeps the private
 directory and reports its path.
 
 Plans can also run through control mode when both features are enabled:
-`run_over_control_mode(&sender)` sends recorded operations over that connection,
+[`run_over_control_mode(&sender)`](https://docs.rs/libtmux/0.1.2/libtmux/plan/struct.Plan.html#method.run_over_control_mode) sends recorded operations over that connection,
 or `run(&routed, planner)` uses a server returned by `over_control_mode()`.
 Blocking plan `Pause` operations are refused on a control connection before
 recorded commands are sent. See [Control mode](../control-mode/) for connection
