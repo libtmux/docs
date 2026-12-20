@@ -3,17 +3,24 @@ import { describe, expect, it } from 'vitest'
 import { extractHaskellArtifact, type ApiSymbol } from '@libtmux/api-model'
 import { apiSignatureLayouts } from '../src/lib/code-layout'
 
-const model = extractHaskellArtifact(JSON.parse(readFileSync(new URL(
-  '../../packages/api-model/test/fixtures/haskell-observations-native/artifact.json', import.meta.url,
+const fixture = (name: string) => extractHaskellArtifact(JSON.parse(readFileSync(new URL(
+  `../../packages/api-model/test/fixtures/${name}/artifact.json`, import.meta.url,
 ), 'utf8')))
+const model = fixture('haskell-observations-native')
+const errors = fixture('haskell-errors-native')
 
 describe('native Haskell type continuation layout', () => {
   it.each([
-    ['LibTmux.Server#v:tryTmux', 'tryTmux\n  :: IO a\n  -> IO (Either (ExceptionWithContext TmuxException) a)'],
-    ['LibTmux.Snapshot#v:linksForSession', 'linksForSession\n  :: Snapshot\n  -> SessionRef\n  -> Either LookupError [WindowLink]'],
-    ['LibTmux.Snapshot.Fixture#v:validateFixture', 'validateFixture\n  :: FixtureOrigin\n  -> Fixture\n  -> Either FixtureError Snapshot'],
-  ])('fits %s without changing native declarations or linked tokens', async (id, expected) => {
-    const symbol = model.symbols.find((entry) => entry.id === id)!
+    ['LibTmux.Server#v:tryTmux', 'tryTmux\n  :: IO a\n  -> IO (Either (ExceptionWithContext TmuxException) a)', model],
+    ['LibTmux.Snapshot#v:linksForSession', 'linksForSession\n  :: Snapshot\n  -> SessionRef\n  -> Either LookupError [WindowLink]', model],
+    ['LibTmux.Snapshot.Fixture#v:validateFixture', 'validateFixture\n  :: FixtureOrigin\n  -> Fixture\n  -> Either FixtureError Snapshot', model],
+    // A binder ends its line at the dot, and the class context continues under it before `=>`.
+    ['LibTmux.Server#v:readTypedOption', 'readTypedOption\n  :: forall {k} (scope :: k) target value.\n     OptionTargetFor scope target\n'
+      + '  => Server\n  -> target\n  -> OptionLookup\n  -> OptionKey scope value\n  -> IO (Maybe value)', errors],
+    // A result still too wide puts its parenthesised argument under the type it applies.
+    ['LibTmux.Options#v:userOption', 'userOption\n  :: Text\n  -> Either OptionError\n       (OptionKey AnyOptionScope ByteString)', errors],
+  ])('fits %s without changing native declarations or linked tokens', async (id, expected, source) => {
+    const symbol = source.symbols.find((entry) => entry.id === id)!
     const before = structuredClone(symbol)
     const signature = symbol.signatures[0]
     const layout = (await apiSignatureLayouts(symbol, 'haskell')).get(signature)!
