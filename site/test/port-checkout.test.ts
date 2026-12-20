@@ -1,6 +1,9 @@
+import { mkdtempSync, rmSync } from 'node:fs'
+import { homedir, tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import type { Port } from '../src/lib/ports.ts'
-import { checkoutCandidates, checkoutOverride, resolveCheckout } from '../../scripts/lib/port-checkout.mjs'
+import { checkoutCandidates, checkoutOverride, mcpCheckoutCandidates, mcpCheckoutOverride, resolveCheckout } from '../../scripts/lib/port-checkout.mjs'
 
 const ports = [
   { slug: 'java', repo: 'libtmux/libtmux-java', checkout: '/src/java', worktree: '/src/java-docs' },
@@ -28,6 +31,44 @@ describe('port checkout resolver', () => {
     const env = { LIBTMUX_DOCS_CHECKOUT_CLOJURE: '/ci/clojure', LIBTMUX_DOCS_CHECKOUT_JAVA: '/ci/java' }
     expect(resolveCheckout('java', { ports, env })).toBe('/ci/java')
     expect(resolveCheckout('clojure', { ports, env })).toBe('/ci/clojure')
+  })
+
+  it('reads an MCP server checkout only from its own variable', () => {
+    const release = mkdtempSync(join(tmpdir(), 'mcp-checkout-'))
+    try {
+      const env = { LIBTMUX_DOCS_MCP_OTHER: release, LIBTMUX_DOCS_CHECKOUT_OTHER: '/ci/model', LIBTMUX_DOCS_MCP_PY: '' }
+      expect(mcpCheckoutOverride('other', env)).toBe(release)
+      expect(resolveCheckout('other', { ports, env })).toBe('/ci/model')
+      expect(mcpCheckoutOverride('other', { LIBTMUX_DOCS_CHECKOUT_OTHER: '/ci/model' }), 'a library checkout alone names no MCP checkout').toBeUndefined()
+      expect(mcpCheckoutOverride('py', env)).toBeUndefined()
+      expect(mcpCheckoutOverride('java', env)).toBeUndefined()
+      expect(mcpCheckoutOverride('other', { LIBTMUX_DOCS_MCP_OTHER: '~/' })).toBe(homedir())
+    } finally { rmSync(release, { recursive: true, force: true }) }
+  })
+
+  it('refuses an MCP checkout that does not exist, naming the variable and the path', () => {
+    const directory = mkdtempSync(join(tmpdir(), 'mcp-checkout-'))
+    try {
+      const missing = join(directory, 'absent')
+      expect(() => mcpCheckoutOverride('other', { LIBTMUX_DOCS_MCP_OTHER: missing }))
+        .toThrow(`LIBTMUX_DOCS_MCP_OTHER names ${missing}, which does not exist`)
+      expect(() => mcpCheckoutCandidates('other', { ports, env: { LIBTMUX_DOCS_MCP_OTHER: missing } }))
+        .toThrow(`LIBTMUX_DOCS_MCP_OTHER names ${missing}, which does not exist`)
+    } finally { rmSync(directory, { recursive: true, force: true }) }
+  })
+
+  it('offers only the named MCP checkout, else Python\'s clone or the library\'s checkouts in the order asked', () => {
+    const release = mkdtempSync(join(tmpdir(), 'mcp-checkout-'))
+    try {
+      const env = { LIBTMUX_DOCS_MCP_OTHER: release, LIBTMUX_DOCS_CHECKOUT_OTHER: '/ci/model', LIBTMUX_DOCS_CHECKOUT_PY: '/ci/libtmux' }
+      expect(mcpCheckoutCandidates('other', { ports, env })).toEqual([release])
+      expect(mcpCheckoutCandidates('other', { ports, env: { LIBTMUX_DOCS_CHECKOUT_OTHER: '/ci/model' } })).toEqual(['/ci/model', '/src/other-docs', '/src/other-clone'])
+      expect(mcpCheckoutCandidates('other', { ports, env: {}, order: ['worktree'] })).toEqual(['/src/other-docs'])
+      expect(mcpCheckoutCandidates('clojure', { ports, env: { LIBTMUX_DOCS_CHECKOUT_JAVA: '/ci/java' } }), 'a wrapper reads its own checkout, not its parent\'s')
+        .toEqual(['/src/java-clojure', '/src/java'])
+      expect(mcpCheckoutCandidates('py', { ports, env }), 'Python\'s server is not its library').toEqual([join(homedir(), 'work/python/libtmux-mcp')])
+      expect(mcpCheckoutCandidates('fennel', { ports, env: {} })).toEqual([])
+    } finally { rmSync(release, { recursive: true, force: true }) }
   })
 })
 

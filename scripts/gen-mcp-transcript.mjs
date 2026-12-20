@@ -4,8 +4,7 @@ import { accessSync, constants, existsSync, realpathSync, mkdirSync, mkdtempSync
 import { homedir, hostname, tmpdir, userInfo } from 'node:os'
 import { basename, delimiter, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { PORTS } from '../site/src/lib/ports.ts'
-import { checkoutOverride } from './lib/port-checkout.mjs'
+import { mcpCheckoutCandidates } from './lib/port-checkout.mjs'
 import { EXAMPLES, STALE_TARGET } from '../site/src/lib/mcp-examples.ts'
 import { hasState, recordingStateProblems } from '../site/src/lib/mcp-tmux-state.ts'
 import { contractsOf, sameContracts } from '../site/src/lib/mcp-contract.ts'
@@ -52,7 +51,8 @@ import { hostLeaks, recordedReply, sanitize, verifyRecording } from './lib/mcp-t
  * redone for every commit of the port. The values may still differ.
  *
  * Usage: node scripts/gen-mcp-transcript.mjs --port <port> [--check]
- * The checkout comes from LIBTMUX_DOCS_CHECKOUT_<PORT> or the port's worktree.
+ * The checkout comes from LIBTMUX_DOCS_MCP_<PORT>, else Python's standard
+ * libtmux-mcp clone or another port's LIBTMUX_DOCS_CHECKOUT_<PORT> or worktree.
  *
  * The tmux is LIBTMUX_TEST_TMUX when it is set and not blank, else `tmux` from
  * PATH, as scripts/example_tmux_sandbox.py chooses it. The recorder runs every
@@ -63,7 +63,6 @@ import { hostLeaks, recordedReply, sanitize, verifyRecording } from './lib/mcp-t
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const only = process.argv.includes('--port') ? process.argv[process.argv.indexOf('--port') + 1] : undefined
 const checking = process.argv.includes('--check')
-const expand = (path) => path.startsWith('~/') ? join(homedir(), path.slice(2)) : path
 
 // The file a command name or path selects, searching `path` for a bare name, as Python's shutil.which does.
 const which = (name, path = '') => (name.includes('/') ? [name] : path.split(delimiter).filter(Boolean).map((directory) => join(directory, name))).find((candidate) => {
@@ -138,16 +137,16 @@ const LOG_FILE = '2026-01-01 checks started\n2026-01-01 checks finished\n'
 const TEST_FILE = 'def test_adds():\n    assert 1 + 1 == 2\n\n\ndef test_upper():\n    assert "tmux".upper() == "TMUX"\n'
 
 if (!only || !SERVERS[only]) throw new Error(`--port must be one of ${Object.keys(SERVERS).join(', ')}`)
-const port = PORTS.find((entry) => entry.slug === only)
 const example = EXAMPLES[only]
 const standIn = GENERATION[only]
-const checkout = (checkoutOverride(port) ?? expand(only === 'py' ? '~/work/python/libtmux-mcp' : port.worktree))
+// The server is built from the working tree, so only the docs worktree serves.
+const [checkout] = mcpCheckoutCandidates(only, { order: ['worktree'] })
 if (!existsSync(checkout)) throw new Error(`${only}: no checkout at ${checkout}`)
 const git = (...args) => execFileSync('git', ['-C', checkout, ...args], { encoding: 'utf8' }).trim()
 if (git('status', '--porcelain', '--untracked-files=no')) throw new Error(`${only}: the checkout must be clean`)
 const revision = git('rev-parse', 'HEAD')
 const snapshot = JSON.parse(readFileSync(join(root, 'site/src/data/mcp-protocol', `${only}.json`), 'utf8'))
-if (snapshot.revision !== revision) throw new Error(`${only}: checkout is at ${revision}, the protocol snapshot at ${snapshot.revision}`)
+if (snapshot.revision !== revision) throw new Error(`${only}: checkout is at ${revision}, the protocol snapshot at ${snapshot.revision}; set LIBTMUX_DOCS_MCP_${only.toUpperCase()} to a checkout at that revision, or regenerate the snapshot with gen-mcp-protocol`)
 const contracts = contractsOf(snapshot.protocol.tools, example.steps.map((step) => step.tool))
 const selectedTmux = tmuxExecutable()
 

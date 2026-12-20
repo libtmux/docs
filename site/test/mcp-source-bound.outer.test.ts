@@ -101,6 +101,8 @@ createInterface({ input: process.stdin }).on('line', (line) => {
     const env: NodeJS.ProcessEnv = { ...process.env, HOME: join(directory, 'empty-home'), TMPDIR: temporary,
       PATH: `${dirname(fallback)}:${process.env.PATH}`,
       LIBTMUX_DOCS_PORT: slug, LIBTMUX_DOCS_SOURCE_SHA: coreSha,
+      // Clear the port's own MCP checkout, so the library checkout serves its server.
+      [`LIBTMUX_DOCS_MCP_${slug.toUpperCase()}`]: undefined,
       [`LIBTMUX_DOCS_CHECKOUT_${slug.toUpperCase()}`]: checkout, LIBTMUX_DOCS_MCP_PY: checkout,
       [`LIBTMUX_DOCS_MCP_COMMAND_${slug.toUpperCase()}`]: JSON.stringify([process.execPath, server]),
       TMUX: 'inherited-session', TMUX_PANE: '%123', LIBTMUX_TOOLSETS: 'teardown', LIBTMUX_SOCKET_PATH: '/must-not-use',

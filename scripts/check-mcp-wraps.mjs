@@ -9,27 +9,26 @@
  * so a line number that is wrong, or that moves when the revision does, reads
  * as proof and proves nothing.
  *
- * Each port is read from its checkout (`LIBTMUX_DOCS_CHECKOUT_<PORT>`, else its
- * worktree, else its standard checkout). A port with no checkout, or whose
- * checkout lacks the revision, fails: its lines were not checked. A run that
- * cannot have every checkout names the ports that may lack one with
- * `--allow-missing`; those are reported as skipped, not as passing, and the
- * summary names the ports whose lines were read.
+ * Each port is read from the first existing checkout `mcpCheckoutCandidates`
+ * names: `LIBTMUX_DOCS_MCP_<PORT>`, else Python's libtmux-mcp clone or the
+ * port's checkout (`LIBTMUX_DOCS_CHECKOUT_<PORT>`, else its worktree, else its
+ * standard checkout). A port with no checkout, or whose checkout lacks the
+ * revision, fails: its lines were not checked. A run that cannot have every
+ * checkout names the ports that may lack one with `--allow-missing`; those are
+ * reported as skipped, not as passing, and the summary names the ports whose
+ * lines were read.
  *
  * Usage: node scripts/check-mcp-wraps.mjs [--port go] [--allow-missing go,py]
  *        [--wraps path/to/mcp-wraps.json] [--tools path/to/mcp-tools.json]
  */
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
-import { homedir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { PORTS } from '../site/src/lib/ports.ts'
-import { allowMissingPorts, checkoutCandidates, sourceGate } from './lib/port-checkout.mjs'
+import { allowMissingPorts, mcpCheckoutCandidates, sourceGate } from './lib/port-checkout.mjs'
 import { wrapsProblems } from './lib/mcp-wraps.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const expand = (path) => (path.startsWith('~/') ? join(homedir(), path.slice(2)) : path)
 const option = (name) => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : undefined)
 const only = option('--port')
 const allowMissing = allowMissingPorts()
@@ -63,11 +62,8 @@ for (const [slug, entry] of Object.entries(wraps)) {
       if (!snapshot.registrations.some((registration) => registration.wireName === tool)) problems.push(`${slug}: ${tool} is not a registered tool`)
     }
   }
-  const port = PORTS.find((candidate) => candidate.slug === slug)
-  const candidates = slug === 'py'
-    ? [process.env.LIBTMUX_DOCS_MCP_PY, '~/work/python/libtmux-mcp']
-    : port ? checkoutCandidates(port) : []
-  const checkout = candidates.filter(Boolean).map(expand).find((path) => existsSync(path))
+  // Only committed files are read, so any clone that holds the revision serves.
+  const checkout = mcpCheckoutCandidates(slug).find((path) => existsSync(path))
   const unreadable = !checkout
     ? 'no checkout'
     : git(checkout, 'cat-file', '-e', `${entry.revision}^{commit}`) === undefined ? `${entry.revision.slice(0, 9)} not in ${checkout}` : undefined
