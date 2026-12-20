@@ -904,8 +904,8 @@
       "port": "csharp",
       "page": "home",
       "sourceRepository": "libtmux/libtmux-dotnet",
-      "sourceRevision": "43a15f53c12fcde92760f196a5c3c96829a60954",
-      "sourceTree": "dcd51a058644ab17c40473ddac39ac45b8195f42",
+      "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+      "sourceTree": "66a6fbef67c555f1b8f43936e87f33b3a384fa79",
       "files": [
         {
           "name": "app/Program.cs",
@@ -914,17 +914,17 @@
         },
         {
           "name": "app/Example.csproj",
-          "sha256": "4edd51cd22b18f832c4e6fba8a78b137186fe11a4ddb04235060bbc7656c8ae1",
-          "clipboardSha256": "e07a28aab7bf1e816bd639414f4a555b35641842032d5d089f2ae2c04380f9b5"
+          "sha256": "7c0f85661ae2adad0484a9c1bb4b4a29fb49e459d7870a6ef6cea3aac83aee29",
+          "clipboardSha256": "e9365f23aded207d291c6e7c2da961fcbb7f15f2b280d07bd60399804e53eb3c"
         },
         {
           "name": "app/global.json",
-          "sha256": "c5a832e5d1033966cc9354ad344d64cd85c11c4f8165324f97322eeb46e336b9",
-          "clipboardSha256": "11c4f249624d34097497a6b8dbac72acadc2216d9736e033258e2397a0f945a6"
+          "sha256": "20c8cb2d21ee4af60e0e0f594fedda554fff657b73bc892ba7f76bcd2ab45fc7",
+          "clipboardSha256": "fc0db1beb650058deca92d564e97092f62bd25e4a4f0231e2d547e14ff01839f"
         }
       ],
       "shellRecipe": [
-        "# Save the files above at their displayed relative paths.\ncd app\ndotnet restore Example.csproj\ndotnet build Example.csproj -c Release --no-restore --warnaserror\nexport TMUX_TMPDIR=/tmp/libtmux-dotnet-dev\nmkdir -p \"$TMUX_TMPDIR\"\nunset TMUX TMUX_PANE\ndotnet bin/Release/net8.0/Example.dll\ndotnet bin/Release/net10.0/Example.dll"
+        "# Save the files above at their displayed relative paths.\ncd app\ndotnet restore Example.csproj\ndotnet build Example.csproj -c Release --no-restore --warnaserror\nunset TMUX TMUX_PANE\ndotnet bin/Release/net10.0/Example.dll\ndotnet bin/Release/net11.0/Example.dll"
       ],
       "expectedOutputs": [
         [
@@ -950,13 +950,13 @@
             },
             {
               "name": "app/Example.csproj",
-              "sha256": "4edd51cd22b18f832c4e6fba8a78b137186fe11a4ddb04235060bbc7656c8ae1",
-              "clipboardSha256": "e07a28aab7bf1e816bd639414f4a555b35641842032d5d089f2ae2c04380f9b5"
+              "sha256": "7c0f85661ae2adad0484a9c1bb4b4a29fb49e459d7870a6ef6cea3aac83aee29",
+              "clipboardSha256": "e9365f23aded207d291c6e7c2da961fcbb7f15f2b280d07bd60399804e53eb3c"
             },
             {
               "name": "app/global.json",
-              "sha256": "c5a832e5d1033966cc9354ad344d64cd85c11c4f8165324f97322eeb46e336b9",
-              "clipboardSha256": "11c4f249624d34097497a6b8dbac72acadc2216d9736e033258e2397a0f945a6"
+              "sha256": "20c8cb2d21ee4af60e0e0f594fedda554fff657b73bc892ba7f76bcd2ab45fc7",
+              "clipboardSha256": "fc0db1beb650058deca92d564e97092f62bd25e4a4f0231e2d547e14ff01839f"
             }
           ],
           "excerptSha256": "b9464797deb50a041424a25be421cb4a128bc580275890a5146b4de36c4c4bec"
@@ -970,13 +970,13 @@
             },
             {
               "name": "app/Example.csproj",
-              "sha256": "4edd51cd22b18f832c4e6fba8a78b137186fe11a4ddb04235060bbc7656c8ae1",
-              "clipboardSha256": "e07a28aab7bf1e816bd639414f4a555b35641842032d5d089f2ae2c04380f9b5"
+              "sha256": "7c0f85661ae2adad0484a9c1bb4b4a29fb49e459d7870a6ef6cea3aac83aee29",
+              "clipboardSha256": "e9365f23aded207d291c6e7c2da961fcbb7f15f2b280d07bd60399804e53eb3c"
             },
             {
               "name": "app/global.json",
-              "sha256": "c5a832e5d1033966cc9354ad344d64cd85c11c4f8165324f97322eeb46e336b9",
-              "clipboardSha256": "11c4f249624d34097497a6b8dbac72acadc2216d9736e033258e2397a0f945a6"
+              "sha256": "20c8cb2d21ee4af60e0e0f594fedda554fff657b73bc892ba7f76bcd2ab45fc7",
+              "clipboardSha256": "fc0db1beb650058deca92d564e97092f62bd25e4a4f0231e2d547e14ff01839f"
             }
           ],
           "excerptSha256": "97dd79820f48fa8aee2660c35b3cc9c5c4d52687ad0b09f43682041d52397494"
@@ -990,13 +990,13 @@
             },
             {
               "name": "app/Example.csproj",
-              "sha256": "4edd51cd22b18f832c4e6fba8a78b137186fe11a4ddb04235060bbc7656c8ae1",
-              "clipboardSha256": "e07a28aab7bf1e816bd639414f4a555b35641842032d5d089f2ae2c04380f9b5"
+              "sha256": "7c0f85661ae2adad0484a9c1bb4b4a29fb49e459d7870a6ef6cea3aac83aee29",
+              "clipboardSha256": "e9365f23aded207d291c6e7c2da961fcbb7f15f2b280d07bd60399804e53eb3c"
             },
             {
               "name": "app/global.json",
-              "sha256": "c5a832e5d1033966cc9354ad344d64cd85c11c4f8165324f97322eeb46e336b9",
-              "clipboardSha256": "11c4f249624d34097497a6b8dbac72acadc2216d9736e033258e2397a0f945a6"
+              "sha256": "20c8cb2d21ee4af60e0e0f594fedda554fff657b73bc892ba7f76bcd2ab45fc7",
+              "clipboardSha256": "fc0db1beb650058deca92d564e97092f62bd25e4a4f0231e2d547e14ff01839f"
             }
           ],
           "excerptSha256": "8331cbdbadc4c8949998ffdc55705522d43f898ebc791bc78c0d5fd688137149"

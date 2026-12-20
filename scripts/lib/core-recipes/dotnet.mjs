@@ -8,12 +8,13 @@ import { join } from 'node:path'
  * build against the checkout, and the preamble of the tmux commands the
  * library sends.
  *
- * The displayed project says `PackageReference LibTmux [0.1.0]`, so the
- * checkout is packed into a feed of its own and the project is restored from
+ * The displayed projects pin exact `LibTmux*` package versions, so the
+ * checkout is packed into a feed of its own and each project is restored from
  * that, offline: `nuget.config` (one level above both copies, so the
- * displayed project file is untouched) maps `LibTmux*` to that feed and every
+ * displayed project files are untouched) maps `LibTmux*` to that feed and every
  * other package to the user's package cache, and the packages folder is the
- * sandbox's, so the published LibTmux 0.1.0 in the cache is never picked up.
+ * sandbox's, so a published package of the same version in the cache is
+ * never picked up.
  */
 
 /** The framework the programs are built and run for: one that both the C# and F# projects target. */

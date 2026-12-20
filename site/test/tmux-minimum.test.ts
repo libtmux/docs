@@ -585,16 +585,21 @@ describe('tmux minimum statements', () => {
     OTHER_FLOORS.filter((entry) => path.startsWith(entry.path)),
   )
 
-  it('keeps the F# exemption off the C# homepage prerequisites', () => {
+  it('flags a raised floor in either .NET homepage entry', () => {
     const path = 'site/src/data/home-examples.json'
-    const csharp = '".NET SDK 10.0.303, .NET 8 and 10 runtimes, tmux on Linux/macOS"'
     const text = readFileSync(join(ROOT, path), 'utf8')
-    expect(text).toContain(csharp)
     expect(checkFile(path, text)).toEqual([])
-    const probe = text.replace(csharp, csharp.replace('tmux on', 'tmux 3.4 or newer on'))
-    expect(checkFile(path, probe)).toEqual([
-      `${path}: tmux 3.4, expected 3.3a`,
-    ])
+    // Both entries read the same, so each probe edits one entry by its key.
+    const examples = JSON.parse(text) as Record<string, { prerequisites: string }>
+    expect(`${JSON.stringify(examples, null, 2)}\n`, 'each probe re-serializes home-examples.json, so the file must round-trip unchanged for the probe to differ only in the floor').toBe(text)
+    for (const port of ['csharp', 'fsharp']) {
+      expect(examples[port]!.prerequisites, port).toContain('tmux 3.3a or newer on Linux/macOS')
+      const raised = structuredClone(examples)
+      raised[port]!.prerequisites = raised[port]!.prerequisites.replace('tmux 3.3a', 'tmux 3.4')
+      expect(checkFile(path, `${JSON.stringify(raised, null, 2)}\n`), port).toEqual([
+        `${path}: tmux 3.4, expected 3.3a`,
+      ])
+    }
   })
 
   it('limits the C# run-command exemption to its run_shell_command paragraph', () => {
