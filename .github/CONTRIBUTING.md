@@ -262,8 +262,10 @@ measures the mark that leads a name in cards and lists, the related-APIs
 chips, the group headings, the MCP section menu's rule (a mark only in a group that
 mixes kinds, and no gutter) and that the API tree indents each row whole, one
 level at a time, and it checks that only the first mention of a name in a
-section carries a mark. A chip grows with a name that wraps, so a related chip's
-mark is held flush with its corner and as tall as the first line. The gate
+section carries a mark. Each mark is read from its own pixels: another mark
+near it is hidden while it is read, and a mark less than a pixel from another
+fails. A chip grows with a name that wraps, so a related chip's mark is held
+flush with its corner and as tall as the first line. The gate
 measures the Related APIs chips on the Scala Server, Session, Window, Pane and
 Client pages at 1440 pixels, where a name wraps onto several lines, and requires
 each chip to hold its name and clear the next. It reads the chips of the usage
