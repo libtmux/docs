@@ -99,8 +99,40 @@ export async function sample(page, handle, kind) {
   // A row's clip spans the mark and the first line of its name.
   const right = info.gap === undefined ? info.box.x + info.box.w : info.word.x + info.word.w
   const clip = { x: Math.max(0, info.box.x - margin), y: Math.max(0, info.box.y - margin), width: right - info.box.x + margin * 2, height: info.box.h + margin * 2 }
-  const png = PNG.sync.read(await page.screenshot({ clip, fullPage: true }))
-  return { info, clip, png }
+  // Another mark inside the margin, such as the next row of a page-end API list, would read as this mark's painted edge, so it is
+  // hidden, keeping its space, while the screenshot is taken. A mark less than a pixel from this one's box touches or overlaps it,
+  // which is a fault of its own: it stays visible and is returned in `meets`.
+  const meets = await handle.evaluate((element, clip) => {
+    const own = element.getBoundingClientRect()
+    const met = []
+    for (const other of document.querySelectorAll('.api-nav__kind')) {
+      if (other === element || other.contains(element) || element.contains(other)) continue
+      const r = other.getBoundingClientRect()
+      const x = r.x + scrollX, y = r.y + scrollY
+      if (x >= clip.x + clip.width || x + r.width <= clip.x || y >= clip.y + clip.height || y + r.height <= clip.y) continue
+      if (r.left < own.right + 1 && r.right > own.left - 1 && r.top < own.bottom + 1 && r.bottom > own.top - 1) {
+        met.push(other.textContent.trim())
+        continue
+      }
+      other.dataset.centringVisibility = other.style.getPropertyValue('visibility')
+      other.style.setProperty('visibility', 'hidden', 'important')
+    }
+    return met
+  }, clip)
+  let png
+  try {
+    png = PNG.sync.read(await page.screenshot({ clip, fullPage: true }))
+  } finally {
+    await page.evaluate(() => {
+      for (const other of document.querySelectorAll('[data-centring-visibility]')) {
+        const previous = other.dataset.centringVisibility
+        if (previous) other.style.setProperty('visibility', previous)
+        else other.style.removeProperty('visibility')
+        delete other.dataset.centringVisibility
+      }
+    })
+  }
+  return { info, clip, png, meets }
 }
 
 const channel = (png, x, y) => { const i = (png.width * y + x) * 4; return [png.data[i], png.data[i + 1], png.data[i + 2]] }
@@ -430,11 +462,15 @@ async function checkPage(page, base, entry, scheme, results) {
     const count = Math.min(await handles.count(), PER_GROUP)
     for (let index = 0; index < count; index++) {
       const handle = handles.nth(index)
-      const measured = measure(await sample(page, await handle.elementHandle(), group.kind), group.kind)
+      const sampled = await sample(page, await handle.elementHandle(), group.kind)
+      const measured = measure(sampled, group.kind)
       const text = await handle.evaluate((element) => element.textContent.trim().slice(0, 12))
+      const label = `${entry.label} (${scheme}) ${group.name} "${text}"`
+      // A mark that touches another is a fault whatever its glyph, so it is reported before the glyphs in `SKIP` are left out.
+      results.failures.push(...sampled.meets.map((other) => `${label}: touches or overlaps the mark "${other}"`))
       if (SKIP.has(text.charAt(0)) && (group.kind === 'mark' || group.kind === 'row')) continue
       results.measured++
-      results.failures.push(...judge(`${entry.label} (${scheme}) ${group.name} "${text}"`, measured, group.kind, { skipBaseline: SKIP.has(text.charAt(0)) }))
+      results.failures.push(...judge(label, measured, group.kind, { skipBaseline: SKIP.has(text.charAt(0)) }))
     }
     results.counts[group.name] = (results.counts[group.name] ?? 0) + count
   }
@@ -491,6 +527,42 @@ async function negativeControl(page, base, results) {
   results.control = noticed
   results.controlTested = tested
   assert(noticed > 0, 'The centring gate noticed no mark shifted by 2px: it cannot fail')
+
+  // Stacked marks: a copy of the guide's first page-end API row puts a second mark inside the first one's sampling margin. Each
+  // mark still measures clean, and a label shifted two pixels in each row must fail.
+  await page.goto(`${base}${PAGES[1].path}`, { waitUntil: 'load' })
+  await page.waitForFunction(() => document.documentElement.dataset.pageReadiness === 'ready', null, { timeout: 30000 }).catch(() => {})
+  await page.addStyleTag({ content: MEASURING_STYLE })
+  const gap = await page.evaluate(() => {
+    const row = document.querySelector('[data-page-end-group="apis"] li:has(> .api-nav__kind)')
+    row.after(row.cloneNode(true))
+    const [first, second] = [...document.querySelectorAll('[data-page-end-group="apis"] li > .api-nav__kind')].map((mark) => mark.getBoundingClientRect())
+    return second.top - first.bottom
+  })
+  assert(gap >= 0 && gap < 6, `The stacked control's marks are ${gap.toFixed(2)}px apart, outside the 6px sampling margin`)
+  const pair = page.locator('[data-page-end-group="apis"] li > .api-nav__kind')
+  for (const index of [0, 1]) {
+    const sampled = await sample(page, await pair.nth(index).elementHandle(), 'mark')
+    assert.deepEqual([...sampled.meets, ...judge('control', measure(sampled, 'mark'), 'mark')], [], 'A mark in a stacked list is not centred, or touches another, before the control')
+  }
+  const nudged = await page.addStyleTag({ content: '[data-page-end-group="apis"] .api-nav__kind > .api-badge__label { translate: 0 2px !important; }' })
+  results.stackedControl = 0
+  for (const index of [0, 1]) results.stackedControl += judge('control', measure(await sample(page, await pair.nth(index).elementHandle(), 'mark'), 'mark'), 'mark').length
+  await nudged.evaluate((node) => node.remove())
+  assert.equal(results.stackedControl, 2, 'The centring gate did not notice a label shifted by 2px in each row of a stacked list')
+  // The rows pulled up until the marks touch, then until they overlap by two pixels: each mark must report the other, not hide it.
+  results.meetControl = 0
+  for (const overlap of [0, 2]) {
+    const pulled = await page.addStyleTag({ content: `[data-page-end-group="apis"] li + li { margin-top: ${-(gap + overlap)}px !important; }` })
+    const apart = await page.evaluate(() => {
+      const [first, second] = [...document.querySelectorAll('[data-page-end-group="apis"] li > .api-nav__kind')].map((mark) => mark.getBoundingClientRect())
+      return second.top - first.bottom
+    })
+    assert(Math.abs(apart + overlap) < 0.5, `The touching control's marks are ${apart.toFixed(2)}px apart, not ${-overlap}px`)
+    for (const index of [0, 1]) if ((await sample(page, await pair.nth(index).elementHandle(), 'mark')).meets.length) results.meetControl++
+    await pulled.evaluate((node) => node.remove())
+  }
+  assert.equal(results.meetControl, 4, 'The centring gate did not report stacked marks that touch or overlap')
 
   // A modifier word shifted two pixels inside its chip.
   await page.goto(`${base}${PAGES[10].path}`, { waitUntil: 'load' })
@@ -604,7 +676,7 @@ async function negativeControl(page, base, results) {
 }
 
 export async function checkBadgeCentring(browser, base, { sample: bounded = false } = {}) {
-  const results = { measured: 0, failures: [], counts: {}, control: 0, headingControl: 0, rowControl: 0, sidebarMarked: 0, sidebarOffEdge: 0, gutterControl: 0, modControl: 0, linkedControl: 0, iconControl: 0 }
+  const results = { measured: 0, failures: [], counts: {}, control: 0, headingControl: 0, rowControl: 0, sidebarMarked: 0, sidebarOffEdge: 0, gutterControl: 0, modControl: 0, linkedControl: 0, iconControl: 0, stackedControl: 0, meetControl: 0 }
   // The bounded sample keeps one page for each thing the gate holds: an MCP and a guide page, the API type page (tree gutter, rail, rows) and an MCP tool (sidebar rule).
   const pages = bounded ? [PAGES[0], PAGES[1], PAGES[6], PAGES[8]] : PAGES
   const hi = await chromium.launch({ args: ['--force-device-scale-factor=2', '--window-size=1440,1000'] })
@@ -629,7 +701,7 @@ export async function checkBadgeCentring(browser, base, { sample: bounded = fals
   assert((results.counts['API tree mark'] ?? 0) > 0, 'No API tree mark was measured, so the gutter was not checked')
   assert((results.counts['icon mark'] ?? 0) > 0, 'No icon mark was measured, so the Source button was not checked')
   assert.deepEqual(results.failures, [], `Badge centring:\n${results.failures.join('\n')}`)
-  console.log(`Badge centring: ${results.measured} samples at 1x and a real 2x, light and dark (${Object.entries(results.counts).map(([k, v]) => `${v} ${k}`).join(', ')}); negative controls caught ${results.control} of ${results.controlTested} shifted marks, ${results.headingControl} heading problem and ${results.rowControl} row problems, ${results.sidebarMarked} marked sidebar row and ${results.sidebarOffEdge} row off the edge, ${results.gutterControl} broken indent, ${results.modControl} shifted modifier word, ${results.linkedControl} drifted linked-name mark and ${results.iconControl} lifted icon mark PASS`)
+  console.log(`Badge centring: ${results.measured} samples at 1x and a real 2x, light and dark (${Object.entries(results.counts).map(([k, v]) => `${v} ${k}`).join(', ')}); negative controls caught ${results.control} of ${results.controlTested} shifted marks, ${results.headingControl} heading problem and ${results.rowControl} row problems, ${results.stackedControl} shifted marks in a stacked list, ${results.meetControl} touching or overlapping marks reported, ${results.sidebarMarked} marked sidebar row and ${results.sidebarOffEdge} row off the edge, ${results.gutterControl} broken indent, ${results.modControl} shifted modifier word, ${results.linkedControl} drifted linked-name mark and ${results.iconControl} lifted icon mark PASS`)
 }
 
 /**
