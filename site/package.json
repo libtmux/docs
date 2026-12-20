@@ -36,7 +36,7 @@
     "@astrojs/check": "^0.9.12",
     "@pagefind/default-ui": "^1.5.2",
     "@tailwindcss/typography": "^0.5.20",
-    "@tailwindcss/vite": "^4.3.3",
+    "@tailwindcss/vite": "^4.3.5",
     "astro-expressive-code": "^0.44.3",
     "happy-dom": "catalog:",
     "oxlint": "catalog:",
