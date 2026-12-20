@@ -196,10 +196,6 @@ const cooldownAlt = (p: (typeof items)[number]) => p.installs.findIndex((cmd) =>
 const exemptClause = (p: (typeof items)[number]) =>
   packageId === 'core' ? 'libtmux itself stays current' : `${p.packageName} and libtmux stay current`
 const MODES = ['off', 'days', 'bypass'] as const
-const CHANNEL_NOTES = {
-  prerelease: 'Pins this pre-release by version; release builds are the default.',
-  git: 'Pins the tagged source; the registry release is the default.',
-} as const
 ---
 
 <div class={`lm-pkg-install lm-pkg-install--surface lm-pkg-install--${variant}${snippets ? ' lm-pkg-install--examples' : ''}`} data-ports={items.map((p) => p.slug).join(' ')}>
@@ -351,7 +347,7 @@ const CHANNEL_NOTES = {
             </div>
             {p.channels.map((channel) => (
               <div class="lm-pkg-install__chan" data-channel={channel.id}>
-                <p class="lm-pkg-install__note">{CHANNEL_NOTES[channel.id]}</p>
+                <p class="lm-pkg-install__note">{channel.note}</p>
               </div>
             ))}
           </div>
