@@ -260,6 +260,8 @@ describe('the links the pages show', () => {
     expect(shown.size).toBeGreaterThan(0)
   })
 
+  // Builds the collector's index for every port, which a busy runner can take
+  // longer than the default five seconds to do.
   it('are linked alike by the collector\'s index and the site\'s, so the verifier reads what the pages link and not a copy of it', () => {
     const collector = apiIndexes({ root }).indexes as Record<string, SymbolIndex>
     const offSite = (index: SymbolIndex, symbol: ApiSymbol, text: string) => index.docSpans(text, symbol)
@@ -274,7 +276,7 @@ describe('the links the pages show', () => {
       }
     }
     expect(differing).toEqual([])
-  })
+  }, 60_000)
 
   it('would fail the check on a link the verifier does not collect', () => {
     const [first] = [...shown.keys()]
