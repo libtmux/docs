@@ -14,7 +14,7 @@ Build a tmux layout from F# by creating a window, splitting a pane and selecting
 
 ## Setup and run
 
-Use an empty directory on Linux with tmux 3.3a or newer and the .NET 10 SDK. The project file installs [`LibTmux.FSharp`](https://www.nuget.org/packages/LibTmux.FSharp/0.1.1) 0.1.1 from NuGet ([source](https://github.com/libtmux/libtmux-dotnet/tree/8d47af7d89638ad267528ac56897cec67df597f7/src/LibTmux.FSharp)). Save the project file below, then save any complete program on this page. Each program has its own imports and entry point.
+Use an empty directory on Linux with tmux 3.3a or newer and the .NET 10 SDK. The project file installs [`LibTmux.FSharp`](https://www.nuget.org/packages/LibTmux.FSharp/0.5.0) 0.5.0 from NuGet ([source](https://github.com/libtmux/libtmux-dotnet/tree/711a5eb687a4de87a75900c6fcb447d23d1c0d94/src/LibTmux.FSharp)). Save the project file below, then save any complete program on this page. Each program has its own imports and entry point.
 
 ```xml title="Query.fsproj"
 <Project Sdk="Microsoft.NET.Sdk">
@@ -25,12 +25,12 @@ Use an empty directory on Linux with tmux 3.3a or newer and the .NET 10 SDK. The
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="$(Example).fs" />
-    <PackageReference Include="LibTmux.FSharp" Version="0.1.1" />
+    <PackageReference Include="LibTmux.FSharp" Version="0.5.0" />
   </ItemGroup>
 </Project>
 ```
 
-Each program starts a private tmux server in a new temporary directory and creates two sessions: `work-one` with an `editor` window, and `work-two` with a `logs` window. Each pane runs `cat` so it stays alive. The program connects to that socket by path, runs its example, and stops only that server when it finishes or fails. If tmux cannot be stopped, the program keeps the directory and prints its location.
+Each program starts a private tmux server in a new temporary directory and creates two sessions: `work-one` with an `editor` window, and `work-two` with a `logs` window. Each pane runs `cat` so it stays alive. The program connects to that socket by path, runs its example, and stops only that server when it finishes or fails. If tmux cannot be stopped, the program keeps the directory, prints its location and fails with the stop error in place of any earlier one. From tmux 3.7, a server that has stopped responding [holds disposal until it exits](../transports/#available-transports).
 
 Each run starts from the same two-session fixture. Programs do not depend on another example having run first. Their assertions fail if the observed result differs.
 

@@ -6625,6 +6625,13 @@
   {
    "port": "fsharp",
    "symbol": "LibTmux.FSharp.Server.clients",
+   "page": "/fsharp/latest/concepts/transports/",
+   "title": "Commands and control mode",
+   "section": "concepts"
+  },
+  {
+   "port": "fsharp",
+   "symbol": "LibTmux.FSharp.Server.clients",
    "page": "/fsharp/latest/guides/queries/",
    "title": "Querying and filtering",
    "section": "guides"
@@ -6789,6 +6796,13 @@
    "page": "/fsharp/latest/guides/queries/",
    "title": "Querying and filtering",
    "section": "guides"
+  },
+  {
+   "port": "fsharp",
+   "symbol": "LibTmux.FSharp.SessionFields.attached",
+   "page": "/fsharp/latest/concepts/transports/",
+   "title": "Commands and control mode",
+   "section": "concepts"
   },
   {
    "port": "fsharp",

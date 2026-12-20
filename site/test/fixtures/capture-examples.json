@@ -403,7 +403,7 @@
     {
       "port": "fsharp",
       "language": "fsharp",
-      "sourceRevision": "8d47af7d89638ad267528ac56897cec67df597f7",
+      "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
       "sourceRepository": "libtmux/libtmux-dotnet",
       "files": [
         {
@@ -412,12 +412,12 @@
         },
         {
           "name": "Capture.fsproj",
-          "sha256": "dfe3aea0a74c91c02a57cf5ad88be362c16fc62fa5f349c9d2a8d538a5482c99"
+          "sha256": "db2c6aa49091fb435a23a8f71d0fd62dd1d7b5daa19ab823e9a2a7e5dab20e98"
         }
       ],
       "toolchain": [
-        ".NET SDK 10.0.403",
-        "LibTmux.FSharp 0.1.1"
+        ".NET SDK 10.0.405",
+        "LibTmux.FSharp 0.5.0"
       ],
       "tmux": [
         "3.3a",
@@ -434,42 +434,42 @@
             "name": "positive-3.3a",
             "tmux": "3.3a",
             "exit": 0,
-            "seconds": 0.991,
+            "seconds": 1.044,
             "remainingSocketDirectories": 0
           },
           {
             "name": "positive-3.7c",
             "tmux": "3.7c",
             "exit": 0,
-            "seconds": 1.013,
+            "seconds": 1.35,
             "remainingSocketDirectories": 0
           },
           {
             "name": "negative-import",
             "tmux": "3.7c",
             "exit": 1,
-            "seconds": 2.934,
+            "seconds": 3.147,
             "remainingSocketDirectories": 0
           },
           {
             "name": "negative-runtime-build",
             "tmux": "3.7c",
             "exit": 0,
-            "seconds": 2.745,
+            "seconds": 3.972,
             "remainingSocketDirectories": 0
           },
           {
             "name": "negative-runtime",
             "tmux": "3.7c",
             "exit": 1,
-            "seconds": 6.0,
+            "seconds": 6.114,
             "remainingSocketDirectories": 0
           },
           {
             "name": "restored-build",
             "tmux": "3.7c",
             "exit": 0,
-            "seconds": 2.682,
+            "seconds": 3.967,
             "remainingSocketDirectories": 0
           }
         ]

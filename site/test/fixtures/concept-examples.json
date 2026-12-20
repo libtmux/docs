@@ -389,8 +389,8 @@
     {
       "port": "fsharp",
       "page": "ports/fsharp/concepts/server-session-window-pane",
-      "sourceRevision": "8d47af7d89638ad267528ac56897cec67df597f7",
-      "runtime": ".NET SDK 10.0.403; LibTmux.FSharp 0.1.1",
+      "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+      "runtime": ".NET SDK 10.0.405; LibTmux.FSharp 0.5.0",
       "tmuxVersions": [
         "3.3a",
         "3.7c"
@@ -398,7 +398,7 @@
       "files": [
         {
           "name": "Query.fsproj",
-          "sha256": "878ee558f6c48bae48dd555706740a16ba3c88d07fb36079d34d8346dc2c8b0a"
+          "sha256": "673d342c8b250b6495ca1a48aad56cbdbc451f3ab52bcf6b100df4826e65ae2a"
         },
         {
           "name": "Hierarchy.fs",
@@ -428,8 +428,8 @@
     {
       "port": "fsharp",
       "page": "ports/fsharp/concepts/queries",
-      "sourceRevision": "8d47af7d89638ad267528ac56897cec67df597f7",
-      "runtime": ".NET SDK 10.0.403; LibTmux.FSharp 0.1.1",
+      "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+      "runtime": ".NET SDK 10.0.405; LibTmux.FSharp 0.5.0",
       "tmuxVersions": [
         "3.3a",
         "3.7c"
@@ -437,7 +437,7 @@
       "files": [
         {
           "name": "Query.fsproj",
-          "sha256": "878ee558f6c48bae48dd555706740a16ba3c88d07fb36079d34d8346dc2c8b0a"
+          "sha256": "673d342c8b250b6495ca1a48aad56cbdbc451f3ab52bcf6b100df4826e65ae2a"
         },
         {
           "name": "Local.fs",
@@ -476,15 +476,15 @@
     {
       "port": "fsharp",
       "page": "ports/fsharp/concepts/transports",
-      "sourceRevision": "8d47af7d89638ad267528ac56897cec67df597f7",
-      "runtime": ".NET SDK 10.0.403; LibTmux.FSharp 0.1.1",
+      "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+      "runtime": ".NET SDK 10.0.405; LibTmux.FSharp 0.5.0",
       "tmuxVersions": [
         "3.7c"
       ],
       "files": [
         {
           "name": "Query.fsproj",
-          "sha256": "878ee558f6c48bae48dd555706740a16ba3c88d07fb36079d34d8346dc2c8b0a"
+          "sha256": "673d342c8b250b6495ca1a48aad56cbdbc451f3ab52bcf6b100df4826e65ae2a"
         },
         {
           "name": "Local.fs",
@@ -513,8 +513,8 @@
     {
       "port": "fsharp",
       "page": "ports/fsharp/concepts/workspaces",
-      "sourceRevision": "8d47af7d89638ad267528ac56897cec67df597f7",
-      "runtime": ".NET SDK 10.0.403; LibTmux.FSharp 0.1.1",
+      "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+      "runtime": ".NET SDK 10.0.405; LibTmux.FSharp 0.5.0",
       "tmuxVersions": [
         "3.3a",
         "3.7c"
@@ -522,7 +522,7 @@
       "files": [
         {
           "name": "Query.fsproj",
-          "sha256": "878ee558f6c48bae48dd555706740a16ba3c88d07fb36079d34d8346dc2c8b0a"
+          "sha256": "673d342c8b250b6495ca1a48aad56cbdbc451f3ab52bcf6b100df4826e65ae2a"
         },
         {
           "name": "Layout.fs",
