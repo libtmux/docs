@@ -267,8 +267,16 @@ name the Core data and fixes the port adopts, and say when a shared fix does
 not change that port's API.
 
 A caller publishes `latest` when its pin change merges if its `docs.yml`
-runs on push. A caller that runs only on `workflow_dispatch`, and Python's
-caller on `docs-site-deploy`, needs a dispatch on its caller branch. A
+publishes on push. Some callers build on push but publish only from a
+dispatch; their publish job's `if:` names `workflow_dispatch`:
+
+```console
+$ git -C <port-checkout> grep -n "if:.*workflow_dispatch" \
+    -- .github/workflows/docs.yml
+```
+
+Those callers, and Python's caller on `docs-site-deploy`, need a dispatch on
+their caller branch. A
 dispatch builds without publishing unless it sets `publish`, and
 `is-default` must repeat the port's last publish. Its build job's name lists
 the inputs as `(version, kind, is-default, publish, port)`:
@@ -293,6 +301,13 @@ be on its release or have a recorded reason not to be:
 $ node .agents/skills/refresh-port-docs/scripts/staleness.mjs \
     --ref <new-docs-sha> \
     --probe
+```
+
+A passed run is not proof of a publish. Each `latest` tree's `Last-Modified`
+header should be later than its pin change's merge:
+
+```console
+$ curl -sI https://libtmux.org/en/<port>/latest/ | grep -i last-modified
 ```
 
 Then open each port's `/en/<port>/latest/` landing and `core/` page and
