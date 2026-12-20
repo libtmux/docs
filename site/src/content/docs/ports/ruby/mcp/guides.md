@@ -1,6 +1,6 @@
 ---
 title: Ruby MCP guides
-description: Connect an MCP client to a private tmux server and select its tools.
+description: Connect an MCP client to a private or named tmux server and select its tools.
 port: ruby
 product: mcp
 sidebar:
@@ -10,7 +10,7 @@ sidebar:
 cards:
   - label: Connect a client
     href: connect-client/
-    body: Build a pinned launcher, inspect its tools, and close its private daemon with the client.
+    body: Build a pinned launcher or start a named server, inspect the tools, and close the launcher's server with the client.
 ---
 
 Start with a private tmux server and the default read-only catalog. The client
@@ -27,6 +27,9 @@ The [client launcher](connect-client/) creates and owns its tmux daemon.
 When an application already owns the daemon, the MCP command borrows its
 endpoint: end of input closes the protocol clients without stopping tmux.
 The owning application remains responsible for the daemon's lifetime.
+With `--start-session NAME`, the MCP command starts a daemon on the selected
+socket when none answers there and stops it at exit unless `--keep` is passed.
+See [Let the command start the server](connect-client/#let-the-command-start-the-server).
 
 ## Enable observation
 
