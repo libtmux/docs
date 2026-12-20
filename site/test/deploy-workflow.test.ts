@@ -10,6 +10,7 @@ import { CLOUDFRONT_LIMIT, excluded, expectLargeJsonGzipped, recordedCommands, r
 const reusable = readFileSync(new URL('../../.github/workflows/reusable-deploy.yml', import.meta.url), 'utf8')
 const shell = readFileSync(new URL('../../.github/workflows/deploy-shell.yml', import.meta.url), 'utf8')
 const testWorkflow = readFileSync(new URL('../../.github/workflows/test.yml', import.meta.url), 'utf8')
+const previewCleanup = readFileSync(new URL('../../.github/workflows/pr-preview-cleanup.yml', import.meta.url), 'utf8')
 const publicationAudit = readFileSync(new URL('../../scripts/test-all.sh', import.meta.url), 'utf8')
 const publishRoot = readFileSync(new URL('../../scripts/publish-root.sh', import.meta.url), 'utf8')
 const sourceGuidePorts = ['ruby', 'lua', 'powershell', 'julia', 'elixir', 'ocaml', 'haskell', 'perl', 'lisp', 'erlang', 'raku']
@@ -491,6 +492,21 @@ describe('port publisher contract', () => {
     expect(publicationAudit).toContain('./scripts/build-site.sh --versions latest')
     expect(publicationAudit.indexOf("step 'unit tests'")).toBeLessThan(publicationAudit.indexOf("step 'build'"))
     expect(shell).not.toMatch(/^  (pull_request|build-preview|publish-preview|check-publish-preview):/m)
+  })
+
+  it('deletes a closed pull request\'s preview on pull_request, for the pull requests that publish one', () => {
+    const code = previewCleanup.replace(/^\s*#.*$/gm, '')
+    expect(code).toMatch(/^on:\n  pull_request:\n    types: \[closed\]\n  workflow_dispatch:\n/m)
+    expect(code).not.toMatch(/pull_request_target|workflow_run|actions\/checkout/)
+    // The same guard as publish-preview: a fork never gets a preview, and its run gets no credentials.
+    expect(code).toContain("if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository")
+    expect(code).toContain('environment: docs-preview-cleanup')
+    // A dispatched delete names its pull request the way a closed one does, in the publish's queue and the prefix.
+    const number = '${{ github.event.pull_request.number || inputs.pr }}'
+    expect(code).toContain(`group: deploy-shell-pr-${number}`)
+    expect(code).toContain(`PR: ${number}`)
+    expect(code).toContain('[[ -z "$PR" || ! "$PR" =~ ^[0-9]+$ ]]')
+    expect(code).toContain('aws s3 rm "s3://$BUCKET/pr-$PR/" --recursive')
   })
 
   it('publishes only the same-run artifact that passed both the audit and publisher dry-run', () => {
