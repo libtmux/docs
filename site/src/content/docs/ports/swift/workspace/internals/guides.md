@@ -17,23 +17,29 @@ point, a private tmux server, and cleanup.
 ## Describe the layout
 
 A `Workspace` contains ordered windows. Each `WindowPlan` describes a window's
-name, layout and panes. Its `PanePlan` values describe commands to send and an
-optional starting directory.
+name, layout and panes, and can set its index, starting directory,
+environment, shell and focus. Its `PanePlan` values describe commands to send
+and can set a starting directory, environment, shell, focus and pauses before
+and after each command.
 
 The example keeps panes open with `/bin/cat`, so it needs no editor, application
 or log file. Replace those choices with commands appropriate for the workspace
 before using it as an application launcher.
 
 <a id="build-an-isolated-session"></a>
+<a id="build-on-a-running-server"></a>
 
-## Build on a running server
+## Choose the server
 
-`WorkspaceBuilder.build(_:on:)` checks the server's sessions before creating
-its workspace. Start a private bootstrap session first, or pass a running
-server whose lifetime the application owns.
+`WorkspaceBuilder.build(_:on:)` checks a running server's sessions before
+creating its workspace. On a server that is not running yet, the workspace
+becomes its first session. Either way, pass a server whose lifetime the
+application owns. The example starts a private bootstrap session first, so
+the options it sets on that server apply to the workspace's panes.
 
-The builder rejects an existing session with the requested name. After a
-creation failure, it attempts to remove the session it created. Inspect
+The builder rejects an existing session with the requested name. If a step
+fails after it creates the session, it attempts to remove that session. A
+cancelled build attempts no rollback and leaves the session in place. Inspect
 `WorkspaceBuilderError.rollbackFailed` when both the operation and its rollback
 fail; that error preserves both causes.
 
@@ -54,7 +60,8 @@ its result.
 ## Read configuration
 
 `Workspace.decode(json:)` reads Foundation `Data`. The accepted model uses
-`session_name`, `windows`, `window_name` and `panes`; unknown keys are ignored.
+tmuxp's key spelling, such as `session_name`, `window_name`, `panes` and
+`shell_command`; unknown keys are ignored.
 
 YAML input additionally requires the dependency's `YAMLWorkspaces` trait and
 `Workspace.decode(yaml:)`. Enable that trait on the package dependency when
@@ -63,6 +70,6 @@ inside a consumer package, so do not wrap the consumer call in an
 `#if YAMLWorkspaces` guard.
 
 Swift values and JSON need no YAML dependency. The
-[workspace model](https://github.com/libtmux/libtmux-swift/blob/254f8b2be7eb60cacc3ffcb3ea8e456784f582df/Sources/TmuxWorkspace/Workspace.swift)
-and [build contract](https://github.com/libtmux/libtmux-swift/blob/254f8b2be7eb60cacc3ffcb3ea8e456784f582df/Sources/TmuxWorkspace/WorkspaceBuilder.swift)
+[workspace model](https://github.com/libtmux/libtmux-swift/blob/e28b31d25dd9f3efcb7536de7930414f29b36e10/Sources/TmuxWorkspace/Workspace.swift)
+and [build contract](https://github.com/libtmux/libtmux-swift/blob/e28b31d25dd9f3efcb7536de7930414f29b36e10/Sources/TmuxWorkspace/WorkspaceBuilder.swift)
 describe the accepted fields and failure behavior.

@@ -25,13 +25,13 @@ $ mkdir swift-workspace-example && cd swift-workspace-example && \
   mkdir -p Sources/WorkspaceExample
 ```
 
-Fetch the library revision used by this example:
+Fetch the library's [0.1.1 release](https://github.com/libtmux/libtmux-swift/tree/e28b31d25dd9f3efcb7536de7930414f29b36e10):
 
 ```console
-$ git init libtmux-source && \
-  git -C libtmux-source remote add origin https://github.com/libtmux/libtmux-swift.git && \
-  git -C libtmux-source fetch --depth=1 origin 254f8b2be7eb60cacc3ffcb3ea8e456784f582df && \
-  git -C libtmux-source checkout --detach FETCH_HEAD
+$ git clone \
+    --depth=1 \
+    --branch 0.1.1 \
+    https://github.com/libtmux/libtmux-swift.git libtmux-source
 ```
 
 Save the following package manifest at the project root:
@@ -158,10 +158,11 @@ built: 2 windows
 editor: 2 panes
 ```
 
-The bootstrap session keeps tmux alive while the builder checks for an
-existing session. The program sets its default command before creating the
-workspace. A fresh snapshot verifies the completed layout: the value returned
-when its first session is created does not include later window additions.
+The program sets the server's default command before creating the workspace.
+Its bootstrap session keeps that server running, and its options in force,
+until the builder adds the workspace session. A fresh snapshot verifies the
+completed layout: the value returned when its first session is created does
+not include later window additions.
 
 Describe panes with Swift values or decode a configuration with
 `Workspace.decode(json:)`. The [guide](../guides/) explains ownership,
@@ -170,4 +171,4 @@ configuration input and failed-build cleanup.
 <a id="where-this-comes-from"></a>
 <a id="source-inclusion"></a>
 
-[Library source](https://github.com/libtmux/libtmux-swift/tree/254f8b2be7eb60cacc3ffcb3ea8e456784f582df/Sources/TmuxWorkspace).
+[Library source](https://github.com/libtmux/libtmux-swift/tree/e28b31d25dd9f3efcb7536de7930414f29b36e10/Sources/TmuxWorkspace).
