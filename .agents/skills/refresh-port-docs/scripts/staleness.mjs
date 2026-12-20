@@ -9,15 +9,20 @@
  * commit the port callers pin to see what libtmux.org serves now. One row per
  * port: the revision its Core example records, the tag on that revision, its
  * date, how many commits the port's default branch has gained since, the
- * version the install command names, and the version the package registry
- * carries. An example pinned to the release its install names is current even
- * when the branch has moved on; compare `tag`, `installs` and `released`.
+ * version the install command names, the version the package registry
+ * carries, and the newest final release libtmux.org has a tree for, with the
+ * port's default version. An example pinned to the release its install names
+ * is current even when the branch has moved on; compare `tag`, `installs` and
+ * `released`. A `released` version with no `published` tree, or a `default`
+ * that is not the newest `published`, means the release's own publish never
+ * ran or failed.
  *
  * The registry's version comes from https://libtmux.org/registry.json, which
  * the shell deploy refreshes on a schedule and can trail a release by hours.
  * `--probe` asks each package registry instead, through
- * `scripts/gen-registry.mjs`. Needs an authenticated `gh`; it writes nothing
- * in the repository.
+ * `scripts/gen-registry.mjs`. The published trees always come from the live
+ * https://libtmux.org/en/versions.json, whatever `--ref` names. Needs an
+ * authenticated `gh`; it writes nothing in the repository.
  */
 import { execFileSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
@@ -63,9 +68,36 @@ async function currentRegistry() {
   }
 }
 
+/**
+ * The newest final release slug among a port's published trees. As in
+ * `scripts/port-docs-identity.sh`, any letter after the leading v marks a
+ * prerelease.
+ */
+function newestRelease(versions) {
+  const parts = (slug) => slug.replace(/^v/, '').split('.').map(Number)
+  const newer = (a, b) => {
+    const [x, y] = [parts(a), parts(b)]
+    for (let i = 0; i < Math.max(x.length, y.length); i++) {
+      if ((x[i] ?? 0) !== (y[i] ?? 0)) return (x[i] ?? 0) > (y[i] ?? 0)
+    }
+    return false
+  }
+  return versions
+    .filter((entry) => entry.kind === 'tag' && /^v?\d+\.\d+/.test(entry.slug) && !/[A-Za-z]/.test(entry.slug.replace(/^v/, '')))
+    .map((entry) => entry.slug)
+    .reduce((best, slug) => (best === undefined || newer(slug, best) ? slug : best), undefined)
+}
+
+async function publishedTrees() {
+  const response = await fetch('https://libtmux.org/en/versions.json')
+  if (!response.ok) throw new Error(`versions.json: HTTP ${response.status}`)
+  return response.json()
+}
+
 const examples = readData('site/src/data/home-examples.json')
 const registry = readData('site/src/data/registry.json').ports
 const current = await currentRegistry()
+const trees = await publishedTrees()
 const branches = new Map()
 function defaultBranch(repo) {
   if (!branches.has(repo)) branches.set(repo, gh(`repos/${repo}`, '.default_branch'))
@@ -103,9 +135,11 @@ for (const port of PORTS) {
     behind ?? '?',
     registry[port.slug]?.version ?? '-',
     current[port.slug]?.version ?? '-',
+    newestRelease(trees.ports[port.slug] ?? []) ?? '-',
+    trees.defaultVersion[port.slug] ?? '-',
   ])
 }
 rows.sort((a, b) => (Number(b[4]) || 0) - (Number(a[4]) || 0))
-for (const row of [['port', 'core-revision', 'tag', 'recorded', 'commits-behind', 'installs', 'released'], ...rows]) {
+for (const row of [['port', 'core-revision', 'tag', 'recorded', 'commits-behind', 'installs', 'released', 'published', 'default'], ...rows]) {
   console.log(row.join('\t'))
 }
