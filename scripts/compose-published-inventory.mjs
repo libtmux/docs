@@ -10,14 +10,16 @@ import { gunzipSync } from 'node:zlib'
 export async function compose({ directory, runtime, catalogs, bucket, locale }) {
   const out = resolve(directory)
   const { targetEntries, compatibilityEntries, targetKey } = await import(pathToFileURL(resolve(runtime, 'targets.ts')).href)
-  const { writeInventoryEntries, writeTargetCatalog } = await import(pathToFileURL(resolve(runtime, 'inventory.ts')).href)
+  const { parseTargetCatalog, writeInventoryEntries, writeTargetCatalog } = await import(pathToFileURL(resolve(runtime, 'inventory.ts')).href)
   const read = (file) => JSON.parse(readFileSync(file, 'utf8'))
   const manifest = read(resolve(out, 'versions.json'))
-  const shared = read(resolve(out, 'targets.json'))
+  // The shell's own catalog holds every port's committed targets, past the longest string V8 can build; only its
+  // site and tmux targets are kept.
+  const shared = parseTargetCatalog(readFileSync(resolve(out, 'targets.json')), (target) => target.scope === 'site' || target.scope.startsWith('tmux@'))
   const ownership = read(resolve('shell-paths.json'))
   const base = `/${locale}/`
   if (shared.base !== base) throw new Error(`Published inventory base differs from ${base}`)
-  const targets = shared.targets.filter((target) => target.scope === 'site' || target.scope.startsWith('tmux@'))
+  const targets = shared.targets
   const inputs = []
   const compatibility = []
   const missing = []
@@ -66,7 +68,12 @@ export async function compose({ directory, runtime, catalogs, bucket, locale }) 
     const stored = readFileSync(file)
     const bytes = stored[0] === 0x1f && stored[1] === 0x8b ? gunzipSync(stored) : stored
     const published = used
-    const catalog = JSON.parse(bytes.toString())
+    let catalog
+    try {
+      catalog = parseTargetCatalog(bytes)
+    } catch (error) {
+      throw new Error(`Published target catalog is unreadable: ${relative}: ${error.message}`, { cause: error })
+    }
     const expectedBase = `${base}${port}/${published}/`
     if (catalog.schema !== 1 || catalog.scope !== port || catalog.version !== published || catalog.base !== expectedBase || !catalog.targets?.length) {
       throw new Error(`Published target catalog has the wrong identity: ${relative}`)
@@ -77,7 +84,8 @@ export async function compose({ directory, runtime, catalogs, bucket, locale }) 
         throw new Error(`Published target is outside ${port}/${published}: ${target.key}`)
       }
     }
-    targets.push(...catalog.targets)
+    // A spread argument list overflows the stack past about 125,000 elements.
+    for (const target of catalog.targets) targets.push(target)
     inputs.push({ port, version: published, catalog: `${base}${relative}`, sha256: createHash('sha256').update(bytes).digest('hex') })
     const entries = compatibilityEntries(catalog.targets, base).map((entry) => ({ ...entry, uri: `../../${entry.uri}` }))
     compatibility.push({
