@@ -18,8 +18,8 @@ library. To load files from a terminal, start with the
 
 `Workspace` holds typed configuration or decodes JSON and optional YAML.
 `WorkspaceBuilder.build` applies that description through an async core
-`Server`. The caller supplies file reading, server startup, command-line
-handling, and attachment.
+`Server`. The caller supplies file reading, the server and its configuration,
+command-line handling, and attachment.
 
 ## Read the implementation
 
@@ -42,11 +42,12 @@ async core server API under either format.
 
 The builder refuses an existing session with the requested name. On a later
 failure, it attempts to remove the exact session it created and reports both
-errors if cleanup also fails.
+errors if cleanup also fails. A cancelled build removes nothing.
 
-These pages describe the current source API. The port distinguishes its
-unreleased source examples from the released package. Use a matching
-source revision for these examples, or consult the release's own README when
-pinning a published version.
+The internals guide, topics, example and [API page](../reference/) describe
+0.1.1, the release the [example](./examples/) checks out. The symbol pages the
+API page links are generated from
+[development source after 0.1.2-alpha.2](https://github.com/libtmux/libtmux-swift/tree/40445ac187aa014ad6ad2308687475dd34806910).
+Consult a release's own README when pinning another version.
 
-[Product and version guidance](https://github.com/libtmux/libtmux-swift/blob/f02a4668570e1cc5198c941413750e021f42c214/README.md)
+[Product and version guidance](https://github.com/libtmux/libtmux-swift/blob/e28b31d25dd9f3efcb7536de7930414f29b36e10/README.md)
