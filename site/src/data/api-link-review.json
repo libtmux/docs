@@ -1351,6 +1351,11 @@
       "heading": "4.2.2 Type Synonym Declarations"
     },
     {
+      "label": "Haskell class declarations",
+      "url": "https://www.haskell.org/onlinereport/haskell2010/haskellch4.html#x10-760004.3.1",
+      "heading": "4.3.1 Class Declarations"
+    },
+    {
       "label": "Haskell function bindings",
       "url": "https://www.haskell.org/onlinereport/haskell2010/haskellch4.html#x10-830004.4.3",
       "heading": "4.4.3 Function and Pattern Bindings"

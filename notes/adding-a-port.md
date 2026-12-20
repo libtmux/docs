@@ -202,10 +202,13 @@ profiles with the port's pinned GHC/Haddock toolchain:
 - Control v10 adds `LibTmux.Control` and `LibTmux.Recovery`. The fixture checks
   STM event reads, stream outcomes and canonical recovery exports.
   [Native fixture](../packages/api-model/test/fixtures/haskell-control-native/README.md)
-- Fields v11 consolidates query fields in `LibTmux.Query.Fields`. The current
-  fixture also covers private startup and explicit daemon retirement.
+- Fields v11 consolidates query fields in `LibTmux.Query.Fields`. A second
+  fixture covers private startup and explicit daemon retirement.
   [Consolidated fields](../packages/api-model/test/fixtures/haskell-fields-native/README.md) ·
   [Private daemon fixture](../packages/api-model/test/fixtures/haskell-owned-native/README.md)
+- Errors v12 adds the `LibTmux.Error` facade, type classes and their methods.
+  An instance may be declared beside its class rather than its type.
+  [Native fixture](../packages/api-model/test/fixtures/haskell-errors-native/README.md)
 
 All profiles retain native signatures, opaque data heads, constructors, record labels,
 instance heads and authored export groups. Observation field identities include

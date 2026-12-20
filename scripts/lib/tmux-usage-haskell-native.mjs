@@ -3,6 +3,27 @@ import { createHash } from 'node:crypto'
 const digest = (text) => createHash('sha256').update(text).digest('hex')
 const same = (left, right) => JSON.stringify([...left].sort()) === JSON.stringify([...right].sort())
 const COMMIT = /^(?:[a-f\d]{40}|[a-f\d]{64})$/
+const EFFECT = /^(?:IO|STM|MonadIO)$/
+const NAME = /[A-Za-z_][\w']*(?:\.[A-Za-z_][\w']*)*/g
+
+/**
+ * Whether Haddock signatures name IO, STM or MonadIO as a type. A `MonadIO m => m ()` result runs in IO as surely
+ * as an `IO ()` one. Haddock links each type it resolves: a dependency's by its `#t:` anchor, and the library's
+ * own by its model id, which reaches one of them only as a `type` synonym.
+ * Unlinked text counts whole, possibly qualified names. So `IORef`, or a library type `PIO`, is another type
+ * unless `PIO` is a synonym for one of them.
+ */
+function namesEffect(signatures, declared) {
+  return signatures.some((signature) => signature.nativeSpans.some((span) => {
+    if (span.declaration || span.keyword) return false
+    if (span.target) {
+      const synonym = declared.get(span.target)?.signatures
+      return /^type\s/.test(synonym?.[0]?.raw ?? '') && namesEffect(synonym, declared)
+    }
+    if (span.href) return EFFECT.test(/#t:(.+)$/.exec(span.href)?.[1] ?? '')
+    return (span.text.match(NAME) ?? []).some((name) => EFFECT.test(name.split('.').at(-1)))
+  }))
+}
 
 /**
  * Exclude Cabal packaging file lists (`extra-doc-files`, `extra-source-files`)
@@ -61,6 +82,16 @@ export function qualifyNativeHaskell({ model, symbols, inventory, readSource, pr
     }
   }
   if (!same(classified.keys(), symbols.map((symbol) => symbol.id))) fail('public classification is incomplete or stale')
+  // A pure symbol computes a value and a value symbol constructs or projects one, so neither names IO, STM or
+  // MonadIO. A constructor or field typed with one holds an action, which needs its own review of whose IO it runs.
+  const declared = new Map(model.symbols.map((symbol) => [symbol.id, symbol]))
+  for (const [symbol, kind] of classified) {
+    if (kind !== 'pure' && kind !== 'value') continue
+    const signatures = declared.get(symbol)?.signatures
+    if (!signatures?.length || !signatures.every((signature) => Array.isArray(signature.nativeSpans)) || namesEffect(signatures, declared)) {
+      fail(`${symbol} is classified ${kind}, but its native signature is missing or names IO, STM or MonadIO`)
+    }
+  }
   if (!same(new Set(claims.map((claim) => claim.symbol)), [...classified].filter(([, kind]) => kind === 'sends').map(([symbol]) => symbol))) fail('claims and sending classifications disagree')
   return profile.files
 }

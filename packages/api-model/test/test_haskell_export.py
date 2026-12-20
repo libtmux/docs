@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import importlib.util
+import io
 import json
 import re
 import subprocess
+import tarfile
 import tempfile
 import unittest
 from pathlib import Path
@@ -143,6 +145,317 @@ def test_shared_labels_reject_an_owner_without_that_public_field(creation_inputs
     creation_inputs[1]["link_env"][key] = "LibTmux.Value"
     with pytest.raises(ValueError, match="Compiled public owner differs"):
         EXPORT.extract_modules(*creation_inputs)
+
+
+def _methods(html):
+    return EXPORT._Document(html).root.elements()[0]
+
+
+def test_class_methods_keep_their_own_documentation():
+    """Pair each native method signature with the documentation that follows it."""
+    rows = EXPORT._class_methods(
+        _methods(
+            '<div class="subs methods"><p class="caption">Methods</p>'
+            '<p class="src"><a id="v:toDomainError" class="def">toDomainError</a>'
+            " :: e -&gt; DomainError</p>"
+            '<div class="doc"><p>Embed one error.</p></div>'
+            '<p class="src"><a id="v:render" class="def">render</a> :: e -&gt; Text</p></div>'
+        )
+    )
+    assert [EXPORT._definition(header).attrs["id"] for header, _ in rows] == [
+        "v:toDomainError",
+        "v:render",
+    ]
+    assert [[node.tag for node in row.children] for _, row in rows] == [["p", "div"], ["p"]]
+
+
+@pytest.mark.parametrize(
+    "html",
+    [
+        '<div class="subs methods"><p class="src"><a id="v:x" class="def">x</a> :: e</p></div>',
+        '<div class="subs methods"><p class="caption">Methods</p></div>',
+        (
+            '<div class="subs methods"><p class="caption">Methods</p>'
+            '<div class="doc"><p>No signature</p></div></div>'
+        ),
+    ],
+    ids=["caption", "empty", "orphan-doc"],
+)
+def test_unhandled_class_method_layouts_are_rejected(html):
+    """Refuse class sections the exporter does not read instead of dropping them."""
+    with pytest.raises(ValueError, match=r"^Unsupported native class method layout$"):
+        EXPORT._class_methods(_methods(html))
+
+
+@pytest.mark.parametrize(
+    ("head", "qualified"),
+    [
+        ("class ToDomainError e where", True),
+        ("class OptionTargetFor (scope :: k) target where", True),
+        ("class Show e =&gt; Pretty e where", False),
+        ("class Convert a b | a -&gt; b where", False),
+        ("class Marker", False),
+        ("class ToDomainError e\u00e9 where", False),
+    ],
+)
+def test_type_class_heads_are_qualified_by_shape(head, qualified):
+    """Accept plain and kind-annotated ASCII parameters; refuse contexts and dependencies."""
+    text = EXPORT._compact(EXPORT._Document(head).root.text())
+    assert bool(re.fullmatch(EXPORT._CLASS_HEAD, text)) is qualified
+
+
+def _class_block(context="", minimal=""):
+    """Return a class declaration block in the layout Haddock 2.33 writes."""
+    return EXPORT._Document(
+        '<div class="top"><p class="src"><span class="keyword">class</span> '
+        f'{context}<a id="t:ToDomainError" class="def">ToDomainError</a> e '
+        '<span class="keyword">where</span> '
+        '<a href="src/LibTmux.Error.html#ToDomainError" class="link">Source</a></p>'
+        f"{minimal}"
+        '<div class="subs methods"><p class="caption">Methods</p>'
+        '<p class="src"><a id="v:toDomainError" class="def">toDomainError</a>'
+        " :: e -&gt; DomainError</p></div>"
+        '<div class="subs instances"><h4 class="instances">Instances</h4></div></div>'
+    ).root.elements()[0]
+
+
+_MINIMAL = (
+    '<div class="subs minimal"><p class="caption">Minimal complete definition</p>'
+    '<p class="src"><a href="LibTmux-Error.html#v:toDomainError">toDomainError</a></p></div>'
+)
+
+
+def _check_class_block(block):
+    head = EXPORT._compact(block.elements()[0].text())
+    typeclass = bool(re.fullmatch(EXPORT._CLASS_HEAD, head))
+    EXPORT._declaration_subsections(block, "LibTmux.Error", head, typeclass)
+
+
+def test_qualified_class_blocks_keep_their_methods_and_instances():
+    """Read a qualified class's methods and instances beside its header."""
+    _check_class_block(_class_block())
+
+
+@pytest.mark.parametrize(
+    ("block", "message"),
+    [
+        (
+            _class_block(minimal=_MINIMAL),
+            "Unsupported native declaration subsection: LibTmux.Error: subs minimal",
+        ),
+        (
+            _class_block(context="Show e =&gt; "),
+            "Unqualified native class head: LibTmux.Error: class Show e => ToDomainError e where",
+        ),
+    ],
+    ids=["minimal", "superclass"],
+)
+def test_unhandled_class_blocks_are_rejected(block, message):
+    """Refuse a class's minimal definition and name a class head outside the profile."""
+    with pytest.raises(ValueError, match=rf"^{re.escape(message)}$"):
+        _check_class_block(block)
+
+
+def _stand_in_build(modules, hidden):
+    """Run build_native on a stand-in toolchain whose library exposes these modules."""
+    origins = sorted(
+        {
+            module
+            for name, value in vars(EXPORT).items()
+            if name.endswith("_ORIGINS")
+            for module in value
+        }
+        | set(modules)
+    )
+    archive = io.BytesIO()
+    with tarfile.open(fileobj=archive, mode="w") as tar:
+        sources = [EXPORT._source_file(module) for module in origins]
+        for name in [".tool-versions", "cabal.project", "libtmux-haskell.cabal", *sources]:
+            data = b"ghc 9.14.1\ncabal 3.18.2.0\n" if name == ".tool-versions" else b""
+            info = tarfile.TarInfo(name)
+            info.size = len(data)
+            tar.addfile(info, io.BytesIO(data))
+    registration = {
+        "name": "libtmux-haskell",
+        "version": "0.0.1.0",
+        "id": "libtmux-haskell-0.0.1.0-inplace",
+        "exposed-modules": " ".join(modules),
+        "hidden-modules": hidden,
+    }
+    versions = {
+        ("ghc", "--numeric-version"): "9.14.1",
+        ("haddock", "--version"): "Haddock version 2.33.0, stand-in",
+        ("cabal", "--numeric-version"): "3.18.2.0",
+        ("ghc-pkg", "--version"): "GHC package manager version 9.14.1",
+        ("haddock", "--ghc-version"): "9.14.1",
+    }
+
+    def command(arguments, _cwd):
+        tool, rest = Path(arguments[0]).name, arguments[1:]
+        if tool == "cabal" and rest[0] == "haddock":
+            build = Path(
+                next(item for item in rest if item.startswith("--builddir=")).split("=", 1)[1]
+            )
+            dist = build / "dist"
+            (dist / "src").mkdir(parents=True)
+            (build / "cache").mkdir()
+            (dist / "libtmux-haskell.haddock").write_bytes(b"")
+            (dist / "libtmux-haskell-0.0.1.0-inplace.conf").write_text("")
+            for module in modules:
+                (dist / (module.replace(".", "-") + ".html")).write_text("")
+            for module in origins:
+                (dist / "src" / (module + ".html")).write_text("")
+            plan = {
+                "compiler-id": "ghc-9.14.1",
+                "cabal-version": "3.18.2.0",
+                "arch": "x86_64",
+                "os": "linux",
+            }
+            (build / "cache/plan.json").write_text(json.dumps(plan))
+            out = ""
+        elif tool == "ghc-pkg" and "field" in rest:
+            out = registration[rest[rest.index("field") + 2]]
+        elif tool == "haddock" and rest[0].startswith("--show-interface="):
+            out = json.dumps({"package_info": "libtmux-haskell-0.0.1.0", "inst_ifaces": []})
+        else:
+            out = versions[tool, *rest]
+        return subprocess.CompletedProcess(arguments, 0, out, "")
+
+    with (
+        patch.object(EXPORT.shutil, "which", side_effect=lambda name: "/stand-in/bin/" + name),
+        patch.object(EXPORT, "_git", return_value=REVISION),
+        patch.object(EXPORT, "_command", side_effect=command),
+        patch.object(EXPORT.subprocess, "check_output", return_value=archive.getvalue()),
+        patch.object(
+            EXPORT,
+            "_checked_component",
+            side_effect=lambda _plan, root, _registration: {"dist-dir": str(root.parent / "build")},
+        ),
+        patch.object(EXPORT, "_checked_source_page", return_value={}),
+        patch.object(EXPORT, "extract_modules", return_value={"modules": [], "symbols": []}),
+    ):
+        return EXPORT.build_native(FIXTURE, REVISION)
+
+
+@pytest.mark.parametrize(
+    ("fixture", "hidden"),
+    [
+        ("haskell-observations-native", ""),
+        ("haskell-query-native", ""),
+        ("haskell-mutations-native", "LibTmux.Internal.Mutation"),
+        ("haskell-creations-native", "LibTmux.Internal.Mutation"),
+        ("haskell-programs-native", "LibTmux.Internal.Mutation"),
+        ("haskell-pane-native", "LibTmux.Internal.Mutation"),
+        ("haskell-environment-native", "LibTmux.Internal.Mutation"),
+        ("haskell-options-native", "LibTmux.Internal.Mutation"),
+        ("haskell-control-native", "LibTmux.Internal.Mutation"),
+        ("haskell-fields-native", "LibTmux.Internal.Mutation"),
+        ("haskell-errors-native", "LibTmux.Internal.Mutation"),
+    ],
+)
+def test_each_module_profile_builds_the_layout_its_export_recorded(fixture, hidden):
+    """Name the schema, profile and exporter version the adapter reads for each module set."""
+    recorded = json.loads((ROOT / "test/fixtures" / fixture / "artifact.json").read_text())
+    built = _stand_in_build(recorded["package"]["exposedModules"], hidden)
+
+    def layout(artifact):
+        return (
+            artifact["schema"],
+            artifact["profile"],
+            artifact["nativeProvenance"]["exporter"]["version"],
+        )
+
+    assert layout(built) == layout(recorded)
+
+
+@pytest.mark.parametrize(
+    ("controls", "errors", "expected"),
+    [
+        (False, False, {"LibTmux": ["LibTmux.Program"]}),
+        (
+            True,
+            False,
+            {"LibTmux": ["LibTmux.Program"], "LibTmux.Recovery": ["LibTmux.Program"]},
+        ),
+        (
+            True,
+            True,
+            {
+                "LibTmux": ["LibTmux.Program", "LibTmux.Error"],
+                "LibTmux.Recovery": ["LibTmux.Program"],
+                "LibTmux.Error": [
+                    "LibTmux.Capabilities",
+                    "LibTmux.Control",
+                    "LibTmux.Program",
+                    "LibTmux.Server",
+                ],
+            },
+        ),
+    ],
+    ids=["earlier", "control", "errors"],
+)
+def test_partial_reexport_sources_follow_the_profile(controls, errors, expected):
+    """Give LibTmux.Error its four partial sources in the errors profile only."""
+    assert EXPORT._partial_sources(controls, errors) == expected
+
+
+def test_error_facade_reexports_exactly_its_partial_sources():
+    """Match the selected reexports the x86_64 errors export recorded for LibTmux.Error."""
+    artifact = json.loads((ROOT / "test/fixtures/haskell-errors-native/artifact.json").read_text())
+    facade = next(module for module in artifact["modules"] if module["name"] == "LibTmux.Error")
+    assert all(item["members"] for item in facade["reexports"])
+    assert (
+        sorted(item["module"] for item in facade["reexports"])
+        == (EXPORT._partial_sources(controls=True, errors=True)["LibTmux.Error"])
+    )
+
+
+def test_errors_export_extracts_the_modules_and_symbols_it_recorded():
+    """Reproduce the x86_64 errors export from its native pages and interface."""
+    fixture = ROOT / "test/fixtures/haskell-errors-native"
+    inputs = _profile_inputs("haskell-errors-native")
+    committed = {path.stem: path.read_text() for path in (fixture / "src").glob("*.html")}
+    # The profile names a source page for each origin, but extraction parses only the pages
+    # that define constructor-hidden records: here LibTmux.Internal.Graph.
+    inputs.append({module: committed.get(module, "") for module in EXPORT.ERRORS_ORIGINS})
+    artifact = json.loads((fixture / "artifact.json").read_text())
+    assert EXPORT.extract_modules(*inputs) == {
+        "modules": artifact["modules"],
+        "symbols": artifact["symbols"],
+    }
+
+
+@pytest.mark.parametrize(
+    ("href", "linked", "origin"),
+    [
+        ("src/LibTmux.Error.html#line-69", True, "LibTmux.Error"),
+        ("src/LibTmux.Id.html#line-67", True, "LibTmux.Id"),
+        ("src/LibTmux.Internal.Command.html#line-12", True, "LibTmux.Id"),
+        ("src/LibTmux.Error.html#line-69", False, "LibTmux.Id"),
+    ],
+    ids=["beside-class", "beside-type", "elsewhere", "unlinked-class"],
+)
+def test_instances_are_declared_beside_a_declaration_they_name(href, linked, origin):
+    """Move an instance to its class's module only when its head links that class."""
+    entry_origins = {
+        "LibTmux.Error#t:ToDomainError": "LibTmux.Error",
+        "LibTmux.Id#t:IdError": "LibTmux.Id",
+        "LibTmux.Internal.Command#t:Command": "LibTmux.Internal.Command",
+    }
+    references = [
+        {"text": "IdError", "href": "LibTmux-Id.html#t:IdError", "target": "LibTmux.Id#t:IdError"},
+        {"text": "Semigroup", "href": "https://hackage.haskell.org/package/base/docs/Prelude.html"},
+    ]
+    if linked:
+        references.insert(
+            0,
+            {
+                "text": "ToDomainError",
+                "href": "LibTmux-Error.html#t:ToDomainError",
+                "target": "LibTmux.Error#t:ToDomainError",
+            },
+        )
+    assert EXPORT._instance_origin("LibTmux.Id", href, references, entry_origins) == origin
 
 
 class _MutationExportTest(unittest.TestCase):

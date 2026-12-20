@@ -931,7 +931,7 @@ const LANGUAGE_PLACEMENTS: Record<string, Record<string, string[]>> = {
         'awaitMutationRecovery', 'detachMutationRecovery', 'operationStatus', 'relocationRecoveries', 'relocationReceipt',
         'inspectRelocationRecovery', 'resumeRelocationRecovery', 'awaitRelocationRecovery', 'detachRelocationRecovery']
         .map((name) => `LibTmux.Recovery#v:${name}`),
-      'LibTmux.Creation#t:CreatedEntities',
+      'LibTmux.Creation#t:CreatedEntities', 'LibTmux.Creation#v:createdSlot',
       ...['Program', 'ProgramOptions', 'ProgramExit', 'StartFailure', 'StartPhase', 'ProgramScreen', 'ProgramResult',
         'ProgramRecovery', 'ProgramCleanupStatus'].map((name) => `LibTmux.Program#t:${name}`),
       ...['programOptions', 'sendProgramInput', 'readProgramScreen', 'waitProgram', 'waitProgramFor', 'terminateProgram',
@@ -943,13 +943,16 @@ const LANGUAGE_PLACEMENTS: Record<string, Record<string, string[]>> = {
     session: [
       'LibTmux.Creation',
       ...['InitialProcess', 'SessionOptions'].map((name) => `LibTmux.Creation#t:${name}`),
+      // They encode the paths, environment and argv these options carry.
+      'LibTmux.Creation#v:posixFromText', 'LibTmux.Creation#v:posixPathFromText',
       ...['createSession', 'createSessionWith', 'killSession', 'killSessionWith'].map((name) => `LibTmux.Server#v:${name}`),
     ],
     window: [
       ...['WindowSlot', 'WindowPlacement', 'WindowCollision', 'WindowOptions', 'CreatedWindow']
         .map((name) => `LibTmux.Creation#t:${name}`),
       ...['createWindow', 'createWindowWith', 'killWindow', 'killWindowWith', 'linkWindow', 'linkWindowWith',
-        'unlinkWindow', 'unlinkWindowWith', 'selectWindowLink', 'selectWindowLinkWith', 'resizeWindow', 'resizeWindowWith']
+        'unlinkWindow', 'unlinkWindowWith', 'selectWindowLink', 'selectWindowLinkWith', 'resizeWindow', 'resizeWindowWith',
+        'selectLink', 'selectLinkWith', 'swapWindow', 'swapWindowWith']
         .map((name) => `LibTmux.Server#v:${name}`),
     ],
     pane: ['LibTmux.Pane', 'LibTmux.Server#t:PaneInput', 'LibTmux.Server#t:PaneText',
@@ -964,9 +967,15 @@ const LANGUAGE_PLACEMENTS: Record<string, Record<string, string[]>> = {
       ...['splitPane', 'splitPaneWith', 'sendKeys', 'sendKeysWith', 'killPane', 'killPaneWith', 'capturePane', 'paneText',
         'selectExactPane', 'selectExactPaneWith', 'defaultPaneWait', 'waitForText', 'resizePane', 'resizePaneWith',
         'movePane', 'movePaneWith', 'joinPane', 'joinPaneWith', 'breakPane', 'breakPaneWith',
-        'defaultPaneStateWait', 'waitForPaneState']
+        'defaultPaneStateWait', 'waitForPaneState', 'waitForPane', 'selectOccurrence', 'selectOccurrenceWith',
+        'splitOccurrence', 'splitOccurrenceWith', 'swapPane', 'swapPaneWith', 'resizePaneRelative', 'resizePaneRelativeWith',
+        'togglePaneZoom', 'togglePaneZoomWith']
         .map((name) => `LibTmux.Server#v:${name}`)],
-    options: ['LibTmux.Options', ...['setOptionWith', 'unsetOptionWith'].map((name) => `LibTmux.Server#v:${name}`)],
+    options: ['LibTmux.Options', ...['setOptionWith', 'unsetOptionWith', 'setTypedOptionWith', 'unsetTypedOptionWith',
+      'readOptionArray', 'setOptionArrayIndex', 'setOptionArrayIndexWith', 'appendOptionArray', 'appendOptionArrayWith',
+      'unsetOptionArrayIndex', 'unsetOptionArrayIndexWith'].map((name) => `LibTmux.Server#v:${name}`)],
+    // The raw command runners' options record, not a constant.
+    commands: ['LibTmux.Server#t:RawCommandOptions'],
     errors: ['ConfigurationProblem', 'ObservationProblem', 'TimeoutKind', 'ArgumentError'].map((name) => `LibTmux.Server#t:${name}`),
     snapshots: ['LibTmux.Snapshot#t:TmuxText'],
   },
