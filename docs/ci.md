@@ -485,24 +485,25 @@ keeps its separate serialized, non-cancelling queue in `deploy-shell.yml`.
 
 ## `pr-preview-cleanup.yml`
 
-Deletes `pr-<n>/` when its PR closes, merged or not — including for fork
-PRs, which never had a preview published in the first place, making the
-delete a harmless no-op. It triggers on `pull_request_target: types:
-[closed]` and reads only `github.event.pull_request.number`, validated as
-numeric before use; it never checks out PR content, so it is safe to run
-unconditionally regardless of the PR's origin. It shares its concurrency
-group (`deploy-shell-pr-<n>`) with `publish-preview` so a preview publish
-in flight can't race a close event and leave stale files behind.
+Deletes `pr-<n>/` when a same-repository PR closes. A fork PR never gets a
+preview, and its run gets no OIDC token or secrets, so the job skips it with
+the same guard as `publish-preview`. GitHub runs no `pull_request` workflow
+for a PR closed while it has a merge conflict; dispatch the workflow with that
+PR's number to delete its preview.
 
-It runs under its own `docs-preview-cleanup` environment rather than reusing
-`publish-preview`'s `docs-preview` — whether `pull_request_target`'s OIDC
-`sub` claim matches `pull_request`'s documented
-`repo:ORG/REPO:pull_request` format is unverified, so its trust-policy entry
-is kept separate and reviewed on its own.
+It triggers on `pull_request: types: [closed]`, because GitHub refuses to
+start this job on `pull_request_target` (#508). It reads only the PR number,
+validated as numeric before use, and checks out nothing. An unmerged PR runs
+its own copy of the workflow, so the boundary is the cleanup role, which can
+only list and delete under `pr-*`. It shares its concurrency group
+(`deploy-shell-pr-<n>`) with `publish-preview`, so a preview publish in flight
+can't race a close event and leave stale files behind.
 
-An S3 lifecycle rule expiring objects under `pr-*/` after roughly two weeks
-is the backstop for any cleanup run that never fires (a workflow disabled,
-a run that errors before the delete step) — that rule is `infra/`'s
+It runs under its own `docs-preview-cleanup` environment, and the cleanup
+role trusts only that environment's subject claim.
+
+An S3 lifecycle rule expiring objects under `pr-*/` after 30 days is the
+backstop for any cleanup run that never fires. That rule is `infra/`'s
 concern, not this workflow's.
 
 ## Header destination check (`verify-destinations.yml`)

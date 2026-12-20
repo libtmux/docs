@@ -70,20 +70,19 @@ build time (verified against swift-docc's
 indistinguishable at the origin from the other seven generators' output. Do
 not add a SPA fallback for it; there is nothing for a fallback to catch.
 
-## PR previews: a separate bucket and distribution, not a prefix here
+## PR previews: `pr-<n>/` in this bucket
 
-`cache-policy.md` lists `/py/pr-123/`-style paths, but they are not written to
-`s3://libtmux-docs` at all. A fork's PR build runs that fork's own
-`conf.py`/build-script code; sharing prod's bucket and distribution would let
-a malicious PR's rendered page read `libtmux.org`'s cookies and storage. The
-`pull_request` job therefore gets no AWS credentials and only uploads a build
-artifact; a separate `workflow_run` job, running from the base branch in the
-base repo's trust context, assumes a distinct `docs-preview` OIDC role and
-syncs to its own `s3://libtmux-docs-preview` bucket behind its own
-distribution. Give that bucket a lifecycle rule expiring `*/pr-*/` objects
-after 14 days as a backstop for any cleanup job that never fires. This
-distribution is out of scope for the three files above, which configure
-`libtmux-docs` and its distribution only.
+A same-repository pull request publishes its audited build to `pr-<n>/` in
+`s3://libtmux-docs` through the `docs-preview` environment (`test.yml`'s
+`publish-preview` job). Its role can write and delete only under `pr-*`. A
+port's own previews sit under `<locale>/<slug>/pr-<n>/`, with a role narrowed
+the same way. A fork's pull request builds and audits with no AWS credentials
+and publishes nothing, so no page a fork controls is served from
+`libtmux.org`.
+
+`pr-preview-cleanup.yml` deletes the prefix when its pull request closes. A
+bucket lifecycle rule expires objects under `pr-*` after 30 days, as the
+backstop for a cleanup that never runs.
 
 ## The bare-language-root redirect and its KeyValueStore
 

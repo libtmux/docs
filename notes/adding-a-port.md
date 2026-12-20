@@ -468,8 +468,9 @@ this binding is rejected.
 
 PR builds are unprivileged. A same-repository PR may publish to
 `en/<port>/pr-N` through the `docs-preview` environment; a fork only builds an
-artifact. Cleanup runs from `pull_request_target` without checking out PR code
-and deletes exactly that prefix. Tag publication is write-once: identical
+artifact. Cleanup runs on `pull_request: closed` for same-repository PRs,
+checks out no PR code, and deletes exactly that prefix. GitHub does not start
+this job on `pull_request_target`. Tag publication is write-once: identical
 bytes are a no-op and different bytes fail before upload.
 
 ## Checklist summary
