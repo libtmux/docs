@@ -795,8 +795,13 @@ const OVERRIDES: Record<string, { unsettled?: Record<string, string> }> = {
       'libtmux::detail::Row': 'extractor leak: a detail:: implementation type',
       'libtmux::detail::CommandSender::Operation': 'extractor leak: a detail:: implementation type',
       'libtmux::detail::CommandSender::Operation::Delivery': 'extractor leak: a detail:: implementation type',
+      'libtmux::detail::CancellationCallbackBase': 'extractor leak: a detail:: implementation type',
+      'libtmux::detail::CancellationCallbackModel': 'extractor leak: a detail:: implementation type',
+      'libtmux::detail::EntityFieldAccess': 'extractor leak: a detail:: implementation type',
       'libtmux::path_component': 'target addressing; used by every entity, owned by none',
       'libtmux::EntityId': 'tmux object ids; used by every entity, owned by none',
+      'std::formatter<libtmux::EntityId<Kind>>': 'formats an EntityId, which every entity uses and none owns',
+      'std::hash<libtmux::EntityId<Kind>>': 'hashes an EntityId, which every entity uses and none owns',
     },
   },
   swift: {
@@ -1044,6 +1049,12 @@ const LANGUAGE_PLACEMENTS: Record<string, Record<string, string[]>> = {
   cxx: {
     workspace: ['BuildEvent', 'BuildPhase', 'BuildStop'].map((name) => `libtmux::workspace::${name}`),
     server: ['libtmux::SocketSource'],
+    // A token cancels a CommandOperation's wait or a WaitOptions wait.
+    commands: ['CancellationCallback', 'CancellationSource', 'CancellationToken'].map((name) => `libtmux::${name}`),
+    // How a wait ended, read from WaitResult::outcome beside it.
+    constants: ['libtmux::WaitOutcome'],
+    // ABI macros, beside LIBTMUX_ABI_NAMESPACE.
+    internal: ['abi.hpp::LIBTMUX_DELETED', 'abi.hpp::LIBTMUX_LIFETIMEBOUND'],
   },
   // Private helpers of `common.py` that the model still lists.
   py: {

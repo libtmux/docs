@@ -158,6 +158,32 @@
       ]
     },
     {
+      "port": "cxx",
+      "owner": "Server",
+      "names": [
+        "session"
+      ],
+      "commands": [
+        "list-sessions"
+      ],
+      "why": "session lists every session only in its Windows build, which talks to psmux; elsewhere it reads the one session with describe.",
+      "evidence": [
+        {
+          "at": "src/server.cpp",
+          "has": [
+            "auto owned = sessions();"
+          ],
+          "within": "session"
+        },
+        {
+          "at": "src/server.cpp",
+          "has": [
+            "return detail::describe<Session>(backend_, target);"
+          ]
+        }
+      ]
+    },
+    {
       "port": "go",
       "owner": "Pane",
       "names": [

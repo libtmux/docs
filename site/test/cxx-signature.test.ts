@@ -72,9 +72,10 @@ describe('C++ native signature emission', () => {
     try {
       const formatted = {
         sessions: '[[nodiscard]] expected<std::vector<Session>, CommandFailure>\nsessions() const;',
-        buffers: '[[nodiscard]] expected<std::vector<Buffer>, CommandFailure>\nbuffers() const;',
+        // Server::buffers returns the ServerBuffers handle; clients returns a listing, which these cases need.
+        clients: '[[nodiscard]] expected<std::vector<Client>, CommandFailure>\nclients() const;',
       }
-      for (const name of ['sessions', 'buffers'] as const) {
+      for (const name of ['sessions', 'clients'] as const) {
         const symbol = model.symbols.find((symbol) => symbol.id === `libtmux::Server::${name}`)!
         for (const member of [false, true]) {
           win.document.body.innerHTML = await container.renderToString(component, { props: {

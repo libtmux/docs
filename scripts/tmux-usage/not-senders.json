@@ -549,7 +549,7 @@
       "why": "clear_history sends clear-history; clear-prompt-history is a different command.",
       "evidence": [
         {
-          "at": "src/entities.cpp",
+          "at": "src/pane.cpp",
           "has": [
             "clear-history\","
           ]
@@ -569,7 +569,7 @@
       "why": "show_message shows its text with display-message, which has its own entry; it does not send show-messages.",
       "evidence": [
         {
-          "at": "src/entities.cpp",
+          "at": "src/pane.cpp",
           "has": [
             "std::vector<std::string> command{\"display-message\", \"-t\", pane_target(*this)};"
           ]
@@ -600,20 +600,40 @@
       "port": "cxx",
       "owner": "Server",
       "names": [
-        "remove_environment"
+        "kill_on_exit"
+      ],
+      "commands": [
+        "kill-server"
+      ],
+      "kind": "no-send",
+      "why": "kill_on_exit only arms a ServerGuard around this server; the guard sends kill-server through kill() later, from kill_now or its destructor.",
+      "evidence": [
+        {
+          "at": "include/libtmux/server.hpp",
+          "has": [
+            "inline ServerGuard Server::kill_on_exit() const noexcept { return ServerGuard{*this}; }"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "cxx",
+      "owner": "ServerEnvironment",
+      "names": [
+        "remove"
       ],
       "commands": [
         "kill-server"
       ],
       "kind": "other-command",
-      "why": "remove_environment unsets a variable with set-environment, and sends no kill-server.",
+      "why": "remove marks a variable for removal from the environment of new processes with set-environment -r, and sends no kill-server.",
       "evidence": [
         {
-          "at": "src/server.cpp",
+          "at": "src/server_handles.cpp",
           "has": [
             "set-environment"
           ],
-          "within": "remove_environment"
+          "within": "remove"
         }
       ]
     },
@@ -693,19 +713,19 @@
       "why": "These send next-window, previous-window and last-window, which have their own entries, and not select-window.",
       "evidence": [
         {
-          "at": "src/entities.cpp",
+          "at": "src/session.cpp",
           "has": [
             "run({\"next-window\", \"-t\", session_target(*this)})"
           ]
         },
         {
-          "at": "src/entities.cpp",
+          "at": "src/session.cpp",
           "has": [
             "run({\"previous-window\", \"-t\", session_target(*this)})"
           ]
         },
         {
-          "at": "src/entities.cpp",
+          "at": "src/session.cpp",
           "has": [
             "run({\"last-window\", \"-t\", session_target(*this)})"
           ]
@@ -725,7 +745,7 @@
       "why": "show_message shows its text with display-message, which has its own entry; it does not send show-messages.",
       "evidence": [
         {
-          "at": "src/entities.cpp",
+          "at": "src/session.cpp",
           "has": [
             "std::vector<std::string> command{\"display-message\", \"-t\", session_target(*this)};"
           ]
@@ -746,7 +766,7 @@
       "why": "select_last_pane sends select-pane -l, which has its own entry; there is no last-pane or last-window in it.",
       "evidence": [
         {
-          "at": "src/entities.cpp",
+          "at": "src/window.cpp",
           "has": [
             "run({\"select-pane\", \"-l\""
           ],
@@ -767,7 +787,7 @@
       "why": "show_message shows its text with display-message, which has its own entry; it does not send show-messages.",
       "evidence": [
         {
-          "at": "src/entities.cpp:702",
+          "at": "src/window.cpp",
           "has": [
             "display-message"
           ]
@@ -4839,7 +4859,7 @@
         {
           "at": "include/libtmux/chain.hpp",
           "has": [
-            "Chain& add(std::vector<std::string> command)"
+            "Chain& add(CommandRequest command)"
           ]
         },
         {

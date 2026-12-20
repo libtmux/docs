@@ -176,9 +176,10 @@ export const CONCEPTS: Record<string, Concept> = {
       java: 'io.github.libtmux.Pane.Pane.split',
       csharp: 'LibTmux.Pane.SplitAsync',
       swift: 'Server.split(_:direction:size:startDirectory:)',
+      cxx: 'libtmux::Pane::split',
     },
-    absent: {
-      cxx: 'no direct pane target; Window.split splits the active pane',
+    notes: {
+      cxx: 'It sends `split-window -t` with the pane’s own target, and is refused against psmux.',
     },
   },
   'split-window': {
@@ -296,7 +297,7 @@ export const CONCEPTS: Record<string, Concept> = {
       go: 'tmux.Server.SourceFile',
       java: 'io.github.libtmux.Server.Server.sourceFile',
       csharp: 'LibTmux.Server.SourceFileAsync',
-      cxx: 'libtmux::Server::source_file',
+      cxx: 'libtmux::ServerOptions::source_file',
       swift: 'Server.sourceFile(_:)',
     },
   },
@@ -539,7 +540,7 @@ export const CONCEPTS: Record<string, Concept> = {
       swift: 'Server.resize(_:width:height:)',
     },
     absent: {
-      cxx: 'no direct equivalent; `libtmux::Window::resize` resizes the window, not a pane within it',
+      cxx: 'no single call; `Pane::set_width` and `Pane::set_height` each send `resize-pane` for one dimension, and `Window::resize` resizes the window',
     },
   },
   'list-windows': {
@@ -671,7 +672,7 @@ export const CONCEPTS: Record<string, Concept> = {
       go: 'tmux.Server.Options',
       java: 'io.github.libtmux.Server.Server.options',
       csharp: 'LibTmux.Server.Options',
-      cxx: 'libtmux::Server::options',
+      cxx: 'libtmux::ServerOptions::server',
       swift: 'Server.options(_:)',
     },
   },
@@ -726,7 +727,7 @@ export const CONCEPTS: Record<string, Concept> = {
       ts: 'no single-option read; `Server.showOptions` returns them all',
       java: 'reached through `Server.options`, whose `Options.get` reads one',
       csharp: 'reached through `Server.Options`, whose `TmuxOptions.GetAsync` reads one',
-      cxx: 'no single-option read; `Server::options` returns them all',
+      cxx: 'no single-option read; `ServerOptions::server` returns them all',
     },
   },
   'session-option': {
@@ -781,7 +782,7 @@ export const CONCEPTS: Record<string, Concept> = {
       ts: 'server.Server.setOption',
       rs: 'server.Server.set_option',
       go: 'tmux.Server.SetOption',
-      cxx: 'libtmux::Server::set_server_option',
+      cxx: 'libtmux::ServerOptions::set_server',
       swift: 'Server.setOption(_:to:scope:)',
     },
     absent: {
@@ -899,7 +900,7 @@ export const CONCEPTS: Record<string, Concept> = {
     symbols: {
       ts: 'server.Server.showGlobalOptions',
       java: 'io.github.libtmux.Server.Server.globalOptions',
-      cxx: 'libtmux::Server::global_options',
+      cxx: 'libtmux::ServerOptions::global',
     },
     absent: {
       py: 'no equivalent on `Server`',
@@ -914,7 +915,7 @@ export const CONCEPTS: Record<string, Concept> = {
     symbols: {
       ts: 'server.Server.setGlobalOption',
       rs: 'server.Server.set_global_option',
-      cxx: 'libtmux::Server::set_global_option',
+      cxx: 'libtmux::ServerOptions::set_global',
     },
     absent: {
       py: 'no equivalent on `Server`',
@@ -932,7 +933,7 @@ export const CONCEPTS: Record<string, Concept> = {
       rs: 'server.Server.hooks',
       java: 'io.github.libtmux.Server.Server.hooks',
       csharp: 'LibTmux.Server.Hooks',
-      cxx: 'libtmux::Server::hooks',
+      cxx: 'libtmux::ServerOptions::global_hooks',
       swift: 'Server.hooks(_:)',
     },
     absent: {
@@ -988,13 +989,13 @@ export const CONCEPTS: Record<string, Concept> = {
       py: 'libtmux.Server.set_hook',
       ts: 'server.Server.setHook',
       rs: 'server.Server.set_hook',
+      cxx: 'libtmux::ServerOptions::set_global_hook',
       swift: 'Server.setHook(_:to:at:in:)',
     },
     absent: {
       go: 'no equivalent on `Server`',
       java: 'reached through `Server.hooks`, whose `Hooks` carries the write',
       csharp: 'reached through `Server.Hooks`, whose `TmuxHooks` carries the write',
-      cxx: 'no equivalent on `Server`',
     },
   },
   'set-session-hook': {
@@ -1185,11 +1186,11 @@ export const CONCEPTS: Record<string, Concept> = {
       rs: 'server.Server.environment',
       go: 'tmux.Server.ShowEnvironment',
       csharp: 'LibTmux.Server.Environment',
+      cxx: 'libtmux::ServerEnvironment::list',
       swift: 'Server.environment(_:)',
     },
     absent: {
       java: 'no equivalent on `Server`',
-      cxx: 'no equivalent on `Server`',
     },
   },
   'session-environment': {
@@ -1214,12 +1215,12 @@ export const CONCEPTS: Record<string, Concept> = {
       ts: 'server.Server.setEnvironment',
       rs: 'server.Server.set_environment',
       go: 'tmux.Server.SetEnvironment',
+      cxx: 'libtmux::ServerEnvironment::set',
       swift: 'Server.setEnvironment(_:to:in:)',
     },
     absent: {
       java: 'no equivalent on `Server`',
       csharp: 'no equivalent on `Server`',
-      cxx: 'no equivalent on `Server`',
     },
   },
   'set-session-environment': {
@@ -1244,12 +1245,12 @@ export const CONCEPTS: Record<string, Concept> = {
       ts: 'server.Server.unsetEnvironment',
       rs: 'server.Server.unset_environment',
       go: 'tmux.Server.UnsetEnvironment',
+      cxx: 'libtmux::ServerEnvironment::unset',
       swift: 'Server.unsetEnvironment(_:in:)',
     },
     absent: {
       java: 'no equivalent on `Server`',
       csharp: 'no equivalent on `Server`',
-      cxx: 'no equivalent on `Server`',
     },
   },
   'unset-session-environment': {
@@ -1273,13 +1274,13 @@ export const CONCEPTS: Record<string, Concept> = {
       py: 'libtmux.Server.remove_environment',
       ts: 'server.Server.removeEnvironment',
       go: 'tmux.Server.RemoveEnvironment',
+      cxx: 'libtmux::ServerEnvironment::remove',
       swift: 'Server.removeEnvironment(_:in:)',
     },
     absent: {
       rs: 'no equivalent on `Server`',
       java: 'no equivalent on `Server`',
       csharp: 'no equivalent on `Server`',
-      cxx: 'no equivalent on `Server`',
     },
   },
   'remove-session-environment': {
@@ -1306,7 +1307,7 @@ export const CONCEPTS: Record<string, Concept> = {
       go: 'tmux.Server.ListBuffers',
       java: 'io.github.libtmux.Server.Server.buffers',
       csharp: 'LibTmux.TmuxBuffers.GetAllAsync',
-      cxx: 'libtmux::Server::buffers',
+      cxx: 'libtmux::ServerBuffers::list',
       swift: 'Server.buffers()',
     },
   },
@@ -1318,11 +1319,14 @@ export const CONCEPTS: Record<string, Concept> = {
       rs: 'server.Server.buffer',
       go: 'tmux.Server.ShowBuffer',
       csharp: 'LibTmux.TmuxBuffers.GetAsync',
+      cxx: 'libtmux::Buffer::contents',
       swift: 'Server.buffer(named:)',
+    },
+    notes: {
+      cxx: 'A method of each `Buffer` that `ServerBuffers::list` returns, not of `Server`. It sends `show-buffer -b` with the buffer’s name, and is refused against psmux.',
     },
     absent: {
       java: 'no equivalent on `Server`',
-      cxx: 'no equivalent on `Server`',
     },
   },
   'set-buffer': {
@@ -1333,7 +1337,7 @@ export const CONCEPTS: Record<string, Concept> = {
       rs: 'server.Server.set_buffer',
       go: 'tmux.Server.SetBuffer',
       csharp: 'LibTmux.TmuxBuffers.SetAsync',
-      cxx: 'libtmux::Server::set_buffer',
+      cxx: 'libtmux::ServerBuffers::set',
       swift: 'Server.setBuffer(_:named:)',
     },
     absent: {
@@ -1348,11 +1352,14 @@ export const CONCEPTS: Record<string, Concept> = {
       rs: 'server.Server.delete_buffer',
       go: 'tmux.Server.DeleteBuffer',
       csharp: 'LibTmux.TmuxBuffers.DeleteAsync',
+      cxx: 'libtmux::Buffer::remove',
       swift: 'Server.deleteBuffer(named:)',
+    },
+    notes: {
+      cxx: 'A method of each `Buffer` that `ServerBuffers::list` returns, not of `Server`. It sends `delete-buffer -b` with the buffer’s name, and is refused before tmux 3.4 and against psmux.',
     },
     absent: {
       java: 'no equivalent on `Server`',
-      cxx: 'no equivalent on `Server`',
     },
   },
   'load-buffer': {
@@ -1362,7 +1369,7 @@ export const CONCEPTS: Record<string, Concept> = {
       ts: 'server.Server.loadBuffer',
       go: 'tmux.Server.LoadBuffer',
       csharp: 'LibTmux.TmuxBuffers.LoadAsync',
-      cxx: 'libtmux::Server::load_buffer',
+      cxx: 'libtmux::ServerBuffers::load',
       swift: 'Server.loadBuffer(from:named:)',
     },
     absent: {
@@ -1377,7 +1384,7 @@ export const CONCEPTS: Record<string, Concept> = {
       ts: 'server.Server.saveBuffer',
       go: 'tmux.Server.SaveBuffer',
       csharp: 'LibTmux.TmuxBuffers.SaveAsync',
-      cxx: 'libtmux::Server::save_buffer',
+      cxx: 'libtmux::ServerBuffers::save',
       swift: 'Server.saveBuffer(named:to:)',
     },
     absent: {
@@ -1468,7 +1475,7 @@ export const CONCEPTS: Record<string, Concept> = {
       go: 'tmux.Server.BindKey',
       java: 'io.github.libtmux.Keys.Keys.bind',
       csharp: 'LibTmux.TmuxKeys.BindAsync',
-      cxx: 'libtmux::Server::bind_key',
+      cxx: 'libtmux::ServerKeys::bind',
     },
     absent: {
       ts: 'no equivalent on `Server`',
@@ -1483,7 +1490,7 @@ export const CONCEPTS: Record<string, Concept> = {
       go: 'tmux.Server.UnbindKey',
       java: 'io.github.libtmux.Keys.Keys.unbind',
       csharp: 'LibTmux.TmuxKeys.UnbindAsync',
-      cxx: 'libtmux::Server::unbind_key',
+      cxx: 'libtmux::ServerKeys::unbind',
     },
     absent: {
       ts: 'no equivalent on `Server`',
@@ -1602,12 +1609,15 @@ export const CONCEPTS: Record<string, Concept> = {
       go: 'tmux.Server.DetachClient',
       csharp: 'LibTmux.Server.DetachClientAsync',
       swift: 'Server.detach(_:)',
+      cxx: 'libtmux::Client::detach',
+    },
+    notes: {
+      cxx: 'A method of each `Client` that `Server::clients` returns, not of `Server`. It sends `detach-client -t` with the client’s name, and is refused against psmux.',
     },
     absent: {
       ts: 'no equivalent on `Server`',
       rs: 'no equivalent on `Server`',
       java: 'no equivalent on `Server`',
-      cxx: 'no equivalent on `Server`',
     },
   },
   'detach-all-clients': {
@@ -1676,12 +1686,15 @@ export const CONCEPTS: Record<string, Concept> = {
       py: 'libtmux.Server.refresh_client',
       go: 'tmux.Server.RefreshClient',
       csharp: 'LibTmux.Server.RefreshClientAsync',
+      cxx: 'libtmux::Client::refresh',
+    },
+    notes: {
+      cxx: 'A method of each `Client` that `Server::clients` returns, not of `Server`. It sends `refresh-client -t` with the client’s name, and is refused against psmux.',
     },
     absent: {
       ts: 'no equivalent on `Server`',
       rs: 'no equivalent on `Server`',
       java: 'no equivalent on `Server`',
-      cxx: 'no equivalent on `Server`',
       swift: 'no equivalent on `Server`',
     },
   },
@@ -1691,12 +1704,15 @@ export const CONCEPTS: Record<string, Concept> = {
       py: 'libtmux.Server.switch_client',
       go: 'tmux.Server.SwitchClient',
       csharp: 'LibTmux.Server.SwitchClientAsync',
+      cxx: 'libtmux::Client::switch_to',
+    },
+    notes: {
+      cxx: 'A method of each `Client` that `Server::clients` returns, not of `Server`. It sends `switch-client -c` with the client’s name and `-t` with the session, refuses a session from another server, and is refused against psmux.',
     },
     absent: {
       ts: 'no equivalent on `Server`',
       rs: 'no equivalent on `Server`',
       java: 'no equivalent on `Server`',
-      cxx: 'no equivalent on `Server`',
       swift: 'no equivalent on `Server`',
     },
   },
@@ -1723,10 +1739,10 @@ export const CONCEPTS: Record<string, Concept> = {
       go: 'tmux.Server.CheckAlive',
       java: 'io.github.libtmux.Server.Server.requireAlive',
       csharp: 'LibTmux.Server.ThrowIfDeadAsync',
+      cxx: 'libtmux::Server::check_alive',
     },
     absent: {
       rs: 'no equivalent on `Server`',
-      cxx: 'no equivalent on `Server`',
       swift: 'no equivalent on `Server`',
     },
   },
@@ -1753,11 +1769,14 @@ export const CONCEPTS: Record<string, Concept> = {
       java: 'io.github.libtmux.Server.Server.version',
       csharp: 'LibTmux.Server.Version',
       swift: 'Server.version()',
+      cxx: 'libtmux::Server::tmux_version',
+    },
+    notes: {
+      cxx: 'Reads the daemon’s `#{version}` when one answers, and otherwise runs `tmux -V` on the executable that would start one. On Windows it runs only `tmux -V`.',
     },
     absent: {
       py: 'no equivalent on `Server`',
       rs: 'no equivalent on `Server`',
-      cxx: '`Server::tmux_version` asks the executable with `tmux -V` without reaching a server',
     },
   },
   'snapshot': {
@@ -1770,14 +1789,15 @@ export const CONCEPTS: Record<string, Concept> = {
       java: 'io.github.libtmux.Server.Server.snapshot',
       csharp: 'LibTmux.Server.CaptureSnapshotAsync',
       rs: 'server.Server.hierarchy',
+      cxx: 'libtmux::Server::snapshot',
       swift: 'Server.snapshot()',
     },
     notes: {
       rs: 'Fetches the whole hierarchy with `list-sessions`, `list-windows -a` and `list-panes -a`, and stitches the rows by winlink. The three listings are separate commands, so the capture is not an atomic transaction.',
+      cxx: 'Captures sessions, windows and panes into a `ServerSnapshot` with three listings: `list-sessions`, `list-windows -a` and `list-panes -a`. On Windows, against psmux, it lists windows and panes one session at a time. The listings are separate commands, so a change between them can leave an entity without its parent or child; the capture is not an atomic transaction.',
     },
     absent: {
       py: 'no equivalent on `Server`',
-      cxx: 'no equivalent on `Server`: `sessions`, `windows`, `panes` and `clients` each take a snapshot of one listing, and `Snapshot::take` needs the internal `detail::Backend`, so no public call reads the whole hierarchy at once',
     },
   },
   'server-cmd': {
@@ -1788,10 +1808,13 @@ export const CONCEPTS: Record<string, Concept> = {
       rs: 'server.Server.cmd',
       go: 'tmux.Server.Cmd',
       java: 'io.github.libtmux.Server.Server.cmd',
+      cxx: 'libtmux::Server::run',
+    },
+    notes: {
+      cxx: 'Takes a `CommandRequest`, the arguments of one tmux command, and returns its standard output.',
     },
     absent: {
       csharp: 'no equivalent on `Server`',
-      cxx: 'no equivalent on `Server`',
       swift: 'no equivalent on `Server`',
     },
   },
@@ -1922,11 +1945,11 @@ export const CONCEPTS: Record<string, Concept> = {
       ts: 'server.Server.socketPath',
       rs: 'server.Server.socket_path',
       go: 'tmux.Server.SocketPath',
+      cxx: 'libtmux::Server::socket_path',
     },
     absent: {
       java: 'no equivalent on `Server`',
       csharp: 'no equivalent on `Server`',
-      cxx: 'no equivalent on `Server`',
       swift: 'no equivalent on `Server`',
     },
   },
@@ -2644,11 +2667,11 @@ export const CONCEPTS: Record<string, Concept> = {
       go: 'tmux.Pane.CurrentPath',
       java: 'io.github.libtmux.Pane.Pane.currentPath',
       swift: 'Pane.currentPath',
+      cxx: 'libtmux::Pane::path',
     },
     absent: {
       ts: 'no equivalent on `Pane`',
       csharp: 'no equivalent on `Pane`',
-      cxx: 'no equivalent on `Pane`',
     },
   },
   'pane-pid': {
@@ -3513,12 +3536,15 @@ export const CONCEPTS: Record<string, Concept> = {
       py: 'libtmux.Pane.enter',
       go: 'tmux.Pane.Enter',
       csharp: 'LibTmux.Pane.EnterAsync',
+      cxx: 'libtmux::Pane::send_line',
+    },
+    notes: {
+      cxx: 'With empty text it sends Enter alone; otherwise it sends the text first. It is refused against psmux.',
     },
     absent: {
       ts: 'no equivalent on `Pane`',
       rs: 'no equivalent on `Pane`',
       java: 'no equivalent on `Pane`',
-      cxx: 'no equivalent on `Pane`',
       swift: 'no equivalent on `Pane`',
     },
   },
@@ -3563,7 +3589,7 @@ export const CONCEPTS: Record<string, Concept> = {
       py: 'no single-variable read; the whole table is returned',
       java: 'no single-variable read; the whole table is returned',
       csharp: 'no single-variable read; the whole table is returned',
-      cxx: 'no single-variable read; the whole table is returned',
+      cxx: 'no equivalent on `Server`; `Server::expand` reads one as `#{NAME}`, where the current session\'s own value comes first, and `ServerEnvironment::list` returns the whole table',
       swift: 'no single-variable read; the whole table is returned',
     },
   },
@@ -3578,7 +3604,7 @@ export const CONCEPTS: Record<string, Concept> = {
       py: 'no single-variable read; the whole table is returned',
       java: 'no single-variable read; the whole table is returned',
       csharp: 'no single-variable read; the whole table is returned',
-      cxx: 'no single-variable read; the whole table is returned',
+      cxx: 'no equivalent on `Session`; `Session::expand` reads one as `#{NAME}`, and `ServerEnvironment` reaches only the global environment',
       swift: 'no single-variable read; the whole table is returned',
     },
   },
@@ -3643,11 +3669,10 @@ export const CONCEPTS: Record<string, Concept> = {
     },
   },
   'pane-path': {
-    label: 'The path a pane was started in',
+    label: "The path a pane's program reported",
     symbols: {
       py: 'libtmux.Pane.pane_path',
       go: 'tmux.FormatValues.PanePath',
-      cxx: 'libtmux::Pane::path',
     },
     absent: {
       ts: 'no equivalent on `Pane`',
@@ -3655,6 +3680,7 @@ export const CONCEPTS: Record<string, Concept> = {
       java: 'no equivalent on `Pane`',
       csharp: 'no equivalent on `Pane`',
       swift: 'no equivalent on `Pane`',
+      cxx: 'no equivalent on `Pane`; `Pane::path` reads `pane_current_path`',
     },
   },
   'session-group': {
@@ -3708,9 +3734,9 @@ export const CONCEPTS: Record<string, Concept> = {
       py: 'libtmux.Window.window_activity',
       rs: 'window.Window.last_activity',
       go: 'tmux.FormatValues.WindowActivity',
-      cxx: 'libtmux::Window::activity',
     },
     absent: {
+      cxx: 'no equivalent on `Window`; `Window::activity` reads `window_activity_flag`, a flag rather than a time',
       ts: 'no equivalent on `Window`',
       java: 'no equivalent on `Window`',
       csharp: 'no equivalent on `Window`',
@@ -3724,11 +3750,14 @@ export const CONCEPTS: Record<string, Concept> = {
       rs: 'window.Window.is_linked',
       go: 'tmux.Window.Linked',
       java: 'io.github.libtmux.Window.Window.linked',
+      cxx: 'libtmux::Window::linked_sessions',
+    },
+    notes: {
+      cxx: 'It returns how many sessions hold the window, from `window_linked_sessions`; the window is linked when the count is above one.',
     },
     absent: {
       ts: 'no equivalent on `Window`',
       csharp: 'no equivalent on `Window`',
-      cxx: 'no equivalent on `Window`',
       swift: 'no equivalent on `Window`',
     },
   },

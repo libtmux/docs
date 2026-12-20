@@ -1,7 +1,7 @@
 {
  "formatter": "Ubuntu clang-format version 21.1.8 (6ubuntu1)",
  "style": {
-  "source": "libtmux/libtmux-cxx .clang-format at aa77ab9ec99ec67347932a3a2de425001b4144c9, the revision cxx.json is extracted from",
+  "source": "libtmux/libtmux-cxx .clang-format at c24483697c34613dfd66ddb390aabdca12366807, the revision cxx.json is extracted from",
   "options": {
    "BasedOnStyle": "LLVM",
    "PointerAlignment": "Left",
