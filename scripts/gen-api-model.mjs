@@ -209,6 +209,25 @@ function remapLines(checkout, symbols, from, to) {
   return { shifted, dropped }
 }
 
+/**
+ * The Doxygen release whose XML the C++ and tmux models are tested against.
+ * port-docs.yml installs the same release; another release changes what the
+ * XML declares, as 1.9.8 drops C++ using-declarations.
+ */
+const DOXYGEN_VERSION = '1.18.0'
+
+/**
+ * The `--version` of a Doxygen that is DOXYGEN_VERSION; any other throws. The
+ * grammar is check-doxygen.py's: the release, then an optional commit hash.
+ */
+function requireDoxygen(binary) {
+  const version = execFileSync(binary, ['--version'], { encoding: 'utf8' }).trim()
+  if (!new RegExp(`^${DOXYGEN_VERSION.replaceAll('.', '\\.')}(?: \\([0-9a-f]+\\))?$`).test(version)) {
+    throw new Error(`Expected tested Doxygen ${DOXYGEN_VERSION}, got ${version}`)
+  }
+  return version
+}
+
 /** Where each port's sources live, and what to feed the extractor. */
 const PORTS = {
   py: {
@@ -384,7 +403,7 @@ const PORTS = {
   cxx: {
     checkout: '~/work/libtmux/libtmux-cxx-docs',
     root: '.',
-    artifact: { dir: 'xml', from: 'include', what: 'Doxygen XML', build: 'doxygen Doxyfile' },
+    artifact: { dir: 'xml', from: 'include', what: 'Doxygen XML', build: 'doxygen Doxyfile', doxygen: 'index.xml' },
     repo: 'libtmux/libtmux-cxx',
     options: {},
   },
@@ -462,14 +481,15 @@ function generateTmuxModel() {
     const inputs = [...translationUnits, ...headers].sort()
     const inputSet = new Set(inputs)
     const doxygen = value('--doxygen', process.env.DOXYGEN || 'doxygen')
-    const doxygenPath = isAbsolute(doxygen) ? doxygen : run('which', [doxygen]).trim()
+    // One absolute path for the version check, the run and the recorded hash. A path is the caller's, from their cwd;
+    // a bare name is looked up on PATH by `which`, which answers from the source tree it runs in.
+    const doxygenPath = isAbsolute(doxygen) ? doxygen : doxygen.includes('/') ? resolve(doxygen) : resolve(source, run('which', [doxygen]).trim())
     const includePaths = ['.']
     for (let i = 1; i < compile.length; i++) {
       const include = /^(?:-I|-iquote|-isystem)(.*)$/.exec(compile[i])
       if (include) includePaths.push(include[1] || compile[++i])
     }
-    const doxygenVersion = run(doxygen, ['--version']).trim()
-    if (!/^1\.18\.0(?:\s|$)/.test(doxygenVersion)) throw new Error(`Expected tested Doxygen 1.18.0, got ${doxygenVersion}`)
+    const doxygenVersion = requireDoxygen(doxygenPath)
     const config = [
       'PROJECT_NAME = tmux', `OUTPUT_DIRECTORY = ${quote(scratch)}`,
       `INPUT = ${inputs.map(quote).join(' ')}`, 'EXTENSION_MAPPING = c=C h=C',
@@ -484,7 +504,7 @@ function generateTmuxModel() {
       `WARN_LOGFILE = ${quote(join(scratch, 'warnings.log'))}`, 'STRIP_FROM_PATH = .', 'HAVE_DOT = NO',
     ].join('\n')
     writeFileSync(join(scratch, 'Doxyfile'), `${config}\n`)
-    run(doxygen, [join(scratch, 'Doxyfile')])
+    run(doxygenPath, [join(scratch, 'Doxyfile')])
     const warnings = readFileSync(join(scratch, 'warnings.log'), 'utf8').replaceAll(source, '<source>')
     if (/\berror:/i.test(warnings)) throw new Error(`Doxygen errors: ${warnings}`)
     const referenceDiagnostics = []
@@ -692,6 +712,17 @@ for (const [port, cfg] of Object.entries(PORTS)) {
           `run ${cfg.artifact.build} in ${cfg.checkout}`,
       )
       process.exit(1)
+    }
+    if (cfg.artifact.doxygen) {
+      const index = join(built, cfg.artifact.doxygen)
+      const producer = existsSync(index) ? /<doxygenindex\b[^>]*\bversion="([^"]+)"/.exec(readFileSync(index, 'utf8'))?.[1] : undefined
+      if (producer !== DOXYGEN_VERSION) {
+        console.error(
+          `gen-api-model: ${port}'s ${cfg.artifact.what} was produced by Doxygen ${producer ?? 'of unknown version'}, ` +
+            `not ${DOXYGEN_VERSION}; run ${cfg.artifact.build} with Doxygen ${DOXYGEN_VERSION} in ${cfg.checkout}`,
+        )
+        process.exit(1)
+      }
     }
     if (newestMtime(built) < newestMtime(join(checkout, cfg.artifact.from))) {
       console.error(
@@ -955,6 +986,12 @@ for (const [port, cfg] of Object.entries(PORTS)) {
     model.symbols = [...model.symbols, ...extracted.symbols]
   }
   if (port === 'cxx') {
+    try {
+      requireDoxygen('doxygen')
+    } catch (error) {
+      console.error(`gen-api-model: cxx reads its workspace and MCP headers with the doxygen on PATH. ${error.message}; put Doxygen ${DOXYGEN_VERSION} first on PATH`)
+      process.exit(1)
+    }
     const output = mkdtempSync(join(tmpdir(), 'libtmux-docs-cxx-reference-'))
     const quote = (value) => `"${value.replaceAll('"', '\\"')}"`
     const config = [
