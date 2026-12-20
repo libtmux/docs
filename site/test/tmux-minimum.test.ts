@@ -101,7 +101,7 @@ export const OTHER_FLOORS = [
     path: 'site/src/content/docs/ports/csharp/mcp/examples/run-command.md',
     version: '3.4',
     near: /run_shell_command/,
-    why: 'the run_shell_command example; the tool stages its command in a named tmux buffer, which LibTmux 0.1.0 refuses to use below tmux 3.4',
+    why: 'the run_shell_command example; the tool stages its command in a named tmux buffer, which LibTmux.Mcp 0.5.0 refuses to use below tmux 3.4',
   },
   {
     path: 'site/src/lib/ports.ts',

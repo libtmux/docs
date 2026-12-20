@@ -27,10 +27,10 @@ For an inspection client, set `LIBTMUX_TOOLSETS` to `inspect`. The
 [complete client example](../../examples/inspect-sessions/) verifies both an
 included tool and an absent execution tool through discovery.
 
-When the variable is absent, defaults depend on the chosen endpoint. A newly
-created dedicated daemon with the launcher's minimal configuration can receive
-all four groups. Existing and explicitly configured endpoints omit teardown
-unless you request it. Read `tmux://capabilities` to see which default applied.
+When the variable is absent, every endpoint receives `inspect`, `manage`, and
+`execute`. The [startup defaults](https://github.com/libtmux/libtmux-dotnet/blob/711a5eb687a4de87a75900c6fcb447d23d1c0d94/src/LibTmux.Mcp/Policy/McpStartup.cs#L123-L129)
+never include teardown; request it by toolset or by exact tool name.
+Read `tmux://capabilities` to see the selection that applied.
 
 An entirely empty `LIBTMUX_TOOLSETS` value selects no groups. This is useful
 when adding only particular tools. A nonempty list cannot contain empty
@@ -100,9 +100,10 @@ change between them.
 ## Inspect the connection
 
 Read `tmux://capabilities` after connecting. It includes the frozen socket
-selection, ownership provenance, effective toolsets and tools, and pane
-observation policy. Each tool has a capability record describing its process
-reach, tmux effects, output classes, and nested operations.
+selection with its `selectionProvenance` and `configurationProvenance`, the
+effective toolsets and tools, and the pane observation policy. Each tool has
+a capability record describing its process reach, tmux effects, output
+classes, and nested operations.
 
 The same per-tool record appears in discovery under
 `_meta["com.git-pull.libtmux-mcp/capability"]`. Use current hierarchy tools for

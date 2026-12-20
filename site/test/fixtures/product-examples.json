@@ -385,12 +385,12 @@
     {
       "port": "csharp",
       "language": "csharp",
-      "sourceRevision": "472c2bcfbda6735139849324cc109ad70300001e",
+      "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
       "sourceRepository": "libtmux/libtmux-dotnet",
       "files": [
         {
           "name": "McpExample.csproj",
-          "sha256": "b0a6b06aa978bc41310fb31181445fdc77246efebbef414d2a9308f486f4f21c"
+          "sha256": "74e9c4d8448b9e71425412b89c8108aac2b5094c6e9523cc00fe63bd291214e1"
         },
         {
           "name": "Program.cs",
@@ -398,9 +398,9 @@
         }
       ],
       "toolchain": [
-        ".NET SDK 10.0.400; .NET 10 runtime",
-        "ModelContextProtocol 2.2.0",
-        "LibTmux and LibTmux.Mcp 0.1.0"
+        ".NET SDK 10.0.405; .NET 10 runtime",
+        "ModelContextProtocol 2.5.0",
+        "LibTmux and LibTmux.Mcp 0.5.0"
       ],
       "tmux": [
         "3.3a",
@@ -410,19 +410,19 @@
       "shellRecipe": [
         "mkdir inspect-mcp-sessions",
         "cd inspect-mcp-sessions",
-        "dotnet tool install \\\n    --tool-path .tools \\\n    --version 0.1.0 \\\n    LibTmux.Mcp",
+        "dotnet tool install \\\n    --tool-path .tools \\\n    --version 0.5.0 \\\n    LibTmux.Mcp",
         "dotnet run --project McpExample.csproj --no-launch-profile"
       ]
     },
     {
       "port": "csharp",
       "language": "csharp",
-      "sourceRevision": "472c2bcfbda6735139849324cc109ad70300001e",
+      "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
       "sourceRepository": "libtmux/libtmux-dotnet",
       "files": [
         {
           "name": "McpExample.csproj",
-          "sha256": "b0a6b06aa978bc41310fb31181445fdc77246efebbef414d2a9308f486f4f21c"
+          "sha256": "74e9c4d8448b9e71425412b89c8108aac2b5094c6e9523cc00fe63bd291214e1"
         },
         {
           "name": "Program.cs",
@@ -430,9 +430,9 @@
         }
       ],
       "toolchain": [
-        ".NET SDK 10.0.400; .NET 10 runtime",
-        "ModelContextProtocol 2.2.0",
-        "LibTmux and LibTmux.Mcp 0.1.0"
+        ".NET SDK 10.0.405; .NET 10 runtime",
+        "ModelContextProtocol 2.5.0",
+        "LibTmux and LibTmux.Mcp 0.5.0"
       ],
       "tmux": [
         "3.4",
@@ -442,7 +442,7 @@
       "shellRecipe": [
         "mkdir run-mcp-command",
         "cd run-mcp-command",
-        "dotnet tool install \\\n    --tool-path .tools \\\n    --version 0.1.0 \\\n    LibTmux.Mcp",
+        "dotnet tool install \\\n    --tool-path .tools \\\n    --version 0.5.0 \\\n    LibTmux.Mcp",
         "dotnet run --project McpExample.csproj --no-launch-profile"
       ]
     },

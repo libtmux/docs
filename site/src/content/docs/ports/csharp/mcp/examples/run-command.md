@@ -20,7 +20,7 @@ sessions.
 ## Run the example
 
 Use the .NET 10 SDK and tmux 3.4 or newer on Linux, macOS, or WSL. The library
-and tool use the same [published source revision](https://github.com/libtmux/libtmux-dotnet/tree/472c2bcfbda6735139849324cc109ad70300001e).
+and tool use the same [published source revision](https://github.com/libtmux/libtmux-dotnet/tree/711a5eb687a4de87a75900c6fcb447d23d1c0d94).
 `run_shell_command` stages its command in a named tmux buffer, so the tool
 refuses the request on an earlier server, such as 3.3a.
 
@@ -39,7 +39,7 @@ Install the MCP executable into that directory:
 ```console
 $ dotnet tool install \
     --tool-path .tools \
-    --version 0.1.0 \
+    --version 0.5.0 \
     LibTmux.Mcp
 ```
 
@@ -54,8 +54,8 @@ Save the project file:
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="LibTmux" Version="0.1.0" />
-    <PackageReference Include="ModelContextProtocol" Version="2.2.0" />
+    <PackageReference Include="LibTmux" Version="0.5.0" />
+    <PackageReference Include="ModelContextProtocol" Version="2.5.0" />
   </ItemGroup>
 </Project>
 ```
