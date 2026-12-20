@@ -59,6 +59,9 @@ const source = object?.tool?.source
 const sourceUrl = source ? `https://github.com/${source.repo}/blob/${source.revision}/${source.file}${source.line ? `#L${source.line}` : ''}` : undefined
 const pageSource = source ? { repo: source.repo, path: source.file, ref: source.revision }
   : { repo: CONTRIBUTE_REPO, path: `site/src/data/mcp-protocol/${port}.json`, ref: CONTRIBUTE_BRANCH }
+// The catalog is read from the server's checkout, which can be at a later
+// release than the API model whose revision the registration links name.
+const catalogRevision = reference && (reference.extractedRevision ?? reference.revision)
 const context = { port, version, objectId: object?.id }
 // Resource descriptions retain native NumPy argument prose in their own rows.
 const parsed = port === 'py' && object?.kind === 'resource-template' ? parsePythonDoc(object.description) : undefined
@@ -248,7 +251,7 @@ const wrapsBadge = wrapped ? mentionBadge(nativeKind(wrapped, port), wrapped.com
         <details class="mt-8"><summary>Reference configuration</summary>
           {Object.keys(reference.selection).length ? <dl class="api-definition api-command-facts">{Object.entries(reference.selection).map(([name, value]) => <><dt><code>{name}</code></dt><dd><code>{value}</code></dd></>)}</dl> : <p>No selection environment variables are set.</p>}
           <p>Protocol version: <code>{reference.protocol.protocolVersion}</code>. <a href={`${base}tools.json`}>Download the full protocol catalog</a>.</p>
-          <p>Source: <a href={`https://github.com/${reference.repo}/tree/${reference.revision}`}><code>{reference.repo}@{reference.revision.slice(0, 12)}</code></a>.</p>
+          <p>Source: <a href={`https://github.com/${reference.repo}/tree/${catalogRevision}`}><code>{reference.repo}@{catalogRevision.slice(0, 12)}</code></a>.{section === 'tools' && catalogRevision !== reference.revision && <> Each tool page's source link and, where it has one, its Wraps line are at <a href={`https://github.com/${reference.repo}/tree/${reference.revision}`}><code>{reference.repo}@{reference.revision.slice(0, 12)}</code></a>, the revision the language API reference documents.</>}</p>
         </details>
         <p class="mt-4">The <a href={`${base}reference/`}>language API reference</a> documents embedding and implementation types.</p>
       </>}
