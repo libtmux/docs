@@ -93,15 +93,29 @@ C#'s newest release, which the home page tells readers to install.
 
 Work from clean clones of each port, never a maintainer's checkout, and point
 the generators at them with `LIBTMUX_DOCS_CHECKOUT_<PORT>`
-(`scripts/lib/port-checkout.mjs`). Python also takes
-`LIBTMUX_DOCS_WORKSPACE_PY` and `LIBTMUX_DOCS_MCP_PY`. Check out the release
-tag with `git worktree add --detach` when a tool needs that revision.
+(`scripts/lib/port-checkout.mjs`). Python's server and workspace tool have
+repositories of their own, set with `LIBTMUX_DOCS_MCP_PY` and
+`LIBTMUX_DOCS_WORKSPACE_PY`. The five MCP scripts, `gen-mcp-protocol`,
+`gen-mcp-tools`, `gen-mcp-transcript`, `check-mcp-source-links` and
+`check-mcp-wraps`, read a port's server from `LIBTMUX_DOCS_MCP_<PORT>` when it
+is set, else Python's from `~/work/python/libtmux-mcp` and every other port's
+from its checkout above. When that variable names a path that does not exist,
+they fail rather than skip the port or read another checkout. The other
+scripts that read `LIBTMUX_DOCS_MCP_PY`, such as `gen-api-model` and
+`gen-manifest-packages`, treat a missing path as a missing checkout and do not
+fall back to `~/work/python/libtmux-mcp`. Check out the release tag with
+`git worktree add --detach` when a tool needs that revision.
 
-C# needs a checkout at each of its two revisions. Generate and check the Core
-example, its recording and the MCP data against a checkout of the newest
-release, and run `gen-api-model` against one at the model's revision.
-`gen-mcp-tools` also reads the tool registrations from the release checkout,
-and links each at the model's revision.
+C# needs a checkout at each of its two revisions. Set
+`LIBTMUX_DOCS_CHECKOUT_CSHARP` to one at the model's revision and
+`LIBTMUX_DOCS_MCP_CSHARP` to one at the newest release: the C# steps of
+`scripts/test-all.sh` pass only with both set this way. The MCP scripts read
+the server from the release checkout, and `gen-mcp-tools` links each tool
+registration at the model's revision, so the release checkout must also
+hold that revision: use a full clone or a worktree of one; a shallow clone of
+the tag fails. To record the Core example, point
+`LIBTMUX_DOCS_CHECKOUT_CSHARP` at the release checkout instead, as step 7
+does.
 
 For each port, in this order, which follows `scripts/build-site.sh`:
 

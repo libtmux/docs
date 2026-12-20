@@ -383,7 +383,7 @@ export function droppedRecordingMessage(port: string, transcript: Pick<Transcrip
   const where = (source: { repo: string; revision: string }) => `${source.repo} ${source.revision.slice(0, 9)}`
   return `${port}: the recorded MCP session (${where(transcript)}) no longer matches the tools this build documents (${where(snapshot)}), `
     + `so the worked example shows its calls without results. First mismatch: ${problem}. `
-    + `Record it again with \`node scripts/gen-mcp-transcript.mjs --port ${port}\`, which needs a clean checkout at the revision \`site/src/data/mcp-protocol/${port}.json\` describes.`
+    + `Record it again with \`node scripts/gen-mcp-transcript.mjs --port ${port}\`, with \`LIBTMUX_DOCS_MCP_${port.toUpperCase()}\` set to a clean checkout at the revision \`site/src/data/mcp-protocol/${port}.json\` describes.`
 }
 
 const reported = new Set<string>()

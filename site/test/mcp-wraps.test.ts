@@ -72,7 +72,7 @@ describe('a port whose source the check cannot read', () => {
     writeFileSync(join(directory, 'tools.json'), JSON.stringify({ ports: { go: { repo: wraps.go.repo, revision: registered, registrations: [{ wireName: 'capture_pane' }] } } }))
     // HOME points nowhere, so no standard checkout of the port can stand in for the missing one.
     return spawnSync(process.execPath, ['scripts/check-mcp-wraps.mjs', '--wraps', join(directory, 'wraps.json'), '--tools', join(directory, 'tools.json'), ...args], {
-      cwd: root, encoding: 'utf8', env: { ...process.env, HOME: directory, LIBTMUX_DOCS_CHECKOUT_GO: checkout },
+      cwd: root, encoding: 'utf8', env: { ...process.env, HOME: directory, LIBTMUX_DOCS_CHECKOUT_GO: checkout, LIBTMUX_DOCS_MCP_GO: undefined },
     })
   }
   const inDirectory = (check: (directory: string) => void) => {

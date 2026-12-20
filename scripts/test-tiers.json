@@ -21,6 +21,7 @@
         "site/test/just-clean.test.ts",
         "site/test/jvm-layout-bundle.test.ts",
         "site/test/machine-readable.test.ts",
+        "site/test/mcp-checkout.test.ts",
         "site/test/mcp-source-links.test.ts",
         "site/test/mcp-tmux-state.test.ts",
         "site/test/no-orphan-code-blocks.test.ts",

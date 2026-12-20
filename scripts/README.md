@@ -631,11 +631,18 @@ $ node scripts/gen-mcp-tools.mjs
 
 Regenerates `site/src/data/mcp-tools.json`, the cross-port MCP tool matrix
 `/mcp/tools/` renders. Pass `--check` to fail instead of writing when the
-checked-in file is stale. It refuses to write a matrix unless its Python rule
-reproduces libtmux-mcp's own documented tool set name for name, every port
-declaring a wire prefix carries it on every tool, and every configured MCP
-checkout is present — a partial matrix looks exactly like a finding. Ports
-whose product status is unpublished, such as Lua, are excluded explicitly.
+checked-in file is stale. Each port's server is read from
+`LIBTMUX_DOCS_MCP_<PORT>` when it is set, else from
+`~/work/python/libtmux-mcp` for Python, and for every other port from
+`LIBTMUX_DOCS_CHECKOUT_<PORT>` or the port's docs worktree (`worktree` in
+`ports.ts`). A named path that does not exist fails a run that reads its port.
+The server must be at the revision its protocol snapshot names, in a clone
+that also holds the API model's MCP revision, to which each registration line
+is mapped back. It refuses to write a matrix unless its Python rule reproduces
+libtmux-mcp's own documented tool set name for name, every port declaring a
+wire prefix carries it on every tool, and every configured MCP checkout is
+present: a partial matrix looks exactly like a finding. Ports whose product
+status is unpublished, such as Lua, are excluded explicitly.
 
 ```console
 $ node scripts/gen-registry.mjs
