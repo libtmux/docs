@@ -410,6 +410,21 @@ def test_error_facade_reexports_exactly_its_partial_sources():
     )
 
 
+def test_errors_export_extracts_the_modules_and_symbols_it_recorded():
+    """Reproduce the x86_64 errors export from its native pages and interface."""
+    fixture = ROOT / "test/fixtures/haskell-errors-native"
+    inputs = _profile_inputs("haskell-errors-native")
+    committed = {path.stem: path.read_text() for path in (fixture / "src").glob("*.html")}
+    # The profile names a source page for each origin, but extraction parses only the pages
+    # that define constructor-hidden records: here LibTmux.Internal.Graph.
+    inputs.append({module: committed.get(module, "") for module in EXPORT.ERRORS_ORIGINS})
+    artifact = json.loads((fixture / "artifact.json").read_text())
+    assert EXPORT.extract_modules(*inputs) == {
+        "modules": artifact["modules"],
+        "symbols": artifact["symbols"],
+    }
+
+
 @pytest.mark.parametrize(
     ("href", "linked", "origin"),
     [

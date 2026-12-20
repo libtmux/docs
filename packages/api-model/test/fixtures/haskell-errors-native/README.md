@@ -14,3 +14,9 @@ from `LibTmux.Server`, `LibTmux.Control`, `LibTmux.Program` and
 `LibTmux.Capabilities`. `OptionTargetFor` in `LibTmux.Options` is a
 two-parameter class whose instances pair an option scope with a store.
 Earlier profile fixtures remain unchanged.
+
+The export's 18 module pages, installed interface and source line anchors are
+committed with it, so extraction can be checked end to end against
+`artifact.json`. Of the 39 source pages, only `LibTmux.Internal.Graph`'s is
+committed: extraction parses only the pages that define constructor-hidden
+records. Every committed page matches its recorded hash.

@@ -1,0 +1,487 @@
+{
+  "revision": "160a0e97a6f5dd0cdaf9613deec2b982abe6397b",
+  "modules": [
+    "LibTmux",
+    "LibTmux.Capabilities",
+    "LibTmux.Control",
+    "LibTmux.Creation",
+    "LibTmux.Environment",
+    "LibTmux.Error",
+    "LibTmux.Id",
+    "LibTmux.Options",
+    "LibTmux.Pane",
+    "LibTmux.Program",
+    "LibTmux.Query",
+    "LibTmux.Query.Fields",
+    "LibTmux.Recovery",
+    "LibTmux.Server",
+    "LibTmux.Snapshot",
+    "LibTmux.Snapshot.Fixture",
+    "LibTmux.Value",
+    "LibTmux.Version"
+  ],
+  "origins": [
+    "LibTmux",
+    "LibTmux.Capabilities",
+    "LibTmux.Control",
+    "LibTmux.Creation",
+    "LibTmux.Environment",
+    "LibTmux.Error",
+    "LibTmux.Id",
+    "LibTmux.Options",
+    "LibTmux.Pane",
+    "LibTmux.Program",
+    "LibTmux.Query",
+    "LibTmux.Query.Fields",
+    "LibTmux.Recovery",
+    "LibTmux.Server",
+    "LibTmux.Snapshot",
+    "LibTmux.Snapshot.Fixture",
+    "LibTmux.Value",
+    "LibTmux.Version",
+    "LibTmux.Internal.Capture",
+    "LibTmux.Internal.Field",
+    "LibTmux.Internal.Graph",
+    "LibTmux.Internal.Query",
+    "LibTmux.Internal.Runtime",
+    "LibTmux.Internal.Scheduler",
+    "LibTmux.Internal.Scope",
+    "LibTmux.Internal.TmuxText",
+    "LibTmux.Internal.Mutation",
+    "LibTmux.Internal.Creation",
+    "LibTmux.Internal.Program",
+    "LibTmux.Internal.Command",
+    "LibTmux.Internal.OptionTable",
+    "LibTmux.Internal.Control",
+    "LibTmux.Internal.Capabilities",
+    "LibTmux.Internal.ControlEvent",
+    "LibTmux.Internal.Server.Core",
+    "LibTmux.Internal.Server.PaneOps",
+    "LibTmux.Internal.Server.Settings",
+    "LibTmux.Internal.Server.Wait",
+    "LibTmux.Internal.Version"
+  ],
+  "sourceFiles": [
+    {
+      "path": ".tool-versions",
+      "sha256": "13c8a19b336b86a161f4d5ea74347960e884e2c0887d399fe752d84eecfd35e7"
+    },
+    {
+      "path": "cabal.project",
+      "sha256": "88fa8e6f1cfaa78d58598cd24b074067cf15440477429d9b9a27f4ef3e07b9e8"
+    },
+    {
+      "path": "libtmux-haskell.cabal",
+      "sha256": "90da8cc0c7733a8b240eccff967b2104488eb1d555c20cd3b50adc394462df24"
+    },
+    {
+      "path": "src/LibTmux.hs",
+      "sha256": "9882aade67ec4e217d79d5d94a27471e3e1e4d1e9b4e9918a39d6e3f4e136168"
+    },
+    {
+      "path": "src/LibTmux/Capabilities.hs",
+      "sha256": "e38b8b25e0e9a114c46b5ca88e68800455dc17ddef741427d87629ff8757544d"
+    },
+    {
+      "path": "src/LibTmux/Control.hs",
+      "sha256": "742674c15ee853d553d9d28a76aafb4de27208e5278145214ba215e705f886bc"
+    },
+    {
+      "path": "src/LibTmux/Creation.hs",
+      "sha256": "7d983e3c1202c9effc58a2cd31fd0871266201d4ee059e123e817ee60cc8f3b6"
+    },
+    {
+      "path": "src/LibTmux/Environment.hs",
+      "sha256": "e81d9ff3b5835cc19f3bac63d65722cf416a0b07b2627ef1eecb8443be77ee50"
+    },
+    {
+      "path": "src/LibTmux/Error.hs",
+      "sha256": "94bd7fb69dc249f27d6555ec2035f21b7d918fe83933fba8e0378dae4a658c0d"
+    },
+    {
+      "path": "src/LibTmux/Id.hs",
+      "sha256": "3456edf88bf412e8769e5c96cc5d35b7b118ea3bd3786f167c9002f9804fb3b7"
+    },
+    {
+      "path": "src/LibTmux/Options.hs",
+      "sha256": "d995ff252ce53ce43ffb6caf9b4caac3dbbb0d3b1a51fe392e10d11f8bdab279"
+    },
+    {
+      "path": "src/LibTmux/Pane.hs",
+      "sha256": "95331ae03b4ded188633300720d95e2abe364223ff7d22c2def35d046da174d1"
+    },
+    {
+      "path": "src/LibTmux/Program.hs",
+      "sha256": "6e74b722134f7e5e34ebfdf95471ec6a5ac0048cad2472416d1ab0d5c3d151ce"
+    },
+    {
+      "path": "src/LibTmux/Query.hs",
+      "sha256": "dd11ef487f57928bc56accdb1e55aa20888e1f85f5497eb34027568c83511747"
+    },
+    {
+      "path": "src/LibTmux/Query/Fields.hs",
+      "sha256": "1c6e1d2d29b79bfff4574a9cfd02db7dbbf92fd1b3d44f1c3c4d7087973eacf5"
+    },
+    {
+      "path": "src/LibTmux/Recovery.hs",
+      "sha256": "21383f64e28d2d91706986af95b16a57501c966f389c10d9787f0f888c7f2ea0"
+    },
+    {
+      "path": "src/LibTmux/Server.hs",
+      "sha256": "cafa36e2702351e6707c4c8c20962ab1e6b583253a04ea2b729a84f0204ee653"
+    },
+    {
+      "path": "src/LibTmux/Snapshot.hs",
+      "sha256": "250231852138fa3055999bd78c1c6034e4826ad28237189136be0964f77be833"
+    },
+    {
+      "path": "src/LibTmux/Snapshot/Fixture.hs",
+      "sha256": "2b374e739dc7fbf4c4a4fb0fc1f363c282bbca9ed3319657ceea059120226fe2"
+    },
+    {
+      "path": "src/LibTmux/Value.hs",
+      "sha256": "549d2e7b00804afd99a03b9118b1b05b2cf8bcd39f31429fdbf5185fd55be143"
+    },
+    {
+      "path": "src/LibTmux/Version.hs",
+      "sha256": "9571812e12687eaf381b4e06dbebb03b85ff2d2dc6fabce2b2a3d0285ccad710"
+    },
+    {
+      "path": "internal/LibTmux/Internal/Capture.hs",
+      "sha256": "f57a663039cd0154e728d293322534954e96434a961be89ed032f7bbc1395c9c"
+    },
+    {
+      "path": "internal/LibTmux/Internal/Field.hs",
+      "sha256": "91afe52f66690dbc2803f2986734f31fde4b318a5ac4784264f00f096bfffa17"
+    },
+    {
+      "path": "internal/LibTmux/Internal/Graph.hs",
+      "sha256": "86aef99b4e7b206f20ca87de267367157388721ac94b31e5e408043bd993313e"
+    },
+    {
+      "path": "internal/LibTmux/Internal/Query.hs",
+      "sha256": "226e2ab2eef6abdcf610264fbd77e8052368459dab2d3b0c670162d5f88cbf16"
+    },
+    {
+      "path": "internal/LibTmux/Internal/Runtime.hs",
+      "sha256": "45581bf44536b79213e2834e1f13a8c10d6e12d8a435d7542ff85e08db1e6de2"
+    },
+    {
+      "path": "internal/LibTmux/Internal/Scheduler.hs",
+      "sha256": "d97dd8c431a84c41ab947baac096e757cf498ebb0747b0e311fa7a73eee927b1"
+    },
+    {
+      "path": "internal/LibTmux/Internal/Scope.hs",
+      "sha256": "7925539580ed7a9e8dada1147a08ecdd0874c858ffd5bf1ffb885c5b0842b19a"
+    },
+    {
+      "path": "internal/LibTmux/Internal/TmuxText.hs",
+      "sha256": "5c58645aa089c306cf68f69c4b209eba78f915320547c0d1b8bdfb003b086dd8"
+    },
+    {
+      "path": "internal/LibTmux/Internal/Mutation.hs",
+      "sha256": "5dd0b1fccbd9a0c7ab6a556b28cd2fbb58e7d78784e8df397f0deb74fc65db25"
+    },
+    {
+      "path": "internal/LibTmux/Internal/Creation.hs",
+      "sha256": "087f7ab6e5486a069d0900eb211888d03cb2d66875afc2e4b135e2ba638f3aff"
+    },
+    {
+      "path": "internal/LibTmux/Internal/Program.hs",
+      "sha256": "3a042dfe114c5463e379cd8fcd39e891ca367e3facd5826aa0aaf791d3ebca25"
+    },
+    {
+      "path": "internal/LibTmux/Internal/Command.hs",
+      "sha256": "6ebf1e62f60fab5d9c01ac69fd81dea5000b6fcc77f5c953886c533a5ad9d131"
+    },
+    {
+      "path": "internal/LibTmux/Internal/OptionTable.hs",
+      "sha256": "0d77fff57d7ea8682a1a0726fc90919fdd767c36f623ead6d8b2cfdab8a93401"
+    },
+    {
+      "path": "internal/LibTmux/Internal/Control.hs",
+      "sha256": "1dd6f69778dd629c69d46df3787418abf6c131db114667ff4f5ee416be362dae"
+    },
+    {
+      "path": "internal/LibTmux/Internal/Capabilities.hs",
+      "sha256": "b6eb9f0473442947b1adaa676f46ce0a02b942909aafa3a17585e73722fe0970"
+    },
+    {
+      "path": "internal/LibTmux/Internal/ControlEvent.hs",
+      "sha256": "3b2e8244a3c116684f56f4722864dd2e4ba46e903cf74b21f215f7163b2dedb6"
+    },
+    {
+      "path": "internal/LibTmux/Internal/Server/Core.hs",
+      "sha256": "1f50e99e46b135390f79e29136f07fe554f797cd2d891b691e24ee901b57be4e"
+    },
+    {
+      "path": "internal/LibTmux/Internal/Server/PaneOps.hs",
+      "sha256": "aad180cebe9090339d8bcb02e8cf78fe7caecf0ea107fdfb31bfcb54167c2dc5"
+    },
+    {
+      "path": "internal/LibTmux/Internal/Server/Settings.hs",
+      "sha256": "dac6358e9ce7fc81eb359e12caa5528edf185e528b508e07b69c0a69e91190d8"
+    },
+    {
+      "path": "internal/LibTmux/Internal/Server/Wait.hs",
+      "sha256": "dc0bdeb913dbf11a55c581bc4c8b31166c2c4c569fa368d869a9ff6a7da5e2c2"
+    },
+    {
+      "path": "internal/LibTmux/Internal/Version.hs",
+      "sha256": "d939e0778be00b9d1595c7487122a0716d86d610d2017ac410800e3b69ad56cd"
+    }
+  ],
+  "exporter": {
+    "build": {
+      "cabal": "3.18.2.0",
+      "compiler": "ghc-9.14.1",
+      "platform": "x86_64-linux",
+      "unit": "libtmux-haskell-0.0.1.0-inplace"
+    },
+    "interfaceStream": "stderr",
+    "name": "Haddock public interface export",
+    "nativeArtifacts": [
+      {
+        "path": "LibTmux-Capabilities.html",
+        "sha256": "b21784760a2927a723b1775dca3970fa033dd7ff7e636c747d6454dbc1e6fdae"
+      },
+      {
+        "path": "LibTmux-Control.html",
+        "sha256": "fa8070357c03ccd132a9d240aacc9ed4573b2391fb52d8098af57f2c922009bf"
+      },
+      {
+        "path": "LibTmux-Creation.html",
+        "sha256": "e0855c9f7a82cc3bba3336c9636d9184ba7636df86a7c4c325da5bbe99de1c7e"
+      },
+      {
+        "path": "LibTmux-Environment.html",
+        "sha256": "721f58660da27e8f16f9f805ef6335dc65e60ca0d39cd48d341f93ce97c9cbf6"
+      },
+      {
+        "path": "LibTmux-Error.html",
+        "sha256": "ceb48b8216cf20b3542be9b07383739df682d5d9229600c0793bcbfd41dae771"
+      },
+      {
+        "path": "LibTmux-Id.html",
+        "sha256": "3c112e634fbda376e1acdcc2dbe57170830b72d2a17d7a330e5de6ffd1fa92d7"
+      },
+      {
+        "path": "LibTmux-Options.html",
+        "sha256": "634526d87ca34bb5e6a121f87f4752e81c9227acfe320d7e5f331784ce0b5f81"
+      },
+      {
+        "path": "LibTmux-Pane.html",
+        "sha256": "fe34c657313838e299327643312e4b6a42f1ce5ee82553dac5532c26f8b7f91a"
+      },
+      {
+        "path": "LibTmux-Program.html",
+        "sha256": "12441b50e062eb5f80720c83c9b61d71bf4841b984acf6ba9aad06aa43fd5c91"
+      },
+      {
+        "path": "LibTmux-Query-Fields.html",
+        "sha256": "9a9bc3a231e8e72a9ece7a85d74b534160a5a75cf4250ab6deaf0322f4be7803"
+      },
+      {
+        "path": "LibTmux-Query.html",
+        "sha256": "64213c069279f55b7cb1ddd7646034d021e0e33b759df59808c1aac79bb81a1e"
+      },
+      {
+        "path": "LibTmux-Recovery.html",
+        "sha256": "42e5a39d045482f39a5cf40e0f85ceb9b94fe7857271ca4dfde07d9e0e9e76ed"
+      },
+      {
+        "path": "LibTmux-Server.html",
+        "sha256": "16475ff954d9d27a676d945d8d4f786d2dd51fc23b0e8b6fd70bda8e218a4c7b"
+      },
+      {
+        "path": "LibTmux-Snapshot-Fixture.html",
+        "sha256": "f1c5814511393b316663c88576b6d9b7f7e173dffdf2195fbfbd9c0a6e9fce94"
+      },
+      {
+        "path": "LibTmux-Snapshot.html",
+        "sha256": "9ac2f6a91a769c24be0950d2e379b7d44cb23184c509f461282a8789d126b74d"
+      },
+      {
+        "path": "LibTmux-Value.html",
+        "sha256": "8afbaeb9c449f2c26be081eca4ea8b43c524381de8fb0c69bf350f5738633a78"
+      },
+      {
+        "path": "LibTmux-Version.html",
+        "sha256": "1a8d62db0ed5962bcdbefde952a330df24da2b19b70d2853acc64e43c24aa17f"
+      },
+      {
+        "path": "LibTmux.html",
+        "sha256": "135a5a52ac2eb0195a6e0843b6f25c994e27c636a82d37e59f2548eed5ccd1fb"
+      },
+      {
+        "path": "interface.haddock",
+        "sha256": "bbc2e6ff1a3ebdc9421216007543482d596d045d98c96f50822a676b7ba9c942"
+      },
+      {
+        "path": "interface.json",
+        "sha256": "b2a96ab5c32a6dc3b7af81939ca208568f9928fa961f3091567aa541e6ad9b95"
+      },
+      {
+        "path": "src/LibTmux.Capabilities.html",
+        "sha256": "b91adf61cb07d21893addef3002fae77c7089d308b337324ebcc6406a3fd3107"
+      },
+      {
+        "path": "src/LibTmux.Control.html",
+        "sha256": "1332d7607ec1ca5d40f48c6af0b1e6ec1a1841ef81009a3e0c837b4ed4c456c2"
+      },
+      {
+        "path": "src/LibTmux.Creation.html",
+        "sha256": "81152152190c03f6a489b3477c4f4743845a7f88c3d16ea2e968239a4cc98d3e"
+      },
+      {
+        "path": "src/LibTmux.Environment.html",
+        "sha256": "1f83aa9cca3c630b7a824135375a25f1dee83ea5418e0789131ffdb7ad7ddfa4"
+      },
+      {
+        "path": "src/LibTmux.Error.html",
+        "sha256": "567e1e9fc03fddcbd40b89b79a70899ee4b4df87dd91af586d68e64e104e1c1f"
+      },
+      {
+        "path": "src/LibTmux.Id.html",
+        "sha256": "785f6b4b3e12164ed6ad0212890b922a163d7d37e9423f03dd0b9156ddf0d01f"
+      },
+      {
+        "path": "src/LibTmux.Internal.Capabilities.html",
+        "sha256": "1fc6398877208fc25a694fc8d37da905b67184c5bcd7683b51d6ddb31d3f78fe"
+      },
+      {
+        "path": "src/LibTmux.Internal.Capture.html",
+        "sha256": "360abd46ae809b0b0122de444744dec0c4395e1a0cb0c71d9712e2637f100733"
+      },
+      {
+        "path": "src/LibTmux.Internal.Command.html",
+        "sha256": "58a4963da29fc05649211e456ac737c2a02a0f88d56788738a9b27b4c23ff381"
+      },
+      {
+        "path": "src/LibTmux.Internal.Control.html",
+        "sha256": "435eda8669dba3e06207ab095de25a4e16c12ad8178822393665e5818ab345d4"
+      },
+      {
+        "path": "src/LibTmux.Internal.ControlEvent.html",
+        "sha256": "c7064597c127924a6759025119ebb37d541700b4827220ce346e525d3e7f9c26"
+      },
+      {
+        "path": "src/LibTmux.Internal.Creation.html",
+        "sha256": "38b5822b72344cb84a034486d38943d52f434e3edd6ea8a0a153f85ec8e90a34"
+      },
+      {
+        "path": "src/LibTmux.Internal.Field.html",
+        "sha256": "e5e3ab06cc7045ca91d095ba801bc14ad18d13eba966ccbf8580945e0a8640a7"
+      },
+      {
+        "path": "src/LibTmux.Internal.Graph.html",
+        "sha256": "e54c10a47b443953594c6626179297c4274681935f389c126cc8df4772eb2f5b"
+      },
+      {
+        "path": "src/LibTmux.Internal.Mutation.html",
+        "sha256": "8701d43694a1c487f23a472e668a9d57b04d77eb96c70c3e0b2d2cc3fcff464b"
+      },
+      {
+        "path": "src/LibTmux.Internal.OptionTable.html",
+        "sha256": "35fa021d18d160d4b07c1a4937e56cb1629ec23d5384358d91d646d97239122b"
+      },
+      {
+        "path": "src/LibTmux.Internal.Program.html",
+        "sha256": "28142098d8d1fb67878c06e4be976bdd69eadad9d48fce5c79ab7990524912eb"
+      },
+      {
+        "path": "src/LibTmux.Internal.Query.html",
+        "sha256": "409d6cc57ac35a1641927e923dc47fc0822424852d755db7cf3a03c8bd45d274"
+      },
+      {
+        "path": "src/LibTmux.Internal.Runtime.html",
+        "sha256": "d3b442198842aa192b7c9e2fd89690229c6c2a8870ec7f7d71640192010aeeb5"
+      },
+      {
+        "path": "src/LibTmux.Internal.Scheduler.html",
+        "sha256": "4b5abc65bfe4928b1e8024c0695718be6434ace4eb28cc57975da5e97ad7b033"
+      },
+      {
+        "path": "src/LibTmux.Internal.Scope.html",
+        "sha256": "4eb293364e53149c6e68dfc493202b763d2417453841455d0cfb088adc0ec2d7"
+      },
+      {
+        "path": "src/LibTmux.Internal.Server.Core.html",
+        "sha256": "e43ad1d083f40deef7f92ac567d23e615d6779fddb487c1b685c4fccd9d91793"
+      },
+      {
+        "path": "src/LibTmux.Internal.Server.PaneOps.html",
+        "sha256": "21da0c9f499eec1cd4433c6df3a8f3ae252cfadcae0e25755263b27dfc684b6e"
+      },
+      {
+        "path": "src/LibTmux.Internal.Server.Settings.html",
+        "sha256": "e7dfd4c6a72d98ffa06126855e07e7c086198248e69c4724ac407dc7da04c532"
+      },
+      {
+        "path": "src/LibTmux.Internal.Server.Wait.html",
+        "sha256": "907310c0649964bc3518500641d1b09796cffc8f8d1fed74ec26c8a4f6bf942a"
+      },
+      {
+        "path": "src/LibTmux.Internal.TmuxText.html",
+        "sha256": "866eb1de87c7887dfe2c1e70a41dca3573d35fd039ee3d1d67540280e3f2cad9"
+      },
+      {
+        "path": "src/LibTmux.Internal.Version.html",
+        "sha256": "2b8b46fb8b8cdef23c481c66f0b58c6423c86f57e5f886dc23e7cf6e466a7f4b"
+      },
+      {
+        "path": "src/LibTmux.Options.html",
+        "sha256": "c503da6a4fdeb8c9da85cecacbbe949b83129e74dc26bd81741d72e0575a3870"
+      },
+      {
+        "path": "src/LibTmux.Pane.html",
+        "sha256": "9d9de9da9d88aa66bb68001106eb3d17fc05aaf8f9f249d12d7bf7ed91e6bb57"
+      },
+      {
+        "path": "src/LibTmux.Program.html",
+        "sha256": "1f39df08f18dbceac29808ef2ccbb4b91551a45f80533281eb7febfd8e3ed305"
+      },
+      {
+        "path": "src/LibTmux.Query.Fields.html",
+        "sha256": "6596118ff3179a64d8fbae86260e3943e2e9d79b970210ce239f74d244758585"
+      },
+      {
+        "path": "src/LibTmux.Query.html",
+        "sha256": "9d65cd718671a7ee76572707e46578b0d5979f19ae86e7ff0b2b007bf8163fb6"
+      },
+      {
+        "path": "src/LibTmux.Recovery.html",
+        "sha256": "fc28ff90824a4641e011f2d03149bf20b5aecc903633bd1ce444273c66243b36"
+      },
+      {
+        "path": "src/LibTmux.Server.html",
+        "sha256": "256dc8ddaa458ac9d3ae4415ea8bdd1d3f3bb041ba50b7595bd5ddf20e71b99a"
+      },
+      {
+        "path": "src/LibTmux.Snapshot.Fixture.html",
+        "sha256": "99497b164caf2d77809602a6a001429ac3e8ce352c767ffa2f1272440da42d7f"
+      },
+      {
+        "path": "src/LibTmux.Snapshot.html",
+        "sha256": "4ef23a50beecd4c1c35e0c6a165a47c858ddfe57ffb8338c4aed2f0b64be5bed"
+      },
+      {
+        "path": "src/LibTmux.Value.html",
+        "sha256": "b5f9cb7211566a6dc479789ec9ecffa7373f4da2699359e543a20a03e61052a8"
+      },
+      {
+        "path": "src/LibTmux.Version.html",
+        "sha256": "e400878e31450f5bbb6e9342130e0fd66bd6971dfebf6e3555a43b43359200b7"
+      },
+      {
+        "path": "src/LibTmux.html",
+        "sha256": "2ea4635e60eb9e95a0163bc618f88c8c1371027f3a10cf00bbb494f03ebd523c"
+      }
+    ],
+    "path": "packages/api-model/scripts/export-haskell.py",
+    "repository": "libtmux/docs",
+    "revision": "b27a5948ae513255ec7b50ae20bc4fda76202fcb",
+    "sha256": "7665daaa92cce94544f200978b7b0d8371b982e0f6276f1e1b4bf340479663ea",
+    "version": 12
+  }
+}
