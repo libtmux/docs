@@ -12,8 +12,9 @@ tableOfContents: true
 
 `Pane.CaptureAsync` reads visible pane lines. The complete program passes a
 cancellation token, compares whole lines and bounds its waits with a
-[`CancellationTokenSource`](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtokensource?view=net-10.0). Its `OwnedServerScope` owns the private server and
-is disposed with `await using`.
+[`CancellationTokenSource`](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtokensource?view=net-10.0). Its `OwnedServerScope` owns the private server. The
+`finally` block disposes it; if tmux cannot be stopped, the program keeps
+the server's directory and throws that error together with any earlier failure.
 
 ## Run the complete program
 

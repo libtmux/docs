@@ -148,25 +148,26 @@
     {
       "port": "csharp",
       "language": "csharp",
-      "sourceRevision": "8d47af7d89638ad267528ac56897cec67df597f7",
+      "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
       "sourceRepository": "libtmux/libtmux-dotnet",
       "files": [
         {
           "name": "Program.cs",
-          "sha256": "35403baf712e2a7c0be1edea7e7d33942d5003213c02767ed926c9fee66ea67d"
+          "sha256": "9f5a4ca365f2641447ed88bdf09a260fb0812e7dac05f44d03010f5c4ccad281"
         },
         {
           "name": "Capture.csproj",
-          "sha256": "606ee1d6da184663df6dbd0a8cd9df1810e9a52a32b8427f3053115b23965dd2"
+          "sha256": "4dda5c904439c84fc35bfee58bb997a59b7f20594c1e7253e0a0c6610277994f"
         }
       ],
       "toolchain": [
-        ".NET SDK 10.0.403",
-        "LibTmux 0.1.1"
+        ".NET SDK 10.0.405",
+        "LibTmux 0.5.0"
       ],
       "tmux": [
         "3.3a",
-        "3.7c"
+        "3.7c",
+        "3.8a"
       ],
       "page": "ports/csharp/examples/capture-pane-output",
       "shellRecipe": [
