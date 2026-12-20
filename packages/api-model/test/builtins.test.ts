@@ -89,6 +89,43 @@ describe('C++ standard references', () => {
     expect(new SymbolIndex([], () => '#', 'ts').linkType('nodiscard')[0].help).toBeUndefined()
     for (const name of ['std::invented', 'std::chrono::invented', 'std::filesystem::invented']) expect(index.resolve(name)).toBeUndefined()
   })
+
+  it('reads the parameter names a std::function type spells as names, and still links the types beside them', () => {
+    const index = new SymbolIndex(model.symbols, (symbol) => `#${symbol.id}`, 'cxx')
+    for (const [member, names] of [
+      ['sent', ['pane_id']], ['input_pending', ['pane_id']], ['observe_control_client', ['pid']], ['on_progress', ['elapsed', 'path']],
+    ] as const) {
+      const symbol = model.symbols.find((symbol) => symbol.id === `libtmux::WaitHooks::${member}`)!
+      const spans = index.linkType(symbol.type!, symbol)
+      expect(spans.map((span) => span.text).join('')).toBe(symbol.type)
+      expect(spans.filter((span) => span.declaration).map((span) => span.text), member).toEqual(names)
+      for (const name of names) expect(spans.find((span) => span.text === name), `${member} ${name}`).toEqual({ text: name, declaration: true })
+    }
+    const progress = index.linkType('std::function<void(std::chrono::milliseconds elapsed, WaitPath path)>')
+    expect(progress.find((span) => span.text === 'WaitPath')?.link?.href).toBe('#libtmux::WaitPath')
+    expect(progress.find((span) => span.text === 'std::chrono::milliseconds')?.link?.href).toBe('https://en.cppreference.com/cpp/chrono/duration')
+    // An unnamed parameter's last word is its type, whatever precedes it.
+    for (const annotation of ['std::function<void(unsigned char)>', 'std::function<bool(const Entity &)>',
+      'std::function<bool(std::string_view)>', 'std::function<void(const WaitPath)>', 'std::function<void(struct Pane)>',
+      'std::function<void(Pane const)>', 'std::function<Signature>']) {
+      expect(index.linkType(annotation).some((span) => span.declaration), annotation).toBe(false)
+    }
+    // A name after a keyword type is still a name, so a member it shares a spelling with is not linked.
+    const pane = model.symbols.find((symbol) => symbol.id === 'libtmux::Pane')!
+    for (const [annotation, name] of [
+      ['std::function<void(int count)>', 'count'], ['std::function<void(int id)>', 'id'], ['std::function<void(bool options)>', 'options'],
+      ['std::function<void(unsigned long count)>', 'count'], ['std::function<void(Pane const pane)>', 'pane'],
+    ] as const) {
+      const spans = index.linkType(annotation, pane)
+      expect(spans.filter((span) => span.declaration), annotation).toEqual([{ text: name, declaration: true }])
+    }
+    const sent = model.symbols.find((symbol) => symbol.id === 'libtmux::WaitHooks::sent')!
+    expect(index.linkType('std::function<void(int buffers)>', sent).find((span) => span.text === 'buffers')).toEqual({ text: 'buffers', declaration: true })
+    // A callback a callback is given is named too, and the types inside it still link.
+    const nested = index.linkType('std::function<void(std::function<void(Pane pane)> callback)>', sent)
+    expect(nested.filter((span) => span.declaration).map((span) => span.text)).toEqual(['pane', 'callback'])
+    expect(nested.find((span) => span.text === 'Pane')?.link?.href).toBe('#libtmux::Pane')
+  })
 })
 
 describe('standard types in product signatures', () => {
