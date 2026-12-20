@@ -26,7 +26,7 @@ export const PORT_FLOORS = [
   {
     path: 'site/src/content/docs/ports/py/',
     version: '3.2a',
-    why: 'libtmux declares TMUX_MIN_VERSION 3.2a and libtmux-mcp documents >= 3.2a; tmuxp depends on libtmux, so its pages state 3.2a too',
+    why: 'libtmux-mcp documents >= 3.2a, and tmuxp 1.74.0 depends on libtmux ~=0.61.0, whose TMUX_MIN_VERSION is 3.2a, so their pages state 3.2a',
   },
   {
     path: 'site/src/content/docs/ports/elixir/',
@@ -45,6 +45,16 @@ export const PORT_FLOORS = [
  * covers.
  */
 export const OTHER_FLOORS = [
+  {
+    path: 'site/src/content/docs/ports/py/examples/capture-pane-output.md',
+    version: '3.3a',
+    why: 'the capture program installs libtmux 0.70.0, whose TMUX_MIN_VERSION is 3.3a',
+  },
+  {
+    path: 'site/src/content/docs/ports/py/guides/attaching-to-tmux.md',
+    version: '3.3a',
+    why: 'the attach program installs libtmux 0.70.0, whose TMUX_MIN_VERSION is 3.3a',
+  },
   {
     path: 'packages/api-model/src/languages/lean-concepts.ts',
     version: '3.7',
@@ -79,7 +89,7 @@ export const OTHER_FLOORS = [
     path: 'site/src/content/_workspace-shared/workspace/guides/installation.md',
     version: '3.2a',
     near: /tmuxp/,
-    why: 'the tmuxp paragraph; tmuxp depends on libtmux~=0.62.0, whose TMUX_MIN_VERSION is 3.2a, although its own README, quickstart and plugin.py say 3.2',
+    why: 'the tmuxp paragraph; tmuxp 1.74.0, which the workspace pages document, depends on libtmux ~=0.61.0, whose TMUX_MIN_VERSION is 3.2a, although its own README, quickstart and plugin.py say 3.2',
   },
   {
     path: 'site/src/data/home-examples.json',

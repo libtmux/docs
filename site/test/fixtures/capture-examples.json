@@ -5,7 +5,7 @@
     {
       "port": "py",
       "language": "python",
-      "sourceRevision": "9fdd083a8181a827889337b63cd4e6daea661a8c",
+      "sourceRevision": "458a4ef757b900b9891674a456e3184456540ee8",
       "sourceRepository": "tmux-python/libtmux",
       "files": [
         {
@@ -14,14 +14,18 @@
         }
       ],
       "toolchain": [
-        "Python 3.14.6"
+        "Python 3.14.6",
+        "uv 0.12.0",
+        "libtmux 0.70.0"
       ],
       "tmux": [
+        "3.3a",
+        "3.4",
         "3.7c"
       ],
       "page": "ports/py/examples/capture-pane-output",
       "shellRecipe": [
-        "uv run \\\n    --with 'libtmux @ git+https://github.com/tmux-python/libtmux@9fdd083a8181a827889337b63cd4e6daea661a8c' \\\n    capture.py"
+        "uv run --with 'libtmux==0.70.0' capture.py"
       ]
     },
     {

@@ -5,24 +5,27 @@
     {
       "port": "py",
       "language": "python",
-      "sourceRevision": "9fdd083a8181a827889337b63cd4e6daea661a8c",
+      "sourceRevision": "458a4ef757b900b9891674a456e3184456540ee8",
       "sourceRepository": "tmux-python/libtmux",
       "toolchain": [
-        "Python 3.14.6"
+        "Python 3.14.6",
+        "uv 0.12.0",
+        "libtmux 0.70.0"
       ],
       "page": "ports/py/guides/attaching-to-tmux",
       "shellRecipe": [
-        "uv run \\\n    --with 'libtmux @ git+https://github.com/tmux-python/libtmux@9fdd083a8181a827889337b63cd4e6daea661a8c' \\\n    connect.py"
+        "uv run --with 'libtmux==0.70.0' connect.py"
       ],
       "expectedOutput": "work",
       "files": [
         {
           "name": "connect.py",
-          "sha256": "cf042c4fccd54ba6b380a3ec704072b1cfc06a21418608f3a3917af1830f294b"
+          "sha256": "08539ad20eb8b180ea3b6bc10c1c73a3e220b06af37d74fe3e3d94aee5c77390"
         }
       ],
       "tmux": [
-        "3.2a",
+        "3.3a",
+        "3.4",
         "3.7c"
       ]
     },
