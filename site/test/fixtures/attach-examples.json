@@ -209,21 +209,21 @@
     {
       "port": "swift",
       "language": "swift",
-      "sourceRevision": "254f8b2be7eb60cacc3ffcb3ea8e456784f582df",
+      "sourceRevision": "e28b31d25dd9f3efcb7536de7930414f29b36e10",
       "sourceRepository": "libtmux/libtmux-swift",
       "toolchain": [
         "Swift 6.2.4"
       ],
       "page": "ports/swift/guides/attaching-to-tmux",
       "shellRecipe": [
-        "git clone https://github.com/libtmux/libtmux-swift libtmux-source &&\n  git -C libtmux-source checkout 254f8b2be7eb60cacc3ffcb3ea8e456784f582df &&\n  swift run --jobs 2 Connect"
+        "git clone \\\n    --depth=1 \\\n    --branch 0.1.1 \\\n    https://github.com/libtmux/libtmux-swift libtmux-source &&\n  swift run --jobs 2 Connect"
       ],
       "expectedOutput": "work",
       "files": [
         {
           "name": "Connect.swift",
           "path": "Sources/Connect/Connect.swift",
-          "sha256": "ea4c58db803bfea275a8f5716765e931b2a949c43229d6704382ff7b8a7cdf42"
+          "sha256": "b3717ed11632af23568342fdb90709d92ddbe58ca5ec72c0a52c10161eadf444"
         },
         {
           "name": "Package.swift",

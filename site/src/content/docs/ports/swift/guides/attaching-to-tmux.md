@@ -11,8 +11,9 @@ tableOfContents: true
 ---
 
 Connect a `Server` to an explicit socket and find the existing `work` session.
-The program prints its name and leaves the tmux server running. It reports an
-error if the connection fails or the session is absent.
+The program prints its name and leaves the tmux server running. If no server
+answers on the socket or the server has no `work` session, `main` throws. Swift
+reports the thrown error as a fatal error and stops the process with a trap.
 
 This controls tmux from your program. To open a session in your terminal, use
 `tmux attach-session`; the [shared guide](../../../../tmux/guides/attaching-to-tmux/) covers
@@ -54,7 +55,7 @@ struct Connect {
 
     static func findWork(socket: String) async throws {
         let server = try Server(socketPath: socket)
-        guard try await server.hasSession("=work") else {
+        guard try await server.hasSession("work") else {
             throw ConnectError.failed("The work session does not exist")
         }
         print("work")
@@ -130,11 +131,14 @@ let package = Package(
 )
 ```
 
-Fetch the verified library revision, build, and run:
+Fetch the library's [0.1.1 release](https://github.com/libtmux/libtmux-swift/tree/e28b31d25dd9f3efcb7536de7930414f29b36e10),
+build, and run:
 
 ```console
-$ git clone https://github.com/libtmux/libtmux-swift libtmux-source &&
-  git -C libtmux-source checkout 254f8b2be7eb60cacc3ffcb3ea8e456784f582df &&
+$ git clone \
+    --depth=1 \
+    --branch 0.1.1 \
+    https://github.com/libtmux/libtmux-swift libtmux-source &&
   swift run --jobs 2 Connect
 ```
 

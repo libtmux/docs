@@ -201,7 +201,7 @@
     {
       "port": "swift",
       "language": "swift",
-      "sourceRevision": "254f8b2be7eb60cacc3ffcb3ea8e456784f582df",
+      "sourceRevision": "e28b31d25dd9f3efcb7536de7930414f29b36e10",
       "sourceRepository": "libtmux/libtmux-swift",
       "files": [
         {
@@ -218,12 +218,12 @@
         "Swift 6.2.4"
       ],
       "tmux": [
-        "3.2a",
+        "3.3a",
         "3.7c"
       ],
       "page": "ports/swift/examples/capture-pane-output",
       "shellRecipe": [
-        "git clone https://github.com/libtmux/libtmux-swift libtmux-source &&\n  git -C libtmux-source checkout 254f8b2be7eb60cacc3ffcb3ea8e456784f582df &&\n  swift run --jobs 2 Capture"
+        "git clone \\\n    --depth=1 \\\n    --branch 0.1.1 \\\n    https://github.com/libtmux/libtmux-swift libtmux-source &&\n  swift run --jobs 2 Capture"
       ]
     },
     {
