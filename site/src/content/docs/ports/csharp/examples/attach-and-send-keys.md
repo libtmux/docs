@@ -17,7 +17,9 @@ see [Attaching to tmux](/guides/attaching-to-tmux/).
 The program creates a private tmux server with its own socket, so it never
 touches a server you already run. It stops that server before it exits. If
 tmux cannot be stopped, the program keeps the server's directory, prints its
-location, and throws that error together with any earlier failure.
+location, and throws that error together with any earlier failure. From tmux
+3.7, a server that has stopped responding
+[holds disposal until it exits](../../concepts/transports/#if-the-server-stops-responding).
 [Setup and run](#setup-and-run) lists what to install.
 
 ```csharp title="Program.cs"

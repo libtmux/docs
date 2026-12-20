@@ -247,6 +247,8 @@ The program attempts both cleanups and reports their failures alongside any
 request error. It removes the temporary directory only after owned-server
 cleanup succeeds. If ownership was not established or server cleanup fails,
 it prints the retained directory for inspection.
+From tmux 3.7, a server that has stopped responding
+[holds disposal until it exits](../../../concepts/transports/#if-the-server-stops-responding).
 
 The [connection guide](../../guides/) covers connecting to an existing server.
 The [tool reference](../../tools/list_sessions/) describes the session fields,

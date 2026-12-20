@@ -548,6 +548,45 @@
       "verificationScope": "Each displayed program runs independently with its displayed project and published library. Native checks cover assertions, stdout and cleanup."
     },
     {
+      "port": "csharp",
+      "page": "ports/csharp/concepts/transports",
+      "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+      "runtime": ".NET SDK 10.0.405; LibTmux 0.5.0",
+      "tmuxVersions": [
+        "3.3a",
+        "3.7c",
+        "3.8a"
+      ],
+      "files": [
+        {
+          "name": "Transports.csproj",
+          "sha256": "4dda5c904439c84fc35bfee58bb997a59b7f20594c1e7253e0a0c6610277994f"
+        },
+        {
+          "name": "Program.cs",
+          "sha256": "5b80fadbcd25d96fc90adeb94dcea803912e82015867ae0705f5ecc089eb32da"
+        }
+      ],
+      "shellRecipe": [
+        "dotnet build Transports.csproj --maxcpucount:1 &&\n  dotnet run --project Transports.csproj --no-build",
+        "tmux -L protocol new-session -d",
+        "printf 'list-sessions\\n' | tmux -L protocol -C attach-session",
+        "tmux -L protocol kill-server"
+      ],
+      "expectedOutputs": [
+        [
+          "work %0: hello",
+          "clients listed: 0"
+        ],
+        [],
+        [
+          "%exit"
+        ],
+        []
+      ],
+      "verificationScope": "The displayed program runs with its displayed project and published library on a private socket. Native checks cover stdout and owned cleanup on tmux 3.3a, where every command runs as its own process, and on 3.7c and 3.8a, where the shared control client carries the reads and send-keys. The control-protocol commands then start, query and stop the runner's private protocol server, which no other client uses; the page asks readers to run them on tmux 3.7 or newer."
+    },
+    {
       "port": "go",
       "page": "ports/go/concepts/server-session-window-pane",
       "sourceRevision": "0bcfcf8e4bb6b7d387cfc237e01e4dcb48ae0358",

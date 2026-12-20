@@ -122,6 +122,8 @@ both fail, the program throws both errors together. Its unique socket and empty
 tmux configuration keep the example separate from an existing server. The
 deadline bounds construction; disposal takes no token and gives its stop five
 seconds.
+From tmux 3.7, a server that has stopped responding
+[holds disposal until it exits](../../../concepts/transports/#if-the-server-stops-responding).
 
 `BuildAsync` returns after creating the workspace and sending its commands.
 That does not establish completion of programs running in the panes. A build

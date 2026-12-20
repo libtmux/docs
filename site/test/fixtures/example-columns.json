@@ -2,7 +2,6 @@
   "guides/capturing-output.md": 1,
   "meta/intersphinx.md": 1,
   "meta/intersphinx/examples.mdx": 16,
-  "ports/csharp/concepts/transports.md": 1,
   "ports/csharp/concepts/workspaces.md": 3,
   "ports/csharp/examples/capture-pane-output.md": 1,
   "ports/csharp/mcp/examples/inspect-sessions.md": 5,

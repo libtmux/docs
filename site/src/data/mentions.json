@@ -619,6 +619,13 @@
   {
    "port": "csharp",
    "symbol": "LibTmux.LibTmuxException",
+   "page": "/csharp/latest/concepts/transports/",
+   "title": "Control mode vs one-shot",
+   "section": "concepts"
+  },
+  {
+   "port": "csharp",
+   "symbol": "LibTmux.LibTmuxException",
    "page": "/csharp/latest/topics/errors-and-exceptions/",
    "title": "Errors and exceptions",
    "section": "topics"
@@ -643,6 +650,13 @@
    "page": "/csharp/latest/mcp/reference/",
    "title": "C# MCP API",
    "section": "ports"
+  },
+  {
+   "port": "csharp",
+   "symbol": "LibTmux.OwnedServerScope",
+   "page": "/csharp/latest/concepts/transports/",
+   "title": "Control mode vs one-shot",
+   "section": "concepts"
   },
   {
    "port": "csharp",
@@ -919,10 +933,24 @@
   },
   {
    "port": "csharp",
+   "symbol": "LibTmux.Server.ExecuteCommandAsync",
+   "page": "/csharp/latest/concepts/transports/",
+   "title": "Control mode vs one-shot",
+   "section": "concepts"
+  },
+  {
+   "port": "csharp",
    "symbol": "LibTmux.Server.FromEnvironment",
    "page": "/csharp/latest/topics/environment/",
    "title": "Environment",
    "section": "topics"
+  },
+  {
+   "port": "csharp",
+   "symbol": "LibTmux.Server.GetClientsAsync",
+   "page": "/csharp/latest/concepts/transports/",
+   "title": "Control mode vs one-shot",
+   "section": "concepts"
   },
   {
    "port": "csharp",
@@ -982,6 +1010,13 @@
   },
   {
    "port": "csharp",
+   "symbol": "LibTmux.ServerConnectionOptions.ChildEnvironment",
+   "page": "/csharp/latest/concepts/transports/",
+   "title": "Control mode vs one-shot",
+   "section": "concepts"
+  },
+  {
+   "port": "csharp",
    "symbol": "LibTmux.Session",
    "page": "/csharp/latest/concepts/server-session-window-pane/",
    "title": "Server, session, window, pane",
@@ -1021,6 +1056,13 @@
    "page": "/csharp/latest/topics/traversal/",
    "title": "Traversal",
    "section": "topics"
+  },
+  {
+   "port": "csharp",
+   "symbol": "LibTmux.Session.Attached",
+   "page": "/csharp/latest/concepts/transports/",
+   "title": "Control mode vs one-shot",
+   "section": "concepts"
   },
   {
    "port": "csharp",
@@ -1343,6 +1385,13 @@
    "page": "/csharp/latest/topics/errors-and-exceptions/",
    "title": "Errors and exceptions",
    "section": "topics"
+  },
+  {
+   "port": "csharp",
+   "symbol": "LibTmux.TmuxVersionTooLowException",
+   "page": "/csharp/latest/concepts/transports/",
+   "title": "Control mode vs one-shot",
+   "section": "concepts"
   },
   {
    "port": "csharp",
@@ -28370,7 +28419,7 @@
    "port": "csharp",
    "text": "Attach.csproj",
    "page": "/csharp/latest/examples/attach-and-send-keys/",
-   "line": 115,
+   "line": 117,
    "why": "not defined in the stated port"
   },
   {

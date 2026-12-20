@@ -145,6 +145,18 @@ export const OTHER_FLOORS = [
     why: 'the control-mode program; libtmux 0.1.2 refuses managed control acquisition below tmux 3.7',
   },
   {
+    path: 'site/src/content/docs/ports/csharp/concepts/transports.md',
+    version: '3.7',
+    near: /control client that LibTmux manages needs tmux 3\.7/,
+    why: 'EnterControlModeAsync; LibTmux 0.1.2 and 0.5.0 throw TmuxVersionTooLowException for a library-managed control client below tmux 3.7',
+  },
+  {
+    path: 'site/src/content/docs/ports/csharp/concepts/transports.md',
+    version: '3.7',
+    near: /still identifying itself to the server/,
+    why: 'a control client attached by hand; before tmux 3.7 a notification that fires while a control client identifies itself crashes the server (tmux e5a2a25fa, issue 4980), which is why LibTmux 0.5.0 keeps its own control clients off older servers',
+  },
+  {
     path: 'site/src/content/docs/ports/fsharp/concepts/transports.md',
     version: '3.7',
     near: /control connection program/,
