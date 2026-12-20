@@ -24,7 +24,8 @@ $ mkdir go-workspace-example && cd go-workspace-example
 ```
 
 Create the module file. It requires the published core and workspace
-modules at `v0.1.0`; the indirect YAML dependency is what `go mod tidy` resolves:
+modules at `v0.2.0`; the indirect YAML dependency is what `go mod tidy`
+resolves:
 
 ```gomod title="go.mod"
 module example.com/workspace
@@ -32,11 +33,11 @@ module example.com/workspace
 go 1.26.0
 
 require (
-	github.com/libtmux/libtmux-go v0.1.0
-	github.com/libtmux/libtmux-go/workspace v0.1.0
+	github.com/libtmux/libtmux-go v0.2.0
+	github.com/libtmux/libtmux-go/workspace v0.2.0
 )
 
-require go.yaml.in/yaml/v3 v3.0.5 // indirect
+require go.yaml.in/yaml/v3 v3.0.6 // indirect
 ```
 
 Create the workspace file in the same directory:
@@ -137,14 +138,17 @@ func run() (err error) {
 }
 ```
 
-`Build` opens a control connection for construction, closes it, and returns a
-session handle that can be used for later operations. Pane commands may still
-be running when the build returns. Check the application itself for readiness.
+Below tmux 3.7, `Build` runs each step as a subprocess. Otherwise, it opens a
+control connection for construction and closes it before returning. Either
+way, it returns a session handle that can be used for later operations. Pane
+commands may still be running when the build returns. Check the application
+itself for readiness.
 
-For an application that already owns a connection, use
-`Workspace.InitialSessionRequest` to create the initial session, then pass it
-to `BuildInto`. That function populates the supplied session and leaves
-connection ownership with the caller.
+For an application that already owns the session, use
+`Workspace.InitialSessionRequest` to create it, then pass it to `BuildInto`.
+That function populates the supplied session through the session's own
+transport and opens no connection, so a connection the caller opened stays the
+caller's to close.
 
 ## Verification
 
@@ -177,5 +181,5 @@ selected server and choose when to stop it.
 <a id="where-this-comes-from"></a>
 <a id="source-inclusion"></a>
 
-[Builder source](https://github.com/libtmux/libtmux-go/blob/59aed98c06984e2f8613fd1df6ec8943f5f1eed3/workspace/builder.go);
-[configuration source](https://github.com/libtmux/libtmux-go/blob/59aed98c06984e2f8613fd1df6ec8943f5f1eed3/workspace/workspace.go).
+[Builder source](https://github.com/libtmux/libtmux-go/blob/735dce45386e2c4c01d82c43514e7cf08ef287ac/workspace/builder.go);
+[configuration source](https://github.com/libtmux/libtmux-go/blob/735dce45386e2c4c01d82c43514e7cf08ef287ac/workspace/workspace.go).
