@@ -306,7 +306,12 @@
         "mkdir ruby-mcp-client && cd ruby-mcp-client",
         "bundle config set --local path vendor/bundle &&\n  bundle install",
         "ruby -W:no-experimental run-mcp.rb",
-        "ruby -rjson -rrbconfig -e '\n  puts JSON.pretty_generate(\n    \"mcpServers\" => {\n      \"tmux-ruby\" => {\n        \"command\" => RbConfig.ruby,\n        \"args\" => [\"-W:no-experimental\", File.expand_path(\"run-mcp.rb\")]\n      }\n    }\n  )\n'"
+        "ruby -rjson -rrbconfig -e '\n  puts JSON.pretty_generate(\n    \"mcpServers\" => {\n      \"tmux-ruby\" => {\n        \"command\" => RbConfig.ruby,\n        \"args\" => [\"-W:no-experimental\", File.expand_path(\"run-mcp.rb\")]\n      }\n    }\n  )\n'",
+        "tmux -L libtmux-docs new-session -d -s work",
+        "bundle exec libtmux-mcp --socket-name libtmux-docs",
+        "ruby -rjson -rrbconfig -e '\n  puts JSON.pretty_generate(\n    \"mcpServers\" => {\n      \"tmux-ruby-agent\" => {\n        \"command\" => RbConfig.ruby,\n        \"args\" => [\n          Gem.bin_path(\"bundler\", \"bundle\"),\n          \"exec\", \"libtmux-mcp\",\n          \"--socket-name\", \"libtmux-docs\"\n        ],\n        \"env\" => {\n          \"BUNDLE_GEMFILE\" => File.expand_path(\"Gemfile\"),\n          \"RUBYOPT\" => \"-W:no-experimental\"\n        }\n      }\n    }\n  )\n'",
+        "bundle exec libtmux-mcp --socket-name libtmux-docs --start-session work",
+        "tmux -L libtmux-docs kill-server"
       ]
     },
     {

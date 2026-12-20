@@ -27,10 +27,12 @@ cards:
     body: The Ruby embedding surface.
 ---
 
-`libtmux-mcp` exposes one existing tmux server over MCP standard input and
-output. Requiring `libtmux/mcp` starts no server; the installed
-`libtmux-mcp` executable owns the protocol transport and borrows the selected
-tmux daemon.
+`libtmux-mcp` exposes one tmux server over MCP standard input and output.
+Requiring `libtmux/mcp` starts no server. The installed `libtmux-mcp`
+executable owns the protocol transport and borrows the tmux server at the
+selected socket. With `--start-session NAME`, it starts a server there when
+none answers and stops that server at exit unless `--keep` is passed. See
+[Let the command start the server](./guides/connect-client/#let-the-command-start-the-server).
 
 The default catalog contains `tmux_capabilities` and `tmux_snapshot`.
 Observation and mutation tools are opt-in, so a client cannot acquire them by
