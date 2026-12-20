@@ -19,7 +19,7 @@ const fixture = () => {
   const files = new Map([
     ['global.json', '{"sdk":{"version":"10.0.302"}}\n'],
     ['examples/api/NuGet.config', '<?xml version="1.0"?>\n<configuration />\n'],
-    ['examples/api/fsharp/Example.fsproj', '<Project Sdk="Microsoft.NET.Sdk">\n  <ItemGroup>\n    <PackageReference Include="LibTmux.FSharp" Version="[0.0.0-alpha.24]" />\n  </ItemGroup>\n</Project>\n'],
+    ['examples/api/fsharp/Example.fsproj', '<Project Sdk="Microsoft.NET.Sdk">\n  <PropertyGroup>\n    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>\n  </PropertyGroup>\n  <ItemGroup>\n    <PackageReference Include="LibTmux.FSharp" Version="[0.0.0-alpha.24]" />\n  </ItemGroup>\n</Project>\n'],
     [program.sourceFile, '\n// Complete source file, including every blank line.\nopen LibTmux.FSharp\n\n'],
   ])
   const symbols: ApiSymbol[] = [
@@ -50,13 +50,13 @@ describe('complete F# API programs', () => {
         expect(blocks[i].code).toBe(files.get(path))
         expect(blocks[i].sourceUrl).toBe(`https://github.com/${source.repo}/blob/${source.revision}/${path}`)
       }
-      expect(blocks[0].intro).toContain('the .NET 10 SDK or newer')
+      expect(blocks[0].intro).toContain('the .NET 10 SDK or newer, and the .NET 10 and 11 runtimes')
       expect(blocks[0].intro).toContain('0.0.0-alpha.24 release of `LibTmux.FSharp` on NuGet')
       expect(blocks.some((block) => /git clone|libtmux-source|NuGet\.config|global\.json/.test(block.code))).toBe(false)
       expect(blocks[1].lang).toBe('fsharp')
       expect(blocks[1].intro).toContain('`Program.fs`')
       expect(blocks[2].code).toBe('$ dotnet build Example.fsproj --configuration Release && \\\n' +
-        '  dotnet bin/Release/net8.0/Example.dll && \\\n  dotnet bin/Release/net10.0/Example.dll\n')
+        '  dotnet bin/Release/net10.0/Example.dll && \\\n  dotnet bin/Release/net11.0/Example.dll\n')
       expect(blocks[3].code).toBe(manifest.examples[0].output)
     }
   })
@@ -75,6 +75,24 @@ describe('complete F# API programs', () => {
     expect(blocks[6].code).toBe(files.get(second.sourceFile))
     expect(blocks[8].code).toBe('failure kept\n')
     expect(symbols[1].doc!.examples).toHaveLength(4)
+  })
+
+  it('states the tmux release each program requires, from its manifest entry', () => {
+    const { manifest, files, symbols, read } = fixture()
+    const first = manifest.examples[0]
+    const control = { ...first, id: 'fsharp-WatchPanes', requiresTmux: '3.7',
+      sourceFile: first.sourceFile.replace('SnapshotAccess', 'WatchPanes'), targets: [first.targets[1]] }
+    files.set(control.sourceFile, 'printfn "watched"\n')
+    manifest.examples.push(control)
+    attachCompleteFSharpExamples(symbols, read, source)
+    expect(symbols[0].doc!.examples![1].intro).toContain('with tmux 3.3a or newer,')
+    expect(symbols[1].doc!.examples![0].intro).toContain('with tmux 3.3a or newer,')
+    expect(symbols[1].doc!.examples![4].intro).toContain('with tmux 3.7 or newer,')
+    for (const requiresTmux of ['', 'v3.7', 'latest', 3.7]) {
+      const invalid = fixture()
+      Object.assign(invalid.manifest.examples[0], { requiresTmux })
+      expect(() => attachCompleteFSharpExamples(invalid.symbols, invalid.read, source)).toThrow('Invalid F# example metadata')
+    }
   })
 
   it('leaves historical source without an opt-in manifest unchanged', () => {
@@ -131,6 +149,17 @@ describe('complete F# API programs', () => {
       const { files, symbols, read } = fixture()
       files.set('examples/api/fsharp/Example.fsproj', project)
       expect(() => attachCompleteFSharpExamples(symbols, read, source)).toThrow('must reference one exact')
+    }
+  })
+
+  it('refuses a consumer project that does not name the two frameworks the reader runs', () => {
+    for (const frameworks of ['', '<TargetFrameworks>net10.0</TargetFrameworks>',
+      '<TargetFrameworks>net10.0;netstandard2.1</TargetFrameworks>']) {
+      const { files, symbols, read } = fixture()
+      const project = files.get('examples/api/fsharp/Example.fsproj')!
+      files.set('examples/api/fsharp/Example.fsproj',
+        project.replace('<TargetFrameworks>net10.0;net11.0</TargetFrameworks>', frameworks))
+      expect(() => attachCompleteFSharpExamples(symbols, read, source)).toThrow('must target two frameworks')
     }
   })
 })

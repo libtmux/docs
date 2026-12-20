@@ -1,4 +1,5 @@
 import type { ApiSymbol, DocBlock } from '../model.ts'
+import { isTmuxVersion } from '../tmux-capabilities.ts'
 
 interface Program {
   id: string
@@ -8,6 +9,7 @@ interface Program {
   sourceFile: string
   targets: string[]
   output: string
+  requiresTmux?: string
 }
 interface Manifest {
   schemaVersion: number
@@ -58,6 +60,12 @@ export function attachCompleteFSharpExamples(
   const release = new RegExp(`<PackageReference Include="${profile.package.replaceAll('.', '\\.')}" Version="\\[([^\\]]+)\\]" />`)
     .exec(project)?.[1]
   if (!release) throw new Error(`F# example project must reference one exact ${profile.package} release`)
+  // The reader runs the build output of every framework the project targets.
+  const frameworks = /<TargetFrameworks>([^<]+)</.exec(project)?.[1].split(';')
+  if (frameworks?.length !== 2 || frameworks.some((tfm) => !/^net\d+\.0$/.test(tfm))) {
+    throw new Error('F# example project must target two frameworks')
+  }
+  const runtimes = frameworks.map((tfm) => tfm.slice(3, -2))
   const ids = new Set<string>()
   for (const program of manifest.examples) {
     if (program.profile !== 'fsharp') continue
@@ -67,13 +75,16 @@ export function attachCompleteFSharpExamples(
         !/^examples\/LibTmux\.FSharp\.Examples\/Programs\/[A-Za-z0-9]+\.fs$/.test(program.sourceFile) ||
         typeof program.output !== 'string' || !program.output.trim() ||
         !program.output.endsWith('\n') || program.output.includes('\r') ||
-        !Array.isArray(program.targets) || !program.targets.length) {
+        !Array.isArray(program.targets) || !program.targets.length ||
+        (program.requiresTmux !== undefined && !isTmuxVersion(program.requiresTmux))) {
       throw new Error(`Invalid F# example metadata: ${program.id}`)
     }
     ids.add(program.id)
+    // examples/api/README.md gives every program tmux 3.3a unless its manifest entry names a later release.
+    const floor = program.requiresTmux ?? '3.3a'
     const blocks: NonNullable<DocBlock['examples']> = [{
       lang: 'xml',
-      intro: `${program.description.replace(/\n/g, ' ')} Use Linux or macOS with tmux 3.3a or newer, the .NET ${sdk.split('.')[0]} SDK or newer, and the .NET 8 and 10 runtimes. In an empty directory, save this project as \`Example.fsproj\`. It references the ${release} release of \`${profile.package}\` on NuGet:`,
+      intro: `${program.description.replace(/\n/g, ' ')} Use Linux or macOS with tmux ${floor} or newer, the .NET ${sdk.split('.')[0]} SDK or newer, and the .NET ${runtimes.join(' and ')} runtimes. In an empty directory, save this project as \`Example.fsproj\`. It references the ${release} release of \`${profile.package}\` on NuGet:`,
       sourceUrl: urlFor(profile.projectFile), code: project,
     }]
     blocks.push({
@@ -84,8 +95,7 @@ export function attachCompleteFSharpExamples(
       lang: 'console',
       intro: 'Build the project and run both supported frameworks. Each program checks its result and exits unsuccessfully after an unhandled error:',
       code: '$ dotnet build Example.fsproj --configuration Release && \\\n' +
-        '  dotnet bin/Release/net8.0/Example.dll && \\\n' +
-        '  dotnet bin/Release/net10.0/Example.dll\n',
+        frameworks.map((tfm) => `  dotnet bin/Release/${tfm}/Example.dll`).join(' && \\\n') + '\n',
     }, { lang: 'text', intro: 'Expected program output from each framework:', code: program.output })
     const targets = new Set<string>()
     for (const target of program.targets) {

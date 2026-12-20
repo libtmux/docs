@@ -60,16 +60,18 @@
       "when": "the spec names a first window",
       "evidence": [
         {
-          "at": "src/LibTmux.FSharp/Hierarchy.fs:107",
+          "at": "src/LibTmux.FSharp/Hierarchy.fs:85",
           "has": [
-            "match first with"
-          ]
+            "| first :: rest ->"
+          ],
+          "within": "populateSession"
         },
         {
           "at": "src/LibTmux.FSharp/Hierarchy.fs",
           "has": [
             "session.GetPanesAsync("
-          ]
+          ],
+          "within": "populateSession"
         }
       ]
     },
@@ -81,17 +83,18 @@
       "when": "the spec has more than one window",
       "evidence": [
         {
-          "at": "src/LibTmux.FSharp/Hierarchy.fs:113",
+          "at": "src/LibTmux.FSharp/Hierarchy.fs:89",
           "has": [
-            "for window in"
-          ]
+            "for window in rest do"
+          ],
+          "within": "populateSession"
         },
         {
           "at": "src/LibTmux.FSharp/Hierarchy.fs",
           "has": [
             "created.GetPanesAsync("
           ],
-          "within": "newSession"
+          "within": "populateSession"
         }
       ]
     },
@@ -103,17 +106,87 @@
       "when": "the spec has more than one window",
       "evidence": [
         {
-          "at": "src/LibTmux.FSharp/Hierarchy.fs:113",
+          "at": "src/LibTmux.FSharp/Hierarchy.fs:89",
           "has": [
-            "for window in"
-          ]
+            "for window in rest do"
+          ],
+          "within": "populateSession"
         },
         {
           "at": "src/LibTmux.FSharp/Hierarchy.fs",
           "has": [
             "session.CreateWindowAsync("
           ],
-          "within": "newSession"
+          "within": "populateSession"
+        }
+      ]
+    },
+    {
+      "port": "fsharp",
+      "symbol": "LibTmux.FSharp.Server.newOwnedSession",
+      "command": "list-panes",
+      "scope": "session",
+      "when": "the spec names a first window",
+      "evidence": [
+        {
+          "at": "src/LibTmux.FSharp/Hierarchy.fs:85",
+          "has": [
+            "| first :: rest ->"
+          ],
+          "within": "populateSession"
+        },
+        {
+          "at": "src/LibTmux.FSharp/Hierarchy.fs",
+          "has": [
+            "session.GetPanesAsync("
+          ],
+          "within": "populateSession"
+        }
+      ]
+    },
+    {
+      "port": "fsharp",
+      "symbol": "LibTmux.FSharp.Server.newOwnedSession",
+      "command": "list-panes",
+      "scope": "window",
+      "when": "the spec has more than one window",
+      "evidence": [
+        {
+          "at": "src/LibTmux.FSharp/Hierarchy.fs:89",
+          "has": [
+            "for window in rest do"
+          ],
+          "within": "populateSession"
+        },
+        {
+          "at": "src/LibTmux.FSharp/Hierarchy.fs",
+          "has": [
+            "created.GetPanesAsync("
+          ],
+          "within": "populateSession"
+        }
+      ]
+    },
+    {
+      "port": "fsharp",
+      "symbol": "LibTmux.FSharp.Server.newOwnedSession",
+      "command": "new-window",
+      "scope": null,
+      "when": "the spec has more than one window",
+      "evidence": [
+        {
+          "at": "src/LibTmux.FSharp/Hierarchy.fs:89",
+          "has": [
+            "for window in rest do"
+          ],
+          "within": "populateSession"
+        },
+        {
+          "at": "src/LibTmux.FSharp/Hierarchy.fs",
+          "has": [
+            "session.CreateWindowAsync("
+          ],
+          "within": "populateSession"
         }
       ]
     },
