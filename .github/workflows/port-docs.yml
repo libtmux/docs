@@ -773,7 +773,7 @@ jobs:
 
       - name: Install the selected Lua tooling
         if: matrix.port == 'lua'
-        uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
           version: 2026.9.9
           working_directory: docs-generator
@@ -798,7 +798,7 @@ jobs:
 
       - name: Install Common Lisp documentation toolchain
         if: matrix.port == 'lisp'
-        uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
           version: 2026.11.3
           working_directory: port
@@ -914,7 +914,7 @@ jobs:
       # Package.resolved.
       - name: Install selected Swift toolchain
         if: matrix.port == 'swift'
-        uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         env:
           MISE_SWIFT_GPG_VERIFY: 'true'
         with:
