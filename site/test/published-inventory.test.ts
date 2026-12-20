@@ -183,4 +183,19 @@ describe('published default inventory composition', () => {
     expect(() => compose(path)).toThrow('outside rs/v0.1.0')
     expect(readFileSync(full, 'utf8')).toBe('retained')
   })
+  it('names a published catalog it cannot read', () => {
+    const { path } = fixture()
+    writeFileSync(join(path, 'published/rs/v0.1.0/targets.json'), '{"schema":1,"targets":[{"key":}]}')
+    expect(() => compose(path)).toThrow(/Published target catalog is unreadable: rs\/v0\.1\.0\/targets\.json: Target catalog: invalid target at byte 23/)
+  })
+  it('composes a published catalog larger than an argument list can spread', () => {
+    const { path, catalog } = fixture()
+    // A spread argument list overflows the stack past about 125,000 elements.
+    catalog.targets = Array.from({ length: 150_000 }, (_, index) => {
+      const value = { scope: 'rs', version: 'v0.1.0', product: 'core', category: 'api', identity: `Pane${index}`, display: `Pane${index}`, href: `/en/rs/v0.1.0/reference/pane/#Pane${index}` }
+      return { ...value, key: targetKey(value), legacy: [{ type: 'std:label', name: `Pane${index}` }] }
+    })
+    writeFileSync(join(path, 'published/rs/v0.1.0/targets.json'), JSON.stringify(catalog))
+    expect(resultOf(compose(path)).targets).toBe(150_000)
+  }, 60_000)
 })
