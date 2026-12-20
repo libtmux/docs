@@ -1,8 +1,8 @@
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { describe, expect, it } from 'vitest'
-import { inventoryType, readInventory, writeInventoryEntries, writeTargetCatalog, type InventoryEntry } from '../src/inventory.ts'
+import { describe, expect, it, vi } from 'vitest'
+import { inventoryType, parseTargetCatalog, readInventory, writeInventoryEntries, writeTargetCatalog, type InventoryEntry } from '../src/inventory.ts'
 import { compatibilityEntries, targetEntries, targetKey, type InventoryTarget } from '../src/targets.ts'
 import type { ApiSymbol } from '../src/model.ts'
 
@@ -123,5 +123,79 @@ describe('target catalogs', () => {
     } finally {
       rmSync(directory, { recursive: true, force: true })
     }
+  })
+  it('are read back a target at a time, keeping only the targets asked for', () => {
+    const directory = mkdtempSync(join(tmpdir(), 'target-catalog-'))
+    try {
+      const header = { schema: 1, base: '/en/', coverage: { inputs: [{ catalog: '/en/rs/latest/targets.json' }] } }
+      // Strings that hold the delimiters the reader counts, an escaped quote and multi-byte characters.
+      const awkward = { scope: 'site', key: 'site:"targets":[', aliases: ['{[', '\\', ']}', 'é', '\u2028'], native: [{ type: 'std:label' }] }
+      const targets = [awkward, ...Array.from({ length: 3 }, (_, index) => ({ scope: 'rs', key: `rs:latest:${index}` }))]
+      for (const [name, head, contents] of [['header', header, targets], ['bare', {}, targets], ['empty', header, []]] as const) {
+        const file = join(directory, `${name}.json`)
+        writeTargetCatalog(file, head, contents)
+        expect(parseTargetCatalog(readFileSync(file))).toEqual({ ...head, targets: contents })
+        expect(parseTargetCatalog(readFileSync(file), (target) => target.scope === 'site')).toEqual({ ...head, targets: contents.filter((target) => target.scope === 'site') })
+      }
+    } finally {
+      rmSync(directory, { recursive: true, force: true })
+    }
+  })
+  it('never decode the whole catalog at once', () => {
+    const directory = mkdtempSync(join(tmpdir(), 'target-catalog-'))
+    const decode = vi.spyOn(Buffer.prototype, 'toString')
+    try {
+      const file = join(directory, 'targets.json')
+      writeTargetCatalog(file, { schema: 1 }, Array.from({ length: 50 }, (_, index) => ({ scope: 'rs', key: `rs:latest:${index}` })))
+      const bytes = readFileSync(file)
+      decode.mockClear()
+      expect(parseTargetCatalog(bytes).targets).toHaveLength(50)
+      const longest = Math.max(...decode.mock.contexts.map((buffer) => (buffer as Buffer).length))
+      expect(longest).toBeLessThan(bytes.length / 10)
+    } finally {
+      decode.mockRestore()
+      rmSync(directory, { recursive: true, force: true })
+    }
+  })
+  it.each([
+    ['pretty-printed', JSON.stringify({ schema: 1, targets: [{ key: 'a' }] }, null, 2)],
+    ['targets first', '{"targets":[{"key":"a"}],"schema":1}'],
+    ['targets between header members', '{"base":"/en/","targets":[{"key":"a"}],"version":"latest"}'],
+    ['a nested targets key first', '{"h":{"targets":[1]},"targets":[{"key":"a"}]}'],
+    ['the key text inside a header string', '{"x\\"targets":[1],"targets":[{"key":"a"}]}'],
+  ])('parse a catalog laid out with %s exactly as JSON.parse does', (_, text) => {
+    expect(parseTargetCatalog(Buffer.from(text))).toEqual(JSON.parse(text))
+  })
+  it('read a catalog without targets as having none', () => {
+    expect(parseTargetCatalog(Buffer.from('{"schema":1}'))).toEqual({ schema: 1, targets: [] })
+  })
+  it.each([
+    ['an object', '{"targets":{"key":"a"}}'],
+    ['a string', '{"targets":"abc"}'],
+    ['scalar elements', '{"targets":[1,{"key":"a"}]}'],
+    ['a null element', '{"targets":[{"key":"a"},null]}'],
+    ['an array element', '{"targets":[[{"key":"a"}]]}'],
+    ['null', '{"targets":null}'],
+  ])('reject targets that are %s', (_, text) => {
+    expect(() => parseTargetCatalog(Buffer.from(text))).toThrow(new TypeError('Target catalog: targets is not an array of objects'))
+  })
+  it.each([['null'], ['5'], ['true'], ['"targets"'], ['[{"key":"a"}]']])('reject a catalog that is %s rather than an object', (text) => {
+    expect(() => parseTargetCatalog(Buffer.from(text))).toThrow(new TypeError('Target catalog: the catalog is not a JSON object'))
+  })
+  it.each([
+    ['a missing comma between targets', '{"targets":[{"key":"a"}{"key":"b"}]}'],
+    ['text between targets', '{"targets":[{"key":"a"} junk ,{"key":"b"}]}'],
+    ['a missing comma before the key', '{"schema":1 "targets":[{"key":"a"}]}'],
+    ['a comma opening the header', '{,"targets":[{"key":"a"}]}'],
+    ['a spaced comma opening the header', '{ ,"targets":[{"key":"a"}]}'],
+    ['a trailing comma', '{"targets":[{"key":"a"},]}'],
+    ['no closing brackets', '{"targets":[{"key":"a"}'],
+    ['a trailing no-break space', '{"targets":[{"key":"a"}]}\u00a0'],
+  ])('reject a catalog with %s, as JSON.parse does', (_, text) => {
+    expect(() => JSON.parse(text)).toThrow(SyntaxError)
+    expect(() => parseTargetCatalog(Buffer.from(text))).toThrow(SyntaxError)
+  })
+  it('name the byte where an invalid target starts', () => {
+    expect(() => parseTargetCatalog(Buffer.from('{"schema":1,"targets":[{"key":"a"},{"key":}]}'))).toThrow(/invalid target at byte 35/)
   })
 })
