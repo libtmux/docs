@@ -646,11 +646,11 @@ for (const [port, cfg] of Object.entries(PORTS)) {
     // impossible to gate anywhere but a fully provisioned machine. Say which
     // ports went unchecked, the shape check-source-links.mjs already uses.
     if (check) {
-      console.log(`gen-api-model: ${port} skipped, no checkout at ${cfg.checkout}`)
+      console.log(`gen-api-model: ${port} skipped, no checkout at ${checkout}`)
       skipped++
       continue
     }
-    console.error(`gen-api-model: no checkout for ${port} at ${cfg.checkout}`)
+    console.error(`gen-api-model: no checkout for ${port} at ${checkout}`)
     process.exit(1)
   }
 
@@ -708,8 +708,8 @@ for (const [port, cfg] of Object.entries(PORTS)) {
     const built = join(checkout, cfg.artifact.dir)
     if (!existsSync(built)) {
       console.error(
-        `gen-api-model: ${port} has no ${cfg.artifact.what} at ${cfg.artifact.dir} — ` +
-          `run ${cfg.artifact.build} in ${cfg.checkout}`,
+        `gen-api-model: ${port} has no ${cfg.artifact.what} at ${cfg.artifact.dir}; ` +
+          `run ${cfg.artifact.build} in ${checkout}`,
       )
       process.exit(1)
     }
@@ -719,15 +719,15 @@ for (const [port, cfg] of Object.entries(PORTS)) {
       if (producer !== DOXYGEN_VERSION) {
         console.error(
           `gen-api-model: ${port}'s ${cfg.artifact.what} was produced by Doxygen ${producer ?? 'of unknown version'}, ` +
-            `not ${DOXYGEN_VERSION}; run ${cfg.artifact.build} with Doxygen ${DOXYGEN_VERSION} in ${cfg.checkout}`,
+            `not ${DOXYGEN_VERSION}; run ${cfg.artifact.build} with Doxygen ${DOXYGEN_VERSION} in ${checkout}`,
         )
         process.exit(1)
       }
     }
     if (newestMtime(built) < newestMtime(join(checkout, cfg.artifact.from))) {
       console.error(
-        `gen-api-model: ${port}'s ${cfg.artifact.what} predates the source it describes — ` +
-          `run ${cfg.artifact.build} in ${cfg.checkout} and re-run`,
+        `gen-api-model: ${port}'s ${cfg.artifact.what} predates the source it describes; ` +
+          `run ${cfg.artifact.build} in ${checkout} and re-run`,
       )
       process.exit(1)
     }
