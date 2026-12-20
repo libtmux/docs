@@ -177,6 +177,99 @@ export function writeTargetCatalog(file: string, header: Record<string, unknown>
   }
 }
 
+type CatalogTarget = Record<string, unknown>
+
+const TARGETS_KEY = Buffer.from('"targets":[')
+const QUOTE = 0x22
+const BACKSLASH = 0x5c
+const COMMA = 0x2c
+const OPEN_BRACE = 0x7b
+const CLOSE_BRACE = 0x7d
+const OPEN_BRACKET = 0x5b
+const CLOSE_BRACKET = 0x5d
+
+const isTarget = (value: unknown): value is CatalogTarget => value !== null && typeof value === 'object' && !Array.isArray(value)
+
+/**
+ * Parse a target catalog from its bytes, keeping the targets `keep` accepts.
+ *
+ * A catalog laid out as `writeTargetCatalog` writes it is read one target at a time, without decoding the whole
+ * buffer: the site-wide catalog is longer than the longest string V8 can build. That layout is compact JSON whose
+ * header members come first and whose `targets` array, holding only objects, is the last member. Any other layout is
+ * parsed whole with `JSON.parse`, so text that is not JSON is rejected as `JSON.parse` rejects it. A catalog without
+ * `targets` has none.
+ *
+ * @throws {SyntaxError} When the catalog, or one of its targets, is not valid JSON.
+ * @throws {TypeError} When the catalog is not an object, or `targets` is not an array of objects.
+ */
+export function parseTargetCatalog(bytes: Buffer, keep: (target: CatalogTarget) => boolean = () => true): Record<string, unknown> & { targets: CatalogTarget[] } {
+  const whole = () => {
+    const catalog: unknown = JSON.parse(bytes.toString())
+    if (!isTarget(catalog)) throw new TypeError('Target catalog: the catalog is not a JSON object')
+    const targets = 'targets' in catalog ? catalog.targets : []
+    if (!Array.isArray(targets) || !targets.every(isTarget)) throw new TypeError('Target catalog: targets is not an array of objects')
+    return { ...catalog, targets: targets.filter(keep) }
+  }
+  const start = bytes.indexOf(TARGETS_KEY)
+  if (start < 0) return whole()
+  // The match can be inside a nested object or inside a string, as in `{"x\"targets":[1]}`. The header bytes before
+  // it then do not close into an object with the key appended.
+  const prefix = bytes.subarray(0, start).toString()
+  let header: Record<string, unknown>
+  try {
+    header = JSON.parse(`${prefix}"targets":[]}`)
+  } catch {
+    return whole()
+  }
+  const targets: CatalogTarget[] = []
+  let depth = 0
+  let from = -1
+  let count = 0
+  let inString = false
+  let escaped = false
+  let index = start + TARGETS_KEY.length
+  // Where the bytes after the previous target begin: only one comma may follow it.
+  let gap = index
+  const separated = (end: number) => end - gap === (count ? 1 : 0) && (!count || bytes[gap] === COMMA)
+  // UTF-8 continuation bytes are all above 0x7f, so these ASCII delimiters are never part of another character.
+  for (; index < bytes.length; index++) {
+    const byte = bytes[index]
+    if (inString) {
+      if (escaped) escaped = false
+      else if (byte === BACKSLASH) escaped = true
+      else if (byte === QUOTE) inString = false
+    } else if (byte === QUOTE) {
+      if (depth === 0) return whole()
+      inString = true
+    } else if (byte === OPEN_BRACE || byte === OPEN_BRACKET) {
+      if (depth === 0) {
+        if (byte !== OPEN_BRACE || !separated(index)) return whole()
+        from = index
+      }
+      depth++
+    } else if (byte === CLOSE_BRACE || byte === CLOSE_BRACKET) {
+      if (depth === 0) {
+        if (byte !== CLOSE_BRACKET || index !== gap) return whole()
+        break
+      }
+      if (--depth === 0) {
+        let target: CatalogTarget
+        try {
+          target = JSON.parse(bytes.subarray(from, index + 1).toString())
+        } catch (error) {
+          throw new SyntaxError(`Target catalog: invalid target at byte ${from}: ${(error as Error).message}`)
+        }
+        if (keep(target)) targets.push(target)
+        count++
+        gap = index + 1
+      }
+    }
+  }
+  // JSON allows only space, tab, line feed and carriage return after the closing brace.
+  if (index === bytes.length || !/^\]\}[ \t\n\r]*$/.test(bytes.subarray(index).toString())) return whole()
+  return { ...header, targets }
+}
+
 /** Serialize records understood by an unextended Sphinx installation. */
 export function writeInventoryEntries(entries: readonly InventoryEntry[], options: Pick<InventoryOptions, 'project' | 'version'> & { legacyCaseSensitiveLabels?: boolean }): Buffer {
   const header = '# Sphinx inventory version 2\n' +
