@@ -323,6 +323,59 @@ function declaresValue(before: string, after: string): boolean {
   return open.at(-1) === '('
 }
 
+/** C++ keywords that are part of a type themselves: `char` in `unsigned char`, `const` in `Pane const`. */
+const CXX_TYPE_WORDS = new Set(['const', 'volatile', 'signed', 'unsigned', 'short', 'long', 'int', 'char', 'wchar_t',
+  'char8_t', 'char16_t', 'char32_t', 'bool', 'float', 'double', 'void', 'auto'])
+/** What may precede a type that stands alone: `Pane` in `const Pane` or `struct Pane` is the type, not a name. */
+const CXX_TYPE_LEADS = /^(?:(?:const|volatile|struct|class|enum|union|typename)\s+)*$/
+
+/**
+ * Where each parameter name a `std::function` type spells starts:
+ * `pane_id` in `std::function<bool(std::string_view pane_id)>`. The name
+ * labels the callback's argument, so nothing declares it to link to.
+ */
+function cxxFunctionParameterNames(annotation: string): Set<number> {
+  const names = new Set<number>()
+  // The first parenthesis from `from` to `to` that is outside template arguments.
+  const parenthesis = (from: number, to: number) => {
+    for (let i = from, depth = 0; i < to; i++) {
+      if (annotation[i] === '<') depth++
+      else if (annotation[i] === '>') depth--
+      else if (annotation[i] === '(' && !depth) return i
+    }
+    return -1
+  }
+  for (const match of annotation.matchAll(/\bstd::function\s*</g)) {
+    const open = match.index! + match[0].length - 1
+    // The parameter list is the first parenthesis outside the return type's template arguments.
+    const list = parenthesis(open + 1, closingBracket(annotation, open))
+    const end = list === -1 ? -1 : closingBracket(annotation, list)
+    if (end === -1) continue
+    const parameters: [number, number][] = []
+    let from = list + 1
+    for (let i = from, depth = 0; i < end; i++) {
+      if ('<([{'.includes(annotation[i]!)) depth++
+      else if ('>)]}'.includes(annotation[i]!)) depth--
+      else if (annotation[i] === ',' && !depth) {
+        parameters.push([from, i])
+        from = i + 1
+      }
+    }
+    parameters.push([from, end])
+    for (const [start, stop] of parameters) {
+      // A function pointer's declarator is not read here. A nested `std::function`'s parentheses are inside its `<>`.
+      if (parenthesis(start, stop) !== -1) continue
+      const text = annotation.slice(start, stop)
+      const name = /(?<![\w:])([A-Za-z_]\w*)\s*$/.exec(text)
+      if (!name) continue
+      // An unnamed parameter's last word is its type: `Pane`, `const Pane` or `unsigned char`.
+      if (CXX_TYPE_WORDS.has(name[1]!) || CXX_TYPE_LEADS.test(text.slice(0, name.index).trimStart())) continue
+      names.add(start + name.index)
+    }
+  }
+  return names
+}
+
 /**
  * The arguments a Rust `impl` header gives its self type: `T` in
  * `impl<T: Clone> Slot<T> where T: Send`. Undefined for a header that is not
@@ -1654,6 +1707,7 @@ export class SymbolIndex {
     const out: TypeSpan[] = []
     const rustPayload = this.lang === 'rs' && (context?.variant || (context?.parent && this.byDeclared.get(context.parent)?.variant))
     const variantDelimiters: string[] = []
+    const functionParameters = this.lang === 'cxx' ? cxxFunctionParameterNames(annotation) : undefined
     // Names a TypeScript type binds inside its own text: `[Key in Keys]` and `infer Item`.
     const innerBound = new Set<string>()
     if (this.lang === 'ts') {
@@ -1705,6 +1759,10 @@ export class SymbolIndex {
       }
       if (/^(?:["']|\/[/*])/.test(ident)) {
         out.push({ text: ident })
+        continue
+      }
+      if (functionParameters?.has(m.index!)) {
+        out.push({ text: ident, declaration: true })
         continue
       }
       if (this.lang === 'rs' && context?.variant && signature) {
