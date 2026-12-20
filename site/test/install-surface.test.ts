@@ -285,6 +285,14 @@ describe('the package installer draws one code surface', () => {
     expect([...named]).toEqual(['v0.1.2'])
   })
 
+  it('says what the From Git form pins, and names a registry default only for a port on a registry', async () => {
+    const note = async (port: string) => text((await renderPackage({ ports: [port] })).document.querySelector('.lm-install__notes [data-channel="git"] .lm-pkg-install__note'))
+    expect(await note('cxx')).toBe('Pins the tagged source.')
+    expect(await note('ts')).toBe('Pins the tagged source; the registry release is the default.')
+    expect(await note('lisp')).toBe('Installs the source this command names.')
+    expect(await note('csharp')).toBe('Installs the source this command names; the registry release is the default.')
+  })
+
   it('offers only the pinned Lake dependency while Lean is available from Git', async () => {
     const { document } = await renderPackage({ ports: ['lean'] })
     expect(text(document.querySelector('.lm-install__facts'))).toBe('libtmux Not on a registry yet')

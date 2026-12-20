@@ -62,6 +62,8 @@ export interface ChannelForm extends InstallForm {
   label: string
   /** Where the code goes. */
   target: string
+  /** What the channel pins, and what installs by default instead. */
+  note: string
 }
 
 /**
@@ -81,11 +83,15 @@ export function channelForms(port: Port, entry: RegistryEntry): ChannelForm[] {
   const { prerelease, git } = port.installForms
   if (entry.status === 'prerelease' && entry.version) {
     const form = { ...prerelease, code: prerelease.code.replaceAll('{version}', entry.version) }
-    channels.push({ ...form, id: 'prerelease', label: 'Pre-release', target: formTarget(form) })
+    channels.push({ ...form, id: 'prerelease', label: 'Pre-release', target: formTarget(form), note: 'Pins this pre-release by version; release builds are the default.' })
   }
   if (!git.code.includes('{tag}') || entry.tag) {
     const form = { ...git, code: git.code.replaceAll('{tag}', entry.tag ?? '') }
-    channels.push({ ...form, id: 'git', label: 'From Git', target: formTarget(form) })
+    // A form without `{tag}` names its own source: a branch, a commit or a local
+    // checkout. A port on no registry has no release to install instead.
+    const source = git.code.includes('{tag}') ? 'Pins the tagged source' : 'Installs the source this command names'
+    const note = entry.status === 'unpublished' ? `${source}.` : `${source}; the registry release is the default.`
+    channels.push({ ...form, id: 'git', label: 'From Git', target: formTarget(form), note })
   }
   return channels
 }
