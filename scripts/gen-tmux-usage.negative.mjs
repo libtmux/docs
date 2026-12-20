@@ -274,9 +274,9 @@ const BAD_RULES = [
       evidence: [{ at: 'tmux/session_lifecycle.go:222', has: ['request.Name != ""'] }, { at: 'tmux/session_lifecycle.go:229', has: ['sessionNamed('] }] })
   }, /go: exclusion of Server\.NewSession for list-sessions: removes the reviewed claim of tmux\.Server\.NewSession list-sessions null, which says it sends it/],
   ['an elixir dispatcher whose chain skips the function between two hops', 'elixir', 'dispatchers.json', (document) => { dispatcher(document, 'elixir', 'read').evidence[0].reaches.splice(3, 1) },
-    /elixir: dispatcher read at lib\/libtmux\/capture.ex:500: hop lib\/libtmux\/server.ex:683 leads to run, but lib\/libtmux\/transport\/oneshot.ex:160 is not a line of it/],
+    /elixir: dispatcher read at lib\/libtmux\/capture\.ex:\d+: hop lib\/libtmux\/server\.ex:\d+ leads to run, but lib\/libtmux\/transport\/oneshot\.ex:\d+ is not a line of it/],
   ['an elixir dispatcher whose chain stops before the port is written to', 'elixir', 'dispatchers.json', (document) => { dispatcher(document, 'elixir', 'rows').evidence[0].reaches.pop() },
-    /elixir: dispatcher rows at lib\/libtmux\/capture.ex:250: hop lib\/libtmux\/transport\/oneshot.ex:190 is not a transport/],
+    /elixir: dispatcher rows at lib\/libtmux\/capture\.ex:\d+: hop lib\/libtmux\/transport\/oneshot\.ex:\d+ is not a transport/],
   ['an elixir claim whose line does not hold its text', 'elixir', 'claims.json', (document) => {
     document.claims.find((claim) => claim.port === 'elixir' && claim.symbol === 'LibTmux.Capture.fetch/2' && claim.command === 'list-sessions').evidence[0].has = ['list(state, "list-nothing"']
   }, /elixir: LibTmux.Capture.fetch\/2 list-sessions null: lib\/libtmux\/capture.ex(?::\d+)? does not contain "list\(state, \\"list-nothing\\""/],
