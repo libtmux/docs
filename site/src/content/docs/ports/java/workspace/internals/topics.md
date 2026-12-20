@@ -20,17 +20,25 @@ and panes. A pane can be a command string, a list of commands, or a mapping
 with `shell_command`. An omitted pane list still produces tmux's initial pane.
 
 Unknown keys and unsupported value shapes are rejected. Layout names and
-layout descriptions are checked before construction; support for a named
-layout is checked against the target tmux version before creating objects.
+layout descriptions are checked before construction. Support for a named or
+JSON layout is checked against the target tmux version before creating
+objects, and JSON layouts need tmux 3.8. A layout description must have a cell
+for each of the window's panes.
 Session names containing `.` or `:` are rejected because those characters
-conflict with tmux target syntax.
+conflict with tmux target syntax. A window name with either character is
+rejected before construction only on tmux 3.7 itself, which refuses such
+names; earlier releases, and 3.7a and later, keep window names as given.
 
 ## Construction and commands
 
 The builder creates a uniquely named staging session and renames that exact
 session to the requested name. It does not take over an existing session with
 the same name. All windows and panes are created before pane commands are
-sent, and layouts are applied before those commands run.
+sent, and layouts are applied before those commands run. The builder applies
+the tiled layout after each split, then the window's own `layout` when it has
+one, so a window of several panes without a `layout` ends tiled. A window that
+ends up with a different number of panes than its configuration lists fails
+the build before any pane command is sent.
 
 Completion returns a refreshed `Session`. It establishes that the builder's
 tmux operations completed; it does not establish that a server launched by a
@@ -47,4 +55,4 @@ exception on the original exception. Inspect suppressed exceptions before
 assuming the partial session was removed. Removing tmux objects cannot undo
 external effects already produced by shell commands.
 
-[Construction and cleanup](https://github.com/libtmux/libtmux-java/blob/4f057d367a25dee818d70876fa283fc503a3a7eb/libtmux-workspace/src/main/java/io/github/libtmux/workspace/WorkspaceApplier.java); [YAML validation](https://github.com/libtmux/libtmux-java/blob/4f057d367a25dee818d70876fa283fc503a3a7eb/libtmux-workspace/src/main/java/io/github/libtmux/workspace/WorkspaceParser.java).
+[Construction and cleanup](https://github.com/libtmux/libtmux-java/blob/18c36e274cf3aba0ddd32e7512341070180c8c53/libtmux-workspace/src/main/java/io/github/libtmux/workspace/WorkspaceApplier.java); [YAML validation](https://github.com/libtmux/libtmux-java/blob/18c36e274cf3aba0ddd32e7512341070180c8c53/libtmux-workspace/src/main/java/io/github/libtmux/workspace/WorkspaceParser.java).
