@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import importlib.util
+import io
 import json
 import re
 import subprocess
+import tarfile
 import tempfile
 import unittest
 from pathlib import Path
@@ -252,6 +254,118 @@ def test_unhandled_class_blocks_are_rejected(block, message):
     """Refuse a class's minimal definition and name a class head outside the profile."""
     with pytest.raises(ValueError, match=rf"^{re.escape(message)}$"):
         _check_class_block(block)
+
+
+def _stand_in_build(modules, hidden):
+    """Run build_native on a stand-in toolchain whose library exposes these modules."""
+    origins = sorted(
+        {
+            module
+            for name, value in vars(EXPORT).items()
+            if name.endswith("_ORIGINS")
+            for module in value
+        }
+        | set(modules)
+    )
+    archive = io.BytesIO()
+    with tarfile.open(fileobj=archive, mode="w") as tar:
+        sources = [EXPORT._source_file(module) for module in origins]
+        for name in [".tool-versions", "cabal.project", "libtmux-haskell.cabal", *sources]:
+            data = b"ghc 9.14.1\ncabal 3.18.2.0\n" if name == ".tool-versions" else b""
+            info = tarfile.TarInfo(name)
+            info.size = len(data)
+            tar.addfile(info, io.BytesIO(data))
+    registration = {
+        "name": "libtmux-haskell",
+        "version": "0.0.1.0",
+        "id": "libtmux-haskell-0.0.1.0-inplace",
+        "exposed-modules": " ".join(modules),
+        "hidden-modules": hidden,
+    }
+    versions = {
+        ("ghc", "--numeric-version"): "9.14.1",
+        ("haddock", "--version"): "Haddock version 2.33.0, stand-in",
+        ("cabal", "--numeric-version"): "3.18.2.0",
+        ("ghc-pkg", "--version"): "GHC package manager version 9.14.1",
+        ("haddock", "--ghc-version"): "9.14.1",
+    }
+
+    def command(arguments, _cwd):
+        tool, rest = Path(arguments[0]).name, arguments[1:]
+        if tool == "cabal" and rest[0] == "haddock":
+            build = Path(
+                next(item for item in rest if item.startswith("--builddir=")).split("=", 1)[1]
+            )
+            dist = build / "dist"
+            (dist / "src").mkdir(parents=True)
+            (build / "cache").mkdir()
+            (dist / "libtmux-haskell.haddock").write_bytes(b"")
+            (dist / "libtmux-haskell-0.0.1.0-inplace.conf").write_text("")
+            for module in modules:
+                (dist / (module.replace(".", "-") + ".html")).write_text("")
+            for module in origins:
+                (dist / "src" / (module + ".html")).write_text("")
+            plan = {
+                "compiler-id": "ghc-9.14.1",
+                "cabal-version": "3.18.2.0",
+                "arch": "x86_64",
+                "os": "linux",
+            }
+            (build / "cache/plan.json").write_text(json.dumps(plan))
+            out = ""
+        elif tool == "ghc-pkg" and "field" in rest:
+            out = registration[rest[rest.index("field") + 2]]
+        elif tool == "haddock" and rest[0].startswith("--show-interface="):
+            out = json.dumps({"package_info": "libtmux-haskell-0.0.1.0", "inst_ifaces": []})
+        else:
+            out = versions[tool, *rest]
+        return subprocess.CompletedProcess(arguments, 0, out, "")
+
+    with (
+        patch.object(EXPORT.shutil, "which", side_effect=lambda name: "/stand-in/bin/" + name),
+        patch.object(EXPORT, "_git", return_value=REVISION),
+        patch.object(EXPORT, "_command", side_effect=command),
+        patch.object(EXPORT.subprocess, "check_output", return_value=archive.getvalue()),
+        patch.object(
+            EXPORT,
+            "_checked_component",
+            side_effect=lambda _plan, root, _registration: {"dist-dir": str(root.parent / "build")},
+        ),
+        patch.object(EXPORT, "_checked_source_page", return_value={}),
+        patch.object(EXPORT, "extract_modules", return_value={"modules": [], "symbols": []}),
+    ):
+        return EXPORT.build_native(FIXTURE, REVISION)
+
+
+@pytest.mark.parametrize(
+    ("fixture", "hidden"),
+    [
+        ("haskell-observations-native", ""),
+        ("haskell-query-native", ""),
+        ("haskell-mutations-native", "LibTmux.Internal.Mutation"),
+        ("haskell-creations-native", "LibTmux.Internal.Mutation"),
+        ("haskell-programs-native", "LibTmux.Internal.Mutation"),
+        ("haskell-pane-native", "LibTmux.Internal.Mutation"),
+        ("haskell-environment-native", "LibTmux.Internal.Mutation"),
+        ("haskell-options-native", "LibTmux.Internal.Mutation"),
+        ("haskell-control-native", "LibTmux.Internal.Mutation"),
+        ("haskell-fields-native", "LibTmux.Internal.Mutation"),
+        ("haskell-errors-native", "LibTmux.Internal.Mutation"),
+    ],
+)
+def test_each_module_profile_builds_the_layout_its_export_recorded(fixture, hidden):
+    """Name the schema, profile and exporter version the adapter reads for each module set."""
+    recorded = json.loads((ROOT / "test/fixtures" / fixture / "artifact.json").read_text())
+    built = _stand_in_build(recorded["package"]["exposedModules"], hidden)
+
+    def layout(artifact):
+        return (
+            artifact["schema"],
+            artifact["profile"],
+            artifact["nativeProvenance"]["exporter"]["version"],
+        )
+
+    assert layout(built) == layout(recorded)
 
 
 @pytest.mark.parametrize(
