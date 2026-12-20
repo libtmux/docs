@@ -49,18 +49,29 @@ tmux's persistent environment store has global and per-session scopes. It is
 read with `show-environment` and updated with `set-environment`. Newly spawned
 processes inherit it; existing processes retain their own environments.
 
-**Set:** Not documented here; see the process-environment note below.
+**Set:** `server.environment().set(name, value)` (global, `-g`)
 
-**Read all:** Not documented here; see the process-environment note below.
+**Read all:** `server.environment().list()`
 
-**Unset:** Not documented here; see the process-environment note below.
+**Unset:** `server.environment().unset(name)`,
+`server.environment().remove(name)`
 
 `set-environment` writes a value. Its `-u` flag removes the entry, while `-r`
 marks the variable for exclusion from new processes, including values tmux
 inherited at startup. The listing retains an excluded variable as `-NAME`.
 
+Each `ServerEnvironment` call passes `-g`, so it reaches only the global
+environment. `NewSessionOptions::environment` sets variables in a new session's
+own environment. `Session::expand` reads one as `#{NAME}`, or the global value
+when the session has none. No typed call lists or changes them later.
+`ServerEnvironment::unset` sends `set-environment -g -u` and
+`ServerEnvironment::remove` sends `set-environment -g -r`, as the
+[source](https://github.com/libtmux/libtmux-cxx/blob/c24483697c34613dfd66ddb390aabdca12366807/src/server_handles.cpp#L340-L391)
+shows. `ServerEnvironment::list` returns an excluded variable as an
+`EnvironmentEntry` with no `value`.
+
 ### Process environment
 
 Creation-time environment values affect the new process. They do not update
 an existing process's environment. To change tmux's persistent table, use
-`set-environment` on the same socket as the server handle.
+`server.environment()`, which shares the server handle's connection.

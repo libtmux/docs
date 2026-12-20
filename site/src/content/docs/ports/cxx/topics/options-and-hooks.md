@@ -20,9 +20,16 @@ option or hook.
 Read, set, or unset an option at its supported scope. Distinguish a local
 override from the effective value inherited from a parent scope.
 
-**Read all (this scope):** `pane->options()`
+**Read all:** `pane->options()` sends `show-options -p -A`, so it lists every
+pane option, including the values a wider scope supplies. Entries whose
+`inherited` is false are this pane's own. The list leaves out window and
+session options.
 
-**Read effective/inherited:** Not listed.
+**Read effective/inherited:** `pane->option(name)` reads one option the same
+way. For a pane option, its `OptionEntry::inherited` is true when a wider scope
+supplies the value. For a window option such as `automatic-rename`, the call
+reads the pane's window, and `inherited` is true when that window does not set
+the option itself.
 
 **Set:** `pane->set_option(name, value)`
 
@@ -34,19 +41,20 @@ After a successful write completes, read the option to obtain its updated value.
 The following examples set, read, and unset an option:
 
 ```cpp
-pane->set_option("automatic-rename", "off");
-pane->options();
-pane->unset_option("automatic-rename");
+pane->set_option("remain-on-exit", "on");
+pane->option("remain-on-exit"); // value "on", inherited false
+pane->unset_option("remain-on-exit");
 ```
 
 ## Hooks
 
-**Set:** `session.set_hook(name, command)`: no `Window`/`Pane` overload exists
-at all
+**Set:** `session.set_hook(name, command)`,
+`server.options().set_global_hook(name, command)`: no `Window`/`Pane` overload
+exists at all
 
 **Unset:** Not listed.
 
-**List:** `session.hooks()`, `server.global_hooks()`
+**List:** `session.hooks()`, `server.options().global_hooks()`
 
 **Run now, without the event:** Not listed.
 
@@ -71,8 +79,9 @@ do not imply a separate window or pane hook table, and `show-hooks` does not
 provide a corresponding listing. Check the event's supported scope if a hook is
 accepted but never fires.
 
-Use `Session::set_hook` or `Server::global_hooks()`. Window and pane handles
-do not provide hook methods.
+Use `Session::set_hook`, or `ServerOptions::set_global_hook` and
+`global_hooks()` through `server.options()`. Window and pane handles do not
+provide hook methods.
 
 Options have window and pane tables of their own. The hook-scope limitation does
 not apply to ordinary options.

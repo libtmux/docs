@@ -1927,6 +1927,13 @@
   },
   {
    "port": "cxx",
+   "symbol": "libtmux::EnvironmentEntry",
+   "page": "/cxx/latest/topics/environment/",
+   "title": "Environment",
+   "section": "topics"
+  },
+  {
+   "port": "cxx",
    "symbol": "libtmux::exactly_one",
    "page": "/cxx/latest/concepts/queries/",
    "title": "Filtering and queries",
@@ -2074,6 +2081,13 @@
   },
   {
    "port": "cxx",
+   "symbol": "libtmux::OptionEntry::inherited",
+   "page": "/cxx/latest/topics/options-and-hooks/",
+   "title": "Options and hooks",
+   "section": "topics"
+  },
+  {
+   "port": "cxx",
    "symbol": "libtmux::Pane",
    "page": "/cxx/latest/concepts/server-session-window-pane/",
    "title": "Server, session, window, pane",
@@ -2147,6 +2161,13 @@
    "symbol": "libtmux::Pane::expand",
    "page": "/cxx/latest/topics/format-tokens/",
    "title": "Format-token fields",
+   "section": "topics"
+  },
+  {
+   "port": "cxx",
+   "symbol": "libtmux::Pane::option",
+   "page": "/cxx/latest/topics/options-and-hooks/",
+   "title": "Options and hooks",
    "section": "topics"
   },
   {
@@ -2319,6 +2340,13 @@
   },
   {
    "port": "cxx",
+   "symbol": "libtmux::Server::environment",
+   "page": "/cxx/latest/topics/environment/",
+   "title": "Environment",
+   "section": "topics"
+  },
+  {
+   "port": "cxx",
    "symbol": "libtmux::Server::from_env",
    "page": "/cxx/latest/topics/environment/",
    "title": "Environment",
@@ -2385,6 +2413,34 @@
    "symbol": "libtmux::Server::wait_for",
    "page": "/cxx/latest/topics/waiting-and-retry/",
    "title": "Waiting and retrying",
+   "section": "topics"
+  },
+  {
+   "port": "cxx",
+   "symbol": "libtmux::ServerEnvironment",
+   "page": "/cxx/latest/topics/environment/",
+   "title": "Environment",
+   "section": "topics"
+  },
+  {
+   "port": "cxx",
+   "symbol": "libtmux::ServerEnvironment::list",
+   "page": "/cxx/latest/topics/environment/",
+   "title": "Environment",
+   "section": "topics"
+  },
+  {
+   "port": "cxx",
+   "symbol": "libtmux::ServerEnvironment::remove",
+   "page": "/cxx/latest/topics/environment/",
+   "title": "Environment",
+   "section": "topics"
+  },
+  {
+   "port": "cxx",
+   "symbol": "libtmux::ServerEnvironment::unset",
+   "page": "/cxx/latest/topics/environment/",
+   "title": "Environment",
    "section": "topics"
   },
   {

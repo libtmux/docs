@@ -129,11 +129,11 @@ target_compile_features(connect PRIVATE cxx_std_23)
 target_link_libraries(connect PRIVATE libtmux::libtmux)
 ```
 
-Build and run with the verified v0.1.1 revision:
+Build and run with the verified v0.2.0 revision:
 
 ```console
 $ git clone https://github.com/libtmux/libtmux-cxx libtmux-source &&
-  git -C libtmux-source checkout e4766b2870c055bd73b2e1cf6b5f21caad59279b &&
+  git -C libtmux-source checkout c24483697c34613dfd66ddb390aabdca12366807 &&
   cmake -S . -B build -G Ninja \
     -DCMAKE_CXX_COMPILER=clang++ \
     -DCMAKE_CXX_FLAGS=-stdlib=libc++ \
@@ -156,8 +156,9 @@ Create `work` only when the lookup reports `FailureKind::missing`. If another
 client creates it first and your application can adopt that session, look up
 the exact name again. Report other command failures to the caller.
 
-To follow a rename, copy the session ID with
-`std::string id{session->id().value()}` and look it up on the same server.
+To follow a rename, keep the session ID with
+`const libtmux::SessionId id = session->id();` and look it up on the same
+server with `server->session(id)`.
 A replacement daemon can reuse that ID. An application resuming saved work
 can check its own session-local marker before adopting the session.
 
