@@ -1307,11 +1307,6 @@
     },
     {
       "label": "`CallToolResult.IsError`",
-      "url": "https://pkg.go.dev/github.com/modelcontextprotocol/go-sdk@v1.6.1/mcp#CallToolResult",
-      "heading": "type CallToolResult"
-    },
-    {
-      "label": "`CallToolResult.IsError`",
       "url": "https://pkg.go.dev/github.com/modelcontextprotocol/go-sdk@v1.9.1/mcp#CallToolResult",
       "heading": "type CallToolResult"
     },

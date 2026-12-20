@@ -20,15 +20,13 @@ and connection.
 | Toolset | Use it for |
 | --- | --- |
 | `inspect` | Read sessions, windows, panes, configuration, and terminal output. |
-| `manage` | Create and arrange sessions, windows, and panes. |
-| `execute` | Send terminal input and run commands. |
-| `teardown` | Remove sessions, windows, and panes. |
+| `manage` | Rearrange and retitle sessions, windows, and panes that exist, set mouse and history options, and wait on or signal tmux channels. |
+| `execute` | Create sessions, windows, and panes, respawn panes, send, paste, or synchronize terminal input, and run commands. |
+| `teardown` | Kill sessions, windows, and panes, and clear pane scrollback. |
 
-With no explicit selection, an existing or explicitly selected endpoint uses
-`inspect,manage,execute`. The default dedicated daemon gains `teardown` only
-when the launcher verifies that its own minimal-config startup created it.
-An explicit `inspect` selection remains inspection-only regardless of that
-ownership result.
+With no explicit selection, the server grants `inspect`, `manage`, and
+`execute`, whichever socket it uses. `teardown` is never in that default; name
+it in `LIBTMUX_TOOLSETS` to grant it.
 
 A present but empty `LIBTMUX_TOOLSETS` selects no toolsets. An unset variable
 uses defaults. There is no `none` sentinel. Leading, trailing, and interior
@@ -68,12 +66,15 @@ a request.
 
 Read `tmux://capabilities` and compare it with the client's tool discovery.
 The resource records the effective names, selection, connection provenance,
-and capability rows also attached to each tool's metadata. It is a startup
-snapshot. Use [`list_sessions`](../../tools/list_sessions/) and
+and a complete capability row for each tool. In `tools/list`, each tool's
+`_meta` key [`com.git-pull.libtmux-mcp/capability`](https://github.com/libtmux/libtmux-go/blob/8ea10fe820c3040ed58e1de8d8e13c3bcfffb887/mcp/tool_manifest.go#L16-L18)
+carries only the row's compact disclosure fields, such as `toolset` and
+`processReach`. The resource is a startup snapshot. Use
+[`list_sessions`](../../tools/list_sessions/) and
 [`list_panes`](../../tools/list_panes/) for current topology.
 
-The [selection resolver](https://github.com/libtmux/libtmux-go/blob/6e7420927f4cb717fe089a710328e44e8d551025/mcp/tool_surface.go)
-and [capability catalog](https://github.com/libtmux/libtmux-go/blob/6e7420927f4cb717fe089a710328e44e8d551025/mcp/manifest_catalog.go)
+The [selection resolver](https://github.com/libtmux/libtmux-go/blob/8ea10fe820c3040ed58e1de8d8e13c3bcfffb887/mcp/tool_surface.go)
+and [capability catalog](https://github.com/libtmux/libtmux-go/blob/8ea10fe820c3040ed58e1de8d8e13c3bcfffb887/mcp/manifest_catalog.go)
 define names, schemas, and expansion. The
 [tool reference](../../tools/) describes individual arguments and results.
 
@@ -84,11 +85,13 @@ run with the tmux user's authority; choosing a socket does not confine a shell
 command's effects to tmux. Choose the smallest useful selection for the task.
 
 The input handlers also check the target's current mode and synchronized-pane
-membership. A tool may require client interaction before input is sent, or
-refuse a dead or unsuitable target. If the client cannot complete the requested
-interaction, treat the tool error as a failed operation; do not infer success
-from the tool being present in discovery.
+membership, and refuse a pane a tmux client is viewing unless the server
+starts with `LIBTMUX_ALLOW_ATTENDED_INPUT=1`. A tool may require client
+interaction before input is sent, or refuse a dead or unsuitable target. If
+the client cannot complete the requested interaction, treat the tool error as
+a failed operation; do not infer success from the tool being present in
+discovery.
 
-See the [input handlers](https://github.com/libtmux/libtmux-go/blob/6e7420927f4cb717fe089a710328e44e8d551025/mcp/capability_handlers.go)
-and [input checks](https://github.com/libtmux/libtmux-go/blob/6e7420927f4cb717fe089a710328e44e8d551025/mcp/input_tools.go)
+See the [input handlers](https://github.com/libtmux/libtmux-go/blob/8ea10fe820c3040ed58e1de8d8e13c3bcfffb887/mcp/capability_handlers.go)
+and [input checks](https://github.com/libtmux/libtmux-go/blob/8ea10fe820c3040ed58e1de8d8e13c3bcfffb887/mcp/input_tools.go)
 for the selected release's behavior.
