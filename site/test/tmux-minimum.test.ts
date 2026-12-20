@@ -120,13 +120,13 @@ export const OTHER_FLOORS = [
     path: 'site/src/content/docs/ports/kotlin/examples.md',
     version: '3.7',
     near: /managed control connection/,
-    why: 'the Flow program opens a managed control connection; libtmux-kotlin 0.1.2 refuses managed control below tmux 3.7',
+    why: 'the Flow program opens a managed control connection; libtmux-kotlin 0.1.4 refuses managed control below tmux 3.7',
   },
   {
     path: 'site/src/content/docs/ports/kotlin/concepts/transports.md',
     version: '3.7',
     near: /Managed control/,
-    why: 'the managed control program; libtmux 0.1.2 refuses managed control below tmux 3.7 (UnsupportedFeatureException: managed control acquisition requires tmux 3.7 or newer)',
+    why: 'the managed control program; libtmux 0.1.4 refuses managed control below tmux 3.7 (UnsupportedFeatureException: managed control acquisition requires tmux 3.7 or newer)',
   },
   {
     path: 'site/src/content/docs/ports/scala/concepts/transports.md',

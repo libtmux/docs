@@ -251,7 +251,7 @@
       "page": "ports/kotlin/examples",
       "language": "kotlin",
       "sourceRepository": "libtmux/libtmux-java",
-      "sourceRevision": "e8a39689d8d60968ac978a1dd2a89c6112333896",
+      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
       "files": [
         {
           "name": "WatchWithFlow.kt",
@@ -263,7 +263,7 @@
         },
         {
           "name": "build.gradle.kts",
-          "sha256": "5e431f05fc6239664cc6bffaddb07e187822b9d36205c8020221c05354ad50e6"
+          "sha256": "9172535a4327ff6b19e349d2ea3cc1ad31aa9bc62d9f5f18fd3f186c30d54e6b"
         },
         {
           "name": "gradle.properties",

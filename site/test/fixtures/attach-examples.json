@@ -238,13 +238,13 @@
     {
       "port": "kotlin",
       "language": "kotlin",
-      "sourceRevision": "e8a39689d8d60968ac978a1dd2a89c6112333896",
+      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
       "sourceRepository": "libtmux/libtmux-java",
       "toolchain": [
-        "JDK 25.0.3",
-        "Gradle 9.7.0",
+        "JDK 25.0.5.1",
+        "Gradle 9.9.3",
         "Kotlin 2.4.10",
-        "libtmux-kotlin 0.1.2"
+        "libtmux-kotlin 0.1.4"
       ],
       "page": "ports/kotlin/guides/attaching-to-tmux",
       "shellRecipe": [
@@ -258,7 +258,7 @@
         },
         {
           "name": "build.gradle.kts",
-          "sha256": "5d74607544b83fcec918efbd32767f22344623bf14c4b5486b142269e9ee9e96"
+          "sha256": "04f3644587ff2e579bdd50180b9ce2b81b57dce2ea3959a6fe2dd56494a3cb90"
         },
         {
           "name": "settings.gradle.kts",
