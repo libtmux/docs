@@ -81,7 +81,10 @@ function rustdoc(url, page, fragment) {
 
 function javadoc(url, page, fragment) {
   const html = page.html
+  // Newer javadoc names the package in the breadcrumb above the header instead of beside the title, after the
+  // module on a modular page.
   const pkg = /package-label-in-type[^>]*>Package<\/span>(?:&nbsp;|\s)*<a[^>]*>([^<]+)<\/a>/.exec(html)?.[1]
+    ?? /<ol class="sub-nav-list">(?:(?!<\/ol>)[\s\S])*?<li><a href="package-summary\.html">([^<]+)<\/a><\/li>/.exec(html)?.[1]
   const h1 = page.headings.find((heading) => heading.level === 1)?.text ?? ''
   const head = /^(Annotation Interface|Enum Class|Record Class|Interface|Class|Enum|Record|Exception|Error)\s+(.+)$/.exec(h1)
   if (!pkg || !head) return undefined

@@ -154,10 +154,11 @@ export const BARE_OWNERS = Object.fromEntries(Object.entries({
     'java.io': ['InputStream', 'BufferedWriter', 'IOException', 'UncheckedIOException', 'OutputStream', 'PrintStream'],
     'java.lang.annotation': ['Documented', 'Retention'],
     'org.junit.jupiter.api.extension': ['ExtensionContext'],
+    'org.jspecify.annotations': ['Nullable'],
   },
   kotlin: {
     'kotlin.time': ['Duration', 'toKotlinDuration', 'toJavaDuration'],
-    'kotlinx.coroutines': ['CoroutineScope', 'CoroutineDispatcher', 'Dispatchers', 'NonCancellable', 'launch', 'coroutineScope', 'withContext', 'runInterruptible'],
+    'kotlinx.coroutines': ['CancellationException', 'CoroutineScope', 'CoroutineDispatcher', 'Dispatchers', 'NonCancellable', 'launch', 'coroutineScope', 'withContext', 'runInterruptible'],
     'kotlinx.coroutines.flow': ['Flow', 'FlowCollector', 'StateFlow', 'MutableStateFlow', 'collect'],
     'java.nio.file': ['Path'],
   },
