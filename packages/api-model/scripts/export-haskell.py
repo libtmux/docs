@@ -222,7 +222,8 @@ def _native_id(module, node, namespace=None):
     return f"{module}#{anchor}"
 
 
-_CLASS_HEAD = r"class [A-Z][\w']*(?: (?:[a-z][\w']*|\([a-z][\w']* :: [a-z][\w']*\)))+ where"
+# ASCII names only, as the adapter's JavaScript pattern reads them.
+_CLASS_HEAD = r"(?a)class [A-Z][\w']*(?: (?:[a-z][\w']*|\([a-z][\w']* :: [a-z][\w']*\)))+ where"
 
 
 def _class_methods(methods):
@@ -246,6 +247,55 @@ def _class_methods(methods):
         msg = "Unsupported native class method layout"
         raise ValueError(msg)
     return rows
+
+
+def _declaration_subsections(block, module, head, typeclass):
+    """Refuse declaration subsections the exporter does not read.
+
+    Constructors, fields and instances have their own readers, and so do the
+    methods of a qualified type class. Any other subsection fails rather than
+    being dropped, such as the minimal complete definition Haddock places
+    beside a class's methods.
+    """
+    for subsection in block.walk():
+        if not subsection.has("subs"):
+            continue
+        parent = subsection.parent
+        in_instances = False
+        while parent is not None and parent is not block:
+            in_instances = in_instances or parent.has("instances")
+            parent = parent.parent
+        if in_instances or any(
+            subsection.has(name) for name in ["constructors", "fields", "instances"]
+        ):
+            continue
+        if subsection.has("methods") and subsection.parent is block:
+            if typeclass:
+                continue
+            if head.startswith("class "):
+                msg = f"Unqualified native class head: {module}: {head}"
+                raise ValueError(msg)
+        classes = subsection.attrs.get("class")
+        msg = f"Unsupported native declaration subsection: {module}: {classes}"
+        raise ValueError(msg)
+
+
+def _instance_origin(origin, href, references, entry_origins):
+    """Return the module an instance is declared in.
+
+    That is its owner's module or the module of a declaration its head links
+    to. An instance declared anywhere else keeps its owner's module, whose
+    source check then refuses it.
+    """
+    declared = [
+        entry_origins[reference["target"]]
+        for reference in references
+        if reference.get("target") in entry_origins
+    ]
+    return next(
+        (other for other in declared if urlsplit(href).path == f"src/{other}.html"),
+        origin,
+    )
 
 
 def _opaque_fields(block, owner, source_pages, source_documents, locations, qualified_definitions):
@@ -447,23 +497,9 @@ def extract_modules(pages, installed, exposed, locations, revision, source_pages
                 [node for node in block.elements() if node.tag == "p" and node.has("src")],
                 "declaration header",
             )
-            typeclass = errors and re.fullmatch(_CLASS_HEAD, _compact(header.text()))
-            for subsection in block.walk():
-                if not subsection.has("subs"):
-                    continue
-                parent = subsection.parent
-                in_instances = False
-                while parent is not None and parent is not block:
-                    in_instances = in_instances or parent.has("instances")
-                    parent = parent.parent
-                if not in_instances and not any(
-                    subsection.has(name) for name in ["constructors", "fields", "instances"]
-                ):
-                    if typeclass and subsection.has("methods") and subsection.parent is block:
-                        continue
-                    classes = subsection.attrs.get("class")
-                    msg = f"Unsupported native declaration subsection: {module}: {classes}"
-                    raise ValueError(msg)
+            head = _compact(header.text())
+            typeclass = bool(errors and re.fullmatch(_CLASS_HEAD, head))
+            _declaration_subsections(block, module, head, typeclass)
             if observations and _compact(header.text()).startswith("module "):
                 links = [node for node in header.walk() if node.tag == "a"]
                 target = page_modules.get(links[0].attrs.get("href")) if len(links) == 1 else None
@@ -932,14 +968,7 @@ def extract_modules(pages, installed, exposed, locations, revision, source_pages
                     origin = entry_origins[identity]
                     # An instance can be declared beside its class instead of its type.
                     if errors and href:
-                        origin = next(
-                            (
-                                other
-                                for other in source_modules
-                                if urlsplit(href).path == f"src/{other}.html"
-                            ),
-                            origin,
-                        )
+                        origin = _instance_origin(origin, href, references, entry_origins)
                     instances.append(
                         {
                             "raw": "instance " + _compact(head.text()),

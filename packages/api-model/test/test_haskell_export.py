@@ -176,13 +176,8 @@ def test_class_methods_keep_their_own_documentation():
             '<div class="subs methods"><p class="caption">Methods</p>'
             '<div class="doc"><p>No signature</p></div></div>'
         ),
-        (
-            '<div class="subs methods"><p class="caption">Methods</p>'
-            '<p class="src"><a id="v:x" class="def">x</a> :: e</p>'
-            '<div class="subs minimal"><p>Minimal complete definition</p></div></div>'
-        ),
     ],
-    ids=["caption", "empty", "orphan-doc", "minimal"],
+    ids=["caption", "empty", "orphan-doc"],
 )
 def test_unhandled_class_method_layouts_are_rejected(html):
     """Refuse class sections the exporter does not read instead of dropping them."""
@@ -198,12 +193,98 @@ def test_unhandled_class_method_layouts_are_rejected(html):
         ("class Show e =&gt; Pretty e where", False),
         ("class Convert a b | a -&gt; b where", False),
         ("class Marker", False),
+        ("class ToDomainError e\u00e9 where", False),
     ],
 )
 def test_type_class_heads_are_qualified_by_shape(head, qualified):
-    """Accept plain and kind-annotated parameters; refuse contexts and dependencies."""
+    """Accept plain and kind-annotated ASCII parameters; refuse contexts and dependencies."""
     text = EXPORT._compact(EXPORT._Document(head).root.text())
     assert bool(re.fullmatch(EXPORT._CLASS_HEAD, text)) is qualified
+
+
+def _class_block(context="", minimal=""):
+    """Return a class declaration block in the layout Haddock 2.33 writes."""
+    return EXPORT._Document(
+        '<div class="top"><p class="src"><span class="keyword">class</span> '
+        f'{context}<a id="t:ToDomainError" class="def">ToDomainError</a> e '
+        '<span class="keyword">where</span> '
+        '<a href="src/LibTmux.Error.html#ToDomainError" class="link">Source</a></p>'
+        f"{minimal}"
+        '<div class="subs methods"><p class="caption">Methods</p>'
+        '<p class="src"><a id="v:toDomainError" class="def">toDomainError</a>'
+        " :: e -&gt; DomainError</p></div>"
+        '<div class="subs instances"><h4 class="instances">Instances</h4></div></div>'
+    ).root.elements()[0]
+
+
+_MINIMAL = (
+    '<div class="subs minimal"><p class="caption">Minimal complete definition</p>'
+    '<p class="src"><a href="LibTmux-Error.html#v:toDomainError">toDomainError</a></p></div>'
+)
+
+
+def _check_class_block(block):
+    head = EXPORT._compact(block.elements()[0].text())
+    typeclass = bool(re.fullmatch(EXPORT._CLASS_HEAD, head))
+    EXPORT._declaration_subsections(block, "LibTmux.Error", head, typeclass)
+
+
+def test_qualified_class_blocks_keep_their_methods_and_instances():
+    """Read a qualified class's methods and instances beside its header."""
+    _check_class_block(_class_block())
+
+
+@pytest.mark.parametrize(
+    ("block", "message"),
+    [
+        (
+            _class_block(minimal=_MINIMAL),
+            "Unsupported native declaration subsection: LibTmux.Error: subs minimal",
+        ),
+        (
+            _class_block(context="Show e =&gt; "),
+            "Unqualified native class head: LibTmux.Error: class Show e => ToDomainError e where",
+        ),
+    ],
+    ids=["minimal", "superclass"],
+)
+def test_unhandled_class_blocks_are_rejected(block, message):
+    """Refuse a class's minimal definition and name a class head outside the profile."""
+    with pytest.raises(ValueError, match=rf"^{re.escape(message)}$"):
+        _check_class_block(block)
+
+
+@pytest.mark.parametrize(
+    ("href", "linked", "origin"),
+    [
+        ("src/LibTmux.Error.html#line-69", True, "LibTmux.Error"),
+        ("src/LibTmux.Id.html#line-67", True, "LibTmux.Id"),
+        ("src/LibTmux.Internal.Command.html#line-12", True, "LibTmux.Id"),
+        ("src/LibTmux.Error.html#line-69", False, "LibTmux.Id"),
+    ],
+    ids=["beside-class", "beside-type", "elsewhere", "unlinked-class"],
+)
+def test_instances_are_declared_beside_a_declaration_they_name(href, linked, origin):
+    """Move an instance to its class's module only when its head links that class."""
+    entry_origins = {
+        "LibTmux.Error#t:ToDomainError": "LibTmux.Error",
+        "LibTmux.Id#t:IdError": "LibTmux.Id",
+        "LibTmux.Internal.Command#t:Command": "LibTmux.Internal.Command",
+    }
+    references = [
+        {"text": "IdError", "href": "LibTmux-Id.html#t:IdError", "target": "LibTmux.Id#t:IdError"},
+        {"text": "Semigroup", "href": "https://hackage.haskell.org/package/base/docs/Prelude.html"},
+    ]
+    if linked:
+        references.insert(
+            0,
+            {
+                "text": "ToDomainError",
+                "href": "LibTmux-Error.html#t:ToDomainError",
+                "target": "LibTmux.Error#t:ToDomainError",
+            },
+        )
+    assert EXPORT._instance_origin("LibTmux.Id", href, references, entry_origins) == origin
 
 
 class _MutationExportTest(unittest.TestCase):
