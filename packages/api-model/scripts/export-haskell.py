@@ -105,6 +105,25 @@ FIELDS_ORIGINS = [
 ]
 
 
+ERRORS_MODULES = sorted([*FIELDS_MODULES, "LibTmux.Error"])
+ERRORS_ORIGINS = [
+    *ERRORS_MODULES,
+    *(module for module in FIELDS_ORIGINS if module not in FIELDS_MODULES),
+    *(
+        "LibTmux.Internal." + name
+        for name in [
+            "Capabilities",
+            "ControlEvent",
+            "Server.Core",
+            "Server.PaneOps",
+            "Server.Settings",
+            "Server.Wait",
+            "Version",
+        ]
+    ),
+]
+
+
 def _source_file(module):
     prefix = "internal/" if module.startswith("LibTmux.Internal.") else "src/"
     return prefix + module.replace(".", "/") + ".hs"
@@ -203,6 +222,32 @@ def _native_id(module, node, namespace=None):
     return f"{module}#{anchor}"
 
 
+_CLASS_HEAD = r"class [A-Z][\w']*(?: (?:[a-z][\w']*|\([a-z][\w']* :: [a-z][\w']*\)))+ where"
+
+
+def _class_methods(methods):
+    """Pair each native class method signature with its authored documentation."""
+    items = methods.elements()
+    if not items or items[0].tag != "p" or not items[0].has("caption"):
+        msg = "Unsupported native class method layout"
+        raise ValueError(msg)
+    rows = []
+    for item in items[1:]:
+        if item.tag == "p" and item.has("src") and "::" in item.text():
+            row = _Node("div")
+            row.children = [item]
+            rows.append((item, row))
+        elif item.tag == "div" and item.has("doc") and rows and len(rows[-1][1].children) == 1:
+            rows[-1][1].children.append(item)
+        else:
+            msg = "Unsupported native class method layout"
+            raise ValueError(msg)
+    if not rows:
+        msg = "Unsupported native class method layout"
+        raise ValueError(msg)
+    return rows
+
+
 def _opaque_fields(block, owner, source_pages, source_documents, locations, qualified_definitions):
     """Bind authored field anchors to GHC's record-owner/type annotations."""
     docs = [node for node in block.elements() if node.has("doc")]
@@ -293,7 +338,8 @@ def extract_modules(pages, installed, exposed, locations, revision, source_pages
             msg = f"Configured public module is absent or hidden: {module}"
             raise ValueError(msg)
     observations = "LibTmux" in exposed
-    fields = exposed == FIELDS_MODULES
+    errors = exposed == ERRORS_MODULES
+    fields = errors or exposed == FIELDS_MODULES
     controls = fields or exposed == CONTROL_MODULES
     options = controls or exposed == OPTIONS_MODULES
     environments = options or exposed == ENVIRONMENT_MODULES
@@ -309,6 +355,7 @@ def extract_modules(pages, installed, exposed, locations, revision, source_pages
         OPTIONS_MODULES,
         CONTROL_MODULES,
         FIELDS_MODULES,
+        ERRORS_MODULES,
     ]
     if observations and exposed not in [
         OBSERVATION_MODULES,
@@ -320,6 +367,7 @@ def extract_modules(pages, installed, exposed, locations, revision, source_pages
         OPTIONS_MODULES,
         CONTROL_MODULES,
         FIELDS_MODULES,
+        ERRORS_MODULES,
     ]:
         msg = "Unqualified observation module profile"
         raise ValueError(msg)
@@ -331,7 +379,9 @@ def extract_modules(pages, installed, exposed, locations, revision, source_pages
         msg = "Unqualified mutation module profile"
         raise ValueError(msg)
     source_modules = (
-        FIELDS_ORIGINS
+        ERRORS_ORIGINS
+        if errors
+        else FIELDS_ORIGINS
         if fields
         else CONTROL_ORIGINS
         if controls
@@ -393,6 +443,11 @@ def extract_modules(pages, installed, exposed, locations, revision, source_pages
             if not block.has("top"):
                 msg = f"Unsupported direct Haddock interface block: {module}: {block.tag}"
                 raise ValueError(msg)
+            header = _one(
+                [node for node in block.elements() if node.tag == "p" and node.has("src")],
+                "declaration header",
+            )
+            typeclass = errors and re.fullmatch(_CLASS_HEAD, _compact(header.text()))
             for subsection in block.walk():
                 if not subsection.has("subs"):
                     continue
@@ -404,13 +459,11 @@ def extract_modules(pages, installed, exposed, locations, revision, source_pages
                 if not in_instances and not any(
                     subsection.has(name) for name in ["constructors", "fields", "instances"]
                 ):
+                    if typeclass and subsection.has("methods") and subsection.parent is block:
+                        continue
                     classes = subsection.attrs.get("class")
                     msg = f"Unsupported native declaration subsection: {module}: {classes}"
                     raise ValueError(msg)
-            header = _one(
-                [node for node in block.elements() if node.tag == "p" and node.has("src")],
-                "declaration header",
-            )
             if observations and _compact(header.text()).startswith("module "):
                 links = [node for node in header.walk() if node.tag == "a"]
                 target = page_modules.get(links[0].attrs.get("href")) if len(links) == 1 else None
@@ -431,12 +484,14 @@ def extract_modules(pages, installed, exposed, locations, revision, source_pages
             if identity.split("#", 1)[1].startswith("t:"):
                 declaration = _compact(header.text())
                 synonym = pane_text and re.fullmatch(r"type [A-Z][\w']* = [A-Z][\w']*", declaration)
-                if not synonym and not re.match(
-                    r"^(?:data|newtype)\s+(?!(?:family|instance)\b)", declaration
+                if (
+                    not typeclass
+                    and not synonym
+                    and not re.match(r"^(?:data|newtype)\s+(?!(?:family|instance)\b)", declaration)
                 ):
                     msg = f"Unsupported native type shape: {identity}"
                     raise ValueError(msg)
-                kind = "typealias"
+                kind = "class" if typeclass else "typealias"
             else:
                 if "::" not in header.text():
                     msg = f"Unsupported incomplete native function signature: {identity}"
@@ -453,6 +508,11 @@ def extract_modules(pages, installed, exposed, locations, revision, source_pages
                         for cell in row.elements()
                         if cell.tag == "td" and cell.has("src")
                     )
+            for methods in [node for node in block.elements() if node.has("methods")]:
+                entries.extend(
+                    (module, _native_id(module, method, "v"), "method", identity, method, row)
+                    for method, row in _class_methods(methods)
+                )
             for fields in [node for node in block.walk() if node.has("fields")]:
                 for field in fields.walk():
                     if field.tag != "dfn" or not field.has("src"):
@@ -501,9 +561,19 @@ def extract_modules(pages, installed, exposed, locations, revision, source_pages
                 raise ValueError(msg)
             origin = matches[0]
         entry_origins[identity] = origin
-    # Partial Program reexports repeat declarations under their public import modules.
-    # Preserve its selected members while retaining one canonical public row.
+    # Partial reexports repeat declarations under their public import modules. Preserve
+    # their selected members while retaining one canonical public row in the home module.
     partial_aliases = {}
+    partial_sources = {"LibTmux": ["LibTmux.Program", *(["LibTmux.Error"] if errors else [])]}
+    if controls:
+        partial_sources["LibTmux.Recovery"] = ["LibTmux.Program"]
+    if errors:
+        partial_sources["LibTmux.Error"] = [
+            "LibTmux.Capabilities",
+            "LibTmux.Control",
+            "LibTmux.Program",
+            "LibTmux.Server",
+        ]
     if programs:
         for entry in entries:
             module, identity, kind, parent, header, _ = entry
@@ -512,8 +582,10 @@ def extract_modules(pages, installed, exposed, locations, revision, source_pages
                 f"${installed['package_info']}-inplace${origin}$" + _definition(header).text()
             )
             preferred = installed["link_env"].get(compiled)
-            if module != "LibTmux" and not (
-                controls and module == "LibTmux.Recovery" and preferred == "LibTmux.Program"
+            if (
+                module not in partial_sources
+                or (module == "LibTmux.Recovery" and preferred != "LibTmux.Program")
+                or (module == "LibTmux.Error" and preferred == module)
             ):
                 continue
             candidates = [
@@ -527,35 +599,33 @@ def extract_modules(pages, installed, exposed, locations, revision, source_pages
                 == (parent.split("#t:", 1)[-1] if "#t:" in parent else None)
             ]
             if (
-                preferred != "LibTmux.Program"
+                preferred not in partial_sources[module]
                 or len(candidates) != 1
                 or _compact(candidates[0][4].text()) != _compact(header.text())
             ):
                 msg = f"Unqualified partial module reexport: {module}: {identity}"
                 raise ValueError(msg)
             partial_aliases[identity] = candidates[0][1]
-        for owner in ["LibTmux", *(["LibTmux.Recovery"] if controls else [])]:
-            members = list(
-                dict.fromkeys(
-                    partial_aliases[identity]
-                    for module, identity, *_ in entries
-                    if module == owner and identity in partial_aliases
-                )
-            )
-            if members:
+        for owner in partial_sources:
+            selected = {}
+            for module, identity, *_ in entries:
+                if module == owner and identity in partial_aliases:
+                    target = partial_aliases[identity]
+                    selected.setdefault(target.split("#", 1)[0], {})[target] = None
+            for target, members in selected.items():
                 reexports[owner].append(
                     {
-                        "module": "LibTmux.Program",
-                        "href": "LibTmux-Program.html",
-                        "members": members,
+                        "module": target,
+                        "href": target.replace(".", "-") + ".html",
+                        "members": list(members),
                     }
                 )
-                if owner == "LibTmux":
-                    order = [
-                        "LibTmux.Program" if item in partial_aliases else item
-                        for item in export_order[owner]
-                    ]
-                    reexports[owner].sort(key=lambda item: order.index(item["module"]))
+            if selected:
+                order = [
+                    partial_aliases[item].split("#", 1)[0] if item in partial_aliases else item
+                    for item in export_order[owner]
+                ]
+                reexports[owner].sort(key=lambda item: order.index(item["module"]))
     for module in exposed:
         observed = Counter(
             (
@@ -581,8 +651,7 @@ def extract_modules(pages, installed, exposed, locations, revision, source_pages
                 if installed["link_env"].get(name) != module:
                     if (
                         programs
-                        and (module == "LibTmux" or (controls and module == "LibTmux.Recovery"))
-                        and installed["link_env"].get(name) == "LibTmux.Program"
+                        and installed["link_env"].get(name) in partial_sources.get(module, [])
                         and any(
                             name
                             == f"${installed['package_info']}-inplace${entry_origins[identity]}$"
@@ -830,7 +899,7 @@ def extract_modules(pages, installed, exposed, locations, revision, source_pages
             "product": "core",
             "apiScope": "exported",
         }
-        if kind == "typealias":
+        if kind in ["typealias", "class"]:
             constructors = [node for node in block.elements() if node.has("constructors")]
             if not constructors and _compact(header.text()).startswith(("data ", "newtype ")):
                 symbol["modifiers"].append("opaque")
@@ -859,16 +928,24 @@ def extract_modules(pages, installed, exposed, locations, revision, source_pages
                                 }
                             )
                     sources = [node.attrs["href"] for node in cells[0].walk() if node.has("link")]
+                    href = _one(sources, "instance source") if sources else None
+                    origin = entry_origins[identity]
+                    # An instance can be declared beside its class instead of its type.
+                    if errors and href:
+                        origin = next(
+                            (
+                                other
+                                for other in source_modules
+                                if urlsplit(href).path == f"src/{other}.html"
+                            ),
+                            origin,
+                        )
                     instances.append(
                         {
                             "raw": "instance " + _compact(head.text()),
                             "markdown": "instance " + markdown(head, module).strip(),
                             "references": references,
-                            "source": source(
-                                entry_origins[identity],
-                                name,
-                                _one(sources, "instance source") if sources else None,
-                            ),
+                            "source": source(origin, name, href),
                             "doc": documentation(row, module),
                         }
                     )
@@ -1098,11 +1175,13 @@ def build_native(checkout, revision, native_output=None):
             OPTIONS_MODULES,
             CONTROL_MODULES,
             FIELDS_MODULES,
+            ERRORS_MODULES,
         ]:
             msg = "Unqualified configured public module profile"
             raise ValueError(msg)
         mutations = "LibTmux.Internal.Mutation" in field("hidden-modules").split()
-        fields = modules == FIELDS_MODULES
+        errors = modules == ERRORS_MODULES
+        fields = errors or modules == FIELDS_MODULES
         controls = fields or modules == CONTROL_MODULES
         options = controls or modules == OPTIONS_MODULES
         environments = options or modules == ENVIRONMENT_MODULES
@@ -1121,6 +1200,7 @@ def build_native(checkout, revision, native_output=None):
             OPTIONS_MODULES,
             CONTROL_MODULES,
             FIELDS_MODULES,
+            ERRORS_MODULES,
         ]:
             msg = "Unqualified configured mutation module profile"
             raise ValueError(msg)
@@ -1133,10 +1213,13 @@ def build_native(checkout, revision, native_output=None):
             OPTIONS_MODULES,
             CONTROL_MODULES,
             FIELDS_MODULES,
+            ERRORS_MODULES,
         ]
         observations = queries or modules == OBSERVATION_MODULES
         source_modules = (
-            FIELDS_ORIGINS
+            ERRORS_ORIGINS
+            if errors
+            else FIELDS_ORIGINS
             if fields
             else CONTROL_ORIGINS
             if controls
@@ -1217,7 +1300,9 @@ def build_native(checkout, revision, native_output=None):
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_bytes(data)
         return {
-            "schema": "libtmux.haskell-api/11"
+            "schema": "libtmux.haskell-api/12"
+            if errors
+            else "libtmux.haskell-api/11"
             if fields
             else "libtmux.haskell-api/10"
             if controls
@@ -1240,7 +1325,9 @@ def build_native(checkout, revision, native_output=None):
             else "libtmux.haskell-api/1",
             **(
                 {
-                    "profile": "fields/1"
+                    "profile": "errors/1"
+                    if errors
+                    else "fields/1"
                     if fields
                     else "control/1"
                     if controls
@@ -1281,7 +1368,9 @@ def build_native(checkout, revision, native_output=None):
                 ],
                 "exporter": {
                     "name": "Haddock public interface export",
-                    "version": 11
+                    "version": 12
+                    if errors
+                    else 11
                     if fields
                     else 10
                     if controls
