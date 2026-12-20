@@ -277,9 +277,10 @@ function builtFromSource(prereq: string, binary: string, note: string): ServerCo
 /**
  * Every port's server, keyed by slug.
  *
- * Commands are taken from each port's own MCP README rather than composed
+ * Commands follow each port's own MCP README rather than being invented
  * here; a server this repository cannot run is not a server this repository
- * should be guessing the invocation of.
+ * should be guessing the invocation of. Where a panel departs from its
+ * README, a comment beside that server says why.
  */
 export const SERVERS: Readonly<Record<string, ServerSpec>> = {
   julia: {
@@ -360,17 +361,31 @@ export const SERVERS: Readonly<Record<string, ServerSpec>> = {
     ],
     cooldowns: NO_COOLDOWN,
     resolve(method) {
-      const command = {
-        command: method.id === 'bundler' ? 'bundle' : 'libtmux-mcp',
-        args: method.id === 'bundler'
-          ? ['exec', 'libtmux-mcp', '--socket-name', 'libtmux-docs', '--endpoint', 'local']
-          : ['--socket-name', 'libtmux-docs', '--endpoint', 'local'],
-        prereq: method.id === 'bundler'
-          ? 'bundle add libtmux-mcp'
-          : 'gem install libtmux-mcp',
-        note: 'The server borrows an existing named socket. Start it first with `tmux -L libtmux-docs new-session -d`; `--endpoint` is only its public alias.',
+      const socket = ['--socket-name', 'libtmux-docs']
+      const warning = 'Ruby 4.0 writes an experimental-feature warning to stderr when `libtmux-mcp` starts; it does not affect the server.'
+      if (method.id === 'bundler') {
+        // A client starts the server from its own directory, where `bundle
+        // exec` finds no Gemfile or another project's; the binstub selects
+        // this project's. Its shebang names this Ruby, since the client's
+        // PATH may find another. No --start-session: tmux would inherit the
+        // binstub's Bundler environment and pass it to every pane, so the
+        // setup's last step starts the server from the reader's shell.
+        return {
+          command: '/absolute/path/to/project/bin/libtmux-mcp',
+          args: socket,
+          prereq: "bundle add libtmux-mcp &&\n  bundle binstubs libtmux-mcp --shebang \"$(ruby -e 'print RbConfig.ruby')\" &&\n  tmux -L libtmux-docs new-session -d -s work",
+          note: `Run the setup in your Bundler project from your own shell, not under \`bundle exec\`, so the tmux server it starts does not inherit the bundle's environment. Leave out \`bundle add\` if the \`Gemfile\` already lists \`libtmux-mcp\`. Replace the path with that project's \`bin/libtmux-mcp\`, whose shebang names the current Ruby. Bundler 2.5 and 2.6 also save that Ruby as \`BUNDLE_SHEBANG\` in \`.bundle/config\`, so later binstubs they make in that project name it too. Stop the server with \`tmux -L libtmux-docs kill-server\`; until you start it again with the setup's last command, the binstub exits with status 1. ${warning}`,
+        }
       }
-      return command
+      // --keep: a configuration for all projects runs one process per client
+      // session, and without it the process that started the server stops it
+      // at exit while another still borrows it.
+      return {
+        command: 'libtmux-mcp',
+        args: [...socket, '--start-session', 'work', '--keep'],
+        prereq: 'gem install libtmux-mcp',
+        note: `If the client does not start servers with your shell's \`PATH\`, set the command to the absolute path that \`command -v libtmux-mcp\` prints. When no tmux server answers on the socket \`libtmux-docs\`, \`--start-session\` starts one with an empty configuration and a session named \`work\`, and \`--keep\` leaves it running after the client exits, so other clients on that socket keep using it. Stop it with \`tmux -L libtmux-docs kill-server\`. ${warning}`,
+      }
     },
   },
   ts: {
@@ -433,11 +448,14 @@ export const SERVERS: Readonly<Record<string, ServerSpec>> = {
     methods: [{ id: 'goinstall', label: 'go install', docUrl: null }],
     cooldowns: NO_COOLDOWN,
     resolve() {
+      // A named socket, as most of the module README's examples pass one: with
+      // none, the server reaches the one TMUX names or tmux's default socket,
+      // where the reader's own sessions run.
       return {
         command: 'libtmux-mcp',
-        args: [],
+        args: ['-socket-name', 'libtmux-docs'],
         prereq: 'go install github.com/libtmux/libtmux-go/mcp/cmd/libtmux-mcp@latest',
-        note: 'That puts `libtmux-mcp` in $(go env GOPATH)/bin, which has to be on your PATH for that command to resolve.',
+        note: 'That puts `libtmux-mcp` in $(go env GOPATH)/bin, which has to be on your PATH for that command to resolve. `-socket-name libtmux-docs` keeps the agent on its own tmux server, away from the sessions you work in. When no server runs there, `create_session` starts one for the agent; you can also start it yourself with `tmux -L libtmux-docs new-session -d -s work`. Stop it with `tmux -L libtmux-docs kill-server`.',
       }
     },
   },
