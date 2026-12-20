@@ -44,6 +44,7 @@ function bucket(objects: Record<string, string>): string {
   mkdirSync(join(directory, 'bin'))
   writeFileSync(join(directory, 'bin/aws'), `#!/bin/bash
 printf "%s\\0" "$#" "$@" >> "$AWS_RECORD"
+if [[ "$2" == "\${FAIL:-}" ]]; then echo "An error occurred (AccessDenied)" >&2; exit 1; fi
 object() { printf '%s/bucket/%s' "$ROOT" "\${1#s3://*/}"; }
 if [[ "$1 $2" == "s3 sync" ]]; then
   for file in "$(object "$3")"*.json; do if [[ -f "$file" ]]; then cp "$file" "$4"; fi; done
@@ -57,13 +58,13 @@ fi
   return directory
 }
 
-function refresh(directory: string, locales: string[]) {
+function refresh(directory: string, locales: string[], env: Record<string, string> = {}) {
   const summary = join(directory, 'summary.md')
   const result = spawnSync('bash', [script, ...locales], {
     cwd: directory, encoding: 'utf8', timeout: 20_000,
     env: {
       ...process.env, PATH: `${join(directory, 'bin')}:${process.env.PATH}`,
-      AWS_RECORD: join(directory, 'aws.args'), ROOT: directory, BUCKET: 'site', GITHUB_STEP_SUMMARY: summary,
+      AWS_RECORD: join(directory, 'aws.args'), ROOT: directory, BUCKET: 'site', GITHUB_STEP_SUMMARY: summary, ...env,
     },
   })
   expect(result.error, result.stderr).toBeUndefined()
@@ -91,6 +92,7 @@ describe('refresh-versions.sh', () => {
     // Lua published nothing, so its entries are the ones the last build merged.
     expect(stored(directory, 'en/versions.json')).toBe(written(merged))
     expect(JSON.parse(stored(directory, 'en/versions.json')).ports.lua).toEqual([latest])
+    expect(result.summary).toContain('Manifests: ruby\n')
     expect(result.summary).toContain('- en: updated')
     expect(result.summary).toContain('- ja: unchanged')
   })
@@ -100,14 +102,24 @@ describe('refresh-versions.sh', () => {
     const result = refresh(directory, ['en'])
     expect(result.status, result.stderr).toBe(0)
     expect(result.uploads).toEqual([])
+    expect(result.summary).toContain('Manifests: none\n')
     expect(result.summary).toContain('- en: unchanged')
   })
 
-  it('fails before any upload when a published manifest is invalid', () => {
-    const preview = { schema: 1, ports: { ruby: [{ slug: 'pr-3', label: 'pr-3', kind: 'pr', supported: true }] }, defaultVersion: {} }
-    const directory = bucket({ 'en/versions.json': written(seed), 'manifest/ruby.json': JSON.stringify(preview) })
-    const result = refresh(directory, ['en'])
+  it('fails without uploading when the manifests cannot be read', () => {
+    const directory = bucket({ 'en/versions.json': written(seed), 'manifest/ruby.json': JSON.stringify(ruby) })
+    const result = refresh(directory, ['en'], { FAIL: 'sync' })
     expect(result.status).not.toBe(0)
+    expect(result.uploads).toEqual([])
+    expect(stored(directory, 'en/versions.json')).toBe(written(seed))
+  })
+
+  it('fails before any locale is uploaded when a published manifest is invalid', () => {
+    const preview = { schema: 1, ports: { ruby: [{ slug: 'pr-3', label: 'pr-3', kind: 'pr', supported: true }] }, defaultVersion: {} }
+    const directory = bucket({ 'en/versions.json': written(seed), 'ja/versions.json': written(seed), 'manifest/ruby.json': JSON.stringify(preview) })
+    const result = refresh(directory, ['en', 'ja'])
+    expect(result.status).not.toBe(0)
+    expect(result.stdout).toContain('Merging the port manifests into en/versions.json')
     expect(result.stderr).toContain('ruby.json contains a preview entry')
     expect(result.uploads).toEqual([])
   })

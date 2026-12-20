@@ -449,11 +449,9 @@ jobs:
             --distribution-id "${{ secrets.LIBTMUX_DOCS_DISTRIBUTION }}" \
             --paths "/$locale/index.html"
 
-  # A port publish writes only `manifest/<port>.json`, and publish-root merges
-  # those manifests only after a full build. A scheduled run that skips the
-  # build still merges them into each locale's live versions.json, so a tree
-  # published since the last build reaches the switchers. The condition is
-  # the complement of build's on a schedule; a run that builds merges in
+  # A scheduled run that skips the build still merges the port manifests
+  # into the live versions.json (scripts/refresh-versions.sh). Its condition
+  # is the complement of build's on a schedule: a run that builds merges in
   # publish-root instead.
   refresh-versions:
     needs: [locales, registry]
