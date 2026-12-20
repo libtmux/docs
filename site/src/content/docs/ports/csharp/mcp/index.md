@@ -28,7 +28,7 @@ cards:
 `libtmux-mcp`. It serves tmux tools and a static capability resource over standard
 input and output.
 
-The tool targets .NET 8 and .NET 10 and requires a POSIX host with tmux.
+The tool targets .NET 10 and .NET 11 and requires a POSIX host with tmux.
 Its registered operations include `capture_pane`, `run_shell_command`,
 and `capture_since`.
 
@@ -43,4 +43,4 @@ include project files and cleanup for their owned tmux servers.
 [Workspace Manager](../workspace/) is the separately packaged
 `LibTmux.Workspace` library. The MCP catalog does not include a workspace-file operation.
 
-[Package contract](https://github.com/libtmux/libtmux-dotnet/blob/ec8b6ab2a4f65e23664f43fba538ba200d4ae8bc/src/LibTmux.Mcp/README.md).
+[Package contract](https://github.com/libtmux/libtmux-dotnet/blob/711a5eb687a4de87a75900c6fcb447d23d1c0d94/src/LibTmux.Mcp/README.md).
