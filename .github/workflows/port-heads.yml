@@ -139,7 +139,7 @@ jobs:
 
       # Ruby: the bundle and exporter, as libtmux-ruby's docs.yml runs them.
       - if: matrix.port == 'ruby'
-        uses: ruby/setup-ruby@145243922b4465b78e04dd66294782c7de45901f # v1.345.0
+        uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
         with:
           ruby-version: '4.0.7'
           working-directory: port
