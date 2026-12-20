@@ -32,7 +32,7 @@ Save the settings file:
 rootProject.name = "mcp-example"
 ```
 
-Save the build file. Gradle resolves `libtmux-mcp` 0.1.2 from Maven Central. Its SDK and JSON dependencies match that release:
+Save the build file. Gradle resolves `libtmux-mcp` 0.1.4 from Maven Central. Its SDK and JSON dependencies match that release:
 
 ```kotlin title="build.gradle.kts"
 plugins {
@@ -44,10 +44,10 @@ repositories {
 }
 
 dependencies {
-    implementation("io.github.libtmux:libtmux-mcp:0.1.2")
-    implementation("io.modelcontextprotocol.sdk:mcp-json-jackson2:2.0.1")
-    implementation("com.fasterxml.jackson.core:jackson-databind:2.21.5")
-    runtimeOnly("org.slf4j:slf4j-nop:2.0.17")
+    implementation("io.github.libtmux:libtmux-mcp:0.1.4")
+    implementation("io.modelcontextprotocol.sdk:mcp-json-jackson2:2.2.1")
+    implementation("com.fasterxml.jackson.core:jackson-databind:2.23.1")
+    runtimeOnly("org.slf4j:slf4j-nop:2.0.20")
 }
 
 java {
@@ -176,5 +176,5 @@ to discover a pane and call `run_shell_command`. Read the typed exit status
 and output. Use `capture_since` for subsequent screen changes; a prompt redraw
 can arrive after command completion.
 
-[Server entry points](https://github.com/libtmux/libtmux-java/blob/e8a39689d8d60968ac978a1dd2a89c6112333896/libtmux-mcp/src/main/java/io/github/libtmux/mcp/TmuxMcpServer.java);
-[upstream MCP tests](https://github.com/libtmux/libtmux-java/tree/e8a39689d8d60968ac978a1dd2a89c6112333896/libtmux-mcp/src/test).
+[Server entry points](https://github.com/libtmux/libtmux-java/blob/18c36e274cf3aba0ddd32e7512341070180c8c53/libtmux-mcp/src/main/java/io/github/libtmux/mcp/TmuxMcpServer.java);
+[upstream MCP tests](https://github.com/libtmux/libtmux-java/tree/18c36e274cf3aba0ddd32e7512341070180c8c53/libtmux-mcp/src/test).

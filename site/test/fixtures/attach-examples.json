@@ -116,12 +116,12 @@
     {
       "port": "java",
       "language": "java",
-      "sourceRevision": "e8a39689d8d60968ac978a1dd2a89c6112333896",
+      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
       "sourceRepository": "libtmux/libtmux-java",
       "toolchain": [
-        "JDK 25.0.3",
-        "Gradle 9.7.0",
-        "libtmux 0.1.2"
+        "JDK 25.0.5.1",
+        "Gradle 9.9.3",
+        "libtmux 0.1.4"
       ],
       "page": "ports/java/guides/attaching-to-tmux",
       "shellRecipe": [
@@ -135,7 +135,7 @@
         },
         {
           "name": "build.gradle.kts",
-          "sha256": "389c9468baff66b644a026e320b86b4e2ae9ac5ff758fbd0c34a4857e1d44384"
+          "sha256": "5545a22a591f3265334d3f9750bb5465de26656a0d712aea877c0fe23b4849b9"
         },
         {
           "name": "settings.gradle.kts",

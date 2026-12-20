@@ -29,7 +29,7 @@ Save the following settings file:
 rootProject.name = "workspace-example"
 ```
 
-Save the following build file. Gradle resolves `libtmux-workspace` 0.1.2 and its core dependency from Maven Central:
+Save the following build file. Gradle resolves `libtmux-workspace` 0.1.4 and its core dependency from Maven Central:
 
 ```kotlin title="build.gradle.kts"
 plugins {
@@ -41,7 +41,7 @@ repositories {
 }
 
 dependencies {
-    implementation("io.github.libtmux:libtmux-workspace:0.1.2")
+    implementation("io.github.libtmux:libtmux-workspace:0.1.4")
 }
 
 java {
@@ -87,7 +87,6 @@ public final class WorkspaceExample {
                 .defaultTimeout(Duration.ofSeconds(10))
                 .build()) {
             try {
-                server.newSession("bootstrap");
                 Session session = WorkspaceBuilder.build(server, workspace);
                 System.out.println(session.name() + ": " + session.windows().size() + " windows");
                 System.out.println("editor: " + session.windows().getFirst().panes().size() + " panes");
@@ -110,9 +109,6 @@ socket prevents a collision with an existing server. The `finally` block
 removes that server even if construction or inspection fails. Closing the
 Java handle then releases its transport.
 
-The bootstrap session starts tmux before the workspace builder checks its
-version. It belongs to the same private server and is removed with it.
-
 Building creates the layout and sends the pane commands. It does not wait for
 those programs to finish. Keep the session running instead of calling
 `killServer` when adapting this example into an application launcher.
@@ -120,4 +116,4 @@ those programs to finish. Keep the session running instead of calling
 <a id="where-this-comes-from"></a>
 <a id="source-inclusion"></a>
 
-[Workspace API source](https://github.com/libtmux/libtmux-java/tree/e8a39689d8d60968ac978a1dd2a89c6112333896/libtmux-workspace/src/main/java/io/github/libtmux/workspace)
+[Workspace API source](https://github.com/libtmux/libtmux-java/tree/18c36e274cf3aba0ddd32e7512341070180c8c53/libtmux-workspace/src/main/java/io/github/libtmux/workspace)
