@@ -50,6 +50,9 @@ or a single background wait, not repeated polling.
 
 ## Finish
 
-Verify the live pages as RELEASE.md describes. Then report which ports moved,
+Dispatch the callers that publish only from a dispatch, with `publish` set.
+Verify the live pages as RELEASE.md describes, from each tree's
+`Last-Modified` header rather than the run's conclusion: a run whose publish
+job was skipped still passes. Then report which ports moved,
 which stayed behind and why, and any release that did not reach its package
 registry.
