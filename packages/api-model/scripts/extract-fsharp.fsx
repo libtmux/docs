@@ -45,6 +45,19 @@ let recordField owner (entry: obj) =
         | "Field", [| :? SynField as field |] -> field
         | _ -> failwithf "Unsupported F# record entry '%s' in %s" case.Name owner
 
+// F# 11 replaced SynComponentInfo.longId with synType and exposed LongIdent.
+let componentLongId (info: SynComponentInfo) : Ident list =
+    let infoType = info.GetType()
+    let prop =
+        match infoType.GetProperty("LongIdent") with
+        | null -> infoType.GetProperty("longId")
+        | prop -> prop
+    if isNull prop then
+        failwithf "Unsupported SynComponentInfo shape on %s" infoType.Assembly.FullName
+    match prop.GetValue(info) with
+    | :? (Ident list) as names -> names
+    | _ -> failwithf "Unsupported SynComponentInfo LongIdent value on %s" infoType.Assembly.FullName
+
 let parseFile file =
     let mutable namespaces: string list = []
     let lines = File.ReadAllLines file
@@ -81,8 +94,9 @@ let parseFile file =
             let kind = if prefix = "member" then "method" elif parameters.Length > 0 then "function" else "constant"
             let written = prefix + " " + source (Range.mkRange file name.idRange.Start range.End)
             add owner name.idText kind name.idRange written parameters returns doc
-    let componentInfo (SynComponentInfo(longId = names; xmlDoc = doc; accessibility = access; range = range)) =
-        String.concat "." (names |> List.map _.idText), doc, access, range
+    let componentInfo (info: SynComponentInfo) =
+        let (SynComponentInfo(xmlDoc = doc; accessibility = access; range = range)) = info
+        String.concat "." (componentLongId info |> List.map _.idText), doc, access, range
     let rec emitType owner (SynTypeDefnSig(typeInfo = info; typeRepr = repr; members = members;
                                          range = declarationRange; trivia = trivia)) =
         let name, doc, access, range = componentInfo info
