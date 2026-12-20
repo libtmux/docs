@@ -150,6 +150,12 @@ export const OTHER_FLOORS = [
     near: /control connection program/,
     why: 'the control connection program; LibTmux 0.5.0 throws TmuxVersionTooLowException for a library-managed control client below tmux 3.7',
   },
+  {
+    path: 'site/src/content/docs/ports/powershell/examples/command-completion.md',
+    version: '3.4',
+    near: /Invoke-TmuxPaneCommand/,
+    why: 'the Invoke-TmuxPaneCommand program; the LibTmux 0.1.1 module refuses it below tmux 3.4 because it deletes its staged buffer by name',
+  },
 ]
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..')
