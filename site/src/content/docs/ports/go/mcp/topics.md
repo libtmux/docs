@@ -21,10 +21,11 @@ These choices determine what the connected client can call.
 
 ## Select tools
 
-Use `inspect` for hierarchy and terminal reads, `manage` for topology changes,
-and `execute` for input and command execution. Select `teardown` when removal
-is needed. [Tool selection](tool-selection/) explains defaults, individual
-names, exclusions, and the distinction between missing and failing tools.
+Use `inspect` for hierarchy and terminal reads, `manage` to rearrange what
+exists, `execute` to create sessions, windows, and panes and to send input and
+run commands, and `teardown` to kill them or clear scrollback. [Tool
+selection](tool-selection/) explains defaults, individual names, exclusions,
+and the distinction between missing and failing tools.
 
 ## Observe a command
 
@@ -36,8 +37,20 @@ input to that pane.
 
 ## Resources and prompts
 
-`tmux://capabilities` reports the startup endpoint and effective tools. Its
-payload is static; use tools to read live hierarchy and terminal state. The
-server offers no workflow prompts, dynamic resource templates, or detached
-job handles. The [module contract](https://github.com/libtmux/libtmux-go/blob/6e7420927f4cb717fe089a710328e44e8d551025/mcp/README.md)
-describes the resource and capability metadata.
+`tmux://capabilities` reports the startup endpoint and effective tools, and
+its payload does not change while the server runs. The other resources read
+the live server through one tool each, and each appears only when its tool is
+selected:
+
+- `tmux://sessions`, through `list_sessions`
+- `tmux://sessions/{session_id}`, through `get_session_info`
+- `tmux://windows/{window_id}`, through `get_window_info`
+- `tmux://panes/{pane_id}`, through `get_pane_info`
+- `tmux://panes/{pane_id}/content`, through `capture_pane`
+
+The prompts `run_and_wait`, `diagnose_failing_pane`, `interrupt_gracefully`,
+and `build_dev_workspace` are message templates a client offers its user. Each
+is listed only when every tool it uses is selected. The server offers no
+detached job handles. The
+[module contract](https://github.com/libtmux/libtmux-go/blob/8ea10fe820c3040ed58e1de8d8e13c3bcfffb887/mcp/README.md)
+describes the resources, prompts, and capability metadata.

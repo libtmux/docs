@@ -39,7 +39,7 @@ cards:
     body: Embedding and implementation types.
 ---
 
-[`github.com/libtmux/libtmux-go/mcp`](https://github.com/libtmux/libtmux-go/blob/6e7420927f4cb717fe089a710328e44e8d551025/mcp/README.md)
+[`github.com/libtmux/libtmux-go/mcp`](https://github.com/libtmux/libtmux-go/blob/8ea10fe820c3040ed58e1de8d8e13c3bcfffb887/mcp/README.md)
 is a separate Go module that exposes
 tmux through MCP. Its executable is `libtmux-mcp`. Installing the core
 tmux module does not install this server or its protocol dependencies.
@@ -53,4 +53,4 @@ Read `tmux://capabilities` for the effective startup selection. The
 [Workspace Manager](../workspace/) is a separate module; the current MCP
 catalog does not include a workspace-file operation.
 
-[Module contract](https://github.com/libtmux/libtmux-go/blob/6e7420927f4cb717fe089a710328e44e8d551025/mcp/README.md)
+[Module contract](https://github.com/libtmux/libtmux-go/blob/8ea10fe820c3040ed58e1de8d8e13c3bcfffb887/mcp/README.md)
