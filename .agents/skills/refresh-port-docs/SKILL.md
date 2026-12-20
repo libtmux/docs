@@ -50,7 +50,8 @@ or a single background wait, not repeated polling.
 
 ## Finish
 
-Dispatch the callers that publish only from a dispatch, with `publish` set.
+Dispatch the callers that publish only from a dispatch, with `publish` set,
+and publish any release the report's `published` column lacks.
 Verify the live pages as RELEASE.md describes, from each tree's
 `Last-Modified` header rather than the run's conclusion: a run whose publish
 job was skipped still passes. Then report which ports moved,
