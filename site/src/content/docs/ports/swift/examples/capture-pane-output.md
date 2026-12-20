@@ -16,7 +16,7 @@ deadline so a failed command cannot leave the program waiting forever.
 
 This complete program creates a private tmux server, captures its output, and
 cleans up. Follow the [setup and run instructions](#setup-and-run) below. You need
-tmux and a Unix environment; no existing tmux session is required.
+tmux 3.3a or newer and a Unix environment; no existing tmux session is required.
 
 ## Read what's on screen
 
@@ -114,11 +114,18 @@ explains why sending and waiting are separate operations.
 
 ## Setup and run
 
-Use an empty directory. The commands pin the library
-revision used to verify the program.
+Use an empty directory. The commands check out the library's
+[0.1.1 release](https://github.com/libtmux/libtmux-swift/tree/e28b31d25dd9f3efcb7536de7930414f29b36e10),
+the revision the program was verified against.
 
 Save the program as `Sources/Capture/Capture.swift` and this file as
-`Package.swift`. Use Swift 6.2 or newer.
+`Package.swift`. Use Swift 6.2 or newer on Linux. On macOS, the library's
+swift-subprocess dependency fails to build under Swift 6.2. Build there with
+Xcode's toolchain, not one from swift.org, by prefixing each `swift` command
+with `xcrun`, as in `xcrun swift run --jobs 2 Capture`.
+`xcrun swift --version` must report Swift 6.3 or newer. The library's
+[build notes](https://github.com/libtmux/libtmux-swift/blob/e28b31d25dd9f3efcb7536de7930414f29b36e10/.github/CONTRIBUTING.md#building)
+give the reason.
 
 ```swift title="Package.swift"
 // swift-tools-version: 6.2
@@ -138,8 +145,10 @@ let package = Package(
 ```
 
 ```console
-$ git clone https://github.com/libtmux/libtmux-swift libtmux-source &&
-  git -C libtmux-source checkout 254f8b2be7eb60cacc3ffcb3ea8e456784f582df &&
+$ git clone \
+    --depth=1 \
+    --branch 0.1.1 \
+    https://github.com/libtmux/libtmux-swift libtmux-source &&
   swift run --jobs 2 Capture
 ```
 
@@ -147,5 +156,5 @@ $ git clone https://github.com/libtmux/libtmux-swift libtmux-source &&
 
 ## Where this comes from
 
-This complete program was run against the library revision pinned above.
+This complete program was run against the 0.1.1 release above.
 The displayed code is checked against the bytes from that run.
