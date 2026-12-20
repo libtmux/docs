@@ -178,6 +178,7 @@ describe('reviewed effect-free public symbols', () => {
     ['pure', 'IO from another package', typed(linked('ghc-internal-9.1401.0/docs/GHC-Internal-Types', 'IO'), { text: ' ()' })],
     ['pure', 'unlinked qualified IO', typed({ text: 'Prelude.IO ()' })],
     ['pure', 'a synonym for IO', typed(own('Action'))],
+    ['pure', 'a MonadIO constraint', typed(linked('base-4.22.0.0/docs/Control-Monad-IO-Class', 'MonadIO'), { text: ' m => m ()' })],
     ['pure', 'no signature', undefined],
   ])('rejects a %s symbol with %s', async (kind, _name, signatures) => {
     await expect(scanPort({ ...options, ...reviewed(kind, signatures) }))
