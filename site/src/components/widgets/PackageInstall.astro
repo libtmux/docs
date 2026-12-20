@@ -53,7 +53,8 @@ const items = selected.map((port) => {
       channels: channelForms(port, entry),
       facts: {
         name: port.packageName,
-        version: entry.version,
+        // The release the tabs install: a C# or F# build selects its model's.
+        version: selection.version ?? entry.version,
         status: productStatus(port, 'core', REGISTRY),
         registry: port.registry,
         unpublished: entry.status === 'unpublished',

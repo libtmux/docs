@@ -186,7 +186,7 @@ describe('Core Library home page', () => {
         .toEqual(coreHomeHeadings('haskell', 'latest').map((heading) => heading.slug))
     } finally { await window.happyDOM.abort(); vi.unstubAllEnvs() }
   })
-  it.each(['rs', 'py', 'kotlin'])('renders the %s page in the Python front page order', async (slug) => {
+  it.each(['rs', 'py', 'kotlin', 'csharp'])('renders the %s page in the Python front page order', async (slug) => {
     const { Window } = await import('happy-dom')
     const { createComponent, renderTemplate } = await import('astro/runtime/server/index.js')
     const { loadAstroTemplate, renderAstroTemplate } = await import('./astro-templates')
@@ -201,10 +201,14 @@ describe('Core Library home page', () => {
       modules: { 'astro-expressive-code/components': { Code } },
     })
     const window = new Window()
-    window.document.body.innerHTML = await renderAstroTemplate(template, {
-      url: `https://libtmux.org/${slug}/latest/core/`,
-      props: { port: slug, version: 'latest', cards: [{ label: 'Guides', href: '../guides/', body: 'Guides.' }] },
-    })
+    // A Core page renders in its port's own build, which is where C# reads its model.
+    if (slug === 'csharp') vi.stubEnv('LIBTMUX_DOCS_PORT', 'csharp')
+    try {
+      window.document.body.innerHTML = await renderAstroTemplate(template, {
+        url: `https://libtmux.org/${slug}/latest/core/`,
+        props: { port: slug, version: 'latest', cards: [{ label: 'Guides', href: '../guides/', body: 'Guides.' }] },
+      })
+    } finally { vi.unstubAllEnvs() }
     const doc = window.document as unknown as Document
     const home = resolveCoreHome(slug, 'latest')
     // The sentence under the title is the shared product hero's (`DocPage.astro`), so the body opens with its first section.
@@ -219,6 +223,13 @@ describe('Core Library home page', () => {
       expect([...doc.querySelectorAll('[data-code]')].map((node) => node.textContent)).toContain(`libtmux = "${series}"`)
     }
     if (slug === 'py') expect(doc.body.textContent).not.toContain('is pre-1.0')
+    if (slug === 'csharp') {
+      // In the C# build the install box fills in the model's release, so the pin advice under it names that release, whatever NuGet's newest is.
+      const installed = API_MODELS.csharp!.sources!.find((source) => source.product === 'core' && source.package === 'LibTmux')!.version!
+      const [major, minor] = installed.split('.')
+      expect(doc.body.textContent).toContain(`LibTmux ${installed} is pre-1.0`)
+      expect([...doc.querySelectorAll('[data-code]')].map((node) => node.textContent)).toContain(`<PackageReference Include="LibTmux" Version="[${installed},${major}.${Number(minor) + 1})" />`)
+    }
     expect(doc.querySelector('[data-card]')).not.toBeNull()
     expect(doc.body.textContent).not.toMatch(/Documentation version/)
     expect(doc.querySelector('[data-example]')?.getAttribute('data-fixed') ?? 'true').toBe('true')

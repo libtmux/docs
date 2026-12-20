@@ -42,23 +42,25 @@ export function installSelection(
   port: Port,
   sources: readonly { product: string; package: string; version?: string }[] = [],
   env: Record<string, string | undefined> = {},
-): { version?: string; pin?: boolean; revision?: string } {
+): { version?: string; revision?: string } {
   if ((['julia', 'haskell'].includes(port.slug) || port.installs.some((command) => command.code.includes('{revision}'))) && env.LIBTMUX_DOCS_PORT === port.slug && env.LIBTMUX_DOCS_SOURCE_SHA) {
     const revision = env.LIBTMUX_DOCS_SOURCE_SHA
     if (!/^[a-f0-9]{40}$/.test(revision)) throw new Error(`${port.name} installation requires the documented source SHA`)
     return { revision }
   }
   if (port.slug !== 'csharp' && port.slug !== 'fsharp') return {}
-  const selected = env.LIBTMUX_DOCS_PORT === port.slug
-    ? releaseTag(env.LIBTMUX_DOCS_VERSION ?? '', port) : null
+  // Only the port's own build reads its model. The committed C# model is held
+  // at the release libtmux-powershell pins, so every other page installs the
+  // registry's newest release.
+  if (env.LIBTMUX_DOCS_PORT !== port.slug) return {}
+  const selected = releaseTag(env.LIBTMUX_DOCS_VERSION ?? '', port)
   return {
     version: selected?.replace(/^v/, '') ?? sources.find((source) => source.product === 'core' && source.package === port.packageName)?.version,
-    pin: selected !== null,
   }
 }
 
 /** Resolve package snippets against the selected docs source or registry snapshot. */
-export function installsFor(port: Port, selection: { version?: string; pin?: boolean; revision?: string } = {}): readonly InstallCommand[] {
+export function installsFor(port: Port, selection: { version?: string; revision?: string } = {}): readonly InstallCommand[] {
   const revision = JSON.stringify(selection.revision ?? port.installRevision ?? port.source?.ref ?? 'HEAD')
   const versioned = port.installs.some((command) => command.code.includes('{version}') || command.additionalBlocks?.some((block) => block.code.includes('{version}')))
   if (!versioned && port.installs.some((command) => command.code.includes('{revision}'))) {
@@ -75,7 +77,7 @@ export function installsFor(port: Port, selection: { version?: string; pin?: boo
   }
   return port.installs.map((command) => ({
     ...command,
-    code: fill(selection.pin && command.versionedCode ? command.versionedCode : command.code),
+    code: fill(command.code),
     additionalBlocks: command.additionalBlocks?.map((block) => ({ ...block, code: fill(block.code) })),
   }))
 }
