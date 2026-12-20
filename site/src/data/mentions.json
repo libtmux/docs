@@ -8143,6 +8143,41 @@
   },
   {
    "port": "haskell",
+   "symbol": "LibTmux.Capabilities",
+   "page": "/haskell/latest/guides/capabilities/",
+   "title": "Check daemon capabilities",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Capabilities#t:CapabilityError",
+   "page": "/haskell/latest/guides/agents/",
+   "title": "Connect an MCP adapter",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Capabilities#t:CapabilityError",
+   "page": "/haskell/latest/guides/programs/",
+   "title": "Run terminal applications",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Capabilities#t:CapabilityError",
+   "page": "/haskell/latest/guides/status/",
+   "title": "Implementation status",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Capabilities#v:breakPaneDefaultNameQuirk",
+   "page": "/haskell/latest/guides/capabilities/",
+   "title": "Check daemon capabilities",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
    "symbol": "LibTmux.Capabilities#v:capabilityRegistry",
    "page": "/haskell/latest/guides/capabilities/",
    "title": "Check daemon capabilities",
@@ -8153,6 +8188,62 @@
    "symbol": "LibTmux.Capabilities#v:capabilityRegistry",
    "page": "/haskell/latest/guides/programs/",
    "title": "Run terminal applications",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Capabilities#v:ControlNotifications",
+   "page": "/haskell/latest/guides/capabilities/",
+   "title": "Check daemon capabilities",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Capabilities#v:ExactBufferDelete",
+   "page": "/haskell/latest/guides/buffers/",
+   "title": "Transfer and paste buffers",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Capabilities#v:ExactBufferDelete",
+   "page": "/haskell/latest/guides/capabilities/",
+   "title": "Check daemon capabilities",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Capabilities#v:ManagedPrograms",
+   "page": "/haskell/latest/guides/capabilities/",
+   "title": "Check daemon capabilities",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Capabilities#v:ProgramExitEvents",
+   "page": "/haskell/latest/guides/capabilities/",
+   "title": "Check daemon capabilities",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Capabilities#v:ProgramInput",
+   "page": "/haskell/latest/guides/capabilities/",
+   "title": "Check daemon capabilities",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Capabilities#v:RawBufferPasteFlag",
+   "page": "/haskell/latest/guides/capabilities/",
+   "title": "Check daemon capabilities",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Capabilities#v:RenderedScreen",
+   "page": "/haskell/latest/guides/capabilities/",
+   "title": "Check daemon capabilities",
    "section": "guides"
   },
   {
@@ -8181,6 +8272,62 @@
    "symbol": "LibTmux.Capabilities#v:supports",
    "page": "/haskell/latest/guides/programs/",
    "title": "Run terminal applications",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Control#t:ControlError",
+   "page": "/haskell/latest/guides/agents/",
+   "title": "Connect an MCP adapter",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Control#t:ControlError",
+   "page": "/haskell/latest/guides/control/",
+   "title": "Observe control notifications",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Control#t:ControlError",
+   "page": "/haskell/latest/guides/status/",
+   "title": "Implementation status",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Control#t:ControlEvent",
+   "page": "/haskell/latest/guides/control/",
+   "title": "Observe control notifications",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Control#t:ControlEvent",
+   "page": "/haskell/latest/guides/status/",
+   "title": "Implementation status",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Control#v:ClientDetached",
+   "page": "/haskell/latest/guides/control/",
+   "title": "Observe control notifications",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Control#v:ClientSessionChanged",
+   "page": "/haskell/latest/guides/control/",
+   "title": "Observe control notifications",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Control#v:ConfigError",
+   "page": "/haskell/latest/guides/control/",
+   "title": "Observe control notifications",
    "section": "guides"
   },
   {
@@ -8213,6 +8360,62 @@
   },
   {
    "port": "haskell",
+   "symbol": "LibTmux.Control#v:ExtendedPaneOutput",
+   "page": "/haskell/latest/guides/control/",
+   "title": "Observe control notifications",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Control#v:LayoutChange",
+   "page": "/haskell/latest/guides/control/",
+   "title": "Observe control notifications",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Control#v:PaneContinued",
+   "page": "/haskell/latest/guides/control/",
+   "title": "Observe control notifications",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Control#v:PaneModeChanged",
+   "page": "/haskell/latest/guides/control/",
+   "title": "Observe control notifications",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Control#v:PaneOutput",
+   "page": "/haskell/latest/guides/control/",
+   "title": "Observe control notifications",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Control#v:PanePaused",
+   "page": "/haskell/latest/guides/control/",
+   "title": "Observe control notifications",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Control#v:PasteBufferChanged",
+   "page": "/haskell/latest/guides/control/",
+   "title": "Observe control notifications",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Control#v:PasteBufferDeleted",
+   "page": "/haskell/latest/guides/control/",
+   "title": "Observe control notifications",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
    "symbol": "LibTmux.Control#v:pollControlEvent",
    "page": "/haskell/latest/guides/control/",
    "title": "Observe control notifications",
@@ -8221,6 +8424,111 @@
   {
    "port": "haskell",
    "symbol": "LibTmux.Control#v:readControlEvent",
+   "page": "/haskell/latest/guides/control/",
+   "title": "Observe control notifications",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Control#v:ServerMessage",
+   "page": "/haskell/latest/guides/control/",
+   "title": "Observe control notifications",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Control#v:SessionChanged",
+   "page": "/haskell/latest/guides/control/",
+   "title": "Observe control notifications",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Control#v:SessionRenamed",
+   "page": "/haskell/latest/guides/control/",
+   "title": "Observe control notifications",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Control#v:SessionsChanged",
+   "page": "/haskell/latest/guides/control/",
+   "title": "Observe control notifications",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Control#v:SessionWindowChanged",
+   "page": "/haskell/latest/guides/control/",
+   "title": "Observe control notifications",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Control#v:SubscriptionChanged",
+   "page": "/haskell/latest/guides/control/",
+   "title": "Observe control notifications",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Control#v:UnframedOutput",
+   "page": "/haskell/latest/guides/control/",
+   "title": "Observe control notifications",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Control#v:UnknownNotification",
+   "page": "/haskell/latest/guides/control/",
+   "title": "Observe control notifications",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Control#v:UnlinkedWindowAdd",
+   "page": "/haskell/latest/guides/control/",
+   "title": "Observe control notifications",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Control#v:UnlinkedWindowClose",
+   "page": "/haskell/latest/guides/control/",
+   "title": "Observe control notifications",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Control#v:UnlinkedWindowRenamed",
+   "page": "/haskell/latest/guides/control/",
+   "title": "Observe control notifications",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Control#v:WindowAdd",
+   "page": "/haskell/latest/guides/control/",
+   "title": "Observe control notifications",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Control#v:WindowClose",
+   "page": "/haskell/latest/guides/control/",
+   "title": "Observe control notifications",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Control#v:WindowPaneChanged",
+   "page": "/haskell/latest/guides/control/",
+   "title": "Observe control notifications",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Control#v:WindowRenamed",
    "page": "/haskell/latest/guides/control/",
    "title": "Observe control notifications",
    "section": "guides"
@@ -8328,6 +8636,13 @@
    "symbol": "LibTmux.Creation#v:After",
    "page": "/haskell/latest/guides/creation/",
    "title": "Create sessions, windows and panes",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Creation#v:createdSlot",
+   "page": "/haskell/latest/guides/status/",
+   "title": "Implementation status",
    "section": "guides"
   },
   {
@@ -8486,6 +8801,20 @@
   },
   {
    "port": "haskell",
+   "symbol": "LibTmux.Environment",
+   "page": "/haskell/latest/guides/agents/",
+   "title": "Connect an MCP adapter",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Environment",
+   "page": "/haskell/latest/guides/status/",
+   "title": "Implementation status",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
    "symbol": "LibTmux.Environment#v:GlobalEnvironment",
    "page": "/haskell/latest/guides/mutations/",
    "title": "Change targets and observe pane text",
@@ -8500,9 +8829,65 @@
   },
   {
    "port": "haskell",
+   "symbol": "LibTmux.Environment#v:parseTmuxEnv",
+   "page": "/haskell/latest/guides/agents/",
+   "title": "Connect an MCP adapter",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Environment#v:parseTmuxEnv",
+   "page": "/haskell/latest/guides/status/",
+   "title": "Implementation status",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Environment#v:parseTmuxPaneEnv",
+   "page": "/haskell/latest/guides/status/",
+   "title": "Implementation status",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
    "symbol": "LibTmux.Environment#v:Visible",
    "page": "/haskell/latest/guides/mutations/",
    "title": "Change targets and observe pane text",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Error#t:DomainError",
+   "page": "/haskell/latest/guides/agents/",
+   "title": "Connect an MCP adapter",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Error#t:DomainError",
+   "page": "/haskell/latest/guides/api-documentation/",
+   "title": "API documentation",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Error#t:DomainError",
+   "page": "/haskell/latest/guides/status/",
+   "title": "Implementation status",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Error#v:liftDomain",
+   "page": "/haskell/latest/guides/agents/",
+   "title": "Connect an MCP adapter",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Error#v:liftDomain",
+   "page": "/haskell/latest/guides/getting-started/",
+   "title": "Getting started",
    "section": "guides"
   },
   {
@@ -8542,9 +8927,44 @@
   },
   {
    "port": "haskell",
-   "symbol": "LibTmux.Options",
+   "symbol": "LibTmux.Options#t:OptionKey",
+   "page": "/haskell/latest/guides/options/",
+   "title": "Read and change options and hooks",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Options#t:OptionKey",
    "page": "/haskell/latest/guides/status/",
    "title": "Implementation status",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Options#t:PaneStore",
+   "page": "/haskell/latest/guides/options/",
+   "title": "Read and change options and hooks",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Options#t:ServerStore",
+   "page": "/haskell/latest/guides/options/",
+   "title": "Read and change options and hooks",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Options#t:SessionStore",
+   "page": "/haskell/latest/guides/options/",
+   "title": "Read and change options and hooks",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Options#t:WindowStore",
+   "page": "/haskell/latest/guides/options/",
+   "title": "Read and change options and hooks",
    "section": "guides"
   },
   {
@@ -8605,6 +9025,27 @@
   },
   {
    "port": "haskell",
+   "symbol": "LibTmux.Options#v:optBufferLimit",
+   "page": "/haskell/latest/guides/options/",
+   "title": "Read and change options and hooks",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Options#v:optMouse",
+   "page": "/haskell/latest/guides/options/",
+   "title": "Read and change options and hooks",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Options#v:optRemainOnExit",
+   "page": "/haskell/latest/guides/options/",
+   "title": "Read and change options and hooks",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
    "symbol": "LibTmux.Options#v:ServerOptions",
    "page": "/haskell/latest/guides/options/",
    "title": "Read and change options and hooks",
@@ -8613,6 +9054,13 @@
   {
    "port": "haskell",
    "symbol": "LibTmux.Options#v:StringValue",
+   "page": "/haskell/latest/guides/options/",
+   "title": "Read and change options and hooks",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Options#v:userOption",
    "page": "/haskell/latest/guides/options/",
    "title": "Read and change options and hooks",
    "section": "guides"
@@ -8678,6 +9126,27 @@
    "symbol": "LibTmux.Program#t:Program",
    "page": "/haskell/latest/guides/programs/",
    "title": "Run terminal applications",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Program#t:ProgramError",
+   "page": "/haskell/latest/guides/agents/",
+   "title": "Connect an MCP adapter",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Program#t:ProgramError",
+   "page": "/haskell/latest/guides/programs/",
+   "title": "Run terminal applications",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Program#t:ProgramError",
+   "page": "/haskell/latest/guides/status/",
+   "title": "Implementation status",
    "section": "guides"
   },
   {
@@ -8788,6 +9257,13 @@
   {
    "port": "haskell",
    "symbol": "LibTmux.Program#v:readProgramScreen",
+   "page": "/haskell/latest/guides/capabilities/",
+   "title": "Check daemon capabilities",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Program#v:readProgramScreen",
    "page": "/haskell/latest/guides/programs/",
    "title": "Run terminal applications",
    "section": "guides"
@@ -8802,8 +9278,22 @@
   {
    "port": "haskell",
    "symbol": "LibTmux.Program#v:sendProgramInput",
+   "page": "/haskell/latest/guides/capabilities/",
+   "title": "Check daemon capabilities",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Program#v:sendProgramInput",
    "page": "/haskell/latest/guides/programs/",
    "title": "Run terminal applications",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Program#v:terminateProgram",
+   "page": "/haskell/latest/guides/capabilities/",
+   "title": "Check daemon capabilities",
    "section": "guides"
   },
   {
@@ -8816,8 +9306,22 @@
   {
    "port": "haskell",
    "symbol": "LibTmux.Program#v:waitProgram",
+   "page": "/haskell/latest/guides/capabilities/",
+   "title": "Check daemon capabilities",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Program#v:waitProgram",
    "page": "/haskell/latest/guides/programs/",
    "title": "Run terminal applications",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Program#v:waitProgramFor",
+   "page": "/haskell/latest/guides/capabilities/",
+   "title": "Check daemon capabilities",
    "section": "guides"
   },
   {
@@ -8921,6 +9425,13 @@
   {
    "port": "haskell",
    "symbol": "LibTmux.Query#v:atMostOne",
+   "page": "/haskell/latest/guides/agents/",
+   "title": "Connect an MCP adapter",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Query#v:atMostOne",
    "page": "/haskell/latest/guides/query/",
    "title": "Typed queries",
    "section": "guides"
@@ -8942,8 +9453,22 @@
   {
    "port": "haskell",
    "symbol": "LibTmux.Query#v:exactlyOne",
+   "page": "/haskell/latest/guides/agents/",
+   "title": "Connect an MCP adapter",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Query#v:exactlyOne",
    "page": "/haskell/latest/guides/query/",
    "title": "Typed queries",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Query#v:fetch",
+   "page": "/haskell/latest/guides/agents/",
+   "title": "Connect an MCP adapter",
    "section": "guides"
   },
   {
@@ -9007,6 +9532,13 @@
    "symbol": "LibTmux.Query#v:requirements",
    "page": "/haskell/latest/guides/query/",
    "title": "Typed queries",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Query#v:runQuery",
+   "page": "/haskell/latest/guides/agents/",
+   "title": "Connect an MCP adapter",
    "section": "guides"
   },
   {
@@ -9215,6 +9747,13 @@
   {
    "port": "haskell",
    "symbol": "LibTmux.Server",
+   "page": "/haskell/latest/guides/agents/",
+   "title": "Connect an MCP adapter",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Server",
    "page": "/haskell/latest/guides/api-documentation/",
    "title": "API documentation",
    "section": "guides"
@@ -9277,6 +9816,13 @@
   },
   {
    "port": "haskell",
+   "symbol": "LibTmux.Server#t:Runtime",
+   "page": "/haskell/latest/guides/agents/",
+   "title": "Connect an MCP adapter",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
    "symbol": "LibTmux.Server#t:Server",
    "page": "/haskell/latest/guides/agents/",
    "title": "Connect an MCP adapter",
@@ -9313,8 +9859,50 @@
   {
    "port": "haskell",
    "symbol": "LibTmux.Server#t:TmuxException",
+   "page": "/haskell/latest/guides/agents/",
+   "title": "Connect an MCP adapter",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Server#t:TmuxException",
+   "page": "/haskell/latest/guides/api-documentation/",
+   "title": "API documentation",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Server#t:TmuxException",
    "page": "/haskell/latest/guides/capture/",
    "title": "Capture and navigate",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Server#t:TmuxException",
+   "page": "/haskell/latest/guides/control/",
+   "title": "Observe control notifications",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Server#t:TmuxException",
+   "page": "/haskell/latest/guides/programs/",
+   "title": "Run terminal applications",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Server#t:TmuxException",
+   "page": "/haskell/latest/guides/status/",
+   "title": "Implementation status",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Server#v:appendOptionArray",
+   "page": "/haskell/latest/guides/options/",
+   "title": "Read and change options and hooks",
    "section": "guides"
   },
   {
@@ -9326,9 +9914,23 @@
   },
   {
    "port": "haskell",
+   "symbol": "LibTmux.Server#v:breakPane",
+   "page": "/haskell/latest/guides/status/",
+   "title": "Implementation status",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
    "symbol": "LibTmux.Server#v:BufferTooLarge",
    "page": "/haskell/latest/guides/buffers/",
    "title": "Transfer and paste buffers",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Server#v:CapabilityFailed",
+   "page": "/haskell/latest/guides/programs/",
+   "title": "Run terminal applications",
    "section": "guides"
   },
   {
@@ -9376,6 +9978,13 @@
   {
    "port": "haskell",
    "symbol": "LibTmux.Server#v:capturePane",
+   "page": "/haskell/latest/guides/agents/",
+   "title": "Connect an MCP adapter",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Server#v:capturePane",
    "page": "/haskell/latest/guides/mutations/",
    "title": "Change targets and observe pane text",
    "section": "guides"
@@ -9396,6 +10005,13 @@
   },
   {
    "port": "haskell",
+   "symbol": "LibTmux.Server#v:ControlFailed",
+   "page": "/haskell/latest/guides/control/",
+   "title": "Observe control notifications",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
    "symbol": "LibTmux.Server#v:createSession",
    "page": "/haskell/latest/guides/creation/",
    "title": "Create sessions, windows and panes",
@@ -9413,13 +10029,6 @@
    "symbol": "LibTmux.Server#v:createWindow",
    "page": "/haskell/latest/guides/creation/",
    "title": "Create sessions, windows and panes",
-   "section": "guides"
-  },
-  {
-   "port": "haskell",
-   "symbol": "LibTmux.Server#v:createWindow",
-   "page": "/haskell/latest/guides/status/",
-   "title": "Implementation status",
    "section": "guides"
   },
   {
@@ -9434,6 +10043,34 @@
    "symbol": "LibTmux.Server#v:defaultPaneWait",
    "page": "/haskell/latest/guides/mutations/",
    "title": "Change targets and observe pane text",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Server#v:deleteBuffer",
+   "page": "/haskell/latest/guides/buffers/",
+   "title": "Transfer and paste buffers",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Server#v:deleteBuffer",
+   "page": "/haskell/latest/guides/capabilities/",
+   "title": "Check daemon capabilities",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Server#v:deleteBuffer",
+   "page": "/haskell/latest/guides/status/",
+   "title": "Implementation status",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Server#v:deleteBufferWith",
+   "page": "/haskell/latest/guides/capabilities/",
+   "title": "Check daemon capabilities",
    "section": "guides"
   },
   {
@@ -9529,6 +10166,13 @@
   },
   {
    "port": "haskell",
+   "symbol": "LibTmux.Server#v:joinPane",
+   "page": "/haskell/latest/guides/status/",
+   "title": "Implementation status",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
    "symbol": "LibTmux.Server#v:killPane",
    "page": "/haskell/latest/guides/creation/",
    "title": "Create sessions, windows and panes",
@@ -9585,6 +10229,20 @@
   },
   {
    "port": "haskell",
+   "symbol": "LibTmux.Server#v:listBuffers",
+   "page": "/haskell/latest/guides/buffers/",
+   "title": "Transfer and paste buffers",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Server#v:listBuffers",
+   "page": "/haskell/latest/guides/status/",
+   "title": "Implementation status",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
    "symbol": "LibTmux.Server#v:loadBuffer",
    "page": "/haskell/latest/guides/buffers/",
    "title": "Transfer and paste buffers",
@@ -9607,6 +10265,13 @@
   {
    "port": "haskell",
    "symbol": "LibTmux.Server#v:markEnvironmentRemoved",
+   "page": "/haskell/latest/guides/status/",
+   "title": "Implementation status",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Server#v:movePane",
    "page": "/haskell/latest/guides/status/",
    "title": "Implementation status",
    "section": "guides"
@@ -9718,6 +10383,27 @@
   },
   {
    "port": "haskell",
+   "symbol": "LibTmux.Server#v:PaneStateTimedOut",
+   "page": "/haskell/latest/guides/control/",
+   "title": "Observe control notifications",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Server#v:PaneStateWaitOptions.stateRpcTimeout",
+   "page": "/haskell/latest/guides/control/",
+   "title": "Observe control notifications",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Server#v:PaneStateWaitOptions.stateTimeout",
+   "page": "/haskell/latest/guides/control/",
+   "title": "Observe control notifications",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
    "symbol": "LibTmux.Server#v:paneText",
    "page": "/haskell/latest/guides/mutations/",
    "title": "Change targets and observe pane text",
@@ -9753,6 +10439,20 @@
   },
   {
    "port": "haskell",
+   "symbol": "LibTmux.Server#v:PaneWaitOptions.waitRpcTimeout",
+   "page": "/haskell/latest/guides/mutations/",
+   "title": "Change targets and observe pane text",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Server#v:PaneWaitOptions.waitTimeout",
+   "page": "/haskell/latest/guides/mutations/",
+   "title": "Change targets and observe pane text",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
    "symbol": "LibTmux.Server#v:pasteBuffer",
    "page": "/haskell/latest/guides/buffers/",
    "title": "Transfer and paste buffers",
@@ -9761,8 +10461,29 @@
   {
    "port": "haskell",
    "symbol": "LibTmux.Server#v:pasteBuffer",
+   "page": "/haskell/latest/guides/capabilities/",
+   "title": "Check daemon capabilities",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Server#v:pasteBuffer",
    "page": "/haskell/latest/guides/status/",
    "title": "Implementation status",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Server#v:pasteBufferWith",
+   "page": "/haskell/latest/guides/capabilities/",
+   "title": "Check daemon capabilities",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Server#v:ProgramFailed",
+   "page": "/haskell/latest/guides/programs/",
+   "title": "Run terminal applications",
    "section": "guides"
   },
   {
@@ -9805,6 +10526,27 @@
    "symbol": "LibTmux.Server#v:readOption",
    "page": "/haskell/latest/guides/status/",
    "title": "Implementation status",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Server#v:readOptionArray",
+   "page": "/haskell/latest/guides/options/",
+   "title": "Read and change options and hooks",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Server#v:readTypedOption",
+   "page": "/haskell/latest/guides/agents/",
+   "title": "Connect an MCP adapter",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Server#v:readTypedOption",
+   "page": "/haskell/latest/guides/options/",
+   "title": "Read and change options and hooks",
    "section": "guides"
   },
   {
@@ -9844,6 +10586,20 @@
   },
   {
    "port": "haskell",
+   "symbol": "LibTmux.Server#v:resizePaneRelative",
+   "page": "/haskell/latest/guides/resizing/",
+   "title": "Resize panes and windows",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Server#v:resizePaneRelative",
+   "page": "/haskell/latest/guides/status/",
+   "title": "Implementation status",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
    "symbol": "LibTmux.Server#v:resizePaneWith",
    "page": "/haskell/latest/guides/resizing/",
    "title": "Resize panes and windows",
@@ -9872,10 +10628,45 @@
   },
   {
    "port": "haskell",
+   "symbol": "LibTmux.Server#v:runCommand",
+   "page": "/haskell/latest/guides/agents/",
+   "title": "Connect an MCP adapter",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Server#v:runCommand",
+   "page": "/haskell/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Server#v:runCommand",
+   "page": "/haskell/latest/guides/status/",
+   "title": "Implementation status",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Server#v:runCommandWith",
+   "page": "/haskell/latest/guides/status/",
+   "title": "Implementation status",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
    "symbol": "LibTmux.Server#v:runProgram",
    "page": "/haskell/latest/core/",
    "title": "tmux client library for Haskell",
    "section": "core"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Server#v:runProgram",
+   "page": "/haskell/latest/guides/capabilities/",
+   "title": "Check daemon capabilities",
+   "section": "guides"
   },
   {
    "port": "haskell",
@@ -9977,6 +10768,13 @@
   },
   {
    "port": "haskell",
+   "symbol": "LibTmux.Server#v:serverConfigFromEnv",
+   "page": "/haskell/latest/guides/agents/",
+   "title": "Connect an MCP adapter",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
    "symbol": "LibTmux.Server#v:setEnvironment",
    "page": "/haskell/latest/guides/mutations/",
    "title": "Change targets and observe pane text",
@@ -10015,6 +10813,13 @@
    "symbol": "LibTmux.Server#v:setOption",
    "page": "/haskell/latest/guides/status/",
    "title": "Implementation status",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Server#v:setOptionArrayIndex",
+   "page": "/haskell/latest/guides/options/",
+   "title": "Read and change options and hooks",
    "section": "guides"
   },
   {
@@ -10026,7 +10831,28 @@
   },
   {
    "port": "haskell",
+   "symbol": "LibTmux.Server#v:setPaneTitle",
+   "page": "/haskell/latest/guides/performance/",
+   "title": "Capture performance",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
    "symbol": "LibTmux.Server#v:SettingReadHookFailed",
+   "page": "/haskell/latest/guides/options/",
+   "title": "Read and change options and hooks",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Server#v:setTypedOption",
+   "page": "/haskell/latest/guides/agents/",
+   "title": "Connect an MCP adapter",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Server#v:setTypedOption",
    "page": "/haskell/latest/guides/options/",
    "title": "Read and change options and hooks",
    "section": "guides"
@@ -10040,9 +10866,44 @@
   },
   {
    "port": "haskell",
-   "symbol": "LibTmux.Server#v:splitPane",
+   "symbol": "LibTmux.Server#v:swapPane",
    "page": "/haskell/latest/guides/status/",
    "title": "Implementation status",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Server#v:swapWindow",
+   "page": "/haskell/latest/guides/status/",
+   "title": "Implementation status",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Server#v:togglePaneZoom",
+   "page": "/haskell/latest/guides/resizing/",
+   "title": "Resize panes and windows",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Server#v:togglePaneZoom",
+   "page": "/haskell/latest/guides/status/",
+   "title": "Implementation status",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Server#v:tryTmux",
+   "page": "/haskell/latest/guides/agents/",
+   "title": "Connect an MCP adapter",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Server#v:tryTmux",
+   "page": "/haskell/latest/guides/api-documentation/",
+   "title": "API documentation",
    "section": "guides"
   },
   {
@@ -10062,6 +10923,13 @@
   {
    "port": "haskell",
    "symbol": "LibTmux.Server#v:tryTmux",
+   "page": "/haskell/latest/guides/control/",
+   "title": "Observe control notifications",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Server#v:tryTmux",
    "page": "/haskell/latest/guides/creation/",
    "title": "Create sessions, windows and panes",
    "section": "guides"
@@ -10071,6 +10939,13 @@
    "symbol": "LibTmux.Server#v:tryTmux",
    "page": "/haskell/latest/guides/mutations/",
    "title": "Change targets and observe pane text",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Server#v:tryTmux",
+   "page": "/haskell/latest/guides/programs/",
+   "title": "Run terminal applications",
    "section": "guides"
   },
   {
@@ -10124,6 +10999,69 @@
   },
   {
    "port": "haskell",
+   "symbol": "LibTmux.Server#v:unsetOptionArrayIndex",
+   "page": "/haskell/latest/guides/options/",
+   "title": "Read and change options and hooks",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Server#v:unsetTypedOption",
+   "page": "/haskell/latest/guides/options/",
+   "title": "Read and change options and hooks",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Server#v:waitForPane",
+   "page": "/haskell/latest/guides/agents/",
+   "title": "Connect an MCP adapter",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Server#v:waitForPane",
+   "page": "/haskell/latest/guides/capabilities/",
+   "title": "Check daemon capabilities",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Server#v:waitForPane",
+   "page": "/haskell/latest/guides/control/",
+   "title": "Observe control notifications",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Server#v:waitForPane",
+   "page": "/haskell/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Server#v:waitForPane",
+   "page": "/haskell/latest/guides/status/",
+   "title": "Implementation status",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Server#v:waitForPaneState",
+   "page": "/haskell/latest/guides/agents/",
+   "title": "Connect an MCP adapter",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Server#v:waitForPaneState",
+   "page": "/haskell/latest/guides/capabilities/",
+   "title": "Check daemon capabilities",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
    "symbol": "LibTmux.Server#v:waitForPaneState",
    "page": "/haskell/latest/guides/control/",
    "title": "Observe control notifications",
@@ -10134,6 +11072,13 @@
    "symbol": "LibTmux.Server#v:waitForPaneState",
    "page": "/haskell/latest/guides/status/",
    "title": "Implementation status",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Server#v:waitForText",
+   "page": "/haskell/latest/guides/agents/",
+   "title": "Connect an MCP adapter",
    "section": "guides"
   },
   {
@@ -10156,6 +11101,13 @@
    "page": "/haskell/latest/core/",
    "title": "tmux client library for Haskell",
    "section": "core"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Server#v:withControl",
+   "page": "/haskell/latest/guides/capabilities/",
+   "title": "Check daemon capabilities",
+   "section": "guides"
   },
   {
    "port": "haskell",
@@ -10223,6 +11175,13 @@
   {
    "port": "haskell",
    "symbol": "LibTmux.Server#v:withProgram",
+   "page": "/haskell/latest/guides/capabilities/",
+   "title": "Check daemon capabilities",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Server#v:withProgram",
    "page": "/haskell/latest/guides/programs/",
    "title": "Run terminal applications",
    "section": "guides"
@@ -10251,6 +11210,13 @@
   {
    "port": "haskell",
    "symbol": "LibTmux.Server#v:withServer",
+   "page": "/haskell/latest/guides/agents/",
+   "title": "Connect an MCP adapter",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Server#v:withServer",
    "page": "/haskell/latest/guides/capabilities/",
    "title": "Check daemon capabilities",
    "section": "guides"
@@ -10260,6 +11226,13 @@
    "symbol": "LibTmux.Server#v:withServer",
    "page": "/haskell/latest/guides/capture/",
    "title": "Capture and navigate",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Server#v:withServerIn",
+   "page": "/haskell/latest/guides/agents/",
+   "title": "Connect an MCP adapter",
    "section": "guides"
   },
   {
@@ -10453,6 +11426,13 @@
   },
   {
    "port": "haskell",
+   "symbol": "LibTmux.Snapshot#v:activePane",
+   "page": "/haskell/latest/guides/status/",
+   "title": "Implementation status",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
    "symbol": "LibTmux.Snapshot#v:DefinedOffline",
    "page": "/haskell/latest/guides/offline-fixtures/",
    "title": "Offline fixtures",
@@ -10470,6 +11450,13 @@
    "symbol": "LibTmux.Snapshot#v:labelText",
    "page": "/haskell/latest/guides/capture/",
    "title": "Capture and navigate",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Snapshot#v:linkSlot",
+   "page": "/haskell/latest/guides/status/",
+   "title": "Implementation status",
    "section": "guides"
   },
   {
@@ -10544,6 +11531,13 @@
   },
   {
    "port": "haskell",
+   "symbol": "LibTmux.Value#t:ResizeDirection",
+   "page": "/haskell/latest/guides/resizing/",
+   "title": "Resize panes and windows",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
    "symbol": "LibTmux.Value#t:ValueError",
    "page": "/haskell/latest/guides/api-documentation/",
    "title": "API documentation",
@@ -10558,6 +11552,13 @@
   },
   {
    "port": "haskell",
+   "symbol": "LibTmux.Value#v:dimensionInt",
+   "page": "/haskell/latest/guides/typed-values/",
+   "title": "Typed values",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
    "symbol": "LibTmux.Value#v:mkDimension",
    "page": "/haskell/latest/guides/resizing/",
    "title": "Resize panes and windows",
@@ -10566,6 +11567,69 @@
   {
    "port": "haskell",
    "symbol": "LibTmux.Value#v:mkDimension",
+   "page": "/haskell/latest/guides/typed-values/",
+   "title": "Typed values",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Value#v:mkDimensionInt",
+   "page": "/haskell/latest/guides/typed-values/",
+   "title": "Typed values",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Value#v:mkPaneIndexInt",
+   "page": "/haskell/latest/guides/typed-values/",
+   "title": "Typed values",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Value#v:mkWindowIndexInt",
+   "page": "/haskell/latest/guides/typed-values/",
+   "title": "Typed values",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Value#v:paneIndexInt",
+   "page": "/haskell/latest/guides/typed-values/",
+   "title": "Typed values",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Value#v:ResizeDown",
+   "page": "/haskell/latest/guides/resizing/",
+   "title": "Resize panes and windows",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Value#v:ResizeLeft",
+   "page": "/haskell/latest/guides/resizing/",
+   "title": "Resize panes and windows",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Value#v:ResizeRight",
+   "page": "/haskell/latest/guides/resizing/",
+   "title": "Resize panes and windows",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Value#v:ResizeUp",
+   "page": "/haskell/latest/guides/resizing/",
+   "title": "Resize panes and windows",
+   "section": "guides"
+  },
+  {
+   "port": "haskell",
+   "symbol": "LibTmux.Value#v:windowIndexInt",
    "page": "/haskell/latest/guides/typed-values/",
    "title": "Typed values",
    "section": "guides"
