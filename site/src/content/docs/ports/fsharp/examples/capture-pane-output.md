@@ -93,7 +93,7 @@ let main _ =
 
 ## Wait for output or completion
 
-`Pane.sendKeys` and `Pane.capture` return tasks. The program stops its owned server after either success or failure. It reports cleanup errors alongside the original error and keeps the socket directory if stopping fails.
+`Pane.sendKeys` and `Pane.capture` return tasks. The program stops its owned server after either success or failure. It reports cleanup errors alongside the original error and keeps the socket directory if stopping fails. From tmux 3.7, a server that has stopped responding [holds disposal until it exits](../../concepts/transports/#available-transports).
 
 Capture reads screen state and scrollback, so output that has scrolled away
 may be absent. The program prints `libtmux capture ready` when its check passes
@@ -102,7 +102,7 @@ and exits unsuccessfully if an operation fails.
 ## Setup and run
 
 Use an empty directory and save the files using the displayed names. You need
-the .NET 10 SDK. The project file installs [`LibTmux.FSharp`](https://www.nuget.org/packages/LibTmux.FSharp/0.1.1) 0.1.1 from NuGet.
+the .NET 10 SDK. The project file installs [`LibTmux.FSharp`](https://www.nuget.org/packages/LibTmux.FSharp/0.5.0) 0.5.0 from NuGet.
 
 Save this file as `Capture.fsproj`, beside `Program.fs`.
 
@@ -114,7 +114,7 @@ Save this file as `Capture.fsproj`, beside `Program.fs`.
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="Program.fs" />
-    <PackageReference Include="LibTmux.FSharp" Version="0.1.1" />
+    <PackageReference Include="LibTmux.FSharp" Version="0.5.0" />
   </ItemGroup>
 </Project>
 ```
@@ -128,5 +128,5 @@ $ dotnet build Capture.fsproj --maxcpucount:1 &&
 
 ## Where this comes from
 
-This program uses [`LibTmux.FSharp`](https://www.nuget.org/packages/LibTmux.FSharp/0.1.1) 0.1.1 from NuGet. Its [source](https://github.com/libtmux/libtmux-dotnet/tree/8d47af7d89638ad267528ac56897cec67df597f7/src/LibTmux.FSharp)
+This program uses [`LibTmux.FSharp`](https://www.nuget.org/packages/LibTmux.FSharp/0.5.0) 0.5.0 from NuGet. Its [source](https://github.com/libtmux/libtmux-dotnet/tree/711a5eb687a4de87a75900c6fcb447d23d1c0d94/src/LibTmux.FSharp)
 is on GitHub.

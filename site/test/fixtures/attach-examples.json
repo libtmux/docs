@@ -319,11 +319,11 @@
     {
       "port": "fsharp",
       "language": "fsharp",
-      "sourceRevision": "8d47af7d89638ad267528ac56897cec67df597f7",
+      "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
       "sourceRepository": "libtmux/libtmux-dotnet",
       "toolchain": [
-        ".NET SDK 10.0.403",
-        "LibTmux.FSharp 0.1.1"
+        ".NET SDK 10.0.405",
+        "LibTmux.FSharp 0.5.0"
       ],
       "page": "ports/fsharp/guides/attaching-to-tmux",
       "shellRecipe": [
@@ -337,7 +337,7 @@
         },
         {
           "name": "Connect.fsproj",
-          "sha256": "dfe3aea0a74c91c02a57cf5ad88be362c16fc62fa5f349c9d2a8d538a5482c99"
+          "sha256": "db2c6aa49091fb435a23a8f71d0fd62dd1d7b5daa19ab823e9a2a7e5dab20e98"
         }
       ],
       "tmux": [
