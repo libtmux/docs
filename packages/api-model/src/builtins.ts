@@ -206,6 +206,8 @@ export const BUILTINS: Record<string, Record<string, string>> = {
     IO: 'https://hackage-content.haskell.org/package/base-4.22.0.0/docs/System-IO.html#t:IO',
     Either: 'https://hackage-content.haskell.org/package/base-4.22.0.0/docs/Data-Either.html#t:Either',
     Integer: 'https://hackage-content.haskell.org/package/base-4.22.0.0/docs/Prelude.html#t:Integer',
+    Int: 'https://hackage-content.haskell.org/package/base-4.22.0.0/docs/Prelude.html#t:Int',
+    Maybe: 'https://hackage-content.haskell.org/package/base-4.22.0.0/docs/Prelude.html#t:Maybe',
     Natural: 'https://hackage-content.haskell.org/package/base-4.22.0.0/docs/Numeric-Natural.html#t:Natural',
     Show: 'https://hackage-content.haskell.org/package/base-4.22.0.0/docs/Prelude.html#t:Show',
     Nothing: 'https://hackage-content.haskell.org/package/base-4.22.0.0/docs/Prelude.html#v:Nothing',

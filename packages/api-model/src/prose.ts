@@ -283,6 +283,10 @@ const NOT_API: { why: string; test: RegExp }[] = [
 export function notApiReason(text: string, port?: string): string | undefined {
   const t = text.trim()
   if (port === 'haskell' && t === 'With') return 'deadline variant suffix'
+  // The runtime's memory budget, `LibTmux.Internal.Budget`: the status guide sizes captures by it, and no public module exports it.
+  if (port === 'haskell' && t === 'Budget') return 'internal Haskell type'
+  // The schema the capability registry's JSON projection names, such as `libtmux-haskell.capabilities/1`.
+  if (port === 'haskell' && /^libtmux-haskell\.[a-z-]+\/\d+$/.test(t)) return 'manifest schema name'
   if (port === 'elixir') {
     // The overview names these planned features before they have reference pages.
     if (['Query', 'Batch', 'Plan', 'Observation', 'Tracker'].includes(t)) return 'planned Elixir feature'
