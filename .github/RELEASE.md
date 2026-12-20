@@ -331,6 +331,21 @@ $ gh workflow run docs.yml \
 `<version>` is the tag without the port's tag prefix: libtmux-rs's
 `libtmux@v0.4.8` publishes `v0.4.8`.
 
+A dispatch runs the caller branch's own tooling against the tag's source.
+When that tooling has moved past what the tag can satisfy, the build fails:
+Ruby's `master` audits RBS parameter names that `v0.1.3` leaves unnamed.
+Build such a tag from a temporary branch the port's `docs` environment
+deploys from (Ruby's allows `v*.x`), holding the tag's tree and the caller
+branch's current `docs.yml`. Commit it with `[skip ci]` in the message, so
+pushing the branch publishes no maintenance tree, dispatch on it, and delete
+it once the publish passes.
+
+The new default reaches the site-wide `versions.json`, the version picker
+and the composed inventory at the next shell deploy, which reads every port's
+manifest as it publishes. A push to `main` or a dispatch of
+`deploy-shell.yml` starts one; the hourly run rebuilds only when the
+registry has changed.
+
 ## Verify the live pages
 
 Run the staleness report against the new commit; every port it lists should
