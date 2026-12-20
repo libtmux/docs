@@ -6,7 +6,8 @@ import PackageInstall from './widgets/PackageInstall.astro'
 import DocCard from './DocCard.astro'
 import { PORT_BY_SLUG } from '../lib/ports'
 import { CAPABILITY_GROUPS, resolveCoreHome } from '../lib/core-home'
-import { registryFor } from '../lib/registry'
+import { installSelection, registryFor } from '../lib/registry'
+import { API_MODELS } from '../lib/api-models'
 import { proseHref } from '../lib/docs-paths'
 import { SITE_ROOT } from '../lib/site-root'
 import SOURCES from '../data/example-sources.json'
@@ -33,7 +34,9 @@ const info = PORT_BY_SLUG[port]
 const home = resolveCoreHome(port, version)
 const { quickstart, programs } = coreShowcase(port, undefined, SOURCES as Record<string, CachedSource>)
 
-const released = registryFor(info).version ?? ''
+// The release the install box above names: in a C# or F# build, the one its tag or model selects;
+// elsewhere, the registry's newest.
+const released = installSelection(info, API_MODELS[port]?.sources, process.env).version ?? registryFor(info).version ?? ''
 const series = /^0\.(\d+)/.exec(released)?.[0]
 // The pin advice is the registry's own range syntax, for the registries whose syntax is settled.
 const PINS: Record<string, { lang: string; code: (name: string, series: string, version: string) => string }> = {
