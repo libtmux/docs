@@ -16,7 +16,7 @@ removes the session. It does not infer success from text in a terminal.
 
 ## Setup
 
-PowerShell 7.4.20 with PSResourceGet 1.1.1, POSIX shell and tmux 3.4 or newer
+PowerShell 7.6.11 with PSResourceGet 1.2.1, POSIX shell and tmux 3.4 or newer
 on Linux. `Invoke-TmuxPaneCommand` stages the command in a named tmux buffer and
 deletes it by name, which needs tmux 3.4; on tmux 3.3a it fails before creating
 the buffer. Start in an empty directory.

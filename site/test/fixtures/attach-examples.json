@@ -408,8 +408,8 @@
       "sourceRevision": "df70884197943fc54cdbf74dd8e28d006f91f4ab",
       "sourceRepository": "libtmux/libtmux-powershell",
       "toolchain": [
-        "PowerShell 7.4.20",
-        "PSResourceGet 1.1.1",
+        "PowerShell 7.6.11",
+        "PSResourceGet 1.2.1",
         "LibTmux 0.1.1"
       ],
       "page": "ports/powershell/guides/attaching-to-tmux",
