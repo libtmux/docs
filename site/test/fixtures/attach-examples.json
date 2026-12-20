@@ -345,12 +345,12 @@
     {
       "port": "ruby",
       "language": "ruby",
-      "sourceRevision": "46474e8a2f03e39fc2b0ff73b6a841777b79c4d2",
+      "sourceRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
       "sourceRepository": "libtmux/libtmux-ruby",
       "toolchain": [
         "Ruby 4.0.7",
         "Bundler",
-        "libtmux 0.1.2"
+        "libtmux 0.1.3"
       ],
       "page": "ports/ruby/guides/attaching-to-tmux",
       "shellRecipe": [
@@ -364,7 +364,7 @@
         },
         {
           "name": "Gemfile",
-          "sha256": "6634416a9f2b1f3bafc69333bec5ee1a4cbd67e0ab7443e9c567f35498e20444"
+          "sha256": "a873d76e013e145c526337210ebe0f27f616d1a9b689637bded4ede6de4f38af"
         }
       ],
       "tmux": [

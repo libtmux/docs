@@ -61,12 +61,12 @@ Use an empty directory on Linux with Ruby 3.3 or newer, Bundler, and tmux 3.3a
 or newer installed.
 
 Save this file beside the program using the displayed filename. It installs
-`libtmux` 0.1.2 from RubyGems ([source](https://github.com/libtmux/libtmux-ruby/tree/46474e8a2f03e39fc2b0ff73b6a841777b79c4d2)).
+`libtmux` 0.1.3 from RubyGems ([source](https://github.com/libtmux/libtmux-ruby/tree/cf70dd4a8301460f64d8e0fa14ed5e875757b518)).
 
 ```ruby title="Gemfile"
 source "https://rubygems.org"
 
-gem "libtmux", "0.1.2"
+gem "libtmux", "0.1.3"
 ```
 
 Install the gem and run the program:
