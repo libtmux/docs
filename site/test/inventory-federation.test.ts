@@ -234,7 +234,7 @@ describe('indexFor attaches the inventories', () => {
 
   it('links dependency types in real product signatures and keeps their language scope', () => {
     const cases = [
-      ['rs', 'ErrorData', 'docs.rs/rmcp/3.1.2'],
+      ['rs', 'ErrorData', 'docs.rs/rmcp/3.16.0'],
       ['java', 'McpSyncServer', 'mcp-core/2.2.0'],
       ['csharp', 'IMcpServerBuilder', 'csharp.sdk.modelcontextprotocol.io'],
       ['py', 'FastMCP', 'gofastmcp.com'],

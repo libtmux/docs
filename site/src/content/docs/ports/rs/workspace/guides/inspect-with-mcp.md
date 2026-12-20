@@ -1,6 +1,6 @@
 ---
 title: "Inspect a workspace through MCP"
-description: "Connect the development Rust MCP server to a session loaded by its native workspace CLI."
+description: "Connect the Rust MCP server to a session loaded by the Rust workspace CLI."
 port: rs
 product: workspace
 sidebar:
@@ -14,25 +14,27 @@ Inspect the session you loaded with the Rust workspace CLI by pointing its MCP
 server at the same tmux socket. The loaded windows and panes are ordinary tmux
 objects; discovery returns their existing IDs.
 
-**This guide uses development `workspace-cli` source.** Continue the
-[installation walkthrough](../installation/#load-and-inspect) through its
-detached load, keeping that shell and `WORKSPACE_TMP` available. Leave the
-`workspace-guide` session running. Build both executables from the same native
-repository checkout; released package instructions may describe different MCP
-contracts.
+Continue the [installation walkthrough](../installation/#load-and-inspect)
+through its detached load, keeping that shell and `WORKSPACE_TMP` available.
+Leave the `workspace-guide` session running. The walkthrough builds
+`tmux-workspace` from source at the revision it names. The MCP server reads
+the session through the tmux socket, so it does not need to come from that
+build. This guide installs the `tmux-mcp` release that the Rust MCP guides
+document.
 
-## Build the MCP server
+<a id="build-the-mcp-server"></a>
 
-Run from the native repository root with the installation walkthrough's
-toolchain and dependencies.
+## Install the MCP server
+
+Use Rust 1.88 or newer. The command below uses the tested Rust 1.97.1
+toolchain:
 
 ```console
-$ cargo build \
-    --locked \
-    --package tmux-mcp \
-    --release \
-    --jobs 2
+$ cargo +1.97.1 install --locked tmux-mcp@0.4.8
 ```
+
+Put Cargo's binary directory on your MCP client's `PATH`, or give the client
+the executable's absolute path.
 
 ## Select the same socket
 
@@ -41,14 +43,12 @@ environment. The client owns the process's standard input and output for
 JSON-RPC messages.
 
 ```console
-$ LIBTMUX_TOOLSETS=inspect target/release/tmux-mcp \
-    -S "$WORKSPACE_TMP/tmux.sock"
+$ LIBTMUX_TOOLSETS=inspect tmux-mcp -S "$WORKSPACE_TMP/tmux.sock"
 ```
 
 In a client's configuration file, use absolute executable or script paths and
 expand `WORKSPACE_TMP` to its actual value. Configuration files do not perform
-shell variable expansion. Retain the environment used to build and run the
-native executable.
+shell variable expansion.
 
 For a workspace loaded with `-L NAME`, pass the same `-L NAME` to MCP. The MCP
 server also accepts `LIBTMUX_SOCKET` for a name or `LIBTMUX_SOCKET_PATH` for a
@@ -82,7 +82,7 @@ outstanding request ID; the connection remains usable for inspection.
 
 If discovery does not show `workspace-guide`, compare the resolved socket in
 capabilities with the CLI's `-S` path. A different socket selects a different
-daemon even when session names match.
+tmux server even when session names match.
 
 ## Close the connection
 
@@ -99,11 +99,11 @@ $ tmux \
 
 The configuration remains in the temporary directory until you remove it.
 
-See the verified [native workspace workflow][workspace-source] and [development
-MCP reference][mcp-source] for this source contract. The [released MCP
-guide](../../../mcp/guides/) documents its pinned source, including `--safety`
-and `tmux://server`. This development workflow uses `LIBTMUX_TOOLSETS` and
-`tmux://capabilities`; use the tool schema from the executable you launch.
+The [`tmux-mcp` README][mcp-source] describes the server, and the
+[walkthrough's `tmux-workspace` README][workspace-source] describes the build
+that loaded the session.
+[Connect an MCP client](../../../mcp/guides/connect-client/) covers socket and
+tool selection. Use the tool schema from the executable you launch.
 
-[workspace-source]: https://github.com/libtmux/libtmux-rs/blob/7927ba91d7566a7613fa2910993ac7a46c9f73db/crates/tmux-workspace/README.md
+[workspace-source]: https://github.com/libtmux/libtmux-rs/blob/e9be0b6f6d22cd2eb79b0ec08964f82e717e5fe4/crates/tmux-workspace/README.md
 [mcp-source]: https://github.com/libtmux/libtmux-rs/blob/7927ba91d7566a7613fa2910993ac7a46c9f73db/crates/tmux-mcp/README.md

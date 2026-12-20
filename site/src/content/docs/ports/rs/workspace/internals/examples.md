@@ -18,8 +18,10 @@ The `/bin/cat` commands keep panes open without another application or log file.
 ## Prepare the project
 
 Use Rust 1.97.1 and tmux 3.3a or newer. These commands use a Unix shell.
-Cargo installs `libtmux` and `tmux-workspace` 0.1.2 from crates.io
-([source](https://github.com/libtmux/libtmux-rs/tree/15cfa2b1845d9894c93d8025d8b83e75d756f073)).
+Cargo installs `libtmux` and `tmux-workspace` 0.4.8 from crates.io
+([source](https://github.com/libtmux/libtmux-rs/tree/7927ba91d7566a7613fa2910993ac7a46c9f73db)).
+The program imports `libtmux::tokio::Server`, so its manifest enables the
+`libtmux` [`tokio` feature](https://github.com/libtmux/libtmux-rs/blob/7927ba91d7566a7613fa2910993ac7a46c9f73db/crates/libtmux/Cargo.toml#L60-L62).
 Create an empty project:
 
 ```console
@@ -38,8 +40,8 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-libtmux = "=0.1.2"
-tmux-workspace = { version = "=0.1.2", default-features = false }
+libtmux = { version = "=0.4.8", features = ["tokio"] }
+tmux-workspace = { version = "=0.4.8", default-features = false }
 tempfile = "3.27.0"
 tokio = { version = "=1.53.1", features = ["macros", "rt-multi-thread", "time"] }
 ```
@@ -66,7 +68,7 @@ checks server shutdown even when an earlier operation fails.
 use std::error::Error;
 use std::time::Duration;
 
-use libtmux::Server;
+use libtmux::tokio::Server;
 use tmux_workspace::{Workspace, WorkspaceBuilder, freeze};
 use tokio::time::timeout;
 
@@ -149,5 +151,5 @@ choose its own shutdown point.
 <a id="where-this-comes-from"></a>
 <a id="source-inclusion"></a>
 
-[Builder source](https://github.com/libtmux/libtmux-rs/blob/15cfa2b1845d9894c93d8025d8b83e75d756f073/crates/tmux-workspace/src/lib.rs);
-[capture source](https://github.com/libtmux/libtmux-rs/blob/15cfa2b1845d9894c93d8025d8b83e75d756f073/crates/tmux-workspace/src/freeze.rs).
+[Builder source](https://github.com/libtmux/libtmux-rs/blob/7927ba91d7566a7613fa2910993ac7a46c9f73db/crates/tmux-workspace/src/lib.rs);
+[capture source](https://github.com/libtmux/libtmux-rs/blob/7927ba91d7566a7613fa2910993ac7a46c9f73db/crates/tmux-workspace/src/freeze.rs).

@@ -16,14 +16,17 @@ a custom policy or transport. Its executable supplies the stdio launcher.
 
 ## Rust types
 
-`TmuxTools::builder(server)` constructs a tool surface over a libtmux
-`Server`. Pass a `Selection` through `.selection()`, then build it. `offered()` reports
-the definitions available under that selection.
+`TmuxTools::builder(server)` constructs a tool surface over a
+[`libtmux::tokio::Server`](../../reference/libtmux-tokio-server/). The crate
+root's `libtmux::Server` is the blocking client, so import the Tokio one. Pass
+a `Selection` through `.selection()`, then build it. `offered()` reports the
+definitions available under that selection.
 
-The resulting type integrates with rmcp's server machinery; the
-[embedding example](../examples/) uses
-[`ServiceExt`](https://docs.rs/rmcp/3.1.2/rmcp/service/trait.ServiceExt.html)
-and a stdio transport.
+The resulting type integrates with rmcp's server machinery. The
+[embedding example](../examples/) serves both ends of an in-memory
+[`tokio::io::duplex`](https://docs.rs/tokio/1.53.1/tokio/io/fn.duplex.html)
+stream with rmcp's
+[`ServiceExt`](https://docs.rs/rmcp/3.16.0/rmcp/service/trait.ServiceExt.html).
 The [crate API](https://docs.rs/tmux-mcp) documents the Rust exports.
 
 ## Protocol contract

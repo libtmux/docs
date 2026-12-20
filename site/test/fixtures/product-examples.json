@@ -250,16 +250,16 @@
     {
       "port": "rs",
       "language": "rust",
-      "sourceRevision": "15cfa2b1845d9894c93d8025d8b83e75d756f073",
+      "sourceRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
       "sourceRepository": "libtmux/libtmux-rs",
       "files": [
         {
           "name": "src/main.rs",
-          "sha256": "7d3bdddedb27839a51b82150dd727c4b060ddf7c283db642764062786be70527"
+          "sha256": "35973e5d23bd5d9ace36884a270986e19b6d4def6e2b82ec31b61dd28e0e9209"
         },
         {
           "name": "Cargo.toml",
-          "sha256": "9aed65f33895c26bbf63b3865819a7c653e3892e71ecf9da6ef280915d17fa70"
+          "sha256": "34eead0c11420d13a91d1aca5fc7451fc4f59ae8d8d3b08e338f0e79dcc5ca40"
         },
         {
           "name": "workspace.yaml",
@@ -268,8 +268,8 @@
       ],
       "toolchain": [
         "Rust 1.97.1",
-        "libtmux 0.1.2",
-        "tmux-workspace 0.1.2"
+        "libtmux 0.4.8",
+        "tmux-workspace 0.4.8"
       ],
       "tmux": [
         "3.3a",
@@ -352,22 +352,23 @@
     {
       "port": "rs",
       "language": "rust",
-      "sourceRevision": "15cfa2b1845d9894c93d8025d8b83e75d756f073",
+      "sourceRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
       "sourceRepository": "libtmux/libtmux-rs",
       "files": [
         {
           "name": "Cargo.toml",
-          "sha256": "9c9a25b141495334543eba1a9beeac67e2fa91296388262714b665b4f95a0ee7"
+          "sha256": "5ff30224f2f19c1a6d20de086892350251d7e7ddcaa59fc61521b60a1cdee2e2"
         },
         {
           "name": "src/main.rs",
-          "sha256": "1ae88de3454fd98fd1d056ef83a35232fed70a554be39f3d7a2f5c765ba22527"
+          "sha256": "4dd7354c578b988b37aae008791c6474a119c4645c1165c4b2df135fb48a5544"
         }
       ],
       "toolchain": [
         "Rust 1.97.1",
-        "libtmux 0.1.2",
-        "tmux-mcp 0.1.2"
+        "libtmux 0.4.8",
+        "tmux-mcp 0.4.8",
+        "rmcp 3.16.0"
       ],
       "tmux": [
         "3.3a",
