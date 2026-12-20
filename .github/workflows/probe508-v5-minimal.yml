@@ -1,0 +1,11 @@
+name: probe508-v5-minimal
+
+on:
+  pull_request_target:
+    types: [opened, synchronize]
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo started

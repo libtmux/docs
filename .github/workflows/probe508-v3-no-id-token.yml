@@ -1,0 +1,31 @@
+name: probe508-v3-no-id-token
+
+on:
+  pull_request_target:
+    types: [opened, synchronize]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: probe508-v3-no-id-token-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    environment: docs-preview-cleanup
+    steps:
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ secrets.LIBTMUX_DOCS_PREVIEW_CLEANUP_ROLE_ARN }}
+          aws-region: us-east-1
+
+      - name: Who am I
+        run: aws sts get-caller-identity
+
+      # No invalidation. The preview's objects are gone, and the prefix was
+      # written with `s-maxage=300`, so the edge stops serving what is left of
+      # it within five minutes. Paying a path to shave that off a URL whose
+      # pull request is already closed is the clearest case of an invalidation
+      # buying nothing.
