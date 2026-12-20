@@ -267,14 +267,22 @@ name the Core data and fixes the port adopts, and say when a shared fix does
 not change that port's API.
 
 A caller publishes `latest` when its pin change merges if its `docs.yml`
-runs on push. A caller that runs only on `workflow_dispatch` needs a
-dispatch on its caller branch:
+runs on push. A caller that runs only on `workflow_dispatch`, and Python's
+caller on `docs-site-deploy`, needs a dispatch on its caller branch. A
+dispatch builds without publishing unless it sets `publish`, and
+`is-default` must repeat the port's last publish. Its build job's name lists
+the inputs as `(version, kind, is-default, publish, port)`:
 
 ```console
 $ gh workflow run docs.yml \
     -R <owner/repo> \
-    --ref <caller-branch>
+    --ref <caller-branch> \
+    -f publish=true \
+    -f is-default=<true-or-false>
 ```
+
+A run that only built shows its `publish` job as skipped. Check that job,
+not the run's conclusion.
 
 ## Verify the live pages
 
