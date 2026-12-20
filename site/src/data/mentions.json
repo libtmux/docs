@@ -660,13 +660,6 @@
   },
   {
    "port": "csharp",
-   "symbol": "LibTmux.OwnedServerScope",
-   "page": "/csharp/latest/guides/sending-keys/",
-   "title": "Sending keys",
-   "section": "guides"
-  },
-  {
-   "port": "csharp",
    "symbol": "LibTmux.OwnedSessionScope",
    "page": "/csharp/latest/topics/context-managers/",
    "title": "Ownership and cleanup",
@@ -717,13 +710,6 @@
   {
    "port": "csharp",
    "symbol": "LibTmux.Pane.CaptureAsync",
-   "page": "/csharp/latest/guides/sending-keys/",
-   "title": "Sending keys",
-   "section": "guides"
-  },
-  {
-   "port": "csharp",
-   "symbol": "LibTmux.Pane.EnterAsync",
    "page": "/csharp/latest/guides/sending-keys/",
    "title": "Sending keys",
    "section": "guides"
@@ -28384,7 +28370,7 @@
    "port": "csharp",
    "text": "Attach.csproj",
    "page": "/csharp/latest/examples/attach-and-send-keys/",
-   "line": 94,
+   "line": 115,
    "why": "not defined in the stated port"
   },
   {

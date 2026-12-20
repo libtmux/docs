@@ -517,22 +517,22 @@
     {
       "port": "csharp",
       "language": "csharp",
-      "sourceRevision": "8d47af7d89638ad267528ac56897cec67df597f7",
+      "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
       "sourceRepository": "libtmux/libtmux-dotnet",
       "files": [
         {
           "name": "WorkspaceExample.csproj",
-          "sha256": "ce8ce5c81b4382ee79b68f8282fbba4e4aafecfe0fe619464bfd3577549d324b"
+          "sha256": "7e334725ff14a917a319cf12d97590a6a4cca239ca378756c9491834c9bd3712"
         },
         {
           "name": "Program.cs",
-          "sha256": "1baafdb59e275e24ee368546f777e6ca1e3e500e217139acb50e1a8cd97073e1"
+          "sha256": "738551f2f5e0fbd425f67be9f34508e4ac4cc29c35360039b52dc767758a79fa"
         }
       ],
       "toolchain": [
-        ".NET SDK 10.0.403",
-        "LibTmux 0.1.1",
-        "LibTmux.Workspace 0.1.1"
+        ".NET SDK 10.0.405",
+        "LibTmux 0.5.0",
+        "LibTmux.Workspace 0.5.0"
       ],
       "tmux": [
         "3.3a",

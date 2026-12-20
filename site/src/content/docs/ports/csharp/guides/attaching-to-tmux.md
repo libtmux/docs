@@ -30,7 +30,8 @@ Without the variable, the program starts a private tmux server in a new
 temporary directory and creates a detached `work` session in it. It then
 connects a second `Server` to the socket by path and runs the same lookup. The
 `finally` block stops only the private server and removes its directory. If
-tmux cannot be stopped, the program keeps the directory and prints its location.
+tmux cannot be stopped, the program keeps the directory, prints its location,
+and throws that error together with any earlier failure.
 
 ```csharp title="Program.cs" role="program"
 using System;
@@ -62,6 +63,7 @@ if (!string.IsNullOrEmpty(existing))
 
 DirectoryInfo directory = Directory.CreateTempSubdirectory("libtmux-attach-");
 OwnedServerScope? owned = null;
+Exception? failure = null;
 try
 {
     string socket = Path.Combine(directory.FullName, "tmux.sock");
@@ -75,16 +77,23 @@ try
         new NewSessionRequest { Name = "work", Command = "/bin/cat" }, token);
     await FindWorkAsync(socket, token);
 }
+catch (Exception error)
+{
+    failure = error;
+    throw;
+}
 finally
 {
     if (owned is not null)
     {
         try { await owned.DisposeAsync(); }
-        catch (Exception)
+        catch (Exception stop)
         {
             Console.Error.WriteLine(
                 $"Cannot stop tmux; kept {directory.FullName}");
-            throw;
+            if (failure is null)
+                throw;
+            throw new AggregateException(failure, stop);
         }
     }
     directory.Delete(recursive: true);
@@ -94,9 +103,9 @@ finally
 ## Setup and run
 
 Use an empty directory on Linux with tmux 3.3a or newer installed. The project
-file installs `LibTmux` 0.1.1 from NuGet ([source](https://github.com/libtmux/libtmux-dotnet/tree/8d47af7d89638ad267528ac56897cec67df597f7/src/LibTmux)).
+file installs `LibTmux` 0.5.0 from NuGet ([source](https://github.com/libtmux/libtmux-dotnet/tree/711a5eb687a4de87a75900c6fcb447d23d1c0d94/src/LibTmux)).
 
-This example was checked with .NET SDK 10.0.403.
+This example was checked with .NET SDK 10.0.405.
 
 Save this file beside the program using the displayed filename.
 
@@ -111,7 +120,7 @@ Save this file beside the program using the displayed filename.
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="Program.cs" />
-    <PackageReference Include="LibTmux" Version="0.1.1" />
+    <PackageReference Include="LibTmux" Version="0.5.0" />
   </ItemGroup>
 </Project>
 ```

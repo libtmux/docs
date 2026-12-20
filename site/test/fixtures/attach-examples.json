@@ -153,11 +153,11 @@
     {
       "port": "csharp",
       "language": "csharp",
-      "sourceRevision": "8d47af7d89638ad267528ac56897cec67df597f7",
+      "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
       "sourceRepository": "libtmux/libtmux-dotnet",
       "toolchain": [
-        ".NET SDK 10.0.403",
-        "LibTmux 0.1.1"
+        ".NET SDK 10.0.405",
+        "LibTmux 0.5.0"
       ],
       "page": "ports/csharp/guides/attaching-to-tmux",
       "shellRecipe": [
@@ -167,16 +167,17 @@
       "files": [
         {
           "name": "Program.cs",
-          "sha256": "f6c59857bbe66af4516f3c51fbfe1465fe24e1191437094533155c9d21289516"
+          "sha256": "2d8716fda49cf0d42098cb880797237ff8adb36f77fc6973a15e21b082cf798e"
         },
         {
           "name": "Connect.csproj",
-          "sha256": "606ee1d6da184663df6dbd0a8cd9df1810e9a52a32b8427f3053115b23965dd2"
+          "sha256": "4dda5c904439c84fc35bfee58bb997a59b7f20594c1e7253e0a0c6610277994f"
         }
       ],
       "tmux": [
         "3.3a",
-        "3.7c"
+        "3.7c",
+        "3.8a"
       ]
     },
     {

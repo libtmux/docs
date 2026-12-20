@@ -15,8 +15,10 @@ examples use libtmux from your program; to attach your terminal interactively,
 see [Attaching to tmux](/guides/attaching-to-tmux/).
 
 The program creates a private tmux server with its own socket, so it never
-touches a server you already run. It stops that server before it exits. [Setup
-and run](#setup-and-run) lists what to install.
+touches a server you already run. It stops that server before it exits. If
+tmux cannot be stopped, the program keeps the server's directory, prints its
+location, and throws that error together with any earlier failure.
+[Setup and run](#setup-and-run) lists what to install.
 
 ```csharp title="Program.cs"
 using System;
@@ -29,13 +31,15 @@ if (OperatingSystem.IsWindows())
     throw new PlatformNotSupportedException("Use Linux or macOS");
 
 DirectoryInfo directory = Directory.CreateTempSubdirectory("libtmux-attach-");
+OwnedServerScope? owned = null;
+Exception? failure = null;
 try
 {
     using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(15));
     CancellationToken token = deadline.Token;
 
     // A server of its own on a private socket. Disposing the scope stops it.
-    await using OwnedServerScope owned = await Server.CreateOwnedAsync(
+    owned = await Server.CreateOwnedAsync(
         new ServerConnectionOptions
         {
             SocketPath = Path.Combine(directory.FullName, "tmux.sock"),
@@ -71,8 +75,25 @@ try
             Console.WriteLine($"| {line}");
     }
 }
+catch (Exception error)
+{
+    failure = error;
+    throw;
+}
 finally
 {
+    if (owned is not null)
+    {
+        try { await owned.DisposeAsync(); }
+        catch (Exception stop)
+        {
+            Console.Error.WriteLine(
+                $"Cannot stop tmux; kept {directory.FullName}");
+            if (failure is null)
+                throw;
+            throw new AggregateException(failure, stop);
+        }
+    }
     directory.Delete(recursive: true);
 }
 ```
@@ -88,7 +109,7 @@ practice](/guides/querying-and-filtering/) covers absent and ambiguous matches.
 ## Setup and run
 
 Use an empty directory with tmux 3.3a or newer and the .NET 10 SDK. The project
-file installs `LibTmux` 0.1.1 from NuGet. It disables implicit imports, so every
+file installs `LibTmux` 0.5.0 from NuGet. It disables implicit imports, so every
 required import appears in the program.
 
 Save the program as `Program.cs`. Save this file as `Attach.csproj`:
@@ -104,7 +125,7 @@ Save the program as `Program.cs`. Save this file as `Attach.csproj`:
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="Program.cs" />
-    <PackageReference Include="LibTmux" Version="0.1.1" />
+    <PackageReference Include="LibTmux" Version="0.5.0" />
   </ItemGroup>
 </Project>
 ```
@@ -118,5 +139,5 @@ $ dotnet build Attach.csproj --maxcpucount:1 &&
 
 ## Where this comes from
 
-This program uses `LibTmux` 0.1.1 from NuGet. Its [source](https://github.com/libtmux/libtmux-dotnet/tree/8d47af7d89638ad267528ac56897cec67df597f7/src/LibTmux)
+This program uses `LibTmux` 0.5.0 from NuGet. Its [source](https://github.com/libtmux/libtmux-dotnet/tree/711a5eb687a4de87a75900c6fcb447d23d1c0d94/src/LibTmux)
 is on GitHub.

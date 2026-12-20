@@ -26,10 +26,10 @@ reported. It does not need an existing tmux session.
 
 ## What just happened
 
-`Pane.CaptureAsync` reads visible pane lines. The complete program passes a
-cancellation token, compares whole lines and bounds its waits with a
-[`CancellationTokenSource`](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtokensource?view=net-10.0). Its `OwnedServerScope` owns the private server and
-is disposed with `await using`.
+`Pane.CaptureAsync` reads visible pane lines, and the program's
+`OwnedServerScope` owns the private server until its `finally` block disposes
+it. [Capturing output](../capturing-output/) explains the program's waits and
+what it does when tmux cannot be stopped.
 
 ## Connect to an existing server
 
