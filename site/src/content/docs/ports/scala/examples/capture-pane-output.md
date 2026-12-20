@@ -54,7 +54,7 @@ object Capture {
             throw new IllegalStateException("Output did not arrive within five seconds")
           println("libtmux capture ready")
         } catch {
-          case error: Throwable =>
+          case error =>
             failure = Some(error)
             throw error
         } finally {
@@ -63,7 +63,7 @@ object Capture {
             Files.deleteIfExists(socket)
             Files.delete(directory)
           } catch {
-            case cleanup: Throwable => failure match {
+            case cleanup => failure match {
               case Some(original) => original.addSuppressed(cleanup)
               case None => throw cleanup
             }
@@ -91,8 +91,8 @@ and exits unsuccessfully if an operation fails.
 ## Setup and run
 
 Use an empty directory and save the files using the displayed names. You need
-JDK 25 and Gradle 9. The project files select Scala 3.9.0 and install
-`libtmux-scala_3` 0.1.2 from Maven Central.
+JDK 25 and Gradle 9. The project files select Scala 3.10.1 and install
+`libtmux-scala_3` 0.1.4 from Maven Central.
 
 Save `settings.gradle.kts` beside `Capture.scala`.
 
@@ -110,8 +110,8 @@ plugins {
 
 repositories { mavenCentral() }
 dependencies {
-    implementation("org.scala-lang:scala3-library_3:3.9.0")
-    implementation("io.github.libtmux:libtmux-scala_3:0.1.2")
+    implementation("org.scala-lang:scala3-library_3:3.10.1")
+    implementation("io.github.libtmux:libtmux-scala_3:0.1.4")
 }
 java { toolchain { languageVersion.set(JavaLanguageVersion.of(25)) } }
 sourceSets.main { scala.srcDir("."); scala.include("Capture.scala") }
@@ -136,6 +136,6 @@ $ gradle --console=plain --no-daemon run
 
 ## Where this comes from
 
-This program uses `libtmux-scala_3` 0.1.2 from Maven Central. Its
-[source](https://github.com/libtmux/libtmux-java/tree/e8a39689d8d60968ac978a1dd2a89c6112333896/libtmux-scala)
+This program uses `libtmux-scala_3` 0.1.4 from Maven Central. Its
+[source](https://github.com/libtmux/libtmux-java/tree/18c36e274cf3aba0ddd32e7512341070180c8c53/libtmux-scala)
 is on GitHub.
