@@ -8,9 +8,11 @@
 # .github/workflows/docs.yml with <new-sha>, and commit with <message-file>.
 # It stops at the first clone where the file does not name <old-sha>, where
 # the counts before and after differ, or where any other file changed. It
-# does not push. Use disposable clones, never a maintainer's checkout.
+# then lists other files that still name <old-sha> or link libtmux/docs at
+# another commit, for a hand edit. It does not push. Use disposable clones,
+# never a maintainer's checkout.
 set -euo pipefail
-[[ $# -ge 4 ]] || { sed -n 2,11p "$0" >&2; exit 2; }
+[[ $# -ge 4 ]] || { sed -n 2,13p "$0" >&2; exit 2; }
 old=$1 new=$2 message=$3
 shift 3
 for sha in "$old" "$new"; do
@@ -35,4 +37,8 @@ for spec in "$@"; do
     || { echo "$dir: files other than docs.yml changed" >&2; exit 1; }
   git -C "$dir" commit -q -a -F "$message"
   printf '%s\tbase=%s\tpins=%s\t%s\n' "$dir" "$base" "$count" "$(git -C "$dir" log -1 --format=%h)"
+  # Some ports check other copies of the pin against docs.yml. Changelog history keeps the old one.
+  others=$(git -C "$dir" grep -noE "$old|libtmux/docs/(blob|tree)/[0-9a-f]{40}" -- ':!CHANGELOG*' ':!CHANGES*' \
+    | grep -v "/$new" | cut -d: -f1 | sort -u | paste -sd' ' - || true)
+  [[ -z "$others" ]] || echo "$dir: also names another docs commit; move these by hand: $others" >&2
 done

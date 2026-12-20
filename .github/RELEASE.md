@@ -244,7 +244,24 @@ $ .agents/skills/refresh-port-docs/scripts/bump-pins.sh \
     <python-clone>:docs-site-deploy
 ```
 
-The pull request runs the port's documentation build without publishing.
+The script then lists other files in the clone that still name the old SHA
+or link this repository at another commit. Some ports check those copies
+against `docs.yml`. libtmux-rs keeps the recorder checkout in `ci.yml` and
+`RECORDER_REVISION` in `installed_clients.py`, and its tests require both to
+match the pin. libtmux-lean's `scripts/Check.lean` requires every link in
+`docs/libtmux.org.md` to name the pin. Move those copies in the same branch
+after checking that each linked file still exists at the new commit, and
+leave changelog history as it is.
+
+The pull request runs the port's documentation build without publishing, and
+also runs the port's own CI. All of those runs share the organization's
+runner pool, so opening every pull request at once queues each port's
+publish behind the others' test suites. Open the ports whose pages matter
+most first, and the rest once those have merged. A required check that fails
+on a pull request that changes only `docs.yml` is a port issue: file it in
+that port with the run link, re-run the failed jobs, and merge once the docs
+build has passed.
+
 Describe and merge each one as the `feature-level-merges` skill requires:
 name the Core data and fixes the port adopts, and say when a shared fix does
 not change that port's API.

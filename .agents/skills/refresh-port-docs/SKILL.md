@@ -37,8 +37,9 @@ still serve old Core data.
 - The publisher approval is a Terraform change outside this repository.
   Ask for it, or make it only where the maintainer has given you that access.
 - Pin changes are port-repository changes. Prepare them with
-  `scripts/bump-pins.sh`, and open or merge their pull requests only with the
-  maintainer's authorization for that release.
+  `scripts/bump-pins.sh`, move any other copies of the pin it lists, and open
+  or merge their pull requests only with the maintainer's authorization for
+  that release. Open them in priority order, not all at once.
 
 ## While CI runs
 
