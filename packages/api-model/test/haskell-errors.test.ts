@@ -63,6 +63,13 @@ describe('the native Haskell Error facade profile', () => {
     expect(() => extractHaskellArtifact(changed)).toThrow(/instance source differs for LibTmux.Id#t:IdError/)
   })
 
+  it('rejects an instance head that differs from the class and types it links', () => {
+    const changed = structuredClone(artifact)
+    const instance = nativeSymbol(changed, 'LibTmux.Id#t:IdError').instances!.find((item) => item.raw === 'instance ToDomainError IdError')!
+    instance.raw = 'instance ToDomainError e => ToDomainError (Maybe IdError)'
+    expect(() => extractHaskellArtifact(changed)).toThrow(/instance head, links or owner differ for LibTmux.Id#t:IdError/)
+  })
+
   it('rejects a selected reexport from a module outside the error profile', () => {
     const changed = structuredClone(artifact)
     const error = changed.modules.find((module) => module.name === 'LibTmux.Error')!

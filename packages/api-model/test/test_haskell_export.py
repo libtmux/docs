@@ -255,6 +255,48 @@ def test_unhandled_class_blocks_are_rejected(block, message):
 
 
 @pytest.mark.parametrize(
+    ("controls", "errors", "expected"),
+    [
+        (False, False, {"LibTmux": ["LibTmux.Program"]}),
+        (
+            True,
+            False,
+            {"LibTmux": ["LibTmux.Program"], "LibTmux.Recovery": ["LibTmux.Program"]},
+        ),
+        (
+            True,
+            True,
+            {
+                "LibTmux": ["LibTmux.Program", "LibTmux.Error"],
+                "LibTmux.Recovery": ["LibTmux.Program"],
+                "LibTmux.Error": [
+                    "LibTmux.Capabilities",
+                    "LibTmux.Control",
+                    "LibTmux.Program",
+                    "LibTmux.Server",
+                ],
+            },
+        ),
+    ],
+    ids=["earlier", "control", "errors"],
+)
+def test_partial_reexport_sources_follow_the_profile(controls, errors, expected):
+    """Give LibTmux.Error its four partial sources in the errors profile only."""
+    assert EXPORT._partial_sources(controls, errors) == expected
+
+
+def test_error_facade_reexports_exactly_its_partial_sources():
+    """Match the selected reexports the x86_64 errors export recorded for LibTmux.Error."""
+    artifact = json.loads((ROOT / "test/fixtures/haskell-errors-native/artifact.json").read_text())
+    facade = next(module for module in artifact["modules"] if module["name"] == "LibTmux.Error")
+    assert all(item["members"] for item in facade["reexports"])
+    assert (
+        sorted(item["module"] for item in facade["reexports"])
+        == (EXPORT._partial_sources(controls=True, errors=True)["LibTmux.Error"])
+    )
+
+
+@pytest.mark.parametrize(
     ("href", "linked", "origin"),
     [
         ("src/LibTmux.Error.html#line-69", True, "LibTmux.Error"),

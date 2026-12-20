@@ -298,6 +298,21 @@ def _instance_origin(origin, href, references, entry_origins):
     )
 
 
+def _partial_sources(controls, errors):
+    """Return each public module whose selected reexports repeat home-module declarations."""
+    sources = {"LibTmux": ["LibTmux.Program", *(["LibTmux.Error"] if errors else [])]}
+    if controls:
+        sources["LibTmux.Recovery"] = ["LibTmux.Program"]
+    if errors:
+        sources["LibTmux.Error"] = [
+            "LibTmux.Capabilities",
+            "LibTmux.Control",
+            "LibTmux.Program",
+            "LibTmux.Server",
+        ]
+    return sources
+
+
 def _opaque_fields(block, owner, source_pages, source_documents, locations, qualified_definitions):
     """Bind authored field anchors to GHC's record-owner/type annotations."""
     docs = [node for node in block.elements() if node.has("doc")]
@@ -600,16 +615,7 @@ def extract_modules(pages, installed, exposed, locations, revision, source_pages
     # Partial reexports repeat declarations under their public import modules. Preserve
     # their selected members while retaining one canonical public row in the home module.
     partial_aliases = {}
-    partial_sources = {"LibTmux": ["LibTmux.Program", *(["LibTmux.Error"] if errors else [])]}
-    if controls:
-        partial_sources["LibTmux.Recovery"] = ["LibTmux.Program"]
-    if errors:
-        partial_sources["LibTmux.Error"] = [
-            "LibTmux.Capabilities",
-            "LibTmux.Control",
-            "LibTmux.Program",
-            "LibTmux.Server",
-        ]
+    partial_sources = _partial_sources(controls, errors)
     if programs:
         for entry in entries:
             module, identity, kind, parent, header, _ = entry
