@@ -441,7 +441,7 @@ export const BUILTINS: Record<string, Record<string, string>> = {
     'fmt.Stringer': go('fmt#Stringer'),
   },
   cxx: {
-    ...Object.fromEntries(['void', 'bool', 'int', 'long', 'double', 'char'].map((word) => [word, cpp(`keyword/${word}`)])),
+    ...Object.fromEntries(['void', 'bool', 'int', 'long', 'double', 'char', 'signed', 'unsigned'].map((word) => [word, cpp(`keyword/${word}`)])),
     size_t: cpp('types/size_t'),
     'std::size_t': cpp('types/size_t'),
     'std::ptrdiff_t': cpp('types/ptrdiff_t'),
