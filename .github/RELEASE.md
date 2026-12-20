@@ -310,6 +310,10 @@ header should be later than its pin change's merge:
 $ curl -sI https://libtmux.org/en/<port>/latest/ | grep -i last-modified
 ```
 
+CloudFront keeps a `latest` page for up to five minutes after a publish
+(`s-maxage=300`) and ignores query strings, so wait that long before calling
+a tree stale.
+
 Then open each port's `/en/<port>/latest/` landing and `core/` page and
 check the install command and the revision the example links to. Once every
 caller's publish has passed, remove the previous commit from
