@@ -15,11 +15,11 @@ cards:
 
 Let the MCP client launch `libtmux-mcp` and exchange protocol messages over
 stdin and stdout. The [connection guide](connect-client/) covers installation,
-an existing tmux server, and the launcher's default dedicated server.
+an existing tmux server, and the server tmux picks when no socket is set.
 
 ## Install the tool
 
-`LibTmux.Mcp` is a framework-dependent .NET tool targeting .NET 8 and .NET 10.
+`LibTmux.Mcp` is a framework-dependent .NET tool targeting .NET 10 and .NET 11.
 Follow the [pinned installation steps](connect-client/#install-the-tool).
 The [complete client example](../examples/inspect-sessions/) installs the
 executable into its own directory and includes the client project files.
@@ -35,5 +35,5 @@ execution. Reconnect after changing the configuration.
 
 The client's server log contains stderr diagnostics. The
 [startup checks](connect-client/#diagnose-startup) cover executable lookup,
-runtime installation, conflicting socket settings, and invalid tool names.
+runtime installation, socket settings, and invalid tool names.
 Keep stdout available for MCP messages.
