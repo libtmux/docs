@@ -241,6 +241,51 @@ describe('the library call a tool wraps', () => {
   })
 })
 
+describe('the source the reference configuration names', () => {
+  const sourceLine = async (port: string, section: McpSection = 'tools') => {
+    const document = await page(port, section)
+    return [...document.querySelectorAll('details p')].find((paragraph) => paragraph.textContent!.startsWith('Source:'))!
+  }
+  // C#'s API model follows the release libtmux-powershell pins; its MCP catalog is read at C#'s newest release.
+  const data = (path: string) => JSON.parse(readFileSync(new URL(`../src/data/${path}`, import.meta.url), 'utf8'))
+  const csharp = {
+    model: (data('api/csharp.json').sources as { product: string; revision: string }[]).find((source) => source.product === 'mcp')!.revision,
+    catalog: data('mcp-protocol/csharp.json').revision as string,
+  }
+
+  it('is the release the C# catalog was recorded from, and says that each tool page links its source and Wraps line at the API model\'s revision', async () => {
+    expect(csharp.catalog, 'C#\'s catalog and API model now name one revision: cover the second sentence with a port whose two differ, or remove it').not.toBe(csharp.model)
+    expect(MCP_REFERENCE.csharp).toMatchObject({ revision: csharp.model, extractedRevision: csharp.catalog })
+    const line = await sourceLine('csharp')
+    const [catalog, model] = [...line.querySelectorAll('a')]
+    expect(catalog!.getAttribute('href')).toBe(`https://github.com/libtmux/libtmux-dotnet/tree/${csharp.catalog}`)
+    expect(line.textContent).toBe(`Source: libtmux/libtmux-dotnet@${csharp.catalog.slice(0, 12)}. Each tool page's source link and, where it has one, its Wraps line are at libtmux/libtmux-dotnet@${csharp.model.slice(0, 12)}, the revision the language API reference documents.`)
+    expect(model!.getAttribute('href')).toBe(`https://github.com/libtmux/libtmux-dotnet/tree/${csharp.model}`)
+    const tool = (await page('csharp', 'tools', 'list_sessions')).querySelector('a.api-source-anchor')!
+    expect(tool.getAttribute('href')).toMatch(new RegExp(`^https://github\\.com/libtmux/libtmux-dotnet/blob/${csharp.model}/`))
+    const call = mcpWraps('csharp', 'split_window')!
+    const wraps = [...(await page('csharp', 'tools', 'split_window')).querySelectorAll('.mcp-method-description a')]
+    expect(wraps.map((link) => link.getAttribute('href'))).toEqual([`https://github.com/libtmux/libtmux-dotnet/blob/${csharp.model}/${call.source.replace(/:(\d+)$/, '#L$1')}`])
+  })
+
+  it('names only the catalog\'s revision on the C# resources and prompts pages, which have no tool links', async () => {
+    for (const section of ['resources', 'prompts'] as const) {
+      const line = await sourceLine('csharp', section)
+      expect(line.querySelectorAll('a'), section).toHaveLength(1)
+      expect(line.textContent, section).toBe(`Source: libtmux/libtmux-dotnet@${csharp.catalog.slice(0, 12)}.`)
+    }
+  })
+
+  it('is the one revision of a port whose catalog and registration links agree, with no second revision named', async () => {
+    const reference = MCP_REFERENCE.go!
+    expect(reference.extractedRevision).toBe(reference.revision)
+    const line = await sourceLine('go')
+    expect(line.querySelectorAll('a')).toHaveLength(1)
+    expect(line.querySelector('a')!.getAttribute('href')).toBe(`https://github.com/libtmux/libtmux-go/tree/${reference.revision}`)
+    expect(line.textContent).toBe(`Source: libtmux/libtmux-go@${reference.revision.slice(0, 12)}.`)
+  })
+})
+
 describe('the capability a tool\'s metadata states', () => {
   it('reads the toolset from either server\'s metadata, and nothing for one that states none', () => {
     const meta = { 'com.git-pull.libtmux-mcp/capability': { toolset: 'manage', processReach: 'none', tmuxEffects: ['change'] } }

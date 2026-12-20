@@ -4,9 +4,10 @@
  *
  * `site/src/data/mcp-wraps.json` records, by hand, the library call an MCP tool
  * makes and the line of the server's source that makes it. The tool page links
- * that line at the revision of the port's MCP snapshot. Nothing else reads the
- * source behind the entry, so a line number that is wrong, or that moves when
- * the revision does, reads as proof and proves nothing.
+ * that line at the revision `mcp-tools.json` links the port's registrations at,
+ * its API model's MCP revision. Nothing else reads the source behind the entry,
+ * so a line number that is wrong, or that moves when the revision does, reads
+ * as proof and proves nothing.
  *
  * Each port is read from its checkout (`LIBTMUX_DOCS_CHECKOUT_<PORT>`, else its
  * worktree, else its standard checkout). A port with no checkout, or whose
@@ -54,10 +55,10 @@ for (const [slug, entry] of Object.entries(wraps)) {
   total += calls
   const snapshot = matrix.ports[slug]
   const problems = []
-  if (!snapshot) problems.push(`${slug}: no MCP snapshot for the port`)
+  if (!snapshot) problems.push(`${slug}: no entry for the port in mcp-tools.json`)
   else {
-    if (snapshot.repo !== entry.repo) problems.push(`${slug}: records ${entry.repo}, but the MCP snapshot is of ${snapshot.repo}`)
-    if (snapshot.revision !== entry.revision) problems.push(`${slug}: records ${entry.revision.slice(0, 9)}, but the MCP snapshot is of ${snapshot.revision.slice(0, 9)}`)
+    if (snapshot.repo !== entry.repo) problems.push(`${slug}: records ${entry.repo}, but mcp-tools.json links ${slug}'s registrations in ${snapshot.repo}`)
+    if (snapshot.revision !== entry.revision) problems.push(`${slug}: records ${entry.revision.slice(0, 9)}, but mcp-tools.json links ${slug}'s registrations at ${snapshot.revision.slice(0, 9)}, the API model's MCP revision`)
     for (const tool of Object.keys(entry.tools)) {
       if (!snapshot.registrations.some((registration) => registration.wireName === tool)) problems.push(`${slug}: ${tool} is not a registered tool`)
     }

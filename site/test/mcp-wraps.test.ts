@@ -66,10 +66,10 @@ describe('the line an MCP tool cites for the library call it makes', () => {
 
 describe('a port whose source the check cannot read', () => {
   const root = fileURLToPath(new URL('../../', import.meta.url))
-  const run = (directory: string, args: string[], { checkout = '', revision = 'a'.repeat(40) } = {}) => {
+  const run = (directory: string, args: string[], { checkout = '', revision = 'a'.repeat(40), registered = revision }: { checkout?: string; revision?: string; registered?: string } = {}) => {
     const wraps = { go: { repo: 'libtmux/libtmux-go', revision, tools: { capture_pane: { call: 'tmux.Pane.Capture', source: 'capture.go:1' } } } }
     writeFileSync(join(directory, 'wraps.json'), JSON.stringify(wraps))
-    writeFileSync(join(directory, 'tools.json'), JSON.stringify({ ports: { go: { repo: wraps.go.repo, revision, registrations: [{ wireName: 'capture_pane' }] } } }))
+    writeFileSync(join(directory, 'tools.json'), JSON.stringify({ ports: { go: { repo: wraps.go.repo, revision: registered, registrations: [{ wireName: 'capture_pane' }] } } }))
     // HOME points nowhere, so no standard checkout of the port can stand in for the missing one.
     return spawnSync(process.execPath, ['scripts/check-mcp-wraps.mjs', '--wraps', join(directory, 'wraps.json'), '--tools', join(directory, 'tools.json'), ...args], {
       cwd: root, encoding: 'utf8', env: { ...process.env, HOME: directory, LIBTMUX_DOCS_CHECKOUT_GO: checkout },
@@ -104,5 +104,11 @@ describe('a port whose source the check cannot read', () => {
     const read = run(directory, [], { checkout: repo, revision: git('rev-parse', 'HEAD').trim() })
     expect(read.status, read.stderr).toBe(0)
     expect(read.stdout).toContain('line-checked 1 of 1 calls in go (1)')
+  }))
+
+  it('compares the cited revision with the one mcp-tools.json links the registrations at, even when it reads no source', () => inDirectory((directory) => {
+    const result = run(directory, ['--allow-missing', 'go'], { registered: 'b'.repeat(40) })
+    expect(result.status).toBe(1)
+    expect(result.stderr).toContain(`go: records ${'a'.repeat(9)}, but mcp-tools.json links go's registrations at ${'b'.repeat(9)}, the API model's MCP revision`)
   }))
 })
