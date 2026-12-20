@@ -420,9 +420,12 @@ describe('prose Markdown links', () => {
       .map((match) => new URL(match[1], 'https://libtmux.org').href)
     const exportedUrls = urls(exported.body)
     visit(fromMarkdown(exported.body), 'definition', (node) => { exportedUrls.push(node.url) })
-    expect(expected).toContain('https://github.com/libtmux/libtmux-rs/blob/15cfa2b1845d9894c93d8025d8b83e75d756f073/crates/libtmux/src/formats.rs')
-    expect(expected).toContain('https://github.com/libtmux/libtmux-rs/blob/master/crates/libtmux-core/src/formats/catalog.rs')
+    expect(expected).toContain('https://github.com/libtmux/libtmux-rs/blob/7927ba91d7566a7613fa2910993ac7a46c9f73db/crates/libtmux-core/src/formats/catalog.rs')
+    expect(expected).toContain('https://github.com/libtmux/libtmux-rs/blob/7927ba91d7566a7613fa2910993ac7a46c9f73db/crates/libtmux-core/src/snapshot.rs')
     for (const href of expected) expect(exportedUrls).toContain(href)
+    // Neither form links the 0.1.2 tree, the 0.2.0 split-crate tree or the moving trunk.
+    const stale = /\/libtmux-rs\/(?:blob|tree)\/(?:15cfa2b1[0-9a-f]*|c7b3e563[0-9a-f]*|master|main)(?![\w.-])/
+    expect([...expected, ...exportedUrls].filter((href) => stale.test(href))).toEqual([])
     expect(exampleBytes(exported.body)).toEqual(exampleBytes(resolvePortCode(content, 'rs')))
     expect(exported.body).toContain('id="a-generated-data-table-under-a-hand-written-surface"')
     expect(exported.body).not.toMatch(/\| Port \||\*\*Rust\*\*|<!-- port:/)

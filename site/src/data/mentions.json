@@ -23333,31 +23333,31 @@
   },
   {
    "port": "rs",
-   "symbol": "libtmux.blocking.Server.try_with_session",
-   "page": "/rs/latest/guides/capturing-output/",
-   "title": "Capturing output",
-   "section": "guides"
-  },
-  {
-   "port": "rs",
-   "symbol": "libtmux.config.ServerConfig.tokio",
+   "symbol": "libtmux.blocking.Server",
    "page": "/rs/latest/topics/architecture/",
    "title": "Architecture",
    "section": "topics"
   },
   {
    "port": "rs",
-   "symbol": "libtmux.config.ServerConfig.tokio",
+   "symbol": "libtmux.blocking.Server",
    "page": "/rs/latest/topics/environment/",
    "title": "Environment",
    "section": "topics"
   },
   {
    "port": "rs",
-   "symbol": "libtmux.config.ServerConfig.tokio",
+   "symbol": "libtmux.blocking.Server",
    "page": "/rs/latest/topics/socket-and-servers/",
    "title": "Socket and servers",
    "section": "topics"
+  },
+  {
+   "port": "rs",
+   "symbol": "libtmux.blocking.Server.try_with_session",
+   "page": "/rs/latest/guides/capturing-output/",
+   "title": "Capturing output",
+   "section": "guides"
   },
   {
    "port": "rs",

@@ -274,31 +274,30 @@ describe('port prose ownership', () => {
     }
   })
 
-  it.each(['0.1.2', 'latest'])('keeps released and native source layouts explicit in %s topics', async (version) => {
+  // The topics pages no longer name the current release in their prose;
+  // their source links pin the commit the Rust reference describes.
+  const repository = 'https://github.com/libtmux/libtmux-rs'
+  const { revision: release } = JSON.parse(readFileSync(new URL('../src/data/api/rs.json', import.meta.url), 'utf8')) as { revision: string }
+  // Links into the 0.1.2 tree, the 0.2.0 split-crate tree or the moving trunk.
+  // A commit prefix also matches the full SHA that continues it.
+  const stale = /libtmux-rs\/(?:blob|tree)\/(?:15cfa2b1[0-9a-f]*|c7b3e563[0-9a-f]*|master|main)(?![\w.-])/
+
+  it.each(['0.1.2', 'latest'])('links the released source layout in %s topics', async (version) => {
     vi.stubEnv('LIBTMUX_DOCS_PORT', 'rs')
     vi.stubEnv('LIBTMUX_DOCS_VERSION', version)
     const { body: content, data } = articleFor('topics/architecture', 'rs')
     expect(data.port).toBe('rs')
     const renderer = await createMarkdownProcessor({ remarkPlugins: [remarkPortCode], rehypePlugins: [rehypeApiLinks], syntaxHighlight: false })
     const html = (await renderer.render(content, { frontmatter: data })).code
-    const repository = 'https://github.com/libtmux/libtmux-rs'
-    const released = '15cfa2b1845d9894c93d8025d8b83e75d756f073'
-    const native = 'master'
-    for (const path of ['formats.rs', 'snapshot.rs']) {
-      expect(html).toContain(`href="${repository}/blob/${released}/crates/libtmux/src/${path}"`)
+    // libtmux-core holds the catalogue and decoders both clients share.
+    for (const path of ['formats/catalog.rs', 'snapshot.rs', 'options.rs', 'hooks.rs']) {
+      expect(html).toContain(`href="${repository}/blob/${release}/crates/libtmux-core/src/${path}"`)
     }
-    for (const path of ['formats/catalog.rs', 'snapshot.rs']) {
-      expect(html).toContain(`href="${repository}/blob/${native}/crates/libtmux-core/src/${path}"`)
+    for (const tree of ['libtmux-core/src', 'libtmux/src', 'libtmux/src/blocking', 'libtmux/src/tokio']) {
+      expect(html).toContain(`href="${repository}/tree/${release}/crates/${tree}"`)
     }
-    // The unified crate holds both clients on master; the 0.2.0 split release keeps them in their own packages.
-    for (const crate of ['libtmux-core', 'libtmux']) {
-      expect(html).toContain(`href="${repository}/tree/${native}/crates/${crate}/src"`)
-    }
-    const split = 'c7b3e563a915fef16e2a6f2e0165508dd699c268'
-    for (const crate of ['libtmux-blocking', 'libtmux-tokio']) {
-      expect(html).toContain(`href="${repository}/tree/${split}/crates/${crate}/src"`)
-      expect(html).not.toContain(`href="${repository}/tree/${native}/crates/${crate}/src"`)
-    }
+    expect(html).toContain(`href="${repository}/blob/${release}/crates/libtmux/docs/migration.md"`)
+    expect(html).not.toMatch(stale)
     // The asynchronous handles the excerpts call are the Tokio client's.
     for (const object of ['server', 'session', 'window', 'pane']) {
       expect(html).toContain(`href="/rs/${version}/reference/libtmux-tokio-${object}/"`)
@@ -310,17 +309,19 @@ describe('port prose ownership', () => {
 
     const fields = articleFor('topics/format-tokens', 'rs')
     const tokens = (await renderer.render(fields.body, { frontmatter: fields.data })).code
-    expect(tokens).toContain(`${repository}/blob/${released}/crates/libtmux/src/formats.rs`)
-    expect(tokens).toContain(`${repository}/blob/${native}/crates/libtmux-core/src/formats/catalog.rs`)
+    expect(tokens).toContain(`href="${repository}/blob/${release}/crates/libtmux-core/src/formats/catalog.rs"`)
+    expect(tokens).not.toMatch(stale)
   })
 
-  it.each(['topics/environment', 'topics/socket-and-servers'])('%s explains both async namespaces without retired imports in its excerpts', async (page) => {
+  it.each(['topics/environment', 'topics/socket-and-servers'])('%s imports the released Tokio client and keeps the blocking root out of its excerpts', async (page) => {
     vi.stubEnv('LIBTMUX_DOCS_PORT', 'rs')
     const { body, data } = articleFor(page, 'rs')
     const renderer = await createMarkdownProcessor({ remarkPlugins: [remarkPortCode], rehypePlugins: [rehypeApiLinks], syntaxHighlight: false })
     const html = (await renderer.render(body, { frontmatter: data })).code
-    expect(html).toContain('0.1.2')
+    expect(html).toContain(`href="${repository}/blob/${release}/crates/libtmux/Cargo.toml#L60-L62"`)
+    expect(html).not.toContain('0.1.2')
     expect(html).toContain('libtmux::tokio')
+    expect(html).not.toMatch(stale)
     const excerpts = (html.match(/<pre\b[\s\S]*?<\/pre>/g) ?? []).join('\n')
     expect(excerpts).not.toMatch(/libtmux::(?:Server|Session|Window|Pane)\b/)
     if (page === 'topics/socket-and-servers') {
