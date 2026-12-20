@@ -5,15 +5,15 @@
       "page": "ports/powershell/examples/create-layout",
       "language": "powershell",
       "sourceRepository": "libtmux/libtmux-powershell",
-      "sourceRevision": "fcd0634e9ca887b70d88915c2d8e26c5da2737e5",
+      "sourceRevision": "df70884197943fc54cdbf74dd8e28d006f91f4ab",
       "files": [
         {
           "name": "quickstart.ps1",
-          "sha256": "7b2f017dba2445117e868f2d34fd07ca275484e3c8fa1624db7d48ac7d43a2c5"
+          "sha256": "f3f6350c3914ecdec25cd3373d2234277156cf5eb3239a1016e8d550f69e7fdd"
         }
       ],
       "shellRecipe": [
-        "pwsh -NoLogo -NoProfile -Command '\n  $ErrorActionPreference = \"Stop\"\n  Install-PSResource -Name LibTmux `\n    -Repository PSGallery -Scope CurrentUser -TrustRepository\n'",
+        "pwsh -NoLogo -NoProfile -Command '\n  $ErrorActionPreference = \"Stop\"\n  Install-PSResource -Name LibTmux -Version 0.1.1 `\n    -Repository PSGallery -Scope CurrentUser -TrustRepository\n'",
         "unset TMUX TMUX_PANE\nexport ENV=/dev/null BASH_ENV=/dev/null SHELL=/bin/sh\npwsh -NoLogo -NoProfile -File quickstart.ps1"
       ],
       "expectedOutputs": [
@@ -29,15 +29,15 @@
       "page": "ports/powershell/examples/command-completion",
       "language": "powershell",
       "sourceRepository": "libtmux/libtmux-powershell",
-      "sourceRevision": "fcd0634e9ca887b70d88915c2d8e26c5da2737e5",
+      "sourceRevision": "df70884197943fc54cdbf74dd8e28d006f91f4ab",
       "files": [
         {
           "name": "command-completion.ps1",
-          "sha256": "5071c246ffc8a7ef4feee724f015f687a4cd66bd6860fe4d6500b1f7dddf2db9"
+          "sha256": "5c308d03e07ce316dc2f6f6ec94fa02ec14fa331461b6fa8d0a9bb674e5ddeb4"
         }
       ],
       "shellRecipe": [
-        "pwsh -NoLogo -NoProfile -Command '\n  $ErrorActionPreference = \"Stop\"\n  Install-PSResource -Name LibTmux `\n    -Repository PSGallery -Scope CurrentUser -TrustRepository\n'",
+        "pwsh -NoLogo -NoProfile -Command '\n  $ErrorActionPreference = \"Stop\"\n  Install-PSResource -Name LibTmux -Version 0.1.1 `\n    -Repository PSGallery -Scope CurrentUser -TrustRepository\n'",
         "unset TMUX TMUX_PANE\nexport ENV=/dev/null BASH_ENV=/dev/null SHELL=/bin/sh\npwsh -NoLogo -NoProfile -File command-completion.ps1"
       ],
       "expectedOutputs": [
@@ -52,15 +52,15 @@
       "page": "ports/powershell/examples/wait-for-service",
       "language": "powershell",
       "sourceRepository": "libtmux/libtmux-powershell",
-      "sourceRevision": "fcd0634e9ca887b70d88915c2d8e26c5da2737e5",
+      "sourceRevision": "df70884197943fc54cdbf74dd8e28d006f91f4ab",
       "files": [
         {
           "name": "wait-for-service.ps1",
-          "sha256": "3744bb20db234610ca1789c847075d2964bc3d0cca51b23bd013e03a30fe8932"
+          "sha256": "8332c17636b238053ca4585d6a5ebbc678319908fee1891e4c786b19c031b4eb"
         }
       ],
       "shellRecipe": [
-        "pwsh -NoLogo -NoProfile -Command '\n  $ErrorActionPreference = \"Stop\"\n  Install-PSResource -Name LibTmux `\n    -Repository PSGallery -Scope CurrentUser -TrustRepository\n'",
+        "pwsh -NoLogo -NoProfile -Command '\n  $ErrorActionPreference = \"Stop\"\n  Install-PSResource -Name LibTmux -Version 0.1.1 `\n    -Repository PSGallery -Scope CurrentUser -TrustRepository\n'",
         "unset TMUX TMUX_PANE\nexport ENV=/dev/null BASH_ENV=/dev/null SHELL=/bin/sh\npwsh -NoLogo -NoProfile -File wait-for-service.ps1"
       ],
       "expectedOutputs": [
