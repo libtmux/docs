@@ -440,10 +440,11 @@ describe('the order of the Variants rows', () => {
     const event = names(await page('libtmux_core.control.events.Event'))
     expect(event).toEqual(declared('libtmux_core.control.events.Event').toSorted((a, b) => a.localeCompare(b)))
     expect(event).not.toEqual(declared('libtmux_core.control.events.Event'))
-    // A variant the guides discuss comes first, and the rest follow by name.
+    // The variants the guides discuss come first, by name, and the rest follow by name.
     const error = names(await page('libtmux_core.driver.Error'))
-    expect(error[0]).toBe('OptionScopeMismatch')
-    expect(error.slice(1)).toEqual(declared('libtmux_core.driver.Error').filter((name) => name !== 'OptionScopeMismatch').toSorted((a, b) => a.localeCompare(b)))
+    const discussed = ['ControlGap', 'OptionScopeMismatch', 'PlanInterrupted']
+    expect(error.slice(0, discussed.length)).toEqual(discussed)
+    expect(error.slice(discussed.length)).toEqual(declared('libtmux_core.driver.Error').filter((name) => !discussed.includes(name)).toSorted((a, b) => a.localeCompare(b)))
     const fields = [...(await page('libtmux_core.control.events.Event')).getElementById('member-libtmux_core.control.Event.SessionRenamed')!.querySelectorAll('[data-type]')].map((node) => node.textContent)
     expect(fields).toEqual(rawPayload('libtmux_core.control.events.Event.SessionRenamed').map((field) => field.type))
     expect(rawPayload('libtmux_core.control.events.Event.SessionRenamed').map((field) => field.name)).toEqual(['session', 'name'])

@@ -23039,10 +23039,24 @@
   },
   {
    "port": "rs",
+   "symbol": "libtmux_core.driver.Error.ControlGap",
+   "page": "/rs/latest/guides/control-mode/",
+   "title": "Send commands over control mode",
+   "section": "guides"
+  },
+  {
+   "port": "rs",
    "symbol": "libtmux_core.driver.Error.OptionScopeMismatch",
    "page": "/rs/latest/topics/options-and-hooks/",
    "title": "Options and hooks",
    "section": "topics"
+  },
+  {
+   "port": "rs",
+   "symbol": "libtmux_core.driver.Error.PlanInterrupted",
+   "page": "/rs/latest/guides/batching-commands/",
+   "title": "Batch commands with a plan",
+   "section": "guides"
   },
   {
    "port": "rs",
@@ -23075,13 +23089,6 @@
   {
    "port": "rs",
    "symbol": "libtmux_core.plan.ops.panes.SendKeys",
-   "page": "/rs/latest/guides/batching-commands/",
-   "title": "Batch commands with a plan",
-   "section": "guides"
-  },
-  {
-   "port": "rs",
-   "symbol": "libtmux_core.plan.ops.timing.Pause",
    "page": "/rs/latest/guides/batching-commands/",
    "title": "Batch commands with a plan",
    "section": "guides"
@@ -23389,6 +23396,13 @@
   },
   {
    "port": "rs",
+   "symbol": "libtmux.tokio.control.ControlSender.run_plan",
+   "page": "/rs/latest/guides/batching-commands/",
+   "title": "Batch commands with a plan",
+   "section": "guides"
+  },
+  {
+   "port": "rs",
    "symbol": "libtmux.tokio.control.ControlSender.send",
    "page": "/rs/latest/guides/control-mode/",
    "title": "Send commands over control mode",
@@ -23441,6 +23455,13 @@
    "symbol": "libtmux.tokio.pane.Pane.capture",
    "page": "/rs/latest/guides/capturing-output/",
    "title": "Capturing output",
+   "section": "guides"
+  },
+  {
+   "port": "rs",
+   "symbol": "libtmux.tokio.pane.Pane.capture",
+   "page": "/rs/latest/guides/control-mode/",
+   "title": "Send commands over control mode",
    "section": "guides"
   },
   {
@@ -23798,6 +23819,13 @@
    "symbol": "libtmux.tokio.server.Server.over_control_mode",
    "page": "/rs/latest/guides/control-mode/",
    "title": "Send commands over control mode",
+   "section": "guides"
+  },
+  {
+   "port": "rs",
+   "symbol": "libtmux.tokio.server.Server.run_plan",
+   "page": "/rs/latest/guides/batching-commands/",
+   "title": "Batch commands with a plan",
    "section": "guides"
   },
   {

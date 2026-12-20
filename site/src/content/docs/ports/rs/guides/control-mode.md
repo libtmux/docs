@@ -2,7 +2,7 @@
 port: rs
 route: guides/control-mode
 title: Send commands over control mode
-description: Route typed Rust calls over a persistent tmux connection, drain notifications, and close it with explicit ownership.
+description: Route typed Rust calls over a persistent tmux connection, read its notifications, and close it with explicit ownership.
 sidebar:
   label: Control mode
   group: Guides
@@ -13,21 +13,23 @@ tableOfContents: true
 Use [`ControlMode::attach`](../../reference/libtmux-tokio-control-controlmode-attach/) to open
 a persistent connection to an existing session. Use
 [`Server::over_control_mode`](../../reference/libtmux-tokio-server-over_control_mode/)
-to obtain a handle whose typed commands use that connection. The original
-server handle keeps its subprocess route.
+to obtain a handle that sends typed commands with bounded, unambiguous replies
+over that connection. The original server handle keeps its subprocess route.
 
 This program creates its own session, sends a line through a routed pane,
-checks captured output, and observes the attached client. It drains events
-while waiting for command results, closes the connection, verifies that tmux
-is still alive, and finally stops the tmux server it started.
+checks captured output, and observes the attached client. It reads events
+alongside its commands to report a failed or closed connection, closes the
+connection, verifies that tmux is still alive, and finally stops the tmux
+server it started.
 
 ## Setup and run
 
 Use an empty directory with rustup, the 1.97.1 toolchain installed, tmux
 3.7 or newer, and a Unix environment. Control mode needs tmux 3.7; older
-releases refuse it. Cargo installs `libtmux` 0.1.2 from crates.io. The program creates a private socket in a temporary directory,
-starts `cat` in its panes, and stops only the server it created. No existing
-session, socket, or environment variable is required.
+releases refuse it. Cargo installs `libtmux` 0.4.8 from crates.io. The
+program creates a private socket in a temporary directory, starts `cat` in its
+panes, and stops only the server it created. No existing session, socket, or
+environment variable is required.
 
 Save this file as `Cargo.toml`:
 
@@ -39,17 +41,22 @@ edition = "2024"
 publish = false
 
 [dependencies]
-libtmux = { version = "=0.1.2", default-features = false, features = ["control-mode"] }
 tempfile = "=3.27.0"
 tokio = { version = "=1.53.1", features = ["macros", "rt", "time"] }
+
+[dependencies.libtmux]
+version = "=0.4.8"
+default-features = false
+features = ["tokio", "control-mode"]
 
 [[bin]]
 name = "control"
 path = "control.rs"
 ```
 
-Only the `control-mode` feature is enabled. It does not require [plan][plan-feature],
-`query`, or `test-support`.
+Only the Tokio client and the [`control-mode`][control-mode-feature] feature
+are enabled. It does not require [`plan`][plan-feature],
+[`query`][query-feature], or [`test-support`][test-support-feature].
 
 Save the complete program as `control.rs`:
 
@@ -57,8 +64,8 @@ Save the complete program as `control.rs`:
 use std::error::Error;
 use std::time::Duration;
 
-use libtmux::control::ControlMode;
-use libtmux::{NewSessionOptions, Server};
+use libtmux::tokio::control::ControlMode;
+use libtmux::tokio::{NewSession, Server};
 
 type ExampleError = Box<dyn Error>;
 
@@ -72,7 +79,7 @@ fn check(condition: bool, message: &str) -> Result<(), ExampleError> {
 
 async fn demonstrate(server: &Server) -> Result<(), ExampleError> {
     let host = server
-        .new_session(NewSessionOptions::new("work").command("cat"))
+        .new_session_handle(NewSession::new("work").command("cat"))
         .await?;
     let control = ControlMode::attach(server, host.id())
         .await?
@@ -108,7 +115,8 @@ async fn demonstrate(server: &Server) -> Result<(), ExampleError> {
         Ok::<(), ExampleError>(())
     };
 
-    // Drain notifications while commands wait for their replies.
+    // Read notifications while commands wait for their replies. A gap
+    // only reports notifications the bounded queue discarded.
     let outcome = tokio::select! {
         result = tokio::time::timeout(Duration::from_secs(10), operation) => {
             match result {
@@ -120,6 +128,7 @@ async fn demonstrate(server: &Server) -> Result<(), ExampleError> {
             loop {
                 match events.next_event().await {
                     Some(Ok(_event)) => {}
+                    Some(Err(libtmux::tokio::Error::ControlGap { .. })) => {}
                     Some(Err(error)) => break Box::new(error) as ExampleError,
                     None => break "control connection closed early".into(),
                 }
@@ -214,12 +223,24 @@ The session must already exist; this program creates it through the ordinary
 subprocess server first.
 
 The routed `Server`, sessions it lists, and panes obtained from those sessions
-all share the connection. An older `Session` or `Pane` from the original
-server keeps its original route. Opening a control connection does not rewrite
-all existing handles. The routing method checks that sender and server refer
-to the same endpoint and can probe the tmux version during setup.
+send their commands over the connection. The routed server sends a command
+through an ordinary tmux client instead when the connection cannot carry it:
+one that waits, such as `wait-for` or a foreground `run-shell`, one that
+prints arbitrary text, or one whose arguments hold bytes the UTF-8 control
+command protocol cannot represent. `pane.capture()` is a guarded observation:
+it first confirms that the tmux server answering is the one the pane came
+from, then reads the pane, and it runs both steps through an ordinary tmux
+client on every route. Each `pane.capture()` in this program therefore leaves
+the connection.
 
-## Drain events while awaiting replies
+An older `Session` or `Pane` from the original server keeps its original
+route. Opening a control connection does not rewrite all existing handles. The
+routing method checks that sender and server refer to the same endpoint and
+can probe the tmux version during setup.
+
+<a id="drain-events-while-awaiting-replies"></a>
+
+## Read events alongside commands
 
 `split()` separates a command sender from an event receiver. The program uses
 [`tokio::select!`](https://docs.rs/tokio/1.53.1/tokio/macro.select.html) to keep polling [`next_event()`](../../reference/libtmux-tokio-control-controlevents-next_event/)
@@ -227,11 +248,13 @@ while the command future runs. It discards ordinary notifications because its
 task only needs command results, but it reports a terminal event error or
 unexpected closure.
 
-The event queue is bounded. Leaving an event receiver alive without consuming
-it can stop the connection from reading tmux and prevent command progress.
-Dropping the event receiver is an option when no notifications are needed;
-retaining and draining it, as here, also gives explicit shutdown and terminal
-error reporting.
+The notification queue is bounded by count and bytes. The connection keeps
+reading tmux while nothing consumes the queue, so commands still progress;
+notifications that don't fit are discarded, and `next_event()` reports them
+as a nonterminal `Error::ControlGap`. The program skips gaps, since it needs
+no notifications. Dropping the event receiver also works when no
+notifications are needed; keeping it, as here, gives explicit shutdown and
+terminal error reporting.
 
 For an observer application, handle the event variants your task needs.
 Pane output is byte data, not necessarily UTF-8 or complete lines. A
@@ -248,10 +271,7 @@ returns a `BlockResult`. A tmux `%error` block is a received result, not a
 transport [`Err`](https://doc.rust-lang.org/std/result/enum.Result.html#variant.Err); inspect `succeeded()` before using its output.
 
 A reply marks a command boundary, not arbitrary work completing inside a pane.
-The example explicitly waits for the captured line. Use the original process
-server for queue-blocking operations such as `wait-for` or foreground
-`run-shell`, and for arguments containing bytes that the UTF-8 control
-command protocol cannot represent.
+The example explicitly waits for the captured line.
 
 ## Timeouts and shutdown
 
@@ -263,10 +283,11 @@ A timeout may follow a committed command; inspect state before retrying a
 mutation.
 
 [`ControlEvents::shutdown`](../../reference/libtmux-tokio-control-controlevents-shutdown/)
-stops the connection, drains unread notifications for cleanup, and reports an
-undelivered terminal error. It succeeds while other sender handles still
-exist. The program records both an operation error and any shutdown error,
-then verifies the client detached without killing the daemon.
+stops the connection even while sender handles remain, discards unread
+notifications so cleanup cannot wait on a full buffer, and reports a terminal
+error the stream has not already delivered. The program records both an
+operation error and any shutdown error, then verifies the client detached
+without killing the tmux server.
 
 The outer cleanup kills this program's private server and releases the
 client. An application connected to someone else's server should close its
@@ -275,8 +296,11 @@ socket directory and leaves it in place.
 
 See [Command transports](../../concepts/transports/) for the default process
 route and [Batching commands](../batching-commands/) for recorded plans.
-The [control connection contract](https://github.com/libtmux/libtmux-rs/blob/15cfa2b1845d9894c93d8025d8b83e75d756f073/crates/libtmux/src/control.rs)
-and [typed routing contract](https://github.com/libtmux/libtmux-rs/blob/15cfa2b1845d9894c93d8025d8b83e75d756f073/crates/libtmux/src/server.rs)
-describe the `libtmux` 0.1.2 source used by the program.
+The [control connection contract](https://github.com/libtmux/libtmux-rs/blob/7927ba91d7566a7613fa2910993ac7a46c9f73db/crates/libtmux/src/tokio/control.rs)
+and [typed routing contract](https://github.com/libtmux/libtmux-rs/blob/7927ba91d7566a7613fa2910993ac7a46c9f73db/crates/libtmux/src/tokio/server.rs)
+describe the `libtmux` 0.4.8 source used by the program.
 
-[plan-feature]: https://github.com/libtmux/libtmux-rs/blob/15cfa2b1845d9894c93d8025d8b83e75d756f073/crates/libtmux/Cargo.toml#L148
+[control-mode-feature]: https://github.com/libtmux/libtmux-rs/blob/7927ba91d7566a7613fa2910993ac7a46c9f73db/crates/libtmux/Cargo.toml#L63
+[plan-feature]: https://github.com/libtmux/libtmux-rs/blob/7927ba91d7566a7613fa2910993ac7a46c9f73db/crates/libtmux/Cargo.toml#L68
+[query-feature]: https://github.com/libtmux/libtmux-rs/blob/7927ba91d7566a7613fa2910993ac7a46c9f73db/crates/libtmux/Cargo.toml#L69
+[test-support-feature]: https://github.com/libtmux/libtmux-rs/blob/7927ba91d7566a7613fa2910993ac7a46c9f73db/crates/libtmux/Cargo.toml#L74

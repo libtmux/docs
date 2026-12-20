@@ -148,7 +148,7 @@ export const OTHER_FLOORS = [
     path: 'site/src/content/docs/ports/rs/guides/control-mode.md',
     version: '3.7',
     near: /Control mode needs tmux 3\.7/,
-    why: 'the control-mode program; libtmux 0.1.2 refuses managed control acquisition below tmux 3.7',
+    why: 'the control-mode program; libtmux 0.4.8 ControlMode::attach refuses a tmux server below 3.7 final',
   },
   {
     path: 'site/src/content/docs/ports/fsharp/concepts/transports.md',
