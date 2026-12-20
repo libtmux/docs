@@ -145,6 +145,67 @@ def test_shared_labels_reject_an_owner_without_that_public_field(creation_inputs
         EXPORT.extract_modules(*creation_inputs)
 
 
+def _methods(html):
+    return EXPORT._Document(html).root.elements()[0]
+
+
+def test_class_methods_keep_their_own_documentation():
+    """Pair each native method signature with the documentation that follows it."""
+    rows = EXPORT._class_methods(
+        _methods(
+            '<div class="subs methods"><p class="caption">Methods</p>'
+            '<p class="src"><a id="v:toDomainError" class="def">toDomainError</a>'
+            " :: e -&gt; DomainError</p>"
+            '<div class="doc"><p>Embed one error.</p></div>'
+            '<p class="src"><a id="v:render" class="def">render</a> :: e -&gt; Text</p></div>'
+        )
+    )
+    assert [EXPORT._definition(header).attrs["id"] for header, _ in rows] == [
+        "v:toDomainError",
+        "v:render",
+    ]
+    assert [[node.tag for node in row.children] for _, row in rows] == [["p", "div"], ["p"]]
+
+
+@pytest.mark.parametrize(
+    "html",
+    [
+        '<div class="subs methods"><p class="src"><a id="v:x" class="def">x</a> :: e</p></div>',
+        '<div class="subs methods"><p class="caption">Methods</p></div>',
+        (
+            '<div class="subs methods"><p class="caption">Methods</p>'
+            '<div class="doc"><p>No signature</p></div></div>'
+        ),
+        (
+            '<div class="subs methods"><p class="caption">Methods</p>'
+            '<p class="src"><a id="v:x" class="def">x</a> :: e</p>'
+            '<div class="subs minimal"><p>Minimal complete definition</p></div></div>'
+        ),
+    ],
+    ids=["caption", "empty", "orphan-doc", "minimal"],
+)
+def test_unhandled_class_method_layouts_are_rejected(html):
+    """Refuse class sections the exporter does not read instead of dropping them."""
+    with pytest.raises(ValueError, match=r"^Unsupported native class method layout$"):
+        EXPORT._class_methods(_methods(html))
+
+
+@pytest.mark.parametrize(
+    ("head", "qualified"),
+    [
+        ("class ToDomainError e where", True),
+        ("class OptionTargetFor (scope :: k) target where", True),
+        ("class Show e =&gt; Pretty e where", False),
+        ("class Convert a b | a -&gt; b where", False),
+        ("class Marker", False),
+    ],
+)
+def test_type_class_heads_are_qualified_by_shape(head, qualified):
+    """Accept plain and kind-annotated parameters; refuse contexts and dependencies."""
+    text = EXPORT._compact(EXPORT._Document(head).root.text())
+    assert bool(re.fullmatch(EXPORT._CLASS_HEAD, text)) is qualified
+
+
 class _MutationExportTest(unittest.TestCase):
     def test_mutations_keep_io_options_and_recovery_sources(self):
         result = EXPORT.extract_modules(*_profile_inputs("haskell-mutations-native"))
