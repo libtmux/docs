@@ -15,14 +15,14 @@ you run them. Recording a plan does not contact tmux. You can inspect its steps,
 validate its dependencies, then select a planner for execution.
 
 This program creates a window and sends two lines to its pane. It repeats that
-work with three planners, verifies the captured lines, and then checks that a
+work with both planners, verifies the captured lines, and then checks that a
 refused command stops a later operation. Each run uses a different window name
-on its own private server.
+on the same private server.
 
 ## Setup and run
 
 Use an empty directory with rustup, the 1.97.1 toolchain installed, tmux
-3.3a or newer, and a Unix environment. Cargo installs `libtmux` 0.1.2 from
+3.3a or newer, and a Unix environment. Cargo installs `libtmux` 0.4.8 from
 crates.io. The program creates a private socket in a temporary directory,
 starts `cat` in its panes, and stops only the server it created. No existing
 session, socket, or environment variable is required.
@@ -37,18 +37,23 @@ edition = "2024"
 publish = false
 
 [dependencies]
-libtmux = { version = "=0.1.2", default-features = false, features = ["plan"] }
 tempfile = "=3.27.0"
 tokio = { version = "=1.53.1", features = ["macros", "rt", "time"] }
+
+[dependencies.libtmux]
+version = "=0.4.8"
+default-features = false
+features = ["tokio", "plan"]
 
 [[bin]]
 name = "batching"
 path = "batching.rs"
 ```
 
-Only the [plan][plan-feature] feature is enabled. `control-mode` is unnecessary for these
-subprocess plans, and the program uses ordinary `Server` construction rather
-than a testing fixture.
+Only the Tokio client and the [`plan`][plan-feature] feature are enabled.
+[`control-mode`][control-mode-feature] is unnecessary for these subprocess
+plans, and the program uses ordinary `Server` construction rather than a
+testing fixture.
 
 Save the complete program as `batching.rs`:
 
@@ -56,8 +61,10 @@ Save the complete program as `batching.rs`:
 use std::error::Error;
 use std::time::Duration;
 
-use libtmux::plan::{NewWindow, Outcome, Plan, Planner, SendKeys};
-use libtmux::{NewSessionOptions, Server};
+use libtmux::tokio::plan::{
+    KillPane, NewWindow, Outcome, Plan, Planner, SendKeys,
+};
+use libtmux::tokio::{NewSession, Server};
 
 type ExampleError = Box<dyn Error>;
 
@@ -71,26 +78,24 @@ fn check(condition: bool, message: &str) -> Result<(), ExampleError> {
 
 async fn demonstrate(server: &Server) -> Result<(), ExampleError> {
     let session = server
-        .new_session(NewSessionOptions::new("work").command("cat"))
+        .new_session_handle(NewSession::new("work").command("cat"))
         .await?;
 
     for (name, planner, expected) in [
         ("sequential", Planner::Sequential, 3),
         ("folding", Planner::Folding, 2),
-        ("marked", Planner::Marked, 1),
     ] {
         let mut plan = Plan::new();
         let window = plan.add(
             NewWindow::new(session.id().clone())
                 .name(name)
-                .command("cat")
-                .focus(),
+                .command("cat"),
         );
         plan.add(SendKeys::new(window.pane()).text("one").enter());
         plan.add(SendKeys::new(window.pane()).text("two").enter());
         plan.validate()?;
 
-        let result = plan.run(server, planner).await?;
+        let result = server.run_plan(&plan, planner).await?;
         if !result.is_complete() {
             return Err(format!("{name} did not complete: {:?}", result.operations()).into());
         }
@@ -115,18 +120,31 @@ async fn demonstrate(server: &Server) -> Result<(), ExampleError> {
         println!("{name}: {} dispatches; one, two", result.dispatches());
     }
 
-    // Index zero is occupied by the session's original window.
+    // tmux refuses input for the pane that the second operation kills.
     let mut refused = Plan::new();
-    refused.add(NewWindow::new(session.id().clone()).index(0));
+    let doomed =
+        refused.add(NewWindow::new(session.id().clone()).command("cat"));
+    refused.add(KillPane::new(doomed.pane()));
+    refused.add(SendKeys::new(doomed.pane()).text("gone").enter());
     refused.add(NewWindow::new(session.id().clone()).name("must-not-exist"));
-    let result = refused.run(server, Planner::Sequential).await?;
+    let result = server.run_plan(&refused, Planner::Sequential).await?;
     check(
         !result.is_complete(),
-        "tmux should refuse the occupied index",
+        "tmux should refuse input for a killed pane",
     )?;
+    let outcomes: Vec<_> = result
+        .operations()
+        .iter()
+        .map(|operation| operation.outcome())
+        .collect();
     check(
-        result.operations()[0].outcome() == Outcome::Failed
-            && result.operations()[1].outcome() == Outcome::Skipped,
+        outcomes
+            == [
+                Outcome::Complete,
+                Outcome::Complete,
+                Outcome::Failed,
+                Outcome::Skipped,
+            ],
         "the failed and skipped operations were not distinguished",
     )?;
     check(
@@ -195,7 +213,6 @@ Expected output:
 ```text
 sequential: 3 dispatches; one, two
 folding: 2 dispatches; one, two
-marked: 1 dispatches; one, two
 refused plan: failed, skipped
 ```
 
@@ -209,9 +226,10 @@ an ID or query tmux between recording steps.
 
 Slots belong to their creating plan and must refer to an earlier compatible
 operation. [`validate()`](../../reference/libtmux_core-plan-plan-validate/) checks those
-relationships before execution. [`run()`](https://docs.rs/libtmux/0.1.2/libtmux/plan/struct.Plan.html#method.run) validates them again; a rejected
-recording dispatches no recorded operation. Some version-sensitive preflight
-checks may still query metadata.
+relationships before execution.
+[`Server::run_plan`](../../reference/libtmux-tokio-server-run_plan/) validates
+them again; a rejected recording dispatches no recorded operation. Some
+version-sensitive preflight checks may still query metadata.
 
 ## Choose the evidence you need
 
@@ -219,11 +237,11 @@ checks may still query metadata.
 | --- | --- | --- |
 | `Sequential` | One invocation per operation | Separate status for each dispatched operation |
 | `Folding` | Compatible neighboring operations share an invocation | One status for a combined group |
-| [`Marked`](https://docs.rs/libtmux/0.1.2/libtmux/plan/enum.Planner.html#variant.Marked) | Also combines suitable focused creation with operations using its new pane | A returned created ID proves that creation; other failed group members may remain unknown |
 
-The example focuses the new window deliberately: the marked planner can then
-address the pane created by that step without another process. The three,
-two, and one counts describe this specific three-operation plan.
+Folding runs a creation alone, because later operations need the ID it
+returns, then shares one invocation between the two inputs that target the
+new pane. The three and two counts describe this specific three-operation
+plan.
 [`dispatches()`](../../reference/libtmux-tokio-plan-planresult-dispatches/) excludes metadata and
 preflight probes; it is not a count of every tmux process the application
 starts. Setup, verification, and cleanup also issue commands.
@@ -238,8 +256,10 @@ expected captured lines.
 
 [`PlanResult::is_complete()`](../../reference/libtmux-tokio-plan-planresult-is_complete/)
 is true only when every operation is known to have completed. A tmux refusal
-is returned inside [`Ok(PlanResult)`](../../reference/libtmux-tokio-plan-planresult/), so checking only the outer `Result` is
-insufficient. `operations()` retains recording order.
+of anything other than a creation or a capture comes back inside
+[`Ok(PlanResult)`](../../reference/libtmux-tokio-plan-planresult/), so check
+each operation, not only the outer `Result`. `operations()` retains recording
+order.
 
 | Outcome | What it establishes |
 | --- | --- |
@@ -248,16 +268,20 @@ insufficient. `operations()` retains recording order.
 | `Skipped` | The operation was not dispatched or did not run after an earlier failure |
 | `Unknown` | A failed combined invocation does not identify this member's outcome |
 
-The final two operations deliberately try an occupied window index and then
-create `must-not-exist`. Sequential execution identifies the first as `Failed`
-and the second as `Skipped`; the program also verifies that no later window
-appeared. A combined failure can instead produce `Unknown` members. Do not
-silently treat unknown as success or infer that none of the group ran.
+The final plan creates a window, kills its pane, sends input to that pane,
+and then creates `must-not-exist`. Sequential execution identifies the input
+as `Failed` and the last creation as `Skipped`; the program also verifies that
+no later window appeared. When a combined invocation fails, its members are
+`Unknown` instead of `Failed`. Do not silently treat unknown as success or
+infer that none of the group ran.
 
-An invalid plan, unreachable tmux, or transport failure returns [`Err`](https://doc.rust-lang.org/std/result/enum.Result.html#variant.Err) rather
-than a normal refusal report. Cancellation can leave dispatched operations
-applied while losing the report. Inspect state before retrying; re-running a
-plan runs the whole recording again and is not a rollback or resume operation.
+A refused creation or capture, an invalid plan, unreachable tmux, or a
+transport failure returns [`Err`](https://doc.rust-lang.org/std/result/enum.Result.html#variant.Err) rather than [`Ok(PlanResult)`](../../reference/libtmux-tokio-plan-planresult/).
+When such an error follows a completed step, `Error::PlanInterrupted` keeps
+the results of the steps that ran. Cancellation can leave dispatched
+operations applied while losing the report. Inspect state before retrying;
+re-running a plan runs the whole recording again and is not a rollback or
+resume operation.
 
 ## Cleanup and other routes
 
@@ -267,15 +291,21 @@ even if a plan or assertion fails. A cleanup failure keeps the private
 directory and reports its path.
 
 Plans can also run through control mode when both features are enabled:
-[`run_over_control_mode(&sender)`](https://docs.rs/libtmux/0.1.2/libtmux/plan/struct.Plan.html#method.run_over_control_mode) sends recorded operations over that connection,
-or `run(&routed, planner)` uses a server returned by `over_control_mode()`.
-Blocking plan `Pause` operations are refused on a control connection before
-recorded commands are sent. See [Control mode](../control-mode/) for connection
-ownership and notification draining.
+[`sender.run_plan(&plan)`](../../reference/libtmux-tokio-control-controlsender-run_plan/)
+sends recorded operations over that connection, or
+`routed.run_plan(&plan, planner)` uses a server returned by
+`over_control_mode()`. On either route, commands that wait or print ambiguous
+payloads use a separate tmux client. Through the sender, each operation
+keeps its own outcome; through
+`routed.run_plan(&plan, Planner::Folding)`, a merged operation's outcome can be
+`Unknown`. See [Control mode](../control-mode/) for connection ownership and
+notification handling.
 
-Source contracts: [Plan](https://github.com/libtmux/libtmux-rs/blob/15cfa2b1845d9894c93d8025d8b83e75d756f073/crates/libtmux/src/plan.rs),
-[planners](https://github.com/libtmux/libtmux-rs/blob/15cfa2b1845d9894c93d8025d8b83e75d756f073/crates/libtmux/src/plan/planner.rs),
-and [execution and outcomes](https://github.com/libtmux/libtmux-rs/blob/15cfa2b1845d9894c93d8025d8b83e75d756f073/crates/libtmux/src/plan/run.rs)
-in the library release used above.
+Source contracts: [Plan](https://github.com/libtmux/libtmux-rs/blob/7927ba91d7566a7613fa2910993ac7a46c9f73db/crates/libtmux-core/src/plan.rs),
+[planners](https://github.com/libtmux/libtmux-rs/blob/7927ba91d7566a7613fa2910993ac7a46c9f73db/crates/libtmux-core/src/plan/planner.rs),
+[outcomes](https://github.com/libtmux/libtmux-rs/blob/7927ba91d7566a7613fa2910993ac7a46c9f73db/crates/libtmux-core/src/plan/report.rs),
+and [Tokio execution](https://github.com/libtmux/libtmux-rs/blob/7927ba91d7566a7613fa2910993ac7a46c9f73db/crates/libtmux/src/tokio/plan/run.rs)
+in the `libtmux` 0.4.8 release used above.
 
-[plan-feature]: https://github.com/libtmux/libtmux-rs/blob/15cfa2b1845d9894c93d8025d8b83e75d756f073/crates/libtmux/Cargo.toml#L148
+[control-mode-feature]: https://github.com/libtmux/libtmux-rs/blob/7927ba91d7566a7613fa2910993ac7a46c9f73db/crates/libtmux/Cargo.toml#L63
+[plan-feature]: https://github.com/libtmux/libtmux-rs/blob/7927ba91d7566a7613fa2910993ac7a46c9f73db/crates/libtmux/Cargo.toml#L68

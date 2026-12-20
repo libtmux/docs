@@ -11,9 +11,10 @@ tableOfContents: true
 ---
 
 Ordinary [`Server`](../../reference/libtmux-tokio-server/) calls use tmux subprocesses.
-No optional Cargo feature is required for that route. Add [plan][plan-feature] to record and
-group commands, or `control-mode` to use a persistent connection for commands
-and notifications.
+The Tokio client needs only its [`tokio`][tokio-feature] Cargo feature for that
+route. Add [`plan`][plan-feature] to record and group commands, or
+[`control-mode`][control-mode-feature] to use a persistent connection for
+commands and notifications.
 
 <a id="where-each-port-draws-the-line"></a>
 <a id="what-this-costs-in-practice"></a>
@@ -22,11 +23,11 @@ and notifications.
 
 | Your task | Rust API | Cargo feature |
 | --- | --- | --- |
-| List objects, create a session, send keys, or capture a pane | Ordinary `Server`, `Session`, `Window`, and `Pane` methods | None |
-| Send a known command sequence in one invocation | `Server::chain(CommandChain)` | None |
-| Describe operations, validate dependencies, and choose how to group them | `Plan` with `Planner::Sequential`, `Folding`, or [`Marked`](https://docs.rs/libtmux/0.1.2/libtmux/plan/enum.Planner.html#variant.Marked) | [plan][plan-feature] |
-| Attach a persistent command and event connection | `ControlMode::attach` | `control-mode` |
-| Route typed object methods through that connection | `Server::over_control_mode` | `control-mode` |
+| List objects, create a session, send keys, or capture a pane | Ordinary `Server`, `Session`, `Window`, and `Pane` methods | [`tokio`][tokio-feature] |
+| Send a known command sequence in one invocation | `Server::chain(CommandChain)` | [`tokio`][tokio-feature] |
+| Describe operations, validate dependencies, and choose how to group them | `Plan` with `Planner::Sequential` or `Planner::Folding` | [`plan`][plan-feature] |
+| Attach a persistent command and event connection | `ControlMode::attach` | [`control-mode`][control-mode-feature] |
+| Route typed object methods through that connection | `Server::over_control_mode` | [`control-mode`][control-mode-feature] |
 
 Choose based on whether your application needs occasional command results,
 a known batch of changes, or an ongoing connection. Start with ordinary calls
@@ -38,8 +39,8 @@ not establish an end-to-end latency improvement.
 ## Ordinary calls and command results
 
 A `Server` is a handle to a tmux endpoint. Constructing it does not start a
-daemon; creating the first session does. A typed call can dispatch more than
-one command, for example to read the state of an object it just created.
+tmux server; creating the first session does. A typed call can dispatch more
+than one command, for example to read the state of an object it just created.
 Do not equate one Rust method call with exactly one subprocess.
 
 Typed operations report their documented failures through `Result`. The lower
@@ -56,7 +57,7 @@ would return [`Err`](https://doc.rust-lang.org/std/result/enum.Result.html#varia
 ## Setup and run
 
 Use an empty directory with rustup, the 1.97.1 toolchain installed, tmux
-3.3a or newer, and a Unix environment. Cargo installs `libtmux` 0.1.2 from
+3.3a or newer, and a Unix environment. Cargo installs `libtmux` 0.4.8 from
 crates.io. The program creates a private socket in a temporary directory,
 starts `cat` in its panes, and stops only the server it created. No existing
 session, socket, or environment variable is required.
@@ -71,7 +72,7 @@ edition = "2024"
 publish = false
 
 [dependencies]
-libtmux = { version = "=0.1.2", default-features = false }
+libtmux = { version = "=0.4.8", default-features = false, features = ["tokio"] }
 tempfile = "=3.27.0"
 tokio = { version = "=1.53.1", features = ["macros", "rt", "time"] }
 
@@ -80,8 +81,10 @@ name = "subprocess"
 path = "subprocess.rs"
 ```
 
-This dependency disables all default features to show that subprocess calls
-do not depend on `query`, [plan][plan-feature], or `control-mode`.
+This dependency disables the default features, including the blocking
+client, and enables only the Tokio client in [`libtmux::tokio`][tokio-module].
+Subprocess calls do not depend on [`query`][query-feature],
+[`plan`][plan-feature], or [`control-mode`][control-mode-feature].
 
 Save the complete program as `subprocess.rs`:
 
@@ -89,13 +92,13 @@ Save the complete program as `subprocess.rs`:
 use std::error::Error;
 use std::time::Duration;
 
-use libtmux::{Command, NewSessionOptions, Server};
+use libtmux::tokio::{Command, NewSession, Server};
 
 type ExampleError = Box<dyn Error>;
 
 async fn demonstrate(server: &Server) -> Result<(), ExampleError> {
     server
-        .new_session(NewSessionOptions::new("work").command("cat"))
+        .new_session(NewSession::new("work").command("cat"))
         .await?;
 
     let sessions = server.sessions().await?;
@@ -201,11 +204,13 @@ The original `Server` continues to use subprocesses. Calling
 [`over_control_mode()`](../../reference/libtmux-tokio-server-over_control_mode/) returns
 another handle; typed objects obtained through that handle inherit its route.
 The sender must address the same endpoint. Setup may probe the tmux version
-through the process route; later routed calls use the connection.
+through the process route. Later routed calls use the connection for commands
+with bounded replies; a command that waits, prints arbitrary text, or cannot be
+encoded as a control line still runs through an ordinary tmux client.
 
 [Send commands over control mode](../../guides/control-mode/) provides a
-complete program that sends input, captures output, drains notifications, and
-closes the connection while keeping the daemon alive until final cleanup.
+complete program that sends input, captures output, reads notifications, and
+closes the connection while keeping the tmux server alive until final cleanup.
 
 ## Deadlines, partial effects, and cleanup
 
@@ -220,19 +225,23 @@ run twice. A plan can be partly applied, and dropping its future also loses the
 returned report of which steps completed.
 
 [`Server::shutdown`](../../reference/libtmux-tokio-server-shutdown/) closes the client
-executor and its connections; it does not kill the daemon. Use
+executor and its connections; it does not kill the tmux server. Use
 [`Server::kill`](../../reference/libtmux-tokio-server-kill/) only when your application
-owns that daemon. The example bounds each command to five seconds and its work
-to ten seconds, then stops the tmux server and releases the client. A cleanup
-failure reports the private directory and leaves it in place.
+owns that tmux server. The example bounds each command to five seconds and its
+work to ten seconds, then stops the tmux server and releases the client. A
+cleanup failure reports the private directory and leaves it in place.
 
 <a id="choosing-a-lane"></a>
 
 ## Read the implementation contract
 
-These examples use the public APIs of `libtmux` 0.1.2 ([source](https://github.com/libtmux/libtmux-rs/tree/15cfa2b1845d9894c93d8025d8b83e75d756f073)).
-The [Server contract](https://github.com/libtmux/libtmux-rs/blob/15cfa2b1845d9894c93d8025d8b83e75d756f073/crates/libtmux/src/server.rs)
+These examples use the public APIs of `libtmux` 0.4.8 ([source](https://github.com/libtmux/libtmux-rs/tree/7927ba91d7566a7613fa2910993ac7a46c9f73db)).
+The [Server contract](https://github.com/libtmux/libtmux-rs/blob/7927ba91d7566a7613fa2910993ac7a46c9f73db/crates/libtmux/src/tokio/server.rs)
 describes command outcomes, shutdown, and routing. The guides above explain
 plans and persistent connections as separate application workflows.
 
-[plan-feature]: https://github.com/libtmux/libtmux-rs/blob/15cfa2b1845d9894c93d8025d8b83e75d756f073/crates/libtmux/Cargo.toml#L148
+[control-mode-feature]: https://github.com/libtmux/libtmux-rs/blob/7927ba91d7566a7613fa2910993ac7a46c9f73db/crates/libtmux/Cargo.toml#L63
+[plan-feature]: https://github.com/libtmux/libtmux-rs/blob/7927ba91d7566a7613fa2910993ac7a46c9f73db/crates/libtmux/Cargo.toml#L68
+[query-feature]: https://github.com/libtmux/libtmux-rs/blob/7927ba91d7566a7613fa2910993ac7a46c9f73db/crates/libtmux/Cargo.toml#L69
+[tokio-module]: https://github.com/libtmux/libtmux-rs/tree/7927ba91d7566a7613fa2910993ac7a46c9f73db/crates/libtmux/src/tokio
+[tokio-feature]: https://github.com/libtmux/libtmux-rs/blob/7927ba91d7566a7613fa2910993ac7a46c9f73db/crates/libtmux/Cargo.toml#L60-L62

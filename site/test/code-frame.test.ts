@@ -484,7 +484,7 @@ describe('the long frames of the pages the design review named', () => {
 
   it.each([
     ['ports/rs/mcp/examples/inspect-sessions.md', 'src/main.rs', 194],
-    ['ports/rs/guides/control-mode.md', 'control.rs', 138],
+    ['ports/rs/guides/control-mode.md', 'control.rs', 140],
     ['ports/go/mcp/examples/run-command.md', 'main.go', 145],
   ])('caps the program of %s at 24 lines', (path, title, total) => {
     const program = frames(path).find((frame) => frame.attributes.title === title)!

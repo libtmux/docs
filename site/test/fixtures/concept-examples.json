@@ -648,7 +648,7 @@
     {
       "port": "rs",
       "page": "ports/rs/concepts/queries",
-      "sourceRevision": "15cfa2b1845d9894c93d8025d8b83e75d756f073",
+      "sourceRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
       "runtime": "Rust 1.97.1",
       "tmuxVersions": [
         "3.3a",
@@ -657,19 +657,19 @@
       "files": [
         {
           "name": "Cargo.toml",
-          "sha256": "0e1d4745afd726abdc06273aa6e88278f5c9bda599718abec34b65507a545b2c"
+          "sha256": "28312b7189f646bed3dd119b710a08678c18abb9bd359bbd50fb5f3e8bdcdac6"
         },
         {
           "name": "matching.rs",
-          "sha256": "3caf64380fdb7a07e985e5caf313d7293652b0abb4a54af8f40ce50360e74d97"
+          "sha256": "6876e4ae6d9949e21a4e3f473f188ff1feef59cb82b97525d72e627a7eb6ddac"
         },
         {
           "name": "cardinality.rs",
-          "sha256": "67ad245a613aa7ad0a03aadcc9929d593ad3b3ef105ba0a599ad68a6ec3e594d"
+          "sha256": "d43dcfc25aa55cc42d7ca42b7ce298db5d740ea4904ad60fe753c34f0e0e887f"
         },
         {
           "name": "refresh.rs",
-          "sha256": "6014f3bfa6a482c8e6d3f99a50a588c30aa5ae0aaf45168586d2a671fbeceb6a"
+          "sha256": "382e6828848aaa4c0fc3da96eacc101a84f311a54aa8f080f2afe01a3ab614bf"
         }
       ],
       "shellRecipe": [
@@ -695,7 +695,7 @@
     {
       "port": "rs",
       "page": "ports/rs/concepts/transports",
-      "sourceRevision": "15cfa2b1845d9894c93d8025d8b83e75d756f073",
+      "sourceRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
       "runtime": "Rust 1.97.1",
       "tmuxVersions": [
         "3.3a",
@@ -704,11 +704,11 @@
       "files": [
         {
           "name": "Cargo.toml",
-          "sha256": "705e13eb6f45f85e39c65eac9864975bca9d0d02945b4a6d22680ee6bc78b8fd"
+          "sha256": "269aa30ecd9b317242ca0fcde5e3aee8583361e73ac0a45b920d436d3c9541b1"
         },
         {
           "name": "subprocess.rs",
-          "sha256": "09914ab9a3bad2c6bb45a84b83563efc3632d95884c8fa39d1846af3151a81e5"
+          "sha256": "cea9390982960ec5f3328fef477b43c7b6b6c10a530c3f2f43c6aa277d9c0c64"
         }
       ],
       "shellRecipe": [
@@ -725,7 +725,7 @@
     {
       "port": "rs",
       "page": "ports/rs/guides/batching-commands",
-      "sourceRevision": "15cfa2b1845d9894c93d8025d8b83e75d756f073",
+      "sourceRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
       "runtime": "Rust 1.97.1",
       "tmuxVersions": [
         "3.3a",
@@ -734,11 +734,11 @@
       "files": [
         {
           "name": "Cargo.toml",
-          "sha256": "9dcd4f2bc082b47a8854c3eef7ec0764bcec6b1a7bff71bba444361ca1d5a194"
+          "sha256": "cfaf5d087495feaa3945e2597168547eebb69509e5c1fa249e00d2a0703bb272"
         },
         {
           "name": "batching.rs",
-          "sha256": "f5ce38ec08a9f422a2fb881e6831163edf5d84dce676dbe1b21541b66d9a7c51"
+          "sha256": "53f633ae21b1e559cfaa91d728e05cdff30f5bd67f227fe603726374a39db1fc"
         }
       ],
       "shellRecipe": [
@@ -748,7 +748,6 @@
         [
           "sequential: 3 dispatches; one, two",
           "folding: 2 dispatches; one, two",
-          "marked: 1 dispatches; one, two",
           "refused plan: failed, skipped"
         ]
       ],
@@ -757,7 +756,7 @@
     {
       "port": "rs",
       "page": "ports/rs/guides/control-mode",
-      "sourceRevision": "15cfa2b1845d9894c93d8025d8b83e75d756f073",
+      "sourceRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
       "runtime": "Rust 1.97.1",
       "tmuxVersions": [
         "3.7c"
@@ -765,11 +764,11 @@
       "files": [
         {
           "name": "Cargo.toml",
-          "sha256": "c13f4cfaae5d3d1bb9e14dcb794f51a403fbc35a77fc7bb1d2237a24eb74e454"
+          "sha256": "1602b95de4f228d7c0ae7e189e056d63fddd386ffef6bc676f54d3811fd869df"
         },
         {
           "name": "control.rs",
-          "sha256": "3be2443d6a992bd1ac3ff0097ec3b7ed5633449ac1ab794f6c1a727b15a5e63e"
+          "sha256": "5e53a7606d75c67a512c16272bd64bbdd3891631aaba3f081264f983ca4ae0ca"
         }
       ],
       "shellRecipe": [
