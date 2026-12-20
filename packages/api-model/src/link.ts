@@ -126,7 +126,7 @@ const SIGNATURE_KEYWORDS: Record<string, Set<string>> = Object.fromEntries(Objec
   julia: 'where struct mutable abstract primitive type function end',
   // Attributes that open a declaration, and the guard of a spec.
   elixir: 'spec type opaque callback macrocallback when',
-  cxx: 'alignas alignof auto class concept const consteval constexpr constinit decltype default delete enum explicit extern final friend inline mutable namespace noexcept operator override register requires static struct template thread_local typedef typename union using virtual volatile',
+  cxx: 'alignas alignof auto class concept const const_cast consteval constexpr constinit decltype default delete dynamic_cast enum explicit extern false final friend inline mutable namespace noexcept nullptr operator override register reinterpret_cast requires sizeof static static_cast struct template thread_local true typedef typename union using virtual volatile',
   ocaml: 'type val module sig end with and of private mutable exception include functor',
 }).map(([port, words]) => [port, new Set(words.split(' '))]))
 

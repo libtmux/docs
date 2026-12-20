@@ -268,6 +268,21 @@ describe('standard types in product signatures', () => {
       .toEqual({ text: 'constructor', keyword: true })
   })
 
+  it.each([
+    ['static_cast', 'std::array<int, static_cast<std::size_t>(FieldEnum::count_)>'],
+    ['const_cast', 'decltype(const_cast<Entry&>(entry))'],
+    ['dynamic_cast', 'decltype(dynamic_cast<const Pane*>(target))'],
+    ['reinterpret_cast', 'decltype(reinterpret_cast<const char*>(bytes))'],
+    ['sizeof', 'std::array<char, sizeof(Header)>'],
+    ['true', 'std::optional<bool> echo = true'],
+    ['false', 'std::optional<bool> echo = false'],
+    ['nullptr', 'const char* label = nullptr'],
+  ])('marks the C++ keyword %s as a keyword, not a name to link', (word, annotation) => {
+    const span = new SymbolIndex([], () => '#', 'cxx').linkType(annotation).find((candidate) => candidate.text === word)
+    expect(span).toMatchObject({ text: word, keyword: true })
+    expect(span!.link).toBeUndefined()
+  })
+
   it('offers C++ nodiscard help only for the attribute', () => {
     const index = new SymbolIndex([], () => '#', 'cxx')
     for (const declaration of ['[[nodiscard]] bool valid();', '[[nodiscard("check the result")]] bool valid();', '[[nodiscard, maybe_unused]] bool valid();']) {
@@ -301,6 +316,8 @@ describe('standard types in product signatures', () => {
     ['csharp', 'IEnumerator<T>', 'IEnumerator', 'https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerator-1'],
     ['csharp', 'IReadOnlyCollection<Pane>', 'IReadOnlyCollection', 'https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlycollection-1'],
     ['cxx', 'std::function<void(double)>', 'double', 'https://en.cppreference.com/cpp/keyword/double'],
+    ['cxx', 'std::function<void(unsigned char)>', 'unsigned', 'https://en.cppreference.com/cpp/keyword/unsigned'],
+    ['cxx', 'std::function<void(signed char)>', 'signed', 'https://en.cppreference.com/cpp/keyword/signed'],
     ['swift', 'Data', 'Data', 'https://developer.apple.com/documentation/foundation/data'],
     ['swift', 'AsyncStream<String>', 'AsyncStream', 'https://developer.apple.com/documentation/swift/asyncstream'],
     ['py', 'Unpack[Config]', 'Unpack', 'https://docs.python.org/3/library/typing.html#typing.Unpack'],
