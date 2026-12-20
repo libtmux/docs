@@ -31,6 +31,13 @@ const DEFAULT_LOCALE = 'en'
 async function handler(event) {
     const request = event.request
     const uri = request.uri
+
+    // A Location built from //host or /\host is protocol-relative and leaves
+    // the site, so such a path goes to the origin unchanged and gets the 404.
+    if (/^\/[\/\\]/.test(uri)) {
+        return request
+    }
+
     const parts = uri.split('/') // '/py/latest/' -> ['', 'py', 'latest', '']
 
     // --- 0. The origin root. Every page is published under a locale, so the

@@ -39,6 +39,15 @@ describe('tmux prose redirects at the edge', () => {
     expect(result.uri).toBe(`${uri}index.html`)
   })
 
+  // A trailing-slash redirect of //host would send the reader to https://host/.
+  it.each(['//example.com', '//example.com/en/guides', '//3627733339', '/\\example.com', '/\\/example.com'])(
+    'passes %s to the origin rather than redirecting off the site', async (uri) => {
+      const result = await handler({ request: { uri } })
+      expect(result.statusCode).toBeUndefined()
+      expect(result.uri).toBe(uri)
+    },
+  )
+
   it('keeps the complete function below the CloudFront source limit', () => {
     expect(Buffer.byteLength(source)).toBeLessThanOrEqual(10_240)
   })
