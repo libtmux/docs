@@ -479,6 +479,18 @@ describe('what a page says it is', () => {
     expect(pageIdentity(`${url}#waitFor(long,java.util.concurrent.TimeUnit)`, page)).toMatchObject({ kind: 'member', path: ['java', 'lang', 'Process', 'waitFor'], params: ['long', 'TimeUnit'] })
   })
 
+  it('reads the package from the breadcrumb of newer javadoc, after a module', () => {
+    const header = '<h1 title="Annotation Interface Nullable" class="title">Annotation Interface Nullable</h1>'
+    const crumbs = (items: string) => `<html><head><title>Nullable</title></head><body><nav><div class="sub-nav"><ol class="sub-nav-list">${items}</ol></div></nav><main>${header}</main></body></html>`
+    const url = 'https://javadoc.io/static/org.jspecify/jspecify/1.0.1/org/jspecify/annotations/Nullable.html'
+    const plain = readPage(crumbs('<li><a href="package-summary.html">org.jspecify.annotations</a></li><li><a href="Nullable.html" class="current-selection">Nullable</a></li>'))
+    expect(pageIdentity(url, plain)).toMatchObject({ via: 'javadoc', declared: 'annotation interface', kind: 'type', path: ['org', 'jspecify', 'annotations', 'Nullable'] })
+    const modular = readPage(crumbs('<li><a href="../../module-summary.html">org.jspecify</a></li><li><a href="package-summary.html">org.jspecify.annotations</a></li>'))
+    expect(pageIdentity(url, modular)).toMatchObject({ path: ['org', 'jspecify', 'annotations', 'Nullable'] })
+    // A breadcrumb with no package link names no package, and the page declares nothing.
+    expect(pageIdentity(url, readPage(crumbs('<li><a href="Nullable.html">Nullable</a></li>')))).toMatchObject({ kind: 'other', declared: 'page' })
+  })
+
   it('reads a page of a host it knows, that declares nothing, as no symbol', () => {
     expect(read('https://docs.python.org/3/search.html', '<h1>Search</h1>')).toMatchObject({ kind: 'other', declared: 'page' })
     expect(read('https://www.typescriptlang.org/docs/handbook/utility-types.html', '<h1>Utility Types</h1>')).toBeUndefined()

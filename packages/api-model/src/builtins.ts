@@ -72,6 +72,7 @@ const qualifiedKotlin = Object.fromEntries([
   ['kotlin.time.Duration', kotlin('kotlin.time/-duration')],
   ['kotlin.time.toKotlinDuration', kotlin('kotlin.time').replace(/\/$/, '/to-kotlin-duration.html')],
   ['kotlin.time.toJavaDuration', kotlin('kotlin.time').replace(/\/$/, '/to-java-duration.html')],
+  ['kotlinx.coroutines.CancellationException', coroutines('kotlinx.coroutines/-cancellation-exception/')],
   ['kotlinx.coroutines.CoroutineScope', coroutines('kotlinx.coroutines/-coroutine-scope/')],
   ['kotlinx.coroutines.CoroutineDispatcher', coroutines('kotlinx.coroutines/-coroutine-dispatcher/')],
   ['kotlinx.coroutines.Dispatchers', coroutines('kotlinx.coroutines/-dispatchers/')],
@@ -568,6 +569,8 @@ export const BUILTINS: Record<string, Record<string, string>> = {
     ...TYPESCRIPT_UTILITY_TYPES,
   },
   java: {
+    // Every @Nullable in libtmux-java is JSpecify's, the version its Gradle catalog pins.
+    Nullable: 'https://javadoc.io/static/org.jspecify/jspecify/1.0.1/org/jspecify/annotations/Nullable.html',
     ExtensionContext: 'https://docs.junit.org/5.14.4/api/org.junit.jupiter.api/org/junit/jupiter/api/extension/ExtensionContext.html',
     boolean: 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-4.html#jls-4.2.5',
     int: 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-4.html#jls-4.2.1',
