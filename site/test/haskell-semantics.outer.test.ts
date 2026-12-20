@@ -12,7 +12,7 @@ import { nativeQualifiedName, nativeShortName } from '../src/lib/native-name'
 import { writtenForm } from '../src/lib/symbol-form'
 import { symbolMarkdownWithLayout } from '../src/lib/symbol-markdown'
 import { loadAstroTemplate, renderAstroTemplate } from './astro-templates'
-import native from '../../packages/api-model/test/fixtures/haskell-owned-native/artifact.json'
+import native from '../../packages/api-model/test/fixtures/haskell-errors-native/artifact.json'
 
 vi.mock('astro:content', () => ({ getCollection: async () => [] }))
 
@@ -26,7 +26,7 @@ const named = (name: string) => model.symbols.find((symbol) => symbol.name === n
 describe('Haskell reference semantics', () => {
   it('preserves distinct kinds in previews and the searchable tree without changing source identities', () => {
     const kinds = model.symbols.map((symbol) => symbolPreview(model, symbol, 'latest').kind)
-    const nativeKinds = native.symbols.map((symbol) => symbol.kind === 'module' ? 'module'
+    const nativeKinds = native.symbols.map((symbol) => ['module', 'class', 'method'].includes(symbol.kind) ? symbol.kind
       : symbol.kind === 'typealias' ? (symbol.signatures[0]?.raw.startsWith('type ') ? 'typealias' : 'data-type') : symbol.kind === 'property' ? 'record-field'
         : symbol.signatures.some((signature) => 'methodKind' in signature && signature.methodKind === 'constructor')
           ? 'data-constructor' : 'function')
@@ -38,7 +38,7 @@ describe('Haskell reference semantics', () => {
       const symbol = model.symbols.find((symbol) => symbol.id === entry.id)!
       expect(symbol, entry.id).toBeDefined()
       expect(entry.kind, entry.id).toBe(symbolPreview(model, symbol, 'latest').kind)
-      expect(entry.category).toBe(['typealias', 'module'].includes(symbol.kind) ? 'types' : 'members')
+      expect(entry.category).toBe(['typealias', 'module', 'class'].includes(symbol.kind) ? 'types' : 'members')
     }
   })
 
