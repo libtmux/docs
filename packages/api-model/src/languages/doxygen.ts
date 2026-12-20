@@ -346,8 +346,17 @@ function paramsOf(block: string, docs: Map<string, string>, c = false): Param[] 
   const out: Param[] = []
   // Template parameters are declaration metadata, never runtime arguments.
   const runtime = block.replace(/<templateparamlist>[\s\S]*?<\/templateparamlist>/g, '')
+  // Doxygen pairs two C++ declarations whose parameter types match, so a
+  // `= delete` overload that names no parameter carries the names of the one
+  // beside it. A name counts only when the member's own argument list spells
+  // it; a member Doxygen gives no argument list keeps the names it declares.
+  const args = c ? undefined : tag(block, 'argsstring')
+  const listed = args === undefined ? undefined : codeOf(args)
+  const spelled = (name: string) => listed === undefined
+    || new RegExp(`(?<!\\w)${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?!\\w)`).test(listed)
   for (const m of runtime.matchAll(/<param>([\s\S]*?)<\/param>/g)) {
-    const name = textOf(tag(m[1], 'declname') ?? (c ? tag(m[1], 'defname') : undefined) ?? '')
+    const declared = textOf(tag(m[1], 'declname') ?? (c ? tag(m[1], 'defname') : undefined) ?? '')
+    const name = c || !declared || spelled(declared) ? declared : ''
     const type = c ? textOf(tag(m[1], 'type') ?? '') : normalizeCppTemplateSpacing(codeOf(tag(m[1], 'type') ?? ''))
     const def = tag(m[1], 'defval')
     if (!name && (!type || (c && type === 'void'))) continue
