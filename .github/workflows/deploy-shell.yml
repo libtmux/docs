@@ -19,10 +19,10 @@ on:
   push:
     branches: [main]
     tags: ['v*']
-  # Four chances an hour, off the busy top of the hour. GitHub runs a
-  # schedule best-effort and drops slots under load: at one an hour, three
-  # of five slots in a row never ran while a new release waited. A run whose
-  # registry has not moved skips the build in about a minute.
+  # One slot an hour, off the busy top of the hour. GitHub runs a schedule
+  # best-effort and drops slots under load, so hours can pass between runs.
+  # A run whose registry has not moved skips the build in about a minute and
+  # only refreshes the version switchers (refresh-versions).
   schedule:
     - cron: '23 * * * *'
   workflow_dispatch:
@@ -448,3 +448,44 @@ jobs:
           aws cloudfront create-invalidation \
             --distribution-id "${{ secrets.LIBTMUX_DOCS_DISTRIBUTION }}" \
             --paths "/$locale/index.html"
+
+  # A port publish writes only `manifest/<port>.json`, and publish-root merges
+  # those manifests only after a full build. A scheduled run that skips the
+  # build still merges them into each locale's live versions.json, so a tree
+  # published since the last build reaches the switchers. The condition is
+  # the complement of build's on a schedule; a run that builds merges in
+  # publish-root instead.
+  refresh-versions:
+    needs: [locales, registry]
+    if: github.event_name == 'schedule' && needs.registry.outputs.changed != 'true'
+    runs-on: ubuntu-latest
+    # The shell role's secrets and branch policy, without a deployment record
+    # for every hour nothing was built.
+    environment:
+      name: docs
+      deployment: false
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: scripts
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ secrets.LIBTMUX_DOCS_ROLE_ARN }}
+          aws-region: us-east-1
+
+      - name: Merge published port versions into the live versions.json
+        env:
+          BUCKET: ${{ secrets.LIBTMUX_DOCS_BUCKET }}
+          LOCALES: ${{ needs.locales.outputs.list }}
+        run: |
+          set -euo pipefail
+          mapfile -t locales < <(jq -r '.[]' <<< "$LOCALES")
+          bash scripts/refresh-versions.sh "${locales[@]}"

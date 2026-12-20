@@ -430,9 +430,11 @@ defaultVersion: Record<slug, string> }`). Adding a port means:
   indexable one (`robotsFor()` and the sitemap gate both key off this).
 
 The committed file is an offline seed. A successful port publisher writes
-only `manifest/<port>.json`; the next shell publication validates and merges
-those fragments into the runtime `versions.json`. PR previews stay in their
-own baked manifest and never enter a production fragment.
+only `manifest/<port>.json`; the next shell deploy validates and merges
+those fragments into the runtime `versions.json`. A full build merges them
+in `publish-root`; a scheduled run that builds nothing merges them into the
+live files (`scripts/refresh-versions.sh`). PR previews stay in their own
+baked manifest and never enter a production fragment.
 
 ## 5. Add the CI caller
 
