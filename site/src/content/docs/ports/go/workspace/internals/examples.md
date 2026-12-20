@@ -144,11 +144,12 @@ way, it returns a session handle that can be used for later operations. Pane
 commands may still be running when the build returns. Check the application
 itself for readiness.
 
-For an application that already owns the session, use
-`Workspace.InitialSessionRequest` to create it, then pass it to `BuildInto`.
-That function populates the supplied session through the session's own
-transport and opens no connection, so a connection the caller opened stays the
-caller's to close.
+For an application that creates the session itself, create it with the request
+`Workspace.InitialSessionRequest` returns, then pass that session to
+`BuildInto`. From tmux 3.7, when `NewSessionConnection` creates it, pass
+`connection.Session()`, the copy bound to that connection. `BuildInto`
+populates the supplied session through the session's own transport and opens
+no connection, so a connection the caller opened stays the caller's to close.
 
 ## Verification
 
