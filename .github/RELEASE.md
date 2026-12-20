@@ -195,7 +195,13 @@ The build alone takes more than two hours in CI, so build locally with
 `scripts/build-site.sh` and run the post-build steps of `test-all.sh`
 against that build before the first push that can reach them.
 
-A refresh changes what those checks see:
+Run that local build without `--skip-shell` or `--ports`. Only the root
+shell builds check `maxDangling`, the ceiling on unresolved API mentions in
+`site/src/integrations/dangling-report.ts`, so a build with `--skip-shell`
+can pass where the `test` job's build fails. A `--ports` build skips the
+link check.
+
+A refresh changes what the checks see:
 
 - Tests that list reviewed results, such as
   `site/test/fixtures/literal-links-dropped.json`, fail on each new row.
@@ -209,6 +215,52 @@ A refresh changes what those checks see:
   and add standard types to `packages/api-model/src/builtins.ts` with a
   checked URL. Then record the remainder with `--update --force`, and say in
   the commit what the new plain names are and why each kind stays plain.
+- The build fails when unresolved API mentions exceed `maxDangling`.
+
+To find the new mentions, compare the per-port counts in the build's
+`dangling API references` warning with main's last passing `test` job. Then
+compare the mention index's unresolved list with main's. Lines that start
+with `>` are new:
+
+```console
+$ names() {
+    node -p 'JSON.parse(fs.readFileSync(0)).dangling
+      .map((d) => `${d.port} ${d.text}`).sort().join("\n")'
+  }
+```
+
+```console
+$ diff \
+    <(git show origin/main:site/src/data/mentions.json | names) \
+    <(names < site/src/data/mentions.json)
+```
+
+The index and the build count slightly different mentions. If this adds
+fewer for a port than its count rose by, read that port's lines in
+`site/.astro/dangling-refs.json`, which a failed local build leaves until
+the next Astro command. Start with the lines whose `source`, a path under
+`site/src/content/`, is a page the refresh changed. A staged guide's
+`source` starts with `docs/_staged/<port>/`, and its committed text is in
+`site/src/data/port-guides/<port>.json`.
+
+To fix them:
+
+- Correct an owned page that names something the release renamed or removed.
+  A staged guide is corrected in its port.
+- Link library and standard names as the `check-type-links.mjs` item above
+  describes. After adding a URL to `builtins.ts`, record its evidence with
+  `node scripts/verify-api-destinations.mjs --missing`.
+- Mark a non-API name, such as a test project, in `notApiReason` in
+  `packages/api-model/src/prose.ts`.
+
+Then run `node scripts/stage-port-docs.mjs --cached` and
+`node scripts/gen-mentions.mjs`, and commit the index and any new evidence
+with the fix. Only another root shell build confirms the new count.
+
+Raise `maxDangling` only for API names that cannot link. Change its default
+and comment in `site/src/integrations/dangling-report.ts` and the ceiling
+that `site/test/dangling-report.test.ts` expects, and name each one in the
+commit with why it cannot link.
 
 A release that ships while the refresh is in review belongs in the same
 pull request when its port has not merged yet. Move that port to the new
