@@ -419,6 +419,32 @@ describe('port publisher contract', () => {
     expect(merge).not.toMatch(/\|\| true|2>\/dev\/null/)
   })
 
+  it('merges the published manifests on every scheduled run that skips the build', () => {
+    // On a schedule the two conditions are complements: a run either builds
+    // and merges in publish-root, or merges into the live files.
+    expect(job(shell, 'build')).toContain("(github.event_name != 'schedule' || needs.registry.outputs.changed == 'true')")
+    const refresh = job(shell, 'refresh-versions')
+    expect(refresh).toContain('needs: [locales, registry]')
+    expect(refresh).toContain("if: github.event_name == 'schedule' && needs.registry.outputs.changed != 'true'")
+    expect(refresh).toMatch(/\n {4}environment:\n {6}name: docs\n {6}deployment: false\n/)
+    expect(refresh).toContain('role-to-assume: ${{ secrets.LIBTMUX_DOCS_ROLE_ARN }}')
+  })
+
+  it('passes every locale to the refresh as its own argument', () => {
+    const directory = mkdtempSync(join(tmpdir(), 'libtmux-refresh-step-'))
+    try {
+      mkdirSync(join(directory, 'scripts'))
+      writeFileSync(join(directory, 'scripts/refresh-versions.sh'), 'printf "%s\\n" "$@"\n')
+      const result = spawnSync('bash', ['-c', stepBody(shell, 'Merge published port versions into the live versions.json')], {
+        cwd: directory, encoding: 'utf8', env: { ...process.env, LOCALES: '["en","ja"]' },
+      })
+      expect(result.status, result.stderr).toBe(0)
+      expect(result.stdout).toBe('en\nja\n')
+    } finally {
+      rmSync(directory, { recursive: true, force: true })
+    }
+  })
+
   it.each([
     ['missing output', testWorkflow.replace('} >> "$GITHUB_OUTPUT"', '}')],
     ['the wrong revision field', testWorkflow.replace('jq -r .revision', 'jq -r .missing')],
@@ -634,6 +660,14 @@ describe('shell publish', () => {
     expect(shell).toContain('cp scripts/skip-unchanged.mjs skip-unchanged.mjs')
   })
 })
+
+// A job's text, from its key to the next job's.
+function job(workflow: string, name: string): string {
+  const start = workflow.indexOf(`\n  ${name}:\n`)
+  expect(start, `${name} job`).toBeGreaterThan(-1)
+  const end = workflow.slice(start + 1).search(/\n {2}[a-z][a-z-]*:\n/)
+  return end === -1 ? workflow.slice(start) : workflow.slice(start, start + 1 + end)
+}
 
 // The body of a workflow step's `run: |` block, as bash would receive it.
 function stepBody(workflow: string, name: string): string {
