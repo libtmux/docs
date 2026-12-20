@@ -20,7 +20,7 @@ the connection.
 Use Ruby 3.3 or newer with its development headers, Bundler, a C compiler and
 Make, and tmux 3.3a or newer on a Unix host. The bundle includes native
 extensions such as `io-event`, `json`, and `fiddle`. This recipe installs
-`libtmux-mcp` 0.1.2, the release whose MCP contract is documented here.
+`libtmux-mcp` 0.1.3, the release whose MCP contract is documented here.
 
 Create an empty directory:
 
@@ -33,7 +33,7 @@ Save the dependency file:
 ```ruby title="Gemfile"
 source "https://rubygems.org"
 
-gem "libtmux-mcp", "0.1.2"
+gem "libtmux-mcp", "0.1.3"
 ```
 
 Install the gems into the project:
@@ -168,6 +168,6 @@ that daemon. The application's lifecycle remains responsible for it.
 
 [Tool reference](../../tools/) describes the argument and result schemas.
 [Source-owned MCP guide](../../source-guide/) explains policy, observation and
-shell enrollment. The [CLI implementation](https://github.com/libtmux/libtmux-ruby/blob/46474e8a2f03e39fc2b0ff73b6a841777b79c4d2/gems/libtmux-mcp/lib/libtmux/mcp/cli.rb)
-and [owned-server implementation](https://github.com/libtmux/libtmux-ruby/blob/46474e8a2f03e39fc2b0ff73b6a841777b79c4d2/gems/libtmux/lib/libtmux/owned.rb)
+shell enrollment. The [CLI implementation](https://github.com/libtmux/libtmux-ruby/blob/cf70dd4a8301460f64d8e0fa14ed5e875757b518/gems/libtmux-mcp/lib/libtmux/mcp/cli.rb)
+and [owned-server implementation](https://github.com/libtmux/libtmux-ruby/blob/cf70dd4a8301460f64d8e0fa14ed5e875757b518/gems/libtmux/lib/libtmux/owned.rb)
 define these lifecycle boundaries.
