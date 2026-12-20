@@ -3,7 +3,7 @@
   "exclusions": [
     {
       "port": "csharp",
-      "revision": "8b206e164716ce484188c5a001695dd2a356fb6d",
+      "revision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
       "owner": "Server",
       "names": [
         "FindSessionAsync"

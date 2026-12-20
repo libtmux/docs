@@ -399,8 +399,8 @@
   "fsharp": {
     "lang": "fsharp",
     "sourceRepository": "libtmux/libtmux-dotnet",
-    "sourceRevision": "8b206e164716ce484188c5a001695dd2a356fb6d",
-    "sourceTree": "bc77e780293a26b8d6f2bac583e2fffa63c38649",
+    "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+    "sourceTree": "66a6fbef67c555f1b8f43936e87f33b3a384fa79",
     "program": "app/Program.fs",
     "excerpt": {
       "startLine": 1,
@@ -417,17 +417,17 @@
       {
         "name": "app/Example.fsproj",
         "lang": "xml",
-        "code": "<Project Sdk=\"Microsoft.NET.Sdk\">\n  <PropertyGroup>\n    <OutputType>Exe</OutputType>\n    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>\n    <LangVersion>10.0</LangVersion>\n    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>\n    <DisableImplicitFSharpCoreReference>true</DisableImplicitFSharpCoreReference>\n    <DisableImplicitLibraryPacksFolder>true</DisableImplicitLibraryPacksFolder>\n  </PropertyGroup>\n  <ItemGroup>\n    <Compile Include=\"Program.fs\" />\n    <PackageReference Include=\"FSharp.Core\" Version=\"[10.1.303]\" />\n    <PackageReference Include=\"LibTmux.FSharp\" Version=\"[0.3.2]\" />\n  </ItemGroup>\n</Project>\n"
+        "code": "<Project Sdk=\"Microsoft.NET.Sdk\">\n  <PropertyGroup>\n    <OutputType>Exe</OutputType>\n    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>\n    <LangVersion>10.0</LangVersion>\n    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>\n    <DisableImplicitFSharpCoreReference>true</DisableImplicitFSharpCoreReference>\n    <DisableImplicitLibraryPacksFolder>true</DisableImplicitLibraryPacksFolder>\n  </PropertyGroup>\n  <ItemGroup>\n    <Compile Include=\"Program.fs\" />\n    <PackageReference Include=\"FSharp.Core\" Version=\"[10.1.404]\" />\n    <PackageReference Include=\"LibTmux.FSharp\" Version=\"[0.5.0]\" />\n  </ItemGroup>\n</Project>\n"
       },
       {
         "name": "app/global.json",
         "lang": "json",
-        "code": "{\n  \"sdk\": {\n    \"version\": \"10.0.303\",\n    \"rollForward\": \"disable\",\n    \"allowPrerelease\": false\n  },\n  \"test\": {\n    \"runner\": \"Microsoft.Testing.Platform\"\n  }\n}\n"
+        "code": "{\n  \"sdk\": {\n    \"version\": \"11.0.101\",\n    \"rollForward\": \"disable\",\n    \"allowPrerelease\": false\n  },\n  \"test\": {\n    \"runner\": \"Microsoft.Testing.Platform\"\n  }\n}\n"
       }
     ],
-    "prerequisites": ".NET SDK 10.0.303, .NET 8 and 10 runtimes, tmux 3.4 or newer on Linux/macOS",
+    "prerequisites": ".NET SDK 11.0.101, .NET 10 and 11 runtimes, tmux 3.3a or newer on Linux/macOS",
     "commands": [
-      "# Save the files above at their displayed relative paths.\ncd app\ndotnet restore Example.fsproj\ndotnet build Example.fsproj -c Release --no-restore --warnaserror\nexport TMUX_TMPDIR=/tmp/libtmux-dotnet-dev\nmkdir -p \"$TMUX_TMPDIR\"\nunset TMUX TMUX_PANE\ndotnet bin/Release/net8.0/Example.dll\ndotnet bin/Release/net10.0/Example.dll"
+      "# Save the files above at their displayed relative paths.\ncd app\ndotnet restore Example.fsproj\ndotnet build Example.fsproj -c Release --no-restore --warnaserror\nunset TMUX TMUX_PANE\ndotnet bin/Release/net10.0/Example.dll\ndotnet bin/Release/net11.0/Example.dll"
     ],
     "expectedOutput": "session demo\n  window 0:editor: %0 %1\n  window 1:logs: %2\n%1 is in window editor of session demo\n",
     "variants": {
