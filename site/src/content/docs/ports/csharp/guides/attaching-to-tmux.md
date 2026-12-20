@@ -32,6 +32,8 @@ connects a second `Server` to the socket by path and runs the same lookup. The
 `finally` block stops only the private server and removes its directory. If
 tmux cannot be stopped, the program keeps the directory, prints its location,
 and throws that error together with any earlier failure.
+From tmux 3.7, a server that has stopped responding
+[holds disposal until it exits](../../concepts/transports/#if-the-server-stops-responding).
 
 ```csharp title="Program.cs" role="program"
 using System;

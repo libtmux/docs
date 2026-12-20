@@ -28,6 +28,8 @@ line. Matching the whole line avoids mistaking the echoed command for its output
 The `finally` block stops only the private server and removes its directory. If
 tmux cannot be stopped, the program keeps the directory, prints its location,
 and throws that error together with any earlier failure.
+From tmux 3.7, a server that has stopped responding
+[holds disposal until it exits](../../concepts/transports/#if-the-server-stops-responding).
 
 ```csharp title="Program.cs"
 using System;

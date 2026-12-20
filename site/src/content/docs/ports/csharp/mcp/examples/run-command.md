@@ -268,7 +268,9 @@ send more input.
 
 MCP shutdown and owned-server shutdown are attempted independently, and the
 program reports cleanup failures alongside request failures. It deletes its
-temporary directory only after owned-server cleanup succeeds. The
-[session inspection example](../inspect-sessions/#shutdown) explains that
+temporary directory only after owned-server cleanup succeeds.
+From tmux 3.7, a server that has stopped responding
+[holds disposal until it exits](../../../concepts/transports/#if-the-server-stops-responding).
+The [session inspection example](../inspect-sessions/#shutdown) explains that
 ownership pattern, and [Waits and captured output](../../topics/waits-and-output/)
 covers observation, cancellation, and response budgets.
