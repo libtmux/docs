@@ -225,6 +225,12 @@ $ ruby -rjson -rrbconfig -e '
 Add it to the client's configuration as in
 [Configure a client](#configure-a-client).
 
+To use the MCP overview's [install panel](../../#install) in this project
+instead of this entry, run only its `bundle binstubs` step, since this
+`Gemfile` already lists `libtmux-mcp` and the server is already running. The
+binstub adds `bin/libtmux-mcp` and needs no `BUNDLE_GEMFILE`, but on Ruby 4.0 it
+prints the warning this entry's `RUBYOPT` hides.
+
 ## Let the command start the server
 
 With `--start-session work`, the command starts a server when none answers on
