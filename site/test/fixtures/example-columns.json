@@ -43,8 +43,6 @@
   "ports/java/workspace/internals/examples.md": 3,
   "ports/julia/examples/owned-capture.md": 1,
   "ports/julia/examples/shared-windows.md": 3,
-  "ports/py/examples/capture-pane-output.md": 1,
-  "ports/py/guides/attaching-to-tmux.md": 1,
   "ports/rs/concepts/queries.md": 4,
   "ports/rs/concepts/transports.md": 1,
   "ports/rs/examples/capture-pane-output.md": 1,

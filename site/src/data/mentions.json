@@ -21856,6 +21856,13 @@
   },
   {
    "port": "py",
+   "symbol": "libtmux.exc.ObjectDoesNotExist",
+   "page": "/py/latest/guides/attaching-to-tmux/",
+   "title": "Attaching to tmux",
+   "section": "guides"
+  },
+  {
+   "port": "py",
    "symbol": "libtmux.exc.WaitTimeout",
    "page": "/py/latest/topics/waiting-and-retry/",
    "title": "Waiting and retrying",

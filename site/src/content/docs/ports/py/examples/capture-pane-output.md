@@ -16,7 +16,7 @@ deadline so a failed command cannot leave the program waiting forever.
 
 This complete program creates a private tmux server, captures its output, and
 cleans up. Follow the [setup and run instructions](#setup-and-run) below. You need
-tmux and a Unix environment; no existing tmux session is required.
+tmux 3.3a or newer and a Unix environment; no existing tmux session is required.
 
 ## Read what's on screen
 
@@ -74,20 +74,17 @@ explains why sending and waiting are separate operations.
 
 ## Setup and run
 
-Use an empty directory. The commands pin the library
-revision used to verify the program.
-
-Save the program as `capture.py`. With Python 3.10 or newer and uv installed:
+Use an empty directory. Save the program as `capture.py`. With Python 3.11 or
+newer and uv installed, install `libtmux` 0.70.0 from PyPI and run it:
 
 ```console
-$ uv run \
-    --with 'libtmux @ git+https://github.com/tmux-python/libtmux@9fdd083a8181a827889337b63cd4e6daea661a8c' \
-    capture.py
+$ uv run --with 'libtmux==0.70.0' capture.py
 ```
 
 <a id="source-inclusion"></a>
 
 ## Where this comes from
 
-This complete program was run against the library revision pinned above.
+This complete program was run against `libtmux` 0.70.0 from PyPI
+([source](https://github.com/tmux-python/libtmux/tree/458a4ef757b900b9891674a456e3184456540ee8)).
 The displayed code is checked against the bytes from that run.

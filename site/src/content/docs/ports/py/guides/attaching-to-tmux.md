@@ -11,8 +11,9 @@ tableOfContents: true
 ---
 
 Connect a `Server` to an explicit socket and find the existing `work` session.
-The program prints its name and leaves that server running. It reports an
-error if the connection fails or the session is absent.
+The program prints its name and leaves that server running. If it finds no
+`work` session, it raises `ObjectDoesNotExist`; it raises the same error when
+no server answers on the socket.
 
 This controls tmux from your program. To open a session in your terminal, use
 `tmux attach-session`; the [shared guide](../../../../tmux/guides/attaching-to-tmux/) covers
@@ -28,9 +29,9 @@ existing server: `find_work` connects a new `Server` to that socket, prints the
 
 Without the variable, the program starts a demonstration server to stand in
 for yours. `demonstrate` creates a `work` session on a socket in a new
-temporary directory. Its `finally` block stops that server and removes the
-directory, including after an error. If tmux does not stop, the error names the
-directory the program kept.
+temporary directory. Its `finally` block stops that server if its socket
+exists, then removes the directory, including after an error. If tmux does not
+stop, the error names the directory the program kept.
 
 ```python title="connect.py" role="program"
 import os
@@ -47,15 +48,18 @@ def find_work(socket_path):
 
 def demonstrate():
     directory = Path(mkdtemp(prefix="libtmux-attach-"))
-    owner = libtmux.Server(
-        socket_path=directory / "tmux.sock", config_file="/dev/null"
-    )
+    socket_file = directory / "tmux.sock"
+    owner = None
     try:
+        owner = libtmux.Server(
+            socket_path=socket_file, config_file="/dev/null"
+        )
         owner.new_session(session_name="work", window_command="cat")
         find_work(owner.socket_path)
     finally:
         try:
-            owner.kill()
+            if owner is not None and socket_file.exists():
+                owner.kill()
         except Exception as error:
             raise RuntimeError(f"Cannot stop tmux; kept {directory}") from error
         shutil.rmtree(directory)
@@ -69,16 +73,17 @@ else:
 
 ## Setup and run
 
-Use an empty directory on Linux with Git and tmux 3.2a or newer installed.
+Use an empty directory on Linux with Python 3.11 or newer, uv, and tmux 3.3a
+or newer installed.
 
 This example was checked with Python 3.14.6.
 
-Fetch the verified library revision, build, and run:
+Install `libtmux` 0.70.0 from PyPI
+([source](https://github.com/tmux-python/libtmux/tree/458a4ef757b900b9891674a456e3184456540ee8))
+and run the program:
 
 ```console
-$ uv run \
-    --with 'libtmux @ git+https://github.com/tmux-python/libtmux@9fdd083a8181a827889337b63cd4e6daea661a8c' \
-    connect.py
+$ uv run --with 'libtmux==0.70.0' connect.py
 ```
 
 The program prints `work`. To attach to a server of your own, set
