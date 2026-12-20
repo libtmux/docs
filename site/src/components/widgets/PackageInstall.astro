@@ -50,7 +50,7 @@ const items = selected.map((port) => {
     return {
       ...port,
       installs: installsFor(port, selection),
-      channels: channelForms(port, entry),
+      channels: channelForms(port, selection.tag ? { ...entry, tag: selection.tag } : entry),
       facts: {
         name: port.packageName,
         // The release the tabs install: a C# or F# build selects its model's.

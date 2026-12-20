@@ -345,12 +345,17 @@ export function buildTarget(env: Record<string, string | undefined>) {
   return { version, kind, isDefault, ...(resolvesTo ? { resolvesTo } : {}) }
 }
 
+/** The tag slug a build documents: a tag tree's own, or the one its alias resolves to. */
+export function releaseSlug(build: { version: string; kind: VersionKind; resolvesTo?: string }): string | undefined {
+  return build.kind === 'tag' ? build.version : build.kind === 'alias' ? build.resolvesTo : undefined
+}
+
 /** The numbered Lua rock that matches a tag or an alias to a tag. */
 export function releaseRockForBuild(
   build: { version: string; kind: VersionKind; resolvesTo?: string },
   declared: string | undefined,
 ): { tag: string; version: string } | undefined {
-  const slug = build.kind === 'tag' ? build.version : build.kind === 'alias' ? build.resolvesTo : undefined
+  const slug = releaseSlug(build)
   if (!slug) return undefined
   const tag = releaseTag(slug, { tagGrammar: 'luarocks' })
   if (!tag && build.kind === 'alias') return undefined
