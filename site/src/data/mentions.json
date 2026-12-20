@@ -23326,6 +23326,20 @@
   },
   {
    "port": "rs",
+   "symbol": "libtmux.blocking.pane.Pane.capture",
+   "page": "/rs/latest/guides/capturing-output/",
+   "title": "Capturing output",
+   "section": "guides"
+  },
+  {
+   "port": "rs",
+   "symbol": "libtmux.blocking.Server.try_with_session",
+   "page": "/rs/latest/guides/capturing-output/",
+   "title": "Capturing output",
+   "section": "guides"
+  },
+  {
+   "port": "rs",
    "symbol": "libtmux.config.ServerConfig.tokio",
    "page": "/rs/latest/topics/architecture/",
    "title": "Architecture",

@@ -22,8 +22,8 @@ and run](#setup-and-run) lists what to install.
 use std::error::Error;
 use std::time::Duration;
 
-use libtmux::{
-    NewSessionOptions, NewWindowOptions, PaneWait, Server, SplitDirection,
+use libtmux::tokio::{
+    NewSession, NewWindowOptions, PaneWait, Server, SplitDirection,
     SplitOptions,
 };
 use tokio::time::timeout;
@@ -33,7 +33,7 @@ const SHELL: &str = "env ENV=/dev/null sh";
 
 async fn demonstrate(server: &Server) -> Result<(), Box<dyn Error>> {
     let session = server
-        .new_session(NewSessionOptions::new("scratch").command(SHELL))
+        .new_session_handle(NewSession::new("scratch").command(SHELL))
         .await?;
     println!("session {} created", session.id());
 
@@ -103,7 +103,8 @@ practice](/guides/querying-and-filtering/) covers absent and ambiguous matches.
 ## Setup and run
 
 Use an empty directory with tmux 3.3a or newer. Cargo installs `libtmux`
-0.1.2 from crates.io. The program was run with Rust 1.97.1.
+0.4.8 from crates.io with its [`tokio` feature](https://github.com/libtmux/libtmux-rs/blob/7927ba91d7566a7613fa2910993ac7a46c9f73db/crates/libtmux/Cargo.toml#L60-L62), and the program uses the Tokio
+client in [`libtmux::tokio`](https://github.com/libtmux/libtmux-rs/tree/7927ba91d7566a7613fa2910993ac7a46c9f73db/crates/libtmux/src/tokio). The program was run with Rust 1.97.1.
 
 Save the program as `src/main.rs` and this file as `Cargo.toml`:
 
@@ -114,7 +115,7 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-libtmux = "=0.1.2"
+libtmux = { version = "=0.4.8", features = ["tokio"] }
 tempfile = "3.27.0"
 tokio = { version = "1.53.1", features = ["macros", "rt-multi-thread", "time"] }
 ```
@@ -127,5 +128,5 @@ $ cargo +1.97.1 run
 
 ## Where this comes from
 
-This program uses `libtmux` 0.1.2 from crates.io. Its source is on
-[GitHub](https://github.com/libtmux/libtmux-rs/tree/15cfa2b1845d9894c93d8025d8b83e75d756f073/crates/libtmux).
+This program uses `libtmux` 0.4.8 from crates.io. Its source is on
+[GitHub](https://github.com/libtmux/libtmux-rs/tree/7927ba91d7566a7613fa2910993ac7a46c9f73db/crates/libtmux).
