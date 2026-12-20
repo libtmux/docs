@@ -1439,7 +1439,7 @@ const CORE_PORTS: readonly Port[] = [
 FetchContent_Declare(
   libtmux
   GIT_REPOSITORY https://github.com/libtmux/libtmux-cxx.git
-  GIT_TAG        v0.1.0-alpha.10
+  GIT_TAG        {tag}
 )
 FetchContent_MakeAvailable(libtmux)
 target_link_libraries(your_target PRIVATE libtmux::libtmux)`,
@@ -2022,19 +2022,6 @@ export function referenceSegment(product: DocProduct | 'core'): string {
 /** Language APIs for workspace builders belong to implementation documentation. */
 export function productApiPath(product: DocProduct): string {
   return referenceSegment(product)
-}
-
-/**
- * The install command a port leads with.
- *
- * The first entry, by construction: the lists are written in the order a
- * reader of that language would try them, so the head of each is the one that
- * belongs in a card with room for a single line.
- */
-export function primaryInstall(port: Port): InstallCommand {
-  const first = port.installs[0]
-  if (!first) throw new Error(`ports.ts: ${port.slug} lists no install command`)
-  return first
 }
 
 /** Ports that get a per-version documentation tree. */

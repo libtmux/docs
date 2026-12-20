@@ -1,10 +1,10 @@
 import { readFileSync } from 'node:fs'
 import { Window } from 'happy-dom'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { buildPanels, markPlaceholders, SERVERS } from '../src/lib/install-matrix'
 import { addedLines, channelForms, markAddedLines, promptFor, targetParts, withPrompt } from '../src/lib/install-surface'
 import { formTarget, PORTS, type InstallCommand } from '../src/lib/ports'
-import { installsFor, REGISTRY } from '../src/lib/registry'
+import { installSelection, installsFor, REGISTRY } from '../src/lib/registry'
 import { loadAstroTemplate, renderAstroTemplate } from './astro-templates'
 import { runWidgetScript } from './widget-script'
 
@@ -20,7 +20,7 @@ const openWindow = (): Window => {
   windows.push(window)
   return window
 }
-afterEach(async () => { for (const window of windows.splice(0)) await window.happyDOM.close() })
+afterEach(async () => { vi.unstubAllEnvs(); for (const window of windows.splice(0)) await window.happyDOM.close() })
 
 describe('MCP install data', () => {
   it('carries no prompt on a shell command, since the surface draws it', () => {
@@ -63,6 +63,42 @@ describe('where each install goes', () => {
     expect(forms.filter(({ form }) => form.lang === 'console' && formTarget(form) !== 'Terminal').map(({ where }) => where)).toEqual([])
     expect(forms.filter(({ form }) => formTarget(form) === form.lang && form.lang !== 'console').map(({ where }) => where)).toEqual([])
     expect(formTarget(PORTS.find((port) => port.slug === 'cxx')!.installForms.git)).toBe('CMakeLists.txt')
+  })
+
+  it('fetches the release tag the registry carries from every install that names {tag}', () => {
+    const cxx = PORTS.find((port) => port.slug === 'cxx')!
+    expect(cxx.installs.some((install) => install.code.includes('{tag}'))).toBe(true)
+    const cmake = installsFor(cxx).find((install) => install.label === 'CMake')!
+    expect(cmake.code).toContain(`GIT_TAG        ${REGISTRY.ports.cxx!.tag}\n`)
+    for (const port of PORTS) expect(installsFor(port).filter((install) => install.code.includes('{tag}')).map((install) => install.label), port.slug).toEqual([])
+  })
+
+  it('fetches the release a C++ release tree documents, and the newest tag on every other tree', () => {
+    const cxx = PORTS.find((port) => port.slug === 'cxx')!
+    const cmake = (env: Record<string, string | undefined>) => installsFor(cxx, installSelection(cxx, [], env)).find((install) => install.label === 'CMake')!.code
+    const own = { LIBTMUX_DOCS_PORT: 'cxx' }
+    expect(cmake({ ...own, LIBTMUX_DOCS_VERSION: 'v0.1.2', LIBTMUX_DOCS_VERSION_KIND: 'tag' })).toContain('GIT_TAG        v0.1.2\n')
+    // A tag tree fetches its own tag, even one the release grammar does not read.
+    expect(cmake({ ...own, LIBTMUX_DOCS_VERSION: 'v0.3', LIBTMUX_DOCS_VERSION_KIND: 'tag' })).toContain('GIT_TAG        v0.3\n')
+    // `next` documents the prerelease it resolves to, not the final release the registry records.
+    expect(cmake({ ...own, LIBTMUX_DOCS_VERSION: 'next', LIBTMUX_DOCS_VERSION_KIND: 'alias', LIBTMUX_DOCS_RESOLVES_TO: 'v0.3.0-rc.1' })).toContain('GIT_TAG        v0.3.0-rc.1\n')
+    // `latest`, a maintenance branch, an alias with no tag and another port's build document no release of this port.
+    for (const env of [
+      { ...own, LIBTMUX_DOCS_VERSION: 'latest', LIBTMUX_DOCS_VERSION_KIND: 'trunk' },
+      { ...own, LIBTMUX_DOCS_VERSION: 'v0.x', LIBTMUX_DOCS_VERSION_KIND: 'branch' },
+      { ...own, LIBTMUX_DOCS_VERSION: 'next', LIBTMUX_DOCS_VERSION_KIND: 'alias' },
+      { LIBTMUX_DOCS_PORT: 'rs', LIBTMUX_DOCS_VERSION: 'v0.1.2', LIBTMUX_DOCS_VERSION_KIND: 'tag' },
+      {},
+    ]) {
+      expect(cmake(env), JSON.stringify(env)).toContain(`GIT_TAG        ${REGISTRY.ports.cxx!.tag}\n`)
+    }
+  })
+
+  it('puts a port\'s tag prefix back on the release tag it fetches', () => {
+    const cxx = PORTS.find((port) => port.slug === 'cxx')!
+    const prefixed = { ...cxx, tagPrefix: 'libtmux-cxx@' }
+    const env = { LIBTMUX_DOCS_PORT: 'cxx', LIBTMUX_DOCS_VERSION: 'v0.1.2', LIBTMUX_DOCS_VERSION_KIND: 'tag' }
+    expect(installSelection(prefixed, [], env)).toEqual({ tag: 'libtmux-cxx@v0.1.2' })
   })
 
   it('names a target for the source install a port with no release falls back to', () => {
@@ -237,6 +273,16 @@ describe('the package installer draws one code surface', () => {
     const bar = document.querySelector('.lm-install__bar')!
     expect(text(bar.querySelector('.lm-install__facts'))).toBe('libtmux-cxx Not on a registry yet')
     expect(bar.querySelector('[data-pkg-cooldown]')).toBeNull()
+  })
+
+  it('names no release but a C++ release tree\'s own tag, From Git included', async () => {
+    vi.stubEnv('LIBTMUX_DOCS_PORT', 'cxx')
+    vi.stubEnv('LIBTMUX_DOCS_VERSION', 'v0.1.2')
+    vi.stubEnv('LIBTMUX_DOCS_VERSION_KIND', 'tag')
+    const { document } = await renderPackage({ ports: ['cxx'] })
+    expect([...document.querySelectorAll('[data-pkg-channel]')].map(text)).toContain('From Git')
+    const named = new Set(document.body.innerHTML.match(/v0\.\d+\.\d+(?:-[a-z]+\.\d+)?/g))
+    expect([...named]).toEqual(['v0.1.2'])
   })
 
   it('offers only the pinned Lake dependency while Lean is available from Git', async () => {
