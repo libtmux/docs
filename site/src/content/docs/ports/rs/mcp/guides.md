@@ -10,7 +10,7 @@ sidebar:
 cards:
   - label: Connect a client
     href: connect-client/
-    body: Install the pinned executable, configure the client, and check discovery and socket ownership.
+    body: Install the pinned executable, configure the client, and check discovery and the selected socket.
 ---
 
 The [connection guide](connect-client/) includes installation, client
@@ -24,8 +24,9 @@ Choose the tool selection in the client configuration. For an existing tmux
 server, select its socket explicitly.
 
 The [installation steps](connect-client/#install-and-connect) use the tested
-Rust toolchain and Git revision. The [socket settings](connect-client/#connect-to-an-existing-server)
-distinguish an existing server from the launcher's default dedicated daemon.
+Rust toolchain and the published crate. The [socket settings](connect-client/#connect-to-an-existing-server)
+select an existing server, and `tmux://capabilities` reports whether a server
+answered on the selected socket at startup.
 
 ## Verify the selection
 
@@ -37,5 +38,5 @@ explains how groups, exact names, and exclusions combine.
 
 Read the client's server log for stderr. The
 [startup checks](connect-client/#diagnose-startup-failures) cover invalid
-selection, conflicting socket settings, and executable lookup. Reconnect after
+selection, both socket flags together, and executable lookup. Reconnect after
 changing the environment; the server chooses these settings once at startup.

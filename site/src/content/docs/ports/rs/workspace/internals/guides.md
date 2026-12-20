@@ -1,6 +1,6 @@
 ---
 title: "Use the Rust workspace builder"
-description: "Use the in-development Rust workspace builder from application code."
+description: "Use the Rust workspace builder from application code."
 port: rs
 product: workspace
 sidebar:
@@ -11,23 +11,32 @@ tableOfContents: true
 ---
 
 Build a workspace by parsing its YAML and passing it to `WorkspaceBuilder`.
-Install tmux first, then add the crate to a Rust project:
+Install tmux first, then add the crate to a Rust project.
+`--no-default-features` leaves out the [`cli` feature][cli-feature], which
+builds the `tmux-workspace` command and its dependencies:
 
 ```console
-$ cargo add tmux-workspace
+$ cargo add tmux-workspace@=0.4.8 --no-default-features
 ```
 
-The runnable [example](../examples/) also uses `libtmux` for its server handle
-and `tempfile` for the private socket directory:
+The runnable [example](../examples/) also uses `libtmux` for its server handle.
+It imports `libtmux::tokio::Server`, so enable the `libtmux`
+[`tokio` feature][tokio-feature]:
 
 ```console
-$ cargo add libtmux tempfile
+$ cargo add libtmux@=0.4.8 --features tokio
 ```
 
-Add the Tokio runtime used by the example:
+Add `tempfile`, which the example uses for the private socket directory:
 
 ```console
-$ cargo add tokio --features macros,rt-multi-thread
+$ cargo add tempfile@3.27.0
+```
+
+Add the Tokio runtime at the release the example pins:
+
+```console
+$ cargo add tokio@=1.53.1 --features macros,rt-multi-thread,time
 ```
 
 ## Describe the session
@@ -64,3 +73,6 @@ loading the file later. [Topics](../topics/) explains what the export can
 recover.
 
 [Crate usage and dependencies](https://github.com/libtmux/libtmux-rs/blob/7927ba91d7566a7613fa2910993ac7a46c9f73db/crates/tmux-workspace/README.md)
+
+[cli-feature]: https://github.com/libtmux/libtmux-rs/blob/7927ba91d7566a7613fa2910993ac7a46c9f73db/crates/tmux-workspace/Cargo.toml#L53-L59
+[tokio-feature]: https://github.com/libtmux/libtmux-rs/blob/7927ba91d7566a7613fa2910993ac7a46c9f73db/crates/libtmux/Cargo.toml#L60-L62

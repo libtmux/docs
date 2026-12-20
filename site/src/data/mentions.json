@@ -23698,6 +23698,20 @@
   {
    "port": "rs",
    "symbol": "libtmux.tokio.server.Server",
+   "page": "/rs/latest/mcp/examples/inspect-sessions/",
+   "title": "List sessions through MCP",
+   "section": "ports"
+  },
+  {
+   "port": "rs",
+   "symbol": "libtmux.tokio.server.Server",
+   "page": "/rs/latest/mcp/reference/",
+   "title": "Rust MCP API",
+   "section": "ports"
+  },
+  {
+   "port": "rs",
+   "symbol": "libtmux.tokio.server.Server",
    "page": "/rs/latest/topics/architecture/",
    "title": "Architecture",
    "section": "topics"
@@ -23728,6 +23742,13 @@
    "symbol": "libtmux.tokio.server.Server",
    "page": "/rs/latest/workspace/internals/examples/",
    "title": "Rust workspace builder examples",
+   "section": "ports"
+  },
+  {
+   "port": "rs",
+   "symbol": "libtmux.tokio.server.Server",
+   "page": "/rs/latest/workspace/internals/guides/",
+   "title": "Use the Rust workspace builder",
    "section": "ports"
   },
   {
@@ -24113,6 +24134,13 @@
    "symbol": "mcp.src.TmuxTools.capture_since",
    "page": "/rs/latest/mcp/topics/tool-selection/",
    "title": "Tool selection",
+   "section": "ports"
+  },
+  {
+   "port": "rs",
+   "symbol": "mcp.src.TmuxTools.create_session",
+   "page": "/rs/latest/mcp/guides/connect-client/",
+   "title": "Connect an MCP client",
    "section": "ports"
   },
   {
