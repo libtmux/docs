@@ -1281,7 +1281,9 @@ export async function checkApiStickyHeadingsFail(browser, base) {
   const controls = [
     ['focus clearance', { only: ['focus'], sabotage: { css: '.api-members :where(a[href], button, summary, input, select, textarea, [tabindex]) { scroll-margin-top: 0 !important }' } },
       /backward tab stop \d+ (is not entirely hidden by|starts below) the sticky bars/],
-    ['the Navigation API', { only: ['typed'], sabotage: { script: 'Object.defineProperty(window, "navigation", { value: undefined })' } },
+    // Remove the property, as a browser without the API has none: Astro's router tests
+    // `'navigation' in window`, and a property left undefined makes its startup throw.
+    ['the Navigation API', { only: ['typed'], sabotage: { script: 'delete window.navigation' } },
       /a typed hash for [\w-]+ lands at the (reading line|start of its group)/],
     ['a positioned Members bar in flow', { only: ['focus'], sabotage: { css: '.api-members[data-api-sticky-members] > h2:has(:focus-visible) { position: static !important }' } },
       /the focused Members permalink is covered/],
