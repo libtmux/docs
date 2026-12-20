@@ -28172,20 +28172,6 @@
   },
   {
    "port": "fsharp",
-   "text": "ClientProcessId",
-   "page": "/fsharp/latest/guides/interop/",
-   "line": 27,
-   "why": "not defined in the stated port"
-  },
-  {
-   "port": "fsharp",
-   "text": "Async.CancellationToken",
-   "page": "/fsharp/latest/guides/interop/",
-   "line": 30,
-   "why": "not defined in the stated port"
-  },
-  {
-   "port": "fsharp",
    "text": "LibTmux.Query.Json",
    "page": "/fsharp/latest/guides/interop/",
    "line": 69,
@@ -28214,13 +28200,6 @@
   },
   {
    "port": "fsharp",
-   "text": "ToCommands",
-   "page": "/fsharp/latest/guides/modes/",
-   "line": 106,
-   "why": "not defined in the stated port"
-  },
-  {
-   "port": "fsharp",
    "text": "LibTmux.FSharp",
    "page": "/fsharp/latest/guides/queries/",
    "line": 33,
@@ -28238,13 +28217,6 @@
    "text": "LibTmux",
    "page": "/fsharp/latest/guides/quickstart/",
    "line": 377,
-   "why": "not defined in the stated port"
-  },
-  {
-   "port": "fsharp",
-   "text": "LibTmux.FSharp.Sdk10Consumer",
-   "page": "/fsharp/latest/guides/quickstart/",
-   "line": 392,
    "why": "not defined in the stated port"
   },
   {

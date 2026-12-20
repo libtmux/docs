@@ -326,6 +326,7 @@ export const BUILTINS: Record<string, Record<string, string>> = {
     Async: fsharp('fsharp-control-fsharpasync'),
     'Async.AwaitTask': `${fsharp('fsharp-control-fsharpasync')}#AwaitTask`,
     'Async.StartAsTask': `${fsharp('fsharp-control-fsharpasync')}#StartAsTask`,
+    'Async.CancellationToken': `${fsharp('fsharp-control-fsharpasync')}#CancellationToken`,
     'Task.WhenAll': dotnet('system.threading.tasks.task.whenall'),
     'Task.Wait': dotnet('system.threading.tasks.task.wait'),
   },

@@ -190,6 +190,15 @@ describe('standard types in product signatures', () => {
     }
   })
 
+  it('links the FSharp.Core member the refreshed F# guides name', () => {
+    const href = 'https://fsharp.github.io/fsharp-core-docs/reference/fsharp-control-fsharpasync.html#CancellationToken'
+    const index = new SymbolIndex([], () => '#', 'fsharp')
+    expect(builtinHref('fsharp', 'Async.CancellationToken')).toBe(href)
+    expect(index.resolve('Async.CancellationToken')).toMatchObject({ href, external: true })
+    // A C# request method named in an F# guide is not FSharp.Core's.
+    expect(builtinHref('fsharp', 'ToCommand')).toBeUndefined()
+  })
+
   it('links the OCaml modules and sequence function used in native guides', () => {
     const index = new SymbolIndex([], () => '#', 'ocaml')
     for (const [name, page] of [['List', 'List.html'], ['Unix', 'Unix.html'], ['Seq.filter', 'Seq.html#VALfilter']]) {

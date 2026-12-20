@@ -1,4 +1,4 @@
-import type { ApiModel, ApiProduct, ApiSymbol } from './model.ts'
+import type { ApiModel, ApiProduct, ApiSymbol, SymbolKind } from './model.ts'
 import { symbolEntries, type InventoryEntry } from './inventory.ts'
 import { modulesIn, qualifiedNameOf } from './modules.ts'
 import { CURATED_BEFORE_INVENTORY, NOT_THE_JDKS, builtinHref } from './builtins.ts'
@@ -25,7 +25,8 @@ import { CURATED_BEFORE_INVENTORY, NOT_THE_JDKS, builtinHref } from './builtins.
 export type Resolution =
   | { how: 'unique' | 'scoped' | 'chained' | 'module'; symbol: ApiSymbol; port: string }
   | { how: 'module-index'; module: string; port: string }
-  | { how: 'federated'; href: string; project: string }
+  /** `kind` is the declaring model's, for an inventory made from a model, such as a parent library's. */
+  | { how: 'federated'; href: string; project: string; kind?: SymbolKind }
   | { how: 'ambiguous'; candidates: number }
   | { how: 'no-symbol' }
   | { how: 'not-a-symbol'; why: string }
@@ -462,7 +463,7 @@ export class Resolver {
       // `Stream.filter()` resolve to Python's builtin `filter` — a link that
       // is worse than no link, because it looks deliberate.
       const hit = inv.entries.get(qualified)
-      if (hit) return { how: 'federated', href: inv.baseUrl + hit.uri, project: inv.project }
+      if (hit) return { how: 'federated', href: inv.baseUrl + hit.uri, project: inv.project, ...(hit.kind ? { kind: hit.kind } : {}) }
     }
     for (const t of this.templates) {
       if (t.langs && !t.langs.includes(port)) continue

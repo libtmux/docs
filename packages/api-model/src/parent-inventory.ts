@@ -35,7 +35,7 @@ export function parentInventory(model: ApiModel, hrefFor: (symbol: ApiSymbol) =>
       const alias = parts.slice(offset).join('.')
       const entries = candidates.get(alias) ?? new Map()
       entries.set(uri, {
-        entry: { name: alias, uri, type: 'std:label', priority: 1, dispname: '-' },
+        entry: { name: alias, uri, type: 'std:label', priority: 1, dispname: '-', kind: symbol.kind },
         rank: !OWNER_KINDS.has(symbol.kind) ? 2 : nested(symbol) ? 1 : 0,
       })
       candidates.set(alias, entries)
@@ -49,7 +49,7 @@ export function parentInventory(model: ApiModel, hrefFor: (symbol: ApiSymbol) =>
     if (alias === qualified || candidates.has(alias)) continue
     const uri = hrefFor(symbol).replace(/^\/+/, '')
     const entries = shortNames.get(alias) ?? new Map<string, InventoryEntry>()
-    entries.set(uri, { name: alias, uri, type: 'std:label', priority: 1, dispname: '-' })
+    entries.set(uri, { name: alias, uri, type: 'std:label', priority: 1, dispname: '-', kind: symbol.kind })
     shortNames.set(alias, entries)
   }
   const unique = [...shortNames.values()].flatMap((entries) => entries.size === 1 ? [...entries.values()] : [])
