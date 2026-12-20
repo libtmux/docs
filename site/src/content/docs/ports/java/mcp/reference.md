@@ -19,15 +19,15 @@ not determine whether a tool exists on the wire.
 
 `TmuxMcpServer.overStdio(server)` serves through standard input and
 output. `TmuxMcpServer.serving(server, transport)` accepts a custom
-[`McpServerTransportProvider`](https://github.com/modelcontextprotocol/java-sdk/blob/v2.0.1/mcp-core/src/main/java/io/modelcontextprotocol/spec/McpServerTransportProvider.java).
+[`McpServerTransportProvider`](https://github.com/modelcontextprotocol/java-sdk/blob/v2.2.1/mcp-core/src/main/java/io/modelcontextprotocol/spec/McpServerTransportProvider.java).
 Both return an SDK
-[`McpSyncServer`](https://github.com/modelcontextprotocol/java-sdk/blob/v2.0.1/mcp-core/src/main/java/io/modelcontextprotocol/server/McpSyncServer.java).
+[`McpSyncServer`](https://github.com/modelcontextprotocol/java-sdk/blob/v2.2.1/mcp-core/src/main/java/io/modelcontextprotocol/server/McpSyncServer.java).
 
 The returned server owns its transport. Ownership transfers on entry,
 including startup failure. The embedding application owns the broader
 tmux server lifetime and closes the MCP server when serving ends.
 
-[Public source contract](https://github.com/libtmux/libtmux-java/blob/4f057d367a25dee818d70876fa283fc503a3a7eb/libtmux-mcp/src/main/java/io/github/libtmux/mcp/TmuxMcpServer.java).
+[Public source contract](https://github.com/libtmux/libtmux-java/blob/18c36e274cf3aba0ddd32e7512341070180c8c53/libtmux-mcp/src/main/java/io/github/libtmux/mcp/TmuxMcpServer.java).
 
 ## MCP tools and resource
 

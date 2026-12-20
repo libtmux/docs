@@ -64,9 +64,15 @@ directory intact.
 ## Choose the tmux server
 
 Select the server with `--socket` for a socket path or `--socket-name` for a
-name under tmux's own socket directory. `--tmux` selects the tmux executable.
-Environment alternatives are `LIBTMUX_SOCKET_PATH`, `LIBTMUX_SOCKET`, and
-`LIBTMUX_TMUX_CONFIG`.
+name under tmux's own socket directory. Passing both `--socket` and
+`--socket-name` fails startup. Without either flag, the launcher reads
+`LIBTMUX_SOCKET_PATH`, then `LIBTMUX_SOCKET`. `--tmux` selects the tmux
+executable.
+
+`LIBTMUX_TMUX_CONFIG` names an absolute path to a tmux configuration file,
+which the launcher passes to tmux with `-f`; the launcher has no flag for it.
+tmux reads that file only when a tool's command, such as `create_session`,
+starts the server, so it does not change a server that is already running.
 
 To try the server, start a tmux server on the socket name `mcp-example` with one
 session:
@@ -75,14 +81,20 @@ session:
 $ tmux -L mcp-example new-session -d -s mcp-example
 ```
 
-Start the server with its input closed to see the toolsets and tools your
-selection serves. It reports them on standard error, then exits:
+Start the server with its input closed to see the toolsets and the number of
+tools your selection serves. It reports them on standard error, then exits:
 
 ```console
 $ LIBTMUX_TOOLSETS= LIBTMUX_TOOLS=list_sessions \
     build/install/libtmux-mcp/bin/libtmux-mcp \
     --socket-name mcp-example < /dev/null
 ```
+
+The line starts with `libtmux-mcp: serving`, then names the server's identity,
+the socket (`on name:mcp-example`), and in parentheses its `server_state` and
+`configuration_provenance`. With this selection, it ends with
+`with toolsets [] (1 tools, host_command_tools=0)`, and the command exits with
+status 0.
 
 An MCP client keeps the input open, so the server waits for MCP messages on
 stdin. Startup diagnostics go to stderr; stdout carries the MCP protocol.
