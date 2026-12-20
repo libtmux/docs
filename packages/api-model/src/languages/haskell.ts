@@ -285,7 +285,7 @@ export function extractHaskellArtifact(input: unknown, expectedRevision?: string
     const constructor = symbol.signatures[0].methodKind === 'constructor'
     const opaqueField = creations && symbol.kind === 'property' && !constructor
     check(parent && (parent.kind === 'module' ? parent.id === symbol.namespace && !['property', 'method'].includes(symbol.kind) && !constructor
-      : parent.kind === 'class' ? parent.namespace === symbol.namespace && symbol.kind === 'method'
+      : parent.kind === 'class' ? parent.namespace === symbol.namespace && symbol.kind === 'method' && !constructor
         : parent.kind === 'typealias' && (!parent.modifiers.includes('opaque') || opaqueField) && parent.namespace === symbol.namespace &&
         ((symbol.kind === 'property' && !constructor) || (symbol.kind === 'function' && constructor))), `invalid public parent for ${symbol.id}`)
     if (observations && parent.kind !== 'module') {
