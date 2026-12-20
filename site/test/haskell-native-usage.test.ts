@@ -143,3 +143,44 @@ describe('reviewed native Haskell usage', () => {
     await expect(scanPort({ ...options, model: changed })).rejects.toThrow(/native Haskell.*public model or native build/i)
   })
 })
+
+describe('reviewed effect-free public symbols', () => {
+  type Span = { text: string, href?: string, target?: string, declaration?: true, keyword?: true }
+  const linked = (page: string, type: string): Span => ({ href: `https://hackage.haskell.org/package/${page}.html#t:${type}`, text: type })
+  const own = (type: string): Span => ({ href: `LibTmux-Server.html#t:${type}`, target: `LibTmux.Server#t:${type}`, text: type })
+  const signature = (...spans: Span[]) => ({ raw: spans.map((span) => span.text).join(''), nativeSpans: spans })
+  const typed = (...spans: Span[]) => [signature({ declaration: true, text: 'describe' }, { text: ' :: ' }, ...spans)]
+  const declare = (keyword: string, name: string, ...rest: Span[]) => ({ id: `LibTmux.Server#t:${name}`, name, kind: 'typealias',
+    signatures: [signature({ keyword: true, text: keyword }, { text: ' ' }, { declaration: true, text: name }, ...rest)] })
+  const IO = linked('base-4.22.0.0/docs/Prelude', 'IO')
+  // The library's own types: a data type, a synonym for another type, and one for IO.
+  const types = [declare('data', 'PIO'), declare('type', 'Name', { text: ' = ' }, linked('text-2.1.2/docs/Data-Text', 'Text')),
+    declare('type', 'Action', { text: ' = ' }, IO, { text: ' ()' })]
+  /** The fixture with one more public symbol, `describe`, reviewed as `kind`. */
+  const reviewed = (kind: string, signatures?: ReturnType<typeof typed>) => {
+    const symbols = [...model.symbols, { id: 'LibTmux.Server#v:describe', name: 'describe', kind: 'function',
+      source: { file: 'src/LibTmux/Server.hs', line: 4, revision, extractedRevision: revision }, signatures }, ...types]
+    const changed = { ...model, symbols }
+    return { model: changed, nativeProfile: { ...profile,
+      modelSha256: digest(JSON.stringify({ symbols, sources: changed.sources, exportGroups: changed.exportGroups, build: changed.nativeProvenance.exporter.build })),
+      classifications: [...profile.classifications, { kind, why: 'The fixture reviews this symbol.', symbols: ['LibTmux.Server#v:describe'] }] } }
+  }
+
+  it.each(['pure', 'value'])('accepts a %s symbol whose types only resemble IO', async (kind) => {
+    const signatures = typed(linked('base-4.22.0.0/docs/Data-IORef', 'IORef'), { text: ' ' }, own('PIO'), { text: ' -> IOMode -> ' }, own('Name'))
+    const scanned = await scanPort({ ...options, ...reviewed(kind, signatures) })
+    expect(scanned.symbols.map((symbol: { id: string }) => symbol.id)).toContain('LibTmux.Server#v:describe')
+  })
+
+  it.each([
+    ['pure', 'an IO result', typed(linked('base-4.22.0.0/docs/Data-Text', 'Text'), { text: ' -> ' }, IO, { text: ' ()' })],
+    ['value', 'an STM field', typed(linked('base-4.22.0.0/docs/GHC-Conc-Sync', 'STM'), { text: ' ()' })],
+    ['pure', 'IO from another package', typed(linked('ghc-internal-9.1401.0/docs/GHC-Internal-Types', 'IO'), { text: ' ()' })],
+    ['pure', 'unlinked qualified IO', typed({ text: 'Prelude.IO ()' })],
+    ['pure', 'a synonym for IO', typed(own('Action'))],
+    ['pure', 'no signature', undefined],
+  ])('rejects a %s symbol with %s', async (kind, _name, signatures) => {
+    await expect(scanPort({ ...options, ...reviewed(kind, signatures) }))
+      .rejects.toThrow(new RegExp(`native Haskell.*LibTmux\\.Server#v:describe is classified ${kind}`, 'i'))
+  })
+})
