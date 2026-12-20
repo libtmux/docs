@@ -98,8 +98,9 @@ the caller owns the server and any other sessions on it.
 
 ## Setup and run
 
-Use an empty directory on Linux with PowerShell 7.4, POSIX shell, and tmux
-installed. Run the following commands in a POSIX shell. Install the
+Use an empty directory on Linux with PowerShell 7.6.11 and its PSResourceGet
+1.2.1, a POSIX shell, and tmux 3.3a or newer installed. Run the following
+commands in a POSIX shell. Install the
 [LibTmux 0.1.1 module](https://www.powershellgallery.com/packages/LibTmux/0.1.1)
 with PSResourceGet:
 

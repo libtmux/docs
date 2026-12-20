@@ -16,8 +16,8 @@ success or failure, which also stops the HTTP server.
 
 ## Setup
 
-PowerShell 7.4.20 with PSResourceGet 1.1.1, Python 3, a POSIX shell,
-and tmux on Linux. Start in an empty directory.
+PowerShell 7.6.11 with PSResourceGet 1.2.1, Python 3, a POSIX shell,
+and tmux 3.3a or newer on Linux. Start in an empty directory.
 The following commands run in a POSIX shell.
 
 Install [LibTmux](https://www.powershellgallery.com/packages/LibTmux/0.1.1)
