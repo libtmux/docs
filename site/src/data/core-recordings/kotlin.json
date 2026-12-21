@@ -19,6 +19,7 @@
         "file": "src/main/kotlin/Main.kt",
         "sha256": "175c3e7cc43c731660dd939e8ef78054030b4ece26517b7ceda773d0b02ae0fe"
       },
+      "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
       "stepMap": "hand-written",
       "printed": [
         "session demo",
@@ -101,10 +102,10 @@
             },
             {
               "role": "command",
-              "tmux": "list-sessions -F #{session_id}fa564752183647ce03a9380fcfbd8f84#{session_name}fa564752183647ce03a9380fcfbd8f84#{session_attached}fa564752183647ce03a9380fcfbd8f84#{session_windows}8881901b696117907c4f36ea379e4b4a ; display-message -p fa564752183647ce03a9380fcfbd8f84:0 ; list-windows -a -F #{session_id}fa564752183647ce03a9380fcfbd8f84#{window_id}fa564752183647ce03a9380fcfbd8f84#{window_index}fa564752…",
+              "tmux": "list-sessions -F #{session_id}9865d5345b2ef42e5d530b36f880a6b4#{session_name}9865d5345b2ef42e5d530b36f880a6b4#{session_attached}9865d5345b2ef42e5d530b36f880a6b4#{session_windows}214aeaa8724460d472ad79cf84d50ebb ; display-message -p 9865d5345b2ef42e5d530b36f880a6b4:0 ; list-windows -a -F #{session_id}9865d5345b2ef42e5d530b36f880a6b4#{window_id}9865d5345b2ef42e5d530b36f880a6b4#{window_index}9865d534…",
               "mutates": false,
               "exit": 0,
-              "stdout": "$0fa564752183647ce03a9380fcfbd8f84demofa564752183647ce03a9380fcfbd8f840fa564752183647ce03a9380fcfbd8f8418881901b696117907c4f36ea379e4b4a\nfa564752183647ce03a9380fcfbd8f84:0\n$0fa564752183647ce03a9380fcfbd8f84@0fa564752183647ce03a9380fcfbd8f840fa564752183647ce03a9380fcfbd8f84shfa564752183647ce03a9380fcfbd8f841fa564752183647ce03a9380fcfbd8f841fa564752183647ce03a9380fcfbd8f840fa564752183647ce03a9380fcf…",
+              "stdout": "$09865d5345b2ef42e5d530b36f880a6b4demo9865d5345b2ef42e5d530b36f880a6b409865d5345b2ef42e5d530b36f880a6b41214aeaa8724460d472ad79cf84d50ebb\n9865d5345b2ef42e5d530b36f880a6b4:0\n$09865d5345b2ef42e5d530b36f880a6b4@09865d5345b2ef42e5d530b36f880a6b409865d5345b2ef42e5d530b36f880a6b4sh9865d5345b2ef42e5d530b36f880a6b419865d5345b2ef42e5d530b36f880a6b419865d5345b2ef42e5d530b36f880a6b409865d5345b2ef42e5d530b36f8…",
               "stderr": "",
               "shortened": true
             }
@@ -211,10 +212,10 @@
             },
             {
               "role": "command",
-              "tmux": "list-sessions -F #{session_id}fa564752183647ce03a9380fcfbd8f84#{session_name}fa564752183647ce03a9380fcfbd8f84#{session_attached}fa564752183647ce03a9380fcfbd8f84#{session_windows}8881901b696117907c4f36ea379e4b4a ; display-message -p fa564752183647ce03a9380fcfbd8f84:0 ; list-windows -a -F #{session_id}fa564752183647ce03a9380fcfbd8f84#{window_id}fa564752183647ce03a9380fcfbd8f84#{window_index}fa564752…",
+              "tmux": "list-sessions -F #{session_id}9865d5345b2ef42e5d530b36f880a6b4#{session_name}9865d5345b2ef42e5d530b36f880a6b4#{session_attached}9865d5345b2ef42e5d530b36f880a6b4#{session_windows}214aeaa8724460d472ad79cf84d50ebb ; display-message -p 9865d5345b2ef42e5d530b36f880a6b4:0 ; list-windows -a -F #{session_id}9865d5345b2ef42e5d530b36f880a6b4#{window_id}9865d5345b2ef42e5d530b36f880a6b4#{window_index}9865d534…",
               "mutates": false,
               "exit": 0,
-              "stdout": "$0fa564752183647ce03a9380fcfbd8f84demofa564752183647ce03a9380fcfbd8f840fa564752183647ce03a9380fcfbd8f8418881901b696117907c4f36ea379e4b4a\nfa564752183647ce03a9380fcfbd8f84:0\n$0fa564752183647ce03a9380fcfbd8f84@0fa564752183647ce03a9380fcfbd8f840fa564752183647ce03a9380fcfbd8f84editorfa564752183647ce03a9380fcfbd8f841fa564752183647ce03a9380fcfbd8f841fa564752183647ce03a9380fcfbd8f840fa564752183647ce03a938…",
+              "stdout": "$09865d5345b2ef42e5d530b36f880a6b4demo9865d5345b2ef42e5d530b36f880a6b409865d5345b2ef42e5d530b36f880a6b41214aeaa8724460d472ad79cf84d50ebb\n9865d5345b2ef42e5d530b36f880a6b4:0\n$09865d5345b2ef42e5d530b36f880a6b4@09865d5345b2ef42e5d530b36f880a6b409865d5345b2ef42e5d530b36f880a6b4editor9865d5345b2ef42e5d530b36f880a6b419865d5345b2ef42e5d530b36f880a6b419865d5345b2ef42e5d530b36f880a6b409865d5345b2ef42e5d530b…",
               "stderr": "",
               "shortened": true
             }
@@ -303,10 +304,10 @@
           "commands": [
             {
               "role": "command",
-              "tmux": "split-window -h -d -t %0 -P -F #{pane_id}8881901b696117907c4f36ea379e4b4a",
+              "tmux": "split-window -h -d -t %0 -P -F #{pane_id}214aeaa8724460d472ad79cf84d50ebb",
               "mutates": true,
               "exit": 0,
-              "stdout": "%18881901b696117907c4f36ea379e4b4a",
+              "stdout": "%1214aeaa8724460d472ad79cf84d50ebb",
               "stderr": ""
             },
             {
@@ -319,10 +320,10 @@
             },
             {
               "role": "command",
-              "tmux": "list-sessions -F #{session_id}fa564752183647ce03a9380fcfbd8f84#{session_name}fa564752183647ce03a9380fcfbd8f84#{session_attached}fa564752183647ce03a9380fcfbd8f84#{session_windows}8881901b696117907c4f36ea379e4b4a ; display-message -p fa564752183647ce03a9380fcfbd8f84:0 ; list-windows -a -F #{session_id}fa564752183647ce03a9380fcfbd8f84#{window_id}fa564752183647ce03a9380fcfbd8f84#{window_index}fa564752…",
+              "tmux": "list-sessions -F #{session_id}9865d5345b2ef42e5d530b36f880a6b4#{session_name}9865d5345b2ef42e5d530b36f880a6b4#{session_attached}9865d5345b2ef42e5d530b36f880a6b4#{session_windows}214aeaa8724460d472ad79cf84d50ebb ; display-message -p 9865d5345b2ef42e5d530b36f880a6b4:0 ; list-windows -a -F #{session_id}9865d5345b2ef42e5d530b36f880a6b4#{window_id}9865d5345b2ef42e5d530b36f880a6b4#{window_index}9865d534…",
               "mutates": false,
               "exit": 0,
-              "stdout": "$0fa564752183647ce03a9380fcfbd8f84demofa564752183647ce03a9380fcfbd8f840fa564752183647ce03a9380fcfbd8f8418881901b696117907c4f36ea379e4b4a\nfa564752183647ce03a9380fcfbd8f84:0\n$0fa564752183647ce03a9380fcfbd8f84@0fa564752183647ce03a9380fcfbd8f840fa564752183647ce03a9380fcfbd8f84editorfa564752183647ce03a9380fcfbd8f841fa564752183647ce03a9380fcfbd8f842fa564752183647ce03a9380fcfbd8f840fa564752183647ce03a938…",
+              "stdout": "$09865d5345b2ef42e5d530b36f880a6b4demo9865d5345b2ef42e5d530b36f880a6b409865d5345b2ef42e5d530b36f880a6b41214aeaa8724460d472ad79cf84d50ebb\n9865d5345b2ef42e5d530b36f880a6b4:0\n$09865d5345b2ef42e5d530b36f880a6b4@09865d5345b2ef42e5d530b36f880a6b409865d5345b2ef42e5d530b36f880a6b4editor9865d5345b2ef42e5d530b36f880a6b419865d5345b2ef42e5d530b36f880a6b429865d5345b2ef42e5d530b36f880a6b409865d5345b2ef42e5d530b…",
               "stderr": "",
               "shortened": true
             }
@@ -382,10 +383,10 @@
           "commands": [
             {
               "role": "command",
-              "tmux": "new-window -d -n logs -t $0 -P -F #{session_id}fa564752183647ce03a9380fcfbd8f84#{window_id}fa564752183647ce03a9380fcfbd8f84#{window_index}8881901b696117907c4f36ea379e4b4a",
+              "tmux": "new-window -d -n logs -t $0 -P -F #{session_id}9865d5345b2ef42e5d530b36f880a6b4#{window_id}9865d5345b2ef42e5d530b36f880a6b4#{window_index}214aeaa8724460d472ad79cf84d50ebb",
               "mutates": true,
               "exit": 0,
-              "stdout": "$0fa564752183647ce03a9380fcfbd8f84@1fa564752183647ce03a9380fcfbd8f8418881901b696117907c4f36ea379e4b4a",
+              "stdout": "$09865d5345b2ef42e5d530b36f880a6b4@19865d5345b2ef42e5d530b36f880a6b41214aeaa8724460d472ad79cf84d50ebb",
               "stderr": ""
             },
             {
@@ -398,10 +399,10 @@
             },
             {
               "role": "command",
-              "tmux": "list-sessions -F #{session_id}fa564752183647ce03a9380fcfbd8f84#{session_name}fa564752183647ce03a9380fcfbd8f84#{session_attached}fa564752183647ce03a9380fcfbd8f84#{session_windows}8881901b696117907c4f36ea379e4b4a ; display-message -p fa564752183647ce03a9380fcfbd8f84:0 ; list-windows -a -F #{session_id}fa564752183647ce03a9380fcfbd8f84#{window_id}fa564752183647ce03a9380fcfbd8f84#{window_index}fa564752…",
+              "tmux": "list-sessions -F #{session_id}9865d5345b2ef42e5d530b36f880a6b4#{session_name}9865d5345b2ef42e5d530b36f880a6b4#{session_attached}9865d5345b2ef42e5d530b36f880a6b4#{session_windows}214aeaa8724460d472ad79cf84d50ebb ; display-message -p 9865d5345b2ef42e5d530b36f880a6b4:0 ; list-windows -a -F #{session_id}9865d5345b2ef42e5d530b36f880a6b4#{window_id}9865d5345b2ef42e5d530b36f880a6b4#{window_index}9865d534…",
               "mutates": false,
               "exit": 0,
-              "stdout": "$0fa564752183647ce03a9380fcfbd8f84demofa564752183647ce03a9380fcfbd8f840fa564752183647ce03a9380fcfbd8f8428881901b696117907c4f36ea379e4b4a\nfa564752183647ce03a9380fcfbd8f84:0\n$0fa564752183647ce03a9380fcfbd8f84@0fa564752183647ce03a9380fcfbd8f840fa564752183647ce03a9380fcfbd8f84editorfa564752183647ce03a9380fcfbd8f841fa564752183647ce03a9380fcfbd8f842fa564752183647ce03a9380fcfbd8f840fa564752183647ce03a938…",
+              "stdout": "$09865d5345b2ef42e5d530b36f880a6b4demo9865d5345b2ef42e5d530b36f880a6b409865d5345b2ef42e5d530b36f880a6b42214aeaa8724460d472ad79cf84d50ebb\n9865d5345b2ef42e5d530b36f880a6b4:0\n$09865d5345b2ef42e5d530b36f880a6b4@09865d5345b2ef42e5d530b36f880a6b409865d5345b2ef42e5d530b36f880a6b4editor9865d5345b2ef42e5d530b36f880a6b419865d5345b2ef42e5d530b36f880a6b429865d5345b2ef42e5d530b36f880a6b409865d5345b2ef42e5d530b…",
               "stderr": "",
               "shortened": true
             }
@@ -475,10 +476,10 @@
           "commands": [
             {
               "role": "command",
-              "tmux": "display-message -p -t %1 -- #{version}0000-version#{pane_synchronized}fa564752183647ce03a9380fcfbd8f84-end",
+              "tmux": "display-message -p -t %1 -- #{version}0000-version#{pane_synchronized}9865d5345b2ef42e5d530b36f880a6b4-end",
               "mutates": false,
               "exit": 0,
-              "stdout": "3.8afa564752183647ce03a9380fcfbd8f84-version0fa564752183647ce03a9380fcfbd8f84-end",
+              "stdout": "3.8a9865d5345b2ef42e5d530b36f880a6b4-version09865d5345b2ef42e5d530b36f880a6b4-end",
               "stderr": ""
             },
             {
@@ -799,10 +800,10 @@
             },
             {
               "role": "command",
-              "tmux": "list-sessions -F #{session_id}fa564752183647ce03a9380fcfbd8f84#{session_name}fa564752183647ce03a9380fcfbd8f84#{session_attached}fa564752183647ce03a9380fcfbd8f84#{session_windows}8881901b696117907c4f36ea379e4b4a ; display-message -p fa564752183647ce03a9380fcfbd8f84:0 ; list-windows -a -F #{session_id}fa564752183647ce03a9380fcfbd8f84#{window_id}fa564752183647ce03a9380fcfbd8f84#{window_index}fa564752…",
+              "tmux": "list-sessions -F #{session_id}9865d5345b2ef42e5d530b36f880a6b4#{session_name}9865d5345b2ef42e5d530b36f880a6b4#{session_attached}9865d5345b2ef42e5d530b36f880a6b4#{session_windows}214aeaa8724460d472ad79cf84d50ebb ; display-message -p 9865d5345b2ef42e5d530b36f880a6b4:0 ; list-windows -a -F #{session_id}9865d5345b2ef42e5d530b36f880a6b4#{window_id}9865d5345b2ef42e5d530b36f880a6b4#{window_index}9865d534…",
               "mutates": false,
               "exit": 0,
-              "stdout": "$0fa564752183647ce03a9380fcfbd8f84demofa564752183647ce03a9380fcfbd8f840fa564752183647ce03a9380fcfbd8f8428881901b696117907c4f36ea379e4b4a\nfa564752183647ce03a9380fcfbd8f84:0\n$0fa564752183647ce03a9380fcfbd8f84@0fa564752183647ce03a9380fcfbd8f840fa564752183647ce03a9380fcfbd8f84editorfa564752183647ce03a9380fcfbd8f840fa564752183647ce03a9380fcfbd8f842fa564752183647ce03a9380fcfbd8f840fa564752183647ce03a938…",
+              "stdout": "$09865d5345b2ef42e5d530b36f880a6b4demo9865d5345b2ef42e5d530b36f880a6b409865d5345b2ef42e5d530b36f880a6b42214aeaa8724460d472ad79cf84d50ebb\n9865d5345b2ef42e5d530b36f880a6b4:0\n$09865d5345b2ef42e5d530b36f880a6b4@09865d5345b2ef42e5d530b36f880a6b409865d5345b2ef42e5d530b36f880a6b4editor9865d5345b2ef42e5d530b36f880a6b409865d5345b2ef42e5d530b36f880a6b429865d5345b2ef42e5d530b36f880a6b409865d5345b2ef42e5d530b…",
               "stderr": "",
               "shortened": true
             }
@@ -886,10 +887,10 @@
             },
             {
               "role": "command",
-              "tmux": "list-sessions -f #{W:#{P:#{?#{==:#{pane_id},%1},1,}}} -F #{session_id}fa564752183647ce03a9380fcfbd8f84#{session_name}fa564752183647ce03a9380fcfbd8f84#{session_attached}fa564752183647ce03a9380fcfbd8f84#{session_windows}8881901b696117907c4f36ea379e4b4a ; display-message -p fa564752183647ce03a9380fcfbd8f84:0 ; list-windows -a -f #{W:#{P:#{?#{==:#{pane_id},%1},1,}}} -F #{session_id}fa564752183647ce03a…",
+              "tmux": "list-sessions -f #{W:#{P:#{?#{==:#{pane_id},%1},1,}}} -F #{session_id}9865d5345b2ef42e5d530b36f880a6b4#{session_name}9865d5345b2ef42e5d530b36f880a6b4#{session_attached}9865d5345b2ef42e5d530b36f880a6b4#{session_windows}214aeaa8724460d472ad79cf84d50ebb ; display-message -p 9865d5345b2ef42e5d530b36f880a6b4:0 ; list-windows -a -f #{W:#{P:#{?#{==:#{pane_id},%1},1,}}} -F #{session_id}9865d5345b2ef42e5d5…",
               "mutates": false,
               "exit": 0,
-              "stdout": "$0fa564752183647ce03a9380fcfbd8f84demofa564752183647ce03a9380fcfbd8f840fa564752183647ce03a9380fcfbd8f8428881901b696117907c4f36ea379e4b4a\nfa564752183647ce03a9380fcfbd8f84:0\n$0fa564752183647ce03a9380fcfbd8f84@0fa564752183647ce03a9380fcfbd8f840fa564752183647ce03a9380fcfbd8f84editorfa564752183647ce03a9380fcfbd8f840fa564752183647ce03a9380fcfbd8f842fa564752183647ce03a9380fcfbd8f840fa564752183647ce03a938…",
+              "stdout": "$09865d5345b2ef42e5d530b36f880a6b4demo9865d5345b2ef42e5d530b36f880a6b409865d5345b2ef42e5d530b36f880a6b42214aeaa8724460d472ad79cf84d50ebb\n9865d5345b2ef42e5d530b36f880a6b4:0\n$09865d5345b2ef42e5d530b36f880a6b4@09865d5345b2ef42e5d530b36f880a6b409865d5345b2ef42e5d530b36f880a6b4editor9865d5345b2ef42e5d530b36f880a6b409865d5345b2ef42e5d530b36f880a6b429865d5345b2ef42e5d530b36f880a6b409865d5345b2ef42e5d530b…",
               "stderr": "",
               "shortened": true
             }
@@ -1107,7 +1108,7 @@
               "tmux": "display-message -p #{pid} ; kill-server",
               "mutates": true,
               "exit": 0,
-              "stdout": "3116567",
+              "stdout": "1772085",
               "stderr": ""
             }
           ],
