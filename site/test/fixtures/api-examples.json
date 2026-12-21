@@ -5344,7 +5344,7 @@
       "page": "ports/java/reference/io-github-libtmux-server-server",
       "symbol": "io.github.libtmux.Server.Server",
       "sourceRepository": "libtmux/libtmux-java",
-      "sourceRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
       "sourceFile": "examples/src/main/java/io/github/libtmux/examples/api/java/Connect.java",
       "sourceProgramId": "java-Connect",
       "files": [
@@ -5359,8 +5359,8 @@
           "name": "build.gradle.kts",
           "path": "build.gradle.kts",
           "block": 1,
-          "sha256": "85eadba10df8cc3b8dd61dc1b9ba995d6eadc80d5b2928eceb52e3f5b6de11a1",
-          "clipboardSha256": "515afaf7a1aeebf70f24d1da9b4256926480fbd0a10124db5757ae5a5a9afb79"
+          "sha256": "9f05963c6b4e2ffacf09ec84bd37051af4a770820d4b164266063b313482e3ac",
+          "clipboardSha256": "8f648ceab492a1731ff5bb0f156a16c0449d9dee1e7a0913bd9316dc2d15521f"
         },
         {
           "name": "gradle.properties",
@@ -5395,14 +5395,14 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.3-alpha.1 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 8 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-18."
+      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.4 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 8 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-21."
     },
     {
       "port": "java",
       "page": "ports/java/reference/io-github-libtmux-server-server-open",
       "symbol": "io.github.libtmux.Server.Server.open",
       "sourceRepository": "libtmux/libtmux-java",
-      "sourceRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
       "sourceFile": "examples/src/main/java/io/github/libtmux/examples/api/java/Connect.java",
       "sourceProgramId": "java-Connect",
       "files": [
@@ -5417,8 +5417,8 @@
           "name": "build.gradle.kts",
           "path": "build.gradle.kts",
           "block": 1,
-          "sha256": "85eadba10df8cc3b8dd61dc1b9ba995d6eadc80d5b2928eceb52e3f5b6de11a1",
-          "clipboardSha256": "515afaf7a1aeebf70f24d1da9b4256926480fbd0a10124db5757ae5a5a9afb79"
+          "sha256": "9f05963c6b4e2ffacf09ec84bd37051af4a770820d4b164266063b313482e3ac",
+          "clipboardSha256": "8f648ceab492a1731ff5bb0f156a16c0449d9dee1e7a0913bd9316dc2d15521f"
         },
         {
           "name": "gradle.properties",
@@ -5453,14 +5453,14 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.3-alpha.1 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 8 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-18."
+      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.4 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 8 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-21."
     },
     {
       "port": "java",
       "page": "ports/java/reference/io-github-libtmux-server-server-sessions",
       "symbol": "io.github.libtmux.Server.Server.sessions",
       "sourceRepository": "libtmux/libtmux-java",
-      "sourceRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
       "sourceFile": "examples/src/main/java/io/github/libtmux/examples/api/java/ListSessions.java",
       "sourceProgramId": "java-ListSessions",
       "files": [
@@ -5475,8 +5475,8 @@
           "name": "build.gradle.kts",
           "path": "build.gradle.kts",
           "block": 1,
-          "sha256": "85eadba10df8cc3b8dd61dc1b9ba995d6eadc80d5b2928eceb52e3f5b6de11a1",
-          "clipboardSha256": "515afaf7a1aeebf70f24d1da9b4256926480fbd0a10124db5757ae5a5a9afb79"
+          "sha256": "9f05963c6b4e2ffacf09ec84bd37051af4a770820d4b164266063b313482e3ac",
+          "clipboardSha256": "8f648ceab492a1731ff5bb0f156a16c0449d9dee1e7a0913bd9316dc2d15521f"
         },
         {
           "name": "gradle.properties",
@@ -5511,14 +5511,14 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.3-alpha.1 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 8 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-18."
+      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.4 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 8 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-21."
     },
     {
       "port": "java",
       "page": "ports/java/reference/io-github-libtmux-server-server-windows",
       "symbol": "io.github.libtmux.Server.Server.windows",
       "sourceRepository": "libtmux/libtmux-java",
-      "sourceRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
       "sourceFile": "examples/src/main/java/io/github/libtmux/examples/api/java/ListWindows.java",
       "sourceProgramId": "java-ListWindows",
       "files": [
@@ -5533,8 +5533,8 @@
           "name": "build.gradle.kts",
           "path": "build.gradle.kts",
           "block": 1,
-          "sha256": "85eadba10df8cc3b8dd61dc1b9ba995d6eadc80d5b2928eceb52e3f5b6de11a1",
-          "clipboardSha256": "515afaf7a1aeebf70f24d1da9b4256926480fbd0a10124db5757ae5a5a9afb79"
+          "sha256": "9f05963c6b4e2ffacf09ec84bd37051af4a770820d4b164266063b313482e3ac",
+          "clipboardSha256": "8f648ceab492a1731ff5bb0f156a16c0449d9dee1e7a0913bd9316dc2d15521f"
         },
         {
           "name": "gradle.properties",
@@ -5570,14 +5570,14 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.3-alpha.1 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 8 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-18."
+      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.4 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 8 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-21."
     },
     {
       "port": "java",
       "page": "ports/java/reference/io-github-libtmux-session-session-windows",
       "symbol": "io.github.libtmux.Session.Session.windows",
       "sourceRepository": "libtmux/libtmux-java",
-      "sourceRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
       "sourceFile": "examples/src/main/java/io/github/libtmux/examples/api/java/ListWindows.java",
       "sourceProgramId": "java-ListWindows",
       "files": [
@@ -5592,8 +5592,8 @@
           "name": "build.gradle.kts",
           "path": "build.gradle.kts",
           "block": 1,
-          "sha256": "85eadba10df8cc3b8dd61dc1b9ba995d6eadc80d5b2928eceb52e3f5b6de11a1",
-          "clipboardSha256": "515afaf7a1aeebf70f24d1da9b4256926480fbd0a10124db5757ae5a5a9afb79"
+          "sha256": "9f05963c6b4e2ffacf09ec84bd37051af4a770820d4b164266063b313482e3ac",
+          "clipboardSha256": "8f648ceab492a1731ff5bb0f156a16c0449d9dee1e7a0913bd9316dc2d15521f"
         },
         {
           "name": "gradle.properties",
@@ -5629,14 +5629,14 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.3-alpha.1 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 8 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-18."
+      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.4 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 8 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-21."
     },
     {
       "port": "java",
       "page": "ports/java/reference/io-github-libtmux-server-server-panes",
       "symbol": "io.github.libtmux.Server.Server.panes",
       "sourceRepository": "libtmux/libtmux-java",
-      "sourceRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
       "sourceFile": "examples/src/main/java/io/github/libtmux/examples/api/java/ListPanes.java",
       "sourceProgramId": "java-ListPanes",
       "files": [
@@ -5651,8 +5651,8 @@
           "name": "build.gradle.kts",
           "path": "build.gradle.kts",
           "block": 1,
-          "sha256": "85eadba10df8cc3b8dd61dc1b9ba995d6eadc80d5b2928eceb52e3f5b6de11a1",
-          "clipboardSha256": "515afaf7a1aeebf70f24d1da9b4256926480fbd0a10124db5757ae5a5a9afb79"
+          "sha256": "9f05963c6b4e2ffacf09ec84bd37051af4a770820d4b164266063b313482e3ac",
+          "clipboardSha256": "8f648ceab492a1731ff5bb0f156a16c0449d9dee1e7a0913bd9316dc2d15521f"
         },
         {
           "name": "gradle.properties",
@@ -5688,14 +5688,14 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.3-alpha.1 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 8 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-18."
+      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.4 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 8 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-21."
     },
     {
       "port": "java",
       "page": "ports/java/reference/io-github-libtmux-window-window-panes",
       "symbol": "io.github.libtmux.Window.Window.panes",
       "sourceRepository": "libtmux/libtmux-java",
-      "sourceRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
       "sourceFile": "examples/src/main/java/io/github/libtmux/examples/api/java/ListPanes.java",
       "sourceProgramId": "java-ListPanes",
       "files": [
@@ -5710,8 +5710,8 @@
           "name": "build.gradle.kts",
           "path": "build.gradle.kts",
           "block": 1,
-          "sha256": "85eadba10df8cc3b8dd61dc1b9ba995d6eadc80d5b2928eceb52e3f5b6de11a1",
-          "clipboardSha256": "515afaf7a1aeebf70f24d1da9b4256926480fbd0a10124db5757ae5a5a9afb79"
+          "sha256": "9f05963c6b4e2ffacf09ec84bd37051af4a770820d4b164266063b313482e3ac",
+          "clipboardSha256": "8f648ceab492a1731ff5bb0f156a16c0449d9dee1e7a0913bd9316dc2d15521f"
         },
         {
           "name": "gradle.properties",
@@ -5747,14 +5747,14 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.3-alpha.1 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 8 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-18."
+      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.4 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 8 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-21."
     },
     {
       "port": "java",
       "page": "ports/java/reference/io-github-libtmux-server-server-newsession",
       "symbol": "io.github.libtmux.Server.Server.newSession",
       "sourceRepository": "libtmux/libtmux-java",
-      "sourceRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
       "sourceFile": "examples/src/main/java/io/github/libtmux/examples/api/java/NewSession.java",
       "sourceProgramId": "java-NewSession",
       "files": [
@@ -5769,8 +5769,8 @@
           "name": "build.gradle.kts",
           "path": "build.gradle.kts",
           "block": 1,
-          "sha256": "85eadba10df8cc3b8dd61dc1b9ba995d6eadc80d5b2928eceb52e3f5b6de11a1",
-          "clipboardSha256": "515afaf7a1aeebf70f24d1da9b4256926480fbd0a10124db5757ae5a5a9afb79"
+          "sha256": "9f05963c6b4e2ffacf09ec84bd37051af4a770820d4b164266063b313482e3ac",
+          "clipboardSha256": "8f648ceab492a1731ff5bb0f156a16c0449d9dee1e7a0913bd9316dc2d15521f"
         },
         {
           "name": "gradle.properties",
@@ -5805,14 +5805,14 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.3-alpha.1 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 8 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-18."
+      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.4 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 8 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-21."
     },
     {
       "port": "java",
       "page": "ports/java/reference/io-github-libtmux-session-session-newwindow",
       "symbol": "io.github.libtmux.Session.Session.newWindow",
       "sourceRepository": "libtmux/libtmux-java",
-      "sourceRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
       "sourceFile": "examples/src/main/java/io/github/libtmux/examples/api/java/NewWindow.java",
       "sourceProgramId": "java-NewWindow",
       "files": [
@@ -5827,8 +5827,8 @@
           "name": "build.gradle.kts",
           "path": "build.gradle.kts",
           "block": 1,
-          "sha256": "85eadba10df8cc3b8dd61dc1b9ba995d6eadc80d5b2928eceb52e3f5b6de11a1",
-          "clipboardSha256": "515afaf7a1aeebf70f24d1da9b4256926480fbd0a10124db5757ae5a5a9afb79"
+          "sha256": "9f05963c6b4e2ffacf09ec84bd37051af4a770820d4b164266063b313482e3ac",
+          "clipboardSha256": "8f648ceab492a1731ff5bb0f156a16c0449d9dee1e7a0913bd9316dc2d15521f"
         },
         {
           "name": "gradle.properties",
@@ -5864,14 +5864,14 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.3-alpha.1 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 8 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-18."
+      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.4 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 8 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-21."
     },
     {
       "port": "java",
       "page": "ports/java/reference/io-github-libtmux-server-server-sessions",
       "symbol": "io.github.libtmux.Server.Server.sessions",
       "sourceRepository": "libtmux/libtmux-java",
-      "sourceRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
       "sourceFile": "examples/src/main/java/io/github/libtmux/examples/api/java/Query.java",
       "sourceProgramId": "java-Query",
       "files": [
@@ -5886,8 +5886,8 @@
           "name": "build.gradle.kts",
           "path": "build.gradle.kts",
           "block": 7,
-          "sha256": "85eadba10df8cc3b8dd61dc1b9ba995d6eadc80d5b2928eceb52e3f5b6de11a1",
-          "clipboardSha256": "515afaf7a1aeebf70f24d1da9b4256926480fbd0a10124db5757ae5a5a9afb79"
+          "sha256": "9f05963c6b4e2ffacf09ec84bd37051af4a770820d4b164266063b313482e3ac",
+          "clipboardSha256": "8f648ceab492a1731ff5bb0f156a16c0449d9dee1e7a0913bd9316dc2d15521f"
         },
         {
           "name": "gradle.properties",
@@ -5922,14 +5922,14 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.3-alpha.1 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 8 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-18."
+      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.4 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 8 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-21."
     },
     {
       "port": "java",
       "page": "ports/java/reference/io-github-libtmux-pane-pane-sendkeys",
       "symbol": "io.github.libtmux.Pane.Pane.sendKeys",
       "sourceRepository": "libtmux/libtmux-java",
-      "sourceRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
       "sourceFile": "examples/src/main/java/io/github/libtmux/examples/api/java/Capture.java",
       "sourceProgramId": "java-Capture",
       "files": [
@@ -5944,8 +5944,8 @@
           "name": "build.gradle.kts",
           "path": "build.gradle.kts",
           "block": 1,
-          "sha256": "85eadba10df8cc3b8dd61dc1b9ba995d6eadc80d5b2928eceb52e3f5b6de11a1",
-          "clipboardSha256": "515afaf7a1aeebf70f24d1da9b4256926480fbd0a10124db5757ae5a5a9afb79"
+          "sha256": "9f05963c6b4e2ffacf09ec84bd37051af4a770820d4b164266063b313482e3ac",
+          "clipboardSha256": "8f648ceab492a1731ff5bb0f156a16c0449d9dee1e7a0913bd9316dc2d15521f"
         },
         {
           "name": "gradle.properties",
@@ -5981,14 +5981,14 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.3-alpha.1 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 8 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-18."
+      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.4 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 8 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-21."
     },
     {
       "port": "java",
       "page": "ports/java/reference/io-github-libtmux-pane-pane-sendline",
       "symbol": "io.github.libtmux.Pane.Pane.sendLine",
       "sourceRepository": "libtmux/libtmux-java",
-      "sourceRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
       "sourceFile": "examples/src/main/java/io/github/libtmux/examples/api/java/Capture.java",
       "sourceProgramId": "java-Capture",
       "files": [
@@ -6003,8 +6003,8 @@
           "name": "build.gradle.kts",
           "path": "build.gradle.kts",
           "block": 1,
-          "sha256": "85eadba10df8cc3b8dd61dc1b9ba995d6eadc80d5b2928eceb52e3f5b6de11a1",
-          "clipboardSha256": "515afaf7a1aeebf70f24d1da9b4256926480fbd0a10124db5757ae5a5a9afb79"
+          "sha256": "9f05963c6b4e2ffacf09ec84bd37051af4a770820d4b164266063b313482e3ac",
+          "clipboardSha256": "8f648ceab492a1731ff5bb0f156a16c0449d9dee1e7a0913bd9316dc2d15521f"
         },
         {
           "name": "gradle.properties",
@@ -6040,14 +6040,14 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.3-alpha.1 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 8 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-18."
+      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.4 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 8 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-21."
     },
     {
       "port": "java",
       "page": "ports/java/reference/io-github-libtmux-pane-pane-awaittext",
       "symbol": "io.github.libtmux.Pane.Pane.awaitText",
       "sourceRepository": "libtmux/libtmux-java",
-      "sourceRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
       "sourceFile": "examples/src/main/java/io/github/libtmux/examples/api/java/Capture.java",
       "sourceProgramId": "java-Capture",
       "files": [
@@ -6062,8 +6062,8 @@
           "name": "build.gradle.kts",
           "path": "build.gradle.kts",
           "block": 1,
-          "sha256": "85eadba10df8cc3b8dd61dc1b9ba995d6eadc80d5b2928eceb52e3f5b6de11a1",
-          "clipboardSha256": "515afaf7a1aeebf70f24d1da9b4256926480fbd0a10124db5757ae5a5a9afb79"
+          "sha256": "9f05963c6b4e2ffacf09ec84bd37051af4a770820d4b164266063b313482e3ac",
+          "clipboardSha256": "8f648ceab492a1731ff5bb0f156a16c0449d9dee1e7a0913bd9316dc2d15521f"
         },
         {
           "name": "gradle.properties",
@@ -6099,14 +6099,14 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.3-alpha.1 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 8 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-18."
+      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.4 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 8 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-21."
     },
     {
       "port": "java",
       "page": "ports/java/reference/io-github-libtmux-pane-pane-capture",
       "symbol": "io.github.libtmux.Pane.Pane.capture",
       "sourceRepository": "libtmux/libtmux-java",
-      "sourceRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
       "sourceFile": "examples/src/main/java/io/github/libtmux/examples/api/java/Capture.java",
       "sourceProgramId": "java-Capture",
       "files": [
@@ -6121,8 +6121,8 @@
           "name": "build.gradle.kts",
           "path": "build.gradle.kts",
           "block": 1,
-          "sha256": "85eadba10df8cc3b8dd61dc1b9ba995d6eadc80d5b2928eceb52e3f5b6de11a1",
-          "clipboardSha256": "515afaf7a1aeebf70f24d1da9b4256926480fbd0a10124db5757ae5a5a9afb79"
+          "sha256": "9f05963c6b4e2ffacf09ec84bd37051af4a770820d4b164266063b313482e3ac",
+          "clipboardSha256": "8f648ceab492a1731ff5bb0f156a16c0449d9dee1e7a0913bd9316dc2d15521f"
         },
         {
           "name": "gradle.properties",
@@ -6158,14 +6158,14 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.3-alpha.1 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 8 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-18."
+      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.4 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 8 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-21."
     },
     {
       "port": "kotlin",
       "page": "ports/kotlin/reference/io-github-libtmux-kotlin-server",
       "symbol": "io.github.libtmux.kotlin.Server",
       "sourceRepository": "libtmux/libtmux-java",
-      "sourceRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
       "sourceFile": "examples/src/main/kotlin/io/github/libtmux/examples/api/kotlin/Connect.kt",
       "sourceProgramId": "kotlin-Connect",
       "files": [
@@ -6180,8 +6180,8 @@
           "name": "build.gradle.kts",
           "path": "build.gradle.kts",
           "block": 1,
-          "sha256": "acef803b1609ca4f9f6eac342a2fb31a6eeaff55cbb167c08489c4f8cd46ad46",
-          "clipboardSha256": "59d70f9e683b419da8b1675d7b2d7ebd11e0cef9821bfa789a266677b7d77b5a"
+          "sha256": "ae3f03f1d7c044deec6776e5adc408c0e07190dc0b69220989e5a3c63d43cdb4",
+          "clipboardSha256": "d84306ec4ef9aa367a3373f7c6f33700a2f4ac091942802d98906ebdd00af3fc"
         },
         {
           "name": "gradle.properties",
@@ -6216,14 +6216,14 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.3-alpha.1 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 8 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-18."
+      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.4 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 8 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-21."
     },
     {
       "port": "kotlin",
       "page": "ports/kotlin/reference/io-github-libtmux-kotlin-withserver",
       "symbol": "io.github.libtmux.kotlin.withServer",
       "sourceRepository": "libtmux/libtmux-java",
-      "sourceRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
       "sourceFile": "examples/src/main/kotlin/io/github/libtmux/examples/api/kotlin/Connect.kt",
       "sourceProgramId": "kotlin-Connect",
       "files": [
@@ -6238,8 +6238,8 @@
           "name": "build.gradle.kts",
           "path": "build.gradle.kts",
           "block": 1,
-          "sha256": "acef803b1609ca4f9f6eac342a2fb31a6eeaff55cbb167c08489c4f8cd46ad46",
-          "clipboardSha256": "59d70f9e683b419da8b1675d7b2d7ebd11e0cef9821bfa789a266677b7d77b5a"
+          "sha256": "ae3f03f1d7c044deec6776e5adc408c0e07190dc0b69220989e5a3c63d43cdb4",
+          "clipboardSha256": "d84306ec4ef9aa367a3373f7c6f33700a2f4ac091942802d98906ebdd00af3fc"
         },
         {
           "name": "gradle.properties",
@@ -6274,14 +6274,14 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.3-alpha.1 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 8 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-18."
+      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.4 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 8 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-21."
     },
     {
       "port": "kotlin",
       "page": "ports/kotlin/reference/io-github-libtmux-kotlin-server-companion-open",
       "symbol": "io.github.libtmux.kotlin.Server.Companion.open",
       "sourceRepository": "libtmux/libtmux-java",
-      "sourceRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
       "sourceFile": "examples/src/main/kotlin/io/github/libtmux/examples/api/kotlin/Connect.kt",
       "sourceProgramId": "kotlin-Connect",
       "files": [
@@ -6296,8 +6296,8 @@
           "name": "build.gradle.kts",
           "path": "build.gradle.kts",
           "block": 1,
-          "sha256": "acef803b1609ca4f9f6eac342a2fb31a6eeaff55cbb167c08489c4f8cd46ad46",
-          "clipboardSha256": "59d70f9e683b419da8b1675d7b2d7ebd11e0cef9821bfa789a266677b7d77b5a"
+          "sha256": "ae3f03f1d7c044deec6776e5adc408c0e07190dc0b69220989e5a3c63d43cdb4",
+          "clipboardSha256": "d84306ec4ef9aa367a3373f7c6f33700a2f4ac091942802d98906ebdd00af3fc"
         },
         {
           "name": "gradle.properties",
@@ -6332,14 +6332,14 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.3-alpha.1 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 8 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-18."
+      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.4 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 8 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-21."
     },
     {
       "port": "kotlin",
       "page": "ports/kotlin/reference/io-github-libtmux-kotlin-server-sessions",
       "symbol": "io.github.libtmux.kotlin.Server.sessions",
       "sourceRepository": "libtmux/libtmux-java",
-      "sourceRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
       "sourceFile": "examples/src/main/kotlin/io/github/libtmux/examples/api/kotlin/ListSessions.kt",
       "sourceProgramId": "kotlin-ListSessions",
       "files": [
@@ -6354,8 +6354,8 @@
           "name": "build.gradle.kts",
           "path": "build.gradle.kts",
           "block": 1,
-          "sha256": "acef803b1609ca4f9f6eac342a2fb31a6eeaff55cbb167c08489c4f8cd46ad46",
-          "clipboardSha256": "59d70f9e683b419da8b1675d7b2d7ebd11e0cef9821bfa789a266677b7d77b5a"
+          "sha256": "ae3f03f1d7c044deec6776e5adc408c0e07190dc0b69220989e5a3c63d43cdb4",
+          "clipboardSha256": "d84306ec4ef9aa367a3373f7c6f33700a2f4ac091942802d98906ebdd00af3fc"
         },
         {
           "name": "gradle.properties",
@@ -6390,14 +6390,14 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.3-alpha.1 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 8 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-18."
+      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.4 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 8 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-21."
     },
     {
       "port": "kotlin",
       "page": "ports/kotlin/reference/io-github-libtmux-kotlin-server-windows",
       "symbol": "io.github.libtmux.kotlin.Server.windows",
       "sourceRepository": "libtmux/libtmux-java",
-      "sourceRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
       "sourceFile": "examples/src/main/kotlin/io/github/libtmux/examples/api/kotlin/ListWindows.kt",
       "sourceProgramId": "kotlin-ListWindows",
       "files": [
@@ -6412,8 +6412,8 @@
           "name": "build.gradle.kts",
           "path": "build.gradle.kts",
           "block": 1,
-          "sha256": "acef803b1609ca4f9f6eac342a2fb31a6eeaff55cbb167c08489c4f8cd46ad46",
-          "clipboardSha256": "59d70f9e683b419da8b1675d7b2d7ebd11e0cef9821bfa789a266677b7d77b5a"
+          "sha256": "ae3f03f1d7c044deec6776e5adc408c0e07190dc0b69220989e5a3c63d43cdb4",
+          "clipboardSha256": "d84306ec4ef9aa367a3373f7c6f33700a2f4ac091942802d98906ebdd00af3fc"
         },
         {
           "name": "gradle.properties",
@@ -6449,14 +6449,14 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.3-alpha.1 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 8 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-18."
+      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.4 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 8 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-21."
     },
     {
       "port": "kotlin",
       "page": "ports/kotlin/reference/io-github-libtmux-kotlin-session-windows",
       "symbol": "io.github.libtmux.kotlin.Session.windows",
       "sourceRepository": "libtmux/libtmux-java",
-      "sourceRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
       "sourceFile": "examples/src/main/kotlin/io/github/libtmux/examples/api/kotlin/ListWindows.kt",
       "sourceProgramId": "kotlin-ListWindows",
       "files": [
@@ -6471,8 +6471,8 @@
           "name": "build.gradle.kts",
           "path": "build.gradle.kts",
           "block": 1,
-          "sha256": "acef803b1609ca4f9f6eac342a2fb31a6eeaff55cbb167c08489c4f8cd46ad46",
-          "clipboardSha256": "59d70f9e683b419da8b1675d7b2d7ebd11e0cef9821bfa789a266677b7d77b5a"
+          "sha256": "ae3f03f1d7c044deec6776e5adc408c0e07190dc0b69220989e5a3c63d43cdb4",
+          "clipboardSha256": "d84306ec4ef9aa367a3373f7c6f33700a2f4ac091942802d98906ebdd00af3fc"
         },
         {
           "name": "gradle.properties",
@@ -6508,14 +6508,14 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.3-alpha.1 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 8 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-18."
+      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.4 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 8 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-21."
     },
     {
       "port": "kotlin",
       "page": "ports/kotlin/reference/io-github-libtmux-kotlin-server-panes",
       "symbol": "io.github.libtmux.kotlin.Server.panes",
       "sourceRepository": "libtmux/libtmux-java",
-      "sourceRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
       "sourceFile": "examples/src/main/kotlin/io/github/libtmux/examples/api/kotlin/ListPanes.kt",
       "sourceProgramId": "kotlin-ListPanes",
       "files": [
@@ -6530,8 +6530,8 @@
           "name": "build.gradle.kts",
           "path": "build.gradle.kts",
           "block": 1,
-          "sha256": "acef803b1609ca4f9f6eac342a2fb31a6eeaff55cbb167c08489c4f8cd46ad46",
-          "clipboardSha256": "59d70f9e683b419da8b1675d7b2d7ebd11e0cef9821bfa789a266677b7d77b5a"
+          "sha256": "ae3f03f1d7c044deec6776e5adc408c0e07190dc0b69220989e5a3c63d43cdb4",
+          "clipboardSha256": "d84306ec4ef9aa367a3373f7c6f33700a2f4ac091942802d98906ebdd00af3fc"
         },
         {
           "name": "gradle.properties",
@@ -6567,14 +6567,14 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.3-alpha.1 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 8 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-18."
+      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.4 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 8 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-21."
     },
     {
       "port": "kotlin",
       "page": "ports/kotlin/reference/io-github-libtmux-kotlin-window-panes",
       "symbol": "io.github.libtmux.kotlin.Window.panes",
       "sourceRepository": "libtmux/libtmux-java",
-      "sourceRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
       "sourceFile": "examples/src/main/kotlin/io/github/libtmux/examples/api/kotlin/ListPanes.kt",
       "sourceProgramId": "kotlin-ListPanes",
       "files": [
@@ -6589,8 +6589,8 @@
           "name": "build.gradle.kts",
           "path": "build.gradle.kts",
           "block": 1,
-          "sha256": "acef803b1609ca4f9f6eac342a2fb31a6eeaff55cbb167c08489c4f8cd46ad46",
-          "clipboardSha256": "59d70f9e683b419da8b1675d7b2d7ebd11e0cef9821bfa789a266677b7d77b5a"
+          "sha256": "ae3f03f1d7c044deec6776e5adc408c0e07190dc0b69220989e5a3c63d43cdb4",
+          "clipboardSha256": "d84306ec4ef9aa367a3373f7c6f33700a2f4ac091942802d98906ebdd00af3fc"
         },
         {
           "name": "gradle.properties",
@@ -6626,14 +6626,14 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.3-alpha.1 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 8 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-18."
+      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.4 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 8 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-21."
     },
     {
       "port": "kotlin",
       "page": "ports/kotlin/reference/io-github-libtmux-kotlin-server-newsession",
       "symbol": "io.github.libtmux.kotlin.Server.newSession",
       "sourceRepository": "libtmux/libtmux-java",
-      "sourceRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
       "sourceFile": "examples/src/main/kotlin/io/github/libtmux/examples/api/kotlin/NewSession.kt",
       "sourceProgramId": "kotlin-NewSession",
       "files": [
@@ -6648,8 +6648,8 @@
           "name": "build.gradle.kts",
           "path": "build.gradle.kts",
           "block": 1,
-          "sha256": "acef803b1609ca4f9f6eac342a2fb31a6eeaff55cbb167c08489c4f8cd46ad46",
-          "clipboardSha256": "59d70f9e683b419da8b1675d7b2d7ebd11e0cef9821bfa789a266677b7d77b5a"
+          "sha256": "ae3f03f1d7c044deec6776e5adc408c0e07190dc0b69220989e5a3c63d43cdb4",
+          "clipboardSha256": "d84306ec4ef9aa367a3373f7c6f33700a2f4ac091942802d98906ebdd00af3fc"
         },
         {
           "name": "gradle.properties",
@@ -6684,14 +6684,14 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.3-alpha.1 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 8 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-18."
+      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.4 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 8 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-21."
     },
     {
       "port": "kotlin",
       "page": "ports/kotlin/reference/io-github-libtmux-kotlin-session-newwindow",
       "symbol": "io.github.libtmux.kotlin.Session.newWindow",
       "sourceRepository": "libtmux/libtmux-java",
-      "sourceRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
       "sourceFile": "examples/src/main/kotlin/io/github/libtmux/examples/api/kotlin/NewWindow.kt",
       "sourceProgramId": "kotlin-NewWindow",
       "files": [
@@ -6706,8 +6706,8 @@
           "name": "build.gradle.kts",
           "path": "build.gradle.kts",
           "block": 1,
-          "sha256": "acef803b1609ca4f9f6eac342a2fb31a6eeaff55cbb167c08489c4f8cd46ad46",
-          "clipboardSha256": "59d70f9e683b419da8b1675d7b2d7ebd11e0cef9821bfa789a266677b7d77b5a"
+          "sha256": "ae3f03f1d7c044deec6776e5adc408c0e07190dc0b69220989e5a3c63d43cdb4",
+          "clipboardSha256": "d84306ec4ef9aa367a3373f7c6f33700a2f4ac091942802d98906ebdd00af3fc"
         },
         {
           "name": "gradle.properties",
@@ -6743,14 +6743,14 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.3-alpha.1 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 8 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-18."
+      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.4 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 8 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-21."
     },
     {
       "port": "kotlin",
       "page": "ports/kotlin/reference/io-github-libtmux-kotlin-server-sessions",
       "symbol": "io.github.libtmux.kotlin.Server.sessions",
       "sourceRepository": "libtmux/libtmux-java",
-      "sourceRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
       "sourceFile": "examples/src/main/kotlin/io/github/libtmux/examples/api/kotlin/Query.kt",
       "sourceProgramId": "kotlin-Query",
       "files": [
@@ -6765,8 +6765,8 @@
           "name": "build.gradle.kts",
           "path": "build.gradle.kts",
           "block": 7,
-          "sha256": "acef803b1609ca4f9f6eac342a2fb31a6eeaff55cbb167c08489c4f8cd46ad46",
-          "clipboardSha256": "59d70f9e683b419da8b1675d7b2d7ebd11e0cef9821bfa789a266677b7d77b5a"
+          "sha256": "ae3f03f1d7c044deec6776e5adc408c0e07190dc0b69220989e5a3c63d43cdb4",
+          "clipboardSha256": "d84306ec4ef9aa367a3373f7c6f33700a2f4ac091942802d98906ebdd00af3fc"
         },
         {
           "name": "gradle.properties",
@@ -6801,14 +6801,14 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.3-alpha.1 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 8 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-18."
+      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.4 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 8 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-21."
     },
     {
       "port": "kotlin",
       "page": "ports/kotlin/reference/io-github-libtmux-kotlin-pane-sendkeys",
       "symbol": "io.github.libtmux.kotlin.Pane.sendKeys",
       "sourceRepository": "libtmux/libtmux-java",
-      "sourceRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
       "sourceFile": "examples/src/main/kotlin/io/github/libtmux/examples/api/kotlin/Capture.kt",
       "sourceProgramId": "kotlin-Capture",
       "files": [
@@ -6823,8 +6823,8 @@
           "name": "build.gradle.kts",
           "path": "build.gradle.kts",
           "block": 1,
-          "sha256": "acef803b1609ca4f9f6eac342a2fb31a6eeaff55cbb167c08489c4f8cd46ad46",
-          "clipboardSha256": "59d70f9e683b419da8b1675d7b2d7ebd11e0cef9821bfa789a266677b7d77b5a"
+          "sha256": "ae3f03f1d7c044deec6776e5adc408c0e07190dc0b69220989e5a3c63d43cdb4",
+          "clipboardSha256": "d84306ec4ef9aa367a3373f7c6f33700a2f4ac091942802d98906ebdd00af3fc"
         },
         {
           "name": "gradle.properties",
@@ -6860,14 +6860,14 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.3-alpha.1 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 8 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-18."
+      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.4 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 8 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-21."
     },
     {
       "port": "kotlin",
       "page": "ports/kotlin/reference/io-github-libtmux-kotlin-pane-sendline",
       "symbol": "io.github.libtmux.kotlin.Pane.sendLine",
       "sourceRepository": "libtmux/libtmux-java",
-      "sourceRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
       "sourceFile": "examples/src/main/kotlin/io/github/libtmux/examples/api/kotlin/Capture.kt",
       "sourceProgramId": "kotlin-Capture",
       "files": [
@@ -6882,8 +6882,8 @@
           "name": "build.gradle.kts",
           "path": "build.gradle.kts",
           "block": 1,
-          "sha256": "acef803b1609ca4f9f6eac342a2fb31a6eeaff55cbb167c08489c4f8cd46ad46",
-          "clipboardSha256": "59d70f9e683b419da8b1675d7b2d7ebd11e0cef9821bfa789a266677b7d77b5a"
+          "sha256": "ae3f03f1d7c044deec6776e5adc408c0e07190dc0b69220989e5a3c63d43cdb4",
+          "clipboardSha256": "d84306ec4ef9aa367a3373f7c6f33700a2f4ac091942802d98906ebdd00af3fc"
         },
         {
           "name": "gradle.properties",
@@ -6919,14 +6919,14 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.3-alpha.1 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 8 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-18."
+      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.4 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 8 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-21."
     },
     {
       "port": "kotlin",
       "page": "ports/kotlin/reference/io-github-libtmux-kotlin-pane-awaittext",
       "symbol": "io.github.libtmux.kotlin.Pane.awaitText",
       "sourceRepository": "libtmux/libtmux-java",
-      "sourceRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
       "sourceFile": "examples/src/main/kotlin/io/github/libtmux/examples/api/kotlin/Capture.kt",
       "sourceProgramId": "kotlin-Capture",
       "files": [
@@ -6941,8 +6941,8 @@
           "name": "build.gradle.kts",
           "path": "build.gradle.kts",
           "block": 1,
-          "sha256": "acef803b1609ca4f9f6eac342a2fb31a6eeaff55cbb167c08489c4f8cd46ad46",
-          "clipboardSha256": "59d70f9e683b419da8b1675d7b2d7ebd11e0cef9821bfa789a266677b7d77b5a"
+          "sha256": "ae3f03f1d7c044deec6776e5adc408c0e07190dc0b69220989e5a3c63d43cdb4",
+          "clipboardSha256": "d84306ec4ef9aa367a3373f7c6f33700a2f4ac091942802d98906ebdd00af3fc"
         },
         {
           "name": "gradle.properties",
@@ -6978,14 +6978,14 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.3-alpha.1 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 8 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-18."
+      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.4 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 8 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-21."
     },
     {
       "port": "kotlin",
       "page": "ports/kotlin/reference/io-github-libtmux-kotlin-pane-capture",
       "symbol": "io.github.libtmux.kotlin.Pane.capture",
       "sourceRepository": "libtmux/libtmux-java",
-      "sourceRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
       "sourceFile": "examples/src/main/kotlin/io/github/libtmux/examples/api/kotlin/Capture.kt",
       "sourceProgramId": "kotlin-Capture",
       "files": [
@@ -7000,8 +7000,8 @@
           "name": "build.gradle.kts",
           "path": "build.gradle.kts",
           "block": 1,
-          "sha256": "acef803b1609ca4f9f6eac342a2fb31a6eeaff55cbb167c08489c4f8cd46ad46",
-          "clipboardSha256": "59d70f9e683b419da8b1675d7b2d7ebd11e0cef9821bfa789a266677b7d77b5a"
+          "sha256": "ae3f03f1d7c044deec6776e5adc408c0e07190dc0b69220989e5a3c63d43cdb4",
+          "clipboardSha256": "d84306ec4ef9aa367a3373f7c6f33700a2f4ac091942802d98906ebdd00af3fc"
         },
         {
           "name": "gradle.properties",
@@ -7037,14 +7037,14 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.3-alpha.1 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 8 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-18."
+      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.4 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 8 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-21."
     },
     {
       "port": "scala",
       "page": "ports/scala/reference/io-github-libtmux-scaladsl-server",
       "symbol": "io.github.libtmux.scaladsl.Server",
       "sourceRepository": "libtmux/libtmux-java",
-      "sourceRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
       "sourceFile": "examples/src/main/scala/io/github/libtmux/examples/api/scaladirect/Connect.scala",
       "sourceProgramId": "scala-direct-Connect",
       "files": [
@@ -7059,8 +7059,8 @@
           "name": "build.gradle.kts",
           "path": "build.gradle.kts",
           "block": 1,
-          "sha256": "f5ebd4f3b1d9afd25023d32cf4df57d2cc255a42c54074765ca075b38fccda27",
-          "clipboardSha256": "476e7e52bfdc47882bbb034aa98854f3054edf623b64d8029e33b5610fea2927"
+          "sha256": "f30e0911f52170b64f58ff5fc410aa4477ee7c83c7f06f11055a3e027df092ff",
+          "clipboardSha256": "2bcd6f39a2c3b135776faa48b1cf479fa09e31965a6e3afebb1a38581d90eed2"
         },
         {
           "name": "gradle.properties",
@@ -7095,14 +7095,14 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.3-alpha.1 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 16 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-18."
+      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.4 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 16 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-21."
     },
     {
       "port": "scala",
       "page": "ports/scala/reference/io-github-libtmux-scaladsl-server-open",
       "symbol": "io.github.libtmux.scaladsl.Server.open",
       "sourceRepository": "libtmux/libtmux-java",
-      "sourceRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
       "sourceFile": "examples/src/main/scala/io/github/libtmux/examples/api/scaladirect/Connect.scala",
       "sourceProgramId": "scala-direct-Connect",
       "files": [
@@ -7117,8 +7117,8 @@
           "name": "build.gradle.kts",
           "path": "build.gradle.kts",
           "block": 1,
-          "sha256": "f5ebd4f3b1d9afd25023d32cf4df57d2cc255a42c54074765ca075b38fccda27",
-          "clipboardSha256": "476e7e52bfdc47882bbb034aa98854f3054edf623b64d8029e33b5610fea2927"
+          "sha256": "f30e0911f52170b64f58ff5fc410aa4477ee7c83c7f06f11055a3e027df092ff",
+          "clipboardSha256": "2bcd6f39a2c3b135776faa48b1cf479fa09e31965a6e3afebb1a38581d90eed2"
         },
         {
           "name": "gradle.properties",
@@ -7153,14 +7153,14 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.3-alpha.1 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 16 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-18."
+      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.4 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 16 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-21."
     },
     {
       "port": "scala",
       "page": "ports/scala/reference/io-github-libtmux-scaladsl-server-sessions",
       "symbol": "io.github.libtmux.scaladsl.Server.sessions",
       "sourceRepository": "libtmux/libtmux-java",
-      "sourceRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
       "sourceFile": "examples/src/main/scala/io/github/libtmux/examples/api/scaladirect/ListSessions.scala",
       "sourceProgramId": "scala-direct-ListSessions",
       "files": [
@@ -7175,8 +7175,8 @@
           "name": "build.gradle.kts",
           "path": "build.gradle.kts",
           "block": 1,
-          "sha256": "f5ebd4f3b1d9afd25023d32cf4df57d2cc255a42c54074765ca075b38fccda27",
-          "clipboardSha256": "476e7e52bfdc47882bbb034aa98854f3054edf623b64d8029e33b5610fea2927"
+          "sha256": "f30e0911f52170b64f58ff5fc410aa4477ee7c83c7f06f11055a3e027df092ff",
+          "clipboardSha256": "2bcd6f39a2c3b135776faa48b1cf479fa09e31965a6e3afebb1a38581d90eed2"
         },
         {
           "name": "gradle.properties",
@@ -7211,14 +7211,14 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.3-alpha.1 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 16 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-18."
+      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.4 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 16 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-21."
     },
     {
       "port": "scala",
       "page": "ports/scala/reference/io-github-libtmux-scaladsl-server-windows",
       "symbol": "io.github.libtmux.scaladsl.Server.windows",
       "sourceRepository": "libtmux/libtmux-java",
-      "sourceRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
       "sourceFile": "examples/src/main/scala/io/github/libtmux/examples/api/scaladirect/ListWindows.scala",
       "sourceProgramId": "scala-direct-ListWindows",
       "files": [
@@ -7233,8 +7233,8 @@
           "name": "build.gradle.kts",
           "path": "build.gradle.kts",
           "block": 1,
-          "sha256": "f5ebd4f3b1d9afd25023d32cf4df57d2cc255a42c54074765ca075b38fccda27",
-          "clipboardSha256": "476e7e52bfdc47882bbb034aa98854f3054edf623b64d8029e33b5610fea2927"
+          "sha256": "f30e0911f52170b64f58ff5fc410aa4477ee7c83c7f06f11055a3e027df092ff",
+          "clipboardSha256": "2bcd6f39a2c3b135776faa48b1cf479fa09e31965a6e3afebb1a38581d90eed2"
         },
         {
           "name": "gradle.properties",
@@ -7270,14 +7270,14 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.3-alpha.1 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 16 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-18."
+      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.4 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 16 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-21."
     },
     {
       "port": "scala",
       "page": "ports/scala/reference/io-github-libtmux-scaladsl-session-windows",
       "symbol": "io.github.libtmux.scaladsl.Session.windows",
       "sourceRepository": "libtmux/libtmux-java",
-      "sourceRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
       "sourceFile": "examples/src/main/scala/io/github/libtmux/examples/api/scaladirect/ListWindows.scala",
       "sourceProgramId": "scala-direct-ListWindows",
       "files": [
@@ -7292,8 +7292,8 @@
           "name": "build.gradle.kts",
           "path": "build.gradle.kts",
           "block": 1,
-          "sha256": "f5ebd4f3b1d9afd25023d32cf4df57d2cc255a42c54074765ca075b38fccda27",
-          "clipboardSha256": "476e7e52bfdc47882bbb034aa98854f3054edf623b64d8029e33b5610fea2927"
+          "sha256": "f30e0911f52170b64f58ff5fc410aa4477ee7c83c7f06f11055a3e027df092ff",
+          "clipboardSha256": "2bcd6f39a2c3b135776faa48b1cf479fa09e31965a6e3afebb1a38581d90eed2"
         },
         {
           "name": "gradle.properties",
@@ -7329,14 +7329,14 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.3-alpha.1 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 16 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-18."
+      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.4 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 16 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-21."
     },
     {
       "port": "scala",
       "page": "ports/scala/reference/io-github-libtmux-scaladsl-server-panes",
       "symbol": "io.github.libtmux.scaladsl.Server.panes",
       "sourceRepository": "libtmux/libtmux-java",
-      "sourceRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
       "sourceFile": "examples/src/main/scala/io/github/libtmux/examples/api/scaladirect/ListPanes.scala",
       "sourceProgramId": "scala-direct-ListPanes",
       "files": [
@@ -7351,8 +7351,8 @@
           "name": "build.gradle.kts",
           "path": "build.gradle.kts",
           "block": 1,
-          "sha256": "f5ebd4f3b1d9afd25023d32cf4df57d2cc255a42c54074765ca075b38fccda27",
-          "clipboardSha256": "476e7e52bfdc47882bbb034aa98854f3054edf623b64d8029e33b5610fea2927"
+          "sha256": "f30e0911f52170b64f58ff5fc410aa4477ee7c83c7f06f11055a3e027df092ff",
+          "clipboardSha256": "2bcd6f39a2c3b135776faa48b1cf479fa09e31965a6e3afebb1a38581d90eed2"
         },
         {
           "name": "gradle.properties",
@@ -7388,14 +7388,14 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.3-alpha.1 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 16 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-18."
+      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.4 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 16 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-21."
     },
     {
       "port": "scala",
       "page": "ports/scala/reference/io-github-libtmux-scaladsl-window-panes",
       "symbol": "io.github.libtmux.scaladsl.Window.panes",
       "sourceRepository": "libtmux/libtmux-java",
-      "sourceRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
       "sourceFile": "examples/src/main/scala/io/github/libtmux/examples/api/scaladirect/ListPanes.scala",
       "sourceProgramId": "scala-direct-ListPanes",
       "files": [
@@ -7410,8 +7410,8 @@
           "name": "build.gradle.kts",
           "path": "build.gradle.kts",
           "block": 1,
-          "sha256": "f5ebd4f3b1d9afd25023d32cf4df57d2cc255a42c54074765ca075b38fccda27",
-          "clipboardSha256": "476e7e52bfdc47882bbb034aa98854f3054edf623b64d8029e33b5610fea2927"
+          "sha256": "f30e0911f52170b64f58ff5fc410aa4477ee7c83c7f06f11055a3e027df092ff",
+          "clipboardSha256": "2bcd6f39a2c3b135776faa48b1cf479fa09e31965a6e3afebb1a38581d90eed2"
         },
         {
           "name": "gradle.properties",
@@ -7447,14 +7447,14 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.3-alpha.1 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 16 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-18."
+      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.4 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 16 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-21."
     },
     {
       "port": "scala",
       "page": "ports/scala/reference/io-github-libtmux-scaladsl-server-newsession",
       "symbol": "io.github.libtmux.scaladsl.Server.newSession",
       "sourceRepository": "libtmux/libtmux-java",
-      "sourceRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
       "sourceFile": "examples/src/main/scala/io/github/libtmux/examples/api/scaladirect/NewSession.scala",
       "sourceProgramId": "scala-direct-NewSession",
       "files": [
@@ -7469,8 +7469,8 @@
           "name": "build.gradle.kts",
           "path": "build.gradle.kts",
           "block": 1,
-          "sha256": "f5ebd4f3b1d9afd25023d32cf4df57d2cc255a42c54074765ca075b38fccda27",
-          "clipboardSha256": "476e7e52bfdc47882bbb034aa98854f3054edf623b64d8029e33b5610fea2927"
+          "sha256": "f30e0911f52170b64f58ff5fc410aa4477ee7c83c7f06f11055a3e027df092ff",
+          "clipboardSha256": "2bcd6f39a2c3b135776faa48b1cf479fa09e31965a6e3afebb1a38581d90eed2"
         },
         {
           "name": "gradle.properties",
@@ -7505,14 +7505,14 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.3-alpha.1 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 16 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-18."
+      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.4 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 16 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-21."
     },
     {
       "port": "scala",
       "page": "ports/scala/reference/io-github-libtmux-scaladsl-session-newwindow",
       "symbol": "io.github.libtmux.scaladsl.Session.newWindow",
       "sourceRepository": "libtmux/libtmux-java",
-      "sourceRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
       "sourceFile": "examples/src/main/scala/io/github/libtmux/examples/api/scaladirect/NewWindow.scala",
       "sourceProgramId": "scala-direct-NewWindow",
       "files": [
@@ -7527,8 +7527,8 @@
           "name": "build.gradle.kts",
           "path": "build.gradle.kts",
           "block": 1,
-          "sha256": "f5ebd4f3b1d9afd25023d32cf4df57d2cc255a42c54074765ca075b38fccda27",
-          "clipboardSha256": "476e7e52bfdc47882bbb034aa98854f3054edf623b64d8029e33b5610fea2927"
+          "sha256": "f30e0911f52170b64f58ff5fc410aa4477ee7c83c7f06f11055a3e027df092ff",
+          "clipboardSha256": "2bcd6f39a2c3b135776faa48b1cf479fa09e31965a6e3afebb1a38581d90eed2"
         },
         {
           "name": "gradle.properties",
@@ -7564,14 +7564,14 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.3-alpha.1 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 16 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-18."
+      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.4 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 16 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-21."
     },
     {
       "port": "scala",
       "page": "ports/scala/reference/io-github-libtmux-scaladsl-server-sessions",
       "symbol": "io.github.libtmux.scaladsl.Server.sessions",
       "sourceRepository": "libtmux/libtmux-java",
-      "sourceRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
       "sourceFile": "examples/src/main/scala/io/github/libtmux/examples/api/scaladirect/Query.scala",
       "sourceProgramId": "scala-direct-Query",
       "files": [
@@ -7586,8 +7586,8 @@
           "name": "build.gradle.kts",
           "path": "build.gradle.kts",
           "block": 7,
-          "sha256": "f5ebd4f3b1d9afd25023d32cf4df57d2cc255a42c54074765ca075b38fccda27",
-          "clipboardSha256": "476e7e52bfdc47882bbb034aa98854f3054edf623b64d8029e33b5610fea2927"
+          "sha256": "f30e0911f52170b64f58ff5fc410aa4477ee7c83c7f06f11055a3e027df092ff",
+          "clipboardSha256": "2bcd6f39a2c3b135776faa48b1cf479fa09e31965a6e3afebb1a38581d90eed2"
         },
         {
           "name": "gradle.properties",
@@ -7622,14 +7622,14 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.3-alpha.1 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 16 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-18."
+      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.4 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 16 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-21."
     },
     {
       "port": "scala",
       "page": "ports/scala/reference/io-github-libtmux-scaladsl-pane-sendkeys",
       "symbol": "io.github.libtmux.scaladsl.Pane.sendKeys",
       "sourceRepository": "libtmux/libtmux-java",
-      "sourceRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
       "sourceFile": "examples/src/main/scala/io/github/libtmux/examples/api/scaladirect/Capture.scala",
       "sourceProgramId": "scala-direct-Capture",
       "files": [
@@ -7644,8 +7644,8 @@
           "name": "build.gradle.kts",
           "path": "build.gradle.kts",
           "block": 1,
-          "sha256": "f5ebd4f3b1d9afd25023d32cf4df57d2cc255a42c54074765ca075b38fccda27",
-          "clipboardSha256": "476e7e52bfdc47882bbb034aa98854f3054edf623b64d8029e33b5610fea2927"
+          "sha256": "f30e0911f52170b64f58ff5fc410aa4477ee7c83c7f06f11055a3e027df092ff",
+          "clipboardSha256": "2bcd6f39a2c3b135776faa48b1cf479fa09e31965a6e3afebb1a38581d90eed2"
         },
         {
           "name": "gradle.properties",
@@ -7681,14 +7681,14 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.3-alpha.1 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 16 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-18."
+      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.4 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 16 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-21."
     },
     {
       "port": "scala",
       "page": "ports/scala/reference/io-github-libtmux-scaladsl-pane-sendline",
       "symbol": "io.github.libtmux.scaladsl.Pane.sendLine",
       "sourceRepository": "libtmux/libtmux-java",
-      "sourceRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
       "sourceFile": "examples/src/main/scala/io/github/libtmux/examples/api/scaladirect/Capture.scala",
       "sourceProgramId": "scala-direct-Capture",
       "files": [
@@ -7703,8 +7703,8 @@
           "name": "build.gradle.kts",
           "path": "build.gradle.kts",
           "block": 1,
-          "sha256": "f5ebd4f3b1d9afd25023d32cf4df57d2cc255a42c54074765ca075b38fccda27",
-          "clipboardSha256": "476e7e52bfdc47882bbb034aa98854f3054edf623b64d8029e33b5610fea2927"
+          "sha256": "f30e0911f52170b64f58ff5fc410aa4477ee7c83c7f06f11055a3e027df092ff",
+          "clipboardSha256": "2bcd6f39a2c3b135776faa48b1cf479fa09e31965a6e3afebb1a38581d90eed2"
         },
         {
           "name": "gradle.properties",
@@ -7740,14 +7740,14 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.3-alpha.1 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 16 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-18."
+      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.4 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 16 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-21."
     },
     {
       "port": "scala",
       "page": "ports/scala/reference/io-github-libtmux-scaladsl-pane-awaittext",
       "symbol": "io.github.libtmux.scaladsl.Pane.awaitText",
       "sourceRepository": "libtmux/libtmux-java",
-      "sourceRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
       "sourceFile": "examples/src/main/scala/io/github/libtmux/examples/api/scaladirect/Capture.scala",
       "sourceProgramId": "scala-direct-Capture",
       "files": [
@@ -7762,8 +7762,8 @@
           "name": "build.gradle.kts",
           "path": "build.gradle.kts",
           "block": 1,
-          "sha256": "f5ebd4f3b1d9afd25023d32cf4df57d2cc255a42c54074765ca075b38fccda27",
-          "clipboardSha256": "476e7e52bfdc47882bbb034aa98854f3054edf623b64d8029e33b5610fea2927"
+          "sha256": "f30e0911f52170b64f58ff5fc410aa4477ee7c83c7f06f11055a3e027df092ff",
+          "clipboardSha256": "2bcd6f39a2c3b135776faa48b1cf479fa09e31965a6e3afebb1a38581d90eed2"
         },
         {
           "name": "gradle.properties",
@@ -7799,14 +7799,14 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.3-alpha.1 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 16 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-18."
+      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.4 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 16 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-21."
     },
     {
       "port": "scala",
       "page": "ports/scala/reference/io-github-libtmux-scaladsl-pane-capture",
       "symbol": "io.github.libtmux.scaladsl.Pane.capture",
       "sourceRepository": "libtmux/libtmux-java",
-      "sourceRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
       "sourceFile": "examples/src/main/scala/io/github/libtmux/examples/api/scaladirect/Capture.scala",
       "sourceProgramId": "scala-direct-Capture",
       "files": [
@@ -7821,8 +7821,8 @@
           "name": "build.gradle.kts",
           "path": "build.gradle.kts",
           "block": 1,
-          "sha256": "f5ebd4f3b1d9afd25023d32cf4df57d2cc255a42c54074765ca075b38fccda27",
-          "clipboardSha256": "476e7e52bfdc47882bbb034aa98854f3054edf623b64d8029e33b5610fea2927"
+          "sha256": "f30e0911f52170b64f58ff5fc410aa4477ee7c83c7f06f11055a3e027df092ff",
+          "clipboardSha256": "2bcd6f39a2c3b135776faa48b1cf479fa09e31965a6e3afebb1a38581d90eed2"
         },
         {
           "name": "gradle.properties",
@@ -7858,14 +7858,14 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.3-alpha.1 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 16 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-18."
+      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.4 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 16 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-21."
     },
     {
       "port": "scala",
       "page": "ports/scala/reference/io-github-libtmux-scaladsl-cats-server",
       "symbol": "io.github.libtmux.scaladsl.cats.Server",
       "sourceRepository": "libtmux/libtmux-java",
-      "sourceRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
       "sourceFile": "examples/src/main/scala/io/github/libtmux/examples/api/scalacats/Connect.scala",
       "sourceProgramId": "scala-cats-Connect",
       "files": [
@@ -7880,8 +7880,8 @@
           "name": "build.gradle.kts",
           "path": "build.gradle.kts",
           "block": 1,
-          "sha256": "caa3467f782c45cc3d45152817eaeba3082f40248523cf3f18d0430ac3b771fc",
-          "clipboardSha256": "36667c17cd5fcfac044d1edb5ed746a283cb1074f94aa2c1515bc4bcc1345aaa"
+          "sha256": "3ddc7fdd165e003a6ea4d6eb82300d5f13aee7707057af63dec44cda55889140",
+          "clipboardSha256": "030a5dd5c3dc787ea0058a6b6943d5a89b6105ff837e454a74311a47af54a2a2"
         },
         {
           "name": "gradle.properties",
@@ -7916,14 +7916,14 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.3-alpha.1 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 16 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-18."
+      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.4 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 16 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-21."
     },
     {
       "port": "scala",
       "page": "ports/scala/reference/io-github-libtmux-scaladsl-cats-server-resource",
       "symbol": "io.github.libtmux.scaladsl.cats.Server.resource",
       "sourceRepository": "libtmux/libtmux-java",
-      "sourceRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
       "sourceFile": "examples/src/main/scala/io/github/libtmux/examples/api/scalacats/Connect.scala",
       "sourceProgramId": "scala-cats-Connect",
       "files": [
@@ -7938,8 +7938,8 @@
           "name": "build.gradle.kts",
           "path": "build.gradle.kts",
           "block": 1,
-          "sha256": "caa3467f782c45cc3d45152817eaeba3082f40248523cf3f18d0430ac3b771fc",
-          "clipboardSha256": "36667c17cd5fcfac044d1edb5ed746a283cb1074f94aa2c1515bc4bcc1345aaa"
+          "sha256": "3ddc7fdd165e003a6ea4d6eb82300d5f13aee7707057af63dec44cda55889140",
+          "clipboardSha256": "030a5dd5c3dc787ea0058a6b6943d5a89b6105ff837e454a74311a47af54a2a2"
         },
         {
           "name": "gradle.properties",
@@ -7974,14 +7974,14 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.3-alpha.1 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 16 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-18."
+      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.4 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 16 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-21."
     },
     {
       "port": "scala",
       "page": "ports/scala/reference/io-github-libtmux-scaladsl-cats-server-sessions",
       "symbol": "io.github.libtmux.scaladsl.cats.Server.sessions",
       "sourceRepository": "libtmux/libtmux-java",
-      "sourceRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
       "sourceFile": "examples/src/main/scala/io/github/libtmux/examples/api/scalacats/ListSessions.scala",
       "sourceProgramId": "scala-cats-ListSessions",
       "files": [
@@ -7996,8 +7996,8 @@
           "name": "build.gradle.kts",
           "path": "build.gradle.kts",
           "block": 1,
-          "sha256": "caa3467f782c45cc3d45152817eaeba3082f40248523cf3f18d0430ac3b771fc",
-          "clipboardSha256": "36667c17cd5fcfac044d1edb5ed746a283cb1074f94aa2c1515bc4bcc1345aaa"
+          "sha256": "3ddc7fdd165e003a6ea4d6eb82300d5f13aee7707057af63dec44cda55889140",
+          "clipboardSha256": "030a5dd5c3dc787ea0058a6b6943d5a89b6105ff837e454a74311a47af54a2a2"
         },
         {
           "name": "gradle.properties",
@@ -8032,14 +8032,14 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.3-alpha.1 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 16 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-18."
+      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.4 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 16 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-21."
     },
     {
       "port": "scala",
       "page": "ports/scala/reference/io-github-libtmux-scaladsl-cats-server-windows",
       "symbol": "io.github.libtmux.scaladsl.cats.Server.windows",
       "sourceRepository": "libtmux/libtmux-java",
-      "sourceRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
       "sourceFile": "examples/src/main/scala/io/github/libtmux/examples/api/scalacats/ListWindows.scala",
       "sourceProgramId": "scala-cats-ListWindows",
       "files": [
@@ -8054,8 +8054,8 @@
           "name": "build.gradle.kts",
           "path": "build.gradle.kts",
           "block": 1,
-          "sha256": "caa3467f782c45cc3d45152817eaeba3082f40248523cf3f18d0430ac3b771fc",
-          "clipboardSha256": "36667c17cd5fcfac044d1edb5ed746a283cb1074f94aa2c1515bc4bcc1345aaa"
+          "sha256": "3ddc7fdd165e003a6ea4d6eb82300d5f13aee7707057af63dec44cda55889140",
+          "clipboardSha256": "030a5dd5c3dc787ea0058a6b6943d5a89b6105ff837e454a74311a47af54a2a2"
         },
         {
           "name": "gradle.properties",
@@ -8091,14 +8091,14 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.3-alpha.1 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 16 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-18."
+      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.4 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 16 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-21."
     },
     {
       "port": "scala",
       "page": "ports/scala/reference/io-github-libtmux-scaladsl-cats-session-windows",
       "symbol": "io.github.libtmux.scaladsl.cats.Session.windows",
       "sourceRepository": "libtmux/libtmux-java",
-      "sourceRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
       "sourceFile": "examples/src/main/scala/io/github/libtmux/examples/api/scalacats/ListWindows.scala",
       "sourceProgramId": "scala-cats-ListWindows",
       "files": [
@@ -8113,8 +8113,8 @@
           "name": "build.gradle.kts",
           "path": "build.gradle.kts",
           "block": 1,
-          "sha256": "caa3467f782c45cc3d45152817eaeba3082f40248523cf3f18d0430ac3b771fc",
-          "clipboardSha256": "36667c17cd5fcfac044d1edb5ed746a283cb1074f94aa2c1515bc4bcc1345aaa"
+          "sha256": "3ddc7fdd165e003a6ea4d6eb82300d5f13aee7707057af63dec44cda55889140",
+          "clipboardSha256": "030a5dd5c3dc787ea0058a6b6943d5a89b6105ff837e454a74311a47af54a2a2"
         },
         {
           "name": "gradle.properties",
@@ -8150,14 +8150,14 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.3-alpha.1 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 16 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-18."
+      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.4 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 16 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-21."
     },
     {
       "port": "scala",
       "page": "ports/scala/reference/io-github-libtmux-scaladsl-cats-server-panes",
       "symbol": "io.github.libtmux.scaladsl.cats.Server.panes",
       "sourceRepository": "libtmux/libtmux-java",
-      "sourceRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
       "sourceFile": "examples/src/main/scala/io/github/libtmux/examples/api/scalacats/ListPanes.scala",
       "sourceProgramId": "scala-cats-ListPanes",
       "files": [
@@ -8172,8 +8172,8 @@
           "name": "build.gradle.kts",
           "path": "build.gradle.kts",
           "block": 1,
-          "sha256": "caa3467f782c45cc3d45152817eaeba3082f40248523cf3f18d0430ac3b771fc",
-          "clipboardSha256": "36667c17cd5fcfac044d1edb5ed746a283cb1074f94aa2c1515bc4bcc1345aaa"
+          "sha256": "3ddc7fdd165e003a6ea4d6eb82300d5f13aee7707057af63dec44cda55889140",
+          "clipboardSha256": "030a5dd5c3dc787ea0058a6b6943d5a89b6105ff837e454a74311a47af54a2a2"
         },
         {
           "name": "gradle.properties",
@@ -8209,14 +8209,14 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.3-alpha.1 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 16 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-18."
+      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.4 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 16 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-21."
     },
     {
       "port": "scala",
       "page": "ports/scala/reference/io-github-libtmux-scaladsl-cats-window-panes",
       "symbol": "io.github.libtmux.scaladsl.cats.Window.panes",
       "sourceRepository": "libtmux/libtmux-java",
-      "sourceRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
       "sourceFile": "examples/src/main/scala/io/github/libtmux/examples/api/scalacats/ListPanes.scala",
       "sourceProgramId": "scala-cats-ListPanes",
       "files": [
@@ -8231,8 +8231,8 @@
           "name": "build.gradle.kts",
           "path": "build.gradle.kts",
           "block": 1,
-          "sha256": "caa3467f782c45cc3d45152817eaeba3082f40248523cf3f18d0430ac3b771fc",
-          "clipboardSha256": "36667c17cd5fcfac044d1edb5ed746a283cb1074f94aa2c1515bc4bcc1345aaa"
+          "sha256": "3ddc7fdd165e003a6ea4d6eb82300d5f13aee7707057af63dec44cda55889140",
+          "clipboardSha256": "030a5dd5c3dc787ea0058a6b6943d5a89b6105ff837e454a74311a47af54a2a2"
         },
         {
           "name": "gradle.properties",
@@ -8268,14 +8268,14 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.3-alpha.1 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 16 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-18."
+      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.4 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 16 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-21."
     },
     {
       "port": "scala",
       "page": "ports/scala/reference/io-github-libtmux-scaladsl-cats-server-newsession",
       "symbol": "io.github.libtmux.scaladsl.cats.Server.newSession",
       "sourceRepository": "libtmux/libtmux-java",
-      "sourceRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
       "sourceFile": "examples/src/main/scala/io/github/libtmux/examples/api/scalacats/NewSession.scala",
       "sourceProgramId": "scala-cats-NewSession",
       "files": [
@@ -8290,8 +8290,8 @@
           "name": "build.gradle.kts",
           "path": "build.gradle.kts",
           "block": 1,
-          "sha256": "caa3467f782c45cc3d45152817eaeba3082f40248523cf3f18d0430ac3b771fc",
-          "clipboardSha256": "36667c17cd5fcfac044d1edb5ed746a283cb1074f94aa2c1515bc4bcc1345aaa"
+          "sha256": "3ddc7fdd165e003a6ea4d6eb82300d5f13aee7707057af63dec44cda55889140",
+          "clipboardSha256": "030a5dd5c3dc787ea0058a6b6943d5a89b6105ff837e454a74311a47af54a2a2"
         },
         {
           "name": "gradle.properties",
@@ -8326,14 +8326,14 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.3-alpha.1 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 16 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-18."
+      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.4 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 16 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-21."
     },
     {
       "port": "scala",
       "page": "ports/scala/reference/io-github-libtmux-scaladsl-cats-session-newwindow",
       "symbol": "io.github.libtmux.scaladsl.cats.Session.newWindow",
       "sourceRepository": "libtmux/libtmux-java",
-      "sourceRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
       "sourceFile": "examples/src/main/scala/io/github/libtmux/examples/api/scalacats/NewWindow.scala",
       "sourceProgramId": "scala-cats-NewWindow",
       "files": [
@@ -8348,8 +8348,8 @@
           "name": "build.gradle.kts",
           "path": "build.gradle.kts",
           "block": 1,
-          "sha256": "caa3467f782c45cc3d45152817eaeba3082f40248523cf3f18d0430ac3b771fc",
-          "clipboardSha256": "36667c17cd5fcfac044d1edb5ed746a283cb1074f94aa2c1515bc4bcc1345aaa"
+          "sha256": "3ddc7fdd165e003a6ea4d6eb82300d5f13aee7707057af63dec44cda55889140",
+          "clipboardSha256": "030a5dd5c3dc787ea0058a6b6943d5a89b6105ff837e454a74311a47af54a2a2"
         },
         {
           "name": "gradle.properties",
@@ -8385,14 +8385,14 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.3-alpha.1 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 16 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-18."
+      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.4 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 16 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-21."
     },
     {
       "port": "scala",
       "page": "ports/scala/reference/io-github-libtmux-scaladsl-cats-server-sessions",
       "symbol": "io.github.libtmux.scaladsl.cats.Server.sessions",
       "sourceRepository": "libtmux/libtmux-java",
-      "sourceRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
       "sourceFile": "examples/src/main/scala/io/github/libtmux/examples/api/scalacats/Query.scala",
       "sourceProgramId": "scala-cats-Query",
       "files": [
@@ -8407,8 +8407,8 @@
           "name": "build.gradle.kts",
           "path": "build.gradle.kts",
           "block": 7,
-          "sha256": "caa3467f782c45cc3d45152817eaeba3082f40248523cf3f18d0430ac3b771fc",
-          "clipboardSha256": "36667c17cd5fcfac044d1edb5ed746a283cb1074f94aa2c1515bc4bcc1345aaa"
+          "sha256": "3ddc7fdd165e003a6ea4d6eb82300d5f13aee7707057af63dec44cda55889140",
+          "clipboardSha256": "030a5dd5c3dc787ea0058a6b6943d5a89b6105ff837e454a74311a47af54a2a2"
         },
         {
           "name": "gradle.properties",
@@ -8443,14 +8443,14 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.3-alpha.1 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 16 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-18."
+      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.4 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 16 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-21."
     },
     {
       "port": "scala",
       "page": "ports/scala/reference/io-github-libtmux-scaladsl-cats-pane-sendkeys",
       "symbol": "io.github.libtmux.scaladsl.cats.Pane.sendKeys",
       "sourceRepository": "libtmux/libtmux-java",
-      "sourceRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
       "sourceFile": "examples/src/main/scala/io/github/libtmux/examples/api/scalacats/Capture.scala",
       "sourceProgramId": "scala-cats-Capture",
       "files": [
@@ -8465,8 +8465,8 @@
           "name": "build.gradle.kts",
           "path": "build.gradle.kts",
           "block": 1,
-          "sha256": "caa3467f782c45cc3d45152817eaeba3082f40248523cf3f18d0430ac3b771fc",
-          "clipboardSha256": "36667c17cd5fcfac044d1edb5ed746a283cb1074f94aa2c1515bc4bcc1345aaa"
+          "sha256": "3ddc7fdd165e003a6ea4d6eb82300d5f13aee7707057af63dec44cda55889140",
+          "clipboardSha256": "030a5dd5c3dc787ea0058a6b6943d5a89b6105ff837e454a74311a47af54a2a2"
         },
         {
           "name": "gradle.properties",
@@ -8502,14 +8502,14 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.3-alpha.1 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 16 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-18."
+      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.4 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 16 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-21."
     },
     {
       "port": "scala",
       "page": "ports/scala/reference/io-github-libtmux-scaladsl-cats-pane-sendline",
       "symbol": "io.github.libtmux.scaladsl.cats.Pane.sendLine",
       "sourceRepository": "libtmux/libtmux-java",
-      "sourceRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
       "sourceFile": "examples/src/main/scala/io/github/libtmux/examples/api/scalacats/Capture.scala",
       "sourceProgramId": "scala-cats-Capture",
       "files": [
@@ -8524,8 +8524,8 @@
           "name": "build.gradle.kts",
           "path": "build.gradle.kts",
           "block": 1,
-          "sha256": "caa3467f782c45cc3d45152817eaeba3082f40248523cf3f18d0430ac3b771fc",
-          "clipboardSha256": "36667c17cd5fcfac044d1edb5ed746a283cb1074f94aa2c1515bc4bcc1345aaa"
+          "sha256": "3ddc7fdd165e003a6ea4d6eb82300d5f13aee7707057af63dec44cda55889140",
+          "clipboardSha256": "030a5dd5c3dc787ea0058a6b6943d5a89b6105ff837e454a74311a47af54a2a2"
         },
         {
           "name": "gradle.properties",
@@ -8561,14 +8561,14 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.3-alpha.1 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 16 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-18."
+      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.4 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 16 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-21."
     },
     {
       "port": "scala",
       "page": "ports/scala/reference/io-github-libtmux-scaladsl-cats-pane-awaittext",
       "symbol": "io.github.libtmux.scaladsl.cats.Pane.awaitText",
       "sourceRepository": "libtmux/libtmux-java",
-      "sourceRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
       "sourceFile": "examples/src/main/scala/io/github/libtmux/examples/api/scalacats/Capture.scala",
       "sourceProgramId": "scala-cats-Capture",
       "files": [
@@ -8583,8 +8583,8 @@
           "name": "build.gradle.kts",
           "path": "build.gradle.kts",
           "block": 1,
-          "sha256": "caa3467f782c45cc3d45152817eaeba3082f40248523cf3f18d0430ac3b771fc",
-          "clipboardSha256": "36667c17cd5fcfac044d1edb5ed746a283cb1074f94aa2c1515bc4bcc1345aaa"
+          "sha256": "3ddc7fdd165e003a6ea4d6eb82300d5f13aee7707057af63dec44cda55889140",
+          "clipboardSha256": "030a5dd5c3dc787ea0058a6b6943d5a89b6105ff837e454a74311a47af54a2a2"
         },
         {
           "name": "gradle.properties",
@@ -8620,14 +8620,14 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.3-alpha.1 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 16 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-18."
+      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.4 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 16 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-21."
     },
     {
       "port": "scala",
       "page": "ports/scala/reference/io-github-libtmux-scaladsl-cats-pane-capture",
       "symbol": "io.github.libtmux.scaladsl.cats.Pane.capture",
       "sourceRepository": "libtmux/libtmux-java",
-      "sourceRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
       "sourceFile": "examples/src/main/scala/io/github/libtmux/examples/api/scalacats/Capture.scala",
       "sourceProgramId": "scala-cats-Capture",
       "files": [
@@ -8642,8 +8642,8 @@
           "name": "build.gradle.kts",
           "path": "build.gradle.kts",
           "block": 1,
-          "sha256": "caa3467f782c45cc3d45152817eaeba3082f40248523cf3f18d0430ac3b771fc",
-          "clipboardSha256": "36667c17cd5fcfac044d1edb5ed746a283cb1074f94aa2c1515bc4bcc1345aaa"
+          "sha256": "3ddc7fdd165e003a6ea4d6eb82300d5f13aee7707057af63dec44cda55889140",
+          "clipboardSha256": "030a5dd5c3dc787ea0058a6b6943d5a89b6105ff837e454a74311a47af54a2a2"
         },
         {
           "name": "gradle.properties",
@@ -8679,7 +8679,7 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.3-alpha.1 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 16 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-18."
+      "verificationScope": "The displayed settings, build and properties build an isolated consumer against io.github.libtmux 0.1.4 from Maven Central with an installed Gradle, and the displayed command runs the complete program, which starts a private tmux server of its own. All 16 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-21."
     },
     {
       "port": "swift",

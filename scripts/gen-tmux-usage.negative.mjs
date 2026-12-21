@@ -191,7 +191,7 @@ const CHECKOUTS = {
 const checkoutOf = (port) => (process.env[`LIBTMUX_DOCS_CHECKOUT_${port.toUpperCase()}`] ?? CHECKOUTS[port]).replace(/^~/, homedir())
 const SENDS_NOTHING = [
   ['a format selector', 'py', 'libtmux.Server.new_session', 'list-sessions', ['src/libtmux/server.py:3452'], /py: libtmux.Server.new_session list-sessions: src\/libtmux\/server.py:3452 is not a call that sends list-sessions \(it is an argument of get_output_format/],
-  ['a comparison', 'java', 'io.github.libtmux.internal.support.Versions.Versions.execute', 'kill-server', ['libtmux/src/main/java/io/github/libtmux/internal/support/Versions.java:269', 'libtmux/src/main/java/io/github/libtmux/internal/support/Versions.java:65'], /java: io.github.libtmux.internal.support.Versions.Versions.execute kill-server: libtmux\/src\/main\/java\/io\/github\/libtmux\/internal\/support\/Versions.java:269 is not a call that sends kill-server/],
+  ['a comparison', 'java', 'io.github.libtmux.internal.support.Versions.Versions.execute', 'kill-server', ['libtmux/src/main/java/io/github/libtmux/internal/support/Versions.java:274', 'libtmux/src/main/java/io/github/libtmux/internal/support/Versions.java:65'], /java: io.github.libtmux.internal.support.Versions.Versions.execute kill-server: libtmux\/src\/main\/java\/io\/github\/libtmux\/internal\/support\/Versions.java:274 is not a call that sends kill-server/],
   ['a label in a thrown error', 'ts', 'server.Server.validateLayouts', 'display-message', ['packages/libtmux/src/_internal/operations/layout.ts:42', 'packages/libtmux/src/server.ts:955'], /ts: server.Server.validateLayouts display-message: packages\/libtmux\/src\/_internal\/operations\/layout.ts:42 is not a call that sends display-message/],
   ['a ternary between two commands', 'swift', 'Server.link(_:into:)', 'move-window', ['Sources/LibTmux/WindowTransfers.swift:75', 'Sources/LibTmux/WindowTransfers.swift:20'], /swift: Server.link\(_:into:\) move-window: Sources\/LibTmux\/WindowTransfers.swift:75 is not a call that sends move-window \(a condition chooses it/],
   ['the class of a receiver choosing the command', 'ruby', 'LibTmux::Hooks#unset', 'set-option', ['gems/libtmux/lib/libtmux/options.rb:133'], /ruby: LibTmux::Hooks#unset set-option: gems\/libtmux\/lib\/libtmux\/options.rb:133 is not a call that sends set-option \(a condition chooses it/],
@@ -249,7 +249,7 @@ const BAD_RULES = [
     const run = items.find((item) => item.has[0].startsWith('run(List<String>'))
     const guarded = items.find((item) => item.has[0].startsWith('CommandResult run(ServerSnapshot snapshot, List<String> argv)')).reaches.find((hop) => hop.has[0].startsWith('fence.guarded(snapshot'))
     run.reaches = [run.reaches[0], { ...guarded, at: run.reaches[0].at.replace(/:\d+$/, ''), has: ['fence.guarded(snapshot'], within: 'cmd' }]
-  }, /java: dispatcher run at .*Server\.java:1451: hop .*Server\.java:1452 is a call of cmd\(1\), which resolves to Server\.cmd at .*Server\.java:970 and Server\.cmd at .*Server\.java:981, and not to Server\.cmd at .*Server\.java:1459/],
+  }, /java: dispatcher run at .*Server\.java:1450: hop .*Server\.java:1451 is a call of cmd\(1\), which resolves to Server\.cmd at .*Server\.java:969 and Server\.cmd at .*Server\.java:980, and not to Server\.cmd at .*Server\.java:1458/],
   ['a julia send some methods make, with no condition that says so', 'julia', 'conditions.json', (document) => { document.conditions = document.conditions.filter((item) => !(item.symbol === 'LibTmux.capture_bytes' && item.command === 'list-buffers')) },
     /julia: LibTmux\.capture_bytes list-buffers null: only the ControlConnection methods send it, and 1 other method such as src\/pane_io\.jl:99 do not, so it needs a condition that says when/],
   ['a julia receiver condition that cites a signature in place of the bodies', 'julia', 'conditions.json', (document) => {
@@ -298,7 +298,7 @@ const BAD_RULES = [
   ['a conditional guard that does not say when', 'go', 'guards.json', (document) => { delete document.guards.find((guard) => guard.port === 'go' && guard.name === 'guardCommand').when },
     /go: guard guardCommand: is conditional, so it must say when/],
   ['a guard whose function builds no if-shell', 'java', 'guards.json', (document) => {
-    document.guards.push({ port: 'java', name: 'run', owner: 'Server', purpose: 'refuses a stale target', evidence: [{ at: 'libtmux/src/main/java/io/github/libtmux/Server.java:1221', has: ['run'] }] })
+    document.guards.push({ port: 'java', name: 'run', owner: 'Server', purpose: 'refuses a stale target', evidence: [{ at: 'libtmux/src/main/java/io/github/libtmux/Server.java:1220', has: ['run'] }] })
   }, /java: guard Server.run: no function of that name builds an if-shell/],
   ['a guard dropped, so the if-shell it wraps is recorded in place of the command', 'java', 'guards.json', (document) => { document.guards = document.guards.filter((guard) => !(guard.port === 'java' && guard.name === 'killOwnedServer')) },
     /java: io.github.libtmux.junit5.NamedServerFixture.NamedServerFixture.close kill-server: .* is not a call that sends kill-server/],

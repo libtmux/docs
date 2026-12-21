@@ -24,6 +24,13 @@
   (when (str/blank? text) (throw (ex-info "Public Clojure declaration has no docstring" {})))
   (str/replace (str/trim text) #"\n  " "\n"))
 
+(defn- var-doc
+  "A var's docstring and the directory libtmux keeps in its `:libtmux/directory`
+  metadata, joined as libtmux-java's own API reference joins them."
+  [metadata]
+  (let [doc (:doc metadata) directory (:libtmux/directory metadata)]
+    (if (or (str/blank? doc) (str/blank? directory)) doc (str doc "\n\n" directory))))
+
 (defn- tag-text [namespace metadata]
   (when-let [tag (:tag metadata)]
     (let [resolved (if (class? tag) tag
@@ -101,7 +108,7 @@
                                             (:macro metadata) (conj "macro")
                                             (:deprecated metadata) (conj "deprecated"))
                               "signatures" (signatures namespace name metadata)
-                              "docstring" (prose (:doc metadata))
+                              "docstring" (prose (var-doc metadata))
                               "source" (source-record module file revision (:line metadata))}))))}))
 
 (defn- exporter-provenance []

@@ -94,7 +94,7 @@
   ],
   "port": "java",
   "repo": "libtmux/libtmux-java",
-  "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+  "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
   "schemaVersion": 1,
   "symbols": {
     "io.github.libtmux.batch.Batch.Batch.run": [
@@ -171,7 +171,7 @@
       {
         "command": "wait-for",
         "evidence": [
-          "libtmux/src/main/java/io/github/libtmux/Server.java:716",
+          "libtmux/src/main/java/io/github/libtmux/Server.java:715",
           "libtmux/src/main/java/io/github/libtmux/Channel.java:62"
         ],
         "scope": null
@@ -181,7 +181,7 @@
       {
         "command": "wait-for",
         "evidence": [
-          "libtmux/src/main/java/io/github/libtmux/Server.java:716",
+          "libtmux/src/main/java/io/github/libtmux/Server.java:715",
           "libtmux/src/main/java/io/github/libtmux/Channel.java:78"
         ],
         "scope": null
@@ -617,10 +617,10 @@
       {
         "command": "break-pane",
         "evidence": [
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:954",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:959",
-          "libtmux/src/main/java/io/github/libtmux/Server.java:1525",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:938"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:1038",
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:1043",
+          "libtmux/src/main/java/io/github/libtmux/Server.java:1524",
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:1022"
         ],
         "forwardable": true,
         "reviewed": true,
@@ -631,9 +631,9 @@
       {
         "command": "capture-pane",
         "evidence": [
-          "libtmux/src/main/java/io/github/libtmux/CaptureSpec.java:87",
-          "libtmux/src/main/java/io/github/libtmux/CaptureSpec.java:80",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:657"
+          "libtmux/src/main/java/io/github/libtmux/CaptureSpec.java:88",
+          "libtmux/src/main/java/io/github/libtmux/CaptureSpec.java:81",
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:751"
         ],
         "forwardable": true,
         "reviewed": true,
@@ -644,7 +644,7 @@
       {
         "command": "clear-history",
         "evidence": [
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:1176"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:1310"
         ],
         "scope": null
       }
@@ -653,7 +653,7 @@
       {
         "command": "copy-mode",
         "evidence": [
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:306"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:307"
         ],
         "scope": null
       }
@@ -662,7 +662,7 @@
       {
         "command": "copy-mode",
         "evidence": [
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:333"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:334"
         ],
         "scope": null
       }
@@ -671,7 +671,7 @@
       {
         "command": "display-message",
         "evidence": [
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:850"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:934"
         ],
         "scope": null
       }
@@ -680,7 +680,7 @@
       {
         "command": "join-pane",
         "evidence": [
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:1194"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:1328"
         ],
         "scope": null
       }
@@ -689,7 +689,7 @@
       {
         "command": "kill-pane",
         "evidence": [
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:1202"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:1336"
         ],
         "scope": null
       }
@@ -698,7 +698,7 @@
       {
         "command": "load-buffer",
         "evidence": [
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:1096"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:1237"
         ],
         "scope": null,
         "when": "except before tmux 3.4"
@@ -706,7 +706,7 @@
       {
         "command": "paste-buffer",
         "evidence": [
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:1096"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:1237"
         ],
         "scope": null,
         "when": "except before tmux 3.4"
@@ -716,7 +716,7 @@
       {
         "command": "paste-buffer",
         "evidence": [
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:1057"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:1198"
         ],
         "scope": null
       }
@@ -725,7 +725,7 @@
       {
         "command": "pipe-pane",
         "evidence": [
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:925"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:1009"
         ],
         "scope": null
       }
@@ -734,7 +734,7 @@
       {
         "command": "resize-pane",
         "evidence": [
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:293"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:294"
         ],
         "scope": null
       }
@@ -743,7 +743,7 @@
       {
         "command": "resize-pane",
         "evidence": [
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:361"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:362"
         ],
         "scope": null
       }
@@ -752,7 +752,7 @@
       {
         "command": "respawn-pane",
         "evidence": [
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:872"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:956"
         ],
         "scope": null
       }
@@ -761,9 +761,9 @@
       {
         "command": "respawn-pane",
         "evidence": [
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:887",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:885",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:882"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:971",
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:969",
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:966"
         ],
         "forwardable": true,
         "reviewed": true,
@@ -774,7 +774,7 @@
       {
         "command": "select-pane",
         "evidence": [
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:354"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:355"
         ],
         "scope": null
       }
@@ -783,7 +783,7 @@
       {
         "command": "select-pane",
         "evidence": [
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:339"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:340"
         ],
         "scope": null
       }
@@ -792,11 +792,11 @@
       {
         "command": "send-keys",
         "evidence": [
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:763",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:700",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:707",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:684",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:672"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:841",
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:786",
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:793",
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:778",
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:766"
         ],
         "forwardable": true,
         "reviewed": true,
@@ -807,10 +807,11 @@
       {
         "command": "display-message",
         "evidence": [
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:850",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:852",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:780",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:701"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:934",
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:936",
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:858",
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:787",
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:778"
         ],
         "forwardable": true,
         "incidental": true,
@@ -820,18 +821,25 @@
       {
         "command": "list-panes",
         "evidence": [
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:791",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:701"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:869",
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:870",
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:858",
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:787",
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:778"
         ],
+        "forwardable": true,
+        "incidental": true,
+        "reviewed": true,
         "scope": "window",
         "when": "the pane is synchronized"
       },
       {
         "command": "send-keys",
         "evidence": [
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:707",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:700",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:763"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:793",
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:786",
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:841",
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:778"
         ],
         "scope": null
       }
@@ -840,11 +848,11 @@
       {
         "command": "send-keys",
         "evidence": [
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:763",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:741",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:749",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:725",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:776"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:841",
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:819",
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:827",
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:811",
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:854"
         ],
         "forwardable": true,
         "reviewed": true,
@@ -855,10 +863,11 @@
       {
         "command": "display-message",
         "evidence": [
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:850",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:852",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:780",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:743"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:934",
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:936",
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:858",
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:821",
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:811"
         ],
         "forwardable": true,
         "incidental": true,
@@ -868,18 +877,25 @@
       {
         "command": "list-panes",
         "evidence": [
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:791",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:743"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:869",
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:870",
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:858",
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:821",
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:811"
         ],
+        "forwardable": true,
+        "incidental": true,
+        "reviewed": true,
         "scope": "window",
         "when": "the pane is synchronized"
       },
       {
         "command": "send-keys",
         "evidence": [
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:749",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:741",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:763"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:827",
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:819",
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:841",
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:811"
         ],
         "scope": null
       }
@@ -890,8 +906,24 @@
         "evidence": [
           "libtmux/src/main/java/io/github/libtmux/SplitSpec.java:167",
           "libtmux/src/main/java/io/github/libtmux/SplitSpec.java:164",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:1033",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:1022"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:1174",
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:1106"
+        ],
+        "forwardable": true,
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "io.github.libtmux.Pane.Pane.splitAtLink": [
+      {
+        "command": "split-window",
+        "evidence": [
+          "libtmux/src/main/java/io/github/libtmux/SplitSpec.java:167",
+          "libtmux/src/main/java/io/github/libtmux/SplitSpec.java:164",
+          "libtmux/src/main/java/io/github/libtmux/IncarnationFence.java:148",
+          "libtmux/src/main/java/io/github/libtmux/Server.java:1536",
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:1134",
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:1136"
         ],
         "forwardable": true,
         "reviewed": true,
@@ -902,7 +934,7 @@
       {
         "command": "pipe-pane",
         "evidence": [
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:931"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:1015"
         ],
         "scope": null
       }
@@ -911,8 +943,116 @@
       {
         "command": "swap-pane",
         "evidence": [
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:1184"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:1318"
         ],
+        "scope": null
+      }
+    ],
+    "io.github.libtmux.PaneInput.PaneInput.paste": [
+      {
+        "command": "load-buffer",
+        "evidence": [
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:1276",
+          "libtmux/src/main/java/io/github/libtmux/Server.java:1511",
+          "libtmux/src/main/java/io/github/libtmux/internal/TmuxFeatures.java:28",
+          "libtmux/src/main/java/io/github/libtmux/internal/support/Capabilities.java:124",
+          "libtmux/src/main/java/io/github/libtmux/PaneInput.java:98"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except before tmux 3.4"
+      },
+      {
+        "command": "paste-buffer",
+        "evidence": [
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:1280",
+          "libtmux/src/main/java/io/github/libtmux/Server.java:1511",
+          "libtmux/src/main/java/io/github/libtmux/internal/TmuxFeatures.java:28",
+          "libtmux/src/main/java/io/github/libtmux/internal/support/Capabilities.java:124",
+          "libtmux/src/main/java/io/github/libtmux/PaneInput.java:98"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "except before tmux 3.4"
+      }
+    ],
+    "io.github.libtmux.PaneInput.PaneInput.sendKeys": [
+      {
+        "command": "display-message",
+        "evidence": [
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:934",
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:936",
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:858",
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:787",
+          "libtmux/src/main/java/io/github/libtmux/PaneInput.java:79"
+        ],
+        "incidental": true,
+        "reviewed": true,
+        "scope": null
+      },
+      {
+        "command": "list-panes",
+        "evidence": [
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:869",
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:870",
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:858",
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:787",
+          "libtmux/src/main/java/io/github/libtmux/PaneInput.java:79"
+        ],
+        "incidental": true,
+        "reviewed": true,
+        "scope": "window",
+        "when": "the pane is synchronized"
+      },
+      {
+        "command": "send-keys",
+        "evidence": [
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:841",
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:786",
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:793",
+          "libtmux/src/main/java/io/github/libtmux/PaneInput.java:79"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "io.github.libtmux.PaneInput.PaneInput.sendLiteral": [
+      {
+        "command": "display-message",
+        "evidence": [
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:934",
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:936",
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:858",
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:821",
+          "libtmux/src/main/java/io/github/libtmux/PaneInput.java:89"
+        ],
+        "incidental": true,
+        "reviewed": true,
+        "scope": null
+      },
+      {
+        "command": "list-panes",
+        "evidence": [
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:869",
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:870",
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:858",
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:821",
+          "libtmux/src/main/java/io/github/libtmux/PaneInput.java:89"
+        ],
+        "incidental": true,
+        "reviewed": true,
+        "scope": "window",
+        "when": "the pane is synchronized"
+      },
+      {
+        "command": "send-keys",
+        "evidence": [
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:841",
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:819",
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:827",
+          "libtmux/src/main/java/io/github/libtmux/PaneInput.java:89"
+        ],
+        "reviewed": true,
         "scope": null
       }
     ],
@@ -938,7 +1078,7 @@
       {
         "command": "display-message",
         "evidence": [
-          "libtmux/src/main/java/io/github/libtmux/Server.java:558"
+          "libtmux/src/main/java/io/github/libtmux/Server.java:557"
         ],
         "scope": null
       }
@@ -948,7 +1088,7 @@
         "command": "list-sessions",
         "evidence": [
           "libtmux/src/main/java/io/github/libtmux/SessionLookup.java:21",
-          "libtmux/src/main/java/io/github/libtmux/Server.java:287"
+          "libtmux/src/main/java/io/github/libtmux/Server.java:286"
         ],
         "scope": null
       }
@@ -957,7 +1097,7 @@
       {
         "command": "display-message",
         "evidence": [
-          "libtmux/src/main/java/io/github/libtmux/Server.java:328"
+          "libtmux/src/main/java/io/github/libtmux/Server.java:327"
         ],
         "scope": null
       }
@@ -966,14 +1106,14 @@
       {
         "command": "display-message",
         "evidence": [
-          "libtmux/src/main/java/io/github/libtmux/Server.java:430"
+          "libtmux/src/main/java/io/github/libtmux/Server.java:429"
         ],
         "scope": null
       },
       {
         "command": "kill-server",
         "evidence": [
-          "libtmux/src/main/java/io/github/libtmux/Server.java:430"
+          "libtmux/src/main/java/io/github/libtmux/Server.java:429"
         ],
         "scope": null
       }
@@ -982,7 +1122,7 @@
       {
         "command": "kill-session",
         "evidence": [
-          "libtmux/src/main/java/io/github/libtmux/Server.java:303"
+          "libtmux/src/main/java/io/github/libtmux/Server.java:302"
         ],
         "scope": null
       },
@@ -990,7 +1130,7 @@
         "command": "list-sessions",
         "evidence": [
           "libtmux/src/main/java/io/github/libtmux/SessionLookup.java:21",
-          "libtmux/src/main/java/io/github/libtmux/Server.java:302"
+          "libtmux/src/main/java/io/github/libtmux/Server.java:301"
         ],
         "scope": null
       }
@@ -999,7 +1139,7 @@
       {
         "command": "lock-server",
         "evidence": [
-          "libtmux/src/main/java/io/github/libtmux/Server.java:590"
+          "libtmux/src/main/java/io/github/libtmux/Server.java:589"
         ],
         "scope": null
       }
@@ -1010,7 +1150,7 @@
         "evidence": [
           "libtmux/src/main/java/io/github/libtmux/SessionSpec.java:120",
           "libtmux/src/main/java/io/github/libtmux/SessionSpec.java:118",
-          "libtmux/src/main/java/io/github/libtmux/Server.java:267"
+          "libtmux/src/main/java/io/github/libtmux/Server.java:266"
         ],
         "forwardable": true,
         "reviewed": true,
@@ -1021,7 +1161,7 @@
       {
         "command": "list-panes",
         "evidence": [
-          "libtmux/src/main/java/io/github/libtmux/Server.java:681"
+          "libtmux/src/main/java/io/github/libtmux/Server.java:680"
         ],
         "scope": "server"
       }
@@ -1030,7 +1170,7 @@
       {
         "command": "list-panes",
         "evidence": [
-          "libtmux/src/main/java/io/github/libtmux/Server.java:1228"
+          "libtmux/src/main/java/io/github/libtmux/Server.java:1227"
         ],
         "scope": "server"
       }
@@ -1039,7 +1179,7 @@
       {
         "command": "display-message",
         "evidence": [
-          "libtmux/src/main/java/io/github/libtmux/Server.java:345"
+          "libtmux/src/main/java/io/github/libtmux/Server.java:344"
         ],
         "scope": null
       }
@@ -1048,7 +1188,7 @@
       {
         "command": "list-sessions",
         "evidence": [
-          "libtmux/src/main/java/io/github/libtmux/Server.java:1121"
+          "libtmux/src/main/java/io/github/libtmux/Server.java:1120"
         ],
         "scope": null
       }
@@ -1059,7 +1199,7 @@
         "evidence": [
           "libtmux/src/main/java/io/github/libtmux/SnapshotCapture.java:163",
           "libtmux/src/main/java/io/github/libtmux/SnapshotCapture.java:103",
-          "libtmux/src/main/java/io/github/libtmux/Server.java:1094"
+          "libtmux/src/main/java/io/github/libtmux/Server.java:1093"
         ],
         "forwardable": true,
         "reviewed": true,
@@ -1070,7 +1210,7 @@
       {
         "command": "source-file",
         "evidence": [
-          "libtmux/src/main/java/io/github/libtmux/Server.java:769"
+          "libtmux/src/main/java/io/github/libtmux/Server.java:768"
         ],
         "scope": null
       }
@@ -1079,7 +1219,7 @@
       {
         "command": "list-windows",
         "evidence": [
-          "libtmux/src/main/java/io/github/libtmux/Server.java:1190"
+          "libtmux/src/main/java/io/github/libtmux/Server.java:1189"
         ],
         "scope": "server"
       }
@@ -1329,7 +1469,7 @@
         "evidence": [
           "libtmux/src/main/java/io/github/libtmux/SplitSpec.java:167",
           "libtmux/src/main/java/io/github/libtmux/SplitSpec.java:164",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:1033",
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:1174",
           "libtmux/src/main/java/io/github/libtmux/Window.java:254"
         ],
         "forwardable": true,

@@ -21,7 +21,7 @@ describe('Clojure JVM facade', () => {
   it('delivers public namespaces, navigation, guides and honest package inventory', () => {
     const model = API_MODELS.clojure
     expect(model).toBeDefined()
-    expect(ownersOf(model!)).toHaveLength(5)
+    expect(ownersOf(model!)).toHaveLength(6)
     expect(API_NAV.clojure?.unplaced).toEqual([])
     expect(sourceGuidesFor('clojure').map((guide) => guide.sourcePath)).toContain('docs/guide/clojure.md')
     const packages = INVENTORY.clojure?.filter((entry) => entry.kind === 'library' || entry.kind === 'companion')

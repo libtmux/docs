@@ -358,395 +358,395 @@
     },
     "java": {
       "repo": "libtmux/libtmux-java",
-      "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+      "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
       "distributions": [
         {
           "name": "io.github.libtmux:libtmux",
-          "version": "0.1.2",
+          "version": "0.1.4",
           "manifest": "libtmux/build.gradle.kts",
           "repo": "libtmux/libtmux-java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f"
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53"
         },
         {
           "name": "io.github.libtmux:libtmux-bom",
-          "version": "0.1.2",
+          "version": "0.1.4",
           "manifest": "libtmux-bom/build.gradle.kts",
           "repo": "libtmux/libtmux-java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f"
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53"
         },
         {
           "name": "io.github.libtmux:libtmux-clojure",
-          "version": "0.1.2",
+          "version": "0.1.4",
           "manifest": "libtmux-clojure/build.gradle.kts",
           "repo": "libtmux/libtmux-java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f"
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53"
         },
         {
           "name": "io.github.libtmux:libtmux-clojure-core-async",
-          "version": "0.1.2",
+          "version": "0.1.4",
           "manifest": "libtmux-clojure-core-async/build.gradle.kts",
           "repo": "libtmux/libtmux-java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f"
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53"
         },
         {
           "name": "io.github.libtmux:libtmux-jackson",
-          "version": "0.1.2",
+          "version": "0.1.4",
           "manifest": "libtmux-jackson/build.gradle.kts",
           "repo": "libtmux/libtmux-java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f"
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53"
         },
         {
           "name": "io.github.libtmux:libtmux-junit5",
-          "version": "0.1.2",
+          "version": "0.1.4",
           "manifest": "libtmux-junit5/build.gradle.kts",
           "repo": "libtmux/libtmux-java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f"
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53"
         },
         {
           "name": "io.github.libtmux:libtmux-kotlin",
-          "version": "0.1.2",
+          "version": "0.1.4",
           "manifest": "libtmux-kotlin/build.gradle.kts",
           "repo": "libtmux/libtmux-java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f"
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53"
         },
         {
           "name": "io.github.libtmux:libtmux-mcp",
-          "version": "0.1.2",
+          "version": "0.1.4",
           "manifest": "libtmux-mcp/build.gradle.kts",
           "repo": "libtmux/libtmux-java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f"
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53"
         },
         {
           "name": "io.github.libtmux:libtmux-scala_3",
-          "version": "0.1.2",
+          "version": "0.1.4",
           "manifest": "libtmux-scala/build.gradle.kts",
           "repo": "libtmux/libtmux-java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f"
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53"
         },
         {
           "name": "io.github.libtmux:libtmux-scala-cats_3",
-          "version": "0.1.2",
+          "version": "0.1.4",
           "manifest": "libtmux-scala-cats/build.gradle.kts",
           "repo": "libtmux/libtmux-java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f"
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53"
         },
         {
           "name": "io.github.libtmux:libtmux-scala-ox_3",
-          "version": "0.1.2",
+          "version": "0.1.4",
           "manifest": "libtmux-scala-ox/build.gradle.kts",
           "repo": "libtmux/libtmux-java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f"
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53"
         },
         {
           "name": "io.github.libtmux:libtmux-workspace",
-          "version": "0.1.2",
+          "version": "0.1.4",
           "manifest": "libtmux-workspace/build.gradle.kts",
           "repo": "libtmux/libtmux-java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f"
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53"
         },
         {
           "name": "io.github.libtmux:libtmux-workspace-cli",
-          "version": "0.1.2",
+          "version": "0.1.4",
           "manifest": "libtmux-workspace-cli/build.gradle.kts",
           "repo": "libtmux/libtmux-java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f"
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53"
         }
       ],
       "units": []
     },
     "clojure": {
       "repo": "libtmux/libtmux-java",
-      "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+      "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
       "wrapper": "java",
       "distributions": [
         {
           "name": "io.github.libtmux:libtmux",
-          "version": "0.1.2",
+          "version": "0.1.4",
           "manifest": "libtmux/build.gradle.kts",
           "repo": "libtmux/libtmux-java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f"
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53"
         },
         {
           "name": "io.github.libtmux:libtmux-bom",
-          "version": "0.1.2",
+          "version": "0.1.4",
           "manifest": "libtmux-bom/build.gradle.kts",
           "repo": "libtmux/libtmux-java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f"
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53"
         },
         {
           "name": "io.github.libtmux:libtmux-clojure",
-          "version": "0.1.2",
+          "version": "0.1.4",
           "manifest": "libtmux-clojure/build.gradle.kts",
           "repo": "libtmux/libtmux-java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f"
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53"
         },
         {
           "name": "io.github.libtmux:libtmux-clojure-core-async",
-          "version": "0.1.2",
+          "version": "0.1.4",
           "manifest": "libtmux-clojure-core-async/build.gradle.kts",
           "repo": "libtmux/libtmux-java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f"
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53"
         },
         {
           "name": "io.github.libtmux:libtmux-jackson",
-          "version": "0.1.2",
+          "version": "0.1.4",
           "manifest": "libtmux-jackson/build.gradle.kts",
           "repo": "libtmux/libtmux-java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f"
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53"
         },
         {
           "name": "io.github.libtmux:libtmux-junit5",
-          "version": "0.1.2",
+          "version": "0.1.4",
           "manifest": "libtmux-junit5/build.gradle.kts",
           "repo": "libtmux/libtmux-java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f"
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53"
         },
         {
           "name": "io.github.libtmux:libtmux-kotlin",
-          "version": "0.1.2",
+          "version": "0.1.4",
           "manifest": "libtmux-kotlin/build.gradle.kts",
           "repo": "libtmux/libtmux-java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f"
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53"
         },
         {
           "name": "io.github.libtmux:libtmux-mcp",
-          "version": "0.1.2",
+          "version": "0.1.4",
           "manifest": "libtmux-mcp/build.gradle.kts",
           "repo": "libtmux/libtmux-java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f"
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53"
         },
         {
           "name": "io.github.libtmux:libtmux-scala_3",
-          "version": "0.1.2",
+          "version": "0.1.4",
           "manifest": "libtmux-scala/build.gradle.kts",
           "repo": "libtmux/libtmux-java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f"
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53"
         },
         {
           "name": "io.github.libtmux:libtmux-scala-cats_3",
-          "version": "0.1.2",
+          "version": "0.1.4",
           "manifest": "libtmux-scala-cats/build.gradle.kts",
           "repo": "libtmux/libtmux-java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f"
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53"
         },
         {
           "name": "io.github.libtmux:libtmux-scala-ox_3",
-          "version": "0.1.2",
+          "version": "0.1.4",
           "manifest": "libtmux-scala-ox/build.gradle.kts",
           "repo": "libtmux/libtmux-java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f"
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53"
         },
         {
           "name": "io.github.libtmux:libtmux-workspace",
-          "version": "0.1.2",
+          "version": "0.1.4",
           "manifest": "libtmux-workspace/build.gradle.kts",
           "repo": "libtmux/libtmux-java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f"
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53"
         },
         {
           "name": "io.github.libtmux:libtmux-workspace-cli",
-          "version": "0.1.2",
+          "version": "0.1.4",
           "manifest": "libtmux-workspace-cli/build.gradle.kts",
           "repo": "libtmux/libtmux-java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f"
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53"
         }
       ],
       "units": []
     },
     "kotlin": {
       "repo": "libtmux/libtmux-java",
-      "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+      "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
       "wrapper": "java",
       "distributions": [
         {
           "name": "io.github.libtmux:libtmux",
-          "version": "0.1.2",
+          "version": "0.1.4",
           "manifest": "libtmux/build.gradle.kts",
           "repo": "libtmux/libtmux-java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f"
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53"
         },
         {
           "name": "io.github.libtmux:libtmux-bom",
-          "version": "0.1.2",
+          "version": "0.1.4",
           "manifest": "libtmux-bom/build.gradle.kts",
           "repo": "libtmux/libtmux-java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f"
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53"
         },
         {
           "name": "io.github.libtmux:libtmux-clojure",
-          "version": "0.1.2",
+          "version": "0.1.4",
           "manifest": "libtmux-clojure/build.gradle.kts",
           "repo": "libtmux/libtmux-java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f"
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53"
         },
         {
           "name": "io.github.libtmux:libtmux-clojure-core-async",
-          "version": "0.1.2",
+          "version": "0.1.4",
           "manifest": "libtmux-clojure-core-async/build.gradle.kts",
           "repo": "libtmux/libtmux-java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f"
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53"
         },
         {
           "name": "io.github.libtmux:libtmux-jackson",
-          "version": "0.1.2",
+          "version": "0.1.4",
           "manifest": "libtmux-jackson/build.gradle.kts",
           "repo": "libtmux/libtmux-java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f"
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53"
         },
         {
           "name": "io.github.libtmux:libtmux-junit5",
-          "version": "0.1.2",
+          "version": "0.1.4",
           "manifest": "libtmux-junit5/build.gradle.kts",
           "repo": "libtmux/libtmux-java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f"
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53"
         },
         {
           "name": "io.github.libtmux:libtmux-kotlin",
-          "version": "0.1.2",
+          "version": "0.1.4",
           "manifest": "libtmux-kotlin/build.gradle.kts",
           "repo": "libtmux/libtmux-java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f"
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53"
         },
         {
           "name": "io.github.libtmux:libtmux-mcp",
-          "version": "0.1.2",
+          "version": "0.1.4",
           "manifest": "libtmux-mcp/build.gradle.kts",
           "repo": "libtmux/libtmux-java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f"
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53"
         },
         {
           "name": "io.github.libtmux:libtmux-scala_3",
-          "version": "0.1.2",
+          "version": "0.1.4",
           "manifest": "libtmux-scala/build.gradle.kts",
           "repo": "libtmux/libtmux-java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f"
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53"
         },
         {
           "name": "io.github.libtmux:libtmux-scala-cats_3",
-          "version": "0.1.2",
+          "version": "0.1.4",
           "manifest": "libtmux-scala-cats/build.gradle.kts",
           "repo": "libtmux/libtmux-java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f"
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53"
         },
         {
           "name": "io.github.libtmux:libtmux-scala-ox_3",
-          "version": "0.1.2",
+          "version": "0.1.4",
           "manifest": "libtmux-scala-ox/build.gradle.kts",
           "repo": "libtmux/libtmux-java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f"
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53"
         },
         {
           "name": "io.github.libtmux:libtmux-workspace",
-          "version": "0.1.2",
+          "version": "0.1.4",
           "manifest": "libtmux-workspace/build.gradle.kts",
           "repo": "libtmux/libtmux-java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f"
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53"
         },
         {
           "name": "io.github.libtmux:libtmux-workspace-cli",
-          "version": "0.1.2",
+          "version": "0.1.4",
           "manifest": "libtmux-workspace-cli/build.gradle.kts",
           "repo": "libtmux/libtmux-java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f"
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53"
         }
       ],
       "units": []
     },
     "scala": {
       "repo": "libtmux/libtmux-java",
-      "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+      "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
       "wrapper": "java",
       "distributions": [
         {
           "name": "io.github.libtmux:libtmux",
-          "version": "0.1.2",
+          "version": "0.1.4",
           "manifest": "libtmux/build.gradle.kts",
           "repo": "libtmux/libtmux-java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f"
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53"
         },
         {
           "name": "io.github.libtmux:libtmux-bom",
-          "version": "0.1.2",
+          "version": "0.1.4",
           "manifest": "libtmux-bom/build.gradle.kts",
           "repo": "libtmux/libtmux-java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f"
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53"
         },
         {
           "name": "io.github.libtmux:libtmux-clojure",
-          "version": "0.1.2",
+          "version": "0.1.4",
           "manifest": "libtmux-clojure/build.gradle.kts",
           "repo": "libtmux/libtmux-java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f"
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53"
         },
         {
           "name": "io.github.libtmux:libtmux-clojure-core-async",
-          "version": "0.1.2",
+          "version": "0.1.4",
           "manifest": "libtmux-clojure-core-async/build.gradle.kts",
           "repo": "libtmux/libtmux-java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f"
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53"
         },
         {
           "name": "io.github.libtmux:libtmux-jackson",
-          "version": "0.1.2",
+          "version": "0.1.4",
           "manifest": "libtmux-jackson/build.gradle.kts",
           "repo": "libtmux/libtmux-java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f"
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53"
         },
         {
           "name": "io.github.libtmux:libtmux-junit5",
-          "version": "0.1.2",
+          "version": "0.1.4",
           "manifest": "libtmux-junit5/build.gradle.kts",
           "repo": "libtmux/libtmux-java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f"
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53"
         },
         {
           "name": "io.github.libtmux:libtmux-kotlin",
-          "version": "0.1.2",
+          "version": "0.1.4",
           "manifest": "libtmux-kotlin/build.gradle.kts",
           "repo": "libtmux/libtmux-java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f"
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53"
         },
         {
           "name": "io.github.libtmux:libtmux-mcp",
-          "version": "0.1.2",
+          "version": "0.1.4",
           "manifest": "libtmux-mcp/build.gradle.kts",
           "repo": "libtmux/libtmux-java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f"
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53"
         },
         {
           "name": "io.github.libtmux:libtmux-scala_3",
-          "version": "0.1.2",
+          "version": "0.1.4",
           "manifest": "libtmux-scala/build.gradle.kts",
           "repo": "libtmux/libtmux-java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f"
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53"
         },
         {
           "name": "io.github.libtmux:libtmux-scala-cats_3",
-          "version": "0.1.2",
+          "version": "0.1.4",
           "manifest": "libtmux-scala-cats/build.gradle.kts",
           "repo": "libtmux/libtmux-java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f"
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53"
         },
         {
           "name": "io.github.libtmux:libtmux-scala-ox_3",
-          "version": "0.1.2",
+          "version": "0.1.4",
           "manifest": "libtmux-scala-ox/build.gradle.kts",
           "repo": "libtmux/libtmux-java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f"
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53"
         },
         {
           "name": "io.github.libtmux:libtmux-workspace",
-          "version": "0.1.2",
+          "version": "0.1.4",
           "manifest": "libtmux-workspace/build.gradle.kts",
           "repo": "libtmux/libtmux-java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f"
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53"
         },
         {
           "name": "io.github.libtmux:libtmux-workspace-cli",
-          "version": "0.1.2",
+          "version": "0.1.4",
           "manifest": "libtmux-workspace-cli/build.gradle.kts",
           "repo": "libtmux/libtmux-java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f"
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53"
         }
       ],
       "units": []

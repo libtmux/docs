@@ -237,7 +237,7 @@ describe('the recorded usage', () => {
     expect(tmuxUsageOf('fsharp', 'LibTmux.FSharp.Server.tryFindPane').map((entry) => entry.command)).toEqual(['display-message'])
     const kotlin = tmuxUsageOf('kotlin', 'io.github.libtmux.kotlin.Server.panes')
     expect(kotlin.find((entry) => entry.command === 'list-panes')!.scopes[0]).toMatchObject({
-      via: { port: 'java', symbol: 'io.github.libtmux.Server.Server.panes', evidence: ['libtmux/src/main/java/io/github/libtmux/Server.java:1228'] },
+      via: { port: 'java', symbol: 'io.github.libtmux.Server.Server.panes', evidence: ['libtmux/src/main/java/io/github/libtmux/Server.java:1227'] },
     })
   })
 
