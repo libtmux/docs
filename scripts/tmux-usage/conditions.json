@@ -32,50 +32,6 @@
       ]
     },
     {
-      "port": "java",
-      "symbol": "io.github.libtmux.Pane.Pane.sendKeys",
-      "command": "list-panes",
-      "scope": "window",
-      "when": "the pane is synchronized",
-      "evidence": [
-        {
-          "at": "libtmux/src/main/java/io/github/libtmux/Pane.java",
-          "has": [
-            "#{pane_synchronized}"
-          ]
-        },
-        {
-          "at": "libtmux/src/main/java/io/github/libtmux/Pane.java",
-          "has": [
-            "server.run("
-          ],
-          "within": "keyRecipients"
-        }
-      ]
-    },
-    {
-      "port": "java",
-      "symbol": "io.github.libtmux.Pane.Pane.sendLiteral",
-      "command": "list-panes",
-      "scope": "window",
-      "when": "the pane is synchronized",
-      "evidence": [
-        {
-          "at": "libtmux/src/main/java/io/github/libtmux/Pane.java",
-          "has": [
-            "#{pane_synchronized}"
-          ]
-        },
-        {
-          "at": "libtmux/src/main/java/io/github/libtmux/Pane.java",
-          "has": [
-            "server.run("
-          ],
-          "within": "keyRecipients"
-        }
-      ]
-    },
-    {
       "port": "swift",
       "symbol": "Server.newSession(named:startDirectory:windowName:width:height:)",
       "command": "resize-window",

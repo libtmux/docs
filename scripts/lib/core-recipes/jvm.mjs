@@ -62,7 +62,8 @@ export function instrumentJvm(source, steps, mark) {
  * libtmux-java's own tmux preamble. Every invocation begins with a guard that
  * fails if the tmux was replaced (`if-shell -F <version is the checked one> ' ' libtmux-stale-version-<id>`), and a
  * command sent once the daemon is known sits in a second guard
- * (`if-shell -F <pid and start time are the checked ones> '<commands>' libtmux-stale-handle-<pid>`). Before its
+ * (`if-shell -F <pid and start time are the checked ones> '<commands>' libtmux-stale-handle-<pid>`), or in a link
+ * guard that holds a pane guard around the commands. Before its
  * first command it asks `tmux -V` and a `run-shell -C` that expands the
  * version, and before each one it asks `display-message` for the daemon's pid,
  * version and start time.
@@ -83,7 +84,11 @@ export const PREAMBLE = {
     if (command[0] !== 'if-shell' || command[1] !== '-F') return undefined
     // Window.select guards with a target of its own: `if-shell -F -t <window> <condition> '<commands>' libtmux-stale-winlink-<pid>-<id>`.
     const rest = command[2] === '-t' ? command.slice(4) : command.slice(2)
-    return rest.length === 3 && rest[0].includes('#{pid}') ? splitCommandLine(rest[1]) : undefined
+    if (rest.length !== 3 || !rest[0].includes('#{pid}')) return undefined
+    const inside = splitCommandLine(rest[1])
+    // Pane.splitAtLink checks the pane inside its link guard: `if-shell -F -t <pane> <window check> '<commands>' libtmux-stale-link-<pid>-<window>-<pane>`.
+    const pane = inside.length === 7 && inside[0] === 'if-shell' && inside[1] === '-F' && inside[2] === '-t' && inside[6].startsWith('libtmux-stale-link-')
+    return pane ? splitCommandLine(inside[5]) : inside
   },
   probe: ({ flags, commands }) => (commands.length === 0 && flags.includes('-V')) || (commands.length > 0 && commands.every((command) => (command[0] === 'run-shell' && command.some((word) => word.startsWith('libtmux-version-'))) || (command[0] === 'display-message' && command.some((word) => word.startsWith('#{pid}') && word.includes('#{version}'))))),
 }

@@ -78,6 +78,23 @@ describe('the build\'s dangling report', () => {
     expect(names(own)).toEqual(['libtmux.core/missing!', 'io.github.libtmux/missing-package', 'libtmux.docs.unknown'])
   })
 
+  it('links the Java type, spec namespace and datafy var that the libtmux-clojure 0.1.4 guides name', async () => {
+    const own = join(directory, 'clojure-guides.jsonl')
+    vi.stubEnv('LIBTMUX_DOCS_DANGLING_REPORT', own)
+    vi.stubEnv('LIBTMUX_DOCS_PORT', 'clojure')
+    const text = [
+      'For structural control notifications (`:session-renamed`, `:window-added`,\n`:layout-changed`, and other `Notification` subtypes), use\n`control/subscribe-events!` instead of `control/subscribe!`.',
+      '- `libtmux.spec` — optional zero-dependency `clojure.spec.alpha`\n  specs and `instrument`/`unstrument` helpers.',
+      'Every decoded `:event` map carries `:event/type` (matching each sealed Java\n`Notification` subtype) and `:event/value` (always present, `nil` when absent;\n`:window/layout-format` is `:json` or `:classic` for layout notifications). `clojure.datafy/datafy` delegates `ControlEvent`\ndirectly to `data/from-control-event`.',
+    ].join('\n\n')
+    const rendered = await (await processor).render(text, { frontmatter: { port: 'clojure' } })
+    expect(names(own)).toEqual([])
+    // The sealed interface, not the ControlProtocol record of the same name.
+    expect(rendered.code).toContain('href="/java/latest/reference/io-github-libtmux-control-notification-notification/"')
+    expect(rendered.code).toContain('href="https://clojure.github.io/spec.alpha/clojure.spec.alpha-api.html"')
+    expect(rendered.code).toContain('href="https://clojure.github.io/clojure/clojure.datafy-api.html#clojure.datafy/datafy"')
+  })
+
   it('keeps shared tmux prose out of a selected Clojure build report', async () => {
     const own = join(directory, 'clojure-native.jsonl')
     vi.stubEnv('LIBTMUX_DOCS_DANGLING_REPORT', own)

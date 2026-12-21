@@ -57,6 +57,7 @@ describe('what the verifier reads from a page', () => {
     expect(terminalSymbol('java', 'java.util.concurrent.Flow.Publisher')).toBe('Publisher')
     expect(terminalSymbol('csharp', 'int')).toBe('Int32')
     expect(terminalSymbol('elixir', 'Enum.member?/2')).toBe('member?')
+    expect(terminalSymbol('clojure', 'clojure.datafy/datafy')).toBe('datafy')
     expect(terminalSymbol('ts', 'ReadonlyMap')).toBe('Map')
     expect(terminalSymbol('powershell', 'Get-Member')).toBe('Get-Member')
     expect(slugSymbol('https://doc.rust-lang.org/std/vec/struct.Vec.html')).toBe('Vec')
@@ -90,6 +91,8 @@ describe('what the verifier reads from a page', () => {
     expect(path('https://elixir.hexdocs.pm/Enum.html#member?/2')).toEqual(['Enum', 'member?'])
     expect(path('https://gofastmcp.com/docs/python-sdk/fastmcp-server-server#fastmcp')).toEqual(['fastmcp', 'server', 'server', 'fastmcp'])
     expect(addressOf('https://elixir.hexdocs.pm/Enum.html#member?/2')?.arity).toBe('2')
+    expect(path('https://clojure.github.io/clojure/clojure.datafy-api.html#clojure.datafy/datafy')).toEqual(['clojure', 'datafy', 'datafy'])
+    expect(path('https://clojure.github.io/spec.alpha/clojure.spec.alpha-api.html')).toEqual(['clojure', 'spec', 'alpha'])
     expect(path('https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/Flow.Subscription.html#request(long)')?.slice(-8)).toEqual(['java', 'base', 'java', 'util', 'concurrent', 'Flow', 'Subscription', 'request'])
     expect(path('https://www.scala-lang.org/api/3.x/scala/util/Using$.html#resource-fffffb81')).toEqual(['api', '3', 'x', 'scala', 'util', 'Using', 'resource'])
     expect(path('https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1')).toEqual(['system', 'collections', 'generic', 'ienumerable'])
@@ -97,6 +100,7 @@ describe('what the verifier reads from a page', () => {
     // A fragment that is a heading names no entry, and a host with no symbol address has none to read.
     expect(addressOf('https://docs.python.org/3/glossary.html#term-generator')?.fragment).toBe('heading')
     expect(addressOf('https://elixir.hexdocs.pm/typespecs.html#basic-types')?.fragment).toBe('heading')
+    expect(addressOf('https://clojure.github.io/clojure/clojure.datafy-api.html#overview')?.fragment).toBe('heading')
     expect(addressOf('https://en.cppreference.com/cpp/container/vector')).toBeUndefined()
     expect(addressOf('https://www.lua.org/manual/5.4/manual.html#2.1')).toBeUndefined()
   })
@@ -115,6 +119,11 @@ describe('what the verifier reads from a page', () => {
     expect(mismatch(['System', 'Threading', 'Timer'], addressOf('https://learn.microsoft.com/dotnet/api/system.timers.timer')!)).toBe('owner')
     expect(mismatch(['System', 'Threading', 'Timer'], addressOf('https://learn.microsoft.com/dotnet/api/system.threading.timer')!)).toBeUndefined()
     expect(mismatch(['errors', 'Join'], addressOf('https://pkg.go.dev/strings#Join')!)).toBe('owner')
+    // A Clojure var is written after its namespace and a slash, as autodoc anchors it.
+    const datafy = addressOf('https://clojure.github.io/clojure/clojure.datafy-api.html#clojure.datafy/datafy')!
+    expect(mismatch(addressSegments('clojure', 'clojure.datafy/datafy'), datafy)).toBeUndefined()
+    expect(mismatch(addressSegments('clojure', 'clojure.datafy/nav'), datafy)).toBe('symbol')
+    expect(mismatch(addressSegments('clojure', 'clojure.core.protocols/datafy'), datafy)).toBe('owner')
   })
 
   it('writes a name as its address would: aliases applied, the root marker and an operand count off', () => {
@@ -477,6 +486,18 @@ describe('what a page says it is', () => {
     const url = 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Process.html'
     expect(pageIdentity(url, page)).toMatchObject({ kind: 'type', path: ['java', 'lang', 'Process'] })
     expect(pageIdentity(`${url}#waitFor(long,java.util.concurrent.TimeUnit)`, page)).toMatchObject({ kind: 'member', path: ['java', 'lang', 'Process', 'waitFor'], params: ['long', 'TimeUnit'] })
+  })
+
+  it('reads the package from the breadcrumb of newer javadoc, after a module', () => {
+    const header = '<h1 title="Annotation Interface Nullable" class="title">Annotation Interface Nullable</h1>'
+    const crumbs = (items: string) => `<html><head><title>Nullable</title></head><body><nav><div class="sub-nav"><ol class="sub-nav-list">${items}</ol></div></nav><main>${header}</main></body></html>`
+    const url = 'https://javadoc.io/static/org.jspecify/jspecify/1.0.1/org/jspecify/annotations/Nullable.html'
+    const plain = readPage(crumbs('<li><a href="package-summary.html">org.jspecify.annotations</a></li><li><a href="Nullable.html" class="current-selection">Nullable</a></li>'))
+    expect(pageIdentity(url, plain)).toMatchObject({ via: 'javadoc', declared: 'annotation interface', kind: 'type', path: ['org', 'jspecify', 'annotations', 'Nullable'] })
+    const modular = readPage(crumbs('<li><a href="../../module-summary.html">org.jspecify</a></li><li><a href="package-summary.html">org.jspecify.annotations</a></li>'))
+    expect(pageIdentity(url, modular)).toMatchObject({ path: ['org', 'jspecify', 'annotations', 'Nullable'] })
+    // A breadcrumb with no package link names no package, and the page declares nothing.
+    expect(pageIdentity(url, readPage(crumbs('<li><a href="Nullable.html">Nullable</a></li>')))).toMatchObject({ kind: 'other', declared: 'page' })
   })
 
   it('reads a page of a host it knows, that declares nothing, as no symbol', () => {

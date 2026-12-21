@@ -20,6 +20,7 @@ const EC_ALIASES: Record<string, string> = {
   'c#': 'csharp',
   cs: 'csharp',
   sbt: 'scala',
+  edn: 'clojure',
   ml: 'ocaml',
   ex: 'elixir',
   exs: 'elixir',

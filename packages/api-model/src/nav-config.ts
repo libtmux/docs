@@ -1022,6 +1022,8 @@ const LANGUAGE_PLACEMENTS: Record<string, Record<string, string[]>> = {
     server: ['libtmux.core'],
     snapshots: ['libtmux.data'],
     async: ['libtmux.async', 'libtmux.core-async'],
+    // Specs that a program requires in development or tests to check shapes and instrument calls.
+    testing: ['libtmux.spec'],
   },
   kotlin: {
     commands: ['Batch', 'ExecutionPolicy', 'MessageLog', 'Prompt', 'Shell', 'retryIfSafe'].map((name) => `io.github.libtmux.kotlin.${name}`),

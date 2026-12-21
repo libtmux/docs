@@ -73,7 +73,7 @@ export const RECIPES = {
     port: 'kotlin',
     file: 'src/main/kotlin/Main.kt',
     mainClass: 'MainKt',
-    version: '0.1.2',
+    version: '0.1.4',
     modules: ['libtmux', 'libtmux-kotlin'],
     helpers: [{ file: 'src/main/kotlin/DocsMark.kt', source: KOTLIN_HELPER }],
     // In the order the calls run. `session.activeWindow`, `.activePane`, `Pane.window` and `Window.session` are pure reads of a capture: no tmux command is sent for them.

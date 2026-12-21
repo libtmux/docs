@@ -134,6 +134,9 @@ const FIXED = '/tmp/libtmux-java-dev'
 /** The other files the page shows beside the program. */
 let files
 
+/** The release the displayed `deps.edn` names; the checkout is published under it. */
+const VERSION = '0.1.4'
+
 export const RECIPES = {
   'typed-graph': {
     capability: 'typed-graph',
@@ -167,16 +170,17 @@ export const RECIPES = {
     command: (dir) => ['unshare', '--user', '--map-current-user', '--keep-caps', '--mount', 'sh', '-c', 'S=$1 && mkdir -p "$S/tmp/${S##*/}" && mount --bind "$S" "$S/tmp/${S##*/}" && mount --rbind "$S/tmp" /tmp && exec "$2"', 'sh', join(dir, '..'), join(dir, 'program')],
     toolchain: () => ({ java: /version "([^"]+)"/.exec(spawnSync('java', ['-version'], { encoding: 'utf8' }).stderr)?.[1] ?? 'unknown', clojure: execFileSync('clojure', ['--version'], { encoding: 'utf8' }).replace(/^Clojure CLI version /, '').trim() }),
     /**
-     * Publish the library and its Clojure layer from the checkout to a Maven repository under the sandbox, as the
-     * page's own command does, then write the displayed project and the marked one, each with a copy of that
-     * repository (the page's `deps.edn` names it `m2`), and fetch the program's other dependencies.
+     * Publish the library and its Clojure layer from the checkout, as the release the page's `deps.edn` names, to a
+     * Maven repository under the sandbox, so the recording runs the checkout and not a download. Then write the
+     * displayed project and the marked one, each with a copy of that repository (the page's `deps.edn` names it
+     * `m2`), and fetch the program's other dependencies.
      */
     build({ sandbox, checkout, code, marked, helpers }) {
       const repository = join(sandbox, 'published')
       mkdirSync(repository, { recursive: true })
       mkdirSync(join(sandbox, 'tmp'), { recursive: true })
       fastShim(sandbox)
-      execFileSync(join(checkout, 'gradlew'), ['--no-daemon', '--console=plain', '--max-workers=1', '-Pkotlin.compiler.execution.strategy=in-process', `-Dmaven.repo.local=${repository}`, ':libtmux:publishToMavenLocal', ':libtmux-clojure:publishToMavenLocal'], { cwd: checkout, stdio: ['ignore', 'inherit', 'inherit'] })
+      execFileSync(join(checkout, 'gradlew'), ['--no-daemon', '--console=plain', '--max-workers=1', '-Pkotlin.compiler.execution.strategy=in-process', `-PlibtmuxVersion=${VERSION}`, `-Dmaven.repo.local=${repository}`, ':libtmux:publishToMavenLocal', ':libtmux-clojure:publishToMavenLocal'], { cwd: checkout, stdio: ['ignore', 'inherit', 'inherit'] })
       for (const [dir, source] of [['exact', code], ['marked', marked]]) {
         const project = join(sandbox, dir)
         mkdirSync(project, { recursive: true })

@@ -332,7 +332,7 @@ describe('major tmux object domains', () => {
     else if (port === 'haskell') expect(owners.map((owner) => owner.name))
       .toEqual(expect.arrayContaining(['LibTmux.Id', 'LibTmux.Value', 'LibTmux.Version', 'IdError']))
     else if (port === 'clojure') expect(owners.map((owner) => owner.name).sort())
-      .toEqual(['libtmux.async', 'libtmux.control', 'libtmux.core', 'libtmux.core-async', 'libtmux.data'])
+      .toEqual(['libtmux.async', 'libtmux.control', 'libtmux.core', 'libtmux.core-async', 'libtmux.data', 'libtmux.spec'])
     else if (port === 'erlang') expect(owners.map((owner) => owner.name)).toEqual(expect.arrayContaining(['tmux_server', 'tmux_snapshot']))
     else expect(owners.some((owner) => (owner.publicId ?? owner.id) === primaryServerId(port)), port).toBe(true)
     for (const owner of owners) {

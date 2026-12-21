@@ -684,6 +684,15 @@ describe('Clojure recipe', () => {
     expect(helper).toContain('(System/exit 70)')
     expect(helper).toContain("(wrap #'libtmux.core/kill-server! [[\"kill-server\" (fn [result _args] nil)]])")
   })
+
+  it('takes split-pane!\'s command out of both guards of Pane.splitAtLink, and leaves a pane guard alone without the link guard', () => {
+    // As libtmux-java's CommandStrings.stringify writes a command into its guard.
+    const stringify = (words: string[]) => words.map((word) => `'${word.replaceAll("'", "'\\''")}'`).join(' ')
+    const pane = ['if-shell', '-F', '-t', '%0', '#{==:#{window_id},@0}', stringify(['split-window', '-t', '%0', '-P']), 'libtmux-stale-link-7-@0-%0']
+    const link = ['if-shell', '-F', '-t', '$0:0', '#{&&:#{==:#{pid},7},#{==:#{window_id},@0}}', stringify(pane), 'libtmux-stale-link-7-@0-%0']
+    expect(recipe.unwrap(link)).toEqual(['split-window', '-t', '%0', '-P'])
+    expect(recipe.unwrap(pane)).toBeUndefined()
+  })
 })
 
 describe('the Clojure recording of the landing page program', () => {
