@@ -95,7 +95,8 @@ describe('key lists', () => {
 describe('key vocabulary', () => {
   it.each([
     ['bound to ‘', '’ by default'], ['the ‘', '’ key followed by'], ['press `', '` to quit'], ['', ' keys, which'],
-    ['Pressing ', ' exits'],
+    ['Pressing ', ' exits'], ['press “', '” to submit'], ['the “', '” key submits'],
+    ['press”', '” to submit'], ['press’', '’ to submit'],
   ])('finds a cue in %j and %j', (before, after) => {
     expect(hasKeyCue(before, after)).toBe(true)
   })

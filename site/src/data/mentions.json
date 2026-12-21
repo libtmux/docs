@@ -863,13 +863,6 @@
   },
   {
    "port": "csharp",
-   "symbol": "LibTmux.SendKeysRequest.Enter",
-   "page": "/csharp/latest/topics/pane-interaction/",
-   "title": "Pane interaction",
-   "section": "topics"
-  },
-  {
-   "port": "csharp",
    "symbol": "LibTmux.SendKeysRequest.Literal",
    "page": "/csharp/latest/topics/pane-interaction/",
    "title": "Pane interaction",
