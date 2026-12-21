@@ -32,7 +32,7 @@ export default defineEcConfig({
   },
   plugins: [shellPrompt(), copyReadiness(), codeFrame()],
   shiki: { langs: [tmuxUsage, ...bash, tmuxShell, tmuxConfig, properties, ...haskell, ...fileGrammars],
-    langAlias: { sbt: 'scala', tmux: 'tmux-config', properties: properties.name } },
+    langAlias: { sbt: 'scala', edn: 'clojure', tmux: 'tmux-config', properties: properties.name } },
   useDarkModeMediaQuery: false,
   themeCssSelector: (theme) =>
     theme.name === 'github-light'

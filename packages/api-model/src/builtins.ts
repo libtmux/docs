@@ -582,6 +582,8 @@ export const BUILTINS: Record<string, Record<string, string>> = {
     // The runtime declaration identifies the Java class; core.async names the library.
     ExceptionInfo: 'https://github.com/clojure/clojure/blob/clojure-1.12.6/src/jvm/clojure/lang/ExceptionInfo.java',
     'core.async': 'https://github.com/clojure/core.async',
+    'clojure.spec.alpha': 'https://clojure.github.io/spec.alpha/clojure.spec.alpha-api.html',
+    'clojure.datafy/datafy': 'https://clojure.github.io/clojure/clojure.datafy-api.html#clojure.datafy/datafy',
   },
   ruby: Object.fromEntries([
     'ArgumentError', 'Array', 'Enumerable', 'Enumerator', 'Exception', 'Float', 'Hash',

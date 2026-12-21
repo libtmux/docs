@@ -63,6 +63,66 @@
       ]
     },
     {
+      "url": "https://central.sonatype.com/artifact/io.github.libtmux/libtmux-clojure",
+      "kinds": [
+        "package"
+      ],
+      "host": "maven-central",
+      "ok": true,
+      "status": 200,
+      "requested": "https://repo1.maven.org/maven2/io/github/libtmux/libtmux-clojure/maven-metadata.xml",
+      "identity": "io.github.libtmux:libtmux-clojure",
+      "version": "0.1.4",
+      "repository": "libtmux/libtmux-java",
+      "pageStatus": 200,
+      "versionChecks": [
+        {
+          "version": "0.1.4",
+          "source": "libtmux/libtmux-java:libtmux-clojure/build.gradle.kts",
+          "ports": [
+            "java",
+            "clojure"
+          ],
+          "check": "confirmed"
+        }
+      ],
+      "checkedAt": "2026-12-21",
+      "entries": [
+        "java:libtmux-clojure",
+        "clojure:libtmux-clojure"
+      ]
+    },
+    {
+      "url": "https://central.sonatype.com/artifact/io.github.libtmux/libtmux-clojure-core-async",
+      "kinds": [
+        "package"
+      ],
+      "host": "maven-central",
+      "ok": true,
+      "status": 200,
+      "requested": "https://repo1.maven.org/maven2/io/github/libtmux/libtmux-clojure-core-async/maven-metadata.xml",
+      "identity": "io.github.libtmux:libtmux-clojure-core-async",
+      "version": "0.1.4",
+      "repository": "libtmux/libtmux-java",
+      "pageStatus": 200,
+      "versionChecks": [
+        {
+          "version": "0.1.4",
+          "source": "libtmux/libtmux-java:libtmux-clojure-core-async/build.gradle.kts",
+          "ports": [
+            "java",
+            "clojure"
+          ],
+          "check": "confirmed"
+        }
+      ],
+      "checkedAt": "2026-12-21",
+      "entries": [
+        "java:libtmux-clojure-core-async",
+        "clojure:libtmux-clojure-core-async"
+      ]
+    },
+    {
       "url": "https://central.sonatype.com/artifact/io.github.libtmux/libtmux-jackson",
       "kinds": [
         "package"
@@ -1303,6 +1363,8 @@
       ],
       "checkedAt": "2026-12-21",
       "entries": [
+        "java:libtmux-clojure",
+        "clojure:libtmux-clojure",
         "clojure:core-source"
       ]
     },
@@ -1324,6 +1386,8 @@
       ],
       "checkedAt": "2026-12-21",
       "entries": [
+        "java:libtmux-clojure-core-async",
+        "clojure:libtmux-clojure-core-async",
         "clojure:adapter-source"
       ]
     },

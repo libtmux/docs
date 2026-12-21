@@ -9,9 +9,9 @@ sidebar:
 ---
 
 The [quickstart](../) creates a session, renames and splits its window, sends a
-shell command, and prints the captured graph and output. Its setup installs
-the documented source into an isolated Maven repository. Every view closes
-its client and stops the server it created.
+shell command, and prints the captured graph and output. The Clojure CLI
+downloads `libtmux-clojure` from Maven Central into the project's own Maven
+repository. Every view closes its client and stops the server it created.
 
 The repository tests thirteen complete programs. Each one is shown, with its
 imports, Tools.deps setup and expected output, on the API reference page named

@@ -722,8 +722,8 @@
   "clojure": {
     "lang": "clojure",
     "sourceRepository": "libtmux/libtmux-java",
-    "sourceRevision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
-    "sourceTree": "b48616cc996635595807ce10eb1ecb2c397265bb",
+    "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
+    "sourceTree": "afe7e182bc4c523ee95fb373c9378baae23c45fc",
     "program": "quickstart.clj",
     "excerpt": {
       "startLine": 1,
@@ -740,12 +740,11 @@
       {
         "name": "deps.edn",
         "lang": "clojure",
-        "code": "{:paths [\".\"]\n :mvn/local-repo \"m2\"\n :deps {org.clojure/clojure {:mvn/version \"1.12.6\"}\n        io.github.libtmux/libtmux-clojure {:mvn/version \"0.1.2-SNAPSHOT\"}}}\n"
+        "code": "{:paths [\".\"]\n :mvn/local-repo \"m2\"\n :deps {org.clojure/clojure {:mvn/version \"1.12.8\"}\n        io.github.libtmux/libtmux-clojure {:mvn/version \"0.1.4\"}}}\n"
       }
     ],
-    "prerequisites": "JDK 25 or newer, Clojure CLI 1.12, Git, tmux 3.3a or newer, /bin/sh and /bin/cat on Linux or macOS. The Clojure artifacts are unpublished; install the pinned source into the isolated Maven repository first.",
+    "prerequisites": "JDK 25 or newer, Clojure CLI 1.12, tmux 3.3a or newer, /bin/sh and /bin/cat on Linux or macOS. The Clojure CLI downloads libtmux-clojure 0.1.4 from Maven Central into the project's m2 directory.",
     "commands": [
-      "git clone \\\n  --branch master \\\n  --single-branch \\\n  https://github.com/libtmux/libtmux-java libtmux-source && \\\n  git -C libtmux-source checkout --detach 3e49ab7c45af49f3e4af20b44160807cee83445f && \\\n  (cd libtmux-source && ./gradlew \\\n    :libtmux:publishToMavenLocal \\\n    :libtmux-clojure:publishToMavenLocal \\\n    --max-workers=1 \\\n    --console=plain \\\n    \"-Dmaven.repo.local=$PWD/../m2\")",
       "clojure -J-Dclojure.main.report=stderr -M quickstart.clj"
     ],
     "expectedOutput": "session demo\n  window editor: 2 panes\n  window logs: 1 panes\noutput=hello from Clojure\n",

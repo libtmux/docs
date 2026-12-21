@@ -159,11 +159,10 @@
       "tag": "v0.1.4"
     },
     "clojure": {
-      "status": "unpublished",
-      "version": null,
-      "release": null,
-      "tag": "v0.1.2",
-      "maturity": "unreleased"
+      "status": "release",
+      "version": "0.1.4",
+      "release": "0.1.4",
+      "tag": "v0.1.4"
     },
     "kotlin": {
       "status": "release",
