@@ -294,6 +294,30 @@ gate to notice:
 $ node site/scripts/check-dev.mjs --folder-tab
 ```
 
+A Core player's step beads sit on the border at the code's start. The player
+rail gate reads the landing page and the Go Core Library page at 390 and 1440
+pixels, on a fine pointer in light and dark and on a coarse pointer in light,
+in the page, in full screen and expanded. It measures every bead and pill on
+screen at rest, with a bead lit, with that bead under a fine pointer and with
+keyboard focus, and with a shared-line pill lit. Each one's painted centre
+must be within half a pixel of the painted border, its paint must end before
+the code's first character and its ink, and its middle must be level with its
+line's. No line of the program may wrap. The code's first character must start
+12 pixels, the frame's standard padding, inside the border, and full screen
+and expanded must put the border, the lit bead and the code in the same place.
+Each marker's target must be at least 24 pixels wide on a fine pointer and 44
+on a coarse one, no two targets may overlap, the outermost and innermost
+pixels of each target must return its marker, and no ancestor may clip a
+target or a marker. The gate does not measure contrast or the focus ring. The
+gate ends with the faults it holds against, such as a padding that moves the
+code off the border, the code pushed further in, a wider pill, every bead but
+the lit one moved, a card that clips, program lines that wrap and a
+full-screen column without its border, and fails unless it names each one:
+
+```console
+$ node site/scripts/check-dev.mjs --player-rail
+```
+
 A Workspace Manager or MCP page reports its status in a dismissible bar under
 the header, beside the release bar, and never as an admonition in the article.
 The product notice gate reads the bar on an OCaml, Java, Rust and Python page for

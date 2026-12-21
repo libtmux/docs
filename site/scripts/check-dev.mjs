@@ -22,6 +22,7 @@ import { checkHomeExampleOptions } from './check-home-example-options.mjs'
 import { checkDevSample, checkRowPermalinks } from './check-dev-sample.mjs'
 import { checkFolderTab, checkFolderTabPages, checkDeclarationControlAlignment, checkDeclarationControlsLevel, checkMemberBodyInsets, checkNativeSignatureGeometry, checkNativeSignatureLinks } from './check-native-layout.mjs'
 import { checkBadgeCentring, checkMentionDensity, checkUsageChips } from './check-badge-centring.mjs'
+import { checkPlayerRail } from './check-player-rail.mjs'
 import { checkBlockLinksUndecorated, checkKindBadgeLinks, checkKindBadgeLinksFail, checkExternalLinkFirstPaint, checkRequiredAppearance, checkTmuxReferencePreviews, checkTmuxReferencePreviewsFail, checkWebAnalytics, checkWebAnalyticsTransitions } from './check-page-readiness.mjs'
 import { checkTypeParameters } from './check-type-parameters.mjs'
 import { checkTmuxKeys, TMUX_KEY_PAGES } from './check-tmux-keys.mjs'
@@ -47,6 +48,7 @@ const statusBadgesOnly = process.argv.includes('--status-badges')
 const productNoticeOnly = process.argv.includes('--product-notice')
 const badgeCentringOnly = process.argv.includes('--badge-centring')
 const folderTabOnly = process.argv.includes('--folder-tab')
+const playerRailOnly = process.argv.includes('--player-rail')
 const referencePreviewsOnly = process.argv.includes('--reference-previews')
 const homeLauncherOnly = process.argv.includes('--home-launcher')
 const homeControlsOnly = process.argv.includes('--home-controls')
@@ -854,7 +856,7 @@ async function checkReferenceAndHeroes(browser, base) {
 try {
   // Compile the initial pages during setup; navigation assertions measure
   // the running app. The outer loop still budgets this initial compilation.
-  const firstPage = homeLauncherOnly || homeControlsOnly ? '/'
+  const firstPage = homeLauncherOnly || homeControlsOnly || playerRailOnly ? '/'
     : sidebarDemoOnly ? '/demo/sidebar/'
     : guideRedirectOnly ? '/ruby/latest/guides/overview/'
     : keywordHelpOnly ? '/kotlin/latest/reference/io-github-libtmux-kotlin-withserver/'
@@ -866,7 +868,7 @@ try {
     : documentationNavigationOnly || headerMenuSectionsOnly || statusBadgesOnly ? '/py/latest/' : apiSignaturesOnly ? '/api-signature-probe/'
     : apiNavigationOnly ? '/lua/latest/reference/libtmux-server/'
     : typeParametersOnly ? '/ts/latest/reference/selection-selection-where/' : '/tmux/concepts/server-session-window-pane/'
-  const fullRun = ![homeLauncherOnly, homeControlsOnly, keywordHelpOnly, apiSignaturesOnly, referenceLayoutOnly, globalHeaderOnly, headerMenuSectionsOnly, statusBadgesOnly, productNoticeOnly, badgeCentringOnly, folderTabOnly, referencePreviewsOnly,
+  const fullRun = ![homeLauncherOnly, homeControlsOnly, keywordHelpOnly, apiSignaturesOnly, referenceLayoutOnly, globalHeaderOnly, headerMenuSectionsOnly, statusBadgesOnly, productNoticeOnly, badgeCentringOnly, folderTabOnly, playerRailOnly, referencePreviewsOnly,
     referencePreferencesOnly, documentationNavigationOnly, guideRedirectOnly, sidebarDemoOnly, apiNavigationOnly, apiAnchorsOnly, typeParametersOnly, permalinkRevealOnly, requiredAppearanceOnly].some(Boolean)
   const selectedTaskNames = new Set(shardSpec
     ? CHECK_SHARD_NAMES.filter((_, idx) => idx % shardSpec.total === shardSpec.index - 1)
@@ -938,6 +940,8 @@ try {
     await checkUsageChips(browser, base)
   } else if (folderTabOnly) {
     await retryReload(() => checkFolderTabPages(browser, base))
+  } else if (playerRailOnly) {
+    await retryReload(() => checkPlayerRail(browser, base))
   } else if (referencePreviewsOnly) {
     await retryReload(() => checkTmuxReferencePreviews(browser, base, { served: servedBuild(base) }))
     await checkTmuxReferencePreviewsFail(browser, base)
@@ -1339,6 +1343,7 @@ try {
         .then(() => checkMentionDensity(browser, base))
         .then(() => checkUsageChips(browser, base))
         .then(() => retryReload(() => checkFolderTabPages(browser, base)))
+        .then(() => retryReload(() => checkPlayerRail(browser, base)))
         .then(() => retryReload(() => checkBlockLinksUndecorated(browser, base))),
       'previews-and-status': () => retryReload(() => checkTmuxReferencePreviews(browser, base, { served: servedBuild(base) }))
         .then(() => checkTmuxReferencePreviewsFail(browser, base))
