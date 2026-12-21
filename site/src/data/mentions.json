@@ -11790,6 +11790,27 @@
   },
   {
    "port": "java",
+   "symbol": "io.github.libtmux.control.PaneOutput.PaneOutput.bytes",
+   "page": "/scala/latest/guides/streaming/",
+   "title": "Streaming",
+   "section": "guides"
+  },
+  {
+   "port": "java",
+   "symbol": "io.github.libtmux.control.PaneOutput.PaneOutput.data",
+   "page": "/scala/latest/guides/streaming/",
+   "title": "Streaming",
+   "section": "guides"
+  },
+  {
+   "port": "java",
+   "symbol": "io.github.libtmux.control.PaneOutputDecoder.PaneOutputDecoder",
+   "page": "/scala/latest/guides/streaming/",
+   "title": "Streaming",
+   "section": "guides"
+  },
+  {
+   "port": "java",
    "symbol": "io.github.libtmux.exception.CardinalityException.CardinalityException",
    "page": "/kotlin/latest/guides/getting-started/",
    "title": "Getting started",
@@ -25706,6 +25727,13 @@
   },
   {
    "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.cats.Observation.UnknownCause.reason",
+   "page": "/scala/latest/guides/streaming/",
+   "title": "Streaming",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
    "symbol": "io.github.libtmux.scaladsl.cats.Observation.value",
    "page": "/scala/latest/guides/streaming/",
    "title": "Streaming",
@@ -27957,7 +27985,7 @@
    "port": "java",
    "text": "libtmux.filter/1",
    "page": "/scala/latest/guides/query/",
-   "line": 119,
+   "line": 138,
    "why": "not defined in the stated port"
   },
   {
