@@ -1,6 +1,6 @@
 ---
 title: "Use the Java workspace builder"
-description: "Use the in-development Java workspace builder from application code."
+description: "Use the Java workspace builder from application code."
 port: java
 product: workspace
 sidebar:
@@ -10,17 +10,17 @@ sidebar:
 tableOfContents: true
 ---
 
-Add the workspace module to a Java 21 project. The BOM selects compatible
+Add the workspace module to a Java 25 project. The BOM selects compatible
 libtmux modules:
 
 ```kotlin title="build.gradle.kts"
 dependencies {
-    implementation(platform("io.github.libtmux:libtmux-bom:0.1.0"))
+    implementation(platform("io.github.libtmux:libtmux-bom:0.1.4"))
     implementation("io.github.libtmux:libtmux-workspace")
 }
 ```
 
-Install tmux on the host before running the builder.
+Install tmux 3.3a or newer on the host before running the builder.
 
 ## Create and inspect
 
@@ -74,4 +74,4 @@ it does not serve as workspace removal.
 If construction fails, inspect the exception and its suppressed cleanup
 failures. [Topics](../topics/) describes the builder's cleanup scope.
 
-[Dependency and workspace usage](https://github.com/libtmux/libtmux-java/blob/4f057d367a25dee818d70876fa283fc503a3a7eb/libtmux-workspace/README.md); [Server lifetime API](https://github.com/libtmux/libtmux-java/blob/4f057d367a25dee818d70876fa283fc503a3a7eb/libtmux/src/main/java/io/github/libtmux/Server.java).
+[Dependency and workspace usage](https://github.com/libtmux/libtmux-java/blob/18c36e274cf3aba0ddd32e7512341070180c8c53/libtmux-workspace/README.md); [Server lifetime API](https://github.com/libtmux/libtmux-java/blob/18c36e274cf3aba0ddd32e7512341070180c8c53/libtmux/src/main/java/io/github/libtmux/Server.java).

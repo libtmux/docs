@@ -18,10 +18,19 @@ The same selection controls tool listing and invocation.
 `LIBTMUX_EXCLUDE_TOOLS` removes them last. An empty set selects none.
 Unknown names and empty list elements fail startup.
 
-Without a socket selector, the launcher uses `libtmux-mcp`. If it creates
-that daemon with the shipped minimal configuration, all four sets are
-enabled by default. Existing or explicitly selected daemons omit teardown
-from the default.
+Without `LIBTMUX_TOOLSETS`, the launcher serves `inspect`, `manage`, and
+`execute`. To serve `teardown` tools as well, set
+`LIBTMUX_TOOLSETS=inspect,manage,execute,teardown`, or name the ones you need
+in `LIBTMUX_TOOLS`.
+
+The launcher selects its socket as
+[Choose the tmux server](../guides/#choose-the-tmux-server) describes. With no
+socket set, it passes tmux no socket flag; tmux then uses the server in `TMUX`
+when the launcher runs in a pane, and its default socket otherwise. The
+launcher itself starts no server. `create_session`, in the default `execute`
+toolset, starts one when none answers on the socket. That server reads the
+file `LIBTMUX_TMUX_CONFIG` names when the variable is set, and keeps running
+after the launcher exits.
 
 The static `tmux://capabilities` resource reports the effective surface
 and its provenance. Toolsets configure the interface; shell input and
@@ -51,4 +60,4 @@ The SDK dispatches synchronous handlers on a worker scheduler. A client
 timeout or cancellation abandons the answer but does not stop an already
 running synchronous handler or undo effects. Inspect state before retrying.
 
-[Behavior and waiting contract](https://github.com/libtmux/libtmux-java/blob/4f057d367a25dee818d70876fa283fc503a3a7eb/docs/guide/mcp.md).
+[Behavior and waiting contract](https://github.com/libtmux/libtmux-java/blob/18c36e274cf3aba0ddd32e7512341070180c8c53/docs/guide/mcp.md).
