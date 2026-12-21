@@ -12,8 +12,8 @@ tableOfContents: true
 ---
 
 Build an editor window with two panes and a logs window with one pane on a
-private tmux server. This walkthrough uses a POSIX host with tmux, CMake 3.25
-or newer, Clang 18, and the libc++ 18 development libraries.
+private tmux server. This walkthrough uses a POSIX host with tmux 3.3a or newer,
+CMake 3.25 or newer, Clang 18, and the libc++ 18 development libraries.
 
 ## Create the project
 
@@ -24,7 +24,7 @@ $ mkdir cxx-workspace-example
 $ cd cxx-workspace-example
 $ git init -q libtmux-source
 $ git -C libtmux-source remote add origin https://github.com/libtmux/libtmux-cxx.git
-$ git -C libtmux-source fetch --depth=1 origin 393d4b0ad666f18a6581f1eb281741a75a7503f0
+$ git -C libtmux-source fetch --depth=1 origin c24483697c34613dfd66ddb390aabdca12366807
 $ git -C libtmux-source checkout --detach FETCH_HEAD
 ```
 
@@ -123,4 +123,4 @@ consumer build also needs its parser and yaml-cpp dependency.
 <a id="where-this-comes-from"></a>
 <a id="source-inclusion"></a>
 
-[Workspace builder source](https://github.com/libtmux/libtmux-cxx/blob/393d4b0ad666f18a6581f1eb281741a75a7503f0/examples/workspace/include/libtmux_consumers/workspace.hpp)
+[Workspace builder source](https://github.com/libtmux/libtmux-cxx/blob/c24483697c34613dfd66ddb390aabdca12366807/examples/workspace/include/libtmux_consumers/workspace.hpp)
