@@ -8,7 +8,8 @@ import { describe, expect, it } from 'vitest'
  *
  * A requirement phrased "tmux X or newer", "tmux X and later", "tmux >= X",
  * "at least tmux X", "also supports tmux X", "tmux X+" or "tmux X through Y"
- * is a support promise.
+ * is a support promise, as is the first version in a cell of a Markdown
+ * table's "Minimum tmux" column.
  * These pages, example prerequisites and install notes must agree with the
  * floor in the core tmux support contract, which is 3.3a unless the port
  * declares another. Facts about tmux itself, such as the release that added a
@@ -47,6 +48,12 @@ export const OTHER_FLOORS = [
     version: '3.2a',
     at: /`libtmux`\s+0\.62\.0,\s+which\s+$/,
     why: 'the Python 3.10 sentence of the MCP and workspace pages; there uv installs libtmux 0.62.0, whose TMUX_MIN_VERSION is 3.2a, for libtmux-mcp 0.1.0a22 and with tmuxp 1.76.0',
+  },
+  {
+    path: 'site/src/content/docs/ports/py/topics/options-and-hooks.md',
+    version: '3.5',
+    at: /`pane-title-changed` hook \|\s*$/,
+    why: 'the pane-title-changed row of the compatibility table; libtmux 0.70.0 lists the hook under tmux 3.5 in hooks.py and tests it only from 3.5, although tmux defines it in 3.2a',
   },
   {
     path: 'packages/api-model/src/languages/lean-concepts.ts',
@@ -192,6 +199,25 @@ function scan(text: string): { version: string, index: number }[] {
     if (!(least || also || ge || tail)) continue
     if (FACT_LEAD.test(text.slice(Math.max(0, match.index - 40), match.index))) continue
     found.push({ version, index: match.index })
+  }
+  return [...found, ...tableMinimums(text)].sort((a, b) => a.index - b.index)
+}
+
+/** The first version in each cell below a Markdown table header cell that reads "Minimum tmux". */
+function tableMinimums(text: string): { version: string, index: number }[] {
+  const found = []
+  let column = -1
+  let offset = 0
+  for (const line of text.split('\n')) {
+    const cells = /^\s*\|/.test(line) ? line.split('|').slice(1, -1) : undefined
+    if (!cells) column = -1
+    else if (column < 0) column = cells.findIndex((cell) => /^\s*minimum tmux\s*$/i.test(cell))
+    else if (cells[column] !== undefined) {
+      const version = /\d+\.\d+[a-z]?/.exec(cells[column])?.[0]
+      const start = cells.slice(0, column).reduce((at, cell) => at + cell.length + 1, line.indexOf('|') + 1)
+      if (version) found.push({ version, index: offset + start + cells[column].indexOf(version) })
+    }
+    offset += line.length + 1
   }
   return found
 }
@@ -523,6 +549,24 @@ describe('tmux minimum statements', () => {
     ])
     expect(mismatches(statementsIn('m.md', `${sentence} tmuxp 1.84.0 runs on tmux 3.2a or newer too.`), [], others)).toEqual([
       'm.md: tmux 3.2a, expected 3.3a',
+    ])
+  })
+
+  it('reads the "Minimum tmux" column of a Markdown table', () => {
+    const table = (cells: string[]) => [
+      '| Feature | Minimum tmux | Notes |', '|---|---|---|', ...cells.map((cell) => `| Row | ${cell} | n |`),
+    ].join('\n')
+    expect(minimums(table(['3.3a+', '3.5+', '3.2a or later', '>= 3.2a', 'see above']))).toEqual(['3.3a', '3.5', '3.2a', '3.2a'])
+    expect(mismatches(statementsIn('m.md', table(['3.2a or later', '>= 3.2a'])), [], [])).toEqual([
+      'm.md: tmux 3.2a, expected 3.3a', 'm.md: tmux 3.2a, expected 3.3a',
+    ])
+    expect(minimums('| Feature | Added in |\n|---|---|\n| Row | 3.5+ |')).toEqual([])
+    const others = [{ path: 'm.md', version: '3.5', at: /`pane-title-changed` hook \|\s*$/ }]
+    const page = (hook: string) => `| Feature | Minimum tmux |\n|---|---|\n| All features | 3.3a+ |\n| ${hook} | 3.5+ |\n`
+    expect(mismatches(statementsIn('m.md', page('`pane-title-changed` hook')), [], others)).toEqual([])
+    expect(mismatches(statementsIn('m.md', page('`command-error` hook')), [], others)).toEqual([
+      'm.md: tmux 3.5, expected 3.3a',
+      'stale entry: m.md names tmux 3.5 at /`pane-title-changed` hook \\|\\s*$/, which no statement there states',
     ])
   })
 

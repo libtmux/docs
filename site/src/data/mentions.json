@@ -21961,6 +21961,13 @@
   },
   {
    "port": "py",
+   "symbol": "libtmux.pane.Pane.run_hook",
+   "page": "/py/latest/topics/options-and-hooks/",
+   "title": "Options and hooks",
+   "section": "topics"
+  },
+  {
+   "port": "py",
    "symbol": "libtmux.pane.Pane.send_keys",
    "page": "/py/latest/guides/sending-keys/",
    "title": "Sending keys",
