@@ -29,7 +29,8 @@ cards:
 
 `libtmux-mcp-server` is a native executable that exposes tmux through
 MCP over standard input and output. It is an optional consumer of the C++
-library, enabled separately in the CMake build.
+library, enabled separately in the CMake build. On POSIX, it requires tmux
+3.3a or newer.
 
 The catalog exposes discovery, creation, capture, input, search, and
 bounded text waits. Native Windows advertises the same catalog, with
@@ -43,4 +44,4 @@ The [Workspace Manager](../workspace/) is another source consumer. Its
 configuration types are not part of the installed core API, and the MCP
 server does not include a workspace-file operation.
 
-[Executable and platform contract](https://github.com/libtmux/libtmux-cxx/blob/393d4b0ad666f18a6581f1eb281741a75a7503f0/apps/mcp/README.md).
+[Executable and platform contract](https://github.com/libtmux/libtmux-cxx/blob/c24483697c34613dfd66ddb390aabdca12366807/apps/mcp/README.md).

@@ -1857,6 +1857,13 @@
   },
   {
    "port": "cxx",
+   "symbol": "libtmux::CancellationToken",
+   "page": "/cxx/latest/mcp/reference/",
+   "title": "C++ MCP API",
+   "section": "ports"
+  },
+  {
+   "port": "cxx",
    "symbol": "libtmux::Chain",
    "page": "/cxx/latest/concepts/transports/",
    "title": "Control mode vs one-shot",
@@ -2070,6 +2077,13 @@
    "symbol": "libtmux::mcp::Toolset::manage",
    "page": "/cxx/latest/mcp/topics/",
    "title": "C++ MCP topics",
+   "section": "ports"
+  },
+  {
+   "port": "cxx",
+   "symbol": "libtmux::mcp::Toolset::teardown",
+   "page": "/cxx/latest/mcp/examples/",
+   "title": "C++ MCP examples",
    "section": "ports"
   },
   {
