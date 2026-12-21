@@ -59,7 +59,7 @@ and exits unsuccessfully if an operation fails.
 ## Setup and run
 
 Use an empty directory and save the files using the displayed names. You need
-Ruby 3.3 or newer and Bundler. Bundler installs `libtmux` 0.1.2 from RubyGems
+Ruby 3.3 or newer and Bundler. Bundler installs `libtmux` 0.1.3 from RubyGems
 with its runtime dependencies.
 
 Save this dependency file beside the program.
@@ -67,7 +67,7 @@ Save this dependency file beside the program.
 ```ruby title="Gemfile"
 source "https://rubygems.org"
 
-gem "libtmux", "0.1.2"
+gem "libtmux", "0.1.3"
 ```
 
 Install the gem into the project and run the program:
@@ -82,5 +82,5 @@ $ bundle config set --local path vendor/bundle &&
 
 ## Where this comes from
 
-This program uses `libtmux` 0.1.2 from RubyGems. Its [source](https://github.com/libtmux/libtmux-ruby/tree/46474e8a2f03e39fc2b0ff73b6a841777b79c4d2)
+This program uses `libtmux` 0.1.3 from RubyGems. Its [source](https://github.com/libtmux/libtmux-ruby/tree/cf70dd4a8301460f64d8e0fa14ed5e875757b518)
 is on GitHub.

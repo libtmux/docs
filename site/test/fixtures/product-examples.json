@@ -215,7 +215,7 @@
     {
       "port": "go",
       "language": "go",
-      "sourceRevision": "59aed98c06984e2f8613fd1df6ec8943f5f1eed3",
+      "sourceRevision": "735dce45386e2c4c01d82c43514e7cf08ef287ac",
       "sourceRepository": "libtmux/libtmux-go",
       "files": [
         {
@@ -224,7 +224,7 @@
         },
         {
           "name": "go.mod",
-          "sha256": "6756a23475ee988412ed9249698083c7685c5658b49cc830ad4c76f81183918f"
+          "sha256": "9299cc4b2c4aaae3138bccb9f3d1774b7ed7e86708b503529eef2888be03df13"
         },
         {
           "name": "workspace.yaml",
@@ -232,7 +232,9 @@
         }
       ],
       "toolchain": [
-        "Go 1.26.5"
+        "Go 1.26.5",
+        "github.com/libtmux/libtmux-go v0.2.0",
+        "github.com/libtmux/libtmux-go/workspace v0.2.0"
       ],
       "tmux": [
         "3.3a",
@@ -282,12 +284,12 @@
     {
       "port": "ruby",
       "language": "ruby",
-      "sourceRevision": "46474e8a2f03e39fc2b0ff73b6a841777b79c4d2",
+      "sourceRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
       "sourceRepository": "libtmux/libtmux-ruby",
       "files": [
         {
           "name": "Gemfile",
-          "sha256": "7cb353784011ec81b82ef8905cdafd668ed5f83117256953b3a4e89536bac6a1"
+          "sha256": "0e5fb6ea9d20d95eb6abe6a6be86200f85cfd7db1bd710eb76e7036aaf530bf1"
         },
         {
           "name": "run-mcp.rb",
@@ -297,7 +299,7 @@
       "toolchain": [
         "Ruby 4.0.7",
         "Bundler",
-        "libtmux-mcp 0.1.2"
+        "libtmux-mcp 0.1.3"
       ],
       "tmux": [
         "3.3a",
@@ -308,18 +310,23 @@
         "mkdir ruby-mcp-client && cd ruby-mcp-client",
         "bundle config set --local path vendor/bundle &&\n  bundle install",
         "ruby -W:no-experimental run-mcp.rb",
-        "ruby -rjson -rrbconfig -e '\n  puts JSON.pretty_generate(\n    \"mcpServers\" => {\n      \"tmux-ruby\" => {\n        \"command\" => RbConfig.ruby,\n        \"args\" => [\"-W:no-experimental\", File.expand_path(\"run-mcp.rb\")]\n      }\n    }\n  )\n'"
+        "ruby -rjson -rrbconfig -e '\n  puts JSON.pretty_generate(\n    \"mcpServers\" => {\n      \"tmux-ruby\" => {\n        \"command\" => RbConfig.ruby,\n        \"args\" => [\"-W:no-experimental\", File.expand_path(\"run-mcp.rb\")]\n      }\n    }\n  )\n'",
+        "tmux -L libtmux-docs new-session -d -s work",
+        "bundle exec libtmux-mcp --socket-name libtmux-docs",
+        "ruby -rjson -rrbconfig -e '\n  puts JSON.pretty_generate(\n    \"mcpServers\" => {\n      \"tmux-ruby-agent\" => {\n        \"command\" => RbConfig.ruby,\n        \"args\" => [\n          Gem.bin_path(\"bundler\", \"bundle\"),\n          \"exec\", \"libtmux-mcp\",\n          \"--socket-name\", \"libtmux-docs\"\n        ],\n        \"env\" => {\n          \"BUNDLE_GEMFILE\" => File.expand_path(\"Gemfile\"),\n          \"RUBYOPT\" => \"-W:no-experimental\"\n        }\n      }\n    }\n  )\n'",
+        "bundle exec libtmux-mcp --socket-name libtmux-docs --start-session work",
+        "tmux -L libtmux-docs kill-server"
       ]
     },
     {
       "port": "ruby",
       "language": "ruby",
-      "sourceRevision": "46474e8a2f03e39fc2b0ff73b6a841777b79c4d2",
+      "sourceRevision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
       "sourceRepository": "libtmux/libtmux-ruby",
       "files": [
         {
           "name": "Gemfile",
-          "sha256": "7cb353784011ec81b82ef8905cdafd668ed5f83117256953b3a4e89536bac6a1"
+          "sha256": "0e5fb6ea9d20d95eb6abe6a6be86200f85cfd7db1bd710eb76e7036aaf530bf1"
         },
         {
           "name": "snapshot-sessions.rb",
@@ -329,7 +336,7 @@
       "toolchain": [
         "Ruby 4.0.7",
         "Bundler",
-        "libtmux-mcp 0.1.2"
+        "libtmux-mcp 0.1.3"
       ],
       "tmux": [
         "3.3a",
@@ -442,12 +449,12 @@
     {
       "port": "go",
       "language": "go",
-      "sourceRevision": "59aed98c06984e2f8613fd1df6ec8943f5f1eed3",
+      "sourceRevision": "8ea10fe820c3040ed58e1de8d8e13c3bcfffb887",
       "sourceRepository": "libtmux/libtmux-go",
       "files": [
         {
           "name": "go.mod",
-          "sha256": "11837e181881db11ded5043877a62be815e4bd6828c4e39ecdbf674cde2eb3c8"
+          "sha256": "6c0131bf0244153b829c6e151da6cbf31548df3f88635e384e53cd2b7e5cc14c"
         },
         {
           "name": "main.go",
@@ -456,9 +463,9 @@
       ],
       "toolchain": [
         "Go 1.26.5",
-        "github.com/libtmux/libtmux-go v0.1.0",
-        "github.com/libtmux/libtmux-go/mcp v0.1.0",
-        "github.com/modelcontextprotocol/go-sdk v1.6.1"
+        "github.com/libtmux/libtmux-go v0.2.0",
+        "github.com/libtmux/libtmux-go/mcp v0.2.0",
+        "github.com/modelcontextprotocol/go-sdk v1.9.1"
       ],
       "tmux": [
         "3.3a",
@@ -468,7 +475,7 @@
       "shellRecipe": [
         "mkdir inspect-mcp-sessions",
         "cd inspect-mcp-sessions",
-        "GOBIN=\"$PWD/.tools\" go install \\\n    github.com/libtmux/libtmux-go/mcp/cmd/libtmux-mcp@v0.1.0",
+        "GOBIN=\"$PWD/.tools\" go install \\\n    github.com/libtmux/libtmux-go/mcp/cmd/libtmux-mcp@v0.2.0",
         "go mod tidy",
         "go run ."
       ]
@@ -476,23 +483,23 @@
     {
       "port": "go",
       "language": "go",
-      "sourceRevision": "59aed98c06984e2f8613fd1df6ec8943f5f1eed3",
+      "sourceRevision": "8ea10fe820c3040ed58e1de8d8e13c3bcfffb887",
       "sourceRepository": "libtmux/libtmux-go",
       "files": [
         {
           "name": "go.mod",
-          "sha256": "27926a7fbebb1ea920e7b3192c556f8b2c5e9e8b3366a4906a9b4ba4ce63d6c1"
+          "sha256": "cba856071435f1434da0fa0145ddcd7533d7ef73e28201ba8c8dfef007b7e1b0"
         },
         {
           "name": "main.go",
-          "sha256": "463b621f2e258be2bb76bd510ef29477d2100b97d531bcfde816c7b54717d596"
+          "sha256": "82c4f452c7088ca71d3d03a9021921b71880a79b56435e5d76a0f31f80e1053e"
         }
       ],
       "toolchain": [
         "Go 1.26.5",
-        "github.com/libtmux/libtmux-go v0.1.0",
-        "github.com/libtmux/libtmux-go/mcp v0.1.0",
-        "github.com/modelcontextprotocol/go-sdk v1.6.1"
+        "github.com/libtmux/libtmux-go v0.2.0",
+        "github.com/libtmux/libtmux-go/mcp v0.2.0",
+        "github.com/modelcontextprotocol/go-sdk v1.9.1"
       ],
       "tmux": [
         "3.3a",
@@ -502,7 +509,7 @@
       "shellRecipe": [
         "mkdir run-mcp-command",
         "cd run-mcp-command",
-        "GOBIN=\"$PWD/.tools\" go install \\\n    github.com/libtmux/libtmux-go/mcp/cmd/libtmux-mcp@v0.1.0",
+        "GOBIN=\"$PWD/.tools\" go install \\\n    github.com/libtmux/libtmux-go/mcp/cmd/libtmux-mcp@v0.2.0",
         "go mod tidy",
         "go run ."
       ]

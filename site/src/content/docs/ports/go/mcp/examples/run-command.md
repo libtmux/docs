@@ -16,8 +16,8 @@ The client checks completion and output before reporting the result.
 ## Run the example
 
 Use Go 1.26 or newer and tmux 3.3a or newer on Linux, macOS, or WSL.
-The project pins the [core library](https://github.com/libtmux/libtmux-go/tree/c21afc69867e989410e15b3616a8c0f0b1073c33)
-and [MCP executable](https://github.com/libtmux/libtmux-go/tree/59aed98c06984e2f8613fd1df6ec8943f5f1eed3/mcp)
+The project pins the [core library](https://github.com/libtmux/libtmux-go/tree/0bcfcf8e4bb6b7d387cfc237e01e4dcb48ae0358)
+and [MCP executable](https://github.com/libtmux/libtmux-go/tree/8ea10fe820c3040ed58e1de8d8e13c3bcfffb887/mcp)
 to their published releases. The client uses the official Go MCP SDK.
 
 Create an empty directory:
@@ -36,7 +36,7 @@ Install the MCP executable inside the project:
 
 ```console
 $ GOBIN="$PWD/.tools" go install \
-    github.com/libtmux/libtmux-go/mcp/cmd/libtmux-mcp@v0.1.0
+    github.com/libtmux/libtmux-go/mcp/cmd/libtmux-mcp@v0.2.0
 ```
 
 Save the module file:
@@ -47,8 +47,8 @@ module example.com/command-runner
 go 1.26.0
 
 require (
-	github.com/libtmux/libtmux-go v0.1.0
-	github.com/modelcontextprotocol/go-sdk v1.6.1
+	github.com/libtmux/libtmux-go v0.2.0
+	github.com/modelcontextprotocol/go-sdk v1.9.1
 )
 
 require (
@@ -57,7 +57,9 @@ require (
 	github.com/segmentio/encoding v0.5.4 // indirect
 	github.com/yosida95/uritemplate/v3 v3.0.2 // indirect
 	golang.org/x/oauth2 v0.35.0 // indirect
+	golang.org/x/sync v0.20.0 // indirect
 	golang.org/x/sys v0.41.0 // indirect
+	golang.org/x/time v0.15.0 // indirect
 )
 ```
 
@@ -185,13 +187,13 @@ func run() (result error) {
 		return err
 	}
 	var ran struct {
-		PaneID            string   `json:"pane_id"`
-		ResolvedPaneIDs   []string `json:"resolved_pane_ids"`
-		ExitStatus        *int     `json:"exit_status"`
-		TimedOut          bool     `json:"timed_out"`
+		PaneID            string   `json:"paneId"`
+		ResolvedPaneIDs   []string `json:"resolvedPaneIds"`
+		ExitStatus        *int     `json:"exitStatus"`
+		TimedOut          bool     `json:"timedOut"`
 		Output            []string `json:"output"`
-		OutputUnavailable string   `json:"output_unavailable"`
-		LinesMissed       bool     `json:"lines_missed"`
+		OutputUnavailable string   `json:"outputUnavailable"`
+		LinesMissed       bool     `json:"linesMissed"`
 	}
 	if err := json.Unmarshal(data, &ran); err != nil {
 		return fmt.Errorf("decode command result: %w", err)
@@ -235,25 +237,28 @@ command finished
 ## Check completion and output
 
 [`Session.ResolveActivePane`](../../../reference/tmux-session-resolveactivepane/) supplies the pane ID. The request uses the public
-wire fields `pane_id`, `command`, `timeout`, and `max_lines`; the client checks
-that the reply names the same pane exactly once.
+wire fields `pane_id`, `command`, `timeout`, and `max_lines`. The reply names
+its fields in camelCase; the client checks that `paneId` and `resolvedPaneIds`
+name the same pane exactly once.
 
 A nonzero shell exit status is distinct from a tool error. The request here
-succeeds, completion is observed, and the shell's status is 7. A missing exit
-status or `timed_out` means completion is unconfirmed. The program reports an
-error instead of automatically sending the command again.
+succeeds, completion is observed, and the shell's status is 7. A missing
+`exitStatus` or a true `timedOut` means completion is unconfirmed. The program
+reports an error instead of automatically sending the command again.
 
-It also rejects `output_unavailable` and `lines_missed`. A command can finish
+It also rejects `outputUnavailable` and `linesMissed`. A command can finish
 successfully while its terminal output is incomplete. The request retains at
-most the newest 20 lines. The public reply does not report whether that cap
-discarded earlier lines. Applications that retain partial output should display
-its bounds and limitations alongside it. See
-[Waits and output](../../topics/waits-and-output/) for timeout behavior and
-other observation tools.
+most the newest 20 lines, within a byte cap. When either limit drops output,
+the reply sets `truncated` and counts the loss in `truncatedLines` and
+`truncatedBytes`. This command prints one short line, so the program doesn't
+check them; a client whose output can exceed a limit should. Applications that
+retain partial output should display its bounds and limitations alongside it.
+See [Waits and output](../../topics/waits-and-output/) for timeout behavior
+and other observation tools.
 
-The [public command handler](https://github.com/libtmux/libtmux-go/blob/6e7420927f4cb717fe089a710328e44e8d551025/mcp/capability_handlers.go)
-validates the request and constructs the snake_case reply. The client decodes
-that reply rather than depending on an internal Go result type.
+The [public command handler](https://github.com/libtmux/libtmux-go/blob/8ea10fe820c3040ed58e1de8d8e13c3bcfffb887/mcp/capability_handlers.go)
+validates the request and constructs the reply. The client decodes that reply
+rather than depending on an internal Go result type.
 
 ## Shutdown
 
@@ -270,7 +275,7 @@ settings from your interactive shell.
 
 The program joins operation and cleanup errors. It removes its temporary
 directory only after [`Server.Kill`](../../../reference/tmux-server-kill/) succeeds; otherwise, it prints the retained
-directory for inspection. Its [server cleanup implementation](https://github.com/libtmux/libtmux-go/blob/3f6f99dd41f077aaac2fa18acf7c82d99f58c7cd/tmux/lifecycle_kill.go)
+directory for inspection. Its [server cleanup implementation](https://github.com/libtmux/libtmux-go/blob/0bcfcf8e4bb6b7d387cfc237e01e4dcb48ae0358/tmux/lifecycle_kill.go)
 defines the library's kill behavior.
 
 The [connection guide](../../guides/connect-client/) covers connecting to an

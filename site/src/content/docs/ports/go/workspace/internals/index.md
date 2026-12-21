@@ -17,9 +17,11 @@ library. To load files from a terminal, start with the
 ## Builder pipeline
 
 `Parse` validates the YAML before tmux construction begins. `Build` creates
-the session and owns a temporary control connection for construction;
-`BuildInto` uses an existing session connection. The caller supplies file
-reading, deadlines, command-line handling, and attachment.
+the session and populates it. Below tmux 3.7 every step is a subprocess
+command; otherwise `Build` populates the session through a temporary control
+connection it owns. `BuildInto` populates a session you created and uses that
+session's transport. The caller supplies file reading, deadlines,
+command-line handling, and attachment.
 
 ## Read the implementation
 
@@ -48,4 +50,4 @@ The module accepts windows, panes, commands, options, environment variables
 and working directories. Plugin declarations and `before_script` are rejected.
 Check the [configuration contract](./topics/) before loading an existing file.
 
-[Workspace module documentation](https://github.com/libtmux/libtmux-go/blob/5f808882015a975a65acc7f9da5b3ff0d5cbdc91/workspace/README.md)
+[Workspace module documentation](https://github.com/libtmux/libtmux-go/blob/735dce45386e2c4c01d82c43514e7cf08ef287ac/workspace/README.md)

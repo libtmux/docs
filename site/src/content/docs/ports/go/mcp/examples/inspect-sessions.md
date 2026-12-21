@@ -16,8 +16,8 @@ ID against the session it created, then closes the client and stops its server.
 ## Run the example
 
 Use Go 1.26 or newer and tmux 3.3a or newer on Linux, macOS, or WSL.
-The project pins the [core library](https://github.com/libtmux/libtmux-go/tree/c21afc69867e989410e15b3616a8c0f0b1073c33)
-and [MCP executable](https://github.com/libtmux/libtmux-go/tree/59aed98c06984e2f8613fd1df6ec8943f5f1eed3/mcp)
+The project pins the [core library](https://github.com/libtmux/libtmux-go/tree/0bcfcf8e4bb6b7d387cfc237e01e4dcb48ae0358)
+and [MCP executable](https://github.com/libtmux/libtmux-go/tree/8ea10fe820c3040ed58e1de8d8e13c3bcfffb887/mcp)
 to their published releases. The client uses the official Go MCP SDK.
 
 Create an empty directory:
@@ -36,7 +36,7 @@ Install the MCP executable inside the project:
 
 ```console
 $ GOBIN="$PWD/.tools" go install \
-    github.com/libtmux/libtmux-go/mcp/cmd/libtmux-mcp@v0.1.0
+    github.com/libtmux/libtmux-go/mcp/cmd/libtmux-mcp@v0.2.0
 ```
 
 Save the module file:
@@ -47,8 +47,8 @@ module example.com/session-inspector
 go 1.26.0
 
 require (
-	github.com/libtmux/libtmux-go v0.1.0
-	github.com/modelcontextprotocol/go-sdk v1.6.1
+	github.com/libtmux/libtmux-go v0.2.0
+	github.com/modelcontextprotocol/go-sdk v1.9.1
 )
 
 require (
@@ -57,7 +57,9 @@ require (
 	github.com/segmentio/encoding v0.5.4 // indirect
 	github.com/yosida95/uritemplate/v3 v3.0.2 // indirect
 	golang.org/x/oauth2 v0.35.0 // indirect
+	golang.org/x/sync v0.20.0 // indirect
 	golang.org/x/sys v0.41.0 // indirect
+	golang.org/x/time v0.15.0 // indirect
 )
 ```
 
@@ -219,15 +221,15 @@ demo: 1 window(s), 0 attached client(s)
 starts the daemon with an empty tmux configuration. The MCP child connects to
 that exact socket using the same tmux executable.
 
-The SDK's [`CallTool`](https://pkg.go.dev/github.com/modelcontextprotocol/go-sdk@v1.6.1/mcp#ClientSession.CallTool) can return a protocol error before there is a tool result.
-A returned reply can also set [`CallToolResult.IsError`](https://pkg.go.dev/github.com/modelcontextprotocol/go-sdk@v1.6.1/mcp#CallToolResult); the program checks both before reading
-[`CallToolResult.StructuredContent`](https://pkg.go.dev/github.com/modelcontextprotocol/go-sdk@v1.6.1/mcp#CallToolResult). For this tool, structured content contains a `sessions`
+The SDK's [`CallTool`](https://pkg.go.dev/github.com/modelcontextprotocol/go-sdk@v1.9.1/mcp#ClientSession.CallTool) can return a protocol error before there is a tool result.
+A returned reply can also set [`CallToolResult.IsError`](https://pkg.go.dev/github.com/modelcontextprotocol/go-sdk@v1.9.1/mcp#CallToolResult); the program checks both before reading
+[`CallToolResult.StructuredContent`](https://pkg.go.dev/github.com/modelcontextprotocol/go-sdk@v1.9.1/mcp#CallToolResult). For this tool, structured content contains a `sessions`
 array with `id`, `name`, `windows`, and `attached` fields.
 
 The example decodes only the fields it needs and verifies that exactly one
 session is returned with the expected ID. It does not assume that the first
 item belongs to it. See the [tool reference](../../tools/list_sessions/) for
-all returned fields and the [session-list handler](https://github.com/libtmux/libtmux-go/blob/6e7420927f4cb717fe089a710328e44e8d551025/mcp/orientation_tools.go)
+all returned fields and the [session-list handler](https://github.com/libtmux/libtmux-go/blob/8ea10fe820c3040ed58e1de8d8e13c3bcfffb887/mcp/orientation_tools.go)
 for the selected release's implementation.
 
 ## Shutdown
@@ -245,7 +247,7 @@ settings from your interactive shell.
 
 The program joins operation and cleanup errors. It removes its temporary
 directory only after [`Server.Kill`](../../../reference/tmux-server-kill/) succeeds; otherwise, it prints the retained
-directory for inspection. Its [server cleanup implementation](https://github.com/libtmux/libtmux-go/blob/3f6f99dd41f077aaac2fa18acf7c82d99f58c7cd/tmux/lifecycle_kill.go)
+directory for inspection. Its [server cleanup implementation](https://github.com/libtmux/libtmux-go/blob/0bcfcf8e4bb6b7d387cfc237e01e4dcb48ae0358/tmux/lifecycle_kill.go)
 defines the library's kill behavior.
 
 The [connection guide](../../guides/connect-client/) covers connecting to an

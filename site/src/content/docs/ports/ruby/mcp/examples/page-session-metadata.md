@@ -27,12 +27,12 @@ extensions. Start with an empty directory:
 $ mkdir ruby-mcp-pages && cd ruby-mcp-pages
 ```
 
-Save the dependency file. It installs `libtmux-mcp` 0.1.2 from RubyGems:
+Save the dependency file. It installs `libtmux-mcp` 0.1.3 from RubyGems:
 
 ```ruby title="Gemfile"
 source "https://rubygems.org"
 
-gem "libtmux-mcp", "0.1.2"
+gem "libtmux-mcp", "0.1.3"
 ```
 
 Install the gems into the project:
@@ -180,6 +180,6 @@ data. Shutdown first closes the application, then its Async scope, then the
 owned daemon. Each cleanup attempt still runs if an earlier operation or
 cleanup fails, and the program reports the collected errors.
 
-The [application implementation](https://github.com/libtmux/libtmux-ruby/blob/46474e8a2f03e39fc2b0ff73b6a841777b79c4d2/gems/libtmux-mcp/lib/libtmux/mcp/application.rb)
-and [Async scope](https://github.com/libtmux/libtmux-ruby/blob/46474e8a2f03e39fc2b0ff73b6a841777b79c4d2/gems/libtmux-async/lib/libtmux/async.rb)
+The [application implementation](https://github.com/libtmux/libtmux-ruby/blob/cf70dd4a8301460f64d8e0fa14ed5e875757b518/gems/libtmux-mcp/lib/libtmux/mcp/application.rb)
+and [Async scope](https://github.com/libtmux/libtmux-ruby/blob/cf70dd4a8301460f64d8e0fa14ed5e875757b518/gems/libtmux-async/lib/libtmux/async.rb)
 define these ownership and request contracts.
