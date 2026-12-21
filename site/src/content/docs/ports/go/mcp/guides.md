@@ -14,7 +14,7 @@ cards:
 ---
 
 Let your MCP client start `libtmux-mcp` as a subprocess. The
-[connection guide](connect-client/) covers installation, a dedicated server,
+[connection guide](connect-client/) covers installation, a named server,
 and selecting an existing socket.
 
 ## Install the command
@@ -26,9 +26,9 @@ an isolated project directory.
 
 ## Inspect the selection
 
-The launcher's `-tools` report checks whether the selected tmux server is
-answering, without starting it. Use the client's socket and environment when
-[checking the configuration](connect-client/#inspect-the-selection).
+The launcher's `-tools` report prints the tools and prompts a server would
+offer, without starting a tmux server. Use the client's socket and environment
+when [checking the configuration](connect-client/#inspect-the-selection).
 
 ## Connect a client
 

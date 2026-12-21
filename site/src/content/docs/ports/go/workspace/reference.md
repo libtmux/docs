@@ -28,9 +28,11 @@ same data in Go. `Bool` preserves tmuxp's supported boolean spellings.
 
 ## Build a session
 
-[`Build`](./workspace-build/) creates the initial session and owns
-a temporary control connection for the duration of construction. It returns
-a session and an error; a non-nil error can accompany a partial session.
+[`Build`](./workspace-build/) creates the initial session and builds the
+rest of the workspace into it. Below tmux 3.7 it runs each step as a
+subprocess; otherwise it owns a temporary control connection for the duration
+of construction. It returns a session and an error; a non-nil error can
+accompany a partial session.
 
 [`BuildInto`](./workspace-buildinto/) populates a supplied session
 and preserves the caller's connection ownership.
@@ -44,4 +46,4 @@ current machine. It does not make them validation errors. After construction,
 inspect live state through the core API rather than reading relations from
 the creation handle.
 
-[Build contracts](https://github.com/libtmux/libtmux-go/blob/5f808882015a975a65acc7f9da5b3ff0d5cbdc91/workspace/builder.go); [Configuration contracts](https://github.com/libtmux/libtmux-go/blob/5f808882015a975a65acc7f9da5b3ff0d5cbdc91/workspace/workspace.go).
+[Build contracts](https://github.com/libtmux/libtmux-go/blob/735dce45386e2c4c01d82c43514e7cf08ef287ac/workspace/builder.go); [Configuration contracts](https://github.com/libtmux/libtmux-go/blob/735dce45386e2c4c01d82c43514e7cf08ef287ac/workspace/workspace.go).

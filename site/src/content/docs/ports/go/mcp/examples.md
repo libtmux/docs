@@ -30,14 +30,14 @@ or capturing terminal content through MCP.
 ## Internals
 
 Applications can also embed the server and use an in-memory client transport.
-The upstream [agent-workflow program](https://github.com/libtmux/libtmux-go/blob/6e7420927f4cb717fe089a710328e44e8d551025/mcp/examples/agent-workflow/main.go)
+The upstream [agent-workflow program](https://github.com/libtmux/libtmux-go/blob/8ea10fe820c3040ed58e1de8d8e13c3bcfffb887/mcp/examples/agent-workflow/main.go)
 demonstrates caller context, pane creation, command completion, and topology
 inspection. The [language API reference](../reference/) documents the types
 used to embed the server.
 
 ### Run the agent workflow
 
-The [upstream example instructions](https://github.com/libtmux/libtmux-go/blob/6e7420927f4cb717fe089a710328e44e8d551025/mcp/examples/agent-workflow/README.md)
+The [upstream example instructions](https://github.com/libtmux/libtmux-go/blob/8ea10fe820c3040ed58e1de8d8e13c3bcfffb887/mcp/examples/agent-workflow/README.md)
 describe its repository setup and socket selection. For a standalone program
 with all setup on one page, use [Run a command](run-command/).
 

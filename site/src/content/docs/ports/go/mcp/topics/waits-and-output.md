@@ -18,17 +18,20 @@ command that deliberately exits with status 7.
 Check each layer before using the result:
 
 1. A client call error means the protocol exchange failed or was cancelled.
-2. A reply with [`CallToolResult.IsError`](https://pkg.go.dev/github.com/modelcontextprotocol/go-sdk@v1.6.1/mcp#CallToolResult) set reports a tool failure. Read its text content.
-3. In a successful tool reply, `timed_out` and `exit_status` establish whether
+2. A reply with [`CallToolResult.IsError`](https://pkg.go.dev/github.com/modelcontextprotocol/go-sdk@v1.9.1/mcp#CallToolResult) set reports a tool failure. Read its text content.
+3. In a successful tool reply, `timedOut` and `exitStatus` establish whether
    completion was observed. A nonzero exit status is a command result.
-4. `output_unavailable` or `lines_missed` means the returned output is
-   incomplete, even if the command's exit status is known. Clear flags still
-   leave the request's `max_lines` limit in effect.
+4. `outputUnavailable` or `linesMissed` means the returned output is
+   incomplete, even if the command's exit status is known.
+5. `truncated` means a limit dropped output, either the request's
+   `max_lines` or the reply's byte cap. `truncatedLines` and `truncatedBytes`
+   count what was dropped.
 
-The command example decodes the public snake_case fields, including
-`pane_id`, `resolved_pane_ids`, `exit_status`, and `timed_out`. Use the
+The request names its fields in snake_case, such as `pane_id` and
+`max_lines`, and the reply names its fields in camelCase, such as `paneId`,
+`resolvedPaneIds`, `exitStatus`, and `timedOut`. Use the
 [advertised tool schema](../../tools/run_shell_command/) when constructing a
-request. Internal Go structs may have different JSON field names.
+request.
 
 ## Choose one pane
 
@@ -37,9 +40,9 @@ private session, resolves its active pane, and verifies that the reply names
 that same pane exactly once. Synchronized input can reach other panes, so the
 command handler checks the resolved membership before execution.
 
-The [command wrapper](https://github.com/libtmux/libtmux-go/blob/6e7420927f4cb717fe089a710328e44e8d551025/mcp/command_wrapper.go)
+The [command wrapper](https://github.com/libtmux/libtmux-go/blob/8ea10fe820c3040ed58e1de8d8e13c3bcfffb887/mcp/command_wrapper.go)
 provides completion tracking; the
-[public handler](https://github.com/libtmux/libtmux-go/blob/6e7420927f4cb717fe089a710328e44e8d551025/mcp/capability_handlers.go)
+[public handler](https://github.com/libtmux/libtmux-go/blob/8ea10fe820c3040ed58e1de8d8e13c3bcfffb887/mcp/capability_handlers.go)
 validates the request and constructs its result.
 
 ## Deadlines
@@ -68,10 +71,9 @@ condition. Each tool's reference defines its cursor, matching, and output
 limits. A terminal view is not a durable process log: history limits and pane
 changes can prevent a complete capture.
 
-The command example requests `max_lines: 20`, retaining the newest bounded
-output. The public reply omits the internal truncation fields, so clear
-`output_unavailable` and `lines_missed` flags do not establish that every line
-was returned. Choose the limit for the output you need.
+The command example requests `max_lines: 20`, which retains at most the newest
+20 lines, within the reply's byte cap. Choose the limit for the output you
+need.
 
 The example treats unavailable or missed output as a failure while preserving
 a known exit status in its error. Applications can instead retain that partial

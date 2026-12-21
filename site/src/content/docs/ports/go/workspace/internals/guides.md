@@ -1,6 +1,6 @@
 ---
 title: "Use the Go workspace builder"
-description: "Use the in-development Go workspace builder from application code."
+description: "Use the Go workspace builder from application code."
 port: go
 product: workspace
 sidebar:
@@ -14,12 +14,12 @@ Use `Parse` to validate YAML, then `Build` to create the described session.
 Start in a Go module and add the workspace dependency:
 
 ```console
-$ go get github.com/libtmux/libtmux-go/workspace
+$ go get github.com/libtmux/libtmux-go/workspace@v0.2.0
 ```
 
-Pin the resolved version in your module files. The module's current source
-requires Go 1.26 and uses a separate core libtmux dependency. tmux must be
-available for construction.
+The module file then requires the workspace module at v0.2.0, which needs Go
+1.26 and the core module, libtmux-go v0.2.0. tmux must be available for
+construction.
 
 ## Parse before building
 
@@ -45,12 +45,24 @@ Read the file with `os.ReadFile` and handle that error before parsing. Handle
 parse errors before opening a server. If a build fails, retain its returned
 session handle long enough to inspect or clean up any partial result.
 
-## Retain a connection
+<a id="retain-a-connection"></a>
 
-Choose `BuildInto` when the application already owns a session connection.
-Call `described.InitialSessionRequest`, create a session connection with that
-request, then pass its session to `BuildInto`. Close the connection when the
-caller is done; the workspace function does not transfer ownership.
+## Build into an existing session
+
+Choose `BuildInto` when the application creates the session itself. Call
+`described.InitialSessionRequest`, create the session with that request, then
+pass the session to `BuildInto`, which uses the session's server and transport
+and opens no connection of its own.
+
+Below tmux 3.7, `Server.NewSessionConnection` returns `ErrVersionTooLow`, so
+create the session with `Server.NewSession` and pass the session it returns;
+`BuildInto` then runs each step as a tmux subprocess. From tmux 3.7,
+`NewSessionConnection` creates the session with a connection the application
+keeps. Pass `BuildInto` the session from `connection.Session()`, which is bound
+to that connection. The `Session` value `NewSessionConnection` returns beside
+the connection is not bound, so a build over it runs each step as a subprocess
+while the connection sits idle. Close the connection when the caller is done;
+`BuildInto` does not take ownership of it.
 
 ## Inspect the result
 
@@ -59,4 +71,4 @@ expect the handle returned by a creation call to contain populated relations.
 Review missing working directories before building if falling back to the
 home directory would make the workspace run in the wrong location.
 
-[Complete build examples](https://github.com/libtmux/libtmux-go/blob/5f808882015a975a65acc7f9da5b3ff0d5cbdc91/workspace/example_test.go); [Module requirements](https://github.com/libtmux/libtmux-go/blob/5f808882015a975a65acc7f9da5b3ff0d5cbdc91/workspace/go.mod).
+[Complete build examples](https://github.com/libtmux/libtmux-go/blob/735dce45386e2c4c01d82c43514e7cf08ef287ac/workspace/example_test.go); [Module requirements](https://github.com/libtmux/libtmux-go/blob/735dce45386e2c4c01d82c43514e7cf08ef287ac/workspace/go.mod).

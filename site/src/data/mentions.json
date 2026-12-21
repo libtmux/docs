@@ -6869,6 +6869,20 @@
   },
   {
    "port": "go",
+   "symbol": "tmux.Connection.Session",
+   "page": "/go/latest/workspace/internals/examples/",
+   "title": "Go workspace builder examples",
+   "section": "ports"
+  },
+  {
+   "port": "go",
+   "symbol": "tmux.Connection.Session",
+   "page": "/go/latest/workspace/internals/guides/",
+   "title": "Use the Go workspace builder",
+   "section": "ports"
+  },
+  {
+   "port": "go",
    "symbol": "tmux.ControlClient",
    "page": "/go/latest/topics/context-managers/",
    "title": "Ownership and cleanup",
@@ -6915,6 +6929,13 @@
    "page": "/go/latest/concepts/server-session-window-pane/",
    "title": "Server, session, window, pane",
    "section": "concepts"
+  },
+  {
+   "port": "go",
+   "symbol": "tmux.ErrVersionTooLow",
+   "page": "/go/latest/workspace/internals/guides/",
+   "title": "Use the Go workspace builder",
+   "section": "ports"
   },
   {
    "port": "go",
@@ -7394,6 +7415,27 @@
   },
   {
    "port": "go",
+   "symbol": "tmux.Server.NewSession",
+   "page": "/go/latest/workspace/internals/guides/",
+   "title": "Use the Go workspace builder",
+   "section": "ports"
+  },
+  {
+   "port": "go",
+   "symbol": "tmux.Server.NewSessionConnection",
+   "page": "/go/latest/workspace/internals/examples/",
+   "title": "Go workspace builder examples",
+   "section": "ports"
+  },
+  {
+   "port": "go",
+   "symbol": "tmux.Server.NewSessionConnection",
+   "page": "/go/latest/workspace/internals/guides/",
+   "title": "Use the Go workspace builder",
+   "section": "ports"
+  },
+  {
+   "port": "go",
    "symbol": "tmux.Server.Panes",
    "page": "/go/latest/concepts/server-session-window-pane/",
    "title": "Server, session, window, pane",
@@ -7552,6 +7594,13 @@
    "page": "/go/latest/topics/context-managers/",
    "title": "Ownership and cleanup",
    "section": "topics"
+  },
+  {
+   "port": "go",
+   "symbol": "tmux.Session",
+   "page": "/go/latest/workspace/internals/guides/",
+   "title": "Use the Go workspace builder",
+   "section": "ports"
   },
   {
    "port": "go",
