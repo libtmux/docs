@@ -862,7 +862,7 @@
     },
     "java": {
       "repo": "libtmux/libtmux-java",
-      "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+      "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
       "support": {
         "presets": {
           "2-pane-synchronized": {

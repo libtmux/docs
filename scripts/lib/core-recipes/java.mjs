@@ -94,7 +94,7 @@ export const RECIPES = {
     file: 'src/main/java/Main.java',
     mainClass: 'Main',
     modules: ['libtmux'],
-    version: '0.1.2',
+    version: '0.1.4',
     terminator: ';',
     helpers: [{ file: 'src/main/java/DocsMark.java', source: JAVA_HELPER }],
     // The server is opened lazily: no tmux runs until the first command. The

@@ -1520,6 +1520,25 @@
       ]
     },
     {
+      "port": "clojure",
+      "names": [
+        "clear-history!"
+      ],
+      "commands": [
+        "clear-prompt-history"
+      ],
+      "kind": "other-command",
+      "why": "clear-history! sends clear-history through Pane.clearHistory; clear-prompt-history is a different command.",
+      "evidence": [
+        {
+          "at": "libtmux-clojure/src/main/clojure/libtmux/core.clj",
+          "has": [
+            "#(.clearHistory p)"
+          ]
+        }
+      ]
+    },
+    {
       "port": "java",
       "owner": "Server",
       "names": [
@@ -1693,7 +1712,7 @@
           ]
         },
         {
-          "at": "libtmux/src/main/java/io/github/libtmux/CommandChain.java:84",
+          "at": "libtmux/src/main/java/io/github/libtmux/CommandChain.java:108",
           "has": [
             "batch.add(argv)"
           ]
@@ -4844,7 +4863,7 @@
           ]
         },
         {
-          "at": "libtmux/src/main/java/io/github/libtmux/CommandChain.java:84",
+          "at": "libtmux/src/main/java/io/github/libtmux/CommandChain.java:108",
           "has": [
             "batch.add(argv)"
           ]

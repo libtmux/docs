@@ -17,9 +17,9 @@
   },
   {
     "project": "MCP Java SDK",
-    "version": "2.0.1",
+    "version": "2.2.0",
     "langs": ["java"],
-    "baseUrl": "https://javadoc.io/static/io.modelcontextprotocol.sdk/mcp-core/2.0.1/io/modelcontextprotocol/",
+    "baseUrl": "https://javadoc.io/static/io.modelcontextprotocol.sdk/mcp-core/2.2.0/io/modelcontextprotocol/",
     "e": [
       ["McpSyncServer", "server/McpSyncServer.html"],
       ["McpServerTransportProvider", "spec/McpServerTransportProvider.html"]

@@ -34,6 +34,10 @@ export const DESTINATIONS: Record<string, ExpectedDestinations> = {
   },
   clojure: {
     source: github('https://github.com/libtmux/libtmux-java/tree/master/libtmux-clojure', 'libtmux-java/libtmux-clojure'),
+    registry: {
+      name: 'Maven Central', url: 'https://central.sonatype.com/artifact/io.github.libtmux/libtmux-clojure', icon: 'maven',
+      label: 'io.github.libtmux:libtmux-clojure on Maven Central',
+    },
   },
   py: {
     source: github('https://github.com/tmux-python/libtmux', 'libtmux'),

@@ -127,7 +127,7 @@
   },
   "java": {
     "repo": "libtmux/libtmux-java",
-    "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+    "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
     "tools": {
       "clear_pane_scrollback": { "call": "io.github.libtmux.Pane.Pane.clearHistory", "source": "libtmux-mcp/src/main/java/io/github/libtmux/mcp/Operations.java:427" },
       "create_session": { "call": "io.github.libtmux.Server.Server.newSession", "source": "libtmux-mcp/src/main/java/io/github/libtmux/mcp/Operations.java:320" },
@@ -136,7 +136,7 @@
       "list_panes": { "call": "io.github.libtmux.Server.Server.panes", "source": "libtmux-mcp/src/main/java/io/github/libtmux/mcp/Listings.java:106" },
       "list_sessions": { "call": "io.github.libtmux.Server.Server.snapshot", "source": "libtmux-mcp/src/main/java/io/github/libtmux/mcp/Listings.java:59" },
       "move_window": { "call": "io.github.libtmux.Window.Window.moveTo", "source": "libtmux-mcp/src/main/java/io/github/libtmux/mcp/Operations.java:275" },
-      "paste_text": { "call": "io.github.libtmux.Pane.Pane.paste", "source": "libtmux-mcp/src/main/java/io/github/libtmux/mcp/Typing.java:151" },
+      "paste_text": { "call": "io.github.libtmux.PaneInput.PaneInput.paste", "source": "libtmux-mcp/src/main/java/io/github/libtmux/mcp/Typing.java:151" },
       "rename_session": { "call": "io.github.libtmux.Session.Session.rename", "source": "libtmux-mcp/src/main/java/io/github/libtmux/mcp/Operations.java:245" },
       "rename_window": { "call": "io.github.libtmux.Window.Window.rename", "source": "libtmux-mcp/src/main/java/io/github/libtmux/mcp/Operations.java:249" },
       "resize_pane": { "call": "io.github.libtmux.Pane.Pane.resizeTo", "source": "libtmux-mcp/src/main/java/io/github/libtmux/mcp/Shaping.java:59" },

@@ -94,7 +94,7 @@
   ],
   "port": "scala",
   "repo": "libtmux/libtmux-java",
-  "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+  "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
   "schemaVersion": 1,
   "symbols": {
     "io.github.libtmux.scaladsl.cats.Batch.run": [
@@ -113,7 +113,7 @@
           ],
           "port": "java",
           "reviewed": true,
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.batch.Batch.Batch.run"
         },
         "when": "the batch is not empty"
@@ -133,7 +133,7 @@
             "libtmux/src/main/java/io/github/libtmux/Buffers.java:96"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Buffers.Buffers.delete"
         },
         "when": "except before tmux 3.4"
@@ -153,7 +153,7 @@
             "libtmux/src/main/java/io/github/libtmux/Buffers.java:43"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Buffers.Buffers.list"
         }
       }
@@ -172,7 +172,7 @@
             "libtmux/src/main/java/io/github/libtmux/Buffers.java:114"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Buffers.Buffers.load"
         }
       }
@@ -191,7 +191,7 @@
             "libtmux/src/main/java/io/github/libtmux/Buffers.java:108"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Buffers.Buffers.save"
         }
       }
@@ -210,7 +210,7 @@
             "libtmux/src/main/java/io/github/libtmux/Buffers.java:60"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Buffers.Buffers.set"
         }
       }
@@ -229,7 +229,7 @@
             "libtmux/src/main/java/io/github/libtmux/Buffers.java:76"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Buffers.Buffers.show"
         }
       }
@@ -248,7 +248,7 @@
             "libtmux/src/main/java/io/github/libtmux/Client.java:48"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Client.Client.detach"
         }
       }
@@ -267,7 +267,7 @@
             "libtmux/src/main/java/io/github/libtmux/Client.java:54"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Client.Client.detachOthers"
         }
       }
@@ -286,7 +286,7 @@
             "libtmux/src/main/java/io/github/libtmux/Client.java:80"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Client.Client.redraw"
         }
       }
@@ -305,7 +305,7 @@
             "libtmux/src/main/java/io/github/libtmux/Client.java:67"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Client.Client.switchTo"
         }
       }
@@ -324,7 +324,7 @@
             "libtmux/src/main/java/io/github/libtmux/Commands.java:21"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Commands.Commands.list"
         }
       }
@@ -333,7 +333,7 @@
       {
         "command": "attach-session",
         "evidence": [
-          "libtmux-scala-cats/src/main/scala/io/github/libtmux/scaladsl/cats/Control.scala:128"
+          "libtmux-scala-cats/src/main/scala/io/github/libtmux/scaladsl/cats/Control.scala:145"
         ],
         "scope": null,
         "via": {
@@ -344,7 +344,7 @@
           ],
           "port": "java",
           "reviewed": true,
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.control.ControlClient.ControlClient.attachUnfenced"
         }
       }
@@ -366,7 +366,7 @@
             "libtmux/src/main/java/io/github/libtmux/Environment.java:104"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Environment.Environment.all"
         }
       }
@@ -389,7 +389,7 @@
           ],
           "port": "java",
           "reviewed": true,
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Environment.Environment.get"
         }
       }
@@ -412,7 +412,7 @@
           ],
           "port": "java",
           "reviewed": true,
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Environment.Environment.isRemoved"
         }
       }
@@ -433,7 +433,7 @@
             "libtmux/src/main/java/io/github/libtmux/Environment.java:353"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Environment.Environment.remove"
         }
       }
@@ -455,7 +455,7 @@
             "libtmux/src/main/java/io/github/libtmux/Environment.java:140"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Environment.Environment.removed"
         }
       }
@@ -476,7 +476,7 @@
             "libtmux/src/main/java/io/github/libtmux/Environment.java:353"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Environment.Environment.set"
         }
       }
@@ -497,7 +497,7 @@
             "libtmux/src/main/java/io/github/libtmux/Environment.java:353"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Environment.Environment.setExpanded"
         }
       }
@@ -518,7 +518,7 @@
             "libtmux/src/main/java/io/github/libtmux/Environment.java:353"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Environment.Environment.unset"
         }
       }
@@ -537,7 +537,7 @@
             "libtmux/src/main/java/io/github/libtmux/Hooks.java:128"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Hooks.Hooks.all"
         }
       }
@@ -556,7 +556,7 @@
             "libtmux/src/main/java/io/github/libtmux/Hooks.java:97"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Hooks.Hooks.append"
         }
       }
@@ -575,7 +575,7 @@
             "libtmux/src/main/java/io/github/libtmux/Hooks.java:114"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Hooks.Hooks.run"
         }
       }
@@ -594,7 +594,7 @@
             "libtmux/src/main/java/io/github/libtmux/Hooks.java:66"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Hooks.Hooks.set"
         }
       }
@@ -613,7 +613,7 @@
             "libtmux/src/main/java/io/github/libtmux/Hooks.java:103"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Hooks.Hooks.unset"
         }
       }
@@ -632,7 +632,7 @@
             "libtmux/src/main/java/io/github/libtmux/Keys.java:63"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Keys.Keys.bind"
         }
       }
@@ -651,7 +651,7 @@
             "libtmux/src/main/java/io/github/libtmux/Keys.java:91"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Keys.Keys.list"
         }
       }
@@ -670,7 +670,7 @@
             "libtmux/src/main/java/io/github/libtmux/Keys.java:74"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Keys.Keys.unbind"
         }
       }
@@ -689,7 +689,7 @@
             "libtmux/src/main/java/io/github/libtmux/MessageLog.java:32"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.MessageLog.MessageLog.lines"
         }
       }
@@ -712,7 +712,7 @@
           ],
           "port": "java",
           "reviewed": true,
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Options.Options.all"
         }
       },
@@ -730,7 +730,7 @@
             "libtmux/src/main/java/io/github/libtmux/Options.java:140"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Options.Options.all"
         }
       }
@@ -749,7 +749,7 @@
             "libtmux/src/main/java/io/github/libtmux/Options.java:349"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Options.Options.append"
         }
       }
@@ -772,7 +772,7 @@
           ],
           "port": "java",
           "reviewed": true,
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Options.Options.effective"
         }
       },
@@ -790,7 +790,7 @@
             "libtmux/src/main/java/io/github/libtmux/Options.java:319"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Options.Options.effective"
         }
       }
@@ -808,7 +808,7 @@
             "libtmux/src/main/java/io/github/libtmux/Options.java:92"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Options.Options.get"
         }
       }
@@ -826,7 +826,7 @@
             "libtmux/src/main/java/io/github/libtmux/Options.java:325"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Options.Options.set"
         }
       }
@@ -845,7 +845,7 @@
             "libtmux/src/main/java/io/github/libtmux/Options.java:364"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Options.Options.setExpanded"
         }
       }
@@ -864,7 +864,7 @@
             "libtmux/src/main/java/io/github/libtmux/Options.java:338"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Options.Options.setIfAbsent"
         }
       }
@@ -883,7 +883,7 @@
             "libtmux/src/main/java/io/github/libtmux/Options.java:370"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Options.Options.unset"
         }
       }
@@ -894,19 +894,19 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:826"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:910"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:954",
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:959",
-            "libtmux/src/main/java/io/github/libtmux/Server.java:1525",
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:938"
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:1038",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:1043",
+            "libtmux/src/main/java/io/github/libtmux/Server.java:1524",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:1022"
           ],
           "port": "java",
           "reviewed": true,
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Pane.Pane.breakOut"
         }
       }
@@ -917,18 +917,18 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:417"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:418"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/CaptureSpec.java:87",
-            "libtmux/src/main/java/io/github/libtmux/CaptureSpec.java:80",
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:657"
+            "libtmux/src/main/java/io/github/libtmux/CaptureSpec.java:88",
+            "libtmux/src/main/java/io/github/libtmux/CaptureSpec.java:81",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:751"
           ],
           "port": "java",
           "reviewed": true,
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Pane.Pane.capture"
         }
       }
@@ -939,15 +939,15 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:1174"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:1308"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:1176"
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:1310"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Pane.Pane.clearHistory"
         }
       }
@@ -958,15 +958,15 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:304"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:305"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:306"
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:307"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Pane.Pane.copyMode"
         }
       }
@@ -977,15 +977,15 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:331"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:332"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:333"
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:334"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Pane.Pane.exitMode"
         }
       }
@@ -996,15 +996,15 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:847"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:931"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:850"
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:934"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Pane.Pane.expand"
         }
       }
@@ -1015,15 +1015,15 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:1190"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:1324"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:1194"
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:1328"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Pane.Pane.joinTo"
         }
       }
@@ -1034,15 +1034,15 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:1200"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:1334"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:1202"
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:1336"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Pane.Pane.kill"
         }
       }
@@ -1053,15 +1053,15 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:1082"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:1223"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:1096"
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:1237"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Pane.Pane.paste"
         },
         "when": "except before tmux 3.4"
@@ -1071,15 +1071,15 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:1082"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:1223"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:1096"
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:1237"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Pane.Pane.paste"
         },
         "when": "except before tmux 3.4"
@@ -1091,15 +1091,15 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:1052"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:1193"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:1057"
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:1198"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Pane.Pane.pasteBuffer"
         }
       }
@@ -1110,15 +1110,15 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:922"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:1006"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:925"
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:1009"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Pane.Pane.pipeTo"
         }
       }
@@ -1129,15 +1129,15 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:288"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:289"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:293"
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:294"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Pane.Pane.resize"
         }
       }
@@ -1148,15 +1148,15 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:359"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:360"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:361"
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:362"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Pane.Pane.resizeTo"
         }
       }
@@ -1167,15 +1167,15 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:870"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:954"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:872"
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:956"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Pane.Pane.respawn"
         }
       }
@@ -1186,18 +1186,18 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:879"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:963"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:887",
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:885",
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:882"
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:971",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:969",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:966"
           ],
           "port": "java",
           "reviewed": true,
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Pane.Pane.respawnIn"
         }
       }
@@ -1208,15 +1208,15 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:351"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:352"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:354"
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:355"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Pane.Pane.retitle"
         }
       }
@@ -1227,15 +1227,15 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:337"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:338"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:339"
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:340"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Pane.Pane.select"
         }
       }
@@ -1246,20 +1246,20 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:670"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:764"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:763",
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:700",
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:707",
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:684",
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:672"
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:841",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:786",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:793",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:778",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:766"
           ],
           "port": "java",
           "reviewed": true,
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Pane.Pane.send"
         }
       }
@@ -1270,20 +1270,21 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:682"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:776"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:850",
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:852",
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:780",
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:701"
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:934",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:936",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:858",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:787",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:778"
           ],
           "incidental": true,
           "port": "java",
           "reviewed": true,
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Pane.Pane.sendKeys"
         }
       },
@@ -1292,16 +1293,21 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:682"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:776"
         ],
         "scope": "window",
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:791",
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:701"
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:869",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:870",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:858",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:787",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:778"
           ],
+          "incidental": true,
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "reviewed": true,
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Pane.Pane.sendKeys"
         },
         "when": "the pane is synchronized"
@@ -1311,17 +1317,18 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:682"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:776"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:707",
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:700",
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:763"
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:793",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:786",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:841",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:778"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Pane.Pane.sendKeys"
         }
       }
@@ -1332,20 +1339,20 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:773"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:851"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:763",
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:741",
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:749",
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:725",
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:776"
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:841",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:819",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:827",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:811",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:854"
           ],
           "port": "java",
           "reviewed": true,
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Pane.Pane.sendLine"
         }
       }
@@ -1356,20 +1363,21 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:723"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:809"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:850",
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:852",
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:780",
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:743"
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:934",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:936",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:858",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:821",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:811"
           ],
           "incidental": true,
           "port": "java",
           "reviewed": true,
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Pane.Pane.sendLiteral"
         }
       },
@@ -1378,16 +1386,21 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:723"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:809"
         ],
         "scope": "window",
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:791",
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:743"
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:869",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:870",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:858",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:821",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:811"
           ],
+          "incidental": true,
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "reviewed": true,
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Pane.Pane.sendLiteral"
         },
         "when": "the pane is synchronized"
@@ -1397,17 +1410,18 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:723"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:809"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:749",
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:741",
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:763"
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:827",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:819",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:841",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:811"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Pane.Pane.sendLiteral"
         }
       }
@@ -1418,20 +1432,45 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:982"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:1066"
         ],
         "scope": null,
         "via": {
           "evidence": [
             "libtmux/src/main/java/io/github/libtmux/SplitSpec.java:167",
             "libtmux/src/main/java/io/github/libtmux/SplitSpec.java:164",
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:1033",
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:1022"
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:1174",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:1106"
           ],
           "port": "java",
           "reviewed": true,
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Pane.Pane.split"
+        }
+      }
+    ],
+    "io.github.libtmux.scaladsl.cats.Pane.splitAtLink": [
+      {
+        "command": "split-window",
+        "evidence": [
+          "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
+          "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:1130"
+        ],
+        "scope": null,
+        "via": {
+          "evidence": [
+            "libtmux/src/main/java/io/github/libtmux/SplitSpec.java:167",
+            "libtmux/src/main/java/io/github/libtmux/SplitSpec.java:164",
+            "libtmux/src/main/java/io/github/libtmux/IncarnationFence.java:148",
+            "libtmux/src/main/java/io/github/libtmux/Server.java:1536",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:1134",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:1136"
+          ],
+          "port": "java",
+          "reviewed": true,
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
+          "symbol": "io.github.libtmux.Pane.Pane.splitAtLink"
         }
       }
     ],
@@ -1441,15 +1480,15 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:929"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:1013"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:931"
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:1015"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Pane.Pane.stopPiping"
         }
       }
@@ -1460,15 +1499,15 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:1180"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:1314"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:1184"
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:1318"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Pane.Pane.swapWith"
         }
       }
@@ -1487,7 +1526,7 @@
             "libtmux/src/main/java/io/github/libtmux/Prompt.java:27"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Prompt.Prompt.clear"
         }
       }
@@ -1506,7 +1545,7 @@
             "libtmux/src/main/java/io/github/libtmux/Prompt.java:21"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Prompt.Prompt.history"
         }
       }
@@ -1517,15 +1556,15 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Server.java:555"
+          "libtmux/src/main/java/io/github/libtmux/Server.java:554"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Server.java:558"
+            "libtmux/src/main/java/io/github/libtmux/Server.java:557"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Server.Server.expand"
         }
       }
@@ -1536,16 +1575,16 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Server.java:284"
+          "libtmux/src/main/java/io/github/libtmux/Server.java:283"
         ],
         "scope": null,
         "via": {
           "evidence": [
             "libtmux/src/main/java/io/github/libtmux/SessionLookup.java:21",
-            "libtmux/src/main/java/io/github/libtmux/Server.java:287"
+            "libtmux/src/main/java/io/github/libtmux/Server.java:286"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Server.Server.hasSession"
         }
       }
@@ -1556,15 +1595,15 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Server.java:311"
+          "libtmux/src/main/java/io/github/libtmux/Server.java:310"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Server.java:328"
+            "libtmux/src/main/java/io/github/libtmux/Server.java:327"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Server.Server.isAlive"
         }
       }
@@ -1575,15 +1614,15 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Server.java:415"
+          "libtmux/src/main/java/io/github/libtmux/Server.java:414"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Server.java:430"
+            "libtmux/src/main/java/io/github/libtmux/Server.java:429"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Server.Server.killServer"
         }
       },
@@ -1592,15 +1631,15 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Server.java:415"
+          "libtmux/src/main/java/io/github/libtmux/Server.java:414"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Server.java:430"
+            "libtmux/src/main/java/io/github/libtmux/Server.java:429"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Server.Server.killServer"
         }
       }
@@ -1611,15 +1650,15 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Server.java:298"
+          "libtmux/src/main/java/io/github/libtmux/Server.java:297"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Server.java:303"
+            "libtmux/src/main/java/io/github/libtmux/Server.java:302"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Server.Server.killSession"
         }
       },
@@ -1628,16 +1667,16 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Server.java:298"
+          "libtmux/src/main/java/io/github/libtmux/Server.java:297"
         ],
         "scope": null,
         "via": {
           "evidence": [
             "libtmux/src/main/java/io/github/libtmux/SessionLookup.java:21",
-            "libtmux/src/main/java/io/github/libtmux/Server.java:302"
+            "libtmux/src/main/java/io/github/libtmux/Server.java:301"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Server.Server.killSession"
         }
       }
@@ -1648,15 +1687,15 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Server.java:588"
+          "libtmux/src/main/java/io/github/libtmux/Server.java:587"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Server.java:590"
+            "libtmux/src/main/java/io/github/libtmux/Server.java:589"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Server.Server.lock"
         }
       }
@@ -1667,18 +1706,18 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Server.java:237"
+          "libtmux/src/main/java/io/github/libtmux/Server.java:236"
         ],
         "scope": null,
         "via": {
           "evidence": [
             "libtmux/src/main/java/io/github/libtmux/SessionSpec.java:120",
             "libtmux/src/main/java/io/github/libtmux/SessionSpec.java:118",
-            "libtmux/src/main/java/io/github/libtmux/Server.java:267"
+            "libtmux/src/main/java/io/github/libtmux/Server.java:266"
           ],
           "port": "java",
           "reviewed": true,
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Server.Server.newSession"
         }
       }
@@ -1689,15 +1728,15 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Server.java:674"
+          "libtmux/src/main/java/io/github/libtmux/Server.java:673"
         ],
         "scope": "server",
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Server.java:681"
+            "libtmux/src/main/java/io/github/libtmux/Server.java:680"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Server.Server.paneFields"
         }
       }
@@ -1708,15 +1747,15 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Server.java:1205"
+          "libtmux/src/main/java/io/github/libtmux/Server.java:1204"
         ],
         "scope": "server",
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Server.java:1228"
+            "libtmux/src/main/java/io/github/libtmux/Server.java:1227"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Server.Server.panes"
         }
       }
@@ -1727,15 +1766,15 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Server.java:343"
+          "libtmux/src/main/java/io/github/libtmux/Server.java:342"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Server.java:345"
+            "libtmux/src/main/java/io/github/libtmux/Server.java:344"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Server.Server.requireAlive"
         }
       }
@@ -1746,15 +1785,15 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Server.java:1118"
+          "libtmux/src/main/java/io/github/libtmux/Server.java:1117"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Server.java:1121"
+            "libtmux/src/main/java/io/github/libtmux/Server.java:1120"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Server.Server.sessions"
         }
       }
@@ -1765,18 +1804,18 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Server.java:1091"
+          "libtmux/src/main/java/io/github/libtmux/Server.java:1090"
         ],
         "scope": "server",
         "via": {
           "evidence": [
             "libtmux/src/main/java/io/github/libtmux/SnapshotCapture.java:163",
             "libtmux/src/main/java/io/github/libtmux/SnapshotCapture.java:103",
-            "libtmux/src/main/java/io/github/libtmux/Server.java:1094"
+            "libtmux/src/main/java/io/github/libtmux/Server.java:1093"
           ],
           "port": "java",
           "reviewed": true,
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Server.Server.snapshot"
         }
       }
@@ -1787,15 +1826,15 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Server.java:767"
+          "libtmux/src/main/java/io/github/libtmux/Server.java:766"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Server.java:769"
+            "libtmux/src/main/java/io/github/libtmux/Server.java:768"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Server.Server.sourceFile"
         }
       }
@@ -1806,15 +1845,15 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Server.java:1167"
+          "libtmux/src/main/java/io/github/libtmux/Server.java:1166"
         ],
         "scope": "server",
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Server.java:1190"
+            "libtmux/src/main/java/io/github/libtmux/Server.java:1189"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Server.Server.windows"
         }
       }
@@ -1833,7 +1872,7 @@
             "libtmux/src/main/java/io/github/libtmux/Session.java:180"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Session.Session.detachClients"
         }
       }
@@ -1852,7 +1891,7 @@
             "libtmux/src/main/java/io/github/libtmux/Session.java:296"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Session.Session.expand"
         }
       }
@@ -1871,7 +1910,7 @@
             "libtmux/src/main/java/io/github/libtmux/Session.java:317"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Session.Session.kill"
         }
       }
@@ -1890,7 +1929,7 @@
             "libtmux/src/main/java/io/github/libtmux/Session.java:174"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Session.Session.lastWindow"
         }
       }
@@ -1912,7 +1951,7 @@
           ],
           "port": "java",
           "reviewed": true,
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Session.Session.newWindow"
         }
       }
@@ -1931,7 +1970,7 @@
             "libtmux/src/main/java/io/github/libtmux/Session.java:157"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Session.Session.nextWindow"
         }
       }
@@ -1950,7 +1989,7 @@
             "libtmux/src/main/java/io/github/libtmux/Session.java:163"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Session.Session.previousWindow"
         }
       }
@@ -1969,7 +2008,7 @@
             "libtmux/src/main/java/io/github/libtmux/Session.java:310"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Session.Session.rename"
         }
       }
@@ -1988,7 +2027,7 @@
             "libtmux/src/main/java/io/github/libtmux/Session.java:145"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Session.Session.selectWindow"
         }
       }
@@ -2007,7 +2046,7 @@
             "libtmux/src/main/java/io/github/libtmux/Shell.java:49"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Shell.Shell.capturing"
         },
         "when": "except on tmux 3.3a and 3.4"
@@ -2027,7 +2066,7 @@
             "libtmux/src/main/java/io/github/libtmux/Shell.java:62"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Shell.Shell.choose"
         }
       }
@@ -2046,7 +2085,7 @@
             "libtmux/src/main/java/io/github/libtmux/Shell.java:29"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Shell.Shell.run"
         }
       }
@@ -2065,7 +2104,7 @@
             "libtmux/src/main/java/io/github/libtmux/Window.java:437"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Window.Window.applyLayout"
         }
       }
@@ -2084,7 +2123,7 @@
             "libtmux/src/main/java/io/github/libtmux/Window.java:460"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Window.Window.displayPopup"
         }
       }
@@ -2103,7 +2142,7 @@
             "libtmux/src/main/java/io/github/libtmux/Window.java:269"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Window.Window.expand"
         }
       }
@@ -2122,7 +2161,7 @@
             "libtmux/src/main/java/io/github/libtmux/Window.java:466"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Window.Window.kill"
         }
       }
@@ -2141,7 +2180,7 @@
             "libtmux/src/main/java/io/github/libtmux/Window.java:297"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Window.Window.linkTo"
         }
       }
@@ -2160,7 +2199,7 @@
             "libtmux/src/main/java/io/github/libtmux/Window.java:317"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Window.Window.moveTo"
         }
       }
@@ -2179,7 +2218,7 @@
             "libtmux/src/main/java/io/github/libtmux/Window.java:392"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Window.Window.nextLayout"
         }
       }
@@ -2198,7 +2237,7 @@
             "libtmux/src/main/java/io/github/libtmux/Window.java:398"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Window.Window.previousLayout"
         }
       }
@@ -2217,7 +2256,7 @@
             "libtmux/src/main/java/io/github/libtmux/Window.java:288"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Window.Window.rename"
         }
       }
@@ -2236,7 +2275,7 @@
             "libtmux/src/main/java/io/github/libtmux/Window.java:341"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Window.Window.resizeTo"
         }
       }
@@ -2255,7 +2294,7 @@
             "libtmux/src/main/java/io/github/libtmux/Window.java:445"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Window.Window.respawn"
         }
       }
@@ -2274,7 +2313,7 @@
             "libtmux/src/main/java/io/github/libtmux/Window.java:374"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Window.Window.rotate"
         }
       }
@@ -2293,7 +2332,7 @@
             "libtmux/src/main/java/io/github/libtmux/Window.java:179"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Window.Window.select"
         }
       }
@@ -2312,7 +2351,7 @@
             "libtmux/src/main/java/io/github/libtmux/Window.java:386"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Window.Window.selectLayout"
         }
       }
@@ -2330,12 +2369,12 @@
           "evidence": [
             "libtmux/src/main/java/io/github/libtmux/SplitSpec.java:167",
             "libtmux/src/main/java/io/github/libtmux/SplitSpec.java:164",
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:1033",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:1174",
             "libtmux/src/main/java/io/github/libtmux/Window.java:254"
           ],
           "port": "java",
           "reviewed": true,
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Window.Window.split"
         }
       }
@@ -2354,7 +2393,7 @@
             "libtmux/src/main/java/io/github/libtmux/Window.java:309"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Window.Window.unlink"
         }
       }
@@ -2373,7 +2412,7 @@
             "libtmux/src/main/java/io/github/libtmux/Client.java:48"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Client.Client.detach"
         }
       }
@@ -2392,7 +2431,7 @@
             "libtmux/src/main/java/io/github/libtmux/Client.java:54"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Client.Client.detachOthers"
         }
       }
@@ -2411,7 +2450,7 @@
             "libtmux/src/main/java/io/github/libtmux/Client.java:80"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Client.Client.redraw"
         }
       }
@@ -2430,7 +2469,7 @@
             "libtmux/src/main/java/io/github/libtmux/Client.java:67"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Client.Client.switchTo"
         }
       }
@@ -2441,19 +2480,19 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:826"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:910"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:954",
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:959",
-            "libtmux/src/main/java/io/github/libtmux/Server.java:1525",
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:938"
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:1038",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:1043",
+            "libtmux/src/main/java/io/github/libtmux/Server.java:1524",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:1022"
           ],
           "port": "java",
           "reviewed": true,
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Pane.Pane.breakOut"
         }
       }
@@ -2464,18 +2503,18 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:417"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:418"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/CaptureSpec.java:87",
-            "libtmux/src/main/java/io/github/libtmux/CaptureSpec.java:80",
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:657"
+            "libtmux/src/main/java/io/github/libtmux/CaptureSpec.java:88",
+            "libtmux/src/main/java/io/github/libtmux/CaptureSpec.java:81",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:751"
           ],
           "port": "java",
           "reviewed": true,
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Pane.Pane.capture"
         }
       }
@@ -2486,15 +2525,15 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:1174"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:1308"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:1176"
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:1310"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Pane.Pane.clearHistory"
         }
       }
@@ -2505,15 +2544,15 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:304"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:305"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:306"
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:307"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Pane.Pane.copyMode"
         }
       }
@@ -2524,15 +2563,15 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:331"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:332"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:333"
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:334"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Pane.Pane.exitMode"
         }
       }
@@ -2543,15 +2582,15 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:847"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:931"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:850"
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:934"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Pane.Pane.expand"
         }
       }
@@ -2562,15 +2601,15 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:1190"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:1324"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:1194"
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:1328"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Pane.Pane.joinTo"
         }
       }
@@ -2581,15 +2620,15 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:1200"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:1334"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:1202"
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:1336"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Pane.Pane.kill"
         }
       }
@@ -2600,15 +2639,15 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:1082"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:1223"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:1096"
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:1237"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Pane.Pane.paste"
         },
         "when": "except before tmux 3.4"
@@ -2618,15 +2657,15 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:1082"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:1223"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:1096"
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:1237"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Pane.Pane.paste"
         },
         "when": "except before tmux 3.4"
@@ -2638,15 +2677,15 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:1052"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:1193"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:1057"
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:1198"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Pane.Pane.pasteBuffer"
         }
       }
@@ -2657,15 +2696,15 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:922"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:1006"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:925"
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:1009"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Pane.Pane.pipeTo"
         }
       }
@@ -2676,15 +2715,15 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:288"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:289"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:293"
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:294"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Pane.Pane.resize"
         }
       }
@@ -2695,15 +2734,15 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:359"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:360"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:361"
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:362"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Pane.Pane.resizeTo"
         }
       }
@@ -2714,15 +2753,15 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:870"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:954"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:872"
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:956"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Pane.Pane.respawn"
         }
       }
@@ -2733,18 +2772,18 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:879"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:963"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:887",
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:885",
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:882"
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:971",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:969",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:966"
           ],
           "port": "java",
           "reviewed": true,
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Pane.Pane.respawnIn"
         }
       }
@@ -2755,15 +2794,15 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:351"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:352"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:354"
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:355"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Pane.Pane.retitle"
         }
       }
@@ -2774,15 +2813,15 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:337"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:338"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:339"
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:340"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Pane.Pane.select"
         }
       }
@@ -2793,20 +2832,20 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:670"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:764"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:763",
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:700",
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:707",
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:684",
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:672"
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:841",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:786",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:793",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:778",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:766"
           ],
           "port": "java",
           "reviewed": true,
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Pane.Pane.send"
         }
       }
@@ -2817,20 +2856,21 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:682"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:776"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:850",
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:852",
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:780",
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:701"
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:934",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:936",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:858",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:787",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:778"
           ],
           "incidental": true,
           "port": "java",
           "reviewed": true,
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Pane.Pane.sendKeys"
         }
       },
@@ -2839,16 +2879,21 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:682"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:776"
         ],
         "scope": "window",
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:791",
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:701"
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:869",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:870",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:858",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:787",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:778"
           ],
+          "incidental": true,
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "reviewed": true,
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Pane.Pane.sendKeys"
         },
         "when": "the pane is synchronized"
@@ -2858,17 +2903,18 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:682"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:776"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:707",
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:700",
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:763"
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:793",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:786",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:841",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:778"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Pane.Pane.sendKeys"
         }
       }
@@ -2879,20 +2925,20 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:773"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:851"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:763",
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:741",
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:749",
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:725",
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:776"
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:841",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:819",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:827",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:811",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:854"
           ],
           "port": "java",
           "reviewed": true,
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Pane.Pane.sendLine"
         }
       }
@@ -2903,20 +2949,21 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:723"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:809"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:850",
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:852",
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:780",
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:743"
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:934",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:936",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:858",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:821",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:811"
           ],
           "incidental": true,
           "port": "java",
           "reviewed": true,
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Pane.Pane.sendLiteral"
         }
       },
@@ -2925,16 +2972,21 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:723"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:809"
         ],
         "scope": "window",
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:791",
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:743"
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:869",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:870",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:858",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:821",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:811"
           ],
+          "incidental": true,
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "reviewed": true,
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Pane.Pane.sendLiteral"
         },
         "when": "the pane is synchronized"
@@ -2944,17 +2996,18 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:723"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:809"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:749",
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:741",
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:763"
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:827",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:819",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:841",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:811"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Pane.Pane.sendLiteral"
         }
       }
@@ -2965,20 +3018,45 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:982"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:1066"
         ],
         "scope": null,
         "via": {
           "evidence": [
             "libtmux/src/main/java/io/github/libtmux/SplitSpec.java:167",
             "libtmux/src/main/java/io/github/libtmux/SplitSpec.java:164",
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:1033",
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:1022"
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:1174",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:1106"
           ],
           "port": "java",
           "reviewed": true,
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Pane.Pane.split"
+        }
+      }
+    ],
+    "io.github.libtmux.scaladsl.Pane.splitAtLink": [
+      {
+        "command": "split-window",
+        "evidence": [
+          "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
+          "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:1130"
+        ],
+        "scope": null,
+        "via": {
+          "evidence": [
+            "libtmux/src/main/java/io/github/libtmux/SplitSpec.java:167",
+            "libtmux/src/main/java/io/github/libtmux/SplitSpec.java:164",
+            "libtmux/src/main/java/io/github/libtmux/IncarnationFence.java:148",
+            "libtmux/src/main/java/io/github/libtmux/Server.java:1536",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:1134",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:1136"
+          ],
+          "port": "java",
+          "reviewed": true,
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
+          "symbol": "io.github.libtmux.Pane.Pane.splitAtLink"
         }
       }
     ],
@@ -2988,15 +3066,15 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:929"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:1013"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:931"
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:1015"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Pane.Pane.stopPiping"
         }
       }
@@ -3007,15 +3085,15 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Pane.java:1180"
+          "libtmux/src/main/java/io/github/libtmux/Pane.java:1314"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:1184"
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:1318"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Pane.Pane.swapWith"
         }
       }
@@ -3026,15 +3104,15 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Server.java:555"
+          "libtmux/src/main/java/io/github/libtmux/Server.java:554"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Server.java:558"
+            "libtmux/src/main/java/io/github/libtmux/Server.java:557"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Server.Server.expand"
         }
       }
@@ -3045,16 +3123,16 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Server.java:284"
+          "libtmux/src/main/java/io/github/libtmux/Server.java:283"
         ],
         "scope": null,
         "via": {
           "evidence": [
             "libtmux/src/main/java/io/github/libtmux/SessionLookup.java:21",
-            "libtmux/src/main/java/io/github/libtmux/Server.java:287"
+            "libtmux/src/main/java/io/github/libtmux/Server.java:286"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Server.Server.hasSession"
         }
       }
@@ -3065,15 +3143,15 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Server.java:311"
+          "libtmux/src/main/java/io/github/libtmux/Server.java:310"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Server.java:328"
+            "libtmux/src/main/java/io/github/libtmux/Server.java:327"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Server.Server.isAlive"
         }
       }
@@ -3084,15 +3162,15 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Server.java:415"
+          "libtmux/src/main/java/io/github/libtmux/Server.java:414"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Server.java:430"
+            "libtmux/src/main/java/io/github/libtmux/Server.java:429"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Server.Server.killServer"
         }
       },
@@ -3101,15 +3179,15 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Server.java:415"
+          "libtmux/src/main/java/io/github/libtmux/Server.java:414"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Server.java:430"
+            "libtmux/src/main/java/io/github/libtmux/Server.java:429"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Server.Server.killServer"
         }
       }
@@ -3120,15 +3198,15 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Server.java:298"
+          "libtmux/src/main/java/io/github/libtmux/Server.java:297"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Server.java:303"
+            "libtmux/src/main/java/io/github/libtmux/Server.java:302"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Server.Server.killSession"
         }
       },
@@ -3137,16 +3215,16 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Server.java:298"
+          "libtmux/src/main/java/io/github/libtmux/Server.java:297"
         ],
         "scope": null,
         "via": {
           "evidence": [
             "libtmux/src/main/java/io/github/libtmux/SessionLookup.java:21",
-            "libtmux/src/main/java/io/github/libtmux/Server.java:302"
+            "libtmux/src/main/java/io/github/libtmux/Server.java:301"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Server.Server.killSession"
         }
       }
@@ -3157,15 +3235,15 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Server.java:588"
+          "libtmux/src/main/java/io/github/libtmux/Server.java:587"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Server.java:590"
+            "libtmux/src/main/java/io/github/libtmux/Server.java:589"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Server.Server.lock"
         }
       }
@@ -3176,18 +3254,18 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Server.java:237"
+          "libtmux/src/main/java/io/github/libtmux/Server.java:236"
         ],
         "scope": null,
         "via": {
           "evidence": [
             "libtmux/src/main/java/io/github/libtmux/SessionSpec.java:120",
             "libtmux/src/main/java/io/github/libtmux/SessionSpec.java:118",
-            "libtmux/src/main/java/io/github/libtmux/Server.java:267"
+            "libtmux/src/main/java/io/github/libtmux/Server.java:266"
           ],
           "port": "java",
           "reviewed": true,
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Server.Server.newSession"
         }
       }
@@ -3198,15 +3276,15 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Server.java:674"
+          "libtmux/src/main/java/io/github/libtmux/Server.java:673"
         ],
         "scope": "server",
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Server.java:681"
+            "libtmux/src/main/java/io/github/libtmux/Server.java:680"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Server.Server.paneFields"
         }
       }
@@ -3217,15 +3295,15 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Server.java:1205"
+          "libtmux/src/main/java/io/github/libtmux/Server.java:1204"
         ],
         "scope": "server",
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Server.java:1228"
+            "libtmux/src/main/java/io/github/libtmux/Server.java:1227"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Server.Server.panes"
         }
       }
@@ -3236,15 +3314,15 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Server.java:343"
+          "libtmux/src/main/java/io/github/libtmux/Server.java:342"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Server.java:345"
+            "libtmux/src/main/java/io/github/libtmux/Server.java:344"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Server.Server.requireAlive"
         }
       }
@@ -3255,15 +3333,15 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Server.java:1118"
+          "libtmux/src/main/java/io/github/libtmux/Server.java:1117"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Server.java:1121"
+            "libtmux/src/main/java/io/github/libtmux/Server.java:1120"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Server.Server.sessions"
         }
       }
@@ -3274,18 +3352,18 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Server.java:1091"
+          "libtmux/src/main/java/io/github/libtmux/Server.java:1090"
         ],
         "scope": "server",
         "via": {
           "evidence": [
             "libtmux/src/main/java/io/github/libtmux/SnapshotCapture.java:163",
             "libtmux/src/main/java/io/github/libtmux/SnapshotCapture.java:103",
-            "libtmux/src/main/java/io/github/libtmux/Server.java:1094"
+            "libtmux/src/main/java/io/github/libtmux/Server.java:1093"
           ],
           "port": "java",
           "reviewed": true,
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Server.Server.snapshot"
         }
       }
@@ -3296,15 +3374,15 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Server.java:767"
+          "libtmux/src/main/java/io/github/libtmux/Server.java:766"
         ],
         "scope": null,
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Server.java:769"
+            "libtmux/src/main/java/io/github/libtmux/Server.java:768"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Server.Server.sourceFile"
         }
       }
@@ -3315,15 +3393,15 @@
         "evidence": [
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:319",
           "build-logic/codegen/src/main/kotlin/io/github/libtmux/codegen/scala/ScalaOperationGenerator.kt:351",
-          "libtmux/src/main/java/io/github/libtmux/Server.java:1167"
+          "libtmux/src/main/java/io/github/libtmux/Server.java:1166"
         ],
         "scope": "server",
         "via": {
           "evidence": [
-            "libtmux/src/main/java/io/github/libtmux/Server.java:1190"
+            "libtmux/src/main/java/io/github/libtmux/Server.java:1189"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Server.Server.windows"
         }
       }
@@ -3342,7 +3420,7 @@
             "libtmux/src/main/java/io/github/libtmux/Session.java:180"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Session.Session.detachClients"
         }
       }
@@ -3361,7 +3439,7 @@
             "libtmux/src/main/java/io/github/libtmux/Session.java:296"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Session.Session.expand"
         }
       }
@@ -3380,7 +3458,7 @@
             "libtmux/src/main/java/io/github/libtmux/Session.java:317"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Session.Session.kill"
         }
       }
@@ -3399,7 +3477,7 @@
             "libtmux/src/main/java/io/github/libtmux/Session.java:174"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Session.Session.lastWindow"
         }
       }
@@ -3421,7 +3499,7 @@
           ],
           "port": "java",
           "reviewed": true,
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Session.Session.newWindow"
         }
       }
@@ -3440,7 +3518,7 @@
             "libtmux/src/main/java/io/github/libtmux/Session.java:157"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Session.Session.nextWindow"
         }
       }
@@ -3459,7 +3537,7 @@
             "libtmux/src/main/java/io/github/libtmux/Session.java:163"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Session.Session.previousWindow"
         }
       }
@@ -3478,7 +3556,7 @@
             "libtmux/src/main/java/io/github/libtmux/Session.java:310"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Session.Session.rename"
         }
       }
@@ -3497,7 +3575,7 @@
             "libtmux/src/main/java/io/github/libtmux/Session.java:145"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Session.Session.selectWindow"
         }
       }
@@ -3516,7 +3594,7 @@
             "libtmux/src/main/java/io/github/libtmux/Window.java:437"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Window.Window.applyLayout"
         }
       }
@@ -3535,7 +3613,7 @@
             "libtmux/src/main/java/io/github/libtmux/Window.java:460"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Window.Window.displayPopup"
         }
       }
@@ -3554,7 +3632,7 @@
             "libtmux/src/main/java/io/github/libtmux/Window.java:269"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Window.Window.expand"
         }
       }
@@ -3573,7 +3651,7 @@
             "libtmux/src/main/java/io/github/libtmux/Window.java:466"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Window.Window.kill"
         }
       }
@@ -3592,7 +3670,7 @@
             "libtmux/src/main/java/io/github/libtmux/Window.java:297"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Window.Window.linkTo"
         }
       }
@@ -3611,7 +3689,7 @@
             "libtmux/src/main/java/io/github/libtmux/Window.java:317"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Window.Window.moveTo"
         }
       }
@@ -3630,7 +3708,7 @@
             "libtmux/src/main/java/io/github/libtmux/Window.java:392"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Window.Window.nextLayout"
         }
       }
@@ -3649,7 +3727,7 @@
             "libtmux/src/main/java/io/github/libtmux/Window.java:398"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Window.Window.previousLayout"
         }
       }
@@ -3668,7 +3746,7 @@
             "libtmux/src/main/java/io/github/libtmux/Window.java:288"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Window.Window.rename"
         }
       }
@@ -3687,7 +3765,7 @@
             "libtmux/src/main/java/io/github/libtmux/Window.java:341"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Window.Window.resizeTo"
         }
       }
@@ -3706,7 +3784,7 @@
             "libtmux/src/main/java/io/github/libtmux/Window.java:445"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Window.Window.respawn"
         }
       }
@@ -3725,7 +3803,7 @@
             "libtmux/src/main/java/io/github/libtmux/Window.java:374"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Window.Window.rotate"
         }
       }
@@ -3744,7 +3822,7 @@
             "libtmux/src/main/java/io/github/libtmux/Window.java:179"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Window.Window.select"
         }
       }
@@ -3763,7 +3841,7 @@
             "libtmux/src/main/java/io/github/libtmux/Window.java:386"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Window.Window.selectLayout"
         }
       }
@@ -3781,12 +3859,12 @@
           "evidence": [
             "libtmux/src/main/java/io/github/libtmux/SplitSpec.java:167",
             "libtmux/src/main/java/io/github/libtmux/SplitSpec.java:164",
-            "libtmux/src/main/java/io/github/libtmux/Pane.java:1033",
+            "libtmux/src/main/java/io/github/libtmux/Pane.java:1174",
             "libtmux/src/main/java/io/github/libtmux/Window.java:254"
           ],
           "port": "java",
           "reviewed": true,
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Window.Window.split"
         }
       }
@@ -3805,7 +3883,7 @@
             "libtmux/src/main/java/io/github/libtmux/Window.java:309"
           ],
           "port": "java",
-          "revision": "3e49ab7c45af49f3e4af20b44160807cee83445f",
+          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
           "symbol": "io.github.libtmux.Window.Window.unlink"
         }
       }

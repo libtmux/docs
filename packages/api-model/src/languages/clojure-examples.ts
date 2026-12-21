@@ -14,11 +14,18 @@ interface Program extends ExampleFile {
   unsupportedOutput?: string
 }
 
-/** Attach the native Clojure catalog without changing the JVM example schema. */
+/**
+ * Attach the native Clojure catalog without changing the JVM example schema.
+ *
+ * The catalog's deps.edn names the checkout's development version, which a
+ * Gradle build of that checkout publishes. Readers get the same setup naming
+ * the newest release tag the documented revision contains, the version the
+ * release workflow publishes to Maven Central, as the JVM examples do.
+ */
 export function attachCompleteClojureExamples(
   symbols: ApiSymbol[],
   read: (path: string) => string | undefined,
-  source: { repo: string; revision: string },
+  source: { repo: string; revision: string; releaseTag?: string },
 ): void {
   const raw = read('examples/api/clojure/manifest.json')
   if (!raw || source.repo !== 'libtmux/libtmux-java' || !/^[a-f0-9]{40}$/.test(source.revision)) {
@@ -44,6 +51,20 @@ export function attachCompleteClojureExamples(
     if (!code?.trim()) throw new Error(`Missing complete Clojure example file: ${path}`)
     return code
   }
+  const development = /^libtmuxVersion=(\S+-SNAPSHOT)$/m.exec(read('gradle.properties') ?? '')?.[1]
+  if (!development) throw new Error('Clojure examples require the development version in gradle.properties')
+  const release = /^v(\d+\.\d+\.\d+(?:-[0-9A-Za-z.]+)?)$/.exec(source.releaseTag ?? '')?.[1]
+  if (!release) throw new Error('Clojure examples require a release tag in the documented revision')
+  // The setup minus the source build: every libtmux dependency names the release in place of the build's version.
+  const released = (path: string, code: string): string => {
+    if (path !== 'deps.edn') return code
+    const dependency = /(io\.github\.libtmux\/[\w-]+\s+\{:mvn\/version\s+")([^"]+)("\})/g
+    const versions = [...code.matchAll(dependency)].map((match) => match[2])
+    if (!/io\.github\.libtmux\/libtmux-clojure\s/.test(code) || versions.some((version) => version !== development)) {
+      throw new Error('Clojure example deps.edn must depend on the source build version')
+    }
+    return code.replace(dependency, `$1${release}$3`)
+  }
   const urlFor = (path: string) => `https://github.com/${source.repo}/blob/${source.revision}/${path}`
   const ids = new Set<string>()
   for (const program of manifest.examples) {
@@ -60,19 +81,23 @@ export function attachCompleteClojureExamples(
     }
     ids.add(program.id)
     const adapter = program.cliAliases?.includes('core-async')
-    const publish = [':libtmux:publishToMavenLocal', ':libtmux-clojure:publishToMavenLocal',
-      ...(adapter ? [':libtmux-clojure-core-async:publishToMavenLocal'] : [])]
-    const blocks: NonNullable<DocBlock['examples']> = [{
-      lang: 'console',
-      intro: `${program.description} Use JDK 25 or newer, the Clojure CLI, Git and tmux on Linux or macOS, with /bin/cat and /bin/sh available. These packages are unpublished. In an empty directory, install this exact source into the consumer's isolated Maven repository:`,
-      code: `$ git clone https://github.com/${source.repo} libtmux-source && \\\n  git -C libtmux-source checkout --detach ${source.revision} && \\\n  (cd libtmux-source && ./gradlew \\\n    ${publish.join(' \\\n    ')} \\\n    --console=plain \\\n    "-Dmaven.repo.local=$PWD/../m2")\n`,
-    }, ...files.map((file) => ({
-      lang: file.path === 'run.sh' ? 'sh' : 'clojure',
-      intro: `Save this file as \`${file.path}\`. ${file.path === 'run.sh'
-        ? 'The launcher creates and stops a private server, including after program failure, and reports leaked servers as errors.'
-        : 'Dependencies resolve from the isolated m2 directory; the core.async dependency is only enabled by its alias.'}`,
-      code: codeFor(file.sourceFile), sourceUrl: urlFor(file.sourceFile),
-    })), {
+    const blocks: NonNullable<DocBlock['examples']> = [...files.map((file, index) => {
+      const code = codeFor(file.sourceFile)
+      const shown = released(file.path, code)
+      return {
+        lang: file.path === 'run.sh' ? 'sh' : 'clojure',
+        intro: [
+          index === 0 ? `${program.description} Use JDK 25 or newer, the Clojure CLI and tmux on Linux or macOS, with /bin/cat and /bin/sh available. In an empty directory,` : '',
+          `${index === 0 ? 'save' : 'Save'} this file as \`${file.path}\`.`,
+          file.path === 'run.sh'
+            ? 'The launcher creates and stops a private server, including after program failure, and reports leaked servers as errors.'
+            : `It depends on the ${release} release from Maven Central, which the Clojure CLI downloads into the isolated m2 directory; the core.async dependency is only enabled by its alias.`,
+        ].filter(Boolean).join(' '),
+        // A rewritten file is no longer the port's committed bytes, so it has no source citation.
+        ...(shown === code ? { sourceUrl: urlFor(file.sourceFile) } : {}),
+        code: shown,
+      }
+    }), {
       lang: 'clojure', intro: `Save the complete program as \`${program.path}\`, creating its parent directories. ${usesLauncher
         ? "Closing its client leaves the launcher's server running."
         : 'The program starts its own private tmux server and stops it on exit.'}`,

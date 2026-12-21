@@ -3,6 +3,13 @@
   {
    "port": "clojure",
    "symbol": "libtmux.async",
+   "page": "/clojure/latest/guides/captures-and-effects/",
+   "title": "Captures, effects and streams",
+   "section": "guides"
+  },
+  {
+   "port": "clojure",
+   "symbol": "libtmux.async",
    "page": "/clojure/latest/guides/getting-started/",
    "title": "Getting started",
    "section": "guides"
@@ -16,7 +23,21 @@
   },
   {
    "port": "clojure",
+   "symbol": "libtmux.async/close-runtime!",
+   "page": "/clojure/latest/guides/captures-and-effects/",
+   "title": "Captures, effects and streams",
+   "section": "guides"
+  },
+  {
+   "port": "clojure",
    "symbol": "libtmux.async/runtime!",
+   "page": "/clojure/latest/guides/captures-and-effects/",
+   "title": "Captures, effects and streams",
+   "section": "guides"
+  },
+  {
+   "port": "clojure",
+   "symbol": "libtmux.async/submit!",
    "page": "/clojure/latest/guides/captures-and-effects/",
    "title": "Captures, effects and streams",
    "section": "guides"
@@ -31,6 +52,13 @@
   {
    "port": "clojure",
    "symbol": "libtmux.control",
+   "page": "/clojure/latest/guides/captures-and-effects/",
+   "title": "Captures, effects and streams",
+   "section": "guides"
+  },
+  {
+   "port": "clojure",
+   "symbol": "libtmux.control",
    "page": "/clojure/latest/guides/getting-started/",
    "title": "Getting started",
    "section": "guides"
@@ -38,6 +66,41 @@
   {
    "port": "clojure",
    "symbol": "libtmux.control/attach!",
+   "page": "/clojure/latest/guides/captures-and-effects/",
+   "title": "Captures, effects and streams",
+   "section": "guides"
+  },
+  {
+   "port": "clojure",
+   "symbol": "libtmux.control/next!",
+   "page": "/clojure/latest/guides/captured-values/",
+   "title": "Captured values",
+   "section": "guides"
+  },
+  {
+   "port": "clojure",
+   "symbol": "libtmux.control/next!",
+   "page": "/clojure/latest/guides/captures-and-effects/",
+   "title": "Captures, effects and streams",
+   "section": "guides"
+  },
+  {
+   "port": "clojure",
+   "symbol": "libtmux.control/subscribe-events!",
+   "page": "/clojure/latest/guides/captured-values/",
+   "title": "Captured values",
+   "section": "guides"
+  },
+  {
+   "port": "clojure",
+   "symbol": "libtmux.control/subscribe-events!",
+   "page": "/clojure/latest/guides/captures-and-effects/",
+   "title": "Captures, effects and streams",
+   "section": "guides"
+  },
+  {
+   "port": "clojure",
+   "symbol": "libtmux.control/subscribe!",
    "page": "/clojure/latest/guides/captures-and-effects/",
    "title": "Captures, effects and streams",
    "section": "guides"
@@ -86,6 +149,13 @@
   },
   {
    "port": "clojure",
+   "symbol": "libtmux.core/break-pane!",
+   "page": "/clojure/latest/guides/captures-and-effects/",
+   "title": "Captures, effects and streams",
+   "section": "guides"
+  },
+  {
+   "port": "clojure",
    "symbol": "libtmux.core/capture!",
    "page": "/clojure/latest/guides/captures-and-effects/",
    "title": "Captures, effects and streams",
@@ -107,14 +177,28 @@
   },
   {
    "port": "clojure",
-   "symbol": "libtmux.core/error-summary",
+   "symbol": "libtmux.core/dead?",
+   "page": "/clojure/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "clojure",
+   "symbol": "libtmux.core/has-session?",
+   "page": "/clojure/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "clojure",
+   "symbol": "libtmux.core/new-session!",
    "page": "/clojure/latest/guides/captures-and-effects/",
    "title": "Captures, effects and streams",
    "section": "guides"
   },
   {
    "port": "clojure",
-   "symbol": "libtmux.core/new-session!",
+   "symbol": "libtmux.core/new-window!",
    "page": "/clojure/latest/guides/captures-and-effects/",
    "title": "Captures, effects and streams",
    "section": "guides"
@@ -170,6 +254,20 @@
   },
   {
    "port": "clojure",
+   "symbol": "libtmux.core/retitle!",
+   "page": "/clojure/latest/guides/captures-and-effects/",
+   "title": "Captures, effects and streams",
+   "section": "guides"
+  },
+  {
+   "port": "clojure",
+   "symbol": "libtmux.core/run-in-pane!",
+   "page": "/clojure/latest/guides/captures-and-effects/",
+   "title": "Captures, effects and streams",
+   "section": "guides"
+  },
+  {
+   "port": "clojure",
    "symbol": "libtmux.core/send-keys!",
    "page": "/clojure/latest/guides/captures-and-effects/",
    "title": "Captures, effects and streams",
@@ -205,13 +303,6 @@
   },
   {
    "port": "clojure",
-   "symbol": "libtmux.core/snapshot!",
-   "page": "/clojure/latest/guides/getting-started/",
-   "title": "Getting started",
-   "section": "guides"
-  },
-  {
-   "port": "clojure",
    "symbol": "libtmux.core/split-pane!",
    "page": "/clojure/latest/guides/captures-and-effects/",
    "title": "Captures, effects and streams",
@@ -227,6 +318,13 @@
   {
    "port": "clojure",
    "symbol": "libtmux.core/windows!",
+   "page": "/clojure/latest/guides/captures-and-effects/",
+   "title": "Captures, effects and streams",
+   "section": "guides"
+  },
+  {
+   "port": "clojure",
+   "symbol": "libtmux.data",
    "page": "/clojure/latest/guides/captures-and-effects/",
    "title": "Captures, effects and streams",
    "section": "guides"
@@ -299,6 +397,20 @@
    "symbol": "libtmux.data/from-capture",
    "page": "/clojure/latest/guides/captured-values/",
    "title": "Captured values",
+   "section": "guides"
+  },
+  {
+   "port": "clojure",
+   "symbol": "libtmux.data/from-control-event",
+   "page": "/clojure/latest/guides/captured-values/",
+   "title": "Captured values",
+   "section": "guides"
+  },
+  {
+   "port": "clojure",
+   "symbol": "libtmux.data/from-control-event",
+   "page": "/clojure/latest/guides/captures-and-effects/",
+   "title": "Captures, effects and streams",
    "section": "guides"
   },
   {
@@ -409,6 +521,27 @@
   {
    "port": "clojure",
    "symbol": "libtmux.data/windows",
+   "page": "/clojure/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "clojure",
+   "symbol": "libtmux.spec",
+   "page": "/clojure/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "clojure",
+   "symbol": "libtmux.spec/instrument",
+   "page": "/clojure/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "clojure",
+   "symbol": "libtmux.spec/unstrument",
    "page": "/clojure/latest/guides/getting-started/",
    "title": "Getting started",
    "section": "guides"
@@ -11811,6 +11944,13 @@
   },
   {
    "port": "java",
+   "symbol": "io.github.libtmux.control.ControlEvent.ControlEvent",
+   "page": "/clojure/latest/guides/captured-values/",
+   "title": "Captured values",
+   "section": "guides"
+  },
+  {
+   "port": "java",
    "symbol": "io.github.libtmux.control.Delivery.Delivery",
    "page": "/kotlin/latest/guides/getting-started/",
    "title": "Getting started",
@@ -11833,6 +11973,27 @@
   {
    "port": "java",
    "symbol": "io.github.libtmux.control.PaneOutput.PaneOutput",
+   "page": "/scala/latest/guides/streaming/",
+   "title": "Streaming",
+   "section": "guides"
+  },
+  {
+   "port": "java",
+   "symbol": "io.github.libtmux.control.PaneOutput.PaneOutput.bytes",
+   "page": "/scala/latest/guides/streaming/",
+   "title": "Streaming",
+   "section": "guides"
+  },
+  {
+   "port": "java",
+   "symbol": "io.github.libtmux.control.PaneOutput.PaneOutput.data",
+   "page": "/scala/latest/guides/streaming/",
+   "title": "Streaming",
+   "section": "guides"
+  },
+  {
+   "port": "java",
+   "symbol": "io.github.libtmux.control.PaneOutputDecoder.PaneOutputDecoder",
    "page": "/scala/latest/guides/streaming/",
    "title": "Streaming",
    "section": "guides"
@@ -12430,6 +12591,13 @@
    "symbol": "io.github.libtmux.snapshot.PaneState.PaneState",
    "page": "/scala/latest/guides/query/",
    "title": "Queries",
+   "section": "guides"
+  },
+  {
+   "port": "java",
+   "symbol": "io.github.libtmux.snapshot.ServerMirror.ServerMirror",
+   "page": "/clojure/latest/guides/getting-started/",
+   "title": "Getting started",
    "section": "guides"
   },
   {
@@ -25769,6 +25937,13 @@
   },
   {
    "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.cats.Observation.UnknownCause.reason",
+   "page": "/scala/latest/guides/streaming/",
+   "title": "Streaming",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
    "symbol": "io.github.libtmux.scaladsl.cats.Observation.value",
    "page": "/scala/latest/guides/streaming/",
    "title": "Streaming",
@@ -28027,7 +28202,7 @@
    "port": "java",
    "text": "libtmux.filter/1",
    "page": "/scala/latest/guides/query/",
-   "line": 119,
+   "line": 138,
    "why": "not defined in the stated port"
   },
   {

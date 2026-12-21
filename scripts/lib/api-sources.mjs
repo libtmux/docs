@@ -154,10 +154,11 @@ export const BARE_OWNERS = Object.fromEntries(Object.entries({
     'java.io': ['InputStream', 'BufferedWriter', 'IOException', 'UncheckedIOException', 'OutputStream', 'PrintStream'],
     'java.lang.annotation': ['Documented', 'Retention'],
     'org.junit.jupiter.api.extension': ['ExtensionContext'],
+    'org.jspecify.annotations': ['Nullable'],
   },
   kotlin: {
     'kotlin.time': ['Duration', 'toKotlinDuration', 'toJavaDuration'],
-    'kotlinx.coroutines': ['CoroutineScope', 'CoroutineDispatcher', 'Dispatchers', 'NonCancellable', 'launch', 'coroutineScope', 'withContext', 'runInterruptible'],
+    'kotlinx.coroutines': ['CancellationException', 'CoroutineScope', 'CoroutineDispatcher', 'Dispatchers', 'NonCancellable', 'launch', 'coroutineScope', 'withContext', 'runInterruptible'],
     'kotlinx.coroutines.flow': ['Flow', 'FlowCollector', 'StateFlow', 'MutableStateFlow', 'collect'],
     'java.nio.file': ['Path'],
   },
@@ -272,7 +273,9 @@ export function parseName(name, port) {
   const angle = stripGroups(text, '<', '>')
   const square = stripGroups(angle.text, '[', ']')
   const generics = angle.first === undefined ? undefined : splitTop(angle.first).length
-  const segments = square.text.split(port === 'erlang' ? /[:.#\\]/ : /::|[.#\\]/).map((segment) => segment.trim()).filter((segment) => segment && segment !== '_root_')
+  // Clojure writes a var after its namespace and a slash: `clojure.datafy/datafy`.
+  const separators = port === 'erlang' ? /[:.#\\]/ : port === 'clojure' ? /[./#\\]/ : /::|[.#\\]/
+  const segments = square.text.split(separators).map((segment) => segment.trim()).filter((segment) => segment && segment !== '_root_')
   return { segments, hint, arity, params, generics }
 }
 

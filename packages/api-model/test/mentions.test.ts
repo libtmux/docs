@@ -347,4 +347,32 @@ describe('a bare member after the qualified type its paragraph names', () => {
     expect(uris([...alone, sym('LibTmux.Mcp.Plan', 'class', 'mcp')], 'Plan')).toEqual([])
     expect(uris([...alone, sym('LibTmux.Mcp.Plan', 'class', 'mcp')], 'LibTmux.Workspace.Plan')).toHaveLength(1)
   })
+
+  it('gives a short name to the top-level type, not to a type declared in another type', () => {
+    // libtmux-java's sealed Notification, and the record of the same name inside ControlProtocol.
+    const nested = (id: string, kind: string, parent: string) => ({ ...sym(id, kind), parent })
+    const java = [
+      sym('io.github.libtmux.control.Notification', 'interface'),
+      sym('io.github.libtmux.control.ControlProtocol', 'class'),
+      nested('io.github.libtmux.control.ControlProtocol.Notification', 'class', 'io.github.libtmux.control.ControlProtocol'),
+    ]
+    const model = { port: 'java', version: '0', symbols: java } as unknown as ApiModel
+    const uris = (symbols: typeof java, name: string) => parentInventory({ ...model, symbols } as unknown as ApiModel, (s) => `/reference/java/${s.slug}/`)
+      .filter((entry) => entry.name === name).map((entry) => entry.uri)
+    expect(uris(java, 'Notification')).toEqual(['reference/java/io-github-libtmux-control-notification/'])
+    expect(uris(java, 'ControlProtocol.Notification')).toEqual(['reference/java/io-github-libtmux-control-controlprotocol-notification/'])
+    // Controls: two top-level types, or two types each declared in another, still share the name, so neither has it.
+    expect(uris([...java, sym('io.github.libtmux.event.Notification', 'class')], 'Notification')).toEqual([])
+    expect(uris([java[1]!, java[2]!, nested('io.github.libtmux.control.ControlReply.Notification', 'class', 'io.github.libtmux.control.ControlReply'),
+      sym('io.github.libtmux.control.ControlReply', 'class')], 'Notification')).toEqual([])
+
+    const clojure = { port: 'clojure', version: '0', symbols: [] }
+    const resolver = new Resolver([model, clojure] as unknown as ApiModel[])
+    resolver.addInventory('Library API', '', parentInventory(model, (s) => `/reference/java/${s.slug}/`), ['clojure'])
+    const dangling = (body: string) => pageMentions({
+      body, portAt: () => 'clojure', portByLabel: LABELS, page: '/clojure/guide/', nativeTmux: false, resolver,
+      models: { java: model, clojure } as unknown as Record<string, ApiModel>, authoredTarget: () => undefined,
+    }).dangling.map((row) => row.text)
+    expect(dangling('A structural notification is one of the other `Notification` subtypes.')).toEqual([])
+  })
 })

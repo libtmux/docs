@@ -6,7 +6,7 @@ description: "tmux client library for Clojure. Control tmux, connect to servers,
 cards:
   - label: Guides
     href: ../guides/
-    body: Install from source and work with captures, effects and streams.
+    body: Install from Maven Central and work with captures, effects and streams.
   - label: API reference
     href: ../reference/
     body: Public namespaces, function arities and ownership contracts.
@@ -15,5 +15,6 @@ cards:
     body: Optional event channels with explicit cancellation and closure.
 ---
 
-The Clojure packages have not been published. Follow the source installation
-steps in [Getting started](../guides/getting-started/).
+`libtmux-clojure` and `libtmux-clojure-core-async` install from Maven Central
+through `deps.edn`. [Getting started](../guides/getting-started/) shows the
+dependency and a first snapshot.
