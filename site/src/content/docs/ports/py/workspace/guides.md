@@ -9,12 +9,15 @@ sidebar:
 tableOfContents: true
 ---
 
-Install tmuxp as a Python tool, with Python 3.10 or newer and tmux 3.2a or newer
+Install tmuxp as a Python tool, with Python 3.10 or newer and tmux 3.3a or newer
 available on the host:
 
 ```console
 $ uv tool install tmuxp
 ```
+
+On Python 3.10, uv installs tmuxp 1.76.0 with `libtmux` 0.62.0, which also
+supports tmux 3.2a. See [tmux support](../../../../tmux/guides/tmux-support/).
 
 The tool environment owns tmuxp's dependencies. Keep a separately installed
 MCP application in its own environment if its libtmux requirement differs.
