@@ -12063,6 +12063,13 @@
   },
   {
    "port": "java",
+   "symbol": "io.github.libtmux.exception.UnsupportedFeatureException.UnsupportedFeatureException",
+   "page": "/java/latest/workspace/reference/",
+   "title": "Java workspace builder API",
+   "section": "ports"
+  },
+  {
+   "port": "java",
    "symbol": "io.github.libtmux.Hooks.Hooks",
    "page": "/java/latest/topics/architecture/",
    "title": "Architecture",
@@ -12759,6 +12766,13 @@
    "symbol": "io.github.libtmux.workspace.WindowSpec.WindowSpec",
    "page": "/java/latest/workspace/reference/",
    "title": "Java workspace builder API",
+   "section": "ports"
+  },
+  {
+   "port": "java",
+   "symbol": "io.github.libtmux.workspace.WindowSpec.WindowSpec.layout",
+   "page": "/java/latest/workspace/internals/topics/",
+   "title": "Java workspace builder behavior",
    "section": "ports"
   },
   {

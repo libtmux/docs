@@ -94,10 +94,10 @@ object Connect {
 ## Setup and run
 
 Use an empty directory on Linux with tmux 3.3a or newer, JDK 25 and Gradle 9.
-The build file installs `libtmux-scala_3` 0.1.2 from Maven Central
-([source](https://github.com/libtmux/libtmux-java/tree/e8a39689d8d60968ac978a1dd2a89c6112333896/libtmux-scala)).
+The build file installs `libtmux-scala_3` 0.1.4 from Maven Central
+([source](https://github.com/libtmux/libtmux-java/tree/18c36e274cf3aba0ddd32e7512341070180c8c53/libtmux-scala)).
 
-This example was checked with JDK 25.0.3, Gradle 9.7.0 and Scala 3.9.0.
+This example was checked with JDK 25.0.5.1, Gradle 9.9.3 and Scala 3.10.1.
 
 Save this file beside the program using the displayed filename.
 
@@ -109,8 +109,8 @@ plugins {
 
 repositories { mavenCentral() }
 dependencies {
-    implementation("org.scala-lang:scala3-library_3:3.9.0")
-    implementation("io.github.libtmux:libtmux-scala_3:0.1.2")
+    implementation("org.scala-lang:scala3-library_3:3.10.1")
+    implementation("io.github.libtmux:libtmux-scala_3:0.1.4")
 }
 java { toolchain { languageVersion.set(JavaLanguageVersion.of(25)) } }
 sourceSets.main { scala.srcDir("."); scala.include("Connect.scala") }

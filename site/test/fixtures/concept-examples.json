@@ -3,8 +3,8 @@
     {
       "port": "kotlin",
       "page": "ports/kotlin/concepts/server-session-window-pane",
-      "sourceRevision": "e8a39689d8d60968ac978a1dd2a89c6112333896",
-      "runtime": "Temurin JDK 25.0.3; Gradle 9.7.0; libtmux-kotlin 0.1.2",
+      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
+      "runtime": "Temurin JDK 25.0.5.1; Gradle 9.9.3; Kotlin 2.4.10; libtmux-kotlin 0.1.4",
       "tmuxVersions": [
         "3.3a",
         "3.7c"
@@ -16,7 +16,7 @@
         },
         {
           "name": "build.gradle.kts",
-          "sha256": "dff2b10298f0d34b81480f8b2c084d7790907054236d48a4a132612fab0c5e9f"
+          "sha256": "b252b145889c9bc74025bdb22cc5dc0e802b64036ea0c8f796f65a056cd8cb59"
         },
         {
           "name": "gradle.properties",
@@ -50,8 +50,8 @@
     {
       "port": "kotlin",
       "page": "ports/kotlin/concepts/queries",
-      "sourceRevision": "e8a39689d8d60968ac978a1dd2a89c6112333896",
-      "runtime": "Temurin JDK 25.0.3; Gradle 9.7.0; libtmux-kotlin 0.1.2",
+      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
+      "runtime": "Temurin JDK 25.0.5.1; Gradle 9.9.3; Kotlin 2.4.10; libtmux-kotlin 0.1.4",
       "tmuxVersions": [
         "3.3a",
         "3.7c"
@@ -63,7 +63,7 @@
         },
         {
           "name": "build.gradle.kts",
-          "sha256": "dff2b10298f0d34b81480f8b2c084d7790907054236d48a4a132612fab0c5e9f"
+          "sha256": "b252b145889c9bc74025bdb22cc5dc0e802b64036ea0c8f796f65a056cd8cb59"
         },
         {
           "name": "gradle.properties",
@@ -106,8 +106,8 @@
     {
       "port": "kotlin",
       "page": "ports/kotlin/concepts/transports",
-      "sourceRevision": "e8a39689d8d60968ac978a1dd2a89c6112333896",
-      "runtime": "Temurin JDK 25.0.3; Gradle 9.7.0; libtmux-kotlin 0.1.2",
+      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
+      "runtime": "Temurin JDK 25.0.5.1; Gradle 9.9.3; Kotlin 2.4.10; libtmux-kotlin 0.1.4",
       "tmuxVersions": [
         "3.7c"
       ],
@@ -118,7 +118,7 @@
         },
         {
           "name": "build.gradle.kts",
-          "sha256": "dff2b10298f0d34b81480f8b2c084d7790907054236d48a4a132612fab0c5e9f"
+          "sha256": "b252b145889c9bc74025bdb22cc5dc0e802b64036ea0c8f796f65a056cd8cb59"
         },
         {
           "name": "gradle.properties",
@@ -151,8 +151,8 @@
     {
       "port": "kotlin",
       "page": "ports/kotlin/concepts/workspaces",
-      "sourceRevision": "e8a39689d8d60968ac978a1dd2a89c6112333896",
-      "runtime": "Temurin JDK 25.0.3; Gradle 9.7.0; libtmux-kotlin 0.1.2",
+      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
+      "runtime": "Temurin JDK 25.0.5.1; Gradle 9.9.3; Kotlin 2.4.10; libtmux-kotlin 0.1.4",
       "tmuxVersions": [
         "3.3a",
         "3.7c"
@@ -164,7 +164,7 @@
         },
         {
           "name": "build.gradle.kts",
-          "sha256": "dff2b10298f0d34b81480f8b2c084d7790907054236d48a4a132612fab0c5e9f"
+          "sha256": "b252b145889c9bc74025bdb22cc5dc0e802b64036ea0c8f796f65a056cd8cb59"
         },
         {
           "name": "gradle.properties",
@@ -196,8 +196,8 @@
     {
       "port": "scala",
       "page": "ports/scala/concepts/server-session-window-pane",
-      "sourceRevision": "e8a39689d8d60968ac978a1dd2a89c6112333896",
-      "runtime": "Temurin JDK 25.0.3; Gradle 9.7.0; libtmux-scala_3 0.1.2",
+      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
+      "runtime": "Temurin JDK 25.0.5.1; Gradle 9.9.3; Scala 3.10.1; libtmux-scala_3 0.1.4",
       "tmuxVersions": [
         "3.3a",
         "3.7c"
@@ -209,7 +209,7 @@
         },
         {
           "name": "build.gradle.kts",
-          "sha256": "777a04b776cb7b1c53233afa16663c205551ceef17be5beaec52ce4afd7e74d1"
+          "sha256": "c8d398c98d12e823b258c183d801d7d04249a3f8a3471a8c1ef3f94be5d88696"
         },
         {
           "name": "gradle.properties",
@@ -243,8 +243,8 @@
     {
       "port": "scala",
       "page": "ports/scala/concepts/queries",
-      "sourceRevision": "e8a39689d8d60968ac978a1dd2a89c6112333896",
-      "runtime": "Temurin JDK 25.0.3; Gradle 9.7.0; libtmux-scala_3 0.1.2",
+      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
+      "runtime": "Temurin JDK 25.0.5.1; Gradle 9.9.3; Scala 3.10.1; libtmux-scala_3 0.1.4",
       "tmuxVersions": [
         "3.3a",
         "3.7c"
@@ -256,7 +256,7 @@
         },
         {
           "name": "build.gradle.kts",
-          "sha256": "777a04b776cb7b1c53233afa16663c205551ceef17be5beaec52ce4afd7e74d1"
+          "sha256": "c8d398c98d12e823b258c183d801d7d04249a3f8a3471a8c1ef3f94be5d88696"
         },
         {
           "name": "gradle.properties",
@@ -299,8 +299,8 @@
     {
       "port": "scala",
       "page": "ports/scala/concepts/transports",
-      "sourceRevision": "e8a39689d8d60968ac978a1dd2a89c6112333896",
-      "runtime": "Temurin JDK 25.0.3; Gradle 9.7.0; libtmux-scala_3 0.1.2",
+      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
+      "runtime": "Temurin JDK 25.0.5.1; Gradle 9.9.3; Scala 3.10.1; libtmux-scala_3 0.1.4",
       "tmuxVersions": [
         "3.7c"
       ],
@@ -311,7 +311,7 @@
         },
         {
           "name": "build.gradle.kts",
-          "sha256": "777a04b776cb7b1c53233afa16663c205551ceef17be5beaec52ce4afd7e74d1"
+          "sha256": "c8d398c98d12e823b258c183d801d7d04249a3f8a3471a8c1ef3f94be5d88696"
         },
         {
           "name": "gradle.properties",
@@ -344,8 +344,8 @@
     {
       "port": "scala",
       "page": "ports/scala/concepts/workspaces",
-      "sourceRevision": "e8a39689d8d60968ac978a1dd2a89c6112333896",
-      "runtime": "Temurin JDK 25.0.3; Gradle 9.7.0; libtmux-scala_3 0.1.2",
+      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
+      "runtime": "Temurin JDK 25.0.5.1; Gradle 9.9.3; Scala 3.10.1; libtmux-scala_3 0.1.4",
       "tmuxVersions": [
         "3.3a",
         "3.7c"
@@ -357,7 +357,7 @@
         },
         {
           "name": "build.gradle.kts",
-          "sha256": "777a04b776cb7b1c53233afa16663c205551ceef17be5beaec52ce4afd7e74d1"
+          "sha256": "c8d398c98d12e823b258c183d801d7d04249a3f8a3471a8c1ef3f94be5d88696"
         },
         {
           "name": "gradle.properties",

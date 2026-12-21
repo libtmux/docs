@@ -42,7 +42,7 @@ behavior.
 ## Package and runtime
 
 Use the [`io.github.libtmux:libtmux-workspace`](https://central.sonatype.com/artifact/io.github.libtmux/libtmux-workspace) artifact with the libtmux BOM.
-The module targets Java 21 and requires tmux on the host for building. Parsing
-YAML does not create a session.
+The module targets Java 25 and requires tmux 3.3a or newer on the host to build
+a workspace. Parsing YAML does not create a session.
 
-[Module documentation](https://github.com/libtmux/libtmux-java/blob/4f057d367a25dee818d70876fa283fc503a3a7eb/libtmux-workspace/README.md)
+[Module documentation](https://github.com/libtmux/libtmux-java/blob/18c36e274cf3aba0ddd32e7512341070180c8c53/libtmux-workspace/README.md)

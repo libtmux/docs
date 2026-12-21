@@ -18,7 +18,7 @@ The direct [`Server`](../../reference/io-github-libtmux-scaladsl-server/) API bl
 
 Use an empty directory on Linux with tmux 3.3a or newer, JDK 25, and Gradle 9. Save the project files below, then save any complete program on this page. Each program has its own imports and entry point.
 
-Gradle resolves `libtmux-scala_3` 0.1.2 from Maven Central ([source](https://github.com/libtmux/libtmux-java/tree/e8a39689d8d60968ac978a1dd2a89c6112333896/libtmux-scala)).
+Gradle resolves `libtmux-scala_3` 0.1.4 from Maven Central ([source](https://github.com/libtmux/libtmux-java/tree/18c36e274cf3aba0ddd32e7512341070180c8c53/libtmux-scala)).
 
 ```kotlin title="settings.gradle.kts"
 rootProject.name = "connect"
@@ -34,8 +34,8 @@ plugins {
 
 repositories { mavenCentral() }
 dependencies {
-    implementation("org.scala-lang:scala3-library_3:3.9.0")
-    implementation("io.github.libtmux:libtmux-scala_3:0.1.2")
+    implementation("org.scala-lang:scala3-library_3:3.10.1")
+    implementation("io.github.libtmux:libtmux-scala_3:0.1.4")
 }
 java { toolchain { languageVersion.set(JavaLanguageVersion.of(25)) } }
 sourceSets.main { scala.srcDir("."); scala.include("${example}.scala") }

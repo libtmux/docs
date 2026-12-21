@@ -29,10 +29,10 @@ Save the settings file:
 rootProject.name = "libtmux-mcp-server"
 ```
 
-Save the build file. Gradle resolves `libtmux-mcp` 0.1.2 and its dependencies
+Save the build file. Gradle resolves `libtmux-mcp` 0.1.4 and its dependencies
 from Maven Central, and `installDist` writes a start script for the MCP
 server's `io.github.libtmux.mcp.Main`
-([source](https://github.com/libtmux/libtmux-java/blob/e8a39689d8d60968ac978a1dd2a89c6112333896/libtmux-mcp/src/main/java/io/github/libtmux/mcp/Main.java)):
+([source](https://github.com/libtmux/libtmux-java/blob/18c36e274cf3aba0ddd32e7512341070180c8c53/libtmux-mcp/src/main/java/io/github/libtmux/mcp/Main.java)):
 
 ```kotlin title="build.gradle.kts"
 plugins {
@@ -41,8 +41,8 @@ plugins {
 
 repositories { mavenCentral() }
 dependencies {
-    implementation("io.github.libtmux:libtmux-mcp:0.1.2")
-    runtimeOnly("org.slf4j:slf4j-nop:2.0.17")
+    implementation("io.github.libtmux:libtmux-mcp:0.1.4")
+    runtimeOnly("org.slf4j:slf4j-nop:2.0.20")
 }
 java { toolchain { languageVersion.set(JavaLanguageVersion.of(25)) } }
 application {
@@ -64,9 +64,15 @@ directory intact.
 ## Choose the tmux server
 
 Select the server with `--socket` for a socket path or `--socket-name` for a
-name under tmux's own socket directory. `--tmux` selects the tmux executable.
-Environment alternatives are `LIBTMUX_SOCKET_PATH`, `LIBTMUX_SOCKET`, and
-`LIBTMUX_TMUX_CONFIG`.
+name under tmux's own socket directory. Passing both `--socket` and
+`--socket-name` fails startup. Without either flag, the launcher reads
+`LIBTMUX_SOCKET_PATH`, then `LIBTMUX_SOCKET`. `--tmux` selects the tmux
+executable.
+
+`LIBTMUX_TMUX_CONFIG` names an absolute path to a tmux configuration file,
+which the launcher passes to tmux with `-f`; the launcher has no flag for it.
+tmux reads that file only when a tool's command, such as `create_session`,
+starts the server, so it does not change a server that is already running.
 
 To try the server, start a tmux server on the socket name `mcp-example` with one
 session:
@@ -75,14 +81,20 @@ session:
 $ tmux -L mcp-example new-session -d -s mcp-example
 ```
 
-Start the server with its input closed to see the toolsets and tools your
-selection serves. It reports them on standard error, then exits:
+Start the server with its input closed to see the toolsets and the number of
+tools your selection serves. It reports them on standard error, then exits:
 
 ```console
 $ LIBTMUX_TOOLSETS= LIBTMUX_TOOLS=list_sessions \
     build/install/libtmux-mcp/bin/libtmux-mcp \
     --socket-name mcp-example < /dev/null
 ```
+
+The line starts with `libtmux-mcp: serving`, then names the server's identity,
+the socket (`on name:mcp-example`), and in parentheses its `server_state` and
+`configuration_provenance`. With this selection, it ends with
+`with toolsets [] (1 tools, host_command_tools=0)`, and the command exits with
+status 0.
 
 An MCP client keeps the input open, so the server waits for MCP messages on
 stdin. Startup diagnostics go to stderr; stdout carries the MCP protocol.
@@ -131,5 +143,5 @@ $ tmux -L mcp-example kill-server
 
 The [complete Java client example](../examples/) includes public imports,
 project files, bounded requests, and owned-server cleanup. The
-[`libtmux-mcp` README](https://github.com/libtmux/libtmux-java/blob/e8a39689d8d60968ac978a1dd2a89c6112333896/libtmux-mcp/README.md)
+[`libtmux-mcp` README](https://github.com/libtmux/libtmux-java/blob/18c36e274cf3aba0ddd32e7512341070180c8c53/libtmux-mcp/README.md)
 describes the start script's flags and environment.

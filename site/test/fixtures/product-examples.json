@@ -147,7 +147,7 @@
     {
       "port": "java",
       "language": "java",
-      "sourceRevision": "e8a39689d8d60968ac978a1dd2a89c6112333896",
+      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
       "sourceRepository": "libtmux/libtmux-java",
       "files": [
         {
@@ -160,13 +160,13 @@
         },
         {
           "name": "build.gradle.kts",
-          "sha256": "24328025d384da6e584f438f39a723d31daf885edfb5fdb95b5c80751f006bd1"
+          "sha256": "7f4d4958132c052e30fc9f57b5aab7b15ec5ffbc775bd80c55653bcf7aaf8986"
         }
       ],
       "toolchain": [
-        "JDK 25.0.3+9",
-        "Gradle 9.7.0",
-        "libtmux-mcp 0.1.2"
+        "JDK 25.0.5.1+2",
+        "Gradle 9.9.3",
+        "libtmux-mcp 0.1.4"
       ],
       "tmux": [
         "3.3a",
@@ -182,7 +182,7 @@
     {
       "port": "java",
       "language": "sh",
-      "sourceRevision": "e8a39689d8d60968ac978a1dd2a89c6112333896",
+      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
       "sourceRepository": "libtmux/libtmux-java",
       "files": [
         {
@@ -191,13 +191,13 @@
         },
         {
           "name": "build.gradle.kts",
-          "sha256": "ee2f9d76719195761685a5bde12d8d89cf42420e08a641fd119771b38fc64c16"
+          "sha256": "f3a8727aa166fd340187096fca1b3978f755eb18571f4dcdd05b999b70705f12"
         }
       ],
       "toolchain": [
-        "JDK 25.0.3+9",
-        "Gradle 9.7.0",
-        "libtmux-mcp 0.1.2"
+        "JDK 25.0.5.1+2",
+        "Gradle 9.9.3",
+        "libtmux-mcp 0.1.4"
       ],
       "tmux": [
         "3.3a",
@@ -550,7 +550,7 @@
       "files": [
         {
           "name": "src/main/java/WorkspaceExample.java",
-          "sha256": "a101b043418dc270516f1d37b3e0983bc5a1ea9c1c67d96273f1f91deda14eaa"
+          "sha256": "bd45e1f5a208ef4452afdc8e952230dbc8132ae7ee6bf6753d0fdb6ce6e9d0ba"
         },
         {
           "name": "settings.gradle.kts",
@@ -558,7 +558,7 @@
         },
         {
           "name": "build.gradle.kts",
-          "sha256": "cd2d2be7a82ccb5c1c9c9ea4f244f149baf03aef6e847164b7448e25857b6405"
+          "sha256": "a55c8d428df6799223bd7de7cb317a3c2554b8c5eae3be597b45f3327e25e80b"
         }
       ],
       "shellRecipe": [
@@ -566,12 +566,12 @@
         "gradle --console=plain --no-daemon run"
       ],
       "language": "java",
-      "sourceRevision": "e8a39689d8d60968ac978a1dd2a89c6112333896",
+      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
       "sourceRepository": "libtmux/libtmux-java",
       "toolchain": [
-        "JDK 25.0.3+9",
-        "Gradle 9.7.0",
-        "libtmux-workspace 0.1.2"
+        "JDK 25.0.5.1+2",
+        "Gradle 9.9.3",
+        "libtmux-workspace 0.1.4"
       ],
       "tmux": [
         "3.3a",

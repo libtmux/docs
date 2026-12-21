@@ -27,14 +27,15 @@ cards:
     body: Embedding and implementation types.
 ---
 
-[`io.github.libtmux:libtmux-mcp`](https://github.com/libtmux/libtmux-java/blob/4f057d367a25dee818d70876fa283fc503a3a7eb/libtmux-mcp/README.md)
+[`io.github.libtmux:libtmux-mcp`](https://github.com/libtmux/libtmux-java/blob/18c36e274cf3aba0ddd32e7512341070180c8c53/libtmux-mcp/README.md)
 provides a Java MCP server and a
 `libtmux-mcp` application launcher. It discovers tmux objects, captures
 terminal output, runs framed shell commands, and applies typed topology
 operations.
 
-Use JDK 21 or newer and tmux. The launcher selects its endpoint and
-toolsets at startup. It serves MCP over stdin and stdout.
+Use JDK 25 or newer and tmux 3.3a or newer. At startup the launcher
+selects its endpoint and toolsets and refuses an older tmux. It serves MCP
+over stdin and stdout.
 
 The only MCP resource is the static `tmux://capabilities` report.
 The server does not register workflow prompts or dynamic resource
@@ -44,4 +45,4 @@ The [Workspace Manager](../workspace/) is a separate Java module.
 Application code can parse and build declarative workspaces; MCP clients
 compose the exposed topology tools.
 
-[Module documentation](https://github.com/libtmux/libtmux-java/blob/4f057d367a25dee818d70876fa283fc503a3a7eb/libtmux-mcp/README.md).
+[Module documentation](https://github.com/libtmux/libtmux-java/blob/18c36e274cf3aba0ddd32e7512341070180c8c53/libtmux-mcp/README.md).

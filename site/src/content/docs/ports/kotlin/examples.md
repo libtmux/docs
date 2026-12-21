@@ -93,7 +93,7 @@ private fun printed(output: String, text: String): Boolean =
 
 ## Setup and run
 
-Use an empty directory with JDK 25, Gradle 9 and tmux 3.7 or newer, which the managed control connection needs. The project files select Kotlin 2.4.10 and install `libtmux-kotlin` 0.1.2 from Maven Central ([source](https://github.com/libtmux/libtmux-java/tree/e8a39689d8d60968ac978a1dd2a89c6112333896/libtmux-kotlin)). Save the program as `WatchWithFlow.kt` and these files beside it:
+Use an empty directory with JDK 25, Gradle 9 and tmux 3.7 or newer, which the managed control connection needs. The project files select Kotlin 2.4.10 and install `libtmux-kotlin` 0.1.4 from Maven Central ([source](https://github.com/libtmux/libtmux-java/tree/18c36e274cf3aba0ddd32e7512341070180c8c53/libtmux-kotlin)). Save the program as `WatchWithFlow.kt` and these files beside it:
 
 ```kotlin title="settings.gradle.kts"
 rootProject.name = "watch"
@@ -107,7 +107,7 @@ plugins {
 
 repositories { mavenCentral() }
 dependencies {
-    implementation("io.github.libtmux:libtmux-kotlin:0.1.2")
+    implementation("io.github.libtmux:libtmux-kotlin:0.1.4")
 }
 kotlin {
     jvmToolchain(25)
