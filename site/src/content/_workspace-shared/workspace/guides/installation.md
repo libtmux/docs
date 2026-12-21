@@ -11,11 +11,14 @@ title: Install and load a workspace
 
 <!-- port:py -->
 The runnable terminal loader is the separate Python application tmuxp. It
-needs Python 3.10 or newer and, through its libtmux dependency, tmux 3.2a or
+needs Python 3.10 or newer and, through its libtmux dependency, tmux 3.3a or
 newer. Install it in an isolated tool environment with uv:
 ```console
 $ uv tool install tmuxp
 ```
+
+On Python 3.10, uv installs tmuxp 1.76.0 with `libtmux` 0.62.0, which also
+supports tmux 3.2a.
 
 The tool environment owns tmuxp's Python dependencies, including libtmux.
 

@@ -13,7 +13,10 @@ tableOfContents: true
 These pages document tmuxp 1.74.0 at the source revision linked below. Install
 tmuxp in its own Python environment and let its dependency resolver select a
 compatible libtmux release. The walkthroughs use Python 3.10 or newer and
-tmux 3.2a or newer; see [tmux support](../../../../../tmux/guides/tmux-support/).
+tmux 3.3a or newer; see [tmux support](../../../../../tmux/guides/tmux-support/).
+
+On Python 3.10, uv installs tmuxp 1.76.0 with `libtmux` 0.62.0, which also
+supports tmux 3.2a.
 
 ## Configuration and extensions
 

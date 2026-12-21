@@ -7,7 +7,8 @@ import { describe, expect, it } from 'vitest'
  * Every statement of a tmux minimum names the floor of the port it is about.
  *
  * A requirement phrased "tmux X or newer", "tmux X and later", "tmux >= X",
- * "at least tmux X", "tmux X+" or "tmux X through Y" is a support promise.
+ * "at least tmux X", "also supports tmux X", "tmux X+" or "tmux X through Y"
+ * is a support promise.
  * These pages, example prerequisites and install notes must agree with the
  * floor in the core tmux support contract, which is 3.3a unless the port
  * declares another. Facts about tmux itself, such as the release that added a
@@ -24,11 +25,6 @@ const FLOOR = '3.3a'
  */
 export const PORT_FLOORS = [
   {
-    path: 'site/src/content/docs/ports/py/',
-    version: '3.2a',
-    why: 'libtmux-mcp documents >= 3.2a, and tmuxp 1.74.0 depends on libtmux ~=0.61.0, whose TMUX_MIN_VERSION is 3.2a, so their pages state 3.2a',
-  },
-  {
     path: 'site/src/content/docs/ports/elixir/',
     version: '3.3',
     why: 'priv/tmux/support.json declares tmux_minimum 3.3, and 3.3 is a required CI release',
@@ -39,21 +35,18 @@ export const PORT_FLOORS = [
  * Single statements elsewhere that name another floor on purpose, usually in
  * a file that speaks for several ports. `near` selects the statement by its
  * paragraph (its line, outside Markdown), so a wrong floor elsewhere in the
- * same file still fails. `within` selects a statement by the top-level key of
- * the JSON object that holds it, for text that several objects share. An entry
- * that matches no statement fails, so an exemption cannot outlive the text it
- * covers.
+ * same file still fails. `at` selects it by the words just before it, for a
+ * sentence that shares a paragraph. `within` selects a statement by the
+ * top-level key of the JSON object that holds it, for text that several
+ * objects share. An entry that matches no statement fails, so an exemption
+ * cannot outlive the text it covers.
  */
 export const OTHER_FLOORS = [
   {
-    path: 'site/src/content/docs/ports/py/examples/capture-pane-output.md',
-    version: '3.3a',
-    why: 'the capture program installs libtmux 0.70.0, whose TMUX_MIN_VERSION is 3.3a',
-  },
-  {
-    path: 'site/src/content/docs/ports/py/guides/attaching-to-tmux.md',
-    version: '3.3a',
-    why: 'the attach program installs libtmux 0.70.0, whose TMUX_MIN_VERSION is 3.3a',
+    path: 'site/src/content/docs/ports/py/',
+    version: '3.2a',
+    at: /`libtmux`\s+0\.62\.0,\s+which\s+$/,
+    why: 'the Python 3.10 sentence of the MCP and workspace pages; there uv installs libtmux 0.62.0, whose TMUX_MIN_VERSION is 3.2a, for libtmux-mcp 0.1.0a22 and with tmuxp 1.76.0',
   },
   {
     path: 'packages/api-model/src/languages/lean-concepts.ts',
@@ -88,8 +81,8 @@ export const OTHER_FLOORS = [
   {
     path: 'site/src/content/_workspace-shared/workspace/guides/installation.md',
     version: '3.2a',
-    near: /tmuxp/,
-    why: 'the tmuxp paragraph; tmuxp 1.74.0, which the workspace pages document, depends on libtmux ~=0.61.0, whose TMUX_MIN_VERSION is 3.2a, although its own README, quickstart and plugin.py say 3.2',
+    at: /`libtmux`\s+0\.62\.0,\s+which\s+$/,
+    why: 'the Python 3.10 sentence of the tmuxp section; there uv installs tmuxp 1.76.0 with libtmux 0.62.0, whose TMUX_MIN_VERSION is 3.2a',
   },
   {
     path: 'site/src/data/home-examples.json',
@@ -175,11 +168,11 @@ function files(path: string): string[] {
 
 /**
  * "tmux" and a version, followed by a floor phrase ("or newer", "and later",
- * "+", "through Y") or led by one (">=", "at least"). Emphasis marks may sit
- * between the words.
+ * "+", "through Y") or led by one (">=", "at least", "also supports").
+ * Emphasis marks may sit between the words.
  */
 const MINIMUM = new RegExp(
-  String.raw`(?<least>\bat\s+least\s+)?\btmux\s+[*_\x60]*(?:version\s+)?(?<ge>(?:>=|≥)\s*)?` +
+  String.raw`(?:(?<least>\bat\s+least\s+)|(?<also>\balso\s+supports\s+))?\btmux\s+[*_\x60]*(?:version\s+)?(?<ge>(?:>=|≥)\s*)?` +
   String.raw`(?<version>\d+\.\d+[a-z]?)[*_\x60]*` +
   String.raw`(?<tail>\s+(?:or|and)\s+(?:newer|later|higher|greater|above)\b|\+|\s+through\s+\d)?`,
   'gi',
@@ -195,8 +188,8 @@ const FACT_LEAD = /(?:\b(?:added|introduced|present|arrived|appears?|appeared|ex
 function scan(text: string): { version: string, index: number }[] {
   const found = []
   for (const match of text.matchAll(MINIMUM)) {
-    const { least, ge, version, tail } = match.groups!
-    if (!(least || ge || tail)) continue
+    const { least, also, ge, version, tail } = match.groups!
+    if (!(least || also || ge || tail)) continue
     if (FACT_LEAD.test(text.slice(Math.max(0, match.index - 40), match.index))) continue
     found.push({ version, index: match.index })
   }
@@ -287,8 +280,8 @@ function guideProblems(guide: string): string[] {
   return problems
 }
 
-interface Floor { path: string, version: string, near?: RegExp, within?: string }
-interface Statement { path: string, version: string, context: string, owner?: string }
+interface Floor { path: string, version: string, near?: RegExp, at?: RegExp, within?: string }
+interface Statement { path: string, version: string, context: string, before?: string, owner?: string }
 
 /** The paragraph around an index in Markdown, otherwise its line. */
 function around(path: string, text: string, index: number): string {
@@ -306,7 +299,8 @@ function ownerOf(path: string, text: string, index: number): string | undefined 
 
 export function statementsIn(path: string, text: string): Statement[] {
   return scan(text).map(({ version, index }) => ({
-    path, version, context: around(path, text, index), owner: ownerOf(path, text, index),
+    path, version, context: around(path, text, index),
+    before: text.slice(Math.max(0, index - 60), index), owner: ownerOf(path, text, index),
   }))
 }
 
@@ -315,6 +309,7 @@ export function mismatches(statements: Statement[], ports: Floor[], others: Floo
   const covers = (entry: Floor, statement: Statement) =>
     statement.version === entry.version && statement.path.startsWith(entry.path) &&
     (entry.near?.test(statement.context) ?? true) &&
+    (entry.at?.test(statement.before ?? '') ?? true) &&
     (entry.within === undefined || entry.within === statement.owner)
   const expected = (statement: Statement) =>
     ports.find((port) => statement.path.startsWith(port.path))?.version ?? FLOOR
@@ -323,7 +318,7 @@ export function mismatches(statements: Statement[], ports: Floor[], others: Floo
     .map((statement) => `${statement.path}: tmux ${statement.version}, expected ${expected(statement)}`)
   const unused = [...ports, ...others]
     .filter((entry) => !statements.some((statement) => covers(entry, statement)))
-    .map((entry) => `stale entry: ${entry.path} names tmux ${entry.version}${entry.near ? ` near ${entry.near}` : ''}${entry.within ? ` within ${entry.within}` : ''}, which no statement there states`)
+    .map((entry) => `stale entry: ${entry.path} names tmux ${entry.version}${entry.near ? ` near ${entry.near}` : ''}${entry.at ? ` at ${entry.at}` : ''}${entry.within ? ` within ${entry.within}` : ''}, which no statement there states`)
   return [...wrong, ...unused]
 }
 
@@ -349,6 +344,7 @@ describe('tmux minimum statements', () => {
     expect(minimums('Ensure you have tmux **>= 3.2**.')).toEqual(['3.2'])
     expect(minimums('It needs at least tmux 3.2a.')).toEqual(['3.2a'])
     expect(minimums('It needs at least tmux 3.2a or newer.')).toEqual(['3.2a'])
+    expect(minimums('libtmux 0.62.0, which also\nsupports tmux 3.2a.')).toEqual(['3.2a'])
   })
 
   it('leaves facts about tmux alone', () => {
@@ -432,6 +428,24 @@ describe('tmux minimum statements', () => {
     }
   })
 
+  it('states what uv installs on Python 3.10 on each page that names it', () => {
+    const pages = {
+      'site/src/content/docs/ports/py/mcp/index.md': `the server with ${PYTHON_310.libtmux}`,
+      'site/src/content/docs/ports/py/mcp/guides.md': `the server with ${PYTHON_310.libtmux}`,
+      'site/src/content/docs/ports/py/workspace/guides.md': `${PYTHON_310.tmuxp} with ${PYTHON_310.libtmux}`,
+      'site/src/content/docs/ports/py/workspace/reference/compatibility.md': `${PYTHON_310.tmuxp} with ${PYTHON_310.libtmux}`,
+      'site/src/content/_workspace-shared/workspace/guides/installation.md': `${PYTHON_310.tmuxp} with ${PYTHON_310.libtmux}`,
+    }
+    const naming = RANGES.flatMap(files)
+      .filter((path) => path.endsWith('.md') && /On Python 3\.10, uv installs/.test(readFileSync(join(ROOT, path), 'utf8').replace(/\s+/g, ' ')))
+    expect(naming.sort()).toEqual(Object.keys(pages).sort())
+    for (const [path, installs] of Object.entries(pages)) {
+      const text = readFileSync(join(ROOT, path), 'utf8').replace(/\s+/g, ' ')
+      expect(text.split('On Python 3.10,'), path).toHaveLength(2)
+      expect(text, path).toContain(`On Python 3.10, uv installs ${installs}, which also supports tmux ${PYTHON_310.tmux}.`)
+    }
+  })
+
   it('fails a wrong floor, a port page on the core floor and an entry that matches nothing', () => {
     const ports = [{ path: 'a/', version: '3.2a' }]
     const others = [{ path: 'm.md', version: '3.3' }]
@@ -464,6 +478,7 @@ describe('tmux minimum statements', () => {
     'tmux {v} through 3.7c',
     'tmux >= {v}',
     'at least tmux {v}',
+    'also supports tmux {v}',
     'runs on tmux {v} or newer',
     'works on tmux {v} and later',
   ])('fails a wrong floor phrased "%s" beside a clean control', (phrase) => {
@@ -496,6 +511,18 @@ describe('tmux minimum statements', () => {
     const paragraphs = 'The Elixir port needs tmux 3.3 or newer.\n\nThe Go port needs tmux 3.3 or newer.'
     expect(mismatches(statementsIn('m.md', paragraphs), [], [{ path: 'm.md', version: '3.3', near: /Elixir/ }])).toEqual([
       'm.md: tmux 3.3, expected 3.3a',
+    ])
+  })
+
+  it('limits an "at" exemption to the sentence it names', () => {
+    const others = [{ path: 'm.md', version: '3.2a', at: /`libtmux`\s+0\.62\.0,\s+which\s+$/ }]
+    const sentence = 'On Python 3.10, uv installs `libtmux` 0.62.0, which also\nsupports tmux 3.2a.'
+    expect(mismatches(statementsIn('m.md', sentence), [], others)).toEqual([])
+    expect(mismatches(statementsIn('m.md', `It needs tmux 3.2a or newer. ${sentence}`), [], others)).toEqual([
+      'm.md: tmux 3.2a, expected 3.3a',
+    ])
+    expect(mismatches(statementsIn('m.md', `${sentence} tmuxp 1.84.0 runs on tmux 3.2a or newer too.`), [], others)).toEqual([
+      'm.md: tmux 3.2a, expected 3.3a',
     ])
   })
 
