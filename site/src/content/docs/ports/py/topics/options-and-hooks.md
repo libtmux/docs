@@ -22,8 +22,10 @@ override from the effective value inherited from a parent scope.
 
 **Read all (this scope):** `pane.show_options()`
 
-**Read effective/inherited:** `pane.show_option(name, global_=True)` reaches the
-global fallback explicitly; no separate "resolved" call
+**Read effective/inherited:** `pane.show_option(name, include_inherited=True)`
+
+Sessions and windows also have global defaults, read and set with
+`global_=True`. Panes have no global layer of their own.
 
 **Set:** `pane.set_option(name, value)`
 
@@ -32,12 +34,13 @@ global fallback explicitly; no separate "resolved" call
 ### Examples
 
 After a successful write completes, read the option to obtain its updated value.
-The following examples set, read, and unset an option:
+`automatic-rename` is a window option, so the following examples set, read, and
+unset it on the window:
 
 ```python
-pane.set_option("automatic-rename", "off")
-pane.show_options()
-pane.unset_option("automatic-rename")
+window.set_option("automatic-rename", False)
+window.show_option("automatic-rename")
+window.unset_option("automatic-rename")
 ```
 
 ## Hooks
@@ -48,7 +51,7 @@ pane.unset_option("automatic-rename")
 
 **List:** `pane.show_hook(name)`, `pane.show_hooks()` (all)
 
-**Run now, without the event:** Not listed.
+**Run now, without the event:** `pane.run_hook(name)`
 
 ### Examples
 
@@ -56,8 +59,8 @@ tmux stores hook commands in indexed arrays, such as `after-new-window[0]`.
 
 Include the array index in the hook name.
 
-Set and list a session hook. The next section explains window and pane scope
-limitations:
+Set and list a session hook. The next section explains window and pane
+scopes:
 
 ```python
 session.set_hook("session-renamed", "display-message 'renamed'")
@@ -68,29 +71,28 @@ session.show_hooks()
 
 ## Supported hook scopes
 
-tmux stores hooks globally or per session. Accepted `set-hook -w` or `-p` flags
-do not imply a separate window or pane hook table, and `show-hooks` does not
-provide a corresponding listing. Check the event's supported scope if a hook is
+Hooks have the same scopes as options. On a window or pane, `set_hook` stores
+the hook in that object's own table with `set-hook -w` or `-p`, and
+`show_hooks` lists that table. Check the event's supported scope if a hook is
 accepted but never fires.
-
-Options have window and pane tables of their own. The hook-scope limitation does
-not apply to ordinary options.
 
 ## tmux version compatibility
 
-The compatibility notes list these tmux requirements:
+The library's
+[compatibility notes](https://github.com/tmux-python/libtmux/blob/v0.70.0/docs/topics/options_and_hooks.md#L220-L228)
+give tmux 3.3a for everything on this page except the `pane-title-changed`
+hook:
 
 | Feature | Minimum tmux |
 |---------|-------------|
-| All options/hooks features | 3.2+ |
-| Window/pane hook *scope flags* (`-w`, `-p`) accepted | 3.2+; see the supported-scope caveat above |
-| `client-active`, `window-resized` hooks | 3.3+ |
-| `pane-title-changed` hook | 3.2+ |
+| All options/hooks features | 3.3a+ |
+| `pane-title-changed` hook | 3.5+ |
 
-The `pane-title-changed` hook was
-[added before tmux 3.2](https://github.com/tmux/tmux/commit/d329b035cee47d968a8c93b5cbd8fde879ce6f0d).
-It is present in both the documented
-[3.2a source](https://github.com/tmux/tmux/blob/3b929f332aafa7f1080eacc31feb11ffbb1d1841/options-table.c#L1143)
+The library
+[lists `pane-title-changed` under tmux 3.5](https://github.com/tmux-python/libtmux/blob/v0.70.0/src/libtmux/hooks.py#L16-L17)
+and [skips its test on earlier releases](https://github.com/tmux-python/libtmux/blob/v0.70.0/tests/test_hooks.py#L407-L413).
+tmux defines the hook earlier: it is present in both the
+[3.3a source](https://github.com/tmux/tmux/blob/0b355ae8114511e1ff6359272b164f1cdf718e80/options-table.c#L1268)
 and the
 [3.7c source](https://github.com/tmux/tmux/blob/e476c1230b958df0cb12977517d24b3dc931375b/options-table.c#L1700).
 

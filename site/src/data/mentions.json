@@ -21856,6 +21856,13 @@
   },
   {
    "port": "py",
+   "symbol": "libtmux.exc.ObjectDoesNotExist",
+   "page": "/py/latest/guides/attaching-to-tmux/",
+   "title": "Attaching to tmux",
+   "section": "guides"
+  },
+  {
+   "port": "py",
    "symbol": "libtmux.exc.WaitTimeout",
    "page": "/py/latest/topics/waiting-and-retry/",
    "title": "Waiting and retrying",
@@ -21950,6 +21957,13 @@
    "symbol": "libtmux.pane.Pane.pane_id",
    "page": "/py/latest/topics/traversal/",
    "title": "Traversal",
+   "section": "topics"
+  },
+  {
+   "port": "py",
+   "symbol": "libtmux.pane.Pane.run_hook",
+   "page": "/py/latest/topics/options-and-hooks/",
+   "title": "Options and hooks",
    "section": "topics"
   },
   {
