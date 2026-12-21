@@ -33,25 +33,43 @@ describe('the declaration card (Signature, adoption steps 2 and 36)', () => {
     expect(head.querySelector('.gp-sphinx-api-layout-left .api-corner')).toBeNull()
   })
 
-  it('keeps the badge strip inside the declaration header above the full-width signature', () => {
+  it('stands the tab on the card\'s top edge and reserves nothing for it in the header (record 0082)', () => {
     const css = readFileSync(new URL('../src/styles/api.css', import.meta.url), 'utf8')
     const rules = parseRules(css)
-    const strip = rules.find((rule) => rule.selectors.includes('dl.gp-sphinx-api-container > dt.gp-sphinx-api-header > .gp-sphinx-api-layout > .api-corner'))!
-    expect(strip.declarations.position).toBe('static')
-    expect(strip.declarations.order).toBe('-1')
-    expect(strip.declarations.flex).toBe('1 0 100%')
-    expect(strip.declarations['justify-content']).toBe('flex-end')
-    expect(strip.declarations.gap, 'four pixels between chips').toBe('0.25rem')
-    // No external overhang margin or protruding open-floor border.
-    expect(rules.filter((rule) => rule.selectors.some((selector) => selector.includes(':has(> dt.gp-sphinx-api-header > .gp-sphinx-api-layout > .api-corner)') && selector.startsWith('dl.')) && rule.declarations['margin-block-start'])).toEqual([])
-    const chips = rules.find((rule) => rule.selectors.some((selector) => selector.startsWith('.api-corner > :is(')) && 'margin' in rule.declarations)!
-    expect(chips.declarations['border-bottom-color']).toBeUndefined()
-    // Under coarse pointers, a link chip's touch target fills the header padding and row gap around the strip.
+    const tab = rules.find((rule) => rule.selectors.includes('dl.gp-sphinx-api-container > dt.gp-sphinx-api-header > .gp-sphinx-api-layout > .api-corner'))!
+    expect(tab.declarations.position).toBe('absolute')
+    expect(tab.declarations.bottom, 'the chips rest on the card\'s top border, outside the header').toBe('calc(100% + 1px)')
+    expect(tab.declarations.right).toBe('0.75rem')
+    expect(tab.declarations.gap, 'four pixels between chips').toBe('0.25rem')
+    // The card that carries a tab leaves a gap above it that holds the tab, and a larger one on touch for the whole target.
+    const gap = rules.filter((rule) => rule.selectors.some((selector) => selector.includes(':has(> dt.gp-sphinx-api-header > .gp-sphinx-api-layout > .api-corner)') && selector.startsWith('dl.')) && rule.declarations['margin-block-start'])
+    expect(gap.map((rule) => [rule.media.some((media) => media.includes('pointer: coarse')), rule.declarations['margin-block-start']]))
+      .toEqual([[false, 'var(--tab-gap)'], [true, 'var(--tab-gap-touch)']])
+    // A link chip's touch target reaches upward only: its top is a touch target above the floor, and its bottom stops at the floor.
     const target = rules.find((rule) => rule.media.some((media) => media.includes('pointer: coarse')) && rule.selectors.includes('.api-corner > a:is(.api-badge, .mcp-tier)::before'))!
-    expect(target.declarations.inset).toBe('calc((var(--tab-height) - var(--touch-target)) / 2 - 1px) calc(-0.125rem - 1px)')
+    expect(target.declarations.inset).toBe('calc(var(--tab-height) - var(--touch-target) - 1px) calc(-0.125rem - 1px) -1px')
     // Nothing is reserved under the signature, and no band is added below the container breakpoint.
     expect(css).not.toMatch(/gp-sphinx-api-layout-left:not\(:has\(\.api-native-signature--formatted\)\)/)
     expect(rules.filter((rule) => rule.selectors.some((selector) => /gp-sphinx-api-(layout|header)/.test(selector)) && 'padding-block-end' in rule.declarations)).toEqual([])
+  })
+
+  it('lets the package, modifiers and ecosystem reference give way to an ellipsis on a card narrower than its tab', async () => {
+    const rules = parseRules(readFileSync(new URL('../src/styles/api.css', import.meta.url), 'utf8'))
+    const chips = '.api-corner > :is(.api-badge--mod, .api-alternate-anchor)'
+    const shrink = rules.find((rule) => rule.selectors.includes(chips))!
+    expect(shrink.selectors).toEqual([chips, `${chips} :is(.api-leg__w, .api-badge__label, .api-leg__wl)`])
+    expect(shrink.declarations).toEqual({ 'min-inline-size': '0' })
+    // Only the word clips, and only across: the chip keeps its descenders and a touch target that reaches past it.
+    const words = rules.find((rule) => rule.selectors.includes(`${chips} :is(.api-badge__label, .api-leg__wl)`) && 'text-overflow' in rule.declarations)!
+    expect(words.declarations).toEqual({ 'overflow-x': 'clip', 'text-overflow': 'ellipsis' })
+    // The kind and Source keep their size.
+    expect(rules.filter((rule) => rule.selectors.some((selector) => selector.startsWith('.api-corner >') && /api-badge--kind|api-source-button|api-leg--action\b/.test(selector))
+      && 'min-inline-size' in rule.declarations)).toEqual([])
+    // A shortened package still names the whole package to a screen reader, and in its title where no preview card replaces it.
+    const pkg = 'io.github.libtmux:libtmux-clojure-core-async'
+    const chip = (await entry({ ...symbolOf(go, 'tmux.Pane.Capture'), package: pkg } as ApiSymbol)).querySelector('.api-corner > .api-badge--mod-package')!
+    expect(chip.getAttribute('title')).toBe(pkg)
+    expect(chip.getAttribute('aria-label') ?? chip.textContent).toContain(pkg)
   })
 
   it('keeps every modifier in the tab, before Source', async () => {

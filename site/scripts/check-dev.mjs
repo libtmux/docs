@@ -423,12 +423,12 @@ async function checkSignatureLayouts(browser, base) {
         await page.setViewportSize({ width, height: 900 })
         const header = await module.boundingBox()
         const toolbar = await module.locator('.gp-sphinx-api-layout-right').boundingBox()
-        // Kind and source share a badge strip inside the card header, above the signature.
+        // Kind and source share a folder tab on the card's top edge; nothing of it is inside the header.
         assert(toolbar.x >= header.x && toolbar.x + toolbar.width <= header.x + header.width + 1
-          && toolbar.y >= header.y - 1 && toolbar.y + toolbar.height <= header.y + header.height + 1,
-        `${colorScheme}/${width}px: module badge strip sits inside its header`)
+          && toolbar.y + toolbar.height <= header.y + 1,
+        `${colorScheme}/${width}px: module folder tab stands above its header`)
         await checkFolderTab(module, `${colorScheme}/${width}px: module declaration`)
-        assert(header.height < 90, `${colorScheme}/${width}px: short module header stays compact`)
+        assert(header.height < 50, `${colorScheme}/${width}px: short module header stays compact`)
       }
     }
     await page.goto(`${base}/fsharp/latest/reference/libtmux-fsharp-server-tryfindclient/`, { waitUntil: 'load' })

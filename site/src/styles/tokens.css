@@ -181,10 +181,11 @@ html[data-theme-mode="dark"] {
   /* In Plex Sans and Mono, the digit zero occupies 0.6 em at every weight. */
   --plex-zero-width: .6;
 
-  /* A declaration's badges stand on the card's top edge (record 0082) as native 18px chips. The gap above the card holds the
+  /* A declaration's badges stand on the card's top edge (record 0082) as native chips. A chip is round(1.35em, 2px) of a font
+     of max(13px, the badge word floor / .8) (`kind-marks.css`): 20px at the 12px floor. The gap above the card holds the
      chip, the 1px that sets it on the border and a few pixels of air. On touch a link chip's target is a full touch target
      reaching upward only, so the gap holds that and the block above has no link under it. */
-  --tab-height: 18px;
+  --tab-height: 20px;
   --tab-air: 6px;
   --tab-gap: calc(var(--tab-height) + 1px + var(--tab-air));
   --tab-gap-touch: calc(var(--touch-target) + 1px);

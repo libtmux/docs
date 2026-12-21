@@ -695,13 +695,25 @@ describe('badge and tab label floors (records 0051 and 0071)', () => {
     expect(marks.match(/font: 600 max\(\.8125rem, calc\(var\(--badge-word-floor\) \/ \.8\)\)\/1/g)).toHaveLength(2)
   })
 
-  it('draws a declaration\'s tab chips as the native 18px chip, so the kind word, Source and the modifier all reach the badge floor', () => {
+  it('draws a declaration\'s tab chips as the native 20px chip, so the kind word, Source and the modifier all reach the badge floor', () => {
     const api = read('api.css')
-    const tab = api.slice(api.indexOf('Declaration badges and Source sit as a dedicated'), api.indexOf('Source and the other ecosystem reference'))
-    expect(read('tokens.css')).toContain('--tab-height: 18px;')
+    const tab = api.slice(api.indexOf('The folder tab (design system'), api.indexOf('Source and the other ecosystem reference'))
+    expect(read('tokens.css')).toContain('--tab-height: 20px;')
     // The chips take no size of their own, so each keeps the native chip's font and height; only the toolset badge is held to the tab's height.
     expect(tab).not.toMatch(/font-size|--leg-h|--corner/)
     expect(tab).toMatch(/\.api-corner > \.mcp-tier \{[^}]*height: var\(--tab-height\);/)
+  })
+
+  it('holds the tab height to the native chip, whose height follows the badge word floor', () => {
+    const marks = read('kind-marks.css')
+    const tokens = read('tokens.css')
+    const px = (name: string) => Number(new RegExp(`--${name}: (\\d*\\.?\\d+)px;`).exec(tokens)![1])
+    // Both chip rules: height round(1.35em, 2px) of a font of max(.8125rem, floor / .8), at the 16px root.
+    const [, factor, step] = /--leg-h: round\((\d*\.?\d+)em, (\d+)px\);/.exec(marks)!
+    const [, least, share] = /font: 600 max\((\d*\.?\d+)rem, calc\(var\(--badge-word-floor\) \/ (\d*\.?\d+)\)\)\/1/.exec(marks)!
+    const font = Math.max(Number(least) * 16, px('badge-word-floor') / Number(share))
+    // CSS round() takes the nearest step and breaks a tie upward, as Math.round does.
+    expect(px('tab-height')).toBe(Math.round(Number(factor) * font / Number(step)) * Number(step))
   })
 
   it('draws a parameter\'s "added" and deprecation labels at 12px, over the vendored 11px', () => {
