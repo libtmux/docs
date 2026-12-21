@@ -1,6 +1,6 @@
 ---
 title: "Inspect a workspace through MCP"
-description: "Connect the development C++ MCP server to a session loaded by its native workspace CLI."
+description: "Connect the C++ MCP server to a session loaded by the C++ workspace CLI."
 port: cxx
 product: workspace
 sidebar:
@@ -14,25 +14,41 @@ Inspect the session you loaded with the C++ workspace CLI by pointing its MCP
 server at the same tmux socket. The loaded windows and panes are ordinary tmux
 objects; discovery returns their existing IDs.
 
-**This guide uses development `workspace-cli` source.** Continue the
-[installation walkthrough](../installation/#load-and-inspect) through its
-detached load, keeping that shell and `WORKSPACE_TMP` available. Leave the
-`workspace-guide` session running. Build both executables from the same native
-repository checkout; released package instructions may describe different MCP
-contracts.
+Continue the [installation walkthrough](../installation/#load-and-inspect)
+through its detached load, keeping that shell and `WORKSPACE_TMP` available.
+Leave the `workspace-guide` session running. The walkthrough builds
+`tmux-workspace` from source at the revision it names. The MCP server reads
+the session through the tmux socket, so it does not need to come from that
+build. This guide builds the release that the C++ MCP guides document.
 
 ## Build the MCP server
 
-Run from the native repository root with the installation walkthrough's
-toolchain and dependencies.
+Clone the release into its own directory, so the walkthrough's checkout and its
+`tmux-workspace` stay in place:
+
+```console
+$ git clone \
+    --depth=1 \
+    --branch v0.2.0 \
+    https://github.com/libtmux/libtmux-cxx.git \
+    libtmux-mcp-source
+```
+
+```console
+$ cd libtmux-mcp-source
+```
+
+Use the walkthrough's toolchain. The `cxx-dev` preset enables the MCP server;
+these options leave out the parts this guide does not use:
 
 ```console
 $ cmake --preset cxx-dev \
-    -DLIBTMUX_BUILD_WORKSPACE_CLI=ON \
-    -DLIBTMUX_BUILD_MCP_SERVER=ON
+    -DLIBTMUX_BUILD_TESTS=OFF \
+    -DLIBTMUX_BUILD_EXAMPLES=OFF \
+    -DLIBTMUX_BUILD_WORKSPACE_CLI=OFF
 ```
 
-Build the MCP executable; the target also copies its minimal configuration:
+Build the MCP executable:
 
 ```console
 $ cmake --build --preset cxx-dev \
@@ -87,7 +103,7 @@ observation.
 
 If discovery does not show `workspace-guide`, compare the resolved socket in
 capabilities with the CLI's `-S` path. A different socket selects a different
-daemon even when session names match.
+tmux server even when session names match.
 
 ## Close the connection
 
@@ -102,11 +118,13 @@ $ tmux \
     -t '=workspace-guide'
 ```
 
-The configuration remains in the temporary directory until you remove it.
+The configuration and the MCP server's checkout remain in the temporary
+directory until you remove it.
 
-See the verified [native workspace workflow][workspace-source] and [development
-MCP reference][mcp-source] for this source contract. The site's released MCP
-pages retain their version-pinned contracts.
+The release's READMEs describe the [MCP server][mcp-source] and the
+[workspace CLI][workspace-source]. [Connect a C++ MCP
+client](../../../mcp/guides/) covers socket and tool selection. Use the tool
+schema from the executable you launch.
 
-[workspace-source]: https://github.com/libtmux/libtmux-cxx/blob/ef40c60dceafa890fc32b85ff7ee0c24baf84440/apps/workspace/README.md
-[mcp-source]: https://github.com/libtmux/libtmux-cxx/blob/ef40c60dceafa890fc32b85ff7ee0c24baf84440/apps/mcp/README.md
+[workspace-source]: https://github.com/libtmux/libtmux-cxx/blob/c24483697c34613dfd66ddb390aabdca12366807/apps/workspace/README.md
+[mcp-source]: https://github.com/libtmux/libtmux-cxx/blob/c24483697c34613dfd66ddb390aabdca12366807/apps/mcp/README.md
