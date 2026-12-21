@@ -838,10 +838,19 @@ describe('the player component', () => {
     expect(css, 'borderless odd-pixel 15px edge strip').toMatch(/--gutter-w:\s*0\.9375rem;/)
     expect(css, 'and the sticky rail takes that exact width').toMatch(/\.core-hang \{[^}]*width:\s*var\(--gutter-w\);/)
     expect(css, 'quiet dot at rest, no number text rendered').toMatch(/\.core-step::before \{[^}]*content:\s*'';/)
-    expect(css, 'a shared line is one circular bead').toMatch(/\.core-step-group::before \{[^}]*border-radius:\s*50%;/)
+    expect(css, 'a shared line is one pill').toMatch(/\.core-step-group::before \{[^}]*border-radius:\s*999px;/)
+    expect(css, 'a bead is 7px, 9px lit, and a pill 6px wider than its bead').toMatch(/\.home-example-player \{[^}]*--core-bead: 7px;\s*--core-bead-lit: 9px;\s*--core-pill-extra: 6px;/)
+    const pill = (bead: string) => new RegExp(String.raw`::before \{[^}]*width: calc\(var\(--${bead}\) \+ var\(--core-pill-extra\)\);\s*height: var\(--${bead}\);`)
+    const closed = css.match(/\.core-step-group::before \{[^}]*\}/)?.[0]
+    const rest = css.match(/\.core-step-group:has\(> \.core-step\.is-rest\)::before \{[^}]*\}/)?.[0]
+    const lit = css.match(/\.core-step-group:has\(> \.core-step:is\(\.is-current, \.is-pinned\)\)::before \{[^}]*\}/)?.[0]
+    expect(closed, 'a closed pill is a bead tall and wider').toMatch(pill('core-bead'))
+    expect(rest, 'and a lit bead\'s size at rest').toMatch(pill('core-bead-lit'))
+    expect(lit, 'and when it holds the current step').toMatch(pill('core-bead-lit'))
     expect(css, 'filled in the accent when it holds the current step').toMatch(/\.core-step-group:has\(> \.core-step:is\(\.is-current, \.is-pinned\)\)::before \{[^}]*background:\s*var\(--player-accent\);/)
     const open = String.raw`\.core-step-group:is\(:hover,\s*:focus-within,\s*\[data-open\]\):not\(\[data-closed\]\)`
     expect(css, 'hover, focus or a tap expands shared steps into a numbered pill').toMatch(new RegExp(`${open} \\{[^}]*width:\\s*max-content;`))
+    expect(css, 'an open pill starts 0.25rem in from the rail').toMatch(new RegExp(`${open} \\{[^}]*left:\\s*0\\.25rem;`))
     expect(css, 'an open pill\'s chips are --core-chip square with 10.5px numbers (record 0051)').toMatch(new RegExp(`${open} > \\.core-step \\{[^}]*width: var\\(--core-chip\\);\\s*height: var\\(--core-chip\\);[^}]*font:\\s*600 0\\.65625rem`))
     expect(css, 'the target can only hang as far out as the page gutter').toContain('--core-hit-start: calc(var(--gutter-w) / 2 - min(var(--core-hit) / 2, var(--code-hang-room, 1rem)));')
     expect(css, 'a marker and a closed group have the same target, one line tall').toMatch(/\.core-step::after,\s*\.expressive-code \.core-step-group::after \{[^}]*inset-block: 0;\s*inset-inline-start: var\(--core-hit-start\);\s*width: var\(--core-hit\);/)
@@ -867,18 +876,31 @@ describe('the player component', () => {
     expect(pre.hasAttribute('data-earlier-lines')).toBe(false)
   })
 
-  it('places step beads inside the frame padding without clipping against the card border', () => {
+  it('centres step beads on the border at the code\'s start, and keeps the frame\'s standard padding inside it', () => {
     const css = readFileSync(new URL('../src/styles/core-player.css', import.meta.url), 'utf8')
     expect(css, 'the old outside-margin indent is gone so the card sits flush with headings').not.toMatch(/\.home-example-player \{[^}]*margin-inline-start:\s*max\(/)
     expect(css, 'no vertical hairline divider in the rail').not.toMatch(/\.core-hang \{[^}]*border-inline-end/)
     expect(css, 'lines themselves keep no start padding').not.toMatch(/\.ec-line > \.code \{[^}]*padding-inline-start/)
     expect(css, 'pre keeps zero extra gutter padding').not.toMatch(/pre \{[^}]*padding-inline-start/)
     expect(css, 'no pseudo-element stands in for a gutter inside lines').not.toMatch(/\.ec-line::before/)
-    expect(css, 'the program\'s size accounts for the inset rail padding').toMatch(/calc\(\(100cqi - 3rem\) \/ \(var\(--home-code-columns\) \* 0\.625\)\)/)
-    expect(css, 'the rail sits cleanly inside the card border').toMatch(/\.core-hang \{[^}]*inset-inline-start:\s*0\.25rem;/)
-    expect(css).toMatch(/\.core-hang \{[^}]*width:\s*var\(--gutter-w\);/)
+    expect(css, 'the code keeps the frame\'s standard 0.75rem padding').toMatch(/\.home-example-view \.expressive-code \{[^}]*--ec-codePadInl:\s*0\.75rem;/)
+    expect(css, 'the program\'s size keeps standard 0.75rem padding room').toMatch(/calc\(\(100cqi - 1\.5rem\) \/ \(var\(--home-code-columns\) \* 0\.625\)\)/)
+    expect(css, 'the card\'s border is the player\'s one edge width').toMatch(/\.home-example-player \{[^}]*border: var\(--mcp-edge\) solid var\(--color-edge\);/)
+    expect(css, 'and the rail centres on a border that wide').toMatch(/\.core-hang \{[^}]*inset-inline-start:\s*calc\(-0\.5 \* \(var\(--gutter-w\) \+ var\(--mcp-edge\)\)\);/)
+    const side = css.match(/> \.core-player__side \{[^}]*\}/g) ?? []
+    expect(side.filter((rule) => /border-(?:top|inline-start): var\(--mcp-edge\) solid/.test(rule)), 'as are the dividers beside the tmux, stacked and side by side').toHaveLength(3)
+    expect(side.filter((rule) => /border-[a-z-]+: 1px/.test(rule)), 'and none of them is a literal 1px').toEqual([])
+    expect(css, 'the rail clips 1rem past its start edge, so a coarse pointer\'s target and a focus ring stay whole').toMatch(/\.core-hang \{[^}]*clip-path:\s*inset\(0 -14rem 0 -1rem\);/)
+    const fullScreen = css.match(/\.home-example-player:fullscreen,\s*\.home-example-player\[data-expanded\] \{[^}]*\}/)?.[0]
+    expect(fullScreen, 'full screen and expanded leave the rail a phone\'s gutter').toMatch(/--code-hang-room: 1rem;/)
+    expect(fullScreen, 'with no card border, as the expanded player has none').toMatch(/\bborder: 0;/)
+    expect(fullScreen, 'and square code corners, as the card is square').toMatch(/--core-code-radius: 0;/)
+    expect(css, 'the code moves in by that gutter and draws the border the rail centres on').toMatch(/\.home-example-player:fullscreen \.home-example-stage > \.home-example-code,\s*\.home-example-player\[data-expanded\] \.home-example-stage > \.home-example-code \{\s*margin-inline-start: var\(--code-hang-room\);\s*border-inline-start: var\(--mcp-edge\) solid var\(--color-edge\);/)
+    expect(css, 'so no full-screen rule moves the rail off that border').not.toMatch(/(?::fullscreen|\[data-expanded\])[^{}]*\.core-hang \{/)
     expect(css, 'transparent rail lets the card border run continuously behind beads').toMatch(/\.core-hang \{[^}]*background:\s*transparent;/)
-    expect(css, 'the code rounds its own corner in the card\'s place').toMatch(/\.home-example-player \.home-example-stage[^{]*pre \{[^}]*border-start-start-radius/)
+    expect(css, 'the code rounds its own corners in the card\'s place, inside its border').toMatch(/\.home-example-player \{[^}]*--core-code-radius: calc\(var\(--card-radius, 0\.5rem\) - var\(--mcp-edge\)\);/)
+    expect(css.match(/border-start-(?:start|end)-radius: calc\(var\(--card-radius/g), 'every rounded code corner takes that radius').toBeNull()
+    expect(css.match(/border-start-(?:start|end)-radius: var\(--core-code-radius\);/g), 'the two start corners, and the end one beside a hidden preview').toHaveLength(3)
   })
 
   it('turns Expressive Code\'s own copy button off in the program\'s frames and puts Copy in the toolbar (including single-view players)', async () => {
@@ -1131,10 +1153,10 @@ describe('the player component', () => {
 
   it('draws a bead in three states at full opacity, in the players\' one accent, and never a line bar (record 0079)', () => {
     const css = readFileSync(new URL('../src/styles/core-player.css', import.meta.url), 'utf8')
-    expect(css, 'upcoming: a 7px hollow ring').toMatch(/\.expressive-code \.core-step::before \{[^}]*width: 7px;\s*height: 7px;\s*border: 1\.5px solid var\(--color-muted\);/)
+    expect(css, 'upcoming: a 7px hollow ring').toMatch(/\.expressive-code \.core-step::before \{[^}]*width: var\(--core-bead\);\s*height: var\(--core-bead\);\s*border: 1\.5px solid var\(--color-muted\);/)
     expect(css, 'visited: a muted dot').toMatch(/\.core-step\.is-visited::before \{\s*background: var\(--color-muted\);/)
-    expect(css, 'current: a 9px accent dot with a 25% halo').toMatch(/\.core-step\.is-current::before,[^{]*\{\s*width: 9px;\s*height: 9px;\s*border-color: var\(--player-accent\);\s*background: var\(--player-accent\);\s*box-shadow: 0 0 0 3px color-mix\(in srgb, var\(--player-accent\) 25%, transparent\);/)
-    expect(css, 'the payoff at rest: a 9px accent ring').toMatch(/\.core-step\.is-rest::before \{\s*width: 9px;\s*height: 9px;\s*border-color: var\(--player-accent\);/)
+    expect(css, 'current: a 9px accent dot with a 25% halo').toMatch(/\.core-step\.is-current::before,[^{]*\{\s*width: var\(--core-bead-lit\);\s*height: var\(--core-bead-lit\);\s*border-color: var\(--player-accent\);\s*background: var\(--player-accent\);\s*box-shadow: 0 0 0 3px color-mix\(in srgb, var\(--player-accent\) 25%, transparent\);/)
+    expect(css, 'the opening step at rest: a 9px accent ring').toMatch(/\.core-step\.is-rest::before \{\s*width: var\(--core-bead-lit\);\s*height: var\(--core-bead-lit\);\s*border-color: var\(--player-accent\);/)
     expect(css, 'no state fades a bead').not.toMatch(/\.core-step[^{]*::before \{[^}]*opacity: 0\./)
     expect(css, 'no inset hairline behind the border bead').not.toMatch(/\.ec-line\.is-current\.is-pinned/)
   })
