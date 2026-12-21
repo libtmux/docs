@@ -16,9 +16,13 @@
   --mcp-mono: var(--font-ibm-plex-mono, ui-monospace, 'SFMono-Regular', Menlo, monospace);
   --hang-w: 1.1rem;
   --step-gap: 0.2rem;
-  /* Odd-pixel 15px border rail (7px outside + 1px border + 7px inside); shared-line dots stack vertically and fan out on hover or focus. */
   --hang-n: 1;
+  /* An odd 15px, so the rail's middle pixel falls on the 1px border at the code's start. */
   --gutter-w: 0.9375rem;
+  --core-bead: 7px;
+  --core-bead-lit: 9px;
+  --core-pill-extra: 6px;
+  --core-code-radius: calc(var(--card-radius, 0.5rem) - var(--mcp-edge));
   /* A marker's hit width and an open group's chip, from the touch-target scale: 24px, and 44px on a coarse pointer. */
   --core-hit: 1.5rem;
   --core-chip: 1.5rem;
@@ -27,7 +31,7 @@
   /* A code block's copy button: its offset from the top of the block plus its 2rem square. */
   --core-copy-reach: 2.5rem;
   --core-scroll-shadow: inset 0 var(--space-2) var(--space-2) calc(-1 * var(--space-2)) var(--color-muted);
-  border: 1px solid var(--color-edge);
+  border: var(--mcp-edge) solid var(--color-edge);
   border-radius: var(--card-radius, 0.5rem);
   background: var(--color-surface);
   /* The controls tooltip escapes vertically while code/stage corners round themselves. */
@@ -38,10 +42,14 @@
 .home-example-player:has([data-hang-n='3']) { --hang-n: 3; }
 .home-example-player:has([data-hang-n='4']) { --hang-n: 4; }
 
+/* Full screen leaves no margin outside the card, so the card drops its border and makes a phone's gutter of its own for the rail (record 0058). The card is square here, and so are the code's corners. */
 .home-example-player:fullscreen,
 .home-example-player[data-expanded] {
+  --code-hang-room: 1rem;
+  --core-code-radius: 0;
   display: flex;
   flex-direction: column;
+  border: 0;
   border-radius: 0;
   background: var(--color-background-primary, var(--color-surface));
 }
@@ -53,9 +61,11 @@
   min-height: 0;
 }
 
-.home-example-player:fullscreen .expressive-code .core-hang,
-.home-example-player[data-expanded] .expressive-code .core-hang {
-  inset-inline-start: 0.25rem;
+/* The code column moves in by that gutter and draws the border its rail centres on. */
+.home-example-player:fullscreen .home-example-stage > .home-example-code,
+.home-example-player[data-expanded] .home-example-stage > .home-example-code {
+  margin-inline-start: var(--code-hang-room);
+  border-inline-start: var(--mcp-edge) solid var(--color-edge);
 }
 
 .home-example-stage:focus-visible {
@@ -81,20 +91,16 @@
 
 .home-example-stage > .core-player__side {
   min-width: 0;
-  border-top: 1px solid var(--color-edge);
+  border-top: var(--mcp-edge) solid var(--color-edge);
 }
 
-/* The program is sized to its column, from 13px (record 0032) to 14px; inset gutter keeps step beads cleanly inside the card border without clipping. */
+/* The program is sized to its column less the frame's standard 0.75rem a side, from 13px (record 0032) to 14px. Step markers hang outside the code, never in this padding (record 0058). */
 .home-example-player .home-example-stage > .home-example-code > .home-example-view .expressive-code {
-  --ec-codePadInl: 1.5rem;
-  --ec-codeFontSize: clamp(0.8125rem, calc((100cqi - 3rem) / (var(--home-code-columns) * 0.625)), 0.875rem);
+  --ec-codePadInl: 0.75rem;
+  --ec-codeFontSize: clamp(0.8125rem, calc((100cqi - 1.5rem) / (var(--home-code-columns) * 0.625)), 0.875rem);
   position: relative;
 }
 
-/*
- * Step dots sit inside the card border inside a transparent 0.9375rem hit rail (.core-hang),
- * leaving 0px shift on hydration while giving beads room clear of the code text.
- */
 /* More specific than the landing page's cap on every program in its panels, which holds for the stand-alone example. */
 .home-example-player .home-example-stage > .home-example-code > .home-example-view .expressive-code {
   margin: 0;
@@ -124,8 +130,8 @@
 
 /* The card does not clip, so the code rounds its own start corners (the end corner too where the code stands alone above the tmux). */
 .home-example[data-player] .home-example-player .home-example-stage > .home-example-code > .home-example-view .expressive-code pre {
-  border-start-start-radius: calc(var(--card-radius, 0.5rem) - 1px);
-  border-start-end-radius: calc(var(--card-radius, 0.5rem) - 1px);
+  border-start-start-radius: var(--core-code-radius);
+  border-start-end-radius: var(--core-code-radius);
 }
 
 /* Named, because the code column is a container of its own (the font size follows its width) and must not answer for the player. */
@@ -151,7 +157,7 @@
   .home-example-stage > .core-player__side {
     overflow-y: auto;
     border-top: 0;
-    border-inline-start: 1px solid var(--color-edge);
+    border-inline-start: var(--mcp-edge) solid var(--color-edge);
   }
 
   .home-example[data-player] .home-example-player .home-example-stage > .home-example-code > .home-example-view .expressive-code pre {
@@ -248,7 +254,7 @@ html[data-js] .home-example-player {
       display: flex;
       overflow-y: auto;
       border-top: 0;
-      border-inline-start: 1px solid var(--color-edge);
+      border-inline-start: var(--mcp-edge) solid var(--color-edge);
     }
 
     .home-example[data-player] .home-example-player .home-example-stage > .home-example-code > .home-example-view .expressive-code pre {
@@ -271,7 +277,7 @@ html[data-js] .home-example-player {
   }
 
   .home-example[data-player] :is(.home-example-player[data-preview-hidden], html[data-core-preview] .home-example-player:not([data-live])) .home-example-stage > .home-example-code > .home-example-view .expressive-code pre {
-    border-start-end-radius: calc(var(--card-radius, 0.5rem) - 1px);
+    border-start-end-radius: var(--core-code-radius);
   }
 }
 
@@ -331,17 +337,18 @@ html[data-theme-mode="dark"] .home-example-view {
  * The rail is a sibling of the scrolling code and as tall as it. Its track
  * follows the code's vertical scroll (the script sets the transform); a marker
  * sits at its line by transform too. The rail clips what has scrolled out of
- * the code, but not the focus ring beside it.
+ * the code, but not the focus ring beside it. Its dots straddle the border
+ * at the code's start (record 0106).
  */
 .expressive-code .core-hang {
   position: absolute;
   z-index: 3;
   inset-block: 0 0;
-  inset-inline-start: 0.25rem;
+  inset-inline-start: calc(-0.5 * (var(--gutter-w) + var(--mcp-edge)));
   width: var(--gutter-w);
   background: transparent;
   overflow: visible;
-  clip-path: inset(0 -14rem 0 -0.25rem);
+  clip-path: inset(0 -14rem 0 -1rem);
   pointer-events: none;
 }
 
@@ -371,8 +378,8 @@ html[data-theme-mode="dark"] .home-example-view {
 .expressive-code .core-step::before {
   content: '';
   box-sizing: border-box;
-  width: 7px;
-  height: 7px;
+  width: var(--core-bead);
+  height: var(--core-bead);
   border: 1.5px solid var(--color-muted);
   border-radius: 50%;
   background: var(--ec-codeBg, var(--color-surface));
@@ -383,16 +390,16 @@ html[data-theme-mode="dark"] .home-example-view {
   background: var(--color-muted);
 }
 
-/* At rest the payoff's marker is a hollow ring in the accent: shown, not yet reached. */
+/* At rest the opening step's marker is a hollow ring in the accent: shown, not yet reached. */
 .expressive-code .core-step.is-rest::before {
-  width: 9px;
-  height: 9px;
+  width: var(--core-bead-lit);
+  height: var(--core-bead-lit);
   border-color: var(--player-accent);
   background: var(--ec-codeBg, var(--color-surface));
 }
 
 /*
- * Steps that share a line are one pill on the border, as tall as a bead and wider: hollow while none is reached, muted
+ * Steps that share a line are one pill on the border: hollow while none is reached, muted
  * when all are visited, an accent fill when it holds the current step. The steps' own buttons lie under it, unseen,
  * until hover, focus or a tap opens the pill into numbered chips.
  */
@@ -411,10 +418,10 @@ html[data-theme-mode="dark"] .home-example-view {
 .expressive-code .core-step-group::before {
   content: '';
   box-sizing: border-box;
-  width: 9px;
-  height: 9px;
+  width: calc(var(--core-bead) + var(--core-pill-extra));
+  height: var(--core-bead);
   border: 1.5px solid var(--color-muted);
-  border-radius: 50%;
+  border-radius: 999px;
   background: var(--ec-codeBg, var(--color-surface));
 }
 
@@ -423,14 +430,14 @@ html[data-theme-mode="dark"] .home-example-view {
 }
 
 .expressive-code .core-step-group:has(> .core-step.is-rest)::before {
-  width: 10px;
-  height: 10px;
+  width: calc(var(--core-bead-lit) + var(--core-pill-extra));
+  height: var(--core-bead-lit);
   border-color: var(--player-accent);
 }
 
 .expressive-code .core-step-group:has(> .core-step:is(.is-current, .is-pinned))::before {
-  width: 10px;
-  height: 10px;
+  width: calc(var(--core-bead-lit) + var(--core-pill-extra));
+  height: var(--core-bead-lit);
   border-color: var(--player-accent);
   background: var(--player-accent);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--player-accent) 25%, transparent);
@@ -458,7 +465,7 @@ html[data-theme-mode="dark"] .home-example-view {
 
 .expressive-code .core-step-group:is(:hover, :focus-within, [data-open]):not([data-closed]) {
   z-index: 4;
-  left: 0;
+  left: 0.25rem;
   display: inline-flex;
   align-items: center;
   width: max-content;
@@ -536,8 +543,8 @@ html[data-theme-mode="dark"] .home-example-view {
 .expressive-code .core-step:hover::before,
 .expressive-code .core-step:focus-visible::before,
 .expressive-code .core-step.is-line-hover::before {
-  width: 9px;
-  height: 9px;
+  width: var(--core-bead-lit);
+  height: var(--core-bead-lit);
   border-color: var(--player-accent);
   background: var(--player-accent);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--player-accent) 25%, transparent);
@@ -551,8 +558,8 @@ html[data-theme-mode="dark"] .home-example-view {
 /* The shown call's bead is lit, and a pinned call adds a symmetric double ring so nothing collides behind the border bead. */
 .expressive-code .core-step.is-current::before,
 .expressive-code .core-step.is-pinned::before {
-  width: 9px;
-  height: 9px;
+  width: var(--core-bead-lit);
+  height: var(--core-bead-lit);
   border-color: var(--player-accent);
   background: var(--player-accent);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--player-accent) 25%, transparent);
