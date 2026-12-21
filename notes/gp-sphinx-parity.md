@@ -81,7 +81,7 @@ columns and is never hidden. `data-has-fold` is not emitted;
 **The declaration header draws one folder tab, no `[source]` and no `¶`.**
 gp-sphinx puts the kind badge, the modifiers, `[source]` and a pilcrow in a row
 beside the signature. Here the kind chip, the modifiers, the Source badge and
-the ecosystem reference share one tab of native 18px chips, standing on the
+the ecosystem reference share one tab of native 20px chips, standing on the
 card's top edge at the right (design record 0082). Nothing of it is inside the
 header, so the header's padding, height and line breaks are those of a header
 with no badges and no signature runs under it. The page is the entry, so its URL
