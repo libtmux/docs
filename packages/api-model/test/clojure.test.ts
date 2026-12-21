@@ -121,6 +121,8 @@ describe('Clojure example ownership', () => {
   it.each([false, true])('preserves the selected source with launcher=%s', (launcher) => {
     const symbol = extractClojure(artifact(), revision).symbols.find((entry) => entry.id === 'libtmux.core/close!')!
     const program = '(ns libtmux.examples.api.connect)\n'
+    const deps = '{:mvn/local-repo "m2"\n :deps {io.github.libtmux/libtmux-clojure {:mvn/version "0.1.3-SNAPSHOT"}}\n' +
+      ' :aliases {:core-async {:extra-deps {io.github.libtmux/libtmux-clojure-core-async {:mvn/version "0.1.3-SNAPSHOT"}}}}}\n'
     const setup = [
       { sourceFile: 'examples/api/clojure/deps.edn', path: 'deps.edn' },
       ...(launcher ? [{ sourceFile: 'examples/api/run.sh', path: 'run.sh' }] : []),
@@ -133,11 +135,12 @@ describe('Clojure example ownership', () => {
           sourceFile: 'examples/src/main/clojure/libtmux/examples/api/connect.clj',
           targets: [symbol.id], expectedOutput: 'connected=true\n' }],
       }),
-      'examples/api/clojure/deps.edn': '{:paths ["src/main/clojure"]}\n',
+      'examples/api/clojure/deps.edn': deps,
+      'gradle.properties': 'libtmuxVersion=0.1.3-SNAPSHOT\n',
       'examples/src/main/clojure/libtmux/examples/api/connect.clj': program,
       ...(launcher ? { 'examples/api/run.sh': '#!/bin/sh\nexec "$@"\n' } : {}),
     }
-    attachCompleteClojureExamples([symbol], (path) => files[path], { repo, revision })
+    attachCompleteClojureExamples([symbol], (path) => files[path], { repo, revision, releaseTag: 'v0.1.3' })
     const blocks = symbol.doc!.examples!
     expect(blocks.find((block) => block.code === program)?.sourceUrl)
       .toBe(`https://github.com/${repo}/blob/${revision}/examples/src/main/clojure/libtmux/examples/api/connect.clj`)
@@ -147,5 +150,36 @@ describe('Clojure example ownership', () => {
     const ownership = blocks.find((block) => block.code === program)!.intro!
     expect(ownership.includes('own private tmux server')).toBe(!launcher)
     expect(ownership.includes("launcher's server")).toBe(launcher)
+    // The reader installs the release from Maven Central, not the checkout.
+    expect(blocks.some((block) => block.code?.includes('git clone') || block.code?.includes('gradlew'))).toBe(false)
+    expect(blocks[0]!.intro).toMatch(/^Connect\. Use JDK 25 or newer, the Clojure CLI and tmux on Linux or macOS, .* In an empty directory, save this file as `deps\.edn`\. It depends on the 0\.1\.3 release from Maven Central/)
+    const edn = blocks.find((block) => block.intro?.includes('`deps.edn`'))!
+    expect(edn.code).toBe(deps.replaceAll('0.1.3-SNAPSHOT', '0.1.3'))
+    expect(edn.sourceUrl).toBeUndefined()
+  })
+
+  it.each([
+    ['a deps.edn that names no libtmux-clojure dependency', '{:paths ["src/main/clojure"]}\n', 'v0.1.3',
+      'Clojure example deps.edn must depend on the source build version'],
+    ['a deps.edn that names a version the build does not publish', '{:deps {io.github.libtmux/libtmux-clojure {:mvn/version "0.1.2"}}}\n', 'v0.1.3',
+      'Clojure example deps.edn must depend on the source build version'],
+    ['a revision that contains no release tag', '{:deps {io.github.libtmux/libtmux-clojure {:mvn/version "0.1.3-SNAPSHOT"}}}\n', undefined,
+      'Clojure examples require a release tag in the documented revision'],
+  ])('refuses %s', (_, deps, releaseTag, message) => {
+    const symbol = extractClojure(artifact(), revision).symbols.find((entry) => entry.id === 'libtmux.core/close!')!
+    const files: Record<string, string> = {
+      'examples/api/clojure/manifest.json': JSON.stringify({
+        schemaVersion: 1, variants: { clojure: { files: [{ sourceFile: 'examples/api/clojure/deps.edn', path: 'deps.edn' }] } },
+        examples: [{ id: 'connect', variant: 'clojure', language: 'clojure', description: 'Connect.',
+          mainNamespace: 'libtmux.examples.api.connect', path: 'src/main/clojure/libtmux/examples/api/connect.clj',
+          sourceFile: 'examples/src/main/clojure/libtmux/examples/api/connect.clj',
+          targets: [symbol.id], expectedOutput: 'connected=true\n' }],
+      }),
+      'examples/api/clojure/deps.edn': deps,
+      'gradle.properties': 'libtmuxVersion=0.1.3-SNAPSHOT\n',
+      'examples/src/main/clojure/libtmux/examples/api/connect.clj': '(ns libtmux.examples.api.connect)\n',
+    }
+    expect(() => attachCompleteClojureExamples([symbol], (path) => files[path], { repo, revision, releaseTag }))
+      .toThrow(message)
   })
 })

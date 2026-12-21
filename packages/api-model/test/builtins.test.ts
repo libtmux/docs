@@ -141,6 +141,18 @@ describe('standard types in product signatures', () => {
     expect(builtinHref('java', 'CancellationException')).toBeUndefined()
   })
 
+  it('links the spec namespace and the datafy var that the libtmux-clojure guides name', () => {
+    const spec = 'https://clojure.github.io/spec.alpha/clojure.spec.alpha-api.html'
+    const datafy = 'https://clojure.github.io/clojure/clojure.datafy-api.html#clojure.datafy/datafy'
+    const index = new SymbolIndex([], () => '#', 'clojure')
+    for (const [name, href] of [['clojure.spec.alpha', spec], ['clojure.datafy/datafy', datafy]]) {
+      expect(builtinHref('clojure', name), name).toBe(href)
+      expect(index.resolve(name), name).toMatchObject({ href, external: true })
+      // Neither name is Java's.
+      expect(builtinHref('java', name), name).toBeUndefined()
+    }
+  })
+
   it('links the OCaml modules and sequence function used in native guides', () => {
     const index = new SymbolIndex([], () => '#', 'ocaml')
     for (const [name, page] of [['List', 'List.html'], ['Unix', 'Unix.html'], ['Seq.filter', 'Seq.html#VALfilter']]) {

@@ -1,5 +1,6 @@
 import type { ApiModel, ApiSymbol } from './model.ts'
 import type { InventoryEntry } from './inventory.ts'
+import { TYPE_KINDS } from './link.ts'
 import { OWNER_KINDS } from './prose.ts'
 
 const qualifiedNameOf = (symbol: ApiSymbol) =>
@@ -12,8 +13,16 @@ const qualifiedNameOf = (symbol: ApiSymbol) =>
  * also named by its short name when nothing else in the parent carries it: a shared short name would
  * compete with the core's for a bare word the facade's prose uses for its own API. Their members keep
  * only the qualified name.
+ *
+ * A type declared in another type is written through it outside that type (`ControlProtocol.Notification`),
+ * so a top-level type with the same short name keeps the short name.
  */
 export function parentInventory(model: ApiModel, hrefFor: (symbol: ApiSymbol) => string): InventoryEntry[] {
+  const kinds = new Map(model.symbols.map((symbol) => [symbol.id, symbol.kind]))
+  const nested = (symbol: ApiSymbol) => {
+    const owner = symbol.parent === undefined ? undefined : kinds.get(symbol.parent)
+    return owner !== undefined && TYPE_KINDS.has(owner)
+  }
   const candidates = new Map<string, Map<string, { entry: InventoryEntry; rank: number }>>()
   for (const symbol of model.symbols) {
     if (symbol.apiScope === 'internal') continue
@@ -27,7 +36,7 @@ export function parentInventory(model: ApiModel, hrefFor: (symbol: ApiSymbol) =>
       const entries = candidates.get(alias) ?? new Map()
       entries.set(uri, {
         entry: { name: alias, uri, type: 'std:label', priority: 1, dispname: '-' },
-        rank: OWNER_KINDS.has(symbol.kind) ? 0 : 1,
+        rank: !OWNER_KINDS.has(symbol.kind) ? 2 : nested(symbol) ? 1 : 0,
       })
       candidates.set(alias, entries)
     }

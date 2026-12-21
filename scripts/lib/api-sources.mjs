@@ -273,7 +273,9 @@ export function parseName(name, port) {
   const angle = stripGroups(text, '<', '>')
   const square = stripGroups(angle.text, '[', ']')
   const generics = angle.first === undefined ? undefined : splitTop(angle.first).length
-  const segments = square.text.split(port === 'erlang' ? /[:.#\\]/ : /::|[.#\\]/).map((segment) => segment.trim()).filter((segment) => segment && segment !== '_root_')
+  // Clojure writes a var after its namespace and a slash: `clojure.datafy/datafy`.
+  const separators = port === 'erlang' ? /[:.#\\]/ : port === 'clojure' ? /[./#\\]/ : /::|[.#\\]/
+  const segments = square.text.split(separators).map((segment) => segment.trim()).filter((segment) => segment && segment !== '_root_')
   return { segments, hint, arity, params, generics }
 }
 

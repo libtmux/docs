@@ -101,6 +101,15 @@ export function addressOf(url) {
     return entry && !/-/.test(entry[1]) ? { path: [...path, entry[1]], exact: true, fragment: 'member', arity: entry[2], type } : { path, exact: true, fragment: 'heading', type }
   }
 
+  if (host === 'clojure.github.io' && stem.endsWith('-api')) {
+    // Autodoc: a page per namespace (`clojure.datafy-api.html`), and a var's anchor is its qualified name.
+    const namespace = stem.slice(0, -'-api'.length)
+    const path = dotted(namespace)
+    if (!fragment) return { path, exact: true, fragment: 'none', type: namespace }
+    const entry = fragment.startsWith(`${namespace}/`) ? fragment.slice(namespace.length + 1) : ''
+    return entry ? { path: [...path, entry], exact: true, fragment: 'member', type: namespace } : { path, exact: true, fragment: 'heading', type: namespace }
+  }
+
   if (host === 'docs.oracle.com' || host === 'docs.junit.org' || host === 'javadoc.io' || host === 'www.scala-lang.org' || host === 'typelevel.org') {
     // Javadoc and Scaladoc: directories are the module and package, the file is the type (`Flow.Publisher`).
     if (host === 'docs.oracle.com' && !u.pathname.includes('/api/')) return undefined
