@@ -79,7 +79,7 @@ export const RECIPES = {
     mainClass: 'Main',
     modules: ['libtmux', 'libtmux-scala'],
     helpers: [{ file: 'src/main/scala/DocsMark.scala', source: SCALA_HELPER }],
-    version: '0.1.2',
+    version: '0.1.4',
     steps: [
       { id: 'open', label: 'Server.open', anchor: 'Server.open(', type: 'Server', value: 'Map("endpoint" -> "named socket", "configFile" -> config.configFile().get().toString)' },
       { id: 'new-session', label: 'Server.newSession', anchor: 'server.newSession(', type: 'Session', value: SESSION },

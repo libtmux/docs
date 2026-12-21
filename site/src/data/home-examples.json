@@ -224,8 +224,8 @@
   "java": {
     "lang": "java",
     "sourceRepository": "libtmux/libtmux-java",
-    "sourceRevision": "e8a39689d8d60968ac978a1dd2a89c6112333896",
-    "sourceTree": "46c13099dabae47072176f887d4c427c596e750b",
+    "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
+    "sourceTree": "afe7e182bc4c523ee95fb373c9378baae23c45fc",
     "program": "src/main/java/Main.java",
     "excerpt": {
       "startLine": 1,
@@ -237,7 +237,7 @@
       {
         "name": "build.gradle.kts",
         "lang": "kotlin",
-        "code": "plugins {\n    application\n}\n\nrepositories { mavenCentral() }\n\ndependencies {\n    implementation(\"io.github.libtmux:libtmux:0.1.2\")\n}\n\njava { toolchain { languageVersion.set(JavaLanguageVersion.of(25)) } }\n\napplication { mainClass.set(providers.gradleProperty(\"exampleMain\")) }\n"
+        "code": "plugins {\n    application\n}\n\nrepositories { mavenCentral() }\n\ndependencies {\n    implementation(\"io.github.libtmux:libtmux:0.1.4\")\n}\n\njava { toolchain { languageVersion.set(JavaLanguageVersion.of(25)) } }\n\napplication { mainClass.set(providers.gradleProperty(\"exampleMain\")) }\n"
       },
       {
         "name": "settings.gradle.kts",
@@ -269,8 +269,8 @@
   "kotlin": {
     "lang": "kotlin",
     "sourceRepository": "libtmux/libtmux-java",
-    "sourceRevision": "e8a39689d8d60968ac978a1dd2a89c6112333896",
-    "sourceTree": "46c13099dabae47072176f887d4c427c596e750b",
+    "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
+    "sourceTree": "afe7e182bc4c523ee95fb373c9378baae23c45fc",
     "program": "src/main/kotlin/Main.kt",
     "excerpt": {
       "startLine": 1,
@@ -282,7 +282,7 @@
       {
         "name": "build.gradle.kts",
         "lang": "kotlin",
-        "code": "plugins {\n    kotlin(\"jvm\") version \"2.4.10\"\n    application\n}\n\nrepositories { mavenCentral() }\n\ndependencies {\n    implementation(\"io.github.libtmux:libtmux-kotlin:0.1.2\")\n}\n\njava { toolchain { languageVersion.set(JavaLanguageVersion.of(25)) } }\nkotlin { jvmToolchain(25) }\n\napplication { mainClass.set(providers.gradleProperty(\"exampleMain\")) }\n"
+        "code": "plugins {\n    kotlin(\"jvm\") version \"2.4.10\"\n    application\n}\n\nrepositories { mavenCentral() }\n\ndependencies {\n    implementation(\"io.github.libtmux:libtmux-kotlin:0.1.4\")\n}\n\njava { toolchain { languageVersion.set(JavaLanguageVersion.of(25)) } }\nkotlin { jvmToolchain(25) }\n\napplication { mainClass.set(providers.gradleProperty(\"exampleMain\")) }\n"
       },
       {
         "name": "settings.gradle.kts",
@@ -314,8 +314,8 @@
   "scala": {
     "lang": "scala",
     "sourceRepository": "libtmux/libtmux-java",
-    "sourceRevision": "e8a39689d8d60968ac978a1dd2a89c6112333896",
-    "sourceTree": "46c13099dabae47072176f887d4c427c596e750b",
+    "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
+    "sourceTree": "afe7e182bc4c523ee95fb373c9378baae23c45fc",
     "program": "src/main/scala/Main.scala",
     "excerpt": {
       "startLine": 1,
@@ -327,7 +327,7 @@
       {
         "name": "build.gradle.kts",
         "lang": "kotlin",
-        "code": "plugins {\n    scala\n    application\n}\n\nrepositories { mavenCentral() }\n\ndependencies {\n    implementation(\"io.github.libtmux:libtmux-scala_3:0.1.2\")\n    implementation(\"org.scala-lang:scala3-library_3:3.9.0\")\n}\n\njava { toolchain { languageVersion.set(JavaLanguageVersion.of(25)) } }\n\napplication { mainClass.set(providers.gradleProperty(\"exampleMain\")) }\n"
+        "code": "plugins {\n    scala\n    application\n}\n\nrepositories { mavenCentral() }\n\ndependencies {\n    implementation(\"io.github.libtmux:libtmux-scala_3:0.1.4\")\n    implementation(\"org.scala-lang:scala3-library_3:3.10.1\")\n}\n\njava { toolchain { languageVersion.set(JavaLanguageVersion.of(25)) } }\n\napplication { mainClass.set(providers.gradleProperty(\"exampleMain\")) }\n"
       },
       {
         "name": "settings.gradle.kts",
@@ -345,7 +345,7 @@
         "code": "import io.github.libtmux.{ServerConfig, ServerEndpoint, TextOutcome}\nimport io.github.libtmux.scaladsl.{config => _, *}\nimport java.nio.file.Path\nimport java.time.Duration\nimport java.util.UUID\nimport scala.concurrent.duration.DurationInt\nimport scala.jdk.CollectionConverters.*\nimport scala.util.Using\nimport scala.util.control.NonFatal\n\nobject Main {\n  def main(args: Array[String]): Unit = {\n    val socket = s\"libtmux-home-${UUID.randomUUID()}\"\n    val config = ServerConfig.builder()\n      .endpoint(ServerEndpoint.namedSocket(socket))\n      .configFile(Path.of(\"/dev/null\"))\n      .defaultTimeout(Duration.ofSeconds(5))\n      .build()\n\n    Using.resource(Server.open(config)) { server =>\n      try {\n        val session = server.newSession(\"demo\")\n        val active = session.activeWindow.get\n        val editor = active.rename(\"editor\")\n        val left = editor.activePane.get\n        val right = left.split(_.toRight().detached())\n        val logs = session.newWindow(_.named(\"logs\").detached())\n\n        right.sendLine(\"printf 'hello from %s\\\\n' tmux\")\n        val seen = right.awaitText(\"hello from tmux\", 5.seconds)\n        assert(seen != TextOutcome.TIMED_OUT)\n\n        right.select()\n        logs.select()\n\n        val snapshot = server.snapshot()\n        val sessions = snapshot.sessions().asScala\n        for (found <- sessions) {\n          println(s\"session ${found.name()}\")\n          for (win <- snapshot.windowsOf(found.id()).asScala) {\n            val at = win.context().index().value()\n            val panes = snapshot.panesOf(win.context()).asScala\n            val ids = panes.map(_.id().value()).mkString(\" \")\n            println(s\"  window $at:${win.name()}: $ids\")\n          }\n        }\n\n        val window = right.window\n        val owner = window.session\n        val id = right.id.value()\n        println(s\"$id is in window ${window.name} of session ${owner.name}\")\n      } catch {\n        case NonFatal(error) =>\n          throw new IllegalStateException(\n            \"tmux quickstart failed\", error\n          )\n      } finally {\n        server.killServer()\n      }\n    }\n  }\n}\n"
       }
     ],
-    "prerequisites": "JDK 25, Gradle 9 and tmux 3.3a or newer on Linux or macOS; Gradle resolves Scala 3.9.0",
+    "prerequisites": "JDK 25, Gradle 9 and tmux 3.3a or newer on Linux or macOS; Gradle resolves Scala 3.10.1",
     "commands": [
       "# Save the files above at their displayed relative paths.\ngradle --console=plain --no-daemon installDist -PexampleMain=Main\nSHELL=/bin/sh build/install/api-example/bin/api-example"
     ],
