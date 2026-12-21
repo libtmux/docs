@@ -11,7 +11,7 @@ sidebar:
 For MCP client requests, use the [tool reference](../tools/). This page
 covers language APIs for embedding or extending the server.
 
-[`LibTmuxMCP`](https://github.com/libtmux/libtmux-swift/blob/254f8b2be7eb60cacc3ffcb3ea8e456784f582df/Package.swift)
+[`LibTmuxMCP`](https://github.com/libtmux/libtmux-swift/blob/e28b31d25dd9f3efcb7536de7930414f29b36e10/Package.swift)
 is a SwiftPM library product.
 `libtmux-mcp` wraps it in a stdio executable. Public Swift types and
 MCP wire operations have separate names and responsibilities.
@@ -28,8 +28,8 @@ throws `ToolError`.
 `ServerConfiguration` parses the executable's environment and builds
 its libtmux endpoint.
 
-[Embedding contract](https://github.com/libtmux/libtmux-swift/blob/254f8b2be7eb60cacc3ffcb3ea8e456784f582df/Sources/LibTmuxMCP/README.md)
-and [configuration source](https://github.com/libtmux/libtmux-swift/blob/254f8b2be7eb60cacc3ffcb3ea8e456784f582df/Sources/LibTmuxMCP/Configuration.swift).
+[Embedding contract](https://github.com/libtmux/libtmux-swift/blob/e28b31d25dd9f3efcb7536de7930414f29b36e10/Sources/LibTmuxMCP/README.md)
+and [configuration source](https://github.com/libtmux/libtmux-swift/blob/e28b31d25dd9f3efcb7536de7930414f29b36e10/Sources/LibTmuxMCP/Configuration.swift).
 
 ## MCP contract
 

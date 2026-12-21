@@ -26861,6 +26861,13 @@
   },
   {
    "port": "swift",
+   "symbol": "WorkspaceBuilderError.callback(_:)",
+   "page": "/swift/latest/workspace/reference/",
+   "title": "Swift workspace builder API",
+   "section": "ports"
+  },
+  {
+   "port": "swift",
    "symbol": "WorkspaceBuilderError.rollbackFailed(original:cleanup:)",
    "page": "/swift/latest/workspace/internals/guides/",
    "title": "Use the Swift workspace builder",
@@ -27992,7 +27999,7 @@
    "port": "swift",
    "text": "YAMLWorkspaces",
    "page": "/swift/latest/workspace/internals/guides/",
-   "line": 59,
+   "line": 66,
    "why": "not defined in the stated port"
   },
   {
@@ -28027,7 +28034,7 @@
    "port": "swift",
    "text": "YAMLWorkspaces",
    "page": "/swift/latest/workspace/reference/",
-   "line": 24,
+   "line": 26,
    "why": "not defined in the stated port"
   },
   {

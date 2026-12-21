@@ -21,9 +21,7 @@ lists fail startup.
 
 Use `inspect` for discovery and terminal reads. Add `manage` for topology
 changes and `execute` for input and process creation. Select `teardown`
-explicitly when removal is needed on an existing or explicitly selected
-server. A default dedicated daemon can receive teardown tools when the
-executable verifies the launch marker of its own minimal configuration.
+explicitly when removal is needed.
 
 Tool selection shapes the callable interface. Execute tools act with the
 tmux user's authority; selecting a socket does not confine shell effects.
@@ -45,4 +43,4 @@ The server exposes the static `tmux://capabilities` resource. Read live
 hierarchy and terminal state through tools. The current surface has no
 workflow prompts or dynamic resource templates.
 
-[Configuration and lifecycle contract](https://github.com/libtmux/libtmux-swift/blob/254f8b2be7eb60cacc3ffcb3ea8e456784f582df/Sources/libtmux-mcp/README.md).
+[Launch and teardown contract](https://github.com/libtmux/libtmux-swift/blob/e28b31d25dd9f3efcb7536de7930414f29b36e10/docs/mcp-contract.md#default-launch-and-teardown); [Tool selection](https://github.com/libtmux/libtmux-swift/blob/e28b31d25dd9f3efcb7536de7930414f29b36e10/Sources/LibTmuxMCP/Configuration.swift#L124-L164).

@@ -1,5 +1,6 @@
 import type { ApiModel } from '@libtmux/api-model'
 import { createHash } from 'node:crypto'
+import { readFileSync } from 'node:fs'
 import { fromMarkdown } from 'mdast-util-from-markdown'
 import { describe, expect, it } from 'vitest'
 import swift from '../src/data/api/swift.json'
@@ -57,5 +58,15 @@ describe('complete Swift API programs', () => {
     expect(example.consoleBlocks?.map((index) => blocks[index].code.replace(/^\$ /gm, '').trim()))
       .toEqual(example.shellRecipe)
     expect(example.expectedOutputs.at(-1)).toEqual(blocks.at(-1)!.code.trimEnd().split('\n'))
+  })
+})
+
+describe('Swift workspace overview', () => {
+  // The overview tells readers which source its API page's symbol pages come
+  // from, so re-extracting the Swift model has to move that link with it.
+  it('links the revision the Swift symbol pages are extracted from', () => {
+    const page = readFileSync(new URL('../src/content/docs/ports/swift/workspace/internals/index.md', import.meta.url), 'utf8')
+    const links = [...page.matchAll(/\[development source[^\]]*\]\(https:\/\/github\.com\/libtmux\/libtmux-swift\/tree\/([0-9a-f]{40})\)/g)]
+    expect(links.map((match) => match[1])).toEqual([model.revision])
   })
 })

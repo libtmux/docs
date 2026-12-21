@@ -10,11 +10,13 @@ sidebar:
 tableOfContents: true
 ---
 
-[TmuxFixture](https://github.com/libtmux/libtmux-swift/tree/254f8b2be7eb60cacc3ffcb3ea8e456784f582df/Tests/TmuxFixture)
+[TmuxFixture](https://github.com/libtmux/libtmux-swift/tree/e28b31d25dd9f3efcb7536de7930414f29b36e10/Tests/TmuxFixture)
 is a separate package product. `withTmuxServer` supplies a
-private server with a bootstrap session for the body of a test. Use a bounded
-wait for output assertions. The complete capture program demonstrates explicit
-server setup and cleanup outside a testing fixture.
+private server with a bootstrap session for the body of a test. It runs the
+tmux that `LIBTMUX_TMUX_BIN` names, otherwise the first `tmux` on `PATH`, then
+the usual install locations. Use a bounded wait for output assertions. The
+complete capture program demonstrates explicit server setup and cleanup outside
+a testing fixture.
 
 ## Run a complete example
 

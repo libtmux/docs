@@ -20,9 +20,10 @@ package enables `YAMLWorkspaces`, which brings in Yams. Unknown keys are
 ignored by decoding. Validate field names against the model before loading
 a configuration.
 
-The model covers names, directories, layouts and pane commands. A
-window directory overrides the workspace directory. A split pane can provide
-its own directory; the initial pane is created with its window's directory.
+The model covers names, directories, layouts, window indexes, focus,
+environment, shells, pane commands and the pauses around them. A window
+directory overrides the workspace directory, and a pane directory overrides
+its window's. The first pane's directory is also where its window is created.
 
 Commands can request Enter or leave literal text unsubmitted. A successful
 build means the builder delivered its operations, not that a program launched
@@ -42,10 +43,11 @@ a live-session freeze operation and does not export the current state of tmux.
 
 The builder refuses an existing session name. If a later operation fails, it
 attempts cleanup using the exact created session, with an independent bounded
-cleanup task. Cancellation of the build does not itself cancel that cleanup.
+cleanup task. A cancelled build attempts no cleanup and leaves the session it
+created, because the cancellation could interrupt the cleanup as well.
 
 `WorkspaceBuilderError.rollbackFailed` carries the original error and the
 cleanup error. Inspect both before deciding whether a partial session remains.
 Removing a session cannot undo external effects already caused by its commands.
 
-[Configuration model](https://github.com/libtmux/libtmux-swift/blob/f02a4668570e1cc5198c941413750e021f42c214/Sources/TmuxWorkspace/Workspace.swift); [Builder and rollback](https://github.com/libtmux/libtmux-swift/blob/f02a4668570e1cc5198c941413750e021f42c214/Sources/TmuxWorkspace/WorkspaceBuilder.swift).
+[Configuration model](https://github.com/libtmux/libtmux-swift/blob/e28b31d25dd9f3efcb7536de7930414f29b36e10/Sources/TmuxWorkspace/Workspace.swift); [Builder and rollback](https://github.com/libtmux/libtmux-swift/blob/e28b31d25dd9f3efcb7536de7930414f29b36e10/Sources/TmuxWorkspace/WorkspaceBuilder.swift).
