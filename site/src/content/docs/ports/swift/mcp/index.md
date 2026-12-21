@@ -28,22 +28,26 @@ cards:
 ---
 
 `libtmux-mcp` is the Swift stdio executable.
-[`LibTmuxMCP`](https://github.com/libtmux/libtmux-swift/blob/254f8b2be7eb60cacc3ffcb3ea8e456784f582df/Package.swift)
+[`LibTmuxMCP`](https://github.com/libtmux/libtmux-swift/blob/e28b31d25dd9f3efcb7536de7930414f29b36e10/Package.swift)
 is the SwiftPM library product for embedding the same
 tools. They expose tmux discovery, captures, waits, input, configuration,
 and process control.
 
-The package requires Swift 6.2 or newer and supports Linux and macOS.
-The documented Darwin dependency build uses Xcode's Swift 6.3 toolchain.
-tmux is required at runtime.
+The package requires Swift 6.2 or newer and supports Linux, including WSL.
+macOS support is best effort, without CI. On macOS, the swift-subprocess
+dependency fails to build under Swift 6.2. Build there with Xcode's toolchain,
+not one from swift.org, by prefixing each `swift` command with `xcrun`.
+`xcrun swift --version` must report Swift 6.3 or newer. tmux 3.3a or newer is
+required at runtime.
 
-The executable defaults to inspection, management, and execution; a
-verified dedicated daemon can also receive teardown tools. The embedding
+The executable defaults to inspection, management, and execution, and offers
+teardown tools only when its environment names them. The embedding
 initializer defaults to inspection alone. Read `tmux://capabilities`
 for the startup selection.
 
 [Workspace Manager](../workspace/) is a separate library product. The
 current MCP catalog does not include a workspace-file operation.
 
-[Library contract](https://github.com/libtmux/libtmux-swift/blob/254f8b2be7eb60cacc3ffcb3ea8e456784f582df/Sources/LibTmuxMCP/README.md)
-and [platform requirements](https://github.com/libtmux/libtmux-swift/blob/254f8b2be7eb60cacc3ffcb3ea8e456784f582df/README.md#requirements).
+[Library contract](https://github.com/libtmux/libtmux-swift/blob/e28b31d25dd9f3efcb7536de7930414f29b36e10/Sources/LibTmuxMCP/README.md),
+[platform requirements](https://github.com/libtmux/libtmux-swift/blob/e28b31d25dd9f3efcb7536de7930414f29b36e10/README.md#support-and-status)
+and [Darwin build notes](https://github.com/libtmux/libtmux-swift/blob/e28b31d25dd9f3efcb7536de7930414f29b36e10/.github/CONTRIBUTING.md#building).

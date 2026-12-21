@@ -10,10 +10,13 @@ sidebar:
 tableOfContents: true
 ---
 
-`Server.hasSession` checks existence. The complete program passes `"=work"`
-to require the exact tmux session name, reports an absent session and leaves
-the server running. An existence check does not return a session handle or
-reserve the session against changes by another client.
+`Server.hasSession` checks existence. It lists the server's sessions and
+matches the argument against each exact name or ID, so the
+[attach program](../attaching-to-tmux/) passes the bare name `"work"`;
+`hasSession("=work")` would look for a session named `=work`. The program
+reports an absent session and leaves the server running. An existence check
+does not return a session handle or reserve the session against changes by
+another client.
 
 <a id="filling-in-the-rest-of-the-cardinality-table"></a>
 
