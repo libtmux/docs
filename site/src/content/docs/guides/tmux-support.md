@@ -10,17 +10,23 @@ tableOfContents: true
 ---
 
 No libtmux port requires a tmux newer than 3.3a. The ports, the MCP servers
-and the workspace builders support tmux 3.3a and newer, except Python and
-Elixir, which state an earlier floor. A port that enforces its minimum
-refuses an older daemon before the requested operation has any effect. A few
-optional features need a newer release; each is handled on its own and does
-not raise the minimum for anything else.
+and the workspace builders need tmux 3.3a or newer. The list below gives two
+exceptions: Elixir, and on Python 3.10, `libtmux-mcp` and tmuxp.
+
+A port that enforces its minimum refuses an older daemon before the requested
+operation has any effect. A few optional features need a newer release; each
+is handled on its own and does not raise the minimum for anything else.
 
 ## Minimum by port
 
-- Python (`libtmux`) and `libtmux-mcp`: tmux 3.2a.
-- tmuxp: tmux 3.2a, the floor of the `libtmux` release it depends on. Its own
-  README and quickstart say 3.2.
+- Python (`libtmux`): tmux 3.3a, its
+  [`TMUX_MIN_VERSION`](https://github.com/tmux-python/libtmux/blob/458a4ef757b900b9891674a456e3184456540ee8/src/libtmux/common.py#L43).
+- `libtmux-mcp`: tmux 3.3a, or tmux 3.2a on Python 3.10, where uv installs
+  `libtmux` 0.62.0. Its own
+  [README](https://github.com/tmux-python/libtmux-mcp/blob/1e0c9bc29b6bda00460a854a9bb69ff28ad7f314/README.md#L33),
+  installation page and compatibility table say 3.2a.
+- tmuxp: tmux 3.3a, or tmux 3.2a on Python 3.10, where uv installs tmuxp
+  1.76.0 with `libtmux` 0.62.0.
 - Elixir: tmux 3.3.
 - Every other port, with its MCP server and workspace builder: tmux 3.3a.
 
@@ -51,9 +57,10 @@ newer client binary talks to a server started by an older one. The rules are:
   runs, so a refused call leaves no session, window, option or buffer behind.
 
 The Python library does not refuse an older tmux by itself. Its
-`has_minimum_version` helper compares the version that the `tmux` executable
-reports with 3.2a, and no library operation calls it. The Elixir port declares
-its floor and tests it, and has no runtime refusal.
+[`has_minimum_version`](https://github.com/tmux-python/libtmux/blob/458a4ef757b900b9891674a456e3184456540ee8/src/libtmux/common.py#L871-L872)
+helper compares the version that the `tmux` executable reports with 3.3a, and
+no library operation calls it. The Elixir port declares its floor and tests
+it, and has no runtime refusal.
 
 Running `tmux -V` or `tmux -h` on an older executable still works; see the
 [command reference](/tmux/latest/manual/full/#COMMANDS). Their output does not

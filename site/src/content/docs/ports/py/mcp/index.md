@@ -32,8 +32,12 @@ run commands, and wait for their results. The distribution and executable are
 `libtmux-mcp`; Python imports use `libtmux_mcp`.
 
 The server runs over standard input and output. It requires Python 3.10 or
-newer and tmux 3.2a or newer; see [tmux support](../../../tmux/guides/tmux-support/). Its default toolsets are `inspect`, `manage`,
-and `execute`; deletion tools require an explicit selection.
+newer and tmux 3.3a or newer; see
+[tmux support](../../../tmux/guides/tmux-support/). On Python 3.10, uv installs
+the server with `libtmux` 0.62.0, which also supports tmux 3.2a.
+
+Its default toolsets are `inspect`, `manage`, and `execute`; deletion tools
+require an explicit selection.
 
 For declarative session configuration, use the
 [Workspace Manager](../workspace/), provided by the separate `tmuxp`

@@ -10,8 +10,12 @@ sidebar:
 ---
 
 Configure the client to launch `libtmux-mcp` with a named tmux socket.
-Install [uv](https://docs.astral.sh/uv/) first, and make tmux 3.2a or newer
-available in the environment the client passes to the server.
+Install [uv](https://docs.astral.sh/uv/) first, and make tmux 3.3a or newer
+available in the environment the client passes to the server; see
+[tmux support](../../../../tmux/guides/tmux-support/).
+
+On Python 3.10, uv installs the server with `libtmux` 0.62.0, which also
+supports tmux 3.2a.
 
 ## Launch the server
 
