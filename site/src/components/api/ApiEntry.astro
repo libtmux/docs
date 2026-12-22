@@ -380,7 +380,7 @@ const hasBody =
         {badges.slice(1).map((b) => <ApiBadge label={b.label} variant={b.variant} value={b.value} />)}
         {alternate && (
           <a class="api-badge api-leg api-leg--action api-source-anchor api-alternate-anchor" href={alternate.href} rel="noopener" title={alternate.title} aria-label={alternate.title}
-            data-alternate-docs={alternate.kind} data-alternate-observation={alternate.differs ? 'release' : 'source'}><span class="api-leg__m" aria-hidden="true">&#8599;</span><span class="api-leg__w"><span class="api-leg__wl">{alternate.label}</span></span></a>
+            data-alternate-docs={alternate.kind} data-alternate-observation={alternate.differs ? 'release' : 'source'}><span class="api-leg__m" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3.5 12.5l9-9M5.5 3.5h7v7" /></svg></span><span class="api-leg__w"><span class="api-leg__wl">{alternate.label}</span></span></a>
         )}
         {source && <SourceButton slot="source" symbol={symbol} port={port} href={source} />}
       </BadgeTab>
