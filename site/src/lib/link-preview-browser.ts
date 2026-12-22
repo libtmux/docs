@@ -67,14 +67,18 @@ export function initLinkPreviews() {
     if (shownCard) paintCard(panel, shownCard.preview, { id: panel.id, expanded, context: shownCard.context, href: shownCard.href })
   }
   const close = (restoreFocus = false) => {
-    clearTimeout(timer); clearTimeout(closeTimer); intent++
+    clearTimeout(timer); intent++
     const trigger = current
     current = undefined; pinned = false; shown = false; chaining = false
+    // The browser returns focus from inside the card to where it was before, which may be the link; that is no new visit.
+    restoringFocus = true
     if (panel.matches(':popover-open')) panel.hidePopover()
     trigger?.removeAttribute('aria-details')
-    if (restoreFocus && trigger?.isConnected) {
-      restoringFocus = true; trigger.focus({ preventScroll: true }); restoringFocus = false
-    }
+    // With nothing focused before, focus is still in the hidden card.
+    if ((restoreFocus || panel.contains(document.activeElement)) && trigger?.isConnected) trigger.focus({ preventScroll: true })
+    restoringFocus = false
+    // Focus leaving the card started this timer, which would cancel the next link's wait.
+    clearTimeout(closeTimer)
   }
   dispose = () => { close(); controller.abort() }
   const place = () => { if (current) positionLinkPreview(panel, current) }

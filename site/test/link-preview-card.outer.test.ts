@@ -1,4 +1,6 @@
-import { readFileSync } from 'node:fs'
+import { readFileSync, realpathSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { chromium, type Browser, type Page } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { cardHtml, previewCard } from '../src/lib/link-preview-card'
@@ -336,6 +338,107 @@ describe('a card with no summary', () => {
       })
       expect(seen.display).toBe('block')
       expect(seen.inset).toBeCloseTo(9.6, 0)
+    } finally { await target.close() }
+  })
+})
+
+/** The page's own script over the card, on an origin that answers from this file. Only a browser returns focus from a popover. */
+describe('a card that a reader closes', () => {
+  const origin = 'https://docs.test', glossary = '/en/py/latest/reference/glossary/', name = '/en/py/latest/reference/server/'
+  let script = ''
+  beforeAll(async () => {
+    const require = createRequire(realpathSync(new URL('../node_modules/astro/package.json', import.meta.url)))
+    const { build } = await import(/* @vite-ignore */ pathToFileURL(require.resolve('vite')).href)
+    const built = await build({ configFile: false, root: fileURLToPath(new URL('../', import.meta.url)), logLevel: 'silent', build: {
+      write: false, lib: { entry: fileURLToPath(new URL('../src/lib/link-preview-browser.ts', import.meta.url)), formats: ['es'], fileName: 'card' },
+    } })
+    script = [built].flat()[0].output[0].code
+  }, 60_000)
+
+  const visit = async () => {
+    const [, preview] = (await cardPayloads())[0]!
+    const target = await browser.newPage({ viewport: { width: 900, height: 700 } })
+    await target.clock.install()
+    await target.route(`${origin}/**`, (route) => {
+      const path = new URL(route.request().url()).pathname
+      if (path === '/card.js') return route.fulfill({ contentType: 'text/javascript', body: script })
+      if (path.endsWith('.preview.json')) return route.fulfill({ json: { ...preview, schema: 1, href: path.replace('.preview.json', '/') } })
+      return route.fulfill({ contentType: 'text/html', body: `<!doctype html><html><head><style>${tokens}\n${PAGE}\n${cardStyles}</style></head><body style="padding:40px">
+        <input id="before" aria-label="Before"><p><a id="term" href="${glossary}#constant">constant</a> <a id="name" href="${name}">Server</a></p><button id="after">After</button>
+        <span id="reference-link-preview" popover="auto" role="dialog" class="reference-link-preview not-prose">${cardHtml(previewCard(undefined, { id: 'reference-link-preview' }))}</span>
+        <script type="module">import { initLinkPreviews } from '/card.js'; initLinkPreviews(); document.documentElement.dataset.ready = ''</script></body></html>` })
+    })
+    await target.goto(`${origin}/en/py/latest/guides/`)
+    await target.locator('html[data-ready]').waitFor()
+    return target
+  }
+  const card = (target: Page) => target.locator('#reference-link-preview')
+  const focused = (target: Page) => target.evaluate(() => document.activeElement!.closest('#reference-link-preview') ? 'the card' : document.activeElement!.id || document.activeElement!.tagName)
+  /** Past the longest dwell, so that a card about to open again has opened. */
+  const wait = async (target: Page) => { await target.clock.runFor(1500); await target.waitForTimeout(100) }
+  const opens: Record<string, (target: Page, id: string) => Promise<void>> = {
+    'focus and Tab': async (target, id) => { await target.locator(`#${id}`).focus(); await target.clock.runFor(1500); await card(target).waitFor(); await target.keyboard.press('Tab') },
+    click: async (target, id) => { await target.locator(`#${id}`).click(); await card(target).waitFor(); await target.mouse.move(5, 5) },
+    'hover, then focus in the card': async (target, id) => {
+      await target.locator(`#${id}`).hover(); await target.clock.runFor(1500); await card(target).waitFor()
+      await target.locator('[data-preview-close]').focus(); await target.mouse.move(5, 5)
+    },
+  }
+  it.each([
+    ['focus and Tab', 'term', 'Escape'], ['focus and Tab', 'name', 'Escape'], ['focus and Tab', 'term', 'Close'],
+    ['click', 'term', 'Escape'], ['click', 'term', 'Close'],
+    ['hover, then focus in the card', 'term', 'Escape'], ['hover, then focus in the card', 'name', 'Close'],
+  ])('stays closed, with focus on its link: opened by %s on the %s, closed by %s', { timeout: 30_000 }, async (how, id, by) => {
+    const target = await visit()
+    try {
+      await opens[how]!(target, id)
+      expect(await focused(target)).toBe('the card')
+      if (by === 'Escape') await target.keyboard.press('Escape')
+      else { await target.locator('[data-preview-close]').focus(); await target.keyboard.press('Enter') }
+      expect({ open: await card(target).isVisible(), focus: await focused(target) }).toEqual({ open: false, focus: id })
+      await wait(target)
+      expect({ open: await card(target).isVisible(), focus: await focused(target) }).toEqual({ open: false, focus: id })
+      // The link is not spent: coming back to it opens the card again.
+      await target.locator('#before').focus(); await target.locator(`#${id}`).focus(); await wait(target)
+      expect(await card(target).isVisible()).toBe(true)
+    } finally { await target.close() }
+  })
+
+  const shows = (target: Page) => target.evaluate(() => new URL(document.querySelector<HTMLAnchorElement>('#reference-link-preview [data-preview-open]')!.href).pathname)
+  it.each([
+    ['hover, then focus in the card', 'name', 'term', 'a field', glossary], ['hover, then focus in the card', 'name', 'term', 'nothing', glossary],
+    ['focus and Tab', 'name', 'term', 'a field', glossary], ['focus and Tab', 'term', 'name', 'a field', name],
+  ])('gives way to the next link under the pointer, with focus inside: opened by %s on the %s, then hover on the %s, with %s focused before', { timeout: 30_000 }, async (how, id, next, before, path) => {
+    const target = await visit()
+    try {
+      if (before === 'a field') await target.locator('#before').focus()
+      await opens[how]!(target, id)
+      expect(await focused(target)).toBe('the card')
+      // The card lies over the links, so the pointer reaches the next one by an event rather than by a move.
+      await target.locator(`#${next}`).dispatchEvent('pointerover', { pointerType: 'mouse' })
+      await wait(target)
+      expect({ open: await card(target).isVisible(), shows: await shows(target) }).toEqual({ open: true, shows: path })
+    } finally { await target.close() }
+  })
+
+  it.each([['stays in the field that had it all along', false], ['goes back to the field it came from', true]])('leaves a focused field its focus: opened by hover, closed by Escape, focus %s', { timeout: 30_000 }, async (_, inside) => {
+    const target = await visit()
+    try {
+      await target.locator('#before').focus()
+      await target.locator('#term').hover(); await target.clock.runFor(1500); await card(target).waitFor()
+      if (inside) await target.locator('[data-preview-close]').focus()
+      await target.mouse.move(5, 5)
+      await target.keyboard.press('Escape'); await wait(target)
+      expect({ open: await card(target).isVisible(), focus: await focused(target) }).toEqual({ open: false, focus: 'before' })
+    } finally { await target.close() }
+  })
+
+  it('takes no focus when the pointer opens a card and leaves it', { timeout: 30_000 }, async () => {
+    const target = await visit()
+    try {
+      await target.locator('#term').hover(); await target.clock.runFor(1500); await card(target).waitFor()
+      await target.mouse.move(5, 5); await wait(target)
+      expect({ open: await card(target).isVisible(), focus: await focused(target) }).toEqual({ open: false, focus: 'BODY' })
     } finally { await target.close() }
   })
 })
