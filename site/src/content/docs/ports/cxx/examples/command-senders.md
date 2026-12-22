@@ -19,10 +19,10 @@ matching source revision and an install with the `testing` component. The
 optional adapter uses NVIDIA stdexec headers with either the C++20 or C++23
 libtmux ABI.
 
-The development reference follows trunk. It shows the complete program and
-expected output with build commands pinned to the documented revision.
-[Run the example in the development reference](https://libtmux.org/en/cxx/latest/reference/libtmux-command_sender/).
+The reference shows the complete program and expected output, with build
+commands pinned to the documented revision.
+[Run the example in the reference](../../reference/libtmux-command_sender/).
 
 The source guide also covers installed packages, error delivery and
 completing senders before shutdown.
-[Read the command sender guide](https://github.com/libtmux/libtmux-cxx/blob/master/docs/execution.md).
+[Read the command sender guide](https://github.com/libtmux/libtmux-cxx/blob/c24483697c34613dfd66ddb390aabdca12366807/docs/execution.md).
