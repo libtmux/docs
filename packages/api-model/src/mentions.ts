@@ -86,7 +86,15 @@ export interface ProseMention {
   /** Source offsets including the code span's delimiters. */
   start: number
   end: number
+  /** Whether the page's key rule renders this span as a key cap. */
+  key?: boolean
 }
+
+/** One child of an inline container, as the site's key rule reads it. */
+export type InlineItem = { type: 'text'; value: string } | { type: 'code'; value: string } | { type: 'other' }
+
+/** Which code spans among one container's children the page renders as key caps. */
+export type KeysInProse = (items: InlineItem[]) => boolean[]
 
 const FENCE_PORT: Record<string, string> = {
   python: 'py', py: 'py', typescript: 'ts', ts: 'ts', javascript: 'ts', js: 'ts',
@@ -161,6 +169,8 @@ export interface PageMentionsInput {
   models: Record<string, ApiModel>
   /** The symbol an authored destination names, if it names one. */
   authoredTarget: (href: string | undefined) => LinkedOwner | undefined
+  /** The site's key rule. A bare span it renders as a key cap is not linked, so it names no symbol. */
+  keysInProse?: KeysInProse
 }
 
 /**
@@ -183,7 +193,8 @@ function ownedByPrecedingType(text: string, before: string, port: string, resolv
 /**
  * The symbols one page mentions, and the spans in it that look like API but resolve to nothing.
  *
- * A link names its own symbol. A bare span is resolved by `decideMention`, and when that leaves it
+ * A link names its own symbol. A bare span that renders as a key cap names none: the page does not
+ * link it. Any other bare span is resolved by `decideMention`, and when that leaves it
  * unresolved it takes the owner an earlier link in the same port section of the page gave the same
  * text. `targets` repeats a symbol once for each mention; counting a symbol once per page is the
  * caller's.
@@ -193,10 +204,10 @@ export function pageMentions(input: PageMentionsInput): { targets: LinkedOwner[]
   const targets: LinkedOwner[] = []
   const dangling: DanglingMention[] = []
   const linkedHere = new LinkedOwners()
-  for (const { port: contextPort, text, line, before, linked, href } of proseMentions(input.body, input.portByLabel, input.portAt)) {
+  for (const { port: contextPort, text, line, before, linked, href, key } of proseMentions(input.body, input.portByLabel, input.portAt, input.keysInProse)) {
     const pagePort = authoredPort ?? contextPort
     const effectivePort = portFromSentence(before) ?? pagePort
-    if (!linked && nativeTmux) continue
+    if (!linked && (nativeTmux || key)) continue
     if (notASymbol(text, effectivePort)) continue
     let target: LinkedOwner | undefined
     if (linked) {
@@ -224,8 +235,13 @@ export function pageMentions(input: PageMentionsInput): { targets: LinkedOwner[]
   return { targets, dangling }
 }
 
-/** Inline references in prose, including port sections, tables, and existing links. */
-export function proseMentions(markdown: string, portByLabel: Record<string, string>, portAt?: (offset: number) => string | undefined): ProseMention[] {
+/**
+ * Inline references in prose, including port sections, tables, and existing links.
+ *
+ * Given the site's key rule, a span gets `key` when the rule renders it as a key cap. The rule reads
+ * each container's children as the renderer does, with a link around a lone code span read as that span.
+ */
+export function proseMentions(markdown: string, portByLabel: Record<string, string>, portAt?: (offset: number) => string | undefined, keysInProse?: KeysInProse): ProseMention[] {
   const out: ProseMention[] = []
   const lines = markdown.split('\n')
   const context: { port?: string; before: string; heading?: boolean }[] = []
@@ -295,7 +311,18 @@ export function proseMentions(markdown: string, portByLabel: Record<string, stri
     node.children?.forEach(collectDefinitions)
   }
   collectDefinitions(tree)
-  const spans: { text: string; start: number; end: number; href?: string }[] = []
+  const spans: { text: string; start: number; end: number; href?: string; key?: boolean }[] = []
+  const keys = new Set<MarkdownNode>()
+  const codeOf = (node: MarkdownNode): MarkdownNode | undefined => node.type === 'inlineCode' ? node
+    : (node.type === 'link' || node.type === 'linkReference') && node.children?.length === 1 ? codeOf(node.children[0]!) : undefined
+  const markKeys = (children: MarkdownNode[]) => {
+    const flags = keysInProse!(children.map((child): InlineItem => {
+      if (child.type === 'text') return { type: 'text', value: child.value ?? '' }
+      const code = codeOf(child)
+      return code ? { type: 'code', value: (code.value ?? '').trim() } : { type: 'other' }
+    }))
+    children.forEach((child, index) => { if (flags[index]) keys.add(codeOf(child)!) })
+  }
   const collectSpans = (node: MarkdownNode, href?: string) => {
     if (node.type === 'image' || node.type === 'imageReference') return
     if (node.type === 'link') href = node.url
@@ -303,8 +330,9 @@ export function proseMentions(markdown: string, portByLabel: Record<string, stri
     const start = node.position?.start.offset
     const end = node.position?.end.offset
     if (node.type === 'inlineCode' && start !== undefined && end !== undefined) {
-      spans.push({ text: node.value!, start, end, ...(href !== undefined ? { href } : {}) })
+      spans.push({ text: node.value!, start, end, ...(href !== undefined ? { href } : {}), ...(keys.has(node) ? { key: true } : {}) })
     }
+    if (keysInProse && node.children) markKeys(node.children)
     node.children?.forEach((child) => collectSpans(child, href))
   }
   collectSpans(tree)
@@ -318,7 +346,8 @@ export function proseMentions(markdown: string, portByLabel: Record<string, stri
     const before = ctx.before + beforeMatch.slice(beforeMatch.lastIndexOf('\n') + 1)
     out.push({ text, port: portAt?.(span.start) ?? ctx.port, before, line,
       start: span.start, end: span.end,
-      ...(span.href !== undefined ? { linked: true, href: span.href } : {}) })
+      ...(span.href !== undefined ? { linked: true, href: span.href } : {}),
+      ...(span.key ? { key: true } : {}) })
   }
   return out
 }

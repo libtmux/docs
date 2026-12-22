@@ -2,7 +2,7 @@
 port: fsharp
 route: concepts/transports
 title: Commands and control mode
-description: Use F# command calls and persistent control connections with explicit cleanup.
+description: Use F# one-shot commands and persistent control connections with explicit cleanup.
 sidebar:
   label: Commands and control mode
   group: Concepts
@@ -10,13 +10,54 @@ sidebar:
 tableOfContents: true
 ---
 
-Choose command calls for bounded operations and a control connection when you need a persistent tmux client. Closing a client releases its resources; it does not mean the tmux server should be stopped.
+Choose one-shot commands for bounded operations and a control connection when you need a persistent tmux client. Closing a client releases its resources; it does not mean the tmux server should be stopped.
 
-[`Server.capture`](../../reference/libtmux-fsharp-server-capture/) returns a task and takes an explicit cancellation token. The default connection executes command requests through subprocesses. [`Control.withSession`](../../reference/libtmux-fsharp-control-withsession/) brackets a persistent control session and closes it when the callback finishes.
+[`Server.capture`](../../reference/libtmux-fsharp-server-capture/) returns a task and takes an explicit cancellation token. [`Control.withSession`](../../reference/libtmux-fsharp-control-withsession/) brackets a persistent control session and closes it when the callback finishes.
+
+## Available transports
+
+By default a connection sends most one-shot commands through a shared background
+control client, and below tmux 3.7 every command runs as its own tmux process.
+These commands always run as their own process:
+
+- Waiting for another client: `wait-for`.
+- Starting or ending a server or session, or attaching to one: `start-server`,
+  `kill-server`, `new-session`, `kill-session` and `attach-session`.
+- Removing or moving a window or pane: `kill-window`, `kill-pane`,
+  `unlink-window`, `move-window`, `join-pane` and `move-pane`.
+- Reading or writing a file: `source-file`, `save-buffer` and `load-buffer`.
+- Running a shell command: `run-shell`, and `if-shell` without `-F`.
+- Acting on a client, such as opening a menu on it or switching its session:
+  `switch-client`, `detach-client`, `lock-client`, `suspend-client`,
+  `refresh-client`, `choose-tree`, `choose-buffer`, `choose-client`,
+  `display-menu`, `display-popup`, `display-panes`, `command-prompt` and
+  `confirm-before`.
+- Showing a message on a client, copying a buffer to its clipboard, or sending
+  keys to it: `display-message` without `-p`, `set-buffer -w` and
+  `send-keys -K`.
+
+Other window and pane commands, such as `break-pane`, `swap-pane`,
+`swap-window`, `respawn-pane` and `pipe-pane`, use the shared client like the
+rest.
+
+Set `TransportMode = TmuxTransportMode.Process` in `ServerConnectionOptions` to
+run one process per command on every tmux version.
+
+The shared client is an attached tmux client. A `list-clients` you run yourself
+shows it and `#{session_attached}` counts it, so `exit-unattached` does not stop
+the server and `destroy-unattached` does not destroy its session. The library's
+own readings leave it out: `Server.clients` does not list it, and
+`SessionFields.attached` ignores it, so a session that only the shared client is
+attached to reads as unattached. A command with no target acts on the shared
+client's session, and a window or pane you add opens in that session's directory
+unless you give it one, without your program's `PATH`. From tmux 3.7, disposing
+an `OwnedServerScope` also closes the shared client, so a server that has
+stopped responding holds disposal until that server exits. Process mode avoids
+these effects, and its disposal gives up after five seconds.
 
 ## Setup and run
 
-Use an empty directory on Linux with tmux 3.3a or newer and the .NET 10 SDK. The control connection program needs tmux 3.7 or newer; older releases refuse it. The project file installs [`LibTmux.FSharp`](https://www.nuget.org/packages/LibTmux.FSharp/0.1.1) 0.1.1 from NuGet ([source](https://github.com/libtmux/libtmux-dotnet/tree/8d47af7d89638ad267528ac56897cec67df597f7/src/LibTmux.FSharp)). Save the project file below, then save any complete program on this page. Each program has its own imports and entry point.
+Use an empty directory on Linux with tmux 3.3a or newer and the .NET 10 SDK. The control connection program needs tmux 3.7 or newer; older releases refuse it. The project file installs [`LibTmux.FSharp`](https://www.nuget.org/packages/LibTmux.FSharp/0.5.0) 0.5.0 from NuGet ([source](https://github.com/libtmux/libtmux-dotnet/tree/711a5eb687a4de87a75900c6fcb447d23d1c0d94/src/LibTmux.FSharp)). Save the project file below, then save any complete program on this page. Each program has its own imports and entry point.
 
 ```xml title="Query.fsproj"
 <Project Sdk="Microsoft.NET.Sdk">
@@ -27,12 +68,12 @@ Use an empty directory on Linux with tmux 3.3a or newer and the .NET 10 SDK. The
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="$(Example).fs" />
-    <PackageReference Include="LibTmux.FSharp" Version="0.1.1" />
+    <PackageReference Include="LibTmux.FSharp" Version="0.5.0" />
   </ItemGroup>
 </Project>
 ```
 
-Each program starts a private tmux server in a new temporary directory and creates two sessions: `work-one` with an `editor` window, and `work-two` with a `logs` window. Each pane runs `cat` so it stays alive. The program connects to that socket by path, runs its example, and stops only that server when it finishes or fails. If tmux cannot be stopped, the program keeps the directory and prints its location.
+Each program starts a private tmux server in a new temporary directory and creates two sessions: `work-one` with an `editor` window, and `work-two` with a `logs` window. Each pane runs `cat` so it stays alive. The program connects to that socket by path, runs its example, and stops only that server when it finishes or fails. If tmux cannot be stopped, the program keeps the directory, prints its location and fails with the stop error in place of any earlier one. From tmux 3.7, a server that has stopped responding [holds disposal until it exits](#available-transports).
 
 Each run starts from the same two-session fixture. Programs do not depend on another example having run first. Their assertions fail if the observed result differs.
 

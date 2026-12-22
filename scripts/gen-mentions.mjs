@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { Resolver, parentInventory, pageMentions, pageSlug } from '../packages/api-model/src/index.ts'
 import { isLocale } from '../site/src/i18n/locales.ts'
 import { isTmuxProse } from '../site/src/lib/docs-paths.ts'
+import { tmuxKeysInProse } from '../site/src/lib/tmux-keys.ts'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const contentDir = join(root, 'site/src/content/docs')
@@ -189,7 +190,7 @@ for (const { file, source } of [...realEntries, ...sharedWorkspaceEntries(realFi
   const selected = resolvePortContent(source, authoredPort)
   const found = pageMentions({
     body: selected.body, portAt: selected.portAt, portByLabel: PORT_BY_LABEL, page, authoredPort, nativeTmux, product,
-    resolver, models, authoredTarget: (href) => authoredTarget(href, page),
+    resolver, models, authoredTarget: (href) => authoredTarget(href, page), keysInProse: tmuxKeysInProse,
   })
   dangling.push(...found.dangling)
   for (const { port, symbol } of found.targets) {

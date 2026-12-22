@@ -33,11 +33,12 @@ starts that server with a detached `work` session running `cat`, and
 block stops the private server with
 [`Invoke-TmuxCommand`](../../reference/libtmux-invoke-tmuxcommand/) and removes
 the directory after success or failure. If the server does not stop, the
-script reports the error and keeps the directory.
+script keeps the directory and throws that error together with any earlier
+failure.
 
 ```powershell title="connect.ps1" role="program"
 $ErrorActionPreference = 'Stop'
-Import-Module LibTmux -RequiredVersion 0.1.0
+Import-Module LibTmux -RequiredVersion 0.1.1
 
 $showWork = {
     param([string]$Socket)
@@ -60,15 +61,24 @@ $directory = Join-Path ([IO.Path]::GetTempPath()) `
 $null = New-Item -ItemType Directory -Path $directory
 $socket = Join-Path $directory tmux.sock
 $owner = New-TmuxServer -SocketPath $socket -ConfigurationFile /dev/null
+$failure = $null
 try {
     $null = $owner | New-TmuxSession -Name work -Command 'exec /bin/cat'
     & $showWork $socket
+} catch {
+    $failure = $_.Exception
+    throw
 } finally {
     if (Test-Path $socket) {
         try {
             $null = $owner | Invoke-TmuxCommand -Arguments 'kill-server'
         } catch {
-            throw "Cannot stop tmux; kept ${directory}: $($_.Exception.Message)"
+            $kept = "Cannot stop tmux; kept $directory"
+            if ($failure) {
+                throw [AggregateException]::new(
+                    $kept, [Exception[]]@($failure, $_.Exception))
+            }
+            throw "${kept}: $($_.Exception.Message)"
         }
     }
     Remove-Item -Recurse -Force $directory
@@ -88,15 +98,16 @@ the caller owns the server and any other sessions on it.
 
 ## Setup and run
 
-Use an empty directory on Linux with PowerShell 7.4, POSIX shell, and tmux
-installed. Run the following commands in a POSIX shell. Install the
-[LibTmux 0.1.0 module](https://www.powershellgallery.com/packages/LibTmux/0.1.0)
+Use an empty directory on Linux with PowerShell 7.6.11 and its PSResourceGet
+1.2.1, a POSIX shell, and tmux 3.3a or newer installed. Run the following
+commands in a POSIX shell. Install the
+[LibTmux 0.1.1 module](https://www.powershellgallery.com/packages/LibTmux/0.1.1)
 with PSResourceGet:
 
 ```console
 $ pwsh -NoLogo -NoProfile -Command '
   $ErrorActionPreference = "Stop"
-  Install-PSResource -Name LibTmux -Version 0.1.0 `
+  Install-PSResource -Name LibTmux -Version 0.1.1 `
     -Repository PSGallery -Scope CurrentUser -TrustRepository
 '
 ```
@@ -123,5 +134,5 @@ between those operations. Handle the creation error as well as the lookup.
 [Create windows and panes](../../examples/create-layout/) is a complete
 program that creates and cleans up its own session.
 
-The module's [package source revision](https://github.com/libtmux/libtmux-powershell/tree/fcd0634e9ca887b70d88915c2d8e26c5da2737e5)
+The module's [package source revision](https://github.com/libtmux/libtmux-powershell/tree/df70884197943fc54cdbf74dd8e28d006f91f4ab)
 records the implementation used by this example.

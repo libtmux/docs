@@ -1,6 +1,6 @@
 ---
 title: Connect an MCP client
-description: Install the .NET tool, select its tmux endpoint, and verify discovery and ownership.
+description: Install the .NET tool, select its tmux endpoint, and verify discovery.
 port: csharp
 product: mcp
 equivalence: mcp-client-setup
@@ -13,8 +13,8 @@ Configure your MCP client to launch `libtmux-mcp`. The executable selects one
 tmux socket and its tools at startup, then serves MCP over stdin and stdout.
 Use Linux, macOS, or WSL with tmux 3.3a or newer and a compatible .NET runtime.
 
-The examples here use the [published package](https://www.nuget.org/packages/LibTmux.Mcp/0.1.0)
-and its [source contract](https://github.com/libtmux/libtmux-dotnet/blob/472c2bcfbda6735139849324cc109ad70300001e/src/LibTmux.Mcp/README.md).
+The examples here use the [published package](https://www.nuget.org/packages/LibTmux.Mcp/0.5.0)
+and its [source contract](https://github.com/libtmux/libtmux-dotnet/blob/711a5eb687a4de87a75900c6fcb447d23d1c0d94/src/LibTmux.Mcp/README.md).
 
 ## Install the tool
 
@@ -23,11 +23,11 @@ Install the pinned release with the .NET SDK:
 ```console
 $ dotnet tool install \
     --global \
-    --version 0.1.0 \
+    --version 0.5.0 \
     LibTmux.Mcp
 ```
 
-The package targets .NET 8 and .NET 10. It installs the `libtmux-mcp`
+The package targets .NET 10 and .NET 11. It installs the `libtmux-mcp`
 executable; `dotnet add package` is not the installation method for this tool.
 The client's launch environment must include the .NET tools directory on
 `PATH`, normally [`$HOME/.dotnet/tools`](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-tool-install#global-tools)
@@ -57,9 +57,9 @@ and enables inspection tools:
 
 Use the name of the server you intend to inspect. A socket name corresponds
 to tmux's `-L` option. `LIBTMUX_SOCKET_PATH` instead selects one absolute
-socket path, corresponding to `-S`. Set only one of these variables.
+socket path, corresponding to `-S`. If both are set, the path wins.
 
-The selection is not taken from an inherited `TMUX` value. `TMUX_PANE` can
+A pinned socket ignores an inherited `TMUX` value. `TMUX_PANE` can
 identify the calling pane when the client runs inside the selected server;
 discovery and mutation tools use that context to avoid inappropriate input
 to the caller. Explicitly selecting a socket still requires checking that it
@@ -71,25 +71,38 @@ session names before sending input. The capability resource records the
 startup selection; use [`get_server_info`](../../tools/get_server_info/) and
 the hierarchy tools for current state.
 
-## Use the dedicated server
+<a id="use-the-dedicated-server"></a>
 
-Omit both socket variables to select the dedicated `libtmux-mcp` socket.
-When that endpoint is absent, the launcher can create it using its bundled
-minimal tmux configuration. A newly created dedicated endpoint defaults to
-all four toolsets. Select `inspect` explicitly when that is all the client
-needs.
+## Leave the socket unset
 
-An existing or explicitly selected endpoint defaults to `inspect`, `manage`,
-and `execute`; teardown requires an explicit selection. An explicit
-`LIBTMUX_TMUX_CONFIG` must be an absolute, nonempty path. Using your own
-configuration also affects the launcher's ownership classification and
-default tool selection. Read the capability report instead of inferring
-ownership from the socket's name.
+Omit both socket variables and `libtmux-mcp` passes tmux no socket, so tmux
+picks the server: the one named in `TMUX` when the client runs inside tmux,
+otherwise the default socket. That is usually the server you work in.
+`tmux://capabilities` reports the selector `default` for it. The tool passes
+no `-f`, so a server tmux starts there reads your usual tmux configuration;
+set `LIBTMUX_TMUX_CONFIG` to use another file. To keep the assistant on a
+server of its own, set `LIBTMUX_SOCKET` to a name no server uses yet, such as
+`assistant`.
 
-On shutdown, the MCP process stops only a dedicated daemon whose launch
-marker still matches that process. It leaves borrowed and replaced daemons
-running. Closing an MCP client does not promise to stop work already running
-in a borrowed pane.
+A pinned socket with no server yet uses the tool's bundled minimal tmux
+configuration. An explicit `LIBTMUX_TMUX_CONFIG` must be an absolute,
+nonempty path. Every endpoint defaults to `inspect`, `manage`, and
+`execute`; teardown requires an explicit selection. Select `inspect` when
+that is all the client needs.
+
+On shutdown, the MCP process leaves every tmux server running, including a
+server its tools started. Closing an MCP client does not promise to stop work
+already running in a pane. A server the tools started on a pinned socket also
+outlives its last session, because the bundled configuration sets
+`exit-empty off` and `exit-unattached off`. Stop the `assistant` server by its
+socket name:
+
+```console
+$ tmux -L assistant kill-server
+```
+
+For a server on a `LIBTMUX_SOCKET_PATH` socket, give that path to `tmux -S`
+instead of `-L`.
 
 ## Diagnose startup
 
@@ -103,8 +116,9 @@ messages; a shell startup message on stdout can break the connection.
   shell setup.
 - Use `LIBTMUX_TMUX` to select a particular tmux executable. It is resolved
   when the MCP server starts.
-- Set either `LIBTMUX_SOCKET` or `LIBTMUX_SOCKET_PATH`, and use an absolute
-  path for the latter. The executable takes no positional socket argument.
+- Use an absolute path in `LIBTMUX_SOCKET_PATH`. `LIBTMUX_SOCKET_NAME` on its
+  own stops startup; use `LIBTMUX_SOCKET` for a socket name. The executable
+  takes no positional socket argument.
 - Check toolset and tool names against [Tool selection](../../topics/tool-selection/).
   Unknown names and malformed comma-separated lists stop startup.
 - Remove `LIBTMUX_SAFETY` if it is present. This release rejects the retired
@@ -114,7 +128,7 @@ Restart the MCP connection after changing its environment. Changing a
 terminal's environment does not reconfigure a server process already running
 inside another client.
 
-The [startup implementation](https://github.com/libtmux/libtmux-dotnet/blob/472c2bcfbda6735139849324cc109ad70300001e/src/LibTmux.Mcp/Policy/McpStartup.cs)
-defines socket selection and ownership. The
-[tool-selection implementation](https://github.com/libtmux/libtmux-dotnet/blob/472c2bcfbda6735139849324cc109ad70300001e/src/LibTmux.Mcp/Policy/CapabilitySelection.cs)
+The [startup implementation](https://github.com/libtmux/libtmux-dotnet/blob/711a5eb687a4de87a75900c6fcb447d23d1c0d94/src/LibTmux.Mcp/Policy/McpStartup.cs)
+defines socket selection and the default toolsets. The
+[tool-selection implementation](https://github.com/libtmux/libtmux-dotnet/blob/711a5eb687a4de87a75900c6fcb447d23d1c0d94/src/LibTmux.Mcp/Policy/CapabilitySelection.cs)
 defines registration and filter precedence.

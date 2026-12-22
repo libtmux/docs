@@ -138,17 +138,20 @@ export function tmuxKeyAliases(text: string): string[] | undefined {
  * The manual's own words for a key mention: ‘c’ is bound to, the ‘b’ key.
  * `before` and `after` are the text on either side of the literal, quotes
  * included, as a quoted literal in the manual or an inline code span in prose.
+ * A quote may be straight, as the mention index reads Markdown, or curly, as
+ * the page reads it after smartypants. Smartypants curls a quote that follows
+ * a word as a closing one, so press"`Enter`" reaches the page as press”.
  */
 export function hasKeyCue(before: string, after: string): boolean {
-  return /\b(?:bound to|press(?:es|ed|ing)?)\s*[‘'"`]?\s*$/i.test(before)
-    || /^[’'"`]?\s+keys?\b/.test(after)
+  return /\b(?:bound to|press(?:es|ed|ing)?)\s*[‘“’”'"`]?\s*$/i.test(before)
+    || /^[’”'"`]?\s+keys?\b/.test(after)
 }
 
 /** One child of a paragraph, as far as key detection is concerned. */
 export type ProseItem = { type: 'text'; value: string } | { type: 'code'; value: string } | { type: 'other' }
 
 /** Between literals of one list: "a, b, and c", "a or b", "0 to 9", quoted or not. */
-const RUN_SEPARATOR = /^’?(?:\s*,\s*(?:(?:and|or)\s+)?|\s+(?:and|or|to)\s+)‘?$/
+const RUN_SEPARATOR = /^[’”'"]?(?:\s*,\s*(?:(?:and|or)\s+)?|\s+(?:and|or|to)\s+)[‘“'"]?$/
 
 /**
  * Which inline literals in a paragraph name tmux keys.

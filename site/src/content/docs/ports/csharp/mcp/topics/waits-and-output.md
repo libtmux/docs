@@ -50,7 +50,8 @@ Control startup failure or stream loss ends the wait by default. Set
 acceptable. Fallback waits 60 milliseconds between reads and remains bounded
 by the original deadline and cancellation token. The capability resource
 reports the configured policy, and an activated fallback reports
-`pollingFallback: true` in the wait result.
+`pollingFallback: true` in the wait result. Below tmux 3.7 no control client
+is attached, so text waits poll without that setting.
 
 `eventsDropped` reports lost session notifications while the wait held its
 observer. That count can include other panes in the session. The server reads
@@ -115,5 +116,5 @@ Wait cleanup releases the control observer. Cancelling the wait does not
 terminate a shell command already running in the pane. The server does not
 provide a separate detached command-job registry.
 
-These rules come from the pinned [protocol guide](https://github.com/libtmux/libtmux-dotnet/blob/ec8b6ab2a4f65e23664f43fba538ba200d4ae8bc/docs/mcp/README.md)
-and [server policy](https://github.com/libtmux/libtmux-dotnet/blob/ec8b6ab2a4f65e23664f43fba538ba200d4ae8bc/src/LibTmux.Mcp/Policy/ServerPolicy.cs).
+These rules come from the pinned [protocol guide](https://github.com/libtmux/libtmux-dotnet/blob/711a5eb687a4de87a75900c6fcb447d23d1c0d94/docs/mcp/README.md)
+and [server policy](https://github.com/libtmux/libtmux-dotnet/blob/711a5eb687a4de87a75900c6fcb447d23d1c0d94/src/LibTmux.Mcp/Policy/ServerPolicy.cs).

@@ -13,7 +13,7 @@ cards:
     body: Understand the tmux object hierarchy and attached clients.
   - label: Control mode vs one-shot
     href: transports/
-    body: Choose subprocess commands, persistent connections, and batching.
+    body: Choose between one-shot commands, persistent connections, and batching.
     ports: [root, py, ts, rs, go, java, csharp, cxx, swift]
   - label: Filtering and queries
     href: queries/

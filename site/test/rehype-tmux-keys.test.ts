@@ -24,9 +24,22 @@ describe('keys in rendered prose', () => {
       .toBe('<p>(<a href="/tmux/latest/manual/send-keys/"><kbd>Enter</kbd></a>, <kbd>C-c</kbd>) rather</p>')
   })
 
+  it('caps a key in the curly double quotes smartypants writes', () => {
+    expect(render('<p>Then press “<code>Enter</code>” to submit.</p>'))
+      .toBe('<p>Then press “<kbd>Enter</kbd>” to submit.</p>')
+    expect(render('<p>The “<code>Enter</code>” key submits.</p>'))
+      .toBe('<p>The “<kbd>Enter</kbd>” key submits.</p>')
+    expect(render('<p>Send “<code>C-c</code>” or “<code>Enter</code>”.</p>'))
+      .toBe('<p>Send “<kbd>C-c</kbd>” or “<kbd>Enter</kbd>”.</p>')
+    // With no space after "press", smartypants curls the opening quote as a closing one.
+    expect(render('<p>Then press”<code>Enter</code>” to submit.</p>'))
+      .toBe('<p>Then press”<kbd>Enter</kbd>” to submit.</p>')
+  })
+
   it('leaves literals, fences and code that merely looks like a key', () => {
     for (const html of [
       '<p>Typing the word <code>Enter</code> and pressing Enter are separate.</p>',
+      '<p>Typing the word “<code>Enter</code>” types it.</p>',
       '<p>Supplying <code>Enter</code> to <code>-l</code> would type that word.</p>',
       '<p>Run <code>new-window</code> with <code>-t</code> and <code>c</code>.</p>',
       '<p>Match <code>^a</code> and <code>#{session_name}</code>.</p>',
