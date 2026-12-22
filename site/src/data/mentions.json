@@ -2341,6 +2341,13 @@
   {
    "port": "cxx",
    "symbol": "libtmux::Server::at_default",
+   "page": "/cxx/latest/concepts/transports/",
+   "title": "Control mode vs one-shot",
+   "section": "concepts"
+  },
+  {
+   "port": "cxx",
+   "symbol": "libtmux::Server::at_default",
    "page": "/cxx/latest/topics/socket-and-servers/",
    "title": "Socket and servers",
    "section": "topics"
@@ -2449,6 +2456,13 @@
    "page": "/cxx/latest/topics/waiting-and-retry/",
    "title": "Waiting and retrying",
    "section": "topics"
+  },
+  {
+   "port": "cxx",
+   "symbol": "libtmux::Server::startable_at_default",
+   "page": "/cxx/latest/concepts/transports/",
+   "title": "Control mode vs one-shot",
+   "section": "concepts"
   },
   {
    "port": "cxx",
