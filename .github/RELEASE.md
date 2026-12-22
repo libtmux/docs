@@ -76,19 +76,46 @@ Pin a port's Core data to the release its home example installs, not to a
 branch head past that release. Some ports have recorded reasons to stay
 behind; the commit that pins a port explains its own:
 
-- C# follows the `LibTmux` release that libtmux-powershell pins, because the
-  PowerShell reference reads its .NET types from the C# model.
+- C#'s API model follows the `LibTmux` release that libtmux-powershell pins,
+  because the PowerShell reference reads its .NET types from that model.
 - A port whose newest tag is a prerelease keeps its last stable release.
 - A program that can only run on another platform, such as Perl's supervised
   runs on x86-64 Linux or Haskell's exporter, stays at its old revision as a
   whole. The model, sources, navigation, behavior facts, tmux evidence and
   capabilities of one port must agree on one revision.
 
+C#'s navigation and API sources stay with its model, and so does the data
+generated against the model's revision: tmux usage, manifest packages,
+product copy, example sources, the workspace showcase,
+`tmux-capabilities.json` and the MCP tool and wrapped-call links. The Core
+example, its recording and the MCP protocol snapshot and transcript follow
+C#'s newest release, which the home page tells readers to install.
+
 Work from clean clones of each port, never a maintainer's checkout, and point
 the generators at them with `LIBTMUX_DOCS_CHECKOUT_<PORT>`
-(`scripts/lib/port-checkout.mjs`). Python also takes
-`LIBTMUX_DOCS_WORKSPACE_PY` and `LIBTMUX_DOCS_MCP_PY`. Check out the release
-tag with `git worktree add --detach` when a tool needs that revision.
+(`scripts/lib/port-checkout.mjs`). Python's server and workspace tool have
+repositories of their own, set with `LIBTMUX_DOCS_MCP_PY` and
+`LIBTMUX_DOCS_WORKSPACE_PY`. The five MCP scripts, `gen-mcp-protocol`,
+`gen-mcp-tools`, `gen-mcp-transcript`, `check-mcp-source-links` and
+`check-mcp-wraps`, read a port's server from `LIBTMUX_DOCS_MCP_<PORT>` when it
+is set, else Python's from `~/work/python/libtmux-mcp` and every other port's
+from its checkout above. When that variable names a path that does not exist,
+they fail rather than skip the port or read another checkout. The other
+scripts that read `LIBTMUX_DOCS_MCP_PY`, such as `gen-api-model` and
+`gen-manifest-packages`, treat a missing path as a missing checkout and do not
+fall back to `~/work/python/libtmux-mcp`. Check out the release tag with
+`git worktree add --detach` when a tool needs that revision.
+
+C# needs a checkout at each of its two revisions. Set
+`LIBTMUX_DOCS_CHECKOUT_CSHARP` to one at the model's revision and
+`LIBTMUX_DOCS_MCP_CSHARP` to one at the newest release: the C# steps of
+`scripts/test-all.sh` pass only with both set this way. The MCP scripts read
+the server from the release checkout, and `gen-mcp-tools` links each tool
+registration at the model's revision, so the release checkout must also
+hold that revision: use a full clone or a worktree of one; a shallow clone of
+the tag fails. To record the Core example, point
+`LIBTMUX_DOCS_CHECKOUT_CSHARP` at the release checkout instead, as step 7
+does.
 
 For each port, in this order, which follows `scripts/build-site.sh`:
 
@@ -119,9 +146,11 @@ For each port, in this order, which follows `scripts/build-site.sh`:
    [Which library methods send a tmux command](../scripts/README.md#which-library-methods-send-a-tmux-command)
    explains the entry kinds.
 6. For a port with an MCP server, regenerate its MCP data with
-   `gen-mcp-tools`, `gen-mcp-transcript` and `gen-mcp-protocol`, then run
-   `check-mcp-source-links` and `check-mcp-wraps`. For every port, run
-   `gen-manifest-packages --port <port>`.
+   `gen-mcp-protocol`, then `gen-mcp-tools` and `gen-mcp-transcript`. Those
+   two refuse to run when the protocol snapshot names a revision other than
+   the server checkout's `HEAD`. Then run `check-mcp-source-links` and
+   `check-mcp-wraps`.
+   For every port, run `gen-manifest-packages --port <port>`.
 7. Move the home example's `sourceRevision` and `sourceTree` in
    `home-examples.json` to the release. Build and run the program as its
    `commands` say against that release, and change the program, its

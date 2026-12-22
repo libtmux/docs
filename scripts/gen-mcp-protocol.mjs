@@ -1,16 +1,14 @@
 #!/usr/bin/env node
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { homedir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { PORTS, productAvailable } from '../site/src/lib/ports.ts'
-import { resolveCheckout } from './lib/port-checkout.mjs'
+import { mcpCheckoutCandidates } from './lib/port-checkout.mjs'
 import { captureProtocol } from './lib/mcp-protocol.mjs'
 import { createTmuxTestSandbox } from './lib/tmux-test-sandbox.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const expand = (path) => path.startsWith('~/') ? join(homedir(), path.slice(2)) : path
 const only = process.argv.includes('--port') ? process.argv[process.argv.indexOf('--port') + 1] : undefined
 const checking = process.argv.includes('--check')
 const sourceBound = process.argv.includes('--source-bound')
@@ -18,9 +16,8 @@ if (only && !PORTS.some((port) => port.slug === only)) throw new Error(`Unknown 
 if (sourceBound && (!only || process.env.LIBTMUX_DOCS_PORT !== only || !/^[0-9a-f]{40}$/.test(process.env.LIBTMUX_DOCS_SOURCE_SHA ?? ''))) {
   throw new Error('source-bound MCP discovery requires --port, matching LIBTMUX_DOCS_PORT and LIBTMUX_DOCS_SOURCE_SHA')
 }
-const checkoutFor = (port) => expand(port.slug === 'py'
-  ? process.env.LIBTMUX_DOCS_MCP_PY || '~/work/python/libtmux-mcp'
-  : resolveCheckout(port, { order: ['worktree'] }))
+// The server is built from the working tree, so only the docs worktree serves.
+const checkoutFor = (port) => mcpCheckoutCandidates(port.slug, { order: ['worktree'] })[0]
 const commands = {
   py: ['.venv/bin/python', '-m', 'libtmux_mcp'],
   ruby: [
@@ -116,6 +113,13 @@ for (const port of relevant) {
   const checkout = checkoutFor(port)
   const revision = sourceRevision(checkout, port.slug)
   const repository = port.slug === 'py' ? 'tmux-python/libtmux-mcp' : port.repo
+  const out = join(root, 'site/src/data/mcp-protocol', `${port.slug}.json`)
+  // A checkout at another revision can only produce a stale snapshot, so say
+  // which checkout to use before building and running its server.
+  const recorded = checking && existsSync(out) ? JSON.parse(readFileSync(out, 'utf8')) : undefined
+  if (recorded && (recorded.revision !== revision || recorded.repo !== repository)) {
+    throw new Error(`${port.slug}: MCP protocol snapshot describes another source revision or repository than ${checkout} at ${revision}; set LIBTMUX_DOCS_MCP_${port.slug.toUpperCase()} to a checkout at ${recorded.revision}, or regenerate the snapshot with gen-mcp-protocol without --check`)
+  }
   if (sourceBound) {
     const model = JSON.parse(readFileSync(join(root, 'site/src/data/api', `${port.slug}.json`), 'utf8'))
     const source = model.sources?.find((entry) => entry.product === 'mcp' && entry.repo === repository)
@@ -186,7 +190,6 @@ for (const port of relevant) {
     repo: repository,
     revision, selection, protocol,
   }
-  const out = join(root, 'site/src/data/mcp-protocol', `${port.slug}.json`)
   const text = `${JSON.stringify(payload, null, 2)}\n`
   if (checking) {
     if (!existsSync(out) || readFileSync(out, 'utf8') !== text) throw new Error(`${port.slug}: protocol snapshot is stale`)

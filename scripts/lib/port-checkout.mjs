@@ -11,8 +11,13 @@
  *  1. `LIBTMUX_DOCS_CHECKOUT_<PORT>`.
  *  2. For a core port, the override of a wrapper that shares its repository.
  *  3. The port's ports.ts `worktree` and `checkout`, in the order the caller asks for.
+ *
+ * A port's MCP server is read from `LIBTMUX_DOCS_MCP_<PORT>` when it is set,
+ * else from Python's libtmux-mcp clone or the port's checkout above
+ * (`mcpCheckoutCandidates`).
  */
 import { execFileSync } from 'node:child_process'
+import { existsSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { PORTS } from '../../site/src/lib/ports.ts'
@@ -53,6 +58,39 @@ export function checkoutOverride(port, { ports = PORTS, env = process.env } = {}
     if (shared) return expandHome(shared)
   }
   return undefined
+}
+
+/**
+ * The checkout a run names for a port's MCP server, `LIBTMUX_DOCS_MCP_<PORT>`.
+ * Python's server is a repository of its own, and another port's server can
+ * be read at a revision other than its library's API model. A named path that
+ * does not exist throws: falling back to another checkout, or skipping the
+ * port, would pass a check that read nothing the run named.
+ */
+export function mcpCheckoutOverride(slug, env = process.env) {
+  const variable = `LIBTMUX_DOCS_MCP_${slug.toUpperCase()}`
+  if (!env[variable]) return undefined
+  const path = expandHome(env[variable])
+  if (!existsSync(path)) throw new Error(`${variable} names ${path}, which does not exist`)
+  return path
+}
+
+/** Python's server is a repository of its own, which ports.ts does not record. */
+const PYTHON_MCP_CHECKOUT = '~/work/python/libtmux-mcp'
+
+/**
+ * Where to read a port's MCP server, best first. A checkout named by
+ * `LIBTMUX_DOCS_MCP_<PORT>` is the only one; otherwise Python's server is its
+ * standard clone and another port's is its library checkout, from
+ * `checkoutCandidates` with the caller's `order`. A slug outside ports.ts has
+ * no fallback.
+ */
+export function mcpCheckoutCandidates(slug, { ports = PORTS, env = process.env, order = ['worktree', 'checkout'] } = {}) {
+  const named = mcpCheckoutOverride(slug, env)
+  if (named) return [named]
+  if (slug === 'py') return [expandHome(PYTHON_MCP_CHECKOUT)]
+  const port = ports.find((entry) => entry.slug === slug)
+  return port ? checkoutCandidates(port, { ports, env, order }) : []
 }
 
 /**

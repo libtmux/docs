@@ -972,6 +972,7 @@ describe('a recording the build drops', () => {
     expect(heard[0]).toContain(`rs: the recorded MCP session (libtmux/libtmux-rs ${transcript.revision.slice(0, 9)})`)
     expect(heard[0]).toContain(`(libtmux/libtmux-rs ${'f'.repeat(9)})`)
     expect(heard[0]).toContain('node scripts/gen-mcp-transcript.mjs --port rs')
+    expect(heard[0]).toContain('`LIBTMUX_DOCS_MCP_RS` set to a clean checkout')
   })
 
   it('stays quiet when the recording holds and when the port has no transcript', async () => {
