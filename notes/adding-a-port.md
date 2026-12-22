@@ -171,8 +171,8 @@ In the new worktree, on `docs-site`:
 
 Haskell's [Haddock exporter](../packages/api-model/scripts/export-haskell.py)
 builds a selected committed source archive. Its
-[adapter](../packages/api-model/src/languages/haskell.ts) accepts eleven qualified
-profiles with the port's pinned GHC/Haddock toolchain:
+[adapter](../packages/api-model/src/languages/haskell.ts) accepts these
+profiles:
 
 - Scalar v1 covers `LibTmux.Id`, `LibTmux.Value` and `LibTmux.Version`.
 - Observation v2 adds `LibTmux`, `LibTmux.Server`, `LibTmux.Snapshot` and
@@ -209,6 +209,14 @@ profiles with the port's pinned GHC/Haddock toolchain:
 - Errors v12 adds the `LibTmux.Error` facade, type classes and their methods.
   An instance may be declared beside its class rather than its type.
   [Native fixture](../packages/api-model/test/fixtures/haskell-errors-native/README.md)
+
+Both accept only reviewed toolchains. `QUALIFIED_TOOLCHAINS` in the exporter
+pairs each GHC with the Haddock it ships, and the adapter holds the same pairs.
+CI runs [`read-haskell-toolchain.py`](../scripts/read-haskell-toolchain.py)
+first, so an unreviewed pin fails before a compiler is installed. When the port
+pins a new GHC, export its default branch with that GHC and compare the artifact
+with the last one. If only the versions in links to bundled packages differ,
+add the pair to both tables and a rebuild to the usage profile below.
 
 All profiles retain native signatures, opaque data heads, constructors, record labels,
 instance heads and authored export groups. Observation field identities include
@@ -286,6 +294,15 @@ change outside `src/`, `internal/`, `cbits/`, `.tool-versions`,
 `cabal.project` and the cabal file therefore needs no new review. A model that
 also cites the reviewed id or a third id fails. The reviewed claims carry no
 `revision` pin, so they hold at the model's revision.
+
+A new GHC changes the pin, the cabal file's `tested-with` and the versions in
+links to bundled packages, but no library code. The cabal digest leaves out
+`tested-with` and the packaging file lists. Each entry in the profile's
+`rebuilds` records one such reviewed commit with the digests of its
+`.tool-versions` and its model. The pin selects the entry. All other files, the
+classifications and the claims keep the profile's own digests, so a library or
+dependency change still needs a new review. A new review starts with no
+rebuilds.
 
 Set `LIBTMUX_DOCS_PORT=haskell` and bind `LIBTMUX_DOCS_SOURCE_SHA` and
 `LIBTMUX_DOCS_SOURCE_REF` to the selected commit when regenerating this model.

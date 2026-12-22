@@ -46,7 +46,7 @@
     "internal/LibTmux/Internal/Topology.hs": "9ce18906a4b622710aba09e692f893571e2c153ef8d5b54ba13f4928706ef6a3",
     "internal/LibTmux/Internal/Version.hs": "d939e0778be00b9d1595c7487122a0716d86d610d2017ac410800e3b69ad56cd",
     "internal/LibTmux/Internal/VersionProbe.hs": "d4719989b85601b6902506fc92eee688978156d746da89ee140d8015bc292a46",
-    "libtmux-haskell.cabal": "3626c0f62bf79ee16a8aa9cb5ff53b06c649ac02cef4f1275534f6a742427f54",
+    "libtmux-haskell.cabal": "8c7ec1e7ecdf124bbccbada57dfc028b577ec8ad781c0b36dbeb8ad6aad8c476",
     "src/LibTmux.hs": "9882aade67ec4e217d79d5d94a27471e3e1e4d1e9b4e9918a39d6e3f4e136168",
     "src/LibTmux/Capabilities.hs": "e38b8b25e0e9a114c46b5ca88e68800455dc17ddef741427d87629ff8757544d",
     "src/LibTmux/Control.hs": "742674c15ee853d553d9d28a76aafb4de27208e5278145214ba215e705f886bc",
@@ -978,5 +978,12 @@
       ]
     }
   ],
-  "modelSha256": "0ced306dc505455e55f84a1267237ca54b354679fe09365373d66b5ec574c2fe"
+  "modelSha256": "0ced306dc505455e55f84a1267237ca54b354679fe09365373d66b5ec574c2fe",
+  "rebuilds": [
+    {
+      "revision": "5f1b352235f0c189bcf244a63fdf7d2d356a17c7",
+      "toolVersionsSha256": "2c37c811b5a67d511b3fdb7a5fd270905fa35b918337711e925b440c181e289e",
+      "modelSha256": "ccb771770dc657920ccbaca3573d9a02d7fb01f125d7ca651d85afd6633b48b2"
+    }
+  ]
 }
