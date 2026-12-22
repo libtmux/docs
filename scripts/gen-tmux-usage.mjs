@@ -474,10 +474,24 @@ export async function main() {
   /** A port's result at its model's revision, and a core library's at the revision a wrapper in its repository is pinned at. */
   const passes = new Map()
 
+  /**
+   * When a source-bound docs build scans a port (or its shared-repo core) at
+   * LIBTMUX_DOCS_SOURCE_SHA, unrevisioned rules apply to that checkout rather
+   * than staying locked to the previously committed snapshot SHA.
+   */
+  const pinnedFor = (slug, revision) => (
+    process.env.LIBTMUX_DOCS_SOURCE_SHA && revision === process.env.LIBTMUX_DOCS_SOURCE_SHA
+      ? revision
+      : models.get(slug).revision
+  )
+
   /** Scan a port's library at a revision and derive what it sends, from the scan and the claims and exclusions that hold there. */
-  async function derivePass({ port, model, core }) {
-    const pinned = models.get(port.slug).revision
-    const rules = (list) => list.filter((rule) => rule.port === port.slug && ruleHolds(rule, model.revision, pinned))
+  async function derivePass({ port, model, core, partialCore = false }) {
+    const pinned = pinnedFor(port.slug, model.revision)
+    const symbolIds = partialCore ? new Set(model.symbols.map((symbol) => symbol.id)) : undefined
+    const rules = (list) => list.filter((rule) =>
+      rule.port === port.slug && ruleHolds(rule, model.revision, pinned) &&
+      (!symbolIds || !rule.symbol || symbolIds.has(rule.symbol)))
     // A dispatch API is a name, so it holds at any revision of its port; its definition is checked at the model's.
     const apis = dispatchers.filter((api) => api.port === port.slug && atRevision(api, model.revision))
     const wrappers = guards.filter((guard) => guard.port === port.slug && atRevision(guard, model.revision))
@@ -517,7 +531,7 @@ export async function main() {
     const key = scanKey(parent.slug, revision)
     if (!passes.has(key)) {
       const model = await modelAtRevision({ port: parent.slug, checkout: checkoutFor(parent), revision })
-      const pass = await derivePass({ port: parent, model, core: undefined })
+      const pass = await derivePass({ port: parent, model, core: undefined, partialCore: true })
       failures.push(...pass.problems)
       passes.set(key, pass)
     }
@@ -526,7 +540,7 @@ export async function main() {
 
   // The claim as it was located in the scan at that revision, which is where its cited lines are read.
   const claimFor = (slug, symbol, command, scope, revision) => scans.get(scanKey(slug, revision))?.claims.find((claim) => claim.port === slug && claim.symbol === symbol
-    && claim.command === command && claim.scope === scope && ruleHolds(claim, revision, models.get(slug).revision))
+    && claim.command === command && claim.scope === scope && ruleHolds(claim, revision, pinnedFor(slug, revision)))
 
   let compared = 0
   for (const port of ordered) {
