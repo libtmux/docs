@@ -701,7 +701,7 @@ describe('badge and tab label floors (records 0051 and 0071)', () => {
     expect(read('tokens.css')).toContain('--tab-height: 20px;')
     // The chips take no size of their own, so each keeps the native chip's font and height; only the toolset badge is held to the tab's height.
     expect(tab).not.toMatch(/font-size|--leg-h|--corner/)
-    expect(tab).toMatch(/\.api-corner > \.mcp-tier \{[^}]*height: var\(--tab-height\);/)
+    expect(tab).toMatch(/:is\(\.api-corner, \.api-rail\) > \.mcp-tier \{[^}]*min-height: max\(var\(--tab-height\), round\(/)
   })
 
   it('holds the tab height to the native chip, whose height follows the badge word floor', () => {
@@ -714,6 +714,8 @@ describe('badge and tab label floors (records 0051 and 0071)', () => {
     const font = Math.max(Number(least) * 16, px('badge-word-floor') / Number(share))
     // CSS round() takes the nearest step and breaks a tie upward, as Math.round does.
     expect(px('tab-height')).toBe(Math.round(Number(factor) * font / Number(step)) * Number(step))
+    // The toolset badge has a smaller font, so it names the chip's own to grow with the reader's text as the chip does.
+    expect(read('api.css')).toContain(`min-height: max(var(--tab-height), round(${factor} * ${Number(least)}rem, ${step}px));`)
   })
 
   it('draws a parameter\'s "added" and deprecation labels at 12px, over the vendored 11px', () => {

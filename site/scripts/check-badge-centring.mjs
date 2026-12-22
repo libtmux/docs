@@ -234,9 +234,9 @@ const GROUPS = [
   { kind: 'mark', selector: `.api-nav__kind:not(:is(${LINKED.split(', ').map((s) => `${s} a > ${LINK_MARK}`).join(', ')}))`, name: 'mark' },
   // A legend chip's letter glyph and word; an action chip whose mark is an icon (the source button) has no glyph to centre, and `iconMarkProblems` reads it. A chip in a
   // declaration's folder tab is measured from its boxes instead (checkPage): it stands at a fractional offset with its floor open onto the card's border (records 0047 and 0082).
-  { kind: 'leg', selector: '.api-leg:has(> .api-leg__m > .api-leg__g):not(.api-corner > *)', name: 'legend chip' },
+  { kind: 'leg', selector: '.api-leg:has(> .api-leg__m > .api-leg__g):not(.api-corner *)', name: 'legend chip' },
   { kind: 'row', selector: ROW_MARKS, name: 'card, list and linked-name mark' },
-  { kind: 'mod', selector: '.api-badge--mod:not(.api-corner > *)', name: 'modifier chip' },
+  { kind: 'mod', selector: '.api-badge--mod:not(.api-corner *)', name: 'modifier chip' },
 ]
 
 
@@ -476,7 +476,7 @@ async function checkPage(page, base, entry, scheme, results) {
   }
   // A folder-tab chip: painted edges cannot find a box whose floor is open, so the word's cap box (its label is trimmed to cap
   // height) is read against the chip between its borders.
-  const corner = await page.evaluate(() => [...document.querySelectorAll('.api-corner > .api-badge')].filter((chip) => chip.offsetParent).flatMap((chip) => {
+  const corner = await page.evaluate(() => [...document.querySelectorAll('.api-corner .api-badge')].filter((chip) => chip.offsetParent).flatMap((chip) => {
     const label = chip.querySelector('.api-leg__wl, .api-badge__label')
     if (!label) return []
     const style = getComputedStyle(chip)

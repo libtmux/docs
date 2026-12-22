@@ -14,9 +14,8 @@ afterAll(async () => { await browser?.close() })
 
 const chips = '<span style="display:block;box-sizing:border-box;height:20px;width:70px;background:#ddd"></span><span style="display:block;box-sizing:border-box;height:20px;width:70px;background:#ccc"></span>'
 const tab = (position: string, content = chips) => `<div class="api-corner" style="position:absolute;display:flex;justify-content:flex-end;gap:4px;max-width:calc(100% - 1.5rem);${position}">${content}</div>`
-/** Six 70px chips, more than a 343px card holds: `shrink` says whether they may give way, as the package and modifiers do. */
-const wide = (shrink: boolean) => Array.from({ length: 6 }, () =>
-  `<span style="display:block;box-sizing:border-box;height:20px;width:70px;${shrink ? 'min-width:0' : 'flex-shrink:0'};background:#ddd"></span>`).join('')
+/** Six 70px chips, more than a 343px card holds. */
+const wide = '<span style="display:block;box-sizing:border-box;flex:none;height:20px;width:70px;background:#ddd"></span>'.repeat(6)
 /** The folder tab: right .75rem, on the card's top border. The old tab: flush in the header's bottom-right corner. */
 const FOLDER = 'right:.75rem;bottom:calc(100% + 1px)'
 const OLD = 'right:0;bottom:0'
@@ -54,11 +53,11 @@ describe('checkFolderTab', () => {
     await expect(measure(card('func (p Pane) Capture(\n) error', FOLDER, '', 10))).rejects.toThrow(/clears the block above by/)
   })
 
-  it('fails on a tab wider than its card whose chips keep their width, and passes once they give way', async () => {
-    await expect(measure(card('func (p Pane) Capture(\n) error', FOLDER, '', 27, wide(false)))).rejects.toThrow(/\d+\.\dpx past the card's left edge/)
-    const given = await measure(card('func (p Pane) Capture(\n) error', FOLDER, '', 27, wide(true)))
-    expect(given).toMatchObject({ covered: 0 })
-    expect(given!.left).toBeGreaterThanOrEqual(0)
+  it('fails on a tab that runs past either side of its card, and passes once its row scrolls', async () => {
+    const row = `<div class="api-rail" style="display:flex;gap:4px;min-width:0;overflow-x:auto">${wide}</div>`
+    await expect(measure(card('func (p Pane) Capture(\n) error', FOLDER, '', 27, wide))).rejects.toThrow(/\d+\.\dpx past the card's left edge/)
+    await expect(measure(card('func (p Pane) Capture(\n) error', `${FOLDER};justify-content:flex-start`, '', 27, wide))).rejects.toThrow(/\d+\.\dpx past the card's right edge/)
+    expect(await measure(card('func (p Pane) Capture(\n) error', FOLDER, '', 27, row))).toMatchObject({ covered: 0 })
   })
 
   it('skips a header with no tab', async () => {

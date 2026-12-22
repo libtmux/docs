@@ -17,7 +17,8 @@ requested work.
   [RELEASE.md](.github/RELEASE.md).
 - Visual tokens, component anatomy, and page-family rules: the libtmux.org
   design system ([libtmux/design](https://github.com/libtmux/design)),
-  implemented in `site/src/styles` and `site/src/components`.
+  implemented in `site/src/styles` and `site/src/components`. The decided
+  patterns a change here has to keep: [DESIGN.md](.github/DESIGN.md).
 
 Each guide is the single home for its subject.
 

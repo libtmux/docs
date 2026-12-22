@@ -795,7 +795,6 @@ dl.gp-sphinx-api-container > dt.gp-sphinx-api-header > .gp-sphinx-api-layout > .
   display: flex;
   flex-wrap: nowrap;
   align-items: flex-end;
-  justify-content: flex-end;
   gap: 0.25rem;
   order: 0;
   max-width: calc(100% - 1.5rem);
@@ -807,35 +806,88 @@ dl.gp-sphinx-api-container > dt.gp-sphinx-api-header > .gp-sphinx-api-layout > .
  * the clip, so each part rounds its own top corner and a touch target can reach past the chip. Tripled so the modifier's own
  * box (`.api-badge.api-badge--mod.api-badge--mod`) cannot take the floor back.
  */
-.api-corner > :is(.api-badge.api-badge.api-badge, .mcp-tier) {
+:is(.api-corner, .api-rail) > :is(.api-badge.api-badge.api-badge, .mcp-tier) {
+  flex: none;
+  max-inline-size: none;
   margin: 0;
   overflow: visible;
   border-bottom-color: transparent;
   border-end-start-radius: 0;
   border-end-end-radius: 0;
 }
-.api-corner > .api-leg > .api-leg__m { border-start-start-radius: 0.2em; }
-.api-corner > .api-leg > .api-leg__w { border-start-end-radius: 0.2em; }
+:is(.api-corner, .api-rail) > .api-leg > .api-leg__m { border-start-start-radius: 0.2em; }
+:is(.api-corner, .api-rail) > .api-leg > .api-leg__w { border-start-end-radius: 0.2em; }
 /*
- * A tab wider than its card gives way, so no chip runs past the card's left edge. The kind and Source keep their size; the
- * package, the modifiers and the ecosystem reference share the shortfall, each word ending in an ellipsis. The chip keeps the
- * full word in its text and accessible name. The clip is horizontal only, so a word's descenders and a touch target still show.
+ * Scrolling (record 0107). On a card narrower than its badges, the kind and Source stay and the row between them scrolls sideways.
+ * `BadgeTab.astro` shows "+N" for the badges past its end and fades one that the edge cuts; the scrollbar would cover the badges.
  */
-.api-corner > :is(.api-badge--mod, .api-alternate-anchor),
-.api-corner > :is(.api-badge--mod, .api-alternate-anchor) :is(.api-leg__w, .api-badge__label, .api-leg__wl) {
-  min-inline-size: 0;
+:is(.api-corner, .api-rail) {
+  --tab-edges: linear-gradient(to right,
+    transparent var(--cut-start, 0px), black calc(var(--cut-start, 0px) + var(--fade-start, 0px)),
+    black calc(100% - var(--cut-end, 0px) - var(--fade-end, 0px)), transparent calc(100% - var(--cut-end, 0px)));
 }
-.api-corner > :is(.api-badge--mod, .api-alternate-anchor) :is(.api-badge__label, .api-leg__wl) {
-  overflow-x: clip;
-  text-overflow: ellipsis;
+.api-corner > .api-rail {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: flex-end;
+  gap: 0.25rem;
+  min-inline-size: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: none;
+  mask-image: var(--tab-edges);
+}
+.api-rail::-webkit-scrollbar { display: none; }
+/* Where the script draws no fades, the scroll position does: at each end that has more badges past it. A browser that cannot tie an
+   animation to it draws none. */
+@keyframes api-tab-fades {
+  0% { --fade-start: 0px; --fade-end: 1rem; }
+  1%, 99% { --fade-start: 1rem; --fade-end: 1rem; }
+  100% { --fade-start: 1rem; --fade-end: 0px; }
+}
+@supports (animation-timeline: scroll()) {
+  @media (scripting: none) {
+    .api-corner > .api-rail { animation: api-tab-fades linear both; animation-timeline: scroll(self inline); }
+  }
+  @media (width < 20rem) {
+    .api-corner { mask-image: var(--tab-edges); animation: api-tab-fades linear both; animation-timeline: scroll(self inline); }
+  }
+}
+/* The header's right column centres its badges, which would lift these off the card beside a taller touch row. */
+dl.gp-sphinx-api-container > dt.gp-sphinx-api-header > .gp-sphinx-api-layout > .api-corner.api-corner > .api-badge { align-self: flex-end; }
+/* "+N" has a badge's shape and a link's colour. */
+.api-corner > .api-tab-more.api-tab-more.api-tab-more {
+  justify-content: center;
+  min-inline-size: 2rem;
+  border-color: var(--control-border);
+  border-bottom-color: transparent;
+  background: color-mix(in srgb, var(--color-link) 8%, var(--background-color));
+  color: var(--color-link);
+  cursor: pointer;
+}
+.api-corner > .api-tab-more.api-tab-more.api-tab-more:hover { background: color-mix(in srgb, var(--color-link) 16%, var(--background-color)); }
+.api-corner > .api-tab-more.api-tab-more.api-tab-more[hidden] { display: none; }
+/* On the narrowest phones Source gives the row its word's room and keeps its mark, and its accessible name. A lone tier fits beside the word. */
+@media (width < 22rem) {
+  .api-corner:has(> .api-rail > :not(.mcp-tier)) > .api-source-anchor > .api-leg__w { display: none; }
+  .api-corner:has(> .api-rail > :not(.mcp-tier)) > .api-source-anchor > .api-leg__m { flex: 1; border-inline-end: 0; border-start-end-radius: 0.2em; }
+}
+/* A phone zoomed further has no room for a row between two fixed badges, so the tab scrolls as one. */
+@media (width < 20rem) {
+  .api-corner { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+  .api-corner::-webkit-scrollbar { display: none; }
+  .api-corner > .api-rail { display: contents; }
+  .api-corner > .api-tab-more.api-tab-more.api-tab-more { display: none; }
 }
 /* The MCP toolset badge is a chip of the same height, between the kind and Source. */
-.api-corner > .mcp-tier {
+:is(.api-corner, .api-rail) > .mcp-tier {
   box-sizing: border-box;
-  height: var(--tab-height);
+  /* As tall as the badge beside it at any text size (its height and font in `kind-marks.css`). */
+  min-height: max(var(--tab-height), round(1.35 * 0.8125rem, 2px));
   line-height: 1;
 }
-.api-corner > :focus-visible { outline: 2px solid var(--focus-ring-color); outline-offset: -2px; }
+:is(.api-corner, .api-rail) > :focus-visible { outline: 2px solid var(--focus-ring-color); outline-offset: -2px; }
 /*
  * Touch (record 0071): a link chip keeps its drawn size and takes a touch-target-tall target reaching upward from its floor and
  * never down into the header. The card's gap grows to hold it, so no link of the block above is under a target. Neighbouring
@@ -843,23 +895,45 @@ dl.gp-sphinx-api-container > dt.gp-sphinx-api-header > .gp-sphinx-api-layout > .
  */
 @media (pointer: coarse) {
   dl.gp-sphinx-api-container:has(> dt.gp-sphinx-api-header > .gp-sphinx-api-layout > .api-corner) { margin-block-start: var(--tab-gap-touch); }
-  .api-corner > a:is(.api-badge, .mcp-tier) { position: relative; }
-  .api-corner > a:is(.api-badge, .mcp-tier)::before {
+  :is(.api-corner, .api-rail) > a:is(.api-badge, .mcp-tier),
+  .api-corner > .api-tab-more { position: relative; }
+  :is(.api-corner, .api-rail) > a:is(.api-badge, .mcp-tier)::before,
+  .api-corner > .api-tab-more::before {
     content: '';
     position: absolute;
     inset: calc(var(--tab-height) - var(--touch-target) - 1px) calc(-0.125rem - 1px) -1px;
   }
+  /* What scrolls clips what it holds, so it is as tall as the targets. The last target stops at its end, or it would scroll past it. */
+  .api-corner > .api-rail { box-sizing: border-box; block-size: var(--touch-target); padding-block-start: calc(var(--touch-target) - var(--tab-height)); }
+  .api-rail > a:is(.api-badge, .mcp-tier):last-child::before { inset-inline-end: -1px; }
+  .api-corner > .api-tab-more.api-tab-more.api-tab-more { min-inline-size: calc(var(--touch-target) - 0.25rem); }
+  .api-corner > .api-source-anchor { min-inline-size: calc(var(--touch-target) - 0.25rem); }
+}
+@media (pointer: coarse) and (width < 20rem) {
+  .api-corner { min-block-size: var(--touch-target); }
 }
 /* Forced colours keep each chip's outline in `CanvasText` (the toolset badge included); the floor stays open, and the card's own top border closes it. */
 @media (forced-colors: active) {
-  .api-corner > :is(.api-badge.api-badge.api-badge, .mcp-tier) {
+  :is(.api-corner, .api-rail) > :is(.api-badge.api-badge.api-badge, .mcp-tier) {
     forced-color-adjust: none;
     background: Canvas;
     color: CanvasText;
     border-color: CanvasText;
     border-bottom-color: transparent;
   }
-  .api-corner > .api-leg > .api-leg__m { background: Canvas; border-inline-end-color: CanvasText; }
+  :is(.api-corner, .api-rail) > .api-leg > .api-leg__m { background: Canvas; border-inline-end-color: CanvasText; }
+  .api-corner > .api-tab-more.api-tab-more.api-tab-more,
+  .api-corner > .api-tab-more.api-tab-more.api-tab-more:hover { background: ButtonFace; color: ButtonText; border-color: ButtonText; border-bottom-color: transparent; }
+  :is(.api-corner, .api-corner > .api-rail) { mask-image: none; }
+}
+/* Paper does not scroll: the badges wrap upward from the card. A narrow page leaves room for three rows of them. */
+@media print {
+  .api-corner > .api-tab-more.api-tab-more.api-tab-more { display: none; }
+  .api-corner > .api-rail { display: contents; }
+  dl.gp-sphinx-api-container > dt.gp-sphinx-api-header > .gp-sphinx-api-layout > .api-corner { flex-wrap: wrap-reverse; }
+}
+@media print and (width < 40rem) {
+  dl.gp-sphinx-api-container:has(> dt.gp-sphinx-api-header > .gp-sphinx-api-layout > .api-corner) { margin-block-start: calc(3 * var(--tab-gap)); }
 }
 /* Source and the other ecosystem reference are buttons in the legend chip's box, in the link palette. */
 .api-leg--action {
@@ -872,7 +946,7 @@ dl.gp-sphinx-api-container > dt.gp-sphinx-api-header > .gp-sphinx-api-layout > .
 .api-leg--action[aria-expanded="true"] { --mk-bg: color-mix(in srgb, var(--color-link) 12%, var(--background-color)); }
 .api-leg--action .api-leg__m svg { display: block; }
 /* The badge says where it goes; the external-link glyph the shell appends would be a second statement of it. */
-.api-corner > a.api-leg--action[data-external-link]::after { content: none; display: none; }
+:is(.api-corner, .api-rail) > a.api-leg--action[data-external-link]::after { content: none; display: none; }
 .api-native-signature {
   display: block;
   font-family: var(--font-mono, ui-monospace, monospace);

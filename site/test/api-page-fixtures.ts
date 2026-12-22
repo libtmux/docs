@@ -19,7 +19,7 @@ export const goIndex = new SymbolIndex(go.symbols, (symbol) => `/en/go/latest/re
 export const symbolOf = (model: typeof go, id: string) => model.symbols.find((symbol) => symbol.id === id)!
 
 export const options = {
-  real: ['components/api/ApiEntry.astro', 'components/api/ApiBadge.astro', 'components/api/SymbolName.astro', 'components/api/ApiMemberList.astro',
+  real: ['components/api/ApiEntry.astro', 'components/api/ApiBadge.astro', 'components/api/BadgeTab.astro', 'components/api/SymbolName.astro', 'components/api/ApiMemberList.astro',
     'components/api/ApiPageContents.astro', 'components/api/ApiSectionBar.astro', 'components/api/ApiSignatureParameters.astro', 'components/api/SourceButton.astro'],
   stubs: {
     'components/api/ApiType.astro': '---\nconst { type } = Astro.props\n---\n<span data-type>{type}</span>',

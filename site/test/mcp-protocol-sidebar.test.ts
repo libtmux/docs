@@ -14,7 +14,7 @@ const options = {
   real: [
     'layouts/DocsLayout.astro', 'components/docs/Sidebar.astro', 'components/docs/SidebarSection.astro', 'components/docs/SidebarLink.astro',
     'components/docs/DocumentationNavigationButtons.astro', 'components/docs/SidebarHead.astro', 'components/StatusBadge.astro',
-    'components/PageToolbar.astro', 'components/api/ApiBadge.astro', 'components/api/ApiSectionBar.astro', 'components/api/SymbolName.astro',
+    'components/PageToolbar.astro', 'components/api/ApiBadge.astro', 'components/api/BadgeTab.astro', 'components/api/ApiSectionBar.astro', 'components/api/SymbolName.astro',
   ],
   stubs: {
     'layouts/BaseLayout.astro': '<slot name="context" /><slot />',
@@ -120,7 +120,7 @@ describe('the menu sidebar on protocol reference pages', () => {
     expect(tab, 'kind and Source share the corner tab').not.toBeNull()
     // The kind leads and Source ends the tab; a tool's toolset badge (the tool browser) sits between them.
     const part = (child: Element) => child.classList.contains('api-leg--action') ? 'source' : child.classList.contains('mcp-tier') ? 'tier' : 'kind'
-    expect([...tab.children].map(part)).toEqual(['kind', 'tier', 'source'])
+    expect([...tab.querySelectorAll('.api-badge:not(.api-tab-more), .mcp-tier')].map(part)).toEqual(['kind', 'tier', 'source'])
     expect(tab.querySelector('a.api-leg--action')?.getAttribute('href')).toMatch(/^https:\/\/github\.com\//)
     // The object is the page's entry; the type definitions below it are entries of their own and keep their permalinks.
     expect(document.querySelector('dl.gp-sphinx-api-container:not(.mcp-type-definition) > dt.gp-sphinx-api-header a.heading-link')).toBeNull()
