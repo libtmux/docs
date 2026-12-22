@@ -45,7 +45,8 @@ consumer target; the core library does not acquire that dependency. Building
 and exercising the consumer requires the repository's CMake toolchain and
 tmux on a supported host.
 
-The consumer creates a new session. It does not converge an existing session
-or export a live session back to a workspace file.
+`build` creates a new session, and `append` adds windows to a session you pass.
+The consumer does not converge an existing session or export a live session back
+to a workspace file.
 
-[Consumer documentation](https://github.com/libtmux/libtmux-cxx/blob/c7f1146d2ebd7a8323d9f9814517dc3cdf86b4ee/examples/workspace/README.md)
+[Consumer documentation](https://github.com/libtmux/libtmux-cxx/blob/c24483697c34613dfd66ddb390aabdca12366807/examples/workspace/README.md)
