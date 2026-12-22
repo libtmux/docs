@@ -20683,7 +20683,7 @@
     },
     {
       "port": "csharp",
-      "revision": "8b206e164716ce484188c5a001695dd2a356fb6d",
+      "revision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
       "symbol": "LibTmux.Pane.SendTextAndWaitAsync",
       "command": "send-keys",
       "scope": null,
@@ -20731,7 +20731,7 @@
     },
     {
       "port": "csharp",
-      "revision": "8b206e164716ce484188c5a001695dd2a356fb6d",
+      "revision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
       "symbol": "LibTmux.Pane.SendKeysAndWaitAsync",
       "command": "send-keys",
       "scope": null,
@@ -20773,7 +20773,7 @@
     },
     {
       "port": "csharp",
-      "revision": "8b206e164716ce484188c5a001695dd2a356fb6d",
+      "revision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
       "symbol": "LibTmux.Server.CreateSessionAsync",
       "command": "new-session",
       "scope": null,
@@ -20804,7 +20804,44 @@
     },
     {
       "port": "csharp",
-      "revision": "8b206e164716ce484188c5a001695dd2a356fb6d",
+      "revision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+      "symbol": "LibTmux.Server.CreateOwnedSessionAsync",
+      "command": "new-session",
+      "scope": null,
+      "forwardable": true,
+      "evidence": [
+        {
+          "at": "src/LibTmux/Server.Lifecycle.cs",
+          "has": [
+            "yield return \"new-session\""
+          ]
+        },
+        {
+          "at": "src/LibTmux/Server.Lifecycle.cs",
+          "has": [
+            "BuildNewSessionArguments(options, TmuxCreationReceipt.Format)"
+          ],
+          "within": "CreateSessionWithReceiptAsync"
+        },
+        {
+          "at": "src/LibTmux/Server.Lifecycle.cs",
+          "has": [
+            "CreateSessionWithReceiptAsync("
+          ],
+          "within": "CreateSessionAsync"
+        },
+        {
+          "at": "src/LibTmux/Server.Lifecycle.cs",
+          "has": [
+            "CreateSessionAsync(request, cancellationToken)"
+          ],
+          "in": "LibTmux.Server.CreateOwnedSessionAsync"
+        }
+      ]
+    },
+    {
+      "port": "csharp",
+      "revision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
       "symbol": "LibTmux.Session.CreateWindowAsync",
       "command": "new-window",
       "scope": null,
@@ -20877,7 +20914,7 @@
     },
     {
       "port": "csharp",
-      "revision": "8b206e164716ce484188c5a001695dd2a356fb6d",
+      "revision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
       "symbol": "LibTmux.Pane.SendKeysAsync",
       "command": "send-keys",
       "scope": null,
@@ -20913,7 +20950,7 @@
     },
     {
       "port": "csharp",
-      "revision": "8b206e164716ce484188c5a001695dd2a356fb6d",
+      "revision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
       "symbol": "LibTmux.Pane.SendTextAsync",
       "command": "send-keys",
       "scope": null,
@@ -20956,7 +20993,7 @@
     },
     {
       "port": "csharp",
-      "revision": "8b206e164716ce484188c5a001695dd2a356fb6d",
+      "revision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
       "symbol": "LibTmux.Pane.SplitAsync",
       "command": "split-window",
       "scope": null,
@@ -20987,7 +21024,7 @@
     },
     {
       "port": "csharp",
-      "revision": "8b206e164716ce484188c5a001695dd2a356fb6d",
+      "revision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
       "symbol": "LibTmux.Server.FindSessionAsync",
       "command": "display-message",
       "scope": null,
@@ -21023,7 +21060,7 @@
     },
     {
       "port": "csharp",
-      "revision": "8b206e164716ce484188c5a001695dd2a356fb6d",
+      "revision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
       "symbol": "LibTmux.Server.FindWindowAsync",
       "command": "display-message",
       "scope": null,
@@ -21059,7 +21096,7 @@
     },
     {
       "port": "csharp",
-      "revision": "8b206e164716ce484188c5a001695dd2a356fb6d",
+      "revision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
       "symbol": "LibTmux.Server.FindPaneAsync",
       "command": "display-message",
       "scope": null,
@@ -21097,6 +21134,32 @@
       "port": "fsharp",
       "symbol": "LibTmux.FSharp.Server.newSession",
       "command": "list-panes",
+      "scope": "session",
+      "via": {
+        "port": "csharp",
+        "symbol": "LibTmux.Session.GetPanesAsync"
+      },
+      "evidence": [
+        {
+          "at": "src/LibTmux.FSharp/Hierarchy.fs",
+          "has": [
+            "session.GetPanesAsync("
+          ],
+          "within": "populateSession"
+        },
+        {
+          "at": "src/LibTmux.FSharp/Hierarchy.fs",
+          "has": [
+            "SpecMapping.populateSession cancellationToken spec session"
+          ],
+          "in": "LibTmux.FSharp.Server.newSession"
+        }
+      ]
+    },
+    {
+      "port": "fsharp",
+      "symbol": "LibTmux.FSharp.Server.newSession",
+      "command": "list-panes",
       "scope": "window",
       "via": {
         "port": "csharp",
@@ -21108,7 +21171,118 @@
           "has": [
             "created.GetPanesAsync("
           ],
+          "within": "populateSession"
+        },
+        {
+          "at": "src/LibTmux.FSharp/Hierarchy.fs",
+          "has": [
+            "SpecMapping.populateSession cancellationToken spec session"
+          ],
           "in": "LibTmux.FSharp.Server.newSession"
+        }
+      ]
+    },
+    {
+      "port": "fsharp",
+      "symbol": "LibTmux.FSharp.Server.newSession",
+      "command": "new-window",
+      "scope": null,
+      "via": {
+        "port": "csharp",
+        "symbol": "LibTmux.Session.CreateWindowAsync"
+      },
+      "evidence": [
+        {
+          "at": "src/LibTmux.FSharp/Hierarchy.fs",
+          "has": [
+            "session.CreateWindowAsync("
+          ],
+          "within": "populateSession"
+        },
+        {
+          "at": "src/LibTmux.FSharp/Hierarchy.fs",
+          "has": [
+            "SpecMapping.populateSession cancellationToken spec session"
+          ],
+          "in": "LibTmux.FSharp.Server.newSession"
+        }
+      ]
+    },
+    {
+      "port": "fsharp",
+      "symbol": "LibTmux.FSharp.Server.newOwnedSession",
+      "command": "list-panes",
+      "scope": "session",
+      "via": {
+        "port": "csharp",
+        "symbol": "LibTmux.Session.GetPanesAsync"
+      },
+      "evidence": [
+        {
+          "at": "src/LibTmux.FSharp/Hierarchy.fs",
+          "has": [
+            "session.GetPanesAsync("
+          ],
+          "within": "populateSession"
+        },
+        {
+          "at": "src/LibTmux.FSharp/Hierarchy.fs",
+          "has": [
+            "SpecMapping.populateSession cancellationToken spec scope.Value"
+          ],
+          "in": "LibTmux.FSharp.Server.newOwnedSession"
+        }
+      ]
+    },
+    {
+      "port": "fsharp",
+      "symbol": "LibTmux.FSharp.Server.newOwnedSession",
+      "command": "list-panes",
+      "scope": "window",
+      "via": {
+        "port": "csharp",
+        "symbol": "LibTmux.Window.GetPanesAsync"
+      },
+      "evidence": [
+        {
+          "at": "src/LibTmux.FSharp/Hierarchy.fs",
+          "has": [
+            "created.GetPanesAsync("
+          ],
+          "within": "populateSession"
+        },
+        {
+          "at": "src/LibTmux.FSharp/Hierarchy.fs",
+          "has": [
+            "SpecMapping.populateSession cancellationToken spec scope.Value"
+          ],
+          "in": "LibTmux.FSharp.Server.newOwnedSession"
+        }
+      ]
+    },
+    {
+      "port": "fsharp",
+      "symbol": "LibTmux.FSharp.Server.newOwnedSession",
+      "command": "new-window",
+      "scope": null,
+      "via": {
+        "port": "csharp",
+        "symbol": "LibTmux.Session.CreateWindowAsync"
+      },
+      "evidence": [
+        {
+          "at": "src/LibTmux.FSharp/Hierarchy.fs",
+          "has": [
+            "session.CreateWindowAsync("
+          ],
+          "within": "populateSession"
+        },
+        {
+          "at": "src/LibTmux.FSharp/Hierarchy.fs",
+          "has": [
+            "SpecMapping.populateSession cancellationToken spec scope.Value"
+          ],
+          "in": "LibTmux.FSharp.Server.newOwnedSession"
         }
       ]
     },
@@ -21209,7 +21383,7 @@
     },
     {
       "port": "fsharp",
-      "symbol": "LibTmux.FSharp.Session.newWindowFromSpec",
+      "symbol": "LibTmux.FSharp.Session.newWindowWith",
       "command": "list-panes",
       "scope": "window",
       "when": "the spec has splits",
@@ -21224,14 +21398,14 @@
           "has": [
             "created.GetPanesAsync("
           ],
-          "in": "LibTmux.FSharp.Session.newWindowFromSpec"
+          "in": "LibTmux.FSharp.Session.newWindowWith"
         },
         {
           "at": "src/LibTmux.FSharp/Hierarchy.fs",
           "has": [
             "if spec.Splits.IsEmpty then"
           ],
-          "in": "LibTmux.FSharp.Session.newWindowFromSpec"
+          "in": "LibTmux.FSharp.Session.newWindowWith"
         }
       ]
     },
@@ -25783,21 +25957,21 @@
       "scope": null,
       "evidence": [
         {
-          "at": "src/entities.cpp",
+          "at": "src/pane.cpp",
           "has": [
             "\"if-shell\", \"-F\", \"-t\", target"
           ],
           "within": "break_out_unnamed"
         },
         {
-          "at": "src/entities.cpp",
+          "at": "src/pane.cpp",
           "has": [
             "executor->run(command"
           ],
           "within": "break_out_unnamed"
         },
         {
-          "at": "src/entities.cpp",
+          "at": "src/pane.cpp",
           "has": [
             "break_out_unnamed(*this"
           ],
@@ -26445,13 +26619,13 @@
       "scope": null,
       "evidence": [
         {
-          "at": "src/connection.cpp",
+          "at": "src/connection_spawn.cpp",
           "has": [
             "\"attach-session\""
           ]
         },
         {
-          "at": "src/connection.cpp",
+          "at": "src/connection_spawn.cpp",
           "has": [
             "::posix_spawnp("
           ]
@@ -30748,28 +30922,28 @@
       "when": "the window has several panes",
       "evidence": [
         {
-          "at": "src/entities.cpp",
+          "at": "src/pane.cpp",
           "has": [
             "executor->run(command"
           ],
           "within": "break_out_unnamed"
         },
         {
-          "at": "src/entities.cpp",
+          "at": "src/pane.cpp",
           "has": [
             "\"if-shell\", \"-F\", \"-t\", target"
           ],
           "within": "break_out_unnamed"
         },
         {
-          "at": "src/entities.cpp",
+          "at": "src/pane.cpp",
           "has": [
             "break-pane -d -s"
           ],
           "within": "break_out_unnamed"
         },
         {
-          "at": "src/entities.cpp",
+          "at": "src/pane.cpp",
           "has": [
             "break_out_unnamed(*this"
           ],
@@ -30785,27 +30959,27 @@
       "when": "named, and the window has one pane",
       "evidence": [
         {
-          "at": "src/entities.cpp",
+          "at": "src/pane.cpp",
           "has": [
             "executor->run(command"
           ],
           "within": "break_out_named"
         },
         {
-          "at": "src/entities.cpp",
+          "at": "src/pane.cpp",
           "has": [
             "\"if-shell\", \"-F\", \"-t\", target"
           ],
           "within": "break_out_named"
         },
         {
-          "at": "src/entities.cpp",
+          "at": "src/pane.cpp",
           "has": [
             "rename-window -t"
           ]
         },
         {
-          "at": "src/entities.cpp",
+          "at": "src/pane.cpp",
           "has": [
             "break_out_named(*this"
           ],
@@ -30821,34 +30995,210 @@
       "when": "the window has one pane",
       "evidence": [
         {
-          "at": "src/entities.cpp",
+          "at": "src/pane.cpp",
           "has": [
             "executor->run(command"
           ],
           "within": "break_out_unnamed"
         },
         {
-          "at": "src/entities.cpp",
+          "at": "src/pane.cpp",
           "has": [
             "\"if-shell\", \"-F\", \"-t\", target"
           ],
           "within": "break_out_unnamed"
         },
         {
-          "at": "src/entities.cpp",
+          "at": "src/pane.cpp",
           "has": [
             "display-message -p -t"
           ],
           "within": "break_out_unnamed"
         },
         {
-          "at": "src/entities.cpp",
+          "at": "src/pane.cpp",
           "has": [
             "break_out_unnamed(*this"
           ],
           "in": "libtmux::Pane::break_out"
         }
       ]
+    },
+    {
+      "port": "cxx",
+      "symbol": "libtmux::ServerKeys::bind",
+      "command": "bind-key",
+      "scope": null,
+      "evidence": [
+        {
+          "at": "src/server_handles.cpp",
+          "has": [
+            "return applied(run_with_policy(backend, argv));"
+          ],
+          "within": "bind_key_impl"
+        },
+        {
+          "at": "src/server_handles.cpp",
+          "has": [
+            "std::vector<std::string> argv{\"bind-key\"};"
+          ],
+          "within": "bind_key_impl"
+        },
+        {
+          "at": "src/server_handles.cpp:210",
+          "has": [
+            "bind_key_impl(backend_, table, key, command, options)"
+          ],
+          "within": "bind"
+        },
+        {
+          "at": "include/libtmux/server.hpp",
+          "has": [
+            "return bind(table, key, std::span<const std::string_view>{command}, options);"
+          ],
+          "in": "libtmux::ServerKeys::bind"
+        }
+      ]
+    },
+    {
+      "port": "cxx",
+      "symbol": "libtmux::ServerGuard::kill_now",
+      "command": "kill-server",
+      "scope": null,
+      "evidence": [
+        {
+          "at": "src/server.cpp",
+          "has": [
+            "return applied(run({\"kill-server\"}));"
+          ],
+          "within": "kill"
+        },
+        {
+          "at": "include/libtmux/server.hpp",
+          "has": [
+            "return taken->kill();"
+          ],
+          "in": "libtmux::ServerGuard::kill_now"
+        }
+      ]
+    },
+    {
+      "port": "cxx",
+      "symbol": "libtmux::Server::sessions",
+      "command": "list-sessions",
+      "scope": null,
+      "why": "Server::sessions is defined in src/server.cpp. The header also defines ServerSnapshot::sessions inline, so the scan does not tie the declaration to that definition.",
+      "evidence": [
+        {
+          "at": "src/server.cpp",
+          "has": [
+            "return detail::list_entities<Session>(backend_, {\"list-sessions\"});"
+          ]
+        },
+        {
+          "at": "include/libtmux/server.hpp",
+          "has": [
+            "[[nodiscard]] expected<std::vector<Session>, CommandFailure> sessions() const;"
+          ],
+          "in": "libtmux::Server::sessions"
+        }
+      ]
+    },
+    {
+      "port": "cxx",
+      "symbol": "libtmux::Server::windows",
+      "command": "list-windows",
+      "scope": "server",
+      "why": "Server::windows is defined in src/server.cpp. The header also defines ServerSnapshot::windows inline, so the scan does not tie the declaration to that definition.",
+      "evidence": [
+        {
+          "at": "src/server.cpp",
+          "has": [
+            "return detail::list_entities<Window>(backend_, {\"list-windows\", \"-a\"});"
+          ]
+        },
+        {
+          "at": "include/libtmux/server.hpp",
+          "has": [
+            "[[nodiscard]] expected<std::vector<Window>, CommandFailure> windows() const;"
+          ],
+          "in": "libtmux::Server::windows"
+        }
+      ]
+    },
+    {
+      "port": "cxx",
+      "symbol": "libtmux::Server::panes",
+      "command": "list-panes",
+      "scope": "server",
+      "why": "Server::panes is defined in src/server.cpp. The header also defines ServerSnapshot::panes inline, so the scan does not tie the declaration to that definition.",
+      "evidence": [
+        {
+          "at": "src/server.cpp",
+          "has": [
+            "return detail::list_entities<Pane>(backend_, {\"list-panes\", \"-a\"});"
+          ]
+        },
+        {
+          "at": "include/libtmux/server.hpp",
+          "has": [
+            "[[nodiscard]] expected<std::vector<Pane>, CommandFailure> panes() const;"
+          ],
+          "in": "libtmux::Server::panes"
+        }
+      ]
+    },
+    {
+      "port": "cxx",
+      "symbol": "libtmux::ServerOptions::server",
+      "command": "show-options",
+      "scope": null,
+      "why": "ServerOptions::server is defined in src/server_handles.cpp. The header also defines ServerGuard::server inline, so the scan does not tie the declaration to that definition.",
+      "evidence": [
+        {
+          "at": "src/server_handles.cpp",
+          "has": [
+            "return show_options_table(backend_, {\"show-options\", \"-s\"}, {});"
+          ]
+        },
+        {
+          "at": "include/libtmux/server.hpp",
+          "has": [
+            "[[nodiscard]] expected<std::vector<OptionEntry>, CommandFailure> server() const;"
+          ],
+          "in": "libtmux::ServerOptions::server"
+        }
+      ]
+    },
+    {
+      "port": "cxx",
+      "symbol": "libtmux::Server::control_with_options",
+      "command": "list-sessions",
+      "scope": null,
+      "when": "the session name holds a dot or colon",
+      "evidence": [
+        {
+          "at": "src/server.cpp",
+          "has": [
+            "return detail::list_entities<Session>(backend_, {\"list-sessions\"});"
+          ]
+        },
+        {
+          "at": "src/server.cpp",
+          "has": [
+            "if (target.find_first_of(\".:\") != std::string::npos) {"
+          ],
+          "within": "control_with_options"
+        },
+        {
+          "at": "src/server.cpp",
+          "has": [
+            "if (const auto owned = sessions(); owned.has_value()) {"
+          ],
+          "in": "libtmux::Server::control_with_options"
+        }
+      ],
+      "incidental": true
     },
     {
       "port": "ruby",

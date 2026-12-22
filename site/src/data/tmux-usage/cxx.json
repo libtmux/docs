@@ -94,14 +94,14 @@
   ],
   "port": "cxx",
   "repo": "libtmux/libtmux-cxx",
-  "revision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
+  "revision": "c24483697c34613dfd66ddb390aabdca12366807",
   "schemaVersion": 1,
   "symbols": {
     "libtmux::Buffer::contents": [
       {
         "command": "show-buffer",
         "evidence": [
-          "src/entities.cpp:1715"
+          "src/entities.cpp:131"
         ],
         "scope": null
       }
@@ -110,7 +110,7 @@
       {
         "command": "delete-buffer",
         "evidence": [
-          "src/entities.cpp:1734"
+          "src/entities.cpp:150"
         ],
         "scope": null
       }
@@ -119,7 +119,7 @@
       {
         "command": "detach-client",
         "evidence": [
-          "src/entities.cpp:1766"
+          "src/entities.cpp:182"
         ],
         "scope": null
       }
@@ -128,7 +128,7 @@
       {
         "command": "refresh-client",
         "evidence": [
-          "src/entities.cpp:1774"
+          "src/entities.cpp:190"
         ],
         "scope": null
       }
@@ -137,7 +137,7 @@
       {
         "command": "display-message",
         "evidence": [
-          "src/entities.cpp:1744"
+          "src/entities.cpp:160"
         ],
         "scope": null
       }
@@ -146,7 +146,7 @@
       {
         "command": "switch-client",
         "evidence": [
-          "src/entities.cpp:1758"
+          "src/entities.cpp:174"
         ],
         "scope": null
       }
@@ -155,9 +155,9 @@
       {
         "command": "attach-session",
         "evidence": [
-          "src/connection.cpp:363",
-          "src/connection.cpp:372",
-          "src/connection.cpp:1076"
+          "src/connection_spawn.cpp:344",
+          "src/connection_spawn.cpp:353",
+          "src/connection.cpp:630"
         ],
         "reviewed": true,
         "scope": null
@@ -165,8 +165,8 @@
       {
         "command": "refresh-client",
         "evidence": [
-          "src/connection.cpp:1145",
-          "src/connection.cpp:1124"
+          "src/connection.cpp:699",
+          "src/connection.cpp:678"
         ],
         "reviewed": true,
         "scope": null
@@ -176,8 +176,8 @@
       {
         "command": "refresh-client",
         "evidence": [
-          "src/connection.cpp:1331",
-          "src/connection.cpp:1324"
+          "src/connection.cpp:885",
+          "src/connection.cpp:878"
         ],
         "reviewed": true,
         "scope": null
@@ -187,10 +187,10 @@
       {
         "command": "break-pane",
         "evidence": [
-          "src/entities.cpp:1348",
-          "src/entities.cpp:1346",
-          "src/entities.cpp:1336",
-          "src/entities.cpp:1518"
+          "src/pane.cpp:515",
+          "src/pane.cpp:513",
+          "src/pane.cpp:502",
+          "src/pane.cpp:685"
         ],
         "reviewed": true,
         "scope": null,
@@ -199,10 +199,10 @@
       {
         "command": "display-message",
         "evidence": [
-          "src/entities.cpp:1348",
-          "src/entities.cpp:1346",
-          "src/entities.cpp:1338",
-          "src/entities.cpp:1518"
+          "src/pane.cpp:515",
+          "src/pane.cpp:513",
+          "src/pane.cpp:505",
+          "src/pane.cpp:685"
         ],
         "reviewed": true,
         "scope": null,
@@ -211,9 +211,9 @@
       {
         "command": "if-shell",
         "evidence": [
-          "src/entities.cpp:1346",
-          "src/entities.cpp:1348",
-          "src/entities.cpp:1518"
+          "src/pane.cpp:513",
+          "src/pane.cpp:515",
+          "src/pane.cpp:685"
         ],
         "reviewed": true,
         "scope": null
@@ -221,10 +221,10 @@
       {
         "command": "rename-window",
         "evidence": [
-          "src/entities.cpp:1432",
-          "src/entities.cpp:1430",
-          "src/entities.cpp:1425",
-          "src/entities.cpp:1519"
+          "src/pane.cpp:599",
+          "src/pane.cpp:597",
+          "src/pane.cpp:592",
+          "src/pane.cpp:686"
         ],
         "reviewed": true,
         "scope": null,
@@ -235,7 +235,7 @@
       {
         "command": "capture-pane",
         "evidence": [
-          "src/entities.cpp:1246"
+          "src/pane.cpp:412"
         ],
         "scope": null
       }
@@ -244,7 +244,7 @@
       {
         "command": "clear-history",
         "evidence": [
-          "src/entities.cpp:1616"
+          "src/pane.cpp:779"
         ],
         "scope": null
       }
@@ -253,7 +253,7 @@
       {
         "command": "copy-mode",
         "evidence": [
-          "src/entities.cpp:1539"
+          "src/pane.cpp:706"
         ],
         "scope": null
       }
@@ -262,7 +262,7 @@
       {
         "command": "join-pane",
         "evidence": [
-          "src/entities.cpp:1530"
+          "src/pane.cpp:697"
         ],
         "scope": null
       }
@@ -271,7 +271,7 @@
       {
         "command": "kill-pane",
         "evidence": [
-          "src/entities.cpp:1647"
+          "src/pane.cpp:811"
         ],
         "scope": null
       }
@@ -280,7 +280,7 @@
       {
         "command": "send-keys",
         "evidence": [
-          "src/entities.cpp:1549"
+          "src/pane.cpp:716"
         ],
         "scope": null
       }
@@ -289,7 +289,7 @@
       {
         "command": "show-options",
         "evidence": [
-          "src/entities.cpp:1669"
+          "src/pane.cpp:834"
         ],
         "scope": null
       }
@@ -298,7 +298,7 @@
       {
         "command": "show-options",
         "evidence": [
-          "src/entities.cpp:1660"
+          "src/pane.cpp:825"
         ],
         "scope": null
       }
@@ -307,7 +307,7 @@
       {
         "command": "paste-buffer",
         "evidence": [
-          "src/entities.cpp:1707"
+          "src/pane.cpp:874"
         ],
         "scope": null
       }
@@ -316,7 +316,7 @@
       {
         "command": "pipe-pane",
         "evidence": [
-          "src/entities.cpp:1566"
+          "src/pane.cpp:733"
         ],
         "scope": null
       }
@@ -325,7 +325,7 @@
       {
         "command": "respawn-pane",
         "evidence": [
-          "src/entities.cpp:1608"
+          "src/pane.cpp:771"
         ],
         "scope": null
       }
@@ -334,7 +334,7 @@
       {
         "command": "select-pane",
         "evidence": [
-          "src/entities.cpp:1624"
+          "src/pane.cpp:787"
         ],
         "scope": null
       }
@@ -343,7 +343,7 @@
       {
         "command": "send-keys",
         "evidence": [
-          "src/entities.cpp:1172"
+          "src/pane.cpp:336"
         ],
         "scope": null
       }
@@ -352,7 +352,7 @@
       {
         "command": "send-keys",
         "evidence": [
-          "src/entities.cpp:1158"
+          "src/pane.cpp:322"
         ],
         "scope": null
       }
@@ -361,7 +361,7 @@
       {
         "command": "send-keys",
         "evidence": [
-          "src/entities.cpp:1140"
+          "src/pane.cpp:304"
         ],
         "scope": null
       }
@@ -370,7 +370,7 @@
       {
         "command": "resize-pane",
         "evidence": [
-          "src/entities.cpp:1275"
+          "src/pane.cpp:441"
         ],
         "scope": null
       }
@@ -379,7 +379,7 @@
       {
         "command": "set-option",
         "evidence": [
-          "src/entities.cpp:1680"
+          "src/pane.cpp:845"
         ],
         "scope": null
       }
@@ -388,7 +388,7 @@
       {
         "command": "select-pane",
         "evidence": [
-          "src/entities.cpp:1588"
+          "src/pane.cpp:755"
         ],
         "scope": null
       }
@@ -397,7 +397,7 @@
       {
         "command": "resize-pane",
         "evidence": [
-          "src/entities.cpp:1263"
+          "src/pane.cpp:429"
         ],
         "scope": null
       }
@@ -406,7 +406,7 @@
       {
         "command": "display-message",
         "evidence": [
-          "src/entities.cpp:1634"
+          "src/pane.cpp:797"
         ],
         "scope": null
       }
@@ -415,7 +415,7 @@
       {
         "command": "split-window",
         "evidence": [
-          "src/entities.cpp:1211"
+          "src/pane.cpp:375"
         ],
         "scope": null
       }
@@ -424,7 +424,7 @@
       {
         "command": "pipe-pane",
         "evidence": [
-          "src/entities.cpp:1574"
+          "src/pane.cpp:741"
         ],
         "scope": null
       }
@@ -433,7 +433,7 @@
       {
         "command": "swap-pane",
         "evidence": [
-          "src/entities.cpp:1295"
+          "src/pane.cpp:461"
         ],
         "scope": null
       }
@@ -442,7 +442,7 @@
       {
         "command": "resize-pane",
         "evidence": [
-          "src/entities.cpp:1283"
+          "src/pane.cpp:449"
         ],
         "scope": null
       }
@@ -451,25 +451,7 @@
       {
         "command": "set-option",
         "evidence": [
-          "src/entities.cpp:1689"
-        ],
-        "scope": null
-      }
-    ],
-    "libtmux::Server::bind_key": [
-      {
-        "command": "bind-key",
-        "evidence": [
-          "src/server.cpp:1385"
-        ],
-        "scope": null
-      }
-    ],
-    "libtmux::Server::buffers": [
-      {
-        "command": "list-buffers",
-        "evidence": [
-          "src/server.cpp:1238"
+          "src/pane.cpp:854"
         ],
         "scope": null
       }
@@ -478,16 +460,7 @@
       {
         "command": "list-sessions",
         "evidence": [
-          "src/server.cpp:1009"
-        ],
-        "scope": null
-      }
-    ],
-    "libtmux::Server::check_file": [
-      {
-        "command": "source-file",
-        "evidence": [
-          "src/server.cpp:1440"
+          "src/server.cpp:1070"
         ],
         "scope": null
       }
@@ -496,7 +469,7 @@
       {
         "command": "list-clients",
         "evidence": [
-          "src/server.cpp:1179"
+          "src/server.cpp:1242"
         ],
         "scope": null
       }
@@ -505,52 +478,30 @@
       {
         "command": "list-commands",
         "evidence": [
-          "src/server.cpp:1231"
+          "src/server.cpp:1294"
         ],
         "scope": null
       }
     ],
-    "libtmux::Server::environment": [
+    "libtmux::Server::control_with_options": [
       {
-        "command": "show-environment",
+        "command": "list-sessions",
         "evidence": [
-          "src/server.cpp:1676"
+          "src/server.cpp:1178",
+          "src/server.cpp:944",
+          "src/server.cpp:945"
         ],
-        "scope": null
+        "incidental": true,
+        "reviewed": true,
+        "scope": null,
+        "when": "the session name holds a dot or colon"
       }
     ],
     "libtmux::Server::expand": [
       {
         "command": "display-message",
         "evidence": [
-          "src/server.cpp:1449"
-        ],
-        "scope": null
-      }
-    ],
-    "libtmux::Server::global_hooks": [
-      {
-        "command": "show-hooks",
-        "evidence": [
-          "src/server.cpp:1662"
-        ],
-        "scope": null
-      }
-    ],
-    "libtmux::Server::global_options": [
-      {
-        "command": "show-options",
-        "evidence": [
-          "src/server.cpp:1637"
-        ],
-        "scope": null
-      }
-    ],
-    "libtmux::Server::hooks": [
-      {
-        "command": "show-hooks",
-        "evidence": [
-          "src/server.cpp:1655"
+          "src/server.cpp:1323"
         ],
         "scope": null
       }
@@ -559,16 +510,7 @@
       {
         "command": "kill-server",
         "evidence": [
-          "src/server.cpp:1108"
-        ],
-        "scope": null
-      }
-    ],
-    "libtmux::Server::load_buffer": [
-      {
-        "command": "load-buffer",
-        "evidence": [
-          "src/server.cpp:1252"
+          "src/server.cpp:1169"
         ],
         "scope": null
       }
@@ -577,16 +519,7 @@
       {
         "command": "new-session",
         "evidence": [
-          "src/server.cpp:1603"
-        ],
-        "scope": null
-      }
-    ],
-    "libtmux::Server::options": [
-      {
-        "command": "show-options",
-        "evidence": [
-          "src/server.cpp:1613"
+          "src/server.cpp:1487"
         ],
         "scope": null
       }
@@ -595,43 +528,18 @@
       {
         "command": "list-panes",
         "evidence": [
-          "src/server.cpp:1171"
+          "src/server.cpp:1234",
+          "include/libtmux/server.hpp:568"
         ],
+        "reviewed": true,
         "scope": "server"
-      }
-    ],
-    "libtmux::Server::remove_environment": [
-      {
-        "command": "set-environment",
-        "evidence": [
-          "src/server.cpp:1722"
-        ],
-        "scope": null
       }
     ],
     "libtmux::Server::run_shell": [
       {
         "command": "run-shell",
         "evidence": [
-          "src/server.cpp:1419"
-        ],
-        "scope": null
-      }
-    ],
-    "libtmux::Server::save_buffer": [
-      {
-        "command": "save-buffer",
-        "evidence": [
-          "src/server.cpp:1323"
-        ],
-        "scope": null
-      }
-    ],
-    "libtmux::Server::server_options": [
-      {
-        "command": "show-options",
-        "evidence": [
-          "src/server.cpp:1620"
+          "src/server.cpp:1314"
         ],
         "scope": null
       }
@@ -640,53 +548,10 @@
       {
         "command": "list-sessions",
         "evidence": [
-          "src/server.cpp:1117"
+          "src/server.cpp:1178",
+          "include/libtmux/server.hpp:563"
         ],
-        "scope": null
-      }
-    ],
-    "libtmux::Server::set_buffer": [
-      {
-        "command": "set-buffer",
-        "evidence": [
-          "src/server.cpp:1478"
-        ],
-        "scope": null
-      }
-    ],
-    "libtmux::Server::set_environment": [
-      {
-        "command": "set-environment",
-        "evidence": [
-          "src/server.cpp:1714"
-        ],
-        "scope": null
-      }
-    ],
-    "libtmux::Server::set_global_hook": [
-      {
-        "command": "set-hook",
-        "evidence": [
-          "src/server.cpp:1672"
-        ],
-        "scope": null
-      }
-    ],
-    "libtmux::Server::set_global_option": [
-      {
-        "command": "set-option",
-        "evidence": [
-          "src/server.cpp:1647"
-        ],
-        "scope": null
-      }
-    ],
-    "libtmux::Server::set_server_option": [
-      {
-        "command": "set-option",
-        "evidence": [
-          "src/server.cpp:1630"
-        ],
+        "reviewed": true,
         "scope": null
       }
     ],
@@ -694,7 +559,7 @@
       {
         "command": "display-message",
         "evidence": [
-          "src/server.cpp:1462"
+          "src/server.cpp:1336"
         ],
         "scope": null
       }
@@ -703,36 +568,35 @@
       {
         "command": "wait-for",
         "evidence": [
-          "src/server.cpp:1224"
+          "src/server.cpp:1287"
         ],
         "scope": null
       }
     ],
-    "libtmux::Server::source_file": [
+    "libtmux::Server::snapshot": [
       {
-        "command": "source-file",
+        "command": "list-panes",
         "evidence": [
-          "src/server.cpp:1427"
+          "src/server.cpp:1234",
+          "src/server_handles.cpp:402"
+        ],
+        "scope": "server"
+      },
+      {
+        "command": "list-sessions",
+        "evidence": [
+          "src/server.cpp:1178",
+          "src/server_handles.cpp:394"
         ],
         "scope": null
-      }
-    ],
-    "libtmux::Server::unbind_key": [
+      },
       {
-        "command": "unbind-key",
+        "command": "list-windows",
         "evidence": [
-          "src/server.cpp:1399"
+          "src/server.cpp:1206",
+          "src/server_handles.cpp:398"
         ],
-        "scope": null
-      }
-    ],
-    "libtmux::Server::unset_environment": [
-      {
-        "command": "set-environment",
-        "evidence": [
-          "src/server.cpp:1718"
-        ],
-        "scope": null
+        "scope": "server"
       }
     ],
     "libtmux::Server::validate_layouts": [
@@ -740,10 +604,10 @@
         "command": "run-shell",
         "evidence": [
           "src/support_versions.cpp:236",
-          "src/backend.cpp:1022",
+          "src/backend.cpp:1024",
           "src/layout.cpp:418",
           "src/layout.cpp:413",
-          "src/server.cpp:985"
+          "src/server.cpp:1046"
         ],
         "reviewed": true,
         "scope": null,
@@ -754,7 +618,7 @@
       {
         "command": "wait-for",
         "evidence": [
-          "src/server.cpp:1198"
+          "src/server.cpp:1261"
         ],
         "scope": null
       }
@@ -763,7 +627,7 @@
       {
         "command": "display-message",
         "evidence": [
-          "src/wait.cpp:598"
+          "src/wait.cpp:627"
         ],
         "scope": null
       }
@@ -772,16 +636,215 @@
       {
         "command": "list-windows",
         "evidence": [
-          "src/server.cpp:1144"
+          "src/server.cpp:1206",
+          "include/libtmux/server.hpp:567"
         ],
+        "reviewed": true,
         "scope": "server"
+      }
+    ],
+    "libtmux::ServerBuffers::list": [
+      {
+        "command": "list-buffers",
+        "evidence": [
+          "src/server_handles.cpp:51"
+        ],
+        "scope": null
+      }
+    ],
+    "libtmux::ServerBuffers::load": [
+      {
+        "command": "load-buffer",
+        "evidence": [
+          "src/server_handles.cpp:65"
+        ],
+        "scope": null
+      }
+    ],
+    "libtmux::ServerBuffers::save": [
+      {
+        "command": "save-buffer",
+        "evidence": [
+          "src/server_handles.cpp:137"
+        ],
+        "scope": null
+      }
+    ],
+    "libtmux::ServerBuffers::set": [
+      {
+        "command": "set-buffer",
+        "evidence": [
+          "src/server_handles.cpp:270"
+        ],
+        "scope": null
+      }
+    ],
+    "libtmux::ServerEnvironment::list": [
+      {
+        "command": "show-environment",
+        "evidence": [
+          "src/server_handles.cpp:342"
+        ],
+        "scope": null
+      }
+    ],
+    "libtmux::ServerEnvironment::remove": [
+      {
+        "command": "set-environment",
+        "evidence": [
+          "src/server_handles.cpp:389"
+        ],
+        "scope": null
+      }
+    ],
+    "libtmux::ServerEnvironment::set": [
+      {
+        "command": "set-environment",
+        "evidence": [
+          "src/server_handles.cpp:379"
+        ],
+        "scope": null
+      }
+    ],
+    "libtmux::ServerEnvironment::unset": [
+      {
+        "command": "set-environment",
+        "evidence": [
+          "src/server_handles.cpp:384"
+        ],
+        "scope": null
+      }
+    ],
+    "libtmux::ServerGuard::kill_now": [
+      {
+        "command": "kill-server",
+        "evidence": [
+          "src/server.cpp:1169",
+          "include/libtmux/server.hpp:753"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "libtmux::ServerKeys::bind": [
+      {
+        "command": "bind-key",
+        "evidence": [
+          "src/server_handles.cpp:201",
+          "src/server_handles.cpp:189",
+          "src/server_handles.cpp:210",
+          "include/libtmux/server.hpp:135"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "libtmux::ServerKeys::unbind": [
+      {
+        "command": "unbind-key",
+        "evidence": [
+          "src/server_handles.cpp:231"
+        ],
+        "scope": null
+      }
+    ],
+    "libtmux::ServerOptions::check_file": [
+      {
+        "command": "source-file",
+        "evidence": [
+          "src/server_handles.cpp:253"
+        ],
+        "scope": null
+      }
+    ],
+    "libtmux::ServerOptions::global": [
+      {
+        "command": "show-options",
+        "evidence": [
+          "src/server_handles.cpp:302"
+        ],
+        "scope": null
+      }
+    ],
+    "libtmux::ServerOptions::global_hooks": [
+      {
+        "command": "show-hooks",
+        "evidence": [
+          "src/server_handles.cpp:327"
+        ],
+        "scope": null
+      }
+    ],
+    "libtmux::ServerOptions::hooks": [
+      {
+        "command": "show-hooks",
+        "evidence": [
+          "src/server_handles.cpp:320"
+        ],
+        "scope": null
+      }
+    ],
+    "libtmux::ServerOptions::list": [
+      {
+        "command": "show-options",
+        "evidence": [
+          "src/server_handles.cpp:278"
+        ],
+        "scope": null
+      }
+    ],
+    "libtmux::ServerOptions::server": [
+      {
+        "command": "show-options",
+        "evidence": [
+          "src/server_handles.cpp:285",
+          "include/libtmux/server.hpp:186"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "libtmux::ServerOptions::set_global": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "src/server_handles.cpp:312"
+        ],
+        "scope": null
+      }
+    ],
+    "libtmux::ServerOptions::set_global_hook": [
+      {
+        "command": "set-hook",
+        "evidence": [
+          "src/server_handles.cpp:337"
+        ],
+        "scope": null
+      }
+    ],
+    "libtmux::ServerOptions::set_server": [
+      {
+        "command": "set-option",
+        "evidence": [
+          "src/server_handles.cpp:295"
+        ],
+        "scope": null
+      }
+    ],
+    "libtmux::ServerOptions::source_file": [
+      {
+        "command": "source-file",
+        "evidence": [
+          "src/server_handles.cpp:239"
+        ],
+        "scope": null
       }
     ],
     "libtmux::Session::detach_clients": [
       {
         "command": "detach-client",
         "evidence": [
-          "src/entities.cpp:495"
+          "src/session.cpp:266"
         ],
         "scope": null
       }
@@ -790,7 +853,7 @@
       {
         "command": "show-hooks",
         "evidence": [
-          "src/entities.cpp:503"
+          "src/session.cpp:274"
         ],
         "scope": null
       }
@@ -799,7 +862,7 @@
       {
         "command": "kill-session",
         "evidence": [
-          "src/entities.cpp:416"
+          "src/session.cpp:184"
         ],
         "scope": null
       }
@@ -808,7 +871,7 @@
       {
         "command": "new-window",
         "evidence": [
-          "src/entities.cpp:384"
+          "src/session.cpp:151"
         ],
         "scope": null
       }
@@ -817,7 +880,7 @@
       {
         "command": "show-options",
         "evidence": [
-          "src/entities.cpp:438"
+          "src/session.cpp:207"
         ],
         "scope": null
       }
@@ -826,7 +889,7 @@
       {
         "command": "show-options",
         "evidence": [
-          "src/entities.cpp:429"
+          "src/session.cpp:198"
         ],
         "scope": null
       }
@@ -835,7 +898,7 @@
       {
         "command": "list-panes",
         "evidence": [
-          "src/entities.cpp:269"
+          "src/session.cpp:48"
         ],
         "scope": "session"
       }
@@ -844,7 +907,7 @@
       {
         "command": "rename-session",
         "evidence": [
-          "src/entities.cpp:407"
+          "src/session.cpp:175"
         ],
         "scope": null
       }
@@ -853,7 +916,7 @@
       {
         "command": "last-window",
         "evidence": [
-          "src/entities.cpp:336"
+          "src/session.cpp:102"
         ],
         "scope": null
       }
@@ -862,7 +925,7 @@
       {
         "command": "next-window",
         "evidence": [
-          "src/entities.cpp:319"
+          "src/session.cpp:85"
         ],
         "scope": null
       }
@@ -871,7 +934,7 @@
       {
         "command": "previous-window",
         "evidence": [
-          "src/entities.cpp:327"
+          "src/session.cpp:93"
         ],
         "scope": null
       }
@@ -880,7 +943,7 @@
       {
         "command": "set-hook",
         "evidence": [
-          "src/entities.cpp:516"
+          "src/session.cpp:287"
         ],
         "scope": null
       }
@@ -889,7 +952,7 @@
       {
         "command": "set-option",
         "evidence": [
-          "src/entities.cpp:450"
+          "src/session.cpp:219"
         ],
         "scope": null
       }
@@ -898,7 +961,7 @@
       {
         "command": "display-message",
         "evidence": [
-          "src/entities.cpp:474"
+          "src/session.cpp:244"
         ],
         "scope": null
       }
@@ -907,7 +970,7 @@
       {
         "command": "set-option",
         "evidence": [
-          "src/entities.cpp:459"
+          "src/session.cpp:228"
         ],
         "scope": null
       }
@@ -916,7 +979,7 @@
       {
         "command": "list-windows",
         "evidence": [
-          "src/entities.cpp:264"
+          "src/session.cpp:43"
         ],
         "scope": "session"
       }
@@ -925,7 +988,7 @@
       {
         "command": "kill-window",
         "evidence": [
-          "src/entities.cpp:718"
+          "src/window.cpp:227"
         ],
         "scope": null
       }
@@ -934,7 +997,7 @@
       {
         "command": "link-window",
         "evidence": [
-          "src/entities.cpp:796"
+          "src/window.cpp:304"
         ],
         "scope": null
       }
@@ -943,7 +1006,7 @@
       {
         "command": "move-window",
         "evidence": [
-          "src/entities.cpp:840"
+          "src/window.cpp:349"
         ],
         "scope": null
       }
@@ -952,7 +1015,7 @@
       {
         "command": "next-layout",
         "evidence": [
-          "src/entities.cpp:752"
+          "src/window.cpp:261"
         ],
         "scope": null
       }
@@ -961,7 +1024,7 @@
       {
         "command": "show-options",
         "evidence": [
-          "src/entities.cpp:862"
+          "src/window.cpp:372"
         ],
         "scope": null
       }
@@ -970,7 +1033,7 @@
       {
         "command": "show-options",
         "evidence": [
-          "src/entities.cpp:854"
+          "src/window.cpp:364"
         ],
         "scope": null
       }
@@ -979,7 +1042,7 @@
       {
         "command": "list-panes",
         "evidence": [
-          "src/entities.cpp:588"
+          "src/window.cpp:94"
         ],
         "scope": "window"
       }
@@ -988,7 +1051,7 @@
       {
         "command": "previous-layout",
         "evidence": [
-          "src/entities.cpp:760"
+          "src/window.cpp:269"
         ],
         "scope": null
       }
@@ -997,7 +1060,7 @@
       {
         "command": "rename-window",
         "evidence": [
-          "src/entities.cpp:679"
+          "src/window.cpp:187"
         ],
         "scope": null
       }
@@ -1006,7 +1069,7 @@
       {
         "command": "resize-window",
         "evidence": [
-          "src/entities.cpp:743"
+          "src/window.cpp:252"
         ],
         "scope": null
       }
@@ -1015,7 +1078,7 @@
       {
         "command": "rotate-window",
         "evidence": [
-          "src/entities.cpp:768"
+          "src/window.cpp:277"
         ],
         "scope": null
       }
@@ -1024,7 +1087,7 @@
       {
         "command": "select-window",
         "evidence": [
-          "src/entities.cpp:687"
+          "src/window.cpp:195"
         ],
         "scope": null
       }
@@ -1033,7 +1096,7 @@
       {
         "command": "select-pane",
         "evidence": [
-          "src/entities.cpp:776"
+          "src/window.cpp:285"
         ],
         "scope": null
       }
@@ -1042,7 +1105,7 @@
       {
         "command": "select-layout",
         "evidence": [
-          "src/entities.cpp:731"
+          "src/window.cpp:240"
         ],
         "scope": null
       }
@@ -1051,7 +1114,7 @@
       {
         "command": "set-option",
         "evidence": [
-          "src/entities.cpp:876"
+          "src/window.cpp:386"
         ],
         "scope": null
       }
@@ -1060,7 +1123,7 @@
       {
         "command": "display-message",
         "evidence": [
-          "src/entities.cpp:705"
+          "src/window.cpp:213"
         ],
         "scope": null
       }
@@ -1069,7 +1132,7 @@
       {
         "command": "split-window",
         "evidence": [
-          "src/entities.cpp:659"
+          "src/window.cpp:165"
         ],
         "scope": null
       }
@@ -1078,7 +1141,7 @@
       {
         "command": "swap-window",
         "evidence": [
-          "src/entities.cpp:817"
+          "src/window.cpp:326"
         ],
         "scope": null
       }
@@ -1087,7 +1150,7 @@
       {
         "command": "unlink-window",
         "evidence": [
-          "src/entities.cpp:806"
+          "src/window.cpp:315"
         ],
         "scope": null
       }
@@ -1096,7 +1159,7 @@
       {
         "command": "set-option",
         "evidence": [
-          "src/entities.cpp:884"
+          "src/window.cpp:394"
         ],
         "scope": null
       }

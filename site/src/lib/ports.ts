@@ -113,8 +113,6 @@ export interface InstallCommand extends InstallBlock {
   target: string
   /** Extra fragments required by the same installation method. */
   additionalBlocks?: readonly InstallBlock[]
-  /** Exact-version form for a selected historical documentation release. */
-  versionedCode?: string
   /** A caveat shown under the block. */
   note?: string
   /** How this command changes when the reader turns on a dependency cooldown. */
@@ -142,13 +140,12 @@ export interface InstallCooldown {
 }
 
 /** NuGet library forms shared by C# and F#, with each package's own version. */
-function nugetInstalls(packageName: string, projectFile: '.csproj' | '.fsproj', pinCli = false): readonly InstallCommand[] {
+function nugetInstalls(packageName: string, projectFile: '.csproj' | '.fsproj'): readonly InstallCommand[] {
   return [
     {
       label: '.NET CLI', target: 'Terminal', lang: 'console',
-      code: `dotnet package add ${packageName}${pinCli ? ' --version {version}' : ''}`,
-      versionedCode: `dotnet package add ${packageName} --version {version}`,
-      note: '.NET 10 SDK: run in your project directory. On .NET 8 or 9, use dotnet add package with the same arguments.',
+      code: `dotnet package add ${packageName} --version {version}`,
+      note: 'Run in your project directory with the .NET 10 SDK or later.',
     },
     {
       label: 'PMC', target: 'Package Manager Console', lang: 'powershell', code: `NuGet\\Install-Package ${packageName} -Version {version}`,
@@ -171,7 +168,7 @@ function nugetInstalls(packageName: string, projectFile: '.csproj' | '.fsproj', 
     },
     {
       label: 'Script & interactive', target: 'F# script', lang: 'fsharp', code: `#r "nuget: ${packageName}, {version}"`,
-      note: 'Use in an F# .fsx script, dotnet fsi, or a Polyglot Notebook with NuGet support, on .NET 8 or later. This is not a directive for an ordinary compiled project.',
+      note: 'Use in an F# .fsx script, dotnet fsi, or a Polyglot Notebook with NuGet support, on .NET 10 or later. This is not a directive for an ordinary compiled project.',
     },
     {
       label: 'File-based apps', target: 'app.cs', lang: 'csharp', code: `#:package ${packageName}@{version}`,
@@ -179,7 +176,7 @@ function nugetInstalls(packageName: string, projectFile: '.csproj' | '.fsproj', 
     },
     {
       label: 'Cake', target: 'build.cake', lang: 'csharp', code: `#addin nuget:?package=${packageName}&version={version}&loaddependencies=true`,
-      note: 'Use Cake.Tool 6 or later for a .cake script on .NET 8 or later, with Cake’s in-process NuGet client enabled. This loads the library and its dependencies; it has no Cake task aliases or executable tool. Cake Frosting projects use PackageReference.',
+      note: 'Use Cake.Tool 6 or later for a .cake script on .NET 10 or later, with Cake’s in-process NuGet client enabled. This loads the library and its dependencies; it has no Cake task aliases or executable tool. Cake Frosting projects use PackageReference.',
     },
   ]
 }
@@ -423,7 +420,7 @@ export interface Port {
    * that survive, which is what keeps a placeholder out of a copied prompt.
    */
   installForms: {
-    /** Unpinned, or version-pinned where the ecosystem always pins. */
+    /** A final release: unpinned, or pinned to `{version}` where the page names the release it installs. */
     release: InstallForm
     /** Names the prerelease explicitly, because these resolvers skip it otherwise. */
     prerelease: InstallForm
@@ -1364,11 +1361,11 @@ const CORE_PORTS: readonly Port[] = [
     registry: { name: 'NuGet', url: 'https://www.nuget.org/packages/LibTmux', icon: 'nuget' },
     initProject: { code: 'dotnet new console', lang: 'console' },
     installForms: {
-      release: { code: 'dotnet add package LibTmux', lang: 'console' },
-      // `--version` rather than `--prerelease`: the latter takes whatever is
-      // newest, which moves under a reader following a prompt that named a
+      // `--version` in both: an unpinned or `--prerelease` add takes whatever
+      // is newest, which moves under a reader following a prompt that named a
       // version.
-      prerelease: { code: 'dotnet add package LibTmux --version {version}', lang: 'console' },
+      release: { code: 'dotnet package add LibTmux --version {version}', lang: 'console' },
+      prerelease: { code: 'dotnet package add LibTmux --version {version}', lang: 'console' },
       git: { code: 'dotnet add reference ../libtmux-dotnet/src/LibTmux/LibTmux.csproj', lang: 'console' },
     },
     packages: [
@@ -1442,7 +1439,7 @@ const CORE_PORTS: readonly Port[] = [
 FetchContent_Declare(
   libtmux
   GIT_REPOSITORY https://github.com/libtmux/libtmux-cxx.git
-  GIT_TAG        v0.1.0-alpha.10
+  GIT_TAG        {tag}
 )
 FetchContent_MakeAvailable(libtmux)
 target_link_libraries(your_target PRIVATE libtmux::libtmux)`,
@@ -1736,10 +1733,10 @@ const WRAPPER_LIBRARIES: readonly WrapperLibrary[] = [
     sourceReferenceDirectory: 'docs/fsharp-reference/reference',
     packageName: 'LibTmux.FSharp',
     registry: { name: 'NuGet', url: 'https://www.nuget.org/packages/LibTmux.FSharp', icon: 'nuget' },
-    installs: nugetInstalls('LibTmux.FSharp', '.fsproj', true),
+    installs: nugetInstalls('LibTmux.FSharp', '.fsproj'),
     initProject: { code: 'dotnet new console --language F#', lang: 'console' },
     installForms: {
-      release: { code: 'dotnet package add LibTmux.FSharp', lang: 'console' },
+      release: { code: 'dotnet package add LibTmux.FSharp --version {version}', lang: 'console' },
       prerelease: { code: 'dotnet package add LibTmux.FSharp --version {version}', lang: 'console' },
       git: { code: 'dotnet add reference ../libtmux-dotnet/src/LibTmux.FSharp/LibTmux.FSharp.fsproj', lang: 'console' },
     },
@@ -2025,19 +2022,6 @@ export function referenceSegment(product: DocProduct | 'core'): string {
 /** Language APIs for workspace builders belong to implementation documentation. */
 export function productApiPath(product: DocProduct): string {
   return referenceSegment(product)
-}
-
-/**
- * The install command a port leads with.
- *
- * The first entry, by construction: the lists are written in the order a
- * reader of that language would try them, so the head of each is the one that
- * belongs in a card with room for a single line.
- */
-export function primaryInstall(port: Port): InstallCommand {
-  const first = port.installs[0]
-  if (!first) throw new Error(`ports.ts: ${port.slug} lists no install command`)
-  return first
 }
 
 /** Ports that get a per-version documentation tree. */

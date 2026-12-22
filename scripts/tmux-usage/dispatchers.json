@@ -12833,7 +12833,14 @@
           ],
           "reaches": [
             {
-              "at": "src/acquire.hpp:195",
+              "at": "src/acquire.hpp:222",
+              "has": [
+                "SnapshotFactory::take_in_session("
+              ],
+              "calls": "take_in_session"
+            },
+            {
+              "at": "src/acquire.hpp:62",
               "has": [
                 "Snapshot::take_in_session("
               ],
@@ -12890,31 +12897,31 @@
     },
     {
       "port": "cxx",
-      "name": "show",
+      "name": "show_options_table",
       "why": "Sends the argument list it is given to the server.",
       "evidence": [
         {
-          "at": "src/server.cpp",
+          "at": "src/server_internal.hpp",
           "has": [
-            "show"
+            "show_options_table"
           ],
           "reaches": [
             {
-              "at": "src/server.cpp",
+              "at": "src/server_internal.hpp",
               "has": [
-                "run(request)"
+                "run_with_policy(backend, request)"
               ],
-              "calls": "run",
-              "within": "show"
+              "calls": "run_with_policy",
+              "within": "show_options_table"
             },
             {
-              "at": "src/server.cpp",
+              "at": "src/server_internal.hpp",
               "has": [
-                "backend_->run("
+                "backend->run(command, policy.timeout, policy.output_limit)"
               ],
               "leads": "run",
               "why": "a virtual call: Backend::run is pure, and SubprocessBackend::run is the override that starts the process",
-              "within": "run"
+              "within": "run_with_policy"
             },
             {
               "at": "src/backend.cpp",
@@ -12954,7 +12961,69 @@
               ]
             }
           ],
-          "within": "show"
+          "within": "show_options_table"
+        }
+      ]
+    },
+    {
+      "port": "cxx",
+      "name": "run_with_policy",
+      "why": "Sends the argument list it is given to the server.",
+      "evidence": [
+        {
+          "at": "src/server_internal.hpp",
+          "has": [
+            "run_with_policy"
+          ],
+          "reaches": [
+            {
+              "at": "src/server_internal.hpp",
+              "has": [
+                "backend->run(command, policy.timeout, policy.output_limit)"
+              ],
+              "leads": "run",
+              "why": "a virtual call: Backend::run is pure, and SubprocessBackend::run is the override that starts the process",
+              "within": "run_with_policy"
+            },
+            {
+              "at": "src/backend.cpp",
+              "has": [
+                "run_scoped(command, std::nullopt, timeout, output_limit)"
+              ],
+              "calls": "run_scoped",
+              "within": "run"
+            },
+            {
+              "at": "src/backend.cpp",
+              "has": [
+                "run_process(request)"
+              ],
+              "calls": "run_process",
+              "on": "process.cpp",
+              "within": "run_scoped"
+            },
+            {
+              "at": "src/process.cpp",
+              "has": [
+                "run_process(request, {})"
+              ],
+              "calls": "run_process"
+            },
+            {
+              "at": "src/process.cpp",
+              "has": [
+                "PosixChild::launch(request)"
+              ],
+              "calls": "launch"
+            },
+            {
+              "at": "src/posix_child.cpp",
+              "has": [
+                "::posix_spawnp("
+              ]
+            }
+          ],
+          "within": "run_with_policy"
         }
       ]
     },
@@ -13039,7 +13108,14 @@
           ],
           "reaches": [
             {
-              "at": "src/acquire.hpp:233",
+              "at": "src/acquire.hpp:259",
+              "has": [
+                "SnapshotFactory::take_in_session("
+              ],
+              "calls": "take_in_session"
+            },
+            {
+              "at": "src/acquire.hpp:62",
               "has": [
                 "Snapshot::take_in_session("
               ],
@@ -13102,7 +13178,7 @@
       "why": "Builds the argument list of a command from the command it is given.",
       "evidence": [
         {
-          "at": "src/entities.cpp",
+          "at": "src/entities_internal.hpp",
           "has": [
             "scoped"
           ],

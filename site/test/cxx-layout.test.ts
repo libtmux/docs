@@ -150,7 +150,7 @@ describe('C++ callable layouts', () => {
   })
 
   it.each([
-    ['libtmux::EntityId::EntityId', 1, 'constexpr explicit libtmux::EntityId<Kind>::EntityId(\n    std::string_view value) noexcept;', ['EntityId'], ['value']],
+    ['libtmux::EntityId::EntityId', 1, 'explicit libtmux::EntityId<Kind>::EntityId(\n    std::string_view value);', ['EntityId'], ['value']],
     ['libtmux::CommandRuntime::wait_ready', 0, '[[nodiscard]] ReadyStatus wait_ready(\n    std::chrono::steady_clock::time_point deadline =\n        std::chrono::steady_clock::time_point::max());', ['wait_ready'], ['deadline']],
     ['libtmux::NotificationRange::NotificationRange', 0, 'NotificationRange(Connection& connection,\n                  std::chrono::steady_clock::time_point\n                      deadline) noexcept;', ['NotificationRange'], ['connection', 'deadline']],
     ['libtmux::mcp::Arguments::Arguments', 1, 'Arguments(std::initializer_list<\n          std::pair<std::string_view, std::string_view>>\n              values);', ['Arguments'], ['values']],

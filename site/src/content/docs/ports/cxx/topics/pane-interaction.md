@@ -25,23 +25,23 @@ a command depends on them.
 
 **Type without Enter:** `pane->send_text(text)`
 
-**Type + Enter:** `pane->send_text(text)` then `pane->send_key("Enter")`
-separately: no combined convenience exists
+**Type + Enter:** `pane->send_line(text)`, which sends the text and then Enter
+in one tmux invocation. Empty text sends Enter alone.
 
 **How "literal" is chosen:** `send_text` is always literal; `send_key` is always
 a key name
 
 ### Examples
 
-Text and Enter can be separate tmux commands. If the second operation fails,
-the text may already be in the pane. Check the current state before retrying;
-repeating the whole request can duplicate input.
+If tmux refuses the text, `send_line` does not send the Enter. When you call
+`send_text` and `send_key` separately and the second call fails, the text may
+already be in the pane. Check the current state before retrying; repeating the
+whole request can duplicate input.
 
 Send a command line and press Enter:
 
 ```cpp
-pane->send_text("echo hi");
-pane->send_key("Enter"); // separate command: no combined convenience exists
+pane->send_line("echo hi");
 ```
 
 ## Reading a pane back

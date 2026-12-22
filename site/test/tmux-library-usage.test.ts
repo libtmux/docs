@@ -228,9 +228,9 @@ describe('the recorded usage', () => {
     expect(cell('server', 'kotlin')).toEqual(['Server.paneFields', 'Server.panes', 'Server.snapshot'])
     // Scala has two handles to one server, and the cell tells them apart.
     expect(cell('server', 'scala')).toEqual(expect.arrayContaining(['cats.Server.panes', 'scaladsl.Server.panes']))
-    // F# builds a session and then lists the panes of the session it made, and not of the server. activePane lists
-    // the panes of its own session through Session.GetActivePaneAsync.
-    expect(cell('session', 'fsharp')).toEqual(['activePane', 'newSession'])
+    // F# builds a session and then lists the panes of the session it made, and not of the server, in newSession and
+    // newOwnedSession. activePane lists the panes of its own session through Session.GetActivePaneAsync.
+    expect(cell('session', 'fsharp')).toEqual(['activePane', 'newOwnedSession', 'newSession'])
     // tryFindPane reads one pane by id through Server.FindPaneAsync. The 3.3a floor of the F# revision drops the fallback
     // that listed with -a, so it asks display-message on every supported release and lists nothing.
     expect(cell('server', 'fsharp')).toBeUndefined()

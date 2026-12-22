@@ -1,5 +1,6 @@
 import type { ApiModel, ApiProduct, ApiSymbol } from './model.ts'
-import type { Resolver } from './resolver.ts'
+import type { Resolution, Resolver } from './resolver.ts'
+import { TYPE_KINDS } from './link.ts'
 import { PLATFORM_REACH, builtinHref } from './builtins.ts'
 import { neverLinks } from './never-links.ts'
 import { isLeanName } from './languages/lean.ts'
@@ -279,6 +280,9 @@ const NOT_API: { why: string; test: RegExp }[] = [
   { why: 'test or example fixture', test: /(Tests?|TestCase|RunTest)$|^Test[A-Z]|^Example(?:\(\)|\.\w+[?!]?(?:\(\))?)?$/ },
 ]
 
+/** The consumer test projects in libtmux-dotnet's tests/ directory, which a C# or F# guide may name. */
+const DOTNET_TEST_PROJECTS = ['LibTmux.PackageConsumer', 'LibTmux.FSharp.PackageConsumer', 'LibTmux.FSharp.Sdk10Consumer']
+
 /** Why this span is not an API reference, or undefined if it might be. */
 export function notApiReason(text: string, port?: string): string | undefined {
   const t = text.trim()
@@ -294,6 +298,10 @@ export function notApiReason(text: string, port?: string): string | undefined {
     if (['ApplicationConnection', 'EmbeddedEscriptPane'].includes(t)) return 'example module'
     if (t === 'r1:N') return 'capture row prefix'
   }
+  // A test project in libtmux-dotnet's tests/: the F# guide names `LibTmux.FSharp.Sdk10Consumer` as
+  // the application that verifies its FSharp.Core floor. Each builds an executable, not a library type.
+  // Only these names: another `…Consumer` is the resolver's, and reported when it finds nothing.
+  if ((port === 'fsharp' || port === 'csharp') && DOTNET_TEST_PROJECTS.includes(t)) return 'test project'
   // A cmdlet's FullyQualifiedErrorId, which a guide names so a script can catch it.
   if (port === 'powershell' && /^Tmux\.[A-Z][A-Za-z]*Failed$/.test(t)) return 'PowerShell error ID'
   // The module that installs from the PowerShell Gallery, named beside Install-Module.
@@ -360,6 +368,42 @@ export interface MentionContext {
 }
 
 /**
+ * The member that the one type named earlier in its sentence has, for a bare name that resolves to nothing alone.
+ *
+ * "`SendKeysRequest` converts with `ToCommands`" means `SendKeysRequest.ToCommands`, though `TmuxChaining` has a
+ * `ToCommands` too. The name must be two words or more, as `ToCommands` is: `Id`, `Width` or `name` is as likely a
+ * parameter or a map key of something else. A word counts only where the model says it is a type: Julia's `Base` and
+ * C#'s `LibTmux` are a module and a namespace. The member must be a page of this site, and two named types that both
+ * have it leave the name unresolved.
+ */
+function memberOfNamedType(
+  text: string,
+  before: string | undefined,
+  ports: readonly string[],
+  resolve: (port: string, name: string) => Resolution,
+  link: (port: string, res: Resolution) => MentionDecision | undefined,
+): MentionDecision | undefined {
+  if (!/^[A-Za-z]\w*(?:[a-z\d][A-Z]|_[A-Za-z])\w*$/.test(text)) return undefined
+  // A sentence ends at `.`, `!` or `?` and a space whatever comes next, since the build drops a code span's backticks
+  // and the next sentence may open with a lowercase name, and at `。`, `！` or `？`. An abbreviation only shortens it.
+  const sentence = (before ?? '').split(/(?<=[.!?])\s+|(?<=[。！？])/).pop() ?? ''
+  // A whole name only: not the tail of `Get-TmuxHook`, `$Server` or `libtmux::Server`.
+  const types = new Set([...sentence.matchAll(/(?<![\w.:$-])[A-Z]\w*(?:\.[A-Z]\w*)*/g)].map((match) => match[0]).filter((type) => type !== text))
+  for (const port of ports) {
+    const owners = new Map<string, MentionDecision>()
+    for (const type of types) {
+      const res = resolve(port, type)
+      const kind = 'symbol' in res ? res.symbol.kind : res.how === 'federated' ? res.kind : undefined
+      if (!kind || !TYPE_KINDS.has(kind)) continue
+      const member = link(port, resolve(port, `${type}.${text}`))
+      if (member?.kind === 'link' && !/^https?:\/\//i.test(member.href)) owners.set(member.href, member)
+    }
+    if (owners.size) return owners.size === 1 ? [...owners.values()][0] : undefined
+  }
+  return undefined
+}
+
+/**
  * Resolve one span, in order of how much the context tells us.
  *
  * The sentence first, then the page's own port, then the estate — and the
@@ -412,10 +456,10 @@ export function decideMention(
   // with its own symbols and its curated names; what only the language's inventory has is the language's, and the sentence says so.
   const reached = Boolean(said && ctx.pagePort && said !== ctx.pagePort && PLATFORM_REACH[ctx.pagePort]?.includes(said))
   const named = reached ? undefined : said
+  const stated = (reached ? [ctx.pagePort, said] : [named, ctx.pagePort]).filter((port): port is string => Boolean(port && models[port]))
   const tried: string[] = []
   let ambiguous = false
-  for (const port of reached ? [ctx.pagePort, said] : [named, ctx.pagePort]) {
-    if (!port || !models[port]) continue
+  for (const port of stated) {
     // The language of a build that the page does not name is where the page is read: it owns the library's symbols, not the language's.
     const unsaid = port === ctx.pagePort && port !== named && ctx.languageSaid === false && !isLikelyReference(text)
     const res = resolver.resolve(port, text, ctx.product, scope)
@@ -439,6 +483,8 @@ export function decideMention(
   // A known language must never resolve a similarly named API in another port.
   if (tried.length) {
     if (ambiguous) return { kind: 'skip', why: 'ambiguous within the stated port; qualify the receiver to link it' }
+    const owned = memberOfNamedType(text, ctx.before, stated, (port, name) => resolver.resolve(port, name, ctx.product, scope), link)
+    if (owned) return owned
     const context = notApiInContext(text, ctx.before)
     return context ? { kind: 'skip', why: context } : { kind: 'unresolved', why: 'not defined in the stated port', tried }
   }

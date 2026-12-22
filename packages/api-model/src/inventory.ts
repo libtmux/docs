@@ -135,6 +135,8 @@ export interface InventoryEntry {
   /** Relative to the inventory's own base URL. */
   uri: string
   dispname: string
+  /** The kind of the symbol an entry made from a model names; an objects.inv entry has none. */
+  kind?: SymbolKind
 }
 
 export interface InventoryOptions {

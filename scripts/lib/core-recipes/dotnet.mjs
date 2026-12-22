@@ -16,7 +16,7 @@ import { join } from 'node:path'
  * sandbox's, so the published LibTmux 0.1.0 in the cache is never picked up.
  */
 
-/** The framework the programs are built and run for; the project file lists net8.0 too. */
+/** The framework the programs are built and run for: one that both the C# and F# projects target. */
 export const FRAMEWORK = 'net10.0'
 
 const toolEnv = (sandbox) => ({

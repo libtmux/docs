@@ -12,7 +12,8 @@ import { runWidgetScript } from './widget-script'
 const models = { csharp, fsharp }
 const windows: Window[] = []
 afterEach(async () => { vi.unstubAllEnvs(); for (const win of windows.splice(0)) await win.happyDOM.abort() })
-const forms = (slug: string, env: Record<string, string> = {}) => {
+// The port's own `latest` build by default, which is where C# and F# read their models.
+const forms = (slug: string, env: Record<string, string | undefined> = { LIBTMUX_DOCS_PORT: slug }) => {
   const port = PORT_BY_SLUG[slug]
   return installsFor(port, installSelection(port, models[slug as keyof typeof models]?.sources, env))
 }
@@ -31,7 +32,14 @@ describe('NuGet installation recipes', () => {
     expect(commands[5].note).toContain('F# .fsx')
     expect(commands[3].additionalBlocks?.[0].code).toBe(`<PackageReference Include="${port.packageName}" />`)
     expect(commands[3].code).toContain('<ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>')
-    expect(commands[0].code).toBe(slug === 'csharp' ? 'dotnet package add LibTmux' : `dotnet package add LibTmux.FSharp --version ${version}`)
+    expect(commands[0].code).toBe(`dotnet package add ${port.packageName} --version ${version}`)
+  })
+
+  it.each(['csharp', 'fsharp'])('adds %s with the same `dotnet package add` in the .NET CLI tab and the prompt forms', (slug) => {
+    const port = PORT_BY_SLUG[slug]
+    const add = `dotnet package add ${port.packageName} --version {version}`
+    expect(port.installs[0].code).toBe(add)
+    expect([port.installForms.release.code, port.installForms.prerelease.code]).toEqual([add, add])
   })
 
   it.each(['csharp', 'fsharp'])('gives the selected historical %s release priority over the model and registry', (slug) => {
@@ -43,8 +51,15 @@ describe('NuGet installation recipes', () => {
   })
 
   it('does not borrow a selected C# release for F# or mistake a maintenance branch for a package version', () => {
-    for (const env of [{ LIBTMUX_DOCS_PORT: 'csharp', LIBTMUX_DOCS_VERSION: 'v0.0.0-alpha.12' }, { LIBTMUX_DOCS_PORT: 'fsharp', LIBTMUX_DOCS_VERSION: 'v0.x' }]) {
-      expect(forms('fsharp', env)[0].code).toEqual(forms('fsharp')[0].code)
+    expect(forms('fsharp', { LIBTMUX_DOCS_PORT: 'csharp', LIBTMUX_DOCS_VERSION: 'v0.0.0-alpha.12' })[0].code).toEqual(forms('fsharp', {})[0].code)
+    expect(forms('fsharp', { LIBTMUX_DOCS_PORT: 'fsharp', LIBTMUX_DOCS_VERSION: 'v0.x' })[0].code).toEqual(forms('fsharp')[0].code)
+  })
+
+  it.each(['csharp', 'fsharp'])('installs the registry\'s %s release outside that port\'s own build', (slug) => {
+    // The committed C# model is held at the release libtmux-powershell pins; the root's readers go to the newest docs.
+    const version = REGISTRY.ports[slug]!.version!
+    for (const env of [{}, { LIBTMUX_DOCS_PORT: 'powershell' }]) {
+      for (const { code } of forms(slug, env)) expect(code, code).toContain(version)
     }
   })
 
@@ -113,6 +128,25 @@ function savedState(win: Window) {
     return [key, win.localStorage.getItem(key)]
   })
 }
+
+describe('NuGet installer facts', () => {
+  const facts = async (slug: string) => (await render(slug)).document.querySelector('.lm-install__facts')!.textContent!.replace(/\s+/g, ' ')
+
+  it.each(['csharp', 'fsharp'])('names the one %s release every tab installs in that port\'s own build', async (slug) => {
+    const port = PORT_BY_SLUG[slug]
+    const version = models[slug as keyof typeof models].sources.find((source) => source.package === port.packageName)!.version!
+    vi.stubEnv('LIBTMUX_DOCS_PORT', slug)
+    expect(await facts(slug)).toContain(`${port.packageName} ${version} `)
+    for (const { code } of forms(slug)) expect(code, code).toContain(version)
+  })
+
+  it.each(['csharp', 'fsharp'])('names the registry\'s %s release on every other page', async (slug) => {
+    const port = PORT_BY_SLUG[slug]
+    const version = REGISTRY.ports[slug]!.version!
+    expect(await facts(slug)).toContain(`${port.packageName} ${version} `)
+    for (const { code } of forms(slug, {})) expect(code, code).toContain(version)
+  })
+})
 
 describe('package tab keyboard navigation', () => {
   it.each([
@@ -232,7 +266,7 @@ describe('NuGet widget rendering and copied fragments', () => {
     hydrate(win, packageFile); hydrate(win, copyFile)
     for (const button of [header, strip]) (button as HTMLButtonElement).click()
     await Promise.resolve()
-    expect(copied).toEqual([forms(slug)[3].code, forms(slug)[3].additionalBlocks![0].code])
+    expect(copied).toEqual([forms(slug, {})[3].code, forms(slug, {})[3].additionalBlocks![0].code])
     expect(copied[0]).not.toContain('$ ')
     const active = doc.querySelector('.lm-pkg-install__manager[aria-selected="true"]')!
     expect(active.getAttribute('data-manager-value')).toBe('3')
@@ -245,7 +279,7 @@ describe('NuGet widget rendering and copied fragments', () => {
     const win = await render(slug), copied: string[] = []
     Object.defineProperty(win.navigator, 'clipboard', { value: { writeText: async (text: string) => { copied.push(text) } } })
     hydrate(win, packageFile); hydrate(win, copyFile)
-    const commands = forms(slug)
+    const commands = forms(slug, {})
     for (const [index, command] of commands.entries()) {
       win.document.querySelector<HTMLButtonElement>(`.lm-pkg-install__manager[data-manager-value="${index}"]`)!.click()
       const panel = win.document.querySelector(`.lm-install__body .lm-pkg-install__cmd[data-manager="${index}"]`)!

@@ -1,7 +1,7 @@
 {
   "generated": "scripts/gen-mcp-protocol.mjs",
   "repo": "libtmux/libtmux-cxx",
-  "revision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
+  "revision": "c24483697c34613dfd66ddb390aabdca12366807",
   "selection": {
     "LIBTMUX_TOOLSETS": "inspect,manage,execute,teardown"
   },
@@ -28,7 +28,7 @@
     "serverInfo": {
       "name": "libtmux-cxx",
       "title": "libtmux C++ tmux server",
-      "version": "0.1.2"
+      "version": "0.2.0"
     },
     "tools": [
       {
@@ -81,6 +81,7 @@
           "additionalProperties": false,
           "properties": {
             "onError": {
+              "default": "stop",
               "description": "Stop after the first failed operation or continue.",
               "enum": [
                 "continue",
@@ -99,6 +100,7 @@
                         "additionalProperties": false,
                         "properties": {
                           "history": {
+                            "default": false,
                             "description": "Capture retained history as well as the visible pane.",
                             "type": "boolean"
                           },
@@ -130,6 +132,7 @@
                         "additionalProperties": false,
                         "properties": {
                           "cursor": {
+                            "default": 0,
                             "description": "Previously returned byte cursor.",
                             "minimum": 0,
                             "type": "integer"
@@ -591,6 +594,7 @@
           "additionalProperties": false,
           "properties": {
             "history": {
+              "default": false,
               "description": "Capture retained history as well as the visible pane.",
               "type": "boolean"
             },
@@ -656,6 +660,7 @@
           "additionalProperties": false,
           "properties": {
             "cursor": {
+              "default": 0,
               "description": "Previously returned byte cursor.",
               "minimum": 0,
               "type": "integer"
@@ -1709,6 +1714,7 @@
           "additionalProperties": false,
           "properties": {
             "enter": {
+              "default": false,
               "description": "Append Enter to the same private paste buffer.",
               "type": "boolean"
             },
@@ -2016,10 +2022,12 @@
           "additionalProperties": false,
           "properties": {
             "force": {
+              "default": false,
               "description": "Permit replacing a running pane process.",
               "type": "boolean"
             },
             "killFirst": {
+              "default": false,
               "description": "Kill a running pane process before respawn.",
               "type": "boolean"
             },
@@ -2100,6 +2108,7 @@
               "type": "string"
             },
             "timeoutMs": {
+              "default": 30000,
               "description": "Completion timeout in milliseconds.",
               "maximum": 60000,
               "minimum": 1,
@@ -2444,6 +2453,7 @@
           "additionalProperties": false,
           "properties": {
             "onError": {
+              "default": "stop",
               "description": "Stop after the first failed operation or continue.",
               "enum": [
                 "continue",
@@ -2457,16 +2467,22 @@
                 "additionalProperties": false,
                 "properties": {
                   "enter": {
+                    "default": false,
+                    "description": "Send Enter after keys.",
                     "type": "boolean"
                   },
                   "keys": {
+                    "description": "Key name or literal text when literal is true.",
                     "maxLength": 4096,
                     "type": "string"
                   },
                   "literal": {
+                    "default": false,
+                    "description": "Send keys as literal text instead of a key name.",
                     "type": "boolean"
                   },
                   "paneId": {
+                    "description": "Stable pane ID.",
                     "maxLength": 512,
                     "type": "string"
                   }
@@ -2928,7 +2944,7 @@
           "readOnlyHint": false,
           "title": "Snapshot a tmux pane"
         },
-        "description": "Return pane metadata and visible terminal content from one call. Read pane output; accepts no client-supplied executable input. Returned content may be sensitive or untrusted.",
+        "description": "Return pane metadata and visible terminal content in one tool call. Read pane output; accepts no client-supplied executable input. Returned content may be sensitive or untrusted.",
         "inputSchema": {
           "additionalProperties": false,
           "properties": {
@@ -3170,6 +3186,7 @@
               "type": "string"
             },
             "timeout_ms": {
+              "default": 10000,
               "description": "Bounded wait in milliseconds.",
               "maximum": 60000,
               "minimum": 1,

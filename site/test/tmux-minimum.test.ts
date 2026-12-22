@@ -98,12 +98,6 @@ export const OTHER_FLOORS = [
     why: 'the Elixir quickstart prerequisites; priv/tmux/support.json declares tmux_minimum 3.3',
   },
   {
-    path: 'site/src/data/home-examples.json',
-    version: '3.4',
-    within: 'fsharp',
-    why: 'the F# quickstart prerequisites; the quickstart runs a command in a pane, which LibTmux 0.1.0 refuses below tmux 3.4 because earlier releases act on the most recent buffer when the named one is missing',
-  },
-  {
     path: 'site/src/content/docs/ports/csharp/mcp/examples/run-command.md',
     version: '3.4',
     near: /run_shell_command/,

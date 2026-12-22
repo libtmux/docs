@@ -4,6 +4,8 @@
   {"port":"cxx","symbol":"libtmux::CommandRuntimeShutdown","literal":"close","word":"close","target":"libtmux::CommandRuntime::close"},
   {"port":"cxx","symbol":"libtmux::ExecutorOptions","literal":"capabilities().supports(...)","word":"capabilities","target":"libtmux::Server::capabilities"},
   {"port":"cxx","symbol":"libtmux::ExecutorOptions","literal":"tmux","word":"tmux","target":"libtmux::ServerImplementation::tmux"},
+  {"port":"cxx","symbol":"libtmux::Pane::paste","literal":"consume","word":"consume","target":"libtmux::PasteOptions::consume"},
+  {"port":"cxx","symbol":"libtmux::Server::run_shell","literal":"background","word":"background","target":"libtmux::RunShellOptions::background"},
   {"port":"cxx","symbol":"libtmux::Server::run","literal":"truncated","word":"truncated","target":"libtmux::FailureKind::truncated"},
   {"port":"cxx","symbol":"libtmux::Session::expand","literal":"missing","word":"missing","target":"libtmux::FailureKind::missing"},
   {"port":"cxx","symbol":"libtmux::Window::expand","literal":"missing","word":"missing","target":"libtmux::FailureKind::missing"},

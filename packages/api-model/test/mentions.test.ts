@@ -3,7 +3,7 @@ import type { ApiModel } from '../src/model.ts'
 import { LinkedOwners, pageMentions, proseMentions, type LinkedOwner } from '../src/mentions.ts'
 import { Resolver, notASymbol } from '../src/resolver.ts'
 import { parentInventory } from '../src/parent-inventory.ts'
-import { isLikelyReference, notApiInContext, notApiReason } from '../src/prose.ts'
+import { decideMention, isLikelyReference, notApiInContext, notApiReason } from '../src/prose.ts'
 
 const LABELS = { Python: 'py', TypeScript: 'ts', Go: 'go' }
 
@@ -167,6 +167,32 @@ describe('Elixir lifecycle prose', () => {
     for (const text of ['LibTmux.Query', 'MissingApi', 'Enum.not_defined/1']) {
       expect(notApiReason(text, 'elixir'), text).toBeUndefined()
     }
+  })
+})
+
+describe('a libtmux-dotnet test project', () => {
+  it('is not API, so the F# guide that names it reports nothing', () => {
+    for (const text of ['LibTmux.FSharp.Sdk10Consumer', 'LibTmux.FSharp.PackageConsumer', 'LibTmux.PackageConsumer']) {
+      for (const port of ['fsharp', 'csharp']) expect(notApiReason(text, port), `${port} ${text}`).toBe('test project')
+    }
+    expect(notApiReason('LibTmux.FSharp.Sdk10Consumer', 'ruby')).toBeUndefined()
+    for (const text of ['LibTmux.FSharp.Server', 'Sdk10Consumer', 'LibTmux.FSharp.Consumer.read', 'LibTmux.FSharp.Events.EventConsumer']) {
+      expect(notApiReason(text, 'fsharp'), text).toBeUndefined()
+    }
+  })
+
+  const fsharp = { port: 'fsharp', version: '0', symbols: [{ id: 'LibTmux.FSharp.Events.EventConsumer', name: 'EventConsumer', kind: 'class', signatures: [], docs: [] }] }
+  const models = { fsharp } as unknown as Record<string, ApiModel>
+  const resolver = new Resolver(Object.values(models))
+  const read = (body: string) => pageMentions({
+    body, portByLabel: { 'F#': 'fsharp' }, page: '/fsharp/latest/guides/getting-started/', authoredPort: 'fsharp', nativeTmux: false, resolver, models, authoredTarget: () => undefined,
+  })
+
+  it('leaves a public `…Consumer` type in another namespace to the resolver', () => {
+    // It links when the model has it, and is reported when the model does not.
+    const page = read('Subscribe with `LibTmux.FSharp.Events.EventConsumer`, not `LibTmux.FSharp.Events.QueueConsumer`, and check the floor with `LibTmux.FSharp.Sdk10Consumer`.')
+    expect(page.targets).toEqual([{ port: 'fsharp', symbol: 'LibTmux.FSharp.Events.EventConsumer' }])
+    expect(page.dangling.map(({ text }) => text)).toEqual(['LibTmux.FSharp.Events.QueueConsumer'])
   })
 })
 
@@ -374,5 +400,106 @@ describe('a bare member after the qualified type its paragraph names', () => {
       models: { java: model, clojure } as unknown as Record<string, ApiModel>, authoredTarget: () => undefined,
     }).dangling.map((row) => row.text)
     expect(dangling('A structural notification is one of the other `Notification` subtypes.')).toEqual([])
+  })
+})
+
+describe('a bare member of the one type its sentence names', () => {
+  const sym = (id: string, kind: string) => ({ id, name: id.split('.').at(-1), kind, product: 'core', slug: id.toLowerCase().replaceAll('.', '-'), signatures: [], docs: [] })
+  // The F# guide names C# request members, which only the parent library's inventory holds. Two types have `ToCommands`.
+  const csharp = { port: 'csharp', version: '0', symbols: [
+    sym('LibTmux.SendKeysRequest', 'class'), sym('LibTmux.SendKeysRequest.ToCommands', 'method'),
+    sym('LibTmux.TmuxChaining', 'class'), sym('LibTmux.TmuxChaining.ToCommands', 'method'),
+    sym('LibTmux.SplitPaneRequest', 'class'), sym('LibTmux.SplitPaneRequest.ToCommand', 'method'),
+    sym('LibTmux.CapturePaneRequest', 'class'), sym('LibTmux.CapturePaneRequest.ToCommand', 'method'),
+    // Two exceptions carry `ClientProcessId`.
+    sym('LibTmux.TmuxOperationCanceledException', 'class'), sym('LibTmux.TmuxOperationCanceledException.ClientProcessId', 'property'),
+    sym('LibTmux.TmuxOperationCanceledException.CommandMayHaveExecuted', 'property'),
+    sym('LibTmux.TmuxCleanupException', 'class'), sym('LibTmux.TmuxCleanupException.ClientProcessId', 'property'),
+  ] }
+  const fsharp = { port: 'fsharp', version: '0', symbols: [] }
+  const models = { csharp, fsharp } as unknown as Record<string, ApiModel>
+  const resolver = new Resolver([csharp, fsharp] as unknown as ApiModel[])
+  resolver.addInventory('Library API', '', parentInventory(csharp as unknown as ApiModel, (s) => `/reference/csharp/${s.slug}/`), ['fsharp'])
+  const decide = (before: string, text: string) => decideMention(text, { pagePort: 'fsharp', before }, resolver, models)
+
+  it('links the member of the type named before it, with or without the backticks the build drops', () => {
+    for (const before of ['Thirty-nine request types convert with `ToCommand` (and `SendKeysRequest` converts with ', 'and SendKeysRequest converts with ']) {
+      expect(decide(before, 'ToCommands'), before).toMatchObject({ kind: 'link', href: '/reference/csharp/libtmux-sendkeysrequest-tocommands/' })
+    }
+    // The F# interop guide's sentence also names `TaskCanceledException`, which is not the library's, and a property.
+    const interop = '`Async.AwaitTask` replaces `TmuxOperationCanceledException` with `TaskCanceledException`, losing `CommandMayHaveExecuted` and '
+    expect(decide(interop, 'ClientProcessId')).toMatchObject({ kind: 'link', href: '/reference/csharp/libtmux-tmuxoperationcanceledexception-clientprocessid/' })
+  })
+
+  it('reads only the sentence the name is in, wherever it ends', () => {
+    // A name that opens a sentence takes no type from the one before, in Markdown, in the build's text and in Japanese.
+    for (const before of ['Use `TmuxChaining` for chains. ', 'Use TmuxChaining for chains. ', '`TmuxChaining` はチェーンを作ります。リクエストは ']) {
+      expect(decide(before, 'ToCommands'), before).toMatchObject({ kind: 'unresolved' })
+    }
+    // A sentence that opens with a code span names its own type.
+    for (const before of ['Use `TmuxChaining` for chains. `SendKeysRequest` converts with ', 'Use TmuxChaining for chains.\nSendKeysRequest converts with ']) {
+      expect(decide(before, 'ToCommands'), before).toMatchObject({ kind: 'link', href: '/reference/csharp/libtmux-sendkeysrequest-tocommands/' })
+    }
+  })
+
+  it('leaves the name unresolved when no type, or two, in its sentence has it', () => {
+    // Controls: no type named, a word that is not a type, two types with the member, and a type named in an earlier sentence.
+    expect(decide('A request converts with ', 'ToCommands')).toMatchObject({ kind: 'unresolved' })
+    expect(decide('`Missing` converts with ', 'ToCommands')).toMatchObject({ kind: 'unresolved' })
+    expect(decide('Types such as `SplitPaneRequest` and `CapturePaneRequest` convert with ', 'ToCommand')).toMatchObject({ kind: 'unresolved' })
+    expect(decide('It reads `SendKeysRequest`. Each converts with ', 'ToCommands')).toMatchObject({ kind: 'unresolved' })
+    // A type's name inside a longer one, such as a cmdlet's, is not the type.
+    expect(decide('`Get-SendKeysRequest` converts with ', 'ToCommands')).toMatchObject({ kind: 'unresolved' })
+  })
+
+  it('leaves a one-word name alone, which is as likely a parameter or a key as the type\'s member', () => {
+    // C# has `Pane.Width` and `Session.Id`, but these sentences name a pipeline object's property and a parameter.
+    const parent = { port: 'csharp', version: '0', symbols: [
+      ...['Pane', 'Session', 'Window'].flatMap((type) => [sym(`LibTmux.${type}`, 'class'), ...['Width', 'Id', 'CreatedAt'].map((name) => sym(`LibTmux.${type}.${name}`, 'property'))]),
+    ] }
+    const powershell = { port: 'powershell', version: '0', symbols: [] }
+    const linked = new Resolver([parent, powershell] as unknown as ApiModel[])
+    linked.addInventory('Library API', '', parentInventory(parent as unknown as ApiModel, (s) => `/reference/csharp/${s.slug}/`), ['powershell'])
+    const read = (before: string, text: string) => decideMention(text, { pagePort: 'powershell', before }, linked, { csharp: parent, powershell } as unknown as Record<string, ApiModel>)
+    expect(read('Unlike a `Pane`, the pipeline object has ', 'Width')).toMatchObject({ kind: 'unresolved' })
+    expect(read('Pass a `Session` from the pipeline, or the parameter ', 'Id')).toMatchObject({ kind: 'unresolved' })
+    // Control: the same sentence links a name of two words, so only that decides.
+    expect(read('Unlike a `Pane`, the pipeline object has ', 'CreatedAt')).toMatchObject({ kind: 'link', href: '/reference/csharp/libtmux-pane-createdat/' })
+  })
+})
+
+describe('a bare name after a module or a namespace', () => {
+  it('is not its member: only a type the model declares counts', () => {
+    // A method LibTmux.jl adds to one of Base's functions. "Base `count_ones`" is Base's function, which Julia documents.
+    const julia = { port: 'julia', version: '0', symbols: [
+      { id: 'LibTmux', name: 'LibTmux', kind: 'module', product: 'core', slug: 'libtmux', signatures: [], docs: [] },
+      { id: 'LibTmux.Base.count_ones', publicId: 'LibTmux.Base.count_ones', qualifiedName: 'Base.count_ones', name: 'Base.count_ones', namespace: 'LibTmux', kind: 'function', product: 'core', slug: 'libtmux-base-count-ones', signatures: [], docs: [] },
+    ] }
+    // `TestSupport` is a namespace of LibTmux, the C# library: a section of its index, not a type's member.
+    const type = (id: string) => ({ id, name: id.split('.').at(-1), kind: 'class', product: 'core', slug: id.toLowerCase().replaceAll('.', '-'), signatures: [], docs: [] })
+    const csharp = { port: 'csharp', version: '0', symbols: ['LibTmux.Server', 'LibTmux.Pane', 'LibTmux.TestSupport.TemporaryHierarchyScope', 'LibTmux.TestSupport.TmuxTestServer'].map(type) }
+    const models = { julia, csharp } as unknown as Record<string, ApiModel>
+    const resolver = new Resolver(Object.values(models))
+    resolver.addInventory('Julia', 'https://docs.julialang.org/en/v1/', [{ name: 'Base', uri: 'base/base/#Base', type: 'std:label', priority: 1, dispname: '-' }], ['julia'])
+    const decide = (pagePort: string, before: string, text: string) => decideMention(text, { pagePort, before }, resolver, models)
+    // Each qualified name links, so only the word before the bare name decides.
+    expect(decide('julia', '', 'Base.count_ones')).toMatchObject({ kind: 'link', href: '/reference/julia/libtmux-base-count-ones/' })
+    expect(decide('csharp', '', 'LibTmux.TestSupport')).toMatchObject({ kind: 'link', href: '/reference/csharp/#LibTmux.TestSupport' })
+    for (const before of ['Use them with Base ', 'Use them with `Base` ']) expect(decide('julia', before, 'count_ones'), before).toMatchObject({ kind: 'unresolved' })
+    expect(decide('csharp', 'LibTmux ships ', 'TestSupport')).toMatchObject({ kind: 'unresolved' })
+  })
+
+  it('reads the kind of the word, so a module with the member counts no more than a namespace', () => {
+    // Members a Julia module names with its own prefix, as LibTmux names Base's. The same word as a struct is a type.
+    const model = (kind: string) => ({ port: 'julia', version: '0', symbols: [
+      { id: 'LibTmux.Filters', name: 'Filters', kind, product: 'core', slug: 'libtmux-filters', signatures: [], docs: [] },
+      { id: 'LibTmux.Filters.match_all', qualifiedName: 'Filters.match_all', name: 'Filters.match_all', namespace: 'LibTmux', kind: 'function', product: 'core', slug: 'libtmux-filters-match-all', signatures: [], docs: [] },
+    ] }) as unknown as ApiModel
+    const decide = (kind: string) => {
+      const julia = model(kind)
+      return decideMention('match_all', { pagePort: 'julia', before: '`Filters` exports ' }, new Resolver([julia]), { julia })
+    }
+    expect(decide('module')).toMatchObject({ kind: 'unresolved' })
+    expect(decide('struct')).toMatchObject({ kind: 'link', href: '/reference/julia/libtmux-filters-match-all/' })
   })
 })

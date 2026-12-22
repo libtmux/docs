@@ -89,6 +89,43 @@ describe('C++ standard references', () => {
     expect(new SymbolIndex([], () => '#', 'ts').linkType('nodiscard')[0].help).toBeUndefined()
     for (const name of ['std::invented', 'std::chrono::invented', 'std::filesystem::invented']) expect(index.resolve(name)).toBeUndefined()
   })
+
+  it('reads the parameter names a std::function type spells as names, and still links the types beside them', () => {
+    const index = new SymbolIndex(model.symbols, (symbol) => `#${symbol.id}`, 'cxx')
+    for (const [member, names] of [
+      ['sent', ['pane_id']], ['input_pending', ['pane_id']], ['observe_control_client', ['pid']], ['on_progress', ['elapsed', 'path']],
+    ] as const) {
+      const symbol = model.symbols.find((symbol) => symbol.id === `libtmux::WaitHooks::${member}`)!
+      const spans = index.linkType(symbol.type!, symbol)
+      expect(spans.map((span) => span.text).join('')).toBe(symbol.type)
+      expect(spans.filter((span) => span.declaration).map((span) => span.text), member).toEqual(names)
+      for (const name of names) expect(spans.find((span) => span.text === name), `${member} ${name}`).toEqual({ text: name, declaration: true })
+    }
+    const progress = index.linkType('std::function<void(std::chrono::milliseconds elapsed, WaitPath path)>')
+    expect(progress.find((span) => span.text === 'WaitPath')?.link?.href).toBe('#libtmux::WaitPath')
+    expect(progress.find((span) => span.text === 'std::chrono::milliseconds')?.link?.href).toBe('https://en.cppreference.com/cpp/chrono/duration')
+    // An unnamed parameter's last word is its type, whatever precedes it.
+    for (const annotation of ['std::function<void(unsigned char)>', 'std::function<bool(const Entity &)>',
+      'std::function<bool(std::string_view)>', 'std::function<void(const WaitPath)>', 'std::function<void(struct Pane)>',
+      'std::function<void(Pane const)>', 'std::function<Signature>']) {
+      expect(index.linkType(annotation).some((span) => span.declaration), annotation).toBe(false)
+    }
+    // A name after a keyword type is still a name, so a member it shares a spelling with is not linked.
+    const pane = model.symbols.find((symbol) => symbol.id === 'libtmux::Pane')!
+    for (const [annotation, name] of [
+      ['std::function<void(int count)>', 'count'], ['std::function<void(int id)>', 'id'], ['std::function<void(bool options)>', 'options'],
+      ['std::function<void(unsigned long count)>', 'count'], ['std::function<void(Pane const pane)>', 'pane'],
+    ] as const) {
+      const spans = index.linkType(annotation, pane)
+      expect(spans.filter((span) => span.declaration), annotation).toEqual([{ text: name, declaration: true }])
+    }
+    const sent = model.symbols.find((symbol) => symbol.id === 'libtmux::WaitHooks::sent')!
+    expect(index.linkType('std::function<void(int buffers)>', sent).find((span) => span.text === 'buffers')).toEqual({ text: 'buffers', declaration: true })
+    // A callback a callback is given is named too, and the types inside it still link.
+    const nested = index.linkType('std::function<void(std::function<void(Pane pane)> callback)>', sent)
+    expect(nested.filter((span) => span.declaration).map((span) => span.text)).toEqual(['pane', 'callback'])
+    expect(nested.find((span) => span.text === 'Pane')?.link?.href).toBe('#libtmux::Pane')
+  })
 })
 
 describe('standard types in product signatures', () => {
@@ -151,6 +188,15 @@ describe('standard types in product signatures', () => {
       // Neither name is Java's.
       expect(builtinHref('java', name), name).toBeUndefined()
     }
+  })
+
+  it('links the FSharp.Core member the refreshed F# guides name', () => {
+    const href = 'https://fsharp.github.io/fsharp-core-docs/reference/fsharp-control-fsharpasync.html#CancellationToken'
+    const index = new SymbolIndex([], () => '#', 'fsharp')
+    expect(builtinHref('fsharp', 'Async.CancellationToken')).toBe(href)
+    expect(index.resolve('Async.CancellationToken')).toMatchObject({ href, external: true })
+    // A C# request method named in an F# guide is not FSharp.Core's.
+    expect(builtinHref('fsharp', 'ToCommand')).toBeUndefined()
   })
 
   it('links the OCaml modules and sequence function used in native guides', () => {
@@ -268,6 +314,21 @@ describe('standard types in product signatures', () => {
       .toEqual({ text: 'constructor', keyword: true })
   })
 
+  it.each([
+    ['static_cast', 'std::array<int, static_cast<std::size_t>(FieldEnum::count_)>'],
+    ['const_cast', 'decltype(const_cast<Entry&>(entry))'],
+    ['dynamic_cast', 'decltype(dynamic_cast<const Pane*>(target))'],
+    ['reinterpret_cast', 'decltype(reinterpret_cast<const char*>(bytes))'],
+    ['sizeof', 'std::array<char, sizeof(Header)>'],
+    ['true', 'std::optional<bool> echo = true'],
+    ['false', 'std::optional<bool> echo = false'],
+    ['nullptr', 'const char* label = nullptr'],
+  ])('marks the C++ keyword %s as a keyword, not a name to link', (word, annotation) => {
+    const span = new SymbolIndex([], () => '#', 'cxx').linkType(annotation).find((candidate) => candidate.text === word)
+    expect(span).toMatchObject({ text: word, keyword: true })
+    expect(span!.link).toBeUndefined()
+  })
+
   it('offers C++ nodiscard help only for the attribute', () => {
     const index = new SymbolIndex([], () => '#', 'cxx')
     for (const declaration of ['[[nodiscard]] bool valid();', '[[nodiscard("check the result")]] bool valid();', '[[nodiscard, maybe_unused]] bool valid();']) {
@@ -301,6 +362,8 @@ describe('standard types in product signatures', () => {
     ['csharp', 'IEnumerator<T>', 'IEnumerator', 'https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerator-1'],
     ['csharp', 'IReadOnlyCollection<Pane>', 'IReadOnlyCollection', 'https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlycollection-1'],
     ['cxx', 'std::function<void(double)>', 'double', 'https://en.cppreference.com/cpp/keyword/double'],
+    ['cxx', 'std::function<void(unsigned char)>', 'unsigned', 'https://en.cppreference.com/cpp/keyword/unsigned'],
+    ['cxx', 'std::function<void(signed char)>', 'signed', 'https://en.cppreference.com/cpp/keyword/signed'],
     ['swift', 'Data', 'Data', 'https://developer.apple.com/documentation/foundation/data'],
     ['swift', 'AsyncStream<String>', 'AsyncStream', 'https://developer.apple.com/documentation/swift/asyncstream'],
     ['py', 'Unpack[Config]', 'Unpack', 'https://docs.python.org/3/library/typing.html#typing.Unpack'],
