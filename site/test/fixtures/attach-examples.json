@@ -90,11 +90,11 @@
     {
       "port": "rs",
       "language": "rust",
-      "sourceRevision": "15cfa2b1845d9894c93d8025d8b83e75d756f073",
+      "sourceRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
       "sourceRepository": "libtmux/libtmux-rs",
       "toolchain": [
         "Rust 1.97.1",
-        "libtmux 0.1.2"
+        "libtmux 0.4.8"
       ],
       "page": "ports/rs/guides/attaching-to-tmux",
       "shellRecipe": [
@@ -104,11 +104,11 @@
       "files": [
         {
           "name": "src/main.rs",
-          "sha256": "75411ee17e2173586d75a2af4f4f48b13ea75aee9b817617d590a54bd3da3e32"
+          "sha256": "3c744b8070a86c681cfa592cf52edfdb02b5153435abb2ffbe32d423e4bc886b"
         },
         {
           "name": "Cargo.toml",
-          "sha256": "d7cc6b13551e91aa5e76185fd9643713a570f40aa484549c8d898c44b9d63e4b"
+          "sha256": "42f6bf00704f2e3244cbe174183d10f7204cfe54ac53e45cb51d6ad6b7f9eb98"
         }
       ],
       "tmux": [

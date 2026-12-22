@@ -19,10 +19,11 @@ next operation needs one unambiguous target.
 ## Setup and run
 
 Use an empty directory with rustup, the 1.97.1 toolchain installed, tmux
-3.3a or newer, and a Unix environment. Cargo installs `libtmux` 0.1.2 from
-crates.io. Each program below creates its own private server, uses `cat` to
-keep its panes alive, and stops that server before exiting. No existing session,
-socket, or environment variable is required.
+3.3a or newer, and a Unix environment. Cargo installs `libtmux` 0.4.8 from
+crates.io with its [`tokio` feature](https://github.com/libtmux/libtmux-rs/blob/7927ba91d7566a7613fa2910993ac7a46c9f73db/crates/libtmux/Cargo.toml#L60-L62), and the programs use the Tokio client in
+[`libtmux::tokio`](https://github.com/libtmux/libtmux-rs/tree/7927ba91d7566a7613fa2910993ac7a46c9f73db/crates/libtmux/src/tokio). Each program below creates its own private server, uses
+`cat` to keep its panes alive, and stops that server before exiting. No
+existing session, socket, or environment variable is required.
 
 Save this file as `Cargo.toml`, then save the three programs below beside it.
 Each has its own entry point and can run independently.
@@ -35,7 +36,7 @@ edition = "2024"
 publish = false
 
 [dependencies]
-libtmux = "=0.1.2"
+libtmux = { version = "=0.4.8", features = ["tokio"] }
 tempfile = "=3.27.0"
 tokio = { version = "=1.53.1", features = ["macros", "rt", "time"] }
 
@@ -52,10 +53,11 @@ name = "refresh"
 path = "refresh.rs"
 ```
 
-The `query` feature is enabled by default. If your application disables default
-features, enable `query` explicitly. These examples do not need `derive`,
-`serde`, or `test-support`. `derive` adds typed fields for your own data, while
-`serde` adds the versioned query-document format.
+The [`query`][query-feature] feature is enabled by default. If your
+application disables default features, enable `query` explicitly. These
+examples do not need [`derive`][derive-feature], [`serde`][serde-feature],
+or [`test-support`][test-support-feature]. `derive` adds typed fields for
+your own data, while `serde` adds the versioned query-document format.
 
 Each tmux command has a five-second limit, and the main operation has a
 ten-second deadline. Cleanup still runs after an operation fails. A cleanup
@@ -97,8 +99,8 @@ active pane in each window, so both one-pane windows have a match.
 use std::error::Error;
 use std::time::Duration;
 
-use libtmux::query::{Filterable as _, QueryIteratorExt as _};
-use libtmux::{NewSessionOptions, Pane, Server, Session};
+use libtmux::tokio::query::{Filterable as _, QueryIteratorExt as _};
+use libtmux::tokio::{NewSession, Pane, Server, Session};
 
 type ExampleError = Box<dyn Error>;
 
@@ -112,10 +114,10 @@ fn check(condition: bool, message: &str) -> Result<(), ExampleError> {
 
 async fn demonstrate(server: &Server) -> Result<(), ExampleError> {
     server
-        .new_session(NewSessionOptions::new("prod-api").command("cat"))
+        .new_session(NewSession::new("prod-api").command("cat"))
         .await?;
     server
-        .new_session(NewSessionOptions::new("dev-api").command("cat"))
+        .new_session(NewSession::new("dev-api").command("cat"))
         .await?;
     let sessions = server.sessions().await?;
     let fields = Session::filter_fields();
@@ -264,8 +266,10 @@ session is a normal [`None`](https://doc.rust-lang.org/std/option/enum.Option.ht
 use std::error::Error;
 use std::time::Duration;
 
-use libtmux::query::{ExactlyOneError, Filterable as _, MultipleItemsError, QueryIteratorExt as _};
-use libtmux::{NewSessionOptions, Server, Session};
+use libtmux::tokio::query::{
+    ExactlyOneError, Filterable as _, MultipleItemsError, QueryIteratorExt as _,
+};
+use libtmux::tokio::{NewSession, Server, Session};
 
 type ExampleError = Box<dyn Error>;
 
@@ -279,10 +283,10 @@ fn check(condition: bool, message: &str) -> Result<(), ExampleError> {
 
 async fn demonstrate(server: &Server) -> Result<(), ExampleError> {
     server
-        .new_session(NewSessionOptions::new("work").command("cat"))
+        .new_session(NewSession::new("work").command("cat"))
         .await?;
     server
-        .new_session(NewSessionOptions::new("review").command("cat"))
+        .new_session(NewSession::new("review").command("cat"))
         .await?;
     let sessions = server.sessions().await?;
     let fields = Session::filter_fields();
@@ -405,8 +409,8 @@ captured name with a refreshed copy and a new server-wide listing.
 use std::error::Error;
 use std::time::Duration;
 
-use libtmux::query::{Filterable as _, QueryIteratorExt as _};
-use libtmux::{NewSessionOptions, Server, Session};
+use libtmux::tokio::query::{Filterable as _, QueryIteratorExt as _};
+use libtmux::tokio::{NewSession, Server, Session};
 
 type ExampleError = Box<dyn Error>;
 
@@ -420,7 +424,7 @@ fn check(condition: bool, message: &str) -> Result<(), ExampleError> {
 
 async fn demonstrate(server: &Server) -> Result<(), ExampleError> {
     let mut session = server
-        .new_session(NewSessionOptions::new("work").command("cat"))
+        .new_session_handle(NewSession::new("work").command("cat"))
         .await?;
     let captured = server.sessions().await?;
     let fields = Session::filter_fields();
@@ -544,8 +548,13 @@ makes `is` false.
 Use [object listings](../server-session-window-pane/) to obtain the data your
 workflow needs, and [command transports](../transports/) to choose how later
 operations reach tmux. A serialized query remains a local expression; enabling
-`serde` does not make it a remote tmux query.
+[`serde`][serde-feature] does not make it a remote tmux query.
 
-The [query module](https://github.com/libtmux/libtmux-rs/blob/15cfa2b1845d9894c93d8025d8b83e75d756f073/crates/libtmux/src/query.rs)
-and [session refresh methods](https://github.com/libtmux/libtmux-rs/blob/15cfa2b1845d9894c93d8025d8b83e75d756f073/crates/libtmux/src/session.rs)
+The [query module](https://github.com/libtmux/libtmux-rs/blob/7927ba91d7566a7613fa2910993ac7a46c9f73db/crates/libtmux-core/src/query.rs)
+and [session refresh methods](https://github.com/libtmux/libtmux-rs/blob/7927ba91d7566a7613fa2910993ac7a46c9f73db/crates/libtmux/src/tokio/session.rs)
 record these contracts for the library revision used above.
+
+[derive-feature]: https://github.com/libtmux/libtmux-rs/blob/7927ba91d7566a7613fa2910993ac7a46c9f73db/crates/libtmux/Cargo.toml#L65
+[query-feature]: https://github.com/libtmux/libtmux-rs/blob/7927ba91d7566a7613fa2910993ac7a46c9f73db/crates/libtmux/Cargo.toml#L69
+[serde-feature]: https://github.com/libtmux/libtmux-rs/blob/7927ba91d7566a7613fa2910993ac7a46c9f73db/crates/libtmux/Cargo.toml#L73
+[test-support-feature]: https://github.com/libtmux/libtmux-rs/blob/7927ba91d7566a7613fa2910993ac7a46c9f73db/crates/libtmux/Cargo.toml#L74

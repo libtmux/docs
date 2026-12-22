@@ -37,7 +37,7 @@ use std::error::Error;
 use std::path::PathBuf;
 use std::time::Duration;
 
-use libtmux::{NewSessionOptions, Server};
+use libtmux::tokio::{NewSession, Server};
 use tokio::time::timeout;
 
 type Failure = Box<dyn Error>;
@@ -78,7 +78,7 @@ async fn demonstrate() -> Result<(), Failure> {
         .config_file("/dev/null")
         .build()?;
     let found = async {
-        let options = NewSessionOptions::new("work").command("cat");
+        let options = NewSession::new("work").command("cat");
         timeout(Duration::from_secs(5), owner.new_session(options)).await??;
         find_work(socket).await
     }
@@ -96,7 +96,11 @@ async fn demonstrate() -> Result<(), Failure> {
 ## Setup and run
 
 Use an empty directory on Linux with tmux 3.3a or newer installed. Cargo
-installs `libtmux` 0.1.2 from crates.io ([source](https://github.com/libtmux/libtmux-rs/tree/15cfa2b1845d9894c93d8025d8b83e75d756f073/crates/libtmux)).
+installs `libtmux` 0.4.8 from crates.io
+([source](https://github.com/libtmux/libtmux-rs/tree/7927ba91d7566a7613fa2910993ac7a46c9f73db/crates/libtmux))
+with its
+[`tokio` feature](https://github.com/libtmux/libtmux-rs/blob/7927ba91d7566a7613fa2910993ac7a46c9f73db/crates/libtmux/Cargo.toml#L60-L62).
+The program uses the Tokio client in [`libtmux::tokio`](https://github.com/libtmux/libtmux-rs/tree/7927ba91d7566a7613fa2910993ac7a46c9f73db/crates/libtmux/src/tokio).
 
 This example was checked with Rust 1.97.1.
 
@@ -109,7 +113,7 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-libtmux = "=0.1.2"
+libtmux = { version = "=0.4.8", features = ["tokio"] }
 tempfile = "3.27.0"
 tokio = { version = "1.53.1", features = ["macros", "rt-multi-thread", "time"] }
 ```

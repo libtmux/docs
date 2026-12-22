@@ -1,9 +1,9 @@
 [
   {
     "project": "rmcp",
-    "version": "3.1.2",
+    "version": "3.16.0",
     "langs": ["rs"],
-    "baseUrl": "https://docs.rs/rmcp/3.1.2/rmcp/",
+    "baseUrl": "https://docs.rs/rmcp/3.16.0/rmcp/",
     "e": [
       ["ErrorData", "model/struct.ErrorData.html"],
       ["Json", "handler/server/wrapper/struct.Json.html"],
