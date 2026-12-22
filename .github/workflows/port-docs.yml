@@ -415,13 +415,13 @@ jobs:
           import os, pathlib, re
           entries = [line.split() for line in pathlib.Path('port/.tool-versions').read_text().splitlines()]
           versions = {}
-          for tool, supported in [('erlang', '29.1.2'), ('rebar', '3.28.0')]:
+          for tool in ('erlang', 'rebar'):
               selected = [entry for entry in entries if entry and entry[0] == tool]
-              if len(selected) != 1 or len(selected[0]) != 2 or not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+', selected[0][1]):
+              if len(selected) != 1 or len(selected[0]) != 2 or not re.fullmatch(r'[0-9]+(\.[0-9]+){1,2}', selected[0][1]):
                   raise ValueError(f'Erlang documentation requires one exact {tool} version')
-              if selected[0][1] != supported:
-                  raise ValueError(f'Unsupported Erlang documentation {tool} version: {selected[0][1]}')
               versions[tool] = selected[0][1]
+          if (versions['erlang'], versions['rebar']) not in {('29.1.2', '3.28.0'), ('29.2', '3.28.1')}:
+              raise ValueError(f"Unsupported Erlang documentation toolchain: OTP {versions['erlang']} with Rebar3 {versions['rebar']}")
           with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
               output.write(f"otp-version={versions['erlang']}\nrebar3-version={versions['rebar']}\n")
           PY
@@ -837,6 +837,10 @@ jobs:
             3.28.0)
               rebar_asset=664140441
               rebar_sha=5a28b1cca082d3b023ec0f5df9d9f9d52557036c6f2a21c1ffa11b93a984dd42
+              ;;
+            3.28.1)
+              rebar_asset=846195304
+              rebar_sha=e4946e0906c5116dc2fabf80ea4831adab69137b43c8aa1aed719d2e91093122
               ;;
             *) echo "::error::Unsupported pinned Rebar3 version: $REBAR3_VERSION" >&2; exit 1 ;;
           esac

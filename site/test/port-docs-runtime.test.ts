@@ -670,10 +670,13 @@ describe('Erlang documentation producer', () => {
     } finally { rmSync(directory, { recursive: true, force: true }) }
   }
 
-  it('reads exact OTP and Rebar3 versions from the selected source', () => {
-    const result = toolchain('erlang 29.1.2\nrebar 3.28.0\n')
+  it.each([
+    ['29.1.2', '3.28.0'],
+    ['29.2', '3.28.1'],
+  ])('reads exact OTP %s and Rebar3 %s from the selected source', (otp, rebar) => {
+    const result = toolchain(`erlang ${otp}\nrebar ${rebar}\n`)
     expect(result.status, result.stderr).toBe(0)
-    expect(result.output).toBe('otp-version=29.1.2\nrebar3-version=3.28.0\n')
+    expect(result.output).toBe(`otp-version=${otp}\nrebar3-version=${rebar}\n`)
   })
 
   it.each([
@@ -686,14 +689,21 @@ describe('Erlang documentation producer', () => {
     'erlang 29.1.2\nrebar latest\n',
     'erlang 29.1.2 injected\nrebar 3.28.0\n',
     'erlang 28.3.3\nrebar 3.28.0\n',
+    'erlang 29.3\nrebar 3.28.1\n',
     'erlang 29.1.2\nrebar 3.29.0\n',
-  ])('rejects absent, ambiguous or unsupported source pins: %s', (source) => {
+    'erlang 29.2\nrebar 3.28.0\n',
+    'erlang 29.1.2\nrebar 3.28.1\n',
+  ])('rejects absent, ambiguous, unsupported or mixed source pins: %s', (source) => {
     const result = toolchain(source)
     expect(result.status).not.toBe(0)
     expect(result.output).toBe('')
   })
 
-  it.each(['ok', 'download', 'checksum', 'version'])('checks the pinned Rebar3 producer and stops on %s failure', (mode) => {
+  it.each([
+    { version: '3.28.0', asset: 664140441, checksum: '5a28b1cca082d3b023ec0f5df9d9f9d52557036c6f2a21c1ffa11b93a984dd42' },
+    { version: '3.28.1', asset: 846195304, checksum: 'e4946e0906c5116dc2fabf80ea4831adab69137b43c8aa1aed719d2e91093122' },
+  ].flatMap((release) => ['ok', 'download', 'checksum', 'version'].map((mode) => ({ ...release, mode })),
+  ))('checks the pinned Rebar3 $version producer: $mode', ({ version, asset, checksum, mode }) => {
     const directory = mkdtempSync(join(tmpdir(), 'libtmux-erlang-rebar-'))
     const output = join(directory, 'path')
     const invocations = join(directory, 'invocations')
@@ -703,21 +713,21 @@ describe('Erlang documentation producer', () => {
 const fs = require('node:fs')
 fs.appendFileSync(process.env.REBAR_INVOCATIONS, JSON.stringify(process.argv.slice(2)) + '\\n')
 if (process.env.REBAR_PROBE === 'download') process.exit(23)
-process.stdout.write('#!/bin/sh\\nprintf "rebar ${mode === 'version' ? '3.27.0' : '3.28.0'} on Erlang/OTP 29\\\\n"\\n')
+process.stdout.write('#!/bin/sh\\nprintf "rebar ${mode === 'version' ? '3.27.0' : version} on Erlang/OTP 29\\\\n"\\n')
 `, { mode: 0o700 })
       if (mode !== 'checksum') writeFileSync(join(directory, 'sha256sum'), `#!${process.execPath}
 const fs = require('node:fs')
 const input = fs.readFileSync(0, 'utf8')
 fs.appendFileSync(process.env.REBAR_INVOCATIONS, JSON.stringify({ checksum: input }) + '\\n')
-if (!input.startsWith('5a28b1cca082d3b023ec0f5df9d9f9d52557036c6f2a21c1ffa11b93a984dd42  ')) process.exit(24)
+if (!input.startsWith('${checksum}  ')) process.exit(24)
 `, { mode: 0o700 })
       const result = spawnSync('bash', ['-e', '-c', script('Install pinned Erlang Rebar3')], {
         cwd: directory, encoding: 'utf8', timeout: 5000,
         env: { ...process.env, PATH: `${directory}:${process.env.PATH}`, RUNNER_TEMP: directory, GITHUB_PATH: output,
-          REBAR3_VERSION: '3.28.0', REBAR_PROBE: mode, REBAR_INVOCATIONS: invocations },
+          REBAR3_VERSION: version, REBAR_PROBE: mode, REBAR_INVOCATIONS: invocations },
       })
       const calls = readFileSync(invocations, 'utf8').trim().split('\n').map((line) => JSON.parse(line))
-      expect(calls[0]).toEqual(['api', '-H', 'Accept: application/octet-stream', 'repos/erlang/rebar3/releases/assets/664140441'])
+      expect(calls[0]).toEqual(['api', '-H', 'Accept: application/octet-stream', `repos/erlang/rebar3/releases/assets/${asset}`])
       if (mode === 'ok') {
         expect(result.status, result.stderr).toBe(0)
         const installed = readFileSync(output, 'utf8').trim()
@@ -728,7 +738,7 @@ if (!input.startsWith('5a28b1cca082d3b023ec0f5df9d9f9d52557036c6f2a21c1ffa11b93a
         expect(result.status).not.toBe(0)
         if (mode === 'download') expect(result.status).toBe(23)
         if (mode === 'checksum') expect(result.stderr).toContain('computed checksum did NOT match')
-        if (mode === 'version') expect(result.stderr).toContain('Expected Rebar3 3.28.0')
+        if (mode === 'version') expect(result.stderr).toContain(`Expected Rebar3 ${version}`)
         expect(readFileSync(output, 'utf8')).toBe('')
         expect(readdirSync(directory).some((name) => name.startsWith('libtmux-erlang-rebar3.'))).toBe(false)
       }
