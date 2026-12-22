@@ -46,13 +46,9 @@ This JSON is the client entry's `env` object. It does not include the
 
 ## Unset and empty values
 
-An **unset** `LIBTMUX_TOOLSETS` uses defaults. An explicit empty string
-selects no toolsets.
-
-| Startup condition | Default toolsets |
-| --- | --- |
-| The launcher creates its default dedicated daemon and verifies the minimal configuration | `inspect`, `manage`, `execute`, `teardown` |
-| An existing daemon, an explicit socket or configuration, or unknown provenance | `inspect`, `manage`, `execute` |
+An **unset** `LIBTMUX_TOOLSETS` selects `inspect`, `manage`, and `execute`,
+whichever socket the server uses. An explicit empty string selects no
+toolsets.
 
 To offer only one direct tool, start with an empty group selection and
 add its exact name:

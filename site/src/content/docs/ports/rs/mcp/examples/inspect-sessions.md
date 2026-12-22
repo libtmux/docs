@@ -20,7 +20,9 @@ your shell's `TMUX` variable or load your tmux configuration.
 ## Run the example
 
 Use Rust 1.97.1 and tmux 3.3a or newer on Linux or macOS. Cargo installs
-`libtmux` and `tmux-mcp` 0.1.2 from crates.io ([source](https://github.com/libtmux/libtmux-rs/tree/15cfa2b1845d9894c93d8025d8b83e75d756f073)).
+`libtmux` and `tmux-mcp` 0.4.8 from crates.io ([source](https://github.com/libtmux/libtmux-rs/tree/7927ba91d7566a7613fa2910993ac7a46c9f73db)).
+The program imports `libtmux::tokio::Server`, so its manifest enables the
+`libtmux` [`tokio` feature](https://github.com/libtmux/libtmux-rs/blob/7927ba91d7566a7613fa2910993ac7a46c9f73db/crates/libtmux/Cargo.toml#L60-L62).
 The example was run on Linux with tmux 3.3a and 3.7c.
 
 Create a directory for the program:
@@ -47,9 +49,9 @@ edition = "2024"
 publish = false
 
 [dependencies]
-libtmux = "=0.1.2"
-tmux-mcp = "=0.1.2"
-rmcp = { version = "=3.1.2", features = ["client", "server", "transport-io"] }
+libtmux = { version = "=0.4.8", features = ["tokio"] }
+tmux-mcp = "=0.4.8"
+rmcp = { version = "=3.16.0", features = ["client", "server", "transport-io"] }
 serde_json = "=1.0.151"
 tempfile = "=3.27.0"
 tokio = { version = "=1.53.1", features = ["io-util", "macros", "net", "rt-multi-thread", "time"] }
@@ -63,7 +65,7 @@ use std::io::ErrorKind;
 use std::path::Path;
 use std::time::Duration;
 
-use libtmux::{NewSessionOptions, Server};
+use libtmux::tokio::{NewSession, Server};
 use rmcp::model::CallToolRequestParams;
 use rmcp::service::QuitReason;
 use rmcp::{Peer, RoleClient, ServiceExt as _};
@@ -173,7 +175,7 @@ async fn exchange(server: &Server) -> Result<(), ExampleError> {
 async fn demonstrate(server: &Server) -> Result<(), ExampleError> {
     for name in ["build", "editor"] {
         server
-            .new_session(NewSessionOptions::new(name).command("cat"))
+            .new_session(NewSession::new(name).command("cat"))
             .await?;
     }
     exchange(server).await

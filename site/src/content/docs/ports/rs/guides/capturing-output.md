@@ -12,24 +12,31 @@ tableOfContents: true
 
 `Pane::capture` returns the visible screen as a list of lines. Wait for the
 output you expect before you capture it. The blocking client uses
-`pane.capture()?` and the Tokio client uses `pane.capture().await?`.
+[`pane.capture()?`](../../reference/libtmux-blocking-pane-capture/) and the
+Tokio client uses `pane.capture().await?`.
 
 ## Capture with the blocking client
 
-[libtmux 0.2.0](https://crates.io/crates/libtmux/0.2.0) enables the blocking
+[libtmux 0.4.8](https://crates.io/crates/libtmux/0.4.8) enables the blocking
 client by default. On Unix with Rust 1.85 or newer, Cargo and tmux 3.3a or
-newer, start in an empty directory.
+newer, create a project in an empty directory:
 
 ```console
 $ cargo init --name libtmux-capture
-$ cargo add libtmux@0.2.0
+```
+
+Add libtmux as an exact requirement on the release this guide uses:
+
+```console
+$ cargo add libtmux@=0.4.8
 ```
 
 Save this program as `src/main.rs`. The blocking client connects to the
 socket you pass on the command line. It checks the `PaneWait` result and
 captures the screen only if `ready` appears within five seconds.
-`with_session` removes the session when the closure returns, including on
-error.
+[`try_with_session`](../../reference/libtmux-blocking-server-try_with_session/)
+removes the session when the closure returns, including on error, and keeps
+the closure's own error type.
 
 ```rust title="src/main.rs"
 use std::error::Error;
@@ -50,7 +57,7 @@ fn main() -> Result<(), Box<dyn Error>> {
 
     let request =
         NewSession::new("first-script").command("printf 'ready\\n'; exec cat");
-    let lines = server.with_session(
+    let lines = server.try_with_session(
         request,
         |session| -> Result<_, Box<dyn Error>> {
             let pane =
@@ -96,10 +103,10 @@ pane printed: ready
 
 ## Capture with Tokio
 
-Enable the [`tokio` feature](https://github.com/libtmux/libtmux-rs/blob/c7b3e563a915fef16e2a6f2e0165508dd699c268/crates/libtmux/Cargo.toml#L34-L37)
-and import `Server` from [`libtmux::tokio`](https://github.com/libtmux/libtmux-rs/blob/c7b3e563a915fef16e2a6f2e0165508dd699c268/crates/libtmux/src/lib.rs#L74-L76). The
+Enable the [`tokio` feature](https://github.com/libtmux/libtmux-rs/blob/7927ba91d7566a7613fa2910993ac7a46c9f73db/crates/libtmux/Cargo.toml#L60-L62)
+and import `Server` from [`libtmux::tokio`](https://github.com/libtmux/libtmux-rs/blob/7927ba91d7566a7613fa2910993ac7a46c9f73db/crates/libtmux/src/lib.rs#L136-L137). The
 [Tokio capture example](../../examples/capture-pane-output/) calls
-`pane.capture().await?` and uses [`tokio::time::timeout`](https://docs.rs/tokio/latest/tokio/time/fn.timeout.html)
+`pane.capture().await?` and uses [`tokio::time::timeout`](https://docs.rs/tokio/1.53.1/tokio/time/fn.timeout.html)
 to bound the wait. It matches `libtmux capture ready` as a complete line so
 the echoed command cannot satisfy the check. It starts and stops its own
 tmux server.

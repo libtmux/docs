@@ -32,11 +32,13 @@ the current tmux objects. Select the object your operation needs:
 
 ### Examples
 
-These calls use Tokio handles. Import `Server`, `Session`, `Window`, and
-`Pane` from `libtmux` in version 0.1.2. In the native clients, enable
-the `tokio` feature and import them from [`libtmux::tokio`][tokio].
+These calls use the Tokio client. Enable the
+[`tokio` feature][tokio-feature] and import `Server`, `Session`, `Window`, and
+`Pane` from [`libtmux::tokio`][tokio]. The crate root's `libtmux::Server` is
+`blocking::Server`, whose calls block instead of returning futures.
 
-[tokio]: https://github.com/libtmux/libtmux-rs/tree/master/crates/libtmux/src/tokio
+[tokio-feature]: https://github.com/libtmux/libtmux-rs/blob/7927ba91d7566a7613fa2910993ac7a46c9f73db/crates/libtmux/Cargo.toml#L60-L62
+[tokio]: https://github.com/libtmux/libtmux-rs/tree/7927ba91d7566a7613fa2910993ac7a46c9f73db/crates/libtmux/src/tokio
 
 `Session::from_env`, `Window::from_env`, and `Pane::from_env` borrow an
 existing `&Server`.

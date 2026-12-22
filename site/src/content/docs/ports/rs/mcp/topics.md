@@ -29,9 +29,8 @@ lists fail startup.
 
 Use `inspect` for discovery and terminal reads. Add `manage` for topology
 changes and `execute` for input and process creation. Select `teardown`
-explicitly when removal is needed on an existing or explicitly selected
-server. A default dedicated daemon can receive teardown tools when the
-launcher verifies its own minimal-configuration provenance.
+explicitly when removal is needed; the `tmux-mcp` launcher never includes it
+by default.
 
 Tool selection shapes the callable interface. Execute tools act with the
 tmux user's authority; selecting a socket does not confine shell effects.

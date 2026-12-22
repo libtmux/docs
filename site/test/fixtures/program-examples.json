@@ -168,15 +168,15 @@
       "page": "ports/rs/examples/attach-and-send-keys",
       "language": "rust",
       "sourceRepository": "libtmux/libtmux-rs",
-      "sourceRevision": "15cfa2b1845d9894c93d8025d8b83e75d756f073",
+      "sourceRevision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
       "files": [
         {
           "name": "src/main.rs",
-          "sha256": "4bcdfe8219e3c74cc89bf499fab4607098fbd2a2f408bb465c2d48944bf02ce8"
+          "sha256": "d5a8095d979aaefdac09ea5a0733a85e457d7ad4e3cc606060837ca24f7c631e"
         },
         {
           "name": "Cargo.toml",
-          "sha256": "17119957f1442dd361e5a333f792b49410fe8c2f9a360b507f822acc051cc848"
+          "sha256": "819beb23c22b602a73f76246565291b78f9e0ceb0c084ad5bb4f223ab58f9315"
         }
       ],
       "shellRecipe": [

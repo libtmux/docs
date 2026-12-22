@@ -15,13 +15,13 @@ The launcher writes diagnostics to stderr.
 
 Use Rust 1.88 or newer and tmux 3.3a or newer on Linux or macOS.
 The command below uses the tested Rust 1.97.1 toolchain and installs the
-published `tmux-mcp` 0.1.2 crate. Cargo's binary directory must be on the
+published `tmux-mcp` 0.4.8 crate. Cargo's binary directory must be on the
 path available to your MCP client.
 
 ## Install and connect
 
 ```console
-$ cargo +1.97.1 install --locked tmux-mcp@0.1.2
+$ cargo +1.97.1 install --locked tmux-mcp@0.4.8
 ```
 
 Check that the installed command runs:
@@ -33,7 +33,7 @@ $ tmux-mcp --version
 Expected output:
 
 ```text
-tmux-mcp 0.1.2
+tmux-mcp 0.4.8
 ```
 
 For a client that accepts `mcpServers`, add this entry to its configuration:
@@ -65,7 +65,7 @@ to add those operations deliberately.
 
 Ask your client to list the available tools, then read
 `tmux://capabilities`. Its connection fields identify the resolved socket,
-whether a daemon already existed, and what the launcher knows about its
+whether a tmux server already existed, and what the launcher knows about its
 configuration. Its effective tool list should match discovery.
 
 Call [`list_sessions`](../../tools/list_sessions/) with this MCP
@@ -78,14 +78,15 @@ Call [`list_sessions`](../../tools/list_sessions/) with this MCP
 }
 ```
 
-Use the returned IDs for subsequent calls. An empty list is normal on a
-new daemon: connecting the MCP client does not create a session.
+Use the returned IDs for subsequent calls. Connecting the MCP client
+starts no tmux server and creates no session. When no server runs on the
+selected socket, the call fails with the error kind `server_gone`.
 
-Without a socket selector, the launcher uses the dedicated
-`libtmux-mcp` socket. If `LIBTMUX_TMUX_CONFIG` is also unset, it starts a
-missing daemon with its shipped minimal configuration. An existing daemon
-keeps its configuration. An explicit configuration disables this automatic
-startup. The launcher does not choose the socket from `TMUX`.
+Without a socket selector, the launcher passes tmux no socket, and tmux
+uses the server named by `TMUX` inside a pane, or otherwise its default
+socket. `LIBTMUX_TMUX_CONFIG` names the absolute path of a tmux
+configuration file for a tmux server that starts on the selected socket.
+A running tmux server keeps its configuration.
 
 ## Connect to an existing server
 
@@ -105,15 +106,15 @@ To work with a named tmux server, use the same name in the client entry:
 }
 ```
 
-The `work` daemon must already exist for inspection calls to succeed.
-Selecting an absent explicit socket does not start a daemon during
-connection. Read the startup connection report and distinguish that case
-from an existing daemon with no sessions.
+The `work` tmux server must already exist for inspection calls to succeed.
+Read the startup connection report to tell a missing server from a tmux
+server with no sessions.
 
 Use `--socket` with an absolute socket path instead when the server was
 started with `tmux -S`. Do not combine the two socket flags.
 `LIBTMUX_SOCKET` and `LIBTMUX_SOCKET_PATH` supply the corresponding
 environment settings; an explicit command-line selector takes precedence.
+When both variables are set, `LIBTMUX_SOCKET_PATH` wins.
 
 Socket selection limits which tmux objects the process can address.
 Commands sent to panes still run with the tmux user's filesystem,
@@ -122,21 +123,17 @@ interface, not an operating-system permission boundary.
 
 ## Stop the connection
 
-Closing the client's protocol input ends the MCP process. It leaves an
-explicitly selected daemon running. For the default dedicated daemon,
-the process that created it stops it only when no other MCP process
-still holds a connection lease.
-
-If the creating process exits while another connection remains, it leaves
-the daemon running. The remaining process did not create that daemon, so
-its later exit does not stop it either. Inspect the selected socket before
-stopping a daemon manually.
+Closing the client's protocol input ends the MCP process. The launcher
+stops no tmux server, including one a `create_session` call started, so
+the selected tmux server and its sessions keep running. Inspect the selected
+socket before stopping a tmux server manually.
 
 ## Diagnose startup failures
 
 Read the client's server log for stderr. An unknown tool name, malformed
-selection, conflicting socket settings, or an empty or relative
-`LIBTMUX_TMUX_CONFIG` value stops startup. Correct the setting before reconnecting.
+selection, both socket flags together, or an empty or relative
+`LIBTMUX_TMUX_CONFIG` value stops startup. Correct the setting before
+reconnecting.
 
 If the executable cannot be found, configure the client with the installed
 binary's absolute path. If a tool is missing, compare discovery with
@@ -144,6 +141,6 @@ binary's absolute path. If a tool is missing, compare discovery with
 For a missing session or pane, list the objects again before choosing
 another target.
 
-[Launcher source](https://github.com/libtmux/libtmux-rs/blob/a6fc2a65674177b92b17fa380757155d2ba150fd/crates/tmux-mcp/src/bin/tmux-mcp.rs)
-defines socket selection and shutdown.
+[Launcher source](https://github.com/libtmux/libtmux-rs/blob/7927ba91d7566a7613fa2910993ac7a46c9f73db/crates/tmux-mcp/src/bin/tmux-mcp.rs)
+defines socket selection and the startup checks.
 

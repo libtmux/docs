@@ -23053,10 +23053,24 @@
   },
   {
    "port": "rs",
+   "symbol": "libtmux_core.driver.Error.ControlGap",
+   "page": "/rs/latest/guides/control-mode/",
+   "title": "Send commands over control mode",
+   "section": "guides"
+  },
+  {
+   "port": "rs",
    "symbol": "libtmux_core.driver.Error.OptionScopeMismatch",
    "page": "/rs/latest/topics/options-and-hooks/",
    "title": "Options and hooks",
    "section": "topics"
+  },
+  {
+   "port": "rs",
+   "symbol": "libtmux_core.driver.Error.PlanInterrupted",
+   "page": "/rs/latest/guides/batching-commands/",
+   "title": "Batch commands with a plan",
+   "section": "guides"
   },
   {
    "port": "rs",
@@ -23089,13 +23103,6 @@
   {
    "port": "rs",
    "symbol": "libtmux_core.plan.ops.panes.SendKeys",
-   "page": "/rs/latest/guides/batching-commands/",
-   "title": "Batch commands with a plan",
-   "section": "guides"
-  },
-  {
-   "port": "rs",
-   "symbol": "libtmux_core.plan.ops.timing.Pause",
    "page": "/rs/latest/guides/batching-commands/",
    "title": "Batch commands with a plan",
    "section": "guides"
@@ -23333,24 +23340,38 @@
   },
   {
    "port": "rs",
-   "symbol": "libtmux.config.ServerConfig.tokio",
+   "symbol": "libtmux.blocking.pane.Pane.capture",
+   "page": "/rs/latest/guides/capturing-output/",
+   "title": "Capturing output",
+   "section": "guides"
+  },
+  {
+   "port": "rs",
+   "symbol": "libtmux.blocking.Server",
    "page": "/rs/latest/topics/architecture/",
    "title": "Architecture",
    "section": "topics"
   },
   {
    "port": "rs",
-   "symbol": "libtmux.config.ServerConfig.tokio",
+   "symbol": "libtmux.blocking.Server",
    "page": "/rs/latest/topics/environment/",
    "title": "Environment",
    "section": "topics"
   },
   {
    "port": "rs",
-   "symbol": "libtmux.config.ServerConfig.tokio",
+   "symbol": "libtmux.blocking.Server",
    "page": "/rs/latest/topics/socket-and-servers/",
    "title": "Socket and servers",
    "section": "topics"
+  },
+  {
+   "port": "rs",
+   "symbol": "libtmux.blocking.Server.try_with_session",
+   "page": "/rs/latest/guides/capturing-output/",
+   "title": "Capturing output",
+   "section": "guides"
   },
   {
    "port": "rs",
@@ -23400,6 +23421,13 @@
    "page": "/rs/latest/concepts/transports/",
    "title": "Subprocesses, plans, and control mode",
    "section": "concepts"
+  },
+  {
+   "port": "rs",
+   "symbol": "libtmux.tokio.control.ControlSender.run_plan",
+   "page": "/rs/latest/guides/batching-commands/",
+   "title": "Batch commands with a plan",
+   "section": "guides"
   },
   {
    "port": "rs",
@@ -23455,6 +23483,13 @@
    "symbol": "libtmux.tokio.pane.Pane.capture",
    "page": "/rs/latest/guides/capturing-output/",
    "title": "Capturing output",
+   "section": "guides"
+  },
+  {
+   "port": "rs",
+   "symbol": "libtmux.tokio.pane.Pane.capture",
+   "page": "/rs/latest/guides/control-mode/",
+   "title": "Send commands over control mode",
    "section": "guides"
   },
   {
@@ -23677,6 +23712,20 @@
   {
    "port": "rs",
    "symbol": "libtmux.tokio.server.Server",
+   "page": "/rs/latest/mcp/examples/inspect-sessions/",
+   "title": "List sessions through MCP",
+   "section": "ports"
+  },
+  {
+   "port": "rs",
+   "symbol": "libtmux.tokio.server.Server",
+   "page": "/rs/latest/mcp/reference/",
+   "title": "Rust MCP API",
+   "section": "ports"
+  },
+  {
+   "port": "rs",
+   "symbol": "libtmux.tokio.server.Server",
    "page": "/rs/latest/topics/architecture/",
    "title": "Architecture",
    "section": "topics"
@@ -23707,6 +23756,13 @@
    "symbol": "libtmux.tokio.server.Server",
    "page": "/rs/latest/workspace/internals/examples/",
    "title": "Rust workspace builder examples",
+   "section": "ports"
+  },
+  {
+   "port": "rs",
+   "symbol": "libtmux.tokio.server.Server",
+   "page": "/rs/latest/workspace/internals/guides/",
+   "title": "Use the Rust workspace builder",
    "section": "ports"
   },
   {
@@ -23812,6 +23868,13 @@
    "symbol": "libtmux.tokio.server.Server.over_control_mode",
    "page": "/rs/latest/guides/control-mode/",
    "title": "Send commands over control mode",
+   "section": "guides"
+  },
+  {
+   "port": "rs",
+   "symbol": "libtmux.tokio.server.Server.run_plan",
+   "page": "/rs/latest/guides/batching-commands/",
+   "title": "Batch commands with a plan",
    "section": "guides"
   },
   {
@@ -24085,6 +24148,13 @@
    "symbol": "mcp.src.TmuxTools.capture_since",
    "page": "/rs/latest/mcp/topics/tool-selection/",
    "title": "Tool selection",
+   "section": "ports"
+  },
+  {
+   "port": "rs",
+   "symbol": "mcp.src.TmuxTools.create_session",
+   "page": "/rs/latest/mcp/guides/connect-client/",
+   "title": "Connect an MCP client",
    "section": "ports"
   },
   {

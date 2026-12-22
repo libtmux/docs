@@ -37,18 +37,17 @@ for its availability.
 
 Field accessors retain the scope and version requirements of tmux tokens.
 
-Released `libtmux` 0.1.2 records the tokens in [`formats.rs`][released-formats].
-The native split shares the [`libtmux-core` catalogue][native-formats] between
-the blocking and Tokio clients. Both record each token's tmux name, required
+The blocking and Tokio clients share the token catalogue in
+[`libtmux-core`][core-formats]. It records each token's tmux name, required
 context, first supported release, decoder, and handling of empty values.
 `pane_dead_signal` requires pane context and tmux 3.3. Its text value
 preserves arbitrary non-NUL bytes.
 
 Version gates describe tmux behavior: `pane_dead_signal`
-and `pane_dead_time` arrived in tmux 3.3, and a cluster of pane-geometry and
-floating-pane tokens (`pane_floating_flag`, `pane_pb_progress`, `pane_x`,
-`pane_y`, `pane_z`, `pane_zoomed_flag`, `bracket_paste_flag`,
-`synchronized_output_flag`, among others) arrived together in 3.7.
+and `pane_dead_time` arrived in tmux 3.3, and a group of pane tokens
+(`pane_floating_flag`, `pane_pb_progress`, `pane_x`, `pane_y`, `pane_z`,
+`pane_zoomed_flag`, `bracket_paste_flag`, `synchronized_output_flag`, among
+others) arrived together in 3.7.
 
 ## Fields promoted from the active child
 
@@ -61,5 +60,4 @@ A pane context can include parent window and session fields. A session cannot
 identify one attached client when several clients may be attached, so client
 tokens such as `client_name` require a client context.
 
-[released-formats]: https://github.com/libtmux/libtmux-rs/blob/15cfa2b1845d9894c93d8025d8b83e75d756f073/crates/libtmux/src/formats.rs
-[native-formats]: https://github.com/libtmux/libtmux-rs/blob/master/crates/libtmux-core/src/formats/catalog.rs
+[core-formats]: https://github.com/libtmux/libtmux-rs/blob/7927ba91d7566a7613fa2910993ac7a46c9f73db/crates/libtmux-core/src/formats/catalog.rs

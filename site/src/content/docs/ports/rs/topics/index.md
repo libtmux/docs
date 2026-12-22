@@ -34,7 +34,7 @@ cards:
     body: Locate objects from process variables and configure new panes.
   - label: Socket and servers
     href: socket-and-servers/
-    body: Select a server, check liveness, and detect a replacement daemon.
+    body: Select a server, check liveness, and detect a replacement tmux server.
   - label: Errors and exceptions
     href: errors-and-exceptions/
     body: Handle command failures and decide whether a mutation can be retried.

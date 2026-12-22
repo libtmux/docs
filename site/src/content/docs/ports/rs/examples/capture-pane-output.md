@@ -14,7 +14,7 @@ A pane runs asynchronously: sending a command does not mean its output is
 already on screen. Capture repeatedly until the expected line appears, with a
 deadline so a failed command cannot leave the program waiting forever.
 
-This example uses the Tokio client in `libtmux` 0.2.0. It starts a private
+This example uses the Tokio client in `libtmux` 0.4.8. It starts a private
 tmux server and stops it after the capture. You need tmux 3.3a or newer and
 a Unix environment. The [setup instructions](#setup-and-run) include the
 Cargo features for this client.
@@ -99,7 +99,7 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-libtmux = { version = "=0.2.0", features = ["tokio"] }
+libtmux = { version = "=0.4.8", features = ["tokio"] }
 tempfile = "3.27.0"
 tokio = { version = "1.53.1", features = ["macros", "rt-multi-thread", "time"] }
 ```
@@ -113,4 +113,4 @@ $ cargo +1.97.1 run
 ## Where this comes from
 
 The crate exports the asynchronous client under
-[`libtmux::tokio`](https://github.com/libtmux/libtmux-rs/blob/c7b3e563a915fef16e2a6f2e0165508dd699c268/crates/libtmux/src/lib.rs#L74-L76).
+[`libtmux::tokio`](https://github.com/libtmux/libtmux-rs/blob/7927ba91d7566a7613fa2910993ac7a46c9f73db/crates/libtmux/src/lib.rs#L136-L137).
