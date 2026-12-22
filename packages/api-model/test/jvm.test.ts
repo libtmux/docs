@@ -291,4 +291,32 @@ object Selective {
     expect(symbols.some((s) => s.id === 'example.View')).toBe(false)
     expect(symbols.some((s) => s.id === 'example.Omitted')).toBe(false)
   })
+
+  it('merges Scala type-alias/val companion pairs and exported query-field/extension pairs', async () => {
+    const root = fixture('Merge.scala', `package example
+object Fields {
+  val id: String = "id"
+}
+class Handle
+object Handle {
+  export Fields.*
+}
+extension (self: Handle) {
+  def id: Int = 1
+}
+type Result = String
+val Result: Result.type = ???
+`)
+    const { symbols } = await extractJvm('scala', [root])
+    const id = symbols.find((s) => s.id === 'example.Handle.id')!
+    expect(id.kind).toBe('method')
+    expect(id.signatures.map((sig) => sig.raw)).toEqual(
+      expect.arrayContaining(['val id: String', expect.stringContaining('def id: Int')])
+    )
+    const result = symbols.find((s) => s.id === 'example.Result')!
+    expect(result.kind).toBe('typealias')
+    expect(result.signatures.map((sig) => sig.raw)).toEqual(
+      expect.arrayContaining(['type Result = String', 'val Result: Result.type'])
+    )
+  })
 })
