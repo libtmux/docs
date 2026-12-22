@@ -2,10 +2,10 @@
   "generated": "scripts/gen-core-recording.mjs",
   "port": "csharp",
   "repo": "libtmux/libtmux-dotnet",
-  "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
+  "revision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
   "sandbox": {
     "tmux": "tmux 3.8a",
-    "dotnet": "10.0.404",
+    "dotnet": "11.0.101",
     "shell": "/bin/sh",
     "rewritten": {
       "socket": "quickstart-0123456789abcdef0123456789abcdef",
@@ -52,7 +52,7 @@
             },
             {
               "role": "probe",
-              "tmux": "run-shell -C libtmux-version-46bcc45bff0548d1b7e61e30f1762879-#{version},#{pid},#{start_time}",
+              "tmux": "run-shell -C libtmux-version-996454e5d05d4d699b1faef7aca80958-#{version},#{pid},#{start_time}",
               "mutates": false,
               "exit": 1,
               "stdout": "",
@@ -60,7 +60,7 @@
             },
             {
               "role": "probe",
-              "tmux": "run-shell -C libtmux-version-2e50304023494c9f9d100465ed4de0e5-#{version},#{pid},#{start_time}",
+              "tmux": "run-shell -C libtmux-version-4129dba58a2f401ea0c2a325e78d6f94-#{version},#{pid},#{start_time}",
               "mutates": false,
               "exit": 1,
               "stdout": "",
@@ -84,7 +84,7 @@
             },
             {
               "role": "probe",
-              "tmux": "run-shell -C libtmux-version-b5165dbdf2d24d10a048fb3fddd05b23-#{version},#{pid},#{start_time}",
+              "tmux": "run-shell -C libtmux-version-81d13ca0b3f74fc9a3ca76c9aa8063c8-#{version},#{pid},#{start_time}",
               "mutates": false,
               "exit": 1,
               "stdout": "",
@@ -121,12 +121,12 @@
               "tmux": "new-session -P -F '#{pid}:#{start_time}\t#{session_id}\t#{window_id}\t#{pane_id}\t#{window_index}' -d -s demo -- /bin/sh",
               "mutates": true,
               "exit": 0,
-              "stdout": "643196:1797655963\t$0\t@0\t%0\t0",
+              "stdout": "3126839:1797809422\t$0\t@0\t%0\t0",
               "stderr": ""
             },
             {
               "role": "probe",
-              "tmux": "run-shell -C libtmux-version-f79e328d68ce40cd8ff327968dda9e28-#{version},#{pid},#{start_time}",
+              "tmux": "run-shell -C libtmux-version-68ef34f5a6fb43e2a0972f31276e8a43-#{version},#{pid},#{start_time}",
               "mutates": false,
               "exit": 1,
               "stdout": "",
@@ -134,7 +134,7 @@
             },
             {
               "role": "probe",
-              "tmux": "run-shell -C libtmux-version-0befa4ab3b7645f583147219dfd9ed58-#{version},#{pid},#{start_time}",
+              "tmux": "run-shell -C libtmux-version-1a550d521acc4da7b13ac645cdadfce3-#{version},#{pid},#{start_time}",
               "mutates": false,
               "exit": 1,
               "stdout": "",
@@ -150,10 +150,10 @@
             },
             {
               "role": "command",
-              "tmux": "display-message -p -t $0 #{config_files}LTf6263f52683b4e8d8bf477#{line}LTf6263f52683b4e8d8bf477#{next_session_id}LTf6263f52683b4e8d8bf477#{pid}LTf6263f52683b4e8d8bf477#{socket_path}LTf6263f52683b4e8d8bf477#{start_time}LTf6263f52683b4e8d8bf477#{uid}LTf6263f52683b4e8d8bf477#{user}LTf6263f52683b4e8d8bf477#{version}LTf6263f52683b4e8d8bf477#{active_window_index}LTf6263f52683b4e8d8bf477#{last_window_ind…",
+              "tmux": "display-message -p -t $0 #{config_files}LTa749ce8a38264314a3ebfa#{line}LTa749ce8a38264314a3ebfa#{next_session_id}LTa749ce8a38264314a3ebfa#{pid}LTa749ce8a38264314a3ebfa#{socket_path}LTa749ce8a38264314a3ebfa#{start_time}LTa749ce8a38264314a3ebfa#{uid}LTa749ce8a38264314a3ebfa#{user}LTa749ce8a38264314a3ebfa#{version}LTa749ce8a38264314a3ebfa#{active_window_index}LTa749ce8a38264314a3ebfa#{last_window_ind…",
               "mutates": false,
               "exit": 0,
-              "stdout": "/dev/nullLTf6263f52683b4e8d8bf477LTf6263f52683b4e8d8bf477$1LTf6263f52683b4e8d8bf477643196LTf6263f52683b4e8d8bf477/tmp/tmux-1000/quickstart-0123456789abcdef0123456789abcdefLTf6263f52683b4e8d8bf4771797655963LTf6263f52683b4e8d8bf4771000LTf6263f52683b4e8d8bf477nvLTf6263f52683b4e8d8bf4773.8aLTf6263f52683b4e8d8bf4770LTf6263f52683b4e8d8bf4770LTf6263f52683b4e8d8bf4771797655963LTf6263f5…",
+              "stdout": "/dev/nullLTa749ce8a38264314a3ebfaLTa749ce8a38264314a3ebfa$1LTa749ce8a38264314a3ebfa3126839LTa749ce8a38264314a3ebfa/tmp/tmux-1000/quickstart-0123456789abcdef0123456789abcdefLTa749ce8a38264314a3ebfa1797809422LTa749ce8a38264314a3ebfa1000LTa749ce8a38264314a3ebfanvLTa749ce8a38264314a3ebfa3.8aLTa749ce8a38264314a3ebfa0LTa749ce8a38264314a3ebfa0LTa749ce8a38264314a3ebfa1797809423LTa749ce…",
               "stderr": "",
               "shortened": true
             }
@@ -206,10 +206,10 @@
           "commands": [
             {
               "role": "command",
-              "tmux": "list-windows -t $0 -F #{config_files}LTf6263f52683b4e8d8bf477#{line}LTf6263f52683b4e8d8bf477#{next_session_id}LTf6263f52683b4e8d8bf477#{pid}LTf6263f52683b4e8d8bf477#{socket_path}LTf6263f52683b4e8d8bf477#{start_time}LTf6263f52683b4e8d8bf477#{uid}LTf6263f52683b4e8d8bf477#{user}LTf6263f52683b4e8d8bf477#{version}LTf6263f52683b4e8d8bf477#{active_window_index}LTf6263f52683b4e8d8bf477#{last_window_index}…",
+              "tmux": "list-windows -t $0 -F #{config_files}LTa749ce8a38264314a3ebfa#{line}LTa749ce8a38264314a3ebfa#{next_session_id}LTa749ce8a38264314a3ebfa#{pid}LTa749ce8a38264314a3ebfa#{socket_path}LTa749ce8a38264314a3ebfa#{start_time}LTa749ce8a38264314a3ebfa#{uid}LTa749ce8a38264314a3ebfa#{user}LTa749ce8a38264314a3ebfa#{version}LTa749ce8a38264314a3ebfa#{active_window_index}LTa749ce8a38264314a3ebfa#{last_window_index}…",
               "mutates": false,
               "exit": 0,
-              "stdout": "/dev/nullLTf6263f52683b4e8d8bf4771LTf6263f52683b4e8d8bf477$1LTf6263f52683b4e8d8bf477643196LTf6263f52683b4e8d8bf477/tmp/tmux-1000/quickstart-0123456789abcdef0123456789abcdefLTf6263f52683b4e8d8bf4771797655963LTf6263f52683b4e8d8bf4771000LTf6263f52683b4e8d8bf477nvLTf6263f52683b4e8d8bf4773.8aLTf6263f52683b4e8d8bf4770LTf6263f52683b4e8d8bf4770LTf6263f52683b4e8d8bf4771797655963LTf6263f…",
+              "stdout": "/dev/nullLTa749ce8a38264314a3ebfa1LTa749ce8a38264314a3ebfa$1LTa749ce8a38264314a3ebfa3126839LTa749ce8a38264314a3ebfa/tmp/tmux-1000/quickstart-0123456789abcdef0123456789abcdefLTa749ce8a38264314a3ebfa1797809422LTa749ce8a38264314a3ebfa1000LTa749ce8a38264314a3ebfanvLTa749ce8a38264314a3ebfa3.8aLTa749ce8a38264314a3ebfa0LTa749ce8a38264314a3ebfa0LTa749ce8a38264314a3ebfa1797809423LTa749c…",
               "stderr": "",
               "shortened": true
             }
@@ -267,10 +267,10 @@
             },
             {
               "role": "command",
-              "tmux": "display-message -p -t $0:0 #{config_files}LTf6263f52683b4e8d8bf477#{line}LTf6263f52683b4e8d8bf477#{next_session_id}LTf6263f52683b4e8d8bf477#{pid}LTf6263f52683b4e8d8bf477#{socket_path}LTf6263f52683b4e8d8bf477#{start_time}LTf6263f52683b4e8d8bf477#{uid}LTf6263f52683b4e8d8bf477#{user}LTf6263f52683b4e8d8bf477#{version}LTf6263f52683b4e8d8bf477#{active_window_index}LTf6263f52683b4e8d8bf477#{last_window_i…",
+              "tmux": "display-message -p -t $0:0 #{config_files}LTa749ce8a38264314a3ebfa#{line}LTa749ce8a38264314a3ebfa#{next_session_id}LTa749ce8a38264314a3ebfa#{pid}LTa749ce8a38264314a3ebfa#{socket_path}LTa749ce8a38264314a3ebfa#{start_time}LTa749ce8a38264314a3ebfa#{uid}LTa749ce8a38264314a3ebfa#{user}LTa749ce8a38264314a3ebfa#{version}LTa749ce8a38264314a3ebfa#{active_window_index}LTa749ce8a38264314a3ebfa#{last_window_i…",
               "mutates": false,
               "exit": 0,
-              "stdout": "/dev/nullLTf6263f52683b4e8d8bf477LTf6263f52683b4e8d8bf477$1LTf6263f52683b4e8d8bf477643196LTf6263f52683b4e8d8bf477/tmp/tmux-1000/quickstart-0123456789abcdef0123456789abcdefLTf6263f52683b4e8d8bf4771797655963LTf6263f52683b4e8d8bf4771000LTf6263f52683b4e8d8bf477nvLTf6263f52683b4e8d8bf4773.8aLTf6263f52683b4e8d8bf4770LTf6263f52683b4e8d8bf4770LTf6263f52683b4e8d8bf4771797655963LTf6263f5…",
+              "stdout": "/dev/nullLTa749ce8a38264314a3ebfaLTa749ce8a38264314a3ebfa$1LTa749ce8a38264314a3ebfa3126839LTa749ce8a38264314a3ebfa/tmp/tmux-1000/quickstart-0123456789abcdef0123456789abcdefLTa749ce8a38264314a3ebfa1797809422LTa749ce8a38264314a3ebfa1000LTa749ce8a38264314a3ebfanvLTa749ce8a38264314a3ebfa3.8aLTa749ce8a38264314a3ebfa0LTa749ce8a38264314a3ebfa0LTa749ce8a38264314a3ebfa1797809423LTa749ce…",
               "stderr": "",
               "shortened": true
             }
@@ -321,10 +321,10 @@
           "commands": [
             {
               "role": "command",
-              "tmux": "list-panes -t $0:0 -f #{pane_active} -F #{config_files}LTf6263f52683b4e8d8bf477#{line}LTf6263f52683b4e8d8bf477#{next_session_id}LTf6263f52683b4e8d8bf477#{pid}LTf6263f52683b4e8d8bf477#{socket_path}LTf6263f52683b4e8d8bf477#{start_time}LTf6263f52683b4e8d8bf477#{uid}LTf6263f52683b4e8d8bf477#{user}LTf6263f52683b4e8d8bf477#{version}LTf6263f52683b4e8d8bf477#{active_window_index}LTf6263f52683b4e8d8bf477#{…",
+              "tmux": "list-panes -t $0:0 -f #{pane_active} -F #{config_files}LTa749ce8a38264314a3ebfa#{line}LTa749ce8a38264314a3ebfa#{next_session_id}LTa749ce8a38264314a3ebfa#{pid}LTa749ce8a38264314a3ebfa#{socket_path}LTa749ce8a38264314a3ebfa#{start_time}LTa749ce8a38264314a3ebfa#{uid}LTa749ce8a38264314a3ebfa#{user}LTa749ce8a38264314a3ebfa#{version}LTa749ce8a38264314a3ebfa#{active_window_index}LTa749ce8a38264314a3ebfa#{…",
               "mutates": false,
               "exit": 0,
-              "stdout": "/dev/nullLTf6263f52683b4e8d8bf4771LTf6263f52683b4e8d8bf477$1LTf6263f52683b4e8d8bf477643196LTf6263f52683b4e8d8bf477/tmp/tmux-1000/quickstart-0123456789abcdef0123456789abcdefLTf6263f52683b4e8d8bf4771797655963LTf6263f52683b4e8d8bf4771000LTf6263f52683b4e8d8bf477nvLTf6263f52683b4e8d8bf4773.8aLTf6263f52683b4e8d8bf4770LTf6263f52683b4e8d8bf4770LTf6263f52683b4e8d8bf4771797655963LTf6263f…",
+              "stdout": "/dev/nullLTa749ce8a38264314a3ebfa1LTa749ce8a38264314a3ebfa$1LTa749ce8a38264314a3ebfa3126839LTa749ce8a38264314a3ebfa/tmp/tmux-1000/quickstart-0123456789abcdef0123456789abcdefLTa749ce8a38264314a3ebfa1797809422LTa749ce8a38264314a3ebfa1000LTa749ce8a38264314a3ebfanvLTa749ce8a38264314a3ebfa3.8aLTa749ce8a38264314a3ebfa0LTa749ce8a38264314a3ebfa0LTa749ce8a38264314a3ebfa1797809423LTa749c…",
               "stderr": "",
               "shortened": true
             }
@@ -380,10 +380,10 @@
             },
             {
               "role": "command",
-              "tmux": "display-message -p -t %1 #{config_files}LTf6263f52683b4e8d8bf477#{line}LTf6263f52683b4e8d8bf477#{next_session_id}LTf6263f52683b4e8d8bf477#{pid}LTf6263f52683b4e8d8bf477#{socket_path}LTf6263f52683b4e8d8bf477#{start_time}LTf6263f52683b4e8d8bf477#{uid}LTf6263f52683b4e8d8bf477#{user}LTf6263f52683b4e8d8bf477#{version}LTf6263f52683b4e8d8bf477#{active_window_index}LTf6263f52683b4e8d8bf477#{last_window_ind…",
+              "tmux": "display-message -p -t %1 #{config_files}LTa749ce8a38264314a3ebfa#{line}LTa749ce8a38264314a3ebfa#{next_session_id}LTa749ce8a38264314a3ebfa#{pid}LTa749ce8a38264314a3ebfa#{socket_path}LTa749ce8a38264314a3ebfa#{start_time}LTa749ce8a38264314a3ebfa#{uid}LTa749ce8a38264314a3ebfa#{user}LTa749ce8a38264314a3ebfa#{version}LTa749ce8a38264314a3ebfa#{active_window_index}LTa749ce8a38264314a3ebfa#{last_window_ind…",
               "mutates": false,
               "exit": 0,
-              "stdout": "/dev/nullLTf6263f52683b4e8d8bf477LTf6263f52683b4e8d8bf477$1LTf6263f52683b4e8d8bf477643196LTf6263f52683b4e8d8bf477/tmp/tmux-1000/quickstart-0123456789abcdef0123456789abcdefLTf6263f52683b4e8d8bf4771797655963LTf6263f52683b4e8d8bf4771000LTf6263f52683b4e8d8bf477nvLTf6263f52683b4e8d8bf4773.8aLTf6263f52683b4e8d8bf4770LTf6263f52683b4e8d8bf4770LTf6263f52683b4e8d8bf4771797655963LTf6263f5…",
+              "stdout": "/dev/nullLTa749ce8a38264314a3ebfaLTa749ce8a38264314a3ebfa$1LTa749ce8a38264314a3ebfa3126839LTa749ce8a38264314a3ebfa/tmp/tmux-1000/quickstart-0123456789abcdef0123456789abcdefLTa749ce8a38264314a3ebfa1797809422LTa749ce8a38264314a3ebfa1000LTa749ce8a38264314a3ebfanvLTa749ce8a38264314a3ebfa3.8aLTa749ce8a38264314a3ebfa0LTa749ce8a38264314a3ebfa0LTa749ce8a38264314a3ebfa1797809423LTa749ce…",
               "stderr": "",
               "shortened": true
             }
@@ -454,10 +454,10 @@
             },
             {
               "role": "command",
-              "tmux": "list-windows -t $0 -F #{config_files}LTf6263f52683b4e8d8bf477#{line}LTf6263f52683b4e8d8bf477#{next_session_id}LTf6263f52683b4e8d8bf477#{pid}LTf6263f52683b4e8d8bf477#{socket_path}LTf6263f52683b4e8d8bf477#{start_time}LTf6263f52683b4e8d8bf477#{uid}LTf6263f52683b4e8d8bf477#{user}LTf6263f52683b4e8d8bf477#{version}LTf6263f52683b4e8d8bf477#{active_window_index}LTf6263f52683b4e8d8bf477#{last_window_index}…",
+              "tmux": "list-windows -t $0 -F #{config_files}LTa749ce8a38264314a3ebfa#{line}LTa749ce8a38264314a3ebfa#{next_session_id}LTa749ce8a38264314a3ebfa#{pid}LTa749ce8a38264314a3ebfa#{socket_path}LTa749ce8a38264314a3ebfa#{start_time}LTa749ce8a38264314a3ebfa#{uid}LTa749ce8a38264314a3ebfa#{user}LTa749ce8a38264314a3ebfa#{version}LTa749ce8a38264314a3ebfa#{active_window_index}LTa749ce8a38264314a3ebfa#{last_window_index}…",
               "mutates": false,
               "exit": 0,
-              "stdout": "/dev/nullLTf6263f52683b4e8d8bf4772LTf6263f52683b4e8d8bf477$1LTf6263f52683b4e8d8bf477643196LTf6263f52683b4e8d8bf477/tmp/tmux-1000/quickstart-0123456789abcdef0123456789abcdefLTf6263f52683b4e8d8bf4771797655963LTf6263f52683b4e8d8bf4771000LTf6263f52683b4e8d8bf477nvLTf6263f52683b4e8d8bf4773.8aLTf6263f52683b4e8d8bf4770LTf6263f52683b4e8d8bf4771LTf6263f52683b4e8d8bf4771797655963LTf6263f…",
+              "stdout": "/dev/nullLTa749ce8a38264314a3ebfa2LTa749ce8a38264314a3ebfa$1LTa749ce8a38264314a3ebfa3126839LTa749ce8a38264314a3ebfa/tmp/tmux-1000/quickstart-0123456789abcdef0123456789abcdefLTa749ce8a38264314a3ebfa1797809422LTa749ce8a38264314a3ebfa1000LTa749ce8a38264314a3ebfanvLTa749ce8a38264314a3ebfa3.8aLTa749ce8a38264314a3ebfa0LTa749ce8a38264314a3ebfa1LTa749ce8a38264314a3ebfa1797809423LTa749c…",
               "stderr": "",
               "shortened": true
             }
@@ -709,10 +709,10 @@
             },
             {
               "role": "command",
-              "tmux": "display-message -p -t $0:.%1 #{config_files}LTf6263f52683b4e8d8bf477#{line}LTf6263f52683b4e8d8bf477#{next_session_id}LTf6263f52683b4e8d8bf477#{pid}LTf6263f52683b4e8d8bf477#{socket_path}LTf6263f52683b4e8d8bf477#{start_time}LTf6263f52683b4e8d8bf477#{uid}LTf6263f52683b4e8d8bf477#{user}LTf6263f52683b4e8d8bf477#{version}LTf6263f52683b4e8d8bf477#{active_window_index}LTf6263f52683b4e8d8bf477#{last_window…",
+              "tmux": "display-message -p -t $0:.%1 #{config_files}LTa749ce8a38264314a3ebfa#{line}LTa749ce8a38264314a3ebfa#{next_session_id}LTa749ce8a38264314a3ebfa#{pid}LTa749ce8a38264314a3ebfa#{socket_path}LTa749ce8a38264314a3ebfa#{start_time}LTa749ce8a38264314a3ebfa#{uid}LTa749ce8a38264314a3ebfa#{user}LTa749ce8a38264314a3ebfa#{version}LTa749ce8a38264314a3ebfa#{active_window_index}LTa749ce8a38264314a3ebfa#{last_window…",
               "mutates": false,
               "exit": 0,
-              "stdout": "/dev/nullLTf6263f52683b4e8d8bf477LTf6263f52683b4e8d8bf477$1LTf6263f52683b4e8d8bf477643196LTf6263f52683b4e8d8bf477/tmp/tmux-1000/quickstart-0123456789abcdef0123456789abcdefLTf6263f52683b4e8d8bf4771797655963LTf6263f52683b4e8d8bf4771000LTf6263f52683b4e8d8bf477nvLTf6263f52683b4e8d8bf4773.8aLTf6263f52683b4e8d8bf4770LTf6263f52683b4e8d8bf4771LTf6263f52683b4e8d8bf4771797655963LTf6263f5…",
+              "stdout": "/dev/nullLTa749ce8a38264314a3ebfaLTa749ce8a38264314a3ebfa$1LTa749ce8a38264314a3ebfa3126839LTa749ce8a38264314a3ebfa/tmp/tmux-1000/quickstart-0123456789abcdef0123456789abcdefLTa749ce8a38264314a3ebfa1797809422LTa749ce8a38264314a3ebfa1000LTa749ce8a38264314a3ebfanvLTa749ce8a38264314a3ebfa3.8aLTa749ce8a38264314a3ebfa0LTa749ce8a38264314a3ebfa1LTa749ce8a38264314a3ebfa1797809423LTa749ce…",
               "stderr": "",
               "shortened": true
             }
@@ -801,10 +801,10 @@
             },
             {
               "role": "command",
-              "tmux": "display-message -p -t $0:1 #{config_files}LTf6263f52683b4e8d8bf477#{line}LTf6263f52683b4e8d8bf477#{next_session_id}LTf6263f52683b4e8d8bf477#{pid}LTf6263f52683b4e8d8bf477#{socket_path}LTf6263f52683b4e8d8bf477#{start_time}LTf6263f52683b4e8d8bf477#{uid}LTf6263f52683b4e8d8bf477#{user}LTf6263f52683b4e8d8bf477#{version}LTf6263f52683b4e8d8bf477#{active_window_index}LTf6263f52683b4e8d8bf477#{last_window_i…",
+              "tmux": "display-message -p -t $0:1 #{config_files}LTa749ce8a38264314a3ebfa#{line}LTa749ce8a38264314a3ebfa#{next_session_id}LTa749ce8a38264314a3ebfa#{pid}LTa749ce8a38264314a3ebfa#{socket_path}LTa749ce8a38264314a3ebfa#{start_time}LTa749ce8a38264314a3ebfa#{uid}LTa749ce8a38264314a3ebfa#{user}LTa749ce8a38264314a3ebfa#{version}LTa749ce8a38264314a3ebfa#{active_window_index}LTa749ce8a38264314a3ebfa#{last_window_i…",
               "mutates": false,
               "exit": 0,
-              "stdout": "/dev/nullLTf6263f52683b4e8d8bf477LTf6263f52683b4e8d8bf477$1LTf6263f52683b4e8d8bf477643196LTf6263f52683b4e8d8bf477/tmp/tmux-1000/quickstart-0123456789abcdef0123456789abcdefLTf6263f52683b4e8d8bf4771797655963LTf6263f52683b4e8d8bf4771000LTf6263f52683b4e8d8bf477nvLTf6263f52683b4e8d8bf4773.8aLTf6263f52683b4e8d8bf4771LTf6263f52683b4e8d8bf4771LTf6263f52683b4e8d8bf4771797655963LTf6263f5…",
+              "stdout": "/dev/nullLTa749ce8a38264314a3ebfaLTa749ce8a38264314a3ebfa$1LTa749ce8a38264314a3ebfa3126839LTa749ce8a38264314a3ebfa/tmp/tmux-1000/quickstart-0123456789abcdef0123456789abcdefLTa749ce8a38264314a3ebfa1797809422LTa749ce8a38264314a3ebfa1000LTa749ce8a38264314a3ebfanvLTa749ce8a38264314a3ebfa3.8aLTa749ce8a38264314a3ebfa1LTa749ce8a38264314a3ebfa1LTa749ce8a38264314a3ebfa1797809423LTa749ce…",
               "stderr": "",
               "shortened": true
             }
@@ -885,7 +885,7 @@
           "commands": [
             {
               "role": "probe",
-              "tmux": "run-shell -C libtmux-version-6c15bc96278a4490b077daa12c65c2b8-#{version},#{pid},#{start_time}",
+              "tmux": "run-shell -C libtmux-version-4f69862be951411bbfce2bfd83062397-#{version},#{pid},#{start_time}",
               "mutates": false,
               "exit": 1,
               "stdout": "",
@@ -893,28 +893,28 @@
             },
             {
               "role": "command",
-              "tmux": "list-sessions -F #{config_files}LTf6263f52683b4e8d8bf477#{line}LTf6263f52683b4e8d8bf477#{next_session_id}LTf6263f52683b4e8d8bf477#{pid}LTf6263f52683b4e8d8bf477#{socket_path}LTf6263f52683b4e8d8bf477#{start_time}LTf6263f52683b4e8d8bf477#{uid}LTf6263f52683b4e8d8bf477#{user}LTf6263f52683b4e8d8bf477#{version}LTf6263f52683b4e8d8bf477#{active_window_index}LTf6263f52683b4e8d8bf477#{last_window_index}LTf62…",
+              "tmux": "list-sessions -F #{config_files}LTa749ce8a38264314a3ebfa#{line}LTa749ce8a38264314a3ebfa#{next_session_id}LTa749ce8a38264314a3ebfa#{pid}LTa749ce8a38264314a3ebfa#{socket_path}LTa749ce8a38264314a3ebfa#{start_time}LTa749ce8a38264314a3ebfa#{uid}LTa749ce8a38264314a3ebfa#{user}LTa749ce8a38264314a3ebfa#{version}LTa749ce8a38264314a3ebfa#{active_window_index}LTa749ce8a38264314a3ebfa#{last_window_index}LTa74…",
               "mutates": false,
               "exit": 0,
-              "stdout": "/dev/nullLTf6263f52683b4e8d8bf4770LTf6263f52683b4e8d8bf477$1LTf6263f52683b4e8d8bf477643196LTf6263f52683b4e8d8bf477/tmp/tmux-1000/quickstart-0123456789abcdef0123456789abcdefLTf6263f52683b4e8d8bf4771797655963LTf6263f52683b4e8d8bf4771000LTf6263f52683b4e8d8bf477nvLTf6263f52683b4e8d8bf4773.8aLTf6263f52683b4e8d8bf4771LTf6263f52683b4e8d8bf4771LTf6263f52683b4e8d8bf4771797655963LTf6263f…",
+              "stdout": "/dev/nullLTa749ce8a38264314a3ebfa0LTa749ce8a38264314a3ebfa$1LTa749ce8a38264314a3ebfa3126839LTa749ce8a38264314a3ebfa/tmp/tmux-1000/quickstart-0123456789abcdef0123456789abcdefLTa749ce8a38264314a3ebfa1797809422LTa749ce8a38264314a3ebfa1000LTa749ce8a38264314a3ebfanvLTa749ce8a38264314a3ebfa3.8aLTa749ce8a38264314a3ebfa1LTa749ce8a38264314a3ebfa1LTa749ce8a38264314a3ebfa1797809423LTa749c…",
               "stderr": "",
               "shortened": true
             },
             {
               "role": "command",
-              "tmux": "list-windows -a -F #{config_files}LTf6263f52683b4e8d8bf477#{line}LTf6263f52683b4e8d8bf477#{next_session_id}LTf6263f52683b4e8d8bf477#{pid}LTf6263f52683b4e8d8bf477#{socket_path}LTf6263f52683b4e8d8bf477#{start_time}LTf6263f52683b4e8d8bf477#{uid}LTf6263f52683b4e8d8bf477#{user}LTf6263f52683b4e8d8bf477#{version}LTf6263f52683b4e8d8bf477#{active_window_index}LTf6263f52683b4e8d8bf477#{last_window_index}LTf…",
+              "tmux": "list-windows -a -F #{config_files}LTa749ce8a38264314a3ebfa#{line}LTa749ce8a38264314a3ebfa#{next_session_id}LTa749ce8a38264314a3ebfa#{pid}LTa749ce8a38264314a3ebfa#{socket_path}LTa749ce8a38264314a3ebfa#{start_time}LTa749ce8a38264314a3ebfa#{uid}LTa749ce8a38264314a3ebfa#{user}LTa749ce8a38264314a3ebfa#{version}LTa749ce8a38264314a3ebfa#{active_window_index}LTa749ce8a38264314a3ebfa#{last_window_index}LTa…",
               "mutates": false,
               "exit": 0,
-              "stdout": "/dev/nullLTf6263f52683b4e8d8bf4772LTf6263f52683b4e8d8bf477$1LTf6263f52683b4e8d8bf477643196LTf6263f52683b4e8d8bf477/tmp/tmux-1000/quickstart-0123456789abcdef0123456789abcdefLTf6263f52683b4e8d8bf4771797655963LTf6263f52683b4e8d8bf4771000LTf6263f52683b4e8d8bf477nvLTf6263f52683b4e8d8bf4773.8aLTf6263f52683b4e8d8bf4771LTf6263f52683b4e8d8bf4771LTf6263f52683b4e8d8bf4771797655963LTf6263f…",
+              "stdout": "/dev/nullLTa749ce8a38264314a3ebfa2LTa749ce8a38264314a3ebfa$1LTa749ce8a38264314a3ebfa3126839LTa749ce8a38264314a3ebfa/tmp/tmux-1000/quickstart-0123456789abcdef0123456789abcdefLTa749ce8a38264314a3ebfa1797809422LTa749ce8a38264314a3ebfa1000LTa749ce8a38264314a3ebfanvLTa749ce8a38264314a3ebfa3.8aLTa749ce8a38264314a3ebfa1LTa749ce8a38264314a3ebfa1LTa749ce8a38264314a3ebfa1797809423LTa749c…",
               "stderr": "",
               "shortened": true
             },
             {
               "role": "command",
-              "tmux": "list-panes -a -F #{config_files}LTf6263f52683b4e8d8bf477#{line}LTf6263f52683b4e8d8bf477#{next_session_id}LTf6263f52683b4e8d8bf477#{pid}LTf6263f52683b4e8d8bf477#{socket_path}LTf6263f52683b4e8d8bf477#{start_time}LTf6263f52683b4e8d8bf477#{uid}LTf6263f52683b4e8d8bf477#{user}LTf6263f52683b4e8d8bf477#{version}LTf6263f52683b4e8d8bf477#{active_window_index}LTf6263f52683b4e8d8bf477#{last_window_index}LTf62…",
+              "tmux": "list-panes -a -F #{config_files}LTa749ce8a38264314a3ebfa#{line}LTa749ce8a38264314a3ebfa#{next_session_id}LTa749ce8a38264314a3ebfa#{pid}LTa749ce8a38264314a3ebfa#{socket_path}LTa749ce8a38264314a3ebfa#{start_time}LTa749ce8a38264314a3ebfa#{uid}LTa749ce8a38264314a3ebfa#{user}LTa749ce8a38264314a3ebfa#{version}LTa749ce8a38264314a3ebfa#{active_window_index}LTa749ce8a38264314a3ebfa#{last_window_index}LTa74…",
               "mutates": false,
               "exit": 0,
-              "stdout": "/dev/nullLTf6263f52683b4e8d8bf4772LTf6263f52683b4e8d8bf477$1LTf6263f52683b4e8d8bf477643196LTf6263f52683b4e8d8bf477/tmp/tmux-1000/quickstart-0123456789abcdef0123456789abcdefLTf6263f52683b4e8d8bf4771797655963LTf6263f52683b4e8d8bf4771000LTf6263f52683b4e8d8bf477nvLTf6263f52683b4e8d8bf4773.8aLTf6263f52683b4e8d8bf4771LTf6263f52683b4e8d8bf4771LTf6263f52683b4e8d8bf4771797655963LTf6263f…",
+              "stdout": "/dev/nullLTa749ce8a38264314a3ebfa2LTa749ce8a38264314a3ebfa$1LTa749ce8a38264314a3ebfa3126839LTa749ce8a38264314a3ebfa/tmp/tmux-1000/quickstart-0123456789abcdef0123456789abcdefLTa749ce8a38264314a3ebfa1797809422LTa749ce8a38264314a3ebfa1000LTa749ce8a38264314a3ebfanvLTa749ce8a38264314a3ebfa3.8aLTa749ce8a38264314a3ebfa1LTa749ce8a38264314a3ebfa1LTa749ce8a38264314a3ebfa1797809423LTa749c…",
               "stderr": "",
               "shortened": true
             }
@@ -1491,12 +1491,12 @@
               "tmux": "display-message -p #{pid}",
               "mutates": false,
               "exit": 0,
-              "stdout": "643196",
+              "stdout": "3126839",
               "stderr": ""
             },
             {
               "role": "probe",
-              "tmux": "run-shell -C libtmux-version-b21ca23e4c4f410fa6372225a4a7b702-#{version},#{pid},#{start_time}",
+              "tmux": "run-shell -C libtmux-version-5983473fa5e44361b2c98fefd778fee2-#{version},#{pid},#{start_time}",
               "mutates": false,
               "exit": 1,
               "stdout": "",

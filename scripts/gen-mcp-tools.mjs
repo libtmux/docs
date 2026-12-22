@@ -139,19 +139,23 @@ const PORTS = [
  */
 const portsModule = resolve(dirname(dirname(fileURLToPath(import.meta.url))), 'site/src/lib/ports.ts')
 const { PORTS: PORT_DEFS, productAvailable } = await import(`file://${portsModule}`)
-const { resolveCheckout } = await import('./lib/port-checkout.mjs')
+const { mcpCheckoutCandidates } = await import('./lib/port-checkout.mjs')
 const portBySlug = Object.fromEntries(PORT_DEFS.map((port) => [port.slug, port]))
 if (only && !portBySlug[only]) throw new Error(`Unknown MCP port: ${only}`)
 if (sourceBound && (!only || process.env.LIBTMUX_DOCS_PORT !== only || !/^[0-9a-f]{40}$/.test(process.env.LIBTMUX_DOCS_SOURCE_SHA ?? ''))) {
   throw new Error('source-bound MCP catalog requires --port, matching LIBTMUX_DOCS_PORT and LIBTMUX_DOCS_SOURCE_SHA')
 }
 if (only && !productAvailable(portBySlug[only], 'mcp')) process.exit(0)
-for (const port of PORTS) {
+// Resolve only the ports this run reads: a publication job names Python's
+// server for every port, and clones it only when it builds Python.
+const relevant = PORTS.filter((port) => !only || port.slug === only)
+for (const port of relevant) {
   const definition = portBySlug[port.slug]
-  const configured = resolveCheckout(definition, { ports: PORT_DEFS, order: ['worktree'] })
-  const oldRoot = definition.checkout
-  port.dir = port.slug === 'py' ? port.dir.replace('~/work/python/libtmux-mcp', process.env.LIBTMUX_DOCS_MCP_PY || '~/work/python/libtmux-mcp') : port.dir.replace(oldRoot, configured)
-  port.checkout = expand(port.slug === 'py' ? process.env.LIBTMUX_DOCS_MCP_PY || '~/work/python/libtmux-mcp' : configured)
+  // Registrations are read from the working tree, so only the docs worktree serves.
+  const [configured] = mcpCheckoutCandidates(port.slug, { ports: PORT_DEFS, order: ['worktree'] })
+  const oldRoot = port.slug === 'py' ? '~/work/python/libtmux-mcp' : definition.checkout
+  port.dir = port.dir.replace(oldRoot, configured)
+  port.checkout = expand(configured)
   port.repo = port.slug === 'py' ? 'tmux-python/libtmux-mcp' : definition.repo
   if (port.serverDir) port.serverDir = join(port.checkout, 'src/libtmux_mcp')
 }
@@ -201,9 +205,14 @@ function selectsToolsets(dir) {
 }
 
 const git = (checkout, ...args) => execFileSync('git', ['-C', checkout, ...args], { encoding: 'utf8' }).trim()
+const hasCommit = (checkout, revision) => {
+  try {
+    execFileSync('git', ['-C', checkout, 'cat-file', '-e', `${revision}^{commit}`], { stdio: 'ignore' })
+    return true
+  } catch { return false }
+}
 const previous = only && existsSync(out) ? JSON.parse(readFileSync(out, 'utf8')) : undefined
 const results = previous ? { ...previous.ports } : {}
-const relevant = PORTS.filter((port) => !only || port.slug === only)
 const missing = []
 for (const port of relevant) {
   const dir = expand(port.dir)
@@ -221,7 +230,16 @@ for (const port of relevant) {
   if (sourceBound && git(port.checkout, 'status', '--porcelain', '--untracked-files=no')) {
     throw new Error(`${port.slug}: MCP checkout has tracked source changes`)
   }
+  const snapshotFile = join(repoRoot, 'site/src/data/mcp-protocol', `${port.slug}.json`)
+  const snapshot = existsSync(snapshotFile) ? JSON.parse(readFileSync(snapshotFile, 'utf8')) : undefined
+  if (snapshot && (snapshot.revision !== head || snapshot.repo !== port.repo)) throw new Error(`${port.slug}: MCP protocol snapshot describes another source revision or repository than ${port.checkout} at ${head}; set LIBTMUX_DOCS_MCP_${port.slug.toUpperCase()} to a checkout at ${snapshot.revision}, or regenerate the snapshot with gen-mcp-protocol`)
+  if (sourceBound && !snapshot) throw new Error(`${port.slug}: source-bound MCP catalog requires a runtime protocol snapshot`)
   const revision = sourceBound ? head : source?.revision ?? head
+  // Each registration's line is mapped back to the model's revision through
+  // a diff, which a shallow clone of the server's release cannot produce.
+  if (revision !== head && !hasCommit(port.checkout, revision)) {
+    throw new Error(`${port.slug}: ${port.checkout} lacks ${revision}, the API model's MCP revision, which each registration line is mapped back to; fetch it into that checkout, or use a worktree of a full clone`)
+  }
   const names = new Map()
   let defaultNames
   for (const file of filesIn(dir, port.glob, port.exclude)) {
@@ -242,10 +260,6 @@ for (const port of relevant) {
       names.set(name, { wireName, source: { repo: port.repo, revision, extractedRevision: head, file: path, ...(line ? { line } : {}) } })
     }
   }
-  const snapshotFile = join(repoRoot, 'site/src/data/mcp-protocol', `${port.slug}.json`)
-  const snapshot = existsSync(snapshotFile) ? JSON.parse(readFileSync(snapshotFile, 'utf8')) : undefined
-  if (snapshot && (snapshot.revision !== head || snapshot.repo !== port.repo)) throw new Error(`${port.slug}: MCP protocol snapshot describes another source revision or repository`)
-  if (sourceBound && !snapshot) throw new Error(`${port.slug}: source-bound MCP catalog requires a runtime protocol snapshot`)
   const protocols = new Map((snapshot?.protocol.tools ?? []).map((tool) => [tool.name, tool]))
   const registrations = [...names.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([name, registration]) => {
     const tool = protocols.get(registration.wireName)
@@ -305,9 +319,10 @@ for (const port of relevant) {
 }
 
 // Cross-check against the reference implementation's own documentation.
-const docsDir = join(PORTS.find((port) => port.slug === 'py').checkout, 'docs/tools')
+const reference = relevant.find((port) => port.slug === 'py')
+const docsDir = reference && join(reference.checkout, 'docs/tools')
 let referenceDocumented = previous?.referenceDocumented ?? null
-if ((!only || only === 'py') && existsSync(docsDir)) {
+if (reference && existsSync(docsDir)) {
   const documented = filesIn(docsDir, '**/*.md')
     .map((f) => f.split('/').pop().replace(/\.md$/, '').replaceAll('-', '_'))
     .filter((n) => n !== 'index')

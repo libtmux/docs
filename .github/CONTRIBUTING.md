@@ -386,6 +386,15 @@ Missing port checkouts, a missing local server, or a missing `shellcheck`
 can leave publication checks unexercised. Development loops deliberately exclude assembled-output
 suites; they do not establish publication readiness.
 
+The audit's C# steps read two checkouts, because the C# API model and the C#
+MCP protocol snapshot are pinned to different revisions:
+`LIBTMUX_DOCS_CHECKOUT_CSHARP` at the model's revision and
+`LIBTMUX_DOCS_MCP_CSHARP` at the release the snapshot names, in a clone that
+also holds the model's revision. With one checkout, either
+`gen-api-model --check` or the MCP steps fail.
+[RELEASE.md](RELEASE.md#refresh-each-ports-core-data) says which C# data
+follows which revision.
+
 Add focused regression coverage for behavior changes and confirm that a new
 check fails when its intended invariant is broken. Root policy-guide edits
 need link, command, and diff review rather than new tests. Content edits

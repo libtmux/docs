@@ -141,12 +141,21 @@ describe('the source link of an MCP registration', () => {
         writeFileSync(path, JSON.stringify({ ports: { ts: { registrations: rows.map((entry) => ({ ...entry, source: { ...entry.source, revision } })) } } }))
         return path
       }
-      const run = (tools: string) => spawnSync(process.execPath, ['scripts/check-mcp-source-links.mjs', '--port', 'ts', '--tools', tools], {
-        cwd: root, encoding: 'utf8', env: { ...process.env, LIBTMUX_DOCS_CHECKOUT_TS: join(directory, 'repo') },
+      const run = (tools: string, env: Record<string, string | undefined> = {}) => spawnSync(process.execPath, ['scripts/check-mcp-source-links.mjs', '--port', 'ts', '--tools', tools], {
+        cwd: root, encoding: 'utf8', env: { ...process.env, LIBTMUX_DOCS_CHECKOUT_TS: join(directory, 'repo'), LIBTMUX_DOCS_MCP_TS: undefined, ...env },
       })
       const clean = run(matrix([row('list_windows', 'tools.ts', 3)]))
       expect(clean.status, clean.stderr).toBe(0)
       expect(clean.stdout).toContain('ts 1 registrations resolve')
+      // The server's own checkout comes first; the library's here lacks the revision.
+      const apart = run(matrix([row('list_windows', 'tools.ts', 3)]), { LIBTMUX_DOCS_CHECKOUT_TS: directory, LIBTMUX_DOCS_MCP_TS: join(directory, 'repo') })
+      expect(apart.status, apart.stderr).toBe(0)
+      expect(apart.stdout).toContain('ts 1 registrations resolve')
+      // A named server checkout that does not exist fails; the library checkout does not stand in.
+      const absent = run(matrix([row('list_windows', 'tools.ts', 3)]), { LIBTMUX_DOCS_MCP_TS: join(directory, 'absent') })
+      expect(absent.status).toBe(1)
+      expect(absent.stderr).toContain(`LIBTMUX_DOCS_MCP_TS names ${join(directory, 'absent')}, which does not exist`)
+      expect(absent.stdout).not.toContain('registrations resolve')
       const broken = run(matrix([row('list_windows', 'tools.ts', 3), row('start_program', 'programs.ts', 1), row('run_program', 'tools.ts', 3)]))
       expect(broken.status).toBe(1)
       expect(broken.stderr).toMatch(/start_program cites programs\.ts at [0-9a-f]{9}, which does not exist/)
