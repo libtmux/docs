@@ -39,12 +39,12 @@ tmux server. The package adds YAML parsing separately from the core client.
 
 ## Package and runtime
 
-The package targets .NET 8 and .NET 10 and uses YamlDotNet. tmux must run on
+The package targets .NET 10 and .NET 11 and uses YamlDotNet. tmux must run on
 the host. Pin an exact version because public contracts can change between
-0.1.N releases.
+pre-1.0 releases.
 
 The parser rejects unknown fields. The caller reads the file and selects
 the server; parsing does not search configuration directories or load
 extensions.
 
-[Package documentation](https://github.com/libtmux/libtmux-dotnet/blob/6656a563ec9e07ab52e0c3ac96f7704fc94cc0c0/src/LibTmux.Workspace/README.md)
+[Package documentation](https://github.com/libtmux/libtmux-dotnet/blob/711a5eb687a4de87a75900c6fcb447d23d1c0d94/src/LibTmux.Workspace/README.md)

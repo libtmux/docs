@@ -30,7 +30,10 @@ Without the variable, `demonstrate` starts a private tmux server in a new
 temporary directory and creates a detached `work` session in it. It then
 connects a second `Server` to the socket by path and runs the same lookup. The
 `finally` block stops only the private server and removes its directory. If
-tmux cannot be stopped, the program keeps the directory and prints its location.
+tmux cannot be stopped, the program keeps the directory, prints its location
+and fails with the stop error in place of any earlier one.
+From tmux 3.7, a server that has stopped responding
+[holds disposal until it exits](../../concepts/transports/#available-transports).
 
 ```fsharp title="Program.fs" role="program"
 open System
@@ -87,9 +90,9 @@ let main _ =
 ## Setup and run
 
 Use an empty directory on Linux with tmux 3.3a or newer installed. The project
-file installs [`LibTmux.FSharp`](https://www.nuget.org/packages/LibTmux.FSharp/0.1.1) 0.1.1 from NuGet ([source](https://github.com/libtmux/libtmux-dotnet/tree/8d47af7d89638ad267528ac56897cec67df597f7/src/LibTmux.FSharp)).
+file installs [`LibTmux.FSharp`](https://www.nuget.org/packages/LibTmux.FSharp/0.5.0) 0.5.0 from NuGet ([source](https://github.com/libtmux/libtmux-dotnet/tree/711a5eb687a4de87a75900c6fcb447d23d1c0d94/src/LibTmux.FSharp)).
 
-This example was checked with .NET SDK 10.0.403.
+This example was checked with .NET SDK 10.0.405.
 
 Save this file beside the program using the displayed filename.
 
@@ -101,7 +104,7 @@ Save this file beside the program using the displayed filename.
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="Program.fs" />
-    <PackageReference Include="LibTmux.FSharp" Version="0.1.1" />
+    <PackageReference Include="LibTmux.FSharp" Version="0.5.0" />
   </ItemGroup>
 </Project>
 ```

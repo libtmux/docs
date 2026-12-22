@@ -24,7 +24,7 @@ $ cd dotnet-workspace-example
 ```
 
 Save the following project file. It installs the `LibTmux.Workspace` package and
-its `LibTmux` dependency, both 0.1.1, from NuGet.
+its `LibTmux` dependency, both 0.5.0, from NuGet.
 
 ```xml title="WorkspaceExample.csproj"
 <Project Sdk="Microsoft.NET.Sdk">
@@ -37,8 +37,8 @@ its `LibTmux` dependency, both 0.1.1, from NuGet.
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="Program.cs" />
-    <PackageReference Include="LibTmux" Version="0.1.1" />
-    <PackageReference Include="LibTmux.Workspace" Version="0.1.1" />
+    <PackageReference Include="LibTmux" Version="0.5.0" />
+    <PackageReference Include="LibTmux.Workspace" Version="0.5.0" />
   </ItemGroup>
 </Project>
 ```
@@ -76,18 +76,36 @@ internal static class Program
                   - shell_command: echo serving
             """);
 
-        await using var owned = await Server.CreateOwnedAsync(
+        OwnedServerScope owned = await Server.CreateOwnedAsync(
             new ServerConnectionOptions
             {
                 SocketName = $"workspace-{Guid.NewGuid():N}",
                 ConfigurationFile = "/dev/null",
             },
             deadline.Token);
-        WorkspaceResult result = await new WorkspaceBuilder(owned.Value)
-            .BuildAsync(workspace, deadline.Token);
-        Console.WriteLine($"{result.Session.Name}: {result.Windows.Count} windows");
-        foreach (string unsupported in result.Unsupported)
-            Console.WriteLine(unsupported);
+        Exception? failure = null;
+        try
+        {
+            WorkspaceResult result = await new WorkspaceBuilder(owned.Value)
+                .BuildAsync(workspace, deadline.Token);
+            Console.WriteLine(
+                $"{result.Session.Name}: {result.Windows.Count} windows");
+            foreach (string unsupported in result.Unsupported)
+                Console.WriteLine(unsupported);
+        }
+        catch (Exception error)
+        {
+            failure = error;
+            throw;
+        }
+        finally
+        {
+            try { await owned.DisposeAsync(); }
+            catch (Exception stop) when (failure is not null)
+            {
+                throw new AggregateException(failure, stop);
+            }
+        }
     }
 }
 ```
@@ -98,10 +116,14 @@ Build and run it from the example directory:
 $ dotnet run --project WorkspaceExample.csproj --configuration Release
 ```
 
-The program prints `built: 2 windows`. The owned scope removes the server on
-success or failure. Its unique socket and empty tmux configuration keep the
-example separate from an existing server. The deadline bounds construction;
-owned-scope cleanup uses its own lifetime.
+The program prints `built: 2 windows`. The `finally` block disposes the owned
+scope, which stops the server on success or failure. If the build and the stop
+both fail, the program throws both errors together. Its unique socket and empty
+tmux configuration keep the example separate from an existing server. The
+deadline bounds construction; disposal takes no token and gives its stop five
+seconds.
+From tmux 3.7, a server that has stopped responding
+[holds disposal until it exits](../../../concepts/transports/#if-the-server-stops-responding).
 
 `BuildAsync` returns after creating the workspace and sending its commands.
 That does not establish completion of programs running in the panes. A build
@@ -110,4 +132,4 @@ failure can leave partial results; the owned server scope removes them here.
 <a id="where-this-comes-from"></a>
 <a id="source-inclusion"></a>
 
-[Workspace API source](https://github.com/libtmux/libtmux-dotnet/tree/8d47af7d89638ad267528ac56897cec67df597f7/src/LibTmux.Workspace)
+[Workspace API source](https://github.com/libtmux/libtmux-dotnet/tree/711a5eb687a4de87a75900c6fcb447d23d1c0d94/src/LibTmux.Workspace)

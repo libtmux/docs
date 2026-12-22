@@ -64,4 +64,4 @@ created by that application, under a separate cleanup timeout. Its journal
 retains cleanup failures. Neither cancellation nor a thrown exception proves
 rollback; inspect the result and live state before retrying.
 
-[Validation and build behavior](https://github.com/libtmux/libtmux-dotnet/blob/ec8b6ab2a4f65e23664f43fba538ba200d4ae8bc/src/LibTmux.Workspace/README.md)
+[Validation and build behavior](https://github.com/libtmux/libtmux-dotnet/blob/711a5eb687a4de87a75900c6fcb447d23d1c0d94/src/LibTmux.Workspace/README.md)

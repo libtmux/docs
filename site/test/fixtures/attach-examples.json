@@ -153,11 +153,11 @@
     {
       "port": "csharp",
       "language": "csharp",
-      "sourceRevision": "8d47af7d89638ad267528ac56897cec67df597f7",
+      "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
       "sourceRepository": "libtmux/libtmux-dotnet",
       "toolchain": [
-        ".NET SDK 10.0.403",
-        "LibTmux 0.1.1"
+        ".NET SDK 10.0.405",
+        "LibTmux 0.5.0"
       ],
       "page": "ports/csharp/guides/attaching-to-tmux",
       "shellRecipe": [
@@ -167,16 +167,17 @@
       "files": [
         {
           "name": "Program.cs",
-          "sha256": "f6c59857bbe66af4516f3c51fbfe1465fe24e1191437094533155c9d21289516"
+          "sha256": "2d8716fda49cf0d42098cb880797237ff8adb36f77fc6973a15e21b082cf798e"
         },
         {
           "name": "Connect.csproj",
-          "sha256": "606ee1d6da184663df6dbd0a8cd9df1810e9a52a32b8427f3053115b23965dd2"
+          "sha256": "4dda5c904439c84fc35bfee58bb997a59b7f20594c1e7253e0a0c6610277994f"
         }
       ],
       "tmux": [
         "3.3a",
-        "3.7c"
+        "3.7c",
+        "3.8a"
       ]
     },
     {
@@ -319,11 +320,11 @@
     {
       "port": "fsharp",
       "language": "fsharp",
-      "sourceRevision": "8d47af7d89638ad267528ac56897cec67df597f7",
+      "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
       "sourceRepository": "libtmux/libtmux-dotnet",
       "toolchain": [
-        ".NET SDK 10.0.403",
-        "LibTmux.FSharp 0.1.1"
+        ".NET SDK 10.0.405",
+        "LibTmux.FSharp 0.5.0"
       ],
       "page": "ports/fsharp/guides/attaching-to-tmux",
       "shellRecipe": [
@@ -337,7 +338,7 @@
         },
         {
           "name": "Connect.fsproj",
-          "sha256": "dfe3aea0a74c91c02a57cf5ad88be362c16fc62fa5f349c9d2a8d538a5482c99"
+          "sha256": "db2c6aa49091fb435a23a8f71d0fd62dd1d7b5daa19ab823e9a2a7e5dab20e98"
         }
       ],
       "tmux": [
@@ -404,16 +405,16 @@
     {
       "port": "powershell",
       "language": "powershell",
-      "sourceRevision": "fcd0634e9ca887b70d88915c2d8e26c5da2737e5",
+      "sourceRevision": "df70884197943fc54cdbf74dd8e28d006f91f4ab",
       "sourceRepository": "libtmux/libtmux-powershell",
       "toolchain": [
-        "PowerShell 7.4.20",
-        "PSResourceGet 1.1.1",
-        "LibTmux 0.1.0"
+        "PowerShell 7.6.11",
+        "PSResourceGet 1.2.1",
+        "LibTmux 0.1.1"
       ],
       "page": "ports/powershell/guides/attaching-to-tmux",
       "shellRecipe": [
-        "pwsh -NoLogo -NoProfile -Command '\n  $ErrorActionPreference = \"Stop\"\n  Install-PSResource -Name LibTmux -Version 0.1.0 `\n    -Repository PSGallery -Scope CurrentUser -TrustRepository\n'",
+        "pwsh -NoLogo -NoProfile -Command '\n  $ErrorActionPreference = \"Stop\"\n  Install-PSResource -Name LibTmux -Version 0.1.1 `\n    -Repository PSGallery -Scope CurrentUser -TrustRepository\n'",
         "pwsh -NoLogo -NoProfile -File connect.ps1"
       ],
       "expectedOutputs": [
@@ -425,8 +426,12 @@
       "files": [
         {
           "name": "connect.ps1",
-          "sha256": "13e4510e887f08bf82ae740aaf41b99e16cf322ef981b98e990a91818b829593"
+          "sha256": "321cb44e54634f777fcebc2573d435afc024874bbbfc089f71160ad8d77c81f2"
         }
+      ],
+      "tmux": [
+        "3.3a",
+        "3.7c"
       ]
     },
     {

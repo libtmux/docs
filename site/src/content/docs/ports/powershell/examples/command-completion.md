@@ -16,17 +16,21 @@ removes the session. It does not infer success from text in a terminal.
 
 ## Setup
 
-PowerShell 7.4.20 with PSResourceGet 1.1.1, POSIX shell and tmux on Linux. Start in an empty directory.
+PowerShell 7.6.11 with PSResourceGet 1.2.1, POSIX shell and tmux 3.4 or newer
+on Linux. `Invoke-TmuxPaneCommand` stages the command in a named tmux buffer and
+deletes it by name, which needs tmux 3.4; on tmux 3.3a it fails before creating
+the buffer. Start in an empty directory.
 The following commands run in a POSIX shell.
 
-Install [LibTmux](https://www.powershellgallery.com/packages/LibTmux/)
+Install [LibTmux](https://www.powershellgallery.com/packages/LibTmux/0.1.1)
 from PowerShell Gallery with PSResourceGet. Installation uses your current
-user's module directory; the program loads it with `Import-Module LibTmux`.
+user's module directory; the program loads that release with
+`Import-Module LibTmux -RequiredVersion 0.1.1`.
 
 ```console
 $ pwsh -NoLogo -NoProfile -Command '
   $ErrorActionPreference = "Stop"
-  Install-PSResource -Name LibTmux `
+  Install-PSResource -Name LibTmux -Version 0.1.1 `
     -Repository PSGallery -Scope CurrentUser -TrustRepository
 '
 ```
@@ -37,7 +41,7 @@ Save this complete program as `command-completion.ps1`.
 
 ```powershell title="command-completion.ps1"
 $ErrorActionPreference = 'Stop'
-Import-Module LibTmux
+Import-Module LibTmux -RequiredVersion 0.1.1
 
 $session = $null
 $failure = $null
@@ -107,7 +111,7 @@ exit status: 7
 
 ## Source and verification
 
-This program uses [LibTmux at the package source revision](https://github.com/libtmux/libtmux-powershell/blob/fcd0634e9ca887b70d88915c2d8e26c5da2737e5/README.md).
+This program uses [LibTmux at the package source revision](https://github.com/libtmux/libtmux-powershell/blob/df70884197943fc54cdbf74dd8e28d006f91f4ab/README.md).
 The verification runner executes these displayed files and setup commands
 unchanged, checks the output, and checks that the program stopped its private
 tmux server. Each example runs independently.

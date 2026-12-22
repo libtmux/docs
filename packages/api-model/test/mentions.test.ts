@@ -4,6 +4,7 @@ import { LinkedOwners, pageMentions, proseMentions, type LinkedOwner } from '../
 import { Resolver, notASymbol } from '../src/resolver.ts'
 import { parentInventory } from '../src/parent-inventory.ts'
 import { decideMention, isLikelyReference, notApiInContext, notApiReason } from '../src/prose.ts'
+import { tmuxKeysInProse } from '../../../site/src/lib/tmux-keys.ts'
 
 const LABELS = { Python: 'py', TypeScript: 'ts', Go: 'go' }
 
@@ -260,6 +261,43 @@ describe('a span its sentence says is not API', () => {
     expect(notApiInContext('Enter', undefined)).toBeUndefined()
     expect(notApiInContext('Pane.send_keys', 'key names such as ')).toBeUndefined()
     expect(notApiInContext('error.message', 'Print JSON. Then read ')).toBeUndefined()
+  })
+})
+
+describe('a span the page renders as a key', () => {
+  const ENTER: LinkedOwner = { port: 'csharp', symbol: 'LibTmux.SendKeysRequest.Enter' }
+  const csharp = { port: 'csharp', version: '0', symbols: [
+    { id: 'LibTmux.SendKeysRequest', name: 'SendKeysRequest', kind: 'class', signatures: [], docs: [] },
+    { id: 'LibTmux.SendKeysRequest.Enter', name: 'Enter', kind: 'property', parent: 'LibTmux.SendKeysRequest', signatures: [], docs: [] },
+  ] }
+  const models = { csharp } as unknown as Record<string, ApiModel>
+  const resolver = new Resolver(Object.values(models))
+  const targets = (body: string) => pageMentions({
+    body, portByLabel: LABELS, page: '/csharp/latest/guides/sending-keys/', authoredPort: 'csharp', nativeTmux: false, resolver, models,
+    authoredTarget: (href) => href === '../../reference/enter/' ? ENTER : undefined, keysInProse: tmuxKeysInProse,
+  }).targets
+
+  it('names no symbol, because the key cap is not linked', () => {
+    expect(targets('It types the text and then presses `Enter`.')).toEqual([])
+    expect(targets('It sends the command and the `Enter` key in one call.')).toEqual([])
+    expect(targets('Send keys (`Enter`, `C-c`) rather than literal characters.')).toEqual([])
+  })
+
+  it('reads a quoted key as the page does, whose quotes smartypants has curled', () => {
+    expect(targets('Then press "`Enter`" to submit.')).toEqual([])
+    expect(targets('The "`Enter`" key submits.')).toEqual([])
+    expect(targets("Send '`C-c`' or '`Enter`'.")).toEqual([])
+    expect(targets('Send "`C-c`" or "`Enter`".')).toEqual([])
+  })
+
+  it('still names the symbol where the same spelling stays code, or keeps its authored link', () => {
+    expect(targets('Set `Enter` to `false` to leave the line unsent.')).toEqual([ENTER])
+    expect(targets('Then press [`Enter`](../../reference/enter/).')).toEqual([ENTER])
+  })
+
+  it('marks the span as the renderer reads it, a link around a lone code span included', () => {
+    const marked = proseMentions('Press `C-b d`, or [`q`](../q/), then read `Server`.', LABELS, undefined, tmuxKeysInProse)
+    expect(marked.map(({ text, key }) => [text, key ?? false])).toEqual([['C-b d', true], ['q', true], ['Server', false]])
   })
 })
 

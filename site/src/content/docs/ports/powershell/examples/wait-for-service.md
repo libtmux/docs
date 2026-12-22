@@ -16,18 +16,19 @@ success or failure, which also stops the HTTP server.
 
 ## Setup
 
-PowerShell 7.4.20 with PSResourceGet 1.1.1, Python 3, a POSIX shell,
-and tmux on Linux. Start in an empty directory.
+PowerShell 7.6.11 with PSResourceGet 1.2.1, Python 3, a POSIX shell,
+and tmux 3.3a or newer on Linux. Start in an empty directory.
 The following commands run in a POSIX shell.
 
-Install [LibTmux](https://www.powershellgallery.com/packages/LibTmux/)
+Install [LibTmux](https://www.powershellgallery.com/packages/LibTmux/0.1.1)
 from PowerShell Gallery with PSResourceGet. Installation uses your current
-user's module directory; the program loads it with `Import-Module LibTmux`.
+user's module directory; the program loads that release with
+`Import-Module LibTmux -RequiredVersion 0.1.1`.
 
 ```console
 $ pwsh -NoLogo -NoProfile -Command '
   $ErrorActionPreference = "Stop"
-  Install-PSResource -Name LibTmux `
+  Install-PSResource -Name LibTmux -Version 0.1.1 `
     -Repository PSGallery -Scope CurrentUser -TrustRepository
 '
 ```
@@ -38,7 +39,7 @@ Save this complete program as `wait-for-service.ps1`.
 
 ```powershell title="wait-for-service.ps1"
 $ErrorActionPreference = 'Stop'
-Import-Module LibTmux
+Import-Module LibTmux -RequiredVersion 0.1.1
 
 $session = $null
 $failure = $null
@@ -92,8 +93,10 @@ A matching line only establishes the text condition; `Invoke-WebRequest`
 checks that the service actually responds.
 
 The readiness wait has a ten-second limit, and the HTTP request has a
-five-second limit. No fixed sleep is needed. The wait closes its control
-client; the script separately removes its owned session in `finally`.
+five-second limit. No fixed sleep is needed. From tmux 3.7 the wait reads the
+pane through a temporary control client and closes that client when the wait
+ends; below 3.7 it attaches no client and polls the pane. Either way, the script
+removes its owned session separately in `finally`.
 
 ## Run
 
@@ -118,7 +121,7 @@ HTTP status: 200
 
 ## Source and verification
 
-This program uses [LibTmux at the package source revision](https://github.com/libtmux/libtmux-powershell/blob/fcd0634e9ca887b70d88915c2d8e26c5da2737e5/README.md).
+This program uses [LibTmux at the package source revision](https://github.com/libtmux/libtmux-powershell/blob/df70884197943fc54cdbf74dd8e28d006f91f4ab/README.md).
 The verification runner executes these displayed files and setup commands
 unchanged, checks the output, and checks that the program stopped its private
 tmux server. Each example runs independently.

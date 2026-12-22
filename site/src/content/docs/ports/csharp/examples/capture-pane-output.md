@@ -25,6 +25,12 @@ The program sends `printf` with a leading newline, then waits for the complete
 line `libtmux capture ready`. The newline keeps a late shell prompt off that
 line. Matching the whole line avoids mistaking the echoed command for its output.
 
+The `finally` block stops only the private server and removes its directory. If
+tmux cannot be stopped, the program keeps the directory, prints its location,
+and throws that error together with any earlier failure.
+From tmux 3.7, a server that has stopped responding
+[holds disposal until it exits](../../concepts/transports/#if-the-server-stops-responding).
+
 ```csharp title="Program.cs"
 using System;
 using System.Collections.Generic;
@@ -39,11 +45,13 @@ if (OperatingSystem.IsWindows())
     throw new PlatformNotSupportedException("Run this example on Linux or macOS");
 
 DirectoryInfo directory = Directory.CreateTempSubdirectory("libtmux-capture-");
+OwnedServerScope? owned = null;
+Exception? failure = null;
 try
 {
     using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
     CancellationToken token = timeout.Token;
-    await using OwnedServerScope owned = await Server.CreateOwnedAsync(
+    owned = await Server.CreateOwnedAsync(
         new ServerConnectionOptions
         {
             SocketPath = Path.Combine(directory.FullName, "tmux.sock"),
@@ -78,8 +86,25 @@ try
     if (!captured)
         throw new TimeoutException("Output did not arrive within five seconds");
 }
+catch (Exception error)
+{
+    failure = error;
+    throw;
+}
 finally
 {
+    if (owned is not null)
+    {
+        try { await owned.DisposeAsync(); }
+        catch (Exception stop)
+        {
+            Console.Error.WriteLine(
+                $"Cannot stop tmux; kept {directory.FullName}");
+            if (failure is null)
+                throw;
+            throw new AggregateException(failure, stop);
+        }
+    }
     directory.Delete(recursive: true);
 }
 ```
@@ -100,7 +125,7 @@ explains why sending and waiting are separate operations.
 
 ## Setup and run
 
-Use an empty directory. The project file installs `LibTmux` 0.1.1 from NuGet.
+Use an empty directory. The project file installs `LibTmux` 0.5.0 from NuGet.
 
 Save the program and project file using the displayed names. Use the .NET 10
 SDK. The project disables implicit imports, so every required import
@@ -117,7 +142,7 @@ appears in the program.
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="Program.cs" />
-    <PackageReference Include="LibTmux" Version="0.1.1" />
+    <PackageReference Include="LibTmux" Version="0.5.0" />
   </ItemGroup>
 </Project>
 ```
@@ -131,5 +156,5 @@ $ dotnet build Capture.csproj --maxcpucount:1 &&
 
 ## Where this comes from
 
-This program uses `LibTmux` 0.1.1 from NuGet. Its [source](https://github.com/libtmux/libtmux-dotnet/tree/8d47af7d89638ad267528ac56897cec67df597f7/src/LibTmux)
+This program uses `LibTmux` 0.5.0 from NuGet. Its [source](https://github.com/libtmux/libtmux-dotnet/tree/711a5eb687a4de87a75900c6fcb447d23d1c0d94/src/LibTmux)
 is on GitHub.

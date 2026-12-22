@@ -101,7 +101,7 @@ export const OTHER_FLOORS = [
     path: 'site/src/content/docs/ports/csharp/mcp/examples/run-command.md',
     version: '3.4',
     near: /run_shell_command/,
-    why: 'the run_shell_command example; the tool stages its command in a named tmux buffer, which LibTmux 0.1.0 refuses to use below tmux 3.4',
+    why: 'the run_shell_command example; the tool stages its command in a named tmux buffer, which LibTmux.Mcp 0.5.0 refuses to use below tmux 3.4',
   },
   {
     path: 'site/src/lib/ports.ts',
@@ -145,10 +145,28 @@ export const OTHER_FLOORS = [
     why: 'the control-mode program; libtmux 0.4.8 ControlMode::attach refuses a tmux server below 3.7 final',
   },
   {
+    path: 'site/src/content/docs/ports/csharp/concepts/transports.md',
+    version: '3.7',
+    near: /control client that LibTmux manages needs tmux 3\.7/,
+    why: 'EnterControlModeAsync; LibTmux 0.1.2 and 0.5.0 throw TmuxVersionTooLowException for a library-managed control client below tmux 3.7',
+  },
+  {
+    path: 'site/src/content/docs/ports/csharp/concepts/transports.md',
+    version: '3.7',
+    near: /still identifying itself to the server/,
+    why: 'a control client attached by hand; before tmux 3.7 a notification that fires while a control client identifies itself crashes the server (tmux e5a2a25fa, issue 4980), which is why LibTmux 0.5.0 keeps its own control clients off older servers',
+  },
+  {
     path: 'site/src/content/docs/ports/fsharp/concepts/transports.md',
     version: '3.7',
     near: /control connection program/,
-    why: 'the control connection program; LibTmux 0.1.1 throws TmuxVersionTooLowException for a library-managed control client below tmux 3.7',
+    why: 'the control connection program; LibTmux 0.5.0 throws TmuxVersionTooLowException for a library-managed control client below tmux 3.7',
+  },
+  {
+    path: 'site/src/content/docs/ports/powershell/examples/command-completion.md',
+    version: '3.4',
+    near: /Invoke-TmuxPaneCommand/,
+    why: 'the Invoke-TmuxPaneCommand program; the LibTmux 0.1.1 module refuses it below tmux 3.4 because it deletes its staged buffer by name',
   },
 ]
 

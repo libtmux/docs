@@ -22,7 +22,7 @@ connection options, caller pane ID, and a `ServerPolicy` containing wait
 and output limits. The public overload selects tools without teardown.
 Tool handlers are internal implementation details.
 
-[Composition source](https://github.com/libtmux/libtmux-dotnet/blob/320dc64f4b8b7815842471327a5e6b84a1499bf8/src/LibTmux.Mcp/McpServerComposition.cs).
+[Composition source](https://github.com/libtmux/libtmux-dotnet/blob/711a5eb687a4de87a75900c6fcb447d23d1c0d94/src/LibTmux.Mcp/McpServerComposition.cs).
 
 ## Protocol API
 

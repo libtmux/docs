@@ -10,9 +10,10 @@ sidebar:
 tableOfContents: true
 ---
 
-`Pane.SendTextAsync` sends text; `Pane.EnterAsync` submits the line. Pass a
-cancellation token to both operations. The complete program performs these
-steps separately and waits for its output before treating the task as done.
+`Pane.SendTextAsync` types text into the pane and then presses `Enter`, unless
+`enter` is `false`. Pass it a cancellation token. The complete program sends
+its command and the `Enter` key in one call, then waits for the output before
+treating the task as done.
 
 ## Run the complete program
 
@@ -32,10 +33,9 @@ A successful send means tmux accepted input. The pane's program may still be
 starting or processing that input. Wait for the state the next operation needs.
 Terminal echo alone does not prove command completion.
 
-`Pane.CaptureAsync` reads visible pane lines. The complete program passes a
-cancellation token, compares whole lines and bounds its waits with a
-[`CancellationTokenSource`](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtokensource?view=net-10.0). Its `OwnedServerScope` owns the private server and
-is disposed with `await using`.
+The complete program repeats `Pane.CaptureAsync` until the pane shows the
+whole line it expects. [Capturing output](../capturing-output/) explains that
+wait and what the program does when tmux cannot be stopped.
 
 ## Where to go next
 
