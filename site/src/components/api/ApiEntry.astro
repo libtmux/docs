@@ -10,6 +10,7 @@ import { codeLang } from '../../lib/highlight'
 import { exampleFrame } from '../../lib/example-frame'
 import Aside from '../Aside.astro'
 import ApiBadge from './ApiBadge.astro'
+import BadgeTab from './BadgeTab.astro'
 import SourceButton from './SourceButton.astro'
 import ApiDoc from './ApiDoc.astro'
 import EquivalentsTable from './EquivalentsTable.astro'
@@ -198,8 +199,9 @@ const commandSeparator = tmuxCommandSeparator(commandItems)
 const catalogEntries = !linkRows ? [] : catalogLinks ?? (port && !manualLinks ? tmuxCatalogKindsForSymbol(port, symbol).map((kind) => ({ name: CATALOG_KINDS[kind].label, href: tmuxCatalogUrl('latest', kind) })) : [])
 const mentionSections = [...new Set(mentions.map((m) => m.section ?? 'docs'))].sort()
 
+const kindBadge = { label: symbol.command?.kind ?? nativeKind(symbol, language), variant: 'kind' as const, value: nativeKind(symbol, language) }
 const badges = [
-  { label: symbol.command?.kind ?? nativeKind(symbol, language), variant: 'kind' as const, value: nativeKind(symbol, language) },
+  kindBadge,
   ...(symbol.package ? [{ label: symbol.package, variant: 'mod' as const, value: 'package' }] : []),
   ...symbol.modifiers.filter((m) => port !== 'clojure' || m !== 'overload')
     .map((m) => ({ label: m, variant: 'mod' as const, value: m })),
@@ -365,21 +367,23 @@ const hasBody =
         </span>
       </div>
       {/*
-        * The kind, the modifiers and where the code lives share one right-aligned
-        * metadata row inside the header above the full-width signature, so no
-        * signature runs under it and nothing protrudes past the card's border.
-        * The page is this entry, so its URL is the permalink and there is no `¶`.
-        * Source opens the source beside the page where the site holds a copy, and
-        * is the GitHub line otherwise.
+        * The kind, the modifiers and where the code lives share one folder tab,
+        * standing on the card's top edge at the right (design system:
+        * Signature, record 0082). Nothing of it enters the header, so no
+        * signature runs under it, and the page is this entry, so its URL is the
+        * permalink and there is no `¶`. Source is a badge in the tab: it opens
+        * the pinned source beside the page where the site holds a copy, and is
+        * the pinned GitHub line otherwise.
         */}
-      <div class="gp-sphinx-api-layout-right api-corner" role="group" aria-label={`${symbol.name}: kind and source`}>
-        {badges.map((b) => <ApiBadge label={b.label} variant={b.variant} value={b.value} />)}
-        {source && <SourceButton symbol={symbol} port={port} href={source} />}
+      <BadgeTab name={symbol.name}>
+        <ApiBadge slot="kind" {...kindBadge} />
+        {badges.slice(1).map((b) => <ApiBadge label={b.label} variant={b.variant} value={b.value} />)}
         {alternate && (
           <a class="api-badge api-leg api-leg--action api-source-anchor api-alternate-anchor" href={alternate.href} rel="noopener" title={alternate.title} aria-label={alternate.title}
-            data-alternate-docs={alternate.kind} data-alternate-observation={alternate.differs ? 'release' : 'source'}><span class="api-leg__m" aria-hidden="true">&#8599;</span><span class="api-leg__w"><span class="api-leg__wl">{alternate.label}</span></span></a>
+            data-alternate-docs={alternate.kind} data-alternate-observation={alternate.differs ? 'release' : 'source'}><span class="api-leg__m" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3.5 12.5l9-9M5.5 3.5h7v7" /></svg></span><span class="api-leg__w"><span class="api-leg__wl">{alternate.label}</span></span></a>
         )}
-      </div>
+        {source && <SourceButton slot="source" symbol={symbol} port={port} href={source} />}
+      </BadgeTab>
     </div>
   </dt>
 

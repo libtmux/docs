@@ -224,13 +224,13 @@ describe('reading a release from the MetaCPAN API', () => {
 describe('the alternate documentation link on an API entry', () => {
   // ApiEntry's imports need the Astro build, so the corner tab is compiled from its own source rather than loaded whole.
   const entrySource = readFileSync(new URL('../src/components/api/ApiEntry.astro', import.meta.url), 'utf8')
-  const cluster = entrySource.slice(entrySource.indexOf('<div class="gp-sphinx-api-layout-right api-corner"'), entrySource.indexOf('\n    </div>\n  </dt>'))
+  const cluster = entrySource.slice(entrySource.indexOf('<BadgeTab name='), entrySource.indexOf('\n    </div>\n  </dt>'))
     // The kind and modifier badges are the card's own; this cluster is the links after them.
-    .replace(/\s*\{badges\.map\([^\n]*\n/, '\n')
+    .replace(/\s*(?:<ApiBadge slot="kind"|\{badges\.slice\()[^\n]*(?=\n)/g, '')
   const entry = async (props: Record<string, unknown>) => {
     const template = await loadAstroTemplate('components/api/ApiEntry.astro', {
-      real: ['components/api/SourceButton.astro'],
-      stubs: { 'components/api/ApiEntry.astro': `---\nimport SourceButton from './SourceButton.astro'\nconst { source, alternate, symbol, port } = Astro.props\n---\n${cluster}` },
+      real: ['components/api/BadgeTab.astro', 'components/api/SourceButton.astro'],
+      stubs: { 'components/api/ApiEntry.astro': `---\nimport BadgeTab from './BadgeTab.astro'\nimport SourceButton from './SourceButton.astro'\nconst { source, alternate, symbol, port } = Astro.props\n---\n${cluster}` },
     })
     return withoutScope(await renderAstroTemplate(template, { props: { symbol, ...props } }))
   }
@@ -243,8 +243,8 @@ describe('the alternate documentation link on an API entry', () => {
   const symbol = model.symbols.find((candidate) => candidate.id === 'LibTmux::Client::id')!
 
   it('is the cluster the component renders, in the corner tab after the kind', () => {
-    expect(cluster).toMatch(/^<div class="gp-sphinx-api-layout-right api-corner"/)
-    expect(cluster).toContain('{source && <SourceButton symbol={symbol} port={port} href={source} />}')
+    expect(cluster).toMatch(/^<BadgeTab name=/)
+    expect(cluster).toContain('{source && <SourceButton slot="source" symbol={symbol} port={port} href={source} />}')
     expect(cluster).toContain('href={alternate.href}')
     expect(entrySource).toContain('alternate?: (symbol: ApiSymbol) => ApiAlternate | undefined')
     for (const file of ['ApiReference', 'ProductApiPage']) {
@@ -255,7 +255,7 @@ describe('the alternate documentation link on an API entry', () => {
   it('renders the POD action beside the source link, with its release in the accessible name', async () => {
     const alternate = podLink(model, symbol)!
     const html = await entry({ source: 'https://example.test/source', alternate })
-    expect(links(html)).toEqual([['https://example.test/source', 'source'], [alternate.href, alternate.label]])
+    expect(links(html)).toEqual([[alternate.href, alternate.label], ['https://example.test/source', 'source']])
     expect(html).toContain(`aria-label="${alternate.title}"`)
     expect(html).toContain('data-alternate-docs="metacpan-pod"')
     expect(html).toContain('data-alternate-observation="source"')

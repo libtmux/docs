@@ -3,6 +3,7 @@ import type { Element } from 'happy-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { SymbolIndex, type ApiSymbol } from '@libtmux/api-model/reference'
 import { API_MODELS } from '../src/lib/api-models'
+import { alternateDocs } from '../src/lib/perl-pod'
 import { closeWindows, entry, go, symbolOf } from './api-page-fixtures'
 import { parseRules } from './css-rules'
 
@@ -33,32 +34,53 @@ describe('the declaration card (Signature, adoption steps 2 and 36)', () => {
     expect(head.querySelector('.gp-sphinx-api-layout-left .api-corner')).toBeNull()
   })
 
-  it('keeps the badge strip inside the declaration header above the full-width signature', () => {
+  it('stands the tab on the card\'s top edge and reserves nothing for it in the header (record 0082)', () => {
     const css = readFileSync(new URL('../src/styles/api.css', import.meta.url), 'utf8')
     const rules = parseRules(css)
-    const strip = rules.find((rule) => rule.selectors.includes('dl.gp-sphinx-api-container > dt.gp-sphinx-api-header > .gp-sphinx-api-layout > .api-corner'))!
-    expect(strip.declarations.position).toBe('static')
-    expect(strip.declarations.order).toBe('-1')
-    expect(strip.declarations.flex).toBe('1 0 100%')
-    expect(strip.declarations['justify-content']).toBe('flex-end')
-    expect(strip.declarations.gap, 'four pixels between chips').toBe('0.25rem')
-    // No external overhang margin or protruding open-floor border.
-    expect(rules.filter((rule) => rule.selectors.some((selector) => selector.includes(':has(> dt.gp-sphinx-api-header > .gp-sphinx-api-layout > .api-corner)') && selector.startsWith('dl.')) && rule.declarations['margin-block-start'])).toEqual([])
-    const chips = rules.find((rule) => rule.selectors.some((selector) => selector.startsWith('.api-corner > :is(')) && 'margin' in rule.declarations)!
-    expect(chips.declarations['border-bottom-color']).toBeUndefined()
-    // Under coarse pointers, a link chip's touch target fills the header padding and row gap around the strip.
-    const target = rules.find((rule) => rule.media.some((media) => media.includes('pointer: coarse')) && rule.selectors.includes('.api-corner > a:is(.api-badge, .mcp-tier)::before'))!
-    expect(target.declarations.inset).toBe('calc((var(--tab-height) - var(--touch-target)) / 2 - 1px) calc(-0.125rem - 1px)')
+    const tab = rules.find((rule) => rule.selectors.includes('dl.gp-sphinx-api-container > dt.gp-sphinx-api-header > .gp-sphinx-api-layout > .api-corner'))!
+    expect(tab.declarations.position).toBe('absolute')
+    expect(tab.declarations.bottom, 'the chips rest on the card\'s top border, outside the header').toBe('calc(100% + 1px)')
+    expect(tab.declarations.right).toBe('0.75rem')
+    expect(tab.declarations.gap, 'four pixels between chips').toBe('0.25rem')
+    // The card that carries a tab leaves a gap above it that holds the tab, and a larger one on touch for the whole target.
+    const gap = rules.filter((rule) => rule.selectors.some((selector) => selector.includes(':has(> dt.gp-sphinx-api-header > .gp-sphinx-api-layout > .api-corner)') && selector.startsWith('dl.')) && rule.declarations['margin-block-start'] && !rule.media.some((media) => media.startsWith('print')))
+    expect(gap.map((rule) => [rule.media.some((media) => media.includes('pointer: coarse')), rule.declarations['margin-block-start']]))
+      .toEqual([[false, 'var(--tab-gap)'], [true, 'var(--tab-gap-touch)']])
+    // A link chip's touch target reaches upward only: its top is a touch target above the floor, and its bottom stops at the floor.
+    const target = rules.find((rule) => rule.media.some((media) => media.includes('pointer: coarse')) && rule.selectors.includes(':is(.api-corner, .api-rail) > a:is(.api-badge, .mcp-tier)::before'))!
+    expect(target.declarations.inset).toBe('calc(var(--tab-height) - var(--touch-target) - 1px) calc(-0.125rem - 1px) -1px')
     // Nothing is reserved under the signature, and no band is added below the container breakpoint.
     expect(css).not.toMatch(/gp-sphinx-api-layout-left:not\(:has\(\.api-native-signature--formatted\)\)/)
     expect(rules.filter((rule) => rule.selectors.some((selector) => /gp-sphinx-api-(layout|header)/.test(selector)) && 'padding-block-end' in rule.declarations)).toEqual([])
+  })
+
+  it('scrolls the badges between the kind and Source, which keep their places, and cuts no word to an ellipsis (record 0107)', async () => {
+    const rules = parseRules(readFileSync(new URL('../src/styles/api.css', import.meta.url), 'utf8'))
+    const rail = rules.find((rule) => rule.selectors.includes('.api-corner > .api-rail') && !rule.media.length)!
+    expect(rail.declarations).toMatchObject({ flex: '0 1 auto', 'min-inline-size': '0', 'overflow-x': 'auto' })
+    const badges = rules.find((rule) => rule.selectors.includes(':is(.api-corner, .api-rail) > :is(.api-badge.api-badge.api-badge, .mcp-tier)') && !rule.media.length)!
+    expect(badges.declarations).toMatchObject({ flex: 'none', 'max-inline-size': 'none' })
+    expect(rules.filter((rule) => rule.selectors.some((selector) => /api-corner|api-rail/.test(selector)) && 'text-overflow' in rule.declarations)).toEqual([])
+    const pkg = 'io.github.libtmux:libtmux-clojure-core-async'
+    const tab = (await entry({ ...symbolOf(go, 'tmux.Pane.Capture'), package: pkg, modifiers: ['async'] } as ApiSymbol)).querySelector('.api-corner')!
+    expect([...tab.querySelector('.api-rail')!.children].map((badge) => badge.textContent?.trim())).toEqual([pkg, 'async'])
+    // The script shows the button once badges run past the edge; without it the row still scrolls.
+    expect(tab.querySelector('button.api-tab-more')?.hasAttribute('hidden')).toBe(true)
+    // A tab with nothing between its ends has no row and no button.
+    expect((await entry(symbolOf(go, 'tmux.Pane.Capture'))).querySelector('.api-rail, .api-tab-more')).toBeNull()
   })
 
   it('keeps every modifier in the tab, before Source', async () => {
     const symbol = { ...symbolOf(go, 'tmux.Pane.Capture'), modifiers: ['async', 'static'] } as ApiSymbol
     const tab = (await entry(symbol)).querySelector('.api-corner')!
     const word = (child: Element) => child.querySelector('.api-leg__wl, .api-badge__label')?.textContent?.trim()
-    expect([...tab.children].map(word)).toEqual(['method', 'async', 'static', 'source'])
+    expect([...tab.querySelectorAll('.api-badge:not(.api-tab-more)')].map(word)).toEqual(['method', 'async', 'static', 'source'])
+    // The ecosystem's own reference is the row's last badge.
+    const perl = API_MODELS.perl
+    const index = new SymbolIndex(perl.symbols, (entry) => `/en/perl/latest/reference/${entry.slug}/`, 'perl')
+    const pod = (await entry(symbolOf(perl, 'LibTmux::Async::Server::attach_argv'), { index, port: 'perl', alternate: (entry: ApiSymbol) => alternateDocs(perl, entry) })).querySelector('.api-corner')!
+    expect([...pod.querySelectorAll('.api-badge:not(.api-tab-more)')].map(word)).toEqual(['method', 'LibTmux-Async', 'async', expect.stringMatching(/^MetaCPAN POD/), 'source'])
+    expect(pod.querySelector('.api-rail')?.lastElementChild?.matches('.api-alternate-anchor')).toBe(true)
   })
 
   it('wraps by columns, not by a ten-parameter fold: a long signature is never hidden behind a summary', async () => {

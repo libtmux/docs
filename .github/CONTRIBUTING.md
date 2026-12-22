@@ -282,15 +282,19 @@ $ node site/scripts/check-dev.mjs --badge-centring
 ```
 
 A declaration's kind, modifier and Source chips stand on the card's top edge as
-a folder tab, not in the header. The folder tab gate reads a Go, a Kotlin and a
-Python declaration and an MCP tool at 375 and 1280 pixels in light and dark. It
-requires that no chip meets a text box of the header, that every chip's floor is
-on the card's top border, that the chips clear the block above, and that the
-header has the height and line count of the same header without its badges. Under
-touch emulation it requires a 44 pixel target for each link chip that reaches
-upward only, in a gap that holds it. Each check ends with the fault it holds
-against, the badges back in the bottom-right corner among them, and requires the
-gate to notice:
+a folder tab, not in the header, and scroll sideways on a card too narrow for
+them ([DESIGN.md](DESIGN.md#badge-tab)). The folder tab gate reads a Go, a
+Kotlin and a Python declaration, an MCP tool, and Raku, Clojure and Perl
+declarations whose tabs are wider than a phone's card, at 375 and 1280 pixels in
+light and dark. It requires that no chip meets a text box of the header, that
+every chip's floor is on the card's top border, that the chips clear the block
+above, that no chip passes a side of the card, and that the header has the
+height and line count of the same header without its badges. On a phone it
+presses `+N` until the last badge shows, and requires each count to be right.
+Under touch emulation it requires a 44 pixel target for each link chip and `+N`
+that reaches upward only, in a gap that holds all of it. Each check ends with
+the fault it holds against, the badges back in the bottom-right corner among
+them, and requires the gate to notice:
 
 ```console
 $ node site/scripts/check-dev.mjs --folder-tab
