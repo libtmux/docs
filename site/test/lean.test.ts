@@ -76,14 +76,14 @@ describe('Lean installation from Git', () => {
     expect(result.home).toMatchObject({ sourceRevision: other, libraryRevision: other, sourceTree: tree })
     const file = result.home.files.find((f: { name: string }) => f.name === 'lakefile.toml')
     expect(parse(file.code).require).toEqual(parse(installsFor(port, { revision: other })[0]!.code).require)
-    expect(result.page.split(`/blob/${other}/`)).toHaveLength(11)
+    expect(result.page.split(`/blob/${other}/`)).toHaveLength(12)
     expect(leanExamples(next, tree, result.home, result.page)).toEqual(result)
     expect(() => leanExamples(next, tree, { ...home, expectedOutput: 'stale' }, page)).toThrow('Linked.expected')
     expect(() => leanExamples(next, tree, home, page.replace('Examples/First.lean', 'Examples/Typo.lean'))).toThrow('Examples/Typo.lean')
     expect(() => leanExamples(next, tree, home, page.replace('Examples/First.lean', 'Examples/Cancel.lean'))).toThrow(/duplicate/)
   })
 
-  it('binds the clipboard program and all ten executable guide pairs to compiler inputs', () => {
+  it('binds the clipboard program and all eleven executable guide pairs to compiler inputs', () => {
     const home = examples.lean
     expect([home.libraryRevision, home.sourceRevision, guides.source.revision]).toEqual(Array(3).fill(LEAN_REVISION))
     const file = (name: string) => home.files.find((f) => f.name === name)!.code
@@ -99,7 +99,7 @@ describe('Lean installation from Git', () => {
         seen.add(match[1]!)
       }
     }
-    expect(seen.size).toBe(20)
+    expect(seen.size).toBe(22)
   })
 })
 
@@ -121,7 +121,7 @@ describe('Lean reference and guide provenance', () => {
   it('links dependent arguments to earlier binders and builtins to the selected toolchain', () => {
     const send = symbol('Tmux.Command.sendText')
     const spans = index.linkType('String', send)
-    expect(spans[0]?.link?.href).toBe('https://lean-lang.org/doc/reference/4.36.0/Basic-Types/Strings/#String___ofByteArray')
+    expect(spans[0]?.link?.href).toBe('https://lean-lang.org/doc/reference/4.37.0/Basic-Types/Strings/#String___ofByteArray')
     const sig = send.signatures![0]!
     expect(sig.nativeSpans?.find((s) => s.text === 'String')?.href).toBe(spans[0]?.link?.href)
     const dependent = { ...sig, params: [

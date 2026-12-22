@@ -65,14 +65,14 @@ describe.runIf(SITE_BUILT || (selected && !ASSEMBLY_RUNNING && process.env.LIBTM
         nextFence = fence + 1
       }
     }
-    // Ten programs have expected output files. Three appear again in the README.
-    expect(seen.size).toBe(20)
-    expect(copies).toBe(26)
+    // Eleven programs have expected output files. Three appear again in the README.
+    expect(seen.size).toBe(22)
+    expect(copies).toBe(28)
   })
 
   it('links each guide to the declaration it uses, including similarly named report fields', () => {
     const cases = {
-      architecture: ['ScopeReport', 'Selection.first?', 'Selection.one', 'Selection.one?', 'Selection.none', 'TooMany.count'],
+      architecture: ['ScopeReport', 'Selection.first?', 'Selection.one', 'Selection.one?', 'Selection.noneMatch', 'TooMany.count'],
       cancel: ['Failure.stage', 'Failure.uncertain', 'ScopeReport.body', 'ScopeReport.cleanup', 'ScopeReport.result'],
       commands: [
         'Percent.checked', 'Cells.checked', 'Plan.run', 'Connection.applyTo', 'PlanReport.current',
@@ -90,9 +90,9 @@ describe.runIf(SITE_BUILT || (selected && !ASSEMBLY_RUNNING && process.env.LIBTM
       layouts: ['Connection.windowLayout'],
       projections: ['ConnectOptions.executable'],
       queries: [
-        'Selection.filter', 'Query.fetch', 'Query.evaluate', 'Selection.matching', 'Query.encode', 'Query.decode',
-        'PanePred.sessions', 'PanePred.clients', 'Quantifier.none', 'PanePred.textPrefix', 'PanePred.natAtLeast',
-        'PanePred.eval_normalize', 'Selection.matching_normalize',
+        'Selection.filter', 'Query.fetch', 'Query.evaluate', 'Selection.matching', 'Query.encode', 'Query.decodePanes',
+        'PanePred.sessions', 'PanePred.clients', 'Quantifier.noneMatch', 'PanePred.textPrefix', 'PanePred.natAtLeast',
+        'Pred.eval_normalize', 'Selection.matching_normalize',
       ],
     }
     for (const [guide, names] of Object.entries(cases)) {
@@ -120,7 +120,8 @@ describe.runIf(SITE_BUILT || (selected && !ASSEMBLY_RUNNING && process.env.LIBTM
     const control = read('guides/control/index.html')
     const related = control.split('data-page-end-group="apis"')[1]?.split('</section>')[0] ?? ''
     expect(control.includes('Control<wbr>.Delivery<wbr>.snapshots')).toBe(true)
-    expect(related.includes('Tmux<wbr>.Connection<wbr>.with<wbr>Control<wbr>Report')).toBe(true)
+    expect(control.includes('Connection<wbr>.with<wbr>Control<wbr>Report')).toBe(true)
+    expect(related.includes('Tmux<wbr>.Connection<wbr>.with<wbr>Control</code>')).toBe(true)
     // The reader can copy the name without the period at the end of the sentence.
     const start = read('guides/getting-started/index.html')
     expect(start.includes('Pin<wbr>Policy<wbr>.fallback<wbr>Direct</code></span></a>.')).toBe(true)
@@ -155,9 +156,9 @@ describe.runIf(SITE_BUILT || (selected && !ASSEMBLY_RUNNING && process.env.LIBTM
       expect.soft(architecture.includes('/reference/tmux-control-block-ok/')).toBe(false)
       for (const guide of [architecture, cancel]) expect.soft(guide.includes('/reference/tmux-control-report')).toBe(false)
       // Main.lean belongs to the reader's Lake project. Tests/Main.lean runs the library suite.
-      expect.soft(install.includes('https://github.com/leanprover/lean4/blob/v4.36.0/src/lake/Lake/CLI/Init.lean#L50-L53')).toBe(true)
+      expect.soft(install.includes('https://github.com/leanprover/lean4/blob/v4.37.0/src/lake/Lake/CLI/Init.lean#L50-L53')).toBe(true)
       expect.soft(install.includes('/Tests/Main.lean')).toBe(false)
-      const manual = 'https://lean-lang.org/doc/reference/4.36.0/Build-Tools-and-Distribution/'
+      const manual = 'https://lean-lang.org/doc/reference/4.37.0/Build-Tools-and-Distribution/'
       for (const [file, definition] of [
         ['lakefile.toml', 'Lake/#--tech-term-package-configuration'],
         ['lean-toolchain', 'Managing-Toolchains-with-Elan/#--tech-term-toolchain-file'],
@@ -175,7 +176,7 @@ describe.runIf(SITE_BUILT || (selected && !ASSEMBLY_RUNNING && process.env.LIBTM
     const owner = read(`reference/${theorem.slug}/index.html`)
     expect(owner.includes(`href="${base}guides/proofs/"`)).toBe(true)
     expect(guide.includes(`href="../../reference/${theorem.slug}/"`)).toBe(true)
-    const manual = 'https://lean-lang.org/doc/reference/4.36.0/'
+    const manual = 'https://lean-lang.org/doc/reference/4.37.0/'
     for (const page of ['The-Type-System/Propositions/#propext', 'Axioms/#standard-axioms', 'The-Type-System/Quotients/#Quot___sound']) {
       expect(guide.includes(`href="${manual}${page}"`), page).toBe(true)
     }

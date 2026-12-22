@@ -107,7 +107,7 @@ const PORT_DOCUMENTATION: Readonly<Record<string, PortDocumentation>> = {
       guide('README.md', 'guides/getting-started', 'core', {
         title: 'Install with Lake and run the examples', aliases: [], sidebar: { group: 'Guides', order: 2 },
       }),
-      ...['offline', 'architecture', 'queries', 'commands', 'projections', 'cancel', 'control', 'layouts', 'proofs', 'compatibility']
+      ...['offline', 'architecture', 'queries', 'commands', 'projections', 'cancel', 'control', 'layouts', 'proofs', 'compatibility', 'cheatsheet']
         .map((name, i) => guide(`docs/${name}.md`, `guides/${name}`, 'core', {
           aliases: [], sidebar: { group: 'Guides', order: i + 3 },
         })),

@@ -17,7 +17,7 @@ const binder = (name: string, binding: string, type: ReturnType<typeof expr>, va
  * arguments, an instance and a binder whose type depends on an earlier one.
  */
 function fixture() {
-  const { nativeProvenance: { claims } } = JSON.parse(readFileSync(
+  const { nativeProvenance: { claims, exporter: { compiler, compilerRevision } } } = JSON.parse(readFileSync(
     new URL('../../../site/src/data/api/lean.json', import.meta.url), 'utf8'))
   const declaration = (name: string, kind = 'def') => ({
     name, kind, module: 'Tmux.Model', namespace: name.slice(0, name.lastIndexOf('.')),
@@ -41,7 +41,7 @@ function fixture() {
   const apis = new Set<string>([...claims.capabilities, ...claims.workarounds].flatMap((rule) => rule.apis))
   return {
     schema: 'libtmux-lean-api/1', port: 'lean', repo: repository, revision,
-    compiler: '4.36.0', compilerRevision: '611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9',
+    compiler, compilerRevision,
     nativeProvenance: {
       library: { repository, revision, workingTree: false },
       exporter: { repository, revision: producer, files: ['scripts/Reference.lean', 'docbuild/Export.lean'].map(digest) },
@@ -94,7 +94,7 @@ describe('Lean compiler adapter', () => {
     expect(spans.map((s) => s.text).join('')).toBe(raw)
     expect(spans.flatMap((s) => s.target ?? [])).toEqual(['Tmux.Δ', 'Tmux.«α β»'])
     expect(spans.filter((s) => s.href)).toEqual([
-      { text: 'String', href: 'https://lean-lang.org/doc/reference/4.36.0/Basic-Types/Strings/#String___ofByteArray' },
+      { text: 'String', href: 'https://lean-lang.org/doc/reference/4.37.0/Basic-Types/Strings/#String___ofByteArray' },
     ])
     const quoted = 'Tmux.f (x : Names.String) (s : «String» := "String") : String'
     expect(leanSpans(quoted, 'Tmux.f', new Set(), new Set(['String'])).some((s) => s.href)).toBe(false)
@@ -103,7 +103,9 @@ describe('Lean compiler adapter', () => {
   type Input = ReturnType<typeof fixture>
   const invalid: [string, (input: Input) => void, RegExp][] = [
     ['source SHA', (a) => { a.revision = producer }, /revision/],
-    ['compiler', (a) => { a.compiler = '4.37.0' }, /compiler/],
+    ['retired compiler', (a) => { a.compiler = '4.36.0'; a.compilerRevision = '611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9' }, /unreviewed compiler/],
+    ['newer compiler', (a) => { a.compiler = '4.38.0' }, /unreviewed compiler/],
+    ['build of the reviewed compiler', (a) => { a.compilerRevision = producer }, /unreviewed compiler/],
     ['dirty library', (a) => { a.nativeProvenance.library.workingTree = true }, /identity/],
     ['producer', (a) => { a.nativeProvenance.exporter.revision = 'master' }, /identity/],
     ['traversal', (a) => { a.nativeProvenance.files.push(digest('../bad')) }, /digest/],

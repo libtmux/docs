@@ -156,7 +156,7 @@ export function extractLeanArtifact(input: unknown, expectedRevision?: string): 
   check(data?.schema === 'libtmux-lean-api/1' && data.port === 'lean' && data.repo === repository, 'wrong schema, port or repository')
   const { revision, compiler, compilerRevision, excluded, nativeProvenance: proof } = data
   check(/^[a-f0-9]{40}$/.test(revision) && (expectedRevision === undefined || expectedRevision === revision), 'library revision mismatch')
-  check(compiler === '4.36.0' && compilerRevision === '611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9', 'unreviewed compiler')
+  check(compiler === '4.37.0' && compilerRevision === '8ace68f13a4e75a6379035dc8cb6366221ca8c1d', 'unreviewed compiler')
   check(proof?.library?.revision === revision && proof.library.repository === repository && proof.library.workingTree === false, 'library identity')
   check(proof.exporter?.repository === repository && /^[a-f0-9]{40}$/.test(proof.exporter.revision), 'exporter identity')
   check(inputs(proof.exporter.files, ['docbuild/Export.lean', 'scripts/Reference.lean']).size === 2, 'unexpected exporter files')

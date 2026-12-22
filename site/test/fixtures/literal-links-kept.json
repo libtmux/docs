@@ -10,6 +10,7 @@
   {"port":"cxx","symbol":"libtmux::Session::expand","literal":"missing","word":"missing","target":"libtmux::FailureKind::missing"},
   {"port":"cxx","symbol":"libtmux::Window::expand","literal":"missing","word":"missing","target":"libtmux::FailureKind::missing"},
   {"port":"julia","symbol":"LibTmux.snapshot","literal":"acquired","word":"acquired","target":"LibTmux.Snapshot.acquired"},
+  {"port":"lean","symbol":"Tmux.StatusMode","literal":"status","word":"status","target":"Tmux.OptionKey.status"},
   {"port":"lua","symbol":"libtmux.Runtime:start_server","literal":"root","word":"root","target":"libtmux.StartServerOptions.root"},
   {"port":"lua","symbol":"libtmux.Runtime:start_server","literal":"root","word":"root","target":"libtmux.StartServerOptions.root"},
   {"port":"lua","symbol":"libtmux.Runtime:with_server","literal":"root","word":"root","target":"libtmux.StartServerOptions.root"},

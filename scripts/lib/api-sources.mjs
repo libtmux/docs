@@ -136,8 +136,9 @@ export const BARE_OWNERS = Object.fromEntries(Object.entries({
   // These names live at Lean's root. Qualified names such as IO.Ref and
   // System.FilePath must still agree with the owner shown in the signature.
   lean: { '': [
-    'Array', 'BaseIO', 'Bool', 'ByteArray', 'Char', 'Decidable', 'EIO', 'Except', 'Functor',
-    'IO', 'Id', 'Int', 'List', 'Nat', 'Option', 'Seq', 'String', 'UInt8', 'UInt16', 'UInt32', 'Unit',
+    'Applicative', 'Array', 'BaseIO', 'Bool', 'ByteArray', 'Char', 'Decidable', 'EIO', 'Except', 'False', "ForIn'", 'Functor',
+    'GetElem', 'IO', 'Id', 'Int', 'List', 'Monad', 'MonadLift', 'Nat', 'Option', 'Pure', 'Repr', 'Seq', 'String',
+    'UInt8', 'UInt16', 'UInt32', 'Unit',
   ] },
   ocaml: { '': ['Iarray', 'List', 'Seq', 'Unix'] },
   erlang: {

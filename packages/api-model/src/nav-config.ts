@@ -837,20 +837,26 @@ const LANGUAGE_PLACEMENTS: Record<string, Record<string, string[]>> = {
   // describe ownership of a daemon even when the code runs offline.
   lean: {
     server: ['Tmux.Daemon', 'Tmux.Endpoint', 'Tmux.Connection', 'Tmux.ScopeReport', 'Tmux.withConnection',
-      'Tmux.withConnectionReport', 'Tmux.ConnectOptions', 'Tmux.PinPolicy', 'Tmux.PrivateOptions'],
+      'Tmux.withConnectionReport', 'Tmux.ConnectOptions', 'Tmux.PinPolicy', 'Tmux.PrivateOptions',
+      // The class a Connection and a Control attachment both implement, not an attached client.
+      'Tmux.TmuxClient', 'Tmux.instTmuxClientConnectionId'],
     snapshots: ['Tmux.Acquisition', 'Tmux.Listings', 'Tmux.Id', 'Tmux.Kind', 'Tmux.instToStringId', 'Tmux.Ref'],
     session: ['Tmux.SessionOptions'],
     window: ['Tmux.LinkRef', 'Tmux.WindowOptions'],
-    pane: ['Tmux.CaptureOptions', 'Tmux.SplitOptions'],
+    pane: ['Tmux.CaptureOptions', 'Tmux.RespawnOptions', 'Tmux.SplitOptions'],
+    // tmux draws a popup on a client, which these options name.
+    client: ['Tmux.PopupOptions'],
     // A Plan is a serial list of pane commands in the core library.
     commands: ['Tmux.NativeOutput', 'Tmux.Plan', 'Tmux.OnFailure', 'Tmux.PlanReport', 'Tmux.PaneStep',
       'Tmux.RequestOptions', 'Tmux.StepResult'],
     queries: ['Tmux.Selection'],
+    options: ['Tmux.StatusMode'],
+    capabilities: ['Tmux.Capability', 'Tmux.NativeFeature'],
     formats: [
       'Tmux.decimal_bytes', 'Tmux.decimal?', 'Tmux.decimal?_toString',
       ...['Bounds', 'Cell', 'Cursor', 'Reader', 'advance', 'argument', 'decode', 'decodeUntil', 'decodeUntil_encodeRows',
         'decode_encodeRow', 'encodeField', 'encodeRow', 'expectedCell', 'expectedCells', 'expectedRows', 'feed', 'feed_append',
-        'feed_chunks', 'finish', 'octal?', 'problem', 'stepSection', 'stripPrefix']
+        'feed_chunks', 'finish', 'octal?', 'problem', 'stepSectionAt', 'stripPrefixAt']
         .map((name) => `Tmux.Protocol.${name}`),
     ],
   },

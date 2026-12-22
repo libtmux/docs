@@ -1753,14 +1753,14 @@
       ]
     },
     {
-      "url": "https://github.com/libtmux/libtmux-lean/tree/08aa377c34459f5dd146fde3aa7ebd66b4c51ca1/Tmux",
+      "url": "https://github.com/libtmux/libtmux-lean/tree/6285b47a678fe6dbbae54d72684d10f2a638f1c4/Tmux",
       "kinds": [
         "source"
       ],
       "host": "github",
       "ok": true,
       "status": 200,
-      "requested": "https://github.com/libtmux/libtmux-lean/tree/08aa377c34459f5dd146fde3aa7ebd66b4c51ca1/Tmux",
+      "requested": "https://github.com/libtmux/libtmux-lean/tree/6285b47a678fe6dbbae54d72684d10f2a638f1c4/Tmux",
       "identity": "libtmux/libtmux-lean/Tmux",
       "versionChecks": [
         {
@@ -1768,7 +1768,7 @@
           "note": "a branch link names no release"
         }
       ],
-      "checkedAt": "2026-12-19",
+      "checkedAt": "2026-12-22",
       "entries": [
         "lean:libtmux"
       ]

@@ -14926,9 +14926,30 @@
   },
   {
    "port": "lean",
+   "symbol": "Tmux.Command",
+   "page": "/lean/latest/guides/getting-started/",
+   "title": "Install with Lake and run the examples",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
    "symbol": "Tmux.Command.argv_roundTrip",
    "page": "/lean/latest/guides/proofs/",
    "title": "Check what a selection proves",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection",
+   "page": "/lean/latest/guides/cheatsheet/",
+   "title": "tmux CLI to Lean API cheat sheet",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection",
+   "page": "/lean/latest/guides/getting-started/",
+   "title": "Install with Lake and run the examples",
    "section": "guides"
   },
   {
@@ -14990,13 +15011,6 @@
   {
    "port": "lean",
    "symbol": "Tmux.Connection.captureText",
-   "page": "/lean/latest/guides/commands/",
-   "title": "Split a pane and send input",
-   "section": "guides"
-  },
-  {
-   "port": "lean",
-   "symbol": "Tmux.Connection.captureText",
    "page": "/lean/latest/guides/compatibility/",
    "title": "Choose a supported tmux operation",
    "section": "guides"
@@ -15011,22 +15025,29 @@
   {
    "port": "lean",
    "symbol": "Tmux.Connection.deleteBuffer",
-   "page": "/lean/latest/guides/commands/",
-   "title": "Split a pane and send input",
-   "section": "guides"
-  },
-  {
-   "port": "lean",
-   "symbol": "Tmux.Connection.deleteBuffer",
    "page": "/lean/latest/guides/compatibility/",
    "title": "Choose a supported tmux operation",
    "section": "guides"
   },
   {
    "port": "lean",
-   "symbol": "Tmux.Connection.getHooks",
-   "page": "/lean/latest/guides/commands/",
-   "title": "Split a pane and send input",
+   "symbol": "Tmux.Connection.ensureSession",
+   "page": "/lean/latest/guides/getting-started/",
+   "title": "Install with Lake and run the examples",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.EnsureStatus.reused",
+   "page": "/lean/latest/guides/cheatsheet/",
+   "title": "tmux CLI to Lean API cheat sheet",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.ensureWindow",
+   "page": "/lean/latest/guides/getting-started/",
+   "title": "Install with Lake and run the examples",
    "section": "guides"
   },
   {
@@ -15034,6 +15055,13 @@
    "symbol": "Tmux.Connection.getOption",
    "page": "/lean/latest/guides/commands/",
    "title": "Split a pane and send input",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.invokeHook",
+   "page": "/lean/latest/guides/cheatsheet/",
+   "title": "tmux CLI to Lean API cheat sheet",
    "section": "guides"
   },
   {
@@ -15053,6 +15081,13 @@
   {
    "port": "lean",
    "symbol": "Tmux.Connection.linkWindow",
+   "page": "/lean/latest/guides/cheatsheet/",
+   "title": "tmux CLI to Lean API cheat sheet",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.linkWindow",
    "page": "/lean/latest/guides/commands/",
    "title": "Split a pane and send input",
    "section": "guides"
@@ -15062,6 +15097,20 @@
    "symbol": "Tmux.Connection.listKeys",
    "page": "/lean/latest/guides/compatibility/",
    "title": "Choose a supported tmux operation",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.loadBuffer",
+   "page": "/lean/latest/guides/cheatsheet/",
+   "title": "tmux CLI to Lean API cheat sheet",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.movePane",
+   "page": "/lean/latest/guides/cheatsheet/",
+   "title": "tmux CLI to Lean API cheat sheet",
    "section": "guides"
   },
   {
@@ -15172,6 +15221,13 @@
   {
    "port": "lean",
    "symbol": "Tmux.Connection.pasteText",
+   "page": "/lean/latest/guides/cheatsheet/",
+   "title": "tmux CLI to Lean API cheat sheet",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.pasteText",
    "page": "/lean/latest/guides/commands/",
    "title": "Split a pane and send input",
    "section": "guides"
@@ -15235,15 +15291,22 @@
   {
    "port": "lean",
    "symbol": "Tmux.Connection.project",
-   "page": "/lean/latest/guides/projections/",
-   "title": "Read pane sizes from a running server",
+   "page": "/lean/latest/guides/queries/",
+   "title": "Select panes and save a request",
    "section": "guides"
   },
   {
    "port": "lean",
-   "symbol": "Tmux.Connection.project",
-   "page": "/lean/latest/guides/queries/",
-   "title": "Select panes and save a request",
+   "symbol": "Tmux.Connection.queryRows",
+   "page": "/lean/latest/guides/control/",
+   "title": "Watch pane output",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.queryRows",
+   "page": "/lean/latest/guides/getting-started/",
+   "title": "Install with Lake and run the examples",
    "section": "guides"
   },
   {
@@ -15262,13 +15325,6 @@
   },
   {
    "port": "lean",
-   "symbol": "Tmux.Connection.raw",
-   "page": "/lean/latest/guides/layouts/",
-   "title": "Save and restore a window",
-   "section": "guides"
-  },
-  {
-   "port": "lean",
    "symbol": "Tmux.Connection.rawBatch",
    "page": "/lean/latest/guides/commands/",
    "title": "Split a pane and send input",
@@ -15276,16 +15332,16 @@
   },
   {
    "port": "lean",
-   "symbol": "Tmux.Connection.rawUnchecked",
-   "page": "/lean/latest/guides/commands/",
-   "title": "Split a pane and send input",
+   "symbol": "Tmux.Connection.rawGroup",
+   "page": "/lean/latest/guides/getting-started/",
+   "title": "Install with Lake and run the examples",
    "section": "guides"
   },
   {
    "port": "lean",
    "symbol": "Tmux.Connection.rawUnchecked",
-   "page": "/lean/latest/guides/getting-started/",
-   "title": "Install with Lake and run the examples",
+   "page": "/lean/latest/guides/commands/",
+   "title": "Split a pane and send input",
    "section": "guides"
   },
   {
@@ -15325,6 +15381,13 @@
   },
   {
    "port": "lean",
+   "symbol": "Tmux.Connection.saveBuffer",
+   "page": "/lean/latest/guides/cheatsheet/",
+   "title": "tmux CLI to Lean API cheat sheet",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
    "symbol": "Tmux.Connection.selectLayout",
    "page": "/lean/latest/guides/compatibility/",
    "title": "Choose a supported tmux operation",
@@ -15339,9 +15402,9 @@
   },
   {
    "port": "lean",
-   "symbol": "Tmux.Connection.setHook",
-   "page": "/lean/latest/guides/commands/",
-   "title": "Split a pane and send input",
+   "symbol": "Tmux.Connection.setEnvironment",
+   "page": "/lean/latest/guides/cheatsheet/",
+   "title": "tmux CLI to Lean API cheat sheet",
    "section": "guides"
   },
   {
@@ -15363,6 +15426,20 @@
    "symbol": "Tmux.Connection.setPaneTitle",
    "page": "/lean/latest/guides/architecture/",
    "title": "Update a pane shared by two sessions",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.setPaneTitle",
+   "page": "/lean/latest/guides/control/",
+   "title": "Watch pane output",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.showEnvironment",
+   "page": "/lean/latest/guides/cheatsheet/",
+   "title": "tmux CLI to Lean API cheat sheet",
    "section": "guides"
   },
   {
@@ -15403,8 +15480,22 @@
   {
    "port": "lean",
    "symbol": "Tmux.Connection.unlinkWindow",
+   "page": "/lean/latest/guides/cheatsheet/",
+   "title": "tmux CLI to Lean API cheat sheet",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.unlinkWindow",
    "page": "/lean/latest/guides/commands/",
    "title": "Split a pane and send input",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Connection.unsetEnvironment",
+   "page": "/lean/latest/guides/cheatsheet/",
+   "title": "tmux CLI to Lean API cheat sheet",
    "section": "guides"
   },
   {
@@ -15417,13 +15508,6 @@
   {
    "port": "lean",
    "symbol": "Tmux.Connection.waitForChannel",
-   "page": "/lean/latest/guides/commands/",
-   "title": "Split a pane and send input",
-   "section": "guides"
-  },
-  {
-   "port": "lean",
-   "symbol": "Tmux.Connection.waitForText",
    "page": "/lean/latest/guides/commands/",
    "title": "Split a pane and send input",
    "section": "guides"
@@ -15480,8 +15564,22 @@
   {
    "port": "lean",
    "symbol": "Tmux.Control",
+   "page": "/lean/latest/guides/cheatsheet/",
+   "title": "tmux CLI to Lean API cheat sheet",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Control",
    "page": "/lean/latest/guides/control/",
    "title": "Watch pane output",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Control",
+   "page": "/lean/latest/guides/getting-started/",
+   "title": "Install with Lake and run the examples",
    "section": "guides"
   },
   {
@@ -15570,9 +15668,65 @@
   },
   {
    "port": "lean",
+   "symbol": "Tmux.Control.Notification",
+   "page": "/lean/latest/guides/cheatsheet/",
+   "title": "tmux CLI to Lean API cheat sheet",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Control.Notification",
+   "page": "/lean/latest/guides/getting-started/",
+   "title": "Install with Lake and run the examples",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Control.Notification.layoutChange",
+   "page": "/lean/latest/guides/cheatsheet/",
+   "title": "tmux CLI to Lean API cheat sheet",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Control.Notification.sessionChanged",
+   "page": "/lean/latest/guides/cheatsheet/",
+   "title": "tmux CLI to Lean API cheat sheet",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Control.Notification.unknown",
+   "page": "/lean/latest/guides/cheatsheet/",
+   "title": "tmux CLI to Lean API cheat sheet",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Control.Notification.windowAdd",
+   "page": "/lean/latest/guides/cheatsheet/",
+   "title": "tmux CLI to Lean API cheat sheet",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Control.Notification.windowRenamed",
+   "page": "/lean/latest/guides/cheatsheet/",
+   "title": "tmux CLI to Lean API cheat sheet",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
    "symbol": "Tmux.Control.Options.delivery",
    "page": "/lean/latest/guides/control/",
    "title": "Watch pane output",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Control.Receipt",
+   "page": "/lean/latest/guides/getting-started/",
+   "title": "Install with Lake and run the examples",
    "section": "guides"
   },
   {
@@ -15598,6 +15752,13 @@
   },
   {
    "port": "lean",
+   "symbol": "Tmux.Control.setPaneTitle",
+   "page": "/lean/latest/guides/control/",
+   "title": "Watch pane output",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
    "symbol": "Tmux.Control.snapshot",
    "page": "/lean/latest/guides/control/",
    "title": "Watch pane output",
@@ -15615,6 +15776,62 @@
    "symbol": "Tmux.Control.windowLayout",
    "page": "/lean/latest/guides/control/",
    "title": "Watch pane output",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.CreatedSession",
+   "page": "/lean/latest/guides/cheatsheet/",
+   "title": "tmux CLI to Lean API cheat sheet",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.CreatedSession",
+   "page": "/lean/latest/guides/getting-started/",
+   "title": "Install with Lake and run the examples",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.CreatedWindow",
+   "page": "/lean/latest/guides/cheatsheet/",
+   "title": "tmux CLI to Lean API cheat sheet",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.CreatedWindow",
+   "page": "/lean/latest/guides/getting-started/",
+   "title": "Install with Lake and run the examples",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Endpoint",
+   "page": "/lean/latest/guides/getting-started/",
+   "title": "Install with Lake and run the examples",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Endpoint.default?",
+   "page": "/lean/latest/guides/cheatsheet/",
+   "title": "tmux CLI to Lean API cheat sheet",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Endpoint.fromEnv?",
+   "page": "/lean/latest/guides/cheatsheet/",
+   "title": "tmux CLI to Lean API cheat sheet",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Endpoint.parseTmuxEnv",
+   "page": "/lean/latest/guides/cheatsheet/",
+   "title": "tmux CLI to Lean API cheat sheet",
    "section": "guides"
   },
   {
@@ -15711,6 +15928,13 @@
   {
    "port": "lean",
    "symbol": "Tmux.Error.unsupported",
+   "page": "/lean/latest/guides/getting-started/",
+   "title": "Install with Lake and run the examples",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Error.unsupported",
    "page": "/lean/latest/guides/layouts/",
    "title": "Save and restore a window",
    "section": "guides"
@@ -15759,13 +15983,6 @@
   },
   {
    "port": "lean",
-   "symbol": "Tmux.Format.FieldName",
-   "page": "/lean/latest/guides/getting-started/",
-   "title": "Install with Lake and run the examples",
-   "section": "guides"
-  },
-  {
-   "port": "lean",
    "symbol": "Tmux.Format.paneModal",
    "page": "/lean/latest/guides/layouts/",
    "title": "Save and restore a window",
@@ -15780,23 +15997,9 @@
   },
   {
    "port": "lean",
-   "symbol": "Tmux.Format.Schema",
-   "page": "/lean/latest/guides/getting-started/",
-   "title": "Install with Lake and run the examples",
-   "section": "guides"
-  },
-  {
-   "port": "lean",
    "symbol": "Tmux.Hook",
    "page": "/lean/latest/guides/commands/",
    "title": "Split a pane and send input",
-   "section": "guides"
-  },
-  {
-   "port": "lean",
-   "symbol": "Tmux.Hook",
-   "page": "/lean/latest/guides/getting-started/",
-   "title": "Install with Lake and run the examples",
    "section": "guides"
   },
   {
@@ -15815,16 +16018,16 @@
   },
   {
    "port": "lean",
-   "symbol": "Tmux.Key",
-   "page": "/lean/latest/guides/commands/",
-   "title": "Split a pane and send input",
+   "symbol": "Tmux.Id",
+   "page": "/lean/latest/guides/getting-started/",
+   "title": "Install with Lake and run the examples",
    "section": "guides"
   },
   {
    "port": "lean",
    "symbol": "Tmux.Key",
-   "page": "/lean/latest/guides/getting-started/",
-   "title": "Install with Lake and run the examples",
+   "page": "/lean/latest/guides/commands/",
+   "title": "Split a pane and send input",
    "section": "guides"
   },
   {
@@ -15846,6 +16049,13 @@
    "symbol": "Tmux.Layout.panes",
    "page": "/lean/latest/guides/layouts/",
    "title": "Save and restore a window",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Layout.parse",
+   "page": "/lean/latest/guides/getting-started/",
+   "title": "Install with Lake and run the examples",
    "section": "guides"
   },
   {
@@ -15885,13 +16095,6 @@
   },
   {
    "port": "lean",
-   "symbol": "Tmux.OptionKey",
-   "page": "/lean/latest/guides/getting-started/",
-   "title": "Install with Lake and run the examples",
-   "section": "guides"
-  },
-  {
-   "port": "lean",
    "symbol": "Tmux.PanePred",
    "page": "/lean/latest/guides/queries/",
    "title": "Select panes and save a request",
@@ -15906,28 +16109,7 @@
   },
   {
    "port": "lean",
-   "symbol": "Tmux.PanePred.both",
-   "page": "/lean/latest/guides/queries/",
-   "title": "Select panes and save a request",
-   "section": "guides"
-  },
-  {
-   "port": "lean",
    "symbol": "Tmux.PanePred.clients",
-   "page": "/lean/latest/guides/queries/",
-   "title": "Select panes and save a request",
-   "section": "guides"
-  },
-  {
-   "port": "lean",
-   "symbol": "Tmux.PanePred.either",
-   "page": "/lean/latest/guides/queries/",
-   "title": "Select panes and save a request",
-   "section": "guides"
-  },
-  {
-   "port": "lean",
-   "symbol": "Tmux.PanePred.eval_normalize",
    "page": "/lean/latest/guides/queries/",
    "title": "Select panes and save a request",
    "section": "guides"
@@ -15942,13 +16124,6 @@
   {
    "port": "lean",
    "symbol": "Tmux.PanePred.natAtLeast",
-   "page": "/lean/latest/guides/queries/",
-   "title": "Select panes and save a request",
-   "section": "guides"
-  },
-  {
-   "port": "lean",
-   "symbol": "Tmux.PanePred.negate",
    "page": "/lean/latest/guides/queries/",
    "title": "Select panes and save a request",
    "section": "guides"
@@ -16012,6 +16187,13 @@
   {
    "port": "lean",
    "symbol": "Tmux.Plan",
+   "page": "/lean/latest/guides/cheatsheet/",
+   "title": "tmux CLI to Lean API cheat sheet",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Plan",
    "page": "/lean/latest/guides/getting-started/",
    "title": "Install with Lake and run the examples",
    "section": "guides"
@@ -16042,6 +16224,76 @@
    "symbol": "Tmux.PlanReport.results",
    "page": "/lean/latest/guides/commands/",
    "title": "Split a pane and send input",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.PopupOptions.client",
+   "page": "/lean/latest/guides/cheatsheet/",
+   "title": "tmux CLI to Lean API cheat sheet",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.PopupOptions.client",
+   "page": "/lean/latest/guides/getting-started/",
+   "title": "Install with Lake and run the examples",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.PopupOptions.closeExisting",
+   "page": "/lean/latest/guides/cheatsheet/",
+   "title": "tmux CLI to Lean API cheat sheet",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.PopupOptions.closeExisting",
+   "page": "/lean/latest/guides/getting-started/",
+   "title": "Install with Lake and run the examples",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.PopupOptions.x",
+   "page": "/lean/latest/guides/compatibility/",
+   "title": "Choose a supported tmux operation",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.PopupOptions.y",
+   "page": "/lean/latest/guides/compatibility/",
+   "title": "Choose a supported tmux operation",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Pred.both",
+   "page": "/lean/latest/guides/queries/",
+   "title": "Select panes and save a request",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Pred.either",
+   "page": "/lean/latest/guides/queries/",
+   "title": "Select panes and save a request",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Pred.eval_normalize",
+   "page": "/lean/latest/guides/queries/",
+   "title": "Select panes and save a request",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Pred.negate",
+   "page": "/lean/latest/guides/queries/",
+   "title": "Select panes and save a request",
    "section": "guides"
   },
   {
@@ -16081,30 +16333,23 @@
   },
   {
    "port": "lean",
-   "symbol": "Tmux.Quantifier.every",
+   "symbol": "Tmux.Quantifier.all",
    "page": "/lean/latest/guides/queries/",
    "title": "Select panes and save a request",
    "section": "guides"
   },
   {
    "port": "lean",
-   "symbol": "Tmux.Quantifier.none",
+   "symbol": "Tmux.Quantifier.any",
    "page": "/lean/latest/guides/queries/",
    "title": "Select panes and save a request",
    "section": "guides"
   },
   {
    "port": "lean",
-   "symbol": "Tmux.Quantifier.some",
+   "symbol": "Tmux.Quantifier.noneMatch",
    "page": "/lean/latest/guides/queries/",
    "title": "Select panes and save a request",
-   "section": "guides"
-  },
-  {
-   "port": "lean",
-   "symbol": "Tmux.Query",
-   "page": "/lean/latest/guides/getting-started/",
-   "title": "Install with Lake and run the examples",
    "section": "guides"
   },
   {
@@ -16123,9 +16368,9 @@
   },
   {
    "port": "lean",
-   "symbol": "Tmux.Query.decode",
-   "page": "/lean/latest/guides/queries/",
-   "title": "Select panes and save a request",
+   "symbol": "Tmux.Query.decodeClients",
+   "page": "/lean/latest/guides/cheatsheet/",
+   "title": "tmux CLI to Lean API cheat sheet",
    "section": "guides"
   },
   {
@@ -16137,9 +16382,37 @@
   },
   {
    "port": "lean",
+   "symbol": "Tmux.Query.decodePanes",
+   "page": "/lean/latest/guides/cheatsheet/",
+   "title": "tmux CLI to Lean API cheat sheet",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Query.decodePanes",
+   "page": "/lean/latest/guides/queries/",
+   "title": "Select panes and save a request",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Query.decodeSessions",
+   "page": "/lean/latest/guides/cheatsheet/",
+   "title": "tmux CLI to Lean API cheat sheet",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
    "symbol": "Tmux.Query.decodeSessions",
    "page": "/lean/latest/guides/queries/",
    "title": "Select panes and save a request",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Query.decodeWindows",
+   "page": "/lean/latest/guides/cheatsheet/",
+   "title": "tmux CLI to Lean API cheat sheet",
    "section": "guides"
   },
   {
@@ -16168,6 +16441,13 @@
    "symbol": "Tmux.Query.explain",
    "page": "/lean/latest/guides/queries/",
    "title": "Select panes and save a request",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Query.fetch",
+   "page": "/lean/latest/guides/control/",
+   "title": "Watch pane output",
    "section": "guides"
   },
   {
@@ -16312,7 +16592,7 @@
   },
   {
    "port": "lean",
-   "symbol": "Tmux.Selection.none",
+   "symbol": "Tmux.Selection.noneMatch",
    "page": "/lean/latest/guides/architecture/",
    "title": "Update a pane shared by two sessions",
    "section": "guides"
@@ -16322,6 +16602,13 @@
    "symbol": "Tmux.Selection.one",
    "page": "/lean/latest/guides/architecture/",
    "title": "Update a pane shared by two sessions",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.Selection.one",
+   "page": "/lean/latest/guides/control/",
+   "title": "Watch pane output",
    "section": "guides"
   },
   {
@@ -16452,9 +16739,44 @@
   },
   {
    "port": "lean",
+   "symbol": "Tmux.TmuxClient",
+   "page": "/lean/latest/guides/cheatsheet/",
+   "title": "tmux CLI to Lean API cheat sheet",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.TmuxClient",
+   "page": "/lean/latest/guides/getting-started/",
+   "title": "Install with Lake and run the examples",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.TmuxIO",
+   "page": "/lean/latest/guides/cheatsheet/",
+   "title": "tmux CLI to Lean API cheat sheet",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.TmuxIO.ofIO",
+   "page": "/lean/latest/guides/cheatsheet/",
+   "title": "tmux CLI to Lean API cheat sheet",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
    "symbol": "Tmux.TooMany.count",
    "page": "/lean/latest/guides/architecture/",
    "title": "Update a pane shared by two sessions",
+   "section": "guides"
+  },
+  {
+   "port": "lean",
+   "symbol": "Tmux.UnsupportedFeature",
+   "page": "/lean/latest/guides/getting-started/",
+   "title": "Install with Lake and run the examples",
    "section": "guides"
   },
   {
@@ -28532,6 +28854,13 @@
    "text": "@kotlin.Metadata",
    "page": "/kotlin/latest/guides/getting-started/",
    "line": 375,
+   "why": "not defined in the stated port"
+  },
+  {
+   "port": "lean",
+   "text": "Std.Time.Millisecond.Offset",
+   "page": "/lean/latest/guides/getting-started/",
+   "line": 211,
    "why": "not defined in the stated port"
   },
   {
