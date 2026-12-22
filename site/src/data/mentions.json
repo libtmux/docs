@@ -1885,6 +1885,13 @@
   },
   {
    "port": "cxx",
+   "symbol": "libtmux::CancellationToken",
+   "page": "/cxx/latest/mcp/reference/",
+   "title": "C++ MCP API",
+   "section": "ports"
+  },
+  {
+   "port": "cxx",
    "symbol": "libtmux::Chain",
    "page": "/cxx/latest/concepts/transports/",
    "title": "Control mode vs one-shot",
@@ -1902,6 +1909,13 @@
    "symbol": "libtmux::CommandFailure",
    "page": "/cxx/latest/topics/errors-and-exceptions/",
    "title": "Errors and exceptions",
+   "section": "topics"
+  },
+  {
+   "port": "cxx",
+   "symbol": "libtmux::CommandFailure",
+   "page": "/cxx/latest/topics/waiting-and-retry/",
+   "title": "Waiting and retrying",
    "section": "topics"
   },
   {
@@ -2103,6 +2117,13 @@
   {
    "port": "cxx",
    "symbol": "libtmux::mcp::Toolset::teardown",
+   "page": "/cxx/latest/mcp/examples/",
+   "title": "C++ MCP examples",
+   "section": "ports"
+  },
+  {
+   "port": "cxx",
+   "symbol": "libtmux::mcp::Toolset::teardown",
    "page": "/cxx/latest/mcp/topics/",
    "title": "C++ MCP topics",
    "section": "ports"
@@ -2263,6 +2284,13 @@
   },
   {
    "port": "cxx",
+   "symbol": "libtmux::Pane::wait_for_text",
+   "page": "/cxx/latest/topics/waiting-and-retry/",
+   "title": "Waiting and retrying",
+   "section": "topics"
+  },
+  {
+   "port": "cxx",
    "symbol": "libtmux::Pane::window",
    "page": "/cxx/latest/topics/traversal/",
    "title": "Traversal",
@@ -2341,6 +2369,13 @@
   {
    "port": "cxx",
    "symbol": "libtmux::Server::at_default",
+   "page": "/cxx/latest/concepts/transports/",
+   "title": "Control mode vs one-shot",
+   "section": "concepts"
+  },
+  {
+   "port": "cxx",
+   "symbol": "libtmux::Server::at_default",
    "page": "/cxx/latest/topics/socket-and-servers/",
    "title": "Socket and servers",
    "section": "topics"
@@ -2403,6 +2438,13 @@
   },
   {
    "port": "cxx",
+   "symbol": "libtmux::Server::kill_on_exit",
+   "page": "/cxx/latest/topics/context-managers/",
+   "title": "Ownership and cleanup",
+   "section": "topics"
+  },
+  {
+   "port": "cxx",
    "symbol": "libtmux::Server::options",
    "page": "/cxx/latest/topics/options-and-hooks/",
    "title": "Options and hooks",
@@ -2445,7 +2487,49 @@
   },
   {
    "port": "cxx",
+   "symbol": "libtmux::Server::startable_at_default",
+   "page": "/cxx/latest/concepts/transports/",
+   "title": "Control mode vs one-shot",
+   "section": "concepts"
+  },
+  {
+   "port": "cxx",
+   "symbol": "libtmux::Server::startable_at_socket_name",
+   "page": "/cxx/latest/workspace/internals/guides/",
+   "title": "Develop the C++ workspace consumer",
+   "section": "ports"
+  },
+  {
+   "port": "cxx",
+   "symbol": "libtmux::Server::startable_at_socket_name",
+   "page": "/cxx/latest/workspace/internals/topics/",
+   "title": "C++ workspace builder behavior",
+   "section": "ports"
+  },
+  {
+   "port": "cxx",
+   "symbol": "libtmux::Server::startable_at_socket_path",
+   "page": "/cxx/latest/workspace/internals/topics/",
+   "title": "C++ workspace builder behavior",
+   "section": "ports"
+  },
+  {
+   "port": "cxx",
+   "symbol": "libtmux::Server::try_submit",
+   "page": "/cxx/latest/topics/waiting-and-retry/",
+   "title": "Waiting and retrying",
+   "section": "topics"
+  },
+  {
+   "port": "cxx",
    "symbol": "libtmux::Server::wait_for",
+   "page": "/cxx/latest/topics/waiting-and-retry/",
+   "title": "Waiting and retrying",
+   "section": "topics"
+  },
+  {
+   "port": "cxx",
+   "symbol": "libtmux::Server::wait_for_text",
    "page": "/cxx/latest/topics/waiting-and-retry/",
    "title": "Waiting and retrying",
    "section": "topics"
@@ -2476,6 +2560,27 @@
    "symbol": "libtmux::ServerEnvironment::unset",
    "page": "/cxx/latest/topics/environment/",
    "title": "Environment",
+   "section": "topics"
+  },
+  {
+   "port": "cxx",
+   "symbol": "libtmux::ServerGuard",
+   "page": "/cxx/latest/topics/context-managers/",
+   "title": "Ownership and cleanup",
+   "section": "topics"
+  },
+  {
+   "port": "cxx",
+   "symbol": "libtmux::ServerGuard::kill_now",
+   "page": "/cxx/latest/topics/context-managers/",
+   "title": "Ownership and cleanup",
+   "section": "topics"
+  },
+  {
+   "port": "cxx",
+   "symbol": "libtmux::ServerGuard::release",
+   "page": "/cxx/latest/topics/context-managers/",
+   "title": "Ownership and cleanup",
    "section": "topics"
   },
   {
@@ -2627,6 +2732,27 @@
   },
   {
    "port": "cxx",
+   "symbol": "libtmux::WaitHooks::sent",
+   "page": "/cxx/latest/topics/waiting-and-retry/",
+   "title": "Waiting and retrying",
+   "section": "topics"
+  },
+  {
+   "port": "cxx",
+   "symbol": "libtmux::WaitOptions::timeout",
+   "page": "/cxx/latest/topics/waiting-and-retry/",
+   "title": "Waiting and retrying",
+   "section": "topics"
+  },
+  {
+   "port": "cxx",
+   "symbol": "libtmux::WaitResult",
+   "page": "/cxx/latest/topics/waiting-and-retry/",
+   "title": "Waiting and retrying",
+   "section": "topics"
+  },
+  {
+   "port": "cxx",
    "symbol": "libtmux::WaitResult::pane_id",
    "page": "/cxx/latest/topics/format-tokens/",
    "title": "Format-token fields",
@@ -2704,6 +2830,27 @@
   },
   {
    "port": "cxx",
+   "symbol": "libtmux::workspace::append",
+   "page": "/cxx/latest/workspace/internals/",
+   "title": "C++ workspace internals",
+   "section": "ports"
+  },
+  {
+   "port": "cxx",
+   "symbol": "libtmux::workspace::append",
+   "page": "/cxx/latest/workspace/internals/topics/",
+   "title": "C++ workspace builder behavior",
+   "section": "ports"
+  },
+  {
+   "port": "cxx",
+   "symbol": "libtmux::workspace::append",
+   "page": "/cxx/latest/workspace/reference/",
+   "title": "C++ workspace builder API",
+   "section": "ports"
+  },
+  {
+   "port": "cxx",
    "symbol": "libtmux::workspace::build",
    "page": "/cxx/latest/examples/attach-and-send-keys/",
    "title": "Attach and send keys",
@@ -2749,6 +2896,27 @@
    "symbol": "libtmux::workspace::BuildError",
    "page": "/cxx/latest/workspace/reference/",
    "title": "C++ workspace builder API",
+   "section": "ports"
+  },
+  {
+   "port": "cxx",
+   "symbol": "libtmux::workspace::BuildError::retained_windows",
+   "page": "/cxx/latest/workspace/internals/topics/",
+   "title": "C++ workspace builder behavior",
+   "section": "ports"
+  },
+  {
+   "port": "cxx",
+   "symbol": "libtmux::workspace::BuildStop",
+   "page": "/cxx/latest/workspace/internals/topics/",
+   "title": "C++ workspace builder behavior",
+   "section": "ports"
+  },
+  {
+   "port": "cxx",
+   "symbol": "libtmux::workspace::BuildStop::retain",
+   "page": "/cxx/latest/workspace/internals/topics/",
+   "title": "C++ workspace builder behavior",
    "section": "ports"
   },
   {
@@ -2840,6 +3008,13 @@
    "symbol": "libtmux::workspace::ParseError",
    "page": "/cxx/latest/workspace/internals/topics/",
    "title": "C++ workspace builder behavior",
+   "section": "ports"
+  },
+  {
+   "port": "cxx",
+   "symbol": "libtmux::workspace::ParseError::unsupported_key",
+   "page": "/cxx/latest/workspace/reference/",
+   "title": "C++ workspace builder API",
    "section": "ports"
   },
   {

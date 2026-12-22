@@ -177,7 +177,7 @@
     {
       "port": "cxx",
       "language": "cpp",
-      "sourceRevision": "393d4b0ad666f18a6581f1eb281741a75a7503f0",
+      "sourceRevision": "c24483697c34613dfd66ddb390aabdca12366807",
       "sourceRepository": "libtmux/libtmux-cxx",
       "files": [
         {
@@ -195,12 +195,13 @@
         "CMake 3.25+"
       ],
       "tmux": [
-        "3.2a",
-        "3.7c"
+        "3.3a",
+        "3.7c",
+        "3.8a"
       ],
       "page": "ports/cxx/examples/capture-pane-output",
       "shellRecipe": [
-        "git clone https://github.com/libtmux/libtmux-cxx libtmux-source &&\n  git -C libtmux-source checkout 393d4b0ad666f18a6581f1eb281741a75a7503f0 &&\n  cmake -S . -B build -G Ninja \\\n    -DCMAKE_CXX_COMPILER=clang++ \\\n    -DCMAKE_CXX_FLAGS=-stdlib=libc++ \\\n    -DCMAKE_EXE_LINKER_FLAGS=-stdlib=libc++ &&\n  cmake --build build --target capture --parallel 2 &&\n  ./build/capture"
+        "git clone https://github.com/libtmux/libtmux-cxx libtmux-source &&\n  git -C libtmux-source checkout c24483697c34613dfd66ddb390aabdca12366807 &&\n  cmake -S . -B build -G Ninja \\\n    -DCMAKE_CXX_COMPILER=clang++ \\\n    -DCMAKE_CXX_FLAGS=-stdlib=libc++ \\\n    -DCMAKE_EXE_LINKER_FLAGS=-stdlib=libc++ &&\n  cmake --build build --target capture --parallel 2 &&\n  ./build/capture"
       ]
     },
     {

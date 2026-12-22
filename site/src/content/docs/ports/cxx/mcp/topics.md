@@ -15,15 +15,13 @@ effective tool selection.
 ## Select tools
 
 `LIBTMUX_TOOLSETS` selects any combination of `inspect`, `manage`,
-`execute`, and `teardown`. `LIBTMUX_TOOLS` adds exact names;
-`LIBTMUX_EXCLUDE_TOOLS` removes names last. Unknown names and malformed
-lists fail startup.
+`execute`, and `teardown`. Without it, the server offers the first three.
+`LIBTMUX_TOOLS` adds exact names; `LIBTMUX_EXCLUDE_TOOLS` removes names last.
+Unknown names and malformed lists fail startup.
 
 Use `inspect` for discovery and terminal reads. Add `manage` for topology
 changes and `execute` for input and process creation. Select `teardown`
-explicitly when removal is needed on an existing or explicitly selected
-server. A default dedicated daemon can receive teardown tools when the
-executable verifies the launch marker of its own minimal configuration.
+explicitly when removal is needed; no launch adds it by default.
 
 Tool selection shapes the callable interface. Execute tools act with the
 tmux user's authority; selecting a socket does not confine shell effects.
@@ -45,4 +43,4 @@ The server exposes the static `tmux://capabilities` resource. Read live
 hierarchy and terminal state through tools. The current surface has no
 workflow prompts or dynamic resource templates.
 
-[Configuration and lifecycle contract](https://github.com/libtmux/libtmux-cxx/blob/393d4b0ad666f18a6581f1eb281741a75a7503f0/apps/mcp/README.md).
+[Configuration and lifecycle contract](https://github.com/libtmux/libtmux-cxx/blob/c24483697c34613dfd66ddb390aabdca12366807/apps/mcp/README.md).

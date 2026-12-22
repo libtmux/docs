@@ -39,7 +39,7 @@ server.
 ### Inspect the consumer catalog
 
 This program uses the declarations in the
-[consumer header](https://github.com/libtmux/libtmux-cxx/blob/393d4b0ad666f18a6581f1eb281741a75a7503f0/apps/mcp/include/libtmux_consumers/mcp.hpp):
+[consumer header](https://github.com/libtmux/libtmux-cxx/blob/c24483697c34613dfd66ddb390aabdca12366807/apps/mcp/include/libtmux_consumers/mcp.hpp):
 
 ```cpp
 #include <iostream>
@@ -58,11 +58,13 @@ int main() {
 }
 ```
 
-Build this within an application that includes the repository's
-`mcp_tools` CMake target. The header and target belong to the source
-consumer; the installed core package does not export them.
+Build this within an application that links the repository's `mcp_tools` CMake
+target, which exists when `LIBTMUX_BUILD_MCP_SERVER` is on. The header and
+target belong to the source consumer; the installed core package does not
+export them. The program prints every tool's name, `teardown` tools included,
+though the executable offers those only when selected.
 
-The [consumer tests](https://github.com/libtmux/libtmux-cxx/blob/393d4b0ad666f18a6581f1eb281741a75a7503f0/apps/mcp/tests/mcp_test.cpp)
+The [consumer tests](https://github.com/libtmux/libtmux-cxx/blob/c24483697c34613dfd66ddb390aabdca12366807/apps/mcp/tests/mcp_test.cpp)
 exercise the same catalog and direct calls. This small listing program
 is a source-derived example, not one of those collected tests.
 
@@ -76,7 +78,7 @@ On POSIX, use `capture_pane` to inspect a discovered pane, then
 `wait_for_text` for a bounded wait. Read its match/timeout result and
 final capture before choosing another operation.
 
-The [protocol tests](https://github.com/libtmux/libtmux-cxx/blob/393d4b0ad666f18a6581f1eb281741a75a7503f0/apps/mcp/tests/protocol_test.cpp)
+The [protocol tests](https://github.com/libtmux/libtmux-cxx/blob/c24483697c34613dfd66ddb390aabdca12366807/apps/mcp/tests/protocol_test.cpp)
 cover client lifecycle, validation, concurrency, and cancellation.
 Native Windows advertises the same catalog; unsupported psmux operations
 fail explicitly when called.
