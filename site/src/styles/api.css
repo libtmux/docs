@@ -73,6 +73,8 @@ dt.gp-sphinx-api-header > .section-anchor-alias { inset-block-start: 0; inset-in
 dl.py.gp-sphinx-api-container > dt.gp-sphinx-api-header {
   background: color-mix(in srgb, var(--background-color), var(--text-color) var(--signature-ground-share, 6%));
 }
+/* The header's ground fills the card's top corners, so it takes the curve inside the card's border. */
+dl.gp-sphinx-api-container > dt.gp-sphinx-api-header:first-child { border-start-start-radius: calc(0.5rem - 1px); border-start-end-radius: calc(0.5rem - 1px); }
 /* An entry without a body needs only the card's outer border. */
 dl.gp-sphinx-api-container > dt.gp-sphinx-api-header:only-child {
   border-bottom-width: 0;

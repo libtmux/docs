@@ -293,7 +293,9 @@ export async function checkFolderTab(header, label) {
       }
     }
     const top = Math.min(...chips.map((chip) => chip.top))
-    return { chips: chips.length, covered, floor: Math.max(...chips.map((chip) => chip.bottom)) - card.top, clearance: above === null ? Infinity : top - above,
+    const [border, ground] = [element.parentElement, element].map((box) => document.defaultView.getComputedStyle(box))
+    const corner = parseFloat(border.borderTopRightRadius) - parseFloat(border.borderTopWidth) - parseFloat(ground.borderTopRightRadius)
+    return { chips: chips.length, covered, corner, floor: Math.max(...chips.map((chip) => chip.bottom)) - card.top, clearance: above === null ? Infinity : top - above,
       left: Math.min(...chips.map((chip) => chip.left)) - card.left, right: card.right - Math.max(...chips.map((chip) => chip.right)) }
   })
   if (found === null) return null
@@ -302,6 +304,7 @@ export async function checkFolderTab(header, label) {
   if (found.floor < -1) problems.push(`it floats ${(-found.floor).toFixed(1)}px above the card, not meeting its border`)
   if (found.covered > 0) problems.push(`it covers ${found.covered} text box(es) of the declaration`)
   if (found.clearance < 4) problems.push(`it clears the block above by ${found.clearance.toFixed(1)}px, under 4px`)
+  if (found.corner > 0.5) problems.push(`the header's ground runs over the card's rounded corner, ${found.corner.toFixed(1)}px short of its curve`)
   for (const side of ['left', 'right']) if (found[side] < -0.5) problems.push(`it runs ${(-found[side]).toFixed(1)}px past the card's ${side} edge`)
   assert(found.chips > 0 && problems.length === 0, `${label}: the folder tab ${found.chips > 0 ? problems.join('; ') : 'has no visible chip'}`)
   return found
@@ -738,6 +741,7 @@ export async function checkFolderTabPages(browser, base, widths = [375, 1280]) {
       await foldFault(page, 'the badges back in the header\'s bottom-right corner', '.api-corner { top: auto !important; bottom: 0 !important; right: 0 !important; }', check, /not above it/)
       await foldFault(page, 'a tab floating above the card', '.api-corner { bottom: calc(100% + 11px) !important; }', check, /floats .* above the card/)
       await foldFault(page, 'a tab over the signature\'s first line', '.api-corner { top: 0 !important; bottom: auto !important; right: auto !important; left: 1rem !important; }', check, /covers \d+ text box/)
+      await foldFault(page, 'a square header ground under the card\'s round corner', 'dt.gp-sphinx-api-header { border-radius: 0 !important; }', check, /over the card's rounded corner/)
       await foldFault(page, 'a card with no gap above it', 'dl.gp-sphinx-api-container { margin-block-start: -10px !important; }', check, /clears the block above/)
     }
     // A tab wider than its card runs off the card's edge where its row does not scroll.
