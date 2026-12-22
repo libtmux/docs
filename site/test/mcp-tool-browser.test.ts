@@ -30,7 +30,7 @@ import { TIERS, mcpToolFacts, toolCapability } from '../src/lib/mcp-showcase'
 const options = {
   real: [
     'layouts/DocsLayout.astro', 'components/docs/Sidebar.astro', 'components/docs/SidebarSection.astro', 'components/docs/SidebarLink.astro',
-    'components/docs/DocumentationNavigationButtons.astro', 'components/PageToolbar.astro', 'components/api/ApiBadge.astro', 'components/api/SymbolName.astro',
+    'components/docs/DocumentationNavigationButtons.astro', 'components/PageToolbar.astro', 'components/api/ApiBadge.astro', 'components/api/BadgeTab.astro', 'components/api/SymbolName.astro',
   ],
   stubs: {
     'layouts/BaseLayout.astro': '<slot name="context" /><slot />',

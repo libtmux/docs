@@ -1,0 +1,30 @@
+---
+/**
+ * The folder tab of a declaration or MCP object header (design system: Signature, records 0082 and 0107).
+ *
+ * The kind and Source keep their places. On a card too narrow for every badge, the ones between them scroll sideways, and "+N"
+ * counts those past the edge and shows the next. Without the script they still scroll.
+ */
+interface Props {
+  /** The declaration the badges describe. */
+  name: string
+}
+const { name } = Astro.props as Props
+const between = Astro.slots.has('default') ? (await Astro.slots.render('default')).trim() : ''
+---
+
+<div class="gp-sphinx-api-layout-right api-corner" role="group" aria-label={`Badges of ${name}`}>
+  <slot name="kind" />
+  {/* Firefox makes a scrolling box a Tab stop of its own, without a name; the links in it already are Tab stops. */}
+  {between && <div class="api-rail" tabindex="-1" set:html={between} />}
+  {between && <button type="button" class="api-badge api-badge--mod api-tab-more" hidden><span class="api-badge__label"></span></button>}
+  <slot name="source" />
+</div>
+
+<script>
+  import { initBadgeRails } from '../../lib/badge-rail'
+  import { layoutBeforeAppearance } from '../../lib/page-readiness'
+
+  layoutBeforeAppearance(initBadgeRails)
+  document.addEventListener('astro:after-swap', initBadgeRails)
+</script>
