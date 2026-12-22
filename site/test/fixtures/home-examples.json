@@ -1007,8 +1007,8 @@
       "port": "fsharp",
       "page": "home",
       "sourceRepository": "libtmux/libtmux-dotnet",
-      "sourceRevision": "8b206e164716ce484188c5a001695dd2a356fb6d",
-      "sourceTree": "bc77e780293a26b8d6f2bac583e2fffa63c38649",
+      "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+      "sourceTree": "66a6fbef67c555f1b8f43936e87f33b3a384fa79",
       "files": [
         {
           "name": "app/Program.fs",
@@ -1017,17 +1017,17 @@
         },
         {
           "name": "app/Example.fsproj",
-          "sha256": "711d836e80894c1e8618100d232d6a857d576eeee4b17fccfa5b207abb9587f9",
-          "clipboardSha256": "41af1543e696eb2bfcbd56b651a8b3278c009fa67ae23391cf98b0dc0fcd2289"
+          "sha256": "05dda90b95d0cd51532523b9d2ea8797b939e6025dd7b452999a7ed09d7a0ed9",
+          "clipboardSha256": "d8246784194119f52b181681d0710ff029ef7815434d3877ac4d452e783f5aa9"
         },
         {
           "name": "app/global.json",
-          "sha256": "c5a832e5d1033966cc9354ad344d64cd85c11c4f8165324f97322eeb46e336b9",
-          "clipboardSha256": "11c4f249624d34097497a6b8dbac72acadc2216d9736e033258e2397a0f945a6"
+          "sha256": "20c8cb2d21ee4af60e0e0f594fedda554fff657b73bc892ba7f76bcd2ab45fc7",
+          "clipboardSha256": "fc0db1beb650058deca92d564e97092f62bd25e4a4f0231e2d547e14ff01839f"
         }
       ],
       "shellRecipe": [
-        "# Save the files above at their displayed relative paths.\ncd app\ndotnet restore Example.fsproj\ndotnet build Example.fsproj -c Release --no-restore --warnaserror\nexport TMUX_TMPDIR=/tmp/libtmux-dotnet-dev\nmkdir -p \"$TMUX_TMPDIR\"\nunset TMUX TMUX_PANE\ndotnet bin/Release/net8.0/Example.dll\ndotnet bin/Release/net10.0/Example.dll"
+        "# Save the files above at their displayed relative paths.\ncd app\ndotnet restore Example.fsproj\ndotnet build Example.fsproj -c Release --no-restore --warnaserror\nunset TMUX TMUX_PANE\ndotnet bin/Release/net10.0/Example.dll\ndotnet bin/Release/net11.0/Example.dll"
       ],
       "expectedOutputs": [
         [
@@ -1053,13 +1053,13 @@
             },
             {
               "name": "app/Example.fsproj",
-              "sha256": "711d836e80894c1e8618100d232d6a857d576eeee4b17fccfa5b207abb9587f9",
-              "clipboardSha256": "41af1543e696eb2bfcbd56b651a8b3278c009fa67ae23391cf98b0dc0fcd2289"
+              "sha256": "05dda90b95d0cd51532523b9d2ea8797b939e6025dd7b452999a7ed09d7a0ed9",
+              "clipboardSha256": "d8246784194119f52b181681d0710ff029ef7815434d3877ac4d452e783f5aa9"
             },
             {
               "name": "app/global.json",
-              "sha256": "c5a832e5d1033966cc9354ad344d64cd85c11c4f8165324f97322eeb46e336b9",
-              "clipboardSha256": "11c4f249624d34097497a6b8dbac72acadc2216d9736e033258e2397a0f945a6"
+              "sha256": "20c8cb2d21ee4af60e0e0f594fedda554fff657b73bc892ba7f76bcd2ab45fc7",
+              "clipboardSha256": "fc0db1beb650058deca92d564e97092f62bd25e4a4f0231e2d547e14ff01839f"
             }
           ],
           "excerptSha256": "2020af921a8b178a277b5588d3011e446a495e9089cb76537df0f663ba6c625a"
@@ -1073,13 +1073,13 @@
             },
             {
               "name": "app/Example.fsproj",
-              "sha256": "711d836e80894c1e8618100d232d6a857d576eeee4b17fccfa5b207abb9587f9",
-              "clipboardSha256": "41af1543e696eb2bfcbd56b651a8b3278c009fa67ae23391cf98b0dc0fcd2289"
+              "sha256": "05dda90b95d0cd51532523b9d2ea8797b939e6025dd7b452999a7ed09d7a0ed9",
+              "clipboardSha256": "d8246784194119f52b181681d0710ff029ef7815434d3877ac4d452e783f5aa9"
             },
             {
               "name": "app/global.json",
-              "sha256": "c5a832e5d1033966cc9354ad344d64cd85c11c4f8165324f97322eeb46e336b9",
-              "clipboardSha256": "11c4f249624d34097497a6b8dbac72acadc2216d9736e033258e2397a0f945a6"
+              "sha256": "20c8cb2d21ee4af60e0e0f594fedda554fff657b73bc892ba7f76bcd2ab45fc7",
+              "clipboardSha256": "fc0db1beb650058deca92d564e97092f62bd25e4a4f0231e2d547e14ff01839f"
             }
           ],
           "excerptSha256": "b14bc73d6af7ab4c86e119c048fa19cfeb875fbbf0b1f2aa4390778256363b59"
@@ -1093,13 +1093,13 @@
             },
             {
               "name": "app/Example.fsproj",
-              "sha256": "711d836e80894c1e8618100d232d6a857d576eeee4b17fccfa5b207abb9587f9",
-              "clipboardSha256": "41af1543e696eb2bfcbd56b651a8b3278c009fa67ae23391cf98b0dc0fcd2289"
+              "sha256": "05dda90b95d0cd51532523b9d2ea8797b939e6025dd7b452999a7ed09d7a0ed9",
+              "clipboardSha256": "d8246784194119f52b181681d0710ff029ef7815434d3877ac4d452e783f5aa9"
             },
             {
               "name": "app/global.json",
-              "sha256": "c5a832e5d1033966cc9354ad344d64cd85c11c4f8165324f97322eeb46e336b9",
-              "clipboardSha256": "11c4f249624d34097497a6b8dbac72acadc2216d9736e033258e2397a0f945a6"
+              "sha256": "20c8cb2d21ee4af60e0e0f594fedda554fff657b73bc892ba7f76bcd2ab45fc7",
+              "clipboardSha256": "fc0db1beb650058deca92d564e97092f62bd25e4a4f0231e2d547e14ff01839f"
             }
           ],
           "excerptSha256": "7731cc800c50511c8aa808eec16d34da4a315d07be61948ee1b348dbe564a059"
@@ -1110,13 +1110,13 @@
       "port": "cxx",
       "page": "home",
       "sourceRepository": "libtmux/libtmux-cxx",
-      "sourceRevision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
-      "sourceTree": "3c44b0a314acfcb679ac645743422415c3f9e0cc",
+      "sourceRevision": "c24483697c34613dfd66ddb390aabdca12366807",
+      "sourceTree": "19ffeab92b2de346766e9de3e3c02570254e771f",
       "files": [
         {
           "name": "main.cpp",
-          "sha256": "c9c0203b8bcc473757d52f5411ec25789813d40c4d7417c1a97df42e1240446f",
-          "clipboardSha256": "18bf3a4323f89d8a3cfdb49683186b71b213204a2036b1f64ef1427ebe4b8f52"
+          "sha256": "a5943a483a593e8dae858798fc494e6a5611f96beb4098830d7362a7a9835047",
+          "clipboardSha256": "ee84990dd333cb6c6968f720ca40a4882c77c3d59a2f417b431a4116a765e147"
         },
         {
           "name": "CMakeLists.txt",
@@ -1125,7 +1125,7 @@
         }
       ],
       "shellRecipe": [
-        "# Save the files above at their displayed relative paths.\ngit clone https://github.com/libtmux/libtmux-cxx.git libtmux-source\ngit -C libtmux-source checkout --detach aa77ab9ec99ec67347932a3a2de425001b4144c9\ncmake -S libtmux-source -B library \\\n  -DCMAKE_TOOLCHAIN_FILE=\"$PWD/libtmux-source/cmake/toolchains/clang-libcxx.cmake\" \\\n  -DCMAKE_BUILD_TYPE=Release -DLIBTMUX_BUILD_TESTS=OFF -DLIBTMUX_BUILD_EXAMPLES=OFF \\\n  -DLIBTMUX_BUILD_TESTING_LIBRARY=OFF -DLIBTMUX_CXX_STANDARD=23 \\\n  -DCMAKE_CXX_COMPILER=clang++\ncmake --build library -j 2\ncmake --install library --prefix \"$PWD/prefix\"\ncmake -S . -B build -DCMAKE_PREFIX_PATH=\"$PWD/prefix\" -DCMAKE_CXX_COMPILER=clang++ \\\n  -DCMAKE_CXX_FLAGS=-stdlib=libc++ -DCMAKE_CXX_STANDARD=23\ncmake --build build -j 2\nbuild/api_example"
+        "# Save the files above at their displayed relative paths.\ngit clone https://github.com/libtmux/libtmux-cxx.git libtmux-source\ngit -C libtmux-source checkout --detach c24483697c34613dfd66ddb390aabdca12366807\ncmake -S libtmux-source -B library \\\n  -DCMAKE_TOOLCHAIN_FILE=\"$PWD/libtmux-source/cmake/toolchains/clang-libcxx.cmake\" \\\n  -DCMAKE_BUILD_TYPE=Release -DLIBTMUX_BUILD_TESTS=OFF -DLIBTMUX_BUILD_EXAMPLES=OFF \\\n  -DLIBTMUX_BUILD_TESTING_LIBRARY=OFF -DLIBTMUX_CXX_STANDARD=23 \\\n  -DCMAKE_CXX_COMPILER=clang++\ncmake --build library -j 2\ncmake --install library --prefix \"$PWD/prefix\"\ncmake -S . -B build -DCMAKE_PREFIX_PATH=\"$PWD/prefix\" -DCMAKE_CXX_COMPILER=clang++ \\\n  -DCMAKE_CXX_FLAGS=-stdlib=libc++ -DCMAKE_CXX_STANDARD=23\ncmake --build build -j 2\nbuild/api_example"
       ],
       "expectedOutputs": [
         [
@@ -1135,19 +1135,20 @@
           "%1 is in window editor of session demo"
         ]
       ],
-      "excerptSha256": "18bf3a4323f89d8a3cfdb49683186b71b213204a2036b1f64ef1427ebe4b8f52",
+      "excerptSha256": "ee84990dd333cb6c6968f720ca40a4882c77c3d59a2f417b431a4116a765e147",
       "tmuxVersions": [
         "3.3a",
         "3.7c",
-        "3.8"
+        "3.8",
+        "3.8a"
       ],
       "variants": {
         "concise": {
           "files": [
             {
               "name": "main.cpp",
-              "sha256": "2b32baab84237db45227c614570845de385355b5435e6ad140cae988e3ff1020",
-              "clipboardSha256": "bf79eb8367c3e3c0127a0c8669068c824934153fd051ffa806e8f2be7a7694c9"
+              "sha256": "1a88f1605f9605a42768dcb7f3d3df792922a5bc34526987b3a9f50862a155d5",
+              "clipboardSha256": "28f81fdb59490a09483367005ae0eaf3242b95cd44ba01dec827fff57d73c6f4"
             },
             {
               "name": "CMakeLists.txt",
@@ -1155,14 +1156,14 @@
               "clipboardSha256": "6062661992aaec3b018e014c12a1cbcec1518ca856d8a7fc20013542181ef488"
             }
           ],
-          "excerptSha256": "bf79eb8367c3e3c0127a0c8669068c824934153fd051ffa806e8f2be7a7694c9"
+          "excerptSha256": "28f81fdb59490a09483367005ae0eaf3242b95cd44ba01dec827fff57d73c6f4"
         },
         "errors": {
           "files": [
             {
               "name": "main.cpp",
-              "sha256": "fd06976fb0da2a975e850a5f4df8580592129fd641b5b56448ea68694a91c31a",
-              "clipboardSha256": "7eecd514deb32c535a1e024ec72a97c8beb75b1e44f0523ba40e5a0754a94eb5"
+              "sha256": "f23da4b4f0b3e505395e0351b342e648f1a2cc40c08cb3f02f8d3d33678cce9a",
+              "clipboardSha256": "9025caeb00578e744b3ce4cf9d97980ea92cae25ffa90130d63b766b17f1e6d0"
             },
             {
               "name": "CMakeLists.txt",
@@ -1170,14 +1171,14 @@
               "clipboardSha256": "6062661992aaec3b018e014c12a1cbcec1518ca856d8a7fc20013542181ef488"
             }
           ],
-          "excerptSha256": "7eecd514deb32c535a1e024ec72a97c8beb75b1e44f0523ba40e5a0754a94eb5"
+          "excerptSha256": "9025caeb00578e744b3ce4cf9d97980ea92cae25ffa90130d63b766b17f1e6d0"
         },
         "cleanup": {
           "files": [
             {
               "name": "main.cpp",
-              "sha256": "a001acff5bca4b992cf13662c2575d94ea7d4b3128140ea6bb207bd8aadc0a0b",
-              "clipboardSha256": "bb7402de19f54cce16c57bb91430bd111b1df60b3258fb1ce7caed3ad18851d6"
+              "sha256": "77899e2d9c61c76f1b82244d68ceaa6c1a1a587379df5844f494c76d8024bf1f",
+              "clipboardSha256": "a31197c7ded5407a1dbe4e3b84cb1ae99f5dcc653a16af0fff0e4e15dc0dca32"
             },
             {
               "name": "CMakeLists.txt",
@@ -1185,7 +1186,7 @@
               "clipboardSha256": "6062661992aaec3b018e014c12a1cbcec1518ca856d8a7fc20013542181ef488"
             }
           ],
-          "excerptSha256": "bb7402de19f54cce16c57bb91430bd111b1df60b3258fb1ce7caed3ad18851d6"
+          "excerptSha256": "a31197c7ded5407a1dbe4e3b84cb1ae99f5dcc653a16af0fff0e4e15dc0dca32"
         }
       }
     },

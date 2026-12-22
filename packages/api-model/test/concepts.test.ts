@@ -195,7 +195,7 @@ describe('concept map', () => {
 
   it('does not substitute a window target for a pane target', () => {
     expect(CONCEPTS['split-window'].symbols.cxx).toBe('libtmux::Window::split')
-    expect(CONCEPTS['split-pane'].symbols.cxx).toBeUndefined()
+    expect(CONCEPTS['split-pane'].symbols.cxx).toBe('libtmux::Pane::split')
   })
 
   it('does not claim that a Swift window has one parent session', () => {

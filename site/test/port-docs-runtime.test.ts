@@ -881,6 +881,12 @@ describe('C++ Doxygen producer', () => {
     expect(body).toContain('printf \'%s\\n\' "$bin" >> "$GITHUB_PATH"')
   })
 
+  it('installs the Doxygen release gen-api-model requires', () => {
+    const required = /^const DOXYGEN_VERSION = '([^']+)'$/m.exec(readFileSync(join(root, 'scripts/gen-api-model.mjs'), 'utf8'))?.[1]
+    expect(required).toMatch(/^\d+\.\d+\.\d+$/)
+    expect(script('Install tested Doxygen producer')).toContain(`version=${required}\n`)
+  })
+
   it('rejects a changed archive before extraction or PATH publication', () => {
     const directory = mkdtempSync(join(tmpdir(), 'libtmux-doxygen-download-'))
     try {

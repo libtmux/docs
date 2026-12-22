@@ -76,6 +76,24 @@ describe('Doxygen public inheritance', () => {
     expect(symbols.find((symbol) => symbol.name === 'get')?.signatures[0].raw).toBe('const Value & get() const & noexcept;')
   })
 
+  it('keeps declared parameter names on a member Doxygen gives no argument list', () => {
+    const symbols = extractCompound(`<compounddef kind="namespace"><compoundname>sample</compoundname><sectiondef>
+      <memberdef kind="function" prot="public"><type>void</type><definition>void sample::send</definition><qualifiedname>sample::send</qualifiedname><name>send</name><param><type>Key</type><declname>key</declname></param></memberdef>
+    </sectiondef><location file="send.hpp" line="1"/></compounddef>`)
+    expect(symbols.find((symbol) => symbol.name === 'send')?.signatures[0].params).toEqual([{ name: 'key', type: 'Key' }])
+  })
+
+  it('names only the parameters a deleted overload spells, not those of the declaration Doxygen pairs it with', () => {
+    const symbols = extractCompound(`<compounddef kind="namespace"><compoundname>sample</compoundname><sectiondef>
+      <memberdef kind="function" prot="public"><type>auto</type><definition>auto sample::children_of</definition><qualifiedname>sample::children_of</qualifiedname><name>children_of</name><argsstring>(Range &amp;&amp;rows, Key key)</argsstring><param><type>Range &amp;&amp;</type><declname>rows</declname></param><param><type>Key</type><declname>key</declname></param></memberdef>
+      <memberdef kind="function" prot="public"><type>auto</type><definition>auto sample::children_of</definition><qualifiedname>sample::children_of</qualifiedname><name>children_of</name><argsstring>(Range &amp;&amp;, Key)=delete</argsstring><param><type>Range &amp;&amp;</type><declname>rows</declname></param><param><type>Key</type><declname>key</declname></param></memberdef>
+    </sectiondef><location file="relations.hpp" line="1"/></compounddef>`)
+    const [named, deleted] = symbols.find((symbol) => symbol.name === 'children_of')!.signatures
+    expect(named.params).toEqual([{ name: 'rows', type: 'Range &&' }, { name: 'key', type: 'Key' }])
+    expect(deleted.raw).toBe('auto children_of(Range &&, Key)=delete;')
+    expect(deleted.params).toEqual([{ name: 'Range &&' }, { name: 'Key' }])
+  })
+
   it('preserves template constraints and nodiscard in C++ declarations', () => {
     const symbols = extractCompound(`<compounddef kind="struct"><compoundname>sample::Value</compoundname><sectiondef>
       <memberdef kind="function" prot="public">

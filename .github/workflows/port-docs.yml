@@ -908,6 +908,11 @@ jobs:
           doxygen --version
           OUTPUT_DIRECTORY=. doxygen Doxyfile
 
+      - name: Verify the C++ Doxygen release guards
+        if: matrix.port == 'cxx'
+        working-directory: docs
+        run: node scripts/gen-api-model-cxx.negative.mjs --checkout "$GITHUB_WORKSPACE/port"
+
       # Swift's reference is read from the symbol graph its compiler emits,
       # for the same reason and with the same freshness check. The resolved
       # versions are forced so the build neither re-resolves nor rewrites

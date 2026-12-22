@@ -201,9 +201,6 @@ const KNOWN_LOSSES: Record<string, string> = {
   'cxx libtmux::ExecutorOptions supports supports': 'ServerCapabilities::supports, reached through Server::capabilities(), which the same sentence names in another literal with no argument to say it is called',
   'ts capabilities.tmuxCatalogue since since': 'tmuxCatalogue gives back a TmuxCatalogue whose entries are TmuxCatalogueEntry values, which declare since; a page is related to the types its result holds only when they are enumerations',
   'ts shell_command.runFramedShellCommand settled settled': 'runFramedShellCommand resolves to FramedResult, an intersection with FramedSettlement, which declares settled; the model relates the page to the alias and not to the types it joins',
-  'cxx libtmux::Pane missing missing': "FailureKind::missing, the kind of the CommandFailure that expand() returns, which the same sentence names in another literal; the model relates no member's result to the class that declares it",
-  'cxx libtmux::Session missing missing': "FailureKind::missing, the kind of the CommandFailure that expand() returns, which the same sentence names in another literal; the model relates no member's result to the class that declares it",
-  'cxx libtmux::Window missing missing': "FailureKind::missing, the kind of the CommandFailure that expand() returns, which the same sentence names in another literal; the model relates no member's result to the class that declares it",
   'lua libtmux.Window next next': 'Window:layout takes LayoutOptions, whose next option the sentence names; the model relates a class to no option type its methods take',
   'lua libtmux.Window previous previous': 'Window:layout takes LayoutOptions, whose previous option the sentence names; the model relates a class to no option type its methods take',
   'lua libtmux.Window restore restore': 'Window:layout takes LayoutOptions, whose restore option the sentence names; the model relates a class to no option type its methods take',
@@ -280,8 +277,10 @@ describe('the links a reference page draws in doc prose', () => {
 
   it('keep dropped what a rule that keeps links must not bring back: an internal member, a parameter, a word in a phrase', () => {
     const pages = reviewed.map(named)
-    // `server` of `Server::from_env` is not `detail::Row::server`; `schema`, the parameter of a Lua query, is not QueryRelation's field.
-    expect(pages).toContain('cxx libtmux::Server::from_env: server -> libtmux::detail::Row::server')
+    // `server` of `Server::from_env` is not `detail::Row::server`. ServerGuard and ServerOptions declare a `server` too,
+    // so the word links to no member even before the guard; it must not link after it either.
+    expect(found.after.filter((row) => row.referrer.id === 'libtmux::Server::from_env' && row.text === 'server')).toEqual([])
+    // `schema`, the parameter of a Lua query, is not QueryRelation's field.
     expect(pages.filter((page) => /^lua libtmux\.query\.\w+: schema -> libtmux\.QueryRelation\.schema$/.test(page))).toHaveLength(8)
     // `client` in `struct client`, `control` and `panes` of a Kotlin sample are the words of a phrase and a variable.
     expect(pages).toContain('rs libtmux.tokio.client.Client.attached_window: client -> libtmux.tokio.server.Server.client')

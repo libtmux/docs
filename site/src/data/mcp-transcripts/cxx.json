@@ -1,7 +1,7 @@
 {
   "generated": "scripts/gen-mcp-transcript.mjs",
   "repo": "libtmux/libtmux-cxx",
-  "revision": "aa77ab9ec99ec67347932a3a2de425001b4144c9",
+  "revision": "c24483697c34613dfd66ddb390aabdca12366807",
   "sandbox": {
     "tmux": "tmux 3.7c",
     "pytest": "pytest 9.2.0",
@@ -20,7 +20,7 @@
   "serverInfo": {
     "name": "libtmux-cxx",
     "title": "libtmux C++ tmux server",
-    "version": "0.1.2"
+    "version": "0.2.0"
   },
   "contracts": {
     "create_session": {
@@ -293,6 +293,7 @@
             "type": "string"
           },
           "timeoutMs": {
+            "default": 30000,
             "description": "Completion timeout in milliseconds.",
             "maximum": 60000,
             "minimum": 1,
@@ -393,7 +394,7 @@
       "isError": false,
       "content": [
         {
-          "text": "{\"panes\":[{\"active\":true,\"command\":\"sh\",\"dead\":false,\"height\":24,\"id\":\"%0\",\"index\":0,\"path\":\"/home/user/project\",\"pid\":4103683,\"session_id\":\"$0\",\"title\":\"host\",\"width\":80,\"window_id\":\"@0\"}]}",
+          "text": "{\"panes\":[{\"active\":true,\"command\":\"sh\",\"dead\":false,\"height\":24,\"id\":\"%0\",\"index\":0,\"path\":\"/home/user/project\",\"pid\":3685074,\"session_id\":\"$0\",\"title\":\"host\",\"width\":80,\"window_id\":\"@0\"}]}",
           "type": "text"
         }
       ],
@@ -407,7 +408,7 @@
             "id": "%0",
             "index": 0,
             "path": "/home/user/project",
-            "pid": 4103683,
+            "pid": 3685074,
             "session_id": "$0",
             "title": "host",
             "width": 80,
@@ -583,14 +584,14 @@
       "isError": false,
       "content": [
         {
-          "text": "{\"exit_code\":0,\"pane_id\":\"%0\",\"text\":\"..                               [100%]\\n2 passed in 0.01s\\n\"}",
+          "text": "{\"exit_code\":0,\"pane_id\":\"%0\",\"text\":\"..                               [100%]\\n2 passed in 0.00s\\n\"}",
           "type": "text"
         }
       ],
       "structuredContent": {
         "exit_code": 0,
         "pane_id": "%0",
-        "text": "..                               [100%]\n2 passed in 0.01s\n"
+        "text": "..                               [100%]\n2 passed in 0.00s\n"
       },
       "tmux": {
         "sessions": [

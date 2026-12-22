@@ -1,4 +1,5 @@
 import type { ApiModel } from '@libtmux/api-model'
+import { compareTmuxVersions } from '@libtmux/api-model/tmux-capabilities'
 import { createHash } from 'node:crypto'
 import { fromMarkdown } from 'mdast-util-from-markdown'
 import { describe, expect, it } from 'vitest'
@@ -9,6 +10,7 @@ import { symbolMarkdown } from '../src/lib/symbol-markdown'
 const model = data as unknown as ApiModel
 const examples = receipt.examples.filter((example) => example.port === 'fsharp')
 const hash = (code: string) => createHash('sha256').update(code).digest('hex')
+const VERIFIED = [...new Set(examples.flatMap((example) => example.tmuxVersions))]
 
 describe('verified complete F# API programs', () => {
   it('covers all native targets while retaining separate programs on shared lookup pages', () => {
@@ -56,13 +58,18 @@ describe('verified complete F# API programs', () => {
       .toEqual(example.shellRecipe)
     expect(example.shellRecipe).toEqual([
       'dotnet build Example.fsproj --configuration Release && \\\n' +
-      '  dotnet bin/Release/net8.0/Example.dll && \\\n  dotnet bin/Release/net10.0/Example.dll'])
+      '  dotnet bin/Release/net10.0/Example.dll && \\\n  dotnet bin/Release/net11.0/Example.dll'])
     const output = blocks[example.consoleBlocks.at(-1)! + 1].code.trimEnd().split('\n')
     expect(example.expectedOutputs.at(-1)).toEqual([...output, ...output])
     for (const index of example.consoleBlocks) {
       expect(blocks[index].lang).toBe('console')
       expect(exported.some((entry) => entry.value + '\n' === blocks[index].code)).toBe(true)
     }
+    // The page promises tmux from the release it states; the program passed on each verified release from there.
+    const floor = /with tmux (\S+) or newer,/.exec(blocks[example.files[0].block].intro ?? '')?.[1]
+    expect(floor, `${example.symbol}: stated tmux floor`).toBeDefined()
+    expect(VERIFIED.filter((release) => compareTmuxVersions(release, floor!) >= 0)
+      .filter((release) => !example.tmuxVersions.includes(release)), `${example.sourceProgramId} from tmux ${floor}`).toEqual([])
     const program = blocks[example.files[1].block]
     expect(program.lang).toBe('fsharp')
     // Each program owns a private server, through the F# module since 0.1.4.

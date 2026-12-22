@@ -124,6 +124,10 @@ export const PAGE_EXCEPTIONS = [
     [`${CPP}types/remove_cvref`, ['std::remove_cvref_t'], 'the remove_cvref page lists the _t helper alias'],
     [`${CPP}types/remove_pointer`, ['std::remove_pointer_t'], 'the remove_pointer page lists the _t helper alias'],
     [`${CPP}types/result_of`, ['std::invoke_result_t'], 'the result_of page covers invoke_result and its _t helper alias'],
+    [`${CPP}types/decay`, ['std::decay_t'], 'the decay page lists the _t helper alias'],
+    [`${CPP}types/is_constructible`, ['std::is_constructible_v'], 'the is_constructible page lists the _v helper variable templates'],
+    [`${CPP}types/integral_constant`, ['std::false_type', 'std::true_type'], 'the integral_constant page lists true_type and false_type among its specializations'],
+    [`${CPP}ranges/all_view`, ['std::views::all_t'], 'the all_view page documents views::all with its all_t helper alias'],
   ].map(([url, names, reason]) => ({ tier: 'listed', url, names: names.map((name) => `cxx:${name}`), reason })),
   ...[['string/basic_string', 'std::string'], ['string/basic_string_view', 'std::string_view']].map(([page, name]) => ({
     tier: 'listed', url: `${CPP}${page}`, names: [`cxx:${name}`], words: name,

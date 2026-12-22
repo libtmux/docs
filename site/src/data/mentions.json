@@ -1927,6 +1927,13 @@
   },
   {
    "port": "cxx",
+   "symbol": "libtmux::EnvironmentEntry",
+   "page": "/cxx/latest/topics/environment/",
+   "title": "Environment",
+   "section": "topics"
+  },
+  {
+   "port": "cxx",
    "symbol": "libtmux::exactly_one",
    "page": "/cxx/latest/concepts/queries/",
    "title": "Filtering and queries",
@@ -2074,6 +2081,20 @@
   },
   {
    "port": "cxx",
+   "symbol": "libtmux::NewSessionOptions::environment",
+   "page": "/cxx/latest/topics/environment/",
+   "title": "Environment",
+   "section": "topics"
+  },
+  {
+   "port": "cxx",
+   "symbol": "libtmux::OptionEntry::inherited",
+   "page": "/cxx/latest/topics/options-and-hooks/",
+   "title": "Options and hooks",
+   "section": "topics"
+  },
+  {
+   "port": "cxx",
    "symbol": "libtmux::Pane",
    "page": "/cxx/latest/concepts/server-session-window-pane/",
    "title": "Server, session, window, pane",
@@ -2151,6 +2172,13 @@
   },
   {
    "port": "cxx",
+   "symbol": "libtmux::Pane::option",
+   "page": "/cxx/latest/topics/options-and-hooks/",
+   "title": "Options and hooks",
+   "section": "topics"
+  },
+  {
+   "port": "cxx",
    "symbol": "libtmux::Pane::options",
    "page": "/cxx/latest/topics/options-and-hooks/",
    "title": "Options and hooks",
@@ -2165,17 +2193,17 @@
   },
   {
    "port": "cxx",
-   "symbol": "libtmux::Pane::send_key",
-   "page": "/cxx/latest/topics/pane-interaction/",
-   "title": "Pane interaction",
-   "section": "topics"
-  },
-  {
-   "port": "cxx",
    "symbol": "libtmux::Pane::send_line",
    "page": "/cxx/latest/guides/sending-keys/",
    "title": "Sending keys",
    "section": "guides"
+  },
+  {
+   "port": "cxx",
+   "symbol": "libtmux::Pane::send_line",
+   "page": "/cxx/latest/topics/pane-interaction/",
+   "title": "Pane interaction",
+   "section": "topics"
   },
   {
    "port": "cxx",
@@ -2319,16 +2347,16 @@
   },
   {
    "port": "cxx",
-   "symbol": "libtmux::Server::from_env",
+   "symbol": "libtmux::Server::environment",
    "page": "/cxx/latest/topics/environment/",
    "title": "Environment",
    "section": "topics"
   },
   {
    "port": "cxx",
-   "symbol": "libtmux::Server::global_hooks",
-   "page": "/cxx/latest/topics/options-and-hooks/",
-   "title": "Options and hooks",
+   "symbol": "libtmux::Server::from_env",
+   "page": "/cxx/latest/topics/environment/",
+   "title": "Environment",
    "section": "topics"
   },
   {
@@ -2343,6 +2371,13 @@
    "symbol": "libtmux::Server::kill",
    "page": "/cxx/latest/topics/socket-and-servers/",
    "title": "Socket and servers",
+   "section": "topics"
+  },
+  {
+   "port": "cxx",
+   "symbol": "libtmux::Server::options",
+   "page": "/cxx/latest/topics/options-and-hooks/",
+   "title": "Options and hooks",
    "section": "topics"
   },
   {
@@ -2389,10 +2424,52 @@
   },
   {
    "port": "cxx",
+   "symbol": "libtmux::ServerEnvironment",
+   "page": "/cxx/latest/topics/environment/",
+   "title": "Environment",
+   "section": "topics"
+  },
+  {
+   "port": "cxx",
+   "symbol": "libtmux::ServerEnvironment::list",
+   "page": "/cxx/latest/topics/environment/",
+   "title": "Environment",
+   "section": "topics"
+  },
+  {
+   "port": "cxx",
+   "symbol": "libtmux::ServerEnvironment::remove",
+   "page": "/cxx/latest/topics/environment/",
+   "title": "Environment",
+   "section": "topics"
+  },
+  {
+   "port": "cxx",
+   "symbol": "libtmux::ServerEnvironment::unset",
+   "page": "/cxx/latest/topics/environment/",
+   "title": "Environment",
+   "section": "topics"
+  },
+  {
+   "port": "cxx",
    "symbol": "libtmux::ServerImplementation::tmux",
    "page": "/cxx/latest/concepts/transports/",
    "title": "Control mode vs one-shot",
    "section": "concepts"
+  },
+  {
+   "port": "cxx",
+   "symbol": "libtmux::ServerOptions::global_hooks",
+   "page": "/cxx/latest/topics/options-and-hooks/",
+   "title": "Options and hooks",
+   "section": "topics"
+  },
+  {
+   "port": "cxx",
+   "symbol": "libtmux::ServerOptions::set_global_hook",
+   "page": "/cxx/latest/topics/options-and-hooks/",
+   "title": "Options and hooks",
+   "section": "topics"
   },
   {
    "port": "cxx",
@@ -2434,6 +2511,13 @@
    "symbol": "libtmux::Session::active_window",
    "page": "/cxx/latest/topics/traversal/",
    "title": "Traversal",
+   "section": "topics"
+  },
+  {
+   "port": "cxx",
+   "symbol": "libtmux::Session::expand",
+   "page": "/cxx/latest/topics/environment/",
+   "title": "Environment",
    "section": "topics"
   },
   {
@@ -5259,13 +5343,6 @@
   },
   {
    "port": "fsharp",
-   "symbol": "LibTmux.FSharp.Chain.arrange",
-   "page": "/fsharp/latest/guides/modes/",
-   "title": "Execution modes",
-   "section": "guides"
-  },
-  {
-   "port": "fsharp",
    "symbol": "LibTmux.FSharp.Chain.newWindow",
    "page": "/fsharp/latest/guides/modes/",
    "title": "Execution modes",
@@ -5288,6 +5365,13 @@
   {
    "port": "fsharp",
    "symbol": "LibTmux.FSharp.Chain.sendLine",
+   "page": "/fsharp/latest/guides/modes/",
+   "title": "Execution modes",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
+   "symbol": "LibTmux.FSharp.Chain.setLayout",
    "page": "/fsharp/latest/guides/modes/",
    "title": "Execution modes",
    "section": "guides"
@@ -5547,6 +5631,13 @@
   {
    "port": "fsharp",
    "symbol": "LibTmux.FSharp.Control.withSession",
+   "page": "/fsharp/latest/guides/interop/",
+   "title": ".NET interoperation",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
+   "symbol": "LibTmux.FSharp.Control.withSession",
    "page": "/fsharp/latest/guides/modes/",
    "title": "Execution modes",
    "section": "guides"
@@ -5686,7 +5777,21 @@
   },
   {
    "port": "fsharp",
+   "symbol": "LibTmux.FSharp.Filter.isNone",
+   "page": "/fsharp/latest/guides/supported-query-fields/",
+   "title": "Query fields",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
    "symbol": "LibTmux.FSharp.Filter.isNull",
+   "page": "/fsharp/latest/guides/supported-query-fields/",
+   "title": "Query fields",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
+   "symbol": "LibTmux.FSharp.Filter.isSome",
    "page": "/fsharp/latest/guides/supported-query-fields/",
    "title": "Query fields",
    "section": "guides"
@@ -6071,6 +6176,13 @@
   },
   {
    "port": "fsharp",
+   "symbol": "LibTmux.FSharp.Pane.sendEnter",
+   "page": "/fsharp/latest/guides/quickstart/",
+   "title": "Quick start",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
    "symbol": "LibTmux.FSharp.Pane.sendKeys",
    "page": "/fsharp/latest/examples/capture-pane-output/",
    "title": "Capture pane output",
@@ -6407,6 +6519,34 @@
   },
   {
    "port": "fsharp",
+   "symbol": "LibTmux.FSharp.Retry.ifNotSentUnit",
+   "page": "/fsharp/latest/guides/quickstart/",
+   "title": "Quick start",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
+   "symbol": "LibTmux.FSharp.Retry.ifNotSentUnitAfter",
+   "page": "/fsharp/latest/guides/quickstart/",
+   "title": "Quick start",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
+   "symbol": "LibTmux.FSharp.Selection.atMostOne",
+   "page": "/fsharp/latest/guides/interop/",
+   "title": ".NET interoperation",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
+   "symbol": "LibTmux.FSharp.Selection.atMostOne",
+   "page": "/fsharp/latest/guides/quickstart/",
+   "title": "Quick start",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
    "symbol": "LibTmux.FSharp.Selection.exactlyOne",
    "page": "/fsharp/latest/concepts/queries/",
    "title": "Filtering and queries",
@@ -6432,6 +6572,13 @@
    "page": "/fsharp/latest/topics/ownership/",
    "title": "Native identity and ownership",
    "section": "topics"
+  },
+  {
+   "port": "fsharp",
+   "symbol": "LibTmux.FSharp.Selection.tryExactlyOne",
+   "page": "/fsharp/latest/guides/quickstart/",
+   "title": "Quick start",
+   "section": "guides"
   },
   {
    "port": "fsharp",
@@ -6508,6 +6655,13 @@
    "symbol": "LibTmux.FSharp.Server.createOwned",
    "page": "/fsharp/latest/guides/quickstart/",
    "title": "Quick start",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
+   "symbol": "LibTmux.FSharp.Server.newOwnedSession",
+   "page": "/fsharp/latest/guides/interop/",
+   "title": ".NET interoperation",
    "section": "guides"
   },
   {
@@ -6862,7 +7016,7 @@
   },
   {
    "port": "fsharp",
-   "symbol": "LibTmux.FSharp.Window.selectLayout",
+   "symbol": "LibTmux.FSharp.Window.setLayout",
    "page": "/fsharp/latest/guides/quickstart/",
    "title": "Quick start",
    "section": "guides"
@@ -6879,6 +7033,13 @@
    "symbol": "LibTmux.FSharp.WindowFields.panes",
    "page": "/fsharp/latest/guides/supported-query-fields/",
    "title": "Query fields",
+   "section": "guides"
+  },
+  {
+   "port": "fsharp",
+   "symbol": "LibTmux.FSharp.WindowPlacementKey",
+   "page": "/fsharp/latest/guides/quickstart/",
+   "title": "Quick start",
    "section": "guides"
   },
   {
@@ -28027,77 +28188,70 @@
    "port": "fsharp",
    "text": "PaneExited",
    "page": "/fsharp/latest/guides/getting-started/",
-   "line": 179,
+   "line": 185,
    "why": "not defined in the stated port"
   },
   {
    "port": "fsharp",
    "text": "AlternateScreen",
    "page": "/fsharp/latest/guides/getting-started/",
-   "line": 179,
+   "line": 185,
    "why": "not defined in the stated port"
   },
   {
    "port": "fsharp",
    "text": "LinesMissed",
    "page": "/fsharp/latest/guides/getting-started/",
-   "line": 198,
+   "line": 205,
    "why": "not defined in the stated port"
   },
   {
    "port": "fsharp",
    "text": "LibTmux.Workspace",
    "page": "/fsharp/latest/guides/getting-started/",
-   "line": 351,
+   "line": 358,
    "why": "not defined in the stated port"
   },
   {
    "port": "fsharp",
    "text": "PlanAsync",
    "page": "/fsharp/latest/guides/getting-started/",
-   "line": 391,
+   "line": 398,
    "why": "not defined in the stated port"
   },
   {
    "port": "fsharp",
    "text": "ApplyAsync",
    "page": "/fsharp/latest/guides/getting-started/",
-   "line": 391,
+   "line": 398,
    "why": "not defined in the stated port"
   },
   {
    "port": "fsharp",
    "text": "BuildAsync",
    "page": "/fsharp/latest/guides/getting-started/",
-   "line": 391,
+   "line": 398,
    "why": "not defined in the stated port"
   },
   {
    "port": "fsharp",
    "text": "WorkspaceFile.Parse",
    "page": "/fsharp/latest/guides/getting-started/",
-   "line": 393,
-   "why": "not defined in the stated port"
-  },
-  {
-   "port": "fsharp",
-   "text": "ClientProcessId",
-   "page": "/fsharp/latest/guides/interop/",
-   "line": 27,
+   "line": 400,
    "why": "not defined in the stated port"
   },
   {
    "port": "fsharp",
    "text": "LibTmux.Query.Json",
    "page": "/fsharp/latest/guides/interop/",
-   "line": 63,
+   "line": 69,
    "why": "not defined in the stated port"
   },
   {
    "port": "fsharp",
    "text": "MoveAsync",
    "page": "/fsharp/latest/guides/interop/",
-   "line": 262,
+   "line": 268,
    "why": "not defined in the stated port"
   },
   {
@@ -28118,21 +28272,21 @@
    "port": "fsharp",
    "text": "LibTmux.FSharp",
    "page": "/fsharp/latest/guides/queries/",
-   "line": 31,
+   "line": 33,
    "why": "not defined in the stated port"
   },
   {
    "port": "fsharp",
    "text": "ct (",
    "page": "/fsharp/latest/guides/quickstart/",
-   "line": 319,
+   "line": 309,
    "why": "not defined in the stated port"
   },
   {
    "port": "fsharp",
    "text": "LibTmux",
    "page": "/fsharp/latest/guides/quickstart/",
-   "line": 387,
+   "line": 377,
    "why": "not defined in the stated port"
   },
   {
