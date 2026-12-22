@@ -553,16 +553,20 @@ jobs:
           POWERSHELL_VERSION: ${{ steps.docs-runtime.outputs.version }}
         run: |
           set -euo pipefail
-          [[ "$POWERSHELL_VERSION" == 7.4.20 ]] || {
-            echo 'Update the reviewed PowerShell archive checksum for this runtime.' >&2
-            exit 1
-          }
+          # The tooling checkout's .tool-versions selects the version. Tags through v0.1.1 name 7.4.20.
+          # Each sum is the one that PowerShell's release lists in hashes.sha256.
+          case "$POWERSHELL_VERSION" in
+            7.4.20) checksum=ed8008345c7f5337f5e293145f5e243ce132e5ee4dfc24ac551c45a4b3092181 ;;
+            7.4.22) checksum=9de443bef974f219c98a33b0f4096aace7f30b42188f37a1b14c5da7e82c8a6a ;;
+            *)
+              echo "Add the reviewed archive checksum for PowerShell $POWERSHELL_VERSION." >&2
+              exit 1
+              ;;
+          esac
           archive="$RUNNER_TEMP/powershell-$POWERSHELL_VERSION-linux-x64.tar.gz"
           curl --fail --location --retry 3 --output "$archive" \
             "https://github.com/PowerShell/PowerShell/releases/download/v$POWERSHELL_VERSION/powershell-$POWERSHELL_VERSION-linux-x64.tar.gz"
-          printf '%s  %s\n' \
-            ed8008345c7f5337f5e293145f5e243ce132e5ee4dfc24ac551c45a4b3092181 \
-            "$archive" | sha256sum --check --strict
+          printf '%s  %s\n' "$checksum" "$archive" | sha256sum --check --strict
           bin="$RUNNER_TEMP/powershell-docs"
           mkdir -p "$bin"
           tar -xzf "$archive" -C "$bin"
