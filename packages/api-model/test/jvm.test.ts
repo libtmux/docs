@@ -258,4 +258,37 @@ extension [F[_]](self: Handle[F])(using F: Effect[F]) {
     const root = fixture(port === 'kotlin' ? 'Broken.kt' : 'Broken.scala', 'package example\nclass Missing(\n')
     await expect(extractJvm(port, [root])).rejects.toThrow(/unparsed public/)
   })
+
+  it('resolves Scala container single and selective exports and accepts top-level re-exports', async () => {
+    const root = fixture('Target.scala', `package other
+object Target {
+  class View
+  class Kept
+  class Omitted
+}
+`)
+    writeFileSync(join(root, 'Wrapper.scala'), `package example
+import other.Target as Alias
+export other.Target.{View, Kept}
+export other.Target.Omitted
+
+object Wrapper {
+  export Alias.View
+}
+
+object Selective {
+  export Alias.{Kept, Omitted}
+}
+`)
+    const { symbols } = await extractJvm('scala', [root])
+    expect(symbols.find((s) => s.id === 'example.Wrapper.View'))
+      .toMatchObject({ parent: 'example.Wrapper', exportedFrom: 'other.Target.View' })
+    expect(symbols.find((s) => s.id === 'example.Selective.Kept'))
+      .toMatchObject({ parent: 'example.Selective', exportedFrom: 'other.Target.Kept' })
+    expect(symbols.find((s) => s.id === 'example.Selective.Omitted'))
+      .toMatchObject({ parent: 'example.Selective', exportedFrom: 'other.Target.Omitted' })
+    expect(symbols.some((s) => s.id === 'example.Selective.View')).toBe(false)
+    expect(symbols.some((s) => s.id === 'example.View')).toBe(false)
+    expect(symbols.some((s) => s.id === 'example.Omitted')).toBe(false)
+  })
 })
