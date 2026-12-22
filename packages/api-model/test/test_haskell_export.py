@@ -256,7 +256,7 @@ def test_unhandled_class_blocks_are_rejected(block, message):
         _check_class_block(block)
 
 
-def _stand_in_build(modules, hidden):
+def _stand_in_build(modules, hidden, ghc="9.14.1", haddock="2.33.0", cabal="3.18.2.0"):
     """Run build_native on a stand-in toolchain whose library exposes these modules."""
     origins = sorted(
         {
@@ -271,7 +271,7 @@ def _stand_in_build(modules, hidden):
     with tarfile.open(fileobj=archive, mode="w") as tar:
         sources = [EXPORT._source_file(module) for module in origins]
         for name in [".tool-versions", "cabal.project", "libtmux-haskell.cabal", *sources]:
-            data = b"ghc 9.14.1\ncabal 3.18.2.0\n" if name == ".tool-versions" else b""
+            data = f"ghc {ghc}\ncabal {cabal}\n".encode() if name == ".tool-versions" else b""
             info = tarfile.TarInfo(name)
             info.size = len(data)
             tar.addfile(info, io.BytesIO(data))
@@ -283,11 +283,11 @@ def _stand_in_build(modules, hidden):
         "hidden-modules": hidden,
     }
     versions = {
-        ("ghc", "--numeric-version"): "9.14.1",
-        ("haddock", "--version"): "Haddock version 2.33.0, stand-in",
-        ("cabal", "--numeric-version"): "3.18.2.0",
-        ("ghc-pkg", "--version"): "GHC package manager version 9.14.1",
-        ("haddock", "--ghc-version"): "9.14.1",
+        ("ghc", "--numeric-version"): ghc,
+        ("haddock", "--version"): f"Haddock version {haddock}, stand-in",
+        ("cabal", "--numeric-version"): cabal,
+        ("ghc-pkg", "--version"): f"GHC package manager version {ghc}",
+        ("haddock", "--ghc-version"): ghc,
     }
 
     def command(arguments, _cwd):
@@ -306,8 +306,8 @@ def _stand_in_build(modules, hidden):
             for module in origins:
                 (dist / "src" / (module + ".html")).write_text("")
             plan = {
-                "compiler-id": "ghc-9.14.1",
-                "cabal-version": "3.18.2.0",
+                "compiler-id": f"ghc-{ghc}",
+                "cabal-version": cabal,
                 "arch": "x86_64",
                 "os": "linux",
             }
@@ -321,16 +321,16 @@ def _stand_in_build(modules, hidden):
             out = versions[tool, *rest]
         return subprocess.CompletedProcess(arguments, 0, out, "")
 
+    def component(plan, source_root, _registration, compiler):
+        assert plan["compiler-id"] == f"ghc-{compiler}"
+        return {"dist-dir": str(source_root.parent / "build")}
+
     with (
         patch.object(EXPORT.shutil, "which", side_effect=lambda name: "/stand-in/bin/" + name),
         patch.object(EXPORT, "_git", return_value=REVISION),
         patch.object(EXPORT, "_command", side_effect=command),
         patch.object(EXPORT.subprocess, "check_output", return_value=archive.getvalue()),
-        patch.object(
-            EXPORT,
-            "_checked_component",
-            side_effect=lambda _plan, root, _registration: {"dist-dir": str(root.parent / "build")},
-        ),
+        patch.object(EXPORT, "_checked_component", side_effect=component),
         patch.object(EXPORT, "_checked_source_page", return_value={}),
         patch.object(EXPORT, "extract_modules", return_value={"modules": [], "symbols": []}),
     ):
@@ -366,6 +366,36 @@ def test_each_module_profile_builds_the_layout_its_export_recorded(fixture, hidd
         )
 
     assert layout(built) == layout(recorded)
+
+
+@pytest.mark.parametrize(("ghc", "haddock"), [("9.14.1", "2.33.0"), ("9.14.2", "2.33.1")])
+def test_each_reviewed_toolchain_names_the_tools_that_built_the_export(ghc, haddock):
+    """Record the compiler and the Haddock it ships, not a fixed version."""
+    built = _stand_in_build(EXPORT.SCALAR_MODULES, "", ghc, haddock)
+    assert (built["compiler"], built["haddock"]) == (ghc, haddock)
+    assert built["nativeProvenance"]["exporter"]["build"]["compiler"] == f"ghc-{ghc}"
+
+
+@pytest.mark.parametrize(
+    ("ghc", "haddock", "cabal"),
+    [
+        ("9.14.3", "2.33.1", "3.18.2.0"),
+        ("9.14.1", "2.33.1", "3.18.2.0"),
+        ("9.14.2", "2.33.0", "3.18.2.0"),
+        ("9.14.2", "2.33.1.1", "3.18.2.0"),
+        ("9.14.2", "2.33.1", "3.18.1.0"),
+    ],
+    ids=["compiler", "newer-haddock", "older-haddock", "longer-haddock", "cabal"],
+)
+def test_an_unreviewed_toolchain_fails_and_names_the_reviewed_ones(ghc, haddock, cabal):
+    """Refuse any other pair and say which toolchains are accepted and which was found."""
+    message = (
+        "Native export requires GHC 9.14.1 with Haddock 2.33.0 or GHC 9.14.2 with "
+        "Haddock 2.33.1, and Cabal 3.18.2.0; "
+        f"found GHC {ghc}, Haddock {haddock} and Cabal {cabal}"
+    )
+    with pytest.raises(ValueError, match=rf"^{re.escape(message)}$"):
+        _stand_in_build(EXPORT.SCALAR_MODULES, "", ghc, haddock, cabal)
 
 
 @pytest.mark.parametrize(
@@ -755,7 +785,7 @@ class _NativeExportTest(unittest.TestCase):
             patch.object(EXPORT.shutil, "which", side_effect=lambda name: "/fixture/bin/" + name),
             patch.object(EXPORT, "_git", return_value=REVISION),
             patch.object(EXPORT, "_command", side_effect=old_toolchain),
-            self.assertRaisesRegex(ValueError, "qualified GHC"),
+            self.assertRaisesRegex(ValueError, "requires GHC .* found GHC 9.12.1"),
         ):
             EXPORT.build_native(FIXTURE, REVISION)
 
@@ -829,23 +859,26 @@ class _NativeExportTest(unittest.TestCase):
             "arch": "x86_64",
             "install-plan": [component],
         }
-        self.assertEqual(EXPORT._checked_component(plan, FIXTURE, registration), component)
+
+        def checked(plan):
+            return EXPORT._checked_component(plan, FIXTURE, registration, "9.14.1")
+
+        self.assertEqual(checked(plan), component)
         for changed in [
             {"compiler-id": "ghc-9.12.1"},
+            {"compiler-id": "ghc-9.14.2"},
             {"cabal-lib-version": "3.16.0.0"},
             {"arch": "aarch64"},
             {"install-plan": []},
         ]:
             with self.subTest(changed), self.assertRaises(ValueError):
-                EXPORT._checked_component({**plan, **changed}, FIXTURE, registration)
+                checked({**plan, **changed})
         for changed in [
             {"pkg-version": "9.0.0.0"},
             {"pkg-src": {"type": "local", "path": "/other-source"}},
         ]:
             with self.subTest(changed), self.assertRaises(ValueError):
-                EXPORT._checked_component(
-                    {**plan, "install-plan": [{**component, **changed}]}, FIXTURE, registration
-                )
+                checked({**plan, "install-plan": [{**component, **changed}]})
 
     def test_public_surface_excludes_hidden_modules_and_instance_methods(self):
         result = _artifact()

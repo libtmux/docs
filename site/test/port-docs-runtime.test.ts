@@ -84,10 +84,22 @@ describe('Haskell documentation producer', () => {
     } finally { rmSync(directory, { recursive: true, force: true }) }
   }
 
-  it('reads exact compiler and Cabal pins from the selected source', () => {
-    const result = toolchain('ghc 9.14.1\ncabal 3.18.2.0\n')
+  it.each(['9.14.1', '9.14.2'])('reads the exact GHC %s and Cabal pins from the selected source', (ghc) => {
+    const result = toolchain(`ghc ${ghc}\ncabal 3.18.2.0\n`)
     expect(result.status, result.stderr).toBe(0)
-    expect(result.output).toBe('ghc-version=9.14.1\ncabal-version=3.18.2.0\n')
+    expect(result.output).toBe(`ghc-version=${ghc}\ncabal-version=3.18.2.0\n`)
+  })
+
+  it.each([
+    ['ghc 9.14.3\ncabal 3.18.2.0\n', 'GHC 9.14.3 and Cabal 3.18.2.0'],
+    ['ghc 9.12.2\ncabal 3.18.2.0\n', 'GHC 9.12.2 and Cabal 3.18.2.0'],
+    ['ghc 9.14.2\ncabal 3.18.1.0\n', 'GHC 9.14.2 and Cabal 3.18.1.0'],
+  ])('rejects pins the exporter has not reviewed and names the ones it accepts: %j', (pins, found) => {
+    const result = toolchain(pins)
+    expect(result.status).not.toBe(0)
+    expect(result.stderr).toContain(`haskell: selected source pins ${found}, but the API exporter accepts only `
+      + 'GHC 9.14.1 with Haddock 2.33.0 or GHC 9.14.2 with Haddock 2.33.1, and Cabal 3.18.2.0')
+    expect(result.output).toBe('')
   })
 
   it.each([
