@@ -102,8 +102,44 @@ describe('Haddock shared-model adapter', () => {
     }
   })
 
+  /** The fixture as another toolchain would record it: GHC reports itself in two places. */
+  const builtWith = (ghc: string, haddock: string) => {
+    const changed = structuredClone(artifact)
+    changed.compiler = ghc
+    changed.haddock = haddock
+    changed.nativeProvenance.exporter.build.compiler = `ghc-${ghc}`
+    return changed
+  }
+
+  it.each([['9.14.1', '2.33.0'], ['9.14.2', '2.33.1']])('accepts the reviewed GHC %s with Haddock %s', (ghc, haddock) => {
+    expect(extractHaskellArtifact(builtWith(ghc, haddock)).symbols).toHaveLength(38)
+  })
+
+  it.each([['9.14.3', '2.33.1'], ['9.14.1', '2.33.1'], ['9.14.2', '2.33.0']])(
+    'rejects the unreviewed GHC %s with Haddock %s and names the reviewed pairs', (ghc, haddock) => {
+      expect(() => extractHaskellArtifact(builtWith(ghc, haddock)))
+        .toThrow(`GHC ${ghc} with Haddock ${haddock}; accepted: GHC 9.14.1 with Haddock 2.33.0 or GHC 9.14.2 with Haddock 2.33.1`)
+    })
+
+  it('accepts exactly the pairs that the exporter does', () => {
+    const exporter = readFileSync(new URL('../scripts/export-haskell.py', import.meta.url), 'utf8')
+    const table = /^QUALIFIED_TOOLCHAINS = (\{[^}]*\})/m.exec(exporter)![1]!
+    const pairs = Object.entries<string>(JSON.parse(table.replace(/,\s*\}/, '}')))
+    let message = ''
+    try { extractHaskellArtifact(builtWith('0', '0')) } catch (error) { message = (error as Error).message }
+    expect(message.split('; accepted: ')[1]).toBe(pairs.map(([ghc, haddock]) => `GHC ${ghc} with Haddock ${haddock}`).join(' or '))
+  })
+
+  it('rejects an artifact that names no compiler or Haddock', () => {
+    const changed = structuredClone(artifact)
+    delete changed.compiler
+    delete changed.haddock
+    expect(() => extractHaskellArtifact(changed)).toThrow(/unsupported toolchain GHC undefined with Haddock undefined;/)
+  })
+
   it.each([
     ['schema', (a: typeof artifact) => { a.schema = 'libtmux.haskell-api/2' }],
+    ['compiler and build disagreement', (a: typeof artifact) => { a.compiler = '9.14.2'; a.haddock = '2.33.1' }],
     ['compiler profile', (a: typeof artifact) => { a.compiler = '9.12.2' }],
     ['selected source revision', (a: typeof artifact) => { a.revision = 'f'.repeat(40) }],
     ['producer identity', (a: typeof artifact) => { a.nativeProvenance.exporter.revision = 'main' }],

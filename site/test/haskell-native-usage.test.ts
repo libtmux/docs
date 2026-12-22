@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { afterAll, describe, expect, it } from 'vitest'
@@ -141,6 +141,66 @@ describe('reviewed native Haskell usage', () => {
     { ...model, nativeProvenance: { exporter: { version: 2, build: { compiler: 'ghc-other' } } } },
   ])('rejects model and effect-boundary drift even when the native source is unchanged', async (changed) => {
     await expect(scanPort({ ...options, model: changed })).rejects.toThrow(/native Haskell.*public model or native build/i)
+  })
+})
+
+describe('the same library under a second reviewed toolchain', () => {
+  const checkout = mkdtempSync(join(tmpdir(), 'haskell-native-rebuild-'))
+  afterAll(() => rmSync(checkout, { recursive: true, force: true }))
+  const git = (...command: string[]) => execFileSync('git', ['-C', checkout, '-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid', ...command], { encoding: 'utf8' }).trim()
+  const pins = (ghc: string) => `ghc ${ghc}\ncabal 3.18.2.0\n`
+  const library = 'src/LibTmux/Server.hs'
+  const component = (text: string) => `library\n  build-depends: text >= ${text}\n`
+  const cabal = (ghc: string, text = '2.1') => `${sources.get('libtmux-haskell.cabal')}tested-with: GHC ==${ghc}\n${component(text)}`
+  /** Commit the library with one toolchain pinned, optionally with other files changed as well. */
+  const pinned = (ghc: string, changed: Record<string, string> = {}) => {
+    const files = { ...Object.fromEntries(sources), 'libtmux-haskell.cabal': cabal(ghc), '.tool-versions': pins(ghc), ...changed }
+    for (const [path, content] of Object.entries(files)) {
+      mkdirSync(dirname(join(checkout, path)), { recursive: true })
+      writeFileSync(join(checkout, path), content)
+    }
+    git('add', '.')
+    git('commit', '--quiet', '-m', `Pin GHC ${ghc}`)
+    return git('rev-parse', 'HEAD')
+  }
+  execFileSync('git', ['init', '--quiet', checkout])
+  const first = pinned('9.14.1')
+  const second = pinned('9.14.2')
+  const unreviewed = pinned('9.14.3')
+  const otherLibrary = pinned('9.14.2', { [library]: `${sources.get(library)}-- changed\n` })
+  const otherDependency = pinned('9.14.2', { [library]: sources.get(library)!, 'libtmux-haskell.cabal': cabal('9.14.2', '2.2') })
+  const builtAt = (at: string, ghc: string) => ({ ...modelAt(at), nativeProvenance: { exporter: { version: 2, build: { compiler: `ghc-${ghc}` } } } })
+  const shape = ({ symbols, sources, exportGroups, nativeProvenance }: ReturnType<typeof builtAt>) =>
+    digest(JSON.stringify({ symbols, sources, exportGroups, build: nativeProvenance.exporter.build }))
+  const rebuild = { revision: second, toolVersionsSha256: digest(pins('9.14.2')), modelSha256: shape(builtAt(second, '9.14.2')) }
+  const nativeProfile = { ...profile, revision: first, modelSha256: shape(builtAt(first, '9.14.1')),
+    files: { '.tool-versions': digest(pins('9.14.1')), ...profile.files, 'libtmux-haskell.cabal': digest(`${sources.get('libtmux-haskell.cabal')}${component('2.1')}`) }, rebuilds: [rebuild] }
+  const scan = (at: string, ghc: string) => scanPort({ ...options, checkout, model: builtAt(at, ghc), nativeProfile })
+
+  it('accepts each reviewed build of the same library source', async () => {
+    for (const [at, ghc] of [[first, '9.14.1'], [second, '9.14.2']]) {
+      const scanned = await scan(at, ghc)
+      expect(scanned.symbols.map((symbol: { id: string }) => symbol.id)).toEqual(['LibTmux.Server#v:capture', 'LibTmux.Server#v:withServer'])
+    }
+  })
+
+  it.each([
+    ['a toolchain pin nobody reviewed', unreviewed, '9.14.3', /source bytes changed in \.tool-versions/],
+    ['changed library code under a reviewed pin', otherLibrary, '9.14.2', /source bytes changed in src\/LibTmux\/Server\.hs/],
+    ['a changed dependency under a reviewed pin', otherDependency, '9.14.2', /source bytes changed in libtmux-haskell\.cabal/],
+    ['a model the pinned compiler did not build', second, '9.14.1', /public model or native build metadata differs/],
+  ])('rejects %s', async (_name, at, ghc, failure) => {
+    await expect(scan(at, ghc)).rejects.toThrow(failure)
+  })
+
+  it('covers the newest compiler that the exporter accepts', () => {
+    const exporter = readFileSync(new URL('../../packages/api-model/scripts/export-haskell.py', import.meta.url), 'utf8')
+    const table = /^QUALIFIED_TOOLCHAINS = (\{[^}]*\})/m.exec(exporter)![1]!
+    const known = Object.keys(JSON.parse(table.replace(/,\s*\}/, '}'))).map((ghc) => digest(pins(ghc)))
+    const reviewed = JSON.parse(readFileSync(new URL('../../scripts/tmux-usage/haskell-native.json', import.meta.url), 'utf8'))
+    const held = [reviewed.files['.tool-versions'], ...(reviewed.rebuilds ?? []).map((item: typeof rebuild) => item.toolVersionsSha256)]
+    expect(held).toContain(known.at(-1))
+    expect(known).toEqual(expect.arrayContaining(held))
   })
 })
 

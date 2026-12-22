@@ -44,6 +44,10 @@ interface HaskellArtifact {
   symbols: NativeSymbol[]
 }
 
+/** Each reviewed compiler and the Haddock it ships, as `QUALIFIED_TOOLCHAINS` in `scripts/export-haskell.py` pairs them. */
+const QUALIFIED_TOOLCHAINS = [{ ghc: '9.14.1', haddock: '2.33.0' }, { ghc: '9.14.2', haddock: '2.33.1' }]
+const toolchainName = (tools: { ghc: string; haddock: string }) => `GHC ${tools.ghc} with Haddock ${tools.haddock}`
+
 const COMMIT = /^[a-f0-9]{40}$/
 const HASH = /^[a-f0-9]{64}$/
 const QUALIFIED_MODULES = ['LibTmux.Id', 'LibTmux.Value', 'LibTmux.Version']
@@ -174,8 +178,9 @@ export function extractHaskellArtifact(input: unknown, expectedRevision?: string
     artifact.repo === 'libtmux/libtmux-haskell' && typeof artifact.revision === 'string' && COMMIT.test(artifact.revision),
   'unsupported schema or source identity')
   check(!expectedRevision || artifact.revision === expectedRevision, 'source revision differs from the selected checkout')
-  check(artifact.compiler === '9.14.1' && artifact.haddock === '2.33.0' && artifact.component === 'lib:libtmux-haskell',
-    'unsupported native tool or component profile')
+  check(QUALIFIED_TOOLCHAINS.some((tools) => tools.ghc === artifact.compiler && tools.haddock === artifact.haddock),
+    `unsupported toolchain ${toolchainName({ ghc: artifact.compiler, haddock: artifact.haddock })}; accepted: ${QUALIFIED_TOOLCHAINS.map(toolchainName).join(' or ')}`)
+  check(artifact.component === 'lib:libtmux-haskell', 'unsupported native component')
   check(artifact.package?.name === 'libtmux-haskell' && VERSION.test(artifact.package.version) &&
     Array.isArray(artifact.package.exposedModules) && artifact.package.exposedModules.length, 'invalid Cabal package identity')
   const modules = artifact.package.exposedModules
