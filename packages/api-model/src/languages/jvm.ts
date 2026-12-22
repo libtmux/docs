@@ -118,7 +118,7 @@ export async function extractJvm(port: Language, roots: string[], revision?: str
   const parser = await parserFor(port)
   const symbols = new Map<string, ApiSymbol>()
   const extensions: ApiSymbol[] = []
-  const exports: { parent: string; target: string }[] = []
+  const exports: { parent: string; target: string; names?: string[] }[] = []
   const files: string[] = []
   const collect = (dir: string) => {
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -197,11 +197,34 @@ export async function extractJvm(port: Language, roots: string[], revision?: str
           for (const node of declarations(body, port)) {
             if (!visible(node)) continue
             if (node.type === 'export_declaration') {
-              if (!parent || !named(node, 'namespace_wildcard')) {
+              const path = childrenOf(node).filter((child) => child.type === 'identifier').map((child) => child.text)
+              const wildcard = Boolean(named(node, 'namespace_wildcard'))
+              const selectors = named(node, 'namespace_selectors')
+              if (!parent) {
+                // Accept top-level package re-exports without cloning duplicate pages
+                // for symbols already extracted from their defining modules.
+                if (!(((wildcard || selectors) && path.length >= 1) || (!wildcard && !selectors && path.length >= 2))) {
+                  throw new Error(`Unsupported Scala export: ${node.text}`)
+                }
+                continue
+              }
+              const resolveTarget = (segments: string[]) => {
+                const [head, ...rest] = segments
+                if (imports.has(head!)) return [imports.get(head!)!, ...rest].join('.')
+                return segments.length === 1 ? `${namespace}.${head}` : segments.join('.')
+              }
+              if (wildcard && path.length >= 1) {
+                exports.push({ parent, target: resolveTarget(path) })
+              } else if (selectors && path.length >= 1) {
+                const names = childrenOf(selectors).map((child) =>
+                  child.type === 'identifier' ? child.text : (field(child, 'name') ?? named(child, 'identifier'))?.text ?? child.text
+                )
+                exports.push({ parent, target: resolveTarget(path), names })
+              } else if (!wildcard && !selectors && path.length >= 2) {
+                exports.push({ parent, target: resolveTarget(path.slice(0, -1)), names: [path.at(-1)!] })
+              } else {
                 throw new Error(`Unsupported Scala export: ${node.text}`)
               }
-              const target = childrenOf(node).filter((child) => child.type === 'identifier').map((child) => child.text).join('.')
-              exports.push({ parent, target })
               continue
             }
             if (node.type === 'extension_definition') {
@@ -315,7 +338,9 @@ export async function extractJvm(port: Language, roots: string[], revision?: str
       } finally { tree.delete() }
     }
     for (const entry of exports) {
-      const members = [...symbols.values()].filter((symbol) => symbol.parent === entry.target)
+      const members = [...symbols.values()].filter(
+        (symbol) => symbol.parent === entry.target && (!entry.names || entry.names.includes(symbol.name))
+      )
       if (!members.length) throw new Error(`Scala export target has no public members: ${entry.target}`)
       for (const member of members) {
         emit({ ...structuredClone(member), id: `${entry.parent}.${member.name}`,
