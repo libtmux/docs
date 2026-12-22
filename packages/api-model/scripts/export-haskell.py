@@ -17,6 +17,17 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
+# Each reviewed compiler and the Haddock it ships. Add a pair only after a native
+# export of the library with it has been read; the adapter holds the same pairs.
+QUALIFIED_TOOLCHAINS = {"9.14.1": "2.33.0", "9.14.2": "2.33.1"}
+QUALIFIED_CABAL = "3.18.2.0"
+ACCEPTED_TOOLCHAINS = (
+    " or ".join(
+        f"GHC {ghc} with Haddock {haddock}" for ghc, haddock in QUALIFIED_TOOLCHAINS.items()
+    )
+    + f", and Cabal {QUALIFIED_CABAL}"
+)
+
 SCALAR_MODULES = ["LibTmux.Id", "LibTmux.Value", "LibTmux.Version"]
 OBSERVATION_MODULES = [
     "LibTmux",
@@ -1068,13 +1079,13 @@ def _sha256(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def _checked_component(plan, source_root, registration):
+def _checked_component(plan, source_root, registration, ghc):
     if (
-        plan.get("compiler-id") != "ghc-9.14.1"
+        plan.get("compiler-id") != f"ghc-{ghc}"
         or plan.get("os") != "linux"
         or plan.get("arch") != "x86_64"
-        or plan.get("cabal-version") != "3.18.2.0"
-        or plan.get("cabal-lib-version") != "3.18.2.0"
+        or plan.get("cabal-version") != QUALIFIED_CABAL
+        or plan.get("cabal-lib-version") != QUALIFIED_CABAL
     ):
         msg = "Actual Cabal build identity differs from the qualified toolchain"
         raise ValueError(msg)
@@ -1121,21 +1132,20 @@ def build_native(checkout, revision, native_output=None):
             raise ValueError(msg)
         tools[name] = str(Path(path).absolute())
     ghc = _command([tools["ghc"], "--numeric-version"], checkout).stdout.strip()
-    haddock = _command([tools["haddock"], "--version"], checkout).stdout.strip()
+    named = re.match(
+        r"Haddock version ([\d.]+)[\s,]", _command([tools["haddock"], "--version"], checkout).stdout
+    )
+    haddock = named[1] if named else "unknown"
     cabal = _command([tools["cabal"], "--numeric-version"], checkout).stdout.strip()
-    if (
-        ghc != "9.14.1"
-        or not re.match(r"Haddock version 2\.33\.0(?:\s|,)", haddock)
-        or cabal != "3.18.2.0"
-    ):
+    if QUALIFIED_TOOLCHAINS.get(ghc) != haddock or cabal != QUALIFIED_CABAL:
         msg = (
-            "Native export requires the qualified GHC 9.14.1/"
-            "Haddock 2.33.0/Cabal 3.18.2.0 toolchain"
+            f"Native export requires {ACCEPTED_TOOLCHAINS}; "
+            f"found GHC {ghc}, Haddock {haddock} and Cabal {cabal}"
         )
         raise ValueError(msg)
     if (
         _command([tools["ghc-pkg"], "--version"], checkout).stdout.strip()
-        != "GHC package manager version 9.14.1"
+        != f"GHC package manager version {ghc}"
         or _command([tools["haddock"], "--ghc-version"], checkout).stdout.strip() != ghc
     ):
         msg = "Native package and documentation tools use a different compiler"
@@ -1189,7 +1199,7 @@ def build_native(checkout, revision, native_output=None):
 
         registration = {name: field(name) for name in ["name", "version", "id"]}
         plan = json.loads((build / "cache/plan.json").read_text())
-        component = _checked_component(plan, source_root, registration)
+        component = _checked_component(plan, source_root, registration, ghc)
         if not interface.is_relative_to(Path(component["dist-dir"])):
             msg = "Native interface is outside the selected library build"
             raise ValueError(msg)
@@ -1389,7 +1399,7 @@ def build_native(checkout, revision, native_output=None):
             "repo": "libtmux/libtmux-haskell",
             "revision": revision,
             "compiler": ghc,
-            "haddock": "2.33.0",
+            "haddock": haddock,
             "component": "lib:libtmux-haskell",
             "package": {
                 "name": registration["name"],
