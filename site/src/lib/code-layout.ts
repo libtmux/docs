@@ -449,8 +449,9 @@ export async function apiSignatureLayouts(symbol: ApiSymbol, language?: string):
   }
   if ((language === 'scala' || language === 'kotlin') && ['method', 'function'].includes(symbol.kind)) {
     const { jvmSignatureLayout } = await import('./jvm-code-layout')
-    return new Map(await Promise.all(symbol.signatures.filter((signature) => signature.raw).map(async (signature) =>
-      [signature, await jvmSignatureLayout(signature, language)] as const)))
+    return new Map(await Promise.all(symbol.signatures
+      .filter((signature) => signature.raw && (language !== 'scala' || !/^\s*(?:val|var|type|object)\b/.test(signature.raw)))
+      .map(async (signature) => [signature, await jvmSignatureLayout(signature, language)] as const)))
   }
   if (supportsSwiftSignatures(symbol, language)) {
     const { swiftSignatureLayout } = await import('./swift-code-layout')

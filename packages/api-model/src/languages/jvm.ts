@@ -133,11 +133,21 @@ export async function extractJvm(port: Language, roots: string[], revision?: str
   const emit = (symbol: ApiSymbol) => {
     const previous = symbols.get(symbol.id)
     if (!previous) { symbols.set(symbol.id, symbol); return }
-    const companion = previous.kind === 'module' || symbol.kind === 'module'
+    const pair = (a: SymbolKind, b: SymbolKind) =>
+      (previous.kind === a && symbol.kind === b) || (previous.kind === b && symbol.kind === a)
+    const scalaAliasVal = port === 'scala' && pair('typealias', 'property')
+    const scalaFieldMethod = port === 'scala' && pair('property', 'method')
+    const companion = previous.kind === 'module' || symbol.kind === 'module' || scalaAliasVal || scalaFieldMethod
     if (companion) {
-      // A Scala opaque type and its companion share the public name. Keep
-      // both declarations and the type's kind on their common reference page.
-      if (previous.kind === 'module' && symbol.kind !== 'module') {
+      // A Scala opaque type and its companion, a re-exported `type` alias and
+      // its companion `val`, or a companion query-field `val` and instance
+      // extension `def` of the same name share one reference page.
+      if (scalaAliasVal || scalaFieldMethod) {
+        if (previous.kind === 'property') {
+          previous.kind = symbol.kind
+          previous.imports = symbol.imports
+        }
+      } else if (previous.kind === 'module' && symbol.kind !== 'module') {
         previous.kind = symbol.kind
         previous.imports = symbol.imports
       }
