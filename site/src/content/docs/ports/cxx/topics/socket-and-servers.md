@@ -16,9 +16,19 @@ Choose the default socket, a named socket (`-L`), or an explicit path (`-S`).
 
 ## Naming a server
 
-`Server::at_default()` selects the default socket. Use
-`Server::at_socket_name("work")` for a named socket or
-`Server::at_socket_path(path)` for an explicit path.
+`Server::at_default()` uses the first of these that is set:
+
+1. `LIBTMUX_SOCKET_PATH`, a socket path.
+2. `LIBTMUX_SOCKET`, a socket name.
+3. `TMUX`, which names the surrounding server inside a pane.
+
+With none of them set, it uses the default socket. A `LIBTMUX_` variable that is
+empty or only whitespace counts as unset, and one that tmux cannot use makes
+`at_default()` fail.
+
+Use `Server::at_socket_name("work")` for a named socket or
+`Server::at_socket_path(path)` for an explicit path. Neither reads these
+variables.
 
 ```cpp
 auto named = libtmux::Server::at_socket_name("work");

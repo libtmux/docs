@@ -59,14 +59,15 @@ for performance. Use a notification stream when your program needs tmux events.
 
 ## Sending a command
 
-The example uses the subprocess API. See the reference for batching and
-control-mode setup.
+The example uses the subprocess API. `startable_at_default` starts the default
+tmux server if none is running; a handle from `at_default` never starts one. See
+the reference for batching and control-mode setup.
 
 ```cpp
 #include <libtmux/libtmux.hpp>
 
 // One-shot: every call answers with a value; no tmux failure is thrown.
-const auto server = libtmux::Server::at_default();
+const auto server = libtmux::Server::startable_at_default(std::nullopt);
 if (!server.has_value()) {
   return 1;
 }

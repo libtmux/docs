@@ -11,21 +11,34 @@ tableOfContents: true
 ---
 
 After sending input or starting a process, wait for the state your next step
-requires. [Pane
-interaction](../pane-interaction/#waiting-for-something-to-finish) covers
-waiting for screen text. This page covers arbitrary conditions and tmux's named
-`wait-for` signal channels.
+requires. This page covers waiting for screen text, for arbitrary conditions and
+on tmux's named `wait-for` signal channels. [Pane
+interaction](../pane-interaction/) covers sending input and capturing output.
 
 ## Polling a condition
 
 Polling checks a condition repeatedly until it succeeds or a deadline expires.
 Set a deadline and choose an interval that limits unnecessary tmux commands.
 
-**Helper:** Not listed.
+To wait for text, call `Pane::wait_for_text`, or call `Server::wait_for_text`
+with a pane ID or target. Each waits until the pane has produced the text, for
+ten seconds unless `WaitOptions::timeout` says otherwise, and returns a
+`WaitResult`. Its `matched()`, `timed_out()` and `pane_died()` say how the wait
+ended, and `text` holds the last capture. A timeout is a result, not a
+`CommandFailure`.
 
-**Where it lives:** no generic condition-poll helper found in the public
-library; a `wait_until` exists only in the private `testing` component, for
-waiting on a spawned child process, not on tmux state
+The echo of a line you typed counts as output. If that line contains the text,
+return the line from `WaitOptions::hooks.sent`, or the wait matches the echo.
+
+Prefer a pane ID to a target. When a target names a window or pane index that
+does not exist, tmux picks another pane in that session and the wait runs there.
+
+The library has no helper that polls an arbitrary condition.
+
+`CommandOperation::wait_until` waits for the result of one command that
+`Server::try_submit` started, not for tmux state. It returns true when the
+result can be taken. It returns false when only the wait expired, and the
+command keeps running.
 
 ### Examples
 

@@ -16,7 +16,7 @@ deadline so a failed command cannot leave the program waiting forever.
 
 This complete program creates a private tmux server, captures its output, and
 cleans up. Follow the [setup and run instructions](#setup-and-run) below. You need
-tmux and a Unix environment; no existing tmux session is required.
+tmux 3.3a or newer and a Unix environment; no existing tmux session is required.
 
 `ScopedTmuxServer` is temporary example scaffolding. In an application, use a
 [`Server`](../../reference/libtmux-server/) connected to the tmux server you manage.
@@ -130,7 +130,7 @@ target_link_libraries(capture PRIVATE libtmux::libtmux libtmux::testing)
 
 ```console
 $ git clone https://github.com/libtmux/libtmux-cxx libtmux-source &&
-  git -C libtmux-source checkout 393d4b0ad666f18a6581f1eb281741a75a7503f0 &&
+  git -C libtmux-source checkout c24483697c34613dfd66ddb390aabdca12366807 &&
   cmake -S . -B build -G Ninja \
     -DCMAKE_CXX_COMPILER=clang++ \
     -DCMAKE_CXX_FLAGS=-stdlib=libc++ \
