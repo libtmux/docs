@@ -438,7 +438,11 @@ export async function checkDocumentationNavigation(browser, base, complete = fal
 async function observeInitialPageLoad(page) {
   await page.addInitScript(() => {
     window.__docsPageLoaded = false
-    document.addEventListener('libtmux:page-ready', () => { window.__docsPageLoaded = true }, { once: true })
+    const loaded = () => { window.__docsPageLoaded = true }
+    document.addEventListener('libtmux:page-ready', loaded, { once: true })
+    // A move to another page swaps it in without another page-ready, and Back changes the URL some time before that.
+    document.addEventListener('astro:before-preparation', ({ from, to }) => { if (from.pathname !== to.pathname) window.__docsPageLoaded = false })
+    document.addEventListener('astro:after-swap', () => document.addEventListener('astro:page-load', loaded, { once: true }))
     const observe = () => {
       if (document.querySelector('main h1') && getComputedStyle(document.body).visibility === 'visible' &&
           !document.documentElement.matches('.fonts-pending, .link-hints-pending')) {
@@ -499,6 +503,7 @@ export async function checkApiNavigation(page, base, { sabotage } = {}) {
     await page.goBack({ waitUntil: 'commit' })
     await page.waitForURL(server, { waitUntil: 'commit' })
     await page.waitForFunction(() => window.__docsPageLoaded)
+    assert.equal((await page.locator('main h1').textContent()).trim(), 'Server', 'Back shows the page that its URL names')
     const menu = page.locator('[data-documentation-context] [data-surface-picker]')
     assert(await menu.locator(':scope > summary').isVisible(), 'Documentation context is available above the closed API drawer')
     await menu.locator(':scope > summary').click()
