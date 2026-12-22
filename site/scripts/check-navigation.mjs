@@ -649,6 +649,16 @@ export async function checkApiNavigation(page, base, { sabotage } = {}) {
   await page.waitForURL(`${base}/tmux/latest/manual/#key-bindings`, { waitUntil: 'commit' })
   await page.waitForFunction(() => window.__docsPageLoaded && document.querySelector('.api-nav')?.dataset.symbol === 'section:key-bindings')
   assert.equal(await page.locator('.api-nav__tree [aria-current="page"]').count(), 1, 'A manual section has one selected row')
+  // The sidebar follows the reader: the section before while the heading is far down, this one from where its link left it.
+  const scrolledTo = async (offset, selected) => {
+    await page.evaluate((top) => window.scrollBy({ top, behavior: 'instant' }), offset)
+    await page.waitForFunction((selected) => {
+      window.dispatchEvent(new Event('scroll'))
+      return (document.querySelector('.api-nav').dataset.symbol === 'section:key-bindings') === selected
+    }, selected)
+  }
+  await scrolledTo(-200, false)
+  await scrolledTo(200, true)
   await page.setViewportSize({ width: 390, height: 759 })
   await page.locator('[data-api-nav-toggle]').click()
   await layout('Outline')
