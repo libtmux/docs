@@ -1031,10 +1031,27 @@ const LANGUAGE_PLACEMENTS: Record<string, Record<string, string[]>> = {
     control: ['io.github.libtmux.Channel.await', 'io.github.libtmux.Channel.awaitReservingCapacity'],
   },
   scala: {
-    snapshots: ['io.github.libtmux.scaladsl.live.LiveView', 'io.github.libtmux.scaladsl.streaming.Observation',
-      'io.github.libtmux.scaladsl.cats.Instances', 'io.github.libtmux.scaladsl.cats.Observation'],
-    commands: ['Batch', 'Shell', 'MessageLog', 'Prompt'].map((name) => `io.github.libtmux.scaladsl.cats.${name}`),
-    control: ['io.github.libtmux.scaladsl.cats.Channel', 'io.github.libtmux.scaladsl.ox.Flows'],
+    snapshots: [
+      'io.github.libtmux.scaladsl.live.LiveView',
+      'io.github.libtmux.scaladsl.streaming.Observation',
+      'io.github.libtmux.scaladsl.cats.Instances',
+      'io.github.libtmux.scaladsl.cats.Observation',
+      'io.github.libtmux.scaladsl.catseffect.Instances',
+      'io.github.libtmux.scaladsl.catseffect.Observation',
+      'io.github.libtmux.scaladsl.catseffect.LiveView',
+    ],
+    commands: [
+      ...['Batch', 'Shell', 'MessageLog', 'Prompt'].map((name) => `io.github.libtmux.scaladsl.cats.${name}`),
+      ...['Batch', 'Shell', 'MessageLog', 'Prompt'].map((name) => `io.github.libtmux.scaladsl.catseffect.${name}`),
+    ],
+    control: [
+      'io.github.libtmux.scaladsl.cats.Channel',
+      'io.github.libtmux.scaladsl.ox.Flows',
+      'io.github.libtmux.scaladsl.catseffect.Channel',
+      'io.github.libtmux.scaladsl.catseffect.ControlClient',
+      'io.github.libtmux.scaladsl.oxdirect.Flows',
+      'io.github.libtmux.scaladsl.oxdirect.Scoped',
+    ],
   },
   fsharp: {
     queries: ['LibTmux.FSharp.Selection'],
