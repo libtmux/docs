@@ -23,7 +23,7 @@ const OLD = 'right:0;bottom:0'
 const card = (signature: string, position = FOLDER, extra = '', gap = 27, content = chips) => `<!doctype html><html><body style="margin:0;padding:40px 16px">
   <p style="margin:0;height:20px">Source and package</p>
   <dl style="margin:${gap}px 0 0;width:343px;border:1px solid #888;border-radius:.5rem">
-    <dt style="position:relative;padding:.5rem .75rem .5rem 1rem;font:14px/1.6 monospace;${extra}">
+    <dt style="position:relative;padding:.5rem .75rem .5rem 1rem;border-radius:calc(.5rem - 1px) calc(.5rem - 1px) 0 0;font:14px/1.6 monospace;${extra}">
       <div class="gp-sphinx-api-layout"><div class="gp-sphinx-api-layout-left"><span style="display:block;white-space:pre">${signature}</span></div>
         ${tab(position, content)}</div></dt></dl></body></html>`
 
@@ -51,6 +51,10 @@ describe('checkFolderTab', () => {
     await expect(measure(card('func (p Pane) Capture(\n) error', 'left:1rem;top:0'))).rejects.toThrow(/covers \d+ text box/)
     await expect(measure(card('func (p Pane) Capture(\n) error', 'right:.75rem;bottom:calc(100% + 11px)'))).rejects.toThrow(/floats .* above the card/)
     await expect(measure(card('func (p Pane) Capture(\n) error', FOLDER, '', 10))).rejects.toThrow(/clears the block above by/)
+  })
+
+  it('fails on a header whose ground squares off the card\'s rounded corner', async () => {
+    await expect(measure(card('func (p Pane) Capture(\n) error', FOLDER, 'border-radius:0'))).rejects.toThrow(/over the card's rounded corner/)
   })
 
   it('fails on a tab that runs past either side of its card, and passes once its row scrolls', async () => {
