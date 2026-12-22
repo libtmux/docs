@@ -724,13 +724,25 @@ function trackSections(nav: HTMLElement, json: TreeJson, signal: AbortSignal) {
     return element ? [{ id: record.id, element }] : []
   }).sort((a, b) => a.element.compareDocumentPosition(b.element) & 4 ? -1 : 1)
   if (!targets.length) return
+  const pixels = (value: string) => parseFloat(value) || 0
   let frame = 0
+  // The page drops its scroll padding while a header control has focus, but a link has scrolled by then.
+  let padding = 0
+  const measure = () => { padding = pixels(window.getComputedStyle(document.documentElement).scrollPaddingTop) || padding }
+  measure()
   const update = () => {
+    measure()
     if (signal.aborted || nav.contains(document.activeElement)) return
     const top = Math.max(0, document.querySelector('.site-header')?.getBoundingClientRect().bottom ?? 0) + 24
     const atBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1
     const visible = targets.filter((target) => target.element.getClientRects().length)
-    const current = atBottom ? visible.at(-1) : visible.findLast((target) => target.element.getBoundingClientRect().top <= top) ?? visible[0]
+    // A link leaves the section it names lower on the page than that, and lower still where the page ends too soon to scroll it
+    // up. The section is current from there on.
+    const named = visible.find(({ element }) => element.matches(':target'))
+    const landing = named ? Math.max(top, padding + pixels(window.getComputedStyle(named.element).scrollMarginTop) + 1) : top
+    const place = ({ element }: { element: HTMLElement }) => element.getBoundingClientRect().top
+    const current = atBottom ? (named && place(named) > top ? named : visible.at(-1))
+      : visible.findLast((target) => place(target) <= (target === named ? landing : top)) ?? visible[0]
     if (current && current.id !== nav.dataset.symbol) void setApiSidebar(nav, nav.dataset.presentation as SidebarPresentation, current.id)
   }
   const schedule = () => { window.cancelAnimationFrame(frame); frame = window.requestAnimationFrame(update) }
