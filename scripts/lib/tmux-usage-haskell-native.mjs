@@ -27,15 +27,16 @@ function namesEffect(signatures, declared) {
 
 /**
  * Exclude Cabal packaging file lists (`extra-doc-files`, `extra-source-files`)
- * from byte qualification so CI/doc-asset edits in `.cabal` do not look like
- * native code changes, while keeping all compiled stanzas covered.
+ * and the compilers a release was tried with (`tested-with`) from byte
+ * qualification so CI/doc-asset edits in `.cabal` do not look like native code
+ * changes, while keeping all compiled stanzas covered.
  */
 export function qualifiedSourceBytes(path, text) {
   if (!path.endsWith('.cabal') || typeof text !== 'string') return text
   const lines = text.split(/\r?\n/)
   const kept = []
   for (let i = 0; i < lines.length; i++) {
-    if (/^extra-(?:doc|source)-files\s*:/i.test(lines[i])) {
+    if (/^(?:extra-(?:doc|source)-files|tested-with)\s*:/i.test(lines[i])) {
       while (i + 1 < lines.length && (/^[ \t]/.test(lines[i + 1])
         || (lines[i + 1] === '' && i + 2 < lines.length && /^[ \t]/.test(lines[i + 2])))) {
         i++
@@ -48,14 +49,25 @@ export function qualifiedSourceBytes(path, text) {
 }
 
 /**
+ * The reviewed digests for the toolchain a source pins. A rebuild is the profile's own library code under another
+ * reviewed toolchain, so it has its own pin and model and shares every other digest.
+ */
+function digestsFor(profile, pins) {
+  const rebuild = profile.rebuilds?.find((item) => item.toolVersionsSha256 === pins)
+  if (!rebuild) return profile
+  return { ...profile, revision: rebuild.revision, files: { ...profile.files, '.tool-versions': pins }, modelSha256: rebuild.modelSha256 }
+}
+
+/**
  * A reviewed queued transport needs exact source and public-symbol coverage, not guessed call flow.
  *
  * The profile names the commit it was reviewed at. The scan reads the inventory and every file at the model's
  * commit, so another commit qualifies only when those bytes match their digests and the model equals the reviewed
  * one once its own commit id reads as the reviewed id.
  */
-export function qualifyNativeHaskell({ model, symbols, inventory, readSource, profile, claims }) {
+export function qualifyNativeHaskell({ model, symbols, inventory, readSource, profile: reviewed, claims }) {
   const fail = (reason) => { throw new Error(`Native Haskell usage qualification: ${reason}`) }
+  const profile = digestsFor(reviewed, digest(readSource('.tool-versions') ?? ''))
   if (profile.schemaVersion !== 1 || profile.repository !== model.repo || !COMMIT.test(profile.revision) || !COMMIT.test(model.revision)) fail('repository differs from its reviewed profile, or a revision is not a full commit id')
   const inputs = inventory.filter((path) => /^(?:src|internal|cbits)\//.test(path)
     || /^(?:\.tool-versions|cabal\.project|[^/]+\.cabal)$/.test(path))
