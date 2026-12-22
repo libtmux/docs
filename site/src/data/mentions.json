@@ -1885,6 +1885,13 @@
   },
   {
    "port": "cxx",
+   "symbol": "libtmux::CommandFailure",
+   "page": "/cxx/latest/topics/waiting-and-retry/",
+   "title": "Waiting and retrying",
+   "section": "topics"
+  },
+  {
+   "port": "cxx",
    "symbol": "libtmux::CommandOperation::wait_until",
    "page": "/cxx/latest/topics/waiting-and-retry/",
    "title": "Waiting and retrying",
@@ -2249,6 +2256,13 @@
   },
   {
    "port": "cxx",
+   "symbol": "libtmux::Pane::wait_for_text",
+   "page": "/cxx/latest/topics/waiting-and-retry/",
+   "title": "Waiting and retrying",
+   "section": "topics"
+  },
+  {
+   "port": "cxx",
    "symbol": "libtmux::Pane::window",
    "page": "/cxx/latest/topics/traversal/",
    "title": "Traversal",
@@ -2389,6 +2403,13 @@
   },
   {
    "port": "cxx",
+   "symbol": "libtmux::Server::kill_on_exit",
+   "page": "/cxx/latest/topics/context-managers/",
+   "title": "Ownership and cleanup",
+   "section": "topics"
+  },
+  {
+   "port": "cxx",
    "symbol": "libtmux::Server::options",
    "page": "/cxx/latest/topics/options-and-hooks/",
    "title": "Options and hooks",
@@ -2452,7 +2473,21 @@
   },
   {
    "port": "cxx",
+   "symbol": "libtmux::Server::try_submit",
+   "page": "/cxx/latest/topics/waiting-and-retry/",
+   "title": "Waiting and retrying",
+   "section": "topics"
+  },
+  {
+   "port": "cxx",
    "symbol": "libtmux::Server::wait_for",
+   "page": "/cxx/latest/topics/waiting-and-retry/",
+   "title": "Waiting and retrying",
+   "section": "topics"
+  },
+  {
+   "port": "cxx",
+   "symbol": "libtmux::Server::wait_for_text",
    "page": "/cxx/latest/topics/waiting-and-retry/",
    "title": "Waiting and retrying",
    "section": "topics"
@@ -2483,6 +2518,27 @@
    "symbol": "libtmux::ServerEnvironment::unset",
    "page": "/cxx/latest/topics/environment/",
    "title": "Environment",
+   "section": "topics"
+  },
+  {
+   "port": "cxx",
+   "symbol": "libtmux::ServerGuard",
+   "page": "/cxx/latest/topics/context-managers/",
+   "title": "Ownership and cleanup",
+   "section": "topics"
+  },
+  {
+   "port": "cxx",
+   "symbol": "libtmux::ServerGuard::kill_now",
+   "page": "/cxx/latest/topics/context-managers/",
+   "title": "Ownership and cleanup",
+   "section": "topics"
+  },
+  {
+   "port": "cxx",
+   "symbol": "libtmux::ServerGuard::release",
+   "page": "/cxx/latest/topics/context-managers/",
+   "title": "Ownership and cleanup",
    "section": "topics"
   },
   {
@@ -2631,6 +2687,27 @@
    "page": "/cxx/latest/workspace/internals/examples/",
    "title": "C++ workspace builder examples",
    "section": "ports"
+  },
+  {
+   "port": "cxx",
+   "symbol": "libtmux::WaitHooks::sent",
+   "page": "/cxx/latest/topics/waiting-and-retry/",
+   "title": "Waiting and retrying",
+   "section": "topics"
+  },
+  {
+   "port": "cxx",
+   "symbol": "libtmux::WaitOptions::timeout",
+   "page": "/cxx/latest/topics/waiting-and-retry/",
+   "title": "Waiting and retrying",
+   "section": "topics"
+  },
+  {
+   "port": "cxx",
+   "symbol": "libtmux::WaitResult",
+   "page": "/cxx/latest/topics/waiting-and-retry/",
+   "title": "Waiting and retrying",
+   "section": "topics"
   },
   {
    "port": "cxx",
