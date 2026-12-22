@@ -67,14 +67,15 @@ it('keeps selection across modes, reveals collapsed ancestry, and switches to an
   expect(nav.dataset.symbol).toBe('create')
 })
 
-it('follows visible manual sections on scroll without changing the URL', async () => {
-  win = new Window({ url: 'https://libtmux.org/en/tmux/latest/manual/#clients' })
+/** The tmux manual with three sections at fixed places on a page 3000 px high, its sidebar in step with the URL. */
+async function manual(hash: string) {
+  win = new Window({ url: `https://libtmux.org/en/tmux/latest/manual/#${hash}` })
   for (const [name, value] of Object.entries({ window: win, document: win.document, location: win.location, CustomEvent: win.CustomEvent })) vi.stubGlobal(name, value)
   const json: ApiTreeJson = { port: 'tmux', buckets: [{ id: 'manual', label: 'Commands', count: 3, slug: null, children: [], types:
     ['clients', 'options', 'last'].map((id) => ({ id, name: id, slug: '', m: 0, kind: 'section' })),
   }], members: {}, hrefs: { clients: '/en/tmux/latest/manual/#clients', options: '/en/tmux/latest/manual/#options', last: '/en/tmux/latest/manual/#last' } }
   vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => json })))
-  win.document.body.innerHTML = '<div class="api-nav" data-base="/en/tmux/latest/manual/" data-src="/manual/tree.json" data-presentation="outline" data-symbol="clients"><ul class="api-nav__tree" role="tree"></ul></div><h2 id="clients">Clients</h2><h2 id="options">Options</h2><h2 id="last">Last</h2>'
+  win.document.body.innerHTML = `<div class="api-nav" data-base="/en/tmux/latest/manual/" data-src="/manual/tree.json" data-presentation="outline" data-symbol="${hash}"><ul class="api-nav__tree" role="tree"></ul></div><h2 id="clients">Clients</h2><h2 id="options">Options</h2><h2 id="last">Last</h2>`
   Object.defineProperty(win.document.documentElement, 'scrollHeight', { value: 3000 })
   for (const [id, top] of [['clients', 100], ['options', 1200], ['last', 2900]] as const) {
     const element = win.document.getElementById(id)!
@@ -88,19 +89,50 @@ it('follows visible manual sections on scroll without changing the URL', async (
   initApiTree()
   await arrived
   await win.happyDOM.whenAsyncComplete()
-  const scrolled = new Promise((resolve) => nav.addEventListener('api-sidebar:change', resolve, { once: true }))
-  win.scrollTo({ top: 1250 })
-  win.dispatchEvent(new win.Event('scroll'))
-  await scrolled
-  expect(nav.getAttribute('data-symbol')).toBe('options')
+  /** Scroll there, and expect the sidebar to select `id`. Each step names another section than the one before. */
+  return { nav, async reads(id: string, top: number) {
+    expect(nav.getAttribute('data-symbol')).not.toBe(id)
+    win.scrollTo({ top })
+    win.dispatchEvent(new win.Event('scroll'))
+    await vi.waitFor(() => expect(nav.getAttribute('data-symbol')).toBe(id))
+  } }
+}
+
+it('follows visible manual sections on scroll without changing the URL', async () => {
+  const { nav, reads } = await manual('clients')
+  await reads('options', 1250)
   expect(nav.querySelector('[aria-current="page"]')?.getAttribute('href')).toBe('/en/tmux/latest/manual/#options')
   expect(win.location.hash).toBe('#clients')
   // At the end of the page the last section is the one being read, though its heading is still below the top.
-  const bottom = new Promise((resolve) => nav.addEventListener('api-sidebar:change', resolve, { once: true }))
-  win.scrollTo({ top: 3000 - win.innerHeight })
-  win.dispatchEvent(new win.Event('scroll'))
-  await bottom
-  expect(nav.getAttribute('data-symbol')).toBe('last')
+  await reads('last', 3000 - win.innerHeight)
+})
+
+it('counts the section a link names as read from where the link leaves it', async () => {
+  const { reads } = await manual('options')
+  win.document.documentElement.style.scrollPaddingTop = '72px'
+  win.document.getElementById('options')!.setAttribute('style', 'scroll-margin-top: 72px')
+  await reads('clients', 0)
+  await reads('options', 1200 - 144)
+  await reads('clients', 1200 - 160)
+  // A header control with focus clears the page's scroll padding.
+  win.document.documentElement.style.scrollPaddingTop = '0px'
+  await reads('options', 1200 - 144)
+})
+
+it('keeps the section a link names where the page ends before the link can scroll it up', async () => {
+  const { reads } = await manual('options')
+  // The page's end shows the named heading below the header, where its link leaves it or lower, then above it.
+  win.document.documentElement.style.scrollPaddingTop = '72px'
+  win.document.getElementById('options')!.setAttribute('style', 'scroll-margin-top: 72px')
+  await reads('clients', 0)
+  Object.defineProperty(win, 'innerHeight', { value: 3000 - (1200 - 144) })
+  await reads('options', 1200 - 144)
+  Object.defineProperty(win, 'innerHeight', { value: 800 })
+  await reads('clients', 0)
+  Object.defineProperty(win, 'innerHeight', { value: 2200 })
+  await reads('options', 800)
+  Object.defineProperty(win, 'innerHeight', { value: 1500 })
+  await reads('last', 1500)
 })
 
 /** A sidebar mounted as the reference pages do, with the owner picker and Up that Outline shares. */
