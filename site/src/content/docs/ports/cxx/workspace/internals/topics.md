@@ -29,9 +29,11 @@ the shell's history configuration.
 
 ## Build ordering
 
-Open the core server handle after its tmux socket exists. A handle opened
-before daemon startup can become stale when the builder creates the first
-session. The consumer tests use a running isolated fixture before connecting.
+Open an ordinary server handle after its tmux socket exists. A handle opened
+earlier never starts the server, and it stays unusable once the server runs. A
+`startable_at_socket_name` or `startable_at_socket_path` handle starts an absent
+server when the builder creates the session. The consumer tests use a running
+isolated fixture before connecting.
 
 The builder creates all described windows and panes before delivering pane
 commands. It addresses panes by their actual IDs, so a configured
@@ -44,13 +46,19 @@ exist.
 
 ## Failure effects
 
-The requested session must be new. A failure returns `BuildError` with a
-window position and diagnostic reason. Operations completed before the failure
-remain in tmux; there is no rollback or attached partial-session handle in the
-error. Inspect the dedicated server before retrying or removing a session.
+`build` needs a new session name; it leaves an existing session with that name
+unchanged and fails. A failure returns `BuildError` with a window position and
+diagnostic reason, and `build` kills the session it created. If that kill
+fails, the reason says so. Server-wide options that the build had already set
+stay set. A callback can keep the unfinished session by returning a `BuildStop`
+with `retain` set.
+
+`append` adds windows to a session you pass. After a failure, that session keeps
+the new windows and the settings already applied. `BuildError::retained_windows`
+holds the IDs of the new windows.
 
 The parser has its own `ParseError`, with a path through the YAML document.
 Keep parsing errors separate from tmux failures when reporting a problem to
 someone editing the workspace file.
 
-[Build and command contracts](https://github.com/libtmux/libtmux-cxx/blob/c7f1146d2ebd7a8323d9f9814517dc3cdf86b4ee/examples/workspace/include/libtmux_consumers/workspace.hpp); [Parsing contract](https://github.com/libtmux/libtmux-cxx/blob/c7f1146d2ebd7a8323d9f9814517dc3cdf86b4ee/examples/workspace/include/libtmux_consumers/tmuxp.hpp).
+[Build and command contracts](https://github.com/libtmux/libtmux-cxx/blob/c24483697c34613dfd66ddb390aabdca12366807/examples/workspace/include/libtmux_consumers/workspace.hpp); [Parsing contract](https://github.com/libtmux/libtmux-cxx/blob/c24483697c34613dfd66ddb390aabdca12366807/examples/workspace/include/libtmux_consumers/tmuxp.hpp).

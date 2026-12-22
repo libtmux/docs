@@ -2431,6 +2431,27 @@
   },
   {
    "port": "cxx",
+   "symbol": "libtmux::Server::startable_at_socket_name",
+   "page": "/cxx/latest/workspace/internals/guides/",
+   "title": "Develop the C++ workspace consumer",
+   "section": "ports"
+  },
+  {
+   "port": "cxx",
+   "symbol": "libtmux::Server::startable_at_socket_name",
+   "page": "/cxx/latest/workspace/internals/topics/",
+   "title": "C++ workspace builder behavior",
+   "section": "ports"
+  },
+  {
+   "port": "cxx",
+   "symbol": "libtmux::Server::startable_at_socket_path",
+   "page": "/cxx/latest/workspace/internals/topics/",
+   "title": "C++ workspace builder behavior",
+   "section": "ports"
+  },
+  {
+   "port": "cxx",
    "symbol": "libtmux::Server::wait_for",
    "page": "/cxx/latest/topics/waiting-and-retry/",
    "title": "Waiting and retrying",
@@ -2690,6 +2711,27 @@
   },
   {
    "port": "cxx",
+   "symbol": "libtmux::workspace::append",
+   "page": "/cxx/latest/workspace/internals/",
+   "title": "C++ workspace internals",
+   "section": "ports"
+  },
+  {
+   "port": "cxx",
+   "symbol": "libtmux::workspace::append",
+   "page": "/cxx/latest/workspace/internals/topics/",
+   "title": "C++ workspace builder behavior",
+   "section": "ports"
+  },
+  {
+   "port": "cxx",
+   "symbol": "libtmux::workspace::append",
+   "page": "/cxx/latest/workspace/reference/",
+   "title": "C++ workspace builder API",
+   "section": "ports"
+  },
+  {
+   "port": "cxx",
    "symbol": "libtmux::workspace::build",
    "page": "/cxx/latest/examples/attach-and-send-keys/",
    "title": "Attach and send keys",
@@ -2735,6 +2777,27 @@
    "symbol": "libtmux::workspace::BuildError",
    "page": "/cxx/latest/workspace/reference/",
    "title": "C++ workspace builder API",
+   "section": "ports"
+  },
+  {
+   "port": "cxx",
+   "symbol": "libtmux::workspace::BuildError::retained_windows",
+   "page": "/cxx/latest/workspace/internals/topics/",
+   "title": "C++ workspace builder behavior",
+   "section": "ports"
+  },
+  {
+   "port": "cxx",
+   "symbol": "libtmux::workspace::BuildStop",
+   "page": "/cxx/latest/workspace/internals/topics/",
+   "title": "C++ workspace builder behavior",
+   "section": "ports"
+  },
+  {
+   "port": "cxx",
+   "symbol": "libtmux::workspace::BuildStop::retain",
+   "page": "/cxx/latest/workspace/internals/topics/",
+   "title": "C++ workspace builder behavior",
    "section": "ports"
   },
   {
@@ -2826,6 +2889,13 @@
    "symbol": "libtmux::workspace::ParseError",
    "page": "/cxx/latest/workspace/internals/topics/",
    "title": "C++ workspace builder behavior",
+   "section": "ports"
+  },
+  {
+   "port": "cxx",
+   "symbol": "libtmux::workspace::ParseError::unsupported_key",
+   "page": "/cxx/latest/workspace/reference/",
+   "title": "C++ workspace builder API",
    "section": "ports"
   },
   {
