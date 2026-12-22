@@ -4,6 +4,8 @@ import { join } from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { gzipSync } from 'node:zlib'
 import { afterEach, describe, expect, it } from 'vitest'
+import lean from '../src/data/api/lean.json'
+import { LEAN_EXPORTER, LEAN_REVISION } from '../src/lib/lean-revisions'
 import { API_MODEL_PORTS, PORTS } from '../src/lib/ports'
 import { CLOUDFRONT_LIMIT, excluded, expectLargeJsonGzipped, recordedCommands, recordingAws, writeSized } from './aws-uploads'
 
@@ -458,7 +460,6 @@ describe('port publisher contract', () => {
     const builder = readFileSync(new URL('../../.github/workflows/port-docs.yml', import.meta.url), 'utf8')
     for (const workflow of [builder, testWorkflow]) {
       expect(workflow).toContain('libtmux/libtmux-lean')
-      expect(workflow).toContain('leanprover/lean4:v4.36.0')
       expect(workflow).toMatch(/leanprover\/lean-action@[a-f0-9]{40}/)
       expect(workflow).toContain('LIBTMUX_DOCS_LEAN_EXPORTER_SHA')
       expect(workflow).toContain('LIBTMUX_DOCS_CHECKOUT_LEAN_EXPORTER')
@@ -471,6 +472,43 @@ describe('port publisher contract', () => {
     expect(testWorkflow).toContain('ref: ${{ steps.lean-revisions.outputs.exporter }}')
     expect(testWorkflow.indexOf('lean --run scripts/Reference.lean')).toBeLessThan(testWorkflow.indexOf('node scripts/stage-port-docs.mjs --from-source'))
     expect(testWorkflow).not.toMatch(/LIBTMUX_DOCS_SKIP_NATIVE_MODEL_PORTS:.*\blean\b/)
+  })
+
+  const reviewedLean = `leanprover/lean4:v${lean.nativeProvenance.exporter.compiler}`
+  const leanPortStep = ['port-docs.yml', 'Check the selected Lean toolchain and exporter', 'port', 'docs-generator'] as const
+  const leanIntegratedStep = ['test.yml', 'Check Lean inputs before installing the toolchain', '.port-sources/lean', '.port-sources/lean-exporter'] as const
+
+  /** Run the step itself on two checkouts. `git` answers only for the exporter's commit, `checkedOut`. */
+  const acceptsLean = ([file, step, library, exporter]: typeof leanPortStep | typeof leanIntegratedStep, selected: string, exported: string, checkedOut = LEAN_EXPORTER) => {
+    const workflow = readFileSync(new URL(`../../.github/workflows/${file}`, import.meta.url), 'utf8')
+    const directory = mkdtempSync(join(tmpdir(), 'libtmux-lean-toolchain-'))
+    try {
+      for (const [checkout, toolchain] of [[library, selected], [exporter, exported]] as const) {
+        mkdirSync(join(directory, checkout), { recursive: true })
+        writeFileSync(join(directory, checkout, 'lean-toolchain'), `${toolchain}\n`)
+      }
+      const git = `git() { test "$*" = "-C ${exporter} rev-parse HEAD" && echo "$CHECKED_OUT"; }`
+      const result = spawnSync('bash', ['-e', '-c', `${git}\n${stepBody(workflow, step)}`], {
+        cwd: directory, encoding: 'utf8', timeout: 5000,
+        env: { PATH: process.env.PATH, EXPORTER: LEAN_EXPORTER, CHECKED_OUT: checkedOut, GITHUB_WORKSPACE: directory, GITHUB_ENV: join(directory, 'env') },
+      })
+      expect(result.error, result.stderr).toBeUndefined()
+      return result.status === 0
+    } finally { rmSync(directory, { recursive: true, force: true }) }
+  }
+
+  it.each([['port build', leanPortStep], ['integrated build', leanIntegratedStep]])('starts the Lean %s only on the compiler that made the committed reference', (_name, step) => {
+    expect(acceptsLean(step, reviewedLean, reviewedLean)).toBe(true)
+    // The compiler of the previous pin, a candidate of the reviewed one and a nightly are all unreviewed.
+    for (const other of ['leanprover/lean4:v4.36.0', `${reviewedLean}-rc1`, 'leanprover/lean4:nightly-2026-12-20']) {
+      expect(acceptsLean(step, other, other), other).toBe(false)
+      expect(acceptsLean(step, reviewedLean, other), `exporter on ${other}`).toBe(false)
+    }
+  })
+
+  it('starts the Lean port build only with the reviewed exporter, whatever its toolchain', () => {
+    // The library's own commit has the same toolchain, so only the revision tells the two checkouts apart.
+    for (const other of [LEAN_REVISION, '']) expect(acceptsLean(leanPortStep, reviewedLean, reviewedLean, other), other).toBe(false)
   })
 
   it('stages every source-bound native guide before the publication audit checks backlinks', () => {

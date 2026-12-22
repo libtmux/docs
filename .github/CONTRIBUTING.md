@@ -973,7 +973,7 @@ through `Tmux`, `Tmux.Pure`, `Tmux.Control` and `Tmux.Proofs`. A change
 to the exporter alone leaves the reader's Git dependency unchanged.
 
 Start in this repository after [setup](#setup). Use Linux with Git,
-[Elan](https://lean-lang.org/install/) and Lean 4.36.0. Open a fresh
+[Elan](https://lean-lang.org/install/) and Lean 4.37.0. Open a fresh
 shell with no selected port. To avoid moving a checkout in use, create
 two disposable checkouts. Review the pins before executing their code.
 
