@@ -7060,7 +7060,8 @@
         "respawnPane",
         "selectPane",
         "selectWindow",
-        "swapPane"
+        "swapPane",
+        "displayPopup"
       ],
       "kind": "builds",
       "why": "These functions return typed command values. Connection operations submit them.",
@@ -7159,6 +7160,12 @@
           "at": "Tmux/Command.lean",
           "has": [
             "def swapPane ("
+          ]
+        },
+        {
+          "at": "Tmux/Command.lean",
+          "has": [
+            "def displayPopup ("
           ]
         }
       ]
@@ -7427,12 +7434,175 @@
         "links"
       ],
       "kind": "values",
+      "why": "The function builds a predicate that counts window placements.",
+      "evidence": [
+        {
+          "at": "Tmux/Query/Predicate.lean",
+          "has": [
+            "def links (q : Quantifier) (active : Bool) : WindowPred"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "owner": "WindowAtom",
+      "names": [
+        "links"
+      ],
+      "kind": "values",
       "why": "The constructor counts placements in a window predicate.",
       "evidence": [
         {
-          "at": "Tmux/Query/Predicate.lean:244",
+          "at": "Tmux/Query/Predicate.lean",
+          "has": [
+            "inductive WindowAtom where"
+          ]
+        },
+        {
+          "at": "Tmux/Query/Predicate.lean:323",
           "has": [
             "| links (quantifier : Quantifier) (active : Bool)"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "owner": "Control",
+      "names": [
+        "waitForText"
+      ],
+      "kind": "other-command",
+      "why": "Polls joined pane captures for a substring. No named wait channel is involved.",
+      "evidence": [
+        {
+          "at": "Tmux/Control.lean",
+          "has": [
+            "captureArgs pane.id.render { joinWrapped := true }"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "owner": "NativeFeature",
+      "names": [
+        "clearHistoryHyperlink",
+        "copyModeDiscard",
+        "copyModeKey",
+        "copyModeScroll",
+        "displayPopupFlags",
+        "newWindowEmpty",
+        "respawnPaneEmpty",
+        "respawnWindowEmpty",
+        "sendKeysFlags",
+        "switchClientOverlay",
+        "waitForOptions"
+      ],
+      "kind": "values",
+      "why": "These constructors name the native feature that a release refuses.",
+      "evidence": [
+        {
+          "at": "Tmux/Error.lean",
+          "has": [
+            "inductive NativeFeature where"
+          ]
+        },
+        {
+          "at": "Tmux/Error.lean",
+          "has": [
+            "| clearHistoryHyperlink"
+          ]
+        },
+        {
+          "at": "Tmux/Error.lean",
+          "has": [
+            "| copyModeDiscard"
+          ]
+        },
+        {
+          "at": "Tmux/Error.lean",
+          "has": [
+            "| copyModeKey"
+          ]
+        },
+        {
+          "at": "Tmux/Error.lean",
+          "has": [
+            "| copyModeScroll"
+          ]
+        },
+        {
+          "at": "Tmux/Error.lean",
+          "has": [
+            "| displayPopupFlags"
+          ]
+        },
+        {
+          "at": "Tmux/Error.lean",
+          "has": [
+            "| newWindowEmpty"
+          ]
+        },
+        {
+          "at": "Tmux/Error.lean",
+          "has": [
+            "| respawnPaneEmpty"
+          ]
+        },
+        {
+          "at": "Tmux/Error.lean",
+          "has": [
+            "| respawnWindowEmpty"
+          ]
+        },
+        {
+          "at": "Tmux/Error.lean",
+          "has": [
+            "| sendKeysFlags"
+          ]
+        },
+        {
+          "at": "Tmux/Error.lean",
+          "has": [
+            "| switchClientOverlay"
+          ]
+        },
+        {
+          "at": "Tmux/Error.lean",
+          "has": [
+            "| waitForOptions"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "owner": "Notification",
+      "names": [
+        "unlinkedWindowClose",
+        "windowClose"
+      ],
+      "kind": "values",
+      "why": "These constructors report a closed window to a control client.",
+      "evidence": [
+        {
+          "at": "Tmux/Control/Protocol.lean",
+          "has": [
+            "inductive Notification where"
+          ]
+        },
+        {
+          "at": "Tmux/Control/Protocol.lean",
+          "has": [
+            "| unlinkedWindowClose (window : WindowId)"
+          ]
+        },
+        {
+          "at": "Tmux/Control/Protocol.lean",
+          "has": [
+            "| windowClose (window : WindowId)"
           ]
         }
       ]

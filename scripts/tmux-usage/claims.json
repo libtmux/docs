@@ -79318,7 +79318,7 @@
           "at": "Tmux/Operations.lean",
           "in": "Tmux.Connection.moveWindow",
           "has": [
-            "changeLink c (← budget options) link (some"
+            "changeLink c (← budget request) link (some"
           ]
         },
         {
@@ -79346,7 +79346,7 @@
           "at": "Tmux/Operations.lean",
           "in": "Tmux.Connection.moveWindow",
           "has": [
-            "changeLink c (← budget options) link (some"
+            "changeLink c (← budget request) link (some"
           ]
         },
         {
@@ -79368,7 +79368,7 @@
           "at": "Tmux/Operations.lean",
           "in": "Tmux.Connection.unlinkWindow",
           "has": [
-            "changeLink c (← budget options) link none"
+            "changeLink c (← budget request) link none"
           ]
         },
         {
@@ -79396,7 +79396,7 @@
           "at": "Tmux/Operations.lean",
           "in": "Tmux.Connection.unlinkWindow",
           "has": [
-            "changeLink c (← budget options) link none"
+            "changeLink c (← budget request) link none"
           ]
         },
         {
@@ -79417,19 +79417,19 @@
           "at": "Tmux/Connection.lean",
           "in": "Tmux.Connection.snapshot",
           "has": [
-            "complete c (← budget options)"
+            "complete c (← budget request)"
           ]
         },
         {
           "at": "Tmux/Connection.lean",
           "has": [
-            "listing c b Format.sessions"
+            "Format.sessions.command,"
           ]
         },
         {
           "at": "Tmux/Connection.lean",
           "has": [
-            "execute c b #[schema.command]"
+            "let bytes ← execute c b items false"
           ]
         },
         {
@@ -79456,13 +79456,13 @@
         {
           "at": "Tmux/Connection.lean",
           "has": [
-            "listing c b Format.sessions"
+            "Format.sessions.command,"
           ]
         },
         {
           "at": "Tmux/Connection.lean",
           "has": [
-            "execute c b #[schema.command]"
+            "let bytes ← execute c b items false"
           ]
         },
         {
@@ -79483,25 +79483,26 @@
           "at": "Tmux/Connection.lean",
           "in": "Tmux.Query.fetch",
           "has": [
-            "c.fetch query options"
+            "c.fetch query request"
           ]
         },
         {
           "at": "Tmux/Connection.lean",
           "has": [
-            "request.evaluate (← complete c b)"
+            "query.evaluate (← complete c b)"
+          ],
+          "within": "fetch"
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "has": [
+            "Format.sessions.command,"
           ]
         },
         {
           "at": "Tmux/Connection.lean",
           "has": [
-            "listing c b Format.sessions"
-          ]
-        },
-        {
-          "at": "Tmux/Connection.lean",
-          "has": [
-            "execute c b #[schema.command]"
+            "let bytes ← execute c b items false"
           ]
         },
         {
@@ -79517,13 +79518,19 @@
       "symbol": "Tmux.Control.nextSnapshot",
       "command": "list-sessions",
       "scope": null,
-      "when": "after a change on a snapshot attachment",
+      "when": "on the first call, then after a change",
       "evidence": [
         {
           "at": "Tmux/Control.lean",
           "in": "Tmux.Control.nextSnapshot",
           "has": [
             "c.snapshotWithBudget b"
+          ]
+        },
+        {
+          "at": "Tmux/Control/Channel.lean",
+          "has": [
+            "dirty : Bool := true"
           ]
         },
         {
@@ -79557,7 +79564,7 @@
           "at": "Tmux/Connection.lean",
           "in": "Tmux.Connection.project",
           "has": [
-            "listing c (← budget options) schema"
+            "listing c (← budget request) schema"
           ]
         },
         {
@@ -79584,19 +79591,19 @@
           "at": "Tmux/Connection.lean",
           "in": "Tmux.Connection.snapshot",
           "has": [
-            "complete c (← budget options)"
+            "complete c (← budget request)"
           ]
         },
         {
           "at": "Tmux/Connection.lean",
           "has": [
-            "listing c b Format.clients"
+            "Format.clients.command,"
           ]
         },
         {
           "at": "Tmux/Connection.lean",
           "has": [
-            "execute c b #[schema.command]"
+            "let bytes ← execute c b items false"
           ]
         },
         {
@@ -79623,13 +79630,13 @@
         {
           "at": "Tmux/Connection.lean",
           "has": [
-            "listing c b Format.clients"
+            "Format.clients.command,"
           ]
         },
         {
           "at": "Tmux/Connection.lean",
           "has": [
-            "execute c b #[schema.command]"
+            "let bytes ← execute c b items false"
           ]
         },
         {
@@ -79650,25 +79657,26 @@
           "at": "Tmux/Connection.lean",
           "in": "Tmux.Query.fetch",
           "has": [
-            "c.fetch query options"
+            "c.fetch query request"
           ]
         },
         {
           "at": "Tmux/Connection.lean",
           "has": [
-            "request.evaluate (← complete c b)"
+            "query.evaluate (← complete c b)"
+          ],
+          "within": "fetch"
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "has": [
+            "Format.clients.command,"
           ]
         },
         {
           "at": "Tmux/Connection.lean",
           "has": [
-            "listing c b Format.clients"
-          ]
-        },
-        {
-          "at": "Tmux/Connection.lean",
-          "has": [
-            "execute c b #[schema.command]"
+            "let bytes ← execute c b items false"
           ]
         },
         {
@@ -79684,13 +79692,19 @@
       "symbol": "Tmux.Control.nextSnapshot",
       "command": "list-clients",
       "scope": null,
-      "when": "after a change on a snapshot attachment",
+      "when": "on the first call, then after a change",
       "evidence": [
         {
           "at": "Tmux/Control.lean",
           "in": "Tmux.Control.nextSnapshot",
           "has": [
             "c.snapshotWithBudget b"
+          ]
+        },
+        {
+          "at": "Tmux/Control/Channel.lean",
+          "has": [
+            "dirty : Bool := true"
           ]
         },
         {
@@ -79724,7 +79738,7 @@
           "at": "Tmux/Connection.lean",
           "in": "Tmux.Connection.project",
           "has": [
-            "listing c (← budget options) schema"
+            "listing c (← budget request) schema"
           ]
         },
         {
@@ -79751,19 +79765,19 @@
           "at": "Tmux/Connection.lean",
           "in": "Tmux.Connection.snapshot",
           "has": [
-            "complete c (← budget options)"
+            "complete c (← budget request)"
           ]
         },
         {
           "at": "Tmux/Connection.lean",
           "has": [
-            "listing c b Format.panes"
+            "Format.panes.command,"
           ]
         },
         {
           "at": "Tmux/Connection.lean",
           "has": [
-            "execute c b #[schema.command]"
+            "let bytes ← execute c b items false"
           ]
         },
         {
@@ -79790,13 +79804,13 @@
         {
           "at": "Tmux/Connection.lean",
           "has": [
-            "listing c b Format.panes"
+            "Format.panes.command,"
           ]
         },
         {
           "at": "Tmux/Connection.lean",
           "has": [
-            "execute c b #[schema.command]"
+            "let bytes ← execute c b items false"
           ]
         },
         {
@@ -79817,25 +79831,26 @@
           "at": "Tmux/Connection.lean",
           "in": "Tmux.Query.fetch",
           "has": [
-            "c.fetch query options"
+            "c.fetch query request"
           ]
         },
         {
           "at": "Tmux/Connection.lean",
           "has": [
-            "request.evaluate (← complete c b)"
+            "query.evaluate (← complete c b)"
+          ],
+          "within": "fetch"
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "has": [
+            "Format.panes.command,"
           ]
         },
         {
           "at": "Tmux/Connection.lean",
           "has": [
-            "listing c b Format.panes"
-          ]
-        },
-        {
-          "at": "Tmux/Connection.lean",
-          "has": [
-            "execute c b #[schema.command]"
+            "let bytes ← execute c b items false"
           ]
         },
         {
@@ -79851,13 +79866,19 @@
       "symbol": "Tmux.Control.nextSnapshot",
       "command": "list-panes",
       "scope": "server",
-      "when": "after a change on a snapshot attachment",
+      "when": "on the first call, then after a change",
       "evidence": [
         {
           "at": "Tmux/Control.lean",
           "in": "Tmux.Control.nextSnapshot",
           "has": [
             "c.snapshotWithBudget b"
+          ]
+        },
+        {
+          "at": "Tmux/Control/Channel.lean",
+          "has": [
+            "dirty : Bool := true"
           ]
         },
         {
@@ -79891,7 +79912,7 @@
           "at": "Tmux/Connection.lean",
           "in": "Tmux.Connection.project",
           "has": [
-            "listing c (← budget options) schema"
+            "listing c (← budget request) schema"
           ]
         },
         {
@@ -79918,19 +79939,19 @@
           "at": "Tmux/Connection.lean",
           "in": "Tmux.Connection.snapshot",
           "has": [
-            "complete c (← budget options)"
+            "complete c (← budget request)"
           ]
         },
         {
           "at": "Tmux/Connection.lean",
           "has": [
-            "listing c b Format.windows"
+            "Format.windows.command,"
           ]
         },
         {
           "at": "Tmux/Connection.lean",
           "has": [
-            "execute c b #[schema.command]"
+            "let bytes ← execute c b items false"
           ]
         },
         {
@@ -79957,13 +79978,13 @@
         {
           "at": "Tmux/Connection.lean",
           "has": [
-            "listing c b Format.windows"
+            "Format.windows.command,"
           ]
         },
         {
           "at": "Tmux/Connection.lean",
           "has": [
-            "execute c b #[schema.command]"
+            "let bytes ← execute c b items false"
           ]
         },
         {
@@ -79984,25 +80005,26 @@
           "at": "Tmux/Connection.lean",
           "in": "Tmux.Query.fetch",
           "has": [
-            "c.fetch query options"
+            "c.fetch query request"
           ]
         },
         {
           "at": "Tmux/Connection.lean",
           "has": [
-            "request.evaluate (← complete c b)"
+            "query.evaluate (← complete c b)"
+          ],
+          "within": "fetch"
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "has": [
+            "Format.windows.command,"
           ]
         },
         {
           "at": "Tmux/Connection.lean",
           "has": [
-            "listing c b Format.windows"
-          ]
-        },
-        {
-          "at": "Tmux/Connection.lean",
-          "has": [
-            "execute c b #[schema.command]"
+            "let bytes ← execute c b items false"
           ]
         },
         {
@@ -80018,13 +80040,19 @@
       "symbol": "Tmux.Control.nextSnapshot",
       "command": "list-windows",
       "scope": "server",
-      "when": "after a change on a snapshot attachment",
+      "when": "on the first call, then after a change",
       "evidence": [
         {
           "at": "Tmux/Control.lean",
           "in": "Tmux.Control.nextSnapshot",
           "has": [
             "c.snapshotWithBudget b"
+          ]
+        },
+        {
+          "at": "Tmux/Control/Channel.lean",
+          "has": [
+            "dirty : Bool := true"
           ]
         },
         {
@@ -80058,7 +80086,7 @@
           "at": "Tmux/Connection.lean",
           "in": "Tmux.Connection.project",
           "has": [
-            "listing c (← budget options) schema"
+            "listing c (← budget request) schema"
           ]
         },
         {
@@ -80085,7 +80113,7 @@
           "at": "Tmux/Capture.lean",
           "in": "Tmux.Connection.captureBytes",
           "has": [
-            "capture c (← budget options)"
+            "capture c (← budget request)"
           ]
         },
         {
@@ -80113,7 +80141,7 @@
           "at": "Tmux/Capture.lean",
           "in": "Tmux.Connection.captureBytes",
           "has": [
-            "capture c (← budget options)"
+            "capture c (← budget request)"
           ]
         },
         {
@@ -80141,7 +80169,7 @@
           "at": "Tmux/Capture.lean",
           "in": "Tmux.Connection.captureBytes",
           "has": [
-            "capture c (← budget options)"
+            "capture c (← budget request)"
           ]
         },
         {
@@ -80162,13 +80190,13 @@
           "at": "Tmux/Capture.lean",
           "in": "Tmux.Connection.captureText",
           "has": [
-            "c.captureBytes pane opts options"
+            "c.captureBytes pane opts request"
           ]
         },
         {
           "at": "Tmux/Capture.lean",
           "has": [
-            "capture c (← budget options)"
+            "capture c (← budget request)"
           ]
         },
         {
@@ -80196,13 +80224,13 @@
           "at": "Tmux/Capture.lean",
           "in": "Tmux.Connection.captureText",
           "has": [
-            "c.captureBytes pane opts options"
+            "c.captureBytes pane opts request"
           ]
         },
         {
           "at": "Tmux/Capture.lean",
           "has": [
-            "capture c (← budget options)"
+            "capture c (← budget request)"
           ]
         },
         {
@@ -80230,13 +80258,13 @@
           "at": "Tmux/Capture.lean",
           "in": "Tmux.Connection.captureText",
           "has": [
-            "c.captureBytes pane opts options"
+            "c.captureBytes pane opts request"
           ]
         },
         {
           "at": "Tmux/Capture.lean",
           "has": [
-            "capture c (← budget options)"
+            "capture c (← budget request)"
           ]
         },
         {
@@ -80424,7 +80452,7 @@
           "at": "Tmux/WindowLayout.lean",
           "in": "Tmux.Connection.windowLayout",
           "has": [
-            "readLayout c window (← budget options)"
+            "readLayout c window (← budget request)"
           ]
         },
         {
@@ -80482,7 +80510,7 @@
           "at": "Tmux/Control.lean",
           "in": "Tmux.Control.windowLayout",
           "has": [
-            "c.readLayout w (← budget options)"
+            "c.readLayout w (← budget request)"
           ]
         },
         {
@@ -80564,7 +80592,7 @@
         {
           "at": "Tmux/Control.lean",
           "has": [
-            "c.exchange b #[\"refresh-client\""
+            "c.dispatch b #[\"refresh-client\""
           ]
         }
       ]
@@ -80647,7 +80675,7 @@
         {
           "at": "Tmux/Control.lean",
           "has": [
-            "c.exchange b #[\"refresh-client\""
+            "c.dispatch b #[\"refresh-client\""
           ]
         }
       ]
@@ -81197,7 +81225,7 @@
           "at": "Tmux/Control.lean",
           "in": "Tmux.Control.snapshot",
           "has": [
-            "c.snapshotWithBudget (← budget options)"
+            "c.snapshotWithBudget (← budget request)"
           ]
         },
         {
@@ -81230,7 +81258,7 @@
           "at": "Tmux/Control.lean",
           "in": "Tmux.Control.snapshot",
           "has": [
-            "c.snapshotWithBudget (← budget options)"
+            "c.snapshotWithBudget (← budget request)"
           ]
         },
         {
@@ -81263,7 +81291,7 @@
           "at": "Tmux/Control.lean",
           "in": "Tmux.Control.snapshot",
           "has": [
-            "c.snapshotWithBudget (← budget options)"
+            "c.snapshotWithBudget (← budget request)"
           ]
         },
         {
@@ -81296,7 +81324,7 @@
           "at": "Tmux/Control.lean",
           "in": "Tmux.Control.snapshot",
           "has": [
-            "c.snapshotWithBudget (← budget options)"
+            "c.snapshotWithBudget (← budget request)"
           ]
         },
         {
@@ -81340,10 +81368,9 @@
         },
         {
           "at": "Tmux/Control.lean",
-          "span": 3,
+          "in": "Tmux.Control.createSession",
           "has": [
-            "private def submitRef",
-            "c.exchange b cmd.words cmd.effect target"
+            "let block ← c.exchange b cmd.words cmd.effect"
           ]
         }
       ]
@@ -81435,10 +81462,9 @@
         },
         {
           "at": "Tmux/Control.lean",
-          "span": 3,
+          "in": "Tmux.Control.newWindow",
           "has": [
-            "private def submitRef",
-            "c.exchange b cmd.words cmd.effect target"
+            "let block ← c.exchange b cmd.words cmd.effect"
           ]
         }
       ]
@@ -81552,6 +81578,13 @@
           "at": "Tmux/Control.lean",
           "in": "Tmux.Control.splitPane",
           "has": [
+            "c.submitRef b cmd (some pane.id.render)"
+          ]
+        },
+        {
+          "at": "Tmux/Control.lean",
+          "in": "Tmux.Control.splitPane",
+          "has": [
             "Command.splitPane pane.id opts"
           ]
         },
@@ -81559,14 +81592,6 @@
           "at": "Tmux/Command.lean",
           "has": [
             "#[\"split-window\","
-          ]
-        },
-        {
-          "at": "Tmux/Control.lean",
-          "span": 3,
-          "has": [
-            "private def submitRef",
-            "c.exchange b cmd.words cmd.effect target"
           ]
         }
       ]
@@ -81750,6 +81775,7 @@
       "symbol": "Tmux.Control.applyLayout",
       "command": "display-message",
       "scope": null,
+      "incidental": true,
       "evidence": [
         {
           "at": "Tmux/Control.lean",
@@ -81852,75 +81878,6 @@
           "at": "Tmux/Operations.lean",
           "has": [
             "let _ ← execute c b #[args] true targetId"
-          ]
-        }
-      ]
-    },
-    {
-      "port": "lean",
-      "symbol": "Tmux.Connection.getTypedOption",
-      "command": "show-options",
-      "scope": null,
-      "evidence": [
-        {
-          "at": "Tmux/Options.lean",
-          "in": "Tmux.Connection.getTypedOption",
-          "has": [
-            "c.getOption scope key.token inheritValue options"
-          ]
-        },
-        {
-          "at": "Tmux/Options.lean",
-          "has": [
-            "items.push (#[\"show-options\", \"-qv\"]"
-          ]
-        },
-        {
-          "at": "Tmux/Options.lean",
-          "has": [
-            "let answer ← execute c b items false id"
-          ]
-        }
-      ]
-    },
-    {
-      "port": "lean",
-      "symbol": "Tmux.Connection.getTypedOption",
-      "command": "show-hooks",
-      "scope": null,
-      "evidence": [
-        {
-          "at": "Tmux/Options.lean",
-          "in": "Tmux.Connection.getTypedOption",
-          "has": [
-            "c.getOption scope key.token inheritValue options"
-          ]
-        },
-        {
-          "at": "Tmux/Options.lean",
-          "has": [
-            "items.push #[\"show-hooks\", \"-g\", event]"
-          ]
-        }
-      ]
-    },
-    {
-      "port": "lean",
-      "symbol": "Tmux.Connection.getTypedOption",
-      "command": "display-message",
-      "scope": null,
-      "evidence": [
-        {
-          "at": "Tmux/Options.lean",
-          "in": "Tmux.Connection.getTypedOption",
-          "has": [
-            "c.getOption scope key.token inheritValue options"
-          ]
-        },
-        {
-          "at": "Tmux/Options.lean",
-          "has": [
-            "items.push (#[\"display-message\", \"-p\"] ++ target"
           ]
         }
       ]
@@ -82051,48 +82008,6 @@
     },
     {
       "port": "lean",
-      "symbol": "Tmux.Connection.setTypedOption",
-      "command": "set-option",
-      "scope": null,
-      "evidence": [
-        {
-          "at": "Tmux/Options.lean",
-          "in": "Tmux.Connection.setTypedOption",
-          "has": [
-            "c.setOption scope key.token value append options"
-          ]
-        },
-        {
-          "at": "Tmux/Options.lean",
-          "has": [
-            "execute c b #[#[\"set-option\"] ++ flags ++ mode"
-          ]
-        }
-      ]
-    },
-    {
-      "port": "lean",
-      "symbol": "Tmux.Connection.unsetTypedOption",
-      "command": "set-option",
-      "scope": null,
-      "evidence": [
-        {
-          "at": "Tmux/Options.lean",
-          "in": "Tmux.Connection.unsetTypedOption",
-          "has": [
-            "c.unsetOption scope key.token options"
-          ]
-        },
-        {
-          "at": "Tmux/Options.lean",
-          "has": [
-            "execute c b #[#[\"set-option\", \"-u\"] ++ flags"
-          ]
-        }
-      ]
-    },
-    {
-      "port": "lean",
       "symbol": "Tmux.Connection.switchClient",
       "command": "switch-client",
       "scope": null,
@@ -82117,12 +82032,13 @@
       "symbol": "Tmux.Connection.applyLayoutSource",
       "command": "list-panes",
       "scope": "window",
+      "incidental": true,
       "evidence": [
         {
           "at": "Tmux/WindowLayout.lean",
           "in": "Tmux.Connection.applyLayoutSource",
           "has": [
-            "c.applyLayout window desired options"
+            "c.applyLayout window desired request"
           ]
         },
         {
@@ -82149,7 +82065,7 @@
           "at": "Tmux/WindowLayout.lean",
           "in": "Tmux.Connection.applyLayoutSource",
           "has": [
-            "c.applyLayout window desired options"
+            "c.applyLayout window desired request"
           ]
         },
         {
@@ -82428,6 +82344,2209 @@
           "at": "Tmux/Command.lean",
           "has": [
             "let mut args := #[\"pipe-pane\", \"-t\", pane.render]"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "symbol": "Tmux.Connection.snapshot",
+      "command": "show-hooks",
+      "scope": null,
+      "incidental": true,
+      "evidence": [
+        {
+          "at": "Tmux/Connection.lean",
+          "in": "Tmux.Connection.snapshot",
+          "has": [
+            "complete c (← budget request)"
+          ]
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "has": [
+            "#[\"show-hooks\", \"-g\", \"after-display-message\"]"
+          ]
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "has": [
+            "let bytes ← execute c b items false"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "symbol": "Tmux.Connection.snapshot",
+      "command": "display-message",
+      "scope": null,
+      "incidental": true,
+      "evidence": [
+        {
+          "at": "Tmux/Connection.lean",
+          "in": "Tmux.Connection.snapshot",
+          "has": [
+            "complete c (← budget request)"
+          ]
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "has": [
+            "#[\"display-message\", \"-p\", s0]"
+          ]
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "has": [
+            "let bytes ← execute c b items false"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "symbol": "Tmux.Connection.fetch",
+      "command": "show-hooks",
+      "scope": null,
+      "incidental": true,
+      "evidence": [
+        {
+          "at": "Tmux/Connection.lean",
+          "in": "Tmux.Connection.fetch",
+          "has": [
+            "complete c b"
+          ]
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "has": [
+            "#[\"show-hooks\", \"-g\", \"after-display-message\"]"
+          ]
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "has": [
+            "let bytes ← execute c b items false"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "symbol": "Tmux.Connection.fetch",
+      "command": "display-message",
+      "scope": null,
+      "incidental": true,
+      "evidence": [
+        {
+          "at": "Tmux/Connection.lean",
+          "in": "Tmux.Connection.fetch",
+          "has": [
+            "complete c b"
+          ]
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "has": [
+            "#[\"display-message\", \"-p\", s0]"
+          ]
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "has": [
+            "let bytes ← execute c b items false"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "symbol": "Tmux.Query.fetch",
+      "command": "show-hooks",
+      "scope": null,
+      "incidental": true,
+      "evidence": [
+        {
+          "at": "Tmux/Connection.lean",
+          "in": "Tmux.Query.fetch",
+          "has": [
+            "c.fetch query request"
+          ]
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "has": [
+            "query.evaluate (← complete c b)"
+          ],
+          "within": "fetch"
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "has": [
+            "#[\"show-hooks\", \"-g\", \"after-display-message\"]"
+          ]
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "has": [
+            "let bytes ← execute c b items false"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "symbol": "Tmux.Query.fetch",
+      "command": "display-message",
+      "scope": null,
+      "incidental": true,
+      "evidence": [
+        {
+          "at": "Tmux/Connection.lean",
+          "in": "Tmux.Query.fetch",
+          "has": [
+            "c.fetch query request"
+          ]
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "has": [
+            "query.evaluate (← complete c b)"
+          ],
+          "within": "fetch"
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "has": [
+            "#[\"display-message\", \"-p\", s0]"
+          ]
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "has": [
+            "let bytes ← execute c b items false"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "symbol": "Tmux.Connection.ensureSession",
+      "command": "new-session",
+      "scope": null,
+      "when": "when no session has that name",
+      "evidence": [
+        {
+          "at": "Tmux/Connection.lean",
+          "in": "Tmux.Connection.ensureSession",
+          "has": [
+            "let ids ← submit c b cmd"
+          ]
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "in": "Tmux.Connection.ensureSession",
+          "has": [
+            "| .ok none =>"
+          ]
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "in": "Tmux.Connection.ensureSession",
+          "has": [
+            "Command.newSession opts"
+          ]
+        },
+        {
+          "at": "Tmux/Command.lean",
+          "has": [
+            "#[\"new-session\","
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "symbol": "Tmux.Connection.ensureSession",
+      "command": "list-sessions",
+      "scope": null,
+      "incidental": true,
+      "evidence": [
+        {
+          "at": "Tmux/Connection.lean",
+          "in": "Tmux.Connection.ensureSession",
+          "has": [
+            "let snap ← complete c b"
+          ]
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "has": [
+            "Format.sessions.command,"
+          ]
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "has": [
+            "let bytes ← execute c b items false"
+          ]
+        },
+        {
+          "at": "Tmux/Format.lean",
+          "has": [
+            ".sessions => #[\"list-sessions\""
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "symbol": "Tmux.Connection.ensureSession",
+      "command": "list-windows",
+      "scope": "server",
+      "incidental": true,
+      "evidence": [
+        {
+          "at": "Tmux/Connection.lean",
+          "in": "Tmux.Connection.ensureSession",
+          "has": [
+            "let snap ← complete c b"
+          ]
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "has": [
+            "Format.windows.command,"
+          ]
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "has": [
+            "let bytes ← execute c b items false"
+          ]
+        },
+        {
+          "at": "Tmux/Format.lean",
+          "has": [
+            ".windows => #[\"list-windows\""
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "symbol": "Tmux.Connection.ensureSession",
+      "command": "list-panes",
+      "scope": "server",
+      "incidental": true,
+      "evidence": [
+        {
+          "at": "Tmux/Connection.lean",
+          "in": "Tmux.Connection.ensureSession",
+          "has": [
+            "let snap ← complete c b"
+          ]
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "has": [
+            "Format.panes.command,"
+          ]
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "has": [
+            "let bytes ← execute c b items false"
+          ]
+        },
+        {
+          "at": "Tmux/Format.lean",
+          "has": [
+            ".panes => #[\"list-panes\""
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "symbol": "Tmux.Connection.ensureSession",
+      "command": "list-clients",
+      "scope": null,
+      "incidental": true,
+      "evidence": [
+        {
+          "at": "Tmux/Connection.lean",
+          "in": "Tmux.Connection.ensureSession",
+          "has": [
+            "let snap ← complete c b"
+          ]
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "has": [
+            "Format.clients.command,"
+          ]
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "has": [
+            "let bytes ← execute c b items false"
+          ]
+        },
+        {
+          "at": "Tmux/Format.lean",
+          "has": [
+            ".clients => #[\"list-clients\""
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "symbol": "Tmux.Connection.ensureSession",
+      "command": "show-hooks",
+      "scope": null,
+      "incidental": true,
+      "evidence": [
+        {
+          "at": "Tmux/Connection.lean",
+          "in": "Tmux.Connection.ensureSession",
+          "has": [
+            "let snap ← complete c b"
+          ]
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "has": [
+            "#[\"show-hooks\", \"-g\", \"after-display-message\"]"
+          ]
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "has": [
+            "let bytes ← execute c b items false"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "symbol": "Tmux.Connection.ensureSession",
+      "command": "display-message",
+      "scope": null,
+      "incidental": true,
+      "evidence": [
+        {
+          "at": "Tmux/Connection.lean",
+          "in": "Tmux.Connection.ensureSession",
+          "has": [
+            "let snap ← complete c b"
+          ]
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "has": [
+            "#[\"display-message\", \"-p\", s0]"
+          ]
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "has": [
+            "let bytes ← execute c b items false"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "symbol": "Tmux.Connection.ensureWindow",
+      "command": "new-window",
+      "scope": null,
+      "when": "when that session has no window so named",
+      "evidence": [
+        {
+          "at": "Tmux/Connection.lean",
+          "in": "Tmux.Connection.ensureWindow",
+          "has": [
+            "let ids ← submit c b cmd (some session.id.render)"
+          ]
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "in": "Tmux.Connection.ensureWindow",
+          "has": [
+            "| .ok none =>"
+          ]
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "in": "Tmux.Connection.ensureWindow",
+          "has": [
+            "Command.newWindow session.id { opts with"
+          ]
+        },
+        {
+          "at": "Tmux/Command.lean",
+          "has": [
+            "#[\"new-window\","
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "symbol": "Tmux.Connection.ensureWindow",
+      "command": "list-sessions",
+      "scope": null,
+      "incidental": true,
+      "evidence": [
+        {
+          "at": "Tmux/Connection.lean",
+          "in": "Tmux.Connection.ensureWindow",
+          "has": [
+            "let snap ← complete c b"
+          ]
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "has": [
+            "Format.sessions.command,"
+          ]
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "has": [
+            "let bytes ← execute c b items false"
+          ]
+        },
+        {
+          "at": "Tmux/Format.lean",
+          "has": [
+            ".sessions => #[\"list-sessions\""
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "symbol": "Tmux.Connection.ensureWindow",
+      "command": "list-windows",
+      "scope": "server",
+      "incidental": true,
+      "evidence": [
+        {
+          "at": "Tmux/Connection.lean",
+          "in": "Tmux.Connection.ensureWindow",
+          "has": [
+            "let snap ← complete c b"
+          ]
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "has": [
+            "Format.windows.command,"
+          ]
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "has": [
+            "let bytes ← execute c b items false"
+          ]
+        },
+        {
+          "at": "Tmux/Format.lean",
+          "has": [
+            ".windows => #[\"list-windows\""
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "symbol": "Tmux.Connection.ensureWindow",
+      "command": "list-panes",
+      "scope": "server",
+      "incidental": true,
+      "evidence": [
+        {
+          "at": "Tmux/Connection.lean",
+          "in": "Tmux.Connection.ensureWindow",
+          "has": [
+            "let snap ← complete c b"
+          ]
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "has": [
+            "Format.panes.command,"
+          ]
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "has": [
+            "let bytes ← execute c b items false"
+          ]
+        },
+        {
+          "at": "Tmux/Format.lean",
+          "has": [
+            ".panes => #[\"list-panes\""
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "symbol": "Tmux.Connection.ensureWindow",
+      "command": "list-clients",
+      "scope": null,
+      "incidental": true,
+      "evidence": [
+        {
+          "at": "Tmux/Connection.lean",
+          "in": "Tmux.Connection.ensureWindow",
+          "has": [
+            "let snap ← complete c b"
+          ]
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "has": [
+            "Format.clients.command,"
+          ]
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "has": [
+            "let bytes ← execute c b items false"
+          ]
+        },
+        {
+          "at": "Tmux/Format.lean",
+          "has": [
+            ".clients => #[\"list-clients\""
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "symbol": "Tmux.Connection.ensureWindow",
+      "command": "show-hooks",
+      "scope": null,
+      "incidental": true,
+      "evidence": [
+        {
+          "at": "Tmux/Connection.lean",
+          "in": "Tmux.Connection.ensureWindow",
+          "has": [
+            "let snap ← complete c b"
+          ]
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "has": [
+            "#[\"show-hooks\", \"-g\", \"after-display-message\"]"
+          ]
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "has": [
+            "let bytes ← execute c b items false"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "symbol": "Tmux.Connection.ensureWindow",
+      "command": "display-message",
+      "scope": null,
+      "incidental": true,
+      "evidence": [
+        {
+          "at": "Tmux/Connection.lean",
+          "in": "Tmux.Connection.ensureWindow",
+          "has": [
+            "let snap ← complete c b"
+          ]
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "has": [
+            "#[\"display-message\", \"-p\", s0]"
+          ]
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "has": [
+            "let bytes ← execute c b items false"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "symbol": "Tmux.Connection.queryRows",
+      "command": "list-sessions",
+      "scope": null,
+      "when": "for sessions, or a query over relations",
+      "evidence": [
+        {
+          "at": "Tmux/Connection.lean",
+          "in": "Tmux.Connection.queryRows",
+          "has": [
+            "queryNarrow c b query"
+          ]
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "span": 2,
+          "has": [
+            "| _, .sessions p => do",
+            "let raw ← listing c b Format.sessions"
+          ]
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "has": [
+            "execute c b #[schema.command]"
+          ]
+        },
+        {
+          "at": "Tmux/Format.lean",
+          "has": [
+            ".sessions => #[\"list-sessions\""
+          ]
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "in": "Tmux.Connection.queryRows",
+          "has": [
+            "query.evaluate (← complete c b)"
+          ]
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "has": [
+            "Format.sessions.command,"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "symbol": "Tmux.Connection.queryRows",
+      "command": "list-windows",
+      "scope": "server",
+      "when": "for windows, or a query over relations",
+      "evidence": [
+        {
+          "at": "Tmux/Connection.lean",
+          "in": "Tmux.Connection.queryRows",
+          "has": [
+            "queryNarrow c b query"
+          ]
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "span": 2,
+          "has": [
+            "| _, .windows p => do",
+            "(← listing c b Format.windows)"
+          ]
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "has": [
+            "execute c b #[schema.command]"
+          ]
+        },
+        {
+          "at": "Tmux/Format.lean",
+          "has": [
+            ".windows => #[\"list-windows\""
+          ]
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "in": "Tmux.Connection.queryRows",
+          "has": [
+            "query.evaluate (← complete c b)"
+          ]
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "has": [
+            "Format.windows.command,"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "symbol": "Tmux.Connection.queryRows",
+      "command": "list-panes",
+      "scope": "server",
+      "when": "for panes, or a query over relations",
+      "evidence": [
+        {
+          "at": "Tmux/Connection.lean",
+          "in": "Tmux.Connection.queryRows",
+          "has": [
+            "queryNarrow c b query"
+          ]
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "span": 2,
+          "has": [
+            "| _, .panes p => do",
+            "(← listing c b Format.panes)"
+          ]
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "has": [
+            "execute c b #[schema.command]"
+          ]
+        },
+        {
+          "at": "Tmux/Format.lean",
+          "has": [
+            ".panes => #[\"list-panes\""
+          ]
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "in": "Tmux.Connection.queryRows",
+          "has": [
+            "query.evaluate (← complete c b)"
+          ]
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "has": [
+            "Format.panes.command,"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "symbol": "Tmux.Connection.queryRows",
+      "command": "list-clients",
+      "scope": null,
+      "when": "for clients, or a query over relations",
+      "evidence": [
+        {
+          "at": "Tmux/Connection.lean",
+          "in": "Tmux.Connection.queryRows",
+          "has": [
+            "queryNarrow c b query"
+          ]
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "span": 2,
+          "has": [
+            "| _, .clients p => do",
+            "let rows ← listing c b Format.clients"
+          ]
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "has": [
+            "execute c b #[schema.command]"
+          ]
+        },
+        {
+          "at": "Tmux/Format.lean",
+          "has": [
+            ".clients => #[\"list-clients\""
+          ]
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "in": "Tmux.Connection.queryRows",
+          "has": [
+            "query.evaluate (← complete c b)"
+          ]
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "has": [
+            "Format.clients.command,"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "symbol": "Tmux.Connection.queryRows",
+      "command": "show-hooks",
+      "scope": null,
+      "when": "for a query over relations",
+      "incidental": true,
+      "evidence": [
+        {
+          "at": "Tmux/Connection.lean",
+          "in": "Tmux.Connection.queryRows",
+          "has": [
+            "query.evaluate (← complete c b)"
+          ]
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "has": [
+            "#[\"show-hooks\", \"-g\", \"after-display-message\"]"
+          ]
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "has": [
+            "let bytes ← execute c b items false"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "symbol": "Tmux.Connection.queryRows",
+      "command": "display-message",
+      "scope": null,
+      "when": "for a query over relations",
+      "incidental": true,
+      "evidence": [
+        {
+          "at": "Tmux/Connection.lean",
+          "in": "Tmux.Connection.queryRows",
+          "has": [
+            "query.evaluate (← complete c b)"
+          ]
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "has": [
+            "#[\"display-message\", \"-p\", s0]"
+          ]
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "has": [
+            "let bytes ← execute c b items false"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "symbol": "Tmux.Query.fetchRows",
+      "command": "list-sessions",
+      "scope": null,
+      "when": "for sessions, or a query over relations",
+      "evidence": [
+        {
+          "at": "Tmux/Connection.lean",
+          "in": "Tmux.Query.fetchRows",
+          "has": [
+            "c.queryRows query request"
+          ]
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "has": [
+            "queryNarrow c b query"
+          ],
+          "within": "queryRows"
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "span": 2,
+          "has": [
+            "| _, .sessions p => do",
+            "let raw ← listing c b Format.sessions"
+          ]
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "has": [
+            "execute c b #[schema.command]"
+          ]
+        },
+        {
+          "at": "Tmux/Format.lean",
+          "has": [
+            ".sessions => #[\"list-sessions\""
+          ]
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "has": [
+            "query.evaluate (← complete c b)"
+          ],
+          "within": "queryRows"
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "has": [
+            "Format.sessions.command,"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "symbol": "Tmux.Query.fetchRows",
+      "command": "list-windows",
+      "scope": "server",
+      "when": "for windows, or a query over relations",
+      "evidence": [
+        {
+          "at": "Tmux/Connection.lean",
+          "in": "Tmux.Query.fetchRows",
+          "has": [
+            "c.queryRows query request"
+          ]
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "has": [
+            "queryNarrow c b query"
+          ],
+          "within": "queryRows"
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "span": 2,
+          "has": [
+            "| _, .windows p => do",
+            "(← listing c b Format.windows)"
+          ]
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "has": [
+            "execute c b #[schema.command]"
+          ]
+        },
+        {
+          "at": "Tmux/Format.lean",
+          "has": [
+            ".windows => #[\"list-windows\""
+          ]
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "has": [
+            "query.evaluate (← complete c b)"
+          ],
+          "within": "queryRows"
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "has": [
+            "Format.windows.command,"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "symbol": "Tmux.Query.fetchRows",
+      "command": "list-panes",
+      "scope": "server",
+      "when": "for panes, or a query over relations",
+      "evidence": [
+        {
+          "at": "Tmux/Connection.lean",
+          "in": "Tmux.Query.fetchRows",
+          "has": [
+            "c.queryRows query request"
+          ]
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "has": [
+            "queryNarrow c b query"
+          ],
+          "within": "queryRows"
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "span": 2,
+          "has": [
+            "| _, .panes p => do",
+            "(← listing c b Format.panes)"
+          ]
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "has": [
+            "execute c b #[schema.command]"
+          ]
+        },
+        {
+          "at": "Tmux/Format.lean",
+          "has": [
+            ".panes => #[\"list-panes\""
+          ]
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "has": [
+            "query.evaluate (← complete c b)"
+          ],
+          "within": "queryRows"
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "has": [
+            "Format.panes.command,"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "symbol": "Tmux.Query.fetchRows",
+      "command": "list-clients",
+      "scope": null,
+      "when": "for clients, or a query over relations",
+      "evidence": [
+        {
+          "at": "Tmux/Connection.lean",
+          "in": "Tmux.Query.fetchRows",
+          "has": [
+            "c.queryRows query request"
+          ]
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "has": [
+            "queryNarrow c b query"
+          ],
+          "within": "queryRows"
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "span": 2,
+          "has": [
+            "| _, .clients p => do",
+            "let rows ← listing c b Format.clients"
+          ]
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "has": [
+            "execute c b #[schema.command]"
+          ]
+        },
+        {
+          "at": "Tmux/Format.lean",
+          "has": [
+            ".clients => #[\"list-clients\""
+          ]
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "has": [
+            "query.evaluate (← complete c b)"
+          ],
+          "within": "queryRows"
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "has": [
+            "Format.clients.command,"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "symbol": "Tmux.Query.fetchRows",
+      "command": "show-hooks",
+      "scope": null,
+      "when": "for a query over relations",
+      "incidental": true,
+      "evidence": [
+        {
+          "at": "Tmux/Connection.lean",
+          "in": "Tmux.Query.fetchRows",
+          "has": [
+            "c.queryRows query request"
+          ]
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "has": [
+            "query.evaluate (← complete c b)"
+          ],
+          "within": "queryRows"
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "has": [
+            "#[\"show-hooks\", \"-g\", \"after-display-message\"]"
+          ]
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "has": [
+            "let bytes ← execute c b items false"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "symbol": "Tmux.Query.fetchRows",
+      "command": "display-message",
+      "scope": null,
+      "when": "for a query over relations",
+      "incidental": true,
+      "evidence": [
+        {
+          "at": "Tmux/Connection.lean",
+          "in": "Tmux.Query.fetchRows",
+          "has": [
+            "c.queryRows query request"
+          ]
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "has": [
+            "query.evaluate (← complete c b)"
+          ],
+          "within": "queryRows"
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "has": [
+            "#[\"display-message\", \"-p\", s0]"
+          ]
+        },
+        {
+          "at": "Tmux/Connection.lean",
+          "has": [
+            "let bytes ← execute c b items false"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "symbol": "Tmux.Connection.displayPopup",
+      "command": "display-popup",
+      "scope": null,
+      "evidence": [
+        {
+          "at": "Tmux/Operations.lean",
+          "in": "Tmux.Connection.displayPopup",
+          "has": [
+            "Command.displayPopup id opts"
+          ]
+        },
+        {
+          "at": "Tmux/Command.lean",
+          "has": [
+            "let mut args := #[\"display-popup\"]"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "symbol": "Tmux.Control.displayPopup",
+      "command": "display-popup",
+      "scope": null,
+      "evidence": [
+        {
+          "at": "Tmux/Control.lean",
+          "in": "Tmux.Control.displayPopup",
+          "has": [
+            "Command.displayPopup id opts"
+          ]
+        },
+        {
+          "at": "Tmux/Command.lean",
+          "has": [
+            "let mut args := #[\"display-popup\"]"
+          ]
+        },
+        {
+          "at": "Tmux/Control.lean",
+          "has": [
+            "c.exchange b cmd.words cmd.effect target none literal"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "symbol": "Tmux.Control.project",
+      "command": "list-sessions",
+      "scope": null,
+      "when": "for a sessions projection",
+      "evidence": [
+        {
+          "at": "Tmux/Control.lean",
+          "in": "Tmux.Control.project",
+          "has": [
+            "c.fetchSchema b schema"
+          ]
+        },
+        {
+          "at": "Tmux/Control.lean",
+          "has": [
+            "let block ← c.exchange b schema.command"
+          ]
+        },
+        {
+          "at": "Tmux/Format.lean",
+          "has": [
+            ".sessions => #[\"list-sessions\""
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "symbol": "Tmux.Control.project",
+      "command": "list-windows",
+      "scope": "server",
+      "when": "for a windows projection",
+      "evidence": [
+        {
+          "at": "Tmux/Control.lean",
+          "in": "Tmux.Control.project",
+          "has": [
+            "c.fetchSchema b schema"
+          ]
+        },
+        {
+          "at": "Tmux/Control.lean",
+          "has": [
+            "let block ← c.exchange b schema.command"
+          ]
+        },
+        {
+          "at": "Tmux/Format.lean",
+          "has": [
+            ".windows => #[\"list-windows\""
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "symbol": "Tmux.Control.project",
+      "command": "list-panes",
+      "scope": "server",
+      "when": "for a panes projection",
+      "evidence": [
+        {
+          "at": "Tmux/Control.lean",
+          "in": "Tmux.Control.project",
+          "has": [
+            "c.fetchSchema b schema"
+          ]
+        },
+        {
+          "at": "Tmux/Control.lean",
+          "has": [
+            "let block ← c.exchange b schema.command"
+          ]
+        },
+        {
+          "at": "Tmux/Format.lean",
+          "has": [
+            ".panes => #[\"list-panes\""
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "symbol": "Tmux.Control.project",
+      "command": "list-clients",
+      "scope": null,
+      "when": "for a clients projection",
+      "evidence": [
+        {
+          "at": "Tmux/Control.lean",
+          "in": "Tmux.Control.project",
+          "has": [
+            "c.fetchSchema b schema"
+          ]
+        },
+        {
+          "at": "Tmux/Control.lean",
+          "has": [
+            "let block ← c.exchange b schema.command"
+          ]
+        },
+        {
+          "at": "Tmux/Format.lean",
+          "has": [
+            ".clients => #[\"list-clients\""
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "symbol": "Tmux.Control.captureBytes",
+      "command": "capture-pane",
+      "scope": null,
+      "evidence": [
+        {
+          "at": "Tmux/Control.lean",
+          "in": "Tmux.Control.captureBytes",
+          "has": [
+            "let args := captureArgs pane.id.render opts"
+          ]
+        },
+        {
+          "at": "Tmux/Control.lean",
+          "has": [
+            "c.exchange b args false (some pane.id.render)"
+          ]
+        },
+        {
+          "at": "Tmux/Capture.lean",
+          "has": [
+            "#[\"capture-pane\", \"-p\""
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "symbol": "Tmux.Control.captureText",
+      "command": "capture-pane",
+      "scope": null,
+      "evidence": [
+        {
+          "at": "Tmux/Control.lean",
+          "in": "Tmux.Control.captureText",
+          "has": [
+            "c.captureBytes pane opts request"
+          ]
+        },
+        {
+          "at": "Tmux/Control.lean",
+          "has": [
+            "let args := captureArgs pane.id.render opts"
+          ]
+        },
+        {
+          "at": "Tmux/Control.lean",
+          "has": [
+            "c.exchange b args false (some pane.id.render)"
+          ]
+        },
+        {
+          "at": "Tmux/Capture.lean",
+          "has": [
+            "#[\"capture-pane\", \"-p\""
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "symbol": "Tmux.Control.waitForText",
+      "command": "capture-pane",
+      "scope": null,
+      "evidence": [
+        {
+          "at": "Tmux/Control.lean",
+          "in": "Tmux.Control.waitForText",
+          "has": [
+            "c.exchange b (captureArgs pane.id.render { joinWrapped := true })"
+          ]
+        },
+        {
+          "at": "Tmux/Capture.lean",
+          "has": [
+            "#[\"capture-pane\", \"-p\""
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "symbol": "Tmux.Control.setOption",
+      "command": "set-option",
+      "scope": null,
+      "evidence": [
+        {
+          "at": "Tmux/Control.lean",
+          "in": "Tmux.Control.setOption",
+          "has": [
+            "let words := #[\"set-option\"]"
+          ]
+        },
+        {
+          "at": "Tmux/Control.lean",
+          "in": "Tmux.Control.setOption",
+          "has": [
+            "c.exchange b words true id"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "symbol": "Tmux.Control.unsetOption",
+      "command": "set-option",
+      "scope": null,
+      "evidence": [
+        {
+          "at": "Tmux/Control.lean",
+          "in": "Tmux.Control.unsetOption",
+          "has": [
+            "c.exchange b (#[\"set-option\", \"-u\"]"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "symbol": "Tmux.Control.getOption",
+      "command": "show-options",
+      "scope": null,
+      "evidence": [
+        {
+          "at": "Tmux/Control.lean",
+          "in": "Tmux.Control.getOption",
+          "has": [
+            "let words := #[\"show-options\", \"-qv\"]"
+          ]
+        },
+        {
+          "at": "Tmux/Control.lean",
+          "in": "Tmux.Control.getOption",
+          "has": [
+            "c.exchange b words false id"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "symbol": "Tmux.Control.setHook",
+      "command": "set-hook",
+      "scope": null,
+      "evidence": [
+        {
+          "at": "Tmux/Control.lean",
+          "in": "Tmux.Control.setHook",
+          "has": [
+            "let words := #[\"set-hook\"]"
+          ]
+        },
+        {
+          "at": "Tmux/Control.lean",
+          "in": "Tmux.Control.setHook",
+          "has": [
+            "c.exchange b words true id"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "symbol": "Tmux.Control.unsetHook",
+      "command": "set-hook",
+      "scope": null,
+      "evidence": [
+        {
+          "at": "Tmux/Control.lean",
+          "in": "Tmux.Control.unsetHook",
+          "has": [
+            "let words := #[\"set-hook\", \"-u\"]"
+          ]
+        },
+        {
+          "at": "Tmux/Control.lean",
+          "in": "Tmux.Control.unsetHook",
+          "has": [
+            "c.exchange b words true id"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "symbol": "Tmux.Control.getHooks",
+      "command": "show-hooks",
+      "scope": null,
+      "evidence": [
+        {
+          "at": "Tmux/Control.lean",
+          "in": "Tmux.Control.getHooks",
+          "has": [
+            "c.exchange b (#[\"show-hooks\"]"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "symbol": "Tmux.Control.deleteBuffer",
+      "command": "delete-buffer",
+      "scope": null,
+      "evidence": [
+        {
+          "at": "Tmux/Control.lean",
+          "in": "Tmux.Control.deleteBuffer",
+          "has": [
+            "c.exchange b #[\"delete-buffer\", \"-b\", name]"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "symbol": "Tmux.Control.renameBuffer",
+      "command": "set-buffer",
+      "scope": null,
+      "evidence": [
+        {
+          "at": "Tmux/Control.lean",
+          "in": "Tmux.Control.renameBuffer",
+          "has": [
+            "c.exchange b #[\"set-buffer\", \"-b\", name, \"-n\", newName]"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "symbol": "Tmux.Control.hasSession",
+      "command": "list-sessions",
+      "scope": null,
+      "evidence": [
+        {
+          "at": "Tmux/Control.lean",
+          "in": "Tmux.Control.hasSession",
+          "has": [
+            "c.exchange b #[\"list-sessions\", \"-F\", \"#{session_name}\"]"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "symbol": "Tmux.Control.setBuffer",
+      "command": "set-buffer",
+      "scope": null,
+      "evidence": [
+        {
+          "at": "Tmux/Control.lean",
+          "in": "Tmux.Control.setBuffer",
+          "has": [
+            "c.exchange b (Connection.writeBuffer name content)"
+          ]
+        },
+        {
+          "at": "Tmux/Buffers.lean",
+          "has": [
+            "#[\"set-buffer\", \"-b\", name, \"--\""
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "symbol": "Tmux.Control.pasteBuffer",
+      "command": "paste-buffer",
+      "scope": null,
+      "evidence": [
+        {
+          "at": "Tmux/Control.lean",
+          "in": "Tmux.Control.pasteBuffer",
+          "has": [
+            "c.exchange b (Connection.paste target.id name deleteAfter)"
+          ]
+        },
+        {
+          "at": "Tmux/Buffers.lean",
+          "has": [
+            "#[\"paste-buffer\""
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "symbol": "Tmux.Control.runPlan",
+      "command": "split-window",
+      "scope": null,
+      "when": "when the plan reaches a split step",
+      "evidence": [
+        {
+          "at": "Tmux/Control.lean",
+          "in": "Tmux.Control.runPlan",
+          "has": [
+            "Internal.compileStep current.id step"
+          ]
+        },
+        {
+          "at": "Tmux/Control.lean",
+          "in": "Tmux.Control.runPlan",
+          "has": [
+            "c.exchange b cmd.words cmd.effect (some current.id.render)"
+          ]
+        },
+        {
+          "at": "Tmux/Plan.lean",
+          "has": [
+            "Command.splitPane p opts"
+          ]
+        },
+        {
+          "at": "Tmux/Command.lean",
+          "has": [
+            "#[\"split-window\","
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "symbol": "Tmux.Control.runPlan",
+      "command": "send-keys",
+      "scope": null,
+      "when": "when the plan reaches an input step",
+      "evidence": [
+        {
+          "at": "Tmux/Control.lean",
+          "in": "Tmux.Control.runPlan",
+          "has": [
+            "Internal.compileStep current.id step"
+          ]
+        },
+        {
+          "at": "Tmux/Control.lean",
+          "in": "Tmux.Control.runPlan",
+          "has": [
+            "c.exchange b cmd.words cmd.effect (some current.id.render)"
+          ]
+        },
+        {
+          "at": "Tmux/Plan.lean",
+          "has": [
+            "Command.sendText p t"
+          ]
+        },
+        {
+          "at": "Tmux/Command.lean",
+          "has": [
+            "#[\"send-keys\", \"-t\", pane.render, \"-l\""
+          ]
+        },
+        {
+          "at": "Tmux/Plan.lean",
+          "has": [
+            "Command.sendKeys p ks"
+          ]
+        },
+        {
+          "at": "Tmux/Command.lean",
+          "has": [
+            "#[\"send-keys\", \"-t\", pane.render, \"--\""
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "symbol": "Tmux.Control.runPlan",
+      "command": "select-pane",
+      "scope": null,
+      "when": "when the plan reaches a title step",
+      "evidence": [
+        {
+          "at": "Tmux/Control.lean",
+          "in": "Tmux.Control.runPlan",
+          "has": [
+            "Internal.compileStep current.id step"
+          ]
+        },
+        {
+          "at": "Tmux/Control.lean",
+          "in": "Tmux.Control.runPlan",
+          "has": [
+            "c.exchange b cmd.words cmd.effect (some current.id.render)"
+          ]
+        },
+        {
+          "at": "Tmux/Plan.lean",
+          "has": [
+            "Command.setPaneTitle p t"
+          ]
+        },
+        {
+          "at": "Tmux/Command.lean",
+          "has": [
+            "#[\"select-pane\","
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "symbol": "Tmux.Control.runPlan",
+      "command": "resize-pane",
+      "scope": null,
+      "when": "when the plan reaches a resize step",
+      "evidence": [
+        {
+          "at": "Tmux/Control.lean",
+          "in": "Tmux.Control.runPlan",
+          "has": [
+            "Internal.compileStep current.id step"
+          ]
+        },
+        {
+          "at": "Tmux/Control.lean",
+          "in": "Tmux.Control.runPlan",
+          "has": [
+            "c.exchange b cmd.words cmd.effect (some current.id.render)"
+          ]
+        },
+        {
+          "at": "Tmux/Plan.lean",
+          "has": [
+            "| .resize dir amount => return (Command.resizePane p dir amount)"
+          ]
+        },
+        {
+          "at": "Tmux/Command.lean",
+          "has": [
+            "⟨#[\"resize-pane\", \"-t\", pane.render, dir.flag"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "symbol": "Tmux.Control.runPlan",
+      "command": "respawn-pane",
+      "scope": null,
+      "when": "when the plan reaches a respawn step",
+      "evidence": [
+        {
+          "at": "Tmux/Control.lean",
+          "in": "Tmux.Control.runPlan",
+          "has": [
+            "Internal.compileStep current.id step"
+          ]
+        },
+        {
+          "at": "Tmux/Control.lean",
+          "in": "Tmux.Control.runPlan",
+          "has": [
+            "c.exchange b cmd.words cmd.effect (some current.id.render)"
+          ]
+        },
+        {
+          "at": "Tmux/Plan.lean",
+          "has": [
+            "| .respawn opts => return (← Command.respawnPane p opts)"
+          ]
+        },
+        {
+          "at": "Tmux/Command.lean",
+          "has": [
+            "respawnWords \"respawn-pane\" pane.render opts"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "symbol": "Tmux.Control.runPlan",
+      "command": "clear-history",
+      "scope": null,
+      "when": "when the plan reaches a clear step",
+      "evidence": [
+        {
+          "at": "Tmux/Control.lean",
+          "in": "Tmux.Control.runPlan",
+          "has": [
+            "Internal.compileStep current.id step"
+          ]
+        },
+        {
+          "at": "Tmux/Control.lean",
+          "in": "Tmux.Control.runPlan",
+          "has": [
+            "c.exchange b cmd.words cmd.effect (some current.id.render)"
+          ]
+        },
+        {
+          "at": "Tmux/Plan.lean",
+          "has": [
+            "| .clearHistory => return (Command.clearHistory p)"
+          ]
+        },
+        {
+          "at": "Tmux/Command.lean",
+          "has": [
+            "⟨#[\"clear-history\", \"-t\", pane.render]"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "symbol": "Tmux.Control.runPlan",
+      "command": "pipe-pane",
+      "scope": null,
+      "when": "when the plan reaches a pipe step",
+      "evidence": [
+        {
+          "at": "Tmux/Control.lean",
+          "in": "Tmux.Control.runPlan",
+          "has": [
+            "Internal.compileStep current.id step"
+          ]
+        },
+        {
+          "at": "Tmux/Control.lean",
+          "in": "Tmux.Control.runPlan",
+          "has": [
+            "c.exchange b cmd.words cmd.effect (some current.id.render)"
+          ]
+        },
+        {
+          "at": "Tmux/Plan.lean",
+          "has": [
+            "return (← Command.pipePane p cmd onlyIfClosed)"
+          ]
+        },
+        {
+          "at": "Tmux/Command.lean",
+          "has": [
+            "let mut args := #[\"pipe-pane\", \"-t\", pane.render]"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "symbol": "Tmux.withConnectionReport",
+      "command": "run-shell",
+      "scope": null,
+      "incidental": true,
+      "evidence": [
+        {
+          "at": "Tmux/Scope.lean",
+          "in": "Tmux.withConnectionReport",
+          "has": [
+            "Internal.scope none opts f"
+          ]
+        },
+        {
+          "at": "Tmux/Scope.lean",
+          "has": [
+            "let c ← connect opts.executable endpoint dir siblingDir"
+          ]
+        },
+        {
+          "at": "Tmux/Scope.lean",
+          "has": [
+            "match ← (probe exe probePath b).toBaseIO with"
+          ]
+        },
+        {
+          "at": "Tmux/Scope.lean",
+          "has": [
+            "#[\"run-shell\", \"-C\", word]"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "symbol": "Tmux.withConnection",
+      "command": "run-shell",
+      "scope": null,
+      "incidental": true,
+      "evidence": [
+        {
+          "at": "Tmux/Scope.lean",
+          "in": "Tmux.withConnection",
+          "has": [
+            "← withConnectionReport opts f"
+          ]
+        },
+        {
+          "at": "Tmux/Scope.lean",
+          "has": [
+            "Internal.scope none opts f"
+          ]
+        },
+        {
+          "at": "Tmux/Scope.lean",
+          "has": [
+            "let c ← connect opts.executable endpoint dir siblingDir"
+          ]
+        },
+        {
+          "at": "Tmux/Scope.lean",
+          "has": [
+            "match ← (probe exe probePath b).toBaseIO with"
+          ]
+        },
+        {
+          "at": "Tmux/Scope.lean",
+          "has": [
+            "#[\"run-shell\", \"-C\", word]"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "symbol": "Tmux.withCurrentServer",
+      "command": "run-shell",
+      "scope": null,
+      "incidental": true,
+      "evidence": [
+        {
+          "at": "Tmux/Scope.lean",
+          "in": "Tmux.withCurrentServer",
+          "has": [
+            "withConnection { endpoint, executable, request, pinPolicy } f"
+          ]
+        },
+        {
+          "at": "Tmux/Scope.lean",
+          "has": [
+            "← withConnectionReport opts f"
+          ]
+        },
+        {
+          "at": "Tmux/Scope.lean",
+          "has": [
+            "Internal.scope none opts f"
+          ]
+        },
+        {
+          "at": "Tmux/Scope.lean",
+          "has": [
+            "let c ← connect opts.executable endpoint dir siblingDir"
+          ]
+        },
+        {
+          "at": "Tmux/Scope.lean",
+          "has": [
+            "match ← (probe exe probePath b).toBaseIO with"
+          ]
+        },
+        {
+          "at": "Tmux/Scope.lean",
+          "has": [
+            "#[\"run-shell\", \"-C\", word]"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "symbol": "Tmux.withDefaultServer",
+      "command": "run-shell",
+      "scope": null,
+      "incidental": true,
+      "evidence": [
+        {
+          "at": "Tmux/Scope.lean",
+          "in": "Tmux.withDefaultServer",
+          "has": [
+            "withConnection { endpoint, executable, request, pinPolicy } f"
+          ]
+        },
+        {
+          "at": "Tmux/Scope.lean",
+          "has": [
+            "← withConnectionReport opts f"
+          ]
+        },
+        {
+          "at": "Tmux/Scope.lean",
+          "has": [
+            "Internal.scope none opts f"
+          ]
+        },
+        {
+          "at": "Tmux/Scope.lean",
+          "has": [
+            "let c ← connect opts.executable endpoint dir siblingDir"
+          ]
+        },
+        {
+          "at": "Tmux/Scope.lean",
+          "has": [
+            "match ← (probe exe probePath b).toBaseIO with"
+          ]
+        },
+        {
+          "at": "Tmux/Scope.lean",
+          "has": [
+            "#[\"run-shell\", \"-C\", word]"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "symbol": "Tmux.withPrivateServerReport",
+      "command": "new-session",
+      "scope": null,
+      "evidence": [
+        {
+          "at": "Tmux/Scope.lean",
+          "in": "Tmux.withPrivateServerReport",
+          "has": [
+            "Internal.scope (some opts)"
+          ]
+        },
+        {
+          "at": "Tmux/Scope.lean",
+          "has": [
+            "let _ ← submit c b cmd"
+          ]
+        },
+        {
+          "at": "Tmux/Scope.lean",
+          "has": [
+            "let cmd ← TmuxIO.ofExcept (Command.newSession {"
+          ]
+        },
+        {
+          "at": "Tmux/Command.lean",
+          "has": [
+            "#[\"new-session\","
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "symbol": "Tmux.withPrivateServerReport",
+      "command": "run-shell",
+      "scope": null,
+      "incidental": true,
+      "evidence": [
+        {
+          "at": "Tmux/Scope.lean",
+          "in": "Tmux.withPrivateServerReport",
+          "has": [
+            "Internal.scope (some opts)"
+          ]
+        },
+        {
+          "at": "Tmux/Scope.lean",
+          "has": [
+            "let c ← connect opts.executable endpoint dir siblingDir"
+          ]
+        },
+        {
+          "at": "Tmux/Scope.lean",
+          "has": [
+            "match ← (probe exe probePath b).toBaseIO with"
+          ]
+        },
+        {
+          "at": "Tmux/Scope.lean",
+          "has": [
+            "#[\"run-shell\", \"-C\", word]"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "symbol": "Tmux.withPrivateServer",
+      "command": "new-session",
+      "scope": null,
+      "evidence": [
+        {
+          "at": "Tmux/Scope.lean",
+          "in": "Tmux.withPrivateServer",
+          "has": [
+            "← withPrivateServerReport opts f"
+          ]
+        },
+        {
+          "at": "Tmux/Scope.lean",
+          "has": [
+            "Internal.scope (some opts)"
+          ]
+        },
+        {
+          "at": "Tmux/Scope.lean",
+          "has": [
+            "let _ ← submit c b cmd"
+          ]
+        },
+        {
+          "at": "Tmux/Scope.lean",
+          "has": [
+            "let cmd ← TmuxIO.ofExcept (Command.newSession {"
+          ]
+        },
+        {
+          "at": "Tmux/Command.lean",
+          "has": [
+            "#[\"new-session\","
+          ]
+        }
+      ]
+    },
+    {
+      "port": "lean",
+      "symbol": "Tmux.withPrivateServer",
+      "command": "run-shell",
+      "scope": null,
+      "incidental": true,
+      "evidence": [
+        {
+          "at": "Tmux/Scope.lean",
+          "in": "Tmux.withPrivateServer",
+          "has": [
+            "← withPrivateServerReport opts f"
+          ]
+        },
+        {
+          "at": "Tmux/Scope.lean",
+          "has": [
+            "Internal.scope (some opts)"
+          ]
+        },
+        {
+          "at": "Tmux/Scope.lean",
+          "has": [
+            "let c ← connect opts.executable endpoint dir siblingDir"
+          ]
+        },
+        {
+          "at": "Tmux/Scope.lean",
+          "has": [
+            "match ← (probe exe probePath b).toBaseIO with"
+          ]
+        },
+        {
+          "at": "Tmux/Scope.lean",
+          "has": [
+            "#[\"run-shell\", \"-C\", word]"
           ]
         }
       ]

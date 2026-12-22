@@ -177,6 +177,29 @@ describe('Lean tmux command citations', () => {
     expect(usage.symbols['Tmux.Connection.windowLayout']).toContainEqual(expect.objectContaining({ command: 'list-panes', scope: 'window' }))
   })
 
+  it('records every public operation, or names it as one with no command of its own', () => {
+    // These send the command their caller supplies, so no command page can name them.
+    const generic = [...['raw', 'rawBatch', 'rawGroup', 'rawUnchecked', 'run'].map((name) => `Connection.${name}`),
+      ...['raw', 'rawUnchecked', 'run'].flatMap((name) => [`Control.${name}`, `TmuxClient.${name}`])]
+    // Methods of the class that Connection and Control implement. Their own versions carry the claims.
+    const implemented = ['captureBytes', 'captureText', 'project', 'snapshot'].map((name) => `TmuxClient.${name}`)
+    // These use a token, a counter, captured rows, the environment or user ID, the queue, or the caller's own probe or action.
+    const local = [...['cancel', 'isCancelled', 'new'].map((name) => `CancelToken.${name}`),
+      ...['clientCount', 'linkRef', 'oneLinkRef', 'onePaneRef', 'oneSessionRef', 'oneWindowRef', 'paneRef', 'resolve', 'sessionRef',
+        'waitFor', 'windowRef'].map((name) => `Connection.${name}`),
+      'Control.nextEvent', 'Control.nextOutput', 'Endpoint.default?', 'Endpoint.fromEnv?', 'Selection.oneIO', 'Selection.oneIO?',
+      ...['ofExcept', 'ofIO', 'run'].map((name) => `TmuxIO.${name}`)]
+    const unrecorded = model.symbols.filter(({ id, signatures: [signature] }) => ['def', 'field'].includes(signature?.leanKind ?? '')
+      && /\b(TmuxIO|BaseIO|IO)\b/.test(signature.returns ?? '') && !Object.hasOwn(usage.symbols, id)).map(({ id }) => id)
+    expect(unrecorded.sort()).toEqual([...generic, ...implemented, ...local].map((name) => `Tmux.${name}`).sort())
+    // Opening a connection probes the daemon, which is not what a reader of run-shell is looking for.
+    const uses = usage.symbols as Record<string, { command: string; incidental?: boolean }[]>
+    for (const name of ['withConnection', 'withConnectionReport', 'withCurrentServer', 'withDefaultServer', 'withPrivateServer', 'withPrivateServerReport']) {
+      expect(uses[`Tmux.${name}`]!.map(({ command, incidental }) => `${command}${incidental ? ' incidental' : ''}`), name)
+        .toEqual([...(name.includes('Private') ? ['new-session'] : []), 'run-shell incidental'])
+    }
+  })
+
   it('reads only direct dispatches inside a verified effectful declaration', () => {
     const text = [
       'def run := do',
