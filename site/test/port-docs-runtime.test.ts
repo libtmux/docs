@@ -271,7 +271,7 @@ binary.chmod(0o700)
     expect(result.environment).toBe('')
   })
 
-  it('rejects a changed PowerShell archive before extraction or PATH publication', () => {
+  it.each(['7.4.20', '7.4.22'])('rejects a changed PowerShell %s archive before extraction or PATH publication', (version) => {
     const directory = mkdtempSync(join(tmpdir(), 'libtmux-powershell-download-'))
     try {
       const output = join(directory, 'path')
@@ -284,12 +284,40 @@ fs.writeFileSync(process.argv[process.argv.indexOf('--output') + 1], 'changed ar
       writeFileSync(join(directory, 'tar'), `#!/bin/sh\ntouch '${extracted}'\n`, { mode: 0o700 })
       const result = spawnSync('bash', ['-e', '-c', script('Install tested PowerShell documentation runtime')], {
         cwd: root, encoding: 'utf8', timeout: 5000,
-        env: { ...process.env, PATH: `${directory}:${process.env.PATH}`, POWERSHELL_VERSION: '7.4.20', RUNNER_TEMP: directory, GITHUB_PATH: output },
+        env: { ...process.env, PATH: `${directory}:${process.env.PATH}`, POWERSHELL_VERSION: version, RUNNER_TEMP: directory, GITHUB_PATH: output },
       })
       expect(result.status).not.toBe(0)
       expect(result.stderr).toContain('computed checksum did NOT match')
       expect(readFileSync(output, 'utf8')).toBe('')
       expect(() => readFileSync(extracted)).toThrow()
+    } finally { rmSync(directory, { recursive: true, force: true }) }
+  })
+
+  it('holds each PowerShell version to its own checksum, and downloads none without one', () => {
+    const directory = mkdtempSync(join(tmpdir(), 'libtmux-powershell-version-'))
+    try {
+      const calls = join(directory, 'calls')
+      const stub = (name: string, body: string) => writeFileSync(join(directory, name), `#!/bin/sh\n${body}\n`, { mode: 0o700 })
+      stub('curl', `for last; do :; done\necho "$last" >> '${calls}'`)
+      stub('sha256sum', `cat >> '${calls}'`)
+      stub('tar', `printf '#!/bin/sh\\n' > '${join(directory, 'powershell-docs/pwsh')}'`)
+      const install = (version: string) => {
+        writeFileSync(calls, '')
+        const result = spawnSync('bash', ['-e', '-c', script('Install tested PowerShell documentation runtime')], {
+          cwd: root, encoding: 'utf8', timeout: 5000,
+          env: { ...process.env, PATH: `${directory}:${process.env.PATH}`, POWERSHELL_VERSION: version, RUNNER_TEMP: directory, GITHUB_PATH: join(directory, 'path') },
+        })
+        return { ...result, calls: readFileSync(calls, 'utf8') }
+      }
+      for (const [version, checksum] of [['7.4.20', 'ed8008345c7f'], ['7.4.22', '9de443bef974']]) {
+        const result = install(version!)
+        expect(result.status, result.stderr).toBe(0)
+        expect(result.calls).toContain(`/v${version}/powershell-${version}-linux-x64.tar.gz\n${checksum}`)
+      }
+      const unknown = install('7.4.99')
+      expect(unknown.status).toBe(1)
+      expect(unknown.stderr).toContain('Add the reviewed archive checksum for PowerShell 7.4.99.')
+      expect(unknown.calls).toBe('')
     } finally { rmSync(directory, { recursive: true, force: true }) }
   })
 
