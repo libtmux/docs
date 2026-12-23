@@ -12,7 +12,7 @@
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { execFileSync } from 'node:child_process'
+import { execFileSync, spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { PORTS, productAvailable, productStatus, releaseMaturity } from '../site/src/lib/ports.ts'
 
@@ -138,7 +138,7 @@ for (const [name, mutate] of mutations) {
         body: JSON.stringify(['v0.1.0-alpha.1', 'v0.1.0', 'v0.2.0'].map((name) => ({ name }))),
       },
       [core]: { body: feed(entry('LibTmux', '0.1.0-alpha2'), `<link href="${next.replaceAll('&', '&amp;')}" rel="next" />`) },
-      [next]: { body: feed(entry('LibTmux', '0.1.0-alpha3') + entry('LibTmux', '1.0.0', '1900-01-01T00:00:00')) },
+      [next]: { body: feed(entry('LibTmux', '0.1.0.1') + entry('LibTmux', '0.1.0-alpha3') + entry('LibTmux', '1.0.0', '1900-01-01T00:00:00')) },
       [workspace]: { body: feed(entry('LibTmux.Workspace', '0.1.0-alpha4')) },
       [general]: { body: `["0.1.0"]\ngit-tree-sha1 = "${'a'.repeat(40)}"\n\n["0.2.0"]\ngit-tree-sha1 = "${'b'.repeat(40)}"\nyanked = true # unavailable for new installs\n` },
       'https://api.github.com/repos/libtmux/libtmux-elixir/tags?per_page=100': {
@@ -153,13 +153,9 @@ for (const [name, mutate] of mutations) {
       writeFileSync(join(dir, 'responses.json'), JSON.stringify(responses))
       const out = join(dir, 'resolved.json')
       rmSync(out, { force: true })
-      try {
-        execFileSync(process.execPath, ['--import', join(dir, 'fetch.mjs'), join(dir, 'scripts/gen-registry.mjs'),
-          '--baseline', join(dir, 'published.json'), '--out', out, ...(offline ? ['--offline'] : [])], { stdio: 'pipe' })
-        return { ports: JSON.parse(readFileSync(out, 'utf8')).ports, error: '' }
-      } catch (err) {
-        return { ports: {}, error: `${err.stdout ?? ''}${err.stderr ?? ''}` }
-      }
+      const { status, stdout, stderr } = spawnSync(process.execPath, ['--import', join(dir, 'fetch.mjs'), join(dir, 'scripts/gen-registry.mjs'),
+        '--baseline', join(dir, 'published.json'), '--out', out, ...(offline ? ['--offline'] : [])], { encoding: 'utf8' })
+      return status === 0 ? { ports: JSON.parse(readFileSync(out, 'utf8')).ports, error: '', notes: stderr } : { ports: {}, error: stdout + stderr }
     }
     const same = (a, b) => JSON.stringify(a) === JSON.stringify(b)
     let result = invoke(replies)
@@ -213,7 +209,7 @@ for (const [name, mutate] of mutations) {
     const cpan = {
       ...replies,
       [perlTags]: tagged('v0.002', 'v0.003', 'v0.010', 'v0.011'),
-      [cpanSearch('LibTmux')]: cpanHits('LibTmux', ['0.002'], ['0.010', 'latest'], ['0.003'], ['0.011_001', 'cpan', 'developer'], ['0.001', 'backpan']),
+      [cpanSearch('LibTmux')]: cpanHits('LibTmux', ['v0.9.1'], ['0.002'], ['0.010', 'latest'], ['0.003'], ['0.011_001', 'cpan', 'developer'], ['0.001', 'backpan']),
       [cpanSearch('LibTmux-Async')]: cpanHits('LibTmux-Async', ['0.002', 'latest']),
       [cpanSearch('LibTmux-Workspace')]: cpanHits('LibTmux-Workspace'),
     }
@@ -354,11 +350,65 @@ for (const [name, mutate] of mutations) {
     result = invoke({ ...replies, [workspace]: { status: 500, body: 'unavailable' } })
     check('a failed sibling package probe does not publish a partial PowerShell entry', same(result.ports.powershell, seed.ports.powershell), result.error)
 
+    // Each registry lists 9.9.9, a version that is no release and, where it can withdraw one, a withdrawn 10.0.0. One bad
+    // answer from any of them must leave the last known entry, so the good answers come first: they show that each probe
+    // is reached.
+    const absent = { status: 404, body: 'Not found' }
+    const maven = (artifact) => `https://repo.maven.apache.org/maven2/io/github/libtmux/${artifact}/maven-metadata.xml`
+    const nuget = (id) => `https://api.nuget.org/v3/registration5-gz-semver2/${id}/index.json`
+    const answers = {
+      py: { 'https://pypi.org/pypi/libtmux/json': { body: '{"releases":{"nightly":[],"9.9.9":[{"yanked":false}],"10.0.0":[{"yanked":true}]}}' } },
+      ruby: { 'https://rubygems.org/api/v1/versions/libtmux.json': { body: '[{"number":"nightly"},{"number":"10.0.0","yanked_at":"2026-12-01"},{"number":"9.9.9","yanked_at":null}]' } },
+      lua: { 'https://luarocks.org/manifests/tony': { body: 'repository = {\n   libtmux = {\n      ["scm-1"] = {\n      },\n      ["dev-1"] = {\n      },\n      ["9.9.9-1"] = {\n      }\n   }\n}\n' } },
+      elixir: { [hex]: { body: '{"releases":[{"version":"nightly"},{"version":"10.0.0"},{"version":"9.9.9"}],"retirements":{"10.0.0":{"reason":"invalid"}}}' } },
+      ts: { 'https://registry.npmjs.org/libtmux': { body: '{"versions":{"nightly":{},"9.9.9":{}}}' } },
+      rs: { 'https://crates.io/api/v1/crates/libtmux': { body: '{"versions":[{"num":"nightly","yanked":false},{"num":"10.0.0","yanked":true},{"num":"9.9.9","yanked":false}]}' } },
+      go: { 'https://proxy.golang.org/github.com/libtmux/libtmux-go/@v/list': { body: 'v0.0.0-20261201120000-0123456789ab\nv9.9.9\n' } },
+      java: { [maven('libtmux')]: { body: '<versions><version>nightly</version><version>9.9.9</version></versions>' } },
+      csharp: { [nuget('libtmux')]: { body: '{"items":[{"items":[{"catalogEntry":{"version":"nightly"}},{"catalogEntry":{"version":"9.9.8"}}]},{"@id":"https://api.nuget.org/page-2"}]}' } },
+    }
+    const companions = Object.fromEntries([
+      'https://api.nuget.org/page-2',
+      ...['libtmux-mcp', 'tmuxp'].map((name) => `https://pypi.org/pypi/${name}/json`),
+      ...['async', 'mcp', 'workspace'].map((name) => `https://rubygems.org/api/v1/versions/libtmux-${name}.json`),
+    ].map((url) => [url, absent]))
+    companions['https://api.nuget.org/page-2'] = { body: '{"items":[{"catalogEntry":{"version":"9.9.9"}},{"catalogEntry":{"version":"10.0.0","listed":false}}]}' }
+    const portOf = (slug) => PORTS.find((port) => port.slug === slug)
+    const tagsUrl = (slug, more = '') => `https://api.github.com/repos/${portOf(slug).repo}/tags?per_page=100${more}`
+    const answering = Object.assign({}, companions, ...Object.values(answers),
+      ...Object.keys(answers).map((slug) => ({ [tagsUrl(slug)]: tagged('v9.9.9', 'v10.0.0') })), {
+        // Rust tags every crate, so the library's tags are on the second page.
+        [tagsUrl('rs')]: tagged(...Array.from({ length: 100 }, (_, i) => `workspace@v0.0.${i}`)),
+        [tagsUrl('rs', '&page=2')]: tagged('libtmux@v9.9.9'),
+      })
+    result = invoke(answering)
+    for (const slug of Object.keys(answers)) {
+      check(`${slug} takes the newest release its registry has not withdrawn, with its tag`,
+        result.ports[slug]?.release?.replace(/^v|-1$/g, '') === '9.9.9' && result.ports[slug]?.tag === `${portOf(slug).tagPrefix ?? ''}v9.9.9`,
+        `${JSON.stringify(result.ports[slug])} ${result.error}`)
+    }
+    result = invoke({ ...answering, [tagsUrl('rs', '&page=2')]: { body: '{"message":"Bad credentials"}' } })
+    check('a tag page that is not a list keeps the last known entry and warns', same(result.ports.rs, baseline.ports.rs)
+      && /^::warning::rs: could not read release tags/m.test(result.notes), `${JSON.stringify(result.ports.rs)} ${result.error}${result.notes}`)
+    for (const [why, response] of [
+      ...[403, 429, 500].map((status) => [`HTTP ${status}`, { status, body: 'unavailable' }]),
+      ['an HTML page', { body: '<!doctype html><title>Back soon</title>' }],
+      ['an empty body', { body: '' }],
+      ['JSON without versions', { body: '{"error":"unavailable"}' }],
+    ]) {
+      const broken = Object.fromEntries(Object.values(answers).flatMap((replies) => Object.keys(replies)).map((url) => [url, response]))
+      result = invoke({ ...answering, ...broken })
+      const changed = Object.keys(answers).filter((slug) => !same(result.ports[slug], baseline.ports[slug]))
+      const silent = Object.keys(answers).filter((slug) => !result.notes?.includes(`::warning::${slug}: probe failed`))
+      check(`${why} from any registry preserves its published entry and warns`, changed.length === 0 && silent.length === 0, `${changed.map((slug) => `${slug}: ${JSON.stringify(result.ports[slug])}`).join('; ')} silent: ${silent} ${result.error}`)
+    }
+
     const ocamlTags = 'https://api.github.com/repos/libtmux/libtmux-ocaml/tags?per_page=100'
     const opam = 'https://api.github.com/repos/ocaml/opam-repository/contents/packages/libtmux'
     const ocaml = { ...replies, [ocamlTags]: tagged('v0.1.0-alpha.1', 'v0.1.0') }
     writeFileSync(join(dir, 'published.json'), JSON.stringify(baseline))
     result = invoke({ ...ocaml, [opam]: { body: JSON.stringify([
+      { type: 'dir', name: 'libtmux.dev' },
       { type: 'dir', name: 'libtmux.0.1.0-alpha.1' },
       { type: 'dir', name: 'libtmux.0.1.0' },
       { type: 'file', name: 'README.md' },
@@ -381,6 +431,8 @@ for (const [name, mutate] of mutations) {
       check(`opam ${why} preserves the last published entry`, same(result.ports.ocaml, publishedOcaml), result.error)
     }
     writeFileSync(join(dir, 'published.json'), JSON.stringify(baseline))
+    result = invoke({ ...ocaml, [opam]: absent })
+    check('a failed probe of a port without a release is no warning', /^note: ocaml: probe failed/m.test(result.notes), `${result.notes} ${result.error}`)
     result = invoke({}, true)
     check('offline refresh fills missing ports and preserves published entries',
       Object.keys(result.ports).length === PORTS.length && same(result.ports.powershell, seed.ports.powershell)

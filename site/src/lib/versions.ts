@@ -214,6 +214,8 @@ export function compareTags(a: string, b: string, grammar: TagGrammar = 'semver'
 }
 
 function packageVersion(version: string, grammar: TagGrammar): { tag: string; revision: number } {
+  // PyPI spells a post-release `0.48.0.post0`; the repository tags it `v0.48.0post0`.
+  if (grammar === 'pep440') version = version.replace(/\.(?=(?:post|dev)\d+$)/, '')
   if (grammar === 'luarocks') {
     const match = /^(.*)-(\d+)$/.exec(version)
     if (match) {
@@ -264,6 +266,11 @@ export function newestPublishedTag(
     port.tagGrammar,
   ))[0]
   return newest.name
+}
+
+/** Whether a package registry version is one the port's grammar reads. */
+export function isPackageVersion(version: string, grammar: TagGrammar): boolean {
+  return parseTag(packageVersion(version, grammar).tag, grammar) !== null
 }
 
 /** Whether a package registry version precedes its matching final release. */

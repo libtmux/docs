@@ -8,6 +8,7 @@ import {
   buildTarget,
   comparePackageVersions,
   compareTags,
+  isPackageVersion,
   newestPublishedTag,
   packageVersionIsPrerelease,
   parseTag,
@@ -439,6 +440,13 @@ describe('package registry versions', () => {
     expect(packageVersionIsPrerelease('0.1.0', 'rubygems')).toBe(false)
     expect(packageVersionIsPrerelease('0.1.0alpha1-1', 'luarocks')).toBe(true)
     expect(packageVersionIsPrerelease('0.1.0-2', 'luarocks')).toBe(false)
+  })
+
+  it('reads the spelling PyPI gives a post-release', () => {
+    expect(isPackageVersion('0.48.0.post0', 'pep440')).toBe(true)
+    expect(packageVersionIsPrerelease('0.48.0.post0', 'pep440')).toBe(false)
+    expect(['0.48.0', '0.49.0', '0.48.0.post0'].sort((a, b) => comparePackageVersions(a, b, 'pep440'))).toEqual(['0.49.0', '0.48.0.post0', '0.48.0'])
+    expect(newestPublishedTag(['v0.48.0', 'v0.48.0post0'], { tagGrammar: 'pep440' }, ['0.48.0', '0.48.0.post0'])).toBe('v0.48.0post0')
   })
 })
 
