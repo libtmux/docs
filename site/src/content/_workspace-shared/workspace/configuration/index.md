@@ -99,7 +99,7 @@ feature.
 
 ## Reference source
 
-[loader.py](https://github.com/tmux-python/tmuxp/blob/618b398acc05506d3c682906c36cdeb29dcfa1ff/src/tmuxp/workspace/loader.py); [validation.py](https://github.com/tmux-python/tmuxp/blob/618b398acc05506d3c682906c36cdeb29dcfa1ff/src/tmuxp/workspace/validation.py); [classic.py](https://github.com/tmux-python/tmuxp/blob/618b398acc05506d3c682906c36cdeb29dcfa1ff/src/tmuxp/workspace/builder/classic.py).
+[loader.py](https://github.com/tmux-python/tmuxp/blob/v1.84.0/src/tmuxp/workspace/loader.py); [validation.py](https://github.com/tmux-python/tmuxp/blob/v1.84.0/src/tmuxp/workspace/validation.py); [classic.py](https://github.com/tmux-python/tmuxp/blob/v1.84.0/src/tmuxp/workspace/builder/classic.py).
 <!-- /port -->
 
 <!-- port:ts,rs,go,java,csharp,cxx,swift -->

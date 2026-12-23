@@ -45,4 +45,4 @@ See the upstream [workspace configuration](https://tmuxp.git-pull.com/configurat
 for supported fields. Contributor details about the loader and custom builders
 belong in [Internals](../internals/topics/).
 
-[Expansion implementation](https://github.com/tmux-python/tmuxp/blob/618b398acc05506d3c682906c36cdeb29dcfa1ff/src/tmuxp/workspace/loader.py); [Freeze implementation](https://github.com/tmux-python/tmuxp/blob/618b398acc05506d3c682906c36cdeb29dcfa1ff/src/tmuxp/workspace/freezer.py).
+[Expansion implementation](https://github.com/tmux-python/tmuxp/blob/v1.84.0/src/tmuxp/workspace/loader.py); [Freeze implementation](https://github.com/tmux-python/tmuxp/blob/v1.84.0/src/tmuxp/workspace/freezer.py).

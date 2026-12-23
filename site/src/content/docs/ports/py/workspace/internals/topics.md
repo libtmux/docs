@@ -36,4 +36,4 @@ existing-session prompts and the attachment or client-switching workflow.
 See the upstream [custom builder guide](https://tmuxp.git-pull.com/topics/custom-workspace-builders/)
 for extension configuration and the [API](../../reference/) for interface contracts.
 
-[Configuration loader](https://github.com/tmux-python/tmuxp/blob/618b398acc05506d3c682906c36cdeb29dcfa1ff/src/tmuxp/workspace/loader.py); [Classic builder](https://github.com/tmux-python/tmuxp/blob/618b398acc05506d3c682906c36cdeb29dcfa1ff/src/tmuxp/workspace/builder/classic.py).
+[Configuration loader](https://github.com/tmux-python/tmuxp/blob/v1.84.0/src/tmuxp/workspace/loader.py); [Classic builder](https://github.com/tmux-python/tmuxp/blob/v1.84.0/src/tmuxp/workspace/builder/classic.py).

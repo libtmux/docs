@@ -69,7 +69,7 @@ $ tmuxp load --help
 Machine output is command-specific. Read each command reference for its
 supported formats and empty-result behavior.
 
-[Command source](https://github.com/tmux-python/tmuxp/blob/618b398acc05506d3c682906c36cdeb29dcfa1ff/src/tmuxp/cli/__init__.py).
+[Command source](https://github.com/tmux-python/tmuxp/blob/v1.84.0/src/tmuxp/cli/__init__.py).
 <!-- /port -->
 
 <!-- port:ts,rs,go,java,csharp,cxx,swift -->

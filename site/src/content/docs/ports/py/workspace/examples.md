@@ -87,4 +87,4 @@ For contributors studying how a file becomes a session, see the
 <a id="where-this-comes-from"></a>
 <a id="source-inclusion"></a>
 
-[Two-pane YAML source](https://github.com/tmux-python/tmuxp/blob/618b398acc05506d3c682906c36cdeb29dcfa1ff/examples/2-pane-vertical.yaml)
+[Two-pane YAML source](https://github.com/tmux-python/tmuxp/blob/v1.84.0/examples/2-pane-vertical.yaml)

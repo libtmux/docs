@@ -27,7 +27,7 @@ flags are present.
 `--full` includes configuration content. `--tree` groups human output by
 directory. [Discovery](../../guides/discovery/) explains the locations searched.
 
-[Command source](https://github.com/tmux-python/tmuxp/blob/618b398acc05506d3c682906c36cdeb29dcfa1ff/src/tmuxp/cli/ls.py).
+[Command source](https://github.com/tmux-python/tmuxp/blob/v1.84.0/src/tmuxp/cli/ls.py).
 <!-- /port -->
 
 <!-- port:ts,rs,go,java,csharp,cxx,swift -->

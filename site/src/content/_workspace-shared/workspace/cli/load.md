@@ -80,9 +80,9 @@ settings](../../configuration/environment/) for environment bindings and
 All commands accept `-h` / `--help`. Root options precede the command; see the
 [CLI overview](../). The [output reference](../../reference/output/)
 describes the formats supported by each command.
-[Parser and implementation source](https://github.com/tmux-python/tmuxp/blob/618b398acc05506d3c682906c36cdeb29dcfa1ff/src/tmuxp/cli/load.py).
+[Parser and implementation source](https://github.com/tmux-python/tmuxp/blob/v1.84.0/src/tmuxp/cli/load.py).
 
-[tmuxp reference source](https://github.com/tmux-python/tmuxp/blob/618b398acc05506d3c682906c36cdeb29dcfa1ff/src/tmuxp/cli/__init__.py).
+[tmuxp reference source](https://github.com/tmux-python/tmuxp/blob/v1.84.0/src/tmuxp/cli/__init__.py).
 <!-- /port -->
 
 <!-- port:ts,rs,go,java,csharp,cxx,swift -->

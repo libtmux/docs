@@ -25,7 +25,7 @@ because names, commands and raw values may describe your environment.
 See [troubleshooting](../../guides/troubleshooting/) for connection and
 configuration failures.
 
-[Command source](https://github.com/tmux-python/tmuxp/blob/618b398acc05506d3c682906c36cdeb29dcfa1ff/src/tmuxp/cli/debug_info.py).
+[Command source](https://github.com/tmux-python/tmuxp/blob/v1.84.0/src/tmuxp/cli/debug_info.py).
 <!-- /port -->
 
 <!-- port:ts,rs,go,java,csharp,cxx,swift -->

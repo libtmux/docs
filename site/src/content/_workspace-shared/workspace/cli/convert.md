@@ -31,7 +31,7 @@ comments and textual formatting do not round-trip through JSON.
 The command resolves a file or saved workspace name.
 [Discovery](../../guides/discovery/) describes that lookup.
 
-[Command source](https://github.com/tmux-python/tmuxp/blob/618b398acc05506d3c682906c36cdeb29dcfa1ff/src/tmuxp/cli/convert.py).
+[Command source](https://github.com/tmux-python/tmuxp/blob/v1.84.0/src/tmuxp/cli/convert.py).
 <!-- /port -->
 
 <!-- port:ts,rs,go,java,csharp,cxx,swift -->

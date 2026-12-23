@@ -50,4 +50,4 @@ The [CLI reference](https://tmuxp.git-pull.com/cli/) covers loading, freezing,
 listing, searching, editing, importing, and converting workspaces. These are
 application commands, separate from the language-level workspace builder.
 
-[Public builder exports](https://github.com/tmux-python/tmuxp/blob/618b398acc05506d3c682906c36cdeb29dcfa1ff/src/tmuxp/workspace/builder/__init__.py)
+[Public builder exports](https://github.com/tmux-python/tmuxp/blob/v1.84.0/src/tmuxp/workspace/builder/__init__.py)

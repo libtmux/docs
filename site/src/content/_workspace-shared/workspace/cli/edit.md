@@ -28,7 +28,7 @@ The command waits for the editor but does not propagate its exit status. Inspect
 the edited file before loading it. [Discovery](../../guides/discovery/) explains
 saved workspace names.
 
-[Command source](https://github.com/tmux-python/tmuxp/blob/618b398acc05506d3c682906c36cdeb29dcfa1ff/src/tmuxp/cli/edit.py).
+[Command source](https://github.com/tmux-python/tmuxp/blob/v1.84.0/src/tmuxp/cli/edit.py).
 <!-- /port -->
 
 <!-- port:ts,rs,go,java,csharp,cxx,swift -->

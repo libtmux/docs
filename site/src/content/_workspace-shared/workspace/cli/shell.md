@@ -29,7 +29,7 @@ packages installed in the same Python environment.
 `--use-pythonrc` and `--no-startup` control startup loading. The last occurrence
 wins. `--use-vi-mode` and `--no-vi-mode` follow the same ordering rule.
 
-[Command source](https://github.com/tmux-python/tmuxp/blob/618b398acc05506d3c682906c36cdeb29dcfa1ff/src/tmuxp/cli/shell.py).
+[Command source](https://github.com/tmux-python/tmuxp/blob/v1.84.0/src/tmuxp/cli/shell.py).
 <!-- /port -->
 
 <!-- port:ts,rs,go,java,csharp,cxx,swift -->

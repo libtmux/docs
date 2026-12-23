@@ -46,7 +46,7 @@ endpoint when inspecting a failed load. A partial build can leave sessions,
 windows, and panes behind; inspect them before cleanup. Do not assume rollback
 or kill an unrelated default server.
 
-[tmuxp reference source](https://github.com/tmux-python/tmuxp/blob/618b398acc05506d3c682906c36cdeb29dcfa1ff/src/tmuxp/cli/__init__.py).
+[tmuxp reference source](https://github.com/tmux-python/tmuxp/blob/v1.84.0/src/tmuxp/cli/__init__.py).
 <!-- /port -->
 
 <!-- port:ts,rs,go,java,csharp,cxx,swift -->

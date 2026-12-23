@@ -39,7 +39,7 @@ execution and select `-L` or `-S` for an isolated server. [ls](../../cli/ls/),
 [search](../../cli/search/), and [edit](../../cli/edit/) use the same discovery
 concepts with their own result and error behavior.
 
-[tmuxp reference source](https://github.com/tmux-python/tmuxp/blob/618b398acc05506d3c682906c36cdeb29dcfa1ff/src/tmuxp/cli/__init__.py).
+[tmuxp reference source](https://github.com/tmux-python/tmuxp/blob/v1.84.0/src/tmuxp/cli/__init__.py).
 <!-- /port -->
 
 <!-- port:ts,rs,go,java,csharp,cxx,swift -->

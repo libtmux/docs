@@ -18,7 +18,7 @@ for your shell.
 Generate the script again after upgrading tmuxp so it matches the installed
 parser. The parser is available through `tmuxp.cli.create_parser`.
 
-[Parser source](https://github.com/tmux-python/tmuxp/blob/618b398acc05506d3c682906c36cdeb29dcfa1ff/src/tmuxp/cli/__init__.py).
+[Parser source](https://github.com/tmux-python/tmuxp/blob/v1.84.0/src/tmuxp/cli/__init__.py).
 <!-- /port -->
 
 <!-- port:ts,rs,go,java,csharp,cxx,swift -->
