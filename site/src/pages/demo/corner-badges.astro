@@ -95,6 +95,12 @@ const unique = (symbol: ApiSymbol, key: string): ApiSymbol => ({ ...symbol, publ
   .cb dl.gp-sphinx-api-container { margin-bottom: 0; }
   .cb-variant:not(.cb--folder) dl.gp-sphinx-api-container.gp-sphinx-api-container { margin-block-start: 1.5rem; }
 
+  /* These variants do not stand on the card's edge, so each badge keeps its own bottom border. */
+  .cb-variant:not(.cb--folder) dl.gp-sphinx-api-container > dt.gp-sphinx-api-header > .gp-sphinx-api-layout > .api-corner { border-block-end: 0; }
+  .cb-variant:not(.cb--folder) .api-corner > .api-leg.api-leg.api-leg.api-leg { border-bottom-width: 1px; }
+  .cb-variant:not(.cb--folder) .api-corner > .api-leg > :is(.api-leg__m, .api-leg__w) { border-block-end: 0; }
+  .cb-variant:not(.cb--folder) .api-corner > .api-leg > .api-leg__m > * { border-block-end: 0; }
+
   /* b. Straddling: the chips centre on the card's top edge, their lower part in the header's top padding. They keep all four borders. */
   .cb--straddle dl.gp-sphinx-api-container > dt.gp-sphinx-api-header > .gp-sphinx-api-layout > .api-corner { top: -10px; bottom: auto; }
   .cb--straddle .api-corner > .api-badge.api-badge.api-badge { border-end-start-radius: 0.2em; border-end-end-radius: 0.2em; }

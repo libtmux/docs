@@ -283,6 +283,10 @@ describe('the folder tab on a card narrower than its badges', () => {
     expect(await page.evaluate(() => Math.min(...[...document.querySelectorAll('.api-corner .api-badge')].filter((badge) => badge.getClientRects().length).map((badge) => badge.getBoundingClientRect().top)) - document.querySelector('p')!.getBoundingClientRect().bottom)).toBeGreaterThanOrEqual(0)
     const boxes = await page.evaluate(() => [...document.querySelectorAll('.api-corner .api-badge')].filter((badge) => badge.getClientRects().length).map((badge) => { const { left, right, top, bottom } = badge.getBoundingClientRect(); return { left, right, top, bottom } }))
     expect(boxes).toHaveLength(MODIFIERS.length + 2)
+    // An upper row has no card under it, so a two-part badge, whose floor is open on a screen, draws it here.
+    const floors = await page.evaluate(() => [...document.querySelectorAll('.api-corner .api-leg')].map((badge) => getComputedStyle(badge))
+      .map((style) => `${style.borderBottomWidth} ${style.borderBottomStyle} ${style.borderBottomColor}`))
+    expect(floors).toEqual(['1px solid rgb(0, 0, 0)', '1px solid rgb(0, 0, 0)'])
     expect(Math.max(...boxes.map(({ right }) => right))).toBeLessThanOrEqual(375 - 16)
     expect(Math.min(...boxes.map(({ left }) => left))).toBeGreaterThanOrEqual(16)
     for (const [index, a] of boxes.entries()) for (const b of boxes.slice(index + 1)) expect(Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5).toBe(false)

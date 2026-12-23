@@ -39,7 +39,9 @@ describe('the declaration card (Signature, adoption steps 2 and 36)', () => {
     const rules = parseRules(css)
     const tab = rules.find((rule) => rule.selectors.includes('dl.gp-sphinx-api-container > dt.gp-sphinx-api-header > .gp-sphinx-api-layout > .api-corner'))!
     expect(tab.declarations.position).toBe('absolute')
-    expect(tab.declarations.bottom, 'the chips rest on the card\'s top border, outside the header').toBe('calc(100% + 1px)')
+    // The tab's clear border lies over the card's top one. An offset would leave a line of the page between them on a scaled display.
+    expect(tab.declarations.bottom, 'the chips rest on the card\'s top border, outside the header').toBe('100%')
+    expect(tab.declarations['border-block-end'], 'a border as thick as the card\'s').toBe('1px solid transparent')
     expect(tab.declarations.right).toBe('0.75rem')
     expect(tab.declarations.gap, 'four pixels between chips').toBe('0.25rem')
     // The card that carries a tab leaves a gap above it that holds the tab, and a larger one on touch for the whole target.
@@ -49,6 +51,9 @@ describe('the declaration card (Signature, adoption steps 2 and 36)', () => {
     // A link chip's touch target reaches upward only: its top is a touch target above the floor, and its bottom stops at the floor.
     const target = rules.find((rule) => rule.media.some((media) => media.includes('pointer: coarse')) && rule.selectors.includes(':is(.api-corner, .api-rail) > a:is(.api-badge, .mcp-tier)::before'))!
     expect(target.declarations.inset).toBe('calc(var(--tab-height) - var(--touch-target) - 1px) calc(-0.125rem - 1px) -1px')
+    // A chip of two parts has no floor border of its own, so its target's bottom is the edge of its box.
+    const twoPart = rules.find((rule) => rule.media.some((media) => media.includes('pointer: coarse')) && rule.selectors.includes(':is(.api-corner, .api-rail) > a.api-leg::before'))!
+    expect(twoPart.declarations['inset-block-end']).toBe('0')
     // Nothing is reserved under the signature, and no band is added below the container breakpoint.
     expect(css).not.toMatch(/gp-sphinx-api-layout-left:not\(:has\(\.api-native-signature--formatted\)\)/)
     expect(rules.filter((rule) => rule.selectors.some((selector) => /gp-sphinx-api-(layout|header)/.test(selector)) && 'padding-block-end' in rule.declarations)).toEqual([])
