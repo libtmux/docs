@@ -18,7 +18,7 @@ Filter captured objects in Scala, handle result counts explicitly, and match ses
 
 Use an empty directory on Linux with tmux 3.3a or newer, JDK 25, and Gradle 9. Save the project files below, then save any complete program on this page. Each program has its own imports and entry point.
 
-Gradle resolves `libtmux-scala_3` 0.1.4 from Maven Central ([source](https://github.com/libtmux/libtmux-java/tree/18c36e274cf3aba0ddd32e7512341070180c8c53/libtmux-scala)).
+Gradle resolves `libtmux-scala_3` 0.1.5 from Maven Central ([source](https://github.com/libtmux/libtmux-java/tree/4ad7f36f896f7af0b1c262bde64ab4f0af181fd3/libtmux-scala)).
 
 ```kotlin title="settings.gradle.kts"
 rootProject.name = "connect"
@@ -34,8 +34,8 @@ plugins {
 
 repositories { mavenCentral() }
 dependencies {
-    implementation("org.scala-lang:scala3-library_3:3.10.1")
-    implementation("io.github.libtmux:libtmux-scala_3:0.1.4")
+    implementation("org.scala-lang:scala3-library_3:3.9.0")
+    implementation("io.github.libtmux:libtmux-scala_3:0.1.5")
 }
 java { toolchain { languageVersion.set(JavaLanguageVersion.of(25)) } }
 sourceSets.main { scala.srcDir("."); scala.include("${example}.scala") }
@@ -48,7 +48,7 @@ kotlin.daemon.jvmargs=-Xmx2g
 org.gradle.workers.max=2
 ```
 
-Each program starts its own private tmux server with two sessions: `work-one` with an `editor` window, and `work-two` with a `logs` window. Each pane runs `cat` so it stays alive. The program stops only that server when it finishes or fails, then removes the server's directory. If shutdown fails, it reports the retained directory and exits with an error.
+Each program starts its own private tmux server with two sessions: `work-one` with an `editor` window, and `work-two` with a `logs` window. Each pane runs `cat` so it stays alive. `Server.start()` owns that server: closing it at the end of `Using.resource` stops tmux and removes the server's directory, whether the program finishes or fails. If tmux still answers, closing throws an error that names the directory it kept.
 
 Each run starts from the same two-session fixture. Programs do not depend on another example having run first. Their assertions fail if the observed result differs.
 
@@ -57,13 +57,9 @@ Each run starts from the same two-session fixture. Programs do not depend on ano
 Select the two names beginning with `work-`, then assert equality, AND, OR and exclusion against the same captured collection. Matching is case sensitive. The native collection predicate agrees with the typed prefix query.
 
 ```scala title="Local.scala"
-import io.github.libtmux.{ServerConfig, ServerEndpoint, SessionSpec}
-import io.github.libtmux.scaladsl.*
+import io.github.libtmux.scaladsl.{Server, Session, SessionSpec}
 import io.github.libtmux.scaladsl.query.*
-import java.nio.file.{Files, Path}
-import java.time.Duration
 import scala.util.Using
-import scala.jdk.CollectionConverters.*
 
 object Local {
   def demonstrate(server: Server): Unit = {
@@ -83,39 +79,14 @@ object Local {
     assert(others.head.name == "work-two")
   }
 
-  def main(args: Array[String]): Unit = {
-    val directory = Files.createTempDirectory("libtmux-example-")
-    val socket = directory.resolve("tmux.sock")
-    val config = ServerConfig.builder()
-      .endpoint(ServerEndpoint.socketPath(socket))
-      .configFile(Path.of("/dev/null"))
-      .defaultTimeout(Duration.ofSeconds(5))
-      .build()
-    var stopped = false
-    try {
-      Using.resource(Server.open(config)) { server =>
-        try {
-          server.newSession(SessionSpec.builder()
-            .named("work-one").firstWindowNamed("editor")
-            .running("/bin/cat").build())
-          server.newSession(SessionSpec.builder()
-            .named("work-two").firstWindowNamed("logs")
-            .running("/bin/cat").build())
-          demonstrate(server)
-        } finally {
-          if (Files.exists(socket)) server.killServer()
-          stopped = true
-        }
-      }
-    } finally {
-      if (stopped || !Files.exists(socket)) {
-        Files.deleteIfExists(socket)
-        Files.delete(directory)
-      } else {
-        System.err.println(s"Cannot stop tmux; kept $directory")
-      }
+  def main(args: Array[String]): Unit =
+    Using.resource(Server.start()) { server =>
+      server.newSession(SessionSpec(name = Some("work-one"),
+        firstWindowName = Some("editor"), command = Seq("/bin/cat")))
+      server.newSession(SessionSpec(name = Some("work-two"),
+        firstWindowName = Some("logs"), command = Seq("/bin/cat")))
+      demonstrate(server)
     }
-  }
 }
 ```
 
@@ -134,13 +105,9 @@ work-one, work-two
 An exactly-one selection returns an `Either`: one handle on success, `CardinalityError.NoMatch` for zero, or `MultipleMatches` for several. An at-most-one selection also rejects ambiguity; it does not pick an arbitrary first result.
 
 ```scala title="Cardinality.scala"
-import io.github.libtmux.{ServerConfig, ServerEndpoint, SessionSpec}
-import io.github.libtmux.scaladsl.*
+import io.github.libtmux.scaladsl.{Server, Session, SessionSpec}
 import io.github.libtmux.scaladsl.query.*
-import java.nio.file.{Files, Path}
-import java.time.Duration
 import scala.util.Using
-import scala.jdk.CollectionConverters.*
 
 object Cardinality {
   def demonstrate(server: Server): Unit = {
@@ -159,39 +126,14 @@ object Cardinality {
     println("work-: ambiguous")
   }
 
-  def main(args: Array[String]): Unit = {
-    val directory = Files.createTempDirectory("libtmux-example-")
-    val socket = directory.resolve("tmux.sock")
-    val config = ServerConfig.builder()
-      .endpoint(ServerEndpoint.socketPath(socket))
-      .configFile(Path.of("/dev/null"))
-      .defaultTimeout(Duration.ofSeconds(5))
-      .build()
-    var stopped = false
-    try {
-      Using.resource(Server.open(config)) { server =>
-        try {
-          server.newSession(SessionSpec.builder()
-            .named("work-one").firstWindowNamed("editor")
-            .running("/bin/cat").build())
-          server.newSession(SessionSpec.builder()
-            .named("work-two").firstWindowNamed("logs")
-            .running("/bin/cat").build())
-          demonstrate(server)
-        } finally {
-          if (Files.exists(socket)) server.killServer()
-          stopped = true
-        }
-      }
-    } finally {
-      if (stopped || !Files.exists(socket)) {
-        Files.deleteIfExists(socket)
-        Files.delete(directory)
-      } else {
-        System.err.println(s"Cannot stop tmux; kept $directory")
-      }
+  def main(args: Array[String]): Unit =
+    Using.resource(Server.start()) { server =>
+      server.newSession(SessionSpec(name = Some("work-one"),
+        firstWindowName = Some("editor"), command = Seq("/bin/cat")))
+      server.newSession(SessionSpec(name = Some("work-two"),
+        firstWindowName = Some("logs"), command = Seq("/bin/cat")))
+      demonstrate(server)
     }
-  }
 }
 ```
 
@@ -212,13 +154,9 @@ work-: ambiguous
 Match sessions with any window named `editor`, then match sessions with none. For an empty captured relation, `any` is false and `none` is true; `all` is true. An uncaptured relation is a different condition and must be captured before filtering.
 
 ```scala title="Relations.scala"
-import io.github.libtmux.{ServerConfig, ServerEndpoint, SessionSpec}
-import io.github.libtmux.scaladsl.*
+import io.github.libtmux.scaladsl.{Server, Session, SessionSpec, Window}
 import io.github.libtmux.scaladsl.query.*
-import java.nio.file.{Files, Path}
-import java.time.Duration
 import scala.util.Using
-import scala.jdk.CollectionConverters.*
 
 object Relations {
   def demonstrate(server: Server): Unit = {
@@ -232,39 +170,14 @@ object Relations {
     println(s"no editor: ${withoutEditor.head.name}")
   }
 
-  def main(args: Array[String]): Unit = {
-    val directory = Files.createTempDirectory("libtmux-example-")
-    val socket = directory.resolve("tmux.sock")
-    val config = ServerConfig.builder()
-      .endpoint(ServerEndpoint.socketPath(socket))
-      .configFile(Path.of("/dev/null"))
-      .defaultTimeout(Duration.ofSeconds(5))
-      .build()
-    var stopped = false
-    try {
-      Using.resource(Server.open(config)) { server =>
-        try {
-          server.newSession(SessionSpec.builder()
-            .named("work-one").firstWindowNamed("editor")
-            .running("/bin/cat").build())
-          server.newSession(SessionSpec.builder()
-            .named("work-two").firstWindowNamed("logs")
-            .running("/bin/cat").build())
-          demonstrate(server)
-        } finally {
-          if (Files.exists(socket)) server.killServer()
-          stopped = true
-        }
-      }
-    } finally {
-      if (stopped || !Files.exists(socket)) {
-        Files.deleteIfExists(socket)
-        Files.delete(directory)
-      } else {
-        System.err.println(s"Cannot stop tmux; kept $directory")
-      }
+  def main(args: Array[String]): Unit =
+    Using.resource(Server.start()) { server =>
+      server.newSession(SessionSpec(name = Some("work-one"),
+        firstWindowName = Some("editor"), command = Seq("/bin/cat")))
+      server.newSession(SessionSpec(name = Some("work-two"),
+        firstWindowName = Some("logs"), command = Seq("/bin/cat")))
+      demonstrate(server)
     }
-  }
 }
 ```
 

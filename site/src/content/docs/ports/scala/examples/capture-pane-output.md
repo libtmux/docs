@@ -21,60 +21,27 @@ The leading newline puts the output on a fresh row. Matching the whole line
 avoids mistaking the echoed command for its output.
 
 ```scala title="Capture.scala"
-import io.github.libtmux.{ServerConfig, ServerEndpoint, SessionSpec}
-import io.github.libtmux.scaladsl.*
-import java.nio.file.{Files, Path}
-import java.time.Duration
+import io.github.libtmux.scaladsl.{Server, SessionSpec}
+import scala.concurrent.duration.*
 import scala.util.Using
 
 object Capture {
-  def main(args: Array[String]): Unit = {
-    val directory = Files.createTempDirectory("libtmux-capture-")
-    val socket = directory.resolve("tmux.sock")
-    val config = ServerConfig.builder()
-      .endpoint(ServerEndpoint.socketPath(socket))
-      .configFile(Path.of("/dev/null"))
-      .defaultTimeout(Duration.ofSeconds(1))
-      .build()
-    var failure: Option[Throwable] = None
-    try {
-      Using.resource(Server.open(config)) { server =>
-        try {
-          val session = server.newSession(SessionSpec.builder()
-            .named("capture").running("/bin/sh").env("ENV", "/dev/null").build())
-          val pane = session.windows.head.panes.head
-          pane.sendLine("printf '\\nlibtmux capture ready\\n'")
-          val deadline = System.nanoTime() + Duration.ofSeconds(5).toNanos
-          var captured = false
-          while (!captured && System.nanoTime() < deadline) {
-            captured = pane.capture().contains("libtmux capture ready")
-            if (!captured) Thread.sleep(25)
-          }
-          if (!captured)
-            throw new IllegalStateException("Output did not arrive within five seconds")
-          println("libtmux capture ready")
-        } catch {
-          case error =>
-            failure = Some(error)
-            throw error
-        } finally {
-          try {
-            if (Files.exists(socket)) server.killServer()
-            Files.deleteIfExists(socket)
-            Files.delete(directory)
-          } catch {
-            case cleanup => failure match {
-              case Some(original) => original.addSuppressed(cleanup)
-              case None => throw cleanup
-            }
-          }
-        }
+  def main(args: Array[String]): Unit =
+    Using.resource(Server.start()) { server =>
+      val session = server.newSession(SessionSpec(name = Some("capture"),
+        command = Seq("/bin/sh"), environment = Map("ENV" -> "/dev/null")))
+      val pane = session.windows.head.panes.head
+      pane.sendLine("printf '\\nlibtmux capture ready\\n'")
+      val deadline = 5.seconds.fromNow
+      var captured = false
+      while (!captured && deadline.hasTimeLeft()) {
+        captured = pane.capture().contains("libtmux capture ready")
+        if (!captured) Thread.sleep(25)
       }
-    } finally {
-      // Opening a client can fail before the cleanup block is entered.
-      if (!Files.exists(socket)) Files.deleteIfExists(directory)
+      if (!captured)
+        throw new IllegalStateException("Output did not arrive within five seconds")
+      println("libtmux capture ready")
     }
-  }
 }
 ```
 
@@ -82,7 +49,7 @@ object Capture {
 
 ## Wait for output or completion
 
-The Scala facade uses blocking calls. The loop checks complete captured lines against a monotonic deadline. [`Using.resource`](https://www.scala-lang.org/api/3.x/scala/util/Using$.html#resource-fffffb81) closes the client; the `finally` block also stops the tmux server this program created. Cleanup errors stay visible, and a server that cannot be stopped keeps its socket.
+The Scala facade uses blocking calls. The loop checks complete captured lines against a monotonic deadline. [`Using.resource`](https://www.scala-lang.org/api/3.x/scala/util/Using$.html#resource-fffffb81) closes the server that `Server.start()` made: it stops tmux and removes the server's directory, whether the program finishes or fails. If tmux still answers, closing throws an error that names the directory it kept.
 
 Capture reads screen state and scrollback, so output that has scrolled away
 may be absent. The program prints `libtmux capture ready` when its check passes
@@ -91,8 +58,8 @@ and exits unsuccessfully if an operation fails.
 ## Setup and run
 
 Use an empty directory and save the files using the displayed names. You need
-JDK 25 and Gradle 9. The project files select Scala 3.10.1 and install
-`libtmux-scala_3` 0.1.4 from Maven Central.
+JDK 25 and Gradle 9. The project files select Scala 3.9.0 and install
+`libtmux-scala_3` 0.1.5 from Maven Central.
 
 Save `settings.gradle.kts` beside `Capture.scala`.
 
@@ -110,8 +77,8 @@ plugins {
 
 repositories { mavenCentral() }
 dependencies {
-    implementation("org.scala-lang:scala3-library_3:3.10.1")
-    implementation("io.github.libtmux:libtmux-scala_3:0.1.4")
+    implementation("org.scala-lang:scala3-library_3:3.9.0")
+    implementation("io.github.libtmux:libtmux-scala_3:0.1.5")
 }
 java { toolchain { languageVersion.set(JavaLanguageVersion.of(25)) } }
 sourceSets.main { scala.srcDir("."); scala.include("Capture.scala") }
@@ -136,6 +103,6 @@ $ gradle --console=plain --no-daemon run
 
 ## Where this comes from
 
-This program uses `libtmux-scala_3` 0.1.4 from Maven Central. Its
-[source](https://github.com/libtmux/libtmux-java/tree/18c36e274cf3aba0ddd32e7512341070180c8c53/libtmux-scala)
+This program uses `libtmux-scala_3` 0.1.5 from Maven Central. Its
+[source](https://github.com/libtmux/libtmux-java/tree/4ad7f36f896f7af0b1c262bde64ab4f0af181fd3/libtmux-scala)
 is on GitHub.

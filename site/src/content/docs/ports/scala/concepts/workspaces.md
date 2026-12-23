@@ -16,7 +16,7 @@ Build a tmux layout from Scala by creating a window, splitting a pane and select
 
 Use an empty directory on Linux with tmux 3.3a or newer, JDK 25, and Gradle 9. Save the project files below, then save any complete program on this page. Each program has its own imports and entry point.
 
-Gradle resolves `libtmux-scala_3` 0.1.4 from Maven Central ([source](https://github.com/libtmux/libtmux-java/tree/18c36e274cf3aba0ddd32e7512341070180c8c53/libtmux-scala)).
+Gradle resolves `libtmux-scala_3` 0.1.5 from Maven Central ([source](https://github.com/libtmux/libtmux-java/tree/4ad7f36f896f7af0b1c262bde64ab4f0af181fd3/libtmux-scala)).
 
 ```kotlin title="settings.gradle.kts"
 rootProject.name = "connect"
@@ -32,8 +32,8 @@ plugins {
 
 repositories { mavenCentral() }
 dependencies {
-    implementation("org.scala-lang:scala3-library_3:3.10.1")
-    implementation("io.github.libtmux:libtmux-scala_3:0.1.4")
+    implementation("org.scala-lang:scala3-library_3:3.9.0")
+    implementation("io.github.libtmux:libtmux-scala_3:0.1.5")
 }
 java { toolchain { languageVersion.set(JavaLanguageVersion.of(25)) } }
 sourceSets.main { scala.srcDir("."); scala.include("${example}.scala") }
@@ -46,7 +46,7 @@ kotlin.daemon.jvmargs=-Xmx2g
 org.gradle.workers.max=2
 ```
 
-Each program starts its own private tmux server with two sessions: `work-one` with an `editor` window, and `work-two` with a `logs` window. Each pane runs `cat` so it stays alive. The program stops only that server when it finishes or fails, then removes the server's directory. If shutdown fails, it reports the retained directory and exits with an error.
+Each program starts its own private tmux server with two sessions: `work-one` with an `editor` window, and `work-two` with a `logs` window. Each pane runs `cat` so it stays alive. `Server.start()` owns that server: closing it at the end of `Using.resource` stops tmux and removes the server's directory, whether the program finishes or fails. If tmux still answers, closing throws an error that names the directory it kept.
 
 Each run starts from the same two-session fixture. Programs do not depend on another example having run first. Their assertions fail if the observed result differs.
 
@@ -55,61 +55,34 @@ Each run starts from the same two-session fixture. Programs do not depend on ano
 Create `tools` in `work-one`, split its pane to the right, then choose `even-horizontal`. The final read verifies two panes. The previously captured session does not automatically gain the new window.
 
 ```scala title="Layout.scala"
-import io.github.libtmux.{ServerConfig, ServerEndpoint, SessionSpec}
-import io.github.libtmux.scaladsl.*
-import io.github.libtmux.scaladsl.query.*
-import java.nio.file.{Files, Path}
-import java.time.Duration
+import io.github.libtmux.scaladsl.{
+  Layout as PaneLayout, PaneStart, Server, SessionSpec, SplitDirection,
+  SplitSpec, WindowSpec
+}
 import scala.util.Using
-import scala.jdk.CollectionConverters.*
 
 object Layout {
   def demonstrate(server: Server): Unit = {
     val session = server.sessions().find(_.name == "work-one").get
-    val window = session.newWindow(io.github.libtmux.WindowSpec.builder()
-      .named("tools").running("/bin/cat").build())
-    window.panes.head.split(io.github.libtmux.SplitSpec.builder()
-      .toRight().running("/bin/cat").build())
-    window.selectLayout(io.github.libtmux.Layout.EVEN_HORIZONTAL)
+    val window = session.newWindow(
+      WindowSpec(name = Some("tools"), command = Seq("/bin/cat")))
+    window.panes.head.split(SplitSpec(direction = SplitDirection.Right,
+      start = PaneStart.command("/bin/cat")))
+    window.selectLayout(PaneLayout.EvenHorizontal)
     val refreshed = server.sessions().find(_.name == "work-one").get
     val tools = refreshed.windows.find(_.name == "tools").get
     assert(tools.panes.size == 2)
     println("tools: 2 panes")
   }
 
-  def main(args: Array[String]): Unit = {
-    val directory = Files.createTempDirectory("libtmux-example-")
-    val socket = directory.resolve("tmux.sock")
-    val config = ServerConfig.builder()
-      .endpoint(ServerEndpoint.socketPath(socket))
-      .configFile(Path.of("/dev/null"))
-      .defaultTimeout(Duration.ofSeconds(5))
-      .build()
-    var stopped = false
-    try {
-      Using.resource(Server.open(config)) { server =>
-        try {
-          server.newSession(SessionSpec.builder()
-            .named("work-one").firstWindowNamed("editor")
-            .running("/bin/cat").build())
-          server.newSession(SessionSpec.builder()
-            .named("work-two").firstWindowNamed("logs")
-            .running("/bin/cat").build())
-          demonstrate(server)
-        } finally {
-          if (Files.exists(socket)) server.killServer()
-          stopped = true
-        }
-      }
-    } finally {
-      if (stopped || !Files.exists(socket)) {
-        Files.deleteIfExists(socket)
-        Files.delete(directory)
-      } else {
-        System.err.println(s"Cannot stop tmux; kept $directory")
-      }
+  def main(args: Array[String]): Unit =
+    Using.resource(Server.start()) { server =>
+      server.newSession(SessionSpec(name = Some("work-one"),
+        firstWindowName = Some("editor"), command = Seq("/bin/cat")))
+      server.newSession(SessionSpec(name = Some("work-two"),
+        firstWindowName = Some("logs"), command = Seq("/bin/cat")))
+      demonstrate(server)
     }
-  }
 }
 ```
 
@@ -128,21 +101,16 @@ tools: 2 panes
 Look for `tools` before creating it. Two sequential calls return the same window ID, and the session has only `editor` and `tools`. This is useful for a setup command you run repeatedly.
 
 ```scala title="ReuseLayout.scala"
-import io.github.libtmux.{ServerConfig, ServerEndpoint, SessionSpec}
-import io.github.libtmux.scaladsl.*
-import io.github.libtmux.scaladsl.query.*
-import java.nio.file.{Files, Path}
-import java.time.Duration
+import io.github.libtmux.scaladsl.{Server, SessionSpec, Window, WindowSpec}
 import scala.util.Using
-import scala.jdk.CollectionConverters.*
 
 object ReuseLayout {
   def demonstrate(server: Server): Unit = {
     def ensureTools(): Window = {
       val session = server.sessions().find(_.name == "work-one").get
       session.windows.find(_.name == "tools").getOrElse {
-        session.newWindow(io.github.libtmux.WindowSpec.builder()
-          .named("tools").running("/bin/cat").build())
+        session.newWindow(
+          WindowSpec(name = Some("tools"), command = Seq("/bin/cat")))
       }
     }
     val first = ensureTools()
@@ -153,39 +121,14 @@ object ReuseLayout {
     println("one tools window after two calls")
   }
 
-  def main(args: Array[String]): Unit = {
-    val directory = Files.createTempDirectory("libtmux-example-")
-    val socket = directory.resolve("tmux.sock")
-    val config = ServerConfig.builder()
-      .endpoint(ServerEndpoint.socketPath(socket))
-      .configFile(Path.of("/dev/null"))
-      .defaultTimeout(Duration.ofSeconds(5))
-      .build()
-    var stopped = false
-    try {
-      Using.resource(Server.open(config)) { server =>
-        try {
-          server.newSession(SessionSpec.builder()
-            .named("work-one").firstWindowNamed("editor")
-            .running("/bin/cat").build())
-          server.newSession(SessionSpec.builder()
-            .named("work-two").firstWindowNamed("logs")
-            .running("/bin/cat").build())
-          demonstrate(server)
-        } finally {
-          if (Files.exists(socket)) server.killServer()
-          stopped = true
-        }
-      }
-    } finally {
-      if (stopped || !Files.exists(socket)) {
-        Files.deleteIfExists(socket)
-        Files.delete(directory)
-      } else {
-        System.err.println(s"Cannot stop tmux; kept $directory")
-      }
+  def main(args: Array[String]): Unit =
+    Using.resource(Server.start()) { server =>
+      server.newSession(SessionSpec(name = Some("work-one"),
+        firstWindowName = Some("editor"), command = Seq("/bin/cat")))
+      server.newSession(SessionSpec(name = Some("work-two"),
+        firstWindowName = Some("logs"), command = Seq("/bin/cat")))
+      demonstrate(server)
     }
-  }
 }
 ```
 

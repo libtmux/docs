@@ -12,13 +12,13 @@ tableOfContents: true
 
 Choose command calls for bounded operations and a control connection when you need a persistent tmux client. Closing a client releases its resources; it does not mean the tmux server should be stopped.
 
-The direct [`Server`](../../reference/io-github-libtmux-scaladsl-server/) API blocks until the operation completes. `Using.resource` closes its client resources. For effectful applications, the [execution guide](../../guides/execution/) covers the Cats Effect and Ox packages.
+The direct [`Server`](../../reference/io-github-libtmux-scaladsl-server/) API blocks until the operation completes. `Using.resource` closes its client resources. For effectful applications, the [execution guide](../../guides/execution/) covers Cats Effect, and the [Ox guide](../../guides/ox/) covers Ox.
 
 ## Setup and run
 
 Use an empty directory on Linux with tmux 3.3a or newer, JDK 25, and Gradle 9. Save the project files below, then save any complete program on this page. Each program has its own imports and entry point.
 
-Gradle resolves `libtmux-scala_3` 0.1.4 from Maven Central ([source](https://github.com/libtmux/libtmux-java/tree/18c36e274cf3aba0ddd32e7512341070180c8c53/libtmux-scala)).
+Gradle resolves `libtmux-scala_3` 0.1.5 from Maven Central ([source](https://github.com/libtmux/libtmux-java/tree/4ad7f36f896f7af0b1c262bde64ab4f0af181fd3/libtmux-scala)).
 
 ```kotlin title="settings.gradle.kts"
 rootProject.name = "connect"
@@ -34,8 +34,8 @@ plugins {
 
 repositories { mavenCentral() }
 dependencies {
-    implementation("org.scala-lang:scala3-library_3:3.10.1")
-    implementation("io.github.libtmux:libtmux-scala_3:0.1.4")
+    implementation("org.scala-lang:scala3-library_3:3.9.0")
+    implementation("io.github.libtmux:libtmux-scala_3:0.1.5")
 }
 java { toolchain { languageVersion.set(JavaLanguageVersion.of(25)) } }
 sourceSets.main { scala.srcDir("."); scala.include("${example}.scala") }
@@ -48,22 +48,18 @@ kotlin.daemon.jvmargs=-Xmx2g
 org.gradle.workers.max=2
 ```
 
-Each program starts its own private tmux server with two sessions: `work-one` with an `editor` window, and `work-two` with a `logs` window. Each pane runs `cat` so it stays alive. The program stops only that server when it finishes or fails, then removes the server's directory. If shutdown fails, it reports the retained directory and exits with an error.
+Each program starts its own private tmux server with two sessions: `work-one` with an `editor` window, and `work-two` with a `logs` window. Each pane runs `cat` so it stays alive. `Server.start()` owns that server: closing it at the end of `Using.resource` stops tmux and removes the server's directory, whether the program finishes or fails. If tmux still answers, closing throws an error that names the directory it kept.
 
 Each run starts from the same two-session fixture. Programs do not depend on another example having run first. Their assertions fail if the observed result differs.
 
 ## Run a bounded command and inspect its result
 
-Read the session list and filter it locally. The connection uses a five-second timeout so an unavailable server fails visibly.
+Read the session list and filter it locally. Each command has a 30-second default timeout, so a server that stops answering raises an error.
 
 ```scala title="Local.scala"
-import io.github.libtmux.{ServerConfig, ServerEndpoint, SessionSpec}
-import io.github.libtmux.scaladsl.*
+import io.github.libtmux.scaladsl.{Server, Session, SessionSpec}
 import io.github.libtmux.scaladsl.query.*
-import java.nio.file.{Files, Path}
-import java.time.Duration
 import scala.util.Using
-import scala.jdk.CollectionConverters.*
 
 object Local {
   def demonstrate(server: Server): Unit = {
@@ -83,39 +79,14 @@ object Local {
     assert(others.head.name == "work-two")
   }
 
-  def main(args: Array[String]): Unit = {
-    val directory = Files.createTempDirectory("libtmux-example-")
-    val socket = directory.resolve("tmux.sock")
-    val config = ServerConfig.builder()
-      .endpoint(ServerEndpoint.socketPath(socket))
-      .configFile(Path.of("/dev/null"))
-      .defaultTimeout(Duration.ofSeconds(5))
-      .build()
-    var stopped = false
-    try {
-      Using.resource(Server.open(config)) { server =>
-        try {
-          server.newSession(SessionSpec.builder()
-            .named("work-one").firstWindowNamed("editor")
-            .running("/bin/cat").build())
-          server.newSession(SessionSpec.builder()
-            .named("work-two").firstWindowNamed("logs")
-            .running("/bin/cat").build())
-          demonstrate(server)
-        } finally {
-          if (Files.exists(socket)) server.killServer()
-          stopped = true
-        }
-      }
-    } finally {
-      if (stopped || !Files.exists(socket)) {
-        Files.deleteIfExists(socket)
-        Files.delete(directory)
-      } else {
-        System.err.println(s"Cannot stop tmux; kept $directory")
-      }
+  def main(args: Array[String]): Unit =
+    Using.resource(Server.start()) { server =>
+      server.newSession(SessionSpec(name = Some("work-one"),
+        firstWindowName = Some("editor"), command = Seq("/bin/cat")))
+      server.newSession(SessionSpec(name = Some("work-two"),
+        firstWindowName = Some("logs"), command = Seq("/bin/cat")))
+      demonstrate(server)
     }
-  }
 }
 ```
 
@@ -134,22 +105,17 @@ work-one, work-two
 Send `list-sessions` over a persistent control connection, verify the response, then close the control client. A subsequent ordinary read verifies the tmux server still has both sessions. Managed control needs tmux 3.7 or newer; on an older server the library refuses it with an unsupported-feature error.
 
 ```scala title="Control.scala"
-import io.github.libtmux.{ServerConfig, ServerEndpoint, SessionSpec}
-import io.github.libtmux.scaladsl.*
-import io.github.libtmux.scaladsl.query.*
-import java.nio.file.{Files, Path}
-import java.time.Duration
+import io.github.libtmux.scaladsl.{Server, SessionSpec}
 import scala.util.Using
-import scala.jdk.CollectionConverters.*
 
 object Control {
   def demonstrate(server: Server): Unit = {
     val session = server.sessions().find(_.name == "work-one").get
     Using.resource(server.control(session)) { control =>
       val reply = control.send("list-sessions", "-F", "#{session_name}")
-      require(reply.succeeded(),
-        s"tmux rejected list-sessions: ${reply.outcome()}")
-      val names = reply.lines().asScala.toVector.sorted
+      require(reply.succeeded,
+        s"tmux rejected list-sessions: ${reply.outcome}")
+      val names = reply.lines.sorted
       assert(names == Vector("work-one", "work-two"))
       println(names.mkString(", "))
     }
@@ -157,39 +123,14 @@ object Control {
     println("control client closed; server still running")
   }
 
-  def main(args: Array[String]): Unit = {
-    val directory = Files.createTempDirectory("libtmux-example-")
-    val socket = directory.resolve("tmux.sock")
-    val config = ServerConfig.builder()
-      .endpoint(ServerEndpoint.socketPath(socket))
-      .configFile(Path.of("/dev/null"))
-      .defaultTimeout(Duration.ofSeconds(5))
-      .build()
-    var stopped = false
-    try {
-      Using.resource(Server.open(config)) { server =>
-        try {
-          server.newSession(SessionSpec.builder()
-            .named("work-one").firstWindowNamed("editor")
-            .running("/bin/cat").build())
-          server.newSession(SessionSpec.builder()
-            .named("work-two").firstWindowNamed("logs")
-            .running("/bin/cat").build())
-          demonstrate(server)
-        } finally {
-          if (Files.exists(socket)) server.killServer()
-          stopped = true
-        }
-      }
-    } finally {
-      if (stopped || !Files.exists(socket)) {
-        Files.deleteIfExists(socket)
-        Files.delete(directory)
-      } else {
-        System.err.println(s"Cannot stop tmux; kept $directory")
-      }
+  def main(args: Array[String]): Unit =
+    Using.resource(Server.start()) { server =>
+      server.newSession(SessionSpec(name = Some("work-one"),
+        firstWindowName = Some("editor"), command = Seq("/bin/cat")))
+      server.newSession(SessionSpec(name = Some("work-two"),
+        firstWindowName = Some("logs"), command = Seq("/bin/cat")))
+      demonstrate(server)
     }
-  }
 }
 ```
 
