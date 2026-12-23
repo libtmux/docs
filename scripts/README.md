@@ -366,7 +366,9 @@ negative script seeds a rule that is wrong:
   Scala on Java, F# and the PowerShell cmdlets on C#. A wrapper that calls a
   core method that sends is credited at the core's scope, with both hops as
   evidence; a wrapper that only builds a request sends nothing and is named in
-  the page's "No method in" line.
+  the page's "No method in" line. `handles` names the members by which a
+  wrapper type reaches the core object it wraps: Scala's `Window.moveTo` calls
+  `self.asJava.moveTo`, which is a call on its own window.
 - `exclusions.json`: the symbols whose scanned send is not what a default call
   does: a probe that runs only when a flag or a tmux release asks for it
   (`capture` asking `list-commands` whether a flag exists),

@@ -966,6 +966,16 @@ describe('crediting a wrapper with the core method it calls', () => {
     expect(own.entries.map((entry) => entry.scope)).toEqual(['server'])
   })
 
+  it('reads a call on the core object a wrapper declares as a call on its own type', () => {
+    // Scala's Window.moveTo calls `self.asJava.moveTo(...)`, where `asJava` is the Java window.
+    const functions = [fn('panes', 'Server', [['panes', 4]], [['panes', ['asjava']]])]
+    const wrapped = (handles?: string[]) => (forwardUsage({ parent: 'java', functions, types: [], symbols: [wrapper('panes', 'Server')], handles,
+      core: core([coreEntry('core.Server.panes', 'server'), coreEntry('core.Session.panes', 'session')]) }) as unknown as { entries: Forwarded[] }).entries
+    expect(wrapped(['asJava']).map((entry) => entry.scope)).toEqual(['server'])
+    // The control: a receiver nobody declared says nothing about its type.
+    expect(wrapped()).toEqual([])
+  })
+
   it('leaves a wrapper that builds a query and calls no sender out, and names it', () => {
     const { entries, silent } = forward([fn('plan', 'Server', [['listOf', 3]])], [wrapper('plan', 'Server')], [coreEntry('core.Server.panes', 'server')])
     expect(entries).toEqual([])
