@@ -178,7 +178,7 @@ export function usageLabel(port: string, symbol: ApiSymbol): string {
 
 /**
  * Two methods of one language that share a label, such as Scala's plain and cats `Server.panes`, are told
- * apart by the namespace that holds their type: `scaladsl.Server.panes` and `cats.Server.panes`. Rust's blocking
+ * apart by the namespace that holds their type: `scaladsl.Server.panes` and `catseffect.Server.panes`. Rust's blocking
  * and Tokio clients are told apart by the client: `blocking.Server.panes` and `tokio.Server.panes`.
  */
 function apart(links: UsageLink[]): UsageLink[] {
@@ -193,7 +193,7 @@ function apart(links: UsageLink[]): UsageLink[] {
     if (client) return { ...link, label: `${client.id}.${link.label}` }
     const qualified = symbol ? qualifiedNameOf(symbol) : ''
     const at = ownerSegment(qualified, link.owner)
-    // The namespace segment before the owner, with the separator that joins it: `cats.Server.panes`, `Async::Server#new_session`.
+    // The namespace segment before the owner, with the separator that joins it: `catseffect.Server.panes`, `Async::Server#new_session`.
     const before = /([A-Za-z_]\w*)(\.|::)$/.exec(qualified.slice(0, at))
     return before ? { ...link, label: `${before[1]}${before[2]}${qualified.slice(at)}` } : link
   })

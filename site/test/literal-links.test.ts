@@ -214,6 +214,15 @@ const KNOWN_LOSSES: Record<string, string> = {
   'lua libtmux.Creation.window smallest smallest': 'the field holds the new Window and shows its docs, where Window:resize takes ResizeWindowOptions, whose smallest option the sentence names; the model relates a field to no option type its type\'s methods take',
   'lua libtmux.Creation.window context context': 'the field holds the new Window and shows its docs, where Window:respawn takes RespawnWindowOptions, whose context option the sentence names; the model relates a field to no option type its type\'s methods take',
   'lua libtmux.OwnedServer.server connect connect': 'the field holds the started Server and shows its docs, where connect names Runtime:connect, which gives back a Server; the model relates that return to the Server page and not to a field of its type',
+  'scala fs2.Stream.decodeUtf8 reset() reset()': 'the method decodes through a PaneOutputDecoder, which declares reset, and takes and returns none; the model relates a page only to the types its signature names',
+  'scala fs2.Stream.decodeUtf8 finish() finish()': 'the method decodes through a PaneOutputDecoder, which declares finish, and takes and returns none; the model relates a page only to the types its signature names',
+  'scala io.github.libtmux.scaladsl.catseffect.Observation.decodeUtf8 reset() reset()': 'the method decodes through a PaneOutputDecoder, which declares reset, and takes and returns none; the model relates a page only to the types its signature names',
+  'scala io.github.libtmux.scaladsl.catseffect.Observation.decodeUtf8 finish() finish()': 'the method decodes through a PaneOutputDecoder, which declares finish, and takes and returns none; the model relates a page only to the types its signature names',
+  'scala io.github.libtmux.scaladsl.streaming.Iterator.decodeUtf8 reset() reset()': 'the method decodes through a PaneOutputDecoder, which declares reset, and takes and returns none; the model relates a page only to the types its signature names',
+  'scala io.github.libtmux.scaladsl.streaming.Iterator.decodeUtf8 finish() finish()': 'the method decodes through a PaneOutputDecoder, which declares finish, and takes and returns none; the model relates a page only to the types its signature names',
+  'scala ox.flow.Flow.decodeUtf8 reset() reset()': 'the method decodes through a PaneOutputDecoder, which declares reset, and takes and returns none; the model relates a page only to the types its signature names',
+  'scala ox.flow.Flow.decodeUtf8 finish() finish()': 'the method decodes through a PaneOutputDecoder, which declares finish, and takes and returns none; the model relates a page only to the types its signature names',
+  'scala io.github.libtmux.scaladsl.streaming.Iterator.decodeUtf8 read read': 'the Observation.read that the same sentence names in full in another literal, which links there',
 }
 
 const FIXTURE = new URL('./fixtures/literal-links-dropped.json', import.meta.url)

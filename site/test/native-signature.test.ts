@@ -180,7 +180,7 @@ it.each(['libtmux.tokio.server.Server.new_session'])('audits standalone Rust par
   } finally { await win.happyDOM.abort() }
 })
 
-it.each(['generated.PaneFields.index', 'Pane.index'])('renders an unresolved Scala NumberField return in %s', async (suffix) => {
+it.each(['SessionState.unapply', 'PaneEdges.unapply'])('renders an unresolved Scala return in %s', async (suffix) => {
   const model = JSON.parse(readFileSync(new URL('../src/data/api/scala.json', import.meta.url), 'utf8')) as ApiModel
   const symbol = model.symbols.find((entry) => entry.id === `io.github.libtmux.scaladsl.${suffix}`)!
   const signatureLayouts = await apiSignatureLayouts(symbol, 'scala')
@@ -196,16 +196,44 @@ it.each(['generated.PaneFields.index', 'Pane.index'])('renders an unresolved Sca
     expect(declaration.getAttribute('data-code-width-status')).toBe('unresolved')
     expect(declaration.getAttribute('data-code-columns')).toBe('60')
     expect(displayedSignature(declaration)).toBe(signatureLayouts.get(symbol.signatures[0]!)!.text)
-    expect([...win.document.querySelectorAll('a')].filter((link) => link.textContent === '_root_.io.github.libtmux.scaladsl.query.Fields.NumberField').map((link) => link.getAttribute('href')))
-      .toEqual(['/io.github.libtmux.scaladsl.query.Fields.NumberField/'])
+    expect([...win.document.querySelectorAll('a')].filter((link) => link.textContent === 'Some').map((link) => link.getAttribute('href')))
+      .toEqual(['https://www.scala-lang.org/api/3.x/scala/Some.html'])
   } finally { await win.happyDOM.abort() }
 })
 
 it.each([
+  'generated.PaneFields.index', 'Pane.index',
   'generated.PaneFields.id', 'Pane.id',
   'generated.PaneFields.active', 'Pane.active',
   'generated.SessionFields.windows', 'Session.windows',
   'generated.WindowFields.session', 'Window.session',
+])('renders the Scala query field value in %s as written with native links', async (suffix) => {
+  const model = JSON.parse(readFileSync(new URL('../src/data/api/scala.json', import.meta.url), 'utf8')) as ApiModel
+  const symbol = model.symbols.find((entry) => entry.id === `io.github.libtmux.scaladsl.${suffix}`)!
+  const signatureLayouts = await apiSignatureLayouts(symbol, 'scala')
+  const index = new SymbolIndex(model.symbols, (entry) => `/en/scala/latest/reference/${entry.slug}/`, 'scala')
+  const container = await experimental_AstroContainer.create()
+  const win = new Window()
+  try {
+    const component = await (componentPromise ??= signatureComponent())
+    win.document.body.innerHTML = (await Promise.all(symbol.signatures.map((sig) => container.renderToString(component, {
+      props: { symbol, sig, port: 'scala', language: 'scala', index, signatureLayouts, nativeSignatureText },
+    })))).join('')
+    const declarations = [...win.document.querySelectorAll('.api-native-signature')]
+    const accessors = symbol.signatures.slice(1)
+    expect(declarations.map((element) => element.getAttribute('data-code-width-status'))).toEqual([null, ...accessors.map(() => 'fits')])
+    expect(declarations.map(displayedSignature)).toEqual([symbol.signatures[0]!.raw, ...accessors.map((sig) => signatureLayouts.get(sig)!.text)])
+    const qualified = symbol.signatures[0]!.returns!.split('[')[0]!
+    const type = model.symbols.find((entry) => entry.id === qualified.replace(/^_root_\./, ''))!
+    expect([...win.document.querySelectorAll('a')].filter((link) => link.textContent === qualified).map((link) => link.getAttribute('href')))
+      .toEqual([`/en/scala/latest/reference/${type.slug}/`])
+    expect([...win.document.querySelectorAll('a')].filter((link) => link.textContent === symbol.name)).toEqual([])
+    expect(win.document.querySelector('a a')).toBeNull()
+  } finally { await win.happyDOM.abort() }
+})
+
+it.each([
+  'Pane.serverIdentity', 'catseffect.Pane.serverIdentity', 'Server.captureServer', 'Options.effective',
 ])('renders the Scala return continuation in %s with native links', async (suffix) => {
   const model = JSON.parse(readFileSync(new URL('../src/data/api/scala.json', import.meta.url), 'utf8')) as ApiModel
   const symbol = model.symbols.find((entry) => entry.id === `io.github.libtmux.scaladsl.${suffix}`)!
@@ -227,16 +255,17 @@ it.each([
     expect([...win.document.querySelectorAll('a.api-parameter-name')].map((link) => [link.textContent, link.getAttribute('href')]))
       .toEqual(symbol.signatures.flatMap((signature) => signature.params.map((param) => [param.name, `#${encodeURIComponent(parameterId(symbol, param.name))}`])))
     const qualified = symbol.signatures[0]!.returns!.split('[')[0]!
-    const type = model.symbols.find((entry) => entry.id === qualified.replace(/^_root_\./, ''))!
+    const type = model.symbols.find((entry) => entry.id === qualified)
     expect([...win.document.querySelectorAll('a')].filter((link) => link.textContent === qualified).map((link) => link.getAttribute('href')))
-      .toEqual([`/en/scala/latest/reference/${type.slug}/`])
+      .toEqual([type ? `/en/scala/latest/reference/${type.slug}/`
+        : 'https://www.scala-lang.org/api/3.x/scala/collection/immutable/VectorMap.html'])
     expect([...win.document.querySelectorAll('a')].filter((link) => link.textContent === symbol.name)).toEqual([])
     expect(win.document.querySelector('a a')).toBeNull()
   } finally { await win.happyDOM.abort() }
 })
 
 it.each([
-  'Pane.capture', 'cats.Pane.capture', 'Server.cmd', 'cats.Server.cmd',
+  'Pane.capture', 'catseffect.Pane.capture', 'Server.isAlive', 'catseffect.Server.isAlive',
 ])('renders the Scala parameter continuation in %s with native links', async (suffix) => {
   const model = JSON.parse(readFileSync(new URL('../src/data/api/scala.json', import.meta.url), 'utf8')) as ApiModel
   const symbol = model.symbols.find((entry) => entry.id === `io.github.libtmux.scaladsl.${suffix}`)!
@@ -257,9 +286,9 @@ it.each([
     expect(declarations.map(displayedSignature)).toEqual([...signatureLayouts.values()].map((layout) => layout.text))
     expect([...win.document.querySelectorAll('a.api-parameter-name')].map((link) => [link.textContent, link.getAttribute('href')]))
       .toEqual(symbol.signatures.flatMap((signature) => signature.params.map((param) => [param.name, `#${encodeURIComponent(parameterId(symbol, param.name))}`])))
-    const type = suffix.endsWith('capture') ? 'io.github.libtmux.CaptureSpec.Builder' : '_root_.scala.concurrent.duration.FiniteDuration'
+    const type = suffix.endsWith('capture') ? 'io.github.libtmux.scaladsl.CaptureSpec' : 'scala.concurrent.duration.FiniteDuration'
     const target = suffix.endsWith('capture')
-      ? `/en/java/latest/reference/${java.symbols.find((entry) => entry.qualifiedName === type && entry.kind === 'class')!.slug}/`
+      ? `/en/scala/latest/reference/${model.symbols.find((entry) => entry.id === type)!.slug}/`
       : 'https://www.scala-lang.org/api/3.x/scala/concurrent/duration/FiniteDuration.html'
     expect([...win.document.querySelectorAll('a')].filter((link) => link.textContent === type).map((link) => link.getAttribute('href'))).toEqual([target])
     expect([...win.document.querySelectorAll('a')].filter((link) => link.textContent === symbol.name)).toEqual([])

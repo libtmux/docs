@@ -55,7 +55,7 @@ import { sidebarHeadAt } from '../../lib/sidebar-head'
 import { apiPageEnd } from '../../lib/page-end'
 import PageEnd from '../docs/PageEnd.astro'
 import type { PortNavData } from '../../lib/api-models'
-import { apiTreeVersion, bucketAncestors, bucketForSymbol, navTree, referenceTree, referenceTreeFor, referenceNavigation, referenceIndexSections, referenceIndexSectionsFor, treeRowSymbol, type TreeBucket } from '../../lib/api-tree'
+import { apiTreeVersion, bucketAncestors, bucketForSymbol, navTree, referenceTree, referenceTreeFor, referenceNavigation, referenceIndexSections, referenceIndexSectionsFor, scalaFacade, treeRowSymbol, type TreeBucket } from '../../lib/api-tree'
 import { sidebarSelection } from '../../lib/api-sidebar'
 import type { BreadcrumbItem } from '../../lib/sidebar'
 import SymbolName from '../../components/api/SymbolName.astro'
@@ -342,7 +342,7 @@ for (const symbol of sections.flatMap((section) => [...section.types, ...section
 }
 const indexContext = (symbol: ApiSymbol) => {
   if ((indexNames.get(symbol.name) ?? 0) < 2) return undefined
-  if (port === 'scala') return { label: `API: ${symbol.id.includes('.cats.') ? 'Cats Effect' : symbol.id.includes('.ox.') ? 'Ox' : 'Direct API'}`, kind: 'context' }
+  if (port === 'scala') return { label: `API: ${scalaFacade(symbol.id)}`, kind: 'context' }
   // A client's twins differ in the runtime they are imported through, not in the module that happens to declare them:
   // `libtmux::blocking` and `libtmux::tokio`, not `libtmux.blocking` beside `libtmux.tokio.server`.
   const path = readerName(portMeta?.clientModes, symbol)

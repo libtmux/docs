@@ -303,6 +303,7 @@ describe('major tmux object domains', () => {
     const names = navTree('scala').find((entry) => entry.id === 'window')!.entries.map((entry) => entry.name)
     expect(names).toContain('Window (Direct API)')
     expect(names).toContain('Window (Cats Effect)')
+    expect(names).toContain('Window (Ox)')
   })
   it('covers every reference port in both the model and navigation', () => {
     expect(Object.keys(API_MODELS).sort()).toEqual([...PORTS].sort())
@@ -342,7 +343,9 @@ describe('major tmux object domains', () => {
     }
   })
   it.each(['kotlin', 'scala', 'ts'])('puts %s listings first in lazily expanded branches', (port) => {
-    const servers = API_MODELS[port]!.symbols.filter((symbol) => symbol.name === 'Server' && !symbol.parent)
+    // Scala's Ox package names the direct Server through a plain alias, which lists no members of its own.
+    const servers = API_MODELS[port]!.symbols.filter((symbol) => symbol.name === 'Server' && !symbol.parent &&
+      !(symbol.kind === 'typealias' && !symbol.modifiers.includes('opaque')))
     expect(servers.length).toBeGreaterThan(0)
     for (const server of servers) {
       const names = membersByType(port).get(server.publicId ?? server.id)!.map((member) => member.name)

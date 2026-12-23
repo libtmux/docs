@@ -2149,7 +2149,7 @@ export const CONCEPTS: Record<string, Concept> = {
       cxx: 'Captured listings return standard ranges combined with range adaptors and cardinality helpers.',
       swift: 'Captured listings return standard Swift arrays extended with `Sequence` cardinality helpers.',
       kotlin: 'Captured listings return standard Kotlin lists filtered with `Iterable.filter`.',
-      scala: 'Captured listings return standard Scala vectors with `Vector.matching` and `IterableOnce` cardinality extensions.',
+      scala: 'Captured listings return standard Scala vectors with `IterableOnce` extensions for `matching` and cardinality.',
       clojure: 'Captured listings use persistent Clojure collections with `matching`, `exactly-one`, and `one-or-none`.',
       haskell: 'Queries return standard Haskell lists alongside `LibTmux.Query` helpers.',
       ocaml: 'Captured listings return standard OCaml sequences and lists alongside `Libtmux.Query` helpers.',
@@ -2169,7 +2169,7 @@ export const CONCEPTS: Record<string, Concept> = {
       ruby: 'LibTmux::Selection#filter',
       lua: 'libtmux.Selection:filter',
       kotlin: 'io.github.libtmux.kotlin.Iterable.filter',
-      scala: 'io.github.libtmux.scaladsl.Vector.matching',
+      scala: 'io.github.libtmux.scaladsl.IterableOnce.matching',
       fsharp: 'LibTmux.FSharp.Query.matching',
       clojure: 'libtmux.data/matching',
       lisp: 'libtmux.query:matching',
@@ -3981,7 +3981,7 @@ const SCALA_EFFECT_CONCEPTS: Record<string, string> = {
 }
 for (const [id, symbol] of Object.entries(SCALA_EFFECT_CONCEPTS)) {
   const variants = CONCEPTS[id]!.variants ??= {}
-  variants.scala = [...(variants.scala ?? []), `io.github.libtmux.scaladsl.cats.${symbol}`]
+  variants.scala = [...(variants.scala ?? []), `io.github.libtmux.scaladsl.catseffect.${symbol}`]
 }
 for (const [id, symbol] of Object.entries(RUBY_CONCEPTS)) CONCEPTS[id]!.symbols.ruby = symbol
 for (const [id, symbol] of Object.entries(LUA_CONCEPTS)) CONCEPTS[id]!.symbols.lua = symbol

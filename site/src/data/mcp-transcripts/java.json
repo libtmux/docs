@@ -1,7 +1,7 @@
 {
   "generated": "scripts/gen-mcp-transcript.mjs",
   "repo": "libtmux/libtmux-java",
-  "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
+  "revision": "4ad7f36f896f7af0b1c262bde64ab4f0af181fd3",
   "sandbox": {
     "tmux": "tmux 3.7c",
     "pytest": "pytest 9.2.0",
@@ -19,7 +19,7 @@
   },
   "serverInfo": {
     "name": "libtmux",
-    "version": "0.1.4-SNAPSHOT"
+    "version": "0.1.5-SNAPSHOT"
   },
   "contracts": {
     "create_session": {
@@ -635,7 +635,7 @@
       "content": [
         {
           "type": "text",
-          "text": "{\"pane_id\":\"%0\",\"outcome\":\"SIGNALLED\",\"exit_status\":0,\"output\":[\"..\",\"                                  [100%\",\"]\",\"2 passed in 0.01s\"],\"truncated\":false,\"lines_dropped\":0,\"framed\":true,\"seconds\":0.78,\"effective_timeout\":30.0}"
+          "text": "{\"pane_id\":\"%0\",\"outcome\":\"SIGNALLED\",\"exit_status\":0,\"output\":[\"..\",\"                                  [100%\",\"]\",\"2 passed in 0.01s\"],\"truncated\":false,\"lines_dropped\":0,\"framed\":true,\"seconds\":0.59,\"effective_timeout\":30.0}"
         }
       ],
       "structuredContent": {
@@ -651,7 +651,7 @@
         "truncated": false,
         "lines_dropped": 0,
         "framed": true,
-        "seconds": 0.78,
+        "seconds": 0.59,
         "effective_timeout": 30
       },
       "tmux": {
@@ -706,7 +706,7 @@
       "content": [
         {
           "type": "text",
-          "text": "{\"pane_id\":\"%1\",\"outcome\":\"SIGNALLED\",\"exit_status\":0,\"output\":[\"2026-01-01 checks started\",\"2026-01-01 checks finished\"],\"truncated\":false,\"lines_dropped\":0,\"framed\":true,\"seconds\":0.03,\"effective_timeout\":30.0}"
+          "text": "{\"pane_id\":\"%1\",\"outcome\":\"SIGNALLED\",\"exit_status\":0,\"output\":[\"2026-01-01 checks started\",\"2026-01-01 checks finished\"],\"truncated\":false,\"lines_dropped\":0,\"framed\":true,\"seconds\":0.01,\"effective_timeout\":30.0}"
         }
       ],
       "structuredContent": {
@@ -720,7 +720,7 @@
         "truncated": false,
         "lines_dropped": 0,
         "framed": true,
-        "seconds": 0.03,
+        "seconds": 0.01,
         "effective_timeout": 30
       },
       "tmux": {

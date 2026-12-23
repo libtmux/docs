@@ -101,7 +101,8 @@ export const NATIVE_API_GLOSSARIES: Record<string, Record<string, Definition>> =
   },
   scala: {
     module: term('A singleton object that groups Scala declarations.', 'Scala singleton objects', scalaTour('singleton-objects'), 'The module badge represents object declarations here. Its members belong to that object; the label does not identify a separately installed artifact.'),
-    class: term('A Scala class that defines instances, constructors and members.', 'Scala classes', scalaTour('classes'), 'Traits and case classes have their own declaration syntax; read the displayed signature for those distinctions.'),
+    class: term('A Scala class that defines instances, constructors and members.', 'Scala classes', scalaTour('classes'), 'A case class has its own declaration syntax; read the displayed signature for that distinction.'),
+    trait: term('A Scala type whose members are mixed into the classes and objects that extend it.', 'Scala traits', scalaTour('traits'), 'A trait can implement members as well as declare them, and has no instances of its own.'),
     enum: term('A Scala enum whose cases describe the alternatives of a type.', 'Scala enums', scalaReference('enums/enums'), 'Cases can be singleton values or carry constructor parameters.'),
     function: term('A callable Scala declaration shown at package or object scope.', 'Scala methods', `${scalaTour('basics')}#methods`, 'A def declaration is a method; a function value is a value that can be applied. The signature distinguishes them.'),
     method: {

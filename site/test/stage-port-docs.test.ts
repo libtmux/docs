@@ -602,9 +602,9 @@ describe('staged port guide links', () => {
   it('stages the actual Scala generic calls unchanged', () => {
     const files = stagedPortGuides('scala', scalaGuides)
     for (const [route, calls] of [
-      ['ownership', ['ScalaServer.fromJava[IO](java)']],
-      ['execution', ['ScalaServer.resource[IO](config)']],
-      ['streaming', ['Server.resource[IO](config)', 'Control.attach[IO](session)']],
+      ['ownership', ['ScalaServer.borrow[IO](java)']],
+      ['execution', ['Server.resource[IO](config)']],
+      ['streaming', ['Server.resource[IO](config)', 'ControlClient.attach[IO](session)']],
     ] as const) {
       const staged = files.get(`scala/guides/${route}/index.md`)!
       for (const call of calls) expect(staged).toContain(call)

@@ -421,6 +421,11 @@
       "heading": "Singleton Objects"
     },
     {
+      "label": "Scala traits",
+      "url": "https://docs.scala-lang.org/tour/traits.html",
+      "heading": "Traits"
+    },
+    {
       "label": "Swift classes",
       "url": "https://docs.swift.org/latest/documentation/the-swift-programming-language/classesandstructures/",
       "heading": "Structures and Classes"

@@ -192,8 +192,8 @@ it('links parent APIs in native prose without replacing facade APIs', () => {
   const native = resolver.resolve('scala', 'Session.name')
   expect('symbol' in native && native.port).toBe('scala')
   expect('symbol' in native && native.symbol.id).toBe('io.github.libtmux.scaladsl.Session.name')
-  const effect = resolver.resolve('scala', 'cats.Session.name')
-  expect('symbol' in effect && effect.symbol.id).toBe('io.github.libtmux.scaladsl.cats.Session.name')
+  const effect = resolver.resolve('scala', 'catseffect.Session.name')
+  expect('symbol' in effect && effect.symbol.id).toBe('io.github.libtmux.scaladsl.catseffect.Session.name')
   expect(resolver.resolve('fsharp', 'LibTmux.FSharp.Filter`1').how).not.toBe('no-symbol')
   expect(resolver.resolve('go', 'ServerConfig').how).toBe('no-symbol')
 })
@@ -209,7 +209,8 @@ it('links .NET listings to current F# queries without retaining removed helper t
 
 it('gives Kotlin, Scala and F# native references with parent type links', () => {
   expect(topLevelTypesOf(API_MODELS.lua).filter((symbol) => symbol.kind === 'typealias')).toEqual([])
-  expect(topLevelTypesOf(API_MODELS.scala).filter((symbol) => symbol.kind === 'typealias')).toHaveLength(7)
+  // Every opaque type of the direct package, and none of the Cats and Ox names that alias them.
+  expect(topLevelTypesOf(API_MODELS.scala).filter((symbol) => symbol.kind === 'typealias')).toHaveLength(53)
   for (const port of ['kotlin', 'scala', 'fsharp']) {
     const model = API_MODELS[port]
     expect(PORT_BY_SLUG[port].referenceKind).toBe('model')

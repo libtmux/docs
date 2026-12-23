@@ -13,282 +13,88 @@ const kotlinModel = JSON.parse(readFileSync(new URL('../src/data/api/kotlin.json
 const scalaModel = JSON.parse(readFileSync(new URL('../src/data/api/scala.json', import.meta.url), 'utf8')) as ApiModel
 const javaModel = JSON.parse(readFileSync(new URL('../src/data/api/java.json', import.meta.url), 'utf8')) as ApiModel
 const scalaParameterLayouts = [
-  ['io.github.libtmux.scaladsl.cats.Pane.capture', 1, `extension [F[_]](self: Pane[F])(using
-    F: _root_.cats.effect.Async[F]
-)
+  ['io.github.libtmux.scaladsl.catseffect.Pane.capture', 1, `extension [F[_]](self: Pane[F])
   def capture(
-      configure:
-          io.github.libtmux.CaptureSpec.Builder => Unit
+      spec: io.github.libtmux.scaladsl.CaptureSpec
   ): F[Vector[String]]`],
-  ['io.github.libtmux.scaladsl.cats.Server.newSession', 1, `extension [F[_]](self: Server[F])(using
-    F: _root_.cats.effect.Async[F]
-)
+  ['io.github.libtmux.scaladsl.catseffect.Server.newSession', 1, `extension [F[_]](self: Server[F])
   def newSession(
-      configure:
-          io.github.libtmux.SessionSpec.Builder => Unit
+      spec: io.github.libtmux.scaladsl.SessionSpec
   ): F[Session[F]]`],
-  ['io.github.libtmux.scaladsl.cats.Server.isAlive', 1, `extension [F[_]](self: Server[F])(using
-    F: _root_.cats.effect.Async[F]
-)
+  ['io.github.libtmux.scaladsl.catseffect.Server.isAlive', 1, `extension [F[_]](self: Server[F])
   def isAlive(
-      timeout:
-          _root_.scala.concurrent.duration.FiniteDuration
+      timeout: scala.concurrent.duration.FiniteDuration
   ): F[Boolean]`],
-  ['io.github.libtmux.scaladsl.cats.Server.killServer', 1, `extension [F[_]](self: Server[F])(using
-    F: _root_.cats.effect.Async[F]
-)
+  ['io.github.libtmux.scaladsl.catseffect.Server.killServer', 1, `extension [F[_]](self: Server[F])
   def killServer(
-      timeout:
-          _root_.scala.concurrent.duration.FiniteDuration
+      timeout: scala.concurrent.duration.FiniteDuration
   ): F[Unit]`],
-  ['io.github.libtmux.scaladsl.cats.Server.cmd', 2, `extension [F[_]](self: Server[F])(using
-    F: _root_.cats.effect.Async[F]
-)
-  def cmd(
-      argv: Vector[String],
-      timeout:
-          _root_.scala.concurrent.duration.FiniteDuration
-  ): F[io.github.libtmux.transport.CommandResult]`],
-  ['io.github.libtmux.scaladsl.cats.Session.newWindow', 1, `extension [F[_]](self: Session[F])(using
-    F: _root_.cats.effect.Async[F]
-)
+  ['io.github.libtmux.scaladsl.catseffect.Session.newWindow', 1, `extension [F[_]](self: Session[F])
   def newWindow(
-      configure:
-          io.github.libtmux.WindowSpec.Builder => Unit
+      spec: io.github.libtmux.scaladsl.WindowSpec
   ): F[Window[F]]`],
   ['io.github.libtmux.scaladsl.Pane.capture', 1, `extension (self: Pane)
   def capture(
-      configure:
-          io.github.libtmux.CaptureSpec.Builder => Unit
+      spec: io.github.libtmux.scaladsl.CaptureSpec
   ): Vector[String]`],
   ['io.github.libtmux.scaladsl.Server.newSession', 1, `extension (self: Server)
   def newSession(
-      configure:
-          io.github.libtmux.SessionSpec.Builder => Unit
+      spec: io.github.libtmux.scaladsl.SessionSpec
   ): Session`],
   ['io.github.libtmux.scaladsl.Server.isAlive', 1, `extension (self: Server)
   def isAlive(
-      timeout:
-          _root_.scala.concurrent.duration.FiniteDuration
+      timeout: scala.concurrent.duration.FiniteDuration
   ): Boolean`],
   ['io.github.libtmux.scaladsl.Server.killServer', 1, `extension (self: Server)
   def killServer(
-      timeout:
-          _root_.scala.concurrent.duration.FiniteDuration
+      timeout: scala.concurrent.duration.FiniteDuration
   ): Unit`],
-  ['io.github.libtmux.scaladsl.Server.cmd', 2, `extension (self: Server)
-  def cmd(
-      argv: Vector[String],
-      timeout:
-          _root_.scala.concurrent.duration.FiniteDuration
-  ): io.github.libtmux.transport.CommandResult`],
   ['io.github.libtmux.scaladsl.Session.newWindow', 1, `extension (self: Session)
   def newWindow(
-      configure:
-          io.github.libtmux.WindowSpec.Builder => Unit
+      spec: io.github.libtmux.scaladsl.WindowSpec
   ): Window`],
 ] as const
 
 const scalaReturnLayouts = [
-  ['io.github.libtmux.scaladsl.generated.PaneFields.id', 0, `def id:
-  _root_.io.github.libtmux.scaladsl.query.Fields.TextField[
-    JavaPane
-  ]`],
-  ['io.github.libtmux.scaladsl.generated.PaneFields.command', 0, `def command:
-  _root_.io.github.libtmux.scaladsl.query.Fields.TextField[
-    JavaPane
-  ]`],
-  ['io.github.libtmux.scaladsl.generated.PaneFields.active', 0, `def active:
-  _root_.io.github.libtmux.scaladsl.query.Fields.FlagField[
-    JavaPane
-  ]`],
-  ['io.github.libtmux.scaladsl.generated.PaneFields.title', 0, `def title:
-  _root_.io.github.libtmux.scaladsl.query.Fields.TextField[
-    JavaPane
-  ]`],
-  ['io.github.libtmux.scaladsl.generated.PaneFields.path', 0, `def path:
-  _root_.io.github.libtmux.scaladsl.query.Fields.TextField[
-    JavaPane
-  ]`],
-  ['io.github.libtmux.scaladsl.generated.PaneFields.atTop', 0, `def atTop:
-  _root_.io.github.libtmux.scaladsl.query.Fields.FlagField[
-    JavaPane
-  ]`],
-  ['io.github.libtmux.scaladsl.generated.PaneFields.atBottom', 0, `def atBottom:
-  _root_.io.github.libtmux.scaladsl.query.Fields.FlagField[
-    JavaPane
-  ]`],
-  ['io.github.libtmux.scaladsl.generated.PaneFields.atLeft', 0, `def atLeft:
-  _root_.io.github.libtmux.scaladsl.query.Fields.FlagField[
-    JavaPane
-  ]`],
-  ['io.github.libtmux.scaladsl.generated.PaneFields.atRight', 0, `def atRight:
-  _root_.io.github.libtmux.scaladsl.query.Fields.FlagField[
-    JavaPane
-  ]`],
-  ['io.github.libtmux.scaladsl.generated.SessionFields.id', 0, `def id:
-  _root_.io.github.libtmux.scaladsl.query.Fields.TextField[
-    JavaSession
-  ]`],
-  ['io.github.libtmux.scaladsl.generated.SessionFields.name', 0, `def name:
-  _root_.io.github.libtmux.scaladsl.query.Fields.TextField[
-    JavaSession
-  ]`],
-  ['io.github.libtmux.scaladsl.generated.SessionFields.attached', 0, `def attached:
-  _root_.io.github.libtmux.scaladsl.query.Fields.FlagField[
-    JavaSession
-  ]`],
-  ['io.github.libtmux.scaladsl.generated.SessionFields.windows', 0, `def windows:
-  _root_.io.github.libtmux.scaladsl.query.Fields.ToManyRef[
-    JavaSession,
-    JavaWindow
-  ]`],
-  ['io.github.libtmux.scaladsl.generated.WindowFields.id', 0, `def id:
-  _root_.io.github.libtmux.scaladsl.query.Fields.TextField[
-    JavaWindow
-  ]`],
-  ['io.github.libtmux.scaladsl.generated.WindowFields.name', 0, `def name:
-  _root_.io.github.libtmux.scaladsl.query.Fields.TextField[
-    JavaWindow
-  ]`],
-  ['io.github.libtmux.scaladsl.generated.WindowFields.active', 0, `def active:
-  _root_.io.github.libtmux.scaladsl.query.Fields.FlagField[
-    JavaWindow
-  ]`],
-  ['io.github.libtmux.scaladsl.generated.WindowFields.linked', 0, `def linked:
-  _root_.io.github.libtmux.scaladsl.query.Fields.FlagField[
-    JavaWindow
-  ]`],
-  ['io.github.libtmux.scaladsl.generated.WindowFields.panes', 0, `def panes:
-  _root_.io.github.libtmux.scaladsl.query.Fields.ToManyRef[
-    JavaWindow,
-    JavaPane
-  ]`],
-  ['io.github.libtmux.scaladsl.generated.WindowFields.session', 0, `def session:
-  _root_.io.github.libtmux.scaladsl.query.Fields.ToOneRef[
-    JavaWindow,
-    JavaSession
-  ]`],
-  ['io.github.libtmux.scaladsl.generated.ClientFields.name', 0, `def name:
-  _root_.io.github.libtmux.scaladsl.query.Fields.TextField[
-    JavaClient
-  ]`],
-  ['io.github.libtmux.scaladsl.generated.ClientFields.session', 0, `def session:
-  _root_.io.github.libtmux.scaladsl.query.Fields.ToOneRef[
-    JavaClient,
-    JavaSession
-  ]`],
-  ['io.github.libtmux.scaladsl.Client.name', 0, `def name:
-  _root_.io.github.libtmux.scaladsl.query.Fields.TextField[
-    JavaClient
-  ]`],
-  ['io.github.libtmux.scaladsl.Client.session', 0, `def session:
-  _root_.io.github.libtmux.scaladsl.query.Fields.ToOneRef[
-    JavaClient,
-    JavaSession
-  ]`],
-  ['io.github.libtmux.scaladsl.Pane.id', 0, `def id:
-  _root_.io.github.libtmux.scaladsl.query.Fields.TextField[
-    JavaPane
-  ]`],
-  ['io.github.libtmux.scaladsl.Pane.command', 0, `def command:
-  _root_.io.github.libtmux.scaladsl.query.Fields.TextField[
-    JavaPane
-  ]`],
-  ['io.github.libtmux.scaladsl.Pane.active', 0, `def active:
-  _root_.io.github.libtmux.scaladsl.query.Fields.FlagField[
-    JavaPane
-  ]`],
-  ['io.github.libtmux.scaladsl.Pane.title', 0, `def title:
-  _root_.io.github.libtmux.scaladsl.query.Fields.TextField[
-    JavaPane
-  ]`],
-  ['io.github.libtmux.scaladsl.Pane.path', 0, `def path:
-  _root_.io.github.libtmux.scaladsl.query.Fields.TextField[
-    JavaPane
-  ]`],
-  ['io.github.libtmux.scaladsl.Pane.atTop', 0, `def atTop:
-  _root_.io.github.libtmux.scaladsl.query.Fields.FlagField[
-    JavaPane
-  ]`],
-  ['io.github.libtmux.scaladsl.Pane.atBottom', 0, `def atBottom:
-  _root_.io.github.libtmux.scaladsl.query.Fields.FlagField[
-    JavaPane
-  ]`],
-  ['io.github.libtmux.scaladsl.Pane.atLeft', 0, `def atLeft:
-  _root_.io.github.libtmux.scaladsl.query.Fields.FlagField[
-    JavaPane
-  ]`],
-  ['io.github.libtmux.scaladsl.Pane.atRight', 0, `def atRight:
-  _root_.io.github.libtmux.scaladsl.query.Fields.FlagField[
-    JavaPane
-  ]`],
-  ['io.github.libtmux.scaladsl.Session.id', 0, `def id:
-  _root_.io.github.libtmux.scaladsl.query.Fields.TextField[
-    JavaSession
-  ]`],
-  ['io.github.libtmux.scaladsl.Session.name', 0, `def name:
-  _root_.io.github.libtmux.scaladsl.query.Fields.TextField[
-    JavaSession
-  ]`],
-  ['io.github.libtmux.scaladsl.Session.attached', 0, `def attached:
-  _root_.io.github.libtmux.scaladsl.query.Fields.FlagField[
-    JavaSession
-  ]`],
-  ['io.github.libtmux.scaladsl.Session.windows', 0, `def windows:
-  _root_.io.github.libtmux.scaladsl.query.Fields.ToManyRef[
-    JavaSession,
-    JavaWindow
-  ]`],
-  ['io.github.libtmux.scaladsl.Window.id', 0, `def id:
-  _root_.io.github.libtmux.scaladsl.query.Fields.TextField[
-    JavaWindow
-  ]`],
-  ['io.github.libtmux.scaladsl.Window.name', 0, `def name:
-  _root_.io.github.libtmux.scaladsl.query.Fields.TextField[
-    JavaWindow
-  ]`],
-  ['io.github.libtmux.scaladsl.Window.active', 0, `def active:
-  _root_.io.github.libtmux.scaladsl.query.Fields.FlagField[
-    JavaWindow
-  ]`],
-  ['io.github.libtmux.scaladsl.Window.linked', 0, `def linked:
-  _root_.io.github.libtmux.scaladsl.query.Fields.FlagField[
-    JavaWindow
-  ]`],
-  ['io.github.libtmux.scaladsl.Window.panes', 0, `def panes:
-  _root_.io.github.libtmux.scaladsl.query.Fields.ToManyRef[
-    JavaWindow,
-    JavaPane
-  ]`],
-  ['io.github.libtmux.scaladsl.Window.session', 0, `def session:
-  _root_.io.github.libtmux.scaladsl.query.Fields.ToOneRef[
-    JavaWindow,
-    JavaSession
-  ]`],
+  ['io.github.libtmux.scaladsl.catseffect.Pane.serverIdentity', 0, `extension [F[_]](self: Pane[F])
+  def serverIdentity:
+    io.github.libtmux.scaladsl.ServerIdentity`],
+  ['io.github.libtmux.scaladsl.catseffect.Session.serverIdentity', 0, `extension [F[_]](self: Session[F])
+  def serverIdentity:
+    io.github.libtmux.scaladsl.ServerIdentity`],
+  ['io.github.libtmux.scaladsl.catseffect.Window.serverIdentity', 0, `extension [F[_]](self: Window[F])
+  def serverIdentity:
+    io.github.libtmux.scaladsl.ServerIdentity`],
+  ['io.github.libtmux.scaladsl.Pane.serverIdentity', 0, `extension (self: Pane)
+  def serverIdentity:
+    io.github.libtmux.scaladsl.ServerIdentity`],
+  ['io.github.libtmux.scaladsl.Session.serverIdentity', 0, `extension (self: Session)
+  def serverIdentity:
+    io.github.libtmux.scaladsl.ServerIdentity`],
+  ['io.github.libtmux.scaladsl.Window.serverIdentity', 0, `extension (self: Window)
+  def serverIdentity:
+    io.github.libtmux.scaladsl.ServerIdentity`],
+  ['io.github.libtmux.scaladsl.Server.captureServer', 0, `extension (self: Server)
+  def captureServer():
+    io.github.libtmux.scaladsl.CapturedServer`],
+  ['io.github.libtmux.scaladsl.Environment.effective', 0, `extension (self: Environment)
+  def effective():
+    _root_.scala.collection.immutable.VectorMap[
+      String,
+      String
+    ]`],
+  ['io.github.libtmux.scaladsl.Options.effective', 0, `extension (self: Options)
+  def effective():
+    _root_.scala.collection.immutable.VectorMap[
+      String,
+      String
+    ]`],
 ] as const
 
 const scalaUnresolvedReturns = [
-  ['io.github.libtmux.scaladsl.generated.PaneFields.index', 0],
-  ['io.github.libtmux.scaladsl.generated.PaneFields.width', 0],
-  ['io.github.libtmux.scaladsl.generated.PaneFields.height', 0],
-  ['io.github.libtmux.scaladsl.generated.PaneFields.left', 0],
-  ['io.github.libtmux.scaladsl.generated.PaneFields.top', 0],
-  ['io.github.libtmux.scaladsl.generated.SessionFields.windowCount', 0],
-  ['io.github.libtmux.scaladsl.generated.WindowFields.index', 0],
-  ['io.github.libtmux.scaladsl.generated.WindowFields.width', 0],
-  ['io.github.libtmux.scaladsl.generated.WindowFields.height', 0],
-  ['io.github.libtmux.scaladsl.generated.WindowFields.paneCount', 0],
-  ['io.github.libtmux.scaladsl.Pane.index', 0],
-  ['io.github.libtmux.scaladsl.Pane.width', 0],
-  ['io.github.libtmux.scaladsl.Pane.height', 0],
-  ['io.github.libtmux.scaladsl.Pane.left', 0],
-  ['io.github.libtmux.scaladsl.Pane.top', 0],
-  ['io.github.libtmux.scaladsl.Session.windowCount', 0],
-  ['io.github.libtmux.scaladsl.Window.index', 0],
-  ['io.github.libtmux.scaladsl.Window.width', 0],
-  ['io.github.libtmux.scaladsl.Window.height', 0],
-  ['io.github.libtmux.scaladsl.Window.paneCount', 0],
+  ['io.github.libtmux.scaladsl.SessionState.unapply', 0, 64],
+  ['io.github.libtmux.scaladsl.PaneEdges.unapply', 0, 64],
+  ['io.github.libtmux.scaladsl.CommandResult.unapply', 0, 65],
 ] as const
 
 let scalaExtraction: Promise<ApiModel> | undefined
@@ -311,7 +117,7 @@ const fixtures = [
     `extension (self: Server)
   def sessions(
       expression: io.github.libtmux.scaladsl.query.Expr[
-        io.github.libtmux.Session
+        io.github.libtmux.scaladsl.Session
       ]
   ): Vector[Session]`,
     'extension (self: Server) def sessions(): Vector[Session]',
@@ -330,21 +136,33 @@ const method = (raw: string, params: Signature['params'] = [], typeParams?: stri
 })
 
 describe('Scala and Kotlin callable layouts', () => {
-  it.each(scalaUnresolvedReturns)('reports the remaining Scala return width in %s', async (id, ordinal) => {
+  it.each(scalaUnresolvedReturns)('reports the remaining Scala return width in %s', async (id, ordinal, columns) => {
     const symbol = scalaModel.symbols.find((entry) => entry.id === id)!
     const signature = symbol.signatures[ordinal]!
     const layout = (await apiSignatureLayouts(symbol, 'scala')).get(signature)!
-    expect(layout.failures).toEqual([{ line: 2, columns: 61, limit: 60 }])
+    expect(layout.failures).toEqual([{ line: 2, columns, limit: 60 }])
     expect(layout.failures).toEqual(await codeWidthFailures(layout.text, 'api'))
     const qualified = signature.returns!.split('[')[0]!
-    expect(layout.text).toContain(`\n  ${qualified}[`)
+    expect(layout.text).toContain(`${qualified}[\n  (`)
     const index = new SymbolIndex(scalaModel.symbols, (entry) => `/${entry.id}/`, 'scala')
     const spans = signatureSpans(layout, index, symbol, signature)
     expect(spans.map((span) => span.text).join('')).toBe(layout.text)
     expect(spans.filter((span) => span.text === qualified).map((span) => span.link?.href))
-      .toEqual(['/io.github.libtmux.scaladsl.query.Fields.NumberField/'])
+      .toEqual(['https://www.scala-lang.org/api/3.x/scala/Some.html'])
     const again = { ...symbol, signatures: [{ ...signature, raw: layout.text }] }
     expect([...(await apiSignatureLayouts(again, 'scala')).values()][0]!.text).toBe(layout.text)
+  })
+
+  it('lays out the accessor of a Scala query field and leaves its value declaration as written', async () => {
+    const accessors = scalaModel.symbols.filter((symbol) => symbol.exportedFrom?.includes('.generated.') && symbol.kind === 'method')
+    expect(accessors.map((symbol) => symbol.name)).toEqual(expect.arrayContaining(['id', 'index', 'active', 'windows', 'session']))
+    for (const symbol of accessors) {
+      const [field, accessor] = symbol.signatures
+      expect(field!.raw).toMatch(/^val /)
+      const layouts = await apiSignatureLayouts(symbol, 'scala')
+      expect([...layouts.keys()]).toEqual([accessor])
+      expect(layouts.get(accessor!)!.failures).toEqual([])
+    }
   })
 
   it.each([59, 60, 61, 62])('retains the Scala return boundary at %s columns', async (columns) => {
@@ -422,14 +240,10 @@ describe('Scala and Kotlin callable layouts', () => {
     expect(spans.filter((span) => span.declarationName).map((span) => span.text)).toEqual([symbol.name])
     expect(spans.filter((span) => span.link?.href.startsWith('#'))).toEqual([])
     const qualified = signature.returns!.split('[')[0]!
-    const nativeType = scalaModel.symbols.find((entry) => entry.id === qualified.replace(/^_root_\./, ''))!
+    const nativeType = scalaModel.symbols.find((entry) => entry.id === qualified)
     expect(spans.filter((span) => span.text === qualified).map((span) => span.link?.href))
-      .toEqual([`/en/scala/latest/reference/${nativeType.slug}/`])
-    for (const name of signature.returns!.match(/\[([^\]]+)\]/)![1]!.split(', ')) {
-      const native = javaModel.symbols.find((entry) => entry.kind === 'class' && entry.qualifiedName === `io.github.libtmux.${name.replace(/^Java/, '')}`)!
-      expect(spans.filter((span) => span.text === name).map((span) => span.link?.href))
-        .toEqual([`/en/java/latest/reference/${native.slug}/`])
-    }
+      .toEqual([nativeType ? `/en/scala/latest/reference/${nativeType.slug}/`
+        : 'https://www.scala-lang.org/api/3.x/scala/collection/immutable/VectorMap.html'])
     const again = { ...symbol, signatures: [{ ...signature, raw: layout.text }] }
     expect([...(await apiSignatureLayouts(again, 'scala')).values()][0]!.text).toBe(expected)
     const markdown = fromMarkdown(await symbolMarkdownWithLayout({ model: scalaModel, symbol }))
@@ -550,11 +364,10 @@ def method[T <: Target](\`a parameter.with spaces\`: Vector[T], timeout: _root_.
     expect(spans.filter((span) => span.declarationName).map((span) => span.text)).toEqual([symbol.name])
     expect(spans.filter((span) => span.link?.href.startsWith('#')).map((span) => [span.text, span.link!.href]))
       .toEqual(signature.params.map((param) => [param.name, `#${id}.parameter.${param.name}`]))
-    const parameterType = signature.params.at(-1)!.type!
-    const qualifiedType = parameterType.replace(/ => Unit$/, '')
-    const target = qualifiedType.startsWith('_root_.scala.')
+    const qualifiedType = signature.params.at(-1)!.type!
+    const target = qualifiedType.startsWith('scala.')
       ? 'https://www.scala-lang.org/api/3.x/scala/concurrent/duration/FiniteDuration.html'
-      : `/java/${javaModel.symbols.find((entry) => entry.qualifiedName === qualifiedType && entry.kind === 'class')!.id}/`
+      : `/${scalaModel.symbols.find((entry) => entry.id === qualifiedType)!.id}/`
     expect(spans.filter((span) => span.text === qualifiedType).map((span) => span.link?.href)).toEqual([target])
     const again = { ...native, signatures: [{ ...signature, raw: layout.text }] }
     expect([...(await apiSignatureLayouts(again, 'scala')).values()][0]!.text).toBe(expected)

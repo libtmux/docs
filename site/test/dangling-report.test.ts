@@ -78,7 +78,7 @@ describe('the build\'s dangling report', () => {
     expect(names(own)).toEqual(['libtmux.core/missing!', 'io.github.libtmux/missing-package', 'libtmux.docs.unknown'])
   })
 
-  it('links the Java type, spec namespace and datafy var that the libtmux-clojure 0.1.4 guides name', async () => {
+  it('links the Java type, spec namespace and datafy var that the libtmux-clojure 0.1.5 guides name', async () => {
     const own = join(directory, 'clojure-guides.jsonl')
     vi.stubEnv('LIBTMUX_DOCS_DANGLING_REPORT', own)
     vi.stubEnv('LIBTMUX_DOCS_PORT', 'clojure')

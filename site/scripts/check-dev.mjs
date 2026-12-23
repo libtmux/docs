@@ -759,7 +759,7 @@ async function checkReferenceAndHeroes(browser, base) {
     for (const name of ['def', 'extension', 'self', 'windows', 'id', 'expression']) {
       assert(!links.some((link) => link.name === name && !link.parameter), `${name} is a declaration token, not an API link`)
     }
-    for (const name of ['Server', 'Window', 'io.github.libtmux.WindowId']) {
+    for (const name of ['Server', 'Window', 'io.github.libtmux.scaladsl.WindowId']) {
       assert(links.some((link) => link.name === name), `Scala signature links ${name}`)
     }
     assert(links.filter((link) => link.name === 'Vector').every((link) =>
