@@ -154,27 +154,27 @@
     },
     "java": {
       "status": "release",
-      "version": "0.1.4",
-      "release": "0.1.4",
-      "tag": "v0.1.4"
+      "version": "0.1.5",
+      "release": "0.1.5",
+      "tag": "v0.1.5"
     },
     "clojure": {
       "status": "release",
-      "version": "0.1.4",
-      "release": "0.1.4",
-      "tag": "v0.1.4"
+      "version": "0.1.5",
+      "release": "0.1.5",
+      "tag": "v0.1.5"
     },
     "kotlin": {
       "status": "release",
-      "version": "0.1.4",
-      "release": "0.1.4",
-      "tag": "v0.1.4"
+      "version": "0.1.5",
+      "release": "0.1.5",
+      "tag": "v0.1.5"
     },
     "scala": {
       "status": "release",
-      "version": "0.1.4",
-      "release": "0.1.4",
-      "tag": "v0.1.4"
+      "version": "0.1.5",
+      "release": "0.1.5",
+      "tag": "v0.1.5"
     },
     "csharp": {
       "status": "release",

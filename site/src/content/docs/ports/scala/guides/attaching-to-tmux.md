@@ -27,31 +27,30 @@ the socket of a running server, `printWork` opens a new `Server` handle on that
 socket and finds the `work` session. The program leaves that server running.
 
 Without the variable, the program starts a private server with a `work` session
-running `cat`, reads it through a separate handle in the same way, and then
-stops the server it started and removes its socket directory. If that server
-cannot be stopped, the program reports the retained directory and exits with
-an error.
+running `cat` and reads it through a separate handle in the same way.
+`Server.start()` owns that server, so closing it stops tmux and removes its
+directory. If tmux still answers, closing throws an error that names the
+directory it kept.
 
 ```scala title="Connect.scala" role="program"
-import io.github.libtmux.{ServerConfig, ServerEndpoint, SessionSpec}
-import io.github.libtmux.scaladsl.*
-import java.nio.file.{Files, Path}
-import java.time.Duration
+import io.github.libtmux.scaladsl.{
+  Server, ServerConfig, ServerEndpoint, SessionSpec
+}
+import java.nio.file.Path
+import scala.concurrent.duration.*
 import scala.util.Using
 
 object Connect {
   def main(args: Array[String]): Unit =
     sys.env.get("LIBTMUX_SOCKET_PATH") match {
-      case Some(existing) => printWork(Path.of(existing))
+      case Some(existing) =>
+        printWork(ServerEndpoint.socketPath(Path.of(existing)))
       case None => demonstrate()
     }
 
   // A new Server handle reaches a running server through its socket path.
-  def printWork(socket: Path): Unit = {
-    val config = ServerConfig.builder()
-      .endpoint(ServerEndpoint.socketPath(socket))
-      .defaultTimeout(Duration.ofSeconds(5))
-      .build()
+  def printWork(endpoint: ServerEndpoint): Unit = {
+    val config = ServerConfig(endpoint = endpoint, defaultTimeout = 5.seconds)
     Using.resource(Server.open(config)) { server =>
       val session = server.sessions().find(_.name == "work").getOrElse(
         throw new IllegalStateException("The work session does not exist"))
@@ -60,44 +59,22 @@ object Connect {
   }
 
   // Without LIBTMUX_SOCKET_PATH, start a private server to attach to.
-  def demonstrate(): Unit = {
-    val directory = Files.createTempDirectory("libtmux-attach-")
-    val socket = directory.resolve("tmux.sock")
-    val config = ServerConfig.builder()
-      .endpoint(ServerEndpoint.socketPath(socket))
-      .configFile(Path.of("/dev/null"))
-      .defaultTimeout(Duration.ofSeconds(5))
-      .build()
-    var stopped = false
-    try {
-      Using.resource(Server.open(config)) { owner =>
-        try {
-          owner.newSession(SessionSpec.builder().named("work").running("/bin/cat").build())
-          printWork(socket)
-        } finally {
-          if (Files.exists(socket)) owner.killServer()
-          stopped = true
-        }
-      }
-    } finally {
-      if (stopped || !Files.exists(socket)) {
-        Files.deleteIfExists(socket)
-        Files.delete(directory)
-      } else {
-        System.err.println(s"Cannot stop tmux; kept $directory")
-      }
+  def demonstrate(): Unit =
+    Using.resource(Server.start()) { owner =>
+      owner.newSession(
+        SessionSpec(name = Some("work"), command = Seq("/bin/cat")))
+      printWork(owner.config.endpoint)
     }
-  }
 }
 ```
 
 ## Setup and run
 
 Use an empty directory on Linux with tmux 3.3a or newer, JDK 25 and Gradle 9.
-The build file installs `libtmux-scala_3` 0.1.4 from Maven Central
-([source](https://github.com/libtmux/libtmux-java/tree/18c36e274cf3aba0ddd32e7512341070180c8c53/libtmux-scala)).
+The build file installs `libtmux-scala_3` 0.1.5 from Maven Central
+([source](https://github.com/libtmux/libtmux-java/tree/4ad7f36f896f7af0b1c262bde64ab4f0af181fd3/libtmux-scala)).
 
-This example was checked with JDK 25.0.5.1, Gradle 9.9.3 and Scala 3.10.1.
+This example was checked with JDK 25.0.5.1, Gradle 9.9.3 and Scala 3.9.0.
 
 Save this file beside the program using the displayed filename.
 
@@ -109,8 +86,8 @@ plugins {
 
 repositories { mavenCentral() }
 dependencies {
-    implementation("org.scala-lang:scala3-library_3:3.10.1")
-    implementation("io.github.libtmux:libtmux-scala_3:0.1.4")
+    implementation("org.scala-lang:scala3-library_3:3.9.0")
+    implementation("io.github.libtmux:libtmux-scala_3:0.1.5")
 }
 java { toolchain { languageVersion.set(JavaLanguageVersion.of(25)) } }
 sourceSets.main { scala.srcDir("."); scala.include("Connect.scala") }

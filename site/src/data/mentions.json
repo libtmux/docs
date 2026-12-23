@@ -12231,27 +12231,6 @@
   },
   {
    "port": "java",
-   "symbol": "io.github.libtmux.catalog.Kind.Kind.LIFECYCLE",
-   "page": "/scala/latest/guides/compatibility/",
-   "title": "Compatibility",
-   "section": "guides"
-  },
-  {
-   "port": "java",
-   "symbol": "io.github.libtmux.catalog.Kind.Kind.STREAM",
-   "page": "/scala/latest/guides/compatibility/",
-   "title": "Compatibility",
-   "section": "guides"
-  },
-  {
-   "port": "java",
-   "symbol": "io.github.libtmux.catalog.Kind.Kind.WAIT",
-   "page": "/scala/latest/guides/compatibility/",
-   "title": "Compatibility",
-   "section": "guides"
-  },
-  {
-   "port": "java",
    "symbol": "io.github.libtmux.Channel.Channel",
    "page": "/kotlin/latest/guides/coroutines/",
    "title": "Coroutines and flows",
@@ -12343,35 +12322,14 @@
   },
   {
    "port": "java",
+   "symbol": "io.github.libtmux.control.EventSubscription.EventSubscription",
+   "page": "/scala/latest/guides/streaming/",
+   "title": "Streaming",
+   "section": "guides"
+  },
+  {
+   "port": "java",
    "symbol": "io.github.libtmux.control.EventSubscription.EventSubscription.next",
-   "page": "/scala/latest/guides/streaming/",
-   "title": "Streaming",
-   "section": "guides"
-  },
-  {
-   "port": "java",
-   "symbol": "io.github.libtmux.control.PaneOutput.PaneOutput",
-   "page": "/scala/latest/guides/streaming/",
-   "title": "Streaming",
-   "section": "guides"
-  },
-  {
-   "port": "java",
-   "symbol": "io.github.libtmux.control.PaneOutput.PaneOutput.bytes",
-   "page": "/scala/latest/guides/streaming/",
-   "title": "Streaming",
-   "section": "guides"
-  },
-  {
-   "port": "java",
-   "symbol": "io.github.libtmux.control.PaneOutput.PaneOutput.data",
-   "page": "/scala/latest/guides/streaming/",
-   "title": "Streaming",
-   "section": "guides"
-  },
-  {
-   "port": "java",
-   "symbol": "io.github.libtmux.control.PaneOutputDecoder.PaneOutputDecoder",
    "page": "/scala/latest/guides/streaming/",
    "title": "Streaming",
    "section": "guides"
@@ -12381,13 +12339,6 @@
    "symbol": "io.github.libtmux.exception.CardinalityException.CardinalityException",
    "page": "/kotlin/latest/guides/getting-started/",
    "title": "Getting started",
-   "section": "guides"
-  },
-  {
-   "port": "java",
-   "symbol": "io.github.libtmux.exception.CardinalityException.CardinalityException",
-   "page": "/scala/latest/guides/query/",
-   "title": "Queries",
    "section": "guides"
   },
   {
@@ -12459,6 +12410,13 @@
    "page": "/java/latest/topics/waiting-and-retry/",
    "title": "Waiting and retrying",
    "section": "topics"
+  },
+  {
+   "port": "java",
+   "symbol": "io.github.libtmux.junit5.Flags.Flags.values",
+   "page": "/scala/latest/guides/streaming/",
+   "title": "Streaming",
+   "section": "guides"
   },
   {
    "port": "java",
@@ -12549,13 +12507,6 @@
    "symbol": "io.github.libtmux.Pane_.Pane_.command",
    "page": "/kotlin/latest/guides/getting-started/",
    "title": "Getting started",
-   "section": "guides"
-  },
-  {
-   "port": "java",
-   "symbol": "io.github.libtmux.Pane_.Pane_.command",
-   "page": "/scala/latest/guides/query/",
-   "title": "Queries",
    "section": "guides"
   },
   {
@@ -12847,20 +12798,6 @@
   },
   {
    "port": "java",
-   "symbol": "io.github.libtmux.ServerConfig.ServerConfig",
-   "page": "/scala/latest/guides/execution/",
-   "title": "Execution",
-   "section": "guides"
-  },
-  {
-   "port": "java",
-   "symbol": "io.github.libtmux.ServerConfig.ServerConfig",
-   "page": "/scala/latest/guides/getting-started/",
-   "title": "Getting started",
-   "section": "guides"
-  },
-  {
-   "port": "java",
    "symbol": "io.github.libtmux.ServerEndpoint.ServerEndpoint.defaultSocket",
    "page": "/java/latest/topics/socket-and-servers/",
    "title": "Socket and servers",
@@ -12966,20 +12903,6 @@
   },
   {
    "port": "java",
-   "symbol": "io.github.libtmux.snapshot.ClientState.ClientState",
-   "page": "/scala/latest/guides/query/",
-   "title": "Queries",
-   "section": "guides"
-  },
-  {
-   "port": "java",
-   "symbol": "io.github.libtmux.snapshot.PaneState.PaneState",
-   "page": "/scala/latest/guides/query/",
-   "title": "Queries",
-   "section": "guides"
-  },
-  {
-   "port": "java",
    "symbol": "io.github.libtmux.snapshot.ServerMirror.ServerMirror",
    "page": "/clojure/latest/guides/getting-started/",
    "title": "Getting started",
@@ -12990,20 +12913,6 @@
    "symbol": "io.github.libtmux.snapshot.ServerMirror.ServerMirror",
    "page": "/kotlin/latest/guides/getting-started/",
    "title": "Getting started",
-   "section": "guides"
-  },
-  {
-   "port": "java",
-   "symbol": "io.github.libtmux.snapshot.SessionState.SessionState",
-   "page": "/scala/latest/guides/query/",
-   "title": "Queries",
-   "section": "guides"
-  },
-  {
-   "port": "java",
-   "symbol": "io.github.libtmux.snapshot.WindowState.WindowState",
-   "page": "/scala/latest/guides/query/",
-   "title": "Queries",
    "section": "guides"
   },
   {
@@ -13026,13 +12935,6 @@
    "page": "/java/latest/topics/environment/",
    "title": "Environment",
    "section": "topics"
-  },
-  {
-   "port": "java",
-   "symbol": "io.github.libtmux.transport.CommandResult.CommandResult",
-   "page": "/scala/latest/guides/execution/",
-   "title": "Execution",
-   "section": "guides"
   },
   {
    "port": "java",
@@ -26616,163 +26518,688 @@
   },
   {
    "port": "scala",
-   "symbol": "io.github.libtmux.scaladsl.cats.Control.Ack.accepted",
-   "page": "/scala/latest/guides/execution/",
-   "title": "Execution",
-   "section": "guides"
+   "symbol": "io.github.libtmux.scaladsl.Batch",
+   "page": "/scala/latest/examples/recipes/",
+   "title": "Recipes",
+   "section": "examples"
   },
   {
    "port": "scala",
-   "symbol": "io.github.libtmux.scaladsl.cats.Control.acknowledge",
-   "page": "/scala/latest/guides/execution/",
-   "title": "Execution",
-   "section": "guides"
-  },
-  {
-   "port": "scala",
-   "symbol": "io.github.libtmux.scaladsl.cats.Control.acknowledge",
-   "page": "/scala/latest/guides/streaming/",
-   "title": "Streaming",
-   "section": "guides"
-  },
-  {
-   "port": "scala",
-   "symbol": "io.github.libtmux.scaladsl.cats.Control.attachUnfenced",
-   "page": "/scala/latest/guides/ownership/",
-   "title": "Ownership",
-   "section": "guides"
-  },
-  {
-   "port": "scala",
-   "symbol": "io.github.libtmux.scaladsl.cats.Control.events",
-   "page": "/scala/latest/guides/streaming/",
-   "title": "Streaming",
-   "section": "guides"
-  },
-  {
-   "port": "scala",
-   "symbol": "io.github.libtmux.scaladsl.cats.Control.isAlive",
-   "page": "/scala/latest/guides/execution/",
-   "title": "Execution",
-   "section": "guides"
-  },
-  {
-   "port": "scala",
-   "symbol": "io.github.libtmux.scaladsl.cats.Control.output",
-   "page": "/scala/latest/guides/streaming/",
-   "title": "Streaming",
-   "section": "guides"
-  },
-  {
-   "port": "scala",
-   "symbol": "io.github.libtmux.scaladsl.cats.Control.standardError",
-   "page": "/scala/latest/guides/execution/",
-   "title": "Execution",
-   "section": "guides"
-  },
-  {
-   "port": "scala",
-   "symbol": "io.github.libtmux.scaladsl.cats.Control.standardErrorTruncated",
-   "page": "/scala/latest/guides/execution/",
-   "title": "Execution",
-   "section": "guides"
-  },
-  {
-   "port": "scala",
-   "symbol": "io.github.libtmux.scaladsl.cats.Control.unwatch",
-   "page": "/scala/latest/guides/execution/",
-   "title": "Execution",
-   "section": "guides"
-  },
-  {
-   "port": "scala",
-   "symbol": "io.github.libtmux.scaladsl.cats.Control.watch",
-   "page": "/scala/latest/guides/execution/",
-   "title": "Execution",
-   "section": "guides"
-  },
-  {
-   "port": "scala",
-   "symbol": "io.github.libtmux.scaladsl.cats.LiveServer",
+   "symbol": "io.github.libtmux.scaladsl.Batch",
    "page": "/scala/latest/guides/compatibility/",
    "title": "Compatibility",
    "section": "guides"
   },
   {
    "port": "scala",
-   "symbol": "io.github.libtmux.scaladsl.cats.Observation.kept",
-   "page": "/scala/latest/guides/streaming/",
-   "title": "Streaming",
+   "symbol": "io.github.libtmux.scaladsl.Batch",
+   "page": "/scala/latest/guides/overview/",
+   "title": "Installation and requirements",
    "section": "guides"
   },
   {
    "port": "scala",
-   "symbol": "io.github.libtmux.scaladsl.cats.Observation.kept",
-   "page": "/scala/latest/topics/observations/",
-   "title": "Observations, gaps, and reconciliation",
-   "section": "topics"
-  },
-  {
-   "port": "scala",
-   "symbol": "io.github.libtmux.scaladsl.cats.Observation.UnknownCause",
-   "page": "/scala/latest/guides/streaming/",
-   "title": "Streaming",
+   "symbol": "io.github.libtmux.scaladsl.Batch.size",
+   "page": "/scala/latest/guides/execution/",
+   "title": "Execution",
    "section": "guides"
   },
   {
    "port": "scala",
-   "symbol": "io.github.libtmux.scaladsl.cats.Observation.UnknownCause.reason",
-   "page": "/scala/latest/guides/streaming/",
-   "title": "Streaming",
-   "section": "guides"
-  },
-  {
-   "port": "scala",
-   "symbol": "io.github.libtmux.scaladsl.cats.Observation.value",
-   "page": "/scala/latest/guides/streaming/",
-   "title": "Streaming",
-   "section": "guides"
-  },
-  {
-   "port": "scala",
-   "symbol": "io.github.libtmux.scaladsl.cats.Observation.value",
-   "page": "/scala/latest/topics/observations/",
-   "title": "Observations, gaps, and reconciliation",
-   "section": "topics"
-  },
-  {
-   "port": "scala",
-   "symbol": "io.github.libtmux.scaladsl.cats.Server.fromJava",
-   "page": "/scala/latest/guides/ownership/",
-   "title": "Ownership",
-   "section": "guides"
-  },
-  {
-   "port": "scala",
-   "symbol": "io.github.libtmux.scaladsl.cats.Server.resource",
-   "page": "/scala/latest/topics/ownership/",
-   "title": "Client and effect lifetimes",
-   "section": "topics"
-  },
-  {
-   "port": "scala",
-   "symbol": "io.github.libtmux.scaladsl.cats.Server.start",
-   "page": "/scala/latest/guides/ownership/",
-   "title": "Ownership",
-   "section": "guides"
-  },
-  {
-   "port": "scala",
-   "symbol": "io.github.libtmux.scaladsl.cats.Window.refresh",
+   "symbol": "io.github.libtmux.scaladsl.Batch.size",
    "page": "/scala/latest/guides/getting-started/",
    "title": "Getting started",
    "section": "guides"
   },
   {
    "port": "scala",
-   "symbol": "io.github.libtmux.scaladsl.live.LiveView",
+   "symbol": "io.github.libtmux.scaladsl.catseffect.LiveView.updates",
+   "page": "/scala/latest/guides/streaming/",
+   "title": "Streaming",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.catseffect.LiveView.updatesAfter",
+   "page": "/scala/latest/guides/streaming/",
+   "title": "Streaming",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.catseffect.Observation.failOnGap",
+   "page": "/scala/latest/guides/streaming/",
+   "title": "Streaming",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.catseffect.Observation.failOnGap",
+   "page": "/scala/latest/topics/observations/",
+   "title": "Observations, gaps, and reconciliation",
+   "section": "topics"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.catseffect.Observation.UnknownCause",
+   "page": "/scala/latest/guides/streaming/",
+   "title": "Streaming",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.catseffect.Observation.values",
+   "page": "/scala/latest/guides/streaming/",
+   "title": "Streaming",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.catseffect.Observation.values",
+   "page": "/scala/latest/topics/observations/",
+   "title": "Observations, gaps, and reconciliation",
+   "section": "topics"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.catseffect.Server.adopt",
+   "page": "/scala/latest/guides/ownership/",
+   "title": "Ownership",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.catseffect.Server.borrow",
+   "page": "/scala/latest/guides/ownership/",
+   "title": "Ownership",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.catseffect.Server.panes",
+   "page": "/scala/latest/guides/execution/",
+   "title": "Execution",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.catseffect.Server.panes",
+   "page": "/scala/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.catseffect.Server.resource",
+   "page": "/scala/latest/topics/ownership/",
+   "title": "Client and effect lifetimes",
+   "section": "topics"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.catseffect.Server.session",
+   "page": "/scala/latest/guides/query/",
+   "title": "Queries",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.catseffect.Server.start",
+   "page": "/scala/latest/guides/ownership/",
+   "title": "Ownership",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.catseffect.Server.within",
+   "page": "/scala/latest/guides/execution/",
+   "title": "Execution",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.catseffect.Session.windows",
+   "page": "/scala/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.catseffect.Window.name",
+   "page": "/scala/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.catseffect.Window.refresh",
+   "page": "/scala/latest/guides/execution/",
+   "title": "Execution",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.catseffect.Window.refresh",
+   "page": "/scala/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.Channel",
    "page": "/scala/latest/guides/compatibility/",
    "title": "Compatibility",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.Channel",
+   "page": "/scala/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.Channel",
+   "page": "/scala/latest/guides/ownership/",
+   "title": "Ownership",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.Channel.await",
+   "page": "/scala/latest/guides/execution/",
+   "title": "Execution",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.Channel.awaitReservingCapacity",
+   "page": "/scala/latest/guides/compatibility/",
+   "title": "Compatibility",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.Channel.drain",
+   "page": "/scala/latest/guides/execution/",
+   "title": "Execution",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.Channel.name",
+   "page": "/scala/latest/guides/execution/",
+   "title": "Execution",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.Channel.name",
+   "page": "/scala/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.Client",
+   "page": "/scala/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.Client",
+   "page": "/scala/latest/guides/ownership/",
+   "title": "Ownership",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.Client",
+   "page": "/scala/latest/guides/query/",
+   "title": "Queries",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.CommandChain",
+   "page": "/scala/latest/examples/recipes/",
+   "title": "Recipes",
+   "section": "examples"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.CommandChain",
+   "page": "/scala/latest/guides/compatibility/",
+   "title": "Compatibility",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.CommandChain",
+   "page": "/scala/latest/guides/overview/",
+   "title": "Installation and requirements",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.CommandChain.arrange",
+   "page": "/scala/latest/examples/recipes/",
+   "title": "Recipes",
+   "section": "examples"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.CommandChain.size",
+   "page": "/scala/latest/guides/execution/",
+   "title": "Execution",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.CommandChain.size",
+   "page": "/scala/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.CommandResult",
+   "page": "/scala/latest/guides/execution/",
+   "title": "Execution",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.ControlClient",
+   "page": "/scala/latest/guides/compatibility/",
+   "title": "Compatibility",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.ControlClient",
+   "page": "/scala/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.ControlClient",
+   "page": "/scala/latest/guides/ownership/",
+   "title": "Ownership",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.ControlClient",
+   "page": "/scala/latest/guides/ox/",
+   "title": "Ox and structured concurrency",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.ControlClient.attachUnfenced",
+   "page": "/scala/latest/guides/ownership/",
+   "title": "Ownership",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.ControlClient.isAlive",
+   "page": "/scala/latest/guides/execution/",
+   "title": "Execution",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.ControlClient.isAlive",
+   "page": "/scala/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.ControlClient.send",
+   "page": "/scala/latest/guides/execution/",
+   "title": "Execution",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.ControlClient.send",
+   "page": "/scala/latest/guides/streaming/",
+   "title": "Streaming",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.ControlClient.standardError",
+   "page": "/scala/latest/guides/execution/",
+   "title": "Execution",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.ControlClient.watch",
+   "page": "/scala/latest/guides/execution/",
+   "title": "Execution",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.ControlEvent",
+   "page": "/scala/latest/guides/streaming/",
+   "title": "Streaming",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.ControlEvent.notification",
+   "page": "/scala/latest/guides/compatibility/",
+   "title": "Compatibility",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.ControlReply",
+   "page": "/scala/latest/guides/execution/",
+   "title": "Execution",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.Delivery.Gap",
+   "page": "/scala/latest/guides/streaming/",
+   "title": "Streaming",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.Delivery.Gap",
+   "page": "/scala/latest/topics/observations/",
+   "title": "Observations, gaps, and reconciliation",
+   "section": "topics"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.Delivery.kept",
+   "page": "/scala/latest/guides/streaming/",
+   "title": "Streaming",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.Delivery.map",
+   "page": "/scala/latest/guides/query/",
+   "title": "Queries",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.Delivery.toOption",
+   "page": "/scala/latest/guides/streaming/",
+   "title": "Streaming",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.EndReason",
+   "page": "/scala/latest/guides/streaming/",
+   "title": "Streaming",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.EndReason.Unknown",
+   "page": "/scala/latest/guides/streaming/",
+   "title": "Streaming",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.Layout.EvenHorizontal",
+   "page": "/scala/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.Notification",
+   "page": "/scala/latest/guides/compatibility/",
+   "title": "Compatibility",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.Notification",
+   "page": "/scala/latest/guides/streaming/",
+   "title": "Streaming",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.ObservationGapException",
+   "page": "/scala/latest/guides/ox/",
+   "title": "Ox and structured concurrency",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.ObservationGapException",
+   "page": "/scala/latest/guides/streaming/",
+   "title": "Streaming",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.OptionKey",
+   "page": "/scala/latest/examples/recipes/",
+   "title": "Recipes",
+   "section": "examples"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.OptionKey",
+   "page": "/scala/latest/guides/overview/",
+   "title": "Installation and requirements",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.Options",
+   "page": "/scala/latest/guides/compatibility/",
+   "title": "Compatibility",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.oxdirect.adoptInScope",
+   "page": "/scala/latest/guides/ox/",
+   "title": "Ox and structured concurrency",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.oxdirect.controlInScope",
+   "page": "/scala/latest/guides/ox/",
+   "title": "Ox and structured concurrency",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.oxdirect.controlInScope",
+   "page": "/scala/latest/guides/streaming/",
+   "title": "Streaming",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.oxdirect.controlUnfencedInScope",
+   "page": "/scala/latest/guides/ox/",
+   "title": "Ox and structured concurrency",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.oxdirect.eventsInScope",
+   "page": "/scala/latest/guides/ox/",
+   "title": "Ox and structured concurrency",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.oxdirect.eventsInScope",
+   "page": "/scala/latest/guides/streaming/",
+   "title": "Streaming",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.oxdirect.Flows.events",
+   "page": "/scala/latest/guides/ox/",
+   "title": "Ox and structured concurrency",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.oxdirect.Flows.events",
+   "page": "/scala/latest/guides/streaming/",
+   "title": "Streaming",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.oxdirect.Flows.liveView",
+   "page": "/scala/latest/examples/recipes/",
+   "title": "Recipes",
+   "section": "examples"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.oxdirect.Flows.liveView",
+   "page": "/scala/latest/guides/ox/",
+   "title": "Ox and structured concurrency",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.oxdirect.Flows.liveView",
+   "page": "/scala/latest/guides/streaming/",
+   "title": "Streaming",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.oxdirect.Flows.liveViewAfter",
+   "page": "/scala/latest/guides/ox/",
+   "title": "Ox and structured concurrency",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.oxdirect.Flows.observation",
+   "page": "/scala/latest/guides/ox/",
+   "title": "Ox and structured concurrency",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.oxdirect.Flows.observation",
+   "page": "/scala/latest/guides/streaming/",
+   "title": "Streaming",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.oxdirect.Flows.output",
+   "page": "/scala/latest/guides/ox/",
+   "title": "Ox and structured concurrency",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.oxdirect.Flows.output",
+   "page": "/scala/latest/guides/streaming/",
+   "title": "Streaming",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.oxdirect.Flows.subscription",
+   "page": "/scala/latest/guides/ox/",
+   "title": "Ox and structured concurrency",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.oxdirect.Flows.subscription",
+   "page": "/scala/latest/guides/streaming/",
+   "title": "Streaming",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.oxdirect.liveViewInScope",
+   "page": "/scala/latest/examples/recipes/",
+   "title": "Recipes",
+   "section": "examples"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.oxdirect.liveViewInScope",
+   "page": "/scala/latest/guides/ox/",
+   "title": "Ox and structured concurrency",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.oxdirect.liveViewInScope",
+   "page": "/scala/latest/guides/streaming/",
+   "title": "Streaming",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.oxdirect.openInScope",
+   "page": "/scala/latest/examples/recipes/",
+   "title": "Recipes",
+   "section": "examples"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.oxdirect.openInScope",
+   "page": "/scala/latest/guides/ox/",
+   "title": "Ox and structured concurrency",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.oxdirect.openInScope",
+   "page": "/scala/latest/guides/streaming/",
+   "title": "Streaming",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.oxdirect.outputInScope",
+   "page": "/scala/latest/guides/ox/",
+   "title": "Ox and structured concurrency",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.oxdirect.outputInScope",
+   "page": "/scala/latest/guides/streaming/",
+   "title": "Streaming",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.oxdirect.startInScope",
+   "page": "/scala/latest/guides/streaming/",
+   "title": "Streaming",
    "section": "guides"
   },
   {
@@ -26785,8 +27212,29 @@
   {
    "port": "scala",
    "symbol": "io.github.libtmux.scaladsl.Pane",
+   "page": "/scala/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.Pane",
    "page": "/scala/latest/guides/overview/",
    "title": "Installation and requirements",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.Pane",
+   "page": "/scala/latest/guides/ownership/",
+   "title": "Ownership",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.Pane",
+   "page": "/scala/latest/guides/query/",
+   "title": "Queries",
    "section": "guides"
   },
   {
@@ -26826,6 +27274,20 @@
   },
   {
    "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.Pane.currentPath",
+   "page": "/scala/latest/guides/execution/",
+   "title": "Execution",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.Pane.id",
+   "page": "/scala/latest/guides/query/",
+   "title": "Queries",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
    "symbol": "io.github.libtmux.scaladsl.Pane.options",
    "page": "/scala/latest/guides/execution/",
    "title": "Execution",
@@ -26840,17 +27302,122 @@
   },
   {
    "port": "scala",
-   "symbol": "io.github.libtmux.scaladsl.query.CardinalityError.MultipleMatches",
-   "page": "/scala/latest/concepts/queries/",
-   "title": "Filtering and queries",
-   "section": "concepts"
+   "symbol": "io.github.libtmux.scaladsl.Pane.runHere",
+   "page": "/scala/latest/guides/execution/",
+   "title": "Execution",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.Pane.watchText",
+   "page": "/scala/latest/guides/execution/",
+   "title": "Execution",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.PaneOutput",
+   "page": "/scala/latest/guides/streaming/",
+   "title": "Streaming",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.PaneOutput.byteBuffer",
+   "page": "/scala/latest/guides/compatibility/",
+   "title": "Compatibility",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.PaneOutput.bytes",
+   "page": "/scala/latest/guides/compatibility/",
+   "title": "Compatibility",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.PaneOutput.bytes",
+   "page": "/scala/latest/guides/streaming/",
+   "title": "Streaming",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.PaneOutput.bytes",
+   "page": "/scala/latest/topics/observations/",
+   "title": "Observations, gaps, and reconciliation",
+   "section": "topics"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.PaneOutput.data",
+   "page": "/scala/latest/guides/compatibility/",
+   "title": "Compatibility",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.PaneOutput.data",
+   "page": "/scala/latest/guides/streaming/",
+   "title": "Streaming",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.PaneOutput.data",
+   "page": "/scala/latest/topics/observations/",
+   "title": "Observations, gaps, and reconciliation",
+   "section": "topics"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.PaneOutput.Unapply._3",
+   "page": "/scala/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.PaneOutputDecoder",
+   "page": "/scala/latest/guides/streaming/",
+   "title": "Streaming",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.PaneOutputDecoder.decode",
+   "page": "/scala/latest/guides/streaming/",
+   "title": "Streaming",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.PaneOutputDecoder.finish",
+   "page": "/scala/latest/guides/streaming/",
+   "title": "Streaming",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.PaneOutputDecoder.reset",
+   "page": "/scala/latest/guides/streaming/",
+   "title": "Streaming",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.PaneState",
+   "page": "/scala/latest/guides/query/",
+   "title": "Queries",
+   "section": "guides"
   },
   {
    "port": "scala",
    "symbol": "io.github.libtmux.scaladsl.query.CardinalityError.MultipleMatches",
-   "page": "/scala/latest/guides/query/",
-   "title": "Queries",
-   "section": "guides"
+   "page": "/scala/latest/concepts/queries/",
+   "title": "Filtering and queries",
+   "section": "concepts"
   },
   {
    "port": "scala",
@@ -26883,13 +27450,6 @@
   {
    "port": "scala",
    "symbol": "io.github.libtmux.scaladsl.query.Expr.or",
-   "page": "/scala/latest/guides/query/",
-   "title": "Queries",
-   "section": "guides"
-  },
-  {
-   "port": "scala",
-   "symbol": "io.github.libtmux.scaladsl.query.Fields.NumberField.atLeast",
    "page": "/scala/latest/guides/query/",
    "title": "Queries",
    "section": "guides"
@@ -26974,6 +27534,20 @@
   {
    "port": "scala",
    "symbol": "io.github.libtmux.scaladsl.Server",
+   "page": "/scala/latest/guides/execution/",
+   "title": "Execution",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.Server",
+   "page": "/scala/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.Server",
    "page": "/scala/latest/guides/overview/",
    "title": "Installation and requirements",
    "section": "guides"
@@ -26987,31 +27561,87 @@
   },
   {
    "port": "scala",
-   "symbol": "io.github.libtmux.scaladsl.Server.cmd",
+   "symbol": "io.github.libtmux.scaladsl.Server",
+   "page": "/scala/latest/guides/ox/",
+   "title": "Ox and structured concurrency",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.Server",
+   "page": "/scala/latest/topics/ownership/",
+   "title": "Client and effect lifetimes",
+   "section": "topics"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.Server.admissionBound",
    "page": "/scala/latest/guides/execution/",
    "title": "Execution",
    "section": "guides"
   },
   {
    "port": "scala",
-   "symbol": "io.github.libtmux.scaladsl.Server.control",
-   "page": "/scala/latest/guides/compatibility/",
-   "title": "Compatibility",
+   "symbol": "io.github.libtmux.scaladsl.Server.admissionBound",
+   "page": "/scala/latest/guides/getting-started/",
+   "title": "Getting started",
    "section": "guides"
   },
   {
    "port": "scala",
-   "symbol": "io.github.libtmux.scaladsl.Server.fromJava",
+   "symbol": "io.github.libtmux.scaladsl.Server.adopt",
+   "page": "/scala/latest/guides/execution/",
+   "title": "Execution",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.Server.adopt",
    "page": "/scala/latest/guides/ownership/",
    "title": "Ownership",
    "section": "guides"
   },
   {
    "port": "scala",
-   "symbol": "io.github.libtmux.scaladsl.Server.fromJava",
+   "symbol": "io.github.libtmux.scaladsl.Server.adopt",
    "page": "/scala/latest/topics/ownership/",
    "title": "Client and effect lifetimes",
    "section": "topics"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.Server.borrow",
+   "page": "/scala/latest/guides/execution/",
+   "title": "Execution",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.Server.borrow",
+   "page": "/scala/latest/guides/ownership/",
+   "title": "Ownership",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.Server.borrow",
+   "page": "/scala/latest/topics/ownership/",
+   "title": "Client and effect lifetimes",
+   "section": "topics"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.Server.cmd",
+   "page": "/scala/latest/examples/recipes/",
+   "title": "Recipes",
+   "section": "examples"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.Server.cmd",
+   "page": "/scala/latest/guides/execution/",
+   "title": "Execution",
+   "section": "guides"
   },
   {
    "port": "scala",
@@ -27030,9 +27660,23 @@
   {
    "port": "scala",
    "symbol": "io.github.libtmux.scaladsl.Server.open",
+   "page": "/scala/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.Server.open",
    "page": "/scala/latest/topics/ownership/",
    "title": "Client and effect lifetimes",
    "section": "topics"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.Server.run",
+   "page": "/scala/latest/examples/recipes/",
+   "title": "Recipes",
+   "section": "examples"
   },
   {
    "port": "scala",
@@ -27044,15 +27688,99 @@
   {
    "port": "scala",
    "symbol": "io.github.libtmux.scaladsl.Server.start",
+   "page": "/scala/latest/concepts/queries/",
+   "title": "Filtering and queries",
+   "section": "concepts"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.Server.start",
+   "page": "/scala/latest/concepts/server-session-window-pane/",
+   "title": "Server, session, window, pane",
+   "section": "concepts"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.Server.start",
+   "page": "/scala/latest/concepts/transports/",
+   "title": "Commands and control mode",
+   "section": "concepts"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.Server.start",
+   "page": "/scala/latest/concepts/workspaces/",
+   "title": "Layouts and repeated setup",
+   "section": "concepts"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.Server.start",
+   "page": "/scala/latest/examples/capture-pane-output/",
+   "title": "Capture pane output",
+   "section": "examples"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.Server.start",
+   "page": "/scala/latest/examples/recipes/",
+   "title": "Recipes",
+   "section": "examples"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.Server.start",
+   "page": "/scala/latest/guides/attaching-to-tmux/",
+   "title": "Attaching to tmux",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.Server.start",
+   "page": "/scala/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.Server.start",
    "page": "/scala/latest/guides/ownership/",
    "title": "Ownership",
    "section": "guides"
   },
   {
    "port": "scala",
-   "symbol": "io.github.libtmux.scaladsl.Server.within",
-   "page": "/scala/latest/guides/compatibility/",
-   "title": "Compatibility",
+   "symbol": "io.github.libtmux.scaladsl.Server.start",
+   "page": "/scala/latest/topics/ownership/",
+   "title": "Client and effect lifetimes",
+   "section": "topics"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.ServerConfig",
+   "page": "/scala/latest/guides/execution/",
+   "title": "Execution",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.ServerConfig",
+   "page": "/scala/latest/guides/overview/",
+   "title": "Installation and requirements",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.ServerConfig.observer",
+   "page": "/scala/latest/guides/execution/",
+   "title": "Execution",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.ServerConfig.withObserver",
+   "page": "/scala/latest/guides/execution/",
+   "title": "Execution",
    "section": "guides"
   },
   {
@@ -27065,9 +27793,58 @@
   {
    "port": "scala",
    "symbol": "io.github.libtmux.scaladsl.Session",
+   "page": "/scala/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.Session",
    "page": "/scala/latest/guides/overview/",
    "title": "Installation and requirements",
    "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.Session",
+   "page": "/scala/latest/guides/ownership/",
+   "title": "Ownership",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.Session",
+   "page": "/scala/latest/guides/ox/",
+   "title": "Ox and structured concurrency",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.Session",
+   "page": "/scala/latest/guides/query/",
+   "title": "Queries",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.SessionSpec",
+   "page": "/scala/latest/examples/recipes/",
+   "title": "Recipes",
+   "section": "examples"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.SessionState",
+   "page": "/scala/latest/guides/query/",
+   "title": "Queries",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.SplitSpec",
+   "page": "/scala/latest/examples/recipes/",
+   "title": "Recipes",
+   "section": "examples"
   },
   {
    "port": "scala",
@@ -27085,16 +27862,9 @@
   },
   {
    "port": "scala",
-   "symbol": "io.github.libtmux.scaladsl.Vector.matching",
-   "page": "/scala/latest/concepts/queries/",
-   "title": "Filtering and queries",
-   "section": "concepts"
-  },
-  {
-   "port": "scala",
-   "symbol": "io.github.libtmux.scaladsl.Vector.matching",
-   "page": "/scala/latest/guides/query/",
-   "title": "Queries",
+   "symbol": "io.github.libtmux.scaladsl.TextOutcome.TimedOut",
+   "page": "/scala/latest/guides/getting-started/",
+   "title": "Getting started",
    "section": "guides"
   },
   {
@@ -27107,8 +27877,50 @@
   {
    "port": "scala",
    "symbol": "io.github.libtmux.scaladsl.Window",
+   "page": "/scala/latest/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.Window",
    "page": "/scala/latest/guides/overview/",
    "title": "Installation and requirements",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.Window",
+   "page": "/scala/latest/guides/ownership/",
+   "title": "Ownership",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.Window",
+   "page": "/scala/latest/guides/query/",
+   "title": "Queries",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.Window.moveTo",
+   "page": "/scala/latest/guides/compatibility/",
+   "title": "Compatibility",
+   "section": "guides"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.WindowSpec",
+   "page": "/scala/latest/examples/recipes/",
+   "title": "Recipes",
+   "section": "examples"
+  },
+  {
+   "port": "scala",
+   "symbol": "io.github.libtmux.scaladsl.WindowState",
+   "page": "/scala/latest/guides/query/",
+   "title": "Queries",
    "section": "guides"
   },
   {
@@ -28949,23 +29761,9 @@
   },
   {
    "port": "scala",
-   "text": "Flow",
-   "page": "/scala/latest/guides/compatibility/",
-   "line": 30,
-   "why": "not defined in the stated port"
-  },
-  {
-   "port": "scala",
    "text": "Execution.waiting",
    "page": "/scala/latest/guides/execution/",
-   "line": 66,
-   "why": "not defined in the stated port"
-  },
-  {
-   "port": "scala",
-   "text": "Outcome.Canceled",
-   "page": "/scala/latest/guides/execution/",
-   "line": 96,
+   "line": 73,
    "why": "not defined in the stated port"
   },
   {
@@ -28977,15 +29775,22 @@
   },
   {
    "port": "scala",
-   "text": "Flow",
-   "page": "/scala/latest/guides/getting-started/",
-   "line": 24,
+   "text": "Expr[io.github.libtmux.scaladsl.Pane]",
+   "page": "/scala/latest/guides/query/",
+   "line": 109,
    "why": "not defined in the stated port"
   },
   {
-   "port": "java",
-   "text": "libtmux.filter/1",
+   "port": "scala",
+   "text": "Expr[catseffect.Pane]",
    "page": "/scala/latest/guides/query/",
+   "line": 110,
+   "why": "not defined in the stated port"
+  },
+  {
+   "port": "scala",
+   "text": "live.signal.discrete",
+   "page": "/scala/latest/guides/streaming/",
    "line": 138,
    "why": "not defined in the stated port"
   },

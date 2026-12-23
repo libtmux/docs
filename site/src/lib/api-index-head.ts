@@ -4,6 +4,7 @@
  * The counts are computed from the declarations the page indexes, never typed, so they move with the model.
  */
 import { OWNER_KINDS, symbolsForProduct, type ApiModel, type ApiSymbol } from '@libtmux/api-model/reference'
+import { firstLetter } from './symbol-index'
 
 export interface IndexCount { word: string; count: number }
 
@@ -29,10 +30,9 @@ export function countsSentence(counts: IndexCount[]): string {
   return new Intl.ListFormat('en-GB', { type: 'conjunction' }).format(counts.map((entry) => `${entry.count.toLocaleString('en-US')} ${entry.word}`))
 }
 
-/** The letter the port's alphabetical index opens on: the first alphanumeric start of a documented name. */
+/** The page the port's alphabetical index opens on, as its route spells it. */
 export function firstIndexLetter(model: ApiModel): string {
-  const letters = symbolsForProduct(model, 'core').map((symbol) => /[a-z0-9]/i.exec(symbol.name)?.[0]?.toLowerCase()).filter(Boolean) as string[]
-  return letters.sort()[0] ?? 'a'
+  return firstLetter(symbolsForProduct(model, 'core').map((symbol) => symbol.name)).toLowerCase()
 }
 
 /** `owner/repo@revision`, the way the reference cites the source it documents. */

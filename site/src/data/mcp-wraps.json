@@ -127,7 +127,7 @@
   },
   "java": {
     "repo": "libtmux/libtmux-java",
-    "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
+    "revision": "4ad7f36f896f7af0b1c262bde64ab4f0af181fd3",
     "tools": {
       "clear_pane_scrollback": { "call": "io.github.libtmux.Pane.Pane.clearHistory", "source": "libtmux-mcp/src/main/java/io/github/libtmux/mcp/Operations.java:427" },
       "create_session": { "call": "io.github.libtmux.Server.Server.newSession", "source": "libtmux-mcp/src/main/java/io/github/libtmux/mcp/Operations.java:320" },

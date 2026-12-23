@@ -29,7 +29,7 @@ Save the following settings file:
 rootProject.name = "workspace-example"
 ```
 
-Save the following build file. Gradle resolves `libtmux-workspace` 0.1.4 and its core dependency from Maven Central:
+Save the following build file. Gradle resolves `libtmux-workspace` 0.1.5 and its core dependency from Maven Central:
 
 ```kotlin title="build.gradle.kts"
 plugins {
@@ -41,7 +41,7 @@ repositories {
 }
 
 dependencies {
-    implementation("io.github.libtmux:libtmux-workspace:0.1.4")
+    implementation("io.github.libtmux:libtmux-workspace:0.1.5")
 }
 
 java {
@@ -116,4 +116,4 @@ those programs to finish. Keep the session running instead of calling
 <a id="where-this-comes-from"></a>
 <a id="source-inclusion"></a>
 
-[Workspace API source](https://github.com/libtmux/libtmux-java/tree/18c36e274cf3aba0ddd32e7512341070180c8c53/libtmux-workspace/src/main/java/io/github/libtmux/workspace)
+[Workspace API source](https://github.com/libtmux/libtmux-java/tree/4ad7f36f896f7af0b1c262bde64ab4f0af181fd3/libtmux-workspace/src/main/java/io/github/libtmux/workspace)

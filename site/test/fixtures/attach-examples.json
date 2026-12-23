@@ -119,12 +119,12 @@
     {
       "port": "java",
       "language": "java",
-      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
+      "sourceRevision": "4ad7f36f896f7af0b1c262bde64ab4f0af181fd3",
       "sourceRepository": "libtmux/libtmux-java",
       "toolchain": [
         "JDK 25.0.5.1",
         "Gradle 9.9.3",
-        "libtmux 0.1.4"
+        "libtmux 0.1.5"
       ],
       "page": "ports/java/guides/attaching-to-tmux",
       "shellRecipe": [
@@ -138,7 +138,7 @@
         },
         {
           "name": "build.gradle.kts",
-          "sha256": "5545a22a591f3265334d3f9750bb5465de26656a0d712aea877c0fe23b4849b9"
+          "sha256": "1e257aba1cb3406530e786255dd6ff3c7bfe41a2d7a0a3ee6da03f43b5746194"
         },
         {
           "name": "settings.gradle.kts",
@@ -242,13 +242,13 @@
     {
       "port": "kotlin",
       "language": "kotlin",
-      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
+      "sourceRevision": "4ad7f36f896f7af0b1c262bde64ab4f0af181fd3",
       "sourceRepository": "libtmux/libtmux-java",
       "toolchain": [
         "JDK 25.0.5.1",
         "Gradle 9.9.3",
         "Kotlin 2.4.10",
-        "libtmux-kotlin 0.1.4"
+        "libtmux-kotlin 0.1.5"
       ],
       "page": "ports/kotlin/guides/attaching-to-tmux",
       "shellRecipe": [
@@ -262,7 +262,7 @@
         },
         {
           "name": "build.gradle.kts",
-          "sha256": "04f3644587ff2e579bdd50180b9ce2b81b57dce2ea3959a6fe2dd56494a3cb90"
+          "sha256": "791db9d52f094ee5ea2a476f4b03da4f16066673272850f8ee503f17c83f10f2"
         },
         {
           "name": "settings.gradle.kts",
@@ -281,13 +281,13 @@
     {
       "port": "scala",
       "language": "scala",
-      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
+      "sourceRevision": "4ad7f36f896f7af0b1c262bde64ab4f0af181fd3",
       "sourceRepository": "libtmux/libtmux-java",
       "toolchain": [
         "JDK 25.0.5.1",
         "Gradle 9.9.3",
-        "Scala 3.10.1",
-        "libtmux-scala_3 0.1.4"
+        "Scala 3.9.0",
+        "libtmux-scala_3 0.1.5"
       ],
       "page": "ports/scala/guides/attaching-to-tmux",
       "shellRecipe": [
@@ -297,11 +297,11 @@
       "files": [
         {
           "name": "Connect.scala",
-          "sha256": "7ca829b21257182f75562e0f3cd0ca88916d80366201b663488527a0d8d9ae2a"
+          "sha256": "95bbc0ca2b3c02d7fded310c4202b43dc56f306d38163d81ae70264632df2971"
         },
         {
           "name": "build.gradle.kts",
-          "sha256": "0f2a3c2918f76d2980b37fe624f56fcf3d18390212084fb8162d55a1a0611451"
+          "sha256": "87f2cb37c9ae687a9240c82f2c38ca99a5af66ee9464ac3a90481d07a2402b87"
         },
         {
           "name": "settings.gradle.kts",

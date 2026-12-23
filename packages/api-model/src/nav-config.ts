@@ -831,6 +831,12 @@ const OVERRIDES: Record<string, { unsettled?: Record<string, string> }> = {
  * check will fail until they are.
  */
 
+/**
+ * The same names in Scala's direct, Cats Effect and Ox packages, which alias most of the direct ones.
+ */
+const scalaFacades = (...names: string[]) => ['', 'catseffect.', 'oxdirect.'].flatMap((facade) =>
+  names.map((name) => `io.github.libtmux.scaladsl.${facade}${name}`))
+
 /** Place language-specific public helpers with the task they support. */
 const LANGUAGE_PLACEMENTS: Record<string, Record<string, string[]>> = {
   // Protocol is the byte-level FORMAT decoder. Connection and ScopeReport
@@ -1042,27 +1048,28 @@ const LANGUAGE_PLACEMENTS: Record<string, Record<string, string[]>> = {
     control: ['io.github.libtmux.Channel.await', 'io.github.libtmux.Channel.awaitReservingCapacity'],
   },
   scala: {
+    server: ['openInScope', 'startInScope', 'adoptInScope'].map((name) => `io.github.libtmux.scaladsl.oxdirect.${name}`),
     snapshots: [
       'io.github.libtmux.scaladsl.live.LiveView',
       'io.github.libtmux.scaladsl.streaming.Observation',
-      'io.github.libtmux.scaladsl.cats.Instances',
-      'io.github.libtmux.scaladsl.cats.Observation',
-      'io.github.libtmux.scaladsl.catseffect.Instances',
-      'io.github.libtmux.scaladsl.catseffect.Observation',
-      'io.github.libtmux.scaladsl.catseffect.LiveView',
+      'io.github.libtmux.scaladsl.oxdirect.liveViewInScope',
+      // Which trailing spaces a CaptureSpec keeps.
+      ...scalaFacades('Instances', 'LiveView', 'Observation', 'TrailingSpace'),
     ],
-    commands: [
-      ...['Batch', 'Shell', 'MessageLog', 'Prompt'].map((name) => `io.github.libtmux.scaladsl.cats.${name}`),
-      ...['Batch', 'Shell', 'MessageLog', 'Prompt'].map((name) => `io.github.libtmux.scaladsl.catseffect.${name}`),
-    ],
+    pane: scalaFacades('TextWait'),
+    // What a SplitSpec's pane does when its command exits.
+    layout: scalaFacades('ExitBehavior'),
+    commands: scalaFacades('Batch', 'Shell', 'MessageLog', 'Prompt', 'OperationReport', 'OperationOutcome', 'Idempotence',
+      'generated.MessageLogOps', 'generated.PromptOps', 'generated.ShellOps'),
     control: [
-      'io.github.libtmux.scaladsl.cats.Channel',
-      'io.github.libtmux.scaladsl.ox.Flows',
-      'io.github.libtmux.scaladsl.catseffect.Channel',
-      'io.github.libtmux.scaladsl.catseffect.ControlClient',
-      'io.github.libtmux.scaladsl.oxdirect.Flows',
-      'io.github.libtmux.scaladsl.oxdirect.Scoped',
+      ...['Flows', 'outputInScope', 'eventsInScope'].map((name) => `io.github.libtmux.scaladsl.oxdirect.${name}`),
+      ...scalaFacades('Channel', 'ControlClient', 'Delivery', 'EndReason', 'PaneOutput', 'PaneOutputDecoder', 'Termination',
+        'WakeReason'),
+      // The deliveries of an observation: an Iterator in direct style, a Stream in Cats, a Flow in Ox.
+      ...['io.github.libtmux.scaladsl.streaming.Iterator', 'fs2.Stream', 'ox.flow.Flow']
+        .flatMap((type) => ['values', 'failOnGap', 'decodeUtf8'].map((name) => `${type}.${name}`)),
     ],
+    queries: scalaFacades('IterableOnce.matching'),
   },
   fsharp: {
     queries: ['LibTmux.FSharp.Selection'],

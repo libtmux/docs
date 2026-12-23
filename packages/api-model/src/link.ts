@@ -3,7 +3,7 @@ import { docSectionId, docSectionTitles } from './doc/prose-blocks.ts'
 import { symbolEntries, type InventoryEntry } from './inventory.ts'
 import type { ApiProduct, ApiSource, ApiSymbol, Param, Signature, SymbolKind, TypeParameter } from './model.ts'
 import { cargoFeatureHref, documentedFeature } from './cargo-features.ts'
-import { builtinHref, CURATED_BEFORE_INVENTORY, ELIXIR_STDLIB_MODULES, elixirStdlibHref, NOT_THE_JDKS } from './builtins.ts'
+import { builtinHref, CURATED_BEFORE_INVENTORY, ELIXIR_STDLIB_MODULES, elixirStdlibHref } from './builtins.ts'
 import { isLeanName, leanNames } from './languages/lean.ts'
 import { neverLinks } from './never-links.ts'
 import { qualifiedNameOf } from './modules.ts'
@@ -117,7 +117,7 @@ function pythonCallee(text: string): string {
 /** Language keywords in declarations and type annotations. */
 const SIGNATURE_KEYWORDS: Record<string, Set<string>> = Object.fromEntries(Object.entries({
   kotlin: 'public private protected internal class interface object fun val var suspend override abstract open final data sealed enum inline reified crossinline noinline vararg in out where companion constructor operator infix tailrec external expect actual by',
-  scala: 'def extension val var class trait object type given using implicit inline transparent opaque override abstract final sealed case lazy private protected open infix export derives end',
+  scala: 'def extension val var class trait object type given using implicit inline transparent opaque override abstract final sealed case lazy private protected open infix export derives end extends enum true false',
   fsharp: 'module namespace type member static abstract override interface inherit let rec mutable inline internal private public of with get set new val and when',
   ts: 'readonly keyof typeof infer extends unique private static async function const',
   go: 'func chan map struct interface',
@@ -519,6 +519,8 @@ export class SymbolIndex {
         this.swiftCallables.set(pub.slice(0, labels), overloads)
       }
     }
+    // A declaration of the same name in the exporting package keeps it.
+    for (const s of symbols) for (const name of s.exportedAs ?? []) if (!this.byPublic.has(name)) this.byPublic.set(name, s)
   }
 
   /**
@@ -1002,7 +1004,11 @@ export class SymbolIndex {
     if (context && ['kotlin', 'scala'].includes(this.lang ?? '')) {
       const receiver = context.signatures.find((sig) => sig.receiver?.name === clean)?.receiver
       const receiverType = receiver?.type?.replace(/[<[].*$/, '')
-      if (receiverType && receiverType !== clean) return this.resolve(receiverType, 'class', context)
+      if (receiverType && receiverType !== clean) {
+        // The receiver's name reaches its type's page in this reference. Another site's page does not document it.
+        const type = this.resolve(receiverType, 'class', context)
+        return type?.external ? undefined : type
+      }
     }
 
     // Walk outward from the current symbol: a member first, then a sibling of
@@ -1133,7 +1139,6 @@ export class SymbolIndex {
     const stdlib = this.lang === 'py' ? pythonCallee(clean) : clean
     for (const inv of this.external) {
       if (inv.langs && (!this.lang || !inv.langs.includes(this.lang))) continue
-      if (inv.project === 'Java SE' && NOT_THE_JDKS[this.lang ?? '']?.has(clean)) continue
       // A call with no arguments is not an overload that takes some: it has the entry written with its
       // parentheses, or the plain name when that entry's anchor lists no parameters.
       const entry = (name: string) => {
@@ -1820,6 +1825,18 @@ export class SymbolIndex {
       if (bound) {
         out.push(...bound)
         continue
+      }
+      if (this.lang === 'scala') {
+        // `F[_]` leaves its argument unnamed, and `Layout.type` is the type of the value `Layout`.
+        if (ident === '_') {
+          out.push({ text: ident, nonReference: true })
+          continue
+        }
+        const singleton = /^(.+)\.type$/.exec(ident)?.[1]
+        if (singleton) {
+          out.push(...this.linkType(singleton, context), { text: '.' }, { text: 'type', keyword: true })
+          continue
+        }
       }
       if (this.lang === 'elixir') {
         out.push(...this.elixirType(ident, annotation, m.index!, context, signature))

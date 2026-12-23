@@ -20,7 +20,7 @@
         "file": "quickstart.clj",
         "sha256": "e6c1299de8b54f2189e481a975a9467a1506a4bffe4e0c6155c097e4d2ad739b"
       },
-      "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
+      "revision": "4ad7f36f896f7af0b1c262bde64ab4f0af181fd3",
       "stepMap": "hand-written",
       "printed": [
         "session demo",
@@ -103,7 +103,7 @@
               "tmux": "list-sessions -F #{session_id}0000#{session_name}0000#{session_attached}0000#{session_windows}0000 ; display-message -p 0000:0 ; list-windows -a -F #{session_id}0000#{window_id}0000#{window_index}0000#{window_name}0000#{window_active}0000#{window_panes}0000#{window_linked}0000#{window_width}0000#{window_height}0000#{window_layout}0000 ; display-message -p 0000:1 ; list-panes -a -F #{session_id}000…",
               "mutates": false,
               "exit": 0,
-              "stdout": "$0395a2159ca4b87793069595ee397b3a1demo395a2159ca4b87793069595ee397b3a10395a2159ca4b87793069595ee397b3a118bd38d1b09df6b0df7c77a364a7cef48\n395a2159ca4b87793069595ee397b3a1:0\n$0395a2159ca4b87793069595ee397b3a1@0395a2159ca4b87793069595ee397b3a10395a2159ca4b87793069595ee397b3a1work395a2159ca4b87793069595ee397b3a11395a2159ca4b87793069595ee397b3a11395a2159ca4b87793069595ee397b3a10395a2159ca4b87793069595e…",
+              "stdout": "$0587c867d956e13dcecfd4613da86a042demo587c867d956e13dcecfd4613da86a0420587c867d956e13dcecfd4613da86a04211810126944bf84319450a1679824ba29\n587c867d956e13dcecfd4613da86a042:0\n$0587c867d956e13dcecfd4613da86a042@0587c867d956e13dcecfd4613da86a0420587c867d956e13dcecfd4613da86a042work587c867d956e13dcecfd4613da86a0421587c867d956e13dcecfd4613da86a0421587c867d956e13dcecfd4613da86a0420587c867d956e13dcecfd4613…",
               "stderr": "",
               "shortened": true
             }
@@ -171,7 +171,7 @@
               "tmux": "list-sessions -F #{session_id}0000#{session_name}0000#{session_attached}0000#{session_windows}0000 ; display-message -p 0000:0 ; list-windows -a -F #{session_id}0000#{window_id}0000#{window_index}0000#{window_name}0000#{window_active}0000#{window_panes}0000#{window_linked}0000#{window_width}0000#{window_height}0000#{window_layout}0000 ; display-message -p 0000:1 ; list-panes -a -F #{session_id}000…",
               "mutates": false,
               "exit": 0,
-              "stdout": "$0395a2159ca4b87793069595ee397b3a1demo395a2159ca4b87793069595ee397b3a10395a2159ca4b87793069595ee397b3a118bd38d1b09df6b0df7c77a364a7cef48\n395a2159ca4b87793069595ee397b3a1:0\n$0395a2159ca4b87793069595ee397b3a1@0395a2159ca4b87793069595ee397b3a10395a2159ca4b87793069595ee397b3a1editor395a2159ca4b87793069595ee397b3a11395a2159ca4b87793069595ee397b3a11395a2159ca4b87793069595ee397b3a10395a2159ca4b8779306959…",
+              "stdout": "$0587c867d956e13dcecfd4613da86a042demo587c867d956e13dcecfd4613da86a0420587c867d956e13dcecfd4613da86a04211810126944bf84319450a1679824ba29\n587c867d956e13dcecfd4613da86a042:0\n$0587c867d956e13dcecfd4613da86a042@0587c867d956e13dcecfd4613da86a0420587c867d956e13dcecfd4613da86a042editor587c867d956e13dcecfd4613da86a0421587c867d956e13dcecfd4613da86a0421587c867d956e13dcecfd4613da86a0420587c867d956e13dcecfd46…",
               "stderr": "",
               "shortened": true
             }
@@ -222,7 +222,7 @@
               "tmux": "split-window -h -t %0 -P -F #{pane_id}0000 -- /bin/sh -c 'exec \"$@\"' libtmux-clojure /bin/cat",
               "mutates": true,
               "exit": 0,
-              "stdout": "%18bd38d1b09df6b0df7c77a364a7cef48",
+              "stdout": "%11810126944bf84319450a1679824ba29",
               "stderr": ""
             },
             {
@@ -238,7 +238,7 @@
               "tmux": "list-sessions -F #{session_id}0000#{session_name}0000#{session_attached}0000#{session_windows}0000 ; display-message -p 0000:0 ; list-windows -a -F #{session_id}0000#{window_id}0000#{window_index}0000#{window_name}0000#{window_active}0000#{window_panes}0000#{window_linked}0000#{window_width}0000#{window_height}0000#{window_layout}0000 ; display-message -p 0000:1 ; list-panes -a -F #{session_id}000…",
               "mutates": false,
               "exit": 0,
-              "stdout": "$0395a2159ca4b87793069595ee397b3a1demo395a2159ca4b87793069595ee397b3a10395a2159ca4b87793069595ee397b3a118bd38d1b09df6b0df7c77a364a7cef48\n395a2159ca4b87793069595ee397b3a1:0\n$0395a2159ca4b87793069595ee397b3a1@0395a2159ca4b87793069595ee397b3a10395a2159ca4b87793069595ee397b3a1editor395a2159ca4b87793069595ee397b3a11395a2159ca4b87793069595ee397b3a12395a2159ca4b87793069595ee397b3a10395a2159ca4b8779306959…",
+              "stdout": "$0587c867d956e13dcecfd4613da86a042demo587c867d956e13dcecfd4613da86a0420587c867d956e13dcecfd4613da86a04211810126944bf84319450a1679824ba29\n587c867d956e13dcecfd4613da86a042:0\n$0587c867d956e13dcecfd4613da86a042@0587c867d956e13dcecfd4613da86a0420587c867d956e13dcecfd4613da86a042editor587c867d956e13dcecfd4613da86a0421587c867d956e13dcecfd4613da86a0422587c867d956e13dcecfd4613da86a0420587c867d956e13dcecfd46…",
               "stderr": "",
               "shortened": true
             }
@@ -300,7 +300,7 @@
               "tmux": "new-window -d -n logs -t $0 -P -F #{session_id}0000#{window_id}0000#{window_index}0000 -- /bin/sh -c 'exec \"$@\"' libtmux-clojure /bin/cat",
               "mutates": true,
               "exit": 0,
-              "stdout": "$0395a2159ca4b87793069595ee397b3a1@1395a2159ca4b87793069595ee397b3a118bd38d1b09df6b0df7c77a364a7cef48",
+              "stdout": "$0587c867d956e13dcecfd4613da86a042@1587c867d956e13dcecfd4613da86a04211810126944bf84319450a1679824ba29",
               "stderr": ""
             },
             {
@@ -316,7 +316,7 @@
               "tmux": "list-sessions -F #{session_id}0000#{session_name}0000#{session_attached}0000#{session_windows}0000 ; display-message -p 0000:0 ; list-windows -a -F #{session_id}0000#{window_id}0000#{window_index}0000#{window_name}0000#{window_active}0000#{window_panes}0000#{window_linked}0000#{window_width}0000#{window_height}0000#{window_layout}0000 ; display-message -p 0000:1 ; list-panes -a -F #{session_id}000…",
               "mutates": false,
               "exit": 0,
-              "stdout": "$0395a2159ca4b87793069595ee397b3a1demo395a2159ca4b87793069595ee397b3a10395a2159ca4b87793069595ee397b3a128bd38d1b09df6b0df7c77a364a7cef48\n395a2159ca4b87793069595ee397b3a1:0\n$0395a2159ca4b87793069595ee397b3a1@0395a2159ca4b87793069595ee397b3a10395a2159ca4b87793069595ee397b3a1editor395a2159ca4b87793069595ee397b3a11395a2159ca4b87793069595ee397b3a12395a2159ca4b87793069595ee397b3a10395a2159ca4b8779306959…",
+              "stdout": "$0587c867d956e13dcecfd4613da86a042demo587c867d956e13dcecfd4613da86a0420587c867d956e13dcecfd4613da86a04221810126944bf84319450a1679824ba29\n587c867d956e13dcecfd4613da86a042:0\n$0587c867d956e13dcecfd4613da86a042@0587c867d956e13dcecfd4613da86a0420587c867d956e13dcecfd4613da86a042editor587c867d956e13dcecfd4613da86a0421587c867d956e13dcecfd4613da86a0422587c867d956e13dcecfd4613da86a0420587c867d956e13dcecfd46…",
               "stderr": "",
               "shortened": true
             }
@@ -393,7 +393,7 @@
               "tmux": "display-message -p -t %0 -- #{version}0000-version#{pane_synchronized}0000-end",
               "mutates": false,
               "exit": 0,
-              "stdout": "3.8a395a2159ca4b87793069595ee397b3a1-version0395a2159ca4b87793069595ee397b3a1-end",
+              "stdout": "3.8a587c867d956e13dcecfd4613da86a042-version0587c867d956e13dcecfd4613da86a042-end",
               "stderr": ""
             },
             {
@@ -477,7 +477,7 @@
               "tmux": "display-message -p -t %0 -- #{version}0000-version#{pane_synchronized}0000-end",
               "mutates": false,
               "exit": 0,
-              "stdout": "3.8a395a2159ca4b87793069595ee397b3a1-version0395a2159ca4b87793069595ee397b3a1-end",
+              "stdout": "3.8a587c867d956e13dcecfd4613da86a042-version0587c867d956e13dcecfd4613da86a042-end",
               "stderr": ""
             },
             {
@@ -649,7 +649,7 @@
               "tmux": "list-sessions -F #{session_id}0000#{session_name}0000#{session_attached}0000#{session_windows}0000 ; display-message -p 0000:0 ; list-windows -a -F #{session_id}0000#{window_id}0000#{window_index}0000#{window_name}0000#{window_active}0000#{window_panes}0000#{window_linked}0000#{window_width}0000#{window_height}0000#{window_layout}0000 ; display-message -p 0000:1 ; list-panes -a -F #{session_id}000…",
               "mutates": false,
               "exit": 0,
-              "stdout": "$0395a2159ca4b87793069595ee397b3a1demo395a2159ca4b87793069595ee397b3a10395a2159ca4b87793069595ee397b3a128bd38d1b09df6b0df7c77a364a7cef48\n395a2159ca4b87793069595ee397b3a1:0\n$0395a2159ca4b87793069595ee397b3a1@0395a2159ca4b87793069595ee397b3a10395a2159ca4b87793069595ee397b3a1editor395a2159ca4b87793069595ee397b3a11395a2159ca4b87793069595ee397b3a12395a2159ca4b87793069595ee397b3a10395a2159ca4b8779306959…",
+              "stdout": "$0587c867d956e13dcecfd4613da86a042demo587c867d956e13dcecfd4613da86a0420587c867d956e13dcecfd4613da86a04221810126944bf84319450a1679824ba29\n587c867d956e13dcecfd4613da86a042:0\n$0587c867d956e13dcecfd4613da86a042@0587c867d956e13dcecfd4613da86a0420587c867d956e13dcecfd4613da86a042editor587c867d956e13dcecfd4613da86a0421587c867d956e13dcecfd4613da86a0422587c867d956e13dcecfd4613da86a0420587c867d956e13dcecfd46…",
               "stderr": "",
               "shortened": true
             }
@@ -806,7 +806,7 @@
               "tmux": "display-message -p #{pid} ; kill-server",
               "mutates": true,
               "exit": 0,
-              "stdout": "1979557",
+              "stdout": "2084054",
               "stderr": ""
             }
           ],

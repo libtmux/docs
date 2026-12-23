@@ -102,8 +102,8 @@ suspend fun demonstrate() {
 ## Setup and run
 
 Use an empty directory on Linux with tmux 3.3a or newer, JDK 25 and Gradle 9.
-The build file installs `libtmux-kotlin` 0.1.4 from Maven Central
-([source](https://github.com/libtmux/libtmux-java/tree/18c36e274cf3aba0ddd32e7512341070180c8c53/libtmux-kotlin)).
+The build file installs `libtmux-kotlin` 0.1.5 from Maven Central
+([source](https://github.com/libtmux/libtmux-java/tree/4ad7f36f896f7af0b1c262bde64ab4f0af181fd3/libtmux-kotlin)).
 
 This example was checked with JDK 25.0.5.1, Gradle 9.9.3 and Kotlin 2.4.10.
 
@@ -117,7 +117,7 @@ plugins {
 
 repositories { mavenCentral() }
 dependencies {
-    implementation("io.github.libtmux:libtmux-kotlin:0.1.4")
+    implementation("io.github.libtmux:libtmux-kotlin:0.1.5")
 }
 kotlin {
     jvmToolchain(25)

@@ -167,7 +167,7 @@ d('member order', () => {
     ['java', 'io.github.libtmux.Pane.Pane', ['window', 'server']],
     ['kotlin', 'io.github.libtmux.kotlin.Pane', ['window', 'server']],
     ['scala', 'io.github.libtmux.scaladsl.Pane', ['window', 'server']],
-    ['scala', 'io.github.libtmux.scaladsl.cats.Pane', ['window', 'server']],
+    ['scala', 'io.github.libtmux.scaladsl.catseffect.Pane', ['window', 'server']],
     ['csharp', 'LibTmux.Pane', ['Window', 'Session', 'Server']],
     ['cxx', 'libtmux::Pane', ['window', 'session', 'server']],
     ['cxx', 'libtmux::Window', ['session', 'server']],

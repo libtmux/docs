@@ -275,6 +275,12 @@ const PORT_DOCUMENTATION: Readonly<Record<string, PortDocumentation>> = {
           aliases: [`guides/source/${name}`],
           sidebar: { group: 'Guides', order: name === 'getting-started' ? 2 : index + 4 },
         })),
+      guide('docs/guide/scala/ox.md', 'guides/ox', 'core', {
+        title: 'Ox and structured concurrency', sidebar: { group: 'Guides', order: 10 },
+      }),
+      guide('docs/guide/scala/recipes.md', 'examples/recipes', 'core', {
+        title: 'Recipes', sidebar: { group: 'Examples', order: 3 },
+      }),
     ],
   },
   fsharp: {

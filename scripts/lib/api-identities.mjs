@@ -121,9 +121,10 @@ function scaladoc(url, page, fragment) {
   }
   if (!fq || !kind) return undefined
   const path = fq.split('.')
-  const base = { via: 'scaladoc', declared: kind, kind: kind === 'object' ? 'object' : bucket(['class', 'trait', 'enum', 'type', 'given'].includes(kind) ? 'class' : kind), path, title: page.title }
+  const base = { via: 'scaladoc', declared: kind, kind: kind === 'object' ? 'object' : bucket(['class', 'case class', 'trait', 'enum', 'type', 'given'].includes(kind) ? 'class' : kind), path, title: page.title }
   if (!fragment) return base
-  const name = fragment.replace(/-[0-9a-f]{8}$/, '').replace(/[:(].*$/, '')
+  // Scaladoc 2 writes a member's type parameters into its fragment: `delay[A](thunk:=>A):F[A]`.
+  const name = fragment.replace(/-[0-9a-f]{8}$/, '').replace(/[:([].*$/, '')
   return { ...base, declared: 'member', kind: 'member', path: [...path, name] }
 }
 

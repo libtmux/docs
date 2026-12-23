@@ -176,8 +176,8 @@ describe('port inventory', () => {
     const aliases = (slug: string, id: string) => entries(slug).find((entry) => entry.id === id)!.aliases
     expect(aliases('java', 'libtmux-scala')).toContain('io.github.libtmux.scaladsl')
     expect(aliases('scala', 'libtmux-scala')).toContain('io.github.libtmux.scaladsl')
-    expect(aliases('scala', 'libtmux-scala-cats')).toContain('io.github.libtmux.scaladsl.cats')
-    expect(aliases('scala', 'libtmux-scala-ox')).toContain('io.github.libtmux.scaladsl.ox')
+    expect(aliases('scala', 'libtmux-scala-cats')).toContain('io.github.libtmux.scaladsl.catseffect')
+    expect(aliases('scala', 'libtmux-scala-ox')).toContain('io.github.libtmux.scaladsl.oxdirect')
     expect(entries('py').find((entry) => entry.coordinate === 'libtmux.test')).toMatchObject({ kind: 'testing', path: 'src/libtmux/test' })
     expect(entries('julia').filter((entry) => entry.unit === 'extension').map((entry) => entry.label)).toEqual(['LibTmuxJSONExt', 'LibTmuxTablesExt'])
   })

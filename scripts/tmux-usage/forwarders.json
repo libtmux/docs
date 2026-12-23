@@ -26,6 +26,10 @@
     },
     "scala": {
       "parent": "java",
+      "handles": [
+        "asJava",
+        "underlying"
+      ],
       "generated": {
         "under": [
           "libtmux-scala/build/generated/",

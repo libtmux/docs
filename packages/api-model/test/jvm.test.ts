@@ -292,6 +292,65 @@ object Selective {
     expect(symbols.some((s) => s.id === 'example.Omitted')).toBe(false)
   })
 
+  it('links a type by the name a top-level Scala export gives it in another package', async () => {
+    const root = fixture('Direct.scala', `package org.lib
+export org.lib.query.{CountError, Absent as Missing, Hidden as _}
+class Session
+`)
+    writeFileSync(join(root, 'Query.scala'), `package org.lib.query
+class CountError
+class Absent
+class Hidden
+`)
+    writeFileSync(join(root, 'Streaming.scala'), `package org.lib.streaming
+class Observation { def values: Int = 1 }
+object Observation { def values: String = "" }
+export Observation.{values}
+`)
+    writeFileSync(join(root, 'Exports.scala'), `package org.lib.scoped
+export org.lib.streaming.Observation
+export org.lib.query.{Hidden as _, *}
+`)
+    writeFileSync(join(root, 'Whole.scala'), `package org.lib.whole
+export org.lib.query.*
+`)
+    // The file that uses the names has no import or export of its own.
+    writeFileSync(join(root, 'Scoped.scala'), `package org.lib.scoped
+def watch(): Observation = ???
+def count(): Either[CountError, Int] = ???
+object Own {
+  class Observation
+  def nested(): Observation = ???
+}
+`)
+    writeFileSync(join(root, 'Effect.scala'), `package org.lib.effect
+import org.lib as direct
+class Observation
+class CountError
+def own(): Observation = ???
+def failure(): Either[direct.CountError, direct.Missing] = ???
+def hidden(): direct.Hidden = ???
+`)
+    const model = await extractJvm('scala', [root])
+    const symbol = (id: string) => model.symbols.find((entry) => entry.id === id)!
+    expect(symbol('org.lib.streaming.Observation').exportedAs).toEqual(['org.lib.scoped.Observation'])
+    expect(symbol('org.lib.query.CountError').exportedAs).toEqual(['org.lib.CountError', 'org.lib.scoped.CountError', 'org.lib.whole.CountError'])
+    expect(symbol('org.lib.query.Absent').exportedAs).toEqual(['org.lib.Missing', 'org.lib.scoped.Absent', 'org.lib.whole.Absent'])
+    expect(symbol('org.lib.query.Hidden').exportedAs).toEqual(['org.lib.whole.Hidden'])
+    // The class's own method has the id of the companion's method, which is the one exported.
+    expect(symbol('org.lib.streaming.Observation.values').exportedAs).toBeUndefined()
+    expect(symbol('org.lib.effect.Observation').exportedAs).toBeUndefined()
+    const index = new SymbolIndex(model.symbols, (entry) => `/${entry.id}/`, 'scala')
+    const type = (name: string, context: string) => index.resolve(name, 'class', symbol(context))?.href
+    expect(type('Observation', 'org.lib.scoped.watch')).toBe('/org.lib.streaming.Observation/')
+    expect(type('CountError', 'org.lib.scoped.count')).toBe('/org.lib.query.CountError/')
+    expect(type('Observation', 'org.lib.scoped.Own.nested')).toBe('/org.lib.scoped.Own.Observation/')
+    expect(type('Observation', 'org.lib.effect.own')).toBe('/org.lib.effect.Observation/')
+    expect(type('direct.CountError', 'org.lib.effect.failure')).toBe('/org.lib.query.CountError/')
+    expect(type('direct.Missing', 'org.lib.effect.failure')).toBe('/org.lib.query.Absent/')
+    expect(type('direct.Hidden', 'org.lib.effect.hidden')).toBeUndefined()
+  })
+
   it('merges Scala type-alias/val companion pairs and exported query-field/extension pairs', async () => {
     const root = fixture('Merge.scala', `package example
 object Fields {

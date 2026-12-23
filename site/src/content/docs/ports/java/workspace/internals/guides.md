@@ -15,7 +15,7 @@ libtmux modules:
 
 ```kotlin title="build.gradle.kts"
 dependencies {
-    implementation(platform("io.github.libtmux:libtmux-bom:0.1.4"))
+    implementation(platform("io.github.libtmux:libtmux-bom:0.1.5"))
     implementation("io.github.libtmux:libtmux-workspace")
 }
 ```
@@ -74,4 +74,4 @@ it does not serve as workspace removal.
 If construction fails, inspect the exception and its suppressed cleanup
 failures. [Topics](../topics/) describes the builder's cleanup scope.
 
-[Dependency and workspace usage](https://github.com/libtmux/libtmux-java/blob/18c36e274cf3aba0ddd32e7512341070180c8c53/libtmux-workspace/README.md); [Server lifetime API](https://github.com/libtmux/libtmux-java/blob/18c36e274cf3aba0ddd32e7512341070180c8c53/libtmux/src/main/java/io/github/libtmux/Server.java).
+[Dependency and workspace usage](https://github.com/libtmux/libtmux-java/blob/4ad7f36f896f7af0b1c262bde64ab4f0af181fd3/libtmux-workspace/README.md); [Server lifetime API](https://github.com/libtmux/libtmux-java/blob/4ad7f36f896f7af0b1c262bde64ab4f0af181fd3/libtmux/src/main/java/io/github/libtmux/Server.java).

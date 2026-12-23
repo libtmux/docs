@@ -29,10 +29,10 @@ Save the settings file:
 rootProject.name = "libtmux-mcp-server"
 ```
 
-Save the build file. Gradle resolves `libtmux-mcp` 0.1.4 and its dependencies
+Save the build file. Gradle resolves `libtmux-mcp` 0.1.5 and its dependencies
 from Maven Central, and `installDist` writes a start script for the MCP
 server's `io.github.libtmux.mcp.Main`
-([source](https://github.com/libtmux/libtmux-java/blob/18c36e274cf3aba0ddd32e7512341070180c8c53/libtmux-mcp/src/main/java/io/github/libtmux/mcp/Main.java)):
+([source](https://github.com/libtmux/libtmux-java/blob/4ad7f36f896f7af0b1c262bde64ab4f0af181fd3/libtmux-mcp/src/main/java/io/github/libtmux/mcp/Main.java)):
 
 ```kotlin title="build.gradle.kts"
 plugins {
@@ -41,7 +41,7 @@ plugins {
 
 repositories { mavenCentral() }
 dependencies {
-    implementation("io.github.libtmux:libtmux-mcp:0.1.4")
+    implementation("io.github.libtmux:libtmux-mcp:0.1.5")
     runtimeOnly("org.slf4j:slf4j-nop:2.0.20")
 }
 java { toolchain { languageVersion.set(JavaLanguageVersion.of(25)) } }
@@ -143,5 +143,5 @@ $ tmux -L mcp-example kill-server
 
 The [complete Java client example](../examples/) includes public imports,
 project files, bounded requests, and owned-server cleanup. The
-[`libtmux-mcp` README](https://github.com/libtmux/libtmux-java/blob/18c36e274cf3aba0ddd32e7512341070180c8c53/libtmux-mcp/README.md)
+[`libtmux-mcp` README](https://github.com/libtmux/libtmux-java/blob/4ad7f36f896f7af0b1c262bde64ab4f0af181fd3/libtmux-mcp/README.md)
 describes the start script's flags and environment.

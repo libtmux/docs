@@ -5,6 +5,7 @@ import { OWNER_KINDS, symbolsForProduct } from '@libtmux/api-model/reference'
 import { API_MODELS } from '../src/lib/api-models'
 import { PORT_BY_SLUG } from '../src/lib/ports'
 import { countsSentence, firstIndexLetter, indexCounts, sourceRevision } from '../src/lib/api-index-head'
+import { letterOf } from '../src/lib/symbol-index'
 import { loadAstroTemplate, withoutScope } from './astro-templates'
 
 const windows: Window[] = []
@@ -28,6 +29,17 @@ describe('the counts of a reference home', () => {
     expect(sourceRevision(go)).toBe(`${go.repo}@${go.revision!.slice(0, 12)}`)
     expect(sourceRevision({ ...go, revision: undefined })).toBeUndefined()
     expect(firstIndexLetter(go)).toMatch(/^[a-z0-9]$/)
+  })
+
+  it('opens the alphabetical index on a page it has, in a port with names that start with a digit', () => {
+    // Scala 0.1.5 declares `_1`, which the index files under its page for names without a first letter.
+    const named = (...names: string[]) => ({ ...go, symbols: names.map((name) => ({ ...go.symbols[0], name })) })
+    expect(firstIndexLetter(named('_1', 'close', 'bind'))).toBe('b')
+    expect(firstIndexLetter(named('_1'))).toBe('0')
+    for (const model of Object.values(API_MODELS)) {
+      const pages = new Set(symbolsForProduct(model, 'core').map((symbol) => letterOf(symbol.name).toLowerCase()))
+      expect(pages, model.port).toContain(firstIndexLetter(model))
+    }
   })
 })
 

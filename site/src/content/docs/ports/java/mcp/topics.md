@@ -60,4 +60,4 @@ The SDK dispatches synchronous handlers on a worker scheduler. A client
 timeout or cancellation abandons the answer but does not stop an already
 running synchronous handler or undo effects. Inspect state before retrying.
 
-[Behavior and waiting contract](https://github.com/libtmux/libtmux-java/blob/18c36e274cf3aba0ddd32e7512341070180c8c53/docs/guide/mcp.md).
+[Behavior and waiting contract](https://github.com/libtmux/libtmux-java/blob/4ad7f36f896f7af0b1c262bde64ab4f0af181fd3/docs/guide/mcp.md).

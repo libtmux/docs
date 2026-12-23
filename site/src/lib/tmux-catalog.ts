@@ -381,7 +381,10 @@ export const CATALOG_WRAPPER_TYPES: Record<string, Partial<Record<'option' | 'ho
   },
   java: { hook: ['io.github.libtmux.Hooks.Hooks'], option: ['io.github.libtmux.Options.Options'] },
   kotlin: { hook: ['io.github.libtmux.kotlin.Hooks'], option: ['io.github.libtmux.kotlin.Options'] },
-  scala: { hook: ['io.github.libtmux.scaladsl.cats.Hooks'], option: ['io.github.libtmux.scaladsl.cats.Options'] },
+  scala: {
+    hook: ['io.github.libtmux.scaladsl.Hooks', 'io.github.libtmux.scaladsl.catseffect.Hooks'],
+    option: ['io.github.libtmux.scaladsl.Options', 'io.github.libtmux.scaladsl.catseffect.Options'],
+  },
   ruby: { hook: ['LibTmux::Hooks'], option: ['LibTmux::Options'] },
 }
 

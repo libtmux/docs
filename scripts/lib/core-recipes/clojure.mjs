@@ -135,7 +135,7 @@ const FIXED = '/tmp/libtmux-java-dev'
 let files
 
 /** The release the displayed `deps.edn` names; the checkout is published under it. */
-const VERSION = '0.1.4'
+const VERSION = '0.1.5'
 
 export const RECIPES = {
   'typed-graph': {

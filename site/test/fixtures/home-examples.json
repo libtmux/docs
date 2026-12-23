@@ -535,13 +535,13 @@
       "port": "java",
       "page": "home",
       "sourceRepository": "libtmux/libtmux-java",
-      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
-      "sourceTree": "afe7e182bc4c523ee95fb373c9378baae23c45fc",
+      "sourceRevision": "4ad7f36f896f7af0b1c262bde64ab4f0af181fd3",
+      "sourceTree": "2022bdff27b966575de32742c3a886e8f0bbe8e9",
       "files": [
         {
           "name": "build.gradle.kts",
-          "sha256": "9f05963c6b4e2ffacf09ec84bd37051af4a770820d4b164266063b313482e3ac",
-          "clipboardSha256": "8f648ceab492a1731ff5bb0f156a16c0449d9dee1e7a0913bd9316dc2d15521f"
+          "sha256": "a9f65d85163bf52aa29b7b64c37674ebdde325e27c88185aec233807831a368f",
+          "clipboardSha256": "68cc48000af7cb3bf9ce121c3cb32f2cdc78082f2442f8c5b15b10d45107c041"
         },
         {
           "name": "settings.gradle.kts",
@@ -581,8 +581,8 @@
           "files": [
             {
               "name": "build.gradle.kts",
-              "sha256": "9f05963c6b4e2ffacf09ec84bd37051af4a770820d4b164266063b313482e3ac",
-              "clipboardSha256": "8f648ceab492a1731ff5bb0f156a16c0449d9dee1e7a0913bd9316dc2d15521f"
+              "sha256": "a9f65d85163bf52aa29b7b64c37674ebdde325e27c88185aec233807831a368f",
+              "clipboardSha256": "68cc48000af7cb3bf9ce121c3cb32f2cdc78082f2442f8c5b15b10d45107c041"
             },
             {
               "name": "settings.gradle.kts",
@@ -606,8 +606,8 @@
           "files": [
             {
               "name": "build.gradle.kts",
-              "sha256": "9f05963c6b4e2ffacf09ec84bd37051af4a770820d4b164266063b313482e3ac",
-              "clipboardSha256": "8f648ceab492a1731ff5bb0f156a16c0449d9dee1e7a0913bd9316dc2d15521f"
+              "sha256": "a9f65d85163bf52aa29b7b64c37674ebdde325e27c88185aec233807831a368f",
+              "clipboardSha256": "68cc48000af7cb3bf9ce121c3cb32f2cdc78082f2442f8c5b15b10d45107c041"
             },
             {
               "name": "settings.gradle.kts",
@@ -631,8 +631,8 @@
           "files": [
             {
               "name": "build.gradle.kts",
-              "sha256": "9f05963c6b4e2ffacf09ec84bd37051af4a770820d4b164266063b313482e3ac",
-              "clipboardSha256": "8f648ceab492a1731ff5bb0f156a16c0449d9dee1e7a0913bd9316dc2d15521f"
+              "sha256": "a9f65d85163bf52aa29b7b64c37674ebdde325e27c88185aec233807831a368f",
+              "clipboardSha256": "68cc48000af7cb3bf9ce121c3cb32f2cdc78082f2442f8c5b15b10d45107c041"
             },
             {
               "name": "settings.gradle.kts",
@@ -658,13 +658,13 @@
       "port": "kotlin",
       "page": "home",
       "sourceRepository": "libtmux/libtmux-java",
-      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
-      "sourceTree": "afe7e182bc4c523ee95fb373c9378baae23c45fc",
+      "sourceRevision": "4ad7f36f896f7af0b1c262bde64ab4f0af181fd3",
+      "sourceTree": "2022bdff27b966575de32742c3a886e8f0bbe8e9",
       "files": [
         {
           "name": "build.gradle.kts",
-          "sha256": "ae3f03f1d7c044deec6776e5adc408c0e07190dc0b69220989e5a3c63d43cdb4",
-          "clipboardSha256": "d84306ec4ef9aa367a3373f7c6f33700a2f4ac091942802d98906ebdd00af3fc"
+          "sha256": "0a1d3831c9ba5dc37036387d4b6f152264c1fc0a41d5c5e5aff43d7eec91ef53",
+          "clipboardSha256": "da9aed27c3405dfb645d7ff2ddf2cb30a45b0765eacbd2589d9784c497846b0e"
         },
         {
           "name": "settings.gradle.kts",
@@ -704,8 +704,8 @@
           "files": [
             {
               "name": "build.gradle.kts",
-              "sha256": "ae3f03f1d7c044deec6776e5adc408c0e07190dc0b69220989e5a3c63d43cdb4",
-              "clipboardSha256": "d84306ec4ef9aa367a3373f7c6f33700a2f4ac091942802d98906ebdd00af3fc"
+              "sha256": "0a1d3831c9ba5dc37036387d4b6f152264c1fc0a41d5c5e5aff43d7eec91ef53",
+              "clipboardSha256": "da9aed27c3405dfb645d7ff2ddf2cb30a45b0765eacbd2589d9784c497846b0e"
             },
             {
               "name": "settings.gradle.kts",
@@ -729,8 +729,8 @@
           "files": [
             {
               "name": "build.gradle.kts",
-              "sha256": "ae3f03f1d7c044deec6776e5adc408c0e07190dc0b69220989e5a3c63d43cdb4",
-              "clipboardSha256": "d84306ec4ef9aa367a3373f7c6f33700a2f4ac091942802d98906ebdd00af3fc"
+              "sha256": "0a1d3831c9ba5dc37036387d4b6f152264c1fc0a41d5c5e5aff43d7eec91ef53",
+              "clipboardSha256": "da9aed27c3405dfb645d7ff2ddf2cb30a45b0765eacbd2589d9784c497846b0e"
             },
             {
               "name": "settings.gradle.kts",
@@ -754,8 +754,8 @@
           "files": [
             {
               "name": "build.gradle.kts",
-              "sha256": "ae3f03f1d7c044deec6776e5adc408c0e07190dc0b69220989e5a3c63d43cdb4",
-              "clipboardSha256": "d84306ec4ef9aa367a3373f7c6f33700a2f4ac091942802d98906ebdd00af3fc"
+              "sha256": "0a1d3831c9ba5dc37036387d4b6f152264c1fc0a41d5c5e5aff43d7eec91ef53",
+              "clipboardSha256": "da9aed27c3405dfb645d7ff2ddf2cb30a45b0765eacbd2589d9784c497846b0e"
             },
             {
               "name": "settings.gradle.kts",
@@ -781,13 +781,13 @@
       "port": "scala",
       "page": "home",
       "sourceRepository": "libtmux/libtmux-java",
-      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
-      "sourceTree": "afe7e182bc4c523ee95fb373c9378baae23c45fc",
+      "sourceRevision": "4ad7f36f896f7af0b1c262bde64ab4f0af181fd3",
+      "sourceTree": "2022bdff27b966575de32742c3a886e8f0bbe8e9",
       "files": [
         {
           "name": "build.gradle.kts",
-          "sha256": "8915eb70302d268c74fca1e84c396743bac6c04c3b93a136558a5c7a53715764",
-          "clipboardSha256": "2c302f5251869b0653327ee4fceebac12848b6c480f631548b32069c2db5dbc5"
+          "sha256": "4909beecb6b2c7b5dbb9531d086294f499685d7504370bc88069a47b822399cc",
+          "clipboardSha256": "52bf69d2aa4f6e9ed87b8d03835236f8156ffe6608c14c053382130e230ae1a2"
         },
         {
           "name": "settings.gradle.kts",
@@ -801,8 +801,8 @@
         },
         {
           "name": "src/main/scala/Main.scala",
-          "sha256": "c2d63cea1013941822224a82db1a966f9c1518d7c6c9fd64d2c5ca5f80187e46",
-          "clipboardSha256": "d5b822e6b2c775f51cc0b1c59c03bba9ff98e560d032c12cf910773890def38b"
+          "sha256": "e49270c1d751927cf3c0c4faeb2b187bdf6b41bd544106b62795f3980c9cf178",
+          "clipboardSha256": "df8fcce8fdcd9cbec2da8bb207f493300ceae5f5e69b017b4e53f7614dad89c0"
         }
       ],
       "shellRecipe": [
@@ -816,7 +816,7 @@
           "%1 is in window editor of session demo"
         ]
       ],
-      "excerptSha256": "d5b822e6b2c775f51cc0b1c59c03bba9ff98e560d032c12cf910773890def38b",
+      "excerptSha256": "df8fcce8fdcd9cbec2da8bb207f493300ceae5f5e69b017b4e53f7614dad89c0",
       "tmuxVersions": [
         "3.3a",
         "3.7c",
@@ -827,8 +827,8 @@
           "files": [
             {
               "name": "build.gradle.kts",
-              "sha256": "8915eb70302d268c74fca1e84c396743bac6c04c3b93a136558a5c7a53715764",
-              "clipboardSha256": "2c302f5251869b0653327ee4fceebac12848b6c480f631548b32069c2db5dbc5"
+              "sha256": "4909beecb6b2c7b5dbb9531d086294f499685d7504370bc88069a47b822399cc",
+              "clipboardSha256": "52bf69d2aa4f6e9ed87b8d03835236f8156ffe6608c14c053382130e230ae1a2"
             },
             {
               "name": "settings.gradle.kts",
@@ -842,18 +842,18 @@
             },
             {
               "name": "src/main/scala/Main.scala",
-              "sha256": "89e5983e81d57d9a1fc2209de06303a65ea31bf534f1d00658a13315e41b3205",
-              "clipboardSha256": "521f2f631c5f22d22297a13688a2358b27c98a75ec13be1fdf4bce49eee37bf5"
+              "sha256": "59ac2b8f03e3fbe8085a1a12fbf398e258fbf38c3e1febac11adb735a7d6fbab",
+              "clipboardSha256": "fb70ba29c820c235263f3310d1ad29cb49a422c074bd53d3cd43fcf0268d37fa"
             }
           ],
-          "excerptSha256": "521f2f631c5f22d22297a13688a2358b27c98a75ec13be1fdf4bce49eee37bf5"
+          "excerptSha256": "fb70ba29c820c235263f3310d1ad29cb49a422c074bd53d3cd43fcf0268d37fa"
         },
         "errors": {
           "files": [
             {
               "name": "build.gradle.kts",
-              "sha256": "8915eb70302d268c74fca1e84c396743bac6c04c3b93a136558a5c7a53715764",
-              "clipboardSha256": "2c302f5251869b0653327ee4fceebac12848b6c480f631548b32069c2db5dbc5"
+              "sha256": "4909beecb6b2c7b5dbb9531d086294f499685d7504370bc88069a47b822399cc",
+              "clipboardSha256": "52bf69d2aa4f6e9ed87b8d03835236f8156ffe6608c14c053382130e230ae1a2"
             },
             {
               "name": "settings.gradle.kts",
@@ -867,18 +867,18 @@
             },
             {
               "name": "src/main/scala/Main.scala",
-              "sha256": "18c05da54e1aa0a4355cbd10da0acb16d08595c6c654d0ab3bda9bc8a2bf9edc",
-              "clipboardSha256": "eadc101e724fb74e36333b3449cfcfc015f15b2793943b232b101c0e119f087d"
+              "sha256": "f5f88a6c0ba36ff6e9bcb632d25055848a5760c09b8e186c7257016973b8a0ba",
+              "clipboardSha256": "5933fb482a8144fd78112c6c85003048bf8c18a7b13227965059f8be9accba9c"
             }
           ],
-          "excerptSha256": "eadc101e724fb74e36333b3449cfcfc015f15b2793943b232b101c0e119f087d"
+          "excerptSha256": "5933fb482a8144fd78112c6c85003048bf8c18a7b13227965059f8be9accba9c"
         },
         "cleanup": {
           "files": [
             {
               "name": "build.gradle.kts",
-              "sha256": "8915eb70302d268c74fca1e84c396743bac6c04c3b93a136558a5c7a53715764",
-              "clipboardSha256": "2c302f5251869b0653327ee4fceebac12848b6c480f631548b32069c2db5dbc5"
+              "sha256": "4909beecb6b2c7b5dbb9531d086294f499685d7504370bc88069a47b822399cc",
+              "clipboardSha256": "52bf69d2aa4f6e9ed87b8d03835236f8156ffe6608c14c053382130e230ae1a2"
             },
             {
               "name": "settings.gradle.kts",
@@ -892,11 +892,11 @@
             },
             {
               "name": "src/main/scala/Main.scala",
-              "sha256": "65c2dc0a5e14252ae3ff07477b0a5fdfe9610512e75491606d6b71b5fcaaabea",
-              "clipboardSha256": "1028a6cd3998ef4c9ef69e0507ab88257b3668dedd2c4cb2eb98e47b80c80051"
+              "sha256": "a141877bd81a0c572cfc8b002dee55c1422b5b13ca97a61a63ae52d30b4e1377",
+              "clipboardSha256": "ff00328285b303ae57c616e8d78c829a194679df10da42d3e763908c50c135ab"
             }
           ],
-          "excerptSha256": "1028a6cd3998ef4c9ef69e0507ab88257b3668dedd2c4cb2eb98e47b80c80051"
+          "excerptSha256": "ff00328285b303ae57c616e8d78c829a194679df10da42d3e763908c50c135ab"
         }
       }
     },
@@ -1734,8 +1734,8 @@
     },
     {
       "sourceRepository": "libtmux/libtmux-java",
-      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
-      "sourceTree": "afe7e182bc4c523ee95fb373c9378baae23c45fc",
+      "sourceRevision": "4ad7f36f896f7af0b1c262bde64ab4f0af181fd3",
+      "sourceTree": "2022bdff27b966575de32742c3a886e8f0bbe8e9",
       "port": "clojure",
       "page": "home",
       "files": [
@@ -1746,8 +1746,8 @@
         },
         {
           "name": "deps.edn",
-          "sha256": "864e825abfec5d4173a6c6b90e8f99f6ca45630bc79c65420453448aff2cd4b5",
-          "clipboardSha256": "5b1edfefa10111c9dbebb21086157c205075ec53251bfd826f9c71e0ec8289ce"
+          "sha256": "633bcf1815ee981d911956c80e10190026e20d3cd0e653754dcb814830a227eb",
+          "clipboardSha256": "72d2267fdbfc0fac64cc4928caa5e10454de03b729be66c9ba9b56f3d500d09c"
         }
       ],
       "shellRecipe": [
@@ -1777,8 +1777,8 @@
             },
             {
               "name": "deps.edn",
-              "sha256": "864e825abfec5d4173a6c6b90e8f99f6ca45630bc79c65420453448aff2cd4b5",
-              "clipboardSha256": "5b1edfefa10111c9dbebb21086157c205075ec53251bfd826f9c71e0ec8289ce"
+              "sha256": "633bcf1815ee981d911956c80e10190026e20d3cd0e653754dcb814830a227eb",
+              "clipboardSha256": "72d2267fdbfc0fac64cc4928caa5e10454de03b729be66c9ba9b56f3d500d09c"
             }
           ],
           "excerptSha256": "0158405c9367161b84375ff3c6ea609b9805e3fef72122aaaeb30d8590b93011"
@@ -1792,8 +1792,8 @@
             },
             {
               "name": "deps.edn",
-              "sha256": "864e825abfec5d4173a6c6b90e8f99f6ca45630bc79c65420453448aff2cd4b5",
-              "clipboardSha256": "5b1edfefa10111c9dbebb21086157c205075ec53251bfd826f9c71e0ec8289ce"
+              "sha256": "633bcf1815ee981d911956c80e10190026e20d3cd0e653754dcb814830a227eb",
+              "clipboardSha256": "72d2267fdbfc0fac64cc4928caa5e10454de03b729be66c9ba9b56f3d500d09c"
             }
           ],
           "excerptSha256": "f3aaa228820edbe7bccde05f3d77a2cf3d654925db58ec9b08fcce6dbf98273a"
@@ -1807,8 +1807,8 @@
             },
             {
               "name": "deps.edn",
-              "sha256": "864e825abfec5d4173a6c6b90e8f99f6ca45630bc79c65420453448aff2cd4b5",
-              "clipboardSha256": "5b1edfefa10111c9dbebb21086157c205075ec53251bfd826f9c71e0ec8289ce"
+              "sha256": "633bcf1815ee981d911956c80e10190026e20d3cd0e653754dcb814830a227eb",
+              "clipboardSha256": "72d2267fdbfc0fac64cc4928caa5e10454de03b729be66c9ba9b56f3d500d09c"
             }
           ],
           "excerptSha256": "f87dd0796a9958b621780e439f8d4f75348c9672c7c7ce38a70ecd35fce373e2"

@@ -47,7 +47,7 @@ export const PROSE_FIELDS: Record<string, ProseForm> = {
  */
 export const STRUCTURAL_FIELDS: string[] = [
   // Names, kinds and places.
-  '.apiScope', '.exportedFrom', '.extends[]', '.id', '.inheritedFrom', '.kind', '.modifiers[]', '.name', '.namespace',
+  '.apiScope', '.exportedAs[]', '.exportedFrom', '.extends[]', '.id', '.inheritedFrom', '.kind', '.modifiers[]', '.name', '.namespace',
   '.namespaceImports[]', '.package', '.parent', '.product', '.publicId', '.publicOwner', '.qualifiedName', '.slug',
   '.value', '.variant', '.type', '.imports.*', '.source.*',
   '.references[].kind', '.references[].target',

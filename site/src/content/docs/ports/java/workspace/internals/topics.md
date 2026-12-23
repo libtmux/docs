@@ -55,4 +55,4 @@ exception on the original exception. Inspect suppressed exceptions before
 assuming the partial session was removed. Removing tmux objects cannot undo
 external effects already produced by shell commands.
 
-[Construction and cleanup](https://github.com/libtmux/libtmux-java/blob/18c36e274cf3aba0ddd32e7512341070180c8c53/libtmux-workspace/src/main/java/io/github/libtmux/workspace/WorkspaceApplier.java); [YAML validation](https://github.com/libtmux/libtmux-java/blob/18c36e274cf3aba0ddd32e7512341070180c8c53/libtmux-workspace/src/main/java/io/github/libtmux/workspace/WorkspaceParser.java).
+[Construction and cleanup](https://github.com/libtmux/libtmux-java/blob/4ad7f36f896f7af0b1c262bde64ab4f0af181fd3/libtmux-workspace/src/main/java/io/github/libtmux/workspace/WorkspaceApplier.java); [YAML validation](https://github.com/libtmux/libtmux-java/blob/4ad7f36f896f7af0b1c262bde64ab4f0af181fd3/libtmux-workspace/src/main/java/io/github/libtmux/workspace/WorkspaceParser.java).

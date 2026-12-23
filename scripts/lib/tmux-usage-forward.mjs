@@ -23,13 +23,16 @@ import { bareName, definitionsOf } from './tmux-usage-derive.mjs'
  *   core: { entries: CoreEntry[], symbols: Map<string, { name: string, parentName?: string }>, revision: string },
  *   generated?: { under: string[], evidence: string[], forwards: (entry: CoreEntry, symbol?: { name: string, file: string, line: number }) => string | undefined },
  *   delegate?: boolean,
+ *   handles?: string[],
  * }} input
  *   `core.revision` is the revision the core lines were read at, and every entry says so in its `via`. With `delegate`, the
  *   wrapper and the core are one library: a method is credited with what a public method of another type sends, when it
  *   calls it on a handle named for that type (`p.server.SaveBuffer(...)`), and not for the calls it makes on its own type.
+ *   `handles` are the members by which a wrapper type reaches the core object it wraps (`self.asJava.moveTo(...)`).
  * @returns {{ entries: object[], silent: string[] }} `silent` names the wrapper symbols that call no core sender.
  */
-export function forwardUsage({ parent, functions, types, symbols, core, generated, delegate = false }) {
+export function forwardUsage({ parent, functions, types, symbols, core, generated, delegate = false, handles = [] }) {
+  const ownNames = new Set(['this', 'self', 'base', ...handles.map((name) => name.toLowerCase())])
   const definitions = definitionsOf(functions, symbols)
   const owned = new Map()
   for (const [fn, list] of definitions) for (const symbol of list) owned.set(symbol, [...(owned.get(symbol) ?? []), fn])
@@ -75,8 +78,9 @@ export function forwardUsage({ parent, functions, types, symbols, core, generate
           const coreOwner = bareName(core.symbols.get(entry.symbol)?.parentName ?? '').toLowerCase()
           if (!coreOwner) continue
           // A call on a handle named for a type is a call on that type: `session.GetPanesAsync()` is Session's, whatever
-          // type the wrapper method belongs to. Only a call with no named handle, or on the wrapper's own `this`, is its owner's.
-          const own = [...receivers].every((receiver) => ['this', 'self', 'base'].includes(receiver))
+          // type the wrapper method belongs to. Only a call with no named handle, on the wrapper's own `this`, or on the
+          // core object it wraps is its owner's.
+          const own = [...receivers].every((receiver) => ownNames.has(receiver))
           if (delegate) {
             // Only a call on the way to the end of the method, not one under a condition, in a loop or in a cleanup that runs on failure.
             if (!receivers.has(coreOwner) || wrapperOwner === coreOwner || entry.symbol === symbol.id || fn.callDepths?.get(name) !== 0) continue

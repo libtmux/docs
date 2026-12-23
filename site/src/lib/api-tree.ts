@@ -112,6 +112,10 @@ export function referenceBreadcrumbs(
 const productSymbols = (model: ApiModelBase) =>
   [...symbolsForProduct(model, 'mcp'), ...symbolsForProduct(model, 'workspace')]
 
+/** Which of Scala's three facades an id belongs to, by the package it is declared in. */
+export const scalaFacade = (id: string) =>
+  id.includes('.catseffect.') ? 'Cats Effect' : id.includes('.oxdirect.') ? 'Ox' : 'Direct API'
+
 /**
  * A bucket's rows, with a name that repeats among them shown as its id.
  *
@@ -125,7 +129,7 @@ const distinct = (entries: NavEntry[], model: ApiModelBase, scope: string): NavE
   return entries.map((entry) => {
     if ((count.get(entry.name) ?? 0) < 2) return entry
     if (scope === 'scala') {
-      return { ...entry, name: `${entry.name} (${entry.id.includes('.cats.') ? 'Cats Effect' : entry.id.includes('.ox.') ? 'Ox' : 'Direct API'})` }
+      return { ...entry, name: `${entry.name} (${scalaFacade(entry.id)})` }
     }
     // The path a reader writes, cut at its separators and keeping the right end
     // (record 0069): `libtmux::tokio::Server` and `libtmux::blocking::Server`

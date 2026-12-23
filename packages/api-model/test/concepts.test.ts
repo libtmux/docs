@@ -185,7 +185,7 @@ describe('concept map', () => {
         expect(CONCEPTS[concept].symbols[port]).toBe(`io.github.libtmux.${port === 'scala' ? 'scaladsl' : port}.${member}`)
       }
     }
-    expect(conceptsFor('scala', 'io.github.libtmux.scaladsl.cats.Server.newSession')).toContain(CONCEPTS['new-session'])
+    expect(conceptsFor('scala', 'io.github.libtmux.scaladsl.catseffect.Server.newSession')).toContain(CONCEPTS['new-session'])
   })
 
   it('keeps Lua request completion distinct from snapshot capture', () => {

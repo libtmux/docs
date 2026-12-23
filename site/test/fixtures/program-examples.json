@@ -248,7 +248,7 @@
       "page": "ports/java/examples/attach-and-send-keys",
       "language": "java",
       "sourceRepository": "libtmux/libtmux-java",
-      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
+      "sourceRevision": "4ad7f36f896f7af0b1c262bde64ab4f0af181fd3",
       "files": [
         {
           "name": "AttachAndSendKeys.java",
@@ -260,7 +260,7 @@
         },
         {
           "name": "build.gradle.kts",
-          "sha256": "aaeb7137e41e82ec566135629c3f49fbf0426d23971c5c13612e46b67887ca94"
+          "sha256": "e1e477bf150f234c47084b9d17c94dd320267c5fc153a8f65f1864879d89967f"
         }
       ],
       "shellRecipe": [
@@ -278,7 +278,7 @@
       "page": "ports/kotlin/examples",
       "language": "kotlin",
       "sourceRepository": "libtmux/libtmux-java",
-      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
+      "sourceRevision": "4ad7f36f896f7af0b1c262bde64ab4f0af181fd3",
       "files": [
         {
           "name": "WatchWithFlow.kt",
@@ -290,7 +290,7 @@
         },
         {
           "name": "build.gradle.kts",
-          "sha256": "9172535a4327ff6b19e349d2ea3cc1ad31aa9bc62d9f5f18fd3f186c30d54e6b"
+          "sha256": "c3fe85d97e3a215fe973bde98c192ac2d5f89d8d9f36e08b540c31db77a34144"
         },
         {
           "name": "gradle.properties",

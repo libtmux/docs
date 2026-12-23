@@ -29,8 +29,8 @@ describe('reference symbol search', () => {
   })
 
   it('distinguishes Scala variants and ranks qualified matches first', () => {
-    const found = searchApi(referenceTree('scala'), 'cats.Server.panes')
-    expect(found[0].id).toMatch(/\.cats\.Server\.panes$/)
+    const found = searchApi(referenceTree('scala'), 'catseffect.Server.panes')
+    expect(found[0].id).toMatch(/\.catseffect\.Server\.panes$/)
     expect(found[0].category).toBe('members')
   })
 

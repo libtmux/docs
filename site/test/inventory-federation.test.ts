@@ -93,14 +93,14 @@ describe('indexFor attaches the inventories', () => {
 
   it('links Scala imports to Cats Effect and the parent Java reference', () => {
     const model = API_MODELS.scala
-    const member = model.symbols.find((symbol) => symbol.id === 'io.github.libtmux.scaladsl.cats.LiveServer')!
+    const member = model.symbols.find((symbol) => symbol.id === 'io.github.libtmux.scaladsl.catseffect.LiveView')!
     const index = indexFor(model, href)
     expect(index.resolve('Deferred', 'any', member)?.href).toContain('/cats/effect/kernel/Deferred.html')
     expect(index.resolve('Signal', 'any', member)?.href).toContain('/fs2-core_3/3.13.0/fs2/concurrent/Signal.html')
     expect(index.resolve('io.github.libtmux.snapshot.ServerMirror', 'any', member)?.href)
       .toContain('/java/latest/reference/io-github-libtmux-snapshot-servermirror-servermirror/')
     expect(index.resolve('Handles.scala', 'any', member)?.href).toMatch(/github\.com\/libtmux\/libtmux-java\/blob\/[a-f0-9]{40}\/libtmux-scala-cats\/src\/main\/scala\/.*\/Handles\.scala$/)
-    for (const prefix of ['io.github.libtmux.scaladsl', 'io.github.libtmux.scaladsl.cats']) {
+    for (const prefix of ['io.github.libtmux.scaladsl', 'io.github.libtmux.scaladsl.catseffect']) {
       const server = model.symbols.find((symbol) => symbol.id === `${prefix}.Server`)!
       expect(index.resolve('Window', 'class', server)?.symbol?.id).toBe(`${prefix}.Window`)
       expect(index.resolve(`${prefix}.Server#sessions`, 'any', server)?.symbol?.id).toBe(`${prefix}.Server.sessions`)

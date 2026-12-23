@@ -364,6 +364,8 @@ export interface ApiSymbol {
   namespaceImports?: string[]
   /** Declaration forwarded by a native export, such as a Scala companion field. */
   exportedFrom?: string
+  /** Names other packages give this declaration without a page of their own, such as a top-level Scala export. */
+  exportedAs?: string[]
   doc?: DocBlock
   /** What the doc comment and signature state about completion, ownership, errors and the like, each with its source line. */
   behavior?: Behavior

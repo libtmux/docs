@@ -94,7 +94,7 @@
   ],
   "port": "clojure",
   "repo": "libtmux/libtmux-java",
-  "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
+  "revision": "4ad7f36f896f7af0b1c262bde64ab4f0af181fd3",
   "schemaVersion": 1,
   "symbols": {
     "libtmux.core/append-hook!": [
@@ -121,7 +121,7 @@
             "libtmux/src/main/java/io/github/libtmux/Window.java:437"
           ],
           "port": "java",
-          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
+          "revision": "4ad7f36f896f7af0b1c262bde64ab4f0af181fd3",
           "symbol": "io.github.libtmux.Window.Window.applyLayout"
         }
       }
@@ -143,7 +143,7 @@
           ],
           "port": "java",
           "reviewed": true,
-          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
+          "revision": "4ad7f36f896f7af0b1c262bde64ab4f0af181fd3",
           "symbol": "io.github.libtmux.Pane.Pane.breakOut"
         }
       }
@@ -163,7 +163,7 @@
           ],
           "port": "java",
           "reviewed": true,
-          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
+          "revision": "4ad7f36f896f7af0b1c262bde64ab4f0af181fd3",
           "symbol": "io.github.libtmux.Pane.Pane.capture"
         }
       }
@@ -181,7 +181,7 @@
             "libtmux/src/main/java/io/github/libtmux/Pane.java:1310"
           ],
           "port": "java",
-          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
+          "revision": "4ad7f36f896f7af0b1c262bde64ab4f0af181fd3",
           "symbol": "io.github.libtmux.Pane.Pane.clearHistory"
         }
       }
@@ -199,7 +199,7 @@
             "libtmux/src/main/java/io/github/libtmux/Pane.java:307"
           ],
           "port": "java",
-          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
+          "revision": "4ad7f36f896f7af0b1c262bde64ab4f0af181fd3",
           "symbol": "io.github.libtmux.Pane.Pane.copyMode"
         }
       }
@@ -227,7 +227,7 @@
             "libtmux/src/main/java/io/github/libtmux/Client.java:48"
           ],
           "port": "java",
-          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
+          "revision": "4ad7f36f896f7af0b1c262bde64ab4f0af181fd3",
           "symbol": "io.github.libtmux.Client.Client.detach"
         }
       }
@@ -247,7 +247,7 @@
             "libtmux/src/main/java/io/github/libtmux/Environment.java:104"
           ],
           "port": "java",
-          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
+          "revision": "4ad7f36f896f7af0b1c262bde64ab4f0af181fd3",
           "symbol": "io.github.libtmux.Environment.Environment.all"
         }
       }
@@ -277,7 +277,7 @@
             "libtmux/src/main/java/io/github/libtmux/Pane.java:1328"
           ],
           "port": "java",
-          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
+          "revision": "4ad7f36f896f7af0b1c262bde64ab4f0af181fd3",
           "symbol": "io.github.libtmux.Pane.Pane.joinTo"
         }
       }
@@ -294,7 +294,7 @@
             "libtmux/src/main/java/io/github/libtmux/Server.java:429"
           ],
           "port": "java",
-          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
+          "revision": "4ad7f36f896f7af0b1c262bde64ab4f0af181fd3",
           "symbol": "io.github.libtmux.Server.Server.killServer"
         }
       },
@@ -309,7 +309,7 @@
             "libtmux/src/main/java/io/github/libtmux/Server.java:429"
           ],
           "port": "java",
-          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
+          "revision": "4ad7f36f896f7af0b1c262bde64ab4f0af181fd3",
           "symbol": "io.github.libtmux.Server.Server.killServer"
         }
       }
@@ -327,7 +327,7 @@
             "libtmux/src/main/java/io/github/libtmux/Session.java:174"
           ],
           "port": "java",
-          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
+          "revision": "4ad7f36f896f7af0b1c262bde64ab4f0af181fd3",
           "symbol": "io.github.libtmux.Session.Session.lastWindow"
         }
       }
@@ -344,7 +344,7 @@
             "libtmux/src/main/java/io/github/libtmux/Window.java:297"
           ],
           "port": "java",
-          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
+          "revision": "4ad7f36f896f7af0b1c262bde64ab4f0af181fd3",
           "symbol": "io.github.libtmux.Window.Window.linkTo"
         }
       }
@@ -361,7 +361,7 @@
             "libtmux/src/main/java/io/github/libtmux/Window.java:317"
           ],
           "port": "java",
-          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
+          "revision": "4ad7f36f896f7af0b1c262bde64ab4f0af181fd3",
           "symbol": "io.github.libtmux.Window.Window.moveTo"
         }
       }
@@ -403,7 +403,7 @@
             "libtmux/src/main/java/io/github/libtmux/Window.java:392"
           ],
           "port": "java",
-          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
+          "revision": "4ad7f36f896f7af0b1c262bde64ab4f0af181fd3",
           "symbol": "io.github.libtmux.Window.Window.nextLayout"
         }
       }
@@ -421,7 +421,7 @@
             "libtmux/src/main/java/io/github/libtmux/Session.java:157"
           ],
           "port": "java",
-          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
+          "revision": "4ad7f36f896f7af0b1c262bde64ab4f0af181fd3",
           "symbol": "io.github.libtmux.Session.Session.nextWindow"
         }
       }
@@ -442,7 +442,7 @@
           ],
           "port": "java",
           "reviewed": true,
-          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
+          "revision": "4ad7f36f896f7af0b1c262bde64ab4f0af181fd3",
           "symbol": "io.github.libtmux.Options.Options.all"
         }
       },
@@ -458,7 +458,7 @@
             "libtmux/src/main/java/io/github/libtmux/Options.java:140"
           ],
           "port": "java",
-          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
+          "revision": "4ad7f36f896f7af0b1c262bde64ab4f0af181fd3",
           "symbol": "io.github.libtmux.Options.Options.all"
         }
       }
@@ -475,7 +475,7 @@
             "libtmux/src/main/java/io/github/libtmux/Pane.java:1198"
           ],
           "port": "java",
-          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
+          "revision": "4ad7f36f896f7af0b1c262bde64ab4f0af181fd3",
           "symbol": "io.github.libtmux.Pane.Pane.pasteBuffer"
         }
       }
@@ -493,7 +493,7 @@
             "libtmux/src/main/java/io/github/libtmux/Pane.java:1009"
           ],
           "port": "java",
-          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
+          "revision": "4ad7f36f896f7af0b1c262bde64ab4f0af181fd3",
           "symbol": "io.github.libtmux.Pane.Pane.pipeTo"
         }
       }
@@ -511,7 +511,7 @@
             "libtmux/src/main/java/io/github/libtmux/Window.java:398"
           ],
           "port": "java",
-          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
+          "revision": "4ad7f36f896f7af0b1c262bde64ab4f0af181fd3",
           "symbol": "io.github.libtmux.Window.Window.previousLayout"
         }
       }
@@ -529,7 +529,7 @@
             "libtmux/src/main/java/io/github/libtmux/Session.java:163"
           ],
           "port": "java",
-          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
+          "revision": "4ad7f36f896f7af0b1c262bde64ab4f0af181fd3",
           "symbol": "io.github.libtmux.Session.Session.previousWindow"
         }
       }
@@ -546,7 +546,7 @@
             "libtmux/src/main/java/io/github/libtmux/Pane.java:294"
           ],
           "port": "java",
-          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
+          "revision": "4ad7f36f896f7af0b1c262bde64ab4f0af181fd3",
           "symbol": "io.github.libtmux.Pane.Pane.resize"
         }
       }
@@ -575,7 +575,7 @@
             "libtmux/src/main/java/io/github/libtmux/Window.java:386"
           ],
           "port": "java",
-          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
+          "revision": "4ad7f36f896f7af0b1c262bde64ab4f0af181fd3",
           "symbol": "io.github.libtmux.Window.Window.selectLayout"
         }
       }
@@ -598,7 +598,7 @@
           "incidental": true,
           "port": "java",
           "reviewed": true,
-          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
+          "revision": "4ad7f36f896f7af0b1c262bde64ab4f0af181fd3",
           "symbol": "io.github.libtmux.Pane.Pane.sendKeys"
         }
       },
@@ -619,7 +619,7 @@
           "incidental": true,
           "port": "java",
           "reviewed": true,
-          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
+          "revision": "4ad7f36f896f7af0b1c262bde64ab4f0af181fd3",
           "symbol": "io.github.libtmux.Pane.Pane.sendKeys"
         },
         "when": "the pane is synchronized"
@@ -638,7 +638,7 @@
             "libtmux/src/main/java/io/github/libtmux/Pane.java:778"
           ],
           "port": "java",
-          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
+          "revision": "4ad7f36f896f7af0b1c262bde64ab4f0af181fd3",
           "symbol": "io.github.libtmux.Pane.Pane.sendKeys"
         }
       }
@@ -661,7 +661,7 @@
           "incidental": true,
           "port": "java",
           "reviewed": true,
-          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
+          "revision": "4ad7f36f896f7af0b1c262bde64ab4f0af181fd3",
           "symbol": "io.github.libtmux.Pane.Pane.sendLiteral"
         }
       },
@@ -682,7 +682,7 @@
           "incidental": true,
           "port": "java",
           "reviewed": true,
-          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
+          "revision": "4ad7f36f896f7af0b1c262bde64ab4f0af181fd3",
           "symbol": "io.github.libtmux.Pane.Pane.sendLiteral"
         },
         "when": "the pane is synchronized"
@@ -701,7 +701,7 @@
             "libtmux/src/main/java/io/github/libtmux/Pane.java:811"
           ],
           "port": "java",
-          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
+          "revision": "4ad7f36f896f7af0b1c262bde64ab4f0af181fd3",
           "symbol": "io.github.libtmux.Pane.Pane.sendLiteral"
         }
       }
@@ -818,7 +818,7 @@
             "libtmux/src/main/java/io/github/libtmux/Server.java:768"
           ],
           "port": "java",
-          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
+          "revision": "4ad7f36f896f7af0b1c262bde64ab4f0af181fd3",
           "symbol": "io.github.libtmux.Server.Server.sourceFile"
         }
       }
@@ -841,7 +841,7 @@
           ],
           "port": "java",
           "reviewed": true,
-          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
+          "revision": "4ad7f36f896f7af0b1c262bde64ab4f0af181fd3",
           "symbol": "io.github.libtmux.Pane.Pane.splitAtLink"
         }
       }
@@ -859,7 +859,7 @@
             "libtmux/src/main/java/io/github/libtmux/Pane.java:1318"
           ],
           "port": "java",
-          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
+          "revision": "4ad7f36f896f7af0b1c262bde64ab4f0af181fd3",
           "symbol": "io.github.libtmux.Pane.Pane.swapWith"
         }
       }
@@ -876,7 +876,7 @@
             "libtmux/src/main/java/io/github/libtmux/Client.java:67"
           ],
           "port": "java",
-          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
+          "revision": "4ad7f36f896f7af0b1c262bde64ab4f0af181fd3",
           "symbol": "io.github.libtmux.Client.Client.switchTo"
         }
       }
@@ -893,7 +893,7 @@
             "libtmux/src/main/java/io/github/libtmux/Window.java:309"
           ],
           "port": "java",
-          "revision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
+          "revision": "4ad7f36f896f7af0b1c262bde64ab4f0af181fd3",
           "symbol": "io.github.libtmux.Window.Window.unlink"
         }
       }

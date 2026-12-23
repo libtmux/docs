@@ -18,17 +18,19 @@ observation fails. Use an explicit broadcast when multiple parts of the
 application need the same delivery, and decide how that broadcast handles its own
 slow consumers.
 
-Output values retain their pane identity. Their data is decoded terminal text,
-not exact bytes or a captured screen. A text marker can span values, so keep the
-necessary matching state across fragments.
+Output values retain their pane identity. `PaneOutput.data` is decoded terminal
+text and `PaneOutput.bytes` holds the raw bytes; neither is a captured screen.
+A text marker can span values, so keep the necessary matching state across
+fragments. `decodeUtf8()` keeps a character that is split between two values
+together.
 
 ## Keep gap information
 
 | Projection | Behavior after subscription loss |
 | --- | --- |
 | Full delivery stream | Includes `Delivery.Gap` before surviving values. |
-| `Observation.value` | Drops gap records. |
-| `Observation.kept` | Fails the read when loss is encountered. |
+| `Observation.values` | Drops gap records. |
+| `Observation.failOnGap` | Fails the read when loss is encountered. |
 
 A bounded subscription can discard old values when the reader falls behind.
 FS2 demand does not make tmux obey backpressure or retain a durable history.

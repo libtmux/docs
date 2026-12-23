@@ -130,6 +130,19 @@ describe('spans that are code but not API', () => {
     }
   })
 
+  it('reads a Scala option value, an effect type and an import prefix as code, and only in Scala', () => {
+    for (const [text, why] of [
+      ['Some(0L)', 'option value'], ['Some(false)', 'option value'], ['F[java.nio.file.Path]', 'effect type'],
+      ['_root_.', 'Scala root package prefix'], ['PascalCase', 'naming convention'],
+    ] as const) {
+      expect(notApiReason(text, 'scala'), text).toBe(why)
+      expect(notApiReason(text, 'rs'), text).toBeUndefined()
+    }
+    // Another argument can be a name, and another type application starts with one.
+    for (const text of ['Some(pane)', 'Expr[Pane]', 'Flow']) expect(notApiReason(text, 'scala'), text).toBeUndefined()
+    expect(notApiReason('libtmux.filter/1', 'java')).toBe('schema name')
+  })
+
   it('names the C compiler variable, which is too short for the general environment variable rule', () => {
     expect(isLikelyReference('CC')).toBe(true)
     expect(notApiReason('CC')).toBe('environment variable')

@@ -350,7 +350,7 @@ function forwardPort({ port, config, scanned, core, coreScan, readEvidence }) {
   }
   const result = forwardUsage({
     parent: config.parent, functions: scanned.functions, types: scanned.types, symbols: scanned.symbols,
-    core: { entries: core.entries, symbols: core.symbols, revision: core.revision }, generated,
+    core: { entries: core.entries, symbols: core.symbols, revision: core.revision }, generated, handles: config.handles,
   })
   return { entries: result.entries, problems }
 }

@@ -227,7 +227,7 @@ describe('the recorded usage', () => {
     expect(cell('server', 'java')).toEqual(['Server.paneFields', 'Server.panes', 'Server.snapshot'])
     expect(cell('server', 'kotlin')).toEqual(['Server.paneFields', 'Server.panes', 'Server.snapshot'])
     // Scala has two handles to one server, and the cell tells them apart.
-    expect(cell('server', 'scala')).toEqual(expect.arrayContaining(['cats.Server.panes', 'scaladsl.Server.panes']))
+    expect(cell('server', 'scala')).toEqual(expect.arrayContaining(['catseffect.Server.panes', 'scaladsl.Server.panes']))
     // F# builds a session and then lists the panes of the session it made, and not of the server, in newSession and
     // newOwnedSession. activePane lists the panes of its own session through Session.GetActivePaneAsync.
     expect(cell('session', 'fsharp')).toEqual(['activePane', 'newOwnedSession', 'newSession'])
@@ -348,8 +348,8 @@ describe('a release a library refuses to send on', () => {
       ['kotlin', 'io.github.libtmux.kotlin.Pane.paste', ['load-buffer', 'paste-buffer']],
       ['kotlin', 'io.github.libtmux.kotlin.Buffers.delete', ['delete-buffer']],
       ['scala', 'io.github.libtmux.scaladsl.Pane.paste', ['load-buffer', 'paste-buffer']],
-      ['scala', 'io.github.libtmux.scaladsl.cats.Pane.paste', ['load-buffer', 'paste-buffer']],
-      ['scala', 'io.github.libtmux.scaladsl.cats.Buffers.delete', ['delete-buffer']],
+      ['scala', 'io.github.libtmux.scaladsl.catseffect.Pane.paste', ['load-buffer', 'paste-buffer']],
+      ['scala', 'io.github.libtmux.scaladsl.catseffect.Buffers.delete', ['delete-buffer']],
     ] as const
     const entries = refused.flatMap(([port, symbol, commands]) => commands.map((command) => ({ label: `${port} ${symbol} ${command}`, entry: use(port, symbol, command) })))
     expect(entries).toHaveLength(11)
@@ -361,7 +361,7 @@ describe('a release a library refuses to send on', () => {
       expect(use('go', symbol, command)?.when, symbol).toBeUndefined()
     }
     // run-shell's output is lost from 3.3 until 3.5; the library's workaround names the two supported releases in that range.
-    for (const [port, symbol] of [['java', 'io.github.libtmux.Shell.Shell.capturing'], ['kotlin', 'io.github.libtmux.kotlin.Shell.capturing'], ['scala', 'io.github.libtmux.scaladsl.cats.Shell.capturing']] as const) {
+    for (const [port, symbol] of [['java', 'io.github.libtmux.Shell.Shell.capturing'], ['kotlin', 'io.github.libtmux.kotlin.Shell.capturing'], ['scala', 'io.github.libtmux.scaladsl.catseffect.Shell.capturing']] as const) {
       expect(use(port, symbol, 'run-shell')?.when, `${port} ${symbol}`).toBe('except on tmux 3.3a and 3.4')
     }
     // The controls: a method that pastes a buffer that already exists refuses nothing, and a command that tmux itself lacks before a release needs no qualifier.

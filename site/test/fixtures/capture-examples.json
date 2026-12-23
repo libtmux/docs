@@ -115,7 +115,7 @@
     {
       "port": "java",
       "language": "java",
-      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
+      "sourceRevision": "4ad7f36f896f7af0b1c262bde64ab4f0af181fd3",
       "sourceRepository": "libtmux/libtmux-java",
       "files": [
         {
@@ -128,13 +128,13 @@
         },
         {
           "name": "build.gradle.kts",
-          "sha256": "bbc4e01827f0177ca79284744f84525e9e4fd1e708a6e32200e7da8ab94466f0"
+          "sha256": "fce82f97dd00c98a4b89c421fa1fed5dc523d0057134ca22729f55fe6e8a3711"
         }
       ],
       "toolchain": [
         "JDK 25.0.5.1",
         "Gradle 9.9.3",
-        "libtmux 0.1.4"
+        "libtmux 0.1.5"
       ],
       "tmux": [
         "3.3a",
@@ -235,7 +235,7 @@
     {
       "port": "kotlin",
       "language": "kotlin",
-      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
+      "sourceRevision": "4ad7f36f896f7af0b1c262bde64ab4f0af181fd3",
       "sourceRepository": "libtmux/libtmux-java",
       "files": [
         {
@@ -244,7 +244,7 @@
         },
         {
           "name": "build.gradle.kts",
-          "sha256": "8269d4756ebe75fc9c6fac1f6a730263f527665b283a4758bd8a75f26442c74e"
+          "sha256": "fb67e5450c04971ffd38669903fa23dab14c4a662977d780178b60e7812f513b"
         },
         {
           "name": "settings.gradle.kts",
@@ -259,7 +259,7 @@
         "JDK 25.0.5.1",
         "Gradle 9.9.3",
         "Kotlin 2.4.10",
-        "libtmux-kotlin 0.1.4"
+        "libtmux-kotlin 0.1.5"
       ],
       "tmux": [
         "3.3a",
@@ -276,42 +276,42 @@
             "name": "positive-3.3a",
             "tmux": "3.3a",
             "exit": 0,
-            "seconds": 19.256,
+            "seconds": 15.785,
             "remainingSocketDirectories": 0
           },
           {
             "name": "positive-3.7c",
             "tmux": "3.7c",
             "exit": 0,
-            "seconds": 18.131,
+            "seconds": 32.492,
             "remainingSocketDirectories": 0
           },
           {
             "name": "negative-import",
             "tmux": "3.7c",
             "exit": 1,
-            "seconds": 10.557,
+            "seconds": 8.962,
             "remainingSocketDirectories": 0
           },
           {
             "name": "negative-runtime-build",
             "tmux": "3.7c",
             "exit": 0,
-            "seconds": 11.827,
+            "seconds": 10.033,
             "remainingSocketDirectories": 0
           },
           {
             "name": "negative-runtime",
             "tmux": "3.7c",
             "exit": 1,
-            "seconds": 5.284,
+            "seconds": 5.401,
             "remainingSocketDirectories": 0
           },
           {
             "name": "restored-build",
             "tmux": "3.7c",
             "exit": 0,
-            "seconds": 11.928,
+            "seconds": 10.728,
             "remainingSocketDirectories": 0
           }
         ]
@@ -320,16 +320,16 @@
     {
       "port": "scala",
       "language": "scala",
-      "sourceRevision": "18c36e274cf3aba0ddd32e7512341070180c8c53",
+      "sourceRevision": "4ad7f36f896f7af0b1c262bde64ab4f0af181fd3",
       "sourceRepository": "libtmux/libtmux-java",
       "files": [
         {
           "name": "Capture.scala",
-          "sha256": "f011aab859567a767e8e82437365d68e6fe30be4902c946840dc6374efb9e775"
+          "sha256": "93aec66107624c21e9c47a81da9aad86934d3db58b531f6664b8be3e815f4b65"
         },
         {
           "name": "build.gradle.kts",
-          "sha256": "d643bbf5b24428c4a10103d968399e75f42e49e2419df42f3b98b0217409072c"
+          "sha256": "1fedbed1609bee2f9aff40b4615a1fe7213b744c39fc50a3f513512e7cd19532"
         },
         {
           "name": "settings.gradle.kts",
@@ -343,8 +343,8 @@
       "toolchain": [
         "JDK 25.0.5.1",
         "Gradle 9.9.3",
-        "Scala 3.10.1",
-        "libtmux-scala_3 0.1.4"
+        "Scala 3.9.0",
+        "libtmux-scala_3 0.1.5"
       ],
       "tmux": [
         "3.3a",
@@ -361,42 +361,42 @@
             "name": "positive-3.3a",
             "tmux": "3.3a",
             "exit": 0,
-            "seconds": 12.834,
+            "seconds": 17.229,
             "remainingSocketDirectories": 0
           },
           {
             "name": "positive-3.7c",
             "tmux": "3.7c",
             "exit": 0,
-            "seconds": 16.037,
+            "seconds": 23.595,
             "remainingSocketDirectories": 0
           },
           {
             "name": "negative-import",
             "tmux": "3.7c",
             "exit": 1,
-            "seconds": 11.311,
+            "seconds": 8.498,
             "remainingSocketDirectories": 0
           },
           {
             "name": "negative-runtime-build",
             "tmux": "3.7c",
             "exit": 0,
-            "seconds": 14.682,
+            "seconds": 10.407,
             "remainingSocketDirectories": 0
           },
           {
             "name": "negative-runtime",
             "tmux": "3.7c",
             "exit": 1,
-            "seconds": 5.441,
+            "seconds": 5.57,
             "remainingSocketDirectories": 0
           },
           {
             "name": "restored-build",
             "tmux": "3.7c",
             "exit": 0,
-            "seconds": 14.505,
+            "seconds": 10.608,
             "remainingSocketDirectories": 0
           }
         ]

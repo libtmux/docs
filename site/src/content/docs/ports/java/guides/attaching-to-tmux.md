@@ -101,8 +101,8 @@ public final class Connect {
 ## Setup and run
 
 Use an empty directory on Linux with tmux 3.3a or newer, JDK 25 and Gradle 9.
-The build file installs `io.github.libtmux:libtmux` 0.1.4 from Maven Central
-([source](https://github.com/libtmux/libtmux-java/tree/18c36e274cf3aba0ddd32e7512341070180c8c53/libtmux)).
+The build file installs `io.github.libtmux:libtmux` 0.1.5 from Maven Central
+([source](https://github.com/libtmux/libtmux-java/tree/4ad7f36f896f7af0b1c262bde64ab4f0af181fd3/libtmux)).
 
 This example was checked with JDK 25.0.5.1 and Gradle 9.9.3.
 
@@ -115,7 +115,7 @@ plugins {
 
 repositories { mavenCentral() }
 dependencies {
-    implementation("io.github.libtmux:libtmux:0.1.4")
+    implementation("io.github.libtmux:libtmux:0.1.5")
 }
 java { toolchain { languageVersion.set(JavaLanguageVersion.of(25)) } }
 sourceSets.main { java.srcDir("."); java.include("Connect.java") }

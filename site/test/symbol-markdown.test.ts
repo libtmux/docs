@@ -266,12 +266,13 @@ describe('API Markdown content parity', () => {
   })
 
   it('keeps escaped Kotlin and Scala names literal in overload labels', () => {
-    for (const [port, id, expected] of [
-      ['kotlin', 'io.github.libtmux.kotlin.Hooks.`set`', '`set`(event, command) [overload 1]'],
-      ['scala', 'io.github.libtmux.scaladsl.cats.CommandChain.`then`', '`then`(argv)'],
+    for (const [port, id, name, expected] of [
+      ['kotlin', 'io.github.libtmux.kotlin.Hooks.`set`', '`set`', '`set`(event, command) [overload 1]'],
+      // No name in libtmux-scala 0.1.5 needs escaping, so a real overload borrows one.
+      ['scala', 'io.github.libtmux.scaladsl.catseffect.CommandChain.step', '`then`', '`then`(argv)'],
     ]) {
       const model = API_MODELS[port]
-      const symbol = model.symbols.find((entry) => entry.id === id)!
+      const symbol = { ...model.symbols.find((entry) => entry.id === id)!, name }
       expect(inlineCodes(symbolMarkdown({ model, symbol }))).toContain(expected)
     }
   })
@@ -341,7 +342,7 @@ describe('API Markdown content parity', () => {
     expect(text).toContain('**Module:** io.github.libtmux.scaladsl\n')
     for (const signature of symbol.signatures) expect(text).toContain(signature.raw)
     expect(text).toContain('## Parameters\n\n- `expression`')
-    expect(text).toContain('- `id` (`io.github.libtmux.WindowId`)')
+    expect(text).toContain('- `id` (`io.github.libtmux.scaladsl.WindowId`)')
   })
 
   it('writes a Swift declaration with its parentheses once and keeps the selector in the heading', async () => {

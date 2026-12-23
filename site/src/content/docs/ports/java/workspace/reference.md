@@ -10,7 +10,7 @@ sidebar:
 tableOfContents: true
 ---
 
-The [`io.github.libtmux.workspace`](https://github.com/libtmux/libtmux-java/tree/18c36e274cf3aba0ddd32e7512341070180c8c53/libtmux-workspace/src/main/java/io/github/libtmux/workspace) package exposes the builder facade and
+The [`io.github.libtmux.workspace`](https://github.com/libtmux/libtmux-java/tree/4ad7f36f896f7af0b1c262bde64ab4f0af181fd3/libtmux-workspace/src/main/java/io/github/libtmux/workspace) package exposes the builder facade and
 configuration records. Applications can parse YAML or construct the records
 before building through a core `Server`.
 
@@ -52,4 +52,4 @@ failures keep the original exception and attach cleanup failures as suppressed
 exceptions. The caller retains ownership of the supplied server and the
 successful session. Use the core session API for later inspection or removal.
 
-[Public builder contract](https://github.com/libtmux/libtmux-java/blob/18c36e274cf3aba0ddd32e7512341070180c8c53/libtmux-workspace/src/main/java/io/github/libtmux/workspace/WorkspaceBuilder.java)
+[Public builder contract](https://github.com/libtmux/libtmux-java/blob/4ad7f36f896f7af0b1c262bde64ab4f0af181fd3/libtmux-workspace/src/main/java/io/github/libtmux/workspace/WorkspaceBuilder.java)
