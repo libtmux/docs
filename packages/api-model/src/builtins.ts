@@ -88,10 +88,31 @@ const qualifiedKotlin = Object.fromEntries([
   ['kotlinx.coroutines.flow.MutableStateFlow', coroutines('kotlinx.coroutines.flow/-mutable-state-flow/')],
 ].flatMap(([name, href]) => [[name!, href!], [name!.replace(/^kotlin(?:x\.coroutines(?:\.flow)?|\.time)\./, ''), href!]]))
 const qualifiedScala = Object.fromEntries([
-  ...['Async', 'Deferred', 'Outcome', 'Resource', 'Fiber', 'Ref'].flatMap((name) =>
+  ...['Async', 'Sync', 'Deferred', 'Outcome', 'Resource', 'Fiber', 'Ref'].flatMap((name) =>
     [name, `cats.effect.${name}`, `cats.effect.kernel.${name}`].map((alias) => [alias, catsEffect(name)])),
   ...['Signal', 'SignallingRef'].flatMap((name) =>
     [name, `fs2.concurrent.${name}`].map((alias) => [alias, `https://javadoc.io/static/co.fs2/fs2-core_3/3.13.0/fs2/concurrent/${name}.html`])),
+  ...[
+    ['scala.Any', scala('scala/Any')],
+    ['scala.CanEqual', scala('scala/CanEqual')],
+    ['scala.Some', scala('scala/Some')],
+    ['scala.None', scala('scala/None$')],
+    ['scala.annotation.targetName', scala('scala/annotation/targetName')],
+    ['scala.collection.immutable.Map', scala('scala/collection/immutable/Map')],
+    ['scala.collection.immutable.Seq', scala('scala/collection/immutable/Seq')],
+    ['scala.collection.immutable.VectorMap', scala('scala/collection/immutable/VectorMap')],
+    ['scala.concurrent.duration.FiniteDuration', scala('scala/concurrent/duration/FiniteDuration')],
+    ['scala.util.matching.Regex', scala('scala/util/matching/Regex')],
+    ...['kernel.Eq', 'kernel.Hash', 'kernel.Order', 'Show'].map((path) => {
+      const name = path.split('.').at(-1)!
+      return [`cats.${name}`, `https://typelevel.org/cats/api/cats/${path.replace('.', '/')}.html`]
+    }),
+    // In Scala prose a `Stream` is FS2's, not the JDK's.
+    ['fs2.Stream', 'https://javadoc.io/static/co.fs2/fs2-core_3/3.13.0/fs2/Stream.html'],
+    // An Ox `Flow` is not `java.util.concurrent.Flow`. javadoc.io gives Ox's Scaladoc no page of its own to link, so
+    // this is the guide.
+    ['ox.flow.Flow', 'https://ox.softwaremill.com/latest/streaming/flows.html'],
+  ].flatMap(([name, href]) => [[name!, href!], [name!.split('.').at(-1)!, href!]]),
 ])
 
 const DOTNET_EXCEPTIONS = [
@@ -296,7 +317,7 @@ export const BUILTINS: Record<string, Record<string, string>> = {
   },
   scala: {
     ...qualifiedScala,
-    String: scala('scala/Predef$'), Boolean: scala('scala/Boolean'),
+    String: scala('scala/Predef$'), Boolean: scala('scala/Boolean'), Byte: scala('scala/Byte'),
     Int: scala('scala/Int'), Long: scala('scala/Long'), Unit: scala('scala/Unit'),
     Option: scala('scala/Option'), Either: scala('scala/util/Either'),
     Vector: scala('scala/collection/immutable/Vector'),
@@ -305,13 +326,15 @@ export const BUILTINS: Record<string, Record<string, string>> = {
     // Predef and the package object bind these bare names to Scala's collections, not java.util's.
     Set: scala('scala/collection/immutable/Set'), SortedSet: scala('scala/collection/immutable/SortedSet'),
     Iterable: scala('scala/collection/Iterable'), Iterator: scala('scala/collection/Iterator'),
-    'scala.concurrent.duration.FiniteDuration': scala('scala/concurrent/duration/FiniteDuration'),
     ExecutionContext: scala('scala/concurrent/ExecutionContext'),
     Using: scalaUsing, 'scala.util.Using': scalaUsing,
     'Using.resource': `${scalaUsing}#resource-fffffb81`,
     'scala.util.Using.resource': `${scalaUsing}#resource-fffffb81`,
     IO: 'https://typelevel.org/cats-effect/api/3.x/cats/effect/IO.html',
     Resource: 'https://typelevel.org/cats-effect/api/3.x/cats/effect/kernel/Resource.html',
+    'Outcome.Canceled': catsEffect('Outcome$$Canceled'),
+    // `F` is what Cats Effect code calls the instance of its effect type.
+    'F.delay': `${catsEffect('Sync')}#delay%5BA%5D(thunk:=%3EA):F%5BA%5D`,
   },
   fsharp: {
     ...dotnetExceptions((namespace) => FSHARP_OPENED.has(namespace)),
@@ -644,12 +667,6 @@ export const CURATED_BEFORE_INVENTORY: ReadonlySet<string> = new Set(['kotlin', 
  * A sentence that names a language the port does not reach (a Python page on Rust's `Vec`) still decides the name.
  */
 export const PLATFORM_REACH: Readonly<Record<string, readonly string[]>> = { kotlin: ['java'], scala: ['java'], clojure: ['java'] }
-
-/**
- * Names the JDK's inventory holds that Kotlin and Scala prose means another library's by. A Scala sentence's "an Ox
- * `Flow`" is not `java.util.concurrent.Flow`, the JDK's interfaces for reactive streams. Reviewed one name at a time.
- */
-export const NOT_THE_JDKS: Readonly<Record<string, ReadonlySet<string>>> = { scala: new Set(['Flow']) }
 
 /** The documentation URL for a language's own type, if this is one. */
 export function builtinHref(port: string, name: string): string | undefined {

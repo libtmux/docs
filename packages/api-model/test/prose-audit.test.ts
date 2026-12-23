@@ -135,7 +135,7 @@ describe('product context in prose', () => {
     }
     expect(href('scala', 'Vector', 'aliases of the Java ones, and return immutable ')).toBe(builtinHref('scala', 'Vector'))
     // The JDK\'s Flow is not the Ox Flow a Scala sentence means; a JDK method a Scala page names is the JDK\'s.
-    expect(href('scala', 'Flow', 'an Ox ')).toBe('unresolved')
+    expect(href('scala', 'Flow', 'an Ox ')).toBe('https://ox.softwaremill.com/latest/streaming/flows.html')
     expect(href('scala', 'Optional.of', 'different from ')).toBe('https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Optional.html#of(T)')
     // A name only the JDK has, in a sentence that says Java, is Java's: the link is credited to Java, where a bare name is read.
     const credited = (port: string, text: string, before: string) => {

@@ -318,6 +318,14 @@ export function notApiReason(text: string, port?: string): string | undefined {
   // `Tmux.Format`, named for its schemas, and the optional `Tmux.Proofs` library: the model gives neither
   // a page, only `Tmux.Format.Schema` and the theorems in their own namespaces.
   if (port === 'lean' && (t === 'Format' || t === 'Tmux.Proofs')) return 'Lean namespace without a page'
+  if (port === 'scala') {
+    if (/^Some\((?:-?\d+L?|true|false)\)$/.test(t)) return 'option value'
+    if (/^F\[.*\]$/.test(t)) return 'effect type'
+    if (t === '_root_.') return 'Scala root package prefix'
+    if (t === 'PascalCase') return 'naming convention'
+  }
+  // The schema that libtmux-jackson writes into a serialized filter.
+  if (t === 'libtmux.filter/1') return 'schema name'
   for (const { why, test } of NOT_API) {
     if (port === 'lisp' && why === 'configuration key' && /^libtmux(?:\.[\w-]+)*:[\w-]+$/.test(t)) continue
     if (test.test(t)) return why

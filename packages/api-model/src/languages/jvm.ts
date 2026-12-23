@@ -119,6 +119,7 @@ export async function extractJvm(port: Language, roots: string[], revision?: str
   const symbols = new Map<string, ApiSymbol>()
   const extensions: ApiSymbol[] = []
   const exports: { parent: string; target: string; names?: string[] }[] = []
+  const packageExports: { namespace: string; target: string; names: Map<string, string> }[] = []
   const files: string[] = []
   const collect = (dir: string) => {
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -210,18 +211,27 @@ export async function extractJvm(port: Language, roots: string[], revision?: str
               const path = childrenOf(node).filter((child) => child.type === 'identifier').map((child) => child.text)
               const wildcard = Boolean(named(node, 'namespace_wildcard'))
               const selectors = named(node, 'namespace_selectors')
-              if (!parent) {
-                // Accept top-level package re-exports without cloning duplicate pages
-                // for symbols already extracted from their defining modules.
-                if (!(((wildcard || selectors) && path.length >= 1) || (!wildcard && !selectors && path.length >= 2))) {
-                  throw new Error(`Unsupported Scala export: ${node.text}`)
-                }
-                continue
-              }
               const resolveTarget = (segments: string[]) => {
                 const [head, ...rest] = segments
                 if (imports.has(head!)) return [imports.get(head!)!, ...rest].join('.')
                 return segments.length === 1 ? `${namespace}.${head}` : segments.join('.')
+              }
+              if (!parent) {
+                // A package re-export adds a name, not a page: the symbol keeps
+                // the page of the module that defines it. `*` stands for every
+                // name the selectors leave out, and `_` hides one.
+                if (wildcard && path.length >= 1) {
+                  packageExports.push({ namespace, target: resolveTarget(path), names: new Map([['*', '*']]) })
+                } else if (selectors && path.length >= 1) {
+                  const names = childrenOf(selectors).map((child): [string, string] =>
+                    [field(child, 'name')?.text ?? child.text, field(child, 'alias')?.text ?? child.text])
+                  packageExports.push({ namespace, target: resolveTarget(path), names: new Map(names) })
+                } else if (!wildcard && !selectors && path.length >= 2) {
+                  packageExports.push({ namespace, target: resolveTarget(path.slice(0, -1)), names: new Map([[path.at(-1)!, path.at(-1)!]]) })
+                } else {
+                  throw new Error(`Unsupported Scala export: ${node.text}`)
+                }
+                continue
               }
               if (wildcard && path.length >= 1) {
                 exports.push({ parent, target: resolveTarget(path) })
@@ -366,6 +376,17 @@ export async function extractJvm(port: Language, roots: string[], revision?: str
         if (extension.kind === 'method') extension.kind = 'function'
       }
       emit(extension)
+    }
+    for (const symbol of symbols.values()) {
+      // A class and its companion share member ids, so an exported member could
+      // be either one's. Only a type takes the exported name.
+      if (!/^(class|trait|enum|typealias|module)$/.test(symbol.kind)) continue
+      const names = packageExports.flatMap(({ namespace, target, names }) => {
+        if (symbol.id !== `${target}.${symbol.name}`) return []
+        const name = names.get(symbol.name) ?? (names.has('*') ? symbol.name : '_')
+        return name === '_' ? [] : [`${namespace}.${name}`]
+      })
+      if (names.length) symbol.exportedAs = names
     }
     return { port, revision, extractor: `@libtmux/api-model (${port} syntax)`, symbols: [...symbols.values()] }
   } finally { parser.delete() }

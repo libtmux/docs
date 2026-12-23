@@ -115,7 +115,8 @@ export function addressOf(url) {
     if (host === 'docs.oracle.com' && !u.pathname.includes('/api/')) return undefined
     if (host === 'www.scala-lang.org' && !u.pathname.includes('/api/')) return undefined
     if (!file || stem === 'index') return undefined
-    const type = stem.replace(/\$$/, '')
+    // Scaladoc 2 names a type nested in an object after both: `Outcome$$Canceled`.
+    const type = stem.replace(/\$$/, '').replaceAll('$$', '.')
     const path = [...dirs.flatMap((dir) => dotted(dir)), ...dotted(type)]
     if (!fragment) return { path, exact: true, fragment: 'none', type }
     // `of(T)` in javadoc, `resource-fffffb81` in scaladoc, `MAX_VALUE` for a field.

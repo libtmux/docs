@@ -38,7 +38,13 @@ export const TYPE_ALIASES = {
  * address spells.
  */
 const NAME_ALIASES = {
-  scala: Object.fromEntries(['Async', 'Deferred', 'Outcome', 'Resource', 'Fiber', 'Ref'].map((type) => [`cats.effect.${type}`, `cats.effect.kernel.${type}`])),
+  scala: {
+    ...Object.fromEntries(['Async', 'Sync', 'Deferred', 'Outcome', 'Resource', 'Fiber', 'Ref'].map((type) => [`cats.effect.${type}`, `cats.effect.kernel.${type}`])),
+    // Cats re-exports its kernel's type classes the same way.
+    ...Object.fromEntries(['Eq', 'Hash', 'Order'].map((type) => [`cats.${type}`, `cats.kernel.${type}`])),
+    // Cats Effect code calls the instance of its effect type `F`.
+    'F.delay': 'cats.effect.kernel.Sync.delay',
+  },
 }
 
 /**
@@ -64,8 +70,9 @@ export const GO_PACKAGES = {
 export const NAME_KINDS = {
   ocaml: { Iarray: 'module', List: 'module', Seq: 'module', Unix: 'module', 'Iarray.t': 'type', 'Seq.t': 'type', 'Seq.filter': 'member' },
   kotlin: { Dispatchers: 'object', NonCancellable: 'object', Unit: 'object' },
-  // `String` in Scala is the alias `Predef` declares, and its page is Predef's.
-  scala: { Using: 'object', String: 'object' },
+  // `String` in Scala is the alias `Predef` declares, and its page is Predef's. `None` is a case object,
+  // and the annotation `targetName` is a class with a lower-case name.
+  scala: { Using: 'object', String: 'object', None: 'object', targetName: 'type', 'Outcome.Canceled': 'type' },
   fsharp: { Seq: 'module', option: 'type', list: 'type', unit: 'type', exn: 'type' },
   cxx: { 'std.chrono': 'module', nullopt: 'member' },
   // The prelude binds a variant of `Option` and `Result` to its own name, and rustdoc documents each under its enum.
@@ -168,10 +175,11 @@ export const BARE_OWNERS = Object.fromEntries(Object.entries({
     'java.util.concurrent': ['CompletionStage'],
   },
   scala: {
-    'cats.effect.kernel': ['Async', 'Deferred', 'Outcome', 'Resource', 'Fiber', 'Ref'],
-    'fs2.concurrent': ['Signal', 'SignallingRef'], 'scala.concurrent': ['ExecutionContext'], 'scala.util': ['Using'], 'cats.effect': ['IO'],
+    'cats.effect.kernel': ['Async', 'Sync', 'Deferred', 'Outcome', 'Resource', 'Fiber', 'Ref'],
+    'fs2.concurrent': ['Signal', 'SignallingRef'], fs2: ['Stream'], 'cats.kernel': ['Eq', 'Hash', 'Order'], cats: ['Show'], 'scala.annotation': ['targetName'], 'scala.concurrent': ['ExecutionContext'], 'scala.util': ['Using'], 'cats.effect': ['IO'],
+    'scala.concurrent.duration': ['FiniteDuration'], 'scala.util.matching': ['Regex'], 'java.nio.file': ['Path'],
     // The Scala port's prose says SortedSet for the immutable one, as it says Set.
-    'scala.collection.immutable': ['SortedSet'],
+    'scala.collection.immutable': ['SortedSet', 'VectorMap'],
   },
   csharp: {
     'System.Text.RegularExpressions': ['RegexMatchTimeoutException'], 'System.Text.Json': ['JsonException'], 'System.Diagnostics': ['ProcessStartInfo'],

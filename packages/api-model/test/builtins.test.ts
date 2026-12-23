@@ -529,6 +529,48 @@ describe('standard types in product signatures', () => {
     expect(new SymbolIndex([], () => '#', 'go').linkType('any')[0].link?.href).toBe('https://pkg.go.dev/builtin#any')
   })
 
+  it('links the standard library and Cats Effect names that Scala guides write bare or qualified', () => {
+    const scala = 'https://www.scala-lang.org/api/3.x/scala/'
+    for (const [name, href] of [
+      ['Regex', `${scala}util/matching/Regex.html`], ['scala.util.matching.Regex', `${scala}util/matching/Regex.html`],
+      ['Any', `${scala}Any.html`], ['Seq', `${scala}collection/immutable/Seq.html`], ['targetName', `${scala}annotation/targetName.html`],
+      ['Hash', 'https://typelevel.org/cats/api/cats/kernel/Hash.html'], ['cats.Show', 'https://typelevel.org/cats/api/cats/Show.html'],
+      ['Map', `${scala}collection/immutable/Map.html`], ['Byte', `${scala}Byte.html`],
+      ['Stream', 'https://javadoc.io/static/co.fs2/fs2-core_3/3.13.0/fs2/Stream.html'],
+      ['scala.collection.immutable.VectorMap', `${scala}collection/immutable/VectorMap.html`],
+      ['FiniteDuration', `${scala}concurrent/duration/FiniteDuration.html`], ['None', `${scala}None$.html`],
+      ['Some', `${scala}Some.html`], ['CanEqual', `${scala}CanEqual.html`],
+      ['Outcome.Canceled', 'https://typelevel.org/cats-effect/api/3.x/cats/effect/kernel/Outcome$$Canceled.html'],
+      ['F.delay', 'https://typelevel.org/cats-effect/api/3.x/cats/effect/kernel/Sync.html#delay%5BA%5D(thunk:=%3EA):F%5BA%5D'],
+      ['ox.flow.Flow', 'https://ox.softwaremill.com/latest/streaming/flows.html'],
+    ] as const) expect(builtinHref('scala', name), name).toBe(href)
+  })
+
+  it('reads the placeholder of a Scala type constructor and the type of a value as syntax', () => {
+    const symbol = (id: string, name: string, kind: 'class' | 'typealias'): ApiSymbol => ({
+      id, name, kind, modifiers: [], signatures: [], imports: { direct: 'io.example' }, source: { file: 'Layout.scala' },
+    })
+    const layout = symbol('io.example.Layout', 'Layout', 'class')
+    const alias = symbol('io.example.effect.Layout', 'Layout', 'typealias')
+    const index = new SymbolIndex([layout, alias], (entry) => `/${entry.id}/`, 'scala')
+    expect(index.linkType('direct.Layout.type', alias)).toEqual([
+      { text: 'direct.Layout', link: expect.objectContaining({ href: '/io.example.Layout/' }) },
+      { text: '.' }, { text: 'type', keyword: true },
+    ])
+    expect(index.linkType('final class Batch[F[_]] extends Any').filter((span) => span.text === '_')).toEqual([{ text: '_', nonReference: true }])
+    expect(index.linkType('def f(b: Boolean = false)').filter((span) => span.keyword).map((span) => span.text)).toEqual(['def', 'false'])
+  })
+
+  it('does not send the name of a Scala receiver to another site', () => {
+    const symbol: ApiSymbol = {
+      id: 'io.example.decode', name: 'decode', kind: 'function', modifiers: [], source: { file: 'Decode.scala' },
+      signatures: [{ raw: 'extension (steps: Iterator[Int]) def decode: Int', params: [], receiver: { name: 'steps', type: 'Iterator[Int]' } }],
+    }
+    const index = new SymbolIndex([symbol], (entry) => `/${entry.id}/`, 'scala')
+    expect(index.resolve('Iterator', 'class', symbol)?.external).toBe(true)
+    expect(index.resolve('steps', 'any', symbol)).toBeUndefined()
+  })
+
   it('keeps inherited object properties out of documentation URLs', () => {
     for (const name of ['toString', 'constructor', '__proto__', 'hasOwnProperty']) {
       expect(builtinHref('scala', name)).toBeUndefined()
