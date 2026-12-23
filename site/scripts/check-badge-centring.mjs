@@ -475,14 +475,16 @@ async function checkPage(page, base, entry, scheme, results) {
     results.counts[group.name] = (results.counts[group.name] ?? 0) + count
   }
   // A folder-tab chip: painted edges cannot find a box whose floor is open, so the word's cap box (its label is trimmed to cap
-  // height) is read against the chip between its borders.
+  // height) is read against the chip between its borders. A chip of two parts stands on the clear border of each part.
   const corner = await page.evaluate(() => [...document.querySelectorAll('.api-corner .api-badge')].filter((chip) => chip.offsetParent).flatMap((chip) => {
     const label = chip.querySelector('.api-leg__wl, .api-badge__label')
     if (!label) return []
     const style = getComputedStyle(chip)
     const box = chip.getBoundingClientRect()
     const word = label.getBoundingClientRect()
-    const centre = (box.top + Number.parseFloat(style.borderTopWidth) + box.bottom - Number.parseFloat(style.borderBottomWidth)) / 2
+    const part = label.closest('.api-leg__w')
+    const floor = Number.parseFloat(style.borderBottomWidth) + (part ? Number.parseFloat(getComputedStyle(part).borderBottomWidth) : 0)
+    const centre = (box.top + Number.parseFloat(style.borderTopWidth) + box.bottom - floor) / 2
     return [{ text: chip.textContent.trim().replace(/\s+/g, ' ').slice(0, 16), offset: (word.top + word.bottom) / 2 - centre }]
   }))
   results.counts['folder-tab chip'] = (results.counts['folder-tab chip'] ?? 0) + corner.length

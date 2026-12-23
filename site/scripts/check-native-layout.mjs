@@ -1,5 +1,6 @@
 import { newCheckContext, newCheckPage } from './browser-context.mjs'
 import assert from 'node:assert/strict'
+import { chromium } from 'playwright'
 
 /** Controls beside a signature may sit this far from the centre of its first line. */
 const LEVEL_TOLERANCE = 1
@@ -63,10 +64,11 @@ export async function checkNativeSignatureGeometry(header) {
     const box = geometry.header
     assert(contained(row, headerContent), 'Native signature row is contained in the padded header')
     assert(near(code.width, rowContent.right - rowContent.left), 'Native signature uses the whole row: the folder tab takes no width')
-    // The card's 1px border sits between the header and the chips' floor.
-    const lift = box.top - controls.bottom
-    assert(lift >= -tolerance && lift <= 1 + tolerance, `Native signature folder tab stands on the card's top edge, not ${lift.toFixed(2)}px above the header`)
-    assert(Math.abs(controls.height - 20) <= 0.5, `Native signature folder tab is a row of native 20px chips, not ${controls.height.toFixed(2)}px high`)
+    // The tab's clear bottom border lies over the card's 1px one, between the header and the chips' floor.
+    const chips = content(controls)
+    assert(near(box.top, controls.bottom), `Native signature folder tab ends at the header, not ${(box.top - controls.bottom).toFixed(2)}px above it`)
+    assert(near(box.top - chips.bottom, 1), `Native signature chips rest on the card's 1px border, not ${(box.top - chips.bottom).toFixed(2)}px above the header`)
+    assert(Math.abs(chips.bottom - chips.top - 20) <= 0.5, `Native signature folder tab is a row of native 20px chips, not ${(chips.bottom - chips.top).toFixed(2)}px high`)
     assert(controls.right <= box.right + tolerance && controls.right >= box.right - box.insets.right - 1 - tolerance,
       'Native signature folder tab ends at the card\'s right padding edge')
     await checkNativeSignatureLines(header)
@@ -257,7 +259,8 @@ export async function checkDeclarationControlAlignment(browser, base, widths = [
  * A declaration's folder tab (record 0082) stands on the card's top edge and meets nothing of the header: no chip's box
  * intersects a text box of the declaration, every chip's floor is on or above the card's top border, the gap above the card
  * leaves the chips clear of the block above, and no chip passes either side of the card, where a tab wider than its card would
- * run. A chip in the row that scrolls (record 0107) counts as far as the row shows it.
+ * run. A chip in the row that scrolls (record 0107) counts as far as the row shows it. Each mark ends on its chip's floor, where
+ * a line of the chip's ground would otherwise show above the card, and its letter stands on the baseline of the chip's word.
  * Text boxes are the line boxes of the header's own text, so a signature that runs long cannot slip past by ending short of a
  * chip. Returns null for a header with no tab.
  */
@@ -295,13 +298,23 @@ export async function checkFolderTab(header, label) {
     const top = Math.min(...chips.map((chip) => chip.top))
     const [border, ground] = [element.parentElement, element].map((box) => document.defaultView.getComputedStyle(box))
     const corner = parseFloat(border.borderTopRightRadius) - parseFloat(border.borderTopWidth) - parseFloat(ground.borderTopRightRadius)
-    return { chips: chips.length, covered, corner, floor: Math.max(...chips.map((chip) => chip.bottom)) - card.top, clearance: above === null ? Infinity : top - above,
+    // A mark whose badge the row does not show is measured all the same: the row clips it sideways only.
+    const marks = [...tab.querySelectorAll('.api-leg__m')].filter((mark) => mark.checkVisibility()).map((mark) => {
+      const [glyph, word] = [mark.querySelector('.api-leg__g'), mark.parentElement.querySelector('.api-leg__wl')]
+      return { text: mark.parentElement.textContent.trim().replace(/\s+/g, ' '), gap: mark.parentElement.getBoundingClientRect().bottom - mark.getBoundingClientRect().bottom,
+        drop: glyph && word?.checkVisibility() ? glyph.getBoundingClientRect().bottom - Number.parseFloat(getComputedStyle(glyph).borderBottomWidth) - word.getBoundingClientRect().bottom : 0 }
+    })
+    return { chips: chips.length, covered, corner, marks, floor: Math.max(...chips.map((chip) => chip.bottom)) - card.top, clearance: above === null ? Infinity : top - above,
       left: Math.min(...chips.map((chip) => chip.left)) - card.left, right: card.right - Math.max(...chips.map((chip) => chip.right)) }
   })
   if (found === null) return null
   const problems = []
-  if (found.floor > 1) problems.push(`its floor is ${found.floor.toFixed(1)}px below the card's top border, not above it`)
-  if (found.floor < -1) problems.push(`it floats ${(-found.floor).toFixed(1)}px above the card, not meeting its border`)
+  if (found.floor > 0.1) problems.push(`its floor is ${found.floor.toFixed(1)}px below the card's top border, not above it`)
+  if (found.floor < -0.1) problems.push(`it floats ${(-found.floor).toFixed(1)}px above the card, not meeting its border`)
+  for (const { text, gap, drop } of found.marks) {
+    if (Math.abs(gap) > 0.1) problems.push(`the mark of "${text}" ${gap > 0 ? 'stops' : 'runs'} ${Math.abs(gap).toFixed(1)}px ${gap > 0 ? 'above' : 'past'} its badge's floor`)
+    if (Math.abs(drop) > 0.1) problems.push(`the letter of "${text}" stands ${Math.abs(drop).toFixed(2)}px ${drop > 0 ? 'below' : 'above'} its word's baseline`)
+  }
   if (found.covered > 0) problems.push(`it covers ${found.covered} text box(es) of the declaration`)
   if (found.clearance < 4) problems.push(`it clears the block above by ${found.clearance.toFixed(1)}px, under 4px`)
   if (found.corner > 0.5) problems.push(`the header's ground runs over the card's rounded corner, ${found.corner.toFixed(1)}px short of its curve`)
@@ -726,6 +739,25 @@ export async function checkFolderTabPages(browser, base, widths = [375, 1280]) {
       }
     }
   }
+  // A scaled display rounds a border's width and not an offset, so a tab held by one parts from the card. The factor a context
+  // emulates rounds neither, so this browser is launched scaled.
+  const scaled = await chromium.launch({ channel: process.env.LIBTMUX_DOCS_BROWSER_CHANNEL, args: ['--force-device-scale-factor=1.75', '--window-size=1280,1000'] })
+  try {
+    const page = await (await newCheckContext(scaled, base, { viewport: null, reducedMotion: 'reduce' })).newPage()
+    page.setDefaultTimeout(process.env.CI ? 20000 : 10000)
+    for (const [name, path] of [FOLDER_TAB_PAGES[0], FOLDER_TAB_PAGES[3]]) {
+      await page.goto(`${base}/${path}`, { waitUntil: 'load' })
+      await page.evaluate(() => document.fonts.ready)
+      const header = page.locator(HEADER).first()
+      const label = `${name} on a 1.75x display`
+      assert.equal(await page.evaluate(() => devicePixelRatio), 1.75, `${label}: the display is scaled`)
+      measured.push({ label, ...await checkFolderTab(header, label) })
+      await foldFault(page, 'a tab an offset holds off the card', '.api-corner { bottom: calc(100% + 1px) !important; border-block-end: 0 !important; }',
+        () => checkFolderTab(header, `${name} fault`), /floats 0\.4px above the card/)
+    }
+  } finally {
+    await scaled.close()
+  }
   // The faults, on a phone-width Go method and an MCP tool.
   const context = await newCheckContext(browser, base, { viewport: { width: 375, height: 1000 }, reducedMotion: 'reduce' })
   const page = await context.newPage()
@@ -739,6 +771,9 @@ export async function checkFolderTabPages(browser, base, widths = [375, 1280]) {
       const check = () => checkFolderTab(header, `${name} fault`)
       // The placement record 0082 replaced: flush in the header's bottom-right corner.
       await foldFault(page, 'the badges back in the header\'s bottom-right corner', '.api-corner { top: auto !important; bottom: 0 !important; right: 0 !important; }', check, /not above it/)
+      await foldFault(page, 'a mark that stops above its badge\'s floor', '.api-corner .api-leg { border-bottom-width: 1px !important; }', check, /stops 1\.0px above its badge's floor/)
+      await foldFault(page, 'a mark that runs onto the card', '.api-corner .api-leg__m { margin-block-end: -2px !important; }', check, /runs 2\.0px past its badge's floor/)
+      await foldFault(page, 'a letter below its word\'s baseline', '.api-corner .api-leg__m > * { border-block-end: 0 !important; }', check, /stands 1\.00px below its word's baseline/)
       await foldFault(page, 'a tab floating above the card', '.api-corner { bottom: calc(100% + 11px) !important; }', check, /floats .* above the card/)
       await foldFault(page, 'a tab over the signature\'s first line', '.api-corner { top: 0 !important; bottom: auto !important; right: auto !important; left: 1rem !important; }', check, /covers \d+ text box/)
       await foldFault(page, 'a square header ground under the card\'s round corner', 'dt.gp-sphinx-api-header { border-radius: 0 !important; }', check, /over the card's rounded corner/)
