@@ -308,8 +308,13 @@ export function notApiReason(text: string, port?: string): string | undefined {
   if (port === 'powershell' && t === 'PSResourceGet') return 'PowerShell module name'
   // A `-Criteria` key: `Name = 'editor'` matches the queried window's name, a property the model gives no page.
   if (port === 'powershell' && t === 'Name') return 'query criterion key'
-  // A Lean core namespace the package builds on; the Lean manual documents it by function, not namespace.
-  if (port === 'lean' && t === 'IO.Process') return 'Lean core namespace'
+  // A Lean core namespace the package builds on, and the timer module it avoids; the Lean manual documents
+  // both by function or type, not by module.
+  if (port === 'lean' && (t === 'IO.Process' || t === 'Std.Async.Timer')) return 'Lean core module or namespace'
+  // What the control guide explains its waits by: the library's own `Tmux.Internal.Gate`, and the C function
+  // under `IO.FS.Handle.read`.
+  if (port === 'lean' && t === 'Gate') return 'internal Lean type'
+  if (port === 'lean' && t === 'std::fread') return 'C function'
   // `Tmux.Format`, named for its schemas, and the optional `Tmux.Proofs` library: the model gives neither
   // a page, only `Tmux.Format.Schema` and the theorems in their own namespaces.
   if (port === 'lean' && (t === 'Format' || t === 'Tmux.Proofs')) return 'Lean namespace without a page'

@@ -722,57 +722,57 @@
     },
     {
       "label": "`Classical.choice`",
-      "url": "https://lean-lang.org/doc/reference/4.36.0/Axioms/#standard-axioms",
+      "url": "https://lean-lang.org/doc/reference/4.37.0/Axioms/#standard-axioms",
       "heading": "8.4. Standard Axioms 🔗"
     },
     {
       "label": "`Prod.mk`",
-      "url": "https://lean-lang.org/doc/reference/4.36.0/Basic-Types/Tuples/#Prod___mk",
+      "url": "https://lean-lang.org/doc/reference/4.37.0/Basic-Types/Tuples/#Prod___mk",
       "heading": "Prod"
     },
     {
       "label": "Lake",
-      "url": "https://lean-lang.org/doc/reference/4.36.0/Build-Tools-and-Distribution/Lake/",
-      "heading": "25.1. Lake 🔗"
+      "url": "https://lean-lang.org/doc/reference/4.37.0/Build-Tools-and-Distribution/Lake/",
+      "heading": "26.1. Lake 🔗"
     },
     {
       "label": "`lake-manifest.json`",
-      "url": "https://lean-lang.org/doc/reference/4.36.0/Build-Tools-and-Distribution/Lake/#--tech-term-manifest",
+      "url": "https://lean-lang.org/doc/reference/4.37.0/Build-Tools-and-Distribution/Lake/#--tech-term-manifest",
       "heading": "#--tech-term-manifest"
     },
     {
       "label": "`lakefile.toml`",
-      "url": "https://lean-lang.org/doc/reference/4.36.0/Build-Tools-and-Distribution/Lake/#--tech-term-package-configuration",
+      "url": "https://lean-lang.org/doc/reference/4.37.0/Build-Tools-and-Distribution/Lake/#--tech-term-package-configuration",
       "heading": "#--tech-term-package-configuration"
     },
     {
       "label": "`lean-toolchain`",
-      "url": "https://lean-lang.org/doc/reference/4.36.0/Build-Tools-and-Distribution/Managing-Toolchains-with-Elan/#--tech-term-toolchain-file",
+      "url": "https://lean-lang.org/doc/reference/4.37.0/Build-Tools-and-Distribution/Managing-Toolchains-with-Elan/#--tech-term-toolchain-file",
       "heading": "#--tech-term-toolchain-file"
     },
     {
       "label": "Lean definitions",
-      "url": "https://lean-lang.org/doc/reference/4.36.0/Definitions/",
+      "url": "https://lean-lang.org/doc/reference/4.37.0/Definitions/",
       "heading": "7. Definitions 🔗"
     },
     {
       "label": "Inductive types",
-      "url": "https://lean-lang.org/doc/reference/4.36.0/The-Type-System/Inductive-Types/",
+      "url": "https://lean-lang.org/doc/reference/4.37.0/The-Type-System/Inductive-Types/",
       "heading": "4.4. Inductive Types 🔗"
     },
     {
       "label": "`propext`",
-      "url": "https://lean-lang.org/doc/reference/4.36.0/The-Type-System/Propositions/#propext",
+      "url": "https://lean-lang.org/doc/reference/4.37.0/The-Type-System/Propositions/#propext",
       "heading": "#propext"
     },
     {
       "label": "`Quot.sound`",
-      "url": "https://lean-lang.org/doc/reference/4.36.0/The-Type-System/Quotients/#Quot___sound",
+      "url": "https://lean-lang.org/doc/reference/4.37.0/The-Type-System/Quotients/#Quot___sound",
       "heading": "#Quot___sound"
     },
     {
       "label": "Lean type classes",
-      "url": "https://lean-lang.org/doc/reference/4.36.0/Type-Classes/",
+      "url": "https://lean-lang.org/doc/reference/4.37.0/Type-Classes/",
       "heading": "10. Type Classes 🔗"
     },
     {

@@ -48,9 +48,11 @@ describe('prose mention index', () => {
       && row.page === '/powershell/latest/workspace/source-guide/')).toBe(true)
     // Perl's guides name a CPAN changelog file, a wire-format identifier and a filter criterion path in code spans; none is API.
     // Elixir's README lists `ProcessIdentity` among the Linux-only runtime; the module is `@moduledoc false`, so it has no page.
+    // Lean's getting-started guide names a standard library type that the 4.37.0 manual has no entry for.
     const notApi: Record<string, Set<string>> = {
       perl: new Set(['Changes', 'libtmux.where/v1', 'pane.where.width.-gte']),
       elixir: new Set(['ProcessIdentity']),
+      lean: new Set(['Std.Time.Millisecond.Offset']),
     }
     expect(mentionIndex.dangling.filter((row) => ['powershell', 'julia', 'elixir', 'perl', 'lean'].includes(row.port)
       && !notApi[row.port]?.has(row.text))).toEqual([])

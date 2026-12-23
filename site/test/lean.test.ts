@@ -76,14 +76,14 @@ describe('Lean installation from Git', () => {
     expect(result.home).toMatchObject({ sourceRevision: other, libraryRevision: other, sourceTree: tree })
     const file = result.home.files.find((f: { name: string }) => f.name === 'lakefile.toml')
     expect(parse(file.code).require).toEqual(parse(installsFor(port, { revision: other })[0]!.code).require)
-    expect(result.page.split(`/blob/${other}/`)).toHaveLength(11)
+    expect(result.page.split(`/blob/${other}/`)).toHaveLength(12)
     expect(leanExamples(next, tree, result.home, result.page)).toEqual(result)
     expect(() => leanExamples(next, tree, { ...home, expectedOutput: 'stale' }, page)).toThrow('Linked.expected')
     expect(() => leanExamples(next, tree, home, page.replace('Examples/First.lean', 'Examples/Typo.lean'))).toThrow('Examples/Typo.lean')
     expect(() => leanExamples(next, tree, home, page.replace('Examples/First.lean', 'Examples/Cancel.lean'))).toThrow(/duplicate/)
   })
 
-  it('binds the clipboard program and all ten executable guide pairs to compiler inputs', () => {
+  it('binds the clipboard program and all eleven executable guide pairs to compiler inputs', () => {
     const home = examples.lean
     expect([home.libraryRevision, home.sourceRevision, guides.source.revision]).toEqual(Array(3).fill(LEAN_REVISION))
     const file = (name: string) => home.files.find((f) => f.name === name)!.code
@@ -99,7 +99,7 @@ describe('Lean installation from Git', () => {
         seen.add(match[1]!)
       }
     }
-    expect(seen.size).toBe(20)
+    expect(seen.size).toBe(22)
   })
 })
 
@@ -121,7 +121,7 @@ describe('Lean reference and guide provenance', () => {
   it('links dependent arguments to earlier binders and builtins to the selected toolchain', () => {
     const send = symbol('Tmux.Command.sendText')
     const spans = index.linkType('String', send)
-    expect(spans[0]?.link?.href).toBe('https://lean-lang.org/doc/reference/4.36.0/Basic-Types/Strings/#String___ofByteArray')
+    expect(spans[0]?.link?.href).toBe('https://lean-lang.org/doc/reference/4.37.0/Basic-Types/Strings/#String___ofByteArray')
     const sig = send.signatures![0]!
     expect(sig.nativeSpans?.find((s) => s.text === 'String')?.href).toBe(spans[0]?.link?.href)
     const dependent = { ...sig, params: [
@@ -175,6 +175,29 @@ describe('Lean tmux command citations', () => {
     expect(usage.symbols['Tmux.Connection.sendKeys'].map((s) => s.command)).toContain('send-keys')
     expect(usage.symbols['Tmux.Connection.snapshot']).toContainEqual(expect.objectContaining({ command: 'list-panes', scope: 'server' }))
     expect(usage.symbols['Tmux.Connection.windowLayout']).toContainEqual(expect.objectContaining({ command: 'list-panes', scope: 'window' }))
+  })
+
+  it('records every public operation, or names it as one with no command of its own', () => {
+    // These send the command their caller supplies, so no command page can name them.
+    const generic = [...['raw', 'rawBatch', 'rawGroup', 'rawUnchecked', 'run'].map((name) => `Connection.${name}`),
+      ...['raw', 'rawUnchecked', 'run'].flatMap((name) => [`Control.${name}`, `TmuxClient.${name}`])]
+    // Methods of the class that Connection and Control implement. Their own versions carry the claims.
+    const implemented = ['captureBytes', 'captureText', 'project', 'snapshot'].map((name) => `TmuxClient.${name}`)
+    // These use a token, a counter, captured rows, the environment or user ID, the queue, or the caller's own probe or action.
+    const local = [...['cancel', 'isCancelled', 'new'].map((name) => `CancelToken.${name}`),
+      ...['clientCount', 'linkRef', 'oneLinkRef', 'onePaneRef', 'oneSessionRef', 'oneWindowRef', 'paneRef', 'resolve', 'sessionRef',
+        'waitFor', 'windowRef'].map((name) => `Connection.${name}`),
+      'Control.nextEvent', 'Control.nextOutput', 'Endpoint.default?', 'Endpoint.fromEnv?', 'Selection.oneIO', 'Selection.oneIO?',
+      ...['ofExcept', 'ofIO', 'run'].map((name) => `TmuxIO.${name}`)]
+    const unrecorded = model.symbols.filter(({ id, signatures: [signature] }) => ['def', 'field'].includes(signature?.leanKind ?? '')
+      && /\b(TmuxIO|BaseIO|IO)\b/.test(signature.returns ?? '') && !Object.hasOwn(usage.symbols, id)).map(({ id }) => id)
+    expect(unrecorded.sort()).toEqual([...generic, ...implemented, ...local].map((name) => `Tmux.${name}`).sort())
+    // Opening a connection probes the daemon, which is not what a reader of run-shell is looking for.
+    const uses = usage.symbols as Record<string, { command: string; incidental?: boolean }[]>
+    for (const name of ['withConnection', 'withConnectionReport', 'withCurrentServer', 'withDefaultServer', 'withPrivateServer', 'withPrivateServerReport']) {
+      expect(uses[`Tmux.${name}`]!.map(({ command, incidental }) => `${command}${incidental ? ' incidental' : ''}`), name)
+        .toEqual([...(name.includes('Private') ? ['new-session'] : []), 'run-shell incidental'])
+    }
   })
 
   it('reads only direct dispatches inside a verified effectful declaration', () => {

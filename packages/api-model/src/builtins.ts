@@ -25,7 +25,7 @@ const rust = (page: string) => `https://doc.rust-lang.org/std/${page}`
 const go = (page: string) => `https://pkg.go.dev/${page}`
 // The manual's Verso.Genre.Manual.doc index assigns the same anchor to
 // a type and its constructors. Follow that index for the pinned toolchain.
-const lean = (page: string) => `https://lean-lang.org/doc/reference/4.36.0/${page}`
+const lean = (page: string) => `https://lean-lang.org/doc/reference/4.37.0/${page}`
 const cpp = (page: string) => `https://en.cppreference.com/cpp/${page}`
 const swift = (page: string) => `https://developer.apple.com/documentation/swift/${page}`
 const mdn = (page: string) =>
@@ -163,6 +163,7 @@ export const BUILTINS: Record<string, Record<string, string>> = {
     'erl_error:format_exception/3': 'https://www.erlang.org/doc/apps/stdlib/erl_error.html#format_exception/3',
   },
   lean: {
+    Applicative: lean('Functors___-Monads-and--do--Notation/#Applicative___mk'),
     Array: lean('Basic-Types/Arrays/#Array___mk'),
     BaseIO: lean('IO/Logical-Model/#BaseIO'),
     Bool: lean('Basic-Types/Booleans/#Bool___false'),
@@ -171,16 +172,26 @@ export const BUILTINS: Record<string, Record<string, string>> = {
     Decidable: lean('Type-Classes/Basic-Classes/#Decidable___intro'),
     EIO: lean('IO/Logical-Model/#EIO'),
     Except: lean('Functors___-Monads-and--do--Notation/Varieties-of-Monads/#Except___error'),
+    False: lean('Basic-Propositions/Truth/#False'),
+    "ForIn'": lean('Functors___-Monads-and--do--Notation/Syntax/#ForIn______mk'),
     Functor: lean('Functors___-Monads-and--do--Notation/#Functor___mk'),
+    GetElem: lean('Type-Classes/Basic-Classes/#GetElem___mk'),
     IO: lean('IO/Logical-Model/#IO'),
     'IO.Ref': lean('IO/Mutable-References/#IO___Ref'),
+    'IO.println': lean('IO/Console-Output/#IO___println'),
+    'IO.sleep': lean('IO/Timing/#IO___sleep'),
     Id: lean('Functors___-Monads-and--do--Notation/Varieties-of-Monads/#Id'),
     Int: lean('Basic-Types/Integers/#Int___ofNat'),
     List: lean('Basic-Types/Linked-Lists/#List___nil'),
+    Monad: lean('Functors___-Monads-and--do--Notation/#Monad___mk'),
+    MonadLift: lean('Functors___-Monads-and--do--Notation/Lifting-Monads/#MonadLift___mk'),
     Nat: lean('Basic-Types/Natural-Numbers/#Nat___zero'),
     Option: lean('Basic-Types/Optional-Values/#Option___none'),
     Prop: lean('The-Type-System/Universes/'),
+    Pure: lean('Functors___-Monads-and--do--Notation/#Pure___mk'),
+    Repr: lean('Interacting-with-Lean/#Repr___mk'),
     Seq: lean('Functors___-Monads-and--do--Notation/#Seq___mk'),
+    'Std.Condvar': lean('IO/Tasks-and-Threads/#Std___Condvar'),
     'Std.Iter': lean('Iterators/Iterator-Definitions/#Std___Iter___mk'),
     String: lean('Basic-Types/Strings/#String___ofByteArray'),
     'System.FilePath': lean('IO/Files___-File-Handles___-and-Streams/#System___FilePath___mk'),

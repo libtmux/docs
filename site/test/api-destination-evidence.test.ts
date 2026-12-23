@@ -594,7 +594,7 @@ describe('the reviewed link table', () => {
   })
 
   it('checks a Verso signature even when its anchor names a constructor', () => {
-    const url = 'https://lean-lang.org/doc/reference/4.36.0/Basic-Types/Arrays/#Array___mk'
+    const url = 'https://lean-lang.org/doc/reference/4.37.0/Basic-Types/Arrays/#Array___mk'
     const entry = '<div class="namedocs" id="Array___mk"><span class="label">structure</span>' +
       '<pre class="signature hl lean block"><a href="Basic-Types/Arrays/#Array___mk" title="Documentation for Array">' +
       '<span>Array.{u}</span></a></pre></div>'
@@ -606,8 +606,25 @@ describe('the reviewed link table', () => {
     ]) expect(pageIdentity(url, readPage(wrong))).toMatchObject({ kind: 'other' })
   })
 
+  it('reads a Lean function that the manual shows as opaque, and no entry under another label', () => {
+    const url = 'https://lean-lang.org/doc/reference/4.37.0/IO/Timing/#IO___sleep'
+    const entry = (label: string) => `<div class="namedocs" id="IO___sleep"><span class="label">${label}</span>` +
+      '<pre class="signature hl lean block"><a href="IO/Timing/#IO___sleep" title="Documentation for IO.sleep">' +
+      '<span>IO.sleep</span></a></pre></div>'
+    expect(pageIdentity(url, readPage(entry('opaque')))).toMatchObject({ via: 'verso', declared: 'opaque', kind: 'member', path: ['IO', 'sleep'] })
+    expect(pageIdentity(url, readPage(entry('tactic')))).toMatchObject({ kind: 'other' })
+  })
+
+  it('reads a Lean type that the manual shows as an inductive proposition', () => {
+    const url = 'https://lean-lang.org/doc/reference/4.37.0/Basic-Propositions/Truth/#False'
+    const entry = '<div class="namedocs" id="False"><span class="label">inductive proposition</span>' +
+      '<pre class="signature hl lean block"><a href="Basic-Propositions/Truth/#False" title="Documentation for False">' +
+      '<span>False</span></a></pre></div>'
+    expect(pageIdentity(url, readPage(entry))).toMatchObject({ via: 'verso', declared: 'inductive proposition', kind: 'type', path: ['False'] })
+  })
+
   it('reads the language of an address from its host and path, and holds a port to the languages it goes to', () => {
-    const lake = 'https://lean-lang.org/doc/reference/4.36.0/Build-Tools-and-Distribution/Lake/'
+    const lake = 'https://lean-lang.org/doc/reference/4.37.0/Build-Tools-and-Distribution/Lake/'
     expect(languageOfUrl(lake)).toBe('lean')
     expect(languageProblem('lean', lake)).toBeUndefined()
     expect(languageProblem('lean', 'https://go.dev/ref/spec')).toMatchObject({ failure: 'language' })

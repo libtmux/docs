@@ -109,7 +109,7 @@ const UTILITY_ANCHORS = {
  */
 export const PAGE_EXCEPTIONS = [
   {
-    tier: 'listed', url: 'https://lean-lang.org/doc/reference/4.36.0/The-Type-System/Universes/',
+    tier: 'listed', url: 'https://lean-lang.org/doc/reference/4.37.0/The-Type-System/Universes/',
     names: ['lean:Type', 'lean:Prop'],
     reason: 'The universe chapter defines Type u and Prop as abbreviations for sorts. Neither has a separate declaration.',
   },

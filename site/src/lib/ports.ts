@@ -893,9 +893,9 @@ const CORE_PORTS: readonly Port[] = [
     installs: [{
       label: 'Lake', target: 'lakefile.toml', lang: 'toml', filename: 'lakefile.toml',
       code: LAKE_REQUIRE,
-      note: 'Append this dependency to lakefile.toml in a Lean 4.36.0 project. Run lake --wfail update and lake build. Import Tmux.Pure for recordings or Tmux for live calls on Linux with stable tmux 3.3a or later.',
+      note: 'Append this dependency to lakefile.toml in a Lean 4.37.0 project. Run lake --wfail update and lake build. Import Tmux.Pure for recordings or Tmux for live calls on Linux or macOS with stable tmux 3.3a or later.',
     }],
-    initProject: { lang: 'console', code: 'lake +leanprover/lean4:v4.36.0 new downstream exe && cd downstream' },
+    initProject: { lang: 'console', code: 'lake +leanprover/lean4:v4.37.0 new downstream exe && cd downstream' },
     installForms: { release: LEAN_GIT_INSTALL, prerelease: LEAN_GIT_INSTALL, git: LEAN_GIT_INSTALL },
     installNote: 'Install the library from Git with Lake. Commit lean-toolchain and lake-manifest.json so another checkout resolves the same compiler and library.',
   },

@@ -321,7 +321,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git -C docs-generator rev-parse HEAD)" = "$EXPORTER"
-          test "$(cat port/lean-toolchain)" = leanprover/lean4:v4.36.0
+          test "$(cat port/lean-toolchain)" = leanprover/lean4:v4.37.0
           cmp port/lean-toolchain docs-generator/lean-toolchain
           {
             echo "LIBTMUX_DOCS_CHECKOUT_LEAN_EXPORTER=$GITHUB_WORKSPACE/docs-generator"

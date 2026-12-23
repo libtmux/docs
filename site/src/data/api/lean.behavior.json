@@ -1,7 +1,7 @@
 {
  "port": "lean",
  "repo": "libtmux/libtmux-lean",
- "revision": "08aa377c34459f5dd146fde3aa7ebd66b4c51ca1",
+ "revision": "6285b47a678fe6dbbae54d72684d10f2a638f1c4",
  "symbols": {
   "Tmux.Connection.applyTo": {
    "behavior": {
@@ -9,14 +9,14 @@
      "text": "Each dependent plan stops at its first failure, independent of the batch policy.",
      "source": {
       "file": "Tmux/Plan.lean",
-      "line": 132
+      "line": 144
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "errors": {
-     "line": 132,
+     "line": 144,
      "text": "step before acting. The stop policy returns only attempted targets. Each dependent plan"
     }
    }
@@ -27,15 +27,33 @@
      "text": "Invalid text raises `Error.decode`.",
      "source": {
       "file": "Tmux/Capture.lean",
-      "line": 128
+      "line": 141
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "errors": {
-     "line": 128,
+     "line": 141,
      "text": "Decode `Connection.captureBytes` as UTF-8. Invalid text raises `Error.decode`."
+    }
+   }
+  },
+  "Tmux.Connection.ensureSession": {
+   "behavior": {
+    "errors": {
+     "text": "Fails with `Error.selection` if multiple sessions share the name or the matching session has no windows or panes.",
+     "source": {
+      "file": "Tmux/Connection.lean",
+      "line": 166
+     },
+     "origin": "doc comment"
+    }
+   },
+   "evidence": {
+    "errors": {
+     "line": 166,
+     "text": "(falling back to its first pane). Fails with `Error.selection` if multiple sessions share the"
     }
    }
   },
@@ -45,14 +63,14 @@
      "text": "On tmux 3.7 and later, a backslash in `name` raises `Error.unsupported` because tmux would store an escaped buffer name.",
      "source": {
       "file": "Tmux/Buffers.lean",
-      "line": 105
+      "line": 106
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "errors": {
-     "line": 105,
+     "line": 106,
      "text": "Hashes in `path` stay literal. On tmux 3.7 and later, a backslash in `name` raises"
     }
    }
@@ -63,14 +81,14 @@
      "text": "See `pasteTextReport` for separate body and cleanup results.",
      "source": {
       "file": "Tmux/Buffers.lean",
-      "line": 99
+      "line": 100
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "cleanup": {
-     "line": 99,
+     "line": 100,
      "text": "See `pasteTextReport` for separate body and cleanup results."
     }
    }
@@ -81,14 +99,14 @@
      "text": "Preserve the paste result and any separate cleanup failure. Empty text raises `Error.invalid` before staging.",
      "source": {
       "file": "Tmux/Buffers.lean",
-      "line": 88
+      "line": 89
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "errors": {
-     "line": 88,
+     "line": 89,
      "text": "Paste a temporary text buffer. Preserve the paste result and any separate"
     }
    }
@@ -99,13 +117,13 @@
      "tmux": "3.7",
      "source": {
       "file": "Tmux/Capture.lean",
-      "line": 183
+      "line": 196
      }
     }
    },
    "evidence": {
     "requires": {
-     "line": 183,
+     "line": 196,
      "text": "collapse. Conflicts or malformed rows invalidate the observation. Requires tmux 3.7."
     }
    }
@@ -116,13 +134,13 @@
      "tmux": "3.8",
      "source": {
       "file": "Tmux/Connection.lean",
-      "line": 26
+      "line": 29
      }
     }
    },
    "evidence": {
     "requires": {
-     "line": 26,
+     "line": 29,
      "text": "core field still requires tmux 3.8. The result alone cannot issue commands."
     }
    }
@@ -133,14 +151,14 @@
      "text": "The stop policy returns a prefix ending at the failed item.",
      "source": {
       "file": "Tmux/Plan.lean",
-      "line": 155
+      "line": 167
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "errors": {
-     "line": 155,
+     "line": 167,
      "text": "status and separate output. The stop policy returns a prefix ending at the failed item."
     }
    }
@@ -151,14 +169,14 @@
      "text": "Connection liveness, socket pinning, server generation checks, bounded output, cancellation, deadlines and `Error.uncertain` post-dispatch error semantics are all still enforced.",
      "source": {
       "file": "Tmux/Operations.lean",
-      "line": 76
+      "line": 85
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "boundedBy": {
-     "line": 76,
+     "line": 85,
      "text": "target daemon. Connection liveness, socket pinning, server generation checks, bounded"
     }
    }
@@ -169,14 +187,14 @@
      "text": "An empty string raises `Error.invalid` before dispatch. On tmux 3.7 and later, a backslash in the name raises `Error.unsupported` because tmux would store a different name.",
      "source": {
       "file": "Tmux/Buffers.lean",
-      "line": 24
+      "line": 25
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "errors": {
-     "line": 24,
+     "line": 25,
      "text": "An empty string raises `Error.invalid` before dispatch. On tmux 3.7 and later,"
     }
    }
@@ -187,14 +205,14 @@
      "text": "A removed pane yields `Error.stale`.",
      "source": {
       "file": "Tmux/Connection.lean",
-      "line": 158
+      "line": 282
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "errors": {
-     "line": 158,
+     "line": 282,
      "text": "to verify the effect after a lost reply. A removed pane yields `Error.stale`."
     }
    }
@@ -205,14 +223,14 @@
      "text": "A conflict can repeat that pass once within the original deadline.",
      "source": {
       "file": "Tmux/Connection.lean",
-      "line": 116
+      "line": 119
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "boundedBy": {
-     "line": 116,
+     "line": 119,
      "text": "A conflict can repeat that pass once within the original deadline."
     }
    }
@@ -223,14 +241,14 @@
      "text": "If the split succeeds, keep the returned `PaneRef` even if the send fails.",
      "source": {
       "file": "Tmux/Plan.lean",
-      "line": 119
+      "line": 131
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "errors": {
-     "line": 119,
+     "line": 131,
      "text": "Split once, then send literal input. If the split succeeds, keep the returned `PaneRef`"
     }
    }
@@ -241,14 +259,14 @@
      "text": "Use `Connection.withControlReport` to inspect shutdown after a command error.",
      "source": {
       "file": "Tmux/Control.lean",
-      "line": 454
+      "line": 732
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "errors": {
-     "line": 454,
+     "line": 732,
      "text": "Use `Connection.withControlReport` to inspect shutdown after a command error."
     }
    }
@@ -259,7 +277,7 @@
      "text": "The setup deadline covers attachment, subscription and the identity barrier.",
      "source": {
       "file": "Tmux/Control.lean",
-      "line": 436
+      "line": 714
      },
      "origin": "doc comment"
     },
@@ -267,18 +285,18 @@
      "text": "A guarded error can leave the client usable and later cause exit status one.",
      "source": {
       "file": "Tmux/Control.lean",
-      "line": 435
+      "line": 713
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "boundedBy": {
-     "line": 436,
+     "line": 714,
      "text": "exit status one. The setup deadline covers attachment, subscription and the identity barrier."
     },
     "errors": {
-     "line": 435,
+     "line": 713,
      "text": "independently of the callback. A guarded error can leave the client usable and later cause"
     }
    }
@@ -289,14 +307,14 @@
      "text": "A new begin inside a block, a mismatched end or an unmatched error invalidates the stream.",
      "source": {
       "file": "Tmux/Control/Protocol.lean",
-      "line": 146
+      "line": 235
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "errors": {
-     "line": 146,
+     "line": 235,
      "text": "Consumes a line without its final LF. A new begin inside a block, a mismatched end or an"
     }
    }
@@ -307,14 +325,14 @@
      "text": "The control parser has different quoting rules from the subprocess argument parser.",
      "source": {
       "file": "Tmux/Control/Protocol.lean",
-      "line": 70
+      "line": 99
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "transport": {
-     "line": 70,
+     "line": 99,
      "text": "Encodes one command as one control line. The control parser has different quoting rules from"
     }
    }
@@ -325,14 +343,14 @@
      "text": "No subprocess is launched.",
      "source": {
       "file": "Tmux/Control.lean",
-      "line": 168
+      "line": 190
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "transport": {
-     "line": 168,
+     "line": 190,
      "text": "Changes outside the attached session need not trigger a read. No subprocess is launched."
     }
    }
@@ -343,13 +361,13 @@
      "tmux": "3.7",
      "source": {
       "file": "Tmux/Control.lean",
-      "line": 410
+      "line": 677
      }
     }
    },
    "evidence": {
     "requires": {
-     "line": 410,
+     "line": 677,
      "text": "A pane that disappears concurrently can make that command a no-op. Requires tmux 3.7 or newer."
     }
    }
@@ -360,14 +378,14 @@
      "text": "Validates all schemas first, requires strictly increasing guard numbers across the four listings and retries once within the budget on `Error.observation`.",
      "source": {
       "file": "Tmux/Control.lean",
-      "line": 158
+      "line": 180
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "errors": {
-     "line": 158,
+     "line": 180,
      "text": "launching any subprocess. Validates all schemas first, requires strictly increasing guard"
     }
    }
@@ -413,28 +431,64 @@
     "errors": {
      "text": "If pinning fails and `ConnectOptions.pinPolicy` is `PinPolicy.require`, no commands are sent to an unpinned replacement.",
      "source": {
-      "file": "Tmux/Internal/Engine.lean",
-      "line": 605
+      "file": "Tmux/Scope.lean",
+      "line": 641
      },
      "origin": "doc comment"
     },
     "transport": {
      "text": "The library removes its temporary socket link when the callback returns and invalidates all issued references.",
      "source": {
-      "file": "Tmux/Internal/Engine.lean",
-      "line": 603
+      "file": "Tmux/Scope.lean",
+      "line": 639
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "errors": {
-     "line": 605,
+     "line": 641,
      "text": "If pinning fails and `ConnectOptions.pinPolicy` is `PinPolicy.require`, no"
     },
     "transport": {
-     "line": 603,
+     "line": 639,
      "text": "Borrow an existing endpoint. The caller owns the daemon. The library removes its"
+    }
+   }
+  },
+  "Tmux.withCurrentServer": {
+   "behavior": {
+    "errors": {
+     "text": "Throws `Error.absent` when `TMUX` is unset or malformed.",
+     "source": {
+      "file": "Tmux/Scope.lean",
+      "line": 691
+     },
+     "origin": "doc comment"
+    }
+   },
+   "evidence": {
+    "errors": {
+     "line": 691,
+     "text": "Opt-in connection to the server named by `TMUX`. Throws `Error.absent` when"
+    }
+   }
+  },
+  "Tmux.withDefaultServer": {
+   "behavior": {
+    "errors": {
+     "text": "Throws `Error.absent` when the default socket path cannot be determined or does not exist.",
+     "source": {
+      "file": "Tmux/Scope.lean",
+      "line": 698
+     },
+     "origin": "doc comment"
+    }
+   },
+   "evidence": {
+    "errors": {
+     "line": 698,
+     "text": "Opt-in connection to tmux's default socket for the current user. Throws `Error.absent`"
     }
    }
   },
@@ -443,27 +497,27 @@
     "boundedBy": {
      "text": "A returned `Snapshot` remains readable, but its references expire at scope exit.",
      "source": {
-      "file": "Tmux/Internal/Engine.lean",
-      "line": 620
+      "file": "Tmux/Scope.lean",
+      "line": 656
      },
      "origin": "doc comment"
     },
     "cleanup": {
      "text": "Use `withPrivateServerReport` when both the callback result and cleanup diagnostics matter.",
      "source": {
-      "file": "Tmux/Internal/Engine.lean",
-      "line": 623
+      "file": "Tmux/Scope.lean",
+      "line": 659
      },
      "origin": "doc comment"
     }
    },
    "evidence": {
     "boundedBy": {
-     "line": 620,
+     "line": 656,
      "text": "and exceptional returns stop the owned child and remove its directory. A returned"
     },
     "cleanup": {
-     "line": 623,
+     "line": 659,
      "text": "Use `withPrivateServerReport` when both the callback result and cleanup diagnostics"
     }
    }
