@@ -18,7 +18,7 @@ Filter captured objects in Kotlin, handle result counts explicitly, and match se
 
 Use an empty directory on Linux with tmux 3.3a or newer, JDK 25, and Gradle 9. Save the project files below, then save any complete program on this page. Each program has its own imports and entry point.
 
-Gradle resolves `libtmux-kotlin` 0.1.4 from Maven Central ([source](https://github.com/libtmux/libtmux-java/tree/18c36e274cf3aba0ddd32e7512341070180c8c53/libtmux-kotlin)).
+Gradle resolves `libtmux-kotlin` 0.1.5 from Maven Central ([source](https://github.com/libtmux/libtmux-java/tree/4ad7f36f896f7af0b1c262bde64ab4f0af181fd3/libtmux-kotlin)).
 
 ```kotlin title="settings.gradle.kts"
 rootProject.name = "connect"
@@ -34,7 +34,7 @@ plugins {
 
 repositories { mavenCentral() }
 dependencies {
-    implementation("io.github.libtmux:libtmux-kotlin:0.1.4")
+    implementation("io.github.libtmux:libtmux-kotlin:0.1.5")
 }
 kotlin {
     jvmToolchain(25)
