@@ -14,10 +14,6 @@ export { withoutMarks }
  * calls from the program's typed tree (the Scala 3 compiler's TASTy: every
  * call whose receiver is a type of the library) and take the value from the
  * name the statement binds; the recorder would not change.
- *
- * `session.newWindow("logs")` drops its result, and a line added after it
- * cannot reach the value, so that step returns the window's name from the
- * call's own argument; the window's id is in tmux's state at the step.
  */
 
 /** The object the marked copy links in; it runs `LIBTMUX_DOCS_MARK` and stops the program if that fails. */
@@ -68,9 +64,9 @@ object DocsMark {
 `
 
 /** A session, window or pane as a recording stores it, from the variable the statement binds. */
-const SESSION = 'Map("id" -> session.asJava.id().value(), "name" -> session.name)'
-const WINDOW = (name) => `Map("id" -> ${name}.id.value(), "index" -> ${name}.index.value(), "name" -> ${name}.name)`
-const PANE = (name) => `Map("id" -> ${name}.id.value())`
+const SESSION = 'Map("id" -> session.id.value, "name" -> session.name)'
+const WINDOW = (name) => `Map("id" -> ${name}.id.value, "index" -> ${name}.index.value, "name" -> ${name}.name)`
+const PANE = (name) => `Map("id" -> ${name}.id.value)`
 
 export const RECIPES = {
   'typed-graph': jvmRecipe({
@@ -79,9 +75,9 @@ export const RECIPES = {
     mainClass: 'Main',
     modules: ['libtmux', 'libtmux-scala'],
     helpers: [{ file: 'src/main/scala/DocsMark.scala', source: SCALA_HELPER }],
-    version: '0.1.4',
+    version: '0.1.5',
     steps: [
-      { id: 'open', label: 'Server.open', anchor: 'Server.open(', type: 'Server', value: 'Map("endpoint" -> "named socket", "configFile" -> config.configFile().get().toString)' },
+      { id: 'open', label: 'Server.open', anchor: 'Server.open(', type: 'Server', value: 'Map("endpoint" -> "named socket", "configFile" -> config.configFile.get.toString)' },
       { id: 'new-session', label: 'Server.newSession', anchor: 'server.newSession(', type: 'Session', value: SESSION },
       { id: 'active-window', label: 'Session.activeWindow', anchor: 'session.activeWindow', type: 'Window', value: WINDOW('active') },
       { id: 'rename', label: 'Window.rename', anchor: 'active.rename(', type: 'Window', value: WINDOW('editor') },
@@ -92,8 +88,8 @@ export const RECIPES = {
       { id: 'await-text', label: 'Pane.awaitText', anchor: 'right.awaitText(', type: 'TextOutcome', value: 'seen' },
       { id: 'select-pane', label: 'Pane.select', anchor: 'right.select(', type: 'Unit', value: 'null' },
       { id: 'select-window', label: 'Window.select', anchor: 'logs.select(', type: 'Unit', value: 'null' },
-      { id: 'snapshot', label: 'Server.snapshot', anchor: 'server.snapshot(', type: 'ServerSnapshot', value: 'Map("sessions" -> snapshot.sessions().size(), "windows" -> snapshot.windows().size(), "panes" -> snapshot.panes().size())' },
-      { id: 'snapshot-sessions', label: 'ServerSnapshot.sessions', anchor: 'snapshot.sessions(', type: 'Buffer[SessionState]', value: 'sessions.map(found => Map("id" -> found.id().value(), "name" -> found.name()))' },
+      { id: 'snapshot', label: 'Server.snapshot', anchor: 'server.snapshot(', type: 'ServerSnapshot', value: 'Map("sessions" -> snapshot.sessions.size, "windows" -> snapshot.windows.size, "panes" -> snapshot.panes.size)' },
+      { id: 'snapshot-sessions', label: 'ServerSnapshot.sessions', anchor: 'snapshot.sessions', type: 'Vector[SessionState]', value: 'sessions.map(found => Map("id" -> found.id.value, "name" -> found.name))' },
       { id: 'pane-window', label: 'Pane.window', anchor: 'right.window', type: 'Window', value: WINDOW('window') },
       { id: 'window-session', label: 'Window.session', anchor: 'window.session', type: 'Session', value: SESSION.replace(/\bsession\b/g, 'owner') },
       { id: 'kill', label: 'Server.killServer', anchor: 'server.killServer(', type: 'Unit', value: 'null' },
