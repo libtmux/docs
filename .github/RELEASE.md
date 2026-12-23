@@ -169,6 +169,14 @@ For each port, in this order, which follows `scripts/build-site.sh`:
    test fixture only after checking that the file, line and quoted text
    exist at the new revision.
 
+Then move the port's owned pages to the release. This repository writes them,
+under `site/src/content/docs/ports/<port>/`, and writes the workspace pages
+that ports share, under `site/src/content/_workspace-shared/`. Move their
+install commands, build files, source links and the versions their prose
+names. Run each complete program again on the release, on the oldest and
+newest tmux the port supports, and record each run in its row in the
+`site/test/fixtures/*-examples.json` file that holds it.
+
 Each port's refresh is independent, so ports can be refreshed in parallel on
 separate branches. Keep each port's tmux evidence edits next to its existing
 entries so the branches merge cleanly.
@@ -214,6 +222,35 @@ Read its diff. A package that
 unpublished keeps its previous entry until the inventory changes. Tests that
 compare a page with a release should read it from `registry.json` rather
 than repeat a version.
+
+Then list the owned and shared pages that still pin another release:
+
+```console
+$ pnpm --filter @libtmux/site exec vitest run test/owned-page-releases.test.ts
+```
+
+`FORMS` in that test holds each way of writing a pin that it reads, with
+examples below it. Add a form when a page writes a pin another way. Move each
+page the test names. List a pin in `KEPT`, with the reason, only when it
+cannot move yet or is true of the older release, as in "On Python 3.10, uv
+installs tmuxp 1.76.0".
+
+The test does not read these, so search for the old version and the old commit
+as well:
+
+- a version without its package's name next to it, as in "the 0.1.1 release";
+- a link to a commit of the port's own repository;
+- a package that `port-inventory.ts` does not list for that port, such as
+  tmuxp on the other ports' workspace pages;
+- a way of writing a pin that `FORMS` does not have yet;
+- a port with neither a version nor a final release tag in `registry.json`:
+  Julia, Haskell, Lean, Common Lisp and OCaml.
+
+```console
+$ git grep -nF -e <old-version> -e <old-commit> -- \
+    site/src/content/docs/ports/<port> \
+    site/src/content/_workspace-shared
+```
 
 ## Check and merge
 
