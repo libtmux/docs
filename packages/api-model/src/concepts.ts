@@ -961,11 +961,11 @@ export const CONCEPTS: Record<string, Concept> = {
       go: 'tmux.Window.Hooks',
       java: 'io.github.libtmux.Window.Window.hooks',
       csharp: 'LibTmux.Window.Hooks',
-      swift: 'Server.hooks(_:)',
     },
     absent: {
       rs: 'no whole-table read; `Window.hook` reads one',
       cxx: 'no equivalent on `Window`',
+      swift: 'no window scope in `HookScope`',
     },
   },
   'pane-hooks': {
@@ -976,11 +976,11 @@ export const CONCEPTS: Record<string, Concept> = {
       go: 'tmux.Pane.Hooks',
       java: 'io.github.libtmux.Pane.Pane.hooks',
       csharp: 'LibTmux.Pane.Hooks',
-      swift: 'Server.hooks(_:)',
     },
     absent: {
       rs: 'no whole-table read; `Pane.hook` reads one',
       cxx: 'no equivalent on `Pane`',
+      swift: 'no pane scope in `HookScope`',
     },
   },
   'set-server-hook': {
@@ -1020,12 +1020,12 @@ export const CONCEPTS: Record<string, Concept> = {
       ts: 'window.Window.setHook',
       rs: 'window.Window.set_hook',
       go: 'tmux.Window.SetHook',
-      swift: 'Server.setHook(_:to:at:in:)',
     },
     absent: {
       java: 'reached through `Window.hooks`, whose `Hooks` carries the write',
       csharp: 'reached through `Window.Hooks`, whose `TmuxHooks` carries the write',
       cxx: 'no equivalent on `Window`',
+      swift: 'no window scope in `HookScope`',
     },
   },
   'set-pane-hook': {
@@ -1035,12 +1035,12 @@ export const CONCEPTS: Record<string, Concept> = {
       ts: 'pane.Pane.setHook',
       rs: 'pane.Pane.set_hook',
       go: 'tmux.Pane.SetHook',
-      swift: 'Server.setHook(_:to:at:in:)',
     },
     absent: {
       java: 'reached through `Pane.hooks`, whose `Hooks` carries the write',
       csharp: 'reached through `Pane.Hooks`, whose `TmuxHooks` carries the write',
       cxx: 'no equivalent on `Pane`',
+      swift: 'no pane scope in `HookScope`',
     },
   },
   'unset-server-hook': {
@@ -1080,12 +1080,12 @@ export const CONCEPTS: Record<string, Concept> = {
       ts: 'window.Window.unsetHook',
       rs: 'window.Window.unset_hook',
       go: 'tmux.Window.UnsetHook',
-      swift: 'Server.unsetHook(_:in:)',
     },
     absent: {
       java: 'reached through `Window.hooks`, whose `Hooks` carries the write',
       csharp: 'reached through `Window.Hooks`, whose `TmuxHooks` carries the write',
       cxx: 'no equivalent on `Window`',
+      swift: 'no window scope in `HookScope`',
     },
   },
   'unset-pane-hook': {
@@ -1095,12 +1095,12 @@ export const CONCEPTS: Record<string, Concept> = {
       ts: 'pane.Pane.unsetHook',
       rs: 'pane.Pane.unset_hook',
       go: 'tmux.Pane.UnsetHook',
-      swift: 'Server.unsetHook(_:in:)',
     },
     absent: {
       java: 'reached through `Pane.hooks`, whose `Hooks` carries the write',
       csharp: 'reached through `Pane.Hooks`, whose `TmuxHooks` carries the write',
       cxx: 'no equivalent on `Pane`',
+      swift: 'no pane scope in `HookScope`',
     },
   },
   'set-session-hooks': {
@@ -1153,7 +1153,6 @@ export const CONCEPTS: Record<string, Concept> = {
     symbols: {
       py: 'libtmux.Window.run_hook',
       go: 'tmux.Window.RunHook',
-      swift: 'Server.runHook(_:in:)',
     },
     absent: {
       ts: 'no equivalent on `Window`',
@@ -1161,6 +1160,7 @@ export const CONCEPTS: Record<string, Concept> = {
       java: 'no equivalent on `Window`',
       csharp: 'no equivalent on `Window`',
       cxx: 'no equivalent on `Window`',
+      swift: 'no window scope in `HookScope`',
     },
   },
   'run-pane-hook': {
@@ -1168,7 +1168,6 @@ export const CONCEPTS: Record<string, Concept> = {
     symbols: {
       py: 'libtmux.Pane.run_hook',
       go: 'tmux.Pane.RunHook',
-      swift: 'Server.runHook(_:in:)',
     },
     absent: {
       ts: 'no equivalent on `Pane`',
@@ -1176,6 +1175,7 @@ export const CONCEPTS: Record<string, Concept> = {
       java: 'no equivalent on `Pane`',
       csharp: 'no equivalent on `Pane`',
       cxx: 'no equivalent on `Pane`',
+      swift: 'no pane scope in `HookScope`',
     },
   },
   'server-environment': {
