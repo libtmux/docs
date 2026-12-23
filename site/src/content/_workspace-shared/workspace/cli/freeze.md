@@ -38,7 +38,7 @@ file; declining a confirmation can return without saving.
 Inspect the captured commands and paths before following [export and
 reload](../../guides/export-session/).
 
-[Command source](https://github.com/tmux-python/tmuxp/blob/618b398acc05506d3c682906c36cdeb29dcfa1ff/src/tmuxp/cli/freeze.py).
+[Command source](https://github.com/tmux-python/tmuxp/blob/v1.84.0/src/tmuxp/cli/freeze.py).
 <!-- /port -->
 
 <!-- port:ts,rs,go,java,csharp,cxx,swift -->

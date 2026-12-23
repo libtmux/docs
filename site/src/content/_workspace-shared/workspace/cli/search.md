@@ -35,7 +35,7 @@ including with `--json`. With no query, machine search can print human help and
 return normally. An invalid regular expression can also produce no machine
 output. Account for these outcomes before parsing stdout as JSON.
 
-[Command source](https://github.com/tmux-python/tmuxp/blob/618b398acc05506d3c682906c36cdeb29dcfa1ff/src/tmuxp/cli/search.py).
+[Command source](https://github.com/tmux-python/tmuxp/blob/v1.84.0/src/tmuxp/cli/search.py).
 <!-- /port -->
 
 <!-- port:ts,rs,go,java,csharp,cxx,swift -->

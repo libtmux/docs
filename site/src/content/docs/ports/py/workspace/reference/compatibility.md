@@ -10,10 +10,10 @@ sidebar:
 tableOfContents: true
 ---
 
-These pages document tmuxp 1.74.0 at the source revision linked below. Install
-tmuxp in its own Python environment and let its dependency resolver select a
-compatible libtmux release. The walkthroughs use Python 3.10 or newer and
+These pages document tmuxp 1.84.0, which requires Python 3.11 or newer and
 tmux 3.3a or newer; see [tmux support](../../../../../tmux/guides/tmux-support/).
+Install tmuxp in its own Python environment and let its dependency resolver
+select a compatible libtmux release.
 
 On Python 3.10, uv installs tmuxp 1.76.0 with `libtmux` 0.62.0, which also
 supports tmux 3.2a.
@@ -41,4 +41,4 @@ reloading. Gallery examples may require their named applications or plugins.
 Use [builder internals](../../internals/) for programmatic construction and
 extension development.
 
-[Command source](https://github.com/tmux-python/tmuxp/blob/618b398acc05506d3c682906c36cdeb29dcfa1ff/src/tmuxp/cli/__init__.py).
+[Command source](https://github.com/tmux-python/tmuxp/blob/v1.84.0/src/tmuxp/cli/__init__.py).

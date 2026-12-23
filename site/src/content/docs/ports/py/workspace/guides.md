@@ -76,4 +76,4 @@ The upstream [load reference](https://tmuxp.git-pull.com/cli/load/) covers
 append, session-name, socket, and attachment options. The
 [freeze reference](https://tmuxp.git-pull.com/cli/freeze/) covers output choices.
 
-[Workspace source](https://github.com/tmux-python/tmuxp/blob/618b398acc05506d3c682906c36cdeb29dcfa1ff/examples/2-pane-vertical.yaml); [CLI option definitions](https://github.com/tmux-python/tmuxp/blob/618b398acc05506d3c682906c36cdeb29dcfa1ff/src/tmuxp/cli/load.py).
+[Workspace source](https://github.com/tmux-python/tmuxp/blob/v1.84.0/examples/2-pane-vertical.yaml); [CLI option definitions](https://github.com/tmux-python/tmuxp/blob/v1.84.0/src/tmuxp/cli/load.py).

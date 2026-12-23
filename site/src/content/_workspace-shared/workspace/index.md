@@ -63,7 +63,7 @@ Install tmuxp separately from the core libtmux package. Its dependency resolver
 selects a compatible libtmux release. [Workspace internals](./internals/)
 describe the builder and Python extension APIs.
 
-[Quickstart source](https://github.com/tmux-python/tmuxp/blob/618b398acc05506d3c682906c36cdeb29dcfa1ff/docs/quickstart.md).
+[Quickstart source](https://github.com/tmux-python/tmuxp/blob/v1.84.0/docs/quickstart.md).
 <!-- /port -->
 
 <!-- port:ts,rs,go,java,csharp,cxx,swift -->

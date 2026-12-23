@@ -53,7 +53,7 @@ The [freeze reference](../../cli/freeze/) explains prompts and overwrite
 behavior. [convert](../../cli/convert/) changes document representation without
 validating whether a workspace can be loaded.
 
-[tmuxp reference source](https://github.com/tmux-python/tmuxp/blob/618b398acc05506d3c682906c36cdeb29dcfa1ff/src/tmuxp/cli/__init__.py).
+[tmuxp reference source](https://github.com/tmux-python/tmuxp/blob/v1.84.0/src/tmuxp/cli/__init__.py).
 <!-- /port -->
 
 <!-- port:ts,rs,go,java,csharp,cxx,swift -->

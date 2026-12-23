@@ -22,7 +22,7 @@ file.
 
 ## 2-pane-synchronized
 Pinned Python reference fixture. This docs run did not execute its full application environment.
-[YAML source](https://github.com/tmux-python/tmuxp/blob/618b398acc05506d3c682906c36cdeb29dcfa1ff/examples/2-pane-synchronized.yaml); [JSON source](https://github.com/tmux-python/tmuxp/blob/618b398acc05506d3c682906c36cdeb29dcfa1ff/examples/2-pane-synchronized.json).
+[YAML source](https://github.com/tmux-python/tmuxp/blob/v1.84.0/examples/2-pane-synchronized.yaml); [JSON source](https://github.com/tmux-python/tmuxp/blob/v1.84.0/examples/2-pane-synchronized.json).
 
 ```yaml
 session_name: 2-pane-synchronized
@@ -39,7 +39,7 @@ windows:
 
 Pinned Python reference fixture. This docs run did not execute its full application environment.
 
-[YAML source](https://github.com/tmux-python/tmuxp/blob/618b398acc05506d3c682906c36cdeb29dcfa1ff/examples/2-pane-vertical.yaml); [JSON source](https://github.com/tmux-python/tmuxp/blob/618b398acc05506d3c682906c36cdeb29dcfa1ff/examples/2-pane-vertical.json).
+[YAML source](https://github.com/tmux-python/tmuxp/blob/v1.84.0/examples/2-pane-vertical.yaml); [JSON source](https://github.com/tmux-python/tmuxp/blob/v1.84.0/examples/2-pane-vertical.json).
 
 ```yaml
 session_name: 2-pane-vertical
@@ -52,7 +52,7 @@ windows:
 
 ## 3-pane
 Pinned Python reference fixture. This docs run did not execute its full application environment.
-[YAML source](https://github.com/tmux-python/tmuxp/blob/618b398acc05506d3c682906c36cdeb29dcfa1ff/examples/3-pane.yaml); [JSON source](https://github.com/tmux-python/tmuxp/blob/618b398acc05506d3c682906c36cdeb29dcfa1ff/examples/3-pane.json).
+[YAML source](https://github.com/tmux-python/tmuxp/blob/v1.84.0/examples/3-pane.yaml); [JSON source](https://github.com/tmux-python/tmuxp/blob/v1.84.0/examples/3-pane.json).
 
 ```yaml
 session_name: 3-panes
@@ -73,7 +73,7 @@ windows:
 
 Pinned Python reference fixture. This docs run did not execute its full application environment.
 
-[YAML source](https://github.com/tmux-python/tmuxp/blob/618b398acc05506d3c682906c36cdeb29dcfa1ff/examples/4-pane.yaml); [JSON source](https://github.com/tmux-python/tmuxp/blob/618b398acc05506d3c682906c36cdeb29dcfa1ff/examples/4-pane.json).
+[YAML source](https://github.com/tmux-python/tmuxp/blob/v1.84.0/examples/4-pane.yaml); [JSON source](https://github.com/tmux-python/tmuxp/blob/v1.84.0/examples/4-pane.json).
 
 ```yaml
 session_name: 4-pane-split
@@ -93,7 +93,7 @@ windows:
 
 ## blank-panes
 Pinned Python reference fixture. This docs run did not execute its full application environment.
-[YAML source](https://github.com/tmux-python/tmuxp/blob/618b398acc05506d3c682906c36cdeb29dcfa1ff/examples/blank-panes.yaml); [JSON source](https://github.com/tmux-python/tmuxp/blob/618b398acc05506d3c682906c36cdeb29dcfa1ff/examples/blank-panes.json).
+[YAML source](https://github.com/tmux-python/tmuxp/blob/v1.84.0/examples/blank-panes.yaml); [JSON source](https://github.com/tmux-python/tmuxp/blob/v1.84.0/examples/blank-panes.json).
 
 ```yaml
 session_name: Blank pane test
@@ -129,7 +129,7 @@ windows:
 
 Pinned Python reference fixture. This docs run did not execute its full application environment.
 
-[YAML source](https://github.com/tmux-python/tmuxp/blob/618b398acc05506d3c682906c36cdeb29dcfa1ff/examples/env-variables.yaml); [JSON source](https://github.com/tmux-python/tmuxp/blob/618b398acc05506d3c682906c36cdeb29dcfa1ff/examples/env-variables.json).
+[YAML source](https://github.com/tmux-python/tmuxp/blob/v1.84.0/examples/env-variables.yaml); [JSON source](https://github.com/tmux-python/tmuxp/blob/v1.84.0/examples/env-variables.json).
 
 ```yaml
 start_directory: "${PWD}/test"
@@ -153,7 +153,7 @@ windows:
 
 ## focus-window-and-panes
 Pinned Python reference fixture. This docs run did not execute its full application environment.
-[YAML source](https://github.com/tmux-python/tmuxp/blob/618b398acc05506d3c682906c36cdeb29dcfa1ff/examples/focus-window-and-panes.yaml); [JSON source](https://github.com/tmux-python/tmuxp/blob/618b398acc05506d3c682906c36cdeb29dcfa1ff/examples/focus-window-and-panes.json).
+[YAML source](https://github.com/tmux-python/tmuxp/blob/v1.84.0/examples/focus-window-and-panes.yaml); [JSON source](https://github.com/tmux-python/tmuxp/blob/v1.84.0/examples/focus-window-and-panes.json).
 
 ```yaml
 session_name: focus
@@ -182,7 +182,7 @@ windows:
 
 Pinned Python reference fixture. This docs run did not execute its full application environment.
 
-[YAML source](https://github.com/tmux-python/tmuxp/blob/618b398acc05506d3c682906c36cdeb29dcfa1ff/examples/main-pane-height-percentage.yaml); [JSON source](https://github.com/tmux-python/tmuxp/blob/618b398acc05506d3c682906c36cdeb29dcfa1ff/examples/main-pane-height-percentage.json).
+[YAML source](https://github.com/tmux-python/tmuxp/blob/v1.84.0/examples/main-pane-height-percentage.yaml); [JSON source](https://github.com/tmux-python/tmuxp/blob/v1.84.0/examples/main-pane-height-percentage.json).
 
 ```yaml
 session_name: main-pane-height
@@ -204,7 +204,7 @@ windows:
 
 ## main-pane-height
 Pinned Python reference fixture. This docs run did not execute its full application environment.
-[YAML source](https://github.com/tmux-python/tmuxp/blob/618b398acc05506d3c682906c36cdeb29dcfa1ff/examples/main-pane-height.yaml); [JSON source](https://github.com/tmux-python/tmuxp/blob/618b398acc05506d3c682906c36cdeb29dcfa1ff/examples/main-pane-height.json).
+[YAML source](https://github.com/tmux-python/tmuxp/blob/v1.84.0/examples/main-pane-height.yaml); [JSON source](https://github.com/tmux-python/tmuxp/blob/v1.84.0/examples/main-pane-height.json).
 
 ```yaml
 session_name: main-pane-height
@@ -228,7 +228,7 @@ windows:
 
 Pinned Python reference fixture. This docs run did not execute its full application environment.
 
-[YAML source](https://github.com/tmux-python/tmuxp/blob/618b398acc05506d3c682906c36cdeb29dcfa1ff/examples/minimal.yaml).
+[YAML source](https://github.com/tmux-python/tmuxp/blob/v1.84.0/examples/minimal.yaml).
 
 ```yaml
 session_name: My tmux session
@@ -239,7 +239,7 @@ windows:
 
 ## options
 Pinned Python reference fixture. This docs run did not execute its full application environment.
-[YAML source](https://github.com/tmux-python/tmuxp/blob/618b398acc05506d3c682906c36cdeb29dcfa1ff/examples/options.yaml); [JSON source](https://github.com/tmux-python/tmuxp/blob/618b398acc05506d3c682906c36cdeb29dcfa1ff/examples/options.json).
+[YAML source](https://github.com/tmux-python/tmuxp/blob/v1.84.0/examples/options.yaml); [JSON source](https://github.com/tmux-python/tmuxp/blob/v1.84.0/examples/options.json).
 
 ```yaml
 session_name: test window options
@@ -265,7 +265,7 @@ windows:
 
 ## pane-shell
 Pinned Python reference fixture. This docs run did not execute its full application environment.
-[YAML source](https://github.com/tmux-python/tmuxp/blob/618b398acc05506d3c682906c36cdeb29dcfa1ff/examples/pane-shell.yaml); [JSON source](https://github.com/tmux-python/tmuxp/blob/618b398acc05506d3c682906c36cdeb29dcfa1ff/examples/pane-shell.json).
+[YAML source](https://github.com/tmux-python/tmuxp/blob/v1.84.0/examples/pane-shell.yaml); [JSON source](https://github.com/tmux-python/tmuxp/blob/v1.84.0/examples/pane-shell.json).
 
 ```yaml
 session_name: Pane shell example
@@ -296,7 +296,7 @@ windows:
 
 Pinned Python reference fixture. This docs run did not execute its full application environment.
 
-[YAML source](https://github.com/tmux-python/tmuxp/blob/618b398acc05506d3c682906c36cdeb29dcfa1ff/examples/plugin-system.yaml); [JSON source](https://github.com/tmux-python/tmuxp/blob/618b398acc05506d3c682906c36cdeb29dcfa1ff/examples/plugin-system.json).
+[YAML source](https://github.com/tmux-python/tmuxp/blob/v1.84.0/examples/plugin-system.yaml); [JSON source](https://github.com/tmux-python/tmuxp/blob/v1.84.0/examples/plugin-system.json).
 
 ```yaml
 session_name: plugin-system
@@ -316,7 +316,7 @@ windows:
 
 ## session-environment
 Pinned Python reference fixture. This docs run did not execute its full application environment.
-[YAML source](https://github.com/tmux-python/tmuxp/blob/618b398acc05506d3c682906c36cdeb29dcfa1ff/examples/session-environment.yaml); [JSON source](https://github.com/tmux-python/tmuxp/blob/618b398acc05506d3c682906c36cdeb29dcfa1ff/examples/session-environment.json).
+[YAML source](https://github.com/tmux-python/tmuxp/blob/v1.84.0/examples/session-environment.yaml); [JSON source](https://github.com/tmux-python/tmuxp/blob/v1.84.0/examples/session-environment.json).
 
 ```yaml
 session_name: Environment variables test
@@ -344,7 +344,7 @@ windows:
 
 Pinned Python reference fixture. This docs run did not execute its full application environment.
 
-[YAML source](https://github.com/tmux-python/tmuxp/blob/618b398acc05506d3c682906c36cdeb29dcfa1ff/examples/shorthands.yaml); [JSON source](https://github.com/tmux-python/tmuxp/blob/618b398acc05506d3c682906c36cdeb29dcfa1ff/examples/shorthands.json).
+[YAML source](https://github.com/tmux-python/tmuxp/blob/v1.84.0/examples/shorthands.yaml); [JSON source](https://github.com/tmux-python/tmuxp/blob/v1.84.0/examples/shorthands.json).
 
 ```yaml
 session_name: shorthands
@@ -360,7 +360,7 @@ windows:
 
 ## skip-send-pane-level
 Pinned Python reference fixture. This docs run did not execute its full application environment.
-[YAML source](https://github.com/tmux-python/tmuxp/blob/618b398acc05506d3c682906c36cdeb29dcfa1ff/examples/skip-send-pane-level.yaml); [JSON source](https://github.com/tmux-python/tmuxp/blob/618b398acc05506d3c682906c36cdeb29dcfa1ff/examples/skip-send-pane-level.json).
+[YAML source](https://github.com/tmux-python/tmuxp/blob/v1.84.0/examples/skip-send-pane-level.yaml); [JSON source](https://github.com/tmux-python/tmuxp/blob/v1.84.0/examples/skip-send-pane-level.json).
 
 ```yaml
 session_name: Skip command execution (pane-level)
@@ -378,7 +378,7 @@ windows:
 
 Pinned Python reference fixture. This docs run did not execute its full application environment.
 
-[YAML source](https://github.com/tmux-python/tmuxp/blob/618b398acc05506d3c682906c36cdeb29dcfa1ff/examples/skip-send.yaml); [JSON source](https://github.com/tmux-python/tmuxp/blob/618b398acc05506d3c682906c36cdeb29dcfa1ff/examples/skip-send.json).
+[YAML source](https://github.com/tmux-python/tmuxp/blob/v1.84.0/examples/skip-send.yaml); [JSON source](https://github.com/tmux-python/tmuxp/blob/v1.84.0/examples/skip-send.json).
 
 ```yaml
 session_name: Skip command execution (command-level)
@@ -394,7 +394,7 @@ windows:
 
 ## sleep-pane-level
 Pinned Python reference fixture. This docs run did not execute its full application environment.
-[YAML source](https://github.com/tmux-python/tmuxp/blob/618b398acc05506d3c682906c36cdeb29dcfa1ff/examples/sleep-pane-level.yaml); [JSON source](https://github.com/tmux-python/tmuxp/blob/618b398acc05506d3c682906c36cdeb29dcfa1ff/examples/sleep-pane-level.json).
+[YAML source](https://github.com/tmux-python/tmuxp/blob/v1.84.0/examples/sleep-pane-level.yaml); [JSON source](https://github.com/tmux-python/tmuxp/blob/v1.84.0/examples/sleep-pane-level.json).
 
 ```yaml
 session_name: Pause / skip command execution (pane-level)
@@ -414,7 +414,7 @@ windows:
 
 Pinned Python reference fixture. This docs run did not execute its full application environment.
 
-[YAML source](https://github.com/tmux-python/tmuxp/blob/618b398acc05506d3c682906c36cdeb29dcfa1ff/examples/sleep-virtualenv.yaml).
+[YAML source](https://github.com/tmux-python/tmuxp/blob/v1.84.0/examples/sleep-virtualenv.yaml).
 
 ```yaml
 session_name: virtualenv
@@ -432,7 +432,7 @@ windows:
 
 ## sleep
 Pinned Python reference fixture. This docs run did not execute its full application environment.
-[YAML source](https://github.com/tmux-python/tmuxp/blob/618b398acc05506d3c682906c36cdeb29dcfa1ff/examples/sleep.yaml); [JSON source](https://github.com/tmux-python/tmuxp/blob/618b398acc05506d3c682906c36cdeb29dcfa1ff/examples/sleep.json).
+[YAML source](https://github.com/tmux-python/tmuxp/blob/v1.84.0/examples/sleep.yaml); [JSON source](https://github.com/tmux-python/tmuxp/blob/v1.84.0/examples/sleep.json).
 
 ```yaml
 session_name: Pause / skip command execution (command-level)
@@ -455,7 +455,7 @@ windows:
 
 ## start-directory
 Pinned Python reference fixture. This docs run did not execute its full application environment.
-[YAML source](https://github.com/tmux-python/tmuxp/blob/618b398acc05506d3c682906c36cdeb29dcfa1ff/examples/start-directory.yaml); [JSON source](https://github.com/tmux-python/tmuxp/blob/618b398acc05506d3c682906c36cdeb29dcfa1ff/examples/start-directory.json).
+[YAML source](https://github.com/tmux-python/tmuxp/blob/v1.84.0/examples/start-directory.yaml); [JSON source](https://github.com/tmux-python/tmuxp/blob/v1.84.0/examples/start-directory.json).
 
 ```yaml
 session_name: start directory
@@ -505,7 +505,7 @@ windows:
 
 Pinned Python reference fixture. This docs run did not execute its full application environment.
 
-[YAML source](https://github.com/tmux-python/tmuxp/blob/618b398acc05506d3c682906c36cdeb29dcfa1ff/examples/suppress-history.yaml); [JSON source](https://github.com/tmux-python/tmuxp/blob/618b398acc05506d3c682906c36cdeb29dcfa1ff/examples/suppress-history.json).
+[YAML source](https://github.com/tmux-python/tmuxp/blob/v1.84.0/examples/suppress-history.yaml); [JSON source](https://github.com/tmux-python/tmuxp/blob/v1.84.0/examples/suppress-history.json).
 
 ```yaml
 session_name: suppress
@@ -543,7 +543,7 @@ windows:
 
 Pinned Python reference fixture. This docs run did not execute its full application environment.
 
-[YAML source](https://github.com/tmux-python/tmuxp/blob/618b398acc05506d3c682906c36cdeb29dcfa1ff/examples/window-index.yaml); [JSON source](https://github.com/tmux-python/tmuxp/blob/618b398acc05506d3c682906c36cdeb29dcfa1ff/examples/window-index.json).
+[YAML source](https://github.com/tmux-python/tmuxp/blob/v1.84.0/examples/window-index.yaml); [JSON source](https://github.com/tmux-python/tmuxp/blob/v1.84.0/examples/window-index.json).
 
 ```yaml
 session_name: Window index example
@@ -571,7 +571,7 @@ upstream evidence, not recommended installation guidance. Review
 [commands](../../configuration/commands/), and
 [compatibility](../../reference/compatibility/) before adapting these fixtures.
 
-[tmuxp reference source](https://github.com/tmux-python/tmuxp/blob/618b398acc05506d3c682906c36cdeb29dcfa1ff/src/tmuxp/cli/__init__.py).
+[tmuxp reference source](https://github.com/tmux-python/tmuxp/blob/v1.84.0/src/tmuxp/cli/__init__.py).
 <!-- /port -->
 
 <!-- port:ts,rs,go,java,csharp,cxx,swift -->

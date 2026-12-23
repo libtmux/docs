@@ -30,7 +30,7 @@ Do not assume every command accepts a global JSON mode. Read the
 `--color auto|always|never`, `NO_COLOR` and `FORCE_COLOR` control human styling.
 Use explicit output formats when a script reads the result.
 
-[Command source](https://github.com/tmux-python/tmuxp/blob/618b398acc05506d3c682906c36cdeb29dcfa1ff/src/tmuxp/cli/__init__.py).
+[Command source](https://github.com/tmux-python/tmuxp/blob/v1.84.0/src/tmuxp/cli/__init__.py).
 <!-- /port -->
 
 <!-- port:ts,rs,go,java,csharp,cxx,swift -->

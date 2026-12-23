@@ -60,4 +60,4 @@ for focus, layouts, directories, environment values, and command shorthand.
 Those examples depend on their commands and paths; inspect each file before
 loading it on your own server.
 
-[Builder examples and contract](https://github.com/tmux-python/tmuxp/blob/618b398acc05506d3c682906c36cdeb29dcfa1ff/src/tmuxp/workspace/builder/classic.py); [Builder tests](https://github.com/tmux-python/tmuxp/blob/618b398acc05506d3c682906c36cdeb29dcfa1ff/tests/workspace/test_builder.py).
+[Builder examples and contract](https://github.com/tmux-python/tmuxp/blob/v1.84.0/src/tmuxp/workspace/builder/classic.py); [Builder tests](https://github.com/tmux-python/tmuxp/blob/v1.84.0/tests/workspace/test_builder.py).
