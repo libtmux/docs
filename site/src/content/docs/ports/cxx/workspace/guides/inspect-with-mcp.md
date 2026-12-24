@@ -16,10 +16,7 @@ objects; discovery returns their existing IDs.
 
 Continue the [installation walkthrough](../installation/#load-and-inspect)
 through its detached load, keeping that shell and `WORKSPACE_TMP` available.
-Leave the `workspace-guide` session running. The walkthrough builds
-`tmux-workspace` from source at the revision it names. The MCP server reads
-the session through the tmux socket, so it does not need to come from that
-build. This guide builds the release that the C++ MCP guides document.
+Leave the `workspace-guide` session running.
 
 ## Build the MCP server
 

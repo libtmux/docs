@@ -35,7 +35,7 @@ practice](/guides/querying-and-filtering/) covers absent and ambiguous matches.
 **In this page:** read whole from the file
 
 **Checked by:** matched against the README's "Change what tmux holds" section by
-`scripts/check_examples/check_examples.py`; compiled and run through the package's public
+`Scripts/check_examples.py`; compiled and run through the package's public
 products by `swift test --package-path Examples`
 
 ### Source inclusion

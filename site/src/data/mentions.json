@@ -24888,6 +24888,13 @@
   {
    "port": "rs",
    "symbol": "tmux_workspace.config.PaneConfig.shell",
+   "page": "/rs/latest/workspace/cli/shell/",
+   "title": "Evaluate in a workspace",
+   "section": "ports"
+  },
+  {
+   "port": "rs",
+   "symbol": "tmux_workspace.config.PaneConfig.shell",
    "page": "/rs/latest/workspace/configuration/environment/",
    "title": "Workspace environment",
    "section": "ports"

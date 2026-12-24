@@ -1,6 +1,6 @@
 ---
 title: "Inspect a workspace through MCP"
-description: "Connect the development Java MCP server to a session loaded by its native workspace CLI."
+description: "Connect the Java MCP server to a session loaded by the Java workspace CLI."
 port: java
 product: workspace
 sidebar:
@@ -14,17 +14,16 @@ Inspect the session you loaded with the Java workspace CLI by pointing its MCP
 server at the same tmux socket. The loaded windows and panes are ordinary tmux
 objects; discovery returns their existing IDs.
 
-**This guide uses development `workspace-cli` source.** Continue the
-[installation walkthrough](../installation/#load-and-inspect) through its
-detached load, keeping that shell and `WORKSPACE_TMP` available. Leave the
-`workspace-guide` session running. Build both executables from the same native
-repository checkout; released package instructions may describe different MCP
-contracts.
+Continue the [installation walkthrough](../installation/#load-and-inspect)
+through its detached load, keeping that shell and `WORKSPACE_TMP` available.
+Leave the `workspace-guide` session running.
+The walkthrough's `libtmux-java` checkout holds the release, so build the MCP
+server there too.
 
 ## Build the MCP server
 
-Run from the native repository root with the installation walkthrough's
-toolchain and dependencies.
+Return to the root of the walkthrough's `libtmux-java` checkout, then build with
+the same JDK:
 
 ```console
 $ ./gradlew :libtmux-mcp:installDist \
@@ -33,7 +32,7 @@ $ ./gradlew :libtmux-mcp:installDist \
 ```
 
 Keep the installed distribution intact: its launcher loads the JARs in the
-adjacent `lib` directory. Use the JDK from the installation walkthrough.
+adjacent `lib` directory.
 
 ## Select the same socket
 
@@ -62,7 +61,7 @@ option.
 1. Discover tools with `tools/list` and read the `tmux://capabilities` resource.
    Confirm that its resolved endpoint matches the loaded socket.
 2. Call [list_sessions][mcp-source], then [list_windows][mcp-source] with
-   `session: "workspace-guide"`, and [list_panes][mcp-source]. Retain the
+   `session_name: "workspace-guide"`, and [list_panes][mcp-source]. Retain the
    returned session, window and pane IDs.
 3. Select one returned pane ID for capture or a bounded text wait. Use the
    argument names below; discover the full schema before adding options.
@@ -102,9 +101,10 @@ $ tmux \
 
 The configuration remains in the temporary directory until you remove it.
 
-See the verified [native workspace workflow][workspace-source] and [development
-MCP reference][mcp-source] for this source contract. The site's released MCP
-pages retain their version-pinned contracts.
+The release's documentation describes the [MCP server][mcp-source] and the
+[workspace CLI][workspace-source]. [Connect an MCP client](../../../mcp/guides/)
+covers socket and tool selection. Use the tool schema from the executable you
+launch.
 
-[workspace-source]: https://github.com/libtmux/libtmux-java/blob/7a3aa4c8cf520d886f9877936c41fd07e7d4754d/workspace-cli/README.md
-[mcp-source]: https://github.com/libtmux/libtmux-java/blob/7a3aa4c8cf520d886f9877936c41fd07e7d4754d/libtmux-mcp/README.md
+[workspace-source]: https://github.com/libtmux/libtmux-java/blob/4ad7f36f896f7af0b1c262bde64ab4f0af181fd3/libtmux-workspace-cli/README.md
+[mcp-source]: https://github.com/libtmux/libtmux-java/blob/4ad7f36f896f7af0b1c262bde64ab4f0af181fd3/libtmux-mcp/README.md

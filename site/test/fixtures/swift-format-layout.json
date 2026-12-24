@@ -1,7 +1,7 @@
 {
  "formatter": "swift-format 6.2.4 (swift-6.2.4-RELEASE)",
  "config": {
-  "source": "libtmux/libtmux-swift .swift-format at 40445ac187aa014ad6ad2308687475dd34806910, the revision swift.json is extracted from",
+  "source": "libtmux/libtmux-swift .swift-format at e28b31d25dd9f3efcb7536de7930414f29b36e10, the revision swift.json is extracted from",
   "options": {
    "indentation": {
     "spaces": 4

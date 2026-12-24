@@ -94,7 +94,7 @@
   ],
   "port": "swift",
   "repo": "libtmux/libtmux-swift",
-  "revision": "40445ac187aa014ad6ad2308687475dd34806910",
+  "revision": "e28b31d25dd9f3efcb7536de7930414f29b36e10",
   "schemaVersion": 1,
   "symbols": {
     "ControlSession.stopWatching(_:)": [
@@ -138,7 +138,7 @@
       {
         "command": "list-windows",
         "evidence": [
-          "Sources/LibTmux/Server.swift:564",
+          "Sources/LibTmux/Server.swift:481",
           "Sources/LibTmux/Navigation.swift:152"
         ],
         "scope": "server",
@@ -149,7 +149,7 @@
       {
         "command": "show-buffer",
         "evidence": [
-          "Sources/LibTmux/Buffers.swift:55"
+          "Sources/LibTmux/Buffers.swift:51"
         ],
         "scope": null
       }
@@ -245,7 +245,7 @@
       {
         "command": "list-clients",
         "evidence": [
-          "Sources/LibTmux/Server.swift:586"
+          "Sources/LibTmux/Server.swift:503"
         ],
         "scope": null
       }
@@ -263,7 +263,7 @@
       {
         "command": "delete-buffer",
         "evidence": [
-          "Sources/LibTmux/Buffers.swift:66"
+          "Sources/LibTmux/Buffers.swift:61"
         ],
         "scope": null
       }
@@ -299,7 +299,7 @@
       {
         "command": "show-environment",
         "evidence": [
-          "Sources/LibTmux/Environment.swift:74"
+          "Sources/LibTmux/Environment.swift:68"
         ],
         "scope": null
       }
@@ -308,7 +308,7 @@
       {
         "command": "show-environment",
         "evidence": [
-          "Sources/LibTmux/Environment.swift:90"
+          "Sources/LibTmux/Environment.swift:85"
         ],
         "scope": null
       }
@@ -335,7 +335,7 @@
       {
         "command": "show-hooks",
         "evidence": [
-          "Sources/LibTmux/Options.swift:230"
+          "Sources/LibTmux/Options.swift:224"
         ],
         "scope": null
       }
@@ -344,7 +344,7 @@
       {
         "command": "run-shell",
         "evidence": [
-          "Sources/LibTmux/Server.swift:648"
+          "Sources/LibTmux/Server.swift:565"
         ],
         "scope": null
       }
@@ -353,7 +353,7 @@
       {
         "command": "list-sessions",
         "evidence": [
-          "Sources/LibTmux/Server.swift:703"
+          "Sources/LibTmux/Server.swift:620"
         ],
         "scope": null
       }
@@ -394,8 +394,7 @@
       {
         "command": "kill-server",
         "evidence": [
-          "Sources/LibTmux/Navigation.swift:335",
-          "Sources/LibTmux/Navigation.swift:324"
+          "Sources/LibTmux/Navigation.swift:308"
         ],
         "scope": null
       }
@@ -415,9 +414,9 @@
       {
         "command": "list-windows",
         "evidence": [
-          "Sources/LibTmux/Server.swift:564",
-          "Sources/LibTmux/Server.swift:565",
-          "Sources/LibTmux/Server.swift:560",
+          "Sources/LibTmux/Server.swift:481",
+          "Sources/LibTmux/Server.swift:482",
+          "Sources/LibTmux/Server.swift:477",
           "Sources/LibTmux/WindowTransfers.swift:82",
           "Sources/LibTmux/WindowTransfers.swift:20"
         ],
@@ -430,7 +429,7 @@
       {
         "command": "load-buffer",
         "evidence": [
-          "Sources/LibTmux/Buffers.swift:88"
+          "Sources/LibTmux/Buffers.swift:81"
         ],
         "scope": null
       }
@@ -439,9 +438,9 @@
       {
         "command": "list-windows",
         "evidence": [
-          "Sources/LibTmux/Server.swift:564",
-          "Sources/LibTmux/Server.swift:565",
-          "Sources/LibTmux/Server.swift:560",
+          "Sources/LibTmux/Server.swift:481",
+          "Sources/LibTmux/Server.swift:482",
+          "Sources/LibTmux/Server.swift:477",
           "Sources/LibTmux/WindowTransfers.swift:82",
           "Sources/LibTmux/WindowTransfers.swift:79",
           "Sources/LibTmux/WindowTransfers.swift:46",
@@ -533,7 +532,7 @@
       {
         "command": "list-panes",
         "evidence": [
-          "Sources/LibTmux/Server.swift:575"
+          "Sources/LibTmux/Server.swift:492"
         ],
         "scope": "server"
       }
@@ -551,7 +550,7 @@
       {
         "command": "paste-buffer",
         "evidence": [
-          "Sources/LibTmux/Buffers.swift:118"
+          "Sources/LibTmux/Buffers.swift:105"
         ],
         "scope": null
       }
@@ -560,7 +559,7 @@
       {
         "command": "pipe-pane",
         "evidence": [
-          "Sources/LibTmux/Navigation.swift:458"
+          "Sources/LibTmux/Navigation.swift:394"
         ],
         "scope": null
       }
@@ -578,7 +577,7 @@
       {
         "command": "set-environment",
         "evidence": [
-          "Sources/LibTmux/Environment.swift:143"
+          "Sources/LibTmux/Environment.swift:134"
         ],
         "scope": null
       }
@@ -631,7 +630,7 @@
       {
         "command": "respawn-window",
         "evidence": [
-          "Sources/LibTmux/Navigation.swift:440"
+          "Sources/LibTmux/Navigation.swift:376"
         ],
         "scope": null
       }
@@ -640,7 +639,7 @@
       {
         "command": "respawn-pane",
         "evidence": [
-          "Sources/LibTmux/Navigation.swift:427"
+          "Sources/LibTmux/Navigation.swift:363"
         ],
         "scope": null
       }
@@ -658,7 +657,7 @@
       {
         "command": "set-hook",
         "evidence": [
-          "Sources/LibTmux/Options.swift:294"
+          "Sources/LibTmux/Options.swift:286"
         ],
         "scope": null
       }
@@ -667,7 +666,7 @@
       {
         "command": "save-buffer",
         "evidence": [
-          "Sources/LibTmux/Buffers.swift:105"
+          "Sources/LibTmux/Buffers.swift:95"
         ],
         "scope": null
       }
@@ -746,7 +745,7 @@
       {
         "command": "list-sessions",
         "evidence": [
-          "Sources/LibTmux/Server.swift:540"
+          "Sources/LibTmux/Server.swift:457"
         ],
         "scope": null
       }
@@ -764,7 +763,7 @@
       {
         "command": "set-buffer",
         "evidence": [
-          "Sources/LibTmux/Buffers.swift:37"
+          "Sources/LibTmux/Buffers.swift:35"
         ],
         "scope": null
       }
@@ -773,8 +772,8 @@
       {
         "command": "set-environment",
         "evidence": [
-          "Sources/LibTmux/Environment.swift:117",
-          "Sources/LibTmux/Environment.swift:117",
+          "Sources/LibTmux/Environment.swift:109",
+          "Sources/LibTmux/Environment.swift:109",
           "Sources/LibTmux/Environment.swift:51"
         ],
         "scope": null
@@ -784,7 +783,7 @@
       {
         "command": "set-hook",
         "evidence": [
-          "Sources/LibTmux/Options.swift:265"
+          "Sources/LibTmux/Options.swift:259"
         ],
         "scope": null
       }
@@ -793,7 +792,7 @@
       {
         "command": "set-option",
         "evidence": [
-          "Sources/LibTmux/Options.swift:189"
+          "Sources/LibTmux/Options.swift:185"
         ],
         "scope": null
       }
@@ -811,7 +810,7 @@
       {
         "command": "wait-for",
         "evidence": [
-          "Sources/LibTmux/Wait.swift:56"
+          "Sources/LibTmux/Wait.swift:55"
         ],
         "scope": null
       }
@@ -820,8 +819,8 @@
       {
         "command": "list-windows",
         "evidence": [
-          "Sources/LibTmux/Server.swift:564",
-          "Sources/LibTmux/Server.swift:602"
+          "Sources/LibTmux/Server.swift:481",
+          "Sources/LibTmux/Server.swift:519"
         ],
         "scope": "server"
       }
@@ -830,7 +829,7 @@
       {
         "command": "source-file",
         "evidence": [
-          "Sources/LibTmux/Navigation.swift:390"
+          "Sources/LibTmux/Navigation.swift:326"
         ],
         "scope": null
       }
@@ -839,8 +838,8 @@
       {
         "command": "split-window",
         "evidence": [
-          "Sources/LibTmux/Creation.swift:319",
-          "Sources/LibTmux/Creation.swift:291"
+          "Sources/LibTmux/Creation.swift:313",
+          "Sources/LibTmux/Creation.swift:285"
         ],
         "scope": null
       }
@@ -849,8 +848,8 @@
       {
         "command": "split-window",
         "evidence": [
-          "Sources/LibTmux/Creation.swift:319",
-          "Sources/LibTmux/Creation.swift:264"
+          "Sources/LibTmux/Creation.swift:313",
+          "Sources/LibTmux/Creation.swift:258"
         ],
         "scope": null
       }
@@ -902,7 +901,7 @@
       {
         "command": "set-environment",
         "evidence": [
-          "Sources/LibTmux/Environment.swift:130"
+          "Sources/LibTmux/Environment.swift:122"
         ],
         "scope": null
       }
@@ -911,7 +910,7 @@
       {
         "command": "set-hook",
         "evidence": [
-          "Sources/LibTmux/Options.swift:281"
+          "Sources/LibTmux/Options.swift:275"
         ],
         "scope": null
       }
@@ -920,7 +919,7 @@
       {
         "command": "set-option",
         "evidence": [
-          "Sources/LibTmux/Options.swift:213"
+          "Sources/LibTmux/Options.swift:207"
         ],
         "scope": null
       }
@@ -938,8 +937,8 @@
       {
         "command": "list-windows",
         "evidence": [
-          "Sources/LibTmux/Server.swift:564",
-          "Sources/LibTmux/Server.swift:560"
+          "Sources/LibTmux/Server.swift:481",
+          "Sources/LibTmux/Server.swift:477"
         ],
         "scope": "server"
       }
@@ -948,8 +947,8 @@
       {
         "command": "list-windows",
         "evidence": [
-          "Sources/LibTmux/Server.swift:564",
-          "Sources/LibTmux/Server.swift:553"
+          "Sources/LibTmux/Server.swift:481",
+          "Sources/LibTmux/Server.swift:470"
         ],
         "scope": "server"
       }

@@ -88,7 +88,7 @@ describe('shared browse cards', () => {
     const body = selected.content
     expect(body).toContain('<a id="what-verified-means-per-port"></a>')
     expect(body).toContain('## Source and verification')
-    expect(body).toContain('`scripts/check_examples/check_examples.py` checks that README examples match\nsources')
+    expect(body).toContain('`Scripts/check_examples.py` checks that README examples match sources')
     expect(body).toContain('`swift test --package-path Examples` compiles')
     expect(body).not.toContain('| Swift |')
   })

@@ -12,12 +12,8 @@ tableOfContents: true
 
 `tmux-workspace` is the C++ command for loading and capturing tmux
 workspaces. The [installation guide](../../guides/installation/) builds the
-command from source and runs a session on a private socket. The walkthroughs
-require tmux 3.3a or newer. The [release this page
-documents](https://github.com/libtmux/libtmux-cxx/blob/c24483697c34613dfd66ddb390aabdca12366807/apps/workspace/README.md)
-refuses an older tmux before any effect; see [tmux
-support](../../../../../tmux/guides/tmux-support/). The installation guide
-builds an earlier revision, which accepts tmux 3.2a.
+command from its release tag and runs a session on a private socket. The
+walkthroughs require tmux 3.3a or newer. A daemon older than 3.3a is refused before any effect; see [tmux support](../../../../../tmux/guides/tmux-support/).
 
 ## Runtime and execution
 

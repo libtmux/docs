@@ -31,9 +31,9 @@ Port repositories use the following checks for their source examples. This site
 reads or copies those examples; a successful site build alone does not execute
 them:
 
-`scripts/check_examples/check_examples.py` checks that README examples match
-sources under `Examples/Sources/`. `swift test --package-path Examples` compiles
-those examples through the public products.
+`Scripts/check_examples.py` checks that README examples match sources under
+`Examples/Sources/`. `swift test --package-path Examples` compiles those examples
+through the public products.
 
 See [Testing with libtmux](/guides/testing-with-libtmux/) for the fixture
 each of those test suites runs against, and each example page for the

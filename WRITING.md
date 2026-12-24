@@ -232,8 +232,8 @@ This checks eight examples covering transport, input, capture, options, hooks,
 waiting, and cleanup at the integrated Go revision. It requires Go and tmux
 on `PATH`; it is separate from the ordinary docs test loop.
 
-For workspace command examples, build the native CLI from the source revision
-linked by the page, then run:
+For workspace command examples, install the release named by the page's
+installation guide, then run:
 
 ```console
 $ python3 scripts/check-workspace-prose.py \

@@ -2,11 +2,10 @@
 import { PORTS } from './ports.ts'
 
 /**
- * Ports the generic, unreleased native `tmux-workspace` CLI documentation
- * covers. Ruby ships its own released `libtmux-workspace`, and Lua has no
- * workspace product at all — neither belongs to this shared narrative, so
- * callers filter their per-port synthesis against this set rather than
- * against every port `ports.ts` lists.
+ * Ports the shared `tmux-workspace` CLI documentation covers. Ruby ships its
+ * own released `libtmux-workspace`, and Lua has no workspace product at all:
+ * neither belongs to this shared narrative, so callers filter their per-port
+ * synthesis against this set rather than against every port `ports.ts` lists.
  */
 export const KNOWN_PORTS = new Set(['py', 'ts', 'rs', 'go', 'java', 'csharp', 'cxx', 'swift'])
 

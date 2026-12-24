@@ -1,5 +1,5 @@
 ---
-description: Build the workspace command and load a session on a private tmux socket.
+description: Install the workspace command and load a session on a private tmux socket.
 product: workspace
 sidebar:
   group: Guides
@@ -71,134 +71,72 @@ $ tmux -L workspace-guide kill-session -t '=workspace-guide'
 <!-- /port -->
 
 <!-- port:ts,rs,go,java,csharp,cxx,swift -->
-Build the documented `tmux-workspace` revision, then load a small session on a
-private socket. Use a Unix shell with tmux 3.3a or newer on `PATH`.
+Install the released `tmux-workspace`, then load a small session on a private
+socket. Use a Unix shell with tmux 3.3a or newer on `PATH`.
 
-## Build the command
+<a id="build-the-command"></a>
 
-Fetch the documented source revision, then build from its repository root.
-Keep the exported `PATH` in this shell for the rest of the walkthrough.
+## Install the command
 
 <!-- port:ts -->
-```console
-$ git clone --filter=blob:none https://github.com/libtmux/libtmux-ts.git
-```
+Use Node.js 22.12 or newer. Install the command from npm:
 
 ```console
-$ cd libtmux-ts
+$ npm install --global @libtmux/workspace-cli@0.1.9
 ```
+
+npm links `tmux-workspace` into the `bin` directory of its global prefix. If
+your shell cannot find the command, add that directory to `PATH`:
 
 ```console
-$ git fetch --depth=1 origin f36d692552bb9a373b45338bb5fece854e57cc3d
+$ export PATH="$(npm prefix --global)/bin:$PATH"
 ```
-
-```console
-$ git checkout --detach FETCH_HEAD
-```
-
-Use Bun and Node.js 22 or newer. Install the locked dependencies and build the
-core package before the CLI:
-
-```console
-$ bun install --frozen-lockfile
-```
-
-```console
-$ bun run --cwd packages/libtmux build
-```
-
-```console
-$ bun run --cwd packages/workspace-cli build
-```
-
-```console
-$ WORKSPACE_BIN="$(mktemp -d)"
-```
-
-```console
-$ ln -s "$PWD/packages/workspace-cli/dist/main.js" "$WORKSPACE_BIN/tmux-workspace"
-```
-
-```console
-$ export PATH="$WORKSPACE_BIN:$PATH"
-```
-
-The launcher runs the built JavaScript using Node. Keep the source directory
-in place while using it.
 <!-- /port -->
 <!-- port:rs -->
+Use Rust 1.85 or newer. Install the command from crates.io:
+
 ```console
-$ git clone --filter=blob:none https://github.com/libtmux/libtmux-rs.git
+$ cargo install --locked tmux-workspace@0.4.8
 ```
 
-```console
-$ cd libtmux-rs
-```
+Put Cargo's binary directory on `PATH`, unless you have configured another
+place for installed commands:
 
 ```console
-$ git fetch --depth=1 origin e9be0b6f6d22cd2eb79b0ec08964f82e717e5fe4
-```
-
-```console
-$ git checkout --detach FETCH_HEAD
-```
-
-Use the Rust toolchain selected by `rust-toolchain.toml`:
-
-```console
-$ cargo build --locked -p tmux-workspace --bin tmux-workspace
-```
-
-```console
-$ export PATH="$PWD/target/debug:$PATH"
+$ export PATH="$HOME/.cargo/bin:$PATH"
 ```
 <!-- /port -->
 <!-- port:go -->
+Use Go 1.26 or newer. Install the command from its module:
+
 ```console
-$ git clone --filter=blob:none https://github.com/libtmux/libtmux-go.git
+$ go install \
+    github.com/libtmux/libtmux-go/workspace/cmd/tmux-workspace@v0.2.0
 ```
 
-```console
-$ cd libtmux-go
-```
+Go installs `tmux-workspace` in `GOBIN`, or in `bin` under `GOPATH` when
+`GOBIN` is unset. Put that directory on `PATH`:
 
 ```console
-$ git fetch --depth=1 origin bb06e26e116e941813ca40bf45e7e3a47d38f52a
-```
-
-```console
-$ git checkout --detach FETCH_HEAD
-```
-
-Use Go 1.26 or newer. Building from the repository root selects its workspace
-modules:
-
-```console
-$ go build -o tmux-workspace ./workspace/cmd/tmux-workspace
-```
-
-```console
-$ export PATH="$PWD:$PATH"
+$ export PATH="$(go env GOPATH)/bin:$PATH"
 ```
 <!-- /port -->
 <!-- port:java -->
+The release has no prebuilt launcher, so build the command from the release's
+tag. Use JDK 25 or newer.
+
 ```console
-$ git clone --filter=blob:none https://github.com/libtmux/libtmux-java.git
+$ git clone \
+    --depth=1 \
+    --branch v0.1.5 \
+    https://github.com/libtmux/libtmux-java.git
 ```
 
 ```console
 $ cd libtmux-java
 ```
 
-```console
-$ git fetch --depth=1 origin 3e5b20d22af3890ae5f7f52842e4b05d170a983f
-```
-
-```console
-$ git checkout --detach FETCH_HEAD
-```
-
-Use JDK 25 or newer and the repository's Gradle wrapper:
+Build it with the repository's Gradle wrapper:
 
 ```console
 $ ./gradlew --no-daemon --max-workers=2 :libtmux-workspace-cli:installDist
@@ -212,61 +150,40 @@ Keep the distribution's `bin` and `lib` directories together. Set `JAVA_HOME`
 to the JDK if Java is not already on `PATH`.
 <!-- /port -->
 <!-- port:csharp -->
-```console
-$ git clone --filter=blob:none https://github.com/libtmux/libtmux-dotnet.git
-```
+Use the .NET 10 or .NET 11 SDK. Install the command from NuGet:
 
 ```console
-$ cd libtmux-dotnet
+$ dotnet tool install \
+    --global \
+    --version 0.5.1 \
+    LibTmux.Workspace.Cli
 ```
+
+.NET installs `tmux-workspace` in
+[`$HOME/.dotnet/tools`](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-tool-install#global-tools).
+Put that directory on `PATH`:
 
 ```console
-$ git fetch --depth=1 origin f77fe776ba67a04abb20ddbbc26cf4a000d63b74
+$ export PATH="$HOME/.dotnet/tools:$PATH"
 ```
-
-```console
-$ git checkout --detach FETCH_HEAD
-```
-
-Use the .NET 10 SDK to build the command:
-
-```console
-$ dotnet build src/LibTmux.Workspace.Cli/LibTmux.Workspace.Cli.csproj --configuration Release
-```
-
-```console
-$ WORKSPACE_BIN="$(mktemp -d)"
-```
-
-```console
-$ ln -s "$PWD/src/LibTmux.Workspace.Cli/bin/Release/net10.0/LibTmux.Workspace.Cli" "$WORKSPACE_BIN/tmux-workspace"
-```
-
-```console
-$ export PATH="$WORKSPACE_BIN:$PATH"
-```
-
-Keep the build directory and the matching .NET runtime available when using
-this launcher.
 <!-- /port -->
 <!-- port:cxx -->
+The release has no prebuilt `tmux-workspace`, so build the command from the
+release's tag:
+
 ```console
-$ git clone --filter=blob:none https://github.com/libtmux/libtmux-cxx.git
+$ git clone \
+    --depth=1 \
+    --branch v0.2.0 \
+    https://github.com/libtmux/libtmux-cxx.git
 ```
 
 ```console
 $ cd libtmux-cxx
 ```
 
-```console
-$ git fetch --depth=1 origin 9c8c6a264114277df84c9f6819855093adae5c6e
-```
-
-```console
-$ git checkout --detach FETCH_HEAD
-```
-
-Use the compiler and CMake requirements in the repository's `cxx-dev` preset:
+The `cxx-dev` preset needs Clang 18.1.3, libc++ 18.1, CMake 3.25 or newer, and
+Ninja:
 
 ```console
 $ cmake --preset cxx-dev \
@@ -284,26 +201,26 @@ $ export PATH="$PWD/build/cxx-dev/apps/workspace:$PATH"
 ```
 <!-- /port -->
 <!-- port:swift -->
+The release has no prebuilt command, so build it from the release's tag:
+
 ```console
-$ git clone --filter=blob:none https://github.com/libtmux/libtmux-swift.git
+$ git clone \
+    --depth=1 \
+    --branch 0.1.1 \
+    https://github.com/libtmux/libtmux-swift.git
 ```
 
 ```console
 $ cd libtmux-swift
 ```
 
-```console
-$ git fetch --depth=1 origin 53c67947879f4976ddf2c43f3c8df7c7671c5b19
-```
-
-```console
-$ git checkout --detach FETCH_HEAD
-```
-
 Use Swift 6.2 and enable YAML decoding for this walkthrough:
 
 ```console
-$ swift build --force-resolved-versions --traits YAMLWorkspaces --product tmux-workspace
+$ swift build \
+    --force-resolved-versions \
+    --traits YAMLWorkspaces \
+    --product tmux-workspace
 ```
 
 ```console
@@ -314,13 +231,16 @@ A Linux executable still needs its Swift runtime libraries. Keep the matching
 toolchain available when running it.
 <!-- /port -->
 
+Check that this shell finds the command:
+
 ```console
 $ tmux-workspace --help
 ```
 
 ## Create the input
 
-Keep this shell open. Create a temporary working directory on a filesystem that
+Keep this shell open for the rest of the walkthrough, so it keeps the exported
+`PATH`. Create a temporary working directory on a filesystem that
 supports Unix sockets, then enter it:
 
 ```console
@@ -386,24 +306,24 @@ when following guides that continue this example.
 and [automation](../automation/) for attachment, output and failure handling.
 
 <!-- port:ts -->
-[CLI source](https://github.com/libtmux/libtmux-ts/blob/f36d692552bb9a373b45338bb5fece854e57cc3d/packages/workspace-cli/README.md).
+[CLI source](https://github.com/libtmux/libtmux-ts/blob/4739ae12ee6538429c0999ade354fe021e5594c8/packages/workspace-cli/README.md).
 <!-- /port -->
 <!-- port:rs -->
-[CLI source](https://github.com/libtmux/libtmux-rs/blob/e9be0b6f6d22cd2eb79b0ec08964f82e717e5fe4/crates/tmux-workspace/docs/cli.md).
+[CLI source](https://github.com/libtmux/libtmux-rs/blob/7927ba91d7566a7613fa2910993ac7a46c9f73db/crates/tmux-workspace/docs/cli.md).
 <!-- /port -->
 <!-- port:go -->
-[CLI source](https://github.com/libtmux/libtmux-go/blob/bb06e26e116e941813ca40bf45e7e3a47d38f52a/workspace/CLI.md).
+[CLI source](https://github.com/libtmux/libtmux-go/blob/0bcfcf8e4bb6b7d387cfc237e01e4dcb48ae0358/workspace/CLI.md).
 <!-- /port -->
 <!-- port:java -->
-[CLI source](https://github.com/libtmux/libtmux-java/blob/3e5b20d22af3890ae5f7f52842e4b05d170a983f/libtmux-workspace-cli/README.md).
+[CLI source](https://github.com/libtmux/libtmux-java/blob/4ad7f36f896f7af0b1c262bde64ab4f0af181fd3/libtmux-workspace-cli/README.md).
 <!-- /port -->
 <!-- port:csharp -->
-[CLI source](https://github.com/libtmux/libtmux-dotnet/blob/f77fe776ba67a04abb20ddbbc26cf4a000d63b74/src/LibTmux.Workspace.Cli/README.md).
+[CLI source](https://github.com/libtmux/libtmux-dotnet/blob/872f001215c61998b31e806c0e11e7060b780c37/src/LibTmux.Workspace.Cli/README.md).
 <!-- /port -->
 <!-- port:cxx -->
-[CLI source](https://github.com/libtmux/libtmux-cxx/blob/9c8c6a264114277df84c9f6819855093adae5c6e/apps/workspace/README.md).
+[CLI source](https://github.com/libtmux/libtmux-cxx/blob/c24483697c34613dfd66ddb390aabdca12366807/apps/workspace/README.md).
 <!-- /port -->
 <!-- port:swift -->
-[CLI source](https://github.com/libtmux/libtmux-swift/blob/53c67947879f4976ddf2c43f3c8df7c7671c5b19/Sources/TmuxWorkspaceCLI/README.md).
+[CLI source](https://github.com/libtmux/libtmux-swift/blob/e28b31d25dd9f3efcb7536de7930414f29b36e10/Sources/TmuxWorkspaceCLI/README.md).
 <!-- /port -->
 <!-- /port -->
