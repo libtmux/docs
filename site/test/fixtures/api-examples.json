@@ -9571,7 +9571,7 @@
       "page": "ports/fsharp/reference/libtmux-fsharp-server-sessions",
       "symbol": "LibTmux.FSharp.Server.sessions",
       "sourceRepository": "libtmux/libtmux-dotnet",
-      "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+      "sourceRevision": "872f001215c61998b31e806c0e11e7060b780c37",
       "sourceFile": "examples/LibTmux.FSharp.Examples/Programs/ServerListings.fs",
       "sourceProgramId": "fsharp-ServerListings",
       "sourceCompilerId": "M:LibTmux.FSharp.Server.sessions(LibTmux.Server)",
@@ -9581,8 +9581,8 @@
           "path": "Example.fsproj",
           "block": 0,
           "sourceFile": "examples/api/fsharp/Example.fsproj",
-          "sha256": "05dda90b95d0cd51532523b9d2ea8797b939e6025dd7b452999a7ed09d7a0ed9",
-          "clipboardSha256": "d8246784194119f52b181681d0710ff029ef7815434d3877ac4d452e783f5aa9"
+          "sha256": "1ca32807ad2159d6d751fdab04a271ea51bfb654985b63a67601ee1e7cde5acb",
+          "clipboardSha256": "e9a84b5a4f9f44875fc997a50f5dba0a77e9b82b3662b2f34a9249eca045a996"
         },
         {
           "name": "Program.fs",
@@ -9617,14 +9617,14 @@
         "3.8",
         "3.8a"
       ],
-      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.0 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
+      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.1 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
     },
     {
       "port": "fsharp",
       "page": "ports/fsharp/reference/libtmux-fsharp-server-windows",
       "symbol": "LibTmux.FSharp.Server.windows",
       "sourceRepository": "libtmux/libtmux-dotnet",
-      "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+      "sourceRevision": "872f001215c61998b31e806c0e11e7060b780c37",
       "sourceFile": "examples/LibTmux.FSharp.Examples/Programs/ServerListings.fs",
       "sourceProgramId": "fsharp-ServerListings",
       "sourceCompilerId": "M:LibTmux.FSharp.Server.windows(LibTmux.Server)",
@@ -9634,8 +9634,8 @@
           "path": "Example.fsproj",
           "block": 0,
           "sourceFile": "examples/api/fsharp/Example.fsproj",
-          "sha256": "05dda90b95d0cd51532523b9d2ea8797b939e6025dd7b452999a7ed09d7a0ed9",
-          "clipboardSha256": "d8246784194119f52b181681d0710ff029ef7815434d3877ac4d452e783f5aa9"
+          "sha256": "1ca32807ad2159d6d751fdab04a271ea51bfb654985b63a67601ee1e7cde5acb",
+          "clipboardSha256": "e9a84b5a4f9f44875fc997a50f5dba0a77e9b82b3662b2f34a9249eca045a996"
         },
         {
           "name": "Program.fs",
@@ -9670,14 +9670,14 @@
         "3.8",
         "3.8a"
       ],
-      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.0 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
+      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.1 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
     },
     {
       "port": "fsharp",
       "page": "ports/fsharp/reference/libtmux-fsharp-server-panes",
       "symbol": "LibTmux.FSharp.Server.panes",
       "sourceRepository": "libtmux/libtmux-dotnet",
-      "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+      "sourceRevision": "872f001215c61998b31e806c0e11e7060b780c37",
       "sourceFile": "examples/LibTmux.FSharp.Examples/Programs/ServerListings.fs",
       "sourceProgramId": "fsharp-ServerListings",
       "sourceCompilerId": "M:LibTmux.FSharp.Server.panes(LibTmux.Server)",
@@ -9687,8 +9687,8 @@
           "path": "Example.fsproj",
           "block": 0,
           "sourceFile": "examples/api/fsharp/Example.fsproj",
-          "sha256": "05dda90b95d0cd51532523b9d2ea8797b939e6025dd7b452999a7ed09d7a0ed9",
-          "clipboardSha256": "d8246784194119f52b181681d0710ff029ef7815434d3877ac4d452e783f5aa9"
+          "sha256": "1ca32807ad2159d6d751fdab04a271ea51bfb654985b63a67601ee1e7cde5acb",
+          "clipboardSha256": "e9a84b5a4f9f44875fc997a50f5dba0a77e9b82b3662b2f34a9249eca045a996"
         },
         {
           "name": "Program.fs",
@@ -9723,14 +9723,14 @@
         "3.8",
         "3.8a"
       ],
-      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.0 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
+      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.1 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
     },
     {
       "port": "fsharp",
       "page": "ports/fsharp/reference/libtmux-fsharp-server-clients",
       "symbol": "LibTmux.FSharp.Server.clients",
       "sourceRepository": "libtmux/libtmux-dotnet",
-      "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+      "sourceRevision": "872f001215c61998b31e806c0e11e7060b780c37",
       "sourceFile": "examples/LibTmux.FSharp.Examples/Programs/ServerListings.fs",
       "sourceProgramId": "fsharp-ServerListings",
       "sourceCompilerId": "M:LibTmux.FSharp.Server.clients(LibTmux.Server)",
@@ -9740,8 +9740,8 @@
           "path": "Example.fsproj",
           "block": 0,
           "sourceFile": "examples/api/fsharp/Example.fsproj",
-          "sha256": "05dda90b95d0cd51532523b9d2ea8797b939e6025dd7b452999a7ed09d7a0ed9",
-          "clipboardSha256": "d8246784194119f52b181681d0710ff029ef7815434d3877ac4d452e783f5aa9"
+          "sha256": "1ca32807ad2159d6d751fdab04a271ea51bfb654985b63a67601ee1e7cde5acb",
+          "clipboardSha256": "e9a84b5a4f9f44875fc997a50f5dba0a77e9b82b3662b2f34a9249eca045a996"
         },
         {
           "name": "Program.fs",
@@ -9776,14 +9776,14 @@
         "3.8",
         "3.8a"
       ],
-      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.0 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
+      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.1 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
     },
     {
       "port": "fsharp",
       "page": "ports/fsharp/reference/libtmux-fsharp-query-list",
       "symbol": "LibTmux.FSharp.Query.list",
       "sourceRepository": "libtmux/libtmux-dotnet",
-      "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+      "sourceRevision": "872f001215c61998b31e806c0e11e7060b780c37",
       "sourceFile": "examples/LibTmux.FSharp.Examples/Programs/ServerListings.fs",
       "sourceProgramId": "fsharp-ServerListings",
       "sourceCompilerId": "M:LibTmux.FSharp.Query.list``1(System.Threading.CancellationToken,LibTmux.FSharp.Query{``0})",
@@ -9793,8 +9793,8 @@
           "path": "Example.fsproj",
           "block": 0,
           "sourceFile": "examples/api/fsharp/Example.fsproj",
-          "sha256": "05dda90b95d0cd51532523b9d2ea8797b939e6025dd7b452999a7ed09d7a0ed9",
-          "clipboardSha256": "d8246784194119f52b181681d0710ff029ef7815434d3877ac4d452e783f5aa9"
+          "sha256": "1ca32807ad2159d6d751fdab04a271ea51bfb654985b63a67601ee1e7cde5acb",
+          "clipboardSha256": "e9a84b5a4f9f44875fc997a50f5dba0a77e9b82b3662b2f34a9249eca045a996"
         },
         {
           "name": "Program.fs",
@@ -9829,14 +9829,14 @@
         "3.8",
         "3.8a"
       ],
-      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.0 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
+      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.1 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
     },
     {
       "port": "fsharp",
       "page": "ports/fsharp/reference/libtmux-fsharp-server-tryfindsession",
       "symbol": "LibTmux.FSharp.Server.tryFindSession",
       "sourceRepository": "libtmux/libtmux-dotnet",
-      "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+      "sourceRevision": "872f001215c61998b31e806c0e11e7060b780c37",
       "sourceFile": "examples/LibTmux.FSharp.Examples/Programs/ServerLookups.fs",
       "sourceProgramId": "fsharp-ServerLookups",
       "sourceCompilerId": "M:LibTmux.FSharp.Server.tryFindSession(System.Threading.CancellationToken,LibTmux.SessionId,LibTmux.Server)",
@@ -9846,8 +9846,8 @@
           "path": "Example.fsproj",
           "block": 0,
           "sourceFile": "examples/api/fsharp/Example.fsproj",
-          "sha256": "05dda90b95d0cd51532523b9d2ea8797b939e6025dd7b452999a7ed09d7a0ed9",
-          "clipboardSha256": "d8246784194119f52b181681d0710ff029ef7815434d3877ac4d452e783f5aa9"
+          "sha256": "1ca32807ad2159d6d751fdab04a271ea51bfb654985b63a67601ee1e7cde5acb",
+          "clipboardSha256": "e9a84b5a4f9f44875fc997a50f5dba0a77e9b82b3662b2f34a9249eca045a996"
         },
         {
           "name": "Program.fs",
@@ -9884,14 +9884,14 @@
         "3.8",
         "3.8a"
       ],
-      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.0 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
+      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.1 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
     },
     {
       "port": "fsharp",
       "page": "ports/fsharp/reference/libtmux-fsharp-server-tryfindwindow",
       "symbol": "LibTmux.FSharp.Server.tryFindWindow",
       "sourceRepository": "libtmux/libtmux-dotnet",
-      "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+      "sourceRevision": "872f001215c61998b31e806c0e11e7060b780c37",
       "sourceFile": "examples/LibTmux.FSharp.Examples/Programs/ServerLookups.fs",
       "sourceProgramId": "fsharp-ServerLookups",
       "sourceCompilerId": "M:LibTmux.FSharp.Server.tryFindWindow(System.Threading.CancellationToken,LibTmux.WindowId,LibTmux.Server)",
@@ -9901,8 +9901,8 @@
           "path": "Example.fsproj",
           "block": 0,
           "sourceFile": "examples/api/fsharp/Example.fsproj",
-          "sha256": "05dda90b95d0cd51532523b9d2ea8797b939e6025dd7b452999a7ed09d7a0ed9",
-          "clipboardSha256": "d8246784194119f52b181681d0710ff029ef7815434d3877ac4d452e783f5aa9"
+          "sha256": "1ca32807ad2159d6d751fdab04a271ea51bfb654985b63a67601ee1e7cde5acb",
+          "clipboardSha256": "e9a84b5a4f9f44875fc997a50f5dba0a77e9b82b3662b2f34a9249eca045a996"
         },
         {
           "name": "Program.fs",
@@ -9939,14 +9939,14 @@
         "3.8",
         "3.8a"
       ],
-      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.0 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
+      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.1 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
     },
     {
       "port": "fsharp",
       "page": "ports/fsharp/reference/libtmux-fsharp-server-tryfindpane",
       "symbol": "LibTmux.FSharp.Server.tryFindPane",
       "sourceRepository": "libtmux/libtmux-dotnet",
-      "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+      "sourceRevision": "872f001215c61998b31e806c0e11e7060b780c37",
       "sourceFile": "examples/LibTmux.FSharp.Examples/Programs/ServerLookups.fs",
       "sourceProgramId": "fsharp-ServerLookups",
       "sourceCompilerId": "M:LibTmux.FSharp.Server.tryFindPane(System.Threading.CancellationToken,LibTmux.PaneId,LibTmux.Server)",
@@ -9956,8 +9956,8 @@
           "path": "Example.fsproj",
           "block": 0,
           "sourceFile": "examples/api/fsharp/Example.fsproj",
-          "sha256": "05dda90b95d0cd51532523b9d2ea8797b939e6025dd7b452999a7ed09d7a0ed9",
-          "clipboardSha256": "d8246784194119f52b181681d0710ff029ef7815434d3877ac4d452e783f5aa9"
+          "sha256": "1ca32807ad2159d6d751fdab04a271ea51bfb654985b63a67601ee1e7cde5acb",
+          "clipboardSha256": "e9a84b5a4f9f44875fc997a50f5dba0a77e9b82b3662b2f34a9249eca045a996"
         },
         {
           "name": "Program.fs",
@@ -9994,14 +9994,14 @@
         "3.8",
         "3.8a"
       ],
-      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.0 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
+      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.1 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
     },
     {
       "port": "fsharp",
       "page": "ports/fsharp/reference/libtmux-fsharp-server-tryfindclient",
       "symbol": "LibTmux.FSharp.Server.tryFindClient",
       "sourceRepository": "libtmux/libtmux-dotnet",
-      "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+      "sourceRevision": "872f001215c61998b31e806c0e11e7060b780c37",
       "sourceFile": "examples/LibTmux.FSharp.Examples/Programs/ServerLookups.fs",
       "sourceProgramId": "fsharp-ServerLookups",
       "sourceCompilerId": "M:LibTmux.FSharp.Server.tryFindClient(System.Threading.CancellationToken,System.String,LibTmux.Server)",
@@ -10011,8 +10011,8 @@
           "path": "Example.fsproj",
           "block": 0,
           "sourceFile": "examples/api/fsharp/Example.fsproj",
-          "sha256": "05dda90b95d0cd51532523b9d2ea8797b939e6025dd7b452999a7ed09d7a0ed9",
-          "clipboardSha256": "d8246784194119f52b181681d0710ff029ef7815434d3877ac4d452e783f5aa9"
+          "sha256": "1ca32807ad2159d6d751fdab04a271ea51bfb654985b63a67601ee1e7cde5acb",
+          "clipboardSha256": "e9a84b5a4f9f44875fc997a50f5dba0a77e9b82b3662b2f34a9249eca045a996"
         },
         {
           "name": "Program.fs",
@@ -10049,14 +10049,14 @@
         "3.8",
         "3.8a"
       ],
-      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.0 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
+      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.1 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
     },
     {
       "port": "fsharp",
       "page": "ports/fsharp/reference/libtmux-fsharp-query-matching",
       "symbol": "LibTmux.FSharp.Query.matching",
       "sourceRepository": "libtmux/libtmux-dotnet",
-      "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+      "sourceRevision": "872f001215c61998b31e806c0e11e7060b780c37",
       "sourceFile": "examples/LibTmux.FSharp.Examples/Programs/ServerFilters.fs",
       "sourceProgramId": "fsharp-ServerFilters",
       "sourceCompilerId": "M:LibTmux.FSharp.Query.matching``1(LibTmux.FSharp.Filter{``0},System.Collections.Generic.IEnumerable{``0})",
@@ -10066,8 +10066,8 @@
           "path": "Example.fsproj",
           "block": 0,
           "sourceFile": "examples/api/fsharp/Example.fsproj",
-          "sha256": "05dda90b95d0cd51532523b9d2ea8797b939e6025dd7b452999a7ed09d7a0ed9",
-          "clipboardSha256": "d8246784194119f52b181681d0710ff029ef7815434d3877ac4d452e783f5aa9"
+          "sha256": "1ca32807ad2159d6d751fdab04a271ea51bfb654985b63a67601ee1e7cde5acb",
+          "clipboardSha256": "e9a84b5a4f9f44875fc997a50f5dba0a77e9b82b3662b2f34a9249eca045a996"
         },
         {
           "name": "Program.fs",
@@ -10106,14 +10106,14 @@
         "3.8",
         "3.8a"
       ],
-      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.0 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
+      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.1 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
     },
     {
       "port": "fsharp",
       "page": "ports/fsharp/reference/libtmux-fsharp-filter-startswith",
       "symbol": "LibTmux.FSharp.Filter.startsWith",
       "sourceRepository": "libtmux/libtmux-dotnet",
-      "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+      "sourceRevision": "872f001215c61998b31e806c0e11e7060b780c37",
       "sourceFile": "examples/LibTmux.FSharp.Examples/Programs/ServerFilters.fs",
       "sourceProgramId": "fsharp-ServerFilters",
       "sourceCompilerId": "M:LibTmux.FSharp.Filter.startsWith``1(System.String,LibTmux.FSharp.Field{``0,System.String})",
@@ -10123,8 +10123,8 @@
           "path": "Example.fsproj",
           "block": 0,
           "sourceFile": "examples/api/fsharp/Example.fsproj",
-          "sha256": "05dda90b95d0cd51532523b9d2ea8797b939e6025dd7b452999a7ed09d7a0ed9",
-          "clipboardSha256": "d8246784194119f52b181681d0710ff029ef7815434d3877ac4d452e783f5aa9"
+          "sha256": "1ca32807ad2159d6d751fdab04a271ea51bfb654985b63a67601ee1e7cde5acb",
+          "clipboardSha256": "e9a84b5a4f9f44875fc997a50f5dba0a77e9b82b3662b2f34a9249eca045a996"
         },
         {
           "name": "Program.fs",
@@ -10163,14 +10163,14 @@
         "3.8",
         "3.8a"
       ],
-      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.0 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
+      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.1 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
     },
     {
       "port": "fsharp",
       "page": "ports/fsharp/reference/libtmux-fsharp-filter-eq",
       "symbol": "LibTmux.FSharp.Filter.eq",
       "sourceRepository": "libtmux/libtmux-dotnet",
-      "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+      "sourceRevision": "872f001215c61998b31e806c0e11e7060b780c37",
       "sourceFile": "examples/LibTmux.FSharp.Examples/Programs/ServerFilters.fs",
       "sourceProgramId": "fsharp-ServerFilters",
       "sourceCompilerId": "M:LibTmux.FSharp.Filter.eq``2(``0,LibTmux.FSharp.Field{``1,``0})",
@@ -10180,8 +10180,8 @@
           "path": "Example.fsproj",
           "block": 0,
           "sourceFile": "examples/api/fsharp/Example.fsproj",
-          "sha256": "05dda90b95d0cd51532523b9d2ea8797b939e6025dd7b452999a7ed09d7a0ed9",
-          "clipboardSha256": "d8246784194119f52b181681d0710ff029ef7815434d3877ac4d452e783f5aa9"
+          "sha256": "1ca32807ad2159d6d751fdab04a271ea51bfb654985b63a67601ee1e7cde5acb",
+          "clipboardSha256": "e9a84b5a4f9f44875fc997a50f5dba0a77e9b82b3662b2f34a9249eca045a996"
         },
         {
           "name": "Program.fs",
@@ -10220,14 +10220,14 @@
         "3.8",
         "3.8a"
       ],
-      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.0 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
+      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.1 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
     },
     {
       "port": "fsharp",
       "page": "ports/fsharp/reference/libtmux-fsharp-filter-any",
       "symbol": "LibTmux.FSharp.Filter.any",
       "sourceRepository": "libtmux/libtmux-dotnet",
-      "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+      "sourceRevision": "872f001215c61998b31e806c0e11e7060b780c37",
       "sourceFile": "examples/LibTmux.FSharp.Examples/Programs/ServerFilters.fs",
       "sourceProgramId": "fsharp-ServerFilters",
       "sourceCompilerId": "M:LibTmux.FSharp.Filter.any``2(LibTmux.FSharp.Relation{``0,``1},LibTmux.FSharp.Filter{``1})",
@@ -10237,8 +10237,8 @@
           "path": "Example.fsproj",
           "block": 0,
           "sourceFile": "examples/api/fsharp/Example.fsproj",
-          "sha256": "05dda90b95d0cd51532523b9d2ea8797b939e6025dd7b452999a7ed09d7a0ed9",
-          "clipboardSha256": "d8246784194119f52b181681d0710ff029ef7815434d3877ac4d452e783f5aa9"
+          "sha256": "1ca32807ad2159d6d751fdab04a271ea51bfb654985b63a67601ee1e7cde5acb",
+          "clipboardSha256": "e9a84b5a4f9f44875fc997a50f5dba0a77e9b82b3662b2f34a9249eca045a996"
         },
         {
           "name": "Program.fs",
@@ -10277,14 +10277,14 @@
         "3.8",
         "3.8a"
       ],
-      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.0 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
+      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.1 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
     },
     {
       "port": "fsharp",
       "page": "ports/fsharp/reference/libtmux-fsharp-server-capture",
       "symbol": "LibTmux.FSharp.Server.capture",
       "sourceRepository": "libtmux/libtmux-dotnet",
-      "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+      "sourceRevision": "872f001215c61998b31e806c0e11e7060b780c37",
       "sourceFile": "examples/LibTmux.FSharp.Examples/Programs/SnapshotAccess.fs",
       "sourceProgramId": "fsharp-SnapshotAccess",
       "sourceCompilerId": "M:LibTmux.FSharp.Server.capture(System.Threading.CancellationToken,LibTmux.SnapshotDepth,LibTmux.Server)",
@@ -10294,8 +10294,8 @@
           "path": "Example.fsproj",
           "block": 0,
           "sourceFile": "examples/api/fsharp/Example.fsproj",
-          "sha256": "05dda90b95d0cd51532523b9d2ea8797b939e6025dd7b452999a7ed09d7a0ed9",
-          "clipboardSha256": "d8246784194119f52b181681d0710ff029ef7815434d3877ac4d452e783f5aa9"
+          "sha256": "1ca32807ad2159d6d751fdab04a271ea51bfb654985b63a67601ee1e7cde5acb",
+          "clipboardSha256": "e9a84b5a4f9f44875fc997a50f5dba0a77e9b82b3662b2f34a9249eca045a996"
         },
         {
           "name": "Program.fs",
@@ -10334,14 +10334,14 @@
         "3.8",
         "3.8a"
       ],
-      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.0 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
+      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.1 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
     },
     {
       "port": "fsharp",
       "page": "ports/fsharp/reference/libtmux-fsharp-snapshot-relation",
       "symbol": "LibTmux.FSharp.Snapshot.relation",
       "sourceRepository": "libtmux/libtmux-dotnet",
-      "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+      "sourceRevision": "872f001215c61998b31e806c0e11e7060b780c37",
       "sourceFile": "examples/LibTmux.FSharp.Examples/Programs/SnapshotAccess.fs",
       "sourceProgramId": "fsharp-SnapshotAccess",
       "sourceCompilerId": "M:LibTmux.FSharp.Snapshot.relation``1(LibTmux.CapturedRelation{``0})",
@@ -10351,8 +10351,8 @@
           "path": "Example.fsproj",
           "block": 0,
           "sourceFile": "examples/api/fsharp/Example.fsproj",
-          "sha256": "05dda90b95d0cd51532523b9d2ea8797b939e6025dd7b452999a7ed09d7a0ed9",
-          "clipboardSha256": "d8246784194119f52b181681d0710ff029ef7815434d3877ac4d452e783f5aa9"
+          "sha256": "1ca32807ad2159d6d751fdab04a271ea51bfb654985b63a67601ee1e7cde5acb",
+          "clipboardSha256": "e9a84b5a4f9f44875fc997a50f5dba0a77e9b82b3662b2f34a9249eca045a996"
         },
         {
           "name": "Program.fs",
@@ -10391,14 +10391,14 @@
         "3.8",
         "3.8a"
       ],
-      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.0 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
+      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.1 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
     },
     {
       "port": "fsharp",
       "page": "ports/fsharp/reference/libtmux-fsharp-snapshot-value",
       "symbol": "LibTmux.FSharp.Snapshot.value",
       "sourceRepository": "libtmux/libtmux-dotnet",
-      "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+      "sourceRevision": "872f001215c61998b31e806c0e11e7060b780c37",
       "sourceFile": "examples/LibTmux.FSharp.Examples/Programs/SnapshotAccess.fs",
       "sourceProgramId": "fsharp-SnapshotAccess",
       "sourceCompilerId": "M:LibTmux.FSharp.Snapshot.value``1(LibTmux.CapturedValue{``0})",
@@ -10408,8 +10408,8 @@
           "path": "Example.fsproj",
           "block": 0,
           "sourceFile": "examples/api/fsharp/Example.fsproj",
-          "sha256": "05dda90b95d0cd51532523b9d2ea8797b939e6025dd7b452999a7ed09d7a0ed9",
-          "clipboardSha256": "d8246784194119f52b181681d0710ff029ef7815434d3877ac4d452e783f5aa9"
+          "sha256": "1ca32807ad2159d6d751fdab04a271ea51bfb654985b63a67601ee1e7cde5acb",
+          "clipboardSha256": "e9a84b5a4f9f44875fc997a50f5dba0a77e9b82b3662b2f34a9249eca045a996"
         },
         {
           "name": "Program.fs",
@@ -10448,14 +10448,14 @@
         "3.8",
         "3.8a"
       ],
-      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.0 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
+      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.1 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
     },
     {
       "port": "fsharp",
       "page": "ports/fsharp/reference/libtmux-fsharp-pane-currentpath",
       "symbol": "LibTmux.FSharp.Pane.currentPath",
       "sourceRepository": "libtmux/libtmux-dotnet",
-      "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+      "sourceRevision": "872f001215c61998b31e806c0e11e7060b780c37",
       "sourceFile": "examples/LibTmux.FSharp.Examples/Programs/SnapshotAccess.fs",
       "sourceProgramId": "fsharp-SnapshotAccess",
       "sourceCompilerId": "M:LibTmux.FSharp.Pane.currentPath(LibTmux.Pane)",
@@ -10465,8 +10465,8 @@
           "path": "Example.fsproj",
           "block": 0,
           "sourceFile": "examples/api/fsharp/Example.fsproj",
-          "sha256": "05dda90b95d0cd51532523b9d2ea8797b939e6025dd7b452999a7ed09d7a0ed9",
-          "clipboardSha256": "d8246784194119f52b181681d0710ff029ef7815434d3877ac4d452e783f5aa9"
+          "sha256": "1ca32807ad2159d6d751fdab04a271ea51bfb654985b63a67601ee1e7cde5acb",
+          "clipboardSha256": "e9a84b5a4f9f44875fc997a50f5dba0a77e9b82b3662b2f34a9249eca045a996"
         },
         {
           "name": "Program.fs",
@@ -10505,14 +10505,14 @@
         "3.8",
         "3.8a"
       ],
-      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.0 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
+      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.1 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
     },
     {
       "port": "fsharp",
       "page": "ports/fsharp/reference/libtmux-fsharp-pane-currentcommand",
       "symbol": "LibTmux.FSharp.Pane.currentCommand",
       "sourceRepository": "libtmux/libtmux-dotnet",
-      "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+      "sourceRevision": "872f001215c61998b31e806c0e11e7060b780c37",
       "sourceFile": "examples/LibTmux.FSharp.Examples/Programs/SnapshotAccess.fs",
       "sourceProgramId": "fsharp-SnapshotAccess",
       "sourceCompilerId": "M:LibTmux.FSharp.Pane.currentCommand(LibTmux.Pane)",
@@ -10522,8 +10522,8 @@
           "path": "Example.fsproj",
           "block": 0,
           "sourceFile": "examples/api/fsharp/Example.fsproj",
-          "sha256": "05dda90b95d0cd51532523b9d2ea8797b939e6025dd7b452999a7ed09d7a0ed9",
-          "clipboardSha256": "d8246784194119f52b181681d0710ff029ef7815434d3877ac4d452e783f5aa9"
+          "sha256": "1ca32807ad2159d6d751fdab04a271ea51bfb654985b63a67601ee1e7cde5acb",
+          "clipboardSha256": "e9a84b5a4f9f44875fc997a50f5dba0a77e9b82b3662b2f34a9249eca045a996"
         },
         {
           "name": "Program.fs",
@@ -10562,14 +10562,14 @@
         "3.8",
         "3.8a"
       ],
-      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.0 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
+      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.1 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
     },
     {
       "port": "fsharp",
       "page": "ports/fsharp/reference/libtmux-fsharp-capturestate",
       "symbol": "LibTmux.FSharp.CaptureState",
       "sourceRepository": "libtmux/libtmux-dotnet",
-      "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+      "sourceRevision": "872f001215c61998b31e806c0e11e7060b780c37",
       "sourceFile": "examples/LibTmux.FSharp.Examples/Programs/SnapshotAccess.fs",
       "sourceProgramId": "fsharp-SnapshotAccess",
       "sourceCompilerId": "T:LibTmux.FSharp.CaptureState`1",
@@ -10579,8 +10579,8 @@
           "path": "Example.fsproj",
           "block": 0,
           "sourceFile": "examples/api/fsharp/Example.fsproj",
-          "sha256": "05dda90b95d0cd51532523b9d2ea8797b939e6025dd7b452999a7ed09d7a0ed9",
-          "clipboardSha256": "d8246784194119f52b181681d0710ff029ef7815434d3877ac4d452e783f5aa9"
+          "sha256": "1ca32807ad2159d6d751fdab04a271ea51bfb654985b63a67601ee1e7cde5acb",
+          "clipboardSha256": "e9a84b5a4f9f44875fc997a50f5dba0a77e9b82b3662b2f34a9249eca045a996"
         },
         {
           "name": "Program.fs",
@@ -10619,14 +10619,14 @@
         "3.8",
         "3.8a"
       ],
-      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.0 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
+      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.1 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
     },
     {
       "port": "fsharp",
       "page": "ports/fsharp/reference/libtmux-fsharp-selection-exactlyone",
       "symbol": "LibTmux.FSharp.Selection.exactlyOne",
       "sourceRepository": "libtmux/libtmux-dotnet",
-      "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+      "sourceRevision": "872f001215c61998b31e806c0e11e7060b780c37",
       "sourceFile": "examples/LibTmux.FSharp.Examples/Programs/SelectionResults.fs",
       "sourceProgramId": "fsharp-SelectionResults",
       "sourceCompilerId": "M:LibTmux.FSharp.Selection.exactlyOne``1(System.Collections.Generic.IEnumerable{``0})",
@@ -10636,8 +10636,8 @@
           "path": "Example.fsproj",
           "block": 0,
           "sourceFile": "examples/api/fsharp/Example.fsproj",
-          "sha256": "05dda90b95d0cd51532523b9d2ea8797b939e6025dd7b452999a7ed09d7a0ed9",
-          "clipboardSha256": "d8246784194119f52b181681d0710ff029ef7815434d3877ac4d452e783f5aa9"
+          "sha256": "1ca32807ad2159d6d751fdab04a271ea51bfb654985b63a67601ee1e7cde5acb",
+          "clipboardSha256": "e9a84b5a4f9f44875fc997a50f5dba0a77e9b82b3662b2f34a9249eca045a996"
         },
         {
           "name": "Program.fs",
@@ -10672,14 +10672,14 @@
         "3.8",
         "3.8a"
       ],
-      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.0 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
+      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.1 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
     },
     {
       "port": "fsharp",
       "page": "ports/fsharp/reference/libtmux-fsharp-cardinalityerror",
       "symbol": "LibTmux.FSharp.CardinalityError",
       "sourceRepository": "libtmux/libtmux-dotnet",
-      "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+      "sourceRevision": "872f001215c61998b31e806c0e11e7060b780c37",
       "sourceFile": "examples/LibTmux.FSharp.Examples/Programs/SelectionResults.fs",
       "sourceProgramId": "fsharp-SelectionResults",
       "sourceCompilerId": "T:LibTmux.FSharp.CardinalityError",
@@ -10689,8 +10689,8 @@
           "path": "Example.fsproj",
           "block": 0,
           "sourceFile": "examples/api/fsharp/Example.fsproj",
-          "sha256": "05dda90b95d0cd51532523b9d2ea8797b939e6025dd7b452999a7ed09d7a0ed9",
-          "clipboardSha256": "d8246784194119f52b181681d0710ff029ef7815434d3877ac4d452e783f5aa9"
+          "sha256": "1ca32807ad2159d6d751fdab04a271ea51bfb654985b63a67601ee1e7cde5acb",
+          "clipboardSha256": "e9a84b5a4f9f44875fc997a50f5dba0a77e9b82b3662b2f34a9249eca045a996"
         },
         {
           "name": "Program.fs",
@@ -10725,14 +10725,14 @@
         "3.8",
         "3.8a"
       ],
-      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.0 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
+      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.1 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
     },
     {
       "port": "fsharp",
       "page": "ports/fsharp/reference/libtmux-fsharp-server-tryfindsession",
       "symbol": "LibTmux.FSharp.Server.tryFindSession",
       "sourceRepository": "libtmux/libtmux-dotnet",
-      "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+      "sourceRevision": "872f001215c61998b31e806c0e11e7060b780c37",
       "sourceFile": "examples/LibTmux.FSharp.Examples/Programs/LookupFailures.fs",
       "sourceProgramId": "fsharp-LookupFailures",
       "sourceCompilerId": "M:LibTmux.FSharp.Server.tryFindSession(System.Threading.CancellationToken,LibTmux.SessionId,LibTmux.Server)",
@@ -10742,8 +10742,8 @@
           "path": "Example.fsproj",
           "block": 4,
           "sourceFile": "examples/api/fsharp/Example.fsproj",
-          "sha256": "05dda90b95d0cd51532523b9d2ea8797b939e6025dd7b452999a7ed09d7a0ed9",
-          "clipboardSha256": "d8246784194119f52b181681d0710ff029ef7815434d3877ac4d452e783f5aa9"
+          "sha256": "1ca32807ad2159d6d751fdab04a271ea51bfb654985b63a67601ee1e7cde5acb",
+          "clipboardSha256": "e9a84b5a4f9f44875fc997a50f5dba0a77e9b82b3662b2f34a9249eca045a996"
         },
         {
           "name": "Program.fs",
@@ -10780,14 +10780,14 @@
         "3.8",
         "3.8a"
       ],
-      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.0 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
+      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.1 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
     },
     {
       "port": "fsharp",
       "page": "ports/fsharp/reference/libtmux-fsharp-server-tryfindclient",
       "symbol": "LibTmux.FSharp.Server.tryFindClient",
       "sourceRepository": "libtmux/libtmux-dotnet",
-      "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+      "sourceRevision": "872f001215c61998b31e806c0e11e7060b780c37",
       "sourceFile": "examples/LibTmux.FSharp.Examples/Programs/LookupFailures.fs",
       "sourceProgramId": "fsharp-LookupFailures",
       "sourceCompilerId": "M:LibTmux.FSharp.Server.tryFindClient(System.Threading.CancellationToken,System.String,LibTmux.Server)",
@@ -10797,8 +10797,8 @@
           "path": "Example.fsproj",
           "block": 4,
           "sourceFile": "examples/api/fsharp/Example.fsproj",
-          "sha256": "05dda90b95d0cd51532523b9d2ea8797b939e6025dd7b452999a7ed09d7a0ed9",
-          "clipboardSha256": "d8246784194119f52b181681d0710ff029ef7815434d3877ac4d452e783f5aa9"
+          "sha256": "1ca32807ad2159d6d751fdab04a271ea51bfb654985b63a67601ee1e7cde5acb",
+          "clipboardSha256": "e9a84b5a4f9f44875fc997a50f5dba0a77e9b82b3662b2f34a9249eca045a996"
         },
         {
           "name": "Program.fs",
@@ -10835,14 +10835,14 @@
         "3.8",
         "3.8a"
       ],
-      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.0 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
+      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.1 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
     },
     {
       "port": "fsharp",
       "page": "ports/fsharp/reference/libtmux-fsharp-tmuxfailure",
       "symbol": "LibTmux.FSharp.TmuxFailure",
       "sourceRepository": "libtmux/libtmux-dotnet",
-      "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+      "sourceRevision": "872f001215c61998b31e806c0e11e7060b780c37",
       "sourceFile": "examples/LibTmux.FSharp.Examples/Programs/FailureKinds.fs",
       "sourceProgramId": "fsharp-FailureKinds",
       "sourceCompilerId": "T:LibTmux.FSharp.TmuxFailure",
@@ -10852,8 +10852,8 @@
           "path": "Example.fsproj",
           "block": 0,
           "sourceFile": "examples/api/fsharp/Example.fsproj",
-          "sha256": "05dda90b95d0cd51532523b9d2ea8797b939e6025dd7b452999a7ed09d7a0ed9",
-          "clipboardSha256": "d8246784194119f52b181681d0710ff029ef7815434d3877ac4d452e783f5aa9"
+          "sha256": "1ca32807ad2159d6d751fdab04a271ea51bfb654985b63a67601ee1e7cde5acb",
+          "clipboardSha256": "e9a84b5a4f9f44875fc997a50f5dba0a77e9b82b3662b2f34a9249eca045a996"
         },
         {
           "name": "Program.fs",
@@ -10893,14 +10893,14 @@
         "3.8",
         "3.8a"
       ],
-      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.0 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
+      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.1 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
     },
     {
       "port": "fsharp",
       "page": "ports/fsharp/reference/libtmux-fsharp-retry-ifnotsentafter",
       "symbol": "LibTmux.FSharp.Retry.ifNotSentAfter",
       "sourceRepository": "libtmux/libtmux-dotnet",
-      "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+      "sourceRevision": "872f001215c61998b31e806c0e11e7060b780c37",
       "sourceFile": "examples/LibTmux.FSharp.Examples/Programs/FailureKinds.fs",
       "sourceProgramId": "fsharp-FailureKinds",
       "sourceCompilerId": "M:LibTmux.FSharp.Retry.ifNotSentAfter``1(System.Threading.CancellationToken,Microsoft.FSharp.Collections.FSharpList{System.TimeSpan},Microsoft.FSharp.Core.FSharpFunc{System.Threading.CancellationToken,System.Threading.Tasks.Task{``0}})",
@@ -10910,8 +10910,8 @@
           "path": "Example.fsproj",
           "block": 0,
           "sourceFile": "examples/api/fsharp/Example.fsproj",
-          "sha256": "05dda90b95d0cd51532523b9d2ea8797b939e6025dd7b452999a7ed09d7a0ed9",
-          "clipboardSha256": "d8246784194119f52b181681d0710ff029ef7815434d3877ac4d452e783f5aa9"
+          "sha256": "1ca32807ad2159d6d751fdab04a271ea51bfb654985b63a67601ee1e7cde5acb",
+          "clipboardSha256": "e9a84b5a4f9f44875fc997a50f5dba0a77e9b82b3662b2f34a9249eca045a996"
         },
         {
           "name": "Program.fs",
@@ -10951,14 +10951,14 @@
         "3.8",
         "3.8a"
       ],
-      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.0 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
+      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.1 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
     },
     {
       "port": "fsharp",
       "page": "ports/fsharp/reference/libtmux-fsharp-options-get",
       "symbol": "LibTmux.FSharp.Options.get",
       "sourceRepository": "libtmux/libtmux-dotnet",
-      "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+      "sourceRevision": "872f001215c61998b31e806c0e11e7060b780c37",
       "sourceFile": "examples/LibTmux.FSharp.Examples/Programs/FailureKinds.fs",
       "sourceProgramId": "fsharp-FailureKinds",
       "sourceCompilerId": "M:LibTmux.FSharp.Options.get``1(System.Threading.CancellationToken,LibTmux.TmuxOptionKey{``0},LibTmux.TmuxOptions)",
@@ -10968,8 +10968,8 @@
           "path": "Example.fsproj",
           "block": 0,
           "sourceFile": "examples/api/fsharp/Example.fsproj",
-          "sha256": "05dda90b95d0cd51532523b9d2ea8797b939e6025dd7b452999a7ed09d7a0ed9",
-          "clipboardSha256": "d8246784194119f52b181681d0710ff029ef7815434d3877ac4d452e783f5aa9"
+          "sha256": "1ca32807ad2159d6d751fdab04a271ea51bfb654985b63a67601ee1e7cde5acb",
+          "clipboardSha256": "e9a84b5a4f9f44875fc997a50f5dba0a77e9b82b3662b2f34a9249eca045a996"
         },
         {
           "name": "Program.fs",
@@ -11009,14 +11009,14 @@
         "3.8",
         "3.8a"
       ],
-      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.0 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
+      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.1 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
     },
     {
       "port": "fsharp",
       "page": "ports/fsharp/reference/libtmux-fsharp-options-set",
       "symbol": "LibTmux.FSharp.Options.set",
       "sourceRepository": "libtmux/libtmux-dotnet",
-      "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+      "sourceRevision": "872f001215c61998b31e806c0e11e7060b780c37",
       "sourceFile": "examples/LibTmux.FSharp.Examples/Programs/FailureKinds.fs",
       "sourceProgramId": "fsharp-FailureKinds",
       "sourceCompilerId": "M:LibTmux.FSharp.Options.set``1(System.Threading.CancellationToken,LibTmux.TmuxOptionKey{``0},``0,LibTmux.TmuxOptions)",
@@ -11026,8 +11026,8 @@
           "path": "Example.fsproj",
           "block": 0,
           "sourceFile": "examples/api/fsharp/Example.fsproj",
-          "sha256": "05dda90b95d0cd51532523b9d2ea8797b939e6025dd7b452999a7ed09d7a0ed9",
-          "clipboardSha256": "d8246784194119f52b181681d0710ff029ef7815434d3877ac4d452e783f5aa9"
+          "sha256": "1ca32807ad2159d6d751fdab04a271ea51bfb654985b63a67601ee1e7cde5acb",
+          "clipboardSha256": "e9a84b5a4f9f44875fc997a50f5dba0a77e9b82b3662b2f34a9249eca045a996"
         },
         {
           "name": "Program.fs",
@@ -11067,14 +11067,14 @@
         "3.8",
         "3.8a"
       ],
-      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.0 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
+      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.1 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
     },
     {
       "port": "fsharp",
       "page": "ports/fsharp/reference/libtmux-fsharp-server",
       "symbol": "LibTmux.FSharp.Server",
       "sourceRepository": "libtmux/libtmux-dotnet",
-      "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+      "sourceRevision": "872f001215c61998b31e806c0e11e7060b780c37",
       "sourceFile": "examples/LibTmux.FSharp.Examples/Programs/CreateWindowPane.fs",
       "sourceProgramId": "fsharp-CreateWindowPane",
       "sourceCompilerId": "T:LibTmux.FSharp.Server",
@@ -11084,8 +11084,8 @@
           "path": "Example.fsproj",
           "block": 0,
           "sourceFile": "examples/api/fsharp/Example.fsproj",
-          "sha256": "05dda90b95d0cd51532523b9d2ea8797b939e6025dd7b452999a7ed09d7a0ed9",
-          "clipboardSha256": "d8246784194119f52b181681d0710ff029ef7815434d3877ac4d452e783f5aa9"
+          "sha256": "1ca32807ad2159d6d751fdab04a271ea51bfb654985b63a67601ee1e7cde5acb",
+          "clipboardSha256": "e9a84b5a4f9f44875fc997a50f5dba0a77e9b82b3662b2f34a9249eca045a996"
         },
         {
           "name": "Program.fs",
@@ -11124,14 +11124,14 @@
         "3.8",
         "3.8a"
       ],
-      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.0 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
+      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.1 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
     },
     {
       "port": "fsharp",
       "page": "ports/fsharp/reference/libtmux-fsharp-pane-split",
       "symbol": "LibTmux.FSharp.Pane.split",
       "sourceRepository": "libtmux/libtmux-dotnet",
-      "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+      "sourceRevision": "872f001215c61998b31e806c0e11e7060b780c37",
       "sourceFile": "examples/LibTmux.FSharp.Examples/Programs/CreateWindowPane.fs",
       "sourceProgramId": "fsharp-CreateWindowPane",
       "sourceCompilerId": "M:LibTmux.FSharp.Pane.split(System.Threading.CancellationToken,LibTmux.SplitPaneRequest,LibTmux.Pane)",
@@ -11141,8 +11141,8 @@
           "path": "Example.fsproj",
           "block": 0,
           "sourceFile": "examples/api/fsharp/Example.fsproj",
-          "sha256": "05dda90b95d0cd51532523b9d2ea8797b939e6025dd7b452999a7ed09d7a0ed9",
-          "clipboardSha256": "d8246784194119f52b181681d0710ff029ef7815434d3877ac4d452e783f5aa9"
+          "sha256": "1ca32807ad2159d6d751fdab04a271ea51bfb654985b63a67601ee1e7cde5acb",
+          "clipboardSha256": "e9a84b5a4f9f44875fc997a50f5dba0a77e9b82b3662b2f34a9249eca045a996"
         },
         {
           "name": "Program.fs",
@@ -11181,14 +11181,14 @@
         "3.8",
         "3.8a"
       ],
-      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.0 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
+      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.1 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
     },
     {
       "port": "fsharp",
       "page": "ports/fsharp/reference/libtmux-fsharp-window-rename",
       "symbol": "LibTmux.FSharp.Window.rename",
       "sourceRepository": "libtmux/libtmux-dotnet",
-      "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+      "sourceRevision": "872f001215c61998b31e806c0e11e7060b780c37",
       "sourceFile": "examples/LibTmux.FSharp.Examples/Programs/CreateWindowPane.fs",
       "sourceProgramId": "fsharp-CreateWindowPane",
       "sourceCompilerId": "M:LibTmux.FSharp.Window.rename(System.Threading.CancellationToken,System.String,LibTmux.Window)",
@@ -11198,8 +11198,8 @@
           "path": "Example.fsproj",
           "block": 0,
           "sourceFile": "examples/api/fsharp/Example.fsproj",
-          "sha256": "05dda90b95d0cd51532523b9d2ea8797b939e6025dd7b452999a7ed09d7a0ed9",
-          "clipboardSha256": "d8246784194119f52b181681d0710ff029ef7815434d3877ac4d452e783f5aa9"
+          "sha256": "1ca32807ad2159d6d751fdab04a271ea51bfb654985b63a67601ee1e7cde5acb",
+          "clipboardSha256": "e9a84b5a4f9f44875fc997a50f5dba0a77e9b82b3662b2f34a9249eca045a996"
         },
         {
           "name": "Program.fs",
@@ -11238,14 +11238,14 @@
         "3.8",
         "3.8a"
       ],
-      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.0 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
+      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.1 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
     },
     {
       "port": "fsharp",
       "page": "ports/fsharp/reference/libtmux-fsharp-window-select",
       "symbol": "LibTmux.FSharp.Window.select",
       "sourceRepository": "libtmux/libtmux-dotnet",
-      "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+      "sourceRevision": "872f001215c61998b31e806c0e11e7060b780c37",
       "sourceFile": "examples/LibTmux.FSharp.Examples/Programs/CreateWindowPane.fs",
       "sourceProgramId": "fsharp-CreateWindowPane",
       "sourceCompilerId": "M:LibTmux.FSharp.Window.select(System.Threading.CancellationToken,LibTmux.Window)",
@@ -11255,8 +11255,8 @@
           "path": "Example.fsproj",
           "block": 0,
           "sourceFile": "examples/api/fsharp/Example.fsproj",
-          "sha256": "05dda90b95d0cd51532523b9d2ea8797b939e6025dd7b452999a7ed09d7a0ed9",
-          "clipboardSha256": "d8246784194119f52b181681d0710ff029ef7815434d3877ac4d452e783f5aa9"
+          "sha256": "1ca32807ad2159d6d751fdab04a271ea51bfb654985b63a67601ee1e7cde5acb",
+          "clipboardSha256": "e9a84b5a4f9f44875fc997a50f5dba0a77e9b82b3662b2f34a9249eca045a996"
         },
         {
           "name": "Program.fs",
@@ -11295,14 +11295,14 @@
         "3.8",
         "3.8a"
       ],
-      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.0 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
+      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.1 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
     },
     {
       "port": "fsharp",
       "page": "ports/fsharp/reference/libtmux-fsharp-pane-select",
       "symbol": "LibTmux.FSharp.Pane.select",
       "sourceRepository": "libtmux/libtmux-dotnet",
-      "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+      "sourceRevision": "872f001215c61998b31e806c0e11e7060b780c37",
       "sourceFile": "examples/LibTmux.FSharp.Examples/Programs/CreateWindowPane.fs",
       "sourceProgramId": "fsharp-CreateWindowPane",
       "sourceCompilerId": "M:LibTmux.FSharp.Pane.select(System.Threading.CancellationToken,LibTmux.Pane)",
@@ -11312,8 +11312,8 @@
           "path": "Example.fsproj",
           "block": 0,
           "sourceFile": "examples/api/fsharp/Example.fsproj",
-          "sha256": "05dda90b95d0cd51532523b9d2ea8797b939e6025dd7b452999a7ed09d7a0ed9",
-          "clipboardSha256": "d8246784194119f52b181681d0710ff029ef7815434d3877ac4d452e783f5aa9"
+          "sha256": "1ca32807ad2159d6d751fdab04a271ea51bfb654985b63a67601ee1e7cde5acb",
+          "clipboardSha256": "e9a84b5a4f9f44875fc997a50f5dba0a77e9b82b3662b2f34a9249eca045a996"
         },
         {
           "name": "Program.fs",
@@ -11352,14 +11352,14 @@
         "3.8",
         "3.8a"
       ],
-      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.0 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
+      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.1 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
     },
     {
       "port": "fsharp",
       "page": "ports/fsharp/reference/libtmux-fsharp-pane-kill",
       "symbol": "LibTmux.FSharp.Pane.kill",
       "sourceRepository": "libtmux/libtmux-dotnet",
-      "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+      "sourceRevision": "872f001215c61998b31e806c0e11e7060b780c37",
       "sourceFile": "examples/LibTmux.FSharp.Examples/Programs/CreateWindowPane.fs",
       "sourceProgramId": "fsharp-CreateWindowPane",
       "sourceCompilerId": "M:LibTmux.FSharp.Pane.kill(System.Threading.CancellationToken,LibTmux.Pane)",
@@ -11369,8 +11369,8 @@
           "path": "Example.fsproj",
           "block": 0,
           "sourceFile": "examples/api/fsharp/Example.fsproj",
-          "sha256": "05dda90b95d0cd51532523b9d2ea8797b939e6025dd7b452999a7ed09d7a0ed9",
-          "clipboardSha256": "d8246784194119f52b181681d0710ff029ef7815434d3877ac4d452e783f5aa9"
+          "sha256": "1ca32807ad2159d6d751fdab04a271ea51bfb654985b63a67601ee1e7cde5acb",
+          "clipboardSha256": "e9a84b5a4f9f44875fc997a50f5dba0a77e9b82b3662b2f34a9249eca045a996"
         },
         {
           "name": "Program.fs",
@@ -11409,14 +11409,14 @@
         "3.8",
         "3.8a"
       ],
-      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.0 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
+      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.1 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
     },
     {
       "port": "fsharp",
       "page": "ports/fsharp/reference/libtmux-fsharp-window-setlayout",
       "symbol": "LibTmux.FSharp.Window.setLayout",
       "sourceRepository": "libtmux/libtmux-dotnet",
-      "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+      "sourceRevision": "872f001215c61998b31e806c0e11e7060b780c37",
       "sourceFile": "examples/LibTmux.FSharp.Examples/Programs/CreateWindowPane.fs",
       "sourceProgramId": "fsharp-CreateWindowPane",
       "sourceCompilerId": "M:LibTmux.FSharp.Window.setLayout(System.Threading.CancellationToken,LibTmux.FSharp.Layout,LibTmux.Window)",
@@ -11426,8 +11426,8 @@
           "path": "Example.fsproj",
           "block": 0,
           "sourceFile": "examples/api/fsharp/Example.fsproj",
-          "sha256": "05dda90b95d0cd51532523b9d2ea8797b939e6025dd7b452999a7ed09d7a0ed9",
-          "clipboardSha256": "d8246784194119f52b181681d0710ff029ef7815434d3877ac4d452e783f5aa9"
+          "sha256": "1ca32807ad2159d6d751fdab04a271ea51bfb654985b63a67601ee1e7cde5acb",
+          "clipboardSha256": "e9a84b5a4f9f44875fc997a50f5dba0a77e9b82b3662b2f34a9249eca045a996"
         },
         {
           "name": "Program.fs",
@@ -11466,14 +11466,14 @@
         "3.8",
         "3.8a"
       ],
-      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.0 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
+      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.1 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
     },
     {
       "port": "fsharp",
       "page": "ports/fsharp/reference/libtmux-fsharp-pane-settitle",
       "symbol": "LibTmux.FSharp.Pane.setTitle",
       "sourceRepository": "libtmux/libtmux-dotnet",
-      "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+      "sourceRevision": "872f001215c61998b31e806c0e11e7060b780c37",
       "sourceFile": "examples/LibTmux.FSharp.Examples/Programs/CreateWindowPane.fs",
       "sourceProgramId": "fsharp-CreateWindowPane",
       "sourceCompilerId": "M:LibTmux.FSharp.Pane.setTitle(System.Threading.CancellationToken,System.String,LibTmux.Pane)",
@@ -11483,8 +11483,8 @@
           "path": "Example.fsproj",
           "block": 0,
           "sourceFile": "examples/api/fsharp/Example.fsproj",
-          "sha256": "05dda90b95d0cd51532523b9d2ea8797b939e6025dd7b452999a7ed09d7a0ed9",
-          "clipboardSha256": "d8246784194119f52b181681d0710ff029ef7815434d3877ac4d452e783f5aa9"
+          "sha256": "1ca32807ad2159d6d751fdab04a271ea51bfb654985b63a67601ee1e7cde5acb",
+          "clipboardSha256": "e9a84b5a4f9f44875fc997a50f5dba0a77e9b82b3662b2f34a9249eca045a996"
         },
         {
           "name": "Program.fs",
@@ -11523,14 +11523,14 @@
         "3.8",
         "3.8a"
       ],
-      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.0 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
+      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.1 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
     },
     {
       "port": "fsharp",
       "page": "ports/fsharp/reference/libtmux-fsharp-pane-presskey",
       "symbol": "LibTmux.FSharp.Pane.pressKey",
       "sourceRepository": "libtmux/libtmux-dotnet",
-      "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+      "sourceRevision": "872f001215c61998b31e806c0e11e7060b780c37",
       "sourceFile": "examples/LibTmux.FSharp.Examples/Programs/InputCapture.fs",
       "sourceProgramId": "fsharp-InputCapture",
       "sourceCompilerId": "M:LibTmux.FSharp.Pane.pressKey(System.Threading.CancellationToken,LibTmux.FSharp.Key,LibTmux.Pane)",
@@ -11540,8 +11540,8 @@
           "path": "Example.fsproj",
           "block": 0,
           "sourceFile": "examples/api/fsharp/Example.fsproj",
-          "sha256": "05dda90b95d0cd51532523b9d2ea8797b939e6025dd7b452999a7ed09d7a0ed9",
-          "clipboardSha256": "d8246784194119f52b181681d0710ff029ef7815434d3877ac4d452e783f5aa9"
+          "sha256": "1ca32807ad2159d6d751fdab04a271ea51bfb654985b63a67601ee1e7cde5acb",
+          "clipboardSha256": "e9a84b5a4f9f44875fc997a50f5dba0a77e9b82b3662b2f34a9249eca045a996"
         },
         {
           "name": "Program.fs",
@@ -11574,14 +11574,14 @@
         "3.8",
         "3.8a"
       ],
-      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.0 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
+      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.1 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
     },
     {
       "port": "fsharp",
       "page": "ports/fsharp/reference/libtmux-fsharp-pane-waitfor",
       "symbol": "LibTmux.FSharp.Pane.waitFor",
       "sourceRepository": "libtmux/libtmux-dotnet",
-      "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+      "sourceRevision": "872f001215c61998b31e806c0e11e7060b780c37",
       "sourceFile": "examples/LibTmux.FSharp.Examples/Programs/InputCapture.fs",
       "sourceProgramId": "fsharp-InputCapture",
       "sourceCompilerId": "M:LibTmux.FSharp.Pane.waitFor(System.Threading.CancellationToken,LibTmux.PaneWaitRequest,LibTmux.Pane)",
@@ -11591,8 +11591,8 @@
           "path": "Example.fsproj",
           "block": 0,
           "sourceFile": "examples/api/fsharp/Example.fsproj",
-          "sha256": "05dda90b95d0cd51532523b9d2ea8797b939e6025dd7b452999a7ed09d7a0ed9",
-          "clipboardSha256": "d8246784194119f52b181681d0710ff029ef7815434d3877ac4d452e783f5aa9"
+          "sha256": "1ca32807ad2159d6d751fdab04a271ea51bfb654985b63a67601ee1e7cde5acb",
+          "clipboardSha256": "e9a84b5a4f9f44875fc997a50f5dba0a77e9b82b3662b2f34a9249eca045a996"
         },
         {
           "name": "Program.fs",
@@ -11625,14 +11625,14 @@
         "3.8",
         "3.8a"
       ],
-      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.0 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
+      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.1 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
     },
     {
       "port": "fsharp",
       "page": "ports/fsharp/reference/libtmux-fsharp-pane-capture",
       "symbol": "LibTmux.FSharp.Pane.capture",
       "sourceRepository": "libtmux/libtmux-dotnet",
-      "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+      "sourceRevision": "872f001215c61998b31e806c0e11e7060b780c37",
       "sourceFile": "examples/LibTmux.FSharp.Examples/Programs/InputCapture.fs",
       "sourceProgramId": "fsharp-InputCapture",
       "sourceCompilerId": "M:LibTmux.FSharp.Pane.capture(System.Threading.CancellationToken,LibTmux.CapturePaneRequest,LibTmux.Pane)",
@@ -11642,8 +11642,8 @@
           "path": "Example.fsproj",
           "block": 0,
           "sourceFile": "examples/api/fsharp/Example.fsproj",
-          "sha256": "05dda90b95d0cd51532523b9d2ea8797b939e6025dd7b452999a7ed09d7a0ed9",
-          "clipboardSha256": "d8246784194119f52b181681d0710ff029ef7815434d3877ac4d452e783f5aa9"
+          "sha256": "1ca32807ad2159d6d751fdab04a271ea51bfb654985b63a67601ee1e7cde5acb",
+          "clipboardSha256": "e9a84b5a4f9f44875fc997a50f5dba0a77e9b82b3662b2f34a9249eca045a996"
         },
         {
           "name": "Program.fs",
@@ -11676,14 +11676,14 @@
         "3.8",
         "3.8a"
       ],
-      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.0 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
+      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.1 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
     },
     {
       "port": "fsharp",
       "page": "ports/fsharp/reference/libtmux-fsharp-server-sessions",
       "symbol": "LibTmux.FSharp.Server.sessions",
       "sourceRepository": "libtmux/libtmux-dotnet",
-      "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+      "sourceRevision": "872f001215c61998b31e806c0e11e7060b780c37",
       "sourceFile": "examples/LibTmux.FSharp.Examples/Programs/Queries.fs",
       "sourceProgramId": "fsharp-Queries",
       "sourceCompilerId": "M:LibTmux.FSharp.Server.sessions(LibTmux.Server)",
@@ -11693,8 +11693,8 @@
           "path": "Example.fsproj",
           "block": 4,
           "sourceFile": "examples/api/fsharp/Example.fsproj",
-          "sha256": "05dda90b95d0cd51532523b9d2ea8797b939e6025dd7b452999a7ed09d7a0ed9",
-          "clipboardSha256": "d8246784194119f52b181681d0710ff029ef7815434d3877ac4d452e783f5aa9"
+          "sha256": "1ca32807ad2159d6d751fdab04a271ea51bfb654985b63a67601ee1e7cde5acb",
+          "clipboardSha256": "e9a84b5a4f9f44875fc997a50f5dba0a77e9b82b3662b2f34a9249eca045a996"
         },
         {
           "name": "Program.fs",
@@ -11739,14 +11739,14 @@
         "3.8",
         "3.8a"
       ],
-      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.0 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
+      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.1 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
     },
     {
       "port": "fsharp",
       "page": "ports/fsharp/reference/libtmux-fsharp-query-where",
       "symbol": "LibTmux.FSharp.Query.where",
       "sourceRepository": "libtmux/libtmux-dotnet",
-      "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+      "sourceRevision": "872f001215c61998b31e806c0e11e7060b780c37",
       "sourceFile": "examples/LibTmux.FSharp.Examples/Programs/Queries.fs",
       "sourceProgramId": "fsharp-Queries",
       "sourceCompilerId": "M:LibTmux.FSharp.Query.where``1(LibTmux.FSharp.Filter{``0},LibTmux.FSharp.Query{``0})",
@@ -11756,8 +11756,8 @@
           "path": "Example.fsproj",
           "block": 0,
           "sourceFile": "examples/api/fsharp/Example.fsproj",
-          "sha256": "05dda90b95d0cd51532523b9d2ea8797b939e6025dd7b452999a7ed09d7a0ed9",
-          "clipboardSha256": "d8246784194119f52b181681d0710ff029ef7815434d3877ac4d452e783f5aa9"
+          "sha256": "1ca32807ad2159d6d751fdab04a271ea51bfb654985b63a67601ee1e7cde5acb",
+          "clipboardSha256": "e9a84b5a4f9f44875fc997a50f5dba0a77e9b82b3662b2f34a9249eca045a996"
         },
         {
           "name": "Program.fs",
@@ -11802,14 +11802,14 @@
         "3.8",
         "3.8a"
       ],
-      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.0 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
+      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.1 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
     },
     {
       "port": "fsharp",
       "page": "ports/fsharp/reference/libtmux-fsharp-query-list",
       "symbol": "LibTmux.FSharp.Query.list",
       "sourceRepository": "libtmux/libtmux-dotnet",
-      "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+      "sourceRevision": "872f001215c61998b31e806c0e11e7060b780c37",
       "sourceFile": "examples/LibTmux.FSharp.Examples/Programs/Queries.fs",
       "sourceProgramId": "fsharp-Queries",
       "sourceCompilerId": "M:LibTmux.FSharp.Query.list``1(System.Threading.CancellationToken,LibTmux.FSharp.Query{``0})",
@@ -11819,8 +11819,8 @@
           "path": "Example.fsproj",
           "block": 4,
           "sourceFile": "examples/api/fsharp/Example.fsproj",
-          "sha256": "05dda90b95d0cd51532523b9d2ea8797b939e6025dd7b452999a7ed09d7a0ed9",
-          "clipboardSha256": "d8246784194119f52b181681d0710ff029ef7815434d3877ac4d452e783f5aa9"
+          "sha256": "1ca32807ad2159d6d751fdab04a271ea51bfb654985b63a67601ee1e7cde5acb",
+          "clipboardSha256": "e9a84b5a4f9f44875fc997a50f5dba0a77e9b82b3662b2f34a9249eca045a996"
         },
         {
           "name": "Program.fs",
@@ -11865,14 +11865,14 @@
         "3.8",
         "3.8a"
       ],
-      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.0 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
+      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.1 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
     },
     {
       "port": "fsharp",
       "page": "ports/fsharp/reference/libtmux-fsharp-query-exactlyone",
       "symbol": "LibTmux.FSharp.Query.exactlyOne",
       "sourceRepository": "libtmux/libtmux-dotnet",
-      "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+      "sourceRevision": "872f001215c61998b31e806c0e11e7060b780c37",
       "sourceFile": "examples/LibTmux.FSharp.Examples/Programs/Queries.fs",
       "sourceProgramId": "fsharp-Queries",
       "sourceCompilerId": "M:LibTmux.FSharp.Query.exactlyOne``1(System.Threading.CancellationToken,LibTmux.FSharp.Query{``0})",
@@ -11882,8 +11882,8 @@
           "path": "Example.fsproj",
           "block": 0,
           "sourceFile": "examples/api/fsharp/Example.fsproj",
-          "sha256": "05dda90b95d0cd51532523b9d2ea8797b939e6025dd7b452999a7ed09d7a0ed9",
-          "clipboardSha256": "d8246784194119f52b181681d0710ff029ef7815434d3877ac4d452e783f5aa9"
+          "sha256": "1ca32807ad2159d6d751fdab04a271ea51bfb654985b63a67601ee1e7cde5acb",
+          "clipboardSha256": "e9a84b5a4f9f44875fc997a50f5dba0a77e9b82b3662b2f34a9249eca045a996"
         },
         {
           "name": "Program.fs",
@@ -11928,14 +11928,14 @@
         "3.8",
         "3.8a"
       ],
-      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.0 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
+      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.1 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
     },
     {
       "port": "fsharp",
       "page": "ports/fsharp/reference/libtmux-fsharp-query-tryexactlyone",
       "symbol": "LibTmux.FSharp.Query.tryExactlyOne",
       "sourceRepository": "libtmux/libtmux-dotnet",
-      "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+      "sourceRevision": "872f001215c61998b31e806c0e11e7060b780c37",
       "sourceFile": "examples/LibTmux.FSharp.Examples/Programs/Queries.fs",
       "sourceProgramId": "fsharp-Queries",
       "sourceCompilerId": "M:LibTmux.FSharp.Query.tryExactlyOne``1(System.Threading.CancellationToken,LibTmux.FSharp.Query{``0})",
@@ -11945,8 +11945,8 @@
           "path": "Example.fsproj",
           "block": 0,
           "sourceFile": "examples/api/fsharp/Example.fsproj",
-          "sha256": "05dda90b95d0cd51532523b9d2ea8797b939e6025dd7b452999a7ed09d7a0ed9",
-          "clipboardSha256": "d8246784194119f52b181681d0710ff029ef7815434d3877ac4d452e783f5aa9"
+          "sha256": "1ca32807ad2159d6d751fdab04a271ea51bfb654985b63a67601ee1e7cde5acb",
+          "clipboardSha256": "e9a84b5a4f9f44875fc997a50f5dba0a77e9b82b3662b2f34a9249eca045a996"
         },
         {
           "name": "Program.fs",
@@ -11991,14 +11991,14 @@
         "3.8",
         "3.8a"
       ],
-      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.0 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
+      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.1 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
     },
     {
       "port": "fsharp",
       "page": "ports/fsharp/reference/libtmux-fsharp-query-showing",
       "symbol": "LibTmux.FSharp.Query.showing",
       "sourceRepository": "libtmux/libtmux-dotnet",
-      "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+      "sourceRevision": "872f001215c61998b31e806c0e11e7060b780c37",
       "sourceFile": "examples/LibTmux.FSharp.Examples/Programs/Queries.fs",
       "sourceProgramId": "fsharp-Queries",
       "sourceCompilerId": "M:LibTmux.FSharp.Query.showing(LibTmux.FSharp.ScreenSearch,LibTmux.FSharp.Query{LibTmux.Pane})",
@@ -12008,8 +12008,8 @@
           "path": "Example.fsproj",
           "block": 0,
           "sourceFile": "examples/api/fsharp/Example.fsproj",
-          "sha256": "05dda90b95d0cd51532523b9d2ea8797b939e6025dd7b452999a7ed09d7a0ed9",
-          "clipboardSha256": "d8246784194119f52b181681d0710ff029ef7815434d3877ac4d452e783f5aa9"
+          "sha256": "1ca32807ad2159d6d751fdab04a271ea51bfb654985b63a67601ee1e7cde5acb",
+          "clipboardSha256": "e9a84b5a4f9f44875fc997a50f5dba0a77e9b82b3662b2f34a9249eca045a996"
         },
         {
           "name": "Program.fs",
@@ -12054,14 +12054,14 @@
         "3.8",
         "3.8a"
       ],
-      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.0 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
+      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.1 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
     },
     {
       "port": "fsharp",
       "page": "ports/fsharp/reference/libtmux-fsharp-filter-any",
       "symbol": "LibTmux.FSharp.Filter.any",
       "sourceRepository": "libtmux/libtmux-dotnet",
-      "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+      "sourceRevision": "872f001215c61998b31e806c0e11e7060b780c37",
       "sourceFile": "examples/LibTmux.FSharp.Examples/Programs/Queries.fs",
       "sourceProgramId": "fsharp-Queries",
       "sourceCompilerId": "M:LibTmux.FSharp.Filter.any``2(LibTmux.FSharp.Relation{``0,``1},LibTmux.FSharp.Filter{``1})",
@@ -12071,8 +12071,8 @@
           "path": "Example.fsproj",
           "block": 4,
           "sourceFile": "examples/api/fsharp/Example.fsproj",
-          "sha256": "05dda90b95d0cd51532523b9d2ea8797b939e6025dd7b452999a7ed09d7a0ed9",
-          "clipboardSha256": "d8246784194119f52b181681d0710ff029ef7815434d3877ac4d452e783f5aa9"
+          "sha256": "1ca32807ad2159d6d751fdab04a271ea51bfb654985b63a67601ee1e7cde5acb",
+          "clipboardSha256": "e9a84b5a4f9f44875fc997a50f5dba0a77e9b82b3662b2f34a9249eca045a996"
         },
         {
           "name": "Program.fs",
@@ -12117,14 +12117,14 @@
         "3.8",
         "3.8a"
       ],
-      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.0 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
+      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.1 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
     },
     {
       "port": "fsharp",
       "page": "ports/fsharp/reference/libtmux-fsharp-query-atmostone",
       "symbol": "LibTmux.FSharp.Query.atMostOne",
       "sourceRepository": "libtmux/libtmux-dotnet",
-      "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+      "sourceRevision": "872f001215c61998b31e806c0e11e7060b780c37",
       "sourceFile": "examples/LibTmux.FSharp.Examples/Programs/Queries.fs",
       "sourceProgramId": "fsharp-Queries",
       "sourceCompilerId": "M:LibTmux.FSharp.Query.atMostOne``1(System.Threading.CancellationToken,LibTmux.FSharp.Query{``0})",
@@ -12134,8 +12134,8 @@
           "path": "Example.fsproj",
           "block": 0,
           "sourceFile": "examples/api/fsharp/Example.fsproj",
-          "sha256": "05dda90b95d0cd51532523b9d2ea8797b939e6025dd7b452999a7ed09d7a0ed9",
-          "clipboardSha256": "d8246784194119f52b181681d0710ff029ef7815434d3877ac4d452e783f5aa9"
+          "sha256": "1ca32807ad2159d6d751fdab04a271ea51bfb654985b63a67601ee1e7cde5acb",
+          "clipboardSha256": "e9a84b5a4f9f44875fc997a50f5dba0a77e9b82b3662b2f34a9249eca045a996"
         },
         {
           "name": "Program.fs",
@@ -12180,14 +12180,14 @@
         "3.8",
         "3.8a"
       ],
-      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.0 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
+      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.1 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
     },
     {
       "port": "fsharp",
       "page": "ports/fsharp/reference/libtmux-fsharp-pane-sendandwait",
       "symbol": "LibTmux.FSharp.Pane.sendAndWait",
       "sourceRepository": "libtmux/libtmux-dotnet",
-      "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+      "sourceRevision": "872f001215c61998b31e806c0e11e7060b780c37",
       "sourceFile": "examples/LibTmux.FSharp.Examples/Programs/SendWaitRead.fs",
       "sourceProgramId": "fsharp-SendWaitRead",
       "sourceCompilerId": "M:LibTmux.FSharp.Pane.sendAndWait(System.Threading.CancellationToken,System.TimeSpan,System.String,System.String,LibTmux.Pane)",
@@ -12197,8 +12197,8 @@
           "path": "Example.fsproj",
           "block": 0,
           "sourceFile": "examples/api/fsharp/Example.fsproj",
-          "sha256": "05dda90b95d0cd51532523b9d2ea8797b939e6025dd7b452999a7ed09d7a0ed9",
-          "clipboardSha256": "d8246784194119f52b181681d0710ff029ef7815434d3877ac4d452e783f5aa9"
+          "sha256": "1ca32807ad2159d6d751fdab04a271ea51bfb654985b63a67601ee1e7cde5acb",
+          "clipboardSha256": "e9a84b5a4f9f44875fc997a50f5dba0a77e9b82b3662b2f34a9249eca045a996"
         },
         {
           "name": "Program.fs",
@@ -12234,14 +12234,14 @@
         "3.8",
         "3.8a"
       ],
-      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.0 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
+      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.1 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
     },
     {
       "port": "fsharp",
       "page": "ports/fsharp/reference/libtmux-fsharp-pane-waituntil",
       "symbol": "LibTmux.FSharp.Pane.waitUntil",
       "sourceRepository": "libtmux/libtmux-dotnet",
-      "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+      "sourceRevision": "872f001215c61998b31e806c0e11e7060b780c37",
       "sourceFile": "examples/LibTmux.FSharp.Examples/Programs/SendWaitRead.fs",
       "sourceProgramId": "fsharp-SendWaitRead",
       "sourceCompilerId": "M:LibTmux.FSharp.Pane.waitUntil(System.Threading.CancellationToken,System.TimeSpan,Microsoft.FSharp.Core.FSharpFunc{System.Collections.Generic.IReadOnlyList{System.String},System.Boolean},LibTmux.Pane)",
@@ -12251,8 +12251,8 @@
           "path": "Example.fsproj",
           "block": 0,
           "sourceFile": "examples/api/fsharp/Example.fsproj",
-          "sha256": "05dda90b95d0cd51532523b9d2ea8797b939e6025dd7b452999a7ed09d7a0ed9",
-          "clipboardSha256": "d8246784194119f52b181681d0710ff029ef7815434d3877ac4d452e783f5aa9"
+          "sha256": "1ca32807ad2159d6d751fdab04a271ea51bfb654985b63a67601ee1e7cde5acb",
+          "clipboardSha256": "e9a84b5a4f9f44875fc997a50f5dba0a77e9b82b3662b2f34a9249eca045a996"
         },
         {
           "name": "Program.fs",
@@ -12288,14 +12288,14 @@
         "3.8",
         "3.8a"
       ],
-      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.0 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
+      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.1 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
     },
     {
       "port": "fsharp",
       "page": "ports/fsharp/reference/libtmux-fsharp-pane-run",
       "symbol": "LibTmux.FSharp.Pane.run",
       "sourceRepository": "libtmux/libtmux-dotnet",
-      "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+      "sourceRevision": "872f001215c61998b31e806c0e11e7060b780c37",
       "sourceFile": "examples/LibTmux.FSharp.Examples/Programs/SendWaitRead.fs",
       "sourceProgramId": "fsharp-SendWaitRead",
       "sourceCompilerId": "M:LibTmux.FSharp.Pane.run(System.Threading.CancellationToken,System.TimeSpan,System.String,LibTmux.Pane)",
@@ -12305,8 +12305,8 @@
           "path": "Example.fsproj",
           "block": 0,
           "sourceFile": "examples/api/fsharp/Example.fsproj",
-          "sha256": "05dda90b95d0cd51532523b9d2ea8797b939e6025dd7b452999a7ed09d7a0ed9",
-          "clipboardSha256": "d8246784194119f52b181681d0710ff029ef7815434d3877ac4d452e783f5aa9"
+          "sha256": "1ca32807ad2159d6d751fdab04a271ea51bfb654985b63a67601ee1e7cde5acb",
+          "clipboardSha256": "e9a84b5a4f9f44875fc997a50f5dba0a77e9b82b3662b2f34a9249eca045a996"
         },
         {
           "name": "Program.fs",
@@ -12342,14 +12342,14 @@
         "3.8",
         "3.8a"
       ],
-      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.0 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
+      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.1 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
     },
     {
       "port": "fsharp",
       "page": "ports/fsharp/reference/libtmux-fsharp-pane-capture",
       "symbol": "LibTmux.FSharp.Pane.capture",
       "sourceRepository": "libtmux/libtmux-dotnet",
-      "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+      "sourceRevision": "872f001215c61998b31e806c0e11e7060b780c37",
       "sourceFile": "examples/LibTmux.FSharp.Examples/Programs/SendWaitRead.fs",
       "sourceProgramId": "fsharp-SendWaitRead",
       "sourceCompilerId": "M:LibTmux.FSharp.Pane.capture(System.Threading.CancellationToken,LibTmux.CapturePaneRequest,LibTmux.Pane)",
@@ -12359,8 +12359,8 @@
           "path": "Example.fsproj",
           "block": 4,
           "sourceFile": "examples/api/fsharp/Example.fsproj",
-          "sha256": "05dda90b95d0cd51532523b9d2ea8797b939e6025dd7b452999a7ed09d7a0ed9",
-          "clipboardSha256": "d8246784194119f52b181681d0710ff029ef7815434d3877ac4d452e783f5aa9"
+          "sha256": "1ca32807ad2159d6d751fdab04a271ea51bfb654985b63a67601ee1e7cde5acb",
+          "clipboardSha256": "e9a84b5a4f9f44875fc997a50f5dba0a77e9b82b3662b2f34a9249eca045a996"
         },
         {
           "name": "Program.fs",
@@ -12396,14 +12396,14 @@
         "3.8",
         "3.8a"
       ],
-      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.0 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
+      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.1 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
     },
     {
       "port": "fsharp",
       "page": "ports/fsharp/reference/libtmux-fsharp-mirror-startrefreshing",
       "symbol": "LibTmux.FSharp.Mirror.startRefreshing",
       "sourceRepository": "libtmux/libtmux-dotnet",
-      "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+      "sourceRevision": "872f001215c61998b31e806c0e11e7060b780c37",
       "sourceFile": "examples/LibTmux.FSharp.Examples/Programs/LiveState.fs",
       "sourceProgramId": "fsharp-LiveState",
       "sourceCompilerId": "M:LibTmux.FSharp.Mirror.startRefreshing(System.Threading.CancellationToken,System.TimeSpan,LibTmux.Session)",
@@ -12413,8 +12413,8 @@
           "path": "Example.fsproj",
           "block": 0,
           "sourceFile": "examples/api/fsharp/Example.fsproj",
-          "sha256": "05dda90b95d0cd51532523b9d2ea8797b939e6025dd7b452999a7ed09d7a0ed9",
-          "clipboardSha256": "d8246784194119f52b181681d0710ff029ef7815434d3877ac4d452e783f5aa9"
+          "sha256": "1ca32807ad2159d6d751fdab04a271ea51bfb654985b63a67601ee1e7cde5acb",
+          "clipboardSha256": "e9a84b5a4f9f44875fc997a50f5dba0a77e9b82b3662b2f34a9249eca045a996"
         },
         {
           "name": "Program.fs",
@@ -12447,14 +12447,14 @@
         "3.8",
         "3.8a"
       ],
-      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.0 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
+      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.1 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
     },
     {
       "port": "fsharp",
       "page": "ports/fsharp/reference/libtmux-fsharp-mirror-waituntil",
       "symbol": "LibTmux.FSharp.Mirror.waitUntil",
       "sourceRepository": "libtmux/libtmux-dotnet",
-      "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+      "sourceRevision": "872f001215c61998b31e806c0e11e7060b780c37",
       "sourceFile": "examples/LibTmux.FSharp.Examples/Programs/LiveState.fs",
       "sourceProgramId": "fsharp-LiveState",
       "sourceCompilerId": "M:LibTmux.FSharp.Mirror.waitUntil(System.Threading.CancellationToken,System.TimeSpan,Microsoft.FSharp.Core.FSharpFunc{LibTmux.ServerMirrorView,System.Boolean},LibTmux.ServerMirror)",
@@ -12464,8 +12464,8 @@
           "path": "Example.fsproj",
           "block": 0,
           "sourceFile": "examples/api/fsharp/Example.fsproj",
-          "sha256": "05dda90b95d0cd51532523b9d2ea8797b939e6025dd7b452999a7ed09d7a0ed9",
-          "clipboardSha256": "d8246784194119f52b181681d0710ff029ef7815434d3877ac4d452e783f5aa9"
+          "sha256": "1ca32807ad2159d6d751fdab04a271ea51bfb654985b63a67601ee1e7cde5acb",
+          "clipboardSha256": "e9a84b5a4f9f44875fc997a50f5dba0a77e9b82b3662b2f34a9249eca045a996"
         },
         {
           "name": "Program.fs",
@@ -12498,14 +12498,14 @@
         "3.8",
         "3.8a"
       ],
-      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.0 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
+      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.1 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
     },
     {
       "port": "fsharp",
       "page": "ports/fsharp/reference/libtmux-fsharp-control-entersession",
       "symbol": "LibTmux.FSharp.Control.enterSession",
       "sourceRepository": "libtmux/libtmux-dotnet",
-      "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+      "sourceRevision": "872f001215c61998b31e806c0e11e7060b780c37",
       "sourceFile": "examples/LibTmux.FSharp.Examples/Programs/WatchPanes.fs",
       "sourceProgramId": "fsharp-WatchPanes",
       "sourceCompilerId": "M:LibTmux.FSharp.Control.enterSession(System.Threading.CancellationToken,LibTmux.Session)",
@@ -12515,8 +12515,8 @@
           "path": "Example.fsproj",
           "block": 0,
           "sourceFile": "examples/api/fsharp/Example.fsproj",
-          "sha256": "05dda90b95d0cd51532523b9d2ea8797b939e6025dd7b452999a7ed09d7a0ed9",
-          "clipboardSha256": "d8246784194119f52b181681d0710ff029ef7815434d3877ac4d452e783f5aa9"
+          "sha256": "1ca32807ad2159d6d751fdab04a271ea51bfb654985b63a67601ee1e7cde5acb",
+          "clipboardSha256": "e9a84b5a4f9f44875fc997a50f5dba0a77e9b82b3662b2f34a9249eca045a996"
         },
         {
           "name": "Program.fs",
@@ -12549,14 +12549,14 @@
         "3.8",
         "3.8a"
       ],
-      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.0 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
+      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.1 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
     },
     {
       "port": "fsharp",
       "page": "ports/fsharp/reference/libtmux-fsharp-control-watchpanes",
       "symbol": "LibTmux.FSharp.Control.watchPanes",
       "sourceRepository": "libtmux/libtmux-dotnet",
-      "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+      "sourceRevision": "872f001215c61998b31e806c0e11e7060b780c37",
       "sourceFile": "examples/LibTmux.FSharp.Examples/Programs/WatchPanes.fs",
       "sourceProgramId": "fsharp-WatchPanes",
       "sourceCompilerId": "M:LibTmux.FSharp.Control.watchPanes(Microsoft.FSharp.Collections.FSharpList{LibTmux.Pane},LibTmux.IControlModeSession)",
@@ -12566,8 +12566,8 @@
           "path": "Example.fsproj",
           "block": 0,
           "sourceFile": "examples/api/fsharp/Example.fsproj",
-          "sha256": "05dda90b95d0cd51532523b9d2ea8797b939e6025dd7b452999a7ed09d7a0ed9",
-          "clipboardSha256": "d8246784194119f52b181681d0710ff029ef7815434d3877ac4d452e783f5aa9"
+          "sha256": "1ca32807ad2159d6d751fdab04a271ea51bfb654985b63a67601ee1e7cde5acb",
+          "clipboardSha256": "e9a84b5a4f9f44875fc997a50f5dba0a77e9b82b3662b2f34a9249eca045a996"
         },
         {
           "name": "Program.fs",
@@ -12600,14 +12600,14 @@
         "3.8",
         "3.8a"
       ],
-      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.0 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
+      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.1 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
     },
     {
       "port": "fsharp",
       "page": "ports/fsharp/reference/libtmux-fsharp-control-foldwhile",
       "symbol": "LibTmux.FSharp.Control.foldWhile",
       "sourceRepository": "libtmux/libtmux-dotnet",
-      "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+      "sourceRevision": "872f001215c61998b31e806c0e11e7060b780c37",
       "sourceFile": "examples/LibTmux.FSharp.Examples/Programs/WatchPanes.fs",
       "sourceProgramId": "fsharp-WatchPanes",
       "sourceCompilerId": "M:LibTmux.FSharp.Control.foldWhile``2(System.Threading.CancellationToken,Microsoft.FSharp.Core.FSharpFunc{``0,Microsoft.FSharp.Core.FSharpFunc{``1,System.Threading.Tasks.Task{LibTmux.FSharp.StreamStep{``0}}}},``0,System.Collections.Generic.IAsyncEnumerable{``1})",
@@ -12617,8 +12617,8 @@
           "path": "Example.fsproj",
           "block": 0,
           "sourceFile": "examples/api/fsharp/Example.fsproj",
-          "sha256": "05dda90b95d0cd51532523b9d2ea8797b939e6025dd7b452999a7ed09d7a0ed9",
-          "clipboardSha256": "d8246784194119f52b181681d0710ff029ef7815434d3877ac4d452e783f5aa9"
+          "sha256": "1ca32807ad2159d6d751fdab04a271ea51bfb654985b63a67601ee1e7cde5acb",
+          "clipboardSha256": "e9a84b5a4f9f44875fc997a50f5dba0a77e9b82b3662b2f34a9249eca045a996"
         },
         {
           "name": "Program.fs",
@@ -12651,14 +12651,14 @@
         "3.8",
         "3.8a"
       ],
-      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.0 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
+      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.1 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
     },
     {
       "port": "fsharp",
       "page": "ports/fsharp/reference/libtmux-fsharp-server-newsession",
       "symbol": "LibTmux.FSharp.Server.newSession",
       "sourceRepository": "libtmux/libtmux-dotnet",
-      "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+      "sourceRevision": "872f001215c61998b31e806c0e11e7060b780c37",
       "sourceFile": "examples/LibTmux.FSharp.Examples/Programs/BuildSession.fs",
       "sourceProgramId": "fsharp-BuildSession",
       "sourceCompilerId": "M:LibTmux.FSharp.Server.newSession(System.Threading.CancellationToken,LibTmux.FSharp.SessionSpec,LibTmux.Server)",
@@ -12668,8 +12668,8 @@
           "path": "Example.fsproj",
           "block": 0,
           "sourceFile": "examples/api/fsharp/Example.fsproj",
-          "sha256": "05dda90b95d0cd51532523b9d2ea8797b939e6025dd7b452999a7ed09d7a0ed9",
-          "clipboardSha256": "d8246784194119f52b181681d0710ff029ef7815434d3877ac4d452e783f5aa9"
+          "sha256": "1ca32807ad2159d6d751fdab04a271ea51bfb654985b63a67601ee1e7cde5acb",
+          "clipboardSha256": "e9a84b5a4f9f44875fc997a50f5dba0a77e9b82b3662b2f34a9249eca045a996"
         },
         {
           "name": "Program.fs",
@@ -12704,14 +12704,14 @@
         "3.8",
         "3.8a"
       ],
-      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.0 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
+      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.1 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
     },
     {
       "port": "fsharp",
       "page": "ports/fsharp/reference/libtmux-fsharp-sessionspec",
       "symbol": "LibTmux.FSharp.SessionSpec",
       "sourceRepository": "libtmux/libtmux-dotnet",
-      "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+      "sourceRevision": "872f001215c61998b31e806c0e11e7060b780c37",
       "sourceFile": "examples/LibTmux.FSharp.Examples/Programs/BuildSession.fs",
       "sourceProgramId": "fsharp-BuildSession",
       "sourceCompilerId": "T:LibTmux.FSharp.SessionSpec",
@@ -12721,8 +12721,8 @@
           "path": "Example.fsproj",
           "block": 0,
           "sourceFile": "examples/api/fsharp/Example.fsproj",
-          "sha256": "05dda90b95d0cd51532523b9d2ea8797b939e6025dd7b452999a7ed09d7a0ed9",
-          "clipboardSha256": "d8246784194119f52b181681d0710ff029ef7815434d3877ac4d452e783f5aa9"
+          "sha256": "1ca32807ad2159d6d751fdab04a271ea51bfb654985b63a67601ee1e7cde5acb",
+          "clipboardSha256": "e9a84b5a4f9f44875fc997a50f5dba0a77e9b82b3662b2f34a9249eca045a996"
         },
         {
           "name": "Program.fs",
@@ -12757,14 +12757,14 @@
         "3.8",
         "3.8a"
       ],
-      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.0 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
+      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.1 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
     },
     {
       "port": "fsharp",
       "page": "ports/fsharp/reference/libtmux-fsharp-chain-start",
       "symbol": "LibTmux.FSharp.Chain.start",
       "sourceRepository": "libtmux/libtmux-dotnet",
-      "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+      "sourceRevision": "872f001215c61998b31e806c0e11e7060b780c37",
       "sourceFile": "examples/LibTmux.FSharp.Examples/Programs/BuildSession.fs",
       "sourceProgramId": "fsharp-BuildSession",
       "sourceCompilerId": "M:LibTmux.FSharp.Chain.start(LibTmux.Server)",
@@ -12774,8 +12774,8 @@
           "path": "Example.fsproj",
           "block": 0,
           "sourceFile": "examples/api/fsharp/Example.fsproj",
-          "sha256": "05dda90b95d0cd51532523b9d2ea8797b939e6025dd7b452999a7ed09d7a0ed9",
-          "clipboardSha256": "d8246784194119f52b181681d0710ff029ef7815434d3877ac4d452e783f5aa9"
+          "sha256": "1ca32807ad2159d6d751fdab04a271ea51bfb654985b63a67601ee1e7cde5acb",
+          "clipboardSha256": "e9a84b5a4f9f44875fc997a50f5dba0a77e9b82b3662b2f34a9249eca045a996"
         },
         {
           "name": "Program.fs",
@@ -12810,14 +12810,14 @@
         "3.8",
         "3.8a"
       ],
-      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.0 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
+      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.1 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
     },
     {
       "port": "fsharp",
       "page": "ports/fsharp/reference/libtmux-fsharp-chain-newwindow",
       "symbol": "LibTmux.FSharp.Chain.newWindow",
       "sourceRepository": "libtmux/libtmux-dotnet",
-      "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+      "sourceRevision": "872f001215c61998b31e806c0e11e7060b780c37",
       "sourceFile": "examples/LibTmux.FSharp.Examples/Programs/BuildSession.fs",
       "sourceProgramId": "fsharp-BuildSession",
       "sourceCompilerId": "M:LibTmux.FSharp.Chain.newWindow(LibTmux.Session,System.String,LibTmux.TmuxChain)",
@@ -12827,8 +12827,8 @@
           "path": "Example.fsproj",
           "block": 0,
           "sourceFile": "examples/api/fsharp/Example.fsproj",
-          "sha256": "05dda90b95d0cd51532523b9d2ea8797b939e6025dd7b452999a7ed09d7a0ed9",
-          "clipboardSha256": "d8246784194119f52b181681d0710ff029ef7815434d3877ac4d452e783f5aa9"
+          "sha256": "1ca32807ad2159d6d751fdab04a271ea51bfb654985b63a67601ee1e7cde5acb",
+          "clipboardSha256": "e9a84b5a4f9f44875fc997a50f5dba0a77e9b82b3662b2f34a9249eca045a996"
         },
         {
           "name": "Program.fs",
@@ -12863,14 +12863,14 @@
         "3.8",
         "3.8a"
       ],
-      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.0 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
+      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.1 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
     },
     {
       "port": "fsharp",
       "page": "ports/fsharp/reference/libtmux-fsharp-chain-splitleftright",
       "symbol": "LibTmux.FSharp.Chain.splitLeftRight",
       "sourceRepository": "libtmux/libtmux-dotnet",
-      "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+      "sourceRevision": "872f001215c61998b31e806c0e11e7060b780c37",
       "sourceFile": "examples/LibTmux.FSharp.Examples/Programs/BuildSession.fs",
       "sourceProgramId": "fsharp-BuildSession",
       "sourceCompilerId": "M:LibTmux.FSharp.Chain.splitLeftRight(LibTmux.TmuxChain)",
@@ -12880,8 +12880,8 @@
           "path": "Example.fsproj",
           "block": 0,
           "sourceFile": "examples/api/fsharp/Example.fsproj",
-          "sha256": "05dda90b95d0cd51532523b9d2ea8797b939e6025dd7b452999a7ed09d7a0ed9",
-          "clipboardSha256": "d8246784194119f52b181681d0710ff029ef7815434d3877ac4d452e783f5aa9"
+          "sha256": "1ca32807ad2159d6d751fdab04a271ea51bfb654985b63a67601ee1e7cde5acb",
+          "clipboardSha256": "e9a84b5a4f9f44875fc997a50f5dba0a77e9b82b3662b2f34a9249eca045a996"
         },
         {
           "name": "Program.fs",
@@ -12916,14 +12916,14 @@
         "3.8",
         "3.8a"
       ],
-      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.0 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
+      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.1 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
     },
     {
       "port": "fsharp",
       "page": "ports/fsharp/reference/libtmux-fsharp-chain-sendline",
       "symbol": "LibTmux.FSharp.Chain.sendLine",
       "sourceRepository": "libtmux/libtmux-dotnet",
-      "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+      "sourceRevision": "872f001215c61998b31e806c0e11e7060b780c37",
       "sourceFile": "examples/LibTmux.FSharp.Examples/Programs/BuildSession.fs",
       "sourceProgramId": "fsharp-BuildSession",
       "sourceCompilerId": "M:LibTmux.FSharp.Chain.sendLine(System.String,LibTmux.TmuxChain)",
@@ -12933,8 +12933,8 @@
           "path": "Example.fsproj",
           "block": 0,
           "sourceFile": "examples/api/fsharp/Example.fsproj",
-          "sha256": "05dda90b95d0cd51532523b9d2ea8797b939e6025dd7b452999a7ed09d7a0ed9",
-          "clipboardSha256": "d8246784194119f52b181681d0710ff029ef7815434d3877ac4d452e783f5aa9"
+          "sha256": "1ca32807ad2159d6d751fdab04a271ea51bfb654985b63a67601ee1e7cde5acb",
+          "clipboardSha256": "e9a84b5a4f9f44875fc997a50f5dba0a77e9b82b3662b2f34a9249eca045a996"
         },
         {
           "name": "Program.fs",
@@ -12969,14 +12969,14 @@
         "3.8",
         "3.8a"
       ],
-      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.0 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
+      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.1 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
     },
     {
       "port": "fsharp",
       "page": "ports/fsharp/reference/libtmux-fsharp-chain-run",
       "symbol": "LibTmux.FSharp.Chain.run",
       "sourceRepository": "libtmux/libtmux-dotnet",
-      "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+      "sourceRevision": "872f001215c61998b31e806c0e11e7060b780c37",
       "sourceFile": "examples/LibTmux.FSharp.Examples/Programs/BuildSession.fs",
       "sourceProgramId": "fsharp-BuildSession",
       "sourceCompilerId": "M:LibTmux.FSharp.Chain.run(System.Threading.CancellationToken,LibTmux.TmuxChain)",
@@ -12986,8 +12986,8 @@
           "path": "Example.fsproj",
           "block": 0,
           "sourceFile": "examples/api/fsharp/Example.fsproj",
-          "sha256": "05dda90b95d0cd51532523b9d2ea8797b939e6025dd7b452999a7ed09d7a0ed9",
-          "clipboardSha256": "d8246784194119f52b181681d0710ff029ef7815434d3877ac4d452e783f5aa9"
+          "sha256": "1ca32807ad2159d6d751fdab04a271ea51bfb654985b63a67601ee1e7cde5acb",
+          "clipboardSha256": "e9a84b5a4f9f44875fc997a50f5dba0a77e9b82b3662b2f34a9249eca045a996"
         },
         {
           "name": "Program.fs",
@@ -13022,14 +13022,14 @@
         "3.8",
         "3.8a"
       ],
-      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.0 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
+      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.1 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
     },
     {
       "port": "fsharp",
       "page": "ports/fsharp/reference/libtmux-fsharp-server-within",
       "symbol": "LibTmux.FSharp.Server.within",
       "sourceRepository": "libtmux/libtmux-dotnet",
-      "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+      "sourceRevision": "872f001215c61998b31e806c0e11e7060b780c37",
       "sourceFile": "examples/LibTmux.FSharp.Examples/Programs/BuildSession.fs",
       "sourceProgramId": "fsharp-BuildSession",
       "sourceCompilerId": "M:LibTmux.FSharp.Server.within(System.TimeSpan,LibTmux.Server)",
@@ -13039,8 +13039,8 @@
           "path": "Example.fsproj",
           "block": 0,
           "sourceFile": "examples/api/fsharp/Example.fsproj",
-          "sha256": "05dda90b95d0cd51532523b9d2ea8797b939e6025dd7b452999a7ed09d7a0ed9",
-          "clipboardSha256": "d8246784194119f52b181681d0710ff029ef7815434d3877ac4d452e783f5aa9"
+          "sha256": "1ca32807ad2159d6d751fdab04a271ea51bfb654985b63a67601ee1e7cde5acb",
+          "clipboardSha256": "e9a84b5a4f9f44875fc997a50f5dba0a77e9b82b3662b2f34a9249eca045a996"
         },
         {
           "name": "Program.fs",
@@ -13075,7 +13075,7 @@
         "3.8",
         "3.8a"
       ],
-      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.0 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
+      "verificationScope": "The displayed Example.fsproj restores LibTmux.FSharp 0.5.1 from nuget.org with no global.json; dotnet build, then the complete program runs on .NET 10 and 11. All 14 programs passed on tmux 3.7c, 3.8 and 3.8a, and eight also passed on 3.3a and 3.4. The two that run a command in a pane passed from 3.4: on 3.3a the library's version check refuses the run, so SendWaitRead stops and FailureKinds reports NotSent where it expects MayHaveRun. The four that attach a library-managed control client passed from 3.7c and stop at the version check on 3.3a and 3.4."
     },
     {
       "port": "csharp",
