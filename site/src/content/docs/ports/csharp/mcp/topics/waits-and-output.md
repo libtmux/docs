@@ -116,5 +116,5 @@ Wait cleanup releases the control observer. Cancelling the wait does not
 terminate a shell command already running in the pane. The server does not
 provide a separate detached command-job registry.
 
-These rules come from the pinned [protocol guide](https://github.com/libtmux/libtmux-dotnet/blob/711a5eb687a4de87a75900c6fcb447d23d1c0d94/docs/mcp/README.md)
-and [server policy](https://github.com/libtmux/libtmux-dotnet/blob/711a5eb687a4de87a75900c6fcb447d23d1c0d94/src/LibTmux.Mcp/Policy/ServerPolicy.cs).
+These rules come from the pinned [protocol guide](https://github.com/libtmux/libtmux-dotnet/blob/872f001215c61998b31e806c0e11e7060b780c37/docs/mcp/README.md)
+and [server policy](https://github.com/libtmux/libtmux-dotnet/blob/872f001215c61998b31e806c0e11e7060b780c37/src/LibTmux.Mcp/Policy/ServerPolicy.cs).

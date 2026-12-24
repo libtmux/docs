@@ -222,7 +222,7 @@
       "page": "ports/csharp/examples/attach-and-send-keys",
       "language": "csharp",
       "sourceRepository": "libtmux/libtmux-dotnet",
-      "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+      "sourceRevision": "872f001215c61998b31e806c0e11e7060b780c37",
       "files": [
         {
           "name": "Program.cs",
@@ -230,7 +230,7 @@
         },
         {
           "name": "Attach.csproj",
-          "sha256": "4dda5c904439c84fc35bfee58bb997a59b7f20594c1e7253e0a0c6610277994f"
+          "sha256": "da3cb81262244f4ea1a78fe9969bd2fb2f0ae31895cd68893bbb73625e9a1f4c"
         }
       ],
       "shellRecipe": [

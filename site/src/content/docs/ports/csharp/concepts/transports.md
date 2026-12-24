@@ -212,8 +212,8 @@ finally
 
 Use an empty directory on Linux or macOS with tmux 3.3a or newer and the
 .NET 10 SDK; no existing tmux server is required. The project file installs
-`LibTmux` 0.5.0 from NuGet
-([source](https://github.com/libtmux/libtmux-dotnet/tree/711a5eb687a4de87a75900c6fcb447d23d1c0d94/src/LibTmux))
+`LibTmux` 0.5.1 from NuGet
+([source](https://github.com/libtmux/libtmux-dotnet/tree/872f001215c61998b31e806c0e11e7060b780c37/src/LibTmux))
 and disables implicit imports, so every required import appears in the
 program. Save both files using the displayed names.
 
@@ -228,7 +228,7 @@ program. Save both files using the displayed names.
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="Program.cs" />
-    <PackageReference Include="LibTmux" Version="0.5.0" />
+    <PackageReference Include="LibTmux" Version="0.5.1" />
   </ItemGroup>
 </Project>
 ```

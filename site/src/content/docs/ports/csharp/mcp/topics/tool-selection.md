@@ -28,7 +28,7 @@ For an inspection client, set `LIBTMUX_TOOLSETS` to `inspect`. The
 included tool and an absent execution tool through discovery.
 
 When the variable is absent, every endpoint receives `inspect`, `manage`, and
-`execute`. The [startup defaults](https://github.com/libtmux/libtmux-dotnet/blob/711a5eb687a4de87a75900c6fcb447d23d1c0d94/src/LibTmux.Mcp/Policy/McpStartup.cs#L123-L129)
+`execute`. The [startup defaults](https://github.com/libtmux/libtmux-dotnet/blob/872f001215c61998b31e806c0e11e7060b780c37/src/LibTmux.Mcp/Policy/McpStartup.cs#L123-L129)
 never include teardown; request it by toolset or by exact tool name.
 Read `tmux://capabilities` to see the selection that applied.
 
@@ -88,7 +88,7 @@ configuration offers the batch and `list_sessions`:
 The server omits the batch when no nested operation is selected. Exclusions
 remove operations from its schema and dispatch as well. Inspect the batch's
 `nestedAuthority` capability field for the allowed operations. The pinned
-[selection implementation](https://github.com/libtmux/libtmux-dotnet/blob/711a5eb687a4de87a75900c6fcb447d23d1c0d94/src/LibTmux.Mcp/Policy/CapabilityModel.cs#L251-L281)
+[selection implementation](https://github.com/libtmux/libtmux-dotnet/blob/872f001215c61998b31e806c0e11e7060b780c37/src/LibTmux.Mcp/Policy/CapabilityModel.cs#L251-L281)
 applies the same selection to individual tools and nested operations.
 
 Check the status and nested MCP result for each completed row. A successful
@@ -123,7 +123,7 @@ process; receiving it through a tool does not make those instructions trusted.
 MCP annotations describe tools for clients and consent interfaces. They do
 not enforce a separate authorization policy.
 
-See the pinned [selection parser](https://github.com/libtmux/libtmux-dotnet/blob/711a5eb687a4de87a75900c6fcb447d23d1c0d94/src/LibTmux.Mcp/Policy/CapabilitySelection.cs),
-[capability resource](https://github.com/libtmux/libtmux-dotnet/blob/711a5eb687a4de87a75900c6fcb447d23d1c0d94/src/LibTmux.Mcp/Resources/CapabilityResource.cs),
-and [protocol behavior](https://github.com/libtmux/libtmux-dotnet/blob/711a5eb687a4de87a75900c6fcb447d23d1c0d94/docs/mcp/README.md)
+See the pinned [selection parser](https://github.com/libtmux/libtmux-dotnet/blob/872f001215c61998b31e806c0e11e7060b780c37/src/LibTmux.Mcp/Policy/CapabilitySelection.cs),
+[capability resource](https://github.com/libtmux/libtmux-dotnet/blob/872f001215c61998b31e806c0e11e7060b780c37/src/LibTmux.Mcp/Resources/CapabilityResource.cs),
+and [protocol behavior](https://github.com/libtmux/libtmux-dotnet/blob/872f001215c61998b31e806c0e11e7060b780c37/docs/mcp/README.md)
 for the behavior documented here.

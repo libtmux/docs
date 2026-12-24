@@ -101,7 +101,7 @@ export const OTHER_FLOORS = [
     path: 'site/src/content/docs/ports/csharp/mcp/examples/run-command.md',
     version: '3.4',
     near: /run_shell_command/,
-    why: 'the run_shell_command example; the tool stages its command in a named tmux buffer, which LibTmux.Mcp 0.5.0 refuses to use below tmux 3.4',
+    why: 'the run_shell_command example; the tool stages its command in a named tmux buffer, which LibTmux.Mcp 0.5.1 refuses to use below tmux 3.4',
   },
   {
     path: 'site/src/lib/ports.ts',
@@ -148,13 +148,13 @@ export const OTHER_FLOORS = [
     path: 'site/src/content/docs/ports/csharp/concepts/transports.md',
     version: '3.7',
     near: /control client that LibTmux manages needs tmux 3\.7/,
-    why: 'EnterControlModeAsync; LibTmux 0.1.2 and 0.5.0 throw TmuxVersionTooLowException for a library-managed control client below tmux 3.7',
+    why: 'EnterControlModeAsync; LibTmux 0.1.2 and 0.5.1 throw TmuxVersionTooLowException for a library-managed control client below tmux 3.7',
   },
   {
     path: 'site/src/content/docs/ports/csharp/concepts/transports.md',
     version: '3.7',
     near: /still identifying itself to the server/,
-    why: 'a control client attached by hand; before tmux 3.7 a notification that fires while a control client identifies itself crashes the server (tmux e5a2a25fa, issue 4980), which is why LibTmux 0.5.0 keeps its own control clients off older servers',
+    why: 'a control client attached by hand; before tmux 3.7 a notification that fires while a control client identifies itself crashes the server (tmux e5a2a25fa, issue 4980), which is why LibTmux 0.5.1 keeps its own control clients off older servers',
   },
   {
     path: 'site/src/content/docs/ports/fsharp/concepts/transports.md',
