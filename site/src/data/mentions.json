@@ -751,6 +751,13 @@
   },
   {
    "port": "csharp",
+   "symbol": "LibTmux.Pane.Hooks",
+   "page": "/csharp/latest/topics/options-and-hooks/",
+   "title": "Options and hooks",
+   "section": "topics"
+  },
+  {
+   "port": "csharp",
    "symbol": "LibTmux.Pane.SendKeysAsync",
    "page": "/csharp/latest/topics/pane-interaction/",
    "title": "Pane interaction",
@@ -968,6 +975,13 @@
   },
   {
    "port": "csharp",
+   "symbol": "LibTmux.Server.Hooks",
+   "page": "/csharp/latest/topics/options-and-hooks/",
+   "title": "Options and hooks",
+   "section": "topics"
+  },
+  {
+   "port": "csharp",
    "symbol": "LibTmux.Server.IsAliveAsync",
    "page": "/csharp/latest/topics/socket-and-servers/",
    "title": "Socket and servers",
@@ -1076,6 +1090,13 @@
    "symbol": "LibTmux.Session.GetWindowsAsync",
    "page": "/csharp/latest/topics/traversal/",
    "title": "Traversal",
+   "section": "topics"
+  },
+  {
+   "port": "csharp",
+   "symbol": "LibTmux.Session.Hooks",
+   "page": "/csharp/latest/topics/options-and-hooks/",
+   "title": "Options and hooks",
    "section": "topics"
   },
   {
@@ -1475,6 +1496,13 @@
    "symbol": "LibTmux.Window.GetPanesAsync",
    "page": "/csharp/latest/topics/traversal/",
    "title": "Traversal",
+   "section": "topics"
+  },
+  {
+   "port": "csharp",
+   "symbol": "LibTmux.Window.Hooks",
+   "page": "/csharp/latest/topics/options-and-hooks/",
+   "title": "Options and hooks",
    "section": "topics"
   },
   {
@@ -1909,6 +1937,13 @@
    "symbol": "libtmux::CommandFailure",
    "page": "/cxx/latest/topics/errors-and-exceptions/",
    "title": "Errors and exceptions",
+   "section": "topics"
+  },
+  {
+   "port": "cxx",
+   "symbol": "libtmux::CommandFailure",
+   "page": "/cxx/latest/topics/options-and-hooks/",
+   "title": "Options and hooks",
    "section": "topics"
   },
   {
@@ -2446,6 +2481,13 @@
   {
    "port": "cxx",
    "symbol": "libtmux::Server::options",
+   "page": "/cxx/latest/topics/options-and-hooks/",
+   "title": "Options and hooks",
+   "section": "topics"
+  },
+  {
+   "port": "cxx",
+   "symbol": "libtmux::Server::run",
    "page": "/cxx/latest/topics/options-and-hooks/",
    "title": "Options and hooks",
    "section": "topics"
@@ -7415,6 +7457,13 @@
   },
   {
    "port": "go",
+   "symbol": "tmux.ErrInvalidOption",
+   "page": "/go/latest/topics/options-and-hooks/",
+   "title": "Options and hooks",
+   "section": "topics"
+  },
+  {
+   "port": "go",
    "symbol": "tmux.ErrNoServer",
    "page": "/go/latest/topics/errors-and-exceptions/",
    "title": "Errors and exceptions",
@@ -7590,6 +7639,13 @@
   },
   {
    "port": "go",
+   "symbol": "tmux.Pane",
+   "page": "/go/latest/topics/options-and-hooks/",
+   "title": "Options and hooks",
+   "section": "topics"
+  },
+  {
+   "port": "go",
    "symbol": "tmux.Pane.Capture",
    "page": "/go/latest/examples/capture-pane-output/",
    "title": "Capture pane output",
@@ -7674,6 +7730,13 @@
   },
   {
    "port": "go",
+   "symbol": "tmux.Pane.RawHook",
+   "page": "/go/latest/topics/options-and-hooks/",
+   "title": "Options and hooks",
+   "section": "topics"
+  },
+  {
+   "port": "go",
    "symbol": "tmux.Pane.RawOption",
    "page": "/go/latest/topics/options-and-hooks/",
    "title": "Options and hooks",
@@ -7692,6 +7755,13 @@
    "page": "/go/latest/guides/sending-keys/",
    "title": "Sending keys",
    "section": "guides"
+  },
+  {
+   "port": "go",
+   "symbol": "tmux.Pane.SetHook",
+   "page": "/go/latest/topics/options-and-hooks/",
+   "title": "Options and hooks",
+   "section": "topics"
   },
   {
    "port": "go",
@@ -7850,6 +7920,13 @@
   {
    "port": "go",
    "symbol": "tmux.Server.GlobalSessionScope",
+   "page": "/go/latest/topics/options-and-hooks/",
+   "title": "Options and hooks",
+   "section": "topics"
+  },
+  {
+   "port": "go",
+   "symbol": "tmux.Server.GlobalWindowScope",
    "page": "/go/latest/topics/options-and-hooks/",
    "title": "Options and hooks",
    "section": "topics"
@@ -8109,6 +8186,13 @@
   {
    "port": "go",
    "symbol": "tmux.Session",
+   "page": "/go/latest/topics/options-and-hooks/",
+   "title": "Options and hooks",
+   "section": "topics"
+  },
+  {
+   "port": "go",
+   "symbol": "tmux.Session",
    "page": "/go/latest/workspace/internals/guides/",
    "title": "Use the Go workspace builder",
    "section": "ports"
@@ -8321,6 +8405,13 @@
    "symbol": "tmux.Window",
    "page": "/go/latest/topics/context-managers/",
    "title": "Ownership and cleanup",
+   "section": "topics"
+  },
+  {
+   "port": "go",
+   "symbol": "tmux.Window",
+   "page": "/go/latest/topics/options-and-hooks/",
+   "title": "Options and hooks",
    "section": "topics"
   },
   {
@@ -12749,6 +12840,20 @@
   },
   {
    "port": "java",
+   "symbol": "io.github.libtmux.Server.Server.cmd",
+   "page": "/java/latest/topics/options-and-hooks/",
+   "title": "Options and hooks",
+   "section": "topics"
+  },
+  {
+   "port": "java",
+   "symbol": "io.github.libtmux.Server.Server.hooks",
+   "page": "/java/latest/topics/options-and-hooks/",
+   "title": "Options and hooks",
+   "section": "topics"
+  },
+  {
+   "port": "java",
    "symbol": "io.github.libtmux.Server.Server.isAlive",
    "page": "/java/latest/topics/socket-and-servers/",
    "title": "Socket and servers",
@@ -12864,6 +12969,13 @@
    "symbol": "io.github.libtmux.Session.Session.activeWindow",
    "page": "/java/latest/topics/traversal/",
    "title": "Traversal",
+   "section": "topics"
+  },
+  {
+   "port": "java",
+   "symbol": "io.github.libtmux.Session.Session.hooks",
+   "page": "/java/latest/topics/options-and-hooks/",
+   "title": "Options and hooks",
    "section": "topics"
   },
   {
@@ -12997,6 +13109,13 @@
    "symbol": "io.github.libtmux.Window.Window.activePane",
    "page": "/java/latest/topics/traversal/",
    "title": "Traversal",
+   "section": "topics"
+  },
+  {
+   "port": "java",
+   "symbol": "io.github.libtmux.Window.Window.hooks",
+   "page": "/java/latest/topics/options-and-hooks/",
+   "title": "Options and hooks",
    "section": "topics"
   },
   {
@@ -22990,9 +23109,23 @@
   },
   {
    "port": "py",
+   "symbol": "libtmux.server.Server.set_hook",
+   "page": "/py/latest/topics/options-and-hooks/",
+   "title": "Options and hooks",
+   "section": "topics"
+  },
+  {
+   "port": "py",
    "symbol": "libtmux.server.Server.show_environment",
    "page": "/py/latest/topics/environment/",
    "title": "Environment",
+   "section": "topics"
+  },
+  {
+   "port": "py",
+   "symbol": "libtmux.server.Server.show_hooks",
+   "page": "/py/latest/topics/options-and-hooks/",
+   "title": "Options and hooks",
    "section": "topics"
   },
   {
@@ -23109,6 +23242,13 @@
   },
   {
    "port": "py",
+   "symbol": "libtmux.session.Session.show_hooks",
+   "page": "/py/latest/topics/options-and-hooks/",
+   "title": "Options and hooks",
+   "section": "topics"
+  },
+  {
+   "port": "py",
    "symbol": "libtmux.session.Session.windows",
    "page": "/py/latest/concepts/queries/",
    "title": "Filtering and queries",
@@ -23203,6 +23343,13 @@
    "symbol": "libtmux.window.Window.session",
    "page": "/py/latest/topics/traversal/",
    "title": "Traversal",
+   "section": "topics"
+  },
+  {
+   "port": "py",
+   "symbol": "libtmux.window.Window.show_hooks",
+   "page": "/py/latest/topics/options-and-hooks/",
+   "title": "Options and hooks",
    "section": "topics"
   },
   {
@@ -24075,6 +24222,13 @@
   },
   {
    "port": "rs",
+   "symbol": "libtmux.tokio.pane.Pane",
+   "page": "/rs/latest/topics/options-and-hooks/",
+   "title": "Options and hooks",
+   "section": "topics"
+  },
+  {
+   "port": "rs",
    "symbol": "libtmux.tokio.pane.Pane.append_option",
    "page": "/rs/latest/topics/options-and-hooks/",
    "title": "Options and hooks",
@@ -24349,6 +24503,13 @@
   {
    "port": "rs",
    "symbol": "libtmux.tokio.server.Server",
+   "page": "/rs/latest/topics/options-and-hooks/",
+   "title": "Options and hooks",
+   "section": "topics"
+  },
+  {
+   "port": "rs",
+   "symbol": "libtmux.tokio.server.Server",
    "page": "/rs/latest/topics/socket-and-servers/",
    "title": "Socket and servers",
    "section": "topics"
@@ -24411,6 +24572,13 @@
   },
   {
    "port": "rs",
+   "symbol": "libtmux.tokio.server.Server.cmd",
+   "page": "/rs/latest/topics/options-and-hooks/",
+   "title": "Options and hooks",
+   "section": "topics"
+  },
+  {
+   "port": "rs",
    "symbol": "libtmux.tokio.server.Server.environment_all",
    "page": "/rs/latest/topics/environment/",
    "title": "Environment",
@@ -24421,6 +24589,13 @@
    "symbol": "libtmux.tokio.server.Server.from_env",
    "page": "/rs/latest/topics/environment/",
    "title": "Environment",
+   "section": "topics"
+  },
+  {
+   "port": "rs",
+   "symbol": "libtmux.tokio.server.Server.hooks",
+   "page": "/rs/latest/topics/options-and-hooks/",
+   "title": "Options and hooks",
    "section": "topics"
   },
   {
@@ -24502,6 +24677,13 @@
   },
   {
    "port": "rs",
+   "symbol": "libtmux.tokio.server.Server.set_hook",
+   "page": "/rs/latest/topics/options-and-hooks/",
+   "title": "Options and hooks",
+   "section": "topics"
+  },
+  {
+   "port": "rs",
    "symbol": "libtmux.tokio.server.Server.shutdown",
    "page": "/rs/latest/concepts/transports/",
    "title": "Subprocesses, plans, and control mode",
@@ -24572,6 +24754,13 @@
   },
   {
    "port": "rs",
+   "symbol": "libtmux.tokio.session.Session",
+   "page": "/rs/latest/topics/options-and-hooks/",
+   "title": "Options and hooks",
+   "section": "topics"
+  },
+  {
+   "port": "rs",
    "symbol": "libtmux.tokio.session.Session.active_window",
    "page": "/rs/latest/topics/traversal/",
    "title": "Traversal",
@@ -24589,6 +24778,13 @@
    "symbol": "libtmux.tokio.session.Session.from_env",
    "page": "/rs/latest/topics/environment/",
    "title": "Environment",
+   "section": "topics"
+  },
+  {
+   "port": "rs",
+   "symbol": "libtmux.tokio.session.Session.hooks",
+   "page": "/rs/latest/topics/options-and-hooks/",
+   "title": "Options and hooks",
    "section": "topics"
   },
   {
@@ -24673,6 +24869,13 @@
    "symbol": "libtmux.tokio.window.Window",
    "page": "/rs/latest/topics/environment/",
    "title": "Environment",
+   "section": "topics"
+  },
+  {
+   "port": "rs",
+   "symbol": "libtmux.tokio.window.Window",
+   "page": "/rs/latest/topics/options-and-hooks/",
+   "title": "Options and hooks",
    "section": "topics"
   },
   {
@@ -28366,6 +28569,13 @@
   },
   {
    "port": "swift",
+   "symbol": "TmuxCommand",
+   "page": "/swift/latest/topics/options-and-hooks/",
+   "title": "Options and hooks",
+   "section": "topics"
+  },
+  {
+   "port": "swift",
    "symbol": "TmuxCommandList.commands",
    "page": "/swift/latest/workspace/cli/import-teamocil/",
    "title": "Import from Teamocil",
@@ -28390,6 +28600,13 @@
    "symbol": "TmuxError",
    "page": "/swift/latest/topics/errors-and-exceptions/",
    "title": "Errors and exceptions",
+   "section": "topics"
+  },
+  {
+   "port": "swift",
+   "symbol": "TmuxReply.isSuccess",
+   "page": "/swift/latest/topics/options-and-hooks/",
+   "title": "Options and hooks",
    "section": "topics"
   },
   {
@@ -28877,6 +29094,13 @@
   },
   {
    "port": "ts",
+   "symbol": "errors.LibTmuxError",
+   "page": "/ts/latest/topics/options-and-hooks/",
+   "title": "Options and hooks",
+   "section": "topics"
+  },
+  {
+   "port": "ts",
    "symbol": "errors.MultipleMatchesError",
    "page": "/ts/latest/concepts/queries/",
    "title": "Filtering and queries",
@@ -28971,6 +29195,13 @@
    "symbol": "pane.Pane",
    "page": "/ts/latest/topics/architecture/",
    "title": "Architecture",
+   "section": "topics"
+  },
+  {
+   "port": "ts",
+   "symbol": "pane.Pane",
+   "page": "/ts/latest/topics/options-and-hooks/",
+   "title": "Options and hooks",
    "section": "topics"
   },
   {
@@ -29200,6 +29431,13 @@
   {
    "port": "ts",
    "symbol": "server.Server",
+   "page": "/ts/latest/topics/options-and-hooks/",
+   "title": "Options and hooks",
+   "section": "topics"
+  },
+  {
+   "port": "ts",
+   "symbol": "server.Server",
    "page": "/ts/latest/workspace/internals/",
    "title": "TypeScript workspace internals",
    "section": "ports"
@@ -29311,6 +29549,13 @@
   },
   {
    "port": "ts",
+   "symbol": "server.Server.setHook",
+   "page": "/ts/latest/topics/options-and-hooks/",
+   "title": "Options and hooks",
+   "section": "topics"
+  },
+  {
+   "port": "ts",
    "symbol": "server.Server.showEnvironment",
    "page": "/ts/latest/topics/environment/",
    "title": "Environment",
@@ -29370,6 +29615,13 @@
    "symbol": "session.Session",
    "page": "/ts/latest/topics/architecture/",
    "title": "Architecture",
+   "section": "topics"
+  },
+  {
+   "port": "ts",
+   "symbol": "session.Session",
+   "page": "/ts/latest/topics/options-and-hooks/",
+   "title": "Options and hooks",
    "section": "topics"
   },
   {
@@ -29451,6 +29703,13 @@
   },
   {
    "port": "ts",
+   "symbol": "types.hookNames",
+   "page": "/ts/latest/topics/options-and-hooks/",
+   "title": "Options and hooks",
+   "section": "topics"
+  },
+  {
+   "port": "ts",
    "symbol": "types.SendKeysOptions.enter",
    "page": "/ts/latest/workspace/configuration/commands/",
    "title": "Workspace commands",
@@ -29482,6 +29741,13 @@
    "symbol": "window.Window",
    "page": "/ts/latest/topics/architecture/",
    "title": "Architecture",
+   "section": "topics"
+  },
+  {
+   "port": "ts",
+   "symbol": "window.Window",
+   "page": "/ts/latest/topics/options-and-hooks/",
+   "title": "Options and hooks",
    "section": "topics"
   },
   {
