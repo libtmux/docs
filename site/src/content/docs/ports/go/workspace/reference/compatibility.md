@@ -11,15 +11,14 @@ tableOfContents: true
 ---
 
 `tmux-workspace` is the Go command for loading and capturing tmux
-workspaces. The [installation guide](../../guides/installation/) builds the
-documented source revision and runs a session on a private socket. The
-walkthroughs require tmux 3.3a or newer. A daemon older than 3.3a is refused before any effect; see [tmux support](../../../../../tmux/guides/tmux-support/).
+workspaces. The [installation guide](../../guides/installation/) installs the
+released command and runs a session on a private socket. The walkthroughs
+require tmux 3.3a or newer. A daemon older than 3.3a is refused before any effect; see [tmux support](../../../../../tmux/guides/tmux-support/).
 
 ## Runtime and execution
 
-Build with Go 1.26 or newer from the repository root so its workspace modules
-are selected together. Ordinary loading, capture, discovery, conversion,
-import and search use native Go services.
+`go install` needs Go 1.26 or newer. Ordinary loading, capture, discovery,
+conversion, import and search use native Go services.
 
 Search uses Go regular expressions. `--regex-engine python` explicitly selects
 the optional Python regex backend. Plugins, custom builders and `shell` need
@@ -46,4 +45,4 @@ recover original command arguments, scripts, comments or application state.
 pane commands can need additional applications and directories when adapted.
 Use [library internals](../../internals/) for the programmatic builder.
 
-[CLI source](https://github.com/libtmux/libtmux-go/blob/bb06e26e116e941813ca40bf45e7e3a47d38f52a/workspace/CLI.md).
+[CLI source](https://github.com/libtmux/libtmux-go/blob/0bcfcf8e4bb6b7d387cfc237e01e4dcb48ae0358/workspace/CLI.md).

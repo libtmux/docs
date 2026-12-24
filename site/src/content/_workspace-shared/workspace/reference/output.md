@@ -71,13 +71,25 @@ records. The optional [inspection shell](../../cli/shell/) reports its child
 status along with captured output. A nonzero editor status is propagated.
 
 <!-- port:swift -->
-Bootstrap and inspection output streams as warning records on stderr, with up
-to one MiB per stream. The final result carries captured text. `--log-level`
-can filter advisory records; fatal errors and results remain visible.
+Bootstrap output streams as warning records on stderr, which `--log-level error`
+removes; fatal errors and results remain visible. The inspection shell's result
+carries its captured text. Either command fails when one child stream exceeds
+1 MiB.
 <!-- /port -->
 <!-- port:ts -->
 Captured child results retain up to 64 KiB of source bytes per stream and mark
 truncation. NDJSON forwards child output as it arrives.
+<!-- /port -->
+<!-- port:rs,go,java -->
+Captured child results retain up to 1 MiB per stream and mark truncation.
+<!-- /port -->
+<!-- port:csharp -->
+Captured child results retain up to 1 MiB per stream and mark truncation.
+`load --json` leaves the bootstrap script's output out of its result; use
+`--ndjson` to read it.
+<!-- /port -->
+<!-- port:cxx -->
+A command fails with `output_limit` when one child stream exceeds 1 MiB.
 <!-- /port -->
 <!-- port:rs,go,java,csharp,cxx -->
 NDJSON can carry child-output records while a command is running. Read the
@@ -95,24 +107,24 @@ Human progress uses the terminal. `--no-progress` disables drawing without
 hiding errors. Redirected or machine output avoids the progress display.
 
 <!-- port:ts -->
-[CLI source](https://github.com/libtmux/libtmux-ts/blob/f36d692552bb9a373b45338bb5fece854e57cc3d/packages/workspace-cli/README.md).
+[CLI source](https://github.com/libtmux/libtmux-ts/blob/4739ae12ee6538429c0999ade354fe021e5594c8/packages/workspace-cli/README.md).
 <!-- /port -->
 <!-- port:rs -->
-[CLI source](https://github.com/libtmux/libtmux-rs/blob/e9be0b6f6d22cd2eb79b0ec08964f82e717e5fe4/crates/tmux-workspace/docs/cli.md).
+[CLI source](https://github.com/libtmux/libtmux-rs/blob/7927ba91d7566a7613fa2910993ac7a46c9f73db/crates/tmux-workspace/docs/cli.md).
 <!-- /port -->
 <!-- port:go -->
-[CLI source](https://github.com/libtmux/libtmux-go/blob/bb06e26e116e941813ca40bf45e7e3a47d38f52a/workspace/CLI.md).
+[CLI source](https://github.com/libtmux/libtmux-go/blob/0bcfcf8e4bb6b7d387cfc237e01e4dcb48ae0358/workspace/CLI.md).
 <!-- /port -->
 <!-- port:java -->
-[CLI source](https://github.com/libtmux/libtmux-java/blob/3e5b20d22af3890ae5f7f52842e4b05d170a983f/libtmux-workspace-cli/README.md).
+[CLI source](https://github.com/libtmux/libtmux-java/blob/4ad7f36f896f7af0b1c262bde64ab4f0af181fd3/libtmux-workspace-cli/README.md).
 <!-- /port -->
 <!-- port:csharp -->
-[CLI source](https://github.com/libtmux/libtmux-dotnet/blob/f77fe776ba67a04abb20ddbbc26cf4a000d63b74/src/LibTmux.Workspace.Cli/README.md).
+[CLI source](https://github.com/libtmux/libtmux-dotnet/blob/872f001215c61998b31e806c0e11e7060b780c37/src/LibTmux.Workspace.Cli/README.md).
 <!-- /port -->
 <!-- port:cxx -->
-[CLI source](https://github.com/libtmux/libtmux-cxx/blob/9c8c6a264114277df84c9f6819855093adae5c6e/apps/workspace/README.md).
+[CLI source](https://github.com/libtmux/libtmux-cxx/blob/c24483697c34613dfd66ddb390aabdca12366807/apps/workspace/README.md).
 <!-- /port -->
 <!-- port:swift -->
-[CLI source](https://github.com/libtmux/libtmux-swift/blob/53c67947879f4976ddf2c43f3c8df7c7671c5b19/Sources/TmuxWorkspaceCLI/README.md).
+[CLI source](https://github.com/libtmux/libtmux-swift/blob/e28b31d25dd9f3efcb7536de7930414f29b36e10/Sources/TmuxWorkspaceCLI/README.md).
 <!-- /port -->
 <!-- /port -->

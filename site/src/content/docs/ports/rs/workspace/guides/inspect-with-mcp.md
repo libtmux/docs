@@ -16,11 +16,7 @@ objects; discovery returns their existing IDs.
 
 Continue the [installation walkthrough](../installation/#load-and-inspect)
 through its detached load, keeping that shell and `WORKSPACE_TMP` available.
-Leave the `workspace-guide` session running. The walkthrough builds
-`tmux-workspace` from source at the revision it names. The MCP server reads
-the session through the tmux socket, so it does not need to come from that
-build. This guide installs the `tmux-mcp` release that the Rust MCP guides
-document.
+Leave the `workspace-guide` session running.
 
 <a id="build-the-mcp-server"></a>
 
@@ -99,11 +95,10 @@ $ tmux \
 
 The configuration remains in the temporary directory until you remove it.
 
-The [`tmux-mcp` README][mcp-source] describes the server, and the
-[walkthrough's `tmux-workspace` README][workspace-source] describes the build
-that loaded the session.
+The release's READMEs describe the [MCP server][mcp-source] and the
+[workspace CLI][workspace-source].
 [Connect an MCP client](../../../mcp/guides/connect-client/) covers socket and
 tool selection. Use the tool schema from the executable you launch.
 
-[workspace-source]: https://github.com/libtmux/libtmux-rs/blob/e9be0b6f6d22cd2eb79b0ec08964f82e717e5fe4/crates/tmux-workspace/README.md
+[workspace-source]: https://github.com/libtmux/libtmux-rs/blob/7927ba91d7566a7613fa2910993ac7a46c9f73db/crates/tmux-workspace/README.md
 [mcp-source]: https://github.com/libtmux/libtmux-rs/blob/7927ba91d7566a7613fa2910993ac7a46c9f73db/crates/tmux-mcp/README.md

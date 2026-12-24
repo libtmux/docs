@@ -1,6 +1,6 @@
 ---
 title: "Inspect a workspace through MCP"
-description: "Connect the development Swift MCP server to a session loaded by its native workspace CLI."
+description: "Connect the Swift MCP server to a session loaded by the Swift workspace CLI."
 port: swift
 product: workspace
 sidebar:
@@ -14,17 +14,15 @@ Inspect the session you loaded with the Swift workspace CLI by pointing its MCP
 server at the same tmux socket. The loaded windows and panes are ordinary tmux
 objects; discovery returns their existing IDs.
 
-**This guide uses development `workspace-cli` source.** Continue the
-[installation walkthrough](../installation/#load-and-inspect) through its
-detached load, keeping that shell and `WORKSPACE_TMP` available. Leave the
-`workspace-guide` session running. Build both executables from the same native
-repository checkout; released package instructions may describe different MCP
-contracts.
+Continue the [installation walkthrough](../installation/#load-and-inspect)
+through its detached load, keeping that shell and `WORKSPACE_TMP` available.
+Leave the `workspace-guide` session running.
+The walkthrough's `libtmux-swift` checkout holds the release, so build the MCP
+server there too.
 
 ## Build the MCP server
 
-Run from the native repository root with the installation walkthrough's
-toolchain and dependencies.
+Return to the root of the walkthrough's `libtmux-swift` checkout, then build:
 
 ```console
 $ swift build \
@@ -55,8 +53,8 @@ shell variable expansion. Retain the environment used to build and run the
 native executable.
 
 For a workspace loaded with `-L NAME`, set `LIBTMUX_SOCKET=NAME` instead of
-`LIBTMUX_SOCKET_PATH`. Do not set both. If you selected a tmux executable with
-`LIBTMUX_TMUX_BIN`, supply that same setting to the MCP process.
+`LIBTMUX_SOCKET_PATH`, which wins when both are set. If you selected a tmux
+executable with `LIBTMUX_TMUX_BIN`, supply that same setting to the MCP process.
 
 ## Inspect and wait
 
@@ -102,9 +100,10 @@ $ tmux \
 
 The configuration remains in the temporary directory until you remove it.
 
-See the verified [native workspace workflow][workspace-source] and [development
-MCP reference][mcp-source] for this source contract. The site's released MCP
-pages retain their version-pinned contracts.
+The release's documentation describes the [MCP server][mcp-source] and the
+[workspace CLI][workspace-source]. [Connect an MCP client](../../../mcp/guides/)
+covers socket and tool selection. Use the tool schema from the executable you
+launch.
 
-[workspace-source]: https://github.com/libtmux/libtmux-swift/blob/d08c1f527cb6c04ab755b54d37c2b4882be15b6e/Sources/TmuxWorkspaceCLI/README.md
-[mcp-source]: https://github.com/libtmux/libtmux-swift/blob/d08c1f527cb6c04ab755b54d37c2b4882be15b6e/Sources/libtmux-mcp/README.md
+[workspace-source]: https://github.com/libtmux/libtmux-swift/blob/e28b31d25dd9f3efcb7536de7930414f29b36e10/Sources/TmuxWorkspaceCLI/README.md
+[mcp-source]: https://github.com/libtmux/libtmux-swift/blob/e28b31d25dd9f3efcb7536de7930414f29b36e10/Sources/libtmux-mcp/README.md

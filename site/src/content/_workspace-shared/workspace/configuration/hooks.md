@@ -126,28 +126,51 @@ not provide this process-status guarantee.
 
 ## Paths and output
 
+The script's working directory is the configured session directory when
+present, otherwise the invocation directory.
+
+<!-- port:ts,rs,go,csharp -->
 A relative script path beginning with `.` is resolved from the workspace file.
-The script's working directory uses the configured session directory when
-present, otherwise the invocation directory. The script runs before workspace
-pane commands. Reusing an existing session does not replay its bootstrap.
+<!-- /port -->
+<!-- port:java -->
+A relative script path beginning with `.` is resolved from the invocation
+directory, even when the session has a directory of its own. Use an absolute
+path when the workspace can be loaded from elsewhere.
+<!-- /port -->
+<!-- port:cxx,swift -->
+A relative script path beginning with `.` is resolved from that working
+directory, not from the workspace file. Set `start_directory` or use an
+absolute path when the workspace can be loaded from elsewhere.
+<!-- /port -->
+
+The script runs before workspace pane commands. Reusing an existing session
+does not replay its bootstrap.
 
 Machine output captures or streams child output through the CLI protocol.
 Read [output](../../reference/output/) before parsing bootstrap records.
 
 ## Prompt readiness
 
+<!-- port:ts,rs,go,java,csharp,swift -->
 The `pane_readiness` setting under `workspace_builder_options` accepts `auto`,
-`always` or `never`.
-It controls a bounded wait before initial pane input. It does not wait for a
-server process to accept connections. Commands can still be delivered when
-the prompt wait expires.
+`always` or `never`. It controls a bounded wait before initial pane input.
+<!-- /port -->
+<!-- port:cxx -->
+The CLI always makes a bounded wait for the prompt before initial pane input.
+It accepts `pane_readiness` under `workspace_builder_options` so that shared
+documents load, but the value does not change the wait.
+<!-- /port -->
+
+The wait is not for a server process to accept connections. Commands can still
+be delivered when the prompt wait expires.
 
 ## Optional extensions
 
 <!-- port:ts,rs,go,java,csharp -->
 Nonempty `plugins` or `workspace_builder` values select the optional Python
-extension runtime. Set `TMUX_WORKSPACE_PYTHON` to an interpreter with a compatible
-tmuxp 1.74 installation. Ordinary documents use the native builder.
+extension runtime. Set `TMUX_WORKSPACE_PYTHON` to an interpreter that meets the
+[runtime requirement](../../cli/shell/#runtime-requirement). Ordinary documents
+use the native builder.
 
 Extensions run executable code and can make changes outside the CLI's own
 tracked operations. Inspect reported effects and errors before retrying them.
@@ -159,24 +182,24 @@ optional [inspection shell](../../cli/shell/) is a separate feature.
 <!-- /port -->
 
 <!-- port:ts -->
-[CLI source](https://github.com/libtmux/libtmux-ts/blob/f36d692552bb9a373b45338bb5fece854e57cc3d/packages/workspace-cli/README.md).
+[CLI source](https://github.com/libtmux/libtmux-ts/blob/4739ae12ee6538429c0999ade354fe021e5594c8/packages/workspace-cli/README.md).
 <!-- /port -->
 <!-- port:rs -->
-[CLI source](https://github.com/libtmux/libtmux-rs/blob/e9be0b6f6d22cd2eb79b0ec08964f82e717e5fe4/crates/tmux-workspace/docs/cli.md).
+[CLI source](https://github.com/libtmux/libtmux-rs/blob/7927ba91d7566a7613fa2910993ac7a46c9f73db/crates/tmux-workspace/docs/cli.md).
 <!-- /port -->
 <!-- port:go -->
-[CLI source](https://github.com/libtmux/libtmux-go/blob/bb06e26e116e941813ca40bf45e7e3a47d38f52a/workspace/CLI.md).
+[CLI source](https://github.com/libtmux/libtmux-go/blob/0bcfcf8e4bb6b7d387cfc237e01e4dcb48ae0358/workspace/CLI.md).
 <!-- /port -->
 <!-- port:java -->
-[CLI source](https://github.com/libtmux/libtmux-java/blob/3e5b20d22af3890ae5f7f52842e4b05d170a983f/libtmux-workspace-cli/README.md).
+[CLI source](https://github.com/libtmux/libtmux-java/blob/4ad7f36f896f7af0b1c262bde64ab4f0af181fd3/libtmux-workspace-cli/README.md).
 <!-- /port -->
 <!-- port:csharp -->
-[CLI source](https://github.com/libtmux/libtmux-dotnet/blob/f77fe776ba67a04abb20ddbbc26cf4a000d63b74/src/LibTmux.Workspace.Cli/README.md).
+[CLI source](https://github.com/libtmux/libtmux-dotnet/blob/872f001215c61998b31e806c0e11e7060b780c37/src/LibTmux.Workspace.Cli/README.md).
 <!-- /port -->
 <!-- port:cxx -->
-[CLI source](https://github.com/libtmux/libtmux-cxx/blob/9c8c6a264114277df84c9f6819855093adae5c6e/apps/workspace/README.md).
+[CLI source](https://github.com/libtmux/libtmux-cxx/blob/c24483697c34613dfd66ddb390aabdca12366807/apps/workspace/README.md).
 <!-- /port -->
 <!-- port:swift -->
-[CLI source](https://github.com/libtmux/libtmux-swift/blob/53c67947879f4976ddf2c43f3c8df7c7671c5b19/Sources/TmuxWorkspaceCLI/README.md).
+[CLI source](https://github.com/libtmux/libtmux-swift/blob/e28b31d25dd9f3efcb7536de7930414f29b36e10/Sources/TmuxWorkspaceCLI/README.md).
 <!-- /port -->
 <!-- /port -->

@@ -12,7 +12,7 @@ tableOfContents: true
 
 `tmux-workspace` is the Swift command for loading and capturing tmux
 workspaces. The [installation guide](../../guides/installation/) builds the
-documented source revision and runs a session on a private socket. The
+command from its release tag and runs a session on a private socket. The
 walkthroughs require tmux 3.3a or newer. A daemon older than 3.3a is refused before any effect; see [tmux support](../../../../../tmux/guides/tmux-support/).
 
 ## Runtime and execution
@@ -47,4 +47,4 @@ recover original command arguments, scripts, comments or application state.
 pane commands can need additional applications and directories when adapted.
 Use [library internals](../../internals/) for the programmatic builder.
 
-[CLI source](https://github.com/libtmux/libtmux-swift/blob/53c67947879f4976ddf2c43f3c8df7c7671c5b19/Sources/TmuxWorkspaceCLI/README.md).
+[CLI source](https://github.com/libtmux/libtmux-swift/blob/e28b31d25dd9f3efcb7536de7930414f29b36e10/Sources/TmuxWorkspaceCLI/README.md).

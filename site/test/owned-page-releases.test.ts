@@ -105,16 +105,6 @@ const KEPT: readonly { why: string; pins: Record<string, readonly string[]> }[] 
     why: 'The page tries the std-only core on the standard-library-core branch, which no release contains yet.',
     pins: { 'docs/ports/rs/concepts/standard-library-core.md': ['libtmux/libtmux-rs d7541fb'] },
   },
-  {
-    why: 'The shared pages document and link tmux-workspace at this commit, so the build moves with them.',
-    pins: {
-      '_workspace-shared/workspace/guides/installation.md': [
-        'libtmux/libtmux-ts f36d692', 'libtmux/libtmux-rs e9be0b6', 'libtmux/libtmux-go bb06e26',
-        'libtmux/libtmux-java 3e5b20d', 'libtmux/libtmux-dotnet f77fe77', 'libtmux/libtmux-cxx 9c8c6a2',
-        'libtmux/libtmux-swift 53c6794',
-      ],
-    },
-  },
 ]
 
 const pagesIn = (folder: string) => globSync('**/*.{md,mdx}', { cwd: CONTENT + folder })

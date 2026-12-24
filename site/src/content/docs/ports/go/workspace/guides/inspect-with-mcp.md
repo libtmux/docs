@@ -1,6 +1,6 @@
 ---
 title: "Inspect a workspace through MCP"
-description: "Connect the development Go MCP server to a session loaded by its native workspace CLI."
+description: "Connect the Go MCP server to a session loaded by the Go workspace CLI."
 port: go
 product: workspace
 sidebar:
@@ -14,24 +14,20 @@ Inspect the session you loaded with the Go workspace CLI by pointing its MCP
 server at the same tmux socket. The loaded windows and panes are ordinary tmux
 objects; discovery returns their existing IDs.
 
-**This guide uses development `workspace-cli` source.** Continue the
-[installation walkthrough](../installation/#load-and-inspect) through its
-detached load, keeping that shell and `WORKSPACE_TMP` available. Leave the
-`workspace-guide` session running. Build both executables from the same native
-repository checkout; released package instructions may describe different MCP
-contracts.
+Continue the [installation walkthrough](../installation/#load-and-inspect)
+through its detached load, keeping that shell and `WORKSPACE_TMP` available.
+Leave the `workspace-guide` session running.
 
-## Build the MCP server
+<a id="build-the-mcp-server"></a>
 
-Run from the native repository root with the installation walkthrough's
-toolchain and dependencies.
+## Install the MCP server
 
 ```console
-$ GOMAXPROCS=2 go build \
-    -p 2 \
-    -o libtmux-mcp \
-    ./mcp/cmd/libtmux-mcp
+$ go install github.com/libtmux/libtmux-go/mcp/cmd/libtmux-mcp@v0.2.0
 ```
+
+Go puts `libtmux-mcp` beside `tmux-workspace`. Put that directory on your MCP
+client's `PATH`, or give the client the executable's absolute path.
 
 ## Select the same socket
 
@@ -40,14 +36,13 @@ environment. The client owns the process's standard input and output for
 JSON-RPC messages.
 
 ```console
-$ LIBTMUX_TOOLSETS=inspect ./libtmux-mcp \
+$ LIBTMUX_TOOLSETS=inspect libtmux-mcp \
     -socket-path "$WORKSPACE_TMP/tmux.sock"
 ```
 
 In a client's configuration file, use absolute executable or script paths and
 expand `WORKSPACE_TMP` to its actual value. Configuration files do not perform
-shell variable expansion. Retain the environment used to build and run the
-native executable.
+shell variable expansion.
 
 For a workspace loaded with `-L NAME`, use MCP's `-socket-name NAME` instead.
 These MCP options use a single dash. Keep the same tmux executable on `PATH` for
@@ -97,9 +92,10 @@ $ tmux \
 
 The configuration remains in the temporary directory until you remove it.
 
-See the verified [native workspace workflow][workspace-source] and [development
-MCP reference][mcp-source] for this source contract. The site's released MCP
-pages retain their version-pinned contracts.
+The release's documentation describes the [MCP server][mcp-source] and the
+[workspace CLI][workspace-source]. [Connect an MCP
+client](../../../mcp/guides/connect-client/) covers socket and tool selection.
+Use the tool schema from the executable you launch.
 
-[workspace-source]: https://github.com/libtmux/libtmux-go/blob/56e30d41f0dc0eb32d582b581860d2b07a3c0ddb/workspace/CLI.md
-[mcp-source]: https://github.com/libtmux/libtmux-go/blob/56e30d41f0dc0eb32d582b581860d2b07a3c0ddb/mcp/TOOLS.md
+[workspace-source]: https://github.com/libtmux/libtmux-go/blob/0bcfcf8e4bb6b7d387cfc237e01e4dcb48ae0358/workspace/CLI.md
+[mcp-source]: https://github.com/libtmux/libtmux-go/blob/0bcfcf8e4bb6b7d387cfc237e01e4dcb48ae0358/mcp/TOOLS.md
