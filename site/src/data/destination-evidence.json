@@ -4463,11 +4463,11 @@
       "status": 200,
       "requested": "https://www.powershellgallery.com/packages/LibTmux",
       "identity": "LibTmux",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "repository": "libtmux/libtmux-powershell",
       "versionChecks": [
         {
-          "version": "0.1.1",
+          "version": "0.1.2",
           "source": "libtmux/libtmux-powershell:module/LibTmux/LibTmux.psd1",
           "ports": [
             "powershell"
@@ -4490,11 +4490,11 @@
       "status": 200,
       "requested": "https://www.powershellgallery.com/packages/LibTmux.Workspace",
       "identity": "LibTmux.Workspace",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "repository": "libtmux/libtmux-powershell",
       "versionChecks": [
         {
-          "version": "0.1.1",
+          "version": "0.1.2",
           "source": "libtmux/libtmux-powershell:module/LibTmux.Workspace/LibTmux.Workspace.psd1",
           "ports": [
             "powershell"

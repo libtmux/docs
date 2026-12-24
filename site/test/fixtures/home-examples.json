@@ -1279,17 +1279,17 @@
       "port": "powershell",
       "page": "home",
       "sourceRepository": "libtmux/libtmux-powershell",
-      "sourceRevision": "df70884197943fc54cdbf74dd8e28d006f91f4ab",
-      "sourceTree": "6febd4efdf71b8a9a7e1795172141d2ac766db11",
+      "sourceRevision": "495ac0d49c26cb313477fcf2e473bf4df28c2866",
+      "sourceTree": "d276422d7e0b94c2d55f8309a9d6fc7f02cee984",
       "files": [
         {
           "name": "quickstart.ps1",
-          "sha256": "1de69e9902a74736770615845ec8a9bf58f0d6c92114edeaddb602d700d5e8a6",
-          "clipboardSha256": "35e73e38a1a164853ff0f0641c9d6c29f3e1babff4c7ae1247883573d8d54625"
+          "sha256": "5508c23020f6367b768a7549d43116b22a684dfe9c121a860e1b96da4eb0d51d",
+          "clipboardSha256": "59e9e6d45180f20bf75c46f75ab5586b02d8c41041699b944df359e74820c51a"
         }
       ],
       "shellRecipe": [
-        "pwsh -NoLogo -NoProfile -Command '\n  $ErrorActionPreference = \"Stop\"\n  $null = New-Item -ItemType Directory -Path ./modules -Force\n  Save-PSResource -Name LibTmux -Version 0.1.1 `\n    -Path ./modules -TrustRepository\n'",
+        "pwsh -NoLogo -NoProfile -Command '\n  $ErrorActionPreference = \"Stop\"\n  $null = New-Item -ItemType Directory -Path ./modules -Force\n  Save-PSResource -Name LibTmux -Version 0.1.2 `\n    -Path ./modules -TrustRepository\n'",
         "unset TMUX TMUX_PANE\nexport ENV=/dev/null BASH_ENV=/dev/null SHELL=/bin/sh\npwsh -NoLogo -NoProfile -File quickstart.ps1"
       ],
       "expectedOutputs": [
@@ -1301,7 +1301,7 @@
           "%1 is in window editor of session demo"
         ]
       ],
-      "excerptSha256": "35e73e38a1a164853ff0f0641c9d6c29f3e1babff4c7ae1247883573d8d54625",
+      "excerptSha256": "59e9e6d45180f20bf75c46f75ab5586b02d8c41041699b944df359e74820c51a",
       "tmuxVersions": [
         "3.3a",
         "3.7c",
@@ -1312,31 +1312,31 @@
           "files": [
             {
               "name": "quickstart.ps1",
-              "sha256": "d67688beac339671fb0d1ee8da0264a3f5a3488125b43bc088980bf505b01573",
-              "clipboardSha256": "72269da81e2d667098c671140237c975aebafcd14c443ce67b827c212b77d717"
+              "sha256": "1c42d3517cd6ec38102d117666a8d55d95461d970758f3cf1296737055295342",
+              "clipboardSha256": "83265b24357b5848dbe0efbce788818dc556b611428239b112702f42264eb2d0"
             }
           ],
-          "excerptSha256": "72269da81e2d667098c671140237c975aebafcd14c443ce67b827c212b77d717"
+          "excerptSha256": "83265b24357b5848dbe0efbce788818dc556b611428239b112702f42264eb2d0"
         },
         "errors": {
           "files": [
             {
               "name": "quickstart.ps1",
-              "sha256": "18f467b158ccc547e08c54c8b73251cc22b0c463ed42d15b470d50b9aca96886",
-              "clipboardSha256": "8ad8ffbe1cec4d1c9cfbbf1b4a8e0205754697cd22095a7d41c18261a076f5f3"
+              "sha256": "077b20078fcc709938489fc74bbeb7bc38b78403f2781f413305dcde1b4c73f7",
+              "clipboardSha256": "6e056d78e40c4ece0e92e8b3752c0f382201c21c11dbb784620585c8d791bbb2"
             }
           ],
-          "excerptSha256": "8ad8ffbe1cec4d1c9cfbbf1b4a8e0205754697cd22095a7d41c18261a076f5f3"
+          "excerptSha256": "6e056d78e40c4ece0e92e8b3752c0f382201c21c11dbb784620585c8d791bbb2"
         },
         "cleanup": {
           "files": [
             {
               "name": "quickstart.ps1",
-              "sha256": "5cdaf2f04c8c3dcfbe9fe1c3275a32f6a588f75ca601eba65c7476ff75d52d54",
-              "clipboardSha256": "ead10c7a8c2a8c1d6a8bc159d9eb842b47daa14f7cf187a85ff653e40360f4f0"
+              "sha256": "bc1883a69c8ca991db9c7e0292ac125ae64818a32bf04f88e7f4e1e36aaa3f95",
+              "clipboardSha256": "6968751b0e4528c480772a1d9f90b3de4ccb3707a942d7b7cb06a5076c4289ee"
             }
           ],
-          "excerptSha256": "ead10c7a8c2a8c1d6a8bc159d9eb842b47daa14f7cf187a85ff653e40360f4f0"
+          "excerptSha256": "6968751b0e4528c480772a1d9f90b3de4ccb3707a942d7b7cb06a5076c4289ee"
         }
       }
     },

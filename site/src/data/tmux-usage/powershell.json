@@ -94,7 +94,7 @@
   ],
   "port": "powershell",
   "repo": "libtmux/libtmux-powershell",
-  "revision": "fc4bd755a54036d3ab342b87428a098a06504bbe",
+  "revision": "495ac0d49c26cb313477fcf2e473bf4df28c2866",
   "schemaVersion": 1,
   "symbols": {
     "LibTmux\\Connect-TmuxControl": [
