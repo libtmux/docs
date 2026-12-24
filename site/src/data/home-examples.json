@@ -359,8 +359,8 @@
   "csharp": {
     "lang": "csharp",
     "sourceRepository": "libtmux/libtmux-dotnet",
-    "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
-    "sourceTree": "66a6fbef67c555f1b8f43936e87f33b3a384fa79",
+    "sourceRevision": "872f001215c61998b31e806c0e11e7060b780c37",
+    "sourceTree": "e4605784e512b28f4e8204db049818644d4c73a3",
     "program": "app/Program.cs",
     "excerpt": {
       "startLine": 1,
@@ -377,7 +377,7 @@
       {
         "name": "app/Example.csproj",
         "lang": "xml",
-        "code": "<Project Sdk=\"Microsoft.NET.Sdk\">\n  <PropertyGroup>\n    <OutputType>Exe</OutputType>\n    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>\n    <LangVersion>12.0</LangVersion>\n    <Nullable>enable</Nullable>\n    <ImplicitUsings>disable</ImplicitUsings>\n    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>\n    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>\n    <AnalysisLevel>11-recommended</AnalysisLevel>\n  </PropertyGroup>\n  <ItemGroup>\n    <Compile Include=\"Program.cs\" />\n    <PackageReference Include=\"LibTmux\" Version=\"[0.5.0]\" />\n  </ItemGroup>\n</Project>\n"
+        "code": "<Project Sdk=\"Microsoft.NET.Sdk\">\n  <PropertyGroup>\n    <OutputType>Exe</OutputType>\n    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>\n    <LangVersion>12.0</LangVersion>\n    <Nullable>enable</Nullable>\n    <ImplicitUsings>disable</ImplicitUsings>\n    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>\n    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>\n    <AnalysisLevel>11-recommended</AnalysisLevel>\n  </PropertyGroup>\n  <ItemGroup>\n    <Compile Include=\"Program.cs\" />\n    <PackageReference Include=\"LibTmux\" Version=\"[0.5.1]\" />\n  </ItemGroup>\n</Project>\n"
       },
       {
         "name": "app/global.json",
