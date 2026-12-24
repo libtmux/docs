@@ -71,10 +71,43 @@ session.show_hooks()
 
 ## Supported hook scopes
 
-Hooks have the same scopes as options. On a window or pane, `set_hook` stores
-the hook in that object's own table with `set-hook -w` or `-p`, and
-`show_hooks` lists that table. Check the event's supported scope if a hook is
-accepted but never fires.
+A tmux hook can be global. Otherwise, the event decides whether it belongs to a
+session, a window or a pane:
+
+| Event | Where its hooks live |
+| --- | --- |
+| `pane-` events, such as `pane-died` | A pane, or a window for all its panes |
+| `window-` events, such as `window-renamed`, except the two below | A window |
+| `window-linked`, `window-unlinked` and other built-in events, such as `session-renamed` | A session |
+
+[`set-hook`](/tmux/latest/manual/set-hook/) and
+[`show-hooks`](/tmux/latest/manual/show-hooks/) accept `-w` or `-p` for every
+built-in event, and tmux ignores a flag that does not fit. A session event set
+with `-p` is stored in the session, and `show-hooks -p` with that event's name
+returns the session's hook. Without a name, `show-hooks -w` and `-p` list one
+window's or pane's own hooks. The [hook catalog](/tmux/latest/catalog/hooks/)
+lists the events of one tmux release with their scopes.
+
+`set_hook` and `show_hooks` use the hooks of the session, window or pane you
+call them on, and global hooks on the server. They do not check the event's
+scope. After `pane.set_hook("after-new-window", command)`,
+`session.show_hooks()` lists the hook and `pane.show_hooks()` does not, but
+`pane.show_hook("after-new-window")` returns it. `server.show_hooks()` lists
+global session events. For window and pane events, call
+`window.show_hooks(global_=True)`.
+
+Set a hook globally, with `server.set_hook`, when its event ends the pane,
+window, session or client it is about, such as `pane-exited`, `after-kill-pane`,
+`window-unlinked`, `session-closed` or `client-detached`. tmux can look for the
+hook after that object is gone, so a hook on one object can miss its own event
+and run for another's. Do the same for `window-layout-changed` before tmux 3.8,
+and for `after-swap-window` from tmux 3.8. In a global `pane-exited` hook,
+`#{hook_pane}` holds the pane's ID.
+
+A hook for a new object, such as `session-created`, also has to be global,
+because that object has no hooks yet. When a server's last session ends, even a
+global hook may not run. `pane-died` works on one pane: it runs when
+`remain-on-exit` keeps the pane after its program ends.
 
 ## tmux version compatibility
 

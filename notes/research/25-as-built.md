@@ -131,12 +131,13 @@ ledger's prose.
 
 ### tmux's own behaviour is not what the docs imply
 
-Writing the Topics pages surfaced that tmux's window and pane hook scopes are
-largely fiction: `set-hook -w` and `-p` report success but the hook lands in
-the session table regardless. Three ports independently encode this — a Java
-doc comment, a Rust `OptionScopeMismatch` guard, and C++ simply not exposing
-`hooks()` at that scope. Documentation that describes the flags without this
-would be wrong in a way no single port's source reveals.
+tmux picks a built-in hook's table from its event, not from the flag `set-hook`
+received. Only a pane event uses the flag: `-p` stores it in the pane, and `-w`
+or no flag in the window. `show-hooks -w` and `-p` list those tables. `set-hook
+-w` or `-p` with a session event, such as `after-new-window`, reports success
+and stores the hook in the session table. The ports handle that case
+differently: Rust, Go and TypeScript refuse it, and Python, Java and C# pass it
+to tmux. C++ and Swift have no window or pane hook calls.
 
 ---
 

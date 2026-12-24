@@ -937,7 +937,7 @@ export const CONCEPTS: Record<string, Concept> = {
       swift: 'Server.hooks(_:)',
     },
     absent: {
-      go: 'no equivalent on `Server`',
+      go: 'reached through `Server.GlobalSessionScope` and `Server.GlobalWindowScope`, whose `Hooks` reads them',
     },
   },
   'session-hooks': {
@@ -961,11 +961,11 @@ export const CONCEPTS: Record<string, Concept> = {
       go: 'tmux.Window.Hooks',
       java: 'io.github.libtmux.Window.Window.hooks',
       csharp: 'LibTmux.Window.Hooks',
-      swift: 'Server.hooks(_:)',
     },
     absent: {
       rs: 'no whole-table read; `Window.hook` reads one',
       cxx: 'no equivalent on `Window`',
+      swift: 'no window scope in `HookScope`',
     },
   },
   'pane-hooks': {
@@ -976,11 +976,11 @@ export const CONCEPTS: Record<string, Concept> = {
       go: 'tmux.Pane.Hooks',
       java: 'io.github.libtmux.Pane.Pane.hooks',
       csharp: 'LibTmux.Pane.Hooks',
-      swift: 'Server.hooks(_:)',
     },
     absent: {
       rs: 'no whole-table read; `Pane.hook` reads one',
       cxx: 'no equivalent on `Pane`',
+      swift: 'no pane scope in `HookScope`',
     },
   },
   'set-server-hook': {
@@ -993,7 +993,7 @@ export const CONCEPTS: Record<string, Concept> = {
       swift: 'Server.setHook(_:to:at:in:)',
     },
     absent: {
-      go: 'no equivalent on `Server`',
+      go: 'reached through `Server.GlobalSessionScope` and `Server.GlobalWindowScope`, whose `SetHook` carries the write',
       java: 'reached through `Server.hooks`, whose `Hooks` carries the write',
       csharp: 'reached through `Server.Hooks`, whose `TmuxHooks` carries the write',
     },
@@ -1020,12 +1020,12 @@ export const CONCEPTS: Record<string, Concept> = {
       ts: 'window.Window.setHook',
       rs: 'window.Window.set_hook',
       go: 'tmux.Window.SetHook',
-      swift: 'Server.setHook(_:to:at:in:)',
     },
     absent: {
       java: 'reached through `Window.hooks`, whose `Hooks` carries the write',
       csharp: 'reached through `Window.Hooks`, whose `TmuxHooks` carries the write',
       cxx: 'no equivalent on `Window`',
+      swift: 'no window scope in `HookScope`',
     },
   },
   'set-pane-hook': {
@@ -1035,12 +1035,12 @@ export const CONCEPTS: Record<string, Concept> = {
       ts: 'pane.Pane.setHook',
       rs: 'pane.Pane.set_hook',
       go: 'tmux.Pane.SetHook',
-      swift: 'Server.setHook(_:to:at:in:)',
     },
     absent: {
       java: 'reached through `Pane.hooks`, whose `Hooks` carries the write',
       csharp: 'reached through `Pane.Hooks`, whose `TmuxHooks` carries the write',
       cxx: 'no equivalent on `Pane`',
+      swift: 'no pane scope in `HookScope`',
     },
   },
   'unset-server-hook': {
@@ -1052,7 +1052,7 @@ export const CONCEPTS: Record<string, Concept> = {
       swift: 'Server.unsetHook(_:in:)',
     },
     absent: {
-      go: 'no equivalent on `Server`',
+      go: 'reached through `Server.GlobalSessionScope` and `Server.GlobalWindowScope`, whose `UnsetHook` carries the write',
       java: 'reached through `Server.hooks`, whose `Hooks` carries the write',
       csharp: 'reached through `Server.Hooks`, whose `TmuxHooks` carries the write',
       cxx: 'no equivalent on `Server`',
@@ -1080,12 +1080,12 @@ export const CONCEPTS: Record<string, Concept> = {
       ts: 'window.Window.unsetHook',
       rs: 'window.Window.unset_hook',
       go: 'tmux.Window.UnsetHook',
-      swift: 'Server.unsetHook(_:in:)',
     },
     absent: {
       java: 'reached through `Window.hooks`, whose `Hooks` carries the write',
       csharp: 'reached through `Window.Hooks`, whose `TmuxHooks` carries the write',
       cxx: 'no equivalent on `Window`',
+      swift: 'no window scope in `HookScope`',
     },
   },
   'unset-pane-hook': {
@@ -1095,12 +1095,12 @@ export const CONCEPTS: Record<string, Concept> = {
       ts: 'pane.Pane.unsetHook',
       rs: 'pane.Pane.unset_hook',
       go: 'tmux.Pane.UnsetHook',
-      swift: 'Server.unsetHook(_:in:)',
     },
     absent: {
       java: 'reached through `Pane.hooks`, whose `Hooks` carries the write',
       csharp: 'reached through `Pane.Hooks`, whose `TmuxHooks` carries the write',
       cxx: 'no equivalent on `Pane`',
+      swift: 'no pane scope in `HookScope`',
     },
   },
   'set-session-hooks': {
@@ -1113,7 +1113,7 @@ export const CONCEPTS: Record<string, Concept> = {
     absent: {
       ts: 'no equivalent on `Session`',
       java: 'no equivalent on `Session`',
-      csharp: 'no equivalent on `Session`',
+      csharp: 'reached through `Session.Hooks`, whose `TmuxHooks` carries the write',
       cxx: 'no equivalent on `Session`',
       swift: 'no equivalent on `Session`',
     },
@@ -1128,7 +1128,7 @@ export const CONCEPTS: Record<string, Concept> = {
     absent: {
       ts: 'no equivalent on `Window`',
       java: 'no equivalent on `Window`',
-      csharp: 'no equivalent on `Window`',
+      csharp: 'reached through `Window.Hooks`, whose `TmuxHooks` carries the write',
       cxx: 'no equivalent on `Window`',
       swift: 'no equivalent on `Window`',
     },
@@ -1143,8 +1143,8 @@ export const CONCEPTS: Record<string, Concept> = {
     absent: {
       ts: 'no equivalent on `Session`',
       rs: 'no equivalent on `Session`',
-      java: 'no equivalent on `Session`',
-      csharp: 'no equivalent on `Session`',
+      java: 'reached through `Session.hooks`, whose `Hooks` runs the hook',
+      csharp: 'reached through `Session.Hooks`, whose `TmuxHooks` runs the hook',
       cxx: 'no equivalent on `Session`',
     },
   },
@@ -1153,14 +1153,14 @@ export const CONCEPTS: Record<string, Concept> = {
     symbols: {
       py: 'libtmux.Window.run_hook',
       go: 'tmux.Window.RunHook',
-      swift: 'Server.runHook(_:in:)',
     },
     absent: {
       ts: 'no equivalent on `Window`',
       rs: 'no equivalent on `Window`',
-      java: 'no equivalent on `Window`',
-      csharp: 'no equivalent on `Window`',
+      java: 'reached through `Window.hooks`, whose `Hooks` runs the hook',
+      csharp: 'reached through `Window.Hooks`, whose `TmuxHooks` runs the hook',
       cxx: 'no equivalent on `Window`',
+      swift: 'no window scope in `HookScope`',
     },
   },
   'run-pane-hook': {
@@ -1168,14 +1168,14 @@ export const CONCEPTS: Record<string, Concept> = {
     symbols: {
       py: 'libtmux.Pane.run_hook',
       go: 'tmux.Pane.RunHook',
-      swift: 'Server.runHook(_:in:)',
     },
     absent: {
       ts: 'no equivalent on `Pane`',
       rs: 'no equivalent on `Pane`',
-      java: 'no equivalent on `Pane`',
-      csharp: 'no equivalent on `Pane`',
+      java: 'reached through `Pane.hooks`, whose `Hooks` runs the hook',
+      csharp: 'reached through `Pane.Hooks`, whose `TmuxHooks` runs the hook',
       cxx: 'no equivalent on `Pane`',
+      swift: 'no pane scope in `HookScope`',
     },
   },
   'server-environment': {
@@ -3913,6 +3913,9 @@ const LUA_CONCEPTS: Record<string, string> = {
   'unset-session-hook': 'libtmux.Session:unset_hook',
   'unset-window-hook': 'libtmux.Window:unset_hook',
   'unset-pane-hook': 'libtmux.Pane:unset_hook',
+  'run-session-hook': 'libtmux.Session:run_hook',
+  'run-window-hook': 'libtmux.Window:run_hook',
+  'run-pane-hook': 'libtmux.Pane:run_hook',
   'server-environment': 'libtmux.Server:list_environment',
   'session-environment': 'libtmux.Session:list_environment',
   'set-server-environment': 'libtmux.Server:set_environment',
@@ -4257,6 +4260,22 @@ const HASKELL_CONCEPTS: Record<string, { symbol: string; note: string; variants:
     note: '`Pane` is a detached physical pane. `PaneOccurrence` keeps the window placement it was seen in, and operations take a generation-bound `PaneRef`.',
   },
 }
+for (const [scope, targets] of Object.entries({
+  server: '`GlobalSessionOptions` for session events or `GlobalWindowOptions` for window and pane events',
+  session: '`SessionOptionsAt`', window: '`WindowOptionsAt`', pane: '`PaneOptionsAt`',
+})) {
+  HASKELL_CONCEPTS[`set-${scope}-hook`] = {
+    symbol: 'LibTmux.Server#v:setHook', variants: ['LibTmux.Server#v:setHookWith'],
+    note: `Pass ${targets}. \`setHook\` writes one numbered entry of the hook and checks the event's scope first.`,
+  }
+  HASKELL_CONCEPTS[`unset-${scope}-hook`] = {
+    symbol: 'LibTmux.Server#v:unsetHook', variants: ['LibTmux.Server#v:unsetHookWith'],
+    note: `Pass ${targets}. \`unsetHook\` removes every entry of the event at that scope.`,
+  }
+  ;(CONCEPTS[`${scope}-hooks`]!.absent ??= {}).haskell = 'No call lists every hook; `readHook` reads one event at one scope.'
+}
+for (const scope of ['session', 'window', 'pane']) (CONCEPTS[`run-${scope}-hook`]!.absent ??= {}).haskell = 'No public call runs a hook.'
+for (const scope of ['session', 'window']) (CONCEPTS[`set-${scope}-hooks`]!.absent ??= {}).haskell = 'No call writes a whole hook; `setHook` writes one numbered entry.'
 for (const [id, binding] of Object.entries(HASKELL_CONCEPTS)) {
   const concept = CONCEPTS[id]
   if (!concept) throw new Error(`concepts: Haskell maps unknown concept ${id}`)
@@ -4374,6 +4393,8 @@ for (const scope of ['server', 'session', 'window', 'pane']) {
   for (const [prefix, operation] of Object.entries({ 'set-': 'set_option', 'unset-': 'unset_option' })) OCAML_CONCEPTS[`${prefix}${scope}-option`] = { symbol: `Libtmux_unix.Client.${operation}`, variants: [`Libtmux_eio.Client.${operation}`] }
   for (const [prefix, operation] of Object.entries({ 'set-': 'set_hook', 'unset-': 'remove_hook' })) OCAML_CONCEPTS[`${prefix}${scope}-hook`] = { symbol: `Libtmux_unix.Client.${operation}`, variants: [`Libtmux_eio.Client.${operation}`] }
 }
+for (const scope of ['session', 'window', 'pane']) OCAML_CONCEPTS[`run-${scope}-hook`] = {
+  symbol: 'Libtmux_unix.Client.run_hook', variants: ['Libtmux_eio.Client.run_hook'] }
 for (const scope of ['server', 'session']) {
   OCAML_CONCEPTS[`${scope}-environment`] = { symbol: 'Libtmux_unix.Client.capture_environment', variants: ['Libtmux_eio.Client.capture_environment'], note: 'Pass Environment.Global for server values or Environment.Session with a bound session target. Acquisition is explicit.' }
   for (const [prefix, operation] of Object.entries({ 'set-': 'set_environment', 'unset-': 'unset_environment', 'remove-': 'remove_environment' })) OCAML_CONCEPTS[`${prefix}${scope}-environment`] = { symbol: `Libtmux_unix.Client.${operation}`, variants: [`Libtmux_eio.Client.${operation}`] }
@@ -4486,6 +4507,7 @@ for (const scope of ['server', 'session', 'window', 'pane']) {
   RAKU_CONCEPTS[`${scope}-hooks`] = { symbol: 'LibTmux::Configuration::Hooks.list', note: 'Use the explicitly scoped hooks facade.' }
   for (const method of ['set', 'unset']) RAKU_CONCEPTS[`${method}-${scope}-hook`] = { symbol: `LibTmux::Configuration::Hooks.${method}` }
 }
+for (const scope of ['session', 'window', 'pane']) RAKU_CONCEPTS[`run-${scope}-hook`] = { symbol: 'LibTmux::Configuration::Hooks.run' }
 for (const scope of ['server', 'session']) {
   RAKU_CONCEPTS[`${scope}-environment`] = { symbol: 'LibTmux::Configuration::Environment.list', note: 'Use the corresponding server or session environment facade.' }
   RAKU_CONCEPTS[`${scope}-get-environment`] = { symbol: 'LibTmux::Configuration::Environment.get' }
