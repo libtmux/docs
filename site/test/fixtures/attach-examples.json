@@ -405,16 +405,16 @@
     {
       "port": "powershell",
       "language": "powershell",
-      "sourceRevision": "df70884197943fc54cdbf74dd8e28d006f91f4ab",
+      "sourceRevision": "495ac0d49c26cb313477fcf2e473bf4df28c2866",
       "sourceRepository": "libtmux/libtmux-powershell",
       "toolchain": [
         "PowerShell 7.6.11",
         "PSResourceGet 1.2.1",
-        "LibTmux 0.1.1"
+        "LibTmux 0.1.2"
       ],
       "page": "ports/powershell/guides/attaching-to-tmux",
       "shellRecipe": [
-        "pwsh -NoLogo -NoProfile -Command '\n  $ErrorActionPreference = \"Stop\"\n  Install-PSResource -Name LibTmux -Version 0.1.1 `\n    -Repository PSGallery -Scope CurrentUser -TrustRepository\n'",
+        "pwsh -NoLogo -NoProfile -Command '\n  $ErrorActionPreference = \"Stop\"\n  Install-PSResource -Name LibTmux -Version 0.1.2 `\n    -Repository PSGallery -Scope CurrentUser -TrustRepository\n'",
         "pwsh -NoLogo -NoProfile -File connect.ps1"
       ],
       "expectedOutputs": [
@@ -426,7 +426,7 @@
       "files": [
         {
           "name": "connect.ps1",
-          "sha256": "321cb44e54634f777fcebc2573d435afc024874bbbfc089f71160ad8d77c81f2"
+          "sha256": "3bec81360eb01796098e1ee1ee5f340b332b8ee2d2fc33a65a8fd91520042c2e"
         }
       ],
       "tmux": [

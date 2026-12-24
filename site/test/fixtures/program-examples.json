@@ -5,11 +5,11 @@
       "page": "ports/powershell/examples/create-layout",
       "language": "powershell",
       "sourceRepository": "libtmux/libtmux-powershell",
-      "sourceRevision": "df70884197943fc54cdbf74dd8e28d006f91f4ab",
+      "sourceRevision": "495ac0d49c26cb313477fcf2e473bf4df28c2866",
       "toolchain": [
         "PowerShell 7.6.11",
         "PSResourceGet 1.2.1",
-        "LibTmux 0.1.1"
+        "LibTmux 0.1.2"
       ],
       "tmux": [
         "3.3a",
@@ -18,11 +18,11 @@
       "files": [
         {
           "name": "quickstart.ps1",
-          "sha256": "f3f6350c3914ecdec25cd3373d2234277156cf5eb3239a1016e8d550f69e7fdd"
+          "sha256": "a7d12f19eeefacf137d95387cb570dafa16036ecf7ec071c83dda0e0725b0b54"
         }
       ],
       "shellRecipe": [
-        "pwsh -NoLogo -NoProfile -Command '\n  $ErrorActionPreference = \"Stop\"\n  Install-PSResource -Name LibTmux -Version 0.1.1 `\n    -Repository PSGallery -Scope CurrentUser -TrustRepository\n'",
+        "pwsh -NoLogo -NoProfile -Command '\n  $ErrorActionPreference = \"Stop\"\n  Install-PSResource -Name LibTmux -Version 0.1.2 `\n    -Repository PSGallery -Scope CurrentUser -TrustRepository\n'",
         "unset TMUX TMUX_PANE\nexport ENV=/dev/null BASH_ENV=/dev/null SHELL=/bin/sh\npwsh -NoLogo -NoProfile -File quickstart.ps1"
       ],
       "expectedOutputs": [
@@ -38,11 +38,11 @@
       "page": "ports/powershell/examples/command-completion",
       "language": "powershell",
       "sourceRepository": "libtmux/libtmux-powershell",
-      "sourceRevision": "df70884197943fc54cdbf74dd8e28d006f91f4ab",
+      "sourceRevision": "495ac0d49c26cb313477fcf2e473bf4df28c2866",
       "toolchain": [
         "PowerShell 7.6.11",
         "PSResourceGet 1.2.1",
-        "LibTmux 0.1.1"
+        "LibTmux 0.1.2"
       ],
       "tmux": [
         "3.4",
@@ -51,11 +51,11 @@
       "files": [
         {
           "name": "command-completion.ps1",
-          "sha256": "5c308d03e07ce316dc2f6f6ec94fa02ec14fa331461b6fa8d0a9bb674e5ddeb4"
+          "sha256": "31eba0286b4e3c99a58be8c01e77cea8a38cc5a2219b9a0a52e913f5e2c6c86e"
         }
       ],
       "shellRecipe": [
-        "pwsh -NoLogo -NoProfile -Command '\n  $ErrorActionPreference = \"Stop\"\n  Install-PSResource -Name LibTmux -Version 0.1.1 `\n    -Repository PSGallery -Scope CurrentUser -TrustRepository\n'",
+        "pwsh -NoLogo -NoProfile -Command '\n  $ErrorActionPreference = \"Stop\"\n  Install-PSResource -Name LibTmux -Version 0.1.2 `\n    -Repository PSGallery -Scope CurrentUser -TrustRepository\n'",
         "unset TMUX TMUX_PANE\nexport ENV=/dev/null BASH_ENV=/dev/null SHELL=/bin/sh\npwsh -NoLogo -NoProfile -File command-completion.ps1"
       ],
       "expectedOutputs": [
@@ -70,11 +70,11 @@
       "page": "ports/powershell/examples/wait-for-service",
       "language": "powershell",
       "sourceRepository": "libtmux/libtmux-powershell",
-      "sourceRevision": "df70884197943fc54cdbf74dd8e28d006f91f4ab",
+      "sourceRevision": "495ac0d49c26cb313477fcf2e473bf4df28c2866",
       "toolchain": [
         "PowerShell 7.6.11",
         "PSResourceGet 1.2.1",
-        "LibTmux 0.1.1"
+        "LibTmux 0.1.2"
       ],
       "tmux": [
         "3.3a",
@@ -83,11 +83,11 @@
       "files": [
         {
           "name": "wait-for-service.ps1",
-          "sha256": "8332c17636b238053ca4585d6a5ebbc678319908fee1891e4c786b19c031b4eb"
+          "sha256": "d347da8228b39095a218a1eb77b706da8c08d595ee991a604ac3bfb0eec3039d"
         }
       ],
       "shellRecipe": [
-        "pwsh -NoLogo -NoProfile -Command '\n  $ErrorActionPreference = \"Stop\"\n  Install-PSResource -Name LibTmux -Version 0.1.1 `\n    -Repository PSGallery -Scope CurrentUser -TrustRepository\n'",
+        "pwsh -NoLogo -NoProfile -Command '\n  $ErrorActionPreference = \"Stop\"\n  Install-PSResource -Name LibTmux -Version 0.1.2 `\n    -Repository PSGallery -Scope CurrentUser -TrustRepository\n'",
         "unset TMUX TMUX_PANE\nexport ENV=/dev/null BASH_ENV=/dev/null SHELL=/bin/sh\npwsh -NoLogo -NoProfile -File wait-for-service.ps1"
       ],
       "expectedOutputs": [

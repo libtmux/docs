@@ -22,15 +22,15 @@ deletes it by name, which needs tmux 3.4; on tmux 3.3a it fails before creating
 the buffer. Start in an empty directory.
 The following commands run in a POSIX shell.
 
-Install [LibTmux](https://www.powershellgallery.com/packages/LibTmux/0.1.1)
+Install [LibTmux](https://www.powershellgallery.com/packages/LibTmux/0.1.2)
 from PowerShell Gallery with PSResourceGet. Installation uses your current
 user's module directory; the program loads that release with
-`Import-Module LibTmux -RequiredVersion 0.1.1`.
+`Import-Module LibTmux -RequiredVersion 0.1.2`.
 
 ```console
 $ pwsh -NoLogo -NoProfile -Command '
   $ErrorActionPreference = "Stop"
-  Install-PSResource -Name LibTmux -Version 0.1.1 `
+  Install-PSResource -Name LibTmux -Version 0.1.2 `
     -Repository PSGallery -Scope CurrentUser -TrustRepository
 '
 ```
@@ -41,7 +41,7 @@ Save this complete program as `command-completion.ps1`.
 
 ```powershell title="command-completion.ps1"
 $ErrorActionPreference = 'Stop'
-Import-Module LibTmux -RequiredVersion 0.1.1
+Import-Module LibTmux -RequiredVersion 0.1.2
 
 $session = $null
 $failure = $null
@@ -111,7 +111,7 @@ exit status: 7
 
 ## Source and verification
 
-This program uses [LibTmux at the package source revision](https://github.com/libtmux/libtmux-powershell/blob/df70884197943fc54cdbf74dd8e28d006f91f4ab/README.md).
+This program uses [LibTmux at the package source revision](https://github.com/libtmux/libtmux-powershell/blob/495ac0d49c26cb313477fcf2e473bf4df28c2866/README.md).
 The verification runner executes these displayed files and setup commands
 unchanged, checks the output, and checks that the program stopped its private
 tmux server. Each example runs independently.

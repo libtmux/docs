@@ -38,7 +38,7 @@ failure.
 
 ```powershell title="connect.ps1" role="program"
 $ErrorActionPreference = 'Stop'
-Import-Module LibTmux -RequiredVersion 0.1.1
+Import-Module LibTmux -RequiredVersion 0.1.2
 
 $showWork = {
     param([string]$Socket)
@@ -101,13 +101,13 @@ the caller owns the server and any other sessions on it.
 Use an empty directory on Linux with PowerShell 7.6.11 and its PSResourceGet
 1.2.1, a POSIX shell, and tmux 3.3a or newer installed. Run the following
 commands in a POSIX shell. Install the
-[LibTmux 0.1.1 module](https://www.powershellgallery.com/packages/LibTmux/0.1.1)
+[LibTmux 0.1.2 module](https://www.powershellgallery.com/packages/LibTmux/0.1.2)
 with PSResourceGet:
 
 ```console
 $ pwsh -NoLogo -NoProfile -Command '
   $ErrorActionPreference = "Stop"
-  Install-PSResource -Name LibTmux -Version 0.1.1 `
+  Install-PSResource -Name LibTmux -Version 0.1.2 `
     -Repository PSGallery -Scope CurrentUser -TrustRepository
 '
 ```
@@ -134,5 +134,5 @@ between those operations. Handle the creation error as well as the lookup.
 [Create windows and panes](../../examples/create-layout/) is a complete
 program that creates and cleans up its own session.
 
-The module's [package source revision](https://github.com/libtmux/libtmux-powershell/tree/df70884197943fc54cdbf74dd8e28d006f91f4ab)
+The module's [package source revision](https://github.com/libtmux/libtmux-powershell/tree/495ac0d49c26cb313477fcf2e473bf4df28c2866)
 records the implementation used by this example.
