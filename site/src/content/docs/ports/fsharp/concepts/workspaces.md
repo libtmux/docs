@@ -14,7 +14,7 @@ Build a tmux layout from F# by creating a window, splitting a pane and selecting
 
 ## Setup and run
 
-Use an empty directory on Linux with tmux 3.3a or newer and the .NET 10 SDK. The project file installs [`LibTmux.FSharp`](https://www.nuget.org/packages/LibTmux.FSharp/0.5.0) 0.5.0 from NuGet ([source](https://github.com/libtmux/libtmux-dotnet/tree/711a5eb687a4de87a75900c6fcb447d23d1c0d94/src/LibTmux.FSharp)). Save the project file below, then save any complete program on this page. Each program has its own imports and entry point.
+Use an empty directory on Linux with tmux 3.3a or newer and the .NET 10 SDK. The project file installs [`LibTmux.FSharp`](https://www.nuget.org/packages/LibTmux.FSharp/0.5.1) 0.5.1 from NuGet ([source](https://github.com/libtmux/libtmux-dotnet/tree/872f001215c61998b31e806c0e11e7060b780c37/src/LibTmux.FSharp)). Save the project file below, then save any complete program on this page. Each program has its own imports and entry point.
 
 ```xml title="Query.fsproj"
 <Project Sdk="Microsoft.NET.Sdk">
@@ -25,7 +25,7 @@ Use an empty directory on Linux with tmux 3.3a or newer and the .NET 10 SDK. The
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="$(Example).fs" />
-    <PackageReference Include="LibTmux.FSharp" Version="0.5.0" />
+    <PackageReference Include="LibTmux.FSharp" Version="0.5.1" />
   </ItemGroup>
 </Project>
 ```

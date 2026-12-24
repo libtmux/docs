@@ -160,7 +160,7 @@ export const OTHER_FLOORS = [
     path: 'site/src/content/docs/ports/fsharp/concepts/transports.md',
     version: '3.7',
     near: /control connection program/,
-    why: 'the control connection program; LibTmux 0.5.0 throws TmuxVersionTooLowException for a library-managed control client below tmux 3.7',
+    why: 'the control connection program; LibTmux 0.5.1 throws TmuxVersionTooLowException for a library-managed control client below tmux 3.7',
   },
   {
     path: 'site/src/content/docs/ports/powershell/examples/command-completion.md',
