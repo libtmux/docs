@@ -11,15 +11,14 @@ tableOfContents: true
 ---
 
 `tmux-workspace` is the .NET command for loading and capturing tmux
-workspaces. The [installation guide](../../guides/installation/) builds the
-documented source revision and runs a session on a private socket. The
-walkthroughs require tmux 3.3a or newer. A daemon older than 3.3a is refused before any effect; see [tmux support](../../../../../tmux/guides/tmux-support/).
+workspaces. The [installation guide](../../guides/installation/) sets up the
+command and runs a session on a private socket. The walkthroughs require tmux
+3.3a or newer. A daemon older than 3.3a is refused before any effect; see [tmux support](../../../../../tmux/guides/tmux-support/).
 
 ## Runtime and execution
 
-The CLI has .NET 8 and .NET 10 builds. Keep the selected runtime available,
-or install the packaged .NET tool. Native services handle loading, capture,
-discovery, search, conversion, import and editing.
+The command is a .NET tool that runs on .NET 10 or .NET 11. Native services
+handle loading, capture, discovery, search, conversion, import and editing.
 
 Plugins, custom builders and `shell` use an optional interpreter with tmuxp
 1.74.0. Set `TMUX_WORKSPACE_PYTHON` to select it. Use detached loading for
@@ -42,4 +41,4 @@ recover original command arguments, scripts, comments or application state.
 pane commands can need additional applications and directories when adapted.
 Use [library internals](../../internals/) for the programmatic builder.
 
-[CLI source](https://github.com/libtmux/libtmux-dotnet/blob/f77fe776ba67a04abb20ddbbc26cf4a000d63b74/src/LibTmux.Workspace.Cli/README.md).
+[CLI source](https://github.com/libtmux/libtmux-dotnet/blob/872f001215c61998b31e806c0e11e7060b780c37/src/LibTmux.Workspace.Cli/README.md).
