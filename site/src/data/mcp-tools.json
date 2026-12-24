@@ -49108,7 +49108,7 @@
           "source": {
             "repo": "libtmux/libtmux-dotnet",
             "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
-            "extractedRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 586
           },
@@ -49792,7 +49792,7 @@
           "source": {
             "repo": "libtmux/libtmux-dotnet",
             "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
-            "extractedRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 576
           },
@@ -49903,7 +49903,7 @@
           "source": {
             "repo": "libtmux/libtmux-dotnet",
             "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
-            "extractedRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 577
           },
@@ -50024,7 +50024,7 @@
           "source": {
             "repo": "libtmux/libtmux-dotnet",
             "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
-            "extractedRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 613
           },
@@ -50108,7 +50108,7 @@
           "source": {
             "repo": "libtmux/libtmux-dotnet",
             "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
-            "extractedRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 603
           },
@@ -50224,7 +50224,7 @@
           "source": {
             "repo": "libtmux/libtmux-dotnet",
             "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
-            "extractedRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 604
           },
@@ -50328,7 +50328,7 @@
           "source": {
             "repo": "libtmux/libtmux-dotnet",
             "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
-            "extractedRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 580
           },
@@ -50479,7 +50479,7 @@
           "source": {
             "repo": "libtmux/libtmux-dotnet",
             "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
-            "extractedRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 575
           },
@@ -50623,7 +50623,7 @@
           "source": {
             "repo": "libtmux/libtmux-dotnet",
             "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
-            "extractedRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 572
           },
@@ -50720,7 +50720,7 @@
           "source": {
             "repo": "libtmux/libtmux-dotnet",
             "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
-            "extractedRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 573
           },
@@ -50797,7 +50797,7 @@
           "source": {
             "repo": "libtmux/libtmux-dotnet",
             "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
-            "extractedRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 582
           },
@@ -50868,7 +50868,7 @@
           "source": {
             "repo": "libtmux/libtmux-dotnet",
             "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
-            "extractedRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 574
           },
@@ -50968,7 +50968,7 @@
           "source": {
             "repo": "libtmux/libtmux-dotnet",
             "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
-            "extractedRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 614
           },
@@ -51052,7 +51052,7 @@
           "source": {
             "repo": "libtmux/libtmux-dotnet",
             "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
-            "extractedRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 616
           },
@@ -51136,7 +51136,7 @@
           "source": {
             "repo": "libtmux/libtmux-dotnet",
             "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
-            "extractedRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 615
           },
@@ -51220,7 +51220,7 @@
           "source": {
             "repo": "libtmux/libtmux-dotnet",
             "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
-            "extractedRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 571
           },
@@ -51385,7 +51385,7 @@
           "source": {
             "repo": "libtmux/libtmux-dotnet",
             "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
-            "extractedRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 569
           },
@@ -51465,7 +51465,7 @@
           "source": {
             "repo": "libtmux/libtmux-dotnet",
             "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
-            "extractedRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 570
           },
@@ -51578,7 +51578,7 @@
           "source": {
             "repo": "libtmux/libtmux-dotnet",
             "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
-            "extractedRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 595
           },
@@ -51680,7 +51680,7 @@
           "source": {
             "repo": "libtmux/libtmux-dotnet",
             "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
-            "extractedRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 610
           },
@@ -51782,7 +51782,7 @@
           "source": {
             "repo": "libtmux/libtmux-dotnet",
             "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
-            "extractedRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 588
           },
@@ -51876,7 +51876,7 @@
           "source": {
             "repo": "libtmux/libtmux-dotnet",
             "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
-            "extractedRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 589
           },
@@ -51970,7 +51970,7 @@
           "source": {
             "repo": "libtmux/libtmux-dotnet",
             "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
-            "extractedRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 594
           },
@@ -52080,7 +52080,7 @@
           "source": {
             "repo": "libtmux/libtmux-dotnet",
             "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
-            "extractedRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 593
           },
@@ -52185,7 +52185,7 @@
           "source": {
             "repo": "libtmux/libtmux-dotnet",
             "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
-            "extractedRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 606
           },
@@ -52286,7 +52286,7 @@
           "source": {
             "repo": "libtmux/libtmux-dotnet",
             "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
-            "extractedRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 607
           },
@@ -52443,7 +52443,7 @@
           "source": {
             "repo": "libtmux/libtmux-dotnet",
             "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
-            "extractedRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 579
           },
@@ -52581,7 +52581,7 @@
           "source": {
             "repo": "libtmux/libtmux-dotnet",
             "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
-            "extractedRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 592
           },
@@ -52674,7 +52674,7 @@
           "source": {
             "repo": "libtmux/libtmux-dotnet",
             "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
-            "extractedRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 591
           },
@@ -52758,7 +52758,7 @@
           "source": {
             "repo": "libtmux/libtmux-dotnet",
             "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
-            "extractedRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 590
           },
@@ -52842,7 +52842,7 @@
           "source": {
             "repo": "libtmux/libtmux-dotnet",
             "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
-            "extractedRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 608
           },
@@ -52939,7 +52939,7 @@
           "source": {
             "repo": "libtmux/libtmux-dotnet",
             "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
-            "extractedRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 609
           },
@@ -53108,7 +53108,7 @@
           "source": {
             "repo": "libtmux/libtmux-dotnet",
             "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
-            "extractedRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 601
           },
@@ -53198,7 +53198,7 @@
           "source": {
             "repo": "libtmux/libtmux-dotnet",
             "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
-            "extractedRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 600
           },
@@ -53281,7 +53281,7 @@
           "source": {
             "repo": "libtmux/libtmux-dotnet",
             "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
-            "extractedRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 597
           },
@@ -53375,7 +53375,7 @@
           "source": {
             "repo": "libtmux/libtmux-dotnet",
             "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
-            "extractedRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 611
           },
@@ -53466,7 +53466,7 @@
           "source": {
             "repo": "libtmux/libtmux-dotnet",
             "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
-            "extractedRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 584
           },
@@ -53567,7 +53567,7 @@
           "source": {
             "repo": "libtmux/libtmux-dotnet",
             "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
-            "extractedRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 585
           },
@@ -53670,7 +53670,7 @@
           "source": {
             "repo": "libtmux/libtmux-dotnet",
             "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
-            "extractedRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 583
           },
@@ -53784,7 +53784,7 @@
           "source": {
             "repo": "libtmux/libtmux-dotnet",
             "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
-            "extractedRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 599
           },
@@ -53867,7 +53867,7 @@
           "source": {
             "repo": "libtmux/libtmux-dotnet",
             "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
-            "extractedRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 578
           },
@@ -54077,7 +54077,7 @@
           "source": {
             "repo": "libtmux/libtmux-dotnet",
             "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
-            "extractedRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 605
           },
@@ -54193,7 +54193,7 @@
           "source": {
             "repo": "libtmux/libtmux-dotnet",
             "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
-            "extractedRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 596
           },
@@ -54292,7 +54292,7 @@
           "source": {
             "repo": "libtmux/libtmux-dotnet",
             "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
-            "extractedRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 598
           },
@@ -54378,7 +54378,7 @@
           "source": {
             "repo": "libtmux/libtmux-dotnet",
             "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
-            "extractedRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 581
           },
@@ -54549,7 +54549,7 @@
       "source": "src/LibTmux.Mcp/Policy",
       "repo": "libtmux/libtmux-dotnet",
       "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
-      "extractedRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+      "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
       "selection": {
         "LIBTMUX_TOOLSETS": "inspect,manage,execute,teardown"
       },
@@ -54580,7 +54580,7 @@
         "resourceTemplates": [],
         "serverInfo": {
           "name": "tmux",
-          "version": "0.5.0"
+          "version": "0.5.1"
         }
       }
     },

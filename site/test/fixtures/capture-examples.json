@@ -148,7 +148,7 @@
     {
       "port": "csharp",
       "language": "csharp",
-      "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+      "sourceRevision": "872f001215c61998b31e806c0e11e7060b780c37",
       "sourceRepository": "libtmux/libtmux-dotnet",
       "files": [
         {
@@ -157,12 +157,12 @@
         },
         {
           "name": "Capture.csproj",
-          "sha256": "4dda5c904439c84fc35bfee58bb997a59b7f20594c1e7253e0a0c6610277994f"
+          "sha256": "da3cb81262244f4ea1a78fe9969bd2fb2f0ae31895cd68893bbb73625e9a1f4c"
         }
       ],
       "toolchain": [
         ".NET SDK 10.0.405",
-        "LibTmux 0.5.0"
+        "LibTmux 0.5.1"
       ],
       "tmux": [
         "3.3a",
@@ -405,7 +405,7 @@
     {
       "port": "fsharp",
       "language": "fsharp",
-      "sourceRevision": "711a5eb687a4de87a75900c6fcb447d23d1c0d94",
+      "sourceRevision": "872f001215c61998b31e806c0e11e7060b780c37",
       "sourceRepository": "libtmux/libtmux-dotnet",
       "files": [
         {
@@ -414,12 +414,12 @@
         },
         {
           "name": "Capture.fsproj",
-          "sha256": "db2c6aa49091fb435a23a8f71d0fd62dd1d7b5daa19ab823e9a2a7e5dab20e98"
+          "sha256": "37f4d26a1301e0c2598b573d3366a06fff34fc64a40f3894a83c897fd5f2f481"
         }
       ],
       "toolchain": [
         ".NET SDK 10.0.405",
-        "LibTmux.FSharp 0.5.0"
+        "LibTmux.FSharp 0.5.1"
       ],
       "tmux": [
         "3.3a",
@@ -436,42 +436,42 @@
             "name": "positive-3.3a",
             "tmux": "3.3a",
             "exit": 0,
-            "seconds": 1.044,
+            "seconds": 1.061,
             "remainingSocketDirectories": 0
           },
           {
             "name": "positive-3.7c",
             "tmux": "3.7c",
             "exit": 0,
-            "seconds": 1.35,
+            "seconds": 0.948,
             "remainingSocketDirectories": 0
           },
           {
             "name": "negative-import",
             "tmux": "3.7c",
             "exit": 1,
-            "seconds": 3.147,
+            "seconds": 2.206,
             "remainingSocketDirectories": 0
           },
           {
             "name": "negative-runtime-build",
             "tmux": "3.7c",
             "exit": 0,
-            "seconds": 3.972,
+            "seconds": 3.193,
             "remainingSocketDirectories": 0
           },
           {
             "name": "negative-runtime",
             "tmux": "3.7c",
             "exit": 1,
-            "seconds": 6.114,
+            "seconds": 6.08,
             "remainingSocketDirectories": 0
           },
           {
             "name": "restored-build",
             "tmux": "3.7c",
             "exit": 0,
-            "seconds": 3.967,
+            "seconds": 3.018,
             "remainingSocketDirectories": 0
           }
         ]

@@ -24,7 +24,7 @@ $ cd dotnet-workspace-example
 ```
 
 Save the following project file. It installs the `LibTmux.Workspace` package and
-its `LibTmux` dependency, both 0.5.0, from NuGet.
+its `LibTmux` dependency, both 0.5.1, from NuGet.
 
 ```xml title="WorkspaceExample.csproj"
 <Project Sdk="Microsoft.NET.Sdk">
@@ -37,8 +37,8 @@ its `LibTmux` dependency, both 0.5.0, from NuGet.
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="Program.cs" />
-    <PackageReference Include="LibTmux" Version="0.5.0" />
-    <PackageReference Include="LibTmux.Workspace" Version="0.5.0" />
+    <PackageReference Include="LibTmux" Version="0.5.1" />
+    <PackageReference Include="LibTmux.Workspace" Version="0.5.1" />
   </ItemGroup>
 </Project>
 ```
@@ -132,4 +132,4 @@ failure can leave partial results; the owned server scope removes them here.
 <a id="where-this-comes-from"></a>
 <a id="source-inclusion"></a>
 
-[Workspace API source](https://github.com/libtmux/libtmux-dotnet/tree/711a5eb687a4de87a75900c6fcb447d23d1c0d94/src/LibTmux.Workspace)
+[Workspace API source](https://github.com/libtmux/libtmux-dotnet/tree/872f001215c61998b31e806c0e11e7060b780c37/src/LibTmux.Workspace)

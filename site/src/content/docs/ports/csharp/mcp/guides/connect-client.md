@@ -13,8 +13,8 @@ Configure your MCP client to launch `libtmux-mcp`. The executable selects one
 tmux socket and its tools at startup, then serves MCP over stdin and stdout.
 Use Linux, macOS, or WSL with tmux 3.3a or newer and a compatible .NET runtime.
 
-The examples here use the [published package](https://www.nuget.org/packages/LibTmux.Mcp/0.5.0)
-and its [source contract](https://github.com/libtmux/libtmux-dotnet/blob/711a5eb687a4de87a75900c6fcb447d23d1c0d94/src/LibTmux.Mcp/README.md).
+The examples here use the [published package](https://www.nuget.org/packages/LibTmux.Mcp/0.5.1)
+and its [source contract](https://github.com/libtmux/libtmux-dotnet/blob/872f001215c61998b31e806c0e11e7060b780c37/src/LibTmux.Mcp/README.md).
 
 ## Install the tool
 
@@ -23,7 +23,7 @@ Install the pinned release with the .NET SDK:
 ```console
 $ dotnet tool install \
     --global \
-    --version 0.5.0 \
+    --version 0.5.1 \
     LibTmux.Mcp
 ```
 
@@ -128,7 +128,7 @@ Restart the MCP connection after changing its environment. Changing a
 terminal's environment does not reconfigure a server process already running
 inside another client.
 
-The [startup implementation](https://github.com/libtmux/libtmux-dotnet/blob/711a5eb687a4de87a75900c6fcb447d23d1c0d94/src/LibTmux.Mcp/Policy/McpStartup.cs)
+The [startup implementation](https://github.com/libtmux/libtmux-dotnet/blob/872f001215c61998b31e806c0e11e7060b780c37/src/LibTmux.Mcp/Policy/McpStartup.cs)
 defines socket selection and the default toolsets. The
-[tool-selection implementation](https://github.com/libtmux/libtmux-dotnet/blob/711a5eb687a4de87a75900c6fcb447d23d1c0d94/src/LibTmux.Mcp/Policy/CapabilitySelection.cs)
+[tool-selection implementation](https://github.com/libtmux/libtmux-dotnet/blob/872f001215c61998b31e806c0e11e7060b780c37/src/LibTmux.Mcp/Policy/CapabilitySelection.cs)
 defines registration and filter precedence.

@@ -58,4 +58,4 @@ with the caller's token, partial state, and journals. Cancellation does not
 imply rollback. `CompensateOnFailure` requests bounded cleanup only of
 resources proven to belong to that application.
 
-[Result contract](https://github.com/libtmux/libtmux-dotnet/blob/711a5eb687a4de87a75900c6fcb447d23d1c0d94/src/LibTmux.Workspace/WorkspaceResult.cs); [Failure contract](https://github.com/libtmux/libtmux-dotnet/blob/711a5eb687a4de87a75900c6fcb447d23d1c0d94/src/LibTmux.Workspace/WorkspaceBuildException.cs).
+[Result contract](https://github.com/libtmux/libtmux-dotnet/blob/872f001215c61998b31e806c0e11e7060b780c37/src/LibTmux.Workspace/WorkspaceResult.cs); [Failure contract](https://github.com/libtmux/libtmux-dotnet/blob/872f001215c61998b31e806c0e11e7060b780c37/src/LibTmux.Workspace/WorkspaceBuildException.cs).

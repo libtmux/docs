@@ -657,7 +657,7 @@ const CORE_PORTS: readonly Port[] = [
     apiDependencyNavigation: [{
       port: 'csharp', label: '.NET', package: 'LibTmux', version: '0.1.2',
       revision: '43a15f53c12fcde92760f196a5c3c96829a60954',
-      declaration: { path: 'Directory.Packages.props', sha256: 'ceb4b355d05f532c052d87329eda2fe44e5b63330d13614f6d3eb012bdcd5ffe' },
+      declaration: { path: 'Directory.Packages.props', sha256: '9049dd087b1276f182f32a32bef85ce80d4e87daede93893557fb02893b17cd7' },
       sections: {
         server: ['LibTmux.Server'],
         session: ['LibTmux.Session'],

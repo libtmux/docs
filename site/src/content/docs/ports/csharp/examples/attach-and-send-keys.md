@@ -111,7 +111,7 @@ practice](/guides/querying-and-filtering/) covers absent and ambiguous matches.
 ## Setup and run
 
 Use an empty directory with tmux 3.3a or newer and the .NET 10 SDK. The project
-file installs `LibTmux` 0.5.0 from NuGet. It disables implicit imports, so every
+file installs `LibTmux` 0.5.1 from NuGet. It disables implicit imports, so every
 required import appears in the program.
 
 Save the program as `Program.cs`. Save this file as `Attach.csproj`:
@@ -127,7 +127,7 @@ Save the program as `Program.cs`. Save this file as `Attach.csproj`:
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="Program.cs" />
-    <PackageReference Include="LibTmux" Version="0.5.0" />
+    <PackageReference Include="LibTmux" Version="0.5.1" />
   </ItemGroup>
 </Project>
 ```
@@ -141,5 +141,5 @@ $ dotnet build Attach.csproj --maxcpucount:1 &&
 
 ## Where this comes from
 
-This program uses `LibTmux` 0.5.0 from NuGet. Its [source](https://github.com/libtmux/libtmux-dotnet/tree/711a5eb687a4de87a75900c6fcb447d23d1c0d94/src/LibTmux)
+This program uses `LibTmux` 0.5.1 from NuGet. Its [source](https://github.com/libtmux/libtmux-dotnet/tree/872f001215c61998b31e806c0e11e7060b780c37/src/LibTmux)
 is on GitHub.

@@ -16,8 +16,8 @@ client. The program stops its owned server when the request succeeds or fails.
 ## Run the example
 
 Use the .NET 10 SDK and tmux 3.3a or newer on Linux, macOS, or WSL. The project
-pins the library and tool to the same published release, 0.5.0. The package
-source is [libtmux-dotnet at the documented release](https://github.com/libtmux/libtmux-dotnet/tree/711a5eb687a4de87a75900c6fcb447d23d1c0d94).
+pins the library and tool to the same published release, 0.5.1. The package
+source is [libtmux-dotnet at the documented release](https://github.com/libtmux/libtmux-dotnet/tree/872f001215c61998b31e806c0e11e7060b780c37).
 
 Create an empty directory:
 
@@ -34,7 +34,7 @@ Install the MCP executable into that directory:
 ```console
 $ dotnet tool install \
     --tool-path .tools \
-    --version 0.5.0 \
+    --version 0.5.1 \
     LibTmux.Mcp
 ```
 
@@ -49,7 +49,7 @@ Save the project file:
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="LibTmux" Version="0.5.0" />
+    <PackageReference Include="LibTmux" Version="0.5.1" />
     <PackageReference Include="ModelContextProtocol" Version="2.5.0" />
   </ItemGroup>
 </Project>
@@ -227,7 +227,7 @@ capturing terminal output or sending input through MCP.
 
 The result shape follows the negotiated protocol. For versions before
 2026-07-28, the SDK server [wraps the array in a `result` property](https://github.com/modelcontextprotocol/csharp-sdk/blob/668a3f817e379f3b74353328ea75b9ac476c56eb/src/ModelContextProtocol.Core/Server/AIFunctionMcpServerTool.cs#L557-L564).
-That code is from SDK 2.4.1, which the 0.5.0 server uses. This client, on
+That code is from SDK 2.4.1, which the 0.5.1 server uses. This client, on
 2.5.0, negotiates 2026-07-28, so it reads the array directly. Use the tool's
 advertised output schema when writing a different client.
 
@@ -252,5 +252,5 @@ From tmux 3.7, a server that has stopped responding
 
 The [connection guide](../../guides/) covers connecting to an existing server.
 The [tool reference](../../tools/list_sessions/) describes the session fields,
-and the [owned-server implementation](https://github.com/libtmux/libtmux-dotnet/blob/711a5eb687a4de87a75900c6fcb447d23d1c0d94/src/LibTmux/Server.Lifecycle.cs)
+and the [owned-server implementation](https://github.com/libtmux/libtmux-dotnet/blob/872f001215c61998b31e806c0e11e7060b780c37/src/LibTmux/Server.Lifecycle.cs)
 defines daemon ownership and cleanup.

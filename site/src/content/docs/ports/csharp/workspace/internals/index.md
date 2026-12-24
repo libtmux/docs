@@ -47,4 +47,4 @@ The parser rejects unknown fields. The caller reads the file and selects
 the server; parsing does not search configuration directories or load
 extensions.
 
-[Package documentation](https://github.com/libtmux/libtmux-dotnet/blob/711a5eb687a4de87a75900c6fcb447d23d1c0d94/src/LibTmux.Workspace/README.md)
+[Package documentation](https://github.com/libtmux/libtmux-dotnet/blob/872f001215c61998b31e806c0e11e7060b780c37/src/LibTmux.Workspace/README.md)
