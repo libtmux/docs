@@ -44,10 +44,10 @@ The builder refuses an existing session with the requested name. On a later
 failure, it attempts to remove the exact session it created and reports both
 errors if cleanup also fails. A cancelled build removes nothing.
 
-The internals guide, topics, example and [API page](../reference/) describe
-0.1.1, the release the [example](./examples/) checks out. The symbol pages the
-API page links are generated from
-[development source after 0.1.2-alpha.2](https://github.com/libtmux/libtmux-swift/tree/40445ac187aa014ad6ad2308687475dd34806910).
-Consult a release's own README when pinning another version.
+The internals guide, topics, example and [API page](../reference/) describe the
+[0.1.1 release](https://github.com/libtmux/libtmux-swift/tree/e28b31d25dd9f3efcb7536de7930414f29b36e10),
+which the [example](./examples/) checks out. The symbol pages the API page links
+are generated from the same source. Consult a release's own README when pinning
+another version.
 
 [Product and version guidance](https://github.com/libtmux/libtmux-swift/blob/e28b31d25dd9f3efcb7536de7930414f29b36e10/README.md)

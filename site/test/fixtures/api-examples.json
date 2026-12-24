@@ -8685,13 +8685,13 @@
       "port": "swift",
       "page": "ports/swift/reference/server",
       "symbol": "Server",
-      "sourceRevision": "40445ac187aa014ad6ad2308687475dd34806910",
+      "sourceRevision": "e28b31d25dd9f3efcb7536de7930414f29b36e10",
       "files": [
         {
           "name": "Package.swift",
           "block": 0,
-          "sha256": "e4e435dcb113510fd04fae16a32c2b6074833a903e1fdb0909729ae71444dc10",
-          "clipboardSha256": "dbd2b09f2a4ef031250f85b2d38d3454b650fd3292ae3b33ecac416ac312062a"
+          "sha256": "370382f970f5f93de1da487d1ddb5d4d90596beb555ada3e638e12fe752858b6",
+          "clipboardSha256": "131f8c69aee5fcdb43ad05c8c70f9b1ac65ddcf4bf6fd8837c71af87ecb2e9ff"
         },
         {
           "name": "Sources/Example.swift",
@@ -8714,7 +8714,7 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed Package.swift depends on libtmux-swift at exact release 0.1.2-alpha.2; swift run builds and runs the complete program in a new directory. All 9 programs passed on tmux 3.3a and 3.7c.",
+      "verificationScope": "The displayed Package.swift depends on libtmux-swift from release 0.1.1, which resolves to 0.1.1; swift run builds and runs the complete program in a new directory. All 9 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-23.",
       "sourceFile": "Examples/Sources/ApiServer/ApiServer.swift",
       "publicId": "Server",
       "sourceRepository": "libtmux/libtmux-swift",
@@ -8726,13 +8726,13 @@
       "port": "swift",
       "page": "ports/swift/reference/server-init(socketpath-tmuxexecutable-configurationfile-)",
       "symbol": "Server.init(socketPath:tmuxExecutable:configurationFile:)",
-      "sourceRevision": "40445ac187aa014ad6ad2308687475dd34806910",
+      "sourceRevision": "e28b31d25dd9f3efcb7536de7930414f29b36e10",
       "files": [
         {
           "name": "Package.swift",
           "block": 0,
-          "sha256": "e4e435dcb113510fd04fae16a32c2b6074833a903e1fdb0909729ae71444dc10",
-          "clipboardSha256": "dbd2b09f2a4ef031250f85b2d38d3454b650fd3292ae3b33ecac416ac312062a"
+          "sha256": "370382f970f5f93de1da487d1ddb5d4d90596beb555ada3e638e12fe752858b6",
+          "clipboardSha256": "131f8c69aee5fcdb43ad05c8c70f9b1ac65ddcf4bf6fd8837c71af87ecb2e9ff"
         },
         {
           "name": "Sources/Example.swift",
@@ -8755,7 +8755,7 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed Package.swift depends on libtmux-swift at exact release 0.1.2-alpha.2; swift run builds and runs the complete program in a new directory. All 9 programs passed on tmux 3.3a and 3.7c.",
+      "verificationScope": "The displayed Package.swift depends on libtmux-swift from release 0.1.1, which resolves to 0.1.1; swift run builds and runs the complete program in a new directory. All 9 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-23.",
       "sourceFile": "Examples/Sources/ApiServer/ApiServer.swift",
       "publicId": "Server.init(socketPath:tmuxExecutable:configurationFile:)",
       "sourceRepository": "libtmux/libtmux-swift",
@@ -8767,13 +8767,13 @@
       "port": "swift",
       "page": "ports/swift/reference/server-sessions()",
       "symbol": "Server.sessions()",
-      "sourceRevision": "40445ac187aa014ad6ad2308687475dd34806910",
+      "sourceRevision": "e28b31d25dd9f3efcb7536de7930414f29b36e10",
       "files": [
         {
           "name": "Package.swift",
           "block": 0,
-          "sha256": "e4e435dcb113510fd04fae16a32c2b6074833a903e1fdb0909729ae71444dc10",
-          "clipboardSha256": "dbd2b09f2a4ef031250f85b2d38d3454b650fd3292ae3b33ecac416ac312062a"
+          "sha256": "370382f970f5f93de1da487d1ddb5d4d90596beb555ada3e638e12fe752858b6",
+          "clipboardSha256": "131f8c69aee5fcdb43ad05c8c70f9b1ac65ddcf4bf6fd8837c71af87ecb2e9ff"
         },
         {
           "name": "Sources/Example.swift",
@@ -8798,7 +8798,7 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed Package.swift depends on libtmux-swift at exact release 0.1.2-alpha.2; swift run builds and runs the complete program in a new directory. All 9 programs passed on tmux 3.3a and 3.7c.",
+      "verificationScope": "The displayed Package.swift depends on libtmux-swift from release 0.1.1, which resolves to 0.1.1; swift run builds and runs the complete program in a new directory. All 9 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-23.",
       "sourceFile": "Examples/Sources/ApiSessions/ApiSessions.swift",
       "publicId": "Server.sessions()",
       "sourceRepository": "libtmux/libtmux-swift",
@@ -8810,13 +8810,13 @@
       "port": "swift",
       "page": "ports/swift/reference/server-windows()",
       "symbol": "Server.windows()",
-      "sourceRevision": "40445ac187aa014ad6ad2308687475dd34806910",
+      "sourceRevision": "e28b31d25dd9f3efcb7536de7930414f29b36e10",
       "files": [
         {
           "name": "Package.swift",
           "block": 0,
-          "sha256": "e4e435dcb113510fd04fae16a32c2b6074833a903e1fdb0909729ae71444dc10",
-          "clipboardSha256": "dbd2b09f2a4ef031250f85b2d38d3454b650fd3292ae3b33ecac416ac312062a"
+          "sha256": "370382f970f5f93de1da487d1ddb5d4d90596beb555ada3e638e12fe752858b6",
+          "clipboardSha256": "131f8c69aee5fcdb43ad05c8c70f9b1ac65ddcf4bf6fd8837c71af87ecb2e9ff"
         },
         {
           "name": "Sources/Example.swift",
@@ -8840,7 +8840,7 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed Package.swift depends on libtmux-swift at exact release 0.1.2-alpha.2; swift run builds and runs the complete program in a new directory. All 9 programs passed on tmux 3.3a and 3.7c.",
+      "verificationScope": "The displayed Package.swift depends on libtmux-swift from release 0.1.1, which resolves to 0.1.1; swift run builds and runs the complete program in a new directory. All 9 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-23.",
       "sourceFile": "Examples/Sources/ApiWindows/ApiWindows.swift",
       "publicId": "Server.windows()",
       "sourceRepository": "libtmux/libtmux-swift",
@@ -8852,13 +8852,13 @@
       "port": "swift",
       "page": "ports/swift/reference/window",
       "symbol": "Window",
-      "sourceRevision": "40445ac187aa014ad6ad2308687475dd34806910",
+      "sourceRevision": "e28b31d25dd9f3efcb7536de7930414f29b36e10",
       "files": [
         {
           "name": "Package.swift",
           "block": 0,
-          "sha256": "e4e435dcb113510fd04fae16a32c2b6074833a903e1fdb0909729ae71444dc10",
-          "clipboardSha256": "dbd2b09f2a4ef031250f85b2d38d3454b650fd3292ae3b33ecac416ac312062a"
+          "sha256": "370382f970f5f93de1da487d1ddb5d4d90596beb555ada3e638e12fe752858b6",
+          "clipboardSha256": "131f8c69aee5fcdb43ad05c8c70f9b1ac65ddcf4bf6fd8837c71af87ecb2e9ff"
         },
         {
           "name": "Sources/Example.swift",
@@ -8882,7 +8882,7 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed Package.swift depends on libtmux-swift at exact release 0.1.2-alpha.2; swift run builds and runs the complete program in a new directory. All 9 programs passed on tmux 3.3a and 3.7c.",
+      "verificationScope": "The displayed Package.swift depends on libtmux-swift from release 0.1.1, which resolves to 0.1.1; swift run builds and runs the complete program in a new directory. All 9 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-23.",
       "sourceFile": "Examples/Sources/ApiWindows/ApiWindows.swift",
       "publicId": "Window",
       "sourceRepository": "libtmux/libtmux-swift",
@@ -8894,13 +8894,13 @@
       "port": "swift",
       "page": "ports/swift/reference/server-panes()",
       "symbol": "Server.panes()",
-      "sourceRevision": "40445ac187aa014ad6ad2308687475dd34806910",
+      "sourceRevision": "e28b31d25dd9f3efcb7536de7930414f29b36e10",
       "files": [
         {
           "name": "Package.swift",
           "block": 0,
-          "sha256": "e4e435dcb113510fd04fae16a32c2b6074833a903e1fdb0909729ae71444dc10",
-          "clipboardSha256": "dbd2b09f2a4ef031250f85b2d38d3454b650fd3292ae3b33ecac416ac312062a"
+          "sha256": "370382f970f5f93de1da487d1ddb5d4d90596beb555ada3e638e12fe752858b6",
+          "clipboardSha256": "131f8c69aee5fcdb43ad05c8c70f9b1ac65ddcf4bf6fd8837c71af87ecb2e9ff"
         },
         {
           "name": "Sources/Example.swift",
@@ -8924,7 +8924,7 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed Package.swift depends on libtmux-swift at exact release 0.1.2-alpha.2; swift run builds and runs the complete program in a new directory. All 9 programs passed on tmux 3.3a and 3.7c.",
+      "verificationScope": "The displayed Package.swift depends on libtmux-swift from release 0.1.1, which resolves to 0.1.1; swift run builds and runs the complete program in a new directory. All 9 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-23.",
       "sourceFile": "Examples/Sources/ApiPanes/ApiPanes.swift",
       "publicId": "Server.panes()",
       "sourceRepository": "libtmux/libtmux-swift",
@@ -8936,13 +8936,13 @@
       "port": "swift",
       "page": "ports/swift/reference/pane",
       "symbol": "Pane",
-      "sourceRevision": "40445ac187aa014ad6ad2308687475dd34806910",
+      "sourceRevision": "e28b31d25dd9f3efcb7536de7930414f29b36e10",
       "files": [
         {
           "name": "Package.swift",
           "block": 0,
-          "sha256": "e4e435dcb113510fd04fae16a32c2b6074833a903e1fdb0909729ae71444dc10",
-          "clipboardSha256": "dbd2b09f2a4ef031250f85b2d38d3454b650fd3292ae3b33ecac416ac312062a"
+          "sha256": "370382f970f5f93de1da487d1ddb5d4d90596beb555ada3e638e12fe752858b6",
+          "clipboardSha256": "131f8c69aee5fcdb43ad05c8c70f9b1ac65ddcf4bf6fd8837c71af87ecb2e9ff"
         },
         {
           "name": "Sources/Example.swift",
@@ -8966,7 +8966,7 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed Package.swift depends on libtmux-swift at exact release 0.1.2-alpha.2; swift run builds and runs the complete program in a new directory. All 9 programs passed on tmux 3.3a and 3.7c.",
+      "verificationScope": "The displayed Package.swift depends on libtmux-swift from release 0.1.1, which resolves to 0.1.1; swift run builds and runs the complete program in a new directory. All 9 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-23.",
       "sourceFile": "Examples/Sources/ApiPanes/ApiPanes.swift",
       "publicId": "Pane",
       "sourceRepository": "libtmux/libtmux-swift",
@@ -8978,13 +8978,13 @@
       "port": "swift",
       "page": "ports/swift/reference/server-newsession(named-startdirectory-windowname-width-height-)",
       "symbol": "Server.newSession(named:startDirectory:windowName:width:height:environment:shell:)",
-      "sourceRevision": "40445ac187aa014ad6ad2308687475dd34806910",
+      "sourceRevision": "e28b31d25dd9f3efcb7536de7930414f29b36e10",
       "files": [
         {
           "name": "Package.swift",
           "block": 0,
-          "sha256": "e4e435dcb113510fd04fae16a32c2b6074833a903e1fdb0909729ae71444dc10",
-          "clipboardSha256": "dbd2b09f2a4ef031250f85b2d38d3454b650fd3292ae3b33ecac416ac312062a"
+          "sha256": "370382f970f5f93de1da487d1ddb5d4d90596beb555ada3e638e12fe752858b6",
+          "clipboardSha256": "131f8c69aee5fcdb43ad05c8c70f9b1ac65ddcf4bf6fd8837c71af87ecb2e9ff"
         },
         {
           "name": "Sources/Example.swift",
@@ -9009,7 +9009,7 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed Package.swift depends on libtmux-swift at exact release 0.1.2-alpha.2; swift run builds and runs the complete program in a new directory. All 9 programs passed on tmux 3.3a and 3.7c.",
+      "verificationScope": "The displayed Package.swift depends on libtmux-swift from release 0.1.1, which resolves to 0.1.1; swift run builds and runs the complete program in a new directory. All 9 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-23.",
       "sourceFile": "Examples/Sources/ApiNewSession/ApiNewSession.swift",
       "publicId": "Server.newSession(named:startDirectory:windowName:width:height:)",
       "sourceRepository": "libtmux/libtmux-swift",
@@ -9021,13 +9021,13 @@
       "port": "swift",
       "page": "ports/swift/reference/session",
       "symbol": "Session",
-      "sourceRevision": "40445ac187aa014ad6ad2308687475dd34806910",
+      "sourceRevision": "e28b31d25dd9f3efcb7536de7930414f29b36e10",
       "files": [
         {
           "name": "Package.swift",
           "block": 0,
-          "sha256": "e4e435dcb113510fd04fae16a32c2b6074833a903e1fdb0909729ae71444dc10",
-          "clipboardSha256": "dbd2b09f2a4ef031250f85b2d38d3454b650fd3292ae3b33ecac416ac312062a"
+          "sha256": "370382f970f5f93de1da487d1ddb5d4d90596beb555ada3e638e12fe752858b6",
+          "clipboardSha256": "131f8c69aee5fcdb43ad05c8c70f9b1ac65ddcf4bf6fd8837c71af87ecb2e9ff"
         },
         {
           "name": "Sources/Example.swift",
@@ -9052,7 +9052,7 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed Package.swift depends on libtmux-swift at exact release 0.1.2-alpha.2; swift run builds and runs the complete program in a new directory. All 9 programs passed on tmux 3.3a and 3.7c.",
+      "verificationScope": "The displayed Package.swift depends on libtmux-swift from release 0.1.1, which resolves to 0.1.1; swift run builds and runs the complete program in a new directory. All 9 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-23.",
       "sourceFile": "Examples/Sources/ApiNewSession/ApiNewSession.swift",
       "publicId": "Session",
       "sourceRepository": "libtmux/libtmux-swift",
@@ -9064,13 +9064,13 @@
       "port": "swift",
       "page": "ports/swift/reference/server-session(_-)",
       "symbol": "Server.session(_:)",
-      "sourceRevision": "40445ac187aa014ad6ad2308687475dd34806910",
+      "sourceRevision": "e28b31d25dd9f3efcb7536de7930414f29b36e10",
       "files": [
         {
           "name": "Package.swift",
           "block": 0,
-          "sha256": "e4e435dcb113510fd04fae16a32c2b6074833a903e1fdb0909729ae71444dc10",
-          "clipboardSha256": "dbd2b09f2a4ef031250f85b2d38d3454b650fd3292ae3b33ecac416ac312062a"
+          "sha256": "370382f970f5f93de1da487d1ddb5d4d90596beb555ada3e638e12fe752858b6",
+          "clipboardSha256": "131f8c69aee5fcdb43ad05c8c70f9b1ac65ddcf4bf6fd8837c71af87ecb2e9ff"
         },
         {
           "name": "Sources/Example.swift",
@@ -9095,7 +9095,7 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed Package.swift depends on libtmux-swift at exact release 0.1.2-alpha.2; swift run builds and runs the complete program in a new directory. All 9 programs passed on tmux 3.3a and 3.7c.",
+      "verificationScope": "The displayed Package.swift depends on libtmux-swift from release 0.1.1, which resolves to 0.1.1; swift run builds and runs the complete program in a new directory. All 9 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-23.",
       "sourceFile": "Examples/Sources/ApiNewSession/ApiNewSession.swift",
       "publicId": "Server.session(_:)",
       "sourceRepository": "libtmux/libtmux-swift",
@@ -9107,13 +9107,13 @@
       "port": "swift",
       "page": "ports/swift/reference/server-newwindow(in-named-startdirectory-)",
       "symbol": "Server.newWindow(in:named:startDirectory:at:environment:shell:)",
-      "sourceRevision": "40445ac187aa014ad6ad2308687475dd34806910",
+      "sourceRevision": "e28b31d25dd9f3efcb7536de7930414f29b36e10",
       "files": [
         {
           "name": "Package.swift",
           "block": 0,
-          "sha256": "e4e435dcb113510fd04fae16a32c2b6074833a903e1fdb0909729ae71444dc10",
-          "clipboardSha256": "dbd2b09f2a4ef031250f85b2d38d3454b650fd3292ae3b33ecac416ac312062a"
+          "sha256": "370382f970f5f93de1da487d1ddb5d4d90596beb555ada3e638e12fe752858b6",
+          "clipboardSha256": "131f8c69aee5fcdb43ad05c8c70f9b1ac65ddcf4bf6fd8837c71af87ecb2e9ff"
         },
         {
           "name": "Sources/Example.swift",
@@ -9138,7 +9138,7 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed Package.swift depends on libtmux-swift at exact release 0.1.2-alpha.2; swift run builds and runs the complete program in a new directory. All 9 programs passed on tmux 3.3a and 3.7c.",
+      "verificationScope": "The displayed Package.swift depends on libtmux-swift from release 0.1.1, which resolves to 0.1.1; swift run builds and runs the complete program in a new directory. All 9 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-23.",
       "sourceFile": "Examples/Sources/ApiNewWindow/ApiNewWindow.swift",
       "publicId": "Server.newWindow(in:named:startDirectory:)",
       "sourceRepository": "libtmux/libtmux-swift",
@@ -9150,13 +9150,13 @@
       "port": "swift",
       "page": "ports/swift/reference/windowappearance",
       "symbol": "WindowAppearance",
-      "sourceRevision": "40445ac187aa014ad6ad2308687475dd34806910",
+      "sourceRevision": "e28b31d25dd9f3efcb7536de7930414f29b36e10",
       "files": [
         {
           "name": "Package.swift",
           "block": 0,
-          "sha256": "e4e435dcb113510fd04fae16a32c2b6074833a903e1fdb0909729ae71444dc10",
-          "clipboardSha256": "dbd2b09f2a4ef031250f85b2d38d3454b650fd3292ae3b33ecac416ac312062a"
+          "sha256": "370382f970f5f93de1da487d1ddb5d4d90596beb555ada3e638e12fe752858b6",
+          "clipboardSha256": "131f8c69aee5fcdb43ad05c8c70f9b1ac65ddcf4bf6fd8837c71af87ecb2e9ff"
         },
         {
           "name": "Sources/Example.swift",
@@ -9181,7 +9181,7 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed Package.swift depends on libtmux-swift at exact release 0.1.2-alpha.2; swift run builds and runs the complete program in a new directory. All 9 programs passed on tmux 3.3a and 3.7c.",
+      "verificationScope": "The displayed Package.swift depends on libtmux-swift from release 0.1.1, which resolves to 0.1.1; swift run builds and runs the complete program in a new directory. All 9 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-23.",
       "sourceFile": "Examples/Sources/ApiNewWindow/ApiNewWindow.swift",
       "publicId": "WindowAppearance",
       "sourceRepository": "libtmux/libtmux-swift",
@@ -9193,13 +9193,13 @@
       "port": "swift",
       "page": "ports/swift/reference/windowlink",
       "symbol": "WindowLink",
-      "sourceRevision": "40445ac187aa014ad6ad2308687475dd34806910",
+      "sourceRevision": "e28b31d25dd9f3efcb7536de7930414f29b36e10",
       "files": [
         {
           "name": "Package.swift",
           "block": 0,
-          "sha256": "e4e435dcb113510fd04fae16a32c2b6074833a903e1fdb0909729ae71444dc10",
-          "clipboardSha256": "dbd2b09f2a4ef031250f85b2d38d3454b650fd3292ae3b33ecac416ac312062a"
+          "sha256": "370382f970f5f93de1da487d1ddb5d4d90596beb555ada3e638e12fe752858b6",
+          "clipboardSha256": "131f8c69aee5fcdb43ad05c8c70f9b1ac65ddcf4bf6fd8837c71af87ecb2e9ff"
         },
         {
           "name": "Sources/Example.swift",
@@ -9224,7 +9224,7 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed Package.swift depends on libtmux-swift at exact release 0.1.2-alpha.2; swift run builds and runs the complete program in a new directory. All 9 programs passed on tmux 3.3a and 3.7c.",
+      "verificationScope": "The displayed Package.swift depends on libtmux-swift from release 0.1.1, which resolves to 0.1.1; swift run builds and runs the complete program in a new directory. All 9 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-23.",
       "sourceFile": "Examples/Sources/ApiNewWindow/ApiNewWindow.swift",
       "publicId": "WindowLink",
       "sourceRepository": "libtmux/libtmux-swift",
@@ -9236,13 +9236,13 @@
       "port": "swift",
       "page": "ports/swift/reference/server-split(_-direction-size-startdirectory-)",
       "symbol": "Server.split(_:direction:size:startDirectory:environment:shell:)",
-      "sourceRevision": "40445ac187aa014ad6ad2308687475dd34806910",
+      "sourceRevision": "e28b31d25dd9f3efcb7536de7930414f29b36e10",
       "files": [
         {
           "name": "Package.swift",
           "block": 0,
-          "sha256": "e4e435dcb113510fd04fae16a32c2b6074833a903e1fdb0909729ae71444dc10",
-          "clipboardSha256": "dbd2b09f2a4ef031250f85b2d38d3454b650fd3292ae3b33ecac416ac312062a"
+          "sha256": "370382f970f5f93de1da487d1ddb5d4d90596beb555ada3e638e12fe752858b6",
+          "clipboardSha256": "131f8c69aee5fcdb43ad05c8c70f9b1ac65ddcf4bf6fd8837c71af87ecb2e9ff"
         },
         {
           "name": "Sources/Example.swift",
@@ -9266,7 +9266,7 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed Package.swift depends on libtmux-swift at exact release 0.1.2-alpha.2; swift run builds and runs the complete program in a new directory. All 9 programs passed on tmux 3.3a and 3.7c.",
+      "verificationScope": "The displayed Package.swift depends on libtmux-swift from release 0.1.1, which resolves to 0.1.1; swift run builds and runs the complete program in a new directory. All 9 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-23.",
       "sourceFile": "Examples/Sources/ApiSplitPane/ApiSplitPane.swift",
       "publicId": "Server.split(_:direction:size:startDirectory:)",
       "sourceRepository": "libtmux/libtmux-swift",
@@ -9278,13 +9278,13 @@
       "port": "swift",
       "page": "ports/swift/reference/panedirection",
       "symbol": "PaneDirection",
-      "sourceRevision": "40445ac187aa014ad6ad2308687475dd34806910",
+      "sourceRevision": "e28b31d25dd9f3efcb7536de7930414f29b36e10",
       "files": [
         {
           "name": "Package.swift",
           "block": 0,
-          "sha256": "e4e435dcb113510fd04fae16a32c2b6074833a903e1fdb0909729ae71444dc10",
-          "clipboardSha256": "dbd2b09f2a4ef031250f85b2d38d3454b650fd3292ae3b33ecac416ac312062a"
+          "sha256": "370382f970f5f93de1da487d1ddb5d4d90596beb555ada3e638e12fe752858b6",
+          "clipboardSha256": "131f8c69aee5fcdb43ad05c8c70f9b1ac65ddcf4bf6fd8837c71af87ecb2e9ff"
         },
         {
           "name": "Sources/Example.swift",
@@ -9308,7 +9308,7 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed Package.swift depends on libtmux-swift at exact release 0.1.2-alpha.2; swift run builds and runs the complete program in a new directory. All 9 programs passed on tmux 3.3a and 3.7c.",
+      "verificationScope": "The displayed Package.swift depends on libtmux-swift from release 0.1.1, which resolves to 0.1.1; swift run builds and runs the complete program in a new directory. All 9 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-23.",
       "sourceFile": "Examples/Sources/ApiSplitPane/ApiSplitPane.swift",
       "publicId": "PaneDirection",
       "sourceRepository": "libtmux/libtmux-swift",
@@ -9320,13 +9320,13 @@
       "port": "swift",
       "page": "ports/swift/reference/panesize",
       "symbol": "PaneSize",
-      "sourceRevision": "40445ac187aa014ad6ad2308687475dd34806910",
+      "sourceRevision": "e28b31d25dd9f3efcb7536de7930414f29b36e10",
       "files": [
         {
           "name": "Package.swift",
           "block": 0,
-          "sha256": "e4e435dcb113510fd04fae16a32c2b6074833a903e1fdb0909729ae71444dc10",
-          "clipboardSha256": "dbd2b09f2a4ef031250f85b2d38d3454b650fd3292ae3b33ecac416ac312062a"
+          "sha256": "370382f970f5f93de1da487d1ddb5d4d90596beb555ada3e638e12fe752858b6",
+          "clipboardSha256": "131f8c69aee5fcdb43ad05c8c70f9b1ac65ddcf4bf6fd8837c71af87ecb2e9ff"
         },
         {
           "name": "Sources/Example.swift",
@@ -9350,7 +9350,7 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed Package.swift depends on libtmux-swift at exact release 0.1.2-alpha.2; swift run builds and runs the complete program in a new directory. All 9 programs passed on tmux 3.3a and 3.7c.",
+      "verificationScope": "The displayed Package.swift depends on libtmux-swift from release 0.1.1, which resolves to 0.1.1; swift run builds and runs the complete program in a new directory. All 9 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-23.",
       "sourceFile": "Examples/Sources/ApiSplitPane/ApiSplitPane.swift",
       "publicId": "PaneSize",
       "sourceRepository": "libtmux/libtmux-swift",
@@ -9362,13 +9362,13 @@
       "port": "swift",
       "page": "ports/swift/reference/server-panes(where-)",
       "symbol": "Server.panes(where:)",
-      "sourceRevision": "40445ac187aa014ad6ad2308687475dd34806910",
+      "sourceRevision": "e28b31d25dd9f3efcb7536de7930414f29b36e10",
       "files": [
         {
           "name": "Package.swift",
           "block": 0,
-          "sha256": "e4e435dcb113510fd04fae16a32c2b6074833a903e1fdb0909729ae71444dc10",
-          "clipboardSha256": "dbd2b09f2a4ef031250f85b2d38d3454b650fd3292ae3b33ecac416ac312062a"
+          "sha256": "370382f970f5f93de1da487d1ddb5d4d90596beb555ada3e638e12fe752858b6",
+          "clipboardSha256": "131f8c69aee5fcdb43ad05c8c70f9b1ac65ddcf4bf6fd8837c71af87ecb2e9ff"
         },
         {
           "name": "Sources/Example.swift",
@@ -9392,7 +9392,7 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed Package.swift depends on libtmux-swift at exact release 0.1.2-alpha.2; swift run builds and runs the complete program in a new directory. All 9 programs passed on tmux 3.3a and 3.7c.",
+      "verificationScope": "The displayed Package.swift depends on libtmux-swift from release 0.1.1, which resolves to 0.1.1; swift run builds and runs the complete program in a new directory. All 9 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-23.",
       "sourceFile": "Examples/Sources/ApiQueryPanes/ApiQueryPanes.swift",
       "publicId": "Server.panes(where:)",
       "sourceRepository": "libtmux/libtmux-swift",
@@ -9404,13 +9404,13 @@
       "port": "swift",
       "page": "ports/swift/reference/filterexpr",
       "symbol": "FilterExpr",
-      "sourceRevision": "40445ac187aa014ad6ad2308687475dd34806910",
+      "sourceRevision": "e28b31d25dd9f3efcb7536de7930414f29b36e10",
       "files": [
         {
           "name": "Package.swift",
           "block": 0,
-          "sha256": "e4e435dcb113510fd04fae16a32c2b6074833a903e1fdb0909729ae71444dc10",
-          "clipboardSha256": "dbd2b09f2a4ef031250f85b2d38d3454b650fd3292ae3b33ecac416ac312062a"
+          "sha256": "370382f970f5f93de1da487d1ddb5d4d90596beb555ada3e638e12fe752858b6",
+          "clipboardSha256": "131f8c69aee5fcdb43ad05c8c70f9b1ac65ddcf4bf6fd8837c71af87ecb2e9ff"
         },
         {
           "name": "Sources/Example.swift",
@@ -9434,7 +9434,7 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed Package.swift depends on libtmux-swift at exact release 0.1.2-alpha.2; swift run builds and runs the complete program in a new directory. All 9 programs passed on tmux 3.3a and 3.7c.",
+      "verificationScope": "The displayed Package.swift depends on libtmux-swift from release 0.1.1, which resolves to 0.1.1; swift run builds and runs the complete program in a new directory. All 9 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-23.",
       "sourceFile": "Examples/Sources/ApiQueryPanes/ApiQueryPanes.swift",
       "publicId": "FilterExpr",
       "sourceRepository": "libtmux/libtmux-swift",
@@ -9446,13 +9446,13 @@
       "port": "swift",
       "page": "ports/swift/reference/filterexpr-where(_-_-)",
       "symbol": "FilterExpr.where(_:_:)",
-      "sourceRevision": "40445ac187aa014ad6ad2308687475dd34806910",
+      "sourceRevision": "e28b31d25dd9f3efcb7536de7930414f29b36e10",
       "files": [
         {
           "name": "Package.swift",
           "block": 0,
-          "sha256": "e4e435dcb113510fd04fae16a32c2b6074833a903e1fdb0909729ae71444dc10",
-          "clipboardSha256": "dbd2b09f2a4ef031250f85b2d38d3454b650fd3292ae3b33ecac416ac312062a"
+          "sha256": "370382f970f5f93de1da487d1ddb5d4d90596beb555ada3e638e12fe752858b6",
+          "clipboardSha256": "131f8c69aee5fcdb43ad05c8c70f9b1ac65ddcf4bf6fd8837c71af87ecb2e9ff"
         },
         {
           "name": "Sources/Example.swift",
@@ -9476,7 +9476,7 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed Package.swift depends on libtmux-swift at exact release 0.1.2-alpha.2; swift run builds and runs the complete program in a new directory. All 9 programs passed on tmux 3.3a and 3.7c.",
+      "verificationScope": "The displayed Package.swift depends on libtmux-swift from release 0.1.1, which resolves to 0.1.1; swift run builds and runs the complete program in a new directory. All 9 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-23.",
       "sourceFile": "Examples/Sources/ApiQueryPanes/ApiQueryPanes.swift",
       "publicId": "FilterExpr.where(_:_:)",
       "sourceRepository": "libtmux/libtmux-swift",
@@ -9488,13 +9488,13 @@
       "port": "swift",
       "page": "ports/swift/reference/server-sendkeys(_-to-literally-)",
       "symbol": "Server.sendKeys(_:to:literally:)",
-      "sourceRevision": "40445ac187aa014ad6ad2308687475dd34806910",
+      "sourceRevision": "e28b31d25dd9f3efcb7536de7930414f29b36e10",
       "files": [
         {
           "name": "Package.swift",
           "block": 0,
-          "sha256": "e4e435dcb113510fd04fae16a32c2b6074833a903e1fdb0909729ae71444dc10",
-          "clipboardSha256": "dbd2b09f2a4ef031250f85b2d38d3454b650fd3292ae3b33ecac416ac312062a"
+          "sha256": "370382f970f5f93de1da487d1ddb5d4d90596beb555ada3e638e12fe752858b6",
+          "clipboardSha256": "131f8c69aee5fcdb43ad05c8c70f9b1ac65ddcf4bf6fd8837c71af87ecb2e9ff"
         },
         {
           "name": "Sources/Example.swift",
@@ -9517,7 +9517,7 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed Package.swift depends on libtmux-swift at exact release 0.1.2-alpha.2; swift run builds and runs the complete program in a new directory. All 9 programs passed on tmux 3.3a and 3.7c.",
+      "verificationScope": "The displayed Package.swift depends on libtmux-swift from release 0.1.1, which resolves to 0.1.1; swift run builds and runs the complete program in a new directory. All 9 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-23.",
       "sourceFile": "Examples/Sources/ApiCapture/ApiCapture.swift",
       "publicId": "Server.sendKeys(_:to:literally:)",
       "sourceRepository": "libtmux/libtmux-swift",
@@ -9529,13 +9529,13 @@
       "port": "swift",
       "page": "ports/swift/reference/server-capture(_-includinghistory-)",
       "symbol": "Server.capture(_:includingHistory:)",
-      "sourceRevision": "40445ac187aa014ad6ad2308687475dd34806910",
+      "sourceRevision": "e28b31d25dd9f3efcb7536de7930414f29b36e10",
       "files": [
         {
           "name": "Package.swift",
           "block": 0,
-          "sha256": "e4e435dcb113510fd04fae16a32c2b6074833a903e1fdb0909729ae71444dc10",
-          "clipboardSha256": "dbd2b09f2a4ef031250f85b2d38d3454b650fd3292ae3b33ecac416ac312062a"
+          "sha256": "370382f970f5f93de1da487d1ddb5d4d90596beb555ada3e638e12fe752858b6",
+          "clipboardSha256": "131f8c69aee5fcdb43ad05c8c70f9b1ac65ddcf4bf6fd8837c71af87ecb2e9ff"
         },
         {
           "name": "Sources/Example.swift",
@@ -9558,7 +9558,7 @@
         "3.3a",
         "3.7c"
       ],
-      "verificationScope": "The displayed Package.swift depends on libtmux-swift at exact release 0.1.2-alpha.2; swift run builds and runs the complete program in a new directory. All 9 programs passed on tmux 3.3a and 3.7c.",
+      "verificationScope": "The displayed Package.swift depends on libtmux-swift from release 0.1.1, which resolves to 0.1.1; swift run builds and runs the complete program in a new directory. All 9 programs passed on tmux 3.3a and 3.7c, run by scripts/check-example-prose.py on 2026-12-23.",
       "sourceFile": "Examples/Sources/ApiCapture/ApiCapture.swift",
       "publicId": "Server.capture(_:includingHistory:)",
       "sourceRepository": "libtmux/libtmux-swift",

@@ -41,7 +41,8 @@ describe('complete Swift API programs', () => {
       expect(block.sourceUrl).toBe(file.name === 'Package.swift'
         ? undefined : `https://github.com/${model.repo}/blob/${example.sourceRevision}/${example.sourceFile}`)
       if (file.name === 'Package.swift') {
-        expect(block.code).toMatch(/\.package\(url: "https:\/\/github\.com\/libtmux\/libtmux-swift\.git", exact: "\d[^"]*"\)/)
+        const { version } = model.sources!.find((source) => source.product === 'core')!
+        expect(block.code).toContain(`.package(url: "https://github.com/${model.repo}.git", from: "${version}")`)
         expect(block.code).not.toContain('libtmux-source')
       }
       for (const line of block.code.split('\n').filter((line) => /^\s*\/\//.test(line))) {
@@ -62,11 +63,11 @@ describe('complete Swift API programs', () => {
 })
 
 describe('Swift workspace overview', () => {
-  // The overview tells readers which source its API page's symbol pages come
-  // from, so re-extracting the Swift model has to move that link with it.
+  // The overview tells readers that its symbol pages come from the release it
+  // links, so re-extracting the Swift model has to move that link with it.
   it('links the revision the Swift symbol pages are extracted from', () => {
     const page = readFileSync(new URL('../src/content/docs/ports/swift/workspace/internals/index.md', import.meta.url), 'utf8')
-    const links = [...page.matchAll(/\[development source[^\]]*\]\(https:\/\/github\.com\/libtmux\/libtmux-swift\/tree\/([0-9a-f]{40})\)/g)]
+    const links = [...page.matchAll(/\[\d+\.\d+\.\d+ release\]\(https:\/\/github\.com\/libtmux\/libtmux-swift\/tree\/([0-9a-f]{40})\)/g)]
     expect(links.map((match) => match[1])).toEqual([model.revision])
   })
 })

@@ -1,7 +1,7 @@
 {
   "generated": "scripts/gen-mcp-transcript.mjs",
   "repo": "libtmux/libtmux-swift",
-  "revision": "40445ac187aa014ad6ad2308687475dd34806910",
+  "revision": "e28b31d25dd9f3efcb7536de7930414f29b36e10",
   "sandbox": {
     "tmux": "tmux 3.7c",
     "pytest": "pytest 9.2.0",
@@ -19,8 +19,8 @@
   },
   "serverInfo": {
     "name": "libtmux",
-    "title": "tmux",
-    "version": "0.1.2-alpha.2"
+    "version": "0.1.1",
+    "title": "tmux"
   },
   "contracts": {
     "create_session": {
@@ -470,17 +470,17 @@
       "isError": false,
       "content": [
         {
-          "text": "{\"createdAt\":1797654497,\"id\":\"$0\",\"isAttached\":false,\"name\":\"checks\",\"ref\":\"tmux1_AZrb0WTERuYUaFLD0G-lsE8Jrltm4rMv5PU5M5zPrq-s\",\"windowCount\":1}",
-          "type": "text"
+          "type": "text",
+          "text": "{\"createdAt\":1798070647,\"id\":\"$0\",\"isAttached\":false,\"name\":\"checks\",\"ref\":\"tmux1_Act2XMV3L4LrlzyOeS5fcgsMbahy_iVZ4cubFvhO1KsI\",\"windowCount\":1}"
         }
       ],
       "structuredContent": {
-        "name": "checks",
         "id": "$0",
-        "isAttached": false,
         "windowCount": 1,
-        "createdAt": 1797654497,
-        "ref": "tmux1_AZrb0WTERuYUaFLD0G-lsE8Jrltm4rMv5PU5M5zPrq-s"
+        "isAttached": false,
+        "ref": "tmux1_Act2XMV3L4LrlzyOeS5fcgsMbahy_iVZ4cubFvhO1KsI",
+        "name": "checks",
+        "createdAt": 1798070647
       },
       "tmux": {
         "sessions": [
@@ -522,29 +522,29 @@
       "isError": false,
       "content": [
         {
-          "text": "{\"panes\":[{\"currentCommand\":\"sh\",\"currentPath\":\"\\/home\\/user\\/project\",\"height\":24,\"id\":\"%0\",\"index\":0,\"isActive\":true,\"isAtBottom\":true,\"isAtLeft\":true,\"isAtRight\":true,\"isAtTop\":true,\"isDead\":false,\"isSynchronized\":false,\"modeCount\":0,\"ref\":\"tmux1_BJrb0WTERuYUaFLD0G-lsE_EJaqg-MR4pIq8Zlz7i7vr\",\"width\":80,\"windowID\":\"@0\"}]}",
-          "type": "text"
+          "type": "text",
+          "text": "{\"panes\":[{\"currentCommand\":\"sh\",\"currentPath\":\"\\/home\\/user\\/project\",\"height\":24,\"id\":\"%0\",\"index\":0,\"isActive\":true,\"isAtBottom\":true,\"isAtLeft\":true,\"isAtRight\":true,\"isAtTop\":true,\"isDead\":false,\"isSynchronized\":false,\"modeCount\":0,\"ref\":\"tmux1_BMt2XMV3L4LrlzyOeS5fcgsqXEJvBS8NanIyo0ESJAOd\",\"width\":80,\"windowID\":\"@0\"}]}"
         }
       ],
       "structuredContent": {
         "panes": [
           {
-            "ref": "tmux1_BJrb0WTERuYUaFLD0G-lsE_EJaqg-MR4pIq8Zlz7i7vr",
-            "currentPath": "/home/user/project",
-            "isActive": true,
-            "isAtRight": true,
-            "isAtBottom": true,
-            "isAtLeft": true,
             "isDead": false,
-            "modeCount": 0,
-            "index": 0,
-            "isAtTop": true,
-            "width": 80,
             "windowID": "@0",
-            "currentCommand": "sh",
+            "id": "%0",
             "isSynchronized": false,
-            "height": 24,
-            "id": "%0"
+            "width": 80,
+            "ref": "tmux1_BMt2XMV3L4LrlzyOeS5fcgsqXEJvBS8NanIyo0ESJAOd",
+            "isActive": true,
+            "isAtBottom": true,
+            "currentPath": "/home/user/project",
+            "index": 0,
+            "isAtRight": true,
+            "isAtLeft": true,
+            "modeCount": 0,
+            "currentCommand": "sh",
+            "isAtTop": true,
+            "height": 24
           }
         ]
       },
@@ -590,26 +590,26 @@
       "content": [
         {
           "type": "text",
-          "text": "{\"currentCommand\":\"sh\",\"currentPath\":\"\\/home\\/user\\/project\",\"height\":24,\"id\":\"%1\",\"index\":1,\"isActive\":false,\"isAtBottom\":true,\"isAtLeft\":false,\"isAtRight\":true,\"isAtTop\":true,\"isDead\":false,\"isSynchronized\":false,\"modeCount\":0,\"ref\":\"tmux1_BJrb0WTERuYUaFLD0G-lsE-y9-AZXQ6aXp2TW9joEvsE\",\"width\":39,\"windowID\":\"@0\"}"
+          "text": "{\"currentCommand\":\"sh\",\"currentPath\":\"\\/home\\/user\\/project\",\"height\":24,\"id\":\"%1\",\"index\":1,\"isActive\":false,\"isAtBottom\":true,\"isAtLeft\":false,\"isAtRight\":true,\"isAtTop\":true,\"isDead\":false,\"isSynchronized\":false,\"modeCount\":0,\"ref\":\"tmux1_BMt2XMV3L4LrlzyOeS5fcgul9skGDgt8A2uS3bb-95B1\",\"width\":39,\"windowID\":\"@0\"}"
         }
       ],
       "structuredContent": {
-        "id": "%1",
-        "isAtLeft": false,
-        "index": 1,
-        "modeCount": 0,
-        "isActive": false,
-        "isAtRight": true,
-        "currentPath": "/home/user/project",
-        "currentCommand": "sh",
         "isAtBottom": true,
-        "height": 24,
+        "modeCount": 0,
+        "isAtTop": true,
+        "isAtRight": true,
         "windowID": "@0",
-        "ref": "tmux1_BJrb0WTERuYUaFLD0G-lsE-y9-AZXQ6aXp2TW9joEvsE",
+        "id": "%1",
+        "index": 1,
+        "isActive": false,
+        "ref": "tmux1_BMt2XMV3L4LrlzyOeS5fcgul9skGDgt8A2uS3bb-95B1",
+        "width": 39,
+        "height": 24,
+        "isAtLeft": false,
+        "currentCommand": "sh",
         "isSynchronized": false,
         "isDead": false,
-        "width": 39,
-        "isAtTop": true
+        "currentPath": "/home/user/project"
       },
       "tmux": {
         "sessions": [
@@ -664,8 +664,8 @@
       "isError": false,
       "content": [
         {
-          "text": "{\"values\":{\"window_layout\":\"8205,80x24,0,0{40x24,0,0,0,39x24,41,0,1}\"}}",
-          "type": "text"
+          "type": "text",
+          "text": "{\"values\":{\"window_layout\":\"8205,80x24,0,0{40x24,0,0,0,39x24,41,0,1}\"}}"
         }
       ],
       "structuredContent": {
@@ -724,23 +724,23 @@
       "isError": false,
       "content": [
         {
-          "text": "{\"droppedLines\":0,\"effectiveTimeout\":30,\"exitStatus\":0,\"linesMissed\":false,\"output\":[\"..                               [100%]\",\"2 passed in 0.01s\"],\"pane\":\"%0\",\"paneRef\":\"tmux1_BJrb0WTERuYUaFLD0G-lsE_EJaqg-MR4pIq8Zlz7i7vr\",\"seconds\":1.178606361,\"timedOut\":false}",
-          "type": "text"
+          "type": "text",
+          "text": "{\"droppedLines\":0,\"effectiveTimeout\":30,\"exitStatus\":0,\"linesMissed\":false,\"output\":[\"..                               [100%]\",\"2 passed in 0.01s\"],\"pane\":\"%0\",\"paneRef\":\"tmux1_BMt2XMV3L4LrlzyOeS5fcgsqXEJvBS8NanIyo0ESJAOd\",\"seconds\":0.873446338,\"timedOut\":false}"
         }
       ],
       "structuredContent": {
-        "droppedLines": 0,
+        "exitStatus": 0,
         "effectiveTimeout": 30,
-        "linesMissed": false,
         "pane": "%0",
         "output": [
           "..                               [100%]",
           "2 passed in 0.01s"
         ],
-        "seconds": 1.178606361,
+        "paneRef": "tmux1_BMt2XMV3L4LrlzyOeS5fcgsqXEJvBS8NanIyo0ESJAOd",
         "timedOut": false,
-        "paneRef": "tmux1_BJrb0WTERuYUaFLD0G-lsE_EJaqg-MR4pIq8Zlz7i7vr",
-        "exitStatus": 0
+        "seconds": 0.873446338,
+        "droppedLines": 0,
+        "linesMissed": false
       },
       "tmux": {
         "sessions": [
@@ -793,23 +793,23 @@
       "isError": false,
       "content": [
         {
-          "text": "{\"droppedLines\":0,\"effectiveTimeout\":30,\"exitStatus\":0,\"linesMissed\":false,\"output\":[\"2026-01-01 checks started\",\"2026-01-01 checks finished\"],\"pane\":\"%1\",\"paneRef\":\"tmux1_BJrb0WTERuYUaFLD0G-lsE-y9-AZXQ6aXp2TW9joEvsE\",\"seconds\":0.23674938,\"timedOut\":false}",
-          "type": "text"
+          "type": "text",
+          "text": "{\"droppedLines\":0,\"effectiveTimeout\":30,\"exitStatus\":0,\"linesMissed\":false,\"output\":[\"2026-01-01 checks started\",\"2026-01-01 checks finished\"],\"pane\":\"%1\",\"paneRef\":\"tmux1_BMt2XMV3L4LrlzyOeS5fcgul9skGDgt8A2uS3bb-95B1\",\"seconds\":0.289841698,\"timedOut\":false}"
         }
       ],
       "structuredContent": {
-        "pane": "%1",
         "output": [
           "2026-01-01 checks started",
           "2026-01-01 checks finished"
         ],
-        "droppedLines": 0,
-        "linesMissed": false,
-        "paneRef": "tmux1_BJrb0WTERuYUaFLD0G-lsE-y9-AZXQ6aXp2TW9joEvsE",
-        "timedOut": false,
         "exitStatus": 0,
-        "seconds": 0.23674938,
-        "effectiveTimeout": 30
+        "pane": "%1",
+        "timedOut": false,
+        "paneRef": "tmux1_BMt2XMV3L4LrlzyOeS5fcgul9skGDgt8A2uS3bb-95B1",
+        "effectiveTimeout": 30,
+        "droppedLines": 0,
+        "seconds": 0.289841698,
+        "linesMissed": false
       },
       "tmux": {
         "sessions": [
