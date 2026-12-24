@@ -35,9 +35,9 @@ After a successful write completes, read the option to obtain its updated value.
 The following examples set, read, and unset an option:
 
 ```swift
-try await server.setOption("automatic-rename", to: "off", scope: .pane(pane))
+try await server.setOption("remain-on-exit", to: "on", scope: .pane(pane))
 try await server.options(.pane(pane))
-try await server.unsetOption("automatic-rename", scope: .pane(pane))
+try await server.unsetOption("remain-on-exit", scope: .pane(pane))
 ```
 
 ## Hooks

@@ -36,9 +36,9 @@ After a successful write completes, read the option to obtain its updated value.
 The following examples set, read, and unset an option:
 
 ```rust
-pane.set_option("automatic-rename", "off").await?;
+pane.set_option("remain-on-exit", "on").await?;
 pane.options().await?;
-pane.unset_option("automatic-rename").await?;
+pane.unset_option("remain-on-exit").await?;
 ```
 
 ## Hooks

@@ -34,9 +34,9 @@ After a successful write completes, read the option to obtain its updated value.
 The following examples set, read, and unset an option:
 
 ```typescript
-await pane.setOption("automatic-rename", "off");
+await pane.setOption("remain-on-exit", "on");
 await pane.showOptions();
-await pane.unsetOption("automatic-rename");
+await pane.unsetOption("remain-on-exit");
 ```
 
 ## Hooks

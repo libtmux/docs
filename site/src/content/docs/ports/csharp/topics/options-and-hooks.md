@@ -36,9 +36,9 @@ After a successful write completes, read the option to obtain its updated value.
 The following examples set, read, and unset an option:
 
 ```csharp
-await pane.Options.SetAsync(new SetOptionRequest("automatic-rename", "off"));
+await pane.Options.SetAsync(new SetOptionRequest("remain-on-exit", "on"));
 await pane.Options.GetAllAsync();
-await pane.Options.UnsetAsync("automatic-rename");
+await pane.Options.UnsetAsync("remain-on-exit");
 ```
 
 ## Hooks

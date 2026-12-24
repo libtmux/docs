@@ -35,9 +35,9 @@ After a successful write completes, read the option to obtain its updated value.
 The following examples set, read, and unset an option:
 
 ```java
-pane.options().set("automatic-rename", "off");
+pane.options().set("remain-on-exit", "on");
 pane.options().all();
-pane.options().unset("automatic-rename");
+pane.options().unset("remain-on-exit");
 ```
 
 ## Hooks
