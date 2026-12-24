@@ -68,21 +68,21 @@
     },
     "powershell": {
       "status": "release",
-      "version": "0.1.1",
-      "release": "0.1.1",
-      "tag": "v0.1.1",
+      "version": "0.1.2",
+      "release": "0.1.2",
+      "tag": "v0.1.2",
       "packages": {
         "LibTmux": {
           "status": "release",
-          "version": "0.1.1",
-          "release": "0.1.1",
-          "tag": "v0.1.1"
+          "version": "0.1.2",
+          "release": "0.1.2",
+          "tag": "v0.1.2"
         },
         "LibTmux.Workspace": {
           "status": "release",
-          "version": "0.1.1",
-          "release": "0.1.1",
-          "tag": "v0.1.1"
+          "version": "0.1.2",
+          "release": "0.1.2",
+          "tag": "v0.1.2"
         }
       }
     },
@@ -90,7 +90,7 @@
       "status": "unpublished",
       "version": null,
       "release": null,
-      "tag": "v0.1.2-alpha.1",
+      "tag": "v0.1.2-alpha.2",
       "maturity": "unreleased"
     },
     "erlang": {
@@ -144,7 +144,7 @@
       "status": "release",
       "version": "0.4.8",
       "release": "0.4.8",
-      "tag": "libtmux@v0.4.7"
+      "tag": "libtmux@v0.4.8"
     },
     "go": {
       "status": "release",
@@ -178,15 +178,15 @@
     },
     "csharp": {
       "status": "release",
-      "version": "0.5.0",
-      "release": "0.5.0",
-      "tag": "v0.5.0"
+      "version": "0.5.1",
+      "release": "0.5.1",
+      "tag": "v0.5.1"
     },
     "fsharp": {
       "status": "release",
-      "version": "0.5.0",
-      "release": "0.5.0",
-      "tag": "v0.5.0"
+      "version": "0.5.1",
+      "release": "0.5.1",
+      "tag": "v0.5.1"
     },
     "cxx": {
       "status": "unpublished",
