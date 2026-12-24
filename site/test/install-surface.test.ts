@@ -65,6 +65,10 @@ describe('where each install goes', () => {
     expect(formTarget(PORTS.find((port) => port.slug === 'cxx')!.installForms.git)).toBe('CMakeLists.txt')
   })
 
+  it('takes every version from the registry, never from the code itself', () => {
+    expect(installs.filter(({ install }) => [install, ...(install.additionalBlocks ?? [])].some(({ code }) => /\d+\.\d+/.test(code))).map(({ where }) => where)).toEqual([])
+  })
+
   it('fetches the release tag the registry carries from every install that names {tag}', () => {
     const cxx = PORTS.find((port) => port.slug === 'cxx')!
     expect(cxx.installs.some((install) => install.code.includes('{tag}'))).toBe(true)

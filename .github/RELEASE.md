@@ -20,13 +20,18 @@ pinned commit as it was committed:
   capability examples in `site/src/data/example-sources.json`.
 - The tmux command evidence in `scripts/tmux-usage/`.
 - MCP tool data, product copy, the workspace showcase and the mention index.
-- The release registry, `site/src/data/registry.json`, which sets every
-  install command and version badge in the port's tree.
+- In a tag tree, and in every Ruby and Lua tree, the release registry
+  `site/src/data/registry.json`, which sets each version badge and the version
+  an install command names. The other ports' `latest` and `next` trees resolve
+  it when they build, so a release reaches them at the port's next publish. The
+  C# and F# commands name the version of the documented source instead, and the
+  Julia, Haskell, Lean and Erlang Git commands name its revision.
 
 As a result, a port can publish every day while its Core page describes a
-revision from months ago and its install command names a superseded release.
-The shell deploy probes the package registries on a schedule and publishes
-`registry.json` for the root pages, but port trees never read it.
+revision from months ago. The weekly
+[`core-freshness.yml`](workflows/core-freshness.yml) fails once a final
+release's tagged commit is 14 days old and a port's home example or its
+recording is older.
 
 Bringing a port up to date takes five steps, in order: refresh its Core
 data, regenerate the cross-port data and the registry, merge, approve the
@@ -47,6 +52,10 @@ $ node .agents/skills/refresh-port-docs/scripts/staleness.mjs \
     --ref <pinned-docs-sha> \
     --probe
 ```
+
+`installs` is the committed registry's version. The trees that resolve their own
+state carry it as `registry.json`, for example
+`https://libtmux.org/en/ts/latest/registry.json`.
 
 `--probe` asks each package registry directly. Without it the report reads
 the published `registry.json`, which can trail a release by hours. A port

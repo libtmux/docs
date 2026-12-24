@@ -39,10 +39,13 @@
  * Offline, or behind a rate limit, every probe falls back to the committed
  * file rather than writing a worse one. Same discipline as gen-versions.mjs's
  * seed: a build with no network reproduces the last known-good answer instead
- * of claiming every port is unpublished.
+ * of claiming every port is unpublished. A probe calls a package missing only
+ * on the answer its registry gives for one, which is a 404 for most of them.
+ * Any other failed request, or a list with no version it can read, is a failed
+ * probe.
  *
  * Usage:
- *   node scripts/gen-registry.mjs [--out <path>] [--baseline <path>] [--check] [--offline]
+ *   node scripts/gen-registry.mjs [--out <path>] [--baseline <path>] [--port <slug>] [--check] [--offline]
  *
  *   --out <path>       Write there (default: site/src/data/registry.json).
  *   --baseline <path>  The last known-good answer to fall back on, overlaid on
@@ -50,6 +53,10 @@
  *                      deploy passes its last published copy, so an outage
  *                      keeps what the site already says rather than reverting
  *                      to whatever was last committed.
+ *   --port <slug>      Resolve this port for its own build. Every other port
+ *                      keeps its committed entry, which this revision's cached
+ *                      guides and badges match; --baseline serves this port
+ *                      alone.
  *   --check            Write nothing; exit 1 if the committed file is out of date.
  *   --offline          Skip every probe and re-emit the baseline. For CI jobs
  *                      that must not depend on eight third-party services.
@@ -66,16 +73,17 @@ const DEFAULT_OUT = join(repoRoot, 'site', 'src', 'data', 'registry.json')
 
 const { PORTS } = await import(`file://${join(siteLib, 'ports.ts')}`)
 const { INVENTORY } = await import(`file://${join(siteLib, 'port-inventory.ts')}`)
-const { comparePackageVersions, newestPublishedTag, packageVersionIsPrerelease, parseTag, releaseTag } = await import(
+const { comparePackageVersions, isPackageVersion, newestPublishedTag, packageVersionIsPrerelease, parseTag, releaseTag } = await import(
   `file://${join(siteLib, 'versions.ts')}`
 )
 
 function parseArgs(argv) {
-  const opts = { out: DEFAULT_OUT, baseline: null, check: false, offline: false }
+  const opts = { out: DEFAULT_OUT, baseline: null, port: null, check: false, offline: false }
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i]
     if (arg === '--out') opts.out = argv[++i]
     else if (arg === '--baseline') opts.baseline = argv[++i]
+    else if (arg === '--port') opts.port = argv[++i]
     else if (arg === '--check') opts.check = true
     else if (arg === '--offline') opts.offline = true
     else if (arg === '-h' || arg === '--help') opts.help = true
@@ -113,13 +121,29 @@ const declaredStage = (classifiers) => PYPI_STAGES[
   classifiers?.find((entry) => entry.startsWith('Development Status :: '))?.slice('Development Status :: '.length)
 ]
 
-async function getJson(url, headers = {}) {
+async function get(url, headers = {}) {
   const res = await fetch(url, {
     headers: { 'user-agent': 'libtmux-docs gen-registry.mjs', ...headers },
     signal: AbortSignal.timeout(20_000),
   })
-  if (!res.ok) return { missing: res.status === 404 || res.status === 403, status: res.status, body: null }
-  return { missing: false, status: res.status, body: await res.json() }
+  if (!res.ok && res.status !== 404) throw new Error(`${new URL(url).host}: HTTP ${res.status}`)
+  return res
+}
+
+async function getJson(url, headers) {
+  const res = await get(url, headers)
+  return res.ok ? { missing: false, status: res.status, body: await res.json() } : { missing: true, status: res.status, body: null }
+}
+
+/**
+ * The versions a registry lists for a package it has, given as `[version, withdrawn]`. A version the port's grammar
+ * does not read, such as a LuaRocks `scm-1`, is no release and is left out. A list with nothing to read is an answer
+ * that was not understood, not a package without releases.
+ */
+function listed(port, versions) {
+  const readable = versions.filter(([version]) => isPackageVersion(version, port.tagGrammar))
+  if (!readable.length) throw new Error('no readable version list')
+  return readable.filter(([, withdrawn]) => !withdrawn).map(([version]) => version)
 }
 
 /**
@@ -132,20 +156,22 @@ async function getJson(url, headers = {}) {
  */
 async function githubTags(repo) {
   const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN
-  const { body } = await getJson(`https://api.github.com/repos/${repo}/tags?per_page=100`, {
-    accept: 'application/vnd.github+json',
-    ...(token ? { authorization: `Bearer ${token}` } : {}),
-  })
-  return Array.isArray(body) ? body.map((t) => t.name) : null
+  const names = []
+  // A repository that tags several packages can hold the library's newest tag past the first page.
+  for (let page = 1; ; page += 1) {
+    const { body } = await getJson(`https://api.github.com/repos/${repo}/tags?per_page=100${page > 1 ? `&page=${page}` : ''}`, {
+      accept: 'application/vnd.github+json',
+      ...(token ? { authorization: `Bearer ${token}` } : {}),
+    })
+    if (!Array.isArray(body)) return null
+    names.push(...body.map((t) => t.name))
+    if (body.length < 100) return names
+  }
 }
 
 async function getText(url) {
-  const res = await fetch(url, {
-    headers: { 'user-agent': 'libtmux-docs gen-registry.mjs' },
-    signal: AbortSignal.timeout(20_000),
-  })
-  if (!res.ok) return { missing: res.status === 404 || res.status === 403, status: res.status, body: null }
-  return { missing: false, status: res.status, body: await res.text() }
+  const res = await get(url)
+  return res.ok ? { missing: false, status: res.status, body: await res.text() } : { missing: true, status: res.status, body: null }
 }
 
 /** Gallery v2 retains unlisted releases with a Published date in 1900. */
@@ -166,11 +192,11 @@ async function galleryVersions(name, port) {
       const id = property('Id')
       const version = property('Version')
       const published = property('Published')
-      if (id?.toLowerCase() !== name.toLowerCase() || !version || !releaseTag(version, port)
+      if (id?.toLowerCase() !== name.toLowerCase() || !version
           || !published || !/^\d{4}-\d{2}-\d{2}T/.test(published)) {
         throw new Error(`Gallery ${name}: invalid package entry`)
       }
-      if (!published.startsWith('1900-')) versions.push(version)
+      versions.push([version, published.startsWith('1900-')])
     }
     const next = [...body.matchAll(/<link\b[^>]*>/g)].find(([link]) => /\brel="next"/.test(link))?.[0]
     if (!next) break
@@ -180,7 +206,7 @@ async function galleryVersions(name, port) {
     if (target.origin !== 'https://www.powershellgallery.com') throw new Error(`Gallery ${name}: unexpected next page origin`)
     url = target.href
   }
-  return [...new Set(versions)]
+  return versions.length ? [...new Set(listed(port, versions))] : []
 }
 
 /** Read General's version tables; reject unfamiliar data rather than erase a good baseline. */
@@ -231,43 +257,41 @@ const PROBES = {
     }
     return entries.map(([version]) => version)
   },
-  async py() {
+  async py(port) {
     // The MCP server and tmuxp are separate PyPI projects with their own stage.
     const packages = {}
     const declared = {}
     for (const name of ['libtmux', 'libtmux-mcp', 'tmuxp']) {
       const { missing, body } = await getJson(`https://pypi.org/pypi/${name}/json`)
-      packages[name] = missing || !body
+      // PyPI keeps a yanked release's files, and pip still installs one that a command pins.
+      packages[name] = missing
         ? null
-        : Object.keys(body.releases ?? {}).filter((v) => (body.releases[v] ?? []).length > 0)
+        : listed(port, Object.entries(body.releases ?? {}).map(([version, files]) => [version, files.every((file) => file.yanked)]))
       declared[name] = declaredStage(body?.info?.classifiers)
     }
     // Only libtmux is tagged in this repository; the others release from their own.
     return { versions: packages.libtmux, packages, declared, tagged: ['libtmux'] }
   },
-  async ruby() {
+  async ruby(port) {
     const names = ['libtmux', 'libtmux-async', 'libtmux-mcp', 'libtmux-workspace']
     const packages = {}
     for (const name of names) {
       const { missing, body } = await getJson(`https://rubygems.org/api/v1/versions/${name}.json`)
-      packages[name] = missing || !Array.isArray(body)
+      packages[name] = missing
         ? null
-        : body
-            .filter((release) => release.yanked_at === null || release.yanked_at === undefined)
-            .map((release) => release.number)
+        : listed(port, body.map((release) => [release.number, Boolean(release.yanked_at)]))
     }
     return { versions: packages.libtmux, packages }
   },
-  async lua() {
+  async lua(port) {
     const { missing, body } = await getText('https://luarocks.org/manifests/tony')
-    if (missing || !body) return null
+    if (missing) return null
     const start = body.search(/^\s{3}libtmux\s*=\s*{/m)
-    if (start < 0) return null
+    if (start < 0) throw new Error('LuaRocks manifest lists no libtmux')
     const rest = body.slice(start)
     const next = rest.slice(rest.indexOf('\n') + 1).search(/^\s{3}[\w.-]+\s*=\s*{/m)
     const section = next < 0 ? rest : rest.slice(0, rest.indexOf('\n') + 1 + next)
-    const versions = [...section.matchAll(/^\s{6}\["([^"]+)"\]\s*=\s*{/gm)].map((match) => match[1])
-    return versions.length > 0 ? versions : null
+    return listed(port, [...section.matchAll(/^\s{6}\["([^"]+)"\]\s*=\s*{/gm)].map((match) => [match[1]]))
   },
   async powershell(port) {
     const packages = {}
@@ -294,13 +318,13 @@ const PROBES = {
     const versions = body.releases.map((release) => release.version).filter((version) => !retired.has(version))
     return { versions, packages: { [name]: versions } }
   },
-  async elixir() {
+  async elixir(port) {
     // Hex lists every release and the retirements beside them. A retired
     // release stays installable, but no reader should be sent to one.
     const { missing, body } = await getJson('https://hex.pm/api/packages/libtmux')
-    if (missing || !body || body.status === 404) return null
+    if (missing) return null
     const retired = new Set(Object.keys(body.retirements ?? {}))
-    return (body.releases ?? []).map((release) => release.version).filter((version) => !retired.has(version))
+    return listed(port, (body.releases ?? []).map(({ version }) => [version, retired.has(version)]))
   },
   async perl() {
     // MetaCPAN's API lists every release of a distribution with the maturity and status PAUSE gave it. A developer
@@ -311,11 +335,10 @@ const PROBES = {
     for (const name of ['LibTmux', 'LibTmux-Async', 'LibTmux-Workspace']) {
       const { status, body } = await getJson(`https://fastapi.metacpan.org/v1/release/_search?q=distribution:${name}&size=100`)
       if (status !== 200 || !Array.isArray(body?.hits?.hits)) throw new Error(`MetaCPAN ${name}: HTTP ${status}`)
-      const releases = body.hits.hits.map((hit) => hit._source)
-      if (releases.some((release) => typeof release?.distribution !== 'string' || !/^\d+\.\d+(?:_\d+)?$/.test(release.version ?? ''))) {
-        throw new Error(`MetaCPAN ${name}: invalid release`)
-      }
-      const installable = releases.filter((release) => release.distribution === name && release.maturity === 'released'
+      const releases = body.hits.hits.map((hit) => hit._source).filter((release) => release.distribution === name)
+      const decimal = releases.filter((release) => /^\d+\.\d+(?:_\d+)?$/.test(release.version))
+      if (decimal.length === 0 && releases.length > 0) throw new Error(`MetaCPAN ${name}: no readable version list`)
+      const installable = decimal.filter((release) => release.maturity === 'released'
         && release.status !== 'backpan' && release.authorized !== false)
       packages[name] = installable.length > 0 ? installable.map((release) => release.version).sort((a, b) => Number(b) - Number(a)) : null
     }
@@ -340,32 +363,25 @@ const PROBES = {
     if (!Array.isArray(index)) throw new Error('Invalid Raku ecosystem index')
     const versions = index
       .filter((entry) => entry?.name === port.packageName && entry.auth === 'zef:libtmux')
-      .map((entry) => entry.version)
-    if (versions.some((version) => typeof version !== 'string' || !releaseTag(`v${version}`, port))) {
-      throw new Error('Unsupported Raku distribution version')
-    }
-    return versions.length > 0 ? versions : null
+      .map((entry) => [entry.version])
+    return versions.length > 0 ? listed(port, versions) : null
   },
-  async ts() {
+  async ts(port) {
     // `libtmux`, not the scoped `@libtmux/libtmux` this probe used to ask for.
     // The scoped name 404s, which classified a published package as having
     // nothing on npm and sent the prompt down the git install branch.
     const { missing, body } = await getJson('https://registry.npmjs.org/libtmux')
-    if (missing || !body || body.error) return null
-    return Object.keys(body.versions ?? {})
+    return missing ? null : listed(port, Object.keys(body.versions ?? {}).map((version) => [version]))
   },
-  async rs() {
+  async rs(port) {
     const { missing, body } = await getJson('https://crates.io/api/v1/crates/libtmux')
-    if (missing || !body || body.errors) return null
-    return (body.versions ?? []).filter((v) => !v.yanked).map((v) => v.num)
+    return missing ? null : listed(port, (body.versions ?? []).map((v) => [v.num, v.yanked]))
   },
-  async go() {
+  async go(port) {
     const { missing, body } = await getText(
       'https://proxy.golang.org/github.com/libtmux/libtmux-go/@v/list',
     )
-    if (missing || body === null) return null
-    const versions = body.split('\n').filter(Boolean)
-    return versions.length > 0 ? versions : null
+    return missing ? null : listed(port, body.split('\n').map((version) => [version]))
   },
   async ocaml(port) {
     // The central opam repository stores each release in a package.version directory.
@@ -378,44 +394,41 @@ const PROBES = {
     const prefix = `${port.packageName}.`
     const versions = body.flatMap((entry) => {
       if (!entry || typeof entry.name !== 'string' || typeof entry.type !== 'string') throw new Error('invalid opam package index')
-      if (entry.type !== 'dir' || !entry.name.startsWith(prefix)) return []
-      const version = entry.name.slice(prefix.length)
-      if (!releaseTag(`v${version}`, port)) throw new Error('unrecognized opam package version')
-      return [version]
+      return entry.type === 'dir' && entry.name.startsWith(prefix) ? [[entry.name.slice(prefix.length)]] : []
     })
-    if (!versions.length) throw new Error('opam package index contains no recognized versions')
-    return versions
+    return listed(port, versions)
   },
   async java(port) {
     const { missing, body } = await getText(
       `https://repo.maven.apache.org/maven2/${port.packageName.split(':')[0].replaceAll('.', '/')}/${port.packageName.split(':')[1]}/maven-metadata.xml`,
     )
-    if (missing || !body) return null
-    return [...body.matchAll(/<version>([^<]+)<\/version>/g)].map((m) => m[1])
+    return missing ? null : listed(port, [...body.matchAll(/<version>([^<]+)<\/version>/g)].map((m) => [m[1]]))
   },
   async kotlin(port) { return PROBES.java(port) },
   async clojure(port) { return PROBES.java(port) },
   async scala(port) { return PROBES.java(port) },
   async fsharp(port) { return PROBES.csharp(port) },
   async csharp(port) {
+    // The registration index says which releases NuGet.org unlisted; the flat container's version list does not.
     const { missing, body } = await getJson(
-      `https://api.nuget.org/v3-flatcontainer/${port.packageName.toLowerCase()}/index.json`,
+      `https://api.nuget.org/v3/registration5-gz-semver2/${port.packageName.toLowerCase()}/index.json`,
     )
-    if (missing || !body) return null
-    return body.versions ?? []
+    if (missing) return null
+    const entries = []
+    for (const page of body.items ?? []) {
+      // A package with many versions leaves the entries of a page to the page's own URL.
+      for (const { catalogEntry } of page.items ?? (await getJson(page['@id'])).body.items) entries.push([catalogEntry.version, catalogEntry.listed === false])
+    }
+    return listed(port, entries)
   },
-  async cxx() {
+  async cxx(port) {
     // vcpkg has no version API; the port directory's manifest is the fact.
     const { missing, body } = await getText(
       'https://raw.githubusercontent.com/microsoft/vcpkg/master/ports/libtmux-cxx/vcpkg.json',
     )
-    if (missing || !body) return null
-    try {
-      const version = JSON.parse(body)['version-semver'] ?? JSON.parse(body).version
-      return version ? [version] : null
-    } catch {
-      return null
-    }
+    if (missing) return null
+    const manifest = JSON.parse(body)
+    return listed(port, [[manifest['version-semver'] ?? manifest.version]])
   },
   async swift(port, tags) {
     // SwiftPM has no central registry: it resolves a dependency straight from
@@ -488,21 +501,27 @@ const seed = existsSync(DEFAULT_OUT) ? read(DEFAULT_OUT) : existsSync(opts.out) 
 const baseline = opts.baseline ? read(opts.baseline) : seed
 const committed = { ports: { ...seed.ports, ...baseline.ports } }
 
+if (opts.port && !PORTS.some((port) => port.slug === opts.port)) throw new Error(`--port: unknown port ${opts.port}`)
+
 const ports = {}
 const notes = []
+/** Say that a port keeps an old entry. One with a release is frozen at it, so a workflow run shows that as a warning. */
+const kept = (previous, text) => notes.push(`${previous.status === 'unpublished' ? 'note: ' : '::warning::'}${text}`)
 for (const port of PORTS) {
-  const previous = committed.ports?.[port.slug]
-  if (!opts.offline && typeof PROBES[port.slug] !== 'function') {
+  const own = !opts.port || port.slug === opts.port
+  const previous = (own ? committed : seed).ports[port.slug]
+  const offline = opts.offline || !own
+  if (!offline && typeof PROBES[port.slug] !== 'function') {
     // A source-only port declares no registry to query. Preserve its explicit
     // unpublished state; any published package still requires a real adapter.
     const sourceOnly = !port.registry && previous?.status === 'unpublished'
       && Object.values(previous.packages ?? {}).every((entry) => entry.status === 'unpublished')
     if (!sourceOnly) throw new Error(`${port.slug}: no registry probe`)
     ports[port.slug] = previous
-    notes.push(`${port.slug}: no registry configured; kept source-only metadata`)
+    notes.push(`note: ${port.slug}: no registry configured; kept source-only metadata`)
     continue
   }
-  if (opts.offline) {
+  if (offline) {
     if (!previous) throw new Error(`--offline needs a committed entry for ${port.slug}`)
     ports[port.slug] = previous
     continue
@@ -526,7 +545,7 @@ for (const port of PORTS) {
     if (!previous) {
       throw new Error(`${port.slug}: could not read tags and nothing committed to fall back to`)
     }
-    notes.push(`${port.slug}: could not read release tags, kept the committed entry`)
+    kept(previous, `${port.slug}: could not read release tags, kept the last known entry`)
     ports[port.slug] = previous
     continue
   }
@@ -535,7 +554,7 @@ for (const port of PORTS) {
     probe = await PROBES[port.slug](port, tags)
   } catch (error) {
     if (!previous) throw new Error(`${port.slug}: probe failed and nothing committed: ${error}`)
-    notes.push(`${port.slug}: probe failed (${error.message}), kept committed value`)
+    kept(previous, `${port.slug}: probe failed (${error.message}), kept the last known entry`)
     ports[port.slug] = previous
     continue
   }
@@ -550,7 +569,7 @@ for (const port of PORTS) {
     // A tag recorded before its package landed stays. One the repository does
     // not carry is stale, and would send readers to a ref that does not exist.
     tag = previous?.tag && tags.includes(previous.tag) ? previous.tag : null
-    if (!tag) notes.push(`${port.slug}: no git tag found`)
+    if (!tag) notes.push(`note: ${port.slug}: no git tag found`)
   }
   const entry = classify(port, versions, tag)
   // A registry's own declaration outranks the stage a version string implies.
@@ -566,6 +585,27 @@ for (const port of PORTS) {
     )
   }
   ports[port.slug] = entry
+}
+
+/*
+ * The guides committed at this revision name packages in their badges, and a
+ * badge without a version stops the build. The published entry can come from a
+ * newer revision that renamed one, and a registry can withdraw one, so the
+ * committed entry decides which packages there are and stands in for a version
+ * that is gone.
+ */
+const known = opts.port && seed.ports[opts.port]
+if (known) {
+  const keepVersion = (now, was, name) => {
+    if (now?.version || !was.version) return now ?? was
+    kept(was, `${opts.port}: the resolved state has no version of ${name}, kept the committed one`)
+    return was
+  }
+  const { packages, ...core } = ports[opts.port]
+  ports[opts.port] = {
+    ...keepVersion(core, known, 'the library'),
+    ...(known.packages && { packages: Object.fromEntries(Object.entries(known.packages).map(([name, was]) => [name, keepVersion(packages?.[name], was, name)])) }),
+  }
 }
 
 /*
@@ -612,4 +652,4 @@ if (opts.check) {
     console.log(`  ${slug.padEnd(7)} ${entry.status.padEnd(12)} ${entry.version ?? '-'} (tag ${entry.tag ?? '-'})`)
   }
 }
-for (const note of notes) console.error(`note: ${note}`)
+for (const note of notes) console.error(note)

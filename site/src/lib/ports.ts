@@ -1314,7 +1314,7 @@ const CORE_PORTS: readonly Port[] = [
     <dependency>
       <groupId>io.github.libtmux</groupId>
       <artifactId>libtmux-bom</artifactId>
-      <version>0.1.0</version>
+      <version>{version}</version>
       <type>pom</type>
       <scope>import</scope>
     </dependency>

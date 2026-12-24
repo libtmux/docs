@@ -153,6 +153,33 @@ Fork pull requests can set `LIBTMUX_DOCS_SOURCE_REPOSITORY` to the selected
 fork's origin for build-only previews. The record retains that origin; the
 publisher still rejects source inputs from outside the catalogued owner.
 
+Version badges, and the versions that install commands name, come from the
+package registry state in `site/src/data/registry.json`. For `latest` and
+`next`, outside a pull request, `port-docs.yml` asks the port's own registry
+through `scripts/resolve-registry.sh --port`. A registry that does not answer
+leaves the port's entry in the `/registry.json` the shell deploy last published.
+`LIBTMUX_DOCS_REGISTRY` names the result, and `build-site.sh` puts it in place
+of the committed file after the snapshot, so every page, integration and script
+reads the same state. If the state cannot be resolved at all, the run warns and
+builds from the committed file.
+
+The build also renders the guides of every port as this revision commits them,
+and stops at a badge whose package the state does not have. So `--port` keeps
+the committed entry of every other port, and the port's own entry keeps the
+committed package names. A package that has no version left keeps its committed
+one, with a warning.
+
+No commit holds that state, so the tree carries it as `registry.json` and the
+inventory records its digest. To rebuild such a tree, check out the recorded
+revisions and set `LIBTMUX_DOCS_REGISTRY` to the published file. A tag tree and
+a pull request use the committed file. Ruby and Lua publish through workflows
+of their own that call `build-site.sh` directly, so their trees also use the
+committed file until those workflows set the variable.
+
+Some install commands do not read the registry state in the port's own tree. C#
+and F# name the version of the documented source, and Julia, Haskell, Lean and
+the Erlang Git form name its revision.
+
 The shared builder snapshots inputs before native generators run and rechecks
 their Git HEADs when assembly starts. Source-bound local builds capture dirty
 state **before** generators update API models. They can be previewed, but the publisher rejects dirty inputs. Full
@@ -417,10 +444,11 @@ Triggers and jobs:
 |---|---|---|
 | push to `main` | `registry` → `build` → `publish-root` | bucket root, `docs` environment |
 | push tag `v*` | `registry` → `build` → `publish-root` | bucket root (same as trunk) |
-| `schedule` (four times an hour), `workflow_dispatch` | `registry`, then `build` → `publish-root` when the registry moved (dispatch always rebuilds) | bucket root |
+| `schedule` (hourly), `workflow_dispatch` | `registry`, then `build` → `publish-root` when the registry moved (dispatch always rebuilds) | bucket root |
 
 `registry` resolves `site/src/data/registry.json` against the live package
-registries, falling back to the `/registry.json` the last deploy published,
+registries with `scripts/resolve-registry.sh`, falling back to the
+`/registry.json` the last deploy published,
 and hands the result to every locale's build; `publish-root` then publishes
 it. Install commands therefore follow a port's release within the hour with
 no commit here. A pull request builds from the committed file, so its result
@@ -572,6 +600,20 @@ that names its inputs, and refuses it when `publish` is true.
 The `badges` job runs `scripts/check-port-badges.mjs` over each family's staged
 guides at the same head. It lists every unmapped badge with port, file and URL,
 where the build stops at the first.
+
+## Core data freshness check (`core-freshness.yml`)
+
+Runs weekly and on demand. A port's Core page is committed here at one source
+revision, so a release does not move it. `scripts/check-core-freshness.mjs`
+takes the newest final release of each port whose tagged commit is 14 days old
+and fails when the home example, or a recording of it, is from an older commit.
+It names the port, the data, the revision and the release. The 14 days leave
+time for the refresh in [RELEASE.md](../.github/RELEASE.md); a newer release
+does not restart them. A port with no final release tag has nothing to compare.
+A port that cannot be read also fails the run, after the others are checked.
+
+The capability examples in `example-sources.json`, the tmux evidence and the MCP
+data are not checked.
 
 ## Secrets this scheme expects
 
