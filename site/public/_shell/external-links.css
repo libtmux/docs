@@ -7,7 +7,8 @@ a[data-external-link]:not([data-external-link-icon])::after {
   margin-inline-start: 0.22em;
   vertical-align: -0.05em;
   background-color: currentColor;
-  mask: url("./external-link.svg") center / contain no-repeat;
+  /* The docs draw the mark inline. WebKit masks an inline box only where a mask image is painted and fills the rest, so a clear layer covers the box. */
+  mask: url("./external-link.svg") center / contain no-repeat, linear-gradient(transparent, transparent);
 }
 @media (forced-colors: active) {
   a[data-external-link]:not([data-external-link-icon])::after { background-color: LinkText; forced-color-adjust: none; }
