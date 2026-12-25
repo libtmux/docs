@@ -17,6 +17,11 @@ function page() {
   return { win, doc: win.document, dispose }
 }
 describe('shared external link hints', () => {
+  it('masks the whole box of the mark, since WebKit fills an inline box wherever no mask image is painted', () => {
+    const css = readFileSync(new URL('../public/_shell/external-links.css', import.meta.url), 'utf8')
+    expect(css.match(/^\s*mask:.*$/gm)).toEqual(['  mask: url("./external-link.svg") center / contain no-repeat, linear-gradient(transparent, transparent);'])
+  })
+
   it('keeps external metadata on icon links without adding a second visual glyph', async () => {
     const { doc, win } = page()
     const fixtures = doc.createElement('div')

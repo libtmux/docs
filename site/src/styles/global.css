@@ -276,8 +276,8 @@ html { font-size: clamp(1rem, 1rem + (100vw - 120rem) / 480, 1.25rem); }
    takes a touch-target-tall hit area; the list-like rows (breadcrumbs, the footer's links) take the full row height. The
    release notice's close button and its More summary are `position: static` in one layout and `absolute` in another, so
    `contain: layout` makes them the hit area's containing block without moving them. The context bar sits directly above
-   the notice, so their hit area reaches only .25rem up and takes the rest below. The code frame's copy button is a drawn
-   square, so it grows to the touch target and its icon keeps its size. */
+   the notice, so their hit area reaches only .25rem up and takes the rest below. `ec-code-frame.mjs` sizes the code frame's
+   copy button. */
 @media (pointer: coarse) {
   :is(.page-control, .toolbar-button, .context-settings-toggle, .context-settings-back, .api-nav-toggle, .inventory-help-link, footer .icons a) { position: relative; }
   :is(.prerelease-notice__dismiss, .prerelease-notice__more summary) { contain: layout; }
@@ -287,9 +287,6 @@ html { font-size: clamp(1rem, 1rem + (100vw - 120rem) / 480, 1.25rem); }
   .section-search input { min-height: var(--touch-target); }
   .site-header .scheme-switch__option { position: relative; }
   .site-header .scheme-switch__option::before { content: ''; position: absolute; inset: calc((100% - var(--touch-target)) / 2) 0; }
-  .expressive-code .frame .copy button { width: var(--touch-target); height: var(--touch-target); }
-  .expressive-code .frame .copy button::after { margin: calc((var(--touch-target) - 1.55rem) / 2); }
-  .expressive-code:not(.ws-config .expressive-code, .home-example-player .expressive-code) .frame:has(> .copy) pre > code .ec-line:nth-child(-n+2) .code { padding-inline-end: calc(var(--touch-target) + 0.75rem); }
 }
 
 /* The mark after an external link stays with the link's last character. The shell draws it as an inline-block, and a
@@ -504,6 +501,8 @@ html[data-theme-mode="dark"] {
  */
 :root {
   --scrollbar-room: 1rem;
+  /* The height of a code frame's title bar, and of the strip that stands in for one on touch (ec-code-frame.mjs). */
+  --code-bar: 2.125rem;
 }
 
 /* Preserve literal tabs while keeping compact indentation. */

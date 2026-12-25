@@ -371,7 +371,15 @@ describe('Expressive Code frames', () => {
       expect(read('styles/global.css')).toMatch(/:root\s*\{\s*--scrollbar-room:\s*1rem;/)
       // The boxes that reserve the bar's lane for a frame whose own Copy button is on.
       for (const file of ['components/HomeExample.astro', 'components/CoreShowcase.astro']) {
-        expect(read(file), file).toMatch(/scrollbar-gutter: stable[^\n]*\n[^\n]*\.expressive-code \.frame\) \{ --code-scrollbar: var\(--scrollbar-room\); \}/)
+        expect(read(file), file).toMatch(/scrollbar-gutter: stable[^\n]*\n[^\n]*\.expressive-code \.frame\) \{ --code-scrollbar: var\(--scrollbar-room\);/)
+      }
+    })
+
+    it('gives Copy its own place on a screen without hover or with a finger, and leaves paper alone', () => {
+      expect(baseStyles).toMatch(/@media screen and \(hover:\s*none\), ?screen and \(pointer:\s*coarse\)\s*\{[^@]*--copy-target:/)
+      for (const layout of ['core-player', 'workspace-showcase']) {
+        const styles = readFileSync(new URL(`../src/styles/${layout}.css`, import.meta.url), 'utf8')
+        expect(styles, layout).toMatch(/@media \(hover: none\), \(pointer: coarse\) \{[^@]*\.copy/)
       }
     })
 

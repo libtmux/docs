@@ -500,7 +500,7 @@ describe('pickers, touch targets, focus and labels', () => {
       ['styles/global.css', '.inventory-help-link, footer .icons a)::after { ' + square],
       ['styles/global.css', ':is([data-breadcrumb-item], .crumb-collapsed > a, footer ul.flex a, [data-ci-examples] li a) { display: inline-flex; align-items: center; min-height: var(--touch-target); }'],
       ['styles/global.css', '.site-header .scheme-switch__option::before { ' + hit],
-      ['styles/global.css', '.expressive-code .frame .copy button { width: var(--touch-target); height: var(--touch-target); }'],
+      ['plugins/ec-code-frame.mjs', '.copy button { width: var(--copy-target); height: var(--copy-target); background: none; }'],
       ['styles/api.css', '.api-member-chips button::after, .api-reference-eyebrow > a.api-badge::before { ' + hit],
       ['styles/api.css', '.heading-link::after { ' + square],
       ['styles/api.css', '.api-copy-name::before { inset: min(0px, calc((1lh - var(--touch-target)) / 2)); }'],

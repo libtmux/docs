@@ -130,6 +130,7 @@
  */
 .ws-config .ws-config__panel .expressive-code .frame {
   position: static;
+  padding: 0;
 }
 
 .ws-config .ws-config__panel .expressive-code .frame .copy {
@@ -141,6 +142,7 @@
   width: var(--control-sm);
   height: var(--ws-copy);
   opacity: 1;
+  background: none;
 }
 
 /* The icon is the box less its margins: 1rem square, centred. */
@@ -152,7 +154,7 @@
   padding-inline-end: calc(var(--control-sm) + 0.5rem);
 }
 
-@media (pointer: coarse) {
+@media (hover: none), (pointer: coarse) {
   .ws-body,
   .ws-config {
     --ws-copy: var(--touch-target);

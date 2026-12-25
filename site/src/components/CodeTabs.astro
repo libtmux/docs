@@ -64,7 +64,7 @@
 
   /* The tab strip owns the seam; an attached frame keeps only its side and
      bottom borders. Frames after explanatory prose retain their corners. */
-  .code-tab-panel > .expressive-code:first-child :is(.frame > .header, .frame > pre),
+  .code-tab-panel > .expressive-code:first-child :is(.frame, .frame > .header, .frame > pre),
   .code-tab-panel > .expressive-code:first-child .frame.has-title:not(.is-terminal) > .header::before {
     border-color: var(--color-edge);
     border-top-width: 0;
