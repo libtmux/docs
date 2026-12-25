@@ -925,6 +925,11 @@ describe('the player component', () => {
     expect(single.document.querySelector('[data-home-view="full"] .expressive-code .core-copy')).toBeNull()
   })
 
+  it('shades the edge above scrolled code with black, since muted ink is light on the dark theme', () => {
+    const css = readFileSync(new URL('../src/styles/core-player.css', import.meta.url), 'utf8')
+    expect(css).toMatch(/--core-scroll-shade: rgb\(0 0 0 \/ [\d.]+\);\s*--core-scroll-shadow: inset 0 [^;]* var\(--core-scroll-shade\);/)
+  })
+
   it('marks and numbers the calls of a program that has a single view, which is its full one', async () => {
     const { document, win, capability } = await mount({ run: true, single: true })
     expect([...document.querySelectorAll('[data-home-view]')].map((view) => view.getAttribute('data-home-view'))).toEqual(['full'])
