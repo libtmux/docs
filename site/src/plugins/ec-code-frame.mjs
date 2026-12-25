@@ -95,9 +95,47 @@ export function codeFrame() {
        * paint. A layout that places Copy elsewhere sets its own offset, which outranks this.
        */
       .frame .copy { inset-inline-end: calc(var(--ec-brdWd) + var(--ec-uiPadInl) / 2 + var(--code-scrollbar, 0px)); }
+      /* Forced colours paint the icon's fill in the colour behind it. */
+      @media (forced-colors: active) { .frame .copy button::after { background-color: ButtonText; } }
       /* The role label, after the file name. */
       .frame .header .role { align-self: center; padding-inline: 0.75rem; font-size: 0.8125rem; font-weight: 400; line-height: 1.3; color: var(--color-foreground-muted, var(--color-muted)); }
       .frame .header .role b { font-weight: 600; color: var(--text-color, inherit); }
+      /*
+       * On a touch screen Copy has a place of its own, clear of the code: the end of the title bar, else a strip above the
+       * code, or the end of a single line. A layout that scrolls its code down sets --copy-strip to the whole --code-bar.
+       */
+      @media screen and (hover: none), screen and (pointer: coarse) {
+        .frame {
+          --copy-bar: var(--code-bar, 2.125rem);
+          --copy-target: var(--touch-target, 2.75rem);
+          --copy-rim: calc((var(--copy-target) - var(--control-sm, 2rem)) / 2);
+          .copy { inset-block-start: calc((var(--copy-bar) - var(--copy-target)) / 2); inset-inline-end: 0; }
+          .copy button { width: var(--copy-target); height: var(--copy-target); background: none; }
+          .copy button div { inset: var(--copy-rim); }
+          .copy button::after { margin: calc(var(--copy-rim) + 0.475rem); }
+          .copy button:focus-visible { outline-offset: calc(-1 * var(--copy-rim)); }
+          /* The bar's text ends at the drawn square. The space inside the square is the gap before the icon. */
+          .header { padding-inline-end: calc(var(--copy-target) - var(--copy-rim)); }
+          .header .role { padding-inline-end: 0; }
+          /* Expressive Code ends the first line short of a Copy that stands over it. */
+          pre .ec-line:nth-child(1) .code { padding-inline-end: var(--ec-codePadInl); }
+        }
+        .frame[data-cap] { --copy-strip: var(--copy-bar); }
+        /* Without a bar the frame draws the box its pre draws elsewhere, so the code scrolls inside it and clear of Copy. */
+        .frame:where(:not(.has-title, .is-terminal):has(> .copy)) {
+          padding-block-start: var(--copy-strip, calc(var(--copy-bar) - var(--ec-codePadBlk)));
+          border: var(--ec-brdWd) solid var(--ec-brdCol);
+          background: var(--code-background);
+          > pre { border: 0; }
+          > .cap { border: 0; border-block-start: var(--ec-brdWd) solid var(--ec-brdCol); }
+        }
+        .frame:not(.has-title, .is-terminal):has(> .copy) > .rail { margin-block-start: 0; }
+        .frame:where(:not(.has-title, .is-terminal):has(> .copy):not(:has(.ec-line:nth-child(2)))) {
+          padding-block-start: 0;
+          padding-inline-end: var(--copy-target);
+          .copy { inset-block-start: calc((var(--ec-codeLineHt) * var(--ec-codeFontSize) + 2 * var(--ec-codePadBlk) - var(--copy-target)) / 2); }
+        }
+      }
       /* An excerpt is part of a program, so its header rule is dashed. */
       .frame[data-role='excerpt'] .header { background-image: none; border-bottom: 1px dashed var(--ec-frm-edTabBarBrdBtmCol); }
       /* The lines an excerpt's range link points at, on arrival. The first row also takes :target where a script has not run. */

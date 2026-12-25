@@ -459,6 +459,9 @@ html[data-theme-mode="dark"] .mcp-replay {
   font-size: inherit;
 }
 
+/* The body clips what leaves it, so on touch the strip above a result is as tall as Copy's hit area (ec-code-frame.mjs). */
+.mcp-result .mcp-result__body .expressive-code .frame { --copy-bar: var(--touch-target); }
+
 /* tmux preview */
 
 .mcp-tmux {

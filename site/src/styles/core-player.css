@@ -860,6 +860,13 @@ html[data-js] .core-player__results > .core-result[data-off] {
   --ec-codeLineHt: calc(1.7 * 0.8125rem);
 }
 
+/* On touch a returned value shows Copy at rest in its corner. The value wraps, so the lines beside Copy end short of it and the box needs no strip for it. */
+@media (hover: none), (pointer: coarse) {
+  .home-example-player .core-player__side .core-result__value .expressive-code .frame { padding: 0; }
+  .home-example-player .core-player__side .core-result__value .expressive-code .frame > .copy { inset-block-start: 0; }
+  .home-example-player .core-player__side .core-result__value .expressive-code .ec-line:nth-child(-n+2) .code { padding-inline-end: var(--copy-target); }
+}
+
 /* The showcase and the landing page set the height of their programs on every code block in a panel; a returned value takes the height it needs. */
 .home-example-player .core-player__side .core-result__value .expressive-code pre {
   height: auto;

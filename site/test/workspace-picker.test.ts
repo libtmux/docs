@@ -344,7 +344,7 @@ describe('the picker as rendered', () => {
     const showcase = readFileSync(new URL('../src/styles/workspace-showcase.css', import.meta.url), 'utf8')
     expect(showcase, 'Copy is placed against the configuration, not its frame').toMatch(/\.ws-config \.ws-config__panel \.expressive-code \.frame \{\s*position: static;/)
     expect(showcase).toMatch(/\.ws-config \.ws-config__panel \.expressive-code \.frame \.copy \{\s*inset-block-start: calc\(\(var\(--ws-strip\) - var\(--ws-copy\)\) \/ 2\);\s*inset-inline-end: 0\.25rem;/)
-    expect(showcase, 'shown at rest').toMatch(/\.copy button \{\s*width: var\(--control-sm\);\s*height: var\(--ws-copy\);\s*opacity: 1;/)
+    expect(showcase, 'shown at rest, with no fill over the strip').toMatch(/\.copy button \{\s*width: var\(--control-sm\);\s*height: var\(--ws-copy\);\s*opacity: 1;\s*background: none;/)
   })
 
   it('keeps the window tabs on one line in a strip that scrolls', () => {
