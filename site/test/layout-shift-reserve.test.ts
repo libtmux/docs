@@ -100,7 +100,7 @@ describe('the inset gutter, stacked results height, Copy, and narrow controls ba
     expect(playerCss, 'a short value is as tall as its Copy button, so it never scrolls').toMatch(/\.core-result__value \{[^}]*min-height:\s*var\(--core-copy-reach\);/)
     // Copy is an icon: its word is for assistive technology only, so "Copied" moves nothing and no sizer is needed.
     expect(playerCss).toMatch(/\.home-example-toolbar \.core-copy__label \{[^}]*clip-path:\s*inset\(50%\);/)
-    expect(playerCss, 'on touch the Copy row is drawn as tall as the button the script puts in it').toMatch(/@media \(pointer: coarse\) \{[^}]*html\[data-js\] \.home-example-toolbar--copy \{ min-height: calc\(var\(--touch-target\) \+ 1px\); \}/)
+    expect(playerCss, 'on touch the strip for the corner Copy is there before the script adds the button').toMatch(/html\[data-js\] \.home-example-player \.home-example-code:not\(\[data-toolbar\]\) \{\s*--home-toolbar-row: var\(--code-bar\);/)
     expect(replayCss, 'a narrow bar gives the rail its own row').toMatch(/@container \(width < 36rem\) \{\s*\.mcp-replay__rail \{[^}]*flex: 1 0 100%;[^}]*order: -1;/)
   })
 })

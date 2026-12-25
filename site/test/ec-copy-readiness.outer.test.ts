@@ -23,6 +23,7 @@ let releaseScript: () => void
 let scriptReleased: Promise<void>
 let body: string
 let frames: string
+let player: string
 let script: string
 
 async function copiedText(page: Page, expected: string) {
@@ -71,6 +72,8 @@ beforeAll(async () => {
     return `<div data-kind="${kind}">${layout[0]}${toHtml(renderedGroupAst)}${layout[1]}</div>`
   }))
   frames = drawn.join('')
+  const program = await renderer.ec.render(plain(many!, 'copy="off"'))
+  player = `<div class="home-example" data-player><div class="home-example-player"><div class="home-example-stage"><div class="home-example-code"><div class="home-example-view">${toHtml(program.renderedGroupAst)}</div></div></div></div></div>`
   const styles = [renderer.baseStyles, renderer.themeStyles, ...rendered.styles].join('\n')
   server = createServer(async (request, response) => {
     if (request.url === '/copy.js') {
@@ -80,7 +83,7 @@ beforeAll(async () => {
       return
     }
     response.setHeader('Content-Type', 'text/html')
-    response.end(`<!doctype html><html data-theme-mode="light"><head><meta name="viewport" content="width=device-width"><style>${styles}</style>${request.url === '/frames' ? `<style>${layouts}</style>` : ''}</head><body>${request.url === '/frames' ? frames : body}<script type="module" src="/copy.js"></script></body></html>`)
+    response.end(`<!doctype html><html data-theme-mode="light"><head><meta name="viewport" content="width=device-width"><style>${styles}</style>${request.url === '/' ? '' : `<style>${layouts}</style>`}</head><body>${request.url === '/frames' ? frames : request.url === '/player' ? player : body}<script type="module" src="/copy.js"></script></body></html>`)
   })
   await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve))
   const address = server.address()
@@ -246,5 +249,105 @@ describe('Copy on a touch screen', () => {
     } finally {
       await context.close()
     }
+  })
+})
+
+describe('the Core player\'s Copy over a program with no toolbar', () => {
+  /** The page as drawn, then with the rail and the button the player's script adds. */
+  async function measure(width: number, touch: boolean, { script = true, toolbar = false, hidden = false, height = 900, long = false } = {}) {
+    const context = await browser.newContext({ viewport: { width, height }, isMobile: touch, hasTouch: touch })
+    try {
+      const page = await context.newPage()
+      await page.goto(`${origin}/player`)
+      return await page.evaluate(({ script: bound, toolbar, hidden, long }) => {
+        document.documentElement.toggleAttribute('data-js', bound)
+        const code = document.querySelector<HTMLElement>('.home-example-code')!
+        code.toggleAttribute('data-toolbar', toolbar)
+        document.querySelector('.home-example-player')!.toggleAttribute('data-preview-hidden', hidden)
+        const block = code.querySelector<HTMLElement>('.expressive-code')!
+        const [frame, pre] = [block.querySelector<HTMLElement>('.frame')!, block.querySelector('pre')!]
+        const line = pre.querySelector('.ec-line .code')!
+        if (long) line.textContent = 'a long first line '.repeat(20)
+        const place = () => [pre, code].map((element) => element.getBoundingClientRect()).flatMap((box) => [box.top, box.height])
+        const drawn = place()
+        const rail = document.createElement('div')
+        rail.className = 'core-hang'
+        const copy = document.createElement('button')
+        copy.className = 'core-copy'
+        if (bound) { pre.before(rail); block.append(copy) }
+        const [box, panel, text] = [copy, code, pre].map((element) => element.getBoundingClientRect())
+        const words = document.createRange()
+        words.selectNodeContents(line)
+        const corner = (element: Element) => { const style = getComputedStyle(element); return [style.borderStartStartRadius, style.borderStartEndRadius].join(' ') }
+        return {
+          moved: place().some((edge, index) => edge !== drawn[index]), height: panel!.height, strip: text!.top - panel!.top, below: panel!.bottom - text!.bottom,
+          reach: Math.max(...[...words.getClientRects()].map((word) => word.right)) - box!.left,
+          clear: box!.bottom <= text!.top, inset: [panel!.right - box!.right, box!.top - panel!.top], size: [box!.width, box!.height],
+          rail: rail.isConnected && rail.getBoundingClientRect().top - text!.top,
+          ground: getComputedStyle(frame).backgroundColor === getComputedStyle(pre).backgroundColor,
+          corners: [corner(frame), corner(pre)],
+        }
+      }, { script, toolbar, hidden, long })
+    } finally {
+      await context.close()
+    }
+  }
+
+  it('has a strip of its own above the code on touch, inside the program\'s height and the card\'s corners', async () => {
+    const { ground, reach: _, ...drawn } = await measure(375, true)
+    expect(ground, 'the strip is the code\'s own colour').toBe(true)
+    const strip = { moved: false, strip: 34, below: 0, clear: true, inset: [6, 1], size: [32, 32], rail: 0 }
+    expect(drawn).toEqual({ ...strip, height: 272, corners: ['7px 7px', '0px 0px'] })
+    expect(await measure(1100, true), 'a tablet, whose tmux stands beside the code').toMatchObject({ ...strip, height: 560, corners: ['7px 0px', '0px 0px'] })
+  })
+
+  it('rounds the strip with the card where the code meets the tmux or stands without it', async () => {
+    const corners = async (...of: Parameters<typeof measure>) => (await measure(...of)).corners
+    expect(await corners(1100, true, { hidden: true }), 'the preview is hidden').toEqual(['7px 7px', '0px 0px'])
+    expect(await corners(640, true, { height: 360 }), 'a phone on its side').toEqual(['7px 0px', '0px 0px'])
+  })
+
+  it('stands at the code\'s top right with a mouse, clear of the scrollbar', async () => {
+    expect(await measure(1100, false)).toMatchObject({ moved: false, height: 560, strip: 0, below: 0, inset: [16, 2], size: [32, 32], rail: 0 })
+  })
+
+  it('wraps a long first line short of the button with a mouse, and leaves it whole on touch', async () => {
+    for (const width of [375, 1100]) expect((await measure(width, false, { long: true })).reach).toBeLessThanOrEqual(0)
+    expect((await measure(375, true, { long: true })).reach).toBeGreaterThan(0)
+  })
+
+  it.each([[false, 'to the script'], [true, 'where the reader scrolled it']])('leaves scrolled code (by hand: %s) %s when the first line wraps above it', async (byHand) => {
+    const context = await browser.newContext({ viewport: { width: 1100, height: 900 } })
+    try {
+      const page = await context.newPage()
+      await page.goto(`${origin}/player`)
+      const { moved, wrapped } = await page.evaluate(async (byHand) => {
+        const drawn = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+        document.documentElement.toggleAttribute('data-js', true)
+        const pre = document.querySelector('.home-example-code pre')!
+        const first = pre.querySelector('.ec-line .code')!
+        first.textContent = 'one row'
+        pre.toggleAttribute('data-scrolled', byHand)
+        await drawn()
+        const height = pre.scrollHeight
+        pre.scrollTop = 60
+        await drawn()
+        first.textContent = 'a long first line '.repeat(20)
+        await drawn()
+        return { moved: pre.scrollTop - 60, wrapped: pre.scrollHeight - height }
+      }, byHand)
+      expect(wrapped).toBeGreaterThan(0)
+      expect(moved).toBe(byHand ? wrapped : 0)
+    } finally {
+      await context.close()
+    }
+  })
+
+  it('leaves no strip on a page without script, which has no button', async () => {
+    expect(await measure(375, true, { script: false })).toMatchObject({ height: 272, strip: 0, below: 0 })
+  })
+
+  it('leaves no strip over a program whose toolbar has yet to parse', async () => {
+    expect(await measure(375, true, { toolbar: true })).toMatchObject({ height: 272, strip: 0, below: 0 })
   })
 })

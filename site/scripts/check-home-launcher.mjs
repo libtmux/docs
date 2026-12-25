@@ -95,7 +95,6 @@ export async function checkHomeResponsiveLayout(page, width, port = null) {
     const options = toolbar ? bounds(toolbar) : null
     return {
       singleView: example.hasAttribute('data-single-view'),
-      // The toolbar also holds Copy, so a program of one view still has it; the choices are the toggles.
       hasOptions: Boolean(example.querySelector('[data-example-errors], [data-example-cleanup]')),
       overflow: document.documentElement.scrollWidth > innerWidth + 1,
       pickerRow: Math.abs(language.y - solution.y) < 1,
@@ -368,9 +367,9 @@ export async function checkHomeLauncher(browser, base) {
         assert.equal(await panel.locator('[data-home-view]:visible').count(), 1, `${proof.port}/${view}: exactly one complete program is shown`)
         assert(await selected.isVisible(), `${proof.port}/${view}: the selected program is shown`)
         const binding = view === 'full' ? proof : proof.variants[view]
-        // The player draws one Copy in the toolbar below the code; an example without a player uses Expressive Code's own Copy button.
+        // The player draws its Copy in the toolbar below the code or, with no toolbar, over the program shown; an example without a player uses Expressive Code's own Copy button.
         const copyButton = await panel.evaluate((element) => element.hasAttribute('data-player'))
-          ? panel.locator('.home-example-toolbar .core-copy')
+          ? (singleView ? selected : panel.locator('.home-example-toolbar')).locator('.core-copy')
           : selected.locator('[data-code]')
         await page.evaluate(() => { window.__homeCopiedPrompt = null })
         await copyButton.click()
