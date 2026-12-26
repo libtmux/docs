@@ -26,6 +26,7 @@ import * as labels from '../src/lib/api-labels'
 import * as wordBreak from '../src/lib/word-break'
 import * as nativeName from '../src/lib/native-name'
 import * as ports from '../src/lib/ports'
+import * as registry from '../src/lib/registry'
 import * as products from '../src/lib/product-api'
 import * as versions from '../src/lib/versions'
 import * as roots from '../src/lib/site-root'
@@ -68,7 +69,7 @@ async function components(stubs: Readonly<Record<string, string>> = {}) {
     ...Object.fromEntries(Object.entries({
       'api-glossary': glossary, 'api-models': models, 'api-sections': sections, 'inventory-targets': inventory,
       'api-relationships': relationships, 'api-collections': collections, 'api-equivalents': equivalents, 'api-tmux-sections': tmuxSections, 'api-tree': tree, 'api-search': search, 'api-sidebar': apiSidebar,
-      'api-labels': labels, 'word-break': wordBreak, 'native-name': nativeName, ports, 'product-api': products,
+      'api-labels': labels, 'word-break': wordBreak, 'native-name': nativeName, ports, registry, 'product-api': products,
       versions, 'site-root': roots, 'docs-paths': docsPaths, sidebar, 'documentation-navigation': documentation, 'sidebar-head': sidebarHead, 'page-end': pageEnd,
       'page-ports-for': pagePorts, 'markdown-twins': markdown, 'tmux-manual-data': manual, 'tmux-reference': reference, 'tmux-catalog': catalog,
       branding, 'mention-badge': mentionBadge, 'perl-pod': perlPod, 'heading-link': headingLink, 'client-modes': clientModes, 'edit-links': editLinks, highlight,

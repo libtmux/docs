@@ -26,10 +26,14 @@
 
 (defn- var-doc
   "A var's docstring and the directory libtmux keeps in its `:libtmux/directory`
-  metadata, joined as libtmux-java's own API reference joins them."
+  metadata, joined as libtmux-java's own API reference joins them, then the
+  release its `:added` metadata names."
   [metadata]
-  (let [doc (:doc metadata) directory (:libtmux/directory metadata)]
-    (if (or (str/blank? doc) (str/blank? directory)) doc (str doc "\n\n" directory))))
+  (let [doc (:doc metadata) directory (:libtmux/directory metadata) added (:added metadata)]
+    (if (str/blank? doc)
+      doc
+      (str doc (when-not (str/blank? directory) (str "\n\n" directory))
+           (when-not (str/blank? added) (str "\n\nversionadded: " added))))))
 
 (defn- tag-text [namespace metadata]
   (when-let [tag (:tag metadata)]

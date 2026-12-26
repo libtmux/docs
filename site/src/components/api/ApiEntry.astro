@@ -659,6 +659,14 @@ const hasBody =
     }
 
     {
+      symbol.doc?.since && /\s/.test(symbol.doc.since) && (
+        <Aside type="note" title="Added">
+          <ApiProse text={symbol.doc.since} index={index} context={symbol} />
+        </Aside>
+      )
+    }
+
+    {
       symbol.doc?.changed && (
         <Aside type="note" title="Changed">
           <ApiProse text={symbol.doc.changed} index={index} context={symbol} />

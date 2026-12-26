@@ -13,6 +13,7 @@ import { productApiAlternatives, productApiHref, productApiIndex } from '../../l
 import { DOC_PRODUCTS, PORT_BY_SLUG, portPageUrl, portTree, productApiPath, type DocProduct } from '../../lib/ports'
 import { symbolSource } from '../../lib/markdown-twins'
 import { symbolDescription } from '../../lib/branding'
+import { addedText } from '../../lib/registry'
 import { withRoot } from '../../lib/site-root'
 import { alternateDocs } from '../../lib/perl-pod'
 import '../../styles/api.css'
@@ -61,6 +62,7 @@ const tmuxSections = apiTmuxSections(model.port, symbol, alternativesFor(symbol)
   pageSource={symbolSource(model, symbol)} markdown="source">
   <div class="api-reference-content not-prose">
   {symbol.apiScope === 'supporting' && <p>This type appears in public signatures. It is not a package entry point.</p>}
+  {symbol.added && <p class="api-reference-eyebrow" data-pagefind-ignore="all">{addedText(port, model, symbol)}</p>}
   <ApiEntry symbol={symbol} index={index} port={model.port} alternativesFor={alternativesFor} heading linkRows={false} sourceUrl={(entry) => sourceUrl(model, entry)}
     alternate={(entry) => alternateDocs(model, entry, version)} />
   <ApiTmuxSections sections={tmuxSections} port={model.port} />

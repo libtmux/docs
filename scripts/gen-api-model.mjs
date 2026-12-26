@@ -50,6 +50,7 @@ import { inheritProductFromOwners } from '../packages/api-model/src/products.ts'
 import { pageSlug, recordAccessorSlugOwner } from '../packages/api-model/src/prose.ts'
 import { navSidecar } from '../packages/api-model/src/nav-sidecar.ts'
 import { misplacedOverloads } from '../packages/api-model/src/overloads.ts'
+import { applyHistory, liftSymbolNotes } from '../packages/api-model/src/history.ts'
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const portBySlug = Object.fromEntries(PORT_DEFS.map((port) => [port.slug, port]))
@@ -225,6 +226,31 @@ function requireDoxygen(binary) {
     throw new Error(`Expected tested Doxygen ${DOXYGEN_VERSION}, got ${version}`)
   }
   return version
+}
+
+/**
+ * Give each public name the release that first had it.
+ *
+ * A pull request to the port fails for a name that is in no release and has no
+ * note, while its author can still write one. Any other build only warns, so
+ * a missing note never holds back the published reference.
+ */
+function datePublicNames(port, repo, model) {
+  model.symbols = model.symbols.map(liftSymbolNotes)
+  // Python's workspace and MCP packages release from repositories of their own, whose releases are not recorded.
+  const elsewhere = new Set((model.sources ?? []).filter((source) => source.repo && source.repo !== repo).map((source) => source.product))
+  const releasedHere = (symbol) => !elsewhere.has(symbol.product)
+  applyHistory(model.symbols.filter((symbol) => !releasedHere(symbol)), [])
+  const file = join(repoRoot, 'site/src/data/api-history', `${port}.json`)
+  // A port that has not released yet has no earlier release to compare with.
+  const recorded = existsSync(file)
+  const undated = applyHistory(model.symbols.filter(releasedHere), recorded ? JSON.parse(readFileSync(file, 'utf8')) : [])
+  if (!recorded || !undated.length) return
+  const blocking = process.env.GITHUB_EVENT_NAME === 'pull_request' && process.env.GITHUB_REPOSITORY === repo
+  const shown = undated.slice(0, 20).join(', ') + (undated.length > 20 ? ` and ${undated.length - 20} more` : '')
+  console.log(`${blocking ? '::error::' : '::warning::'}${port}: no release has ${shown}. ` +
+    'End the doc comment of each with a paragraph such as "versionadded: 1.2.0", naming the release that will add it')
+  if (blocking) process.exit(1)
 }
 
 /** Where each port's sources live, and what to feed the extractor. */
@@ -1185,6 +1211,8 @@ for (const [port, cfg] of Object.entries(PORTS)) {
       writeFileSync(recipe, `${JSON.stringify(homes, null, 2)}\n`)
     }
   }
+
+  datePublicNames(port, cfg.repo, model)
 
   const out = join(repoRoot, 'site/src/data/api', `${port}.json`)
   mkdirSync(dirname(out), { recursive: true })

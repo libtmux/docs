@@ -1,3 +1,4 @@
+import { takeVersionNotes } from '../history.ts'
 import type { DocBlock, Param, Signature } from '../model.ts'
 
 /**
@@ -278,8 +279,10 @@ export interface ParsedDoc {
  * Extracting `deprecated` with a regex while leaving the line in place is why
  * pages showed the raw `.. deprecated:: 0.17` beside the notice built from
  * it — the value was read twice and removed never.
+ *
+ * With `kinds`, only those directives at the margin.
  */
-function directives(text: string): {
+function directives(text: string, kinds?: string[]): {
   rest: string
   found: { kind: string; arg: string; body: string }[]
 } {
@@ -308,7 +311,7 @@ function directives(text: string): {
       continue
     }
     const start = /^(\s*)\.\.\s+([a-z-]+)::\s*(.*)$/.exec(line)
-    if (start) {
+    if (start && (!kinds || (!start[1] && kinds.includes(start[2])))) {
       close()
       open = { kind: start[2], arg: start[3].trim(), body: [], indent: start[1].length }
       continue
@@ -330,9 +333,16 @@ function directives(text: string): {
 }
 
 export function parsePythonDoc(raw: string): ParsedDoc {
-  const text = dedentDocstring(raw)
-  const { intro, named } = sections(text)
-  const { rest: introText, found: dirs } = directives(pythonDocBody(intro))
+  // A note at the margin is the docstring's own, even below a section, which would otherwise take it for its text.
+  const versions = directives(dedentDocstring(raw), ['versionadded', 'versionchanged', 'deprecated'])
+  const plain = takeVersionNotes(versions.rest)
+  const { intro, named } = sections(plain.text)
+  const { rest: introText, found } = directives(pythonDocBody(intro))
+  const dirs = [
+    ...versions.found,
+    ...plain.notes.map(({ kind, text }) => ({ kind: kind === 'since' ? 'versionadded' : 'versionchanged', arg: text, body: '' })),
+    ...found,
+  ]
   const notes = ['Notes', 'Warnings'].flatMap((name) => {
     const section = directives(pythonDocBody(named.get(name)?.join('\n') ?? ''))
     dirs.push(...section.found)
@@ -377,7 +387,7 @@ export function parsePythonDoc(raw: string): ParsedDoc {
 
   const examplesText = (named.get('Examples') ?? []).join('\n')
   const value = (kind: string) => dirs.filter((d) => d.kind === kind)
-    .map((d) => [d.arg, d.body].filter(Boolean).join(' — ').trim()).filter(Boolean).join('\n\n') || undefined
+    .map((d) => [d.arg, d.body].filter(Boolean).join(': ').trim()).filter(Boolean).join('\n\n') || undefined
   const deprecated = value('deprecated')
   const since = value('versionadded')
   const changed = value('versionchanged')

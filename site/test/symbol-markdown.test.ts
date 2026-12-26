@@ -121,6 +121,14 @@ describe('API Markdown content parity', () => {
     expect(acquisition).toContain('Acquisition is not atomic')
   })
 
+  it('says which release first had a name, and keeps the sentence of its note', () => {
+    const symbol = API_MODELS.go!.symbols.find((entry) => entry.added)!
+    const markdown = (extra: Partial<ApiSymbol>) => symbolMarkdown({ symbol: { ...symbol, ...extra }, model: API_MODELS.go!, port: 'go' } as never)
+    expect(markdown({})).toContain(`- **History:** Added in ${symbol.added}`)
+    expect(markdown({ added: '99.0.0' })).toContain('- **History:** Not released yet')
+    expect(markdown({ doc: { summary: 'Reads.', since: '0.2.0: Reads history too.' } })).toContain('## Added\n\n0.2.0: Reads history too.')
+  })
+
   it('separates long TypeScript parameter lines and exports inline option descriptions as prose', () => {
     const model = API_MODELS.ts
     const symbol = model.symbols.find((entry) => entry.id === 'mcp.server.createTmuxMcpServer')!
