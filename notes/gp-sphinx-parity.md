@@ -1,8 +1,7 @@
 # Where the reference differs from gp-sphinx, and why
 
-The reference each port publishes at `/<slug>/<version>/reference/` is meant
-to be visually
-indistinguishable from gp-sphinx's rendering. It is not identical *code*, and
+The reference each port publishes at `/<slug>/reference/` is meant to be
+visually indistinguishable from gp-sphinx's rendering. It is not identical *code*, and
 this is the list of every place it deliberately diverges. An unrecorded
 difference is a defect; this file is what makes that statement checkable.
 
@@ -26,22 +25,21 @@ That choice is why entries are `dl.py` / `dt.sig` / `dd`. The brief left the
 structure open, and this is the structure those rules match — also the one
 docutils chose, because a reference entry *is* a definition list.
 
-## One reference per package, under the version it documents
+## One reference per package
 
-Every port's `/<slug>/<version>/api/` redirects to
-`/<slug>/<version>/reference/`, and Python is the only exception. The
-Workspace Manager and the MCP server are separately versioned packages and
-answer beside it, at `/<slug>/<version>/workspace/reference/` and
-`/<slug>/<version>/mcp/reference/`.
+Every port's `/<slug>/api/` redirects to `/<slug>/reference/`, and Python is
+the only exception. The Workspace Manager and the MCP server are separately
+versioned packages and answer beside it, at `/<slug>/workspace/reference/` and
+`/<slug>/mcp/reference/`.
 
 Five ports used to answer "the API" twice, in three different visual systems:
 Sphinx+Breathe for C++, DocC for Swift, staged Markdown for TypeScript and
-.NET, and this site's own components. A reader arriving at `/cxx/latest/api/`
+.NET, and this site's own components. A reader arriving at `/cxx/api/`
 met a page with no cards, no badges, no source links and no prose at all,
 while this site's reference had all four. Whatever else parity means, it
 cannot mean two answers.
 
-Python keeps its generated tree because `/py/latest/api/` is not a duplicate:
+Python keeps its generated tree because `/py/api/` is not a duplicate:
 it is gp-sphinx rendering upstream's own documentation, which is a different
 document from this site's extracted reference, and it is the oracle
 `check-style-parity.mjs` measures against. Deleting it would delete the

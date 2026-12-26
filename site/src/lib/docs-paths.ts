@@ -8,21 +8,20 @@ export function tmuxProsePath(path: string): string {
 }
 
 /** Task links stay in the reader's port and version; explicit port links stay explicit. */
-export function proseHref(href: string, root: string, port?: string, version = 'latest', portRoot = root): string {
+export function proseHref(href: string, root: string, port?: string, version = 'latest'): string {
   if (!href.startsWith('/') || href.startsWith('//')) return href
   const target = /^\/([^/?#]+)/.exec(href)?.[1] ?? ''
   const tmuxReference = /^\/tmux\/[^/?#]+\/(manual|reference)(?:\/|[?#]|$)/.test(href)
   if (Object.hasOwn(PORT_BY_SLUG, target) || tmuxReference) {
-    return `${portRoot.replace(/\/+$/, '')}${href}`
+    return `${root.replace(/\/+$/, '')}${href}`
   }
   const product = /^\/(mcp|workspace)(?:\/|[?#]|$)/.exec(href)?.[1] as 'mcp' | 'workspace' | undefined
   if (product && port && PORT_BY_SLUG[port] && productAvailable(PORT_BY_SLUG[port], product)) {
-    return `${portRoot.replace(/\/+$/, '')}/${portTree(port, version).slice(0, -1)}${href}`
+    return `${root.replace(/\/+$/, '')}/${portTree(port, version).slice(0, -1)}${href}`
   }
   const section = /^\/(concepts|guides|topics|examples)(?:\/|[?#]|$)/.exec(href)?.[1]
   const local = port && section && (!PORT_BY_SLUG[port]?.parentLibrary || section === 'concepts')
-  const prefix = local ? portRoot : root
-  return `${prefix.replace(/\/+$/, '')}${local ? `/${portTree(port, version).slice(0, -1)}` : section ? '/tmux' : ''}${href}`
+  return `${root.replace(/\/+$/, '')}${local ? `/${portTree(port, version).slice(0, -1)}` : section ? '/tmux' : ''}${href}`
 }
 
 export interface DocsPage {

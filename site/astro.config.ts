@@ -25,7 +25,7 @@ import { rehypeApiLinks } from './src/plugins/rehype-api-links'
 import { rehypeRowAnchors } from './src/plugins/rehype-row-anchors'
 import { rehypeTmuxKeys } from './src/plugins/rehype-tmux-keys'
 import { remarkDocumenterHeadings } from './src/plugins/remark-documenter-headings'
-import { PORT_BY_SLUG, PORTS, portTree } from './src/lib/ports.ts'
+import { PORTS, portTree } from './src/lib/ports.ts'
 import { MOVED_PAGES } from './src/lib/docs-paths.ts'
 import { isLegacyTmuxManualPath } from './src/lib/tmux-manual-data.ts'
 
@@ -44,25 +44,20 @@ const base = env.LIBTMUX_DOCS_BASE ?? '/'
 const site = env.LIBTMUX_DOCS_SITE ?? 'https://libtmux.org'
 const versionKind = env.LIBTMUX_DOCS_VERSION_KIND ?? 'trunk'
 
-// Only the root shell build contributes a sitemap.
-//
-// A port's build renders a copy of the shared pages, which Seo.astro marks
-// noindex, so its own sitemap is written from the finished tree instead.
-// Not `base === '/'`: a preview's root build is mounted at `/pr-N/`.
 /** A retired URL that now only redirects to the page's new home. */
 const isMovedPage = (page: string): boolean => {
   const path = new URL(page).pathname.replace(/^\/+|\/+$/g, '')
   return MOVED_PAGES.some((moved) => moved.path === path)
 }
 
-/** A port's own tree, which its own sitemap lists. */
-const isPortRoot = (page: string): boolean => {
-  return Boolean(PORT_BY_SLUG[new URL(page).pathname.replace(/^\/+|\/+$/g, '')])
-}
-
 /** `/home-landing/<port>/`: a block of the front page that its script fetches, not a page. */
 const isHomeLandingBlock = (page: string): boolean => new URL(page).pathname.split('/').filter(Boolean)[0] === 'home-landing'
 
+// Only the root shell build contributes a sitemap.
+//
+// A port's build renders a copy of the shared pages, which Seo.astro marks
+// noindex, so its own sitemap is written from the finished tree instead.
+// Not `base === '/'`: a preview's root build is mounted at `/pr-N/`.
 const isRootBuild = !env.LIBTMUX_DOCS_PORT
 const wantSitemap = isRootBuild && versionKind !== 'pr'
 
@@ -115,7 +110,7 @@ export default defineConfig({
             customSitemaps: portSitemaps,
             filter: (page) =>
               heads.listed(page) && !page.includes('/pr-') && !page.includes('/demo')  &&
-              !isMovedPage(page) && !isPortRoot(page) && !isHomeLandingBlock(page) &&
+              !isMovedPage(page) && !isHomeLandingBlock(page) &&
               !isLegacyTmuxManualPath(new URL(page).pathname) &&
               !/\/tmux\/(?!latest\/)[^/]+\/(?:manual|reference|catalog)\//.test(new URL(page).pathname),
           }),

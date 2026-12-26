@@ -20,12 +20,12 @@ repository builds and publishes its own tree. This repository publishes the
 shared pages and tmux's documents, and is where the packages every build uses
 live. A preview of a port's pull request is at `/pr-<port>-<n>/`.
 
-The shell renders a unified API reference at `/<port>/reference/` for all 23 language entries in `PORTS` (19 core ports and 4 JVM and .NET
-companion libraries) from extracted models in `site/src/lib/api-models.ts`.
-Ports with native HTML builds (`sphinx` or `native-skinned`) can also bring
-their own generator's output into the assembled tree, where the shell's
-header and footer are injected or normalized so native pages share the same navigation chrome as Astro
-pages.
+The shell renders a unified API reference at `/<port>/reference/` for all 24
+entries in `PORTS` (20 core ports and 4 JVM and .NET companion libraries) from
+extracted models in `site/src/lib/api-models.ts`. Ports with native HTML builds
+(`sphinx` or `native-skinned`) can also bring their own generator's output into
+the assembled tree, where the shell's header and footer are injected or
+normalized so native pages share the same navigation chrome as Astro pages.
 
 ## The three renderers
 
@@ -36,7 +36,7 @@ renderer; there is no `'none'` value or off-site-only mode:
 | Renderer | Ports | What feeds it |
 |---|---|---|
 | `sphinx` | Python, C++ | Python: upstream Sphinx + `sphinx-gp-theme` docs. C++: Doxygen XML -> Breathe -> the same Sphinx theme, so no Doxygen-produced HTML is published (running a GPL tool is fine, importing a GPL Sphinx extension is not; see `notes/research/00-DECISIONS.md` §2.6). Both ports also ship extracted API models at `/<port>/reference/`. |
-| `astro` | Ruby, Lua, PowerShell, Julia, Erlang, Elixir, Haskell, Common Lisp, TypeScript, Rust, Go, Java, C#, OCaml, Perl, Raku, plus Clojure, Kotlin, Scala, and F# | Language-specific compiler, doc-chunk, AST, or metadata artifacts normalized by `packages/api-model/` into `site/src/data/api/<port>.json` and rendered directly by Astro at `/<port>/reference/`. |
+| `astro` | Ruby, Lua, PowerShell, Julia, Erlang, Elixir, Haskell, Common Lisp, TypeScript, Rust, Go, Java, C#, OCaml, Perl, Raku, Lean, plus Clojure, Kotlin, Scala, and F# | Language-specific compiler, doc-chunk, AST, or metadata artifacts normalized by `packages/api-model/` into `site/src/data/api/<port>.json` and rendered directly by Astro at `/<port>/reference/`. |
 | `native-skinned` | Swift | Apple's DocC (`swift-docc-plugin`), skinned with the site's CSS and shell fragments, alongside Swift's SymbolGraph model at `/swift/reference/`. |
 
 Ports whose ecosystems also run a canonical external API host set optional
@@ -104,12 +104,12 @@ site root names the build of each port it used. See
 
 ## The SEO model
 
-- **Every page is its own canonical.** `canonicalUrl()` returns the page's own
-  address. A page exists once, so there is no other version to point at.
-- **Indexable unless it says otherwise.** `robotsFor()` returns `noindex,
-  nofollow` for a preview, `noindex, follow` for a page that opts out, and
-  `index, follow` for the rest. An older tmux manual opts out in favour of the
-  latest.
+- **A page is its own canonical.** `canonicalUrl()` returns the page's own
+  address, because there is no other version to point at. The exception is a
+  shared page a port's build repeats, such as `/go/search/`: it names the
+  shared one and is `noindex, follow`.
+- **Indexable unless it says otherwise.** A preview is `noindex, nofollow`, and
+  so is a page that opts out in its own head, such as an older tmux manual.
 - **Sitemaps follow the page's own head.** `noindex`, a meta refresh and a
   canonical elsewhere keep a page out (`site/src/lib/sitemap-heads.ts`). The
   shell's `@astrojs/sitemap` filters by URL and asks that verdict through a
@@ -194,8 +194,8 @@ rather than silently fixed, since fixing these files is not this note's job:
   only TypeScript, .NET, and Go through Astro while keeping skinned `rustdoc`
   and Dokka HTML for Rust and Java/Kotlin (scored against a "Thin Shell"
   fallback that delegated Rust, Go, and Java to `docs.rs`, `pkg.go.dev`, and
-  `javadoc.io`). `ports.ts` instead grew to 19 core ports and 4 JVM and .NET
+  `javadoc.io`). `ports.ts` instead grew to 20 core ports and 4 JVM and .NET
   companion libraries and converged on `packages/api-model/` plus
-  `renderer: 'astro'` across 20 of the 23 ports, keeping `sphinx` for Python
+  `renderer: 'astro'` across 21 of the 24 ports, keeping `sphinx` for Python
   and C++, `native-skinned` DocC for Swift, and `ecosystemHost` as an external
   companion link beside the self-hosted reference.

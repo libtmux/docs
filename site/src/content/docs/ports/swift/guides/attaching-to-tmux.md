@@ -16,7 +16,7 @@ answers on the socket or the server has no `work` session, `main` throws. Swift
 reports the thrown error as a fatal error and stops the process with a trap.
 
 This controls tmux from your program. To open a session in your terminal, use
-`tmux attach-session`; the [shared guide](../../../../tmux/guides/attaching-to-tmux/) covers
+`tmux attach-session`; the [shared guide](../../../tmux/guides/attaching-to-tmux/) covers
 interactive attachment and detaching.
 
 <a id="which-socket-a-bare-constructor-reaches"></a>

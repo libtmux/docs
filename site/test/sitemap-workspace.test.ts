@@ -1,4 +1,3 @@
-import type { AstroIntegration } from 'astro'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { GET as robots } from '../src/pages/robots.txt'
 import { PORTS } from '../src/lib/ports'
@@ -7,7 +6,6 @@ const { sitemapOptions } = vi.hoisted(() => ({
   sitemapOptions: {
     filter: undefined as ((page: string) => boolean) | undefined,
     customSitemaps: undefined as string[] | undefined,
-    integration: undefined as AstroIntegration | undefined,
   },
 }))
 
@@ -17,8 +15,7 @@ vi.mock('@astrojs/sitemap', async (importOriginal) => {
     default: (options: { filter: (page: string) => boolean; customSitemaps?: string[] }) => {
       sitemapOptions.filter = options.filter
       sitemapOptions.customSitemaps = options.customSitemaps
-      sitemapOptions.integration = sitemap(options)
-      return sitemapOptions.integration
+      return sitemap(options)
     },
   }
 })

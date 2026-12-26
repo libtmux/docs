@@ -1,5 +1,8 @@
+import { execFileSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import {
+  canonicalUrl,
   comparePackageVersions,
   compareTags,
   isPackageVersion,
@@ -179,5 +182,19 @@ describe('package registry versions', () => {
     expect(packageVersionIsPrerelease('0.48.0.post0', 'pep440')).toBe(false)
     expect(['0.48.0', '0.49.0', '0.48.0.post0'].sort((a, b) => comparePackageVersions(a, b, 'pep440'))).toEqual(['0.49.0', '0.48.0.post0', '0.48.0'])
     expect(newestPublishedTag(['v0.48.0', 'v0.48.0post0'], { tagGrammar: 'pep440' }, ['0.48.0', '0.48.0.post0'])).toBe('v0.48.0post0')
+  })
+})
+
+describe('the addresses the Sphinx tree of a port declares', () => {
+  // The settings reach Sphinx as `-D`, so what is checked is the one string that crosses the boundary: no legacy host,
+  // and the canonical agrees with `canonicalUrl` for an Astro page.
+  it.each(['latest', 'pr-42'])('are its own at %s', (version) => {
+    const build = readFileSync(new URL('../../scripts/build-site.sh', import.meta.url), 'utf8')
+    const functions = ['port_tree', 'sphinx_url_settings'].map((name) => new RegExp(`^${name}\\(\\) \\{\\n[\\s\\S]*?^\\}\\n`, 'm').exec(build)![0]).join('')
+    const output = execFileSync('bash', ['-euc', `${functions}sphinx_url_settings py`],
+      { encoding: 'utf8', env: { ...process.env, port_version: version, site_origin: 'https://libtmux.org/', site_root: '' } })
+    const own = canonicalUrl('https://libtmux.org', 'py', version, 'api')
+    expect(own).toBe(version === 'latest' ? 'https://libtmux.org/py/api/' : 'https://libtmux.org/pr-py-42/api/')
+    expect(output.trim().split('\n')).toEqual(['html_baseurl', 'ogp_canonical_url', 'site_url', 'ogp_site_url'].map((name) => `${name}=${own}`))
   })
 })

@@ -15,7 +15,7 @@ pages through a manifest, or link to documented objects from another site.
 ## Choose an export
 
 The page footer links to the exports for its documentation tree. Use those
-links to select a language, version or preview.
+links to select a programming language, a tmux version or a preview.
 
 | File or format | Use it for |
 | --- | --- |
@@ -29,12 +29,12 @@ links to select a language, version or preview.
 | [docs.json](/docs.json) | Discover page titles, URLs, descriptions, headings and Markdown URLs in a structured manifest. |
 | Markdown | Read one page as text using its footer's **Markdown** link. |
 | Raw source | Inspect the source file using its footer's **Raw source** link, where available. |
-| [objects-full.inv](/objects-full.inv) | Resolve Sphinx references across shared docs, each port's default version, or its latest until the default has published a catalog, and tmux reference versions. |
-| objects.inv | Resolve Sphinx references within one port and version, or one tmux documentation tree. |
-| [targets.json](/targets.json) | Browse inventory keys, display names and destination URLs as JSON. A scoped catalog sits beside each root inventory. The root one lists fallbacks and ports left out. |
+| [objects-full.inv](/objects-full.inv) | Resolve Sphinx references across the shared docs, every port and each tmux version. |
+| objects.inv | Resolve Sphinx references within one port, or one tmux documentation tree. |
+| [targets.json](/targets.json) | Browse inventory keys, display names and destination URLs as JSON. A scoped catalog sits beside each root inventory. The root one lists the ports left out. |
 
-The root exports above cover the assembled site. Port exports describe the
-selected port and version. For a single API declaration, start with
+The root exports above cover the assembled site. A port's exports describe
+that port. For a single API declaration, start with
 `docs.json` and follow its reference and symbol-index links.
 
 ## Link from Sphinx
@@ -52,8 +52,9 @@ variables, CLI commands and schema fields, paired with their destinations.
 Use the [sitemap](https://libtmux.org/sitemap-index.xml) to discover indexable pages. Follow
 [robots.txt](https://libtmux.org/robots.txt) and each page's robots metadata:
 pull-request previews, component demos and search-index shards are excluded
-from crawling, and alternate versions can carry `noindex`.
+from crawling, and older tmux manuals carry `noindex`.
 
-Choose a versioned documentation tree when a reference needs a particular
-release. The full inventory follows each port's advertised default; a
-port's `objects.inv` describes the selected version.
+A port's pages describe its default branch, which can be ahead of its newest
+release. For what an earlier release contained, read the source at its tag:
+each port's home links to its release tags. tmux keeps an address per version,
+so choose `/tmux/3.7c/` when a reference needs that release.

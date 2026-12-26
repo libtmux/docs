@@ -10,7 +10,7 @@ else should need a per-port `if`.
 
 Add a `Port` object to the `PORTS` array with every required field:
 `slug`, `name`, `language`, `packageName`, `repo`, `checkout`, `worktree`,
-`versionedDocs`, `tagGrammar`, `renderer`, `generator`, `installs`,
+`tagGrammar`, `renderer`, `generator`, `installs`,
 `initProject`, and `installForms`. Add `registry`, `packages`,
 `productAvailability`, `ecosystemHost`, and `publishesOwnApi` only when their
 contracts apply. Choose `renderer` and optional `ecosystemHost` first:

@@ -14,6 +14,8 @@ const html = await renderAstroTemplate(template, { props: {} })
 const ports: Record<string, { name: string; home: string; reference: string; tags?: string }> =
   JSON.parse(decodeHTML(/data-ports="(.*?)"/s.exec(html)![1]!))
 
+const portPath = new RegExp(decodeHTML(/data-port-path="(.*?)"/s.exec(html)?.[1] ?? 'missing'))
+
 describe('the not-found page', () => {
   it('offers each port its home, its reference and the tags that hold what a release contained', () => {
     expect(Object.keys(ports)).toEqual(PORTS.map(({ slug }) => slug))
@@ -22,6 +24,13 @@ describe('the not-found page', () => {
       expect(reference, port.slug).toBe(referenceUrl(port, 'latest'))
       expect(tags, port.slug).toBe(registryFor(port).tag === null ? undefined : `https://github.com/${port.repo}/tags`)
     }
+  })
+
+  it.each([
+    ['/go/nope/', 'go'], ['/py/api/nope/', 'py'], ['/pr-42/go/nope/', 'go'], ['/pr-go-12/nope/', 'go'],
+    ['/prompts/go/nope.txt', undefined], ['/tmux/go/', undefined], ['/pr-42/', undefined], ['/constructor/', undefined],
+  ])('reads the port of %s as %s', (pathname, port) => {
+    expect(portPath.exec(pathname)?.[1]).toBe(port)
   })
 
   it('has a place for each of them', () => {

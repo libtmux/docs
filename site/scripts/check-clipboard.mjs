@@ -82,10 +82,8 @@ export async function checkCompleteApiExamples(browser, base) {
 export async function checkClipboard(page, base, { sabotage } = {}) {
   if (sabotage) await page.addInitScript(sabotage)
   const widgets = [
-    // `ts/` (bare, no version) is now a noindex redirect to `latest`
-    // (site/src/pages/[port]/index.astro), so the per-port install
-    // widget it used to carry is gone from the root build; the quickstart
-    // widget on the site root (`''`) uses the same markup.
+    // The root build has no port home, so the quickstart on the site root
+    // (`''`) stands in for the per-port install widget, which has the same markup.
     ['', '.lm-pkg-install__copy', 'code', 'icon'],
     ['ts/mcp/', '.lm-mcp-install__copy', 'code', 'icon'],
     ['prompts/', '.lm-agent-prompt__copy', '[data-prompt-text]', 'word'],

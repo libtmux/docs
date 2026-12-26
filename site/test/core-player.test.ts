@@ -900,7 +900,8 @@ describe('the player component', () => {
     }
     expect(scrolled, 'the program is longer than its box').toBeGreaterThan(0)
     expect(faults).toEqual([])
-  })
+  // Thirteen box heights, each stepped through both ways.
+  }, 20_000)
 
   it('keeps a step\'s call in view when the code changes size, unless the reader has scrolled it', async () => {
     const { document, win, bind } = await mount({ single: true })

@@ -16,7 +16,7 @@ The program prints its name and leaves that server running. If it finds no
 no server answers on the socket.
 
 This controls tmux from your program. To open a session in your terminal, use
-`tmux attach-session`; the [shared guide](../../../../tmux/guides/attaching-to-tmux/) covers
+`tmux attach-session`; the [shared guide](../../../tmux/guides/attaching-to-tmux/) covers
 interactive attachment and detaching.
 
 <a id="which-socket-a-bare-constructor-reaches"></a>

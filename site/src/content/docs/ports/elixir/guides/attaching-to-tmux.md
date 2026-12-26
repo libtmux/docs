@@ -15,7 +15,7 @@ session. The program prints its name and leaves the server running. A missing
 server or session ends the program with an error.
 
 This controls tmux from Elixir. To open a session in your terminal, use
-`tmux attach-session`; the [shared guide](../../../../tmux/guides/attaching-to-tmux/)
+`tmux attach-session`; the [shared guide](../../../tmux/guides/attaching-to-tmux/)
 covers interactive attachment and detaching.
 
 ## Connect to an existing server

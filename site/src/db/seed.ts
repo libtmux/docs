@@ -134,39 +134,37 @@ export function seed(options: SeedOptions = {}): SeedResult {
       const model = JSON.parse(readFileSync(file, 'utf8')) as RawModel
       ports += 1
 
-      for (const version of ['latest']) {
-        insertExtraction.run(
+      insertExtraction.run(
+        port,
+        'latest',
+        model.revision ?? null,
+        model.extractor,
+        model.symbols.length,
+        builtAt,
+      )
+      for (const s of model.symbols) {
+        const result = insertSymbol.run(
           port,
-          version,
-          model.revision ?? null,
-          model.extractor,
-          model.symbols.length,
-          builtAt,
+          'latest',
+          s.id,
+          s.publicId ?? null,
+          s.name,
+          s.kind,
+          s.parent ?? null,
+          s.inheritedFrom ?? null,
+          s.type ?? null,
+          s.value ?? null,
+          s.source?.file ?? null,
+          s.source?.line ?? null,
+          typeof s.doc?.summary === 'string' ? s.doc.summary : null,
+          JSON.stringify(s.modifiers ?? []),
+          JSON.stringify(s.signatures ?? []),
+          JSON.stringify(s.extends ?? []),
+          s.doc ? JSON.stringify(s.doc) : null,
         )
-        for (const s of model.symbols) {
-          const result = insertSymbol.run(
-            port,
-            version,
-            s.id,
-            s.publicId ?? null,
-            s.name,
-            s.kind,
-            s.parent ?? null,
-            s.inheritedFrom ?? null,
-            s.type ?? null,
-            s.value ?? null,
-            s.source?.file ?? null,
-            s.source?.line ?? null,
-            typeof s.doc?.summary === 'string' ? s.doc.summary : null,
-            JSON.stringify(s.modifiers ?? []),
-            JSON.stringify(s.signatures ?? []),
-            JSON.stringify(s.extends ?? []),
-            s.doc ? JSON.stringify(s.doc) : null,
-          )
-          // `changes` is 0 when the conflict clause suppressed the insert.
-          if (result.changes === 0) collisions[port] = (collisions[port] ?? 0) + 1
-          else rows += 1
-        }
+        // `changes` is 0 when the conflict clause suppressed the insert.
+        if (result.changes === 0) collisions[port] = (collisions[port] ?? 0) + 1
+        else rows += 1
       }
     }
     // Project the concept map. The module stays the source of truth — see

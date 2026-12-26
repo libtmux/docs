@@ -29,8 +29,7 @@ Describe the current behavior. Keep implementation deliberation and branch
 history in commit messages. Explain tickets and decisions when referring to
 them; an identifier alone is not context.
 
-Say "programming language" and "translation language" in interface labels,
-never the bare word "Language".
+Say "programming language" in interface labels, never the bare word "Language".
 
 ## Who you are writing for
 
@@ -267,10 +266,8 @@ than duplicating the title. Check heading anchors, the sidebar, and the
 rendered table of contents after structural edits.
 
 MDX uses this repository's components and layouts. Use standard Markdown
-when no component is needed. Preserve translation provenance fields defined
-by the schema; required metadata is distinct from conversational agent
-attribution. Edit generated reference material through its source or
-generator, not the staged output.
+when no component is needed. Edit generated reference material through its
+source or generator, not the staged output.
 
 ## API documentation
 

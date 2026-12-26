@@ -53,8 +53,11 @@ export interface TmuxScope {
 
 const USAGE_FILES = import.meta.glob<UsageDocument>('../data/tmux-usage/*.json', { eager: true, import: 'default' })
 export const TMUX_USAGE: Record<string, UsageDocument> = Object.fromEntries(
-  'csharp clojure cxx elixir erlang fsharp go haskell java julia kotlin lean lisp lua ocaml powershell perl py raku rs ruby scala swift ts'.split(' ')
-    .flatMap((slug) => USAGE_FILES[`../data/tmux-usage/${slug}.json`] ? [[slug, USAGE_FILES[`../data/tmux-usage/${slug}.json`]!]] : []))
+  'csharp clojure cxx elixir erlang fsharp go haskell java julia kotlin lean lisp lua ocaml powershell perl py raku rs ruby scala swift ts'.split(' ').map((slug) => {
+    const file = USAGE_FILES[`../data/tmux-usage/${slug}.json`]
+    if (!file) throw new Error(`site/src/data/tmux-usage/${slug}.json is missing`)
+    return [slug, file]
+  }))
 
 const SCOPES = scopeTable.commands as Record<string, { scopes: TmuxScope[] }>
 
