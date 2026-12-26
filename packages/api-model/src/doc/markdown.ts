@@ -1,4 +1,4 @@
-import { versionNote } from '../history.ts'
+import { endsText, versionNote } from '../history.ts'
 import type { DocBlock } from '../model.ts'
 
 /**
@@ -248,7 +248,7 @@ export function parseMarkdownDocFull(raw: string | MarkdownDocLine[], defaultLan
     pending = []
   }
 
-  for (const line of lines) {
+  for (const [index, line] of lines.entries()) {
     if (typeof line !== 'string') {
       closeQuote()
       addExample(defaultLang, line.code)
@@ -300,7 +300,8 @@ export function parseMarkdownDocFull(raw: string | MarkdownDocLine[], defaultLan
         : { kind, text: rest ? [rest] : [] }
       continue
     }
-    if (versionNote(line)) {
+    const before = lines[index - 1] ?? ''
+    if (versionNote(line) && (tag?.kind === 'version' || tag?.kind === 'since' || typeof before !== 'string' || endsText(before))) {
       closeTag()
       tag = { kind: 'version', text: [line.trim()] }
       continue

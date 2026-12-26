@@ -33,6 +33,20 @@ describe('version notes in a doc comment', () => {
       .toEqual({ summary: 'Lists the clients.', body: 'Lists the clients.', since: '0.5.0', changed: '0.6.0: Takes a size in cells.' })
   })
 
+  it.each([
+    ['several blank lines before it', 'More.\n\n\nversionadded: 0.5.0\n\n\nLast.', 'More.\n\nLast.'],
+    ['the line after a fence', '```\nls\n\n\npwd\n```\nversionadded: 0.5.0', '```\nls\n\n\npwd\n```'],
+    ['a line of its own before a fence', 'Run it.\nversionadded: 0.5.0\n```\nls\n```', 'Run it.\n```\nls\n```'],
+  ])('reads a note with %s', (_, body, rest) => {
+    expect(liftVersionNotes({ summary: 'S.', body })).toEqual({ summary: 'S.', body: rest, since: '0.5.0' })
+  })
+
+  // Doxygen, POD and odoc join the lines of a paragraph with spaces.
+  it('reads two notes an exporter joined into one line', () => {
+    expect(liftVersionNotes({ summary: 'S.', body: 'versionadded: 1.2.0 versionchanged: 1.3.0 Waits for the pane. versionchanged: 1.4.0 Accepts versionadded: 0.5 too.' }))
+      .toEqual({ summary: 'S.', body: undefined, since: '1.2.0', changed: '1.3.0: Waits for the pane.\n\n1.4.0: Accepts versionadded: 0.5 too.' })
+  })
+
   it('leaves code in a body alone, blank lines and all', () => {
     const doc = { summary: 'S.', body: '```text\nWaits.\n\nversionadded: 1.2.0\n```' }
     expect(liftVersionNotes(doc)).toBe(doc)
@@ -44,7 +58,7 @@ describe('version notes in a doc comment', () => {
   })
 
   it('leaves a wrapped sentence and an indented example alone', () => {
-    const doc = { summary: 'Reads the note\nversionadded: 0.5 is the form to write.', body: 'For example:\n\n    versionadded: 0.5.0\n\nLast.' }
+    const doc = { summary: 'Reads the note\nversionadded: 0.5 is the form to write.', body: 'For example:\n\n    versionadded: 0.5.0\n\nWrite it on its own line:\nversionadded: 0.5.0\nand nothing else.' }
     expect(liftVersionNotes(doc)).toBe(doc)
   })
 
@@ -86,6 +100,17 @@ describe('version notes in a Markdown comment', () => {
     const { doc } = parseMarkdownDocFull('Split.\n\n# Examples\n\n```\nsplit()\n```\n\nversionadded: 0.5.0\nversionchanged: 0.6.0 Takes a size.', 'rust')
     expect(doc).toMatchObject({ since: '0.5.0', changed: '0.6.0: Takes a size.' })
     expect(doc.examples).toHaveLength(1)
+  })
+
+  it('leaves a wrapped sentence whole, in the text and in a tag', () => {
+    const { doc, params } = parseMarkdownDocFull('Reads the note\nversionadded: 0.5 is the form and\nreturns it.\n\n@param size The size, as in\nversionadded: 0.5 of the guide.', 'java')
+    expect(doc).toMatchObject({ summary: 'Reads the note versionadded: 0.5 is the form and returns it.' })
+    expect(doc.since).toBeUndefined()
+    expect(params.get('size')).toBe('The size, as in versionadded: 0.5 of the guide.')
+  })
+
+  it.each(['Split.\n', 'Split.\n\n```\nsplit()\n```\n', 'Split.\n\n@param size How big.\n', '@since 0.5.0\n'])('reads a note on the line after %j', (before) => {
+    expect(parseMarkdownDocFull(`${before}versionchanged: 0.6.0 Takes a size.`, 'java').doc.changed).toBe('0.6.0: Takes a size.')
   })
 
   it('leaves a note inside code alone', () => {
@@ -131,10 +156,29 @@ describe('the release a name first appeared in', () => {
 
   it('dates a member no comment can describe from the change note that names it on its type', () => {
     const owner = symbol('Error', { doc: { summary: 'S.', changed: '1.2.0: Adds `brand_new` and `other`.\n\n1.1.0: Renames `old`.' } })
-    const field = symbol('Error.brand_new', { name: 'brand_new', parent: 'Error' })
-    const silent = symbol('Error.unsaid', { name: 'unsaid', parent: 'Error' })
+    const field = symbol('Error.brand_new', { name: 'brand_new', kind: 'property', parent: 'Error' })
+    const silent = symbol('Error.unsaid', { name: 'unsaid', kind: 'property', parent: 'Error' })
     expect(applyHistory([owner, field, silent], [['1.0.0', ['Error']]])).toEqual(['Error.unsaid'])
     expect(field.added).toBe('1.2.0')
+  })
+
+  it.each(['row', '#row', '#row{}', 'probe:row'])('finds an Erlang record its module’s change note calls `%s`', (said) => {
+    const record = symbol('probe:#row{}', { name: '#row{}', kind: 'struct', parent: 'probe' })
+    applyHistory([symbol('probe', { doc: { summary: 'S.', changed: `1.2.0: Adds \`${said}\`.` } }), record], [['1.0.0', ['probe']]])
+    expect(record.added).toBe('1.2.0')
+  })
+
+  it('asks for a note on a name that can hold one, whatever the change note on its type mentions', () => {
+    const owner = symbol('Pane', { doc: { summary: 'S.', changed: '0.3.0: Splits in the background; `kill` and `id` wait.' } })
+    const method = symbol('Pane.kill', { name: 'kill', kind: 'method', parent: 'Pane' })
+    const field = symbol('Pane.id', { name: 'id', kind: 'property', parent: 'Pane', doc: { summary: 'The ID.' } })
+    expect(applyHistory([owner, method, field], history)).toEqual(['Pane.id', 'Pane.kill'])
+  })
+
+  it('leaves a name from before the first tag undated, though an overload has a note', () => {
+    const two = symbol('two', { signatures: [{ raw: 'f()', params: [] }, { raw: 'f(x)', params: [], doc: { summary: 'S.', since: '0.9.0' } }] })
+    expect(applyHistory([two], [[null, ['two']]])).toEqual([])
+    expect(two.added).toBeUndefined()
   })
 
   it('reads the version alone from a tag that says more', () => {
@@ -149,10 +193,18 @@ describe('version notes where a language’s own format holds them', () => {
     ['in the summary', '<summary>\nSplits.\n\nversionadded: 1.2.0\n</summary>'],
     ['on the summary’s last line', '<summary>\nSplits.\nversionadded: 1.2.0\n</summary>'],
     ['in a paragraph of the summary', '<summary>Splits. <para>versionadded: 1.2.0</para></summary>'],
-    ['after the summary', '<summary>Splits.</summary>\n<param name="x">versionadded: 9.9.9</param>\nversionadded: 1.2.0'],
+    ['on the line after the summary', '<summary>Splits.</summary>\nversionadded: 1.2.0'],
+    ['a blank line after the summary', '<summary>Splits.</summary>\n\nversionadded: 1.2.0'],
+    ['after a parameter', '<summary>Splits.</summary>\n<param name="x">versionadded: 9.9.9</param>\nversionadded: 1.2.0'],
+    ['in a paragraph after the summary', '<summary>Splits.</summary>\n<para>versionadded: 1.2.0</para>'],
     ['in the remarks', '<summary>Splits.</summary>\n<remarks>versionadded: 1.2.0</remarks>'],
   ])('reads one %s of an XML comment', (_, comment) => {
     expect(liftVersionNotes(parseXmlDoc(comment).doc)).toMatchObject({ summary: 'Splits.', body: undefined, since: '1.2.0' })
+  })
+
+  it('keeps the code and links a change note after the summary names', () => {
+    expect(parseXmlDoc('<summary>Splits.</summary>\nversionchanged: 1.3.0 Adds <c>Size</c> and <see cref="Pane"/> for layouts.').doc.changed)
+      .toBe('1.3.0: Adds <c>Size</c> and <see cref="Pane"/> for layouts.')
   })
 
   it.each([

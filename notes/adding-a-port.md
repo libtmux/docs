@@ -436,7 +436,7 @@ name. A name says so in its own doc comment. Some languages have a tag for it:
 
 | Port | Tag |
 | ---- | --- |
-| Java, Kotlin, Scala, TypeScript | `@since 1.2.0` |
+| Java, Kotlin, OCaml, Scala, TypeScript | `@since 1.2.0` |
 | Ruby | `@since 1.2.0` on a method |
 | Elixir | `since` in the doc metadata |
 | Erlang | `since` in the metadata of a function or a type |
@@ -451,24 +451,26 @@ versionadded: 1.2.0
 versionchanged: 1.3.0 Waits for the pane to exit.
 ```
 
-A PowerShell command takes it in `DESCRIPTION`. A struct field in Elixir and a
-record in Erlang have no comment, so name the new one in a change note on the
-type or module that holds it: ``versionchanged: 1.3.0 Adds `timeout`.`` When
-the version is newer than the newest release, the page says "Not released yet".
+A PowerShell command takes it in `DESCRIPTION`, and a C# record parameter in its
+`<param>`. A struct field in Elixir and a record in Erlang have no comment, so
+name the new one in a change note on the type or module that holds it:
+``versionchanged: 1.3.0 Adds `timeout`.`` When the version is newer than the
+port's newest release, the page says "Not released yet".
 
 `site/src/data/api-history/<port>.json` dates the names that had no note when
 the site stopped keeping a tree per release. It lists what each release added,
 read from that release's tag. A package with tags of its own is dated by those.
-A first version of `null` marks names published before the first tag. Names
-added since then need a note, not a new entry.
+A first version of `null` marks names that are older than the first tag and
+stay undated. Names added since then need a note, not a new entry.
 
 A pull request to the port fails when a public name is in neither place, and a
 new type needs one note for itself and its members. Any other build only warns.
 The port's `docs.yml` has to run for every source file, or the next pull
-request it does run for fails on someone else's name. A port without that file
-has released nothing, so nothing is checked.
-After its first release, check out that tag, generate the port's model from it and record
-its names:
+request it does run for fails on someone else's name.
+
+A port that has released nothing has no history file, and nothing is checked.
+After its first release, check out that tag, generate the port's model from it
+and record its names:
 
 ```bash
 $ jq -c '[["0.1.0", ([.symbols[] | .publicId // .id] | unique)]]' \
