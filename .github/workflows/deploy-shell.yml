@@ -34,8 +34,11 @@ env:
 
 concurrency:
   group: deploy-shell
-  # Let each production sync finish before the next one starts.
+  # Let each production sync finish before the next one starts, and keep every
+  # waiting run: the schedule would otherwise cancel a waiting push, whose tmux
+  # versions no later scheduled run builds.
   cancel-in-progress: false
+  queue: max
 
 jobs:
   # Every install command on the site is composed from this file. A deploy
@@ -120,25 +123,6 @@ jobs:
       - name: Build from the resolved package registry
         run: cp resolved/registry.json site/src/data/registry.json
 
-      - name: Resolve integrated Ruby and Lua sources
-        id: integrated-sources
-        run: |
-          echo "ruby=$(jq -r .revision site/src/data/api/ruby.json)" >> "$GITHUB_OUTPUT"
-          echo "lua=$(jq -r .revision site/src/data/api/lua.json)" >> "$GITHUB_OUTPUT"
-
-      - uses: actions/checkout@v7
-        with:
-          repository: libtmux/libtmux-ruby
-          ref: ${{ steps.integrated-sources.outputs.ruby }}
-          path: .port-sources/ruby
-          persist-credentials: false
-      - uses: actions/checkout@v7
-        with:
-          repository: libtmux/libtmux-lua
-          ref: ${{ steps.integrated-sources.outputs.lua }}
-          path: .port-sources/lua
-          persist-credentials: false
-
       - name: Install assembly tools
         run: |
           ./scripts/apt-get.sh update
@@ -152,11 +136,11 @@ jobs:
           node scripts/fetch-published.mjs published
           find published -name port-data.json.gz -print0 | sort -z | xargs -0r node scripts/port-data.mjs unpack
 
+      # No port is checked out: a port's published examples come with its model,
+      # and a checkout at the committed revision would not hold them.
       - name: Build the shared pages
         env:
           LIBTMUX_DOCS_PUBLISHED: ${{ github.workspace }}/published
-          LIBTMUX_DOCS_CHECKOUT_RUBY: ${{ github.workspace }}/.port-sources/ruby
-          LIBTMUX_DOCS_CHECKOUT_LUA: ${{ github.workspace }}/.port-sources/lua
         run: pnpm build:site --part root
 
       # publish-root has no checkout of its own. Emitting the list of folders

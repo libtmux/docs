@@ -120,11 +120,16 @@ robots policy before producing the tree.
 ### Building the shared pages from what the ports published
 
 The search index and the full inventory cover every port, but this repository
-builds none of them. Download what each port published about itself, then build
-the root from it:
+builds none of them. Download what each port published about itself, replace the
+committed copies of its data, then build the root from it. Do this in a
+disposable checkout, because the second command overwrites `site/src/data/`:
 
 ```console
 $ node scripts/fetch-published.mjs published
+```
+
+```console
+$ node scripts/port-data.mjs unpack published/*/port-data.json.gz
 ```
 
 ```console
@@ -686,11 +691,10 @@ from its range.
 The published site's root pages do not read the committed file.
 `deploy-shell.yml` resolves the registry against the live registries on every
 deploy, including the scheduled ones, and publishes the result as
-`/registry.json`. A port publish resolves its own entry the same way for
-`latest` and `next` (see
-[Port build provenance](../docs/ci.md#port-build-provenance)). Tag trees, pull
-requests, local builds and tests use the committed file, so their results never
-depend on another repository publishing.
+`/registry.json`. A port publish resolves its own entry the same way (see
+[Port build provenance](../docs/ci.md#port-build-provenance)). Pull requests,
+local builds and tests use the committed file, so their results never depend on
+another repository publishing.
 
 Pass `--check` to fail instead of writing when a file differs from what the
 script would write. Pass `--offline` to re-emit the baseline without contacting
@@ -699,9 +703,8 @@ test gate runs `--check --offline`. Pass `--baseline <file>` to fall back on a
 file other than the committed one, as the deploy does with the copy it last
 published. Pass `--port <slug>` to resolve one port for its own build and keep
 the committed entry of the others. A probe that fails for one port keeps that
-port's baseline entry rather than reporting it unpublished, the same way
-`gen-versions.mjs` falls back to its seed. When that entry is a release, a
-workflow run shows a warning.
+port's baseline entry rather than reporting it unpublished. When that entry is a
+release, a workflow run shows a warning.
 
 Hex lists a release and, apart from it, the retirements of the package. A
 retired release is not offered, and its tag is not recorded.

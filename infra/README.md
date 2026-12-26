@@ -18,8 +18,8 @@ configuration, owned once, referenced by every port's pipeline.
 
 ## Where this sits today, and where it's going
 
-`libtmux.org` is registered on Cloudflare DNS with **no records yet** — this
-is a fresh distribution, not a migration of live traffic.
+`libtmux.org` is served through Cloudflare from this distribution. It started as
+a fresh distribution, not a migration of live traffic.
 
 The existing docs domain, `libtmux.git-pull.com`, already runs the same
 layering this design keeps: Cloudflare in front of CloudFront in front of S3

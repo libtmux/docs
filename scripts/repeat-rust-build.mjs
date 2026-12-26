@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { dirname, join, resolve } from 'node:path'
+import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { rustWorkspaceLayout } from '../packages/api-model/src/languages/rust-workspace.ts'
 
@@ -111,15 +111,17 @@ export function repeatNativeRustBuild({ docsRoot, sourceRoot, renderedRoot, inpu
     })
     execFileSync(setupCommand[0], setupCommand.slice(1), { cwd: secondDocs, env: secondEnv, stdio: 'inherit' })
     execFileSync(command[0], command.slice(1), { cwd: secondDocs, env: secondEnv, stdio: 'inherit' })
+    // `rs`, or a preview's `pr-rs-42`.
+    const secondRoot = join(secondDocs, '_site', basename(renderedRoot))
     const firstModel = join(docsRoot, 'site/src/data/api/rs.json')
     const secondModel = join(secondDocs, 'site/src/data/api/rs.json')
     for (const [which, tree, model] of [['first', renderedRoot, firstModel],
-      ['second', join(secondDocs, '_site/rs'), secondModel]]) {
+      ['second', secondRoot, secondModel]]) {
       write(join(output, `${which}-tree.json`), rustRenderFiles(tree))
       copyFileSync(model, join(output, `api-model.${which}.json`))
     }
     const compared = compareRustRenders({ firstRoot: renderedRoot,
-      secondRoot: join(secondDocs, '_site/rs'), firstModel, secondModel, inputs })
+      secondRoot, firstModel, secondModel, inputs })
     copyFileSync(inputSnapshot, join(output, 'input-snapshot.json'))
     const tool = (program, args) => execFileSync(program, args, { cwd: sourceRoot, env, encoding: 'utf8' }).trim()
     const receipt = { ...compared.receipt, inputSnapshotSha256: hash(readFileSync(inputSnapshot)),

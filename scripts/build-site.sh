@@ -1136,12 +1136,10 @@ if [ -n "${LIBTMUX_DOCS_PUBLISHED:-}" ]; then
   node "$script_dir/publish-inventories.mjs" "$site_out" "$LIBTMUX_DOCS_ROOT"
   node "$script_dir/compose-published-inventory.mjs" "$site_out" "$LIBTMUX_DOCS_PUBLISHED"
   node "$script_dir/compose-published-docs.mjs" --root "$site_out/docs.json" --trees "$LIBTMUX_DOCS_PUBLISHED"
-  node "$script_dir/check-published-links.mjs" --site "$site_out" --trees "$LIBTMUX_DOCS_PUBLISHED"
+  node "$script_dir/check-published-links.mjs" --site "$site_out" --trees "$LIBTMUX_DOCS_PUBLISHED" \
+    --docs "$(git -C "$repo_root" rev-parse HEAD)"
   cp "$LIBTMUX_DOCS_PUBLISHED/trees.json" "$site_out/trees.json"
-  bundles=()
-  while IFS= read -r bundle; do bundles+=("$bundle"); done \
-    < <(find "$LIBTMUX_DOCS_PUBLISHED" -name search.ndjson.gz | sort)
-  node "$script_dir/index-search.mjs" --site "$site_out" --out "$site_out/pagefind" "${bundles[@]}"
+  node "$script_dir/index-search.mjs" --site "$site_out" --out "$site_out/pagefind" --trees "$LIBTMUX_DOCS_PUBLISHED"
   log "shared pages assembled in $out_dir"
   exit 0
 fi

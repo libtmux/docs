@@ -105,10 +105,11 @@ publisher none:
 ```console
 $ aws cloudfront create-invalidation \
     --distribution-id "$LIBTMUX_DOCS_DISTRIBUTION" \
-    --paths "/"
+    --paths "/index.html"
 ```
 
-Everything else is left to expire. Every page is written with `s-maxage=300`,
+The path is `/index.html` because the edge function rewrites `/` to it before
+CloudFront looks the request up. Everything else is left to expire. Every page is written with `s-maxage=300`,
 so the edge refreshes it within five minutes unprompted. The front page is the
 exception only because it is what a person reloads to see whether a deploy
 landed.
@@ -148,8 +149,9 @@ The action is `set_cache_settings` with `cache` true and both the edge TTL and
 the browser TTL set to `respect_origin`. A page, catalog or inventory is kept
 for the `s-maxage=300` the origin sends, and the browser follows `max-age=0`.
 A forwarded address, which the origin marks `no-store` while its redirect is
-temporary, bypasses the cache, and a missing object answers 403, which
-Cloudflare does not cache. Tiered Caching and Smart Tiered Cache are on, so one
+temporary, bypasses the cache. A missing page answers 404 with the not-found
+page's own `s-maxage=300`, so a page published at that address can take five
+minutes to appear. Tiered Caching and Smart Tiered Cache are on, so one
 upper-tier cache fetches from CloudFront in place of every Cloudflare data
 center.
 

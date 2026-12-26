@@ -37,6 +37,13 @@ try {
   assert.throws(() => cachedExample({ ...request, file: 'missing.go' }))
   console.log('ok   missing files, wrong revisions, wrong repositories and damaged bytes fail')
 
+  const [older, newer] = ['a'.repeat(40), 'b'.repeat(40)]
+  const cachedAt = (revision) => ({ revision })
+  assert.equal(generator.publishedRevision(['run.py', 'run.sh'], newer, { 'run.py': cachedAt(older), 'run.sh': cachedAt(newer) }), newer)
+  assert.equal(generator.publishedRevision(['run.py', 'run.sh'], newer, { 'run.sh': cachedAt(older) }), older)
+  assert.equal(generator.publishedRevision(['run.py'], newer, {}), newer)
+  console.log('ok   an example a published port lacks keeps the revision it was read at')
+
   // A port with no configured checkout has an empty path. joined with `.git` it names the
   // current directory's repository, which is another project's and holds neither commit.
   const decoy = join(scratch, 'decoy')

@@ -136,22 +136,23 @@ describe('downloading what each tree published', () => {
     const server = createServer((request, response) => {
       asked.push(request.url!)
       const body = files[request.url!]
-      // A private bucket answers 403 for an object it does not have.
-      response.writeHead(status || (body === undefined ? 403 : 200)).end(body)
+      response.writeHead(status || (body === undefined ? 404 : 200)).end(body)
     })
     await new Promise<void>((done) => server.listen(0, '127.0.0.1', done))
     const out = temporary()
     try {
       const { stdout } = await promisify(execFile)(process.execPath, [join(root, 'scripts/fetch-published.mjs'), out, ...args],
-        { env: { ...process.env, LIBTMUX_DOCS_SITE: `http://127.0.0.1:${(server.address() as AddressInfo).port}` } })
+        { env: { ...process.env, LIBTMUX_DOCS_SITE: `http://127.0.0.1:${(server.address() as AddressInfo).port}`, LIBTMUX_DOCS_RETRY_MS: '1' } })
       return { out, asked, stdout }
     } finally { server.close() }
   }
-  const files = { '/go/build-provenance.json': '{"go":1}', '/go/docs.json': '{"pages":[]}', '/tmux/latest/build-provenance.json': '{"tmux":1}', '/tmux/latest/targets.json': '{}' }
+  const record = (contents: Record<string, string>) => JSON.stringify({ files: Object.entries(contents).map(([path, body]) => ({ path, sha256: sha256(body) })) })
+  const go = record({ 'index.html': '', 'docs.json': '{"pages":[]}' }), tmux = record({ 'targets.json': '{}' })
+  const files = { '/go/build-provenance.json': go, '/go/docs.json': '{"pages":[]}', '/tmux/latest/build-provenance.json': tmux, '/tmux/latest/targets.json': '{}' }
 
   it('keeps each tree\'s record and data, and names the build of each', async () => {
     const { out, stdout } = await fetchFrom(files)
-    expect(JSON.parse(readFileSync(join(out, 'trees.json'), 'utf8'))).toEqual({ go: sha256('{"go":1}'), 'tmux/latest': sha256('{"tmux":1}') })
+    expect(JSON.parse(readFileSync(join(out, 'trees.json'), 'utf8'))).toEqual({ go: sha256(go), 'tmux/latest': sha256(tmux) })
     expect(readFileSync(join(out, 'go/docs.json'), 'utf8')).toBe('{"pages":[]}')
     expect(existsSync(join(out, 'go/targets.json'))).toBe(false)
     expect(stdout).toMatch(/^2 published trees; not published: .*\bpy\b/)
@@ -163,31 +164,97 @@ describe('downloading what each tree published', () => {
     expect(asked.every((path) => path.endsWith('/build-provenance.json'))).toBe(true)
   })
 
-  it('stops on a server error, which is not an absent tree', async () => {
-    await expect(fetchFrom(files, { status: 500 })).rejects.toThrow('HTTP 500')
+  it.each([403, 500])('stops on HTTP %i, which is not an absent tree', async (status) => {
+    await expect(fetchFrom(files, { status })).rejects.toThrow(`HTTP ${status}`)
+  })
+
+  it.each([
+    ['holds other bytes than', { ...files, '/go/docs.json': '{"pages":[1]}' }],
+    ['is missing from the site but not from', Object.fromEntries(Object.entries(files).filter(([path]) => path !== '/go/docs.json'))],
+  ])('stops when a file %s the tree\'s record', async (_, served) => {
+    await expect(fetchFrom(served)).rejects.toThrow('go/docs.json does not match go/build-provenance.json')
   })
 })
 
 describe('links from the shared pages into published trees', () => {
-  const check = (pages: Record<string, string>) => {
+  const check = (pages: Record<string, string>, treeDocs = 'a'.repeat(40)) => {
     const path = temporary()
     for (const [file, href] of Object.entries(pages)) write(path, `site/${file}`, `<a href="${href}">link</a>`)
     write(path, 'trees/trees.json', { go: 'a', 'tmux/3.7c': 'b' })
-    write(path, 'trees/go/build-provenance.json', { files: [{ path: 'index.html' }, { path: 'guides/index.html' }, { path: 'llms.txt' }] })
+    write(path, 'trees/go/build-provenance.json', { docs: { sha: treeDocs }, files: [{ path: 'index.html' }, { path: 'guides/index.html' }, { path: 'llms.txt' }] })
     write(path, 'trees/tmux/3.7c/build-provenance.json', { files: [{ path: 'manual/new-session/index.html' }] })
-    const { status, stdout } = spawnSync(process.execPath, [join(root, 'scripts/check-published-links.mjs'), '--site', join(path, 'site'), '--trees', join(path, 'trees')], { encoding: 'utf8' })
-    return { status, ...JSON.parse(stdout.split('\n')[0]) as { links: number; missing: number } }
+    const { status, stdout } = spawnSync(process.execPath, [join(root, 'scripts/check-published-links.mjs'), '--site', join(path, 'site'), '--trees', join(path, 'trees'), '--docs', 'a'.repeat(40)], { encoding: 'utf8' })
+    return { status, stdout, ...JSON.parse(stdout.split('\n')[0]) as { links: number; missing: number } }
   }
 
   it.each(['/go/', '/go/guides/', '/go/guides', '/go/llms.txt', '/tmux/3.7c/manual/new-session/#Options'])('accepts %s', (href) => {
     expect(check({ 'index.html': href })).toMatchObject({ status: 0, links: 1, missing: 0 })
   })
 
-  it.each(['/go/latest/guides/', '/go/gone/', '/tmux/3.7c/manual/gone/'])('refuses %s', (href) => {
+  it.each(['/go/latest/guides/', '/go/gone/'])('refuses %s', (href) => {
     expect(check({ 'index.html': href })).toMatchObject({ status: 1, links: 1, missing: 1 })
+  })
+
+  it.each([['/go/new-guide/', 'b'.repeat(40)], ['/tmux/3.7c/manual/new/', undefined]])('reports %s without stopping when its tree was built from another docs commit', (href, docs) => {
+    const { status, stdout, missing } = check({ 'index.html': href }, docs)
+    expect([status, missing]).toEqual([0, 1])
+    expect(stdout).toContain(`::warning::${href}`)
   })
 
   it('leaves a link alone when it is the site\'s own or its tree has not published', () => {
     expect(check({ 'index.html': '/guides/', 'a/index.html': '/py/guides/', 'b/index.html': '/tmux/concepts/' })).toMatchObject({ status: 0, links: 0 })
+  })
+})
+
+describe('the data a port publishes for the shared pages', () => {
+  /** A checkout holding `data`, beside the script, which reads and writes the data next to it. */
+  function checkout(data: Record<string, object>) {
+    const path = temporary()
+    write(path, 'scripts/port-data.mjs', readFileSync(join(root, 'scripts/port-data.mjs')))
+    write(path, 'site/src/data/example-sources.json', {})
+    for (const [file, value] of Object.entries(data)) write(path, `site/src/data/${file}`, value)
+    const run = (...args: string[]) => execFileSync(process.execPath, [join(path, 'scripts/port-data.mjs'), ...args], { cwd: path, encoding: 'utf8', stdio: 'pipe' })
+    return { path, run, data: (file: string) => JSON.parse(readFileSync(join(path, 'site/src/data', file), 'utf8')) }
+  }
+  const bundle = (value: object) => gzipSync(JSON.stringify({ schema: 1, port: 'go', files: {}, examples: {}, ...value }))
+  const unpack = (value: object, committed: Record<string, object> = {}) => {
+    const target = checkout(committed)
+    write(target.path, 'published/go/port-data.json.gz', bundle(value))
+    target.run('unpack', 'published/go/port-data.json.gz')
+    return target
+  }
+
+  it('carries the guides with the model, because a build refuses the two at different revisions', () => {
+    const port = checkout({ 'api/go.json': { revision: 'new' }, 'port-guides/go.json': { source: { revision: 'new' } }, 'port-guides/py.json': { source: { revision: 'other' } } })
+    mkdirSync(join(port.path, 'published/go'), { recursive: true })
+    port.run('pack', 'go', 'published/go/port-data.json.gz')
+    const shared = checkout({ 'api/go.json': { revision: 'old' }, 'port-guides/go.json': { source: { revision: 'old' } }, 'port-guides/py.json': { source: { revision: 'kept' } } })
+    shared.run('unpack', join(port.path, 'published/go/port-data.json.gz'))
+    expect([shared.data('api/go.json').revision, shared.data('port-guides/go.json').source.revision, shared.data('port-guides/py.json').source.revision]).toEqual(['new', 'new', 'kept'])
+  })
+
+  it('keeps the committed copy of an example the port was built too early to publish', () => {
+    const { data } = unpack({ examples: { 'go:a.go': { revision: 'new' } } }, { 'example-sources.json': { 'go:a.go': { revision: 'old' }, 'go:b.go': { revision: 'old' }, 'py:a.py': { revision: 'old' } } })
+    expect(data('example-sources.json')).toEqual({ 'go:a.go': { revision: 'new' }, 'go:b.go': { revision: 'old' }, 'py:a.py': { revision: 'old' } })
+  })
+
+  it.each([
+    ['another port\'s bundle', { port: 'py' }, 'holds the data of py'],
+    ['another port\'s model', { files: { 'api/py.json': {} } }, 'go may not write api/py.json'],
+    ['another port\'s dependency', { files: { 'api-dependencies/py.tmuxp.json': {} } }, 'go may not write api-dependencies/py.tmuxp.json'],
+    ['another port\'s example', { examples: { 'py:a.py': {} } }, 'go may not write the example py:a.py'],
+  ])('refuses %s', (_, value, message) => {
+    expect(() => unpack(value)).toThrow(message)
+  })
+
+  it('refuses a search record, or a page, outside the tree it came from', () => {
+    const path = temporary()
+    write(path, 'published/ts/search.ndjson.gz', gzipSync(JSON.stringify({ path: 'go/reference/index.html', content: '<p>Go</p>' })))
+    expect(() => execFileSync(process.execPath, [join(root, 'scripts/index-search.mjs'), '--out', join(path, 'index'), '--trees', join(path, 'published')], { encoding: 'utf8', stdio: 'pipe' }))
+      .toThrow('ts may not index go/reference/index.html')
+    write(path, 'docs.json', { site: 'https://libtmux.org', pages: [{ url: 'https://libtmux.org/guides/' }] })
+    write(path, 'published/ts/docs.json', { pages: ['https://libtmux.org/ts/core/', 'https://libtmux.org/go/core/', 'https://example.com/ts/core/'].map((url) => ({ url })) })
+    execFileSync(process.execPath, [join(root, 'scripts/compose-published-docs.mjs'), '--root', join(path, 'docs.json'), '--trees', join(path, 'published')], { stdio: 'pipe' })
+    expect(JSON.parse(readFileSync(join(path, 'docs.json'), 'utf8')).pages.map(({ url }: { url: string }) => url)).toEqual(['https://libtmux.org/guides/', 'https://libtmux.org/ts/core/'])
   })
 })

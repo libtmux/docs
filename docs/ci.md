@@ -36,10 +36,10 @@ Content-hashed files under `_astro/` are the exception: they are cached for a
 year, because a change gives them a new name. `deploy-shell.yml` invalidates the
 front page alone, which is what a person reloads after a deploy.
 
-The publisher syncs with `--delete` inside its own prefix. It leaves `latest/`,
-`next/` and `v*/` alone: those hold the trees a port published when it had one
-per release. The edge forwards their addresses to the port's one tree, and they
-are deleted on purpose rather than by a sync.
+The publisher syncs with `--delete` inside its own prefix, so a page the build
+no longer writes is removed. The trees a port published when it had one per
+release are at `en/<port>/`, outside that prefix, and no sync reaches them. The
+edge forwards their addresses to the port's one tree.
 
 ## What the shared pages read from each port
 
@@ -52,7 +52,7 @@ these files beside its pages:
 | `build-provenance.json` | which source and docs revision the tree came from |
 | `port-data.json.gz` | the API model, examples and guides the shared pages quote |
 | `search.ndjson.gz` | the port's search records |
-| `targets.json`, `objects.inv` | the addresses other pages link to |
+| `targets.json` | the addresses other pages link to |
 | `docs.json` | the port's page list |
 
 Each tmux version, such as `/tmux/3.7c/`, is a published tree too. It carries
@@ -66,8 +66,15 @@ when a tree or a package registry moved. A port's new pages are readable as soon
 as the port publishes; search and the shared pages follow within the hour.
 
 Publishing uploads `build-provenance.json` and `trees.json` after every other
-file. A run that starts during an upload therefore reads the previous record,
-and the next hourly run picks up the change.
+file. A run that starts during an upload therefore reads the previous record
+beside some newer files. The downloader checks each file against the record,
+waits up to six minutes for the two to agree, and then fails and names the
+file. The site keeps its last deploy, and the next hourly run tries again.
+
+A port may be built from an older docs commit than the shared pages, because its
+workflow pins one. An example that port was built too early to publish keeps the
+copy committed here, at the revision it was read from. A link to a page the port
+does not have yet is a warning in the deploy log.
 
 A tree that has not been published yet is left out of the inventory and search,
 and the log names it. Trees can therefore be published in any order, and the
@@ -512,6 +519,11 @@ that names its inputs, and refuses it when `publish` is true.
 The `badges` job runs `scripts/check-port-badges.mjs` over each family's staged
 guides at the same head. It lists every unmapped badge with port, file and URL,
 where the build stops at the first.
+
+The `shared` job then builds the shared pages from those trees, the way
+`deploy-shell.yml` builds them from the published ones. A pull request builds
+the shared pages from committed models and guides, so only this job reads a
+port's newer ones before a deploy does.
 
 ## Core data freshness check (`core-freshness.yml`)
 

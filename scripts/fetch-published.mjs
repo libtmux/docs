@@ -7,16 +7,22 @@
  * Every port, and every tmux version, publishes its own tree. The shared pages quote the ports, link into them, and hold the search
  * index and address catalogs over all of them. The files here answer for a tree without its pages. OUT/trees.json names
  * the build of each one, so a scheduled run can tell whether any moved; `--records` fetches only what that takes.
+ *
+ * A tree uploads its record last, so during an upload the record can name other bytes than the site holds. Each file is
+ * checked against the record, and a tree in that state is read again until the two agree.
  */
 import { createHash } from 'node:crypto'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { PORTS, portTree } from '../site/src/lib/ports.ts'
 
 const ORIGIN = process.env.LIBTMUX_DOCS_SITE || 'https://libtmux.org'
 const RECORD = 'build-provenance.json'
 const FILES = ['port-data.json.gz', 'docs.json', 'targets.json', 'search.ndjson.gz']
+/** An upload takes minutes, and the edge keeps a file for five. */
+const WAITS = Array(6).fill(Number(process.env.LIBTMUX_DOCS_RETRY_MS ?? 60_000))
+const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex')
 /** The tmux versions this repository publishes, each as a tree of its own. */
 export const TMUX_TREES = ['latest', ...JSON.parse(readFileSync(new URL('../site/src/data/tmux/versions.json', import.meta.url), 'utf8'))
   .versions.map(({ version }) => version)].map((version) => `tmux/${version}`)
@@ -26,8 +32,9 @@ async function fetchFile(path) {
   for (let attempt = 1; ; attempt++) {
     try {
       const response = await fetch(`${ORIGIN}/${path}`, { signal: AbortSignal.timeout(120_000) })
-      // A private bucket answers 403 for a missing object.
-      if (response.status === 404 || response.status === 403) return null
+      // A missing file answers 404. A 403 is a block of this client, and reading it as an absence would publish a
+      // site without its ports.
+      if (response.status === 404) return null
       if (!response.ok) throw new Error(`HTTP ${response.status}`)
       return Buffer.from(await response.arrayBuffer())
     } catch (error) {
@@ -36,20 +43,31 @@ async function fetchFile(path) {
   }
 }
 
+/** One tree's files by name, or null where it has not published. */
+async function fetchTree(tree, recordsOnly) {
+  for (const wait of [...WAITS, null]) {
+    const record = await fetchFile(`${tree}/${RECORD}`)
+    if (!record || recordsOnly) return record && new Map([[RECORD, record]])
+    const recorded = new Map(JSON.parse(record).files.map((file) => [file.path, file.sha256]))
+    const files = new Map([[RECORD, record]])
+    await Promise.all(FILES.filter((name) => recorded.has(name)).map(async (name) => files.set(name, await fetchFile(`${tree}/${name}`))))
+    const wrong = FILES.find((name) => files.has(name) && (!files.get(name) || sha256(files.get(name)) !== recorded.get(name)))
+    if (!wrong) return files
+    if (wait === null) throw new Error(`${tree}/${wrong} does not match ${tree}/${RECORD}`)
+    await new Promise((done) => setTimeout(done, wait))
+  }
+}
+
 async function main([out, flag]) {
   if (!out || (flag && flag !== '--records')) throw new Error('Usage: fetch-published.mjs OUT [--records]')
   const trees = {}
   const absent = []
   await Promise.all([...PORTS.map(({ slug }) => portTree(slug, 'latest').slice(0, -1)), ...TMUX_TREES].map(async (tree) => {
-    const record = await fetchFile(`${tree}/${RECORD}`)
-    if (!record) return absent.push(tree)
-    trees[tree] = createHash('sha256').update(record).digest('hex')
-    const save = (name, bytes) => { const file = join(out, tree, name); mkdirSync(dirname(file), { recursive: true }); writeFileSync(file, bytes) }
-    save(RECORD, record)
-    if (flag !== '--records') await Promise.all(FILES.map(async (name) => {
-      const bytes = await fetchFile(`${tree}/${name}`)
-      if (bytes) save(name, bytes)
-    }))
+    const files = await fetchTree(tree, flag === '--records')
+    if (!files) return absent.push(tree)
+    trees[tree] = sha256(files.get(RECORD))
+    mkdirSync(join(out, tree), { recursive: true })
+    for (const [name, bytes] of files) writeFileSync(join(out, tree, name), bytes)
   }))
   mkdirSync(out, { recursive: true })
   writeFileSync(join(out, 'trees.json'), `${JSON.stringify(Object.fromEntries(Object.entries(trees).sort()), null, 2)}\n`)
