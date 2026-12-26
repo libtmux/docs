@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { markExternalLinks } from '../src/integrations/external-links'
 import { PORTS, type Port } from '../src/lib/ports'
+import { registryFor } from '../src/lib/registry'
 import { loadAstroTemplate, renderAstroTemplate, withoutScope } from './astro-templates'
 
 // The registry marks are drawn by RegistryIcon. This stub records which mark and
@@ -57,6 +58,13 @@ beforeAll(async () => {
 })
 
 describe('PortLinks destinations', () => {
+  it.each(PORTS.map((port) => [port.slug, port] as const))('links the %s library to its release tags once it has one', async (slug, port) => {
+    const link = `href="https://github.com/${port.repo}/tags"`
+    expect((await render({ port, version: 'latest' })).includes(link)).toBe(registryFor(slug).tag !== null)
+    // A companion product shares the repository, and its page is not the port's home.
+    expect(await render({ port, product: 'mcp', version: 'latest' })).not.toContain(link)
+  })
+
   // Captured from the component before its URL rules moved into `portDestinations`.
   const fixture: Record<string, string> = JSON.parse(readFileSync(new URL('./fixtures/port-links.json', import.meta.url), 'utf8'))
 

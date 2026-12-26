@@ -170,6 +170,11 @@ for (const [name, mutate] of mutations) {
     writeFileSync(join(dir, 'published.json'), JSON.stringify({ ...baseline, ports: { ...baseline.ports, sourceonly: unpublished } }))
     check('a source-only port keeps its unpublished entry during online refresh',
       same(invoke(replies).ports.sourceonly, unpublished), invoke(replies).error)
+    const withTags = invoke({ ...replies, 'https://api.github.com/repos/libtmux/libtmux-sourceonly/tags?per_page=100': {
+      body: JSON.stringify(['v0.0.1', 'v0.1.0', 'nightly'].map((name) => ({ name }))),
+    } })
+    check('a source-only port records its newest release tag and stays unpublished',
+      same(withTags.ports.sourceonly, { ...unpublished, tag: 'v0.1.0' }), `${JSON.stringify(withTags.ports.sourceonly)} ${withTags.error}`)
     writeFileSync(join(dir, 'published.json'), JSON.stringify({ ...baseline, ports: { ...baseline.ports, sourceonly: published } }))
     const unconfigured = invoke(replies)
     check('a published entry of a port with no probe requires a registry probe', /sourceonly: no registry probe/.test(unconfigured.error), unconfigured.error)
