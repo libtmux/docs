@@ -30,7 +30,9 @@
   --core-hit-start: calc(var(--gutter-w) / 2 - min(var(--core-hit) / 2, var(--code-hang-room, 1rem)));
   /* A code block's copy button: its offset from the top of the block plus its 2rem square. */
   --core-copy-reach: 2.5rem;
-  --core-scroll-shadow: inset 0 var(--space-2) var(--space-2) calc(-1 * var(--space-2)) var(--color-muted);
+  /* The edge above code that has scrolled. Black in both themes: a light shadow glows on the dark one. */
+  --core-scroll-shade: rgb(0 0 0 / 0.5);
+  --core-scroll-shadow: inset 0 var(--space-2) var(--space-2) calc(-1 * var(--space-2)) var(--core-scroll-shade);
   border: var(--mcp-edge) solid var(--color-edge);
   border-radius: var(--card-radius, 0.5rem);
   background: var(--color-surface);
@@ -121,15 +123,13 @@
   overflow: auto;
   tab-size: 8;
   scrollbar-gutter: stable;
+  /* The script places the code again after a resize; the browser moving it as the first line wraps would look like the reader's scroll. */
+  &:not([data-scrolled]) { overflow-anchor: none; }
   &[data-earlier-lines] { box-shadow: var(--core-scroll-shadow); }
 }
 
-.home-example[data-player] .home-example-player .home-example-stage > .home-example-code:not(:has(> .home-example-toolbar)) > .home-example-view .expressive-code pre > code {
-  padding-inline-end: 2.5rem;
-}
-
 /* The card does not clip, so the code rounds its own start corners (the end corner too where the code stands alone above the tmux). */
-.home-example[data-player] .home-example-player .home-example-stage > .home-example-code > .home-example-view .expressive-code pre {
+.home-example[data-player] .home-example-player .home-example-stage > .home-example-code > .home-example-view .expressive-code :is(.frame, pre) {
   border-start-start-radius: var(--core-code-radius);
   border-start-end-radius: var(--core-code-radius);
 }
@@ -160,7 +160,7 @@
     border-inline-start: var(--mcp-edge) solid var(--color-edge);
   }
 
-  .home-example[data-player] .home-example-player .home-example-stage > .home-example-code > .home-example-view .expressive-code pre {
+  .home-example[data-player] .home-example-player .home-example-stage > .home-example-code > .home-example-view .expressive-code :is(.frame, pre) {
     border-start-end-radius: 0;
   }
 }
@@ -257,7 +257,7 @@ html[data-js] .home-example-player {
       border-inline-start: var(--mcp-edge) solid var(--color-edge);
     }
 
-    .home-example[data-player] .home-example-player .home-example-stage > .home-example-code > .home-example-view .expressive-code pre {
+    .home-example[data-player] .home-example-player .home-example-stage > .home-example-code > .home-example-view .expressive-code :is(.frame, pre) {
       border-start-end-radius: 0;
     }
   }
@@ -276,7 +276,7 @@ html[data-js] .home-example-player {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .home-example[data-player] :is(.home-example-player[data-preview-hidden], html[data-core-preview] .home-example-player:not([data-live])) .home-example-stage > .home-example-code > .home-example-view .expressive-code pre {
+  .home-example[data-player] :is(.home-example-player[data-preview-hidden], html[data-core-preview] .home-example-player:not([data-live])) .home-example-stage > .home-example-code > .home-example-view .expressive-code :is(.frame, pre) {
     border-start-end-radius: var(--core-code-radius);
   }
 }
@@ -577,7 +577,7 @@ html[data-theme-mode="dark"] .home-example-view {
  */
 /*
  * Copy button inside .home-example-toolbar when the example has view toggles, right-aligned so nothing floats over code text.
- * Single-view players with no toolbar keep the corner icon fallback inside .expressive-code.
+ * A program with no toolbar has the corner button inside .expressive-code.
  */
 .home-example-toolbar .core-copy {
   flex: none;
@@ -609,14 +609,6 @@ html[data-theme-mode="dark"] .home-example-view {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
-}
-
-html:not([data-js]) .home-example-toolbar--copy {
-  display: none;
-}
-
-html[data-js] .home-example-toolbar--copy {
-  min-height: 1.5rem;
 }
 
 @container core-player (max-width: 22rem) {
@@ -653,9 +645,10 @@ html[data-js] .home-example-toolbar--copy {
   color: var(--color-link);
 }
 
+/* High enough that the icon clears the second line's text: a step's call mostly comes to rest there (record 0100). */
 .expressive-code .core-copy {
   position: absolute;
-  top: 0.375rem;
+  top: 0.125rem;
   right: 1rem;
   z-index: 2;
   display: grid;
@@ -962,10 +955,31 @@ html[data-js] .core-player__results > .core-result[data-off] {
 /* On touch screens the copy button keeps its drawn size and takes a touch-target square (record 0071). The step dots stand
    one to a line down the program's margin, so each hit area is as tall as its line and never covers a neighbour. */
 @media (pointer: coarse) {
-  /* The row is drawn as tall as the Copy button the script puts in it, so adding the button moves nothing. */
-  html[data-js] .home-example-toolbar--copy { min-height: calc(var(--touch-target) + 1px); }
   .home-example-toolbar .core-copy { min-height: var(--touch-target); }
   :is(.home-example-toolbar, .expressive-code) .core-copy::after { content: ''; position: absolute; inset: min(0px, calc((100% - var(--touch-target)) / 2)); }
+}
+
+/* With a mouse the corner button stands over the first line, so that line wraps short of it. */
+@media screen and (hover: hover) and (pointer: fine) {
+  html[data-js] .home-example-player .home-example-code:not([data-toolbar]) .ec-line:first-child .code {
+    box-sizing: border-box;
+    max-width: calc(100cqi - 1rem);
+    padding-inline-end: 2.5rem;
+    white-space: pre-wrap;
+  }
+}
+
+/* On touch the corner button has a strip above the code, as a code frame's Copy does (`ec-code-frame.mjs`), so it covers none.
+   The strip comes out of the code's height, and the rail starts below it. A page without script has no button and no strip. */
+@media screen and (hover: none), screen and (pointer: coarse) {
+  html[data-js] .home-example-player .home-example-code:not([data-toolbar]) {
+    --home-toolbar-row: var(--code-bar);
+
+    .expressive-code .frame { box-sizing: border-box; padding-block-start: var(--code-bar); background: var(--ec-codeBg); }
+    .expressive-code .frame > pre { --core-code-radius: 0px; }
+    .expressive-code .core-hang { inset-block-start: var(--code-bar); }
+    .expressive-code .core-copy { top: calc((var(--code-bar) - 2rem) / 2); right: calc((var(--touch-target) - 2rem) / 2); }
+  }
 }
 
 @media (pointer: coarse) {

@@ -33,6 +33,8 @@ export interface ReplayState {
   playing: boolean
   /** The player rests: `shown` is only the step it infers, so the host highlights no line or turn. A pin or a preview under the pointer ends it for the moment. */
   rest: boolean
+  /** As `rest`, but a preview under the pointer does not end it. */
+  resting: boolean
 }
 
 export interface ReplayOptions {
@@ -137,7 +139,7 @@ export function bindReplay(root: HTMLElement, options: ReplayOptions): ReplayPla
 
   const use = () => { touched = true; automatic = false; hover = null }
   const stop = () => { playing = false; automatic = false; if (timer) clearTimeout(timer); timer = undefined }
-  const state = (): ReplayState => ({ step, shown: hover ?? pinned ?? step, pinned, playing, rest: rest && pinned === null && hover === null })
+  const state = (): ReplayState => ({ step, shown: hover ?? pinned ?? step, pinned, playing, rest: rest && pinned === null && hover === null, resting: rest && pinned === null })
 
   function render(scroll = false) {
     const last = total()

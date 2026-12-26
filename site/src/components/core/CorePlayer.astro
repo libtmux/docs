@@ -192,25 +192,30 @@ const tips = steps.map((step, index) => ({ call: step.label, text: noteParts(ind
     let revealed: Placed | undefined
     let opened = false
     let openedView = ''
-    // Where the script last put the code, so a resize re-places a resting program only while the reader has not scrolled it.
+    // Where the script last put the code, so a resize places it again only while the reader has not scrolled it.
     let scripted: number | undefined
+    // Marks code the reader has scrolled, whose place the browser keeps as lines re-wrap (`core-player.css`). A taller box leaves
+    // less to scroll, and the browser then moves the code to its end by itself: that is not the reader.
+    const scrolled = (pre: HTMLElement) =>
+      pre.toggleAttribute('data-scrolled', scripted !== undefined && Math.abs(pre.scrollTop - Math.min(scripted, pre.scrollHeight - pre.clientHeight)) > 1)
     const reveal = (call: Placed, instant: boolean) => {
       const lines = codeLines(viewName())
       const pre = lines[0]?.closest('pre')
       if (!pre || lines.length < 2) return
       const origin = pre.getBoundingClientRect().top - pre.scrollTop
       const lineTop = (line: number) => lines[line - 1]!.getBoundingClientRect().top - origin
-      const pitch = lineTop(2) - lineTop(1)
+      // The first line can wrap beside the corner Copy (`core-player.css`), so the second gives a line's height.
+      const pitch = lines[1]!.getBoundingClientRect().height
       // A view the choices hide has no layout yet.
       if (!(pitch > 0)) return
       const most = pre.scrollHeight - pre.clientHeight
-      const latest = Math.max(1, 1 + Math.floor((most + 0.5 - lineTop(1)) / pitch))
+      const latest = Math.max(1, 2 + Math.floor((most + 0.5 - lineTop(2)) / pitch))
       const top = topLineFor(lines.map((line) => line.textContent ?? ''), call.lines, Math.floor(pre.clientHeight / pitch), latest)
       // Rounded up, so the line above leaves no sliver at the top.
       const offset = top === 1 ? 0 : Math.min(Math.ceil(lineTop(top)), Math.floor(most))
       scripted = offset
-      if (Math.abs(offset - pre.scrollTop) < 1) return
-      pre.scrollTo({ top: offset, behavior: instant || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+      if (Math.abs(offset - pre.scrollTop) >= 1) pre.scrollTo({ top: offset, behavior: instant || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+      scrolled(pre)
     }
 
     const revealRest = (call: Placed, step: number, instant: boolean) => {
@@ -302,13 +307,15 @@ const tips = steps.map((step, index) => ({ call: step.label, text: noteParts(ind
     })
     if (!player) return
 
-    // A resize, or a font that sets the code at another size, places a resting program again unless the reader has scrolled it.
+    // A resize, or a font that sets the code at another size, places the step's call again unless the reader has scrolled the code. A step under the pointer is only a preview.
     const places: (() => void)[] = []
     const settle = () => {
-      const { rest, step, shown } = player.state()
-      const call = placed()[shown - 1]
+      const { resting, pinned, step } = player.state()
+      const call = placed()[(pinned ?? step) - 1]
       const pre = call && codeLines(viewName())[0]?.closest('pre')
-      if (rest && call && pre && (scripted === undefined || Math.abs(pre.scrollTop - scripted) <= 1)) revealRest(call, step, true)
+      if (!call || !pre || scrolled(pre)) return
+      if (resting) revealRest(call, step, true)
+      else reveal(call, true)
     }
     const replace = () => { places.forEach((place) => place()); settle() }
     document.fonts?.ready.then(replace)
@@ -402,6 +409,7 @@ const tips = steps.map((step, index) => ({ call: step.label, text: noteParts(ind
       const follow = () => {
         track.style.transform = `translateY(${-pre.scrollTop}px)`
         pre.toggleAttribute('data-earlier-lines', pre.scrollTop > 0)
+        scrolled(pre)
         // The code's own scrollbar is not code, so the rail stops above it.
         rail.style.bottom = `${pre.offsetHeight - pre.clientHeight}px`
       }
@@ -478,7 +486,7 @@ const tips = steps.map((step, index) => ({ call: step.label, text: noteParts(ind
     }
     player.refresh()
 
-    // When the code panel has a toolbar (+ Error handling / + Cleanup), place one Copy button right-aligned inside it so nothing floats over line 1. Single-view players without a toolbar keep the corner icon button.
+    // When the code panel has a toolbar (+ Error handling / + Cleanup), place one Copy button right-aligned inside it so nothing floats over line 1. A program without a toolbar has a button in each view's top right corner (record 0023).
     const wireCopy = (button: HTMLButtonElement, said: HTMLElement, textOf: () => string, labelEl?: HTMLElement) => {
       let reset: ReturnType<typeof setTimeout> | undefined
       button.addEventListener('click', async () => {

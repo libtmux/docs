@@ -860,6 +860,97 @@ describe('the player component', () => {
     expect(css, 'the lines themselves never pad for the rail').not.toMatch(/\.ec-line > \.code \{[^}]*padding-inline-start/)
   })
 
+  /** Lays the one view out: lines 20px tall in a box that pads them by 10px, the first wrapped to `rows` of them. */
+  function layOut(document: Document, rows: number) {
+    const pre = document.querySelector<HTMLElement>('[data-home-view="full"] pre')!
+    const lines = [...pre.querySelectorAll<HTMLElement>('.ec-line')]
+    const [pitch, pad] = [20, 10]
+    const box = (top: number, height: number) => ({ top, bottom: top + height, height }) as DOMRect
+    const bottom = pad * 2 + (rows - 1 + lines.length) * pitch
+    const view = {
+      pre,
+      height: 200,
+      /** The current call's lines that are out of the box. */
+      hidden: () => lines.filter((line) => line.classList.contains('is-current')).map((line) => line.getBoundingClientRect()).filter((at) => at.top < 0 || at.bottom > view.height).length,
+      /** Whether the box's top edge cuts no line. */
+      whole: () => pre.scrollTop === 0 || lines.some((line) => line.getBoundingClientRect().top === 0),
+      resize: (height: number) => { view.height = height; view.scroll(pre.scrollTop) },
+      scroll: (to: number) => { pre.scrollTop = Math.min(to, Math.max(0, bottom - view.height)); pre.dispatchEvent(new (pre.ownerDocument.defaultView as unknown as Window).Event('scroll') as unknown as Event) },
+    }
+    Object.defineProperties(pre, { clientHeight: { get: () => view.height }, scrollHeight: { get: () => Math.max(bottom, view.height) }, getBoundingClientRect: { value: () => box(0, view.height) } })
+    pre.scrollTo = ((to: ScrollToOptions) => view.scroll(to.top!)) as typeof pre.scrollTo
+    lines.forEach((line, index) => { line.getBoundingClientRect = () => box(pad + (index && (rows - 1 + index) * pitch) - pre.scrollTop, index ? pitch : rows * pitch) })
+    return view
+  }
+
+  it.each([1, 2, 3])('scrolls each step\'s call into view, to a whole line, when the first line takes %i row(s)', async (rows) => {
+    const { document, win, capability } = await mount({ run: true, single: true })
+    const view = layOut(document, rows)
+    const faults: string[] = []
+    let scrolled = 0
+    for (let height = 160; height <= 400; height += 20) {
+      view.resize(height)
+      for (const action of ['forward', 'back']) {
+        for (let step = 1; step < capability.steps.length; step++) {
+          click(win, document.querySelector(`[data-action="${action}"]`)!)
+          if (view.hidden() || !view.whole()) faults.push(`${height}px ${action} ${step}`)
+          scrolled = Math.max(scrolled, view.pre.scrollTop)
+        }
+      }
+    }
+    expect(scrolled, 'the program is longer than its box').toBeGreaterThan(0)
+    expect(faults).toEqual([])
+  })
+
+  it('keeps a step\'s call in view when the code changes size, unless the reader has scrolled it', async () => {
+    const { document, win, bind } = await mount({ single: true })
+    const resized: (() => void)[] = []
+    Object.assign(win, { ResizeObserver: class { constructor(callback: () => void) { resized.push(callback) } observe() {} disconnect() {} } })
+    bind()
+    const view = layOut(document, 1)
+    const resize = (height: number) => { view.resize(height); resized.forEach((callback) => callback()) }
+    while (!view.pre.scrollTop) click(win, document.querySelector('[data-action="forward"]')!)
+    const placed = view.pre.scrollTop
+    const own = () => view.pre.hasAttribute('data-scrolled')
+    resize(4000)
+    expect([view.pre.scrollTop, own()], 'the whole program fits').toEqual([0, false])
+    resize(200)
+    expect([view.pre.scrollTop, own()]).toEqual([placed, false])
+    view.scroll(placed + 30)
+    expect(own(), 'the browser keeps the reader\'s own place').toBe(true)
+    resize(220)
+    expect(view.pre.scrollTop).toBe(placed + 30)
+    const go = (action: string) => click(win, document.querySelector(`[data-action="${action}"]`)!)
+    go('forward')
+    const next = view.pre.scrollTop
+    expect(own(), 'the next step takes the code back').toBe(false)
+    go('back')
+    view.scroll(next)
+    expect(own()).toBe(true)
+    go('forward')
+    expect([view.pre.scrollTop, own()], 'also where it needs no scroll').toEqual([next, false])
+  })
+
+  it('leaves the code where it is when it changes size with a step only pointed at', async () => {
+    const { document, win, bind } = await mount({ single: true })
+    const resized: (() => void)[] = []
+    Object.assign(win, { ResizeObserver: class { constructor(callback: () => void) { resized.push(callback) } observe() {} disconnect() {} } })
+    bind()
+    const view = layOut(document, 1)
+    const markers = [...document.querySelectorAll<HTMLElement>('.core-step')]
+    const point = (marker: HTMLElement) => {
+      marker.dispatchEvent(new win.MouseEvent('mouseenter') as unknown as Event)
+      expect(document.querySelectorAll('.ec-line.is-current').length, 'the step is previewed').toBeGreaterThan(0)
+      resized.forEach((callback) => callback())
+      marker.dispatchEvent(new win.MouseEvent('mouseleave') as unknown as Event)
+      return view.pre.scrollTop
+    }
+    expect(markers.map(point), 'at rest').toEqual(markers.map(() => 0))
+    while (!view.pre.scrollTop) click(win, document.querySelector('[data-action="forward"]')!)
+    const placed = view.pre.scrollTop
+    expect(markers.map(point), 'on a step').toEqual(markers.map(() => placed))
+  })
+
   it('moves the rail with the code\'s vertical scroll and leaves it where it is when the code scrolls sideways', async () => {
     const { document, win } = await mount({ run: true })
     const pre = document.querySelector<HTMLElement>('[data-home-view="concise"] pre')!
@@ -903,7 +994,7 @@ describe('the player component', () => {
     expect(css.match(/border-start-(?:start|end)-radius: var\(--core-code-radius\);/g), 'the two start corners, and the end one beside a hidden preview').toHaveLength(3)
   })
 
-  it('turns Expressive Code\'s own copy button off in the program\'s frames and puts Copy in the toolbar (including single-view players)', async () => {
+  it('turns Expressive Code\'s own copy button off in the program\'s frames and puts Copy in the toolbar', async () => {
     const { document } = await mount({ run: true })
     const frames = [...document.querySelectorAll<HTMLElement>('[data-home-view] .expressive-code')]
     expect(frames).toHaveLength(4)
@@ -919,10 +1010,30 @@ describe('the player component', () => {
     const css = readFileSync(new URL('../src/styles/core-player.css', import.meta.url), 'utf8')
     expect(css, 'the word is visually hidden, so "Copied" moves nothing').toMatch(/\.home-example-toolbar \.core-copy__label \{[^}]*clip-path: inset\(50%\);/)
     expect(css).toMatch(/\.home-example-toolbar \.core-copy \{[^}]*margin-inline-start: auto;[^}]*width: var\(--control-sm\);/)
+  })
 
-    const single = await mount({ run: true, single: true })
-    expect(single.document.querySelectorAll('.home-example-toolbar .core-copy')).toHaveLength(1)
-    expect(single.document.querySelector('[data-home-view="full"] .expressive-code .core-copy')).toBeNull()
+  it('says on the code\'s box that a toolbar follows, for the layout before it parses', async () => {
+    const { document } = await mount({ run: true })
+    expect(document.querySelector('.home-example-code')!.hasAttribute('data-toolbar')).toBe(true)
+  })
+
+  it('puts Copy over the program when it has no toolbar, and draws no row for Copy alone', async () => {
+    const { document, win } = await mount({ run: true, single: true })
+    expect(document.querySelector('.home-example-code')!.hasAttribute('data-toolbar')).toBe(false)
+    expect([...document.querySelector('.home-example-code')!.children].map((child) => child.className), 'the code is all the panel holds').toEqual(['home-example-view'])
+    const copies = [...document.querySelectorAll<HTMLButtonElement>('.core-copy')]
+    expect(copies.map((copy) => [copy.getAttribute('aria-label'), copy.parentElement!.matches('[data-home-view="full"] .expressive-code')])).toEqual([['Copy the program', true]])
+    const written: string[] = []
+    Object.defineProperty(win.navigator, 'clipboard', { configurable: true, value: { writeText: async (text: string) => { written.push(text) } } })
+    click(win, copies[0]!)
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(written).toEqual([code('full')])
+    expect([copies[0]!.hasAttribute('data-copied'), copies[0]!.parentElement!.querySelector('[role="status"]')!.textContent]).toEqual([true, 'Program copied.'])
+  })
+
+  it('shades the edge above scrolled code with black, since muted ink is light on the dark theme', () => {
+    const css = readFileSync(new URL('../src/styles/core-player.css', import.meta.url), 'utf8')
+    expect(css).toMatch(/--core-scroll-shade: rgb\(0 0 0 \/ [\d.]+\);\s*--core-scroll-shadow: inset 0 [^;]* var\(--core-scroll-shade\);/)
   })
 
   it('marks and numbers the calls of a program that has a single view, which is its full one', async () => {
