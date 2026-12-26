@@ -48,11 +48,10 @@ describe('the document title scheme', () => {
     expect(documentationTitle(subject).title).toBe(expected)
   })
 
-  it('names the version of a page that is not the default, and not the default itself', () => {
+  it('names the preview or the tmux version a page belongs to, and nothing for the site\'s own copy', () => {
     const guide = { title: 'Sending keys', pagePath: 'guides/sending-keys', portSlug: 'ts' }
-    expect(documentationTitle({ ...guide, version: 'v0.2.0', defaultVersion: 'latest' }).title).toBe('Sending keys | TypeScript guide (v0.2.0) | libtmux.org')
-    expect(documentationTitle({ ...guide, version: 'latest', defaultVersion: 'v0.2.0' }).title).toBe('Sending keys | TypeScript guide | libtmux.org')
-    expect(documentationTitle({ ...guide, version: 'v0.2.0', defaultVersion: 'v0.2.0' }).title).toBe('Sending keys | TypeScript guide | libtmux.org')
+    expect(documentationTitle({ ...guide, version: 'pr-12' }).title).toBe('Sending keys | TypeScript guide (pr-12) | libtmux.org')
+    expect(documentationTitle({ ...guide, version: 'latest' }).title).toBe('Sending keys | TypeScript guide | libtmux.org')
     expect(documentationTitle({ title: 'tmux capture-pane', pagePath: 'tmux/3.2a/manual/capture-pane' }).title).toBe('tmux capture-pane | tmux manual (3.2a) | libtmux.org')
   })
 

@@ -2,17 +2,14 @@
 import type { Graph } from 'schema-dts'
 import { branding, documentationTitle, jsonLd, PYTHON_DESCRIPTION, PYTHON_SAME_AS, SITE_NAME, TMUX_DESCRIPTION, TMUX_WEBSITE } from '../lib/branding'
 import { DOC_PRODUCTS, PORT_BY_SLUG, portSitemapUrl, type DocProduct } from '../lib/ports'
-import { canonicalUrl, defaultVersionFor, robotsFor, type VersionEntry } from '../lib/versions'
+import { canonicalUrl, robotsFor, type VersionKind } from '../lib/versions'
 import { IS_ROOT_BUILD, SITE_ROOT, withRoot } from '../lib/site-root'
-import { buildLocale, DEFAULT_LOCALE, localeRoot } from '../i18n/locales'
 
 /**
  * Every head tag that search engines care about, in one place.
  *
- * The hard part on a versioned, multi-port site is not emitting tags — it is
- * emitting the *right* ones. Eight ports times N versions means most URLs on
- * this site are duplicates of another URL, and saying so explicitly is what
- * keeps ranking on the page we actually want people to land on.
+ * Every port's build renders its own copy of the shared pages, so most of the
+ * work here is saying which copy a search engine should list.
  */
 interface Props {
   title: string
@@ -25,39 +22,14 @@ interface Props {
   brandPort?: string
   /** Repository of the documented product, including ports with separate repos. */
   repository?: string
-  /** Version slug for this build. */
+  /** Which of the port's trees this is: `latest`, or `pr-12` for a preview. */
   version: string
-  /** The version this port currently defaults to. */
-  defaultVersion: string
-  versionEntry: VersionEntry
-  /** Page exists at the same path under the default version. */
-  existsInDefault?: boolean
-  /** Force noindex regardless of version policy. */
+  kind: VersionKind
+  /** Force noindex. */
   noindex?: boolean
   /** ISO date for Article structured data. */
   updated?: string
-  /**
-   * Every locale this page genuinely exists in, including the default.
-   *
-   * Never the project's full locale list. An hreflang alternate that 404s is
-   * worse than no alternate at all: it tells a search engine, and a reader,
-   * that a translation exists when it does not.
-   */
-  locales?: string[]
-  /** Current locale. */
-  locale?: string
-  /**
-   * This page's path with any locale prefix removed, e.g. 'concepts' for both
-   * `/concepts/` and `/ja/concepts/`. Alternates are built from this, because
-   * the current URL already carries a prefix and appending another produces
-   * `/ja/ja/concepts/`.
-   */
-  sourcePath?: string
-  /**
-   * An explicit canonical, overriding the computed one. A placeholder page
-   * exists so the URL resolves, but the page it stands for is the English
-   * one, and that is what a crawler should be told.
-   */
+  /** An explicit canonical, overriding the computed one. */
   canonicalOverride?: string
   breadcrumbs?: { name: string; url?: string }[]
 }
@@ -70,14 +42,9 @@ const {
   brandPort,
   repository,
   version,
-  defaultVersion,
-  versionEntry,
-  existsInDefault = true,
+  kind,
   noindex = false,
   updated,
-  locales = [],
-  locale = 'en',
-  sourcePath,
   canonicalOverride,
   breadcrumbs = [],
 } = Astro.props as Props
@@ -94,54 +61,28 @@ const twitterImage = tmux ? tmuxLogo : new URL(brand.asset('twitter-light.png'),
 
 /*
  * Absolute URLs compose through the build's own site root, not the bare
- * origin. A build mounted under a prefix — a pull-request preview today, a
- * locale prefix next — otherwise declares a canonical for a URL it does not
+ * origin. A build mounted under a prefix, such as a pull-request preview, otherwise declares a canonical for a URL it does not
  * serve. SITE_ROOT is '' at the site root, so this is a no-op there.
  */
 const rootedOrigin = `${origin}${SITE_ROOT}`
 
-/**
- * The URL of this page in one locale, built from the unprefixed source path
- * rather than from `canonical` — which already carries the current locale's
- * prefix, so deriving from it yields `/ja/ja/concepts/`.
- */
-const localeBase = (sourcePath ?? pagePath).replace(/^\/+|\/+$/g, '')
-// Each locale's own root, not this build's: an alternate is a sibling tree,
-// so it does not inherit whatever prefix this build carries.
-const localeHref = (l: string) => `${origin}${localeRoot(l)}${localeBase}${localeBase ? '/' : ''}`
-
 // A page about the site itself (`meta/…`) belongs to the site root. A port tree
 // carries a copy, so the copy names the root page and stays out of an index, as
-// the support, parity and translations pages already do.
+// the support and parity pages already do.
 const siteLevel = Boolean(portSlug) && /^meta(?:\/|$)/.test(pagePath)
 
-// A page in another locale's tree that no translation backs is the English page
-// under a different prefix. It names the English page and stays out of an index,
-// as a placeholder does; a translated page says so with `locales`. The tree is
-// the build's, not the `locale` prop's: a static page that never passes one
-// still renders in the tree it is built into.
-const treeLocale = buildLocale()
-const untranslated = treeLocale !== DEFAULT_LOCALE && !locales.includes(treeLocale) && !canonicalOverride
-
-// Shared shell pages are canonical to themselves. Port pages canonicalise to
-// the same path under the port's default version.
 const canonical = canonicalOverride
   ? new URL(canonicalOverride, origin).href
-  : untranslated
-  ? localeHref(DEFAULT_LOCALE)
   : portSlug && !siteLevel
-  ? canonicalUrl(rootedOrigin, portSlug, version, defaultVersion, pagePath, existsInDefault)
+  ? canonicalUrl(rootedOrigin, portSlug, version, pagePath)
   : `${rootedOrigin}/${pagePath.replace(/^\/+/, '').replace(/\/+$/, '')}${pagePath.replace(/^\/+/, '') ? '/' : ''}`
 
 // The Python project's home, which the structured data names as its site.
-const pythonDefault = defaultVersionFor('py')
-const pythonUrl = canonicalUrl(rootedOrigin, 'py', pythonDefault, pythonDefault, '')
-
-const isDefault = version === defaultVersion
+const pythonUrl = canonicalUrl(rootedOrigin, 'py', 'latest', '')
 
 /**
  * Shared shell pages (concepts, guides, examples — anything with no `port`)
- * are emitted by *every* build, including each port's versioned build, because
+ * are emitted by *every* build, each port's included, because
  * they live in one collection rendered by one catch-all route. Treating "has
  * no port" as "is canonical" therefore marks the same page indexable at a
  * dozen URLs, which is precisely the duplicate-content split robotsFor() exists
@@ -150,23 +91,22 @@ const isDefault = version === defaultVersion
  * The real signal is whether this build is the one mounted at the site root.
  * Only that build's copy of a shared page is the canonical one.
  */
-// IS_ROOT_BUILD, not a base comparison: a root build under a locale prefix
-// still mounts the whole site, and reading the base marked every shared page
-// noindex the moment one was added.
-const isRootShellBuild = IS_ROOT_BUILD && versionEntry.kind !== 'pr'
-const indexable = siteLevel || untranslated ? false : portSlug ? isDefault : isRootShellBuild
+// IS_ROOT_BUILD, not a base comparison: a preview is mounted at `/pr-N/`,
+// and reading the base would mark every shared page noindex.
+const isRootShellBuild = IS_ROOT_BUILD && kind !== 'pr'
+const indexable = siteLevel ? false : portSlug ? true : isRootShellBuild
 
-const robots = noindex ? 'noindex, nofollow' : robotsFor(versionEntry, indexable)
+const robots = noindex ? 'noindex, nofollow' : robotsFor(kind, indexable)
 
-// The sitemap that lists this page: its port tree's own, or the locale's index
+// The sitemap that lists this page: its port tree's own, or the site's index
 // for the shared pages. A preview builds none.
-const sitemapHref = versionEntry.kind === 'pr' ? undefined : new URL(
-  portSlug && PORT_BY_SLUG[portSlug] ? portSitemapUrl(PORT_BY_SLUG[portSlug], defaultVersion) : withRoot('/sitemap-index.xml'), origin,
+const sitemapHref = kind === 'pr' ? undefined : new URL(
+  portSlug && PORT_BY_SLUG[portSlug] ? portSitemapUrl(PORT_BY_SLUG[portSlug], version) : withRoot('/sitemap-index.xml'), origin,
 ).href
 
 // The tab, the headline and the social cards each read one scheme; see documentationTitle.
 const { title: fullTitle, social: socialTitle } = documentationTitle({
-  title, pagePath, portSlug: brandPort ?? portSlug, version, defaultVersion,
+  title, pagePath, portSlug: brandPort ?? portSlug, version,
 })
 const desc =
   description ??
@@ -214,7 +154,7 @@ const graph: Graph = {
             description: desc,
             image: imageUrl,
             isPartOf: { '@id': `${origin}/#website` },
-            inLanguage: locale,
+            inLanguage: 'en',
             ...(updated ? { dateModified: updated } : {}),
             ...(tmux ? { about: { '@id': `${origin}/#tmux` } } : {}),
             ...(port
@@ -242,24 +182,6 @@ const graph: Graph = {
 <meta name="robots" content={robots} />
 {sitemapHref && <link rel="sitemap" type="application/xml" href={sitemapHref} />}
 
-{/* Locale alternates. x-default names the English page itself, at /en/, not
-    the site root: the root is an unconditional 302 into /en/ (it does not
-    negotiate on Accept-Language — see infra/cloudfront-function.js rule 0),
-    and pointing x-default at a redirect asks a crawler to resolve a hop to
-    reach the answer this tag exists to give directly.
-    Emitted only when a real translation exists — a cluster of one is noise,
-    and a cluster built from the *current* URL would double the locale prefix. */}
-{
-  locales.length > 1 && (
-    <>
-      {locales.map((l) => (
-        <link rel="alternate" hreflang={l} href={localeHref(l)} />
-      ))}
-      <link rel="alternate" hreflang="x-default" href={localeHref('en')} />
-    </>
-  )
-}
-
 <meta property="og:type" content={pagePath ? 'article' : 'website'} />
 <meta property="og:title" content={socialTitle} />
 <meta property="og:description" content={desc} />
@@ -270,7 +192,7 @@ const graph: Graph = {
 <meta property="og:image:type" content={tmux ? 'image/svg+xml' : 'image/png'} />
 {!tmux && <><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /></>}
 <meta property="og:image:alt" content={tmux ? 'tmux' : brand.label} />
-<meta property="og:locale" content={locale === 'ja' ? 'ja_JP' : 'en_US'} />
+<meta property="og:locale" content="en_US" />
 <meta name="twitter:card" content={tmux ? 'summary' : 'summary_large_image'} />
 <meta name="twitter:title" content={socialTitle} />
 <meta name="twitter:description" content={desc} />

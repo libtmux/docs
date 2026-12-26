@@ -567,12 +567,10 @@ describe('pickers, touch targets, focus and labels', () => {
     expect(source('styles/api-tree.css')).not.toMatch(/outline: 2px solid var\(--color-link\)/)
   })
 
-  it('names the two language controls for what they choose', () => {
+  it('names the language controls for what they choose', () => {
     expect(source('components/PagePortSwitcher.astro')).toContain('choose a programming language or tmux documentation')
     expect(source('components/widgets/AgentPrompt.astro')).toContain('aria-label="Programming language"')
-    expect(source('components/LocaleSwitcher.astro')).toContain("t(locale, 'i18n.translationLanguage')")
-    expect(source('i18n/ui.ts')).toContain("'i18n.translationLanguage': 'Translation language'")
-    for (const file of ['components/PagePortSwitcher.astro', 'components/LocaleSwitcher.astro', 'components/widgets/AgentPrompt.astro']) {
+    for (const file of ['components/PagePortSwitcher.astro', 'components/widgets/AgentPrompt.astro']) {
       expect(source(file), file).not.toMatch(/aria-label="Language"|>Language</)
     }
   })

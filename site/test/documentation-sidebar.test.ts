@@ -5,7 +5,7 @@ import { initializeDocumentationSidebar } from '../src/components/docs/documenta
 let win: Window
 let frames: FrameRequestCallback[]
 let finishAppearanceLayout: () => void
-const scope = '/en/cxx/latest/mcp/reference/'
+const scope = '/cxx/mcp/reference/'
 const key = (value = scope) => `libtmux:section-nav:${value}`
 
 beforeEach(() => {
@@ -106,7 +106,7 @@ it('saves current position before navigation and restores it in the same scope',
   expect(second.secondary.open).toBe(true)
 })
 
-it.each(['/en/julia/latest/mcp/reference/', '/en/cxx/latest/workspace/reference/', '/en/cxx/v0.46.2/mcp/reference/', '/fr/cxx/latest/mcp/reference/'])(
+it.each(['/julia/mcp/reference/', '/cxx/workspace/reference/', '/pr-cxx-12/mcp/reference/', '/fr/cxx/mcp/reference/'])(
   'does not inherit state in %s', (section) => {
     saveState(700, { [JSON.stringify([scope, 'Other'])]: true })
     const { start, scroll, secondary } = mount({ section, rowOffset: 100 })

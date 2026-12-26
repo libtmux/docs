@@ -8,11 +8,9 @@ import SymbolName from '../api/SymbolName.astro'
 import PageToolbar from '../PageToolbar.astro'
 import PagePortSwitcher from '../PagePortSwitcher.astro'
 import DocumentationContext from '../docs/DocumentationContext.astro'
-import { buildLocale } from '../../i18n/resolve'
-import { localeSourcePath } from '../../i18n/locales'
-import { CONTRIBUTE_BRANCH, CONTRIBUTE_REPO } from '../../i18n/contribute'
+import { CONTRIBUTE_BRANCH, CONTRIBUTE_REPO } from '../../lib/edit-links'
 import { pagePortsFor } from '../../lib/page-ports-for'
-import { withPortRoot } from '../../lib/site-root'
+import { withRoot, sourcePathOf } from '../../lib/site-root'
 import { highlightTmuxManual } from '../../lib/tmux-manual'
 import { TMUX_REPOSITORY, tmuxManual, tmuxManualHtml, tmuxManualUrl } from '../../lib/tmux-manual-data'
 import { linkTmuxManualCatalog } from '../../lib/tmux-catalog-html'
@@ -41,7 +39,7 @@ const title = tmuxCatalogPageTitle(version, kind, name)
 const description = tmuxCatalogDescription(version, kind, name)
 
 const breadcrumbs = [
-  { name: 'tmux', url: withPortRoot('/tmux/') },
+  { name: 'tmux', url: withRoot('/tmux/') },
   { name: `${CATALOG_TITLE} (${model.version})`, url: base },
   ...(kind ? [{ name: info!.label, url: tmuxCatalogUrl(version, kind) }] : []),
   ...(entry ? [{ name: entry.name, url: tmuxCatalogUrl(version, kind, entry.name), symbol: true }] : []),
@@ -82,8 +80,8 @@ const typeChips = kind ? catalogTypeCounts(tmuxCatalogEntries(version, kind)) : 
   markdown="rendered" markdownIndex={!entry} flush breadcrumbs={breadcrumbs}
   canonicalOverride={new URL(tmuxCatalogUrl(version, kind, name), Astro.site).href}>
   <div slot="header-navigation" class="site-header-language"><PagePortSwitcher entries={pagePorts} tmux reserveLabelWidth /></div>
-  <DocumentationContext slot="context" version={version} locale={buildLocale()}
-    sourcePath={localeSourcePath(Astro.url.pathname, buildLocale())} reference>
+  <DocumentationContext slot="context" version={version}
+    sourcePath={sourcePathOf(Astro.url.pathname)} reference>
     <button type="button" class="api-nav-toggle" slot="navigation" data-api-nav-toggle data-pagefind-ignore="all" aria-controls="api-nav" aria-expanded="false">
       <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path stroke-linecap="round" d="M2 4h12M2 8h12M2 12h8" /></svg>
       <span class="sr-only">{CATALOG_TITLE} contents</span>

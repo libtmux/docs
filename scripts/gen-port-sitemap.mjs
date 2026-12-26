@@ -3,8 +3,8 @@
  * Write the sitemap of one finished port tree.
  *
  * usage: gen-port-sitemap.mjs TREE PUBLIC_URL
- *   TREE        the port's version tree, e.g. _site/en/ts/latest
- *   PUBLIC_URL  where that tree is served, e.g. https://libtmux.org/en/ts/latest/
+ *   TREE        the port's version tree, e.g. _site/ts
+ *   PUBLIC_URL  where that tree is served, e.g. https://libtmux.org/ts/
  *
  * The shell's own sitemap comes from the shell build, which renders only some
  * of a port's pages: the language home, any page that only the port's build

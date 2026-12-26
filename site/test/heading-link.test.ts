@@ -30,7 +30,7 @@ describe('the heading link every page family draws', () => {
 
 /** A page with a heading link, a listener on its document and a clipboard that keeps what it is given. */
 function mount({ clipboard = true } = {}) {
-  const win = new Window({ url: 'https://libtmux.org/en/go/latest/reference/pane/?v=1' })
+  const win = new Window({ url: 'https://libtmux.org/go/reference/pane/?v=1' })
   windows.push(win)
   win.document.body.innerHTML = '<h2 id="api-members">Members<a class="heading-link" href="#api-members" aria-label="Link to Members"><svg></svg></a></h2><a id="other" href="#x">x</a>'
   const copied: string[] = []
@@ -53,7 +53,7 @@ describe('copying a section link', () => {
     click()
     await Promise.resolve()
     await Promise.resolve()
-    expect(copied).toEqual(['https://libtmux.org/en/go/latest/reference/pane/?v=1#api-members'])
+    expect(copied).toEqual(['https://libtmux.org/go/reference/pane/?v=1#api-members'])
     expect(link.dataset.copied).toBe('true')
     expect(region()?.getAttribute('aria-live')).toBe('polite')
     expect(region()?.getAttribute('role')).toBe('status')

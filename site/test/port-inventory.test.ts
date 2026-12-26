@@ -242,7 +242,7 @@ describe('port inventory', () => {
     }
   })
 
-  it('serves every destination from the host it names, over https, without a version or locale', () => {
+  it('serves every destination from the host it names, over https, without a version', () => {
     for (const [slug, list] of Object.entries(INVENTORY)) {
       for (const entry of list) {
         const linked = entryDestinations(entry)
@@ -253,7 +253,7 @@ describe('port inventory', () => {
           expect(parsed.search + parsed.hash, where).toBe('')
           // A candidate is another host's own URL, so only what the site links must be free of our prefixes.
           if (linked.some((destination) => destination.url === url)) {
-            expect(parsed.pathname, where).not.toMatch(/^\/(?:pr-\d+\/)?(?:en|ja)\/|\/latest(?:\/|$)/)
+            expect(parsed.pathname, where).not.toMatch(/^\/pr-\d+\/|\/latest(?:\/|$)/)
           }
           if (kind === 'package' && host in PACKAGE_HOSTS) expect(servedBy(PACKAGE_HOSTS[host as keyof typeof PACKAGE_HOSTS], parsed.hostname), `${where} ${parsed.hostname}`).toBe(true)
           if (kind === 'api' && host in API_HOSTS) expect(servedBy(API_HOSTS[host as keyof typeof API_HOSTS], parsed.hostname), `${where} ${parsed.hostname}`).toBe(true)

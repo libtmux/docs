@@ -3,7 +3,7 @@ import type { ApiTreeJson } from '../src/lib/api-search'
 import { apiRootId, apiSource, plainSummary } from '../src/lib/columns/api-hierarchy'
 import { listCount, pathTo } from '../src/lib/columns/selection'
 
-const BASE = '/en/go/latest/reference/'
+const BASE = '/go/reference/'
 
 const fixture: ApiTreeJson = {
   port: 'go',

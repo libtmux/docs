@@ -9,8 +9,7 @@ import { API_MODEL_PORTS } from '../src/lib/ports'
 import { CORE_HOME } from '../src/lib/core-home'
 import type { ApiTreeBucket, ApiTreeJson } from '../src/lib/api-search'
 import { GET as referenceTreeRoute } from '../src/pages/reference/tree.json'
-import { versionsOf } from '../../scripts/reference-trees.mjs'
-import { SITE_BUILT, SITE_ROOT, sitePath } from './site-root'
+import { SITE_BUILT, sitePath } from './site-root'
 
 const PRIMARY_OBJECT_BUCKETS = new Set(['server', 'session', 'window', 'pane', 'client'])
 const PORTS = API_MODEL_PORTS.map((port) => port.slug)
@@ -371,50 +370,46 @@ describe('major tmux object domains', () => {
 
 describe.skipIf(!SITE_BUILT)('rendered reference ordering', () => {
   it.each(PORTS)('keeps %s index cards and lazy navigation in the curated order', (port) => {
-    const versions = versionsOf(SITE_ROOT, port)
-    expect(versions.length, `${port}: assembled reference versions`).toBeGreaterThan(0)
-    for (const version of versions) {
-      const window = new Window()
-      try {
-        // A template keeps scripts and preload links inert during this HTML audit.
-        const template = window.document.createElement('template')
-        template.innerHTML = readFileSync(sitePath(port, version, 'reference/index.html'), 'utf8')
-        const lazy = JSON.parse(readFileSync(sitePath(port, version, 'reference/tree.json'), 'utf8'))
-        const navigation = referenceNavigation(port)!
-        const tree = navTree(port).filter((bucket) => PRIMARY_OBJECT_BUCKETS.has(bucket.id))
-        const cardIds = new Set(topLevelTypesOf(API_MODELS[port]!).map((symbol) => symbol.publicId ?? symbol.id))
-        for (const bucket of tree) {
-          const section = template.content.getElementById(`section-${bucket.id}`)?.closest('details')
-          const cards = [...section?.querySelectorAll('.api-index-card__link') ?? []]
-            .map((link) => new URL(link.getAttribute('href')!, 'https://libtmux.org').pathname.split('/').filter(Boolean).at(-1))
-          const types = bucket.entries.filter((entry) => !entry.shortcut && cardIds.has(entry.id))
-          const free = bucket.entries.filter((entry) => !entry.shortcut && !cardIds.has(entry.id))
-          expect(cards, `${port}/${version}:${bucket.id}`).toEqual([...types, ...free].map((entry) => entry.slug))
-          const declarations = [...section?.querySelectorAll(':scope > div > dl > dt[id]') ?? []]
-            .map((entry) => entry.id)
-          expect(declarations, `${port}/${version}:${bucket.id} inline declarations`)
-            .toEqual([])
-          for (const entry of free) {
-            expect(template.content.getElementById(entry.id)?.querySelector('.api-index-card__link')?.getAttribute('href'),
-              `${port}/${version}:${entry.id} retains its index fragment`).toContain(`/${entry.slug}/`)
-          }
-          expect(lazy.buckets.find((entry: { id: string }) => entry.id === bucket.id)?.types.map((entry: { id: string }) => entry.id))
-            .toEqual(navigation.tree.find((entry) => entry.id === bucket.id)!.entries.map((entry) => entry.id))
+    const window = new Window()
+    try {
+      // A template keeps scripts and preload links inert during this HTML audit.
+      const template = window.document.createElement('template')
+      template.innerHTML = readFileSync(sitePath(port, 'reference/index.html'), 'utf8')
+      const lazy = JSON.parse(readFileSync(sitePath(port, 'reference/tree.json'), 'utf8'))
+      const navigation = referenceNavigation(port)!
+      const tree = navTree(port).filter((bucket) => PRIMARY_OBJECT_BUCKETS.has(bucket.id))
+      const cardIds = new Set(topLevelTypesOf(API_MODELS[port]!).map((symbol) => symbol.publicId ?? symbol.id))
+      for (const bucket of tree) {
+        const section = template.content.getElementById(`section-${bucket.id}`)?.closest('details')
+        const cards = [...section?.querySelectorAll('.api-index-card__link') ?? []]
+          .map((link) => new URL(link.getAttribute('href')!, 'https://libtmux.org').pathname.split('/').filter(Boolean).at(-1))
+        const types = bucket.entries.filter((entry) => !entry.shortcut && cardIds.has(entry.id))
+        const free = bucket.entries.filter((entry) => !entry.shortcut && !cardIds.has(entry.id))
+        expect(cards, `${port}:${bucket.id}`).toEqual([...types, ...free].map((entry) => entry.slug))
+        const declarations = [...section?.querySelectorAll(':scope > div > dl > dt[id]') ?? []]
+          .map((entry) => entry.id)
+        expect(declarations, `${port}:${bucket.id} inline declarations`)
+          .toEqual([])
+        for (const entry of free) {
+          expect(template.content.getElementById(entry.id)?.querySelector('.api-index-card__link')?.getAttribute('href'),
+            `${port}:${entry.id} retains its index fragment`).toContain(`/${entry.slug}/`)
         }
-        const coreIds = new Set(navigation.model.symbols.filter((symbol) =>
-          !['mcp', 'workspace'].includes(symbol.product ?? 'core') || symbol.apiScope === 'internal')
-          .flatMap((symbol) => [symbol.id, symbol.publicId ?? symbol.id]))
-        const coreMembers = [...navigation.members].filter(([owner]) => coreIds.has(owner))
-          .map(([owner, members]) => [owner, members.filter((member) => coreIds.has(member.id))] as const)
-          .filter(([, members]) => members.length)
-        expect(Object.keys(lazy.members), `${port}/${version}: core owner keys`).toEqual(coreMembers.map(([owner]) => owner))
-        for (const [owner, members] of coreMembers) {
-          expect(lazy.members[owner]?.map((member: string[]) => member.slice(0, 2)), `${port}/${version}:${owner}`)
-            .toEqual(members.map((member) => [member.name, member.slug]))
-        }
-      } finally {
-        window.happyDOM.abort()
+        expect(lazy.buckets.find((entry: { id: string }) => entry.id === bucket.id)?.types.map((entry: { id: string }) => entry.id))
+          .toEqual(navigation.tree.find((entry) => entry.id === bucket.id)!.entries.map((entry) => entry.id))
       }
+      const coreIds = new Set(navigation.model.symbols.filter((symbol) =>
+        !['mcp', 'workspace'].includes(symbol.product ?? 'core') || symbol.apiScope === 'internal')
+        .flatMap((symbol) => [symbol.id, symbol.publicId ?? symbol.id]))
+      const coreMembers = [...navigation.members].filter(([owner]) => coreIds.has(owner))
+        .map(([owner, members]) => [owner, members.filter((member) => coreIds.has(member.id))] as const)
+        .filter(([, members]) => members.length)
+      expect(Object.keys(lazy.members), `${port}: core owner keys`).toEqual(coreMembers.map(([owner]) => owner))
+      for (const [owner, members] of coreMembers) {
+        expect(lazy.members[owner]?.map((member: string[]) => member.slice(0, 2)), `${port}:${owner}`)
+          .toEqual(members.map((member) => [member.name, member.slug]))
+      }
+    } finally {
+      window.happyDOM.abort()
     }
   })
 })

@@ -426,7 +426,7 @@ describe('the player component', () => {
     // `origins` gives the steps, from the first, where their value came from.
     const shared = share === undefined ? recordedCapability : { ...recordedCapability, steps: recordedCapability.steps.map((step, index) => (index === share ? { ...step, anchor: recordedCapability.steps[index - 1]!.anchor } : step)) }
     const capability = origins === undefined ? shared : { ...shared, steps: shared.steps.map((step, index) => (origins[index] ? { ...step, valueKind: origins[index] } : step)) }
-    const win = new Window({ url: `https://libtmux.org/go/latest/${search}` })
+    const win = new Window({ url: `https://libtmux.org/go/${search}` })
     windows.push(win)
     win.document.body.innerHTML = await renderAstroTemplate(await template, { props: { port: 'go', language: 'Go', example: single ? { ...example, singleView: 'This program has one view.' } : example, recording, capability, autoplay } })
     const document = win.document as unknown as Document
@@ -762,13 +762,13 @@ describe('the player component', () => {
     const { document } = await mount()
     const title = document.querySelector('[data-result="2"] .core-result__title')!
     expect([...title.querySelectorAll('a')].map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
-      ['Server.NewSession', '/go/latest/reference/tmux-server-newsession/'],
-      ['Session', '/go/latest/reference/tmux-session/'],
+      ['Server.NewSession', '/go/reference/tmux-server-newsession/'],
+      ['Session', '/go/reference/tmux-session/'],
     ])
     const waited = document.querySelector(`[data-frame="${(await recorded()).capability.steps.findIndex((step) => step.label === 'Pane.WaitForText') + 1}"] .mcp-frame__note`)!
-    expect([waited.querySelector('a')!.textContent, waited.querySelector('a')!.getAttribute('href')]).toEqual(['Pane.WaitForText', '/go/latest/reference/tmux-pane-waitfortext/'])
+    expect([waited.querySelector('a')!.textContent, waited.querySelector('a')!.getAttribute('href')]).toEqual(['Pane.WaitForText', '/go/reference/tmux-pane-waitfortext/'])
     const made = document.querySelector(`[data-frame="${(await recorded()).capability.steps.findIndex((step) => step.label === 'Session.NewWindow') + 1}"] .mcp-frame__note a`)!
-    expect([made.textContent, made.getAttribute('href')]).toEqual(['Session.NewWindow', '/go/latest/reference/tmux-session-newwindow/'])
+    expect([made.textContent, made.getAttribute('href')]).toEqual(['Session.NewWindow', '/go/reference/tmux-session-newwindow/'])
   })
 
   it('hangs a numbered marker for each call in a rail beside the code, names it, and marks no line of the code (record 0055)', async () => {
@@ -1385,7 +1385,7 @@ describe('the drawing an attached client sees', () => {
   const screen = loadAstroTemplate('components/replay/TmuxScreen.astro')
   const windows: Window[] = []
   afterEach(async () => { for (const win of windows.splice(0)) await win.happyDOM.abort() })
-  const page = async (html: string, url = 'https://libtmux.org/lua/latest/') => {
+  const page = async (html: string, url = 'https://libtmux.org/lua/') => {
     const win = new Window({ url })
     windows.push(win)
     win.document.body.innerHTML = html
@@ -1442,7 +1442,7 @@ describe('the drawing an attached client sees', () => {
 
   it('moves the view with a selection, marks the window selected, and keeps a split\'s active pane bold', async () => {
     const { recording, capability } = await recorded()
-    const { document } = await page(await renderAstroTemplate(await template, { props: { port: 'go', language: 'Go', example, recording, capability } }), 'https://libtmux.org/go/latest/')
+    const { document } = await page(await renderAstroTemplate(await template, { props: { port: 'go', language: 'Go', example, recording, capability } }), 'https://libtmux.org/go/')
     const frame = (id: string) => document.querySelector(`[data-frame="${capability.steps.findIndex((step) => step.id === id) + 1}"]`)!
     const active = (id: string) => text(frame(id).querySelectorAll('[data-view]:not([hidden]) .mcp-tile__pane.is-active .mcp-pane__id'))
     expect(active('split'), 'the split keeps the pane it split active').toEqual(['%0 sh'])

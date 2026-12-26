@@ -11,7 +11,7 @@ beforeAll(async () => { template = await loadAstroTemplate('components/Aside.ast
 
 async function aside(props: Record<string, unknown> = {}) {
   const window = new Window()
-  window.document.body.innerHTML = withoutScope(await renderAstroTemplate(template, { url: 'https://libtmux.org/en/', props, slots: { default: '<p>Text.</p>' } }))
+  window.document.body.innerHTML = withoutScope(await renderAstroTemplate(template, { url: 'https://libtmux.org/', props, slots: { default: '<p>Text.</p>' } }))
   return window.document.querySelector('aside')!
 }
 

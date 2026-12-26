@@ -339,10 +339,9 @@ export async function checkSidebarDemo(browser, url, options = {}) {
     await waitSelection(f, 'io.github.libtmux.kotlin.Session.Companion')
     const destination = await f.locator('[data-preview-full]').getAttribute('href')
     const prefix = new URL(values.url).pathname.split('/demo/sidebar/')[0]
-    // API pages live in the default locale; the gallery may live in another locale.
     const previewPrefix = prefix.match(/^\/pr-[^/]+/)?.[0] ?? ''
     assert(destination.startsWith(`${previewPrefix}/`), 'Documentation destination retains preview prefix')
-    assert(new URL(page.url()).pathname === new URL(values.url).pathname, 'Gallery locale and preview path survive controls')
+    assert(new URL(page.url()).pathname === new URL(values.url).pathname, 'Gallery preview path survive controls')
     assert.equal(errors.length, 0, errors.join('\n'))
     console.log('PASS: search, filters, keyboard, nested owners, examples, history, reload, URLs')
   } catch (error) {

@@ -27,30 +27,25 @@ const ports = (request: Request, up = upstreams) => {
 
 describe('dev:ports routing', () => {
   it('sends a port page to its dev server and remembers the port for the page', () => {
-    expect(chain({ url: '/en/go/latest/api/', headers: document })).toEqual([{ port: 4332, slug: 'go' }])
+    expect(chain({ url: '/go/api/', headers: document })).toEqual([{ port: 4332, slug: 'go' }])
   })
 
   it('sends the landing page and every other document to the root shell, then the static site', () => {
-    expect(chain({ url: '/en/', headers: document })).toEqual([{ port: 4334, slug: 'root' }, { port: 8080 }])
-    expect(chain({ url: '/en/py/latest/', headers: document })).toEqual([{ port: 4334, slug: 'root' }, { port: 8080 }])
-    expect(route({ url: '/en/py/latest/', headers: document }, upstreams)).toMatchObject({ document: true, shell: true })
+    expect(chain({ url: '/', headers: document })).toEqual([{ port: 4334, slug: 'root' }, { port: 8080 }])
+    expect(chain({ url: '/py/', headers: document })).toEqual([{ port: 4334, slug: 'root' }, { port: 8080 }])
+    expect(route({ url: '/py/', headers: document }, upstreams)).toMatchObject({ document: true, shell: true })
   })
 
   it('sends a shared asset to the root shell without taking over the cookie, then the static site', () => {
-    expect(chain({ url: '/en/_astro/index.js', headers: script })).toEqual([{ port: 4334, slug: undefined }, { port: 8080 }])
-    expect(ports({ url: '/en/brand/mark.svg', headers: script }, { ...upstreams, root: undefined })).toEqual([8080])
-    expect(ports({ url: '/en/', headers: document }, { servers: { rs: 4331 } })).toEqual([])
-  })
-
-  it('redirects the origin root to the locale root', () => {
-    expect(route({ url: '/', headers: document }, upstreams)).toEqual({ redirect: '/en/' })
-    expect(route({ url: '/?utm=1', headers: document }, upstreams)).toEqual({ redirect: '/en/' })
+    expect(chain({ url: '/_astro/index.js', headers: script })).toEqual([{ port: 4334, slug: undefined }, { port: 8080 }])
+    expect(ports({ url: '/brand/mark.svg', headers: script }, { ...upstreams, root: undefined })).toEqual([8080])
+    expect(ports({ url: '/', headers: document }, { servers: { rs: 4331 } })).toEqual([])
   })
 
   it('routes a root-level Vite request by the Referer, ahead of the cookie', () => {
     const cookie = `${COOKIE}=ts`
-    expect(ports({ url: '/@vite/client', headers: { ...script, referer: 'http://127.0.0.1:4322/en/go/latest/', cookie } })).toEqual([4332])
-    expect(ports({ url: '/src/main.ts', headers: { ...script, referer: 'http://127.0.0.1:4322/en/', cookie } })).toEqual([4334])
+    expect(ports({ url: '/@vite/client', headers: { ...script, referer: 'http://127.0.0.1:4322/go/', cookie } })).toEqual([4332])
+    expect(ports({ url: '/src/main.ts', headers: { ...script, referer: 'http://127.0.0.1:4322/', cookie } })).toEqual([4334])
   })
 
   it('routes a root-level request by the cookie when the Referer names no page', () => {
@@ -76,7 +71,7 @@ describe('dev:ports routing', () => {
   })
 
   it('serves a BrowserStack device that arrives as bs-local.com', () => {
-    const headers = { ...script, host: 'bs-local.com:4322', referer: 'http://bs-local.com:4322/en/ts/latest/' }
+    const headers = { ...script, host: 'bs-local.com:4322', referer: 'http://bs-local.com:4322/ts/' }
     expect(ports({ url: '/@vite/client', headers })).toEqual([4333])
     expect(upstreamHeaders(headers, 4333)).toMatchObject({ host: '127.0.0.1:4333', referer: headers.referer })
   })
@@ -95,11 +90,11 @@ describe('dev:ports routing', () => {
   })
 
   it('names a language without a local build and links to the same path on libtmux.org', () => {
-    const page = notBuiltPage('/en/py/latest/api/?a=1', upstreams)
+    const page = notBuiltPage('/py/api/?a=1', upstreams)
     expect(page).toContain('<h1>Python is not built locally</h1>')
-    expect(page).toContain('href="https://libtmux.org/en/py/latest/api/?a=1"')
-    expect(page).toContain('<a href="/en/go/latest/">Go</a>')
-    expect(notBuiltPage('/en/<img src=x>/', upstreams)).not.toContain('<img')
+    expect(page).toContain('href="https://libtmux.org/py/api/?a=1"')
+    expect(page).toContain('<a href="/go/">Go</a>')
+    expect(notBuiltPage('/<img src=x>/', upstreams)).not.toContain('<img')
   })
 })
 
@@ -157,9 +152,9 @@ describe('dev:ports plan', () => {
     expect(servers.map(({ name, cwd }) => [name, cwd])).toEqual([
       ['rs', '/repo'], ['go', '/docs-go'], ['ts', '/docs-ts'], ['root', '/docs-root'],
     ])
-    expect(servers[1].env).toMatchObject({ LIBTMUX_DOCS_PORT: 'go', LIBTMUX_DOCS_BASE: '/en/go/latest/', LIBTMUX_DOCS_ROOT: '/en', LIBTMUX_DOCS_PORT_ROOT: '/en' })
+    expect(servers[1].env).toMatchObject({ LIBTMUX_DOCS_PORT: 'go', LIBTMUX_DOCS_BASE: '/go/', LIBTMUX_DOCS_ROOT: '/' })
     expect(servers[1].env.LIBTMUX_DOCS_CHECKOUT_GO).toMatch(/\/libtmux-go$/)
-    expect(servers[3].env).toMatchObject({ LIBTMUX_DOCS_PORT: '', LIBTMUX_DOCS_BASE: '/en/', LIBTMUX_DOCS_LOCALE: 'en', LIBTMUX_DOCS_SKIP_PAGEFIND: 'true' })
+    expect(servers[3].env).toMatchObject({ LIBTMUX_DOCS_PORT: '', LIBTMUX_DOCS_BASE: '/', LIBTMUX_DOCS_SKIP_PAGEFIND: 'true' })
     expect(warnings).toEqual([])
   })
 

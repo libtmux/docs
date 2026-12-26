@@ -233,8 +233,8 @@ describe('Scala and Kotlin callable layouts', () => {
       expect(input.rootNode.hasError || output.rootNode.hasError).toBe(false)
       expect(output.rootNode.toString()).toBe(input.rootNode.toString())
     } finally { input.delete(); output.delete(); parser.delete() }
-    const index = new SymbolIndex(scalaModel.symbols, (entry) => `/en/scala/latest/reference/${entry.slug}/`, 'scala')
-    index.addInventory('', parentInventory(javaModel, (entry) => `/en/java/latest/reference/${entry.slug}/`), ['scala'], 'libtmux Java')
+    const index = new SymbolIndex(scalaModel.symbols, (entry) => `/scala/reference/${entry.slug}/`, 'scala')
+    index.addInventory('', parentInventory(javaModel, (entry) => `/java/reference/${entry.slug}/`), ['scala'], 'libtmux Java')
     const spans = signatureSpans(layout, index, symbol, signature)
     expect(spans.map((span) => span.text).join('')).toBe(expected)
     expect(spans.filter((span) => span.declarationName).map((span) => span.text)).toEqual([symbol.name])
@@ -242,7 +242,7 @@ describe('Scala and Kotlin callable layouts', () => {
     const qualified = signature.returns!.split('[')[0]!
     const nativeType = scalaModel.symbols.find((entry) => entry.id === qualified)
     expect(spans.filter((span) => span.text === qualified).map((span) => span.link?.href))
-      .toEqual([nativeType ? `/en/scala/latest/reference/${nativeType.slug}/`
+      .toEqual([nativeType ? `/scala/reference/${nativeType.slug}/`
         : 'https://www.scala-lang.org/api/3.x/scala/collection/immutable/VectorMap.html'])
     const again = { ...symbol, signatures: [{ ...signature, raw: layout.text }] }
     expect([...(await apiSignatureLayouts(again, 'scala')).values()][0]!.text).toBe(expected)

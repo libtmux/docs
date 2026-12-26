@@ -1,12 +1,11 @@
 ---
-import { ALL_TRANSLATED, buildLocale } from '../i18n/resolve'
 import BaseLayout from '../layouts/BaseLayout.astro'
 import DocsLayout from '../layouts/DocsLayout.astro'
 import { PORTS, PORT_BY_SLUG, portHomeDescription, portHomeTitle, portHomeUrl, portPageUrl } from '../lib/ports'
 import PortHero from '../components/PortHero.astro'
 import DocCard from '../components/DocCard.astro'
 import ApiReferences from '../components/ApiReferences.astro'
-import { buildTarget, defaultVersionFor } from '../lib/versions'
+import { buildTarget, linkedVersionFor } from '../lib/versions'
 import PortLanding from '../components/PortLanding.astro'
 import AgentPrompt from '../components/widgets/AgentPrompt.astro'
 import HomeIntro from '../components/HomeIntro.astro'
@@ -14,10 +13,7 @@ import HomePort from '../components/landing/HomePort.astro'
 import HomeLauncher from '../components/HomeLauncher.astro'
 import { getDocumentationSurfaces } from '../lib/documentation-navigation'
 import { withRoot } from '../lib/site-root'
-import { localesFor } from '../i18n/resolve'
 import { getCollection, render } from 'astro:content'
-import { DEFAULT_LOCALE } from '../i18n/locales'
-import { CONTRIBUTE_BRANCH, CONTRIBUTE_REPO, repoPath } from '../i18n/contribute'
 import { portCapabilities, type CapabilityTable } from '../lib/core-capabilities'
 import { API_MODELS } from '../lib/api-models'
 import type { CachedSource } from '../lib/example-source'
@@ -26,11 +22,8 @@ import SOURCES from '../data/example-sources.json'
 import { documentationCards, documentationSectionsFor } from '../lib/port-documentation'
 
 /**
- * A port+version build mounts this route at /<port>/<version>/, so the site
- * home was being emitted there — /py/latest/ served "libtmux" rather than
- * anything Python. That is a real URL a version switcher lands on, so it
- * renders the version root for that port instead: the same hero and cards as
- * the port home, but scoped to the version actually being built.
+ * A port's build mounts this route at /<port>/, so it renders that port's
+ * home there rather than the site's.
  */
 interface Props {
   /** Select a port when this landing page is rendered by another route. */
@@ -53,68 +46,16 @@ const versionSections = versionRootPort
 const ciExamples = versionRootPort ? portCapabilities(versionRootPort.slug, TABLE as CapabilityTable, SOURCES as Record<string, CachedSource>, API_MODELS[versionRootPort.slug]?.revision) : []
 const versionDomains = versionRootPort ? documentationCards(versionRootPort.slug, buildVersion) : []
 
-/**
- * Locales this landing page genuinely exists in.
- *
- * Content pages get this from `DocsLayout`, which knows its own entry. The
- * landing page is a route rather than a collection entry, so it asks for the
- * translations of the site root directly — without it the page emitted no
- * hreflang cluster at all while `/ja/` sat there untagged, which is the one
- * case where a missing alternate is a search engine's problem rather than a
- * reader's.
- *
- * The empty source id is not a typo. Astro's glob loader names an entry after
- * its path without `/index`, so `ja/index.md` is the entry `ja`, and stripping
- * its locale prefix leaves nothing. `'index'` looks like the right argument
- * and silently matches no entry.
- */
-const homeLocales = await localesFor('')
-
-/*
- * The landing page a locale has written for itself.
- *
- * This page is a route rather than a collection entry, because English has no
- * `index.md` — the hero below is the English landing page. A locale that does
- * write one (`ja/index.md`) has it shadowed by this route, since a static
- * route wins over `[...slug]`'s empty param, so `/ja/` answered with the
- * English body: the exact duplicate a placeholder exists to avoid, and the
- * only route page in that locale's sitemap.
- *
- * Rendered here rather than left to `[...slug]`, because the shadowing cannot
- * be turned off from a static route.
- */
-const locale = buildLocale()
-const landingEntry =
-  locale === DEFAULT_LOCALE
-    ? undefined
-    : (await getCollection('docs')).find((e) => e.id === locale)
-const LandingContent = landingEntry ? (await render(landingEntry)).Content : undefined
-
-/*
- * A locale with no landing page of its own falls back to the English body, so
- * it is marked noindex for the same reason a placeholder is: one English text
- * indexed at two URLs is worse for both. `<html lang>` says `en` there too —
- * it describes the body, not the prefix it is served under.
- */
-const noindexLanding = Astro.props.preview || (locale !== DEFAULT_LOCALE && !LandingContent)
-const homeSolutions = !versionRootPort && !LandingContent
+const homeSolutions = !versionRootPort
   ? await Promise.all(PORTS.map(async (port) => {
-      const version = defaultVersionFor(port.slug)
-      return { port: port.slug, version, surfaces: await getDocumentationSurfaces(port.slug, version, locale) }
+      const version = linkedVersionFor(port.slug)
+      return { port: port.slug, version, surfaces: await getDocumentationSurfaces(port.slug, version) }
     }))
   : []
 const homeEntries = PORTS.map((port) => ({
   port: port.slug, name: port.name,
-  links: [{ href: portHomeUrl(port, defaultVersionFor(port.slug)) }],
+  links: [{ href: portHomeUrl(port, linkedVersionFor(port.slug)) }],
 }))
-
-/*
- * `localeStatuses` is ALL_TRANSLATED here while `locales` stays homeLocales.
- * They answer different questions: `locales` drives the hreflang cluster and
- * must name only real translations, while the switcher is chrome and has to
- * offer every locale this route is generated in — which is all of them, since
- * it is a route rather than a collection entry.
- */
 
 ---
 
@@ -123,8 +64,8 @@ const homeEntries = PORTS.map((port) => ({
     /*
      * The documentation shell, not the bare one.
      *
-     * This is the root of a port's version tree, and every page below it —
-     * `/ts/latest/examples/`, `/ts/latest/guides/panes/` — carries the
+     * This is the root of a port's tree, and every page below it —
+     * `/ts/examples/`, `/ts/guides/panes/` — carries the
      * sidebar. Landing on the root was the one place the nav disappeared,
      * which read as leaving the documentation rather than arriving at it.
      *
@@ -171,27 +112,14 @@ const homeEntries = PORTS.map((port) => ({
   ) : (
 
 <BaseLayout
-  title={landingEntry?.data.title ?? 'libtmux: pilot tmux in your language'}
-  description={landingEntry?.data.description ?? 'Control tmux from your application in the language you already use. Installation, task guides and API reference.'}
-  locale={LandingContent ? locale : DEFAULT_LOCALE}
-  locales={homeLocales}
+  title="libtmux: pilot tmux in your language"
+  description="Control tmux from your application in the language you already use. Installation, task guides and API reference."
   sourcePath="/"
-  localeStatuses={ALL_TRANSLATED}
-  noindex={noindexLanding}
+  noindex={Astro.props.preview}
   searchable={!Astro.props.preview}
-  pageSource={landingEntry?.filePath ? { repo: CONTRIBUTE_REPO, path: repoPath(landingEntry.filePath), ref: CONTRIBUTE_BRANCH } : undefined}
-  markdown={landingEntry && !Astro.props.preview ? 'source' : 'rendered'}
-  homeLauncher={!LandingContent}
+  homeLauncher
 >
-  {!LandingContent && <HomeLauncher slot="header-navigation" entries={homeEntries} solutions={homeSolutions} locale={locale} />}
-  {LandingContent ? (
-    <main class="mx-auto max-w-7xl px-4 py-12 sm:py-16" id="content" tabindex="-1">
-      <div class="prose max-w-3xl dark:prose-invert">
-        <h1>{landingEntry?.data.title ?? 'libtmux'}</h1>
-        <LandingContent />
-      </div>
-    </main>
-  ) : (
+  <HomeLauncher slot="header-navigation" entries={homeEntries} solutions={homeSolutions} />
   <main class="home-page mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8" id="content" tabindex="-1">
     <HomeIntro>
       <HomePort port={PORTS[0]!} surfaces={homeSolutions[0]!.surfaces} />
@@ -209,7 +137,7 @@ const homeEntries = PORTS.map((port) => ({
         reads the API rather than guessing it. Use the language selected above, then pick a task.
       </p>
       <div class="home-agent-prompt mt-4">
-        <AgentPrompt showLanguageTabs={false} showTaskReset showVersionPicker={false} />
+        <AgentPrompt showLanguageTabs={false} showTaskReset />
       </div>
       <p class="mt-3 text-sm">
         <a class="hover:underline underline" href={withRoot('/prompts/')}>All prompts</a>,
@@ -218,7 +146,6 @@ const homeEntries = PORTS.map((port) => ({
     </section>
 
   </main>
-  )}
 </BaseLayout>
   )
 }

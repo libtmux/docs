@@ -1,12 +1,12 @@
 # Native reference navigation and theme
 
-The shared assets give native reference pages the site's navigation, version
-switcher, API equivalents, and theme. Assets live under the locale's `_shell/`
-directory, including the preview prefix when present.
+The shared assets give native reference pages the site's navigation, API
+equivalents, and theme. Assets live under the site's `_shell/` directory,
+including the preview prefix when present.
 
 | File | Purpose |
 | --- | --- |
-| `shell.js` | Header, footer, port and version switching, and theme synchronization. |
+| `shell.js` | Header, footer, port switching, and theme synchronization. |
 | `tokens.css` | Shared light and dark theme values. |
 | `sphinx.css` | Maps shared tokens to Furo's CSS variables. |
 | `brand.css` | Port colors and artwork used by native pages. |
@@ -17,15 +17,15 @@ After Sphinx builds the selected source revision, `scripts/build-site.sh`
 runs `scripts/normalize-native-shell.mjs`. It copies `sphinx.css` to the
 reference's `_static/libtmux-org.css`, then adds its stylesheet and the shared
 script to each page. It renders the script's own header, footer and styles once
-per port/version, using Happy DOM without network access. The header is present
+per port, using Happy DOM without network access. The header is present
 at first paint, so loading the script does not push the article down.
 Existing integration is replaced once; redirects retain
 their original behavior. This step does not edit source checkouts or their
 Sphinx configuration.
 
-The stylesheet loads after the native theme and imports the locale's
+The stylesheet loads after the native theme and imports the site's
 `_shell/tokens.css`. Its fallbacks retain Furo colors if shared tokens cannot
-load. Other native asset URLs are normalized to the same locale and preview.
+load. Other native asset URLs are normalized to the same site root and preview.
 
 This allows older library revisions to receive the current site navigation
 without requiring shell integration in their own source tree. A standalone
@@ -33,7 +33,7 @@ Sphinx build remains controlled by its repository's configuration.
 
 ## Runtime contracts
 
-`shell.js` reads `versions.json` and `page-links.json` from the locale root.
+`shell.js` reads `page-links.json` from the site root.
 The generated port table comes from `site/src/lib/ports.ts`; regenerate it
 with `node scripts/gen-shell-ports.mjs` after changing port identities.
 

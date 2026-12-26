@@ -10,7 +10,7 @@ export function auditTypeLinks(html: string) {
   const directory = mkdtempSync(join(tmpdir(), 'libtmux-signature-audit-'))
   try {
     for (const { slug } of API_MODEL_PORTS) {
-      const destination = join(directory, slug, 'latest', 'reference', 'probe')
+      const destination = join(directory, slug, 'reference', 'probe')
       mkdirSync(destination, { recursive: true })
       writeFileSync(join(destination, 'index.html'), html)
     }

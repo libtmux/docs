@@ -35,7 +35,7 @@ it('copies Java record component documentation and implicit accessors without in
   expect(accessor.source.file).toBe('libtmux/src/main/java/io/github/libtmux/batch/BatchResult.java')
   expect(accessor.source.line).toBeUndefined()
   for (const symbol of [owner, accessor]) {
-    const canonical = `https://libtmux.org/en/java/latest/reference/${symbol.slug}/`
+    const canonical = `https://libtmux.org/java/reference/${symbol.slug}/`
     const text = symbolMarkdown({ model, symbol, canonical })
     expect(text).toContain('one result per submitted operation, in submission order')
     expect(text).toContain('List<OperationResult>')
@@ -54,7 +54,7 @@ describe('Java names in copied Markdown', () => {
       const symbol = model.symbols.find((entry) => entry.id === id)!
       expect(symbol).toBeDefined()
       expect(symbol.slug).toBe(slug)
-      const canonical = `https://libtmux.org/en/java/latest/reference/${symbol.slug}/`
+      const canonical = `https://libtmux.org/java/reference/${symbol.slug}/`
       const text = symbolMarkdown({ model, symbol, canonical })
       const rawHeaders = symbol.signatures.map((signature) => {
         expect(signature.raw).toBeTypeOf('string')
@@ -69,14 +69,14 @@ describe('Java names in copied Markdown', () => {
   const model = API_MODELS.java
   const sessions = model.symbols.find((symbol) => symbol.id === 'io.github.libtmux.Server.Server.sessions')!
   const name = 'io.github.libtmux.Server.sessions'
-  const canonical = 'https://libtmux.org/en/java/latest/reference/io-github-libtmux-server-server-sessions/'
+  const canonical = 'https://libtmux.org/java/reference/io-github-libtmux-server-server-sessions/'
   const rawHeaders = sessions.signatures.map((signature) => signature.raw!)
   const nativeHeader = rawHeaders.join('\n\n')
 
   for (const [label, before, after] of [
     ['unqualified title', `# ${name}\n`, '# sessions\n'],
     ['unqualified module', '- **Module:** io.github.libtmux\n', '- **Module:** libtmux\n'],
-    ['changed canonical route', `- **Page:** ${canonical}\n`, '- **Page:** https://libtmux.org/en/java/latest/reference/server-sessions/\n'],
+    ['changed canonical route', `- **Page:** ${canonical}\n`, '- **Page:** https://libtmux.org/java/reference/server-sessions/\n'],
     ['duplicate module', '- **Module:** io.github.libtmux\n', '- **Module:** io.github.libtmux\n- **Module:** wrong\n'],
     ['wrong native method name', ' sessions(', ' windows('],
     ['fabricated qualified method header', ' sessions(', ` ${name}(`],

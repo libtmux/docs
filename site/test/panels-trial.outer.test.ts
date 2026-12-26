@@ -28,7 +28,7 @@ describe('the trial workspace shares the same movement', () => {
   })
 
   function mount(storage: { getItem(k: string): string | null; setItem(k: string, v: string): void }, restore = true) {
-    win = new Window({ url: `${ORIGIN}/en/go/latest/reference/trial/panels/` })
+    win = new Window({ url: `${ORIGIN}/go/reference/trial/panels/` })
     win.document.body.innerHTML = '<main data-panels-trial><div data-viewport><div data-stage></div></div><p data-status></p><pre data-state></pre><div data-live></div></main>'
     vi.stubGlobal('document', win.document)
     vi.stubGlobal('window', win)
@@ -114,7 +114,7 @@ describe('the trial workspace shares the same movement', () => {
   })
 
   it('mounts the page once however often the router asks, so the Closed panels list opens on one click', () => {
-    win = new Window({ url: `${ORIGIN}/en/go/latest/reference/trial/panels/?board=t4` })
+    win = new Window({ url: `${ORIGIN}/go/reference/trial/panels/?board=t4` })
     win.document.body.innerHTML = '<main data-panels-trial><div data-viewport><div data-stage></div></div><p data-status></p><pre data-state></pre><div data-live></div>' +
       `<script type="application/json" id="pw-concepts">${JSON.stringify({ list: concepts.list, ports: concepts.ports })}</script></main>`
     for (const [name, value] of Object.entries({ document: win.document, window: win, location: win.location, history: win.history, matchMedia: win.matchMedia.bind(win), localStorage: win.localStorage })) vi.stubGlobal(name, value)

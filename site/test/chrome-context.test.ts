@@ -8,9 +8,7 @@ import { parseHtml } from './header-page'
 
 /**
  * The ContextStrip's phone composition from the design system: below
- * `bp-phone` the version and the translation language fold into one
- * "latest · EN" trigger, and the translation-language picker is named for
- * what it chooses.
+ * `bp-phone` the page's settings fold into one trigger.
  */
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -36,36 +34,18 @@ describe('breakpoints', () => {
 
 describe('the context trigger below bp-phone', () => {
   async function render() {
-    vi.stubEnv('LIBTMUX_DOCS_BASE', '/en/')
+    vi.stubEnv('LIBTMUX_DOCS_BASE', '/')
     const strip = await loadAstroTemplate('components/docs/DocumentationContext.astro', {
       modules: { '../../lib/documentation-navigation': { getDocumentationSurfaces: async () => [] } },
     })
     return parseHtml(await renderAstroTemplate(strip, {
-      url: 'https://libtmux.org/en/go/latest/guides/capturing-output/',
-      props: { port: 'go', version: 'latest', locale: 'en', sourcePath: 'go/latest/guides/capturing-output', localeStatuses: { en: 'translated' } },
+      url: 'https://libtmux.org/go/guides/capturing-output/',
+      props: { port: 'go', version: 'latest', sourcePath: 'go/guides/capturing-output' },
     })).document
   }
 
-  it('shows "latest · EN" as one trigger that names both and says it changes them', async () => {
-    const toggle = (await render()).querySelector<HTMLButtonElement>('[data-context-settings-toggle]')!
-    expect(toggle.getAttribute('aria-label')).toBe('Version latest, English. Change')
-    expect(toggle.getAttribute('aria-controls')).toBe('documentation-settings')
-    const summary = toggle.querySelector('.context-settings-summary')!
-    expect(summary.textContent).toBe('latest · EN')
-    // The accessible name carries it; the short text is for sighted readers.
-    expect(summary.getAttribute('aria-hidden')).toBe('true')
-    // Hidden by the stylesheet until the page has script, not by an attribute the script removes after the first paint.
-    expect(toggle.hasAttribute('hidden')).toBe(false)
-  })
-
-  it('names the translation-language picker for what it chooses', async () => {
-    const locale = await loadAstroTemplate('components/LocaleSwitcher.astro')
-    const html = await renderAstroTemplate(locale, { props: { locale: 'en', sourcePath: 'go/latest/guides/x', localeStatuses: { en: 'translated', ja: 'placeholder' } } })
-    expect(parseHtml(html).document.querySelector('summary')!.getAttribute('aria-label')).toBe('Translation language: English')
-  })
-
   function mount(phone: boolean) {
-    const win = new Window({ url: 'https://libtmux.org/en/go/latest/' })
+    const win = new Window({ url: 'https://libtmux.org/go/' })
     for (const name of ['window', 'document', 'HTMLElement', 'HTMLDetailsElement', 'Element', 'Node', 'AbortController', 'Event', 'KeyboardEvent']) {
       vi.stubGlobal(name, name === 'window' ? win : name === 'document' ? win.document : win[name as keyof Window])
     }

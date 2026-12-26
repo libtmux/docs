@@ -7,7 +7,7 @@ import { apiSource } from '../src/lib/columns/api-hierarchy'
 import { pathTo } from '../src/lib/columns/selection'
 import { referenceTree } from '../src/lib/api-tree'
 
-const BASE = '/en/go/latest/reference/'
+const BASE = '/go/reference/'
 
 describe('the Go reference hierarchy', () => {
   const source = apiSource(referenceTree('go'), { base: BASE, portName: 'Go' })

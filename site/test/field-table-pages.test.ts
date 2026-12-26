@@ -37,7 +37,7 @@ describe('a type page with a table of fields', () => {
     windows.push(win)
     const owner = API_MODELS[port].symbols.find((entry) => entry.id === id)!
     win.document.body.innerHTML = withoutScope(await container.renderToString(template as never, {
-      request: new Request(`https://libtmux.org/en/${port}/latest/reference/${owner.slug}/`), params: { slug: owner.slug }, props: { model: API_MODELS[port], owner },
+      request: new Request(`https://libtmux.org/${port}/reference/${owner.slug}/`), params: { slug: owner.slug }, props: { model: API_MODELS[port], owner },
     }))
     return win.document
   }
@@ -261,8 +261,8 @@ describe('the type names a product table repeats', () => {
   function plainNames(html: string): number {
     const dir = mkdtempSync(join(tmpdir(), 'type-links-'))
     try {
-      mkdirSync(join(dir, 'csharp', 'latest', 'reference'), { recursive: true })
-      const page = join(dir, 'csharp', 'latest', 'workspace', 'reference', 'workspaceaction')
+      mkdirSync(join(dir, 'csharp', 'reference'), { recursive: true })
+      const page = join(dir, 'csharp', 'workspace', 'reference', 'workspaceaction')
       mkdirSync(page, { recursive: true })
       writeFileSync(join(page, 'index.html'), `<html><body>${html}</body></html>`)
       const listing = execFileSync(process.execPath, [script, dir, '--list'], { encoding: 'utf8' })
@@ -271,7 +271,7 @@ describe('the type names a product table repeats', () => {
   }
 
   const model = API_MODELS.csharp
-  const hrefFor = (symbol: { slug?: string }) => `/en/csharp/latest/workspace/reference/${symbol.slug}/`
+  const hrefFor = (symbol: { slug?: string }) => `/csharp/workspace/reference/${symbol.slug}/`
   const index = new SymbolIndex(model.symbols, hrefFor, 'csharp')
   const owner = model.symbols.find((entry) => entry.id === 'LibTmux.Workspace.WorkspaceAction')!
   // WorkspaceAction<TRequest> and WorkspaceAction share one id, and the model keeps no type parameter on it.
@@ -334,10 +334,10 @@ describe('every repeated type name on a product page', () => {
     const model = API_MODELS[port]
     const symbol = model.symbols.find((entry) => entry.id === id)!
     const container = await experimental_AstroContainer.create()
-    const win = new Window({ url: 'https://libtmux.org/en/' })
+    const win = new Window({ url: 'https://libtmux.org/' })
     windows.push(win)
     win.document.body.innerHTML = withoutScope(await container.renderToString(await load() as never, {
-      props: { model, symbol, version: 'latest' }, request: new Request('https://libtmux.org/en/'),
+      props: { model, symbol, version: 'latest' }, request: new Request('https://libtmux.org/'),
     }))
     return win.document
   }
@@ -416,7 +416,7 @@ describe.each([
     const win = new Window()
     windows.push(win)
     win.document.body.innerHTML = withoutScope(await container.renderToString(template as never, {
-      request: new Request(`https://libtmux.org/en/${port}/latest/reference/${owner.slug}/`), params: { slug: owner.slug }, props: { model, owner },
+      request: new Request(`https://libtmux.org/${port}/reference/${owner.slug}/`), params: { slug: owner.slug }, props: { model, owner },
     }))
     return win.document
   }

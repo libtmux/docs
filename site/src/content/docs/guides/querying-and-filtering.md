@@ -100,19 +100,19 @@ The port dropdown opens the language's query guide. These complete programs
 connect to an existing server, find exactly the `work` session and report its
 absence:
 
-[Python](/py/latest/guides/attaching-to-tmux/) ·
-[TypeScript](/ts/latest/guides/attaching-to-tmux/) ·
-[Go](/go/latest/guides/attaching-to-tmux/) ·
-[Rust](/rs/latest/guides/attaching-to-tmux/) ·
-[Java](/java/latest/guides/attaching-to-tmux/) ·
-[Kotlin](/kotlin/latest/guides/attaching-to-tmux/) ·
-[Scala](/scala/latest/guides/attaching-to-tmux/) ·
-[C#](/csharp/latest/guides/attaching-to-tmux/) ·
-[F#](/fsharp/latest/guides/attaching-to-tmux/) ·
-[C++](/cxx/latest/guides/attaching-to-tmux/) ·
-[Swift](/swift/latest/guides/attaching-to-tmux/) ·
-[Ruby](/ruby/latest/guides/attaching-to-tmux/) ·
-[Lua](/lua/latest/guides/attaching-to-tmux/)
+[Python](/py/guides/attaching-to-tmux/) ·
+[TypeScript](/ts/guides/attaching-to-tmux/) ·
+[Go](/go/guides/attaching-to-tmux/) ·
+[Rust](/rs/guides/attaching-to-tmux/) ·
+[Java](/java/guides/attaching-to-tmux/) ·
+[Kotlin](/kotlin/guides/attaching-to-tmux/) ·
+[Scala](/scala/guides/attaching-to-tmux/) ·
+[C#](/csharp/guides/attaching-to-tmux/) ·
+[F#](/fsharp/guides/attaching-to-tmux/) ·
+[C++](/cxx/guides/attaching-to-tmux/) ·
+[Swift](/swift/guides/attaching-to-tmux/) ·
+[Ruby](/ruby/guides/attaching-to-tmux/) ·
+[Lua](/lua/guides/attaching-to-tmux/)
 
 ## tmux reference
 

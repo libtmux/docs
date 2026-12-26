@@ -62,7 +62,7 @@ it.each([{ mode: 'mentions', flags: [] }, { mode: 'all', flags: ['--all'] }])('r
 
 it('resolves query-only links against the current document and checks their fragments', () => {
   const root = mkdtempSync(join(tmpdir(), 'libtmux-link-query-'))
-  const directory = join(root, 'pr-102/en')
+  const directory = join(root, 'pr-102')
   const document = '<h1 id="example">Example</h1><a href="?port=rs&amp;errors=1#example">Choose</a>'
   const check = () => spawnSync(process.execPath, [checker, root, '--all'], { encoding: 'utf8' })
   try {

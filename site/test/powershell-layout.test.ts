@@ -17,7 +17,7 @@ interface Native {
 }
 const native = JSON.parse(readFileSync(new URL('./fixtures/powershell-native-syntax.json', import.meta.url), 'utf8')) as Native
 const model = API_MODELS.powershell
-const index = createApiIndex(model, (symbol) => `/en/powershell/latest/reference/${symbol.slug}/`)
+const index = createApiIndex(model, (symbol) => `/powershell/reference/${symbol.slug}/`)
 const find = (name: string): ApiSymbol => model.symbols.find((symbol) => symbol.name === name)!
 const layoutOf = async (symbol: ApiSymbol, at = 0) => (await apiSignatureLayouts(symbol, 'powershell')).get(symbol.signatures[at]!)!
 
@@ -180,7 +180,7 @@ describe('PowerShell links, roles and exports', () => {
     expect(spans.find((span) => span.text === 'Arguments')?.link?.href).toContain('.parameter.Arguments')
     expect(spans.find((span) => span.text === 'CommonParameters')?.link?.href).toContain('learn.microsoft.com')
     // .NET types resolve to the C# reference, as they do without a layout.
-    expect(spans.find((span) => span.text === 'LibTmux.Server')?.link?.href).toBe('/en/csharp/latest/reference/libtmux-server/'.replace('/en', ''))
+    expect(spans.find((span) => span.text === 'LibTmux.Server')?.link?.href).toBe('/csharp/reference/libtmux-server/'.replace('/en', ''))
   })
 
   it('keeps links across a split group', async () => {

@@ -4,7 +4,7 @@ import ApiTree from '../../../../components/api/ApiTree.astro'
 import { sidebarDemoData, sidebarPreviewPaths } from '../../../../lib/sidebar-demo-data'
 import { withRoot } from '../../../../lib/site-root'
 import { sidebarExamples } from '../../../../lib/sidebar-demo'
-import { CONTRIBUTE_REPO } from '../../../../i18n/contribute'
+import { CONTRIBUTE_REPO } from '../../../../lib/edit-links'
 
 export function getStaticPaths() { return sidebarPreviewPaths() }
 const port = Astro.params.port!
@@ -13,7 +13,7 @@ const selected = sidebarExamples(inventory)[0]?.id ?? ''
 const src = withRoot(`/demo/sidebar/preview/${port}.json`)
 ---
 
-<BaseLayout title={`${label} sidebar preview`} portSlug={port === 'tmux' ? undefined : port} repository={CONTRIBUTE_REPO} noindex searchable={false} bare>
+<BaseLayout title={`${label} sidebar preview`} portSlug={port === 'tmux' ? undefined : port} canonicalOverride={withRoot(`/demo/sidebar/preview/${port}/`)} repository={CONTRIBUTE_REPO} noindex searchable={false} bare>
   <div class="sidebar-preview" data-sidebar-preview data-language={port} data-inventory={src}>
     <header class="sidebar-preview__header">
       <a href={withRoot('/demo/sidebar/')} target="_parent">libtmux · sidebar demo</a>

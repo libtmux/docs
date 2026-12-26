@@ -18,7 +18,7 @@ interface Fixture {
 const fixture = JSON.parse(readFileSync(new URL('./fixtures/csharpier-layout.json', import.meta.url), 'utf8')) as Fixture
 const model = JSON.parse(readFileSync(new URL('../src/data/api/csharp.json', import.meta.url), 'utf8')) as ApiModel
 const find = (id: string): ApiSymbol => model.symbols.find((entry) => entry.id === id)!
-const hrefFor = (entry: ApiSymbol) => `/en/csharp/latest/reference/${entry.slug}/`
+const hrefFor = (entry: ApiSymbol) => `/csharp/reference/${entry.slug}/`
 const index = new SymbolIndex(model.symbols, hrefFor, 'csharp')
 
 async function withWidth<T>(width: number, run: () => Promise<T>): Promise<T> {

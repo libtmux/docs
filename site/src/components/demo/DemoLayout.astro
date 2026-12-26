@@ -5,7 +5,6 @@
  * Demos are real URLs with no reader-facing content, so they stay out of the
  * search index and out of search engines; `robots.txt` disallows `demo` too.
  */
-import { ALL_TRANSLATED } from '../../i18n/resolve'
 import BaseLayout from '../../layouts/BaseLayout.astro'
 import { DEMO_OVERVIEW, DEMO_SECTIONS } from '../../lib/demos'
 import { withRoot } from '../../lib/site-root'
@@ -34,7 +33,7 @@ const subLink = (active: boolean) =>
   }`
 ---
 
-<BaseLayout title={title} description={description} noindex searchable={false} localeStatuses={ALL_TRANSLATED}>
+<BaseLayout title={title} description={description} noindex searchable={false}>
   <div class:list={['mx-auto flex flex-col gap-6 px-4 py-8 md:flex-row md:gap-10', !wide && 'max-w-7xl']}>
     <nav aria-label="Demos" class="shrink-0 md:w-56">
       <a

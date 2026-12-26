@@ -13,9 +13,7 @@ Add a `Port` object to the `PORTS` array with every required field:
 `versionedDocs`, `tagGrammar`, `renderer`, `generator`, `installs`,
 `initProject`, and `installForms`. Add `registry`, `packages`,
 `productAvailability`, `ecosystemHost`, and `publishesOwnApi` only when their
-contracts apply. Set `publishesOwnTree` on every library whose caller publishes
-its version tree; without it the shell also publishes the port's `latest`
-prefix. Choose `renderer` and optional `ecosystemHost` first:
+contracts apply. Choose `renderer` and optional `ecosystemHost` first:
 
 - **`renderer` (`'sphinx' | 'astro' | 'native-skinned'`)**: every port
   renders a self-hosted reference on `libtmux.org`; there is no `'none'`
@@ -41,9 +39,8 @@ selects the source to build independently and never changes that branch.
 Family callers also declare a `language` selector; wrappers inherit the
 workflow and select their own language.
 
-`slug` becomes the URL segment (`/<slug>/<version>/...`) and the manifest key
-in `versions.json` (§4) — pick it once, since changing it later is a URL
-break for every published version.
+`slug` becomes the URL segment (`/<slug>/...`). Pick it once, since changing it
+later breaks every published address.
 
 Mark a product the port has not published `excluded` in
 `productAvailability`. A scaffold directory, a guide to another port's server
@@ -428,30 +425,16 @@ examples and the guide cache on the same reviewed revision.
 
 Parent callers opt into `include-wrappers: true` in `port-docs.yml`. Use
 `matrix.port` in the publish job's port, path prefix, artifact name and
-concurrency group; each matrix entry carries its own version identity. A
-dispatch can select a wrapper directly to rebuild only that language. The
+concurrency group. A dispatch can select a wrapper directly to rebuild only that language. The
 workflow checks that the calling repository owns the selected library.
-Its publisher role must grant that family's prefixes and manifest fragments.
+Its publisher role must grant that family's prefixes.
 
-## 4. Add `versions.json` entries
+## 4. Publish the first tree
 
-`versions.json` is one runtime file at each locale root — see
-`notes/architecture.md`'s version-axis section for the exact shape
-(`VersionManifest`: `{ schema: 1, ports: Record<slug, VersionEntry[]>,
-defaultVersion: Record<slug, string> }`). Adding a port means:
-
-- a new key in `ports` holding that port's `VersionEntry[]` — at minimum a
-  `trunk` entry. Add `next` for a built prerelease and the release tag's own
-  entry for a built final release; never point a release alias at trunk;
-- a new key in `defaultVersion` naming which of those entries is the
-  indexable one (`robotsFor()` and the sitemap gate both key off this).
-
-The committed file is an offline seed. A successful port publisher writes
-only `manifest/<port>.json`; the next shell deploy validates and merges
-those fragments into the runtime `versions.json`. A full build merges them
-in `publish-root`; a scheduled run that builds nothing merges them into the
-live files (`scripts/refresh-versions.sh`). PR previews stay in their own
-baked manifest and never enter a production fragment.
+A port has one tree and no list of versions. Until its caller has published
+once, the shared pages build without the port's data, and
+`scripts/fetch-published.mjs` reports it as absent. After that,
+`build-provenance.json` in the tree says what it was built from.
 
 ## 5. Add the CI caller
 
@@ -463,14 +446,12 @@ port's `docs-site` worktree branch and hand it to the maintainer as a PR
 against the port repo; do not push it yourself, and never push anything to a
 port repo's remote from an agent session. See `AGENTS.md`'s push policy.
 
-The caller's `path-prefix` input must be version-qualified —
-`<slug>/<version>` (e.g. `ts/v0.1.0`, or `ts/next` on the prerelease alias rebuild),
-never the bare `<slug>/*` — because the called workflow runs
-`aws s3 sync --delete` scoped to exactly that prefix. An unqualified prefix
-widens the delete to the port's whole tree, wiping every previously
-published version of it on the next deploy.
+The caller passes `path-prefix: ${{ matrix.tree }}`, which `port-docs.yml` sets
+to `<slug>` for the port's tree or `pr-<slug>-<n>` for a preview. The called
+workflow runs `aws s3 sync --delete` scoped to exactly that prefix and refuses
+any other.
 
-Native HTML and CSS use the shell assets under the default locale. Both
+Native HTML and CSS use the shell assets under `/_shell/`. Both
 `build-site.sh` and the reusable publish workflow normalize older
 `/_shell/` URLs before publication. Callers pin the reusable workflow to a
 commit; publishing this repository alone does not update those callers.
@@ -478,19 +459,16 @@ The maintainer must update the workflow pin to a revision containing this
 normalization before republishing native documentation. Keep any docs
 checkout pin at the same revision as the reusable workflow.
 
-Every named version build must also pass the selected port, version kind,
-source ref, full source SHA, checkout override, default identity, and optional
-alias target to `build-site.sh`. The script verifies that the ref, checkout
-HEAD, exported model, source guides, examples, links, canonicals, robots, and
-manifest entry all name that same source. A branch, tag, or PR slug without
-this binding is rejected.
+Every build must also pass the selected port, source ref, full source SHA and
+checkout override to `build-site.sh`. The script verifies that the ref, checkout
+HEAD, exported model, source guides, examples, links, canonicals and robots all
+name that same source. A build without this binding is rejected.
 
 PR builds are unprivileged. A same-repository PR may publish to
-`en/<port>/pr-N` through the `docs-preview` environment; a fork only builds an
+`pr-<port>-N` through the `docs-preview` environment; a fork only builds an
 artifact. Cleanup runs on `pull_request: closed` for same-repository PRs,
 checks out no PR code, and deletes exactly that prefix. GitHub does not start
-this job on `pull_request_target`. Tag publication is write-once: identical
-bytes are a no-op and different bytes fail before upload.
+this job on `pull_request_target`.
 
 ## Checklist summary
 
@@ -498,7 +476,7 @@ After assembling the complete site, record the new port's resolved API
 cross-references. The publication audit requires an entry for every port:
 
 ```console
-$ node scripts/check-xrefs.mjs _site/en --update
+$ node scripts/check-xrefs.mjs _site --update
 ```
 
 Review `scripts/xref-floor.json`: the new port needs a positive measured count,
@@ -508,7 +486,7 @@ that port; use its count without replacing other ports' entries.
 Record the unresolved type-name count as well, including an explicit zero:
 
 ```console
-$ node scripts/check-type-links.mjs _site/en --update
+$ node scripts/check-type-links.mjs _site --update
 ```
 
 Review `scripts/type-links-ceiling.json` and retain every other port's entry.
@@ -520,8 +498,8 @@ If the new count is positive, inspect it with `--list` before recording it;
 - [ ] Worktree added on branch `docs-site`, `checkout`/`worktree` paths match
 - [ ] Native exporter and API-model adapter cover the public surface
 - [ ] Source-owned prose/examples stage from the selected revision
-- [ ] Registry, version grammar, installs, prompts, and product routes agree
-- [ ] Source-bound trunk, branch, PR, tag, and alias builds are checked
+- [ ] Registry, tag grammar, installs, prompts, and product routes agree
+- [ ] Source-bound trunk and pull request builds are checked
 - [ ] Measured cross-reference floor added without lowering existing floors
 - [ ] Measured type-link ceiling added without changing other ports' ceilings
 - [ ] CI caller and exact preview cleanup are committed on `docs-site`

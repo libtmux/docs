@@ -20,7 +20,7 @@ import { symbolMarkdown } from '../src/lib/symbol-markdown'
 const port = PORT_BY_SLUG.lean!
 const model = API_MODELS.lean!
 const symbol = (name: string) => model.symbols.find((s) => s.id === name)!
-const index = createApiIndex(model, (s) => `/en/lean/latest/reference/${s.slug}/`)
+const index = createApiIndex(model, (s) => `/lean/reference/${s.slug}/`)
 const digest = (s: string) => createHash('sha256').update(s).digest('hex')
 const hashes = new Map(model.nativeProvenance!.files.map((file) => [file.path, file.sha256]))
 
@@ -165,11 +165,11 @@ describe('Lean reference and guide provenance', () => {
     const optional = symbol('Tmux.Selection.one?')
     expect(one.slug).toBe('tmux-selection-one')
     expect(optional.slug).toBe('tmux-selection-one-question')
-    expect(index.resolve('Selection.one?', 'any', one)?.href).toBe(`/en/lean/latest/reference/${optional.slug}/`)
-    expect(index.resolve('Selection.one', 'any', optional)?.href).toBe(`/en/lean/latest/reference/${one.slug}/`)
+    expect(index.resolve('Selection.one?', 'any', one)?.href).toBe(`/lean/reference/${optional.slug}/`)
+    expect(index.resolve('Selection.one', 'any', optional)?.href).toBe(`/lean/reference/${one.slug}/`)
     const md = symbolMarkdown({ model, index, symbol: optional })
     expect(md).toContain('`.ok none`')
-    expect(md).toContain('[`Selection.one`](/en/lean/latest/reference/tmux-selection-one/)')
+    expect(md).toContain('[`Selection.one`](/lean/reference/tmux-selection-one/)')
     expect(md).toContain('`import Tmux.Pure`')
     expect(md).not.toContain('tmux-control-block-ok')
   })
@@ -184,7 +184,7 @@ describe('Lean reference and guide provenance', () => {
       const sig = entry.signatures[0]!
       expect(sig.nativeSpans?.map((part) => part.text).join('')).toBe(sig.raw)
       for (const part of sig.nativeSpans ?? []) {
-        if (part.target) expect(index.resolve(part.target)?.href, entry.id).toBe(`/en/lean/latest/reference/${symbol(part.target).slug}/`)
+        if (part.target) expect(index.resolve(part.target)?.href, entry.id).toBe(`/lean/reference/${symbol(part.target).slug}/`)
       }
     }
   })

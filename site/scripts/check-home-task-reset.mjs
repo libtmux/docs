@@ -2,11 +2,6 @@ import { newCheckContext } from './browser-context.mjs'
 import assert from 'node:assert/strict'
 
 async function checkTaskFirstPaint(browser, base) {
-  const versions = { schema: 1, ports: { ts: [
-    { slug: 'latest', label: 'latest', kind: 'trunk', supported: true },
-    { slug: 'next', label: 'next', kind: 'alias', supported: true },
-    { slug: 'v0.1.0-alpha.12', label: 'v0.1.0-alpha.12', kind: 'prerelease', supported: true },
-  ] } }
   for (const width of [853, 390, 280]) {
     const context = await newCheckContext(browser, base, { viewport: { width, height: 789 }, reducedMotion: 'reduce' })
     let releaseWidget
@@ -19,8 +14,6 @@ async function checkTaskFirstPaint(browser, base) {
         if (route.request().resourceType() === 'script') await widgetReady
         await route.fallback()
       })
-      await context.route('**/versions.json', (route) => new URL(route.request().url()).origin === new URL(base).origin
-        ? route.fulfill({ json: versions }) : route.fallback())
       const page = await context.newPage()
       page.setDefaultTimeout(process.env.CI ? 20000 : 10000)
       const response = await page.goto(`${base}/?port=ts&errors=1&cleanup=1`, { waitUntil: 'commit' })
@@ -46,17 +39,10 @@ async function checkTaskFirstPaint(browser, base) {
       await page.waitForLoadState('load')
       await page.waitForFunction(() => document.querySelector('.lm-agent-prompt')?.dataset.activePort === 'ts')
       await page.locator('html[data-page-readiness="ready"]').waitFor({ state: 'attached' })
-      assert.equal(await widget.locator('[data-version-control]').count(), 0, 'Published versions do not insert another homepage control')
+      assert.equal(await widget.locator('[data-version-control]').count(), 0, 'The prompt offers no version to choose')
       assert.deepEqual(await geometry(), before, `${width}: initializing the task picker leaves the row in place`)
       const visiblePrompt = widget.locator('[data-port="ts"] [data-prompt-text]')
-      assert.match(await visiblePrompt.innerText(), /\/ts\/latest\//, 'The homepage prompt uses the port default')
-      if (width === 853) {
-        await page.goto(`${base}/prompts/?port=ts`)
-        const version = page.locator('.lm-agent-prompt [data-select="version"]')
-        await version.waitFor({ state: 'visible' })
-        await version.selectOption('v0.1.0-alpha.12')
-        assert.match(await page.locator('.lm-agent-prompt [data-port="ts"] [data-prompt-text]').innerText(), /\/ts\/v0\.1\.0-alpha\.12\//, 'Dedicated prompts retain version selection')
-      }
+      assert.match(await visiblePrompt.innerText(), /\/ts\//, 'The homepage prompt names the chosen port')
     } finally {
       releaseWidget()
       await context.close()

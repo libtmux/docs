@@ -1,6 +1,6 @@
+import { SITE_ROOT } from '../lib/site-root'
 import type { APIRoute } from 'astro'
 import { createHash } from 'node:crypto'
-import { DEFAULT_LOCALE, localeRoot } from '../i18n/locales'
 import { composeFromParts, sharedParts, TOPICS, type PromptContext } from '../lib/prompts'
 import { promptPartsFor, registryFor } from '../lib/registry'
 import { buildsPrompts, PROMPT_PAIRS, textPath, topicPath } from '../lib/prompt-routes'
@@ -26,17 +26,10 @@ import { buildsPrompts, PROMPT_PAIRS, textPath, topicPath } from '../lib/prompt-
 export const GET: APIRoute = ({ site }) => {
   if (!buildsPrompts()) return new Response(null, { status: 404 })
   const origin = (site?.origin ?? 'https://libtmux.org').replace(/\/$/, '')
-  const base = `${origin}${localeRoot(DEFAULT_LOCALE).replace(/\/$/, '')}`
-  let defaults: Record<string, string> = {}
-  try {
-    defaults = JSON.parse(process.env.LIBTMUX_DOCS_PORT_DEFAULTS || '{}')
-  } catch {
-    // Local builds default to latest.
-  }
+  const base = `${origin}${SITE_ROOT}`
+  const ctx: PromptContext = { docsBase: base }
 
   const prompts = PROMPT_PAIRS.map(({ port, topic }) => {
-    const version = defaults[port.slug] ?? process.env.LIBTMUX_DOCS_DEFAULT_VERSION ?? 'latest'
-    const ctx: PromptContext = { docsBase: base, version }
     const text = composeFromParts(sharedParts(ctx), promptPartsFor(port, ctx), topic.id)
     const entry = registryFor(port)
     return {
@@ -45,7 +38,6 @@ export const GET: APIRoute = ({ site }) => {
       topic: topic.id,
       title: topic.label,
       description: topic.summary,
-      version,
       url: `${base}/${topicPath(topic.id)}/`,
       text: `${base}/${textPath(port.slug, topic.id)}`,
       bytes: text.length + 1,

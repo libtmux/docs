@@ -37,9 +37,8 @@
  * registry resolve a release from its tag, so the tag still names their stage.
  *
  * Offline, or behind a rate limit, every probe falls back to the committed
- * file rather than writing a worse one. Same discipline as gen-versions.mjs's
- * seed: a build with no network reproduces the last known-good answer instead
- * of claiming every port is unpublished. A probe calls a package missing only
+ * file rather than writing a worse one: a build with no network reproduces
+ * the last known-good answer instead of claiming every port is unpublished. A probe calls a package missing only
  * on the answer its registry gives for one, which is a 404 for most of them.
  * Any other failed request, or a list with no version it can read, is a failed
  * probe.

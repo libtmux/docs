@@ -24,7 +24,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { PORT_BY_SLUG } from '../site/src/lib/ports.ts'
-import { packageVersionIsPrerelease, releaseTag, versionsFromGitRefs } from '../site/src/lib/versions.ts'
+import { packageVersionIsPrerelease, releaseTag, releaseTags } from '../site/src/lib/versions.ts'
 
 export const GRACE_DAYS = 14
 
@@ -43,9 +43,7 @@ function recorded(example, recording) {
 export function finalReleases(tags, port) {
   // A CPAN version is a decimal number, which no tag grammar reads; gen-registry.mjs orders them the same way.
   if (port.slug === 'perl') return tags.filter((tag) => /^v\d+\.\d+$/.test(tag)).sort((a, b) => b.slice(1) - a.slice(1))
-  return versionsFromGitRefs(tags.map((tag) => `refs/tags/${tag}`).join('\n'), port).entries
-    .filter(({ kind, slug }) => kind === 'tag' && !packageVersionIsPrerelease(releaseTag(slug, port), port.tagGrammar))
-    .map(({ slug }) => slug)
+  return releaseTags(tags, port).filter((tag) => !packageVersionIsPrerelease(releaseTag(tag, port), port.tagGrammar))
 }
 
 /**

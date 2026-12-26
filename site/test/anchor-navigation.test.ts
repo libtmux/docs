@@ -7,7 +7,7 @@ const disposals: (() => void)[] = []
 afterEach(() => { disposals.splice(0).forEach((dispose) => dispose()); vi.restoreAllMocks() })
 
 function page(html: string, hash = '', fontsPending = false, hintsPending = false, startup?: { state?: unknown; navigation?: string }, coordinated = false, top = 200) {
-  const win = new Window({ url: `https://libtmux.org/en/ts/latest/reference/${hash}` })
+  const win = new Window({ url: `https://libtmux.org/ts/reference/${hash}` })
   win.document.body.innerHTML = html
   if (startup) {
     win.history.replaceState(startup.state ?? null, '')

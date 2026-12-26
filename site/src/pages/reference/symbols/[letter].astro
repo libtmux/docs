@@ -1,6 +1,4 @@
 ---
-import { DEFAULT_LOCALE, localeSourcePath } from '../../../i18n/locales'
-import { buildLocale } from '../../../i18n/resolve'
 import type { ApiSymbol } from '@libtmux/api-model'
 import BaseLayout from '../../../layouts/BaseLayout.astro'
 import SymbolIndex from '../../../components/api/SymbolIndex.astro'
@@ -8,7 +6,7 @@ import ApiTree from '../../../components/api/ApiTree.astro'
 import PagePortSwitcher from '../../../components/PagePortSwitcher.astro'
 import DocumentationContext from '../../../components/docs/DocumentationContext.astro'
 import PageEnd from '../../../components/docs/PageEnd.astro'
-import { withRoot } from '../../../lib/site-root'
+import { withRoot, sourcePathOf } from '../../../lib/site-root'
 import { API_MODELS, PORT_NAME, referenceHref } from '../../../lib/api-models'
 import { referenceColumn } from '../../../lib/api-tree'
 import { apiPageEnd } from '../../../lib/page-end'
@@ -39,11 +37,6 @@ import '../../../styles/vendor/gp-sphinx-api.css'
  * alphabet is the split a reader already understands.
  */
 export async function getStaticPaths() {
-  // Default locale only, for the same reason the reference route itself is
-  // gated: the symbol index is the reference's own front door, and the
-  // reference is not translated. A Japanese copy would be an English index
-  // at a Japanese URL, linking across to /en/ for every row.
-  if (buildLocale() !== DEFAULT_LOCALE) return []
 
   const buildPort = process.env.LIBTMUX_DOCS_PORT
   const version = buildTarget(process.env).version
@@ -127,8 +120,8 @@ const title = port ? `${portName} API index` : 'Symbol index'
   {column && <div slot="header-navigation" class="site-header-language">
     <PagePortSwitcher entries={pagePorts} portSlug={port} reserveLabelWidth />
   </div>}
-  {column && <DocumentationContext slot="context" port={port} version={version} locale={buildLocale()}
-    sourcePath={localeSourcePath(Astro.url.pathname, buildLocale())} reference>
+  {column && <DocumentationContext slot="context" port={port} version={version}
+    sourcePath={sourcePathOf(Astro.url.pathname)} reference>
     <button type="button" class="api-nav-toggle" slot="navigation" data-api-nav-toggle data-pagefind-ignore="all" aria-controls="api-nav" aria-expanded="false">
       <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
         <path stroke-linecap="round" d="M2 4h12M2 8h12M2 12h8" />

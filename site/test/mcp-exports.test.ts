@@ -19,12 +19,12 @@ const schema = { type: 'object', properties: { nested: {
   type: 'array', items: { type: 'object', properties: { choice: { enum: ['pane', 'window'] } }, required: ['choice'] },
 } }, required: ['nested'], additionalProperties: false }
 const escape = (text: string) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;')
-const base = '/preview/en/go/v9-proof/'
+const base = '/preview/go/v9-proof/'
 
 function fixture(run: (out: string, routes: ReturnType<typeof mcpReferenceRoutes>) => void, prose = '<p>The nested selection is required.</p>', beforeMain = '') {
   const out = mkdtempSync(join(tmpdir(), 'libtmux-mcp-exports-'))
   const write = (path: string, text: string) => { mkdirSync(dirname(path), { recursive: true }); writeFileSync(path, text) }
-  const routes = mcpReferenceRoutes('go', {}, 'v9-proof')
+  const routes = mcpReferenceRoutes('go', 'latest')
   try {
     write(join(out, 'docs.json'), JSON.stringify({ pages: [{ title: 'Guide', url: `https://libtmux.org${base}guide/` }] }))
     write(join(out, 'llms.txt'), '# Guides\n\n## Documentation\n\n- [Guide](guide/)\n')
@@ -32,7 +32,7 @@ function fixture(run: (out: string, routes: ReturnType<typeof mcpReferenceRoutes
     for (const route of routes) {
       const source = MCP_REFERENCE.go.registrations.find((tool) => tool.wireName === route.toolName)?.source
       write(join(out, route.path, 'index.html'), `<html><head>
-<link rel="canonical" href="https://libtmux.org/en/go/v0.46.2/${route.path}/">
+<link rel="canonical" href="https://libtmux.org/pr-go-12/${route.path}/">
 <link rel="alternate" type="text/markdown" data-twin="rendered" href="${base}${route.path}.md">
 <meta name="description" content="Resolved Go contract for ${route.toolName ?? 'catalog'}">
 </head><body>${beforeMain}<main><h1>${route.toolName ?? 'Go MCP tools'}</h1>
@@ -48,11 +48,10 @@ ${source ? `<a href="https://github.com/${source.repo}/blob/${source.revision}/$
   } finally { rmSync(out, { recursive: true, force: true }) }
 }
 
-it.each(['en', 'ja'])('adds every selected-port MCP contract when the requested locale is %s', (locale) => {
+it('adds every selected-port MCP contract', () => {
   fixture((out, routes) => {
     vi.stubEnv('LIBTMUX_DOCS_PORT', 'go')
-    vi.stubEnv('LIBTMUX_DOCS_VERSION', 'v9-proof')
-    vi.stubEnv('LIBTMUX_DOCS_LOCALE', locale)
+    vi.stubEnv('LIBTMUX_DOCS_VERSION', 'latest')
     const hooks = markdownTwins().hooks
     ;(hooks['astro:config:done'] as (value: unknown) => void)({ config: { base: base.slice(0, -1) } })
     ;(hooks['astro:build:done'] as (value: unknown) => void)({ dir: new URL(`file://${out}/`), logger: { info() {} } })
@@ -92,7 +91,7 @@ it('leads a protocol page twin with the status bar the page draws under its head
   expect(bar).toContain('data-product-notice="mcp-concept"')
   fixture((out, routes) => {
     vi.stubEnv('LIBTMUX_DOCS_PORT', 'go')
-    vi.stubEnv('LIBTMUX_DOCS_VERSION', 'v9-proof')
+    vi.stubEnv('LIBTMUX_DOCS_VERSION', 'latest')
     writeMcpExports(out, base, routes)
     for (const { path } of routes) {
       const twin = readFileSync(join(out, `${path}.md`), 'utf8')
@@ -107,9 +106,9 @@ it('leads a protocol page twin with the status bar the page draws under its head
 })
 
 it('exports a tmux name in a description as a plain link, with no badge glyph or role text', async () => {
-  const html = await renderToolDescription('Revealed by `show-environment` and :func:`libtmux_mcp._utils._coerce_dict_arg`.', { port: 'go', version: 'v9-proof' })
+  const html = await renderToolDescription('Revealed by `show-environment` and :func:`libtmux_mcp._utils._coerce_dict_arg`.', { port: 'go', version: 'latest' })
   expect(html).toContain('data-api-kind="command"')
-  const route = mcpReferenceRoutes('go', {}, 'v9-proof')[0]
+  const route = mcpReferenceRoutes('go', 'latest')[0]
   fixture((out, routes) => {
     writeMcpExports(out, base, routes)
     const twin = readFileSync(join(out, `${route.path}.md`), 'utf8')
@@ -132,10 +131,9 @@ it('keeps repeated export generation byte-identical', () => {
 it('parses each MCP twin once while preserving every final export byte', () => {
   let expected: string[] = []
   for (const legacyOrder of [true, false]) fixture((out, routes) => {
-    // A translated root runs only the generic pass, reproducing the old first pass.
+    // A root build runs only the generic pass, reproducing the old first pass.
     vi.stubEnv('LIBTMUX_DOCS_PORT', legacyOrder ? '' : 'go')
-    vi.stubEnv('LIBTMUX_DOCS_LOCALE', legacyOrder ? 'ja' : 'en')
-    vi.stubEnv('LIBTMUX_DOCS_VERSION', 'v9-proof')
+    vi.stubEnv('LIBTMUX_DOCS_VERSION', 'latest')
     writeFileSync(join(out, 'ordinary.html'), `<html><head>
 <link rel="canonical" href="https://libtmux.org${base}ordinary/">
 <link rel="alternate" type="text/markdown" data-twin="rendered" href="${base}ordinary.md">
@@ -161,8 +159,7 @@ it('parses each MCP twin once while preserving every final export byte', () => {
 it('still rejects a missing ordinary source twin after MCP exports are written', () => {
   fixture((out) => {
     vi.stubEnv('LIBTMUX_DOCS_PORT', 'go')
-    vi.stubEnv('LIBTMUX_DOCS_LOCALE', 'en')
-    vi.stubEnv('LIBTMUX_DOCS_VERSION', 'v9-proof')
+    vi.stubEnv('LIBTMUX_DOCS_VERSION', 'latest')
     writeFileSync(join(out, 'missing.html'), `<html><head>
 <link rel="alternate" type="text/markdown" data-twin="source" href="${base}missing.md">
 </head><body><main>Missing source twin</main></body></html>`)
@@ -177,7 +174,7 @@ it('still rejects a missing ordinary source twin after MCP exports are written',
 it.each(['lua', 'kotlin', 'scala', 'fsharp'])('adds no inherited MCP contracts for %s', (port) => {
   fixture((out) => {
     const before = readFileSync(join(out, 'docs.json'), 'utf8')
-    writeMcpExports(out, base, mcpReferenceRoutes(port, {}, 'v9-proof'))
+    writeMcpExports(out, base, mcpReferenceRoutes(port, 'latest'))
     expect(readFileSync(join(out, 'docs.json'), 'utf8')).toBe(before)
   })
 })
@@ -189,10 +186,9 @@ it('reports a missing rendered MCP contract', () => {
   })
 })
 
-it('does not invent localized MCP routes in a shared translation build', () => {
+it('does not invent MCP routes in a build of the shared pages', () => {
   fixture((out) => {
     vi.stubEnv('LIBTMUX_DOCS_PORT', '')
-    vi.stubEnv('LIBTMUX_DOCS_LOCALE', 'ja')
     const before = readFileSync(join(out, 'docs.json'), 'utf8')
     const hooks = markdownTwins().hooks
     ;(hooks['astro:config:done'] as (value: unknown) => void)({ config: { base } })

@@ -35,9 +35,9 @@ const at = (slug: string, path: string) => {
 
 describe('the head of each level', () => {
   it('keeps the Core tree and selects tmux capabilities above the API reference', async () => {
-    const currentPath = '/go/latest/core/capabilities/'
+    const currentPath = '/go/core/capabilities/'
     const { head } = at('go', currentPath)
-    expect(head.title).toMatchObject({ label: 'Core Library', href: '/go/latest/core/' })
+    expect(head.title).toMatchObject({ label: 'Core Library', href: '/go/core/' })
     const sidebar = await loadAstroTemplate('components/docs/Sidebar.astro', {
       real: ['components/docs/SidebarLink.astro'],
     })
@@ -49,38 +49,38 @@ describe('the head of each level', () => {
   })
 
   it('goes from the port home to every language, with the core maturity beside the language', () => {
-    const { head } = at('go', '/go/latest/')
+    const { head } = at('go', '/go/')
     expect(head.level).toBe('port')
     expect(head.up).toEqual({ label: 'All languages', href: '/' })
-    expect(head.title).toMatchObject({ label: 'Go', href: '/go/latest/', status: '0.x' })
+    expect(head.title).toMatchObject({ label: 'Go', href: '/go/', status: '0.x' })
   })
 
   it('goes from a product home to its language, so the Core home reaches the port home', () => {
     for (const slug of ['lisp', 'go', 'julia']) {
-      const { head } = at(slug, `/${slug}/latest/core/`)
+      const { head } = at(slug, `/${slug}/core/`)
       expect(head.level).toBe('product')
-      expect(head.up).toEqual({ label: PORT_BY_SLUG[slug]!.name, href: `/${slug}/latest/` })
+      expect(head.up).toEqual({ label: PORT_BY_SLUG[slug]!.name, href: `/${slug}/` })
       expect(head.title.label).toBe('Core Library')
     }
-    const mcp = at('go', '/go/latest/mcp/').head
-    expect(mcp.up.href).toBe('/go/latest/')
+    const mcp = at('go', '/go/mcp/').head
+    expect(mcp.up.href).toBe('/go/')
     expect(mcp.title).toMatchObject({ label: 'MCP', status: 'concept' })
   })
 
   it('goes from a section or a page in it to the product, and carries no badge of its own', () => {
-    const guide = at('go', '/go/latest/guides/capturing-output/').head
+    const guide = at('go', '/go/guides/capturing-output/').head
     expect(guide.level).toBe('section')
-    expect(guide.up).toEqual({ label: 'Core Library', href: '/go/latest/core/' })
-    expect(guide.title).toEqual({ label: 'Guides', href: '/go/latest/guides/' })
-    const tools = at('go', '/go/latest/mcp/tools/').head
-    expect(tools.up).toEqual({ label: 'MCP', href: '/go/latest/mcp/' })
+    expect(guide.up).toEqual({ label: 'Core Library', href: '/go/core/' })
+    expect(guide.title).toEqual({ label: 'Guides', href: '/go/guides/' })
+    const tools = at('go', '/go/mcp/tools/').head
+    expect(tools.up).toEqual({ label: 'MCP', href: '/go/mcp/' })
     expect(tools.title.label).toBe('Tools')
-    expect(at('go', '/go/latest/mcp/reference/').head.up.label).toBe('MCP')
+    expect(at('go', '/go/mcp/reference/').head.up.label).toBe('MCP')
   })
 
   it('is exactly one level higher: the up target is never the scope itself, and each level has its own', () => {
     for (const slug of ['go', 'rs', 'ts', 'lisp']) {
-      const levels = ['/', '/core/', '/mcp/', '/workspace/', '/guides/capturing-output/', '/mcp/tools/', '/reference/'].map((path) => at(slug, `/${slug}/latest${path}`).head)
+      const levels = ['/', '/core/', '/mcp/', '/workspace/', '/guides/capturing-output/', '/mcp/tools/', '/reference/'].map((path) => at(slug, `/${slug}${path}`).head)
       for (const head of levels) expect(head.up.href, `${slug} ${head.title.label}`).not.toBe(head.title.href)
       expect(new Set(levels.filter((head) => head.level === 'port').map((head) => head.up.href))).toEqual(new Set(['/']))
     }
@@ -89,11 +89,11 @@ describe('the head of each level', () => {
 
 describe('the rows of each level', () => {
   it('lists Install second on a product home, with the section counts muted beside their rows', () => {
-    const { surfaces } = at('go', '/go/latest/core/')
+    const { surfaces } = at('go', '/go/core/')
     const core = surfaces.find((surface) => surface.id === 'core')!
     const rows = productRows('go', core)
     expect(rows.map((row) => row.label).slice(0, 2)).toEqual(['Overview', 'Install'])
-    expect(rows[1]).toMatchObject({ install: true, href: '/go/latest/core/#install' })
+    expect(rows[1]).toMatchObject({ install: true, href: '/go/core/#install' })
     // Two guide pages beside the section's own overview.
     expect(rows.find((row) => row.label === 'Guides')).toMatchObject({ count: 2 })
     // A reference holds declarations, not pages.
@@ -102,7 +102,7 @@ describe('the rows of each level', () => {
 
   it('shows an empty section without a count, never "0"', () => {
     // Rust's MCP server registers no prompts, so its prompts section holds no page.
-    const { surfaces } = at('rs', '/rs/latest/mcp/')
+    const { surfaces } = at('rs', '/rs/mcp/')
     const mcp = surfaces.find((surface) => surface.id === 'mcp')!
     for (const row of productRows('rs', mcp)) if (row.type === 'link' && row.count !== undefined) expect(row.count).toBeGreaterThan(0)
     const prompts = mcp.sections.find((section) => section.id === 'prompts')!
@@ -124,7 +124,7 @@ describe('the rows of each level', () => {
   })
 
   it('opens a port home on each product as a disclosure of its overview and sections', () => {
-    const { surfaces } = at('go', '/go/latest/')
+    const { surfaces } = at('go', '/go/')
     const rows = portRows(surfaces)
     expect(rows.map((row) => row.label)).toEqual(['Core Library', 'MCP', 'Workspace Manager'])
     for (const row of rows) {
@@ -134,7 +134,7 @@ describe('the rows of each level', () => {
   })
 
   it('keeps a section\'s own pages for a section, and groups the tools by tmux object as labels over rows', () => {
-    const { surfaces, selected, head } = at('go', '/go/latest/mcp/tools/')
+    const { surfaces, selected, head } = at('go', '/go/mcp/tools/')
     const items = selected.section.items
     expect(rowsFor('go', head, surfaces, selected, items)).toBe(items)
     for (const group of items.filter((item) => item.type === 'group')) expect(group).toMatchObject({ overline: true })
@@ -145,7 +145,7 @@ describe('the breadcrumb', () => {
   it('names the Core Library between the port and its sections', async () => {
     const crumbs = await pageBreadcrumbs('Capturing output', 'guides/capturing-output', 'latest', 'go')
     expect(crumbs.map((crumb) => crumb.name).slice(0, 2)).toEqual(['Go', 'Core Library'])
-    expect(crumbs[1]!.url).toBe('/go/latest/core/')
+    expect(crumbs[1]!.url).toBe('/go/core/')
   })
 
   it('leaves the Core Home, a product page and a root page as they were', async () => {
@@ -162,12 +162,12 @@ describe('SidebarHead markup', () => {
   }
 
   it('is plain links, so the way up works without a script', async () => {
-    const doc = await render({ up: { label: 'Common Lisp', href: '/en/lisp/latest/' }, title: { label: 'Core Library', href: '/en/lisp/latest/core/', status: 'unreleased' } })
+    const doc = await render({ up: { label: 'Common Lisp', href: '/lisp/' }, title: { label: 'Core Library', href: '/lisp/core/', status: 'unreleased' } })
     const up = doc.querySelector('a[data-sidebar-head-up]')!
-    expect(up.getAttribute('href')).toBe('/en/lisp/latest/')
+    expect(up.getAttribute('href')).toBe('/lisp/')
     expect(up.getAttribute('aria-label')).toBe('Up to Common Lisp')
     expect(up.textContent!.trim()).toBe('Common Lisp')
-    expect(doc.querySelector('a[data-sidebar-head-title]')!.getAttribute('href')).toBe('/en/lisp/latest/core/')
+    expect(doc.querySelector('a[data-sidebar-head-title]')!.getAttribute('href')).toBe('/lisp/core/')
     expect(doc.querySelector('[data-status="unreleased"]')!.textContent).toBe('unreleased')
     expect(doc.querySelector('button, script')).toBeNull()
   })

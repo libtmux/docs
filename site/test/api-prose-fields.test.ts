@@ -10,7 +10,7 @@ import { languageOfUrl } from '../../scripts/lib/api-links.mjs'
 import { createProseLinker } from '../src/lib/prose-resolver'
 import { parseApiProse } from '@libtmux/api-model/reference'
 import { API_MODELS } from '../src/lib/api-models'
-import { defaultVersionFor } from '../src/lib/versions'
+import { linkedVersionFor } from '../src/lib/versions'
 import { productApiIndex } from '../src/lib/product-api'
 import { symbolPreview } from '../src/lib/link-preview'
 
@@ -21,7 +21,7 @@ import { symbolPreview } from '../src/lib/link-preview'
  */
 const root = new URL('../../', import.meta.url).pathname
 /** The site's own models and indexes: what the pages link with, not a copy of it. */
-const indexes: Record<string, SymbolIndex> = Object.fromEntries(Object.entries(API_MODELS).map(([port, model]) => [port, productApiIndex(model, defaultVersionFor(port))]))
+const indexes: Record<string, SymbolIndex> = Object.fromEntries(Object.entries(API_MODELS).map(([port, model]) => [port, productApiIndex(model, linkedVersionFor(port))]))
 const RENDERED = /<Api(?:Doc|Prose)\b[^>]*?\btext=\{([^}]+)\}/g
 const symbols = Object.entries(API_MODELS).flatMap(([port, model]) => (model.symbols as ApiSymbol[]).map((symbol) => ({ port, symbol })))
 
@@ -172,7 +172,7 @@ describe('the code that links prose', () => {
     const external: string[] = []
     let mentions = 0
     for (const [port, model] of Object.entries(API_MODELS)) {
-      const version = defaultVersionFor(port)
+      const version = linkedVersionFor(port)
       for (const symbol of model.symbols) {
         for (const part of symbolPreview(model, symbol, version).descriptionParts ?? []) {
           if (typeof part === 'string') continue

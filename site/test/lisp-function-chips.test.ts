@@ -6,7 +6,7 @@ import { groupDirectory } from '../src/lib/api-directory'
 import { PORT_BY_SLUG, referenceUrl } from '../src/lib/ports'
 import { productApiIndex } from '../src/lib/product-api'
 import { formKind, writtenForm } from '../src/lib/symbol-form'
-import { defaultVersionFor } from '../src/lib/versions'
+import { linkedVersionFor } from '../src/lib/versions'
 
 /**
  * `session` and `window` are each a class and a function in libtmux-lisp. The class page is `…-type` and the
@@ -85,7 +85,7 @@ const artifact = {
 /** The slug rule of scripts/gen-api-model.mjs for ids that do not collide: the page slug of the public id. */
 const model = extractCommonLisp(artifact, revision)
 for (const symbol of model.symbols) symbol.slug = pageSlug(symbol.publicId ?? symbol.id)
-const version = defaultVersionFor('lisp')
+const version = linkedVersionFor('lisp')
 const index = productApiIndex(model, version)
 const reference = referenceUrl(PORT_BY_SLUG.lisp, version)
 const symbolOf = (id: string) => model.symbols.find((symbol) => symbol.id === id) as ApiSymbol

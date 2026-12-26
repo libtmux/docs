@@ -398,8 +398,8 @@ function memberOfNamedType(
 ): MentionDecision | undefined {
   if (!/^[A-Za-z]\w*(?:[a-z\d][A-Z]|_[A-Za-z])\w*$/.test(text)) return undefined
   // A sentence ends at `.`, `!` or `?` and a space whatever comes next, since the build drops a code span's backticks
-  // and the next sentence may open with a lowercase name, and at `。`, `！` or `？`. An abbreviation only shortens it.
-  const sentence = (before ?? '').split(/(?<=[.!?])\s+|(?<=[。！？])/).pop() ?? ''
+  // and the next sentence may open with a lowercase name. An abbreviation only shortens it.
+  const sentence = (before ?? '').split(/(?<=[.!?])\s+/).pop() ?? ''
   // A whole name only: not the tail of `Get-TmuxHook`, `$Server` or `libtmux::Server`.
   const types = new Set([...sentence.matchAll(/(?<![\w.:$-])[A-Z]\w*(?:\.[A-Z]\w*)*/g)].map((match) => match[0]).filter((type) => type !== text))
   for (const port of ports) {

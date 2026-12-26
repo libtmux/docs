@@ -14,31 +14,31 @@ import type { PanelStorage } from '../src/lib/panels/persist'
 import { parseRules } from './css-rules'
 
 const ORIGIN = 'https://libtmux.org'
-const BASE = '/en/go/latest/'
+const BASE = '/go/'
 
 const picker = `<details data-page-port-switcher><div>
-  <a class="doc-picker-option" href="/en/go/latest/guides/capturing-output/" data-port="go" data-port-name="Go" aria-current="page"><span>Go</span></a>
-  <a class="doc-picker-option" href="/en/py/v0.46.2/guides/capturing-output/" data-port="py" data-port-name="Python"><span>Python</span></a>
-  <a class="doc-picker-option" href="/en/rs/latest/guides/capturing-output/" data-port="rs" data-port-name="Rust"><span>Rust<small class="doc-picker-api" data-qn="pane::Pane::capture"><span>pane::Pane::capture</span></small><small class="doc-picker-differences" data-picker-differences><span class="sr-only">Differs: </span>async · owned</small></span></a>
-  <a class="doc-picker-option" href="/en/ts/latest/guides/capturing-output/" data-port="ts" data-port-name="TypeScript"><span>TypeScript</span></a>
+  <a class="doc-picker-option" href="/go/guides/capturing-output/" data-port="go" data-port-name="Go" aria-current="page"><span>Go</span></a>
+  <a class="doc-picker-option" href="/pr-py-12/guides/capturing-output/" data-port="py" data-port-name="Python"><span>Python</span></a>
+  <a class="doc-picker-option" href="/rs/guides/capturing-output/" data-port="rs" data-port-name="Rust"><span>Rust<small class="doc-picker-api" data-qn="pane::Pane::capture"><span>pane::Pane::capture</span></small><small class="doc-picker-differences" data-picker-differences><span class="sr-only">Differs: </span>async · owned</small></span></a>
+  <a class="doc-picker-option" href="/ts/guides/capturing-output/" data-port="ts" data-port-name="TypeScript"><span>TypeScript</span></a>
   <div class="doc-picker-option doc-picker-option--unmatched" data-port="java"><span>Java<small>No matching page</small></span></div>
 </div></details>`
 
 const table = `<div data-eq-group><p class="api-eq-why">Source-verified mappings for <b>Read a pane</b>.</p><table><tbody>
-  <tr aria-current="true" data-port="go"><th scope="row">Go</th><td class="api-elsewhere-value"><a href="/en/go/latest/reference/tmux-pane-capture/" aria-current="page"><code>tmux<wbr>.Pane<wbr>.Capture</code></a></td><td><span class="api-eq-muted">This page</span></td></tr>
-  <tr data-port="py" data-differs><th scope="row">Python</th><td class="api-elsewhere-value"><a href="/en/py/v0.46.2/reference/libtmux-pane-capture_pane/"><span class="api-nav__kind api-badge--kind-method"><span>m</span></span><code>libtmux.Pane.capture_pane</code></a><div class="api-eq-sum">Capture text.</div></td><td><span class="api-eq-chips"><span class="api-eq-diff">3 overloads</span></span><div class="api-eq-note">Returns a list.</div></td></tr>
-  <tr data-port="rs"><th scope="row">Rust</th><td class="api-elsewhere-value"><a href="/en/rs/latest/reference/pane-capture/"><code>pane.Pane.capture</code></a></td><td><span class="api-eq-muted">None recorded</span></td></tr>
+  <tr aria-current="true" data-port="go"><th scope="row">Go</th><td class="api-elsewhere-value"><a href="/go/reference/tmux-pane-capture/" aria-current="page"><code>tmux<wbr>.Pane<wbr>.Capture</code></a></td><td><span class="api-eq-muted">This page</span></td></tr>
+  <tr data-port="py" data-differs><th scope="row">Python</th><td class="api-elsewhere-value"><a href="/pr-py-12/reference/libtmux-pane-capture_pane/"><span class="api-nav__kind api-badge--kind-method"><span>m</span></span><code>libtmux.Pane.capture_pane</code></a><div class="api-eq-sum">Capture text.</div></td><td><span class="api-eq-chips"><span class="api-eq-diff">3 overloads</span></span><div class="api-eq-note">Returns a list.</div></td></tr>
+  <tr data-port="rs"><th scope="row">Rust</th><td class="api-elsewhere-value"><a href="/rs/reference/pane-capture/"><code>pane.Pane.capture</code></a></td><td><span class="api-eq-muted">None recorded</span></td></tr>
 </tbody></table></div>`
 
 const pageHtml = (inner: string, title = 'Capturing output') => `<!doctype html><html data-shell-base="${BASE}"${' data-panels'}><head><title>${title} | Go</title></head><body>
-  <header class="site-header"><a href="/en/go/latest/topics/">Topics</a></header>
+  <header class="site-header"><a href="/go/topics/">Topics</a></header>
   <div class="context">${picker}</div>
   <div data-pagefind-filter="port:Go"><aside class="sidebar">Sidebar</aside>
     <main id="content"><h1>${title}</h1>${inner}</main></div>
   <footer data-site-footer>Footer</footer></body></html>`
 
-const BODY = `<p>Text.</p><a id="topics" href="/en/go/latest/topics/">Topics</a><a id="hash" href="#setup">Setup</a><h2 id="setup">Setup</h2>
-  <a id="out" href="https://elsewhere.test/x/">Out</a><a id="other" href="/en/py/v0.46.2/guides/x/">Python guide</a>`
+const BODY = `<p>Text.</p><a id="topics" href="/go/topics/">Topics</a><a id="hash" href="#setup">Setup</a><h2 id="setup">Setup</h2>
+  <a id="out" href="https://elsewhere.test/x/">Out</a><a id="other" href="/pr-py-12/guides/x/">Python guide</a>`
 
 const memory = () => {
   const data = new Map<string, string>()
@@ -370,7 +370,7 @@ describe('links in a panel', () => {
     click(win, $(win, '#topics'))
     await settle()
     expect(regions(win)).toEqual(['main', 'link:py', 'link:rs'])
-    expect($(win, '[data-region="link:py"] a[data-panel-load]').getAttribute('href')).toBe('/en/py/v0.46.2/guides/topics/')
+    expect($(win, '[data-region="link:py"] a[data-panel-load]').getAttribute('href')).toBe('/pr-py-12/guides/topics/')
   })
 
   it('leaves the panel as it was, with a note that links to the page, when the page does not load', async () => {
@@ -412,7 +412,7 @@ describe('links in a panel', () => {
     const { win, fetchStub } = mount(page(fetched('Capturing output', '<p>In Python.</p>')))
     click(win, $(win, '[data-region="link:py"] a[data-panel-load]'))
     await settle()
-    expect(fetchStub.mock.calls[0]![0]).toBe('/en/py/v0.46.2/guides/capturing-output/')
+    expect(fetchStub.mock.calls[0]![0]).toBe('/pr-py-12/guides/capturing-output/')
     expect($(win, '[data-region="link:py"] [data-body] main#content p').textContent).toBe('In Python.')
     expect($(win, '[data-region="main"] h1').textContent).toBe('Capturing output')
     expect(win.location.pathname).toBe(`${BASE}guides/capturing-output/`)
@@ -428,8 +428,8 @@ describe('what a page offers beside itself', () => {
     expect(groups[0]!.label).toBe('Read a pane')
     expect(groups[0]!.rows.map((r) => [r.port, r.qualifiedName, r.href, r.kind, r.summary, r.chips, r.note])).toEqual([
       ['go', 'tmux.Pane.Capture', undefined, undefined, undefined, [], undefined],
-      ['py', 'libtmux.Pane.capture_pane', '/en/py/v0.46.2/reference/libtmux-pane-capture_pane/', 'method', 'Capture text.', ['3 overloads'], 'Returns a list.'],
-      ['rs', 'pane.Pane.capture', '/en/rs/latest/reference/pane-capture/', undefined, undefined, [], undefined],
+      ['py', 'libtmux.Pane.capture_pane', '/pr-py-12/reference/libtmux-pane-capture_pane/', 'method', 'Capture text.', ['3 overloads'], 'Returns a list.'],
+      ['rs', 'pane.Pane.capture', '/rs/reference/pane-capture/', undefined, undefined, [], undefined],
     ])
     expect(readLinked(win.document as unknown as ParentNode, 'x').map((p) => p.id)).toEqual(['link:py', 'link:rs'])
   })
@@ -440,7 +440,7 @@ describe('what a page offers beside itself', () => {
     const { current, pages } = readPagePorts(win.document as unknown as ParentNode)
     expect(current).toBe('go')
     expect(pages.map((p) => p.port)).toEqual(['go', 'py', 'rs', 'ts'])
-    expect(pages.find((p) => p.port === 'rs')!.links).toEqual([{ href: '/en/rs/latest/guides/capturing-output/', api: 'pane::Pane::capture', differences: ['async', 'owned'] }])
+    expect(pages.find((p) => p.port === 'rs')!.links).toEqual([{ href: '/rs/guides/capturing-output/', api: 'pane::Pane::capture', differences: ['async', 'owned'] }])
     expect(readLinked(win.document as unknown as ParentNode, 'Capturing output').map((p) => [p.id, p.entries[0]!.label])).toEqual([
       ['link:py', 'Capturing output'], ['link:rs', 'Capturing output'], ['link:ts', 'Capturing output'],
     ])
@@ -458,9 +458,9 @@ describe('which links stay in the workspace', () => {
 
   it('keeps a page of this tree, takes a page of any tree of the site when asked, and leaves the rest to the browser', () => {
     expect(panelHref(`${ORIGIN}${BASE}reference/b/#m`, ORIGIN, BASE, here)).toBe(`${BASE}reference/b/#m`)
-    expect(panelHref('/en/py/latest/reference/b/', ORIGIN, BASE, here)).toBeUndefined()
-    expect(panelHref('/en/py/latest/reference/b/', ORIGIN, BASE, here, 'origin')).toBe('/en/py/latest/reference/b/')
-    for (const href of ['http://other.test/en/go/latest/x/', `${BASE}reference/b.md`, `${BASE}reference/b`, `${here}#top`]) {
+    expect(panelHref('/py/reference/b/', ORIGIN, BASE, here)).toBeUndefined()
+    expect(panelHref('/py/reference/b/', ORIGIN, BASE, here, 'origin')).toBe('/py/reference/b/')
+    for (const href of ['http://other.test/en/go/x/', `${BASE}reference/b.md`, `${BASE}reference/b`, `${here}#top`]) {
       expect(panelHref(href, ORIGIN, BASE, here, 'origin'), href).toBeUndefined()
     }
   })

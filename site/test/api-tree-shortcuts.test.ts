@@ -22,7 +22,7 @@ function shortcutHistoryState(): { libtmuxApiTree: ApiTreeSelection } {
   return typed
 }
 
-async function fixture(base = '/en/julia/latest/reference/') {
+async function fixture(base = '/julia/reference/') {
   win = new Window({ url: `https://libtmux.org${base}server/` })
   vi.stubGlobal('window', win)
   vi.stubGlobal('document', win.document)
@@ -63,7 +63,7 @@ async function fixture(base = '/en/julia/latest/reference/') {
       newDocument: next, to: new URL(`${base}${page}/`, win.location.href), sourceElement: link,
       navigationType: traverse ? 'traverse' : 'push',
     }) as unknown as Event)
-    if (!traverse) win.history.pushState({ index: 1, scrollX: 0, scrollY: 0, other: 'next' }, '', `${base}${page}/`)
+    if (!traverse) win.history.pushState({ index: 1, scrollX: 0, scrollY: 0, other: 'pr-12' }, '', `${base}${page}/`)
     win.document.body.innerHTML = next.body.innerHTML
     inline()
     runtime.initApiTree()
@@ -82,7 +82,7 @@ it('retains a clicked shortcut before paint, with one current row and unchanged 
   expect(f.tree().querySelectorAll('[role="treeitem"][tabindex="0"]')).toHaveLength(1)
   expect(f.tree().scrollTop).toBe(73)
   expect(win.location.pathname).toBe(`${f.base}snapshot/`)
-  expect(win.history.state).toMatchObject({ index: 1, other: 'next', libtmuxApiTree: { base: f.base, path: ['bucket:server'], top: 73 } })
+  expect(win.history.state).toMatchObject({ index: 1, other: 'pr-12', libtmuxApiTree: { base: f.base, path: ['bucket:server'], top: 73 } })
   expect(f.fetch).not.toHaveBeenCalled()
 })
 
@@ -141,12 +141,12 @@ it('selects canonical rows for a new direct visit or an ordinary canonical link'
   expect(f.current()[0].hasAttribute('data-api-shortcut')).toBe(false)
 })
 
-it.each(['/en/julia/latest/reference/', '/pr-24/ja/julia/v1.2.3/mcp/reference/'])('scopes shortcut context to exact base and renderer version: %s', async (base) => {
+it.each(['/julia/reference/', '/pr-julia-12/mcp/reference/'])('scopes shortcut context to exact base and renderer version: %s', async (base) => {
   const f = await fixture(base)
   f.swap('snapshot', f.tree().querySelector<HTMLElement>('a[data-api-shortcut]')!)
   const selection = shortcutHistoryState().libtmuxApiTree
   expect(selection.base).toBe(base)
-  for (const override of [{ version: 'model-v2' }, { base: '/en/powershell/latest/reference/' }, { href: `${base}other/` }]) {
+  for (const override of [{ version: 'model-v2' }, { base: '/powershell/reference/' }, { href: `${base}other/` }]) {
     win.history.replaceState({ index: 2, libtmuxApiTree: { ...selection, ...override } }, '')
     win.document.body.innerHTML = f.markup('snapshot')
     f.inline()

@@ -8,14 +8,13 @@ import {
   portParts,
   sharedParts,
   TOPICS,
-  VERSION_SENTINEL,
   wrap,
 } from '../src/lib/prompts'
 import { promptInputs, promptPartsFor, REGISTRY, registryFor } from '../src/lib/registry'
 import { highlightPrompt } from '../src/lib/prompt-highlight'
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
-import { BUCKET_ROOT, SITE_BUILT, SITE_PREFIX, REPO_ROOT, sitePath, publishedPath, SKIP_REASON } from './site-root'
+import { BUCKET_ROOT, SITE_BUILT, PREVIEW_PREFIX, SITE_PREFIX, REPO_ROOT, sitePath, publishedPath, SKIP_REASON } from './site-root'
 import { PROMPT_PAIRS, textPath, topicPath } from '../src/lib/prompt-routes'
 
 /**
@@ -29,12 +28,12 @@ import { PROMPT_PAIRS, textPath, topicPath } from '../src/lib/prompt-routes'
  * Two tiers. Everything that can be checked from source runs always. The
  * checks that need an assembled tree are gated on `SITE_BUILT`, the same way
  * `machine-readable.test.ts` gates its footer-link checks, because the
- * per-port `/en/<port>/latest/llms.txt` exists only after a port build and not
+ * per-port `/<port>/llms.txt` exists only after a port build and not
  * after a plain `pnpm build`.
  */
 
-const DOCS_BASE = 'https://libtmux.org/en'
-const ctx = { docsBase: DOCS_BASE, version: 'latest' }
+const DOCS_BASE = 'https://libtmux.org'
+const ctx = { docsBase: DOCS_BASE }
 
 function partsFor(port: Port) {
   const entry = registryFor(port)
@@ -57,8 +56,8 @@ function partsFor(port: Port) {
  */
 const COMPOSED = new Map<string, string>()
 
-function promptFor(port: Port, topicId: string, version = ctx.version, docsBase = ctx.docsBase): string {
-  const key = `${port.slug}/${topicId}/${version}/${docsBase}`
+function promptFor(port: Port, topicId: string, docsBase = ctx.docsBase): string {
+  const key = `${port.slug}/${topicId}/${docsBase}`
   const hit = COMPOSED.get(key)
   if (hit !== undefined) return hit
   const entry = registryFor(port)
@@ -67,7 +66,7 @@ function promptFor(port: Port, topicId: string, version = ctx.version, docsBase 
     released: isReleaseSeries(releaseMaturity(entry)),
     install: installCommand(port, entry),
     wording: releaseWording(port, entry),
-    ctx: { docsBase, version },
+    ctx: { docsBase },
     topicId,
   })
   COMPOSED.set(key, text)
@@ -78,6 +77,12 @@ function promptFor(port: Port, topicId: string, version = ctx.version, docsBase 
 const MATRIX = PORTS.flatMap((port) => TOPICS.map((topic) => ({ port, topic })))
 
 describe('prompt composition', () => {
+  // The widget ships this module to the browser, which has no `process` for ports.ts to read.
+  it('imports no values', () => {
+    const source = readFileSync(new URL('../src/lib/prompts.ts', import.meta.url), 'utf8')
+    expect(source.match(/^import (?!type\b).*/gm) ?? []).toEqual([])
+  })
+
   it.each(TOPICS.filter((topic) => topic.id !== 'test-fixtures'))('Rust $id prompts use ordinary clients', (topic) => {
     const text = promptFor(PORT_BY_SLUG.rs!, topic.id).replace(/\s+/g, ' ')
     expect(text).toContain('Use the normal `Server` client from the selected API reference')
@@ -85,13 +90,13 @@ describe('prompt composition', () => {
     expect(text).not.toMatch(/TestServer|test-support|LIBTMUX_TEST_/)
   })
 
-  it.each(['latest', '0.1.2'])('Rust fixture prompts use the selected %s reference and confirmed cleanup', (version) => {
-    const text = promptFor(PORT_BY_SLUG.rs!, 'test-fixtures', version).replace(/\s+/g, ' ')
+  it('Rust fixture prompts use the selected reference and confirmed cleanup', () => {
+    const text = promptFor(PORT_BY_SLUG.rs!, 'test-fixtures').replace(/\s+/g, ' ')
     expect(text).toContain('`TestServer` from the selected Rust API reference')
     expect(text).toContain('`test-support` feature')
     expect(text).toContain('Await its `shutdown()` method to confirm cleanup')
     expect(text).not.toContain('shuts it down on drop')
-    expect(text).toContain(`${DOCS_BASE}/rs/${version}/reference/`)
+    expect(text).toContain(`${DOCS_BASE}/rs/reference/`)
   })
 
   it('covers every port and topic', () => {
@@ -143,14 +148,14 @@ describe('prompt composition', () => {
     const text = promptFor(port, topic.id)
     // The machine-readable entry points, which are the whole reason a prompt
     // beats "go read the docs": an agent fetches these two first.
-    expect(text, 'llms.txt').toContain(`${DOCS_BASE}/${port.slug}/latest/llms.txt`)
-    expect(text, 'docs.json').toContain(`${DOCS_BASE}/${port.slug}/latest/docs.json`)
-    expect(text, 'reference').toContain(`${DOCS_BASE}/${port.slug}/latest/reference/`)
+    expect(text, 'llms.txt').toContain(`${DOCS_BASE}/${port.slug}/llms.txt`)
+    expect(text, 'docs.json').toContain(`${DOCS_BASE}/${port.slug}/docs.json`)
+    expect(text, 'reference').toContain(`${DOCS_BASE}/${port.slug}/reference/`)
     expect(text, 'repository').toContain(`https://github.com/${port.repo}`)
     expect(text, 'registry page').toContain((port.registry?.url ?? `https://github.com/${port.repo}`))
   })
 
-  it.each([DOCS_BASE, 'https://libtmux.org/pr-42/ja'])('cites shared tmux guides beneath %s', (docsBase) => {
+  it.each([DOCS_BASE, 'https://libtmux.org/pr-42'])('cites shared tmux guides beneath %s', (docsBase) => {
     const { sections } = sharedParts({ ...ctx, docsBase })
     for (const topic of TOPICS.filter((entry) => entry.id !== 'setup')) {
       for (const page of topic.pages) {
@@ -179,7 +184,6 @@ describe('prompt composition', () => {
     // `io.github.libtmux:libtmux:VERSION`, where it sits in a coordinate.
     expect(text, 'VERSION as a placeholder').not.toMatch(/[:@="']VERSION\b|\bVERSION["']/)
     expect(text, 'TODO').not.toMatch(/\bTODO\b|\bTBD\b/)
-    expect(text, 'unsubstituted sentinel').not.toContain(VERSION_SENTINEL)
   })
 
   it.each(MATRIX)('$port.slug/$topic.id installs what the registry has', ({ port, topic }) => {
@@ -298,7 +302,7 @@ describe('prompt highlighting', () => {
   })
 
   it('marks the things a reader looks for', () => {
-    const html = highlightPrompt('Package:    libtmux (PyPI)\n- https://libtmux.org/en/\n    uv add libtmux')
+    const html = highlightPrompt('Package:    libtmux (PyPI)\n- https://libtmux.org/\n    uv add libtmux')
     expect(html, 'field name').toContain('lm-ph-key')
     expect(html, 'url').toContain('lm-ph-url')
     expect(html, 'indented command').toContain('lm-ph-cmd')
@@ -500,7 +504,7 @@ describe.skipIf(!SITE_BUILT)(`cited URLs resolve in the assembled tree${SITE_BUI
   }
 
   it.each(MATRIX)('$port.slug/$topic.id cites only published URLs', ({ port, topic }) => {
-    const urls = [...promptFor(port, topic.id, ctx.version, `https://libtmux.org/${SITE_PREFIX.replace(/\/$/, '')}`).matchAll(/https:\/\/libtmux\.org\/\S*[^\s.,)]/g)].map((m) => m[0])
+    const urls = [...promptFor(port, topic.id, `https://libtmux.org${PREVIEW_PREFIX}`).matchAll(/https:\/\/libtmux\.org\/\S*[^\s.,)]/g)].map((m) => m[0])
     expect(urls.length).toBeGreaterThan(0)
     const dead = urls.filter((url) => !resolves(url))
     expect(dead, `not published: ${dead.join(', ')}`).toEqual([])
@@ -546,25 +550,13 @@ describe.skipIf(!SITE_BUILT)(`published prompt routes${SITE_BUILT ? '' : ` (${SK
     }
   })
 
-  /**
-   * Composed at the version the manifest records, not at a version this file
-   * picked. `build-site.sh` gives each port its own default version, so a
-   * hard-coded version here tests
-   * the suite's assumption rather than the build's output.
-   */
   it('publishes the same bytes the widget composes', () => {
-    const versions = new Map<string, string>(
-      manifest().prompts.map((p: { port: string; topic: string; version: string }) => [
-        `${p.port}/${p.topic}`,
-        p.version,
-      ]),
-    )
+    const listed = new Set(manifest().prompts.map((p: { port: string; topic: string }) => `${p.port}/${p.topic}`))
     for (const { port, topic } of PROMPT_PAIRS) {
       const key = `${port.slug}/${topic.id}`
-      const version = versions.get(key)
-      expect(version, `${key} is absent from prompts.json`).toBeTruthy()
+      expect(listed, `${key} is absent from prompts.json`).toContain(key)
       const file = readFileSync(published(textPath(port.slug, topic.id)), 'utf8')
-      expect(file, key).toBe(`${promptFor(port, topic.id, version, `https://libtmux.org/${SITE_PREFIX.replace(/\/$/, '')}`)}\n`)
+      expect(file, key).toBe(`${promptFor(port, topic.id, `https://libtmux.org${PREVIEW_PREFIX}`)}\n`)
     }
   })
 
@@ -575,13 +567,13 @@ describe.skipIf(!SITE_BUILT)(`published prompt routes${SITE_BUILT ? '' : ` (${SK
   })
 
   /**
-   * Prompts are a root-build concern. Every port+version build renders the same
-   * routes, so without the guard in prompt-routes.ts each of the fourteen trees
-   * carries its own copy under a prefix nothing links to.
+   * Prompts are a root-build concern. Every port build renders the same routes,
+   * so without the guard in prompt-routes.ts each port's tree carries its own
+   * copy under a prefix nothing links to.
    */
-  it('does not repeat itself under a port and version prefix', () => {
+  it('does not repeat itself under the prefix of a port', () => {
     const strays = PORTS
-      .map((port) => join(SITE_PREFIX, port.slug, 'latest', 'prompts'))
+      .map((port) => join(SITE_PREFIX, port.slug, 'prompts'))
       .filter((path) => existsSync(join(BUCKET_ROOT, path)))
     expect(strays, `prompts published under a port prefix: ${strays.join(', ')}`).toEqual([])
   })

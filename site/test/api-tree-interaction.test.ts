@@ -12,7 +12,7 @@ afterEach(async () => {
 })
 
 async function navigation(options: { json?: ApiTreeJson; base?: string; search?: boolean } = {}) {
-  const base = options.base ?? '/en/tmux/3.7c/reference/'
+  const base = options.base ?? '/tmux/3.7c/reference/'
   win = new Window({ url: `https://libtmux.org${base}entry/` })
   vi.stubGlobal('window', win)
   vi.stubGlobal('document', win.document)
@@ -94,7 +94,7 @@ it('restores cached expanded rows synchronously before the module or tree reques
   expect(tree.scrollTop).toBe(240)
   expect(tree.querySelector('[data-lazy="bucket:args"]')?.getAttribute('aria-expanded')).toBe('true')
   expect(tree.querySelector('[data-lazy="type:c:args_entry"]')?.getAttribute('aria-expanded')).toBe('true')
-  expect(tree.querySelector('a[href="/en/tmux/3.7c/reference/value/"]')?.textContent).toContain('value')
+  expect(tree.querySelector('a[href="/tmux/3.7c/reference/value/"]')?.textContent).toContain('value')
   expect(tree.querySelectorAll('[tabindex="0"]')).toHaveLength(1)
   // A restored mark is classed like a rendered one, so it centres the same way.
   const labels = [...tree.querySelectorAll<HTMLElement>('.api-nav__kind > .api-badge__label')]
@@ -113,7 +113,7 @@ it('preserves native Haskell kinds, readable descriptions and palette aliases th
     id: 'args', label: 'Declarations', slug: null, count: kinds.length, children: [],
     types: kinds.map(([name, kind]) => ({ id: name, name, slug: name.toLowerCase(), kind, m: 0 })),
   }] }
-  const n = await navigation({ base: '/en/haskell/latest/reference/', json })
+  const n = await navigation({ base: '/haskell/reference/', json })
   win.document.querySelector<HTMLElement>('.api-nav')!.dataset.version = '3:haskell-test'
   const markup = win.document.body.innerHTML
   const check = (tree: HTMLElement) => {
@@ -144,7 +144,7 @@ it('discards stale cached rows and treats cached labels as text', async () => {
   await navigation()
   const nav = win.document.querySelector<HTMLElement>('.api-nav')!
   nav.dataset.version = 'model-b'
-  const key = 'libtmux:api-tree:/en/tmux/3.7c/reference/'
+  const key = 'libtmux:api-tree:/tmux/3.7c/reference/'
   const value = { top: 0, branches: { 'bucket:args': true }, version: 'model-a',
     groups: { 'bucket:args': [{ label: ['<img src=x onerror=alert(1)>'], href: 'javascript:alert(1)' }] } }
   win.sessionStorage.setItem(key, JSON.stringify(value))
@@ -157,9 +157,9 @@ it('discards stale cached rows and treats cached labels as text', async () => {
   expect(nav.querySelector('img, [href^="javascript:"]')).toBeNull()
 })
 
-it('keeps dependency destinations in lazy branches and filtered search under a localized preview root', async () => {
-  const base = '/pr-138/ja/powershell/latest/reference/'
-  const dependencyBase = '/pr-138/ja/csharp/latest/reference/'
+it('keeps dependency destinations in lazy branches and filtered search under a preview root', async () => {
+  const base = '/pr-138/powershell/reference/'
+  const dependencyBase = '/pr-138/csharp/reference/'
   const json: ApiTreeJson = {
     port: 'powershell',
     buckets: [{ id: 'args', label: 'Server', count: 2, slug: 'libtmux-get-tmuxserver', children: [], types: [
@@ -196,7 +196,7 @@ it('builds a lazy branch once when the reader opens it during restoration', asyn
     await pending
     return originalFetch()
   })
-  win.sessionStorage.setItem('libtmux:api-tree:/en/tmux/3.7c/reference/', JSON.stringify({
+  win.sessionStorage.setItem('libtmux:api-tree:/tmux/3.7c/reference/', JSON.stringify({
     top: 240, branches: { 'bucket:args': true },
   }))
   n.initApiTree()
@@ -222,10 +222,10 @@ it('links contextual shortcuts without marking a second current declaration', as
       { id: 'LibTmux.sessions', name: 'sessions', slug: 'entry', kind: 'function', m: 0 },
     ] }],
   }
-  const n = await navigation({ json, base: '/en/julia/latest/reference/' })
+  const n = await navigation({ json, base: '/julia/reference/' })
   await n.key(n.bucket, 'ArrowRight')
   const [shortcut, canonical] = n.children(n.bucket)
-  expect(shortcut.getAttribute('href')).toBe('/en/julia/latest/reference/entry/')
+  expect(shortcut.getAttribute('href')).toBe('/julia/reference/entry/')
   expect(shortcut.hasAttribute('aria-current')).toBe(false)
   expect(canonical.getAttribute('aria-current')).toBe('page')
 })
@@ -248,7 +248,7 @@ it('does not restore a different reference tree and centers within the visible v
   const n = await navigation()
   n.tree.scrollTop = 240
   n.saveApiTreeState()
-  n.tree.closest('.api-nav')!.setAttribute('data-base', '/en/julia/latest/reference/')
+  n.tree.closest('.api-nav')!.setAttribute('data-base', '/julia/reference/')
   n.tree.innerHTML = '<li role="none"><a role="treeitem" class="api-nav__row" aria-current="page" href="/entry/">Entry</a></li>'
   Object.defineProperty(n.tree, 'clientHeight', { value: 600 })
   Object.defineProperty(win, 'innerHeight', { value: 500 })
@@ -287,13 +287,13 @@ it('opens nested member owners through two ancestors with the existing keyboard 
   expect(nested.getAttribute('aria-level')).toBe('3')
   expect(nested.getAttribute('aria-posinset')).toBe('1')
   expect(nested.getAttribute('aria-setsize')).toBe('4')
-  expect(nested.querySelector('a')?.getAttribute('href')).toBe('/en/tmux/3.7c/reference/entry/')
+  expect(nested.querySelector('a')?.getAttribute('href')).toBe('/tmux/3.7c/reference/entry/')
   expect(nested.querySelector('a')?.getAttribute('aria-current')).toBe('page')
   await n.key(nested, 'ArrowRight')
   const member = n.children(nested)[0]
   expect(member.textContent).toContain('rbe_left')
   expect(member.getAttribute('aria-level')).toBe('4')
-  expect(member.getAttribute('href')).toBe('/en/tmux/3.7c/reference/rbe-left/')
+  expect(member.getAttribute('href')).toBe('/tmux/3.7c/reference/rbe-left/')
   await n.key(nested, 'ArrowRight')
   expect(win.document.activeElement).toBe(member)
   await n.key(member, 'ArrowLeft')
@@ -304,7 +304,7 @@ it('opens nested member owners through two ancestors with the existing keyboard 
   expect(win.document.activeElement).toBe(n.children(owner)[1])
   await n.key(nested, 'ArrowRight')
   expect(nested.querySelectorAll(':scope > [role="group"]')).toHaveLength(1)
-  expect(n.fetch).toHaveBeenCalledExactlyOnceWith('/en/tmux/3.7c/reference/tree.json')
+  expect(n.fetch).toHaveBeenCalledExactlyOnceWith('/tmux/3.7c/reference/tree.json')
   expect(n.tree.querySelectorAll('[tabindex="0"]')).toHaveLength(1)
 })
 
@@ -315,7 +315,7 @@ it('keeps terminal, empty-owner and legacy members as ordered leaves', async () 
   await n.key(owner, 'ArrowRight')
   const leaves = n.children(owner).slice(1)
   expect(leaves.map((item) => item.getAttribute('href'))).toEqual([
-    '/en/tmux/3.7c/reference/value/', '/en/tmux/3.7c/reference/empty/', '/en/tmux/3.7c/reference/legacy/',
+    '/tmux/3.7c/reference/value/', '/tmux/3.7c/reference/empty/', '/tmux/3.7c/reference/legacy/',
   ])
   for (const leaf of leaves) {
     expect(leaf.tagName).toBe('A')
@@ -336,7 +336,7 @@ const tool = (name: string, kind = 'tool') => ({ id: `mcp.${kind}.${name}`, name
 const marks = (tree: HTMLElement) => [...tree.querySelectorAll('.api-nav__kind')]
 
 it('keeps the API tree\'s marks under a group of one kind', async () => {
-  const n = await navigation({ base: '/en/rs/latest/reference/', json: toolTree([tool('create_session'), tool('list_sessions')]) })
+  const n = await navigation({ base: '/rs/reference/', json: toolTree([tool('create_session'), tool('list_sessions')]) })
   await n.key(n.bucket, 'ArrowRight')
   expect(marks(n.tree)).toHaveLength(2)
   expect(n.children(n.bucket).map((row) => row.getAttribute('aria-description'))).toEqual(['tool', 'tool'])
@@ -344,7 +344,7 @@ it('keeps the API tree\'s marks under a group of one kind', async () => {
 
 it('marks every search result with its kind, whether or not the results share one', async () => {
   const json = toolTree([tool('create_session'), tool('list_sessions'), tool('session_prompt', 'prompt')])
-  const n = await navigation({ base: '/en/rs/latest/reference/', json, search: true })
+  const n = await navigation({ base: '/rs/reference/', json, search: true })
   const input = win.document.querySelector<HTMLInputElement>('input')!
   const results = win.document.querySelector<HTMLElement>('[data-api-search-results]')!
   input.value = 'list'
@@ -384,5 +384,5 @@ it('opens a lazy branch without its anonymous declarations, which search still f
   input.value = 'CLIENT_TERMINAL'
   input.dispatchEvent(new win.Event('input', { bubbles: true }))
   await vi.waitFor(() => expect(results.querySelectorAll('a')).toHaveLength(1))
-  expect(results.querySelector('a')?.getAttribute('href')).toBe('/en/tmux/3.7c/reference/client-terminal/')
+  expect(results.querySelector('a')?.getAttribute('href')).toBe('/tmux/3.7c/reference/client-terminal/')
 })

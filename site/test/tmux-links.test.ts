@@ -43,7 +43,7 @@ async function renderedJuliaSummary(id: string, overload?: number) {
   expect(symbol, id).toBeDefined()
   const text = (overload === undefined ? symbol.doc : symbol.signatures[overload]?.doc)?.summary
   expect(text, id).toBeTypeOf('string')
-  const index = new SymbolIndex(model.symbols, (entry) => `/en/julia/latest/reference/${entry.slug}/`, 'julia')
+  const index = new SymbolIndex(model.symbols, (entry) => `/julia/reference/${entry.slug}/`, 'julia')
   const win = new Window()
   windows.push(win)
   vi.stubGlobal('__tmuxDocLinker', linkTmuxDoc)
@@ -75,7 +75,7 @@ describe('contextual tmux command mentions', () => {
     const code = [...win.document.querySelectorAll('code.api-literal')].find((element) => element.textContent === label)
     expect(code, label).toBeDefined()
     for (const partial of partials) {
-      expect(code!.querySelector(`a[href="/en/julia/latest/reference/${partial}/"]`), `partial Julia reference in ${label}`).toBeNull()
+      expect(code!.querySelector(`a[href="/julia/reference/${partial}/"]`), `partial Julia reference in ${label}`).toBeNull()
     }
     expect(code!.querySelectorAll('a')).toHaveLength(0)
     const link = code!.closest('a')
@@ -155,9 +155,9 @@ describe('contextual tmux command mentions', () => {
   })
 
   it('keeps native command destinations under the real preview root rather than a library version', async () => {
-    vi.stubEnv('LIBTMUX_DOCS_PORT_ROOT', '/pr-123/en')
+    vi.stubEnv('LIBTMUX_DOCS_ROOT', '/pr-123')
     const links = await import('../src/lib/tmux-links')
     expect(links.tmuxCommandMentions('run-shell', { code: true, version: '3.2a' })[0]?.href)
-      .toBe('/pr-123/en/tmux/3.2a/manual/run-shell/')
+      .toBe('/pr-123/tmux/3.2a/manual/run-shell/')
   })
 })

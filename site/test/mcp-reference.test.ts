@@ -76,17 +76,17 @@ it('keeps different effects and unavailable tools out of the equivalents', () =>
 
 it('links only registered tool mentions in description prose', async () => {
   const description = 'Use capture_since after `capture_pane`. Keep `missing_tool` plain.\n\n[send_keys](https://example.com/) already has a link.\n\n```json\n{"name":"capture_pane"}\n```'
-  const html = await renderToolDescription(description, { port: 'py', version: 'v0.46.2', toolName: 'capture_since' })
-  expect(html).toContain('/py/v0.46.2/mcp/tools/capture_pane/"')
-  expect(html).not.toContain('/py/v0.46.2/mcp/tools/capture_since/"')
+  const html = await renderToolDescription(description, { port: 'py', version: 'pr-12', toolName: 'capture_since' })
+  expect(html).toContain('/pr-py-12/mcp/tools/capture_pane/"')
+  expect(html).not.toContain('/pr-py-12/mcp/tools/capture_since/"')
   expect(html).not.toContain('/mcp/tools/missing_tool/')
   expect(html).not.toContain('/mcp/tools/send_keys/')
-  expect(html.match(/\/py\/v0.46.2\/mcp\/tools\/capture_pane\/"/g)).toHaveLength(1)
+  expect(html.match(/\/pr-py-12\/mcp\/tools\/capture_pane\/"/g)).toHaveLength(1)
   expect(html).toContain('<span class="api-symbol-link__name"><code class="api-literal api-literal--link">capture_pane</code></span></a>')
   const dotnet = await renderToolDescription('Use capture_pane or `run_shell_command`.', { port: 'csharp', version: 'latest' })
-  expect(dotnet).toContain('/csharp/latest/mcp/tools/capture_pane/')
+  expect(dotnet).toContain('/csharp/mcp/tools/capture_pane/')
   expect(dotnet).toContain('<span class="api-symbol-link__name">capture_pane</span></a>')
-  expect(dotnet).toContain('/csharp/latest/mcp/tools/run_shell_command/')
+  expect(dotnet).toContain('/csharp/mcp/tools/run_shell_command/')
 })
 
 it.each(Object.keys(MCP_REFERENCE))('routes and indexes every advertised %s protocol object once', (port) => {
@@ -101,7 +101,7 @@ it.each(Object.keys(MCP_REFERENCE))('routes and indexes every advertised %s prot
   const objects = mcpObjects(port)
   expect(objects.map(({ kind, name }) => [kind, name])).toEqual(expected)
   expect(new Set(objects.map((object) => object.id)).size).toBe(expected.length)
-  const routes = mcpReferenceRoutes(port, {}, 'next')
+  const routes = mcpReferenceRoutes(port, 'pr-12')
   expect(routes.filter((route) => !route.itemSlug).map((route) => route.path)).toEqual(['mcp/tools', 'mcp/prompts', 'mcp/resources'])
   expect(routes).toHaveLength(expected.length + 3)
   const navigation = mcpNavigation(port)
@@ -109,7 +109,7 @@ it.each(Object.keys(MCP_REFERENCE))('routes and indexes every advertised %s prot
   expect(all.filter((row) => row.kind !== 'section').map((row) => row.id).sort()).toEqual(objects.map((row) => row.id).sort())
   for (const object of objects) {
     const route = routes.find((entry) => entry.path === object.path)!
-    expect(route, object.id).toMatchObject({ port, section: object.section, itemSlug: object.slug, version: 'next' })
+    expect(route, object.id).toMatchObject({ port, section: object.section, itemSlug: object.slug, version: 'pr-12' })
     expect(mcpObjectAt(port, route.section, route.itemSlug)).toBe(object)
     const result = searchApi(navigation.json, object.name, object.section).find((row) => row.id === object.id)!
     expect(result, object.id).toMatchObject({ name: object.name, kind: object.kind, category: object.section })
@@ -132,11 +132,9 @@ it('keeps resource URI identity distinct from display names and template identit
 it('does not invent protocol objects for ports without a captured contract', () => {
   for (const { slug: port } of PORTS.filter((entry) => !MCP_REFERENCE[entry.slug])) {
     expect(mcpObjects(port)).toEqual([])
-    expect(mcpReferenceRoutes(port, {}, 'latest')).toEqual([])
+    expect(mcpReferenceRoutes(port, 'latest')).toEqual([])
     expect(resolveMcpObject(port, 'mcp:tool:list_sessions')).toBeUndefined()
   }
-  const routes = mcpReferenceRoutes(undefined, { py: 'v0.46.2', ts: 'next' }, 'ignored')
-  expect(routes.find((route) => route.port === 'py' && route.section === 'prompts' && !route.itemSlug)?.path).toBe('py/v0.46.2/mcp/prompts')
-  expect(routes.find((route) => route.port === 'ts' && route.section === 'resources' && !route.itemSlug)?.path).toBe('ts/next/mcp/resources')
-  expect(new Set(routes.map((route) => route.path)).size).toBe(routes.length)
+  // The root build writes no port's pages.
+  expect(mcpReferenceRoutes(undefined, 'latest')).toEqual([])
 })

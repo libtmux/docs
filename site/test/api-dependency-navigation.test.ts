@@ -56,16 +56,16 @@ describe('PowerShell returned objects in the reference tree', () => {
   it('links every dependency type and member to a real canonical C# page', () => {
     const tree = referenceTree('powershell')
     for (const entry of searchApi(tree, '').filter((entry) => tree.hrefs?.[entry.id])) {
-      expect(apiTreeHref('/en/powershell/latest/reference/', entry, tree.hrefs), entry.id)
+      expect(apiTreeHref('/powershell/reference/', entry, tree.hrefs), entry.id)
         .toBe(referenceHref('csharp', entry.id))
       expect(tree.hrefs![entry.id]).toContain('/csharp/')
     }
     const member = searchApi(tree, 'Server.Sessions', 'members')[0]
-    expect(apiTreeHref('/en/powershell/latest/reference/', member, tree.hrefs))
-      .toContain('/csharp/latest/reference/libtmux-server-sessions/')
+    expect(apiTreeHref('/powershell/reference/', member, tree.hrefs))
+      .toContain('/csharp/reference/libtmux-server-sessions/')
     const command = searchApi(tree, 'Get-TmuxPane', 'members').find((entry) => entry.symbolName === 'Get-TmuxPane')!
-    expect(apiTreeHref('/en/powershell/latest/reference/', command, tree.hrefs))
-      .toBe('/en/powershell/latest/reference/libtmux-get-tmuxpane/')
+    expect(apiTreeHref('/powershell/reference/', command, tree.hrefs))
+      .toBe('/powershell/reference/libtmux-get-tmuxpane/')
   })
 
   it('keeps type and member filters accurate and includes only existing canonical members', () => {

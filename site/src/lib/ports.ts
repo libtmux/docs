@@ -1,9 +1,9 @@
 /** Port identities, source locations, renderers, and documentation URLs. */
 
 // build-site.sh imports this module with bare Node; local imports need `.ts`.
-import { withPortRoot } from './site-root.ts'
 import { LEAN_REVISION } from './lean-revisions.ts'
 import { COOLDOWN_SLOTS } from './cooldown.ts'
+import { withRoot } from './site-root.ts'
 import { parseTag, type TagGrammar } from './versions.ts'
 
 /**
@@ -271,7 +271,7 @@ export interface ClientModes {
 }
 
 export interface Port {
-  /** URL segment under the site root, e.g. `py` in /py/latest/. */
+  /** URL segment under the site root, e.g. `py` in /py/. */
   slug: string
   /** Artwork palette and compact navigation label. */
   logoLanguage: string
@@ -308,8 +308,6 @@ export interface Port {
   checkout: string
   /** Where the docs-branch worktree lives. Tilde-relative. */
   worktree: string
-  /** Whether this port has a documentation tree for each supported version. */
-  versionedDocs: boolean
   /** Command that loads a workspace file. */
   workspaceCli?: string
   /** The command a source checkout runs when `workspaceCli` starts a launcher such as `mise`, which is not the program. */
@@ -354,14 +352,12 @@ export interface Port {
   renderer: Renderer
   /**
    * Whether this port's own documentation pipeline publishes
-   * `<slug>/<version>/api/`. This repository assembles that tree to measure
+   * `<slug>/api/`. This repository assembles that tree to measure
    * style parity against and must never publish it or anything over it. Every
    * other port answers that path with a redirect to the reference this site
    * renders, which it does publish.
    */
   publishesOwnApi?: boolean
-  /** Whether the port publisher owns the complete version subtree. */
-  publishesOwnTree?: boolean
   /** An ecosystem-hosted reference offered alongside the reference on this site. */
   ecosystemHost?: EcosystemHost
   /**
@@ -490,11 +486,9 @@ const CORE_PORTS: readonly Port[] = [
     docsDispatch: { workflow: 'docs.yml', ref: 'docs-site-deploy' },
     checkout: '~/work/python/libtmux',
     worktree: '~/work/python/libtmux-python-docs',
-    versionedDocs: true,
     tagGrammar: 'pep440',
     renderer: 'sphinx',
     publishesOwnApi: true,
-    publishesOwnTree: true,
     generator: 'Sphinx + sphinx-gp-theme',
     installs: [
       {
@@ -586,10 +580,8 @@ const CORE_PORTS: readonly Port[] = [
     docsDispatch: { workflow: 'docs.yml' },
     checkout: '~/work/libtmux/libtmux-ruby',
     worktree: '~/work/libtmux/libtmux-ruby-docs',
-    versionedDocs: true,
     tagGrammar: 'rubygems',
     renderer: 'astro',
-    publishesOwnTree: true,
     generator: 'public inventory + YARD JSON + RBS',
     installs: [
       { label: 'gem', target: 'Terminal', lang: 'console', code: 'gem install libtmux' },
@@ -619,10 +611,8 @@ const CORE_PORTS: readonly Port[] = [
     docsDispatch: { workflow: 'docs.yml' },
     checkout: '~/work/libtmux/libtmux-lua',
     worktree: '~/work/libtmux/libtmux-lua-docs',
-    versionedDocs: true,
     tagGrammar: 'luarocks',
     renderer: 'astro',
-    publishesOwnTree: true,
     generator: 'LuaLS JSON',
     installs: [
       {
@@ -672,10 +662,8 @@ const CORE_PORTS: readonly Port[] = [
     checkout: '~/work/libtmux/libtmux-powershell',
     worktree: '~/work/libtmux/libtmux-powershell-docs-site',
     source: { path: 'src/LibTmux.PowerShell', ref: 'master' },
-    versionedDocs: true,
     tagGrammar: 'semver',
     renderer: 'astro',
-    publishesOwnTree: true,
     generator: 'PowerShell command metadata, manifests, PlatyPS and C# source',
     productAvailability: { mcp: 'excluded' },
     productDescriptions: { workspace: 'Read, validate, plan and load workspace files with the LibTmux.Workspace cmdlets.' },
@@ -718,10 +706,8 @@ const CORE_PORTS: readonly Port[] = [
     checkout: '~/work/libtmux/libtmux-julia',
     worktree: '~/work/libtmux/libtmux-julia-docs-site',
     source: { path: 'src', ref: 'master' },
-    versionedDocs: true,
     tagGrammar: 'semver',
     renderer: 'astro',
-    publishesOwnTree: true,
     generator: 'Julia syntax, native methods and documentation',
     workspaceCli: 'libtmux-workspace load',
     workspaceCliAvailability: 'local',
@@ -765,10 +751,8 @@ const CORE_PORTS: readonly Port[] = [
     checkout: '~/work/libtmux/libtmux-erlang',
     worktree: '~/work/libtmux/libtmux-erlang-docs-site',
     source: { path: 'apps/libtmux_erlang', ref: 'master' },
-    versionedDocs: true,
     tagGrammar: 'semver',
     renderer: 'astro',
-    publishesOwnTree: true,
     generator: 'OTP documentation chunks and native typespecs',
     installs: [
       { label: 'Rebar3 (Hex)', target: 'rebar.config', filename: 'rebar.config', lang: 'erlang',
@@ -799,10 +783,8 @@ const CORE_PORTS: readonly Port[] = [
     checkout: '~/work/libtmux/libtmux-elixir',
     worktree: '~/work/libtmux/libtmux-elixir-docs-site',
     source: { path: 'lib', ref: 'main' },
-    versionedDocs: true,
     tagGrammar: 'semver',
     renderer: 'astro',
-    publishesOwnTree: true,
     // HexDocs publishes ExDoc output with every Hex release. This site renders
     // the same documentation from the compiled package, and links to it.
     ecosystemHost: {
@@ -847,11 +829,9 @@ const CORE_PORTS: readonly Port[] = [
     checkout: '~/work/libtmux/libtmux-haskell',
     worktree: '~/work/libtmux/libtmux-haskell-docs',
     docsDispatch: { workflow: 'docs.yml', ref: 'master' },
-    versionedDocs: true,
     tagGrammar: 'cabal',
     renderer: 'astro',
     generator: 'Configured Haddock public interfaces',
-    publishesOwnTree: true,
     productAvailability: { workspace: 'excluded', mcp: 'excluded' },
     packages: [{ id: 'core', name: 'libtmux-haskell', source: { path: 'src', ref: 'master' }, require: 'LibTmux' }],
     installs: [{
@@ -881,12 +861,10 @@ const CORE_PORTS: readonly Port[] = [
     checkout: '~/work/libtmux/libtmux-lean',
     worktree: '~/work/libtmux/libtmux-lean-docs',
     docsDispatch: { workflow: 'docs.yml', ref: 'master' },
-    versionedDocs: true,
     tagGrammar: 'semver',
     renderer: 'astro',
     referenceKind: 'model',
     generator: 'Lean compiler declarations, docstrings and source ranges',
-    publishesOwnTree: true,
     productAvailability: { workspace: 'excluded', mcp: 'excluded' },
     packages: [{ id: 'core', name: 'libtmux', source: { path: 'Tmux', ref: LEAN_REVISION }, require: 'Tmux' }],
     installRevision: LEAN_REVISION,
@@ -912,10 +890,8 @@ const CORE_PORTS: readonly Port[] = [
     checkout: '~/work/libtmux/libtmux-lisp',
     worktree: '~/work/libtmux/libtmux-lisp-docs-site',
     source: { path: 'src', ref: 'master' },
-    versionedDocs: true,
     tagGrammar: 'semver',
     renderer: 'astro',
-    publishesOwnTree: true,
     generator: 'SBCL package introspection, docstrings and CLOS metadata',
     workspaceCli: 'mise exec -- sbcl --script tools/workspace-cli.lisp',
     workspaceCliRun: 'sbcl --script tools/workspace-cli.lisp',
@@ -1057,8 +1033,6 @@ const CORE_PORTS: readonly Port[] = [
     docsDispatch: { workflow: 'docs.yml' },
     checkout: '~/work/libtmux/libtmux-ts',
     worktree: '~/work/libtmux/libtmux-ts-docs',
-    versionedDocs: true,
-    publishesOwnTree: true,
     tagGrammar: 'semver',
     renderer: 'astro',
     generator: '@microsoft/api-extractor JSON',
@@ -1137,11 +1111,9 @@ const CORE_PORTS: readonly Port[] = [
     docsDispatch: { workflow: 'docs.yml' },
     checkout: '~/work/libtmux/libtmux-rs',
     worktree: '~/work/libtmux/libtmux-rs-docs',
-    versionedDocs: true,
     tagGrammar: 'semver',
     tagPrefix: 'libtmux@',
     renderer: 'astro',
-    publishesOwnTree: true,
     ecosystemHost: {
       name: 'docs.rs',
       url: 'https://docs.rs/libtmux',
@@ -1226,8 +1198,6 @@ const CORE_PORTS: readonly Port[] = [
     docsDispatch: { workflow: 'docs.yml' },
     checkout: '~/work/libtmux/libtmux-go',
     worktree: '~/work/libtmux/libtmux-go-docs',
-    versionedDocs: true,
-    publishesOwnTree: true,
     tagGrammar: 'semver',
     renderer: 'astro',
     ecosystemHost: {
@@ -1281,8 +1251,6 @@ const CORE_PORTS: readonly Port[] = [
     docsDispatch: { workflow: 'docs.yml', language: 'java' },
     checkout: '~/work/libtmux/libtmux-java',
     worktree: '~/work/libtmux/libtmux-java-docs',
-    versionedDocs: true,
-    publishesOwnTree: true,
     tagGrammar: 'semver',
     renderer: 'astro',
     ecosystemHost: {
@@ -1352,8 +1320,6 @@ const CORE_PORTS: readonly Port[] = [
     docsDispatch: { workflow: 'docs.yml', language: 'csharp' },
     checkout: '~/work/libtmux/libtmux-dotnet',
     worktree: '~/work/libtmux/libtmux-dotnet-docs',
-    versionedDocs: true,
-    publishesOwnTree: true,
     tagGrammar: 'semver',
     renderer: 'astro',
     generator: 'docfx metadata (--outputFormat markdown)',
@@ -1425,8 +1391,6 @@ const CORE_PORTS: readonly Port[] = [
     docsDispatch: { workflow: 'docs.yml' },
     checkout: '~/work/libtmux/libtmux-cxx',
     worktree: '~/work/libtmux/libtmux-cxx-docs',
-    versionedDocs: true,
-    publishesOwnTree: true,
     tagGrammar: 'semver',
     renderer: 'sphinx',
     generator: 'Doxygen XML to Breathe to Sphinx',
@@ -1506,8 +1470,6 @@ target_link_libraries(your_target PRIVATE libtmux::libtmux)`,
     docsDispatch: { workflow: 'docs.yml' },
     checkout: '~/work/libtmux/libtmux-swift',
     worktree: '~/work/libtmux/libtmux-swift-docs',
-    versionedDocs: true,
-    publishesOwnTree: true,
     tagGrammar: 'semver',
     renderer: 'native-skinned',
     generator: 'DocC (swift-docc-plugin)',
@@ -1553,8 +1515,7 @@ target_link_libraries(your_target PRIVATE libtmux::libtmux)`,
     name: 'OCaml', language: 'OCaml', packageName: 'libtmux',
     repo: 'libtmux/libtmux-ocaml', checkout: '~/work/libtmux/libtmux-ocaml',
     worktree: '~/work/libtmux/libtmux-ocaml-docs-site',
-    source: { path: 'lib', ref: 'master' }, versionedDocs: true, tagGrammar: 'semver',
-    publishesOwnTree: true,
+    source: { path: 'lib', ref: 'master' }, tagGrammar: 'semver',
     docsDispatch: { workflow: 'docs.yml' },
     renderer: 'astro', generator: 'OCaml typed interfaces and odoc comments', referenceKind: 'model',
     workspaceCli: 'tmux-workspace apply', workspaceCliAvailability: 'local',
@@ -1578,9 +1539,9 @@ target_link_libraries(your_target PRIVATE libtmux::libtmux)`,
     name: 'Perl', language: 'Perl', packageName: 'LibTmux',
     repo: 'libtmux/libtmux-perl', checkout: '~/work/libtmux/libtmux-perl',
     worktree: '~/work/libtmux/libtmux-perl-docs-site',
-    source: { path: 'packages/core', ref: 'master' }, versionedDocs: true,
+    source: { path: 'packages/core', ref: 'master' },
     docsDispatch: { workflow: 'docs.yml' },
-    tagGrammar: 'semver', publishesOwnTree: true,
+    tagGrammar: 'semver',
     // MetaCPAN renders the POD shipped in each release. This site renders the same documentation and links to it.
     ecosystemHost: {
       name: 'MetaCPAN POD',
@@ -1632,9 +1593,9 @@ target_link_libraries(your_target PRIVATE libtmux::libtmux)`,
     name: 'Raku', language: 'Raku', packageName: 'LibTmux',
     repo: 'libtmux/libtmux-raku', checkout: '~/work/libtmux/libtmux-raku',
     worktree: '~/work/libtmux/libtmux-raku-docs-site',
-    source: { path: 'lib', ref: 'master' }, versionedDocs: true,
+    source: { path: 'lib', ref: 'master' },
     docsDispatch: { workflow: 'docs.yml' },
-    tagGrammar: 'semver', publishesOwnTree: true,
+    tagGrammar: 'semver',
     renderer: 'astro', generator: 'Rakudo RakuAST and native RakuDoc', referenceKind: 'model',
     productAvailability: { workspace: 'excluded', mcp: 'excluded' },
     registry: { name: 'Raku Land', url: 'https://raku.land/zef:libtmux/LibTmux', icon: 'raku-land' },
@@ -1657,7 +1618,7 @@ target_link_libraries(your_target PRIVATE libtmux::libtmux)`,
 
 ] as const
 
-type WrapperLibrary = Omit<Port, 'repo' | 'checkout' | 'worktree' | 'tagGrammar' | 'tagPrefix' | 'versionedDocs' | 'renderer' | 'generator'> & {
+type WrapperLibrary = Omit<Port, 'repo' | 'checkout' | 'worktree' | 'tagGrammar' | 'tagPrefix' | 'renderer' | 'generator'> & {
   parentLibrary: { slug: string; runtime: string }
   worktree?: string
 }
@@ -1750,8 +1711,7 @@ export const PORTS: readonly Port[] = CORE_PORTS.flatMap((parent) => [
     repo: parent.repo, checkout: parent.checkout, worktree: parent.worktree,
     docsDispatch: parent.docsDispatch && { ...parent.docsDispatch, language: library.slug },
     tagGrammar: parent.tagGrammar, tagPrefix: parent.tagPrefix,
-    versionedDocs: parent.versionedDocs, renderer: 'astro', generator: '', referenceKind: 'model',
-    publishesOwnTree: true,
+    renderer: 'astro', generator: '', referenceKind: 'model',
     ...library,
   })),
 ])
@@ -1859,8 +1819,8 @@ function productSource(port: Port, source: PortPackage['source'], version: strin
 /**
  * The source, package and API destinations for a port, product or project.
  *
- * Every URL is external and carries no locale or preview prefix, so it is the
- * same from `/en/`, `/ja/` and `/pr-42/`. Registry and API URLs name the
+ * Every URL is external and carries no preview prefix, so it is the
+ * same from `/` and `/pr-42/`. Registry and API URLs name the
  * package's page, not a release: the version this site documents is not
  * evidence that a package of that version exists.
  */
@@ -2024,23 +1984,33 @@ export function productApiPath(product: DocProduct): string {
   return referenceSegment(product)
 }
 
-/** Ports that get a per-version documentation tree. */
-export const VERSIONED_PORTS = PORTS.filter((p) => p.versionedDocs)
-
 /** Ports whose language has a canonical reference of its own, too. */
 export const ECOSYSTEM_PORTS = PORTS.filter((p) => p.ecosystemHost)
 
 /**
  * URL of the reference extracted and rendered by this site.
  *
- * Versioned like every other page under a port, because it documents one
- * release of one package: `/go/latest/reference/` is the Go core library's
+ * Under the port like every other page of it: `/go/reference/` is the Go core library's
  * API, and its Workspace Manager and MCP server answer beside it rather than
  * inside it.
  */
 export function referenceUrl(port: Port, version: string, product: DocProduct | 'core' = 'core'): string {
   return portPageUrl(port, version, referenceSegment(product))
 }
+
+/** A port's folder: `go/` in the published site, or `pr-go-12/` for a pull request's preview of it. */
+export function portTree(slug: string, version: string): string {
+  const preview = /^pr-(\d+)$/.exec(version)
+  return preview ? `pr-${slug}-${preview[1]}/` : `${slug}/`
+}
+
+/** A page's path inside its port's folder, or undefined for a path outside it. */
+export function pathInPort(slug: string, pathname: string): string | undefined {
+  return new RegExp(`/(?:${slug}|pr-${slug}-\\d+)/(.*?)/?$`).exec(pathname)?.[1]
+}
+
+/** Matches a port's folder in an address, published (`go`) or previewed (`pr-go-12`). Its one group is the port. */
+export const PORT_TREE = `(?:pr-)?(${PORTS.map((port) => port.slug).join('|')})(?:-\\d+)?`
 
 /** URL of a prose page within a port and version; callers check availability. */
 export function portPageUrl(port: Port, version: string, pagePath = ''): string {
@@ -2050,8 +2020,7 @@ export function portPageUrl(port: Port, version: string, pagePath = ''): string 
   if (rest === 'api' || rest.startsWith('api/')) return referenceUrl(port, version)
 
   const tail = rest ? `${rest}/` : ''
-  if (!port.versionedDocs) return withPortRoot(`/${port.slug}/${tail}`)
-  return withPortRoot(`/${port.slug}/${version}/${tail}`)
+  return withRoot(`/${portTree(port.slug, version)}${tail}`)
 }
 
 /** Whether the port publishes a unified reference. */
@@ -2061,7 +2030,7 @@ export function hasReference(_port: Port): boolean {
 
 /** Landing page for a port and version. */
 export function portHomeUrl(port: Port, version: string): string {
-  return withPortRoot(port.versionedDocs ? `/${port.slug}/${version}/` : `/${port.slug}/`)
+  return withRoot(`/${portTree(port.slug, version)}`)
 }
 
 /**

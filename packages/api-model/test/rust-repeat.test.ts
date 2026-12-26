@@ -9,7 +9,7 @@ const dirs: string[] = []
 afterEach(() => { for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true }) })
 const temp = () => { const root = mkdtempSync(join(tmpdir(), 'rust-repeat-test-')); dirs.push(root); return root }
 const write = (path: string, bytes: string) => { mkdirSync(dirname(path), { recursive: true }); writeFileSync(path, bytes) }
-const inputs = () => ({ schema: 1, port: 'rs', locale: 'en', version: 'latest',
+const inputs = () => ({ schema: 1, port: 'rs', version: 'latest',
   docs: { repository: 'libtmux/docs', sha: 'b'.repeat(40), dirty: false },
   sources: [{ product: 'core', repository: 'libtmux/libtmux-rs', sha: 'a'.repeat(40), dirty: false }] })
 
@@ -87,12 +87,12 @@ describe('Rust clean repeat render', () => {
     const build = join(docsRoot, 'scripts/build-site.sh')
     write(build, `#!${process.execPath}
 const assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
-assert.deepEqual(process.argv.slice(2), ['--ports','rs','--versions','latest','--skip-refs','--skip-pagefind']);
+assert.deepEqual(process.argv.slice(2), ['--ports','rs','--skip-refs','--skip-pagefind']);
 assert(!fs.existsSync('_site')); assert(fs.existsSync('node_modules'));
 const input=JSON.parse(fs.readFileSync(process.env.LIBTMUX_DOCS_INPUT_SNAPSHOT));
 fs.appendFileSync(process.env.REPEAT_TRACE, JSON.stringify({build:process.cwd(), source:process.env.PORT_CHECKOUT, target:process.env.CARGO_TARGET_DIR})+'\\n');
 for (const [file,bytes] of [['index.html','<h1>Rust</h1>'],['reference/tree.json','{}'],['llms.txt','Rust'],['llms-full.txt','Rust full'],['build-provenance.json',JSON.stringify(input)]]) {
-const target=path.join('_site/en/rs/latest',file);fs.mkdirSync(path.dirname(target),{recursive:true});fs.writeFileSync(target,bytes);}
+const target=path.join('_site/rs',file);fs.mkdirSync(path.dirname(target),{recursive:true});fs.writeFileSync(target,bytes);}
 `)
     execFileSync('chmod', ['+x', build])
     const docs = commit(docsRoot)
@@ -112,9 +112,9 @@ else {require('node:assert/strict').deepEqual(process.argv.slice(2),['install','
       LIBTMUX_DOCS_PORT: 'rs', LIBTMUX_DOCS_VERSION: 'latest', LIBTMUX_DOCS_SOURCE_REF: source,
       LIBTMUX_DOCS_SOURCE_SHA: source, LIBTMUX_DOCS_INPUT_SNAPSHOT: inputSnapshot, PORT_CHECKOUT: sourceRoot }
     execFileSync('pnpm', ['install', '--frozen-lockfile'], { cwd: docsRoot, env })
-    execFileSync(build, ['--ports', 'rs', '--versions', 'latest', '--skip-refs', '--skip-pagefind'], { cwd: docsRoot, env })
+    execFileSync(build, ['--ports', 'rs', '--skip-refs', '--skip-pagefind'], { cwd: docsRoot, env })
     const output = join(root, 'proof')
-    const result = repeatNativeRustBuild({ docsRoot, sourceRoot, renderedRoot: join(docsRoot, '_site/en/rs/latest'), inputSnapshot, output, env })
+    const result = repeatNativeRustBuild({ docsRoot, sourceRoot, renderedRoot: join(docsRoot, '_site/rs'), inputSnapshot, output, env })
     expect(result.passed).toBe(true)
     expect(result.docsRevision).toBe(docs)
     expect(existsSync(join(output, 'repeat.json'))).toBe(true)

@@ -1,5 +1,5 @@
+import { SITE_ROOT } from '../../../lib/site-root'
 import type { APIRoute } from 'astro'
-import { DEFAULT_LOCALE, localeRoot } from '../../../i18n/locales'
 import { composeFromParts, sharedParts, type PromptContext } from '../../../lib/prompts'
 import { promptPartsFor } from '../../../lib/registry'
 import { buildsPrompts, PROMPT_PAIRS } from '../../../lib/prompt-routes'
@@ -21,33 +21,23 @@ import type { Port } from '../../../lib/ports'
 interface Props {
   port: Port
   topicId: string
-  version: string
 }
 
 export function getStaticPaths() {
   if (!buildsPrompts()) return []
-  let defaults: Record<string, string> = {}
-  try {
-    defaults = JSON.parse(process.env.LIBTMUX_DOCS_PORT_DEFAULTS || '{}')
-  } catch {
-    // Local builds default to latest.
-  }
   return PROMPT_PAIRS.map(({ port, topic }) => ({
     params: { port: port.slug, topic: topic.id },
     props: {
       port,
       topicId: topic.id,
-      // The port's own default, not one value for all eight: their defaults
-      // differ, and a release tag is the entry that may be absent.
-      version: defaults[port.slug] ?? process.env.LIBTMUX_DOCS_DEFAULT_VERSION ?? 'latest',
     } satisfies Props,
   }))
 }
 
 export const GET: APIRoute = ({ props, site }) => {
-  const { port, topicId, version } = props as Props
+  const { port, topicId } = props as Props
   const origin = (site?.origin ?? 'https://libtmux.org').replace(/\/$/, '')
-  const ctx: PromptContext = { docsBase: `${origin}${localeRoot(DEFAULT_LOCALE).replace(/\/$/, '')}`, version }
+  const ctx: PromptContext = { docsBase: `${origin}${SITE_ROOT}` }
   const text = composeFromParts(sharedParts(ctx), promptPartsFor(port, ctx), topicId)
   return new Response(`${text}\n`, {
     headers: { 'content-type': 'text/plain; charset=utf-8' },

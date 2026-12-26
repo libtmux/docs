@@ -1,17 +1,15 @@
 import type { APIRoute } from 'astro'
 import { moduleOf, qualifiedNameOf } from '@libtmux/api-model/reference'
 import { getCollection, render } from 'astro:content'
-import { DEFAULT_LOCALE, localeRoot } from '../i18n/locales.ts'
-import { buildLocale, localeOf } from '../i18n/resolve.ts'
 import { API_MODELS, PORT_NAME, pageSlug } from '../lib/api-models.ts'
-import { DOC_PRODUCTS, hasReference, PORTS, PORT_BY_SLUG, portPageUrl, productApiPath, productAvailable, productIsConcept, productInDevelopment, referenceUrl, CONCEPT_DESCRIPTIONS, type DocProduct } from '../lib/ports.ts'
-import { PORT_ROOT } from '../lib/site-root.ts'
+import { portTree, DOC_PRODUCTS, hasReference, PORTS, PORT_BY_SLUG, portPageUrl, productApiPath, productAvailable, productIsConcept, productInDevelopment, referenceUrl, CONCEPT_DESCRIPTIONS, type DocProduct } from '../lib/ports.ts'
+import { SITE_ROOT } from '../lib/site-root.ts'
 import { docsRoutePath } from '../lib/docs-paths.ts'
 import { docsEntriesAvailable } from '../lib/page-port-links.ts'
 import { isIndexSource, markdownPath } from '../lib/markdown-twins.ts'
-import { agentTitle, localeProse } from '../lib/llms.ts'
+import { agentTitle } from '../lib/llms.ts'
 import { documentationAreas } from '../lib/port-documentation.ts'
-import { buildTarget } from '../lib/versions.ts'
+import { linkedVersionFor } from '../lib/versions.ts'
 import { tmuxReferenceContext, tmuxReferenceUrl } from '../lib/tmux-reference'
 import { buildsTmuxDocumentation, TMUX_VERSIONS } from '../lib/tmux-manual-data'
 import { catalogKindForSegment, tmuxCatalogDescription, tmuxCatalogPageTitle, tmuxCatalogRoutes, tmuxCatalogUrl } from '../lib/tmux-catalog'
@@ -35,48 +33,31 @@ import { glossaryPages } from '../lib/api-glossary-routes.ts'
  * `markdownUrl` is the twin the page itself names, placed by
  * `lib/markdown-twins.ts`. Ours are written from resolved content; gp-sphinx's
  * copy source, so an autodoc page's twin is the unresolved directive
- * (`10-llms-and-agents.md`). A translation build lists the default locale's
- * pages at its own URLs. Each is a translation with its own twin or a
- * placeholder that names the English one.
+ * (`10-llms-and-agents.md`).
  */
 export const GET: APIRoute = async ({ site }) => {
   const origin = (site?.origin ?? 'https://libtmux.org').replace(/\/$/, '')
   const base = import.meta.env.BASE_URL
-  // Where the reference and its inventories actually live. PORT_ROOT has no
+  // Where the reference and its inventories actually live. SITE_ROOT has no
   // trailing slash; every use below joins a path that has no leading one.
-  const refBase = `${PORT_ROOT}/`
+  const refBase = `${SITE_ROOT}/`
   const port = process.env.LIBTMUX_DOCS_PORT
   const visiblePorts = PORTS.filter((entry) => !port || entry.slug === port)
-  const locale = buildLocale()
-  const defaults: Record<string, string> = JSON.parse(process.env.LIBTMUX_DOCS_PORT_DEFAULTS || '{}')
-  const versionFor = (slug: string) => slug === port ? buildTarget(process.env).version : (defaults[slug] ?? 'latest')
+  const versionFor = (slug: string) => linkedVersionFor(slug)
 
-  const entries = docsEntriesAvailable(await getCollection(
-    'docs',
-    (entry) => localeOf(entry.id) === DEFAULT_LOCALE
-      && (locale === DEFAULT_LOCALE || Boolean(port) || !entry.data.port),
-  ), port)
-  // What this build serves at each route: a translation where it has one, and
-  // the default locale's page where a placeholder stands in for it.
-  const translations = new Map(locale === DEFAULT_LOCALE ? []
-    : localeProse(await getCollection('docs'), locale, port, defaults)
-      .map(({ entry, route }) => [route, entry] as const))
+  const entries = docsEntriesAvailable(await getCollection('docs'), port)
 
   const pages = []
   for (const entry of entries) {
-    const path = docsRoutePath(entry, port, defaults)
+    const path = docsRoutePath(entry, port)
     const route = `${path}/`
-    // A translated page is described in its own language, so an agent reading
-    // the Japanese manifest is not handed English titles for Japanese pages.
-    const served = translations.get(path) ?? entry
-    const { headings } = await render(served)
-    const twinBase = locale === DEFAULT_LOCALE || translations.has(path) ? base : localeRoot(DEFAULT_LOCALE)
+    const { headings } = await render(entry)
     pages.push({
-      title: agentTitle(served.data),
-      description: served.data.description ?? '',
-      section: served.data.sidebar?.group ?? 'Documentation',
+      title: agentTitle(entry.data),
+      description: entry.data.description ?? '',
+      section: entry.data.sidebar?.group ?? 'Documentation',
       url: `${origin}${entry.data.product && !port ? refBase : base}${route}`,
-      markdownUrl: `${origin}${markdownPath(`${entry.data.product && !port ? refBase : twinBase}${route}`, isIndexSource(served.filePath))}`,
+      markdownUrl: `${origin}${markdownPath(`${entry.data.product && !port ? refBase : base}${route}`, isIndexSource(entry.filePath))}`,
       ...(entry.data.equivalence ? { equivalence: entry.data.equivalence } : {}),
       headings: headings.map((h) => ({ id: h.slug, level: h.depth, text: h.text })),
     })
@@ -100,14 +81,11 @@ export const GET: APIRoute = async ({ site }) => {
     if (port && slug !== port) continue
     const sections = referenceIndexSections(slug)
     const declarations = sections.flatMap((section) => [...section.types, ...section.free])
-    const referencePath = `${refBase}${slug}/${versionFor(slug)}/reference/`
+    const referencePath = `${refBase}${portTree(slug, versionFor(slug))}reference/`
     pages.push({
       title: 'API reference',
       description: `${declarations.length} declarations in the ${PORT_NAME[slug] ?? slug} reference index. The symbol index also includes their members.`,
       section: 'API reference',
-      // refBase, not base: the reference is generated in the default locale
-      // only, so a Japanese manifest advertising a locale-prefixed reference
-      // names pages nothing builds.
       url: `${origin}${referencePath}`,
       markdownUrl: `${origin}${referencePath}index.md`,
       symbolIndexUrl: `${origin}${referencePath}tree.json`,
@@ -170,9 +148,9 @@ export const GET: APIRoute = async ({ site }) => {
       // Not in gp-sphinx's schema. Additive rather than a rename, so a reader
       // of the original shape is unaffected, and it is the entry point that
       // matters most for an agent that already speaks Sphinx.
-      inventory: port ? `${refBase}${port}/${versionFor(port)}/objects.inv` : `${refBase}objects-full.inv`,
+      inventory: port ? `${refBase}${portTree(port, versionFor(port))}objects.inv` : `${refBase}objects-full.inv`,
       inventoryFull: `${refBase}objects-full.inv`,
-      targets: port ? `${refBase}${port}/${versionFor(port)}/targets.json` : `${refBase}targets.json`,
+      targets: port ? `${refBase}${portTree(port, versionFor(port))}targets.json` : `${refBase}targets.json`,
     },
     ports: visiblePorts.map((p) => ({
       slug: p.slug,
@@ -199,7 +177,7 @@ export const GET: APIRoute = async ({ site }) => {
         ? {
             symbols: API_MODELS[p.slug].symbols.length,
             extractor: API_MODELS[p.slug].extractor,
-            inventory: `${refBase}${p.slug}/${versionFor(p.slug)}/objects.inv`,
+            inventory: `${refBase}${portTree(p.slug, versionFor(p.slug))}objects.inv`,
           }
         : null,
       documentation: documentationAreas(p.slug).map((area) => ({

@@ -18,9 +18,8 @@ vi.setConfig({ testTimeout: 60_000 })
 const SOURCE = { repo: 'libtmux/docs', ref: 'main', path: 'site/src/pages/index.astro' }
 
 const env = () => {
-  vi.stubEnv('LIBTMUX_DOCS_BASE', '/en/')
+  vi.stubEnv('LIBTMUX_DOCS_BASE', '/')
   vi.stubEnv('LIBTMUX_DOCS_PORT', '')
-  vi.stubEnv('LIBTMUX_DOCS_LOCALE', 'en')
 }
 
 describe('the filters of a page through the real layout', () => {
@@ -30,20 +29,20 @@ describe('the filters of a page through the real layout', () => {
     env()
     const layout = await loadAstroTemplate('layouts/BaseLayout.astro')
     const page = async (path: string, props: Record<string, unknown>, body: string) => ({
-      url: `/en/${path}/`,
+      url: `/${path}/`,
       html: await renderAstroTemplate(layout, {
-        url: `https://libtmux.org/en/${path}/`,
+        url: `https://libtmux.org/${path}/`,
         props: { title: path, pageSource: SOURCE, ...props },
         slots: { default: `<main><h1>${path}</h1><p>${body}</p></main>` },
       }),
     })
     index = await buildIndex([
-      await page('go/latest/guides/capturing-output', { pagePath: 'guides/capturing-output', portSlug: 'go' }, 'Read the lines of a pane with capture.'),
-      await page('go/latest/reference/tmux-pane-capture', { pagePath: 'reference/tmux-pane-capture', portSlug: 'go' }, 'Capture reads a pane.'),
-      await page('go/latest/examples/capture-pane-output', { pagePath: 'examples/capture-pane-output', portSlug: 'go' }, 'A runnable capture.'),
+      await page('go/guides/capturing-output', { pagePath: 'guides/capturing-output', portSlug: 'go' }, 'Read the lines of a pane with capture.'),
+      await page('go/reference/tmux-pane-capture', { pagePath: 'reference/tmux-pane-capture', portSlug: 'go' }, 'Capture reads a pane.'),
+      await page('go/examples/capture-pane-output', { pagePath: 'examples/capture-pane-output', portSlug: 'go' }, 'A runnable capture.'),
       await page('tmux/latest/manual/new-session', { pagePath: 'tmux/latest/manual/new-session' }, 'Create a session, then capture its panes.'),
       // Pages that fit none of the site's seven sections, which the facet once listed by their folder (record 0075).
-      await page('go/latest/core/programs', { pagePath: 'core/programs', portSlug: 'go' }, 'Programs for the core library.'),
+      await page('go/core/programs', { pagePath: 'core/programs', portSlug: 'go' }, 'Programs for the core library.'),
       await page('search', { pagePath: 'search' }, 'Find pages.'),
     ])
   })
@@ -55,13 +54,13 @@ describe('the filters of a page through the real layout', () => {
   it('indexes the section of each page, so the Section facet and the API scope have data', async () => {
     const found = Object.fromEntries((await index.pages()).map((page) => [page.url, page.filters.section]))
     expect(found).toEqual({
-      '/en/go/latest/guides/capturing-output/': ['guides'],
-      '/en/go/latest/reference/tmux-pane-capture/': ['reference'],
-      '/en/go/latest/examples/capture-pane-output/': ['examples'],
+      '/go/guides/capturing-output/': ['guides'],
+      '/go/reference/tmux-pane-capture/': ['reference'],
+      '/go/examples/capture-pane-output/': ['examples'],
       // No marker at all for a page that fits none of the seven: the tmux manual, a Core directory, the search page.
-      '/en/tmux/latest/manual/new-session/': undefined,
-      '/en/go/latest/core/programs/': undefined,
-      '/en/search/': undefined,
+      '/tmux/latest/manual/new-session/': undefined,
+      '/go/core/programs/': undefined,
+      '/search/': undefined,
     })
     expect((await index.api.filters()).section, 'the facet holds the seven sections and nothing else').toEqual({ guides: 1, reference: 1, examples: 1 })
   })
@@ -71,14 +70,14 @@ describe('the filters of a page through the real layout', () => {
       const { results } = await index.api.search('capture', { filters })
       return (await Promise.all(results.map((result) => result.data()))).map((data) => data.url).sort()
     }
-    expect(await urls({ port: ['Go'], section: ['reference'] })).toEqual(['/en/go/latest/reference/tmux-pane-capture/'])
+    expect(await urls({ port: ['Go'], section: ['reference'] })).toEqual(['/go/reference/tmux-pane-capture/'])
     expect(await urls({ port: { any: ['Go', 'All languages'] } })).toHaveLength(4)
     expect(await urls({ port: ['Go'] })).toHaveLength(3)
   })
 
   it('adds no text for the section marker to the page', async () => {
     const guide = (await index.pages()).find((page) => page.url.includes('/guides/'))
-    expect(guide?.content).toBe('go/latest/guides/capturing-output. Read the lines of a pane with capture.')
+    expect(guide?.content).toBe('go/guides/capturing-output. Read the lines of a pane with capture.')
   })
 })
 
@@ -96,9 +95,9 @@ describe('the filters of a native Python page', () => {
     native = await normalizedNativePages(['api/pane/', 'quickstart/', 'topics/architecture/'])
     index = await buildIndex([
       {
-        url: '/en/py/latest/guides/getting-started/',
+        url: '/py/guides/getting-started/',
         html: await renderAstroTemplate(layout, {
-          url: 'https://libtmux.org/en/py/latest/guides/getting-started/',
+          url: 'https://libtmux.org/py/guides/getting-started/',
           props: { title: 'Getting started', pagePath: 'guides/getting-started', portSlug: 'py', pageSource: SOURCE },
           slots: { default: '<main><h1>Getting started</h1><p>Install, then capture a pane.</p></main>' },
         }),
@@ -119,20 +118,20 @@ describe('the filters of a native Python page', () => {
   it('indexes the section of each native page beside its port', async () => {
     const found = Object.fromEntries((await index.pages()).map((page) => [page.url, [page.filters.port, page.filters.section]]))
     expect(found).toEqual({
-      '/en/py/latest/guides/getting-started/': [['Python'], ['guides']],
-      '/en/py/latest/api/api/pane/': [['Python'], ['reference']],
-      '/en/py/latest/api/quickstart/': [['Python'], ['guides']],
-      '/en/py/latest/api/topics/architecture/': [['Python'], ['topics']],
+      '/py/guides/getting-started/': [['Python'], ['guides']],
+      '/py/api/api/pane/': [['Python'], ['reference']],
+      '/py/api/quickstart/': [['Python'], ['guides']],
+      '/py/api/topics/architecture/': [['Python'], ['topics']],
     })
   })
 
   it('returns the native API page for section=reference with port=Python, and the Python guides for section=guides', async () => {
-    expect(await urls({ port: ['Python'], section: ['reference'] })).toEqual(['/en/py/latest/api/api/pane/'])
-    expect(await urls({ port: ['Python'], section: ['guides'] })).toEqual(['/en/py/latest/api/quickstart/', '/en/py/latest/guides/getting-started/'])
+    expect(await urls({ port: ['Python'], section: ['reference'] })).toEqual(['/py/api/api/pane/'])
+    expect(await urls({ port: ['Python'], section: ['guides'] })).toEqual(['/py/api/quickstart/', '/py/guides/getting-started/'])
   })
 
   it('adds no text for the section marker to a native page', async () => {
-    const page = (await index.pages()).find((entry) => entry.url === '/en/py/latest/api/api/pane/')
+    const page = (await index.pages()).find((entry) => entry.url === '/py/api/api/pane/')
     expect(page?.content).toBe('api/pane/ Native page text for capture.')
   })
 })
@@ -150,9 +149,9 @@ async function referenceSidebar() {
     members: { Pane: [['Capture', 'tmux-pane-capture', 'Pane.Capture', 'method']] },
   }
   return renderAstroTemplate(template, { props: {
-    presentation: 'outline', inventory, selectedSymbol: 'Pane.Capture', referenceBase: '/en/go/latest/reference/', portName: 'Go', tree: [], members: [],
-    withMembers: new Set(), currentPath: '/en/go/latest/reference/tmux-pane-capture/', version: 'test', treeLabel: 'Go API',
-    head: { up: { label: 'Core Library API reference', href: '/en/go/latest/reference/' }, title: { label: 'Go API', href: '/en/go/latest/' } },
+    presentation: 'outline', inventory, selectedSymbol: 'Pane.Capture', referenceBase: '/go/reference/', portName: 'Go', tree: [], members: [],
+    withMembers: new Set(), currentPath: '/go/reference/tmux-pane-capture/', version: 'test', treeLabel: 'Go API',
+    head: { up: { label: 'Core Library API reference', href: '/go/reference/' }, title: { label: 'Go API', href: '/go/' } },
   } })
 }
 
@@ -163,11 +162,11 @@ describe('the text a result opens with', () => {
     env()
     const layout = await loadAstroTemplate('layouts/BaseLayout.astro')
     const html = await renderAstroTemplate(layout, {
-      url: 'https://libtmux.org/en/go/latest/reference/tmux-pane-capture/',
+      url: 'https://libtmux.org/go/reference/tmux-pane-capture/',
       props: { title: 'Pane.Capture', pagePath: 'reference/tmux-pane-capture', portSlug: 'go', pageSource: SOURCE },
       slots: { default: `<main>${await referenceSidebar()}<div class="api-reference-content"><h1>Pane.Capture</h1><p>Capture captures printed content.</p></div></main>` },
     })
-    const index = await buildIndex([{ url: '/en/go/latest/reference/tmux-pane-capture/', html }])
+    const index = await buildIndex([{ url: '/go/reference/tmux-pane-capture/', html }])
     try {
       const [page] = await index.pages()
       expect(page!.content).toBe('Pane.Capture. Capture captures printed content.')
@@ -178,17 +177,17 @@ describe('the text a result opens with', () => {
     env()
     const docs = await loadAstroTemplate('layouts/DocsLayout.astro', {
       real: ['layouts/BaseLayout.astro', 'components/MobileToC.astro', 'components/TableOfContents/TableOfContents.astro', 'components/TableOfContents/TableOfContentsList.astro'],
-      stubs: { 'components/docs/Sidebar.astro': '<nav class="sidebar-nav"><a href="/en/go/latest/guides/other/">Other guide</a></nav>' },
+      stubs: { 'components/docs/Sidebar.astro': '<nav class="sidebar-nav"><a href="/go/guides/other/">Other guide</a></nav>' },
     })
     const html = await renderAstroTemplate(docs, {
-      url: 'https://libtmux.org/en/go/latest/guides/capturing-output/',
+      url: 'https://libtmux.org/go/guides/capturing-output/',
       props: {
-        title: 'Capturing output', port: 'go', pagePath: 'guides/capturing-output', version: 'latest', locale: 'en', pagePorts: [], pageSource: SOURCE,
+        title: 'Capturing output', port: 'go', pagePath: 'guides/capturing-output', version: 'latest', pagePorts: [], pageSource: SOURCE,
         headings: [{ depth: 2, slug: 'choose-a-range', text: 'Choose a range' }],
       },
       slots: { default: '<p>Pane.Capture takes a request.</p>' },
     })
-    const index = await buildIndex([{ url: '/en/go/latest/guides/capturing-output/', html }])
+    const index = await buildIndex([{ url: '/go/guides/capturing-output/', html }])
     try {
       const [page] = await index.pages()
       expect(page!.content).toBe('Capturing output. Pane.Capture takes a request.')
@@ -219,12 +218,12 @@ describe('ranking "capture pane" in the Go scope', () => {
     const pages: FixturePage[] = []
     for (const id of SYMBOLS) {
       const owner = symbolOf(go, id)
-      const path = `go/latest/reference/${owner.slug}`
-      const body = withoutScope(await renderAstroTemplate(reference, { url: `https://libtmux.org/en/${path}/`, props: { model: go, owner } }))
+      const path = `go/reference/${owner.slug}`
+      const body = withoutScope(await renderAstroTemplate(reference, { url: `https://libtmux.org/${path}/`, props: { model: go, owner } }))
       pages.push({
-        url: `/en/${path}/`,
+        url: `/${path}/`,
         html: await renderAstroTemplate(layout, {
-          url: `https://libtmux.org/en/${path}/`,
+          url: `https://libtmux.org/${path}/`,
           props: { title: owner.name, pagePath: `reference/${owner.slug}`, portSlug: 'go', pageSource: SOURCE },
           slots: { default: `<main>${sidebar}${body}</main>` },
         }),
@@ -264,24 +263,24 @@ describe('ranking "capture pane" in the Go scope', () => {
       </aside>
       <div class="search-panel__results"></div></div>`
     const root = window.document.querySelector('.search-panel')! as unknown as HTMLElement
-    const handle = mountSearchPanel(root, '/en/pagefind/', { initialPort: 'Go', mock: index.api, ...settings })
+    const handle = mountSearchPanel(root, '/pagefind/', { initialPort: 'Go', mock: index.api, ...settings })
     const rows = (list: string) => [...root.querySelectorAll(`${list} .search-panel__filter`)].map((row) => row.textContent)
     return { root, handle, rows }
   }
 
   it('shows Pane.Capture first in the panel, and opens its excerpt with the page, not the tree', async () => {
-    const { root } = mount('https://libtmux.org/en/go/latest/search/', { initialQuery: 'capture pane' })
+    const { root } = mount('https://libtmux.org/go/search/', { initialQuery: 'capture pane' })
     await vi.waitFor(() => expect(root.querySelector('.search-panel__result')).not.toBeNull())
     const first = root.querySelector('.search-panel__result')!
-    expect(first.getAttribute('href')).toBe('/en/go/latest/reference/tmux-pane-capture/')
+    expect(first.getAttribute('href')).toBe('/go/reference/tmux-pane-capture/')
     expect(first.querySelector('.search-panel__result-excerpt')?.textContent).toMatch(/^Pane\.Capture/)
   })
 
   it('offers the Section and Kind facets for a search that arrives by URL, with the counts of every group', async () => {
-    const port = mount('https://libtmux.org/en/go/latest/search/?q=capture', { url: true })
+    const port = mount('https://libtmux.org/go/search/?q=capture', { url: true })
     await port.handle.ready
     expect(port.rows('.search-panel__section-list')).toEqual([expect.stringMatching(/^API reference\d+$/)])
-    const api = mount('https://libtmux.org/en/go/latest/search/?q=capture&scope=reference', { url: true })
+    const api = mount('https://libtmux.org/go/search/?q=capture&scope=reference', { url: true })
     await api.handle.ready
     expect(api.rows('.search-panel__kind-list').length).toBeGreaterThan(1)
     expect(api.root.querySelector('.search-panel__status')?.textContent).toContain('results in Go API only')

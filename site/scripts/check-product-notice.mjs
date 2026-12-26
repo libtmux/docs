@@ -13,7 +13,6 @@ import { CONCEPT_DESCRIPTIONS, workspaceInstallGuidance, PORT_BY_SLUG } from '..
  * the check holds and requires it to notice.
  */
 const KEY = 'libtmux-docs.product-notice.'
-const servedVersion = (slug) => JSON.parse(process.env.LIBTMUX_DOCS_PORT_DEFAULTS || '{}')[slug] ?? 'latest'
 const IN_DEVELOPMENT = 'Server behavior and tool contracts may change. Tool availability depends on the server configuration.'
 
 /** [port, page below its version root, bar id, badge, sentence] */
@@ -23,7 +22,7 @@ const PAGES = [
   ['rs', 'mcp/tools/', 'mcp-concept', 'Concept example', CONCEPT_DESCRIPTIONS.mcp],
   ['py', 'mcp/', 'mcp-in-development', 'In development', IN_DEVELOPMENT],
 ]
-const url = (base, port, path) => `${base}/${port}/${servedVersion(port)}/${path}`
+const url = (base, port, path) => `${base}/${port}/${path}`
 const forget = (page) => page.evaluate(() => {
   for (const key of Object.keys(localStorage)) if (key.startsWith('libtmux-docs.product-notice.')) localStorage.removeItem(key)
 })

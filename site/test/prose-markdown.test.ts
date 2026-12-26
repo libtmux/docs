@@ -7,12 +7,12 @@ import { fromMarkdown } from 'mdast-util-from-markdown'
 import { visit } from 'unist-util-visit'
 import { createMarkdownProcessor, parseFrontmatter, rehypeHeadingIds } from '@astrojs/markdown-remark'
 import { linkProseMarkdown } from '../src/lib/prose-markdown'
-import { llmsPage, llmsPages, localeProse } from '../src/lib/llms'
+import { llmsPage, llmsPages, proseRoutes } from '../src/lib/llms'
 import { getSidebar, pageBreadcrumbs } from '../src/lib/sidebar'
 import { API_MODELS } from '../src/lib/api-models'
 import { resolveCoreHome } from '../src/lib/core-home'
 import { productApiHref } from '../src/lib/product-api'
-import { CONCEPT_DESCRIPTIONS, PORT_BY_SLUG } from '../src/lib/ports'
+import { CONCEPT_DESCRIPTIONS, PORT_BY_SLUG, portTree } from '../src/lib/ports'
 import { resolvePortCode, remarkPortCode } from '../src/plugins/remark-port-code.mjs'
 import { rehypeApiLinks } from '../src/plugins/rehype-api-links'
 import { remarkDocumenterHeadings } from '../src/plugins/remark-documenter-headings'
@@ -58,7 +58,7 @@ describe('prose Markdown links', () => {
     expect(urls(markdown).some((href) => href.startsWith('https://docs.python.org/'))).toBe(true)
     const lisp = '```common-lisp\n(values)\n```\n\nCall `libtmux.query:compile-filter`.'
     expect(urls(linkProseMarkdown(lisp, 'py', undefined, { portSaid: false })))
-      .toContain('/lisp/latest/reference/libtmux-query-compile-filter/')
+      .toContain('/lisp/reference/libtmux-query-compile-filter/')
   })
 
   it('links native commands through prose HTML and Markdown without claiming prose aliases', async () => {
@@ -83,7 +83,7 @@ describe('prose Markdown links', () => {
     for (const product of ['mcp', 'workspace'] as const) {
       const entry = { id: `ports/${port}/${product}/guides`, body: 'Read the guide.',
         data: { title: 'Guide', port, product, route: `${product}/guides` } } as CollectionEntry<'docs'>
-      const exported = llmsPage(entry, 'https://libtmux.org', '/en/')
+      const exported = llmsPage(entry, 'https://libtmux.org', '/')
       if (port === 'go' || port === 'ruby') expect(exported.body).toContain(CONCEPT_DESCRIPTIONS[product])
       else expect(exported.body).not.toContain(CONCEPT_DESCRIPTIONS[product])
     }
@@ -124,7 +124,7 @@ describe('prose Markdown links', () => {
     const entry = { id: '_staged/julia/topics/ownership/index', body,
       data: { title: 'Ownership and I/O', port: 'julia', route: 'topics/ownership', sidebar: { group: 'Topics' } },
     } as CollectionEntry<'docs'>
-    expect(llmsPage(entry, 'https://libtmux.org', '/en/julia/latest/').body).toBe(projected)
+    expect(llmsPage(entry, 'https://libtmux.org', '/julia/').body).toBe(projected)
   })
 
   it('retains native heading IDs after the HTML pipeline selects port regions', async () => {
@@ -149,20 +149,19 @@ describe('prose Markdown links', () => {
 
   it('uses the native Concepts page in routes, exports, sidebar and breadcrumbs', async () => {
     vi.stubEnv('LIBTMUX_DOCS_PORT', 'ruby')
-    vi.stubEnv('LIBTMUX_DOCS_LOCALE', 'en')
     const shared = { id: 'concepts', body: 'Shared concepts.', data: { title: 'Concepts', sidebar: { group: 'Concepts' } } }
     const native = { id: '_staged/ruby/concepts', body: 'Ruby concepts.', data: { title: 'Ruby concepts', port: 'ruby', route: 'concepts', sidebar: { group: 'Concepts' } } }
     const entries = [shared, native] as CollectionEntry<'docs'>[]
     vi.mocked(getCollection<'docs'>).mockImplementation(async (_collection, filter) => entries.filter((entry) => !filter || filter(entry)))
     try {
-      expect(localeProse(entries, 'en', 'ruby')).toEqual([{ entry: native, route: 'concepts' }])
-      const exported = await llmsPages('https://libtmux.org', '/en/ruby/latest/')
+      expect(proseRoutes(entries, 'ruby')).toEqual([{ entry: native, route: 'concepts' }])
+      const exported = await llmsPages('https://libtmux.org', '/ruby/')
       const prose = exported.filter((page) => !page.url.endsWith('/reference/glossary/'))
       expect(prose).toHaveLength(1)
-      expect(prose[0]).toMatchObject({ title: 'Ruby concepts', body: 'Ruby concepts.', url: 'https://libtmux.org/en/ruby/latest/concepts/' })
+      expect(prose[0]).toMatchObject({ title: 'Ruby concepts', body: 'Ruby concepts.', url: 'https://libtmux.org/ruby/concepts/' })
       const sidebar = await getSidebar('ruby', 'latest')
       const concepts = sidebar.find((entry) => entry.type === 'group' && entry.label === 'Concepts')
-      expect(concepts).toMatchObject({ href: expect.stringContaining('/ruby/latest/concepts/'), items: [] })
+      expect(concepts).toMatchObject({ href: expect.stringContaining('/ruby/concepts/'), items: [] })
       expect((await pageBreadcrumbs('Model', 'concepts/model', 'latest', 'ruby')).map((entry) => entry.name)).toEqual(['Ruby', 'Core Library', 'Ruby concepts', 'Model'])
     } finally {
       vi.mocked(getCollection).mockResolvedValue([])
@@ -174,9 +173,9 @@ describe('prose Markdown links', () => {
     const content = [
       '[`New-TmuxSession`](../../reference/libtmux-new-tmuxsession/)',
       'Use `Get-TmuxSnapshot`.',
-      '[`Server`](/en/csharp/latest/reference/libtmux-server/)',
-      '[`Server`](/en/julia/latest/reference/libtmux-server/)',
-      '[external](https://example.com/en/julia/latest/reference/libtmux-server/)',
+      '[`Server`](/csharp/reference/libtmux-server/)',
+      '[`Server`](/julia/reference/libtmux-server/)',
+      '[external](https://example.com/julia/reference/libtmux-server/)',
       '[parameter](../../reference/libtmux-new-tmuxsession/#parameter.Name)',
       '```powershell\nNew-TmuxSession\n```',
     ].join('\n\n')
@@ -206,7 +205,7 @@ describe('prose Markdown links', () => {
 
   it.each([
     ['powershell', 'Use `Get-TmuxSnapshot` with `LibTmux.Server` and `Server`. Read `src/LibTmux.PowerShell/ConnectTmuxServerCommand.cs`.', [
-      '/powershell/latest/reference/libtmux-get-tmuxsnapshot/', '/csharp/latest/reference/libtmux-server/',
+      '/powershell/reference/libtmux-get-tmuxsnapshot/', '/csharp/reference/libtmux-server/',
     ], '/src/LibTmux.PowerShell/ConnectTmuxServerCommand.cs'],
     ['julia', 'Use `Base.strip` on captured output. Read `src/server.jl`.', [
       'https://docs.julialang.org/en/v1/base/strings/#Base.strip',
@@ -214,7 +213,6 @@ describe('prose Markdown links', () => {
   ])('links %s prose in HTML and Markdown with its API and source inventories', async (port, content, targets, sourcePath) => {
     vi.stubEnv('LIBTMUX_DOCS_PORT', port)
     vi.stubEnv('LIBTMUX_DOCS_VERSION', 'latest')
-    vi.stubEnv('LIBTMUX_DOCS_PORT_DEFAULTS', '{"csharp":"latest"}')
     const renderer = await createMarkdownProcessor({ rehypePlugins: [rehypeApiLinks], syntaxHighlight: false })
     const html = (await renderer.render(content)).code
     const markdown = linkProseMarkdown(content, port)
@@ -229,7 +227,7 @@ describe('prose Markdown links', () => {
 
   it('does not borrow PowerShell dependencies in Julia prose or resolve an invented cmdlet', () => {
     expect(urls(linkProseMarkdown('Use `LibTmux.Server` and `Server`.', 'julia')))
-      .not.toContain('/csharp/latest/reference/libtmux-server/')
+      .not.toContain('/csharp/reference/libtmux-server/')
     expect(urls(linkProseMarkdown('Use `Invent-TmuxServer`.', 'powershell'))).toEqual([])
   })
 
@@ -250,11 +248,9 @@ describe('prose Markdown links', () => {
     expect(html).toContain('<pre><code class="language-powershell">Get-Member\n</code></pre>')
   })
 
-  it.each(['', '/pr-42'])('keeps explicit library and manual links consistent in Japanese HTML and exports under %s', async (prefix) => {
-    vi.stubEnv('LIBTMUX_DOCS_ROOT', `${prefix}/ja`)
-    vi.stubEnv('LIBTMUX_DOCS_PORT_ROOT', `${prefix}/en`)
+  it.each(['', '/pr-42'])('keeps explicit library and manual links consistent in HTML and exports under %s', async (prefix) => {
+    vi.stubEnv('LIBTMUX_DOCS_ROOT', `${prefix}`)
     vi.stubEnv('LIBTMUX_DOCS_PORT', '')
-    vi.stubEnv('LIBTMUX_DOCS_PORT_DEFAULTS', '{}')
     vi.resetModules()
     const { llmsPage: deployedPage } = await import('../src/lib/llms')
     const { rehypeSiteRoot } = await import('../src/plugins/rehype-site-root.mjs')
@@ -265,7 +261,7 @@ describe('prose Markdown links', () => {
     for (const id of ['examples/capture-pane-output', 'guides/attaching-to-tmux', 'examples/workspace-from-file', 'concepts/queries']) {
       const { content, frontmatter } = parseFrontmatter(readFileSync(new URL(`../src/content/docs/${id}.md`, import.meta.url), 'utf8'))
       const entry = { id, body: content, data: frontmatter } as CollectionEntry<'docs'>
-      const exported = deployedPage(entry, 'https://libtmux.org', `${prefix}/ja/`)
+      const exported = deployedPage(entry, 'https://libtmux.org', `${prefix}/`)
       const html = (await renderer.render(content)).code
       const htmlLinks = [...html.matchAll(/<a\b[^>]*href="([^"]+)"/g)].map((match) => new URL(match[1], 'https://libtmux.org').href)
       const owned = urls(content).filter((href) => {
@@ -274,49 +270,41 @@ describe('prose Markdown links', () => {
       })
       expect(owned.length, id).toBeGreaterThan(0)
       for (const href of owned) {
-        const target = `https://libtmux.org${prefix}/en${href}`
+        const target = `https://libtmux.org${prefix}${href}`
         expect(htmlLinks, `${id} HTML`).toContain(target)
         expect(urls(exported.body), `${id} Markdown`).toContain(target)
-        expect(urls(exported.body)).not.toContain(`https://libtmux.org${prefix}/ja${href}`)
       }
       expect(exampleBytes(exported.body)).toEqual(exampleBytes(resolvePortCode(content)))
     }
   })
 
-  it.each(['', '/pr-42'])('links owned tasks from Japanese exports to their English port under %s', async (prefix) => {
-    vi.stubEnv('LIBTMUX_DOCS_ROOT', `${prefix}/ja`)
-    vi.stubEnv('LIBTMUX_DOCS_PORT_ROOT', `${prefix}/en`)
+  it.each(['', '/pr-42'])('links owned tasks from exports to their port under %s', async (prefix) => {
+    vi.stubEnv('LIBTMUX_DOCS_ROOT', `${prefix}`)
     vi.stubEnv('LIBTMUX_DOCS_PORT', '')
-    vi.stubEnv('LIBTMUX_DOCS_PORT_DEFAULTS', '{"go":"next","java":"latest","ts":"next"}')
     vi.resetModules()
     const { llmsPage: deployedPage } = await import('../src/lib/llms')
     const pages = [
-      ['ports/go/topics/architecture', ['go/next/concepts/queries']],
-      ['ports/java/topics/architecture', ['java/latest/concepts/queries']],
-      ['ports/ts/topics/waiting-and-retry', ['ts/next/concepts/transports']],
+      ['ports/go/topics/architecture', ['go/concepts/queries']],
+      ['ports/java/topics/architecture', ['java/concepts/queries']],
+      ['ports/ts/topics/waiting-and-retry', ['ts/concepts/transports']],
     ] as const
     for (const [id, targets] of pages) {
       const { content, frontmatter } = parseFrontmatter(readFileSync(new URL(`../src/content/docs/${id}.md`, import.meta.url), 'utf8'))
       const entry = { id, body: content, data: frontmatter } as CollectionEntry<'docs'>
-      const exported = deployedPage(entry, 'https://libtmux.org', `${prefix}/ja/`)
+      const exported = deployedPage(entry, 'https://libtmux.org', `${prefix}/`)
       for (const target of targets) {
-        expect(urls(exported.body)).toContain(`https://libtmux.org${prefix}/en/${target}/`)
-        expect(urls(exported.body)).not.toContain(`https://libtmux.org${prefix}/ja/${target}/`)
+        expect(urls(exported.body)).toContain(`https://libtmux.org${prefix}/${target}/`)
       }
       expect(exampleBytes(exported.body)).toEqual(exampleBytes(resolvePortCode(content)))
     }
   })
 
   it.each([
-    { root: '/en', ports: '/en' },
-    { root: '/pr-42/en', ports: '/pr-42/en' },
-    { root: '/pr-42/ja', ports: '/pr-42/en' },
-  ])('keeps API and product destinations in their owning build under $root', async ({ root, ports }) => {
+    { root: '' }, { root: '/pr-42' },
+  ])('keeps API and product destinations in their owning build under "$root"', async ({ root }) => {
     vi.stubEnv('LIBTMUX_DOCS_ROOT', root)
-    vi.stubEnv('LIBTMUX_DOCS_PORT_ROOT', ports)
     vi.stubEnv('LIBTMUX_DOCS_PORT', 'go')
-    vi.stubEnv('LIBTMUX_DOCS_VERSION', 'next')
-    vi.stubEnv('LIBTMUX_DOCS_PORT_DEFAULTS', '{"py":"v0.46.2","rs":"v0.1"}')
+    vi.stubEnv('LIBTMUX_DOCS_VERSION', 'pr-12')
     vi.resetModules()
     const { llmsPage: deployedPage } = await import('../src/lib/llms')
     const { rehypeApiLinks: deployedApiLinks } = await import('../src/plugins/rehype-api-links')
@@ -330,22 +318,21 @@ describe('prose Markdown links', () => {
       const { content, frontmatter } = parseFrontmatter(readFileSync(new URL(`../src/content/docs/${id}.md`, import.meta.url), 'utf8'))
       const entry = { id, body: content, data: frontmatter } as CollectionEntry<'docs'>
       vi.stubEnv('LIBTMUX_DOCS_PORT', port)
-      const base = port ? `${root}/${port}/next/` : `${root}/`
+      const base = `${root}/${port ? portTree(port, 'pr-12') : ''}`
       const exported = deployedPage(entry, 'https://libtmux.org', base)
       const renderer = await createMarkdownProcessor({
         remarkPlugins: [deployedPortCode], rehypePlugins: [rehypeSiteRoot, deployedApiLinks], syntaxHighlight: false,
       })
       const html = (await renderer.render(content, { frontmatter })).code
       const htmlLinks = [...html.matchAll(/<a\b[^>]*href="([^"]+)"/g)].map((match) => new URL(match[1], 'https://libtmux.org').href)
-      const defaults: Record<string, string> = { py: 'v0.46.2', rs: 'v0.1' }
-      const version = owner === port ? 'next' : defaults[owner] ?? 'latest'
-      const target = `https://libtmux.org${ports}/${owner}/${version}/workspace/`
+      // Only the port being built is a preview; the others' pages are the published ones.
+      const target = `https://libtmux.org${root}/${portTree(owner, owner === port ? 'pr-12' : 'latest')}workspace/`
       expect(htmlLinks, `${owner}/${port || 'root'} HTML`).toContain(target)
       expect(urls(exported.body), `${owner}/${port || 'root'} Markdown`).toContain(target)
       for (const target of htmlLinks.filter((href) => href.includes('/reference/'))) {
         expect(urls(exported.body), `${port || 'shared'} API ${target}`).toContain(target)
       }
-      expect(exported.body).not.toContain(`${root}${ports}/`)
+      if (root) expect(exported.body).not.toContain(`${root}${root}/`)
       expect(exampleBytes(exported.body)).toEqual(exampleBytes(resolvePortCode(content, port || undefined, owner)))
     }
   })
@@ -371,16 +358,15 @@ describe('prose Markdown links', () => {
     const result = linkProseMarkdown(source, 'rs')
     expect(result.slice(0, preserved.length)).toBe(preserved)
     expect(exampleBytes(result)).toEqual(exampleBytes(source))
-    expect(urls(result).filter((href) => href === '/rs/latest/reference/libtmux-tokio-server/')).toHaveLength(1)
+    expect(urls(result).filter((href) => href === '/rs/reference/libtmux-tokio-server/')).toHaveLength(1)
     expect(urls(result).some((href) => href.endsWith('/crates/libtmux/src/tokio/server.rs'))).toBe(true)
   })
 
   it('preserves explicit ownership in shared prose and avoids ambiguous file links', () => {
     vi.stubEnv('LIBTMUX_DOCS_PORT', '')
-    vi.stubEnv('LIBTMUX_DOCS_PORT_DEFAULTS', '{"go":"next","py":"v0.46.2"}')
     const source = '<!-- port:go -->Use `Session.Panes`.<!-- /port -->\n\n<!-- port:py -->Use `Session.panes` and `list`.<!-- /port -->'
     expect(urls(linkProseMarkdown(source))).toEqual([
-      '/go/next/reference/tmux-session-panes/', '/py/v0.46.2/reference/libtmux-session-panes/',
+      '/go/reference/tmux-session-panes/', '/py/reference/libtmux-session-panes/',
       'https://docs.python.org/3/builtins/stdtypes.html#list',
     ])
     expect(linkProseMarkdown('A `settings.rs` file and `missing-rust-file.rs`.', 'rs')).toBe('A `settings.rs` file and `missing-rust-file.rs`.')
@@ -389,31 +375,31 @@ describe('prose Markdown links', () => {
 
   it.each(Object.keys(PORT_BY_SLUG))('links a real %s declaration in its selected version', (port) => {
     const model = API_MODELS[port]
-    const primaryId = port === 'haskell' ? undefined : resolveCoreHome(port, 'next').objects.find((object) => object.role === 'server')?.id
+    const primaryId = port === 'haskell' ? undefined : resolveCoreHome(port, 'pr-12').objects.find((object) => object.role === 'server')?.id
     const symbol = port === 'haskell'
       ? model.symbols.find((entry) => entry.name === 'PaneId' && entry.parent === 'LibTmux.Id')!
       : model.symbols.find((entry) => (entry.publicId ?? entry.id) === primaryId)!
     expect(symbol, `${port} primary declaration`).toBeDefined()
     vi.stubEnv('LIBTMUX_DOCS_PORT', port)
-    vi.stubEnv('LIBTMUX_DOCS_VERSION', 'next')
+    vi.stubEnv('LIBTMUX_DOCS_VERSION', 'pr-12')
     const text = symbol.publicId ?? symbol.id
-    expect(urls(linkProseMarkdown(`Use \`${text}\`.`, port))).toContain(productApiHref(model, symbol, 'next'))
+    expect(urls(linkProseMarkdown(`Use \`${text}\`.`, port))).toContain(productApiHref(model, symbol, 'pr-12'))
   })
 
   it('keeps product and core declarations in their own sections', () => {
     vi.stubEnv('LIBTMUX_DOCS_PORT', 'go')
-    vi.stubEnv('LIBTMUX_DOCS_VERSION', 'next')
+    vi.stubEnv('LIBTMUX_DOCS_VERSION', 'pr-12')
     expect(urls(linkProseMarkdown('Use `workspace.Parse` and `tmux.Server`.', 'go', 'workspace'))).toEqual([
-      '/go/next/workspace/reference/workspace-parse/', '/go/next/reference/tmux-server/',
+      '/pr-go-12/workspace/reference/workspace-parse/', '/pr-go-12/reference/tmux-server/',
     ])
   })
 
   it('exports the architecture links that HTML renders, without changing programs or anchors', async () => {
     vi.stubEnv('LIBTMUX_DOCS_PORT', 'rs')
-    vi.stubEnv('LIBTMUX_DOCS_VERSION', 'next')
+    vi.stubEnv('LIBTMUX_DOCS_VERSION', 'pr-12')
     const { content, frontmatter } = parseFrontmatter(readFileSync(new URL('../src/content/docs/ports/rs/topics/architecture.md', import.meta.url), 'utf8'))
     const entry = { id: 'ports/rs/topics/architecture', body: content, data: frontmatter } as CollectionEntry<'docs'>
-    const exported = llmsPage(entry, 'https://libtmux.org', '/en/rs/next/')
+    const exported = llmsPage(entry, 'https://libtmux.org', '/pr-rs-12/')
     const renderer = await createMarkdownProcessor({ remarkPlugins: [remarkPortCode], rehypePlugins: [rehypeApiLinks], syntaxHighlight: false })
     const html = (await renderer.render(content)).code
     const expected = [...html.matchAll(/<a\b[^>]*href="(https:\/\/github.com\/libtmux\/libtmux-rs\/(?:blob|tree)\/[^"]+)"/g)]
@@ -445,8 +431,8 @@ describe('Clojure identifiers that spell a tmux command', () => {
   it('links a bang name to the Clojure reference, and a bare command to the tmux manual', () => {
     const output = linkProseMarkdown('Call `new-session!` or `send-keys!`, not `tmux new-session`.', 'clojure', undefined, { portSaid: true })
     expect(urls(output)).toEqual([
-      '/clojure/latest/reference/libtmux-core-new-session/',
-      '/clojure/latest/reference/libtmux-core-send-keys/',
+      '/clojure/reference/libtmux-core-new-session/',
+      '/clojure/reference/libtmux-core-send-keys/',
       '/tmux/latest/manual/new-session/',
     ])
   })

@@ -15,7 +15,7 @@ export const closeWindows = async () => { for (const win of windows.splice(0)) a
 export const css = readFileSync(new URL('../src/styles/api.css', import.meta.url), 'utf8')
 
 export const go = API_MODELS.go
-export const goIndex = new SymbolIndex(go.symbols, (symbol) => `/en/go/latest/reference/${symbol.slug}/`, 'go')
+export const goIndex = new SymbolIndex(go.symbols, (symbol) => `/go/reference/${symbol.slug}/`, 'go')
 export const symbolOf = (model: typeof go, id: string) => model.symbols.find((symbol) => symbol.id === id)!
 
 export const options = {
@@ -38,7 +38,7 @@ export async function entry(symbol: ApiSymbol, props: Record<string, unknown> = 
   const template = await loadAstroTemplate('components/api/ApiEntry.astro', options)
   const win = new Window()
   windows.push(win)
-  win.document.body.innerHTML = withoutScope(await renderAstroTemplate(template, { props: { symbol, index: goIndex, port: 'go', member: true, sourceUrl: (entry: ApiSymbol) => sourceUrl(go, entry, '/en/go/latest/reference/'), ...props } }))
+  win.document.body.innerHTML = withoutScope(await renderAstroTemplate(template, { props: { symbol, index: goIndex, port: 'go', member: true, sourceUrl: (entry: ApiSymbol) => sourceUrl(go, entry, '/go/reference/'), ...props } }))
   return win.document
 }
 
@@ -48,7 +48,7 @@ export async function page(owner: ApiSymbol, model = go, port = 'go') {
   const win = new Window()
   windows.push(win)
   win.document.body.innerHTML = withoutScope(await renderAstroTemplate(template, {
-    url: `https://libtmux.org/en/${port}/latest/reference/${owner.slug}/`, props: { model, owner },
+    url: `https://libtmux.org/${port}/reference/${owner.slug}/`, props: { model, owner },
   }))
   return win.document
 }

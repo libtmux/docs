@@ -20,10 +20,10 @@ pinned commit as it was committed:
   capability examples in `site/src/data/example-sources.json`.
 - The tmux command evidence in `scripts/tmux-usage/`.
 - MCP tool data, product copy, the workspace showcase and the mention index.
-- In a tag tree, and in every Ruby and Lua tree, the release registry
-  `site/src/data/registry.json`, which sets each version badge and the version
-  an install command names. The other ports' `latest` and `next` trees resolve
-  it when they build, so a release reaches them at the port's next publish. The
+- For Ruby and Lua, the release registry `site/src/data/registry.json`, which
+  sets each version badge and the version an install command names. The other
+  ports resolve it when they build. A release tag starts that build, from the
+  port's default branch, so the tag's own publish names the new release. The
   C# and F# commands name the version of the documented source instead, and the
   Julia, Haskell, Lean and Erlang Git commands name its revision.
 
@@ -55,19 +55,19 @@ $ node .agents/skills/refresh-port-docs/scripts/staleness.mjs \
 
 `installs` is the committed registry's version. The trees that resolve their own
 state carry it as `registry.json`, for example
-`https://libtmux.org/en/ts/latest/registry.json`.
+`https://libtmux.org/ts/registry.json`.
 
 `--probe` asks each package registry directly. Without it the report reads
 the published `registry.json`, which can trail a release by hours. A port
 needs a refresh when its `installs` and `released` columns differ, or when
 its Core revision is neither a release tag nor near the branch head.
 
-The `published` column is the newest final release with its own tree on
-libtmux.org, and `default` is the version the site treats as the port's
-current release: the version picker's default, and the version the site-wide
-inventory composes. A `released` version with no tree of its own needs the
-dispatch in [Publish a release's own tree](#publish-a-releases-own-tree),
-whether or not its Core data is current.
+The `serves` column is the port commit libtmux.org's tree was built from, read
+from the tree's `build-provenance.json`, and `docs` is the revision of this
+repository that built it. A port whose `serves` commit is older than its newest
+release needs the dispatch in
+[Publish a port again](#publish-a-port-again), whether or not its Core data is
+current.
 
 A port's last publish also matters. A caller whose `docs` run fails keeps
 serving its previous tree, reference included:
@@ -400,8 +400,8 @@ Describe and merge each one as the `feature-level-merges` skill requires:
 name the Core data and fixes the port adopts, and say when a shared fix does
 not change that port's API.
 
-A caller publishes `latest` when its pin change merges if its `docs.yml`
-publishes on push. Some callers build on push but publish only from a
+A caller publishes when its pin change merges if its `docs.yml` publishes on
+push. Some callers build on push but publish only from a
 dispatch; their publish job's `if:` names `workflow_dispatch`:
 
 ```console
@@ -410,74 +410,54 @@ $ git -C <port-checkout> grep -n "if:.*workflow_dispatch" \
 ```
 
 Those callers, and Python's caller on `docs-site-deploy`, need a dispatch on
-their caller branch. A
-dispatch builds without publishing unless it sets `publish`, and
-`is-default` must repeat the port's last publish. Its build job's name lists
-the inputs as `(version, kind, is-default, publish, port)`:
+their caller branch. A dispatch builds without publishing unless it sets
+`publish`:
 
 ```console
 $ gh workflow run docs.yml \
     -R <owner/repo> \
     --ref <caller-branch> \
-    -f publish=true \
-    -f is-default=<true-or-false>
+    -f publish=true
 ```
 
 A run that only built shows its `publish` job as skipped. Check that job,
 not the run's conclusion.
 
-## Publish a release's own tree
+## Publish a port again
 
-A release tag publishes `/en/<port>/<version>/` and, when no newer final
-release is tagged, makes it the port's default. `latest` does not stand in
-for it. A release misses its tree when:
+A port has one tree, `/<port>/`, built from its default branch. A release tag
+publishes it again, so its install commands and version badges name the release.
+A release does not reach the pages when:
 
 - its tag was pushed with a workflow's `GITHUB_TOKEN`, which starts no
   workflow. libtmux-rs's Release workflow pushes `libtmux@v<version>` that
   way, and since libtmux/libtmux-rs#473 dispatches `docs.yml` itself;
 - the caller publishes only from a dispatch, as Python's caller on
   `docs-site-deploy` does, so a tag on `master` never reaches libtmux.org;
-- the tag's own publish failed, often against Core data recorded at another
-  revision, and nobody re-ran it.
+- the package registry did not list the release yet when the tag's build asked;
+- the publish failed, often against Core data recorded at another revision, and
+  nobody re-ran it.
 
-Check that the port's Core data at the pinned commit was recorded at the
-tag: the staleness report's `tag` column. Then dispatch the tag on the
-caller's branch. `is-default` is `true` only for the newest final release:
+Once the registry lists the release, dispatch the caller:
 
 ```console
 $ gh workflow run docs.yml \
     -R <owner/repo> \
     --ref <caller-branch> \
-    -f source-ref=<tag> \
-    -f version=<version> \
-    -f version-kind=tag \
-    -f is-default=<true-or-false> \
     -f publish=true
 ```
 
-`<version>` is the tag without the port's tag prefix: libtmux-rs's
-`libtmux@v0.4.8` publishes `v0.4.8`.
+Search and the shared pages follow at the next shell deploy. The hourly run of
+`deploy-shell.yml` starts one when a port's tree or a package registry has
+moved; a dispatch starts one at once.
 
-A dispatch runs the caller branch's own tooling against the tag's source.
-When that tooling has moved past what the tag can satisfy, the build fails:
-Ruby's `master` audits RBS parameter names that `v0.1.3` leaves unnamed.
-Build such a tag from a temporary branch the port's `docs` environment
-deploys from (Ruby's allows `v*.x`), holding the tag's tree and the caller
-branch's current `docs.yml`. Commit it with `[skip ci]` in the message, so
-pushing the branch publishes no maintenance tree, dispatch on it, and delete
-it once the publish passes.
-
-The new default reaches the site-wide `versions.json`, the version picker
-and the composed inventory at the next shell deploy, which reads every port's
-manifest as it publishes. A push to `main` or a dispatch of
-`deploy-shell.yml` starts one; the hourly run rebuilds only when the
-registry has changed.
+The pages for an earlier release are in that release's tag, in the port's own
+repository.
 
 ## Verify the live pages
 
 Run the staleness report against the new commit; every port it lists should
-be on its release, with that release published as its default, or have a
-recorded reason not to be:
+be on its release, or have a recorded reason not to be:
 
 ```console
 $ node .agents/skills/refresh-port-docs/scripts/staleness.mjs \
@@ -485,18 +465,17 @@ $ node .agents/skills/refresh-port-docs/scripts/staleness.mjs \
     --probe
 ```
 
-A passed run is not proof of a publish. Each `latest` tree's `Last-Modified`
-header should be later than its pin change's merge:
+A passed run is not proof of a publish. Each tree's `Last-Modified` header should be later than its pin change's merge:
 
 ```console
-$ curl -sI https://libtmux.org/en/<port>/latest/ | grep -i last-modified
+$ curl -sI https://libtmux.org/<port>/ | grep -i last-modified
 ```
 
-CloudFront keeps a `latest` page for up to five minutes after a publish
+CloudFront keeps a page for up to five minutes after a publish
 (`s-maxage=300`) and ignores query strings, so wait that long before calling
 a tree stale.
 
-Then open each port's `/en/<port>/latest/` landing and `core/` page and
+Then open each port's `/<port>/` landing and `core/` page and
 check the install command and the revision the example links to. Once every
 caller's publish has passed, remove the previous commit from
 `approved_publisher_revisions`.

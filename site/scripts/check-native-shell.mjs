@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
 import { checkNativeFirstPaint, checkNativeHeader } from './check-native-layout.mjs'
 
-const base = (process.argv.find((arg) => arg.startsWith('http')) ?? 'http://localhost:8080/en').replace(/\/$/, '')
+const base = (process.argv.find((arg) => arg.startsWith('http')) ?? 'http://localhost:8080').replace(/\/$/, '')
 const version = process.argv.find((arg) => arg.startsWith('--version='))?.slice('--version='.length) ?? 'latest'
 const browser = await chromium.launch({ channel: process.env.LIBTMUX_DOCS_BROWSER_CHANNEL })
 try {
@@ -13,7 +13,7 @@ try {
     try {
       const page = await context.newPage()
       const id = 'libtmux._internal.query_list.QueryList'
-      await page.goto(`${base}/py/${version}/api/internals/api/libtmux._internal.query_list/#${id}`, { waitUntil: 'load' })
+      await page.goto(`${base}/py/api/internals/api/libtmux._internal.query_list/#${id}`, { waitUntil: 'load' })
       await page.evaluate(() => document.fonts.ready)
       const motion = await page.evaluate((id) => {
         const target = document.getElementById(id).getBoundingClientRect()
@@ -37,7 +37,7 @@ try {
     return { groups: tree.querySelectorAll('[role="group"] [role="treeitem"], [role="group"] a[href]').length, labelled: tree.querySelectorAll('.api-nav__label').length,
       ids: [...tree.querySelectorAll('.api-nav__label')].filter((label) => /^page:/.test(label.textContent.trim())).length }
   })
-  await page.goto(`${base}/py/${version}/api/api/libtmux.session/`, { waitUntil: 'load' })
+  await page.goto(`${base}/py/api/api/libtmux.session/`, { waitUntil: 'load' })
   const toctree = await nested()
   assert(toctree.groups > 10 && toctree.ids === 0, `Native sidebar is not the nested toctree: ${JSON.stringify(toctree)}`)
   await page.evaluate(() => document.querySelectorAll('.api-nav__tree [role="group"]').forEach((group) => group.remove()))
@@ -46,14 +46,14 @@ try {
     for (const colorScheme of ['light', 'dark']) {
       await page.setViewportSize({ width, height: 900 })
       await page.emulateMedia({ colorScheme })
-      await checkNativeFirstPaint(page, `${base}/py/${version}/api/api/libtmux.session/`)
+      await checkNativeFirstPaint(page, `${base}/py/api/api/libtmux.session/`)
       await page.evaluate(() => scrollTo(0, 900))
       await page.waitForFunction(() => scrollY >= 900)
       await checkNativeHeader(page)
       await page.evaluate(() => scrollTo(0, 0))
       const menu = page.locator('[data-page-port-switcher]')
       await menu.waitFor()
-      await page.waitForFunction(() => document.querySelector('[data-page-port-switcher] a[href$="/ts/latest/reference/session-session/"]'))
+      await page.waitForFunction(() => document.querySelector('[data-page-port-switcher] a[href$="/ts/reference/session-session/"]'))
       assert([...loaded].some((url) => url.includes(`/${version}/_astro/`) && url.endsWith('.css')), 'Compiled native CSS did not load')
       assert([...loaded].some((url) => url.includes(`/${version}/_astro/DocumentationScript.`)), 'Compiled shared navigation did not load')
       assert(![...loaded].some((url) => /(?:\/_shell\/shell\.js|\/spa-nav\.js|\/scripts\/furo\.js)/.test(url)), 'A competing native shell/router loaded')
@@ -84,12 +84,12 @@ try {
     }
   }
   await page.evaluate(() => { location.hash = 'sessions' })
-  await page.waitForFunction(() => document.querySelector('[data-page-port-switcher] a[href$="/ts/latest/reference/session-session/"]'))
+  await page.waitForFunction(() => document.querySelector('[data-page-port-switcher] a[href$="/ts/reference/session-session/"]'))
   const picker = page.locator('[data-page-port-switcher]')
   await picker.locator('summary').click()
   await picker.locator('[data-picker-search]').fill('TypeScript')
   await page.evaluate(() => { location.hash = 'libtmux.Session.windows' })
-  await page.waitForFunction(() => document.querySelector('[data-page-port-switcher] a[href$="/ts/latest/reference/session-session-windows/"]'))
+  await page.waitForFunction(() => document.querySelector('[data-page-port-switcher] a[href$="/ts/reference/session-session-windows/"]'))
   assert.deepEqual(await picker.locator('[data-picker-option]').evaluateAll((options) => options
     .filter((option) => option.checkVisibility({ visibilityProperty: true }))
     .map((option) => option.dataset.port)), ['ts'], 'Fragment navigation preserves the active language filter')

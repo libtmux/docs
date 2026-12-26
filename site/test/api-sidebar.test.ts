@@ -24,7 +24,7 @@ const json: ApiTreeJson = {
     b: [['name', 'b-name', 'b-name', 'property']],
     nested: [['create', 'create', 'create', 'method']],
   },
-  hrefs: { create: '/pr/42/kotlin/latest/reference/create/' },
+  hrefs: { create: '/pr/42/kotlin/reference/create/' },
 }
 
 describe('API sidebar presentations', () => {
@@ -38,7 +38,7 @@ describe('API sidebar presentations', () => {
   })
 
   it('opens the selected ancestry in Outline and keeps canonical prefixed links', () => {
-    const nodes = sidebarNodes(json, '/pr/42/kotlin/latest/reference/', 'outline', 'create')
+    const nodes = sidebarNodes(json, '/pr/42/kotlin/reference/', 'outline', 'create')
     expect(nodes.map((node) => node.label)).toEqual(['Objects'])
     const owner = nodes[0]?.children?.find((node) => node.label === 'Session')
     const nested = owner?.children?.find((node) => node.label === 'Companion')
@@ -52,7 +52,7 @@ describe('API sidebar presentations', () => {
   })
 
   it('keeps category links on the current client when their target has a twin', () => {
-    const base = '/pr-42/en/rs/latest/reference/'
+    const base = '/pr-42/rs/reference/'
     const entry = (client: string, name: string) => ({
       id: `libtmux.${client}.${name}`, name, qualifiedName: `libtmux::${client}::${name}`,
       slug: `libtmux-${client}-${name.toLowerCase()}`, m: 0 as const,
@@ -132,16 +132,16 @@ describe('API sidebar presentations', () => {
   it('uses manual sections as command owners without presenting them as library types', () => {
     const commands: ApiTreeJson = { port: 'tmux', buckets: [{ id: 'manual', label: 'Commands', count: 1, slug: null, children: [], types: [
       { id: 'windows', name: 'Windows and panes', slug: '', kind: 'section', m: 1 },
-    ] }], members: { windows: [['capture-pane', 'capture-pane', 'capture-pane', 'command']] }, hrefs: { windows: '/pr-42/en/tmux/latest/manual/#windows-and-panes' } }
-    const outline = sidebarNodes(commands, '/pr-42/en/tmux/latest/manual/', 'outline', 'capture-pane')
+    ] }], members: { windows: [['capture-pane', 'capture-pane', 'capture-pane', 'command']] }, hrefs: { windows: '/pr-42/tmux/latest/manual/#windows-and-panes' } }
+    const outline = sidebarNodes(commands, '/pr-42/tmux/latest/manual/', 'outline', 'capture-pane')
     expect(outline.map((node) => node.label)).toEqual(['Windows and panes'])
-    expect(outline[0]?.children?.[0]).toMatchObject({ kind: 'command', current: true, href: '/pr-42/en/tmux/latest/manual/capture-pane/' })
+    expect(outline[0]?.children?.[0]).toMatchObject({ kind: 'command', current: true, href: '/pr-42/tmux/latest/manual/capture-pane/' })
     expect(sidebarCatalog(commands)).toMatchObject({ ownerLabel: 'section', ownerPlural: 'sections' })
   })
 
   it('resolves section anchors beneath a preview prefix', () => {
-    expect(apiTreeHref('/pr-42/en/rs/latest/mcp/', { id: 'group', slug: '' }, { group: 'tools/#windows' }))
-      .toBe('/pr-42/en/rs/latest/mcp/tools/#windows')
+    expect(apiTreeHref('/pr-42/rs/mcp/', { id: 'group', slug: '' }, { group: 'tools/#windows' }))
+      .toBe('/pr-42/rs/mcp/tools/#windows')
   })
 
   it.each(['outline', 'grouped'] as const)('keeps curated nested buckets collapsed outside the current path in %s', (mode) => {
@@ -299,7 +299,7 @@ describe('long lists in Outline', () => {
   // A window that misses the page's own row would leave the first paint showing nothing the reader is on.
   it.each(API_MODEL_PORTS.map((port) => port.slug))('shows exactly one current row in the first paint of every %s declaration', (slug) => {
     const json = referenceTree(slug)
-    const prefix = `/en/${slug}/latest/reference/`
+    const prefix = `/${slug}/reference/`
     const wrong = sidebarCatalog(json).records.filter((record) =>
       rowsOf(sidebarNodes(json, prefix, 'outline', record.id)).filter((node) => node.current).length !== 1)
     expect(wrong.map((record) => record.id).slice(0, 5), `${slug}: declarations whose page row is missing or repeated`).toEqual([])
@@ -319,7 +319,7 @@ describe('long lists in Outline', () => {
   it.each(API_MODEL_PORTS.map((port) => port.slug))('reaches every %s declaration by opening rows from Outline', (slug) => {
     const json = referenceTree(slug)
     const catalog = sidebarCatalog(json)
-    const prefix = `/en/${slug}/latest/reference/`
+    const prefix = `/${slug}/reference/`
     const widest = catalog.owners.reduce((best, owner) => catalog.membersOf(owner.id).length > catalog.membersOf(best.id).length ? owner : best)
     const middle = catalog.membersOf(widest.id)[catalog.membersOf(widest.id).length >> 1]
     const reached = (selected: string) => {
@@ -367,7 +367,7 @@ describe('first paint of a reference page', () => {
   }
 
   it('finds a field under an enum variant exported through a shorter Rust path', () => {
-    const prefix = '/en/rs/latest/reference/'
+    const prefix = '/rs/reference/'
     const common = { modifiers: [], signatures: [], source: { file: 'events.rs', line: 1 } }
     const event = { ...common, id: 'control.events.Event', publicId: 'control.Event', kind: 'enum' as const, name: 'Event', slug: 'event' }
     const output = { ...common, id: 'control.events.Event.Output', publicId: 'control.Event.Output', kind: 'constant' as const,
@@ -382,7 +382,7 @@ describe('first paint of a reference page', () => {
 
   it.each(API_MODEL_PORTS.map((port) => port.slug))('marks its own row in the first paint of every %s declaration page', (slug) => {
     const json = referenceTree(slug)
-    const base = `/en/${slug}/latest/reference/`
+    const base = `/${slug}/reference/`
     const model = API_MODELS[slug]!
     // A page marks its own row, except a tuple variant's payload field, which has none and marks its variant's.
     const pages = coreApiSymbols(model).map((symbol) => {
@@ -397,7 +397,7 @@ describe('first paint of a reference page', () => {
   it('marks the variant\'s row on the page of a tuple variant\'s payload field, which has no row', () => {
     const model = API_MODELS.rs!
     const json = referenceTree('rs')
-    const base = '/en/rs/latest/reference/'
+    const base = '/rs/reference/'
     const fields = coreApiSymbols(model).filter((symbol) => /^\d+$/.test(symbol.name) && model.symbols.find((entry) => entry.id === symbol.parent)?.variant === 'tuple')
     expect(fields.length).toBeGreaterThan(0)
     for (const field of fields) {
@@ -423,7 +423,7 @@ describe('first paint of a reference page', () => {
       const win = new Window()
       try {
         win.document.body.innerHTML = await container.renderToString(template as never, {
-          request: new Request(`https://libtmux.org/en/rs/latest/reference/${owner.slug}/`), params: { slug: owner.slug }, props: { model, owner },
+          request: new Request(`https://libtmux.org/rs/reference/${owner.slug}/`), params: { slug: owner.slug }, props: { model, owner },
         })
         return win.document.querySelector('.api-nav')?.getAttribute('data-symbol')
       } finally { await win.happyDOM.abort() }

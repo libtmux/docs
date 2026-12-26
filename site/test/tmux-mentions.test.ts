@@ -14,7 +14,7 @@ import { linkProseMarkdown } from '../src/lib/prose-markdown'
 import { linkTmuxDoc, tmuxEntityHref, tmuxMentions } from '../src/lib/tmux-links'
 import { linkTmuxManualEntries } from '../src/lib/tmux-manual'
 import { TMUX_VERSIONS, tmuxManual, tmuxManualEntities, tmuxManualEntityHref, tmuxManualRoutes, tmuxManualUrl } from '../src/lib/tmux-manual-data'
-import { GET, getStaticPaths } from '../src/pages/[...slug].preview.json'
+import { GET, getStaticPaths } from '../src/pages/tmux/[version]/manual/[...slug].preview.json'
 import { rehypeApiLinks } from '../src/plugins/rehype-api-links'
 
 beforeEach(() => vi.stubEnv('LIBTMUX_DOCS_PORT', ''))
@@ -78,7 +78,7 @@ describe('tmux mentions render like API mentions', () => {
     const hrefs = selectAll('a', await render(source)).map((anchor) => String(anchor.properties.href))
     const exported: string[] = []
     visit(fromMarkdown(linkProseMarkdown(source, 'rs')), 'link', (node) => { exported.push(node.url) })
-    expect(hrefs[0]).toMatch(/^\/rs\/latest\/(?:workspace\/)?reference\//)
+    expect(hrefs[0]).toMatch(/^\/rs\/(?:workspace\/)?reference\//)
     expect(hrefs[1]).toBe('/tmux/latest/catalog/formats/session_attached/')
     expect(exported).toEqual(hrefs)
   })
@@ -221,37 +221,38 @@ describe('tmux hover cards', () => {
   it('serves a preview for every manual page, highlighted like other signatures', async () => {
     for (const { version, slug } of tmuxManualRoutes()) if (slug) expect(() => tmuxManualPreview(version, slug), `${version}/${slug}`).not.toThrow()
     const preview = tmuxManualPreview('latest', 'list-clients')
-    const payload = await (await GET({ props: { preview } } as unknown as Parameters<typeof GET>[0])).json()
+    const payload = await (await GET({ params: { version: 'latest', slug: 'list-clients' } } as unknown as Parameters<typeof GET>[0])).json()
     expect(payload.signatureHighlight.language).toBe('tmux-usage')
     expect(payload.signatureHighlight.lines.map((line: { content: string }[]) => line.map((token) => token.content).join('')).join('\n'))
       .toBe(preview.signature)
-    const slugs = (await getStaticPaths()).map((path) => path.params.slug)
-    expect(slugs).toEqual(expect.arrayContaining(['tmux/latest/manual/list-clients', 'tmux/latest/manual/full', 'tmux/3.2a/manual/list-clients']))
+    vi.stubEnv('LIBTMUX_DOCS_PART', 'tmux')
+    const pages = (await (getStaticPaths as () => { params: { version: string; slug: string } }[])()).map(({ params }) => `${params.version}/${params.slug}`)
+    expect(pages).toEqual(expect.arrayContaining(['latest/list-clients', 'latest/full', '3.2a/list-clients']))
   })
 
   describe('eligibility', () => {
     let win: Window
     beforeEach(() => {
-      win = new Window({ url: 'https://libtmux.org/en/rs/latest/concepts/server-session-window-pane/' })
+      win = new Window({ url: 'https://libtmux.org/rs/concepts/server-session-window-pane/' })
       vi.stubGlobal('Element', win.Element)
     })
     afterEach(async () => { await win.happyDOM.abort(); vi.unstubAllGlobals() })
 
     it('offers a card for command pages and manual entries, not for the index, permalinks or the command list', () => {
       win.document.body.innerHTML = `<p>
-        <a id="command" href="/en/tmux/latest/manual/list-clients/">list-clients</a>
-        <a id="entry" href="/en/tmux/latest/manual/full/#session_attached">session_attached</a>
-        <a id="older" href="/pr-7/en/tmux/3.2a/manual/capture-pane/">capture-pane</a>
-        <a id="index" href="/en/tmux/latest/manual/">All commands</a>
-        <a id="permalink" class="permalink" href="/en/tmux/latest/manual/full/#destroy">destroy</a>
-        <a id="source" href="/en/tmux/latest/reference/">C source</a></p>
-        <dl class="cli-command-list"><dt><a id="listed" href="/en/tmux/latest/manual/list-clients/">list-clients</a></dt></dl>`
+        <a id="command" href="/tmux/latest/manual/list-clients/">list-clients</a>
+        <a id="entry" href="/tmux/latest/manual/full/#session_attached">session_attached</a>
+        <a id="older" href="/pr-7/tmux/3.2a/manual/capture-pane/">capture-pane</a>
+        <a id="index" href="/tmux/latest/manual/">All commands</a>
+        <a id="permalink" class="permalink" href="/tmux/latest/manual/full/#destroy">destroy</a>
+        <a id="source" href="/tmux/latest/reference/">C source</a></p>
+        <dl class="cli-command-list"><dt><a id="listed" href="/tmux/latest/manual/list-clients/">list-clients</a></dt></dl>`
       const policy = createLinkPreviewPolicy()
       const eligible = [...win.document.querySelectorAll('a')].filter((anchor) =>
         policy.candidate(anchor as unknown as HTMLAnchorElement, win.location.href)).map((anchor) => anchor.id)
       expect(eligible).toEqual(['command', 'entry', 'older'])
-      expect(policy.target('/en/tmux/latest/manual/full/#session_attached', 'https://libtmux.org')?.endpoint)
-        .toBe('/en/tmux/latest/manual/full.preview.json')
+      expect(policy.target('/tmux/latest/manual/full/#session_attached', 'https://libtmux.org')?.endpoint)
+        .toBe('/tmux/latest/manual/full.preview.json')
     })
   })
 })
@@ -295,8 +296,8 @@ describe('workspace and MCP mentions render like tmux mentions', () => {
     it('links to the CLI manual and the Configuration reference with the badge a tmux mention carries', async () => {
       const tree = await workspace(REPORTED)
       expect(hrefs(tree)).toEqual([
-        '/py/latest/workspace/cli/load/', '/py/latest/workspace/cli/freeze/',
-        '/py/latest/workspace/configuration/session/#root-keys-shell-command-before',
+        '/py/workspace/cli/load/', '/py/workspace/cli/freeze/',
+        '/py/workspace/configuration/session/#root-keys-shell-command-before',
       ])
       const anchors = selectAll('a.workspace-mention', tree)
       expect(anchors.map((anchor) => select('.api-link-kind', anchor)!.properties.dataApiKind)).toEqual(['command', 'command', 'key'])
@@ -316,9 +317,9 @@ describe('workspace and MCP mentions render like tmux mentions', () => {
     })
 
     it.each([
-      ['ts', 'tmux-workspace load', '/ts/latest/workspace/cli/load/'],
-      ['go', 'tmux-workspace import teamocil', '/go/latest/workspace/cli/import-teamocil/'],
-      ['ruby', 'libtmux-workspace validate workspace.yaml', '/ruby/latest/workspace/cli/validate/'],
+      ['ts', 'tmux-workspace load', '/ts/workspace/cli/load/'],
+      ['go', 'tmux-workspace import teamocil', '/go/workspace/cli/import-teamocil/'],
+      ['ruby', 'libtmux-workspace validate workspace.yaml', '/ruby/workspace/cli/validate/'],
     ])('resolves `%s` in the port that owns the program: %s', async (port, code, href) => {
       expect(hrefs(await workspace(`Run \`${code}\`.`, port, 'workspace/guides'))).toEqual([href])
     })
@@ -330,9 +331,9 @@ describe('workspace and MCP mentions render like tmux mentions', () => {
 
     it('names a command on any page by program, and a bare name only on a workspace page', async () => {
       const source = 'Run `tmuxp load`. Set `window_name` and `load`.'
-      expect(hrefs(await page(source, { port: 'py', route: 'guides/getting-started' }))).toEqual(['/py/latest/workspace/cli/load/', '/tmux/latest/catalog/formats/window_name/'])
+      expect(hrefs(await page(source, { port: 'py', route: 'guides/getting-started' }))).toEqual(['/py/workspace/cli/load/', '/tmux/latest/catalog/formats/window_name/'])
       expect(hrefs(await workspace(source, 'py', 'workspace/guides')))
-        .toEqual(['/py/latest/workspace/cli/load/', '/py/latest/workspace/configuration/windows/#window-keys-window-name', '/py/latest/workspace/cli/load/'])
+        .toEqual(['/py/workspace/cli/load/', '/py/workspace/configuration/windows/#window-keys-window-name', '/py/workspace/cli/load/'])
     })
   })
 
@@ -341,7 +342,7 @@ describe('workspace and MCP mentions render like tmux mentions', () => {
 
     it('lets the workspace page win over the library, the standard library and tmux', async () => {
       expect(hrefs(await workspace(SOURCE, 'py', 'workspace/guides'))).toEqual([
-        '/py/latest/workspace/cli/freeze/', '/py/latest/workspace/cli/search/', '/py/latest/workspace/configuration/session/#root-keys-session-name',
+        '/py/workspace/cli/freeze/', '/py/workspace/cli/search/', '/py/workspace/configuration/session/#root-keys-session-name',
       ])
     })
 
@@ -351,7 +352,7 @@ describe('workspace and MCP mentions render like tmux mentions', () => {
       ['the library API index', 'workspace/reference', undefined],
     ])('lets the library win on %s, where freeze is the function', async (_name, route, group) => {
       const found = hrefs(await workspace(SOURCE, 'py', route, group ? { sidebar: { group } } : {}))
-      expect(found[0]).toMatch(/\/py\/latest\/workspace\/reference\/tmuxp-workspace-freezer-freeze\/$/)
+      expect(found[0]).toMatch(/\/py\/workspace\/reference\/tmuxp-workspace-freezer-freeze\/$/)
       // `search` is CPython's search page, a label of its manual and no function, so it links to nothing here
       // and the format falls through to tmux.
       expect(found).toHaveLength(2)
@@ -371,21 +372,21 @@ describe('workspace and MCP mentions render like tmux mentions', () => {
     })
 
     it.each([
-      ['a configuration page', 'workspace/configuration/panes', '`shell`', '/py/latest/workspace/configuration/panes/#pane-keys-shell'],
-      ['a CLI page', 'workspace/cli/ls', '`shell`', '/py/latest/workspace/cli/shell/'],
-      ['a guide, unquoted', 'workspace/guides', '`shell`', '/py/latest/workspace/cli/shell/'],
-      ['a guide, quoted', 'workspace/guides', '`"shell"`', '/py/latest/workspace/configuration/panes/#pane-keys-shell'],
+      ['a configuration page', 'workspace/configuration/panes', '`shell`', '/py/workspace/configuration/panes/#pane-keys-shell'],
+      ['a CLI page', 'workspace/cli/ls', '`shell`', '/py/workspace/cli/shell/'],
+      ['a guide, unquoted', 'workspace/guides', '`shell`', '/py/workspace/cli/shell/'],
+      ['a guide, quoted', 'workspace/guides', '`"shell"`', '/py/workspace/configuration/panes/#pane-keys-shell'],
     ])('resolves a name that is a command and a key by its section: %s', async (_name, route, code, href) => {
       expect(hrefs(await workspace(code, 'py', route))).toEqual([href])
     })
 
     it('prefers the entry on its own page when a key is defined at several levels', async () => {
       const entry = async (route: string) => hrefs(await workspace('`start_directory`', 'py', route))
-      expect(await entry('workspace/configuration/windows')).toEqual(['/py/latest/workspace/configuration/windows/#window-keys-start-directory'])
-      expect(await entry('workspace/configuration/panes')).toEqual(['/py/latest/workspace/configuration/panes/#pane-keys-start-directory'])
-      expect(await entry('workspace/topics')).toEqual(['/py/latest/workspace/configuration/session/#root-keys-start-directory'])
+      expect(await entry('workspace/configuration/windows')).toEqual(['/py/workspace/configuration/windows/#window-keys-start-directory'])
+      expect(await entry('workspace/configuration/panes')).toEqual(['/py/workspace/configuration/panes/#pane-keys-start-directory'])
+      expect(await entry('workspace/topics')).toEqual(['/py/workspace/configuration/session/#root-keys-start-directory'])
       expect(hrefs(await workspace('`start_directory`', 'ts', 'workspace/configuration/windows')))
-        .toEqual(['/ts/latest/workspace/configuration/session/#session-fields-start-directory'])
+        .toEqual(['/ts/workspace/configuration/session/#session-fields-start-directory'])
     })
   })
 
@@ -394,29 +395,29 @@ describe('workspace and MCP mentions render like tmux mentions', () => {
       const source = '| Key | Meaning |\n| --- | --- |\n| `session_name` | Names the session; `windows` follows it |\n'
       // Not to the tmux format variable of the same name either.
       expect(hrefs(await workspace(source, 'py', 'workspace/configuration/session')))
-        .toEqual(['/py/latest/workspace/configuration/session/#root-keys-windows'])
+        .toEqual(['/py/workspace/configuration/session/#root-keys-windows'])
       expect(exported(source, 'py', 'workspace', 'ports/py/workspace/configuration/session'))
-        .toEqual(['/py/latest/workspace/configuration/session/#root-keys-windows'])
+        .toEqual(['/py/workspace/configuration/session/#root-keys-windows'])
       expect(hrefs(await workspace(source, 'py', 'workspace/guides')))
-        .toEqual(['/py/latest/workspace/configuration/session/#root-keys-session-name', '/py/latest/workspace/configuration/session/#root-keys-windows'])
+        .toEqual(['/py/workspace/configuration/session/#root-keys-session-name', '/py/workspace/configuration/session/#root-keys-windows'])
     })
 
     it('does not link a command to its own page, the library or a heading, but links its option row', async () => {
       const source = '## The `load` command\n\n`load` applies; `-d` avoids attachment.'
       expect(hrefs(await workspace(source, 'ruby', 'workspace/cli/load'))).toEqual([])
-      expect(hrefs(await workspace(source, 'py', 'workspace/cli/load'))).toEqual(['/py/latest/workspace/cli/load/#arguments-and-flags-d'])
+      expect(hrefs(await workspace(source, 'py', 'workspace/cli/load'))).toEqual(['/py/workspace/cli/load/#arguments-and-flags-d'])
     })
   })
 
   describe('a name inside a longer code run', () => {
     it('links the command and the options it defines, keeping the code font and no badge', async () => {
       const tree = await workspace('Run `load -d workspace.yaml` or `search -S`.', 'py', 'workspace/guides')
-      expect(hrefs(tree)).toEqual(['/py/latest/workspace/cli/load/', '/py/latest/workspace/cli/load/#arguments-and-flags-d', '/py/latest/workspace/cli/search/'])
+      expect(hrefs(tree)).toEqual(['/py/workspace/cli/load/', '/py/workspace/cli/load/#arguments-and-flags-d', '/py/workspace/cli/search/'])
       expect(selectAll('code', tree).map(text)).toEqual(['load -d workspace.yaml', 'search -S'])
       // Two names split the first span and take no badge; the one name of the second takes the span.
       expect(selectAll('code', tree).map((code) => selectAll('.api-link-kind', code).length)).toEqual([0, 0])
       expect(selectAll('.api-link-kind', tree).map((badge) => badge.properties.dataApiKind)).toEqual(['command'])
-      expect(hrefs(await workspace('Run `load -d workspace.yaml`.', 'ts', 'workspace/guides'))).toEqual(['/ts/latest/workspace/cli/load/'])
+      expect(hrefs(await workspace('Run `load -d workspace.yaml`.', 'ts', 'workspace/guides'))).toEqual(['/ts/workspace/cli/load/'])
     })
 
     it('links just the key of a mapping entry', async () => {
@@ -445,21 +446,21 @@ describe('workspace and MCP mentions render like tmux mentions', () => {
     it('links tools named inside a code run, keeping calls and unknown names plain', async () => {
       const tree = await mcp('Pass `--enable-tool tmux_capture`, `LIBTMUX_TOOLS=list_sessions,capture_pane` and `capture_pane(pane_id)`.', 'ts')
       expect(selectAll('code', tree).map(text)).toEqual(['--enable-tool tmux_capture', 'LIBTMUX_TOOLS=list_sessions,capture_pane', 'capture_pane(pane_id)'])
-      expect(hrefs(tree)).toEqual(['/ts/latest/mcp/tools/list_sessions/', '/ts/latest/mcp/tools/capture_pane/'])
-      expect(hrefs(await mcp('Pass `--enable-tool tmux_capture`.', 'ruby'))).toEqual(['/ruby/latest/mcp/tools/tmux_capture/'])
+      expect(hrefs(tree)).toEqual(['/ts/mcp/tools/list_sessions/', '/ts/mcp/tools/capture_pane/'])
+      expect(hrefs(await mcp('Pass `--enable-tool tmux_capture`.', 'ruby'))).toEqual(['/ruby/mcp/tools/tmux_capture/'])
       expect(selectAll('.api-link-kind', tree)).toHaveLength(0)
       expect(hrefs(await page('Pass `LIBTMUX_TOOLS=list_sessions,capture_pane`.', { port: 'ts', route: 'guides/getting-started' }))).toEqual([])
     })
 
     it('exports the run mentions as Markdown links', () => {
       const source = 'Pass `LIBTMUX_TOOLS=list_sessions,capture_pane`.'
-      expect(exported(source, 'ts', 'mcp', 'ports/ts/mcp/guides')).toEqual(['/ts/latest/mcp/tools/list_sessions/', '/ts/latest/mcp/tools/capture_pane/'])
+      expect(exported(source, 'ts', 'mcp', 'ports/ts/mcp/guides')).toEqual(['/ts/mcp/tools/list_sessions/', '/ts/mcp/tools/capture_pane/'])
     })
 
     it('names a resource URI on a workspace page, not on a library page', async () => {
       const source = 'Read the `tmux://capabilities` resource.'
-      expect(hrefs(await workspace(source, 'ts', 'workspace/guides/inspect-with-mcp'))).toEqual(['/ts/latest/mcp/resources/capabilities/'])
-      expect(exported(source, 'ts', 'workspace', 'ports/ts/workspace/guides/inspect-with-mcp')).toEqual(['/ts/latest/mcp/resources/capabilities/'])
+      expect(hrefs(await workspace(source, 'ts', 'workspace/guides/inspect-with-mcp'))).toEqual(['/ts/mcp/resources/capabilities/'])
+      expect(exported(source, 'ts', 'workspace', 'ports/ts/workspace/guides/inspect-with-mcp')).toEqual(['/ts/mcp/resources/capabilities/'])
       expect(hrefs(await page(source, { port: 'ts', route: 'guides/getting-started' }))).toEqual([])
     })
   })

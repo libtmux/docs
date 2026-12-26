@@ -1,5 +1,4 @@
 ---
-import { ALL_TRANSLATED } from '../../i18n/resolve'
 import BaseLayout from '../../layouts/BaseLayout.astro'
 import PageToolbar from '../../components/PageToolbar.astro'
 import { withRoot } from '../../lib/site-root'
@@ -7,7 +6,7 @@ import { PORTS, portHomeUrl } from '../../lib/ports'
 import { buildRows } from '../../lib/parity-hosts'
 import '../../styles/meta.css'
 import parityData from '../../data/parity.json'
-import { defaultVersionFor } from '../../lib/versions'
+import { linkedVersionFor } from '../../lib/versions'
 
 /**
  * Cross-language parity: how each port is built, and — for the four ports
@@ -133,7 +132,6 @@ const breadcrumbs = [{ name: 'libtmux', url: withRoot('/') }, { name: 'Parity', 
   breadcrumbs={breadcrumbs}
   description="What each libtmux port is built from, and what its own parity ledger actually verifies."
 
-  localeStatuses={ALL_TRANSLATED}
 >
   <main class="meta-page" id="content" tabindex="-1">
     <PageToolbar breadcrumbs={breadcrumbs} />
@@ -164,7 +162,7 @@ const breadcrumbs = [{ name: 'libtmux', url: withRoot('/') }, { name: 'Parity', 
             buildRows(PORTS).map((row) => (
               <tr>
                 <td>
-                  <a class="meta-plain" href={portHomeUrl(PORTS.find((port) => port.slug === row.slug)!, defaultVersionFor(row.slug))}>
+                  <a class="meta-plain" href={portHomeUrl(PORTS.find((port) => port.slug === row.slug)!, linkedVersionFor(row.slug))}>
                     {row.name}
                   </a>
                 </td>

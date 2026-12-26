@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 vi.mock('astro:content', () => ({ getCollection: vi.fn(async () => []) }))
 import { buildDocumentationSurfaces, currentDocumentation, getDocumentationSurfaces, withLanguageHome } from '../src/lib/documentation-navigation'
-import { PORTS, portPageUrl, productStatus, releaseMaturity, type DocProduct, type ProductStatus } from '../src/lib/ports'
+import { PORTS, portPageUrl, portTree, productStatus, releaseMaturity, type DocProduct, type ProductStatus } from '../src/lib/ports'
 import { REGISTRY } from '../src/lib/registry'
 import { sharesOneKind, type SidebarItem, type SidebarLinkItem } from '../src/lib/sidebar'
 import { mcpObjectGroup, mcpObjects, mcpSectionGroups, MCP_REFERENCE } from '../src/lib/mcp-reference'
@@ -45,7 +45,7 @@ describe('documentation surface navigation', () => {
     const julia = PORTS.find((port) => port.slug === 'julia')!
     const recorded = REGISTRY.ports.julia!
     // What the deploy's resolver writes once v0.1.0 is tagged and General does not carry it.
-    REGISTRY.ports.julia = { status: 'unpublished', version: null, release: null, tag: 'v0.1.0', maturity: 'unreleased' }
+    REGISTRY.ports.julia = { status: 'unpublished', version: null, release: null, tag: 'pr-12', maturity: 'unreleased' }
     try {
       const surfaces = buildDocumentationSurfaces('julia', 'latest', menus(julia, 'latest'))
       expect(Object.fromEntries(surfaces.map((surface) => [surface.id, surface.status])))
@@ -90,16 +90,15 @@ describe('documentation surface navigation', () => {
     expect((await getDocumentationSurfaces(undefined, 'latest'))[0].sections.map(({ label }) => label)).toContain('tmux capabilities')
   })
 
-  it('links the Japanese tmux menus to the English comparison inside the preview', async () => {
-    vi.stubEnv('LIBTMUX_DOCS_ROOT', '/pr-42/ja')
-    vi.stubEnv('LIBTMUX_DOCS_PORT_ROOT', '/pr-42/en')
+  it('links the tmux menus to the comparison inside the preview', async () => {
+    vi.stubEnv('LIBTMUX_DOCS_ROOT', '/pr-42')
     vi.resetModules()
     try {
       const { getSidebar } = await import('../src/lib/sidebar')
       const navigation = await import('../src/lib/documentation-navigation')
-      const link = { label: 'tmux capabilities', href: '/pr-42/en/tmux/capabilities/' }
-      expect(await getSidebar(undefined, 'latest', 'ja')).toContainEqual(expect.objectContaining(link))
-      const [tmux] = await navigation.getDocumentationSurfaces(undefined, 'latest', 'ja')
+      const link = { label: 'tmux capabilities', href: '/pr-42/tmux/capabilities/' }
+      expect(await getSidebar(undefined, 'latest')).toContainEqual(expect.objectContaining(link))
+      const [tmux] = await navigation.getDocumentationSurfaces(undefined, 'latest')
       expect(tmux.sections).toContainEqual(expect.objectContaining(link))
     } finally {
       vi.unstubAllEnvs()
@@ -112,7 +111,7 @@ describe('documentation surface navigation', () => {
     const labels = core.sections.map((section) => section.label)
     expect(labels.indexOf('tmux capabilities')).toBe(labels.indexOf('API reference') - 1)
     expect(core.sections[0].items.map((item) => item.label).slice(-2)).toEqual(['tmux capabilities', 'API reference'])
-    expect(currentDocumentation([core], '/go/latest/core/capabilities/').section.label).toBe('tmux capabilities')
+    expect(currentDocumentation([core], '/go/core/capabilities/').section.label).toBe('tmux capabilities')
     const lua = (await getDocumentationSurfaces('lua', 'latest')).find((surface) => surface.id === 'core')!
     expect(lua.sections.map((section) => section.label)).toContain('tmux capabilities')
     const perl = (await getDocumentationSurfaces('perl', 'latest')).find((surface) => surface.id === 'core')!
@@ -139,11 +138,11 @@ describe('documentation surface navigation', () => {
   })
 
   it.each(PORTS)('keeps $slug nested app selection and destinations inside the current version', (port) => {
-    const version = 'v1.2.3'
+    const version = 'pr-12'
     const surfaces = buildDocumentationSurfaces(port.slug, version, menus(port, version))
     for (const surface of surfaces) {
       for (const section of surface.sections) {
-        expect(section.href).toMatch(`/` + port.slug + `/${version}/`)
+        expect(section.href).toMatch(`/${portTree(port.slug, version)}`)
       }
       expect(surface.sections.map((section) => section.id)).not.toContain('tutorials')
       expect(surface.sections.map((section) => section.id)).not.toContain('meta')
@@ -172,7 +171,7 @@ describe('documentation surface navigation', () => {
 
   it('places Ruby package guides inside Guides while preserving their reader URLs', () => {
     const ruby = PORTS.find((port) => port.slug === 'ruby')!
-    const version = 'v0.1.0'
+    const version = 'pr-12'
     const inventory = menus(ruby, version)
     for (const [product, title] of [['mcp', 'MCP server guide'], ['workspace', 'Workspace guide']] as const) {
       const href = portPageUrl(ruby, version, `${product}/source-guide`)
@@ -188,7 +187,7 @@ describe('documentation surface navigation', () => {
   })
 
   it('uses Julia’s existing MCP setup guide when no Guides overview exists', () => {
-    const setup = '/julia/latest/mcp/source-guide/'
+    const setup = '/julia/mcp/source-guide/'
     const surfaces = buildDocumentationSurfaces('julia', 'latest', { mcp: [link('MCP server guide', setup)] })
     const section = surfaces.find((surface) => surface.id === 'mcp')!.sections.find((section) => section.id === 'guides')!
     expect(section.href).toBe(setup)
@@ -207,16 +206,16 @@ describe('documentation surface navigation', () => {
 
   it('offers a section when a real child exists, without requiring an overview or adding empty sections', () => {
     const surfaces = buildDocumentationSurfaces('csharp', 'latest', { core: [
-      link('First session', '/csharp/latest/tutorials/first-session/'),
-      link('Installation', '/csharp/latest/guides/installation/'),
+      link('First session', '/csharp/tutorials/first-session/'),
+      link('Installation', '/csharp/guides/installation/'),
     ] })
     const core = surfaces.find((surface) => surface.id === 'core')!
     expect(core.sections.map((section) => [section.id, section.href])).toEqual([
-      ['home', '/csharp/latest/core/'],
-      ['guides', '/csharp/latest/guides/installation/'],
-      ['tutorials', '/csharp/latest/tutorials/first-session/'],
-      ['capabilities', '/csharp/latest/core/capabilities/'],
-      ['reference', '/csharp/latest/reference/'],
+      ['home', '/csharp/core/'],
+      ['guides', '/csharp/guides/installation/'],
+      ['tutorials', '/csharp/tutorials/first-session/'],
+      ['capabilities', '/csharp/core/capabilities/'],
+      ['reference', '/csharp/reference/'],
     ])
     expect(core.sections[0].items.map((item) => item.label)).toEqual(['Overview', 'Guides', 'Tutorials', 'tmux capabilities', 'API reference'])
   })
@@ -279,14 +278,14 @@ describe('documentation surface navigation', () => {
     expect(workspace.surface.id).toBe('workspace')
     expect(workspace.section.id).toBe('manual')
     expect(workspace.section.label).toBe('CLI manual')
-    expect(workspace.section.href).toBe('/go/latest/workspace/cli/')
+    expect(workspace.section.href).toBe('/go/workspace/cli/')
     expect(workspace.section.items.map((item) => item.label)).toEqual(['CLI manual', 'Load', 'Exit codes', 'Output'])
-    expect(currentDocumentation(surfaces, '/go/latest/workspace/reference/output/').section.id).toBe('manual')
-    const api = currentDocumentation(surfaces, '/go/latest/workspace/reference/')
+    expect(currentDocumentation(surfaces, '/go/workspace/reference/output/').section.id).toBe('manual')
+    const api = currentDocumentation(surfaces, '/go/workspace/reference/')
     expect(api.section.id).toBe('reference')
     expect(api.section.items.map((item) => item.label)).toEqual(['Language API'])
     const languageApi = api.section.items[0]
-    expect(languageApi.href).toBe('/go/latest/workspace/reference/')
+    expect(languageApi.href).toBe('/go/workspace/reference/')
     if (languageApi.type !== 'group') throw new Error('Expected language API group')
     expect(languageApi.items.some((item) => item.href === languageApi.href)).toBe(false)
     const mcp = currentDocumentation(surfaces, portPageUrl(port, 'latest', 'mcp/tools/list_sessions'))
@@ -294,12 +293,12 @@ describe('documentation surface navigation', () => {
     expect(mcp.section.id).toBe('tools')
     expect(mcp.section.items[0].label).toBe('Tools')
     expect(leaves(mcp.section.items.slice(1)).map((item) => item.label).sort()).toEqual(MCP_REFERENCE.go.registrations.map((tool) => tool.wireName).sort())
-    expect(currentDocumentation(surfaces, '/go/latest/mcp/reference/').section.items.map((item) => item.label)).toEqual(['Language API'])
+    expect(currentDocumentation(surfaces, '/go/mcp/reference/').section.items.map((item) => item.label)).toEqual(['Language API'])
   })
 
   it.each(Object.keys(MCP_REFERENCE))('exposes all three protocol sections for %s with only its advertised objects', (slug) => {
     const port = PORTS.find((entry) => entry.slug === slug)!
-    const surfaces = buildDocumentationSurfaces(slug, 'next', menus(port, 'next'))
+    const surfaces = buildDocumentationSurfaces(slug, 'pr-12', menus(port, 'pr-12'))
     const mcp = surfaces.find((surface) => surface.id === 'mcp')!
     expect(mcp.sections.map((section) => section.id)).toEqual(['home', 'guides', 'examples', 'tools', 'prompts', 'resources', 'reference'])
     for (const id of ['tools', 'prompts', 'resources']) {
@@ -309,19 +308,19 @@ describe('documentation surface navigation', () => {
       const homeLink = mcp.sections.find((section) => section.id === 'home')!.items
         .find((item) => item.type === 'link' && item.href === section.href)
       expect(homeLink?.type === 'link' && Boolean(homeLink.disabled)).toBe(objects.length === 0)
-      expect(section.href).toBe(`/${slug}/next/mcp/${id}/`)
+      expect(section.href).toBe(`/pr-${slug}-12/mcp/${id}/`)
       // The section's objects nest under their groups, in the order the index page lists them. A group names its kind, so its rows draw no mark and keep the kind for assistive technology.
       const groups = section.items.slice(1)
       expect(groups.every((item) => item.type === 'group'), `${slug} ${id} groups`).toBe(true)
       expect(groups.map((group) => group.label), `${slug} ${id} group order`).toEqual(mcpSectionGroups(slug, id as 'tools').map((group) => group.label))
       for (const group of groups) {
         if (group.type !== 'group') continue
-        expect(group.href, `${slug} ${group.label} anchor`).toMatch(new RegExp(`^/${slug}/next/mcp/${id}/#${id}-`))
+        expect(group.href, `${slug} ${group.label} anchor`).toMatch(new RegExp(`^/pr-${slug}-12/mcp/${id}/#${id}-`))
         expect(group.items.every((item) => item.type === 'link' && item.quiet === true && item.kind), `${slug} ${group.label} rows`).toBe(true)
-        for (const item of leaves(group.items)) expect(mcpObjectGroup(objects.find((object) => `/${slug}/next/${object.path}/` === item.href)!), `${slug} ${item.label} group`).toBe(group.label)
+        for (const item of leaves(group.items)) expect(mcpObjectGroup(objects.find((object) => `/pr-${slug}-12/${object.path}/` === item.href)!), `${slug} ${item.label} group`).toBe(group.label)
       }
-      expect(leaves(groups).map((item) => item.href).sort()).toEqual(objects.map((object) => `/${slug}/next/${object.path}/`).sort())
-      for (const object of objects) expect(currentDocumentation(surfaces, `/${slug}/next/${object.path}/`).section.id).toBe(id)
+      expect(leaves(groups).map((item) => item.href).sort()).toEqual(objects.map((object) => `/pr-${slug}-12/${object.path}/`).sort())
+      for (const object of objects) expect(currentDocumentation(surfaces, `/pr-${slug}-12/${object.path}/`).section.id).toBe(id)
     }
   })
 
@@ -336,36 +335,36 @@ describe('documentation surface navigation', () => {
     expect(quieted.length).toBeGreaterThan(0)
     for (const { slug, id } of quieted) {
       const port = PORTS.find((entry) => entry.slug === slug)!
-      const section = buildDocumentationSurfaces(slug, 'next', menus(port, 'next')).find((surface) => surface.id === 'mcp')!.sections.find((entry) => entry.id === id)!
+      const section = buildDocumentationSurfaces(slug, 'pr-12', menus(port, 'pr-12')).find((surface) => surface.id === 'mcp')!.sections.find((entry) => entry.id === id)!
       for (const link of leaves(section.items.slice(1))) expect(link.quiet && link.kind, `${slug} ${id}`).toBeTruthy()
     }
   })
 
   it('selects the protocol section from an object page, whatever group the object is in', () => {
     const port = PORTS.find((entry) => entry.slug === 'py')!
-    const surfaces = buildDocumentationSurfaces('py', 'next', menus(port, 'next'))
+    const surfaces = buildDocumentationSurfaces('py', 'pr-12', menus(port, 'pr-12'))
     const object = mcpObjects('py').find((entry) => entry.kind === 'resource-template')!
-    const selected = currentDocumentation(surfaces, `/py/next/${object.path}/`)
+    const selected = currentDocumentation(surfaces, `/pr-py-12/${object.path}/`)
     expect(selected.surface.id).toBe('mcp')
     expect(selected.section.id).toBe('resources')
-    const group = selected.section.items.find((item) => item.type === 'group' && leaves(item.items).some((entry) => entry.href === `/py/next/${object.path}/`))
+    const group = selected.section.items.find((item) => item.type === 'group' && leaves(item.items).some((entry) => entry.href === `/pr-py-12/${object.path}/`))
     expect(group?.label).toBe('Resource templates')
   })
 
   it('keeps ecosystem and upstream references reachable from the picker above the core API tree', () => {
-    const core: SidebarItem[] = [link('API reference', '/py/latest/reference/'),
-      link('Upstream reference', '/py/latest/api/'),
+    const core: SidebarItem[] = [link('API reference', '/py/reference/'),
+      link('Upstream reference', '/py/api/'),
       { type: 'link', label: 'docs.rs', href: 'https://docs.rs/libtmux', external: true }]
     const surfaces = buildDocumentationSurfaces('py', 'latest', { core })
-    const { section } = currentDocumentation(surfaces, '/py/latest/reference/libtmux-server/')
-    expect(section.alternatives?.map((item) => item.href)).toEqual(['/py/latest/api/', 'https://docs.rs/libtmux'])
-    for (const path of ['/py/latest/api/', '/py/latest/api/libtmux.server/']) {
+    const { section } = currentDocumentation(surfaces, '/py/reference/libtmux-server/')
+    expect(section.alternatives?.map((item) => item.href)).toEqual(['/py/api/', 'https://docs.rs/libtmux'])
+    for (const path of ['/py/api/', '/py/api/libtmux.server/']) {
       const selected = currentDocumentation(surfaces, path)
       expect(selected.section.id).toBe('reference')
       expect(selected.alternative?.label).toBe('Upstream reference')
-      expect(selected.alternative?.href).toBe('/py/latest/api/')
+      expect(selected.alternative?.href).toBe('/py/api/')
     }
-    expect(currentDocumentation(surfaces, '/py/latest/reference/libtmux-server/').alternative).toBeUndefined()
-    expect(currentDocumentation(surfaces, '/py/latest/guides/').alternative).toBeUndefined()
+    expect(currentDocumentation(surfaces, '/py/reference/libtmux-server/').alternative).toBeUndefined()
+    expect(currentDocumentation(surfaces, '/py/guides/').alternative).toBeUndefined()
   })
 })

@@ -14,7 +14,7 @@ import { DEFAULT_COOLDOWN_DAYS, markPlaceholders, wrapShell } from '../../lib/in
 import { addedLines, channelForms, markAddedLines, promptFor, withPrompt } from '../../lib/install-surface'
 import { PORTS, portHomeUrl, productStatus, referenceUrl, type PortPackageId } from '../../lib/ports'
 import type { Quickstart } from '../../lib/quickstarts'
-import { defaultVersionFor } from '../../lib/versions'
+import { linkedVersionFor } from '../../lib/versions'
 
 /** Package-manager choices for core libraries and companion packages. */
 interface Props {
@@ -50,7 +50,7 @@ const items = selected.map((port) => {
     return {
       ...port,
       installs: installsFor(port, selection),
-      channels: channelForms(port, selection.tag ? { ...entry, tag: selection.tag } : entry),
+      channels: channelForms(port, entry),
       facts: {
         name: port.packageName,
         // The release the tabs install: a C# or F# build selects its model's.
@@ -353,8 +353,8 @@ const MODES = ['off', 'days', 'bypass'] as const
           </div>
           {snippets && (
             <p class="lm-pkg-install__links">
-              <a href={portHomeUrl(p, defaultVersionFor(p.slug))}>{p.name} documentation</a>
-              <a href={referenceUrl(p, defaultVersionFor(p.slug))}>{p.name} API reference</a>
+              <a href={portHomeUrl(p, linkedVersionFor(p.slug))}>{p.name} documentation</a>
+              <a href={referenceUrl(p, linkedVersionFor(p.slug))}>{p.name} API reference</a>
             </p>
           )}
           {snippets?.[p.slug] && (

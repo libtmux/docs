@@ -78,19 +78,19 @@ open a session interactively and leave it running after detaching.
 Use the port dropdown for language-specific installation and APIs. The complete
 programs below include imports, project files, setup, error handling and cleanup:
 
-[Python](/py/latest/examples/capture-pane-output/) ·
-[TypeScript](/ts/latest/examples/capture-pane-output/) ·
-[Go](/go/latest/examples/capture-pane-output/) ·
-[Rust](/rs/latest/examples/capture-pane-output/) ·
-[Java](/java/latest/examples/capture-pane-output/) ·
-[Kotlin](/kotlin/latest/examples/capture-pane-output/) ·
-[Scala](/scala/latest/examples/capture-pane-output/) ·
-[C#](/csharp/latest/examples/capture-pane-output/) ·
-[F#](/fsharp/latest/examples/capture-pane-output/) ·
-[C++](/cxx/latest/examples/capture-pane-output/) ·
-[Swift](/swift/latest/examples/capture-pane-output/) ·
-[Ruby](/ruby/latest/examples/capture-pane-output/) ·
-[Lua](/lua/latest/examples/capture-pane-output/)
+[Python](/py/examples/capture-pane-output/) ·
+[TypeScript](/ts/examples/capture-pane-output/) ·
+[Go](/go/examples/capture-pane-output/) ·
+[Rust](/rs/examples/capture-pane-output/) ·
+[Java](/java/examples/capture-pane-output/) ·
+[Kotlin](/kotlin/examples/capture-pane-output/) ·
+[Scala](/scala/examples/capture-pane-output/) ·
+[C#](/csharp/examples/capture-pane-output/) ·
+[F#](/fsharp/examples/capture-pane-output/) ·
+[C++](/cxx/examples/capture-pane-output/) ·
+[Swift](/swift/examples/capture-pane-output/) ·
+[Ruby](/ruby/examples/capture-pane-output/) ·
+[Lua](/lua/examples/capture-pane-output/)
 
 ## Where to go next
 

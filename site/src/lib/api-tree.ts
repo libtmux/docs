@@ -7,7 +7,7 @@
  */
 import { membersOf, memberSignals, symbolsForProduct, type ApiModel, type ApiModelBase, type ApiSymbol } from '@libtmux/api-model/reference'
 import mentions from '../data/mentions.json'
-import { API_MODELS, API_NAV, OWNER_KINDS, isMemberOwner, pageSlug, referenceHref, topLevelTypesOf, type NavEntry, type PortNavData, type NavBucket } from './api-models'
+import { API_MODELS, API_NAV, dependencyModel, OWNER_KINDS, isMemberOwner, pageSlug, referenceHref, topLevelTypesOf, type NavEntry, type PortNavData, type NavBucket } from './api-models'
 import type { ApiTreeBucket, ApiTreeJson } from './api-search'
 import { createHash } from 'node:crypto'
 import { PORT_BY_SLUG, type ApiDependencyNavigation } from './ports'
@@ -409,7 +409,7 @@ export function referenceNavigation(port: string): ReferenceNavigation | undefin
   }
   visit(tree)
   for (const selection of metadata?.apiDependencyNavigation ?? []) {
-    const dependency = API_MODELS[selection.port]
+    const dependency = dependencyModel(port, selection.port)
     if (!dependency || !metadata.apiDependencies?.includes(selection.port)) {
       throw new Error(`${port} navigation has no declared ${selection.port} API dependency`)
     }
@@ -424,7 +424,8 @@ export function referenceNavigation(port: string): ReferenceNavigation | undefin
       hrefs[symbol.id] = href
       hrefs[id] = href
       if (isMemberOwner(symbol)) {
-        const children = membersOf(dependency, symbol, signals)
+        // A member the dependency has since retired has no page to open, so the tree leaves it out.
+        const children = membersOf(dependency, symbol, signals).filter((child) => referenceHref(selection.port, child.publicId ?? child.id))
         if (children.length) {
           members.set(id, children.map((child) => ({ id: child.id, name: child.name, slug: child.slug ?? pageSlug(child.publicId ?? child.id) })))
           for (const child of children) add(child)

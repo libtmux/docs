@@ -40,7 +40,7 @@ it('lists no product or documentation area for a product a port does not ship', 
       const lisp = json.ports.find((port: { slug: string }) => port.slug === 'lisp')
       expect(lisp.products.map((product: { slug: string }) => product.slug)).toEqual(['workspace'])
       expect(lisp.products[0]).toMatchObject({ availability: 'available', inDevelopment: true })
-      expect(lisp.products[0].url).toMatch(/\/lisp\/latest\/workspace\/$/)
+      expect(lisp.products[0].url).toMatch(/\/lisp\/workspace\/$/)
     }
     if (scope !== 'lisp') {
       const lua = json.ports.find((port: { slug: string }) => port.slug === 'lua')

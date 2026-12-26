@@ -161,14 +161,14 @@ logs: 1 panes
 
 For YAML or JSON configuration, validation, and language APIs, choose a port:
 
-<a id="python"></a>[Python CLI](/py/latest/workspace/examples/) ·
-<a id="typescript"></a>[TypeScript](/ts/latest/workspace/internals/examples/) ·
-<a id="go"></a>[Go](/go/latest/workspace/internals/examples/) ·
-<a id="rust"></a>[Rust](/rs/latest/workspace/internals/examples/) ·
-<a id="java"></a>[Java](/java/latest/workspace/internals/examples/) ·
-<a id="net"></a>[C#](/csharp/latest/workspace/internals/examples/) ·
-<a id="c"></a>[C++](/cxx/latest/workspace/internals/examples/) ·
-<a id="swift"></a>[Swift](/swift/latest/workspace/internals/examples/)
+<a id="python"></a>[Python CLI](/py/workspace/examples/) ·
+<a id="typescript"></a>[TypeScript](/ts/workspace/internals/examples/) ·
+<a id="go"></a>[Go](/go/workspace/internals/examples/) ·
+<a id="rust"></a>[Rust](/rs/workspace/internals/examples/) ·
+<a id="java"></a>[Java](/java/workspace/internals/examples/) ·
+<a id="net"></a>[C#](/csharp/workspace/internals/examples/) ·
+<a id="c"></a>[C++](/cxx/workspace/internals/examples/) ·
+<a id="swift"></a>[Swift](/swift/workspace/internals/examples/)
 
 The [workspace concept guide](/concepts/workspaces/) explains configuration
 and ownership. The [capture example](/examples/capture-pane-output/) shows

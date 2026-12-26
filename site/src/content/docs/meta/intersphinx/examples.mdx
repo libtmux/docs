@@ -23,12 +23,12 @@ Add these mappings to your Sphinx project's `conf.py`:
 extensions = ["sphinx.ext.intersphinx"]
 intersphinx_mapping = {
     "full": (
-        "https://libtmux.org/en/",
-        "https://libtmux.org/en/objects-full.inv",
+        "https://libtmux.org/",
+        "https://libtmux.org/objects-full.inv",
     ),
-    "py": ("https://libtmux.org/en/py/latest/", None),
-    "tmux": ("https://libtmux.org/en/tmux/", None),
-    "tmux-3-7c": ("https://libtmux.org/en/tmux/3.7c/", None),
+    "py": ("https://libtmux.org/py/", None),
+    "tmux": ("https://libtmux.org/tmux/", None),
+    "tmux-3-7c": ("https://libtmux.org/tmux/3.7c/", None),
 }
 ```
 
@@ -46,7 +46,7 @@ A named inventory selects the Python tree:
 :external+py:py:class:`libtmux.Pane`
 ```
 
-Destination: [Pane](/py/latest/reference/libtmux-pane/#libtmux.Pane).
+Destination: [Pane](/py/reference/libtmux-pane/#libtmux.Pane).
 
 The full inventory qualifies native names by port:
 
@@ -63,7 +63,7 @@ precedence over Intersphinx:
 :py:class:`libtmux.Pane`
 ```
 
-Destination: [Pane](/py/latest/reference/libtmux-pane/#libtmux.Pane).
+Destination: [Pane](/py/reference/libtmux-pane/#libtmux.Pane).
 
 ## Portable labels
 
@@ -76,7 +76,7 @@ that have no built-in Sphinx domain. Copy the key from `targets.json`.
 ```
 
 Destinations: <a href={`${referenceHref('py', 'libtmux.Pane')}#libtmux.Pane`}>Full inventory: Pane</a>,
-[Scoped inventory: Pane](/py/latest/reference/libtmux-pane/#libtmux.Pane).
+[Scoped inventory: Pane](/py/reference/libtmux-pane/#libtmux.Pane).
 
 The external role searches the configured inventories without selecting one.
 This native name is unqualified only in the scoped Python inventory:
@@ -85,7 +85,7 @@ This native name is unqualified only in the scoped Python inventory:
 :external:py:class:`libtmux.Pane`
 ```
 
-Destination: [Pane](/py/latest/reference/libtmux-pane/#libtmux.Pane).
+Destination: [Pane](/py/reference/libtmux-pane/#libtmux.Pane).
 
 ## MyST roles and inventory URLs
 
@@ -98,7 +98,7 @@ Named roles accept the same targets as reStructuredText:
 {external+py:py:class}`libtmux.Pane`
 ```
 
-Destination: [Pane](/py/latest/reference/libtmux-pane/#libtmux.Pane).
+Destination: [Pane](/py/reference/libtmux-pane/#libtmux.Pane).
 
 Portable labels retain their percent escapes inside reference roles:
 
@@ -114,7 +114,7 @@ MyST's inventory URL syntax also supports native aliases:
 [Pane](inv:py:py:class#libtmux.Pane)
 ```
 
-Destination: [Pane](/py/latest/reference/libtmux-pane/#libtmux.Pane).
+Destination: [Pane](/py/reference/libtmux-pane/#libtmux.Pane).
 
 Use role syntax for percent-encoded portable keys: MyST normalizes escapes
 in `inv:` URLs. Keep mapping names free of dots, as in `tmux-3-7c`, so MyST
@@ -259,7 +259,7 @@ Set the program context before referencing an option:
 :external+py:option:`--append`
 ```
 
-Destination: [tmuxp load --append](/py/latest/workspace/cli/load/#arguments-and-flags-a-append).
+Destination: [tmuxp load --append](/py/workspace/cli/load/#arguments-and-flags-a-append).
 
 Environment variables and glossary terms use their own roles. Qualify the
 product when a term appears in more than one glossary:
@@ -269,8 +269,8 @@ product when a term appears in more than one glossary:
 :external+py:term:`async <py:core:async>`
 ```
 
-Destinations: [COLUMNS](/py/latest/workspace/configuration/environment/#cli-and-runtime-variables-columns-lines-rows),
-[async](/py/latest/reference/glossary/#async).
+Destinations: [COLUMNS](/py/workspace/configuration/environment/#cli-and-runtime-variables-columns-lines-rows),
+[async](/py/reference/glossary/#async).
 
 ## MCP tools and schema fields
 
@@ -282,8 +282,8 @@ fields. No custom MCP domain is required:
 {external+py:ref}`on_error <py:mcp:schema:mcp.tool.call_read_tools_batch.input%2fproperties%2fon_error>`
 ```
 
-Destinations: [Read tools batch](/py/latest/mcp/tools/call_read_tools_batch/#mcp.tool.call_read_tools_batch),
-[on_error](/py/latest/mcp/tools/call_read_tools_batch/#mcp.tool.call_read_tools_batch.input%2Fproperties%2Fon_error).
+Destinations: [Read tools batch](/py/mcp/tools/call_read_tools_batch/#mcp.tool.call_read_tools_batch),
+[on_error](/py/mcp/tools/call_read_tools_batch/#mcp.tool.call_read_tools_batch.input%2Fproperties%2Fon_error).
 
 ## Shared documentation and headings
 
@@ -305,7 +305,7 @@ The first value remains the documentation URL used in generated links:
 ```python
 extensions = ["sphinx.ext.intersphinx"]
 intersphinx_mapping = {
-    "py": ("https://libtmux.org/en/py/latest/", "python.inv"),
+    "py": ("https://libtmux.org/py/", "python.inv"),
 }
 ```
 
@@ -315,8 +315,8 @@ An ordered list tries a local copy before the HTTP inventory:
 extensions = ["sphinx.ext.intersphinx"]
 intersphinx_mapping = {
     "py": (
-        "https://libtmux.org/en/py/latest/",
-        ("python.inv", "https://libtmux.org/en/py/latest/objects.inv"),
+        "https://libtmux.org/py/",
+        ("python.inv", "https://libtmux.org/py/objects.inv"),
     ),
 }
 ```

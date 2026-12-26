@@ -21,7 +21,7 @@ const ORIGIN = 'https://libtmux.org'
 /** A reference tree whose canonical for each page is `canonicalFor(path)`. */
 function site(canonicalFor) {
   const dir = mkdtempSync(join(tmpdir(), 'check-canonicals-'))
-  const pages = ['reference', 'py/latest/reference', 'ts/latest/reference', 'py/latest/reference/pane', 'ts/latest/reference/pane']
+  const pages = ['reference', 'py/reference', 'ts/reference', 'py/reference/pane', 'ts/reference/pane']
   for (const page of pages) {
     mkdirSync(join(dir, page), { recursive: true })
     const href = `${ORIGIN}${canonicalFor(`/${page}/`)}`
@@ -55,10 +55,9 @@ const check = (name, ok, detail) => {
 }
 
 {
-  // The real defect: the version segment dropped, so /py/latest/reference/pane/
-  // claims /py/reference/pane/ — which does not exist, and which every other
-  // version of that page would claim too.
-  const dir = site((p) => p.replace(/^\/(py|ts)\/latest\//, '/$1/'))
+  // The port segment dropped, so /py/reference/pane/ claims /reference/pane/,
+  // which does not exist and which every other port's page would claim too.
+  const dir = site((p) => p.replace(/^\/(py|ts)\//, '/'))
   const { code, out } = run(dir)
   check(
     'a dropped port segment fails',
@@ -76,38 +75,9 @@ const check = (name, ok, detail) => {
 }
 
 {
-  // A port whose default is a release tag: every other version canonicalises
-  // to that tag, and the tag to itself. The control is the tree that does;
-  // the failure is trunk claiming itself while the manifest names the tag.
-  const tree = (latestCanonical) => {
-    const dir = mkdtempSync(join(tmpdir(), 'check-canonicals-default-'))
-    for (const version of ['latest', 'v0.46.2']) {
-      const page = join(dir, 'py', version, 'reference', 'pane')
-      mkdirSync(page, { recursive: true })
-      const target = version === 'latest' ? latestCanonical : 'v0.46.2'
-      writeFileSync(join(page, 'index.html'), `<html><head><link rel="canonical" href="${ORIGIN}/py/${target}/reference/pane/"></head></html>`)
-    }
-    writeFileSync(join(dir, 'versions.json'), JSON.stringify({ schema: 1, ports: {}, defaultVersion: { py: 'v0.46.2' } }))
-    return dir
-  }
-  const control = tree('v0.46.2')
-  const passed = run(control)
-  check('trunk canonicalising to the default release tag passes', passed.code === 0, `exited ${passed.code}:\n${passed.out}`)
-  rmSync(control, { recursive: true, force: true })
-  const wrong = tree('latest')
-  const failed = run(wrong)
-  check(
-    'trunk canonicalising to itself while a release is the default fails',
-    failed.code !== 0 && failed.out.includes('canonicalise somewhere other than themselves'),
-    `exited ${failed.code}:\n${failed.out}`,
-  )
-  rmSync(wrong, { recursive: true, force: true })
-}
-
-{
   const dir = mkdtempSync(join(tmpdir(), 'check-canonicals-bare-'))
-  mkdirSync(join(dir, 'py', 'latest', 'reference'), { recursive: true })
-  writeFileSync(join(dir, 'py', 'latest', 'reference', 'index.html'), '<html><head></head></html>')
+  mkdirSync(join(dir, 'py', 'reference'), { recursive: true })
+  writeFileSync(join(dir, 'py', 'reference', 'index.html'), '<html><head></head></html>')
   const { code, out } = run(dir)
   check('a page with no canonical at all fails', code !== 0 && out.includes('none'), `exited ${code}:\n${out}`)
   rmSync(dir, { recursive: true, force: true })
@@ -115,9 +85,9 @@ const check = (name, ok, detail) => {
 
 for (const variant of ['valid', 'missing', 'foreign', 'origin', 'fallback', 'indexable', 'chain']) {
   const dir = site((p) => p)
-  const old = '/ts/latest/reference/old-pane/'
-  const destination = variant === 'missing' ? '/ts/latest/reference/missing/'
-    : variant === 'foreign' ? '/py/latest/reference/pane/' : '/ts/latest/reference/pane/'
+  const old = '/ts/reference/old-pane/'
+  const destination = variant === 'missing' ? '/ts/reference/missing/'
+    : variant === 'foreign' ? '/py/reference/pane/' : '/ts/reference/pane/'
   const href = variant === 'origin' ? `https://example.invalid${destination}` : destination
   mkdirSync(join(dir, old), { recursive: true })
   writeFileSync(join(dir, old, 'index.html'), `<html><head>
@@ -139,23 +109,23 @@ for (const variant of ['valid', 'missing', 'foreign', 'origin', 'fallback', 'ind
 
 for (const prefix of ['', '/pr-139']) {
   for (const variant of ['valid', 'shared', 'missing', 'foreign', 'wrong-target', 'declaration', 'nested', 'redirect']) {
-    const dir = site((p) => `${prefix}/en${p}`)
-    const href = `${ORIGIN}${prefix}/en/reference/glossary/`
+    const dir = site((p) => `${prefix}${p}`)
+    const href = `${ORIGIN}${prefix}/reference/glossary/`
     const shared = join(dir, 'reference/glossary')
     if (variant !== 'missing') {
       mkdirSync(shared, { recursive: true })
       writeFileSync(join(shared, 'index.html'), `<link rel="canonical" href="${variant === 'wrong-target' ? `${ORIGIN}/elsewhere/` : href}">
         ${variant === 'redirect' ? '<meta http-equiv="refresh" content="0;url=/elsewhere/">' : ''}`)
     }
-    const scopes = variant === 'declaration' ? ['py/latest/reference/pane']
-      : variant === 'nested' ? ['py/latest/reference/other/glossary']
-      : ['py/latest/reference/glossary', 'ts/latest/workspace/reference/glossary', 'ts/latest/mcp/reference/glossary']
+    const scopes = variant === 'declaration' ? ['py/reference/pane']
+      : variant === 'nested' ? ['py/reference/other/glossary']
+      : ['py/reference/glossary', 'ts/workspace/reference/glossary', 'ts/mcp/reference/glossary']
     for (const scope of scopes) {
       mkdirSync(join(dir, scope), { recursive: true })
-      const canonical = variant === 'valid' ? `${ORIGIN}${prefix}/en/${scope}/` : variant === 'foreign' ? href.replace(ORIGIN, 'https://example.invalid') : href
+      const canonical = variant === 'valid' ? `${ORIGIN}${prefix}/${scope}/` : variant === 'foreign' ? href.replace(ORIGIN, 'https://example.invalid') : href
       writeFileSync(join(dir, scope, 'index.html'), `<link rel="canonical" href="${canonical}">`)
     }
-    const { code, out } = run(dir, { ...process.env, LIBTMUX_DOCS_LOCALES_ROOT: prefix })
+    const { code, out } = run(dir, { ...process.env, LIBTMUX_DOCS_ROOT: `${prefix}/` })
     check(`native glossary ${variant} (${prefix || 'production'})`, variant === 'valid' ? code === 0 : code !== 0,
       `exited ${code}:\n${out}`)
     rmSync(dir, { recursive: true, force: true })

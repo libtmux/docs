@@ -5,7 +5,8 @@ import type { AstroIntegration } from 'astro'
 import { API_MODELS } from '../lib/api-models'
 import { collectInventoryTargets, publishPortInventory, publishTmuxInventories } from '../lib/inventory-publisher'
 import { buildTarget } from '../lib/versions'
-import { withPortRoot } from '../lib/site-root'
+import { portTree } from '../lib/ports'
+import { withRoot } from '../lib/site-root'
 
 /** Port exports follow rendering; the full export follows final site assembly. */
 export function inventory(): AstroIntegration {
@@ -17,7 +18,7 @@ export function inventory(): AstroIntegration {
       'astro:build:done': ({ dir, logger }) => {
         const port = process.env.LIBTMUX_DOCS_PORT
         const version = buildTarget(process.env).version
-        if (port && base !== withPortRoot(`/${port}/${version}/`)) return
+        if (port && base !== withRoot(`/${portTree(port, version)}`)) throw new Error(`${port} was built at ${base}, so its address catalogs would be missing`)
         const out = fileURLToPath(dir)
         const targets = collectInventoryTargets(out, base)
         if (port) {

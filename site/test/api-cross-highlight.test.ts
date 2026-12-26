@@ -10,7 +10,7 @@ import { crossHighlight } from '../src/lib/cross-highlight'
 const source = (path: string) => readFileSync(new URL(`../src/${path}`, import.meta.url), 'utf8')
 const css = source('styles/api.css')
 
-const PANE = '/en/ts/latest/reference/pane-pane/'
+const PANE = '/ts/reference/pane-pane/'
 const page = `<main>
   <p>Call <a id="prose" class="api-xref api-mention api-doc-link" href="${PANE}kill/"><code>Pane.kill()</code></a> or <a id="other" class="api-xref api-mention api-doc-link" href="${PANE}id/"><code>Pane.id</code></a>.</p>
   <dl class="api-directory"><dd><a id="chip" class="api-xref api-mention api-mention--chip api-doc-link" href="${PANE}kill/"><code>kill()</code></a></dd></dl>
@@ -21,7 +21,7 @@ const page = `<main>
 <nav class="api-nav"><ul>
   <li><a id="nav" class="api-nav__row api-nav__leaf" href="${PANE}kill/#details"><span class="api-nav__label">kill</span></a></li>
   <li id="branch"><div id="branch-row" class="api-nav__row"><a id="branch-label" class="api-nav__label" href="${PANE}kill/">kill</a></div><ul></ul></li>
-  <li><a id="elsewhere" class="api-nav__row api-nav__leaf" href="/en/ts/latest/reference/server-server/">Server</a></li>
+  <li><a id="elsewhere" class="api-nav__row api-nav__leaf" href="/ts/reference/server-server/">Server</a></li>
 </ul></nav>`
 
 let win: Window

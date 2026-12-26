@@ -62,11 +62,11 @@ describe('Julia source installation', () => {
  * Widget modules and their shared imports run in separate scopes. Browser
  * navigation and search modules are covered by the rendering audit.
  */
-const PORT_HOME = join(SITE_ROOT, 'ts/latest/index.html')
-const TS_MCP = join(SITE_ROOT, 'ts/latest/mcp/index.html')
-const TS_WORKSPACE = join(SITE_ROOT, 'ts/latest/workspace/index.html')
-const GO_WORKSPACE = join(SITE_ROOT, 'go/latest/workspace/index.html')
-const GO_MCP = join(SITE_ROOT, 'go/latest/mcp/index.html')
+const PORT_HOME = join(SITE_ROOT, 'ts/index.html')
+const TS_MCP = join(SITE_ROOT, 'ts/mcp/index.html')
+const TS_WORKSPACE = join(SITE_ROOT, 'ts/workspace/index.html')
+const GO_WORKSPACE = join(SITE_ROOT, 'go/workspace/index.html')
+const GO_MCP = join(SITE_ROOT, 'go/mcp/index.html')
 
 const isJs = (el: Element) => {
   const type = el.getAttribute('type')
@@ -223,7 +223,7 @@ describe('homepage preference before body parsing', () => {
     ['?port=unknown', 'unknown', null],
     ['', null, null],
   ])('resolves %s with saved %s as %s before deferred scripts', async (query, saved, expected) => {
-    const window = openWindow({ url: `https://libtmux.org/en/${query}` })
+    const window = openWindow({ url: `https://libtmux.org/${query}` })
     const { document } = window
     document.documentElement.setAttribute('data-home-ports', PORTS.map((port) => port.slug).join(' '))
     document.documentElement.setAttribute('data-home-brands', JSON.stringify(Object.fromEntries(PORTS.map((port) => [port.slug, port.logoLanguage]))))
@@ -244,7 +244,7 @@ const describeIfBuilt = SITE_BUILT && existsSync(PORT_HOME) ? describe : describ
 // Each test here parses and scripts a built page of over a megabyte, and one loads it three times:
 // 0.7-1.0 s a load alone, 3 s for that test, so a loaded runner needs more than the default.
 describeIfBuilt('package install picker', { timeout: 20_000 }, () => {
-  const url = `https://libtmux.org/${SITE_PREFIX}ts/latest/`
+  const url = `https://libtmux.org/${SITE_PREFIX}ts/`
 
   it('shows one command per port, and the first by default', () => {
     const { document } = load(PORT_HOME, url)
@@ -391,7 +391,7 @@ describeIfBuilt('package install picker', { timeout: 20_000 }, () => {
   })
 
   it('offers the workspace CLI picker on the workspace overview', () => {
-    const { document } = load(TS_WORKSPACE, `https://libtmux.org/${SITE_PREFIX}ts/latest/workspace/`)
+    const { document } = load(TS_WORKSPACE, `https://libtmux.org/${SITE_PREFIX}ts/workspace/`)
     expect(visibleCommand(document, CLI)).toBe('$ npx -y @libtmux/workspace-cli --help')
   })
 })
@@ -400,7 +400,7 @@ const describeIfGo = SITE_BUILT && existsSync(GO_WORKSPACE) ? describe : describ
 
 describeIfGo('workspace install picker, Go', () => {
   it('installs the CLI with go install, above the first section', () => {
-    const { document } = load(GO_WORKSPACE, `https://libtmux.org/${SITE_PREFIX}go/latest/workspace/`)
+    const { document } = load(GO_WORKSPACE, `https://libtmux.org/${SITE_PREFIX}go/workspace/`)
     const panel = '.lm-pkg-install__panel[data-manager-scope="go-workspace"]'
     expect(visibleCommand(document, panel)).toBe(
       '$ go install github.com/libtmux/libtmux-go/workspace/cmd/tmux-workspace@latest',
@@ -412,7 +412,7 @@ describeIfGo('workspace install picker, Go', () => {
 const describeIfMcp = SITE_BUILT && existsSync(TS_MCP) ? describe : describe.skip
 
 describeIfMcp('MCP install picker', () => {
-  const url = `https://libtmux.org/${SITE_PREFIX}ts/latest/mcp/`
+  const url = `https://libtmux.org/${SITE_PREFIX}ts/mcp/`
 
   /**
    * Which panel the page would actually show.
@@ -504,7 +504,7 @@ const describeIfGoMcp = SITE_BUILT && existsSync(GO_MCP) ? describe : describe.s
 
 describeIfGoMcp('MCP install picker, Go', () => {
   it('renders no cooldown control for a port whose toolchain has none', () => {
-    const { document } = load(GO_MCP, `https://libtmux.org/${SITE_PREFIX}go/latest/mcp/`)
+    const { document } = load(GO_MCP, `https://libtmux.org/${SITE_PREFIX}go/mcp/`)
     expect(document.querySelectorAll('[data-mcp-cooldown]').length).toBe(0)
     expect(document.querySelectorAll('[data-cooldown-family="mcp"]').length).toBe(0)
   })

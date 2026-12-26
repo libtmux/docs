@@ -133,7 +133,7 @@ for (const [w, want] of [[320, true], [344, true], [350, true], [351, true], [39
   await p.close()
 }
 // The shared picker stays reachable while the API drawer opens and resizes.
-for (const path of ['/go/latest/reference/', '/py/latest/reference/libtmux-server/']) {
+for (const path of ['/go/reference/', '/py/reference/libtmux-server/']) {
   const p = await page(path)
   await p.setViewportSize({ width: 344, height: 882 })
   note(await p.locator('[data-api-nav-toggle]').isVisible(), `${path}: API navigation appears without opening settings on a cover screen`)

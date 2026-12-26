@@ -6,7 +6,7 @@ import { nativeToctreeNodes, type NativeNavigationItem } from '../src/lib/native
 import type { SidebarNode } from '../src/lib/api-sidebar'
 
 // Sidebars copied from a built tmuxp artifact (gp-sphinx, gp-furo-theme).
-const BASE = '/en/py/latest/api/'
+const BASE = '/py/api/'
 const INDEX_URL = BASE
 const COLORS_URL = `${BASE}internals/api/_internal/colors/`
 

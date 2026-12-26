@@ -98,9 +98,9 @@ describe('wrapper library identities', () => {
     expect(shared.children.map((node) => node.lang)).toEqual(['fsharp'])
   })
 
-  it('limits translated wrapper prose to authored guides and shared concepts', () => {
-    expect(docsEntryAvailable({ id: 'ja/concepts/model', data: {} }, 'fsharp')).toBe(true)
-    expect(docsEntryAvailable({ id: 'ja/topics/control', data: {} }, 'fsharp')).toBe(false)
+  it('limits wrapper prose to authored guides and shared concepts', () => {
+    expect(docsEntryAvailable({ id: 'concepts/model', data: {} }, 'fsharp')).toBe(true)
+    expect(docsEntryAvailable({ id: 'topics/control', data: {} }, 'fsharp')).toBe(false)
     expect(docsEntryAvailable({ id: 'guides', data: { port: 'scala', route: 'guides' } }, 'scala')).toBe(true)
   })
 })
@@ -191,7 +191,7 @@ describe('quickstart display formatting', () => {
 
 describe.skipIf(!SITE_BUILT)('published wrapper pages', () => {
   it.each(PORTS.filter((port) => port.parentLibrary))('$slug has complete library routes and metadata', async (port) => {
-    const root = `${port.slug}/latest`
+    const root = `${port.slug}`
     const prefix = `/${SITE_PREFIX}${root}/`
     for (const product of ['mcp', 'workspace']) expect(existsSync(sitePath(root, product)), `${port.slug}/${product}`).toBe(false)
     for (const route of ['', 'guides', 'examples', 'reference']) {

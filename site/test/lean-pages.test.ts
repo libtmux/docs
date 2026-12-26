@@ -8,16 +8,18 @@ import examples from '../src/data/home-examples.json'
 import guides from '../src/data/port-guides/lean.json'
 import { sourceGuidesFor } from '../src/lib/port-documentation'
 import { LEAN_REVISION } from '../src/lib/lean-revisions'
+import { portTree } from '../src/lib/ports'
 import { boostExactMembers } from '../src/lib/search-rank'
 import { buildIndex } from './search-fixture'
 import { ASSEMBLY_ROOT, ASSEMBLY_RUNNING, PREVIEW_PREFIX, SITE_BUILT } from './site-root'
 
-// A port build has its own version and no shell index. A full preview
-// mounts the integrated latest tree under the preview's root instead.
+// A port build has its own tree, and no site index. A preview of the whole site
+// mounts the port's tree under the preview's root instead.
 const selected = process.env.LIBTMUX_DOCS_PORT === 'lean' && !!process.env.LIBTMUX_DOCS_SOURCE_SHA
-const version = selected ? process.env.LIBTMUX_DOCS_VERSION! : 'latest'
-const read = (file: string) => readFileSync(join(ASSEMBLY_ROOT, 'en', 'lean', version, file), 'utf8')
-const base = `${PREVIEW_PREFIX}/en/lean/${version}/`
+const tree = portTree('lean', selected ? process.env.LIBTMUX_DOCS_VERSION! : 'latest')
+const read = (file: string) => readFileSync(join(ASSEMBLY_ROOT, tree, file), 'utf8')
+const base = `${PREVIEW_PREFIX}/${tree}`
+const address = process.env.LIBTMUX_DOCS_SITE || 'https://libtmux.org'
 // The port's guides cite the manual of the compiler it builds with.
 const lean = reference.nativeProvenance.exporter.compiler
 
@@ -105,7 +107,7 @@ describe.runIf(SITE_BUILT || (selected && !ASSEMBLY_RUNNING && process.env.LIBTM
         const route = `reference/${slug}/`
         const link = html.split(`href="../../${route}"`)[1]?.split('</a>')[0]
         expect.soft(link?.replaceAll('<wbr>', '').includes(`<code>${name}</code>`), `${guide} → ${name}`).toBe(true)
-        const destination = `https://libtmux.org${base}${route}`
+        const destination = `${address}${base}${route}`
         expect.soft(md.includes('[`' + name + '`](' + destination + ')'), `${guide}.md → ${name}`).toBe(true)
         // The layout recovery step needs the connection method again.
         // Format and Control also declare a windowLayout.
@@ -143,7 +145,7 @@ describe.runIf(SITE_BUILT || (selected && !ASSEMBLY_RUNNING && process.env.LIBTM
       const route = `reference/${slug}/`
       const item = html.split(`<li><a href="../../${route}"`)[1]?.split('</li>')[0]
       expect.soft(item?.trimEnd().endsWith('</a>'), id).toBe(true)
-      const link = '[`' + id + '`](https://libtmux.org' + base + route + ')'
+      const link = '[`' + id + '`](' + address + base + route + ')'
       expect.soft(md.split('\n').some((line) => line.trim() === '- ' + link), id).toBe(true)
     }
   })

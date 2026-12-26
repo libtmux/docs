@@ -1,7 +1,7 @@
 # Build scripts
 
-How to assemble a complete local copy of libtmux.org, and how the version
-manifest it serves is produced.
+How to assemble a complete local copy of libtmux.org, one port's tree, or the
+shared pages alone.
 
 ## Prerequisites
 
@@ -21,9 +21,9 @@ runtime and checkout are present. Missing optional generators produce
 $ pnpm build:site
 ```
 
-The default output is `_site/`. Each locale has its own tree, such as
-`_site/en/`, containing shared prose and a version subtree for each selected
-port. Rust, Go and Java have local guides and references as well as links to
+The default output is `_site/`: the shared pages at its root, tmux's documents
+in `_site/tmux/<version>/`, and one folder per selected port, such as
+`_site/go/`. Rust, Go and Java have local guides and references as well as links to
 their ecosystem documentation hosts.
 
 `LIBTMUX_DOCS_OUT_DIR` changes the assembly directory. The build replaces
@@ -38,14 +38,13 @@ older than fourteen days are removed during an assembly.
 
 ### Reference generator statuses
 
-The final table reports each port and version's reference result:
+The final table reports each port's reference result:
 
 - `built`: a native reference was generated and assembled.
 - `redirected`: the legacy `api/` entry points at the shell's `reference/`.
 - `skipped`: the native generator or its input is unavailable, or the run
   selected `--skip-refs`. This does not establish reference coverage.
 - `failed`: the generator failed; inspect the named `.build-logs/` file.
-- `not listed`: the selected version is absent from the port manifest.
 
 A shell compilation failure aborts the assembly. Check the summary and run
 checks against the assembled output before publishing it.
@@ -73,7 +72,11 @@ and cache directories require explicit cleanup at their own locations.
 ### Options
 
 ```console
-$ ./scripts/build-site.sh --ports py,ts --versions latest
+$ ./scripts/build-site.sh --ports py,ts
+```
+
+```console
+$ ./scripts/build-site.sh --part root
 ```
 
 ```console
@@ -86,12 +89,15 @@ $ ./scripts/build-site.sh --skip-pagefind
 
 `--ports` limits which ports get a shell build and a reference
 generation pass (comma-separated slugs from `site/src/lib/ports.ts`).
-`--versions` overrides the default `latest`. `--skip-refs` builds
+`--part root` builds the shared pages and no port, and `--part tmux` only
+tmux's manual, catalog and C reference: the two builds this repository
+publishes. `--skip-refs` builds
 only the shell and search index. `--skip-pagefind` skips the final
 indexing pass, useful while iterating on everything before it.
 
-Port CI binds any named tree to one source checkout. All identity inputs are
-required together; branches, PRs, tags, and aliases are refused without them:
+Port CI binds the tree it publishes to one source checkout. All identity inputs
+are required together. A port is built as `latest`, its one tree, or as `pr-N`,
+a preview; any other name is refused:
 
 ```console
 $ LIBTMUX_DOCS_PORT=ruby \
@@ -99,19 +105,34 @@ $ LIBTMUX_DOCS_PORT=ruby \
     LIBTMUX_DOCS_VERSION_KIND=pr \
     LIBTMUX_DOCS_SOURCE_REF=0123456789abcdef0123456789abcdef01234567 \
     LIBTMUX_DOCS_SOURCE_SHA=0123456789abcdef0123456789abcdef01234567 \
-    LIBTMUX_DOCS_IS_DEFAULT=false \
     LIBTMUX_DOCS_CHECKOUT_RUBY=/workspace/source \
     ./scripts/build-site.sh \
     --ports ruby \
-    --versions pr-42 \
+    --skip-shell \
     --skip-refs \
     --skip-pagefind
 ```
 
-An alias also sets `LIBTMUX_DOCS_RESOLVES_TO` to the immutable tag it names.
-The preflight verifies the ref, SHA, checkout HEAD, native export, API model,
-staged guides, examples, manifest identity, canonical URLs, and robots policy
-before producing the version subtree.
+That writes `_site/pr-ruby-42/`. The preflight verifies the ref, SHA, checkout
+HEAD, native export, API model, staged guides, examples, canonical URLs and
+robots policy before producing the tree.
+
+### Building the shared pages from what the ports published
+
+The search index and the full inventory cover every port, but this repository
+builds none of them. Download what each port published about itself, then build
+the root from it:
+
+```console
+$ node scripts/fetch-published.mjs published
+```
+
+```console
+$ LIBTMUX_DOCS_PUBLISHED=published \
+    ./scripts/build-site.sh --part root
+```
+
+Without `LIBTMUX_DOCS_PUBLISHED` the root build has no search over the ports.
 
 ## Lean library builds
 
@@ -157,23 +178,22 @@ signature at a Lean manual link. A Verso anchor such as `Bool___false`
 can name the block for a type and all its constructors.
 
 For an isolated local preview of that library, run the following from
-the repository root. `latest` is the default while the port has no
-stable release. The [reusable workflow](../.github/workflows/port-docs.yml)
-supplies the version, ref, default status and alias target for CI.
+the repository root. The [reusable workflow](../.github/workflows/port-docs.yml)
+supplies the version and ref for CI.
 
 ```sh
 (
   set -eu
   export LIBTMUX_DOCS_PORT=lean LIBTMUX_DOCS_VERSION=latest
-  export LIBTMUX_DOCS_VERSION_KIND=trunk LIBTMUX_DOCS_IS_DEFAULT=true
+  export LIBTMUX_DOCS_VERSION_KIND=trunk
   export LIBTMUX_DOCS_SOURCE_REF=HEAD
   export LIBTMUX_DOCS_SOURCE_SHA=$(git -C "$LIBTMUX_DOCS_CHECKOUT_LEAN" rev-parse HEAD)
-  ./scripts/build-site.sh --ports lean --versions latest --skip-shell --skip-pagefind
+  ./scripts/build-site.sh --ports lean --skip-shell --skip-pagefind
   LIBTMUX_DOCS_TEST_SOURCE_ONLY=0 pnpm --filter @libtmux/site exec vitest run test/lean-pages.test.ts
 )
 ```
 
-Open `/en/lean/latest/` on the [local server](../.github/CONTRIBUTING.md#building-and-previewing).
+Open `/lean/` on the [local server](../.github/CONTRIBUTING.md#building-and-previewing).
 Verify the Git revision in `lakefile.toml`, run the displayed files,
 and compare both source and Markdown views of the reference. This
 target replaces the local output tree with one port. Use the full
@@ -736,10 +756,10 @@ depends on.
 Assemble a complete preview:
 
 ```console
-$ LIBTMUX_DOCS_LOCALES_ROOT=/pr-42 \
+$ LIBTMUX_DOCS_PREVIEW_ROOT=/pr-42 \
     LIBTMUX_DOCS_VERSION=pr-42 \
     LIBTMUX_DOCS_VERSION_KIND=pr \
-    pnpm build:site --versions latest
+    pnpm build:site
 ```
 
 Audit the assembled preview before publishing:
@@ -750,7 +770,7 @@ $ bash scripts/check-preview.sh _site pr-42
 
 Checks the actual preview artifact for URLs escaping its prefix and internal
 links whose pages or fragments are missing. The deployment workflow runs this
-audit before uploading the complete preview, including its port/version trees.
+audit before uploading the complete preview, including its port trees.
 
 ```console
 $ node scripts/audit-site.mjs && node scripts/crawl-site.mjs
@@ -759,60 +779,11 @@ $ node scripts/audit-site.mjs && node scripts/crawl-site.mjs
 These two do need an assembled `_site/`: the first flags empty, thin and
 admonition-rendering pages, the second follows every internal link from `/`.
 
-## Version manifest
-
-`site/public/versions.json` is a committed seed with a `latest` trunk entry
-per port, so the version switcher (see
-`site/src/components/VersionSwitcher.astro`) has something to render
-before any real deploy has produced a richer manifest. `build-site.sh`
-regenerates a fuller one from the checkouts it finds and writes it over the
-seed at `_site/versions.json`, so a local assembly shows real tags where a
-checkout is present.
-
-To regenerate the manifest by hand, or to check what a fresh derivation
-looks like:
-
-```console
-$ node scripts/gen-versions.mjs
-```
-
-Writing straight to a file instead of stdout:
-
-```console
-$ node scripts/gen-versions.mjs --out site/public/versions.json
-```
-
-Entries are derived per port from each checkout named in
-`site/src/lib/ports.ts` (`~/work/python/libtmux`, and so on): git tags
-matching that port's grammar become `tag` entries, local branches matching `vX.x`
-become `branch` entries, the checkout's current `HEAD` is always `latest`
-(kind `trunk`). The newest non-prerelease tag is the port's default version.
-A prerelease-only port gets `next` and keeps `latest` as its default. RubyGems and LuaRocks release spellings keep their native
-forms. A port whose checkout is absent falls back to the same latest-only seed
-that `--seed` produces, with a note on stderr. Set
-`LIBTMUX_DOCS_CHECKOUT_<PORT>` to derive refs from an exact CI checkout.
-
-To regenerate the committed seed itself (only needed if the manifest shape
-in `site/src/lib/versions.ts` changes):
-
-```console
-$ node scripts/gen-versions.mjs --seed --out site/public/versions.json
-```
-
-`--overrides <path>` merges a partial manifest over the derived one —
-entries merge by `slug` within each port, `defaultVersion` keys replace
-outright:
-
-```console
-$ node scripts/gen-versions.mjs --overrides overrides.json
-```
-
 ## Search index
 
-The assembly runs Pagefind over the locale tree after shell and native
-pages are assembled. `--skip-pagefind` omits that pass. Development and
-partial builds can have no index; the search panel reports the missing
-index instead of implying that the current page contains no matches.
-
-The search bundle uses the locale root, including a PR preview's prefix,
-so port and version pages share the assembled index.
+The assembly runs Pagefind over the finished pages, native ones included.
+`--skip-pagefind` omits that pass. A port build writes its records to
+`search.ndjson.gz` instead of an index of its own, and the root build makes one
+index from every port's records, so a search from any page covers the whole
+site. A development or partial build can have no index; the search panel says so
+instead of implying that the current page contains no matches.

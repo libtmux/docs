@@ -6,7 +6,7 @@ import { SymbolIndex } from '../src/link.ts'
 import type { ApiModel, ApiSymbol } from '../src/model.ts'
 
 const model = JSON.parse(readFileSync(new URL('../../../site/src/data/api/rs.json', import.meta.url), 'utf8')) as ApiModel
-const hrefFor = (symbol: ApiSymbol) => `/en/rs/latest/reference/${symbol.slug}/`
+const hrefFor = (symbol: ApiSymbol) => `/rs/reference/${symbol.slug}/`
 const index = new SymbolIndex(model.symbols, hrefFor, 'rs')
 const split = model.nativeProvenance?.files.some((file) => file.path === 'crates/libtmux-core/src/target.rs') === true
 const idOwner = (name: string) => split ? `libtmux_core.target.${name}` : `target.${name}`

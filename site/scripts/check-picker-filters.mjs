@@ -75,57 +75,22 @@ export async function checkPickerFilters(browser, base, complete = false) {
         console.log(`Picker filters: ${colorScheme}, ${viewport.width}×${viewport.height}`)
         await page.setViewportSize(viewport)
         await page.goto(`${base}/demo/widgets/pickers/`)
-        await page.locator('[data-demo-add-locales]').click()
         await exercise(page, '[data-demo-versions] [data-version-picker]', '1.12.0', 41)
-        await exercise(page, '[data-demo-locales] [data-locale-picker]', 'sample language 12', 43)
       }
     } finally { await context.close() }
   }
   if (!complete) return
 
   const context = await newCheckContext(browser, base, { viewport: { width: 853, height: 789 }, reducedMotion: 'reduce' })
-  let release
-  const pending = new Promise((resolve) => { release = resolve })
-  await context.route('**/versions.json', async (route) => {
-    if (new URL(route.request().url()).origin !== new URL(base).origin) return route.fallback()
-    await pending
-    await route.fulfill({ contentType: 'application/json', body: JSON.stringify({ schema: 1, ports: { kotlin: [
-      { slug: 'latest', label: 'latest', kind: 'trunk', supported: true },
-      { slug: 'v1.12.0', label: 'v1.12.0', kind: 'release', supported: true },
-      { slug: 'v1.13.0-alpha.1', label: 'v1.13.0-alpha.1', kind: 'release', supported: true },
-    ] } }) })
-  })
   try {
     const page = await context.newPage()
     await page.goto(`${base}/demo/widgets/pickers/`)
-    const picker = page.locator('[data-demo-published] [data-version-picker]')
-    await picker.locator(':scope > summary').click()
-    const search = picker.locator('[data-picker-search]')
-    await search.fill('1.12')
-    assert(await picker.locator('[data-picker-empty]').isVisible())
-    release()
-    await picker.getByRole('link', { name: 'v1.12.0', exact: true }).waitFor()
-    assert.equal(await picker.locator('[data-picker-option]:visible').count(), 1, 'A delayed manifest respects the active query')
-    assert.deepEqual(await picker.locator('[data-picker-group]:visible .doc-picker-title').allTextContents(), ['Releases'])
-    await search.fill('prereleases')
-    assert.equal(await picker.locator('[data-picker-option]:visible').count(), 1)
-    assert.deepEqual(await picker.locator('[data-picker-group]:visible .doc-picker-title').allTextContents(), ['Prereleases'])
-    await search.fill('')
-    assert.equal(await picker.locator('[data-picker-option]:visible').count(), 3)
-    await bounds(page, picker.locator('[data-picker-panel]'))
-    await page.keyboard.press('Escape')
-    await page.locator('[data-demo-add-locales]').click()
-    const locales = page.locator('[data-demo-locales] [data-locale-picker]')
-    await locales.locator(':scope > summary').click()
-    await locales.locator('[data-picker-search]').fill('sample language 12')
-    await locales.getByRole('link', { name: 'Sample language 12', exact: true }).click()
-    assert.equal(new URL(page.url()).hash, '#demo-locales')
     const versions = page.locator('[data-demo-versions] [data-version-picker]')
     await versions.locator(':scope > summary').click()
     await versions.locator('[data-picker-search]').fill('1.12.0')
     await versions.getByRole('link', { name: 'v1.12.0', exact: true }).click()
-    assert.equal(new URL(page.url()).hash, '#demo-versions', 'Sample versions use their own destination after choosing a sample language')
-  } finally { release(); await context.unrouteAll({ behavior: 'wait' }); await context.close() }
+    assert.equal(new URL(page.url()).hash, '#demo-versions', 'Sample versions use their own destination')
+  } finally { await context.close() }
 
   const noScript = await newCheckContext(browser, base, { javaScriptEnabled: false, viewport: { width: 853, height: 789 } })
   try {
@@ -141,5 +106,5 @@ export async function checkPickerFilters(browser, base, complete = false) {
     assert.equal(new URL(page.url()).hash, '#demo-versions', 'No-JavaScript version links remain usable')
     assert.equal(await page.locator(new URL(page.url()).hash).count(), 1, 'The sample destination exists')
   } finally { await noScript.close() }
-  console.log('Picker filters: both themes, 280–853px, short viewports, wheel/keyboard scrolling, reopening, delayed versions, and no JavaScript PASS')
+  console.log('Picker filters: both themes, 280–853px, short viewports, wheel/keyboard scrolling, reopening, and no JavaScript PASS')
 }

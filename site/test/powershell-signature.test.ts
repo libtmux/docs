@@ -5,7 +5,7 @@ import { nativeSignatureText } from '../src/lib/api-sections'
 import { symbolMarkdown } from '../src/lib/symbol-markdown'
 
 const model = API_MODELS.powershell
-const index = createApiIndex(model, (symbol) => `/en/powershell/latest/reference/${symbol.slug}/`)
+const index = createApiIndex(model, (symbol) => `/powershell/reference/${symbol.slug}/`)
 const invoke = model.symbols.find((symbol) => symbol.name === 'Invoke-TmuxCommand')!
 
 describe('PowerShell syntax layout', () => {

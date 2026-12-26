@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto'
 import { parseFrontmatter } from '@astrojs/markdown-remark'
 import { Window, type Element as DomElement } from 'happy-dom'
 import { describe, expect, it } from 'vitest'
-import { CONCEPT_DESCRIPTIONS, PORTS, hasPackageInstalls, productAvailable, productDescription, productIsConcept, productInDevelopment, productStatus, workspaceInstallGuidance, workspaceOverviewNotice, type Port } from '../src/lib/ports'
+import { CONCEPT_DESCRIPTIONS, PORTS, hasPackageInstalls, productAvailable, productDescription, productIsConcept, productInDevelopment, productStatus, workspaceInstallGuidance, workspaceOverviewNotice, type Port, portTree } from '../src/lib/ports'
 import { proseSources } from '../../scripts/lib/api-destinations.mjs'
 import { REGISTRY } from '../src/lib/registry'
 import { LANG_TO_PORT } from '../src/plugins/remark-port-code.mjs'
@@ -17,20 +17,13 @@ import { docsPath, type DocsPage } from '../src/lib/docs-paths'
 import { docsEntriesAvailable } from '../src/lib/page-port-links'
 import { documentationAreas, SOURCE_GUIDE_PORTS, sourceGuideRedirectsFor, sourceGuidesFor } from '../src/lib/port-documentation'
 import { KNOWN_PORTS, resolvePortData } from '../src/lib/workspace-shared-slots'
-import { DEFAULT_LOCALE, isLocale } from '../src/i18n/locales'
 import type { ApiTreeJson } from '../src/lib/api-search'
 import { PRODUCT_SECTIONS } from '../src/lib/product-api-sections'
 import { loadAstroTemplate, renderAstroTemplate } from './astro-templates'
 
-interface Manifest {
-  ports: Record<string, { slug: string; supported: boolean }[]>
-  defaultVersion: Record<string, string>
-}
-
 interface ProductPage {
   port: string
   name: string
-  version: string
   product: 'mcp' | 'workspace'
   section: string
   path: string
@@ -82,24 +75,23 @@ function referenceDeclarations(html: string, document?: Window['document']) {
   declarationIndexes.set(identity, declarations)
   return declarations
 }
-const manifest = (): Manifest => JSON.parse(read('versions.json'))
+/** The version every port is built at in a whole site. */
+const BUILD = 'latest'
 /** The pages a manifest lists at or below a product's overview, other than the overview, with or without a trailing slash. */
 const pagesBeyondOverview = (pages: { url: string }[], overview: string) => pages
   .map((entry) => new URL(entry.url).pathname.replace(/\/*$/, '/'))
   .filter((path) => path.startsWith(overview) && path !== overview)
 const urlFor = (path: string) => new URL(`/${SITE_PREFIX}${path}`, 'https://libtmux.org')
-const productUrl = new RegExp(`/(?:${portSlugs(primaryPorts)})/[^/]+/(?:mcp|workspace)(?:/|$)`)
+const productUrl = new RegExp(`/(?:${portSlugs(primaryPorts)})/(?:mcp|workspace)(?:/|$)`)
 // Only a documented Internals section without a public Topics page needs this redirect.
 function legacyWorkspaceTopics(url: string) {
-  const match = /\/([^/]+)\/[^/]+\/workspace\/topics\/?$/.exec(url)
+  const match = /\/([^/]+)\/workspace\/topics\/?$/.exec(url)
   if (!match || !PORTS.some((port) => port.slug === match[1])) return false
   const sections = sectionsFor(match[1], 'workspace')
   return sections.includes('internals/topics') && !sections.includes('topics')
 }
 // A page's storage identity under `ports/` must not reach a public link.
 const storageIdentity = new RegExp(`/ports/(?:${portSlugs()})/`)
-// Port documentation is not translated, so no port tree exists under a translated locale.
-const localizedPortTree = new RegExp(`^/ja/(?:${portSlugs()})/`)
 
 type SourcePage = DocsPage & { data: DocsPage['data'] & { title: string } }
 const sourceByPort = new Map<string, Map<string, SourcePage>>()
@@ -112,10 +104,7 @@ function documentsFor(port: string): Map<string, SourcePage> {
   if (!sourceEntries) {
     const base = new URL('../src/content/docs/', import.meta.url)
     const idFor = (file: string) => file.replace(/\.mdx?$/, '').replace(/\/index$/, '')
-    const entries = globSync(['**/*.md', '**/*.mdx'], { cwd: base }).filter((file) => {
-      const locale = file.split('/')[0]
-      return !isLocale(locale) || locale === DEFAULT_LOCALE
-    }).map((file) => ({
+    const entries = globSync(['**/*.md', '**/*.mdx'], { cwd: base }).map((file) => ({
       id: idFor(file), data: parseFrontmatter(readFileSync(new URL(file, base), 'utf8')).frontmatter,
     })) as SourcePage[]
     const owned = new Set(entries.map((entry) => entry.id))
@@ -239,16 +228,11 @@ it('keeps declared product entry pages in the source-derived checks', () => {
 })
 
 function pages(): ProductPage[] {
-  const versions = manifest()
-  return primaryPorts.flatMap((port) => {
-    const supported = versions.ports[port.slug]?.filter((entry) => entry.supported) ?? []
-    expect(supported.length, `${port.slug} has assembled supported versions`).toBeGreaterThan(0)
-    return supported.flatMap(({ slug: version }) => products.flatMap((product) =>
-      sectionsFor(port.slug, product).map((section) => ({
-        port: port.slug, name: port.name, version, product, section,
-        path: `${port.slug}/${version}/${product}/${section ? `${section}/` : ''}`,
-      }))))
-  })
+  return primaryPorts.flatMap((port) => products.flatMap((product) =>
+    sectionsFor(port.slug, product).map((section) => ({
+      port: port.slug, name: port.name, product, section,
+      path: `${portTree(port.slug, BUILD)}${product}/${section ? `${section}/` : ''}`,
+    }))))
 }
 
 function resolves(href: string, from = 'https://libtmux.org/'): boolean {
@@ -464,30 +448,29 @@ async function redirectsTo(path: string, target: string): Promise<void> {
 }
 
 describe.skipIf(!SITE_BUILT)('assembled MCP and Workspace Manager docs', () => {
-  it('publishes source guides only below their port version', async () => {
+  it('publishes source guides only below their port', async () => {
     expect(existsSync(sitePath('_staged'))).toBe(false)
-    expect(existsSync(publishedPath(`${PREVIEW_PREFIX}/ja/_staged`))).toBe(false)
     expect(existsSync(sitePath('guides/source'))).toBe(false)
-    expect(existsSync(sitePath('ruby/latest/guides/core/index.html'))).toBe(true)
-    expect(existsSync(sitePath('lua/latest/guides/overview/index.html'))).toBe(true)
-    await redirectsTo('ruby/latest/guides/source/core', 'ruby/latest/guides/core/')
-    await redirectsTo('ruby/latest/guides/source/async', 'ruby/latest/guides/async/')
-    await redirectsTo('lua/latest/guides/source/overview', 'lua/latest/guides/overview/')
-    await redirectsTo('lua/latest/guides/source/runtime', 'lua/latest/guides/runtime/')
+    expect(existsSync(sitePath('ruby/guides/core/index.html'))).toBe(true)
+    expect(existsSync(sitePath('lua/guides/overview/index.html'))).toBe(true)
+    await redirectsTo('ruby/guides/source/core', 'ruby/guides/core/')
+    await redirectsTo('ruby/guides/source/async', 'ruby/guides/async/')
+    await redirectsTo('lua/guides/source/overview', 'lua/guides/overview/')
+    await redirectsTo('lua/guides/source/runtime', 'lua/guides/runtime/')
     // Public product roots that these ports no longer claim lead to the language home.
-    for (const path of ['lua/latest/mcp/', 'lua/latest/workspace/', 'elixir/latest/mcp/', 'elixir/latest/workspace/', 'haskell/latest/workspace/',
-      'erlang/latest/workspace/', 'erlang/latest/guides/workspace-json/', 'powershell/latest/mcp/', 'powershell/latest/guides/mcp/']) {
-      await redirectsTo(path, `${path.split('/')[0]}/latest/`)
+    for (const path of ['lua/mcp/', 'lua/workspace/', 'elixir/mcp/', 'elixir/workspace/', 'haskell/workspace/',
+      'erlang/workspace/', 'erlang/guides/workspace-json/', 'powershell/mcp/', 'powershell/guides/mcp/']) {
+      await redirectsTo(path, `${path.split('/')[0]}/`)
     }
-    await inspect('powershell/latest/mcp/', (document) => {
+    await inspect('powershell/mcp/', (document) => {
       expect(document.querySelector('meta[name="robots"]')?.getAttribute('content')).toContain('noindex')
-      expect(document.querySelector('a[href]')?.getAttribute('href')).toBe(urlFor('powershell/latest/').pathname)
+      expect(document.querySelector('a[href]')?.getAttribute('href')).toBe(urlFor('powershell/').pathname)
     })
   })
 
   it('renders Lua Server in the public Server branch of its API sidebar', async () => {
-    await inspect('lua/latest/reference/libtmux-server', (document) => {
-      const current = document.querySelector('[role="tree"] a[aria-current="page"][href$="/lua/latest/reference/libtmux-server/"]')
+    await inspect('lua/reference/libtmux-server', (document) => {
+      const current = document.querySelector('[role="tree"] a[aria-current="page"][href$="/lua/reference/libtmux-server/"]')
       expect(current).toBeDefined()
       const ancestors: Array<NonNullable<typeof current>> = []
       let node = current?.closest('[role="treeitem"]')
@@ -500,7 +483,7 @@ describe.skipIf(!SITE_BUILT)('assembled MCP and Workspace Manager docs', () => {
       // A row shows its id only when a sibling shares its name.
       const first = top?.querySelector(':scope > [role="group"] > li:first-child > .api-nav__row')
       expect(first?.querySelector('.api-nav__label')?.textContent?.trim()).toBe('Server')
-      expect(first?.querySelector('a')?.getAttribute('href')).toMatch(/\/lua\/latest\/reference\/libtmux-server\/$/)
+      expect(first?.querySelector('a')?.getAttribute('href')).toMatch(/\/lua\/reference\/libtmux-server\/$/)
       const badge = first?.querySelector('.api-nav__kind')
       expect(badge?.textContent).toBe('C')
       expect(badge?.getAttribute('title')).toBe('class')
@@ -508,16 +491,16 @@ describe.skipIf(!SITE_BUILT)('assembled MCP and Workspace Manager docs', () => {
     })
   })
 
-  it.each(PORTS.filter((port) => !port.parentLibrary).map((port) => port.slug))('%s exposes supported products from latest homes and core navigation', async (port) => {
+  it.each(PORTS.filter((port) => !port.parentLibrary).map((port) => port.slug))('%s exposes supported products from its home and core navigation', async (port) => {
     const sections = ['guides', 'topics'].filter((section) => documentsFor(port).has(section))
     for (const section of ['', ...sections.map((section) => `${section}/`)]) {
-      const path = `${port}/latest/${section}`
+      const path = `${port}/${section}`
       await inspect(path, (document) => {
         const navigation = document.querySelectorAll(section ? '[data-surface-picker]' : 'main')
         expect(navigation.length, `${path} product entry points`).toBeGreaterThan(0)
         for (const container of navigation) {
           for (const product of products) {
-            const expected = urlFor(`${port}/latest/${product}/`).pathname
+            const expected = urlFor(`${port}/${product}/`).pathname
             const links = [...container.querySelectorAll('a[href]')]
               .filter((entry) => new URL(entry.getAttribute('href')!, urlFor(path)).pathname === expected)
             if (!productAvailable(PORTS.find((entry) => entry.slug === port)!, product)) {
@@ -538,7 +521,7 @@ describe.skipIf(!SITE_BUILT)('assembled MCP and Workspace Manager docs', () => {
           expect(current?.getAttribute('href'), `${path} selected section`).toBe(urlFor(path).pathname)
           for (const nav of document.querySelectorAll('[data-section-navigation] nav')) {
             expect([...nav.querySelectorAll('a[href]')].some((link) => products.some((product) =>
-              new URL(link.getAttribute('href')!, urlFor(path)).pathname.startsWith(urlFor(`${port}/latest/${product}/`).pathname))),
+              new URL(link.getAttribute('href')!, urlFor(path)).pathname.startsWith(urlFor(`${port}/${product}/`).pathname))),
               `${path} section sidebar excludes other apps`).toBe(false)
           }
         }
@@ -552,8 +535,8 @@ describe.skipIf(!SITE_BUILT)('assembled MCP and Workspace Manager docs', () => {
 
   it('surfaces Ruby Async and Lua runtime domains without presenting Lua products as available', async () => {
     const domains = [
-      { port: 'ruby', path: 'ruby/latest/', target: 'ruby/latest/guides/async/', label: 'Async', group: 'Companion packages' },
-      { port: 'lua', path: 'lua/latest/', target: 'lua/latest/guides/runtime/', label: 'luv and Neovim', group: 'Runtime adapters' },
+      { port: 'ruby', path: 'ruby/', target: 'ruby/guides/async/', label: 'Async', group: 'Companion packages' },
+      { port: 'lua', path: 'lua/', target: 'lua/guides/runtime/', label: 'luv and Neovim', group: 'Runtime adapters' },
     ]
     for (const domain of domains) {
       await inspect(domain.path, (document) => {
@@ -572,9 +555,9 @@ describe.skipIf(!SITE_BUILT)('assembled MCP and Workspace Manager docs', () => {
         expect(links[0].getAttribute('aria-current')).toBe('page')
       })
     }
-    await inspect('lua/latest/', (document) => {
+    await inspect('lua/', (document) => {
       for (const product of products) {
-        expect(document.querySelector(`main a[href="${urlFor(`lua/latest/${product}/`).pathname}"]`),
+        expect(document.querySelector(`main a[href="${urlFor(`lua/${product}/`).pathname}"]`),
           `Lua landing omits unavailable ${product}`).toBeNull()
       }
     })
@@ -590,8 +573,8 @@ describe.skipIf(!SITE_BUILT)('assembled MCP and Workspace Manager docs', () => {
       const source = documentsFor(page.port).get(`${page.product}${page.section ? `/${page.section}` : ''}`)!
       expect(text(headings1[0]!), page.path).toBe(headingTitle(source.data))
       const context = html.match(/<div\b[^>]*class="surface-picker-footer"[^>]*>([\s\S]*?)<\/div>/i)?.[1]
-      expect(context, `${page.path} language and version context`).toBeDefined()
-      expect(text(context!), page.path).toBe(`${page.name} · ${page.version} · en`)
+      expect(context, `${page.path} port context`).toBeDefined()
+      expect(text(context!), page.path).toBe(page.name)
       expect(tags(article!, 'p').length, `${page.path} substantive prose`).toBeGreaterThan(2)
       for (const [block] of article!.matchAll(/<figure\b[^>]*>[\s\S]*?<\/figure>|<pre\b[^>]*>[\s\S]*?<\/pre>/gi)) {
         const language = attribute(tags(block, 'pre')[0] ?? '', 'data-language')?.toLowerCase()
@@ -609,13 +592,6 @@ describe.skipIf(!SITE_BUILT)('assembled MCP and Workspace Manager docs', () => {
       expect(hrefs.filter((href) => new URL(href, urlFor(page.path)).origin === 'https://libtmux.org'
         && storageIdentity.test(href)),
         `${page.path} storage identities in public links`).toEqual([])
-      if (!page.section && page.version !== 'latest') {
-        const home = pageHtml(`${page.port}/${page.version}/`)
-        const main = home.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1] ?? ''
-        const entryPoints = tags(main, 'a').map((tag) => attribute(tag, 'href')).filter((href): href is string => Boolean(href))
-          .map((href) => new URL(href, urlFor(page.path)).pathname)
-        expect(entryPoints, `${page.path} port-home entry point`).toContain(urlFor(page.path).pathname)
-      }
     }
   })
 
@@ -641,22 +617,21 @@ describe.skipIf(!SITE_BUILT)('assembled MCP and Workspace Manager docs', () => {
 
   it('covers every registered port in the patterns that name ports', () => {
     for (const port of PORTS) {
-      expect(storageIdentity.test(`/en/ports/${port.slug}/guides/`), `${port.slug} storage identity`).toBe(true)
-      expect(localizedPortTree.test(`/ja/${port.slug}/latest/`), `${port.slug} localized tree`).toBe(true)
-      if (!port.parentLibrary) expect(productUrl.test(`/en/${port.slug}/latest/mcp/`), `${port.slug} product URL`).toBe(true)
+      expect(storageIdentity.test(`/ports/${port.slug}/guides/`), `${port.slug} storage identity`).toBe(true)
+      if (!port.parentLibrary) expect(productUrl.test(`/${port.slug}/mcp/`), `${port.slug} product URL`).toBe(true)
       const redirected = documentsFor(port.slug).has('workspace/internals/topics') && !documentsFor(port.slug).has('workspace/topics')
-      expect(legacyWorkspaceTopics(`/en/${port.slug}/latest/workspace/topics/`), `${port.slug} legacy Topics`).toBe(redirected)
+      expect(legacyWorkspaceTopics(`/${port.slug}/workspace/topics/`), `${port.slug} legacy Topics`).toBe(redirected)
     }
-    expect(productUrl.test('/en/elixir/latest/mcp/guides/')).toBe(true)
-    expect(productUrl.test('/en/elixir/latest/guides/overview/')).toBe(false)
+    expect(productUrl.test('/elixir/mcp/guides/')).toBe(true)
+    expect(productUrl.test('/elixir/guides/overview/')).toBe(false)
   })
 
   it('finds a listed page beneath a product overview whatever its name or trailing slash', () => {
-    const overview = '/en/elixir/latest/mcp/'
+    const overview = '/elixir/mcp/'
     const listed = (...paths: string[]) => pagesBeyondOverview(paths.map((path) => ({ url: `https://libtmux.org${path}` })), overview)
-    expect(listed('/en/elixir/latest/mcp/', '/en/elixir/latest/mcp', '/en/elixir/latest/', '/en/elixir/latest/mcp-notes/')).toEqual([])
-    expect(listed('/en/elixir/latest/mcp/guides')).toEqual(['/en/elixir/latest/mcp/guides/'])
-    expect(listed('/en/elixir/latest/mcp/guides/', '/en/elixir/latest/mcp/cookbook/step')).toEqual(['/en/elixir/latest/mcp/guides/', '/en/elixir/latest/mcp/cookbook/step/'])
+    expect(listed('/elixir/mcp/', '/elixir/mcp', '/elixir/', '/elixir/mcp-notes/')).toEqual([])
+    expect(listed('/elixir/mcp/guides')).toEqual(['/elixir/mcp/guides/'])
+    expect(listed('/elixir/mcp/guides/', '/elixir/mcp/cookbook/step')).toEqual(['/elixir/mcp/guides/', '/elixir/mcp/cookbook/step/'])
   })
 
   it('opens a product overview with its install picker, then its section cards', async () => {
@@ -695,9 +670,9 @@ describe.skipIf(!SITE_BUILT)('assembled MCP and Workspace Manager docs', () => {
         expect(picker?.querySelector('.surface-current small')?.textContent, `${page.path} available section`).toBe('Home')
         const current = picker?.querySelectorAll('[aria-current="location"]')
         expect(current, `${page.path} one available destination`).toHaveLength(1)
-        expect(current![0].getAttribute('href'), `${page.path} core overview`).toBe(urlFor(`${page.port}/${page.version}/core/`).pathname)
+        expect(current![0].getAttribute('href'), `${page.path} core overview`).toBe(urlFor(`${portTree(page.port, BUILD)}core/`).pathname)
         expect(resolves(current![0].getAttribute('href')!), `${page.path} core overview exists`).toBe(true)
-        const unavailable = urlFor(`${page.port}/${page.version}/${page.product}/`).pathname
+        const unavailable = urlFor(`${portTree(page.port, BUILD)}${page.product}/`).pathname
         const navigation = document.querySelectorAll('[data-surface-picker] a[href], [data-section-navigation] a[href], .doc-card[href]')
         expect([...navigation].some((link) => new URL(link.getAttribute('href')!, urlFor(page.path)).pathname.startsWith(unavailable)),
           `${page.path} unavailable product omitted from navigation`).toBe(false)
@@ -706,7 +681,7 @@ describe.skipIf(!SITE_BUILT)('assembled MCP and Workspace Manager docs', () => {
       const surface = page.product === 'mcp' ? 'MCP' : 'Workspace Manager'
       if (sourceGuide(page.port, 'workspace') && page.product === 'workspace' && page.section === '') {
         expect(document.querySelector('[data-workspace-coming]'), `${page.path} native examples already documented`).toBeNull()
-        const guide = urlFor(`${page.port}/${page.version}/workspace/source-guide/`).pathname
+        const guide = urlFor(`${portTree(page.port, BUILD)}workspace/source-guide/`).pathname
         expect([...document.querySelectorAll('article a[href]')].some((link) =>
           new URL(link.getAttribute('href')!, urlFor(page.path)).pathname === guide), `${page.path} native example guide`).toBe(true)
       }
@@ -720,7 +695,7 @@ describe.skipIf(!SITE_BUILT)('assembled MCP and Workspace Manager docs', () => {
       const current = picker?.querySelectorAll('[aria-current="location"]')
       expect(current, `${page.path} one current section`).toHaveLength(1)
       const sourceGuideSection = page.section === 'source-guide' && !sectionsFor(page.port, page.product).includes('guides')
-      const sectionPath = `${page.port}/${page.version}/${page.product}/${sourceGuideSection ? 'source-guide/' : section === 'home' ? '' : `${section}/`}`
+      const sectionPath = `${portTree(page.port, BUILD)}${page.product}/${sourceGuideSection ? 'source-guide/' : section === 'home' ? '' : `${section}/`}`
       expect(current![0].getAttribute('href'), `${page.path} current destination`).toBe(urlFor(sectionPath).pathname)
       expect(resolves(current![0].getAttribute('href')!), `${page.path} current destination exists`).toBe(true)
       // The API reference is the reference sidebar, one navigation for every viewport; the other sections share the section sidebar.
@@ -732,7 +707,7 @@ describe.skipIf(!SITE_BUILT)('assembled MCP and Workspace Manager docs', () => {
         const links = [...nav.querySelectorAll('a[href]')]
         expect(links.length, `${page.path} current section pages`).toBeGreaterThan(0)
         const sourceGuidePath = sourceGuide(page.port, page.product) && section === 'guides'
-          ? urlFor(`${page.port}/${page.version}/${page.product}/source-guide/`).pathname : undefined
+          ? urlFor(`${portTree(page.port, BUILD)}${page.product}/source-guide/`).pathname : undefined
         if (sourceGuidePath) {
           const guides = links.filter((link) => new URL(link.getAttribute('href')!, urlFor(page.path)).pathname === sourceGuidePath)
           expect(guides, `${page.path} native guide`).toHaveLength(1)
@@ -742,7 +717,7 @@ describe.skipIf(!SITE_BUILT)('assembled MCP and Workspace Manager docs', () => {
           const href = link.getAttribute('href')!
           const path = new URL(href, urlFor(page.path)).pathname
           if (section === 'reference') {
-            const prefix = urlFor(`${page.port}/${page.version}/${page.product}/`).pathname
+            const prefix = urlFor(`${portTree(page.port, BUILD)}${page.product}/`).pathname
             expect(path.startsWith(prefix), `${page.path} reference stays in its app`).toBe(true)
             expect(page.product === 'mcp' ? ['reference'] : ['reference', 'cli'], `${page.path} reference kinds`)
               .toContain(path.slice(prefix.length).split('/')[0])
@@ -751,7 +726,7 @@ describe.skipIf(!SITE_BUILT)('assembled MCP and Workspace Manager docs', () => {
         }
         if (page.product === 'mcp' && page.section === 'reference' && productAvailable(port, 'mcp')) {
           for (const section of Object.keys(MCP_SECTIONS)) {
-            const target = urlFor(`${page.port}/${page.version}/mcp/${section}/`).pathname
+            const target = urlFor(`${portTree(page.port, BUILD)}mcp/${section}/`).pathname
             const count = mcpObjects(page.port).filter((object) => object.section === section).length
             expect([...picker!.querySelectorAll('a[href]')].some((link) => new URL(link.getAttribute('href')!, urlFor(page.path)).pathname === target),
               `${page.path} ${section} picker destination`).toBe(count > 0)
@@ -763,12 +738,12 @@ describe.skipIf(!SITE_BUILT)('assembled MCP and Workspace Manager docs', () => {
           const hrefs = links
             .map((link) => new URL(link.getAttribute('href')!, urlFor(page.path)).pathname)
           for (const section of sectionsFor(page.port, 'workspace').filter((entry) => entry.startsWith('internals'))) {
-            expect(hrefs, `${page.path} ${section} navigation`).toContain(urlFor(`${page.port}/${page.version}/workspace/${section}/`).pathname)
+            expect(hrefs, `${page.path} ${section} navigation`).toContain(urlFor(`${portTree(page.port, BUILD)}workspace/${section}/`).pathname)
           }
         }
       }
       if (page.product === 'workspace' && sectionsFor(page.port, 'workspace').includes('internals')) {
-        expect([...picker!.querySelectorAll('a[href]')].some((link) => link.getAttribute('href') === urlFor(`${page.port}/${page.version}/workspace/internals/`).pathname),
+        expect([...picker!.querySelectorAll('a[href]')].some((link) => link.getAttribute('href') === urlFor(`${portTree(page.port, BUILD)}workspace/internals/`).pathname),
           `${page.path} Internals remains reachable in the picker`).toBe(true)
       }
       if (page.product === 'workspace' && port.workspaceCli && productInDevelopment(port, 'workspace') && !page.section) {
@@ -788,7 +763,7 @@ describe.skipIf(!SITE_BUILT)('assembled MCP and Workspace Manager docs', () => {
         expect(article.match(/concept example/gi), `${page.path} states scope in the bar only`).toBeNull()
         const links = [...document.querySelectorAll('article a[href]')]
         const installation = documentsFor(page.port).has('workspace/guides/installation') ? 'guides/installation' : 'source-guide'
-        expect(links.some((link) => new URL(link.getAttribute('href')!, urlFor(page.path)).pathname === urlFor(`${page.port}/${page.version}/workspace/${installation}/`).pathname), `${page.path} native installation`).toBe(true)
+        expect(links.some((link) => new URL(link.getAttribute('href')!, urlFor(page.path)).pathname === urlFor(`${portTree(page.port, BUILD)}workspace/${installation}/`).pathname), `${page.path} native installation`).toBe(true)
         expect(links.some((link) => link.getAttribute('href') === 'https://tmuxp.git-pull.com/'), `${page.path} foreign installation`).toBe(false)
       }
     })
@@ -798,7 +773,7 @@ describe.skipIf(!SITE_BUILT)('assembled MCP and Workspace Manager docs', () => {
     for (const page of pages().filter((entry) => entry.section === 'reference'
       && entry.port === port.slug && productAvailable(port, entry.product))) {
       const concept = productIsConcept(port, page.product)
-      const prefix = `${page.port}/${page.version}/${page.product}/${page.section}/`
+      const prefix = `${portTree(page.port, BUILD)}${page.product}/${page.section}/`
       const declarations = await declarationIndex(page.path)
       expect(declarations.length, `${page.path} generated declarations`).toBeGreaterThan(0)
       for (const declaration of declarations) {
@@ -814,8 +789,8 @@ describe.skipIf(!SITE_BUILT)('assembled MCP and Workspace Manager docs', () => {
         if (page.product === 'workspace') {
           const reference = urlFor(page.path).pathname
           const expected = [
-            { name: page.name, url: urlFor(`${page.port}/${page.version}/`).pathname },
-            { name: 'Workspace Manager', url: urlFor(`${page.port}/${page.version}/workspace/`).pathname },
+            { name: page.name, url: urlFor(`${portTree(page.port, BUILD)}`).pathname },
+            { name: 'Workspace Manager', url: urlFor(`${portTree(page.port, BUILD)}workspace/`).pathname },
             { name: 'API reference', url: reference },
             ...trail,
           ]
@@ -837,7 +812,7 @@ describe.skipIf(!SITE_BUILT)('assembled MCP and Workspace Manager docs', () => {
         if (concept || productInDevelopment(port, page.product)) developmentStatus(document, samplePath, concept, page.product)
       })
       if (page.product !== 'mcp') continue
-      const toolsPath = `${page.port}/${page.version}/mcp/tools/`
+      const toolsPath = `${portTree(page.port, BUILD)}mcp/tools/`
       const tools = await inspect(toolsPath, (document) => {
         developmentStatus(document, toolsPath, concept, 'mcp')
         return [...document.querySelectorAll('.api-index-card[id] > .api-index-card__link[href]')].map((link) => link.getAttribute('href')!)
@@ -862,10 +837,8 @@ describe.skipIf(!SITE_BUILT)('assembled MCP and Workspace Manager docs', () => {
   // A port reads every page of its MCP reference in one test, so the work grows with the reference and the largest port
   // leaves little of the default deadline on a slower runner. The deadline is not what the test is about; the assertions are.
   it.each(Object.keys(MCP_REFERENCE))('%s lists all advertised protocol objects in the section menu', async (port) => {
-    const version = manifest().defaultVersion[port]
-    expect(version, `${port} default version`).toBeDefined()
     for (const [section, label] of Object.entries(MCP_SECTIONS)) {
-      const index = `${port}/${version}/mcp/${section}/`
+      const index = `${portTree(port, BUILD)}mcp/${section}/`
       const objects = mcpObjects(port).filter((object) => object.section === section)
       await inspect(index, (document) => {
         expect(document.querySelector('main .api-reference-layout'), `${index} shared layout`).not.toBeNull()
@@ -878,10 +851,10 @@ describe.skipIf(!SITE_BUILT)('assembled MCP and Workspace Manager docs', () => {
         expect(document.querySelector('.api-reference-content h1')?.textContent).toBe(label)
         const links = [...document.querySelectorAll('.api-index-card[id] > .api-index-card__link[href]')]
         expect(links.map((link) => new URL(link.getAttribute('href')!, urlFor(index)).pathname).sort())
-          .toEqual(objects.map((object) => urlFor(`${port}/${version}/${object.path}/`).pathname).sort())
+          .toEqual(objects.map((object) => urlFor(`${portTree(port, BUILD)}${object.path}/`).pathname).sort())
         if (!objects.length) expect(document.querySelector('.api-reference-content')?.textContent).toContain(`does not advertise ${section}`)
       })
-      for (const object of objects) await inspect(`${port}/${version}/${object.path}/`, (document) => {
+      for (const object of objects) await inspect(`${portTree(port, BUILD)}${object.path}/`, (document) => {
         expect(document.querySelector('main .api-reference-layout--symbol'), object.id).not.toBeNull()
         const row = document.querySelector('[data-section-navigation] nav [aria-current="page"]')
         expect(row?.textContent?.trim(), `${object.id} current row`).toBe(object.name)
@@ -903,13 +876,12 @@ describe.skipIf(!SITE_BUILT)('assembled MCP and Workspace Manager docs', () => {
   }, 30_000)
 
   it.each(primaryPorts.map((port) => port.slug))('switches to equivalent sections and the tmux documentation for %s', async (slug) => {
-    const defaults = manifest().defaultVersion
     for (const page of pages().filter((entry) => entry.port === slug && entry.section !== 'source-guide')) await inspect(page.path, (document) => {
       const links = [...document.querySelectorAll('[data-page-port-switcher] a[data-port][href]')]
       const tmux = document.querySelector('[data-page-port-switcher] .tmux-area a[href]')
       expect(tmux?.getAttribute('href'), `${page.path} tmux destination`).toBe(urlFor('tmux/').pathname)
       const counterparts = new Map([...counterpartRoutes(page.port, `${page.product}${page.section ? `/${page.section}` : ''}`)].map(([port, routes]) => [port,
-        routes.map((route) => urlFor(`${port}/${port === page.port ? page.version : defaults[port]}/${route}/`).pathname),
+        routes.map((route) => urlFor(`${portTree(port, BUILD)}${route}/`).pathname),
       ]))
       expect(links.length, `${page.path} port counterparts`).toBe([...counterparts.values()].flat().length)
       for (const port of PORTS) {
@@ -926,8 +898,7 @@ describe.skipIf(!SITE_BUILT)('assembled MCP and Workspace Manager docs', () => {
           const home = unavailable?.querySelector('a[data-picker-home]')?.getAttribute('href')
           expect(home, `${page.path} ${port.name} home exit`).toBeDefined()
           if (!productAvailable(port, page.product)) {
-            const version = port.slug === page.port ? page.version : defaults[port.slug]
-            expect(home, `${page.path} unavailable product uses core home`).toBe(urlFor(`${port.slug}/${version}/`).pathname)
+            expect(home, `${page.path} unavailable product uses core home`).toBe(urlFor(portTree(port.slug, BUILD)).pathname)
           }
           expect(resolves(home!, urlFor(page.path).href), `${page.path} ${port.name} home exists`).toBe(true)
         }
@@ -952,13 +923,12 @@ describe.skipIf(!SITE_BUILT)('assembled MCP and Workspace Manager docs', () => {
 
   it.each(primaryPorts.flatMap((port) => products.filter((product) => sourceGuide(port.slug, product))
     .map((product) => [port.slug, product] as const)))('switches from the native %s %s source guide to verified task counterparts', async (port, product) => {
-    const defaults = manifest().defaultVersion
     const routes = counterpartRoutes(port, `${product}/source-guide`)
-    const path = `${port}/${defaults[port]}/${product}/source-guide/`
+    const path = `${portTree(port, BUILD)}${product}/source-guide/`
     await inspect(path, (document) => {
       const links = [...document.querySelectorAll('[data-page-port-switcher] a[data-port][href]')]
       expect(links.map((link) => new URL(link.getAttribute('href')!, urlFor(path)).pathname).sort()).toEqual(
-        [...routes].flatMap(([slug, paths]) => paths.map((route) => urlFor(`${slug}/${defaults[slug]}/${route}/`).pathname)).sort(),
+        [...routes].flatMap(([slug, paths]) => paths.map((route) => urlFor(`${portTree(slug, BUILD)}${route}/`).pathname)).sort(),
       )
       for (const link of links) expect(resolves(link.getAttribute('href')!, urlFor(path).href)).toBe(true)
     })
@@ -986,36 +956,33 @@ describe.skipIf(!SITE_BUILT)('assembled MCP and Workspace Manager docs', () => {
       expect(document.querySelector('meta[http-equiv="refresh"]'), `${page.path} is a browse page`).toBeNull()
       expect(document.querySelector('[data-pagefind-body]'), `${page.path} is searchable`).not.toBeNull()
       expect(document.querySelector('h1')?.textContent?.trim(), page.path).toBe(page.section === 'guides' ? 'Guides' : 'Examples')
-      expect(document.querySelector('.surface-picker-footer')?.textContent?.trim(), page.path).toBe(`${page.name} · ${page.version} · en`)
+      expect(document.querySelector('.surface-picker-footer')?.textContent?.trim(), page.path).toBe(page.name)
       const cards = [...document.querySelectorAll('article .doc-card[href]')]
       expect(cards.length, `${page.path} published tasks`).toBeGreaterThan(0)
       for (const card of cards) {
         const href = card.getAttribute('href')!
         expect(resolves(href, urlFor(page.path).href), `${page.path} task ${href}`).toBe(true)
-        expect(new URL(href, urlFor(page.path)).pathname).toContain(urlFor(`${page.port}/${page.version}/workspace/`).pathname)
+        expect(new URL(href, urlFor(page.path)).pathname).toContain(urlFor(`${portTree(page.port, BUILD)}workspace/`).pathname)
       }
-      expect([...document.querySelectorAll('article a[href]')].some((link) => new URL(link.getAttribute('href')!, urlFor(page.path)).pathname.startsWith(urlFor(`${page.port}/${page.version}/workspace/internals/`).pathname)),
+      expect([...document.querySelectorAll('article a[href]')].some((link) => new URL(link.getAttribute('href')!, urlFor(page.path)).pathname.startsWith(urlFor(`${portTree(page.port, BUILD)}workspace/internals/`).pathname)),
         `${page.path} keeps builder documentation reachable`).toBe(true)
     })
   })
 
-  it('canonicalizes each version and loads nested search from the locale index', async () => {
-    const defaults = manifest().defaultVersion
+  it('names itself as canonical on every page and loads the shared search index', async () => {
     for (const page of pages()) {
       const html = pageHtml(page.path)
       const links = tags(html, 'link')
       const canonical = links.find((tag) => attribute(tag, 'rel') === 'canonical')
-      const expected = `${page.port}/${defaults[page.port]}/${page.product}/${page.section ? `${page.section}/` : ''}`
-      expect(canonical && attribute(canonical, 'href'), page.path).toBe(urlFor(expected).href)
+      expect(canonical && attribute(canonical, 'href'), page.path).toBe(urlFor(page.path).href)
       const robotsTag = tags(html, 'meta').find((tag) => attribute(tag, 'name') === 'robots')
-      const robots = robotsTag && attribute(robotsTag, 'content')
-      expect(robots, page.path).toBe(PREVIEW_PREFIX ? 'noindex, nofollow' : page.version === defaults[page.port] ? 'index, follow' : 'noindex, follow')
-      if (PREVIEW_PREFIX && page.version === defaults[page.port]) {
-        const production = readFileSync(productionPath('en', page.path, 'index.html'), 'utf8')
+      expect(robotsTag && attribute(robotsTag, 'content'), page.path).toBe(PREVIEW_PREFIX ? 'noindex, nofollow' : 'index, follow')
+      if (PREVIEW_PREFIX) {
+        const production = readFileSync(productionPath(page.path, 'index.html'), 'utf8')
         const meta = tags(production, 'meta').find((tag) => attribute(tag, 'name') === 'robots')
         expect(meta && attribute(meta, 'content'), `${page.path} production indexing`).toBe('index, follow')
         const canonical = tags(production, 'link').find((tag) => attribute(tag, 'rel') === 'canonical')
-        expect(canonical && attribute(canonical, 'href'), `${page.path} production canonical`).toBe(`https://libtmux.org/en/${page.path}`)
+        expect(canonical && attribute(canonical, 'href'), `${page.path} production canonical`).toBe(`https://libtmux.org/${page.path}`)
       }
       expect(links.filter((tag) => attribute(tag, 'hreflang')), `${page.path} no invented translations`).toHaveLength(0)
       const bundles = [...html.matchAll(/\bdata-search-bundle="([^"]+)"/g)].map((match) => match[1])
@@ -1027,39 +994,30 @@ describe.skipIf(!SITE_BUILT)('assembled MCP and Workspace Manager docs', () => {
     }
   })
 
-  it('keeps product storage paths out of shared translation coverage', () => {
-    for (const locale of ['en', 'ja']) {
-      const coverage = readFileSync(publishedPath(`${PREVIEW_PREFIX}/${locale}/meta/translations/index.html`), 'utf8')
-      expect(coverage.match(/href="\/(?:pr-\d+\/)?(?:en|ja)\/(?:ports|_staged)\/[^"]*"/g),
-        `${locale} coverage links to published shared pages`).toBeNull()
-    }
-  })
-
   it('exports real product URLs, resolved examples, and canonical sitemap entries', () => {
-    const defaults = manifest().defaultVersion
     const index = JSON.parse(read('docs.json')) as DocsManifest
     const llms = read('llms.txt')
-    const sitemapFiles = [...readFileSync(productionPath('en/sitemap-index.xml'), 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => new URL(match[1]).pathname)
+    const sitemapFiles = [...readFileSync(productionPath('sitemap-index.xml'), 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => new URL(match[1]).pathname)
     // The shell's own sitemaps list these pages. A port tree's sitemap is written by the assembly, and a
     // preview's production render has no port trees, so only the files that exist are read.
     const sitemap = sitemapFiles.filter((path) => existsSync(productionPath(path))).map((path) => readFileSync(productionPath(path), 'utf8')).join('\n')
-    for (const page of pages().filter((entry) => entry.version === defaults[entry.port])) {
+    for (const page of pages()) {
       const url = urlFor(page.path).href
       expect(index.pages.some((entry) => entry.url === url), `${url} in docs.json`).toBe(true)
       expect(llms, `${url} in llms.txt`).toContain(`](${url})`)
-      const productionUrl = `https://libtmux.org/en/${page.path}`
+      const productionUrl = `https://libtmux.org/${page.path}`
       expect(sitemap, `${productionUrl} in sitemap`).toContain(`<loc>${productionUrl}</loc>`)
       if (page.product === 'workspace' && page.port !== 'py' && page.section === 'internals/topics') {
         const legacy = productionUrl.replace('/workspace/internals/', '/workspace/')
         expect(sitemap, `${legacy} redirect is not canonical`).not.toContain(`<loc>${legacy}</loc>`)
       }
     }
-    const exportRoots = new Set(['', ...pages().map((page) => `${page.port}/${page.version}/`)])
+    const exportRoots = new Set(['', ...pages().map((page) => `${portTree(page.port, BUILD)}`)])
     for (const root of exportRoots) {
       const body = read(`${root}llms-full.txt`)
       expect(body, `${root} resolved file inclusions`).not.toMatch(/```[^\n]*file="[^"\n]+"[^\n]*\n\s*```/)
       const exported = JSON.parse(read(`${root}docs.json`)) as DocsManifest
-      const [rootPort, rootVersion] = root.split('/')
+      const [rootPort] = root.split('/')
       const visiblePorts = PORTS.filter((port) => !rootPort || port.slug === rootPort)
       expect(exported.ports.map((port) => port.slug), `${root} port scope`).toEqual(visiblePorts.map((port) => port.slug))
       for (const port of visiblePorts) {
@@ -1073,7 +1031,7 @@ describe.skipIf(!SITE_BUILT)('assembled MCP and Workspace Manager docs', () => {
           if (port.productAvailability?.[product] === 'excluded') {
             expect(metadata, `${root}${port.slug} ${product} excluded metadata`).toBeUndefined()
             expect(advertised.documentation.map((area) => area.id), `${root}${port.slug} ${product} excluded navigation`).not.toContain(product)
-            const path = `${port.slug}/${rootVersion || defaults[port.slug]}/${product}/`
+            const path = `${portTree(port.slug, BUILD)}${product}/`
             const prefix = urlFor(path).pathname
             // A product root that was public answers with a noindex redirect to the language home; nothing else is built.
             const retired = sourceGuideRedirectsFor(port.slug).some((entry) => entry.path === product)
@@ -1085,7 +1043,7 @@ describe.skipIf(!SITE_BUILT)('assembled MCP and Workspace Manager docs', () => {
               return pathname === prefix.slice(0, -1) || pathname.startsWith(prefix)
             }), `${root}${port.slug} ${product} excluded pages`).toEqual([])
             expect(read(`${root}llms.txt`), `${root}${port.slug} ${product} excluded agent links`)
-              .not.toMatch(new RegExp(`/${port.slug}/[^/]+/${product}(?:/|\\))`))
+              .not.toMatch(new RegExp(`/${port.slug}/${product}(?:/|\\))`))
             continue
           }
           expect(metadata, `${root}${port.slug} ${product} metadata`).toBeDefined()
@@ -1098,7 +1056,7 @@ describe.skipIf(!SITE_BUILT)('assembled MCP and Workspace Manager docs', () => {
           } else expect(metadata.support).toBeUndefined()
           const section = 'reference'
           if (productAvailable(port, product)) {
-            expect(new URL(metadata.reference!, urlFor(root)).pathname).toBe(urlFor(`${port.slug}/${rootVersion || defaults[port.slug]}/${product}/${section}/`).pathname)
+            expect(new URL(metadata.reference!, urlFor(root)).pathname).toBe(urlFor(`${portTree(port.slug, BUILD)}${product}/${section}/`).pathname)
           } else expect(metadata.reference).toBeNull()
           if (product === 'workspace') {
             expect(metadata.cli, `${root}${port.slug} user CLI`).toBe(port.workspaceCli ?? null)
@@ -1129,16 +1087,6 @@ describe.skipIf(!SITE_BUILT)('assembled MCP and Workspace Manager docs', () => {
         expect(legacyWorkspaceTopics(entry.url), `${root} legacy workspace Topics redirect excluded`).toBe(false)
         if (root) expect(new URL(entry.url).pathname).toContain(`/${SITE_PREFIX}${root}`)
       }
-    }
-    const japanese = publishedPath(`${PREVIEW_PREFIX}/ja/docs.json`)
-    expect(existsSync(japanese), 'Japanese assembled manifest').toBe(true)
-    const translated = JSON.parse(readFileSync(japanese, 'utf8')) as { pages: { url: string }[] }
-    expect(translated.pages.map((entry) => new URL(entry.url).pathname)
-      .filter((path) => localizedPortTree.test(path)),
-    'Japanese manifest does not invent localized port guides').toEqual([])
-    for (const entry of translated.pages.filter((entry) => productUrl.test(entry.url))) {
-      expect(new URL(entry.url).pathname, entry.url).not.toMatch(localizedPortTree)
-      expect(resolves(entry.url), entry.url).toBe(true)
     }
   })
 })

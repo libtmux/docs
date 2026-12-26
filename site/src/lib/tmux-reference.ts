@@ -9,7 +9,7 @@ import { limitPreviewSignature } from './preview-signature'
 import { navTreeFor, referenceTreeFor, referenceBreadcrumbs } from './api-tree'
 import { apiRelationshipPath } from './api-relationships'
 import { PORTS } from './ports'
-import { withPortRoot } from './site-root'
+import { withRoot } from './site-root'
 import { buildsTmuxDocumentation, TMUX_VERSIONS, tmuxApiLinks, tmuxManualUrl } from './tmux-manual-data'
 import { tmuxCatalogLinksForSource } from './tmux-catalog'
 import { tmuxScopes, tmuxUsage, tmuxUsageCommands, tmuxUsageOf, type CommandUsage, type SymbolUsage, type TmuxScope, type UsageGroup } from './tmux-library-usage'
@@ -36,7 +36,7 @@ export function tmuxSourceModel(version = 'latest'): TmuxSourceModel {
 }
 export function tmuxReferenceUrl(version = 'latest', symbol?: ApiSymbol): string {
   const slug = symbol ? symbol.slug ?? pageSlug(symbol.publicId ?? symbol.id) : ''
-  return withPortRoot(`/tmux/${version}/reference/${slug ? `${slug}/` : ''}`)
+  return withRoot(`/tmux/${version}/reference/${slug ? `${slug}/` : ''}`)
 }
 
 /** Stable declaration IDs preserve the selected symbol across releases. */
@@ -466,7 +466,7 @@ export function tmuxReferenceContext(version: string, symbol?: ApiSymbol) {
     referenceBase: tmuxReferenceUrl(version),
     pagePath: `tmux/${version}/reference${symbol ? `/${symbol.slug}` : ''}`,
     breadcrumbs: [
-      { name: 'tmux', url: withPortRoot('/tmux/') },
+      { name: 'tmux', url: withRoot('/tmux/') },
       { name: `Reference (${model.version})`, url: tmuxReferenceUrl(version) },
       ...(symbol ? referenceBreadcrumbs(model, referenceNavigation.nav, referenceNavigation.tree, symbol,
         tmuxReferenceUrl(version), (entry) => tmuxReferenceUrl(version, entry)) : []),

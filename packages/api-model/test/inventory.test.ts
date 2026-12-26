@@ -8,7 +8,7 @@ import type { ApiSymbol } from '../src/model.ts'
 
 const entry: InventoryEntry = { name: 'sample', type: 'std:label', priority: 1, uri: 'guide/#sample', dispname: 'Example' }
 const options = { project: 'libtmux', version: 'test' }
-const target: InventoryTarget = { scope: 'cxx', product: 'core', category: 'api', identity: 'libtmux::Pane', display: 'Pane', href: '/pr-42/en/cxx/v0.1.0/reference/pane/#Pane', version: 'v0.1.0' }
+const target: InventoryTarget = { scope: 'cxx', product: 'core', category: 'api', identity: 'libtmux::Pane', display: 'Pane', href: '/pr-42/cxx/reference/pane/#Pane', version: 'v0.1.0' }
 
 describe('inventory records', () => {
   it('is byte-stable regardless of collection order and preserves spaces in option names', () => {
@@ -53,7 +53,7 @@ describe('durable portable references', () => {
     const named = { ...target, scope: 'tmux@latest', identity: 'c:function:global', native: [{ type: 'c:function', name: 'global' }], legacy: [{ type: 'c:function', name: 'c:function:global' }] }
     const local = { ...named, identity: 'file:local', native: [{ type: 'c:function', name: 'local' }], legacy: [{ type: 'c:function', name: 'file:local' }], href: named.href + '-local' }
     const other = { ...local, identity: 'other:local', legacy: [{ type: 'c:function', name: 'other:local' }], href: named.href + '-other' }
-    const names = compatibilityEntries([named, local, other], '/pr-42/en/').map((entry) => entry.name)
+    const names = compatibilityEntries([named, local, other], '/pr-42/').map((entry) => entry.name)
     expect(names).toEqual(['c:function:global', 'global', 'file:local', 'other:local'])
   })
   it('preserves case, separators, literal percent escapes, and Unicode under lowercase processing', () => {
@@ -62,17 +62,17 @@ describe('durable portable references', () => {
     expect(targetKey(target)).toBe('cxx:core:api:libtmux%3a%3a%50ane')
   })
   it('separates identity and display from the current page URL', () => {
-    const moved = { ...target, display: 'A new title', href: '/pr-42/en/cxx/v0.1.0/new-page/#retained' }
+    const moved = { ...target, display: 'A new title', href: '/pr-42/cxx/new-page/#retained' }
     expect(targetKey(moved)).toBe(targetKey(target))
-    expect(targetEntries([moved], '/pr-42/en/')[0].uri).toBe('cxx/v0.1.0/new-page/#retained')
+    expect(targetEntries([moved], '/pr-42/')[0].uri).toBe('cxx/new-page/#retained')
   })
   it('normalizes glossary aliases for the case-insensitive standard term role', () => {
-    const entries = targetEntries([{ ...target, native: [{ type: 'std:term', name: 'Blocking Call' }] }], '/pr-42/en/', true)
+    const entries = targetEntries([{ ...target, native: [{ type: 'std:term', name: 'Blocking Call' }] }], '/pr-42/', true)
     expect(entries.filter((entry) => entry.type === 'std:term').map((entry) => entry.name)).toEqual(['cxx:core:blocking call', 'cxx:blocking call', 'blocking call'])
   })
   it('exports canonical program option names alongside explicit human names', () => {
     const option = { ...target, scope: 'py', product: 'workspace', native: [{ type: 'std:cmdoption', name: 'tmuxp load --append' }] }
-    const names = targetEntries([option], '/pr-42/en/', true).filter((entry) => entry.type === 'std:cmdoption').map((entry) => entry.name)
+    const names = targetEntries([option], '/pr-42/', true).filter((entry) => entry.type === 'std:cmdoption').map((entry) => entry.name)
     expect(names).toEqual(expect.arrayContaining([
       'py:workspace:tmuxp load --append', 'tmuxp load --append',
       'py:workspace:tmuxp-load.--append', 'py:tmuxp-load.--append', 'tmuxp-load.--append',
@@ -81,7 +81,7 @@ describe('durable portable references', () => {
   it('does not choose between commands whose Sphinx program names collide', () => {
     const spaced = { ...target, native: [{ type: 'std:cmdoption', name: 'tmuxp load --append' }] }
     const dashed = { ...spaced, identity: 'other-command', href: target.href + '-other', native: [{ type: 'std:cmdoption', name: 'tmuxp-load --append' }] }
-    const names = targetEntries([spaced, dashed], '/pr-42/en/', true).filter((entry) => entry.type === 'std:cmdoption').map((entry) => entry.name)
+    const names = targetEntries([spaced, dashed], '/pr-42/', true).filter((entry) => entry.type === 'std:cmdoption').map((entry) => entry.name)
     expect(names).toEqual(expect.arrayContaining(['tmuxp load --append', 'tmuxp-load --append']))
     for (const name of ['cxx:core:tmuxp-load.--append', 'cxx:tmuxp-load.--append', 'tmuxp-load.--append']) expect(names).not.toContain(name)
   })
@@ -89,18 +89,18 @@ describe('durable portable references', () => {
     const names = targetEntries([{ ...target, native: [
       { type: 'std:cmdoption', name: '--help' },
       { type: 'std:cmdoption', name: 'tmuxp-load.--append' },
-    ] }], '/pr-42/en/', true).filter((entry) => entry.type === 'std:cmdoption').map((entry) => entry.name)
+    ] }], '/pr-42/', true).filter((entry) => entry.type === 'std:cmdoption').map((entry) => entry.name)
     expect(names).toHaveLength(6)
     expect(names).toEqual(expect.arrayContaining(['--help', 'tmuxp-load.--append']))
   })
   it('rejects a target escaping the configured preview or mapping scope', () => {
-    expect(() => targetEntries([target], '/en/')).toThrow('escapes')
-    expect(() => targetEntries([target], '/pr-42/en/cxx/latest/')).toThrow('escapes')
+    expect(() => targetEntries([target], '/pr-41/')).toThrow('escapes')
+    expect(() => targetEntries([target], '/pr-42/rs/')).toThrow('escapes')
   })
   it('retains qualified native aliases when short names are ambiguous across products', () => {
     const core = { ...target, native: [{ type: 'cpp:class', name: 'Pane' }] }
     const workspace = { ...core, product: 'workspace', href: core.href.replace('reference/', 'workspace/reference/') }
-    const names = targetEntries([core, workspace], '/pr-42/en/cxx/v0.1.0/', true).filter((entry) => entry.type === 'cpp:class').map((entry) => entry.name)
+    const names = targetEntries([core, workspace], '/pr-42/cxx/', true).filter((entry) => entry.type === 'cpp:class').map((entry) => entry.name)
     expect(names).toEqual(['cxx:core:Pane', 'cxx:workspace:Pane'])
   })
 })
@@ -109,9 +109,9 @@ describe('target catalogs', () => {
   it('are written with the bytes JSON.stringify gives them, past the size of one write', () => {
     const directory = mkdtempSync(join(tmpdir(), 'target-catalog-'))
     try {
-      const header = { schema: 1, base: '/en/', defaults: { rs: 'latest' }, coverage: { inputs: [{ port: 'rs' }], missing: [] } }
+      const header = { schema: 1, base: '/', defaults: { rs: 'latest' }, coverage: { inputs: [{ port: 'rs' }], missing: [] } }
       // About 6 MB of targets, so the writer flushes more than once.
-      const targets = Array.from({ length: 40_000 }, (_, index) => ({ key: `rs:latest:${index}`, href: `/en/rs/latest/reference/${'x'.repeat(100)}-${index}/`, aliases: ['é', '"quoted"'] }))
+      const targets = Array.from({ length: 40_000 }, (_, index) => ({ key: `rs:latest:${index}`, href: `/rs/reference/${'x'.repeat(100)}-${index}/`, aliases: ['é', '"quoted"'] }))
       for (const [name, contents] of [['full', targets], ['empty', []]] as const) {
         const file = join(directory, `${name}.json`)
         writeTargetCatalog(file, header, contents)
@@ -127,7 +127,7 @@ describe('target catalogs', () => {
   it('are read back a target at a time, keeping only the targets asked for', () => {
     const directory = mkdtempSync(join(tmpdir(), 'target-catalog-'))
     try {
-      const header = { schema: 1, base: '/en/', coverage: { inputs: [{ catalog: '/en/rs/latest/targets.json' }] } }
+      const header = { schema: 1, base: '/', coverage: { inputs: [{ catalog: '/rs/targets.json' }] } }
       // Strings that hold the delimiters the reader counts, an escaped quote and multi-byte characters.
       const awkward = { scope: 'site', key: 'site:"targets":[', aliases: ['{[', '\\', ']}', 'é', '\u2028'], native: [{ type: 'std:label' }] }
       const targets = [awkward, ...Array.from({ length: 3 }, (_, index) => ({ scope: 'rs', key: `rs:latest:${index}` }))]
@@ -160,7 +160,7 @@ describe('target catalogs', () => {
   it.each([
     ['pretty-printed', JSON.stringify({ schema: 1, targets: [{ key: 'a' }] }, null, 2)],
     ['targets first', '{"targets":[{"key":"a"}],"schema":1}'],
-    ['targets between header members', '{"base":"/en/","targets":[{"key":"a"}],"version":"latest"}'],
+    ['targets between header members', '{"base":"/","targets":[{"key":"a"}],"version":"latest"}'],
     ['a nested targets key first', '{"h":{"targets":[1]},"targets":[{"key":"a"}]}'],
     ['the key text inside a header string', '{"x\\"targets":[1],"targets":[{"key":"a"}]}'],
   ])('parse a catalog laid out with %s exactly as JSON.parse does', (_, text) => {

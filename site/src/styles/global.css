@@ -989,69 +989,6 @@ html[data-theme="purple"][data-theme-mode="dark"] {
 }
 
 /*
- * Japanese text (15-typesetting.md, PageLocale, record 0052). Latin keeps IBM
- * Plex Sans, first in the stack as `var(--font-sans)`: the Fonts API registers
- * the face under a hashed family name, so the variable is the only way to name
- * it. Plex has no Japanese glyphs, so every kana and kanji falls through to the
- * reader's own Japanese sans. The variable is that hashed family followed by
- * the build's fallbacks, and the Japanese build's (`lib/sans-fallbacks.ts`)
- * name the Japanese faces first, so a generic face such as `ui-sans-serif`
- * never comes up ahead of them and an unnamed fallback never lands on a
- * Mincho serif: Hiragino on macOS and iOS, Yu Gothic and Meiryo on Windows,
- * Noto Sans CJK on Linux and Android, then `system-ui` and `sans-serif`. The
- * browser tries each family per character, so Latin stays in Plex. No web
- * font: IBM Plex Sans JP would add megabytes per weight for one translated
- * locale (decided 2026-11-14). `lang` is on the page root, so the browser also
- * picks the Japanese glyph variants.
- *
- * No Latin tracking (`letter-spacing: 0`), line height 1.85, about 40
- * characters a line, and phrase-aware breaks where the browser supports
- * `word-break: auto-phrase`, with strict line-breaking rules. Code, command
- * names and API names stay in the Latin mono face.
- */
-@layer components {
-  :lang(ja) {
-    font-family: var(--font-sans);
-    letter-spacing: 0;
-    word-break: auto-phrase;
-    line-break: strict;
-  }
-
-  /*
-   * A Japanese phrase on a page in another language, such as the language
-   * menu's "日本語". That build's `--font-sans` lists `ui-sans-serif` and
-   * `system-ui` after Plex, and the hashed Plex family cannot be named alone
-   * here, so the record's Japanese faces (`JAPANESE_SANS` in
-   * `lib/sans-fallbacks.ts`) follow the stack instead of being left out, and
-   * the browser reaches them before any platform fallback that might pick a
-   * Mincho serif. `typesetting.test.ts` holds this list to that one.
-   */
-  html:not(:lang(ja)) :lang(ja) {
-    font-family: var(--font-sans), "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, "Noto Sans CJK JP", "Noto Sans JP";
-  }
-
-  :lang(ja) :where(code, kbd, pre, samp) {
-    font-family: var(--font-mono);
-  }
-
-  :lang(ja) :where(h1, h2, h3, h4, .doc-card h3) {
-    text-wrap: balance;
-  }
-}
-
-/* In `utilities`, where the typography plugin's own measure and leading live. */
-@layer utilities {
-  :lang(ja) .prose :where(p, ul, ol, dl, blockquote),
-  :lang(ja) .locale-notice {
-    max-width: 40em;
-  }
-
-  :lang(ja) .prose :where(p, li, dd, blockquote) {
-    line-height: 1.85;
-  }
-}
-
-/*
  * A group's name on the MCP tools and prompts index is a label, not an
  * identifier, so it is set in the sans face (record 0031). Unlayered, to
  * outrank the `font-mono` utility the component writes on the heading.
@@ -1673,7 +1610,7 @@ html[data-theme-mode='dark'] .site-header .header-picker > summary:is(:hover, :f
 }
 
 /* Hangs from the right edge, so it can never push the document sideways the
-   way the locale panel's `left-0` did — that was the horizontal scrollbar on
+   way a header panel's `left-0` did — that was the horizontal scrollbar on
    every phone width. Capped against the viewport rather than the header, and
    scrollable so its controls remain reachable on a landscape phone. */
 .site-header__panel {
@@ -1688,7 +1625,7 @@ html[data-theme-mode='dark'] .site-header .header-picker > summary:is(:hover, :f
      The panel jumped narrower, then wider, under the cursor.
 
      17rem clears the widest measured state with room for a longer version
-     string or a translated label. */
+     string or a long label. */
   width: 17rem;
   max-width: calc(100vw - 2rem);
   max-height: calc(100dvh - 5rem);

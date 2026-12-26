@@ -55,7 +55,7 @@ describe('shared documentation sidebars', () => {
   it('keeps meta pages and tmux documentation in separate navigation trees', async () => {
     const entries = contentEntries(CONTENT)
     vi.mocked(getCollection<'docs'>).mockImplementation(async (_collection, filter) => entries.filter((entry) => !filter || filter(entry)))
-    const meta = hrefs(await getSidebar(undefined, 'latest', 'en', undefined, 'meta'))
+    const meta = hrefs(await getSidebar(undefined, 'latest', undefined, 'meta'))
     expect(meta).toContain('/meta/ai-policy/')
     expect(meta).toContain('/meta/intersphinx/')
     expect(meta).toContain('/meta/intersphinx/examples/')
@@ -77,9 +77,9 @@ describe('shared documentation sidebars', () => {
     const entries = contentEntries(CONTENT)
     vi.mocked(getCollection<'docs'>).mockImplementation(async (_collection, filter) => entries.filter((entry) => !filter || filter(entry)))
     const normal = hrefs(await getSidebar('py', 'latest'))
-    expect(normal).toContain('/py/latest/reference/')
-    expect(normal).toContain('/py/latest/meta/third-party-notices/')
-    expect(hrefs(await getSidebar('py', 'latest', 'en', undefined, 'meta'))).toEqual(normal)
+    expect(normal).toContain('/py/reference/')
+    expect(normal).toContain('/py/meta/third-party-notices/')
+    expect(hrefs(await getSidebar('py', 'latest', undefined, 'meta'))).toEqual(normal)
   })
 })
 
@@ -125,15 +125,15 @@ describe('the moved concept page', () => {
 
   it('renders a redirect page that names its canonical target and refreshes without script', async () => {
     const page = await loadAstroTemplate('components/docs/RedirectPage.astro')
-    const html = await renderAstroTemplate(page, { props: { destination: '/en/meta/support/', title: 'the documentation' } })
-    expect(html).toContain('<link rel="canonical" href="https://libtmux.org/en/meta/support/">')
-    expect(html).toContain('<noscript><meta http-equiv="refresh" content="0;url=/en/meta/support/"></noscript>')
+    const html = await renderAstroTemplate(page, { props: { destination: '/meta/support/', title: 'the documentation' } })
+    expect(html).toContain('<link rel="canonical" href="https://libtmux.org/meta/support/">')
+    expect(html).toContain('<noscript><meta http-equiv="refresh" content="0;url=/meta/support/"></noscript>')
     expect(html).toContain('<meta name="robots" content="noindex">')
   })
 })
 
 /**
- * The names a page can take directly under a locale root.
+ * The names a page can take directly under the site root.
  *
  * Human pages come from three places: `.astro` files and directories in
  * `src/pages`, the first segment of every content route, and the literal
@@ -148,7 +148,7 @@ function rootPages(pages: string, content: string, slugRoute: string): Map<strin
     if (entry.isDirectory()) add(entry.name, 'pages directory')
     else if (entry.name.endsWith('.astro')) {
       const name = entry.name.replace(/\.astro$/, '')
-      // The locale home and the error page are not pages beside the others.
+      // The home and the error page are not pages beside the others.
       if (name !== 'index' && name !== '404') add(name, 'pages file')
     } else if (entry.name.endsWith('.ts') && !/\.[a-z]+\.ts$/.test(entry.name)) add(entry.name.replace(/\.ts$/, ''), 'endpoint without a file extension')
   }
@@ -166,7 +166,7 @@ describe('the site root namespace', () => {
   // cross-port tool catalogue. Its `/mcp/` parent now redirects home.
   const UNDECIDED = ['mcp/tools']
   // Pages about the site itself, each kept at its old URL by a redirect.
-  const META_PAGES = ['support', 'parity', 'translations', 'third-party-notices']
+  const META_PAGES = ['support', 'parity', 'third-party-notices']
 
   const loose = (found: Map<string, string>) => [...found]
     .filter(([name]) => !ALLOWED.has(name.split('/')[0]!) && !UNDECIDED.includes(name))
@@ -196,9 +196,9 @@ describe('the site root namespace', () => {
     expect(movedPageRedirects()).toContainEqual({ path: 'mcp', target: '' })
     expect(existsSync(join(PAGES, '../components/mcp/Overview.astro'))).toBe(false)
     expect(rootPages(PAGES, CONTENT, SLUG_ROUTE).has('mcp')).toBe(false)
-    expect(redirectDestination('/en/', '')).toBe('/en/')
-    expect(redirectDestination('/pr-42/ja/', '')).toBe('/pr-42/ja/')
-    expect(redirectDestination('/en/', 'meta/support')).toBe('/en/meta/support/')
+    expect(redirectDestination('/', '')).toBe('/')
+    expect(redirectDestination('/pr-42/', '')).toBe('/pr-42/')
+    expect(redirectDestination('/', 'meta/support')).toBe('/meta/support/')
 
     // The catch-all route as it was, with the overview added back.
     const dir = mkdtempSync(join(tmpdir(), 'libtmux-root-route-'))
@@ -228,18 +228,16 @@ describe('the site root namespace', () => {
   })
 })
 
-describe('meta pages in another locale', () => {
-  it('link the English-only tmux manual from the Japanese build', async () => {
-    // A preview's Japanese build: its own root, with the port trees and tmux manual under English.
-    vi.stubEnv('LIBTMUX_DOCS_ROOT', '/pr-1/ja')
-    vi.stubEnv('LIBTMUX_DOCS_PORT_ROOT', '/pr-1/en')
+describe('meta pages in a preview', () => {
+  it('link the tmux manual inside the preview', async () => {
+    vi.stubEnv('LIBTMUX_DOCS_ROOT', '/pr-1')
     vi.resetModules()
     try {
       const page = await loadAstroTemplate('pages/meta/support.astro')
       const html = await renderAstroTemplate(page, {})
       const manual = [...html.matchAll(/href="([^"]*\/tmux\/[^"/]+\/(?:manual|reference|catalog)\/[^"]*)"/g)].map((match) => match[1])
       expect(manual.length).toBeGreaterThan(0)
-      expect(manual.filter((href) => !href.startsWith('/pr-1/en/'))).toEqual([])
+      expect(manual.filter((href) => !href.startsWith('/pr-1/'))).toEqual([])
     } finally {
       vi.unstubAllEnvs()
       vi.resetModules()

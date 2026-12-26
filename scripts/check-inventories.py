@@ -161,8 +161,8 @@ def authored_examples(root: Path, prefix: str, origin: str) -> int:
     )
     mappings = {
         name: (
-            base.replace("https://libtmux.org/en/", origin + prefix),
-            inventory.replace("https://libtmux.org/en/", origin + prefix) if inventory else None,
+            base.replace("https://libtmux.org/", origin + prefix),
+            inventory.replace("https://libtmux.org/", origin + prefix) if inventory else None,
         )
         for name, (base, inventory) in mapping.items()
     }
@@ -465,14 +465,12 @@ def audit(root: Path, prefix: str, consumers: bool) -> dict[str, AuditValue]:
     assert controls.ids == Counter({"real&id": 1, "duplicate": 2}), (
         "HTML fragment audit failed its negative controls"
     )
-    paths = [root / "targets.json", *sorted(root.glob("*/*/targets.json"))]
-    if (root / "tmux/targets.json").is_file():
-        paths.append(root / "tmux/targets.json")
+    paths = [root / "targets.json", *sorted(root.glob("*/targets.json"))]
+    paths.extend(sorted(root.glob("tmux/*/targets.json")))
     catalogs: list[tuple[Path, Catalog]] = [(path, json.loads(path.read_text())) for path in paths]
     assert catalogs[0][1]["base"] == prefix, (
         "Full inventory catalog has the wrong deployment prefix"
     )
-    manifest = json.loads((root / "versions.json").read_text())
     all_html = sorted(path.resolve() for path in root.rglob("*.html"))
     if len(all_html) >= 64:
         workers = min(os.cpu_count() or 4, 8)
@@ -507,10 +505,6 @@ def audit(root: Path, prefix: str, consumers: bool) -> dict[str, AuditValue]:
             assert target["key"] == target["key"].lower(), (
                 f"Label is changed by std:ref: {target['key']}"
             )
-            if full and target["scope"] in manifest["ports"]:
-                assert target["version"] == manifest["defaultVersion"][target["scope"]], (
-                    f"Wrong full-inventory version: {target['key']}"
-                )
             if not full:
                 if tmux_default:
                     assert target["scope"] == "site" or (
@@ -537,8 +531,12 @@ def audit(root: Path, prefix: str, consumers: bool) -> dict[str, AuditValue]:
             if not file.is_relative_to(catalog_root):
                 continue
             relative = file.relative_to(catalog_root)
-            if full and relative.parts[0] in manifest["ports"]:
-                continue  # Scoped catalogs cover all built versions, including nondefaults.
+            if (
+                full
+                and (root / relative.parts[0] / "targets.json").is_file()
+                and relative.parts[0] != "tmux"
+            ):
+                continue  # A port's own catalog covers its tree.
             owner = owners_by_path[file]
             if not owner or owner.get("exclude"):
                 continue
@@ -623,10 +621,8 @@ def audit(root: Path, prefix: str, consumers: bool) -> dict[str, AuditValue]:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("site", type=Path, help="Assembled locale directory")
-    parser.add_argument(
-        "base", help="URL prefix including locale and optional preview, ending in /"
-    )
+    parser.add_argument("site", type=Path, help="Assembled site directory")
+    parser.add_argument("base", help="URL prefix, `/` or `/pr-42/`")
     parser.add_argument(
         "--no-consumers",
         action="store_true",

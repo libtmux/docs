@@ -15,15 +15,15 @@ vi.setConfig({ testTimeout: 60_000 })
 describe('the breadcrumb (Breadcrumb, record 0021)', () => {
   const trail = async (crumbs: unknown[]) => {
     const template = await loadAstroTemplate('components/PageToolbar.astro', { real: ['components/api/SymbolName.astro'] })
-    const win = new Window({ url: 'https://libtmux.org/en/go/latest/reference/tmux-pane-capture/' })
+    const win = new Window({ url: 'https://libtmux.org/go/reference/tmux-pane-capture/' })
     windows.push(win)
     win.document.body.innerHTML = withoutScope(await renderAstroTemplate(template, { props: { breadcrumbs: crumbs } }))
     return win.document
   }
   const items = [
-    { name: 'Go', url: '/en/go/latest/' }, { name: 'Core Library', url: '/en/go/latest/core/' },
-    { name: 'API reference', url: '/en/go/latest/reference/' }, { name: 'Pane section', url: '/en/go/latest/reference/#section-pane' },
-    { name: 'Pane', url: '/en/go/latest/reference/tmux-pane/', symbol: true }, { name: 'Capture', symbol: true },
+    { name: 'Go', url: '/go/' }, { name: 'Core Library', url: '/go/core/' },
+    { name: 'API reference', url: '/go/reference/' }, { name: 'Pane section', url: '/go/reference/#section-pane' },
+    { name: 'Pane', url: '/go/reference/tmux-pane/', symbol: true }, { name: 'Capture', symbol: true },
   ]
 
   it('draws an owner and the page as code, so a reader tells the type from the sidebar bucket', async () => {
@@ -49,7 +49,7 @@ describe('the breadcrumb (Breadcrumb, record 0021)', () => {
     const collapsed = document.querySelector('nav[aria-label="Breadcrumb"] .crumb-collapsed a')!
     expect(collapsed.textContent).toBe('…')
     expect(collapsed.getAttribute('aria-label')).toBe('Core Library, API reference, Pane section')
-    expect(collapsed.getAttribute('href'), 'it links to the nearest index').toBe('/en/go/latest/reference/#section-pane')
+    expect(collapsed.getAttribute('href'), 'it links to the nearest index').toBe('/go/reference/#section-pane')
     // The "…" is not a crumb of the trail: the visible labels and the structured data stay the same list.
     expect(collapsed.hasAttribute('data-breadcrumb-item')).toBe(false)
   })
@@ -66,7 +66,7 @@ describe('the breadcrumb (Breadcrumb, record 0021)', () => {
     expect(crumbs.map((crumb) => crumb.name)).toEqual(['Go', 'Core Library', 'API reference', 'Pane section', 'Pane', 'Capture'])
     expect(crumbs.map((crumb) => Boolean(crumb.symbol))).toEqual([false, false, false, false, true, true])
     expect(new Set(crumbs.map((crumb) => crumb.name)).size, 'no label repeats').toBe(crumbs.length)
-    expect(crumbs[1]!.url).toMatch(/\/go\/latest\/core\/$/)
+    expect(crumbs[1]!.url).toMatch(/\/go\/core\/$/)
   })
 
   it('names the product on the reference index and the glossary too', async () => {

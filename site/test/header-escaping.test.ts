@@ -39,7 +39,7 @@ beforeAll(async () => {
 })
 
 const render = async (templates: HeaderTemplates) => {
-  const win = parseHtml(await renderPage(templates.baseLayout, `/en/${SLUG}/latest/guides/panes/`, { pagePath: 'guides/panes', portSlug: SLUG }))
+  const win = parseHtml(await renderPage(templates.baseLayout, `/${SLUG}/guides/panes/`, { pagePath: 'guides/panes', portSlug: SLUG }))
   windows.push(win)
   return win.document
 }

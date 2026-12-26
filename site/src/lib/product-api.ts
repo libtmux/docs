@@ -24,7 +24,7 @@ export function productApiHref(model: ApiModel, symbol: ApiSymbol, version: stri
 }
 
 /** Equivalent declarations stay in their product and target port's version. */
-export function productApiAlternatives(model: ApiModel, symbol: ApiSymbol, version: string, defaults: Record<string, string>) {
+export function productApiAlternatives(model: ApiModel, symbol: ApiSymbol, version: string) {
   return referenceAlternatives(model.port, symbol.publicId ?? symbol.id).map((group) => ({
     ...group,
     ports: group.ports.map((entry) => {
@@ -34,32 +34,28 @@ export function productApiAlternatives(model: ApiModel, symbol: ApiSymbol, versi
       return {
         ...entry,
         href: declaration
-          ? productApiHref(target, declaration, entry.port === model.port ? version : (defaults[entry.port] ?? 'latest'))
+          ? productApiHref(target, declaration, entry.port === model.port ? version : 'latest')
           : entry.href,
       }
     }),
   }))
 }
 
-/** Product symbols share one route list between HTML and Markdown exports. */
+/** Product symbols share one route list between HTML and Markdown exports. The root build has none: each port writes its own. */
 export function productApiRoutes(
   models: Record<string, ApiModel>,
   buildPort: string | undefined,
-  defaults: Record<string, string>,
-  buildVersion: string,
+  version: string,
 ): { path: string; model: ApiModel; symbol: ApiSymbol; version: string }[] {
-  return Object.entries(models).filter(([port]) => !buildPort || port === buildPort)
-    .flatMap(([port, model]) => {
-      const version = buildPort ? buildVersion : (defaults[port] ?? 'latest')
-      return [...symbolsForProduct(model, 'mcp'), ...symbolsForProduct(model, 'workspace')].map((symbol) => ({
-        path: `${buildPort ? '' : `${port}/${version}/`}${productApiPath(symbol.product as DocProduct)}/${symbol.slug}`,
-        model, symbol, version,
-      }))
-    })
+  const model = models[buildPort ?? '']
+  if (!model) return []
+  return [...symbolsForProduct(model, 'mcp'), ...symbolsForProduct(model, 'workspace')].map((symbol) => ({
+    path: `${productApiPath(symbol.product as DocProduct)}/${symbol.slug}`, model, symbol, version,
+  }))
 }
 
 /** Other ports can still link to Rust's old module names after the client crates move. */
-export function rustApiRedirects(model: ApiModel, version: string, root: boolean) {
+export function rustApiRedirects(model: ApiModel, version: string) {
   const occupied = new Set(model.symbols.map((symbol) => symbol.slug ?? pageSlug(symbol.publicId ?? symbol.id)))
   const symbols = new Map(model.symbols.map((symbol) => [symbol.publicId ?? symbol.id, symbol]))
   const redirects = []
@@ -72,8 +68,7 @@ export function rustApiRedirects(model: ApiModel, version: string, root: boolean
     const symbol = target && symbols.get(target)
     if (!symbol || !symbol.slug) continue
     const product = symbol.apiScope === 'internal' ? 'core' : symbol.product ?? 'core'
-    if (root && product === 'core') continue
-    const section = `${root ? `rs/${version}/` : ''}${referenceSegment(product)}`
+    const section = referenceSegment(product)
     redirects.push({ model, symbol, version, path: `${section}/${slug}`, target: `${section}/${symbol.slug}` })
     occupied.add(slug)
   }
@@ -84,20 +79,14 @@ export function rustApiRedirects(model: ApiModel, version: string, root: boolean
 export function productApiRedirects(
   models: Record<string, ApiModel>,
   buildPort: string | undefined,
-  defaults: Record<string, string>,
-  buildVersion: string,
+  version: string,
 ) {
-  const redirects = models.rs && (!buildPort || buildPort === 'rs')
-    ? rustApiRedirects(models.rs, buildPort ? buildVersion : defaults.rs ?? 'latest', !buildPort) : []
+  if (buildPort === 'rs' && models.rs) return rustApiRedirects(models.rs, version)
   // WorkspaceBuilderError now carries arbitrary callback errors and is no longer Equatable.
   const model = models.swift
-  if (!model || (buildPort && buildPort !== 'swift') ||
-      model.symbols.some((symbol) => symbol.id === 'WorkspaceBuilderError.!=(_:_:)')) return redirects
-  const owner = productApiRoutes({ swift: model }, buildPort, defaults, buildVersion)
-    .find((route) => route.symbol.id === 'WorkspaceBuilderError')
-  if (owner) redirects.push({ ...owner, target: owner.path,
-    path: owner.path.replace(/workspacebuildererror$/, 'workspacebuildererror-(_-_-)') })
-  return redirects
+  if (buildPort !== 'swift' || !model || model.symbols.some((symbol) => symbol.id === 'WorkspaceBuilderError.!=(_:_:)')) return []
+  return productApiRoutes(models, 'swift', version).filter((route) => route.symbol.id === 'WorkspaceBuilderError')
+    .map((owner) => ({ ...owner, target: owner.path, path: owner.path.replace(/workspacebuildererror$/, 'workspacebuildererror-(_-_-)') }))
 }
 
 /** Public declarations listed on a product's reference landing page. */

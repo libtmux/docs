@@ -24,7 +24,7 @@ const parse = (html: string) => {
   return win
 }
 const page = async (url: string, options?: PageOptions) => parse(await renderPage(templates.baseLayout, url, options))
-const portPage = (slug: string) => page(`/en/${slug}/latest/guides/panes/`, { pagePath: 'guides/panes', portSlug: slug })
+const portPage = (slug: string) => page(`/${slug}/guides/panes/`, { pagePath: 'guides/panes', portSlug: slug })
 
 type Doc = Window['document']
 type Placement = 'bar' | 'menu'
@@ -202,11 +202,11 @@ describe('header links in the ordinary shell', () => {
   it('points the MCP chip at the port MCP home and drops it where there is none', async () => {
     const mcp = (document: Doc) => [...document.querySelectorAll<HTMLAnchorElement>('.site-header__panel-links a')]
       .filter((link) => link.textContent.trim() === 'MCP').map((link) => link.getAttribute('href'))
-    expect(mcp((await portPage('rs')).document)).toEqual(['/rs/latest/mcp/'])
-    expect(mcp((await portPage('py')).document)).toEqual(['/py/latest/mcp/'])
+    expect(mcp((await portPage('rs')).document)).toEqual(['/rs/mcp/'])
+    expect(mcp((await portPage('py')).document)).toEqual(['/py/mcp/'])
     // Lua has no MCP server, and the homepage belongs to no port.
     expect(mcp((await portPage('lua')).document)).toEqual([])
-    expect(mcp((await page('/en/', { pagePath: '' })).document)).toEqual([])
+    expect(mcp((await page('/', { pagePath: '' })).document)).toEqual([])
   })
 
   it('shows exactly one copy at a time by width, and the label only where there is room', () => {
@@ -221,9 +221,9 @@ describe('header links in the ordinary shell', () => {
   })
 
   it('adds none to the homepage, tmux routes or other pages without a port', async () => {
-    for (const prefix of ['/en/', '/ja/', '/pr-42/en/', '/pr-42/ja/']) {
+    for (const prefix of ['/', '/pr-42/']) {
       for (const route of ['', 'tmux', 'tmux/', 'tmux/guides', 'tmux/topics/environment', 'tmux/concepts/servers',
-        'tmux/latest/manual', 'tmux/3.2a/manual/full/', 'tmux/latest/reference/server', 'tmux/3.7c/reference/', 'search', 'meta/support', 'meta/translations', 'mcp', 'workspace']) {
+        'tmux/latest/manual', 'tmux/3.2a/manual/full/', 'tmux/latest/reference/server', 'tmux/3.7c/reference/', 'search', 'meta/support', 'mcp', 'workspace']) {
         for (const pagePath of [route, undefined]) {
           const { document } = await page(`${prefix}${route}?q=server#members`, { pagePath })
           expect(document.querySelector('.site-header__bar'), `${prefix}${route}`).not.toBeNull()
@@ -234,23 +234,21 @@ describe('header links in the ordinary shell', () => {
     }
   })
 
-  it('keeps external destinations free of locale and preview prefixes while internal links keep them', async () => {
-    vi.stubEnv('LIBTMUX_DOCS_ROOT', '/pr-42/ja')
-    vi.stubEnv('LIBTMUX_DOCS_PORT_ROOT', '/pr-42/en')
-    vi.stubEnv('LIBTMUX_DOCS_LOCALES_ROOT', '/pr-42')
+  it('keeps external destinations free of the preview prefix while internal links keep them', async () => {
+    vi.stubEnv('LIBTMUX_DOCS_ROOT', '/pr-42')
     vi.resetModules()
     const unprefixed = templates
     templates = await loadHeaderTemplates()
     try {
-      for (const prefix of ['/pr-42/en/', '/pr-42/ja/']) {
+      for (const prefix of ['/pr-42/']) {
         for (const slug of Object.keys(LINKS)) {
-          const { document } = await page(`${prefix}${slug}/latest/`, { pagePath: '', portSlug: slug })
+          const { document } = await page(`${prefix}${slug}/`, { pagePath: '', portSlug: slug })
           // The control: this environment does prefix the site's own links.
-          expect(document.querySelector('a.site-header__search')!.getAttribute('href'), `${prefix}${slug}`).toBe(`/pr-42/en/${slug}/latest/search/`)
+          expect(document.querySelector('a.site-header__search')!.getAttribute('href'), `${prefix}${slug}`).toBe(`/pr-42/${slug}/search/`)
           const hrefs = [...document.querySelectorAll('.site-header__destinations a')].map((link) => link.getAttribute('href')!)
           expect(hrefs.length).toBeGreaterThan(0)
           for (const href of hrefs) expect(href, `${prefix}${slug}`).toMatch(/^https:\/\/(?!libtmux\.org)/)
-          expect(hrefs.join(' ')).not.toMatch(/\/pr-\d+\/|\/(?:en|ja)\//)
+          expect(hrefs.join(' ')).not.toMatch(/\/pr-\d+\//)
         }
       }
     } finally {
@@ -258,17 +256,9 @@ describe('header links in the ordinary shell', () => {
     }
   })
 
-  it('offers the same links in every locale, with the same heading ids', async () => {
-    for (const slug of ['py', 'java', 'cxx']) {
-      const english = await page(`/en/${slug}/latest/`, { pagePath: '', portSlug: slug })
-      const japanese = await page(`/ja/${slug}/latest/`, { pagePath: '', portSlug: slug })
-      for (const placement of PLACEMENTS) expect(container(japanese.document, placement).innerHTML, `${slug} ${placement}`).toBe(container(english.document, placement).innerHTML)
-    }
-  })
-
   it('keeps the index and the API reference link the same on a companion page, and moves the repository and registry links to its product', async () => {
     const library = await portPage('py')
-    const companion = await page('/en/py/latest/workspace/', {
+    const companion = await page('/py/workspace/', {
       pagePath: 'workspace', portSlug: 'py', pageSource: { repo: 'tmux-python/tmuxp', ref: 'master', path: 'docs/index.md' },
     })
     expect(actions(library.document, 'bar').map((link) => link.getAttribute('href'))).toEqual(['https://github.com/tmux-python/libtmux', 'https://pypi.org/project/libtmux/'])
@@ -276,7 +266,7 @@ describe('header links in the ordinary shell', () => {
       ['source', 'GitHub: tmux-python/tmuxp/src/tmuxp', 'https://github.com/tmux-python/tmuxp/tree/master/src/tmuxp'],
       ['package', 'PyPI: tmuxp package', 'https://pypi.org/project/tmuxp/'],
     ])
-    const rs = await page('/en/rs/latest/mcp/', { pagePath: 'mcp', portSlug: 'rs' })
+    const rs = await page('/rs/mcp/', { pagePath: 'mcp', portSlug: 'rs' })
     expect(actions(rs.document, 'bar').map((link) => link.dataset.headerAction), 'the core API reference stays').toEqual(['source', 'package', 'api'])
     expect(actions(rs.document, 'bar').map((link) => link.getAttribute('href')).at(-1)).toBe('https://docs.rs/libtmux')
     expect(described(disclosures(library.document, 'bar')[0]!)).toEqual(described(disclosures(companion.document, 'bar')[0]!))
@@ -285,7 +275,7 @@ describe('header links in the ordinary shell', () => {
 
   it.each(Object.entries(PRODUCT_CHIPS))('opens the %s page\'s own directory and package from the bar and from the Menu', async (key, [source, registry]) => {
     const [slug, product] = key.split('/') as [string, string]
-    const { document } = await page(`/en/${slug}/latest/${product}/guides/start/`, { pagePath: `${product}/guides/start`, portSlug: slug })
+    const { document } = await page(`/${slug}/${product}/guides/start/`, { pagePath: `${product}/guides/start`, portSlug: slug })
     for (const placement of PLACEMENTS) {
       const own = actions(document, placement).filter((link) => link.dataset.headerAction !== 'api').map((link) => link.getAttribute('href'))
       expect(own, `${key} ${placement}`).toEqual(registry ? [source, registry] : [source])
@@ -293,7 +283,7 @@ describe('header links in the ordinary shell', () => {
   })
 
   it('keeps the core chips on a page of a product the port has no package for, and on the core library\'s own pages', async () => {
-    const core = async (slug: string, pagePath: string) => actions((await page(`/en/${slug}/latest/${pagePath}/`, { pagePath, portSlug: slug })).document, 'bar').map((link) => link.getAttribute('href'))
+    const core = async (slug: string, pagePath: string) => actions((await page(`/${slug}/${pagePath}/`, { pagePath, portSlug: slug })).document, 'bar').map((link) => link.getAttribute('href'))
     for (const [slug, product] of [['powershell', 'mcp'], ['ocaml', 'mcp'], ['lisp', 'mcp'], ['lua', 'workspace'], ['haskell', 'mcp']] as const) {
       expect(await core(slug, `${product}/guides/start`), `${slug} ${product}`).toEqual(await core(slug, 'guides/start'))
     }
@@ -361,14 +351,14 @@ describe('header links in the ordinary shell', () => {
 describe('header links in the native documentation shell', () => {
   const sha = '0123456789abcdef0123456789abcdef01234567'
   const native = async (slug: string, version: string, path: string) => parse(await renderAstroTemplate(templates.nativeShell, {
-    url: `https://libtmux.org/en/${slug}/${version}/api/${path}`,
+    url: `https://libtmux.org/${slug}/${version}/api/${path}`,
     props: {
       context: {
-        schema: 1, port: slug, version, locale: 'en', root: '', base: `/en/${slug}/${version}/api/`,
+        schema: 1, port: slug, version, root: '', base: `/${slug}/${version}/api/`,
         source: { repository: 'tmux-python/libtmux', sha }, artifactSha256: '', pages: [], toctree: [], redirects: [],
       },
       page: {
-        file: `api/${path}index.html`, path: `api/${path}`, url: `/en/${slug}/${version}/api/api/${path}`,
+        file: `api/${path}index.html`, path: `api/${path}`, url: `/${slug}/${version}/api/api/${path}`,
         sourcePath: `${slug}/${version}/api/api/${path}`, htmlSha256: '', articleSha256: '', hasTableOfContents: false, signatures: [],
       },
     },
@@ -386,10 +376,10 @@ describe('header links in the native documentation shell', () => {
 
   it('keeps the links inside the header boundary that native pages replace', async () => {
     const html = await renderAstroTemplate(templates.nativeShell, {
-      url: 'https://libtmux.org/en/py/v0.62.0/api/api/libtmux.server/',
+      url: 'https://libtmux.org/pr-py-12/api/api/libtmux.server/',
       props: {
-        context: { schema: 1, port: 'py', version: 'v0.62.0', locale: 'en', root: '', base: '/en/py/v0.62.0/api/', source: { repository: 'tmux-python/libtmux', sha }, artifactSha256: '', pages: [], toctree: [], redirects: [] },
-        page: { file: 'api/libtmux.server/index.html', path: 'api/libtmux.server/', url: '/en/py/v0.62.0/api/api/libtmux.server/', sourcePath: 'py/v0.62.0/api/api/libtmux.server/', htmlSha256: '', articleSha256: '', hasTableOfContents: false, signatures: [] },
+        context: { schema: 1, port: 'py', version: 'pr-12', root: '', base: '/pr-py-12/api/', source: { repository: 'tmux-python/libtmux', sha }, artifactSha256: '', pages: [], toctree: [], redirects: [] },
+        page: { file: 'api/libtmux.server/index.html', path: 'api/libtmux.server/', url: '/pr-py-12/api/api/libtmux.server/', sourcePath: 'pr-py-12/api/api/libtmux.server/', htmlSha256: '', articleSha256: '', hasTableOfContents: false, signatures: [] },
       },
     })
     const start = html.indexOf('data-native-boundary="header-start"')
@@ -411,7 +401,7 @@ describe('header links in the native documentation shell', () => {
     const bar = document.querySelector('.site-header__destinations')!
     expect(language.compareDocumentPosition(bar) & 4).toBeTruthy()
     expect(bar.compareDocumentPosition(document.querySelector('.site-header__always')!) & 4).toBeTruthy()
-    // The Menu panel in a documentation page carries the links but not the version and locale row.
+    // The Menu panel in a documentation page carries the links but not the version row.
     expect(document.querySelector('.site-header__panel-destinations')).not.toBeNull()
     expect(document.querySelector('.site-header__panel-controls')).toBeNull()
   })

@@ -16,7 +16,7 @@ import { equivalentMcpObject, mcpObjects, type McpObject } from './mcp-reference
 import { apiTreeHref, type ApiTreeBucket, type ApiTreeJson } from './api-search'
 import { sidebarInventory } from './api-sidebar'
 import { isActivePath, type BreadcrumbItem, type SidebarItem, type SidebarLinkItem } from './sidebar'
-import { PORT_BY_SLUG, portPageUrl, type ProductStatus } from './ports'
+import { pathInPort, PORT_BY_SLUG, portPageUrl, type ProductStatus } from './ports'
 import { hasInstaller, type SidebarHeadData } from './sidebar-head'
 import { tmuxManual } from './tmux-manual-data'
 import { tmuxSymbolSends } from './tmux-reference'
@@ -92,7 +92,7 @@ export function sequence(pages: SidebarLinkItem[], pathname: string): Pick<PageE
 /** Mentions by page, as `<port>/<path within the version>`: the key a prose page finds its own APIs under. */
 const mentionsByPage = new Map<string, string[]>()
 for (const { port, symbol, page } of (mentionIndex as { mentions: { port: string; symbol: string; page: string }[] }).mentions) {
-  const rest = new RegExp(`^/${port}/[^/]+/(.*?)/?$`).exec(page)?.[1]
+  const rest = pathInPort(port, page)
   if (rest === undefined) continue
   const key = `${port}/${rest}`
   const symbols = mentionsByPage.get(key) ?? []
@@ -102,7 +102,7 @@ for (const { port, symbol, page } of (mentionIndex as { mentions: { port: string
 
 /** The page's path below its port and version, or undefined for a path that is not under the port. */
 export function pathWithinVersion(port: string, pathname: string): string | undefined {
-  return new RegExp(`/${port}/[^/]+/(.*?)/?$`).exec(pathname)?.[1]
+  return pathInPort(port, pathname)
 }
 
 /** Section ids whose pages teach with code: the ones that name APIs and the tmux commands they send. */

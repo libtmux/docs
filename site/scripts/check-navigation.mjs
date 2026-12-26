@@ -7,17 +7,14 @@ import registry from '../src/data/registry.json' with { type: 'json' }
 import mcpCatalogs from '../src/data/mcp-tools.json' with { type: 'json' }
 import { checkPickerFilters } from './check-picker-filters.mjs'
 
-/** The version the dev build mounts a port's prose pages at: its default, as check-dev sets it. */
-const defaultVersion = (port) => JSON.parse(process.env.LIBTMUX_DOCS_PORT_DEFAULTS || '{}')[port] ?? 'latest'
-
 /** A legacy guide loads with third-party requests blocked by its context. */
 export async function checkGuideRedirect(browser, base) {
   await checkBrowserNetwork(browser)
   const page = await newCheckPage(browser, base, { reducedMotion: 'reduce' })
   page.setDefaultTimeout(process.env.CI ? 20000 : 10000)
   try {
-    await page.goto(`${base}/ruby/latest/guides/overview/`, { waitUntil: 'load' })
-    await page.waitForURL(`${base}/ruby/latest/guides/getting-started/`, { waitUntil: 'load' })
+    await page.goto(`${base}/ruby/guides/overview/`, { waitUntil: 'load' })
+    await page.waitForURL(`${base}/ruby/guides/getting-started/`, { waitUntil: 'load' })
     await page.locator('html[data-page-readiness="ready"]').waitFor({ state: 'attached' })
     assert.equal((await page.locator('main h1').textContent()).trim(), 'Getting started')
     assert(await page.locator('main h1').isVisible(), 'The loaded guide is readable')
@@ -139,25 +136,25 @@ async function checkContextControls(page) {
   assert(layout.height <= 58, `${page.url()}: context remains a single compact row`)
 }
 
-/** Narrow settings use the existing bar and preserve a keyboard return path. */
-export async function checkContextSettings(page, javaScriptEnabled = true) {
+/** tmux's version, the only one there is to choose, uses the existing bar on a phone and preserves a keyboard return path. */
+async function checkContextSettings(page, javaScriptEnabled) {
   const context = page.locator('[data-documentation-context]')
   const toggle = context.locator('[data-context-settings-toggle]')
   const settings = context.locator('[data-context-settings]')
   const back = context.locator('[data-context-settings-back]')
   const navigation = context.locator('.documentation-context-navigation > button')
-  // Below bp-phone the version and translation language fold into one trigger.
+  // Below bp-phone the version folds into one trigger.
   const compact = await page.evaluate(() => matchMedia('(max-width: 29.999rem)').matches)
-  assert.equal(await toggle.isVisible(), javaScriptEnabled && compact, 'The version and language trigger appears on enhanced phone screens')
+  assert.equal(await toggle.isVisible(), javaScriptEnabled && compact, 'The version trigger appears on enhanced phone screens')
   if (!await toggle.isVisible()) {
-    assert(await settings.isVisible(), 'Version and locale remain directly available without compact enhancement')
+    assert(await settings.isVisible(), 'The version remains directly available without compact enhancement')
     return
   }
   for (const button of await navigation.all()) assert(await button.isVisible(), 'Navigation is available before opening settings')
   const before = await context.boundingBox()
   await toggle.focus()
   await page.keyboard.press('Enter')
-  assert(await settings.isVisible(), 'Cog opens version and locale in the bar')
+  assert(await settings.isVisible(), 'Cog opens the version in the bar')
   assert(!await context.locator('[data-surface-picker] > summary').isVisible(), 'Settings replace the primary controls')
   assert(await back.evaluate((button) => button === document.activeElement), 'Settings focus Back')
   const after = await context.boundingBox()
@@ -198,7 +195,7 @@ export async function checkContextSettings(page, javaScriptEnabled = true) {
   }
 }
 
-/** Surface selection changes the page tree without losing the port or version. */
+/** Surface selection changes the page tree without losing the port. */
 export async function checkDocumentationNavigation(browser, base, complete = false) {
   await checkPickerFilters(browser, base, complete)
   await checkNavigationBeforeAnalytics(browser, base)
@@ -224,7 +221,7 @@ export async function checkDocumentationNavigation(browser, base, complete = fal
     await checkNoticeAlignment(page, true)
     for (const port of ports) {
       const { slug, parentLibrary } = port
-      const response = await page.goto(`${base}/${slug}/latest/`, { waitUntil: 'load' })
+      const response = await page.goto(`${base}/${slug}/`, { waitUntil: 'load' })
       assert(response?.ok(), `${slug}: documentation home responds`)
       await checkNoticeAlignment(page)
       assert.equal(await page.locator('[data-page-toolbar]').count(), 0, `${slug}: home has no redundant breadcrumb/action row`)
@@ -238,11 +235,11 @@ export async function checkDocumentationNavigation(browser, base, complete = fal
       const languageHome = picker.locator('[data-surface-home]')
       assert.equal(await languageHome.locator('details, small, .surface-chevron').count(), 0, `${slug}: the language Home is one row, not a group`)
       assert.equal((await languageHome.innerText()).replace(/\s*✓$/, '').trim(), 'Home', `${slug}: the row is labelled Home`)
-      assert.equal(await languageHome.locator('a').getAttribute('href'), `${new URL(base).pathname}/${slug}/latest/`, `${slug}: the language Home links the language page`)
+      assert.equal(await languageHome.locator('a').getAttribute('href'), new URL(`${base}/${slug}/`).pathname, `${slug}: the language Home links the language page`)
       assert.equal(await languageHome.locator('svg').count() > 0, true, `${slug}: the Home row has its icon`)
       const sidebar = page.locator('.sidebar-nav:visible')
-      assert.equal(await sidebar.locator(`a[href="${new URL(base).pathname}/${slug}/latest/core/"]`).count(), 1, `${slug}: the language sidebar links the Core Library home`)
-      assert.equal(await sidebar.locator(`a[href="${new URL(base).pathname}/${slug}/latest/guides/"]`).count(), 1, `${slug}: the language sidebar links the guides`)
+      assert.equal(await sidebar.locator(`a[href="${new URL(`${base}/${slug}/core/`).pathname}"]`).count(), 1, `${slug}: the language sidebar links the Core Library home`)
+      assert.equal(await sidebar.locator(`a[href="${new URL(`${base}/${slug}/guides/`).pathname}"]`).count(), 1, `${slug}: the language sidebar links the guides`)
       const core = group(picker, 'Core Library')
       const sections = await core.locator('.surface-options a').evaluateAll((links) =>
         links.map((link) => ({ label: link.textContent.trim().replace(/\s*✓$/, ''), href: link.getAttribute('href') })))
@@ -251,13 +248,13 @@ export async function checkDocumentationNavigation(browser, base, complete = fal
         assert.equal(sections.filter((section) => section.label === label).length, expected,
           `${slug}: ${label} matches the port’s sections`)
       }
-      assert(sections.every(({ href }) => href.startsWith(`${new URL(base).pathname}/${slug}/latest/`)),
+      assert(sections.every(({ href }) => href.startsWith(new URL(`${base}/${slug}/`).pathname)),
         `${slug}: sections retain the selected port and version`)
       const groups = picker.locator('[data-surface-group]')
       const names = await groups.locator(':scope > summary .surface-label').allTextContents()
       assert.equal(await picker.locator('[data-surface-entry]').first().getAttribute('data-surface-home'), '', `${slug}: the Home row leads the menu`)
       assert.equal(names[0], 'Core Library', `${slug}: the library follows the Home`)
-      assert.equal(await core.locator('.surface-options a', { hasText: /^\s*Home\s*$/ }).getAttribute('href'), `${new URL(base).pathname}/${slug}/latest/core/`, `${slug}: Core Library Home is core/`)
+      assert.equal(await core.locator('.surface-options a', { hasText: /^\s*Home\s*$/ }).getAttribute('href'), new URL(`${base}/${slug}/core/`).pathname, `${slug}: Core Library Home is core/`)
       const appNames = parentLibrary ? [] : [
         ...(productAvailable(port, 'mcp') ? ['MCP'] : []),
         ...(productAvailable(port, 'workspace') ? ['Workspace Manager'] : []),
@@ -296,10 +293,10 @@ export async function checkDocumentationNavigation(browser, base, complete = fal
       assert.equal(await picker.getAttribute('open'), null)
     }
     for (const slug of ['fsharp', 'ruby']) {
-      await page.goto(`${base}/${slug}/latest/guides/`, { waitUntil: 'load' })
+      await page.goto(`${base}/${slug}/guides/`, { waitUntil: 'load' })
       assert.equal((await page.locator('main h1').textContent()).trim(), 'Guides')
       const nav = page.locator('.sidebar-nav:visible')
-      assert.equal(await nav.getByRole('link', { name: 'Overview', exact: true }).getAttribute('href'), `${new URL(base).pathname}/${slug}/latest/guides/`)
+      assert.equal(await nav.getByRole('link', { name: 'Overview', exact: true }).getAttribute('href'), new URL(`${base}/${slug}/guides/`).pathname)
       const guideLinks = nav.locator('a').filter({ hasNotText: /^\s*Overview\s*$/ })
       assert.deepEqual((await guideLinks.allTextContents()).slice(0, 2).map((label) => label.trim()),
         ['Getting started', 'Attaching to tmux'], `${slug}: setup leads the guides`)
@@ -307,7 +304,7 @@ export async function checkDocumentationNavigation(browser, base, complete = fal
       // Six or fewer guides are cards; seven or more are a compact list (section-index directoryPattern).
       assert.equal((await page.locator('main :is(.doc-card h3, .doc-dirlist > li > a)').first().textContent()).trim(), 'Getting started')
       await guideLinks.first().click()
-      await page.waitForURL(`${base}/${slug}/latest/guides/getting-started/`)
+      await page.waitForURL(`${base}/${slug}/guides/getting-started/`)
       const selected = page.locator('.sidebar-nav:visible a[aria-current="page"]')
       assert.equal((await selected.textContent()).trim(), 'Getting started')
       assert(await selected.isVisible(), `${slug}: current child remains visible`)
@@ -315,13 +312,13 @@ export async function checkDocumentationNavigation(browser, base, complete = fal
       const picker = desktopPicker(page)
       await openPicker(picker)
       await group(picker, 'Core Library').getByRole('link', { name: browse, exact: true }).click()
-      await page.waitForURL(`${base}/${slug}/latest/${browse.toLowerCase()}/`)
+      await page.waitForURL(`${base}/${slug}/${browse.toLowerCase()}/`)
       assert.equal((await page.locator('main h1').textContent()).trim(), browse)
       assert.equal(await page.locator('main .doc-card').count(), slug === 'fsharp' ? 4 : 2,
         `${slug}: browse pages use the shared cards`)
     }
-    await page.goto(`${base}/fsharp/latest/guides/api-overview/?from=bookmark`, { waitUntil: 'load' })
-    await page.waitForURL(`${base}/fsharp/latest/reference/?from=bookmark`)
+    await page.goto(`${base}/fsharp/guides/api-overview/?from=bookmark`, { waitUntil: 'load' })
+    await page.waitForURL(`${base}/fsharp/reference/?from=bookmark`)
     assert.equal((await page.locator('main h1').textContent()).trim(), 'API reference')
     assert.equal(await page.title(), 'F# API reference | libtmux.org')
     await checkGuideRedirect(browser, base)
@@ -340,10 +337,9 @@ export async function checkDocumentationNavigation(browser, base, complete = fal
         if (javaScriptEnabled) await reader.addInitScript((scheme) => localStorage.setItem('color-scheme', scheme), colorScheme)
         for (const width of [320, 344, 350, 351, 390, 641, 768, 1440, 1920]) {
           await reader.setViewportSize({ width, height: 900 })
-          await reader.goto(`${base}/go/latest/workspace/`, { waitUntil: 'load' })
+          await reader.goto(`${base}/go/workspace/`, { waitUntil: 'load' })
           await checkNoticeAlignment(reader)
           await checkContextControls(reader)
-          await checkContextSettings(reader, javaScriptEnabled)
           const picker = desktopPicker(reader)
           const layout = await reader.evaluate(() => {
             const bounds = (selector) => {
@@ -375,7 +371,7 @@ export async function checkDocumentationNavigation(browser, base, complete = fal
             await search.fill('mcp guides')
             const links = picker.locator('a[data-surface-option]:visible')
             assert.equal(await links.count(), 1, 'Search matches both the surface and section')
-            assert.equal(await links.first().getAttribute('href'), `${new URL(base).pathname}/go/latest/mcp/guides/`)
+            assert.equal(await links.first().getAttribute('href'), new URL(`${base}/go/mcp/guides/`).pathname)
             await search.press('ArrowDown')
             assert(await links.first().evaluate((link) => link === document.activeElement), 'ArrowDown reaches a result')
             await reader.keyboard.press('Escape')
@@ -390,7 +386,7 @@ export async function checkDocumentationNavigation(browser, base, complete = fal
           const target = group(picker, 'Workspace Manager').getByRole('link', { name: 'Guides', exact: true })
           if (javaScriptEnabled) await picker.locator('[data-surface-search]').press('Enter')
           else { await target.focus(); await reader.keyboard.press('Enter') }
-          await reader.waitForURL(`${base}/go/latest/workspace/guides/`)
+          await reader.waitForURL(`${base}/go/workspace/guides/`)
           assert.equal((await reader.locator('main h1').textContent()).trim(), 'Guides', 'Guides has a real browse page')
           assert(await reader.locator('main .doc-card').count() >= 5, 'Workspace guides show task cards')
           if (width < 1024 && javaScriptEnabled) assert.equal(await reader.locator('#mobile-sidebar-toggle').getAttribute('aria-expanded'), 'false',
@@ -406,9 +402,9 @@ export async function checkDocumentationNavigation(browser, base, complete = fal
             assert(await links.count() > 1, 'Clearing search restores the page list')
           }
           await reader.goBack()
-          await reader.waitForURL(`${base}/go/latest/workspace/`)
+          await reader.waitForURL(`${base}/go/workspace/`)
           await reader.goForward()
-          await reader.waitForURL(`${base}/go/latest/workspace/guides/`)
+          await reader.waitForURL(`${base}/go/workspace/guides/`)
           assert(await reader.locator('[data-surface-picker] > summary').first().getAttribute('aria-label').then((label) => label.includes('Workspace Manager, Guides')),
             'History restores the selected surface and section')
           assert(await reader.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), `${width}: page has no horizontal overflow`)
@@ -417,7 +413,7 @@ export async function checkDocumentationNavigation(browser, base, complete = fal
           const core = group(picker, 'Core Library')
           if (!(await core.evaluate((element) => element.open))) await core.locator(':scope > summary').click()
           await core.getByRole('link', { name: 'API reference', exact: true }).click()
-          await reader.waitForURL(`${base}/go/latest/reference/`)
+          await reader.waitForURL(`${base}/go/reference/`)
           await checkNoticeAlignment(reader)
           await checkContextControls(reader)
           assert(await reader.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), `${width}: reference has no horizontal overflow`)
@@ -425,6 +421,11 @@ export async function checkDocumentationNavigation(browser, base, complete = fal
             await reader.goto(`${base}/`, { waitUntil: 'load' })
             await checkNoticeAlignment(reader, true)
           }
+        }
+        for (const width of [390, 1440]) {
+          await reader.setViewportSize({ width, height: 900 })
+          await reader.goto(`${base}/tmux/latest/manual/list-panes/`, { waitUntil: 'load' })
+          await checkContextSettings(reader, javaScriptEnabled)
         }
       } finally {
         await context.close()
@@ -462,8 +463,8 @@ export async function checkApiNavigation(page, base, { sabotage } = {}) {
   if (sabotage) await page.addInitScript(sabotage)
   await showSidebarTools(page)
   await observeInitialPageLoad(page)
-  const server = `${base}/lua/latest/reference/libtmux-server/`
-  const snapshot = `${base}/lua/latest/reference/libtmux-server-snapshot/`
+  const server = `${base}/lua/reference/libtmux-server/`
+  const snapshot = `${base}/lua/reference/libtmux-server-snapshot/`
   for (const width of [688, 390]) {
     await page.setViewportSize({ width, height: 759 })
     await page.goto(server, { waitUntil: 'commit' })
@@ -512,18 +513,18 @@ export async function checkApiNavigation(page, base, { sabotage } = {}) {
     assert.equal(await menu.evaluate((el) => el.open), false)
   }
   for (const path of ['', 'guides/overview/']) {
-    const response = await page.goto(`${base}/lua/latest/${path}`, { waitUntil: 'commit' })
+    const response = await page.goto(`${base}/lua/${path}`, { waitUntil: 'commit' })
     assert(response?.ok(), `Lua ${path || 'home'}: HTTP ${response?.status()}`)
     await page.waitForFunction(() => window.__docsPageLoaded)
     const picker = page.locator('[data-documentation-context] [data-surface-picker]')
     await picker.locator(':scope > summary').click()
     // The language Home is no product's page, so every product group starts closed;
     // a Core Library page opens its own group.
-    const core = picker.locator('details[data-surface-group]', { has: page.locator('a[href$="/lua/latest/reference/"]') })
+    const core = picker.locator('details[data-surface-group]', { has: page.locator('a[href$="/lua/reference/"]') })
     assert.equal(await core.evaluate((el) => el.open), path !== '', `Lua ${path || 'home'}: Core Library group starts ${path ? 'open' : 'closed'}`)
     if (!path) await core.locator(':scope > summary').click()
-    await picker.locator('a[href$="/lua/latest/reference/"]').click()
-    await page.waitForURL(`${base}/lua/latest/reference/`, { waitUntil: 'commit' })
+    await picker.locator('a[href$="/lua/reference/"]').click()
+    await page.waitForURL(`${base}/lua/reference/`, { waitUntil: 'commit' })
     await page.locator('.api-index-card__link[href$="/reference/libtmux-server/"]').click()
     await page.waitForURL(server, { waitUntil: 'commit' })
     // URL arrival precedes completion of required appearance.
@@ -618,7 +619,7 @@ export async function checkApiNavigation(page, base, { sabotage } = {}) {
   await page.keyboard.press('ArrowRight')
   await page.waitForFunction(() => document.querySelector('[data-lazy="type:libtmux.Pane"]')?.getAttribute('aria-expanded') === 'true')
   await page.locator('.api-nav__tree a[href$="/reference/libtmux-session/"]').click()
-  await page.waitForURL(`${base}/lua/latest/reference/libtmux-session/`, { waitUntil: 'commit' })
+  await page.waitForURL(`${base}/lua/reference/libtmux-session/`, { waitUntil: 'commit' })
   await page.waitForFunction(() => window.__docsPageLoaded)
   assert.equal(await page.locator('[data-lazy="type:libtmux.Pane"]').getAttribute('aria-expanded'), 'true', 'Outline keeps other owners expanded across document navigation')
   const layout = async (mode) => {
@@ -633,7 +634,7 @@ export async function checkApiNavigation(page, base, { sabotage } = {}) {
   await page.locator('[data-api-owner]').click()
   await page.getByRole('combobox', { name: 'Filter types' }).fill('Window')
   await page.locator('[data-owner-id="libtmux.Window"]').click()
-  await page.waitForURL(`${base}/lua/latest/reference/libtmux-window/`, { waitUntil: 'commit' })
+  await page.waitForURL(`${base}/lua/reference/libtmux-window/`, { waitUntil: 'commit' })
   await page.waitForFunction(() => window.__docsPageLoaded)
   assert.equal(await page.locator('.api-nav').getAttribute('data-symbol'), 'libtmux.Window', 'The picker navigates to the selected type')
   assert.equal(await page.locator('.api-nav').getAttribute('data-presentation'), 'grouped')
@@ -672,7 +673,7 @@ export async function checkApiNavigation(page, base, { sabotage } = {}) {
   assert.equal(await page.locator('.api-nav').evaluate((nav) => nav.inert), true, 'The CLI drawer dismisses with Escape')
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.route('**/tree.json', (route) => new URL(route.request().url()).origin !== new URL(base).origin ? route.fallback() : route.fulfill({ status: 503, body: 'Unavailable' }))
-  await page.goto(`${base}/lua/latest/reference/`, { waitUntil: 'commit' })
+  await page.goto(`${base}/lua/reference/`, { waitUntil: 'commit' })
   await page.waitForFunction(() => window.__docsPageLoaded)
   assert.equal(await page.locator('.api-nav__tree [role="treeitem"][tabindex="0"]').count(), 1, 'The server-rendered index remains keyboard reachable when its inventory cannot load')
   await page.unroute('**/tree.json')
@@ -681,11 +682,11 @@ export async function checkApiNavigation(page, base, { sabotage } = {}) {
 
 /** Public symbol fragments and earlier declaration links reach the same bar. */
 export async function checkApiAnchorArrival(browser, base) {
-  const paths = new Set([`${base}/py/latest/reference/libtmux-_internal-query_list-querylist/`])
+  const paths = new Set([`${base}/py/reference/libtmux-_internal-query_list-querylist/`])
   const catalog = await newCheckPage(browser, base)
   try {
     for (const port of PORTS) {
-      await catalog.goto(`${base}/${port.slug}/latest/reference/`, { waitUntil: 'load' })
+      await catalog.goto(`${base}/${port.slug}/reference/`, { waitUntil: 'load' })
       const href = await catalog.locator('.api-index-card__link').first().getAttribute('href')
       assert(href, `${port.slug}: the reference index links a real declaration`)
       paths.add(new URL(href, base).href)
@@ -754,9 +755,9 @@ export async function checkPermalinkReveal(browser, base, { only, sabotage } = {
   const wants = (scenario) => !only || only.includes(scenario)
   // A hash beside a heading that owns its id, beside a heading whose section wrapper owns it, and on a parameter line.
   const pages = [
-    ['swift/latest/reference/server/', [['the Members heading', '.api-members > h2 a.heading-link'],
+    ['swift/reference/server/', [['the Members heading', '.api-members > h2 a.heading-link'],
       ['a member group heading', '.api-members .api-member-group > h3[id] a.heading-link']]],
-    ['py/latest/reference/libtmux-server-new_session/', [['a heading in a section wrapper', '.gp-sphinx-api-description > h2 a.heading-link'],
+    ['py/reference/libtmux-server-new_session/', [['a heading in a section wrapper', '.gp-sphinx-api-description > h2 a.heading-link'],
       ['a parameter line', 'ul.api-parameters > li[id] > p > a.heading-link']]],
   ]
   const open = async (options) => {
@@ -1079,7 +1080,7 @@ export async function checkReferenceSidebarBoundsFail(browser, base) {
  */
 export async function checkApiStickyHeadings(browser, base, { only, sabotage } = {}) {
   const engine = browser.browserType().name()
-  const path = `${base}/swift/latest/reference/server/`
+  const path = `${base}/swift/reference/server/`
   const timeout = process.env.CI ? 20000 : 10000
   const wants = (scenario) => !only || only.includes(scenario)
   const open = async (viewport) => {
@@ -1409,27 +1410,27 @@ export async function checkNavigation(page, base) {
     'Back preserves the saved language preference')
   console.log('Navigation: page swaps, Back, search, code tabs, menu and saved theme/cooldown pass')
 
-  for (const [port, version] of [['ts', 'latest'], ['py', defaultVersion('py')]]) {
-    const prefix = new URL(`${base}/${port}/${version}/`).pathname
+  for (const port of ['ts', 'py']) {
+    const prefix = new URL(`${base}/${port}/`).pathname
     for (const width of [1440, 390]) {
       await page.setViewportSize({ width, height: 900 })
-      const response = await page.goto(`${base}/${port}/${version}/examples/capture-pane-output/`, { waitUntil: 'load' })
+      const response = await page.goto(`${base}/${port}/examples/capture-pane-output/`, { waitUntil: 'load' })
       assert(response?.ok(), `${port}: owned example exists in the root build`)
       const sidebars = page.locator('nav.sidebar-nav')
       assert.equal(await sidebars.count(), 2, 'Desktop and mobile both have navigation')
       for (const sidebar of await sidebars.all()) {
         const current = sidebar.locator('a[aria-current="page"]')
         assert.equal(await current.getAttribute('href'), `${prefix}examples/capture-pane-output/`,
-          `${port} ${version} at ${width}px: the section menu identifies the current example`)
+          `${port} at ${width}px: the section menu identifies the current example`)
         const links = await sidebar.locator('a[href^="/"]').evaluateAll((items) => items.map((a) => a.getAttribute('href')))
         for (const href of links) assert(href.startsWith(prefix), `${port} sidebar leaves ${prefix}: ${href}`)
       }
     }
   }
-  console.log('Sidebars: root-mounted port pages retain the selected port and version on desktop and mobile')
+  console.log('Sidebars: root-mounted port pages retain the selected port on desktop and mobile')
 
-  const legacy = `${base}/go/latest/examples/workspace-from-file/`
-  const current = `${base}/go/latest/workspace/internals/examples/`
+  const legacy = `${base}/go/examples/workspace-from-file/`
+  const current = `${base}/go/workspace/internals/examples/`
   await page.goto(`${legacy}?from=legacy#where-this-comes-from`, { waitUntil: 'load' })
   await page.waitForURL(`${current}?from=legacy#where-this-comes-from`)
   assert.equal(await page.locator('#where-this-comes-from').count(), 1, 'Legacy section still exists')
@@ -1446,7 +1447,7 @@ export async function checkNavigation(page, base) {
 }
 
 /** Port references keep examples in the selected language. */
-export async function checkApiExampleOwnership(page, base, path = 'ts/latest/reference/pane-pane-capture/') {
+export async function checkApiExampleOwnership(page, base, path = 'ts/reference/pane-pane-capture/') {
   await page.goto(`${base}/${path}`, { waitUntil: 'load' })
   const languages = await page.locator('main pre[data-language]').evaluateAll((blocks) =>
     blocks.map((block) => block.getAttribute('data-language')))
@@ -1469,7 +1470,7 @@ export async function checkMcpInstallRevisit(browser, base) {
   try {
     const shown = () => page.evaluate(() => [...document.querySelectorAll('.lm-install__body .lm-mcp-install__panel')]
       .filter((panel) => panel.checkVisibility()).length)
-    await page.goto(`${base}/ts/latest/mcp/`)
+    await page.goto(`${base}/ts/mcp/`)
     await page.locator('html[data-page-readiness="ready"]').waitFor({ state: 'attached' })
     assert.equal(await shown(), 1, 'The MCP page shows one install command')
     await page.evaluate(() => {
@@ -1477,12 +1478,12 @@ export async function checkMcpInstallRevisit(browser, base) {
       document.addEventListener('astro:after-swap', () => { window.__mcpRevisit++ })
     })
     for (const back of [false, true]) {
-      await page.locator('a[href$="/ts/latest/mcp/reference/"]').filter({ visible: true }).first().click()
+      await page.locator('a[href$="/ts/mcp/reference/"]').filter({ visible: true }).first().click()
       await page.waitForURL(/\/mcp\/reference\/$/)
       await page.waitForFunction((count) => window.__mcpRevisit === count, back ? 3 : 1)
       if (back) await page.goBack()
-      else await page.locator('a[href$="/ts/latest/mcp/"]').filter({ visible: true }).first().click()
-      await page.waitForURL(/\/ts\/latest\/mcp\/$/)
+      else await page.locator('a[href$="/ts/mcp/"]').filter({ visible: true }).first().click()
+      await page.waitForURL(/\/ts\/mcp\/$/)
       await page.waitForFunction((count) => window.__mcpRevisit === count, back ? 4 : 2)
       assert.equal(await shown(), 1, `${back ? 'Back' : 'A link'} to the MCP page keeps its install command`)
     }

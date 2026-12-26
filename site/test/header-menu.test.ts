@@ -8,13 +8,13 @@ import { loadHeaderTemplates, renderPage } from './header-page'
 let header = ''
 beforeAll(async () => {
   const templates = await loadHeaderTemplates()
-  const html = await renderPage(templates.baseLayout, '/en/rs/latest/', { pagePath: '', portSlug: 'rs' })
+  const html = await renderPage(templates.baseLayout, '/rs/', { pagePath: '', portSlug: 'rs' })
   header = html.match(/<header\b[\s\S]*?<\/header>/)![0]
 })
 
 let win: Window
 beforeEach(() => {
-  win = new Window({ url: 'https://libtmux.org/en/rs/latest/' })
+  win = new Window({ url: 'https://libtmux.org/rs/' })
   for (const name of ['window', 'document', 'location', 'HTMLElement', 'HTMLAnchorElement', 'HTMLDetailsElement', 'Element', 'Node', 'AbortController', 'Event']) {
     vi.stubGlobal(name, name === 'window' ? win : name === 'document' ? win.document : name === 'location' ? win.location : win[name as keyof Window])
   }

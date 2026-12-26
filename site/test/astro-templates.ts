@@ -105,13 +105,14 @@ export async function loadAstroTemplate(entry: string, options: AstroTemplateOpt
 export interface AstroRender {
   url?: string
   props?: Record<string, unknown>
+  params?: Record<string, string>
   slots?: Record<string, string>
 }
 
-export async function renderAstroTemplate(template: unknown, { url = 'https://libtmux.org/', props, slots }: AstroRender = {}) {
+export async function renderAstroTemplate(template: unknown, { url = 'https://libtmux.org/', props, params, slots }: AstroRender = {}) {
   const container = await experimental_AstroContainer.create()
   return container.renderToString(template as Parameters<typeof container.renderToString>[0], {
-    request: new Request(url), props, slots,
+    request: new Request(url), props, params, slots,
   })
 }
 

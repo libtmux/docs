@@ -1,139 +1,86 @@
 # CI and deployment
 
-Port repositories build their version trees and publish to their own prefixes.
-The shared shell publishes root pages, navigation and manifests. Java owns its
-Kotlin and Scala prefixes; .NET owns F#. `site/src/lib/ports.ts` defines the
-repositories, callers and ownership flags.
+Each port repository builds its documentation tree and publishes it to its own
+prefix, `/<port>/`. This repository publishes the shared pages at `/` and
+tmux's own documents at `/tmux/`. Nobody writes another repository's tree. Java
+owns its Kotlin, Scala and Clojure prefixes; .NET owns C# and F#.
+`site/src/lib/ports.ts` defines the repositories and callers.
+
+The site has one tree per port, in English, built from the port's default
+branch. The versions it keeps are tmux's: `/tmux/3.2a/` and `/tmux/3.7c/` stay
+beside `/tmux/latest/`.
 
 Each caller pins the builder and publisher to the same full commit SHA. The
-builder resolves the requested source ref and assembles the version tree. The
-publisher checks the artifact and its provenance before requesting AWS
-credentials. A port's IAM role independently limits its writable prefixes and
-accepted publisher revisions.
+builder resolves the source ref and assembles the tree. The publisher checks
+the artifact and its provenance before requesting AWS credentials. A port's IAM
+role independently limits its writable prefixes and accepted publisher
+revisions.
 
 Callers pass the role and bucket secrets explicitly. The optional distribution
 secret remains accepted for older callers; port publication does not use it.
 
-## Which repos call `reusable-deploy.yml`
+## Prefix and cache policy
 
-The current ownership split is:
+`reusable-deploy.yml` writes one of three prefixes. The port and version select
+it, and any other combination fails before the job asks for credentials:
 
-| Port | Built by | Tree ownership (`ports.ts`) |
-|---|---|---|
-| Rust (`rs`) | `port-docs.yml` | `publishesOwnTree` |
-| TypeScript (`ts`) | `port-docs.yml` | `publishesOwnTree` |
-| Go (`go`) | `port-docs.yml` | `publishesOwnTree` |
-| Java (`java`) | `port-docs.yml` | `publishesOwnTree` |
-| .NET (`dotnet`) | `port-docs.yml` | `publishesOwnTree` |
-| C++ (`cxx`) | `port-docs.yml`, with Doxygen XML | `publishesOwnTree` |
-| Swift (`swift`) | `port-docs.yml`, with the symbol graph | `publishesOwnTree` |
-| Ruby (`ruby`) | its own exporter | `publishesOwnTree` |
-| Lua (`lua`) | its own exporter | `publishesOwnTree` |
-| Elixir (`elixir`) | `port-docs.yml`, with the exporter in `packages/api-model` | `publishesOwnTree` |
-| Python (`py`) | its own Sphinx build | `publishesOwnApi`; the shell publishes the rest |
+| `version-kind` | `version` | `path-prefix` | What it is |
+|---|---|---|---|
+| `trunk` | `latest` | `py` | the port's one tree |
+| `pr` | `pr-42` | `pr-py-42` | a preview of that port's pull request |
+| `pr` | (no port) | `pr-42` | this repository's own preview |
 
-Python's reviewed caller branch can build and publish a complete tree, but its
-ownership flag still lets the shell publish the non-API pages. Migrating that
-flag and the corresponding shell IAM policy remains necessary before Python
-has exclusive ownership of its whole tree.
+Every page carries `public, max-age=0, s-maxage=300`, so the edge picks up a
+republish within five minutes and a port publication issues no invalidation.
+Content-hashed files under `_astro/` are the exception: they are cached for a
+year, because a change gives them a new name. `deploy-shell.yml` invalidates the
+front page alone, which is what a person reloads after a deploy.
 
-## Version, prefix and cache policy
+The publisher syncs with `--delete` inside its own prefix. It leaves `latest/`,
+`next/` and `v*/` alone: those hold the trees a port published when it had one
+per release. The edge forwards their addresses to the port's one tree, and they
+are deleted on purpose rather than by a sync.
 
-`reusable-deploy.yml`'s `version-kind` input is a
-`site/src/lib/versions.ts` `VersionKind`. It alone decides caching — a
-caller states what it built, this workflow decides how it is served, so a
-caller cannot hand an immutable tag a five-minute TTL by copy-paste:
+## What the shared pages read from each port
 
-| `version-kind` | Example `path-prefix` | Cache-Control |
-|---|---|---|
-| `tag` | `py/v0.46.2` | `public, max-age=31536000, immutable` |
-| `trunk` | `py/latest` | `public, max-age=0, s-maxage=300` |
-| `branch` | `py/v0.x` | `public, max-age=0, s-maxage=300` |
-| `alias` | `py/next` | `public, max-age=0, s-maxage=300` |
-| `pr` | `ruby/pr-42` | `public, max-age=0, s-maxage=300` |
+The shared pages quote the ports, link into them, and hold the search index
+over all of them, without building any port. Each trunk build therefore writes
+these files beside its pages:
 
-No column for invalidation, because this workflow issues none. Every mutable
-prefix above carries `s-maxage=300`, so the edge picks up a republish within
-five minutes by itself, and an immutable tag prefix never changes at all —
-an invalidation there would clear a cache entry that was already correct.
-The one path still invalidated is each locale's landing page, by
-`deploy-shell.yml`, because it is what a person reloads immediately after a
-deploy. The origin root `/` is not among them: the edge function answers it
-per request, so CloudFront never caches it — it returns
-`x-cache: FunctionGeneratedResponse` every time — and invalidating a URL that
-is generated rather than stored clears nothing.
+| File | Used for |
+|---|---|
+| `build-provenance.json` | which source and docs revision the tree came from |
+| `port-data.json.gz` | the API model, examples and guides the shared pages quote |
+| `search.ndjson.gz` | the port's search records |
+| `targets.json`, `objects.inv` | the addresses other pages link to |
+| `docs.json` | the port's page list |
 
-A tag push on a port repo calls `reusable-deploy.yml` once with
-`version-kind: tag` at the immutable prefix. A final release that is newer than
-every other final release tag also passes `is-default: true`, so the manifest's
-`defaultVersion` names it; an older backport tag never takes the default. A
-prerelease adds a second call with `version-kind: alias` at `next`, which
-carries `resolves-to` so the manifest entry has `VersionEntry.resolvesTo`:
+Each tmux version, such as `/tmux/3.7c/`, is a published tree too. It carries
+`build-provenance.json` and `targets.json`. Only `/tmux/latest/` also carries
+`search.ndjson.gz`, because search covers the latest release alone.
 
-```yaml
-    with:
-      path-prefix: py/next
-      artifact: docs-html-next
-      version-kind: alias
-      port: py
-      version: next
-      resolves-to: v0.47.0a1
-      environment: docs
-```
+`scripts/fetch-published.mjs` downloads them, and `trees.json` at the site root
+records which build of each tree the shared pages were made from. The hourly
+`deploy-shell.yml` run compares that file with the live records and builds only
+when a tree or a package registry moved. A port's new pages are readable as soon
+as the port publishes; search and the shared pages follow within the hour.
 
-The prefix a caller passes is its own — `py/next`, `py/v0.46.2` — and the
-workflow prepends the locale before writing, so those objects land at
-`en/py/next` and `en/py/v0.46.2`. That is applied on this side rather than
-asked of the caller because the caller is each port's own repository, and
-moving a segment would otherwise be a coordinated edit across ten of them. A
-pull-request preview keeps its own shape: it owns its whole prefix and nests
-the site inside it.
+Publishing uploads `build-provenance.json` and `trees.json` after every other
+file. A run that starts during an upload therefore reads the previous record,
+and the next hourly run picks up the change.
 
-`path-prefix` is validated inside the reusable workflow: non-empty, no
-leading or trailing slash, no `..` segment, and never a bare reserved name
-(every slug in `site/src/lib/ports.ts`, `manifest` and `_shell`). A caller
-cannot `sync --delete` an entire language root even by mistake, because that
-path never validates.
+A tree that has not been published yet is left out of the inventory and search,
+and the log names it. Trees can therefore be published in any order, and the
+next hourly run adds the new one.
 
-## The manifest
-
-Each self-hosted port owns exactly one manifest key,
-`manifest/<port>.json`, written only by that port's own OIDC role — there is
-nothing to race on across repositories, only within one repo's own retries.
-`reusable-deploy.yml`'s manifest step (run when `port` is set) reads the
-current document, upserts one `VersionEntry`-shaped record keyed by `slug`
-into `.ports[port]` — adding `resolvesTo` when `version-kind` is `alias` and
-the caller passed `resolves-to` — and writes it back with a conditional PUT:
-
-```console
-$ aws s3api put-object \
-    --bucket libtmux-docs \
-    --key manifest/py.json \
-    --body fragment.json \
-    --content-type application/json \
-    --if-match "$ETAG"
-```
-
-The document and ETag come from the same GET. Only a 404 or `NoSuchKey`
-response starts an empty manifest; permission, throttling, and network errors
-fail the step with their original diagnostics and exit status.
-
-`aws s3api put-object` is required here, not `aws s3 cp`/`sync` — neither
-exposes `--if-match`/`--if-none-match`. A 412 means another run of the same
-port's own workflow raced this one; the step re-reads and retries up to
-three times before failing loudly. This is a backstop, not the correctness
-mechanism — correctness comes from the manifest key being exclusive to one
-port's role in the first place.
-
-The next shell publication validates and merges all such fragments into each
-locale's runtime `versions.json`. Both switchers read that file. A port upload
-therefore makes a version eligible for the next shell/search publication; it
-does not claim that shared Pagefind or the sitemap changed in the port job.
+A page a port retires keeps its address: the build compares its pages with the
+previous `build-provenance.json` and writes a redirect to the nearest page that
+still exists.
 
 ## Port build provenance
 
-The shared `port-docs.yml` builder writes `build-provenance.json` inside each
-version tree. Every HTML page links to it with `rel="describedby"`. The record
+The shared `port-docs.yml` builder writes `build-provenance.json` at the root of
+the port's tree. Every HTML page links to it with `rel="describedby"`. The record
 contains the actual source checkout HEAD, the docs checkout HEAD, each
 checkout's dirty state, and a sorted SHA-256 inventory of every regular file.
 Python also records the separate workspace and MCP source checkouts. Only the
@@ -154,8 +101,8 @@ fork's origin for build-only previews. The record retains that origin; the
 publisher still rejects source inputs from outside the catalogued owner.
 
 Version badges, and the versions that install commands name, come from the
-package registry state in `site/src/data/registry.json`. For `latest` and
-`next`, outside a pull request, `port-docs.yml` asks the port's own registry
+package registry state in `site/src/data/registry.json`. Outside a pull
+request, `port-docs.yml` asks the port's own registry
 through `scripts/resolve-registry.sh --port`. A registry that does not answer
 leaves the port's entry in the `/registry.json` the shell deploy last published.
 `LIBTMUX_DOCS_REGISTRY` names the result, and `build-site.sh` puts it in place
@@ -171,8 +118,8 @@ one, with a warning.
 
 No commit holds that state, so the tree carries it as `registry.json` and the
 inventory records its digest. To rebuild such a tree, check out the recorded
-revisions and set `LIBTMUX_DOCS_REGISTRY` to the published file. A tag tree and
-a pull request use the committed file. Ruby and Lua publish through workflows
+revisions and set `LIBTMUX_DOCS_REGISTRY` to the published file. A pull request
+uses the committed file. Ruby and Lua publish through workflows
 of their own that call `build-site.sh` directly, so their trees also use the
 committed file until those workflows set the variable.
 
@@ -184,8 +131,8 @@ The shared builder snapshots inputs before native generators run and rechecks
 their Git HEADs when assembly starts. Source-bound local builds capture dirty
 state **before** generators update API models. They can be previewed, but the publisher rejects dirty inputs. Full
 local assemblies without a selected source checkout make no provenance claim.
-Run IDs and timestamps are excluded from the version tree so an identical
-immutable rerun can produce identical bytes.
+Run IDs and timestamps are excluded from the tree so an identical rerun can
+produce identical bytes.
 
 A source-bound build regenerates the port's API model from the selected
 checkout, and in the same step the pinned source copies
@@ -223,7 +170,7 @@ the descriptor digest, and rejects unsafe archive paths before extraction.
 The current run may reuse a completed earlier build attempt.
 
 Before requesting AWS credentials, the publisher verifies repository ownership,
-port/version/locale, clean inputs, source SHA, every content byte, and equality
+port and version, clean inputs, source SHA, every content byte, and equality
 between the builder's docs SHA and the publisher's own workflow SHA. Native
 shell URL normalization runs before hashing and again during verification;
 any later byte change fails the inventory check.
@@ -234,18 +181,10 @@ identify the called reusable workflow. Both workflows reject absent contexts or
 a non-full SHA before checkout; GitHub Enterprise Server is not supported by
 this contract. `github.workflow_sha` identifies the caller and is unsuitable.
 
-After a successful sync, `manifest/<port>.json` records the build-record digest
-and URL, artifact ID/name/digest, builder run/attempt, publisher SHA, and site
-destination. The next shell publish preserves these receipts in `versions.json`.
-The artifact may expire; its ID and digest remain in the receipt, and the
-version's file inventory remains on the site.
-
-For an identical immutable rerun, the publisher preserves the original receipt
-and reports verification in the job summary. If those same bytes have no prior
-receipt, `operation: verified-existing` describes the **current verification**;
-it does not identify the original publisher. An older immutable tree without
-`build-provenance.json` differs from the new artifact and fails visibly. The
-publisher never adds metadata to an existing immutable tree.
+After a successful sync, the job summary records the build-record digest and
+URL, artifact ID, name and digest, builder run and attempt, publisher SHA, and
+site destination. The artifact may expire; the tree's own file inventory
+remains on the site.
 
 This is a build and publication trace, not an attestation of which workflow
 produced a caller-supplied artifact. IAM's reviewed-workflow boundary is a
@@ -257,10 +196,10 @@ their own caller migration and run evidence before claiming this contract.
 ### With `port-docs.yml`
 
 A port whose reference this repository can build from source calls two
-reusable workflows, pinned to one commit approved by its IAM trust policy. `port-docs.yml` decides which
-versions the event builds and builds each from the port's source, checking
-out this repository at its own commit (`job.workflow_sha`), so the caller
-never pins it twice. `reusable-deploy.yml` publishes each version:
+reusable workflows, pinned to one commit approved by its IAM trust policy.
+`port-docs.yml` decides what the event builds and builds it from the port's
+source, checking out this repository at its own commit (`job.workflow_sha`), so
+the caller never pins it twice. `reusable-deploy.yml` publishes the result:
 
 ```yaml
 jobs:
@@ -268,12 +207,7 @@ jobs:
     uses: libtmux/docs/.github/workflows/port-docs.yml@<sha>
     with:
       port: rs
-      tag-prefix: libtmux@  # stripped from a release tag; omit when tags are bare
       source-ref: ${{ inputs.source-ref }}
-      version: ${{ inputs.version }}
-      version-kind: ${{ inputs.version-kind }}
-      is-default: ${{ inputs.is-default == true }}
-      resolves-to: ${{ inputs.resolves-to }}
       publish: ${{ inputs.publish == true }}
 
   publish:
@@ -286,13 +220,11 @@ jobs:
     permissions: { contents: read, id-token: write }
     uses: libtmux/docs/.github/workflows/reusable-deploy.yml@<sha>
     with:
-      path-prefix: rs/${{ matrix.version }}
+      path-prefix: ${{ matrix.tree }}
       artifact: docs-rs-${{ matrix.version }}
       version-kind: ${{ matrix.kind }}
       port: rs
       version: ${{ matrix.version }}
-      is-default: ${{ matrix.isDefault }}
-      resolves-to: ${{ matrix.resolvesTo }}
       environment: docs
     secrets:
       role-arn: ${{ secrets.LIBTMUX_DOCS_ROLE_ARN }}
@@ -301,38 +233,34 @@ jobs:
 
 The events it answers (`scripts/port-docs-identity.sh`):
 
-- A pull request builds `latest` at its merge commit and publishes nothing.
-- A push to the default branch publishes `latest`. It is the default only
-  until the port's first final release tag.
-- A Lua caller that sets `publish-maintenance-branches: true` builds a numbered
-  `vN.x` branch at its own nondefault version. A manual build with
-  `version-kind=branch` uses the same branch and version slug.
-- A release tag publishes its version, plus `next` for a prerelease. A final
-  release is the default only when no newer final release tag exists.
-- A dispatch publishes exactly what it names, at any ref. From the port's
-  checkout:
+- A pull request builds the port's tree at its merge commit and publishes
+  nothing. A caller that sets `publish-previews: true` publishes a
+  same-repository pull request at `/pr-<port>-<n>/`; a fork's stays build-only.
+- A push to the default branch publishes.
+- A release tag publishes too, from the default branch and not from the tag.
+  The pages stay the same and their install commands name the new release.
+- A dispatch builds the ref it names, or the default branch, and publishes only
+  when it sets `publish`. From the port's checkout:
 
   ```console
   $ gh workflow run docs.yml \
       --ref master \
-      -f source-ref=libtmux@v0.1.0-alpha.14 \
-      -f version=v0.1.0-alpha.14 \
-      -f version-kind=tag \
       -f publish=true
   ```
 
   Use the caller branch configured in `ports.ts`. Its `docs` environment must
   admit that branch; the selected source ref is independent of the caller ref.
 
-Set `publishesOwnTree` for the port in `site/src/lib/ports.ts` once it
-publishes this way, or every shell deploy overwrites its `latest` tree.
+A tag push can reach the build before the package registry lists the release.
+The tree then names the previous version until the next publish. Dispatch the
+workflow again once the registry answers.
 
 ### Publishing several ports at once
 
 `publish.yml` dispatches each selected port through the reviewed caller in
 `ports.ts` and waits for it. The catalog selects the workflow file and caller
 branch independently of the source ref. Python uses `docs.yml` on
-`docs-site-deploy`; `latest` still builds the core repository's `master`.
+`docs-site-deploy`, which still builds the core repository's `master`.
 Other ports use their default branch unless the catalog names a caller branch.
 A caller branch must be allowed by the port's docs environment.
 
@@ -340,33 +268,21 @@ The dispatcher plans first and stops there by default:
 
 | `ports` | `ref` | Publishes |
 |---|---|---|
-| `all` or a list | `latest` | each default branch as `latest` |
-| `all` or a list | `release` | each port's newest final release tag as the default, plus a newer prerelease and `next`. A port with no final release publishes its newest prerelease and `next` and keeps `latest` as its default |
-| one port | an exact ref | that ref, as `version` and `version-kind` name it |
-
-A tag tree is immutable, and its `build-provenance.json` names the docs
-revision that built it. Republishing a tag therefore fails the immutable-tag
-check when the caller pins a different docs revision from the one that
-published it; an unchanged pin can re-verify the tree and still set the
-default. Otherwise a maintainer with bucket access moves the default by
-rewriting `defaultVersion` in the port's manifest (the manifest key is
-otherwise written only by that port's role); a dispatched or push-triggered
-shell deploy then publishes the merged `versions.json` (a scheduled one
-rebuilds only when the registry moved). The bare port root is unaffected: it
-always opens `latest`.
+| `all` or a list | `latest` | each port's tree, from its default branch |
+| one port | an exact ref | that port's tree, from that ref |
 
 ```console
 $ gh workflow run publish.yml \
     --repo libtmux/docs \
     -f ports=all \
-    -f ref=release \
+    -f ref=latest \
     -f dry-run=false
 ```
 
 Kotlin and Scala dispatch through the Java repository; F# dispatches through
 .NET. The dispatcher selects one language per leg, so `ports=kotlin` builds
 only Kotlin and `ports=all` publishes each family member once. Siblings
-share one repository lookup for their default branch and release tags.
+share one repository lookup for their default branch.
 
 For all ports in one run, install the `libtmux-docs-publisher` GitHub App on
 the selected repositories in both `libtmux` and `tmux-python`. Set
@@ -377,7 +293,7 @@ works for the repositories that token can access; a fine-grained token is
 limited to one resource owner.
 
 The workflow waits for each port's run and the final shell refresh, so success
-includes the `versions.json` update. Its summary shows the caller, source and
+includes search and the shared pages. Its summary shows the caller, source and
 child run. A failed dispatch, port publication or shell refresh fails the
 initiating run and prints the failed steps. Each waiting job has a 45-minute
 limit.
@@ -393,9 +309,9 @@ The required sequence is:
 
 1. Check out the approved docs SHA and the selected port source. Snapshot
    their identities before generators write files.
-2. Assemble `<locale>/<port>/<version>` with the selected source revision,
+2. Assemble `<port>/` with the selected source revision,
    including `build-provenance.json` and its complete file inventory.
-3. Upload the version directory with hidden files included and empty uploads
+3. Upload that directory with hidden files included and empty uploads
    rejected. Create a separate publication descriptor from the upload's
    artifact ID and digest, source SHA, run ID and attempt.
 4. Upload that descriptor as `<artifact>-publication`, then call
@@ -412,10 +328,10 @@ Each caller needs:
 
 - A concurrency group covering its repository's publications, with
   `queue: max`. Keep family publications serialized where they share a
-  manifest or role. Do not combine queued publication with cancellation.
+  role. Do not combine queued publication with cancellation.
 - An OIDC role whose trust policy admits the repository, environment and
   explicit reviewed publisher SHAs. Object writes and bucket listing must
-  stay inside its locale/port or family prefixes and manifest keys. Port
+  stay inside its `<port>/` and `pr-<port>-*` prefixes, or its family's. Port
   roles do not need CloudFront invalidation permission.
 - A `docs` environment whose deployment policy admits the intended caller
   branches and tags. Pass its name through the reusable workflow's
@@ -430,40 +346,36 @@ A branch or tag containing the publisher is insufficient for role assumption.
 
 ## This repo's own deploy (`deploy-shell.yml`)
 
-The shell has no versioned URL space: the bucket root is always "whatever's
-on trunk," never `/latest/` the way a port's prefix is. A tag
-on this repo is a release marker for this repo's own history and deploys to
-the same root a trunk push does — not a second prefix. Release branches are
-a per-port version concept (`versions.ts`'s `'branch'` kind, e.g. `v0.x`)
-with no shell equivalent, so `deploy-shell.yml` has no branch trigger beyond
-the default branch.
+This repository publishes two trees: the shared pages at `/`, and tmux's
+manual, catalog and C reference at `/tmux/<version>/`. A tag on this repository
+marks its own history and deploys to the same addresses a trunk push does.
 
 Triggers and jobs:
 
-| Trigger | Job | Target |
-|---|---|---|
-| push to `main` | `registry` → `build` → `publish-root` | bucket root, `docs` environment |
-| push tag `v*` | `registry` → `build` → `publish-root` | bucket root (same as trunk) |
-| `schedule` (hourly), `workflow_dispatch` | `registry`, then `build` → `publish-root` when the registry moved (dispatch always rebuilds) | bucket root |
+| Trigger | Jobs |
+|---|---|
+| push to `main`, or a `v*` tag | `registry` → `build` → `publish-root`, and `build-tmux` → `publish-tmux` beside them |
+| `schedule` (hourly) | `registry`; then `build` → `publish-root` when a package registry or a port moved |
+| `workflow_dispatch` | the same jobs as a push |
+
+The two are separate because they change for different reasons and take
+different times: the shared pages build in about two minutes, and tmux's
+versions, which change only with this repository, take about fifteen.
 
 `registry` resolves `site/src/data/registry.json` against the live package
 registries with `scripts/resolve-registry.sh`, falling back to the
 `/registry.json` the last deploy published,
-and hands the result to every locale's build; `publish-root` then publishes
-it. Install commands therefore follow a port's release within the hour with
+and hands the result to the build; `publish-root` then publishes it. Install commands therefore follow a port's release within the hour with
 no commit here. A pull request builds from the committed file, so its result
 depends only on the commit.
 
-`publish-root` cannot simply call `reusable-deploy.yml`: production output
-spans several top-level directories (the `docs` content collection's own
-routes, and `/ja/` once translated shell prose lands), not one exclusive
-prefix, and the bucket root is shared with all ten language prefixes this
-repo must never touch. Instead it lists `dist/`'s top-level entries, fails
-the run if any collides with a reserved language/manifest name, `sync
---delete`s each surviving directory individually, and `cp`s (no `--delete`)
-the handful of root-level files — the workflow-level twin of the IAM
-`NotResource` policy that should back it, so a bug here fails the run rather
-than depending on IAM alone.
+`publish-root` cannot call `reusable-deploy.yml`: its output spans several
+top-level directories, and the bucket root is shared with every port. It lists
+the top-level entries of `dist/`, fails if one is a port's prefix, syncs each
+remaining directory with `--delete`, and copies the root-level files without it.
+An IAM policy with `NotResource` backs the same rule, so a mistake here fails
+the run rather than depending on IAM alone. `scripts/publish-root.sh tmux`
+publishes the tmux tree by the same rules.
 
 Both this job and `reusable-deploy.yml` keep a JSON file over CloudFront's
 10,000,000-byte compression limit out of their `cp` and `sync` calls and upload
@@ -475,9 +387,9 @@ artifact and the preview dry run carry that script beside `publish-root.sh`.
 
 Every PR runs source checks before generators can refresh committed data,
 then assembles one preview under `pr-<n>/`. The publication output tests,
-link audit and preview isolation check read that exact tree. Fresh production
-root renders for each locale retain sitemap, robots and product indexing
-checks without rebuilding every port. Pushes to `main` retain the full
+link audit and preview isolation check read that exact tree. A fresh production
+root render retains the sitemap, robots and product indexing checks without
+rebuilding every port. Pushes to `main` retain the full
 production assembly audit.
 
 Run the same PR audit locally:
@@ -498,8 +410,7 @@ the pull request's merge commit: the same code that supplies the workflow
 file, so they grant the pull request nothing its workflow could not.
 
 `publish-preview` calls `reusable-deploy.yml` with `version-kind: pr`, the
-artifact ID, and no `port`. Its exclusive prefix is `pr-<n>/`; it writes no
-port manifest. Only callers from `libtmux/docs` or `tony/libtmux-docs` may omit
+artifact ID, and no `port`. Its exclusive prefix is `pr-<n>/`. Only callers from `libtmux/docs` or `tony/libtmux-docs` may omit
 `port`. Port callers retain their source and artifact provenance checks.
 
 Fork PRs run the same audit and dry-run with read-only repository access,
@@ -530,8 +441,9 @@ can't race a close event and leave stale files behind.
 It runs under its own `docs-preview-cleanup` environment, and the cleanup
 role trusts only that environment's subject claim.
 
-An S3 lifecycle rule expiring objects under `pr-*/` after 30 days is the
-backstop for any cleanup run that never fires. That rule is `infra/`'s
+An S3 lifecycle rule expiring objects under `pr-` after 30 days is the
+backstop for any cleanup run that never fires. It covers a port's previews
+too, because their prefix is `pr-<port>-<n>/`. That rule is `infra/`'s
 concern, not this workflow's.
 
 ## Header destination check (`verify-destinations.yml`)
@@ -583,8 +495,8 @@ CI, which reads committed models and guides, stays green.
 
 The `build` job calls [`port-docs.yml`](../.github/workflows/port-docs.yml), the
 workflow every port publish calls, once per library family (a core port and its
-wrappers) with the port's repository, the head commit of its default branch,
-`publish: false` and the `latest` trunk identity. Every port therefore runs its
+wrappers) with the port's repository, the head commit of its default branch
+and `publish: false`. Every port therefore runs its
 own exporters, toolchains and `build-site.sh` exactly as a release does, wrapper
 legs set only the wrapper's `LIBTMUX_DOCS_CHECKOUT_<PORT>`, and no
 `reusable-deploy.yml` job follows, so nothing is deployed. The matrix
@@ -592,8 +504,8 @@ legs set only the wrapper's `LIBTMUX_DOCS_CHECKOUT_<PORT>`, and no
 
 To allow this, `port-docs.yml` has one optional input, `source-repository`
 (string, default empty). Empty keeps today's behavior, building the calling
-repository. Set, it names the repository that is checked out, whose tags the
-identity step lists and which the matrix checks against `ports.ts`.
+repository. Set, it names the repository that is checked out, which the matrix
+checks against `ports.ts`.
 `port-docs-identity.sh` also accepts a `schedule` event, treated like a dispatch
 that names its inputs, and refuses it when `publish` is true.
 
@@ -645,16 +557,15 @@ the Ruby or Lua caller may publish, a maintainer must verify all of these:
 
 - The selected site commit is public and both the docs checkout and reusable
   workflow use that identical full SHA.
-- The port has repository- or organization-level bucket and role secrets. The `docs` and `docs-preview` environments admit only their
-  intended refs and produce OIDC claims trusted by prefix-scoped roles.
-- The production role owns only `en/<port>/*` and
-  `manifest/<port>.json`; the preview role owns only
-  `en/<port>/pr-*`. The cleanup role can delete only that preview space.
-- The Ruby and Lua default trees publish successfully before the coordinated
-  shell run that merges manifests and refreshes Pagefind, sitemap, shared
-  assets, port landings, and redirects.
+- The port has repository- or organization-level bucket and role secrets. The
+  `docs` and `docs-preview` environments admit only their intended refs and
+  produce OIDC claims trusted by prefix-scoped roles.
+- The production role owns only `<port>/*`; the preview role owns only
+  `pr-<port>-*`. The cleanup role can delete only that preview space.
+- The Ruby and Lua trees publish successfully before the shell run that
+  refreshes Pagefind, the sitemap and the shared pages.
 - The real preview is closed and its exact prefix is absent afterward, while
-  trunk, aliases, immutable tags, other ports, and shared search remain.
+  the port's tree, other ports and shared search remain.
 
 Until those checks have live evidence, the integration is prepared but not
 production-complete.

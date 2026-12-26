@@ -41,7 +41,7 @@ function expectedStatus(slug: string, product: DocProduct) {
   return undefined
 }
 
-function parse(html: string, url = 'https://libtmux.org/en/ocaml/latest/workspace/') {
+function parse(html: string, url = 'https://libtmux.org/ocaml/workspace/') {
   const win = new Window({ url })
   windows.push(win)
   win.document.write(html)
@@ -128,12 +128,11 @@ describe('where a page puts the bar', () => {
   beforeAll(async () => { docs = await loadAstroTemplate('layouts/DocsLayout.astro', layouts) })
 
   async function page(props: Record<string, unknown>) {
-    vi.stubEnv('LIBTMUX_DOCS_BASE', '/en/')
+    vi.stubEnv('LIBTMUX_DOCS_BASE', '/')
     vi.stubEnv('LIBTMUX_DOCS_PORT', '')
-    vi.stubEnv('LIBTMUX_DOCS_LOCALE', 'en')
-    const url = `https://libtmux.org/en/${props.port}/latest/${props.pagePath}/`
+    const url = `https://libtmux.org/${props.port}/${props.pagePath}/`
     const html = await renderAstroTemplate(docs, {
-      url, props: { version: 'latest', pagePorts: [], locale: 'en', pageSource: { repo: 'libtmux/docs', ref: 'main', path: 'site/src/pages/index.astro' }, ...props },
+      url, props: { version: 'latest', pagePorts: [], pageSource: { repo: 'libtmux/docs', ref: 'main', path: 'site/src/pages/index.astro' }, ...props },
       slots: { default: '<p data-page-body>Page body</p>' },
     })
     return parse(withoutScope(html), url).document
@@ -177,11 +176,10 @@ describe('where a page puts the bar', () => {
       stubs: layouts.stubs,
       modules: { 'astro-expressive-code/components': { Code: createComponent(() => render`<pre></pre>`) } },
     })
-    vi.stubEnv('LIBTMUX_DOCS_BASE', '/en/')
+    vi.stubEnv('LIBTMUX_DOCS_BASE', '/')
     vi.stubEnv('LIBTMUX_DOCS_PORT', '')
-    vi.stubEnv('LIBTMUX_DOCS_LOCALE', 'en')
-    const html = await renderAstroTemplate(protocol, { url: 'https://libtmux.org/en/rs/latest/mcp/tools/', props: { port: 'rs', version: 'latest', section: 'tools' } })
-    const document = parse(withoutScope(html), 'https://libtmux.org/en/rs/latest/mcp/tools/').document
+    const html = await renderAstroTemplate(protocol, { url: 'https://libtmux.org/rs/mcp/tools/', props: { port: 'rs', version: 'latest', section: 'tools' } })
+    const document = parse(withoutScope(html), 'https://libtmux.org/rs/mcp/tools/').document
     expect(statusNotes(document).map((note) => note.textContent?.trim().slice(0, 60))).toEqual([])
     expect(document.querySelector('[data-product-notice]')?.getAttribute('data-product-notice')).toBe('mcp-concept')
     expect(document.querySelector('[data-product-notice]')?.closest('main, [data-pagefind-body]')).toBeNull()
@@ -189,11 +187,10 @@ describe('where a page puts the bar', () => {
 
   it('draws no bar on a page without the site header, such as an embedded preview', async () => {
     const base = await loadAstroTemplate('layouts/BaseLayout.astro', { real: ['components/PrereleaseNotice.astro'] })
-    vi.stubEnv('LIBTMUX_DOCS_BASE', '/en/')
+    vi.stubEnv('LIBTMUX_DOCS_BASE', '/')
     vi.stubEnv('LIBTMUX_DOCS_PORT', '')
-    vi.stubEnv('LIBTMUX_DOCS_LOCALE', 'en')
     const probe = (bare: boolean) => renderAstroTemplate(base, {
-      url: 'https://libtmux.org/en/ocaml/latest/workspace/',
+      url: 'https://libtmux.org/ocaml/workspace/',
       props: { title: 'Workspace', pagePath: 'workspace', portSlug: 'ocaml', bare, pageSource: { repo: 'libtmux/docs', ref: 'main', path: 'x.astro' } },
       slots: { status: '<div data-status-slot></div>', default: '<main></main>' },
     })
@@ -248,7 +245,7 @@ describe('remembering a dismissal', () => {
   beforeAll(async () => { notice = await loadAstroTemplate('components/ProductNotice.astro') })
 
   async function reader(saved: Record<string, string> = {}, bars: readonly (readonly [string, DocProduct])[] = [['ocaml', 'workspace']]) {
-    const win = new Window({ url: 'https://libtmux.org/en/ocaml/latest/workspace/' })
+    const win = new Window({ url: 'https://libtmux.org/ocaml/workspace/' })
     windows.push(win)
     for (const [key, value] of Object.entries(saved)) win.localStorage.setItem(key, value)
     // The head script runs before any body markup is parsed, so the root has its attributes first.

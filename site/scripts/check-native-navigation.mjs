@@ -3,9 +3,8 @@ import { newCheckContext } from './browser-context.mjs'
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
 
-const base = (process.argv.find((arg) => arg.startsWith('http')) ?? 'http://localhost:8080/en').replace(/\/$/, '')
-const version = process.argv.find((arg) => arg.startsWith('--version='))?.slice('--version='.length) ?? 'latest'
-const root = `${base}/py/${version}/api/`
+const base = (process.argv.find((arg) => arg.startsWith('http')) ?? 'http://localhost:8080').replace(/\/$/, '')
+const root = `${base}/py/api/`
 const browser = await chromium.launch({ channel: process.env.LIBTMUX_DOCS_BROWSER_CHANNEL })
 
 async function openNativeLink(page, suffix) {
@@ -152,8 +151,8 @@ try {
       // The generated reference is an independently built shell boundary.
       await page.evaluate(() => { window.nativeNavigationIdentity = true })
       await page.locator('[data-surface-picker] > summary').click()
-      await page.locator(`[data-surface-picker] a[href="${new URL(base).pathname}/py/${version}/reference/"]`).click()
-      await page.waitForURL(`${base}/py/${version}/reference/`)
+      await page.locator(`[data-surface-picker] a[href="${new URL(`${base}/py/reference/`).pathname}"]`).click()
+      await page.waitForURL(`${base}/py/reference/`)
       await page.locator('html[data-page-readiness="ready"]').waitFor({ state: 'attached' })
       assert.equal(await page.evaluate(() => window.nativeNavigationIdentity), undefined, 'A different shell reused native global scripts')
       console.log(`Native navigation: ${width}px ${colorScheme} ${reducedMotion}, document links, metadata, anchors, history, copy, theme, and boundary PASS`)

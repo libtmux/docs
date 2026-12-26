@@ -43,35 +43,6 @@ interface RawModel {
   symbols: RawSymbol[]
 }
 
-interface VersionEntry {
-  slug: string
-  supported: boolean
-}
-
-interface VersionManifest {
-  ports?: Record<string, VersionEntry[]>
-}
-
-/**
- * Which version slugs each port is built at.
- *
- * One extraction currently serves every version of a port — there is one
- * checkout per port, not one per tag — so the same symbols are written once
- * per version. That is deliberate rather than wasteful: the moment a version
- * is extracted from its own checkout, only the seeding loop changes, because
- * `version` is already a key column everywhere it needs to be.
- */
-function versionsFor(port: string, manifestPath: string): string[] {
-  if (!existsSync(manifestPath)) return ['latest']
-  try {
-    const parsed = JSON.parse(readFileSync(manifestPath, 'utf8')) as VersionManifest
-    const entries = parsed.ports?.[port]?.filter((v) => v.supported).map((v) => v.slug)
-    return entries?.length ? entries : ['latest']
-  } catch {
-    return ['latest']
-  }
-}
-
 /** One prose mention of a symbol, as `site/src/data/mentions.json` records it. */
 interface RawMention {
   port: string
@@ -90,14 +61,6 @@ export interface SeedOptions {
    * "no backlinks anywhere" read as a true answer about the content.
    */
   mentionsPath?: string
-  /**
-   * Version manifest to read. Defaults to the published one.
-   *
-   * Injectable so a test can drive the manifest rather than the manifest
-   * driving the test — which is the only way to prove the pruning claim
-   * below, since it is a claim about what happens when a version *leaves*.
-   */
-  manifestPath?: string
 }
 
 export interface SeedResult {
@@ -111,17 +74,10 @@ export interface SeedResult {
 }
 
 /**
- * Rows for a version that has left the manifest are not deleted — they are
- * never written. Seeding builds a fresh database in a scratch file and renames
- * it over the old one, so the store holds exactly what the current manifest
- * asks for and nothing survives a build by inertia.
- *
- * That is worth stating because "prune stale rows" sounds like it needs a
- * DELETE, and reaching for one here would be a way to get it subtly wrong.
- * `test/api-db-prune.test.ts` drives a shrinking manifest to prove it.
+ * Seeding builds a fresh database in a scratch file and renames it over the
+ * old one, so nothing survives a build by inertia.
  */
 export function seed(options: SeedOptions = {}): SeedResult {
-  const manifestPath = options.manifestPath ?? join(SITE_ROOT, 'public/versions.json')
   const mentionsPath = options.mentionsPath ?? join(SITE_ROOT, 'src/data/mentions.json')
   mkdirSync(dirname(DB_PATH), { recursive: true })
 
@@ -178,7 +134,7 @@ export function seed(options: SeedOptions = {}): SeedResult {
       const model = JSON.parse(readFileSync(file, 'utf8')) as RawModel
       ports += 1
 
-      for (const version of versionsFor(port, manifestPath)) {
+      for (const version of ['latest']) {
         insertExtraction.run(
           port,
           version,

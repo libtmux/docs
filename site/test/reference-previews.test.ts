@@ -10,10 +10,7 @@ import { SITE_BUILT, SITE_PREFIX, SITE_ROOT } from './site-root'
  * Every reference page a link can lead to has a preview payload beside it.
  *
  * The preview policy marks a link to `/<tree>/reference/<page>/` for a card, and the card asks for `<page>.preview.json`. The
- * browser check of the dev build serves one version of each port's reference, so it cannot ask for the trees at the other
- * versions the assembly builds, such as the Python reference that the other ports link to at `v0.46.2`. Those trees are the
- * shell's own: each port's shell build renders `/<slug>/<version>/reference/` (the native Sphinx output of a port is `api/`),
- * and `publishesOwnTree` says the port's publisher owns the subtree, not that it is made another way. This reads the assembly.
+ * browser check of the dev build serves one port, so it cannot ask for the others. This reads the assembly.
  *
  * A page that is only a redirect (`RedirectPage`) is not read by anyone, so no link opens a card for it: the page it names has
  * the card. The walk sets those apart as `stubs`, and asks only that each leads to a page of the tree.
@@ -21,11 +18,11 @@ import { SITE_BUILT, SITE_PREFIX, SITE_ROOT } from './site-root'
 const ORIGIN = 'https://libtmux.org'
 const policy = createLinkPreviewPolicy()
 
-/** The directories of a tree under `root` that hold reference pages: a port's version trees, its products', and tmux's. */
+/** The directories under `root` that hold reference pages: a port's, its products', and each tmux version's. */
 function referenceRoots(root: string): string[] {
   const directories = (path: string) => (existsSync(path) ? readdirSync(path, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name) : [])
-  return directories(root).flatMap((tree) => directories(join(root, tree)).flatMap((version) => ['reference', 'mcp/reference', 'workspace/reference']
-    .map((section) => `${tree}/${version}/${section}`))).filter((path) => existsSync(join(root, path)))
+  const trees = [...directories(root).filter((tree) => tree !== 'tmux'), ...directories(join(root, 'tmux')).map((version) => `tmux/${version}`)]
+  return trees.flatMap((tree) => ['reference', 'mcp/reference', 'workspace/reference'].map((section) => `${tree}/${section}`)).filter((path) => existsSync(join(root, path)))
 }
 
 /**
@@ -42,7 +39,7 @@ export function redirectDestination(html: string): string | undefined {
  * The reference pages the policy marks for a card, what is wrong with each one's payload, and the marked pages that are only
  * redirects (`stubs`). `base` is where the tree is served, so that a stub's destination is found in it.
  */
-export function referencePayloadProblems(root: string, base = '/en/') {
+export function referencePayloadProblems(root: string, base = '/') {
   const pages: string[] = []
   const stubs: string[] = []
   const problems: string[] = []
@@ -85,8 +82,8 @@ async function retiredAddress(): Promise<(url: string) => boolean> {
   ])
   const commands = new Set(tmuxManualRoutes().filter(({ slug }) => slug)
     .map(({ version, slug }) => `/tmux/${version}/reference/${slug === 'full' ? 'manual' : slug}/`))
-  const operators = productApiRedirects(API_MODELS, 'swift', {}, 'latest').map(({ path }) => path)
-  return (url) => commands.has(url) || operators.some((path) => new RegExp(`^/swift/[^/]+/${path.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/$`).test(url))
+  const operators = new Set(productApiRedirects(API_MODELS, 'swift', 'latest').map(({ path }) => `/swift/${path}/`))
+  return (url) => commands.has(url) || operators.has(url)
 }
 
 /** A bare shell build has no port trees to read; an assembly has them, and then there must be pages in them. */
@@ -94,7 +91,7 @@ const assembledTrees = SITE_BUILT && referenceRoots(SITE_ROOT).length > 0
 
 describe('the reference trees of the assembly', () => {
   // The walk lists every tree of the assembly, which takes longer than the default deadline allows.
-  it.runIf(assembledTrees)('has a payload beside every reference page the preview policy marks, in every port version and in tmux', async () => {
+  it.runIf(assembledTrees)('has a payload beside every reference page the preview policy marks, in every port and in tmux', async () => {
     const { pages, stubs, problems } = referencePayloadProblems(SITE_ROOT, `/${SITE_PREFIX}`)
     expect(pages.length).toBeGreaterThan(0)
     expect(problems).toEqual([])
@@ -120,54 +117,54 @@ describe('the walk over a tree', () => {
 
   it('passes a tree whose pages each have a payload that leads back to them, and names the page that has none', () => {
     const root = tree({
-      'py/v0.46.2/reference/a/index.html': '', 'py/v0.46.2/reference/a.preview.json': card('/en/py/v0.46.2/reference/a/'),
-      'ruby/latest/mcp/reference/b/index.html': '', 'ruby/latest/mcp/reference/b.preview.json': card('/en/ruby/latest/mcp/reference/b/'),
+      'pr-py-12/reference/a/index.html': '', 'pr-py-12/reference/a.preview.json': card('/pr-py-12/reference/a/'),
+      'ruby/mcp/reference/b/index.html': '', 'ruby/mcp/reference/b.preview.json': card('/ruby/mcp/reference/b/'),
       // Not pages a link is marked for: the index of the tree, and a page two segments down.
-      'py/v0.46.2/reference/index.html': '', 'py/v0.46.2/reference/symbols/a/index.html': '',
+      'pr-py-12/reference/index.html': '', 'pr-py-12/reference/symbols/a/index.html': '',
     })
-    expect(referencePayloadProblems(root)).toEqual({ pages: ['/py/v0.46.2/reference/a/', '/ruby/latest/mcp/reference/b/'], stubs: [], problems: [] })
-    const missing = tree({ 'py/v0.46.2/reference/a/index.html': '', 'py/v0.46.2/reference/b/index.html': '', 'py/v0.46.2/reference/a.preview.json': card('/en/py/v0.46.2/reference/a/') })
-    expect(referencePayloadProblems(missing).problems).toEqual(['/py/v0.46.2/reference/b/ has no payload at /py/v0.46.2/reference/b.preview.json'])
+    expect(referencePayloadProblems(root)).toEqual({ pages: ['/pr-py-12/reference/a/', '/ruby/mcp/reference/b/'], stubs: [], problems: [] })
+    const missing = tree({ 'pr-py-12/reference/a/index.html': '', 'pr-py-12/reference/b/index.html': '', 'pr-py-12/reference/a.preview.json': card('/pr-py-12/reference/a/') })
+    expect(referencePayloadProblems(missing).problems).toEqual(['/pr-py-12/reference/b/ has no payload at /pr-py-12/reference/b.preview.json'])
   })
 
   it('sets apart a page that is only a redirect, and still names a page with no payload beside it', async () => {
     // The stub is what the site writes, so the walk is tested against the real markup and follows it if that changes.
     const page = await loadAstroTemplate('components/docs/RedirectPage.astro')
     const stub = (destination: string) => renderAstroTemplate(page, { props: { destination, title: 'tmux manual' } })
-    expect(redirectDestination(await stub('/en/tmux/latest/manual/set-buffer/'))).toBe('/en/tmux/latest/manual/set-buffer/')
+    expect(redirectDestination(await stub('/tmux/latest/manual/set-buffer/'))).toBe('/tmux/latest/manual/set-buffer/')
     // Unlisted is not a redirect, and neither is a page that says nothing of where it goes.
     expect(redirectDestination('<meta name="robots" content="noindex">')).toBeUndefined()
-    expect(redirectDestination('<meta http-equiv="refresh" content="0;url=/en/x/">')).toBeUndefined()
+    expect(redirectDestination('<meta http-equiv="refresh" content="0;url=/x/">')).toBeUndefined()
     const root = tree({
-      'tmux/latest/reference/set-buffer/index.html': await stub('/en/tmux/latest/manual/set-buffer/'), 'tmux/latest/manual/set-buffer/index.html': '',
+      'tmux/latest/reference/set-buffer/index.html': await stub('/tmux/latest/manual/set-buffer/'), 'tmux/latest/manual/set-buffer/index.html': '',
       'tmux/latest/reference/real/index.html': '<!doctype html><title>real</title>',
       'tmux/latest/reference/unlisted/index.html': '<meta name="robots" content="noindex">',
-      'tmux/latest/reference/dangling/index.html': await stub('/en/tmux/latest/manual/dangling/'),
+      'tmux/latest/reference/dangling/index.html': await stub('/tmux/latest/manual/dangling/'),
       'tmux/latest/reference/abroad/index.html': await stub('https://elsewhere.test/en/tmux/latest/manual/set-buffer/'),
     })
     const walked = referencePayloadProblems(root)
     expect(walked.stubs.sort()).toEqual(['/tmux/latest/reference/abroad/', '/tmux/latest/reference/dangling/', '/tmux/latest/reference/set-buffer/'])
     expect(walked.problems.sort()).toEqual([
       '/tmux/latest/reference/abroad/ redirects to https://elsewhere.test/en/tmux/latest/manual/set-buffer/, which is not a page of the tree',
-      '/tmux/latest/reference/dangling/ redirects to /en/tmux/latest/manual/dangling/, which is not a page of the tree',
+      '/tmux/latest/reference/dangling/ redirects to /tmux/latest/manual/dangling/, which is not a page of the tree',
       '/tmux/latest/reference/real/ has no payload at /tmux/latest/reference/real.preview.json',
       '/tmux/latest/reference/unlisted/ has no payload at /tmux/latest/reference/unlisted.preview.json',
     ])
     // The control: the same tree with only the stub that leads to a page is clean, and its page is not one that needs a payload.
-    const clean = tree({ 'tmux/latest/reference/set-buffer/index.html': await stub('/en/tmux/latest/manual/set-buffer/'), 'tmux/latest/manual/set-buffer/index.html': '' })
+    const clean = tree({ 'tmux/latest/reference/set-buffer/index.html': await stub('/tmux/latest/manual/set-buffer/'), 'tmux/latest/manual/set-buffer/index.html': '' })
     expect(referencePayloadProblems(clean)).toEqual({ pages: [], stubs: ['/tmux/latest/reference/set-buffer/'], problems: [] })
     // A tree served below a preview's prefix finds its destination there.
-    expect(referencePayloadProblems(clean, '/pr-9/en/').problems).toEqual(['/tmux/latest/reference/set-buffer/ redirects to /en/tmux/latest/manual/set-buffer/, which is not a page of the tree'])
+    expect(referencePayloadProblems(clean, '/pr-9/').problems).toEqual(['/tmux/latest/reference/set-buffer/ redirects to /tmux/latest/manual/set-buffer/, which is not a page of the tree'])
   })
 
   it('names a payload that is not a card or leads to another page', () => {
     const root = tree({
-      'go/latest/reference/a/index.html': '', 'go/latest/reference/a.preview.json': JSON.stringify({ schema: 2, title: 'x', description: '' }),
-      'go/latest/reference/b/index.html': '', 'go/latest/reference/b.preview.json': card('/en/go/latest/reference/c/'),
-      'go/latest/reference/c/index.html': '', 'go/latest/reference/c.preview.json': '{',
+      'go/reference/a/index.html': '', 'go/reference/a.preview.json': JSON.stringify({ schema: 2, title: 'x', description: '' }),
+      'go/reference/b/index.html': '', 'go/reference/b.preview.json': card('/go/reference/c/'),
+      'go/reference/c/index.html': '', 'go/reference/c.preview.json': '{',
     })
     expect(referencePayloadProblems(root).problems).toEqual([
-      '/go/latest/reference/a.preview.json is not a card', '/go/latest/reference/b.preview.json leads to /en/go/latest/reference/c/, not to /go/latest/reference/b/', '/go/latest/reference/c.preview.json is not JSON',
+      '/go/reference/a.preview.json is not a card', '/go/reference/b.preview.json leads to /go/reference/c/, not to /go/reference/b/', '/go/reference/c.preview.json is not JSON',
     ])
   })
 })

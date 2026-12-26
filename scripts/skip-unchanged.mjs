@@ -4,8 +4,8 @@
 //
 // Sync uploads a file when its size differs or its mtime is newer than the
 // object's. Every build writes every file afresh, so without this each deploy
-// re-uploaded the whole locale: over 43,000 objects and fifteen minutes for
-// `en`, nearly all of them unchanged. Here a file whose MD5 and size match the
+// re-uploaded the whole site: over 43,000 objects and fifteen minutes, nearly
+// all of them unchanged. Here a file whose MD5 and size match the
 // object's ETag and size gets an mtime of the epoch, which sync reads as older
 // and skips; anything else keeps its build mtime and is uploaded as before.
 // Deletion is untouched: `--delete` still removes what the build dropped.
@@ -31,7 +31,7 @@ function fail(message) {
 }
 
 function parseArgs(argv) {
-  const options = { dir: undefined, bucket: undefined, prefix: undefined, policySince: undefined }
+  const options = { dir: undefined, bucket: undefined, prefix: '', policySince: undefined }
   for (let i = 0; i < argv.length; i += 1) {
     const argument = argv[i]
     if (argument === '--dir') options.dir = argv[++i]
@@ -40,10 +40,10 @@ function parseArgs(argv) {
     else if (argument === '--policy-since') options.policySince = argv[++i]
     else fail(`unrecognised argument ${argument}`)
   }
-  if (!options.dir || !options.bucket || !options.prefix || !options.policySince) {
-    fail('usage: --dir DIRECTORY --bucket BUCKET --prefix PREFIX/ --policy-since DATE')
+  if (!options.dir || !options.bucket || !options.policySince) {
+    fail('usage: --dir DIRECTORY --bucket BUCKET [--prefix PREFIX/] --policy-since DATE')
   }
-  if (!options.prefix.endsWith('/')) fail(`prefix ${options.prefix} must end in /`)
+  if (options.prefix && !options.prefix.endsWith('/')) fail(`prefix ${options.prefix} must end in /`)
   if (Number.isNaN(Date.parse(options.policySince))) fail(`policy-since ${options.policySince} is not a date`)
   return options
 }
@@ -85,37 +85,20 @@ function localFiles(directory) {
 }
 
 /**
- * Collect scoped `list-objects-v2` prefix queries matching only the subdirectories
- * present in `directory` so shared roots do not list historical port/API prefixes.
+ * The listings that cover `directory` in the bucket: its own files, then each
+ * top folder whole. A folder the build does not hold belongs to someone else.
  *
  * @param {string} directory
- * @param {string} basePrefix
- * @param {number} [maxDepth=3]
+ * @param {string} prefix
  * @returns {{ prefix: string, delimiter: '/' | null }[]}
  */
-export function collectPrefixQueries(directory, basePrefix, maxDepth = 3) {
-  /** @type {{ prefix: string, delimiter: '/' | null }[]} */
-  const queries = []
-  function walk(absDir, relPrefix, depth) {
-    const entries = readdirSync(absDir, { withFileTypes: true })
-    const hasFiles = entries.some((entry) => entry.isFile())
-    const subdirs = entries.filter((entry) => entry.isDirectory())
-      .sort((a, b) => a.name.localeCompare(b.name))
-    if (subdirs.length === 0) {
-      if (hasFiles) queries.push({ prefix: relPrefix, delimiter: null })
-      return
-    }
-    if (depth >= maxDepth) {
-      queries.push({ prefix: relPrefix, delimiter: null })
-      return
-    }
-    if (hasFiles) queries.push({ prefix: relPrefix, delimiter: '/' })
-    for (const subdir of subdirs) {
-      walk(join(absDir, subdir.name), `${relPrefix}${subdir.name}/`, depth + 1)
-    }
-  }
-  walk(directory, basePrefix, 0)
-  return queries
+export function collectPrefixQueries(directory, prefix) {
+  const entries = readdirSync(directory, { withFileTypes: true })
+  const folders = entries.filter((entry) => entry.isDirectory()).map(({ name }) => name).sort()
+  return [
+    ...(entries.some((entry) => entry.isFile()) ? [{ prefix, delimiter: /** @type {const} */ ('/') }] : []),
+    ...folders.map((name) => ({ prefix: `${prefix}${name}/`, delimiter: null })),
+  ]
 }
 
 async function listPrefix(bucket, { prefix, delimiter }) {

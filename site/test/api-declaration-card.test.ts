@@ -82,7 +82,7 @@ describe('the declaration card (Signature, adoption steps 2 and 36)', () => {
     expect([...tab.querySelectorAll('.api-badge:not(.api-tab-more)')].map(word)).toEqual(['method', 'async', 'static', 'source'])
     // The ecosystem's own reference is the row's last badge.
     const perl = API_MODELS.perl
-    const index = new SymbolIndex(perl.symbols, (entry) => `/en/perl/latest/reference/${entry.slug}/`, 'perl')
+    const index = new SymbolIndex(perl.symbols, (entry) => `/perl/reference/${entry.slug}/`, 'perl')
     const pod = (await entry(symbolOf(perl, 'LibTmux::Async::Server::attach_argv'), { index, port: 'perl', alternate: (entry: ApiSymbol) => alternateDocs(perl, entry) })).querySelector('.api-corner')!
     expect([...pod.querySelectorAll('.api-badge:not(.api-tab-more)')].map(word)).toEqual(['method', 'LibTmux-Async', 'async', expect.stringMatching(/^MetaCPAN POD/), 'source'])
     expect(pod.querySelector('.api-rail')?.lastElementChild?.matches('.api-alternate-anchor')).toBe(true)
@@ -92,7 +92,7 @@ describe('the declaration card (Signature, adoption steps 2 and 36)', () => {
     const python = API_MODELS.py
     const symbol = symbolOf(python, 'libtmux.pane.Pane.capture_pane')
     expect(symbol.signatures.some((signature) => signature.params.length >= 10), 'the fixture is long enough to have folded').toBe(true)
-    const index = new SymbolIndex(python.symbols, (entry) => `/en/py/latest/reference/${entry.slug}/`, 'py')
+    const index = new SymbolIndex(python.symbols, (entry) => `/py/reference/${entry.slug}/`, 'py')
     const document = await entry(symbol, { index, port: 'py' })
     expect(document.querySelector('details.gp-sphinx-api-fold')).toBeNull()
     expect(document.querySelector('[data-has-fold]')).toBeNull()
@@ -102,7 +102,7 @@ describe('the declaration card (Signature, adoption steps 2 and 36)', () => {
   it('names a stub\'s run of repeated flags once and lists the implementation\'s in full', async () => {
     const python = API_MODELS.py
     const symbol = symbolOf(python, 'libtmux.pane.Pane.capture_pane')
-    const index = new SymbolIndex(python.symbols, (entry) => `/en/py/latest/reference/${entry.slug}/`, 'py')
+    const index = new SymbolIndex(python.symbols, (entry) => `/py/reference/${entry.slug}/`, 'py')
     const document = await entry(symbol, { index, port: 'py' })
     const summaries = [...document.querySelectorAll('.api-signature-summary')].map((node) => node.textContent)
     // Two overload stubs and the implementation: the stubs summarise their `= ...` flags, the implementation does not.

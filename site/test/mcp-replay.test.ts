@@ -380,7 +380,7 @@ describe('the replay component', () => {
 
   /** The page's markup in a DOM; with `run`, the page's own script on it. */
   async function mount(port: string, options: { run?: boolean; reduced?: boolean; interval?: number; recorded?: boolean; stateless?: boolean; autoplay?: boolean; search?: string } = {}) {
-    const win = new Window({ url: `https://libtmux.org/en/rs/latest/${options.search ?? ''}` })
+    const win = new Window({ url: `https://libtmux.org/rs/${options.search ?? ''}` })
     windows.push(win)
     win.document.body.innerHTML = await markup(port, options.recorded, options.stateless)
     const root = win.document.querySelector('[data-mcp-replay]') as unknown as HTMLElement
@@ -818,7 +818,7 @@ describe('the replay component', () => {
   })
 
   it('does not start by itself, even when opted in, once the reader has used a control before it was on screen', async () => {
-    const win = new Window({ url: 'https://libtmux.org/en/rs/latest/' })
+    const win = new Window({ url: 'https://libtmux.org/rs/' })
     windows.push(win)
     win.document.body.innerHTML = await markup('ts')
     const root = win.document.querySelector('[data-mcp-replay]') as unknown as HTMLElement
@@ -957,7 +957,7 @@ describe('the replay component', () => {
     expect([root.hasAttribute('data-preview-hidden'), win.localStorage.getItem('libtmux-docs.replay-preview')]).toEqual([false, null])
     expect([toggle.getAttribute('aria-label'), toggle.getAttribute('aria-expanded')]).toEqual(['Hide preview', 'true'])
     // Storage that throws leaves the button working.
-    const broken = new Window({ url: 'https://libtmux.org/en/rs/latest/' })
+    const broken = new Window({ url: 'https://libtmux.org/rs/' })
     windows.push(broken)
     Object.defineProperty(broken, 'localStorage', { configurable: true, get() { throw new Error('storage is blocked') } })
     broken.document.body.innerHTML = await markup('ts')

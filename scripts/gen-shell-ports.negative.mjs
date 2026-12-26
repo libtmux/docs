@@ -63,7 +63,6 @@ const check = (name, ok, detail) => {
 const mutations = [
   ['a dropped port is caught', (s) => s.replace(/^ {4}\{"slug":"swift".*\n/m, '')],
   ['a renamed port is caught', (s) => s.replace('"name":"Python"', '"name":"Python 3"')],
-  ['an incorrect version-tree flag is caught', (s) => s.replace('"versionedDocs":true', '"versionedDocs":false')],
 ]
 
 for (const [name, mutate] of mutations) {

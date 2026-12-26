@@ -23,7 +23,7 @@ interface FixtureOptions {
 }
 
 function fixture(initialPort?: string, options: FixtureOptions = {}) {
-  window = new Window({ url: options.url ?? 'https://libtmux.org/en/go/latest/search/' })
+  window = new Window({ url: options.url ?? 'https://libtmux.org/go/search/' })
   vi.stubGlobal('document', window.document)
   vi.stubGlobal('Event', window.Event)
   vi.stubGlobal('CustomEvent', window.CustomEvent)
@@ -47,14 +47,14 @@ function fixture(initialPort?: string, options: FixtureOptions = {}) {
   const root = window.document.querySelector('.search-panel')! as unknown as HTMLElement
   const input = root.querySelector<HTMLInputElement>('input')!
   const pages = ['Go', 'Rust'].map((port) => ({ port, data: {
-    url: `/en/${port === 'Go' ? 'go' : 'rs'}/latest/topics/capture/`,
+    url: `/${port === 'Go' ? 'go' : 'rs'}/topics/capture/`,
     excerpt: `${port} capture`, meta: { title: `${port} capture` },
   } }))
   // A tmux page belongs to no port: it is indexed under the root, `All languages`.
-  const manual = { port: ROOT_PORT, data: { url: '/en/tmux/latest/manual/new-session/', excerpt: 'new-session', meta: { title: 'tmux new-session' } } }
+  const manual = { port: ROOT_PORT, data: { url: '/tmux/latest/manual/new-session/', excerpt: 'new-session', meta: { title: 'tmux new-session' } } }
   // A long list for paging and restoring: `total` rows of the Go port, each a method of Pane.
   const long = Array.from({ length: options.total ?? 0 }, (_, i) => ({
-    id: `m${i}`, data: async () => ({ url: `/en/go/latest/reference/m${i}/`, excerpt: `row ${i}`, meta: { title: `Pane.m${i}`, owner: 'Pane', kind: 'method' } }),
+    id: `m${i}`, data: async () => ({ url: `/go/reference/m${i}/`, excerpt: `row ${i}`, meta: { title: `Pane.m${i}`, owner: 'Pane', kind: 'method' } }),
   }))
   const search = vi.fn<PagefindApi['search']>(async (query, searchOptions): ReturnType<PagefindApi['search']> => {
     const f = searchOptions?.filters as { port?: string[] | { any: string[] }; section?: string[]; kind?: string[] } | undefined
@@ -82,7 +82,7 @@ function fixture(initialPort?: string, options: FixtureOptions = {}) {
     }))
   }
   const resize = (phone: boolean) => { media.matches = phone; media.listeners.forEach((listener) => listener()) }
-  const handle = mountSearchPanel(root, '/en/pagefind/', {
+  const handle = mountSearchPanel(root, '/pagefind/', {
     initialPort, initialQuery: 'capture', mock: { search, filters }, ...options.settings,
   })
   const query = (value: string) => {
@@ -99,21 +99,21 @@ function fixture(initialPort?: string, options: FixtureOptions = {}) {
 describe('port search defaults', () => {
   it('searches the port first, offers the wider scope on no results, and keeps the port when reopened', async () => {
     const { root, search, handle, query, results } = fixture('Go')
-    await vi.waitFor(() => expect(results()).toEqual(['/en/go/latest/topics/capture/']))
+    await vi.waitFor(() => expect(results()).toEqual(['/go/topics/capture/']))
     expect(search).toHaveBeenNthCalledWith(1, 'capture', { filters: { port: { any: ['Go', ROOT_PORT] } } })
     query('absent')
     await vi.waitFor(() => expect(results()).toEqual([]))
     expect(root.querySelector('.search-panel__widen')?.textContent).toBe('Search all languages')
     handle.clear()
     query('capture')
-    await vi.waitFor(() => expect(results()).toEqual(['/en/go/latest/topics/capture/']))
+    await vi.waitFor(() => expect(results()).toEqual(['/go/topics/capture/']))
   })
 
   it('includes the root tmux pages in the port scope and leaves them out of the API scope', async () => {
     const { results, scope, query } = fixture('Go')
     await vi.waitFor(() => expect(results()).toHaveLength(1))
     query('new-session')
-    await vi.waitFor(() => expect(results()).toEqual(['/en/tmux/latest/manual/new-session/']))
+    await vi.waitFor(() => expect(results()).toEqual(['/tmux/latest/manual/new-session/']))
     scope('reference')
     await vi.waitFor(() => expect(results()).toEqual([]))
   })
@@ -125,7 +125,7 @@ describe('port search defaults', () => {
     await vi.waitFor(() => expect(results()).toHaveLength(2))
     filter('Rust').checked = true
     filter('Rust').dispatchEvent(new Event('change'))
-    await vi.waitFor(() => expect(results()).toEqual(['/en/rs/latest/topics/capture/']))
+    await vi.waitFor(() => expect(results()).toEqual(['/rs/topics/capture/']))
     query('absent')
     await vi.waitFor(() => expect(results()).toEqual([]))
     expect(filter('Rust').checked).toBe(true)
@@ -166,7 +166,7 @@ describe('port search defaults', () => {
     await vi.waitFor(() => expect(data).toHaveBeenCalled())
     query('absent')
     await vi.waitFor(() => expect(root.textContent).toContain('No results for absent.'))
-    release({ url: '/en/rs/latest/', excerpt: 'Stale', meta: { title: 'Stale' } })
+    release({ url: '/rs/', excerpt: 'Stale', meta: { title: 'Stale' } })
     await new Promise((resolve) => setTimeout(resolve, 0))
     expect(results()).toEqual([])
     expect(root.textContent).toContain('No results for absent.')
@@ -180,7 +180,7 @@ describe('URL state and Back', () => {
 
   it('reads ?q=&scope=&section=&kind= on the search page and writes them back as the reader changes them', async () => {
     const { results, scope, query, search } = fixture('Go', {
-      url: 'https://libtmux.org/en/go/latest/search/?q=capture&scope=all&section=topics',
+      url: 'https://libtmux.org/go/search/?q=capture&scope=all&section=topics',
       settings: { url: true },
     })
     await vi.waitFor(() => expect(results()).toHaveLength(2))
@@ -324,7 +324,7 @@ describe('the filters below bp-phone (record 0076)', () => {
   const summary = (root: HTMLElement) => root.querySelector('.search-panel__fold-summary')!.textContent
 
   it('folds into one closed disclosure whose summary counts the filters that are on', async () => {
-    const { root, results, filter } = fixture(undefined, { phone: true, url: 'https://libtmux.org/en/search/' })
+    const { root, results, filter } = fixture(undefined, { phone: true, url: 'https://libtmux.org/search/' })
     await vi.waitFor(() => expect(results()).toHaveLength(2))
     expect(fold(root).open, 'results come first').toBe(false)
     expect(summary(root)).toBe('Filters')
@@ -334,7 +334,7 @@ describe('the filters below bp-phone (record 0076)', () => {
   })
 
   it('stays open, as the column was, from bp-phone up, and follows a resize across it', async () => {
-    const { root, results, resize } = fixture(undefined, { phone: false, url: 'https://libtmux.org/en/search/' })
+    const { root, results, resize } = fixture(undefined, { phone: false, url: 'https://libtmux.org/search/' })
     await vi.waitFor(() => expect(results()).toHaveLength(2))
     expect(fold(root).open).toBe(true)
     resize(true)

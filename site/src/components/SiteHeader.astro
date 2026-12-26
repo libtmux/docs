@@ -1,38 +1,21 @@
 ---
 import ColorSchemeSwitcher from './ColorSchemeSwitcher.astro'
-import LocaleSwitcher from './LocaleSwitcher.astro'
-import VersionSwitcher from './VersionSwitcher.astro'
 import HeaderLinks from './HeaderLinks.astro'
-import { DEFAULT_LOCALE, type Locale } from '../i18n/locales'
-import type { LocaleStatus } from '../i18n/resolve'
 import { portHeaderLinks } from '../lib/header-links'
-import { PORT_BY_SLUG, portPageUrl, productAvailable } from '../lib/ports'
-import { withPortRoot, withRoot } from '../lib/site-root'
+import { portTree, PORT_BY_SLUG, portPageUrl, productAvailable } from '../lib/ports'
+import { withRoot } from '../lib/site-root'
 
 interface Props {
   documentationContext?: boolean
   portSlug?: string
   version: string
-  /** Current page path for the locale control. */
+  /** Current page path. */
   pagePath?: string
-  /** Current locale, for the locale switcher. */
-  locale?: Locale
-  /**
-   * This page's path with any locale prefix removed. The locale switcher
-   * needs the unprefixed form: it composes each target from that locale's own
-   * root, and `pagePath` in a port build is relative to the port instead.
-   */
-  sourcePath?: string
-  /** Each available locale's translation status. */
-  localeStatuses?: Record<string, LocaleStatus>
 }
 const {
   portSlug,
   version,
   pagePath = '',
-  locale = DEFAULT_LOCALE,
-  sourcePath,
-  localeStatuses,
   documentationContext = false,
 } = Astro.props as Props
 
@@ -78,7 +61,7 @@ const links = port ? portHeaderLinks(port) : undefined
     <div class="site-header__controls">
     <div class="site-header__always">
       <a
-        href={portSlug ? withPortRoot(`/${portSlug}/${version}/search/`) : withRoot('/search/')}
+        href={portSlug ? withRoot(`/${portTree(portSlug, version)}search/`) : withRoot('/search/')}
         class="topnav-chip site-header__search border border-control"
         aria-label="Search the documentation"
         aria-keyshortcuts="Control+K Meta+K"
@@ -98,7 +81,7 @@ const links = port ? portHeaderLinks(port) : undefined
       One disclosure rather than a scripted drawer. `<details>` brings its own
       toggle semantics, its own keyboard handling and a closed state that is
       genuinely out of the tab order, none of which has to be kept true by
-      hand — the same reason the locale switcher is one.
+      hand.
 
       The button shows only when it holds something the bar does not. Under a
       ContextStrip the panel's content is the bar's destinations below 48rem
@@ -116,20 +99,8 @@ const links = port ? portHeaderLinks(port) : undefined
 
       {/* The last part of the bar: the base layout holds the first frame until this arrives. */}
       <div id="site-header-panel" class="site-header__panel">
-        {!documentationContext && <div class="site-header__panel-row site-header__panel-controls">
-          <VersionSwitcher portSlug={pagePath.startsWith('reference') ? undefined : portSlug} version={version} />
-          {
-            localeStatuses && (
-              <LocaleSwitcher
-                locale={locale}
-                sourcePath={sourcePath ?? pagePath}
-                localeStatuses={localeStatuses}
-              />
-            )
-          }
-        </div>}
         <div class="site-header__panel-row site-header__panel-links">
-          <a href={withPortRoot('/reference/')} class="topnav-chip px-2 py-1 text-sm">Reference</a>
+          <a href={withRoot('/reference/')} class="topnav-chip px-2 py-1 text-sm">Reference</a>
           {port && productAvailable(port, 'mcp') && <a href={portPageUrl(port, version, 'mcp')} class="topnav-chip px-2 py-1 text-sm">MCP</a>}
         </div>
         {port && links && links.actions.length > 0 && <div class="site-header__panel-row site-header__panel-destinations" role="group" aria-label="Repository and packages" data-pagefind-ignore="all">

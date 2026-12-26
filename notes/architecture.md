@@ -14,13 +14,17 @@ narrative, and the header/footer/switcher chrome. No documentation framework
 component model; every layout and component under `site/src/` is ours to
 change.
 
-The shell renders a unified API reference at `/<port>/<version>/reference/`
-for all 23 language entries in `PORTS` (19 core ports and 4 JVM and .NET
+The site is one tree in English: shared pages at `/`, a port at `/<port>/`, and
+tmux's manual, catalog and C reference at `/tmux/<version>/`. Each port's
+repository builds and publishes its own tree. This repository publishes the
+shared pages and tmux's documents, and is where the packages every build uses
+live. A preview of a port's pull request is at `/pr-<port>-<n>/`.
+
+The shell renders a unified API reference at `/<port>/reference/` for all 23 language entries in `PORTS` (19 core ports and 4 JVM and .NET
 companion libraries) from extracted models in `site/src/lib/api-models.ts`.
 Ports with native HTML builds (`sphinx` or `native-skinned`) can also bring
 their own generator's output into the assembled tree, where the shell's
-header, footer, and `<libtmux-version-switcher>` custom element are injected
-or normalized so native pages share the same navigation chrome as Astro
+header and footer are injected or normalized so native pages share the same navigation chrome as Astro
 pages.
 
 ## The three renderers
@@ -31,9 +35,9 @@ renderer; there is no `'none'` value or off-site-only mode:
 
 | Renderer | Ports | What feeds it |
 |---|---|---|
-| `sphinx` | Python, C++ | Python: upstream Sphinx + `sphinx-gp-theme` docs. C++: Doxygen XML -> Breathe -> the same Sphinx theme, so no Doxygen-produced HTML is published (running a GPL tool is fine, importing a GPL Sphinx extension is not; see `notes/research/00-DECISIONS.md` §2.6). Both ports also ship extracted API models at `/<port>/<version>/reference/`. |
-| `astro` | Ruby, Lua, PowerShell, Julia, Erlang, Elixir, Haskell, Common Lisp, TypeScript, Rust, Go, Java, C#, OCaml, Perl, Raku, plus Clojure, Kotlin, Scala, and F# | Language-specific compiler, doc-chunk, AST, or metadata artifacts normalized by `packages/api-model/` into `site/src/data/api/<port>.json` and rendered directly by Astro at `/<port>/<version>/reference/`. |
-| `native-skinned` | Swift | Apple's DocC (`swift-docc-plugin`), skinned with the site's CSS and shell fragments, alongside Swift's SymbolGraph model at `/swift/<version>/reference/`. |
+| `sphinx` | Python, C++ | Python: upstream Sphinx + `sphinx-gp-theme` docs. C++: Doxygen XML -> Breathe -> the same Sphinx theme, so no Doxygen-produced HTML is published (running a GPL tool is fine, importing a GPL Sphinx extension is not; see `notes/research/00-DECISIONS.md` §2.6). Both ports also ship extracted API models at `/<port>/reference/`. |
+| `astro` | Ruby, Lua, PowerShell, Julia, Erlang, Elixir, Haskell, Common Lisp, TypeScript, Rust, Go, Java, C#, OCaml, Perl, Raku, plus Clojure, Kotlin, Scala, and F# | Language-specific compiler, doc-chunk, AST, or metadata artifacts normalized by `packages/api-model/` into `site/src/data/api/<port>.json` and rendered directly by Astro at `/<port>/reference/`. |
+| `native-skinned` | Swift | Apple's DocC (`swift-docc-plugin`), skinned with the site's CSS and shell fragments, alongside Swift's SymbolGraph model at `/swift/reference/`. |
 
 Ports whose ecosystems also run a canonical external API host set optional
 `ecosystemHost` metadata in `ports.ts` (`ECOSYSTEM_PORTS`): `docs.rs` for
@@ -45,82 +49,74 @@ reference in sidebars, headers, and reference cards, marked as leaving the
 site rather than replacing the self-hosted reference.
 
 `referenceUrl(port, version, product)` in `ports.ts` is the one function that
-resolves a port's reference URL (`/<port>/<version>/reference/` for `core`,
-or `/<port>/<version>/<product>/reference/` for `workspace` and `mcp`);
+resolves a port's reference URL (`/<port>/reference/` for `core`, or
+`/<port>/<product>/reference/` for `workspace` and `mcp`);
 nothing else in the shell should special-case a port slug to decide where its
 reference lives.
 
-`<port>/<version>/api/` is the older path, and it answers differently by port.
+`<port>/api/` is the older path, and it answers differently by port.
 Each assembly writes a `noindex` redirect there to the reference this site
 renders, and the publisher uploads it — except under a port that declares
 `publishesOwnApi`, whose own pipeline publishes that tree. Python is the only
-one today: `/py/<version>/api/` is gp-sphinx rendering upstream's own
+one today: `/py/api/` is gp-sphinx rendering upstream's own
 documentation, the oracle `site/scripts/check-style-parity.mjs` measures this
-site against. `scripts/publication-metadata.mjs` drops that tree before the
-artifact is declared, and `scripts/publish-root.sh` refuses the path for such a
-port however the artifact declares it. Deleting it for every port, which is
-what the publisher used to do, left every other port answering 403.
+site against.
 
-## The version axis
+## One tree per port
 
-Every build is one Astro invocation targeting exactly one version, driven by
-environment variables read in `site/astro.config.ts` and
+A build is one Astro invocation for one tree, driven by environment variables
+read in `site/astro.config.ts`, `site/src/lib/site-root.ts` and
 `site/src/lib/versions.ts`:
 
-- `LIBTMUX_DOCS_VERSION` — the slug: `latest`, `next`, `v0.46.2`, `v0.x`,
-  `pr-123`.
-- `LIBTMUX_DOCS_VERSION_KIND` — `trunk | tag | branch | pr | alias`.
-- `LIBTMUX_DOCS_IS_DEFAULT` — `'true'` on exactly one build per port: the one
-  the port's default version names: its newest final release tag, or `latest`
-  while it has none.
-- `LIBTMUX_DOCS_BASE` — the Astro `base`, so the build's own links and
-  canonical tag land under the right prefix.
-- `LIBTMUX_DOCS_SITE` — the absolute origin, for canonical/sitemap URLs.
-- `LIBTMUX_DOCS_DEFAULT_VERSION` — read by `BaseLayout.astro` (defaults to
-  `'latest'`) to know which version this port's pages canonicalise toward; not
-  listed in `astro.config.ts`'s own header comment, so look here instead.
+- `LIBTMUX_DOCS_PORT`: the port being built; unset for the shared pages.
+- `LIBTMUX_DOCS_VERSION`: `latest`, or `pr-N` for a preview.
+- `LIBTMUX_DOCS_VERSION_KIND`: `trunk` or `pr`.
+- `LIBTMUX_DOCS_ROOT`: the root the whole site is under: `/`, or `/pr-42/` for
+  a preview of this repository.
+- `LIBTMUX_DOCS_BASE`: the Astro `base`, so the build's own links and canonical
+  tag land under the right prefix.
+- `LIBTMUX_DOCS_PART`: `root` or `tmux`, for the two trees this repository
+  publishes.
+- `LIBTMUX_DOCS_SITE`: the absolute origin, for canonical and sitemap URLs.
 
-`/next/` and `/latest/` are real, separate builds — not a rewrite of one
-build served at two prefixes. `sortVersions()` orders the switcher: aliases
-first, then trunk, then tags, then branches, newest first within each kind.
+`portTree(port, version)` in `ports.ts` is the one place that turns a port and a
+version into an address: `go/`, or `pr-go-12/`.
 
-Versions are tracked in **one** manifest, not one per port:
-`versions.json` at the site root, matching the `VersionManifest` shape —
-`{ schema: 1, ports: Record<portSlug, VersionEntry[]>, defaultVersion:
-Record<portSlug, string> }`. `VersionSwitcher.astro`'s
-`<libtmux-version-switcher>` element fetches it client-side and replaces its
-one baked-in `<option>` with the live list, so a version published after a
-given build still shows up in that build's own switcher without a rebuild.
+A port's pages describe its default branch. A release tag builds the same tree
+again from that branch, so its install commands name the new release. The pages
+of an earlier release are in that release's tag. tmux is the one subject that
+keeps an address per version, because readers run several of them:
+`site/src/data/tmux/versions.json` lists which.
+
+Every published tree carries `build-provenance.json`: the source and docs
+revisions it was built from, and the digest of each file. There is no list of
+versions to keep in step with the trees.
+
+## How the shared pages know what the ports contain
+
+A trunk build of a port writes `port-data.json.gz`, `search.ndjson.gz`,
+`targets.json`, `objects.inv` and `docs.json` beside its pages.
+`scripts/fetch-published.mjs` downloads them for the root build, which then
+quotes each port at the revision that port published, makes one search index and
+one full inventory, and checks its links into every port. `trees.json` at the
+site root names the build of each port it used. See
+[CI and deployment](../docs/ci.md#what-the-shared-pages-read-from-each-port).
 
 ## The SEO model
 
-The one problem a versioned multi-port site has by construction: most URLs
-on it are near-duplicates of another URL on it, and search engines rank
-duplicates against each other unless told which one wins.
-
-- **One indexable version per port.** `robotsFor(entry, isDefault)` in
-  `versions.ts` returns `noindex, nofollow` for a `pr` build, `noindex,
-  follow` for anything marked `eol`, `index, follow` for the default-version
-  build, and `noindex, follow` for every other version. Shell pages that
-  don't belong to a port (the landing page, concepts, guides) have no
-  version axis at all and are always indexable.
-- **Canonical to the default version.** `canonicalUrl()` points a non-default
-  version's page at the same path under `defaultVersion` for that port —
-  e.g. a reader on `/py/v0.40.0/guides/panes/` gets a canonical tag pointing
-  at `/py/v0.46.2/guides/panes/`. A page that exists only in that one version
-  (`existsInDefault: false`) canonicalises to itself instead, so a real page
-  is never told its canonical URL is a 404.
-- **Sitemaps follow the page's own head.** Only the default version's
-  build lists pages, and each page's head decides whether it is listed:
-  `noindex`, a meta refresh and a canonical elsewhere keep a page out
-  (`site/src/lib/sitemap-heads.ts`). The shell's `@astrojs/sitemap`
-  filters by URL and asks that verdict through a build hook that runs
-  before it. The shell renders only some of a port's pages and the port's
-  publisher owns the rest of its tree, so `scripts/gen-port-sitemap.mjs`
-  writes `sitemap-0.xml` into each default port tree from the finished
-  files, native pages included, and the English index names it
-  (`customSitemaps`). Every other build, every PR preview and every
-  non-default version lists nothing.
+- **Every page is its own canonical.** `canonicalUrl()` returns the page's own
+  address. A page exists once, so there is no other version to point at.
+- **Indexable unless it says otherwise.** `robotsFor()` returns `noindex,
+  nofollow` for a preview, `noindex, follow` for a page that opts out, and
+  `index, follow` for the rest. An older tmux manual opts out in favour of the
+  latest.
+- **Sitemaps follow the page's own head.** `noindex`, a meta refresh and a
+  canonical elsewhere keep a page out (`site/src/lib/sitemap-heads.ts`). The
+  shell's `@astrojs/sitemap` filters by URL and asks that verdict through a
+  build hook that runs before it. `scripts/gen-port-sitemap.mjs` writes
+  `sitemap-0.xml` into each port's tree from the finished files, native pages
+  included, and the root's index names it (`customSitemaps`). A preview lists
+  nothing.
 - **Titles.** `documentationTitle` in `site/src/lib/branding.ts` is the one
   scheme, for Astro pages and the native branding pass alike: the page's
   own name, then language, product and kind (`capabilities | TypeScript
@@ -131,8 +127,7 @@ duplicates against each other unless told which one wins.
   the same without the site name, and `og:site_name` is `libtmux.org` on
   every page.
 - **`Seo.astro`** is where all of this actually lands in `<head>`: canonical
-  link, `robots` meta, `hreflang` alternates (`x-default` pointing at the
-  unprefixed English page), Open Graph tags, and a typed `schema-dts`
+  link, `robots` meta, Open Graph tags, and a typed `schema-dts`
   JSON-LD graph — `WebSite` on the landing page, `TechArticle` (carrying
   `programmingLanguage` and `about.name`) on every port page.
 
@@ -156,28 +151,18 @@ converts their rendered HTML after the build. A page that declares a source
 twin and does not get one fails the build, which is the gap behind
 `notes/upstream/sphinx-gp-llms-md-twins.md`.
 
-A translation build describes what that locale serves: a translated page is
-listed and written in its own language, while a placeholder renders the
-default locale's text and links its Markdown rather than duplicating the file.
-
 ## Search
 
-`site/src/integrations/pagefind.ts` runs the Pagefind CLI once per build,
-over that build's own output directory, on Astro's `astro:build:done` hook.
-Because Pagefind indexes rendered HTML rather than any one generator's
-internal model, one index covers the Astro-rendered pages, the Sphinx
-output, and the skinned native-generator output that all land in the same
-build's `dist/` — it does not care which of the three renderers produced a
-given page. `LIBTMUX_DOCS_SKIP_PAGEFIND=true` skips the pass entirely, which
-is what CI-adjacent quick builds (and this repo's own build check) use, since
-a single-page or near-empty tree isn't worth indexing.
+One index covers the whole site. A port's build writes the records of its own
+pages to `search.ndjson.gz`, read from the finished HTML, so it does not matter
+which of the three renderers produced a page. The root build adds every port's
+records and tmux's to its own and writes the Pagefind index from them
+(`LIBTMUX_DOCS_PUBLISHED`). A build of several ports in one place indexes the
+finished tree instead. `LIBTMUX_DOCS_SKIP_PAGEFIND=true` skips the pass, since a
+single-page or near-empty tree isn't worth indexing.
 
-This is deliberately the whole mechanism today: one index per build, no
-cross-build merge. `notes/research/08-search.md` sketches a further step —
-merging every port's separately-built index client-side with Pagefind's own
-`mergeIndex`/`mergeFilter` APIs, so a search from any one port's pages can
-surface results from the others — but that is not implemented. Treat it as a
-proposal, not a description of what `pagefind.ts` does.
+A port's new pages are therefore readable as soon as it publishes and searchable
+after the next root build, within the hour.
 
 ## Where the tree disagrees with itself
 
@@ -195,7 +180,7 @@ rather than silently fixed, since fixing these files is not this note's job:
   entries in `PORTS`, and `site/src/pages/reference/[...slug].astro` renders
   extracted `API_MODELS` through `BaseLayout.astro` for every port; the `api`
   collection in `content.config.ts` serves only the legacy
-  `/<port>/<version>/api/` route, which redirects to `/reference/` everywhere
+  `/<port>/api/` route, which redirects to `/reference/` everywhere
   except `publishesOwnApi` (`py`).
 - **`ports.ts`'s top-of-file `Renderer` comment omits Perl's `ecosystemHost`.**
   The doc comment above `Renderer` names `(docs.rs, pkg.go.dev, javadoc.io,

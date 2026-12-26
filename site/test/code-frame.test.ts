@@ -108,7 +108,7 @@ describe('Expressive Code frames', () => {
   })
 
   /** The page with the frame drawn and the frame scripts run, at `url`. */
-  const open = async (code: string, meta: string, url = 'https://libtmux.org/en/example/') => {
+  const open = async (code: string, meta: string, url = 'https://libtmux.org/example/') => {
     const window = new Window({ url })
     window.document.body.innerHTML = await render(code, meta)
     window.eval(script)
@@ -210,7 +210,7 @@ describe('Expressive Code frames', () => {
 
   describe('the rail of a capped frame', () => {
     const open = async () => {
-      const window = new Window({ url: 'https://libtmux.org/en/example/' })
+      const window = new Window({ url: 'https://libtmux.org/example/' })
       window.document.body.innerHTML = await render(go(86), 'title="main.go" frame="code" height="16"')
       window.eval(script)
       const document = window.document as unknown as Document
@@ -234,7 +234,7 @@ describe('Expressive Code frames', () => {
     })
 
     it('ends where the code\'s visible rows end, above the code\'s own scrollbar, as soon as the page loads', async () => {
-      const window = new Window({ url: 'https://libtmux.org/en/example/' })
+      const window = new Window({ url: 'https://libtmux.org/example/' })
       window.document.body.innerHTML = await render(go(86), 'title="main.go" frame="code" height="16"')
       const document = window.document as unknown as Document
       const pre = document.querySelector<HTMLElement>('.frame pre')!
@@ -294,7 +294,7 @@ describe('Expressive Code frames', () => {
     })
 
     it('highlights the lines of a range on arrival, and again when the fragment changes', async () => {
-      const { window, document } = await open(go(6), cited, 'https://libtmux.org/en/example/#L2-L3')
+      const { window, document } = await open(go(6), cited, 'https://libtmux.org/example/#L2-L3')
       const hit = () => hitNumbers(document)
       expect(hit()).toEqual(['2', '3'])
       window.location.hash = '#L5'
@@ -315,14 +315,14 @@ describe('Expressive Code frames', () => {
     })
 
     it('opens a capped program that holds a highlighted line', async () => {
-      const { document } = await open(go(60), 'title="main.go" frame="code" role="program" height="24" cite="50-52"', 'https://libtmux.org/en/example/#L50-L52')
+      const { document } = await open(go(60), 'title="main.go" frame="code" role="program" height="24" cite="50-52"', 'https://libtmux.org/example/#L50-L52')
       expect(document.querySelector('.frame')!.hasAttribute('data-expanded')).toBe(true)
       expect(document.querySelector('.cap button')!.getAttribute('aria-expanded')).toBe('true')
       expect(hitNumbers(document)).toEqual(['50', '51', '52'])
     })
 
     it('highlights nothing for a fragment that is not a line range', async () => {
-      const { document } = await open(go(6), cited, 'https://libtmux.org/en/example/#L2x')
+      const { document } = await open(go(6), cited, 'https://libtmux.org/example/#L2x')
       expect(document.querySelectorAll('[data-hit]')).toHaveLength(0)
     })
 

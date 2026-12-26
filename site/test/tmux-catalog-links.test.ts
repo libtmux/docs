@@ -150,7 +150,7 @@ describe('API docstrings', () => {
   it('link the options, hooks and formats a docstring names, in every kind of span', async () => {
     const model = API_MODELS.rs
     const context = model.symbols.find((symbol) => symbol.apiScope !== 'internal' && symbol.kind === 'method')!
-    const index = new SymbolIndex(model.symbols, (symbol) => `/en/rs/latest/reference/${symbol.slug}/`, 'rs')
+    const index = new SymbolIndex(model.symbols, (symbol) => `/rs/reference/${symbol.slug}/`, 'rs')
     // `session_attached` is also a Rust snapshot field, so it stays an API link; `session_group` has no Rust symbol.
     const text = 'Counts toward `session_attached` and `session_group`, such as `destroy-unattached`, and fires `"session-created"`. Keep `not-a-tmux-name` and the `status` word.'
     vi.stubGlobal('__catalogDocLinker', linkTmuxDoc)
@@ -159,7 +159,7 @@ describe('API docstrings', () => {
     win.document.body.innerHTML = await (await experimental_AstroContainer.create()).renderToString(await docComponent(), { props: { text, index, context } })
     const hrefs = [...win.document.querySelectorAll('a')].map((anchor) => anchor.getAttribute('href'))
     expect(hrefs).toContain(catalogLink('formats', 'session_group'))
-    expect(hrefs).toContain('/en/rs/latest/reference/libtmux_core-sessionsnapshot-session_attached/')
+    expect(hrefs).toContain('/rs/reference/libtmux_core-sessionsnapshot-session_attached/')
     expect(hrefs).not.toContain(catalogLink('formats', 'session_attached'))
     expect(hrefs).toContain(catalogLink('options', 'destroy-unattached'))
     expect(hrefs).toContain(catalogLink('hooks', 'session-created'))
@@ -171,7 +171,7 @@ describe('API docstrings', () => {
     const model = API_MODELS.py
     const context = model.symbols.find((entry) => entry.id === 'libtmux.pane.Pane.pane_id')!
     expect(model.symbols.some((entry) => entry.id === 'libtmux.pane.Pane.session_attached')).toBe(true)
-    const index = new SymbolIndex(model.symbols, (entry) => `/en/py/latest/reference/${entry.slug}/`, 'py')
+    const index = new SymbolIndex(model.symbols, (entry) => `/py/reference/${entry.slug}/`, 'py')
     const resolved = linkTmuxDoc(index.linkText(':attr:`session_attached`', context))
     expect(JSON.stringify(resolved)).toContain('/reference/')
     expect(JSON.stringify(resolved)).not.toContain('/catalog/')
@@ -244,8 +244,8 @@ describe('Markdown exports of API members', () => {
     const model = API_MODELS.rs
     const symbol = model.symbols.find((entry) => entry.id === 'libtmux_core.options.generated.AFTER_BIND_KEY')!
     expect(symbol.doc?.summary).toContain('`after-bind-key`')
-    const index = new SymbolIndex(model.symbols, (entry) => `/en/rs/latest/reference/${entry.slug}/`, 'rs')
-    const text = symbolMarkdown({ model, symbol, index, hrefFor: (entry) => `/en/rs/latest/reference/${entry.slug}/` })
+    const index = new SymbolIndex(model.symbols, (entry) => `/rs/reference/${entry.slug}/`, 'rs')
+    const text = symbolMarkdown({ model, symbol, index, hrefFor: (entry) => `/rs/reference/${entry.slug}/` })
     expect(text).toContain(`(${catalogLink('hooks', 'after-bind-key')})`)
   })
 })

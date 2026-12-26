@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 
 import { dirname, join } from 'node:path'
 import { compatibilityEntries, targetEntries, targetKey, writeInventoryEntries, writeTargetCatalog } from '@libtmux/api-model/reference'
 import { installFragmentAlias, mergeTargets, renderedTargets, type InventoryAlias, type RenderedTarget } from './inventory-targets.ts'
-import type { VersionManifest } from './versions.ts'
+import { PORTS, portTree } from './ports.ts'
 
 export function collectInventoryTargets(out: string, base: string): RenderedTarget[] {
   const targets: RenderedTarget[] = []
@@ -19,12 +19,12 @@ function stripKey(target: RenderedTarget & { key?: string }): RenderedTarget {
 }
 
 /**
- * Reuse `targets.partial.json` and per-port `<port>/<version>/targets.json` written during
+ * Reuse `targets.partial.json` and per-port `<port>/targets.json` written during
  * individual Astro builds instead of re-parsing 48,000+ HTML files from scratch. Any post-build
  * native `api/` trees copied after `build_shell` are still scanned directly. Falls back to `null`
  * if any expected precomputed catalog is absent or mismatched.
  */
-function loadPrecomputedTargets(out: string, base: string, manifest: VersionManifest): RenderedTarget[] | null {
+function loadPrecomputedTargets(out: string, base: string, ports: readonly string[]): RenderedTarget[] | null {
   const partialPath = join(out, 'targets.partial.json')
   const combined: RenderedTarget[] = []
   if (existsSync(partialPath)) {
@@ -35,24 +35,22 @@ function loadPrecomputedTargets(out: string, base: string, manifest: VersionMani
     return null
   }
   let loadedPort = 0
-  for (const [port, versions] of Object.entries(manifest.ports)) {
-    for (const version of versions) {
-      const catalogPath = join(out, port, version.slug, 'targets.json')
-      if (!existsSync(catalogPath)) return null
-      const catalog = JSON.parse(readFileSync(catalogPath, 'utf8')) as {
-        schema?: number
-        base?: string
-        targets?: (RenderedTarget & { key?: string })[]
-      }
-      const expectedBase = `${base}${port}/${version.slug}/`
-      if (catalog.schema !== 1 || catalog.base !== expectedBase || !Array.isArray(catalog.targets)) return null
-      for (const target of catalog.targets) combined.push(stripKey(target))
-      const nativeApiDir = join(out, port, version.slug, 'api')
-      if (existsSync(nativeApiDir)) {
-        combined.push(...collectInventoryTargets(nativeApiDir, `${expectedBase}api/`))
-      }
-      loadedPort++
+  for (const port of ports) {
+    const catalogPath = join(out, portTree(port, 'latest'), 'targets.json')
+    if (!existsSync(catalogPath)) return null
+    const catalog = JSON.parse(readFileSync(catalogPath, 'utf8')) as {
+      schema?: number
+      base?: string
+      targets?: (RenderedTarget & { key?: string })[]
     }
+    const expectedBase = `${base}${portTree(port, 'latest')}`
+    if (catalog.schema !== 1 || catalog.base !== expectedBase || !Array.isArray(catalog.targets)) return null
+    for (const target of catalog.targets) combined.push(stripKey(target))
+    const nativeApiDir = join(out, portTree(port, 'latest'), 'api')
+    if (existsSync(nativeApiDir)) {
+      combined.push(...collectInventoryTargets(nativeApiDir, `${expectedBase}api/`))
+    }
+    loadedPort++
   }
   return existsSync(partialPath) || loadedPort > 0 ? combined : null
 }
@@ -101,20 +99,26 @@ export function publishTmuxInventories(out: string, base: string, targets: Rende
     }))
     exports.push({ scope, version, targets: selected.length, base: versionBase })
   }
+  publishTmuxMapping(out, base, targets)
+  return exports
+}
+
+/** The mapping at `/tmux/`: the shared tmux pages, and the latest release's own. */
+export function publishTmuxMapping(out: string, base: string, targets: RenderedTarget[]) {
   const tmuxBase = `${base}tmux/`
   const selected = targets.filter((target) => target.scope === 'tmux@latest' || target.scope === 'site' && target.href.startsWith(tmuxBase))
   if (selected.length) {
     write(out, 'tmux/objects.inv', writeInventoryEntries(targetEntries(selected, tmuxBase, true), { project: 'tmux', version: 'latest' }))
     catalog(out, 'tmux/targets.json', selected, { base: tmuxBase, defaults: { tmux: 'latest' } })
   }
-  return exports
 }
 
-/** The full export is assembled only after all advertised default trees exist. */
-export function publishAssembledInventories(out: string, base: string, manifest: VersionManifest, aliases: InventoryAlias[] = []) {
-  const precomputed = loadPrecomputedTargets(out, base, manifest)
+/** The full export is assembled only after every port tree this build made exists. */
+export function publishAssembledInventories(out: string, base: string, aliases: InventoryAlias[] = []) {
+  const built = PORTS.map((port) => port.slug).filter((port) => existsSync(join(out, portTree(port, 'latest'))))
+  const precomputed = loadPrecomputedTargets(out, base, built)
   const all = precomputed ? mergeTargets(precomputed) : collectInventoryTargets(out, base)
-  const scopes = new Set(all.filter((target) => target.scope === 'site' || target.scope.startsWith('tmux@') || manifest.ports[target.scope]?.length).map((target) => target.scope))
+  const scopes = new Set(all.filter((target) => target.scope === 'site' || target.scope.startsWith('tmux@') || built.includes(target.scope)).map((target) => target.scope))
   const targets = mergeTargets(all, aliases.filter((alias) => scopes.has(alias.scope)))
   for (const alias of aliases.filter((alias) => alias.fragment)) {
     for (const target of targets.filter((target) => target.scope === alias.scope && targetKey(target) === alias.to && target.aliases?.includes(alias.from))) {
@@ -127,25 +131,20 @@ export function publishAssembledInventories(out: string, base: string, manifest:
     }
   }
   const ports = []
-  const excluded = []
-  for (const [port, versions] of Object.entries(manifest.ports)) {
-    if (!versions.length) { excluded.push(port); continue }
-    const selectedDefault = manifest.defaultVersion[port]
-    if (!versions.some((entry) => entry.slug === selectedDefault)) throw new Error(`Inventory default version was not assembled: ${port}/${selectedDefault}`)
-    for (const version of versions) {
-      const portBase = `${base}${port}/${version.slug}/`
-      ports.push(publishPortInventory(join(out, port, version.slug), portBase, targets, port, version.slug))
-    }
-    const selected = targets.filter((target) => target.scope === port && target.version === selectedDefault)
+  const excluded = PORTS.map((port) => port.slug).filter((port) => !built.includes(port))
+  for (const port of built) {
+    const tree = portTree(port, 'latest')
+    ports.push(publishPortInventory(join(out, tree), `${base}${tree}`, targets, port, 'latest'))
+    const selected = targets.filter((target) => target.scope === port)
     const compatibility = compatibilityEntries(selected, base).map((entry) => ({ ...entry, uri: `../../${entry.uri}` }))
     write(out, `reference/${port}/objects.inv`, writeInventoryEntries(compatibility, {
-      project: `libtmux ${port}`, version: selectedDefault, legacyCaseSensitiveLabels: true,
+      project: `libtmux ${port}`, version: 'latest', legacyCaseSensitiveLabels: true,
     }))
   }
   const full = targets.filter((target) => target.scope === 'site' || target.scope.startsWith('tmux@') ||
-    manifest.defaultVersion[target.scope] === target.version && manifest.ports[target.scope]?.length)
+    built.includes(target.scope))
   write(out, 'objects-full.inv', writeInventoryEntries(targetEntries(full, base), { project: 'libtmux', version: 'all' }))
-  catalog(out, 'targets.json', full, { base, defaults: manifest.defaultVersion, coverage: { ports, excluded } })
+  catalog(out, 'targets.json', full, { base, coverage: { ports, excluded } })
   write(out, 'objects.inv', writeInventoryEntries(compatibilityEntries(full, base, true), {
     project: 'libtmux', version: 'all', legacyCaseSensitiveLabels: true,
   }))

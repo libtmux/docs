@@ -10,7 +10,7 @@ import { aliasDeclaration, apiErrorsLabel, apiCommandFacts, apiCommandRelatedLin
 import type { ResolvedUsage } from './tmux-reference'
 import { tmuxCommandMentions, tmuxMentionMarkdown } from './tmux-links'
 import { productApiIndex } from './product-api'
-import { defaultVersionFor } from './versions'
+import { linkedVersionFor } from './versions'
 import { apiSignatureLayouts, signatureSpans, swiftBaseName, type CodeLayout } from './code-layout'
 import { apiCallSource, apiRelationshipSections, type ApiRelationshipPath } from './api-relationships'
 import { PORT_BY_SLUG, productConceptNotice } from './ports'
@@ -215,7 +215,7 @@ export function symbolMarkdown(ctx: MarkdownContext): string {
   const { model, symbol } = ctx
   const port = 'port' in model ? model.port : undefined
   const language = 'language' in model ? model.language : port
-  const index = ctx.index ?? (port && 'port' in model ? productApiIndex(model, ctx.version ?? defaultVersionFor(port)) : undefined)
+  const index = ctx.index ?? (port && 'port' in model ? productApiIndex(model, ctx.version ?? linkedVersionFor(port)) : undefined)
   const prose = (text: string, context = symbol) => index ? proseMarkdown(text, index, context, ['perl', 'powershell', 'raku', 'scala', 'ts', 'ocaml', 'haskell', 'lean'].includes(language ?? ''), language) : text
   const id = qualifiedNameOf(symbol)
   const out: string[] = [`# ${id}`, '']

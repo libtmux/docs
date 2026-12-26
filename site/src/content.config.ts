@@ -76,18 +76,6 @@ const docs = defineCollection({
     noindex: z.boolean().default(false),
     /** ISO date, drives Article structured data. */
     updated: z.string().optional(),
-    /**
-     * Translations only: the commit of the English source this was made from.
-     *
-     * This is the whole staleness mechanism. A translation declares the sha it
-     * was translated at; the next edit to the English page moves it to `stale`
-     * without anyone having to remember. See src/i18n/resolve.ts.
-     */
-    source_commit: z.string().optional(),
-    /** Translations only: who or what produced it. */
-    translator: z.string().optional(),
-    /** Translations only: whether a human has reviewed it. */
-    reviewed: z.boolean().optional(),
   }),
 })
 

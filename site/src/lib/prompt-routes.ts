@@ -9,34 +9,20 @@
  */
 import { PORTS } from './ports'
 import { TOPICS } from './prompts'
-import { DEFAULT_LOCALE, isLocale } from '../i18n/locales'
 
 /**
- * Prompts belong to the root build of the default locale, and nothing else.
- *
- * Every port+version build renders the same routes, so without this guard
- * `/cxx/latest/prompts/` appears in eight trees that nothing links to. The
- * locale half is the same rule `[port]/index.astro` and the reference route
- * already apply: prompts cite English pages and carry absolute URLs, so a
- * translated copy would be the English text at a Japanese URL.
+ * Prompts belong to the root build, and nothing else. Every port build renders
+ * the same routes, so without this guard `/cxx/prompts/` appears in every tree
+ * and nothing links to it.
  */
-export function buildsPrompts(env: NodeJS.ProcessEnv = process.env): boolean {
-  if (env.LIBTMUX_DOCS_PORT) return false
-  // `buildLocale()` from i18n/resolve answers this, and reaching for it costs
-  // more than it saves: that module imports `astro:content`, which exists only
-  // inside an Astro build, so importing it here would make every pure test that
-  // touches a prompt route fail to collect. The rule it encodes is two env
-  // reads, so they are inlined rather than the dependency taken on.
-  const named = env.LIBTMUX_DOCS_LOCALE
-  return !named || !isLocale(named) || named === DEFAULT_LOCALE
-}
+export const buildsPrompts = (env: NodeJS.ProcessEnv = process.env): boolean => !env.LIBTMUX_DOCS_PORT
 
 /** Every (port, topic) pair, in picker order. */
 export const PROMPT_PAIRS = PORTS.flatMap((port) => TOPICS.map((topic) => ({ port, topic })))
 
-/** Site-relative path of a topic's page, without the locale. */
+/** A topic's page, below the published root. */
 export const topicPath = (topicId: string): string => `prompts/${topicId}`
 
-/** Site-relative path of one prompt's plain-text file, without the locale. */
+/** One prompt's plain-text file, below the published root. */
 export const textPath = (portSlug: string, topicId: string): string =>
   `prompts/${portSlug}/${topicId}.txt`

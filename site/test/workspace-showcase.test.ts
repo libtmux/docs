@@ -436,7 +436,7 @@ describe('the overview page', () => {
 describe('a link into a closed disclosure', () => {
   /** A page with a closed disclosure holding a heading, and a heading outside it. */
   function page(hash: string) {
-    const win = new Window({ url: `https://libtmux.org/en/ts/latest/workspace/${hash}` })
+    const win = new Window({ url: `https://libtmux.org/ts/workspace/${hash}` })
     win.document.body.innerHTML = '<details data-ws-gallery><summary><h2 id="example-workspaces">All</h2></summary><h3 id="example-sleep">Sleep</h3><details class="inner"><summary>Tests</summary><p id="inner-test">x</p></details></details><h2 id="install">Install</h2>'
     return win
   }
@@ -512,7 +512,7 @@ describe('the showcase section', () => {
     },
   })
   async function section(port: string) {
-    const win = new Window({ url: 'https://libtmux.org/en/' })
+    const win = new Window({ url: 'https://libtmux.org/' })
     windows.push(win)
     win.document.body.innerHTML = await renderAstroTemplate(await component, { props: { showcase: workspaceShowcase(port) } })
     return win.document as unknown as Document

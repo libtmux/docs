@@ -4,7 +4,7 @@ import { pathToFileURL } from 'node:url'
 import { experimental_AstroContainer } from 'astro/container'
 import { pagePortLinks, type PagePortLink } from '../src/lib/page-port-links'
 import { API_MODELS } from '../src/lib/api-models'
-import { PORTS, productAvailable } from '../src/lib/ports'
+import { PORTS, productAvailable, portTree } from '../src/lib/ports'
 import { PORT_FAMILIES } from '../src/lib/port-families'
 import ts from 'typescript'
 import { Window, type HTMLAnchorElement, type HTMLElement } from 'happy-dom'
@@ -13,7 +13,7 @@ import { initDocumentationNavigation } from '../src/components/docs/documentatio
 
 let win: Window
 beforeEach(() => {
-  win = new Window({ url: 'https://libtmux.org/en/cxx/latest/mcp/reference/arguments/' })
+  win = new Window({ url: 'https://libtmux.org/cxx/mcp/reference/arguments/' })
   for (const name of ['window', 'document', 'location', 'HTMLElement', 'HTMLAnchorElement', 'HTMLDetailsElement', 'Element', 'Node', 'AbortController', 'Event']) {
     vi.stubGlobal(name, name === 'window' ? win : name === 'document' ? win.document : name === 'location' ? win.location : win[name as keyof Window])
   }
@@ -24,9 +24,9 @@ beforeEach(() => {
   win.document.body.innerHTML = `<details data-doc-picker data-page-port-switcher>
     <summary>Choose a port</summary><div data-picker-panel>
       <label data-picker-search-label hidden><input data-picker-search type="search"></label>
-      <section data-picker-group><a id="matched" data-picker-option data-port="cxx" data-port-name="C++" data-match="cxx C++" href="/en/cxx/latest/mcp/reference/arguments/"><span>C++</span></a>
-      <div data-picker-option data-port="rs" data-port-name="Rust" data-home-href="/en/rs/latest/mcp/" data-home-label="Go to Rust MCP home" data-match="rs Rust">
-        <span>Rust<small>No matching page</small></span><a id="home" data-picker-home href="/en/rs/latest/mcp/" aria-label="Go to Rust MCP home">Home</a>
+      <section data-picker-group><a id="matched" data-picker-option data-port="cxx" data-port-name="C++" data-match="cxx C++" href="/cxx/mcp/reference/arguments/"><span>C++</span></a>
+      <div data-picker-option data-port="rs" data-port-name="Rust" data-home-href="/rs/mcp/" data-home-label="Go to Rust MCP home" data-match="rs Rust">
+        <span>Rust<small>No matching page</small></span><a id="home" data-picker-home href="/rs/mcp/" aria-label="Go to Rust MCP home">Home</a>
       </div></section><p data-picker-empty hidden></p><p data-picker-status></p>
     </div></details>`
 })
@@ -63,12 +63,12 @@ it('includes unmatched home exits in keyboard search without inventing an equiva
 it('keeps the glossary term on ordinary and modified picker activation', () => {
   const link = win.document.getElementById('matched')!
   link.setAttribute('data-preserve-fragment', '')
-  link.setAttribute('href', '/en/julia/latest/mcp/reference/glossary/')
+  link.setAttribute('href', '/julia/mcp/reference/glossary/')
   win.location.hash = '#attribute'
   initDocumentationNavigation()
   link.addEventListener('click', (event) => event.preventDefault())
   link.dispatchEvent(new win.MouseEvent('click', { ctrlKey: true, bubbles: true, cancelable: true }))
-  expect(link.getAttribute('href')).toBe('https://libtmux.org/en/julia/latest/mcp/reference/glossary/#attribute')
+  expect(link.getAttribute('href')).toBe('https://libtmux.org/julia/mcp/reference/glossary/#attribute')
 })
 
 /** Run the native page's script against the picker in the document, with the page's equivalents as its context. */
@@ -84,19 +84,19 @@ it('retains separate native-page home exits when fragment equivalents change', (
   stale.setAttribute('title', 'Old destination')
   stale.setAttribute('aria-label', 'Old destination')
   const context = { port: 'cxx', primary: 'native-one', symbols: {
-    'native-one': [], 'native-two': [{ port: 'rs', href: '/en/rs/latest/reference/server/', label: 'Server' }],
+    'native-one': [], 'native-two': [{ port: 'rs', href: '/rs/reference/server/', label: 'Server' }],
   } }
   runNativePageScript(context)
   const option = () => win.document.querySelector('[data-picker-option][data-port="rs"]')!
   expect(option().tagName).toBe('DIV')
   expect(option().hasAttribute('title')).toBe(false)
   expect(option().hasAttribute('aria-label')).toBe(false)
-  expect(option().querySelector('[data-picker-home]')?.getAttribute('href')).toBe('/en/rs/latest/mcp/')
+  expect(option().querySelector('[data-picker-home]')?.getAttribute('href')).toBe('/rs/mcp/')
   expect(option().querySelector('[aria-disabled] a')).toBeNull()
   win.location.hash = '#native-two'
   win.dispatchEvent(new win.Event('hashchange'))
   expect(option().tagName).toBe('A')
-  expect(option().getAttribute('href')).toBe('/en/rs/latest/reference/server/')
+  expect(option().getAttribute('href')).toBe('/rs/reference/server/')
   expect(option().querySelector('a')).toBeNull()
   expect(option().querySelector('small')).toBeNull()
   expect(option().getAttribute('title')).toBe('Rust: Server')
@@ -142,7 +142,7 @@ async function renderPicker(entries: PagePortLink[], portSlug = 'julia') {
 }
 
 it('draws each port once, under its family, with Erlang and Elixir under BEAM', async () => {
-  await renderPicker(pagePortLinks({ pagePath: 'reference/glossary', portSlug: 'elixir', version: 'latest', defaults: {}, docs: [] }), 'elixir')
+  await renderPicker(pagePortLinks({ pagePath: 'reference/glossary', portSlug: 'elixir', version: 'latest', docs: [] }), 'elixir')
   const drawn = Array.from(win.document.querySelectorAll('.port-family')).map((section) => ({
     label: section.querySelector('h3')!.textContent,
     ports: [...new Set(Array.from(section.querySelectorAll('[data-port]')).map((row) => row.getAttribute('data-port')))],
@@ -154,7 +154,7 @@ it('draws each port once, under its family, with Erlang and Elixir under BEAM', 
 })
 
 it('renders safe native glossary destinations without JavaScript', async () => {
-  const entries = pagePortLinks({ pagePath: 'reference/glossary', portSlug: 'scala', version: 'latest', defaults: {}, docs: [] })
+  const entries = pagePortLinks({ pagePath: 'reference/glossary', portSlug: 'scala', version: 'latest', docs: [] })
   await renderPicker(entries, 'scala')
   for (const port of ['powershell', 'java']) {
     const link = win.document.querySelector<HTMLAnchorElement>(`a[data-port="${port}"]`)!
@@ -170,19 +170,19 @@ it('renders safe native glossary destinations without JavaScript', async () => {
 })
 
 it('offers only the language home for an excluded MCP overview', async () => {
-  await renderPicker(pagePortLinks({ pagePath: 'mcp', portSlug: 'ts', version: 'v1.2.3', defaults: {}, docs: [] }), 'ts')
+  await renderPicker(pagePortLinks({ pagePath: 'mcp', portSlug: 'ts', version: 'pr-12', docs: [] }), 'ts')
   const row = win.document.querySelector('[data-picker-option][data-port="lisp"]')!
   expect(row.tagName).toBe('DIV')
   expect(row.textContent).toContain('No matching page')
   const links = row.querySelectorAll('a')
   expect(links).toHaveLength(1)
-  expect(links[0].getAttribute('href')).toBe('/lisp/latest/')
+  expect(links[0].getAttribute('href')).toBe('/lisp/')
   expect(links[0].getAttribute('aria-label')).toBe('Go to Common Lisp home')
 })
 
 it('keeps matching native glossary fragments and drops absent terms during keyboard activation', async () => {
-  win.history.replaceState(null, '', '/en/scala/latest/reference/glossary/#method')
-  const entries = pagePortLinks({ pagePath: 'reference/glossary', portSlug: 'scala', version: 'latest', defaults: {}, docs: [] })
+  win.history.replaceState(null, '', '/scala/reference/glossary/#method')
+  const entries = pagePortLinks({ pagePath: 'reference/glossary', portSlug: 'scala', version: 'latest', docs: [] })
   await renderPicker(entries, 'scala')
   initDocumentationNavigation()
   const picker = win.document.querySelector('details')!
@@ -208,10 +208,10 @@ it('keeps matching native glossary fragments and drops absent terms during keybo
 
 it('renders section fallbacks as truthful overview exits without repeated destination titles', async () => {
   const entries: PagePortLink[] = [
-    { port: 'julia', name: 'Julia', links: [{ href: '/pr-42/en/julia/v1.2.3/topics/ownership/' }] },
-    { port: 'py', name: 'Python', links: [{ href: '/pr-42/en/py/v0.46.2/topics/', label: 'Topics overview', fallback: 'section' }],
-      home: { href: '/pr-42/en/py/v0.46.2/', label: 'Go to Python home' } },
-    { port: 'lua', name: 'Lua', links: [], home: { href: '/pr-42/en/lua/latest/', label: 'Go to Lua home' } },
+    { port: 'julia', name: 'Julia', links: [{ href: '/pr-42/pr-julia-12/topics/ownership/' }] },
+    { port: 'py', name: 'Python', links: [{ href: '/pr-42/pr-py-12/topics/', label: 'Topics overview', fallback: 'section' }],
+      home: { href: '/pr-42/pr-py-12/', label: 'Go to Python home' } },
+    { port: 'lua', name: 'Lua', links: [], home: { href: '/pr-42/lua/', label: 'Go to Lua home' } },
   ]
   await renderPicker(entries)
   const current = win.document.querySelector('[data-picker-option][data-port="julia"]')!
@@ -252,11 +252,11 @@ it('renders section fallbacks as truthful overview exits without repeated destin
 
 it('keeps single native distinctions accessible and genuine multiple choices visible', async () => {
   const entries: PagePortLink[] = [
-    { port: 'julia', name: 'Julia', links: [{ href: '/en/julia/latest/reference/libtmux-sessions/', label: 'sessions (function)' }] },
-    { port: 'powershell', name: 'PowerShell', links: [{ href: '/en/powershell/latest/reference/libtmux-get-tmuxsession/', label: 'Get-TmuxSession (cmdlet)' }] },
+    { port: 'julia', name: 'Julia', links: [{ href: '/julia/reference/libtmux-sessions/', label: 'sessions (function)' }] },
+    { port: 'powershell', name: 'PowerShell', links: [{ href: '/powershell/reference/libtmux-get-tmuxsession/', label: 'Get-TmuxSession (cmdlet)' }] },
     { port: 'ruby', name: 'Ruby', links: [
-      { href: '/en/ruby/latest/mcp/guides/connect-client/', label: 'Connect a client' },
-      { href: '/en/ruby/latest/mcp/source-guide/', label: 'MCP server guide' },
+      { href: '/ruby/mcp/guides/connect-client/', label: 'Connect a client' },
+      { href: '/ruby/mcp/source-guide/', label: 'MCP server guide' },
     ] },
   ]
   await renderPicker(entries)
@@ -274,7 +274,7 @@ it('keeps single native distinctions accessible and genuine multiple choices vis
 
 
 it('draws a row\'s matched API and its differences as one muted line each, and no differences line where there are none', async () => {
-  await renderPicker(pagePortLinks({ pagePath: 'reference/tmux-pane-capture', portSlug: 'go', version: 'latest', defaults: {}, docs: [] }), 'go')
+  await renderPicker(pagePortLinks({ pagePath: 'reference/tmux-pane-capture', portSlug: 'go', version: 'latest', docs: [] }), 'go')
   const row = (port: string) => win.document.querySelector(`[data-picker-option][data-port="${port}"]`)!
   // The line's text follows a lead-in only a screen reader hears.
   const line = (port: string) => row(port).querySelector('[data-picker-differences]')
@@ -294,8 +294,8 @@ it('draws a row\'s matched API and its differences as one muted line each, and n
 
 it('puts a labelled row\'s differences in its accessible name, which replaces the row\'s text', async () => {
   await renderPicker([{ port: 'swift', name: 'Swift', links: [
-    { href: '/en/swift/latest/reference/a/', label: 'capture (method)', differences: ['async', 'on Server'] },
-    { href: '/en/swift/latest/reference/b/', label: 'captureAll (method)' },
+    { href: '/swift/reference/a/', label: 'capture (method)', differences: ['async', 'on Server'] },
+    { href: '/swift/reference/b/', label: 'captureAll (method)' },
   ] }], 'go')
   const [first, second] = [...win.document.querySelectorAll('[data-picker-option][data-port="swift"]')]
   expect([...first!.querySelectorAll('small')].map((small) => small.textContent)).toEqual(['capture (method)', 'Differs: async · on Server'])
@@ -307,8 +307,8 @@ it('puts a labelled row\'s differences in its accessible name, which replaces th
 
 it('lists a native page\'s differences under its row, and drops them when the fragment names a declaration with none', () => {
   runNativePageScript({ port: 'cxx', primary: 'native-one', symbols: {
-    'native-one': [{ port: 'rs', href: '/en/rs/latest/reference/server/', label: 'Server', differences: ['async', 'on Server'] }],
-    'native-two': [{ port: 'rs', href: '/en/rs/latest/reference/other/', label: 'Other' }],
+    'native-one': [{ port: 'rs', href: '/rs/reference/server/', label: 'Server', differences: ['async', 'on Server'] }],
+    'native-two': [{ port: 'rs', href: '/rs/reference/other/', label: 'Other' }],
   } })
   const option = () => win.document.querySelector('[data-picker-option][data-port="rs"]')!
   const line = () => option().querySelector('[data-picker-differences]')
@@ -320,7 +320,7 @@ it('lists a native page\'s differences under its row, and drops them when the fr
   expect(option().getAttribute('aria-label')).toBe('Rust: Server. Differs: async, on Server')
   win.location.hash = '#native-two'
   win.dispatchEvent(new win.Event('hashchange'))
-  expect(option().getAttribute('href')).toBe('/en/rs/latest/reference/other/')
+  expect(option().getAttribute('href')).toBe('/rs/reference/other/')
   expect(line()).toBeNull()
 })
 
@@ -332,7 +332,7 @@ it.each([
 ])('renders source-verified workspace construction equivalents from %s', async (port, id) => {
   const symbol = API_MODELS[port].symbols.find((entry) => entry.id === id)!
   const entries = pagePortLinks({ pagePath: `workspace/reference/${symbol.slug}`, portSlug: port,
-    version: 'latest', defaults: { py: 'v0.46.2' }, docs: [] })
+    version: 'latest', docs: [] })
   await renderPicker(entries, port)
   const links = Array.from(win.document.querySelectorAll('a[data-port]'))
   const published = PORTS.filter((target) => productAvailable(target, 'workspace'))
@@ -342,11 +342,11 @@ it.each([
     ['julia', 'libtmuxworkspace-apply', 'apply (function)'],
   ]) {
     const link = win.document.querySelector(`a[data-port="${target}"]`)!
-    expect(link.getAttribute('href')).toBe(`/${target}/latest/workspace/reference/${slug}/`)
+    expect(link.getAttribute('href')).toBe(`/${target}/workspace/reference/${slug}/`)
     if (target !== port) expect(link.getAttribute('aria-label')).toContain(kind)
   }
   expect(win.document.querySelector('a[data-port="py"]')!.getAttribute('href'))
-    .toBe('/py/v0.46.2/workspace/reference/tmuxp-workspace-builder-classicworkspacebuilder-build/')
+    .toBe('/py/workspace/reference/tmuxp-workspace-builder-classicworkspacebuilder-build/')
   expect(win.document.querySelectorAll('a[data-port][aria-current="page"]')).toHaveLength(1)
   expect(win.document.querySelector('a[data-port][aria-current="page"]')!.getAttribute('data-port')).toBe(port)
   const unmatched = Array.from(win.document.querySelectorAll('.doc-picker-option--unmatched'))
@@ -354,7 +354,7 @@ it.each([
   for (const row of unmatched) {
     expect(row.tagName).toBe('DIV')
     expect(row.querySelector('a[data-port]')).toBeNull()
-    expect(row.querySelector('[data-picker-home]')?.getAttribute('href')).toBe(`/${row.getAttribute('data-port')}/latest/`)
+    expect(row.querySelector('[data-picker-home]')?.getAttribute('href')).toBe(`/${row.getAttribute('data-port')}/`)
     expect(row.hasAttribute('aria-disabled')).toBe(false)
   }
 })
@@ -370,8 +370,7 @@ it.each(['workspace/guides', 'workspace/internals/guides'])('keeps %s counterpar
       data: { port, product: 'workspace', route: 'workspace/source-guide', aliases: [] } })),
   ]
   const portSlug = pagePath === 'workspace/guides' ? 'py' : 'ts'
-  const entries = pagePortLinks({ pagePath, portSlug, version: portSlug === 'py' ? 'v0.46.2' : 'latest',
-    defaults: { py: 'v0.46.2' }, docs })
+  const entries = pagePortLinks({ pagePath, portSlug, version: portSlug === 'py' ? 'pr-12' : 'latest', docs })
   await renderPicker(entries, portSlug)
   const matched = pagePath === 'workspace/guides' ? guidePorts : builderPorts
   expect(Array.from(win.document.querySelectorAll('a[data-port]')).map((link) => link.getAttribute('data-port')).sort())
@@ -381,13 +380,13 @@ it.each(['workspace/guides', 'workspace/internals/guides'])('keeps %s counterpar
   for (const row of unmatched) {
     const port = PORTS.find((target) => target.slug === row.getAttribute('data-port'))!
     const workspace = productAvailable(port, 'workspace')
-    const version = port.slug === 'py' ? 'v0.46.2' : 'latest'
+    const version = port.slug === portSlug && portSlug === 'py' ? 'pr-12' : 'latest'
     expect(row.tagName).toBe('DIV')
     expect(row.hasAttribute('aria-disabled')).toBe(false)
     expect(row.querySelector('a[data-port]')).toBeNull()
     expect(row.textContent).toContain('No matching page')
     expect(row.querySelector('[data-picker-home]')?.getAttribute('href'))
-      .toBe(`/${port.slug}/${version}/${workspace ? 'workspace/' : ''}`)
+      .toBe(`/${portTree(port.slug, version)}${workspace ? 'workspace/' : ''}`)
     expect(row.querySelector('[data-picker-home]')?.getAttribute('aria-label'))
       .toBe(`Go to ${port.name}${workspace ? ' Workspace Manager' : ''} home`)
   }

@@ -11,7 +11,6 @@
  * are looked at.
  */
 import { parse } from 'parse5'
-import { DEFAULT_LOCALE, LOCALES } from '../src/i18n/locales.ts'
 import {
   DESCRIPTION_BUDGET, PYTHON_DESCRIPTION, SITE_NAME, TITLE_BUDGET,
 } from '../src/lib/branding.ts'
@@ -56,10 +55,7 @@ export const RULES = {
   'sitemap-link-missing': ['info', 'No <link rel="sitemap"> pointing at the sitemap that lists the page.'],
   'asset-unreachable': ['error', 'An icon, manifest or social image does not answer 200.'],
   'brand-mismatch': ['warn', "The page advertises another port's or product's brand assets."],
-  'lang-mismatch': ['warn', "<html lang> is not the page's locale."],
-  'hreflang-incomplete': ['warn', 'The hreflang cluster lacks x-default or the page itself.'],
-  'hreflang-unreachable': ['warn', 'An hreflang alternate does not answer 200.'],
-  'hreflang-missing': ['warn', 'A translation of this page is published but the head does not point at it.'],
+  'lang-mismatch': ['warn', '<html lang> is not English.'],
   'not-in-sitemap': ['warn', 'An indexable page that no advertised sitemap lists.'],
   'noindex-in-sitemap': ['warn', 'A sitemap lists a page that says noindex.'],
   'redirect-listed': ['warn', 'A sitemap lists a URL that redirects.'],
@@ -111,7 +107,7 @@ export function parseHead(html) {
       else if (rels.some((rel) => ['icon', 'shortcut', 'apple-touch-icon', 'mask-icon'].includes(rel))) {
         icons.push({ rel: rels.filter((rel) => rel !== 'shortcut').join(' '), href: a.href ?? '', sizes: a.sizes ?? null, type: a.type ?? null })
       } else if (rels.includes('alternate')) {
-        alternates.push({ hreflang: a.hreflang ?? null, type: a.type ?? null, href: a.href ?? '' })
+        alternates.push({ type: a.type ?? null, href: a.href ?? '' })
       }
     } else if (node.tagName === 'noscript') {
       // With scripting off the parser keeps a noscript's markup, where a meta refresh lives.
@@ -138,12 +134,11 @@ export function parseHead(html) {
 }
 
 /**
- * Where a URL sits in the site: its locale, port, version and page path, and
+ * Where a URL sits in the site: its port, preview and page path, and
  * the artwork that page should advertise.
  */
 export function locate(url) {
   const segments = new URL(url).pathname.split('/').filter(Boolean)
-  const locale = LOCALES.includes(segments[0]) ? segments.shift() : null
   const first = segments[0]
   let kind = 'site'
   let port
@@ -153,7 +148,9 @@ export function locate(url) {
   else if (PORT_BY_SLUG[first]) {
     kind = 'port'
     port = first
-    ;[, version, ...rest] = segments
+    rest = segments.slice(1)
+    // Only a pull request preview's tree has a folder of its own below the port.
+    if (/^pr-\d+$/.test(rest[0] ?? '')) version = rest.shift()
   }
   const pagePath = rest.join('/')
   let brand
@@ -163,7 +160,7 @@ export function locate(url) {
     brand = `${language}/${variant}`
   }
   const product = kind === 'port' ? pageBrand(port, pagePath).variant : undefined
-  return { locale, kind, port, version, pagePath, brand, product, section: sectionOf({ kind, port, product, pagePath, segments }) }
+  return { kind, port, version, pagePath, brand, product, section: sectionOf({ kind, port, product, pagePath, segments }) }
 }
 
 /** A page's place in the title pattern table: `port/mcp/tool`, `tmux/manual`, `site/meta`. */
@@ -351,18 +348,8 @@ export function pageFindings(page, context = {}) {
     }
   }
 
-  if (where.locale && head.lang && head.lang.toLowerCase() !== where.locale) {
-    out.push({ ...finding('lang-mismatch', `lang="${head.lang}" in the ${where.locale} tree`), severity: noindex ? 'info' : 'warn' })
-  }
-
-  const hreflang = head.alternates.filter((alternate) => alternate.hreflang)
-  if (hreflang.length) {
-    const tags = new Set(hreflang.map((alternate) => alternate.hreflang.toLowerCase()))
-    if (!tags.has('x-default') || (where.locale && !tags.has(where.locale))) {
-      out.push(finding('hreflang-incomplete', [...tags].join(', ')))
-    }
-    const down = hreflang.filter((alternate) => page.alternateStatus && page.alternateStatus[alternate.href] !== undefined && page.alternateStatus[alternate.href] !== 200)
-    if (down.length) out.push(finding('hreflang-unreachable', down.map((alternate) => `${alternate.hreflang} ${alternate.href}`).join('; ')))
+  if (head.lang && head.lang.toLowerCase() !== 'en') {
+    out.push({ ...finding('lang-mismatch', `lang="${head.lang}"`), severity: noindex ? 'info' : 'warn' })
   }
 
   if (context.sitemap) {
@@ -377,7 +364,7 @@ export function pageFindings(page, context = {}) {
 
 /**
  * Findings that compare pages: duplicate titles and descriptions among
- * indexable pages, and translations a head does not point at.
+ * indexable pages.
  *
  * @param {Record<string, any>[]} pages
  * @returns {Map<string, Finding[]>}
@@ -404,24 +391,6 @@ export function setFindings(pages) {
       for (const url of urls) {
         const others = urls.filter((other) => other !== url && !sameDocument(url, other))
         if (others.length) add(url, finding(rule, `${others.length + 1} pages share "${value.length > 70 ? `${value.slice(0, 67)}...` : value}", e.g. ${others[0]}`))
-      }
-    }
-  }
-  const byPath = new Map()
-  // A sibling that says noindex is not a translation to point at.
-  for (const page of indexable) {
-    const where = locate(page.url)
-    if (!where.locale) continue
-    const key = new URL(page.url).pathname.split('/').filter(Boolean).slice(1).join('/')
-    byPath.set(key, [...(byPath.get(key) ?? []), { page, locale: where.locale }])
-  }
-  for (const siblings of byPath.values()) {
-    if (siblings.length < 2) continue
-    for (const { page, locale } of siblings) {
-      const tags = new Set(page.head.alternates.filter((alternate) => alternate.hreflang).map((alternate) => alternate.hreflang.toLowerCase()))
-      const absent = siblings.filter((sibling) => sibling.locale !== locale && !tags.has(sibling.locale))
-      if (absent.length && !/\bnoindex\b/i.test(page.head.robots ?? '')) {
-        add(page.url, finding('hreflang-missing', `no alternate for ${absent.map((sibling) => sibling.locale).join(', ')}`))
       }
     }
   }
@@ -454,7 +423,6 @@ export function audit(pages, context = {}) {
       url: page.url,
       status: page.status,
       location: page.location ?? null,
-      locale: where.locale,
       kind: where.kind,
       port: where.port ?? null,
       version: where.version ?? null,
@@ -573,7 +541,3 @@ ${rows}
 </tbody></table></body></html>
 `
 }
-
-/** Locales the audit knows, for reports that group by them. */
-export const AUDITED_LOCALES = LOCALES
-export { DEFAULT_LOCALE }

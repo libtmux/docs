@@ -15,7 +15,7 @@ const open = (win: Window, id: string) =>
   win.document.getElementById(id)!.dispatchEvent(new win.CustomEvent('search-modal:open'))
 
 it('mounts the panel of each page a swap brings in, not only the first', () => {
-  const win = new Window({ url: 'https://libtmux.org/en/ts/latest/guides/panes/' })
+  const win = new Window({ url: 'https://libtmux.org/ts/guides/panes/' })
   windows.push(win)
   const handle = { focus: vi.fn(), clear: vi.fn(), ready: Promise.resolve() }
   const mountSearchPanel = vi.fn((_root: Element) => handle)
@@ -36,7 +36,7 @@ it('mounts the panel of each page a swap brings in, not only the first', () => {
 })
 
 it('mounts a panel that is not in a dialog when its page arrives by swap', () => {
-  const win = new Window({ url: 'https://libtmux.org/en/ts/latest/guides/panes/' })
+  const win = new Window({ url: 'https://libtmux.org/ts/guides/panes/' })
   windows.push(win)
   const mountSearchPanel = vi.fn(() => ({ focus: vi.fn(), clear: vi.fn(), ready: Promise.resolve() }))
   const waitForAppearance = vi.fn()
@@ -52,7 +52,7 @@ it('mounts a panel that is not in a dialog when its page arrives by swap', () =>
 })
 
 it('keeps the query when the dialog closes and focuses the field when it opens again', () => {
-  const win = new Window({ url: 'https://libtmux.org/en/ts/latest/guides/panes/' })
+  const win = new Window({ url: 'https://libtmux.org/ts/guides/panes/' })
   windows.push(win)
   const handle = { focus: vi.fn(), clear: vi.fn(), ready: Promise.resolve() }
   Object.assign(win, { mountSearchPanel: vi.fn(() => handle), waitForAppearance: vi.fn() })

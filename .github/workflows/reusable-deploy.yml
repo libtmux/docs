@@ -5,10 +5,9 @@ name: reusable-deploy
 # descriptor. This workflow checks both with code from its own trusted SHA,
 # before requesting AWS credentials. GitHub Cloud job.workflow_* is required.
 #
-# Each call writes its validated locale/port/version prefix and that port's
-# manifest fragment. IAM independently limits the role and reviewed workflow
-# refs. Immutable versions must match every existing byte; identical reruns
-# preserve their original receipt. Mutable versions use a five-minute edge TTL.
+# Each call writes one validated prefix: a port's tree at `<port>/`, or a pull
+# request's preview at `pr-<port>-<n>/`. IAM independently limits the role and
+# reviewed workflow refs. Everything it writes has a five-minute edge TTL.
 #
 # Callers own concurrency and dependency updates. A shared concurrency group
 # here would merge unrelated queues. Root previews retain their separate
@@ -19,9 +18,9 @@ on:
     inputs:
       path-prefix:
         description: >
-          S3 key prefix this call may write, e.g. 'py/v0.46.2', 'py/next',
-          'pr-42'. Validated below, not just documented — this is the one
-          thing standing between a caller and every other prefix in the
+          S3 key prefix this call may write, e.g. 'py', 'pr-py-42', or
+          'pr-42' for this repository's own preview. Validated below, not
+          just documented — this is the one thing standing between a caller and every other prefix in the
           bucket.
         required: true
         type: string
@@ -36,43 +35,21 @@ on:
         default: ''
       version-kind:
         description: >
-          A site/src/lib/versions.ts VersionKind: 'trunk' | 'tag' | 'branch'
-          | 'pr' | 'alias'. Drives Cache-Control — the caller states what it
-          built, this workflow decides how it is cached, so a caller can't
-          hand an immutable tag a five-minute TTL by copy-paste.
-
-          This workflow issues no invalidation. A mutable prefix carries
-          `s-maxage=300`, so the edge picks a republish up within five
-          minutes by itself, and an immutable tag prefix never changes at
-          all. The one place invalidation still earns its path is the site's
-          entry points, which deploy-shell.yml refreshes.
+          A site/src/lib/versions.ts VersionKind: 'trunk' for a port's own
+          tree, 'pr' for a preview. This workflow issues no invalidation:
+          every page carries `s-maxage=300`, so the edge picks a republish up
+          within five minutes by itself.
         required: true
         type: string
       port:
         description: >
-          Port slug from site/src/lib/ports.ts (e.g. 'py'). Set to upsert
-          this version into manifest/<port>.json; omit to skip the manifest
-          step entirely (this repo's own PR previews have no port).
+          Port slug from site/src/lib/ports.ts (e.g. 'py'). Empty for this
+          repository's own PR previews, which have no port.
         required: false
         type: string
         default: ''
       version:
-        description: Version slug for the manifest entry (VersionEntry.slug), e.g. 'v0.46.2', 'next'. Required when `port` is set.
-        required: false
-        type: string
-        default: ''
-      label:
-        description: Display label for the manifest entry (VersionEntry.label). Defaults to `version`.
-        required: false
-        type: string
-        default: ''
-      is-default:
-        description: Whether this call's version is the port's indexable default (VersionManifest.defaultVersion) — see versions.ts robotsFor().
-        required: false
-        type: boolean
-        default: false
-      resolves-to:
-        description: For version-kind 'alias' (VersionEntry.resolvesTo), the slug this alias currently points at, e.g. 'v0.46.2'. Ignored for every other version-kind.
+        description: Either 'latest', for a port's own tree, or 'pr-N', for a preview. Required when `port` is set.
         required: false
         type: string
         default: ''
@@ -81,7 +58,7 @@ on:
           Before PR publication, require the current open, same-repository
           PR to match this run's tested source. Required for manual Lua PR
           previews. Callers serialize publication and cleanup in the same
-          workflow queue. Non-PR versions are unchanged.
+          workflow queue.
         required: false
         type: boolean
         default: false
@@ -119,7 +96,7 @@ jobs:
     runs-on: ubuntu-latest
     environment: ${{ inputs.environment }}
     steps:
-      # All ten port slugs plus the bucket-root reservations. Every port calls
+      # Every port slug plus the bucket-root reservations. Every port calls
       # this workflow, so a prefix outside a caller's own slug is refused here
       # as well as by its IAM grant.
       # This is a literal copy of ports.ts, not a checkout of this repo — a
@@ -133,7 +110,6 @@ jobs:
           PORT_IN: ${{ inputs.port }}
           VERSION_IN: ${{ inputs.version }}
           KIND_IN: ${{ inputs.version-kind }}
-          DEFAULT_IN: ${{ inputs.is-default }}
         run: |
           set -euo pipefail
           p="$PREFIX_IN"
@@ -145,73 +121,25 @@ jobs:
             echo "::error::path-prefix '$p' must be an unrooted path using letters, digits, '.', '_', '-' and '/', without '..'" >&2
             exit 1
           fi
-          reserved=(py ruby lua powershell julia erlang elixir haskell lean lisp ts rs go java clojure kotlin scala csharp fsharp cxx swift ocaml perl raku manifest _shell)
-          for r in "${reserved[@]}"; do
-            if [[ "$p" == "$r" ]]; then
-              echo "::error::path-prefix '$p' is a bare reserved top-level name — qualify it, e.g. '$r/latest'" >&2
-              exit 1
-            fi
-          done
           if [[ -n "${PORT_IN:-}" ]]; then
             case "$PORT_IN" in
               py|ruby|lua|powershell|julia|erlang|elixir|haskell|lean|lisp|ts|rs|go|java|clojure|kotlin|scala|csharp|fsharp|cxx|swift|ocaml|perl|raku) ;;
               *) echo "::error::unknown port '$PORT_IN'" >&2; exit 1 ;;
             esac
-            if [[ ! "$VERSION_IN" =~ ^[a-zA-Z0-9][a-zA-Z0-9._-]*$ || "$VERSION_IN" == *..* ]]; then
-              echo "::error::invalid publication version" >&2
+            case "$KIND_IN:$VERSION_IN" in
+              trunk:latest) want="$PORT_IN" ;;
+              pr:pr-[1-9]*) want="pr-$PORT_IN-${VERSION_IN#pr-}" ;;
+              *) echo "::error::a port publishes trunk as latest or a preview as pr-N, not $KIND_IN as '$VERSION_IN'" >&2; exit 1 ;;
+            esac
+            if [[ "$p" != "$want" || ! "$p" =~ ^(pr-)?[a-z]+(-[1-9][0-9]*)?$ ]]; then
+              echo "::error::port publication prefix must be exactly '$want'" >&2
               exit 1
             fi
-            if [[ -z "$VERSION_IN" || "$VERSION_IN" == */* || "$p" != "$PORT_IN/$VERSION_IN" ]]; then
-              echo "::error::port publication prefix must be exactly '$PORT_IN/$VERSION_IN'" >&2
-              exit 1
-            fi
-            if [[ "$KIND_IN" == pr ]]; then
-              [[ "$VERSION_IN" =~ ^pr-[0-9]+$ ]] || { echo "::error::PR version must be pr-N" >&2; exit 1; }
-              [[ "$DEFAULT_IN" == false ]] || { echo "::error::PR previews cannot be defaults" >&2; exit 1; }
-            fi
-          elif [[ "$KIND_IN" == pr && ! "$p" =~ ^pr-[0-9]+$ ]]; then
-            echo "::error::site preview prefix must be pr-N" >&2
+          elif [[ "$KIND_IN" != pr || ! "$p" =~ ^pr-[1-9][0-9]*$ ]]; then
+            echo "::error::without a port, only this repository's preview at pr-N may be published" >&2
             exit 1
-          fi
-          # A port's objects live under the locale, like everything else the
-          # site serves. Applied here rather than asked of the caller: this
-          # workflow is invoked from each port's own repository, and moving
-          # the segment would otherwise mean a coordinated edit across ten
-          # of them. Validation runs on the caller's own prefix above, so a
-          # bare reserved name is still refused before the locale is added.
-          #
-          # Only a port publish is relocated. A pull-request preview owns its
-          # whole prefix and nests the site inside it, so it keeps the shape
-          # its own build was given.
-          locale="${LIBTMUX_DOCS_LOCALE:-en}"
-          if [[ ! "$locale" =~ ^[a-z]{2}(-[A-Z]{2})?$ ]]; then
-            echo "::error::invalid publication locale" >&2
-            exit 1
-          fi
-          if [[ -n "${PORT_IN:-}" ]]; then
-            p="$locale/$p"
           fi
           echo "PREFIX=$p" >> "$GITHUB_ENV"
-
-      - name: Resolve cache policy from version-kind
-        env:
-          KIND: ${{ inputs.version-kind }}
-        run: |
-          set -euo pipefail
-          case "$KIND" in
-            tag)
-              # Immutable tag prefixes never change their bytes once
-              # published, so a year-long TTL costs nothing.
-              echo "CACHE_CONTROL=public, max-age=31536000, immutable" >> "$GITHUB_ENV"
-              ;;
-            trunk|branch|pr|alias)
-              echo "CACHE_CONTROL=public, max-age=0, s-maxage=300" >> "$GITHUB_ENV"
-              ;;
-            *)
-              echo "::error::unknown version-kind '$KIND'" >&2
-              exit 1
-              ;;
-          esac
 
       - name: Validate reusable workflow identity
         if: inputs.port != ''
@@ -272,7 +200,7 @@ jobs:
           node publisher/scripts/publication-provenance.mjs verify dist publication/publication.json "$RUNNER_TEMP/publication-receipt.json"
 
       - name: Validate preview artifact identity
-        if: inputs.port == '' && inputs.version-kind == 'pr'
+        if: inputs.port == ''
         env:
           ARTIFACT_ID: ${{ inputs.artifact-id }}
         run: |
@@ -282,16 +210,10 @@ jobs:
           }
       # Without github-token or run-id, the action resolves IDs in this run.
       # A deleted/replaced artifact fails; it cannot fall back to a newer name.
-      - if: inputs.port == '' && inputs.version-kind == 'pr'
+      - if: inputs.port == ''
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           artifact-ids: ${{ inputs.artifact-id }}
-          path: dist
-          digest-mismatch: error
-      - if: inputs.port == '' && inputs.version-kind != 'pr'
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: ${{ inputs.artifact }}
           path: dist
           digest-mismatch: error
 
@@ -363,39 +285,7 @@ jobs:
           aws configure set default.s3.max_concurrent_requests 64
           aws configure set default.s3.max_queue_size 10000
 
-      - name: Protect immutable tag contents
-        if: inputs.version-kind == 'tag'
-        env:
-          BUCKET: ${{ secrets.bucket }}
-        run: |
-          set -euo pipefail
-          # One request, capped server-side. `--max-items` paginates in the
-          # CLI instead, and there `Contents` came back null whether or not
-          # the prefix held anything, so `length(Contents)` failed every tag
-          # publish with exit 255 before a byte was written.
-          count=$(aws s3api list-objects-v2 \
-            --bucket "$BUCKET" \
-            --prefix "$PREFIX/" \
-            --max-keys 1 \
-            --no-paginate \
-            --query 'KeyCount' \
-            --output text)
-          if [[ "$count" != 0 ]]; then
-            remote="$RUNNER_TEMP/immutable-existing"
-            mkdir -p "$remote"
-            aws s3 sync "s3://$BUCKET/$PREFIX/" "$remote/" --only-show-errors
-            # A large JSON file is stored gzip-encoded and downloads that way.
-            . publisher/scripts/large-json.sh
-            large_json_decode dist "$remote"
-            if ! diff -qr dist "$remote"; then
-              echo "::error::immutable tag '$PREFIX' already exists with different bytes" >&2
-              exit 1
-            fi
-            echo "SKIP_SYNC=true" >> "$GITHUB_ENV"
-          fi
-
       - name: Skip files the bucket already holds
-        if: inputs.version-kind != 'tag' && env.SKIP_SYNC != 'true'
         env:
           BUCKET: ${{ secrets.bucket }}
         run: |
@@ -403,9 +293,9 @@ jobs:
             --bucket "$BUCKET" --prefix "$PREFIX/" --policy-since '2026-10-12'
 
       - name: Sync to this call's own prefix
-        if: env.SKIP_SYNC != 'true'
         env:
           BUCKET: ${{ secrets.bucket }}
+          CACHE_CONTROL: public, max-age=0, s-maxage=300
         run: |
           set -euo pipefail
           . publisher/scripts/large-json.sh
@@ -421,107 +311,24 @@ jobs:
           done < <(find dist -type d -name _astro -print0)
           large_json_excludes dist
           aws s3 sync dist/ "s3://$BUCKET/$PREFIX/" \
-            --delete --exclude "_astro/*" --exclude "*/_astro/*" \
+            --delete --exclude "_astro/*" --exclude "*/_astro/*" --exclude build-provenance.json \
             "${large_json_args[@]}" --cache-control "$CACHE_CONTROL"
           large_json_upload dist "s3://$BUCKET/$PREFIX" "$CACHE_CONTROL"
-
-      - name: Upsert manifest/<port>.json
-        if: inputs.port != '' && inputs.version-kind != 'pr'
-        env:
-          BUCKET: ${{ secrets.bucket }}
-          PORT: ${{ inputs.port }}
-          SLUG: ${{ inputs.version }}
-          KIND: ${{ inputs.version-kind }}
-          LABEL: ${{ inputs.label }}
-          IS_DEFAULT: ${{ inputs.is-default }}
-          RESOLVES_TO: ${{ inputs.resolves-to }}
-        run: |
-          set -euo pipefail
-          if [[ -z "$SLUG" ]]; then
-            echo "::error::version is required when port is set" >&2
-            exit 1
+          # The shared pages read this tree once its record changes, so the
+          # record goes up after everything it lists.
+          if [[ -f dist/build-provenance.json ]]; then
+            aws s3 cp dist/build-provenance.json "s3://$BUCKET/$PREFIX/build-provenance.json" --cache-control "$CACHE_CONTROL"
           fi
-          key="manifest/${PORT}.json"
-          label="${LABEL:-$SLUG}"
 
-          # Derived from the bucket's own manifest key, never appended to —
-          # the losing side of a race recomputes from current state instead
-          # of retrying stale bytes. manifest/<port>.json is exclusive to
-          # this port's own OIDC role, so in steady state there is no other
-          # writer; --if-match/--if-none-match is a backstop against a
-          # manual re-run racing itself, not the primary correctness
-          # mechanism (notes/research/07, "Manifest consistency by
-          # construction").
-          for attempt in 1 2 3; do
-            put_args=(--content-type application/json)
-            # Read the document and its ETag together for the conditional write.
-            if etag=$(aws s3api get-object \
-              --bucket "$BUCKET" --key "$key" --query ETag --output text \
-              "$RUNNER_TEMP/manifest-current.json" 2>"$RUNNER_TEMP/manifest-read-error.txt"); then
-              current=$(cat "$RUNNER_TEMP/manifest-current.json")
-              put_args+=(--if-match "$etag")
-            else
-              read_status=$?
-              if ! grep -Eq '^(aws: \[ERROR\]: )?An error occurred \((404|NoSuchKey)\) when calling the GetObject operation:' "$RUNNER_TEMP/manifest-read-error.txt"; then
-                echo "::error::could not read $key" >&2
-                cat "$RUNNER_TEMP/manifest-read-error.txt" >&2
-                exit "$read_status"
-              fi
-              current='{"schema":1,"ports":{},"defaultVersion":{}}'
-              put_args+=(--if-none-match "*")
-            fi
-
-            jq -n \
-              --argjson doc "$current" \
-              --arg port "$PORT" \
-              --arg slug "$SLUG" \
-              --arg label "$label" \
-              --arg kind "$KIND" \
-              --argjson isDefault "$IS_DEFAULT" \
-              --arg resolvesTo "$RESOLVES_TO" \
-              --slurpfile receipt "$RUNNER_TEMP/publication-receipt.json" \
-              --arg skipSync "${SKIP_SYNC:-false}" \
-              '
-              # Both bindings are parenthesised because `as` binds looser than
-              # `+`: `A + B as $x | C` is `A + (B as $x | C)`, which added the
-              # entry array to the rest of the pipeline and failed with
-              # "array and object cannot be added".
-              ($doc.ports[$port] // []) as $existing
-              | ($existing | map(select(.slug == $slug)) | first) as $previous
-              | (if $kind == "tag" and $skipSync == "true" and $previous.publication != null
-                    then if $previous.publication.build == $receipt[0].build and $previous.publication.destination == $receipt[0].destination
-                      then $previous.publication
-                      else error("immutable publication receipt disagrees with verified bytes") end
-                    else $receipt[0] + {operation: (if $skipSync == "true" then "verified-existing" else "published" end)} end) as $publication
-              | ({slug: $slug, label: $label, kind: $kind, supported: true, publication: $publication}
-                + (if $kind == "alias" and $resolvesTo != "" then {resolvesTo: $resolvesTo} else {} end)
-              ) as $entry
-              | (($existing | map(select(.slug != $slug))) + [$entry]) as $entries
-              | $doc
-              | .ports[$port] = $entries
-              | if $isDefault then .defaultVersion[$port] = $slug else . end
-              ' > "$RUNNER_TEMP/manifest-fragment.json"
-
-            if aws s3api put-object \
-              --bucket "$BUCKET" \
-              --key "$key" \
-              --body "$RUNNER_TEMP/manifest-fragment.json" \
-              "${put_args[@]}" >/dev/null 2>"$RUNNER_TEMP/put-error.txt"; then
-              if [[ "${SKIP_SYNC:-false}" == true ]]; then
-                echo "Verified identical immutable bytes for $PREFIX; any original receipt was preserved." >> "$GITHUB_STEP_SUMMARY"
-              else
-                echo "Published $PREFIX; provenance is recorded in $key." >> "$GITHUB_STEP_SUMMARY"
-              fi
-              exit 0
-            fi
-
-            if grep -qi 'PreconditionFailed\|412' "$RUNNER_TEMP/put-error.txt"; then
-              echo "manifest write raced on attempt $attempt, re-reading and retrying" >&2
-              continue
-            fi
-
-            cat "$RUNNER_TEMP/put-error.txt" >&2
-            exit 1
-          done
-          echo "::error::manifest/${PORT}.json still conflicting after 3 attempts" >&2
-          exit 1
+      # The tree holds build-provenance.json, which says what it was built from.
+      # Who uploaded it, from which run, is this step's to say.
+      - name: Record the publication
+        if: inputs.port != ''
+        run: |
+          {
+            echo "Published https://libtmux.org/$PREFIX/"
+            echo
+            echo '```json'
+            jq . "$RUNNER_TEMP/publication-receipt.json"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -161,7 +161,7 @@ describe.skipIf(!SITE_BUILT)('rendered option permalinks', () => {
       for (const option of group.options) {
         expect(ids.filter((id) => id === option.id)).toHaveLength(1)
         expect(links).toContain(`#${option.id}`)
-        expect(markdown).toContain(`/en/${path}/#${option.id})`)
+        expect(markdown).toContain(`/${path}/#${option.id})`)
       }
     }
     expect(ids).toEqual(expect.arrayContaining(['examples', 'syntax', 'behavior', 'guides', 'libraries']))

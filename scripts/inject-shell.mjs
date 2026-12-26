@@ -13,9 +13,9 @@ const argument = (name) => {
 }
 const output = argument('--site') ?? join(repoRoot, '_site')
 const selectedVersion = argument('--version')
-const locale = process.env.LIBTMUX_DOCS_LOCALE || 'en'
-const siteDir = existsSync(join(output, locale)) ? join(output, locale) : output
-const prefix = `${(process.env.LIBTMUX_DOCS_LOCALES_ROOT || '').replace(/\/+$/, '')}/${locale}/`
+const siteDir = output
+const origin = process.env.LIBTMUX_DOCS_SITE || 'https://libtmux.org'
+const prefix = `${(process.env.LIBTMUX_DOCS_ROOT || '').replace(/\/+$/, '')}/`
 const failures = new Set(), checked = [], skipped = [], assets = new Map(), allAssets = new Set()
 const stripCssComments = (css) => css.replace(/\/\*[\s\S]*?\*\//g, '')
 const cssUrls = (css) => [...stripCssComments(css).matchAll(/url\(\s*(?:"([^"]*)"|'([^']*)'|([^\s)]+))\s*\)/g)]
@@ -32,9 +32,9 @@ function files(directory, suffix) {
 function checkAsset(href, parent) {
   if (!href || /^(?:data:|#)/.test(href)) return
   const url = new URL(href, parent)
-  if (url.origin !== 'https://libtmux.org') return
+  if (url.origin !== origin) return
   if (!url.pathname.startsWith(prefix)) {
-    failures.add(`Native asset escapes its locale/preview prefix: ${url.pathname}`)
+    failures.add(`Native asset escapes its site prefix: ${url.pathname}`)
     return
   }
   const file = join(siteDir, decodeURIComponent(url.pathname.slice(prefix.length)))
@@ -56,8 +56,10 @@ function checkAsset(href, parent) {
 for (const port of PORTS.filter((entry) => entry.renderer === 'sphinx')) {
   const root = join(siteDir, port.slug)
   if (!existsSync(root)) { skipped.push(`${port.slug}: no assembled native reference`); continue }
-  for (const version of readdirSync(root)) {
-    if (selectedVersion && version !== selectedVersion) continue
+  // A port without versions has its native pages at `<port>/api/`.
+  const trees = existsSync(join(root, 'api')) ? [''] : readdirSync(root)
+  for (const version of trees) {
+    if (selectedVersion && version && version !== selectedVersion) continue
     assets.clear()
     const inlineStyles = new Set()
     const native = join(root, version, 'api')
@@ -67,7 +69,7 @@ for (const port of PORTS.filter((entry) => entry.renderer === 'sphinx')) {
       const html = readFileSync(file, 'utf8')
       if (/<meta\b[^>]*http-equiv=["']refresh["']/i.test(html)) continue
       count++
-      const url = `https://libtmux.org${prefix}${relative(siteDir, file).replace(/index\.html$/, '')}`
+      const url = `${origin}${prefix}${relative(siteDir, file).replace(/index\.html$/, '')}`
       if (!html.includes('data-native-shell="')) failures.add(`${url}: compiled native shell is absent`)
       if (/data-native-shell-export|data-native-boundary/.test(html)) failures.add(`${url}: temporary native export was published`)
       if (/<script[^>]*src=["'][^"']*(?:\/_shell\/shell\.js|(?:^|\/)spa-nav\.js)/.test(html)) failures.add(`${url}: competing native shell/router remains`)

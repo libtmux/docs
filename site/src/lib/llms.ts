@@ -7,13 +7,10 @@ import { qualifiedNameOf } from '@libtmux/api-model/reference'
 import type { CollectionEntry } from 'astro:content'
 import { resolvePortCode } from '../plugins/remark-port-code.mjs'
 import { PORTS, PORT_BY_SLUG, hasReference, portPageUrl, productApiPath, productAvailable, productConceptNotice, referenceUrl, workspaceOverviewNotice } from './ports.ts'
-import { DEFAULT_LOCALE } from '../i18n/locales.ts'
-import { buildLocale, localeOf, sourceIdOf } from '../i18n/resolve.ts'
 import { buildTarget } from './versions.ts'
 import { docsPath, docsRoutePath, proseHref, type DocsPage } from './docs-paths.ts'
 import { docsEntriesAvailable } from './page-port-links.ts'
-import type { Locale } from '../i18n/locales.ts'
-import { PORT_ROOT, SITE_ROOT } from './site-root.ts'
+import { SITE_ROOT } from './site-root.ts'
 import { API_MODELS } from './api-models.ts'
 import { MCP_REFERENCE } from './mcp-reference'
 import { coreApiSymbols, productApiHref, productApiRoots } from './product-api.ts'
@@ -57,25 +54,8 @@ function sectionOf(entry: CollectionEntry<'docs'>): string {
  */
 export async function llmsPages(origin: string, base: string): Promise<LlmsPage[]> {
   const port = process.env.LIBTMUX_DOCS_PORT || undefined
-  const locale = buildLocale()
-  // Default locale only. A translation is a different document at a different
-  // URL, and listing `ja/concepts` beside `concepts` in one file would hand an
-  // agent the same page twice in two languages.
-  const entries = docsEntriesAvailable(await getCollection(
-    'docs',
-    (entry) =>
-      localeOf(entry.id) === DEFAULT_LOCALE &&
-      (locale === DEFAULT_LOCALE || Boolean(port) || entry.data.port === undefined),
-  ), port)
-  // The same page the routes serve: a translation where this locale has one,
-  // so a section and that page's `.md` twin stay one text rather than two.
-  let defaults: Record<string, string> = {}
-  try { defaults = JSON.parse(process.env.LIBTMUX_DOCS_PORT_DEFAULTS || '{}') } catch { /* Local defaults are latest. */ }
-  const translations = new Map(locale === DEFAULT_LOCALE ? []
-    : localeProse(await getCollection('docs'), locale, port, defaults)
-      .map(({ entry, route }) => [route, entry] as const))
-  return entries
-    .map((entry) => llmsPage(translations.get(docsRoutePath(entry, port, defaults)) ?? entry, origin, base))
+  return docsEntriesAvailable(await getCollection('docs'), port)
+    .map((entry) => llmsPage(entry, origin, base))
     .concat(glossaryPages().map((glossary) => ({
       title: glossary.title, description: glossary.description,
       url: new URL(glossary.path, origin).href,
@@ -90,24 +70,19 @@ export async function llmsPages(origin: string, base: string): Promise<LlmsPage[
  * narrowed to the build's port and `file=` fences filled in. llms-full.txt
  * concatenates these, and the page's `.md` twin is one of them, so the two
  * cannot drift.
- *
- * `entry.id` must be the source id, without a translation's locale prefix,
- * because the route path is derived from it.
  */
 export function llmsPage(entry: CollectionEntry<'docs'>, origin: string, base: string): LlmsPage & { order: number } {
   const port = process.env.LIBTMUX_DOCS_PORT || undefined
-  let defaults: Record<string, string> = {}
-  try { defaults = JSON.parse(process.env.LIBTMUX_DOCS_PORT_DEFAULTS || '{}') } catch { /* Local defaults are latest. */ }
   const entryPort = entry.data.port
-  const version = port ? buildTarget(process.env).version : (defaults[entryPort ?? ''] ?? 'latest')
-  const path = docsRoutePath(entry, port, defaults)
-  const url = `${origin}${entry.data.product && !port ? `${PORT_ROOT}/` : base}${path ? `${path}/` : ''}`
+  const version = port ? buildTarget(process.env).version : 'latest'
+  const path = docsRoutePath(entry, port)
+  const url = `${origin}${entry.data.product && !port ? `${SITE_ROOT}/` : base}${path ? `${path}/` : ''}`
   let body = resolvePortCode(linkProseMarkdown(entry.body ?? '', entryPort ?? port, entry.data.product, {
     page: entry,
     portSaid: Boolean(entryPort),
     resolved: (href) => new URL(href, url).href,
     authored: (href, owner) => new URL(proseHref(href, SITE_ROOT, owner,
-      owner === port ? version : defaults[owner ?? ''] ?? 'latest', PORT_ROOT), url).href,
+      owner === port ? version : 'latest', SITE_ROOT), url).href,
   }), port, entryPort)
   if (entryPort && !entry.data.product && docsPath(entry) === 'core') body += coreHomeMarkdown(entryPort, version, origin)
   const cards = selectPortCards(entry.data.cards, entryPort ?? port)
@@ -127,7 +102,6 @@ export function llmsPage(entry: CollectionEntry<'docs'>, origin: string, base: s
     body += `\n\n## API declarations\n\n${symbols.map((symbol) => `- [${qualifiedNameOf(symbol)}](${origin}${productApiHref(model, symbol, version)})`).join('\n')}\n`
     if (entry.data.product === 'mcp' && MCP_REFERENCE[entryPort]) body += `\n[Protocol catalog](${origin}${portPageUrl(PORT_BY_SLUG[entryPort], version, 'mcp/tools').replace(/\/$/, '.json')})\n`
   }
-  // A locale's landing entry routes to '', which is the root itself.
   return {
     title: agentTitle(entry.data),
     description: entry.data.description ?? '',
@@ -139,23 +113,17 @@ export function llmsPage(entry: CollectionEntry<'docs'>, origin: string, base: s
 }
 
 /**
- * The prose entries this locale serves, each paired with its route.
+ * The prose entries this build serves, each paired with its route.
  *
  * `[...slug].md.ts` writes one Markdown twin per entry and `docs.json` names
  * them. Deriving the set twice is how a manifest comes to advertise a file
  * nothing builds, so both read it from here.
  */
-export function localeProse<T extends DocsPage>(
+export function proseRoutes<T extends DocsPage>(
   entries: T[],
-  locale: Locale,
   port?: string,
-  defaults: Record<string, string> = {},
 ): { entry: T; route: string }[] {
-  return docsEntriesAvailable(entries.filter((entry) => localeOf(entry.id) === locale), port)
-    .map((entry) => {
-      const source = { ...entry, id: sourceIdOf(entry.id) } as T
-      return { entry: source, route: docsRoutePath(source, port, defaults) }
-    })
+  return docsEntriesAvailable(entries, port).map((entry) => ({ entry, route: docsRoutePath(entry, port) }))
 }
 
 /** The one-line header both files share, naming the port when there is one. */

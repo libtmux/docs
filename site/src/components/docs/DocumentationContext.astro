@@ -1,11 +1,7 @@
 ---
 import SurfacePicker from './SurfacePicker.astro'
 import VersionSwitcher from '../VersionSwitcher.astro'
-import LocaleSwitcher from '../LocaleSwitcher.astro'
 import { getDocumentationSurfaces } from '../../lib/documentation-navigation'
-import { LOCALE_LABEL, type Locale } from '../../i18n/locales'
-import type { LocaleStatus } from '../../i18n/resolve'
-import { t } from '../../i18n/ui'
 import { tmuxReferenceVersionUrl } from '../../lib/tmux-reference'
 import { TMUX_VERSIONS, tmuxManual, tmuxManualVersionUrl } from '../../lib/tmux-manual-data'
 import { catalogKindForSegment, tmuxCatalogVersionUrl } from '../../lib/tmux-catalog'
@@ -13,14 +9,12 @@ import { catalogKindForSegment, tmuxCatalogVersionUrl } from '../../lib/tmux-cat
 interface Props {
   port?: string
   version: string
-  locale: Locale
   sourcePath: string
-  localeStatuses?: Record<string, LocaleStatus>
   reference?: boolean
   tableOfContents?: boolean
 }
-const { port, version, locale, sourcePath, localeStatuses, reference = false, tableOfContents = false } = Astro.props
-const surfaces = await getDocumentationSurfaces(port, version, locale)
+const { port, version, sourcePath, reference = false, tableOfContents = false } = Astro.props
+const surfaces = await getDocumentationSurfaces(port, version)
 const command = sourcePath.match(/^tmux\/[^/]+\/manual\/(.+?)\/?$/)?.[1]
 const sourceReference = sourcePath.match(/^tmux\/([^/]+)\/reference(?:\/(.*?))?\/?$/)
 const catalog = sourcePath.match(/^tmux\/[^/]+\/catalog(?:\/([^/]+)(?:\/([^/]+))?)?\/?$/)
@@ -34,24 +28,24 @@ const tmuxVersions = !port ? TMUX_VERSIONS.map((entry) => ({
 <div class:list={['documentation-context', reference && 'documentation-context--reference', tableOfContents && 'documentation-context--contents']} data-documentation-context data-pagefind-ignore="all">
   <div class="documentation-context-inner">
     <div class="documentation-context-surface">
-      <SurfacePicker surfaces={surfaces} currentPath={Astro.url.pathname} port={port} version={version} locale={locale} />
+      <SurfacePicker surfaces={surfaces} currentPath={Astro.url.pathname} port={port} version={version} />
     </div>
-    <div class="documentation-context-selectors" aria-label="Documentation context">
+    {/* Only tmux has versions to choose from. */}
+    {tmuxVersions && <div class="documentation-context-selectors" aria-label="Documentation context">
       <div class="documentation-context-settings" id="documentation-settings" data-context-settings>
-        <button type="button" class="context-settings-back" data-context-settings-back hidden aria-label={t(locale, 'navigation.back')}>
+        <button type="button" class="context-settings-back" data-context-settings-back hidden aria-label="Back">
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m7 3-5 5 5 5M2 8h12" /></svg>
-          <span>{t(locale, 'navigation.back')}</span>
+          <span>Back</span>
         </button>
-        <VersionSwitcher portSlug={port} version={version} entries={tmuxVersions} label={catalog ? 'tmux catalog version' : sourceReference ? 'tmux source version' : 'tmux manual version'} />
-        <LocaleSwitcher locale={locale} sourcePath={sourcePath} localeStatuses={localeStatuses ?? { [locale]: 'translated' }} />
+        <VersionSwitcher version={version} entries={tmuxVersions} label={catalog ? 'tmux catalog version' : sourceReference ? 'tmux source version' : 'tmux manual version'} />
       </div>
-      {/* Below 30rem the version and the translation language fold into this one trigger: "latest · EN". The stylesheet draws it from the first paint on a page with script (`[data-js]` on the root, set in the head), so binding the script moves nothing; without script its base rule hides it and the two pickers stay. */}
+      {/* Below 30rem the version folds into this trigger. The stylesheet draws it from the first paint on a page with script (`[data-js]` on the root, set in the head), so binding the script moves nothing; without script its base rule hides it and the two pickers stay. */}
       <button type="button" class="context-settings-toggle" data-context-settings-toggle
-        aria-label={`${t(locale, 'navigation.version')} ${version}, ${LOCALE_LABEL[locale]}. ${t(locale, 'navigation.change')}`}
+        aria-label={`Version ${version}. Change`}
         aria-controls="documentation-settings" aria-expanded="false">
-        <span class="context-settings-summary" aria-hidden="true"><span>{version}</span><span> · </span>{locale.toUpperCase()}</span>
+        <span class="context-settings-summary" aria-hidden="true"><span>{version}</span></span>
       </button>
-    </div>
+    </div>}
     <div class="documentation-context-navigation" id="documentation-navigation"><slot name="navigation" /></div>
   </div>
 </div>
@@ -94,15 +88,14 @@ const tmuxVersions = !port ? TMUX_VERSIONS.map((entry) => ({
     .documentation-context-navigation { gap: .2rem; padding: .25rem .25rem .25rem 0; }
     .documentation-context :global(.surface-picker > summary) { padding-inline: calc(var(--site-gutter) - .25rem - 1px) .2rem; gap: .3rem; }
     .documentation-context :global(.surface-artwork) { width: 1.5rem; height: 1.5rem; }
-    .documentation-context :global([data-locale-picker] > summary), .documentation-context :global([data-version-picker] > summary) { padding-inline: .35rem; gap: .2rem; }
-    .documentation-context :global([data-locale-picker] > summary > span[lang]) { display: none; }
+    .documentation-context :global([data-version-picker] > summary) { padding-inline: .35rem; gap: .2rem; }
     .documentation-context :global(.version-label) { max-width: 4.5rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .documentation-context :global(.toolbar-button) { width: 2rem; height: 2.25rem; }
   }
   @media (pointer: coarse) {
     .documentation-context-navigation :global(.toolbar-button) { min-width: var(--touch-target); }
   }
-  /* bp-phone (30rem): the version and the translation language fold into one trigger, and open into the bar's settings view. */
+  /* bp-phone (30rem): the version folds into one trigger, and open into the bar's settings view. */
   @media (max-width: 29.999rem) {
     :global([data-js]) .documentation-context .documentation-context-settings { display: none; }
     :global([data-js]) .documentation-context .context-settings-toggle { display: inline-flex; }
@@ -112,13 +105,12 @@ const tmuxVersions = !port ? TMUX_VERSIONS.map((entry) => ({
     .documentation-context[data-settings-open] .documentation-context-settings { display: flex; flex: 1; min-height: 2.5rem; }
     .documentation-context[data-settings-open] .context-settings-back { display: inline-flex; margin-right: auto; }
   }
-  /* Below 22rem the version and locale share a button as wide as a drawer opener. */
+  /* Below 22rem the version is a button as wide as a drawer opener. */
   @media (max-width: 21.875rem) {
     .documentation-context-inner { min-height: var(--context-height); }
     .context-settings-toggle { width: var(--touch-target); padding: 0; }
     .context-settings-summary { display: grid; gap: var(--space-1); }
     .context-settings-summary span:first-child { overflow: hidden; text-overflow: ellipsis; }
-    .context-settings-summary span + span { display: none; }
     .documentation-context :global(.surface-picker > summary > .surface-artwork) { display: none; }
     .documentation-context-navigation { padding-right: var(--site-gutter); }
   }

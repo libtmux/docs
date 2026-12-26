@@ -51,7 +51,7 @@ describe('compiled Clojure artifact', () => {
     )
     const model = extractClojure(input, revision)
     const index = new SymbolIndex(model.symbols, (symbol) => `/${symbol.id}/`, 'clojure')
-    index.addInventory('/en/java/latest/reference/', ['timeout', 'values', 'join', 'or', 'none'].map((name) => ({
+    index.addInventory('/java/reference/', ['timeout', 'values', 'join', 'or', 'none'].map((name) => ({
       name, type: 'std:label', priority: 1, uri: `${name}/`, dispname: name,
     })), ['clojure'], 'libtmux Java')
     index.addInventory('https://docs.oracle.com/en/java/javase/25/docs/api/', [{

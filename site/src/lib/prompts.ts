@@ -19,17 +19,6 @@
  */
 import type { InstallForm, Port } from './ports'
 
-/**
- * Stands in for the version slug inside a composed prompt.
- *
- * The widget rewrites this after the reader picks a version, the same shape
- * `McpInstall` uses for its cooldown values (`COOLDOWN_DURATION_SENTINEL`).
- * It has to be a string that never occurs in prose: `latest` is an ordinary
- * English word and appears in several topic bodies, so substituting
- * on the slug itself would rewrite sentences.
- */
-export const VERSION_SENTINEL = '__LIBTMUX_VERSION__'
-
 export interface PromptTopic {
   /** URL segment under /prompts/. */
   id: string
@@ -49,7 +38,7 @@ export interface PromptTopic {
    * uses `portNotes` rather than forking the body.
    */
   body: string
-  /** Site-relative doc paths this topic anchors on, without locale or slashes. */
+  /** Site-relative doc paths this topic anchors on, without slashes. */
   pages: readonly string[]
   /** A line appended for one port only, where that port genuinely differs. */
   portNotes?: Readonly<Record<string, string>>
@@ -58,14 +47,10 @@ export interface PromptTopic {
 /** Where a prompt's doc links point. */
 export interface PromptContext {
   /**
-   * Absolute site root including the locale, with no trailing slash, e.g.
-   * `https://libtmux.org/en`. Prompts are pasted outside this site, so every
-   * link has to be absolute, and libtmux.org serves every page under a locale
-   * prefix: the unprefixed path answers 403 rather than redirecting.
+   * Absolute site root with no trailing slash, `https://libtmux.org`. Prompts
+   * are pasted outside this site, so every link has to be absolute.
    */
   docsBase: string
-  /** Version slug for port-tree URLs, or the sentinel for a live picker. */
-  version: string
 }
 
 /**
@@ -74,7 +59,7 @@ export interface PromptContext {
  * Shipped once for all eight ports, which is the whole economy of this module.
  * Building the sections per port instead cost 97 KB on the landing page:
  * identical text repeated eight times, because a topic body names no API and
- * its anchors are shared pages that sit above the version axis.
+ * its anchors are shared pages.
  */
 export interface SharedParts {
   /** Opening instruction per topic id. */
@@ -331,14 +316,14 @@ export const TOPIC_BY_ID: Readonly<Record<string, PromptTopic>> = Object.fromEnt
   TOPICS.map((topic) => [topic.id, topic]),
 )
 
-/** A doc page's absolute URL. Shared prose sits above the version axis. */
+/** A shared page's absolute URL. */
 function pageUrl(ctx: PromptContext, path: string): string {
   return `${ctx.docsBase}/tmux/${path}/`
 }
 
-/** A port-tree URL, which does carry the version. */
+/** A URL in the port's own tree. */
 function portUrl(ctx: PromptContext, port: Port, path: string): string {
-  return `${ctx.docsBase}/${port.slug}/${ctx.version}/${path}`
+  return `${ctx.docsBase}/${port.slug}/${path}`
 }
 
 /**
