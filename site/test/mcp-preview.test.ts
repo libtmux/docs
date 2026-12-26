@@ -43,8 +43,8 @@ it('keeps protocol URIs as plain selectable content and does not invent absent s
 })
 
 it('does not turn protocol indexes or unknown categories into object previews', () => {
-  for (const path of ['/en/ts/latest/mcp/tools/', '/en/ts/latest/mcp/prompts/', '/en/ts/latest/mcp/resources/',
-    '/en/ts/latest/mcp/resources/templates/', '/en/ts/latest/mcp/unknown/foo/']) {
+  for (const path of ['/ts/mcp/tools/', '/ts/mcp/prompts/', '/ts/mcp/resources/',
+    '/ts/mcp/resources/templates/', '/ts/mcp/unknown/foo/']) {
     expect(linkPreviewTarget(path, 'https://libtmux.org')).toBeUndefined()
   }
 })

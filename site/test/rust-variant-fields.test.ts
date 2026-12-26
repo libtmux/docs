@@ -22,7 +22,7 @@ const symbols: ApiSymbol[] = [
 ]
 const model: ApiModel = { port: 'rs', extractor: 'test', symbols }
 const variant = symbols[1]
-const hrefFor = (symbol: ApiSymbol) => `/en/rs/latest/reference/${symbol.id}/`
+const hrefFor = (symbol: ApiSymbol) => `/rs/reference/${symbol.id}/`
 const index = new SymbolIndex(symbols, hrefFor, 'rs')
 
 describe('Rust payload documentation surfaces', () => {
@@ -100,8 +100,8 @@ describe('Rust payload documentation surfaces', () => {
     expect(markdown).toContain(variant.signatures[0].raw)
     expect(markdown).toContain('## Fields')
     expect(markdown).toContain('| Name | Type | Description |')
-    expect(markdown).toContain('| [`pane`](/en/rs/latest/reference/control.Event.Output.pane/) | `PaneId` | The pane that produced it. |')
-    expect(markdown).toContain('| [`bytes`](/en/rs/latest/reference/control.Event.Output.bytes/) | [`Vec`](https://doc.rust-lang.org/std/vec/struct.Vec.html)`<`[`u8`](https://doc.rust-lang.org/std/primitive.u8.html)`>` | The output bytes. |')
+    expect(markdown).toContain('| [`pane`](/rs/reference/control.Event.Output.pane/) | `PaneId` | The pane that produced it. |')
+    expect(markdown).toContain('| [`bytes`](/rs/reference/control.Event.Output.bytes/) | [`Vec`](https://doc.rust-lang.org/std/vec/struct.Vec.html)`<`[`u8`](https://doc.rust-lang.org/std/primitive.u8.html)`>` | The output bytes. |')
     expect(markdown).not.toContain('## Parameters')
     expect(symbolMarkdown({ model, symbol: symbols[2], index, hrefFor })).toContain('pane: PaneId')
     expect(apiEntryFields(variant, 'rs').params).toEqual([])

@@ -273,7 +273,7 @@ describe('the recorded usage', () => {
 
   it('links every method to its own page', () => {
     for (const link of usage.groups.flatMap((group) => group.ports).flatMap((entry) => entry.links)) {
-      expect(link.href).toMatch(new RegExp(`/${link.port}/[^/]+/reference/[^/]+/$`))
+      expect(link.href).toMatch(new RegExp(`/${link.port}/(?:mcp/|workspace/)?reference/[^/]+/$`))
       expect(link.evidence[0]).toMatch(/^[^:]+:\d+$/)
     }
   })
@@ -717,7 +717,7 @@ describe('the rendered lists', () => {
     const cells = [...swift.querySelectorAll('td')]
     expect(cells.map((td) => [...td.querySelectorAll('a')].map((a) => a.textContent!.replace(/\s+/g, ''))))
       .toEqual([['mServer.panes()', 'mServer.panes(where:)'], [], []])
-    expect(cells[0].querySelector('a')!.getAttribute('href')).toMatch(/\/swift\/[^/]+\/reference\/server-panes\(\)\/$/)
+    expect(cells[0].querySelector('a')!.getAttribute('href')).toMatch(/\/swift\/reference\/server-panes\(\)\/$/)
     expect(cells[1].className).toContain('tmux-usage__empty')
   })
 
@@ -937,7 +937,7 @@ describe('the manual page', () => {
     // The heading keeps its earlier anchor, so a link to it still lands.
     expect(document.querySelector('#libraries')).not.toBeNull()
     expect(document.querySelectorAll('.tmux-usage table').length).toBe(1)
-    expect(document.querySelector('.tmux-usage tr[data-port="swift"] a')!.getAttribute('href')).toMatch(/\/swift\/[^/]+\/reference\/server-panes\(\)\/$/)
+    expect(document.querySelector('.tmux-usage tr[data-port="swift"] a')!.getAttribute('href')).toMatch(/\/swift\/reference\/server-panes\(\)\/$/)
     expect([...document.querySelectorAll('h2#list-panes-implementation + p + .tmux-usage a')].map((a) => a.querySelector('code')!.textContent)).toEqual([
       'cmd_list_panes_entry', 'cmd_list_panes_exec', 'cmd_list_panes_server', 'cmd_list_panes_session', 'cmd_list_panes_window',
     ])
@@ -983,7 +983,7 @@ describe('the manual page', () => {
     const document = await page('capture-pane')
     expect(document.querySelectorAll('.tmux-usage table')).toHaveLength(1)
     expect([...document.querySelectorAll('.tmux-usage thead th')].map((th) => th.textContent!.replace(/\s+/g, ' ').trim())).toEqual(['Language', 'Methods'])
-    expect(document.querySelector('.tmux-usage tr[data-port="py"] a')!.getAttribute('href')).toMatch(/\/py\/[^/]+\/reference\//)
+    expect(document.querySelector('.tmux-usage tr[data-port="py"] a')!.getAttribute('href')).toMatch(/\/py\/reference\//)
     // The language picker no longer needs the plain list: the table is the section.
     expect(document.querySelector('h2#capture-pane-use-from-a-library ~ ul')).toBeNull()
   })

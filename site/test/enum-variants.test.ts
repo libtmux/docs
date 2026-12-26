@@ -22,7 +22,7 @@ const windows: Window[] = []
 afterEach(async () => { for (const win of windows.splice(0)) await win.happyDOM.abort() })
 
 const model = API_MODELS.rs
-const hrefFor = (symbol: ApiSymbol) => `/en/rs/latest/reference/${symbol.slug}/`
+const hrefFor = (symbol: ApiSymbol) => `/rs/reference/${symbol.slug}/`
 const index = new SymbolIndex(model.symbols, hrefFor, 'rs')
 const raw: { symbols: ApiSymbol[] } = JSON.parse(readFileSync(new URL('../src/data/api/rs.json', import.meta.url), 'utf8'))
 
@@ -134,7 +134,7 @@ async function page(id: string) {
   windows.push(win)
   const owner = model.symbols.find((entry) => entry.id === id)!
   win.document.body.innerHTML = withoutScope(await container.renderToString(await template as never, {
-    request: new Request(`https://libtmux.org/en/rs/latest/reference/${owner.slug}/`), params: { slug: owner.slug }, props: { model, owner },
+    request: new Request(`https://libtmux.org/rs/reference/${owner.slug}/`), params: { slug: owner.slug }, props: { model, owner },
   }))
   return win.document
 }
@@ -514,7 +514,7 @@ describe('the Markdown export of an enum', () => {
   it('exports no variants table for another port\'s enum', () => {
     const csharp = API_MODELS.csharp
     const enumeration = csharp.symbols.find((entry) => entry.kind === 'enum' && csharp.symbols.some((child) => child.parent === entry.id))!
-    const exported = symbolMarkdown({ model: csharp, symbol: enumeration, index: new SymbolIndex(csharp.symbols, (symbol) => `/en/csharp/latest/reference/${symbol.slug}/`, 'csharp') })
+    const exported = symbolMarkdown({ model: csharp, symbol: enumeration, index: new SymbolIndex(csharp.symbols, (symbol) => `/csharp/reference/${symbol.slug}/`, 'csharp') })
     expect(exported).not.toContain('| Case | Payload | Description |')
     expect(exported).not.toContain('## Variants')
   })
@@ -534,11 +534,11 @@ const { symbol, member } = Astro.props
   })
   async function render(id: string) {
     const symbol = model.symbols.find((entry) => entry.id === id)!
-    const win = new Window({ url: 'https://libtmux.org/en/' })
+    const win = new Window({ url: 'https://libtmux.org/' })
     windows.push(win)
     const container = await experimental_AstroContainer.create()
     win.document.body.innerHTML = await container.renderToString(await load() as never, {
-      props: { model, symbol, version: 'latest' }, request: new Request('https://libtmux.org/en/'),
+      props: { model, symbol, version: 'latest' }, request: new Request('https://libtmux.org/'),
     })
     return { symbol, document: win.document, members: symbolsForProduct(model, symbol.product as 'mcp').filter((entry) => entry.parent === id) }
   }
@@ -576,7 +576,7 @@ describe('the type names a Variants table repeats', () => {
     const dir = mkdtempSync(join(tmpdir(), 'type-links-'))
     try {
       for (const [slug, html] of Object.entries(pages)) {
-        const page = join(dir, 'rs', 'latest', 'reference', slug)
+        const page = join(dir, 'rs', 'reference', slug)
         mkdirSync(page, { recursive: true })
         writeFileSync(join(page, 'index.html'), `<html><body>${html}</body></html>`)
       }

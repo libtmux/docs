@@ -9,7 +9,7 @@ afterEach(async () => { for (const win of windows.splice(0)) await win.happyDOM.
 /** A window whose system prefers dark, with the reader's saved choice in storage. */
 async function themed(saved: string) {
   const [{ Window }, { default: ts }] = await Promise.all([import('happy-dom'), import('typescript')])
-  const win = new Window({ url: 'https://libtmux.org/en/go/latest/reference/tmux-server-sessions/' })
+  const win = new Window({ url: 'https://libtmux.org/go/reference/tmux-server-sessions/' })
   windows.push(win)
   Object.defineProperty(win, 'matchMedia', {
     value: (query: string) => ({ matches: query.includes('dark'), media: query, addEventListener() {}, removeEventListener() {} }),

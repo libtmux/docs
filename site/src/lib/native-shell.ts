@@ -1,5 +1,4 @@
 import { readFileSync } from 'node:fs'
-import type { Locale } from '../i18n/locales'
 import type { PageSource } from './markdown-twins'
 import type { ApiTreeJson } from './api-search'
 import type { SidebarNode } from './api-sidebar'
@@ -9,7 +8,7 @@ export interface NativePageContext {
   /** Path below this native artifact's /api/ mount. */
   path: string
   url: string
-  /** Page path below the locale root, for the shared locale control. */
+  /** Page path below the published root. */
   sourcePath: string
   source?: PageSource & { sha256: string }
   markdownHref?: string
@@ -91,7 +90,6 @@ export interface NativeShellContext {
   schema: 1
   port: string
   version: string
-  locale: Locale
   root: string
   base: string
   source: { repository: string; sha: string }

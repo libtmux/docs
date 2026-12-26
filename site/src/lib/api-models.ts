@@ -1,7 +1,3 @@
-import perlModel from '../data/api/perl.json'
-import perlNav from '../data/api/perl.nav.json'
-import rakuModel from '../data/api/raku.json'
-import rakuNav from '../data/api/raku.nav.json'
 import { CONCEPTS, conceptTarget, conceptsFor, isMemberOwner, OWNER_KINDS, parameterId, parentInventory, sourceUrl, SymbolIndex, type ApiModel, type Concept, type ApiModelBase, type ApiSymbol, type InventoryEntry } from '@libtmux/api-model/reference'
 import mentionIndex from '../data/mentions.json'
 import domInv from '../data/inventories/dom.entries.json'
@@ -9,60 +5,22 @@ import jdkInv from '../data/inventories/jdk.entries.json'
 import pythonInv from '../data/inventories/python.entries.json'
 import juliaInv from '../data/inventories/julia.entries.json'
 import dependencyInv from '../data/inventories/dependencies.entries.json'
-import registryData from '../data/registry.json'
-import { PORT_BY_SLUG, referenceUrl, type DocProduct, type RegistryData } from './ports'
-import { buildTarget, defaultVersionFor, registryVersion } from './versions'
+import { PORT_BY_SLUG, referenceUrl, type DocProduct } from './ports'
+import { linkedVersionFor } from './versions'
 import { mcpToolSymbols } from './mcp-catalog'
 import { nativeKind } from './api-labels'
 import { apiDocLinkRewriter } from './port-documentation'
-import powershellNav from '../data/api/powershell.nav.json'
-import juliaNav from '../data/api/julia.nav.json'
-import elixirNav from '../data/api/elixir.nav.json'
-import leanNav from '../data/api/lean.nav.json'
-import leanModel from '../data/api/lean.json'
-import haskellNav from '../data/api/haskell.nav.json'
-import lispNav from '../data/api/lisp.nav.json'
-import powershellModel from '../data/api/powershell.json'
-import juliaModel from '../data/api/julia.json'
-import elixirModel from '../data/api/elixir.json'
-import haskellModel from '../data/api/haskell.json'
-import lispModel from '../data/api/lisp.json'
-import erlangModel from '../data/api/erlang.json'
-import erlangNav from '../data/api/erlang.nav.json'
-import cxxNav from '../data/api/cxx.nav.json'
-import csharpNav from '../data/api/csharp.nav.json'
-import goNav from '../data/api/go.nav.json'
-import javaNav from '../data/api/java.nav.json'
-import pyNav from '../data/api/py.nav.json'
-import rubyNav from '../data/api/ruby.nav.json'
-import luaNav from '../data/api/lua.nav.json'
-import rsNav from '../data/api/rs.nav.json'
-import swiftNav from '../data/api/swift.nav.json'
-import tsNav from '../data/api/ts.nav.json'
-import cxxModel from '../data/api/cxx.json'
-import csharpModel from '../data/api/csharp.json'
-import goModel from '../data/api/go.json'
-import leanBehavior from '../data/api/lean.behavior.json'
-import goBehavior from '../data/api/go.behavior.json'
-import rsBehavior from '../data/api/rs.behavior.json'
 import { attachBehavior, type BehaviorSidecar } from './api-behavior'
-import javaModel from '../data/api/java.json'
-import pyModel from '../data/api/py.json'
-import rubyModel from '../data/api/ruby.json'
-import luaModel from '../data/api/lua.json'
-import rsModel from '../data/api/rs.json'
-import swiftModel from '../data/api/swift.json'
-import tsModel from '../data/api/ts.json'
-import kotlinModel from '../data/api/kotlin.json'
-import scalaModel from '../data/api/scala.json'
-import ocamlModel from '../data/api/ocaml.json'
-import ocamlNav from '../data/api/ocaml.nav.json'
-import fsharpModel from '../data/api/fsharp.json'
-import kotlinNav from '../data/api/kotlin.nav.json'
-import scalaNav from '../data/api/scala.nav.json'
-import fsharpNav from '../data/api/fsharp.nav.json'
-import clojureModel from '../data/api/clojure.json'
-import clojureNav from '../data/api/clojure.nav.json'
+
+const PORT_ORDER = 'perl raku erlang powershell julia elixir lean haskell lisp py ruby lua ts rs go java csharp cxx swift kotlin scala ocaml fsharp clojure'.split(' ')
+
+/** Every port's file of one kind, in the ports' own order. A port whose documentation is absent simply has none. */
+function portData<T>(files: Record<string, unknown>, suffix: string): Record<string, T> {
+  return Object.fromEntries(PORT_ORDER.flatMap((slug) => {
+    const value = files[`../data/api/${slug}${suffix}`]
+    return value ? [[slug, value as T]] : []
+  }))
+}
 
 /**
  * The extracted models, in one module rather than in the route.
@@ -73,37 +31,12 @@ import clojureNav from '../data/api/clojure.nav.json'
  * "MODELS is not defined" during static generation, long after type-checking
  * passed. Imports are visible to both.
  */
-export const API_MODELS: Record<string, ApiModel> = {
-  perl: perlModel as unknown as ApiModel,
-  raku: rakuModel as unknown as ApiModel,
-  erlang: erlangModel as unknown as ApiModel,
-  powershell: powershellModel as unknown as ApiModel,
-  julia: juliaModel as unknown as ApiModel,
-  elixir: elixirModel as unknown as ApiModel,
-  lean: leanModel as unknown as ApiModel,
-  haskell: haskellModel as unknown as ApiModel,
-  lisp: lispModel as unknown as ApiModel,
-  py: pyModel as unknown as ApiModel,
-  ruby: rubyModel as unknown as ApiModel,
-  lua: luaModel as unknown as ApiModel,
-  ts: tsModel as unknown as ApiModel,
-  rs: rsModel as unknown as ApiModel,
-  go: goModel as unknown as ApiModel,
-  java: javaModel as unknown as ApiModel,
-  csharp: csharpModel as unknown as ApiModel,
-  cxx: cxxModel as unknown as ApiModel,
-  swift: swiftModel as unknown as ApiModel,
-  kotlin: kotlinModel as unknown as ApiModel,
-  scala: scalaModel as unknown as ApiModel,
-  ocaml: ocamlModel as unknown as ApiModel,
-  fsharp: fsharpModel as unknown as ApiModel,
-  clojure: clojureModel as unknown as ApiModel,
+export const API_MODELS: Record<string, ApiModel> = portData<ApiModel>(import.meta.glob('../data/api/*.json', { eager: true, import: 'default' }), '.json')
+for (const [slug, behavior] of Object.entries(portData<BehaviorSidecar>(import.meta.glob('../data/api/*.behavior.json', { eager: true, import: 'default' }), '.behavior.json'))) {
+  attachBehavior(API_MODELS[slug]!, behavior)
 }
 
 // Doc-comment facts for the ports whose comments state completion, ownership and errors.
-attachBehavior(API_MODELS.lean, leanBehavior as unknown as BehaviorSidecar)
-attachBehavior(API_MODELS.go, goBehavior as unknown as BehaviorSidecar)
-attachBehavior(API_MODELS.rs, rsBehavior as unknown as BehaviorSidecar)
 
 /** One entry in a curated sidebar bucket, carrying just enough to link it. */
 export interface NavEntry {
@@ -151,32 +84,7 @@ export interface PortNavData {
  * `scripts/check-nav.mjs` lints these same files, so what the lint checks and
  * what a page renders cannot disagree.
  */
-export const API_NAV: Record<string, PortNavData> = {
-  perl: perlNav as unknown as PortNavData,
-  raku: rakuNav as unknown as PortNavData,
-  erlang: erlangNav as unknown as PortNavData,
-  powershell: powershellNav as unknown as PortNavData,
-  julia: juliaNav as unknown as PortNavData,
-  elixir: elixirNav as unknown as PortNavData,
-  lean: leanNav as unknown as PortNavData,
-  haskell: haskellNav as unknown as PortNavData,
-  lisp: lispNav as unknown as PortNavData,
-  py: pyNav as unknown as PortNavData,
-  ruby: rubyNav as unknown as PortNavData,
-  lua: luaNav as unknown as PortNavData,
-  ts: tsNav as unknown as PortNavData,
-  rs: rsNav as unknown as PortNavData,
-  go: goNav as unknown as PortNavData,
-  java: javaNav as unknown as PortNavData,
-  csharp: csharpNav as unknown as PortNavData,
-  cxx: cxxNav as unknown as PortNavData,
-  swift: swiftNav as unknown as PortNavData,
-  kotlin: kotlinNav as unknown as PortNavData,
-  scala: scalaNav as unknown as PortNavData,
-  ocaml: ocamlNav as unknown as PortNavData,
-  fsharp: fsharpNav as unknown as PortNavData,
-  clojure: clojureNav as unknown as PortNavData,
-}
+export const API_NAV: Record<string, PortNavData> = portData<PortNavData>(import.meta.glob('../data/api/*.nav.json', { eager: true, import: 'default' }), '.nav.json')
 
 export { isMemberOwner, OWNER_KINDS } from '@libtmux/api-model/reference'
 
@@ -329,7 +237,17 @@ const entriesOf = (inv: InventorySidecar): InventoryEntry[] =>
     dispname: '-',
   }))
 
-/** Parent APIs used by a facade, at the parent's published default version. */
+/**
+ * The models ports were built on, each published by the port that uses it. A dependency's own latest model moves on
+ * without its consumers, so it cannot stand in for the release a consumer ships.
+ */
+const DEPENDENCY_MODELS = Object.fromEntries(Object.entries(import.meta.glob<ApiModel>('../data/api-dependencies/*.json', { eager: true, import: 'default' }))
+  .map(([file, model]) => [file.slice(file.lastIndexOf('/') + 1, -'.json'.length), model]))
+
+export const dependencyModel = (port: string, dependency: string): ApiModel | undefined =>
+  DEPENDENCY_MODELS[`${port}.${dependency}`] ?? API_MODELS[dependency]
+
+/** Parent APIs used by a facade, at the parent's published address. */
 export function parentApiInventory(port: string): InventoryEntry[] {
   const parent = PORT_BY_SLUG[port]?.parentLibrary
   return parent ? parentInventory(API_MODELS[parent.slug],
@@ -354,15 +272,8 @@ export function createApiIndex(model: ApiModelBase & { port?: string; language?:
     index.addInventory('', parentInventory(API_MODELS[dependency],
       (symbol) => referenceHref(dependency, symbol.publicId ?? symbol.id)!), [model.port!], `libtmux ${PORT_NAME[dependency]}`)
   }
-  const build = buildTarget(process.env)
-  const tagged = (model.port ? PORT_BY_SLUG[model.port] : undefined) ?? { tagGrammar: 'semver' as const }
   index.addMcpTools(mcpToolSymbols(model.port ?? '', model.symbols).map((symbol) => symbol.id))
-  index.addCargoFeatures(model.sources ?? [], (source) => {
-    // What the generated registry state says its package carries; a crate it lists no package for has nothing to match.
-    const entry = (registryData as RegistryData).ports[model.port ?? '']
-    const own = entry?.packages?.[source.package] ?? (source.product === 'core' ? entry : undefined)
-    return registryVersion(build, source.version, [own?.version, own?.release].filter((version): version is string => Boolean(version)), tagged)
-  })
+  index.addCargoFeatures(model.sources ?? [], () => 'latest')
   const sourceFiles = new Map<string, Map<string, string>>()
   for (const symbol of model.symbols) {
     const file = symbol.source.file
@@ -462,9 +373,9 @@ export function referenceTarget(port: string, publicId: string, version?: string
   if (!target) return undefined
   // The version is the target port's own default unless a caller is rendering
   // that port and knows better: this is called from ApiEntry, which renders
-  // inside shared prose and so runs in builds of every port and locale.
+  // inside shared prose and so runs in builds of every port.
   const product = (symbol.product ?? 'core') === 'core' || symbol.apiScope === 'internal' ? 'core' : symbol.product
-  const href = `${referenceUrl(target, version ?? defaultVersionFor(port), product as DocProduct | 'core')}${symbol.slug ?? pageSlug(symbol.publicId ?? symbol.id)}/`
+  const href = `${referenceUrl(target, version ?? linkedVersionFor(port), product as DocProduct | 'core')}${symbol.slug ?? pageSlug(symbol.publicId ?? symbol.id)}/`
   return { symbol, href }
 }
 

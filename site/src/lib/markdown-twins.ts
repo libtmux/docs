@@ -7,7 +7,7 @@
  */
 import type { ApiModel, ApiSymbol, SourceApiModel } from '@libtmux/api-model'
 import { z } from 'astro/zod'
-import { CONTRIBUTE_BRANCH, CONTRIBUTE_REPO } from '../i18n/contribute.ts'
+import { CONTRIBUTE_BRANCH, CONTRIBUTE_REPO } from './edit-links.ts'
 
 const repositoryFile = z.object({ repo: z.string(), path: z.string() })
 

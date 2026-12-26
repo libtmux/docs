@@ -81,7 +81,7 @@ describe('equivalence is never inferred from spelling', () => {
 
 describe('the header picker', () => {
   it('links exactly the mapped rows of the table and no absent or unmapped port', () => {
-    const links = pagePortLinks({ pagePath: 'reference/tmux-pane-capture', portSlug: 'go', version: 'latest', defaults: {}, docs: [] })
+    const links = pagePortLinks({ pagePath: 'reference/tmux-pane-capture', portSlug: 'go', version: 'latest', docs: [] })
     const linked = links.filter((entry) => entry.links.length).map((entry) => entry.port).sort()
     const g = group('go', capture, CONCEPTS['capture-pane'].label)
     expect(linked).toEqual(g.rows.filter((row) => row.status === 'mapped').map((row) => row.port).sort())
@@ -89,7 +89,7 @@ describe('the header picker', () => {
   })
 
   it('carries each linked row\'s differences from the table, and none where the table records none', () => {
-    const links = pagePortLinks({ pagePath: 'reference/tmux-pane-capture', portSlug: 'go', version: 'latest', defaults: {}, docs: [] })
+    const links = pagePortLinks({ pagePath: 'reference/tmux-pane-capture', portSlug: 'go', version: 'latest', docs: [] })
     const g = group('go', capture, CONCEPTS['capture-pane'].label)
     for (const row of g.rows.filter((entry) => !entry.current)) {
       const [link, ...others] = links.find((entry) => entry.port === row.port)!.links
@@ -117,7 +117,7 @@ describe('the rendered table', () => {
     const win = new Window()
     windows.push(win)
     win.document.body.innerHTML = withoutScope(await container.renderToString(template as never, {
-      request: new Request('https://libtmux.org/en/go/latest/reference/tmux-pane-capture/'), props: { groups, port, id: 'api-other-ports' },
+      request: new Request('https://libtmux.org/go/reference/tmux-pane-capture/'), props: { groups, port, id: 'api-other-ports' },
     }))
     return win.document
   }
@@ -136,7 +136,7 @@ describe('the rendered table', () => {
     // A mapped port with nothing recorded says so, in words.
     expect(document.querySelector('tr[data-port="ts"]')!.textContent).toContain('None recorded in the model')
     const lean = document.querySelector('tr[data-port="lean"]')!
-    expect(lean.querySelector('td a')!.getAttribute('href')).toContain('/lean/latest/reference/tmux-connection-capturetext/')
+    expect(lean.querySelector('td a')!.getAttribute('href')).toContain('/lean/reference/tmux-connection-capturetext/')
     expect(document.querySelector('.api-collection__count')!.textContent).toBe('18 other ports mapped')
   })
 

@@ -1,5 +1,4 @@
 ---
-import { ALL_TRANSLATED } from '../../i18n/resolve'
 import BaseLayout from '../../layouts/BaseLayout.astro'
 import PageToolbar from '../../components/PageToolbar.astro'
 import { withRoot } from '../../lib/site-root'
@@ -13,7 +12,6 @@ const breadcrumbs = [{ name: 'libtmux', url: withRoot('/') }, { name: 'Support a
   title="Support and release stages"
   breadcrumbs={breadcrumbs}
   description="What the concept badge and the release stages on libtmux.org mean, and how to report a failing example."
-  localeStatuses={ALL_TRANSLATED}
 >
   <main class="meta-page" id="content" tabindex="-1">
     <PageToolbar breadcrumbs={breadcrumbs} />

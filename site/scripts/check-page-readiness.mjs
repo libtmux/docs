@@ -44,8 +44,6 @@ async function observeAppearance(context) {
             }),
             mask: icon ? getComputedStyle(icon, '::after').maskImage : null,
             underline: dotted ? getComputedStyle(dotted).textDecorationStyle : null,
-            versions: document.querySelector('[data-select="version"]')?.options.length ?? 0,
-            versionVisible: Boolean(document.querySelector('[data-version-control]:not([hidden])')),
           }
         }
       }
@@ -90,7 +88,7 @@ export async function checkWebAnalytics(browser, base) {
       const incoming = kind === 'beacon' ? page.waitForRequest('https://static.cloudflareinsights.com/**')
         : kind === 'policy' ? page.waitForRequest('**/_shell/web-analytics.json')
         : page.waitForResponse((response) => new URL(response.url()).pathname.endsWith('/_shell/web-analytics.json'))
-      await Promise.all([incoming, page.goto(`${base}/swift/latest/mcp/reference/jsonvalue-(_-_-)-sduv/`, {
+      await Promise.all([incoming, page.goto(`${base}/swift/mcp/reference/jsonvalue-(_-_-)-sduv/`, {
         waitUntil: 'load', timeout: process.env.CI ? 20000 : 10000,
       })])
       await page.waitForFunction(() => document.documentElement.dataset.pageReadiness === 'ready')
@@ -187,8 +185,7 @@ export async function checkWebAnalyticsTransitions(browser, base) {
 export async function checkRequiredAppearance(browser, base) {
   for (const [kind, path, width] of [
     ['font', '/', 390],
-    ['module', '/java/latest/reference/io-github-libtmux-buffers-buffers-delete/', 1280],
-    ['effect', '/prompts/?port=ts', 390],
+    ['module', '/java/reference/io-github-libtmux-buffers-buffers-delete/', 1280],
   ]) {
     const context = await newCheckContext(browser, base, { viewport: { width, height: 900 }, reducedMotion: 'reduce' })
     await observeAppearance(context)
@@ -214,22 +211,11 @@ export async function checkRequiredAppearance(browser, base) {
         module = new URL(attributes.match(/src="([^"]+)"/)[1], base).href
       }
       const required = (request) => kind === 'font' ? request.resourceType() === 'font'
-          : kind === 'effect' ? new URL(request.url()).pathname.endsWith('/versions.json')
           : request.url() === module
       const incoming = page.waitForRequest(required)
       await page.route('**/*', async (route) => {
         if (new URL(route.request().url()).origin !== new URL(base).origin) return route.fallback()
         if (required(route.request())) { requested = true; await hold }
-        if (kind === 'effect' && required(route.request())) {
-          // Exercise insertion even when a new preview's actual manifest has
-          // only one published version for the selected port.
-          const entries = [
-            { slug: 'v0.46.2', label: 'v0.46.2', supported: true },
-            { slug: 'latest', label: 'latest', supported: true },
-          ]
-          await route.fulfill({ json: { schema: 1, ports: { py: entries, ts: entries } } })
-          return
-        }
         await route.fallback()
       })
       await page.goto(`${base}${path}`, { waitUntil: 'commit' })
@@ -271,7 +257,6 @@ export async function checkRequiredAppearance(browser, base) {
       assert(result.first.fonts, `${kind}: selected fonts succeeded before reveal`)
       assert.match(result.first.mask, /^url\("?data:image\/svg\+xml,/, `${kind}: the external icon draws at first reveal`)
       if (kind === 'module') assert.equal(result.first.underline, 'dotted', 'Reference underlines are present at first reveal')
-      if (kind === 'effect') assert(result.first.versions > 1 && result.first.versionVisible, 'Visible version options finished before reveal')
       assert.deepEqual(result.positions[1], result.positions[0], `${kind}: text stays in place after reveal`)
       assert.equal(result.shifts, 0, `${kind}: no post-reveal layout shift`)
       assert.deepEqual(errors, [], `${kind}: no runtime errors`)
@@ -387,7 +372,7 @@ const BADGE_GAP = { min: .21, max: .29 }
  * and centres one on the whole row when a long name wraps, so only the
  * decorations are measured here; the badge-centring check owns the geometry.
  */
-const SIDEBAR_PAGE = '/py/v0.46.2/workspace/reference/tmuxp-workspace-builder-classicworkspacebuilder-build/'
+const SIDEBAR_PAGE = '/py/workspace/reference/tmuxp-workspace-builder-classicworkspacebuilder-build/'
 const SIDEBAR_BADGE_LINKS = [
   { label: 'sidebar member link', path: SIDEBAR_PAGE, badges: 'a.api-nav__leaf > .api-nav__kind', gap: false, centre: false },
   { label: 'sidebar type row', path: SIDEBAR_PAGE, badges: 'div.api-nav__row > .api-nav__kind', gap: false, centre: false },
@@ -400,23 +385,23 @@ const SIDEBAR_BADGE_LINKS = [
  */
 /** An equivalent in another port, in the In other ports table of a symbol's page. */
 const EQUIVALENT_BADGE_LINK = {
-  label: 'API equivalent', path: '/py/v0.46.2/workspace/reference/tmuxp-workspace-builder-classicworkspacebuilder-build/',
+  label: 'API equivalent', path: '/py/workspace/reference/tmuxp-workspace-builder-classicworkspacebuilder-build/',
   badges: 'section:has(> #api-other-ports) .api-eq-table .api-elsewhere-value a > .api-nav__kind', gap: false, sample: true,
 }
 const BADGE_LINKS = [
-  { label: 'prose link', path: '/rs/latest/concepts/server-session-window-pane/', badges: 'p a > .api-link-kind', line: true, fixtures: true, sample: true },
-  { label: 'guide prose link', path: '/py/v0.46.2/guides/attaching-to-tmux/', badges: 'p a > .api-link-kind', line: true, sample: true },
-  { label: 'MCP prose link', path: '/py/v0.46.2/mcp/tools/capture_pane/', badges: 'p a > .api-link-kind', line: true },
-  { label: 'MCP index card', path: '/py/v0.46.2/mcp/tools/', badges: '.api-index-card a > .api-nav__kind', gap: false, centre: false, sample: true },
-  { label: 'MCP catalog heading', path: '/py/v0.46.2/mcp/tools/', badges: 'h2 a > .api-nav__kind', gap: false, centre: false },
+  { label: 'prose link', path: '/rs/concepts/server-session-window-pane/', badges: 'p a > .api-link-kind', line: true, fixtures: true, sample: true },
+  { label: 'guide prose link', path: '/py/guides/attaching-to-tmux/', badges: 'p a > .api-link-kind', line: true, sample: true },
+  { label: 'MCP prose link', path: '/py/mcp/tools/capture_pane/', badges: 'p a > .api-link-kind', line: true },
+  { label: 'MCP index card', path: '/py/mcp/tools/', badges: '.api-index-card a > .api-nav__kind', gap: false, centre: false, sample: true },
+  { label: 'MCP catalog heading', path: '/py/mcp/tools/', badges: 'h2 a > .api-nav__kind', gap: false, centre: false },
   EQUIVALENT_BADGE_LINK,
   ...SIDEBAR_BADGE_LINKS,
   // The MCP tree draws no marks under a group of one kind, so its leaf marks are measured on an API tree.
-  { label: 'navigation tree link', path: '/java/latest/reference/io-github-libtmux-server-server/', badges: 'a.api-nav__leaf > .api-nav__kind', gap: false },
-  { label: 'navigation tree row', path: '/java/latest/reference/io-github-libtmux-server-server/', badges: 'div.api-nav__row > .api-nav__kind', gap: false },
-  { label: 'related type card', path: '/java/latest/reference/io-github-libtmux-server-server/', badges: '.api-related-card a > .api-nav__kind' },
-  { label: 'command related API', path: '/powershell/latest/reference/libtmux-enter-tmuxsession/', badges: '.api-command-related a > .api-nav__kind', gap: false },
-  { label: 'navigation search result', path: '/lua/latest/reference/libtmux-server/', badges: '[data-api-search-results] a strong > .api-nav__kind', gap: false,
+  { label: 'navigation tree link', path: '/java/reference/io-github-libtmux-server-server/', badges: 'a.api-nav__leaf > .api-nav__kind', gap: false },
+  { label: 'navigation tree row', path: '/java/reference/io-github-libtmux-server-server/', badges: 'div.api-nav__row > .api-nav__kind', gap: false },
+  { label: 'related type card', path: '/java/reference/io-github-libtmux-server-server/', badges: '.api-related-card a > .api-nav__kind' },
+  { label: 'command related API', path: '/powershell/reference/libtmux-enter-tmuxsession/', badges: '.api-command-related a > .api-nav__kind', gap: false },
+  { label: 'navigation search result', path: '/lua/reference/libtmux-server/', badges: '[data-api-search-results] a strong > .api-nav__kind', gap: false,
     prepare: async (page) => {
       await page.getByRole('searchbox', { name: 'Find a type or member' }).fill('Server')
       await page.locator('[data-api-search-results] a').first().waitFor()
@@ -594,7 +579,7 @@ export async function checkKindBadgeLinks(browser, base, { sample = false, entri
  */
 export async function checkKindBadgeLinksFail(browser, base) {
   for (const entry of [...SIDEBAR_BADGE_LINKS, EQUIVALENT_BADGE_LINK]) {
-    await assert.rejects(checkKindBadgeLinks(browser, base, { entries: [{ ...entry, path: '/py/v0.46.2/workspace/guides/' }] }),
+    await assert.rejects(checkKindBadgeLinks(browser, base, { entries: [{ ...entry, path: '/py/workspace/guides/' }] }),
       new RegExp(`no ${entry.label} badge to measure`))
   }
   console.log(`Kind badges: a sidebar without badged rows fails each of its ${SIDEBAR_BADGE_LINKS.length + 1} selectors PASS`)
@@ -602,10 +587,10 @@ export async function checkKindBadgeLinksFail(browser, base) {
 
 /** Overview pages with cards, then a prose page whose inline preview links must keep their line. */
 const BLOCK_LINK_PAGES = [
-  { path: '/ts/latest/workspace/', sample: true },
-  { path: '/rs/latest/', sample: true },
-  { path: '/go/latest/mcp/guides/', sample: true },
-  { path: '/rs/latest/concepts/server-session-window-pane/', inline: true, sample: true },
+  { path: '/ts/workspace/', sample: true },
+  { path: '/rs/', sample: true },
+  { path: '/go/mcp/guides/', sample: true },
+  { path: '/rs/concepts/server-session-window-pane/', inline: true, sample: true },
 ]
 
 /** Link elements whose own text decoration is dotted, with why each is not an inline text run. */
@@ -676,74 +661,22 @@ export async function checkBlockLinksUndecorated(browser, base, { sample = false
 }
 
 /**
- * The port and version a link's destination is a core reference of, if it is one.
- *
- * A port's core reference is a tree of its own, built for one version of the port. `ports`, `segment` (the part of the path
- * that makes a page a core reference) and `root` are the site's own: `PORTS`, `referenceSegment` and the mount of the build.
- *
- * @param {string} pathname the path of the link, root included
- * @param {{ root: string, ports: readonly { slug: string, versionedDocs: boolean }[], segment: string }} build
- */
-function coreReference(pathname, { root, ports, segment }) {
-  const rest = pathname.startsWith(`${root}/`) ? pathname.slice(root.length + 1) : pathname.replace(/^\//, '')
-  const parts = rest.split('/')
-  const port = ports.find((entry) => entry.slug === parts[0])
-  if (!port) return undefined
-  const at = port.versionedDocs ? 2 : 1
-  if (parts.slice(at, at + segment.split('/').length).join('/') !== segment) return undefined
-  return { port, version: port.versionedDocs ? parts[1] : undefined }
-}
-
-/**
- * Whether the build under test contains the destination of a link, as far as a preview payload is concerned.
- *
- * The build under test serves one version of each port's core reference: `version`, the one its own target names. A link
- * to another version of a port's reference leaves for a tree this build does not contain, such as the Python reference that
- * the other ports' pages link to at its default version. That tree exists in the assembly, where the port's own shell build
- * renders it at `/<slug>/<version>/reference/` with its payloads; `reference-previews.test.ts` checks them there.
- * Everything else is served at whatever version a link names: tmux's pages, a product's pages, the glossary.
- *
- * @param {string} pathname the path of the link, root included
- * @param {{ root: string, ports: readonly { slug: string, versionedDocs: boolean }[], version: string, segment: string }} build
- */
-export function servedByBuild(pathname, build) {
-  const target = coreReference(pathname, build)
-  return !target || target.version === undefined || target.version === build.version
-}
-
-/**
- * Whether a destination is a core reference of a port whose publisher owns its version tree (`publishesOwnTree`), at a
- * version this build does not serve: the one kind of destination the check leaves out, so that what it leaves out is
- * bounded by what the site says and not by what the check finds convenient.
- *
- * @param {string} pathname the path of the link, root included
- * @param {{ root: string, ports: readonly { slug: string, versionedDocs: boolean, publishesOwnTree?: boolean }[], version: string, segment: string }} build
- */
-export function ownTreeElsewhere(pathname, build) {
-  const target = coreReference(pathname, build)
-  return Boolean(target?.port.publishesOwnTree) && target?.version !== undefined && target.version !== build.version
-}
-
-/**
- * The links of `hrefs` that the build serves and that have no payload, and the ones it does not serve, which are not asked.
+ * The links of `hrefs` that have no payload.
  * A payload is at the path of the page with `.preview.json`, as the preview policy computes it.
  */
-export async function payloadGaps(request, origin, hrefs, served) {
+export async function payloadGaps(request, origin, hrefs) {
   const missing = []
-  const skipped = []
   for (const href of hrefs) {
-    if (served && !served(href)) { skipped.push(href); continue }
     const response = await request.get(`${origin}${href.slice(0, -1)}.preview.json`)
     if (!response.ok()) missing.push(`${href} answers ${response.status()}`)
   }
-  return { missing, skipped }
+  return missing
 }
 
 /**
  * A link marked for a preview card has a card to show. A C function a method links to carried `data-link-preview` and
  * opened nothing, because no preview payload was served at its address. Hovering the link is what asks for the card,
- * so hover it and read the card, then ask the same of every marked link on the pages whose destination the build
- * serves (`served`, from `servedByBuild`; without it every destination is asked), and of one that has no payload.
+ * so hover it and read the card, then ask the same of every marked link on the pages, and of one that has no payload.
  */
 /** The method page's C function link, with the marker that opts it into the card. */
 async function functionLinkMarked(page) {
@@ -769,7 +702,7 @@ export async function checkTmuxReferencePreviewsFail(browser, base) {
     await assert.rejects(functionLinkMarked(page), /no C function link marked for a preview/)
     await page.evaluate(() => document.querySelector('#api-tmux-command')?.closest('section')?.remove())
     await assert.rejects(functionLinkMarked(page), /no C function link marked for a preview/)
-    await page.goto(`${base}/py/v0.46.2/workspace/guides/`, { waitUntil: 'load' })
+    await page.goto(`${base}/py/workspace/guides/`, { waitUntil: 'load' })
     await assert.rejects(functionLinkMarked(page), /no C function link marked for a preview/)
     console.log('Reference previews: a page without the marked C function link fails the check PASS')
   } finally {
@@ -779,15 +712,14 @@ export async function checkTmuxReferencePreviewsFail(browser, base) {
 
 /** The C function a method's tmux command line names, in the tmux command section of its page. */
 const TMUX_FUNCTION_LINK = 'section.api-tmux-section:has(> #api-tmux-command) .tmux-send a[data-link-preview]'
-const TMUX_METHOD_PAGE = '/cxx/latest/reference/libtmux-server-panes/'
+const TMUX_METHOD_PAGE = '/cxx/reference/libtmux-server-panes/'
 
-export async function checkTmuxReferencePreviews(browser, base, { served: build } = {}) {
+export async function checkTmuxReferencePreviews(browser, base) {
   const context = await newCheckContext(browser, base, { reducedMotion: 'reduce', viewport: { width: 1440, height: 1000 } })
   const page = await context.newPage()
   page.setDefaultTimeout(process.env.CI ? 20000 : 10000)
   const opened = () => page.evaluate(() => document.getElementById('reference-link-preview')?.matches(':popover-open') ?? false)
   const origin = new URL(base).origin
-  const served = build ? (href) => servedByBuild(href, build) : undefined
   try {
     await page.goto(`${base}${TMUX_METHOD_PAGE}`, { waitUntil: 'load' })
     await page.waitForFunction(() => document.documentElement.dataset.pageReadiness === 'ready')
@@ -798,55 +730,38 @@ export async function checkTmuxReferencePreviews(browser, base, { served: build 
     assert.equal(await page.locator('#reference-link-preview [data-preview-title]').textContent(), 'cmd_list_panes_server')
     assert.match(await page.locator('#reference-link-preview [data-preview-signature]').textContent(), /^static void cmd_list_panes_server\(struct cmd \*, struct cmdq_item \*\)$/)
     assert.match(await page.locator('#reference-link-preview [data-preview-open]').getAttribute('href'), /\/tmux\/latest\/reference\/c-function-cmd-list-panes-c-cmd_list_panes_server\/$/)
-    // Every link a page marks for a card, whose destination the build serves, has a payload at the address the card asks for.
+    // Every link a page marks for a card has a payload at the address the card asks for.
     const missing = []
-    const skipped = new Set()
-    const questioned = new Set()
     let asked = 0
-    for (const path of ['/cxx/latest/reference/libtmux-server-panes/', '/tmux/latest/manual/list-panes/', '/tmux/latest/reference/c-function-cmd-list-panes-c-cmd_list_panes_server/', '/tmux/latest/reference/c-struct-window_pane/']) {
+    for (const path of ['/cxx/reference/libtmux-server-panes/', '/tmux/latest/manual/list-panes/', '/tmux/latest/reference/c-function-cmd-list-panes-c-cmd_list_panes_server/', '/tmux/latest/reference/c-struct-window_pane/']) {
       await page.goto(`${base}${path}`, { waitUntil: 'load' })
       await page.waitForFunction(() => document.documentElement.dataset.pageReadiness === 'ready')
       const hrefs = await page.evaluate(() => [...new Set([...document.querySelectorAll('a[data-link-preview]')].map((anchor) => new URL(anchor.href).pathname))])
-      const gaps = await payloadGaps(page.request, origin, hrefs, served)
-      asked += hrefs.length - gaps.skipped.length
-      for (const href of gaps.skipped) skipped.add(href)
-      for (const href of hrefs) if (!gaps.skipped.includes(href)) questioned.add(href)
-      missing.push(...gaps.missing.map((gap) => `${path}: ${gap}`))
+      asked += hrefs.length
+      missing.push(...(await payloadGaps(page.request, origin, hrefs)).map((gap) => `${path}: ${gap}`))
     }
     assert(asked > 3, `Only ${asked} links were asked for a payload, so the pages were not measured`)
     assert.deepEqual(missing, [], `A link marked for a card that has none:\n${missing.join('\n')}`)
-    // What was left out is bounded by what the site says: only reference trees that a port's publisher owns, at versions this build does not serve.
-    if (build) {
-      assert.deepEqual([...skipped].filter((href) => !ownTreeElsewhere(href, build)), [], 'A destination was left out of the payload check that is not another version of a port tree')
-      assert.deepEqual([...questioned].filter((href) => ownTreeElsewhere(href, build)), [], 'A destination in another version of a port tree was asked for a payload')
-    }
-    // The controls. A payload missing on a destination the build serves is reported, and a destination it does not serve is
-    // left out and not reported, so the sweep cannot go green by skipping what it should have asked.
-    if (served) {
-      const kept = `${build.root}/${build.ports[0].slug}/${build.version}/${build.segment}/no-such-declaration/`
-      const elsewhere = build.version === 'latest' ? 'v0.46.2' : 'latest'
-      const away = `${build.root}/${build.ports.find((port) => port.versionedDocs).slug}/${elsewhere}/${build.segment}/no-such-declaration/`
-      const control = await payloadGaps(page.request, origin, [kept, away], served)
-      assert.deepEqual(control.missing, [`${kept} answers 404`], 'A payload missing on a served port was not reported')
-      assert.deepEqual(control.skipped, [away], 'A destination the build does not serve was asked for a payload')
-    }
+    // The control: a missing payload is reported, so the sweep cannot go green by asking nothing.
+    const kept = `${new URL(base).pathname.replace(/\/$/, '')}/go/reference/no-such-declaration/`
+    assert.deepEqual(await payloadGaps(page.request, origin, [kept]), [`${kept} answers 404`], 'A missing payload was not reported')
     // A link marked for a card whose payload does not exist opens nothing.
     await page.goto(`${base}/tmux/latest/manual/list-panes/`, { waitUntil: 'load' })
     await page.waitForFunction(() => document.documentElement.dataset.pageReadiness === 'ready')
     await page.evaluate(() => {
       const anchor = document.createElement('a')
       anchor.id = 'no-card'
-      anchor.href = '/en/tmux/latest/reference/c-function-no-such-declaration/'
+      anchor.href = '/tmux/latest/reference/c-function-no-such-declaration/'
       anchor.textContent = 'no_such_declaration'
       document.querySelector('main').prepend(anchor)
     })
-    const absent = await page.request.get(`${origin}/en/tmux/latest/reference/c-function-no-such-declaration.preview.json`)
+    const absent = await page.request.get(`${origin}/tmux/latest/reference/c-function-no-such-declaration.preview.json`)
     assert.equal(absent.status(), 404, 'The control address answered, so the sweep cannot show a missing payload')
     // The pointer arrives as the browser delivers it, to the link itself, so a sticky header over the top of the page cannot take it.
     await page.evaluate(() => document.getElementById('no-card').dispatchEvent(new PointerEvent('pointerover', { pointerType: 'mouse', bubbles: true })))
     // Past the dwell and the request for the payload that is not there.
     await page.waitForTimeout(1200)
     assert.equal(await opened(), false, 'A link with no payload opened a card')
-    console.log(`Tmux reference previews: the C function link of a method page opens its card with its signature; ${asked} marked links on four pages each have a payload (${skipped.size} to trees this build does not serve were not asked); a payload missing on a served port is reported, and a link with none opens nothing PASS`)
+    console.log(`Tmux reference previews: the C function link of a method page opens its card with its signature; ${asked} marked links on four pages each have a payload; a missing payload is reported, and a link with none opens nothing PASS`)
   } finally { await context.close() }
 }

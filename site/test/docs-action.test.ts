@@ -1,0 +1,228 @@
+import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
+import { execFileSync, spawnSync } from 'node:child_process'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { afterEach, describe, expect, it } from 'vitest'
+import { LEAN_EXPORTER } from '../src/lib/lean-revisions'
+import { recordedCommands, recordingAws, writeSized } from './aws-uploads'
+
+const root = new URL('../..', import.meta.url).pathname
+const action = readFileSync(join(root, 'action.yml'), 'utf8')
+const COMMIT = 'c'.repeat(40)
+const directories: string[] = []
+afterEach(() => { for (const directory of directories.splice(0)) rmSync(directory, { recursive: true, force: true }) })
+function temporary(): string {
+  const directory = mkdtempSync(join(tmpdir(), 'libtmux-docs-action-'))
+  directories.push(directory)
+  return directory
+}
+
+function checkout(repository: string): { directory: string; sha: string } {
+  const directory = temporary()
+  const git = (...args: string[]) => execFileSync('git', ['-C', directory, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim()
+  git('init')
+  git('remote', 'add', 'origin', `https://github.com/${repository}`)
+  writeFileSync(join(directory, 'README.md'), 'a port')
+  git('add', '.')
+  git('-c', 'user.name=Test', '-c', 'user.email=test@example.org', 'commit', '-m', 'fixture')
+  return { directory, sha: git('rev-parse', 'HEAD') }
+}
+
+function plan(source: string, env: Record<string, string> = {}) {
+  const output = join(temporary(), 'output')
+  writeFileSync(output, '')
+  const result = spawnSync(process.execPath, [join(root, 'scripts/docs-action.mjs'), 'plan'], {
+    encoding: 'utf8', timeout: 20_000, env: {
+      PATH: process.env.PATH, GITHUB_OUTPUT: output, GITHUB_REPOSITORY: 'libtmux/libtmux-go', GITHUB_EVENT_NAME: 'push',
+      ACTION_REF: COMMIT, INPUT_PORT: 'go', INPUT_PATH: source, INPUT_PUBLISH: 'false', INPUT_SITE: 'https://libtmux.org',
+      INPUT_ROLE_ARN: '', INPUT_BUCKET: '', ...env,
+    },
+  })
+  const outputs = Object.fromEntries(readFileSync(output, 'utf8').split('\n').filter(Boolean).map((line) => line.split(/=(.*)/s).slice(0, 2)))
+  return { status: result.status, stderr: result.stderr, outputs }
+}
+const publishing = { INPUT_PUBLISH: 'true', INPUT_ROLE_ARN: 'arn:aws:iam::123456789012:role/go', INPUT_BUCKET: 'docs-test' }
+
+describe('docs action: what a run builds and where it goes', { timeout: 30_000 }, () => {
+  it('puts a port in its own folder and names the commits it was built from', () => {
+    const { directory, sha } = checkout('libtmux/libtmux-go')
+    expect(plan(directory, publishing)).toMatchObject({ status: 0, outputs: {
+      port: 'go', prefix: 'go', url: 'https://libtmux.org/go/', publish: 'true', 'source-sha': sha, 'docs-sha': COMMIT, source: directory,
+    } })
+  })
+
+  it('builds a language that lives in another port\'s repository', () => {
+    const { directory } = checkout('libtmux/libtmux-java')
+    expect(plan(directory, { INPUT_PORT: 'kotlin', GITHUB_REPOSITORY: 'libtmux/libtmux-java' }).outputs.prefix).toBe('kotlin')
+  })
+
+  it.each([
+    ['a port it does not know', { INPUT_PORT: 'cobol' }, /unknown port 'cobol'/],
+    ['a moving tag, which could change what is published', { ACTION_REF: 'v1' }, /full commit/],
+    ['a value for publish that is neither true nor false', { INPUT_PUBLISH: 'yes' }, /publish must be true or false/],
+    ['a site address with a path', { INPUT_SITE: 'https://libtmux.org/go' }, /site must be an https origin/],
+  ])('refuses %s', (_, env, message) => {
+    const { directory } = checkout('libtmux/libtmux-go')
+    const result = plan(directory, env)
+    expect(result.status).toBe(1)
+    expect(result.stderr).toMatch(message)
+    expect(result.outputs).toEqual({})
+  })
+
+  it('refuses to build one port from another port\'s checkout', () => {
+    expect(plan(checkout('libtmux/libtmux-rs').directory).stderr).toMatch(/go is built from libtmux\/libtmux-go, not libtmux\/libtmux-rs/)
+  })
+
+  it.each([
+    ['from a pull request', { ...publishing, GITHUB_EVENT_NAME: 'pull_request' }, /pull request/],
+    ['from another repository', { ...publishing, GITHUB_REPOSITORY: 'someone/libtmux-go' }, /only libtmux\/libtmux-go publishes go/],
+    ['without a role', { ...publishing, INPUT_ROLE_ARN: '' }, /needs role-arn and bucket/],
+    ['without a bucket', { ...publishing, INPUT_BUCKET: '' }, /needs role-arn and bucket/],
+  ])('refuses to publish %s', (_, env, message) => {
+    const result = plan(checkout('libtmux/libtmux-go').directory, env)
+    expect(result.status).toBe(1)
+    expect(result.stderr).toMatch(message)
+  })
+
+  it('refuses to publish files that no commit holds', () => {
+    const { directory } = checkout('libtmux/libtmux-go')
+    writeFileSync(join(directory, 'README.md'), 'edited')
+    expect(plan(directory, publishing).stderr).toMatch(/uncommitted changes/)
+    expect(plan(directory).status, 'a build that is not published may').toBe(0)
+  })
+})
+
+/** Runs `prepare` for a port's checkout, with GitHub standing in as `github` where a test gives one. */
+function prepare(port: string, source: { directory: string; sha: string }, commands: string, env: Record<string, string> = {}) {
+  const directory = temporary()
+  const result = spawnSync('bash', [join(root, 'scripts/docs-action.sh'), 'prepare'], {
+    encoding: 'utf8', timeout: 20_000, env: {
+      PATH: process.env.PATH, HOME: directory, RUNNER_TEMP: directory, OUT: join(directory, 'out'), PORT: port, PREFIX: port, SOURCE: source.directory,
+      SOURCE_SHA: source.sha, DOCS_SHA: COMMIT, SITE: 'https://libtmux.org', PREPARE: commands, ...env,
+    },
+  })
+  const read = () => JSON.parse(readFileSync(join(directory, 'build-inputs.json'), 'utf8'))
+  return { ...result, directory, read }
+}
+
+describe('docs action: preparing what a port exports', { timeout: 30_000 }, () => {
+  it('runs the port\'s own commands in its checkout, once the commit they start from is recorded', () => {
+    const source = checkout('libtmux/libtmux-swift')
+    const { status, stderr, read } = prepare('swift', source, 'mkdir symbolgraph\npwd -P > symbolgraph/where')
+    expect(status, stderr).toBe(0)
+    expect(readFileSync(join(source.directory, 'symbolgraph/where'), 'utf8').trim()).toBe(realpathSync(source.directory))
+    expect(read().sources, 'files an export writes are not edits to the source').toEqual([
+      { product: 'core', repository: 'libtmux/libtmux-swift', sha: source.sha, dirty: false },
+    ])
+  })
+
+  it('tells those commands where this repository\'s exporters are, and which commit they export', () => {
+    const source = checkout('libtmux/libtmux-erlang')
+    const { stdout, status, stderr } = prepare('erlang', source, 'ls "$LIBTMUX_DOCS/packages/api-model/scripts/export-erlang.escript"\necho "commit $LIBTMUX_DOCS_SOURCE_SHA"')
+    expect(status, stderr).toBe(0)
+    expect(stdout).toContain('export-erlang.escript')
+    expect(stdout).toContain(`commit ${source.sha}`)
+  })
+
+  it('stops at the first command that fails', () => {
+    const { status, stdout } = prepare('swift', checkout('libtmux/libtmux-swift'), 'false\necho "went on"')
+    expect(status).not.toBe(0)
+    expect(stdout).not.toContain('went on')
+  })
+
+  it('needs no commands for a port whose reference comes straight from its source', () => {
+    const { status, stderr } = prepare('go', checkout('libtmux/libtmux-go'), '')
+    expect(status, stderr).toBe(0)
+  })
+})
+
+describe('docs action: other repositories a port is built with', { timeout: 30_000 }, () => {
+  it('names the repositories this revision documents beside Python, and the exporter Lean is read with', () => {
+    const list = (port: string) => execFileSync(process.execPath, [join(root, 'scripts/docs-action.mjs'), 'companions'], {
+      encoding: 'utf8', env: { PATH: process.env.PATH, PORT: port },
+    })
+    const py = JSON.parse(readFileSync(join(root, 'site/src/data/api/py.json'), 'utf8')).sources
+    const revision = (product: string) => py.find((source: { product: string }) => source.product === product).extractedRevision
+    expect(list('py').trim().split('\n')).toEqual([
+      `LIBTMUX_DOCS_WORKSPACE_PY tmux-python/tmuxp ${revision('workspace')}`,
+      `LIBTMUX_DOCS_MCP_PY tmux-python/libtmux-mcp ${revision('mcp')}`,
+    ])
+    expect(list('lean').trim()).toBe(`LIBTMUX_DOCS_CHECKOUT_LEAN_EXPORTER libtmux/libtmux-lean ${LEAN_EXPORTER}`)
+    expect(list('go')).toBe('')
+  })
+
+  it('checks one out at the commit asked for, named after the repository it came from', () => {
+    const mirror = temporary()
+    const source = checkout('libtmux/libtmux-lean')
+    mkdirSync(join(mirror, 'libtmux'))
+    execFileSync('git', ['clone', '-q', '--bare', source.directory, join(mirror, 'libtmux/libtmux-lean')])
+    const target = join(temporary(), 'exporter')
+    const result = spawnSync('bash', [join(root, 'scripts/docs-action.sh'), 'fetch', 'libtmux/libtmux-lean', source.sha, target], {
+      encoding: 'utf8', timeout: 20_000, env: { PATH: process.env.PATH, HOME: mirror, GITHUB_SERVER_URL: `file://${mirror}` },
+    })
+    expect(result.status, result.stderr).toBe(0)
+    const git = (...args: string[]) => execFileSync('git', ['-C', target, ...args], { encoding: 'utf8' }).trim()
+    expect([git('rev-parse', 'HEAD'), git('remote', 'get-url', 'origin'), git('status', '--porcelain')])
+      .toEqual([source.sha, 'https://github.com/libtmux/libtmux-lean', ''])
+  })
+
+  it('fetches them before anything runs, and says which one it could not read', () => {
+    const { status, stderr, stdout } = prepare('lean', checkout('libtmux/libtmux-lean'), 'echo "went on"', { GITHUB_SERVER_URL: `file://${temporary()}` })
+    expect(status).not.toBe(0)
+    expect(stderr).toContain(`libtmux/libtmux-lean at ${LEAN_EXPORTER}`)
+    expect(stdout).not.toContain('went on')
+  })
+})
+
+describe('docs action: the steps', () => {
+  const steps = action.slice(action.indexOf('\n  steps:')).split(/\n    - /).slice(1)
+
+  it('pins every action it uses to a commit', () => {
+    const uses = [...action.matchAll(/^\s+(?:- )?uses: (.+)$/gm)].map((match) => match[1])
+    expect(uses.length).toBeGreaterThan(0)
+    for (const use of uses) expect(use).toMatch(/^[\w-]+\/[\w-]+@[0-9a-f]{40} # v\d/)
+  })
+
+  it('names its own lockfile by its full path, since an action is downloaded outside the job\'s workspace', () => {
+    // pnpm/setup hashes the lockfile even without a cache, and refuses a path that climbs out of the workspace.
+    const setup = steps.find((step) => step.includes('pnpm/setup'))!
+    expect(setup).toContain('cache-dependency-path: ${{ steps.action.outputs.path }}/pnpm-lock.yaml')
+  })
+
+  it('hands inputs to scripts as data, never as part of a command', () => {
+    const runs = [...action.matchAll(/^\s+run: (?:\|\n((?: {8,}[^\n]*\n|\n)*)|(.+)$)/gm)].map((match) => match[1] ?? match[2])
+    expect(runs.length).toBeGreaterThan(0)
+    for (const run of runs) expect(run).not.toContain('${{')
+  })
+
+  it('signs in to AWS only to publish, and only once the built tree has been checked', () => {
+    const at = (text: string) => steps.findIndex((step) => step.includes(text))
+    expect(at('docs-action.sh" prepare')).toBeGreaterThan(at('docs-action.mjs" plan'))
+    expect(at('docs-action.sh" build')).toBeGreaterThan(at('docs-action.sh" prepare'))
+    expect(at('configure-aws-credentials')).toBeGreaterThan(at('docs-action.sh" build'))
+    expect(at('docs-action.sh" publish')).toBeGreaterThan(at('configure-aws-credentials'))
+    for (const step of steps.slice(at('configure-aws-credentials'))) expect(step).toContain("if: steps.plan.outputs.publish == 'true'")
+    expect(readFileSync(join(root, 'scripts/docs-action.sh'), 'utf8')).toMatch(/build-site\.sh[\s\S]*docs-action\.mjs" verify/)
+  })
+})
+
+describe('docs action: publishing', { timeout: 30_000 }, () => {
+  it('writes only below the port\'s own folder, the record of the tree last', () => {
+    const directory = temporary()
+    const tree = join(directory, 'site/go')
+    for (const path of ['index.html', '_astro/app.js', 'build-provenance.json']) writeSized(join(tree, path), 1000)
+    mkdirSync(join(directory, 'summary'), { recursive: true })
+    const result = spawnSync('bash', [join(root, 'scripts/docs-action.sh'), 'publish'], {
+      cwd: directory, encoding: 'utf8', timeout: 20_000, env: recordingAws(directory, {
+        TREE: tree, PREFIX: 'go', BUCKET: 'docs-test', URL: 'https://libtmux.org/go/', RUNNER_TEMP: directory,
+        GITHUB_STEP_SUMMARY: join(directory, 'summary/page.md'), AWS_CONFIG_FILE: join(directory, 'aws-config'),
+      }),
+    })
+    expect(result.status, result.stderr).toBe(0)
+    const written = recordedCommands(directory).filter((args) => args[0] === 's3' && ['sync', 'cp'].includes(args[1])).map((args) => args.find((arg) => arg.startsWith('s3://'))!)
+    expect(written.length).toBeGreaterThan(1)
+    for (const key of written) expect(key).toMatch(/^s3:\/\/docs-test\/go\//)
+    expect(written.at(-1)).toBe('s3://docs-test/go/build-provenance.json')
+    expect(readFileSync(join(directory, 'summary/page.md'), 'utf8')).toContain('https://libtmux.org/go/')
+  })
+})

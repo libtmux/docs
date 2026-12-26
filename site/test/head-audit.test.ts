@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import {
   audit, brandOfAsset, locate, pageFindings, parseHead, RULES, setFindings, SITE_NAME, sitemapFindings, slugTitle, TITLE_BUDGET,
 } from '../scripts/audit-head-rules.mjs'
@@ -19,7 +19,7 @@ import { SCHEME } from './document-title.test'
  */
 
 const ORIGIN = 'https://libtmux.org'
-const PORT_PAGE = `${ORIGIN}/en/ts/latest/mcp/resources/capabilities/`
+const PORT_PAGE = `${ORIGIN}/ts/mcp/resources/capabilities/`
 
 interface Spec {
   title: string | null
@@ -38,24 +38,23 @@ interface Spec {
   icons: string[]
   manifest: string | null
   sitemap: string | null
-  hreflang: [string, string][]
   refresh: boolean
 }
 
-/** The sitemap a page names: its port tree's, or the locale's index. */
+/** The sitemap a page names: its port tree's, or the site's index. */
 const sitemapFor = (where: ReturnType<typeof locate>) =>
-  `${ORIGIN}${where.port ? `/en/${where.port}/latest` : `/${where.locale ?? 'en'}`}/sitemap-index.xml`
+  `${ORIGIN}${where.port ? `/${where.port}` : ''}/sitemap-index.xml`
 
 /** A head the audit accepts for `url`, built from the same scheme the site uses. */
 function cleanSpec(url: string): Spec {
   const where = locate(url)
   const pagePath = where.kind === 'tmux' ? `tmux/${where.pagePath}` : where.pagePath
-  const brand = branding(where.port, where.pagePath, `/${where.locale}`)
+  const brand = branding(where.port, where.pagePath, '')
   const { title, social } = documentationTitle({ title: where.kind === 'site' ? 'Support' : 'capabilities', pagePath, portSlug: where.port })
   const asset = (file: string) => `${ORIGIN}${brand.asset(file)}`
   return {
     title, description: 'The frozen structured-tool surface and its capability declarations.', canonical: url,
-    robots: 'index, follow', lang: where.locale ?? 'en', ogTitle: social, ogSiteName: SITE_NAME, ogUrl: url,
+    robots: 'index, follow', lang: 'en', ogTitle: social, ogSiteName: SITE_NAME, ogUrl: url,
     ogImage: asset('opengraph-light.png'), ogImageType: 'image/png', twitterTitle: social, twitterImage: asset('twitter-light.png'),
     ogDescription: null,
     icons: [
@@ -63,7 +62,7 @@ function cleanSpec(url: string): Spec {
       `<link rel="apple-touch-icon" href="${asset('apple-touch-icon-light.png')}" sizes="180x180">`,
       `<link rel="mask-icon" href="${asset('safari-pinned-tab.svg')}" color="#3178C6">`,
     ],
-    manifest: asset('site.webmanifest'), sitemap: sitemapFor(where), hreflang: [], refresh: false,
+    manifest: asset('site.webmanifest'), sitemap: sitemapFor(where), refresh: false,
   }
 }
 
@@ -74,8 +73,7 @@ ${spec.title === null ? '' : `<title>${spec.title}</title>`}
 ${spec.description === null ? '' : `<meta name="description" content="${spec.description}">`}
 ${spec.canonical === null ? '' : `<link rel="canonical" href="${spec.canonical}">`}
 ${meta('robots', 'name', spec.robots)}
-${spec.refresh ? '<noscript><meta http-equiv="refresh" content="0;url=/en/"></noscript>' : ''}
-${spec.hreflang.map(([tag, href]) => `<link rel="alternate" hreflang="${tag}" href="${href}">`).join('\n')}
+${spec.refresh ? '<noscript><meta http-equiv="refresh" content="0;url=/"></noscript>' : ''}
 ${meta('og:title', 'property', spec.ogTitle)}${meta('og:site_name', 'property', spec.ogSiteName)}${meta('og:url', 'property', spec.ogUrl)}
 ${meta('og:image', 'property', spec.ogImage)}${meta('og:image:type', 'property', spec.ogImageType)}${meta('og:description', 'property', spec.ogDescription)}
 ${meta('twitter:title', 'name', spec.twitterTitle)}${meta('twitter:image', 'name', spec.twitterImage)}
@@ -93,7 +91,7 @@ type Case = { url?: string; change?: (spec: Spec) => void; page?: (spec: Spec) =
 /** One planted snag per rule that reads a single page. */
 const PLANTED: Record<string, Case> = {
   'http-status': { page: () => ({ status: 404, head: null }) },
-  redirect: { page: () => ({ status: 302, head: null, location: '/en/' }) },
+  redirect: { page: () => ({ status: 302, head: null, location: '/' }) },
   'redirect-stub': { change: (s) => { s.refresh = true } },
   'title-missing': { change: (s) => { s.title = null } },
   'title-generic': { change: (s) => { s.title = 'the documentation' } },
@@ -105,43 +103,38 @@ const PLANTED: Record<string, Case> = {
   'description-short': { change: (s) => { s.description = 'Too short.' } },
   'description-long': { change: (s) => { s.description = 'word '.repeat(60) } },
   'canonical-missing': { change: (s) => { s.canonical = null } },
-  'canonical-mismatch': { change: (s) => { s.canonical = `${ORIGIN}/en/ts/v0.1.0/mcp/resources/capabilities/` } },
+  'canonical-mismatch': { change: (s) => { s.canonical = `${ORIGIN}/ts/mcp/resources/` } },
   'robots-missing': { change: (s) => { s.robots = null } },
   'og-title-missing': { change: (s) => { s.ogTitle = null } },
   'og-title-mismatch': { change: (s) => { s.ogTitle = 'Something else' } },
   'twitter-title-missing': { change: (s) => { s.twitterTitle = null } },
   'twitter-title-mismatch': { change: (s) => { s.twitterTitle = 'Something else' } },
   'og-site-name': { change: (s) => { s.ogSiteName = 'libtmux-ts' } },
-  'og-url-mismatch': { change: (s) => { s.ogUrl = `${ORIGIN}/en/` } },
+  'og-url-mismatch': { change: (s) => { s.ogUrl = `${ORIGIN}/` } },
   'og-image-missing': { change: (s) => { s.ogImage = null } },
   'twitter-image-missing': { change: (s) => { s.twitterImage = null } },
-  'social-image-format': { change: (s) => { s.ogImage = `${ORIGIN}/en/brand/typescript/mcp/logo.svg`; s.ogImageType = 'image/svg+xml' } },
+  'social-image-format': { change: (s) => { s.ogImage = `${ORIGIN}/brand/typescript/mcp/logo.svg`; s.ogImageType = 'image/svg+xml' } },
   'social-description-mismatch': { change: (s) => { s.ogDescription = 'Another description entirely.' } },
   'icon-missing': { change: (s) => { s.icons = [] } },
   'manifest-missing': { change: (s) => { s.manifest = null } },
   'sitemap-link-missing': { change: (s) => { s.sitemap = null } },
   'asset-unreachable': { page: (s) => ({ assets: { [s.manifest!]: 404 } }) },
   'brand-mismatch': { change: (s) => { s.icons = s.icons.map((icon) => icon.replace('typescript/mcp', 'python/library')) } },
-  'lang-mismatch': { change: (s) => { s.lang = 'ja' } },
-  'hreflang-incomplete': { change: (s) => { s.hreflang = [['en', PORT_PAGE], ['ja', PORT_PAGE.replace('/en/', '/ja/')]] } },
-  'hreflang-unreachable': {
-    change: (s) => { s.hreflang = [['en', PORT_PAGE], ['x-default', PORT_PAGE]] },
-    page: () => ({ alternateStatus: { [PORT_PAGE]: 404 } }),
-  },
+  'lang-mismatch': { change: (s) => { s.lang = 'fr' } },
   'not-in-sitemap': { context: { sitemap: new Set() } },
   'noindex-in-sitemap': { change: (s) => { s.robots = 'noindex, nofollow' }, context: { sitemap: new Set([PORT_PAGE]) } },
-  'redirect-listed': { page: () => ({ status: 301, head: null, location: '/en/' }), context: { sitemap: new Set([PORT_PAGE]) } },
+  'redirect-listed': { page: () => ({ status: 301, head: null, location: '/' }), context: { sitemap: new Set([PORT_PAGE]) } },
   'sitemap-url-error': { page: () => ({ status: 404, head: null }), context: { sitemap: new Set([PORT_PAGE]) } },
 }
 
 /** The rules that compare pages or sitemaps, tested below with their own pages. */
-const SET_RULES = ['title-duplicate', 'description-duplicate', 'hreflang-missing', 'sitemap-unreachable']
+const SET_RULES = ['title-duplicate', 'description-duplicate', 'sitemap-unreachable']
 
 describe('head audit rules', () => {
   it('accepts a head the title scheme and brand assets produce', () => {
     const context = { sitemap: new Set([PORT_PAGE]) }
     expect(rulesFor(PORT_PAGE, cleanSpec(PORT_PAGE), {}, context)).toEqual([])
-    const site = `${ORIGIN}/en/meta/support/`
+    const site = `${ORIGIN}/meta/support/`
     expect(rulesFor(site, cleanSpec(site), {}, { sitemap: new Set([site]) })).toEqual([])
   })
 
@@ -190,19 +183,19 @@ describe('head audit rules', () => {
 
   it('judges a noindex canonical mismatch as information, not a snag', () => {
     const spec = cleanSpec(PORT_PAGE)
-    spec.canonical = `${ORIGIN}/en/ts/v0.1.0/mcp/resources/capabilities/`
+    spec.canonical = `${ORIGIN}/ts/mcp/resources/`
     spec.robots = 'noindex, follow'
     const found = pageFindings({ url: PORT_PAGE, status: 200, head: parseHead(render(spec)) }).find((item) => item.rule === 'canonical-mismatch')
     expect(found?.severity).toBe('info')
   })
 
   it('finds the brand a URL expects, per language and product', () => {
-    expect(locate(PORT_PAGE)).toMatchObject({ locale: 'en', port: 'ts', brand: 'typescript/mcp', section: 'port/mcp/resources' })
-    expect(locate(`${ORIGIN}/en/java/latest/reference/libtmux-kotlin`).brand).toBe('kotlin/library')
-    expect(locate(`${ORIGIN}/en/tmux/latest/manual/capture-pane/`)).toMatchObject({ kind: 'tmux', brand: 'tmux', section: 'tmux/manual' })
-    expect(locate(`${ORIGIN}/ja/`)).toMatchObject({ locale: 'ja', kind: 'site', brand: 'python/library' })
-    expect(brandOfAsset(`${ORIGIN}/en/brand/rust/workspace/logo.svg`)).toBe('rust/workspace')
-    expect(brandOfAsset(`${ORIGIN}/en/brand/tmux/tmux-logomark.svg`)).toBe('tmux')
+    expect(locate(PORT_PAGE)).toMatchObject({ port: 'ts', brand: 'typescript/mcp', section: 'port/mcp/resources' })
+    expect(locate(`${ORIGIN}/java/reference/libtmux-kotlin`).brand).toBe('kotlin/library')
+    expect(locate(`${ORIGIN}/tmux/latest/manual/capture-pane/`)).toMatchObject({ kind: 'tmux', brand: 'tmux', section: 'tmux/manual' })
+    expect(locate(`${ORIGIN}/`)).toMatchObject({ kind: 'site', brand: 'python/library' })
+    expect(brandOfAsset(`${ORIGIN}/brand/rust/workspace/logo.svg`)).toBe('rust/workspace')
+    expect(brandOfAsset(`${ORIGIN}/brand/tmux/tmux-logomark.svg`)).toBe('tmux')
   })
 })
 
@@ -218,8 +211,8 @@ describe('head audit across pages', () => {
     mutate(spec)
     return { url, status: 200, head: parseHead(render(spec)) }
   }
-  const a = `${ORIGIN}/en/ts/latest/guides/sending-keys/`
-  const b = `${ORIGIN}/en/ts/latest/guides/capturing-output/`
+  const a = `${ORIGIN}/ts/guides/sending-keys/`
+  const b = `${ORIGIN}/ts/guides/capturing-output/`
 
   it('flags two indexable pages that share a title or a description', () => {
     const same = (s: Spec) => { s.title = 'Same'; s.description = 'The same description of two pages in the site.' }
@@ -229,17 +222,10 @@ describe('head audit across pages', () => {
     expect(found.get(b)?.map((item) => item.rule).sort()).toEqual(['description-duplicate', 'title-duplicate'])
   })
 
-  it('does not ask a page to point at a translation that says noindex', () => {
-    const en = `${ORIGIN}/en/meta/parity/`
-    const ja = `${ORIGIN}/ja/meta/parity/`
-    const pages = [page(en), page(ja, (s) => { s.robots = 'noindex, follow'; s.title = 'Parity (ja)' })]
-    expect(setFindings(pages).get(en)).toBeUndefined()
-  })
-
-  it('lets one page share its description across languages, and not across two pages of one port', () => {
+  it('lets one page share its description across ports, and not across two pages of one port', () => {
     const same = (s: Spec) => { s.description = 'The same description of two pages in the site.' }
-    const ts = `${ORIGIN}/en/ts/latest/guides/sending-keys/`
-    const rs = `${ORIGIN}/en/rs/latest/guides/sending-keys/`
+    const ts = `${ORIGIN}/ts/guides/sending-keys/`
+    const rs = `${ORIGIN}/rs/guides/sending-keys/`
     expect(setFindings([page(ts, same), page(rs, same)]).size).toBe(0)
     expect(setFindings([page(a, same), page(b, same)]).size).toBe(2)
   })
@@ -249,20 +235,9 @@ describe('head audit across pages', () => {
     expect(setFindings(pages).size).toBe(0)
   })
 
-  it('flags a translation the head does not point at', () => {
-    const en = `${ORIGIN}/en/meta/support/`
-    const ja = `${ORIGIN}/ja/meta/support/`
-    const translated = (s: Spec) => { s.title = 'Support (ja)'; s.description = 'The translated description of the support page.' }
-    const pages = [page(en), page(ja, translated)]
-    const found = setFindings(pages)
-    expect(found.get(en)?.map((item) => item.rule)).toEqual(['hreflang-missing'])
-    const linked = [page(en, (s) => { s.hreflang = [['en', en], ['ja', ja], ['x-default', en]] }), page(ja, translated)]
-    expect(setFindings(linked).get(en)).toBeUndefined()
-  })
-
   it('flags a sitemap that does not answer, and a redirect stub it lists', () => {
-    const found = sitemapFindings([{ url: `${ORIGIN}/en/sitemap-index.xml`, status: 200 }, { url: `${ORIGIN}/en/ts/latest/sitemap-0.xml`, status: 403 }])
-    expect(found.map((item) => [item.rule, item.url, item.detail])).toEqual([['sitemap-unreachable', `${ORIGIN}/en/ts/latest/sitemap-0.xml`, '403']])
+    const found = sitemapFindings([{ url: `${ORIGIN}/sitemap-index.xml`, status: 200 }, { url: `${ORIGIN}/ts/sitemap-0.xml`, status: 403 }])
+    expect(found.map((item) => [item.rule, item.url, item.detail])).toEqual([['sitemap-unreachable', `${ORIGIN}/ts/sitemap-0.xml`, '403']])
     const spec = cleanSpec(a)
     spec.refresh = true
     expect(rulesFor(a, spec, {}, { sitemap: new Set([a]) })).toContain('redirect-listed')
@@ -276,41 +251,11 @@ describe('head audit across pages', () => {
   })
 })
 
-describe('the head Seo writes for a page in a locale tree', () => {
-  afterEach(() => vi.unstubAllEnvs())
-  const base = { pagePath: 'meta/parity', title: 'Parity', version: 'latest', defaultVersion: 'latest', versionEntry: { slug: 'latest', label: 'latest', kind: 'trunk', supported: true } }
-  async function head(props: Record<string, unknown>) {
-    // The build's locale, which a static page that passes no `locale` prop still renders in.
-    vi.stubEnv('LIBTMUX_DOCS_LOCALE', props.locale === 'en' ? 'en' : 'ja')
-    const template = await loadAstroTemplate('components/Seo.astro')
-    return parseHead(`<html lang="ja"><head>${await renderAstroTemplate(template, { props: { ...base, ...props } })}</head></html>`)
-  }
-
-  it('names the English page and stays out of an index when no translation backs it, whatever locale prop the page passes', async () => {
-    const parsed = await head({})
-    expect(parsed.robots).toBe('noindex, follow')
-    expect(parsed.canonical).toBe('https://libtmux.org/en/meta/parity/')
-  })
-
-  it('is indexable at its own URL once a translation says it exists', async () => {
-    const parsed = await head({ locale: 'ja', locales: ['en', 'ja'] })
-    expect(parsed.robots).toBe('index, follow')
-    // The build's own prefix (empty under test) composes the self canonical, not the English page.
-    expect(parsed.canonical).not.toBe('https://libtmux.org/en/meta/parity/')
-    expect(parsed.alternates.map((item: { hreflang: string }) => item.hreflang)).toEqual(['en', 'ja', 'x-default'])
-  })
-
-  it('leaves the English page alone', async () => {
-    expect((await head({ locale: 'en' })).robots).toBe('index, follow')
-  })
-})
-
 describe('the head Seo writes for a page about the site itself inside a port tree', () => {
   it('names the root page and stays out of an index', async () => {
     const template = await loadAstroTemplate('components/Seo.astro')
     const html = await renderAstroTemplate(template, { props: {
-      title: 'Linking and consuming our docs', pagePath: 'meta/linking', portSlug: 'ts', version: 'latest', defaultVersion: 'latest',
-      versionEntry: { slug: 'latest', label: 'latest', kind: 'trunk', supported: true },
+      title: 'Linking and consuming our docs', pagePath: 'meta/linking', portSlug: 'ts', version: 'latest', kind: 'trunk',
     } })
     const parsed = parseHead(`<html lang="en"><head>${html}</head></html>`)
     expect(parsed.robots).toBe('noindex, follow')
@@ -324,7 +269,7 @@ describe('the head Seo writes', () => {
     const html = await renderAstroTemplate(template, { props })
     return parseHead(`<html lang="en"><head>${html}</head></html>`)
   }
-  const base = { version: 'latest', defaultVersion: 'latest', versionEntry: { slug: 'latest', label: 'latest', kind: 'trunk', supported: true } }
+  const base = { version: 'latest', kind: 'trunk' }
   const pages = SCHEME.filter(([, subject]) => subject.pagePath && !PORTS.some((port) => portHomeTitle(port) === subject.title))
 
   it.each(pages)('writes the scheme for a %s, and the audit finds nothing to say about it', async (_name, subject, expected) => {
@@ -333,17 +278,16 @@ describe('the head Seo writes', () => {
     expect(expected).toContain(parsed.og.title)
     expect(parsed.twitter.title).toBe(parsed.og.title)
     expect(parsed.og.site_name).toBe(SITE_NAME)
-    const path = subject.portSlug ? `${subject.portSlug}/latest/${subject.pagePath}` : subject.pagePath
-    const found = pageFindings({ url: `${ORIGIN}/en/${path}/`, status: 200, head: parsed }).map((item) => item.rule)
+    const path = subject.portSlug ? `${subject.portSlug}/${subject.pagePath}` : subject.pagePath
+    const found = pageFindings({ url: `${ORIGIN}/${path}/`, status: 200, head: parsed }).map((item) => item.rule)
     expect(found.filter((rule) => rule.startsWith('title') || rule.startsWith('og-title') || rule.startsWith('twitter-title') || rule === 'og-site-name' || rule === 'brand-mismatch')).toEqual([])
   })
 
-  it('names the sitemap that lists the page: its port tree\'s, the locale\'s index for a shared page, and none in a preview', async () => {
+  it('names the sitemap that lists the page: its port tree\'s, the site\'s index for a shared page, and none in a preview', async () => {
     const sitemap = async (props: Record<string, unknown>) => (await head({ ...base, title: 'Sending keys', ...props })).sitemap
-    // The build's roots are empty under test, so no locale prefix appears in either URL.
-    expect(await sitemap({ pagePath: 'guides/sending-keys', portSlug: 'ts' })).toBe('https://libtmux.org/ts/latest/sitemap-index.xml')
+    expect(await sitemap({ pagePath: 'guides/sending-keys', portSlug: 'ts' })).toBe('https://libtmux.org/ts/sitemap-index.xml')
     expect(await sitemap({ pagePath: 'meta/support' })).toBe('https://libtmux.org/sitemap-index.xml')
-    expect(await sitemap({ pagePath: 'guides/sending-keys', portSlug: 'ts', versionEntry: { slug: 'pr-42', label: 'pr-42', kind: 'pr', supported: true } })).toBeNull()
+    expect(await sitemap({ pagePath: 'guides/sending-keys', portSlug: 'ts', version: 'pr-42', kind: 'pr' })).toBeNull()
   })
 })
 
@@ -352,14 +296,14 @@ describe('the command line', () => {
     const dist = mkdtempSync(join(tmpdir(), 'head-audit-'))
     try {
       for (let i = 0; i < 2500; i++) {
-        mkdirSync(join(dist, 'en', 'guides', `a-fairly-long-page-name-${i}`), { recursive: true })
-        writeFileSync(join(dist, 'en', 'guides', `a-fairly-long-page-name-${i}`, 'index.html'), '<html><head><title>x</title></head></html>')
+        mkdirSync(join(dist, 'guides', `a-fairly-long-page-name-${i}`), { recursive: true })
+        writeFileSync(join(dist, 'guides', `a-fairly-long-page-name-${i}`, 'index.html'), '<html><head><title>x</title></head></html>')
       }
       const script = fileURLToPath(new URL('../scripts/audit-head.mjs', import.meta.url))
       const out = execFileSync('node', [script, '--dist', dist, '--list'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 1 << 24 })
       const urls = out.trim().split('\n')
       expect(urls).toHaveLength(2500)
-      expect(urls[0]).toBe('https://libtmux.org/en/guides/a-fairly-long-page-name-0/')
+      expect(urls[0]).toBe('https://libtmux.org/guides/a-fairly-long-page-name-0/')
     } finally {
       rmSync(dist, { recursive: true, force: true })
     }

@@ -28,7 +28,7 @@ async function renderShowcase(port: string) {
   })
   const window = new Window()
   windows.push(window)
-  window.document.body.innerHTML = await renderAstroTemplate(template, { url: `https://libtmux.org/${port}/latest/`, props: { port } })
+  window.document.body.innerHTML = await renderAstroTemplate(template, { url: `https://libtmux.org/${port}/`, props: { port } })
   return window.document as unknown as Document
 }
 

@@ -9,9 +9,9 @@
  * the desktop column — so it owns no positioning of its own; the caller
  * decides how it's placed.
  */
+import { sourcePathOf } from '../../lib/site-root'
 import { createHash } from 'node:crypto'
 import { getSidebar, isActivePath, type SidebarItem } from '../../lib/sidebar'
-import { DEFAULT_LOCALE, localeSourcePath, type Locale } from '../../i18n/locales'
 import SidebarLink from './SidebarLink.astro'
 import SidebarSection from './SidebarSection.astro'
 import { PORT_BY_SLUG, type DocProduct } from '../../lib/ports'
@@ -26,18 +26,16 @@ interface Props {
   product?: DocProduct
   version: string
   currentPath: string
-  /** Scopes the nav to one locale, the way `port` scopes it to one port. */
-  locale?: Locale
   /** A generated reference can supply its own section tree. */
   navigation?: SidebarItem[]
 }
 
-const { port, product, version, currentPath, locale = DEFAULT_LOCALE, navigation } = Astro.props
+const { port, product, version, currentPath, navigation } = Astro.props
 const portInfo = port ? PORT_BY_SLUG[port] : undefined
-const surfaces = portInfo ? await getDocumentationSurfaces(portInfo.slug, version, locale) : []
+const surfaces = portInfo ? await getDocumentationSurfaces(portInfo.slug, version) : []
 const selected = surfaces.length ? currentDocumentation(surfaces, currentPath) : undefined
-const pageItems: SidebarItem[] = navigation ?? (selected ? selected.section.items : await getSidebar(port, version, locale, product,
-  /^meta(?:\/|$)/.test(localeSourcePath(currentPath, locale)) ? 'meta' : 'tmux'))
+const pageItems: SidebarItem[] = navigation ?? (selected ? selected.section.items : await getSidebar(port, version, product,
+  /^meta(?:\/|$)/.test(sourcePathOf(currentPath)) ? 'meta' : 'tmux'))
 // A port page's column opens with the way up and the scope its rows list; a root page has no ladder to climb.
 const head = portInfo && selected ? sidebarHead(portInfo.slug, version, selected) : undefined
 const rows = head && selected ? rowsFor(portInfo!.slug, head, surfaces, selected, pageItems) : pageItems

@@ -1,13 +1,8 @@
 #!/usr/bin/env node
 /*
- * Every reference page canonicalises to itself under the port's default
- * version.
+ * Every reference page canonicalises to itself.
  *
- * A reference lives under the version it documents, so its canonical follows
- * the rule the rest of a port's pages follow: the default version is the one
- * URL, and another version of the same page points at it. What is never
- * legitimate is pointing outside the port, or at a version that was not
- * built — `pagePath` was once composed from the symbol rather than from the
+ * `pagePath` was once composed from the symbol rather than from the
  * route, so every page in all eight ports declared a canonical without the
  * port segment, the same URL for any two ports sharing a symbol slug.
  *
@@ -27,12 +22,10 @@ import { referenceDirs } from './reference-trees.mjs'
 const { PORTS: PORT_DEFS } = await import(`file://${join(dirname(fileURLToPath(import.meta.url)), '../site/src/lib/ports.ts')}`)
 const PORTS = PORT_DEFS.map((p) => p.slug)
 
-
 const repoRoot = dirname(dirname(fileURLToPath(import.meta.url)))
 const defaultSite = join(repoRoot, '_site')
 const siteDir = process.argv.slice(2).find((a) => !a.startsWith('--')) ?? defaultSite
-const LOCALE = process.env.LIBTMUX_DOCS_LOCALE ?? 'en'
-const root = `${process.env.LIBTMUX_DOCS_LOCALES_ROOT ?? ''}/${LOCALE}/`
+const root = process.env.LIBTMUX_DOCS_ROOT || '/'
 
 if (!existsSync(siteDir)) {
   console.error(`check-canonicals: no site at ${siteDir} — run ./scripts/build-site.sh`)
@@ -55,24 +48,6 @@ if (siteDir === defaultSite && existsSync(lock)) {
     process.exit(1)
   }
 }
-
-/**
- * Each port's default version, read from the tree that was built: the
- * manifest's `defaultVersion` when that version was built, else the one
- * prefix a port published.
- */
-const MANIFEST = (() => {
-  try {
-    return JSON.parse(readFileSync(join(siteDir, 'versions.json'), 'utf8'))
-  } catch {
-    return {}
-  }
-})()
-const DEFAULTS = Object.fromEntries(PORTS.map((port) => {
-  const built = referenceDirs(siteDir, port).map((dir) => dir.split('/').at(-2))
-  const declared = MANIFEST.defaultVersion?.[port]
-  return [port, built.includes(declared) ? declared : built[0]]
-}).filter(([, version]) => version))
 
 const roots = PORTS.flatMap((port) => referenceDirs(siteDir, port, { products: true }))
 if (!roots.length) {
@@ -103,16 +78,14 @@ for (const file of pages) {
     wrong.push({ file, want: '(a canonical)', got: 'none' })
     continue
   }
-  // The canonical is a served URL and carries the locale segment; the path
-  // below is relative to the site root, which is that segment. Strip it so the
-  // two describe the same thing, and so this check reads the same on a tree
-  // built with a prefix and one built without.
+  // The canonical is a served URL; the path below is relative to the site root.
+  // Strip a preview's prefix so the two describe the same thing. An address
+  // outside the root stays whole, because its path alone can match this page's:
+  // a preview naming production's copy of the same page.
   const pathname = new URL(found[1]).pathname
-  const declared = pathname.startsWith(root) ? `/${pathname.slice(root.length)}` : pathname
+  const declared = pathname.startsWith(root) ? `/${pathname.slice(root.length)}` : found[1]
   // The page's own path, as served: the directory holding its index.html.
   const own = `${file.slice(siteDir.length, -'index.html'.length)}`
-  // Its canonical twin: the same page under this port's default version.
-  const [, port, version] = own.split('/')
   const refresh = html.match(REFRESH)
   if (refresh) {
     // A retired declaration has no content to canonicalise. Its canonical,
@@ -133,11 +106,8 @@ for (const file of pages) {
     else wrong.push({ file, want: `${own} (a noindex redirect within ${prefix})`, got: declared })
     continue
   }
-  const want = DEFAULTS[port] && DEFAULTS[port] !== version
-    ? own.replace(`/${port}/${version}/`, `/${port}/${DEFAULTS[port]}/`)
-    : own
   checked += 1
-  if (declared !== want) wrong.push({ file, want, got: declared })
+  if (declared !== own) wrong.push({ file, want: own, got: declared })
 }
 
 if (wrong.length) {
@@ -147,7 +117,7 @@ if (wrong.length) {
     console.error(`    declares ${w.got}`)
   }
   if (wrong.length > 8) console.error(`  ... and more`)
-  console.error(`\nReference content must canonicalise to its own route under the default version.`)
+  console.error(`\nReference content must canonicalise to its own address.`)
   console.error(`Retired declarations may redirect to an existing page in the same reference.`)
   process.exit(1)
 }

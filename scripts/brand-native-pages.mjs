@@ -14,10 +14,10 @@ const escape = (text) => String(text).replace(/[&<>"']/g, (c) => ({ '&': '&amp;'
  * @param {string} html
  * @param {{ port: string, pagePath: string, root?: string, version?: string }} options
  */
-export function nativeBrandHead(html, { port, pagePath, root = '/en', version }) {
+export function nativeBrandHead(html, { port, pagePath, root = '', version }) {
   if (!/<head[\s>]/i.test(html) || /http-equiv=["']refresh["']/i.test(html)) return html
   const brand = branding(port, pagePath, root)
-  const origin = 'https://libtmux.org'
+  const origin = process.env.LIBTMUX_DOCS_SITE || 'https://libtmux.org'
   const image = new URL(brand.asset('opengraph-light.png'), origin).href
   const twitter = new URL(brand.asset('twitter-light.png'), origin).href
   // Native generators escape title text. The scheme measures and compares the
@@ -97,7 +97,8 @@ export function brandNativePages(directory, port, root, version) {
   return count
 }
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const [directory, port, root = '/en', version] = process.argv.slice(2)
-  if (!directory || !PORT_BY_SLUG[port]) throw new Error('Usage: brand-native-pages.mjs DIRECTORY PORT /LOCALE_PREFIX [VERSION]')
+  const [directory, port, prefix = '', version] = process.argv.slice(2)
+  const root = prefix.replace(/\/+$/, '')
+  if (!directory || !PORT_BY_SLUG[port]) throw new Error('Usage: brand-native-pages.mjs DIRECTORY PORT [/PREVIEW] [VERSION]')
   console.log(`Native branding: ${brandNativePages(directory, port, root, version)} pages`)
 }

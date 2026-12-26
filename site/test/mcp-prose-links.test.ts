@@ -24,7 +24,7 @@ describe('MCP protocol links in site prose', () => {
     ['py', 'mcp:resource-template:tmux://panes/{pane_id}{?socket_name}', 'resources/templates/get_pane', 'resource-template'],
   ])('resolves the %s %s contract in HTML and Markdown outside MCP pages', async (port, reference, path, kind) => {
     const content = `Read \`${reference}\`.`
-    const href = `/${port}/latest/mcp/${path}/`
+    const href = `/${port}/mcp/${path}/`
     const html = (await (await renderer()).render(content, { frontmatter: { port, route: 'guides/getting-started' } })).code
     expect(html).toContain(`href="${href}"`)
     expect(html).toContain(`data-api-kind="${kind}" aria-hidden="true"`)
@@ -37,11 +37,11 @@ describe('MCP protocol links in site prose', () => {
     const content = 'Use `capture_pane`, `run_and_wait`, and `tmux://panes/{pane_id}{?socket_name}`.'
     const processor = await renderer()
     const html = (await processor.render(content, { frontmatter: { port: 'py', product: 'mcp' } })).code
-    const expected = ['/py/latest/mcp/tools/capture_pane/', '/py/latest/mcp/prompts/run_and_wait/', '/py/latest/mcp/resources/templates/get_pane/']
+    const expected = ['/py/mcp/tools/capture_pane/', '/py/mcp/prompts/run_and_wait/', '/py/mcp/resources/templates/get_pane/']
     for (const href of expected) expect(html).toContain(`href="${href}"`)
     expect(markdownLinks(linkProseMarkdown(content, 'py', 'mcp'))).toEqual(expected)
     const libraryHtml = (await processor.render(content, { frontmatter: { port: 'py' } })).code
-    expect(libraryHtml).toContain('/py/latest/reference/libtmux-pane-capture_pane/')
+    expect(libraryHtml).toContain('/py/reference/libtmux-pane-capture_pane/')
     expect(libraryHtml).not.toMatch(/\/mcp\/(?:tools|prompts|resources)\//)
     expect(markdownLinks(linkProseMarkdown(content, 'py')).some((href) => /\/mcp\/(?:tools|prompts|resources)\//.test(href))).toBe(false)
   })
@@ -52,13 +52,13 @@ describe('MCP protocol links in site prose', () => {
     const markdown = linkProseMarkdown(content, 'py', undefined, {
       resolved: (href) => `https://libtmux.org${href}`, authored: (href) => href,
     })
-    expect(html).toContain('href="/py/latest/mcp/prompts/run_and_wait/" title="Workflow"')
+    expect(html).toContain('href="/py/mcp/prompts/run_and_wait/" title="Workflow"')
     expect(html).toContain('data-api-kind="prompt"')
-    expect(html).toContain('href="/py/latest/mcp/resources/templates/get_pane/"')
-    expect(markdown).toContain('[the wait workflow](https://libtmux.org/py/latest/mcp/prompts/run_and_wait/ "Workflow")')
+    expect(html).toContain('href="/py/mcp/resources/templates/get_pane/"')
+    expect(markdown).toContain('[the wait workflow](https://libtmux.org/py/mcp/prompts/run_and_wait/ "Workflow")')
     expect(markdownLinks(markdown)).toEqual([
-      'https://libtmux.org/py/latest/mcp/prompts/run_and_wait/',
-      'https://libtmux.org/py/latest/mcp/resources/templates/get_pane/', 'https://example.com/',
+      'https://libtmux.org/py/mcp/prompts/run_and_wait/',
+      'https://libtmux.org/py/mcp/resources/templates/get_pane/', 'https://example.com/',
     ])
     expect(markdown).not.toContain('data-api-kind')
   })
@@ -81,11 +81,11 @@ describe('MCP protocol links in site prose', () => {
 
   it('resolves encoded URI templates in both renderers while retaining authored text and code', async () => {
     vi.stubEnv('LIBTMUX_DOCS_PORT', 'py')
-    vi.stubEnv('LIBTMUX_DOCS_VERSION', 'next')
+    vi.stubEnv('LIBTMUX_DOCS_VERSION', 'pr-12')
     const reference = 'mcp:resource-template:tmux://panes/%7Bpane_id%7D%7B?socket_name%7D'
     const example = `\n\n\`\`\`markdown\n[pane](${reference})\n\`\`\``
     const content = `Read [the pane](${reference} "Pane resource") or [the same pane][pane].\n\n[pane]: ${reference} "URI template"${example}`
-    const href = '/py/next/mcp/resources/templates/get_pane/'
+    const href = '/pr-py-12/mcp/resources/templates/get_pane/'
     const html = (await (await renderer()).render(content, { frontmatter: { port: 'py' } })).code
     expect(html.match(new RegExp(`href="${href}"`, 'g'))).toHaveLength(2)
     const markdown = linkProseMarkdown(content, 'py', undefined, { resolved: (url) => `https://libtmux.org${url}` })
@@ -103,13 +103,12 @@ describe('MCP protocol links in site prose', () => {
     expect(linkProseMarkdown(unsupported, 'julia')).toBe(unsupported)
   })
 
-  it('keeps references in the selected build version and honors cross-port defaults', async () => {
+  it('keeps references in the previewed port and sends the others to their published pages', async () => {
     vi.stubEnv('LIBTMUX_DOCS_PORT', 'py')
-    vi.stubEnv('LIBTMUX_DOCS_VERSION', 'next')
-    vi.stubEnv('LIBTMUX_DOCS_PORT_DEFAULTS', '{"ts":"v0.46.2"}')
+    vi.stubEnv('LIBTMUX_DOCS_VERSION', 'pr-12')
     const link = createProseLinker()
-    expect(link('mcp:prompt:run_and_wait', { pagePort: 'py' })).toMatchObject({ href: '/py/next/mcp/prompts/run_and_wait/' })
-    expect(link('mcp:resource:tmux://capabilities', { pagePort: 'ts' })).toMatchObject({ href: '/ts/v0.46.2/mcp/resources/capabilities/' })
+    expect(link('mcp:prompt:run_and_wait', { pagePort: 'py' })).toMatchObject({ href: '/pr-py-12/mcp/prompts/run_and_wait/' })
+    expect(link('mcp:resource:tmux://capabilities', { pagePort: 'ts' })).toMatchObject({ href: '/ts/mcp/resources/capabilities/' })
   })
 
   it('marks the actual relative or absolute destination, excluding ordinary pages, fields and foreign hosts', async () => {
@@ -117,12 +116,12 @@ describe('MCP protocol links in site prose', () => {
       '[tool](../../tools/capture_pane/)',
       '[prompt](../../prompts/run_and_wait/)',
       '[template](../../resources/templates/get_pane/)',
-      '[resource](/en/go/latest/mcp/resources/tmux-capabilities/)',
+      '[resource](/go/mcp/resources/tmux-capabilities/)',
       '[overview](../../tools/)', '[unknown](../../tools/missing_tool/)',
       '[argument](../../tools/capture_pane/#mcp.tool.capture_pane.arguments.pane_id)',
       '[fragment](#mcp.tool.capture_pane)',
-      '[foreign](https://example.com/en/py/latest/mcp/tools/capture_pane/)',
-      '[foreign relative](//example.com/en/py/latest/mcp/tools/capture_pane/)',
+      '[foreign](https://example.com/py/mcp/tools/capture_pane/)',
+      '[foreign relative](//example.com/py/mcp/tools/capture_pane/)',
       '[ordinary](../../guides/installation/)',
       '```json\n{"name":"capture_pane", "note":"mcp:prompt:run_and_wait"}\n```',
     ].join('\n\n')

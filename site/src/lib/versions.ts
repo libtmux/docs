@@ -1,114 +1,27 @@
 /**
- * The version axis.
+ * What a build documents, and how release tags compare.
  *
- * Every build targets exactly one version slug and bakes it into `base`
- * (see astro.config.ts). The switcher is client-side and reads the manifest
- * at /versions.json, which CI rewrites on publish — so a version published
- * after this build still shows up in this build's switcher.
+ * A port has one published tree, built from its default branch. The only other
+ * build is a pull request's preview.
  */
+import { portTree } from './ports.ts'
 
 export type VersionKind =
-  /** Default branch. Always built, always at /<port>/latest/. */
+  /** The default branch, published at `/<port>/`. */
   | 'trunk'
-  /** A released tag. Immutable once published. */
-  | 'tag'
-  /** A maintenance branch such as v0.x. Rebuilt on every push. */
-  | 'branch'
-  /** A pull-request preview. Never indexed, deleted when the PR closes. */
+  /** A pull request's preview. Never indexed, deleted when it closes. */
   | 'pr'
-  /** An alias that resolves to one of the above. Built separately so its
-   *  canonical URL is its own. */
-  | 'alias'
 
-/** Evidence written only after the version bytes were published or verified. */
-export interface PublicationReceipt {
-  /** Existing bytes without an older receipt are described as verification. */
-  operation: 'published' | 'verified-existing'
-  build: { url: string; sha256: string }
-  artifact: { id: number; name: string; sha256: string }
-  run: { url: string; attempt: number }
-  publisher: { repository: string; sha: string }
-  destination: { prefix: string; url: string }
+/** Whether search engines may list a page. */
+export function robotsFor(kind: VersionKind, indexable: boolean): string {
+  if (kind === 'pr') return 'noindex, nofollow'
+  return indexable ? 'index, follow' : 'noindex, follow'
 }
 
-export interface VersionEntry {
-  /** URL segment: 'latest', 'next', 'v0.46.2', 'v0.x', 'pr-123'. */
-  slug: string
-  /** Label for the switcher. */
-  label: string
-  kind: VersionKind
-  /** For kind 'alias', the slug it currently points at. */
-  resolvesTo?: string
-  /** ISO date of publication. */
-  published?: string
-  /** Original receipt is retained for identical immutable reruns. */
-  publication?: PublicationReceipt
-  /** End of life — drives the noindex + banner treatment. */
-  eol?: boolean
-  /** Whether this version is offered in the switcher at all. */
-  supported: boolean
-}
-
-export interface VersionManifest {
-  /** Manifest schema version, so the switcher can refuse what it can't read. */
-  schema: 1
-  /** Per-port version lists, keyed by port slug. */
-  ports: Record<string, VersionEntry[]>
-  /** Which slug /<port>/ redirects to. */
-  defaultVersion: Record<string, string>
-}
-
-/** Select the versions being built before rendering links and canonicals. */
-export function selectBuildVersions(manifest: VersionManifest, selected: readonly string[]): VersionManifest {
-  const slugs = new Set(selected)
-  const ports: VersionManifest['ports'] = {}
-  const defaultVersion: VersionManifest['defaultVersion'] = {}
-  for (const [port, entries] of Object.entries(manifest.ports)) {
-    const kept = entries.filter((entry) => slugs.has(entry.slug))
-    ports[port] = kept
-    const existing = manifest.defaultVersion[port]
-    const fallback = kept[0]?.slug
-    if (fallback) defaultVersion[port] = kept.some((entry) => entry.slug === existing) ? existing : fallback
-  }
-  return { ...manifest, ports, defaultVersion }
-}
-
-/**
- * Robots policy per version kind.
- *
- * Only one version per port is indexable — the one `defaultVersion` names:
- * the newest final release tag, or `latest` while the port has none.
- * Everything else is either a duplicate of it (older tags, trunk) or noise
- * (PR previews), and indexing duplicates splits ranking across URLs that all
- * say the same thing.
- */
-export function robotsFor(entry: VersionEntry, isDefault: boolean): string {
-  if (entry.kind === 'pr') return 'noindex, nofollow'
-  if (entry.eol) return 'noindex, follow'
-  return isDefault ? 'index, follow' : 'noindex, follow'
-}
-
-/**
- * Canonical URL for a page.
- *
- * Non-default versions point their canonical at the same path under the
- * default version, which is the Read the Docs pattern: the old page stays
- * reachable and readable, but search engines are told where the live one is.
- * A page that does not exist in the default version canonicalises to itself
- * — callers pass `existsInDefault: false` for that case.
- */
-export function canonicalUrl(
-  origin: string,
-  portSlug: string,
-  versionSlug: string,
-  defaultSlug: string,
-  pagePath: string,
-  existsInDefault = true,
-): string {
-  const target = existsInDefault ? defaultSlug : versionSlug
+/** A port page's own address, which is its canonical one. */
+export function canonicalUrl(origin: string, portSlug: string, version: string, pagePath: string): string {
   const clean = pagePath.replace(/^\/+/, '').replace(/\/+$/, '')
-  const tail = clean ? `${clean}/` : ''
-  return `${origin.replace(/\/$/, '')}/${portSlug}/${target}/${tail}`
+  return `${origin.replace(/\/$/, '')}/${portTree(portSlug, version)}${clean ? `${clean}/` : ''}`
 }
 
 /**
@@ -185,11 +98,6 @@ export function releaseTag(tag: string, port: { tagGrammar: TagGrammar; tagPrefi
 
 /**
  * Newest-first precedence for two tag slugs.
- *
- * Lives here rather than beside the manifest generator because it is ordering,
- * and this module already owns ordering — the generator imports it for the
- * same reason it imports `sortVersions`, so the switcher and the manifest
- * cannot disagree about which release is newer.
  *
  * Rank settles precedence before the suffix is compared at all, so a
  * post-release outranks its own release and a prerelease does not. Numeric
@@ -280,62 +188,10 @@ export function packageVersionIsPrerelease(version: string, grammar: TagGrammar)
   return !parsed.pre.startsWith('post')
 }
 
-/** Derive a port's manifest entries from fully qualified Git refs and their dates. */
-export function versionsFromGitRefs(
-  refs: string,
-  port: { tagGrammar: TagGrammar; tagPrefix?: string },
-  headDate?: string,
-): { entries: VersionEntry[]; defaultVersion: string } {
-  const tagsRef = 'refs/tags/'
-  const headsRef = 'refs/heads/'
-  const tags: { name: string; tag: string; date?: string; pre: string | null }[] = []
-  const branches: { name: string; date?: string }[] = []
-  for (const line of refs.split('\n').filter(Boolean)) {
-    const [ref, date] = line.split('\t')
-    if (ref.startsWith(tagsRef)) {
-      const name = ref.slice(tagsRef.length)
-      const version = releaseTag(name, port)
-      const tag = version && (version.startsWith('v') ? version : `v${version}`)
-      const parsed = tag && parseTag(tag, port.tagGrammar)
-      if (tag && parsed) tags.push({ name, tag, date, pre: parsed.pre })
-    } else if (/^refs\/heads\/v\d+\.x$/.test(ref)) {
-      branches.push({ name: ref.slice(headsRef.length), date })
-    }
-  }
-  tags.sort((a, b) => compareTags(a.tag, b.tag, port.tagGrammar))
-
-  const defaultTag = tags.find((t) => t.pre === null)?.name
-  const preTag = tags.find((t) => t.pre !== null)?.name
-  const entries: VersionEntry[] = [
-    { slug: 'latest', label: 'latest', kind: 'trunk', supported: true, ...(headDate ? { published: headDate } : {}) },
-    ...(preTag ? [{ slug: 'next', label: 'next', kind: 'alias' as const, resolvesTo: preTag, supported: true }] : []),
-    ...tags.map((t) => ({ slug: t.name, label: t.name, kind: 'tag' as const, supported: true, ...(t.date ? { published: t.date } : {}) })),
-    ...branches.map((b) => ({ slug: b.name, label: b.name, kind: 'branch' as const, supported: true, ...(b.date ? { published: b.date } : {}) })),
-  ]
-  return { entries, defaultVersion: defaultTag ?? 'latest' }
-}
-
-/**
- * Sort newest-first for the switcher: aliases, then trunk, then tags, then
- * branches.
- *
- * Tags order by `compareTags`, not by their slug. Numeric collation on the
- * raw string has no notion of a prerelease, so it read `v1.0.0-alpha.3` as
- * later than `v1.0.0` — a longer string sharing a prefix — and listed a
- * prerelease above the release it precedes. This function is what the
- * switcher renders, so it is the ordering that has to be right.
- */
-export function sortVersions(entries: VersionEntry[], grammar: TagGrammar = 'semver', tagPrefix?: string): VersionEntry[] {
-  const rank: Record<VersionKind, number> = { alias: 0, trunk: 1, tag: 2, branch: 3, pr: 4 }
-  const tagName = (slug: string) => {
-    const version = releaseTag(slug, { tagGrammar: grammar, tagPrefix }) ?? slug
-    return version.startsWith('v') ? version : `v${version}`
-  }
-  return [...entries].sort((a, b) => {
-    if (rank[a.kind] !== rank[b.kind]) return rank[a.kind] - rank[b.kind]
-    if (a.kind === 'tag' && b.kind === 'tag') return compareTags(tagName(a.slug), tagName(b.slug), grammar)
-    return b.slug.localeCompare(a.slug, undefined, { numeric: true })
-  })
+/** A port's release tags, newest first. */
+export function releaseTags(tags: readonly string[], port: { tagGrammar: TagGrammar; tagPrefix?: string }): string[] {
+  const slugOf = (tag: string) => { const version = releaseTag(tag, port)!; return version.startsWith('v') ? version : `v${version}` }
+  return tags.filter((tag) => releaseTag(tag, port) !== null).sort((a, b) => compareTags(slugOf(a), slugOf(b), port.tagGrammar))
 }
 
 /**
@@ -344,88 +200,11 @@ export function sortVersions(entries: VersionEntry[], grammar: TagGrammar = 'sem
  * CI sets these; `pnpm dev` falls back to a local trunk build so the site is
  * browsable without any env at all.
  */
-export function buildTarget(env: Record<string, string | undefined>) {
-  const version = env.LIBTMUX_DOCS_VERSION ?? 'latest'
-  const kind = (env.LIBTMUX_DOCS_VERSION_KIND ?? 'trunk') as VersionKind
-  const isDefault = env.LIBTMUX_DOCS_IS_DEFAULT === 'true'
-  const resolvesTo = env.LIBTMUX_DOCS_RESOLVES_TO
-  return { version, kind, isDefault, ...(resolvesTo ? { resolvesTo } : {}) }
+export function buildTarget(env: Record<string, string | undefined>): { version: string; kind: VersionKind } {
+  return { version: env.LIBTMUX_DOCS_VERSION ?? 'latest', kind: env.LIBTMUX_DOCS_VERSION_KIND === 'pr' ? 'pr' : 'trunk' }
 }
 
-/** The tag slug a build documents: a tag tree's own, or the one its alias resolves to. */
-export function releaseSlug(build: { version: string; kind: VersionKind; resolvesTo?: string }): string | undefined {
-  return build.kind === 'tag' ? build.version : build.kind === 'alias' ? build.resolvesTo : undefined
-}
-
-/** The numbered Lua rock that matches a tag or an alias to a tag. */
-export function releaseRockForBuild(
-  build: { version: string; kind: VersionKind; resolvesTo?: string },
-  declared: string | undefined,
-): { tag: string; version: string } | undefined {
-  const slug = releaseSlug(build)
-  if (!slug) return undefined
-  const tag = releaseTag(slug, { tagGrammar: 'luarocks' })
-  if (!tag && build.kind === 'alias') return undefined
-  if (!tag || typeof declared !== 'string') throw new Error('Lua release build requires a numbered rock version')
-  const expected = tag.startsWith('v') ? tag : `v${tag}`
-  const rock = packageVersion(declared, 'luarocks')
-  if (rock.tag !== expected || rock.revision < 1 || declared.startsWith('v')) {
-    throw new Error(`Lua rock version ${declared} does not match release tag ${slug}`)
-  }
-  return { tag: expected, version: declared }
-}
-
-/**
- * The package version a registry page should show for a docs build.
- *
- * A release build documents the version its own package declares: one repository publishes several packages with
- * versions of their own, so the docs slug names none of them. `next` resolves to the newest prerelease tag, and
- * its version is named only once the registry carries it, since a port tags before it publishes. Every other build,
- * `latest`, a maintenance branch or a pull request, shows the registry's newest.
- */
-export function registryVersion(
-  build: { version: string; kind: VersionKind },
-  declared: string | undefined,
-  published: readonly string[],
-  port: { tagGrammar: TagGrammar; tagPrefix?: string },
-): string {
-  if (!declared) return 'latest'
-  if (build.kind === 'tag') return declared
-  const carried = published.length > 0 && newestPublishedTag([`${port.tagPrefix ?? ''}v${declared}`], port, published) !== null
-  return build.version === 'next' && carried ? declared : 'latest'
-}
-
-/**
- * The version prefix another port's page lives under.
- *
- * A link that crosses ports — the concept map's equivalents, the prose
- * linker, a symbol index spanning all eight — names a port this build is not
- * rendering, so it cannot take the version from `buildTarget`. The assembly
- * passes every port's default in `LIBTMUX_DOCS_PORT_DEFAULTS`; a build
- * without it (`pnpm dev`, a bare `astro build`) targets each port's trunk.
- */
-let portDefaults: Record<string, string> | undefined
-
-export function defaultVersionFor(port: string): string {
-  if (!portDefaults) {
-    try {
-      portDefaults = JSON.parse(process.env.LIBTMUX_DOCS_PORT_DEFAULTS || '{}') as Record<string, string>
-    } catch {
-      portDefaults = {}
-    }
-  }
-  return portDefaults[port] ?? 'latest'
-}
-
-/**
- * The version a link from this build to `port`'s pages targets: this build's
- * own version for the port it renders, the assembly's default for the others.
- */
+/** Which of a port's trees this build links to: its own for the port it renders, the published one for the others. */
 export function linkedVersionFor(port: string, env: Record<string, string | undefined> = process.env): string {
-  if (port === env.LIBTMUX_DOCS_PORT) return buildTarget(env).version
-  try {
-    return (JSON.parse(env.LIBTMUX_DOCS_PORT_DEFAULTS || '{}') as Record<string, string>)[port] ?? 'latest'
-  } catch {
-    return 'latest'
-  }
+  return port === env.LIBTMUX_DOCS_PORT ? buildTarget(env).version : 'latest'
 }

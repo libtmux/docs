@@ -11,7 +11,7 @@ import { displayedSignature, renderSignatures } from './signature-fragment'
 import native from '../../packages/api-model/test/fixtures/haskell-errors-native/artifact.json'
 
 const model = JSON.parse(readFileSync(new URL('../src/data/api/haskell.json', import.meta.url), 'utf8')) as ApiModel
-const index = new SymbolIndex(model.symbols, (symbol) => `/en/haskell/latest/reference/${symbol.slug}/`, 'haskell')
+const index = new SymbolIndex(model.symbols, (symbol) => `/haskell/reference/${symbol.slug}/`, 'haskell')
 const declarations = model.symbols.filter((symbol) => symbol.signatures.length)
 const tokens = (text: string) => text.replace(/\s+/g, ' ').trim()
 

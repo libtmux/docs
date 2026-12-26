@@ -29,7 +29,7 @@ function entry(model: ApiModel, symbol: ApiSymbol, linked = true, declaration = 
 }
 
 function page(path: string, port: string, entries: string[]): void {
-  const directory = join(path, port, 'latest', 'reference', 'sample')
+  const directory = join(path, port, 'reference', 'sample')
   mkdirSync(directory, { recursive: true })
   writeFileSync(join(directory, 'index.html'), entries.join('\n'))
 }
@@ -54,7 +54,7 @@ describe('API source fidelity gate', () => {
 
   it('rejects a missing permalink in a paired header', () => {
     const path = fixture()
-    const file = join(path, 'py/latest/reference/sample/index.html')
+    const file = join(path, 'py/reference/sample/index.html')
     writeFileSync(file, readFileSync(file, 'utf8').replace(/<a class="headerlink"[^>]*>.*?<\/a>/, ''))
     const result = audit(path)
     expect(result.status).toBe(1)
@@ -63,7 +63,7 @@ describe('API source fidelity gate', () => {
 
   it('rejects a permalink in a responsive header, whose page is the entry', () => {
     const path = fixture(true)
-    const file = join(path, 'py/latest/reference/sample/index.html')
+    const file = join(path, 'py/reference/sample/index.html')
     writeFileSync(file, readFileSync(file, 'utf8').replace('<span class="gp-sphinx-api-layout--responsive">', '<span class="gp-sphinx-api-layout--responsive"><a class="headerlink" href="#x">¶</a>'))
     const result = audit(path)
     expect(result.status).toBe(1)

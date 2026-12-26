@@ -65,7 +65,7 @@ describe('the rendered facts', () => {
     const win = new Window()
     windows.push(win)
     win.document.body.innerHTML = withoutScope(await container.renderToString(template as never, {
-      request: new Request('https://libtmux.org/en/go/latest/reference/tmux-pane-capture/'),
+      request: new Request('https://libtmux.org/go/reference/tmux-pane-capture/'),
       props: {
         symbol, port, index: indexFor(API_MODELS[port], () => '/'),
         sourceUrl: (entry: ApiSymbol) => `https://example.invalid/${entry.source.file}#L${entry.source.line}`,

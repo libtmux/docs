@@ -1,12 +1,14 @@
 #!/usr/bin/env node
-/** Expand version identities into separately published library trees. */
+/** Expand one build identity into separately published library trees. */
 import { appendFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { PORTS, PORT_BY_SLUG } from '../site/src/lib/ports.ts'
+import { PORTS, PORT_BY_SLUG, portTree } from '../site/src/lib/ports.ts'
 
 /**
- * @template {object} T
+ * Each leg names the folder it builds: `go`, or `pr-go-12` for a preview.
+ *
+ * @template {{ version: string }} T
  * @param {{ include: T[] }} matrix
  * @param {string} slug
  * @param {string} repository
@@ -16,7 +18,9 @@ export function publicationMatrix(matrix, slug, repository, includeWrappers = fa
   if (!port) throw new Error(`unknown documentation port: ${slug}`)
   if (port.repo !== repository) throw new Error(`${repository} cannot build ${slug}; its source belongs to ${port.repo}`)
   const family = [port, ...(includeWrappers ? PORTS.filter((entry) => entry.parentLibrary?.slug === slug) : [])]
-  return { include: matrix.include.flatMap((version) => family.map((member) => ({ ...version, port: member.slug }))) }
+  return { include: matrix.include.flatMap((version) => family.map((member) => ({
+    ...version, port: member.slug, tree: portTree(member.slug, version.version).replace(/\/$/, ''),
+  }))) }
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

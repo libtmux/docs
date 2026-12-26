@@ -33,12 +33,11 @@
  * Examples:
  *   node site/scripts/audit-head.mjs --sample 400 --out /tmp/audit
  *   node site/scripts/audit-head.mjs --dist _site --out /tmp/audit-local
- *   node site/scripts/audit-head.mjs --include '^/en/ts/' --format json,md,html
+ *   node site/scripts/audit-head.mjs --include '^/ts/' --format json,md,html
  */
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
-import { LOCALES } from '../src/i18n/locales.ts'
 import { assetsOf, audit, parseHead, renderHtml, renderMarkdown, RULES, sitemapFindings } from './audit-head-rules.mjs'
 
 const USER_AGENT = 'libtmux-docs-head-audit/1 (+https://github.com/libtmux/docs; on-demand, bounded)'
@@ -179,8 +178,8 @@ async function advertisedSitemaps() {
     : (await readSitemapText(`${base}/robots.txt`)).text
   const lines = [...robots.matchAll(/^\s*sitemap:\s*(\S+)/gim)].map((match) => match[1])
   if (lines.length) return lines
-  // A built tree has no root robots.txt when one locale was built alone.
-  return LOCALES.map((locale) => `${base}/${locale}/sitemap-index.xml`)
+  // A port built alone has no robots.txt.
+  return [`${base}/sitemap-index.xml`]
 }
 
 /** Every `index.html` under a built tree, as the URL it is served at. */
@@ -287,15 +286,12 @@ if (assetMode !== 'off') {
   for (const page of pages) {
     if (!page.head) continue
     for (const { url } of assetsOf(page.head, page.url)) wanted.add(url)
-    for (const alternate of page.head.alternates) if (alternate.hreflang) wanted.add(new URL(alternate.href, page.url).href)
   }
-  console.error(`checking ${wanted.size} icon, manifest, image and alternate URLs`)
+  console.error(`checking ${wanted.size} icon, manifest and image URLs`)
   await Promise.all([...wanted].map(statusOf))
   for (const page of pages) {
     if (!page.head) continue
     page.assets = Object.fromEntries(assetsOf(page.head, page.url).map(({ url }) => [url, statuses.get(url)]).filter(([, status]) => status !== undefined))
-    page.alternateStatus = Object.fromEntries(page.head.alternates.filter((alternate) => alternate.hreflang)
-      .map((alternate) => [alternate.href, statuses.get(new URL(alternate.href, page.url).href)]).filter(([, status]) => status !== undefined))
   }
 }
 

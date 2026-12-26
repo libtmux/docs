@@ -67,9 +67,6 @@ jobs:
       include-wrappers: true
       source-repository: ${{ matrix.repo }}
       source-ref: ${{ matrix.ref }}
-      version: latest
-      version-kind: trunk
-      is-default: false
       publish: false
 
   # Lua and Ruby repositories build their own docs tree in their own docs.yml
@@ -165,8 +162,6 @@ jobs:
           SOURCE_REF: ${{ matrix.ref }}
           LIBTMUX_DOCS_VERSION: latest
           LIBTMUX_DOCS_VERSION_KIND: trunk
-          LIBTMUX_DOCS_IS_DEFAULT: 'false'
-          LIBTMUX_DOCS_RESOLVES_TO: ''
           LIBTMUX_DOCS_GENERATOR_CHECKOUT: ${{ github.workspace }}/docs-generator
         run: |
           set -euo pipefail
@@ -177,7 +172,7 @@ jobs:
           export LIBTMUX_DOCS_SOURCE_REF="$SOURCE_REF"
           node scripts/publication-provenance.mjs snapshot "$RUNNER_TEMP/build-inputs.json" "$PWD"
           LIBTMUX_DOCS_INPUT_SNAPSHOT="$RUNNER_TEMP/build-inputs.json" \
-            ./scripts/build-site.sh --ports "$PORT" --versions latest --skip-refs --skip-pagefind --skip-shell
+            ./scripts/build-site.sh --ports "$PORT" --skip-refs --skip-pagefind --skip-shell
 
   badges:
     needs: matrix

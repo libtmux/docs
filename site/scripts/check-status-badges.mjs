@@ -204,12 +204,9 @@ async function applySabotage(page, sabotage) {
   if (sabotage?.window) await page.evaluate(sabotage.window)
 }
 
-/** The version this server serves a port's pages at: the documentation defaults name Python's. */
-const servedVersion = (slug) => JSON.parse(process.env.LIBTMUX_DOCS_PORT_DEFAULTS || '{}')[slug] ?? 'latest'
-
 /** The language page is above every product: its trigger names the language and Home, and states no product's stage. */
 async function checkLanguageHome(page, base, slug) {
-  await page.goto(`${base}/${slug}/latest/`, { waitUntil: 'load' })
+  await page.goto(`${base}/${slug}/`, { waitUntil: 'load' })
   await page.waitForSelector('[data-documentation-context] [data-surface-picker][data-enhanced]', { state: 'attached' })
   const trigger = page.locator('[data-documentation-context] [data-surface-picker] > summary')
   assert.equal(await trigger.locator('.status-badge').count(), 0, `${slug} language page: the trigger shows Home, so it shows no product badge`)
@@ -242,7 +239,7 @@ export async function checkStatusBadges(browser, base, options = {}) {
             for (const attempt of [1, 2]) {
               try {
                 // The product picker's trigger names the library on a Core Library page; the language page above it names Home.
-                await page.goto(solutions ? `${base}/?port=${slug}` : `${base}/${slug}/${servedVersion(slug)}/core/`, { waitUntil: 'load' })
+                await page.goto(solutions ? `${base}/?port=${slug}` : `${base}/${slug}/core/`, { waitUntil: 'load' })
                 await page.waitForFunction(() => document.fonts.status === 'loaded')
                 await page.waitForSelector(`${root} [data-surface-picker][data-enhanced]`, { state: 'attached' })
                 break
@@ -278,7 +275,7 @@ export async function checkStatusBadges(browser, base, options = {}) {
     page.setDefaultTimeout(process.env.CI ? 20000 : 10000)
     page.setDefaultNavigationTimeout(60000)
     try {
-      await page.goto(`${base}/go/${servedVersion('go')}/core/`, { waitUntil: 'load' })
+      await page.goto(`${base}/go/core/`, { waitUntil: 'load' })
       await page.waitForSelector('[data-documentation-context] [data-surface-picker][data-enhanced]', { state: 'attached' })
       const bar = page.locator('[data-documentation-context]')
       assert(await bar.evaluate((element) => element.scrollWidth <= element.clientWidth),

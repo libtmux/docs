@@ -5,8 +5,7 @@ import { REGISTRY } from './registry'
 import { API_MODELS } from './api-models'
 import { productApiNavigation } from './product-api'
 import { API_GLOSSARY_TITLE } from './api-glossary'
-import { DEFAULT_LOCALE, type Locale } from '../i18n/locales'
-import { withPortRoot } from './site-root'
+import { withRoot } from './site-root'
 import { tmuxReferenceUrl } from './tmux-reference'
 import { tmuxManualUrl } from './tmux-manual-data'
 import { CATALOG_TITLE, tmuxCatalogUrl } from './tmux-catalog'
@@ -173,14 +172,14 @@ export function withLanguageHome(port: string, version: string, products: Docume
 const cache = new Map<string, Promise<DocumentationSurface[]>>()
 
 /** Reuse collection queries across every declaration in a static port build. */
-export function getDocumentationSurfaces(port: string | undefined, version: string, locale: Locale = DEFAULT_LOCALE) {
-  const key = `${port}/${version}/${locale}`
+export function getDocumentationSurfaces(port: string | undefined, version: string) {
+  const key = `${port}/${version}`
   const build = async () => {
     if (!port) {
-      const menus = await getSidebar(undefined, version, locale)
+      const menus = await getSidebar(undefined, version)
       const current = version === 'latest'
       const sections: DocumentationSection[] = [
-        { id: 'home', label: current ? 'Home' : 'Current docs →', href: withPortRoot('/tmux/'), items: [] },
+        { id: 'home', label: current ? 'Home' : 'Current docs →', href: withRoot('/tmux/'), items: [] },
         ...(current ? menus : []).flatMap((item) => item.type === 'group' && item.href
           ? [{ id: item.label.toLowerCase(), label: item.label, href: item.href, items: item.items }] : []),
         ...(current && recordingPorts().length ? [pageSection(CAPABILITIES_TITLE, capabilitiesUrl())] : []),
@@ -191,11 +190,11 @@ export function getDocumentationSurfaces(port: string | undefined, version: stri
       sections[0].items = sections.filter((section) => section.href).map((section) => ({
         type: 'link', label: section.label, href: section.href!,
       }))
-      return [{ id: 'tmux', label: 'tmux', href: withPortRoot('/tmux/'), sections }]
+      return [{ id: 'tmux', label: 'tmux', href: withRoot('/tmux/'), sections }]
     }
     const products = documentationAreas(port).flatMap((domain) => domain.product ? [domain.product] : [])
     const menus = await Promise.all(['core' as const, ...products].map(async (product) =>
-      [product, await getSidebar(port, version, locale, product === 'core' ? undefined : product)] as const))
+      [product, await getSidebar(port, version, product === 'core' ? undefined : product)] as const))
     return withLanguageHome(port, version, buildDocumentationSurfaces(port, version, Object.fromEntries(menus)))
   }
   if (import.meta.env.DEV) return build()

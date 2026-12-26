@@ -28,27 +28,27 @@ async function prepare(win: Window, to: string, fetched: string) {
 
 describe('router guard', () => {
   it('lets a page of the same tree swap in', async () => {
-    const win = mounted('/en/ts/latest/')
-    expect(await prepare(win, '/en/ts/latest/guides/panes/', '/en/ts/latest/')).toEqual({ prevented: false, fetched: true })
+    const win = mounted('/ts/')
+    expect(await prepare(win, '/ts/guides/panes/', '/ts/')).toEqual({ prevented: false, fetched: true })
   })
 
   it('sends another tree to the browser without fetching it first', async () => {
-    const win = mounted('/en/ts/latest/')
-    expect(await prepare(win, '/en/rs/latest/reference/server/', '/en/rs/latest/')).toEqual({ prevented: true, fetched: false })
-    expect(await prepare(win, '/en/tmux/manual/', '/en/')).toEqual({ prevented: true, fetched: false })
+    const win = mounted('/ts/')
+    expect(await prepare(win, '/rs/reference/server/', '/rs/')).toEqual({ prevented: true, fetched: false })
+    expect(await prepare(win, '/tmux/manual/', '/')).toEqual({ prevented: true, fetched: false })
   })
 
   it('sends a file to the browser without fetching it first', async () => {
-    const win = mounted('/en/ts/latest/')
-    for (const file of ['/en/ts/latest/guides/panes.md', '/en/ts/latest/docs.json', '/en/ts/latest/llms.txt']) {
-      expect(await prepare(win, file, '/en/ts/latest/'), file).toEqual({ prevented: true, fetched: false })
+    const win = mounted('/ts/')
+    for (const file of ['/ts/guides/panes.md', '/ts/docs.json', '/ts/llms.txt']) {
+      expect(await prepare(win, file, '/ts/'), file).toEqual({ prevented: true, fetched: false })
     }
   })
 
   it('rejects a page that another tree mounted under this one, once it has been fetched', async () => {
-    const win = mounted('/en/')
-    expect(await prepare(win, '/en/ts/latest/', '/en/ts/latest/')).toEqual({ prevented: true, fetched: true })
-    expect(await prepare(win, '/en/guides/panes/', '/en/')).toEqual({ prevented: false, fetched: true })
+    const win = mounted('/')
+    expect(await prepare(win, '/ts/', '/ts/')).toEqual({ prevented: true, fetched: true })
+    expect(await prepare(win, '/guides/panes/', '/')).toEqual({ prevented: false, fetched: true })
   })
 
   it('judges by the fetched page alone when the build is mounted at the root', async () => {
@@ -61,20 +61,20 @@ describe('router guard', () => {
 describe('page navigation guard', () => {
   /** The home page after its script rewrote the query the router last navigated to. */
   function home() {
-    const win = new Window({ url: 'https://libtmux.org/en/?port=fsharp#first' })
+    const win = new Window({ url: 'https://libtmux.org/?port=fsharp#first' })
     windows.push(win)
     guardPageNavigation(win.document as unknown as Document)
     const router = vi.fn((event: { state: unknown }) => event.state)
     win.addEventListener('popstate', router as never)
     const page = vi.fn()
     win.addEventListener('popstate', page)
-    win.history.replaceState(null, '', '/en/?port=go#first')
+    win.history.replaceState(null, '', '/?port=go#first')
     return { win, router, page }
   }
 
   function prepareLink(win: Window, to: string) {
     const event = Object.assign(new win.Event('astro:before-preparation', { cancelable: true }), {
-      from: new URL('/en/?port=fsharp#first', win.location.href), to: new URL(to, win.location.href), navigationType: 'push',
+      from: new URL('/?port=fsharp#first', win.location.href), to: new URL(to, win.location.href), navigationType: 'push',
     })
     win.document.dispatchEvent(event)
     return event.defaultPrevented
@@ -83,9 +83,9 @@ describe('page navigation guard', () => {
   it('sends a fragment link on this page to the browser, which scrolls without a fetch', () => {
     const { win } = home()
     expect(prepareLink(win, '#second')).toBe(true)
-    expect(prepareLink(win, '/en/?port=py#second')).toBe(false)
-    expect(prepareLink(win, '/en/?port=go')).toBe(false)
-    expect(prepareLink(win, '/en/guides/#second')).toBe(false)
+    expect(prepareLink(win, '/?port=py#second')).toBe(false)
+    expect(prepareLink(win, '/?port=go')).toBe(false)
+    expect(prepareLink(win, '/guides/#second')).toBe(false)
   })
 
   it('gives a traversal between two of the page\'s entries to its listeners, not the router', () => {
@@ -100,7 +100,7 @@ describe('page navigation guard', () => {
   it('leaves a traversal to another page, and an entry without state, to the router', () => {
     const { win, router, page } = home()
     win.dispatchEvent(new win.PopStateEvent('popstate', { state: null }))
-    win.history.replaceState(null, '', '/en/guides/')
+    win.history.replaceState(null, '', '/guides/')
     win.dispatchEvent(new win.PopStateEvent('popstate', { state: { index: 2, scrollX: 0, scrollY: 0 } }))
     expect(router.mock.results.map((result) => result.value)).toEqual([null, { index: 2, scrollX: 0, scrollY: 0 }])
     expect(page).toHaveBeenCalledTimes(2)
@@ -108,7 +108,7 @@ describe('page navigation guard', () => {
 
   it('follows the page a swap brings in', () => {
     const { win, router } = home()
-    win.history.replaceState(null, '', '/en/guides/')
+    win.history.replaceState(null, '', '/guides/')
     win.document.dispatchEvent(new win.Event('astro:after-swap'))
     win.dispatchEvent(new win.PopStateEvent('popstate', { state: { index: 4, scrollX: 0, scrollY: 0 } }))
     expect(router.mock.results.map((result) => result.value)).toEqual([null])

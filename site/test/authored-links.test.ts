@@ -85,7 +85,7 @@ describe('a link written by hand to a tmux page', () => {
 
   it('names an entity from its path alone', () => {
     expect(tmuxEntityAt('/tmux/latest/manual/send-keys/')).toEqual({ kind: 'command', name: 'send-keys' })
-    expect(tmuxEntityAt('/en/tmux/latest/catalog/options/exit-empty/')).toEqual({ kind: 'option', name: 'exit-empty' })
+    expect(tmuxEntityAt('/tmux/latest/catalog/options/exit-empty/')).toEqual({ kind: 'option', name: 'exit-empty' })
     expect(tmuxEntityAt('/tmux/latest/manual/full/')).toBeUndefined()
     expect(tmuxEntityAt('/tmux/latest/catalog/options/')).toBeUndefined()
     expect(tmuxEntityAt('/tmux/not-a-release/manual/send-keys/')).toBeUndefined()
@@ -99,7 +99,7 @@ describe('a link written by hand to a tmux page', () => {
 
 describe('links to Lean declarations', () => {
   it('wraps a resolved name at its components and preserves the text a reader copies', async () => {
-    const href = '/lean/latest/reference/tmux-connection-withcontrolreport/'
+    const href = '/lean/reference/tmux-connection-withcontrolreport/'
     const names = ['Tmux.Connection.withControlReport', 'Connection.withControlReport', 'Connection.withControl', 'report.result']
     const links = anchors(await render(names.map((name) => '[`' + name + '`](' + href + ')').join(', '), 'lean'))
     expect(links).toHaveLength(names.length)
@@ -114,7 +114,7 @@ describe('a link written by hand to a module of the reference', () => {
   const names = (port: string) => new Set(modulesIn(API_MODELS[port]).map((module) => module.name))
   const [pyOnly] = [...names('py')].filter((name) => !names('ts').has(name))
   const [tsOnly] = [...names('ts')].filter((name) => !names('py').has(name))
-  const link = (port: string, name: string) => `See [\`${name}\`](/${port}/latest/reference/#${name}).`
+  const link = (port: string, name: string) => `See [\`${name}\`](/${port}/reference/#${name}).`
 
   it('leads with the module kind when the reference index anchors it', async () => {
     const tree = await render(link('py', pyOnly!))
@@ -125,8 +125,8 @@ describe('a link written by hand to a module of the reference', () => {
 
   it('asks the port the link names, not the port of the page', async () => {
     // A Python page linking a TypeScript module, and a TypeScript page linking a Python one.
-    expect(problems(await render(link('ts', tsOnly!), 'py'), { [`/ts/latest/reference/#${tsOnly}`]: 'module' })).toEqual([])
-    expect(problems(await render(link('py', pyOnly!), 'ts'), { [`/py/latest/reference/#${pyOnly}`]: 'module' })).toEqual([])
+    expect(problems(await render(link('ts', tsOnly!), 'py'), { [`/ts/reference/#${tsOnly}`]: 'module' })).toEqual([])
+    expect(problems(await render(link('py', pyOnly!), 'ts'), { [`/py/reference/#${pyOnly}`]: 'module' })).toEqual([])
     // A name the named port does not anchor stays plain, whichever page links it.
     expect(selectAll('.api-link-kind', await render(link('ts', pyOnly!), 'py'))).toEqual([])
     expect(selectAll('.api-link-kind', await render(link('py', tsOnly!), 'ts'))).toEqual([])
@@ -134,11 +134,11 @@ describe('a link written by hand to a module of the reference', () => {
 
   it('leads on a page that belongs to no port', async () => {
     const tree = fromHtml((await (await processor).render(link('py', pyOnly!), { frontmatter: {} })).code, { fragment: true })
-    expect(problems(tree, { [`/py/latest/reference/#${pyOnly}`]: 'module' })).toEqual([])
+    expect(problems(tree, { [`/py/reference/#${pyOnly}`]: 'module' })).toEqual([])
   })
 
   it('leaves an anchor the index does not have, and the index itself', async () => {
-    const tree = await render('See [`nope`](/py/latest/reference/#nope) and the [index](/py/latest/reference/).')
+    const tree = await render('See [`nope`](/py/reference/#nope) and the [index](/py/reference/).')
     expect(selectAll('.api-link-kind', tree)).toEqual([])
   })
 })

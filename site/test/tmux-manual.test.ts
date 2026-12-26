@@ -98,7 +98,6 @@ describe('versioned tmux manual', () => {
   it('stays in the selected version and the root build', () => {
     expect(buildsTmuxDocumentation({})).toBe(true)
     expect(buildsTmuxDocumentation({ LIBTMUX_DOCS_PORT: 'go' })).toBe(false)
-    expect(buildsTmuxDocumentation({ LIBTMUX_DOCS_LOCALE: 'ja' })).toBe(false)
     const html = tmuxManualHtml(tmuxManual('latest').manual, 'latest')
     expect(html).toContain(`href="${tmuxManualUrl('latest', 'capture-pane')}"`)
     expect(html).not.toContain('/tmux/3.7c/')
@@ -133,12 +132,11 @@ describe('versioned tmux manual', () => {
     expect(parseManual(first, [], '3.7c').manual).not.toContain('October')
   })
 
-  it('links translated pages to the English reference inside the preview', async () => {
-    vi.stubEnv('LIBTMUX_DOCS_ROOT', '/pr-42/ja')
-    vi.stubEnv('LIBTMUX_DOCS_PORT_ROOT', '/pr-42/en')
+  it('links the reference inside the preview', async () => {
+    vi.stubEnv('LIBTMUX_DOCS_ROOT', '/pr-42')
     vi.resetModules()
     const { tmuxManualUrl: referenceUrl } = await import('../src/lib/tmux-manual-data')
-    expect(referenceUrl('3.2a', 'capture-pane')).toBe('/pr-42/en/tmux/3.2a/manual/capture-pane/')
+    expect(referenceUrl('3.2a', 'capture-pane')).toBe('/pr-42/tmux/3.2a/manual/capture-pane/')
   })
 
   it('leaves a recorded command to the code that sends it, and keeps the concepts for the language picker', () => {

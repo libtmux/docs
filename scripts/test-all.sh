@@ -10,8 +10,7 @@ out="$(node --input-type=module -e 'import { resolve } from "node:path"; console
 export LIBTMUX_DOCS_OUT_DIR="$out"
 export LIBTMUX_DOCS_TEST_SITE="$out"
 SERVE_URL="${LIBTMUX_DOCS_SERVE:-http://localhost:8080}"
-# The served site, one locale segment below the origin. serve.sh serves the
-# bucket root, so a page URL carries the prefix the assembly built under.
+# serve.sh serves the bucket root, so a preview's page URL carries its prefix.
 preview=""
 skip_build=false
 output_only=false
@@ -26,7 +25,7 @@ case "${1:-}" in
   *) echo "unknown publication audit option: $1" >&2; exit 1 ;;
 esac
 export LIBTMUX_DOCS_TEST_PREFIX="$preview"
-SERVE_SITE="$SERVE_URL$preview/${LIBTMUX_DOCS_LOCALE:-en}"
+SERVE_SITE="$SERVE_URL$preview"
 if [[ -n "$preview" ]]; then
   export LIBTMUX_DOCS_TEST_PRODUCTION_SITE="${out}.production"
 fi
@@ -102,11 +101,6 @@ node scripts/check-source-links.negative.mjs
 # nothing is serving, which is always in CI.
 step 'run summary (negative)'
 ./scripts/check-summary.negative.sh
-
-# A version slug names a source. This script only ever renders HEAD, so a slug
-# naming anything else would publish today's tree as though it were a release.
-step 'version slugs (negative)'
-./scripts/check-versions.negative.sh
 
 # The one class of link nothing else covers: `check-links.mjs` follows
 # internal links, and a source link is a GitHub blob URL. Skips per port when
@@ -367,38 +361,30 @@ fi
 # reader gets, not a near-copy of it.
 step 'build'
 if [[ -n "$preview" ]]; then
-  LIBTMUX_DOCS_LOCALES_ROOT="$preview" LIBTMUX_DOCS_VERSION="${preview#/}" \
-    LIBTMUX_DOCS_VERSION_KIND=pr LIBTMUX_DOCS_IS_DEFAULT=false \
-    ./scripts/build-site.sh --versions latest
+  LIBTMUX_DOCS_ROOT="$preview/" LIBTMUX_DOCS_VERSION="${preview#/}" \
+    LIBTMUX_DOCS_VERSION_KIND=pr ./scripts/build-site.sh
 
   # Production robots, sitemaps and indexing must still render on a PR.
-  # Two root locale renders cover those contracts without rebuilding ports.
+  # One root render covers those contracts without rebuilding ports.
   step 'production root renders'
   (
     flock -x 9
-    defaults="$(node -e 'console.log(JSON.stringify(JSON.parse(require("fs").readFileSync(process.argv[1])).defaultVersion))' "$out$preview/en/versions.json")"
-    locales="$(node --input-type=module -e 'import { LOCALES } from "./site/src/i18n/locales.ts"; console.log(LOCALES.join(" "))')"
-    for locale in $locales; do
-      (cd site && LIBTMUX_DOCS_LOCALES_ROOT='' LIBTMUX_DOCS_PORT='' \
-        LIBTMUX_DOCS_BASE="/$locale/" LIBTMUX_DOCS_ROOT="/$locale/" \
-        LIBTMUX_DOCS_PORT_ROOT=/en LIBTMUX_DOCS_LOCALE="$locale" \
-        LIBTMUX_DOCS_PORT_DEFAULTS="$defaults" LIBTMUX_DOCS_VERSION=latest \
-        LIBTMUX_DOCS_VERSION_KIND=trunk LIBTMUX_DOCS_IS_DEFAULT=true \
-        LIBTMUX_DOCS_SKIP_PAGEFIND=true pnpm exec astro build \
-        --outDir "$LIBTMUX_DOCS_TEST_PRODUCTION_SITE/$locale")
-    done
-    cp "$LIBTMUX_DOCS_TEST_PRODUCTION_SITE/en/robots.txt" "$LIBTMUX_DOCS_TEST_PRODUCTION_SITE/robots.txt"
+    (cd site && LIBTMUX_DOCS_PORT='' \
+      LIBTMUX_DOCS_BASE=/ LIBTMUX_DOCS_ROOT=/ \
+      LIBTMUX_DOCS_VERSION=latest LIBTMUX_DOCS_VERSION_KIND=trunk \
+      LIBTMUX_DOCS_SKIP_PAGEFIND=true pnpm exec astro build \
+      --outDir "$LIBTMUX_DOCS_TEST_PRODUCTION_SITE")
   ) 9>.build.lock
 else
   ./scripts/build-site.sh
 fi
 fi
 
-[[ -f "$out$preview/en/index.html" ]] || { echo "missing audited assembly: $out$preview/en" >&2; exit 1; }
+[[ -f "$out$preview/index.html" ]] || { echo "missing audited assembly: $out$preview" >&2; exit 1; }
 step 'Sphinx inventories and rendered destinations'
-uv run --locked python scripts/check-inventories.py "$out$preview/en" "$preview/en/"
+uv run --locked python scripts/check-inventories.py "$out$preview" "$preview/"
 if [[ -n "$preview" ]]; then
-  [[ -f "$LIBTMUX_DOCS_TEST_PRODUCTION_SITE/en/sitemap-index.xml" ]] || { echo 'missing production root render' >&2; exit 1; }
+  [[ -f "$LIBTMUX_DOCS_TEST_PRODUCTION_SITE/sitemap-index.xml" ]] || { echo 'missing production root render' >&2; exit 1; }
   step 'preview isolation'
   bash scripts/check-preview.sh "$out" "${preview#/}"
 fi
@@ -446,16 +432,15 @@ fi
 # here resolved before this check existed, because the missing ones were
 # simply never emitted.
 # The checks below read the site; `$out` is the bucket root, which also holds
-# robots.txt above every locale. The site itself is one segment in.
-site_out="$out$preview/${LIBTMUX_DOCS_LOCALE:-en}"
+site_out="$out$preview"
 
 step 'sidebar references'
-LIBTMUX_DOCS_LOCALES_ROOT="$preview" node scripts/check-sidebar-refs.mjs "$site_out"
+LIBTMUX_DOCS_ROOT="$preview/" node scripts/check-sidebar-refs.mjs "$site_out"
 
 # A cross-reference that stops resolving still renders, as plain code, so no
 # link breaks and nothing else fails. Only a floor catches it.
 step 'sidebar references (negative)'
-LIBTMUX_DOCS_LOCALES_ROOT="$preview" ./scripts/check-sidebar-refs.negative.sh "$site_out"
+LIBTMUX_DOCS_ROOT="$preview/" ./scripts/check-sidebar-refs.negative.sh "$site_out"
 
 step 'cross-reference resolution'
 node scripts/check-xrefs.mjs "$site_out"
@@ -474,10 +459,10 @@ node scripts/check-type-links.negative.mjs
 # The edge function decides file-versus-page from an extension allowlist. A
 # generator adding a file type breaks that URL class at the CDN, where no link
 # check here can see it — every link in the tree still resolves.
-# The reference tree carries no version and no locale, so a page there has no
+# The reference tree carries no version, so a page there has no
 # other page to point at. Nothing else asserts a canonical anywhere.
 step 'reference canonicals'
-LIBTMUX_DOCS_LOCALES_ROOT="$preview" node scripts/check-canonicals.mjs "$site_out"
+LIBTMUX_DOCS_ROOT="$preview/" node scripts/check-canonicals.mjs "$site_out"
 
 step 'reference canonicals (negative)'
 node scripts/check-canonicals.negative.mjs
@@ -505,7 +490,7 @@ node scripts/check-api-fidelity.mjs "$site_out"
 # twin as well — which only a full assembly produces. Both run against a
 # running server; `pnpm test:publication` reports that they were not run rather than
 # implying they passed.
-if curl --connect-timeout 1 --max-time 3 -sf -o /dev/null "$SERVE_SITE/py/latest/reference/libtmux-server/"; then
+if curl --connect-timeout 1 --max-time 3 -sf -o /dev/null "$SERVE_SITE/py/reference/libtmux-server/"; then
   # Type is checked here rather than with the static suites because half of
   # it is a rendering question: which faces a page opens with is answered by
   # laying the page out, not by reading its HTML.
@@ -530,7 +515,7 @@ if curl --connect-timeout 1 --max-time 3 -sf -o /dev/null "$SERVE_SITE/py/latest
   step 'Ruby and Lua browser coverage'
   (cd site && node scripts/check-ruby-lua.mjs "$SERVE_SITE")
 
-  if curl --connect-timeout 1 --max-time 3 -sf -o /dev/null "$SERVE_SITE/py/latest/api/api/libtmux.server/"; then
+  if curl --connect-timeout 1 --max-time 3 -sf -o /dev/null "$SERVE_SITE/py/api/api/libtmux.server/"; then
     step 'native page navigation'
     (cd site && node scripts/check-native-shell.mjs "$SERVE_SITE")
     (cd site && node scripts/check-native-navigation.mjs "$SERVE_SITE")

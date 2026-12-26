@@ -29,7 +29,7 @@ describe('the page header (PageApiDetail, adoption steps 2 and 3)', () => {
     windows.push(win)
     const { document } = win
     document.body.innerHTML = withoutScope(await renderAstroTemplate(template, {
-      url: `https://libtmux.org/en/rs/latest/reference/${tokio.slug}/`, props: { model, owner: tokio },
+      url: `https://libtmux.org/rs/reference/${tokio.slug}/`, props: { model, owner: tokio },
     }))
     expect(document.querySelector('[data-api-copy-name]')?.getAttribute('data-api-copy-name')).toBe('use libtmux::tokio::Server;')
     const header = document.querySelector('.api-reference-eyebrow')!
@@ -46,7 +46,7 @@ describe('the page header (PageApiDetail, adoption steps 2 and 3)', () => {
     expect(details.textContent).not.toMatch(/Features|members/)
     expect(details.textContent).toContain('libtmux::blocking::Server')
     document.body.innerHTML = withoutScope(await renderAstroTemplate(template, {
-      url: `https://libtmux.org/en/rs/latest/reference/${blocking.slug}/`, props: { model, owner: blocking },
+      url: `https://libtmux.org/rs/reference/${blocking.slug}/`, props: { model, owner: blocking },
     }))
     expect(document.querySelector('.api-cargo-requirement')?.textContent?.replace(/\s+/g, ' ')).toContain('Needs Cargo feature blocking (on by default)')
     expect(document.querySelector('[data-api-build-subject="blocking"]')?.hasAttribute('data-outside')).toBe(false)
@@ -83,7 +83,7 @@ describe('the page header (PageApiDetail, adoption steps 2 and 3)', () => {
     const win = new Window()
     windows.push(win)
     win.document.body.innerHTML = withoutScope(await renderAstroTemplate(template, {
-      url: 'https://libtmux.org/en/go/latest/reference/glossary/', props: { model: go, glossary: true },
+      url: 'https://libtmux.org/go/reference/glossary/', props: { model: go, glossary: true },
     }))
     expect(win.document.querySelector('nav[aria-label="On this page"]')).not.toBeNull()
   })

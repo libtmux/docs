@@ -10,6 +10,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
 import { parse as parseToml } from 'smol-toml'
+import { reviewedCompilers } from '../../packages/api-model/src/languages/lean.ts'
 import { leanReleases, leanRules } from '../../packages/api-model/src/languages/lean-claims.ts'
 import { LEAN_EXPORTER } from '../../site/src/lib/lean-revisions.ts'
 
@@ -22,6 +23,15 @@ function verifyRanges(checkout, symbols) {
     const lines = sources.get(file)
     if ([[line, column], [endLine, endColumn], [selectionLine, selectionColumn]].some(([n, col]) =>
       lines[n - 1] === undefined || lines[n - 1].length < col)) throw new Error(`${id}: stale source range in ${file}`)
+  }
+}
+
+/** The exporter runs from its own checkout, where elan would otherwise pick that commit's compiler over the library's. */
+export function leanReferenceEnvironment(library, head) {
+  return {
+    ELAN_TOOLCHAIN: readFileSync(join(library, 'lean-toolchain'), 'utf8').trim(),
+    LIBTMUX_DOCS_SOURCE_SHA: head,
+    LIBTMUX_DOCS_LEAN_EXPORTER_SHA: LEAN_EXPORTER,
   }
 }
 
@@ -50,7 +60,7 @@ export function verifyLeanReference({ model, artifact, artifactPath, checkout, e
   verifyRanges(checkout, model.symbols)
   execFileSync('lean', ['--run', 'scripts/Reference.lean', '--check', checkout], {
     cwd: exporter, stdio: 'inherit',
-    env: { ...process.env, LIBTMUX_DOCS_SOURCE_SHA: head, LIBTMUX_DOCS_LEAN_EXPORTER_SHA: revision },
+    env: { ...process.env, ...leanReferenceEnvironment(checkout, head) },
   })
   const bytes = readFileSync(artifactPath)
   if (!isDeepStrictEqual(artifact, JSON.parse(bytes))) throw new Error('Lean compiler artifact changed during verification')
@@ -160,6 +170,12 @@ export function leanExamples(model, tree, recorded, page) {
 
   const home = structuredClone(recorded)
   const file = (name) => home.files.find((entry) => entry.name === name)
+  // A reviewed compiler has already run this program, so its version can follow the port's.
+  const { compiler } = model.nativeProvenance.exporter
+  if (reviewedCompilers.has(compiler)) {
+    file('lean-toolchain').code = `leanprover/lean4:v${compiler}\n`
+    home.prerequisites = home.prerequisites.replace(/\bLean \d+\.\d+\.\d+\b/, `Lean ${compiler}`)
+  }
   for (const [path, text] of [
     ['Examples/Linked.lean', file('Main.lean')?.code],
     ['Examples/Linked.expected', home.expectedOutput],

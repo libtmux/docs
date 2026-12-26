@@ -5,7 +5,7 @@ import { createLinkPreviewPolicy, initializeLinkPreviewPaint } from '../src/lib/
 let win: Window
 let showPopover: ReturnType<typeof vi.fn>
 beforeEach(() => {
-  win = new Window({ url: 'https://libtmux.org/en/julia/latest/reference/libtmux-server/' })
+  win = new Window({ url: 'https://libtmux.org/julia/reference/libtmux-server/' })
   for (const [name, value] of Object.entries({ window: win, document: win.document, location: win.location,
     Element: win.Element, HTMLElement: win.HTMLElement, MutationObserver: win.MutationObserver })) vi.stubGlobal(name, value)
   Object.defineProperty(win.document, 'readyState', { value: 'loading', configurable: true })
@@ -27,17 +27,17 @@ const parsed = () => win.happyDOM.waitUntilComplete()
 it('shares endpoint rules with deferred behavior, including protocol objects', () => {
   const { target } = policy()
   const origin = win.location.origin
-  for (const path of ['/en/ts/latest/reference/type/', '/en/ts/latest/mcp/tools/create_session/',
-    '/en/ts/latest/mcp/prompts/review/', '/en/ts/latest/mcp/resources/tmux-capabilities/',
-    '/en/ts/latest/mcp/resources/templates/session/']) expect(target(path, origin)?.endpoint).toBe(`${path.slice(0, -1)}.preview.json`)
-  for (const path of ['/en/ts/latest/reference/', '/en/ts/latest/mcp/resources/templates/', '/guide/',
-    '/en/ts/latest/reference/type/?q=1', 'https://elsewhere.test/reference/type/', 'javascript:alert(1)']) expect(target(path, origin)).toBeUndefined()
+  for (const path of ['/ts/reference/type/', '/ts/mcp/tools/create_session/',
+    '/ts/mcp/prompts/review/', '/ts/mcp/resources/tmux-capabilities/',
+    '/ts/mcp/resources/templates/session/']) expect(target(path, origin)?.endpoint).toBe(`${path.slice(0, -1)}.preview.json`)
+  for (const path of ['/ts/reference/', '/ts/mcp/resources/templates/', '/guide/',
+    '/ts/reference/type/?q=1', 'https://elsewhere.test/reference/type/', 'javascript:alert(1)']) expect(target(path, origin)).toBeUndefined()
 })
 
 it('marks parser-added eligible links without fetching or binding interactions', async () => {
   const fetch = vi.fn(); vi.stubGlobal('fetch', fetch)
   initializeLinkPreviewPaint(policy())
-  append('<p><a id="python" href="/en/py/v0.46.2/reference/libtmux-server/">Python</a><a id="from-env" href="../libtmux-from_env/">from_env</a></p>')
+  append('<p><a id="python" href="/pr-py-12/reference/libtmux-server/">Python</a><a id="from-env" href="../libtmux-from_env/">from_env</a></p>')
   await parsed()
   expect(marked('python')).toBe(true)
   expect(marked('from-env')).toBe(true)
@@ -135,7 +135,7 @@ it('initializes an API document before swapping from NativeShell, resolving its 
   next.documentElement.setAttribute('data-reference-previews', '')
   next.body.innerHTML = '<a id="incoming" href="../libtmux-from_env/" title="from_env">from_env</a><a id="fragment" href="#member">fragment</a>'
   const event = new win.Event('astro:before-swap')
-  Object.assign(event, { newDocument: next, to: new URL('https://libtmux.org/en/julia/latest/reference/libtmux-server/') })
+  Object.assign(event, { newDocument: next, to: new URL('https://libtmux.org/julia/reference/libtmux-server/') })
   win.document.dispatchEvent(event)
   expect(next.getElementById('incoming')!.hasAttribute('data-link-preview')).toBe(true)
   expect(next.getElementById('incoming')!.getAttribute('title')).toBe('')

@@ -160,11 +160,15 @@ export function run() {
     if (!checkout || !existsSync(join(checkout, '.git'))) offline.add(product ? `${owner}/${product}` : owner)
     return { ...sourceOf(owner, product, join(root, `site/src/data/api/${owner}.json`)), checkout }
   }
+  // A renderer unpacked for one port holds no other port's model, so it quotes none of their files.
+  const present = (owner) => existsSync(join(root, `site/src/data/api/${owner}.json`)) || existsSync(join(root, `site/src/data/port-guides/${owner}.json`))
   for (const [key, { owner, product, file }] of wanted) {
+    if (!present(owner)) continue
     const { repository, revision, checkout } = locate(owner, product)
     found[key] = cachedExample({ repository, revision, file, checkout, current: previous[key] })
   }
   for (const { owner, files } of choices) {
+    if (!present(owner)) continue
     const { repository, revision, checkout } = locate(owner)
     const resolved = cachedAlternative({ repository, revision, files, checkout, current: Object.fromEntries(files.map((file) => [file, previous[exampleSourceKey(owner, file)]])) })
     found[exampleSourceKey(owner, resolved.file)] = resolved.cached

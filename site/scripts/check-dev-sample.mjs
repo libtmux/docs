@@ -12,9 +12,9 @@ import { checkTmuxKeys } from './check-tmux-keys.mjs'
 // Row-anchored tables with different first-cell shapes: plain text, code, a
 // comma-separated flag pair, and code that wraps in a narrow column.
 const ROW_PERMALINK_PAGES = [
-  'rs/latest/concepts/server-session-window-pane/',
+  'rs/concepts/server-session-window-pane/',
   'tmux/concepts/server-session-window-pane/',
-  'ruby/latest/workspace/cli/',
+  'ruby/workspace/cli/',
 ]
 
 /** Where each row's permalink and text sit, measured in the browser. */
@@ -190,7 +190,7 @@ export async function checkDevSample(browser, base) {
       assert.equal(await page.locator('main h1').count(), 1, `${path}: one main heading`)
       const rootPath = new URL(base).pathname.replace(/\/$/, '')
       const inventoryLinks = await page.locator('footer a[href$=".inv"]').evaluateAll((links) => links.map((link) => link.getAttribute('href')))
-      // The probe renders a TypeScript reference page outside /ts/latest/, so it names no port inventory.
+      // The probe renders a TypeScript reference page outside /ts/, so it names no port inventory.
       assert.deepEqual(inventoryLinks, [...(path.startsWith('tmux/') ? [`${rootPath}/tmux/objects.inv`] : []), `${rootPath}/objects-full.inv`],
         `${path}: inventory links follow page scope`)
       assert.equal(await page.getByRole('link', { name: 'About Sphinx inventories', exact: true }).getAttribute('href'), `${rootPath}/meta/intersphinx/`)
@@ -265,7 +265,7 @@ export async function checkDevSample(browser, base) {
           'The previous declaration fragment remains available')
         const equivalents = page.locator('section:has(> #api-other-ports) .api-eq-table .api-elsewhere-value a')
         const hrefs = await equivalents.evaluateAll((links) => links.map((link) => link.getAttribute('href')))
-        const java = hrefs.find((href) => /\/java\/latest\/reference\/.*capture/.test(href))
+        const java = hrefs.find((href) => /\/java\/reference\/.*capture/.test(href))
         assert(java, 'Pane.capture has its verified Java equivalent')
         const equivalent = await page.request.get(new URL(java, base).href)
         assert(equivalent.ok(), `${java}: equivalent declaration HTTP ${equivalent.status()}`)

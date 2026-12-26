@@ -13,8 +13,6 @@ import { PNG } from 'pngjs'
  * pixels, and again under forced colors, where the system palette repaints
  * the page and the mark keeps its own light plate.
  */
-const SERVED_VERSION = JSON.parse(process.env.LIBTMUX_DOCS_PORT_DEFAULTS || '{}').rs ?? 'latest'
-
 /** Images follow the device wherever the embedding page's `color-scheme` is not consulted. */
 const IMAGES_FOLLOW_THE_DEVICE = 'html, html * { color-scheme: normal !important }'
 
@@ -97,7 +95,7 @@ function assertPlated({ plate, dark }, { where, device, site }) {
 export async function checkLanguageIconScheme(browser, base) {
   const places = [
     ['the homepage language picker', `${base}/?port=rs`, '[data-home-launcher] [data-page-port-switcher] > summary img[data-home-language-icon="rs"]'],
-    ['a Rust page', `${base}/rs/${SERVED_VERSION}/core/`, '.page-port-icon > img[data-language-icon="rs"]'],
+    ['a Rust page', `${base}/rs/core/`, '.page-port-icon > img[data-language-icon="rs"]'],
   ]
   for (const [where, url, icon] of places) {
     for (const [images, css] of [['by the page', undefined], ['by the device', IMAGES_FOLLOW_THE_DEVICE]]) {

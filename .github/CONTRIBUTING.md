@@ -40,8 +40,8 @@ named ports' dev servers and the root shell on free internal ports, puts one
 proxy in front of them, and prints the address to open. Ctrl-C stops every
 server.
 
-The proxy sends `/en/<port>/latest/` to that port's dev server, which reloads
-as `pnpm dev` does. Any other page under `/en/` goes to the root shell, then
+The proxy sends `/<port>/` to that port's dev server, which reloads
+as `pnpm dev` does. Any other page goes to the root shell, then
 to the assembled site in `_site/` when `pnpm build:site` has produced one.
 A language with no local build gets a page that names it and links to the
 same path on libtmux.org. A dev server also loads modules from root-level
@@ -358,15 +358,12 @@ $ node site/scripts/check-dev.mjs --global-header
 A link the page marks for a preview card must have a card to show. The preview
 check hovers the C function link of a method page, then asks for the payload of
 every marked link on four pages. It asks only for destinations the dev build
-serves: one version of each port's reference, as its build target says, so the
-Python reference that the other ports link to at its default version is not asked for. What
-it leaves out is bounded: only reference trees whose publisher owns the version
-tree (`publishesOwnTree`), at versions the dev build does not serve. A payload
-missing on a port the build does serve is reported, and the check fails if it
-would not report one. Both checks run in the publication audit through the full
+serves, so the reference of a port that build does not include is not asked for.
+A payload missing on a port the build does serve is reported, and the check
+fails if it would not report one. Both checks run in the publication audit through the full
 `check-dev.mjs` matrix, on its own source mirror and not on the assembly. The
 trees it leaves out are the shell's own in the assembly (each port's shell build
-renders `<slug>/<version>/reference/`), and `reference-previews.test.ts` reads
+renders `<slug>/reference/`), and `reference-previews.test.ts` reads
 every port and tmux tree there and requires a payload beside each page a link is
 marked for:
 
@@ -945,13 +942,11 @@ Serve one port from a development server and add the parameter to any page:
 
 ```console
 $ LIBTMUX_DOCS_PORT=go \
-    LIBTMUX_DOCS_BASE=/en/go/latest/ \
-    LIBTMUX_DOCS_ROOT=/en \
-    LIBTMUX_DOCS_PORT_ROOT=/en \
+    LIBTMUX_DOCS_BASE=/go/ \
     pnpm dev
 ```
 
-Then open `/en/go/latest/guides/capturing-output/?panels=1`.
+Then open `/go/guides/capturing-output/?panels=1`.
 
 ## Pull requests
 

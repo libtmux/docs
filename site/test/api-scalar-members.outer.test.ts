@@ -65,7 +65,7 @@ async function tables() {
     const model = API_MODELS[port]
     const owner = model.symbols.find((symbol) => symbol.id === id)!
     const table = memberTable(owner, model.symbols.filter((symbol) => symbol.parent === owner.id), port)!
-    const hrefFor = (symbol: { slug?: string }) => `/en/${port}/latest/reference/${symbol.slug}/`
+    const hrefFor = (symbol: { slug?: string }) => `/${port}/reference/${symbol.slug}/`
     html.push(await renderAstroTemplate(template, { props: {
       owner, members: table.rows, index: new SymbolIndex(model.symbols, hrefFor, port), hrefFor, columns: table.columns, label: table.label,
       cellType: (member: ApiSymbol) => fieldCellType(member, port),

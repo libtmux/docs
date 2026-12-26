@@ -29,7 +29,7 @@ describe('the replay player', () => {
 
   /** The bar bound to `root`, with the page's script's view of motion and visibility. `reveal` reports the player as on screen. */
   function bind(options: Partial<ReplayOptions> = {}, { reduced = false, intersect = true }: Setup = {}) {
-    const win = new Window({ url: 'https://libtmux.org/en/rs/latest/' })
+    const win = new Window({ url: 'https://libtmux.org/rs/' })
     windows.push(win)
     win.document.body.innerHTML = MARKUP
     const document = win.document as unknown as Document

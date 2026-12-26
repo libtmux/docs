@@ -82,7 +82,7 @@ try {
 
 `Invoke-TmuxPaneCommand` runs the command in a subshell. A nonzero exit
 status is a result, so this example checks `ExitStatus` explicitly.
-[`TimedOut`](/csharp/latest/reference/libtmux-panerunresult-timedout/)
+[`TimedOut`](/csharp/reference/libtmux-panerunresult-timedout/)
 means the command may still be running; the script treats that as
 failure and still cleans up its owned session.
 

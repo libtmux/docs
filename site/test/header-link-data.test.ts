@@ -228,7 +228,7 @@ describe('header links', () => {
     expect(asTuples(portHeaderLinks(PORT_BY_SLUG.lua!).rows)).toEqual(LINKS.lua!.rows.map((row) => [...row]))
   })
 
-  it('links only to https pages on the hosts the inventory names, without version, locale or preview prefix', () => {
+  it('links only to https pages on the hosts the inventory names, without a version or preview prefix', () => {
     const hosts = [{ name: 'GitHub', hostname: 'github.com', icon: 'github' as const }, ...Object.values(PACKAGE_HOSTS), ...Object.values(API_HOSTS)]
     for (const port of PORTS) {
       const { actions, rows } = links(port.slug)
@@ -237,7 +237,7 @@ describe('header links', () => {
         expect(parsed.protocol, url).toBe('https:')
         expect(hosts.some((host) => servedBy(host, parsed.hostname)), url).toBe(true)
         expect(parsed.search + parsed.hash, url).toBe('')
-        expect(parsed.pathname, url).not.toMatch(/^\/(?:pr-\d+\/)?(?:en|ja)\/|\/latest(?:\/|$)/)
+        expect(parsed.pathname, url).not.toMatch(/^\/pr-\d+\/|\/latest(?:\/|$)/)
       }
     }
   })

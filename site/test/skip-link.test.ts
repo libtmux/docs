@@ -16,7 +16,7 @@ const FOCUSABLE = 'a[href], button, summary, input, select, textarea, [tabindex]
 
 describe('the skip link', () => {
   it('is the first focusable element of a rendered page, ahead of the header, and names main#content', async () => {
-    const html = await renderPage(templates.baseLayout, '/en/go/latest/', { pagePath: '', portSlug: 'go' })
+    const html = await renderPage(templates.baseLayout, '/go/', { pagePath: '', portSlug: 'go' })
     const { document } = parseHtml(html)
     const first = document.body.querySelector(FOCUSABLE)!
     expect(first.className).toBe('skip-link')
@@ -58,7 +58,7 @@ describe('the skip link', () => {
 
   describe('followed', () => {
     const mount = (body: string) => {
-      const win = new Window({ url: 'https://libtmux.org/en/go/latest/' })
+      const win = new Window({ url: 'https://libtmux.org/go/' })
       win.document.body.innerHTML = body
       installSkipLink(win.document as unknown as Document)
       return win

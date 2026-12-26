@@ -1,7 +1,7 @@
 ---
 import SearchPanel from './SearchPanel.astro'
-import { withPortRoot, withRoot } from '../lib/site-root'
-import { PORT_BY_SLUG, portPageUrl, referenceUrl } from '../lib/ports'
+import { withRoot } from '../lib/site-root'
+import { portTree, PORT_BY_SLUG, portPageUrl, referenceUrl } from '../lib/ports'
 
 interface Props {
   port?: string
@@ -17,7 +17,7 @@ const { port, version } = Astro.props
  * /search/, and this intercepts the click — with no JavaScript the link still
  * works, which is why it is a link and not a button.
  */
-const searchHref = port ? withPortRoot(`/${port}/${version}/search/`) : withRoot('/search/')
+const searchHref = port ? withRoot(`/${portTree(port, version)}search/`) : withRoot('/search/')
 const meta = port ? PORT_BY_SLUG[port] : undefined
 // When the index does not load, the reader can still browse the port.
 const fallbackLinks = meta ? [{ label: `${meta.name} API index`, href: referenceUrl(meta, version) }, { label: `${meta.name} guides`, href: portPageUrl(meta, version, 'guides') }] : undefined

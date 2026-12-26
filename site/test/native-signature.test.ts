@@ -211,7 +211,7 @@ it.each([
   const model = JSON.parse(readFileSync(new URL('../src/data/api/scala.json', import.meta.url), 'utf8')) as ApiModel
   const symbol = model.symbols.find((entry) => entry.id === `io.github.libtmux.scaladsl.${suffix}`)!
   const signatureLayouts = await apiSignatureLayouts(symbol, 'scala')
-  const index = new SymbolIndex(model.symbols, (entry) => `/en/scala/latest/reference/${entry.slug}/`, 'scala')
+  const index = new SymbolIndex(model.symbols, (entry) => `/scala/reference/${entry.slug}/`, 'scala')
   const container = await experimental_AstroContainer.create()
   const win = new Window()
   try {
@@ -226,7 +226,7 @@ it.each([
     const qualified = symbol.signatures[0]!.returns!.split('[')[0]!
     const type = model.symbols.find((entry) => entry.id === qualified.replace(/^_root_\./, ''))!
     expect([...win.document.querySelectorAll('a')].filter((link) => link.textContent === qualified).map((link) => link.getAttribute('href')))
-      .toEqual([`/en/scala/latest/reference/${type.slug}/`])
+      .toEqual([`/scala/reference/${type.slug}/`])
     expect([...win.document.querySelectorAll('a')].filter((link) => link.textContent === symbol.name)).toEqual([])
     expect(win.document.querySelector('a a')).toBeNull()
   } finally { await win.happyDOM.abort() }
@@ -238,9 +238,9 @@ it.each([
   const model = JSON.parse(readFileSync(new URL('../src/data/api/scala.json', import.meta.url), 'utf8')) as ApiModel
   const symbol = model.symbols.find((entry) => entry.id === `io.github.libtmux.scaladsl.${suffix}`)!
   const signatureLayouts = await apiSignatureLayouts(symbol, 'scala')
-  const index = new SymbolIndex(model.symbols, (entry) => `/en/scala/latest/reference/${entry.slug}/`, 'scala')
+  const index = new SymbolIndex(model.symbols, (entry) => `/scala/reference/${entry.slug}/`, 'scala')
   const java = JSON.parse(readFileSync(new URL('../src/data/api/java.json', import.meta.url), 'utf8')) as ApiModel
-  index.addInventory('', parentInventory(java, (entry) => `/en/java/latest/reference/${entry.slug}/`), ['scala'], 'libtmux Java')
+  index.addInventory('', parentInventory(java, (entry) => `/java/reference/${entry.slug}/`), ['scala'], 'libtmux Java')
   const container = await experimental_AstroContainer.create()
   const win = new Window()
   try {
@@ -257,7 +257,7 @@ it.each([
     const qualified = symbol.signatures[0]!.returns!.split('[')[0]!
     const type = model.symbols.find((entry) => entry.id === qualified)
     expect([...win.document.querySelectorAll('a')].filter((link) => link.textContent === qualified).map((link) => link.getAttribute('href')))
-      .toEqual([type ? `/en/scala/latest/reference/${type.slug}/`
+      .toEqual([type ? `/scala/reference/${type.slug}/`
         : 'https://www.scala-lang.org/api/3.x/scala/collection/immutable/VectorMap.html'])
     expect([...win.document.querySelectorAll('a')].filter((link) => link.textContent === symbol.name)).toEqual([])
     expect(win.document.querySelector('a a')).toBeNull()
@@ -270,9 +270,9 @@ it.each([
   const model = JSON.parse(readFileSync(new URL('../src/data/api/scala.json', import.meta.url), 'utf8')) as ApiModel
   const symbol = model.symbols.find((entry) => entry.id === `io.github.libtmux.scaladsl.${suffix}`)!
   const signatureLayouts = await apiSignatureLayouts(symbol, 'scala')
-  const index = new SymbolIndex(model.symbols, (entry) => `/en/scala/latest/reference/${entry.slug}/`, 'scala')
+  const index = new SymbolIndex(model.symbols, (entry) => `/scala/reference/${entry.slug}/`, 'scala')
   const java = JSON.parse(readFileSync(new URL('../src/data/api/java.json', import.meta.url), 'utf8')) as ApiModel
-  index.addInventory('', parentInventory(java, (entry) => `/en/java/latest/reference/${entry.slug}/`), ['scala'], 'libtmux Java')
+  index.addInventory('', parentInventory(java, (entry) => `/java/reference/${entry.slug}/`), ['scala'], 'libtmux Java')
   const container = await experimental_AstroContainer.create()
   const win = new Window()
   try {
@@ -288,7 +288,7 @@ it.each([
       .toEqual(symbol.signatures.flatMap((signature) => signature.params.map((param) => [param.name, `#${encodeURIComponent(parameterId(symbol, param.name))}`])))
     const type = suffix.endsWith('capture') ? 'io.github.libtmux.scaladsl.CaptureSpec' : 'scala.concurrent.duration.FiniteDuration'
     const target = suffix.endsWith('capture')
-      ? `/en/scala/latest/reference/${model.symbols.find((entry) => entry.id === type)!.slug}/`
+      ? `/scala/reference/${model.symbols.find((entry) => entry.id === type)!.slug}/`
       : 'https://www.scala-lang.org/api/3.x/scala/concurrent/duration/FiniteDuration.html'
     expect([...win.document.querySelectorAll('a')].filter((link) => link.textContent === type).map((link) => link.getAttribute('href'))).toEqual([target])
     expect([...win.document.querySelectorAll('a')].filter((link) => link.textContent === symbol.name)).toEqual([])
@@ -303,9 +303,9 @@ it.each([
   const model = JSON.parse(readFileSync(new URL('../src/data/api/kotlin.json', import.meta.url), 'utf8')) as ApiModel
   const symbol = model.symbols.find((entry) => entry.id === `io.github.libtmux.kotlin.${suffix}`)!
   const signatureLayouts = await apiSignatureLayouts(symbol, 'kotlin')
-  const index = new SymbolIndex(model.symbols, (entry) => `/en/kotlin/latest/reference/${entry.slug}/`, 'kotlin')
+  const index = new SymbolIndex(model.symbols, (entry) => `/kotlin/reference/${entry.slug}/`, 'kotlin')
   const java = JSON.parse(readFileSync(new URL('../src/data/api/java.json', import.meta.url), 'utf8')) as ApiModel
-  index.addInventory('', parentInventory(java, (entry) => `/en/java/latest/reference/${entry.slug}/`), ['kotlin'], 'libtmux Java')
+  index.addInventory('', parentInventory(java, (entry) => `/java/reference/${entry.slug}/`), ['kotlin'], 'libtmux Java')
   const container = await experimental_AstroContainer.create()
   const win = new Window()
   try {
@@ -332,7 +332,7 @@ it.each([
   const symbol = model.symbols.find((entry) => entry.id === id)!
   expect(usesNativeSignatures(symbol, 'java')).toBe(true)
   const signatureLayouts = await apiSignatureLayouts(symbol, 'java')
-  const hrefFor = (entry: ApiSymbol) => `/en/java/latest/reference/${entry.slug}/`
+  const hrefFor = (entry: ApiSymbol) => `/java/reference/${entry.slug}/`
   const index = new SymbolIndex(model.symbols, hrefFor, 'java')
   const inventory = JSON.parse(readFileSync(new URL('../src/data/inventories/jdk.entries.json', import.meta.url), 'utf8')) as { e: [string, string][] }
   index.addInventory('https://docs.oracle.com/en/java/javase/21/docs/api/', inventory.e.map(([name, uri]) => ({
@@ -380,7 +380,7 @@ async function scalaObserverFixture() {
   const signatureLayouts = await apiSignatureLayouts(symbol, 'scala')
   const index = new SymbolIndex(model.symbols, (entry) => `/${entry.slug}/`, 'scala')
   const java = JSON.parse(readFileSync(new URL('../src/data/api/java.json', import.meta.url), 'utf8')) as ApiModel
-  index.addInventory('', parentInventory(java, (entry) => `/en/java/latest/reference/${entry.slug}/`), ['scala'], 'libtmux Java')
+  index.addInventory('', parentInventory(java, (entry) => `/java/reference/${entry.slug}/`), ['scala'], 'libtmux Java')
   const win = new Window()
   const signatures = await Promise.all(symbol.signatures.map((sig) => container.renderToString(component, { props: {
     symbol, sig, port: 'scala', language: 'scala', index, signatureLayouts,
@@ -398,7 +398,7 @@ async function scalaObserverFixture() {
 
 async function runHostedScalaLinks(win: Window) {
   const source = readFileSync(new URL('../scripts/check-dev.mjs', import.meta.url), 'utf8')
-  const route = source.indexOf("await page.goto(`${base}/scala/latest/reference/io-github-libtmux-scaladsl-server-windows/`)")
+  const route = source.indexOf("await page.goto(`${base}/scala/reference/io-github-libtmux-scaladsl-server-windows/`)")
   const start = source.indexOf('    const links =', route)
   const end = source.indexOf('    for (const width of [1440, 768, 390])', start)
   expect(start).toBeGreaterThan(route)
@@ -451,7 +451,7 @@ it.each([
   const symbol = model.symbols.find((entry) => entry.id === id)!
   const owner = model.symbols.find((entry) => entry.id === `libtmux_core.target.${name}`)!
   expect(owner.kind).toBe('struct')
-  const hrefFor = (entry: ApiSymbol) => `/en/rs/latest/reference/${entry.slug}/`
+  const hrefFor = (entry: ApiSymbol) => `/rs/reference/${entry.slug}/`
   const container = await experimental_AstroContainer.create()
   const win = new Window()
   try {
@@ -589,25 +589,25 @@ describe('native signature emission', () => {
     const sig = symbol.signatures[0]!
     const component = await (componentPromise ??= signatureComponent())
     const container = await experimental_AstroContainer.create()
-    const index = new SymbolIndex(model.symbols, (entry) => `/en/go/latest/reference/${entry.slug}/`, 'go')
+    const index = new SymbolIndex(model.symbols, (entry) => `/go/reference/${entry.slug}/`, 'go')
     const signatureLayouts = await apiSignatureLayouts(symbol, 'go')
     const text = () => signatureLayouts.get(sig)?.text ?? nativeSignatureText(symbol, sig, 'go')
     const win = new Window()
     try {
       win.document.body.innerHTML = await container.renderToString(component, { props: {
         symbol, sig, port: 'go', language: 'go', index, signatureLayouts,
-        nameHref: `/en/go/latest/reference/${symbol.slug}/`, nativeSignatureText: text,
+        nameHref: `/go/reference/${symbol.slug}/`, nativeSignatureText: text,
       } })
       const signature = win.document.querySelector('.api-native-signature')!
       expect(signature.getAttribute('data-code-columns')).toBe('60')
       expect(signature.getAttribute('data-code-width-status')).toBe('fits')
       expect(displayedSignature(signature)).toBe('func (s Server) ListBuffers(\n\tctx context.Context,\n\trequest ListBuffersRequest,\n) ([]string, error)')
-      expect(signature.querySelector('.api-signature-name-link')?.getAttribute('href')).toBe(`/en/go/latest/reference/${symbol.slug}/`)
+      expect(signature.querySelector('.api-signature-name-link')?.getAttribute('href')).toBe(`/go/reference/${symbol.slug}/`)
       expect([...signature.querySelectorAll('a.api-parameter-name')].map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
         ['ctx', '#tmux.Server.ListBuffers.parameter.ctx'], ['request', '#tmux.Server.ListBuffers.parameter.request'],
       ])
-      expect([...signature.querySelectorAll('a.api-type-link')].map((link) => [link.textContent, link.getAttribute('href')])).toContainEqual(['Server', '/en/go/latest/reference/tmux-server/'])
-      expect([...signature.querySelectorAll('a.api-type-link')].map((link) => [link.textContent, link.getAttribute('href')])).toContainEqual(['ListBuffersRequest', '/en/go/latest/reference/tmux-listbuffersrequest/'])
+      expect([...signature.querySelectorAll('a.api-type-link')].map((link) => [link.textContent, link.getAttribute('href')])).toContainEqual(['Server', '/go/reference/tmux-server/'])
+      expect([...signature.querySelectorAll('a.api-type-link')].map((link) => [link.textContent, link.getAttribute('href')])).toContainEqual(['ListBuffersRequest', '/go/reference/tmux-listbuffersrequest/'])
       expect(signature.querySelector('.api-keyword')?.textContent).toBe('func')
       const receiver = signature.querySelector('[data-api-role="syntax"]')!
       expect(receiver?.textContent).toBe('s')
@@ -685,7 +685,7 @@ describe('native signature emission', () => {
     const component = await (componentPromise ??= signatureComponent())
     const container = await experimental_AstroContainer.create()
     const signatureLayouts = await apiSignatureLayouts(symbol, 'go')
-    const index = new SymbolIndex(model.symbols, (entry) => `/en/go/latest/reference/${entry.slug}/`, 'go')
+    const index = new SymbolIndex(model.symbols, (entry) => `/go/reference/${entry.slug}/`, 'go')
     const win = new Window()
     try {
       win.document.body.innerHTML = await container.renderToString(component, { props: {
@@ -694,7 +694,7 @@ describe('native signature emission', () => {
       } })
       const signature = win.document.querySelector('.api-native-signature')!
       expect([...signature.querySelectorAll('a')].filter((link) => link.textContent === symbol.name)
-        .map((link) => link.getAttribute('href'))).toEqual([`/en/go/latest/reference/${target.slug}/`])
+        .map((link) => link.getAttribute('href'))).toEqual([`/go/reference/${target.slug}/`])
       expect(signature.querySelector('.api-signature-name-link')).toBeNull()
       expect(displayedSignature(signature)).toBe(signatureLayouts.get(sig)!.text)
       expect(signature.getAttribute('data-code-width-status')).toBe('fits')
@@ -728,14 +728,14 @@ describe('native signature emission', () => {
     const sig = symbol.signatures[0]!
     const component = await (componentPromise ??= signatureComponent())
     const container = await experimental_AstroContainer.create()
-    const index = new SymbolIndex(model.symbols, (entry) => `/en/julia/latest/reference/${entry.slug}/`, 'julia')
+    const index = new SymbolIndex(model.symbols, (entry) => `/julia/reference/${entry.slug}/`, 'julia')
     const signatureLayouts = await apiSignatureLayouts(symbol, 'julia')
     const text = signatureLayouts.get(sig)!.text
     const win = new Window()
     try {
       win.document.body.innerHTML = await container.renderToString(component, { props: {
         symbol, sig, port: 'julia', language: 'julia', index, signatureLayouts,
-        nameHref: `/en/julia/latest/reference/${symbol.slug}/`, nativeSignatureText: () => text,
+        nameHref: `/julia/reference/${symbol.slug}/`, nativeSignatureText: () => text,
       } })
       const signature = win.document.querySelector('.api-native-signature')!
       expect(signature.classList.contains('api-native-signature--formatted')).toBe(true)
@@ -745,7 +745,7 @@ describe('native signature emission', () => {
       expect(text.split('\n')).toHaveLength(11)
       expect(signature.querySelector('.api-signature-name-link')?.textContent).toBe('GroupResult')
       expect([...signature.querySelectorAll('a.api-parameter-name')].map((link) => link.getAttribute('href')))
-        .toEqual(['operations', 'aggregate', 'error', 'retired', 'opaque'].map((name) => `/en/julia/latest/reference/${symbol.slug}/#LibTmux.GroupResult.parameter.${name}`))
+        .toEqual(['operations', 'aggregate', 'error', 'retired', 'opaque'].map((name) => `/julia/reference/${symbol.slug}/#LibTmux.GroupResult.parameter.${name}`))
       expect([...signature.querySelectorAll('a.api-type-link')].map((link) => link.textContent)).toContain('LibTmux.CommandResult')
       const markdown = await symbolMarkdownWithLayout({ model, symbol, index })
       expect(fromMarkdown(markdown).children.find((node) => node.type === 'code')).toMatchObject({ value: symbol.signatures.map((entry) => signatureLayouts.get(entry)!.text).join('\n\n') })
@@ -882,7 +882,7 @@ describe('native signature emission', () => {
     expect(symbol).toBeDefined()
     const component = await (componentPromise ??= signatureComponent())
     const container = await experimental_AstroContainer.create()
-    const index = new SymbolIndex(model.symbols, (entry) => `/en/${port}/latest/reference/${entry.slug}/`, port)
+    const index = new SymbolIndex(model.symbols, (entry) => `/${port}/reference/${entry.slug}/`, port)
     const signatureLayouts = await apiSignatureLayouts(symbol, port)
     const text = (entry: typeof symbol, signature: typeof symbol.signatures[number], language: string) => signatureLayouts.get(signature)?.text ?? nativeSignatureText(entry, signature, language)
     const win = new Window()
@@ -891,7 +891,7 @@ describe('native signature emission', () => {
         for (const member of [false, true]) {
           win.document.body.innerHTML = await container.renderToString(component, { props: {
             symbol, sig, port, language: port, index,
-            nameHref: member ? `/en/${port}/latest/reference/${symbol.slug}/` : undefined, nativeSignatureText: text, signatureLayouts,
+            nameHref: member ? `/${port}/reference/${symbol.slug}/` : undefined, nativeSignatureText: text, signatureLayouts,
           } })
           const signature = win.document.querySelector('.api-native-signature')!
           const label = sig.label && sig.label !== '__AllParameterSets'
@@ -902,14 +902,14 @@ describe('native signature emission', () => {
             expect(signature.getAttribute('data-code-columns')).toBe('60')
             expect(signature.getAttribute('data-code-width-status')).toBe('fits')
             expect(signature.querySelector('.api-signature-name-link')?.getAttribute('href'))
-              .toBe(member ? `/en/${port}/latest/reference/${symbol.slug}/` : undefined)
+              .toBe(member ? `/${port}/reference/${symbol.slug}/` : undefined)
             for (const param of sig.params) {
               const parameter = [...signature.querySelectorAll('a.api-parameter-name')].find((link) => link.textContent === param.name)
               expect(parameter?.getAttribute('href')).toBe(`#${encodeURIComponent(`${symbol.publicId ?? symbol.id}.parameter.${param.name}`)}`)
             }
             if (symbol.name === 'setHook') {
               const options = [...signature.querySelectorAll('a.api-type-link')].find((link) => link.textContent === 'SetHookOptions')
-              expect(options?.getAttribute('href')).toBe('/en/ts/latest/reference/types-sethookoptions/')
+              expect(options?.getAttribute('href')).toBe('/ts/reference/types-sethookoptions/')
             }
           }
         }
@@ -1106,7 +1106,7 @@ public class Target {} public class Failure {} public class T {}`, 'Probe.java',
 
 it('links recovered annotations and owner type bindings in actual Java headers', async () => {
   const model = JSON.parse(readFileSync(new URL('../src/data/api/java.json', import.meta.url), 'utf8')) as ApiModel
-  const index = createApiIndex(model, (entry) => `/en/java/latest/reference/${entry.slug}/`)
+  const index = createApiIndex(model, (entry) => `/java/reference/${entry.slug}/`)
   const container = await experimental_AstroContainer.create()
   const win = new Window()
   try {
@@ -1119,7 +1119,7 @@ it('links recovered annotations and owner type bindings in actual Java headers',
       expect([...win.document.querySelectorAll('.api-native-signature')].map(displayedSignature)).toEqual([...signatureLayouts.values()].map((layout) => layout.text))
       expect(auditSignature(html).code).toBe(0)
       if (symbol.name === 'sessions') {
-        expect(win.document.querySelector('a[href="/en/java/latest/reference/io-github-libtmux-catalog-operation-operation/"]')?.textContent).toBe('Operation')
+        expect(win.document.querySelector('a[href="/java/reference/io-github-libtmux-catalog-operation-operation/"]')?.textContent).toBe('Operation')
         expect([...win.document.querySelectorAll('a')].find((link) => link.textContent === 'ReadOnly')?.getAttribute('href')).toContain('5687445832cd835b4509b9fbc264cdf1a8201093')
       }
     }

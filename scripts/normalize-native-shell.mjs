@@ -2,7 +2,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { PORT_BY_SLUG } from '../site/src/lib/ports.ts'
+import { PORT_BY_SLUG, portTree } from '../site/src/lib/ports.ts'
 import { nativeSection } from '../site/src/lib/search-state.ts'
 import { adaptHeadingLinks, nativeArticle, nativeArticleHash, nativeHash } from './native-shell-context.mjs'
 
@@ -153,6 +153,11 @@ function adaptNativePage(html, page, context, chrome, file, assetDigests) {
   if (!alreadyNormalized && nativeHash(html) !== page.htmlSha256) throw new Error(`Native page changed after context collection: ${page.file}`)
   const opening = /<article\b[^>]*>/i.exec(html)
   const afterArticle = opening.index + opening[0].length + original.length
+  // One header is compiled for every page, so its skip link names `#content`; a native article keeps its theme's id.
+  const articleId = /\sid=(["'])(.+?)\1/i.exec(opening[0])?.[2]
+  const header = articleId
+    ? chrome.header.replace(/(<a\b[^>]*\bclass="skip-link"[^>]*\bhref=")#content"/, (_link, start) => `${start}#${articleId}"`)
+    : chrome.header
   // Transform only the shell; parsing and serializing the article would rewrite its HTML.
   const transform = (outer) => {
     let result = outer
@@ -205,7 +210,7 @@ function adaptNativePage(html, page, context, chrome, file, assetDigests) {
       const charset = /<meta\b[^>]*charset[^>]*>/i.exec(content)?.[0] ?? '<meta charset="utf-8">'
       return `${open}${charset}<!-- libtmux-native-head -->${chrome.head}<!-- /libtmux-native-head -->${content.replace(charset, '')}${close}`
     })
-    .replace(/<body\b([^>]*)>\s*/i, (_tag, attributes) => `<body${attributes.replace(/\sdata-documentation-layout=["'][^"']*["']/gi, '')} data-documentation-layout="reference">\n<!-- libtmux-native-header -->${chrome.header}<!-- /libtmux-native-header -->\n`)
+    .replace(/<body\b([^>]*)>\s*/i, (_tag, attributes) => `<body${attributes.replace(/\sdata-documentation-layout=["'][^"']*["']/gi, '')} data-documentation-layout="reference">\n<!-- libtmux-native-header -->${header}<!-- /libtmux-native-header -->\n`)
     .replace(/(?:<aside class="sidebar-drawer"(?: id="native-navigation")?>[\s\S]*?<\/aside>|<!-- libtmux-native-sidebar -->[\s\S]*?<!-- \/libtmux-native-sidebar -->)/,
       () => `<!-- libtmux-native-sidebar -->${chrome.sidebar}<!-- /libtmux-native-sidebar -->`)
   after = after
@@ -269,7 +274,7 @@ export async function normalizeNativeShell(directory, prefix, { sphinxPort, vers
         const name = relative(directory, path).split(sep).join('/')
         let after = before
         if (port && /^search(?:\.html|\/index\.html)$/.test(name)) {
-          const target = `${root}/${port.slug}/${version}/search/`
+          const target = `${root}/${portTree(port.slug, version)}search/`
           const href = escapeAttribute(target)
           const scriptTarget = JSON.stringify(target).replaceAll('<', '\\u003c')
           after = `<!doctype html>

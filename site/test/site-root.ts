@@ -13,11 +13,9 @@ export const BUCKET_ROOT: string = process.env.LIBTMUX_DOCS_TEST_SITE
   ? resolve(process.env.LIBTMUX_DOCS_TEST_SITE)
   : join(HERE, '../../_site')
 
-/** The default-locale content tree, or a bare shell build used by a test. */
+/** The site's own files: the bucket's top, or a preview's folder. */
 export const ASSEMBLY_ROOT = join(BUCKET_ROOT, PREVIEW_PREFIX)
-export const SITE_ROOT = existsSync(join(ASSEMBLY_ROOT, 'en', 'index.html'))
-  ? join(ASSEMBLY_ROOT, 'en')
-  : ASSEMBLY_ROOT
+export const SITE_ROOT = ASSEMBLY_ROOT
 export const SITE_PREFIX = relative(BUCKET_ROOT, SITE_ROOT).replaceAll('\\', '/')
   .replace(/(.+)/, '$1/')
 

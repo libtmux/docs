@@ -95,13 +95,13 @@ describe('the budget', () => {
     expect(ratchetProblems({}, { 'a.md': 0 })).toContain('a.md: a baseline entry is a positive whole number of lines, not 0')
   })
 
-  it('reads every locale, port and MDX page, and not staged copies', async () => {
+  it('reads every shared, port and MDX page, and not staged copies', async () => {
     const page = fence('ts', long)
     const root = tree({
-      'ja/index.md': page, 'meta/page.mdx': page, 'ports/elixir/deep/er/page.md': page,
+      'index.md': page, 'meta/page.mdx': page, 'ports/elixir/deep/er/page.md': page,
       '_staged/fsharp/guide.md': page, 'notes.txt': page,
     })
-    expect(Object.keys(await measureExampleColumns(root))).toEqual(['ja/index.md', 'meta/page.mdx', 'ports/elixir/deep/er/page.md'])
+    expect(Object.keys(await measureExampleColumns(root))).toEqual(['index.md', 'meta/page.mdx', 'ports/elixir/deep/er/page.md'])
   })
 })
 

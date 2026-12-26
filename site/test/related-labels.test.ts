@@ -287,7 +287,7 @@ describe('the rendered related lists', () => {
     for (const { port, owner, links, before } of [...changed, ...others]) {
       const where = `${port} ${qualifiedNameOf(owner)}`
       win.document.body.innerHTML = withoutScope(await container.renderToString(template as never, {
-        request: new Request(`https://libtmux.org/en/${port}/latest/reference/${owner.slug}/`), params: { slug: owner.slug }, props: { model: API_MODELS[port], owner },
+        request: new Request(`https://libtmux.org/${port}/reference/${owner.slug}/`), params: { slug: owner.slug }, props: { model: API_MODELS[port], owner },
       }))
       const ids = [...win.document.querySelectorAll('h2[id^="api-"]')].map((heading) => heading.id)
       expect(ids, where).toContain('api-related-types')

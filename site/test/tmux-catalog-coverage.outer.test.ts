@@ -125,7 +125,7 @@ describe('tmux catalog coverage', () => {
 
   it('links the names API documentation mentions', () => {
     for (const [port, model] of Object.entries(API_MODELS)) {
-      const index = new SymbolIndex(model.symbols, (symbol) => `/en/${port}/latest/reference/${symbol.slug}/`, port)
+      const index = new SymbolIndex(model.symbols, (symbol) => `/${port}/reference/${symbol.slug}/`, port)
       for (const symbol of model.symbols) {
         const blocks = [symbol.doc, ...symbol.signatures.map((signature) => signature.doc)]
         const texts: (string | undefined)[] = blocks.flatMap((doc) => doc ? [doc.summary, doc.body,

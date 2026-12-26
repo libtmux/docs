@@ -6,6 +6,7 @@ import { readInventory, symbolEntries } from '@libtmux/api-model/reference'
 import { API_MODELS, createApiIndex, indexFor } from '../src/lib/api-models'
 import { productApiIndex } from '../src/lib/product-api'
 import { createProseLinker } from '../src/lib/prose-resolver'
+import { portTree } from '../src/lib/ports'
 
 /**
  * The federation is reachable from a build, not just from a unit test.
@@ -34,7 +35,7 @@ describe('indexFor attaches the inventories', () => {
     expect(spans.map((span) => span.text).join('')).toBe(signature.raw)
     expect(spans.find((span) => span.text === 'Connect-TmuxServer')).toMatchObject({ declaration: true })
     expect(spans.find((span) => span.text === 'Server')?.link?.href).toContain('.parameter.Server')
-    expect(spans.find((span) => span.text === 'LibTmux.Server')?.link?.href).toContain('/csharp/latest/reference/')
+    expect(spans.find((span) => span.text === 'LibTmux.Server')?.link?.href).toContain('/csharp/reference/')
     const prose = index.linkText('Use Get-TmuxSnapshot with LibTmux.Server and -ErrorAction. The example uses $SocketPath.', command)
     const refs = prose.filter((span) => span.kind === 'ref')
     expect(refs.map((span) => span.target)).toEqual(['Get-TmuxSnapshot', 'LibTmux.Server', '-ErrorAction', '$SocketPath'])
@@ -76,7 +77,7 @@ describe('indexFor attaches the inventories', () => {
     const targets = Object.fromEntries(index.linkType(member.signatures[0].raw!, member)
       .filter((span) => span.link).map((span) => [span.text, span.link!.href]))
     expect(targets.config).toContain('Server.config')
-    expect(targets.defaultTimeout).toContain('/java/latest/reference/io-github-libtmux-serverconfig-serverconfig-defaulttimeout/')
+    expect(targets.defaultTimeout).toContain('/java/reference/io-github-libtmux-serverconfig-serverconfig-defaulttimeout/')
     expect(targets.toKotlinDuration).toContain('/kotlin.time/to-kotlin-duration.html')
     expect(targets.scope).toContain('.parameter.scope')
     expect(targets.CoroutineScope).toContain('/kotlinx.coroutines/-coroutine-scope/')
@@ -98,7 +99,7 @@ describe('indexFor attaches the inventories', () => {
     expect(index.resolve('Deferred', 'any', member)?.href).toContain('/cats/effect/kernel/Deferred.html')
     expect(index.resolve('Signal', 'any', member)?.href).toContain('/fs2-core_3/3.13.0/fs2/concurrent/Signal.html')
     expect(index.resolve('io.github.libtmux.snapshot.ServerMirror', 'any', member)?.href)
-      .toContain('/java/latest/reference/io-github-libtmux-snapshot-servermirror-servermirror/')
+      .toContain('/java/reference/io-github-libtmux-snapshot-servermirror-servermirror/')
     expect(index.resolve('Handles.scala', 'any', member)?.href).toMatch(/github\.com\/libtmux\/libtmux-java\/blob\/[a-f0-9]{40}\/libtmux-scala-cats\/src\/main\/scala\/.*\/Handles\.scala$/)
     for (const prefix of ['io.github.libtmux.scaladsl', 'io.github.libtmux.scaladsl.catseffect']) {
       const server = model.symbols.find((symbol) => symbol.id === `${prefix}.Server`)!
@@ -143,10 +144,10 @@ describe('indexFor attaches the inventories', () => {
     }
     expect(indexFor(API_MODELS.py, href).resolve('AutoCloseable')?.href).toBeUndefined()
     expect(createProseLinker()('Server.open', { pagePort: 'kotlin' })).toMatchObject({
-      kind: 'link', href: '/kotlin/latest/reference/io-github-libtmux-kotlin-server-companion-open/', external: false,
+      kind: 'link', href: '/kotlin/reference/io-github-libtmux-kotlin-server-companion-open/', external: false,
     })
     expect(createProseLinker()('Observation.close', { pagePort: 'scala' })).toMatchObject({
-      kind: 'link', href: '/scala/latest/reference/io-github-libtmux-scaladsl-streaming-observation-close/', external: false,
+      kind: 'link', href: '/scala/reference/io-github-libtmux-scaladsl-streaming-observation-close/', external: false,
     })
   })
 
@@ -218,7 +219,7 @@ describe('indexFor attaches the inventories', () => {
     const signature = reader.signatures[0]
     const annotation = signature.params.find((param) => param.name === 'file')!.type!
     const core = indexFor(model, href)
-    for (const version of ['latest', 'v0.46.2']) {
+    for (const version of ['latest', 'pr-12']) {
       const product = productApiIndex(model, version)
       const external = product.linkType(annotation, reader).find((span) => span.text === 'Path')?.link
       expect(external, `${version} workspace file parameter`).toMatchObject({
@@ -226,7 +227,7 @@ describe('indexFor attaches the inventories', () => {
         href: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html',
       })
       const workspace = product.linkType(signature.returns!, reader).find((span) => span.text === 'Workspace')?.link
-      expect(workspace?.href).toContain(`/java/${version}/workspace/reference/`)
+      expect(workspace?.href).toContain(`/${portTree('java', version)}workspace/reference/`)
       expect(productApiIndex(model, version)).toBe(product)
     }
     expect(core.linkType(signature.returns!, reader).find((span) => span.text === 'Workspace')?.link?.href).toMatch(/^#/)

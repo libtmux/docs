@@ -6,8 +6,8 @@ import { dirname, join, posix, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { fromMarkdown } from 'mdast-util-from-markdown'
 import { toMarkdown } from 'mdast-util-to-markdown'
-import { PORTS } from '../site/src/lib/ports.ts'
-import { defaultVersionFor, linkedVersionFor } from '../site/src/lib/versions.ts'
+import { PORTS, portTree } from '../site/src/lib/ports.ts'
+import { linkedVersionFor } from '../site/src/lib/versions.ts'
 import { sourceGuidesFor, sourceGuideRedirectsFor, stagedSectionsFor, stagedSectionDescription, SOURCE_GUIDE_PORTS } from '../site/src/lib/port-documentation.ts'
 import { SymbolIndex, parameterId } from '../packages/api-model/src/link.ts'
 import { stripBuildMarkers } from '../site/src/lib/example-excerpt.ts'
@@ -111,7 +111,8 @@ export function rewriteLinks(content, sourcePath, route, routes, repo, revision,
   // The staged route of the last destination `targetUrl` resolved onto a page of this site.
   let stagedRoute
   const targetUrl = (destination, image = false, label) => {
-    const owned = !image && /^https?:\/\/libtmux\.org\/en\/([^/]+)\//.exec(destination)
+    // Guides written before the site had one tree per port still name a language and a version.
+    const owned = !image && /^https?:\/\/libtmux\.org\/(?:en\/)?([^/]+)\/(?:(?:latest|next|v?\d[^/]*)\/)?/.exec(destination)
     if (owned) {
       const port = owned[1] === 'dotnet' ? 'csharp' : owned[1]
       if (PORTS.some((entry) => entry.slug === port)) return destination.replace(owned[0], `/${port}/`)
@@ -176,8 +177,8 @@ export function linkSnapshotDepths(content, symbols, referenceRoot) {
     if (children.length === 2 && children[0].type === 'text' && children[0].value === 'Required depth: '
         && children[1].type === 'inlineCode') {
       symbols ??= JSON.parse(readFileSync(join(root, 'site/src/data/api/csharp.json'), 'utf8')).symbols
-      // The Markdown pipeline adds the locale and preview mount once.
-      referenceRoot ??= `/csharp/${defaultVersionFor('csharp')}/reference/`
+      // The Markdown pipeline adds the preview mount once.
+      referenceRoot ??= `/${portTree('csharp', linkedVersionFor('csharp'))}reference/`
       const label = children[1]
       const id = `LibTmux.SnapshotDepth.${label.value}`
       const matches = symbols.filter((symbol) => (symbol.publicId ?? symbol.id) === id)
@@ -423,7 +424,7 @@ export function expandDocumenter(content, sourcePath, readSource) {
       const module = /Modules = \[(LibTmux(?:MCP|Workspace)?)\]/.exec(code)?.[1]
       if (!module) throw new Error(`Unsupported Documenter module in ${sourcePath}`)
       const product = module === 'LibTmuxMCP' ? 'mcp/' : module === 'LibTmuxWorkspace' ? 'workspace/' : ''
-      return `Browse the [${module} API reference](/julia/${linkedVersionFor('julia')}/${product}reference/).`
+      return `Browse the [${module} API reference](/${portTree('julia', linkedVersionFor('julia'))}${product}reference/).`
     }
     const match = /^using Markdown\s+Markdown\.parse\("```julia\\n" \* read\(joinpath\(@__DIR__, ((?:"[^"\n]+"(?:, )?)+)\), String\) \* "\\n```"\)\s*$/.exec(code)
     if (!match) throw new Error(`Unsupported Documenter source include in ${sourcePath}`)
@@ -440,7 +441,7 @@ export function expandDocumenter(content, sourcePath, readSource) {
 function linkDocumenter(content, source) {
   const model = JSON.parse(readFileSync(join(root, 'site/src/data/api/julia.json'), 'utf8'))
   const index = new SymbolIndex(model.symbols, (symbol) =>
-    `/julia/${linkedVersionFor('julia')}/${symbol.product && symbol.product !== 'core' ? `${symbol.product}/` : ''}reference/${symbol.slug}/`, 'julia')
+    `/${portTree('julia', linkedVersionFor('julia'))}${symbol.product && symbol.product !== 'core' ? `${symbol.product}/` : ''}reference/${symbol.slug}/`, 'julia')
   const edits = []
   const walk = (node) => {
     if (node.type === 'code' && node.lang === '@raw' && node.meta === 'html') {
@@ -534,6 +535,8 @@ export function run() {
     && (!wrappersOnly || entry.parentLibrary) && !(cached && entry.slug === publicationPort))
   if (refreshCache && !selectedPort) throw new Error('--refresh-cache requires one --port')
   for (const port of selected) {
+    // A renderer unpacked for one port holds that port's guides alone.
+    if ((cached || port.parentLibrary) && port.slug !== process.env.LIBTMUX_DOCS_PORT && !existsSync(join(cacheRoot, `${port.slug}.json`))) continue
     const checkout = resolveCheckout(port, { order: [integrated || port.slug === 'lean' ? 'checkout' : 'worktree'] })
     const artifactPath = join(checkout, 'docs/_build/api.json')
     const selectedSource = process.env.LIBTMUX_DOCS_PORT === port.slug && process.env.LIBTMUX_DOCS_SOURCE_SHA

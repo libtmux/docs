@@ -23,22 +23,20 @@ import { chromium } from 'playwright'
  *
  * `p` and `$` are not measured: their ink hangs below the baseline.
  */
-/** The version the dev build mounts a port's prose pages at: its default, as check-dev sets it. */
-const defaultVersion = (port) => JSON.parse(process.env.LIBTMUX_DOCS_PORT_DEFAULTS || '{}')[port] ?? 'latest'
 const PAGES = [
-  { label: 'Rust MCP reference', path: '/rs/latest/mcp/reference/mcp-caller-calleridentity-from_env/' },
-  { label: 'Python attaching-to-tmux', get path() { return `/py/${defaultVersion('py')}/guides/attaching-to-tmux/` } },
-  { label: 'TypeScript reference', path: '/ts/latest/reference/client-client/' },
-  { label: 'Go reference', path: '/go/latest/reference/tmux-server-server/' },
+  { label: 'Rust MCP reference', path: '/rs/mcp/reference/mcp-caller-calleridentity-from_env/' },
+  { label: 'Python attaching-to-tmux', path: '/py/guides/attaching-to-tmux/' },
+  { label: 'TypeScript reference', path: '/ts/reference/client-client/' },
+  { label: 'Go reference', path: '/go/reference/tmux-server-server/' },
   { label: 'tmux manual', path: '/tmux/latest/manual/list-clients/' },
-  { label: 'Rust reference index', path: '/rs/latest/reference/' },
-  { label: 'Rust type page', path: '/rs/latest/reference/libtmux-tokio-server/' },
-  { label: 'Rust MCP tools', path: '/rs/latest/mcp/tools/' },
-  { label: 'Rust MCP tool', path: '/rs/latest/mcp/tools/create_window/' },
-  { label: 'Rust struct', path: '/rs/latest/reference/libtmux-tokio-session/' },
-  { label: 'TypeScript async method', path: '/ts/latest/reference/server-server-withconnection/' },
-  { label: 'TypeScript static attribute', path: '/ts/latest/reference/errors-libtmuxerror-code/' },
-  { label: 'TypeScript readonly attribute', path: '/ts/latest/reference/client-client-clientbrand/' },
+  { label: 'Rust reference index', path: '/rs/reference/' },
+  { label: 'Rust type page', path: '/rs/reference/libtmux-tokio-server/' },
+  { label: 'Rust MCP tools', path: '/rs/mcp/tools/' },
+  { label: 'Rust MCP tool', path: '/rs/mcp/tools/create_window/' },
+  { label: 'Rust struct', path: '/rs/reference/libtmux-tokio-session/' },
+  { label: 'TypeScript async method', path: '/ts/reference/server-server-withconnection/' },
+  { label: 'TypeScript static attribute', path: '/ts/reference/errors-libtmuxerror-code/' },
+  { label: 'TypeScript readonly attribute', path: '/ts/reference/client-client-clientbrand/' },
 ]
 // The runs of linked API names: a mark and a dotted-underlined name, with no chip around them (record 0025).
 const LINKED = '.api-elsewhere-value, .api-command-related, .tmux-usage'
@@ -733,7 +731,7 @@ export async function checkMentionDensity(browser, base) {
       }
       return found
     })
-    await page.goto(`${base}/py/${defaultVersion('py')}/guides/attaching-to-tmux/`, { waitUntil: 'load' })
+    await page.goto(`${base}/py/guides/attaching-to-tmux/`, { waitUntil: 'load' })
     await page.waitForFunction(() => document.documentElement.dataset.pageReadiness === 'ready', null, { timeout: 30000 }).catch(() => {})
     const marked = await page.locator('a:has(> .api-link-kind)').count()
     assert(marked > 0, 'No marked mention to check')
@@ -910,7 +908,7 @@ export async function checkUsageChips(browser, base) {
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const url = process.argv.find((arg) => arg.startsWith('--url='))?.slice(6) ?? 'http://localhost:47392/en'
+  const url = process.argv.find((arg) => arg.startsWith('--url='))?.slice(6) ?? 'http://localhost:47392'
   const browser = await chromium.launch()
   try {
     await checkBadgeCentring(browser, url, { sample: process.argv.includes('--sample') })

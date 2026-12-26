@@ -7,6 +7,7 @@ import argparse
 import hashlib
 import io
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -1455,6 +1456,18 @@ def build_native(checkout, revision, native_output=None):
 
 def _exporter_identity():
     script = Path(__file__).resolve()
+    # GitHub hands an action over without its history, so the commit it was
+    # asked for vouches for these bytes.
+    if revision := os.environ.get("LIBTMUX_DOCS_ACTION_SHA"):
+        if not re.fullmatch(r"[a-f0-9]{40}", revision):
+            msg = "LIBTMUX_DOCS_ACTION_SHA must be a full commit"
+            raise ValueError(msg)
+        return {
+            "repository": "libtmux/docs",
+            "revision": revision,
+            "path": script.relative_to(script.parents[3]).as_posix(),
+            "sha256": _sha256(script.read_bytes()),
+        }
     root = Path(_git(script.parent, "rev-parse", "--show-toplevel"))
     relative = script.relative_to(root).as_posix()
     revision = _git(root, "log", "-1", "--format=%H", "--", relative)

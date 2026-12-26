@@ -414,7 +414,7 @@ describe('what a name says it is', () => {
     expect(normalizeAddress('https://docs.python.org./3/library/os.html')).toBe('https://docs.python.org/3/library/os.html')
     expect(normalizeAddress('www.lua.org/manual/5.4/')).toBe('http://www.lua.org/manual/5.4/')
     expect(normalizeAddress('http://docs.python.org/3/')).toBe('http://docs.python.org/3/')
-    expect(normalizeAddress('/en/python/latest/')).toBe('/en/python/latest/')
+    expect(normalizeAddress('/python/')).toBe('/python/')
     for (const written of ['HTTPS://DOCS.PYTHON.ORG/3/', '//docs.python.org/3/', 'https://docs.python.org./3/', 'http://docs.python.org/3/', 'www.lua.org/manual/']) {
       expect(apiHostOf(written), written).toBeDefined()
     }

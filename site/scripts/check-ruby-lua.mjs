@@ -3,23 +3,23 @@
 import { newCheckContext } from './browser-context.mjs'
 import { chromium } from 'playwright'
 
-const BASE = (process.argv[2] ?? 'http://localhost:8080/en').replace(/\/$/, '')
+const BASE = (process.argv[2] ?? 'http://localhost:8080').replace(/\/$/, '')
 const VIEWPORTS = [
   ['desktop', 1440, 1000],
   ['tablet', 768, 1000],
   ['phone', 390, 900],
 ]
 const PAGES = [
-  ['Ruby core guide', '/ruby/latest/guides/core/', /LibTmux|Ruby/i],
-  ['Lua core guide', '/lua/latest/guides/overview/', /libtmux|Lua/i],
-  ['Ruby Async guide', '/ruby/latest/guides/async/', /Async|libtmux-async/i],
-  ['Lua runtime integrations', '/lua/latest/guides/runtime/', /luv|Neovim/i],
-  ['Lua core API', '/lua/latest/reference/libtmux-server/', /libtmux\.Server/i],
-  ['Ruby core API', '/ruby/latest/reference/libtmux-server/', /libtmux/i],
-  ['Ruby Async API', '/ruby/latest/reference/libtmux-async-server/', /libtmux-async/i],
-  ['Ruby MCP', '/ruby/latest/mcp/', /libtmux-mcp/i],
-  ['Ruby MCP tool', '/ruby/latest/mcp/tools/tmux_capabilities/', /tmux_capabilities/i],
-  ['Ruby workspace', '/ruby/latest/workspace/', /validate[\s\S]*plan[\s\S]*load/i],
+  ['Ruby core guide', '/ruby/guides/core/', /LibTmux|Ruby/i],
+  ['Lua core guide', '/lua/guides/overview/', /libtmux|Lua/i],
+  ['Ruby Async guide', '/ruby/guides/async/', /Async|libtmux-async/i],
+  ['Lua runtime integrations', '/lua/guides/runtime/', /luv|Neovim/i],
+  ['Lua core API', '/lua/reference/libtmux-server/', /libtmux\.Server/i],
+  ['Ruby core API', '/ruby/reference/libtmux-server/', /libtmux/i],
+  ['Ruby Async API', '/ruby/reference/libtmux-async-server/', /libtmux-async/i],
+  ['Ruby MCP', '/ruby/mcp/', /libtmux-mcp/i],
+  ['Ruby MCP tool', '/ruby/mcp/tools/tmux_capabilities/', /tmux_capabilities/i],
+  ['Ruby workspace', '/ruby/workspace/', /validate[\s\S]*plan[\s\S]*load/i],
 ]
 
 const browser = await chromium.launch()
@@ -58,7 +58,7 @@ for (const scheme of ['light', 'dark']) {
       check(expected.test(result.text), `${scheme}/${viewport}: ${name} lacks its required content`)
       check(result.mode === scheme, `${scheme}/${viewport}: ${name} rendered in ${result.mode ?? 'no'} theme`)
       check(result.overflow <= 1, `${scheme}/${viewport}: ${name} overflows horizontally by ${result.overflow}px`)
-      if (path === '/lua/latest/reference/libtmux-server/') {
+      if (path === '/lua/reference/libtmux-server/') {
         const firstPublicObject = await page.evaluate(() => {
           const current = document.querySelector('#api-nav a[aria-current="page"]')
           let node = current?.closest('[role="treeitem"]')
@@ -75,8 +75,8 @@ for (const scheme of ['light', 'dark']) {
     }
 
     for (const [name, path, label, target] of [
-      ['Ruby domains', '/ruby/latest/', 'Async', '/ruby/latest/guides/async/'],
-      ['Lua domains', '/lua/latest/', 'luv and Neovim', '/lua/latest/guides/runtime/'],
+      ['Ruby domains', '/ruby/', 'Async', '/ruby/guides/async/'],
+      ['Lua domains', '/lua/', 'luv and Neovim', '/lua/guides/runtime/'],
     ]) {
       const response = await page.goto(BASE + path, { waitUntil: 'networkidle' })
       check(response?.ok(), `${scheme}/${viewport}: ${name} landing returned ${response?.status() ?? 'no response'}`)
@@ -87,18 +87,18 @@ for (const scheme of ['light', 'dark']) {
       { target: targetPath, label })
       check(count === 1, `${scheme}/${viewport}: ${name} landing has ${label}`)
     }
-    const luaResponse = await page.goto(`${BASE}/lua/latest/`, { waitUntil: 'networkidle' })
+    const luaResponse = await page.goto(`${BASE}/lua/`, { waitUntil: 'networkidle' })
     check(luaResponse?.ok(), `${scheme}/${viewport}: Lua availability landing returned ${luaResponse?.status() ?? 'no response'}`)
     if (luaResponse?.ok()) {
       for (const product of ['mcp', 'workspace']) {
-        const offered = page.locator(`main a[href$="/lua/latest/${product}/"], [data-surface-picker] a[href$="/lua/latest/${product}/"]`)
+        const offered = page.locator(`main a[href$="/lua/${product}/"], [data-surface-picker] a[href$="/lua/${product}/"]`)
         check(await offered.count() === 0, `${scheme}/${viewport}: Lua offers unavailable ${product}`)
       }
     }
     // Lua ships neither product; their former URLs lead to the Lua home.
-    const luaHome = new URL(`${BASE}/lua/latest/`).pathname
+    const luaHome = new URL(`${BASE}/lua/`).pathname
     for (const product of ['mcp', 'workspace']) {
-      await page.goto(`${BASE}/lua/latest/${product}/`, { waitUntil: 'networkidle' })
+      await page.goto(`${BASE}/lua/${product}/`, { waitUntil: 'networkidle' })
       const landed = await page.waitForURL((url) => url.pathname === luaHome, { timeout: 2000 }).then(() => true, () => false)
       check(landed, `${scheme}/${viewport}: Lua ${product} did not redirect to the Lua home`)
     }
@@ -144,7 +144,7 @@ for (const scheme of ['light', 'dark']) {
       await page.keyboard.press('Control+k')
       const search = page.locator('#search-modal input[type="search"]')
       await search.fill('Ruby Async')
-      const result = page.locator('#search-modal .search-panel__results a[href*="/ruby/latest/"]').first()
+      const result = page.locator('#search-modal .search-panel__results a[href*="/ruby/"]').first()
       await result.waitFor({ timeout: 5000 }).catch(() => {})
       check(await result.count() > 0, `${scheme}/${viewport}: search returned no Ruby result`)
     }

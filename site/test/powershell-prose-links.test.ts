@@ -8,7 +8,7 @@ import { symbolMarkdown } from '../src/lib/symbol-markdown'
 
 const model = API_MODELS.powershell
 const command = (name: string) => model.symbols.find((symbol) => symbol.name === name)!
-const hrefFor = (symbol: ApiSymbol) => `/en/powershell/latest/reference/${symbol.slug}/`
+const hrefFor = (symbol: ApiSymbol) => `/powershell/reference/${symbol.slug}/`
 const index = createApiIndex(model, hrefFor)
 const refs = (text: string, owner: ApiSymbol) => index.linkText(text, owner).filter((span) => span.kind === 'ref')
 
@@ -17,7 +17,7 @@ describe('PowerShell native help references', () => {
     const owner = command('Invoke-TmuxCommand')
     const result = refs('TmuxCommandResult returns objects. WhatIf performs no dispatch. ErrorAction Stop handles errors. MissingType stays plain.', owner)
     expect(result.map((span) => span.target)).toEqual(['TmuxCommandResult', 'WhatIf', 'ErrorAction'])
-    expect(result[0].link?.href).toContain('/csharp/latest/reference/libtmux-tmuxcommandresult/')
+    expect(result[0].link?.href).toContain('/csharp/reference/libtmux-tmuxcommandresult/')
     expect(result[1].link?.href).toBe(`${hrefFor(owner)}#LibTmux%5CInvoke-TmuxCommand.parameter.WhatIf`)
     expect(result[2].link?.href).toBe(`${hrefFor(owner)}#LibTmux%5CInvoke-TmuxCommand.parameter.ErrorAction`)
     const arrival = new URL(result[1].link!.href, 'https://libtmux.org')
@@ -42,7 +42,7 @@ describe('PowerShell native help references', () => {
     expect(result.filter((span) => span.kind === 'link')).toEqual([
       { kind: 'link', text: 'WhatIf', href: 'https://example.com/explanation' },
     ])
-    expect(result.find((span) => span.kind === 'ref')?.link?.href).toContain('/csharp/latest/reference/libtmux-tmuxcommandresult/')
+    expect(result.find((span) => span.kind === 'ref')?.link?.href).toContain('/csharp/reference/libtmux-tmuxcommandresult/')
   })
 
   it('links validation through its reflected full type and preserves unknown custom attributes', () => {

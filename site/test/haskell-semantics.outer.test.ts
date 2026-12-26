@@ -17,8 +17,8 @@ import native from '../../packages/api-model/test/fixtures/haskell-errors-native
 vi.mock('astro:content', () => ({ getCollection: async () => [] }))
 
 const model = API_MODELS.haskell
-const index = new SymbolIndex(model.symbols, (symbol) => `/en/haskell/latest/reference/${symbol.slug}/`, 'haskell')
-const glossaryPath = '/en/haskell/latest/reference/glossary/'
+const index = new SymbolIndex(model.symbols, (symbol) => `/haskell/reference/${symbol.slug}/`, 'haskell')
+const glossaryPath = '/haskell/reference/glossary/'
 const windows: Window[] = []
 afterEach(async () => { for (const win of windows.splice(0)) await win.happyDOM.abort() })
 const named = (name: string) => model.symbols.find((symbol) => symbol.name === name)!
@@ -62,7 +62,7 @@ describe('Haskell reference semantics', () => {
     expect(terms.find((term) => term.id === 'record-field')!.detail).toContain('NoFieldSelectors')
     expect(terms.find((term) => term.id === 'opaque')!.detail).toContain('constructors')
     expect(apiGlossaryMarkdown('https://libtmux.org', glossaryPath)).toContain('### data type')
-    expect(apiGlossaryHref('data-constructor', '/en/java/latest/reference/glossary/')).toBeUndefined()
+    expect(apiGlossaryHref('data-constructor', '/java/reference/glossary/')).toBeUndefined()
   })
 
   it('uses native kind words in Markdown twins', async () => {
@@ -95,7 +95,7 @@ describe('Haskell reference semantics', () => {
     windows.push(win)
     win.document.body.innerHTML = await renderAstroTemplate(treeTemplate, {
       url: `https://libtmux.org${glossaryPath}`, props: {
-        nodes: sidebarNodes(referenceTree('haskell'), '/en/haskell/latest/reference/', 'focus', named('IdError').id),
+        nodes: sidebarNodes(referenceTree('haskell'), '/haskell/reference/', 'focus', named('IdError').id),
       },
     })
     for (const [kind, word, mark, palette] of [['data-type', 'data type', 'T', 'typealias'],
@@ -119,7 +119,7 @@ describe('Haskell reference semantics', () => {
       const win = new Window()
       windows.push(win)
       win.document.body.innerHTML = await renderAstroTemplate(template, {
-        url: `https://libtmux.org/en/haskell/latest/reference/${named(name).slug}/`,
+        url: `https://libtmux.org/haskell/reference/${named(name).slug}/`,
         props: { model, owner: named(name) },
       })
       expect(win.document.querySelector('h1')?.textContent?.trim()).toBe(name)
@@ -141,7 +141,7 @@ describe('Haskell reference semantics', () => {
     const win = new Window()
     windows.push(win)
     win.document.body.innerHTML = await renderAstroTemplate(template, {
-      url: `https://libtmux.org/en/haskell/latest/reference/${named('IdError').slug}/`,
+      url: `https://libtmux.org/haskell/reference/${named('IdError').slug}/`,
       props: { model, owner: named('IdError') },
     })
     const row = [...win.document.querySelectorAll('.api-member-list li')]
@@ -159,16 +159,16 @@ describe('Haskell reference semantics', () => {
     const inventory = referenceTree('haskell')
     const rows = (nodes: SidebarNode[]): SidebarNode[] => nodes.flatMap((node) => [node, ...rows(node.children ?? [])])
     for (const symbol of model.symbols) for (const mode of ['outline', 'focus', 'grouped'] as const) {
-      const current = rows(sidebarNodes(inventory, '/en/haskell/latest/reference/', mode, symbol.id)).filter((node) => node.current)
-      expect(current.map((node) => node.href), `${mode}:${symbol.id}`).toEqual([`/en/haskell/latest/reference/${symbol.slug}/`])
+      const current = rows(sidebarNodes(inventory, '/haskell/reference/', mode, symbol.id)).filter((node) => node.current)
+      expect(current.map((node) => node.href), `${mode}:${symbol.id}`).toEqual([`/haskell/reference/${symbol.slug}/`])
     }
     const catalog = sidebarCatalog(inventory)
     const module = named('LibTmux.Id')
     for (const name of ['parsePaneId', 'PaneId']) expect(catalog.parent.get(named(name).id), name).toBe(module.id)
     expect(new Set(catalog.membersOf(module.id).map((entry) => entry.id))).toEqual(new Set(model.symbols.filter((entry) => entry.parent === module.id).map((entry) => entry.id)))
-    const focused = sidebarNodes(inventory, '/en/haskell/latest/reference/', 'focus', named('parsePaneId').id)
-    expect(focused[0]!.href).toBe(`/en/haskell/latest/reference/${module.slug}/`)
+    const focused = sidebarNodes(inventory, '/haskell/reference/', 'focus', named('parsePaneId').id)
+    expect(focused[0]!.href).toBe(`/haskell/reference/${module.slug}/`)
     expect(focused.map((entry) => entry.label)).toContain('PaneId')
-    expect(sidebarNodes(inventory, '/en/haskell/latest/reference/', 'focus', module.id)).toHaveLength(catalog.membersOf(module.id).length + 1)
+    expect(sidebarNodes(inventory, '/haskell/reference/', 'focus', module.id)).toHaveLength(catalog.membersOf(module.id).length + 1)
   })
 })

@@ -5,7 +5,7 @@ import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { Window } from 'happy-dom'
 import { headingLinkHtml } from '../site/src/lib/heading-link.ts'
-import { PORT_BY_SLUG } from '../site/src/lib/ports.ts'
+import { PORT_BY_SLUG, portTree } from '../site/src/lib/ports.ts'
 
 export const nativeHash = (value) => createHash('sha256').update(value).digest('hex')
 
@@ -131,8 +131,8 @@ export async function collectNativeContext(directory, { prefix, sphinxPort, vers
   if (git('status', '--porcelain', '--untracked-files=no')) throw new Error(`Native source has tracked changes: ${checkout}`)
   const root = localPath(`${prefix.replace(/\/+$/, '')}/`, 'prefix')
   if (!/^[\w.-]+$/.test(version)) throw new Error(`Invalid native version: ${version}`)
-  const locale = root.split('/').filter(Boolean).at(-1)
-  const base = `${root}${port.slug}/${version}/api/`
+  const tree = portTree(port.slug, version)
+  const base = `${root}${tree}api/`
   const files = artifactFiles(directory)
   const hashes = Object.fromEntries(files.map((path) => [path, nativeHash(readFileSync(join(directory, path)))]))
   const docs = JSON.parse(readFileSync(join(directory, 'docs.json'), 'utf8'))
@@ -195,7 +195,7 @@ export async function collectNativeContext(directory, { prefix, sphinxPort, vers
         modules: [...window.document.querySelectorAll('[id^="module-"]')].map((element) => element.id),
       })
       pages.push({
-        file, path, url: `${base}${path}`, sourcePath: `${port.slug}/${version}/api/${path}`,
+        file, path, url: `${base}${path}`, sourcePath: `${tree}api/${path}`,
         title: window.document.querySelector('article h1')?.textContent?.replace(/¶$/, '').trim() ?? path,
         source, markdownHref, markdownSha256,
         htmlSha256: hashes[file], articleSha256: nativeArticleHash(nativeArticle(html)),
@@ -233,7 +233,7 @@ export async function collectNativeContext(directory, { prefix, sphinxPort, vers
   }
   if (metadata.size) throw new Error(`Native docs.json names missing pages: ${[...metadata.keys()].join(', ')}`)
   return {
-    schema: 1, port: port.slug, version, locale, root, base,
+    schema: 1, port: port.slug, version, root, base,
     source: { repository: port.repo, sha },
     artifactSha256: nativeHash(JSON.stringify(hashes)), pages, redirects, toctree: toctree ?? [],
   }

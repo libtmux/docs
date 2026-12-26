@@ -2,7 +2,6 @@ import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSy
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { spawnSync } from 'node:child_process'
-import { gzipSync } from 'node:zlib'
 import { afterEach, describe, expect, it } from 'vitest'
 import lean from '../src/data/api/lean.json'
 import { LEAN_EXPORTER, LEAN_REVISION } from '../src/lib/lean-revisions'
@@ -15,6 +14,7 @@ const testWorkflow = readFileSync(new URL('../../.github/workflows/test.yml', im
 const previewCleanup = readFileSync(new URL('../../.github/workflows/pr-preview-cleanup.yml', import.meta.url), 'utf8')
 const publicationAudit = readFileSync(new URL('../../scripts/test-all.sh', import.meta.url), 'utf8')
 const publishRoot = readFileSync(new URL('../../scripts/publish-root.sh', import.meta.url), 'utf8')
+const publishTree = readFileSync(new URL('../../scripts/publish-tree.sh', import.meta.url), 'utf8')
 const sourceGuidePorts = ['ruby', 'lua', 'powershell', 'julia', 'elixir', 'ocaml', 'haskell', 'perl', 'lisp', 'erlang', 'raku']
 
 function sourceCheckoutContract(workflow: string): void {
@@ -48,260 +48,6 @@ function sourceCheckoutContract(workflow: string): void {
   } finally { rmSync(directory, { recursive: true, force: true }) }
 }
 
-interface ManifestResponse {
-  operation: 'get-object' | 'put-object'
-  document?: unknown
-  etag?: string
-  error?: string
-  status?: number
-}
-
-const publication = {
-  build: { url: '/en/go/next/build-provenance.json', sha256: 'a'.repeat(64) },
-  artifact: { id: 17, name: 'docs-go-next', sha256: 'b'.repeat(64) },
-  run: { url: 'https://github.com/libtmux/libtmux-go/actions/runs/42', attempt: 1 },
-  publisher: { repository: 'libtmux/docs', sha: 'c'.repeat(40) },
-  destination: { prefix: 'en/go/next/', url: 'https://libtmux.org/en/go/next/' },
-}
-
-function publishManifest(responses: ManifestResponse[], env: Record<string, string> = {}) {
-  const directory = mkdtempSync(join(tmpdir(), 'libtmux-manifest-publish-'))
-  try {
-    const calls = join(directory, 'calls.jsonl')
-    writeFileSync(calls, '')
-    writeFileSync(join(directory, 'publication-receipt.json'), JSON.stringify(publication))
-    writeFileSync(join(directory, 'summary'), '')
-    writeFileSync(join(directory, 'responses.json'), JSON.stringify(responses))
-    writeFileSync(join(directory, 'aws'), `#!${process.execPath}
-const fs = require('node:fs')
-const args = process.argv.slice(2)
-const calls = fs.readFileSync(process.env.CALLS, 'utf8').trim().split('\\n').filter(Boolean)
-const response = JSON.parse(fs.readFileSync(process.env.RESPONSES, 'utf8'))[calls.length]
-const call = { args }
-if (args[1] === 'put-object') call.document = JSON.parse(fs.readFileSync(args[args.indexOf('--body') + 1], 'utf8'))
-fs.appendFileSync(process.env.CALLS, JSON.stringify(call) + '\\n')
-if (!response || args[0] !== 's3api' || args[1] !== response.operation) {
-  console.error('Unexpected AWS operation: ' + args.join(' '))
-  process.exit(90)
-}
-if (response.error) {
-  console.error(response.error)
-  process.exit(response.status)
-}
-if (args[1] === 'get-object') {
-  fs.writeFileSync(args.at(-1), JSON.stringify(response.document))
-  console.log(response.etag)
-}
-`, { mode: 0o755 })
-    const body = /- name: Upsert manifest\/<port>\.json[\s\S]*?        run: \|\n((?: {10}[^\n]*\n|\n)*)/.exec(reusable)![1]
-      .replace(/^ {10}/gm, '')
-    const result = spawnSync('bash', ['-c', body], {
-      encoding: 'utf8', timeout: 10000, env: {
-        ...process.env, PATH: `${directory}:${process.env.PATH}`, RUNNER_TEMP: directory,
-        CALLS: calls, RESPONSES: join(directory, 'responses.json'), BUCKET: 'docs-test',
-        PORT: 'go', SLUG: 'next', KIND: 'alias', LABEL: 'Next', IS_DEFAULT: 'true', RESOLVES_TO: 'v2',
-        GITHUB_STEP_SUMMARY: join(directory, 'summary'), PREFIX: 'en/go/next', ...env,
-      },
-    })
-    expect(result.error, result.stderr).toBeUndefined()
-    return {
-      ...result,
-      summary: readFileSync(join(directory, 'summary'), 'utf8'),
-      calls: readFileSync(calls, 'utf8').trim().split('\n').filter(Boolean).map((line) => JSON.parse(line)) as {
-        args: string[]
-        document?: { ports: Record<string, { slug: string; publication?: typeof publication & { operation: string } }[]>; defaultVersion: Record<string, string> }
-      }[],
-    }
-  } finally {
-    rmSync(directory, { recursive: true, force: true })
-  }
-}
-
-function existingManifest(slugs: string[]) {
-  return {
-    schema: 1,
-    ports: { go: slugs.map((slug) => ({ slug, label: slug, kind: 'tag', supported: true })) },
-    defaultVersion: { go: slugs[0] },
-  }
-}
-
-function manifestError(operation: ManifestResponse['operation'], code: string, status = 254, prefix = ''): ManifestResponse {
-  const name = operation === 'get-object' ? 'GetObject' : 'PutObject'
-  return { operation, error: `${prefix}An error occurred (${code}) when calling the ${name} operation: request failed`, status }
-}
-
-describe('port manifest publication', () => {
-  it.each([
-    manifestError('get-object', '403'),
-    manifestError('get-object', 'SlowDown'),
-    manifestError('get-object', '403', 254, 'aws: [ERROR]: '),
-    manifestError('get-object', 'AccessDenied', 254, 'aws: [ERROR]: '),
-    manifestError('get-object', 'SlowDown', 254, 'aws: [ERROR]: '),
-    manifestError('get-object', 'NoSuchKey', 254, 'Unexpected error: '),
-    { operation: 'get-object', error: 'Could not connect to the endpoint URL: https://docs-test.s3.amazonaws.com', status: 255 },
-  ] satisfies ManifestResponse[])('reports a failed read without writing: $error', (response) => {
-    const result = publishManifest([response])
-    expect(result.status, result.stderr).toBe(response.status)
-    expect(result.stderr).toContain('::error::could not read manifest/go.json')
-    expect(result.stderr).toContain(response.error)
-    expect(result.calls.map(({ args }) => args[1])).toEqual(['get-object'])
-  })
-
-  it.each(['404', 'NoSuchKey'].flatMap((code) => ['', 'aws: [ERROR]: '].map((prefix) => ({ code, prefix }))))(
-    'creates a missing manifest after $prefix$code with a conditional first write', ({ code, prefix }) => {
-      const result = publishManifest([manifestError('get-object', code, 254, prefix), { operation: 'put-object' }])
-      expect(result.status, result.stderr).toBe(0)
-      expect(result.calls[1].args.slice(-2)).toEqual(['--if-none-match', '*'])
-      expect(result.calls[1].document).toEqual({
-        schema: 1, ports: { go: [{ slug: 'next', label: 'Next', kind: 'alias', supported: true, resolvesTo: 'v2', publication: { ...publication, operation: 'published' } }] },
-        defaultVersion: { go: 'next' },
-      })
-    },
-  )
-
-  it('merges an existing document using the ETag returned with its bytes', () => {
-    const result = publishManifest([
-      { operation: 'get-object', document: existingManifest(['v1']), etag: '"first"' },
-      { operation: 'put-object' },
-    ])
-    expect(result.status, result.stderr).toBe(0)
-    expect(result.calls.map(({ args }) => args[1])).toEqual(['get-object', 'put-object'])
-    expect(result.calls[0].args).toContain('ETag')
-    expect(result.calls[1].args.slice(-2)).toEqual(['--if-match', '"first"'])
-    expect(result.calls[1].document?.ports.go.map(({ slug }) => slug)).toEqual(['v1', 'next'])
-  })
-
-  it.each(['existing', 'missing'])('re-reads after a conditional write loses the race on an %s manifest', (mode) => {
-    const result = publishManifest([
-      mode === 'existing'
-        ? { operation: 'get-object', document: existingManifest(['v1']), etag: '"first"' }
-        : manifestError('get-object', 'NoSuchKey'),
-      manifestError('put-object', 'PreconditionFailed'),
-      { operation: 'get-object', document: existingManifest(['v1', 'v2']), etag: '"second"' },
-      { operation: 'put-object' },
-    ])
-    expect(result.status, result.stderr).toBe(0)
-    expect(result.stderr).toContain('manifest write raced on attempt 1')
-    expect(result.calls.map(({ args }) => args[1])).toEqual(['get-object', 'put-object', 'get-object', 'put-object'])
-    expect(result.calls[3].args.slice(-2)).toEqual(['--if-match', '"second"'])
-    expect(result.calls[3].document?.ports.go.map(({ slug }) => slug)).toEqual(['v1', 'v2', 'next'])
-  })
-
-  it('reports a failed read during a retry without writing stale content', () => {
-    const failure = manifestError('get-object', 'SlowDown')
-    const result = publishManifest([
-      { operation: 'get-object', document: existingManifest(['v1']), etag: '"first"' },
-      manifestError('put-object', '412'), failure,
-    ])
-    expect(result.status, result.stderr).toBe(failure.status)
-    expect(result.stderr).toContain(failure.error)
-    expect(result.calls.map(({ args }) => args[1])).toEqual(['get-object', 'put-object', 'get-object'])
-  })
-
-  it('reports non-conflict write errors without retrying', () => {
-    const failure = manifestError('put-object', 'AccessDenied')
-    const result = publishManifest([
-      { operation: 'get-object', document: existingManifest(['v1']), etag: '"first"' }, failure,
-    ])
-    expect(result.status).toBe(1)
-    expect(result.stderr).toContain(failure.error)
-    expect(result.calls).toHaveLength(2)
-    expect(result.summary).toBe('')
-  })
-
-  it('preserves the original receipt only for identical immutable bytes', () => {
-    const original = { ...publication, operation: 'published', artifact: { ...publication.artifact, id: 9 } }
-    const document = { schema: 1, ports: { go: [{ slug: 'next', publication: original }] }, defaultVersion: { go: 'next' } }
-    const responses: ManifestResponse[] = [{ operation: 'get-object', document, etag: '"old"' }, { operation: 'put-object' }]
-    const immutable = publishManifest(responses, { KIND: 'tag', SKIP_SYNC: 'true' })
-    expect(immutable.status, immutable.stderr).toBe(0)
-    expect(immutable.calls[1].document?.ports.go[0].publication).toEqual(original)
-    expect(immutable.summary).toContain('original receipt was preserved')
-    const mutable = publishManifest(responses)
-    expect(mutable.status, mutable.stderr).toBe(0)
-    expect(mutable.calls[1].document?.ports.go[0].publication?.artifact.id).toBe(17)
-  })
-
-  it('describes legacy immutable bytes without a receipt as verified existing', () => {
-    const result = publishManifest([
-      { operation: 'get-object', document: existingManifest(['next']), etag: '"old"' }, { operation: 'put-object' },
-    ], { KIND: 'tag', SKIP_SYNC: 'true' })
-    expect(result.status, result.stderr).toBe(0)
-    expect(result.calls[1].document?.ports.go[0].publication?.operation).toBe('verified-existing')
-  })
-
-  it('fails without a successful receipt if an immutable manifest disagrees with the verified build', () => {
-    const document = { schema: 1, ports: { go: [{ slug: 'next', publication: { ...publication, build: { ...publication.build, sha256: 'd'.repeat(64) } } }] }, defaultVersion: {} }
-    const result = publishManifest([{ operation: 'get-object', document, etag: '"old"' }], { KIND: 'tag', SKIP_SYNC: 'true' })
-    expect(result.status).not.toBe(0)
-    expect(result.stderr).toContain('immutable publication receipt disagrees')
-    expect(result.calls).toHaveLength(1)
-    expect(result.summary).toBe('')
-  })
-
-  it('reports a conflict after three conditional write attempts', () => {
-    const responses = [1, 2, 3].flatMap((attempt): ManifestResponse[] => [
-      { operation: 'get-object', document: existingManifest([`v${attempt}`]), etag: `"${attempt}"` },
-      manifestError('put-object', '412'),
-    ])
-    const result = publishManifest(responses)
-    expect(result.status).toBe(1)
-    expect(result.stderr).toContain('::error::manifest/go.json still conflicting after 3 attempts')
-    expect(result.calls).toHaveLength(6)
-  })
-})
-
-describe('immutable byte guard', () => {
-  // The first three differ in a small file. The rest differ in a JSON file above
-  // CloudFront's compression limit, which the bucket holds gzip-encoded and
-  // `aws s3 sync` downloads that way.
-  const modes = {
-    identical: true, changed: false, 'legacy-no-record': false,
-    'large-gzip': true, 'large-before-gzip': true, 'large-gzip-other-bytes': false, 'large-missing': false,
-  } as const
-  it.each(Object.entries(modes))('handles %s remote bytes without rewriting them', (mode, accepted) => {
-    const directory = mkdtempSync(join(tmpdir(), 'libtmux-immutable-'))
-    try {
-      mkdirSync(join(directory, 'dist'))
-      mkdirSync(join(directory, 'remote'))
-      for (const folder of ['dist', 'remote']) {
-        writeFileSync(join(directory, folder, 'index.html'), folder === 'remote' && mode === 'changed' ? 'other bytes' : 'same page')
-        if (folder === 'dist' || mode !== 'legacy-no-record') writeFileSync(join(directory, folder, 'build-provenance.json'), '{}')
-      }
-      if (mode.startsWith('large-')) {
-        writeSized(join(directory, 'dist/targets.json'), CLOUDFRONT_LIMIT + 1)
-        const stored = {
-          'large-gzip': () => gzipSync(readFileSync(join(directory, 'dist/targets.json'))),
-          'large-before-gzip': () => readFileSync(join(directory, 'dist/targets.json')),
-          'large-gzip-other-bytes': () => gzipSync(Buffer.from('{"other":true}')),
-          'large-missing': () => null,
-        }[mode as 'large-gzip']()
-        if (stored) writeFileSync(join(directory, 'remote/targets.json'), stored)
-      }
-      mkdirSync(join(directory, 'publisher/scripts'), { recursive: true })
-      copyFileSync(new URL('../../scripts/large-json.sh', import.meta.url), join(directory, 'publisher/scripts/large-json.sh'))
-      writeFileSync(join(directory, 'env'), '')
-      writeFileSync(join(directory, 'aws'), `#!${process.execPath}
-const fs = require('node:fs')
-const args = process.argv.slice(2)
-if (args[0] === 's3api' && args[1] === 'list-objects-v2') console.log('1')
-else if (args[0] === 's3' && args[1] === 'sync' && args[2] === 's3://docs-test/en/go/v1/') fs.cpSync(process.env.REMOTE, args[3], { recursive: true })
-else process.exit(90)
-`, { mode: 0o755 })
-      const body = /- name: Protect immutable tag contents[\s\S]*?        run: \|\n((?: {10}[^\n]*\n|\n)*)/.exec(reusable)![1].replace(/^ {10}/gm, '')
-      const result = spawnSync('bash', ['-c', body], { cwd: directory, encoding: 'utf8', env: {
-        ...process.env, PATH: `${directory}:${process.env.PATH}`, RUNNER_TEMP: directory,
-        BUCKET: 'docs-test', PREFIX: 'en/go/v1', GITHUB_ENV: join(directory, 'env'), REMOTE: join(directory, 'remote'),
-      } })
-      expect(result.status, result.stderr).toBe(accepted ? 0 : 1)
-      expect(readFileSync(join(directory, 'env'), 'utf8')).toBe(accepted ? 'SKIP_SYNC=true\n' : '')
-      if (!accepted) expect(result.stderr).toContain('already exists with different bytes')
-    } finally {
-      rmSync(directory, { recursive: true, force: true })
-    }
-  })
-})
-
 describe('port publisher contract', () => {
   function validatePrefix(repository: string, port = '', prefix = 'pr-42', env: Record<string, string> = {}) {
     const directory = mkdtempSync(join(tmpdir(), 'libtmux-publish-prefix-'))
@@ -311,7 +57,7 @@ describe('port publisher contract', () => {
       const body = /- name: Validate path-prefix[\s\S]*?        run: \|\n((?: {10}[^\n]*\n|\n)*)/.exec(reusable)![1].replace(/^ {10}/gm, '')
       const result = spawnSync('bash', ['-c', body], { encoding: 'utf8', env: {
         ...process.env, GITHUB_REPOSITORY: repository, GITHUB_ENV: environment,
-        PREFIX_IN: prefix, PORT_IN: port, VERSION_IN: 'pr-42', KIND_IN: 'pr', DEFAULT_IN: 'false', LIBTMUX_DOCS_LOCALE: 'en', ...env,
+        PREFIX_IN: prefix, PORT_IN: port, VERSION_IN: 'pr-42', KIND_IN: 'pr', ...env,
       } })
       return { ...result, environment: readFileSync(environment, 'utf8') }
     } finally {
@@ -335,70 +81,54 @@ describe('port publisher contract', () => {
   })
 
   it.each(PORTS)('passes $slug through to its required provenance validation', ({ repo, slug }) => {
-    const result = validatePrefix(repo, slug, `${slug}/pr-42`)
+    const result = validatePrefix(repo, slug, `pr-${slug}-42`)
     expect(result.status, result.stderr).toBe(0)
-    expect(result.environment).toBe(`PREFIX=en/${slug}/pr-42\n`)
+    expect(result.environment).toBe(`PREFIX=pr-${slug}-42\n`)
   })
 
   it.each(['powershell', 'julia', 'elixir', 'haskell', 'lean'])('accepts %s latest while rejecting bare and cross-port prefixes', (slug) => {
     const repo = `libtmux/libtmux-${slug}`
-    const latest = validatePrefix(repo, slug, `${slug}/latest`, { VERSION_IN: 'latest', KIND_IN: 'trunk' })
+    const latest = validatePrefix(repo, slug, `${slug}`, { VERSION_IN: 'latest', KIND_IN: 'trunk' })
     expect(latest.status, latest.stderr).toBe(0)
-    expect(latest.environment).toBe(`PREFIX=en/${slug}/latest\n`)
-    for (const prefix of [slug, `${slug}/pr-42/child`, 'go/pr-42']) {
+    expect(latest.environment).toBe(`PREFIX=${slug}\n`)
+    for (const prefix of [slug, `pr-${slug}-42/child`, `${slug}/pr-42`, 'pr-go-42', 'pr-42']) {
       const result = validatePrefix(repo, slug, prefix)
       expect(result.status, prefix).toBe(1)
       expect(result.environment).toBe('')
     }
     const shared = validatePrefix('libtmux/docs', '', slug)
     expect(shared.status, shared.stderr).toBe(1)
-    expect(shared.stderr).toContain('bare reserved top-level name')
+    expect(shared.stderr).toContain('only this repository\'s preview at pr-N')
     expect(shared.environment).toBe('')
   })
 
-  it.each(['v1\nPROVENANCE_REVIEW_MARKER=1', 'v1\rMARKER=1', 'v1\n', 'v1/other', 'v1..2', 'v1+build'])('rejects malformed version %j without writing environment bytes', (version) => {
-    const result = validatePrefix('libtmux/libtmux-go', 'go', `go/${version}`, { VERSION_IN: version, KIND_IN: 'tag' })
+  it('accepts a port root only for that port\'s trunk', () => {
+    const at = (prefix: string, version: string, kind: string) => validatePrefix('libtmux/libtmux-go', 'go', prefix, { VERSION_IN: version, KIND_IN: kind })
+    expect(at('go', 'latest', 'trunk')).toMatchObject({ status: 0, environment: 'PREFIX=go\n' })
+    for (const [prefix, version, kind] of [['go', 'v0.2.0', 'tag'], ['go', 'pr-42', 'pr'], ['go/v0.2.0', 'v0.2.0', 'trunk'], ['ts', 'latest', 'trunk'], ['go/', 'latest', 'trunk'], ['en/' + 'go', 'latest', 'trunk']]) {
+      expect(at(prefix, version, kind), `${prefix} ${version}`).toMatchObject({ status: 1, environment: '' })
+    }
+  })
+
+  it.each(['pr-1\nPROVENANCE_REVIEW_MARKER=1', 'pr-1\rMARKER=1', 'pr-1\n', 'pr-1/other', 'pr-1..2', 'pr-01', 'pr-0', 'pr-1x'])('rejects malformed preview %j without writing environment bytes', (version) => {
+    const result = validatePrefix('libtmux/libtmux-go', 'go', `pr-go-${version.slice(3)}`, { VERSION_IN: version })
     expect(result.status, result.stderr).toBe(1)
     expect(result.environment).toBe('')
   })
 
-  it.each(['en\nPROVENANCE_REVIEW_MARKER=1', 'en\n', '../en', 'en/py', 'english'])('rejects malformed locale %j without writing environment bytes', (locale) => {
-    const result = validatePrefix('libtmux/libtmux-go', 'go', 'go/pr-42', { LIBTMUX_DOCS_LOCALE: locale })
-    expect(result.status, result.stderr).toBe(1)
-    expect(result.stderr).toContain('invalid publication locale')
-    expect(result.environment).toBe('')
+  it('knows every port', () => {
+    expect(reusable.match(/case "\$PORT_IN" in\n\s+([a-z|]+)\) ;;/)?.[1].split('|').sort()).toEqual(PORTS.map((port) => port.slug).sort())
   })
 
-  it('reserves every port and requires its exact port/version prefix', () => {
-    const reserved = reusable.match(/reserved=\(([^)]+)\)/)?.[1].trim().split(/\s+/)
-    expect(reserved).toEqual([...PORTS.map((port) => port.slug), 'manifest', '_shell'])
-    expect(reusable).toContain('"$p" != "$PORT_IN/$VERSION_IN"')
-    expect(reusable).toContain('^pr-[0-9]+$')
-    expect(reusable).toContain('PR previews cannot be defaults')
-  })
-
-  it('protects immutable releases before upload and excludes previews from production manifests', () => {
-    expect(reusable).toContain("if: inputs.version-kind == 'tag'")
-    expect(reusable).toContain('diff -qr dist "$remote"')
-    // Counted in one server-side request. The CLI-paginated form returned a
-    // null Contents for any prefix and failed every tag publish.
-    const guard = reusable.slice(reusable.indexOf('Protect immutable tag contents'), reusable.indexOf('diff -qr dist'))
-    expect(guard).toContain('--max-keys 1')
-    expect(guard).toContain("--query 'KeyCount'")
-    expect(guard).not.toMatch(/^\s+--max-items/m)
-    expect(reusable).toContain('immutable tag \'$PREFIX\' already exists with different bytes')
-    expect(reusable).toContain("if: inputs.port != '' && inputs.version-kind != 'pr'")
-  })
-
-  it('validates a specific artifact before credentials and only records a receipt after a successful sync', () => {
+  it('validates a specific artifact before credentials and records the publication only after a successful sync', () => {
     const verify = reusable.indexOf('Verify artifact and build provenance')
     const credentials = reusable.indexOf('uses: aws-actions/configure-aws-credentials')
     const sync = reusable.indexOf("Sync to this call's own prefix")
-    const manifest = reusable.indexOf('Upsert manifest/<port>.json')
+    const record = reusable.indexOf('Record the publication')
     expect(verify).toBeGreaterThan(0)
     expect(verify).toBeLessThan(credentials)
     expect(credentials).toBeLessThan(sync)
-    expect(sync).toBeLessThan(manifest)
+    expect(sync).toBeLessThan(record)
     expect(reusable.slice(sync)).not.toMatch(/continue-on-error|if:.*always\(\)/)
     expect(reusable).toContain('artifact-ids: ${{ steps.descriptor.outputs.artifact-id }}')
     expect(reusable).toContain('skip-decompress: true')
@@ -408,43 +138,46 @@ describe('port publisher contract', () => {
     expect(reusable).toContain('"$WORKFLOW_SHA" =~ ^[0-9a-f]{40}$')
   })
 
-  it('merges successful per-port fragments into both runtime switchers on the next shell publish', () => {
-    expect(shell).toContain('Merge successfully published port versions')
-    expect(shell).toContain('merge-version-manifests.mjs')
-    expect(shell).toContain('aws s3 sync "s3://$BUCKET/manifest/" published-manifests/')
-    // A manifest the shell cannot read fails the deploy. Silencing that copy
-    // is how every deploy merged nothing while logging success.
-    const merge = shell.slice(
-      shell.indexOf('Merge successfully published port versions'),
-      shell.indexOf('Sync top-level directories'),
-    )
-    expect(merge).not.toMatch(/\|\| true|2>\/dev\/null/)
+  it('rebuilds the shared pages when a port published, and reads what it published', () => {
+    const registry = job(shell, 'registry')
+    expect(registry).toContain("changed: ${{ steps.resolve.outputs.changed == 'true' || steps.ports.outputs.changed == 'true' }}")
+    expect(registry).toContain('node scripts/fetch-published.mjs published --records')
+    const build = job(shell, 'build')
+    expect(build).toContain("(github.event_name != 'schedule' || needs.registry.outputs.changed == 'true')")
+    expect(build.indexOf('node scripts/fetch-published.mjs published')).toBeLessThan(build.indexOf('pnpm build:site --part root'))
+    expect(build).toContain('LIBTMUX_DOCS_PUBLISHED: ${{ github.workspace }}/published')
+    expect(build).not.toMatch(/\|\| true/)
   })
 
-  it('merges the published manifests on every scheduled run that skips the build', () => {
-    // On a schedule the two conditions are complements: a run either builds
-    // and merges in publish-root, or merges into the live files.
-    expect(job(shell, 'build')).toContain("(github.event_name != 'schedule' || needs.registry.outputs.changed == 'true')")
-    const refresh = job(shell, 'refresh-versions')
-    expect(refresh).toContain('needs: [locales, registry]')
-    expect(refresh).toContain("if: github.event_name == 'schedule' && needs.registry.outputs.changed != 'true'")
-    expect(refresh).toMatch(/\n {4}environment:\n {6}name: docs\n {6}deployment: false\n/)
-    expect(refresh).toContain('role-to-assume: ${{ secrets.LIBTMUX_DOCS_ROLE_ARN }}')
-  })
-
-  it('passes every locale to the refresh as its own argument', () => {
-    const directory = mkdtempSync(join(tmpdir(), 'libtmux-refresh-step-'))
+  it.each([
+    ['nothing published before', undefined, 'true'],
+    ['the same builds', { go: 'a', 'tmux/latest': 'b' }, 'false'],
+    ['an earlier build of one', { go: 'old', 'tmux/latest': 'b' }, 'true'],
+  ])('compares the published trees with %s', (_, deployed, changed) => {
+    const directory = mkdtempSync(join(tmpdir(), 'libtmux-published-trees-'))
     try {
-      mkdirSync(join(directory, 'scripts'))
-      writeFileSync(join(directory, 'scripts/refresh-versions.sh'), 'printf "%s\\n" "$@"\n')
-      const result = spawnSync('bash', ['-c', stepBody(shell, 'Merge published port versions into the live versions.json')], {
-        cwd: directory, encoding: 'utf8', env: { ...process.env, LOCALES: '["en","ja"]' },
+      const trees = (value: object) => `${JSON.stringify(value, null, 2)}\n`
+      writeFileSync(join(directory, 'node'), `#!/bin/sh\nmkdir -p published && printf '%s' "$TREES" > published/trees.json\n`, { mode: 0o755 })
+      writeFileSync(join(directory, 'curl'), deployed ? `#!/bin/sh\nprintf '%s' "$DEPLOYED" > deployed.json\n` : '#!/bin/sh\nexit 22\n', { mode: 0o755 })
+      const result = spawnSync('bash', ['-c', /- id: ports\n[\s\S]*? {8}run: \|\n((?: {10}[^\n]*\n|\n)*)/.exec(shell)![1].replace(/^ {10}/gm, '')], {
+        cwd: directory, encoding: 'utf8', env: { ...process.env, PATH: `${directory}:${process.env.PATH}`, GITHUB_OUTPUT: join(directory, 'output'),
+          GITHUB_STEP_SUMMARY: join(directory, 'summary'), TREES: trees({ go: 'a', 'tmux/latest': 'b' }), DEPLOYED: trees(deployed ?? {}) },
       })
       expect(result.status, result.stderr).toBe(0)
-      expect(result.stdout).toBe('en\nja\n')
+      expect(readFileSync(join(directory, 'output'), 'utf8')).toBe(`changed=${changed}\n`)
+      if (changed === 'true') expect(readFileSync(join(directory, 'summary'), 'utf8')).toContain('- go')
     } finally {
       rmSync(directory, { recursive: true, force: true })
     }
+  })
+
+  it('publishes the tmux versions from their own build, never on a schedule', () => {
+    const build = job(shell, 'build-tmux')
+    expect(build).toContain("github.event_name != 'schedule'")
+    expect(build).toContain('pnpm build:site --part tmux')
+    expect(build).toContain('bash publish-root.sh tmux')
+    expect(build).not.toMatch(/id-token|secrets\./)
+    expect(job(shell, 'publish-tmux')).toContain('needs: [build-tmux]')
   })
 
   it.each([
@@ -553,7 +286,7 @@ describe('port publisher contract', () => {
   it('assembles previews from the integrated source guide inputs', () => {
     sourceCheckoutContract(testWorkflow)
     expect(testWorkflow).toContain('pnpm test:publication --preview "$PREVIEW_PREFIX"')
-    expect(publicationAudit).toContain('./scripts/build-site.sh --versions latest')
+    expect(publicationAudit).toContain('LIBTMUX_DOCS_VERSION_KIND=pr ./scripts/build-site.sh')
     expect(publicationAudit.indexOf("step 'unit tests'")).toBeLessThan(publicationAudit.indexOf("step 'build'"))
     expect(shell).not.toMatch(/^  (pull_request|build-preview|publish-preview|check-publish-preview):/m)
   })
@@ -611,8 +344,8 @@ describe('port publisher contract', () => {
 
   it('retains fresh production root renders before output checks on preview audits', () => {
     expect(publicationAudit).toContain("step 'production root renders'")
-    expect(publicationAudit).toContain('LIBTMUX_DOCS_VERSION_KIND=trunk LIBTMUX_DOCS_IS_DEFAULT=true')
-    expect(publicationAudit).toContain('--outDir "$LIBTMUX_DOCS_TEST_PRODUCTION_SITE/$locale"')
+    expect(publicationAudit).toContain('LIBTMUX_DOCS_VERSION=latest LIBTMUX_DOCS_VERSION_KIND=trunk')
+    expect(publicationAudit).toContain('--outDir "$LIBTMUX_DOCS_TEST_PRODUCTION_SITE"')
     expect(publicationAudit.indexOf("step 'production root renders'")).toBeLessThan(publicationAudit.indexOf("step 'output tests'"))
     expect(publicationAudit).toContain("echo 'missing production root render'")
   })
@@ -629,22 +362,22 @@ describe('publication URL audits', () => {
     const directory = mkdtempSync(join(tmpdir(), 'libtmux-sidebar-prefix-'))
     try {
       for (const { slug } of API_MODEL_PORTS) {
-        const page = join(directory, slug, 'latest/concepts')
-        const reference = join(directory, slug, 'latest/reference')
+        const page = join(directory, slug, 'concepts')
+        const reference = join(directory, slug, 'reference')
         mkdirSync(page, { recursive: true })
         mkdirSync(reference, { recursive: true })
         if (!missing || slug !== 'rs') writeFileSync(join(reference, 'index.html'), 'reference')
         const host = ({ rs: 'docs.rs', go: 'pkg.go.dev', java: 'javadoc.io' } as Record<string, string>)[slug]
-        const links = `<div class="surface-options"><a href="${hrefPrefix}/en/${slug}/latest/">Home</a><a href="${hrefPrefix}/en/${slug}/latest/reference/">API reference</a></div>`
+        const links = `<div class="surface-options"><a href="${hrefPrefix}/${slug}/">Home</a><a href="${hrefPrefix}/${slug}/reference/">API reference</a></div>`
           + '<div class="surface-alternatives">'
           + (host ? `<a href="https://${host}/" target="_blank" rel="noopener noreferrer">${host}</a>` : '')
-          + (slug === 'py' ? `<a href="${hrefPrefix}/en/py/latest/api/">Upstream reference</a>` : '') + '</div>'
+          + (slug === 'py' ? `<a href="${hrefPrefix}/py/api/">Upstream reference</a>` : '') + '</div>'
         writeFileSync(join(page, 'index.html'), `<details data-surface-picker><details data-surface-group><summary><strong>Core Library</strong></summary>${links}</details></details>`
           + '<nav class="sidebar-nav"><a href="#concept">Concepts</a></nav>'.repeat(2))
       }
       const result = spawnSync(process.execPath, ['scripts/check-sidebar-refs.mjs', directory], {
         cwd: new URL('../..', import.meta.url), encoding: 'utf8',
-        env: { ...process.env, LIBTMUX_DOCS_LOCALES_ROOT: prefix, LIBTMUX_DOCS_LOCALE: 'en' },
+        env: { ...process.env, LIBTMUX_DOCS_ROOT: `${prefix}/` },
       })
       expect(result.status, result.stderr).toBe(valid ? 0 : 1)
       if (!valid) expect(result.stderr).toContain('is linked but not built')
@@ -654,19 +387,19 @@ describe('publication URL audits', () => {
   })
 
   it.each([
-    ['', '/en/py/latest/reference/server/', true],
-    ['/pr-49', '/pr-49/en/py/latest/reference/server/', true],
-    ['/pr-49', '/en/py/latest/reference/server/', false],
-    ['/pr-49', '/pr-50/en/py/latest/reference/server/', false],
+    ['', '/py/reference/server/', true],
+    ['/pr-49', '/pr-49/py/reference/server/', true],
+    ['/pr-49', '/py/reference/server/', false],
+    ['/pr-49', '/pr-50/py/reference/server/', false],
   ] as const)('checks the declared canonical within %j', (prefix, canonical, valid) => {
     const directory = mkdtempSync(join(tmpdir(), 'libtmux-canonical-prefix-'))
     try {
-      const page = join(directory, 'py/latest/reference/server')
+      const page = join(directory, 'py/reference/server')
       mkdirSync(page, { recursive: true })
       writeFileSync(join(page, 'index.html'), `<link rel="canonical" href="https://libtmux.org${canonical}">`)
       const result = spawnSync(process.execPath, ['scripts/check-canonicals.mjs', directory], {
         cwd: new URL('../..', import.meta.url), encoding: 'utf8',
-        env: { ...process.env, LIBTMUX_DOCS_LOCALES_ROOT: prefix, LIBTMUX_DOCS_LOCALE: 'en' },
+        env: { ...process.env, LIBTMUX_DOCS_ROOT: `${prefix}/` },
       })
       expect(result.status, result.stderr).toBe(valid ? 0 : 1)
       if (!valid) expect(result.stderr).toContain('canonicalise somewhere other than themselves')
@@ -695,7 +428,7 @@ describe('shell publish', () => {
     const skip = shell.indexOf('node skip-unchanged.mjs --dir dist')
     expect(skip).toBeGreaterThan(-1)
     expect(skip).toBeLessThan(shell.indexOf('run: bash publish-root.sh'))
-    expect(shell).toContain('cp scripts/skip-unchanged.mjs skip-unchanged.mjs')
+    expect(shell).toContain('cp scripts/{publish-root.sh,large-json.sh,skip-unchanged.mjs} .')
   })
 })
 
@@ -710,12 +443,13 @@ function job(workflow: string, name: string): string {
 // The body of a workflow step's `run: |` block, as bash would receive it.
 function stepBody(workflow: string, name: string): string {
   const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  return new RegExp(`- name: ${escaped}\\n[\\s\\S]*?        run: \\|\\n((?: {10}[^\\n]*\\n|\\n)*)`).exec(workflow)![1].replace(/^ {10}/gm, '')
+  const step = new RegExp(`- name: ${escaped}\\n[\\s\\S]*?        run: (?:\\|\\n((?: {10}[^\\n]*\\n|\\n)*)|(.+)\\n)`).exec(workflow)!
+  return (step[1] ?? step[2]).replace(/^ {10}/gm, '')
 }
 
 // A JSON file above 10,000,000 bytes leaves CloudFront whole unless the
-// object is stored gzip-encoded. The reusable publisher writes every port
-// version and every pull request preview, so it holds to the same rule as the
+// object is stored gzip-encoded. The reusable publisher writes every port's
+// tree and every pull request preview, so it holds to the same rule as the
 // shell: such a file never goes through the sync, and goes up once, encoded.
 describe('large JSON in the reusable publisher', { timeout: 30_000 }, () => {
   const MUTABLE = 'public, max-age=0, s-maxage=300'
@@ -727,7 +461,7 @@ describe('large JSON in the reusable publisher', { timeout: 30_000 }, () => {
     const directory = mkdtempSync(join(tmpdir(), 'libtmux-reusable-large-json-'))
     scratch.push(directory)
     mkdirSync(join(directory, 'publisher/scripts'), { recursive: true })
-    copyFileSync(new URL('../../scripts/large-json.sh', import.meta.url), join(directory, 'publisher/scripts/large-json.sh'))
+    for (const script of ['large-json.sh', 'publish-tree.sh']) copyFileSync(new URL(`../../scripts/${script}`, import.meta.url), join(directory, 'publisher/scripts', script))
     for (const path of large) writeSized(join(directory, 'dist', path), CLOUDFRONT_LIMIT + 1)
     for (const path of small) writeSized(join(directory, 'dist', path), 1_000_000)
     writeSized(join(directory, 'dist/at-the-limit.json'), CLOUDFRONT_LIMIT)
@@ -746,26 +480,43 @@ describe('large JSON in the reusable publisher', { timeout: 30_000 }, () => {
     expect(result.status, result.stderr).toBe(0)
   }
 
-  it('publishes a port version\'s catalogs gzip-encoded and keeps them out of the sync', () => {
+  it('publishes a port\'s catalogs gzip-encoded and keeps them out of the sync', () => {
     const large = ['targets.json', 'reference/data/index.json', '_astro/catalog.json']
     const directory = workspace(large, ['docs.json', 'guides/_astro/more.json'])
-    sync(directory, 'en/py/latest', MUTABLE)
-    expect(expectLargeJsonGzipped(directory, 'dist', 's3://docs-test/en/py/latest', MUTABLE)).toEqual([...large].sort())
+    sync(directory, 'py', MUTABLE)
+    expect(expectLargeJsonGzipped(directory, 'dist', 's3://docs-test/py', MUTABLE)).toEqual([...large].sort())
     const deleting = recordedCommands(directory).find((args) => args[1] === 'sync' && args.includes('--delete'))!
     expect(deleting).toContain('--delete')
     expect(deleting.filter((arg, index) => deleting[index - 1] === '--exclude' && arg.endsWith('.json')).sort())
-      .toEqual(['_astro/catalog.json', 'reference/data/index.json', 'targets.json'])
+      .toEqual(['_astro/catalog.json', 'build-provenance.json', 'reference/data/index.json', 'targets.json'])
     const assetSyncs = recordedCommands(directory).filter((args) => args[1] === 'sync' && args[3].includes('/_astro/'))
     expect(assetSyncs.length).toBeGreaterThan(0)
     expect(assetSyncs.every((args) => !args.includes('--delete') && args.includes(IMMUTABLE))).toBe(true)
+  })
+
+  it('keeps the versions a port published before when it publishes at its own root', () => {
+    const deleting = (prefix: string) => {
+      const directory = workspace([], ['index.html'])
+      sync(directory, prefix, MUTABLE)
+      const args = recordedCommands(directory).find((command) => command[1] === 'sync' && command.includes('--delete'))!
+      return args.filter((_, index) => args[index - 1] === '--exclude')
+    }
+    expect(deleting('go')).toEqual(['_astro/*', '*/_astro/*', 'build-provenance.json', 'latest/*', 'next/*', 'v[0-9]*/*'])
+    for (const prefix of ['pr-go-42', 'pr-42']) expect(deleting(prefix), prefix).toEqual(['_astro/*', '*/_astro/*', 'build-provenance.json'])
+  })
+
+  it('uploads the record of a tree after everything it lists', () => {
+    const directory = workspace(['targets.json'], ['build-provenance.json'])
+    sync(directory, 'go', MUTABLE)
+    expect(recordedCommands(directory).at(-1)!.slice(1, 4)).toEqual(['cp', 'dist/build-provenance.json', 's3://docs-test/go/build-provenance.json'])
   })
 
   it('excludes a catalog whose name holds wildcards or a newline, and nothing else', () => {
     // Unescaped, `[symbol]x.json` would also match `sx.json`, and `a*b?.json` would match `aXXbY.json`.
     const large = ['reference/[symbol]x.json', 'reference/a*b?.json', 'reference/two\nlines.json']
     const directory = workspace(large, ['reference/sx.json', 'reference/aXXbY.json', 'reference/two'])
-    sync(directory, 'en/py/latest', MUTABLE)
-    expect(expectLargeJsonGzipped(directory, 'dist', 's3://docs-test/en/py/latest', MUTABLE)).toEqual([...large].sort())
+    sync(directory, 'py', MUTABLE)
+    expect(expectLargeJsonGzipped(directory, 'dist', 's3://docs-test/py', MUTABLE)).toEqual([...large].sort())
   })
 
   it('reads an exclude pattern the way the CLI does', () => {
@@ -776,14 +527,8 @@ describe('large JSON in the reusable publisher', { timeout: 30_000 }, () => {
     expect(excluded('*/_astro/*', 'guides/_astro/more.json')).toBe(true)
   })
 
-  it('gives an immutable tag\'s catalogs the immutable policy', () => {
-    const directory = workspace(['targets.json'])
-    sync(directory, 'en/py/v0.46.2', IMMUTABLE)
-    expect(expectLargeJsonGzipped(directory, 'dist', 's3://docs-test/en/py/v0.46.2', IMMUTABLE)).toEqual(['targets.json'])
-  })
-
   it('publishes a preview\'s nested catalogs, not just those at its top', () => {
-    const large = ['en/targets.json', 'en/tmux/3.7c/targets.json']
+    const large = ['targets.json', 'tmux/3.7c/targets.json']
     const directory = workspace(large)
     sync(directory, 'pr-42', MUTABLE)
     expect(expectLargeJsonGzipped(directory, 'dist', 's3://docs-test/pr-42', MUTABLE)).toEqual([...large].sort())
@@ -791,9 +536,9 @@ describe('large JSON in the reusable publisher', { timeout: 30_000 }, () => {
 
   it('sends a build with none exactly as before', () => {
     const directory = workspace([])
-    sync(directory, 'en/py/latest', MUTABLE)
+    sync(directory, 'py', MUTABLE)
     expect(recordedCommands(directory).some((args) => args.includes('--content-encoding'))).toBe(false)
-    expect(expectLargeJsonGzipped(directory, 'dist', 's3://docs-test/en/py/latest', MUTABLE)).toEqual([])
+    expect(expectLargeJsonGzipped(directory, 'dist', 's3://docs-test/py', MUTABLE)).toEqual([])
   })
 
   it('fetches the scripts for every call, a preview included', () => {
@@ -811,16 +556,17 @@ describe('large JSON publication wiring', () => {
   // to carry the library along.
   it('ships large-json.sh wherever publish-root.sh is copied', () => {
     expect(publishRoot).toContain('large-json.sh')
-    for (const workflow of [shell, testWorkflow]) expect(workflow).toContain('cp scripts/large-json.sh large-json.sh')
-    const artifact = shell.slice(shell.indexOf('name: reserved-prefixes'), shell.indexOf('retention-days', shell.indexOf('name: reserved-prefixes')))
+    expect(shell.match(/cp scripts\/\{publish-root\.sh,large-json\.sh,skip-unchanged\.mjs\} \./g)).toHaveLength(2)
+    expect(testWorkflow).toContain('cp scripts/large-json.sh large-json.sh')
+    const artifact = shell.slice(shell.lastIndexOf('name: publication-tools', shell.indexOf('  check-publish:')), shell.indexOf('  check-publish:'))
     expect(artifact).toMatch(/^\s+publish-root\.sh$/m)
     expect(artifact).toMatch(/^\s+large-json\.sh$/m)
   })
 
   it('has the reusable publisher and the shell write catalogs through the same library', () => {
-    expect(reusable).toContain('. publisher/scripts/large-json.sh')
-    expect(reusable).toContain('large_json_upload dist "s3://$BUCKET/$PREFIX" "$CACHE_CONTROL"')
-    expect(publishRoot).toContain('large_json_upload dist "s3://$BUCKET/$locale"')
+    expect(reusable).toContain('bash publisher/scripts/publish-tree.sh dist')
+    expect(publishTree).toContain('large_json_upload "$tree" "s3://$BUCKET/$PREFIX" "$CACHE_CONTROL"')
+    expect(publishRoot).toContain('large_json_upload dist "s3://$BUCKET"')
   })
 })
 

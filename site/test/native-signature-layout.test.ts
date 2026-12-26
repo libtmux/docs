@@ -49,7 +49,7 @@ async function runHostedGeometry(measurement: Measurement) {
     }
     header.style.borderBottomWidth = '1px'
     const source = readFileSync(new URL('../scripts/check-dev.mjs', import.meta.url), 'utf8')
-    const route = source.indexOf("await page.goto(`${base}/scala/latest/reference/io-github-libtmux-scaladsl-server-windows/`)")
+    const route = source.indexOf("await page.goto(`${base}/scala/reference/io-github-libtmux-scaladsl-server-windows/`)")
     const loop = '    for (const width of [1440, 768, 390]) {'
     const start = source.indexOf(loop, route)
     const end = source.indexOf("\n    console.log('Scala overloads:", start)

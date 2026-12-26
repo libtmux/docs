@@ -57,8 +57,7 @@ process.stdout.write(JSON.stringify(responses[url]))
         PATH: `${cwd}:${process.env.PATH}`, GITHUB_OUTPUT: output,
         EVENT: 'workflow_dispatch', PORT: 'lua', GITHUB_REPOSITORY: repository,
         SOURCE_REPOSITORY: repository, REPOSITORY: repository, PUBLISH_PREVIEWS: 'true',
-        INPUT_SOURCE_REF: mergeRef, INPUT_VERSION: 'pr-42', INPUT_KIND: 'pr',
-        INPUT_DEFAULT: 'false', INPUT_RESOLVES_TO: '', INPUT_PUBLISH: 'true',
+        INPUT_SOURCE_REF: mergeRef, INPUT_VERSION: 'pr-42', INPUT_PUBLISH: 'true',
         REQUIRE_CURRENT_PR: 'true', PREVIEW_ENVIRONMENT: 'docs-preview', VERSION: 'pr-42',
         // A dispatch's own commit is deliberately different from the selected PR's merge.
         SHA: other, TESTED_MERGE: other, PR: '', EXPECTED_HEAD: '', ...env,
@@ -80,7 +79,7 @@ describe('manual Lua preview dispatch', () => {
     const result = runDispatch({ env: { INPUT_SOURCE_REF: source } })
     expect(result.status, result.stderr).toBe(0)
     expect(result.outputs).toContain(`source_ref=${merge}\n`)
-    expect(result.outputs).toContain('"version":"pr-42","kind":"pr","isDefault":false,"resolvesTo":"","publish":true')
+    expect(result.outputs).toContain('"version":"pr-42","kind":"pr","publish":true')
     expect(result.outputs).toContain('should_publish=true\n')
   })
 
@@ -94,8 +93,7 @@ describe('manual Lua preview dispatch', () => {
   it.each<Record<string, string>>([
     { EVENT: 'schedule', INPUT_PUBLISH: 'false' }, { PORT: 'rs' }, { PUBLISH_PREVIEWS: 'false' },
     { GITHUB_REPOSITORY: 'someone/libtmux-lua' }, { SOURCE_REPOSITORY: 'someone/libtmux-lua' },
-    { INPUT_VERSION: 'pr-042' }, { INPUT_VERSION: 'latest' }, { INPUT_DEFAULT: 'true' },
-    { INPUT_RESOLVES_TO: 'latest' }, { INPUT_SOURCE_REF: 'refs/pull/42/head' }, { INPUT_SOURCE_REF: 'refs/pull/43/merge' },
+    { INPUT_VERSION: 'pr-042' }, { INPUT_SOURCE_REF: 'refs/pull/42/head' }, { INPUT_SOURCE_REF: 'refs/pull/43/merge' },
   ])('rejects an ineligible dispatch before contacting GitHub: %j', (env) => {
     const result = runDispatch({ env })
     expect(result.status).toBe(1)

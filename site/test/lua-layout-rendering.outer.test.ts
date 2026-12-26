@@ -9,7 +9,7 @@ import { symbolMarkdownWithLayout } from '../src/lib/symbol-markdown'
 const model = API_MODELS.lua
 
 it('renders the page declaration, with every overload, from the Markdown layout', async () => {
-      const index = new SymbolIndex(model.symbols, (entry) => `/en/lua/latest/reference/${entry.slug}/`, 'lua')
+      const index = new SymbolIndex(model.symbols, (entry) => `/lua/reference/${entry.slug}/`, 'lua')
       for (const id of ['libtmux.Window:set_option', 'libtmux.Server:handle']) {
         const symbol = model.symbols.find((entry) => entry.id === id)!
         const { signatures, window, layouts: prepared } = await renderSignatures(symbol, 'lua', index)

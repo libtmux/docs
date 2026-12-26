@@ -7,7 +7,7 @@ import v32 from '../data/tmux/3.2a.json'
 import v37 from '../data/tmux/3.7c.json'
 import { API_MODELS, referenceHref } from './api-models'
 import { PORT_BY_SLUG } from './ports'
-import { buildsGeneralDocumentation, withPortRoot } from './site-root'
+import { buildsGeneralDocumentation, withRoot } from './site-root'
 import { rowAnchor } from './row-anchors'
 import { linkTmuxManualTree } from './tmux-manual'
 import { tmuxUsage, tmuxUsageCommands } from './tmux-library-usage'
@@ -24,9 +24,14 @@ export function tmuxManual(version: string): TmuxManual {
   return reference
 }
 
-/** Only the general English site publishes tmux's manual and C reference. */
+/** Whether a build describes tmux: the shared pages do, and a port's own build does not. */
 export function buildsTmuxDocumentation(env: Record<string, string | undefined> = process.env): boolean {
-  return buildsGeneralDocumentation(env) && (!env.LIBTMUX_DOCS_LOCALE || env.LIBTMUX_DOCS_LOCALE === 'en')
+  return buildsGeneralDocumentation(env)
+}
+
+/** Whether a build renders tmux's manual, catalog and C reference. They are a tree of their own, so the root's build only links to it. */
+export function rendersTmuxVersions(env: Record<string, string | undefined> = process.env): boolean {
+  return buildsTmuxDocumentation(env) && env.LIBTMUX_DOCS_PART !== 'root'
 }
 
 /** The kinds of tmux name the manual documents; the tmux catalog shares these names. */
@@ -131,7 +136,7 @@ export function tmuxManualEntityHref(kind: TmuxEntityKind, name: string, version
 }
 
 export function tmuxManualUrl(version = 'latest', command = ''): string {
-  return withPortRoot(`/tmux/${version}/manual/${command ? `${command}/` : ''}`)
+  return withRoot(`/tmux/${version}/manual/${command ? `${command}/` : ''}`)
 }
 
 /** A command absent from an older release leads to that release's index. */
@@ -195,7 +200,7 @@ const guides = [
 
 export function tmuxGuidesFor(command: string) {
   return guides.filter((guide) => guide.commands.includes(command))
-    .map((guide) => ({ title: guide.title, href: withPortRoot(`/tmux/${guide.path}/`) }))
+    .map((guide) => ({ title: guide.title, href: withRoot(`/tmux/${guide.path}/`) }))
 }
 
 /**

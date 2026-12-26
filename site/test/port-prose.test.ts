@@ -10,7 +10,7 @@ import { rehypeApiLinks } from '../src/plugins/rehype-api-links'
 import { proseMentions } from '@libtmux/api-model/reference'
 import { proseHref } from '../src/lib/docs-paths'
 import { docsEntriesAvailable, docsEntryAvailable } from '../src/lib/page-port-links'
-import { PORT_BY_SLUG } from '../src/lib/ports'
+import { PORT_BY_SLUG, portTree } from '../src/lib/ports'
 import { linkProseMarkdown } from '../src/lib/prose-markdown'
 import { tmuxManual, tmuxManualEntities } from '../src/lib/tmux-manual-data'
 import { fromMarkdown } from 'mdast-util-from-markdown'
@@ -85,8 +85,8 @@ describe('port prose ownership', () => {
     const body = '## Calls\n\n<!-- port:go -->Use `Session.Panes`.\n<!-- /port -->\n<!-- port:py -->Use `Session.panes`.\n<!-- /port -->'
     const renderer = await createMarkdownProcessor({ remarkPlugins: [remarkPortCode], rehypePlugins: [rehypeApiLinks], syntaxHighlight: false })
     const rendered = await renderer.render(body)
-    expect(rendered.code).toContain('href="/go/latest/reference/tmux-session-panes/"')
-    expect(rendered.code).toContain('href="/py/latest/reference/libtmux-session-panes/"')
+    expect(rendered.code).toContain('href="/go/reference/tmux-session-panes/"')
+    expect(rendered.code).toContain('href="/py/reference/libtmux-session-panes/"')
     const selected = resolvePortContent(body)
     expect(proseMentions(selected.body, {}, selected.portAt).map(({ port, text }) => ({ port, text }))).toEqual([
       { port: 'go', text: 'Session.Panes' },
@@ -179,7 +179,7 @@ describe('port prose ownership', () => {
       expect(body, path).not.toMatch(/QueryList|server\.sessions|FilterExpr|CreateWindowAsync/)
       vi.stubEnv('LIBTMUX_DOCS_PORT', '')
       const markdown = linkProseMarkdown(body)
-      expect(markdown, path).not.toMatch(/\]\(\/(?:py|ts|rs|go|java|csharp|cxx|swift)\/[^/]+\/(?:api|reference)\//)
+      expect(markdown, path).not.toMatch(/\]\(\/(?:py|ts|rs|go|java|csharp|cxx|swift)\/(?:api|reference)\//)
       const links = [...markdown.matchAll(/\]\((\/tmux\/[^/]+\/manual\/[^\s)]*)\)/g)]
       expect(links.length, path).toBeGreaterThan(0)
       for (const [, href] of links) {
@@ -282,7 +282,7 @@ describe('port prose ownership', () => {
   // A commit prefix also matches the full SHA that continues it.
   const stale = /libtmux-rs\/(?:blob|tree)\/(?:15cfa2b1[0-9a-f]*|c7b3e563[0-9a-f]*|master|main)(?![\w.-])/
 
-  it.each(['0.1.2', 'latest'])('links the released source layout in %s topics', async (version) => {
+  it.each(['pr-12', 'latest'])('links the released source layout in %s topics', async (version) => {
     vi.stubEnv('LIBTMUX_DOCS_PORT', 'rs')
     vi.stubEnv('LIBTMUX_DOCS_VERSION', version)
     const { body: content, data } = articleFor('topics/architecture', 'rs')
@@ -300,7 +300,7 @@ describe('port prose ownership', () => {
     expect(html).not.toMatch(stale)
     // The asynchronous handles the excerpts call are the Tokio client's.
     for (const object of ['server', 'session', 'window', 'pane']) {
-      expect(html).toContain(`href="/rs/${version}/reference/libtmux-tokio-${object}/"`)
+      expect(html).toContain(`href="/${portTree('rs', version)}reference/libtmux-tokio-${object}/"`)
     }
     expect(html).toContain('pane.kill().await?;')
     expect(html).toContain('id="a-generated-data-table-under-a-hand-written-surface"')
@@ -319,7 +319,7 @@ describe('port prose ownership', () => {
     const renderer = await createMarkdownProcessor({ remarkPlugins: [remarkPortCode], rehypePlugins: [rehypeApiLinks], syntaxHighlight: false })
     const html = (await renderer.render(body, { frontmatter: data })).code
     expect(html).toContain(`href="${repository}/blob/${release}/crates/libtmux/Cargo.toml#L60-L62"`)
-    expect(html).not.toContain('0.1.2')
+    expect(html).not.toContain('pr-12')
     expect(html).toContain('libtmux::tokio')
     expect(html).not.toMatch(stale)
     const excerpts = (html.match(/<pre\b[\s\S]*?<\/pre>/g) ?? []).join('\n')
@@ -357,17 +357,17 @@ describe('port prose ownership', () => {
 
   it('keeps article links in the selected version in HTML and Markdown', async () => {
     vi.stubEnv('LIBTMUX_DOCS_PORT', 'go')
-    vi.stubEnv('LIBTMUX_DOCS_VERSION', 'v0.1')
-    vi.stubEnv('LIBTMUX_DOCS_ROOT', '/pr-42/en/')
+    vi.stubEnv('LIBTMUX_DOCS_VERSION', 'pr-12')
+    vi.stubEnv('LIBTMUX_DOCS_ROOT', '/pr-42/')
     const body = '[Task](/guides/sending-keys/)\n\n`[literal](/guides/x/)`\n\n```go\n// [literal](/guides/x/)\n```'
     const renderer = await createMarkdownProcessor({ rehypePlugins: [rehypeSiteRoot], syntaxHighlight: false })
-    expect((await renderer.render(body)).code).toContain('href="/pr-42/en/go/v0.1/guides/sending-keys/"')
-    const markdown = resolvePortCode(body, 'go', undefined, (href: string) => proseHref(href, '/pr-42/en', 'go', 'v0.1'))
-    expect(markdown).toContain('[Task](/pr-42/en/go/v0.1/guides/sending-keys/)')
+    expect((await renderer.render(body)).code).toContain('href="/pr-42/pr-go-12/guides/sending-keys/"')
+    const markdown = resolvePortCode(body, 'go', undefined, (href: string) => proseHref(href, '/pr-42', 'go', 'pr-12'))
+    expect(markdown).toContain('[Task](/pr-42/pr-go-12/guides/sending-keys/)')
     expect(markdown).toContain('`[literal](/guides/x/)`')
     expect(markdown).toContain('// [literal](/guides/x/)')
-    expect(proseHref('/guides/sending-keys/', '/en')).toBe('/en/tmux/guides/sending-keys/')
-    expect(proseHref('/py/latest/', '/en', 'go')).toBe('/en/py/latest/')
+    expect(proseHref('/guides/sending-keys/', '')).toBe('/tmux/guides/sending-keys/')
+    expect(proseHref('/py/', '', 'go')).toBe('/py/')
   })
 
   it.each(['pane-interaction', 'options-and-hooks'])('curates the %s article in HTML and machine-readable text', async (name) => {

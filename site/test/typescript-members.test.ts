@@ -12,12 +12,12 @@ import { symbolMarkdown } from '../src/lib/symbol-markdown'
 import { apiComponents } from './api-components'
 import { symbolPreview } from '../src/lib/link-preview'
 import { GET as referenceMarkdown } from '../src/pages/reference/[...slug].md'
-import { PORT_ROOT } from '../src/lib/site-root'
+import { withRoot } from '../src/lib/site-root'
 
 vi.mock('astro:content', () => ({ getCollection: () => { throw new Error('Core Markdown must use its API model') } }))
 
 const model = API_MODELS.ts
-const hrefFor = (symbol: (typeof model.symbols)[number]) => `/en/ts/latest/reference/${symbol.slug}/`
+const hrefFor = (symbol: (typeof model.symbols)[number]) => `/ts/reference/${symbol.slug}/`
 const index = new SymbolIndex(model.symbols, hrefFor, 'ts')
 const families = {
   ResizeAdjustmentDirection: [['Up', '"UP"'], ['Down', '"DOWN"'], ['Left', '"LEFT"'], ['Right', '"RIGHT"']],
@@ -39,7 +39,7 @@ describe('TypeScript named values', () => {
       const markdown = await response.text()
       // The row ends with the member's own description, whatever the port wrote.
       for (const [name, value] of families.ResizeAdjustmentDirection) {
-        expect(markdown).toContain(`| [\`${name}\`](${PORT_ROOT}/ts/${version}/reference/constants-resizeadjustmentdirection-${name.toLowerCase()}/) | \`${value}\` | `)
+        expect(markdown).toContain(`| [\`${name}\`](${withRoot(`/ts/reference/constants-resizeadjustmentdirection-${name.toLowerCase()}/`)}) | \`${value}\` | `)
       }
       const missing = await referenceMarkdown({ props: { port: 'ts', id: 'constants.Missing' } } as unknown as Parameters<typeof referenceMarkdown>[0])
       expect(missing.status).toBe(404)
@@ -100,7 +100,7 @@ describe('TypeScript named values', () => {
     expect(owner.source.line).toBe(18)
     expect(owner.declarations?.map((declaration) => declaration.source.line)).toEqual([1, 18])
     const up = index.linkText(owner.doc!.body!, owner).find((span) => span.kind === 'ref' && span.label === 'Up')
-    expect(up).toMatchObject({ link: { href: '/en/ts/latest/reference/constants-resizeadjustmentdirection-up/' } })
+    expect(up).toMatchObject({ link: { href: '/ts/reference/constants-resizeadjustmentdirection-up/' } })
   })
 })
 

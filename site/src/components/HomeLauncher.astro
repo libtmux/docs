@@ -3,14 +3,12 @@ import PagePortSwitcher from './PagePortSwitcher.astro'
 import SurfacePicker from './docs/SurfacePicker.astro'
 import type { DocumentationSurface } from '../lib/documentation-navigation'
 import type { PagePortLink } from '../lib/page-port-links'
-import type { Locale } from '../i18n/locales'
 
 interface Props {
   entries: PagePortLink[]
   solutions: { port: string; version: string; surfaces: DocumentationSurface[] }[]
-  locale: Locale
 }
-const { entries, solutions, locale } = Astro.props
+const { entries, solutions } = Astro.props
 const initial = entries[0].port
 ---
 
@@ -25,7 +23,7 @@ const initial = entries[0].port
   </div>
   <span class="home-launcher-next" aria-hidden="true">→</span>
   {solutions.map(({ port, version, surfaces }) => <div class="home-launcher-solution" data-home-language={port} hidden={port !== initial}>
-    <SurfacePicker surfaces={surfaces} currentPath="/" port={port} version={version} locale={locale} solutionsOnly />
+    <SurfacePicker surfaces={surfaces} currentPath="/" port={port} version={version} solutionsOnly />
   </div>)}
   <span class="sr-only" role="status" aria-live="polite" data-home-selection-status></span>
 </nav>

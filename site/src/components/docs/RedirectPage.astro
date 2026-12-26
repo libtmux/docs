@@ -1,5 +1,4 @@
 ---
-import { DEFAULT_LOCALE } from '../../i18n/locales'
 
 interface Props {
   destination: string
@@ -11,7 +10,7 @@ const canonical = new URL(destination, Astro.site ?? 'https://libtmux.org').href
 ---
 
 <!doctype html>
-<html lang={DEFAULT_LOCALE}>
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <title>{title}</title>

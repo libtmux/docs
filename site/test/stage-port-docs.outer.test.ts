@@ -10,7 +10,7 @@ import { SOURCE_GUIDE_PORTS } from '../src/lib/port-documentation.ts'
 
 const root = new URL('../../', import.meta.url).pathname
 const cachedRevision = 'a'.repeat(40)
-const files = ['scripts/stage-port-docs.mjs', 'scripts/lib/badges.mjs', 'scripts/lib/port-checkout.mjs', 'site/src/lib/ports.ts',
+const files = ['scripts/stage-port-docs.mjs', 'scripts/lib/badges.mjs', 'scripts/lib/port-checkout.mjs', 'site/src/lib/ports.ts', 'site/src/lib/registered-ports.ts',
   'site/src/lib/lean-revisions.ts', 'scripts/lib/lean-reference.mjs',
   'site/src/lib/site-root.ts', 'site/src/lib/cooldown.ts', 'site/src/lib/port-documentation.ts',
   'site/src/lib/versions.ts', 'site/src/lib/example-excerpt.ts']
@@ -90,13 +90,12 @@ it('leaves the preview mount to Markdown while selecting the parent API version'
       id: 'LibTmux.SnapshotDepth.Windows', parent: 'LibTmux.SnapshotDepth', kind: 'constant',
       product: 'core', slug: 'libtmux-snapshotdepth-windows',
     }] }))
-    const run = invokeGenerator(directory, { ...process.env, LIBTMUX_DOCS_ROOT: '/pr-93/en/',
-      LIBTMUX_DOCS_PORT_ROOT: '/pr-93/en/', LIBTMUX_DOCS_PORT_DEFAULTS: '{"csharp":"v0.0.0-alpha.18"}',
+    const run = invokeGenerator(directory, { ...process.env, LIBTMUX_DOCS_ROOT: '/pr-93/',
     }, ['--wrappers'])
     expect(run.status, run.stderr).toBe(0)
     const guide = readFileSync(join(directory,
       'site/src/content/docs/_staged/fsharp/guides/supported-query-fields/index.md'), 'utf8')
-    expect(guide).toContain('[`Windows`](/csharp/v0.0.0-alpha.18/reference/libtmux-snapshotdepth-windows/)')
+    expect(guide).toContain('[`Windows`](/csharp/reference/libtmux-snapshotdepth-windows/)')
     expect(guide).not.toContain('/pr-93/')
   })
 })

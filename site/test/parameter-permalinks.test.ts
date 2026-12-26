@@ -90,7 +90,7 @@ async function render(command = false, language = 'py') {
   // Bridge the real Vitest-loaded helpers into compiled Astro's native imports.
   vi.stubGlobal('__apiParameterPermalinks', bridged)
   const loaded = await (components ??= parameterComponents())
-  const win = new Window({ url: 'https://libtmux.org/en/py/latest/reference/demo-probe-read/' })
+  const win = new Window({ url: 'https://libtmux.org/py/reference/demo-probe-read/' })
   windows.push(win)
   win.document.head.innerHTML = `<style>${css}</style>`
   const entry = command ? { ...symbol, id: 'LibTmux\\Read-TmuxSession', publicId: undefined, name: 'Read-TmuxSession' } : symbol
@@ -175,7 +175,7 @@ it('preserves command and common-parameter targets and native links', async () =
 async function renderType(language: string, type: string) {
   vi.stubGlobal('__apiParameterPermalinks', bridged)
   const loaded = await (components ??= parameterComponents())
-  const win = new Window({ url: 'https://libtmux.org/en/py/latest/reference/demo-probe-read/' })
+  const win = new Window({ url: 'https://libtmux.org/py/reference/demo-probe-read/' })
   windows.push(win)
   const probe: ApiSymbol = { ...symbol, signatures: [{ params: [{ name: 'value', type }] }] }
   const index = new SymbolIndex([probe], (row) => `/reference/${row.id}/`, language)

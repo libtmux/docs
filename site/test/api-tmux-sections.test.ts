@@ -301,7 +301,7 @@ describe('the reference page of pane.Pane.sendKeys', () => {
     const win = new Window()
     windows.push(win)
     win.document.body.innerHTML = withoutScope(await container.renderToString(template as never, {
-      request: new Request(`https://libtmux.org/en/${port}/latest/reference/${owner.slug}/`), params: { slug: owner.slug }, props: { model: API_MODELS[port], owner },
+      request: new Request(`https://libtmux.org/${port}/reference/${owner.slug}/`), params: { slug: owner.slug }, props: { model: API_MODELS[port], owner },
     }))
     return win.document
   }
@@ -358,7 +358,7 @@ describe('the rows under a declaration', () => {
     const win = new Window()
     windows.push(win)
     win.document.body.innerHTML = withoutScope(await container.renderToString(template as never, {
-      request: new Request('https://libtmux.org/en/ts/latest/reference/pane-pane-sendkeys/'),
+      request: new Request('https://libtmux.org/ts/reference/pane-pane-sendkeys/'),
       props: { symbol: sendKeys, index: (await import('../src/lib/api-models')).indexFor(API_MODELS.ts, () => '/'), port: 'ts', ...props },
     }))
     return win.document
@@ -503,23 +503,18 @@ describe('a note in a table of other ports', () => {
 })
 
 describe('a product page', () => {
-  // The equivalents a page links by the version each port's docs default to, as ProductApiPage does.
+  // The equivalents a page links, as ProductApiPage finds them.
   const symbol = symbolOf('py', 'libtmux.Pane.send_keys')
-  const defaults = { ts: '9.9.9' }
-  const alternatives = productApiAlternatives(API_MODELS.py, symbol, 'latest', defaults)
+  const alternatives = productApiAlternatives(API_MODELS.py, symbol, 'latest')
   const linked = (list: ApiTmuxSection[]) => list.flatMap((section) => section.type === 'ports'
     ? section.groups.flatMap((group) => group.rows.filter((row) => row.href && !row.current).map((row) => row.href!)) : [])
 
-  it('writes the equivalents its HTML links, by the same version rule', () => {
+  it('writes the equivalents its HTML links', () => {
     const page = linked(apiTmuxSections('py', symbol, alternatives))
-    const reference = linked(apiTmuxSections('py', symbol))
-    const versioned = page.filter((href) => href.includes('9.9.9'))
-    expect(versioned.length, 'a ts equivalent linked by its default version').toBeGreaterThan(0)
-    expect(reference.some((href) => href.includes('9.9.9'))).toBe(false)
+    expect(page.length).toBeGreaterThan(0)
+    expect(page).toEqual(linked(apiTmuxSections('py', symbol)))
     const text = symbolMarkdown({ model: API_MODELS.py, symbol, version: 'latest', alternatives })
-    for (const href of versioned) expect(text).toContain(`](${href})`)
-    // Without the alternatives the export links the reference's addresses, which is what it did before.
-    expect(symbolMarkdown({ model: API_MODELS.py, symbol })).not.toContain('9.9.9')
+    for (const href of page) expect(text).toContain(`](${href})`)
   })
 
   it('is exported by the route with the alternatives the page uses', () => {

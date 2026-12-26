@@ -12,10 +12,8 @@
 import { getCollection } from 'astro:content'
 import { MCP_REFERENCE, MCP_SECTIONS } from './mcp-reference'
 import type { CollectionEntry } from 'astro:content'
-import { PORT_BY_SLUG, portPageUrl, productAvailable, referenceUrl, type DocProduct } from './ports'
-import { withPortRoot, withRoot } from './site-root'
-import { DEFAULT_LOCALE, type Locale } from '../i18n/locales'
-import { localeOf, sourceIdOf } from '../i18n/resolve'
+import { PORT_BY_SLUG, portPageUrl, portTree, productAvailable, referenceUrl, type DocProduct } from './ports'
+import { withRoot } from './site-root'
 import { docsPath, docsRoutePath } from './docs-paths'
 import { docsEntriesAvailable } from './page-port-links'
 import { documentationSectionsFor } from './port-documentation'
@@ -100,7 +98,7 @@ export function withSidebarBreadcrumbs(crumbs: BreadcrumbItem[], items: SidebarI
 }
 
 /** Existing ancestor pages, followed by the current page, in reading order. */
-export async function pageBreadcrumbs(title: string, path: string, version: string, port?: string, locale: Locale = DEFAULT_LOCALE): Promise<BreadcrumbItem[]> {
+export async function pageBreadcrumbs(title: string, path: string, version: string, port?: string): Promise<BreadcrumbItem[]> {
   const language = port ? PORT_BY_SLUG[port] : undefined
   const url = (route: string) => language ? portPageUrl(language, version, route) : withRoot(`/${route}${route ? '/' : ''}`)
   const tmux = !port && /^tmux(?:\/|$)/.test(path)
@@ -120,9 +118,8 @@ export async function pageBreadcrumbs(title: string, path: string, version: stri
   const parts = path.split('/').filter(Boolean)
   for (let i = tmux ? 2 : 1; i < parts.length; i++) {
     const route = parts.slice(0, i).join('/')
-    const matching = entries.filter((entry) => (port ? docsPath : docsRoutePath)({ ...entry, id: sourceIdOf(entry.id) }) === route)
-    const entry = matching.find((entry) => localeOf(entry.id) === locale)
-      ?? matching.find((entry) => localeOf(entry.id) === DEFAULT_LOCALE)
+    const matching = entries.filter((entry) => (port ? docsPath : docsRoutePath)(entry) === route)
+    const entry = matching[0]
     if (entry) items.push({ name: entry.data.title, url: url(route) })
     else if (route === 'reference') items.push({ name: 'API reference', url: url(route) })
   }
@@ -148,26 +145,22 @@ function byOrderThenLabel<T extends OrderedLabel>(items: T[]): T[] {
 
 /**
  * A docs entry's URL path. This IS the route param `[...slug].astro` uses
- * (`params: { slug: sourceIdOf(entry.id) }`) — not a path relative to some
+ * (`params: { slug: entry.id }`) — not a path relative to some
  * per-port build root, because the shared 'docs' collection is served from
  * one catch-all route, not one separate build per port.
  *
- * The locale comes off, and only the locale. A translated entry is stored as
- * `ja/concepts/queries` but served from a build whose base is already `/ja/`,
- * so keeping the prefix here composed `/ja/ja/concepts/` — every sidebar
- * link on a translated page, dead. Do not strip a `<port>/` prefix as well:
+ * Do not strip a `<port>/` prefix:
  * entries are not nested under one today, and if they ever are, `entry.id`
  * already includes it because that route's own param does too.
  */
 export function entryPath(entry: CollectionEntry<'docs'>): string {
-  return docsPath({ ...entry, id: sourceIdOf(entry.id) })
+  return docsPath(entry)
 }
 
 /** Port pages keep their navigation scope even when rendered by a root build. */
 function linkHref(entry: CollectionEntry<'docs'>, version: string, port?: string): string {
   if (port) return portPageUrl(PORT_BY_SLUG[port], version, entryPath(entry))
-  const path = docsRoutePath({ ...entry, id: sourceIdOf(entry.id) }, process.env.LIBTMUX_DOCS_PORT,
-    entry.data.port ? { [entry.data.port]: version } : {})
+  const path = docsRoutePath(entry, process.env.LIBTMUX_DOCS_PORT)
   const base = import.meta.env.BASE_URL
   return path ? `${base}${path}/` : base
 }
@@ -220,7 +213,7 @@ export function referenceEntries(port: string, version: string): SidebarLinkItem
     entries.push({
       type: 'link',
       label: 'Upstream reference',
-      href: withPortRoot(`/py/${version}/api/`),
+      href: withRoot(`/${portTree('py', version)}api/`),
       external: false,
     })
   }
@@ -233,7 +226,7 @@ export function referenceEntries(port: string, version: string): SidebarLinkItem
  *
  * The four shared sections — the same set `[port]/index.astro` offers as
  * cards — under this port's prefix, so `/reference/ts/` can hand a reader
- * back to `/ts/latest/topics/` rather than leave the reference as a place
+ * back to `/ts/topics/` rather than leave the reference as a place
  * with no exit. Built from `portPageUrl` rather than spelled out, so the
  * version axis and the port root stay ports.ts's business.
  */
@@ -265,24 +258,16 @@ export function portAreas(port: string, version: string): SidebarGroupItem {
 export async function getSidebar(
   port: string | undefined,
   version: string,
-  locale: Locale = DEFAULT_LOCALE,
   product?: DocProduct,
   section: 'tmux' | 'meta' = 'tmux',
 ): Promise<SidebarItem[]> {
   if (port !== undefined && !PORT_BY_SLUG[port]) throw new Error(`sidebar.ts: unknown port slug "${port}"`)
 
   // Shared prose (no `port` frontmatter) belongs to every language build:
-  // /py/latest/concepts/ is the same page as /concepts/ with Python's code
+  // /py/concepts/ is the same page as /concepts/ with Python's code
   // fences kept. Matching only `entry.data.port === port` emptied the whole
   // sidebar the moment builds started setting a port, since no shared page
   // carries the field. A page that *does* name a port stays exclusive to it.
-  //
-  // The source locale defines the page set, in every locale. Scoping the set
-  // itself to `locale` instead left a translated build's sidebar listing only
-  // the pages translated so far, and hid every placeholder page — the pages
-  // that exist precisely so every page answers in every language. A nav that
-  // shrinks as you switch language is worse than one that admits what is
-  // untranslated.
   const entries = docsEntriesAvailable(await getCollection(
     'docs',
     (entry) =>
@@ -290,27 +275,12 @@ export async function getSidebar(
       entry.data.product === product &&
       // The Core Library home is reached from the surface picker, not as a row beside its own sections.
       !(port !== undefined && product === undefined && entryPath(entry) === 'core') &&
-      (port !== undefined || /^meta(?:\/|$)/.test(entryPath(entry)) === (section === 'meta')) &&
-      localeOf(entry.id) === DEFAULT_LOCALE,
+      (port !== undefined || /^meta(?:\/|$)/.test(entryPath(entry)) === (section === 'meta')),
   ), port)
 
-  // The reader's own locale, where it has this page. `entryPath` strips the
-  // locale, so a translation and its source share a key; the href is built
-  // from the source either way, because the build's base already carries the
-  // locale and a placeholder is served at the same path as a translation.
-  const translated = new Map<string, CollectionEntry<'docs'>>()
-  if (locale !== DEFAULT_LOCALE) {
-    const inLocale = docsEntriesAvailable(await getCollection('docs', (entry) => localeOf(entry.id) === locale), port)
-    for (const entry of inLocale) translated.set(entryPath(entry), entry)
-  }
-
   const rows = entries.map((entry) => {
-    // The translated label when there is one, so the nav reads in the
-    // reader's language as far as the translation has got, and in English —
-    // not blank, and not a slug — for the rest.
-    const localised = translated.get(entryPath(entry)) ?? entry
     return {
-      label: localised.data.sidebar?.label ?? localised.data.title,
+      label: entry.data.sidebar?.label ?? entry.data.title,
       href: linkHref(entry, version, port),
       order: entry.data.sidebar?.order,
       group: entry.data.sidebar?.group,
@@ -348,7 +318,7 @@ export async function getSidebar(
    * Reference first, miscellany last.
    *
    * This read `[...ungrouped, ...groups, referenceEntry(...)]`, which put the
-   * two entries in exactly the wrong places: on /ts/latest/concepts/ the
+   * two entries in exactly the wrong places: on /ts/concepts/ the
    * 29-entry sidebar opened with "Third-party notices" and closed with "API
    * reference". The licence list had the position a reader's eye lands on and
    * the thing they came for was below twenty-seven other links.

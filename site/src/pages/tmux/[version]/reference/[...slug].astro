@@ -2,9 +2,10 @@
 import ApiReference from '../../../../components/api/ApiReference.astro'
 import RedirectPage from '../../../../components/docs/RedirectPage.astro'
 import { tmuxReferenceContext, tmuxReferenceRoutes, tmuxReferenceSymbol } from '../../../../lib/tmux-reference'
-import { tmuxManualRoutes, tmuxManualUrl } from '../../../../lib/tmux-manual-data'
+import { tmuxManualRoutes, tmuxManualUrl, rendersTmuxVersions } from '../../../../lib/tmux-manual-data'
 
 export function getStaticPaths() {
+  if (!rendersTmuxVersions()) return []
   return [
     ...tmuxReferenceRoutes().map(({ version, symbol }) => ({
       params: { version, slug: symbol?.slug }, props: { version, symbolId: symbol?.id },

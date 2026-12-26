@@ -11,7 +11,7 @@ afterEach(() => vi.unstubAllEnvs())
 describe('sidebar-derived breadcrumbs', () => {
   it('offers only the registered Haskell section overview', () => {
     expect(portAreas('haskell', 'latest').items).toEqual([
-      { type: 'link', label: 'Guides', href: '/haskell/latest/guides/' },
+      { type: 'link', label: 'Guides', href: '/haskell/guides/' },
     ])
   })
   it('retains Scala category and declaration ancestors with real index targets', async () => {
@@ -21,7 +21,7 @@ describe('sidebar-derived breadcrumbs', () => {
     const base = referenceUrl(PORT_BY_SLUG.scala, 'latest')
     // Port / Product / Section / Page: the product is named, as the MCP and Workspace Manager trails name theirs.
     expect(crumbs.map((entry) => entry.name)).toEqual(['Scala', 'Core Library', 'API reference', 'Queries', 'Fields', 'PaneFields', 'active'])
-    expect(crumbs[1].url).toBe('/scala/latest/core/')
+    expect(crumbs[1].url).toBe('/scala/core/')
     expect(crumbs[3].url).toBe(`${base}#section-queries`)
     expect(crumbs[4].url).toBe(`${base}#section-queries-fields`)
     expect(crumbs[5].url).toBe(`${base}io-github-libtmux-scaladsl-generated-panefields/`)
@@ -37,7 +37,7 @@ describe('sidebar-derived breadcrumbs', () => {
   it.each(['rs', 'cxx', 'kotlin'])('names the %s Core Library home by its short label, not its heading', async (slug) => {
     const crumbs = await pageBreadcrumbs(`tmux client library for ${PORT_BY_SLUG[slug]!.language}`, 'core', 'latest', slug)
     expect(crumbs.map((entry) => entry.name)).toEqual([PORT_BY_SLUG[slug]!.name, 'Core Library'])
-    expect(crumbs.at(-1)?.url).toBe(`/${slug}/latest/core/`)
+    expect(crumbs.at(-1)?.url).toBe(`/${slug}/core/`)
   })
 
   it('uses a canonical Julia function placement instead of a contextual shortcut', async () => {
@@ -66,42 +66,42 @@ describe('sidebar-derived breadcrumbs', () => {
       ] },
     ] }]
     const nav = { ...API_NAV.scala, placement: { [owner.id]: 'pane' } }
-    const crumbs = referenceBreadcrumbs(model, nav, tree, member, '/en/scala/v0.46.2/reference/', (entry) => `/en/scala/v0.46.2/reference/${entry.slug}/`)
+    const crumbs = referenceBreadcrumbs(model, nav, tree, member, '/pr-scala-12/reference/', (entry) => `/pr-scala-12/reference/${entry.slug}/`)
     expect(crumbs.map((entry) => entry.name)).toEqual(['Queries', 'Fields', 'Pane fields', 'PaneFields', member.name])
     expect(crumbs.slice(0, 2).every((entry) => entry.url === undefined)).toBe(true)
-    expect(crumbs[2].url).toBe('/en/scala/v0.46.2/reference/#section-pane')
+    expect(crumbs[2].url).toBe('/pr-scala-12/reference/#section-pane')
     expect(bucketAncestors(tree, 'pane').map((bucket) => bucket.id)).toEqual(['queries', 'fields', 'pane'])
   })
 
   it('uses actual nested sidebar labels and retains a namespace without a page', () => {
-    const items = [{ type: 'group' as const, label: 'Language API', href: '/ja/julia/v0.46.2/mcp/reference/', items: [
+    const items = [{ type: 'group' as const, label: 'Language API', href: '/pr-julia-12/mcp/reference/', items: [
       { type: 'group' as const, label: 'ModelContextProtocol', kind: 'module', items: [
-        { type: 'group' as const, label: 'Application', kind: 'struct', href: '/ja/julia/v0.46.2/mcp/reference/application/', items: [
-          { type: 'link' as const, label: 'close', kind: 'method', href: '/ja/julia/v0.46.2/mcp/reference/application-close/' },
+        { type: 'group' as const, label: 'Application', kind: 'struct', href: '/pr-julia-12/mcp/reference/application/', items: [
+          { type: 'link' as const, label: 'close', kind: 'method', href: '/pr-julia-12/mcp/reference/application-close/' },
         ] },
       ] },
     ] }]
-    const prefix = [{ name: 'Julia', url: '/ja/julia/v0.46.2/' }, { name: 'MCP', url: '/ja/julia/v0.46.2/mcp/' },
-      { name: 'API reference', url: '/ja/julia/v0.46.2/mcp/reference/' },
-      { name: 'Application.close', url: '/ja/julia/v0.46.2/mcp/reference/application-close/' }]
-    const crumbs = withSidebarBreadcrumbs(prefix, items, '/ja/julia/v0.46.2/mcp/reference/application-close/?mode=full#parameter')
+    const prefix = [{ name: 'Julia', url: '/pr-julia-12/' }, { name: 'MCP', url: '/pr-julia-12/mcp/' },
+      { name: 'API reference', url: '/pr-julia-12/mcp/reference/' },
+      { name: 'Application.close', url: '/pr-julia-12/mcp/reference/application-close/' }]
+    const crumbs = withSidebarBreadcrumbs(prefix, items, '/pr-julia-12/mcp/reference/application-close/?mode=full#parameter')
     expect(crumbs.map((entry) => entry.name)).toEqual(['Julia', 'MCP', 'API reference', 'ModelContextProtocol', 'Application', 'close'])
     expect(crumbs[3].url).toBeUndefined()
     expect(crumbs.at(-1)?.symbol).toBe(true)
-    expect(sidebarBreadcrumbs(items, '/ja/julia/latest/mcp/reference/application-close/')).toEqual([])
-    expect(withSidebarBreadcrumbs([], items, '/ja/julia/v0.46.2/mcp/reference/application/')).toEqual([])
+    expect(sidebarBreadcrumbs(items, '/julia/mcp/reference/application-close/')).toEqual([])
+    expect(withSidebarBreadcrumbs([], items, '/pr-julia-12/mcp/reference/application/')).toEqual([])
   })
 
   it('passes through a group drawn as a label over its rows: the tmux object over an MCP tool is not an ancestor', () => {
-    const items = [{ type: 'group' as const, label: 'Pane', overline: true, href: '/en/go/latest/mcp/tools/#tools-pane', items: [
-      { type: 'link' as const, label: 'capture_pane', kind: 'tool', quiet: true, href: '/en/go/latest/mcp/tools/capture_pane/' },
+    const items = [{ type: 'group' as const, label: 'Pane', overline: true, href: '/go/mcp/tools/#tools-pane', items: [
+      { type: 'link' as const, label: 'capture_pane', kind: 'tool', quiet: true, href: '/go/mcp/tools/capture_pane/' },
     ] }]
-    expect(sidebarBreadcrumbs(items, '/en/go/latest/mcp/tools/capture_pane/').map((entry) => entry.name)).toEqual(['capture_pane'])
+    expect(sidebarBreadcrumbs(items, '/go/mcp/tools/capture_pane/').map((entry) => entry.name)).toEqual(['capture_pane'])
     // A group that is a place, as a sectioned reference's, is still an ancestor.
     const place = [{ ...items[0]!, overline: undefined }]
-    expect(sidebarBreadcrumbs(place, '/en/go/latest/mcp/tools/capture_pane/').map((entry) => entry.name)).toEqual(['Pane', 'capture_pane'])
-    const crumbs = [{ name: 'Go', url: '/en/go/latest/' }, { name: 'MCP', url: '/en/go/latest/mcp/' }, { name: 'Tools', url: '/en/go/latest/mcp/tools/' }, { name: 'capture_pane', url: '/en/go/latest/mcp/tools/capture_pane/' }]
-    expect(withSidebarBreadcrumbs(crumbs, items, '/en/go/latest/mcp/tools/capture_pane/').map((entry) => entry.name)).toEqual(['Go', 'MCP', 'Tools', 'capture_pane'])
+    expect(sidebarBreadcrumbs(place, '/go/mcp/tools/capture_pane/').map((entry) => entry.name)).toEqual(['Pane', 'capture_pane'])
+    const crumbs = [{ name: 'Go', url: '/go/' }, { name: 'MCP', url: '/go/mcp/' }, { name: 'Tools', url: '/go/mcp/tools/' }, { name: 'capture_pane', url: '/go/mcp/tools/capture_pane/' }]
+    expect(withSidebarBreadcrumbs(crumbs, items, '/go/mcp/tools/capture_pane/').map((entry) => entry.name)).toEqual(['Go', 'MCP', 'Tools', 'capture_pane'])
   })
 
   it('does not mistake disabled or external entries for the current page', () => {
@@ -114,8 +114,8 @@ describe('sidebar-derived breadcrumbs', () => {
 
   it('keeps product identity when its landing sidebar calls the page Overview', () => {
     for (const name of ['MCP', 'Workspace Manager']) {
-      const root = name === 'MCP' ? '/en/julia/latest/mcp/' : '/en/julia/latest/workspace/'
-      const crumbs = [{ name: 'Julia', url: '/en/julia/latest/' }, { name, url: root }]
+      const root = name === 'MCP' ? '/julia/mcp/' : '/julia/workspace/'
+      const crumbs = [{ name: 'Julia', url: '/julia/' }, { name, url: root }]
       const items = [{ type: 'link' as const, label: 'Overview', href: root }]
       expect(withSidebarBreadcrumbs(crumbs, items, root)).toEqual(crumbs)
     }

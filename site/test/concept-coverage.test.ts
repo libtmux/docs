@@ -200,7 +200,7 @@ describe('the ports that have a page for an operation', () => {
     const fromRuby = referenceAlternatives('ruby', 'LibTmux::Server#snapshot')
     expect(fromRuby).toHaveLength(1)
     const links = Object.fromEntries(fromRuby[0]!.ports.map((entry) => [entry.port, entry]))
-    expect(links.rs).toMatchObject({ publicId: 'libtmux.tokio.Server.hierarchy', href: expect.stringMatching(/\/rs\/.*\/reference\/libtmux-tokio-server-hierarchy[^/]*\/$/), note: CONCEPTS.snapshot!.notes!.rs })
+    expect(links.rs).toMatchObject({ publicId: 'libtmux.tokio.Server.hierarchy', href: expect.stringMatching(/\/rs\/reference\/libtmux-tokio-server-hierarchy[^/]*\/$/), note: CONCEPTS.snapshot!.notes!.rs })
     expect(links.swift).toMatchObject({ publicId: 'Server.snapshot()', href: expect.stringContaining('/swift/') })
     expect(links.csharp).toMatchObject({ publicId: 'LibTmux.Server.CaptureSnapshotAsync' })
     expect(links.erlang).toMatchObject({ publicId: 'tmux_server:snapshot/1', href: expect.stringContaining('/erlang/') })
@@ -210,7 +210,7 @@ describe('the ports that have a page for an operation', () => {
     // And back: the Rust page lists the others.
     const fromRust = referenceAlternatives('rs', 'libtmux.tokio.Server.hierarchy')
     expect(fromRust.map((group) => group.label)).toEqual(['Capture the tmux hierarchy'])
-    expect(fromRust[0]!.ports.find((entry) => entry.port === 'ruby')?.href).toMatch(/\/ruby\/.*\/libtmux-server-snapshot[^/]*\/$/)
+    expect(fromRust[0]!.ports.find((entry) => entry.port === 'ruby')?.href).toMatch(/\/ruby\/(?:.*\/)?libtmux-server-snapshot[^/]*\/$/)
   })
 
   it('has a page for every port a concept maps, and a reason for every port it does not', () => {
@@ -230,7 +230,7 @@ describe('the ports that have a page for an operation', () => {
     expect(filterCoverage.reasons).toEqual(['java'])
 
     for (const slug of ['tmux-selection-filter', 'tmux-selection-matching']) {
-      const links = pagePortLinks({ pagePath: `reference/${slug}`, portSlug: 'lean', version: 'latest', defaults: {}, docs: [] })
+      const links = pagePortLinks({ pagePath: `reference/${slug}`, portSlug: 'lean', version: 'latest', docs: [] })
       const byPort = Object.fromEntries(links.map((entry) => [entry.port, entry.links]))
       expect(byPort.py?.map((link) => link.api)).toEqual(['libtmux._internal.query_list.QueryList.filter'])
       expect(byPort.ts?.map((link) => link.api)).toEqual(['selection.Selection.filter'])
@@ -242,10 +242,10 @@ describe('the ports that have a page for an operation', () => {
       expect(byPort.java).toEqual([])
     }
 
-    const oneLinks = pagePortLinks({ pagePath: 'reference/tmux-selection-one', portSlug: 'lean', version: 'latest', defaults: {}, docs: [] })
+    const oneLinks = pagePortLinks({ pagePath: 'reference/tmux-selection-one', portSlug: 'lean', version: 'latest', docs: [] })
     expect(oneLinks.filter((entry) => entry.links.length)).toHaveLength(21)
 
-    const atMostOneLinks = pagePortLinks({ pagePath: 'reference/tmux-selection-one-question', portSlug: 'lean', version: 'latest', defaults: {}, docs: [] })
+    const atMostOneLinks = pagePortLinks({ pagePath: 'reference/tmux-selection-one-question', portSlug: 'lean', version: 'latest', docs: [] })
     expect(atMostOneLinks.filter((entry) => entry.links.length)).toHaveLength(17)
   })
 })

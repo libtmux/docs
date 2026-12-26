@@ -29,7 +29,7 @@ function fixture() {
   writeFileSync(join(artifact, 'api/libtmux.server.md'), source)
   writeFileSync(join(artifact, 'genindex/index.html'), '<html><head></head><body><div class="sidebar-tree"><ul><li class="toctree-l1"><a class="reference internal" href="../api/libtmux.server/">Server</a></li></ul></div><article>Generated index</article></body></html>')
   writeFileSync(join(artifact, 'docs.json'), JSON.stringify({ pages: [{ url: '/api/libtmux.server/', markdownUrl: '/api/libtmux.server.md' }] }))
-  const options = { prefix: '/pr-42/en', sphinxPort: 'py', version: 'v0.62.0', checkout, sourceSha }
+  const options = { prefix: '/pr-42', sphinxPort: 'py', version: 'pr-12', checkout, sourceSha }
   return { artifact, checkout, options, article, html, source, sourceSha }
 }
 
@@ -61,9 +61,9 @@ describe('native shell source collection', () => {
     const { artifact, options, article, source, sourceSha } = fixture()
     const context = await collectNativeContext(artifact, options)
     const server = context.pages.find((page: { file: string }) => page.file === 'api/libtmux.server/index.html')!
-    expect(server.url).toBe('/pr-42/en/py/v0.62.0/api/api/libtmux.server/')
-    expect(server.sourcePath).toBe('py/v0.62.0/api/api/libtmux.server/')
-    expect(server.markdownHref).toBe('/pr-42/en/py/v0.62.0/api/api/libtmux.server.md')
+    expect(server.url).toBe('/pr-42/pr-py-12/api/api/libtmux.server/')
+    expect(server.sourcePath).toBe('pr-py-12/api/api/libtmux.server/')
+    expect(server.markdownHref).toBe('/pr-42/pr-py-12/api/api/libtmux.server.md')
     expect(server.source).toEqual({ repo: 'tmux-python/libtmux', ref: sourceSha, path: 'docs/api/libtmux.server.md', sha256: nativeHash(source) })
     expect(server.articleSha256).toBe(nativeArticleHash(article))
     expect(server.signatures).toEqual(['libtmux.Server'])
@@ -76,7 +76,7 @@ describe('native shell source collection', () => {
   it('binds the global toctree once, on published URLs, and rejects pages that disagree', async () => {
     const { artifact, options, html } = fixture()
     const context = await collectNativeContext(artifact, options)
-    expect(context.toctree).toEqual([{ title: 'Server', url: '/pr-42/en/py/v0.62.0/api/api/libtmux.server/', children: [] }])
+    expect(context.toctree).toEqual([{ title: 'Server', url: '/pr-42/pr-py-12/api/api/libtmux.server/', children: [] }])
     writeFileSync(join(artifact, 'genindex/index.html'), html.replace('<code>docs/api/libtmux.server.md</code>', '').replace('>Server</a>', '>Other</a>'))
     await expect(collectNativeContext(artifact, options)).rejects.toThrow('global toctree differs')
     writeFileSync(join(artifact, 'genindex/index.html'), '<html><body><article>Generated index</article></body></html>')

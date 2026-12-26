@@ -39,10 +39,7 @@ import * as markdown from '../src/lib/markdown-twins'
 import * as manual from '../src/lib/tmux-manual-data'
 import * as reference from '../src/lib/tmux-reference'
 import * as catalog from '../src/lib/tmux-catalog'
-import * as locales from '../src/i18n/locales'
-import * as resolve from '../src/i18n/resolve'
-import * as contribute from '../src/i18n/contribute'
-import * as ui from '../src/i18n/ui'
+import * as editLinks from '../src/lib/edit-links'
 import * as constants from '../src/constants'
 import * as toc from '../src/utils/generateToC'
 import * as branding from '../src/lib/branding'
@@ -74,10 +71,8 @@ async function components(stubs: Readonly<Record<string, string>> = {}) {
       'api-labels': labels, 'word-break': wordBreak, 'native-name': nativeName, ports, 'product-api': products,
       versions, 'site-root': roots, 'docs-paths': docsPaths, sidebar, 'documentation-navigation': documentation, 'sidebar-head': sidebarHead, 'page-end': pageEnd,
       'page-ports-for': pagePorts, 'markdown-twins': markdown, 'tmux-manual-data': manual, 'tmux-reference': reference, 'tmux-catalog': catalog,
-      branding, 'mention-badge': mentionBadge, 'perl-pod': perlPod, 'heading-link': headingLink, 'client-modes': clientModes, highlight,
+      branding, 'mention-badge': mentionBadge, 'perl-pod': perlPod, 'heading-link': headingLink, 'client-modes': clientModes, 'edit-links': editLinks, highlight,
     }).map(([name, exports]) => [new URL(`../src/lib/${name}.ts`, import.meta.url).href, exports])),
-    ...Object.fromEntries(Object.entries({ locales, resolve, contribute, ui }).map(([name, exports]) =>
-      [new URL(`../src/i18n/${name}.ts`, import.meta.url).href, exports])),
     [new URL('../src/components/api/api-tree-state.ts', import.meta.url).href]: treeState,
     [new URL('../src/constants.ts', import.meta.url).href]: constants,
     [new URL('../src/utils/generateToC.ts', import.meta.url).href]: toc,
@@ -254,7 +249,7 @@ it.each([
   const slug = owner!.slug ?? models.pageSlug(owner!.publicId ?? owner!.id)
   win.document.body.innerHTML = await container.renderToString(component, {
     props: { model, owner }, params: { slug },
-    request: new Request(`https://libtmux.org/en/${port}/latest/reference/${slug}/`),
+    request: new Request(`https://libtmux.org/${port}/reference/${slug}/`),
   })
   const current = [...win.document.querySelectorAll('.api-nav__tree [aria-current="page"]')]
   expect(current.map((link) => link.getAttribute('href'))).toEqual([`${ports.referenceUrl(ports.PORT_BY_SLUG[port], 'latest')}${slug}/`])
@@ -268,13 +263,13 @@ it.each(['outline', 'focus', 'grouped'] as const)('keeps Full manual visible and
   windows.push(win)
   win.document.body.innerHTML = await container.renderToString(component, { props: {
     presentation, inventory: { port: 'tmux', buckets: [], members: {} },
-    referenceBase: '/en/tmux/3.7c/manual/', portName: 'tmux', tree: [], members: [], withMembers: new Set(),
-    currentPath: '/en/tmux/3.7c/manual/full/', version: '3.7c',
-    glossaryHref: '/en/tmux/3.7c/manual/full/', glossaryLabel: 'Full manual',
+    referenceBase: '/tmux/3.7c/manual/', portName: 'tmux', tree: [], members: [], withMembers: new Set(),
+    currentPath: '/tmux/3.7c/manual/full/', version: '3.7c',
+    glossaryHref: '/tmux/3.7c/manual/full/', glossaryLabel: 'Full manual',
   } })
   const link = win.document.querySelector('.api-nav a[aria-current="page"]')
   expect(link?.textContent?.trim()).toBe('Full manual')
-  expect(link?.getAttribute('href')).toBe('/en/tmux/3.7c/manual/full/')
+  expect(link?.getAttribute('href')).toBe('/tmux/3.7c/manual/full/')
   expect(link?.closest('details')).toBeNull()
 })
 
@@ -288,8 +283,8 @@ it.each(['outline', 'focus', 'grouped'] as const)('keeps Full manual visible and
       buckets: [{ id: 'objects', label: 'Objects', count: 1, slug: 'session', children: [], types: [
         { id: 'session', name: 'Session', slug: 'session', kind: 'class', m: 1 },
       ] }], members: { session: [['Companion', 'companion', 'companion', 'module', 'types']], companion: [['create', 'create', 'create', 'method']] },
-    }, referenceBase: '/pr-42/en/kotlin/latest/reference/', portName: 'Kotlin', tree: [], members: [], withMembers: new Set(),
-    currentPath: '/pr-42/en/kotlin/latest/reference/create/', version: 'test',
+    }, referenceBase: '/pr-42/kotlin/reference/', portName: 'Kotlin', tree: [], members: [], withMembers: new Set(),
+    currentPath: '/pr-42/kotlin/reference/create/', version: 'test',
   } })
   expect(win.document.querySelector('[data-api-owner-back]')).toBeNull()
   expect(win.document.querySelector('[data-api-root]')).toBeNull()
@@ -308,8 +303,8 @@ it('labels the owner picker before the sidebar script loads with the owner in it
     ] }], members: { session: [['Node', 'node', 'node', 'class', 'types', '', 'libtmux::Session::Node', spelling] as never], node: [['leaf', 'leaf', 'leaf', 'method']] } })
   const label = async (spelling?: string) => {
     win.document.body.innerHTML = await container.renderToString(component, { props: {
-      presentation: 'outline', selectedSymbol: 'leaf', inventory: inventory(spelling), referenceBase: '/en/cxx/latest/reference/', portName: 'C++',
-      tree: [], members: [], withMembers: new Set(), currentPath: '/en/cxx/latest/reference/leaf/', version: 'test',
+      presentation: 'outline', selectedSymbol: 'leaf', inventory: inventory(spelling), referenceBase: '/cxx/reference/', portName: 'C++',
+      tree: [], members: [], withMembers: new Set(), currentPath: '/cxx/reference/leaf/', version: 'test',
     } })
     return win.document.querySelector('[data-api-owner-label]')?.textContent
   }
@@ -323,7 +318,7 @@ const SIDEBAR_RAW_BUDGET = 96 * 1024
 const SIDEBAR_GZIP_BUDGET = 12 * 1024
 
 async function sidebarMarkup(component: unknown, port: string, inventory: search.ApiTreeJson, selected: { id: string; slug: string }, presentation = 'outline',
-  base = `/en/${port}/latest/reference/`) {
+  base = `/${port}/reference/`) {
   const container = await experimental_AstroContainer.create()
   return container.renderToString(component as never, { props: {
     presentation, inventory, selectedSymbol: selected.id,
@@ -347,12 +342,12 @@ it.each(PORT_SLUGS)('bounds the initial %s sidebar to its current path and defer
   expect(top.length).toBe(inventory.buckets.length)
   expect([...top].filter((row) => row.getAttribute('aria-expanded') === 'true')).toHaveLength(1)
   expect(win.document.querySelector('.api-nav__tree [aria-current="page"]')?.getAttribute('href'))
-    .toBe(search.apiTreeHref(`/en/${port}/latest/reference/`, selected, inventory.hrefs))
+    .toBe(search.apiTreeHref(`/${port}/reference/`, selected, inventory.hrefs))
 }, 30_000)
 
 // Every reference whose pages carry this sidebar: the sixteen libraries, and the tmux C reference in its oldest and newest versions.
 const BUDGETED = [
-  ...PORT_SLUGS.map((port) => ({ name: port, port, base: `/en/${port}/latest/reference/`, inventory: () => tree.referenceTree(port) })),
+  ...PORT_SLUGS.map((port) => ({ name: port, port, base: `/${port}/reference/`, inventory: () => tree.referenceTree(port) })),
   ...['3.7c', '3.2a'].map((version) => ({ name: `tmux ${version}`, port: 'tmux', base: reference.tmuxReferenceUrl(version), inventory: () => reference.tmuxReferenceTree(version) })),
 ]
 /** Pages rendered per reference, from the top of the ranking. */
@@ -404,7 +399,7 @@ it('names each folded row by what it holds, and links it to the first page it ho
       expect(row.getAttribute('aria-expanded')).toBe('false')
       if (javascript) expect(link, 'a script opens the row, so it is not a link').toBeNull()
       else {
-        expect(link?.getAttribute('href')).toBe(`/en/sample/latest/reference/big-member-${first}/`)
+        expect(link?.getAttribute('href')).toBe(`/sample/reference/big-member-${first}/`)
         expect(link?.textContent?.trim()).toBe(label.textContent!.trim())
         expect(displayed(win, link), 'the link is shown').toBe(true)
         expect(displayed(win, label), 'and the text it stands in for is not').toBe(false)
@@ -450,7 +445,7 @@ it.each(Object.keys(NATIVE_API_GLOSSARIES))('keeps %s filtered native glossary t
   const win = new Window()
   windows.push(win)
   for (const product of ['', 'mcp/', 'workspace/']) {
-    const path = `/preview-17/en/${port}/v9-proof/${product}reference/glossary/`
+    const path = `/pr-17/${port}/${product}reference/glossary/`
     win.document.body.innerHTML = await container.renderToString(component, { props: { contextPath: path } })
     const native = glossary.apiGlossary(path)
     expect([...win.document.querySelectorAll('h2[id], h3[id]')].map((heading) => heading.id)).toEqual(expectedHeadings(path).map(({ id }) => id))
@@ -518,13 +513,15 @@ async function checkContentsHandoff({ product, javascript, width }: ReturnType<t
   expect(displayed(win, desktop), 'desktop contents retains its existing 80rem handoff').toBe(width >= 1280)
   expect([compact, desktop].filter((element) => displayed(win, element))).toHaveLength(1)
   if (javascript) {
-    expect(displayed(win, doc.getElementById('mobile-sidebar-toggle')), 'navigation still hands off at 64rem').toBe(width < 1024)
+    // The MCP glossary is a reference page: its outline takes the sidebar's place and appears at 56rem.
+    if (product) expect(displayed(win, doc.querySelector('[data-api-nav-toggle]')), 'reference navigation still hands off at 56rem').toBe(width < 896)
+    else expect(displayed(win, doc.getElementById('mobile-sidebar-toggle')), 'navigation still hands off at 64rem').toBe(width < 1024)
     expect(displayed(win, doc.getElementById('mobile-toc'))).toBe(width < 1280)
     expect(displayed(win, doc.getElementById('mobile-toc-overlay'))).toBe(width < 1280)
     expect(doc.getElementById('mobile-toc-toggle')?.getAttribute('aria-controls')).toBe('mobile-toc')
     expect(doc.getElementById('mobile-toc')?.hasAttribute('inert')).toBe(true)
   } else {
-    expect(displayed(win, browse ?? null), 'native navigation still hands off at 64rem').toBe(width < 1024)
+    expect(displayed(win, browse ?? null), 'native navigation still hands off at 64rem').toBe(!product && width < 1024)
     expect(displayed(win, doc.getElementById('mobile-toc-toggle'))).toBe(false)
     expect(displayed(win, doc.getElementById('mobile-toc'))).toBe(false)
     expect(contents?.querySelector('summary')?.textContent).toBe('On this page')
@@ -533,7 +530,7 @@ async function checkContentsHandoff({ product, javascript, width }: ReturnType<t
 }
 
 function pathFor(product: 'mcp' | undefined) {
-  return product ? '/en/go/latest/mcp/reference/glossary/' : glossary.API_GLOSSARY_PATH
+  return product ? '/go/mcp/reference/glossary/' : glossary.API_GLOSSARY_PATH
 }
 
 it.each(contentsCases([390, 1023, 1280, 1440]))('retains contents handoff controls at $width, product=$product, JS=$javascript', checkContentsHandoff)
@@ -608,14 +605,16 @@ it.each([undefined, 'mcp' as const])('retains %s drawer focus, dismissal and one
   doc.querySelector<HTMLElement>('#mobile-toc a')!.click()
   drawerState(win, false)
   expect(doc.activeElement).toBe(toggle)
-  open()
-  ;(doc.getElementById('mobile-sidebar-toggle') as HTMLElement)!.click()
-  expect((doc.getElementById('mobile-toc') as HTMLElement | null)?.inert).toBe(true)
-  expect((doc.getElementById('mobile-sidebar') as HTMLElement | null)?.inert).toBe(false)
-  expect(doc.body.style.overflow).toBe('hidden')
-  win.happyDOM.setWindowSize({ width: 1036, height: 899 })
-  expect((doc.getElementById('mobile-sidebar') as HTMLElement | null)?.inert).toBe(true)
-  expect(doc.body.style.overflow).toBe('')
+  if (!product) {
+    open()
+    ;(doc.getElementById('mobile-sidebar-toggle') as HTMLElement)!.click()
+    expect((doc.getElementById('mobile-toc') as HTMLElement | null)?.inert).toBe(true)
+    expect((doc.getElementById('mobile-sidebar') as HTMLElement | null)?.inert).toBe(false)
+    expect(doc.body.style.overflow).toBe('hidden')
+    win.happyDOM.setWindowSize({ width: 1036, height: 899 })
+    expect((doc.getElementById('mobile-sidebar') as HTMLElement | null)?.inert).toBe(true)
+    expect(doc.body.style.overflow).toBe('')
+  }
   let opened = 0
   doc.addEventListener('libtmux:drawer-open', () => opened++)
   doc.dispatchEvent(new win.Event('astro:after-swap'))
@@ -639,8 +638,8 @@ it.each([895, 896, 1036])('preserves native/reference controls and their 56rem c
     props: { tableOfContents: true, native: true },
   })
   const html = await container.renderToString(await templates('../docs/DocumentationContext'), {
-    props: { port: 'go', version: 'latest', locale: 'en', sourcePath: 'go/latest/reference/', reference: true },
-    slots: { navigation }, request: new Request('https://libtmux.org/en/go/latest/reference/'),
+    props: { port: 'go', version: 'latest', sourcePath: 'go/reference/', reference: true },
+    slots: { navigation }, request: new Request('https://libtmux.org/go/reference/'),
   })
   const win = new Window({ width, height: 899 })
   windows.push(win)

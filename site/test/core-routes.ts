@@ -8,13 +8,13 @@ import { SOURCE_GUIDE_PORTS, sourceGuidesFor, stagedSectionsFor } from '../src/l
 
 const root = fileURLToPath(new URL('../src/content/docs/', import.meta.url))
 
-/** Every English page of the content tree with its frontmatter, read once and shared by every port's call. */
+/** Every page of the content tree with its frontmatter, read once and shared by every port's call. */
 let corpus: DocsPage[] | undefined
 function pages(): DocsPage[] {
   if (corpus) return corpus
   const files = (dir: string): string[] => readdirSync(dir).flatMap((name) => {
     const full = join(dir, name)
-    return statSync(full).isDirectory() ? (name === 'ja' && dir === root.replace(/\/$/, '') ? [] : files(full)) : full.endsWith('.md') ? [full] : []
+    return statSync(full).isDirectory() ? files(full) : full.endsWith('.md') ? [full] : []
   })
   return corpus = files(root).map((file) => ({
     id: file.slice(root.length).replace(/\.md$/, '').replace(/\/index$/, ''),
@@ -26,7 +26,7 @@ function pages(): DocsPage[] {
 export function routesOf(port: string): Set<string> {
   const routes = new Set<string>(['reference'])
   for (const entry of pages()) {
-    if (entry.id === 'ja' || entry.id.startsWith('ja/') || !docsEntryAvailable(entry, port) || entry.data.product) continue
+    if (!docsEntryAvailable(entry, port) || entry.data.product) continue
     routes.add(docsPath(entry))
     for (const alias of entry.data.aliases ?? []) routes.add(alias)
   }

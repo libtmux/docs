@@ -83,7 +83,7 @@ async function html(styles = STYLES): Promise<string> {
 <script>${CLIENT}\ndefineWorkspacePicker()</script></body></html>`
 }
 
-const ADDRESS = 'http://workspace.test/en/rs/latest/workspace/'
+const ADDRESS = 'http://workspace.test/rs/workspace/'
 let browser: Browser
 let page: string
 

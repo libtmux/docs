@@ -1,5 +1,5 @@
 /*
- * The site's own pages (Support, Parity, Translations): one 64rem column, the
+ * The site's own pages (Support, Parity): one 64rem column, the
  * site-wide type scale (15-typesetting.md), prose held to the prose measure
  * and tables that wrap instead of clipping.
  *
@@ -37,14 +37,6 @@
   font-size: 1.125rem;
   line-height: 1.625rem;
   font-weight: 600;
-}
-
-/*
- * Japanese sets no Latin tracking, but `:lang(ja)` says so in a layer and the
- * headings above are not in one, so they would keep their -0.02em and -0.01em.
- */
-:lang(ja) .meta-page :is(h1, h2) {
-  letter-spacing: 0;
 }
 
 /* Body 16/28 at the prose measure; notes 14/20. */
@@ -250,7 +242,7 @@ html[data-theme-mode='dark'] .meta-page {
   font-weight: 600;
 }
 
-/* Translation coverage: row headers read as the first column. */
+/* Row headers read as the first column. */
 .meta-scroll th[scope='row'] {
   font-weight: 400;
   background: transparent;

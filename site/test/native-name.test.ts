@@ -268,8 +268,8 @@ describe('where the name is used', () => {
 
   it('leaves the public id, the page address and the anchor as they were', () => {
     for (const [port, id, href] of [
-      ['rs', 'libtmux.tokio.control.ControlSender.unmute_pane', '/rs/latest/reference/libtmux-tokio-control-controlsender-unmute_pane/'],
-      ['ts', 'client.Client.session', '/ts/latest/reference/client-client-session/'],
+      ['rs', 'libtmux.tokio.control.ControlSender.unmute_pane', '/rs/reference/libtmux-tokio-control-controlsender-unmute_pane/'],
+      ['ts', 'client.Client.session', '/ts/reference/client-client-session/'],
     ] as const) {
       const symbol = symbolNamed(port, id)
       expect(productApiHref(API_MODELS[port], symbol, 'latest')).toBe(href)

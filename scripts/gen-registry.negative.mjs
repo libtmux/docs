@@ -95,7 +95,7 @@ for (const [name, mutate] of mutations) {
       slug, repo, packageName, tagGrammar, tagPrefix, registry, checkout: join(dir, 'absent', slug),
     }))
     // A port with no registry and no probe is the source-only case; `extra` adds one for the checks that need it.
-    const useStub = (extra = []) => writeFileSync(join(dir, 'site/src/lib/ports.ts'), `export const PORTS = ${JSON.stringify([...ports, ...extra])}\n`)
+    const useStub = (extra = []) => writeFileSync(join(dir, 'site/src/lib/ports.ts'), `export const PORTS = ${JSON.stringify([...ports, ...extra])}\nexport const portTree = (slug) => slug\n`)
     useStub()
     const seed = JSON.parse(readFileSync(real, 'utf8'))
     const baseline = structuredClone(seed)

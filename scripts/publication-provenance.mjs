@@ -7,7 +7,8 @@ import { homedir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { LEAN_EXPORTER } from '../site/src/lib/lean-revisions.ts'
-import { PORT_BY_SLUG } from '../site/src/lib/ports.ts'
+import { PORT_BY_SLUG, portTree } from '../site/src/lib/ports.ts'
+import { committedBytes } from './lib/port-checkout.mjs'
 
 export const RECORD = 'build-provenance.json'
 const SHA = /^[0-9a-f]{40}$/
@@ -21,9 +22,8 @@ export const digest = (bytes) => createHash('sha256').update(bytes).digest('hex'
 const write = (file, value) => writeFileSync(file, `${JSON.stringify(value, null, 2)}\n`)
 const git = (directory, ...args) => execFileSync('git', ['-C', directory, ...args], { encoding: 'utf8' }).trim()
 
-function validateRoute(version, locale) {
+function validateVersion(version) {
   check(typeof version === 'string' && segment.test(version) && !/[\r\n]/.test(version) && !version.includes('..'), 'invalid version')
-  check(typeof locale === 'string' && /^[a-z]{2}(?:-[A-Z]{2})?$/.test(locale) && !/[\r\n]/.test(locale), 'invalid locale')
 }
 
 export function workflowIdentity(repository, sha) {
@@ -41,11 +41,20 @@ export function checkoutIdentity(directory) {
   return { repository, sha, dirty: git(directory, 'status', '--porcelain', '--untracked-files=normal') !== '' }
 }
 
+/**
+ * One of this repository's own files as REVISION holds it. A downloaded action has no history to ask, so its
+ * files are taken to be those of the commit it was downloaded at.
+ */
+export function docsFile(docsRoot, revision, path, env = process.env) {
+  if (!env.LIBTMUX_DOCS_ACTION_SHA) return committedBytes(docsRoot, revision, path)
+  check(revision === env.LIBTMUX_DOCS_ACTION_SHA, `${path} comes from ${env.LIBTMUX_DOCS_ACTION_SHA}, not ${revision}`)
+  return readFileSync(join(docsRoot, path))
+}
+
 export function snapshot(docsRoot, env = process.env) {
   const port = PORT_BY_SLUG[env.LIBTMUX_DOCS_PORT]
   check(port, 'unknown source port')
-  const locale = env.LIBTMUX_DOCS_LOCALE || 'en'
-  validateRoute(env.LIBTMUX_DOCS_VERSION, locale)
+  validateVersion(env.LIBTMUX_DOCS_VERSION)
   const core = checkoutIdentity(env[`LIBTMUX_DOCS_CHECKOUT_${port.slug.toUpperCase()}`])
   // Fork pull requests can build, but publication still requires the catalog's
   // owning repository in verifyBuild(). Record the selected checkout's origin.
@@ -63,7 +72,10 @@ export function snapshot(docsRoot, env = process.env) {
       sources.push({ product, ...input })
     }
   }
-  const docs = checkoutIdentity(docsRoot)
+  // GitHub hands an action over without its history, so the commit it was asked for stands in for one read here.
+  const docs = env.LIBTMUX_DOCS_ACTION_SHA
+    ? { ...workflowIdentity('libtmux/docs', env.LIBTMUX_DOCS_ACTION_SHA), dirty: false }
+    : checkoutIdentity(docsRoot)
   check(docs.repository === 'libtmux/docs', 'docs checkout must belong to libtmux/docs')
   const generator = port.slug === 'lean'
     ? env.LIBTMUX_DOCS_CHECKOUT_LEAN_EXPORTER || join(homedir(), port.worktree.slice(2))
@@ -73,7 +85,7 @@ export function snapshot(docsRoot, env = process.env) {
     (!env.LIBTMUX_DOCS_LEAN_EXPORTER_SHA || nativeGenerator.sha === env.LIBTMUX_DOCS_LEAN_EXPORTER_SHA),
   'unexpected Lean exporter revision')
   if (nativeGenerator) check(nativeGenerator.repository === port.repo, `native generator repository must be ${port.repo}`)
-  const current = { schema: 1, port: port.slug, version: env.LIBTMUX_DOCS_VERSION, locale, docs, sources,
+  const current = { schema: 1, port: port.slug, version: env.LIBTMUX_DOCS_VERSION, docs, sources,
     ...(nativeGenerator ? { nativeGenerator } : {}),
   }
   if (!env.LIBTMUX_DOCS_INPUT_SNAPSHOT) return current
@@ -112,18 +124,18 @@ export function inventory(root) {
   })
 }
 
-export function normalize(root, locale) {
+export function normalize(root) {
   for (const path of paths(root).filter((path) => /\.(html|css)$/.test(path))) {
     const file = join(root, path)
     const before = readFileSync(file, 'utf8')
-    const after = before.replace(/(['"(])(?:https?:\/\/libtmux\.org)?\/_shell\//g, `$1/${locale}/_shell/`)
+    const after = before.replace(/(['"(])(?:https?:\/\/libtmux\.org)?\/_shell\//g, '$1/_shell/')
     if (before !== after) writeFileSync(file, after)
   }
 }
 
 export function recordBuild(root, inputs) {
-  normalize(root, inputs.locale)
-  const href = `/${inputs.locale}/${inputs.port}/${inputs.version}/${RECORD}`
+  normalize(root)
+  const href = `/${portTree(inputs.port, inputs.version)}${RECORD}`
   const link = `<link data-libtmux-provenance rel="describedby" type="application/json" href="${href}">`
   for (const path of paths(root).filter((path) => path.endsWith('.html'))) {
     const file = join(root, path)
@@ -134,6 +146,13 @@ export function recordBuild(root, inputs) {
   }
   const record = { ...inputs, files: inventory(root) }
   check(record.files.some((file) => file.path === 'index.html'), 'version tree has no index.html')
+  write(join(root, RECORD), record)
+  return record
+}
+
+/** What a tree built from this repository alone holds. It has no source of its own to name. */
+export function recordFiles(root) {
+  const record = { schema: 1, files: inventory(root) }
   write(join(root, RECORD), record)
   return record
 }
@@ -176,12 +195,12 @@ with zipfile.ZipFile(sys.argv[1]) as archive:
 }
 
 export function verifyBuild(root, expected) {
-  validateRoute(expected.version, expected.locale)
+  validateVersion(expected.version)
   const record = json(join(root, RECORD))
   const port = PORT_BY_SLUG[expected.port]
   check(port?.repo === expected.repository, 'caller repository does not own this port')
   workflowIdentity(expected.publisherRepository, expected.publisherSha)
-  check(record.schema === 1 && record.port === expected.port && record.version === expected.version && record.locale === expected.locale,
+  check(record.schema === 1 && record.port === expected.port && record.version === expected.version,
     'build identity differs from publication destination')
   check(record.docs?.repository === expected.publisherRepository && record.docs?.sha === expected.publisherSha,
     'builder docs SHA differs from publisher workflow SHA')
@@ -199,10 +218,10 @@ export function verifyBuild(root, expected) {
     check(source.dirty === false, 'source inputs are dirty')
   })
   check(record.sources[0].sha === expected.sourceSha, 'source SHA differs from builder artifact descriptor')
-  check(expected.prefix === `${record.locale}/${record.port}/${record.version}`, 'destination prefix differs from build')
+  check(expected.prefix === portTree(record.port, record.version).slice(0, -1), 'destination prefix differs from build')
   // Normalization must already have happened in the builder. Any byte changed
   // here makes the inventory fail, rather than silently publishing other bytes.
-  normalize(root, record.locale)
+  normalize(root)
   check(Array.isArray(record.files) && record.files.some((file) => file.path === 'index.html'), 'version tree has no index.html')
   check(JSON.stringify(record.files) === JSON.stringify(inventory(root)), 'content inventory differs (changed, missing, extra, or duplicate files)')
   return record
@@ -221,7 +240,7 @@ export function receipt(root, descriptor, expected) {
 
 
 function expected(env) {
-  return { port: env.PORT, version: env.VERSION, locale: env.LOCALE || 'en', prefix: env.PREFIX,
+  return { port: env.PORT, version: env.VERSION, prefix: env.PREFIX,
     publisherRepository: env.PUBLISHER_REPOSITORY, publisherSha: env.PUBLISHER_SHA,
     name: env.ARTIFACT_NAME, repository: env.GITHUB_REPOSITORY, runId: env.GITHUB_RUN_ID, attempt: env.GITHUB_RUN_ATTEMPT }
 }
@@ -231,6 +250,7 @@ function main() {
   const env = process.env
   if (command === 'snapshot') write(first, snapshot(second, env))
   else if (command === 'record') recordBuild(first, json(second))
+  else if (command === 'record-files') recordFiles(first)
   else if (command === 'workflow') workflowIdentity(env.PUBLISHER_REPOSITORY, env.PUBLISHER_SHA)
   else if (command === 'descriptor') {
     const value = { schema: 1, artifact: { id: Number(env.ARTIFACT_ID), name: env.ARTIFACT_NAME, sha256: env.ARTIFACT_DIGEST },

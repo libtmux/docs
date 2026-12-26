@@ -18,7 +18,7 @@ description: """
 Immutable tmux graph observations and typed filter expressions.
 """
 license: "MIT"
-homepage: "https://libtmux.org/en/ocaml/"
+homepage: "https://libtmux.org/ocaml/"
 depends: [
   "ocaml" {= "5.5.2"}
   "alcotest" {with-test & = "1.9.1"}

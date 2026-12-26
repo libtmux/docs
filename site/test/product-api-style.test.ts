@@ -51,10 +51,10 @@ describe('a product API page with members', () => {
     const model = API_MODELS[port]!
     const symbol = model.symbols.find((entry) => entry.id === id)!
     const container = await experimental_AstroContainer.create()
-    const win = new Window({ url: 'https://libtmux.org/en/' })
+    const win = new Window({ url: 'https://libtmux.org/' })
     windows.push(win)
     win.document.body.innerHTML = withoutScope(await container.renderToString(await load() as never, {
-      props: { model, symbol, version: 'latest' }, request: new Request('https://libtmux.org/en/'),
+      props: { model, symbol, version: 'latest' }, request: new Request('https://libtmux.org/'),
     }))
     return { model, symbol, document: win.document }
   }

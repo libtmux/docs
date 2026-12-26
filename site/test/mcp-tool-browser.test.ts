@@ -45,7 +45,7 @@ beforeAll(async () => { template = await loadAstroTemplate('components/mcp/Proto
 async function page(port: string, section: McpSection, toolName?: string) {
   const object = toolName ? mcpObjects(port).find((entry) => entry.name === toolName)! : undefined
   const window = new Window()
-  window.document.body.innerHTML = withoutScope(await renderAstroTemplate(template, { url: `https://libtmux.org/${port}/next/${object?.path ?? `mcp/${section}`}/`, props: { port, version: 'next', section, itemSlug: object?.slug } }))
+  window.document.body.innerHTML = withoutScope(await renderAstroTemplate(template, { url: `https://libtmux.org/${port}/next/${object?.path ?? `mcp/${section}`}/`, props: { port, version: 'pr-12', section, itemSlug: object?.slug } }))
   return window.document as unknown as Document
 }
 
@@ -140,7 +140,7 @@ describe('a tool page', () => {
     const document = await page('go', 'tools', 'capture_pane')
     const badge = document.querySelector<HTMLAnchorElement>('.gp-sphinx-api-layout-right .mcp-tier')!
     expect(badge.textContent).toBe('Inspect')
-    expect(badge.getAttribute('href')).toBe('/go/next/mcp/tools/?tier=inspect')
+    expect(badge.getAttribute('href')).toBe('/pr-go-12/mcp/tools/?tier=inspect')
     expect(badge.classList.contains('mcp-tier--inspect')).toBe(true)
   })
 
@@ -213,7 +213,7 @@ describe('the library call a tool wraps', () => {
     const document = await page('go', 'tools', 'capture_pane')
     const term = [...document.querySelectorAll('dt')].find((entry) => entry.textContent === 'Wraps')!
     const [call, source] = [...term.nextElementSibling!.querySelectorAll('a')]
-    expect([call!.querySelector('.api-symbol-link__name')!.textContent, call!.getAttribute('href')]).toEqual(['tmux.Pane.Capture', '/go/next/reference/tmux-pane-capture/'])
+    expect([call!.querySelector('.api-symbol-link__name')!.textContent, call!.getAttribute('href')]).toEqual(['tmux.Pane.Capture', '/pr-go-12/reference/tmux-pane-capture/'])
     // A linked API name leads with its kind's mark and has no chip of its own (record 0025): the markup a tool link and a declaration index row use.
     const mark = call!.querySelector(':scope > .api-link-kind')!
     expect(mark.getAttribute('data-api-kind')).toBe('method')

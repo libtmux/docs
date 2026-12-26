@@ -25,10 +25,9 @@ import { PNG } from 'pngjs'
  * difference between two screenshots. Negative controls then break each thing
  * the gate holds and require it to notice, by the problem it names.
  */
-const defaultVersion = (port) => JSON.parse(process.env.LIBTMUX_DOCS_PORT_DEFAULTS || '{}')[port] ?? 'latest'
 const PAGES = [
   { label: 'landing', path: '/' },
-  { label: 'Go Core', get path() { return `/go/${defaultVersion('go')}/core/` } },
+  { label: 'Go Core', path: '/go/core/' },
 ]
 const WIDTHS = [390, 1440]
 const SCHEMES = ['light', 'dark']

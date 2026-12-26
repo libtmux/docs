@@ -13,7 +13,7 @@ beforeEach(() => {
   fetch.mockReset().mockResolvedValue(new Response(JSON.stringify({ token }), {
     headers: { 'x-libtmux-analytics': 'allow' },
   }))
-  win = new Window({ url: 'https://libtmux.org/pr-142/en/', settings: { disableJavaScriptFileLoading: true } })
+  win = new Window({ url: 'https://libtmux.org/pr-142/', settings: { disableJavaScriptFileLoading: true } })
   Object.defineProperty(win.document, 'readyState', { get: () => state })
   Object.defineProperty(win, 'fetch', { value: fetch })
   vi.stubGlobal('window', win)
@@ -22,7 +22,7 @@ beforeEach(() => {
 afterEach(async () => { await win.happyDOM.abort(); vi.unstubAllGlobals() })
 
 it('starts neither policy nor beacon before the load event', async () => {
-  initializeWebAnalytics('/pr-142/en/_shell/web-analytics.json')
+  initializeWebAnalytics('/pr-142/_shell/web-analytics.json')
   win.document.dispatchEvent(new win.Event('DOMContentLoaded'))
   await flush()
   expect(fetch).not.toHaveBeenCalled()
@@ -30,7 +30,7 @@ it('starts neither policy nor beacon before the load event', async () => {
   state = 'complete'
   win.dispatchEvent(new win.Event('load'))
   await flush()
-  expect(fetch).toHaveBeenCalledWith('/pr-142/en/_shell/web-analytics.json', {
+  expect(fetch).toHaveBeenCalledWith('/pr-142/_shell/web-analytics.json', {
     cache: 'no-store', credentials: 'same-origin',
   })
   expect(beacon()?.type).toBe('module')

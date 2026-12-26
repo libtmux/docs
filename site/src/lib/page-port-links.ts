@@ -6,7 +6,6 @@ import { DOC_PRODUCTS, PORT_BY_SLUG, PORTS, portHomeUrl, portPageUrl, productAva
 import { docsPath, docsRoutePath, type DocsPage } from './docs-paths'
 import { productApiHref } from './product-api'
 import { MCP_REFERENCE, equivalentMcpObject, mcpObjectAt, type McpSection } from './mcp-reference'
-import { DEFAULT_LOCALE, LOCALES } from '../i18n/locales'
 import { apiGlossary } from './api-glossary'
 import { readerName } from './client-modes'
 import { CAPABILITIES_ROUTE, capabilitiesUrl, capabilityPorts } from './tmux-capabilities'
@@ -26,7 +25,7 @@ const symbolsByRoute = new Map<string, ApiSymbol>(Object.entries(API_MODELS).fla
 ))
 
 /** Static routes emitted in each port build, verified against assembled pages. */
-export const SHARED_PAGE_PATHS = ['mcp', 'mcp/tools', 'meta/parity', 'meta/support', 'meta/translations', 'search'] as const
+export const SHARED_PAGE_PATHS = ['mcp', 'mcp/tools', 'meta/parity', 'meta/support', 'search'] as const
 
 export interface PagePortLink {
   port: string
@@ -51,9 +50,7 @@ export function docsEntryAvailable(entry: DocsPage, port?: string): boolean {
   if (port && entry.data.supportedPorts && !entry.data.supportedPorts.includes(port)) return false
   if (port && PORT_BY_SLUG[port]?.parentLibrary) {
     if (entry.data.product) return false
-    const first = entry.id.split('/')[0]
-    const id = (LOCALES as readonly string[]).includes(first) ? entry.id.slice(first.length + 1) : entry.id
-    return entry.data.port === port || (!entry.data.port && /^(concepts(?:\/|$)|notices$)/.test(id))
+    return entry.data.port === port || (!entry.data.port && /^(concepts(?:\/|$)|notices$)/.test(entry.id))
   }
   return !port || !entry.data.port || entry.data.port === port
 }
@@ -64,13 +61,10 @@ export function docsEntriesAvailable<T extends DocsPage>(entries: readonly T[], 
   const claims = new Map<string, T>()
   for (const entry of entries) {
     if (!docsEntryAvailable(entry, port)) continue
-    const locale = LOCALES.find((value) => value !== DEFAULT_LOCALE && entry.id.startsWith(`${value}/`))
-    const source = locale ? { ...entry, id: entry.id.slice(locale.length + 1) } : entry
-    const route = docsRoutePath(source, port)
-    const key = `${locale ?? DEFAULT_LOCALE}:${route}`
+    const key = docsRoutePath(entry, port)
     const ownerKey = `${key}:${entry.data.port ?? 'shared'}`
     const previous = claims.get(ownerKey)
-    if (previous) throw new Error(`Duplicate documentation route ${route}: ${previous.id} and ${entry.id}`)
+    if (previous) throw new Error(`Duplicate documentation route ${key}: ${previous.id} and ${entry.id}`)
     claims.set(ownerKey, entry)
     if (!selected.has(key) || entry.data.port === port) selected.set(key, entry)
   }
@@ -82,13 +76,11 @@ export function pagePortLinks({
   pagePath,
   portSlug,
   version,
-  defaults,
   docs,
 }: {
   pagePath: string
   portSlug?: string
   version: string
-  defaults: Record<string, string>
   docs: DocsPage[]
 }): PagePortLink[] {
   const path = pagePath.replace(/^\/+|\/+$/g, '').replace(/^tmux\/(?=guides(?:\/|$)|topics(?:\/|$)|concepts(?:\/|$)|examples(?:\/|$))/, '')
@@ -113,7 +105,7 @@ export function pagePortLinks({
   const object = protocol && portSlug ? mcpObjectAt(portSlug, protocol[1] as McpSection, protocol[2]) : undefined
 
   return PORTS.map((port) => {
-    const targetVersion = port.slug === portSlug ? version : (defaults[port.slug] ?? 'latest')
+    const targetVersion = port.slug === portSlug ? version : 'latest'
     let links: PagePortLink['links'] = []
     if (!path) {
       links = [{ href: portHomeUrl(port, targetVersion) }]

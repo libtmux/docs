@@ -4,12 +4,11 @@ import { pathToFileURL } from 'node:url'
 import { experimental_AstroContainer } from 'astro/container'
 import type { Window, HTMLButtonElement } from 'happy-dom'
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
-import { buildLocale, localeSourcePath } from '../src/i18n/locales'
-import { CONTRIBUTE_BRANCH, CONTRIBUTE_REPO, repoPath } from '../src/i18n/contribute'
+import { CONTRIBUTE_BRANCH, CONTRIBUTE_REPO, repoPath } from '../src/lib/edit-links'
 import { markdownPath } from '../src/lib/markdown-twins'
-import { pageBrand, PORT_BY_SLUG, PORTS, portSourceUrl, releaseMaturity } from '../src/lib/ports'
+import { pageBrand, PORT_BY_SLUG, PORTS, portSourceUrl, releaseMaturity, portTree } from '../src/lib/ports'
 import { registryFor } from '../src/lib/registry'
-import { withPortRoot, withRoot } from '../src/lib/site-root'
+import { withRoot } from '../src/lib/site-root'
 import { buildTarget } from '../src/lib/versions'
 import { renderedTargets } from '../src/lib/inventory-targets'
 import { tmuxInventoryVersion } from '../src/lib/inventory-links'
@@ -36,8 +35,8 @@ beforeAll(async () => {
   const stub = await compile('<slot />', 'UnrelatedShellChild.astro')
   vi.stubGlobal('__prereleaseChild', (await import(/* @vite-ignore */ stub)).default)
   const helpers = {
-    buildLocale, localeSourcePath, CONTRIBUTE_BRANCH, CONTRIBUTE_REPO, repoPath,
-    markdownPath, pageBrand, PORT_BY_SLUG, portSourceUrl, releaseMaturity, registryFor, withPortRoot, withRoot, buildTarget, tmuxInventoryVersion,
+    CONTRIBUTE_BRANCH, CONTRIBUTE_REPO, repoPath,
+    markdownPath, pageBrand, portTree, PORT_BY_SLUG, portSourceUrl, releaseMaturity, registryFor, withRoot, buildTarget, tmuxInventoryVersion,
     ROOT_PORT, pageSection,
   }
   vi.stubGlobal('__prereleaseHelpers', helpers)
@@ -63,26 +62,25 @@ afterAll(() => vi.unstubAllGlobals())
 
 async function render(path: string, pagePath?: string, portSlug?: string, bare = false, repository?: string, buildPort = '') {
   const url = new URL(path, 'https://libtmux.org')
-  const prefix = /^(\/pr-\d+)?\/(en|ja)\//.exec(url.pathname)
+  const prefix = /^\/pr-\d+\//.exec(url.pathname)
   vi.stubEnv('LIBTMUX_DOCS_BASE', prefix?.[0] ?? '/')
   vi.stubEnv('LIBTMUX_DOCS_PORT', buildPort)
-  vi.stubEnv('LIBTMUX_DOCS_LOCALE', prefix?.[2] ?? 'en')
   const container = await experimental_AstroContainer.create()
   return container.renderToString(layout, {
     request: new Request(url), props: { title: 'Documentation', pagePath, portSlug, bare, repository,
-      locale: prefix?.[2] ?? 'en', pageSource: { repo: 'libtmux/docs', ref: 'main', path: 'site/src/pages/index.astro' } },
+      pageSource: { repo: 'libtmux/docs', ref: 'main', path: 'site/src/pages/index.astro' } },
     slots: { default: '<main>Page content</main>' },
   })
 }
 
 describe('bare pages', () => {
   it('keep the footer, reduced to its page-source line, so every page names its source', async () => {
-    expect(await render('/en/demo/sidebar/preview/py/', 'demo/sidebar/preview/py', 'py', true)).toContain('<footer data-compact="true"')
-    expect(await render('/en/py/latest/reference/server/', 'reference/server', 'py')).toContain('<footer data-compact="false"')
+    expect(await render('/demo/sidebar/preview/py/', 'demo/sidebar/preview/py', 'py', true)).toContain('<footer data-compact="true"')
+    expect(await render('/py/reference/server/', 'reference/server', 'py')).toContain('<footer data-compact="false"')
   })
 
   it('point the GitHub icon at the repository they name, even for a language with a source directory', async () => {
-    const preview = (repository?: string) => render('/en/demo/sidebar/preview/kotlin/', 'demo/sidebar/preview/kotlin', 'kotlin', true, repository)
+    const preview = (repository?: string) => render('/demo/sidebar/preview/kotlin/', 'demo/sidebar/preview/kotlin', 'kotlin', true, repository)
     expect(await preview('libtmux/docs')).toContain('data-github="https://github.com/libtmux/docs/"')
     expect(await preview()).toMatch(/data-github="https:\/\/github\.com\/[^"]+\/tree\/[^"]+\/libtmux-kotlin"/)
   })
@@ -93,29 +91,29 @@ describe('prerelease notice ownership', () => {
     for (const version of ['latest', '3.7c', '3.2a']) for (const section of ['manual', 'catalog', 'reference']) {
       const page = `tmux/${version}/${section}/entry`
       for (const pagePath of [page, undefined]) {
-        const href = `/pr-42/en/${page}/`
+        const href = `/pr-42/${page}/`
         const targets = renderedTargets(await render(href, pagePath), href)
         expect(targets).toMatchObject([{ scope: `tmux@${version}`, version, category: 'doc', identity: page }])
         if (section === 'catalog') expect(targets[0].aliases).toContain(targetKey({ scope: 'site', product: 'core', category: 'doc', identity: page }))
       }
     }
   })
-  it('exports the selected port only inside its version mount', async () => {
-    for (const path of ['/en/', '/pr-42/en/', '/py/', '/py/latestish/']) {
+  it('exports the selected port only inside its own tree', async () => {
+    for (const path of ['/', '/pr-42/', '/python/']) {
       const shared = await render(path, '', 'py', false, undefined, 'py')
       expect(renderedTargets(shared, path), path).toEqual([])
     }
-    const port = await render('/py/latest/', '', 'py', false, undefined, 'py')
-    expect(renderedTargets(port, '/py/latest/')).toMatchObject([
-      { scope: 'py', version: 'latest', category: 'doc', identity: 'index', href: '/py/latest/' },
+    const port = await render('/py/', '', 'py', false, undefined, 'py')
+    expect(renderedTargets(port, '/py/')).toMatchObject([
+      { scope: 'py', version: 'latest', category: 'doc', identity: 'index', href: '/py/' },
     ])
-    const root = await render('/en/', '')
-    expect(renderedTargets(root, '/en/')).toMatchObject([
-      { scope: 'site', category: 'doc', identity: 'index', href: '/en/' },
+    const root = await render('/', '')
+    expect(renderedTargets(root, '/')).toMatchObject([
+      { scope: 'site', category: 'doc', identity: 'index', href: '/' },
     ])
   })
   it('omits the library notice from every tmux area before JavaScript runs', async () => {
-    for (const prefix of ['/en/', '/ja/', '/pr-42/en/', '/pr-42/ja/']) {
+    for (const prefix of ['/', '/pr-42/']) {
       for (const page of ['tmux', 'tmux/', 'tmux/guides', 'tmux/topics/environment',
         'tmux/concepts/servers', 'tmux/examples/capture', 'tmux/latest/manual',
         'tmux/3.2a/manual/full/', 'tmux/latest/reference/server', 'tmux/3.7c/reference/']) {
@@ -131,40 +129,40 @@ describe('prerelease notice ownership', () => {
 
   it('keeps library, product, landing and similar-name notices', async () => {
     for (const page of ['', 'tmuxp', 'tmuxp/guides', 'other/tmux', 'guides/tmux', 'workspace', 'mcp']) {
-      expect(await render(`/en/${page}`, page)).toContain('data-prerelease-notice')
+      expect(await render(`/${page}`, page)).toContain('data-prerelease-notice')
     }
     for (const port of PORTS) for (const page of ['reference/server', 'workspace', 'mcp', 'tmux/guide']) {
-      expect(await render(`/en/${port.slug}/latest/${page}`, page, port.slug)).toContain('data-prerelease-notice')
+      expect(await render(`/${port.slug}/${page}`, page, port.slug)).toContain('data-prerelease-notice')
     }
-    expect(await render('/en/', '')).toContain('prerelease-notice--centered')
-    expect(await render('/en/ts/latest/reference/server/', 'reference/server', 'ts', true)).not.toContain('data-prerelease-notice')
+    expect(await render('/', '')).toContain('prerelease-notice--centered')
+    expect(await render('/ts/reference/server/', 'reference/server', 'ts', true)).not.toContain('data-prerelease-notice')
   })
 
   it('says the libraries are published as early releases and no longer calls the site an alpha', async () => {
-    const html = await render('/en/ts/latest/reference/server/', 'reference/server', 'ts')
+    const html = await render('/ts/reference/server/', 'reference/server', 'ts')
     expect(html).toContain('Published as an early release; APIs may still change between releases.')
     expect(html).not.toContain('structure and URLs may change')
     expect(html).not.toMatch(/alpha/i)
   })
 
   it('identifies an unreleased port without calling its package released', async () => {
-    const html = await render('/en/haskell/latest/core/', 'core', 'haskell')
+    const html = await render('/haskell/core/', 'core', 'haskell')
     expect(html).toContain('libtmux-haskell has not been released. Its API may change during development.')
     expect(html).toContain('>Unreleased</strong>')
     expect(html).not.toContain('Published as an early release')
     // A git tag is not a release where no registry carries the package.
-    const julia = await render('/en/julia/latest/core/', 'core', 'julia')
+    const julia = await render('/julia/core/', 'core', 'julia')
     expect(julia).toContain('LibTmux has not been released. Its API may change during development.')
     expect(julia).not.toContain('Published as an early release')
     // C++ resolves its releases from tags, so its tag is one.
-    const tagged = await render('/en/cxx/latest/core/', 'core', 'cxx')
+    const tagged = await render('/cxx/core/', 'core', 'cxx')
     expect(tagged).toContain('Published as an early release')
     expect(tagged).not.toContain('has not been released')
   })
 
   it('labels unreleased native packages as unreleased', async () => {
     for (const path of ['reference/libtmux-selection', 'workspace']) {
-      const html = await render(`/en/haskell/latest/${path}/`, path, 'haskell')
+      const html = await render(`/haskell/${path}/`, path, 'haskell')
       expect(html).toContain('>Unreleased</strong>')
       expect(html).toContain('has not been released')
       expect(html).not.toContain('Published as an early release')
@@ -174,7 +172,7 @@ describe('prerelease notice ownership', () => {
   it('labels the Perl distributions CPAN carries as released', async () => {
     expect(registryFor('perl')).toMatchObject({ status: 'release' })
     for (const path of ['reference/libtmux-selection', 'workspace']) {
-      const html = await render(`/en/perl/latest/${path}/`, path, 'perl')
+      const html = await render(`/perl/${path}/`, path, 'perl')
       expect(html).toContain('Published as an early release')
       expect(html).not.toContain('>Unreleased</strong>')
       expect(html).not.toContain('has not been released')
@@ -182,7 +180,7 @@ describe('prerelease notice ownership', () => {
   })
 
   it('identifies a source-only port as unreleased', async () => {
-    const html = await render('/en/lisp/latest/', '', 'lisp')
+    const html = await render('/lisp/', '', 'lisp')
     expect(html).toContain('>Unreleased</strong>')
     expect(html).toContain('has not been released')
     expect(html).not.toContain('Published as an early release')
@@ -197,8 +195,8 @@ describe('prerelease notice ownership', () => {
     const [{ Window }, { default: ts }] = await Promise.all([import('happy-dom'), import('typescript')])
     const win = new Window()
     windows.push(win)
-    const library = await render('/en/ts/latest/reference/server/', 'reference/server', 'ts')
-    const tmux = await render('/en/tmux/', 'tmux')
+    const library = await render('/ts/reference/server/', 'reference/server', 'ts')
+    const tmux = await render('/tmux/', 'tmux')
     win.document.body.innerHTML = library
     const script = /<script>([\s\S]*?)<\/script>/.exec(noticeSource)?.[1]
     if (!script) throw new Error('Prerelease dismissal script is missing')

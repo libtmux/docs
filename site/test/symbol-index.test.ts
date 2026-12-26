@@ -92,16 +92,14 @@ describe('the A-Z page of a port build', () => {
   // so a port build must hand the layout its port and version.
   it('gives the layout the port and version, and keeps the page out of the inventory', async () => {
     vi.stubEnv('LIBTMUX_DOCS_PORT', 'go')
-    vi.stubEnv('LIBTMUX_DOCS_LOCALE', 'en')
     vi.stubEnv('LIBTMUX_DOCS_VERSION', 'latest')
     const page = await loadAstroTemplate('pages/reference/symbols/[letter].astro', {
       stubs: {
         'layouts/BaseLayout.astro': '---\nconst { portSlug, version, inventoryExclude } = Astro.props\n---\n<main data-port={portSlug} data-version={version} data-exclude={String(inventoryExclude)}><slot /></main>',
         'components/api/SymbolIndex.astro': '---\n---\n<div></div>',
       },
-      modules: { '../../../i18n/resolve': { buildLocale: () => 'en' } },
     })
-    const html = await renderAstroTemplate(page, { url: 'https://libtmux.org/en/go/latest/reference/symbols/c/', props: {
+    const html = await renderAstroTemplate(page, { url: 'https://libtmux.org/go/reference/symbols/c/', props: {
       letter: 'C', letters: ['C'], entries: [], total: 0, shared: [], port: 'go',
     } })
     expect(html).toContain('data-port="go"')
@@ -113,7 +111,6 @@ describe('the A-Z page of a port build', () => {
   // above the column, and the way up at the end. The tree beside it is the reference's, so it is stubbed to say what it was given.
   it('names Core Library in the breadcrumb, heads the column with the way up and ends on the ladder', async () => {
     vi.stubEnv('LIBTMUX_DOCS_PORT', 'go')
-    vi.stubEnv('LIBTMUX_DOCS_LOCALE', 'en')
     vi.stubEnv('LIBTMUX_DOCS_VERSION', 'latest')
     const page = await loadAstroTemplate('pages/reference/symbols/[letter].astro', {
       real: ['components/api/SymbolIndex.astro', 'components/api/ApiBadge.astro', 'components/PageToolbar.astro', 'components/docs/PageEnd.astro'],
@@ -121,7 +118,6 @@ describe('the A-Z page of a port build', () => {
         'layouts/BaseLayout.astro': '<slot name="context" /><slot />',
         'components/api/ApiTree.astro': '---\nconst { head } = Astro.props\n---\n<aside data-tree><a data-up href={head?.up.href}>{head?.up.label}</a><a data-title href={head?.title.href}>{head?.title.label}</a></aside>',
       },
-      modules: { '../../../i18n/resolve': { buildLocale: () => 'en' } },
     })
     const go = PORT_BY_SLUG.go!
     const [home, core, reference] = [portPageUrl(go, 'latest'), portPageUrl(go, 'latest', 'core'), referenceUrl(go, 'latest')]
@@ -150,7 +146,6 @@ describe('the A-Z page of a port build', () => {
     const letters = ['A', 'C', 'Z', '0']
     const render = async (port: string, url: string) => {
       vi.stubEnv('LIBTMUX_DOCS_PORT', port)
-      vi.stubEnv('LIBTMUX_DOCS_LOCALE', 'en')
       vi.stubEnv('LIBTMUX_DOCS_VERSION', 'latest')
       const page = await loadAstroTemplate('pages/reference/symbols/[letter].astro', {
         real: ['components/api/SymbolIndex.astro', 'components/api/ApiBadge.astro', 'components/PageToolbar.astro', 'components/docs/PageEnd.astro'],
@@ -158,7 +153,6 @@ describe('the A-Z page of a port build', () => {
           'layouts/BaseLayout.astro': '<slot name="context" /><slot />',
           'components/api/ApiTree.astro': '<aside></aside>',
         },
-        modules: { '../../../i18n/resolve': { buildLocale: () => 'en' } },
       })
       const window = new Window()
       window.document.body.innerHTML = await renderAstroTemplate(page, { url, props: { letter: 'C', letters, entries: [entry('Capture')], total: 1, shared: [], port } })
@@ -166,7 +160,7 @@ describe('the A-Z page of a port build', () => {
     }
     const reference = referenceUrl(PORT_BY_SLUG.go!, 'latest')
     expect(await render('go', `https://libtmux.org${reference}symbols/c/`)).toEqual(['a', 'c', 'z', '0'].map((letter) => `${reference}symbols/${letter}/`))
-    expect(await render('', 'https://libtmux.org/en/reference/symbols/c/')).toEqual(['a', 'c', 'z', '0'].map((letter) => `/reference/symbols/${letter}/`))
+    expect(await render('', 'https://libtmux.org/reference/symbols/c/')).toEqual(['a', 'c', 'z', '0'].map((letter) => `/reference/symbols/${letter}/`))
   })
 
   // The shared shell build runs with LIBTMUX_DOCS_PORT set to the empty
@@ -174,16 +168,14 @@ describe('the A-Z page of a port build', () => {
   // inventory scope falls back with `??`, and an empty scope fails the build.
   it('gives the layout no port when the build names the empty port', async () => {
     vi.stubEnv('LIBTMUX_DOCS_PORT', '')
-    vi.stubEnv('LIBTMUX_DOCS_LOCALE', 'en')
     vi.stubEnv('LIBTMUX_DOCS_VERSION', 'latest')
     const page = await loadAstroTemplate('pages/reference/symbols/[letter].astro', {
       stubs: {
         'layouts/BaseLayout.astro': '---\nconst { portSlug, version, inventoryExclude } = Astro.props\n---\n<main data-port={JSON.stringify(portSlug ?? null)} data-version={JSON.stringify(version ?? null)} data-exclude={String(inventoryExclude)}><slot /></main>',
         'components/api/SymbolIndex.astro': '---\n---\n<div></div>',
       },
-      modules: { '../../../i18n/resolve': { buildLocale: () => 'en' } },
     })
-    const html = await renderAstroTemplate(page, { url: 'https://libtmux.org/en/reference/symbols/c/', props: {
+    const html = await renderAstroTemplate(page, { url: 'https://libtmux.org/reference/symbols/c/', props: {
       letter: 'C', letters: ['C'], entries: [], total: 0, shared: [], port: '',
     } })
     expect(html).toContain('data-port="null"')

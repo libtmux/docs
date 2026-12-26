@@ -50,7 +50,7 @@ describe('the head of the reference home', () => {
     const win = new Window()
     windows.push(win)
     win.document.body.innerHTML = withoutScope(await container.renderToString(template as never, {
-      request: new Request('https://libtmux.org/en/go/latest/reference/'), props: { port, base: '/en/go/latest/reference/' },
+      request: new Request('https://libtmux.org/go/reference/'), props: { port, base: '/go/reference/' },
     }))
     return win.document
   }
@@ -61,7 +61,7 @@ describe('the head of the reference home', () => {
     const links = [...document.querySelectorAll('.api-index-view a')]
     expect(links.map((link) => link.textContent)).toEqual(['By area', 'A–Z index'])
     expect(links[0].getAttribute('aria-current')).toBe('page')
-    expect(links[1].getAttribute('href')).toBe(`/en/go/latest/reference/symbols/${firstIndexLetter(go)}/`)
+    expect(links[1].getAttribute('href')).toBe(`/go/reference/symbols/${firstIndexLetter(go)}/`)
     const host = document.querySelector('.api-index-also a')!
     expect(host.getAttribute('href')).toBe(PORT_BY_SLUG.go.ecosystemHost!.url)
     expect(host.textContent).toContain('pkg.go.dev')

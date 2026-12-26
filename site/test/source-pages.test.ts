@@ -44,12 +44,12 @@ describe('source page routes', () => {
   it.each(['java', 'kotlin', 'scala'])('links each embedded %s declaration to the page its route builds', (port) => {
     const model = API_MODELS[port]!
     const pages = new Set(sourceRoutes(port, model).map((route) => route.params.path))
-    const base = `/en/${port}/latest/reference/`
+    const base = `/${port}/reference/`
     const embedded = model.symbols.filter((symbol) => model.generatedSources?.[symbol.source.file] !== undefined)
     expect(embedded.length).toBeGreaterThan(0)
     for (const symbol of embedded) {
       const href = sourceUrl(model, symbol, base)!
-      const [, file, fragment] = href.match(/^\/en\/[a-z]+\/latest\/reference\/sources\/(.+)\/(#L\d+)?$/) ?? []
+      const [, file, fragment] = href.match(/^\/[a-z]+\/reference\/sources\/(.+)\/(#L\d+)?$/) ?? []
       expect(file, href).toBe(symbol.source.file)
       expect(pages.has(file!), href).toBe(true)
       expect(fragment, href).toBe(symbol.source.line ? `#L${symbol.source.line}` : undefined)

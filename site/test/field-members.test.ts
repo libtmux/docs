@@ -30,7 +30,7 @@ const RAW_RULES: Record<FieldPort, { owner: (entry: ApiSymbol) => boolean; field
 /** One port's model, its address scheme, and the committed file the oracle reads instead of the model. */
 function portFixture(port: FieldPort) {
   const model = API_MODELS[port]
-  const hrefFor = (symbol: ApiSymbol) => `/en/${port}/latest/reference/${symbol.slug}/`
+  const hrefFor = (symbol: ApiSymbol) => `/${port}/reference/${symbol.slug}/`
   const index = new SymbolIndex(model.symbols, hrefFor, port)
   const raw: { symbols: ApiSymbol[] } = JSON.parse(readFileSync(new URL(`../src/data/api/${port}.json`, import.meta.url), 'utf8'))
   const symbol = (id: string) => model.symbols.find((entry) => entry.id === id)!

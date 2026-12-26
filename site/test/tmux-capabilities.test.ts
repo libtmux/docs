@@ -51,7 +51,7 @@ describe('capability pages', () => {
       const links = document.getElementById(row.anchor)?.querySelectorAll('td a')
       expect(links).toHaveLength(row.ports.length)
       row.ports.forEach((port, index) => {
-        expect(links?.[index].getAttribute('href')).toContain(`/${port}/latest/core/capabilities/#${row.anchor}`)
+        expect(links?.[index].getAttribute('href')).toContain(`/${port}/core/capabilities/#${row.anchor}`)
       })
     }
   })

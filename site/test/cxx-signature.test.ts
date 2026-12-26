@@ -67,7 +67,7 @@ describe('C++ native signature emission', () => {
   it('lays out clang-format boundaries and native indentation with ordinary language links', async () => {
     const component = await signatureComponent()
     const container = await experimental_AstroContainer.create()
-    const index = new SymbolIndex(model.symbols, (symbol) => `/en/cxx/latest/reference/${symbol.slug}/`, 'cxx')
+    const index = new SymbolIndex(model.symbols, (symbol) => `/cxx/reference/${symbol.slug}/`, 'cxx')
     const win = new Window()
     try {
       const formatted = {
@@ -80,7 +80,7 @@ describe('C++ native signature emission', () => {
         for (const member of [false, true]) {
           win.document.body.innerHTML = await container.renderToString(component, { props: {
             symbol, sig: symbol.signatures[0], port: 'cxx', language: 'cxx', index,
-            nameHref: member ? `/en/cxx/latest/reference/${symbol.slug}/` : undefined,
+            nameHref: member ? `/cxx/reference/${symbol.slug}/` : undefined,
           } })
           const signature = win.document.querySelector('.api-native-signature')!
           expect(displayedSignature(signature)).toBe(formatted[name])

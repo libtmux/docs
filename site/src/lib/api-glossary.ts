@@ -1,8 +1,8 @@
 /** Definitions shared by API badges and the HTML, Markdown, and JSON glossary. */
+import { SITE_ROOT } from './site-root.ts'
 import type { Modifier, SymbolKind } from '@libtmux/api-model'
-import { DEFAULT_LOCALE, localeRoot } from '../i18n/locales.ts'
 import { markdownDocument } from './markdown-twins.ts'
-import { PORT_BY_SLUG, type DocProduct } from './ports.ts'
+import { portTree, PORT_TREE, PORT_BY_SLUG, type DocProduct } from './ports.ts'
 import { buildTarget } from './versions.ts'
 import { NATIVE_API_GLOSSARIES } from './api-glossary-native.ts'
 import { NATIVE_KINDS } from './api-labels.ts'
@@ -222,7 +222,7 @@ export interface ApiGlossaryTerm extends Definition {
 
 export const API_GLOSSARY_TITLE = 'API glossary'
 export const API_GLOSSARY_DESCRIPTION = 'What the kind, modifier, and package labels in the API reference mean, with language-specific distinctions.'
-export const API_GLOSSARY_PATH = `${localeRoot(DEFAULT_LOCALE)}reference/glossary/`
+export const API_GLOSSARY_PATH = `${SITE_ROOT}/reference/glossary/`
 
 export const API_GLOSSARY_GROUPS: { id: string; title: string; description: string; terms: ApiGlossaryTerm[] }[] = [
   { id: 'symbol-kinds', title: 'Symbol kinds', description: 'Kinds identify the declaration being documented. Some categories group equivalent language constructs under one label.', terms: Object.entries(kinds).map(([id, definition]) => ({ id, ...definition })) },
@@ -256,14 +256,14 @@ const nativeGroups = new Map(Object.entries(NATIVE_API_GLOSSARIES).map(([port, n
 
 /** Native content and contextual identity shared by pages, previews and exports. */
 export function apiGlossary(contextPath?: string) {
-  const match = contextPath?.match(/^(.*?\/([^/]+)\/([^/]+)\/)((mcp|workspace)\/)?(?:reference(?:\/|\.)|tools\/|prompts\/|resources\/)/)
-  const contextual = match && Object.hasOwn(PORT_BY_SLUG, match[2]) ? match : undefined
+  const match = contextPath?.match(new RegExp(`^(.*?/${PORT_TREE}/)((mcp|workspace)/)?(?:reference(?:/|\\.)|tools/|prompts/|resources/)`))
+  const contextual = match ?? undefined
   const candidate = contextual?.[2] ?? (contextPath ? undefined : process.env.LIBTMUX_DOCS_PORT)
   const port = candidate && Object.hasOwn(PORT_BY_SLUG, candidate) ? candidate : undefined
-  const product = contextual?.[5] as DocProduct | undefined
-  const version = contextual?.[3] ?? buildTarget(process.env).version
+  const product = contextual?.[4] as DocProduct | undefined
+  const version = buildTarget(process.env).version
   const path = port
-    ? `${contextual ? `${contextual[1]}${contextual[4] ?? ''}reference/` : `${localeRoot(DEFAULT_LOCALE)}${port}/${version}/reference/`}glossary/`
+    ? `${contextual ? `${contextual[1]}${contextual[3] ?? ''}reference/` : `${SITE_ROOT}/${portTree(port, version)}reference/`}glossary/`
     : API_GLOSSARY_PATH
   const languageGroups = port ? nativeGroups.get(port) ?? [] : API_GLOSSARY_GROUPS
   const mcp = product === 'mcp'

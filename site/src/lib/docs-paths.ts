@@ -1,7 +1,6 @@
 /** Collection identity stays distinct from a product page's public path. */
-import { PORT_BY_SLUG, productAvailable } from './ports.ts'
-import { SOURCE_GUIDE_PORTS, sourceGuideRedirectsFor } from './port-documentation.ts'
-import { DEFAULT_LOCALE, isLocale } from '../i18n/locales.ts'
+import { portTree, PORT_BY_SLUG, productAvailable } from './ports.ts'
+import { sourceGuideRedirectsFor } from './port-documentation.ts'
 
 /** Shared tmux prose has one public home, outside the language libraries. */
 export function tmuxProsePath(path: string): string {
@@ -18,12 +17,12 @@ export function proseHref(href: string, root: string, port?: string, version = '
   }
   const product = /^\/(mcp|workspace)(?:\/|[?#]|$)/.exec(href)?.[1] as 'mcp' | 'workspace' | undefined
   if (product && port && PORT_BY_SLUG[port] && productAvailable(PORT_BY_SLUG[port], product)) {
-    return `${portRoot.replace(/\/+$/, '')}/${port}/${version}${href}`
+    return `${portRoot.replace(/\/+$/, '')}/${portTree(port, version).slice(0, -1)}${href}`
   }
   const section = /^\/(concepts|guides|topics|examples)(?:\/|[?#]|$)/.exec(href)?.[1]
   const local = port && section && (!PORT_BY_SLUG[port]?.parentLibrary || section === 'concepts')
   const prefix = local ? portRoot : root
-  return `${prefix.replace(/\/+$/, '')}${local ? `/${port}/${version}` : section ? '/tmux' : ''}${href}`
+  return `${prefix.replace(/\/+$/, '')}${local ? `/${portTree(port, version).slice(0, -1)}` : section ? '/tmux' : ''}${href}`
 }
 
 export interface DocsPage {
@@ -68,10 +67,7 @@ export function docsPath(entry: DocsPage): string {
 /** Infer library references only outside the native tmux prose routes. */
 export function isTmuxProse(entry: DocsPage, buildPort?: string): boolean {
   if (entry.data.port || (buildPort && !PORT_BY_SLUG[buildPort]?.parentLibrary)) return false
-  const locale = entry.id.split('/')[0]!
-  const id = isLocale(locale) && locale !== DEFAULT_LOCALE ? entry.id.slice(locale.length + 1) : entry.id
-  const path = docsPath({ ...entry, id })
-  const route = tmuxProsePath(path)
+  const route = tmuxProsePath(docsPath(entry))
   return route.startsWith('tmux/') && tmuxProsePath(route.slice('tmux/'.length)) === route
 }
 
@@ -79,13 +75,12 @@ export function isTmuxProse(entry: DocsPage, buildPort?: string): boolean {
 export function docsRoutePath(
   entry: DocsPage,
   buildPort?: string,
-  defaults: Record<string, string> = {},
 ): string {
   const path = docsPath(entry)
   if (buildPort) return path
   if (!entry.data.port) return tmuxProsePath(path)
   const port = entry.data.port!
-  return `${port}/${defaults[port] ?? 'latest'}/${path}`
+  return `${portTree(port, 'latest')}${path}`
 }
 
 export interface DocsRedirect {
@@ -101,7 +96,6 @@ export interface DocsRedirect {
  */
 export const MOVED_PAGES: readonly DocsRedirect[] = [
   { path: 'parity', target: 'meta/parity' },
-  { path: 'translations', target: 'meta/translations' },
   { path: 'tmux/guides/concept-examples', target: 'meta/support' },
   { path: 'third-party-notices', target: 'meta/third-party-notices' },
   // The site home lists each port's MCP server in its solution menu.
@@ -119,13 +113,8 @@ export function redirectDestination(base: string, target: string): string {
 }
 
 /** Preserve incoming links to retired reference summaries without a second API page. */
-export function sourceGuideRedirects(buildPort?: string, defaults: Record<string, string> = {}): DocsRedirect[] {
-  return (buildPort ? [buildPort] : SOURCE_GUIDE_PORTS).flatMap((port) =>
-    sourceGuideRedirectsFor(port).map(({ path, target }) => {
-      // A language home has no route of its own, so the root build's projection ends in the version slash.
-      const project = (route: string) => docsRoutePath({ id: route, data: { port, route } }, buildPort, defaults).replace(/\/$/, '')
-      return { path: project(path), target: project(target) }
-    }))
+export function sourceGuideRedirects(port?: string): DocsRedirect[] {
+  return port ? sourceGuideRedirectsFor(port).map(({ path, target }) => ({ path, target })) : []
 }
 
 /**
@@ -136,16 +125,15 @@ export function sourceGuideRedirects(buildPort?: string, defaults: Record<string
 export function docsRedirects(
   entries: readonly DocsPage[],
   buildPort?: string,
-  defaults: Record<string, string> = {},
   reserved: readonly string[] = [],
 ): DocsRedirect[] {
-  const canonical = new Set(entries.map((entry) => docsRoutePath(entry, buildPort, defaults)))
+  const canonical = new Set(entries.map((entry) => docsRoutePath(entry, buildPort)))
   const claimed = new Set([...canonical, ...reserved])
   const redirects: DocsRedirect[] = []
   for (const entry of entries) {
-    const target = docsRoutePath(entry, buildPort, defaults)
+    const target = docsRoutePath(entry, buildPort)
     for (const alias of entry.data.aliases ?? []) {
-      const path = docsRoutePath({ ...entry, data: { ...entry.data, route: alias } }, buildPort, defaults)
+      const path = docsRoutePath({ ...entry, data: { ...entry.data, route: alias } }, buildPort)
       if (path === target) throw new Error(`Invalid document alias repeats canonical route: ${path}`)
       if (canonical.has(path)) throw new Error(`Document alias collides with canonical route: ${path}`)
       if (claimed.has(path)) throw new Error(`Document alias collides with reserved route or another alias: ${path}`)

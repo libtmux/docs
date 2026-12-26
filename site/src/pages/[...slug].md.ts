@@ -4,11 +4,9 @@ import { sourceUrl } from '@libtmux/api-model/reference'
 import { API_MODELS, apiSymbolById } from '../lib/api-models'
 import { productApiAlternatives, productApiHref, productApiRedirects, productApiRoutes } from '../lib/product-api'
 import { symbolMarkdownWithLayout } from '../lib/symbol-markdown'
-import { buildLocale } from '../i18n/resolve'
-import { DEFAULT_LOCALE } from '../i18n/locales'
 import { buildTarget } from '../lib/versions'
 import { docsRedirects, workspaceRedirects } from '../lib/docs-paths'
-import { llmsPage, localeProse } from '../lib/llms'
+import { llmsPage, proseRoutes } from '../lib/llms'
 import { isIndexSource, markdownDocument, markdownSlug } from '../lib/markdown-twins'
 
 type Props =
@@ -23,25 +21,23 @@ type Props =
  * this build's port and `file=` fences filled in, so a page read alone says
  * what it says inside the whole file. The routes mirror the HTML route's real
  * entries, and `markdownSlug` puts each twin where the page footer links it.
- * A placeholder gets none: its footer links the English original's.
  */
-export async function getStaticPaths() {
-  const locale = buildLocale()
-  const port = process.env.LIBTMUX_DOCS_PORT
-  let defaults: Record<string, string> = {}
-  try { defaults = JSON.parse(process.env.LIBTMUX_DOCS_PORT_DEFAULTS || '{}') } catch { /* Local defaults are latest. */ }
-  const proseEntries = localeProse(await getCollection('docs'), locale, port, defaults)
+export const getStaticPaths = () => pathsFor(process.env.LIBTMUX_DOCS_PORT)
+
+/** The Markdown files below one port's address, or the shared ones when no port is named. */
+export async function pathsFor(port: string | undefined) {
+  // A port writes everything below its own address, so the root build leaves those pages to it.
+  const proseEntries = proseRoutes(await getCollection('docs'), port).filter(({ entry }) => port || !entry.data.port)
   const prose = proseEntries
     .map(({ entry, route }) => ({
       params: { slug: markdownSlug(route, isIndexSource(entry.filePath)) },
       props: { entry } as Props,
     }))
-  if (locale !== DEFAULT_LOCALE) return prose
   // Static hosting cannot issue a transport redirect for a Markdown asset.
   // Serve the canonical twin at its legacy path without adding an alias to a
   // manifest, sitemap, or search index.
   const proseByRoute = new Map(proseEntries.map(({ entry, route }) => [route, entry]))
-  const aliases = docsRedirects(proseEntries.map(({ entry }) => entry), port, defaults)
+  const aliases = docsRedirects(proseEntries.map(({ entry }) => entry), port)
     .map(({ path, target }) => {
       const entry = proseByRoute.get(target)
       if (!entry) throw new Error(`Markdown alias target is not a prose route: ${target}`)
@@ -50,10 +46,10 @@ export async function getStaticPaths() {
         props: { entry } as Props,
       }
     })
-  const routes = productApiRoutes(API_MODELS, port, defaults, buildTarget(process.env).version)
+  const routes = productApiRoutes(API_MODELS, port, buildTarget(process.env).version)
     .map(({ path, model, symbol, version }) => ({ params: { slug: path }, props: { port: model.port, id: symbol.id, version } as Props }))
   const byPath = new Map(routes.map((route) => [route.params.slug, route.props]))
-  const retired = productApiRedirects(API_MODELS, port, defaults, buildTarget(process.env).version)
+  const retired = productApiRedirects(API_MODELS, port, buildTarget(process.env).version)
     .map(({ path, model, symbol, version }) => ({ params: { slug: path }, props: { port: model.port, id: symbol.id, version } as Props }))
   const all = [...prose, ...aliases, ...routes, ...retired, ...workspaceRedirects([...byPath.keys()])
     .map(({ path, target }) => ({ params: { slug: path }, props: byPath.get(target)! }))]
@@ -71,12 +67,10 @@ export const GET: APIRoute = async ({ props, site }) => {
   }
   const model = API_MODELS[route.port]
   const symbol = apiSymbolById(model, route.id)!
-  let defaults: Record<string, string> = {}
-  try { defaults = JSON.parse(process.env.LIBTMUX_DOCS_PORT_DEFAULTS || '{}') } catch { /* Local defaults are latest. */ }
   return new Response(await symbolMarkdownWithLayout({
     model, symbol,
     version: route.version,
-    alternatives: productApiAlternatives(model, symbol, route.version, defaults),
+    alternatives: productApiAlternatives(model, symbol, route.version),
     hrefFor: (entry) => productApiHref(model, entry, route.version),
     canonical: new URL(productApiHref(model, symbol, route.version), site ?? 'https://libtmux.org').href,
     source: sourceUrl(model, symbol),

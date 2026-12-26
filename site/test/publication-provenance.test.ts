@@ -5,7 +5,7 @@ import { LEAN_EXPORTER } from '../src/lib/lean-revisions'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import {
-  RECORD, checkoutIdentity, digest, inventory, normalize, recordBuild, snapshot, unpackArchive,
+  RECORD, checkoutIdentity, docsFile, digest, inventory, normalize, recordBuild, snapshot, unpackArchive,
   validateDescriptor, verifyBuild, workflowIdentity, receipt,
 } from '../../scripts/publication-provenance.mjs'
 
@@ -18,16 +18,16 @@ const temporary = () => {
 afterEach(() => { for (const directory of directories.splice(0)) rmSync(directory, { recursive: true, force: true }) })
 const sourceSha = 'a'.repeat(40)
 const publisherSha = 'b'.repeat(40)
-const inputs = () => ({ schema: 1, port: 'go', version: 'v1', locale: 'en',
+const inputs = () => ({ schema: 1, port: 'go', version: 'latest',
   docs: { repository: 'libtmux/docs', sha: publisherSha, dirty: false },
   sources: [{ product: 'core', repository: 'libtmux/libtmux-go', sha: sourceSha, dirty: false }],
 })
-const expected = () => ({ port: 'go', version: 'v1', locale: 'en', prefix: 'en/go/v1',
+const expected = () => ({ port: 'go', version: 'latest', prefix: 'go',
   publisherRepository: 'libtmux/docs', publisherSha, sourceSha, repository: 'libtmux/libtmux-go',
-  name: 'docs-go-v1', runId: '42', attempt: 2,
+  name: 'docs-go-latest', runId: '42', attempt: 2,
 })
 const descriptor = () => ({ schema: 1, sourceSha,
-  artifact: { id: 17, name: 'docs-go-v1', sha256: 'c'.repeat(64) },
+  artifact: { id: 17, name: 'docs-go-latest', sha256: 'c'.repeat(64) },
   run: { repository: 'libtmux/libtmux-go', id: '42', attempt: 1 },
 })
 function tree() {
@@ -56,6 +56,26 @@ function repository(name: string, source = 'committed input') {
 }
 
 describe('deterministic build provenance', () => {
+  it('names the commit an action was downloaded at, where there is no history to ask', () => {
+    const source = repository('libtmux/libtmux-go')
+    const env = { LIBTMUX_DOCS_PORT: 'go', LIBTMUX_DOCS_VERSION: 'latest', LIBTMUX_DOCS_SOURCE_SHA: source.sha, LIBTMUX_DOCS_CHECKOUT_GO: source.directory }
+    const downloaded = temporary()
+    expect(snapshot(downloaded, { ...env, LIBTMUX_DOCS_ACTION_SHA: publisherSha }).docs).toEqual({ repository: 'libtmux/docs', sha: publisherSha, dirty: false })
+    expect(() => snapshot(downloaded, { ...env, LIBTMUX_DOCS_ACTION_SHA: 'v1' })).toThrow(/full commit SHA/)
+    expect(() => snapshot(downloaded, env)).toThrow()
+  })
+
+  it('reads its own committed files, or a downloaded action\'s where there is no history to ask', () => {
+    const { directory, sha } = repository('libtmux/docs', 'an exporter')
+    writeFileSync(join(directory, 'source.txt'), 'edited since')
+    expect(docsFile(directory, sha, 'source.txt', {}).toString()).toBe('an exporter')
+    const downloaded = temporary()
+    writeFileSync(join(downloaded, 'source.txt'), 'an exporter')
+    const env = { LIBTMUX_DOCS_ACTION_SHA: publisherSha }
+    expect(docsFile(downloaded, publisherSha, 'source.txt', env).toString()).toBe('an exporter')
+    expect(() => docsFile(downloaded, sha, 'source.txt', env)).toThrow(`source.txt comes from ${publisherSha}, not ${sha}`)
+  })
+
   it.each([
     'https://github.com/libtmux/docs.git', 'git@github.com:libtmux/docs.git',
     'ssh://git@github.com/libtmux/docs.git', 'git+ssh://git@github.com/libtmux/docs',
@@ -82,10 +102,10 @@ describe('deterministic build provenance', () => {
     expect(verifyBuild(root, expected()).files.map((file: { path: string }) => file.path)).toEqual(['.build-data', 'api/index.html', 'index.html'])
     for (const path of ['index.html', 'api/index.html']) {
       expect(readFileSync(join(root, path), 'utf8').match(/data-libtmux-provenance/g)).toHaveLength(1)
-      expect(readFileSync(join(root, path), 'utf8')).toContain('/en/go/v1/build-provenance.json')
+      expect(readFileSync(join(root, path), 'utf8')).toContain('/go/build-provenance.json')
     }
     expect(readFileSync(join(root, 'api/index.html'), 'utf8').startsWith('<!doctype html><link')).toBe(true)
-    expect(readFileSync(join(root, 'index.html'), 'utf8')).toContain('src="/en/_shell/shell.js"')
+    expect(readFileSync(join(root, 'index.html'), 'utf8')).toContain('src="/_shell/shell.js"')
     expect(receipt(root, descriptor(), expected()).build.sha256).toBe(digest(readFileSync(join(root, RECORD))))
   })
 
@@ -104,7 +124,7 @@ describe('deterministic build provenance', () => {
   it('rejects a pre-normalization inventory even when it honestly hashes those old bytes', () => {
     const root = tree()
     const path = join(root, 'index.html')
-    writeFileSync(path, readFileSync(path, 'utf8').replace('/en/_shell/', '/_shell/'))
+    writeFileSync(path, readFileSync(path, 'utf8').replace('/_shell/', 'https://libtmux.org/_shell/'))
     rewrite(root, (value) => { value.files = inventory(root) })
     expect(() => verifyBuild(root, expected())).toThrow('content inventory differs')
   })
@@ -113,11 +133,11 @@ describe('deterministic build provenance', () => {
     const root = temporary()
     writeFileSync(join(root, 'native.css'), 'url(/_shell/a.css) url(https://libtmux.org/_shell/b.css)')
     writeFileSync(join(root, 'index.html'), '<script src="http://libtmux.org/_shell/shell.js"></script>')
-    normalize(root, 'en')
+    normalize(root)
     const first = inventory(root)
-    normalize(root, 'en')
+    normalize(root)
     expect(inventory(root)).toEqual(first)
-    expect(readFileSync(join(root, 'native.css'), 'utf8')).toBe('url(/en/_shell/a.css) url(/en/_shell/b.css)')
+    expect(readFileSync(join(root, 'native.css'), 'utf8')).toBe('url(/_shell/a.css) url(/_shell/b.css)')
   })
 
   it.each(['docs-dirty', 'source-dirty', 'docs-sha', 'source-sha', 'source-repository', 'missing-product'])('rejects %s input claims', (mutation) => {
@@ -135,26 +155,24 @@ describe('deterministic build provenance', () => {
 
   it.each([
     { port: 'rs' }, { version: 'v2' }, { repository: 'libtmux/libtmux-java' },
-    { prefix: 'en/rs/v1' }, { publisherSha: '' }, { publisherRepository: 'attacker/docs' },
+    { prefix: 'rs' }, { publisherSha: '' }, { publisherRepository: 'attacker/docs' },
   ])('rejects wrong publisher/destination %j', (changed) => {
     expect(() => verifyBuild(tree(), { ...expected(), ...changed })).toThrow()
   })
 
   it.each([
     { version: 'v1\nPROVENANCE_REVIEW_MARKER=1' }, { version: 'v1\n' }, { version: 'v1/other' }, { version: 'v1..2' },
-    { locale: 'en\nPROVENANCE_REVIEW_MARKER=1' }, { locale: 'en\n' }, { locale: '../en' },
   ])('rejects matching malformed build and destination metadata %j', (changed) => {
     const root = tree()
     rewrite(root, (value) => Object.assign(value, changed))
     const destination = { ...expected(), ...changed }
-    destination.prefix = `${destination.locale}/${destination.port}/${destination.version}`
-    expect(() => verifyBuild(root, destination)).toThrow(changed.version ? 'invalid version' : 'invalid locale')
+    expect(() => verifyBuild(root, destination)).toThrow('invalid version')
   })
 
   it('gets actual Git HEADs and records dirty local inputs before generation', () => {
     const docs = repository('libtmux/docs')
     const source = repository('libtmux/libtmux-go')
-    const env = { LIBTMUX_DOCS_PORT: 'go', LIBTMUX_DOCS_VERSION: 'v1', LIBTMUX_DOCS_SOURCE_SHA: source.sha, LIBTMUX_DOCS_CHECKOUT_GO: source.directory }
+    const env = { LIBTMUX_DOCS_PORT: 'go', LIBTMUX_DOCS_VERSION: 'latest', LIBTMUX_DOCS_SOURCE_SHA: source.sha, LIBTMUX_DOCS_CHECKOUT_GO: source.directory }
     const clean = snapshot(docs.directory, env)
     expect(clean.docs).toEqual({ repository: 'libtmux/docs', sha: docs.sha, dirty: false })
     expect(clean.sources[0]).toEqual({ product: 'core', repository: 'libtmux/libtmux-go', sha: source.sha, dirty: false })
@@ -189,7 +207,7 @@ describe('deterministic build provenance', () => {
     const name = `libtmux/libtmux-${port}`
     const source = repository(name)
     const generator = repository(name, 'exporter from another revision')
-    const env = { LIBTMUX_DOCS_PORT: port, LIBTMUX_DOCS_VERSION: 'v1', LIBTMUX_DOCS_SOURCE_SHA: source.sha,
+    const env = { LIBTMUX_DOCS_PORT: port, LIBTMUX_DOCS_VERSION: 'latest', LIBTMUX_DOCS_SOURCE_SHA: source.sha,
       [`LIBTMUX_DOCS_CHECKOUT_${port.toUpperCase()}`]: source.directory, LIBTMUX_DOCS_GENERATOR_CHECKOUT: generator.directory }
     const captured = snapshot(docs.directory, env)
     expect(captured.sources).toEqual([{ product: 'core', repository: name, sha: source.sha, dirty: false }])
@@ -197,7 +215,7 @@ describe('deterministic build provenance', () => {
     expect(generator.sha).not.toBe(source.sha)
     const root = tree()
     recordBuild(root, captured)
-    const destination = { ...expected(), port, prefix: `en/${port}/v1`, repository: name, sourceSha: source.sha, publisherSha: docs.sha }
+    const destination = { ...expected(), port, prefix: port, repository: name, sourceSha: source.sha, publisherSha: docs.sha }
     expect(verifyBuild(root, destination).nativeGenerator.sha).toBe(generator.sha)
     writeFileSync(join(generator.directory, 'source.txt'), 'local exporter edit')
     recordBuild(root, snapshot(docs.directory, env))
@@ -218,13 +236,13 @@ describe('deterministic build provenance', () => {
     if (mutation === 'missing-dirty') Reflect.deleteProperty(record.nativeGenerator, 'dirty')
     if (mutation === 'missing') Reflect.deleteProperty(record, 'nativeGenerator')
     recordBuild(root, record)
-    expect(() => verifyBuild(root, { ...expected(), port, prefix: `en/${port}/v1`, repository })).toThrow(/native generator/)
+    expect(() => verifyBuild(root, { ...expected(), port, prefix: port, repository })).toThrow(/native generator/)
   })
 
   it('binds a Lean build to the reviewed exporter even if another valid commit exists', () => {
     const root = tree()
     const repo = 'libtmux/libtmux-lean'
-    const destination = { ...expected(), port: 'lean', prefix: 'en/lean/v1', repository: repo }
+    const destination = { ...expected(), port: 'lean', prefix: 'lean', repository: repo }
     const record = { ...inputs(), port: 'lean', sources: [{ product: 'core', repository: repo, sha: sourceSha, dirty: false }],
       nativeGenerator: { repository: repo, sha: LEAN_EXPORTER, dirty: false } }
     recordBuild(root, record)
@@ -250,7 +268,7 @@ describe('deterministic build provenance', () => {
     const docs = repository('libtmux/docs')
     const source = repository(`libtmux/libtmux-${port}`)
     const generator = repository(`libtmux/libtmux-${port}`, 'separate native exporter')
-    const env = { LIBTMUX_DOCS_PORT: port, LIBTMUX_DOCS_VERSION: 'v1', LIBTMUX_DOCS_SOURCE_SHA: source.sha,
+    const env = { LIBTMUX_DOCS_PORT: port, LIBTMUX_DOCS_VERSION: 'latest', LIBTMUX_DOCS_SOURCE_SHA: source.sha,
       [`LIBTMUX_DOCS_CHECKOUT_${port.toUpperCase()}`]: source.directory, LIBTMUX_DOCS_GENERATOR_CHECKOUT: generator.directory }
     const file = join(temporary(), 'before-native-generator.json')
     writeFileSync(file, JSON.stringify(snapshot(docs.directory, env)))
@@ -266,13 +284,13 @@ describe('deterministic build provenance', () => {
     const docs = repository('libtmux/docs')
     const source = repository(`contributor/libtmux-${port}`)
     const generator = repository(`libtmux/libtmux-${port}`)
-    const env = { LIBTMUX_DOCS_PORT: port, LIBTMUX_DOCS_VERSION: 'v1', LIBTMUX_DOCS_SOURCE_SHA: source.sha,
+    const env = { LIBTMUX_DOCS_PORT: port, LIBTMUX_DOCS_VERSION: 'latest', LIBTMUX_DOCS_SOURCE_SHA: source.sha,
       [`LIBTMUX_DOCS_CHECKOUT_${port.toUpperCase()}`]: source.directory, LIBTMUX_DOCS_GENERATOR_CHECKOUT: generator.directory }
     expect(() => snapshot(docs.directory, env)).toThrow('source repository must be libtmux/')
     const captured = snapshot(docs.directory, { ...env, LIBTMUX_DOCS_SOURCE_REPOSITORY: `contributor/libtmux-${port}` })
     const root = tree()
     recordBuild(root, captured)
-    const destination = { ...expected(), port, prefix: `en/${port}/v1`, repository: `libtmux/libtmux-${port}`, publisherSha: docs.sha, sourceSha: source.sha }
+    const destination = { ...expected(), port, prefix: port, repository: `libtmux/libtmux-${port}`, publisherSha: docs.sha, sourceSha: source.sha }
     expect(() => verifyBuild(root, destination)).toThrow('invalid source repository/SHA')
     expect(() => verifyBuild(root, { ...destination, repository: `contributor/libtmux-${port}` })).toThrow('does not own this port')
   })
@@ -281,7 +299,7 @@ describe('deterministic build provenance', () => {
     const root = tree()
     const wrapper = { ...inputs(), port: 'kotlin', sources: [{ product: 'core', repository: 'libtmux/libtmux-java', sha: sourceSha, dirty: false }] }
     recordBuild(root, wrapper)
-    const destination = { ...expected(), port: 'kotlin', prefix: 'en/kotlin/v1', repository: 'libtmux/libtmux-java' }
+    const destination = { ...expected(), port: 'kotlin', prefix: 'kotlin', repository: 'libtmux/libtmux-java' }
     expect(verifyBuild(root, destination).port).toBe('kotlin')
     expect(() => verifyBuild(root, { ...destination, repository: 'libtmux/libtmux-go' })).toThrow('does not own this port')
   })
@@ -289,7 +307,7 @@ describe('deterministic build provenance', () => {
   it('rechecks every HEAD when consuming a snapshot taken before native generation', () => {
     const docs = repository('libtmux/docs')
     const source = repository('libtmux/libtmux-go')
-    const env = { LIBTMUX_DOCS_PORT: 'go', LIBTMUX_DOCS_VERSION: 'v1', LIBTMUX_DOCS_SOURCE_SHA: source.sha, LIBTMUX_DOCS_CHECKOUT_GO: source.directory }
+    const env = { LIBTMUX_DOCS_PORT: 'go', LIBTMUX_DOCS_VERSION: 'latest', LIBTMUX_DOCS_SOURCE_SHA: source.sha, LIBTMUX_DOCS_CHECKOUT_GO: source.directory }
     const file = join(temporary(), 'before-generators.json')
     writeFileSync(file, JSON.stringify(snapshot(docs.directory, env)))
     writeFileSync(join(source.directory, 'generated.json'), 'native output')
@@ -312,7 +330,7 @@ describe('artifact identity and safe archive extraction', () => {
   })
   it.each(['name', 'id', 'digest', 'repository', 'run', 'future-attempt', 'source', 'schema'])('rejects a wrong %s descriptor', (mutation) => {
     const value = descriptor()
-    if (mutation === 'name') value.artifact.name = 'docs-rs-v1'
+    if (mutation === 'name') value.artifact.name = 'docs-rs-latest'
     if (mutation === 'id') value.artifact.id = 0
     if (mutation === 'digest') value.artifact.sha256 = 'bad'
     if (mutation === 'repository') value.run.repository = 'libtmux/libtmux-rs'

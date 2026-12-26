@@ -72,7 +72,7 @@ describe('the member search and group filter (MemberCollection, record 0056)', (
   const pane = symbolOf(go, 'tmux.Pane')
   const members = go.symbols.filter((symbol) => symbol.parent === pane.id)
   const groupsOf = (list: ApiSymbol[]) => apiMemberGroups(list, memberSignals('go', mentionsData.mentions))
-  const searchHref = '/en/go/latest/search/'
+  const searchHref = '/go/search/'
   const budget = { region: 'Members of Pane', owner: 'Pane', searchHref }
 
   const template = loadAstroTemplate('components/api/ApiMemberList.astro', options)
@@ -82,10 +82,10 @@ describe('the member search and group filter (MemberCollection, record 0056)', (
 
   /** The list under the heading the page draws it beneath. */
   async function list(props: Record<string, unknown> = {}, owned = members) {
-    const win = new Window({ url: 'https://libtmux.org/en/go/latest/reference/tmux-pane/' })
+    const win = new Window({ url: 'https://libtmux.org/go/reference/tmux-pane/' })
     windows.push(win)
     const html = await renderAstroTemplate(await template, { props: { groups: groupsOf(owned), showGroups: true, index: goIndex, language: 'go', mixed: false,
-      hrefFor: (symbol: ApiSymbol) => `/en/go/latest/reference/${symbol.slug}/`, budget, ...props } })
+      hrefFor: (symbol: ApiSymbol) => `/go/reference/${symbol.slug}/`, budget, ...props } })
     win.document.body.innerHTML = `<div class="api-members"><h2 id="api-members">Members<span class="api-section-count">${owned.length} members</span></h2>${withoutScope(html)}</div>`
     return { win, document: win.document as unknown as Document }
   }

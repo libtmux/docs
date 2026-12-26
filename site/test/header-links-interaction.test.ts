@@ -8,14 +8,14 @@ const headers = new Map<string, string>()
 beforeAll(async () => {
   templates = await loadHeaderTemplates()
   for (const slug of ['rs', 'ts', 'lua', 'swift']) {
-    const html = await renderPage(templates.baseLayout, `/en/${slug}/latest/`, { pagePath: '', portSlug: slug })
+    const html = await renderPage(templates.baseLayout, `/${slug}/`, { pagePath: '', portSlug: slug })
     headers.set(slug, html.match(/<header\b[\s\S]*?<\/header>/)![0])
   }
 })
 
 let win: Window
 function mount(slug: string) {
-  win = new Window({ url: `https://libtmux.org/en/${slug}/latest/` })
+  win = new Window({ url: `https://libtmux.org/${slug}/` })
   for (const name of ['window', 'document', 'location', 'HTMLElement', 'HTMLAnchorElement', 'HTMLDetailsElement', 'Element', 'Node', 'AbortController', 'Event']) {
     vi.stubGlobal(name, name === 'window' ? win : name === 'document' ? win.document : name === 'location' ? win.location : win[name as keyof Window])
   }

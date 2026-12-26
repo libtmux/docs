@@ -10,7 +10,7 @@ import { loadAstroTemplate, renderAstroTemplate, withoutScope } from './astro-te
 vi.mock('astro:content', () => ({ getCollection: async () => [] }))
 
 const model = API_MODELS.ts
-const hrefFor = (symbol: (typeof model.symbols)[number]) => `/en/ts/latest/reference/${symbol.slug}/`
+const hrefFor = (symbol: (typeof model.symbols)[number]) => `/ts/reference/${symbol.slug}/`
 const index = new SymbolIndex(model.symbols, hrefFor, 'ts')
 const symbolOf = (id: string) => model.symbols.find((symbol) => symbol.id === id)!
 const options = {
@@ -102,12 +102,12 @@ describe('TypeScript type alias declarations', () => {
     const document = await page('types.ConnectOptions')
     const heading = document.querySelector('#api-members')!
     expect(heading.textContent!.replace(/\s+/g, ' ')).toMatch(/^Members of ConnectionOptions/)
-    expect(heading.querySelector('a')!.getAttribute('href')).toBe('/ts/latest/reference/types-connectionoptions/')
+    expect(heading.querySelector('a')!.getAttribute('href')).toBe('/ts/reference/types-connectionoptions/')
     expect(document.querySelector('#api-inherited')).toBeNull()
     expect(document.body.textContent).not.toMatch(/Reached through|Inherited from/)
     expect(document.querySelector('.api-member-list .api-badge--mod')).toBeNull()
     expect([...document.querySelectorAll('.api-member-list a.api-member-link')].map((a) => [a.textContent, a.getAttribute('href')]))
-      .toEqual(OPTION_MEMBERS.map((name) => [name, `/ts/latest/reference/types-connectionoptions-${name.toLowerCase()}/`]))
+      .toEqual(OPTION_MEMBERS.map((name) => [name, `/ts/reference/types-connectionoptions-${name.toLowerCase()}/`]))
     for (const name of OPTION_MEMBERS) {
       expect(symbolOf(`types.ConnectionOptions.${name}`).slug).toBe(`types-connectionoptions-${name.toLowerCase()}`)
     }

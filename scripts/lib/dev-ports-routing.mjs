@@ -2,7 +2,7 @@
  * Which local server answers a request, when several dev servers sit behind
  * one origin. Pure: no sockets and no files.
  *
- * A port's dev server serves only its own tree, `/en/<slug>/latest/`. It loads
+ * A port's dev server serves only its own tree, `/<slug>/`. It loads
  * its scripts and styles from root-level paths that carry no port
  * (`/src/...`, `/@vite/client`, `/@fs/...`, `/node_modules/...`), and its
  * live-reload socket connects to `/` with the `vite-hmr` subprotocol. A socket
@@ -10,11 +10,10 @@
  * carry that module's URL, so the Referer does not always name a port. The
  * proxy remembers the last port page it served in a cookie and uses it then.
  *
- * Every other page under `/en/` belongs to the root shell's dev server, then
+ * Every other page belongs to the root shell's dev server, then
  * to the assembled static site when the shell has no such page.
  */
 
-export const LOCALE_ROOT = '/en/'
 export const COOKIE = 'libtmux-dev-port'
 
 /**
@@ -36,7 +35,7 @@ export const COOKIE = 'libtmux-dev-port'
  */
 
 /**
- * @typedef {{ redirect: string } | { chain: Step[], document: boolean, shell: boolean }} Route
+ * @typedef {{ chain: Step[], document: boolean, shell: boolean }} Route
  */
 
 /**
@@ -54,9 +53,12 @@ export function isDocument(headers) {
 
 const pathname = (url) => url.split(/[?#]/, 1)[0]
 
+/** A script, style or socket a dev server owns, as opposed to an address the site publishes. */
+const isDevAsset = (path) => /^\/(?:@|src\/|node_modules\/|\.astro\/|_image\b)/.test(path)
+
 /** The port whose tree this path is in. */
 function portOfPath(path, servers) {
-  const slug = /^\/en\/([^/]+)\//.exec(path)?.[1]
+  const slug = /^\/([^/]+)\//.exec(path)?.[1]
   return slug !== undefined && Object.hasOwn(servers, slug) ? slug : undefined
 }
 
@@ -67,7 +69,7 @@ function serverOfReferer(referer, upstreams) {
   try { path = new URL(referer).pathname } catch { return undefined }
   const own = portOfPath(path, upstreams.servers)
   if (own) return own
-  return upstreams.root !== undefined && path.startsWith(LOCALE_ROOT) ? 'root' : undefined
+  return upstreams.root !== undefined && !isDevAsset(path) ? 'root' : undefined
 }
 
 const serverOfCookie = (cookie = '') => new RegExp(`(?:^|;\\s*)${COOKIE}=([\\w-]+)`).exec(cookie)?.[1]
@@ -77,8 +79,7 @@ const portOf = (slug, upstreams) => slug === 'root' ? upstreams.root : Object.ha
 /**
  * Decide where a request goes.
  *
- * A `redirect` sends `/` to the locale root. Otherwise `chain` lists the
- * servers to try in order: the next one is tried only when the previous answers
+ * `chain` lists the servers to try in order: the next one is tried only when the previous answers
  * 404 to a request without a body. `shell` marks a page the root shell or the
  * static site would serve: when the last of them answers 404 to a `document`,
  * the caller shows the not-built page instead of a bare 404.
@@ -92,16 +93,12 @@ export function route(request, upstreams) {
   const headers = request.headers ?? {}
   const path = pathname(url)
   const upgrade = Boolean(headers.upgrade)
-  // A live-reload socket connects to `/`, so only a plain request is redirected.
-  if (!upgrade && (path === '/' || path === '/index.html')) return { redirect: LOCALE_ROOT }
-
   const document = !upgrade && isDocument(headers)
   const own = portOfPath(path, upstreams.servers)
   if (own) return { chain: [{ port: upstreams.servers[own], slug: own }], document, shell: false }
 
-  const inLocale = path.startsWith(LOCALE_ROOT)
-  // Anything outside the locale root, and every socket, is a dev server's own.
-  if (upgrade || (!document && !inLocale)) {
+  // Every socket is a dev server's own: a live-reload socket connects to `/`.
+  if (upgrade || (!document && isDevAsset(path))) {
     const requested = serverOfReferer(headers.referer, upstreams) ?? serverOfCookie(headers.cookie)
     const slug = portOf(requested, upstreams) === undefined
       ? (Object.keys(upstreams.servers)[0] ?? 'root')
@@ -110,10 +107,8 @@ export function route(request, upstreams) {
     return { chain: port === undefined ? [] : [{ port }], document: false, shell: false }
   }
 
-  // The static site keeps every page and asset under the locale root, so a
-  // document outside it can only be a miss there.
   const shell = []
-  if (inLocale && upstreams.root !== undefined) shell.push({ port: upstreams.root, slug: document ? 'root' : undefined })
+  if (upstreams.root !== undefined) shell.push({ port: upstreams.root, slug: document ? 'root' : undefined })
   if (upstreams.assembled !== undefined) shell.push({ port: upstreams.assembled })
   return { chain: shell, document, shell: true }
 }
@@ -172,13 +167,13 @@ const escapeHtml = (text) => text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0
  * @param {Upstreams} upstreams
  */
 export function notBuiltPage(path, upstreams) {
-  const slug = /^\/en\/([^/]+)\//.exec(path)?.[1]
+  const slug = /^\/([^/]+)\//.exec(path)?.[1]
   const names = upstreams.names ?? {}
   const name = slug ? (names[slug] ?? slug) : 'This page'
   const live = `https://libtmux.org${path}`
   const served = Object.keys(upstreams.servers).map((entry) => {
     const label = escapeHtml(names[entry] ?? entry)
-    return `<li><a href="${LOCALE_ROOT}${escapeHtml(entry)}/latest/">${label}</a></li>`
+    return `<li><a href="/${escapeHtml(entry)}/">${label}</a></li>`
   }).join('\n')
   return `<!doctype html>
 <meta charset="utf-8">

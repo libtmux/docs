@@ -1,201 +1,193 @@
-import { execFileSync } from 'node:child_process'
+import { execFile, execFileSync, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { chmodSync, cpSync, existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { createServer } from 'node:http'
+import type { AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
+import { promisify } from 'node:util'
 import { gzipSync } from 'node:zlib'
 import { afterEach, describe, expect, it } from 'vitest'
 import { readInventory, targetKey, writeInventoryEntries } from '@libtmux/api-model/reference'
+import tmuxVersions from '../src/data/tmux/versions.json'
+import { PORTS } from '../src/lib/ports'
 
 const root = resolve(import.meta.dirname, '../..')
 const scratch: string[] = []
 afterEach(() => { for (const path of scratch.splice(0)) rmSync(path, { recursive: true, force: true }) })
-
-function fixture(published = true, wrongScope = false) {
-  const path = mkdtempSync(join(tmpdir(), 'libtmux-published-inventory-')); scratch.push(path)
-  const write = (file: string, object: unknown) => { const target = join(path, file); mkdirSync(dirname(target), { recursive: true }); writeFileSync(target, JSON.stringify(object)) }
-  for (const file of ['inventory', 'targets', 'modules']) {
-    mkdirSync(join(path, 'inventory-runtime'), { recursive: true })
-    cpSync(join(root, `packages/api-model/src/${file}.ts`), join(path, `inventory-runtime/${file}.ts`))
-  }
-  write('inventory-runtime/package.json', { type: 'module' })
-  const target = (scope: string, version: string) => {
-    const value = { scope, version, product: 'core', category: 'api', identity: 'Pane', display: 'Pane', href: `/en/${scope}/${version}/reference/pane/#Pane` }
-    return { ...value, key: targetKey(value), legacy: [{ type: 'std:label', name: 'Pane' }] }
-  }
-  write('shell-paths.json', { portTrees: ['rs'] })
-  write('dist/versions.json', { schema: 1, ports: { rs: [{ slug: 'v0.1.0' }] }, defaultVersion: { rs: 'v0.1.0' } })
-  write('dist/targets.json', { schema: 1, base: '/en/', targets: [target('rs', 'latest')] })
-  write('dist/rs/latest/targets.json', { schema: 1, base: '/en/rs/latest/', scope: 'rs', version: 'latest', targets: [target('rs', 'latest')] })
-  const catalog = { schema: 1, base: '/en/rs/v0.1.0/', scope: 'rs', version: 'v0.1.0', targets: [target(wrongScope ? 'py' : 'rs', 'v0.1.0')] }
-  if (published) write('published/rs/v0.1.0/targets.json', catalog)
-  return { path, catalog }
+const temporary = () => { const path = mkdtempSync(join(tmpdir(), 'libtmux-published-inventory-')); scratch.push(path); return path }
+const sha256 = (bytes: string | Buffer) => createHash('sha256').update(bytes).digest('hex')
+const write = (path: string, file: string, value: string | Buffer | object) => {
+  const target = join(path, file); mkdirSync(dirname(target), { recursive: true })
+  writeFileSync(target, typeof value === 'string' || Buffer.isBuffer(value) ? value : JSON.stringify(value))
 }
 
-function compose(path: string, extra: string[] = [], env: NodeJS.ProcessEnv = process.env) {
-  return execFileSync(process.execPath, [join(root, 'scripts/compose-published-inventory.mjs'), '--directory', 'dist', '--catalogs', 'published', '--runtime', 'inventory-runtime', ...extra], { cwd: path, encoding: 'utf8', stdio: 'pipe', env })
+const target = (scope: string, href: string, identity = 'Pane') => {
+  const value = { scope, version: 'latest', product: 'core', category: 'api', identity, display: identity, href: `${href}#${identity}` }
+  return { ...value, key: targetKey(value), legacy: [{ type: 'std:label', name: identity }] }
 }
+/** The catalog a port publishes at its own root. */
+const catalogOf = (port: string) => ({ schema: 1, base: `/${port}/`, scope: port, version: 'latest', targets: [target(port, `/${port}/reference/pane/`)] })
 
-/** Add ports whose default catalogs are published; the rest stay absent. */
-function addPorts(path: string, ports: Record<string, boolean>) {
-  const read = (file: string) => JSON.parse(readFileSync(join(path, file), 'utf8'))
-  const write = (file: string, object: unknown) => writeFileSync(join(path, file), JSON.stringify(object))
-  const manifest = read('dist/versions.json')
-  for (const [port, published] of Object.entries(ports)) {
-    manifest.ports[port] = [{ slug: 'v1.0.0' }]
-    manifest.defaultVersion[port] = 'v1.0.0'
-    if (!published) continue
-    const value = { scope: port, version: 'v1.0.0', product: 'core', category: 'api', identity: 'Pane', display: 'Pane', href: `/en/${port}/v1.0.0/reference/pane/#Pane` }
-    const target = { ...value, key: targetKey(value), legacy: [{ type: 'std:label', name: 'Pane' }] }
-    mkdirSync(join(path, `published/${port}/v1.0.0`), { recursive: true })
-    write(`published/${port}/v1.0.0/targets.json`, { schema: 1, base: `/en/${port}/v1.0.0/`, scope: port, version: 'v1.0.0', targets: [target] })
-  }
-  write('dist/versions.json', manifest)
+const TMUX = ['latest', ...tmuxVersions.versions.map(({ version }) => version)]
+const tmuxCatalog = (version: string) => ({ schema: 1, base: `/tmux/${version}/`, scope: `tmux@${version}`, version, targets: [target(`tmux@${version}`, `/tmux/${version}/reference/cmd/`, 'cmd')] })
+
+/** The shared pages' build, beside what `rs` and each tmux version published. */
+function fixture() {
+  const path = temporary()
+  write(path, 'dist/targets.json', { schema: 1, base: '/', targets: [target('site', '/guides/', 'Guide'), target('site', '/tmux/concepts/', 'Pane'), target('rs', '/rs/reference/stale/', 'Stale')] })
+  write(path, 'published/rs/targets.json', catalogOf('rs'))
+  for (const version of TMUX) write(path, `published/tmux/${version}/targets.json`, tmuxCatalog(version))
+  const read = (file: string) => readFileSync(join(path, 'dist', file))
+  return { path, read, catalog: () => JSON.parse(read('targets.json').toString()) }
 }
+const compose = (path: string) => JSON.parse(execFileSync(process.execPath, [join(root, 'scripts/compose-published-inventory.mjs'), 'dist', 'published'],
+  { cwd: path, encoding: 'utf8', stdio: 'pipe' }).trim().split('\n').at(-1)!)
+const scopes = (catalog: { targets: { scope: string }[] }) => catalog.targets.map(({ scope }) => scope)
 
-/** A fake `aws` on PATH that fails every call with the given stderr. */
-function fakeAws(path: string, stderr: string) {
-  const bin = join(path, 'bin'); mkdirSync(bin, { recursive: true })
-  writeFileSync(join(bin, 'aws'), `#!/bin/sh\ncat >&2 <<'EOF'\n${stderr}\nEOF\nexit 1\n`)
-  chmodSync(join(bin, 'aws'), 0o755)
-  return { ...process.env, PATH: `${bin}:${process.env.PATH}` }
-}
-const resultOf = (output: string) => JSON.parse(output.trim().split('\n').at(-1) as string)
-
-describe('published default inventory composition', () => {
-  it('uses the published release catalog instead of a locally assembled latest tree', () => {
-    const { path } = fixture()
-    const result = JSON.parse(compose(path))
-    const catalog = JSON.parse(readFileSync(join(path, 'dist/targets.json'), 'utf8'))
-    expect(catalog.targets.map((target: { version: string }) => target.version)).toEqual(['v0.1.0'])
-    expect(readInventory(readFileSync(join(path, 'dist/objects-full.inv'))).entries[0].uri).toContain('rs/v0.1.0/')
-    expect(result.inputs[0].sha256).toBe(createHash('sha256').update(readFileSync(join(path, 'published/rs/v0.1.0/targets.json'))).digest('hex'))
+describe('composing the full inventory from what each tree published', () => {
+  it('takes a port from its published catalog, not from the copy the shared pages were built with', () => {
+    const { path, read, catalog } = fixture()
+    expect(compose(path)).toMatchObject({ targets: 3 + TMUX.length, ports: 1 })
+    expect(catalog().targets.map(({ href }: { href: string }) => href).sort()).toEqual(['/guides/#Guide', '/rs/reference/pane/#Pane', '/tmux/concepts/#Pane', ...TMUX.map((version) => `/tmux/${version}/reference/cmd/#cmd`)].sort())
+    expect(readInventory(read('objects-full.inv')).entries.map(({ uri }) => uri).join()).toContain('rs/reference/pane/')
+    expect(catalog().coverage.inputs).toEqual([{ port: 'rs', version: 'latest', catalog: '/rs/targets.json', sha256: sha256(readFileSync(join(path, 'published/rs/targets.json'))) }])
   })
-  it('replaces stale root compatibility entries with the selected published API', () => {
-    const { path } = fixture()
-    const file = join(path, 'dist/reference/rs/objects.inv')
-    mkdirSync(dirname(file), { recursive: true })
-    writeFileSync(file, writeInventoryEntries(['Pane', 'Retired'].map((name) => ({
-      name, type: 'std:label', priority: 1, uri: `../../rs/latest/reference/old/#${name}`, dispname: name,
-    })), { project: 'libtmux rs', version: 'latest', legacyCaseSensitiveLabels: true }))
+
+  it('answers for tmux at /tmux/ with the shared tmux pages and the latest release', () => {
+    const { path, read } = fixture()
+    // What the shared pages' own build wrote, which knows none of the versions.
+    write(path, 'dist/tmux/objects.inv', Buffer.from(writeInventoryEntries([{ name: 'Pane', type: 'std:label', priority: 1, uri: 'concepts/#Pane', dispname: 'Pane' }], { project: 'tmux', version: 'latest' })))
     compose(path)
-    expect(readInventory(readFileSync(file)).entries.map(({ name, type, uri }) => ({ name, type, uri }))).toEqual([
-      { name: 'Pane', type: 'std:label', uri: '../../rs/v0.1.0/reference/pane/#Pane' },
-    ])
+    const uris = readInventory(read('tmux/objects.inv')).entries.map(({ uri }) => uri).join('\n')
+    expect(uris).toContain('concepts/#Pane')
+    expect(uris).toContain('latest/reference/cmd/#')
+    expect(uris).not.toMatch(/\b3\.\d/)
+    expect(JSON.parse(read('tmux/targets.json').toString())).toMatchObject({ base: '/tmux/', defaults: { tmux: 'latest' } })
   })
-  it('leaves out a port whose default catalog is absent and reports it', () => {
-    const { path } = fixture()
-    addPorts(path, { py: false })
-    mkdirSync(join(path, 'dist/reference/py'), { recursive: true })
-    writeFileSync(join(path, 'dist/reference/py/objects.inv'), 'stale')
-    const output = compose(path)
-    expect(output).toContain('py/v1.0.0')
-    const catalog = JSON.parse(readFileSync(join(path, 'dist/targets.json'), 'utf8'))
-    expect(catalog.coverage.missing).toEqual([{ port: 'py', version: 'v1.0.0', catalog: '/en/py/v1.0.0/targets.json' }])
-    expect(catalog.coverage.inputs.map((input: { port: string }) => input.port)).toEqual(['rs'])
-    expect(catalog.targets.map((target: { scope: string }) => target.scope)).toEqual(['rs'])
-    expect(readInventory(readFileSync(join(path, 'dist/objects-full.inv'))).entries.map(({ uri }) => uri).join()).not.toContain('py/')
-    expect(() => readFileSync(join(path, 'dist/reference/py/objects.inv'))).toThrow()
-    expect(readFileSync(join(path, 'dist/reference/rs/objects.inv')).length).toBeGreaterThan(0)
-  })
-  it('composes an absent default from the port latest catalog and reports the fallback', () => {
-    const { path } = fixture()
-    addPorts(path, { py: false })
-    const value = { scope: 'py', version: 'latest', product: 'core', category: 'api', identity: 'Pane', display: 'Pane', href: '/en/py/latest/reference/pane/#Pane' }
-    const target = { ...value, key: targetKey(value), legacy: [{ type: 'std:label', name: 'Pane' }] }
-    const latest = { schema: 1, base: '/en/py/latest/', scope: 'py', version: 'latest', targets: [target] }
-    mkdirSync(join(path, 'published/py/latest'), { recursive: true })
-    writeFileSync(join(path, 'published/py/latest/targets.json'), JSON.stringify(latest))
-    const output = compose(path)
-    expect(output).toContain('py/latest')
-    const catalog = JSON.parse(readFileSync(join(path, 'dist/targets.json'), 'utf8'))
-    expect(catalog.coverage.fallback).toEqual([{ port: 'py', default: 'v1.0.0', used: 'latest', catalog: '/en/py/latest/targets.json' }])
-    expect(catalog.coverage.missing).toEqual([])
-    expect(catalog.targets.filter((entry: { scope: string }) => entry.scope === 'py').map((entry: { href: string }) => entry.href)).toEqual(['/en/py/latest/reference/pane/#Pane'])
-    expect(readInventory(readFileSync(join(path, 'dist/reference/py/objects.inv'))).entries[0].uri).toBe('../../py/latest/reference/pane/#Pane')
-    // A latest catalog gets the same identity checks as any other.
-    writeFileSync(join(path, 'published/py/latest/targets.json'), JSON.stringify({ ...latest, base: '/en/py/v0.1.0/' }))
-    expect(() => compose(path)).toThrow('wrong identity')
-  })
-  it('removes the legacy port inventory when neither default nor latest is published', () => {
-    const { path } = fixture()
-    addPorts(path, { py: false })
-    const file = join(path, 'dist/reference/py/objects.inv')
-    mkdirSync(dirname(file), { recursive: true }); writeFileSync(file, 'stale')
+
+  it('replaces the entries of the older per-port inventory address', () => {
+    const { path, read } = fixture()
+    write(path, 'dist/reference/rs/objects.inv', Buffer.from(writeInventoryEntries(['Pane', 'Retired'].map((name) => ({
+      name, type: 'std:label', priority: 1, uri: `../../rs/reference/old/#${name}`, dispname: name,
+    })), { project: 'libtmux rs', version: 'latest', legacyCaseSensitiveLabels: true })))
     compose(path)
-    expect(existsSync(file)).toBe(false)
+    expect(readInventory(read('reference/rs/objects.inv')).entries.map(({ name, uri }) => [name, uri])).toEqual([['Pane', '../../rs/reference/pane/#Pane']])
   })
-  it('composes a site and tmux only inventory when no default catalog is published', () => {
-    const { path } = fixture(false)
-    const target = (scope: string) => { const value = { scope, version: scope === 'tmux@3.7c' ? '3.7c' : 'latest', product: 'core', category: 'api', identity: 'Site', display: 'Site', href: '/en/site/' }; return { ...value, key: targetKey(value), legacy: [{ type: 'std:label', name: 'Site' }] } }
-    writeFileSync(join(path, 'dist/targets.json'), JSON.stringify({ schema: 1, base: '/en/', targets: [target('site'), target('tmux@3.7c'), target('rs')] }))
-    addPorts(path, { py: false, go: false })
-    const result = resultOf(compose(path))
-    expect(result.missing.map(({ port }: { port: string }) => port)).toEqual(['rs', 'py', 'go'])
-    const catalog = JSON.parse(readFileSync(join(path, 'dist/targets.json'), 'utf8'))
-    expect(catalog.coverage.inputs).toEqual([])
-    expect(catalog.targets.map((entry: { scope: string }) => entry.scope).sort()).toEqual(['site', 'tmux@3.7c'])
-    expect(readInventory(readFileSync(join(path, 'dist/objects-full.inv'))).entries.length).toBe(2)
-  })
-  it('reads a catalog the bucket stores gzip-encoded, as `aws s3 cp` downloads it', () => {
-    // A catalog above CloudFront's compression limit is published with
-    // `Content-Encoding: gzip`, and the CLI saves the stored bytes undecoded.
-    const plain = fixture()
-    const expected = resultOf(compose(plain.path))
-    const { path, catalog } = fixture(false)
-    const bytes = JSON.stringify(catalog)
-    writeFileSync(join(path, 'stored.gz'), gzipSync(bytes))
-    const bin = join(path, 'bin'); mkdirSync(bin, { recursive: true })
-    writeFileSync(join(bin, 'aws'), '#!/bin/sh\ncp "$STORED" "$4"\n'); chmodSync(join(bin, 'aws'), 0o755)
-    const env = { ...process.env, PATH: `${bin}:${process.env.PATH}`, STORED: join(path, 'stored.gz') }
-    const result = resultOf(compose(path, ['--bucket', 'bucket'], env))
-    expect(result.inputs[0].sha256).toBe(createHash('sha256').update(bytes).digest('hex'))
-    expect(result).toEqual(expected)
-    expect(readFileSync(join(path, 'dist/targets.json'), 'utf8')).toBe(readFileSync(join(plain.path, 'dist/targets.json'), 'utf8'))
-  })
-  it('treats an S3 404 as absent', () => {
-    const { path } = fixture(false)
-    const env = fakeAws(path, 'fatal error: An error occurred (404) when calling the HeadObject operation: Key "en/rs/v0.1.0/targets.json" does not exist')
-    expect(resultOf(compose(path, ['--bucket', 'bucket'], env)).missing).toHaveLength(1)
-  })
-  it('still fails on an aws error that is not a missing object', () => {
-    const { path } = fixture(false)
-    const env = fakeAws(path, 'fatal error: An error occurred (403) when calling the HeadObject operation: Forbidden')
-    const full = join(path, 'dist/objects-full.inv'); writeFileSync(full, 'retained')
-    expect(() => compose(path, ['--bucket', 'bucket'], env)).toThrow('Forbidden')
-    expect(readFileSync(full, 'utf8')).toBe('retained')
-  })
-  it('still fails when a published catalog has the wrong identity', () => {
+
+  it('leaves out a port that has not published, and says so', () => {
     const { path, catalog } = fixture()
-    writeFileSync(join(path, 'published/rs/v0.1.0/targets.json'), JSON.stringify({ ...catalog, base: '/en/rs/other/' }))
-    expect(() => compose(path)).toThrow('wrong identity')
+    write(path, 'dist/reference/py/objects.inv', 'stale')
+    const { missing } = compose(path)
+    expect(missing).toEqual(PORTS.map(({ slug }) => slug).filter((slug) => slug !== 'rs'))
+    expect(catalog().coverage.missing).toEqual(missing)
+    expect(existsSync(join(path, 'dist/reference/py/objects.inv'))).toBe(false)
   })
-  it('still fails when a default version is not in the manifest', () => {
-    const { path } = fixture()
-    const file = join(path, 'dist/versions.json')
-    const manifest = JSON.parse(readFileSync(file, 'utf8')); manifest.defaultVersion.rs = 'v9'
-    writeFileSync(file, JSON.stringify(manifest))
-    expect(() => compose(path)).toThrow('No published default for rs/v9')
-  })
-  it('rejects a catalog containing another port before writing the aggregate', () => {
-    const { path } = fixture(true, true)
-    const full = join(path, 'dist/objects-full.inv'); writeFileSync(full, 'retained')
-    expect(() => compose(path)).toThrow('outside rs/v0.1.0')
-    expect(readFileSync(full, 'utf8')).toBe('retained')
-  })
-  it('names a published catalog it cannot read', () => {
-    const { path } = fixture()
-    writeFileSync(join(path, 'published/rs/v0.1.0/targets.json'), '{"schema":1,"targets":[{"key":}]}')
-    expect(() => compose(path)).toThrow(/Published target catalog is unreadable: rs\/v0\.1\.0\/targets\.json: Target catalog: invalid target at byte 23/)
-  })
-  it('composes a published catalog larger than an argument list can spread', () => {
+
+  it('composes the site and tmux alone when no port has published', () => {
     const { path, catalog } = fixture()
+    rmSync(join(path, 'published/rs'), { recursive: true })
+    expect(compose(path).ports).toBe(0)
+    expect(scopes(catalog()).sort()).toEqual(['site', 'site', ...TMUX.map((version) => `tmux@${version}`)].sort())
+  })
+
+  it('leaves out a tmux version that has not published, and says so', () => {
+    const { path, catalog } = fixture()
+    rmSync(join(path, 'published/tmux/3.7c'), { recursive: true })
+    expect(compose(path).missing[0]).toBe('tmux/3.7c')
+    expect(scopes(catalog())).not.toContain('tmux@3.7c')
+    expect(scopes(catalog())).toContain('tmux@latest')
+  })
+
+  it('reads a catalog stored gzip-encoded', () => {
+    const plain = fixture(); compose(plain.path)
+    const { path, read } = fixture()
+    write(path, 'published/rs/targets.json', gzipSync(readFileSync(join(plain.path, 'published/rs/targets.json'))))
+    compose(path)
+    expect(read('targets.json').equals(plain.read('targets.json'))).toBe(true)
+  })
+
+  it.each([
+    ['a tmux catalog is another version\'s', 'published/tmux/3.7c/targets.json', tmuxCatalog('latest'), 'wrong identity: tmux/3.7c'],
+    ['a catalog names another address', 'published/rs/targets.json', { ...catalogOf('rs'), base: '/rs/other/' }, 'wrong identity: rs'],
+    ['a catalog is another port\'s', 'published/rs/targets.json', catalogOf('py'), 'wrong identity: rs'],
+    ['a catalog holds another port\'s page', 'published/rs/targets.json', { ...catalogOf('rs'), targets: [target('rs', '/py/reference/pane/')] }, 'outside rs'],
+    ['a catalog is not readable', 'published/rs/targets.json', '{"schema":1,"targets":[{"key":}]}', 'unreadable: rs: Target catalog: invalid target at byte 23'],
+  ])('stops when %s, and keeps the previous inventory', (_, file, value, message) => {
+    const { path, read } = fixture()
+    write(path, 'dist/objects-full.inv', 'retained')
+    write(path, file, value)
+    expect(() => compose(path)).toThrow(message)
+    expect(read('objects-full.inv').toString()).toBe('retained')
+  })
+
+  it('composes a catalog larger than an argument list can spread', () => {
+    const { path } = fixture()
     // A spread argument list overflows the stack past about 125,000 elements.
-    catalog.targets = Array.from({ length: 150_000 }, (_, index) => {
-      const value = { scope: 'rs', version: 'v0.1.0', product: 'core', category: 'api', identity: `Pane${index}`, display: `Pane${index}`, href: `/en/rs/v0.1.0/reference/pane/#Pane${index}` }
-      return { ...value, key: targetKey(value), legacy: [{ type: 'std:label', name: `Pane${index}` }] }
-    })
-    writeFileSync(join(path, 'published/rs/v0.1.0/targets.json'), JSON.stringify(catalog))
-    expect(resultOf(compose(path)).targets).toBe(150_000)
+    write(path, 'published/rs/targets.json', { ...catalogOf('rs'), targets: Array.from({ length: 150_000 }, (_, index) => target('rs', '/rs/reference/pane/', `Pane${index}`)) })
+    expect(compose(path).targets).toBe(150_002 + TMUX.length)
   }, 60_000)
+})
+
+describe('downloading what each tree published', () => {
+  /** A site that answers with `files`, or with `status` for everything. */
+  async function fetchFrom(files: Record<string, string>, { args = [] as string[], status = 0 } = {}) {
+    const asked: string[] = []
+    const server = createServer((request, response) => {
+      asked.push(request.url!)
+      const body = files[request.url!]
+      // A private bucket answers 403 for an object it does not have.
+      response.writeHead(status || (body === undefined ? 403 : 200)).end(body)
+    })
+    await new Promise<void>((done) => server.listen(0, '127.0.0.1', done))
+    const out = temporary()
+    try {
+      const { stdout } = await promisify(execFile)(process.execPath, [join(root, 'scripts/fetch-published.mjs'), out, ...args],
+        { env: { ...process.env, LIBTMUX_DOCS_SITE: `http://127.0.0.1:${(server.address() as AddressInfo).port}` } })
+      return { out, asked, stdout }
+    } finally { server.close() }
+  }
+  const files = { '/go/build-provenance.json': '{"go":1}', '/go/docs.json': '{"pages":[]}', '/tmux/latest/build-provenance.json': '{"tmux":1}', '/tmux/latest/targets.json': '{}' }
+
+  it('keeps each tree\'s record and data, and names the build of each', async () => {
+    const { out, stdout } = await fetchFrom(files)
+    expect(JSON.parse(readFileSync(join(out, 'trees.json'), 'utf8'))).toEqual({ go: sha256('{"go":1}'), 'tmux/latest': sha256('{"tmux":1}') })
+    expect(readFileSync(join(out, 'go/docs.json'), 'utf8')).toBe('{"pages":[]}')
+    expect(existsSync(join(out, 'go/targets.json'))).toBe(false)
+    expect(stdout).toMatch(/^2 published trees; not published: .*\bpy\b/)
+  })
+
+  it('asks only for the records when only a change is in question', async () => {
+    const { asked } = await fetchFrom(files, { args: ['--records'] })
+    expect(asked).toHaveLength(PORTS.length + TMUX.length)
+    expect(asked.every((path) => path.endsWith('/build-provenance.json'))).toBe(true)
+  })
+
+  it('stops on a server error, which is not an absent tree', async () => {
+    await expect(fetchFrom(files, { status: 500 })).rejects.toThrow('HTTP 500')
+  })
+})
+
+describe('links from the shared pages into published trees', () => {
+  const check = (pages: Record<string, string>) => {
+    const path = temporary()
+    for (const [file, href] of Object.entries(pages)) write(path, `site/${file}`, `<a href="${href}">link</a>`)
+    write(path, 'trees/trees.json', { go: 'a', 'tmux/3.7c': 'b' })
+    write(path, 'trees/go/build-provenance.json', { files: [{ path: 'index.html' }, { path: 'guides/index.html' }, { path: 'llms.txt' }] })
+    write(path, 'trees/tmux/3.7c/build-provenance.json', { files: [{ path: 'manual/new-session/index.html' }] })
+    const { status, stdout } = spawnSync(process.execPath, [join(root, 'scripts/check-published-links.mjs'), '--site', join(path, 'site'), '--trees', join(path, 'trees')], { encoding: 'utf8' })
+    return { status, ...JSON.parse(stdout.split('\n')[0]) as { links: number; missing: number } }
+  }
+
+  it.each(['/go/', '/go/guides/', '/go/guides', '/go/llms.txt', '/tmux/3.7c/manual/new-session/#Options'])('accepts %s', (href) => {
+    expect(check({ 'index.html': href })).toMatchObject({ status: 0, links: 1, missing: 0 })
+  })
+
+  it.each(['/go/latest/guides/', '/go/gone/', '/tmux/3.7c/manual/gone/'])('refuses %s', (href) => {
+    expect(check({ 'index.html': href })).toMatchObject({ status: 1, links: 1, missing: 1 })
+  })
+
+  it('leaves a link alone when it is the site\'s own or its tree has not published', () => {
+    expect(check({ 'index.html': '/guides/', 'a/index.html': '/py/guides/', 'b/index.html': '/tmux/concepts/' })).toMatchObject({ status: 0, links: 0 })
+  })
 })

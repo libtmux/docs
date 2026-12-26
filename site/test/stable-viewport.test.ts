@@ -26,7 +26,7 @@ function keyboard(height: number) {
 }
 
 it('keeps the sidebar height while the keyboard shrinks the viewport, and recovers on blur', async () => {
-  win = new Window({ url: 'https://libtmux.org/en/elixir/latest/reference/libtmux-selection/' })
+  win = new Window({ url: 'https://libtmux.org/elixir/reference/libtmux-selection/' })
   win.happyDOM.setWindowSize({ width: 1210, height: 696 })
   for (const [name, value] of Object.entries({ window: win, document: win.document, location: win.location, CustomEvent: win.CustomEvent, getComputedStyle: win.getComputedStyle.bind(win) })) vi.stubGlobal(name, value)
   const flush = frames(win)
@@ -56,7 +56,7 @@ it('keeps the sidebar height while the keyboard shrinks the viewport, and recove
 })
 
 it('keeps member bars sticky while the keyboard shrinks the viewport', () => {
-  win = new Window({ url: 'https://libtmux.org/en/elixir/latest/reference/libtmux-selection/' })
+  win = new Window({ url: 'https://libtmux.org/elixir/reference/libtmux-selection/' })
   win.happyDOM.setWindowSize({ width: 1210, height: 696 })
   win.document.head.innerHTML = `<style>${css}</style>`
   win.document.body.innerHTML = `<header class="site-header"></header><main class="api-reference-layout api-reference-layout--symbol"><div class="api-reference-content">

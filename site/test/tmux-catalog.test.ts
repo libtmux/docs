@@ -199,7 +199,7 @@ describe('catalog data across releases', () => {
 
   it('builds one route per entry and an index and section page for each release', () => {
     const routes = tmuxCatalogRoutes()
-    for (const version of ['latest', '3.7c', '3.2a']) {
+    for (const version of ['latest']) {
       const own = routes.filter((route) => route.version === version)
       const model = tmuxCatalog(version)
       expect(own.filter((route) => route.slug?.includes('/'))).toHaveLength(model.entries.length)
@@ -232,9 +232,9 @@ describe('catalog data across releases', () => {
   it('offers a card for entry pages only, at the entry preview endpoint', () => {
     const policy = createLinkPreviewPolicy()
     const origin = 'https://libtmux.org'
-    expect(policy.target('/en/tmux/3.7c/catalog/options/status-left/', origin)?.endpoint).toBe('/en/tmux/3.7c/catalog/options/status-left.preview.json')
-    expect(policy.target('/pr-4/en/tmux/latest/catalog/hooks/session-created/', origin)?.endpoint).toBe('/pr-4/en/tmux/latest/catalog/hooks/session-created.preview.json')
-    for (const path of ['/en/tmux/latest/catalog/', '/en/tmux/latest/catalog/options/', '/en/tmux/latest/catalog/options/status-left/x/']) {
+    expect(policy.target('/tmux/3.7c/catalog/options/status-left/', origin)?.endpoint).toBe('/tmux/3.7c/catalog/options/status-left.preview.json')
+    expect(policy.target('/pr-4/tmux/latest/catalog/hooks/session-created/', origin)?.endpoint).toBe('/pr-4/tmux/latest/catalog/hooks/session-created.preview.json')
+    for (const path of ['/tmux/latest/catalog/', '/tmux/latest/catalog/options/', '/tmux/latest/catalog/options/status-left/x/']) {
       expect(policy.target(path, origin), path).toBeUndefined()
     }
   })

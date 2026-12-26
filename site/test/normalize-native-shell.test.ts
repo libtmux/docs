@@ -17,16 +17,16 @@ import { normalizedNativePages } from './native-fixture'
 /** Compose the pinned native widget and actual shell arrival callbacks. */
 async function nativeLayout(coordinated = true, sharedFirst = false) {
   const directory = mkdtempSync(join(tmpdir(), 'native-layout-'))
-  const win = new Window({ url: 'https://libtmux.org/en/py/latest/api/#parameter' })
+  const win = new Window({ url: 'https://libtmux.org/py/api/#parameter' })
   let cleanup = () => {}
   try {
     mkdirSync(join(directory, '_static/js'), { recursive: true })
     const file = join(directory, '_static/js/layout.js')
     writeFileSync(file, readFileSync(new URL('./fixtures/native-layout.js', import.meta.url)))
     const contextFile = join(directory, 'context.json')
-    writeFileSync(contextFile, JSON.stringify({ port: 'py', version: 'latest', root: '/en/', pages: [] }))
+    writeFileSync(contextFile, JSON.stringify({ port: 'py', version: 'latest', root: '/', pages: [] }))
     const options = { sphinxPort: 'py', contextFile }
-    await normalizeNativeShell(directory, '/en', options)
+    await normalizeNativeShell(directory, '/', options)
     const layouts: (() => void)[] = []
     const frames = new Map<number, FrameRequestCallback>()
     const timers = new Map<number, { work: () => void; delay: number | undefined }>()
@@ -101,7 +101,7 @@ describe('native shell URL normalization', () => {
       p.prepare()
       expect(p.win.document.querySelector('#expanded')?.hasAttribute('hidden')).toBe(false)
       expect(p.scrolled).toEqual([{ id: 'parameter', hidden: false }])
-      expect(await normalizeNativeShell(p.directory, '/en', p.options)).toBe(0)
+      expect(await normalizeNativeShell(p.directory, '/', p.options)).toBe(0)
     } finally { await p.dispose() }
   })
 
@@ -185,15 +185,15 @@ describe('native shell URL normalization', () => {
 
   it('completes pinned Sphinx highlighting during appearance layout without a timer', async () => {
     const directory = mkdtempSync(join(tmpdir(), 'native-highlight-'))
-    const win = new Window({ url: 'https://libtmux.org/en/py/v0.46.2/api/?highlight=window' })
+    const win = new Window({ url: 'https://libtmux.org/pr-py-12/api/?highlight=window' })
     try {
       mkdirSync(join(directory, '_static'))
       const file = join(directory, '_static/sphinx_highlight.js')
       writeFileSync(file, readFileSync(new URL('./fixtures/sphinx_highlight.js', import.meta.url)))
       const contextFile = join(directory, 'context.json')
-      writeFileSync(contextFile, JSON.stringify({ port: 'py', version: 'latest', root: '/en/', pages: [] }))
+      writeFileSync(contextFile, JSON.stringify({ port: 'py', version: 'latest', root: '/', pages: [] }))
       const options = { sphinxPort: 'py', contextFile }
-      await normalizeNativeShell(directory, '/en', options)
+      await normalizeNativeShell(directory, '/', options)
       const layouts: (() => void)[] = []
       Object.assign(win, {
         __libtmuxAppearance: { layout: (work: () => void) => layouts.push(work) },
@@ -208,7 +208,7 @@ describe('native shell URL normalization', () => {
       layouts[0]!()
       expect(win.document.querySelector('.highlighted')?.textContent).toBe('window')
       expect(win.location.search).toBe('')
-      expect(await normalizeNativeShell(directory, '/en', options)).toBe(0)
+      expect(await normalizeNativeShell(directory, '/', options)).toBe(0)
       const digest = nativeHash(readFileSync(file)).slice(0, 12)
       expect(readFileSync(join(directory, `_astro/sphinx_highlight.${digest}.js`), 'utf8')).toBe(readFileSync(file, 'utf8'))
     } finally { await win.happyDOM.abort(); rmSync(directory, { recursive: true, force: true }) }
@@ -220,8 +220,8 @@ describe('native shell URL normalization', () => {
       mkdirSync(join(directory, '_static'))
       writeFileSync(join(directory, '_static', name), 'Changed native widget')
       const contextFile = join(directory, 'context.json')
-      writeFileSync(contextFile, JSON.stringify({ port: 'py', version: 'latest', root: '/en/', pages: [] }))
-      await expect(normalizeNativeShell(directory, '/en', { sphinxPort: 'py', contextFile })).rejects.toThrow('Native widget changed')
+      writeFileSync(contextFile, JSON.stringify({ port: 'py', version: 'latest', root: '/', pages: [] }))
+      await expect(normalizeNativeShell(directory, '/', { sphinxPort: 'py', contextFile })).rejects.toThrow('Native widget changed')
       expect(readFileSync(join(directory, '_static', name), 'utf8')).toBe('Changed native widget')
     } finally { rmSync(directory, { recursive: true, force: true }) }
   })
@@ -241,37 +241,37 @@ describe('native shell URL normalization', () => {
       writeFileSync(join(shell, 'api/index.html'), '<html data-native-shell-export><head data-native-shell-assets></head><body><template data-native-boundary="header-start"></template><header>H</header><template data-native-boundary="header-end"></template><template data-native-boundary="sidebar-start"></template><nav>S</nav><template data-native-boundary="sidebar-end"></template><template data-native-boundary="footer-start"></template><footer>F</footer><template data-native-boundary="footer-end"></template></body></html>')
       const contextFile = join(directory, 'context.json')
       writeFileSync(contextFile, JSON.stringify({
-        schema: 1, port: 'py', version: 'latest', root: '/en/', base: '/en/py/latest/api/',
-        pages: [{ file: 'index.html', path: '', url: '/en/py/latest/api/', htmlSha256: nativeHash(html), articleSha256: nativeArticleHash(article) }],
+        schema: 1, port: 'py', version: 'latest', root: '/', base: '/py/api/',
+        pages: [{ file: 'index.html', path: '', url: '/py/api/', htmlSha256: nativeHash(html), articleSha256: nativeArticleHash(article) }],
       }))
       return { directory, native, options: { sphinxPort: 'py', version: 'latest', contextFile, shellDirectory: shell } }
     }
     const valid = setup(readFileSync(new URL(`./fixtures/native-furo-${release}.js`, import.meta.url)))
     try {
-      expect(await normalizeNativeShell(valid.native, '/en', valid.options)).toBeGreaterThan(0)
+      expect(await normalizeNativeShell(valid.native, '/', valid.options)).toBeGreaterThan(0)
       expect(readFileSync(join(valid.native, 'index.html'), 'utf8')).not.toContain('furo.js')
-      expect(await normalizeNativeShell(valid.native, '/en', valid.options)).toBe(0)
+      expect(await normalizeNativeShell(valid.native, '/', valid.options)).toBe(0)
     } finally { rmSync(valid.directory, { recursive: true, force: true }) }
 
     if (release === '0.1.0a42') {
       const changed = setup('Changed theme script')
       try {
-        await expect(normalizeNativeShell(changed.native, '/en', changed.options)).rejects.toThrow(/Native theme script changed:/)
+        await expect(normalizeNativeShell(changed.native, '/', changed.options)).rejects.toThrow(/Native theme script changed:/)
       } finally { rmSync(changed.directory, { recursive: true, force: true }) }
     }
   })
 
   it.each(['0.7.0', '0.8.0'])('adapts the pinned sphinx-design %s tabs script to appearance layout and blocked storage', async (release) => {
     const directory = mkdtempSync(join(tmpdir(), 'native-tabs-'))
-    const win = new Window({ url: 'https://libtmux.org/en/py/latest/api/?tab=b' })
+    const win = new Window({ url: 'https://libtmux.org/py/api/?tab=b' })
     try {
       mkdirSync(join(directory, '_static'))
       const file = join(directory, '_static/design-tabs.js')
       writeFileSync(file, readFileSync(new URL(`./fixtures/native-design-tabs-${release}.js`, import.meta.url)))
       const contextFile = join(directory, 'context.json')
-      writeFileSync(contextFile, JSON.stringify({ port: 'py', version: 'latest', root: '/en/', pages: [] }))
+      writeFileSync(contextFile, JSON.stringify({ port: 'py', version: 'latest', root: '/', pages: [] }))
       const options = { sphinxPort: 'py', contextFile }
-      expect(await normalizeNativeShell(directory, '/en', options)).toBeGreaterThan(0)
+      expect(await normalizeNativeShell(directory, '/', options)).toBeGreaterThan(0)
       const layouts: (() => void)[] = []
       Object.assign(win, { __libtmuxAppearance: { layout: (work: () => void) => layouts.push(work) } })
       for (const name of ['localStorage', 'sessionStorage']) {
@@ -283,7 +283,7 @@ describe('native shell URL normalization', () => {
       // Startup waits for appearance layout; a later run must not throw when the browser blocks site data.
       expect(layouts).toHaveLength(1)
       expect(() => { layouts[0]!(); layouts[0]!() }).not.toThrow()
-      expect(await normalizeNativeShell(directory, '/en', options)).toBe(0)
+      expect(await normalizeNativeShell(directory, '/', options)).toBe(0)
       const digest = nativeHash(readFileSync(file)).slice(0, 12)
       expect(readFileSync(join(directory, `_astro/design-tabs.${digest}.js`), 'utf8')).toBe(readFileSync(file, 'utf8'))
     } finally { await win.happyDOM.abort(); rmSync(directory, { recursive: true, force: true }) }
@@ -295,9 +295,9 @@ describe('native shell URL normalization', () => {
       mkdirSync(join(directory, 'search'), { recursive: true })
       const page = join(directory, name)
       writeFileSync(page, '<html><head><title>Search</title></head><body><script>window.location.replace("/search/")</script></body></html>')
-      await normalizeNativeShell(directory, '/pr-42/en', { sphinxPort: 'py', version: 'v0.62.0' })
+      await normalizeNativeShell(directory, '/pr-42', { sphinxPort: 'py', version: 'pr-12' })
       const html = readFileSync(page, 'utf8')
-      const target = '/pr-42/en/py/v0.62.0/search/'
+      const target = '/pr-42/pr-py-12/search/'
       expect(html).toContain(`<meta http-equiv="refresh" content="0; url=${target}">`)
       expect(html).toContain(`<a href="${target}">Search the Python documentation</a>`)
       expect(html).not.toContain('data-pagefind-body')
@@ -306,9 +306,9 @@ describe('native shell URL normalization', () => {
         window: { location: { search: '?q=Server%20panes', hash: '#results', replace: (href: string) => { destination = href } } },
       })
       expect(destination).toBe(`${target}?q=Server%20panes#results`)
-      expect(await normalizeNativeShell(directory, '/pr-42/en', { sphinxPort: 'py', version: 'v0.62.0' })).toBe(0)
+      expect(await normalizeNativeShell(directory, '/pr-42', { sphinxPort: 'py', version: 'pr-12' })).toBe(0)
       writeFileSync(join(directory, 'index.html'), '<html><head></head><body>Missing article</body></html>')
-      await expect(normalizeNativeShell(directory, '/pr-42/en', { sphinxPort: 'py' })).rejects.toThrow('no compiled context')
+      await expect(normalizeNativeShell(directory, '/pr-42', { sphinxPort: 'py' })).rejects.toThrow('no compiled context')
     } finally {
       rmSync(directory, { recursive: true, force: true })
     }
@@ -336,22 +336,22 @@ describe('native shell URL normalization', () => {
       const baseline = `<html class="no-js"><head><title>Native title</title><link rel="canonical" href="https://native.example/pane/"><link href="../../_static/theme.css" rel="stylesheet"><link href="../../_static/libtmux-org.css?v=old" rel="stylesheet"><script src="/_shell/shell.js"></script>${tabs}${otherScripts}</head><body>${prebaked}<header class="mobile-header">Old</header><aside class="sidebar-drawer">Old navigation</aside><article role="main">${article}</article><footer><a href="../session/">Next</a><p>Native attribution</p><div class="page-source"><code>docs/pane.md</code></div></footer></body></html>`
       writeFileSync(page, baseline)
       const context = {
-        schema: 1, port: 'py', version: 'v0.62.0', root: '/pr-42/en/', base: '/pr-42/en/py/v0.62.0/api/',
+        schema: 1, port: 'py', version: 'pr-12', root: '/pr-42/', base: '/pr-42/pr-py-12/api/',
         pages: [{ file: 'api/pane/index.html', htmlSha256: nativeHash(baseline), articleSha256: nativeHash(article) }],
       }
       const contextFile = join(directory, 'context.json')
       writeFileSync(contextFile, JSON.stringify(context))
-      const metadata = { scope: 'py', product: 'core', version: 'v0.62.0', identity: 'native-api:api/pane', title: 'Pane' }
-      const envelope = `<html data-native-shell-export><head data-native-shell-assets><meta name="libtmux-inventory" content='${JSON.stringify(metadata)}'><link rel="stylesheet" href="/pr-42/en/py/v0.62.0/_astro/shell.css"><script type="module" src="/pr-42/en/py/v0.62.0/_astro/shell.js"></script></head><body><template data-native-boundary="header-start"></template><header class="site-header">Shared header $&amp; $$</header><template data-native-boundary="header-end"></template><template data-native-boundary="sidebar-start"></template><div class="api-nav-column">Selectable sidebar $&amp; $$</div><template data-native-boundary="sidebar-end"></template><template data-native-boundary="footer-start"></template><footer class="shared-footer">Shared footer $&amp; $$</footer><template data-native-boundary="footer-end"></template></body></html>`
+      const metadata = { scope: 'py', product: 'core', version: 'pr-12', identity: 'native-api:api/pane', title: 'Pane' }
+      const envelope = `<html data-native-shell-export><head data-native-shell-assets><meta name="libtmux-inventory" content='${JSON.stringify(metadata)}'><link rel="stylesheet" href="/pr-42/pr-py-12/_astro/shell.css"><script type="module" src="/pr-42/pr-py-12/_astro/shell.js"></script></head><body><template data-native-boundary="header-start"></template><header class="site-header">Shared header $&amp; $$</header><template data-native-boundary="header-end"></template><template data-native-boundary="sidebar-start"></template><div class="api-nav-column">Selectable sidebar $&amp; $$</div><template data-native-boundary="sidebar-end"></template><template data-native-boundary="footer-start"></template><footer class="shared-footer">Shared footer $&amp; $$</footer><template data-native-boundary="footer-end"></template></body></html>`
       writeFileSync(join(shell, 'api/api/pane/index.html'), envelope)
       writeFileSync(join(shell, 'api/tree.json'), '{"port":"py","buckets":[],"members":{}}')
-      const options = { sphinxPort: 'py', version: 'v0.62.0', contextFile, shellDirectory: shell }
-      await normalizeNativeShell(native, '/pr-42/en', options)
+      const options = { sphinxPort: 'py', version: 'pr-12', contextFile, shellDirectory: shell }
+      await normalizeNativeShell(native, '/pr-42', options)
       const html = readFileSync(page, 'utf8')
       expect(nativeArticle(html)).toBe(article)
       const targets = renderedTargets(html, `${context.base}api/pane/`)
       expect(targets.map((target) => target.category)).toEqual(['doc', 'heading'])
-      expect(targets[1]).toMatchObject({ scope: 'py', version: 'v0.62.0', href: `${context.base}api/pane/#capture` })
+      expect(targets[1]).toMatchObject({ scope: 'py', version: 'pr-12', href: `${context.base}api/pane/#capture` })
       expect(html).toContain('<div class="api-nav-column">Selectable sidebar $&amp; $$</div>')
       // Replacement tokens in any compiled region are page text, never instructions to the splice.
       expect(html).toContain('<header class="site-header">Shared header $&amp; $$</header>')
@@ -359,31 +359,31 @@ describe('native shell URL normalization', () => {
       expect(html).not.toContain('class="sidebar-drawer"')
       expect(readFileSync(join(native, 'tree.json'), 'utf8')).toBe('{"port":"py","buckets":[],"members":{}}')
       expect(html).toContain('<title>Native title</title><link rel="canonical" href="https://native.example/pane/">')
-      expect(html).toContain('href="/pr-42/en/py/v0.62.0/api/_static/theme.css"')
-      expect(html.includes('src="/pr-42/en/py/v0.62.0/api/_static/tabs.js?v=legacy"')).toBe(tabsPresent)
-      expect(html).toContain('src="/pr-42/en/py/v0.62.0/api/_static/design-tabs.js"')
+      expect(html).toContain('href="/pr-42/pr-py-12/api/_static/theme.css"')
+      expect(html.includes('src="/pr-42/pr-py-12/api/_static/tabs.js?v=legacy"')).toBe(tabsPresent)
+      expect(html).toContain('src="/pr-42/pr-py-12/api/_static/design-tabs.js"')
       const layoutDigest = nativeHash(readFileSync(join(native, '_static/js/layout.js'))).slice(0, 12)
-      expect(html).toContain(`src="/pr-42/en/py/v0.62.0/api/_astro/js/layout.${layoutDigest}.js"`)
+      expect(html).toContain(`src="/pr-42/pr-py-12/api/_astro/js/layout.${layoutDigest}.js"`)
       expect(html).toContain('src="https://other.example/_static/tabs.js"')
-      expect(html).toContain('src="/pr-42/en/py/v0.62.0/api/_static/missing.js"')
+      expect(html).toContain('src="/pr-42/pr-py-12/api/_static/missing.js"')
       expect(html).toContain('<a href="../session/">Next</a><p>Native attribution</p>')
       expect(html).toContain('data-pagefind-body data-pagefind-filter="port:Python"')
       expect(html).toContain('data-theme="python" data-brand="python"')
-      expect(html).toContain('src="/pr-42/en/py/v0.62.0/_astro/shell.js"')
-      expect(html).not.toContain('src="/pr-42/en/_shell/shell.js"')
+      expect(html).toContain('src="/pr-42/pr-py-12/_astro/shell.js"')
+      expect(html).not.toContain('src="/pr-42/_shell/shell.js"')
       expect(html).not.toMatch(/libtmux-org|mobile-header|data-native-shell-export|data-native-boundary|docs\/pane.md|Old header|documentation-settings|documentation-navigation|announcement-content/)
       expect(html.split('class="site-header"').length).toBe(2)
       expect(html.indexOf('class="site-header"')).toBeLessThan(html.indexOf('<article'))
       expect(html.indexOf('<!-- libtmux-native-head -->')).toBeLessThan(html.indexOf('_static/theme.css'))
-      expect(await normalizeNativeShell(native, '/pr-42/en/', options)).toBe(0)
+      expect(await normalizeNativeShell(native, '/pr-42/', options)).toBe(0)
       expect(readFileSync(page, 'utf8')).toBe(html)
 
       writeFileSync(page, html.replace('Pane &amp; capture', 'Changed article'))
-      await expect(normalizeNativeShell(native, '/pr-42/en', options)).rejects.toThrow('article changed')
+      await expect(normalizeNativeShell(native, '/pr-42', options)).rejects.toThrow('article changed')
       writeFileSync(page, baseline)
       writeFileSync(join(shell, 'api/api/pane/index.html'), envelope.replace('footer-end', 'missing'))
-      await expect(normalizeNativeShell(native, '/pr-42/en', options)).rejects.toThrow('one footer region')
-      await expect(normalizeNativeShell(native, '/en', options)).rejects.toThrow('assembly identity')
+      await expect(normalizeNativeShell(native, '/pr-42', options)).rejects.toThrow('one footer region')
+      await expect(normalizeNativeShell(native, '/', options)).rejects.toThrow('assembly identity')
     } finally {
       rmSync(directory, { recursive: true, force: true })
     }
@@ -405,6 +405,22 @@ describe('native shell URL normalization', () => {
     }
     // A second pass finds the marker in place and writes nothing.
     expect(again).toBe(0)
+  })
+
+  it('points the shared skip link at the article, before any script runs', async () => {
+    const { html, again } = await normalizedNativePages(['api/pane/'], undefined, {
+      header: '<a class="skip-link" href="#content">Skip to content</a><header><a href="#content">Header</a></header>',
+      articleId: 'furo-main-content',
+    })
+    const win = new Window()
+    win.document.documentElement.innerHTML = html['api/pane/']!
+    const link = win.document.querySelector('a.skip-link')!
+    expect(link.getAttribute('href')).toBe('#furo-main-content')
+    expect(win.document.querySelector(link.getAttribute('href')!)?.getAttribute('role')).toBe('main')
+    // Only the skip link moves; another link in the header keeps its address.
+    expect(win.document.querySelector('header a')!.getAttribute('href')).toBe('#content')
+    expect(again).toBe(0)
+    await win.happyDOM.abort()
   })
 
   it('draws Sphinx permalinks as the shared heading link and leaves the rest of the article alone', async () => {
@@ -443,10 +459,10 @@ describe('native shell URL normalization', () => {
       mkdirSync(join(directory, '_static'))
       writeFileSync(join(directory, 'index.html'), '<script src="/_shell/shell.js"></script><a href="/unchanged/">Guide</a>')
       writeFileSync(join(directory, '_static/theme.css'), "@import url('https://libtmux.org/_shell/tokens.css'); .logo{background:url(https://other.example/_shell/logo.svg)}")
-      await normalizeNativeShell(directory, '/pr-42/en/')
-      await normalizeNativeShell(directory, '/pr-42/en')
-      expect(readFileSync(join(directory, 'index.html'), 'utf8')).toBe('<script src="/pr-42/en/_shell/shell.js"></script><a href="/unchanged/">Guide</a>')
-      expect(readFileSync(join(directory, '_static/theme.css'), 'utf8')).toBe("@import url('/pr-42/en/_shell/tokens.css'); .logo{background:url(https://other.example/_shell/logo.svg)}")
+      await normalizeNativeShell(directory, '/pr-42/')
+      await normalizeNativeShell(directory, '/pr-42')
+      expect(readFileSync(join(directory, 'index.html'), 'utf8')).toBe('<script src="/pr-42/_shell/shell.js"></script><a href="/unchanged/">Guide</a>')
+      expect(readFileSync(join(directory, '_static/theme.css'), 'utf8')).toBe("@import url('/pr-42/_shell/tokens.css'); .logo{background:url(https://other.example/_shell/logo.svg)}")
     } finally {
       rmSync(directory, { recursive: true, force: true })
     }
@@ -463,15 +479,15 @@ it('normalizes native HTML and CSS before hashing and preserves those bytes when
     writeFileSync(css, "@import url('https://libtmux.org/_shell/tokens.css');")
     const sourceSha = 'a'.repeat(40), docsSha = 'b'.repeat(40)
     recordBuild(join(directory, 'dist'), {
-      schema: 1, port: 'go', version: 'latest', locale: 'en',
+      schema: 1, port: 'go', version: 'latest',
       docs: { repository: 'libtmux/docs', sha: docsSha, dirty: false },
       sources: [{ product: 'core', repository: 'libtmux/libtmux-go', sha: sourceSha, dirty: false }],
     })
-    expect(readFileSync(html, 'utf8')).toContain('<script src="/en/_shell/shell.js"></script>')
-    expect(readFileSync(css, 'utf8')).toBe("@import url('/en/_shell/tokens.css');")
+    expect(readFileSync(html, 'utf8')).toContain('<script src="/_shell/shell.js"></script>')
+    expect(readFileSync(css, 'utf8')).toBe("@import url('/_shell/tokens.css');")
     const before = [readFileSync(html, 'utf8'), readFileSync(css, 'utf8')]
     verifyBuild(join(directory, 'dist'), {
-      port: 'go', version: 'latest', locale: 'en', prefix: 'en/go/latest',
+      port: 'go', version: 'latest', prefix: 'go',
       publisherRepository: 'libtmux/docs', publisherSha: docsSha, repository: 'libtmux/libtmux-go', sourceSha,
     })
     expect([readFileSync(html, 'utf8'), readFileSync(css, 'utf8')]).toEqual(before)

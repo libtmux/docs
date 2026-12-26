@@ -11,7 +11,7 @@ const symbol = (id: string) => model.symbols.find((entry) => entry.id === id)!
 
 it('render as one preformatted declaration with working links and no nested anchors', async () => {
     const entry = symbol('LibTmux.Control.submit/3')
-    const nameHref = `/en/elixir/latest/reference/${entry.slug}/`
+    const nameHref = `/elixir/reference/${entry.slug}/`
     const { window, signatures, layouts } = await renderSignatures(entry, 'elixir', index, nameHref)
     try {
       expect(signatures).toHaveLength(entry.signatures.length)

@@ -42,19 +42,19 @@ describe('port documentation domains', () => {
 
   it('derives reader navigation and landing cards without language-specific rendering branches', () => {
     expect(documentationNavigation('ruby', 'latest')).toEqual([
-      { label: 'Library', items: [{ type: 'link', label: 'Core library', href: '/ruby/latest/core/' }] },
-      { label: 'Companion packages', items: [{ type: 'link', label: 'Async', href: '/ruby/latest/guides/async/' }] },
+      { label: 'Library', items: [{ type: 'link', label: 'Core library', href: '/ruby/core/' }] },
+      { label: 'Companion packages', items: [{ type: 'link', label: 'Async', href: '/ruby/guides/async/' }] },
       {
         label: 'Apps',
         items: [
-          { type: 'link', label: 'MCP', href: '/ruby/latest/mcp/' },
-          { type: 'link', label: 'Workspace Manager', href: '/ruby/latest/workspace/' },
+          { type: 'link', label: 'MCP', href: '/ruby/mcp/' },
+          { type: 'link', label: 'Workspace Manager', href: '/ruby/workspace/' },
         ],
       },
     ])
     expect(documentationNavigation('lua', 'latest')).toEqual([
-      { label: 'Library', items: [{ type: 'link', label: 'Core library', href: '/lua/latest/core/' }] },
-      { label: 'Runtime adapters', items: [{ type: 'link', label: 'luv and Neovim', href: '/lua/latest/guides/runtime/' }] },
+      { label: 'Library', items: [{ type: 'link', label: 'Core library', href: '/lua/core/' }] },
+      { label: 'Runtime adapters', items: [{ type: 'link', label: 'luv and Neovim', href: '/lua/guides/runtime/' }] },
     ])
     expect(documentationCards('ruby', 'latest').map((card) => card.label)).toEqual(['Async', 'MCP', 'Workspace Manager'])
     expect(documentationCards('lua', 'latest').map((card) => card.label)).toEqual([

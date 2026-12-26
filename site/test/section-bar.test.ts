@@ -7,7 +7,7 @@ afterEach(async () => { await win?.happyDOM.abort() })
 
 /** A bar with the markup `ApiSectionBar.astro` emits, in a row `visible` px wide holding `total` px of links. */
 function mount({ visible, total }: { visible: number; total: number }) {
-  win = new Window({ url: 'https://libtmux.org/en/go/latest/reference/pane/' })
+  win = new Window({ url: 'https://libtmux.org/go/reference/pane/' })
   win.document.body.innerHTML = `<api-section-bar class="api-section-bar">
     <button type="button" data-dir="-1" aria-label="Earlier sections" hidden></button>
     <nav class="api-section-links" data-scroll-track><a href="#a" aria-current="location">A</a><a href="#b">B</a></nav>

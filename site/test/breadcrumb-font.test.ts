@@ -20,12 +20,12 @@ afterEach(async () => { for (const win of windows.splice(0)) await win.happyDOM.
 
 async function trail() {
   const template = await loadAstroTemplate('components/PageToolbar.astro', { real: ['components/api/SymbolName.astro'] })
-  const win = new Window({ url: 'https://libtmux.org/en/scala/latest/reference/' })
+  const win = new Window({ url: 'https://libtmux.org/scala/reference/' })
   windows.push(win)
   win.document.body.innerHTML = withoutScope(await renderAstroTemplate(template, { props: { breadcrumbs: [
-    { name: 'Scala', url: '/en/scala/latest/' },
+    { name: 'Scala', url: '/scala/' },
     { name: 'Queries' },
-    { name: 'PaneFields', url: '/en/scala/latest/reference/panefields/', symbol: true },
+    { name: 'PaneFields', url: '/scala/reference/panefields/', symbol: true },
     { name: 'LibTmux.Server#list_sessions', symbol: true },
   ] } }))
   return win.document

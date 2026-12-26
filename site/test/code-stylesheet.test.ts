@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { hoistCodeStylesheet } from '../src/integrations/code-stylesheet'
 
-const link = '<link rel="stylesheet" href="/en/ts/latest/_astro/ec.amq6k.css">'
+const link = '<link rel="stylesheet" href="/ts/_astro/ec.amq6k.css">'
 const page = (head: string, body: string) => `<!doctype html><html><head><title>t</title>${head}</head><body>${body}</body></html>`
 const frame = (extra = '') => `<div class="expressive-code">${extra}<figure class="frame"><pre><code>x</code></pre></figure></div>`
 

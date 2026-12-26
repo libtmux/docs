@@ -266,7 +266,7 @@ export async function checkHeaderMenuSections(browser, base, options = {}) {
           // The development server can replace a page while it optimizes dependencies; load it again once.
           for (const attempt of [1, 2]) {
             try {
-              await page.goto(`${base}/${port}/latest/`, { waitUntil: 'load' })
+              await page.goto(`${base}/${port}/`, { waitUntil: 'load' })
               await page.waitForFunction(() => document.fonts.status === 'loaded')
               await page.waitForSelector('details[data-header-picker][data-enhanced]', { state: 'attached' })
               break

@@ -11,7 +11,7 @@ export async function checkWorkspaceHover(browser, base) {
   const shown = () => picker.getAttribute('data-selected')
   const checked = () => page.locator('[data-preset-option][aria-current="true"]').getAttribute('data-preset-option')
   try {
-    await page.goto(`${base}/rs/latest/workspace/`)
+    await page.goto(`${base}/rs/workspace/`)
     await picker.waitFor()
     const now = new Date()
     await page.clock.install({ time: now })

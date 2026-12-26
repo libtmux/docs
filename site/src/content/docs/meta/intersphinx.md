@@ -25,12 +25,12 @@ Enable the built-in extension in your project's `conf.py`:
 extensions = ["sphinx.ext.intersphinx"]
 intersphinx_mapping = {
     "libtmux": (
-        "https://libtmux.org/en/",
-        "https://libtmux.org/en/objects-full.inv",
+        "https://libtmux.org/",
+        "https://libtmux.org/objects-full.inv",
     ),
-    "libtmux-python": ("https://libtmux.org/en/py/latest/", None),
-    "tmux": ("https://libtmux.org/en/tmux/", None),
-    "tmux-3-7c": ("https://libtmux.org/en/tmux/3.7c/", None),
+    "libtmux-python": ("https://libtmux.org/py/", None),
+    "tmux": ("https://libtmux.org/tmux/", None),
+    "tmux-3-7c": ("https://libtmux.org/tmux/3.7c/", None),
 }
 ```
 

@@ -1,3 +1,4 @@
+import { rendersTmuxVersions } from '../../../../lib/tmux-manual-data'
 import type { APIRoute } from 'astro'
 import { sourceUrl } from '@libtmux/api-model/reference'
 import { symbolMarkdownWithLayout } from '../../../../lib/symbol-markdown'
@@ -5,6 +6,7 @@ import { tmuxCatalogLinksForSource } from '../../../../lib/tmux-catalog'
 import { tmuxReferenceContext, tmuxReferenceIndex, tmuxReferencePaths, tmuxReferenceRoutes, tmuxReferenceSymbol, tmuxReferenceUrl, tmuxSourceCommands, tmuxSourceModel } from '../../../../lib/tmux-reference'
 
 export function getStaticPaths() {
+  if (!rendersTmuxVersions()) return []
   return tmuxReferenceRoutes().filter(({ symbol }) => symbol).map(({ version, symbol }) => ({
     params: { version, slug: symbol!.slug }, props: { version, symbolId: symbol!.id },
   }))

@@ -24,7 +24,7 @@ export async function checkTypeParameters(browser, base, pages = TYPE_PARAMETER_
   page.setDefaultTimeout(process.env.CI ? 20000 : 10000)
   try {
     for (const entry of pages) {
-      const path = `${base}/${entry.port}/latest/reference/${entry.page}/`
+      const path = `${base}/${entry.port}/reference/${entry.page}/`
       const label = `${entry.port} ${entry.page}`
       const response = await page.goto(path, { waitUntil: 'load' })
       assert(response?.ok(), `${label}: HTTP ${response?.status()}`)
@@ -38,7 +38,7 @@ export async function checkTypeParameters(browser, base, pages = TYPE_PARAMETER_
       const hrefs = [...new Set(used.map((link) => link.href))]
       assert.equal(hrefs.length, 1, `${label}: every ${entry.name} has one destination: ${hrefs}`)
       const [href] = hrefs
-      assert(href.startsWith(`${new URL(base).pathname}/${entry.port}/latest/reference/${entry.owner}/#`), `${label}: ${href} is on the owner's page`)
+      assert(href.startsWith(`${new URL(`${base}/${entry.port}/reference/${entry.owner}/`).pathname}#`), `${label}: ${href} is on the owner's page`)
       // The bug this guards: a same-named global type taking the name.
       const others = await signature.locator('a.api-type-link').evaluateAll((links, name) =>
         links.filter((link) => link.textContent === name && !link.hasAttribute('data-type-parameter')).map((link) => link.getAttribute('href')), entry.name)

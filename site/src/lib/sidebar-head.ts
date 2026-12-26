@@ -11,7 +11,6 @@ import { hasPackageInstalls, PORT_BY_SLUG, portPageUrl, productAvailable, produc
 import { REGISTRY } from './registry'
 import { withRoot } from './site-root'
 import { currentDocumentation, getDocumentationSurfaces, type DocumentationSection, type DocumentationSurface } from './documentation-navigation'
-import { DEFAULT_LOCALE, type Locale } from '../i18n/locales'
 import type { SidebarItem, SidebarLinkItem } from './sidebar'
 
 export type HeadLevel = 'port' | 'product' | 'section'
@@ -54,9 +53,9 @@ export function sidebarHead(port: string, version: string, { surface, section }:
 }
 
 /** The head for the page at `pathname` in a port's documentation, for a page that does not render the docs sidebar itself. */
-export async function sidebarHeadAt(port: string | undefined, version: string, pathname: string, locale: Locale = DEFAULT_LOCALE): Promise<SidebarHeadData | undefined> {
+export async function sidebarHeadAt(port: string | undefined, version: string, pathname: string): Promise<SidebarHeadData | undefined> {
   if (!port) return undefined
-  const surfaces = await getDocumentationSurfaces(port, version, locale)
+  const surfaces = await getDocumentationSurfaces(port, version)
   return surfaces.length ? sidebarHead(port, version, currentDocumentation(surfaces, pathname)) : undefined
 }
 

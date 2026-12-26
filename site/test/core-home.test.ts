@@ -34,7 +34,7 @@ describe('Core Library home data', () => {
       expect(rows).toHaveLength(CORE_ROLES.length + Object.keys(graph('rs').capabilities).length)
       const markdown = coreHomeMarkdown('rs', version, 'https://libtmux.org')
       for (const row of rows) {
-        expect(row.href).toBe(`/rs/${version}/reference/${row.id.replaceAll('.', '-').toLowerCase()}/`)
+        expect(row.href).toBe(`/rs/reference/${row.id.replaceAll('.', '-').toLowerCase()}/`)
         expect(markdown).toContain(`https://libtmux.org${row.href}`)
       }
     } finally { API_MODELS.rs = previous }
@@ -60,7 +60,7 @@ describe('Core Library home data', () => {
     const home = resolveCoreHome(slug, 'latest')
     expect(home.objects.map((object) => object.role)).toEqual(slug === 'haskell' ? [] : [...CORE_ROLES])
     const slugs = new Set(API_MODELS[slug].symbols.map((symbol) => symbol.slug))
-    const prefix = `/${slug}/latest/reference/`
+    const prefix = `/${slug}/reference/`
     for (const row of [...home.objects, ...home.modules, ...Object.values(home.capabilities).flat()]) {
       expect(row.href, row.id).toContain(prefix)
       expect(slugs.has(row.href.slice(row.href.indexOf(prefix) + prefix.length).replace(/\/$/, '')), row.id).toBe(true)
@@ -205,7 +205,7 @@ describe('Core Library home page', () => {
     if (slug === 'csharp') vi.stubEnv('LIBTMUX_DOCS_PORT', 'csharp')
     try {
       window.document.body.innerHTML = await renderAstroTemplate(template, {
-        url: `https://libtmux.org/${slug}/latest/core/`,
+        url: `https://libtmux.org/${slug}/core/`,
         props: { port: slug, version: 'latest', cards: [{ label: 'Guides', href: '../guides/', body: 'Guides.' }] },
       })
     } finally { vi.unstubAllEnvs() }

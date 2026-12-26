@@ -36,17 +36,17 @@ const fixture = (slug: string, path: string, pagePorts?: PagePortLink[], title =
   return pageEnd({ port: slug, version: 'latest', pathname: path, surfaces, selected, head, pagePorts, title })
 }
 const others = (count: number): PagePortLink[] => ['py', 'ruby', 'ts', 'rs', 'java', 'lua', 'swift', 'cxx'].slice(0, count)
-  .map((port) => ({ port, name: port, links: [{ href: `/${port}/latest/guides/x/` }] }))
+  .map((port) => ({ port, name: port, links: [{ href: `/${port}/guides/x/` }] }))
 const labels = (links: { label: string }[]) => links.map((link) => link.label)
 
 describe('the sequence', () => {
-  const pages = ['a', 'b', 'c'].map((name) => page(name.toUpperCase(), `/go/latest/guides/${name}/`))
+  const pages = ['a', 'b', 'c'].map((name) => page(name.toUpperCase(), `/go/guides/${name}/`))
 
   it('runs in the sidebar\'s order: a first page has no previous and a last page no next', () => {
-    expect(sequence(pages, '/go/latest/guides/a/')).toEqual({ next: { label: 'B', href: '/go/latest/guides/b/' } })
-    expect(sequence(pages, '/go/latest/guides/b/')).toEqual({ prev: { label: 'A', href: '/go/latest/guides/a/' }, next: { label: 'C', href: '/go/latest/guides/c/' } })
-    expect(sequence(pages, '/go/latest/guides/c/')).toEqual({ prev: { label: 'B', href: '/go/latest/guides/b/' } })
-    expect(sequence(pages, '/go/latest/guides/elsewhere/')).toEqual({})
+    expect(sequence(pages, '/go/guides/a/')).toEqual({ next: { label: 'B', href: '/go/guides/b/' } })
+    expect(sequence(pages, '/go/guides/b/')).toEqual({ prev: { label: 'A', href: '/go/guides/a/' }, next: { label: 'C', href: '/go/guides/c/' } })
+    expect(sequence(pages, '/go/guides/c/')).toEqual({ prev: { label: 'B', href: '/go/guides/b/' } })
+    expect(sequence(pages, '/go/guides/elsewhere/')).toEqual({})
   })
 
   it('walks a section\'s pages without its overview, through groups, once each', () => {
@@ -58,7 +58,7 @@ describe('the sequence', () => {
   })
 
   it('puts the previous page before the next in the block, as two cards', async () => {
-    const end = fixture('go', '/go/latest/guides/sending-keys/')
+    const end = fixture('go', '/go/guides/sending-keys/')
     expect(labels([end.prev!, end.next!])).toEqual(['Getting started', 'Capturing output'])
     const template = await loadAstroTemplate('components/docs/PageEnd.astro', { real: ['components/StatusBadge.astro', 'components/api/ApiBadge.astro'], modules: { '../../lib/api-labels': await import('../src/lib/api-labels'), '../../lib/api-glossary': { apiGlossary: () => ({ port: undefined }), apiGlossaryHref: () => undefined } } })
     const doc = parseHtml(await renderAstroTemplate(template, { props: { ...end } })).document
@@ -71,23 +71,23 @@ describe('the sequence', () => {
 
 describe('the way up', () => {
   it('names every level above a page, nearest first, with the sidebar head\'s targets', () => {
-    const end = fixture('go', '/go/latest/guides/sending-keys/')
+    const end = fixture('go', '/go/guides/sending-keys/')
     expect(end.up).toEqual([
-      { label: 'Guides', href: '/go/latest/guides/' },
-      { label: 'Core Library', href: '/go/latest/core/' },
-      { label: 'Go', href: '/go/latest/' },
+      { label: 'Guides', href: '/go/guides/' },
+      { label: 'Core Library', href: '/go/core/' },
+      { label: 'Go', href: '/go/' },
     ])
   })
 
   it('climbs from a section index, a product home and the port home to every language', () => {
-    expect(labels(fixture('go', '/go/latest/guides/').up)).toEqual(['Core Library', 'Go'])
-    expect(labels(fixture('go', '/go/latest/core/').up)).toEqual(['Go', 'All languages'])
-    expect(fixture('go', '/go/latest/').up).toEqual([{ label: 'All languages', href: '/' }])
+    expect(labels(fixture('go', '/go/guides/').up)).toEqual(['Core Library', 'Go'])
+    expect(labels(fixture('go', '/go/core/').up)).toEqual(['Go', 'All languages'])
+    expect(fixture('go', '/go/').up).toEqual([{ label: 'All languages', href: '/' }])
   })
 
   it('offers one next step, links to the other products without repeating maturity badges, and a list named "Up"', async () => {
     const template = await loadAstroTemplate('components/docs/PageEnd.astro', { real: ['components/StatusBadge.astro'] })
-    const doc = parseHtml(await renderAstroTemplate(template, { props: { ...fixture('go', '/go/latest/core/') } })).document
+    const doc = parseHtml(await renderAstroTemplate(template, { props: { ...fixture('go', '/go/core/') } })).document
     expect(doc.querySelector('ul[aria-label="Up"]')!.querySelectorAll('li a').length).toBe(2)
     expect(doc.querySelector('[data-page-end-prev]')).toBeNull()
     expect(doc.querySelector('[data-page-end-next] svg[aria-hidden]')).not.toBeNull()
@@ -100,36 +100,36 @@ describe('the way up', () => {
 
 describe('the other levels', () => {
   it('sends a product home on to its first page and lists the other products with their maturity', () => {
-    const end = fixture('go', '/go/latest/core/')
+    const end = fixture('go', '/go/core/')
     expect(end.prev).toBeUndefined()
-    expect(end.next).toEqual({ label: 'Getting started', href: '/go/latest/guides/getting-started/' })
+    expect(end.next).toEqual({ label: 'Getting started', href: '/go/guides/getting-started/' })
     const group = end.groups.find((entry) => entry.id === 'products')!
     expect(group.title).toBe('Also in Go')
     expect(group.items).toMatchObject([{ label: 'MCP', status: 'concept' }, { label: 'Workspace Manager', status: 'concept' }])
   })
 
   it('lists the other sections on a section index, and other languages on the port home', () => {
-    const sections = fixture('go', '/go/latest/guides/').groups.find((entry) => entry.id === 'sections')!
+    const sections = fixture('go', '/go/guides/').groups.find((entry) => entry.id === 'sections')!
     expect(sections.items.map((item) => item.label)).not.toContain('Guides')
     expect(sections.count).toBe(sections.items.length)
-    const home = fixture('go', '/go/latest/').groups.find((entry) => entry.id === 'languages')!
+    const home = fixture('go', '/go/').groups.find((entry) => entry.id === 'languages')!
     expect(home.items[0]!.href).toBe('/')
     expect(home.count).toBeGreaterThanOrEqual(21)
   })
 })
 
 describe('typed groups', () => {
-  const guide = '/go/latest/guides/capturing-output/'
+  const guide = '/go/guides/capturing-output/'
 
   it('lists the APIs the page names, the tmux commands they send and the tool that is the same operation', () => {
     const end = fixture('go', guide, others(7), 'Capturing output')
     const by = (id: string) => end.groups.find((group) => group.id === id)!
     expect(labels(by('apis').items)).toContain('tmux.Pane.Capture')
     expect(by('apis').count).toBe(4)
-    expect(by('apis').items.every((item) => item.href.startsWith('/go/latest/reference/'))).toBe(true)
+    expect(by('apis').items.every((item) => item.href.startsWith('/go/reference/'))).toBe(true)
     expect(labels(by('commands').items)).toContain('capture-pane')
     expect(by('commands').items[0]).toMatchObject({ kind: 'command', href: '/tmux/latest/manual/capture-pane/' })
-    expect(by('mcp').items).toContainEqual({ label: 'capture_pane', href: '/go/latest/mcp/tools/capture_pane/', kind: 'tool', code: true })
+    expect(by('mcp').items).toContainEqual({ label: 'capture_pane', href: '/go/mcp/tools/capture_pane/', kind: 'tool', code: true })
     // Each group says why its entries belong.
     for (const group of end.groups) expect(group.why, group.id).not.toBe('')
   })
@@ -144,9 +144,9 @@ describe('typed groups', () => {
     expect(GROUP_LIMIT).toBe(4)
     for (const group of fixture('go', guide, others(7)).groups) expect(group.items.length).toBeLessThanOrEqual(GROUP_LIMIT)
     // A page that names no API and has no equivalent elsewhere ends on the sequence and the ladder.
-    const bare = fixture('go', '/go/latest/guides/getting-started/', [])
+    const bare = fixture('go', '/go/guides/getting-started/', [])
     expect(bare.groups.map((group) => group.id)).not.toContain('languages')
-    expect(fixture('go', '/go/latest/guides/sending-keys/', []).groups.filter((group) => !group.items.length)).toEqual([])
+    expect(fixture('go', '/go/guides/sending-keys/', []).groups.filter((group) => !group.items.length)).toEqual([])
   })
 
   it('renders at most four entries however many a group holds', async () => {
@@ -158,7 +158,7 @@ describe('typed groups', () => {
 
   it('ends an MCP tool on the other servers that advertise it, and orders its sequence by the tool groups', async () => {
     const surfaces = await getDocumentationSurfaces('go', 'latest')
-    const path = '/go/latest/mcp/tools/capture_pane/'
+    const path = '/go/mcp/tools/capture_pane/'
     const selected = currentDocumentation(surfaces, path)
     const end = pageEnd({ port: 'go', version: 'latest', pathname: path, surfaces, selected, head: sidebarHead('go', 'latest', selected), title: 'capture_pane' })
     expect(labels(end.up)).toEqual(['Tools', 'MCP', 'Go'])
@@ -178,21 +178,21 @@ describe('the Needs note', () => {
   }
 
   it('names the package a page runs against with its maturity and links the product\'s installer', () => {
-    expect(at('go', '/go/latest/guides/sending-keys/')).toEqual({ text: 'Needs libtmux for Go', status: '0.x', href: '/go/latest/core/#install' })
-    expect(at('go', '/go/latest/mcp/guides/sending-keys/')).toEqual({ text: 'Needs the MCP server for Go', status: 'concept', href: '/go/latest/mcp/#install' })
+    expect(at('go', '/go/guides/sending-keys/')).toEqual({ text: 'Needs libtmux for Go', status: '0.x', href: '/go/core/#install' })
+    expect(at('go', '/go/mcp/guides/sending-keys/')).toEqual({ text: 'Needs the MCP server for Go', status: 'concept', href: '/go/mcp/#install' })
   })
 
   it('is absent from a section index, a reference, a concept and a home', () => {
     const surfaces = withLanguageHome('go', 'latest', buildDocumentationSurfaces('go', 'latest', menus('go')))
     const core = surfaces.find((surface) => surface.id === 'core')!
-    const section = (id: string) => ({ id, label: id, href: `/go/latest/${id}/`, items: [page('A page', `/go/latest/${id}/a-page/`)] })
+    const section = (id: string) => ({ id, label: id, href: `/go/${id}/`, items: [page('A page', `/go/${id}/a-page/`)] })
     // A page in each kind of section, and the section's own index: only a page that runs code carries the note.
-    expect(pageNeeds('go', core, section('guides'), '/go/latest/guides/a-page/')).toBeDefined()
-    expect(pageNeeds('go', core, section('guides'), '/go/latest/guides/')).toBeUndefined()
-    expect(pageNeeds('go', core, section('reference'), '/go/latest/reference/a-page/')).toBeUndefined()
-    expect(pageNeeds('go', core, section('concepts'), '/go/latest/concepts/a-page/')).toBeUndefined()
-    expect(pageNeeds('go', core, { id: 'home', label: 'Home', href: core.href, items: [] }, '/go/latest/core/')).toBeUndefined()
-    expect(at('go', '/go/latest/')).toBeUndefined()
+    expect(pageNeeds('go', core, section('guides'), '/go/guides/a-page/')).toBeDefined()
+    expect(pageNeeds('go', core, section('guides'), '/go/guides/')).toBeUndefined()
+    expect(pageNeeds('go', core, section('reference'), '/go/reference/a-page/')).toBeUndefined()
+    expect(pageNeeds('go', core, section('concepts'), '/go/concepts/a-page/')).toBeUndefined()
+    expect(pageNeeds('go', core, { id: 'home', label: 'Home', href: core.href, items: [] }, '/go/core/')).toBeUndefined()
+    expect(at('go', '/go/')).toBeUndefined()
   })
 })
 
@@ -212,9 +212,9 @@ describe('an API symbol page', () => {
       't.Pane': [['Capture', 't-pane-capture', 't.Pane.Capture', 'method']],
     },
   }
-  const base = '/en/go/latest/reference/'
+  const base = '/go/reference/'
   const crumbs = [
-    { name: 'Go', url: '/en/go/latest/' }, { name: 'Core Library', url: '/en/go/latest/core/' }, { name: 'API reference', url: base },
+    { name: 'Go', url: '/go/' }, { name: 'Core Library', url: '/go/core/' }, { name: 'API reference', url: base },
     { name: 'Queries' }, { name: 'Pane', url: `${base}t-pane/`, symbol: true }, { name: 'Capture', url: `${base}t-pane-capture/`, symbol: true },
   ]
   const at = (selected: string) => apiPageEnd({ inventory, selected, base, breadcrumbs: crumbs })
@@ -244,8 +244,8 @@ describe('an API symbol page', () => {
     expect(at('t.Pane.Capture').up).toEqual([
       { label: 'Pane', href: `${base}t-pane/`, code: true },
       { label: 'API reference', href: base },
-      { label: 'Core Library', href: '/en/go/latest/core/' },
-      { label: 'Go', href: '/en/go/latest/' },
+      { label: 'Core Library', href: '/go/core/' },
+      { label: 'Go', href: '/go/' },
     ])
     // The relationship collections stay above; the end adds only the sequence and the ladder.
     expect(at('t.Pane.Capture').groups).toEqual([])
@@ -260,7 +260,7 @@ describe('an API symbol page', () => {
     const win = new Window()
     ;(await import('./api-page-fixtures')).windows.push(win)
     win.document.body.innerHTML = withoutScope(await renderAstroTemplate(template, {
-      url: `https://libtmux.org/en/go/latest/reference/${owner.slug}/`, props: { model: go, owner },
+      url: `https://libtmux.org/go/reference/${owner.slug}/`, props: { model: go, owner },
     }))
     const end = win.document.querySelector('.api-reference-content nav[aria-label="Continue"]')!
     expect(end, 'the page ends on the block').not.toBeNull()
@@ -268,7 +268,7 @@ describe('an API symbol page', () => {
     const steps = [...end.querySelectorAll('.page-end__step')]
     expect(steps.map((step) => step.getAttribute('rel')).sort(), 'a method has neighbours in the tree on both sides').toEqual(['next', 'prev'])
     for (const step of steps) {
-      expect(step.getAttribute('href')).toMatch(/^(?:\/en)?\/go\/latest\/reference\/[^/]+\/$/)
+      expect(step.getAttribute('href')).toMatch(/^\/go\/reference\/[^/]+\/$/)
       expect(step.querySelector('strong code'), 'an identifier is set as code').not.toBeNull()
     }
     expect([...end.querySelectorAll('ul[aria-label="Up"] li a')].map((link) => link.textContent!.trim())).toEqual(['Pane', 'API reference', 'Core Library', 'Go'])

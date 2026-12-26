@@ -14,7 +14,7 @@ const write = (file, value) => writeFileSync(file, `${JSON.stringify(value, null
 const git = (root, ...args) => execFileSync('git', ['-C', root, ...args], { encoding: 'utf8' }).trim()
 
 function cleanInputs(inputs) {
-  assert(inputs.schema === 1 && inputs.port === 'rs' && inputs.locale === 'en' &&
+  assert(inputs.schema === 1 && inputs.port === 'rs' &&
     /^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(inputs.version) && !inputs.version.includes('..'), 'Rust render identity')
   assert(inputs.docs.repository === 'libtmux/docs' && inputs.docs.dirty === false &&
     /^[a-f0-9]{40}$/.test(inputs.docs.sha), 'clean pinned docs input')
@@ -60,7 +60,7 @@ export function compareRustRenders({ firstRoot, secondRoot, firstModel, secondMo
   const llms = ['llms.txt', 'llms-full.txt'].map(exported)
   for (const root of [firstRoot, secondRoot]) {
     const provenance = json(join(root, 'build-provenance.json'))
-    for (const key of ['schema', 'port', 'version', 'locale', 'docs', 'sources']) {
+    for (const key of ['schema', 'port', 'version', 'docs', 'sources']) {
       assert.deepEqual(provenance[key], inputs[key], `repeat captured ${key}`)
     }
   }
@@ -101,7 +101,7 @@ export function repeatNativeRustBuild({ docsRoot, sourceRoot, renderedRoot, inpu
       LIBTMUX_DOCS_CHECKOUT_RS: secondPort, PORT_CHECKOUT: secondPort,
       LIBTMUX_DOCS_INPUT_SNAPSHOT: resolve(inputSnapshot), CARGO_TARGET_DIR: join(secondPort, 'target'),
       LIBTMUX_DOCS_OUT_DIR: join(secondDocs, '_site'), LIBTMUX_DOCS_CACHE: join(secondDocs, '.build-cache') }
-    const command = ['./scripts/build-site.sh', '--ports', 'rs', '--versions', inputs.version, '--skip-refs', '--skip-pagefind']
+    const command = ['./scripts/build-site.sh', '--ports', 'rs', '--skip-refs', '--skip-pagefind']
     const setupCommand = ['pnpm', 'install', '--frozen-lockfile']
     const locks = [[docsRoot, secondDocs, 'pnpm-lock.yaml'], [docsRoot, secondDocs, 'package.json'],
       [sourceRoot, secondPort, 'Cargo.lock'], [sourceRoot, secondPort, 'rust-toolchain.toml']].map(([first, second, file]) => {
@@ -114,12 +114,12 @@ export function repeatNativeRustBuild({ docsRoot, sourceRoot, renderedRoot, inpu
     const firstModel = join(docsRoot, 'site/src/data/api/rs.json')
     const secondModel = join(secondDocs, 'site/src/data/api/rs.json')
     for (const [which, tree, model] of [['first', renderedRoot, firstModel],
-      ['second', join(secondDocs, '_site/en/rs', inputs.version), secondModel]]) {
+      ['second', join(secondDocs, '_site/rs'), secondModel]]) {
       write(join(output, `${which}-tree.json`), rustRenderFiles(tree))
       copyFileSync(model, join(output, `api-model.${which}.json`))
     }
     const compared = compareRustRenders({ firstRoot: renderedRoot,
-      secondRoot: join(secondDocs, '_site/en/rs', inputs.version), firstModel, secondModel, inputs })
+      secondRoot: join(secondDocs, '_site/rs'), firstModel, secondModel, inputs })
     copyFileSync(inputSnapshot, join(output, 'input-snapshot.json'))
     const tool = (program, args) => execFileSync(program, args, { cwd: sourceRoot, env, encoding: 'utf8' }).trim()
     const receipt = { ...compared.receipt, inputSnapshotSha256: hash(readFileSync(inputSnapshot)),

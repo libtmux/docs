@@ -20,22 +20,22 @@ import config from '../ec.config.mjs'
 import { loadAstroTemplate, renderAstroTemplate } from './astro-templates'
 
 it.each([
-  ['/en/powershell/latest/workspace/reference/libtmux-workspace/', 'cmdlet', '/en/powershell/latest/workspace/reference/glossary/#cmdlet'],
-  ['/pr-42/en/julia/latest/mcp/reference/libtmuxmcp-tools/', 'struct', '/pr-42/en/julia/latest/mcp/reference/glossary/#struct'],
-  ['/en/julia/latest/reference/libtmux-from_env/', 'struct', '/en/julia/latest/reference/glossary/#struct'],
+  ['/powershell/workspace/reference/libtmux-workspace/', 'cmdlet', '/powershell/workspace/reference/glossary/#cmdlet'],
+  ['/pr-42/julia/mcp/reference/libtmuxmcp-tools/', 'struct', '/pr-42/julia/mcp/reference/glossary/#struct'],
+  ['/julia/reference/libtmux-from_env/', 'struct', '/julia/reference/glossary/#struct'],
 ])('keeps native glossary terms in their existing reference context: %s', (context, term, expected) => {
   expect(apiGlossaryHref(term, context)).toBe(expected)
 })
 
 it('does not invent PowerShell glossary terms in a native Julia context', () => {
-  const context = '/en/julia/latest/reference/libtmux-from_env/'
+  const context = '/julia/reference/libtmux-from_env/'
   expect(apiGlossaryHref('cmdlet', context)).toBeUndefined()
-  expect(glossaryPreview('/en/julia/latest/reference/glossary/').terms!.cmdlet).toBeUndefined()
+  expect(glossaryPreview('/julia/reference/glossary/').terms!.cmdlet).toBeUndefined()
 })
 
 it('does not invent contextual glossaries for source projects or ordinary articles', () => {
-  expect(apiGlossaryHref('function', '/en/tmux/latest/reference/window/')).toBe(apiGlossaryHref('function'))
-  expect(apiGlossaryHref('function', '/en/julia/latest/guides/')).toBe(apiGlossaryHref('function'))
+  expect(apiGlossaryHref('function', '/tmux/latest/reference/window/')).toBe(apiGlossaryHref('function'))
+  expect(apiGlossaryHref('function', '/julia/guides/')).toBe(apiGlossaryHref('function'))
 })
 
 it('uses authored, native descriptions and signatures without reconstructing language syntax', () => {
@@ -45,14 +45,14 @@ it('uses authored, native descriptions and signatures without reconstructing lan
   expect(result.title).toBe('from_env')
   expect(result.description).toContain('without contacting tmux')
   expect(result.signature).toBe(symbol.signatures[0].raw)
-  expect(result.href).toMatch(/\/julia\/latest\/reference\/libtmux-from_env\/$/)
+  expect(result.href).toMatch(/\/julia\/reference\/libtmux-from_env\/$/)
   const ts = API_MODELS.ts
   const factory = ts.symbols.find((entry) => entry.name === 'createTmuxMcpServer')!
   expect(symbolPreview(ts, factory, 'latest').signature).toBeUndefined()
 })
 
 it('provides exact glossary terms with durable destinations', () => {
-  const href = '/en/powershell/latest/workspace/reference/glossary/'
+  const href = '/powershell/workspace/reference/glossary/'
   const preview = glossaryPreview(href)
   expect(preview.terms!.cmdlet.href).toBe(`${href}#cmdlet`)
   expect(preview.terms!.cmdlet.description.length).toBeGreaterThan(20)
@@ -104,8 +104,8 @@ it.each([
 
 it('only fetches same-origin supported reference URLs', () => {
   const origin = 'https://libtmux.org'
-  expect(linkPreviewTarget('/en/ts/latest/reference/server/#parameter', origin)?.endpoint).toBe('/en/ts/latest/reference/server.preview.json')
-  for (const url of ['https://elsewhere.test/reference/server/', '/en/guides/', '/en/ts/latest/reference/server/?q=1', 'javascript:alert(1)']) {
+  expect(linkPreviewTarget('/ts/reference/server/#parameter', origin)?.endpoint).toBe('/ts/reference/server.preview.json')
+  for (const url of ['https://elsewhere.test/reference/server/', '/guides/', '/ts/reference/server/?q=1', 'javascript:alert(1)']) {
     expect(linkPreviewTarget(url, origin)).toBeUndefined()
   }
 })
@@ -144,8 +144,8 @@ let cardHtml: Promise<string> | undefined
 beforeEach(async () => {
   // Rendered before the timers are faked, and once: the card that the layout writes, with every slot the painter fills.
   shell = await (cardHtml ??= loadAstroTemplate('components/LinkPreview.astro').then((template) => renderAstroTemplate(template, { props: { id: 'reference-link-preview' } })))
-  prefix = `/en/ts/latest/reference/preview-test-${++serial}`
-  win = new Window({ url: 'https://libtmux.org/en/ts/latest/guides/' })
+  prefix = `/ts/reference/preview-test-${++serial}`
+  win = new Window({ url: 'https://libtmux.org/ts/guides/' })
   for (const [name, value] of Object.entries({ window: win, document: win.document, location: win.location,
     Element: win.Element, Node: win.Node, HTMLElement: win.HTMLElement, innerHeight: 800 })) vi.stubGlobal(name, value)
   vi.useFakeTimers()
@@ -175,7 +175,7 @@ const escape = () => win.document.dispatchEvent(new win.KeyboardEvent('keydown',
 
 describe('preview lifecycle', () => {
   it('waits a second over a glossary link and 450 ms over any other', async () => {
-    win.document.body.insertAdjacentHTML('afterbegin', '<a id="g" href="/en/ts/latest/mcp/reference/glossary/">glossary</a>')
+    win.document.body.insertAdjacentHTML('afterbegin', '<a id="g" href="/ts/mcp/reference/glossary/">glossary</a>')
     hover('g'); await vi.advanceTimersByTimeAsync(999)
     expect(opened).toBe(false)
     expect(requests).not.toHaveBeenCalled()
@@ -252,7 +252,7 @@ describe('preview lifecycle', () => {
     })
 
     it('still waits a second for a glossary card while a card is open', async () => {
-      win.document.body.insertAdjacentHTML('afterbegin', '<a id="g" href="/en/ts/latest/mcp/reference/glossary/">glossary</a>')
+      win.document.body.insertAdjacentHTML('afterbegin', '<a id="g" href="/ts/mcp/reference/glossary/">glossary</a>')
       hover('a'); await settle()
       expect(opened).toBe(true)
       // The glossary payload may already be cached by an earlier case, so the card itself says when it opened.
@@ -264,7 +264,7 @@ describe('preview lifecycle', () => {
   })
 
   it('cancels a glossary card that is still waiting out its dwell when Escape is pressed', async () => {
-    win.document.body.insertAdjacentHTML('afterbegin', '<a id="g" href="/en/ts/latest/mcp/reference/glossary/">glossary</a>')
+    win.document.body.insertAdjacentHTML('afterbegin', '<a id="g" href="/ts/mcp/reference/glossary/">glossary</a>')
     hover('g'); await vi.advanceTimersByTimeAsync(500)
     escape()
     await vi.advanceTimersByTimeAsync(1000); await settle()
@@ -434,11 +434,11 @@ describe('preview lifecycle', () => {
   })
 
   it('opens a manual entry card with its own action and the entry anchor', async () => {
-    const href = '/en/tmux/latest/manual/full/#options-destroy-unattached'
+    const href = '/tmux/latest/manual/full/#options-destroy-unattached'
     link().setAttribute('href', href)
     requests.mockResolvedValueOnce(new Response(JSON.stringify(tmuxManualPreview('latest', 'full'))))
     hover(); await settle()
-    expect(requests).toHaveBeenCalledWith('/en/tmux/latest/manual/full.preview.json', expect.anything())
+    expect(requests).toHaveBeenCalledWith('/tmux/latest/manual/full.preview.json', expect.anything())
     const panel = win.document.getElementById('reference-link-preview')!
     expect(title()).toBe('destroy-unattached')
     expect(panel.querySelector('[data-preview-description]')!.textContent).toBe('If on, destroy the session after the last client has detached.')
@@ -464,14 +464,14 @@ describe('preview lifecycle', () => {
   it('marks eligible previews without eagerly fetching their contents', () => {
     expect(link().hasAttribute('data-link-preview')).toBe(true)
     expect(requests).not.toHaveBeenCalled()
-    win.document.body.insertAdjacentHTML('beforeend', '<a id="external" href="https://example.com/reference/type/">External</a><nav><a id="nav" href="/en/ts/latest/reference/type/">Navigation</a></nav><a id="skip" data-preview-skip href="/en/ts/latest/reference/type/">Skip</a>')
+    win.document.body.insertAdjacentHTML('beforeend', '<a id="external" href="https://example.com/reference/type/">External</a><nav><a id="nav" href="/ts/reference/type/">Navigation</a></nav><a id="skip" data-preview-skip href="/ts/reference/type/">Skip</a>')
     initLinkPreviews()
     for (const id of ['external', 'nav', 'skip']) expect(link(id).hasAttribute('data-link-preview')).toBe(false)
     expect(requests).not.toHaveBeenCalled()
   })
   it('keeps glossary destinations in documentation pickers as ordinary navigation', async () => {
     win.document.body.insertAdjacentHTML('beforeend', `<header><details data-doc-picker open>
-      <summary>Choose a port</summary><div><a id="picker" href="/en/julia/latest/mcp/reference/glossary/#attribute">Julia</a></div>
+      <summary>Choose a port</summary><div><a id="picker" href="/julia/mcp/reference/glossary/#attribute">Julia</a></div>
     </details></header>`)
     initLinkPreviews()
     expect(link('picker').hasAttribute('data-link-preview')).toBe(false)
@@ -534,10 +534,10 @@ describe('preview lifecycle', () => {
 
   it.each(['card', 'inline', 'kind', 'context'])('keeps %s links inside browse cards free of previews', async (id) => {
     win.document.body.insertAdjacentHTML('beforeend', `<div class="api-index-card">
-      <a id="card" class="api-index-card__link" href="/en/cxx/latest/mcp/resources/tmux-capabilities/">tmux-capabilities</a>
-      <a id="kind" class="api-badge" data-link-preview href="/en/cxx/latest/reference/glossary/#function">function</a>
-      <a id="context" class="api-badge" href="/en/cxx/latest/reference/glossary/#package">Package: tmux</a>
-      <p>The startup-frozen <a id="inline" href="/en/cxx/latest/reference/server/">server</a> capability manifest.</p>
+      <a id="card" class="api-index-card__link" href="/cxx/mcp/resources/tmux-capabilities/">tmux-capabilities</a>
+      <a id="kind" class="api-badge" data-link-preview href="/cxx/reference/glossary/#function">function</a>
+      <a id="context" class="api-badge" href="/cxx/reference/glossary/#package">Package: tmux</a>
+      <p>The startup-frozen <a id="inline" href="/cxx/reference/server/">server</a> capability manifest.</p>
     </div>`)
     initLinkPreviews()
     expect(link(id).hasAttribute('data-link-preview')).toBe(false)
@@ -598,14 +598,14 @@ describe('preview lifecycle', () => {
   it('keeps API clicks and modified glossary clicks as ordinary navigation', async () => {
     const click = new win.MouseEvent('click', { bubbles: true, cancelable: true })
     link().dispatchEvent(click); expect(click.defaultPrevented).toBe(false)
-    link().setAttribute('href', '/en/powershell/latest/workspace/reference/glossary/#cmdlet')
+    link().setAttribute('href', '/powershell/workspace/reference/glossary/#cmdlet')
     const modified = new win.MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true })
     link().dispatchEvent(modified); expect(modified.defaultPrevented).toBe(false)
     await settle(); expect(requests).not.toHaveBeenCalled()
   })
 
   it('opens a glossary definition on click and restores focus once on Escape', async () => {
-    const href = '/en/powershell/latest/workspace/reference/glossary/'
+    const href = '/powershell/workspace/reference/glossary/'
     requests.mockResolvedValueOnce(new Response(JSON.stringify(glossaryPreview(href))))
     link().setAttribute('href', `${href}#cmdlet`)
     let routerPrevented = false

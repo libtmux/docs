@@ -860,7 +860,7 @@ describe('the showcase component', () => {
     })
     const window = new Window()
     try {
-      window.document.body.innerHTML = await renderAstroTemplate(template, { url: 'https://libtmux.org/go/latest/', props: { port: 'go', links: [] } })
+      window.document.body.innerHTML = await renderAstroTemplate(template, { url: 'https://libtmux.org/go/', props: { port: 'go', links: [] } })
       const players = [...window.document.querySelectorAll('[data-core-player]')].map((player) => [player.getAttribute('data-core-player'), player.getAttribute('data-hang')])
       expect(players.map(([id]) => id).sort()).toEqual(['run-applications', 'typed-graph', 'watch'])
       // Only run-applications and watch put two steps on one line; typed-graph has none, and still moves in with them.
@@ -882,7 +882,7 @@ describe('the showcase component', () => {
     const render = async (port: string) => {
       const window = new Window()
       window.document.body.innerHTML = await renderAstroTemplate(template, {
-        url: `https://libtmux.org/${port}/latest/`,
+        url: `https://libtmux.org/${port}/`,
         props: { port, links: [{ href: '/x/core/', label: 'Core Library documentation →' }, { href: '/x/examples/', label: 'More examples →' }] },
       })
       return window.document as unknown as Document
@@ -903,7 +903,7 @@ describe('the showcase component', () => {
     for (const list of lists) {
       const hrefs = [...list.querySelectorAll('a')].map((a) => a.getAttribute('href'))
       expect(hrefs.length).toBeGreaterThan(1)
-      expect(hrefs.every((href) => href!.startsWith('/rs/latest/reference/')), list.getAttribute('data-apis-for')!).toBe(true)
+      expect(hrefs.every((href) => href!.startsWith('/rs/reference/')), list.getAttribute('data-apis-for')!).toBe(true)
     }
     expect(lists[0]!.textContent).toContain('Server::new_session')
     expect(lists[0]!.textContent).toMatch(/\+19 more/)
@@ -933,7 +933,7 @@ describe('the showcase component', () => {
     })
     for (const port of Object.keys(PORT_BY_SLUG)) {
       const window = new Window()
-      window.document.body.innerHTML = await renderAstroTemplate(template, { url: `https://libtmux.org/${port}/latest/`, props: { port } })
+      window.document.body.innerHTML = await renderAstroTemplate(template, { url: `https://libtmux.org/${port}/`, props: { port } })
       const doc = window.document as unknown as Document
       const panels = [...doc.querySelectorAll('[data-capability-panel]')].map((panel) => panel.getAttribute('data-capability-panel'))
       expect(new Set(panels).size, `${port} panels ${panels.join(', ')}`).toBe(panels.length)
@@ -956,7 +956,7 @@ describe('the showcase component', () => {
     })
     const render = async (port: string) => {
       const window = new Window()
-      window.document.body.innerHTML = await renderAstroTemplate(template, { url: `https://libtmux.org/${port}/latest/`, props: { port } })
+      window.document.body.innerHTML = await renderAstroTemplate(template, { url: `https://libtmux.org/${port}/`, props: { port } })
       return window.document as unknown as Document
     }
     const go = await render('go')

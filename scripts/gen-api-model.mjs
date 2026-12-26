@@ -14,7 +14,6 @@ import { dirname, isAbsolute, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { isDeepStrictEqual } from 'node:util'
 import { PORTS as PORT_DEFS } from '../site/src/lib/ports.ts'
-import { buildTarget, releaseRockForBuild } from '../site/src/lib/versions.ts'
 import { extractDoxygen } from '../packages/api-model/src/languages/doxygen.ts'
 import { extractLua } from '../packages/api-model/src/languages/lua.ts'
 import { extractPerlArtifact } from '../packages/api-model/src/languages/perl.ts'
@@ -45,6 +44,7 @@ import { attachCompleteSwiftExamples } from '../packages/api-model/src/languages
 import { mapLine, parseHunks } from '../packages/api-model/src/source-lines.ts'
 import { cargoFeatureNames } from './lib/cargo-features.mjs'
 import { committedBytes, resolveCheckout } from './lib/port-checkout.mjs'
+import { docsFile } from './publication-provenance.mjs'
 import { extractProject } from '../packages/api-model/src/project.ts'
 import { scopeProductSymbols } from '../packages/api-model/src/product-exports.ts'
 import { inheritProductFromOwners } from '../packages/api-model/src/products.ts'
@@ -746,21 +746,6 @@ for (const [port, cfg] of Object.entries(PORTS)) {
       const status = git(checkout, 'status', '--porcelain', '--untracked-files=normal')
       if (status === undefined) throw new Error(`gen-api-model: cannot inspect the Lua checkout at ${checkout}`)
       const localCheckout = status !== '' || revision !== head
-      const build = artifact.api_examples !== undefined && process.env.LIBTMUX_DOCS_PORT === port
-        ? buildTarget(process.env) : undefined
-      const releaseManifest = build && (build.kind === 'tag' || build.kind === 'alias')
-        ? git(checkout, 'show', `${head}:release.json`)
-        : undefined
-      // The public tag carries the package version even in older exporter artifacts.
-      const declaredRock = releaseManifest === undefined ? artifact.package?.version : JSON.parse(releaseManifest).version
-      const releaseRock = build && releaseRockForBuild(build, declaredRock)
-      if (releaseRock) {
-        const ref = `refs/tags/${releaseRock.tag}`
-        const commit = git(checkout, 'rev-parse', '--verify', `${ref}^{commit}`)
-        if (commit !== head) {
-          throw new Error(`gen-api-model: Lua checkout ${head} does not match ${ref} (${commit ?? 'missing tag'})`)
-        }
-      }
       const readSource = (path, commit = localCheckout ? undefined : head) => {
         if (commit !== undefined) return committedBytes(checkout, commit, path)
         try { return readFileSync(join(checkout, path)) } catch { return undefined }
@@ -785,7 +770,7 @@ for (const [port, cfg] of Object.entries(PORTS)) {
           return bytes && createHash('sha256').update(bytes).digest('hex')
         },
       } : undefined
-      model = extractLua(artifact, head, { releaseRock: releaseRock?.version, localCheckout, matchesExample, declarationSource })
+      model = extractLua(artifact, head, { localCheckout, matchesExample, declarationSource })
     } else if (port === 'ruby' && selectedSource) {
       const tags = git(checkout, 'tag', '--points-at', selectedSource)
       if (tags === undefined) throw new Error('gen-api-model: cannot read release tags from the selected Ruby checkout')
@@ -810,17 +795,14 @@ for (const [port, cfg] of Object.entries(PORTS)) {
       }
     }
     if (port === 'haskell') {
-      const verify = (root, sourceRevision, input) => {
-        const bytes = execFileSync('git', ['-C', root, 'show', `${sourceRevision}:${input.path}`], {
-          maxBuffer: 1 << 26, stdio: ['ignore', 'pipe', 'pipe'],
-        })
-        if (createHash('sha256').update(bytes).digest('hex') !== input.sha256) {
+      const verify = (bytes, input) => {
+        if (!bytes || createHash('sha256').update(bytes).digest('hex') !== input.sha256) {
           throw new Error(`Haskell native input differs from its committed source: ${input.path}`)
         }
       }
-      for (const input of model.nativeProvenance.files) verify(checkout, head, input)
+      for (const input of model.nativeProvenance.files) verify(committedBytes(checkout, head, input.path), input)
       const exporter = model.nativeProvenance.exporter
-      verify(repoRoot, exporter.revision, exporter)
+      verify(docsFile(repoRoot, exporter.revision, exporter.path), exporter)
       if (createHash('sha256').update(readFileSync(join(repoRoot, exporter.path))).digest('hex') !== exporter.sha256) {
         throw new Error('Haskell native artifact uses different exporter bytes')
       }

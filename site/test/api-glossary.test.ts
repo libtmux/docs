@@ -81,7 +81,7 @@ async function badgeComponent(name = 'ApiBadge') {
 
 describe('API glossary coverage', () => {
   it('defines Java annotation interfaces and elements in native previews and exports', async () => {
-    const path = '/en/java/latest/reference/glossary/'
+    const path = '/java/reference/glossary/'
     const annotation = NATIVE_API_GLOSSARIES.java.annotation
     expect(annotation).toBeDefined()
     expect(annotation.definition).toContain('@interface')
@@ -97,17 +97,17 @@ describe('API glossary coverage', () => {
       expect(apiGlossaryMarkdown('https://libtmux.org', context)).toContain(annotation.detail)
     }
     vi.stubEnv('LIBTMUX_DOCS_PORT', 'java')
-    const context = { site: new URL('https://libtmux.org'), url: new URL('https://libtmux.org/en/java/latest/reference/glossary.json') } as Parameters<typeof jsonRoute>[0]
+    const context = { site: new URL('https://libtmux.org'), url: new URL('https://libtmux.org/java/reference/glossary.json') } as Parameters<typeof jsonRoute>[0]
     const json = await (await jsonRoute(context)).json()
     const exported = json.groups.flatMap((group: { terms: { id: string }[] }) => group.terms).find((term: { id: string }) => term.id === 'annotation')
     expect(exported).toEqual({ id: 'annotation', ...annotation, url: `https://libtmux.org${path}#annotation` })
     expect(await (await markdownRoute(context)).text()).toContain(annotation.definition)
-    for (const port of ['scala', 'kotlin', 'csharp', 'ts']) expect(apiGlossaryHref('annotation', `/en/${port}/latest/reference/glossary/`)).toBeUndefined()
+    for (const port of ['scala', 'kotlin', 'csharp', 'ts']) expect(apiGlossaryHref('annotation', `/${port}/reference/glossary/`)).toBeUndefined()
     expect(apiGlossaryHref('Unknown', path)).toBeUndefined()
   })
 
   it('defines the Scala opaque modifier at both deliberate global and native anchors', () => {
-    const path = '/en/scala/latest/reference/glossary/'
+    const path = '/scala/reference/glossary/'
     expect(apiGlossaryHref('opaque', API_GLOSSARY_PATH)).toBe(`${API_GLOSSARY_PATH}#opaque`)
     expect(apiGlossaryHref('opaque', path)).toBe(`${path}#opaque`)
     const opaque = glossaryPreview(path).terms!.opaque
@@ -119,7 +119,7 @@ describe('API glossary coverage', () => {
   })
 
   it('explains Scala methods and extensions in the Scala preview', () => {
-    const preview = glossaryPreview('/en/scala/latest/reference/glossary/')
+    const preview = glossaryPreview('/scala/reference/glossary/')
     expect(preview.terms!.method.description).toContain('def')
     expect(preview.terms!.method.detail).toContain('extension')
     expect(JSON.stringify(preview)).not.toContain('Python')
@@ -129,14 +129,14 @@ describe('API glossary coverage', () => {
   it('exports a Scala glossary with native references and its own identity', async () => {
     vi.stubEnv('LIBTMUX_DOCS_PORT', 'scala')
     vi.stubEnv('LIBTMUX_DOCS_VERSION', 'latest')
-    const context = { site: new URL('https://libtmux.org'), url: new URL('https://libtmux.org/en/scala/latest/reference/glossary.json') } as Parameters<typeof jsonRoute>[0]
+    const context = { site: new URL('https://libtmux.org'), url: new URL('https://libtmux.org/scala/reference/glossary.json') } as Parameters<typeof jsonRoute>[0]
     const json = await (await jsonRoute(context)).json()
     const markdown = await (await markdownRoute(context)).text()
-    expect(json.url).toBe('https://libtmux.org/en/scala/latest/reference/glossary/')
+    expect(json.url).toBe('https://libtmux.org/scala/reference/glossary/')
     const method = json.groups.flatMap((group: { terms: { id: string }[] }) => group.terms).find((term: { id: string }) => term.id === 'method')
     expect(method.definition).toContain('def')
     expect(method.references.map((reference: { url: string }) => new URL(reference.url).hostname)).toEqual(['docs.scala-lang.org', 'docs.scala-lang.org'])
-    expect(markdown).toContain('Source: https://libtmux.org/en/scala/latest/reference/glossary/')
+    expect(markdown).toContain('Source: https://libtmux.org/scala/reference/glossary/')
     expect(markdown).not.toContain('Python')
     expect(markdown).not.toContain('Julia')
   })
@@ -166,7 +166,7 @@ describe('API glossary coverage', () => {
 
   it.each(Object.keys(NATIVE_API_GLOSSARIES))('covers every extracted %s badge with a native definition', (port) => {
     const model = JSON.parse(readFileSync(new URL(`../src/data/api/${port}.json`, import.meta.url), 'utf8'))
-    const path = `/preview-17/en/${port}/v9-proof/reference/glossary/`
+    const path = `/pr-17/${port}/reference/glossary/`
     const native = apiGlossary(path)
     expect(native.port).toBe(port)
     expect(native.path).toBe(path)
@@ -192,8 +192,8 @@ describe('API glossary coverage', () => {
         return model.symbols ? [model.port] : []
       })
     expect(Object.keys(NATIVE_API_GLOSSARIES).sort()).toEqual(ports.sort())
-    expect(apiGlossaryHref('cmdlet', '/en/julia/latest/reference/glossary/')).toBeUndefined()
-    expect(apiGlossaryHref('method', '/en/powershell/latest/reference/glossary/')).toBeUndefined()
+    expect(apiGlossaryHref('cmdlet', '/julia/reference/glossary/')).toBeUndefined()
+    expect(apiGlossaryHref('method', '/powershell/reference/glossary/')).toBeUndefined()
   })
 
   it('explains named Go string and function types represented by the struct badge', () => {
@@ -228,7 +228,7 @@ describe('API glossary coverage', () => {
     ['kotlin', 'async', 'suspend'], ['julia', 'function', 'generic function'],
     ['scala', 'method', 'declared with def'],
   ])('keeps the native meaning of %s %s in its preview and authored twins', (port, id, meaning) => {
-    const path = `/en/${port}/latest/reference/glossary/`
+    const path = `/${port}/reference/glossary/`
     expect(glossaryPreview(path).terms![id].description).toContain(meaning)
     expect(apiGlossaryMarkdown('https://libtmux.org', path)).toContain(meaning)
   })
@@ -253,7 +253,7 @@ describe('API glossary coverage', () => {
   it('keeps MCP annotation definitions and previews in the current port, version, and preview prefix', () => {
     const annotations = MCP_GLOSSARY_GROUPS.flatMap((group) => group.terms)
     expect(annotations.map((term) => term.id).sort()).toEqual(['destructiveHint', 'idempotentHint', 'openWorldHint', 'readOnlyHint', 'title'])
-    for (const base of ['/en/cxx/latest/', '/preview-17/en/rs/v0.46.2/', '/en/julia/latest/']) {
+    for (const base of ['/cxx/', '/preview-17/pr-rs-12/', '/julia/']) {
       const href = `${base}mcp/reference/glossary/`
       const preview = glossaryPreview(href)
       for (const term of annotations) {
@@ -265,16 +265,13 @@ describe('API glossary coverage', () => {
     }
   })
 
-  it('keeps native glossary links at the port English root across preview locales', async () => {
+  it('keeps native glossary links inside the preview', async () => {
     vi.stubEnv('LIBTMUX_DOCS_PORT', 'powershell')
-    vi.stubEnv('LIBTMUX_DOCS_ROOT', '/pr-138/ja')
-    vi.stubEnv('LIBTMUX_DOCS_PORT_ROOT', '/pr-138/ja')
-    vi.stubEnv('LIBTMUX_DOCS_LOCALE', 'ja')
-    vi.stubEnv('LIBTMUX_DOCS_LOCALES_ROOT', '/pr-138/')
+    vi.stubEnv('LIBTMUX_DOCS_ROOT', '/pr-138/')
     vi.resetModules()
     const glossary = await import('../src/lib/api-glossary')
-    expect(glossary.apiGlossaryHref('cmdlet')).toBe('/pr-138/en/powershell/latest/reference/glossary/#cmdlet')
-    expect(glossary.apiGlossaryHref('function')).toBe('/pr-138/en/powershell/latest/reference/glossary/#function')
+    expect(glossary.apiGlossaryHref('cmdlet')).toBe('/pr-138/powershell/reference/glossary/#cmdlet')
+    expect(glossary.apiGlossaryHref('function')).toBe('/pr-138/powershell/reference/glossary/#function')
   })
 
   it('exports the same terms, definitions, anchors, and references through Markdown and JSON', async () => {
@@ -306,7 +303,7 @@ describe('rendered API badges', () => {
     const win = new Window()
     windows.push(win)
     for (const product of ['', 'mcp/', 'workspace/']) {
-      const path = `/preview-17/en/scala/v9-proof/${product}reference/glossary/`
+      const path = `/pr-17/scala/${product}reference/glossary/`
       win.document.body.innerHTML = await container.renderToString(component, { props: { contextPath: path } })
       const section = win.document.querySelector('section[aria-labelledby="method"]')!
       expect(section.textContent).toContain('declared with def')
@@ -321,7 +318,7 @@ describe('rendered API badges', () => {
   it('links full labels to their meanings while keeping compact marks safe inside links', async () => {
     const component = await badgeComponent()
     const container = await experimental_AstroContainer.create()
-    const win = new Window({ url: 'https://libtmux.org/en/' })
+    const win = new Window({ url: 'https://libtmux.org/' })
     windows.push(win)
     for (const [label, variant, value, target] of [
       ['cmdlet', 'kind', 'function', 'cmdlet'],
@@ -342,11 +339,11 @@ describe('rendered API badges', () => {
       expect(link.classList.contains(`api-badge--${variant}-${value}`)).toBe(true)
     }
     const compact = await container.renderToString(component, { props: { label: 'class', variant: 'kind', value: 'class', compact: true } })
-    win.document.body.innerHTML = `<a href="/en/reference/symbol/">${compact} A type</a>`
+    win.document.body.innerHTML = `<a href="/reference/symbol/">${compact} A type</a>`
     expect(win.document.querySelectorAll('a')).toHaveLength(1)
     expect(win.document.querySelector('span.api-nav__kind')!.getAttribute('aria-hidden')).toBe('true')
     const command = await container.renderToString(component, { props: { label: 'cmdlet', variant: 'kind', value: 'cmdlet', compact: true } })
-    win.document.body.innerHTML = `<a href="/en/reference/command/">${command} A command</a>`
+    win.document.body.innerHTML = `<a href="/reference/command/">${command} A command</a>`
     expect(win.document.querySelector('span.api-nav__kind.api-badge--kind-function')?.textContent).toBe('f')
     expect(win.document.querySelector('span')?.getAttribute('title')).toBe('cmdlet')
     const unknown = await container.renderToString(component, { props: { label: 'future-kind', variant: 'kind', value: 'future-kind' } })
@@ -362,14 +359,14 @@ describe('rendered API badges', () => {
     const container = await experimental_AstroContainer.create()
     const win = new Window()
     windows.push(win)
-    const erlang = '/en/erlang/latest/reference/glossary/'
+    const erlang = '/erlang/reference/glossary/'
     win.document.body.innerHTML = await container.renderToString(glossary, { props: { contextPath: erlang } })
     for (const [id, word] of Object.entries(words)) {
       expect(win.document.querySelector(`h3#${id} code`)!.textContent, id).toBe(word)
       expect(apiGlossaryMarkdown('https://libtmux.org', erlang), id).toContain(`### ${word}\n`)
       expect(apiGlossaryHref(id, erlang), 'the anchor keeps its machine token').toBe(`${erlang}#${id}`)
     }
-    for (const [path, expected] of [['/en/erlang/latest/reference/server/', 'record'], ['/en/rs/latest/reference/server/', 'struct']]) {
+    for (const [path, expected] of [['/erlang/reference/server/', 'record'], ['/rs/reference/server/', 'struct']]) {
       win.document.body.innerHTML = await container.renderToString(badge, { request: new Request(`http://localhost:53971${path}`), props: { label: 'struct', variant: 'kind', value: 'struct' } })
       const link = win.document.querySelector('a.api-badge--kind')!
       expect(link.textContent, path).toContain(expected)
@@ -386,12 +383,12 @@ describe('rendered API badges', () => {
     const win = new Window()
     windows.push(win)
     win.document.body.innerHTML = await container.renderToString(await badgeComponent(), {
-      request: new Request('http://localhost:53971/en/rs/latest/reference/libtmux-tokio-server-set_hook/'),
+      request: new Request('http://localhost:53971/rs/reference/libtmux-tokio-server-set_hook/'),
       props: { label: 'async', variant: 'mod', value: 'async' },
     })
     const badge = win.document.querySelector('a.api-badge--mod-async')!
     expect(badge.textContent).toBe('async')
-    expect(badge.getAttribute('href')).toBe('/en/rs/latest/reference/glossary/#async')
+    expect(badge.getAttribute('href')).toBe('/rs/reference/glossary/#async')
     expect(badge.getAttribute('aria-label')).toContain('async definition')
   })
 })

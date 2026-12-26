@@ -56,7 +56,7 @@ describe('the rendered collections of a callable', () => {
     const win = new Window()
     windows.push(win)
     win.document.body.innerHTML = withoutScope(await container.renderToString(template as never, {
-      request: new Request('https://libtmux.org/en/go/latest/reference/tmux-pane-capture/'),
+      request: new Request('https://libtmux.org/go/reference/tmux-pane-capture/'),
       props: { owner, model, sections: apiRelationshipSections(model, owner), paths: [], hrefFor: (symbol: ApiSymbol) => `/${symbol.slug ?? symbol.name}/` },
     }))
     return win.document

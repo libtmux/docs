@@ -4,8 +4,6 @@ import { pageSlug, sourceUrl, symbolsForProduct } from '@libtmux/api-model/refer
 import { symbolMarkdownWithLayout } from '../../lib/symbol-markdown'
 import { productApiHref } from '../../lib/product-api'
 import { PORT_BY_SLUG, referenceUrl } from '../../lib/ports'
-import { DEFAULT_LOCALE } from '../../i18n/locales'
-import { buildLocale } from '../../i18n/resolve'
 import { buildTarget } from '../../lib/versions'
 
 /**
@@ -20,12 +18,8 @@ import { buildTarget } from '../../lib/versions'
  * the reference is not rendered inside the fourteen shell builds.
  */
 export async function getStaticPaths() {
-  // This port's shell, in the default locale only, matching the HTML route:
-  // the reference is not translated, so a twin under another locale would be
-  // the English body wearing that locale's prefix.
   const port = process.env.LIBTMUX_DOCS_PORT
   if (!port) return []
-  if (buildLocale() !== DEFAULT_LOCALE) return []
   const model = API_MODELS[port]
   if (!model) return []
   const productIds = new Set([

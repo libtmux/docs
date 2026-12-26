@@ -150,7 +150,7 @@ describe('the card in a browser', () => {
 
   it('shows the head of a very long declaration and keeps the card within its height', { timeout: 30_000 }, async () => {
     const lines = Array.from({ length: 400 }, (_, index) => `  KEYC_CASE_${index} = ${index},`)
-    const huge: LinkPreview = { schema: 1, title: 'enum', kind: 'enum', description: 'Key codes.', signature: `enum {\n${lines.join('\n')}\n}`, signatureLanguage: 'c', href: '/en/tmux/latest/reference/enum/' }
+    const huge: LinkPreview = { schema: 1, title: 'enum', kind: 'enum', description: 'Key codes.', signature: `enum {\n${lines.join('\n')}\n}`, signatureLanguage: 'c', href: '/tmux/latest/reference/enum/' }
     const target = await browser.newPage()
     try {
       await open(target, huge, 'light', 390)
@@ -239,7 +239,7 @@ const summaryGaps = (target: Page) => target.evaluate(() => {
 
 describe('the room around the summary', () => {
   const summary = 'Sends the keys to the pane and returns once tmux has accepted them, so a caller that needs the output waits for it separately.'
-  const declared: LinkPreview = { schema: 1, title: 'send_keys', kind: 'method', description: summary, signature: 'fn send_keys(&self, keys: &str)', href: '/en/x/' }
+  const declared: LinkPreview = { schema: 1, title: 'send_keys', kind: 'method', description: summary, signature: 'fn send_keys(&self, keys: &str)', href: '/x/' }
   const bare: LinkPreview = { ...declared, signature: undefined }
   // The padding the card had before: the summary sat close under a declaration and far above the footer.
   const unequal = '.reference-link-preview__prose { padding: .55rem .8rem .7rem; } .reference-link-preview__signature:not([hidden]) + .reference-link-preview__prose { padding-top: .1rem; }'
@@ -331,7 +331,7 @@ describe('a card with no summary', () => {
   it('keeps the context line of a card whose only text is that, without a gap above it', { timeout: 30_000 }, async () => {
     const target = await browser.newPage()
     try {
-      await open(target, { schema: 1, title: 'inherited', kind: 'method', description: '', detail: 'Inherited from Base.', href: '/en/x/' }, 'light')
+      await open(target, { schema: 1, title: 'inherited', kind: 'method', description: '', detail: 'Inherited from Base.', href: '/x/' }, 'light')
       const seen = await target.evaluate(() => {
         const prose = document.querySelector('.reference-link-preview__prose')!, detail = document.querySelector('[data-preview-detail]')!
         return { display: getComputedStyle(prose).display, inset: detail.getBoundingClientRect().top - prose.getBoundingClientRect().top }
@@ -344,7 +344,7 @@ describe('a card with no summary', () => {
 
 /** The page's own script over the card, on an origin that answers from this file. Only a browser returns focus from a popover. */
 describe('a card that a reader closes', () => {
-  const origin = 'https://docs.test', glossary = '/en/py/latest/reference/glossary/', name = '/en/py/latest/reference/server/'
+  const origin = 'https://docs.test', glossary = '/py/reference/glossary/', name = '/py/reference/server/'
   let script = ''
   beforeAll(async () => {
     const require = createRequire(realpathSync(new URL('../node_modules/astro/package.json', import.meta.url)))
@@ -368,7 +368,7 @@ describe('a card that a reader closes', () => {
         <span id="reference-link-preview" popover="auto" role="dialog" class="reference-link-preview not-prose">${cardHtml(previewCard(undefined, { id: 'reference-link-preview' }))}</span>
         <script type="module">import { initLinkPreviews } from '/card.js'; initLinkPreviews(); document.documentElement.dataset.ready = ''</script></body></html>` })
     })
-    await target.goto(`${origin}/en/py/latest/guides/`)
+    await target.goto(`${origin}/py/guides/`)
     await target.locator('html[data-ready]').waitFor()
     return target
   }

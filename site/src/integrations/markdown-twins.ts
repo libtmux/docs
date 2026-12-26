@@ -10,14 +10,13 @@ import { markdownDocument, markdownPath } from '../lib/markdown-twins.ts'
 import { MCP_REFERENCE, mcpReferenceRoutes, mcpObjectAt, MCP_SECTIONS } from '../lib/mcp-reference.ts'
 import { PORT_BY_SLUG } from '../lib/ports.ts'
 import { buildTarget } from '../lib/versions.ts'
-import { buildLocale, DEFAULT_LOCALE } from '../i18n/locales.ts'
 
 /**
  * Write the Markdown twin of every page that no route writes one for.
  *
  * Prose and API pages get theirs from routes that resolve their source:
  * `[...slug].md.ts` and `reference/[...slug].md.ts`. The rest (the landing
- * page, port homes, parity, the MCP pages, search, translations, 404) are
+ * page, port homes, parity, the MCP pages, search, 404) are
  * assembled from components and data with no Markdown to resolve, so for them
  * the rendered page is the resolved content, and this converts its main
  * element.
@@ -40,9 +39,9 @@ export function markdownTwins(): AstroIntegration {
         const missing: string[] = []
         let converted = 0
         // MCP exports write schema-preserving twins. Let the generic pass skip them.
-        if (buildLocale() === DEFAULT_LOCALE) {
-          const defaults = JSON.parse(process.env.LIBTMUX_DOCS_PORT_DEFAULTS || '{}')
-          writeMcpExports(out, base, mcpReferenceRoutes(process.env.LIBTMUX_DOCS_PORT, defaults, buildTarget(process.env).version))
+        // A port's MCP pages, and their exports, are its own build's.
+        if (process.env.LIBTMUX_DOCS_PORT) {
+          writeMcpExports(out, base, mcpReferenceRoutes(process.env.LIBTMUX_DOCS_PORT, buildTarget(process.env).version))
         }
         for (const page of (readdirSync(out, { recursive: true }) as string[]).filter((file) => file.endsWith('.html'))) {
           const html = readFileSync(join(out, page), 'utf8')

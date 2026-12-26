@@ -6,8 +6,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { dev } from 'astro'
 import { chromium, firefox, webkit } from 'playwright'
-import { API_MODEL_PORTS, PORTS, productAvailable, productChips, referenceSegment } from '../src/lib/ports.ts'
-import { buildTarget, defaultVersionFor } from '../src/lib/versions.ts'
+import { API_MODEL_PORTS, PORTS, productAvailable, productChips } from '../src/lib/ports.ts'
 import { checkClipboard, checkCompleteApiExamples } from './check-clipboard.mjs'
 import { checkApiAnchorArrival, checkApiExampleOwnership, checkApiNavigation, checkApiNavigationFail, checkApiStickyHeadings, checkApiStickyHeadingsFail, checkReferenceSidebarBounds, checkReferenceSidebarBoundsFail, checkDocumentationNavigation, checkMcpInstallRevisit, checkNavigation, checkPermalinkReveal, checkPermalinkRevealFail } from './check-navigation.mjs'
 import { checkReferencePreferences, checkGlobalHeader, checkHeaderLinksFail, checkHeaderLinksRender, checkHeaderLinksRenderFail } from './check-reference-preferences.mjs'
@@ -100,14 +99,10 @@ const workspacePortCount = PORTS.filter((port) => productAvailable(port, 'worksp
 
 Object.assign(process.env, {
   LIBTMUX_DOCS_SITE: 'https://libtmux.org',
-  LIBTMUX_DOCS_BASE: '/en/', LIBTMUX_DOCS_ROOT: '/en', LIBTMUX_DOCS_PORT_ROOT: '/en',
-  LIBTMUX_DOCS_LOCALES_ROOT: '', LIBTMUX_DOCS_LOCALE: 'en', LIBTMUX_DOCS_PORT: '',
-  LIBTMUX_DOCS_VERSION: 'latest', LIBTMUX_DOCS_PORT_DEFAULTS: '{"py":"v0.46.2"}',
+  LIBTMUX_DOCS_BASE: '/', LIBTMUX_DOCS_ROOT: '/',
+  LIBTMUX_DOCS_PORT: '',
+  LIBTMUX_DOCS_VERSION: 'latest',
 })
-// The one version of each port's reference this build serves: its own target, as the site's build target says it. A port's core
-// reference is a tree of its own, so a link to another version of it (the Python reference that the other ports link to at its
-// default version) names a tree this build does not contain. The routes below and the checks that ask what is served read it here.
-const MIRRORED_VERSION = buildTarget(process.env).version
 // Astro always writes root/.astro, so a separate cacheDir alone cannot isolate it.
 const source = fileURLToPath(new URL('../', import.meta.url))
 // Astro resolves external component styles against the nearest shared path.
@@ -157,7 +152,7 @@ const { page } = Astro.params
   <script is:inline set:html={\`(\${initializeWebAnalytics.toString()})(\${JSON.stringify(withRoot('/_shell/web-analytics.json'))});\`} />
 </head>
 <body><main><h1>{page} analytics article</h1><p><code>libtmux.Server()</code></p>
-  <a href="/en/analytics-router-probe/second/" id="analytics-next">Next article</a>
+  <a href="/analytics-router-probe/second/" id="analytics-next">Next article</a>
   <a href="https://example.com/">External link</a>
 </main></body></html>
 `)
@@ -234,12 +229,12 @@ for (const { port, symbol } of entries) {
 </DocsLayout>
 `)
 for (const { slug: port } of PORTS) {
-  const directory = join(root, `src/pages/${port}/${MIRRORED_VERSION}/reference`)
+  const directory = join(root, `src/pages/${port}/reference`)
   mkdirSync(directory, { recursive: true })
   writeFileSync(join(directory, '[...slug].astro'), `---
-import Reference from '../../../reference/[...slug].astro'
-import { API_MODELS } from '../../../../lib/api-models'
-import { coreApiSymbols } from '../../../../lib/product-api'
+import Reference from '../../reference/[...slug].astro'
+import { API_MODELS } from '../../../lib/api-models'
+import { coreApiSymbols } from '../../../lib/product-api'
 export function getStaticPaths() {
   const model = API_MODELS.${port}
   return [{ params: { slug: undefined }, props: { port: '${port}' } },
@@ -250,9 +245,9 @@ const { port, ownerId } = Astro.props
 <Reference port={port} ownerId={ownerId} />
 `)
   writeFileSync(join(directory, '[...slug].md.ts'), `
-import { API_MODELS } from '../../../../lib/api-models'
-import { coreApiSymbols } from '../../../../lib/product-api'
-export { GET } from '../../../reference/[...slug].md'
+import { API_MODELS } from '../../../lib/api-models'
+import { coreApiSymbols } from '../../../lib/product-api'
+export { GET } from '../../reference/[...slug].md'
 export function getStaticPaths() {
   const model = API_MODELS.${port}
   return coreApiSymbols(model).map((owner) => ({ params: { slug: owner.slug },
@@ -260,42 +255,54 @@ export function getStaticPaths() {
 }
 `)
   writeFileSync(join(directory, 'glossary.astro'), `---
-import ApiReference from '../../../../components/api/ApiReference.astro'
-import { API_MODELS } from '../../../../lib/api-models'
+import ApiReference from '../../../components/api/ApiReference.astro'
+import { API_MODELS } from '../../../lib/api-models'
 ---
 <ApiReference model={API_MODELS.${port}} glossary />
 `)
   for (const format of ['json', 'md']) writeFileSync(join(directory, `glossary.${format}.ts`), `
-export { GET } from '../../../reference/glossary.${format}'
+export { GET } from '../../reference/glossary.${format}'
 `)
   writeFileSync(join(directory, '[...slug].preview.json.ts'), `
-import { API_MODELS } from '../../../../lib/api-models'
-import { symbolPreview, glossaryPreview } from '../../../../lib/link-preview'
-import { PORT_BY_SLUG, referenceUrl } from '../../../../lib/ports'
-import { coreApiSymbols } from '../../../../lib/product-api'
-export { GET } from '../../../[...slug].preview.json'
+import { API_MODELS } from '../../../lib/api-models'
+import { symbolPreview, glossaryPreview } from '../../../lib/link-preview'
+import { PORT_BY_SLUG, referenceUrl } from '../../../lib/ports'
+import { coreApiSymbols } from '../../../lib/product-api'
+export { GET } from '../../[...slug].preview.json'
 export function getStaticPaths() {
   const model = API_MODELS.${port}
-  const glossary = referenceUrl(PORT_BY_SLUG.${port}, '${MIRRORED_VERSION}') + 'glossary/'
+  const glossary = referenceUrl(PORT_BY_SLUG.${port}, 'latest') + 'glossary/'
   return [{ params: { slug: 'glossary' }, props: { preview: glossaryPreview(glossary) } },
     ...coreApiSymbols(model).map((owner) => ({ params: { slug: owner.slug },
-      props: { preview: symbolPreview(model, owner, '${MIRRORED_VERSION}') } }))]
+      props: { preview: symbolPreview(model, owner, 'latest') } }))]
 }
 `)
   writeFileSync(join(directory, 'tree.json.ts'), `
-import { referenceTree } from '../../../../lib/api-tree'
+import { referenceTree } from '../../../lib/api-tree'
 export const GET = () => new Response(JSON.stringify(referenceTree('${port}')), {
   headers: { 'Content-Type': 'application/json' },
 })
 `)
-  writeFileSync(join(root, `src/pages/${port}/${MIRRORED_VERSION}/index.astro`), `---
-import Home from '../../index.astro'
+  // A port's own build writes these below its address. Here one server answers for every port, so a page's
+  // redirect, which is relative to the build's address, names the port first.
+  writeFileSync(join(root, `src/pages/${port}/[...slug].astro`), `---
+import Page, { pathsFor } from '../[...slug].astro'
+export const getStaticPaths = () => pathsFor('${port}')
+const { redirect } = Astro.props
+---
+<Page {...Astro.props} redirect={redirect === undefined ? undefined : ['${port}', redirect].filter(Boolean).join('/')} />
+`)
+  for (const format of ['json', 'md', 'preview.json']) writeFileSync(join(root, `src/pages/${port}/[...slug].${format}.ts`), `
+import { pathsFor } from '../[...slug].${format}'
+export { GET } from '../[...slug].${format}'
+export const getStaticPaths = () => pathsFor('${port}')
+`)
+  writeFileSync(join(root, `src/pages/${port}/index.astro`), `---
+import Home from '../index.astro'
 ---
 <Home port="${port}" />
 `)
 }
-/** What this build serves, for a check that asks whether a link's destination is in it. */
-const servedBuild = (base) => ({ root: new URL(base).pathname.replace(/\/$/, ''), ports: PORTS, version: MIRRORED_VERSION, segment: referenceSegment('core') })
 let server, browser
 const terminate = async () => {
   await browser?.close()
@@ -312,15 +319,8 @@ const startServer = () => dev({ root, cacheDir: join(mirror, 'cache'),
       return () => viteServer.middlewares.stack.unshift({ route: '', handle(request, response, next) {
         const url = request.url ?? '/'
         const path = url.split('?')[0]
-        const reference = path.match(/^\/en\/([^/]+)\/([^/]+)\/reference(?:\/|$)/)
-        if (reference && API_MODEL_PORTS.some((port) => port.slug === reference[1])
-          && reference[2] === defaultVersionFor(reference[1]) && reference[2] !== MIRRORED_VERSION) {
-          response.writeHead(302, { Location: url.replace(`/${reference[1]}/${reference[2]}/reference`, `/${reference[1]}/${MIRRORED_VERSION}/reference`) })
-          response.end()
-          return
-        }
         if (path !== '/' && path !== '/demo' && !path.startsWith('/demo/')) return next()
-        response.writeHead(302, { Location: `/en${url}` })
+        response.writeHead(302, { Location: url })
         response.end()
       } })
     } }] } : {}),
@@ -328,7 +328,7 @@ const startServer = () => dev({ root, cacheDir: join(mirror, 'cache'),
   server: { host: '127.0.0.1', port: requestedBrowserPort === undefined
     ? (serveOnly ? 53971 : 0) : Number(requestedBrowserPort) } })
 server = await startServer()
-const base = `http://127.0.0.1:${server.address.port}/en`
+const base = `http://127.0.0.1:${server.address.port}`
 if (serveOnly) {
   console.log(`Combined source preview: ${base}/`)
   await new Promise(() => {})
@@ -415,7 +415,7 @@ async function checkSignatureLayouts(browser, base) {
         `API signatures fit at ${width}px`)
     }
     console.log(`API signatures: ${signaturePorts.length} ports retain declarations without JavaScript at 1440/768/390px`)
-    await page.goto(`${base}/fsharp/latest/reference/libtmux-fsharp-server/`, { waitUntil: 'load' })
+    await page.goto(`${base}/fsharp/reference/libtmux-fsharp-server/`, { waitUntil: 'load' })
     const module = page.locator('dt[data-symbol-id="LibTmux.FSharp.Server"]')
     for (const colorScheme of apiSignaturesOnly ? ['light', 'dark'] : ['light']) {
       await page.emulateMedia({ colorScheme })
@@ -431,7 +431,7 @@ async function checkSignatureLayouts(browser, base) {
         assert(header.height < 50, `${colorScheme}/${width}px: short module header stays compact`)
       }
     }
-    await page.goto(`${base}/fsharp/latest/reference/libtmux-fsharp-server-tryfindclient/`, { waitUntil: 'load' })
+    await page.goto(`${base}/fsharp/reference/libtmux-fsharp-server-tryfindclient/`, { waitUntil: 'load' })
     const declaration = page.locator('dt[data-symbol-id="LibTmux.FSharp.Server.tryFindClient"]')
     for (const colorScheme of apiSignaturesOnly ? ['light', 'dark'] : ['light']) {
       await page.emulateMedia({ colorScheme })
@@ -461,7 +461,7 @@ async function checkSignatureLayouts(browser, base) {
     }
     assert.equal(await page.locator('.gp-sphinx-api-parameters a', { hasText: 'System.ArgumentException' })
       .getAttribute('href'), 'https://learn.microsoft.com/dotnet/api/system.argumentexception')
-    await page.goto(`${base}/kotlin/latest/reference/`, { waitUntil: 'load' })
+    await page.goto(`${base}/kotlin/reference/`, { waitUntil: 'load' })
     const helper = page.locator('.api-index-card[id="io.github.libtmux.kotlin.withServer"]')
     assert.equal(await helper.count(), 1, 'Kotlin withServer has one index card')
     assert.equal(await page.locator('.api-index-section .gp-sphinx-api-container').count(), 0,
@@ -510,7 +510,7 @@ async function checkKeywordHelp(browser, base) {
         await page.emulateMedia({ colorScheme })
         for (const width of fullMatrix ? [803, 390] : [390]) {
           await page.setViewportSize({ width, height: 900 })
-          await page.goto(`${base}/kotlin/latest/reference/io-github-libtmux-kotlin-withserver/`)
+          await page.goto(`${base}/kotlin/reference/io-github-libtmux-kotlin-withserver/`)
           await page.evaluate(() => document.fonts.ready)
           const trigger = page.locator('dt.api-native-header .api-keyword-trigger').first()
           const id = await trigger.getAttribute('popovertarget')
@@ -604,7 +604,7 @@ async function checkReferenceAndHeroes(browser, base) {
       'A visible summary retains its declaration body')
     assert.match(await page.locator('[data-body-case="description"] dl.py > dd').innerText(), /Retained declaration description/,
       'Other body content remains when the summary is suppressed')
-    await page.goto(`${base}/scala/latest/reference/io-github-libtmux-scaladsl-generated-panefields/`)
+    await page.goto(`${base}/scala/reference/io-github-libtmux-scaladsl-generated-panefields/`)
     assert.equal(await page.locator('.api-overview dl.py > dd').count(), 0,
       'PaneFields has a compact declaration without an empty body')
     assert.equal(await page.locator('.api-member-link').count(), 14, 'PaneFields keeps its members')
@@ -614,7 +614,7 @@ async function checkReferenceAndHeroes(browser, base) {
       'The external footer icon has no additional glyph')
     assert.match(await footerIcon.getAttribute('aria-description'), /^External site:/,
       'Icon links retain the external destination description')
-    await page.goto(`${base}/go/latest/reference/tmuxq-matching/`)
+    await page.goto(`${base}/go/reference/tmuxq-matching/`)
     const descriptionLink = page.getByRole('link', { name: 'Link to Description', exact: true })
     await descriptionLink.waitFor({ state: 'visible' })
     for (const width of [1035, 518, 390]) {
@@ -634,7 +634,7 @@ async function checkReferenceAndHeroes(browser, base) {
       'Section permalinks retain visible keyboard focus')
     await page.keyboard.press('Enter')
     assert.equal(new URL(page.url()).hash, '#tmuxq.Matching.description', 'The section permalink keeps its destination')
-    await page.goto(`${base}/scala/latest/reference/io-github-libtmux-scaladsl-window/`)
+    await page.goto(`${base}/scala/reference/io-github-libtmux-scaladsl-window/`)
     const controls = page.locator('dt.api-native-header .gp-sphinx-api-layout-right').first()
     await controls.waitFor({ state: 'visible' })
     const centers = await controls.evaluate((row) => [...row.children].filter((node) => node.checkVisibility()).map((node) => {
@@ -644,9 +644,9 @@ async function checkReferenceAndHeroes(browser, base) {
     assert(centers.length >= 2 && Math.max(...centers) - Math.min(...centers) <= 1,
       'Declaration toolbar controls align vertically within their row')
     await checkApiExampleOwnership(page, base, 'api-example-probe/')
-    for (const path of ['ts/latest/workspace/', 'ruby/latest/mcp/', 'cxx/latest/workspace/', 'cxx/latest/mcp/']) {
+    for (const path of ['ts/workspace/', 'ruby/mcp/', 'cxx/workspace/', 'cxx/mcp/']) {
       await page.goto(`${base}/${path}`, { waitUntil: 'load' })
-      const [slug, , product] = path.split('/')
+      const [slug, product] = path.split('/')
       const port = PORTS.find((entry) => entry.slug === slug)
       const hero = page.locator('.port-hero--product')
       assert.equal(await hero.count(), 1, `${path}: one product hero`)
@@ -688,7 +688,7 @@ async function checkReferenceAndHeroes(browser, base) {
       }
     }
     console.log('Heroes: one product mark and heading, workspace credit aligned with the introduction, header links follow the product')
-    await page.goto(`${base}/kotlin/latest/reference/io-github-libtmux-kotlin-server-livestate/`)
+    await page.goto(`${base}/kotlin/reference/io-github-libtmux-kotlin-server-livestate/`)
     for (const width of [1440, 768, 390]) {
       await page.setViewportSize({ width, height: 900 })
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
@@ -739,7 +739,7 @@ async function checkReferenceAndHeroes(browser, base) {
     'Every reference section link has exactly one target')
     await contents.getByRole('link', { name: 'Parameters', exact: true }).click()
     await page.waitForFunction(() => document.querySelector('.api-section-links a[aria-current="location"]')?.firstChild?.textContent === 'Parameters')
-    await page.goto(`${base}/kotlin/latest/reference/io-github-libtmux-kotlin-server/`)
+    await page.goto(`${base}/kotlin/reference/io-github-libtmux-kotlin-server/`)
     const memberNames = await page.locator('.api-member-link').allTextContents()
     assert.deepEqual(memberNames.slice(0, 3), ['sessions', 'windows', 'panes'])
     assert.equal(new Set(memberNames).size, memberNames.length, 'Grouped members appear once')
@@ -751,7 +751,7 @@ async function checkReferenceAndHeroes(browser, base) {
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `Reference columns fit at ${width}px`)
     }
     console.log('Reference contents: section targets, active links, related declarations and grouped member order pass')
-    await page.goto(`${base}/scala/latest/reference/io-github-libtmux-scaladsl-server-windows/`)
+    await page.goto(`${base}/scala/reference/io-github-libtmux-scaladsl-server-windows/`)
     const signature = page.locator('dt.api-native-header').first()
     const links = await checkNativeSignatureLinks(signature,
       JSON.parse(readFileSync(join(source, 'src/data/api/scala.json'), 'utf8')).symbols
@@ -772,7 +772,7 @@ async function checkReferenceAndHeroes(browser, base) {
         `Scala overloads fit at ${width}px`)
     }
     console.log('Scala overloads: local parameter targets, API links and available code width pass with aligned metadata')
-    await page.goto(`${base}/kotlin/latest/reference/io-github-libtmux-kotlin-server-session/`)
+    await page.goto(`${base}/kotlin/reference/io-github-libtmux-kotlin-server-session/`)
     const errors = page.locator('[id="io.github.libtmux.kotlin.Server.session.errors"] + dd')
     assert.match(await errors.innerText(), /NoMatch/)
     assert.match(await errors.innerText(), /MultipleMatches/)
@@ -780,7 +780,7 @@ async function checkReferenceAndHeroes(browser, base) {
     const fieldIds = await page.locator('.gp-sphinx-api-parameters [id]').evaluateAll((elements) => elements.map((element) => element.id))
     assert.equal(fieldIds.length, new Set(fieldIds).size, 'Overload parameters retain unique anchors')
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'Overload field labels fit on a phone')
-    await page.goto(`${base}/kotlin/latest/reference/io-github-libtmux-kotlin-options-get/`)
+    await page.goto(`${base}/kotlin/reference/io-github-libtmux-kotlin-options-get/`)
     assert(await page.locator('[id="io.github.libtmux.kotlin.Options.get.returns"] + dd').innerText(),
       'The earlier get overload retains its return documentation')
     console.log('Overload contracts: earlier errors and returns render with their owning calls and unique anchors')
@@ -790,7 +790,7 @@ async function checkReferenceAndHeroes(browser, base) {
       ['server-server-builder-dv7l', 'io.github.libtmux.Server.Builder', 'io.github.libtmux.Server.Builder | Java API reference'],
       ['server-server-sessions', 'io.github.libtmux.Server.sessions', 'io.github.libtmux.Server.sessions | Java API reference'],
     ]) {
-      await page.goto(`${base}/java/latest/reference/io-github-libtmux-${slug}/`)
+      await page.goto(`${base}/java/reference/io-github-libtmux-${slug}/`)
       assert.equal(await page.title(), title)
       assert.equal(await page.locator('.api-source-details dt', { hasText: /^Package$/ }).locator('xpath=following-sibling::dd[1]').innerText(), 'io.github.libtmux',
         'The source and package disclosure names the Java package')
@@ -811,7 +811,7 @@ async function checkReferenceAndHeroes(browser, base) {
         }
       }
     }
-    await page.goto(`${base}/java/latest/mcp/reference/io-github-libtmux-mcp-main-main/`)
+    await page.goto(`${base}/java/mcp/reference/io-github-libtmux-mcp-main-main/`)
     const productDeclaration = page.locator('dt[data-symbol-id="io.github.libtmux.mcp.Main.Main"]')
     assert.equal(await productDeclaration.getAttribute('id'), 'io.github.libtmux.mcp.Main.Main')
     for (const width of [1440, 390]) {
@@ -821,16 +821,16 @@ async function checkReferenceAndHeroes(browser, base) {
         `${width}px Java product declaration uses its source-qualified name`)
     }
     const manifest = await page.request.get(`${base}/docs.json`).then((response) => response.json())
-    const javaReference = manifest.pages.find((entry) => new URL(entry.url).pathname.endsWith('/java/latest/reference/'))
+    const javaReference = manifest.pages.find((entry) => new URL(entry.url).pathname.endsWith('/java/reference/'))
     assert.equal(javaReference.title, 'API reference')
     assert.deepEqual(javaReference.symbols.find((entry) => entry.id === 'io.github.libtmux.Server.Server'), {
       id: 'io.github.libtmux.Server.Server', name: 'Server', kind: 'class',
-      url: 'https://libtmux.org/en/java/latest/reference/io-github-libtmux-server-server/',
+      url: 'https://libtmux.org/java/reference/io-github-libtmux-server-server/',
       qualifiedName: 'io.github.libtmux.Server', namespace: 'io.github.libtmux',
     }, 'Java manifest records source identity alongside its stable declaration URL')
-    await page.goto(`${base}/kotlin/latest/reference/io-github-libtmux-kotlin-server/`)
+    await page.goto(`${base}/kotlin/reference/io-github-libtmux-kotlin-server/`)
     // The equivalent is a row of the In other ports table: the target's source name in code, led by its decorative kind badge.
-    const javaEquivalent = page.locator('section:has(> #api-other-ports) .api-eq-table .api-elsewhere-value a[href$="/java/latest/reference/io-github-libtmux-server-server/"]')
+    const javaEquivalent = page.locator('section:has(> #api-other-ports) .api-eq-table .api-elsewhere-value a[href$="/java/reference/io-github-libtmux-server-server/"]')
     const assertJavaEquivalent = async () => {
       assert.equal(await javaEquivalent.count(), 1, 'The In other ports table links the Java equivalent')
       assert.equal(await javaEquivalent.locator(':scope > code').count(), 1, 'The Java equivalent names its target in code')
@@ -858,16 +858,16 @@ try {
   // the running app. The outer loop still budgets this initial compilation.
   const firstPage = homeLauncherOnly || homeControlsOnly || playerRailOnly ? '/'
     : sidebarDemoOnly ? '/demo/sidebar/'
-    : guideRedirectOnly ? '/ruby/latest/guides/overview/'
-    : keywordHelpOnly ? '/kotlin/latest/reference/io-github-libtmux-kotlin-withserver/'
-    : apiStickyOnly || permalinkRevealOnly ? '/swift/latest/reference/server/'
-    : badgeCentringOnly ? '/py/v0.46.2/guides/attaching-to-tmux/'
-    : folderTabOnly ? '/go/latest/reference/tmux-pane-capture/'
-    : referencePreviewsOnly ? '/cxx/latest/reference/libtmux-server-panes/'
-    : productNoticeOnly ? '/ocaml/latest/workspace/'
-    : documentationNavigationOnly || headerMenuSectionsOnly || statusBadgesOnly ? '/py/latest/' : apiSignaturesOnly ? '/api-signature-probe/'
-    : apiNavigationOnly ? '/lua/latest/reference/libtmux-server/'
-    : typeParametersOnly ? '/ts/latest/reference/selection-selection-where/' : '/tmux/concepts/server-session-window-pane/'
+    : guideRedirectOnly ? '/ruby/guides/overview/'
+    : keywordHelpOnly ? '/kotlin/reference/io-github-libtmux-kotlin-withserver/'
+    : apiStickyOnly || permalinkRevealOnly ? '/swift/reference/server/'
+    : badgeCentringOnly ? '/py/guides/attaching-to-tmux/'
+    : folderTabOnly ? '/go/reference/tmux-pane-capture/'
+    : referencePreviewsOnly ? '/cxx/reference/libtmux-server-panes/'
+    : productNoticeOnly ? '/ocaml/workspace/'
+    : documentationNavigationOnly || headerMenuSectionsOnly || statusBadgesOnly ? '/py/' : apiSignaturesOnly ? '/api-signature-probe/'
+    : apiNavigationOnly ? '/lua/reference/libtmux-server/'
+    : typeParametersOnly ? '/ts/reference/selection-selection-where/' : '/tmux/concepts/server-session-window-pane/'
   const fullRun = ![homeLauncherOnly, homeControlsOnly, keywordHelpOnly, apiSignaturesOnly, referenceLayoutOnly, globalHeaderOnly, headerMenuSectionsOnly, statusBadgesOnly, productNoticeOnly, badgeCentringOnly, folderTabOnly, playerRailOnly, referencePreviewsOnly,
     referencePreferencesOnly, documentationNavigationOnly, guideRedirectOnly, sidebarDemoOnly, apiNavigationOnly, apiAnchorsOnly, typeParametersOnly, permalinkRevealOnly, requiredAppearanceOnly].some(Boolean)
   const selectedTaskNames = new Set(shardSpec
@@ -943,7 +943,7 @@ try {
   } else if (playerRailOnly) {
     await retryReload(() => checkPlayerRail(browser, base))
   } else if (referencePreviewsOnly) {
-    await retryReload(() => checkTmuxReferencePreviews(browser, base, { served: servedBuild(base) }))
+    await retryReload(() => checkTmuxReferencePreviews(browser, base))
     await checkTmuxReferencePreviewsFail(browser, base)
   } else if (referencePreferencesOnly) {
     await retryReload(() => checkReferencePreferences(browser, base))
@@ -1034,9 +1034,9 @@ try {
           const manifest = await page.request.get(`${base}/page-links.json`)
           assert(manifest.ok(), `Native navigation manifest: HTTP ${manifest.status()}`)
           assert.equal((await manifest.json()).schema, 1)
-          const paths = ['tmux/concepts/server-session-window-pane', 'tmux/examples/attach-and-send-keys', 'mcp/tools', 'ts/latest/workspace/reference/builder-applyworkspace',
-            'ts/latest/workspace/internals/guides', 'py/v0.46.2/workspace/guides',
-            'ts/latest/mcp/tools', 'csharp/latest/mcp/tools/capture_pane']
+          const paths = ['tmux/concepts/server-session-window-pane', 'tmux/examples/attach-and-send-keys', 'mcp/tools', 'ts/workspace/reference/builder-applyworkspace',
+            'ts/workspace/internals/guides', 'py/workspace/guides',
+            'ts/mcp/tools', 'csharp/mcp/tools/capture_pane']
           for (const path of paths) await retryReload(async () => {
             await page.setViewportSize({ width: 1440, height: 1000 })
             const response = await page.goto(`${base}/${path}/`, { waitUntil: 'load' })
@@ -1062,13 +1062,13 @@ try {
               })
               assert(geometry.above && geometry.contextAbove, `${path}: context controls precede the breadcrumb and heading`)
             }
-            const expected = isReference ? '/en/py/v0.46.2/workspace/reference/tmuxp-workspace-builder-classicworkspacebuilder-build/' : path.includes('workspace/') ? `/en/${path}/`
-              : path === 'csharp/latest/mcp/tools/capture_pane' ? '/en/py/v0.46.2/mcp/tools/capture_pane/' : `/en/py/v0.46.2/${path.replace(/^(?:ts\/latest\/|tmux\/)/, '')}/`
+            const expected = isReference ? '/py/workspace/reference/tmuxp-workspace-builder-classicworkspacebuilder-build/' : path.includes('workspace/') ? `/${path}/`
+              : path === 'csharp/mcp/tools/capture_pane' ? '/py/mcp/tools/capture_pane/' : `/py/${path.replace(/^(?:ts\/|tmux\/)/, '')}/`
             if (hasSwitcher) {
               assert.equal(await portLinks.first().getAttribute('href'), expected)
-              assert.equal(await switcher.locator('.tmux-area a').getAttribute('href'), '/en/tmux/')
+              assert.equal(await switcher.locator('.tmux-area a').getAttribute('href'), '/tmux/')
             }
-            if (path === 'py/v0.46.2/workspace/guides') {
+            if (path === 'py/workspace/guides') {
               // Native PowerShell and Julia articles live at workspace/source-guide,
               // not this guide index; product availability alone is not a counterpart.
               const guidePorts = ['py', 'ruby', 'ts', 'rs', 'go', 'java', 'csharp', 'cxx', 'swift']
@@ -1086,29 +1086,29 @@ try {
                 assert.equal(await row.getAttribute('aria-disabled'), null, `${port.name}: home exit remains available`)
                 const workspace = productAvailable(port, 'workspace')
                 assert.equal(await row.locator('[data-picker-home]').getAttribute('href'),
-                  `/en/${port.slug}/latest/${workspace ? 'workspace/' : ''}`)
+                  `/${port.slug}/${workspace ? 'workspace/' : ''}`)
                 assert.equal(await row.locator('[data-picker-home]').getAttribute('aria-label'),
                   `Go to ${port.name}${workspace ? ' Workspace Manager' : ''} home`)
               }
             }
-            if (path === 'ts/latest/workspace/internals/guides') {
+            if (path === 'ts/workspace/internals/guides') {
               const python = switcher.locator('.doc-picker-option--unmatched[data-port="py"]')
               assert.equal(await python.count(), 1, 'Python internals guide stays unmatched')
               assert.match(await python.textContent(), /No matching page/)
               assert.equal(await python.locator('a[data-port]').count(), 0)
               assert.equal(await python.getAttribute('aria-disabled'), null)
-              assert.equal(await python.locator('[data-picker-home]').getAttribute('href'), '/en/py/v0.46.2/workspace/')
+              assert.equal(await python.locator('[data-picker-home]').getAttribute('href'), '/py/workspace/')
               assert.equal(await python.locator('[data-picker-home]').getAttribute('aria-label'), 'Go to Python Workspace Manager home')
             }
-            if (path === 'csharp/latest/mcp/tools/capture_pane') {
+            if (path === 'csharp/mcp/tools/capture_pane') {
               const capturePorts = ['py', 'julia', 'ts', 'rs', 'go', 'java', 'csharp', 'cxx', 'swift']
               assert.deepEqual((await portLinks.evaluateAll((links) => links.map((link) => ({
                 port: link.dataset.port, href: link.getAttribute('href'),
               })))).sort((a, b) => a.port.localeCompare(b.port)),
               capturePorts.map((port) => ({
-                port, href: `/en/${port}/${port === 'py' ? 'v0.46.2' : 'latest'}/mcp/tools/capture_pane/`,
+                port, href: `/${port}/mcp/tools/capture_pane/`,
               })).sort((a, b) => a.port.localeCompare(b.port)))
-              assert.equal(await switcher.locator('a[aria-current="page"]').getAttribute('href'), `/en/${path}/`)
+              assert.equal(await switcher.locator('a[aria-current="page"]').getAttribute('href'), `/${path}/`)
             }
             if (isReference) {
               assert.equal(
@@ -1116,7 +1116,7 @@ try {
                 workspacePortCount,
                 'Workspace construction has an equivalent in every published workspace product',
               )
-              const target = await page.request.get(base.replace(/\/en$/, '') + expected)
+              const target = await page.request.get(base + expected)
               assert(target.ok(), `Equivalent target: HTTP ${target.status()}`)
             }
             for (const width of [1600, 1440, 1024, 832, 768, 390]) {
@@ -1176,9 +1176,9 @@ try {
             }
           }, page)
           for (const path of [
-            'py/latest/reference/libtmux-server',
-            'py/v0.46.2/workspace/reference/tmuxp-workspace-freezer-freeze',
-            'java/latest/workspace/reference/io-github-libtmux-workspace-workspacebuilder-workspacebuilder-build',
+            'py/reference/libtmux-server',
+            'py/workspace/reference/tmuxp-workspace-freezer-freeze',
+            'java/workspace/reference/io-github-libtmux-workspace-workspacebuilder-workspacebuilder-build',
           ]) await retryReload(async () => {
             const response = await page.goto(`${base}/${path}/`, { waitUntil: 'load' })
             assert(response?.ok(), `${path}: HTTP ${response?.status()}`)
@@ -1233,12 +1233,12 @@ try {
             notice: getComputedStyle(document.querySelector('.prerelease-notice')).backgroundColor,
           }))
           const pythonSurface = await darkSurface()
-          await page.goto(`${base}/cxx/latest/mcp/`, { waitUntil: 'load' })
+          await page.goto(`${base}/cxx/mcp/`, { waitUntil: 'load' })
           assert.deepEqual(await darkSurface(), pythonSurface, 'C++ keeps the shared neutral dark surfaces')
           for (const mode of ['light', 'dark']) {
             await page.locator(`.scheme-switch input[value="${mode}"]`).check({ force: true })
             let reference
-            for (const port of ['py/v0.46.2', 'swift/latest', 'go/latest', 'cxx/latest']) {
+            for (const port of ['py', 'swift', 'go', 'cxx']) {
               await page.goto(`${base}/${port}/workspace/`, { waitUntil: 'load' })
               const reading = await page.evaluate(() => {
                 const tokens = getComputedStyle(document.documentElement)
@@ -1324,7 +1324,7 @@ try {
             const override = colorScheme === 'dark' ? 'light' : 'dark'
             await noScript.evaluate((mode) => { document.documentElement.dataset.themeMode = mode }, override)
             await checkContrast(`${colorScheme} with ${override} override`)
-            await noScript.goto(`${base}/scala/latest/reference/io-github-libtmux-scaladsl-server-windows/`)
+            await noScript.goto(`${base}/scala/reference/io-github-libtmux-scaladsl-server-windows/`)
             await checkContrast(colorScheme, ['.api-native-signature .api-type-label', '.api-native-signature .api-punct'])
             await context.close()
           }
@@ -1345,7 +1345,7 @@ try {
         .then(() => retryReload(() => checkFolderTabPages(browser, base)))
         .then(() => retryReload(() => checkPlayerRail(browser, base)))
         .then(() => retryReload(() => checkBlockLinksUndecorated(browser, base))),
-      'previews-and-status': () => retryReload(() => checkTmuxReferencePreviews(browser, base, { served: servedBuild(base) }))
+      'previews-and-status': () => retryReload(() => checkTmuxReferencePreviews(browser, base))
         .then(() => checkTmuxReferencePreviewsFail(browser, base))
         .then(() => checkStatusBadges(browser, base))
         .then(() => checkStatusBadgesFail(browser, base))
