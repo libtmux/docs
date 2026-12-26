@@ -212,11 +212,11 @@ describe('links from the shared pages into published trees', () => {
 
 describe('the data a port publishes for the shared pages', () => {
   /** A checkout holding `data`, beside the script, which reads and writes the data next to it. */
-  function checkout(data: Record<string, object>) {
+  function checkout(data: Record<string, object | string>) {
     const path = temporary()
     write(path, 'scripts/port-data.mjs', readFileSync(join(root, 'scripts/port-data.mjs')))
     mkdirSync(join(path, 'site/src/data'), { recursive: true })
-    symlinkSync(join(root, 'site/src/lib'), join(path, 'site/src/lib'))
+    for (const code of ['lib', 'plugins']) symlinkSync(join(root, 'site/src', code), join(path, 'site/src', code))
     write(path, 'site/src/data/example-sources.json', {})
     write(path, 'site/src/data/landing-examples.json', { go: { mcp: { file: 'agent.go', lang: 'go', from: 'func Agent', to: '=}' }, workspace: { missing: 'none' } } })
     for (const [file, value] of Object.entries(data)) write(path, `site/src/data/${file}`, value)
@@ -224,7 +224,7 @@ describe('the data a port publishes for the shared pages', () => {
     return { path, run, data: (file: string) => JSON.parse(readFileSync(join(path, 'site/src/data', file), 'utf8')) }
   }
   const bundle = (value: object) => gzipSync(JSON.stringify({ schema: 1, port: 'go', files: {}, examples: {}, ...value }))
-  const unpack = (value: object, committed: Record<string, object> = {}) => {
+  const unpack = (value: object, committed: Record<string, object | string> = {}) => {
     const target = checkout(committed)
     write(target.path, 'published/go/port-data.json.gz', bundle(value))
     target.run('unpack', 'published/go/port-data.json.gz')
@@ -246,11 +246,16 @@ describe('the data a port publishes for the shared pages', () => {
   })
 
   it.each([
-    ['takes', 'which still holds the lines the landing page quotes', 'func Agent() {\n}\n', 'new'],
-    ['keeps the committed copy of', 'which no longer holds the lines the landing page quotes', 'func Agent(\n) {\n', 'old'],
-  ])('%s an example %s', (_, __, content, revision) => {
-    const { data } = unpack({ examples: { 'go/mcp:agent.go': { revision: 'new', content } } }, { 'example-sources.json': { 'go/mcp:agent.go': { revision: 'old', content: 'func Agent() {\n}\n' } } })
-    expect(data('example-sources.json')['go/mcp:agent.go'].revision).toBe(revision)
+    ['takes', 'still holds', 'go/mcp:agent.go', 'func Agent() {\n}\n', 'new'],
+    ['keeps the committed copy of', 'no longer holds', 'go/mcp:agent.go', 'func Agent(\n) {\n', 'old'],
+    ['takes', 'still holds', 'go:pane.go', 'output.WaitFor()\n', 'new'],
+    ['keeps the committed copy of', 'no longer holds', 'go:pane.go', 'output.Await()\n', 'old'],
+  ])('%s an example that %s the lines a page quotes: %s', (_, __, key, content, revision) => {
+    const { data } = unpack({ examples: { [key]: { revision: 'new', content } } }, {
+      'example-sources.json': { [key]: { revision: 'old', content: 'the committed copy' } },
+      '../content/docs/ports/go/examples/pane.md': '```go title="wait" file="pane.go" from="output.WaitFor"\n```\n',
+    })
+    expect(data('example-sources.json')[key].revision).toBe(revision)
   })
 
   it.each([

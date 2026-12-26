@@ -70,14 +70,17 @@ Publishing uploads `build-provenance.json` and `trees.json` after every other
 file. A run that starts during an upload therefore reads the previous record
 beside some newer files. The downloader checks each file against the record,
 waits up to six minutes for the two to agree, and then fails and names the
-file. The site keeps its last deploy. The next hourly run tries again, because
-`trees.json` still names the earlier build. If a port's upload stopped halfway,
-every run fails until that port publishes again.
+file. The site keeps its last deploy, and an hourly run tries again if a record
+or the docs commit differs from `trees.json`. If a port's upload stopped
+halfway, each run that builds fails until that port publishes again.
+
+The hourly run builds the shared pages only. If `build-tmux` or `publish-tmux`
+fails, re-run that job, or start `deploy-shell.yml` by hand.
 
 A port may be built from an older docs commit than the shared pages, because its
 workflow pins one. An example that port was built too early to publish keeps the
 copy committed here, at the revision it was read from. So does an example that
-no longer holds the lines a landing page quotes, with a warning in the log. A
+no longer holds the lines a page quotes, with a warning in the log. A
 link to a page the port does not have yet is a warning in the deploy log.
 
 A tree that has not been published yet is left out of the inventory and search,
@@ -366,7 +369,7 @@ Triggers and jobs:
 | Trigger | Jobs |
 |---|---|
 | push to `main`, or a `v*` tag | `registry` → `build` → `publish-root`, and `build-tmux` → `publish-tmux` beside them |
-| `schedule` (hourly) | `registry`; then `build` → `publish-root` when a package registry or a port moved |
+| `schedule` (hourly) | `registry`; then `build` → `publish-root` when a package registry, a port or this repository moved since the last deploy |
 | `workflow_dispatch` | the same jobs as a push |
 
 The two are separate because they change for different reasons and take

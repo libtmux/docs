@@ -12,8 +12,9 @@ name: deploy-shell
 #
 # A port release changes the install commands, and a port publication changes
 # what search finds, without changing this repository. So the deploy also runs
-# on a schedule and on demand. A scheduled run looks at the package registry
-# and at each port's published record first, and builds only when one moved.
+# on a schedule and on demand. A scheduled run looks at the package registry,
+# at each port's published record and at the docs commit the site shows first,
+# and builds only when one moved.
 
 on:
   push:
@@ -100,8 +101,8 @@ jobs:
           if-no-files-found: error
 
   build:
-    # A scheduled run rebuilds only when something it quotes moved; a push or
-    # a manual run always does.
+    # A scheduled run rebuilds only when something it quotes moved, or the
+    # site shows an earlier commit; a push or a manual run always does.
     if: |
       github.event_name != 'pull_request' &&
       (github.event_name != 'schedule' || needs.registry.outputs.changed == 'true')
