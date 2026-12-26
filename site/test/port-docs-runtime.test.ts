@@ -685,6 +685,7 @@ describe('Erlang documentation producer', () => {
   it.each([
     ['29.1.2', '3.28.0'],
     ['29.2', '3.28.1'],
+    ['29.2.1', '3.28.1'],
   ])('reads exact OTP %s and Rebar3 %s from the selected source', (otp, rebar) => {
     const result = toolchain(`erlang ${otp}\nrebar ${rebar}\n`)
     expect(result.status, result.stderr).toBe(0)
@@ -704,6 +705,7 @@ describe('Erlang documentation producer', () => {
     'erlang 29.3\nrebar 3.28.1\n',
     'erlang 29.1.2\nrebar 3.29.0\n',
     'erlang 29.2\nrebar 3.28.0\n',
+    'erlang 29.2.1\nrebar 3.28.0\n',
     'erlang 29.1.2\nrebar 3.28.1\n',
   ])('rejects absent, ambiguous, unsupported or mixed source pins: %s', (source) => {
     const result = toolchain(source)

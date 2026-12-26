@@ -18,6 +18,8 @@ const selected = process.env.LIBTMUX_DOCS_PORT === 'lean' && !!process.env.LIBTM
 const version = selected ? process.env.LIBTMUX_DOCS_VERSION! : 'latest'
 const read = (file: string) => readFileSync(join(ASSEMBLY_ROOT, 'en', 'lean', version, file), 'utf8')
 const base = `${PREVIEW_PREFIX}/en/lean/${version}/`
+// The port's guides cite the manual of the compiler it builds with.
+const lean = reference.nativeProvenance.exporter.compiler
 
 /** Read the value a reader copies. The code frame encodes LF as DEL. */
 function copied(file: string) {
@@ -156,9 +158,9 @@ describe.runIf(SITE_BUILT || (selected && !ASSEMBLY_RUNNING && process.env.LIBTM
       expect.soft(architecture.includes('/reference/tmux-control-block-ok/')).toBe(false)
       for (const guide of [architecture, cancel]) expect.soft(guide.includes('/reference/tmux-control-report')).toBe(false)
       // Main.lean belongs to the reader's Lake project. Tests/Main.lean runs the library suite.
-      expect.soft(install.includes('https://github.com/leanprover/lean4/blob/v4.37.0/src/lake/Lake/CLI/Init.lean#L50-L53')).toBe(true)
+      expect.soft(install.includes(`https://github.com/leanprover/lean4/blob/v${lean}/src/lake/Lake/CLI/Init.lean#L50-L53`)).toBe(true)
       expect.soft(install.includes('/Tests/Main.lean')).toBe(false)
-      const manual = 'https://lean-lang.org/doc/reference/4.37.0/Build-Tools-and-Distribution/'
+      const manual = `https://lean-lang.org/doc/reference/${lean}/Build-Tools-and-Distribution/`
       for (const [file, definition] of [
         ['lakefile.toml', 'Lake/#--tech-term-package-configuration'],
         ['lean-toolchain', 'Managing-Toolchains-with-Elan/#--tech-term-toolchain-file'],
@@ -176,7 +178,7 @@ describe.runIf(SITE_BUILT || (selected && !ASSEMBLY_RUNNING && process.env.LIBTM
     const owner = read(`reference/${theorem.slug}/index.html`)
     expect(owner.includes(`href="${base}guides/proofs/"`)).toBe(true)
     expect(guide.includes(`href="../../reference/${theorem.slug}/"`)).toBe(true)
-    const manual = 'https://lean-lang.org/doc/reference/4.37.0/'
+    const manual = `https://lean-lang.org/doc/reference/${lean}/`
     for (const page of ['The-Type-System/Propositions/#propext', 'Axioms/#standard-axioms', 'The-Type-System/Quotients/#Quot___sound']) {
       expect(guide.includes(`href="${manual}${page}"`), page).toBe(true)
     }

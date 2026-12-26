@@ -338,8 +338,13 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git -C docs-generator rev-parse HEAD)" = "$EXPORTER"
-          test "$(cat port/lean-toolchain)" = leanprover/lean4:v4.37.0
-          cmp port/lean-toolchain docs-generator/lean-toolchain
+          # The compilers lean.ts has reviewed. The exporter's own can be older than the library's.
+          for checkout in port docs-generator; do
+            case "$(cat "$checkout/lean-toolchain")" in
+              leanprover/lean4:v4.37.0 | leanprover/lean4:v4.37.1) ;;
+              *) echo "::error::Unreviewed Lean toolchain in $checkout" >&2; exit 1 ;;
+            esac
+          done
           {
             echo "LIBTMUX_DOCS_CHECKOUT_LEAN_EXPORTER=$GITHUB_WORKSPACE/docs-generator"
             echo "LIBTMUX_DOCS_LEAN_EXPORTER_SHA=$EXPORTER"
@@ -375,7 +380,11 @@ jobs:
         working-directory: docs-generator
         env:
           LIBTMUX_DOCS_SOURCE_SHA: ${{ steps.source.outputs.sha }}
-        run: lean --run scripts/Reference.lean "$GITHUB_WORKSPACE/port"
+        run: |
+          # elan would otherwise pick the exporter's compiler for the library.
+          ELAN_TOOLCHAIN=$(cat "$GITHUB_WORKSPACE/port/lean-toolchain")
+          export ELAN_TOOLCHAIN
+          lean --run scripts/Reference.lean "$GITHUB_WORKSPACE/port"
 
       - name: Resolve MCP availability from the port catalog
         id: mcp
@@ -437,7 +446,7 @@ jobs:
               if len(selected) != 1 or len(selected[0]) != 2 or not re.fullmatch(r'[0-9]+(\.[0-9]+){1,2}', selected[0][1]):
                   raise ValueError(f'Erlang documentation requires one exact {tool} version')
               versions[tool] = selected[0][1]
-          if (versions['erlang'], versions['rebar']) not in {('29.1.2', '3.28.0'), ('29.2', '3.28.1')}:
+          if (versions['erlang'], versions['rebar']) not in {('29.1.2', '3.28.0'), ('29.2', '3.28.1'), ('29.2.1', '3.28.1')}:
               raise ValueError(f"Unsupported Erlang documentation toolchain: OTP {versions['erlang']} with Rebar3 {versions['rebar']}")
           with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
               output.write(f"otp-version={versions['erlang']}\nrebar3-version={versions['rebar']}\n")

@@ -5,6 +5,7 @@ import { spawnSync } from 'node:child_process'
 import { gzipSync } from 'node:zlib'
 import { afterEach, describe, expect, it } from 'vitest'
 import lean from '../src/data/api/lean.json'
+import { reviewedCompilers } from '../../packages/api-model/src/languages/lean'
 import { LEAN_EXPORTER, LEAN_REVISION } from '../src/lib/lean-revisions'
 import { API_MODEL_PORTS, PORTS } from '../src/lib/ports'
 import { CLOUDFRONT_LIMIT, excluded, expectLargeJsonGzipped, recordedCommands, recordingAws, writeSized } from './aws-uploads'
@@ -504,6 +505,27 @@ describe('port publisher contract', () => {
       expect(acceptsLean(step, other, other), other).toBe(false)
       expect(acceptsLean(step, reviewedLean, other), `exporter on ${other}`).toBe(false)
     }
+  })
+
+  it('starts the Lean port build on every reviewed compiler, though the exporter names an older one', () => {
+    for (const version of reviewedCompilers.keys()) {
+      expect(acceptsLean(leanPortStep, `leanprover/lean4:v${version}`, reviewedLean), version).toBe(true)
+    }
+  })
+
+  it('exports the Lean API with the library\'s compiler, not the exporter\'s', () => {
+    const builder = readFileSync(new URL('../../.github/workflows/port-docs.yml', import.meta.url), 'utf8')
+    const directory = mkdtempSync(join(tmpdir(), 'libtmux-lean-export-'))
+    try {
+      mkdirSync(join(directory, 'port'))
+      writeFileSync(join(directory, 'port/lean-toolchain'), 'leanprover/lean4:v4.99.0\n')
+      const result = spawnSync('bash', ['-e', '-c', `lean() { printf '%s\\n' "$ELAN_TOOLCHAIN" "$@"; }\n${stepBody(builder, 'Extract public Lean declarations and check the guides')}`], {
+        cwd: directory, encoding: 'utf8', timeout: 5000, env: { PATH: process.env.PATH, GITHUB_WORKSPACE: directory },
+      })
+      expect(result.stdout.trim().split('\n'), result.stderr).toEqual([
+        'leanprover/lean4:v4.99.0', '--run', 'scripts/Reference.lean', join(directory, 'port'),
+      ])
+    } finally { rmSync(directory, { recursive: true, force: true }) }
   })
 
   it('starts the Lean port build only with the reviewed exporter, whatever its toolchain', () => {
