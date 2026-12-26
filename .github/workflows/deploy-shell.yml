@@ -77,7 +77,9 @@ jobs:
           fi
           printf '### Package registry\n\n%s\n' "$summary" >> "$GITHUB_STEP_SUMMARY"
 
-      # The last deploy left the record of the trees it was built with.
+      # The last deploy left the record of the trees and the docs commit it was
+      # built with. A push whose deploy failed left the old one, so the next
+      # scheduled run tries that commit again.
       - id: ports
         run: |
           set -euo pipefail
@@ -88,7 +90,7 @@ jobs:
           else
             echo "changed=true" >> "$GITHUB_OUTPUT"
             jq -rn --slurpfile old deployed.json --slurpfile new published/trees.json \
-              '"### Published since the last deploy\n", ($new[0] | to_entries[] | select($old[0][.key] != .value) | "- \(.key)")' >> "$GITHUB_STEP_SUMMARY"
+              '"### New since the last deploy\n", (if $old[0].docs != $new[0].docs then "- docs" else empty end), ($new[0].trees | to_entries[] | select($old[0].trees[.key] != .value) | "- \(.key)")' >> "$GITHUB_STEP_SUMMARY"
           fi
 
       - uses: actions/upload-artifact@v7
@@ -263,8 +265,8 @@ jobs:
             --cache-control 'public, max-age=60, s-maxage=60' \
             --only-show-errors
 
-      # Only the two entry points, and only because they are the pages a
-      # person checks first after a deploy. Everything else is written with
+      # Only the home page, and only because it is the page a person checks
+      # first after a deploy. Everything else is written with
       # `s-maxage=300`, so the edge refreshes it within five minutes on its
       # own — an invalidation there buys five minutes and nothing else.
       #

@@ -166,7 +166,8 @@ export function run() {
   const offline = new Set()
   const published = Boolean(process.env.LIBTMUX_DOCS_PUBLISHED)
   const locate = (owner, product) => {
-    const checkout = checkoutFor(owner, product)
+    // What a port published is read as published; a checkout here may be older than it.
+    const checkout = published ? undefined : checkoutFor(owner, product)
     if (!checkout || !existsSync(join(checkout, '.git'))) offline.add(product ? `${owner}/${product}` : owner)
     return { ...sourceOf(owner, product, join(root, `site/src/data/api/${owner}.json`)), checkout }
   }

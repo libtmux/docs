@@ -13,7 +13,7 @@ const read = (file) => JSON.parse(readFileSync(file, 'utf8'))
 const manifest = read(root)
 const ports = readdirSync(trees).filter((port) => existsSync(join(trees, port, 'docs.json')))
 const origin = new URL(manifest.pages[0].url).origin
-const within = (port, url) => url.startsWith(`${origin}/${port}/`)
+const within = (port, url) => new URL(url).href.startsWith(`${origin}/${port}/`)
 const own = manifest.pages.filter(({ url }) => !ports.some((port) => within(port, url)))
 const pages = [...own, ...ports.flatMap((port) => read(join(trees, port, 'docs.json')).pages.filter(({ url }) => within(port, url)))]
 writeFileSync(root, `${JSON.stringify({ ...manifest, pages }, null, 2)}\n`)

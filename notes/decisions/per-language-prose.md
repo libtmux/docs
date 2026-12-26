@@ -1,5 +1,10 @@
 # One prose source, rendered per language
 
+**Superseded 2026-12-25.** The site has one tree per port and one language, so
+the addresses below lost their locale and version
+([libtmux/docs#559](https://github.com/libtmux/docs/issues/559)). What follows
+is the history.
+
 Decided 2026-09-02, implemented the same day.
 
 ## The problem

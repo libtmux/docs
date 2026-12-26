@@ -60,21 +60,25 @@ Each tmux version, such as `/tmux/3.7c/`, is a published tree too. It carries
 `search.ndjson.gz`, because search covers the latest release alone.
 
 `scripts/fetch-published.mjs` downloads them, and `trees.json` at the site root
-records which build of each tree the shared pages were made from. The hourly
-`deploy-shell.yml` run compares that file with the live records and builds only
-when a tree or a package registry moved. A port's new pages are readable as soon
-as the port publishes; search and the shared pages follow within the hour.
+records which build of each tree, and which docs commit, the shared pages were
+made from. The hourly `deploy-shell.yml` run compares that file with the live
+records and its own commit, and builds only when one of them or a package
+registry moved. A port's new pages are readable as soon as the port publishes;
+search and the shared pages follow within the hour.
 
 Publishing uploads `build-provenance.json` and `trees.json` after every other
 file. A run that starts during an upload therefore reads the previous record
 beside some newer files. The downloader checks each file against the record,
 waits up to six minutes for the two to agree, and then fails and names the
-file. The site keeps its last deploy, and the next hourly run tries again.
+file. The site keeps its last deploy. The next hourly run tries again, because
+`trees.json` still names the earlier build. If a port's upload stopped halfway,
+every run fails until that port publishes again.
 
 A port may be built from an older docs commit than the shared pages, because its
 workflow pins one. An example that port was built too early to publish keeps the
-copy committed here, at the revision it was read from. A link to a page the port
-does not have yet is a warning in the deploy log.
+copy committed here, at the revision it was read from. So does an example that
+no longer holds the lines a landing page quotes, with a warning in the log. A
+link to a page the port does not have yet is a warning in the deploy log.
 
 A tree that has not been published yet is left out of the inventory and search,
 and the log names it. Trees can therefore be published in any order, and the

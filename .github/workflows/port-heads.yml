@@ -221,11 +221,12 @@ jobs:
           set -euo pipefail
           artifacts="repos/$GITHUB_REPOSITORY/actions"
           gh api --paginate "$artifacts/runs/$GITHUB_RUN_ID/artifacts" \
-            --jq '.artifacts[] | "\(.id) \(.name)"' > artifacts.txt
+            --jq '.artifacts[] | "\(.id) \(.name)"' | sort -n > artifacts.txt
+          mkdir -p "$RUNNER_TEMP/trees"
           while read -r id name; do
             [[ "$name" =~ ^docs-([a-z]+)-latest$ ]] || continue
             gh api "$artifacts/artifacts/$id/zip" > tree.zip
-            unzip -q tree.zip build-provenance.json port-data.json.gz docs.json targets.json search.ndjson.gz \
+            unzip -qo tree.zip build-provenance.json port-data.json.gz docs.json targets.json search.ndjson.gz \
               -d "$RUNNER_TEMP/trees/${BASH_REMATCH[1]}"
           done < artifacts.txt
           rm tree.zip

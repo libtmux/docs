@@ -6,11 +6,13 @@
  *
  * Every port, and every tmux version, publishes its own tree. The shared pages quote the ports, link into them, and hold the search
  * index and address catalogs over all of them. The files here answer for a tree without its pages. OUT/trees.json names
- * the build of each one, so a scheduled run can tell whether any moved; `--records` fetches only what that takes.
+ * the build of each one and this docs commit, so a scheduled run can tell whether the site shows both; `--records`
+ * fetches only what that takes.
  *
  * A tree uploads its record last, so during an upload the record can name other bytes than the site holds. Each file is
  * checked against the record, and a tree in that state is read again until the two agree.
  */
+import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -70,7 +72,8 @@ async function main([out, flag]) {
     for (const [name, bytes] of files) writeFileSync(join(out, tree, name), bytes)
   }))
   mkdirSync(out, { recursive: true })
-  writeFileSync(join(out, 'trees.json'), `${JSON.stringify(Object.fromEntries(Object.entries(trees).sort()), null, 2)}\n`)
+  const docs = execFileSync('git', ['-C', import.meta.dirname, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
+  writeFileSync(join(out, 'trees.json'), `${JSON.stringify({ docs, trees: Object.fromEntries(Object.entries(trees).sort()) }, null, 2)}\n`)
   console.log(`${Object.keys(trees).length} published trees${absent.length ? `; not published: ${absent.sort().join(', ')}` : ''}`)
 }
 

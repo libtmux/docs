@@ -115,15 +115,13 @@ Focused contract tests remain in the ordinary unit suites.
 
 ## Publication order
 
-Root publication merges the successfully published port manifests before
-composing its aggregate. `compose-published-inventory.mjs` uses the local
-catalog for a shell-owned default tree. For independently published trees or
-versions absent from the shell artifact, it reads the selected version's
-published catalog from the bucket. The aggregate records each catalog's hash.
-This prevents a locally built `latest` tree from replacing the inventory of
-a published release-tag default.
+`fetch-published.mjs` copies each published tree's `targets.json` from the
+site. `compose-published-inventory.mjs` merges those catalogs into the shared
+inventory and records each one's hash. It never derives a port's
+destinations from the model in this repository, because the published pages
+can come from a newer source.
 
-Publish updated port artifacts, including their root `objects.inv` and
-`targets.json`, before the first root publication. A missing catalog fails
-composition before the footer or aggregate is uploaded. The root publisher
-does not manufacture another version's destinations from the current model.
+Publish a port before the shared pages that should list it. A tree without a
+catalog is left out: the composer names it in the root `targets.json` and
+drops its `/reference/<port>/objects.inv`. A catalog whose addresses fall
+outside its own tree fails the composition.

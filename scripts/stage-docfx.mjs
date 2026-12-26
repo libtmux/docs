@@ -175,10 +175,10 @@ for (const file of files) {
 //
 // Links here are `./name/`, not `../name/` as on every other page, and the
 // asymmetry is real rather than an oversight. A type page renders at
-// /<port>/<version>/api/<uid>/ and reaches a sibling by going up one; the
-// index renders at /<port>/<version>/api/ and is already in the directory its
+// /<port>/api/<uid>/ and reaches a sibling by going up one; the
+// index renders at /<port>/api/ and is already in the directory its
 // siblings live in. Using `../` here sent all 215 links to
-// /<port>/<version>/<uid>/, which does not exist.
+// /<port>/<uid>/, which does not exist.
 // ---------------------------------------------------------------------------
 const namespaces = pages.filter((p) => p.kind === 'Namespace').map((p) => p.uid).sort()
 const KIND_ORDER = ['Interface', 'Class', 'Struct', 'Enum', 'Delegate']

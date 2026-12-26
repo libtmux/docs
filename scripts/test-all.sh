@@ -347,7 +347,7 @@ fi
 # This used to run a single `astro build` into a scratch directory, which
 # produces the root site and nothing else. Eleven of the output suites assert
 # on what the *assembly* produces — `sitemap-index.xml`, each port's shell,
-# every version the manifest advertises — so they failed, reporting a scratch
+# every tmux version's tree — so they failed, reporting a scratch
 # directory's absences as defects. A command whose failures are its own
 # artifacts is worse than no command: it trains you to read red as noise.
 #

@@ -5,7 +5,7 @@
  * Usage: node scripts/index-search.mjs --out DIR [--site DIR] --trees DIR     (DIR/<tree>/search.ndjson.gz)
  */
 import { createReadStream, existsSync, readdirSync } from 'node:fs'
-import { join } from 'node:path'
+import { join, posix } from 'node:path'
 import { createInterface } from 'node:readline'
 import { parseArgs } from 'node:util'
 import { createGunzip } from 'node:zlib'
@@ -26,7 +26,7 @@ for (const tree of readdirSync(trees, { recursive: true }).filter((name) => exis
   const flush = async () => { for (const added of await Promise.all(batch)) fail(added); batch = [] }
   for await (const line of createInterface({ input: createReadStream(join(trees, tree, bundle)).pipe(createGunzip()), crlfDelay: Infinity })) {
     const { path, content } = JSON.parse(line)
-    if (!path.startsWith(`${tree}/`)) throw new Error(`${tree} may not index ${path}`)
+    if (!posix.normalize(path).startsWith(`${tree}/`)) throw new Error(`${tree} may not index ${path}`)
     batch.push(index.addHTMLFile({ sourcePath: path, content }))
     pages++
     if (batch.length === 64) await flush()

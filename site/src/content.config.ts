@@ -104,7 +104,7 @@ const api = defineCollection({
      * resolves them by extension rather than by "contains a dot".
      *
      * `index.md` is folded into its directory so a port whose reference is a
-     * single file keeps landing on `/<port>/<version>/api/`, not `/api/index/`.
+     * single file keeps landing on `/<port>/api/`, not `/api/index/`.
      */
     generateId: ({ entry }) => entry.replace(/\.md$/, '').replace(/\/index$/, ''),
   }),

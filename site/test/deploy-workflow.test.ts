@@ -150,9 +150,10 @@ describe('port publisher contract', () => {
   })
 
   it.each([
-    ['nothing published before', undefined, 'true'],
-    ['the same builds', { go: 'a', 'tmux/latest': 'b' }, 'false'],
-    ['an earlier build of one', { go: 'old', 'tmux/latest': 'b' }, 'true'],
+    ['nothing published before', undefined, '- go'],
+    ['the same builds', { docs: 'c', trees: { go: 'a', 'tmux/latest': 'b' } }, undefined],
+    ['an earlier build of one', { docs: 'c', trees: { go: 'old', 'tmux/latest': 'b' } }, '- go'],
+    ['the same builds, shown by an earlier docs commit', { docs: 'old', trees: { go: 'a', 'tmux/latest': 'b' } }, '- docs'],
   ])('compares the published trees with %s', (_, deployed, changed) => {
     const directory = mkdtempSync(join(tmpdir(), 'libtmux-published-trees-'))
     try {
@@ -161,11 +162,11 @@ describe('port publisher contract', () => {
       writeFileSync(join(directory, 'curl'), deployed ? `#!/bin/sh\nprintf '%s' "$DEPLOYED" > deployed.json\n` : '#!/bin/sh\nexit 22\n', { mode: 0o755 })
       const result = spawnSync('bash', ['-c', /- id: ports\n[\s\S]*? {8}run: \|\n((?: {10}[^\n]*\n|\n)*)/.exec(shell)![1].replace(/^ {10}/gm, '')], {
         cwd: directory, encoding: 'utf8', env: { ...process.env, PATH: `${directory}:${process.env.PATH}`, GITHUB_OUTPUT: join(directory, 'output'),
-          GITHUB_STEP_SUMMARY: join(directory, 'summary'), TREES: trees({ go: 'a', 'tmux/latest': 'b' }), DEPLOYED: trees(deployed ?? {}) },
+          GITHUB_STEP_SUMMARY: join(directory, 'summary'), TREES: trees({ docs: 'c', trees: { go: 'a', 'tmux/latest': 'b' } }), DEPLOYED: trees(deployed ?? {}) },
       })
       expect(result.status, result.stderr).toBe(0)
-      expect(readFileSync(join(directory, 'output'), 'utf8')).toBe(`changed=${changed}\n`)
-      if (changed === 'true') expect(readFileSync(join(directory, 'summary'), 'utf8')).toContain('- go')
+      expect(readFileSync(join(directory, 'output'), 'utf8')).toBe(`changed=${Boolean(changed)}\n`)
+      if (changed) expect(readFileSync(join(directory, 'summary'), 'utf8').split('\n')).toContain(changed)
     } finally {
       rmSync(directory, { recursive: true, force: true })
     }

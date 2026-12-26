@@ -11,6 +11,7 @@
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join, resolve } from 'node:path'
 import { gunzipSync, gzipSync } from 'node:zlib'
+import { isGap, landingCacheKey, landingExcerpt } from '../site/src/lib/port-landing.ts'
 
 const data = join(import.meta.dirname, '../site/src/data')
 const files = (slug) => [
@@ -23,6 +24,18 @@ const EXAMPLES = join(data, 'example-sources.json')
 const owns = (slug, key) => key.startsWith(`${slug}:`) || key.startsWith(`${slug}/`)
 const dependencies = (slug) => existsSync(join(data, 'api-dependencies')) ? readdirSync(join(data, 'api-dependencies')).filter((name) => name.startsWith(`${slug}.`)).map((name) => `api-dependencies/${name}`) : []
 const read = (file) => JSON.parse(readFileSync(file, 'utf8'))
+/** The published examples that lack a line this docs commit's landing pages quote, because the port has changed it since. */
+const unquotable = (port, examples) => {
+  const table = read(join(data, 'landing-examples.json'))
+  return Object.entries(table[port] ?? {}).filter(([, entry]) => !isGap(entry)).map(([product, entry]) => [product, landingCacheKey(port, product, entry.file)])
+    .filter(([product, key]) => {
+      if (!examples[key]) return false
+      try { landingExcerpt({ slug: port }, product, table, examples); return false } catch (error) {
+        console.log(`::warning::${error.message}; the copy committed here stands`)
+        return true
+      }
+    }).map(([, key]) => key)
+}
 const [mode, ...args] = process.argv.slice(2)
 if (mode === 'pack') {
   const [slug, out] = args
@@ -42,7 +55,9 @@ if (mode === 'pack') {
     for (const key of Object.keys(examples)) if (!owns(port, key)) throw new Error(`${path}: ${port} may not write the example ${key}`)
     for (const [file, value] of Object.entries(contents)) writeFileSync(join(data, file), `${JSON.stringify(value, null, 2)}\n`)
     // The port may be built from an older docs commit than this one, which quoted fewer files. Those keep their copy.
-    writeFileSync(EXAMPLES, `${JSON.stringify(Object.fromEntries(Object.entries({ ...read(EXAMPLES), ...examples }).sort((a, b) => a[0].localeCompare(b[0]))), null, 2)}\n`)
+    const committed = read(EXAMPLES)
+    for (const key of unquotable(port, examples)) if (committed[key]) examples[key] = committed[key]
+    writeFileSync(EXAMPLES, `${JSON.stringify(Object.fromEntries(Object.entries({ ...committed, ...examples }).sort((a, b) => a[0].localeCompare(b[0]))), null, 2)}\n`)
     console.log(`${port}: ${Object.keys(contents).length} files, ${Object.keys(examples).length} examples`)
   }
 } else throw new Error('pack SLUG OUT | unpack BUNDLE...')

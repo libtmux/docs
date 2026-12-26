@@ -6,8 +6,9 @@
  * tree, and `targets.json`, which lists every documented anchor. Those two
  * files answer for the tree, so the check needs none of its pages.
  *
- * A tree built from the same docs commit must have every page linked. A tree built from another commit may lack a page
- * this one added, and gains it when its own repository next publishes, so that link is a warning.
+ * A port built from the same docs commit must have every page linked. One built from another commit may lack a page
+ * this one added, and gains it when its own repository next publishes, so that link is a warning. So is every link into
+ * tmux, whose record names no docs commit: a pull request's preview checks those over the whole site.
  *
  * Usage: node scripts/check-published-links.mjs --site DIR --trees DIR --docs SHA
  */
@@ -22,7 +23,7 @@ if (!values.site || !values.trees || !values.docs) throw new Error('--site, --tr
 const read = (file) => { const bytes = readFileSync(file); return JSON.parse(bytes[0] === 0x1f && bytes[1] === 0x8b ? gunzipSync(bytes) : bytes) }
 const files = new Map()
 const sameDocs = new Set()
-for (const tree of Object.keys(read(join(values.trees, 'trees.json')))) {
+for (const tree of Object.keys(read(join(values.trees, 'trees.json')).trees)) {
   const record = read(join(values.trees, tree, 'build-provenance.json'))
   files.set(tree, new Set(record.files.map((file) => file.path)))
   if (record.docs?.sha === values.docs) sameDocs.add(tree)

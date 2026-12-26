@@ -55,6 +55,6 @@ pull-request previews, component demos and search-index shards are excluded
 from crawling, and older tmux manuals carry `noindex`.
 
 A port's pages describe its default branch, which can be ahead of its newest
-release. For what an earlier release contained, read the source at its tag:
-each port's home links to its release tags. tmux keeps an address per version,
-so choose `/tmux/3.7c/` when a reference needs that release.
+release. For what an earlier release contained, read the source at its tag: the
+home of a port with a release links to its tags. tmux keeps an address per
+version, so choose `/tmux/3.7c/` when a reference needs that release.
