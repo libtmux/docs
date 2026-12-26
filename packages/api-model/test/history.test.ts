@@ -81,6 +81,12 @@ describe('version notes in a doc comment', () => {
     expect([two.added, two.signatures[1]!.doc!.body]).toEqual(['0.5.0', 'Added in 0.9.0.'])
   })
 
+  it.each(['1.2.0/1.3.0', '1.2.0)', '1.2.0(beta)', '1.2.0!', '1.2.0~rc1', '1.2.0,see Pane'])('leaves a note with the unreadable version %s in the text', (version) => {
+    const doc = { summary: 'S.', body: `versionadded: ${version}` }
+    expect(liftVersionNotes(doc)).toBe(doc)
+    expect(liftVersionNotes({ summary: 'S.', body: `versionadded: 1.1.0 versionchanged: ${version}` }).since).toBe(`1.1.0: versionchanged: ${version}`)
+  })
+
   it('leaves the words alone inside a sentence, and a comment without notes unchanged', () => {
     const doc = { summary: 'S.', body: 'Write versionadded: 0.5 in the comment.\n\nversionadded without a version' }
     expect(liftVersionNotes(doc)).toBe(doc)
@@ -156,8 +162,8 @@ describe('the release a name first appeared in', () => {
 
   it('dates a member no comment can describe from the change note that names it on its type', () => {
     const owner = symbol('Error', { doc: { summary: 'S.', changed: '1.2.0: Adds `brand_new` and `other`.\n\n1.1.0: Renames `old`.' } })
-    const field = symbol('Error.brand_new', { name: 'brand_new', kind: 'property', parent: 'Error' })
-    const silent = symbol('Error.unsaid', { name: 'unsaid', kind: 'property', parent: 'Error' })
+    const field = symbol('Error.brand_new', { name: 'brand_new', parent: 'Error' })
+    const silent = symbol('Error.unsaid', { name: 'unsaid', parent: 'Error' })
     expect(applyHistory([owner, field, silent], [['1.0.0', ['Error']]])).toEqual(['Error.unsaid'])
     expect(field.added).toBe('1.2.0')
   })
@@ -168,11 +174,12 @@ describe('the release a name first appeared in', () => {
     expect(record.added).toBe('1.2.0')
   })
 
-  it('asks for a note on a name that can hold one, whatever the change note on its type mentions', () => {
-    const owner = symbol('Pane', { doc: { summary: 'S.', changed: '0.3.0: Splits in the background; `kill` and `id` wait.' } })
-    const method = symbol('Pane.kill', { name: 'kill', kind: 'method', parent: 'Pane' })
-    const field = symbol('Pane.id', { name: 'id', kind: 'property', parent: 'Pane', doc: { summary: 'The ID.' } })
-    expect(applyHistory([owner, method, field], history)).toEqual(['Pane.id', 'Pane.kill'])
+  // A Java record's component has only its line in the record's `@param`.
+  it('dates a member from its type’s change note only when the note adds it', () => {
+    const owner = symbol('Pane', { doc: { summary: 'S.', changed: '0.3.0: Splits in the background; `kill` waits.\n\n0.4.0: Adds `size` and `zoom`.' } })
+    const members = ['kill', 'size', 'zoom'].map((name) => symbol(`Pane.${name}`, { name, kind: 'method', parent: 'Pane', doc: { summary: 'S.' } }))
+    expect(applyHistory([owner, ...members], history)).toEqual(['Pane.kill'])
+    expect(members.map((member) => member.added)).toEqual([undefined, '0.4.0', '0.4.0'])
   })
 
   it('leaves a name from before the first tag undated, though an overload has a note', () => {

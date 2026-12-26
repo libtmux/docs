@@ -452,8 +452,9 @@ versionchanged: 1.3.0 Waits for the pane to exit.
 ```
 
 A PowerShell command takes it in `DESCRIPTION`, and a C# record parameter in its
-`<param>`. A struct field in Elixir and a record in Erlang have no comment, so
-name the new one in a change note on the type or module that holds it:
+`<param>`. A struct field in Elixir, a record in Erlang and a record component
+in Java have no comment of their own. Name a new one in a change note that
+starts with "Adds", on the type or module that holds it:
 ``versionchanged: 1.3.0 Adds `timeout`.`` When the version is newer than the
 port's newest release, the page says "Not released yet".
 
@@ -462,6 +463,9 @@ the site stopped keeping a tree per release. It lists what each release added,
 read from that release's tag. A package with tags of its own is dated by those.
 A first version of `null` marks names that are older than the first tag and
 stay undated. Names added since then need a note, not a new entry.
+
+Python's workspace and MCP packages release from their own repositories. Their
+names are not checked, and a page says "Added in" only where a note does.
 
 A pull request to the port fails when a public name is in neither place, and a
 new type needs one note for itself and its members. Any other build only warns.

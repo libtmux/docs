@@ -25,7 +25,9 @@ export function versionNote(text: string): VersionNote | undefined {
   return { kind: note[1] === 'added' ? 'since' : 'changed', text: about ? `${note[2]}: ${about}` : note[2]! }
 }
 
-const NOTE_START = /^ {0,3}(?:\.\.[ \t]+)?version(?:added|changed)::?[ \t]+v?\d/
+/** The words and the version that open a note. Without a space after the version, they are text. */
+const OPENING = String.raw`(?:\.\.\s+)?version(?:added|changed)::?\s+v?\d[\w.+-]*[.,:;]?(?!\S)`
+const NOTE_START = new RegExp(`^ {0,3}${OPENING}`)
 const FENCE_LINE = /^[ \t]*(`{3,}|~{3,})[^`]*$/
 
 /**
@@ -36,7 +38,7 @@ const FENCE_LINE = /^[ \t]*(`{3,}|~{3,})[^`]*$/
 export const endsText = (line: string): boolean => !line.trim() || FENCE_LINE.test(line) || /[.!?)\]`*]\s*$/.test(line)
 
 /** Two notes in one line, for exporters that join the lines of a paragraph. */
-const JOINED = /(?<=[^.\s][.!?)\]`*]|version(?:added|changed)::?\s+v?\d\S*)\s+(?=(?:\.\.\s+)?version(?:added|changed)::?\s+v?\d)/
+const JOINED = new RegExp(String.raw`(?<=[^.\s][.!?)\]\`*]|version(?:added|changed)::?\s+v?\d\S*)\s+(?=${OPENING})`)
 
 /**
  * The text without its version notes, and the notes. A note runs to the next
@@ -102,7 +104,7 @@ const plainName = (name: string) => name.replace(/^.*[:.#]/, '').replace(/\{\}$/
 /**
  * Write the release each name first appeared in to `added`: the comment's own
  * note, else the port's history, else an overload's note. Last comes the type
- * it belongs to: a change note there that names it, or a new type's own date.
+ * it belongs to: a change note there that adds it, or a new type's own date.
  *
  * @returns the names in no release that no comment dates. A new type is named
  * once, not again for each of its members.
@@ -123,9 +125,9 @@ export function applyHistory(symbols: ApiSymbol[], history: ApiHistory): string[
     if (overload) return overload
     const parent = symbol.parent === undefined || symbol.parent === symbol.id ? undefined : byId.get(symbol.parent)
     if (!parent) return undefined
-    // A struct field or a record has no comment of its own in some languages.
-    const naming = symbol.doc || ['function', 'method'].includes(symbol.kind) ? undefined
-      : parent.doc?.changed?.split('\n\n').find((note) => [...note.matchAll(/`([^`]+)`/g)].some(([, said]) => plainName(said!) === plainName(symbol.name)))
+    // A struct field, a record or a record's component has no comment of its own in some languages.
+    const naming = parent.doc?.changed?.split('\n\n').find((note) => /^\S+: Adds /.test(note) &&
+      [...note.matchAll(/`([^`]+)`/g)].some(([, said]) => plainName(said!) === plainName(symbol.name)))
     return versionOf(naming) ?? (released.has(nameOf(parent)) ? undefined : dateOf(parent))
   }
   const undated = symbols.filter((symbol) => {
