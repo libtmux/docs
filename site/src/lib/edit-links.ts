@@ -23,9 +23,9 @@ export function repoPath(filePath: string): string {
 export function pageFile(filePath: string): { repo: string, ref: string, path: string } {
   const [, slug, page] = /(?:^|\/)content\/docs\/ports\/([^/]+)\/(.+)$/.exec(filePath) ?? []
   const repo = (owners as Record<string, string>)[slug]
-  if (!repo) return { repo: CONTRIBUTE_REPO, ref: CONTRIBUTE_BRANCH, path: repoPath(filePath) }
+  if (!repo) return { repo: CONTRIBUTE_REPO, path: repoPath(filePath), ref: CONTRIBUTE_BRANCH }
   const several = Object.values(owners).filter((owner) => owner === repo).length > 1
-  return { repo, ref: PORT_BY_SLUG[slug]?.defaultBranch ?? 'master', path: `docs/pages/${several ? `${slug}/` : ''}${page}` }
+  return { repo, path: `docs/pages/${several ? `${slug}/` : ''}${page}`, ref: PORT_BY_SLUG[slug]?.defaultBranch ?? 'master' }
 }
 
 /** GitHub's editor on one page's source file. */
