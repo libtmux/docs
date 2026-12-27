@@ -36,7 +36,8 @@
  *
  * LIBTMUX_DOCS_CHECKOUT_<PORT> overrides a port's checkout. A wrapper library
  * (Kotlin, Scala, Clojure, F#) shares its parent's repository and manifest
- * and has no entry of its own.
+ * and has no entry of its own. A port whose settings say `capabilityPage: false`
+ * has none either.
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
@@ -47,6 +48,7 @@ import { expandHome, resolveCheckout } from './lib/port-checkout.mjs'
 import { repositoryAt } from './lib/manifest-packages.mjs'
 import {
   TMUX_REPOSITORY,
+  hasCapabilityPage,
   modelResolver,
   readManifestText,
   releaseListProblems,
@@ -90,14 +92,14 @@ if (opts.sourceBound) {
   }
   if (!PORTS.some((port) => port.slug === opts.port)) throw new Error(`unknown port: ${opts.port}`)
   if (!Array.isArray(committed?.tmux?.releases) || !committed.ports) throw new Error(`missing committed capability data in ${opts.out}`)
-  if (PORTS.find((port) => port.slug === opts.port).parentLibrary) {
-    console.log(`gen-tmux-capabilities: ${opts.port} shares the manifest of the library it wraps`)
+  if (!hasCapabilityPage(PORTS.find((port) => port.slug === opts.port))) {
+    console.log(`gen-tmux-capabilities: ${opts.port} has no capability page of its own`)
     process.exit(0)
   }
 }
-const owners = PORTS.filter((port) => !port.parentLibrary)
+const owners = PORTS.filter(hasCapabilityPage)
 if (opts.port && !owners.some((port) => port.slug === opts.port)) {
-  throw new Error(`unknown port, or a wrapper library with no manifest of its own: ${opts.port}`)
+  throw new Error(`unknown port, or one with no capability page of its own: ${opts.port}`)
 }
 const selected = (slug) => !opts.port || slug === opts.port
 
