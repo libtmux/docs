@@ -19,9 +19,10 @@ async function page(port?: string) {
 
 describe('capability pages', () => {
   it('reserves the GitHub icon on both source links in the initial HTML', async () => {
-    for (const port of [undefined, 'go']) {
+    // The shared table is generated and not kept, so it names its generator; a port names its own record.
+    for (const [port, file] of [[undefined, 'scripts/gen-tmux-capabilities.mjs'], ['go', 'capabilities.json']] as const) {
       const document = await page(port)
-      const source = document.querySelector('a[href^="https://github.com/"][href$="capabilities.json"]')
+      const source = document.querySelector(`a[href^="https://github.com/"][href$="/${file}"]`)
       expect(source?.getAttribute('data-external-link')).toBe('github.com')
     }
   })
