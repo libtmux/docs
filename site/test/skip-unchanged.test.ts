@@ -48,11 +48,12 @@ describe('skip-unchanged', () => {
   it('gives every upload the same transfer settings', () => {
     const root = new URL('../..', import.meta.url).pathname
     const files = ['.github/workflows/deploy-shell.yml', '.github/workflows/preview.yml', '.github/workflows/reusable-deploy.yml', 'scripts/docs-action.sh']
-    const blocks = files.flatMap((name) => readFileSync(join(root, name), 'utf8').match(/(?: *aws configure set default\.s3\..*\n)+/g)!
-      .map((block) => block.trim().split(/\n\s*/)))
-    expect(blocks).toHaveLength(5)
+    const text = files.map((name) => readFileSync(join(root, name), 'utf8')).join('')
+    expect(text.match(/AWS_CONFIG_FILE=.*scripts\/aws-config/g)).toHaveLength(5)
+    expect(text).not.toContain('aws configure set')
     // AWS's newer client ignores a queue size, and opens ten connections unless it is given a bandwidth to reach.
-    for (const block of blocks) expect(block).toEqual(['preferred_transfer_client crt', 'target_bandwidth 30Gb/s', 'max_concurrent_requests 64', 'multipart_threshold 64MB'].map((setting) => `aws configure set default.s3.${setting}`))
+    const settings = readFileSync(join(root, 'scripts/aws-config'), 'utf8')
+    for (const setting of ['preferred_transfer_client = crt', 'target_bandwidth = 30Gb/s', 'max_concurrent_requests = 64', 'multipart_threshold = 64MB']) expect(settings).toContain(`\n  ${setting}\n`)
   })
 
   it('lists each top folder once, and only the ones this build holds', () => {
@@ -72,6 +73,11 @@ describe('skip-unchanged', () => {
         { prefix: 'go/_astro/', delimiter: null },
         { prefix: 'go/py/', delimiter: null },
       ])
+      // One listing reads a thousand files a second or more, and each process takes about a second to start.
+      expect(collectPrefixQueries(dir, 'go/', 14_000)).toEqual([{ prefix: 'go/', delimiter: null }])
+      expect(collectPrefixQueries(dir, 'pr-12/', 280_000)).toHaveLength(3)
+      // The site's root holds the ports' folders too, so it is never listed whole.
+      expect(collectPrefixQueries(dir, '', 14_000)).toHaveLength(3)
     } finally {
       rmSync(dir, { recursive: true, force: true })
     }
@@ -84,7 +90,7 @@ describe('skip-unchanged', () => {
       writeFileSync(join(dir, '_astro/app.js'), '')
       const total = 200_000
       const largeChunk = Array.from({ length: total }, (_, index) => ({ Key: `en/_astro/${index}.js` }))
-      const collected = await remoteObjects('example-bucket', 'go/', dir, async () => largeChunk)
+      const collected = await remoteObjects('example-bucket', 'go/', dir, undefined, async () => largeChunk)
       expect(collected).toHaveLength(total)
     } finally {
       rmSync(dir, { recursive: true, force: true })

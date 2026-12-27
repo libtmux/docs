@@ -76,10 +76,7 @@ build() {
 }
 
 publish() {
-  aws configure set default.s3.preferred_transfer_client crt
-  aws configure set default.s3.target_bandwidth 30Gb/s
-  aws configure set default.s3.max_concurrent_requests 64
-  aws configure set default.s3.multipart_threshold 64MB
+  export AWS_CONFIG_FILE="$scripts/aws-config"
   node "$scripts/skip-unchanged.mjs" --dir "$TREE" --bucket "$BUCKET" --prefix "$PREFIX/" --policy-since '2026-10-12'
   CACHE_CONTROL='public, max-age=0, s-maxage=300' bash "$scripts/publish-tree.sh" "$TREE"
   echo "Published <$URL>" >> "$GITHUB_STEP_SUMMARY"

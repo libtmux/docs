@@ -88,12 +88,16 @@ function localFiles(directory) {
 /**
  * The listings that cover `directory` in the bucket: its own files, then each
  * top folder whole. A folder the build does not hold belongs to someone else.
+ * One port's tree is listed at once: that is quicker than starting a process
+ * for each of its folders.
  *
  * @param {string} directory
  * @param {string} prefix
+ * @param {number} [count] how many files the directory holds
  * @returns {{ prefix: string, delimiter: '/' | null }[]}
  */
-export function collectPrefixQueries(directory, prefix) {
+export function collectPrefixQueries(directory, prefix, count = Infinity) {
+  if (prefix && count <= 20_000) return [{ prefix, delimiter: null }]
   const entries = readdirSync(directory, { withFileTypes: true })
   const folders = entries.filter((entry) => entry.isDirectory()).map(({ name }) => name).sort()
   return [
@@ -120,10 +124,11 @@ async function listPrefix(bucket, { prefix, delimiter }) {
  * @param {string} bucket
  * @param {string} prefix
  * @param {string} directory
+ * @param {number} [count]
  * @param {(bucket: string, query: { prefix: string, delimiter: '/' | null }) => Promise<unknown[]>} [list]
  */
-export async function remoteObjects(bucket, prefix, directory, list = listPrefix) {
-  const queries = collectPrefixQueries(directory, prefix)
+export async function remoteObjects(bucket, prefix, directory, count, list = listPrefix) {
+  const queries = collectPrefixQueries(directory, prefix, count)
   const objects = []
   const concurrency = 8
   for (let index = 0; index < queries.length; index += concurrency) {
@@ -150,7 +155,7 @@ async function main() {
   const directory = resolve(options.dir)
   if (!statSync(directory).isDirectory()) fail(`${options.dir} is not a directory`)
   const files = localFiles(directory)
-  const remote = await remoteObjects(options.bucket, options.prefix, directory)
+  const remote = await remoteObjects(options.bucket, options.prefix, directory, files.length)
   const skipped = unchanged(files, remote, options.prefix, options.policySince)
   mark(directory, files, skipped)
   process.stderr.write(`skip-unchanged: ${skipped.length} of ${files.length} file(s) unchanged, ${files.length - skipped.length} to upload\n`)
