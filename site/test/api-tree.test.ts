@@ -48,7 +48,7 @@ describe('the version that keeps saved sidebar rows', () => {
   it('is the same after an edit that no row shows', () => {
     const { symbols } = API_MODELS.go
     const edited = symbols.map((symbol) => ({ ...symbol, doc: { ...symbol.doc, summary: 'Reworded.' },
-      ...(symbol.source ? { source: { ...symbol.source, line: symbol.source.line + 9 } } : {}) }))
+      ...(symbol.source ? { source: { ...symbol.source, line: (symbol.source.line ?? 0) + 9 } } : {}) }))
     expect(apiTreeVersion({ ...API_MODELS.go, symbols: edited }, navTree('go'))).toBe(version('go'))
   })
 
