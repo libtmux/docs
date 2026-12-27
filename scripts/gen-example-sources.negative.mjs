@@ -37,6 +37,15 @@ try {
   assert.throws(() => cachedExample({ ...request, file: 'missing.go' }))
   console.log('ok   missing files, wrong revisions, wrong repositories and damaged bytes fail')
 
+  // Published data can come from a commit that a contributor's checkout has not fetched.
+  const unfetched = '1'.repeat(40)
+  const published = { ...initial, revision: unfetched }
+  assert.deepEqual(cachedExample({ ...request, revision: unfetched, current: published }), published)
+  assert.throws(() => cachedExample({ ...request, revision: unfetched, current: initial }), /no verified cache/)
+  assert.deepEqual(generator.cachedAlternative({ ...request, files: ['absent.go', 'example.go'], revision: unfetched, current: { 'example.go': published } }),
+    { file: 'example.go', cached: published })
+  console.log('ok   a checkout without the revision is no checkout, so only a verified cache is used')
+
   // A port with no configured checkout has an empty path. joined with `.git` it names the
   // current directory's repository, which is another project's and holds neither commit.
   const decoy = join(scratch, 'decoy')
