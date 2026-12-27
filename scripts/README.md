@@ -122,7 +122,11 @@ robots policy before producing the tree.
 The search index and the full inventory cover every port, but this repository
 builds none of them. Download what each port published about itself, replace the
 committed copies of its data, then build the root from it. Do this in a
-disposable checkout, because the second command overwrites `site/src/data/`:
+disposable checkout, because the third command overwrites `site/src/data/`:
+
+```console
+$ pnpm install --frozen-lockfile
+```
 
 ```console
 $ node scripts/fetch-published.mjs published

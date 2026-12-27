@@ -343,6 +343,8 @@ export interface ApiSymbol {
   namespace?: string
   /** Last path segment: `capture_pane`. */
   name: string
+  /** The release this name first appeared in, or the one its comment says it will. */
+  added?: string
   kind: SymbolKind
   modifiers: Modifier[]
   /** Whether this native owner or field excludes enclosing type-parameter bindings. */

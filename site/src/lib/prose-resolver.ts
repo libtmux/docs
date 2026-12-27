@@ -20,13 +20,13 @@ export const PORT_BY_LABEL: Record<string, string> = Object.fromEntries(
 // are no longer adjacent to this module.
 const PATH_FILES = import.meta.glob<{ repo: string; revision: string; paths: string[] }>('../data/api/*.paths.json', { eager: true, import: 'default' })
 const PATHS = Object.fromEntries(
-  'py ruby lua ts rs go java csharp cxx swift kotlin scala fsharp powershell julia elixir ocaml haskell lean lisp'.split(' ').map((slug) => {
+  PORTS.map(({ slug }) => {
     const file = PATH_FILES[`../data/api/${slug}.paths.json`]
     if (!file) throw new Error(`site/src/data/api/${slug}.paths.json is missing`)
     return [slug, file]
   }))
 const TREES = Object.fromEntries(Object.entries(PATHS).map(([port, data]) => [port, new Set(data.paths)]))
-const FILE_RE = /^(?:cabal\.project|[\w./@-]+\.(py|ts|tsx|js|rs|go|java|cs|csproj|fsproj|cpp|hpp|h|swift|jl|ex|exs|hs|cabal|lean|ps1|psm1|psd1|ml|mli|opam|lisp|asd|md|toml|json|ya?ml|sh))$/
+const FILE_RE = /^(?:cabal\.project|[\w./@-]+\.(py|ts|tsx|js|rs|go|java|cs|csproj|fsproj|cpp|hpp|h|swift|jl|ex|exs|rb|rbs|lua|kt|scala|fsi|hs|cabal|lean|ps1|psm1|psd1|ml|mli|opam|lisp|asd|clj|erl|hrl|pl|pm|pod|raku|rakumod|md|toml|json|ya?ml|sh))$/
 
 type ProseDecision = MentionDecision & { file?: boolean }
 

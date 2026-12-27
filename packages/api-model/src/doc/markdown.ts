@@ -1,3 +1,4 @@
+import { endsText, versionNote } from '../history.ts'
 import type { DocBlock } from '../model.ts'
 
 /**
@@ -206,6 +207,8 @@ export function parseMarkdownDocFull(raw: string | MarkdownDocLine[], defaultLan
   /** The blockquote currently collecting lines, callout or not. */
   let quote: string[] | undefined
   let returnsDoc: string | undefined
+  let since: string | undefined
+  const changed: string[] = []
   /** The block tag currently collecting continuation lines. */
   let tag: { kind: string; name?: string; text: string[] } | undefined
 
@@ -227,6 +230,12 @@ export function parseMarkdownDocFull(raw: string | MarkdownDocLine[], defaultLan
     else if (tag.kind === 'param' && tag.name) params.set(tag.name, text)
     else if (tag.kind === 'returns') returnsDoc = text || undefined
     else if (tag.kind === 'throws' && tag.name) raises.push({ type: tag.name, doc: text || undefined })
+    else if (tag.kind === 'since') since ??= text || undefined
+    else if (tag.kind === 'version') {
+      const note = versionNote(text)!
+      if (note.kind === 'since') since ??= note.text
+      else changed.push(note.text)
+    }
     tag = undefined
   }
 
@@ -239,7 +248,7 @@ export function parseMarkdownDocFull(raw: string | MarkdownDocLine[], defaultLan
     pending = []
   }
 
-  for (const line of lines) {
+  for (const [index, line] of lines.entries()) {
     if (typeof line !== 'string') {
       closeQuote()
       addExample(defaultLang, line.code)
@@ -289,6 +298,12 @@ export function parseMarkdownDocFull(raw: string | MarkdownDocLine[], defaultLan
       tag = needsName
         ? { kind, name: first || undefined, text: tail }
         : { kind, text: rest ? [rest] : [] }
+      continue
+    }
+    const before = lines[index - 1] ?? ''
+    if (versionNote(line) && (tag?.kind === 'version' || tag?.kind === 'since' || typeof before !== 'string' || endsText(before))) {
+      closeTag()
+      tag = { kind: 'version', text: [line.trim()] }
       continue
     }
     if (tag) {
@@ -341,6 +356,8 @@ export function parseMarkdownDocFull(raw: string | MarkdownDocLine[], defaultLan
       body: rest.join('\n\n').trim() || undefined,
       examples: examples.length ? dropAdjacentRepeats(examples) : undefined,
       admonitions: admonitions.length ? admonitions : undefined,
+      ...(since ? { since } : {}),
+      ...(changed.length ? { changed: changed.join('\n\n') } : {}),
     },
     params,
     typeParams,

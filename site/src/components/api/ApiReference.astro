@@ -34,6 +34,7 @@ import { apiInventoryIdentity } from '../../lib/inventory-targets'
 import { withRoot, sourcePathOf } from '../../lib/site-root'
 import { API_MODELS, API_NAV, PORT_NAME, symbolIndexLetter, indexFor, isMemberOwner, ownersOf, pageSlug, topLevelTypesOf } from '../../lib/api-models'
 import { PORT_BY_SLUG, portTree, referenceUrl } from '../../lib/ports'
+import { addedText } from '../../lib/registry'
 import { productApiHref } from '../../lib/product-api'
 import { alternateDocs } from '../../lib/perl-pod'
 import { nativeQualifiedName, nativeShortName } from '../../lib/native-name'
@@ -539,7 +540,7 @@ const bases = owner && 'extends' in owner ? owner.extends ?? [] : []
             })}
           </span>}
           {!ownClient && <span>{source?.model.project ?? portMeta?.projectName}</span>}
-          {owner.doc?.since && <span>Since {owner.doc.since}</span>}
+          {owner.added && portMeta && portModel && <span>{addedText(portMeta, portModel, owner)}</span>}
           {clientModes && buildFeatures.length > 0 && <ApiBuildMenu crate={clientModes.crate} version={crateVersion(clientModes, portModel!)}
             features={buildFeatures} descriptions={clientModes.featureDescriptions}
             defaults={clientModes.defaultFeatures} implies={clientModes.featureImplies} />}

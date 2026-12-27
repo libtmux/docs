@@ -84,7 +84,10 @@ version into an address: `go/`, or `pr-go-12/`.
 
 A port's pages describe its default branch. A release tag builds the same tree
 again from that branch, so its install commands name the new release. The pages
-of an earlier release are in that release's tag. tmux is the one subject that
+of an earlier release are in that release's tag, and the reference says which
+release first had each name; see
+[Record when a name was added](adding-a-port.md#record-when-a-name-was-added).
+tmux is the one subject that
 keeps an address per version, because readers run several of them:
 `site/src/data/tmux/versions.json` lists which.
 
