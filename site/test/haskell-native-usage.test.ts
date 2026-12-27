@@ -98,20 +98,20 @@ describe('reviewed native Haskell usage', () => {
     await expect(scanPort({ ...options, model: modelAt(changedByte) })).rejects.toThrow(/native Haskell.*source bytes changed in src\/LibTmux\/Server.hs/i)
   })
 
-  it('ignores sdist extra-doc-files and extra-source-files changes in the cabal file while rejecting compiled cabal changes', async () => {
+  it('ignores a changed homepage, description or packaged file list in the cabal file while rejecting compiled cabal changes', async () => {
     const cabalDir = mkdtempSync(join(tmpdir(), 'haskell-native-cabal-'))
     try {
       for (const [path, content] of sources) {
         mkdirSync(dirname(join(cabalDir, path)), { recursive: true })
         writeFileSync(join(cabalDir, path), path === 'libtmux-haskell.cabal'
-          ? `${content}extra-doc-files:\n  docs/guide.md\nextra-source-files:\n  .github/workflows/docs.yml\n`
+          ? `${content}homepage: https://libtmux.org/haskell/\ndescription:\n  See the documentation.\n\n  It has examples.\nextra-doc-files:\n  docs/guide.md\nextra-source-files:\n  .github/workflows/docs.yml\n`
           : content)
       }
       execFileSync('git', ['init', '--quiet', cabalDir])
       execFileSync('git', ['-C', cabalDir, 'add', '.'])
-      execFileSync('git', ['-C', cabalDir, '-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid', 'commit', '--quiet', '-m', 'Sdist-only cabal edit'])
-      const sdistRev = execFileSync('git', ['-C', cabalDir, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
-      const scanned = await scanPort({ ...options, checkout: cabalDir, model: modelAt(sdistRev) })
+      execFileSync('git', ['-C', cabalDir, '-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid', 'commit', '--quiet', '-m', 'Prose-only cabal edit'])
+      const proseRev = execFileSync('git', ['-C', cabalDir, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
+      const scanned = await scanPort({ ...options, checkout: cabalDir, model: modelAt(proseRev) })
       expect(scanned.symbols.map((symbol: { id: string }) => symbol.id)).toEqual(['LibTmux.Server#v:capture', 'LibTmux.Server#v:withServer'])
 
       writeFileSync(join(cabalDir, 'libtmux-haskell.cabal'), `${sources.get('libtmux-haskell.cabal')}library\n  ghc-options: -O2\n`)

@@ -184,7 +184,7 @@ jobs:
       # The caller's tooling can document an older selected source revision.
       # Record both checkouts before either native exporter produces files.
       - name: Check out native documentation tooling
-        if: matrix.port == 'powershell' || matrix.port == 'julia' || matrix.port == 'lua'
+        if: matrix.port == 'powershell' || matrix.port == 'julia' || matrix.port == 'lua' || matrix.port == 'ruby'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # A port caller's generator is its own tooling at the caller's commit.
@@ -195,8 +195,8 @@ jobs:
           path: docs-generator
           persist-credentials: false
 
-      - name: Record the Lua documentation tooling checkout
-        if: matrix.port == 'lua'
+      - name: Record the documentation tooling checkout
+        if: matrix.port == 'lua' || matrix.port == 'ruby'
         run: echo "LIBTMUX_DOCS_GENERATOR_CHECKOUT=$GITHUB_WORKSPACE/docs-generator" >> "$GITHUB_ENV"
 
       - name: Read native documentation toolchain
@@ -871,12 +871,26 @@ jobs:
         with:
           working-directory: port
           bundler-cache: false
-      - name: Install Ruby MCP dependencies
+      - name: Install the selected Ruby bundle
         if: matrix.port == 'ruby'
         working-directory: port
         env:
           BUNDLE_FROZEN: 'true'
         run: bundle install
+      - name: Install tmux for the Ruby MCP server
+        if: matrix.port == 'ruby'
+        run: |
+          set -euo pipefail
+          docs/scripts/apt-get.sh update -qq
+          docs/scripts/apt-get.sh install --no-install-recommends -y -qq tmux
+      - name: Export Ruby API from the selected source
+        if: matrix.port == 'ruby'
+        working-directory: port
+        run: |
+          set -euo pipefail
+          bundle exec ruby "$GITHUB_WORKSPACE/docs-generator/scripts/export-docs/export-docs" \
+            --source "$GITHUB_WORKSPACE/port" \
+            --output "$GITHUB_WORKSPACE/port/docs/_build"
 
       - if: inputs.port == 'py'
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
