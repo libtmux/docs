@@ -1,0 +1,73 @@
+/*
+ * Every scrollbar on the site: slim, with no arrows or track, in the control outline's colour for the reader's scheme. Under
+ * the pointer the thumb takes the port's link colour, as a control's outline does.
+ *
+ * Chrome ignores the ::-webkit-scrollbar rules on an element with a `scrollbar-width` or `scrollbar-color` other than
+ * `auto`, and draws its own wide bar with arrows. So the standard properties serve only the browsers without those rules
+ * (Firefox), touch screens, whose bars lie over the page and take no room, and forced colours, where the system draws the
+ * bar. A component may hide its bar with `scrollbar-width: none`, and sets nothing else.
+ */
+:root {
+  /*
+   * The width of a bar, and so the room it takes at the end of a box that scrolls its code. A box states it as
+   * --code-scrollbar, and the frame's copy button stands that far in from its usual place, so it never covers the bar
+   * (record 0023) and is where it stays from the first paint. The box reserves the lane with `scrollbar-gutter: stable`, so
+   * the room is the same whether or not the code overflows.
+   */
+  --scrollbar-room: 0.5rem;
+  /* The ground left on each side of the thumb. */
+  --scrollbar-inset: 2px;
+  /* The shortest thumb, so a long page still has one to catch. */
+  --scrollbar-thumb-min: 2.5rem;
+
+  scrollbar-color: var(--control-border) transparent;
+}
+
+/* Expressive Code reverts every property inside a frame, so its code is named to outrank the reset. */
+*,
+.expressive-code .frame pre {
+  scrollbar-width: thin;
+}
+
+@supports selector(::-webkit-scrollbar) {
+  @media (hover: hover) and (forced-colors: none) {
+    :root {
+      scrollbar-color: auto;
+    }
+
+    *,
+    .expressive-code .frame pre {
+      scrollbar-width: auto;
+    }
+
+    ::-webkit-scrollbar {
+      width: var(--scrollbar-room);
+      height: var(--scrollbar-room);
+    }
+
+    ::-webkit-scrollbar-track,
+    ::-webkit-scrollbar-corner {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      border: var(--scrollbar-inset) solid transparent;
+      border-radius: var(--scrollbar-room);
+      background-color: var(--control-border);
+      background-clip: content-box;
+    }
+
+    ::-webkit-scrollbar-thumb:vertical {
+      min-height: var(--scrollbar-thumb-min);
+    }
+
+    ::-webkit-scrollbar-thumb:horizontal {
+      min-width: var(--scrollbar-thumb-min);
+    }
+
+    ::-webkit-scrollbar-thumb:hover,
+    ::-webkit-scrollbar-thumb:active {
+      background-color: var(--color-link);
+    }
+  }
+}

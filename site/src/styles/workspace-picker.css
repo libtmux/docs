@@ -594,7 +594,7 @@ html[data-js] .ws-picker__panel {
   min-inline-size: 24px;
   margin-block-start: -1.5px;
   border-radius: 2px;
-  background: var(--color-muted);
+  background: var(--control-border);
   cursor: grab;
 }
 
@@ -604,8 +604,12 @@ html[data-js] .ws-picker__panel {
   inset: -6px 0;
 }
 
+.ws-layout__thumb:hover,
 .ws-layout__thumb:active {
-  background: var(--theme-primary, currentColor);
+  background: var(--color-link);
+}
+
+.ws-layout__thumb:active {
   cursor: grabbing;
 }
 

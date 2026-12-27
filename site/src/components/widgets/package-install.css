@@ -12,9 +12,6 @@
     --lm-pkg-install-accent: var(--theme-primary);
     --lm-pkg-install-hover: rgb(0 0 0 / 4%);
     --lm-pkg-install-code-bg: #f1f5f9;
-    /* slate-300 / slate-400, the agent prompt's scrollbar, so the site has one. */
-    --lm-pkg-install-scroll: rgb(203 213 225);
-    --lm-pkg-install-scroll-hover: rgb(148 163 184);
     --lm-pkg-install-mono: var(--font-ibm-plex-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
 
     border: 1px solid var(--lm-pkg-install-border);
@@ -33,8 +30,6 @@
     --lm-pkg-install-fg-muted: #94a3b8;
     --lm-pkg-install-hover: rgb(255 255 255 / 6%);
     --lm-pkg-install-code-bg: #1e293b;
-    --lm-pkg-install-scroll: rgb(71 85 105);
-    --lm-pkg-install-scroll-hover: rgb(100 116 139);
   }
 
   @media (prefers-color-scheme: dark) {
@@ -45,8 +40,6 @@
       --lm-pkg-install-fg-muted: #94a3b8;
       --lm-pkg-install-hover: rgb(255 255 255 / 6%);
       --lm-pkg-install-code-bg: #1e293b;
-      --lm-pkg-install-scroll: rgb(71 85 105);
-      --lm-pkg-install-scroll-hover: rgb(100 116 139);
     }
   }
 
@@ -269,9 +262,9 @@
     overflow: auto;
   }
 
-  /* Expressive Code's own offset, moved clear of the example's 4px scrollbar. */
+  /* Expressive Code's own offset, moved clear of the example's scrollbar. */
   .lm-pkg-install__snippet .expressive-code .frame .copy {
-    inset-inline-end: calc(var(--ec-brdWd) + var(--ec-uiPadInl) / 2 + 4px);
+    inset-inline-end: calc(var(--ec-brdWd) + var(--ec-uiPadInl) / 2 + var(--scrollbar-room));
   }
 
   /* Beside an example, a long install block such as Maven's POM would set the
@@ -354,41 +347,6 @@
     padding-right: 3.25rem;
   }
 
-  /* Chrome ignores the WebKit rules below on an element that sets the
-   * standard properties, and draws a 10px scrollbar instead, which the copy
-   * buttons could only be measured clear of after load. So the standard
-   * properties apply only where the WebKit ones do not, and a 4px scrollbar
-   * leaves room for a button at a fixed inset from the first paint. */
-  @supports not selector(::-webkit-scrollbar) {
-    .lm-pkg-install__code pre,
-    .lm-pkg-install__snippet .expressive-code .frame pre {
-      scrollbar-width: thin;
-      scrollbar-color: var(--lm-pkg-install-scroll) transparent;
-    }
-  }
-
-  .lm-pkg-install__code pre::-webkit-scrollbar,
-  .lm-pkg-install__snippet .expressive-code .frame pre::-webkit-scrollbar {
-    width: 4px;
-    height: 4px;
-  }
-
-  .lm-pkg-install__code pre::-webkit-scrollbar-track,
-  .lm-pkg-install__snippet .expressive-code .frame pre::-webkit-scrollbar-track {
-    background: transparent;
-  }
-
-  .lm-pkg-install__code pre::-webkit-scrollbar-thumb,
-  .lm-pkg-install__snippet .expressive-code .frame pre::-webkit-scrollbar-thumb {
-    background: var(--lm-pkg-install-scroll);
-    border-radius: 2px;
-  }
-
-  .lm-pkg-install__code pre::-webkit-scrollbar-thumb:hover,
-  .lm-pkg-install__snippet .expressive-code .frame pre::-webkit-scrollbar-thumb:hover {
-    background: var(--lm-pkg-install-scroll-hover);
-  }
-
   .lm-pkg-install__code code {
     font-family: var(--lm-pkg-install-mono);
     font-size: 0.8125rem;
@@ -425,13 +383,13 @@
     margin: 0.45rem 0.45rem 0;
   }
 
-  /* Over the corner, clear of the 4px vertical scrollbar a scrolling block
+  /* Over the corner, clear of the vertical scrollbar a scrolling block
    * draws. Fixed rather than measured, so the button is where it stays from
    * the first paint. */
   .lm-pkg-install__code--overlay .lm-pkg-install__copy {
     position: absolute;
     top: 0.45rem;
-    right: calc(0.45rem + 4px);
+    right: calc(0.45rem + var(--scrollbar-room));
   }
 
   /* Copy is a bare clipboard, 2rem square, with the control hover fill (record 0087); it shows a checked clipboard after a

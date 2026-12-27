@@ -179,7 +179,6 @@ html:not([data-api-show-picker]) .api-nav:not([data-presentation='focus']) > .ap
   list-style: none;
   padding: 0;
   margin: 0;
-  scrollbar-width: thin;
 }
 .api-nav__results a {
   display: block;
@@ -288,7 +287,6 @@ html:not([data-api-show-picker]) .api-nav:not([data-presentation='focus']) > .ap
   position: relative;
   overflow-y: auto;
   overscroll-behavior: contain;
-  scrollbar-width: thin;
 }
 
 /* A leaf and a branch at one level start together, since the chevron is at

@@ -36,6 +36,8 @@ export default defineEcConfig({
   shiki: { langs: [tmuxUsage, ...bash, ...elixirHeex, tmuxShell, tmuxConfig, properties, ...haskell, ...fileGrammars],
     langAlias: { sbt: 'scala', edn: 'clojure', tmux: 'tmux-config', properties: properties.name } },
   useDarkModeMediaQuery: false,
+  // styles/scrollbars.css draws every bar.
+  useThemedScrollbars: false,
   themeCssSelector: (theme) =>
     theme.name === 'github-light'
       ? '[data-theme-mode]:not([data-theme-mode="dark"])'

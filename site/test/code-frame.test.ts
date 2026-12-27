@@ -368,7 +368,7 @@ describe('Expressive Code frames', () => {
       expect(baseStyles).toMatch(/\.frame \.copy\s*\{\s*inset-inline-end:\s*calc\(var\(--ec-brdWd\) \+ var\(--ec-uiPadInl\) \/ 2 \+ var\(--code-scrollbar, 0px\)\)/)
       expect(baseStyles, 'a capped frame').toMatch(/@media \(scripting:\s*enabled\)\s*\{[^@]*\.frame\[data-cap\]\s*\{[^}]*--code-scrollbar:\s*var\(--scrollbar-room\)/)
       const read = (path: string) => readFileSync(new URL(`../src/${path}`, import.meta.url), 'utf8')
-      expect(read('styles/global.css')).toMatch(/:root\s*\{\s*--scrollbar-room:\s*1rem;/)
+      expect(read('styles/scrollbars.css'), 'the bar is as wide as the room').toMatch(/::-webkit-scrollbar\s*\{\s*width:\s*var\(--scrollbar-room\);/)
       // The boxes that reserve the bar's lane for a frame whose own Copy button is on.
       for (const file of ['components/HomeExample.astro', 'components/CoreShowcase.astro']) {
         expect(read(file), file).toMatch(/scrollbar-gutter: stable[^\n]*\n[^\n]*\.expressive-code \.frame\) \{ --code-scrollbar: var\(--scrollbar-room\);/)

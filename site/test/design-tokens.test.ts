@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { palettes } from '../src/lib/branding'
 
@@ -171,12 +171,14 @@ describe('contrast of the shared chrome', () => {
     }
   })
 
-  // Firefox draws a white scrollbar on an inner scroller in dark unless the page names its colours.
-  it('names the scrollbar colours from the control token in dark, at the root where every scroller inherits them', () => {
-    const global = read('global.css')
-    expect(global).toMatch(/html\[data-theme-mode='dark'\]\s*\{\s*scrollbar-color:\s*var\(--control-border\) transparent;/)
-    expect(global).toMatch(/prefers-color-scheme: dark\)\s*\{\s*html:not\(\[data-theme-mode\]\):not\(\[data-theme='light'\]\)\s*\{\s*scrollbar-color:\s*var\(--control-border\) transparent;/)
-    expect(global, 'light keeps the native scrollbar').not.toMatch(/html\[data-theme-mode='light'\][^{]*\{[^}]*scrollbar-color/)
+  // Chrome ignores the slim bar on an element with a scrollbar-width or scrollbar-color, so one stray rule brings its arrows back.
+  it('styles scrollbars in one stylesheet, and elsewhere only hides them', () => {
+    const src = new URL('../src/', import.meta.url)
+    const files = readdirSync(src, { recursive: true, encoding: 'utf8' }).filter((path) => /\.(?:css|astro|mjs|js|ts)$/.test(path) && !/^(?:data|styles\/scrollbars\.css)/.test(path))
+    const stray = files.flatMap((path) => [...readFileSync(new URL(path, src), 'utf8').replace(/\/\*[^]*?\*\//g, '')
+      .matchAll(/scrollbar-(?:width|color)\s*:(?!\s*(?:none|auto)\b)[^;}]*|::-webkit-scrollbar[\w:-]*(?!\s*\{\s*display:\s*none)[^{]*\{/g)].map(([rule]) => `${path}: ${rule.trim()}`))
+    expect(stray).toEqual([])
+    expect(read('global.css')).toContain('@import "./scrollbars.css";')
   })
 
   // The `$` of a shell session is bold 13px text on the code frame: syntax-bg, white in light and #24292e in dark.
