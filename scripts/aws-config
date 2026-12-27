@@ -1,0 +1,8 @@
+# How `aws s3` sends a site's many small files. Each publish step names this file in AWS_CONFIG_FILE. AWS's newer
+# client opens ten connections unless it is given a bandwidth to reach.
+[default]
+s3 =
+  preferred_transfer_client = crt
+  target_bandwidth = 30Gb/s
+  max_concurrent_requests = 64
+  multipart_threshold = 64MB
