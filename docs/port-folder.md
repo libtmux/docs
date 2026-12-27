@@ -35,6 +35,7 @@ $ node ../docs/scripts/libtmux-docs.mjs dev kotlin
 Pages, data, settings and overrides come from the folder, and an edit shows in
 the browser. The API reference, and everything about the other ports, comes from
 what each port last published. `--offline` uses the copy an earlier run kept.
+One copy of this repository serves one port at a time.
 
 To see an API change, build the port as its workflow does. See
 [With the docs action](ci.md#with-the-docs-action).

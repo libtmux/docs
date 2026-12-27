@@ -83,8 +83,10 @@ const derive = () => { node('gen-example-sources.mjs'); node('gen-workspace-enti
 node('stage-port-docs.mjs', '--cached')
 derive()
 
-const server = spawn('pnpm', ['exec', 'astro', 'dev', '--port', option('--listen', '4321')], { cwd: join(root, 'site'), env, stdio: 'inherit' })
-console.log(`libtmux-docs: ${port} from ${docs}, at http://localhost:${option('--listen', '4321')}/${port}/`)
+// Without --ignore-lock, Astro allows one server for each copy of the site, and hides it when an AI agent starts it.
+console.log(`libtmux-docs: starting ${port} from ${docs}`)
+const server = spawn(process.execPath, [join(root, 'site/node_modules/astro/bin/astro.mjs'), 'dev', '--ignore-lock', '--port', option('--listen', '4321')],
+  { cwd: join(root, 'site'), env, stdio: 'inherit' })
 let waiting
 const watcher = watch(docs, { recursive: true }, () => {
   clearTimeout(waiting)
