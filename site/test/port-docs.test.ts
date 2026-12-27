@@ -206,3 +206,14 @@ describe('sending a port out again', () => {
     }
   })
 })
+
+describe('the workflow that builds the shared pages', () => {
+  const workflow = readFileSync(new URL('../../.github/workflows/deploy-shell.yml', import.meta.url), 'utf8')
+  const jobs = workflow.slice(workflow.indexOf('\njobs:\n')).split(/^ {2}(?=[a-z-]+:$)/m).slice(1)
+  const reads = /site\/src\/data\/|resolve-registry\.sh|build:site/
+
+  it.each(jobs.filter((job) => reads.test(job)).map((job) => [job.split(':')[0]!, job]))('lays out the ports first in %s', (_name, job) => {
+    expect(job).toContain('port-docs.mjs lay --bundles published')
+    expect(job.indexOf('port-docs.mjs lay')).toBeLessThan(job.search(reads))
+  })
+})
