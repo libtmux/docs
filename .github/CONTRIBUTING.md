@@ -952,7 +952,8 @@ Then open `/go/guides/capturing-output/?panels=1`.
 
 CI builds and audits a preview of the site for every pull request and runs the
 publisher against it, but uploads nothing. To read the pages,
-[build them locally](#building-and-previewing).
+[build them locally](#building-and-previewing), or ask a maintainer to
+[publish the preview](../docs/ci.md#website-previews-previewyml) for a few days.
 
 Keep commits focused on one topic. Explain the problem, resulting behavior,
 and verification, including failures or skipped checks. Keep unrelated

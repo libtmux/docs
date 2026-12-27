@@ -421,29 +421,55 @@ to another artifact with the same name.
 No job in this workflow has OIDC, secrets or a GitHub Environment, so a PR
 uploads nothing, whether it comes from a fork or not. There is no
 `workflow_run` handoff or checkout of PR code under `pull_request_target`.
+A maintainer publishes the artifact, when someone needs to read it, with
+[`preview.yml`](#website-previews-previewyml).
 
-`reusable-deploy.yml` can still publish this repository's preview at `pr-<n>/`:
-with `version-kind: pr`, an artifact ID and no `port`. Only callers from
-`libtmux/docs` or `tony/libtmux-docs` may omit `port`. Port callers retain
-their source and artifact provenance checks.
-
-The PR workflow shares `deploy-shell-pr-<n>` concurrency with preview cleanup.
 A superseding PR commit cancels the old audit; production publication
 keeps its separate serialized, non-cancelling queue in `deploy-shell.yml`.
 
-## `pr-preview-cleanup.yml`
+## Website previews (`preview.yml`)
 
-Deletes `pr-<n>/` when a same-repository PR closes. A fork PR never gets a
-preview, and its run gets no OIDC token or secrets, so the job skips it. GitHub
-runs no `pull_request` workflow for a PR closed while it has a merge conflict;
-dispatch the workflow with that PR's number to delete its preview.
+A maintainer can publish a PR's site at `https://libtmux.org/pr-<n>/` for one to
+seven days, three unless told otherwise:
+
+```console
+$ gh workflow run preview.yml \
+    --repo libtmux/docs \
+    -f pr=42 \
+    -f days=3
+```
+
+Add `-f port=go` to publish only that port and the shared pages; links to other
+ports then lead nowhere. The run's summary gives the address and the time the
+preview ends. Starting it again replaces the preview and restarts its time.
+
+Nothing is built. The run takes the `preview-dist` artifact of the passing
+`test` run for the PR's current head, which is kept for a week, and stops if
+there is none. It refuses a fork's PR and one that is closed.
+
+GitHub lets anyone with write access start a workflow, so the first job reads
+the role of whoever did and stops unless it is `maintain` or `admin`. It has no
+OIDC and no secrets. The `docs-preview` environment has to admit only the
+default branch: otherwise a copy of the workflow edited on another branch could
+publish without that check.
+
+## Preview cleanup (`pr-preview-cleanup.yml`)
+
+Deletes a preview when its PR closes, and every six hours deletes the ones whose
+time is up or whose PR is closed. The scheduled run also covers a PR closed
+while it has a merge conflict, for which GitHub runs no `pull_request` workflow.
+Dispatch it with a PR's number to delete that preview at once.
+
+A preview's end is the name of an object in it,
+`pr-<n>/_preview/expires-<unix seconds>.json`, because the cleanup role can list
+the bucket but not read from it. The object goes up before the pages, so an
+upload that stops halfway expires too.
 
 It triggers on `pull_request: types: [closed]`, because GitHub refuses to
-start this job on `pull_request_target` (#508). It reads only the PR number,
-validated as numeric before use, and checks out nothing. An unmerged PR runs
-its own copy of the workflow, so the boundary is the cleanup role, which can
-only list and delete under `pr-*`. It shares its concurrency group
-(`deploy-shell-pr-<n>`) with the PR's own run.
+start this job on `pull_request_target` (#508). An unmerged PR runs its own copy
+of the workflow, so the boundary is the cleanup role, which can only list and
+delete under `pr-<n>/`. The scripts it runs come from the default branch.
+Uploading and deleting one preview share a queue, `site-preview-<n>`.
 
 It runs under its own `docs-preview-cleanup` environment, and the cleanup
 role trusts only that environment's subject claim.
@@ -568,17 +594,17 @@ older ones. Run it again: the sync uploads what is missing. A port's
 | `LIBTMUX_DOCS_BUCKET` | every workflow above | bucket name, not prefix-scoped | repo or org |
 | `LIBTMUX_DOCS_DISTRIBUTION` | shell publication; optional and unused by the port publisher | one CloudFront distribution | repo or org |
 | `LIBTMUX_DOCS_ROLE_ARN` | `deploy-shell.yml`'s `publish-root` (direct job, may be Environment-scoped); each port's own `docs.yml` (passed through a `uses:` job, must be repo/org) | production write role, scoped to that caller's own prefix(es) | see "Used by" |
-| `LIBTMUX_DOCS_PREVIEW_ROLE_ARN` | a caller that publishes previews (passed through a `uses:` job) | scoped to `pr-*/` only | repo or org |
-| `LIBTMUX_DOCS_PREVIEW_CLEANUP_ROLE_ARN` | `pr-preview-cleanup.yml` (direct job, may be Environment-scoped) | scoped to `pr-*/` delete only | repo, org, or the `docs-preview-cleanup` Environment |
+| `LIBTMUX_DOCS_PREVIEW_ROLE_ARN` | `preview.yml`'s `publish` (direct job, may be Environment-scoped); a port that publishes previews (passed through a `uses:` job, must be repo/org) | scoped to `pr-<n>/`, or to a port's `pr-<port>-*` | see "Used by" |
+| `LIBTMUX_DOCS_PREVIEW_CLEANUP_ROLE_ARN` | `pr-preview-cleanup.yml` (direct jobs, may be Environment-scoped) | scoped to `pr-<n>/` list and delete only | repo, org, or the `docs-preview-cleanup` Environment |
 
 Any secret that flows through a `uses:`/`secrets:` pass-through — every
-secret named in the "Opting in" recipe above, and the preview role
-— must live at the repository or organization level, never on a GitHub
+secret named in the "Opting in" recipe above — must live at the repository or
+organization level, never on a GitHub
 Environment: the job doing the passing can't declare `environment:`, so an
 Environment-scoped secret resolves empty at that point (see "Opting in a
 port repo"). Only secrets read inside a normal job that itself declares
-`environment:` directly (`publish-root`, `pr-preview-cleanup.yml`'s
-`cleanup`) may safely live on that Environment.
+`environment:` directly (`publish-root`, and the jobs of `preview.yml` and
+`pr-preview-cleanup.yml`) may safely live on that Environment.
 
 Per-port roles and bucket policies live wherever that port's own
 infrastructure lives; this repo's own three roles are `infra/`'s concern,

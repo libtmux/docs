@@ -73,13 +73,15 @@ not add a SPA fallback for it; there is nothing for a fallback to catch.
 ## PR previews: `pr-<n>/` in this bucket
 
 A preview of this repository's site sits at `pr-<n>/` in `s3://libtmux-docs`,
-and only the role behind the `docs-preview` environment can write there. Pull
-requests build and audit with no AWS credentials and publish nothing. A port's
-own previews sit at `pr-<port>-<n>/`, with a role narrowed to `pr-<port>-*`.
+and only the role behind the `docs-preview` environment can write there. A
+maintainer publishes one with `preview.yml`; pull requests build and audit with
+no AWS credentials and publish nothing. A port's own previews sit at
+`pr-<port>-<n>/`, with a role narrowed to `pr-<port>-*`.
 
-`pr-preview-cleanup.yml` deletes the prefix when its pull request closes. A
-bucket lifecycle rule expires objects under `pr-` after 30 days, as the
-backstop for a cleanup that never runs. One rule covers both kinds of preview.
+`pr-preview-cleanup.yml` deletes the prefix when its time is up or its pull
+request closes. A bucket lifecycle rule expires objects under `pr-` after 30
+days, as the backstop for a cleanup that never runs. One rule covers both kinds
+of preview.
 
 ## Addresses the site used to have
 
