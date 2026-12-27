@@ -55,13 +55,30 @@ function run(args: string[], env: Record<string, string> = {}) {
 }
 
 describe('gen-tmux-capabilities', () => {
-  it('leaves a port without a committed capability page for the next model refresh', () => {
-    const out = join(scratch, 'without-page.json')
-    const before = JSON.stringify({ schema: 1, tmux: { releases: ['3.4'] }, ports: {} })
-    writeFileSync(out, before)
-    const result = run(['--source-bound', '--out', out], { LIBTMUX_DOCS_SOURCE_SHA: 'f'.repeat(40) })
+  it('writes the page of a port whose source has a manifest, whether or not an earlier build did', () => {
+    const { dir } = checkout(manifest([]), manifest(['tmux.Server.Attach']))
+    const revision = git(dir, 'rev-parse', 'HEAD')
+    const out = join(scratch, 'first-page.json')
+    writeFileSync(out, JSON.stringify({ schema: 1, tmux: { releases: ['3.3a', '3.4'] }, ports: {} }))
+    const result = run(['--source-bound', '--out', out, '--models', models(revision)], { LIBTMUX_DOCS_CHECKOUT_GO: dir, LIBTMUX_DOCS_SOURCE_SHA: revision })
     expect(result.status, result.stderr).toBe(0)
-    expect(readFileSync(out, 'utf8')).toBe(before)
+    expect(JSON.parse(readFileSync(out, 'utf8')).ports.go).toMatchObject({ revision, capabilities: [{ apis: ['tmux.Server.Attach'] }] })
+  })
+
+  it('writes no page for a port whose source has no manifest, or for a wrapper of another port', () => {
+    const { dir } = checkout(manifest([]), manifest(['tmux.Server.Attach']))
+    git(dir, 'rm', '-q', 'capabilities.json')
+    git(dir, 'commit', '-q', '-m', 'no manifest')
+    const revision = git(dir, 'rev-parse', 'HEAD')
+    const out = join(scratch, 'without-page.json')
+    for (const port of ['go', 'kotlin']) {
+      writeFileSync(out, JSON.stringify({ schema: 1, tmux: { releases: ['3.3a', '3.4'] }, ports: {} }))
+      const result = run(['--port', port, '--source-bound', '--out', out, '--models', models(revision)], { LIBTMUX_DOCS_CHECKOUT_GO: dir, LIBTMUX_DOCS_SOURCE_SHA: revision })
+      expect(result.status, result.stderr).toBe(0)
+      const written = JSON.parse(readFileSync(out, 'utf8'))
+      expect(written.ports).toEqual({})
+      expect(written.tmux.releases).toEqual(['3.3a', '3.4'])
+    }
   })
 
   it('updates an existing port with the source build without a tmux checkout', () => {
