@@ -50,7 +50,7 @@ these files beside its pages:
 | File | Used for |
 |---|---|
 | `build-provenance.json` | which source and docs revision the tree came from |
-| `port-data.json.gz` | the API model, examples and guides the shared pages quote |
+| `port-data.json.gz` | the port's settings, pages, data, API model and guides, which the shared pages and the other ports quote |
 | `search.ndjson.gz` | the port's search records |
 | `targets.json`, `objects.inv` | the addresses other pages link to |
 | `docs.json` | the port's page list |
@@ -299,13 +299,15 @@ action records the checkout before they run, so files they write do not count
 as uncommitted changes. A port that skips its export fails the build instead of
 publishing an older API.
 
-Two ports read a second repository, which the action downloads at the commit
-this revision names:
+The port's pages, data and settings come from its `docs` folder. See
+[A port's docs folder](port-folder.md).
 
-| Port | Variable | Repository |
-|---|---|---|
-| `py` | `LIBTMUX_DOCS_WORKSPACE_PY`, `LIBTMUX_DOCS_MCP_PY` | `tmuxp`, `libtmux-mcp` |
-| `lean` | `LIBTMUX_DOCS_CHECKOUT_LEAN_EXPORTER` | the reviewed exporter commit |
+Two ports read a second repository, which the action downloads:
+
+| Port | Variable | Repository | Commit named by |
+|---|---|---|---|
+| `py` | `LIBTMUX_DOCS_WORKSPACE_PY`, `LIBTMUX_DOCS_MCP_PY` | `tmuxp`, `libtmux-mcp` | the port's `libtmux-docs.toml` |
+| `lean` | `LIBTMUX_DOCS_CHECKOUT_LEAN_EXPORTER` | the reviewed exporter commit | this revision |
 
 Lean's compiler is still reviewed here. Before the port can publish with a new
 Lean version, run the homepage program with it and add its commit to

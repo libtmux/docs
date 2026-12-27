@@ -1,5 +1,5 @@
 name: libtmux docs
-description: Build a libtmux port's documentation, and publish it to the port's own folder on libtmux.org.
+description: Build the documentation in a libtmux port's docs folder, and publish it to the port's address on libtmux.org.
 author: libtmux
 
 branding:
@@ -11,7 +11,10 @@ inputs:
     description: The port's name in libtmux.org's addresses, such as go.
     required: true
   path:
-    description: Directory the port is checked out in, at the commit to document.
+    description: >-
+      Directory the port is checked out in, at the commit to document. Its
+      docs/libtmux-docs.toml describes the port, and docs/pages/, docs/data/
+      and docs/overrides/ hold its documentation.
     required: false
     default: "."
   prepare:
@@ -90,6 +93,15 @@ runs:
         INPUT_BUCKET: ${{ inputs.bucket }}
         INPUT_SITE: ${{ inputs.site }}
       run: node "$ACTION_PATH/scripts/docs-action.mjs" plan
+
+    - name: Lay out the port's documentation
+      shell: bash
+      env:
+        ACTION_PATH: ${{ steps.action.outputs.path }}
+        PORT: ${{ steps.plan.outputs.port }}
+        SOURCE: ${{ steps.plan.outputs.source }}
+        LIBTMUX_DOCS_SITE: ${{ inputs.site }}
+      run: bash "$ACTION_PATH/scripts/docs-action.sh" lay
 
     # A step of its own, so that a failed export is not mistaken for a failed
     # build. It has no GitHub token or AWS sign-in to lose.

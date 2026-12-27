@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# The work action.yml does once docs-action.mjs has decided what a run is: `prepare` records the inputs and runs the
-# port's own export, `build` builds the port's tree from its checkout, and `publish` puts that tree in the port's folder.
+# The work action.yml does once docs-action.mjs has decided what a run is: `lay` puts the port's docs folder, and what
+# the other ports published, where the site reads them, `prepare` records the inputs and runs the port's own export, `build` builds the port's tree from its checkout, and `publish` puts that tree in the port's folder.
 set -euo pipefail
 scripts=$(cd "$(dirname "$0")" && pwd)
 
@@ -24,6 +24,11 @@ fetch() {
   git -C "$3" fetch --quiet --depth 1 "${GITHUB_SERVER_URL:-https://github.com}/$1" "$2" ||
     { echo "::error::could not read $1 at $2" >&2; return 1; }
   git -C "$3" checkout --quiet --detach "$2"
+}
+
+lay() {
+  node "$scripts/fetch-published.mjs" "$RUNNER_TEMP/published" --data
+  node "$scripts/port-docs.mjs" lay --own "$PORT" "$SOURCE/docs" --bundles "$RUNNER_TEMP/published"
 }
 
 prepare() {
@@ -79,7 +84,7 @@ publish() {
 }
 
 case "${1:-}" in
-  prepare | build | publish) "$1" ;;
+  lay | prepare | build | publish) "$1" ;;
   fetch) fetch "${@:2}" ;;
-  *) echo 'usage: docs-action.sh prepare|build|publish' >&2; exit 2 ;;
+  *) echo 'usage: docs-action.sh lay|prepare|build|publish' >&2; exit 2 ;;
 esac

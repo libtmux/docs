@@ -23,6 +23,8 @@ function checkout(repository: string): { directory: string; sha: string } {
   git('init')
   git('remote', 'add', 'origin', `https://github.com/${repository}`)
   writeFileSync(join(directory, 'README.md'), 'a port')
+  mkdirSync(join(directory, 'docs'))
+  writeFileSync(join(directory, 'docs/libtmux-docs.toml'), `schema = 1\n[ports.any]\nrepo = "${repository}"\n`)
   git('add', '.')
   git('-c', 'user.name=Test', '-c', 'user.email=test@example.org', 'commit', '-m', 'fixture')
   return { directory, sha: git('rev-parse', 'HEAD') }
@@ -137,18 +139,32 @@ describe('docs action: preparing what a port exports', { timeout: 30_000 }, () =
 })
 
 describe('docs action: other repositories a port is built with', { timeout: 30_000 }, () => {
-  it('names the repositories this revision documents beside Python, and the exporter Lean is read with', () => {
-    const list = (port: string) => execFileSync(process.execPath, [join(root, 'scripts/docs-action.mjs'), 'companions'], {
-      encoding: 'utf8', env: { PATH: process.env.PATH, PORT: port },
+  /** The companions of a port whose docs/libtmux-docs.toml names these. */
+  function list(port: string, repo: string, companions = '') {
+    const source = temporary()
+    mkdirSync(join(source, 'docs'))
+    writeFileSync(join(source, 'docs/libtmux-docs.toml'), `schema = 1\n[companions]\n${companions}\n[ports.${port}]\nrepo = "${repo}"\n`)
+    return spawnSync(process.execPath, [join(root, 'scripts/docs-action.mjs'), 'companions'], {
+      encoding: 'utf8', env: { PATH: process.env.PATH, PORT: port, SOURCE: source },
     })
-    const py = JSON.parse(readFileSync(join(root, 'site/src/data/api/py.json'), 'utf8')).sources
-    const revision = (product: string) => py.find((source: { product: string }) => source.product === product).extractedRevision
-    expect(list('py').trim().split('\n')).toEqual([
-      `LIBTMUX_DOCS_WORKSPACE_PY tmux-python/tmuxp ${revision('workspace')}`,
-      `LIBTMUX_DOCS_MCP_PY tmux-python/libtmux-mcp ${revision('mcp')}`,
+  }
+
+  it('names the repositories the port\'s settings list, and the exporter Lean is read with', () => {
+    expect(list('py', 'tmux-python/libtmux', `"tmux-python/tmuxp" = "${'a'.repeat(40)}"\n"tmux-python/libtmux-mcp" = "${'b'.repeat(40)}"`).stdout.trim().split('\n')).toEqual([
+      `LIBTMUX_DOCS_WORKSPACE_PY tmux-python/tmuxp ${'a'.repeat(40)}`,
+      `LIBTMUX_DOCS_MCP_PY tmux-python/libtmux-mcp ${'b'.repeat(40)}`,
     ])
-    expect(list('lean').trim()).toBe(`LIBTMUX_DOCS_CHECKOUT_LEAN_EXPORTER libtmux/libtmux-lean ${LEAN_EXPORTER}`)
-    expect(list('go')).toBe('')
+    expect(list('lean', 'libtmux/libtmux-lean').stdout.trim()).toBe(`LIBTMUX_DOCS_CHECKOUT_LEAN_EXPORTER libtmux/libtmux-lean ${LEAN_EXPORTER}`)
+    expect(list('go', 'libtmux/libtmux-go').stdout).toBe('')
+  })
+
+  it.each([
+    ['a repository no generator reads', `"someone/else" = "${'a'.repeat(40)}"`, /nothing in this build reads someone\/else/],
+    ['a branch, whose commit could change', '"tmux-python/tmuxp" = "master"', /full commit, not 'master'/],
+  ])('refuses %s', (_, companions, message) => {
+    const { status, stderr } = list('py', 'tmux-python/libtmux', companions)
+    expect(status).toBe(1)
+    expect(stderr).toMatch(message)
   })
 
   it('checks one out at the commit asked for, named after the repository it came from', () => {
@@ -197,7 +213,8 @@ describe('docs action: the steps', () => {
 
   it('signs in to AWS only to publish, and only once the built tree has been checked', () => {
     const at = (text: string) => steps.findIndex((step) => step.includes(text))
-    expect(at('docs-action.sh" prepare')).toBeGreaterThan(at('docs-action.mjs" plan'))
+    expect(at('docs-action.sh" lay')).toBeGreaterThan(at('docs-action.mjs" plan'))
+    expect(at('docs-action.sh" prepare')).toBeGreaterThan(at('docs-action.sh" lay'))
     expect(at('docs-action.sh" build')).toBeGreaterThan(at('docs-action.sh" prepare'))
     expect(at('configure-aws-credentials')).toBeGreaterThan(at('docs-action.sh" build'))
     expect(at('docs-action.sh" publish')).toBeGreaterThan(at('configure-aws-credentials'))

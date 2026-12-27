@@ -385,6 +385,7 @@ export interface Port {
   installNote?: string
 }
 
+/** Each port's settings, from its repository's docs/libtmux-docs.toml. scripts/port-docs.mjs writes the module. */
 export const PORTS = REGISTERED as readonly Port[]
 
 export const API_MODEL_PORTS = PORTS.filter((port) => port.referenceKind !== 'guide')

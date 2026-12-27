@@ -16,9 +16,11 @@ change.
 
 The site is one tree in English: shared pages at `/`, a port at `/<port>/`, and
 tmux's manual, catalog and C reference at `/tmux/<version>/`. Each port's
-repository builds and publishes its own tree. This repository publishes the
-shared pages and tmux's documents, and is where the packages every build uses
-live. A preview of a port's pull request is at `/pr-<port>-<n>/`.
+repository holds that port's documentation, and builds and publishes its tree.
+This repository publishes the shared pages and tmux's documents, and is where
+the packages every build uses live. It holds no port's pages or data: see
+[A port's docs folder](../docs/port-folder.md). A preview of a port's pull
+request is at `/pr-<port>-<n>/`.
 
 The shell renders a unified API reference at `/<port>/reference/` for all 23 language entries in `PORTS` (19 core ports and 4 JVM and .NET
 companion libraries) from extracted models in `site/src/lib/api-models.ts`.

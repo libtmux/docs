@@ -8,7 +8,10 @@ import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { LEAN_EXPORTER } from '../site/src/lib/lean-revisions.ts'
 import { PORT_BY_SLUG, portTree } from '../site/src/lib/ports.ts'
+import { checkoutIdentity } from './lib/checkout-identity.mjs'
 import { committedBytes } from './lib/port-checkout.mjs'
+
+export { checkoutIdentity }
 
 export const RECORD = 'build-provenance.json'
 const SHA = /^[0-9a-f]{40}$/
@@ -20,7 +23,6 @@ const check = (condition, message) => { if (!condition) fail(message) }
 const json = (file) => JSON.parse(readFileSync(file, 'utf8'))
 export const digest = (bytes) => createHash('sha256').update(bytes).digest('hex')
 const write = (file, value) => writeFileSync(file, `${JSON.stringify(value, null, 2)}\n`)
-const git = (directory, ...args) => execFileSync('git', ['-C', directory, ...args], { encoding: 'utf8' }).trim()
 
 function validateVersion(version) {
   check(typeof version === 'string' && segment.test(version) && !/[\r\n]/.test(version) && !version.includes('..'), 'invalid version')
@@ -30,15 +32,6 @@ export function workflowIdentity(repository, sha) {
   check(repository === 'libtmux/docs' && SHA.test(sha ?? ''),
     'GitHub Cloud job.workflow_repository/job.workflow_sha must identify libtmux/docs at a full commit SHA')
   return { repository, sha }
-}
-
-export function checkoutIdentity(directory) {
-  const origin = git(directory, 'remote', 'get-url', 'origin')
-  const repository = /^(?:https:\/\/github\.com\/|git@github\.com:|(?:git\+)?ssh:\/\/git@github\.com\/)([^/]+\/[^/]+?)(?:\.git)?$/.exec(origin)?.[1]
-  check(repository, `checkout has no GitHub origin: ${directory}`)
-  const sha = git(directory, 'rev-parse', 'HEAD')
-  check(SHA.test(sha), 'checkout HEAD must be a full SHA')
-  return { repository, sha, dirty: git(directory, 'status', '--porcelain', '--untracked-files=normal') !== '' }
 }
 
 /**

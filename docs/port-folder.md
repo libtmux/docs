@@ -1,0 +1,83 @@
+# A port's docs folder
+
+Each port keeps its own documentation, in the `docs` folder of its repository.
+This repository holds the site that draws it.
+
+| Path | What it holds |
+|---|---|
+| `docs/libtmux-docs.toml` | the port's name, packages, install commands and other settings |
+| `docs/pages/` | its written pages, at their place in the port's address |
+| `docs/data/` | facts written or recorded by hand: featured examples, recordings, copy |
+| `docs/overrides/` | files that replace or add to `site/src/` in this port's build alone |
+
+A repository with several ports gives each its own folder one level down, such
+as `docs/pages/kotlin/` and `docs/data/kotlin/`. One `libtmux-docs.toml`
+describes them all.
+
+Anything a build makes from source stays out of the folder: the API reference,
+source guides, MCP tool lists and tmux coverage.
+
+## Work on a port's pages
+
+Run this in the port's checkout. It needs Node 24 or later, and none of the
+port's own toolchain:
+
+```console
+$ node ../docs/scripts/libtmux-docs.mjs dev
+```
+
+Name the port when the repository has several:
+
+```console
+$ node ../docs/scripts/libtmux-docs.mjs dev kotlin
+```
+
+Pages, data, settings and overrides come from the folder, and an edit shows in
+the browser. The API reference, and everything about the other ports, comes from
+what each port last published. `--offline` uses the copy an earlier run kept.
+
+To see an API change, build the port as its workflow does. See
+[With the docs action](ci.md#with-the-docs-action).
+
+## Settings
+
+```toml
+schema = 1
+
+[ports.go]
+name = "Go"
+repo = "libtmux/libtmux-go"
+packageName = "github.com/libtmux/libtmux-go/tmux"
+```
+
+A port's settings are the fields of `Port` in
+[`site/src/lib/ports.ts`](../site/src/lib/ports.ts), which explains each one.
+
+Python's API is read from two more repositories. Its settings name the commit
+of each:
+
+```toml
+[companions]
+"tmux-python/tmuxp" = "<full commit>"
+"tmux-python/libtmux-mcp" = "<full commit>"
+```
+
+## Overrides
+
+`docs/overrides/components/Header.astro` replaces
+`site/src/components/Header.astro` while this port builds. No other port and no
+shared page sees it. The path must match the version of this repository that the
+port's workflow is pinned to, so check overrides when moving the pin.
+
+## How a build puts the folder in place
+
+`scripts/port-docs.mjs lay` copies the folder to where the site reads it, beside
+what every other port last published. It stops on a data file the site does not
+read, and on a port that describes an address belonging to another repository.
+[`site/src/data/ports.json`](../site/src/data/ports.json) says which repository
+owns each address, and in which order the ports are listed.
+
+Each port publishes its documentation again as `/<port>/port-data.json.gz`. The
+shared pages and the other ports quote it from there. A port whose copy was
+written by an incompatible version of this repository is left out, and the log
+names it.

@@ -150,7 +150,7 @@ jobs:
         run: |
           set -euo pipefail
           node scripts/fetch-published.mjs published
-          find published -name port-data.json.gz -print0 | sort -z | xargs -0r node scripts/port-data.mjs unpack
+          node scripts/port-docs.mjs lay --bundles published
 
       - name: Build the shared pages
         env:

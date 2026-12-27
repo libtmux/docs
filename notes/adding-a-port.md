@@ -1,14 +1,18 @@
 # Adding a port
 
-`site/src/lib/ports.ts` is the single source of truth for supported ports: nav,
-the port switcher, the sidebar scope, the parity table,
-sitemap generation, and the build script all read it. Adding a port means
-editing it and the handful of places that can't derive from it — nowhere
-else should need a per-port `if`.
+A port describes itself in `docs/libtmux-docs.toml` in its own repository: nav,
+the port switcher, the sidebar scope, the parity table, sitemap generation, and
+the build script all read it. Adding a port means writing that file, registering
+the port here, and editing the handful of places that can't derive from it.
+Nowhere else should need a per-port `if`.
 
-## 1. Add the entry to `ports.ts`
+## 1. Register the port and write its settings
 
-Add a `Port` object to the `PORTS` array with every required field:
+Add the slug and its repository to `site/src/data/ports.json`, which decides who
+owns the address and where the port is listed. Then write the port's docs folder,
+described in [A port's docs folder](../docs/port-folder.md). Its
+`[ports.<slug>]` table is a `Port` from `site/src/lib/ports.ts`, with every
+required field:
 `slug`, `name`, `language`, `packageName`, `repo`, `checkout`, `worktree`,
 `versionedDocs`, `tagGrammar`, `renderer`, `generator`, `installs`,
 `initProject`, and `installForms`. Add `registry`, `packages`,

@@ -68,11 +68,11 @@ describe('deterministic build provenance', () => {
   it('reads its own committed files, or a downloaded action\'s where there is no history to ask', () => {
     const { directory, sha } = repository('libtmux/docs', 'an exporter')
     writeFileSync(join(directory, 'source.txt'), 'edited since')
-    expect(docsFile(directory, sha, 'source.txt', {}).toString()).toBe('an exporter')
+    expect(docsFile(directory, sha, 'source.txt', {})?.toString()).toBe('an exporter')
     const downloaded = temporary()
     writeFileSync(join(downloaded, 'source.txt'), 'an exporter')
     const env = { LIBTMUX_DOCS_ACTION_SHA: publisherSha }
-    expect(docsFile(downloaded, publisherSha, 'source.txt', env).toString()).toBe('an exporter')
+    expect(docsFile(downloaded, publisherSha, 'source.txt', env)?.toString()).toBe('an exporter')
     expect(() => docsFile(downloaded, sha, 'source.txt', env)).toThrow(`source.txt comes from ${publisherSha}, not ${sha}`)
   })
 
