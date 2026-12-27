@@ -47,6 +47,7 @@ export const portFiles = (slug) => ({
   [`site/src/data/port-guides/${slug}.json`]: null,
   [`site/src/data/mcp-protocol/${slug}.json`]: null,
   [`site/src/data/tmux-usage/${slug}.json`]: DERIVES_USAGE.has(slug) ? null : 'data/tmux-usage.json',
+  [`site/src/data/api-history/${slug}.json`]: 'data/api-history.json',
   [`site/src/data/core-recordings/${slug}.json`]: 'data/core-recordings.json',
   [`site/src/data/mcp-transcripts/${slug}.json`]: 'data/mcp-transcripts.json',
   ...(slug === 'powershell' ? { 'site/src/data/api-dependencies/powershell.csharp.json': 'data/api-dependencies/csharp.json' } : {}),

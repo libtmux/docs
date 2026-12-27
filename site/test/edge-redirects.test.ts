@@ -31,7 +31,12 @@ describe('old addresses at the edge', () => {
   it.each(['3.2a', '3.7c', 'latest'])('keeps tmux version %s', (version) => {
     expect(landing(`/en/tmux/${version}/manual/`)).toBe(`/tmux/${version}/manual/`)
     expect(landing(`/tmux/${version}/manual/`)).toBe(`/tmux/${version}/manual/index.html`)
-    expect(landing(`/tmux/${version}`)).toBe(`/tmux/${version}/`)
+  })
+
+  it.each(['3.2a', '3.7c', 'latest'])('starts a reader of tmux version %s at its manual', (version) => {
+    const manual = `/tmux/${version}/manual/`
+    for (const uri of [`/tmux/${version}/`, `/tmux/${version}`, `/en/tmux/${version}/`, `/ja/tmux/${version}/index.html`]) expect(landing(uri)).toBe(manual)
+    expect(ask(manual).statusCode).toBeUndefined()
   })
 
   it('remembers the moves once they are declared permanent', () => {

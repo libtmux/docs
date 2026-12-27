@@ -14,7 +14,7 @@ described in [A port's docs folder](../docs/port-folder.md). Its
 `[ports.<slug>]` table is a `Port` from `site/src/lib/ports.ts`, with every
 required field:
 `slug`, `name`, `language`, `packageName`, `repo`, `checkout`, `worktree`,
-`versionedDocs`, `tagGrammar`, `renderer`, `generator`, `installs`,
+`tagGrammar`, `renderer`, `generator`, `installs`,
 `initProject`, and `installForms`. Add `registry`, `packages`,
 `productAvailability`, `ecosystemHost`, and `publishesOwnApi` only when their
 contracts apply. Choose `renderer` and optional `ecosystemHost` first:
@@ -432,6 +432,58 @@ Parent callers opt into `include-wrappers: true` in `port-docs.yml`. Use
 concurrency group. A dispatch can select a wrapper directly to rebuild only that language. The
 workflow checks that the calling repository owns the selected library.
 Its publisher role must grant that family's prefixes.
+
+### Record when a name was added
+
+A port has one tree, so its reference says which release first had each public
+name. A name says so in its own doc comment. Some languages have a tag for it:
+
+| Port | Tag |
+| ---- | --- |
+| Java, Kotlin, OCaml, Scala, TypeScript | `@since 1.2.0` |
+| Ruby | `@since 1.2.0` on a method |
+| Elixir | `since` in the doc metadata |
+| Erlang | `since` in the metadata of a function or a type |
+| Clojure | `:added "1.2.0"` in the var metadata |
+| Python | `.. versionadded:: 1.2.0` |
+
+Everywhere else, end the comment with a paragraph of its own. This form works
+in every port, and a sentence can follow the version:
+
+```text
+versionadded: 1.2.0
+versionchanged: 1.3.0 Waits for the pane to exit.
+```
+
+A PowerShell command takes it in `DESCRIPTION`, and a C# record parameter in its
+`<param>`. A struct field in Elixir, a record in Erlang and a record component
+in Java have no comment of their own. Name a new one in a change note that
+starts with "Adds", on the type or module that holds it:
+``versionchanged: 1.3.0 Adds `timeout`.`` When the version is newer than the
+port's newest release, the page says "Not released yet".
+
+The port's `docs/data/api-history.json` dates the names that had no note when
+the site stopped keeping a tree per release. It lists what each release added,
+read from that release's tag. A package with tags of its own is dated by those.
+A first version of `null` marks names that are older than the first tag and
+stay undated. Names added since then need a note, not a new entry.
+
+Python's workspace and MCP packages release from their own repositories. Their
+names are not checked, and a page says "Added in" only where a note does.
+
+A pull request to the port fails when a public name is in neither place, and a
+new type needs one note for itself and its members. Any other build only warns.
+The port's `docs.yml` has to run for every source file, or the next pull
+request it does run for fails on someone else's name.
+
+A port that has released nothing has no history file, and nothing is checked.
+After its first release, check out that tag, generate the port's model from it
+in this repository and record its names in the port:
+
+```bash
+$ jq -c '[["0.1.0", ([.symbols[] | .publicId // .id] | unique)]]' \
+    site/src/data/api/<port>.json > ../libtmux-<port>/docs/data/api-history.json
+```
 
 ## 4. Publish the first tree
 

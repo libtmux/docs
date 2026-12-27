@@ -18,7 +18,6 @@ import { buildTarget, linkedVersionFor } from '../lib/versions.ts'
  */
 export function rehypeSiteRoot() {
   const root = (process.env.LIBTMUX_DOCS_ROOT || '/').replace(/\/+$/, '')
-  const portRoot = (process.env.LIBTMUX_DOCS_SITE_ROOT || root).replace(/\/+$/, '')
   const buildPort = process.env.LIBTMUX_DOCS_PORT
 
   return (tree, file) => {
@@ -26,7 +25,7 @@ export function rehypeSiteRoot() {
     // A README whose header is HTML (Erlang's, written for ex_doc) reaches the
     // tree as raw HTML, so its localized `<img src="/badges/…">` tags are not
     // elements; they take the same own-mount rule as a Markdown badge.
-    const badgeMount = port === buildPort ? `${portRoot}/${portTree(port, buildTarget(process.env).version).slice(0, -1)}` : root
+    const badgeMount = port === buildPort ? `${root}/${portTree(port, buildTarget(process.env).version).slice(0, -1)}` : root
     visit(tree, 'raw', (node) => {
       if (typeof node.value !== 'string' || !node.value.includes('/badges/')) return
       node.value = node.value.replace(/(\bsrc=)(["'])\/badges\//g, (_, attr, quote) => `${attr}${quote}${badgeMount}/badges/`)
@@ -43,7 +42,7 @@ export function rehypeSiteRoot() {
       // its guides' badges from its own mount and never depends on the root
       // build having published the same content hash.
       const ownMount = attr === 'src' && value.startsWith('/badges/') && owner === buildPort
-      node.properties[attr] = attr === 'href' ? proseHref(value, root, owner, version, portRoot)
+      node.properties[attr] = attr === 'href' ? proseHref(value, root, owner, version)
         : ownMount ? `${badgeMount}${value}` : `${root}${value}`
     })
   }

@@ -9,6 +9,7 @@ import { properties } from './src/lib/properties.mjs'
 import { haskell } from './src/lib/haskell.mjs'
 import { fileGrammars } from './src/lib/grammars/index.mjs'
 import bash from 'shiki/langs/bash.mjs'
+import elixirHeex from 'shiki/langs/elixir-heex.mjs'
 
 /**
  * Expressive Code options live here rather than inline in astro.config.ts
@@ -31,7 +32,8 @@ export default defineEcConfig({
     )
   },
   plugins: [shellPrompt(), copyReadiness(), codeFrame()],
-  shiki: { langs: [tmuxUsage, ...bash, tmuxShell, tmuxConfig, properties, ...haskell, ...fileGrammars],
+  // Elixir embeds `elixir-heex`, which Shiki leaves out of the bundled languages Expressive Code looks in.
+  shiki: { langs: [tmuxUsage, ...bash, ...elixirHeex, tmuxShell, tmuxConfig, properties, ...haskell, ...fileGrammars],
     langAlias: { sbt: 'scala', edn: 'clojure', tmux: 'tmux-config', properties: properties.name } },
   useDarkModeMediaQuery: false,
   themeCssSelector: (theme) =>

@@ -17,7 +17,6 @@ function page(storage: Record<string, string> = {}, system = 'light') {
   for (const [key, value] of Object.entries(storage)) window.localStorage.setItem(key, value)
   const media = window.matchMedia('(prefers-color-scheme: dark)')
   window.matchMedia = () => media
-  window.fetch = (async () => ({ ok: true, json: async () => ({ schema: 1, ports: {}, defaultVersion: {} }) })) as unknown as typeof window.fetch
   return { window, media }
 }
 

@@ -73,7 +73,7 @@ describe('Python docstring structure', () => {
 
   it('retains every directive in Notes without leaking reST markers or an empty heading', () => {
     const doc = parsePythonDoc('Summary.\n\nNotes\n-----\n.. versionchanged:: 2.0\n    New behavior.\n\n.. versionchanged:: 1.0\n    Earlier behavior.\n\n.. warning::\n    Check :class:`Server`.').doc
-    expect(doc.changed).toBe('2.0 — New behavior.\n\n1.0 — Earlier behavior.')
+    expect(doc.changed).toBe('2.0: New behavior.\n\n1.0: Earlier behavior.')
     expect(doc.admonitions).toEqual([{ kind: 'warning', text: 'Check :class:`Server`.' }])
     expect(doc.body).toBeUndefined()
   })

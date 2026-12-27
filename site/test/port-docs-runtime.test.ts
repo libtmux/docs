@@ -628,7 +628,7 @@ describe('Lua documentation producer', () => {
     const at = (name: string) => workflow.indexOf(`name: ${name}\n`)
     const snapshot = at('Snapshot source inputs before native generation')
     const names = ['Install the selected Lua tooling', 'Bootstrap the pinned LuaLS exporter and its LuaJIT', 'Export Lua API from the selected source']
-    expect(at('Record the Lua documentation tooling checkout')).toBeLessThan(snapshot)
+    expect(at('Record the documentation tooling checkout')).toBeLessThan(snapshot)
     const order = [snapshot, ...names.map(at), at("Build this port's tree")]
     expect(order).toEqual(order.toSorted((a, b) => a - b))
     expect(order[0]).toBeGreaterThan(-1)
@@ -637,7 +637,7 @@ describe('Lua documentation producer', () => {
     for (const name of names) expect(step(name)).toContain("if: matrix.port == 'lua'")
     for (const name of names.slice(1)) expect(step(name)).toContain('working-directory: docs-generator')
     expect(step(names[0])).toContain('working_directory: docs-generator')
-    expect(step('Record the Lua documentation tooling checkout')).toContain('LIBTMUX_DOCS_GENERATOR_CHECKOUT=$GITHUB_WORKSPACE/docs-generator')
+    expect(step('Record the documentation tooling checkout')).toContain('LIBTMUX_DOCS_GENERATOR_CHECKOUT=$GITHUB_WORKSPACE/docs-generator')
     expect(script('Export Lua API from the selected source')).toContain('scripts/docs/docs.lua export')
     expect(script('Export Lua API from the selected source')).toContain('--output "$GITHUB_WORKSPACE/port/docs/_build"')
   })
@@ -667,6 +667,43 @@ process.exitCode = ${exitCode}
   })
 })
 
+describe('Ruby documentation producer', () => {
+  it('exports with the tooling checkout after the snapshot and before assembly', () => {
+    const step = (name: string) => workflow.split(/\n(?=      - )/).find((value) => value.includes(`name: ${name}\n`))!
+    const at = (name: string) => workflow.indexOf(`name: ${name}\n`)
+    const names = ['Install the selected Ruby bundle', 'Install tmux for the Ruby MCP server', 'Export Ruby API from the selected source']
+    const order = [at('Snapshot source inputs before native generation'), ...names.map(at), at("Build this port's tree")]
+    expect(order[0]).toBeGreaterThan(at('Record the documentation tooling checkout'))
+    expect(order).toEqual(order.toSorted((a, b) => a - b))
+    for (const name of names) expect(step(name)).toContain("if: matrix.port == 'ruby'")
+    for (const name of ['Check out native documentation tooling', 'Record the documentation tooling checkout']) {
+      expect(step(name)).toContain("matrix.port == 'ruby'")
+    }
+  })
+
+  it.each([0, 23])('runs the Ruby exporter with source and output paths intact and propagates exit %s', (exitCode) => {
+    const workspace = mkdtempSync(join(tmpdir(), 'libtmux Ruby workflow '))
+    try {
+      const bin = join(workspace, 'bin')
+      mkdirSync(bin)
+      writeFileSync(join(bin, 'bundle'), `#!${process.execPath}
+process.stdout.write(JSON.stringify(process.argv.slice(2)))
+process.exitCode = ${exitCode}
+`, { mode: 0o700 })
+      const result = spawnSync('bash', ['-e', '-c', script('Export Ruby API from the selected source')], {
+        cwd: workspace, encoding: 'utf8', timeout: 5000,
+        env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, GITHUB_WORKSPACE: workspace },
+      })
+      expect(result.status, result.stderr).toBe(exitCode)
+      expect(JSON.parse(result.stdout)).toEqual([
+        'exec', 'ruby', join(workspace, 'docs-generator/scripts/export-docs/export-docs'),
+        '--source', join(workspace, 'port'),
+        '--output', join(workspace, 'port/docs/_build'),
+      ])
+    } finally { rmSync(workspace, { recursive: true, force: true }) }
+  })
+})
+
 describe('Erlang documentation producer', () => {
   function toolchain(source?: string) {
     const directory = mkdtempSync(join(tmpdir(), 'libtmux-erlang-toolchain-'))
@@ -686,6 +723,7 @@ describe('Erlang documentation producer', () => {
   it.each([
     ['29.1.2', '3.28.0'],
     ['29.2', '3.28.1'],
+    ['29.2.1', '3.28.1'],
   ])('reads exact OTP %s and Rebar3 %s from the selected source', (otp, rebar) => {
     const result = toolchain(`erlang ${otp}\nrebar ${rebar}\n`)
     expect(result.status, result.stderr).toBe(0)
@@ -705,6 +743,7 @@ describe('Erlang documentation producer', () => {
     'erlang 29.3\nrebar 3.28.1\n',
     'erlang 29.1.2\nrebar 3.29.0\n',
     'erlang 29.2\nrebar 3.28.0\n',
+    'erlang 29.2.1\nrebar 3.28.0\n',
     'erlang 29.1.2\nrebar 3.28.1\n',
   ])('rejects absent, ambiguous, unsupported or mixed source pins: %s', (source) => {
     const result = toolchain(source)

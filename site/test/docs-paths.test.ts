@@ -43,22 +43,20 @@ describe('product document URLs', () => {
   })
 
   it.each(['', '/pr-42'])('keeps explicit port and versioned tmux references under %s', (prefix) => {
-    const root = `${prefix}/guide`
-    const ports = prefix
     for (const port of PORTS) {
       for (const path of [`/${port.slug}/`, `/${port.slug}/examples/capture-pane-output/?view=full#output`]) {
-        expect(proseHref(path, root, 'go', 'pr-12', ports)).toBe(`${ports}${path}`)
+        expect(proseHref(path, prefix, 'go', 'pr-12')).toBe(`${prefix}${path}`)
       }
     }
     for (const path of ['/tmux/latest/manual/full/#FORMATS', '/tmux/3.5a/reference/?q=server#members']) {
-      expect(proseHref(path, root, undefined, 'latest', ports)).toBe(`${ports}${path}`)
+      expect(proseHref(path, prefix, undefined, 'latest')).toBe(`${prefix}${path}`)
     }
     for (const path of ['/tmux/', '/tmux/guides/', '/tmux/latest/manual-notes/', '/constructor/', '/meta/third-party-notices/']) {
-      expect(proseHref(path, root, undefined, 'latest', ports)).toBe(`${root}${path}`)
+      expect(proseHref(path, prefix, undefined, 'latest')).toBe(`${prefix}${path}`)
     }
-    expect(proseHref('/guides/attaching-to-tmux/', root, undefined, 'latest', ports)).toBe(`${root}/tmux/guides/attaching-to-tmux/`)
+    expect(proseHref('/guides/attaching-to-tmux/', prefix, undefined, 'latest')).toBe(`${prefix}/tmux/guides/attaching-to-tmux/`)
     for (const path of ['https://example.com/py/', '//example.com/tmux/latest/manual/', '../guides/', '#example']) {
-      expect(proseHref(path, root, undefined, 'latest', ports)).toBe(path)
+      expect(proseHref(path, prefix, undefined, 'latest')).toBe(path)
     }
   })
 

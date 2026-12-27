@@ -81,8 +81,7 @@ export function llmsPage(entry: CollectionEntry<'docs'>, origin: string, base: s
     page: entry,
     portSaid: Boolean(entryPort),
     resolved: (href) => new URL(href, url).href,
-    authored: (href, owner) => new URL(proseHref(href, SITE_ROOT, owner,
-      owner === port ? version : 'latest', SITE_ROOT), url).href,
+    authored: (href, owner) => new URL(proseHref(href, SITE_ROOT, owner, owner === port ? version : 'latest'), url).href,
   }), port, entryPort)
   if (entryPort && !entry.data.product && docsPath(entry) === 'core') body += coreHomeMarkdown(entryPort, version, origin)
   const cards = selectPortCards(entry.data.cards, entryPort ?? port)

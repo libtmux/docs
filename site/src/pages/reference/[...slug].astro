@@ -14,7 +14,7 @@ export async function getStaticPaths() {
 
   // The root build carries the hub alone: one page listing every port's
   // reference. Each port's own tree is built inside that port's shell, where
-  // `base` is already `/<port>/<version>/`, so these routes need no port
+  // `base` is already `/<port>/`, so these routes need no port
   // segment of their own.
   const buildPort = process.env.LIBTMUX_DOCS_PORT
   if (!buildPort) return [{ params: { slug: undefined }, props: { port: undefined, ownerId: undefined } }]

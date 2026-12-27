@@ -1,6 +1,8 @@
 export { extractPerlArtifact } from './languages/perl.ts'
 export { extractRakuArtifact } from './languages/raku.ts'
 export * from './model.ts'
+export { applyHistory, liftSymbolNotes, liftVersionNotes, versionNote, type ApiHistory } from './history.ts'
+export { parseMarkdownDocFull } from './doc/markdown.ts'
 export * from './doc/prose-blocks.ts'
 export { sourceUrl, symbolsForProduct } from './products.ts'
 export { loadLanguage, parserFor, type GrammarName } from './parser.ts'

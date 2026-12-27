@@ -7,7 +7,7 @@ This repository holds the site that draws it.
 |---|---|
 | `docs/libtmux-docs.toml` | the port's name, packages, install commands and other settings |
 | `docs/pages/` | its written pages, at their place in the port's address |
-| `docs/data/` | facts written or recorded by hand: featured examples, recordings, copy |
+| `docs/data/` | facts written or recorded by hand: featured examples, recordings, copy, the names each release added |
 | `docs/overrides/` | files that replace or add to `site/src/` in this port's build alone |
 
 A repository with several ports gives each its own folder one level down, such

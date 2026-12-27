@@ -76,6 +76,12 @@ describe('Ruby native documentation adapter', () => {
     expect(model.symbols[2]).toMatchObject({ package: 'libtmux', publicOwner: 'LibTmux::Pane#active?' })
   })
 
+  it('reads the release a YARD @since tag names', () => {
+    const [base] = artifact.symbols
+    const dated = { ...base!, tags: [{ tag: 'since', text: '0.2.0' }] }
+    expect(extractRuby({ ...artifact, symbols: [dated] }, REVISION).symbols.at(-1)!.doc?.since).toBe('0.2.0')
+  })
+
   // A gem whose top-level module defines a module function exports that module as a namespace of its own.
   // Its classes would then be members of a module with no page, so the export leaves it out: the classes
   // stand at the top, as they do when the module has no function, and the function is a free one.

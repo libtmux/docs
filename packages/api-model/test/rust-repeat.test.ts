@@ -62,7 +62,7 @@ describe('Rust clean repeat render', () => {
     expect(() => compareRustRenders(f)).toThrow('no symlinks')
   })
 
-  it('runs the same official command from fresh clean source/docs worktrees and fresh outputs', () => {
+  it.each([['latest', 'rs'], ['pr-42', 'pr-rs-42']])('runs the same official command from fresh clean source/docs worktrees and fresh outputs: %s', (version, tree) => {
     const root = temp()
     const docsRoot = join(root, 'docs')
     const sourceRoot = join(root, 'source')
@@ -92,11 +92,11 @@ assert(!fs.existsSync('_site')); assert(fs.existsSync('node_modules'));
 const input=JSON.parse(fs.readFileSync(process.env.LIBTMUX_DOCS_INPUT_SNAPSHOT));
 fs.appendFileSync(process.env.REPEAT_TRACE, JSON.stringify({build:process.cwd(), source:process.env.PORT_CHECKOUT, target:process.env.CARGO_TARGET_DIR})+'\\n');
 for (const [file,bytes] of [['index.html','<h1>Rust</h1>'],['reference/tree.json','{}'],['llms.txt','Rust'],['llms-full.txt','Rust full'],['build-provenance.json',JSON.stringify(input)]]) {
-const target=path.join('_site/rs',file);fs.mkdirSync(path.dirname(target),{recursive:true});fs.writeFileSync(target,bytes);}
+const target=path.join('_site',process.env.LIBTMUX_DOCS_VERSION==='latest'?'rs':'pr-rs-42',file);fs.mkdirSync(path.dirname(target),{recursive:true});fs.writeFileSync(target,bytes);}
 `)
     execFileSync('chmod', ['+x', build])
     const docs = commit(docsRoot)
-    const selected = inputs(); selected.docs.sha = docs; selected.sources[0].sha = source
+    const selected = { ...inputs(), version }; selected.docs.sha = docs; selected.sources[0].sha = source
     const inputSnapshot = join(root, 'inputs.json')
     write(inputSnapshot, JSON.stringify(selected))
     for (const tool of ['pnpm', 'cargo', 'rustc', 'tmux']) {
@@ -109,12 +109,12 @@ else {require('node:assert/strict').deepEqual(process.argv.slice(2),['install','
       execFileSync('chmod', ['+x', path])
     }
     const env = { ...process.env, PATH: `${bin}:${process.env.PATH}`, REPEAT_TRACE: trace,
-      LIBTMUX_DOCS_PORT: 'rs', LIBTMUX_DOCS_VERSION: 'latest', LIBTMUX_DOCS_SOURCE_REF: source,
+      LIBTMUX_DOCS_PORT: 'rs', LIBTMUX_DOCS_VERSION: version, LIBTMUX_DOCS_SOURCE_REF: source,
       LIBTMUX_DOCS_SOURCE_SHA: source, LIBTMUX_DOCS_INPUT_SNAPSHOT: inputSnapshot, PORT_CHECKOUT: sourceRoot }
     execFileSync('pnpm', ['install', '--frozen-lockfile'], { cwd: docsRoot, env })
     execFileSync(build, ['--ports', 'rs', '--skip-refs', '--skip-pagefind'], { cwd: docsRoot, env })
     const output = join(root, 'proof')
-    const result = repeatNativeRustBuild({ docsRoot, sourceRoot, renderedRoot: join(docsRoot, '_site/rs'), inputSnapshot, output, env })
+    const result = repeatNativeRustBuild({ docsRoot, sourceRoot, renderedRoot: join(docsRoot, '_site', tree), inputSnapshot, output, env })
     expect(result.passed).toBe(true)
     expect(result.docsRevision).toBe(docs)
     expect(existsSync(join(output, 'repeat.json'))).toBe(true)

@@ -347,7 +347,7 @@ fi
 # This used to run a single `astro build` into a scratch directory, which
 # produces the root site and nothing else. Eleven of the output suites assert
 # on what the *assembly* produces — `sitemap-index.xml`, each port's shell,
-# every version the manifest advertises — so they failed, reporting a scratch
+# every tmux version's tree — so they failed, reporting a scratch
 # directory's absences as defects. A command whose failures are its own
 # artifacts is worse than no command: it trains you to read red as noise.
 #
@@ -365,16 +365,10 @@ if [[ -n "$preview" ]]; then
     LIBTMUX_DOCS_VERSION_KIND=pr ./scripts/build-site.sh
 
   # Production robots, sitemaps and indexing must still render on a PR.
-  # One root render covers those contracts without rebuilding ports.
+  # The shared pages and one port with both products cover those contracts.
   step 'production root renders'
-  (
-    flock -x 9
-    (cd site && LIBTMUX_DOCS_PORT='' \
-      LIBTMUX_DOCS_BASE=/ LIBTMUX_DOCS_ROOT=/ \
-      LIBTMUX_DOCS_VERSION=latest LIBTMUX_DOCS_VERSION_KIND=trunk \
-      LIBTMUX_DOCS_SKIP_PAGEFIND=true pnpm exec astro build \
-      --outDir "$LIBTMUX_DOCS_TEST_PRODUCTION_SITE")
-  ) 9>.build.lock
+  LIBTMUX_DOCS_OUT_DIR="$LIBTMUX_DOCS_TEST_PRODUCTION_SITE" LIBTMUX_DOCS_ROOT=/ \
+    ./scripts/build-site.sh --part root --ports ruby --skip-pagefind
 else
   ./scripts/build-site.sh
 fi

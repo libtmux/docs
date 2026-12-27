@@ -107,16 +107,23 @@ function external(value) {
   return /^(?:[a-z][a-z0-9+.-]*:|#|\/)/i.test(value)
 }
 
+/**
+ * A libtmux.org page's present address. Guides written before the site had one tree per port still name a language and
+ * a version; tmux alone keeps its version. The address starts at the site root. Any other destination comes back
+ * unchanged.
+ */
+function ownPage(destination) {
+  const [prefix, first] = /^https?:\/\/libtmux\.org\/(?:en\/)?([^/?#]+)\/(?:(?<!\/tmux\/)(?:latest|next|v?\d[^/]*)\/)?/.exec(destination) ?? []
+  const section = first === 'dotnet' ? 'csharp' : first
+  return PORTS.some(({ slug }) => slug === section) || ['meta', 'tmux'].includes(section)
+    ? destination.replace(prefix, `/${section}/`) : destination
+}
+
 export function rewriteLinks(content, sourcePath, route, routes, repo, revision, nativeReferenceFiles = new Set(), nativeDeclarations = new Map(), titles = new Map()) {
   // The staged route of the last destination `targetUrl` resolved onto a page of this site.
   let stagedRoute
   const targetUrl = (destination, image = false, label) => {
-    // Guides written before the site had one tree per port still name a language and a version.
-    const owned = !image && /^https?:\/\/libtmux\.org\/(?:en\/)?([^/]+)\/(?:(?:latest|next|v?\d[^/]*)\/)?/.exec(destination)
-    if (owned) {
-      const port = owned[1] === 'dotnet' ? 'csharp' : owned[1]
-      if (PORTS.some((entry) => entry.slug === port)) return destination.replace(owned[0], `/${port}/`)
-    }
+    if (!image && ownPage(destination) !== destination) return ownPage(destination)
     const ownSource = `https://github.com/${repo}/blob/`
     if (!image && destination.startsWith(ownSource)) {
       const [ref, ...path] = destination.slice(ownSource.length).split('/')
@@ -147,6 +154,12 @@ export function rewriteLinks(content, sourcePath, route, routes, repo, revision,
   // only real links; the rest of the guide keeps its authored formatting.
   const editsFor = (node) => {
     const children = (node.children ?? []).flatMap(editsFor)
+    if (node.type === 'html') {
+      // The Markdown pipeline adds a preview's mount to links it parsed, not to raw HTML, which keeps the origin.
+      const text = node.value.replace(/(\bhref=(["']))(.*?)\2/g, (whole, open, quote, href) =>
+        ownPage(href) === href ? whole : `${open}https://libtmux.org${ownPage(href)}${quote}`)
+      return text === node.value ? [] : [{ start: node.position.start.offset, end: node.position.end.offset, text }]
+    }
     if (!['link', 'image', 'definition'].includes(node.type)) return children
     const label = node.type === 'link' && node.children.every((child) => ['text', 'inlineCode'].includes(child.type))
       ? node.children.map((child) => child.value).join('') : undefined

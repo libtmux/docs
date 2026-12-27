@@ -27,6 +27,7 @@ export const PROSE_FIELDS: Record<string, ProseForm> = {
   '.doc.body': 'blocks',
   '.doc.deprecated': 'blocks',
   '.doc.changed': 'blocks',
+  '.doc.since': 'blocks',
   '.doc.admonitions[].text': 'blocks',
   '.doc.examples[].intro': 'inline',
   '.doc.examples[].outro': 'inline',
@@ -47,7 +48,7 @@ export const PROSE_FIELDS: Record<string, ProseForm> = {
  */
 export const STRUCTURAL_FIELDS: string[] = [
   // Names, kinds and places.
-  '.apiScope', '.exportedAs[]', '.exportedFrom', '.extends[]', '.id', '.inheritedFrom', '.kind', '.modifiers[]', '.name', '.namespace',
+  '.added', '.apiScope', '.exportedAs[]', '.exportedFrom', '.extends[]', '.id', '.inheritedFrom', '.kind', '.modifiers[]', '.name', '.namespace',
   '.namespaceImports[]', '.package', '.parent', '.product', '.publicId', '.publicOwner', '.qualifiedName', '.slug',
   '.value', '.variant', '.type', '.imports.*', '.source.*',
   '.references[].kind', '.references[].target',
@@ -76,7 +77,7 @@ export const STRUCTURAL_FIELDS: string[] = [
   '.signatures[].params[].binding.aliases[]', '.signatures[].params[].binding.declaration.*',
   '.signatures[].params[].binding.declaration.source.*',
   // Parts of the doc comment that are not prose: the kind of an admonition, a reference's name, example code.
-  '.doc.admonitions[].kind', '.doc.references[].name', '.doc.since',
+  '.doc.admonitions[].kind', '.doc.references[].name',
   '.doc.examples[].code', '.doc.examples[].lang', '.doc.examples[].sourceUrl', '.doc.examples[].sourcePath',
   // Behaviour facts: the sentence is written into prose by `behaviorTexts`; the rest names where it stands.
   '.behavior.*.text', '.behavior.*.origin', '.behavior.*.via', '.behavior.*.source.file', '.behavior.requires.tmux', '.behavior.requires.feature',
@@ -123,6 +124,7 @@ export const RENDERED_TEXTS: Record<string, string> = {
   'item.symbol.doc.summary': '.doc.summary',
   'symbol.doc.body': '.doc.body',
   'symbol.doc.deprecated': '.doc.deprecated',
+  'symbol.doc.since': '.doc.since',
   'symbol.doc.changed': '.doc.changed',
   'a.text': '.doc.admonitions[].text',
   'ex.intro': '.doc.examples[].intro',

@@ -6,19 +6,26 @@
  *
  * Every port, and every tmux version, publishes its own tree. The shared pages quote the ports, link into them, and hold the search
  * index and address catalogs over all of them. The files here answer for a tree without its pages. OUT/trees.json names
- * the build of each one, so a scheduled run can tell whether any moved;
- * `--records` fetches only what that takes. `--data` fetches only the ports' own data, which is what the build of one
- * port needs of the others.
+ * the build of each one and this docs commit, so a scheduled run can tell whether the site shows both; `--records`
+ * fetches only what that takes. `--data` fetches only the ports' own data, which is what the build of one port needs of
+ * the others.
+ *
+ * A tree uploads its record last, so during an upload the record can name other bytes than the site holds. Each file is
+ * checked against the record, and a tree in that state is read again until the two agree.
  */
+import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { BUNDLE, registry } from './port-docs.mjs'
 
 const ORIGIN = process.env.LIBTMUX_DOCS_SITE || 'https://libtmux.org'
 const RECORD = 'build-provenance.json'
 const FILES = [BUNDLE, 'docs.json', 'targets.json', 'search.ndjson.gz']
+/** An upload takes minutes, and the edge keeps a file for five. */
+const WAITS = Array(6).fill(Number(process.env.LIBTMUX_DOCS_RETRY_MS ?? 60_000))
+const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex')
 /** The tmux versions this repository publishes, each as a tree of its own. */
 export const TMUX_TREES = ['latest', ...JSON.parse(readFileSync(new URL('../site/src/data/tmux/versions.json', import.meta.url), 'utf8'))
   .versions.map(({ version }) => version)].map((version) => `tmux/${version}`)
@@ -28,8 +35,9 @@ async function fetchFile(path) {
   for (let attempt = 1; ; attempt++) {
     try {
       const response = await fetch(`${ORIGIN}/${path}`, { signal: AbortSignal.timeout(120_000) })
-      // A private bucket answers 403 for a missing object.
-      if (response.status === 404 || response.status === 403) return null
+      // A missing file answers 404. A 403 is a block of this client, and reading it as an absence would publish a
+      // site without its ports.
+      if (response.status === 404) return null
       if (!response.ok) throw new Error(`HTTP ${response.status}`)
       return Buffer.from(await response.arrayBuffer())
     } catch (error) {
@@ -38,14 +46,32 @@ async function fetchFile(path) {
   }
 }
 
+/** One tree's files by name, or null where it has not published. */
+async function fetchTree(tree, recordsOnly) {
+  for (const wait of [...WAITS, null]) {
+    const record = await fetchFile(`${tree}/${RECORD}`)
+    if (!record || recordsOnly) return record && new Map([[RECORD, record]])
+    const recorded = new Map(JSON.parse(record).files.map((file) => [file.path, file.sha256]))
+    const files = new Map([[RECORD, record]])
+    await Promise.all(FILES.filter((name) => recorded.has(name)).map(async (name) => files.set(name, await fetchFile(`${tree}/${name}`))))
+    const wrong = FILES.find((name) => files.has(name) && (!files.get(name) || sha256(files.get(name)) !== recorded.get(name)))
+    if (!wrong) return files
+    if (wait === null) throw new Error(`${tree}/${wrong} does not match ${tree}/${RECORD}`)
+    await new Promise((done) => setTimeout(done, wait))
+  }
+}
+
 async function main([out, flag]) {
   if (!out || (flag && !['--records', '--data'].includes(flag))) throw new Error('Usage: fetch-published.mjs OUT [--records | --data]')
-  const save = (tree, name, bytes) => { const file = join(out, tree, name); mkdirSync(dirname(file), { recursive: true }); writeFileSync(file, bytes) }
   if (flag === '--data') {
+    // One file, so it always agrees with itself. Waiting for a tree's record would hold up a port's build while the
+    // other ports publish.
     const found = await Promise.all(Object.keys(registry()).map(async (slug) => {
       const bytes = await fetchFile(`${slug}/${BUNDLE}`)
-      if (bytes) save(slug, BUNDLE, bytes)
-      return bytes?.length ?? 0
+      if (!bytes) return 0
+      mkdirSync(join(out, slug), { recursive: true })
+      writeFileSync(join(out, slug, BUNDLE), bytes)
+      return bytes.length
     }))
     console.log(`data of ${found.filter(Boolean).length} ports, ${(found.reduce((sum, size) => sum + size, 0) / 1e6).toFixed(1)} MB`)
     return
@@ -53,17 +79,15 @@ async function main([out, flag]) {
   const trees = {}
   const absent = []
   await Promise.all([...Object.keys(registry()), ...TMUX_TREES].map(async (tree) => {
-    const record = await fetchFile(`${tree}/${RECORD}`)
-    if (!record) return absent.push(tree)
-    trees[tree] = createHash('sha256').update(record).digest('hex')
-    save(tree, RECORD, record)
-    if (flag !== '--records') await Promise.all(FILES.map(async (name) => {
-      const bytes = await fetchFile(`${tree}/${name}`)
-      if (bytes) save(tree, name, bytes)
-    }))
+    const files = await fetchTree(tree, flag === '--records')
+    if (!files) return absent.push(tree)
+    trees[tree] = sha256(files.get(RECORD))
+    mkdirSync(join(out, tree), { recursive: true })
+    for (const [name, bytes] of files) writeFileSync(join(out, tree, name), bytes)
   }))
   mkdirSync(out, { recursive: true })
-  writeFileSync(join(out, 'trees.json'), `${JSON.stringify(Object.fromEntries(Object.entries(trees).sort()), null, 2)}\n`)
+  const docs = execFileSync('git', ['-C', import.meta.dirname, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
+  writeFileSync(join(out, 'trees.json'), `${JSON.stringify({ docs, trees: Object.fromEntries(Object.entries(trees).sort()) }, null, 2)}\n`)
   console.log(`${Object.keys(trees).length} published trees${absent.length ? `; not published: ${absent.sort().join(', ')}` : ''}`)
 }
 

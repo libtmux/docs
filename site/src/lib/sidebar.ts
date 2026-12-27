@@ -224,11 +224,10 @@ export function referenceEntries(port: string, version: string): SidebarLinkItem
 /**
  * The port's own documentation areas, as a sidebar group.
  *
- * The four shared sections — the same set `[port]/index.astro` offers as
- * cards — under this port's prefix, so `/reference/ts/` can hand a reader
+ * The four shared sections, the same set the port's home offers as cards, under this port's prefix, so `/reference/ts/` can hand a reader
  * back to `/ts/topics/` rather than leave the reference as a place
- * with no exit. Built from `portPageUrl` rather than spelled out, so the
- * version axis and the port root stay ports.ts's business.
+ * with no exit. Built from `portPageUrl` rather than spelled out, so a port's
+ * address stays ports.ts's business.
  */
 export function portAreas(port: string, version: string): SidebarGroupItem {
   const p = PORT_BY_SLUG[port]

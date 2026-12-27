@@ -428,6 +428,19 @@ describe('staged port guide links', () => {
     expect(result).toContain('[foreign]: https://libtmux.org/not-a-port/latest/reference/')
   })
 
+  it('drops the language from an old address of a shared page, and keeps its tmux version', () => {
+    const result = rewriteLinks(
+      '[policy](https://libtmux.org/en/meta/ai-policy/)\n\n'
+        + '[support](https://libtmux.org/en/tmux/guides/tmux-support/#versions)\n\n'
+        + '[manual](https://libtmux.org/en/tmux/3.7c/manual/)\n\n'
+        + '<p align="center"><a href="https://libtmux.org/en/erlang/latest/guides/">Guides</a> <a href="https://example.com/en/meta/">other</a></p>\n',
+      'README.md', 'guides/overview', {}, 'libtmux/libtmux-erlang', 'rev')
+    expect(result).toContain('(/meta/ai-policy/)')
+    expect(result).toContain('(/tmux/guides/tmux-support/#versions)')
+    expect(result).toContain('(/tmux/3.7c/manual/)')
+    expect(result).toContain('<a href="https://libtmux.org/erlang/guides/">Guides</a> <a href="https://example.com/en/meta/">other</a>')
+  })
+
   it('preserves foreign, source, image and example URLs when correcting the old C# documentation slug', () => {
     const source = '[foreign](https://example.org/dotnet/mcp/)\n\n'
       + '[source](https://github.com/libtmux/libtmux-dotnet/blob/main/docs/mcp.md)\n\n'

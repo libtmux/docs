@@ -12,9 +12,11 @@
  * not satisfy `RegistryStatus`, so every consumer would repeat the same
  * assertion and could drift on how it handles a missing port.
  */
+import type { ApiModel, ApiSymbol } from '@libtmux/api-model'
 import data from '../data/registry.json'
 import { formTarget, installCommand, isReleaseSeries, releaseMaturity, releaseWording, type InstallCommand, type InstallForm, type Port, type RegistryData, type RegistryEntry } from './ports'
 import { wrapShell } from './install-matrix'
+import { comparePackageVersions, isPackageVersion, releaseTag } from './versions'
 import { portParts, type PortParts, type PromptContext } from './prompts'
 
 export const REGISTRY = data as RegistryData
@@ -34,6 +36,28 @@ export function registryFor(port: Port | string): RegistryEntry {
     throw new Error(`registry.json has no entry for port "${slug}"; run node scripts/gen-registry.mjs`)
   }
   return entry
+}
+
+/**
+ * What a page says about the release that first had a name. The docs follow
+ * each port's default branch, which can be ahead of its newest release.
+ */
+export function addedText(port: Port, model: Pick<ApiModel, 'sources'>, symbol: Pick<ApiSymbol, 'added' | 'product'>): string {
+  // Python's workspace and MCP packages count their own versions, in their own repositories.
+  if (model.sources?.some((source) => source.product === symbol.product && source.repo !== port.repo)) return `Added in ${symbol.added}`
+  const { tag, version } = registryFor(port)
+  // Authors write `0.71` for 0.71.0. A suffix from another registry's grammar is dropped, so the release still compares.
+  const read = (name: string) => {
+    const [, major, minor = '0', patch = '0', suffix = ''] = /^v?(\d+)(?:\.(\d+))?(?:\.(\d+))?(.*)$/.exec(name)!
+    const release = `${major}.${minor}.${patch}`
+    return isPackageVersion(release + suffix, port.tagGrammar) ? release + suffix : release
+  }
+  const newer = (a: string, b: string) => port.slug === 'perl'
+    // A Perl version is a decimal number, which no tag grammar reads.
+    ? Number(a) > Number(b)
+    : comparePackageVersions(read(a), read(b), port.tagGrammar) < 0
+  const releases = [version, tag && releaseTag(tag, port)?.replace(/^v/, '')].filter((name) => !!name) as string[]
+  return releases.every((release) => newer(symbol.added!, release)) ? 'Not released yet' : `Added in ${symbol.added}`
 }
 
 /** What a page's installs name: a version, a source revision or a release tag. */

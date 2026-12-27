@@ -82,7 +82,7 @@ const NATIVE_SECTIONS: Record<string, string> = {
 
 /**
  * The `section` value of a native Sphinx page, from its path inside the tree the port publishes at
- * `/<port>/<version>/api/` (`api/pane/`, `topics/architecture/`), or none. A first segment that is not
+ * `/<port>/api/` (`api/pane/`, `topics/architecture/`), or none. A first segment that is not
  * mapped, and that the Astro rule does not place either, such as `project/` or `history`, takes no value.
  */
 export function nativeSection(path: string): string | undefined {

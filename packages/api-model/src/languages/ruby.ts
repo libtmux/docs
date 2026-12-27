@@ -78,13 +78,15 @@ function assertArtifact(input: unknown, expectedRevision?: string): RubyArtifact
   return artifact
 }
 
-function docBlock(text = '', contract?: { id: string; title: string }): DocBlock | undefined {
+function docBlock(text = '', contract?: { id: string; title: string }, tags: RubyTag[] = []): DocBlock | undefined {
   const trimmed = text.trim()
-  if (!trimmed && !contract) return undefined
+  const since = tags.find((tag) => tag.tag === 'since')?.text?.trim()
+  if (!trimmed && !contract && !since) return undefined
   const [summary = '', ...body] = trimmed.split(/\n\s*\n/)
   return {
-    summary: summary || `Behavior: ${contract?.title}.`,
+    summary: summary || (contract ? `Behavior: ${contract.title}.` : ''),
     body: [body.join('\n\n'), contract ? `Behavior contract: ${contract.title}.` : ''].filter(Boolean).join('\n\n') || undefined,
+    ...(since ? { since } : {}),
   }
 }
 
@@ -215,7 +217,7 @@ export function extractRuby(input: unknown, expectedRevision?: string, options: 
     modifiers: method.method_kind === 'singleton' ? ['static'] : [],
     parent: isRoot(method.namespace) ? undefined : method.namespace,
     signatures: method.signatures.map((signature) => rbsSignature(signature, method.tags)),
-    doc: docBlock(method.documentation, method.contract),
+    doc: docBlock(method.documentation, method.contract, method.tags),
     product: method.product,
     package: method.package,
     publicOwner: method.owner,

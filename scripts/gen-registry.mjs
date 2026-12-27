@@ -512,12 +512,17 @@ for (const port of PORTS) {
   const offline = opts.offline || !own
   if (!offline && typeof PROBES[port.slug] !== 'function') {
     // A source-only port declares no registry to query. Preserve its explicit
-    // unpublished state; any published package still requires a real adapter.
+    // unpublished state and read its newest tag; any published package still
+    // requires a real adapter.
     const sourceOnly = !port.registry && previous?.status === 'unpublished'
       && Object.values(previous.packages ?? {}).every((entry) => entry.status === 'unpublished')
     if (!sourceOnly) throw new Error(`${port.slug}: no registry probe`)
     ports[port.slug] = previous
-    notes.push(`note: ${port.slug}: no registry configured; kept source-only metadata`)
+    try {
+      ports[port.slug] = { ...previous, tag: newestPublishedTag(await allTags(port), port, null) }
+    } catch {
+      kept(previous, `${port.slug}: could not read release tags, kept the last known entry`)
+    }
     continue
   }
   if (offline) {

@@ -18,8 +18,8 @@ configuration, owned once, referenced by every port's pipeline.
 
 ## Where this sits today, and where it's going
 
-`libtmux.org` is registered on Cloudflare DNS with **no records yet** — this
-is a fresh distribution, not a migration of live traffic.
+`libtmux.org` is served through Cloudflare from this distribution. It started as
+a fresh distribution, not a migration of live traffic.
 
 The existing docs domain, `libtmux.git-pull.com`, already runs the same
 layering this design keeps: Cloudflare in front of CloudFront in front of S3
@@ -72,17 +72,16 @@ not add a SPA fallback for it; there is nothing for a fallback to catch.
 
 ## PR previews: `pr-<n>/` in this bucket
 
-A same-repository pull request publishes its audited build to `pr-<n>/` in
-`s3://libtmux-docs` through the `docs-preview` environment (`test.yml`'s
-`publish-preview` job). Its role can write and delete only under `pr-*`. A
-port's own previews sit at `pr-<port>-<n>/`, with a role narrowed to
-`pr-<port>-*`. A fork's pull request builds and audits with no AWS credentials
-and publishes nothing, so no page a fork controls is served from
-`libtmux.org`.
+A preview of this repository's site sits at `pr-<n>/` in `s3://libtmux-docs`,
+and only the role behind the `docs-preview` environment can write there. A
+maintainer publishes one with `preview.yml`; pull requests build and audit with
+no AWS credentials and publish nothing. A port's own previews sit at
+`pr-<port>-<n>/`, with a role narrowed to `pr-<port>-*`.
 
-`pr-preview-cleanup.yml` deletes the prefix when its pull request closes. A
-bucket lifecycle rule expires objects under `pr-` after 30 days, as the
-backstop for a cleanup that never runs. One rule covers both kinds of preview.
+`pr-preview-cleanup.yml` deletes the prefix when its time is up or its pull
+request closes. A bucket lifecycle rule expires objects under `pr-` after 30
+days, as the backstop for a cleanup that never runs. One rule covers both kinds
+of preview.
 
 ## Addresses the site used to have
 
@@ -137,7 +136,7 @@ Cache-Control split.
 | `/py/` | rewrite to `/py/index.html` |
 | `/py` | 301 to `/py/` |
 | `/csharp/api/libtmux.client` | 301 with a trailing slash; `client` is not an asset extension |
-| `/tmux/3.7c` | 301 with a trailing slash; nor is `7c` |
+| `/tmux/3.7c/` | to `/tmux/3.7c/manual/`, because a tmux version has no page of its own |
 | `/py/reference/objects.inv` | passes through, which is how an external Sphinx project resolves intersphinx into this site |
 | `/py/api/.buildinfo` | passes through; a leading dot is a separator like any other |
 | `/robots.txt` | passes through |

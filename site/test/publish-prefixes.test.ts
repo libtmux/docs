@@ -14,6 +14,8 @@ const script = fileURLToPath(new URL('../../scripts/publish-root.sh', import.met
 const metadataScript = fileURLToPath(new URL('../../scripts/publication-metadata.mjs', import.meta.url))
 const PORTS = SUPPORTED_PORTS.map((port) => port.slug)
 const TMUX = ['_astro', 'latest', '3.7c', '3.2a']
+/** What the sync of tmux's guides leaves alone: any version, so an older commit cannot delete one it never knew. */
+const KEPT = ['_astro/*', 'latest/*', '[0-9]*']
 
 const scratch: string[] = []
 afterEach(() => scratch.splice(0).forEach((path) => rmSync(path, { recursive: true, force: true })))
@@ -60,7 +62,7 @@ describe('publishing the shared pages', { timeout: 30_000 }, () => {
     expect(syncs(result.commands).map((args) => [args[3], args.includes('--delete'), excludes(args)])).toEqual([
       ['s3://docs-test/_astro/', false, []],
       ['s3://docs-test/guides/', true, []],
-      ['s3://docs-test/tmux/', true, TMUX.map((name) => `${name}/*`)],
+      ['s3://docs-test/tmux/', true, KEPT],
     ])
     const copies = result.commands.filter((args) => args[1] === 'cp')
     expect(copies.map((args) => args[3]).sort()).toEqual(['s3://docs-test/404.html', 's3://docs-test/index.html', 's3://docs-test/robots.txt', 's3://docs-test/trees.json'])
@@ -202,7 +204,7 @@ describe('JSON files above the size CloudFront compresses', { timeout: 30_000 },
     const result = publish(directory)
     const sync = result.commands.find((args) => args[1] === 'sync' && args[3] === 's3://docs-test/tmux/')!
     expect(sync).toContain('--delete')
-    expect(excludes(sync)).toEqual([...TMUX.map((name) => `${name}/*`), 'guides/targets.json', 'targets.json'])
+    expect(excludes(sync)).toEqual([...KEPT, 'guides/targets.json', 'targets.json'])
   })
 
   it('refuses a root that holds the tree tmux publishes', () => {

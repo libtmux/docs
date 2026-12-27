@@ -41,7 +41,7 @@ describe('Lean installation from Git', () => {
     expect(port.packages?.map((pkg) => [pkg.name, pkg.require])).toEqual([['libtmux', 'Tmux']])
     expect(productAvailable(port, 'mcp')).toBe(false)
     expect(productAvailable(port, 'workspace')).toBe(false)
-    expect(registryFor(port)).toMatchObject({ status: 'unpublished', maturity: 'unreleased', version: null, tag: null })
+    expect(registryFor(port)).toMatchObject({ status: 'unpublished', maturity: 'unreleased', version: null, tag: 'v0.2.0' })
     expect(Object.values(nav.placement).some((group) => group.startsWith('workspace'))).toBe(false)
     expect(nav.unplaced).toEqual([])
   })

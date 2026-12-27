@@ -20,6 +20,10 @@ name: port-heads
 # release. The `badges` jobs add scripts/check-port-badges.mjs, which lists
 # every unmapped badge in the port's staged guides rather than the first.
 #
+# The `shared` job then builds the shared pages from those trees, as
+# deploy-shell.yml builds them from the published ones. A pull request builds
+# them from committed data, so only this job meets a port's newer model.
+#
 # Read-only: no secrets, no write access.
 
 on:
@@ -37,10 +41,9 @@ concurrency:
 jobs:
   matrix:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     outputs:
       matrix: ${{ steps.matrix.outputs.matrix }}
-      own: ${{ steps.matrix.outputs.own }}
-      badges: ${{ steps.matrix.outputs.badges }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -69,110 +72,60 @@ jobs:
       source-ref: ${{ matrix.ref }}
       publish: false
 
-  # Lua and Ruby repositories build their own docs tree in their own docs.yml
-  # and do not call port-docs.yml, so there is no shared workflow to call. This
-  # job runs the same exporter and build steps those workflows run, from the
-  # port head's own docs tooling, against docs main.
-  native:
-    needs: matrix
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix: ${{ fromJSON(needs.matrix.outputs.own) }}
-    name: build ${{ matrix.port }}
+  # A tree that failed to build is read as one that has not published, and the
+  # failed leg already reports it.
+  shared:
+    needs: build
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
     env:
-      LIBTMUX_DOCS_PORT: ${{ matrix.port }}
+      NODE_OPTIONS: --max-old-space-size=6144
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          repository: ${{ matrix.repo }}
-          ref: ${{ matrix.ref }}
-          fetch-depth: 0
-          path: port
-          persist-credentials: false
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: ${{ matrix.repo }}
-          ref: ${{ matrix.ref }}
-          path: docs-generator
-          persist-credentials: false
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          path: docs
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: '26'
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
-        with:
-          package_json_file: docs/package.json
       - run: pnpm install --frozen-lockfile
-        working-directory: docs
-
-      # Lua: the pinned LuaLS exporter, as libtmux-lua's docs.yml runs it.
-      - if: matrix.port == 'lua'
-        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
-        with:
-          version: 2026.9.9
-          working_directory: port
-          cache: false
-      - name: Bootstrap the pinned LuaLS exporter and its LuaJIT
-        if: matrix.port == 'lua'
-        working-directory: docs-generator
+      - name: Install assembly tools
         run: |
-          lua scripts/bootstrap/bootstrap.lua runtimes luajit
-          lua scripts/bootstrap/bootstrap.lua rocks dev live --lua=.cache/toolchains/luajit-2.1/bin/luajit
-          lua scripts/bootstrap/bootstrap.lua luals
+          ./scripts/apt-get.sh update
+          ./scripts/apt-get.sh install --no-install-recommends -y ripgrep
 
-      - name: Export the Lua source
-        if: matrix.port == 'lua'
-        working-directory: docs-generator
-        run: |
-          .cache/toolchains/luajit-2.1/bin/luajit scripts/docs/docs.lua export \
-            --source "$GITHUB_WORKSPACE/port" \
-            --luals "$GITHUB_WORKSPACE/docs-generator/.cache/tools/luals-3.19.1/bin/lua-language-server" \
-            --output "$GITHUB_WORKSPACE/port/docs/_build"
-
-      # Ruby: the bundle and exporter, as libtmux-ruby's docs.yml runs them.
-      - if: matrix.port == 'ruby'
-        uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
-        with:
-          ruby-version: '4.0.7'
-          working-directory: port
-          bundler-cache: false
-      - name: Export the Ruby source
-        if: matrix.port == 'ruby'
-        working-directory: port
+      # One tree at a time, and only the files the shared pages read: the
+      # unpacked trees together do not fit the runner's disk.
+      - name: Collect what each tree says about itself
         env:
-          BUNDLE_FROZEN: 'true'
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          bundle install
-          "$GITHUB_WORKSPACE/docs/scripts/apt-get.sh" update -qq
-          "$GITHUB_WORKSPACE/docs/scripts/apt-get.sh" install --no-install-recommends -y -qq tmux
-          bundle exec ruby "$GITHUB_WORKSPACE/docs-generator/scripts/export-docs/export-docs" \
-            --source "$GITHUB_WORKSPACE/port" \
-            --output "$GITHUB_WORKSPACE/port/docs/_build"
+          artifacts="repos/$GITHUB_REPOSITORY/actions"
+          gh api --paginate "$artifacts/runs/$GITHUB_RUN_ID/artifacts" \
+            --jq '.artifacts[] | "\(.id) \(.name)"' | sort -n > artifacts.txt
+          mkdir -p "$RUNNER_TEMP/trees"
+          while read -r id name; do
+            [[ "$name" =~ ^docs-([a-z]+)-latest$ ]] || continue
+            gh api "$artifacts/artifacts/$id/zip" > tree.zip
+            unzip -qo tree.zip build-provenance.json port-data.json.gz docs.json targets.json search.ndjson.gz \
+              -d "$RUNNER_TEMP/trees/${BASH_REMATCH[1]}"
+          done < artifacts.txt
+          rm tree.zip
+          test -n "$(ls "$RUNNER_TEMP/trees")"
 
-      - name: Build the port tree against docs main
-        working-directory: docs
-        env:
-          PORT: ${{ matrix.port }}
-          SOURCE_REF: ${{ matrix.ref }}
-          LIBTMUX_DOCS_VERSION: latest
-          LIBTMUX_DOCS_VERSION_KIND: trunk
-          LIBTMUX_DOCS_GENERATOR_CHECKOUT: ${{ github.workspace }}/docs-generator
+      - name: Build the shared pages from them
         run: |
           set -euo pipefail
-          [[ "$PORT" =~ ^[a-z]+$ ]] || { echo "invalid port slug: $PORT" >&2; exit 1; }
-          export "LIBTMUX_DOCS_CHECKOUT_${PORT^^}=$GITHUB_WORKSPACE/port"
-          source_sha=$(git -C "$GITHUB_WORKSPACE/port" rev-parse HEAD)
-          export LIBTMUX_DOCS_SOURCE_SHA="$source_sha"
-          export LIBTMUX_DOCS_SOURCE_REF="$SOURCE_REF"
-          node scripts/publication-provenance.mjs snapshot "$RUNNER_TEMP/build-inputs.json" "$PWD"
-          LIBTMUX_DOCS_INPUT_SNAPSHOT="$RUNNER_TEMP/build-inputs.json" \
-            ./scripts/build-site.sh --ports "$PORT" --skip-refs --skip-pagefind --skip-shell
+          python3 -m http.server --bind 127.0.0.1 --directory "$RUNNER_TEMP/trees" 8123 2> /dev/null &
+          curl -fsS --retry 10 --retry-connrefused --retry-delay 1 -o /dev/null http://127.0.0.1:8123/
+          LIBTMUX_DOCS_SITE=http://127.0.0.1:8123 node scripts/fetch-published.mjs published
+          node scripts/port-docs.mjs lay --bundles published
+          LIBTMUX_DOCS_PUBLISHED="$PWD/published" pnpm build:site --part root
 
   badges:
     needs: matrix
@@ -180,7 +133,7 @@ jobs:
     timeout-minutes: 10
     strategy:
       fail-fast: false
-      matrix: ${{ fromJSON(needs.matrix.outputs.badges) }}
+      matrix: ${{ fromJSON(needs.matrix.outputs.matrix) }}
     name: badges ${{ matrix.port }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import registry from '../src/data/registry.json'
 import { SERVERS } from '../src/lib/install-matrix'
-import { installsFor } from '../src/lib/registry'
+import { addedText, installsFor, registryFor } from '../src/lib/registry'
 import { INVENTORY } from '../src/lib/port-inventory'
 import { PORT_BY_SLUG, PORTS, hasPackageInstalls, installCommand, portDestinations, portSourceUrl, productAvailable, productDescription, productIsConcept, workspaceInstallGuidance, type DocProduct } from '../src/lib/ports'
 import { DESTINATIONS } from './fixtures/port-destinations'
@@ -14,6 +14,37 @@ it('keeps explicitly excluded products out of installation and concept navigatio
   expect(productIsConcept(port, 'mcp')).toBe(false)
   expect(productDescription(port, 'mcp')).toBe('MCP is excluded from this language port.')
   expect(productAvailable(port, 'workspace')).toBe(true)
+})
+
+describe('the release a name was added in', () => {
+  const text = (slug: string, added: string, symbol = {}, model = {}) => addedText(PORT_BY_SLUG[slug]!, model, { added, ...symbol })
+
+  it.each(PORTS.filter((port) => registryFor(port).version).map((port) => port.slug))('names a release %s has made', (slug) => {
+    const { version } = registryFor(slug)
+    expect(text(slug, version!)).toBe(`Added in ${version}`)
+  })
+
+  it('says so when the port has not made that release yet', () => {
+    expect(text('go', '99.0.0')).toBe('Not released yet')
+    expect(text('py', '99.0.0a1')).toBe('Not released yet')
+    expect(text('perl', '99.001')).toBe('Not released yet')
+  })
+
+  it('reads a version its author wrote short, or with another registry’s suffix', () => {
+    expect(text('py', '99.0')).toBe('Not released yet')
+    expect(text('py', '0.55')).toBe('Added in 0.55')
+    expect(text('ruby', '99.0.0-alpha.1')).toBe('Not released yet')
+    expect(text('ruby', '0.1.0-alpha.1')).toBe('Added in 0.1.0-alpha.1')
+  })
+
+  it.each(['haskell', 'lisp', 'ocaml'])('has nothing released for %s, which has made no release', (slug) => {
+    expect(text(slug, '0.1.0')).toBe('Not released yet')
+  })
+
+  it('leaves a package from another repository to its own version count', () => {
+    const model = { sources: [{ product: 'mcp', repo: 'tmux-python/libtmux-mcp' }] } as never
+    expect(text('py', '99.0.0', { product: 'mcp' }, model)).toBe('Added in 99.0.0')
+  })
 })
 
 describe('Haskell port metadata', () => {

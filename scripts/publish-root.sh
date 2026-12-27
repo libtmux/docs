@@ -86,10 +86,9 @@ for name in "${dirs[@]}"; do
   # The record says what the shared pages may read from a version, so it goes up after all of it.
   [[ "$part" == tmux ]] && large_json_args+=(--exclude build-provenance.json)
   # tmux's guides are shared pages; its versions, beside them, are not, and this sync deletes what it does not hold.
+  # A run of an older commit does not know a newer version, so every folder that starts with a digit is left alone.
   kept=()
-  if [[ "$name" == tmux ]]; then
-    for version in "${versions[@]}"; do kept+=(--exclude "$version/*"); done
-  fi
+  [[ "$name" != tmux ]] || kept=(--exclude '_astro/*' --exclude 'latest/*' --exclude '[0-9]*')
   aws s3 sync "dist/$name/" "s3://$BUCKET/$name/" \
     --delete "${kept[@]}" "${large_json_args[@]}" --cache-control "public, max-age=0, s-maxage=300"
 done

@@ -104,7 +104,7 @@ export const OTHER_FLOORS = [
     why: 'the run_shell_command example; the tool stages its command in a named tmux buffer, which LibTmux.Mcp 0.5.1 refuses to use below tmux 3.4',
   },
   {
-    path: 'site/src/lib/registered-ports.ts',
+    path: 'site/src/lib/ports.ts',
     version: '3.3',
     near: /Elixir \d/,
     why: 'the Elixir install notes; priv/tmux/support.json declares tmux_minimum 3.3',
@@ -174,7 +174,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..')
 const RANGES = [
   'site/src/content',
   'site/src/data/home-examples.json',
-  'site/src/lib/registered-ports.ts',
+  'site/src/lib/ports.ts',
   'packages/api-model/src/languages',
 ]
 

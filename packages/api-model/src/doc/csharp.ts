@@ -1,3 +1,4 @@
+import { liftVersionNotes, takeVersionNotes } from '../history.ts'
 import type { DocBlock } from '../model.ts'
 import { markText } from './markdown.ts'
 
@@ -156,11 +157,14 @@ export function parseXmlDoc(raw: string): ParsedXmlDoc {
   // compiler tolerates and people write. Falling back to the whole thing is
   // better than reporting the symbol as undocumented.
   const summaryText = prose(summary) || (raw.includes('<') ? '' : prose(raw))
+  // A note can also stand outside every section, after the summary.
+  const outside = prose(raw.replace(/<(?!(?:see|c|paramref|typeparamref|para|b|strong|i|em)\b)(\w+)\b[^>]*?(?:\/>|>[\s\S]*?<\/\1>)/g, '\n\n'))
+  const doc = liftVersionNotes({ summary: summaryText, body: remarks || undefined }, raw.includes('<') ? takeVersionNotes(outside).notes : [])
 
   return {
     doc: {
-      summary: summaryText.replace(/\s+/g, ' ').trim(),
-      body: remarks || undefined,
+      ...doc,
+      summary: doc.summary.replace(/\s+/g, ' ').trim(),
       examples: examples.length ? examples : undefined,
     },
     params,

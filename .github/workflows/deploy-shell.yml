@@ -12,8 +12,9 @@ name: deploy-shell
 #
 # A port release changes the install commands, and a port publication changes
 # what search finds, without changing this repository. So the deploy also runs
-# on a schedule and on demand. A scheduled run looks at the package registry
-# and at each port's published record first, and builds only when one moved.
+# on a schedule and on demand. A scheduled run looks at the package registry,
+# at each port's published record and at the docs commit the site shows first,
+# and builds only when one moved.
 
 on:
   push:
@@ -34,8 +35,11 @@ env:
 
 concurrency:
   group: deploy-shell
-  # Let each production sync finish before the next one starts.
+  # Let each production sync finish before the next one starts, and keep every
+  # waiting run: the schedule would otherwise cancel a waiting push, whose tmux
+  # versions no later scheduled run builds.
   cancel-in-progress: false
+  queue: max
 
 jobs:
   # Every install command on the site is composed from this file. A deploy
@@ -46,6 +50,7 @@ jobs:
   registry:
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-slim
+    timeout-minutes: 10
     outputs:
       changed: ${{ steps.resolve.outputs.changed == 'true' || steps.ports.outputs.changed == 'true' }}
     steps:
@@ -83,7 +88,9 @@ jobs:
           fi
           printf '### Package registry\n\n%s\n' "$summary" >> "$GITHUB_STEP_SUMMARY"
 
-      # The last deploy left the record of the trees it was built with.
+      # The last deploy left the record of the trees and the docs commit it was
+      # built with. A push whose deploy failed left the old one, so the next
+      # scheduled run tries that commit again.
       - id: ports
         run: |
           set -euo pipefail
@@ -94,7 +101,7 @@ jobs:
           else
             echo "changed=true" >> "$GITHUB_OUTPUT"
             jq -rn --slurpfile old deployed.json --slurpfile new published/trees.json \
-              '"### Published since the last deploy\n", ($new[0] | to_entries[] | select($old[0][.key] != .value) | "- \(.key)")' >> "$GITHUB_STEP_SUMMARY"
+              '"### New since the last deploy\n", (if $old[0].docs != $new[0].docs then "- docs" else empty end), ($new[0].trees | to_entries[] | select($old[0].trees[.key] != .value) | "- \(.key)")' >> "$GITHUB_STEP_SUMMARY"
           fi
 
       - uses: actions/upload-artifact@v7
@@ -104,13 +111,14 @@ jobs:
           if-no-files-found: error
 
   build:
-    # A scheduled run rebuilds only when something it quotes moved; a push or
-    # a manual run always does.
+    # A scheduled run rebuilds only when something it quotes moved, or the
+    # site shows an earlier commit; a push or a manual run always does.
     if: |
       github.event_name != 'pull_request' &&
       (github.event_name != 'schedule' || needs.registry.outputs.changed == 'true')
     needs: [registry]
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
 
@@ -137,25 +145,6 @@ jobs:
       - name: Build from the resolved package registry
         run: cp resolved/registry.json site/src/data/registry.json
 
-      - name: Resolve integrated Ruby and Lua sources
-        id: integrated-sources
-        run: |
-          echo "ruby=$(jq -r .revision site/src/data/api/ruby.json)" >> "$GITHUB_OUTPUT"
-          echo "lua=$(jq -r .revision site/src/data/api/lua.json)" >> "$GITHUB_OUTPUT"
-
-      - uses: actions/checkout@v7
-        with:
-          repository: libtmux/libtmux-ruby
-          ref: ${{ steps.integrated-sources.outputs.ruby }}
-          path: .port-sources/ruby
-          persist-credentials: false
-      - uses: actions/checkout@v7
-        with:
-          repository: libtmux/libtmux-lua
-          ref: ${{ steps.integrated-sources.outputs.lua }}
-          path: .port-sources/lua
-          persist-credentials: false
-
       - name: Install assembly tools
         run: |
           ./scripts/apt-get.sh update
@@ -164,8 +153,6 @@ jobs:
       - name: Build the shared pages
         env:
           LIBTMUX_DOCS_PUBLISHED: ${{ github.workspace }}/published
-          LIBTMUX_DOCS_CHECKOUT_RUBY: ${{ github.workspace }}/.port-sources/ruby
-          LIBTMUX_DOCS_CHECKOUT_LUA: ${{ github.workspace }}/.port-sources/lua
         run: pnpm build:site --part root
 
       # publish-root has no checkout of its own. Emitting the list of folders
@@ -201,6 +188,7 @@ jobs:
     if: github.event_name != 'pull_request'
     needs: [build]
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/download-artifact@v8
         with:
@@ -228,6 +216,7 @@ jobs:
     needs: [build, check-publish]
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
+    timeout-minutes: 40
     environment: docs
     permissions:
       contents: read
@@ -246,6 +235,8 @@ jobs:
         with:
           role-to-assume: ${{ secrets.LIBTMUX_DOCS_ROLE_ARN }}
           aws-region: us-east-1
+          aws-client-timeout-ms: 30000
+          action-timeout-s: 300
 
       - name: Configure S3 transfer concurrency
         run: |
@@ -288,8 +279,8 @@ jobs:
             --cache-control 'public, max-age=60, s-maxage=60' \
             --only-show-errors
 
-      # Only the two entry points, and only because they are the pages a
-      # person checks first after a deploy. Everything else is written with
+      # Only the home page, and only because it is the page a person checks
+      # first after a deploy. Everything else is written with
       # `s-maxage=300`, so the edge refreshes it within five minutes on its
       # own — an invalidation there buys five minutes and nothing else.
       #
@@ -314,6 +305,7 @@ jobs:
   build-tmux:
     if: github.event_name != 'pull_request' && github.event_name != 'schedule'
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
 
@@ -390,6 +382,7 @@ jobs:
   publish-tmux:
     needs: [build-tmux]
     runs-on: ubuntu-latest
+    timeout-minutes: 40
     environment: docs
     permissions:
       contents: read
@@ -403,6 +396,8 @@ jobs:
         with:
           role-to-assume: ${{ secrets.LIBTMUX_DOCS_ROLE_ARN }}
           aws-region: us-east-1
+          aws-client-timeout-ms: 30000
+          action-timeout-s: 300
 
       - name: Configure S3 transfer concurrency
         run: |

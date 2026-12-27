@@ -16,13 +16,9 @@ while IFS= read -r -d '' assets; do
     "${large_json_args[@]}" \
     --cache-control "public, max-age=31536000, immutable"
 done < <(find "$tree" -type d -name _astro -print0)
-# The versions a port published before sit inside its folder. They
-# are removed on purpose, not by a sync.
-kept=()
-[[ "$PREFIX" == pr-* ]] || kept=(--exclude "latest/*" --exclude "next/*" --exclude "v[0-9]*/*")
 large_json_excludes "$tree"
 aws s3 sync "$tree/" "s3://$BUCKET/$PREFIX/" \
-  --delete --exclude "_astro/*" --exclude "*/_astro/*" --exclude build-provenance.json "${kept[@]}" \
+  --delete --exclude "_astro/*" --exclude "*/_astro/*" --exclude build-provenance.json \
   "${large_json_args[@]}" --cache-control "$CACHE_CONTROL"
 large_json_upload "$tree" "s3://$BUCKET/$PREFIX" "$CACHE_CONTROL"
 # The shared pages read this tree once its record changes, so the

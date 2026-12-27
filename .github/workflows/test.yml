@@ -1,7 +1,8 @@
 name: test
 
-# The publication audit builds the PR preview once. Its immutable artifact
-# passes the publisher dry-run before a same-repository PR may publish it.
+# The publication audit builds the PR preview once, and its immutable artifact
+# passes the publisher dry-run. Nothing here uploads it: no job has credentials.
+# A maintainer can publish it for a few days with preview.yml.
 # Pushes keep the production assembly audit; deploy-shell owns production.
 
 on:
@@ -23,6 +24,7 @@ concurrency:
 jobs:
   changes:
     runs-on: ubuntu-slim
+    timeout-minutes: 10
     outputs:
       python: ${{ steps.filter.outputs.python }}
       fsharp: ${{ steps.filter.outputs.fsharp }}
@@ -50,6 +52,7 @@ jobs:
     needs: changes
     if: github.event_name != 'pull_request' || needs.changes.outputs.python == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
@@ -74,6 +77,7 @@ jobs:
     needs: changes
     if: github.event_name != 'pull_request' || needs.changes.outputs.fsharp == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
@@ -99,6 +103,7 @@ jobs:
   success:
     name: Success
     runs-on: ubuntu-slim
+    timeout-minutes: 10
     if: always()
     needs: [changes, python, fsharp-records, browser-matrix, test]
     steps:
@@ -120,6 +125,7 @@ jobs:
   browser-matrix:
     name: Browser matrix (${{ matrix.shard }}/4)
     runs-on: ubuntu-latest
+    timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix:
@@ -466,19 +472,22 @@ jobs:
           path: _site/pr-${{ github.event.pull_request.number }}/
           compression-level: 1
           if-no-files-found: error
-          retention-days: 1
+          # preview.yml publishes this when a maintainer asks for it.
+          retention-days: 7
 
   # No credentials or OIDC in the audit or dry-run, including fork PRs.
   check-publish-preview:
     if: github.event_name == 'pull_request'
     needs: test
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
         with:
           sparse-checkout: |
             scripts
             site/src/lib
+            site/src/data/tmux
           persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -501,25 +510,3 @@ jobs:
           SH
           chmod +x bin/aws
           PATH="$PWD/bin:$PATH" bash publish-root.sh
-
-  # Forks and no-preview PRs keep the audit and dry-run without AWS publication.
-  publish-preview:
-    needs: [test, check-publish-preview, browser-matrix]
-    if: |
-      github.event_name == 'pull_request' &&
-      github.event.pull_request.head.repo.full_name == github.repository &&
-      !contains(github.event.pull_request.labels.*.name, 'no-preview')
-    permissions:
-      contents: read
-      id-token: write
-    uses: ./.github/workflows/reusable-deploy.yml
-    with:
-      path-prefix: pr-${{ github.event.pull_request.number }}
-      artifact: preview-dist
-      artifact-id: ${{ needs.test.outputs.preview-artifact-id }}
-      version-kind: pr
-      environment: docs-preview
-    secrets:
-      role-arn: ${{ secrets.LIBTMUX_DOCS_PREVIEW_ROLE_ARN }}
-      bucket: ${{ secrets.LIBTMUX_DOCS_BUCKET }}
-      distribution: ${{ secrets.LIBTMUX_DOCS_DISTRIBUTION }}

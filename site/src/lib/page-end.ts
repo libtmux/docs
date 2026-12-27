@@ -89,7 +89,7 @@ export function sequence(pages: SidebarLinkItem[], pathname: string): Pick<PageE
   return { ...(before ? { prev: { label: before.label, href: before.href } } : {}), ...(after ? { next: { label: after.label, href: after.href } } : {}) }
 }
 
-/** Mentions by page, as `<port>/<path within the version>`: the key a prose page finds its own APIs under. */
+/** Mentions by page, as `<port>/<path within its tree>`: the key a prose page finds its own APIs under. */
 const mentionsByPage = new Map<string, string[]>()
 for (const { port, symbol, page } of (mentionIndex as { mentions: { port: string; symbol: string; page: string }[] }).mentions) {
   const rest = pathInPort(port, page)
@@ -98,11 +98,6 @@ for (const { port, symbol, page } of (mentionIndex as { mentions: { port: string
   const symbols = mentionsByPage.get(key) ?? []
   if (!symbols.includes(symbol)) symbols.push(symbol)
   mentionsByPage.set(key, symbols)
-}
-
-/** The page's path below its port and version, or undefined for a path that is not under the port. */
-export function pathWithinVersion(port: string, pathname: string): string | undefined {
-  return pathInPort(port, pathname)
 }
 
 /** Section ids whose pages teach with code: the ones that name APIs and the tmux commands they send. */
@@ -115,7 +110,7 @@ function toolFor(port: string, command: string): McpObject | undefined {
 }
 
 function teachingGroups(port: string, version: string, pathname: string): PageEndGroup[] {
-  const rest = pathWithinVersion(port, pathname)
+  const rest = pathInPort(port, pathname)
   const model = API_MODELS[port]
   const ids = rest === undefined || !model ? [] : mentionsByPage.get(`${port}/${rest}`) ?? []
   const apis = ids.flatMap((id) => {

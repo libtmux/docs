@@ -19,7 +19,8 @@ Usage: scripts/build-site.sh [options]
   --ports p1,p2,...     Limit to these port slugs (default: all self-hosted
                          ports from site/src/lib/ports.ts)
   --part root|tmux      Build only the shared pages, or only tmux's manual, catalog and C
-                         reference; every port publishes its own tree
+                         reference; every port publishes its own tree. --ports adds
+                         those ports
   --skip-refs           Skip native reference renderers (selected-source MCP is required)
   --skip-shell          Skip building the root (requires --ports)
   --no-cache            Rebuild every shell even if its inputs are unchanged
@@ -75,7 +76,7 @@ done
 case "$part" in
   '') ;;
   # No slug is `-`, so every per-port loop matches nothing.
-  root | tmux) ports_filter='-' ;;
+  root | tmux) ports_filter="${ports_filter:--}" ;;
   *) printf 'build-site: --part is root or tmux, not %s\n' "$part" >&2; exit 1 ;;
 esac
 export LIBTMUX_DOCS_PART="$part"
@@ -1137,12 +1138,10 @@ if [ -n "${LIBTMUX_DOCS_PUBLISHED:-}" ]; then
   node "$script_dir/publish-inventories.mjs" "$site_out" "$LIBTMUX_DOCS_ROOT"
   node "$script_dir/compose-published-inventory.mjs" "$site_out" "$LIBTMUX_DOCS_PUBLISHED"
   node "$script_dir/compose-published-docs.mjs" --root "$site_out/docs.json" --trees "$LIBTMUX_DOCS_PUBLISHED"
-  node "$script_dir/check-published-links.mjs" --site "$site_out" --trees "$LIBTMUX_DOCS_PUBLISHED"
+  node "$script_dir/check-published-links.mjs" --site "$site_out" --trees "$LIBTMUX_DOCS_PUBLISHED" \
+    --docs "$(git -C "$repo_root" rev-parse HEAD)"
   cp "$LIBTMUX_DOCS_PUBLISHED/trees.json" "$site_out/trees.json"
-  bundles=()
-  while IFS= read -r bundle; do bundles+=("$bundle"); done \
-    < <(find "$LIBTMUX_DOCS_PUBLISHED" -name search.ndjson.gz | sort)
-  node "$script_dir/index-search.mjs" --site "$site_out" --out "$site_out/pagefind" "${bundles[@]}"
+  node "$script_dir/index-search.mjs" --site "$site_out" --out "$site_out/pagefind" --trees "$LIBTMUX_DOCS_PUBLISHED"
   log "shared pages assembled in $out_dir"
   exit 0
 fi

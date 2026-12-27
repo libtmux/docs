@@ -32,11 +32,10 @@ intersphinx_mapping = {
 }
 ```
 
-Python's `None` discovers `objects.inv` at the mapping's base URL. The full inventory
-uses each port's advertised default version. The `py` mapping explicitly
-selects `latest`; `tmux` selects the latest tmux manual and C reference.
-Use the root URL from an inventory's footer link when selecting a preview
-or another release.
+Python's `None` discovers `objects.inv` at the mapping's base URL. The full
+inventory covers every port. The `py` mapping selects Python alone, and `tmux`
+selects the latest tmux manual and C reference. Use the root URL from an
+inventory's footer link when selecting a preview or another tmux version.
 
 ## Native Python roles
 
@@ -54,7 +53,7 @@ The full inventory qualifies native names by port:
 :external+full:py:class:`py:libtmux.Pane`
 ```
 
-Destination: <a href={`${referenceHref('py', 'libtmux.Pane')}#libtmux.Pane`}>Pane in the Python default version</a>.
+Destination: <a href={`${referenceHref('py', 'libtmux.Pane')}#libtmux.Pane`}>Full inventory: Pane</a>.
 
 For automatic lookup, use the ordinary role. A local definition takes
 precedence over Intersphinx:
@@ -106,7 +105,7 @@ Portable labels retain their percent escapes inside reference roles:
 {external+full:ref}`Pane <py:core:api:libtmux.%50ane>`
 ```
 
-Destination: <a href={`${referenceHref('py', 'libtmux.Pane')}#libtmux.Pane`}>Pane in the Python default version</a>.
+Destination: <a href={`${referenceHref('py', 'libtmux.Pane')}#libtmux.Pane`}>Full inventory: Pane</a>.
 
 MyST's inventory URL syntax also supports native aliases:
 

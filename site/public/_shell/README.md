@@ -70,7 +70,7 @@ $ node scripts/inject-shell.mjs --site _site
 ```
 
 The check inspects every built Sphinx page for the script and stylesheet,
-checks locale URLs, and compares the adapter's variables with the generated
+checks its asset URLs, and compares the adapter's variables with the generated
 theme and shared tokens. Missing references are reported as skips. Broken
 integration fails the command.
 

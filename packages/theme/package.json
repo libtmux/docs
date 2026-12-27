@@ -34,7 +34,7 @@
     "oxlint-tsgolint": "catalog:",
     "tailwindcss": "catalog:",
     "typescript": "catalog:",
-    "vite": "^8.4.4",
+    "vite": "^8.4.5",
     "vitest": "catalog:"
   },
   "dependencies": {

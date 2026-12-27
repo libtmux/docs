@@ -14,6 +14,7 @@ import { linkedVersionFor } from './versions'
 import { apiSignatureLayouts, signatureSpans, swiftBaseName, type CodeLayout } from './code-layout'
 import { apiCallSource, apiRelationshipSections, type ApiRelationshipPath } from './api-relationships'
 import { PORT_BY_SLUG, productConceptNotice } from './ports'
+import { addedText } from './registry'
 import { kindLabel, nativeKind } from './api-labels'
 
 /**
@@ -232,6 +233,7 @@ export function symbolMarkdown(ctx: MarkdownContext): string {
   if (ctx.packageName) facts.push(`- **Package:** ${ctx.packageName}`)
   facts.push(`- **Language:** ${(port ? PORT_NAME[port] ?? port : language?.toUpperCase())}`)
   if (symbol.kind) facts.push(`- **Kind:** ${kindLabel(nativeKind(symbol, language))}`)
+  if (symbol.added && info && 'port' in model) facts.push(`- **History:** ${addedText(info, model, symbol)}`)
   if (ctx.source) facts.push(`- **Source:** ${ctx.source}`)
   if (symbol.exportedFrom) facts.push(`- **Exported from:** ${symbol.exportedFrom}`)
   if (symbol.inheritedFrom) facts.push(`- **Inherited from:** ${symbol.inheritedFrom}`)
@@ -390,6 +392,7 @@ export function symbolMarkdown(ctx: MarkdownContext): string {
     for (const reference of symbol.doc.references) out.push(`- [${reference.name}] ${reference.text}`)
     out.push('')
   }
+  if (/\s/.test(symbol.doc?.since ?? '')) out.push('## Added', '', symbol.doc!.since!, '')
   if (symbol.doc?.changed) out.push('## Changed', '', symbol.doc.changed, '')
   for (const note of symbol.doc?.admonitions ?? []) {
     out.push(`> **${note.kind}:** ${note.text.replaceAll('\n', '\n> ')}`, '')

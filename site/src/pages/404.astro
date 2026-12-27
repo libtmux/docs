@@ -1,7 +1,8 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro'
 import PageToolbar from '../components/PageToolbar.astro'
-import { PORTS, portHomeUrl } from '../lib/ports'
+import { PORTS, PORT_TREE, portHomeUrl, referenceUrl, releaseTagsUrl } from '../lib/ports'
+import { registryFor } from '../lib/registry'
 import { linkedVersionFor } from '../lib/versions'
 import { withRoot } from '../lib/site-root'
 
@@ -9,15 +10,20 @@ import { withRoot } from '../lib/site-root'
  * Not found, on a site where "not found in this port" and "not found at
  * all" are different problems. A page can be missing because it never
  * existed, or because its port moved or dropped it. This offers the port's
- * home rather than redirecting blind: a silent jump would throw away the
- * path the reader was actually trying to reach.
+ * home, its reference and the source of its releases rather than redirecting
+ * blind: a silent jump would throw away the path the reader was actually
+ * trying to reach.
  *
  * The build has no way to know, ahead of time, which port (if any) a 404'd
- * URL belongs to: this page is static. So the port list
- * ships as data and a small script reads it back out of the URL at request
- * time.
+ * URL belongs to: this page is static. So the port list and the pattern of a
+ * port's address ship as data, and a small script applies them to the URL at
+ * request time.
  */
-const portHomes = Object.fromEntries(PORTS.map((port) => [port.slug, { name: port.name, href: portHomeUrl(port, linkedVersionFor(port.slug)) }]))
+const portPath = `^(?:/pr-\\d+)?/${PORT_TREE}(?:/|$)`
+const ports = Object.fromEntries(PORTS.map((port) => {
+  const version = linkedVersionFor(port.slug)
+  return [port.slug, { name: port.name, home: portHomeUrl(port, version), reference: referenceUrl(port, version), tags: releaseTagsUrl(port, registryFor(port)) }]
+}))
 ---
 
 <BaseLayout title="Page not found" noindex={true}
@@ -30,12 +36,14 @@ const portHomes = Object.fromEntries(PORTS.map((port) => [port.slug, { name: por
       This URL has no page. Try the search.
     </p>
 
-    <div id="port-hint" class="mt-6 hidden rounded border border-edge bg-surface p-4 text-sm">
+    <div id="port-hint" data-ports={JSON.stringify(ports)} data-port-path={portPath} class="mt-6 hidden rounded border border-edge bg-surface p-4 text-sm">
       <p>
         This looks like a <strong><span id="port-hint-name"></span></strong> URL. Try:
       </p>
       <ul class="mt-2 list-disc pl-5">
         <li><a class="hover:underline" id="port-hint-home" href="#">Its documentation home</a></li>
+        <li><a class="hover:underline" id="port-hint-reference" href="#">Its API reference</a></li>
+        <li><a class="hover:underline" id="port-hint-tags" href="#">Its release tags</a>, for the source of each release</li>
       </ul>
     </div>
 
@@ -43,19 +51,20 @@ const portHomes = Object.fromEntries(PORTS.map((port) => [port.slug, { name: por
       <li><a class="hover:underline" href={withRoot('/')}>libtmux.org home</a></li>
       <li><a class="hover:underline" href={withRoot('/search/')}>Search the documentation</a></li>
     </ul>
-
-    <script is:inline type="application/json" id="port-homes" set:html={JSON.stringify(portHomes)} />
   </main>
   <script>
-    const homes: Record<string, { name: string; href: string }> = JSON.parse(document.getElementById('port-homes')?.textContent || '{}')
-    // The port is not always the first segment: `/go/…`, and `/pr-42/go/…` in a preview.
-    const slug = location.pathname.split('/').find((segment) => Object.hasOwn(homes, segment))
     const hint = document.getElementById('port-hint')
+    const ports: Record<string, { name: string; home: string; reference: string; tags?: string }> = JSON.parse(hint?.dataset.ports || '{}')
+    const slug = new RegExp(hint?.dataset.portPath || '$^').exec(location.pathname)?.[1]
     const name = document.getElementById('port-hint-name')
-    const home = document.getElementById('port-hint-home') as HTMLAnchorElement | null
-    if (slug && hint && name && home) {
-      name.textContent = homes[slug].name
-      home.href = homes[slug].href
+    if (slug && hint && name) {
+      name.textContent = ports[slug].name
+      for (const page of ['home', 'reference', 'tags'] as const) {
+        const link = document.getElementById(`port-hint-${page}`) as HTMLAnchorElement
+        const href = ports[slug][page]
+        if (href) link.href = href
+        else link.parentElement!.remove()
+      }
       hint.classList.remove('hidden')
     }
   </script>

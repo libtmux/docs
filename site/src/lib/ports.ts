@@ -704,6 +704,11 @@ export function hasReference(_port: Port): boolean {
   return true
 }
 
+/** The tags a port releases from, whose source is what each release contained. A port that has not tagged one has none. */
+export function releaseTagsUrl(port: Port, entry: RegistryEntry): string | undefined {
+  return entry.tag === null ? undefined : `https://github.com/${port.repo}/tags`
+}
+
 /** Landing page for a port and version. */
 export function portHomeUrl(port: Port, version: string): string {
   return withRoot(`/${portTree(port.slug, version)}`)
