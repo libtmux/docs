@@ -870,7 +870,7 @@ describe('source-bound guide staging', () => {
 describe('guides that link into an API model', () => {
   const build = readFileSync(join(root, 'scripts/build-site.sh'), 'utf8')
   const port = (slug: string) => PORT_BY_SLUG[slug]!
-  const early = (slug: string, publicationPort: string | undefined, options: object) => waitsForModel(port(slug), publicationPort, options)
+  const early = (slug: string, publicationPort: string | undefined, options: { cached?: boolean, fromSource?: boolean, wrappersOnly?: boolean }) => waitsForModel(port(slug), publicationPort, options)
 
   it('are left for the last staging step where the build has yet to make that model', () => {
     expect(early('fsharp', 'csharp', { cached: true }), 'F# guides link into the C# model').toBe(true)

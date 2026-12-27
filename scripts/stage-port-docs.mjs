@@ -524,6 +524,10 @@ function luaCheckoutGuides(port, checkout, artifact) {
 /**
  * Whether a wrapper library's guides have to wait: they link into its API model and its parent's, and the build is about
  * to make one of the two. `--wrappers` stages them once both are there.
+ *
+ * @param {{ slug: string, parentLibrary?: { slug: string } }} port
+ * @param {string | undefined} publicationPort The port being built for publication.
+ * @param {{ cached?: boolean, fromSource?: boolean, wrappersOnly?: boolean }} options
  */
 export const waitsForModel = (port, publicationPort, { cached, fromSource }) => Boolean(port.parentLibrary && publicationPort)
   && Boolean(cached ? port.parentLibrary.slug === publicationPort : fromSource && port.slug === publicationPort)
