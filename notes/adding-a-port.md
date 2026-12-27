@@ -465,7 +465,8 @@ A first version of `null` marks names that are older than the first tag and
 stay undated. Names added since then need a note, not a new entry.
 
 Python's workspace and MCP packages release from their own repositories. Their
-names are not checked, and a page says "Added in" only where a note does.
+releases follow libtmux's in the same file. A new name of theirs is not checked,
+and its page says "Added in" only where a note does.
 
 A pull request to the port fails when a public name is in neither place, and a
 new type needs one note for itself and its members. Any other build only warns.

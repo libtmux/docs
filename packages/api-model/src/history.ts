@@ -1,7 +1,8 @@
 import type { ApiSymbol, DocBlock } from './model.ts'
 
 /**
- * What each release of a port added to its public names, oldest first. The
+ * What each release of a port added to its public names, oldest first. A
+ * package from another repository follows with its own releases. A package's
  * first version is null where the first tag came after earlier releases whose
  * names were not checked.
  */

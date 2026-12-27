@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { applyHistory, liftSymbolNotes, liftVersionNotes, parseMarkdownDocFull, type ApiSymbol } from '../src/index.ts'
 import { parseXmlDoc } from '../src/doc/csharp.ts'
@@ -186,6 +187,21 @@ describe('the release a name first appeared in', () => {
     const two = symbol('two', { signatures: [{ raw: 'f()', params: [] }, { raw: 'f(x)', params: [], doc: { summary: 'S.', since: '0.9.0' } }] })
     expect(applyHistory([two], [[null, ['two']]])).toEqual([])
     expect(two.added).toBeUndefined()
+  })
+
+  // tmuxp 1.84.0 and libtmux-mcp 0.1.0a22 are documented beside libtmux 0.70.0, in one history file.
+  it.each([
+    ['tmuxp.exc.InvalidWorkspaceBuilder', '1.73.0'],
+    ['tmuxp.shell.detect_best_shell', '1.6.1'],
+    ['tmuxp.cli.startup', undefined],
+    ['libtmux_mcp.main', '0.1.0a0'],
+    ['libtmux_mcp.models.CaptureSinceResult', '0.1.0a10'],
+    ['libtmux.Pane.split', '0.33.0b0'],
+  ])('dates Python’s %s by the releases of its own package', (name, added) => {
+    const recorded = JSON.parse(readFileSync(new URL('../../../site/src/data/api-history/py.json', import.meta.url), 'utf8'))
+    const python = symbol(name)
+    expect(applyHistory([python], recorded)).toEqual([])
+    expect(python.added).toBe(added)
   })
 
   it('reads the version alone from a tag that says more', () => {
