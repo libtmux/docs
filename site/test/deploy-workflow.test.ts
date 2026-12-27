@@ -1,4 +1,4 @@
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { copyFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { spawnSync } from 'node:child_process'
@@ -427,6 +427,29 @@ describe('publication URL audits', () => {
     } finally {
       rmSync(directory, { recursive: true, force: true })
     }
+  })
+})
+
+describe('preview publisher check', () => {
+  // The job has a partial checkout, so a script that starts to read another folder fails only there.
+  it('exercises the shared publisher with the files its checkout holds', () => {
+    const directory = mkdtempSync(join(tmpdir(), 'libtmux-check-publish-preview-'))
+    try {
+      const check = job(testWorkflow, 'check-publish-preview')
+      const folders = /sparse-checkout: \|\n((?: {12}\S+\n)+)/.exec(check)![1].trim().split(/\s+/)
+      for (const folder of folders) cpSync(new URL(`../../${folder}`, import.meta.url), join(directory, folder), { recursive: true })
+      for (const path of ['', 'guides', 'go', 'ts/guides', 'tmux', 'tmux/latest', 'tmux/3.7c']) {
+        mkdirSync(join(directory, '_site', path), { recursive: true })
+        writeFileSync(join(directory, '_site', path, 'index.html'), path)
+      }
+      const result = spawnSync('bash', ['-c', stepBody(testWorkflow, 'Exercise the publisher against the preview assembly')], {
+        cwd: directory, encoding: 'utf8', timeout: 20_000, env: { PATH: process.env.PATH, BUCKET: 'reproduction' },
+      })
+      expect(result.status, result.stderr).toBe(0)
+      expect(result.stdout).toContain('aws s3 sync dist/guides/ s3://reproduction/guides/')
+      expect(result.stdout).toContain('aws s3 cp dist/index.html s3://reproduction/index.html')
+      expect(result.stdout).not.toMatch(/s3:\/\/reproduction\/(?:go|ts|tmux\/latest|tmux\/3\.7c)\//)
+    } finally { rmSync(directory, { recursive: true, force: true }) }
   })
 })
 
