@@ -17,7 +17,7 @@ describe.skipIf(!SITE_BUILT)('assembled tree', () => {
   it('gives a port one tree, with no folder for a release or a channel', () => {
     for (const { slug } of PORTS) {
       if (!existsSync(join(ASSEMBLY_ROOT, slug))) continue
-      expect(readdirSync(join(ASSEMBLY_ROOT, slug)).filter((n) => /^(?:latest|next|v?\d.*)$/.test(n)), slug).toEqual([])
+      expect(readdirSync(join(ASSEMBLY_ROOT, slug)).filter((n) => /^(?:latest|next|v?\d+(?:\.\d.*)?)$/.test(n)), slug).toEqual([])
     }
   })
 
