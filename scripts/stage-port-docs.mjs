@@ -521,6 +521,13 @@ function luaCheckoutGuides(port, checkout, artifact) {
   return checkoutGuidePaths.length ? { ...artifact, checkoutGuidePaths } : artifact
 }
 
+/**
+ * Whether a wrapper library's guides have to wait: they link into its API model and its parent's, and the build is about
+ * to make one of the two. `--wrappers` stages them once both are there.
+ */
+export const waitsForModel = (port, publicationPort, { cached, fromSource }) => Boolean(port.parentLibrary && publicationPort)
+  && Boolean(cached ? port.parentLibrary.slug === publicationPort : fromSource && port.slug === publicationPort)
+
 export function run() {
   if (selectedPort && !(selectedPort in ROUTES)) throw new Error(`unsupported staged port: ${selectedPort}`)
   if (integrated && (fromSource || refreshCache || process.env.LIBTMUX_DOCS_SOURCE_SHA)) {
@@ -567,6 +574,7 @@ export function run() {
       const content = `${JSON.stringify(stagingArtifact, null, 2)}\n`
       if (!existsSync(cachePath) || readFileSync(cachePath, 'utf8') !== content) writeFileSync(cachePath, content)
     }
+    if (waitsForModel(port, publicationPort, { cached, fromSource })) continue
     for (const [file, content] of stagedPortGuides(port.slug, stagingArtifact, model)) generated.set(file, content)
   }
 
