@@ -9,7 +9,7 @@
 import { qualifiedNameOf, type ApiSymbol } from '@libtmux/api-model/reference'
 import { API_MODELS, PORT_NAME, referenceHref } from './api-models'
 import { clientOf } from './client-modes'
-import { PORTS } from './ports'
+import { PORTS, PORT_BY_SLUG } from './ports'
 import scopeTable from '../data/tmux-usage/scopes.json'
 
 /** One use of a command by a symbol, as the generator records it. */
@@ -53,7 +53,7 @@ export interface TmuxScope {
 
 const USAGE_FILES = import.meta.glob<UsageDocument>('../data/tmux-usage/*.json', { eager: true, import: 'default' })
 export const TMUX_USAGE: Record<string, UsageDocument> = Object.fromEntries(
-  'csharp clojure cxx elixir erlang fsharp go haskell java julia kotlin lean lisp lua ocaml powershell perl py raku rs ruby scala swift ts'.split(' ').map((slug) => {
+  'csharp clojure cxx elixir erlang fsharp go haskell java julia kotlin lean lisp lua ocaml powershell perl py raku rs ruby scala swift ts'.split(' ').filter((slug) => PORT_BY_SLUG[slug]).map((slug) => {
     const file = USAGE_FILES[`../data/tmux-usage/${slug}.json`]
     if (!file) throw new Error(`site/src/data/tmux-usage/${slug}.json is missing`)
     return [slug, file]
